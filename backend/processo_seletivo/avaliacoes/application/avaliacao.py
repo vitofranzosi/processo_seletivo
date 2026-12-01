@@ -190,6 +190,19 @@ def gravar(
     """
     atribuicao = _autorizar(ator, edital, etapa_id, inscricao_id)
     with command_context() as agora:
+        _travar_o_processo_para_concluir(edital)
+        from processo_seletivo.coincidencias.application.divergencias import AVALIACAO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricao_efetiva,
+        )
+
+        exigir_inscricao_efetiva(
+            inscricao=atribuicao.inscricao,
+            instante=agora,
+            operacao="gravar a avaliação",
+            ator=ator,
+            cadeia=AVALIACAO,
+        )
         atribuicao = _travar_e_reautorizar(ator, edital, etapa_id, atribuicao)
         avaliacao = _avaliacao_de(atribuicao, ator)
         if avaliacao.estado == Avaliacao.Estado.CONCLUIDA:
@@ -261,6 +274,18 @@ def concluir(
     with command_context() as agora:
         # **O Processo antes da Atribuição**, e na ordem dos comandos da comissão (RC-62).
         _travar_o_processo_para_concluir(edital)
+        from processo_seletivo.coincidencias.application.divergencias import AVALIACAO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricao_efetiva,
+        )
+
+        exigir_inscricao_efetiva(
+            inscricao=atribuicao.inscricao,
+            instante=agora,
+            operacao="concluir a avaliação",
+            ator=ator,
+            cadeia=AVALIACAO,
+        )
         # A trava é aqui, e não só na gravação: é a conclusão que a remoção comum não pode
         # atropelar (FR-092).
         atribuicao = _travar_e_reautorizar(ator, edital, etapa_id, atribuicao)

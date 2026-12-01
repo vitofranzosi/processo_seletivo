@@ -14,7 +14,7 @@ from tests.fixtures.avaliacoes_com_agenda import agenda, atribuir, comissao, por
 from tests.fixtures.comissao import inscrever
 from tests.interface.conftest import identificar
 
-pytestmark = [pytest.mark.django_db]
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("relogio_da_agenda_179")]
 
 
 def _mesa(edital, etapa, **params):

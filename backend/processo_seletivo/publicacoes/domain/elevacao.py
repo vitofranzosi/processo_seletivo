@@ -129,6 +129,8 @@ DEGRAUS_DA_RAIZ = {
     # presente com valor nulo — é o que `publish_edital` emite para `vacancyReversion` e `callForm`,
     # e elevar sem a chave deixaria o acervo antigo com uma forma que o emissor de hoje não produz.
     16: {"matriculationRequest": None},
+    # Nenhum Edital anterior publicou este fluxo, seus prazos ou seu efeito (182, FR-8400).
+    26: {"coincidentCpfRule": None},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`
@@ -148,6 +150,8 @@ DEGRAUS_DE_DOCUMENTO = {
     # **O degrau 19 é a condição de exigência** (131, FR-4455). Todo documento publicado antes era
     # incondicional — a condição não existia —, e nenhuma se infere das instruções (D-012).
     19: {"requiredWhen": None},
+    # Documento anterior não recebe finalidade de identificação por inferência (182, FR-8421).
+    26: {"identityEvidenceKind": None},
 }
 
 COLECAO_DE_DOCUMENTOS = "documentRequirements"

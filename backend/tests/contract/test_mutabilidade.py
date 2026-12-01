@@ -110,6 +110,43 @@ def _declarar_requerimento(edital):
             "Declaro, sob as penas da Lei, que as informações fornecidas são verdadeiras."
         ),
     )
+    # A `182` acrescentou outro objeto opcional ao snapshot. Este é o Edital **máximo** do
+    # guardião, portanto precisa materializá-lo inteiro, com as duas janelas que a regra referencia.
+    # A prova já existente passa para a quarta posição; evidência e revisão ficam antes dela.
+    from datetime import datetime
+
+    from processo_seletivo.coincidencias.models import RegraDeCpfCoincidente
+    from processo_seletivo.editais.models import EventoCronograma
+
+    prova = edital.cronograma.eventos.get(type="PROVA")
+    prova.order = 4
+    prova.save(update_fields=["order"])
+    evidencia = EventoCronograma.objects.create(
+        id="00000000-0000-0000-0000-000000000523",
+        cronograma=edital.cronograma,
+        type="CPF_EVIDENCIA",
+        description="Apresentação de evidência de identidade",
+        start_at=datetime.fromisoformat("2026-09-10T12:00:00+00:00"),
+        end_at=datetime.fromisoformat("2026-09-11T12:00:00+00:00"),
+        order=2,
+    )
+    revisao = EventoCronograma.objects.create(
+        id="00000000-0000-0000-0000-000000000524",
+        cronograma=edital.cronograma,
+        type="CPF_REVISAO",
+        description="Revisão da decisão sobre identidade",
+        start_at=datetime.fromisoformat("2026-09-12T12:00:00+00:00"),
+        end_at=datetime.fromisoformat("2026-09-13T12:00:00+00:00"),
+        order=3,
+    )
+    RegraDeCpfCoincidente.objects.create(
+        edital=edital,
+        evento_de_evidencia=evidencia,
+        evento_de_revisao=revisao,
+        email_institucional="selecao@ifes.edu.br",
+        instrucoes="Envie documento oficial e informe o protocolo da inscrição.",
+        prazo_de_guarda_dias=90,
+    )
 
 
 @pytest.fixture

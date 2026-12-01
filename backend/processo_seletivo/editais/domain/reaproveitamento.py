@@ -210,8 +210,25 @@ def remapear(conteudo, mapa):
         novo_perfil["classificationMilestones"] = marcos
         perfis.append(novo_perfil)
 
+    regra_de_cpf = conteudo.get("coincidentCpfRule")
+    regra_de_cpf_remapeada = (
+        {
+            **regra_de_cpf,
+            "evidenceEventId": trocar(
+                regra_de_cpf.get("evidenceEventId"),
+                "coincidentCpfRule.evidenceEventId",
+            ),
+            "reviewEventId": trocar(
+                regra_de_cpf.get("reviewEventId"),
+                "coincidentCpfRule.reviewEventId",
+            ),
+        }
+        if regra_de_cpf
+        else None
+    )
     return {
         **conteudo,
+        "coincidentCpfRule": regra_de_cpf_remapeada,
         "profiles": perfis,
         "schedule": [
             {**evento, "id": trocar(evento.get("id"), "schedule[].id")}

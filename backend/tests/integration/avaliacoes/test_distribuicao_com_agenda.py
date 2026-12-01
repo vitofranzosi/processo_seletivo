@@ -13,7 +13,7 @@ from processo_seletivo.avaliacoes.models import Atribuicao
 from tests.fixtures.avaliacoes_com_agenda import agenda, atribuir, comissao, por_sessao
 from tests.fixtures.comissao import inscrever
 
-pytestmark = [pytest.mark.django_db]
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("relogio_da_agenda_179")]
 
 
 @pytest.fixture

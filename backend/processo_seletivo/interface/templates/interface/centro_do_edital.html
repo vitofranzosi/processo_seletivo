@@ -345,6 +345,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       </ul>
       {% else %}<p class="cc-fraco">Nenhuma consulta disponível para seus papéis.</p>{% endif %}
       <ul class="cc-lista-simples">
+        {% if coincidencias_abertas %}<li><a href="{% url 'interface:coincidencias-fila' edital.processo_id edital.id %}">Coincidências de CPF ({{ coincidencias_abertas }} em aberto)</a></li>{% endif %}
         {% if pode_ver_avisos %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">Avisos aos candidatos</a></li>{% endif %}
         <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Comissão, alocação e supervisão do Processo</a></li>
         {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}

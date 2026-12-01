@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from processo_seletivo.interface import (
     acessos,
@@ -28,6 +28,10 @@ urlpatterns = [
     path("", views.lista, name="lista"),
     path("identificar", views.identificar, name="identificar"),
     path("sair", views.sair, name="sair"),
+    path(
+        "processos/<uuid:processo_id>/editais/<uuid:edital_id>/coincidencias/",
+        include("processo_seletivo.coincidencias.urls"),
+    ),
     # A escolha de identidades da demonstração, em etapa própria da página de acesso (075). O envio
     # continua indo a `identificar`, como sempre foi.
     path(

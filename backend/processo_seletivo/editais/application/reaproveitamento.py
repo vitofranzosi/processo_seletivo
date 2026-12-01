@@ -27,6 +27,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.coincidencias.models import RegraDeCpfCoincidente
 from processo_seletivo.editais.application.draft import replace_draft
 from processo_seletivo.editais.application.requerimento import requerimento_declarado
 from processo_seletivo.editais.domain.reaproveitamento import (
@@ -84,6 +85,7 @@ def rascunho_vazio(edital) -> bool:
         (
             edital.max_inscricoes_por_candidato is not None,
             bool(edital.requerimento_momento),
+            RegraDeCpfCoincidente.objects.filter(edital=edital).exists(),
             edital.perfis.exists(),
             edital.etapas.exists(),
             edital.documentos_exigidos.exists(),
@@ -366,7 +368,8 @@ def reaproveitar_edital(
         )
         mapa = mapa_de_identidades(conteudo)
         _copiar_anexos(edital, conteudo, mapa, actor=actor, now=now)
-        payload = payload_do_conteudo(converter_valores(remapear(conteudo, mapa)))
+        conteudo_remapeado = converter_valores(remapear(conteudo, mapa))
+        payload = payload_do_conteudo(conteudo_remapeado)
         replace_draft(
             actor=actor,
             edital_id=edital.pk,
@@ -383,6 +386,17 @@ def reaproveitar_edital(
             correlation_id=correlation_id,
             area=AREA,
         )
+        RegraDeCpfCoincidente.objects.filter(edital=edital).delete()
+        regra_de_cpf = conteudo_remapeado.get("coincidentCpfRule")
+        if regra_de_cpf:
+            RegraDeCpfCoincidente.objects.create(
+                edital=edital,
+                evento_de_evidencia_id=regra_de_cpf["evidenceEventId"],
+                evento_de_revisao_id=regra_de_cpf["reviewEventId"],
+                email_institucional=regra_de_cpf["institutionalEmail"],
+                instrucoes=regra_de_cpf["instructions"],
+                prazo_de_guarda_dias=regra_de_cpf["retentionDays"],
+            )
         edital.refresh_from_db()
         record_event(
             actor=actor,

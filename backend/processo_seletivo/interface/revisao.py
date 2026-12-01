@@ -490,6 +490,13 @@ def _documento(documento, snapshot):
         linhas.append(Rotulada("Atendido por", f"{aproveitado}, se enviado na inscrição"))
     if documento.get("instructions"):
         linhas.append(Rotulada("Instruções", documento["instructions"]))
+    finalidade = {
+        "PHOTO_ID": "documento oficial com foto",
+        "PHOTO_ID_WITH_CPF": "documento oficial com foto e CPF",
+        "CPF_PROOF": "comprovante de situação cadastral do CPF",
+    }.get(documento.get("identityEvidenceKind"))
+    if finalidade:
+        linhas.append(Rotulada("Finalidade de identificação", finalidade))
     return {
         "titulo": f"{documento.get('order', '')}. {documento.get('name', '')}",
         "linhas": linhas,
@@ -968,6 +975,12 @@ _LIDOS_POR_COLECAO = {
         "processoCode",
         "processoTitle",
         "maxInscricoesPorCandidato",
+        "coincidentCpfRule/evidenceEventId",
+        "coincidentCpfRule/reviewEventId",
+        "coincidentCpfRule/institutionalEmail",
+        "coincidentCpfRule/instructions",
+        "coincidentCpfRule/retentionDays",
+        "coincidentCpfRule/effectiveRegistrationRule",
         "matriculationRequest/moment",
         "matriculationRequest/declarationText",
         *(f"drawMethod/{campo}" for campo in _METODO_LIDO),
@@ -1086,6 +1099,7 @@ _LIDOS_POR_COLECAO = {
         "moment",
         "reusesRequirementId",
         "requiredWhen",
+        "identityEvidenceKind",
     ),
 }
 LIDOS = frozenset(
@@ -1239,6 +1253,46 @@ def _teto_de_inscricoes(snapshot):
     ]
 
 
+def _regra_de_cpf_coincidente(snapshot):
+    """A regra institucional que será publicada e aplicada antes das etapas de vantagem (182)."""
+    regra = snapshot.get("coincidentCpfRule") or {}
+    if not regra:
+        return []
+    eventos = {str(item.get("id")): item for item in snapshot.get("schedule") or []}
+
+    def evento(identidade):
+        item = eventos.get(str(identidade)) or {}
+        descricao = item.get("description") or "Evento não identificado"
+        instante = _instante(item.get("startAt"))
+        return f"{descricao} · {instante}" if instante else descricao
+
+    regra_efetiva = {
+        "LATEST_PER_PROFILE_THEN_EDITAL_LIMIT": (
+            "a última inscrição enviada em cada Perfil permanece efetiva; depois se aplica "
+            "o limite de inscrições do Edital"
+        )
+    }.get(regra.get("effectiveRegistrationRule"), regra.get("effectiveRegistrationRule") or "—")
+    return [
+        {
+            "titulo": "Tratamento de CPF coincidente",
+            "etapa": "inscricao",
+            "itens": [
+                {
+                    "titulo": "Regra institucional",
+                    "linhas": [
+                        Rotulada("Prazo para evidência", evento(regra.get("evidenceEventId"))),
+                        Rotulada("Prazo para revisão", evento(regra.get("reviewEventId"))),
+                        Rotulada("Canal", regra.get("institutionalEmail") or "—"),
+                        Rotulada("Orientações", regra.get("instructions") or "—"),
+                        Rotulada("Retenção", f"{regra.get('retentionDays')} dias"),
+                        Rotulada("Inscrição efetiva", regra_efetiva),
+                    ],
+                }
+            ],
+        }
+    ]
+
+
 def blocos(snapshot, registros=None):
     """O Edital inteiro, na ordem em que se elabora, com o caminho de volta para cada etapa.
 
@@ -1260,6 +1314,7 @@ def blocos(snapshot, registros=None):
         }
     ]
     conferencia.extend(_teto_de_inscricoes(snapshot))
+    conferencia.extend(_regra_de_cpf_coincidente(snapshot))
     conferencia.extend(_requerimento_de_matricula(snapshot))
     for compor in BLOCOS:
         conferencia.extend(compor(snapshot))

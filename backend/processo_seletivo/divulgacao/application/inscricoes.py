@@ -31,6 +31,7 @@ uma interposição era gravada na transação vizinha, e nasceria homologada uma
 from dataclasses import dataclass, field
 
 from django.db import IntegrityError
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
@@ -125,6 +126,7 @@ class Afericao:
     eventos: list
     anterior: object
     projecao: object
+    participacao: object | None = None
     impedimentos: list = field(default_factory=list)
 
     @property
@@ -157,6 +159,7 @@ def assinatura_da_previa(afericao):
                 for item in afericao.projecao.itens
             ],
             "pendentes": afericao.projecao.pendentes,
+            "participacao": afericao.participacao.assinatura if afericao.participacao else None,
         }
     )
 
@@ -253,7 +256,16 @@ def _listas_reservadas(conteudo):
     return listas
 
 
-def projetar_agora(edital, *, natureza, etapa_id, conteudo, sem_analise=False):
+def projetar_agora(
+    edital,
+    *,
+    natureza,
+    etapa_id,
+    conteudo,
+    sem_analise=False,
+    substituidas=(),
+    sem_efeito=(),
+):
     """A projeção desta natureza agora — a conta da prévia, do ato e da divergência."""
     inscricoes = [
         {
@@ -280,6 +292,8 @@ def projetar_agora(edital, *, natureza, etapa_id, conteudo, sem_analise=False):
         resultados=resultados,
         perfis=_perfis(conteudo),
         listas=_listas_reservadas(conteudo),
+        substituidas=substituidas,
+        sem_efeito=sem_efeito,
     )
 
 
@@ -292,13 +306,19 @@ def divergencia_do_vigente(edital, ato=None, *, at=None):
     ato = ato if ato is not None else vigente(edital)
     if ato is None:
         return None
-    conteudo = effective_version(edital_id=edital.id, at=at).content
+    instante = at or timezone.now()
+    conteudo = effective_version(edital_id=edital.id, at=instante).content
+    from processo_seletivo.coincidencias.application import participacao as participacao_de_cpf
+
+    participacao = participacao_de_cpf.aferir(edital_id=edital.id, instante=instante)
     atuais = projetar_agora(
         edital,
         natureza=ato.natureza,
         etapa_id=str(ato.etapa_id) if ato.etapa_id else None,
         conteudo=conteudo,
         sem_analise=ato.natureza == dominio.HOMOLOGACAO and ato.etapa_id is None,
+        substituidas=participacao.inscricoes_substituidas,
+        sem_efeito=participacao.inscricoes_sem_efeito,
     ).itens
     publicados = [
         dominio.Item(str(inscricao_id), situacao, str(resultado_id) if resultado_id else None)
@@ -393,13 +413,25 @@ def aferir(*, edital, natureza, etapa_id=None, at):
         if problema:
             impedimentos.append(_impedimento(problema))
 
+    from processo_seletivo.coincidencias.application import participacao as participacao_de_cpf
+
+    participacao = participacao_de_cpf.aferir(edital_id=edital.id, instante=at)
     projecao = projetar_agora(
         edital,
         natureza=natureza,
         etapa_id=(etapa or {}).get("id"),
         conteudo=conteudo,
         sem_analise=natureza == dominio.HOMOLOGACAO and etapa is None and problema is None,
+        substituidas=participacao.inscricoes_substituidas,
+        sem_efeito=participacao.inscricoes_sem_efeito,
     )
+    if participacao.casos_pendentes:
+        impedimentos.append(
+            (
+                "coincidencia_de_cpf_pendente",
+                "A publicação aguarda a conclusão institucional de coincidências de CPF.",
+            )
+        )
     if not projecao.itens and not projecao.pendentes:
         impedimentos.append(_impedimento("inscricoes_publicacao_vazia"))
     if projecao.pendentes and etapa is not None:
@@ -422,6 +454,7 @@ def aferir(*, edital, natureza, etapa_id=None, at):
         eventos=dominio.eventos_de_recurso(conteudo, at) if natureza == dominio.PRELIMINAR else [],
         anterior=anterior,
         projecao=projecao,
+        participacao=participacao,
         impedimentos=impedimentos,
     )
 
@@ -570,6 +603,8 @@ def publicar_inscricoes(
                 admite_recurso=prazo_do_ato["admite"],
                 recurso_evento_id=prazo_do_ato["evento_id"],
                 recurso_ate=prazo_do_ato["ate"],
+                assinatura_da_participacao=afericao.participacao.assinatura,
+                decisoes_de_cpf=[str(item) for item in afericao.participacao.decisoes_aplicadas],
                 quantidade=afericao.projecao.total,
                 conteudo_publico=canonical_bytes(conteudo),
                 conteudo_publico_hash=canonical_sha256(conteudo),

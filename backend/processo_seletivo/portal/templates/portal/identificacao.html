@@ -1,0 +1,56 @@
+{% extends "portal/base.html" %}{% load arquivos_do_candidato %}
+{% block titulo %}Identificação da inscrição{% endblock %}
+{% block conteudo %}
+<div class="jornada jornada-da-inscricao">
+  <p class="voltar"><a href="{% url 'portal:inscricoes' %}">← Minhas inscrições</a></p>
+  <h1>Identificação da inscrição</h1>
+  {% include "portal/_mensagens.html" %}
+  <p class="sub">Sua inscrição continua enviada. Esta ação fornece elementos para a análise
+    institucional e não confirma, por si só, a identidade de ninguém.</p>
+
+  <section class="painel">
+    <h2>O que fazer</h2>
+    <p>{{ contexto.instrucoes }}</p>
+    {% if contexto.prazo %}<p><strong>Prazo:</strong> {{ contexto.prazo|date:"d/m/Y \u00e0\s H:i" }}</p>{% endif %}
+    {% if contexto.documentos_reaproveitados %}
+    <p class="aviso" role="status">O Edital já recebeu documento de identificação nesta
+      participação. Não é necessário enviar outra cópia agora.</p>
+    {% elif pode_enviar %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="campo">
+        <label for="id_tipo">{{ formulario.tipo.label }}</label>
+        {{ formulario.tipo }}
+      </div>
+      <div class="campo">
+        <label for="id_arquivo">{{ formulario.arquivo.label }}</label>
+        {{ formulario.arquivo }}
+        <span class="dica">Somente PDF, até {% limite_de_arquivo %}.</span>
+      </div>
+      {% if erro %}<p class="recusa" role="alert">{{ erro }}</p>{% endif %}
+      <button class="principal" type="submit">Enviar documento</button>
+    </form>
+    {% else %}
+    <p class="aviso">O prazo de envio terminou. A comissão ainda pode decidir com os elementos
+      legitimamente disponíveis.</p>
+    {% endif %}
+  </section>
+
+  {% if contexto.evidencias %}
+  <section class="painel">
+    <h2>Documentos recebidos</h2>
+    <ul class="evidencias-de-identificacao">
+      {% for evidencia in contexto.evidencias %}
+      <li>
+        <strong>{{ evidencia.get_tipo_display }}</strong><br>
+        <span class="sub">Recebido em {{ evidencia.enviada_em|date:"d/m/Y \u00e0\s H:i" }} ·
+          {{ evidencia.tamanho|filesizeformat }}</span><br>
+        <span class="codigo">SHA-256: {{ evidencia.sha256 }}</span><br>
+        <a href="{% url 'portal:evidencia-de-identificacao' contexto.inscricao.id evidencia.id %}">Ver arquivo</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

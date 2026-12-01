@@ -32,6 +32,8 @@ HOMOLOGACAO = "HOMOLOGACAO"
 RECEBIDA = "RECEBIDA"
 DEFERIDA = "DEFERIDA"
 INDEFERIDA = "INDEFERIDA"
+SUBSTITUIDA_POR_ENVIO_POSTERIOR = "SUBSTITUIDA_POR_ENVIO_POSTERIOR"
+SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL = "SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL"
 
 ROTULOS = {
     RECEBIDAS: "Relação de inscrições recebidas",
@@ -133,7 +135,16 @@ def nomes_das_listas(modalidades):
     return nomes
 
 
-def projetar(*, natureza, inscricoes, resultados, perfis, listas=None):
+def projetar(
+    *,
+    natureza,
+    inscricoes,
+    resultados,
+    perfis,
+    listas=None,
+    substituidas=(),
+    sem_efeito=(),
+):
     """A projeção de uma natureza sobre as inscrições enviadas.
 
     - `inscricoes`: dicionários `{id, perfil_id, nome, protocolo}` das **enviadas** do Edital, com
@@ -151,6 +162,8 @@ def projetar(*, natureza, inscricoes, resultados, perfis, listas=None):
     `itens` — que é o que vira linha gravada, assinatura e divergência — e duas vezes nos grupos.
     """
     listas = listas or {}
+    substituidas = {str(item) for item in substituidas}
+    sem_efeito = {str(item) for item in sem_efeito}
     # As reservadas dependem só do Perfil: um conjunto por Perfil, e não um por inscrição.
     reservadas_do_perfil = {
         str(perfil_id): {str(lista_id) for lista_id, _nome in declaradas}
@@ -171,6 +184,10 @@ def projetar(*, natureza, inscricoes, resultados, perfis, listas=None):
                 continue
             situacao = DEFERIDA if resultado["habilitada"] else INDEFERIDA
             origem = str(resultado["id"])
+        if natureza != RECEBIDAS and identificador in substituidas:
+            situacao, origem = SUBSTITUIDA_POR_ENVIO_POSTERIOR, None
+        if natureza != RECEBIDAS and identificador in sem_efeito:
+            situacao, origem = SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL, None
         itens.append(Item(identificador, situacao, origem))
         perfil_id = str(inscricao["perfil_id"])
         grupo = por_perfil.setdefault(perfil_id, {})
@@ -182,7 +199,11 @@ def projetar(*, natureza, inscricoes, resultados, perfis, listas=None):
         destinos = [None, *([modalidade] if reservada else [])]
         for destino in destinos:
             lista = grupo.setdefault(destino, {"constam": [], "nao": 0})
-            if situacao == INDEFERIDA:
+            if situacao in (
+                INDEFERIDA,
+                SUBSTITUIDA_POR_ENVIO_POSTERIOR,
+                SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL,
+            ):
                 lista["nao"] += 1
             else:
                 lista["constam"].append(
@@ -409,6 +430,8 @@ __all__ = [
     "RECEBIDA",
     "RECEBIDAS",
     "ROTULOS",
+    "SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL",
+    "SUBSTITUIDA_POR_ENVIO_POSTERIOR",
     "chave_de_ordem",
     "conteudo_publico",
     "divergencia",

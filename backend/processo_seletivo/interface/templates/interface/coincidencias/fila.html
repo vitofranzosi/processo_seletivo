@@ -1,0 +1,53 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Coincidências de CPF — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/coincidencias.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' processo.id %}">{{ processo.institutional_code }}</a> › <span aria-current="page">Coincidências de CPF</span></nav>{% endblock %}
+{% block conteudo %}
+<div class="coincidencias-de-cpf">
+<h1>Coincidências de CPF</h1>
+<p class="sub">{{ edital.title }}</p>
+<p>Analise os casos antes do primeiro ato que use as inscrições. A coincidência, sozinha, não decide que duas identidades pertencem à mesma pessoa.</p>
+
+<form method="get" class="filtro" role="search">
+  <p class="campo">
+    <label for="q">Procurar por protocolo</label>
+    <input id="q" name="q" type="search" value="{{ busca }}">
+  </p>
+  <p class="campo">
+    <label for="estado">Situação do caso</label>
+    <select id="estado" name="estado">
+      <option value="">Todas</option>
+      <option value="DETECTADO"{% if estado == "DETECTADO" %} selected{% endif %}>Detectado</option>
+      <option value="AGUARDANDO_EVIDENCIA"{% if estado == "AGUARDANDO_EVIDENCIA" %} selected{% endif %}>Aguardando evidência</option>
+      <option value="EM_ANALISE"{% if estado == "EM_ANALISE" %} selected{% endif %}>Em análise</option>
+      <option value="DECIDIDO"{% if estado == "DECIDIDO" %} selected{% endif %}>Decidido</option>
+      <option value="EM_REVISAO"{% if estado == "EM_REVISAO" %} selected{% endif %}>Em revisão</option>
+      <option value="DEFINITIVO"{% if estado == "DEFINITIVO" %} selected{% endif %}>Definitivo</option>
+    </select>
+  </p>
+  <p class="salvar"><button class="botao" type="submit">Filtrar</button></p>
+</form>
+
+{% if pagina.object_list %}
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Casos de CPF coincidente">
+<table>
+  <caption>{{ pagina.paginator.count }} caso{{ pagina.paginator.count|pluralize }}</caption>
+  <thead><tr><th scope="col">CPF</th><th scope="col">Situação</th><th scope="col">Alcance</th><th scope="col">Prazo</th><th scope="col"><span class="oculto">Ação</span></th></tr></thead>
+  <tbody>{% for linha in pagina.object_list %}<tr>
+    <th scope="row" class="codigo">{{ linha.cpf_mascarado }}</th>
+    <td><span class="situacao s-{{ linha.estado.value }}">{{ linha.estado.value }}</span></td>
+    <td>{{ linha.identidades }} identidade{{ linha.identidades|pluralize }}, {{ linha.inscricoes }} inscrição{{ linha.inscricoes|pluralize:" ,ões" }}</td>
+    <td>{% if linha.prazo %}{{ linha.prazo|date:"d/m/Y H:i" }}{% else %}Sem prazo pendente{% endif %}</td>
+    <td><a class="acao" href="{% url 'interface:coincidencias-detalhe' processo.id edital.id linha.caso.id %}">Analisar caso</a></td>
+  </tr>{% endfor %}</tbody>
+</table>
+</div>
+{% else %}<p class="vazio">Nenhum caso encontrado neste recorte.</p>{% endif %}
+
+{% if pagina.has_previous or pagina.has_next %}<nav class="paginacao" aria-label="Páginas dos casos">
+  {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}&amp;q={{ busca|urlencode }}&amp;estado={{ estado|urlencode }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}&amp;q={{ busca|urlencode }}&amp;estado={{ estado|urlencode }}">Próxima</a>{% endif %}
+</nav>{% endif %}
+</div>
+{% endblock %}

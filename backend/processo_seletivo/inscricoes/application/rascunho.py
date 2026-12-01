@@ -441,7 +441,13 @@ def _rascunho_travado(inscricao, conteudo, agora):
     obsoleto. A trava também serializa duas requisições do mesmo candidato — dois envios, ou um
     envio e uma mudança de modalidade — em vez de deixá-las se atropelarem.
     """
-    travada = Inscricao.objects.select_for_update().select_related("edital").get(pk=inscricao.pk)
+    # O JOIN traz o Edital somente para leitura. Restringir a trava ao rascunho evita o deadlock
+    # com o bloqueio compartilhado do Processo tomado por submissões concorrentes (182, FR-8414).
+    travada = (
+        Inscricao.objects.select_for_update(of=("self",))
+        .select_related("edital")
+        .get(pk=inscricao.pk)
+    )
     if not recebe_inscricoes(status=travada.edital.status, conteudo=conteudo, agora=agora):
         raise DomainError("registration_closed", "Esta seleção não está recebendo inscrições.", 409)
     if travada.status != Inscricao.Status.RASCUNHO:

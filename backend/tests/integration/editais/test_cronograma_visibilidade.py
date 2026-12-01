@@ -215,7 +215,9 @@ def test_a_migration_deixa_exibido_o_evento_que_ja_existia(
     executor = MigrationExecutor(connection)
     executor.migrate([("editais", "0025_condicao_do_documento_exigido")])
     executor.loader.build_graph()
-    executor.migrate(executor.loader.graph.leaf_nodes("editais"))
+    # A identidade e a coincidência da 180 dependem da folha de editais. A reversão desmonta os
+    # dependentes também, portanto a sessão só fica íntegra quando o grafo inteiro volta à folha.
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
     assert set(
         EventoCronograma.objects.filter(cronograma__edital=publicado).values_list(

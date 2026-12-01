@@ -18,6 +18,7 @@ from uuid import UUID, uuid4
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -89,6 +90,7 @@ from processo_seletivo.classificacao.application.selectors import (
     historico as historico_da_ordenacao,
 )
 from processo_seletivo.classificacao.domain import faixa
+from processo_seletivo.coincidencias.application import regra as regra_cpf_command
 from processo_seletivo.comissoes.application import alocacao as alocacao_app
 from processo_seletivo.comissoes.application import comissao as comissao_app
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
@@ -952,6 +954,7 @@ DESTINO_DA_PENDENCIA = {
     # defeito e informaria que não há caminho, que é exatamente o que a `FR-007` proíbe e o que a
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
+    "coincidentCpfRule": ("inscricao", "#inscricao-cpf-coincidente", True),
 }
 
 # Pendência do marco que **não** se resolve no marco. O peso é campo da Etapa, e a Etapa é quem o
@@ -2033,6 +2036,13 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "inscricao" and digitados is not None
                 else edital.requerimento_declaracao
             ),
+            "regra_cpf": (
+                digitados["regra_cpf"]
+                if etapa == "inscricao" and digitados is not None
+                else forms.regra_cpf_para_exibicao(edital)
+                if etapa == "inscricao"
+                else {}
+            ),
             "momentos_do_requerimento": MOMENTOS_DO_REQUERIMENTO,
             # A mesma regra, para o teto (RC-12): recusado, volta o texto digitado — um "0" que
             # sumisse do campo deixaria a pessoa sem saber o que a mensagem recusou.
@@ -2715,6 +2725,7 @@ def _gesto(request, ator, edital, etapa, pedido, erros):
     )
 
 
+@transaction.atomic
 def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
     """Grava uma seção preservando a outra: replace_draft substitui o rascunho inteiro.
 
@@ -2808,7 +2819,7 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             registro=gesto["registro"], razao=gesto["razao"], **gravacao
         )
     )
-    return gravar(
+    resultado = gravar(
         actor=ator,
         edital_id=edital.id,
         expected_revision=edital.revision,
@@ -2829,6 +2840,25 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         # O rótulo da etapa, como quem elabora a vê no assistente (FR-042).
         area=dict((chave, rotulo) for chave, rotulo, _ in ETAPAS_COMPOSICAO).get(etapa, ""),
     )
+    if etapa == "inscricao":
+        # Depois da recriação do Cronograma, porque a regra referencia os Eventos com `PROTECT`.
+        # A transação desta função torna a etapa um ato só: se a regra for recusada, teto,
+        # requerimento, documentos e Cronograma também voltam ao estado anterior.
+        _recarregar(edital)
+        regra = digitados["regra_cpf"]
+        resultado = regra_cpf_command.atualizar_regra(
+            actor=ator,
+            edital_id=edital.id,
+            expected_revision=edital.revision,
+            ativa=regra["ativa"],
+            evento_de_evidencia_id=regra["evento_evidencia"],
+            evento_de_revisao_id=regra["evento_revisao"],
+            email_institucional=regra["email"],
+            instrucoes=regra["instrucoes"],
+            prazo_de_guarda_dias=regra["retencao_dias"],
+            correlation_id=request.correlation_id,
+        )
+    return resultado
 
 
 def _conferir_pontuacao_por_unidade(etapas):
@@ -5603,6 +5633,7 @@ OPERACOES = {
     # A declaração do Requerimento de Matrícula (029). Sem rótulo, a trilha exibiria o código cru
     # a quem responde *"quando o Edital passou a pedir isto?"*.
     "ALTERAR_REQUERIMENTO": "Alteração do Requerimento de Matrícula",
+    regra_cpf_command.OPERACAO: "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o

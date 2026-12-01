@@ -504,6 +504,7 @@ def rascunho_completo():
             "instructions": "Frente e verso, em arquivo único.",
             "required": True,
             "order": 1,
+            "identityEvidenceKind": "PHOTO_ID_WITH_CPF",
         },
         {
             "id": DOCUMENTO["B"],
@@ -512,6 +513,7 @@ def rascunho_completo():
             "required": True,
             "order": 2,
             "profileId": PERFIL["A"],
+            "identityEvidenceKind": None,
         },
         # O da convocação, que aproveita o da inscrição (115): o momento e o aproveitamento só são
         # alcançados pela travessia do contrato se o Edital máximo os publicar com valor.
@@ -525,6 +527,7 @@ def rascunho_completo():
             "reusesRequirementId": DOCUMENTO["A"],
             # A condição de exigência (131): pela mesma razão, o Edital máximo a publica com valor.
             "requiredWhen": "no caso de quem mudou de nome depois da inscrição",
+            "identityEvidenceKind": None,
         },
     ]
     # O Evento ganha local: `location` é emitido no conteúdo publicado e, até a `026`, não era

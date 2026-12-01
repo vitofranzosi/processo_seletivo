@@ -176,6 +176,13 @@ def inscricao_de_maria(selecao, candidatos_registrados):
 
 
 @pytest.fixture
+def caso_de_cpf_da_maria(selecao):
+    from tests.builders.coincidencias import caso_com_solicitacao
+
+    return caso_com_solicitacao(selecao)
+
+
+@pytest.fixture
 def desafio_consumido():
     """Um desafio já validado, portando a decisão pendente da reconciliação (010).
 
@@ -210,6 +217,25 @@ def ator_institucional(subject, *permissoes, escopo="cefor"):
 @pytest.fixture
 def gestor():
     return ator_institucional("carlos", "comissao:gerir")
+
+
+@pytest.fixture
+def relogio_da_agenda_179():
+    """Mantém a agenda fixa de 23/11 no futuro; a suíte não pode expirar com o calendário."""
+    from datetime import datetime, timedelta
+    from itertools import count
+    from unittest.mock import patch
+    from zoneinfo import ZoneInfo
+
+    instante = datetime(2026, 11, 22, 12, tzinfo=ZoneInfo("America/Sao_Paulo"))
+    chamadas = count()
+
+    def agora():
+        # Atos consecutivos precisam continuar ordenáveis mesmo sob o relógio estabilizado.
+        return instante + timedelta(microseconds=next(chamadas))
+
+    with patch("django.utils.timezone.now", side_effect=agora):
+        yield instante
 
 
 @pytest.fixture

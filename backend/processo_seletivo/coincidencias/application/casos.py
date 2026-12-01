@@ -1,0 +1,96 @@
+"""Detecção transacional do caso depois que a inscrição recebeu protocolo (182)."""
+
+import hashlib
+from uuid import UUID
+
+from django.db import connection
+from django.db.models import F
+
+from processo_seletivo.coincidencias.application.evidencias import documentos_reaproveitaveis
+from processo_seletivo.coincidencias.models import (
+    CasoDeCpfCoincidente,
+    SolicitacaoDeEvidencia,
+)
+from processo_seletivo.inscricoes.models import Inscricao
+
+ATOR_DA_DETECCAO = "sistema:coincidencia-cpf"
+
+
+def _travar_edital_e_cpf(edital_id, cpf_normalizado):
+    """Serializa a ausência do caso; a unicidade continua como última barreira."""
+    if connection.vendor != "postgresql":
+        return
+    material = f"coincidencia:{edital_id}:{cpf_normalizado}".encode()
+    chave = int.from_bytes(hashlib.sha256(material).digest()[:8], "big", signed=True)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [chave])
+
+
+def atualizar_apos_submissao(*, inscricao, versao, agora):
+    """Abre/atualiza o caso sem transformar CPF em reserva ou causa de recusa.
+
+    Deve ser chamado na mesma transação do envio e somente depois da mudança para SUBMETIDA.
+    O universo continua derivado das inscrições: nenhuma tabela paralela pode esquecer uma linha.
+    """
+    regra = versao.content.get("coincidentCpfRule")
+    if not isinstance(regra, dict):
+        return None
+
+    _travar_edital_e_cpf(inscricao.edital_id, inscricao.cpf_normalizado)
+    universo = list(
+        Inscricao.objects.filter(
+            edital_id=inscricao.edital_id,
+            cpf_normalizado=inscricao.cpf_normalizado,
+            status=Inscricao.Status.SUBMETIDA,
+        ).order_by("submitted_at", "protocolo", "id")
+    )
+    sujeitos = {item.identity_subject for item in universo}
+    if len(sujeitos) < 2:
+        return None
+
+    caso, criado = CasoDeCpfCoincidente.objects.get_or_create(
+        edital_id=inscricao.edital_id,
+        cpf_normalizado=inscricao.cpf_normalizado,
+        defaults={"detectado_em": agora, "alterado_em": agora},
+    )
+    if not criado:
+        CasoDeCpfCoincidente.objects.filter(pk=caso.pk).update(
+            revisao=F("revisao") + 1,
+            alterado_em=agora,
+        )
+        caso.refresh_from_db()
+
+    evento_id = UUID(str(regra["evidenceEventId"]))
+    for sujeito in sorted(sujeitos):
+        if documentos_reaproveitaveis(
+            edital_id=inscricao.edital_id,
+            cpf_normalizado=inscricao.cpf_normalizado,
+            identity_subject=sujeito,
+            versoes_conhecidas={versao.pk: versao},
+        ):
+            continue
+        SolicitacaoDeEvidencia.objects.get_or_create(
+            caso=caso,
+            identity_subject=sujeito,
+            antecessora=None,
+            defaults={
+                "evento_id_publicado": evento_id,
+                "versao_consolidada": versao,
+                "motivo": SolicitacaoDeEvidencia.Motivo.INICIAL,
+                "solicitada_por": ATOR_DA_DETECCAO,
+                "solicitada_em": agora,
+            },
+        )
+    from processo_seletivo.coincidencias.application.avisos import SOLICITACAO, preparar
+
+    preparar(
+        caso=caso,
+        evento=SOLICITACAO,
+        solicitado_por=ATOR_DA_DETECCAO,
+        solicitado_em=agora,
+    )
+    if criado:
+        from processo_seletivo.coincidencias.application.notificacoes import programar_abertura
+
+        programar_abertura(caso=caso, versao=versao)
+    return caso

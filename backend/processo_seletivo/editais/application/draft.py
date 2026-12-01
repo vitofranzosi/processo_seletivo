@@ -320,6 +320,26 @@ def replace_draft(
         if edital.revision != expected_revision:
             raise DomainError("stale_revision", "A revisão informada está obsoleta.", 412)
         _reject_identifiers_of_other_editais(edital, profiles, schedule, stages)
+        # A regra da `182` referencia dois Eventos com `PROTECT`, enquanto este comando preserva
+        # identidades apagando e recriando o Cronograma. Guardamos a configuração, retiramos a
+        # referência durante a troca e a recompomos sobre os mesmos identificadores. Sem isso,
+        # declarar a regra tornaria impossível salvar qualquer etapa seguinte do assistente.
+        from processo_seletivo.coincidencias.models import RegraDeCpfCoincidente
+
+        regra_de_cpf = RegraDeCpfCoincidente.objects.filter(edital=edital).first()
+        regra_de_cpf_preservada = (
+            {
+                "evento_de_evidencia_id": regra_de_cpf.evento_de_evidencia_id,
+                "evento_de_revisao_id": regra_de_cpf.evento_de_revisao_id,
+                "email_institucional": regra_de_cpf.email_institucional,
+                "instrucoes": regra_de_cpf.instrucoes,
+                "prazo_de_guarda_dias": regra_de_cpf.prazo_de_guarda_dias,
+            }
+            if regra_de_cpf is not None
+            else None
+        )
+        if regra_de_cpf is not None:
+            regra_de_cpf.delete()
         # As linhas do quadro saem **antes**, e não é detalhe de ordenação: `modalidade` é
         # `PROTECT` — a D-008 escrita no banco —, e a `ModalidadeConcorrencia` que a cascata do
         # Perfil apagaria em seguida ainda está referenciada por elas. Sem esta linha, `delete()`
@@ -476,6 +496,8 @@ def replace_draft(
                 for event in schedule
             ]
         )
+        if regra_de_cpf_preservada is not None:
+            RegraDeCpfCoincidente.objects.create(edital=edital, **regra_de_cpf_preservada)
         # As Etapas são recriadas depois dos Eventos porque referenciam Evento desta gravação.
         EtapaAvaliacao.objects.filter(edital=edital).delete()
         EtapaAvaliacao.objects.bulk_create(
@@ -584,6 +606,9 @@ def replace_draft(
                     aproveita=requirement.get("reusesRequirementId"),
                     # A condição de exigência (131), pela mesma razão: viaja em toda gravação.
                     condicao=(requirement.get("requiredWhen") or "").strip(),
+                    # A finalidade estruturada também precisa sobreviver à recriação das
+                    # linhas em qualquer etapa do assistente (182, FR-8404).
+                    finalidade_de_identificacao=requirement.get("identityEvidenceKind") or "",
                 )
                 for requirement in document_requirements
             ]

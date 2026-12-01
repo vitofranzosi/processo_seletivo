@@ -1024,6 +1024,7 @@ components:
           moment,
           reusesRequirementId,
           requiredWhen,
+          identityEvidenceKind,
         ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
@@ -1054,6 +1055,11 @@ components:
         # Edital o publica, ou `null` para "incondicional". Texto que o sistema não avalia. Versões
         # anteriores à canônica 19 não trazem o campo, e a ausência é "incondicional".
         requiredWhen: { type: [string, 'null'] }
+        # Finalidade estruturada para a conferência de CPF coincidente (182). `null` preserva os
+        # Documentos Exigidos anteriores e significa que o requisito não é evidência de identidade.
+        identityEvidenceKind:
+          type: [string, 'null']
+          enum: [PHOTO_ID, PHOTO_ID_WITH_CPF, CPF_PROOF, null]
     AnexoPublicado:
       type: object
       description: >-

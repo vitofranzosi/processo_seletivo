@@ -39,6 +39,9 @@ LEITORES = {
     # A única leitura da gestão: por ato, com motivo e trilha (D-002).
     "inscricoes/application/consulta.py": "a conferência de identidade",
     "interface/templates/interface/conferencia_de_identidade.html": "a página da conferência",
+    "interface/templates/interface/coincidencias/detalhe.html": (
+        "a comissão confere CPF e nascimento manualmente na Receita, sem usar o dado para acesso"
+    ),
     # O requerimento de matrícula nasce com ela (D-003).
     "requerimentos/application/preencher.py": "o preenchimento inicial do requerimento",
     # Dados de demonstração e de treinamento: gravam, e não leem para decidir nada.

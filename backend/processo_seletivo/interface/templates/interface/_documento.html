@@ -144,6 +144,20 @@
   {% endcomment %}
   <div class="campos">
     <p class="campo">
+      <label for="documento-{{ indice }}-identityEvidenceKind">Uso na conferência de identidade</label>
+      <select id="documento-{{ indice }}-identityEvidenceKind"
+              name="documento-{{ indice }}-identityEvidenceKind"
+              aria-describedby="ajuda-finalidade-identidade-{{ indice }}">
+        <option value="" {% if not documento.identityEvidenceKind %}selected{% endif %}>Não é evidência de identidade</option>
+        <option value="PHOTO_ID" {% if documento.identityEvidenceKind == "PHOTO_ID" %}selected{% endif %}>Documento oficial com foto</option>
+        <option value="PHOTO_ID_WITH_CPF" {% if documento.identityEvidenceKind == "PHOTO_ID_WITH_CPF" %}selected{% endif %}>Documento oficial com foto e CPF</option>
+        <option value="CPF_PROOF" {% if documento.identityEvidenceKind == "CPF_PROOF" %}selected{% endif %}>Comprovante de situação cadastral do CPF</option>
+      </select>
+      <span class="oculto" id="ajuda-finalidade-identidade-{{ indice }}">Permite reaproveitar este arquivo quando houver CPF coincidente, sem pedir o mesmo documento outra vez.</span>
+    </p>
+  </div>
+  <div class="campos">
+    <p class="campo">
       <label for="documento-{{ indice }}-attachmentId">Modelo que o Edital fornece</label>
       <select id="documento-{{ indice }}-attachmentId" name="documento-{{ indice }}-attachmentId"
               aria-describedby="ajuda-modelo-{{ indice }}">

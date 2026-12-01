@@ -46,6 +46,10 @@ INSTALLED_APPS = [
     # sendo o canal, e não ganha `models.py` — pôr a identidade lá o transformaria em canal e
     # domínio ao mesmo tempo, que é o que a separação anterior evitou.
     "processo_seletivo.identidade",
+    # A coincidência de CPF (182): instrui e decide um sinal transversal sem transformar CPF em
+    # credencial. O app concentra os atos e oferece a única porta que os consumidores usam para
+    # formar participação; não associa identidades nem muda a propriedade das inscrições.
+    "processo_seletivo.coincidencias",
     # A organização do trabalho (011): quem integra a comissão do Processo e quem atua em cada
     # Etapa. App próprio porque é autorização operacional sobre Processo e Edital, e não o ciclo
     # de vida normativo deles — as telas continuam em `interface`, que já é o canal dos dois atores.

@@ -50,11 +50,24 @@ APPS = (
     # A habilitação do assistente da 170: uma tabela append-only, a dos atos de habilitar e
     # desabilitar. A troca do piloto, no mesmo app, não é append-only (071, R-021).
     "duvidas",
+    # O tratamento institucional de CPF coincidente (182): nove atos append-only.
+    "coincidencias",
 )
 # Agrupadas pelo app que as cria, porque o teste de upgrade incremental exercita **um** app por vez:
 # voltar `publicacoes` uma migration desaplica também o que depende dela, e exigir ali o conjunto
 # inteiro cobraria triggers de apps que o próprio teste acabou de desmontar.
 TRIGGERS_POR_APP = {
+    "coincidencias": (
+        "solicitacaodeevidencia_append_only",
+        "evidenciadeidentificacao_append_only",
+        "consultacadastral_append_only",
+        "manifestacaodocaso_append_only",
+        "decisaodecpfcoincidente_append_only",
+        "conclusaodaidentidade_append_only",
+        "efeitodainscricao_append_only",
+        "evidenciaconsideradanadecisao_append_only",
+        "eliminacaodeevidencia_append_only",
+    ),
     "auditoria": ("auditoria_append_only",),
     # O escopo da 110 (`D-013`) **não é append-only**: Processo e Edital mudam em outras colunas; os
     # dois gatilhos recusam só a troca da unidade a que pertencem.
@@ -805,7 +818,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 32 com a 166**: a `editais/0032` acrescenta à Etapa a admissão do vídeo
         # (FR-7102). Nasce `False` — "não admite" —, que é o que toda Etapa significava; elaboração,
         # fora do `M`.
-        "editais": 32,
+        # **Sobe para 33 com a 182**: a finalidade de identificação distingue o documento que pode
+        # instruir o caso; é elaboração e não reescreve ato publicado.
+        "editais": 33,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -842,7 +857,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 5 com a 148**: a `divulgacao/0005` cria as duas tabelas da publicação das
         # inscrições e os seus gatilhos. Só cria: nenhuma coluna em tabela existente, nenhuma linha
         # percorrida (148, FR-5437).
-        "divulgacao": 5,
+        # **Sobe para 6 com a 182**: a publicação congela a assinatura da participação e admite a
+        # situação substituída sem retirar nenhuma inscrição da relação de recebidas.
+        "divulgacao": 6,
     }
     for app, quantas in esperadas.items():
         migrations = sorted((raiz / app / "migrations").glob("[0-9]*.py"))
@@ -974,7 +991,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 5 com a 148**: a `divulgacao/0005` cria as duas tabelas da publicação das
         # inscrições. Não é a 022 tocando o que lê: é outra feature, e só cria — nenhuma coluna em
         # tabela existente, nenhuma linha percorrida (148, FR-5437).
-        "divulgacao": 5,
+        # **Sobe para 6 com a 182**: outra feature registra participação efetiva, sem persistir
+        # estado da supervisão da 022.
+        "divulgacao": 6,
         # **Sobe para 15 com a 021**: a `editais/0014` põe o método de sorteio no marco e a `0015`
         # o local do Evento. As duas são elaboração — quem declara é o Edital —, e nenhuma delas é
         # da supervisão.
@@ -1049,7 +1068,8 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 32 com a 166**: a `editais/0032` acrescenta à Etapa a admissão do vídeo
         # (FR-7102). Nasce `False` — "não admite" —, que é o que toda Etapa significava; elaboração,
         # fora do `M`.
-        "editais": 32,
+        # **Sobe para 33 com a 182**: finalidade de identificação é elaboração do Edital.
+        "editais": 33,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se

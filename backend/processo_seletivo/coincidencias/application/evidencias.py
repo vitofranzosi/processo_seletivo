@@ -1,0 +1,290 @@
+"""Localiza e recebe prova privada sem copiar bytes da inscrição (182, FR-8421)."""
+
+import hashlib
+from dataclasses import dataclass
+
+from django.conf import settings
+from django.db import connection
+from django.db.models import F
+from django.utils.dateparse import parse_datetime
+
+from processo_seletivo.coincidencias.models import (
+    CasoDeCpfCoincidente,
+    EvidenciaDeIdentificacao,
+    SolicitacaoDeEvidencia,
+)
+from processo_seletivo.editais.domain.documentos import (
+    COMPROVANTE_DE_CPF,
+    DOCUMENTO_COM_FOTO,
+    DOCUMENTO_COM_FOTO_E_CPF,
+)
+from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
+from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.application.commands import command_context
+from processo_seletivo.shared.arquivos import aceitar, resumo
+
+
+@dataclass(frozen=True)
+class ContextoDaIdentificacao:
+    inscricao: Inscricao
+    caso: CasoDeCpfCoincidente
+    solicitacao: SolicitacaoDeEvidencia | None
+    evidencias: tuple[EvidenciaDeIdentificacao, ...]
+    documentos_reaproveitados: tuple
+    prazo: object | None
+    instrucoes: str
+
+
+def documentos_reaproveitaveis(
+    *, edital_id, cpf_normalizado, identity_subject, versoes_conhecidas=None
+):
+    """Devolve os registros originais suficientes; nunca cria outro arquivo."""
+    inscricoes = (
+        Inscricao.objects.filter(
+            edital_id=edital_id,
+            cpf_normalizado=cpf_normalizado,
+            identity_subject=identity_subject,
+            status=Inscricao.Status.SUBMETIDA,
+        )
+        .select_related("versao_aceita")
+        .prefetch_related("documentos")
+        .order_by("-submitted_at", "-protocolo")
+    )
+    return documentos_reaproveitaveis_do_universo(
+        inscricoes=inscricoes,
+        identity_subject=identity_subject,
+        versoes_conhecidas=versoes_conhecidas,
+    )
+
+
+def documentos_reaproveitaveis_do_universo(
+    *, inscricoes, identity_subject, versoes_conhecidas=None
+):
+    """Aplica a mesma seleção sobre um universo já autorizado e carregado pela ficha."""
+    conhecidas = versoes_conhecidas or {}
+    documentos_por_tipo = {}
+    proprias = sorted(
+        (
+            item
+            for item in inscricoes
+            if item.identity_subject == identity_subject
+            and item.status == Inscricao.Status.SUBMETIDA
+        ),
+        key=lambda item: (item.submitted_at, item.protocolo, str(item.id)),
+        reverse=True,
+    )
+    for inscricao in proprias:
+        versao = conhecidas.get(inscricao.versao_aceita_id) or inscricao.versao_aceita
+        por_requisito = {
+            str(item.get("id")): item.get("identityEvidenceKind")
+            for item in (versao.content.get("documentRequirements") or [])
+            if isinstance(item, dict)
+        }
+        for documento in inscricao.documentos.all():
+            finalidade = por_requisito.get(str(documento.requirement_id))
+            if finalidade and finalidade not in documentos_por_tipo:
+                documentos_por_tipo[finalidade] = documento
+
+    combinado = documentos_por_tipo.get(DOCUMENTO_COM_FOTO_E_CPF)
+    if combinado is not None:
+        return (combinado,)
+    foto = documentos_por_tipo.get(DOCUMENTO_COM_FOTO)
+    cpf = documentos_por_tipo.get(COMPROVANTE_DE_CPF)
+    if foto is not None and cpf is not None:
+        return (foto, cpf)
+    return ()
+
+
+def _evento_da_solicitacao(solicitacao):
+    if solicitacao is None:
+        return None
+    return next(
+        (
+            item
+            for item in solicitacao.versao_consolidada.content.get("schedule") or []
+            if str(item.get("id")) == str(solicitacao.evento_id_publicado)
+        ),
+        None,
+    )
+
+
+def prazo_da_solicitacao(solicitacao):
+    evento = _evento_da_solicitacao(solicitacao)
+    return parse_datetime(evento.get("endAt")) if evento and evento.get("endAt") else None
+
+
+def contexto_do_titular(*, inscricao_id, identity_subject):
+    inscricao = (
+        Inscricao.objects.select_related("edital", "versao_aceita")
+        .filter(
+            pk=inscricao_id,
+            identity_subject=identity_subject,
+            status=Inscricao.Status.SUBMETIDA,
+        )
+        .first()
+    )
+    if inscricao is None:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    caso = CasoDeCpfCoincidente.objects.filter(
+        edital_id=inscricao.edital_id, cpf_normalizado=inscricao.cpf_normalizado
+    ).first()
+    if caso is None:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    solicitacao = (
+        SolicitacaoDeEvidencia.objects.filter(caso=caso, identity_subject=identity_subject)
+        .select_related("versao_consolidada")
+        .order_by("-solicitada_em", "-id")
+        .first()
+    )
+    reaproveitados = documentos_reaproveitaveis(
+        edital_id=inscricao.edital_id,
+        cpf_normalizado=inscricao.cpf_normalizado,
+        identity_subject=identity_subject,
+    )
+    if solicitacao is None and not reaproveitados:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    evidencias = tuple(solicitacao.evidencias.order_by("enviada_em", "id")) if solicitacao else ()
+    regra = (
+        solicitacao.versao_consolidada.content.get("coincidentCpfRule") or {} if solicitacao else {}
+    )
+    return ContextoDaIdentificacao(
+        inscricao=inscricao,
+        caso=caso,
+        solicitacao=solicitacao,
+        evidencias=evidencias,
+        documentos_reaproveitados=tuple(reaproveitados),
+        prazo=prazo_da_solicitacao(solicitacao),
+        instrucoes=str(
+            regra.get("instructions")
+            or "Envie um documento oficial de identificação com foto em PDF."
+        ),
+    )
+
+
+def _travar_envio(solicitacao, tipo):
+    if connection.vendor != "postgresql":
+        return
+    material = f"evidencia:{solicitacao.pk}:{tipo}".encode()
+    chave = int.from_bytes(hashlib.sha256(material).digest()[:8], "big", signed=True)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [chave])
+
+
+def enviar(*, solicitacao, identity_subject, tipo, arquivo):
+    """Acrescenta uma folha à cadeia; reenvio idêntico devolve a folha vigente."""
+    if solicitacao is None or solicitacao.identity_subject != identity_subject:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    if tipo not in EvidenciaDeIdentificacao.Tipo.values:
+        raise DomainError("invalid_evidence_type", "Escolha o tipo do documento.", 422)
+    aceitar(
+        arquivo,
+        nome_original=arquivo.name,
+        limite_em_bytes=settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES,
+    )
+    conteudo_hash = resumo(arquivo)
+    with command_context() as agora:
+        _travar_envio(solicitacao, tipo)
+        fim = prazo_da_solicitacao(solicitacao)
+        if fim is not None and agora > fim:
+            raise DomainError(
+                "evidence_period_closed",
+                "O prazo para enviar este documento terminou. A comissão ainda pode analisar "
+                "o caso.",
+                409,
+            )
+        vigente = (
+            EvidenciaDeIdentificacao.objects.filter(
+                solicitacao=solicitacao, tipo=tipo, sucessora__isnull=True
+            )
+            .order_by("-enviada_em", "-id")
+            .first()
+        )
+        if vigente is not None and vigente.sha256 == conteudo_hash:
+            return vigente
+        evidencia = EvidenciaDeIdentificacao(
+            solicitacao=solicitacao,
+            tipo=tipo,
+            nome_original=arquivo.name[:255],
+            tamanho=arquivo.size,
+            sha256=conteudo_hash,
+            antecessora=vigente,
+            enviada_em=agora,
+        )
+        evidencia.arquivo.save(arquivo.name, arquivo, save=False)
+        caminho = evidencia.arquivo.name
+        try:
+            evidencia.save()
+            CasoDeCpfCoincidente.objects.filter(pk=solicitacao.caso_id).update(
+                revisao=F("revisao") + 1, alterado_em=agora
+            )
+        except Exception:
+            ArmazenamentoPrivado().delete(caminho)
+            raise
+        return evidencia
+
+
+def evidencia_do_titular(*, inscricao_id, evidencia_id, identity_subject):
+    contexto = contexto_do_titular(inscricao_id=inscricao_id, identity_subject=identity_subject)
+    evidencia = (
+        EvidenciaDeIdentificacao.objects.select_related("solicitacao__caso__edital")
+        .filter(
+            pk=evidencia_id,
+            solicitacao__caso=contexto.caso,
+            solicitacao__identity_subject=identity_subject,
+        )
+        .first()
+    )
+    if evidencia is None:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    return contexto.inscricao, evidencia
+
+
+def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
+    """Uma ação por caso, ancorada na inscrição própria mais recente."""
+    enviadas = [
+        item
+        for item in inscricoes
+        if item.status == Inscricao.Status.SUBMETIDA and item.identity_subject == identity_subject
+    ]
+    if not enviadas:
+        return {}
+    casos = list(
+        CasoDeCpfCoincidente.objects.filter(
+            edital_id__in={item.edital_id for item in enviadas},
+            cpf_normalizado__in={item.cpf_normalizado for item in enviadas},
+        )
+    )
+    solicitacoes = {
+        item.caso_id: item
+        for item in SolicitacaoDeEvidencia.objects.filter(
+            caso_id__in=[caso.id for caso in casos], identity_subject=identity_subject
+        )
+        .select_related("versao_consolidada")
+        .prefetch_related("evidencias")
+        .order_by("solicitada_em", "id")
+    }
+    acoes = {}
+    for caso in casos:
+        proprias = [
+            item
+            for item in enviadas
+            if (item.edital_id, item.cpf_normalizado) == (caso.edital_id, caso.cpf_normalizado)
+        ]
+        if not proprias:
+            continue
+        ancora = max(
+            proprias,
+            key=lambda item: (item.submitted_at, item.protocolo, str(item.id)),
+        )
+        solicitacao = solicitacoes.get(caso.id)
+        prazo = prazo_da_solicitacao(solicitacao)
+        recebeu = solicitacao is None or bool(list(solicitacao.evidencias.all()))
+        pode_enviar = bool(solicitacao and not recebeu and (prazo is None or agora <= prazo))
+        acoes[ancora.id] = {
+            "prazo": prazo,
+            "pode_enviar": pode_enviar,
+            "recebeu": recebeu,
+            "rotulo": "Documento recebido" if recebeu else "Ação de identificação",
+        }
+    return acoes

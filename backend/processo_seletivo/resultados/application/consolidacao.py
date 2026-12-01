@@ -402,6 +402,23 @@ def consolidar(
         # **A mesma regra que a confirmação declarou**, relida aqui: o que vale é o estado do
         # instante do ato, e não o que a tela anterior viu.
         etapa, consolidaveis, recusas = _plano_do_lote(edital, etapa_id, ids)
+        # O gate vem depois de validar a seleção pelo contrato antigo e antes da primeira escrita
+        # (182, FR-8434). Assim, uma inscrição de outro Edital continua sendo erro do pedido, em vez
+        # de receber a recusa de participação que só faz sentido para este certame.
+        from processo_seletivo.coincidencias.application.divergencias import RESULTADO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricoes_efetivas,
+        )
+
+        exigir_inscricoes_efetivas(
+            edital=edital,
+            inscricao_ids=ids,
+            instante=ctx.now,
+            operacao="consolidar os resultados",
+            ator=actor,
+            cadeia=RESULTADO,
+            corrige_cadeia=True,
+        )
 
         criados = []
         # **A versão da regra aplicada é a vigente no ato** (165, D-006), lida uma vez e só quando

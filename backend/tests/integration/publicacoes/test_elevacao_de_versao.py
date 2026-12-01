@@ -502,14 +502,18 @@ def test_a_publicacao_na_versao_6_continua_servindo_o_conteudo_literal(legado_v6
 #: **E muda com a `165`, também de propósito**: o degrau 24 escreve `deliberationRule: null` em toda
 #: Etapa — "sem regra" —, que é verdade sobre todo Edital publicado antes; e a Etapa colegiada dele
 #: continua impedida na consolidação, como era (165, D-002, FR-7054).
+#:
+#: **E muda com a `182`, também de propósito**: o degrau 26 declara a ausência da regra de CPF
+#: coincidente na raiz e da finalidade de evidência nos Documentos Exigidos. Isso preserva a
+#: semântica do acervo, que não tinha essa capacidade publicada.
 CENSO_DOS_DEGRAUS_ANTES_DA_032 = {
-    "SCHEMA_VERSION": 25,
+    "SCHEMA_VERSION": 26,
     "DEGRAUS": (5, 6, 21, 22, 23, 24, 25),
     "DEGRAUS_DE_PERFIL": (7, 12, 13, 14, 15),
-    "DEGRAUS_DA_RAIZ": (7, 9, 16),
+    "DEGRAUS_DA_RAIZ": (7, 9, 16, 26),
     "DEGRAUS_DE_MARCO": (8, 10, 13),
     "DEGRAUS_DE_EVENTO": (11, 20),
-    "DEGRAUS_DE_DOCUMENTO": (9, 17, 18, 19),
+    "DEGRAUS_DE_DOCUMENTO": (9, 17, 18, 19, 26),
 }
 
 
