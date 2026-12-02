@@ -262,3 +262,32 @@ administração, com prazo anterior ao primeiro Edital real.
 **Decisão**: `aprovar` o incremento para continuidade e encerramento do QA funcional local. A
 aprovação não autoriza produção; documentos reais e publicação produtiva continuam bloqueados pelo
 P2-01 e pela decisão expressa do usuário de validar localmente antes de qualquer implantação.
+
+## Gate final pós-validação guiada — 2026-12-02
+
+**Escopo revisado**: diff integral da feature contra a base, configuração, dependências, migrations,
+CI, dados pessoais, autorização, documentos privados, decisão/revisão, notificações e portas de
+participação. Não houve alteração de dependências ou de CI no incremento final; nenhuma migration
+foi executada nesta rodada.
+
+**Evidências**:
+
+- S1 a S6 e os gates de publicação, avaliação, classificação, sorteio, resultado e convocação foram
+  exercitados com dados sintéticos no ambiente local;
+- os caminhos de presidência e Gestor, o isolamento entre identidades, o download privado, a
+  concorrência da prévia e a revisão append-only foram conferidos;
+- a suíte PostgreSQL dirigida fechou com 104 testes aprovados, incluindo autorização, operações
+  sensíveis, imutabilidade, avisos e todos os gates da feature;
+- Ruff check e format check, `manage.py check` e `makemigrations --check --dry-run` ficaram verdes;
+- não houve uso de dados reais, deploy, migration ou publicação em produção.
+
+**Classificação final**:
+
+- **P0**: nenhum achado aberto;
+- **P1**: nenhum achado aberto; P1-R03 e P1-R04 permanecem encerrados;
+- **P2**: permanece o P2-01, sobre política operacional de retenção, eliminação e cópias em backup,
+  a concluir antes do primeiro Edital real;
+- **P3**: nenhum achado impeditivo novo.
+
+**Decisão**: `aprovar para revisão e pull request`, sem autorização para produção. O P2-01 não
+invalida os testes locais, mas continua sendo condição de prontidão operacional para uso real.

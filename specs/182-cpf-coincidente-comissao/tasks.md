@@ -211,7 +211,7 @@ universos e decisões anteriores continuam reproduzíveis.
 - [X] T075 Executar `make lint check` e os diretórios afetados com `make test-pg`, corrigindo toda regressão em arquivos da feature
 - [X] T076 Executar a suíte PostgreSQL completa uma única vez, registrar resultado em `specs/182-cpf-coincidente-comissao/evidencias.md` e distinguir oscilações conhecidas de falhas de produto
 - [X] T077 Executar revisão de segurança do diff, configurações, dependências, migrations e CI e registrar decisão P0–P3 em `specs/182-cpf-coincidente-comissao/seguranca.md`
-- [ ] T078 Executar o roteiro local sem produção e preparar os checkpoints guiados em `specs/182-cpf-coincidente-comissao/validacao-guiada.md`
+- [X] T078 Executar o roteiro local sem produção e preparar os checkpoints guiados em `specs/182-cpf-coincidente-comissao/validacao-guiada.md`
 - [X] T079 [US2] Expor casos não definitivos em “Minhas atividades” da presidência e, sem presidência ativa, do Gestor em `backend/processo_seletivo/interface/atividades.py` e `backend/processo_seletivo/coincidencias/application/selectors.py`
 - [X] T080 [US2] Acrescentar caminho autorizado da página do Edital para a fila em `backend/processo_seletivo/interface/centro_do_edital.py` e `backend/processo_seletivo/interface/templates/interface/centro_do_edital.html`
 - [X] T081 [US2] Enviar aviso operacional neutro à presidência ou ao Gestor de contingência depois do commit em `backend/processo_seletivo/coincidencias/application/notificacoes.py`

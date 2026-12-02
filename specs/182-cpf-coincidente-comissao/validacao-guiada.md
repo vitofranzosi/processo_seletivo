@@ -502,3 +502,39 @@ reexecução visual; não houve publicação em produção.
 - O cenário S2 fica **aprovado** quanto à composição das regras por Perfil e por Edital,
   persistência dos efeitos e isolamento entre as identidades. A comunicação e a reabertura por
   evidência permanecem cobertas pelos demais cenários do roteiro.
+
+## Encerramento da validação guiada — 02/12/2026
+
+### S6 — ausência de documento e de resposta
+
+- Duas inscrições no mesmo Perfil, com os mesmos dados declarados e sem documento ou manifestação,
+  foram aceitas e permaneceram auditáveis.
+- A ausência de resposta não impediu a decisão institucional. A comissão registrou a limitação na
+  fundamentação, agrupou as inscrições como pertencentes à mesma pessoa e aplicou a regra publicada
+  de prevalência do envio mais recente.
+- A inscrição mais recente permaneceu efetiva e a anterior foi substituída por envio posterior.
+  A ação de identificação continuou disponível no portal e uma evidência posterior pode reabrir o
+  caso para revisão, sem reescrever a decisão anterior.
+- O cenário S6 fica **aprovado**.
+
+### Gates e caminhos operacionais
+
+- A fila apareceu em `Minhas atividades` para a presidência e, na ausência de presidência ativa,
+  para o Gestor. A página do Edital também ofereceu caminho autorizado para a fila.
+- A relação administrativa de recebidas manteve todas as inscrições enviadas e sinalizou o CPF
+  repetido. A publicação da relação de recebidas preservou o universo completo, mas sua confirmação
+  foi recusada enquanto havia caso institucional pendente.
+- Distribuição/avaliação, cálculo da classificação, preparação do sorteio e demais atos que geram
+  vantagem foram recusados enquanto havia pendência de coincidência. Depois da decisão, somente a
+  participação efetiva foi consumida.
+- Download privado de documentos, isolamento por protocolo, conflito de versão da prévia, revisão
+  sucessora, avisos neutros e exibição individual do efeito foram conferidos no ambiente local.
+- Editais com e sem sorteio foram exercitados. Nenhuma etapa foi publicada em produção.
+
+### Veredito
+
+S1 a S6 e os gates finais ficam **aprovados no ambiente local**. Em 02/12/2026, a suíte dirigida do
+quickstart fechou com **104 testes PostgreSQL aprovados**, e `ruff check`, `ruff format --check`,
+`manage.py check` e `makemigrations --check --dry-run` ficaram verdes. A validação encerra a T078,
+mas não autoriza implantação: produção continua fora do escopo e depende do tratamento do P2-01
+registrado em `seguranca.md`.

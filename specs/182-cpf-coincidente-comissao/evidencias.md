@@ -74,3 +74,28 @@ Quatro envios da mesma pessoa produziram um único caso: o P1 anterior foi subst
 recente; esse P1 recente foi então substituído pelo limite de duas inscrições do Edital; P2 e P3
 permaneceram efetivos. A conferência direta da decisão persistida confirmou efeitos, razões e
 referências, e as quatro sessões do portal exibiram somente o resultado do próprio protocolo.
+
+## Fechamento da T078 — 02/12/2026
+
+O registro histórico acima descreve o estado anterior ao encerramento. A validação guiada foi
+concluída com dados sintéticos: S1 a S6 foram aprovados, incluindo ausência de documento/resposta,
+mesma pessoa em mais de um Perfil, limite total do Edital, pessoas distintas, CPF informado
+incorretamente e possível uso indevido sem conclusão automática de fraude.
+
+Também foram aprovados os caminhos da presidência e do Gestor de contingência, o isolamento dos
+documentos e efeitos, a revisão sucessora, os avisos neutros e os gates de publicação das
+inscrições, avaliação, classificação, sorteio, resultado e convocação. Os atos continuaram
+append-only e as inscrições não efetivas permaneceram enviadas e auditáveis.
+
+Na verificação final dirigida prevista no quickstart:
+
+| Verificação | Resultado em 02/12/2026 |
+|---|---|
+| `ruff check` | verde |
+| `ruff format --check` | verde; 2.450 arquivos já formatados |
+| `manage.py check` | verde; nenhum problema identificado |
+| `makemigrations --check --dry-run` | verde; nenhuma mudança não declarada |
+| suíte PostgreSQL dirigida da feature | **104 passaram, 0 falhas**, em 43,18 s |
+
+A T078 está concluída. Nenhuma migration foi aplicada nesta rodada, nenhum dado real foi usado e
+nenhuma publicação ou implantação em produção foi executada.
