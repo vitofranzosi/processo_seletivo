@@ -1018,7 +1018,10 @@ form.convite{margin:.75rem 0 0}
   gap:.3rem 1rem;margin:.5rem 0}
 .decisao-de-cpf dt{color:var(--texto-fraco)}
 .decisao-de-cpf dd{margin:0;overflow-wrap:anywhere}
-@media (max-width:35rem){.decisao-de-cpf dl{grid-template-columns:1fr;gap:.1rem}.decisao-de-cpf dd{margin-bottom:.5rem}}
+@media (max-width:35rem){
+  .decisao-de-cpf dl{grid-template-columns:1fr;gap:.1rem}
+  .decisao-de-cpf dd{margin-bottom:.5rem}
+}
 .rotulo-da-situacao{display:inline-flex;align-items:center;gap:.4rem;margin:0;padding:.3rem .9rem .3rem .65rem;
   border-radius:var(--raio-pilula);font-size:1.125rem;font-weight:700;border:1px solid var(--verde);
   color:var(--verde-escuro)}

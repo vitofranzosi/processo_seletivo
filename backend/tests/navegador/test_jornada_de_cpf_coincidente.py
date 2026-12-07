@@ -75,7 +75,7 @@ def test_candidato_envia_e_comissao_visualiza_sem_vazamento_entre_as_telas(
         )
     )
     expect(comissao.get_by_role("heading", name="Análise de coincidência de CPF")).to_be_visible()
-    expect(comissao.get_by_role("link", name="Abrir arquivo")).to_be_visible()
+    expect(comissao.get_by_role("link", name="Baixar arquivo para conferência")).to_be_visible()
     expect(comissao.get_by_text("Nenhum arquivo adicional recebido.")).to_have_count(0)
     assert comissao.evaluate("window.__violacoes") == []
     jornada.capturar(comissao, "comissao-evidencia-disponivel")

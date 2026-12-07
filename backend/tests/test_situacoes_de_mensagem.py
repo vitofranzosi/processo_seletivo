@@ -42,7 +42,7 @@ from processo_seletivo.convocacao.application.comunicar import REVISAO_DA_FR_084
 RAIZ = Path(__file__).resolve().parents[1] / "processo_seletivo"
 SPEC_DA_010 = Path(__file__).resolve().parents[2] / "specs" / "010-area-do-candidato" / "spec.md"
 
-# As cinco situações da `FR-084` revisada, e o módulo onde cada uma vive. **Declaradas, e não
+# As sete situações da `FR-084` revisada, e o módulo onde cada uma vive. **Declaradas, e não
 # descobertas**: é a lista contra a qual a varredura compara, e acrescentar uma linha aqui é o
 # gesto que obriga a revisar a norma antes — não depois. **Pares, e não dicionário** (134): a
 # quarta e a quinta saem do mesmo despacho, e um dicionário por módulo não as contaria.

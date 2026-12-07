@@ -859,7 +859,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # percorrida (148, FR-5437).
         # **Sobe para 6 com a 182**: a publicação congela a assinatura da participação e admite a
         # situação substituída sem retirar nenhuma inscrição da relação de recebidas.
-        "divulgacao": 6,
+        # **Sobe para 7 ainda com a 182**: a decisão institucional também pode deixar sem efeito a
+        # inscrição cuja identificação seja incompatível com o CPF declarado.
+        "divulgacao": 7,
     }
     for app, quantas in esperadas.items():
         migrations = sorted((raiz / app / "migrations").glob("[0-9]*.py"))
@@ -993,7 +995,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # tabela existente, nenhuma linha percorrida (148, FR-5437).
         # **Sobe para 6 com a 182**: outra feature registra participação efetiva, sem persistir
         # estado da supervisão da 022.
-        "divulgacao": 6,
+        # **Sobe para 7 ainda com a 182**: a publicação distingue a inscrição sem efeito por
+        # identificação incompatível; continua sem alterar estado da supervisão.
+        "divulgacao": 7,
         # **Sobe para 15 com a 021**: a `editais/0014` põe o método de sorteio no marco e a `0015`
         # o local do Evento. As duas são elaboração — quem declara é o Edital —, e nenhuma delas é
         # da supervisão.
