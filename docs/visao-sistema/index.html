@@ -54,6 +54,7 @@
       <li><a href="#pg-resultados">Resultados e recursos</a></li>
       <li><a href="#pg-convocacao">Convocação e matrícula</a></li>
       <li><a href="#pg-candidato">Candidato e portal</a></li>
+      <li><a href="#pg-coincidencias-cpf">Coincidências de CPF</a></li>
       <li><a href="#pg-permissoes">Quem pode fazer o quê</a></li>
       <li><a href="#pg-estados">Estados e ciclos de vida</a></li>
       <li><a href="#pg-garantias">Segurança e auditoria</a></li>
@@ -88,7 +89,7 @@
 <nav class="trilha-nav" aria-label="Você está em"></nav>
 <article class="pagina" id="pg-inicio" data-camada="entender" data-titulo="Início">
 <section id="inicio">
-  <p class="trilha">Visão do produto · consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
+        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -444,8 +445,8 @@
       listas de inscrições, resultados e convocações ficam publicados com documento; o sorteio tem
       página de verificação e manifesto que qualquer pessoa confere, inclusive fora do sistema
       (<a href="#sorteio-verificacao">ver</a>).</li>
-    <li><strong>O sistema escreve ao candidato em seis situações no código</strong> (a norma da FR-084 diz sete: a do desfecho, da 156, ainda não tem código), e as que dependem de um gesto — os avisos
-      de resultado e de chamada, o de pendência documental e o de agenda — saem pela chave única
+    <li><strong>O sistema escreve ao candidato apenas nas situações declaradas e guardadas pela suíte</strong>, e as que dependem de um gesto — os avisos
+      de resultado e de chamada, o de pendência documental, o de agenda e os do tratamento de CPF coincidente — saem pela chave única
       <code>AVISOS_AOS_CANDIDATOS</code>, <strong>ligada por padrão em todo ambiente, a produção inclusive</strong>, desde 15/11
       (<a href="#area-do-candidato">ver</a>).</li>
   </ul>
@@ -11235,7 +11236,7 @@ Em paralelo, se o Edital pede:
       <dt>O gesto e a prévia</dt><dd><code>avisos/application/pendencias.py</code> · <code>avisar_pendencias_view</code> em <code>interface/views.py</code> (rota <code>avisar-pendencias</code>) · a seção em <code>convocacao.html</code></dd>
       <dt>O texto</dt><dd><code>avisos/domain/pendencia.py</code> · <code>avisos/domain/nomes.py</code> (códigos de recusa e operações)</dd>
       <dt>O despacho</dt><dd><code>avisos/application/despacho.py</code> (a releitura antes de enviar e <code>REVISAO_DA_FR_084_PELA_134</code>) · <code>avisos/migrations/0002_origem_pendencia.py</code></dd>
-      <dt>A guarda das situações</dt><dd><code>tests/test_situacoes_de_mensagem.py</code> (seis situações)</dd>
+      <dt>A guarda das situações</dt><dd><code>tests/test_situacoes_de_mensagem.py</code></dd>
       <dt>Especificação</dt><dd><code>specs/134-aviso-de-pendencia-documental/</code> — há duas specs 134, e por isso esta Visão diz “134, aviso” e “134, cenários”</dd>
     </dl></div></details>
 
@@ -12242,8 +12243,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
 
     <h3>Os e-mails que o sistema envia</h3>
     <p>
-      O sistema envia mensagem em exatamente seis situações — o código de acesso, com o aviso de mudança de credencial, é a primeira —, e uma varredura
-      na suíte reprova qualquer envio num módulo não declarado — a próxima não entra calada. A quarta
+      O sistema envia mensagem apenas nas situações declaradas, e uma varredura
+      na suíte reprova qualquer envio num módulo não declarado — a próxima não entra calada. Entre elas estão o código de acesso, a confirmação da inscrição, os avisos da condução do certame e, desde a feature 182, as comunicações neutras de abertura, decisão e revisão de coincidência de CPF. O aviso complementar
       entrou em 09/10 com a 066, revisando a regra da área do candidato (FR-084 da <code>010</code>): o
       <strong>aviso complementar</strong>, vinculado a ato oficial já publicado e sem efeito sobre prazo,
       classificação, situação ou direito. A quinta entrou em 08/11 com a <a href="#aviso-de-pendencia">134, aviso</a>, que revisou a mesma regra: o <strong>aviso de pendência documental</strong>, por gesto da comissão, sem o motivo e sem efeito sobre o prazo. A sexta entrou em 14/11 com a <a href="#agenda-da-etapa">167, agenda</a>, que revisou a mesma regra, com a revisão datada de 14/11: o <strong>aviso do horário</strong>, um por pessoa, criado pela publicação, pela remarcação ou pela inclusão, e nunca pelo cancelamento.
@@ -12259,19 +12260,22 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>Aviso complementar, quando alguém da seleção o envia</td><td>O do modelo; os três iniciais usam o neutro <em>“Processo Seletivo Ifes — Nova publicação disponível”</em></td><td>O e-mail principal (ou o da Inscrição)</td><td>O texto do modelo, com variáveis controladas, e um rodapé fixo que aponta a publicação oficial e diz que o aviso não a substitui. Sem posição, sem resultado individual, sem a situação de ninguém: orienta a consulta na área do candidato. Ver <a href="#resultados">Resultados</a></td></tr>
           <tr><td>Aviso de pendência documental, quando a comissão o aciona na condução da convocação</td><td><em>“Ifes · Edital N/AAAA: há documento da sua convocação para revisar”</em></td><td>O e-mail principal (ou o da Inscrição) de quem tem item pendente</td><td>O nome publicado de cada documento pendente — o de modalidade, como <em>“um documento da sua modalidade de concorrência”</em> —, o vencimento e o link da convocação. Sem o motivo da pendência, sem nome, sem CPF; o rodapé diz que não é a convocação e não altera o prazo. Ver <a href="#aviso-de-pendencia">o aviso de pendência</a></td></tr>
           <tr><td>Aviso do horário, quando a comissão publica, remarca ou inclui na agenda da Etapa</td><td><em>“Seu horário: {Etapa} — {Edital}”</em> / <em>“Seu horário mudou: {Etapa} — {Edital}”</em></td><td>O e-mail principal (ou o da Inscrição) de cada pessoa afetada, um aviso para cada uma</td><td>O dia, o horário e a duração, a banca, a sala virtual ou o local e as orientações — da própria pessoa. Sem CPF e sem motivo; o rodapé diz que o que vale é a agenda publicada. O cancelamento não avisa. Ver <a href="#agenda-da-etapa">a agenda da Etapa</a></td></tr>
+          <tr><td>Abertura ou atualização de um caso de CPF coincidente</td><td><em>“Acompanhamento da sua inscrição”</em></td><td>Cada e-mail vinculado às inscrições alcançadas</td><td>Informa que há uma atualização e orienta a entrar normalmente na Área do Candidato. Sem CPF, sem nome ou quantidade de outras identidades, sem conclusão e sem link que autentica</td></tr>
+          <tr><td>Decisão institucional sobre CPF coincidente</td><td><em>“Decisão sobre sua inscrição”</em></td><td>Cada e-mail vinculado às inscrições alcançadas</td><td>Orienta a consultar somente o efeito aplicável à própria inscrição, o prazo e o canal de revisão na Área do Candidato. Não revela o efeito ou os dados de outra pessoa</td></tr>
+          <tr><td>Revisão da decisão sobre CPF coincidente</td><td><em>“Revisão da sua inscrição”</em></td><td>Cada e-mail vinculado às inscrições alcançadas</td><td>Informa que a revisão foi analisada e remete à Área do Candidato, que permanece a fonte da situação individual. Sem dados das demais identidades</td></tr>
         </tbody>
       </table>
     </div>
     <div class="aviso aviso-chave" id="aviso-ligado-por-padrao"><span class="titulo">Os avisos vêm ligados por padrão, desde 15/11</span>
-      <p>Por decisão do usuário, registrada em <code>doc/decisao-avisos-ligados-por-padrao-2026-11-15.md</code> (#570), <code>AVISOS_AOS_CANDIDATOS</code> passou a valer <strong>ligada em todo ambiente, a produção inclusive</strong>. O motivo: com ela desligada, a agenda da Etapa era publicada e ninguém era avisado do horário, e o candidato perdia a Etapa por não ter visto a publicação. A chave é <strong>uma só</strong> para todas as origens — resultado, chamada, pendência, agenda e passo. <strong>Continua valendo:</strong> a confirmação não envia, quem envia é <code>manage.py despachar_avisos</code>; a produção recusa subir sem um correio que entregue; o aviso antigo não dispara ao ligar, porque a janela de despacho (24 horas) expira o mais velho; e o limite por minuto precisa caber no da conta de correio. <strong>Mudou:</strong> a validação de LGPD com o encarregado de dados e a de SPF/DKIM deixaram de ser <em>condição</em> para ligar e ficam como <em>recomendação</em>. Um ambiente sem correio pronto desliga com <code>AVISOS_AOS_CANDIDATOS=false</code>.</p>
+      <p>Por decisão do usuário, registrada em <code>doc/decisao-avisos-ligados-por-padrao-2026-11-15.md</code> (#570), <code>AVISOS_AOS_CANDIDATOS</code> passou a valer <strong>ligada em todo ambiente, a produção inclusive</strong>. O motivo: com ela desligada, a agenda da Etapa era publicada e ninguém era avisado do horário, e o candidato perdia a Etapa por não ter visto a publicação. A chave é <strong>uma só</strong> para todas as origens — resultado, chamada, pendência, agenda, passo e coincidência de CPF. <strong>Continua valendo:</strong> a confirmação não envia, quem envia é <code>manage.py despachar_avisos</code>; a produção recusa subir sem um correio que entregue; o aviso antigo não dispara ao ligar, porque a janela de despacho (24 horas) expira o mais velho; e o limite por minuto precisa caber no da conta de correio. <strong>Mudou:</strong> a validação de LGPD com o encarregado de dados e a de SPF/DKIM deixaram de ser <em>condição</em> para ligar e ficam como <em>recomendação</em>. Um ambiente sem correio pronto desliga com <code>AVISOS_AOS_CANDIDATOS=false</code>.</p>
     </div>
     <div class="aviso aviso-lacuna"><span class="titulo">O que continua sem aviso</span>
       <p>Desde a 134 (aviso), a comissão pode avisar quem tem documento pendente na convocação. Desde a 066, a seleção pode avisar por e-mail quem participou de um resultado publicado — inclusive
       de uma publicação que retifica outra — e quem foi convocado numa chamada por publicação. O aviso
       <strong>nunca é automático</strong>: publicar ou comunicar não o dispara, só o gesto de uma pessoa.
-      Continuam sem e-mail a decisão de recurso, o requerimento pendente, a Retificação do <em>Edital</em>,
+      Continuam sem e-mail a decisão de recurso ordinário do certame, o requerimento pendente, a Retificação do <em>Edital</em>,
       o lembrete de prazo e o cancelamento de um horário; o candidato volta ao portal para saber. Acrescentar um deles exige rever a
-      regra de novo, como a 066 fez — não acrescentar um remetente. E a chave
+      regra de novo, como a 066 fez — não acrescentar um remetente. As decisões e revisões de coincidência de CPF são uma exceção expressamente declarada pela 182 e chegam em mensagem neutra, sem expor terceiros. E a chave
       <code>AVISOS_AOS_CANDIDATOS</code> vem <strong>ligada por padrão em todo ambiente</strong> desde 15/11 (#570), e a produção a mantém,
       se o correio entrega: a validação de LGPD com o encarregado de dados continua recomendada.
       <span class="selo selo-parc">Parcial</span></p>
@@ -12283,8 +12287,170 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <dt>Convocação</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/convocacao/application/comunicar.py">convocacao/application/comunicar.py</a></dd>
       <dt>Aviso de pendência documental</dt><dd><code>avisos/application/pendencias.py</code> · <code>avisos/domain/pendencia.py</code> · <code>avisos/migrations/0002_origem_pendencia.py</code></dd>
       <dt>Aviso complementar</dt><dd><code>avisos/application/despacho.py</code> · <code>avisos/domain/modelos_iniciais.py</code> · <code>interface/avisos.py</code></dd>
-      <dt>A varredura das seis situações</dt><dd><code>tests/test_situacoes_de_mensagem.py</code></dd>
+      <dt>Coincidência de CPF</dt><dd><code>coincidencias/application/notificacoes.py</code> · <code>coincidencias/application/avisos.py</code></dd>
+      <dt>A varredura das situações</dt><dd><code>tests/test_situacoes_de_mensagem.py</code></dd>
       <dt>O que a gestão lê de uma inscrição</dt><dd><code>inscricoes/application/consulta.py</code> · <code>interface/templates/interface/inscricao_detalhe.html</code></dd>
+    </dl></div></details>
+  </section>
+
+  <nav class="pag-nav"></nav>
+</article>
+
+<article class="pagina" id="pg-coincidencias-cpf" data-camada="conduzir" data-titulo="Coincidências de CPF">
+  <header>
+    <span class="camada camada-conduzir">Conduzir</span>
+    <h1>Coincidências de CPF</h1>
+    <p class="lead">
+      Como o sistema detecta duas ou mais inscrições enviadas com o mesmo CPF, reúne as evidências
+      e permite que a instituição decida o efeito de cada inscrição sem transformar coincidência em
+      prova automática de identidade, erro ou fraude.
+    </p>
+  </header>
+  <div class="nesta-pagina"></div>
+
+  <section id="cpf-coincidente-finalidade">
+    <h2>Finalidade e limite da funcionalidade</h2>
+    <p>
+      O tratamento existe para impedir que a mesma pessoa obtenha mais de uma participação efetiva
+      onde o Edital admite apenas uma, especialmente em sorteios, classificações e convocações. Ao
+      mesmo tempo, preserva quem compartilhou um CPF por erro ou uso indevido: o sistema não rejeita
+      uma inscrição somente porque outra identidade declarou o mesmo número.
+    </p>
+    <div class="aviso aviso-chave"><span class="titulo">Coincidência não é conclusão</span>
+      <p>O mesmo CPF é apenas o sinal que abre a análise. Não prova que as identidades são da mesma pessoa, não prova fraude e não autoriza a comissão a escolher livremente qual inscrição prevalece. A conclusão precisa ser motivada e sustentada pelas evidências registradas.</p>
+    </div>
+    <p>
+      A identidade do candidato continua vinculada ao acesso por código enviado ao e-mail. CPF e
+      data de nascimento são dados declarados da inscrição; não unem contas, não transferem histórico
+      entre e-mails e não autenticam a pessoa.
+    </p>
+  </section>
+
+  <section id="cpf-coincidente-abertura">
+    <h2>Quando um caso é aberto</h2>
+    <ul>
+      <li>O caso nasce quando existe uma segunda inscrição <strong>enviada</strong>, de outra identidade, com o mesmo CPF normalizado no mesmo Edital.</li>
+      <li>Rascunhos não abrem caso e não entram no cálculo dos efeitos.</li>
+      <li>O envio é concluído normalmente. A detecção não cancela a inscrição nem bloqueia o comprovante.</li>
+      <li>O alcance pode incluir inscrições em um ou em vários Perfis do mesmo Edital.</li>
+      <li>Se uma nova inscrição entrar depois, o caso volta a exigir análise e qualquer prévia anterior fica obsoleta.</li>
+    </ul>
+    <p>
+      Quando o Edital já exige documento oficial com foto e CPF, esse arquivo é reaproveitado no
+      dossiê. Caso contrário, a Área do Candidato apresenta <span class="rotulo-ui">Ação de identificação</span>
+      e permite enviar o documento dentro do prazo publicado. Não enviar o arquivo ou não responder
+      não invalida automaticamente a inscrição e não impede uma decisão institucional motivada.
+    </p>
+  </section>
+
+  <section id="cpf-coincidente-fluxo">
+    <h2>Fluxo da análise institucional</h2>
+    <ol>
+      <li><strong>Detecção:</strong> o sistema cria o caso, preserva os dados declarados no envio e agenda comunicações neutras.</li>
+      <li><strong>Instrução:</strong> a presidência da comissão — ou o gestor, quando ainda não há presidência — abre a fila por <span class="rotulo-ui">Minhas atividades</span> ou pelo Edital, em <span class="rotulo-ui">Coincidências de CPF</span>.</li>
+      <li><strong>Evidências:</strong> são conferidos protocolos, nome, nascimento, Perfil, documentos reaproveitados ou complementares, manifestações e comunicações.</li>
+      <li><strong>Consulta cadastral:</strong> a conferência na Receita Federal é manual. A pessoa responsável registra situação, referência de autenticidade e, quando houver, o comprovante em PDF.</li>
+      <li><strong>Conclusão:</strong> cada inscrição recebe grupo de pessoa, situação do CPF, compatibilidade da identificação e observação; a fundamentação do conjunto é obrigatória.</li>
+      <li><strong>Prévia:</strong> o sistema calcula os efeitos pela regra publicada. Nada é gravado enquanto a pessoa responsável apenas consulta a prévia.</li>
+      <li><strong>Confirmação:</strong> a decisão passa a integrar a trilha, os efeitos chegam à Área do Candidato e os avisos ficam pendentes de despacho.</li>
+      <li><strong>Revisão:</strong> manifestação ou nova evidência reabre o caso. A decisão revisora sucede a anterior, que permanece íntegra e auditável.</li>
+    </ol>
+    <div class="aviso aviso-lacuna"><span class="titulo">Quem atua quando não há comissão</span>
+      <p>A ausência de comissão ou de presidência não impede a publicação do Edital. Enquanto não houver presidente habilitado, o gestor do escopo pode instruir e decidir o caso. Quando a presidência passa a existir, a atribuição normal volta para ela.</p>
+    </div>
+  </section>
+
+  <section id="cpf-coincidente-decisao">
+    <h2>O que a decisão registra</h2>
+    <p>A tela separa três perguntas que não devem ser confundidas:</p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Campo</th><th>O que responde</th><th>Como interpretar</th></tr></thead>
+        <tbody>
+          <tr><td>Grupo de pessoa</td><td>Quais inscrições pertencem à mesma pessoa?</td><td>O mesmo número agrupa a mesma pessoa. Números diferentes representam pessoas distintas. O número é apenas um marcador dentro daquele caso.</td></tr>
+          <tr><td>Situação do CPF</td><td>Como a declaração deve ser qualificada?</td><td>Pode ser confirmado, informado incorretamente, contestado, possível uso indevido ou inconclusivo. “Possível uso indevido” é suspeita, nunca declaração automática de fraude.</td></tr>
+          <tr><td>Compatibilidade da identificação</td><td>O documento e as evidências são compatíveis com o CPF consultado?</td><td>Pode ser compatível, incompatível ou inconclusiva. É este campo que permite afastar uma inscrição de pessoa distinta cujo documento não corresponde ao CPF.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Para pessoas distintas que declararam o mesmo CPF, no máximo um grupo pode ser marcado como
+      compatível com o número consultado. Se a evidência ainda não permite essa conclusão, use
+      <em>inconclusiva</em>; os gates continuam protegendo as etapas que produziriam vantagem.
+    </p>
+  </section>
+
+  <section id="cpf-coincidente-efeitos">
+    <h2>Como os efeitos são calculados</h2>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Conclusão</th><th>Efeito esperado</th><th>Implicação</th></tr></thead>
+        <tbody>
+          <tr><td>Mesma pessoa, mesmo Perfil</td><td>A inscrição enviada mais recentemente permanece efetiva; as anteriores ficam <em>substituídas por envio posterior</em>.</td><td>A pessoa tem uma única participação naquele Perfil.</td></tr>
+          <tr><td>Mesma pessoa, Perfis diferentes, dentro do limite do Edital</td><td>Permanece a inscrição mais recente de cada Perfil.</td><td>A pessoa pode participar em mais de um Perfil somente dentro do teto publicado.</td></tr>
+          <tr><td>Mesma pessoa, limite de inscrições do Edital excedido</td><td>O sistema mantém as inscrições mais recentes até o limite e deixa as excedentes sem efeito pela regra do teto.</td><td>A comissão não escolhe manualmente as inscrições vencedoras.</td></tr>
+          <tr><td>Pessoas distintas; uma identificação compatível e outra incompatível</td><td>A compatível pode permanecer efetiva; a incompatível fica <em>sem efeito por incompatibilidade de identificação</em>.</td><td>O registro incompatível não é apagado nem reescrito e continua auditável.</td></tr>
+          <tr><td>Pessoas distintas e coincidência não resolvida</td><td>O caso permanece pendente.</td><td>Nenhuma etapa protegida pode usar as inscrições enquanto faltar conclusão institucional.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso aviso-chave"><span class="titulo">“Sem efeito” não é exclusão</span>
+      <p>A inscrição continua enviada, com protocolo, comprovante e trilha. Ela apenas deixa de produzir vantagem no certame. A publicação de inscrições recebidas continua podendo mostrá-la com sua situação; sorteio, avaliação, classificação e convocação usam somente a projeção efetiva.</p>
+    </div>
+  </section>
+
+  <section id="cpf-coincidente-gates">
+    <h2>O que fica bloqueado enquanto houver pendência</h2>
+    <p>
+      O Edital pode ser publicado sem comissão e a inscrição pode ser enviada. O bloqueio aparece
+      antes de atos que usem as inscrições para produzir vantagem ou consolidar uma relação oficial:
+    </p>
+    <ul>
+      <li>confirmar a relação de inscrições recebidas;</li>
+      <li>determinar participantes e distribuir inscrições para avaliação;</li>
+      <li>preparar ou executar sorteio;</li>
+      <li>calcular classificação e emitir resultados;</li>
+      <li>convocar, ocupar vagas ou avançar por fluxos equivalentes.</li>
+    </ul>
+    <p>
+      A publicação da relação de recebidas é opcional; deixar de publicá-la não contorna os demais
+      gates. A mensagem de impedimento aponta a fila de coincidências do Edital que precisa ser concluída.
+    </p>
+  </section>
+
+  <section id="cpf-coincidente-candidato">
+    <h2>O que cada candidato vê</h2>
+    <p>
+      A Área do Candidato mostra apenas a própria inscrição: se há ação de identificação, o prazo,
+      o efeito vigente, a regra aplicada e o canal institucional para manifestação ou revisão. Ela
+      não revela quantas identidades existem, seus nomes, e-mails, documentos, protocolos ou efeitos.
+    </p>
+    <p>
+      Os e-mails de abertura, decisão e revisão são deliberadamente neutros e mandam consultar o
+      portal. O estado <em>aceita pelo servidor de correio</em> comprova somente a resposta técnica do
+      servidor; a Área do Candidato é a fonte da situação. Em desenvolvimento, o despacho precisa ser
+      executado com <code>manage.py despachar_avisos</code>.
+    </p>
+  </section>
+
+  <section id="cpf-coincidente-auditoria">
+    <h2>Auditoria, privacidade e retenção</h2>
+    <ul>
+      <li>Decisões e revisões são append-only: corrigir significa registrar sucessora, nunca editar a anterior.</li>
+      <li>Documentos são baixados por rota autorizada; CPF aparece mascarado nas filas.</li>
+      <li>A decisão não altera nome, CPF, data de nascimento ou documento originalmente enviados.</li>
+      <li>Nova inscrição, manifestação ou evidência invalida a prévia ainda não confirmada.</li>
+      <li>O sistema oferece descarte controlado conforme a política configurada, preservando metadados, resumos e trilha.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">Pendência institucional antes da produção real</span>
+      <p>A política formal de retenção, o prazo aplicável e o tratamento de cópias de segurança ainda precisam ser aprovados institucionalmente. O sistema não consegue apagar sozinho cópias externas. A funcionalidade foi validada localmente em 02/12/2026 e não foi publicada em produção.</p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código e na especificação</summary><div class="evidencia-corpo"><dl>
+      <dt>Especificação e regras</dt><dd><code>specs/182-cpf-coincidente-comissao/spec.md</code> · <code>contracts/participacao.md</code> · <code>contracts/seguranca-e-operacao.md</code></dd>
+      <dt>Fluxo da comissão e do gestor</dt><dd><code>coincidencias/</code> · <code>interface/</code></dd>
+      <dt>Área do Candidato e avisos</dt><dd><code>portal/</code> · <code>coincidencias/application/notificacoes.py</code></dd>
+      <dt>Validação guiada</dt><dd><code>specs/182-cpf-coincidente-comissao/validacao-guiada.md</code> · <code>evidencias.md</code></dd>
+      <dt>Guia compartilhável</dt><dd><code>doc/guia-tratamento-de-cpf-coincidente-2026-12-02.md</code></dd>
     </dl></div></details>
   </section>
 
@@ -13893,7 +14059,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <header>
     <span class="camada camada-consultar">Consultar</span>
     <h1>Glossário</h1>
-    <p class="lead">130 termos, cada um com a definição curta, um exemplo, os termos relacionados e o
+    <p class="lead">133 termos, cada um com a definição curta, um exemplo, os termos relacionados e o
     caminho para a explicação completa. Todos sustentados pelo código — nenhum é aspiracional.</p>
   </header>
 
@@ -14025,6 +14191,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">“Cadastro de reserva de até 10 (dez) classificados em cada lista de concorrência”.</dd>
   <dd class="rel"><a href="#g-suplentes">Suplentes (regra de corte)</a> · <a href="#g-reserva-de-vaga">Reserva de vaga (cota)</a> · <a href="#g-vaga-acrescida">Vaga acrescida</a> · <a href="#g-cr">CR</a></dd>
   <dd class="mais"><a href="#cadastro-de-reserva">Saiba mais →</a></dd>
+  <dt id="g-coincidencia-cpf" data-letra="C">Coincidência de CPF</dt>
+  <dd class="def">Ocorrência administrativa aberta quando identidades diferentes enviam inscrições com o mesmo CPF normalizado no mesmo Edital. É sinal para análise, não prova de mesma pessoa, erro ou fraude.</dd>
+  <dd class="ex">Duas inscrições enviadas por e-mails diferentes apresentam o mesmo CPF.</dd>
+  <dd class="rel"><a href="#g-inscricao">Inscrição</a></dd>
+  <dd class="mais"><a href="#cpf-coincidente-finalidade">Saiba mais →</a></dd>
   <dt id="g-comissao" data-letra="C">Comissão</dt>
   <dd class="def">O grupo de pessoas que trabalha num Processo, com duas funções: presidente e membro. Pertence ao Processo, não ao Edital.</dd>
   <dd class="ex">Paulo presidente; Marta e Rui membros.</dd>
@@ -14190,6 +14361,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">“GPS › Processos Seletivos › PS-TEC-2027-1”.</dd>
   <dd class="rel"><a href="#g-barra-lateral">Barra lateral</a></dd>
   <dd class="mais"><a href="#caminho-no-topo">Saiba mais →</a></dd>
+  <dt id="g-grupo-pessoa" data-letra="G">Grupo de pessoa</dt>
+  <dd class="def">Marcador usado dentro de um caso de CPF coincidente: inscrições com o mesmo número foram atribuídas à mesma pessoa; números diferentes representam pessoas distintas.</dd>
+  <dd class="ex">Grupo 1 nas duas inscrições significa “mesma pessoa”; grupos 1 e 2 significam “pessoas distintas”.</dd>
+  <dd class="rel"><a href="#g-coincidencia-cpf">Coincidência de CPF</a></dd>
+  <dd class="mais"><a href="#cpf-coincidente-decisao">Saiba mais →</a></dd>
   <dt id="g-homologacao" data-letra="H">Homologação</dt>
   <dd class="def">A segunda assinatura do rito: a revisão submetida passa a ser candidata à publicação. Revogável antes de publicar.</dd>
   <dd class="ex">“Homologar”, com fundamento.</dd>
@@ -14210,6 +14386,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">INS-2026-K7M4Q2PX.</dd>
   <dd class="rel"><a href="#g-protocolo">Protocolo</a> · <a href="#g-lista-exigida">Lista exigida</a></dd>
   <dd class="mais"><a href="#jornada">Saiba mais →</a></dd>
+  <dt id="g-inscricao-efetiva" data-letra="I">Inscrição efetiva</dt>
+  <dd class="def">Inscrição enviada que pode produzir participação ou vantagem no certame depois de aplicadas as decisões institucionais e os limites do Edital. Uma inscrição sem efeito continua registrada e auditável.</dd>
+  <dd class="ex">Entre dois envios da mesma pessoa no mesmo Perfil, o mais recente permanece efetivo.</dd>
+  <dd class="rel"><a href="#g-inscricao">Inscrição</a> · <a href="#g-coincidencia-cpf">Coincidência de CPF</a></dd>
+  <dd class="mais"><a href="#cpf-coincidente-efeitos">Saiba mais →</a></dd>
   <dt id="g-janela-recursal" data-letra="J">Janela recursal</dt>
   <dd class="def">O prazo, declarado no marco, para recorrer do que ele divulgou: N dias corridos contados da primeira publicação do ato; ou “não admite”; ou nada declarado.</dd>
   <dd class="ex">3 dias corridos.</dd>
@@ -15624,6 +15805,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>02/12/2026</td><td>Feature 182 na branch <code>feat/182-cpf-coincidente-comissao</code>, em <code>cb91357c</code></td><td>O <a href="#pg-coincidencias-cpf">tratamento institucional das coincidências de CPF</a>: finalidade, abertura do caso, documentos, consulta manual, manifestações, decisão e revisão append-only, efeitos, gates, visão do candidato e avisos. Os cenários S1 a S6 e os gates foram percorridos localmente; a funcionalidade não foi publicada em produção. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>20/09/2026</td><td>specs 001–038</td><td>Primeira reconstrução do produto a partir do código.</td></tr>
           <tr><td>29/09/2026</td><td><code>main</code> em <code>3a53b23</code>, specs 001–053</td><td>Reauditoria contra o código; três camadas (entender, operar, consultar); tutorial, catálogo de capacidades, “o que consigo configurar”, impacto de mudanças, receitas, sorteio, Perfis e reservas em profundidade; lacunas revistas uma a uma. Registro em <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>.</td></tr>
           <tr><td>30/09/2026</td><td><code>main</code> em <code>86bbf49</code>, spec 054</td><td>A spec 054 (o Edital do sistema como ato oficial, PR 233) descrita como entregue: catálogo de 22 seções, fecho, consolidado datado, declaração do Requerimento e total de vagas no documento. Registro no mesmo arquivo.</td></tr>
@@ -15660,6 +15842,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
+        <li>A atualização da feature 182 foi feita sobre a branch <code>feat/182-cpf-coincidente-comissao</code> em <code>cb91357c</code> e incluiu o percurso guiado local dos cenários S1 a S6 e dos gates em 02/12/2026. Não houve implantação em produção. A política institucional de retenção e expurgo, inclusive o alcance sobre cópias externas e backups, permanece pendente; a documentação não promete apagamento que o sistema não controla.</li>
         <li>Não validei o <strong>sistema de destino do Registro Acadêmico</strong> — ele não está disponível aqui. O que o sistema produz está descrito; o que acontece depois da importação, não.</li>
         <li>A revisão de 10/10 também foi feita por leitura do código e das specs, sem rodar a suíte nem percorrer o produto; o número da suíte é o do <code>AGENTS.md</code>, medido em 09/10.</li>
         <li>A revisão de 15/10 seguiu o mesmo método: leitura do código e das specs, sem rodar a suíte, sem percorrer o produto e sem chamar o serviço de inferência. O número da suíte é o do <code>AGENTS.md</code>, medido em 14/10. Nada do piloto do assistente foi exercitado aqui.</li>
@@ -15740,10 +15923,10 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   (<code>745f115f</code>), as 093 a 097 em 21/10/2026 (<code>e869d7a2</code>), as 098 a 104 em 30/10/2026
   (<code>62824816</code>), as 105 a 113 em 02/11/2026 (<code>4dbc5872</code>), as 114 a 119 em 04/11/2026
   (<code>a3e23b1f</code>), a 120 a 122, com as seis famílias que faltavam da 119, em 05/11/2026
-  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. Onde documentação e código
+  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. Onde documentação e código
   divergem, o comportamento observável no código foi tratado como estado atual, e a divergência foi
   registrada em <a href="#achados">Auditoria de consistência</a>. Os registros das revisões estão em
-  <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>, <code>CHANGELOG-2026-10.md</code> e <code>CHANGELOG-2026-11.md</code>.</p>
+  <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>, <code>CHANGELOG-2026-10.md</code>, <code>CHANGELOG-2026-11.md</code> e <code>CHANGELOG-2026-12.md</code>.</p>
   <p>A <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/.specify/memory/constitution.md">Constituição</a> é a autoridade de engenharia e
   domínio; em conflito com qualquer coisa escrita aqui, ela prevalece. As armadilhas de ambiente estão em
   <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/AGENTS.md">AGENTS.md</a>.</p>
