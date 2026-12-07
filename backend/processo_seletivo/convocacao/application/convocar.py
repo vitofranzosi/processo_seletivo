@@ -99,6 +99,22 @@ def convocar(
         if ctx.repetido:
             return ctx.desfecho_anterior
         edital = _edital_do_processo(ctx.processo, edital_id)
+        from processo_seletivo.coincidencias.application.divergencias import CONVOCACAO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricao_efetiva,
+        )
+
+        inscricao_alvo = edital.inscricoes.filter(pk=inscricao_id).first()
+        if inscricao_alvo is None:
+            raise DomainError("not_found", "Recurso não encontrado.", 404)
+        exigir_inscricao_efetiva(
+            inscricao=inscricao_alvo,
+            instante=ctx.now,
+            operacao="convocar a inscrição",
+            ator=actor,
+            cadeia=CONVOCACAO,
+            corrige_cadeia=True,
+        )
         perfil = identificador(perfil_id)
         marco = identificador(marco_id)
         lista = identificador(lista_id) if lista_id else None

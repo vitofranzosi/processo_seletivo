@@ -71,6 +71,25 @@ As três partes aparecem sempre. "Nada por enquanto." é resposta, e não ausên
 </section>
 {% endwith %}
 
+{% if efeito_de_cpf %}
+{% comment %}
+A decisão individual da coincidência (182, FR-8461): somente o efeito desta Inscrição, a razão
+aplicável a ela e os dados de revisão publicados. A fundamentação integral pode conter informação
+de outra identidade e nunca chega ao portal.
+{% endcomment %}
+<section class="decisao-de-cpf" aria-labelledby="decisao-de-cpf-titulo">
+  <h2 id="decisao-de-cpf-titulo">Decisão sobre esta inscrição</h2>
+  <p class="efeito-da-decisao"><strong>{{ efeito_de_cpf.rotulo }}</strong></p>
+  <dl>
+    <dt>Regra aplicada</dt><dd>{{ efeito_de_cpf.fundamento }}</dd>
+    <dt>Decisão registrada em</dt><dd>{{ efeito_de_cpf.decidida_em|date:"d/m/Y \à\s H\hi" }}</dd>
+    {% if efeito_de_cpf.prazo_de_revisao %}<dt>Prazo para manifestação e revisão</dt><dd>até {{ efeito_de_cpf.prazo_de_revisao|date:"d/m/Y \à\s H\hi" }}</dd>{% endif %}
+    {% if efeito_de_cpf.canal_de_revisao %}<dt>Canal institucional</dt><dd>{{ efeito_de_cpf.canal_de_revisao }}</dd>{% endif %}
+  </dl>
+  <p class="meta">Esta página mostra somente o efeito aplicável a esta inscrição.</p>
+</section>
+{% endif %}
+
 {% if retificado %}
 {% comment %}
 Informa, e não altera nada: a versão aceita pela inscrição permanece a que foi aceita, e nada é

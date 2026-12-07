@@ -77,6 +77,18 @@ def interpor(
         # travam. Travar em outro lugar criaria uma segunda ordem de bloqueio, que é como nascem os
         # *deadlocks* entre comandos que hoje convivem.
         _travar_o_processo(inscricao, ator)
+        from processo_seletivo.coincidencias.application.divergencias import RECURSO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricao_efetiva,
+        )
+
+        exigir_inscricao_efetiva(
+            inscricao=inscricao,
+            instante=agora,
+            operacao="interpor recurso",
+            ator=ator,
+            cadeia=RECURSO,
+        )
         reserva = reserve(
             actor=ator,
             operation=f"{OPERACAO}:{inscricao.pk}",

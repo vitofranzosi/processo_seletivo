@@ -19,6 +19,12 @@ from processo_seletivo.processos.models import Edital
 
 
 class DocumentoExigido(models.Model):
+    class FinalidadeDeIdentificacao(models.TextChoices):
+        SEM_FINALIDADE = "", "Sem finalidade de identificação"
+        DOCUMENTO_COM_FOTO = "PHOTO_ID", "Documento oficial com foto"
+        DOCUMENTO_COM_FOTO_E_CPF = "PHOTO_ID_WITH_CPF", "Documento com foto e CPF"
+        COMPROVANTE_DE_CPF = "CPF_PROOF", "Comprovante de CPF"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     edital = models.ForeignKey(Edital, on_delete=models.PROTECT, related_name="documentos_exigidos")
     key = models.CharField(max_length=100)
@@ -82,6 +88,14 @@ class DocumentoExigido(models.Model):
     # versão da lista e decide por ele se a conferência admite *"não se aplica"*. `""` quando não
     # há, pela convenção de `instructions`; no conteúdo publicado a ausência é `null` (degrau 19).
     condicao = models.CharField(max_length=300, blank=True, default="")
+    # Estruturado porque inferir a finalidade pelo título faria texto livre decidir qual prova a
+    # comissão recebeu. Vazio preserva todo requisito anterior (182, FR-8404, FR-8421).
+    finalidade_de_identificacao = models.CharField(
+        max_length=24,
+        blank=True,
+        default="",
+        choices=FinalidadeDeIdentificacao.choices,
+    )
 
     class Meta:
         ordering = ["order", "id"]

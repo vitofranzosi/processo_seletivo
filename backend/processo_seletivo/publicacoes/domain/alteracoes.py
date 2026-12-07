@@ -235,6 +235,8 @@ CAMPOS_DO_EDITAL = {
     "processoCode": "Código do Processo",
     "maxInscricoesPorCandidato": "Teto de inscrições por candidato",
     "matriculationRequest/declarationText": "Declaração do Requerimento de Matrícula",
+    "coincidentCpfRule/institutionalEmail": "E-mail institucional para manifestação",
+    "coincidentCpfRule/instructions": "Orientações sobre CPF coincidente",
     # O método comum ao Edital (030, FR-429): nove campos, espelhando os do marco.
     "drawMethod/algorithm": "Algoritmo do sorteio comum",
     "drawMethod/source": "Fonte pública da semente",

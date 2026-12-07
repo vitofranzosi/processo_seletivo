@@ -309,6 +309,10 @@ class PublicacaoDasInscricoes(models.Model):
     admite_recurso = models.BooleanField(null=True, blank=True)
     recurso_evento_id = models.UUIDField(null=True, blank=True)
     recurso_ate = models.DateTimeField(null=True, blank=True)
+    # A porta de participação usada pelo ato, congelada sem CPF. Os UUIDs referenciam decisões
+    # append-only; a lista fica no próprio ato para não criar uma junção mutável (180).
+    assinatura_da_participacao = models.CharField(max_length=64, blank=True, default="")
+    decisoes_de_cpf = models.JSONField(default=list)
     quantidade = models.PositiveIntegerField()
     conteudo_publico = models.BinaryField()
     conteudo_publico_hash = models.CharField(max_length=64, db_index=True)
@@ -389,6 +393,14 @@ class InscricaoNaPublicacao(models.Model):
         RECEBIDA = "RECEBIDA", "Recebida"
         DEFERIDA = "DEFERIDA", "Deferida"
         INDEFERIDA = "INDEFERIDA", "Indeferida"
+        SUBSTITUIDA_POR_ENVIO_POSTERIOR = (
+            "SUBSTITUIDA_POR_ENVIO_POSTERIOR",
+            "Substituída por envio posterior",
+        )
+        SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL = (
+            "SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL",
+            "Sem efeito por incompatibilidade de identificação",
+        )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     publicacao = models.ForeignKey(
@@ -397,7 +409,7 @@ class InscricaoNaPublicacao(models.Model):
     inscricao = models.ForeignKey(
         Inscricao, on_delete=models.PROTECT, related_name="publicacoes_das_inscricoes"
     )
-    situacao = models.CharField(max_length=20, choices=Situacao.choices)
+    situacao = models.CharField(max_length=40, choices=Situacao.choices)
     resultado = models.ForeignKey(
         "resultados.ResultadoEtapa",
         null=True,

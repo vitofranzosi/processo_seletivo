@@ -33,11 +33,22 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
     metodo = dominio_do_metodo.metodo_declarado(
         versao.content, perfil_id=perfil_id, marco_id=marco_id
     )
-    submetidas = list(
-        Inscricao.objects.filter(
+    agora = at or timezone.now()
+    from processo_seletivo.coincidencias.application.divergencias import RELACAO_E_SORTEIO
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+    _, efetivas = aferir_e_exigir(
+        edital=edital,
+        instante=agora,
+        operacao="preparar a relação do sorteio",
+        inscricoes=Inscricao.objects.filter(
             edital=edital, profile_id=perfil_id, status=Inscricao.Status.SUBMETIDA
-        )
+        ),
+        perfil_ids=[perfil_id],
+        cadeia=RELACAO_E_SORTEIO,
+        corrige_cadeia=True,
     )
+    submetidas = list(efetivas)
     # **A mesma regra de quem entra que a publicação aplica** (FR-002, R-012). A prévia projetava
     # sem o filtro da Etapa de habilitação: onde o Edital declara uma, a comissão via um número e
     # congelava outro, sem que nada explicasse a diferença.
@@ -55,7 +66,6 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
     # que a ocupação não consome — o quarto "divulgar o resultado" da página do Edital. O que o
     # sorteio já produziu nesse recorte não some: vai para `registros_excedentes`, que a tela
     # mostra à parte, só para consulta (FR-3903).
-    agora = at or timezone.now()
     listas = [(None, "Todos os inscritos do recorte de vaga (sem lista de concorrência)")] + [
         (lista, _rotulo_da_modalidade(perfil, lista))
         for lista, _ in recortes_do_perfil(versao.content, perfil_id=perfil_id)

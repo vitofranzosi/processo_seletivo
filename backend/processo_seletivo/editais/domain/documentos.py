@@ -25,6 +25,13 @@ NA_INSCRICAO = "AT_ENROLLMENT"
 NA_CONVOCACAO = "AT_CALL"
 MOMENTOS = (NA_INSCRICAO, NA_CONVOCACAO)
 
+DOCUMENTO_COM_FOTO = "PHOTO_ID"
+DOCUMENTO_COM_FOTO_E_CPF = "PHOTO_ID_WITH_CPF"
+COMPROVANTE_DE_CPF = "CPF_PROOF"
+FINALIDADES_DE_IDENTIFICACAO = frozenset(
+    {DOCUMENTO_COM_FOTO, DOCUMENTO_COM_FOTO_E_CPF, COMPROVANTE_DE_CPF}
+)
+
 
 def momento_de(requisito: dict) -> str:
     """O momento declarado, com a ausência lida como inscrição (FR-3563)."""
@@ -34,6 +41,15 @@ def momento_de(requisito: dict) -> str:
 def do_momento(requisitos, momento: str) -> list[dict]:
     """Os requisitos de um momento, e só eles — o filtro que toda leitura da inscrição atravessa."""
     return [requisito for requisito in requisitos or [] if momento_de(requisito) == momento]
+
+
+def finalidades_suficientes_para_identificacao(finalidades) -> bool:
+    """Documento com foto e CPF, ou o par foto + comprovante, instrui o caso (182, FR-8421)."""
+    presentes = set(finalidades) & FINALIDADES_DE_IDENTIFICACAO
+    return DOCUMENTO_COM_FOTO_E_CPF in presentes or {
+        DOCUMENTO_COM_FOTO,
+        COMPROVANTE_DE_CPF,
+    }.issubset(presentes)
 
 
 class DocumentRequirementValidationError(RecusaDeCampo):

@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 25
+VERSAO_DO_ESQUEMA = 26
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -68,6 +68,8 @@ COBERTURA = {
     "/matriculationRequest/moment": ("P-10",),
     "/matriculationRequest/declarationText": ("P-10",),
     "/drawMethod/**": ("P-09",),
+    "/coincidentCpfRule": SEM_PERGUNTA,
+    "/coincidentCpfRule/**": SEM_PERGUNTA,
     # ---- Perfis
     "/profiles/*/id": IDENTIDADE,
     "/profiles/*/code": LOCALIZACAO,
@@ -180,6 +182,10 @@ COBERTURA = {
     # catálogo responde sobre a convocação: incluí-la é decisão do assistente, e não desta spec.
     "/documentRequirements/*/requiredWhen": excluido(
         "condição do documento da convocação (131): nenhuma pergunta do catálogo trata dela"
+    ),
+    "/documentRequirements/*/identityEvidenceKind": excluido(
+        "finalidade interna da conferência de CPF coincidente; o candidato lê as instruções do "
+        "documento"
     ),
     # ---- Etapas
     "/stages/*/id": IDENTIDADE,

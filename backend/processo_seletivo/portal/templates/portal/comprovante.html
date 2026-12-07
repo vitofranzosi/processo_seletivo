@@ -29,6 +29,11 @@ Continua sendo página imprimível, e não PDF gerado (FR-063): o comprovante n�
 e "recebida" é o degrau da relação que a comissão publica depois (148).
 {% endcomment %}
 <p class="situacao aberto nao-imprime" role="status">✓ Inscrição enviada</p>
+  {% if identificacao_da_coincidencia.pode_enviar %}
+  <p class="aviso nao-imprime" role="status">Há uma ação de identificação para esta inscrição.
+    Ela não cancela o envio. Consulte o prazo em
+    <a href="{% url 'portal:identificacao' inscricao.id %}">Minhas inscrições</a>.</p>
+  {% endif %}
 <h1>Comprovante de inscrição</h1>
 {% if confirmacao %}
 {% comment %}

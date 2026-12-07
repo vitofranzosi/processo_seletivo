@@ -149,6 +149,15 @@ def perfis_da_conferencia(ator, edital):
     return {str(perfil) for perfil in perfis}
 
 
+def cobre_todos_os_perfis_da_conferencia(ator, edital, perfil_ids):
+    """A alocação precisa cobrir o caso inteiro; cobertura parcial não revela o conjunto (180)."""
+    alcance = perfis_da_conferencia(ator, edital)
+    if alcance is None:
+        return True
+    necessarios = {str(perfil_id) for perfil_id in perfil_ids}
+    return bool(necessarios) and necessarios.issubset(alcance)
+
+
 def pode_atuar_na_etapa(ator, edital, etapa_id):
     """Se esta identidade pode abrir esta Etapa como atribuição sua.
 

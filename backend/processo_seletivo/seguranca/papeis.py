@@ -34,6 +34,18 @@ conformidade a verificam. Uma cópia nos testes verificaria a si mesma.
 # (`doc/parecer-a03-imutabilidade-2026-11-01.md`).
 TABELAS_APPEND_ONLY = (
     "auditoria_registroauditoria",
+    # O caso de CPF coincidente (182): solicitações, evidências e decisões preservam o que foi
+    # recebido e decidido. O caso operacional e a regra de rascunho ficam fora porque mudam
+    # legitimamente; estes nove atos nascem e não mudam, inclusive quando uma revisão os sucede.
+    "coincidencias_solicitacaodeevidencia",
+    "coincidencias_evidenciadeidentificacao",
+    "coincidencias_consultacadastral",
+    "coincidencias_manifestacaodocaso",
+    "coincidencias_decisaodecpfcoincidente",
+    "coincidencias_conclusaodaidentidade",
+    "coincidencias_efeitodainscricao",
+    "coincidencias_evidenciaconsideradanadecisao",
+    "coincidencias_eliminacaodeevidencia",
     # A conclusão preservada da `012`: o que uma pessoa havia concluído antes de cada reabertura.
     # É histórico pela mesma razão que os demais — nasce e não muda —, e a garantia precisa valer
     # também para quem chegue por fora da aplicação (FR-094).

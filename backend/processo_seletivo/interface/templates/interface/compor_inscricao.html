@@ -45,6 +45,55 @@
     </p>
     {% endwith %}
   </section>
+  <section aria-labelledby="titulo-cpf-coincidente" id="inscricao-cpf-coincidente">
+    <h2 id="titulo-cpf-coincidente">CPF coincidente</h2>
+    <p class="ajuda">Declare como a comissão tratará duas ou mais inscrições enviadas com o
+      mesmo CPF. Sem esta declaração, a regra não se aplica a este Edital e não pode ser
+      acrescentada automaticamente depois da publicação.</p>
+    <p class="campo largo escolha">
+      <input type="checkbox" id="cpf-coincidente-ativo" name="cpf-coincidente-ativo"
+             {% if regra_cpf.ativa %}checked{% endif %}{% if somente_leitura %} disabled{% endif %}>
+      <label for="cpf-coincidente-ativo">Aplicar o tratamento institucional de CPF coincidente</label>
+    </p>
+    <div class="campos">
+      <p class="campo">
+        <label for="cpf-evento-evidencia">Prazo para apresentar evidência</label>
+        <select id="cpf-evento-evidencia" name="cpf-evento-evidencia"{% if somente_leitura %} disabled{% endif %}>
+          <option value="">Escolha um Evento</option>
+          {% for evento in eventos %}<option value="{{ evento.id }}" {% if regra_cpf.evento_evidencia == evento.id %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>{% endfor %}
+        </select>
+      </p>
+      <p class="campo">
+        <label for="cpf-evento-revisao">Prazo para manifestação e revisão</label>
+        <select id="cpf-evento-revisao" name="cpf-evento-revisao"{% if somente_leitura %} disabled{% endif %}>
+          <option value="">Escolha um Evento</option>
+          {% for evento in eventos %}<option value="{{ evento.id }}" {% if regra_cpf.evento_revisao == evento.id %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>{% endfor %}
+        </select>
+      </p>
+    </div>
+    <div class="campos">
+      <p class="campo">
+        <label for="cpf-email-institucional">E-mail institucional</label>
+        <input type="email" id="cpf-email-institucional" name="cpf-email-institucional"
+               value="{{ regra_cpf.email }}"{% if somente_leitura %} disabled{% endif %}
+               aria-describedby="ajuda-cpf-email">
+        <span class="ajuda" id="ajuda-cpf-email">Canal publicado para manifestação e revisão.</span>
+      </p>
+      <p class="campo curto">
+        <label for="cpf-retencao-dias">Guarda dos arquivos, em dias</label>
+        <input type="number" min="1" step="1" id="cpf-retencao-dias" name="cpf-retencao-dias"
+               value="{{ regra_cpf.retencao_dias }}"{% if somente_leitura %} disabled{% endif %}>
+      </p>
+    </div>
+    <p class="campo largo">
+      <label for="cpf-instrucoes">Orientações ao candidato</label>
+      <textarea id="cpf-instrucoes" name="cpf-instrucoes" rows="4"{% if somente_leitura %} disabled{% endif %}>{{ regra_cpf.instrucoes }}</textarea>
+      <span class="ajuda">Explique os documentos aceitos, o canal e como identificar a inscrição.</span>
+    </p>
+    <p class="ajuda"><strong>Regra de efetividade:</strong> quando a comissão concluir que se trata
+      da mesma pessoa, permanece efetiva a última inscrição enviada em cada Perfil; depois se
+      aplica o limite total declarado neste Edital. A ausência de resposta não impede a decisão.</p>
+  </section>
   <section aria-labelledby="inscricao-documentos">
     <h2 id="inscricao-documentos">Documentos exigidos</h2>
     <p class="ajuda">O que o candidato precisa apresentar.</p>

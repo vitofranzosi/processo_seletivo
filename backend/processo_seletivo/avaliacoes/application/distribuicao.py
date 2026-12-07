@@ -402,6 +402,19 @@ def distribuir(
         etapa = _etapa_vigente_ou_404(edital, etapa_id)
         membros = _membros_alocados(ctx.processo, edital, etapa_id, ids_membros)
         inscricoes = _inscricoes_atribuiveis(edital, ids_inscricoes, etapa_id=etapa_id)
+        from processo_seletivo.coincidencias.application.divergencias import AVALIACAO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricoes_efetivas,
+        )
+
+        exigir_inscricoes_efetivas(
+            edital=edital,
+            inscricao_ids=[item.pk for item in inscricoes],
+            instante=ctx.now,
+            operacao="distribuir as avaliações",
+            ator=actor,
+            cadeia=AVALIACAO,
+        )
         previstas = avaliacoes_previstas(etapa)
         impedidos, ja_atribuidas, ja_concluidas, ocupacao = _contexto_de_recusa(
             edital, etapa_id, membros, inscricoes
@@ -517,7 +530,7 @@ def _carga_atual(edital, etapa_id, membros):
     return {membro.id: contagem.get(membro.id, 0) for membro in membros}
 
 
-def _carentes(edital, etapa_id, previstas):
+def _carentes(edital, etapa_id, previstas, *, instante, ator):
     """As inscrições submetidas que ainda têm vaga, na ordem do protocolo.
 
     A ordem é a do protocolo porque a proposta precisa ser reproduzível: a mesma pergunta, sobre o
@@ -529,14 +542,24 @@ def _carentes(edital, etapa_id, previstas):
     # porta larga: o rodízio parte de todas as submetidas, e sem esta restrição proporia — e a
     # confirmação criaria — Atribuição para inscrição eliminada na Etapa anterior. A regra é da
     # Etapa, e não da forma de distribuir (013, FR-005).
-    inscricoes = list(
-        restringir_a_participantes(
-            Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA),
-            edital=edital,
-            etapa_id=etapa_id,
-            prefixo="",
-        ).order_by("protocolo", "id")
+    consulta = restringir_a_participantes(
+        Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA),
+        edital=edital,
+        etapa_id=etapa_id,
+        prefixo="",
+    ).order_by("protocolo", "id")
+    from processo_seletivo.coincidencias.application.divergencias import AVALIACAO
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+    _, consulta = aferir_e_exigir(
+        edital=edital,
+        instante=instante,
+        operacao="propor a distribuição das avaliações",
+        inscricoes=consulta,
+        ator=ator,
+        cadeia=AVALIACAO,
     )
+    inscricoes = list(consulta)
     ocupacao = {}
     for inscricao_id in Atribuicao.objects.filter(
         edital=edital, etapa_id=etapa_id, ativo=True
@@ -545,12 +568,12 @@ def _carentes(edital, etapa_id, previstas):
     return [i for i in inscricoes if ocupacao.get(i.id, 0) < previstas], ocupacao
 
 
-def _plano_do_rodizio(processo, edital, etapa_id, ids_membros):
+def _plano_do_rodizio(processo, edital, etapa_id, ids_membros, *, instante, ator):
     """O estado lido e a proposta calculada — sem escrever nada."""
     etapa = _etapa_vigente_ou_404(edital, etapa_id)
     membros = _membros_alocados(processo, edital, etapa_id, ids_membros)
     previstas = avaliacoes_previstas(etapa)
-    inscricoes, ocupacao = _carentes(edital, etapa_id, previstas)
+    inscricoes, ocupacao = _carentes(edital, etapa_id, previstas, instante=instante, ator=ator)
     impedidos, ja_atribuidas, ja_concluidas, _ = _contexto_de_recusa(
         edital, etapa_id, membros, inscricoes
     )
@@ -595,7 +618,7 @@ def propor_rodizio(*, actor, processo, edital_id, etapa_id, membro_ids):
     _exigir_conjunto_fechado(edital)
     etapa_id = identificador(etapa_id)
     _, membros, pares, projecao, fora, carga = _plano_do_rodizio(
-        processo, edital, etapa_id, ids_membros
+        processo, edital, etapa_id, ids_membros, instante=timezone.now(), ator=actor
     )
     return {
         "total": len(pares),
@@ -673,7 +696,9 @@ def confirmar_rodizio(
         # proposta válida enquanto o conjunto voltou a crescer. A regra que decide direito precisa
         # correr no caminho que **grava** (E2E-017; Princípio IV).
         _exigir_conjunto_fechado(edital)
-        etapa, _, pares, _, fora, _ = _plano_do_rodizio(ctx.processo, edital, etapa_id, ids_membros)
+        etapa, _, pares, _, fora, _ = _plano_do_rodizio(
+            ctx.processo, edital, etapa_id, ids_membros, instante=ctx.now, ator=actor
+        )
         if rodizio.assinar(pares) != assinatura:
             raise DomainError(
                 "proposta_mudou",

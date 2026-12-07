@@ -148,6 +148,17 @@ def publicar_resultado(
             # mundo depois dele — inclusive quando esse mundo já mudou (FR-030).
             return PublicacaoResultado.objects.get(pk=reserva.result_id)
 
+        from processo_seletivo.coincidencias.application.divergencias import PUBLICACAO_POSTERIOR
+        from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+        aferir_e_exigir(
+            edital=edital,
+            instante=agora,
+            operacao="publicar o resultado",
+            ator=actor,
+            cadeia=PUBLICACAO_POSTERIOR,
+        )
+
         # **O ato do recorte excedente não se divulga mais** (122, FR-3899). A pergunta é feita à
         # versão vigente: o que a operação de hoje usa. Publicações feitas antes não se tocam — a
         # recusa é só da divulgação nova, e vem depois da repetição, que devolve o que já foi.

@@ -22,15 +22,20 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import centro
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as p
 
-PRESIDENCIA, ALOCACAO = "Presidência", "Alocação"
+PRESIDENCIA, ALOCACAO, GESTAO = "Presidência", "Alocação", "Gestão"
 #: A base dita uma vez, no título da seção, quando todas as linhas têm a mesma (FR-6885).
-NO_TITULO = {PRESIDENCIA: "pela presidência", ALOCACAO: "pela alocação"}
+NO_TITULO = {
+    PRESIDENCIA: "pela presidência",
+    ALOCACAO: "pela alocação",
+    GESTAO: "pela gestão",
+}
 #: A linha que espera: não é ato de ninguém agora, e por isso não diz por que seria da pessoa.
 SEM_BASE = ""
 
@@ -355,6 +360,56 @@ def linhas_de_avaliacao(atribuicoes, carga, proximas=None):
     return linhas
 
 
+def linhas_de_coincidencia(resumos):
+    """Providências imediatas e esperas por Edital, sem cobrar ato durante prazo de revisão."""
+    fazer, esperar = [], []
+    for n, resumo in enumerate(resumos):
+        quantidade = resumo.quantidade
+        if resumo.em_espera:
+            ato = (
+                "Aguardar revisão de 1 caso de CPF coincidente"
+                if quantidade == 1
+                else f"Aguardar revisão de {quantidade} casos de CPF coincidente"
+            )
+        else:
+            ato = (
+                "Analisar 1 caso de CPF coincidente"
+                if quantidade == 1
+                else f"Analisar {quantidade} casos de CPF coincidente"
+            )
+        providencia = p.Providencia(
+            natureza="coincidencia_cpf",
+            chave=("edital", str(resumo.edital.id), "coincidencia_cpf"),
+            onde="Fila de coincidências de CPF",
+            ato=ato,
+            situacao=a.AGUARDA if resumo.em_espera else a.PENDENTE,
+            responsavel=a.CONDUZ,
+            sua=True,
+            url=reverse(
+                "interface:coincidencias-fila",
+                args=[resumo.edital.processo_id, resumo.edital.id],
+            ),
+            contagem=quantidade,
+            ate=resumo.prazo,
+            razao=(
+                f"prazo de revisão aberto até {timezone.localtime(resumo.prazo):%d/%m/%Y}"
+                if resumo.em_espera and resumo.prazo is not None
+                else "prazo de revisão aberto"
+                if resumo.em_espera
+                else ""
+            ),
+        )
+        linha = Linha(
+            providencia,
+            resumo.edital,
+            SEM_BASE if resumo.em_espera else GESTAO if resumo.por_gestao else PRESIDENCIA,
+            c.NOMES[c.INSCRICOES],
+            -1000 + n,
+        )
+        (esperar if resumo.em_espera else fazer).append(linha)
+    return fazer, esperar
+
+
 def linhas_do_edital(itens, edital, base, governadas):
     """As linhas de um Edital, com a fase do Centro e a posição de emissão (R-007, R-008)."""
     return [
@@ -520,6 +575,13 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
 
         proximas = ler_proximas(ator.subject, agora=agora)
     fazer += linhas_de_avaliacao(atribuicoes, carga, proximas)
+    from processo_seletivo.coincidencias.application.selectors import resumos_para_atividades
+
+    coincidencias_para_fazer, coincidencias_em_espera = linhas_de_coincidencia(
+        resumos_para_atividades(ator=ator, editais_presididos=presididos, agora=agora)
+    )
+    fazer += coincidencias_para_fazer
+    espera += coincidencias_em_espera
     return Atividades(
         para_fazer=agrupar_entre_editais(ordenar(fazer)),
         em_espera=agrupar_entre_editais(ordenar(espera), espera=True),

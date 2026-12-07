@@ -367,6 +367,11 @@ class DocumentRequirementSerializer(serializers.Serializer):
     requiredWhen = serializers.CharField(
         required=False, allow_null=True, allow_blank=True, max_length=300, trim_whitespace=True
     )
+    identityEvidenceKind = serializers.ChoiceField(
+        choices=("PHOTO_ID", "PHOTO_ID_WITH_CPF", "CPF_PROOF"),
+        required=False,
+        allow_null=True,
+    )
 
 
 class EditalDraftSerializer(serializers.Serializer):

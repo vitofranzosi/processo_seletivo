@@ -18,7 +18,11 @@ from processo_seletivo.processos.models import ProcessoSeletivo
 from tests.fixtures.avaliacoes_com_agenda import agenda, atribuir, comissao, por_sessao
 from tests.fixtures.comissao import inscrever
 
-pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("relogio_da_agenda_179"),
+]
 
 postgresql_only = pytest.mark.skipif(
     connection.vendor != "postgresql", reason="a trava da linha é do PostgreSQL"
