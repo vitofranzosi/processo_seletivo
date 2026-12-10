@@ -1405,6 +1405,25 @@ def _valor_definitivo(colecao, caminho, valor, snapshot):
         return "fato que não existe"
     if caminho == "whenMissing":
         return _QUANDO_FALTA.get(valor, str(valor))
+    # A sequência (184) chega aqui como a lista de identidades das Modalidades e o código da regra
+    # de fim: no navegador, a Revisão mostrava `[None, '0000…832', …]` e `RESTART` a quem confere.
+    if (colecao, caminho) == ("profiles", "convocationSequence/positions"):
+        nomes_ = {
+            str(m.get("id")): m.get("name") or m.get("code") or ""
+            for perfil in snapshot.get("profiles") or []
+            for m in perfil.get("competitionModalities") or []
+            if isinstance(m, dict)
+        }
+
+        def recorte(posicao):
+            if posicao is None:
+                return "ampla concorrência"
+            # O código que o quadro não tem sai como foi escrito, como em `frase_da_sequencia`.
+            return nomes_.get(str(posicao), str(posicao))
+
+        return "; ".join(f"{numero}ª {recorte(p)}" for numero, p in enumerate(valor or [], start=1))
+    if (colecao, caminho) == ("profiles", "convocationSequence/endRule"):
+        return {"RESTART": "recomeça da primeira", "END": "encerra"}.get(valor, str(valor))
     return str(valor)
 
 

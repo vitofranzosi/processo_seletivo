@@ -248,3 +248,133 @@ def test_a_chamada_externa_diz_data_invalida_e_falta_de_pessoa(client, seletor_l
 
     assert "não foi entendida" in invalida
     assert "Escolha quem foi chamado" in sem_pessoa
+
+
+# --- Achados do percurso no navegador (homologação, passos 1 a 17) ------------------------------
+
+
+def test_o_codigo_fora_do_quadro_nao_vira_conferencia_nem_repete_a_recusa(
+    client, seletor_ligado, bolsista
+):
+    """O título dizia «Conferir a sequência de 2 posições», e a recusa aparecia duas vezes."""
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = client.post(
+        url("sequencia-de-convocacao", bolsista),
+        {"texto": "AC\nPPIQ (Indígenas)", "regra_de_fim": "ENCERRA", "fundamento": "Item 10.5"},
+    ).content.decode()
+
+    assert "Conferir a sequência de" not in pagina
+    assert "Transcrever a sequência de convocação</h1>" in pagina
+    assert pagina.count("não nomeia nenhuma linha do quadro") == 1
+    assert "Os códigos aceitos são" in pagina
+
+
+def test_o_ato_volta_a_ocupacao_sem_ancora_que_esconda_a_mensagem(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+
+    resposta = transcrever(client, bolsista, "AC\nPPI")
+
+    assert resposta.status_code == 302
+    assert resposta["Location"] == reverse(
+        "interface:ocupacao", args=[bolsista["edital"].id, MARCO]
+    )
+
+
+def test_a_ocupacao_com_o_bloco_nao_repete_a_frase_da_097_em_cada_lista(
+    client, seletor_ligado, bolsista
+):
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = client.get(
+        reverse("interface:ocupacao", args=[bolsista["edital"].id, MARCO])
+    ).content.decode()
+
+    assert "Sequência de convocação" in pagina
+    assert "a vaga acrescida é registrada no Perfil" not in pagina
+
+
+def test_desfazer_uma_posicao_concorda_no_singular(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+    transcrever(client, bolsista, "AC\nPPI")
+    conferencia = conferir_acrescimo(client, bolsista, 1)
+    client.post(
+        url("acrescimo-no-perfil", bolsista),
+        {
+            "quantidade": 1,
+            "origem": "Memorando 12/2026",
+            "fundamento": "Bolsa disponível",
+            "chave": "t-acr",
+            "confirmar": "1",
+            "leitura": leitura_de(conferencia),
+        },
+    )
+    lote = AcrescimoDeVagas.objects.get().lote
+
+    pagina = client.post(
+        url("desfazer-lote", bolsista), {"lote": str(lote), "quantidade": "1", "chave": "t-d"}
+    ).content.decode()
+
+    assert "O acréscimo seguinte a consome" in pagina
+
+
+def test_a_conferencia_da_chamada_externa_le_a_data_e_o_fundamento(
+    client, seletor_ligado, bolsista
+):
+    """A data chegava crua («2026-12-10T16:22»), e o fundamento não aparecia (contrato da tela)."""
+    from django.utils import timezone
+
+    identificar(client, "carlos", ["gestor"])
+    na_ampla, _, _ = selectors.progrediram_em_ordem(
+        edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
+    )
+    # O instante inteiro, com microssegundos: truncado ao segundo, ele caía antes da publicação
+    # que a fixture acabou de fazer, no mesmo segundo, e a recusa era a da data anterior.
+    agora = timezone.localtime(timezone.now())
+
+    pagina = client.post(
+        url("chamada-externa", bolsista),
+        {
+            "lista": "",
+            "inscricao": str(chave_da_inscricao(na_ampla[0])),
+            "ato_em": agora.replace(tzinfo=None).isoformat(),
+            "documento": "Edital de convocação 1/2026",
+            "fundamento": "Vaga surgida pela ordem vigente",
+        },
+    ).content.decode()
+
+    assert "Registrar a chamada de" in pagina
+    assert agora.strftime("%d/%m/%Y %H:%M") in pagina
+    assert agora.strftime("%Y-%m-%dT") not in pagina.split('name="confirmar"')[0]
+    assert "<dd>Vaga surgida pela ordem vigente</dd>" in pagina
+    assert "Nada será enviado a" in pagina
+
+
+@pytest.fixture
+def publicada(db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
+    from tests.fixtures.sorteio import LISTA_PCD
+
+    return montar_bolsista(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo="184p",
+        sequencia={"positions": [None, LISTA_PCD, None, LISTA_PPI], "endRule": "RESTART"},
+    )
+
+
+def test_a_sequencia_publicada_nao_abre_o_formulario_de_substituir(
+    client, seletor_ligado, publicada
+):
+    """O endereço abria «Substituir a sequência», preenchido com a publicada; a recusa vinha no
+    clique, e mandava a uma Retificação que a sequência não tem nesta entrega."""
+    identificar(client, "carlos", ["gestor"])
+
+    resposta = client.get(url("sequencia-de-convocacao", publicada), follow=True)
+
+    pagina = resposta.content.decode()
+    assert resposta.redirect_chain
+    assert "Substituir a sequência de convocação</h1>" not in pagina
+    assert "não se transcreve nem se substitui outra" in pagina
+    assert "Mudá-la é ato de Retificação" not in pagina

@@ -452,6 +452,21 @@ def transcrever_sequencia(
         return declarado
 
 
+def recusa_da_publicada():
+    """A recusa de transcrever onde o Edital publica a sequência (FR-8630).
+
+    Não aponta a Retificação como saída: a sequência publicada não se retifica nesta entrega
+    (`mutabilidade`, `nao_retificavel`), e a frase antiga mandava a comissão a uma tela que não
+    tem o campo. A porta da tela a usa também no GET, que abria o formulário de substituir.
+    """
+    return DomainError(
+        nomes.SEQUENCIA_PUBLICADA,
+        "O próprio Edital publica a sequência de convocação deste Perfil: ela é a que vale, e "
+        "não se transcreve nem se substitui outra.",
+        409,
+    )
+
+
 def conferir_transcricao(
     previa, *, fundamento, reversao_transcrita_, substitui_id, motivo, edital, marco_id
 ):
@@ -517,12 +532,7 @@ def conferir_transcricao(
             )
     vigente = previa["vigente"]
     if getattr(vigente, "publicada", False):
-        raise DomainError(
-            nomes.SEQUENCIA_PUBLICADA,
-            "O próprio Edital publica a sequência de convocação deste Perfil: ela é a que vale, e "
-            "não se transcreve outra. Mudá-la é ato de Retificação.",
-            409,
-        )
+        raise recusa_da_publicada()
     if vigente is not None and str(substitui_id or "") != str(vigente.id):
         raise DomainError(
             nomes.SEQUENCIA_VIGENTE_EXISTENTE,

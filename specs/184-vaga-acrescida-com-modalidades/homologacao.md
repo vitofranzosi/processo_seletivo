@@ -29,7 +29,7 @@ ato ou envia comunicação.
 | 8 | Desfazer 1 vaga do primeiro acréscimo (de 1) | Volta a posição 1; a ampla perde uma vaga; as convocações do segundo acréscimo ficam. Acrescentar 1 de novo consome a posição 1. |
 | 9 | Cotista na ampla | Com uma cotista PPI convocada na PPI, acrescentar vagas até a posição dela na ampla: a conferência diz *"Este ato não pode ser confirmado"*, o nome, *"chamada pendente"*, e não tem botão. |
 | 10 | PcD sem candidato | Sequência com duas posições PcD e uma pessoa PcD: a 2ª vaga diz que a ordem não alcança ninguém e cita a decisão pendente. |
-| 11 | Chamada externa | Numa sequência com *"já convocou fora do sistema"*: o acréscimo novo é recusado; acrescentar com a data em que a vaga surgiu; *Registrar uma chamada feita fora do sistema* com data, documento e fundamento — a conferência mostra as três datas; nada é enviado; dar a história por registrada. |
+| 11 | Chamada externa | Numa sequência com *"já convocou fora do sistema"*: o acréscimo novo é recusado; acrescentar com a data em que a vaga surgiu; *Registrar uma chamada feita fora do sistema* com data, documento e fundamento — a conferência repete os três, com a data em dd/mm/aaaa, e diz que nada será enviado; nada é enviado; dar a história por registrada. |
 | 12 | Perfil só com a linha geral | O acréscimo da `097` aparece e funciona como antes. |
 | 13 | Revisão de um rascunho de reserva com PPI | A advertência diz que as vagas futuras dependem da sequência transcrita, e não diz "fora do sistema". |
 

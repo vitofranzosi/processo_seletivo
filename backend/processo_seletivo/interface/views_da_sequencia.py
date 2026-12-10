@@ -48,7 +48,10 @@ def _porta(request, edital_id, marco_id):
 
 
 def _destino(edital_id, marco_id):
-    return reverse("interface:ocupacao", args=[edital_id, marco_id]) + "#sequencia"
+    # Sem `#sequencia`: a âncora rolava a página para o bloco e deixava acima dele, fora da
+    # vista, a mensagem que diz o que o ato fez — ou por que foi recusado. O bloco é o primeiro
+    # da ocupação, e cabe na tela junto com ela.
+    return reverse("interface:ocupacao", args=[edital_id, marco_id])
 
 
 def _recusa(request, edital_id, marco_id, erro, acao):
@@ -99,6 +102,10 @@ def sequencia(request, edital_id, marco_id):
         "motivo": (request.POST.get("motivo") or "").strip(),
     }
     vigente = transcricao.sequencia_vigente(edital=edital, perfil_id=perfil_id)
+    if getattr(vigente, "publicada", False):
+        # O bloco da ocupação não leva aqui quando a sequência é a publicada, mas o endereço
+        # abria o formulário de substituir, preenchido com ela: a recusa chegava só no clique.
+        return _recusa(request, edital_id, marco_id, transcricao.recusa_da_publicada(), "sequencia")
     chave = request.POST.get("chave") or uuid4().hex
     aviso = ""
     if request.method == "POST" and request.POST.get("confirmar") == "1":
@@ -183,6 +190,14 @@ def sequencia(request, edital_id, marco_id):
             "leitura": leitura,
             "vigente": vigente,
             "previa": previa,
+            # Um nome só para «a conferência abriu»: o título dizia «Conferir a sequência de N
+            # posições» também quando a tela voltava ao formulário, com o erro.
+            "conferencia": bool(
+                previa
+                and not previa.get("erros")
+                and previa.get("posicoes")
+                and not previa.get("voltaAoFormulario")
+            ),
             "campos": campos,
             "chave_idempotencia": chave,
             "aviso": aviso,
@@ -470,6 +485,10 @@ def chamada_externa(request, edital_id, marco_id):
             "escolhida": escolhida,
             "campos": campos,
             "conferencia": conferencia and escolhida is not None,
+            # As datas da conferência como quem confere as lê: o `datetime-local` chegava cru,
+            # «2026-12-10T16:22», ao lado da frase que pede para conferi-las.
+            "ato_em": _instante(campos["ato_em"]),
+            "vencimento": _instante(campos["vencimento"]),
             "chave_idempotencia": chave,
             "aviso": aviso,
         },

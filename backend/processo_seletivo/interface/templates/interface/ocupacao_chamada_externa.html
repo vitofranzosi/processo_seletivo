@@ -12,12 +12,13 @@
 <h2>O que será registrado</h2>
 <dl class="meta">
   <dt>Pessoa</dt><dd>{{ escolhida.nome }}, {{ escolhida.posicao }}ª da ordem</dd>
-  <dt>Data do ato ou da publicação original</dt><dd>{{ campos.ato_em }}</dd>
+  <dt>Data do ato ou da publicação original</dt><dd>{{ ato_em|date:"d/m/Y H:i" }}</dd>
   <dt>Documento que a comprova</dt><dd>{{ campos.documento }}</dd>
+  <dt>Fundamento da convocação</dt><dd>{{ campos.fundamento }}</dd>
   <dt>Data do registro no sistema</dt><dd>agora, em seu nome</dd>
-  {% if campos.vencimento %}<dt>Vencimento</dt><dd>{{ campos.vencimento }}</dd>{% endif %}
+  {% if vencimento %}<dt>Vencimento</dt><dd>{{ vencimento|date:"d/m/Y H:i" }}</dd>{% endif %}
 </dl>
-<p class="nota">O prazo desta chamada corre da data original, e não do registro.</p>
+<p class="nota">O prazo desta chamada corre da data original, e não do registro. Nada será enviado a {{ escolhida.nome }}: a chamada já foi feita.</p>
 <form method="post" action="{% url 'interface:chamada-externa' edital.id marco_id %}" class="confirmar">
   {% csrf_token %}
   <input type="hidden" name="confirmar" value="1">

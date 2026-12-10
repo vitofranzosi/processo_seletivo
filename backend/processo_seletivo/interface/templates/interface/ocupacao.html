@@ -315,7 +315,8 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
     </p>
     <p class="acoes"><button type="submit" class="botao">Conferir o acréscimo</button></p>
   </form>
-  {% elif pode_emitir and recorte.impedimentoDoAcrescimo %}
+  {% elif pode_emitir and recorte.impedimentoDoAcrescimo and not sequencia %}
+  {# Com o bloco da sequência (184) na tela, a frase da recusa repetia, em cada lista, o que o bloco já diz uma vez. #}
   <p class="nota">{{ recorte.impedimentoDoAcrescimo }}</p>
   {% endif %}
 </section>

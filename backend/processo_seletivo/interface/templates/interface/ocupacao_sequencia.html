@@ -1,9 +1,9 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}{% if previa %}Conferir a sequência de convocação{% else %}Transcrever a sequência de convocação{% endif %}{% endblock %}
+{% block titulo %}{% if conferencia %}Conferir a sequência de convocação{% elif vigente %}Substituir a sequência de convocação{% else %}Transcrever a sequência de convocação{% endif %}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:ocupacao' edital.id marco_id %}">Ocupação de vagas</a> › <span aria-current="page">Sequência de convocação</span></nav>{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/piloto-ds.css' %}">{% endblock %}
 {% block conteudo %}<div class="piloto-ds">
-<h1>{% if previa %}Conferir a sequência de {{ previa.posicoes|length|contagem:"posição,posições" }}{% elif vigente %}Substituir a sequência de convocação{% else %}Transcrever a sequência de convocação{% endif %}</h1>
+<h1>{% if conferencia %}Conferir a sequência de {{ previa.posicoes|length|contagem:"posição,posições" }}{% elif vigente %}Substituir a sequência de convocação{% else %}Transcrever a sequência de convocação{% endif %}</h1>
 <p class="sub">A ordem em que as vagas surgidas depois da publicação se repartem entre as listas, como o Edital a escreve. Nada do que o Edital diz muda, e nenhum documento é emitido.</p>
 
 {% if aviso %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ aviso }}</p>{% endif %}
@@ -12,7 +12,7 @@
 A conferencia (184, FR-8604, T-011): a sequencia lida, posicao a posicao, por extenso. O sistema
 nao completa nem infere nada; o que nao fecha com o quadro deste Perfil volta como erro, com a linha.
 {% endcomment %}
-{% if previa and not previa.erros and previa.posicoes and not previa.voltaAoFormulario %}
+{% if conferencia %}
 <h2>A sequência lida</h2>
 <ol class="consequencias">
   {% for posicao in previa.posicoes %}
@@ -44,7 +44,8 @@ nao completa nem infere nada; o que nao fecha com o quadro deste Perfil volta co
   </p>
 </form>
 {% else %}
-{% if previa.erros %}<p class="erro" role="alert">A linha {{ previa.erros.0.linha }} («{{ previa.erros.0.codigo }}») não nomeia nenhuma linha do quadro deste Perfil. Se o Edital nomeia um subgrupo que o quadro não tem, a sequência não se transcreve: o quadro precisa da linha, por Retificação, ou a instituição decide como ler a tabela.</p>{% endif %}
+{% comment %}A recusa do ato (o `aviso`) já diz a linha, o código e os aceitos: a frase da prévia só fala quando ela não falou — antes, as duas apareciam, uma sobre a outra.{% endcomment %}
+{% if previa.erros and not aviso %}<p class="erro" role="alert">A linha {{ previa.erros.0.linha }} («{{ previa.erros.0.codigo }}») não nomeia nenhuma linha do quadro deste Perfil. Se o Edital nomeia um subgrupo que o quadro não tem, a sequência não se transcreve: o quadro precisa da linha, por Retificação, ou a instituição decide como ler a tabela.</p>{% endif %}
 <form method="post" action="{% url 'interface:sequencia-de-convocacao' edital.id marco_id %}">
   {% csrf_token %}
   <input type="hidden" name="chave" value="{{ chave_idempotencia }}">
