@@ -392,10 +392,12 @@ def desfazer_lote(request, edital_id, marco_id):
 def chamada_externa(request, edital_id, marco_id):
     """O formulário, a conferência e o ato da chamada feita fora do sistema (FR-8624)."""
     from processo_seletivo.convocacao.application import externa
+    from processo_seletivo.convocacao.application import selectors as convocacao_selectors
     from processo_seletivo.editais.domain.recortes import recortes_do_perfil
     from processo_seletivo.inscricoes.models import Inscricao
     from processo_seletivo.interface import views
     from processo_seletivo.ocupacao.application import selectors as ocupacao
+    from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
     from processo_seletivo.publicacoes.application.selectors import effective_version
 
     ator, edital, perfil_id, resposta = _porta(request, edital_id, marco_id)
@@ -410,9 +412,16 @@ def chamada_externa(request, edital_id, marco_id):
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
     nomes = dict(Inscricao.objects.filter(id__in=progrediram).values_list("id", "nome"))
+    # **Quem já tem chamada no Perfil sai da escolha** — pendente ou atendida, em qualquer
+    # recorte: é o mesmo `chamadas_do_perfil` com que o ato recusa a duplicata, e a recusa
+    # continua lá. A posição mostrada é a da ordem, e não a da lista filtrada.
+    ja_chamadas = convocacao_selectors.chamadas_do_perfil(
+        edital=edital, perfil_id=perfil_id, marco_id=marco_id
+    )
     pessoas = [
         {"id": str(i), "nome": nomes.get(i) or nomes.get(str(i)) or "", "posicao": n}
         for n, i in enumerate(progrediram, start=1)
+        if chave_da_inscricao(i) not in ja_chamadas
     ]
     campos = {
         "lista": lista,

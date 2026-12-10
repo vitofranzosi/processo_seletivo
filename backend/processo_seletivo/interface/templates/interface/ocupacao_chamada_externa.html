@@ -45,9 +45,10 @@
   <input type="hidden" name="lista" value="{{ campos.lista }}">
   <p class="campo">
     <label for="inscricao">Quem foi chamado</label>
-    <select id="inscricao" name="inscricao" required>
+    <select id="inscricao" name="inscricao" required aria-describedby="ajuda-inscricao">
       {% for pessoa in pessoas %}<option value="{{ pessoa.id }}"{% if pessoa.id == campos.inscricao %} selected{% endif %}>{{ pessoa.posicao }}ª — {{ pessoa.nome }}</option>{% endfor %}
     </select>
+    <span class="ajuda" id="ajuda-inscricao">{% if pessoas %}Quem já tem chamada neste Perfil não aparece: a mesma pessoa não se chama duas vezes.{% else %}Todas as pessoas que a ordem desta lista alcança já têm chamada neste Perfil.{% endif %}</span>
   </p>
   <p class="campo">
     <label for="ato_em">Data e hora do ato ou da publicação original</label>

@@ -378,3 +378,80 @@ def test_a_sequencia_publicada_nao_abre_o_formulario_de_substituir(
     assert "Substituir a sequência de convocação</h1>" not in pagina
     assert "não se transcreve nem se substitui outra" in pagina
     assert "Mudá-la é ato de Retificação" not in pagina
+
+
+def test_o_formulario_da_chamada_externa_nao_oferece_quem_ja_foi_chamado(
+    client, seletor_ligado, bolsista, gestor
+):
+    """Pedido do usuário: o formulário listava quem já tinha chamada no Perfil, e só o clique
+    final recusava. A escolha usa o critério do ato (`chamadas_do_perfil`), e o ato continua
+    recusando — o formulário filtrado não é a única barreira."""
+    from django.utils import timezone
+
+    identificar(client, "carlos", ["gestor"])
+    transcrever(client, bolsista, "AC\nPPI")
+    conferencia = conferir_acrescimo(client, bolsista, 1)
+    client.post(
+        url("acrescimo-no-perfil", bolsista),
+        {
+            "quantidade": 1,
+            "origem": "Memorando 12/2026",
+            "fundamento": "Bolsa disponível",
+            "chave": "t-acr",
+            "confirmar": "1",
+            "leitura": leitura_de(conferencia),
+        },
+    )
+    na_ampla, _, _ = selectors.progrediram_em_ordem(
+        edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
+    )
+    chamada = chave_da_inscricao(na_ampla[0])
+    outra = chave_da_inscricao(na_ampla[1])
+    convocar(
+        actor=gestor,
+        processo_id=bolsista["processo"].id,
+        edital_id=bolsista["edital"].id,
+        perfil_id=PROFILE_ID,
+        marco_id=MARCO,
+        lista_id=None,
+        inscricao_id=chamada,
+        fundamento="Item 10.5",
+        idempotency_key="t-chama-ampla",
+        correlation_id="teste-184",
+    )
+
+    formulario = client.get(url("chamada-externa", bolsista)).content.decode()
+    na_ppi = client.get(
+        url("chamada-externa", bolsista), {"lista": str(LISTA_PPI)}
+    ).content.decode()
+
+    assert f'value="{chamada}"' not in formulario
+    assert f'value="{outra}"' in formulario
+    assert "1ª — " not in formulario, "a posição é a da ordem, e não a da lista filtrada"
+    assert f'value="{chamada}"' not in na_ppi
+    assert "Quem já tem chamada neste Perfil não aparece" in formulario
+
+    agora = timezone.localtime(timezone.now()).replace(tzinfo=None).isoformat()
+    dados = {
+        "lista": "",
+        "inscricao": str(chamada),
+        "ato_em": agora,
+        "documento": "Edital de convocação 1/2026",
+        "fundamento": "Item 10.5",
+        "chave": "t-externa-dup",
+        "confirmar": "1",
+    }
+    antes = convocacao.chamadas_do_perfil(
+        edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
+    )
+    resposta = client.post(url("chamada-externa", bolsista), dados)
+
+    corpo = resposta.content.decode()
+    assert resposta.status_code == 200, resposta.status_code
+    assert "tem convocação neste recorte aguardando desfecho" in corpo
+    assert (
+        convocacao.chamadas_do_perfil(
+            edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
+        )
+        == antes
+    )
