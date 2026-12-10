@@ -1,0 +1,1685 @@
+{
+  "contrato": "gps.edital.configuracao/1",
+  "produzido_por": {
+    "ferramenta": "skill-experimental-0.1 (executor: assistente de IA)",
+    "versao": "0.2",
+    "em": "2026-12-10"
+  },
+  "fonte": {
+    "arquivo": "e28.pdf",
+    "paginas": 23,
+    "sha256": "ff9e7d3ccadc7e285efd0ebaa40b03c10d931588c526da4d6948ac753fe6d6cd",
+    "observacao": "Texto extraível em todas as páginas; tabelas do Quadro 2 (p. 3–4) e do Anexo I (p. 16) conferidas na imagem da página."
+  },
+  "contagens": {
+    "perfis": {
+      "valor": 7,
+      "origem": {
+        "pagina": 3,
+        "trecho": "Para o curso serão oferecidas um total de 280 (duzentos e oitenta) vagas, distribuídas em 7 (sete) polos",
+        "item": "4.1"
+      }
+    },
+    "vagas_imediatas_total": {
+      "valor": 280,
+      "origem": {
+        "pagina": 3,
+        "trecho": "Para o curso serão oferecidas um total de 280 (duzentos e oitenta) vagas",
+        "item": "4.1"
+      }
+    }
+  },
+  "identificacao": {
+    "numero": "28",
+    "ano": 2026,
+    "titulo": "Curso Pós-graduação Lato Sensu em Informática na Educação na modalidade EaD do Ifes/Cefor",
+    "origem": {
+      "pagina": 1,
+      "trecho": "EDITAL Nº 28/2026 – CURSO PÓS-GRADUAÇÃO LATO SENSU EM INFORMÁTICA NA EDUCAÇÃO NA MODALIDADE EaD DO IFES/CEFOR"
+    }
+  },
+  "limite_de_inscricoes_por_candidato": {
+    "estado": "ausente"
+  },
+  "perfis": [
+    {
+      "ref": "bom-jesus-do-norte",
+      "nome": "Polo Bom Jesus do Norte",
+      "localidade": "Bom Jesus do Norte",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "bom-jesus-do-norte-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "bom-jesus-do-norte-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "bom-jesus-do-norte-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "bom-jesus-do-norte-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 3,
+          "trecho": "POLO BOM JESUS DO NORTE | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 3,
+        "trecho": "POLO BOM JESUS DO NORTE | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    },
+    {
+      "ref": "iuna",
+      "nome": "Polo Iúna",
+      "localidade": "Iúna",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "iuna-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "iuna-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "iuna-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "iuna-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 3,
+          "trecho": "POLO IÚNA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 3,
+        "trecho": "POLO IÚNA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    },
+    {
+      "ref": "montanha",
+      "nome": "Polo Montanha",
+      "localidade": "Montanha",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "montanha-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "montanha-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "montanha-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "montanha-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 3,
+          "trecho": "POLO MONTANHA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40 (cabeçalho na p. 3, linhas na p. 4)",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 3,
+        "trecho": "POLO MONTANHA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40 (cabeçalho na p. 3, linhas na p. 4)",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    },
+    {
+      "ref": "piuma",
+      "nome": "Polo Piúma",
+      "localidade": "Piúma",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "piuma-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "piuma-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "piuma-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "piuma-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 4,
+          "trecho": "POLO PIÚMA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 4,
+        "trecho": "POLO PIÚMA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    },
+    {
+      "ref": "santa-leopoldina",
+      "nome": "Polo Santa Leopoldina",
+      "localidade": "Santa Leopoldina",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "santa-leopoldina-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "santa-leopoldina-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "santa-leopoldina-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "santa-leopoldina-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 4,
+          "trecho": "POLO SANTA LEOPOLDINA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 4,
+        "trecho": "POLO SANTA LEOPOLDINA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    },
+    {
+      "ref": "sao-mateus",
+      "nome": "Polo São Mateus",
+      "localidade": "São Mateus",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "sao-mateus-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "sao-mateus-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "sao-mateus-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "sao-mateus-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 4,
+          "trecho": "POLO SÃO MATEUS | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 4,
+        "trecho": "POLO SÃO MATEUS | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    },
+    {
+      "ref": "vargem-alta",
+      "nome": "Polo Vargem Alta",
+      "localidade": "Vargem Alta",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital prevê chamada de suplentes pela ordem do sorteio (8.11) e limita a análise documental a até 15 suplentes por código de vaga (8.12), mas não diz se há cadastro de reserva nem se ele é limitado; o limite de 15 é de análise de documentos, por código de vaga, e não por Perfil.",
+        "evidencias": [
+          {
+            "pagina": 12,
+            "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio",
+            "item": "8.11"
+          },
+          {
+            "pagina": 12,
+            "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+            "item": "8.12"
+          }
+        ]
+      },
+      "requisitos": [
+        "Possuir diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC (item 2.1).",
+        "Ler atentamente este edital (item 3, a).",
+        "Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento (item 3, b).",
+        "Ter acesso à computador com internet (item 3, c).",
+        "Conhecimentos intermediários de Informática (item 3, d)."
+      ],
+      "modalidades": [
+        {
+          "ref": "vargem-alta-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoa com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        },
+        {
+          "ref": "vargem-alta-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, Pardos e Indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (Política de Ações Afirmativas da Pós-Graduação)",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "trecho": "a quantidade de vagas disponibilizadas para cada Polo obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.",
+            "item": "4.2"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "vargem-alta-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "vargem-alta-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 4,
+          "trecho": "POLO VARGEM ALTA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+          "item": "Quadro 2 (item 4.4)"
+        }
+      },
+      "origem": {
+        "pagina": 4,
+        "trecho": "POLO VARGEM ALTA | Ampla Concorrência 28 | Pessoa com Deficiência (PcD) 2 | Preto, Pardos e Indígenas (PPI) 10 | Total 40",
+        "item": "Quadro 2 (item 4.4)"
+      }
+    }
+  ],
+  "cronograma": [
+    {
+      "ref": "ev-01",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação do edital",
+      "inicio": {
+        "data": "2026-04-07",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "1 | Publicação do edital | 07/04/2026",
+        "item": "Anexo I, linha 1"
+      }
+    },
+    {
+      "ref": "ev-02",
+      "tipo": "INSCRICAO",
+      "descricao": "Inscrição com envio de documentos",
+      "inicio": {
+        "data": "2025-04-07",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-05-06",
+        "hora": "23:59"
+      },
+      "periodo_de_inscricao": true,
+      "origem": {
+        "pagina": 16,
+        "trecho": "2 | Inscrição com envio de documentos | 07/04/2025 a 06/05/2026",
+        "item": "Anexo I, linha 2"
+      }
+    },
+    {
+      "ref": "ev-03",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação da situação de inscrição (AMPLA CONCORRÊNCIA, PPI e PcD)",
+      "inicio": {
+        "data": "2026-05-08",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "3 | Publicação da situação de inscrição (AMPLA CONCORRÊNCIA, PPI e PcD) | 08/05/2026",
+        "item": "Anexo I, linha 3"
+      }
+    },
+    {
+      "ref": "ev-04",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação da relação de habilitados para o sorteio (AMPLA CONCORRÊNCIA, PPI e PcD)",
+      "inicio": {
+        "data": "2026-05-08",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "4 | Publicação da relação de habilitados para o sorteio (AMPLA CONCORRÊNCIA, PPI e PcD) | 08/05/2026",
+        "item": "Anexo I, linha 4"
+      }
+    },
+    {
+      "ref": "ev-05",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação do link da transmissão do Sorteio Eletrônico",
+      "inicio": {
+        "data": "2026-05-08",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "5 | Publicação do link da transmissão do Sorteio Eletrônico | 08/05/2026",
+        "item": "Anexo I, linha 5"
+      }
+    },
+    {
+      "ref": "ev-06",
+      "tipo": "SORTEIO",
+      "descricao": "Realização do Sorteio das vagas",
+      "inicio": {
+        "data": "2026-05-11",
+        "hora": "10:00"
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "6 | Realização do Sorteio das vagas | 11/05/2026 às 10h",
+        "item": "Anexo I, linha 6"
+      }
+    },
+    {
+      "ref": "ev-07",
+      "tipo": "RESULTADO",
+      "descricao": "Classificação Preliminar (Resultado do Sorteio) (AMPLA CONCORRÊNCIA, PPI e PcD)",
+      "inicio": {
+        "data": "2026-05-12",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "7 | Classificação Preliminar (Resultado do Sorteio) (AMPLA CONCORRÊNCIA, PPI e PcD) | 12/05/2026",
+        "item": "Anexo I, linha 7"
+      }
+    },
+    {
+      "ref": "ev-08",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado Preliminar após análise da documentação dos candidatos classificados dentro do número de vagas e dos suplentes, conforme item 9.13) (AMPLA CONCORRÊNCIA, PPI e PcD)",
+      "inicio": {
+        "data": "2026-06-08",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "8 | Resultado Preliminar após análise da documentação dos candidatos classificados dentro do número de vagas e dos suplentes, conforme item 9.13) (AMPLA CONCORRÊNCIA, PPI e PcD) | 08/06/2026",
+        "item": "Anexo I, linha 8"
+      }
+    },
+    {
+      "ref": "ev-09",
+      "tipo": "RECURSO",
+      "descricao": "Período para interposição de recurso (AMPLA CONCORRÊNCIA, PPI e PcD)",
+      "inicio": {
+        "data": "2026-06-08",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-06-10",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "9 | Período para interposição de recurso (AMPLA CONCORRÊNCIA, PPI e PcD) | 08/06/2026 a 10/06/2026",
+        "item": "Anexo I, linha 9"
+      }
+    },
+    {
+      "ref": "ev-10",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado dos recursos (AMPLA CONCORRÊNCIA, PPI e PcD)",
+      "inicio": {
+        "data": "2025-06-12",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "10 | Resultado dos recursos (AMPLA CONCORRÊNCIA, PPI e PcD) | 12/06/2025",
+        "item": "Anexo I, linha 10"
+      }
+    },
+    {
+      "ref": "ev-11",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação da convocação dos candidatos inscritos como autodeclarados pretos e pardos para o procedimento complementar de verificação da autodeclaração.",
+      "inicio": {
+        "data": "2026-06-12",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "11 | Publicação da convocação dos candidatos inscritos como autodeclarados pretos e pardos para o procedimento complementar de verificação da autodeclaração. | 12/06/2026",
+        "item": "Anexo I, linha 11"
+      }
+    },
+    {
+      "ref": "ev-12",
+      "tipo": "AVALIACAO",
+      "descricao": "Realização do procedimento complementar de verificação da autodeclaração (entrevista a distância com pretos e pardos e análise de documentos dos indígenas)",
+      "inicio": {
+        "data": "2026-06-15",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-07-02",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "12 | Realização do procedimento complementar de verificação da autodeclaração (entrevista a distância com pretos e pardos e análise de documentos dos indígenas) | 15/06/2026 a 02/07/2026",
+        "item": "Anexo I, linha 12"
+      }
+    },
+    {
+      "ref": "ev-13",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado preliminar do procedimento complementar de verificação da autodeclaração de pretos, pardos e indígenas",
+      "inicio": {
+        "data": "2026-07-03",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "13 | Resultado preliminar do procedimento complementar de verificação da autodeclaração de pretos, pardos e indígenas | 03/07/2026",
+        "item": "Anexo I, linha 13"
+      }
+    },
+    {
+      "ref": "ev-14",
+      "tipo": "RECURSO",
+      "descricao": "Período de recursos contra o resultado preliminar do procedimento complementar de verificação da autodeclaração de pretos, pardos e indígenas",
+      "inicio": {
+        "data": "2026-07-03",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-07-06",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "14 | Período de recursos contra o resultado preliminar do procedimento complementar de verificação da autodeclaração de pretos, pardos e indígenas | 03/07/2026 a 06/07/2026",
+        "item": "Anexo I, linha 14"
+      }
+    },
+    {
+      "ref": "ev-15",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado do procedimento complementar de verificação da autodeclaração de pretos, pardos e indígenas após análise dos recursos",
+      "inicio": {
+        "data": "2026-07-13",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "15 | Resultado do procedimento complementar de verificação da autodeclaração de pretos, pardos e indígenas após análise dos recursos | 13/07/2026",
+        "item": "Anexo I, linha 15"
+      }
+    },
+    {
+      "ref": "ev-16",
+      "tipo": "MATRICULA",
+      "descricao": "Resultado Final e Homologação das Matrículas",
+      "inicio": {
+        "data": "2026-07-13",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "16 | Resultado Final e Homologação das Matrículas | 13/07/2026",
+        "item": "Anexo I, linha 16"
+      }
+    },
+    {
+      "ref": "ev-17",
+      "tipo": "OUTRO",
+      "descricao": "Início das aulas",
+      "inicio": {
+        "data": "2026-09-01",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "17 | Início das aulas | 01/09/2026",
+        "item": "Anexo I, linha 17"
+      }
+    },
+    {
+      "ref": "ev-18",
+      "tipo": "OUTRO",
+      "descricao": "Aula inaugural",
+      "inicio": {
+        "data": "2026-09-03",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 16,
+        "trecho": "18 | Aula inaugural | 03/09/2026",
+        "item": "Anexo I, linha 18"
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "ref": "et-analise-documental",
+      "nome": "Análise da documentação",
+      "ordem": 1,
+      "forma": "decisoria",
+      "evento": "ev-08",
+      "criterios": [],
+      "origem": {
+        "pagina": 11,
+        "trecho": "O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital. Caso o candidato não tenha enviado a documentação completa e correta, o mesmo terá sua inscrição indeferida",
+        "item": "8.3"
+      },
+      "eliminatoria": {
+        "estado": "ausente"
+      },
+      "classificatoria": {
+        "estado": "ausente"
+      }
+    },
+    {
+      "ref": "et-heteroidentificacao",
+      "nome": "Verificação da veracidade da autodeclaração (pretos, pardos e indígenas)",
+      "ordem": 2,
+      "forma": "decisoria",
+      "evento": "ev-12",
+      "criterios": [],
+      "origem": {
+        "pagina": 7,
+        "trecho": "O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa obrigatória no processo de seleção de candidatos às vagas de ações afirmativas direcionadas para o público preto, pardo ou indígena (PPI).",
+        "item": "6.1"
+      },
+      "eliminatoria": {
+        "estado": "ausente"
+      },
+      "classificatoria": {
+        "estado": "ausente"
+      }
+    },
+    {
+      "ref": "et-verificacao-pcd",
+      "nome": "Verificação da autodeclaração e da elegibilidade às vagas reservadas para pessoas com deficiência",
+      "ordem": 3,
+      "forma": "decisoria",
+      "criterios": [],
+      "origem": {
+        "pagina": 9,
+        "trecho": "O procedimento complementar de verificação da autodeclaração para candidatos(as) às vagas reservadas para pessoas com deficiência será realizado por equipe multiprofissional e interdisciplinar",
+        "item": "7.2"
+      },
+      "eliminatoria": {
+        "estado": "ausente"
+      },
+      "classificatoria": {
+        "estado": "ausente"
+      }
+    }
+  ],
+  "documentos": [
+    {
+      "ref": "doc-identificacao",
+      "nome": "Documento de Identificação (frente e verso)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Aceitos: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso.",
+      "origem": {
+        "pagina": 5,
+        "trecho": "a) Documento de Identificação (frente e verso). Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); ... (Para todos os candidatos);",
+        "item": "5.4 a)"
+      }
+    },
+    {
+      "ref": "doc-cpf",
+      "nome": "Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "origem": {
+        "pagina": 5,
+        "trecho": "b) Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral, obtido no site da receita federal através do link: https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp (Para todos os candidatos);",
+        "item": "5.4 b)"
+      }
+    },
+    {
+      "ref": "doc-quitacao-eleitoral",
+      "nome": "Comprovante de votação das eleições de 2024 ou certidão de quitação com as obrigações eleitorais",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "origem": {
+        "pagina": 5,
+        "trecho": "c) Comprovante de votação das eleições de 2024 (1º e 2º turno, quando for o caso,) ou certidão de quitação com as obrigações eleitorais, que pode ser emitida na página de emissão da Certidão de Quitação Eleitoral no site do TSE.(Para todos os candidatos);",
+        "item": "5.4 c)"
+      }
+    },
+    {
+      "ref": "doc-certidao-civil",
+      "nome": "Certidão de Nascimento ou Casamento",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "origem": {
+        "pagina": 5,
+        "trecho": "d) Certidão de Nascimento ou Casamento (Para todos os candidatos);",
+        "item": "5.4 d)"
+      }
+    },
+    {
+      "ref": "doc-diploma",
+      "nome": "Diploma de Graduação ou Declaração de Conclusão da Graduação acompanhada do histórico final ou declaração constando a data da colação de grau",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Diploma frente e verso, completo, legível e sem rasuras, emitido por Instituição reconhecida pelo MEC. Oriundo de país estrangeiro: revalidado e acompanhado de tradução juramentada (item 5.5). Quem ainda não colou grau pode enviar declaração com a data da colação, que deve anteceder o início do curso (item 5.14).",
+      "origem": {
+        "pagina": 5,
+        "trecho": "e) Diploma de Graduação (frente e verso, completo, legível e sem rasuras) ou Declaração de Conclusão da Graduação acompanhada do histórico final ou declaração constando a data da colação de grau, conforme orientação descrita no item 5.14, emitidos por Instituição reconhecida pelo MEC; (Para todos os candidatos);",
+        "item": "5.4 e)"
+      }
+    },
+    {
+      "ref": "doc-militar",
+      "nome": "Certificado de Alistamento Militar, OU Certificado de Reservista, Dispensa ou Isenção, OU documento que comprove ser militar da ativa",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "condicao": "Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos e que estão nos primeiros seis meses do ano em que completam 18 (dezoito) anos de idade OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos, OU, no caso de candidato militar, documento que comprove ser militar da ativa",
+      "origem": {
+        "pagina": 5,
+        "trecho": "f) Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos e que estão nos primeiros seis meses do ano em que completam 18 (dezoito) anos de idade OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos, OU, no caso de candidato militar, documento que comprove ser militar da ativa; ",
+        "item": "5.4 f)"
+      }
+    },
+    {
+      "ref": "doc-requerimento",
+      "nome": "Requerimento de Matrícula - Anexo II (devidamente preenchido)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Incluir a marcação do termo de veracidade ao final do anexo; o preenchimento incompleto e/ou incorreto implica o indeferimento.",
+      "origem": {
+        "pagina": 5,
+        "trecho": "g) Requerimento de Matrícula - Anexo II (devidamente preenchido), incluindo a marcação do termo de veracidade ao final do anexo, declarando que as informações apresentadas são verdadeiras e idôneas. O preenchimento incompleto e/ou incorreto das informações solicitadas implicará no indeferimento do candidato; (Para todos os candidatos);",
+        "item": "5.4 g)"
+      }
+    },
+    {
+      "ref": "doc-autodeclaracao-etnico-racial",
+      "nome": "Autodeclaração Étnico-racial (ANEXO III)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "codigo_da_modalidade": "PPI",
+      "origem": {
+        "pagina": 5,
+        "trecho": "h) Para Candidatos às vagas reservadas para Pretos, Pardos ou Indígenas, além dos documentos citados nas alíneas “a” até “g”, deverão enviar: I) Autodeclaração Étnico-racial (ANEXO III);",
+        "item": "5.4 h) I"
+      }
+    },
+    {
+      "ref": "doc-declaracao-comunidade-indigena",
+      "nome": "Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico (ANEXO V)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas, com contatos/endereços para possíveis verificações.",
+      "codigo_da_modalidade": "PPI",
+      "condicao": "Para Candidatos às vagas reservadas para Indígenas",
+      "origem": {
+        "pagina": 5,
+        "trecho": "i) Para Candidatos às vagas reservadas para Indígenas, além dos documentos citados nas alíneas “a” até “h”, deverão enviar: I) Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas",
+        "item": "5.4 i) I"
+      }
+    },
+    {
+      "ref": "doc-funai-ou-residencia",
+      "nome": "Declaração da Fundação Nacional do Índio (Funai) que o estudante indígena reside em comunidade indígena ou comprovante de residência em comunidade indígena",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "codigo_da_modalidade": "PPI",
+      "condicao": "Para Candidatos às vagas reservadas para Indígenas",
+      "origem": {
+        "pagina": 6,
+        "trecho": "II) Declaração da Fundação Nacional do Índio (Funai) que o estudante indígena reside em comunidade indígena ou comprovante de residência em comunidade indígena;",
+        "item": "5.4 i) II"
+      }
+    },
+    {
+      "ref": "doc-laudo-pcd",
+      "nome": "Laudo Médico de Especialista",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). O laudo deve atestar a espécie e o grau ou nível da deficiência, com referência ao comprometimento/dificuldades no desenvolvimento de funções e nas atividades diárias, com o código da CID e a provável causa; emitido nos últimos 12 (doze) meses; com nome legível, carimbo, assinatura, especialização e CRM ou RMS atualizado do médico especialista.",
+      "codigo_da_modalidade": "PcD",
+      "origem": {
+        "pagina": 6,
+        "trecho": "j) Para Candidatos às vagas reservadas para Pessoas com Deficiência, além dos documentos citados nas alíneas “a” até “g”, deverão enviar: I) Laudo Médico de Especialista, que ateste a espécie e o grau ou nível de deficiência, com expressa referência ao código correspondente da Classificação Internacional de Doença – CID",
+        "item": "5.4 j) I"
+      }
+    },
+    {
+      "ref": "doc-autodeclaracao-pcd",
+      "nome": "Autodeclaração para pessoa com deficiência (ANEXO IV)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Em arquivo pdf, com tamanho máximo de 7 Megabytes, anexado no campo específico de cada documento no formulário de inscrição; digitalizado/fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+      "codigo_da_modalidade": "PcD",
+      "origem": {
+        "pagina": 6,
+        "trecho": "II) Autodeclaração para pessoa com deficiência (ANEXO IV).",
+        "item": "5.4 j) II"
+      }
+    },
+    {
+      "ref": "doc-comprovacao-graduacao",
+      "nome": "Documento de comprovação do término da graduação",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "instrucoes": "Enviar no prazo máximo de 30 (trinta) dias após o início do curso (item 5.15).",
+      "condicao": "O candidato inscrito na condição do item 5.14 (que ainda não colou grau e enviou declaração com a data da colação)",
+      "origem": {
+        "pagina": 6,
+        "trecho": "5.15 O candidato inscrito na condição do item 5.14, deverá enviar o documento de comprovação do término da graduação no prazo máximo de 30 (trinta) dias após o início do curso.",
+        "item": "5.15"
+      }
+    }
+  ],
+  "secoes": [
+    {
+      "chave": "apresentacao",
+      "texto": "A Diretora do Centro de Referência em Formação e em Educação à Distância – Ifes, no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente faz saber, pelo presente edital, que estarão abertas, no período informado no cronograma deste, as inscrições para o Processo Seletivo de alunos para o curso de Pós-graduação Lato Sensu em Informática na Educação, oferecido na modalidade a distância, em nível de Especialização, com ingresso no segundo semestre de 2026, conforme o número de vagas relacionadas no item 4.1 deste Edital.",
+      "origem": {
+        "pagina": 1,
+        "trecho": "faz saber, pelo presente edital, que estarão abertas, no período informado no cronograma deste, as inscrições para o Processo Seletivo de alunos para o curso de Pós-graduação Lato Sensu em Informática na Educação"
+      }
+    },
+    {
+      "chave": "informacoes-gerais",
+      "texto": "1.1 Estrutura curricular:\nQuadro 1 – Matriz Curricular (Semestre/Módulo | Componente curricular | Obrigatória ou Optativa / Presencial ou a Distância | Carga Horária)\nSemestre 1 Módulo 1 | Educação a Distância e Ambientes Virtuais de Aprendizagem | Obrigatória / a distância | 30h\nSemestre 1 Módulo 1 | Tecnologias Digitais para a Educação | Obrigatória / a distância | 30h\nSemestre 1 Módulo 1 | Teorias de Aprendizagem e a Docência no Contexto Digital | Obrigatória / a distância | 30h\nSemestre 1 Módulo 2 | Introdução a Organização de Computadores | Obrigatória / a distância | 30h\nSemestre 1 Módulo 2 | Competências Digitais para Educadores | Obrigatória / a distância | 30h\nSemestre 2 Módulo 3 | Software Educacional e Objetos de Aprendizagem | Obrigatória / a distância | 30h\nSemestre 2 Módulo 3 | Produção de Material Digital | Obrigatória / a distância | 30h\nSemestre 2 Módulo 4 | Projetos de Aprendizagem e Mapas Conceituais | Obrigatória / a distância | 30h\nSemestre 2 Módulo 4 | Tecnologias Emergentes na Educação | Obrigatória / a distância | 30h\nSemestre 2 Módulo 5 | Metodologias Ativas no Contexto Digital | Obrigatória / a distância | 30h\nSemestre 2 Módulo 5 | Avaliação da Aprendizagem no Contexto Digital | Obrigatória / a distância | 30h\nSemestre 3 Módulo 6 | Acessibilidade Digital e Inclusão em Ambientes Educacionais | Obrigatória / a distância | 30h\nSemestre 3 Módulo 7 | Pesquisa e Trabalho de Conclusão Final I | Obrigatória / a distância | 60h\nSemestre 3 Módulo 7 | Pesquisa e Trabalho de Conclusão Final II | Obrigatória / a distância | 60h\nTotal da Carga Horária de Disciplinas Obrigatórias e Trabalho de Conclusão: 480h\nTotal de Carga Horária de Disciplina(s) Optativa(s) a ser cumprida: -\nCarga Horária Total do Curso: 480h\n1.2 Este Edital trata do Processo Seletivo para o Curso de Pós-graduação Lato Sensu em Informática na Educação, oferecido na modalidade a distância. O Processo Seletivo será conduzido por uma Comissão de Seleção designada pela Diretora do Cefor – Ifes.\n1.3 O curso será ofertado integralmente na modalidade a distância, por meio do Ambiente Virtual de Aprendizagem (AVA). Todavia, estão previstos encontros síncronos de participação obrigatória, a serem realizados por meio de salas de webconferência disponibilizadas pelo Ifes. Tais encontros destinam-se à realização das avaliações finais das disciplinas e à apresentação dos Trabalhos Finais de Curso (TFCs), conforme previsão do cronograma de cada disciplina.\n1.4 Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas exclusivamente pelo e-mail: selecaoextensao.cefor@ifes.edu.br ou pelo whatsapp: (27) 3198- 0925, no horário de 08h às 17h.\n1.5 Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis nos endereços eletrônicos https://www.ifes.edu.br/processosseletivos/alunos e www.cefor.ifes.edu.br\n1.6 Dos objetivos do Curso:\n1.6.1 O Curso de Pós-graduação Lato Sensu em Informática na Educação tem por objetivo capacitar profissionais/professores quanto ao uso de tecnologias no processo de ensino aprendizagem, de forma interdisciplinar. A carga horária do curso é de 480 horas.\n1.6.2 A carga horária do curso é de 480 horas e terá duração de 18 meses. Mais informações sobre o curso poderão ser acessadas em: https://cefor.ifes.edu.br/index.php/component/content/article/167-cursos/pos graduacao/16308-pos-graduacao-em-informatica-na-educacao.",
+      "origem": {
+        "pagina": 1,
+        "trecho": "1. INFORMAÇÕES GERAIS 1.1 Estrutura curricular: Quadro 1 – Matriz Curricular",
+        "item": "1"
+      }
+    },
+    {
+      "chave": "publico-alvo",
+      "texto": "2.1 Poderão participar deste Processo Seletivo, candidatos que possuam diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC.",
+      "origem": {
+        "pagina": 2,
+        "trecho": "2.1 Poderão participar deste Processo Seletivo, candidatos que possuam diploma de curso superior de graduação (bacharelado, licenciatura ou tecnólogo) em qualquer área de conhecimento devidamente reconhecidos pelo MEC.",
+        "item": "2.1"
+      }
+    },
+    {
+      "chave": "requisitos-gerais",
+      "texto": "a) Ler atentamente este edital;\nb) Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento;\nc) Ter acesso à computador com internet;\nd) Conhecimentos intermediários de Informática;",
+      "origem": {
+        "pagina": 2,
+        "trecho": "3. REQUISITOS a) Ler atentamente este edital; b) Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento; c) Ter acesso à computador com internet;",
+        "item": "3"
+      }
+    },
+    {
+      "chave": "inscricao",
+      "texto": "5.1 Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender as exigências e requisitos preconizados por ele.\n5.1.2 Para realizar a inscrição, o candidato será direcionado para o site do Gov.Br, onde deverá realizar o cadastro (caso não tenha conta) ou atualizar suas informações de cadastro.\n5.1.3 O candidato deverá verificar se o e-mail informado em seu cadastro no site do Gov.Br está digitado todo em caixa baixa (letra minúscula). Caso não esteja digitado em caixa baixa, o e-mail deverá ser atualizado em caixa baixa, caso contrário, não será possível realizar a inscrição neste processo seletivo.\n5.2 O candidato fará sua inscrição pelo link disponibilizado na página do Cefor ou página do Ifes no link correspondente ao presente Curso. Somente serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma (Anexo I), até as 23h59 do horário de Brasília. Após esse período, o sistema, automaticamente, não aceitará novas inscrições.\n5.3 O candidato terá que assinalar a qual curso e a qual modalidade de vaga concorrerá, conforme quadro 2 do item 4.4.\n5.4 Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf, com tamanho máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com imagem nítida e sem cortes (a digitalização deve ser a partir do documento original): [lista de documentos, alíneas a) a j), representada em documentos]\n5.5 O documento constante na alínea “e” do item 5.4, bem como outros diplomas, deverão estar revalidados quando oriundos de países estrangeiros e devidamente acompanhados da respectiva tradução juramentada.\n5.6 Todos os documentos que não foram emitidos no Brasil precisam ser devidamente acompanhados da respectiva tradução juramentada.\n5.7 No ato de inscrição, após realizar o preenchimento e anexado os documentos (em um único arquivo pdf), o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n5.8 No ato de inscrição, após realizar o preenchimento e anexar os documentos, o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n5.9 As inscrições com dados incompletos e/ou com arquivo anexado incorretamente ou com qualquer problema técnico que impeça sua visualização ou download serão indeferidas, sem possibilidade de recursos.\n5.10 Não serão aceitos documentos “cortados”, ilegíveis e/ou com a digitalização inadequada.\n5.11 A inscrição do candidato será indeferida se os documentos solicitados no item 5.4 estiverem em outro formato que não o PDF, incompletos, ilegíveis, desatualizados, rasurados ou fora da data de validade (casos específicos).\n5.12 As informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições previstas em lei.\n5.13 O Cefor/Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto e/ou incompletos dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados.\n5.14 O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do início dos cursos de que trata este edital.\n5.15 O candidato inscrito na condição do item 5.14, deverá enviar o documento de comprovação do término da graduação no prazo máximo de 30 (trinta) dias após o início do curso.\n5.16 O candidato deverá ler atentamente o Anexo VI - Termo de Consentimento para Tratamento de Dados Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.\n5.17 Não serão aceitas inscrições e apresentação dos documentos via e-mail.",
+      "origem": {
+        "pagina": 4,
+        "trecho": "5.1 Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender as exigências e requisitos preconizados por ele.",
+        "item": "5"
+      }
+    },
+    {
+      "chave": "verificacao-autodeclaracao",
+      "texto": "6.1 O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa obrigatória no processo de seleção de candidatos às vagas de ações afirmativas direcionadas para o público preto, pardo ou indígena (PPI).\n6.2 A verificação da veracidade da autodeclaração é competência exclusiva da Comissão Local de Verificação da Veracidade da Autodeclaração (CLVA) do campus, ocorrendo por videoconferência (para candidatos pretos e pardos) ou análise documental (para candidatos indígenas).\n6.3 As comunicações oficiais da CLVA são realizadas por atos administrativos vinculados ao presente edital, sendo competência desta comissão a disponibilização de uma listagem geral, dentro dos prazos previstos no cronograma do edital, contendo os resultados DEFERIDOS e INDEFERIDOS das verificações por ela realizadas.\n6.4 Os recursos fundamentados interpostos contra os atos de uma CLVA serão analisados pela Comissão Permanente de Verificação da Autodeclaração (CPVA) do Ifes. A CPVA é de âmbito institucional e considerada instância recursal de toda a etapa de verificação.\n6.5 Mediante a situação de emergência de saúde pública de importância internacional decorrente do coronavírus que caracteriza a pandemia vivenciada, esse procedimento será realizado por videoconferência por meio da Plataforma RNP.\n6.6 As ações necessárias para a realização da etapa de verificação deverão cumprir rigorosamente os protocolos de segurança que estiverem vigentes no Ifes, no período em que forem executadas, garantindo assim a segurança dos servidores e candidatos envolvidos.\n6.7 O procedimento de verificação complementar da autodeclaração para candidatos às vagas reservadas para pretos e pardos, doravante chamado de Heteroidentificação, será feito de acordo com a Resolução do Conselho Superior do Ifes nº 61, de 13 de dezembro de 2019 e seus Atos Normativos.\n6.8 Candidatos classificados e que efetivarem matrícula em vagas reservadas para PPI (pretos, pardos e indígenas), ainda que deferidos na etapa obrigatória de heteroidentificação prevista neste edital, poderão a qualquer tempo, havendo suspeita de irregularidade na ocupação dessas cotas, seja por motivação de denúncia ou “de Ofício”, ser submetidos novamente ao procedimento de verificação de sua autodeclaração, podendo implicar, se confirmada a irregularidade, na perda imediata do vínculo com a instituição independente do período em que estiver cursando e sem prejuízo das sanções penais cabíveis.\n6.9 Dos candidatos autodeclarados pretos ou pardos\n6.9.1 Os candidatos inscritos para as vagas de ação afirmativa – autodeclarados negros (pretos e pardos), serão convocados para entrevista via videoconferência por meio de listagem divulgada nos endereços eletrônicos na Página o IFES e na Página do CEFOR/IFES, correspondente a este edital.\n6.9.2 No caso de candidato menor de 18 (dezoito) anos, o responsável legal deverá estar presente à entrevista por videoconferência, na condição de observador, acompanhando o candidato.\n6.9.3 Ao candidato que se apresentar na entrevista por videoconferência sem os pais ou responsável legal será garantido o direito de ser acompanhado por um servidor indicado pela CLVA.\n6.9.4 Para participar, o candidato deverá apresentar documento de identificação oficial original, com foto, que contenha o número do documento de identificação.\n6.9.5 Os candidatos convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração por meio de videoconferência deverão observar as orientações seguintes:\na) O candidato deverá possuir computador desktop ou notebook com: sistema operacional Windows 7 ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de som ou fone de ouvido; conexão com velocidade mínima de 512 Kbps; software Adobe Flash Player (disponível em https://get.adobe.com/br/flashplayer/); em suas últimas versões navegadores Google Chrome, Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso prefira, também poderá utilizar aparelho Smartphone.\nb) O candidato deverá estar em ambiente com uma boa iluminação, a fim de não comprometer a visualização do candidato na gravação.\nc) O candidato deverá usar roupas sem estampas, bem como não poderá usar boné, chapéu ou qualquer outro acessório que dificulte a verificação fenotípica, prejudicando o procedimento de heteroidentificação do candidato.\nd) O candidato não deverá estar maquiado para não causar à comissão algum tipo de dúvida, podendo inclusive levar ao indeferimento da verificação.\n6.9.6 Os candidatos deverão acessar a sala de videoconferência com antecedência de até 05 (cinco) minutos antes do respectivo horário de início da sessão on-line de verificação onde estarão presentes os membros da Comissão Local de Verificação da Autodeclaração – CLVA que realizarão o procedimento de verificação complementar à autodeclaração.\n6.9.7 Os candidatos deverão certificar-se do dia e horário estabelecido para apresentação no procedimento de Verificação da Veracidade da Autodeclaração e seguir os seguintes passos:\nI - Verificar se os dispositivos webcam, microfone e fones de ouvido ou caixa de som, estão em perfeito funcionamento; Acessar o link, que será disponibilizado no ato da convocação, no seu computador desktop, notebook ou Smartphone; Verificar se o estado atual da conferência está indicado como “em andamento!”, com fundo na cor verde. Na coluna “Não tenho uma conta”, preencher o campo “seu nome completo” com o número de documento de identificação e clicar no botão entrar.\nII - Uma vez dentro da sala de reunião, são necessárias algumas configurações para iniciar sua participação: será exibida uma tela para selecionar o compartilhamento do microfone, clicando no ícone e legenda de “microfone”; é necessário habilitar/ativar o compartilhamento de microfone pelo navegador; na barra inferior da tela, há três ícones juntos, clicar no ícone do meio com figura de câmera em um círculo com barra para habilitá-la; selecionar a câmera, clicar no botão iniciar compartilhamento e habilitar no navegador.\n6.9.8 Fica estabelecido que, havendo impossibilidade de conexão ao início da entrevista, decorrente de falha oriunda do equipamento ou da conexão da parte do candidato, a entrevista será cancelada após 03 (três) tentativas, ficando classificada como pendente. O candidato deverá tirar um “printscreen” da tela do computador ou smartphone para comprovar a falha.\n6.9.9 Fica estabelecido que, havendo descontinuidade de conexão ao início da entrevista, ou no seu decorrer, que dure mais do que 10 (dez) minutos, a entrevista será cancelada. O setor de informática será acionado para diagnosticar os motivos da ocorrência. Ficando evidenciado que houve falha em estabelecer ou manter contato oriundo dos sistemas, a entrevista será reagendada e informada ao candidato por e-mail.\n6.9.10 O candidato que não conseguir participar da entrevista por motivos mencionados no item 6.9.9, deverá encaminhar e-mail para a Comissão Local do processo seletivo do campus com a justificativa em um prazo máximo de 24 (vinte e quatro) horas após o horário de início marcado para a entrevista no ato da convocação, a fim de que a Comissão Local do Campus analise junto à CLVA os encaminhamentos necessários. O candidato deverá anexar, no e-mail, o “print” da tela, conforme solicitado no item 6.9.8.\n6.9.11 O candidato só terá direito a uma nova convocação para a entrevista se justificar sua ausência conforme solicitado no item 6.9.10.\n6.9.12 A entrevista será gravada em áudio e vídeo.\n6.9.13 Para a análise, serão considerados, tão somente, os aspectos fenotípicos do candidato e não a ascendência.\n6.9.14 O candidato preto ou pardo terá sua autodeclaração INDEFERIDA quando:\nI. Não preencher corretamente o formulário de autodeclaração (ANEXO III);\nII. Não comparecer à entrevista em dia, horário e local determinados, conforme convocação, munido de documento oficial de identificação civil com foto;\nIII. Recusar-se a seguir as orientações da CLVA;\nIV. Não for constatada, de maneira unânime pela CLVA, a presença das características fenotípicas;\nV. Quando convocado para entrevista e na ocasião desta, recusar-se a ser filmado.\n6.9.15 O(a) Candidato(a) indeferido pela ausência das características fenotípicas será mantido como deferido na lista de Ampla Concorrência (AC).\n6.10 Dos candidatos autodeclarados indígenas\n6.10.1 O procedimento complementar de verificação da veracidade da autodeclaração de candidatos autodeclarados indígenas se dará por meio da análise documental, buscando verificar a sua condição de pertencimento étnico.\n6.10.2 Os candidatos autodeclarados indígenas deverão entregar toda a documentação prevista nos itens 5.2 e 6 no momento da inscrição.\n6.10.3 A análise documental será realizada pela Comissão Local de Verificação da Autodeclaração (CLVA) e o resultado da verificação, DEFERIDO ou INDEFERIDO, será disponibilizado em listagem geral, de acordo com o cronograma deste Edital.\n6.10.4 O candidato indígena terá sua autodeclaração INDEFERIDA quando:\nI. Não preencher corretamente o formulário de autodeclaração (ANEXO IV);\nII. Não apresentar os documentos exigidos conforme item 5.4, alínea “i”;\nIII. Utilizar-se de meios fraudulentos que dificultem a verificação da veracidade da autodeclaração.",
+      "origem": {
+        "pagina": 7,
+        "trecho": "6. DA VERIFICAÇÃO DA VERACIDADE DA AUTODECLARAÇÃO 6.1 O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa obrigatória",
+        "item": "6"
+      }
+    },
+    {
+      "chave": "verificacao-autodeclaracao",
+      "texto": "7.1 Serão consideradas pessoas com deficiência aquelas que se enquadrem no artigo 2º da Lei nº 13.146/2015 e nas categorias discriminadas no artigo 4º do Decreto nº 3.298/1999, com as alterações produzidas pelo Decreto 5.296/2004, no §1º do artigo 1º da Lei 12.764/2012 (Transtorno de Espectro Autista), Lei 14.126/2021 (Visão Monocular) e Lei nº 14.768, de 22 de dezembro de 2023 (deficiência auditiva unilateral).\n7.2 O procedimento complementar de verificação da autodeclaração para candidatos(as) às vagas reservadas para pessoas com deficiência será realizado por equipe multiprofissional e interdisciplinar, contemplando as áreas da saúde, educacional e psicossocial do Cefor a qual deverá verificar a elegibilidade do candidato à vaga reservada a pessoa com deficiência.\n7.3 Serão considerados elegíveis ao sistema de reserva de vagas para pessoas com deficiência os seguintes candidatos:\na) Pessoa com Deficiência Física: Pessoa com alteração completa ou parcial de um ou mais segmentos do corpo humano, acarretando o comprometimento da função física, apresentando se sob a forma de paraplegia, paraparesia, monoplegia, monoparesia, tetraplegia, tetraparesia, triplegia, triparesia, hemiplegia, hemiparesia, ostomia, amputação ou ausência de membro, paralisia cerebral, nanismo, membros com deformidade congênita ou adquirida, exceto as deformidades estéticas e as que não produzam dificuldades para o desempenho de funções (Decreto nº 5.296/2004, art. 5º, §1º).\nb) Pessoa Surda ou com Deficiência Auditiva: Pessoa com perda bilateral, parcial ou total, de quarenta e um decibéis (dB) ou mais, aferida por audiograma nas frequências de 500Hz, 1.000Hz, 2.000Hz e 3.000Hz; (Decreto nº 5.296/2004, art. 5º,§1º); Lei nº 14.768, de 22 de dezembro de 2023 (deficiência auditiva unilateral).\nc) Pessoa com Deficiência Visual: Pessoa com cegueira, na qual a acuidade visual é igual ou menor que 0,05 no melhor olho, com a melhor correção óptica; a baixa visão, que significa acuidade visual entre 0,3 e 0,05 no melhor olho, com a melhor correção óptica; os casos nos quais a somatória da medida do campo visual em ambos os olhos for igual ou menor que 60o; ou a ocorrência simultânea de quaisquer das condições anteriores; (Decreto nº 5.296/2004, art. 5º, §1º); Visão Monocular – Lei nº 14.126/2021.\nd) Pessoa com Deficiência Intelectual: Pessoa com funcionamento intelectual significativamente inferior à média, com manifestação antes dos dezoito anos e limitações associadas a duas ou mais áreas de habilidades adaptativas, tais como comunicação; cuidado pessoal; habilidades sociais; utilização dos recursos da comunidade; saúde e segurança; habilidades acadêmicas; lazer; e trabalho; (Decreto nº 5.296/2004, art. 5º, §1º).\ne) Pessoa com Surdocegueira: Pessoa com deficiência única que apresenta características peculiares como graves perdas auditiva e visual, levando quem a possui a ter formas específicas de comunicação para ter acesso a lazer, educação, trabalho e vida social. Não há necessariamente uma perda total dos dois sentidos. A surdocegueira pode ser identificada como sendo de vários tipos: cegueira congênita e surdez adquirida; surdez congênita e cegueira adquirida; cegueira e surdez congênitas; cegueira e surdez adquiridas; baixa visão com surdez congênita; baixa visão com surdez adquirida. (Nota Técnica MEC/SEESP/GAB/Nº 11/ 2010).\nf) Pessoa com Deficiência Múltipla: Associação de duas ou mais deficiências (Decreto nº 5.296/2004, art. 5º, §1º).\ng) Pessoa com Transtorno de Espectro Autista: A pessoa com transtorno do espectro autista é considerada pessoa com deficiência, para todos os efeitos legais. (Lei nº 12.764/2012, art. 1º). É aquela com síndrome clínica caracterizada na forma seguinte:\nI) deficiência persistente e clinicamente significativa da comunicação e das interações sociais, manifestada por deficiência marcada de comunicação verbal e não verbal usada para interação social; ausência de reciprocidade social; falência em desenvolver e manter relações apropriadas ao seu nível de desenvolvimento;\nII) padrões restritivos e repetitivos de comportamentos, interesses e atividades, manifestados por comportamentos motores ou verbais estereotipados ou por comportamentos sensoriais incomuns; excessiva aderência a rotinas e padrões de comportamento ritualizados; interesses restritos e fixos.",
+      "origem": {
+        "pagina": 9,
+        "trecho": "7. DO PROCEDIMENTO COMPLEMENTAR DE VERIFICAÇÃO DA AUTODECLARAÇÃO E A ELEGIBILIDADE DE CANDIDATOS ÀS VAGAS RESERVADAS PARA PESSOAS COM DEFICIÊNCIA",
+        "item": "7"
+      }
+    },
+    {
+      "chave": "classificacao",
+      "texto": "O Processo Seletivo se dará por sorteio da seguinte forma:\n8.1 Na hipótese de haver número de inscritos superior ao número de vagas, o preenchimento das vagas se dará mediante sorteio eletrônico. A participação do candidato durante a realização do sorteio não é obrigatória.\n8.2 O Software usado pelo Cefor já é utilizado por outros institutos federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.\n8.3 Será realizado sorteio a fim de determinar a ordem de classificação dos candidatos. Após o sorteio, serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas ofertadas por este edital. O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital. Caso o candidato não tenha enviado a documentação completa e correta, o mesmo terá sua inscrição indeferida, sendo que, neste caso, haverá a análise da documentação do próximo candidato classificado, respeitando-se a ordem do sorteio, até que se preencha o número total de vagas ofertadas para o curso.\n8.4 Dois dias antes da realização do sorteio, será publicada nos sítios do Ifes e do Cefor, conforme cronograma (ANEXO I) deste edital, a lista de candidatos habilitados a participarem do sorteio eletrônico. Estarão habilitados a participar do sorteio todos os candidatos que enviaram inscrição com os dados completos e documentação anexada conforme previsto no item 5.4 deste edital. Cada candidato receberá um número para o sorteio, a ser publicado na respectiva listagem.\n8.5 O sorteio será realizado por dois servidores e conforme data e horário previsto no cronograma referente a este edital (Horário de Brasília). O sorteio será realizado de forma online e será transmitido no canal do Cefor no Youtube, gravado e disponibilizado no link correspondente ao presente processo seletivo conforme previsto no ANEXO I – Cronograma deste edital.\n8.6 Após a realização do sorteio, a homologação da classificação ocorrerá somente se, após a análise da documentação enviada pelo candidato, verificar-se que essa atende ao disposto no item 5.4. Caso o conteúdo dos documentos do candidato esteja incompleto, incorreto ou ilegível, a matrícula do candidato não será efetivada e, conforme item 8.3 deste edital, ficando a vaga disponível para o próximo candidato habilitado.\n8.7 O sorteio será realizado de forma que todos os candidatos (inclusive os cotistas) participem do sorteio da ampla concorrência e em sequência haverá o sorteio das reservas de vaga, assim o candidato autodeclarado concorrerá, concomitantemente, às vagas reservadas e às vagas destinadas à ampla concorrência conforme determina o §1º e do artigo 1º da Resolução CS Nº10/2017 do Ifes.\n8.8 Caso um candidato autodeclarado seja sorteado dentro do número de vagas nas duas listas (Ampla concorrência e PPI ou PcD), ele será classificado na lista de ampla concorrência, conforme §2º do artigo 1º da Resolução CS Nº10/2017 do Ifes. Caso um candidato sorteado em vaga reservada desista de realizar o curso, a vaga será preenchida pelo candidato autodeclarado sorteado e classificado imediatamente após este, conforme §3º do artigo 10 da Resolução CS Nº10/2017.\n8.9 Os candidatos autodeclarados negros e indígenas sorteados dentro do número de vagas oferecido para ampla concorrência não serão computados para efeito do preenchimento das vagas reservadas, isto é, não constarão na lista de classificados como autodeclarados, abrindo vaga para o próximo suplente autodeclarado.\n8.10 O(a) candidato(a) a uma vaga reservada para pretos(as) e pardos(as) que não comparecer perante a Comissão ou cuja autodeclaração seja indeferida não será considerado(a) elegível para ocupar uma vaga reservada e, portanto, será desclassificado da lista de pretos, pardos e indígenas, permanecendo apenas na lista de ampla concorrência.\n8.11 Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio, de acordo com o Anexo I – Cronograma.\n8.12 Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados. Caso o suplente tenha a documentação indeferida poderá entrar com recurso no prazo previsto no cronograma.",
+      "origem": {
+        "pagina": 10,
+        "trecho": "8. PROCESSO SELETIVO O Processo Seletivo se dará por sorteio da seguinte forma:",
+        "item": "8"
+      }
+    },
+    {
+      "chave": "recursos",
+      "texto": "9.1 Caberá recurso somente quanto ao procedimento complementar de verificação da autodeclaração e o resultado preliminar da análise da documentação.\n9.2 O recurso não garante a alteração do resultado, entretanto, se verificados equívocos, estes serão retificados em tempo.\n9.3 Os recursos deverão ser realizados por meio do formulário de recurso online, disponível na página do Cefor, no link correspondente a este edital, respeitando os prazos previstos no cronograma deste edital.\n9.4 Serão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou embasamento.\n9.5 Não serão aceitos recursos fora do prazo previsto.\n9.6 O resultado do recurso estará disponível na página do Cefor, conforme cronograma deste edital.",
+      "origem": {
+        "pagina": 12,
+        "trecho": "9.1 Caberá recurso somente quanto ao procedimento complementar de verificação da autodeclaração e o resultado preliminar da análise da documentação.",
+        "item": "9"
+      }
+    },
+    {
+      "chave": "matricula",
+      "texto": "10.1 Considerações sobre a matrícula:\na) Toda documentação anexada no ato da inscrição é necessária e será utilizada para realizar a matrícula do aluno pelo Sistema Acadêmico do Cefor/Ifes. Não sendo necessário o comparecimento do selecionado no Cefor para efetivação da matrícula;\nb) Só será efetivada a matrícula dos candidatos com situação de “matrícula homologada” conforme a listagem divulgada.\nc) Será cancelada a matrícula do candidato que utilizar documentação falsa e/ou adulterada para inscrição/matrícula, tendo ainda que responder legalmente;\nd) Será cancelada a matrícula do aluno que não participar do procedimento complementar de verificação da autodeclaração quando convocado;\ne) As matrículas não aceitas pelo Cefor/Ifes estarão automaticamente e definitivamente canceladas.\nf) Não será permitida a matrícula simultânea em mais de dois cursos de pós-graduação do tipo especialização, conforme Conforme Portaria nº. 1.466 de 15/12/2011 e resolução CS 59/2011, alterada pela resolução CS 32/2015, em seu Art. 1° parágrafo único.\n10.2 No interesse da Administração, o Setor de Seleção do Cefor poderá, caso o número total de solicitações de matrículas deferidas seja inferior ao número total de vagas ofertadas no processo seletivo, convocar os candidatos que tiveram a solicitação de matrícula indeferida, respeitando-se a ordem de classificação no sorteio eletrônico, para regularizar a sua situação de indeferimento. Caso o candidato regularize sua situação, poderá ter a matrícula efetivada.\n10.3 O candidato convocado, conforme o item 10.2, receberá um e-mail do Setor de Seleção do Cefor informando-o da convocação. O candidato terá o prazo de 2 dias úteis, contado a partir da data do recebimento do e-mail, para regularizar sua situação. Caso não regularize dentro do prazo, o próximo suplente será convocado, seguindo a ordem de classificação.\n10.4 Uma mesma pessoa, na condição de estudante, não pode ocupar matrícula simultânea no mesmo campus ou campi diferentes do Ifes, nos seguintes casos, independentemente da modalidade de ensino:\nI - em mais de um curso de pós-graduação stricto sensu;\nII - em mais de um curso de pós-graduação do tipo especialização;\nIII - em mais de um curso de graduação;\nIV - em mais de um curso técnico de nível médio.\n10.5 Não será permitida a matrícula simultânea em mais de dois cursos, exceto quando se tratar de cursos de Extensão, de pós-graduação do tipo Aperfeiçoamento ou de Formação Inicial Continuada.\n10.6 O candidato aprovado que estiver regularmente matriculado em um curso de Pós- graduação stricto sensu ou lato sensu do tipo Especialização do Ifes, deverá optar por qual curso deseja realizar.",
+      "origem": {
+        "pagina": 12,
+        "trecho": "10. MATRÍCULA NO CURSO 10.1 Considerações sobre a matrícula:",
+        "item": "10"
+      }
+    },
+    {
+      "chave": "acesso-ao-curso",
+      "texto": "11.1 Será enviado e-mail com os dados de acesso ao curso (login e senha) até 1 (um) dia antes do início do curso.\n11.2 O candidato em situação de matrícula homologada que não receber o login e senha de acesso ao curso deverá entrar em contato com o e-mail: selecaoextensao.cefor@ifes.edu.br\n11.3 O aluno devidamente matriculado que não acessar a sala da primeira disciplina do curso no Ambiente Virtual de Aprendizagem (AVA) no prazo de 05 (cinco) dias corridos após o início da disciplina será considerado desistente e terá sua matrícula cancelada, sendo convocado o próximo suplente.\n11.4 É de total responsabilidade do aluno acompanhar seu e-mail, informado no Anexo II - requerimento de matrícula e verificar também sua caixa de Spam.",
+      "origem": {
+        "pagina": 13,
+        "trecho": "11.1 Será enviado e-mail com os dados de acesso ao curso (login e senha) até 1 (um) dia antes do início do curso.",
+        "item": "11"
+      }
+    },
+    {
+      "chave": "homologacao-matricula",
+      "texto": "12.1 Após a divulgação da listagem de matrículas homologadas, o candidato se torna oficialmente aluno da instituição, passando a ser atendido pela coordenação do curso ou pela secretaria acadêmica, conforme a natureza da solicitação.\n12.2 Questões relacionadas a perda de senha, solicitações de certificação, declaração, ou outros documentos deverão ser encaminhadas diretamente à coordenação do curso ou à secretaria acadêmica, de acordo com as diretrizes institucionais.\n12.5 Os alunos que necessitarem de declaração de matrícula, frequência ou conclusão deverão solicitar diretamente à coordenação do curso ou à secretaria acadêmica, conforme os procedimentos internos estabelecidos pela instituição. O prazo para emissão da declaração poderá variar de acordo com a demanda e será informado ao aluno no momento da solicitação.\n12.3 Após a divulgação da lista oficial de matriculados, a equipe de seleção encerrará suas atividades relativas ao processo seletivo. A partir desse momento, questões operacionais como perda de senha, certificação, declarações e solicitações de documentos passam a ser verificadas pela coordenação do curso ou pela secretaria acadêmica. O Setor de Seleção continuará disponível exclusivamente para esclarecimentos vinculados ao processo seletivo em si, caso necessário.",
+      "origem": {
+        "pagina": 13,
+        "trecho": "12.1 Após a divulgação da listagem de matrículas homologadas, o candidato se torna oficialmente aluno da instituição",
+        "item": "12"
+      }
+    },
+    {
+      "chave": "certificado",
+      "texto": "13.1 Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes curriculares do curso, com nota final igual ou superior a 60 (sessenta) pontos na realização das atividades.\n13.2 Caso o aluno seja reprovado em algum componente curricular não poderá prosseguir no curso e não haverá oferta de dependência. O aluno será desligado (matrícula cancelada) da instituição e somente terá direito de retorno ao curso por meio de novo processo seletivo.\n13.3 O certificado do curso será confeccionado no prazo máximo de até 180 (cento e oitenta) dias após a conclusão do curso. O envio e/ou entrega será definido pela secretaria acadêmica e informado ao aluno.\n13.4 Para dúvidas relacionadas ao certificado ou solicitação de 2ª via, o aluno deverá entrar em contato com a secretaria acadêmica, que fornecerá as orientações necessárias sobre os procedimentos.\n13.5 Os alunos que necessitarem de declaração de matrícula, frequência ou conclusão deverão solicitar diretamente à secretaria acadêmica, conforme os procedimentos internos estabelecidos pela instituição. O prazo para emissão da declaração poderá variar de acordo com a demanda e será informado ao aluno pelo setor responsável.",
+      "origem": {
+        "pagina": 14,
+        "trecho": "13.1 Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes curriculares do curso",
+        "item": "13"
+      }
+    },
+    {
+      "chave": "atendimento-pcd",
+      "texto": "14.1 Caso o candidato à vaga destinada a pessoa com deficiência seja classificado dentro do número de vagas disponibilizadas, deverá participar de entrevista inicial com o Núcleo de Atendimento às Pessoas com Necessidades Específicas (Napne) do Centro de Referência em Formação e em Educação a Distância (Cefor), com o objetivo de identificar a necessidade de atendimento específico e o tipo de suporte requerido. Essa entrevista será realizada antes do início do curso, e o Napne entrará em contato com o candidato para realizar o agendamento.\n14.2 Caso o candidato não responda ao e-mail enviado pelo Napne, terá a responsabilidade de entrar em contato com o Napne, por meio do endereço eletrônico: napne.cefor@ifes.edu.br, para realizar o agendamento da entrevista.",
+      "origem": {
+        "pagina": 14,
+        "trecho": "14. DA ENTREVISTA DOS CANDIDATOS INSCRITOS COMO PESSOA COM DEFICIÊNCIA (PCD)",
+        "item": "14"
+      }
+    },
+    {
+      "chave": "disposicoes-finais",
+      "texto": "15.1 A inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o candidato do processo seletivo, declarando-se nulos todos os atos decorrentes de sua inscrição.\n15.2 Em casos de denúncia ou suspeita de fraude, em procedimento que assegure o contraditório e a ampla defesa, o candidato poderá ser convocado, a qualquer tempo, por comissões especiais do Instituto Federal do Espírito Santo (Ifes), para verificação das afirmações apresentadas.\n15.3 A constatação de qualquer tipo de fraude na realização do processo sujeita o candidato à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a realização da matrícula.\n15.4 A inscrição neste Processo Seletivo implica automaticamente o conhecimento e a aceitação das condições estabelecidas neste Edital, das quais o candidato não poderá alegar desconhecimento.\n15.5 O candidato que já se encontre matriculado em um dos cursos de pós-graduação lato sensu de quaisquer Campi do Ifes será automaticamente desligado do curso que esteja frequentando caso opte pela matrícula do novo curso (Portaria nº 1.466 de 15/12/2011 e Resolução CS 59/2011).\n15.6 Não haverá encargos financeiros para os alunos no que se refere a mensalidades.\n15.7 Os casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção em conjunto com a Coordenadoria Geral de Ensino – CGE do Cefor-Ifes e o Colegiado do Curso.\n15.8 Este Edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo Seletivo, revogadas as disposições em contrário.\n15.9 O aluno devidamente matriculado no curso a que se refere este edital está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n15.9.1 A cessão de direitos autorais relativos à imagem e voz do aluno cedente é por prazo indeterminado, salvo se houver notificação expressa, com antecedência mínima de 90 (noventa) dias. Vitória - ES, 07 de abril de 2026 Aline Freitas da Silva de Carvalho Diretora do Centro de Referência em Formação e em Educação a Distância Portaria nº 797, de 08 de abril de 2022",
+      "origem": {
+        "pagina": 15,
+        "trecho": "15. DISPOSIÇÕES FINAIS 15.1 A inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o candidato do processo seletivo",
+        "item": "15"
+      }
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "cronograma",
+      "texto": "Anexo I, linha 2: o período de inscrição começa em 07/04/2025 e termina em 06/05/2026 — o início está um ano antes da publicação do edital (07/04/2026). Foi transcrito como está; confirme o ano do início.",
+      "refs": [
+        "ev-02"
+      ],
+      "origem": {
+        "pagina": 16,
+        "trecho": "Inscrição com envio de documentos | 07/04/2025 a 06/05/2026",
+        "item": "Anexo I, linha 2"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "cronograma",
+      "texto": "Anexo I, linha 10: o resultado dos recursos está datado de 12/06/2025, antes da publicação do edital e do próprio período de recurso (08/06/2026 a 10/06/2026). Transcrito como está; confirme o ano.",
+      "refs": [
+        "ev-10"
+      ],
+      "origem": {
+        "pagina": 16,
+        "trecho": "Resultado dos recursos (AMPLA CONCORRÊNCIA, PPI e PcD) | 12/06/2025",
+        "item": "Anexo I, linha 10"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "cronograma",
+      "texto": "A hora 23:59 do fim das inscrições não está no Anexo I: vem do item 5.2 (\"até as 23h59 do horário de Brasília\"). O início das inscrições não tem hora no edital.",
+      "refs": [
+        "ev-02"
+      ],
+      "origem": {
+        "pagina": 4,
+        "trecho": "Somente serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma (Anexo I), até as 23h59 do horário de Brasília.",
+        "item": "5.2"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "cronograma",
+      "texto": "Anexo I, linha 8, remete ao \"item 9.13\", que não existe no edital (o capítulo 9 vai até 9.6). A remissão provavelmente se refere ao 8.12 (até 15 suplentes por código de vaga), mas o edital não diz.",
+      "refs": [
+        "ev-08"
+      ],
+      "origem": {
+        "pagina": 16,
+        "trecho": "dos suplentes, conforme item 9.13)",
+        "item": "Anexo I, linha 8"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "cronograma",
+      "texto": "O item 8.4 diz que a lista de habilitados é publicada \"dois dias antes da realização do sorteio\", mas o Anexo I publica a relação em 08/05/2026 e realiza o sorteio em 11/05/2026 (três dias corridos). Confirme qual vale.",
+      "refs": [
+        "ev-04",
+        "ev-06"
+      ],
+      "origem": {
+        "pagina": 11,
+        "trecho": "Dois dias antes da realização do sorteio, será publicada nos sítios do Ifes e do Cefor, conforme cronograma (ANEXO I) deste edital, a lista de candidatos habilitados",
+        "item": "8.4"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "modalidades",
+      "texto": "O item 4.2.3 remete ao \"quadro 2 do item 4.5\", mas o Quadro 2 está no item 4.4 e não há item 4.5.",
+      "origem": {
+        "pagina": 3,
+        "trecho": "indicando apenas uma das modalidades (código de vaga) de reserva de vagas à qual pretende concorrer, conforme o quadro 2 do item 4.5.",
+        "item": "4.2.3"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "modalidades",
+      "texto": "O percentual (25% PPI, 5% PcD) e o fundamento (Resolução CS nº 10/2017) vêm do item 4.2; a data 27/03/2017 da Resolução está escrita só no Anexo III (p. 19). Confira. A Modalidade PPI reúne pretos, pardos e indígenas, com documentos e verificação diferentes para indígenas (5.4 i; 6.10); o edital não cria código de vaga separado para indígenas.",
+      "refs": [
+        "bom-jesus-do-norte-ppi",
+        "iuna-ppi",
+        "montanha-ppi",
+        "piuma-ppi",
+        "santa-leopoldina-ppi",
+        "sao-mateus-ppi",
+        "vargem-alta-ppi",
+        "bom-jesus-do-norte-pcd",
+        "iuna-pcd",
+        "montanha-pcd",
+        "piuma-pcd",
+        "santa-leopoldina-pcd",
+        "sao-mateus-pcd",
+        "vargem-alta-pcd"
+      ],
+      "origem": {
+        "pagina": 19,
+        "trecho": "na Resolução do Conselho Superior do Ifes no10 de 27 de marco de 2017",
+        "item": "Anexo III"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "quadro",
+      "texto": "Reversão: no item 4.3, havendo ausência de candidatos aprovados nas vagas reservadas (PPI e PcD) de um polo, as vagas passam para a ampla concorrência do polo. Configure depois.",
+      "origem": {
+        "pagina": 3,
+        "trecho": "Em cada polo, havendo ausência de candidatos aprovados na reserva de vagas destinadas às ações afirmativas (PPI e PcD), o quantitativo de vagas será destinado para a respectiva vaga de ampla concorrência.",
+        "item": "4.3"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "A seleção é por sorteio eletrônico (cap. 8), só se houver mais inscritos que vagas (8.1); o sorteio é online, transmitido no Youtube do Cefor, com semente publicada para auditoria (8.2, 8.5). Todos (inclusive cotistas) participam do sorteio da ampla concorrência e, em sequência, do sorteio das reservas; o sorteado nas duas listas fica na ampla e não é computado na reserva (8.7 a 8.9, 4.3.1). Configure na Classificação.",
+      "origem": {
+        "pagina": 11,
+        "trecho": "O sorteio será realizado de forma que todos os candidatos (inclusive os cotistas) participem do sorteio da ampla concorrência e em sequência haverá o sorteio das reservas de vaga",
+        "item": "8.7"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "Candidato PPI indeferido na heteroidentificação ou que não comparecer é desclassificado da lista reservada e permanece na ampla concorrência (6.9.15, 8.10).",
+      "origem": {
+        "pagina": 12,
+        "trecho": "será desclassificado da lista de pretos, pardos e indígenas, permanecendo apenas na lista de ampla concorrência.",
+        "item": "8.10"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "convocacao",
+      "texto": "Suplentes: chamada dos próximos habilitados pela ordem do sorteio em caso de desistência (8.11); análise de documentos de até 15 suplentes por código de vaga (8.12); convocação para regularizar matrícula indeferida com prazo de 2 dias úteis por e-mail (10.2, 10.3); quem não acessar o AVA em 5 dias corridos é desistente e o próximo suplente é convocado (11.3). Configure na Convocação.",
+      "origem": {
+        "pagina": 12,
+        "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+        "item": "8.12"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "recursos",
+      "texto": "Cabe recurso só contra a verificação da autodeclaração e o resultado preliminar da análise da documentação (9.1), por formulário online na página do Cefor (9.3); outras vias são indeferidas (9.4). A CPVA é a instância recursal da verificação (6.4). Inscrições com dados incompletos ou arquivo com problema técnico são indeferidas sem possibilidade de recurso (5.9).",
+      "origem": {
+        "pagina": 12,
+        "trecho": "Caberá recurso somente quanto ao procedimento complementar de verificação da autodeclaração e o resultado preliminar da análise da documentação.",
+        "item": "9.1"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "outro",
+      "texto": "Comissões: Comissão de Seleção designada pela Diretora do Cefor (1.2); Comissão Local de Verificação da Veracidade da Autodeclaração – CLVA (6.2); Comissão Permanente de Verificação da Autodeclaração – CPVA (6.4); equipe multiprofissional e interdisciplinar para PcD (7.2); casos omissos com a Comissão de Seleção, a CGE e o Colegiado (15.7).",
+      "origem": {
+        "pagina": 2,
+        "trecho": "O Processo Seletivo será conduzido por uma Comissão de Seleção designada pela Diretora do Cefor – Ifes.",
+        "item": "1.2"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "Cadastro de reserva marcado como incerto: o edital prevê suplentes pela ordem do sorteio (8.11) e análise de documentos de até 15 suplentes por \"código de vaga\" (8.12), sem dizer se é cadastro de reserva nem se \"código de vaga\" é o polo ou a modalidade do polo. Decida tipo e limite.",
+      "refs": [
+        "bom-jesus-do-norte",
+        "iuna",
+        "montanha",
+        "piuma",
+        "santa-leopoldina",
+        "sao-mateus",
+        "vargem-alta"
+      ],
+      "origem": {
+        "pagina": 12,
+        "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 15 (quinze) suplentes",
+        "item": "8.12"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "O edital não diz como o candidato escolhe o polo nem se pode se inscrever em mais de um: o item 5.3 fala em assinalar \"a qual curso e a qual modalidade de vaga\", e o 4.2.3 limita a uma modalidade reservada. O limite de inscrições por candidato ficou ausente.",
+      "refs": [
+        "bom-jesus-do-norte",
+        "iuna",
+        "montanha",
+        "piuma",
+        "santa-leopoldina",
+        "sao-mateus",
+        "vargem-alta"
+      ],
+      "origem": {
+        "pagina": 5,
+        "trecho": "O candidato terá que assinalar a qual curso e a qual modalidade de vaga concorrerá, conforme quadro 2 do item 4.4.",
+        "item": "5.3"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "O requisito 3 b) exige possuir diploma, mas o item 5.14 admite quem ainda não colou grau, com declaração da data da colação, desde que anterior ao início do curso. Os requisitos foram copiados como estão.",
+      "refs": [
+        "bom-jesus-do-norte",
+        "iuna",
+        "montanha",
+        "piuma",
+        "santa-leopoldina",
+        "sao-mateus",
+        "vargem-alta"
+      ],
+      "origem": {
+        "pagina": 6,
+        "trecho": "O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau.",
+        "item": "5.14"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "documentos",
+      "texto": "Alínea f) (documento militar) termina com \"(Para todos os candidatos)\", mas o próprio texto restringe a candidatos do sexo masculino em certas idades ou a militares da ativa. Registrado como obrigatório com a condição do edital; decida como tratar candidatas e candidatos fora dessas situações.",
+      "refs": [
+        "doc-militar"
+      ],
+      "origem": {
+        "pagina": 5,
+        "trecho": "no caso de candidato militar, documento que comprove ser militar da ativa; (Para todos os candidatos);",
+        "item": "5.4 f)"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "documentos",
+      "texto": "Forma de envio: o 5.4 diz que cada documento é anexado \"no campo específico de cada documento\", mas o 5.7 fala em anexar os documentos \"em um único arquivo pdf\" (o 5.8 repete o 5.7 sem essa menção).",
+      "origem": {
+        "pagina": 6,
+        "trecho": "após realizar o preenchimento e anexado os documentos (em um único arquivo pdf), o candidato deverá clicar em confirmar inscrição",
+        "item": "5.7"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "documentos",
+      "texto": "O item 6.10.4 I cita o formulário de autodeclaração do indígena como ANEXO IV, que é a autodeclaração PcD; a autodeclaração étnico-racial é o ANEXO III (5.4 h). O 6.10.2 remete aos \"itens 5.2 e 6\" para a documentação do indígena, enquanto a lista está no 5.4 h) e i).",
+      "refs": [
+        "doc-autodeclaracao-etnico-racial",
+        "doc-autodeclaracao-pcd"
+      ],
+      "origem": {
+        "pagina": 9,
+        "trecho": "I. Não preencher corretamente o formulário de autodeclaração (ANEXO IV);",
+        "item": "6.10.4"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "documentos",
+      "texto": "O documento de comprovação do término da graduação (5.15) é enviado até 30 dias após o início do curso, por quem se inscreveu com a declaração do 5.14. Não é da inscrição nem de uma convocação; foi registrado como \"convocacao\" por falta de momento melhor.",
+      "refs": [
+        "doc-comprovacao-graduacao"
+      ],
+      "origem": {
+        "pagina": 6,
+        "trecho": "deverá enviar o documento de comprovação do término da graduação no prazo máximo de 30 (trinta) dias após o início do curso.",
+        "item": "5.15"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "documentos",
+      "texto": "Tradução juramentada: todo documento não emitido no Brasil precisa estar acompanhado de tradução juramentada (5.6); diplomas estrangeiros precisam estar revalidados (5.5). Também: termo de consentimento LGPD (Anexo VI) é uma marcação no formulário, não um anexo (5.16).",
+      "origem": {
+        "pagina": 6,
+        "trecho": "Todos os documentos que não foram emitidos no Brasil precisam ser devidamente acompanhados da respectiva tradução juramentada.",
+        "item": "5.6"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "etapas",
+      "texto": "As etapas de verificação valem só para candidatos às vagas reservadas: a heteroidentificação para PPI (videoconferência para pretos e pardos, análise documental para indígenas – 6.2) e a verificação de elegibilidade para PcD (7.2). O contrato não liga Etapa a Modalidade. A verificação PcD não tem data no Anexo I.",
+      "refs": [
+        "et-heteroidentificacao",
+        "et-verificacao-pcd"
+      ],
+      "origem": {
+        "pagina": 7,
+        "trecho": "ocorrendo por videoconferência (para candidatos pretos e pardos) ou análise documental (para candidatos indígenas).",
+        "item": "6.2"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "etapas",
+      "texto": "A análise da documentação (8.3, 8.6) é feita só sobre os sorteados até o número de vagas e suplentes, na ordem do sorteio, depois do sorteio — não sobre todos os inscritos. O edital não a chama de eliminatória.",
+      "refs": [
+        "et-analise-documental"
+      ],
+      "origem": {
+        "pagina": 11,
+        "trecho": "Após o sorteio, serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas ofertadas por este edital.",
+        "item": "8.3"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "etapas",
+      "texto": "Entrevista inicial com o Napne para o candidato PcD classificado dentro das vagas, antes do início do curso, para identificar necessidade de atendimento (14.1). Não é etapa de seleção e não tem data; o texto está na seção atendimento-pcd.",
+      "origem": {
+        "pagina": 14,
+        "trecho": "deverá participar de entrevista inicial com o Núcleo de Atendimento às Pessoas com Necessidades Específicas (Napne)",
+        "item": "14.1"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "secoes",
+      "texto": "Anexos II (Requerimento de Matrícula), III (Autodeclaração Étnico-racial), IV (Autodeclaração PcD), V (Declaração de Pertencimento Étnico) e VI (Termo de Consentimento para Tratamento de Dados Pessoais) são modelos de formulário e não cabem em chave do catálogo. A Matriz Curricular (Quadro 1) foi transcrita na seção informacoes-gerais.",
+      "origem": {
+        "pagina": 17,
+        "trecho": "ANEXO II REQUERIMENTO DE MATRÍCULA",
+        "item": "Anexo II"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "secoes",
+      "texto": "O capítulo 4 (Vagas), com as definições de PPI pelo IBGE (4.2.1) e de PcD pela Lei nº 13.146/2015 (4.2.2), não foi copiado como seção: as vagas saem da estrutura. Confira se essas definições devem aparecer no texto do Edital.",
+      "origem": {
+        "pagina": 3,
+        "trecho": "As categorias preto, pardo e indígena (PPI) são definidas conforme as classificações utilizadas pelo Instituto Brasileiro de Geografia e Estatística (IBGE).",
+        "item": "4.2.1"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "secoes",
+      "texto": "Numeração fora de ordem no capítulo 12: o item 12.5 aparece entre o 12.2 e o 12.3, e não há 12.4. No capítulo 5, o 5.1.2 segue o 5.1 sem 5.1.1, e o 5.8 repete o 5.7. Copiado como está.",
+      "origem": {
+        "pagina": 14,
+        "trecho": "12.5 Os alunos que necessitarem de declaração de matrícula, frequência ou conclusão deverão solicitar diretamente à coordenação do curso",
+        "item": "12.5"
+      }
+    }
+  ]
+}

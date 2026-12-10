@@ -1,0 +1,4 @@
+{% load interface_extras %}{% comment %}
+As marcas de conferência de um item (183, FR-8550). Uma por pessoa: quem ainda não conferiu o item
+vê o botão mesmo depois da marca de outra pessoa, porque a conferência é de quem a faz.
+{% endcomment %}{% for marca in item.marcas %}<span class="conferido">✓ conferido por {% nome_de_pessoa marca.actor_subject %} em {{ marca.occurred_at|date:"d/m/Y" }}</span> {% endfor %}{% if pode_marcar_importacao and sujeito_atual not in item.marcado_por %}<form method="post" action="{% url 'interface:importacao-conferir-item' edital.id %}" class="formulario-em-linha">{% csrf_token %}<input type="hidden" name="item" value="{{ item.chave }}"><input type="hidden" name="volta" value="{{ etapa_atual }}"><button type="submit" class="botao secundario pequeno">{% if item.marcas %}Marcar que também conferi{% else %}Marcar como conferido{% endif %}</button></form>{% endif %}

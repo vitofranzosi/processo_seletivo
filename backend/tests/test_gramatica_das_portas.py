@@ -69,6 +69,9 @@ MODULOS_DE_VIEW = (
     # da Mesa, e à abertura que não é da sessão; o encaminhamento usa a porta da consolidação.
     RAIZ / "processo_seletivo/interface/verificacao.py",
     RAIZ / "processo_seletivo/interface/agenda_da_etapa.py",
+    # A importação por arquivo (183): o porteiro é a pergunta do cartão da Identificação, e os
+    # downloads da skill recusam o nome fora da lista literal.
+    RAIZ / "processo_seletivo/interface/importacao.py",
 )
 INVENTARIO = RAIZ.parent / "specs/033-navegacao-por-capacidade/inventario-das-negativas.md"
 

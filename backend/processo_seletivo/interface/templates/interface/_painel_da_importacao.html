@@ -1,0 +1,67 @@
+{% load interface_extras %}{% comment %}
+O painel "Da importação" (183, FR-8547 a FR-8550, UX-1056). Lê o evento da trilha que a importação
+gravou, e nada mais: a fonte do Edital continua sendo o rascunho. Por isso separa o que **o arquivo
+disse** (pendências da extração, origem) do que **o GPS fez** (não importados, derivados) e do que
+**a pessoa decidiu** — e não mistura nenhum deles às pendências que o GPS calcula na etapa.
+
+A origem é por identidade: diz onde estava a informação no dia da importação. Objeto removido depois
+aparece como removido; valor alterado depois não se distingue aqui, e o texto o diz (FR-8549).
+
+Marcar como conferido grava um evento de trilha, e não se desfaz (D-010).
+{% endcomment %}
+<details class="painel-da-importacao" id="da-importacao"{% if painel_aberto %} open{% endif %}>
+  <summary><strong>Da importação</strong> — {{ importacao.detalhe.arquivo.nome|default:"arquivo de configuração" }},
+    em {{ importacao.evento.occurred_at|date:"d/m/Y" }}{% if importacao.a_conferir %} · {{ importacao.a_conferir|contagem:"item a conferir,itens a conferir" }}{% endif %}</summary>
+  <p class="ajuda">Este Edital partiu de um arquivo de configuração ({{ importacao.detalhe.contrato }}{% if importacao.detalhe.produzido_por.ferramenta %},
+    produzido por {{ importacao.detalhe.produzido_por.ferramenta }}{% endif %}). A origem diz onde
+    estava cada informação no edital no dia da importação; o valor pode ter mudado depois.</p>
+
+  {% if importacao.pendencias %}
+  <details class="grupo-da-importacao"{% if grupo_aberto == "pendencia" %} open{% endif %}>
+    <summary>Escrito por quem fez o arquivo ({{ importacao.pendencias|length }})</summary>
+    <ul class="lista-da-importacao">
+      {% for item in importacao.pendencias %}
+      <li>{{ item.texto }} <span class="origem">p. {{ item.origem.pagina }}{% if item.origem.item %}, {{ item.origem.item }}{% endif %}</span>
+        {% include "interface/_marca_da_importacao.html" %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if importacao.nao_importados %}
+  <details class="grupo-da-importacao"{% if grupo_aberto == "nao_importado" %} open{% endif %}>
+    <summary>Não entrou ({{ importacao.nao_importados|length }})</summary>
+    <ul class="lista-da-importacao">
+      {% for item in importacao.nao_importados %}
+      <li>{{ item.texto }}{% if item.origem %} <span class="origem">p. {{ item.origem.pagina }}</span>{% endif %}
+        {% include "interface/_marca_da_importacao.html" %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if importacao_decisoes %}
+  <details class="grupo-da-importacao">
+    <summary>Decidido na importação ({{ importacao_decisoes|length }})</summary>
+    <ul class="lista-da-importacao">{% for d in importacao_decisoes %}<li>{{ d.rotulo }} — {{ d.campo_legivel }}: <strong>{{ d.valor_legivel }}</strong></li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+
+  {% if importacao.derivados %}
+  <details class="grupo-da-importacao">
+    <summary>Calculado pelo GPS ({{ importacao.derivados|length }})</summary>
+    <ul class="lista-da-importacao">{% for item in importacao.derivados %}<li>{% if item.ref %}{{ item.ref }} — {% endif %}{{ item.campo }}: {{ item.valor }} ({{ item.motivo }})</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+
+  {% if importacao.origens %}
+  <details class="grupo-da-importacao">
+    <summary>Onde está no edital ({{ importacao.origens|length }})</summary>
+    <ul class="lista-da-importacao">
+      {% for origem in importacao.origens %}
+      <li>{{ origem.rotulo }} — {% if origem.vigente %}p. {{ origem.pagina }}{% if origem.item %}, {{ origem.item }}{% endif %} <span class="origem">«{{ origem.trecho|truncatechars:140 }}»</span>{% else %}<em>removido depois da importação</em>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</details>
