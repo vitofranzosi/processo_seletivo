@@ -132,6 +132,13 @@ def _mensagem_do_esquema(erro) -> str:
         return f"o valor precisa ser «{erro.validator_value}»"
     if tipo == "type":
         return "o tipo do valor não é o esperado"
+    if tipo == "pattern" and erro.validator_value == esquema()["$defs"]["decimal"]["pattern"]:
+        # O teto é o do domínio (sete dígitos, quatro casas), e não do contrato: dizer só
+        # "formato" deixava «1000» parecer erro de escrita (revisão do PR 593).
+        return (
+            f"o número «{erro.instance}» precisa ser escrito com ponto, até quatro casas, e não "
+            "pode passar de 999.9999, o maior valor que o GPS guarda"
+        )
     if tipo == "pattern":
         return f"o valor «{erro.instance}» não está no formato esperado"
     if tipo in ("maxItems", "maxProperties"):

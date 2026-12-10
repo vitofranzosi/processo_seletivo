@@ -208,6 +208,7 @@ from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto_na_retificacao
 from processo_seletivo.interface import avisos as avisos_da_interface
+from processo_seletivo.interface import importacao as importacao_porta
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
@@ -2107,7 +2108,12 @@ def compor_etapa(request, edital_id, etapa):
             "origem_reaproveitada": _origem_reaproveitada(edital),
             # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
             # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
-            "pode_importar": (editavel and etapa == CHAVES_ETAPA[0] and rascunho_vazio(edital)),
+            "pode_importar": (
+                editavel
+                and etapa == CHAVES_ETAPA[0]
+                and rascunho_vazio(edital)
+                and importacao_porta.processo_aceita_mudancas(edital)
+            ),
             # O painel da importação, enquanto o Edital não é publicado, a quem lê o rascunho
             # (FR-8547, FR-8551). Uma consulta à trilha, e só para quem pode ler.
             **_contexto_da_importacao(request, edital, ator, etapa),

@@ -100,6 +100,15 @@ def decisoes_legiveis(decisoes):
     return legiveis
 
 
+def processo_aceita_mudancas(edital) -> bool:
+    """A mesma pergunta do porteiro, para o cartão não oferecer o que a rota recusaria."""
+    try:
+        ensure_processo_accepts_changes(edital.processo)
+    except DomainError:
+        return False
+    return True
+
+
 def _porteiro(request, edital_id, *, exige_vazio=True):
     """`(ator, edital)` ou 404, pela mesma pergunta que a composição faz (FR-8500, FR-8501)."""
     ator = identidade.ator_da_sessao(request)
@@ -343,7 +352,11 @@ def importar_confirmar(request, edital_id):
     ator, edital = _porteiro(request, edital_id, exige_vazio=False)
     if ator is None:
         return identidade.pedir_identificacao(request)
-    conteudo, nome = _conteudo(request)
+    try:
+        conteudo, nome = _conteudo(request)
+    except Recusa:
+        # A confirmação não leva arquivo: um arquivo aqui não veio da conferência.
+        return redirect("interface:importar", edital.id)
     decisoes = _decisoes(request.POST)
     vinculo = request.POST.get("vinculo", "")
     if conteudo is None:
@@ -380,7 +393,7 @@ def importar_confirmar(request, edital_id):
             correlation_id=request.correlation_id,
         )
     except Recusa:
-        return _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes)
+        return _reconferir(request, ator, edital, conteudo, nome, decisoes)
     except DomainError as exc:
         if exc.code == "stale_revision":
             return _obsoleta(request, ator, edital, conteudo, nome, decisoes)
@@ -390,17 +403,26 @@ def importar_confirmar(request, edital_id):
     return redirect(f"{_composicao(edital)}?salvo=importacao")
 
 
-def _obsoleta(request, ator, edital, conteudo, nome, decisoes, *, expirou=False):
+def _reconferir(request, ator, edital, conteudo, nome, decisoes, *, aviso=""):
+    """Conferir de novo — salvo se o rascunho deixou de estar vazio: aí é conflito explicado.
+
+    Sem esta pergunta, a conferência sobre um rascunho preenchido caía na recusa genérica do
+    domínio (`draft_not_empty`), sem a saída que a tela de conflito oferece (revisão do PR 593).
+    """
     edital.refresh_from_db()
     if not rascunho_vazio(edital):
         return _conflito(request, edital)
+    return _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, aviso=aviso)
+
+
+def _obsoleta(request, ator, edital, conteudo, nome, decisoes, *, expirou=False):
     aviso = (
         "A conferência expirou. Conferimos o arquivo de novo: veja se está tudo como esperava."
         if expirou
         else "O rascunho mudou desde a conferência. Conferimos o arquivo de novo: veja se está "
         "tudo como esperava."
     )
-    return _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, aviso=aviso)
+    return _reconferir(request, ator, edital, conteudo, nome, decisoes, aviso=aviso)
 
 
 def _divergente(request, ator, edital, conteudo, nome, decisoes):
@@ -408,7 +430,7 @@ def _divergente(request, ator, edital, conteudo, nome, decisoes):
         "O que chegou para importar não é o que foi conferido. Conferimos de novo o que chegou: "
         "veja se está tudo como esperava."
     )
-    return _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, aviso=aviso)
+    return _reconferir(request, ator, edital, conteudo, nome, decisoes, aviso=aviso)
 
 
 def _conflito(request, edital):

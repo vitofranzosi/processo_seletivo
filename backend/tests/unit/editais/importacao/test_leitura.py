@@ -210,3 +210,21 @@ def test_o_esquema_carregado_e_o_do_arquivo_de_recursos():
     from processo_seletivo.editais.importacao import ESQUEMA
 
     assert leitura.esquema() == json.loads(ESQUEMA.read_text(encoding="utf-8"))
+
+
+def test_decimal_acima_do_que_o_gps_guarda_diz_o_limite():
+    """«1000» não é erro de escrita: é o teto da coluna (revisão do PR 593)."""
+    doc = arquivo_minimo()
+    doc["etapas"] = [
+        {
+            "ref": "et-1",
+            "nome": "Prova",
+            "ordem": 1,
+            "forma": "pontuada",
+            "eliminatoria": True,
+            "classificatoria": True,
+            "nota_maxima": "1000",
+            "origem": doc["perfis"][0]["origem"],
+        }
+    ]
+    assert "999.9999, o maior valor que o GPS guarda" in _mensagens(_recusa(em_bytes(doc)))

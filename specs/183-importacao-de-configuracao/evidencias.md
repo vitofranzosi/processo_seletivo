@@ -99,3 +99,19 @@ Dois achados importantes da revisão de código, corrigidos com teste que falha 
 Depois delas: os testes da feature, de `tests/unit/editais` e de `tests/integration/editais`, e os
 guardiões de citação, acessibilidade, estáticos e portas, juntos, deram 2904 passando e 2 pulados
 (26s).
+
+Os sete achados menores da mesma revisão, também corrigidos:
+
+| Achado | Correção | Teste |
+|---|---|---|
+| Confirmação que não confere, sobre rascunho já preenchido, caía na recusa genérica | toda reconferência pergunta antes se o rascunho ainda está vazio, e responde com a tela de conflito | `test_divergencia_sobre_rascunho_ja_preenchido_e_o_conflito` |
+| Arquivo grande demais enviado à confirmação dava erro 500 | volta à escolha do arquivo | `test_arquivo_na_confirmacao_volta_a_escolha` |
+| Clique duplo em "Marcar como conferido" podia gravar dois eventos | a marca trava a linha do Edital antes de ler as marcas | sem teste próprio: provar a concorrência pede duas conexões simultâneas |
+| Código derivado do Perfil podia repetir um código escrito adiante | os códigos escritos são lidos todos antes de derivar | `test_codigo_derivado_nao_repete_codigo_escrito_adiante` |
+| Valor provisório do caráter da Etapa com chave errada | uma chave por tipo de pergunta | `test_toda_decisao_obrigatoria_tem_valor_provisorio` |
+| Cartão oferecia importar onde a rota dá 404 | o cartão faz a mesma pergunta do porteiro sobre o Processo | `test_processo_encerrado_nao_oferece_importar` |
+| «1000» recusado como "fora do formato" | o limite é o da coluna do domínio (999,9999), e a recusa passa a dizê-lo | `test_decimal_acima_do_que_o_gps_guarda_diz_o_limite` |
+
+Os seis testes falham contra o código anterior às correções e passam depois delas. Suíte inteira
+depois das nove correções, nas mesmas condições: **22 379 passando e 32 pulados, sem falha**, em
+628s.

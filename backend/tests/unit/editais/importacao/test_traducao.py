@@ -520,3 +520,26 @@ def test_resumo_das_decisoes_ignora_vazias_e_ordem():
         {"a": "2", "b": "1"}
     )
     assert resumo_das_decisoes({"a": "1"}) != resumo_das_decisoes({"a": "2"})
+
+
+def test_codigo_derivado_nao_repete_codigo_escrito_adiante():
+    """O «P01» derivado do primeiro Perfil não colide com o «P01» do segundo (revisão do PR 593)."""
+    doc = arquivo_minimo()
+    segundo = {**doc["perfis"][0], "ref": "polo-b", "nome": "Polo B", "codigo": "P01"}
+    doc["perfis"].append(segundo)
+    codigos = [p["code"] for p in _t(doc).payload["profiles"]]
+    assert len(set(codigos)) == 2 and codigos[1] == "P01"
+
+
+def test_toda_decisao_obrigatoria_tem_valor_provisorio():
+    """O modo provisório completa toda pergunta obrigatória — a chave é o tipo da pergunta."""
+    from processo_seletivo.editais.importacao.traducao import PROVISORIO
+
+    doc = arquivo_minimo()
+    doc["cronograma"][0]["inicio"]["hora"] = AUSENTE
+    doc["perfis"][0]["cadastro_de_reserva"] = {"estado": "ausente"}
+    doc["etapas"] = [etapa(forma=AUSENTE, eliminatoria=AUSENTE, classificatoria=AUSENTE)]
+    t = _t(doc, provisorio=True)
+    tipos = {p.tipo for p in t.pendentes}
+    assert tipos == {"hora", "reserva", "forma", "eliminatoria", "classificatoria"}
+    assert tipos <= set(PROVISORIO)

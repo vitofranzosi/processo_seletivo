@@ -292,6 +292,42 @@ def test_rascunho_que_deixou_de_estar_vazio_e_conflito_explicado(client, edital,
     assert "Este rascunho já tem conteúdo" in resposta.content.decode()
 
 
+def test_divergencia_sobre_rascunho_ja_preenchido_e_o_conflito(client, edital, elaborador):
+    """Não a recusa genérica do domínio (revisão do PR 593)."""
+    from tests.importacao.conftest import importar
+
+    conferida = _pronto(client, edital)
+    importar(Edital.objects.get(pk=edital.pk), elaborador, conteudo("e76"))
+    resposta = confirmar(client, edital, conferida, vinculo="forjado:abc")
+    assert resposta.status_code == 409
+    assert "Este rascunho já tem conteúdo" in resposta.content.decode()
+
+
+def test_arquivo_na_confirmacao_volta_a_escolha(client, edital, settings):
+    """A confirmação não leva arquivo; um grande demais não vira erro do servidor."""
+    conferida = _pronto(client, edital)
+    settings.EDITAL_IMPORTACAO_LIMITE_BYTES = 10
+    url = reverse("interface:importar-confirmar", args=[edital.id])
+    campos = campos_ocultos(conferida.content.decode(), url)
+    arquivo = io.BytesIO(b"x" * 100)
+    arquivo.name = "grande.json"
+    resposta = client.post(url, {**campos, "arquivo": arquivo})
+    assert resposta.status_code == 302 and resposta["Location"] == importar_url(edital)
+    assert not PerfilVaga.objects.filter(edital=edital).exists()
+
+
+def test_processo_encerrado_nao_oferece_importar(client, edital):
+    """O cartão faz a pergunta do porteiro: não oferece o que daria 404 (revisão do PR 593)."""
+    from processo_seletivo.processos.models import ProcessoSeletivo
+
+    ProcessoSeletivo.objects.filter(pk=edital.processo_id).update(
+        status=ProcessoSeletivo.Status.ENCERRADO
+    )
+    identificar(client, "bruno", ["elaborador"])
+    assert importar_url(edital) not in client.get(composicao(edital)).content.decode()
+    assert client.get(importar_url(edital)).status_code == 404
+
+
 # ---- orientação e downloads (FR-8552, FR-8555) --------------------------------------------------
 
 

@@ -52,7 +52,13 @@ HORA = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 DATA = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 # Os valores neutros do modo provisório. Nunca gravados: a importação definitiva o recusa.
-PROVISORIO = {"hora": "00:00", "reserva": "nenhum", "carater": "nao", "forma": "pontuada"}
+PROVISORIO = {
+    "hora": "00:00",
+    "reserva": "nenhum",
+    "eliminatoria": "nao",
+    "classificatoria": "nao",
+    "forma": "pontuada",
+}
 
 
 @dataclass(frozen=True)
@@ -212,7 +218,10 @@ class _Tradutor:
 
     def perfis(self):
         profiles = []
-        codigos = set()
+        # Os códigos que o arquivo escreve, todos, antes de derivar algum: derivar contra os já
+        # vistos deixava "P01" derivado colidir com um "P01" escrito mais adiante, e a recusa
+        # nomeava um código que ninguém escreveu (revisão do PR 593).
+        codigos = {p["codigo"] for p in self.documento["perfis"] if p.get("codigo")}
         self.codigos_de_modalidade = set()
         for indice, perfil in enumerate(self.documento["perfis"], start=1):
             ref, nome = perfil["ref"], perfil["nome"]
@@ -229,7 +238,7 @@ class _Tradutor:
                     codigo,
                     "o edital não dá código ao Perfil; derivado da posição",
                 )
-            codigos.add(codigo)
+                codigos.add(codigo)
 
             vagas = perfil["vagas_imediatas"]
             if _estado(vagas) == "incerto":

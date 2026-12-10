@@ -367,7 +367,11 @@ def marcar_conferido(*, actor, edital_id, item: str, correlation_id: str = ""):
     require_permission(actor, PERMISSAO)
     with command_context() as now:
         try:
-            edital = Edital.objects.get(pk=edital_id, institution_scope=actor.institution_scope)
+            # Com trava: dois cliques concorrentes leriam "sem marca" e gravariam dois eventos
+            # append-only para o mesmo item (revisão do PR 593).
+            edital = Edital.objects.select_for_update().get(
+                pk=edital_id, institution_scope=actor.institution_scope
+            )
         except Edital.DoesNotExist as exc:
             raise DomainError("not_found", "Recurso não encontrado.", 404) from exc
         if edital.status != Edital.Status.EM_ELABORACAO:
