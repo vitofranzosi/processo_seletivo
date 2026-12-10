@@ -13703,7 +13703,7 @@ admitido ──julgar (recurso:julgar)──▶ julgado: INDEFERIDO | CORRECAO_F
         <rect class="cx-z" x="480" y="30" width="390" height="150" rx="10"/>
         <text class="rt-t" x="500" y="56">2 · Privilégio ausente</text>
         <text class="rt-p" x="500" y="78">O papel de runtime tem SELECT e INSERT nas</text>
-        <text class="rt-p" x="500" y="96">69 tabelas append-only — e nada mais.</text>
+        <text class="rt-p" x="500" y="96">78 tabelas append-only — e nada mais.</text>
         <text class="rt-p" x="500" y="122">Recusa antes, mesmo que o gatilho seja removido.</text>
         <text class="rt-p" x="500" y="152">Quem migra é outro papel, e nenhuma das duas</text>
         <text class="rt-p" x="500" y="168">camadas depende de a aplicação se comportar.</text>
@@ -13724,7 +13724,7 @@ admitido ──julgar (recurso:julgar)──▶ julgado: INDEFERIDO | CORRECAO_F
       <p><strong>Exemplo:</strong> o valor que a inscrição congelou no envio (<code>ValorDeFato</code>) estava na lista e não tinha gatilho — uma camada só. Desde 26/09 tem gatilho e recusa no modelo.</p>
       <details><summary>Em detalhes</summary>
         <p>
-          Hoje são 100 gatilhos, em 39 migrations, sobre 78 tabelas (recontados em 15/11 sobre a <code>main</code> em <code>bd64e423</code>; eram 91 em 36 migrations sobre 73 tabelas em 13/11), com 69 append-only. A repartição que segue é a de quando eram 83 gatilhos sobre 67 tabelas, e não foi refeita: as 53 append-only (a posição na
+          Hoje são 109 gatilhos, em 40 migrations, sobre 87 tabelas (recontados em 10/12, por leitura das migrations, sobre a <code>main</code> em <code>9a0682a0</code>: os 100 de 15/11 e os nove da 182; eram 91 em 36 migrations sobre 73 tabelas em 13/11), com 78 append-only. A repartição que segue é a de quando eram 83 gatilhos sobre 67 tabelas, e não foi refeita: as 53 append-only (a posição na
           ordem tem só o gatilho de coerência, e é protegida contra mutação pelo privilégio) e catorze
           que não são append-only mas travam o que ficou final ou não se exclui — o artefato de anexo
           congelado, a alteração normativa e a Retificação finais, o Requerimento de Matrícula enviado,
@@ -14993,27 +14993,27 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       provedor do Ifes não foi integrado, e não há caminho de produção no ar.
     </p>
 
-    <h3>Os números de 16/11, contra os de 14/11</h3>
-    <p class="miudo">Cada número é o da <code>main</code> em <code>a8a36944</code>, com as specs 163 a 181 já mergeadas. Entre parênteses, o que eram em 14/11, na <code>main</code> de <code>37ed0ad0</code>.</p>
+    <h3>Os números de 10/12, contra os de 14/11</h3>
+    <p class="miudo">Cada número é o da <code>main</code> em <code>9a0682a0</code>, com as specs 163 a 183 já mergeadas. Entre parênteses, o que eram em 14/11, na <code>main</code> de <code>37ed0ad0</code>.</p>
     <div class="numeros">
-      <div><b>181</b><span>pastas de especificação (eram 163), até a 181 — as 133 e 134 em duas pastas cada; não há 173</span></div>
-      <div><b>69</b><span>tabelas append-only (eram 59: dez a mais, as da 165, da 166, da 170 e da 167); a 172 a 176 não acrescentaram nenhuma</span></div>
-      <div><b>100</b><span>gatilhos de banco, em 39 migrations, sobre 78 tabelas (eram 91, em 36, sobre 73)</span></div>
-      <div><b>137</b><span>migrations (eram 119; a 180 acrescentou duas)</span></div>
-      <div><b>27</b><span>módulos de domínio (eram 24: entraram <code>agendamento</code>, <code>novidades</code> e <code>verificacao</code>)</span></div>
-      <div><b>652</b><span>arquivos Python de aplicação (eram 583), 185,1 mil linhas (eram 167,1 mil)</span></div>
-      <div><b>293</b><span>templates (eram 266)</span></div>
-      <div><b>1 356</b><span>arquivos de teste Python, + 27 de JavaScript (eram 1 233 + 25)</span></div>
-      <div><b>191</b><span>rotas da gestão (eram 180); o portal tem 53 (eram 42)</span></div>
+      <div><b>183</b><span>pastas de especificação (eram 163), até a 183 — as 133 e 134 em duas pastas cada; não há 173</span></div>
+      <div><b>78</b><span>tabelas append-only (eram 59: dez a mais, as da 165, da 166, da 170 e da 167, e nove da 182); a 172 a 176, a 180, a 181 e a 183 não acrescentaram nenhuma</span></div>
+      <div><b>109</b><span>gatilhos de banco, em 40 migrations, sobre 87 tabelas (eram 91, em 36, sobre 73); os nove da 182 são criados por laço, numa migration só</span></div>
+      <div><b>143</b><span>migrations (eram 119; a 180 acrescentou duas, e a 182, com as migrations que a acompanham, seis a mais)</span></div>
+      <div><b>28</b><span>módulos de domínio (eram 24: entraram <code>agendamento</code>, <code>novidades</code>, <code>verificacao</code> e <code>coincidencias</code>)</span></div>
+      <div><b>688</b><span>arquivos Python de aplicação (eram 583), 192,8 mil linhas (eram 167,1 mil)</span></div>
+      <div><b>302</b><span>templates (eram 266)</span></div>
+      <div><b>1 408</b><span>arquivos de teste Python, + 27 de JavaScript (eram 1 233 + 25)</span></div>
+      <div><b>197</b><span>rotas da gestão (eram 180); o portal tem 55 (eram 42)</span></div>
       <div><b>8</b><span>espécies de sinal na Atenção (sem mudança)</span></div>
     </div>
     <details class="evidencia"><summary>Como cada número foi medido</summary><div class="evidencia-corpo"><dl>
       <dt>Especificações</dt><dd><code>ls -d specs/*/ | wc -l</code></dd>
       <dt>Append-only</dt><dd>itens de <code>TABELAS_APPEND_ONLY</code> em <code>seguranca/papeis.py</code></dd>
-      <dt>Gatilhos</dt><dd>nomes únicos de <code>CREATE TRIGGER</code> e <code>CREATE CONSTRAINT TRIGGER</code> nas migrations — 100, em 39 migrations, sobre 78 tabelas (as tabelas são as que vêm depois de <code>ON</code>). Os dois adiáveis da 165 são <code>CONSTRAINT TRIGGER</code>, e é por isso que a contagem os inclui pelo nome</dd>
+      <dt>Gatilhos</dt><dd>nomes únicos de <code>CREATE TRIGGER</code> e <code>CREATE CONSTRAINT TRIGGER</code> nas migrations — 100, em 39 migrations, sobre 78 tabelas (as tabelas são as que vêm depois de <code>ON</code>) —, <strong>mais os nove da 182</strong>, que a busca por texto não vê porque a migration os cria num laço (<code>{tabela}_append_only</code>): 109, em 40 migrations, sobre 87 tabelas, por leitura da migration. Os dois adiáveis da 165 são <code>CONSTRAINT TRIGGER</code>, e é por isso que a contagem os inclui pelo nome</dd>
       <dt>Migrations</dt><dd>arquivos em <code>*/migrations/</code>, sem <code>__init__</code></dd>
       <dt>Módulos</dt><dd>apps com <code>apps.py</code>, sem o <code>interface</code>, que ganhou o seu na 089 e não é domínio (o <code>shared</code> não tem)</dd>
-      <dt>Python de aplicação</dt><dd>sem <code>tests/</code> e sem <code>migrations/</code>: 185,1 mil linhas (eram 167,1 mil)</dd>
+      <dt>Python de aplicação</dt><dd>sem <code>tests/</code> e sem <code>migrations/</code>: 192,8 mil linhas (eram 167,1 mil)</dd>
       <dt>Testes</dt><dd><code>find tests -name 'test_*.py'</code> e <code>*.test.js</code>. A suíte não rodou sobre a <code>main</code> nesta revisão: a medição que a página cita é a da branch da 165 em 14/11, 20 042 passando e 24 pulados, e cada PR de 14/11 e 15/11 passou pela CI em três fatias antes do merge</dd>
       <dt>Rotas</dt><dd><code>path(</code> em <code>interface/urls.py</code> e <code>portal/urls.py</code></dd>
       <dt>Espécies de sinal</dt><dd><code>ESPECIES</code> em <code>interface/supervisao.py</code></dd>
@@ -15142,7 +15142,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr>
             <td><strong><a href="#auditoria">Auditoria e imutabilidade</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
-            <td>69 tabelas em duas camadas independentes, com 100 gatilhos (recontados em 15/11) — desde 01/11 também sobre a inscrição enviada, a avaliação concluída e a homologação (A-03) —, trilha com ator/ato/estados/motivo e, nos gestos em lote, o alcance; a <a href="#trilha-da-unidade">trilha da unidade</a> mostra ao Auditor os atos administrativos (108)</td>
+            <td>78 tabelas em duas camadas independentes, com 109 gatilhos (recontados em 10/12) — desde 01/11 também sobre a inscrição enviada, a avaliação concluída e a homologação (A-03) —, trilha com ator/ato/estados/motivo e, nos gestos em lote, o alcance; a <a href="#trilha-da-unidade">trilha da unidade</a> mostra ao Auditor os atos administrativos (108)</td>
             <td>Quem audita o nível institucional é decisão pendente (108, 110)</td>
           </tr>
           <tr>
@@ -15902,7 +15902,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 
     <h3 id="evolucoes-higiene">Divergências entre código e documentação</h3>
     <ul>
-      <li><strong>O campo <code>Status</code> das specs.</strong> Das 181 pastas, 178 têm a linha, e <strong>74 começam com <code>Draft</code></strong> (contadas em 16/11) (eram 67 de 114 na revisão anterior), inclusive as implementadas — entre elas a 069, 070, 071, 072, 097, 100, 101, 102, 113, 114, 116 e 118. O #530 (13/11) corrigiu 35 linhas à mão e guardou a antiga como <em>“Status anterior”</em>, sem decidir a DP-12: nada guarda o campo, o guardião do README só confere a existência da pasta na tabela de incrementos, e o <code>spec-template.md</code> ainda nasce <code>Draft</code>. A 103, a 104 e as 105 a 109 ainda dizem <em>“merge não autorizado”</em>; a 099 diz <em>“PR aberto, merge é do usuário”</em>; a 076 diz <em>“Em emenda”</em>. <strong>Dezesseis</strong> specs — da 077 à 087, a 089, a 091 a 093 e a 096 — ainda dizem <em>“PR aberto, merge com o usuário”</em>. Todas as conferidas estão na <code>main</code>.</li>
+      <li><strong>O campo <code>Status</code> das specs.</strong> Das 183 pastas, 180 têm a linha, e <strong>74 começam com <code>Draft</code></strong> (contadas em 16/11) (eram 67 de 114 na revisão anterior), inclusive as implementadas — entre elas a 069, 070, 071, 072, 097, 100, 101, 102, 113, 114, 116 e 118. O #530 (13/11) corrigiu 35 linhas à mão e guardou a antiga como <em>“Status anterior”</em>, sem decidir a DP-12: nada guarda o campo, o guardião do README só confere a existência da pasta na tabela de incrementos, e o <code>spec-template.md</code> ainda nasce <code>Draft</code>. A 103, a 104 e as 105 a 109 ainda dizem <em>“merge não autorizado”</em>; a 099 diz <em>“PR aberto, merge é do usuário”</em>; a 076 diz <em>“Em emenda”</em>. <strong>Dezesseis</strong> specs — da 077 à 087, a 089, a 091 a 093 e a 096 — ainda dizem <em>“PR aberto, merge com o usuário”</em>. Todas as conferidas estão na <code>main</code>.</li>
       <li>A 099 e a 100 dizem <em>“Baixar PDF”</em>, e a tela diz <span class="rotulo-ui">Emitir e baixar PDF</span>; a 104 diz <em>“Mostrar as outras N”</em>, e uma tela diz <em>“os outros N”</em>.</li>
       <li>O cabeçalho da 071 ainda diz que ela está empilhada sobre a 070, que <em>“não está na <code>main</code>”</em>; as duas estão. A verificação da 071 diz <em>“Nenhuma chamada externa aconteceu”</em> e, adiante, registra o ensaio no OpenRouter de 14/10.</li>
       <li>A 071 manda excluir <em>todo</em> o registro do piloto; o comando exclui as trocas criadas até o dia do relatório final, como diz o contrato do comando.</li>
@@ -16060,7 +16060,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>13/11/2026</td><td><code>main</code> em <code>95904252</code></td><td>A seção <a href="#pg-evolucoes">O que ainda precisa evoluir</a> refeita: 186 itens conferidos de novo no código, nas specs e no histórico, separados em <a href="#evolucoes-codigo">falta código</a>, <a href="#evolucoes-decisoes">decisão do usuário</a>, <a href="#evolucoes-validacao">validação com pessoas</a> e <a href="#evolucoes-externo">depende de fora</a>, com <a href="#evolucoes-resolvidas">o que já fechou</a> à parte. Registro em <code>CHANGELOG-2026-11.md</code>.</td></tr>
           <tr><td>13/11/2026</td><td>PRs 524 e 526, sobre a <code>main</code> em <code>26748113</code></td><td>A <a href="#vitrine-em-andamento-e-paginas">vitrine</a> separa <em>Em andamento</em> de <em>Seleções encerradas</em> pelo desfecho, ordena cada grupo pelo que importa a quem lê e mostra de dez em dez o que já fechou as inscrições; a etiqueta <em>“Em andamento”</em> chega também à página do Edital. Sem spec própria. Registro em <code>CHANGELOG-2026-11.md</code>.</td></tr>
           <tr><td>13/11/2026</td><td><code>main</code> em <code>214c8cd7</code></td><td>Consolidação da visão do produto. A página <a href="#pg-inicio">Início</a> passou a ser a visão do GPS: propósito, públicos, princípios, ciclo de vida, jornadas da gestão e do portal, capacidades por fase, governança multiunidade, transparência, onde o sistema está e referências; o nome do produto, GPS — Gestão de Processos Seletivos, como nas telas. A 156 deixou de ser Previsto (três histórias entraram); a lacuna da mensagem de reenvio fechou; as contagens de <a href="#maturidade">Maturidade</a> foram refeitas e o veredito reescrito como estado presente; o mapa ganhou a unidade, os documentos da convocação e a formalização. Registro em <code>CHANGELOG-2026-11.md</code>.</td></tr>
-          <tr><td>18/11/2026</td><td><code>main</code> em <code>a8a36944</code>, specs 180 e 181</td><td>A <a href="#data-de-nascimento">data de nascimento no cadastro</a> e a conferência de identidade na gestão (180, #586 e #588): pedida em <em>Seus dados</em>, congelada na inscrição, vista só com motivo e sem nunca ir à trilha; e a <a href="#confirmacao-da-inscricao">confirmação da inscrição por e-mail</a> que diz <em>“enviada”</em>, sai uma vez e deixa rastro (181, #590). Duas notas novas nas Novidades (118) e a Maturidade recontada (181 pastas, 137 migrations, 652 arquivos Python, 293 templates, 1 356 + 27 testes).</td></tr>
+          <tr><td>18/11/2026</td><td><code>main</code> em <code>a8a36944</code>, specs 180 e 181</td><td>A <a href="#data-de-nascimento">data de nascimento no cadastro</a> e a conferência de identidade na gestão (180, #586 e #588): pedida em <em>Seus dados</em>, congelada na inscrição, vista só com motivo e sem nunca ir à trilha; e a <a href="#confirmacao-da-inscricao">confirmação da inscrição por e-mail</a> que diz <em>“enviada”</em>, sai uma vez e deixa rastro (181, #590). Duas notas novas nas Novidades (118) e a Maturidade recontada em 10/12, já com a 182 e a 183 (183 pastas, 143 migrations, 688 arquivos Python, 302 templates, 1 408 + 27 testes, 78 tabelas append-only).</td></tr>
           <tr><td>16/11/2026</td><td><code>main</code> em <code>643a1561</code>, spec 179 (incremento 1)</td><td>A <a href="#quem-avalia-na-agenda">agenda e a distribuição passam a se cruzar</a> (179, #583): o conflito de horário recusado no lote e no rodízio, a remarcação que anuncia o conflito antes de confirmar, a coluna <em>Avaliam</em>, a visão <em>Programação</em> na Mesa e a próxima entrevista em Minhas atividades. Uma nota nova nas Novidades (116) e a Maturidade recontada (179 pastas, 651 arquivos Python, 292 templates, 1 346 + 27 testes).</td></tr>
           <tr><td>16/11/2026</td><td><code>main</code> em <code>dc758944</code>, spec 178</td><td>Os <a href="#documentos-em-pdfa">documentos que o GPS compõe nascem em PDF/A</a> (178, #581): o nível de cada um, o que não muda, o comprovante antigo congelado e o veraPDF só no CI. Maturidade recontada (178 pastas, 135 migrations, 648 arquivos Python, 289 templates, 1 333 + 27 testes).</td></tr>
           <tr><td>16/11/2026</td><td><code>main</code> em <code>4111bcef</code>, specs 176 (emenda) e 177, e as Novidades</td><td>As telas do candidato depois da inscrição numa coluna só (<a href="#portal-da-inscricao">177</a>, #577); a emenda da <a href="#deteccao-do-giro">detecção do giro</a> — o documento que passa sozinho, a frase de frente embaixo, o medidor do microfone (#578) —; as <a href="#novidades">Novidades</a> em 115 notas, com a da largura das telas da gestão unida e a das telas do candidato, e o roteiro de curadoria em <em>Nada pendente</em>; e a frase corrigida que dava à suíte uma checagem de PR sem destino que ela não faz. Os dez números de <a href="#maturidade">Maturidade</a> foram recontados.</td></tr>
