@@ -58,6 +58,7 @@ def convocar(
     fundamento_por_especie=None,
     correcao=None,
     ao_gravar=None,
+    marca_do_pedido=None,
 ):
     """Pratica a convocação e devolve o que ela declarou. Recusa antes de gravar qualquer coisa.
 
@@ -80,7 +81,11 @@ def convocar(
         "inscricao": str(inscricao_id),
         "especie": (especie or "").strip(),
     }
-    if ao_gravar is not None:
+    if marca_do_pedido is not None:
+        # **A chamada externa é outro pedido** (184, T-010): a mesma chave sem a data do ato
+        # original receberia a resposta de uma chamada comum, e vice-versa.
+        payload.update(marca_do_pedido)
+    elif ao_gravar is not None:
         # **Publicar no GPS é outro pedido** (159, D-006): a mesma chave com o outro veículo recebe
         # `idempotency_conflict`, e não a resposta do gesto que não publicou.
         payload["publicaNoGps"] = True

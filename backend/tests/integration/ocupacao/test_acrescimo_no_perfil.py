@@ -701,3 +701,141 @@ def test_o_orcamento_de_consulta_nao_cresce_com_os_acrescimos(bolsista, gestor):
 
     assert len(muitos.captured_queries) == len(poucos.captured_queries)
     assert ApuracaoDeOcupacao.objects.exists()
+
+
+class TestAChamadaExterna:
+    """FR-8624, conferência 2: data do ato, data do registro, documento e responsável."""
+
+    def _externa(
+        self, certame, gestor, lista, inscricao, *, dias, chave, vencimento_em=None, ato=None
+    ):
+        from processo_seletivo.convocacao.application.externa import registrar_chamada_externa
+        from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
+
+        # **Entre a publicação e agora**: o Edital do teste nasce no próprio teste, e a chamada
+        # anterior à publicação é recusada (`ato_antes_da_publicacao`). `dias` negativo é futuro.
+        publicado = (
+            VersaoConsolidada.objects.filter(edital=certame["edital"])
+            .order_by("valid_from")
+            .first()
+            .valid_from
+        )
+        agora = timezone.now()
+
+        def instante(offset):
+            if offset < 0:
+                return agora + datetime.timedelta(days=-offset)
+            return publicado + (agora - publicado) * (1 - offset / 100)
+
+        return registrar_chamada_externa(
+            actor=gestor,
+            processo_id=certame["processo"].id,
+            edital_id=certame["edital"].id,
+            perfil_id=PROFILE_ID,
+            marco_id=MARCO,
+            lista_id=lista,
+            inscricao_id=inscricao,
+            fundamento="Convocação publicada no site do Cefor, item 10.5 do Edital.",
+            ato_em=ato or instante(dias),
+            documento=f"Publicação no site do Cefor, {dias} dias atrás",
+            vencimento=instante(vencimento_em) if vencimento_em is not None else None,
+            idempotency_key=chave,
+            correlation_id="teste-184",
+        )
+
+    def test_guarda_as_tres_datas_e_nao_envia_nada(self, bolsista, gestor, mailoutbox):
+        from processo_seletivo.convocacao.models import (
+            ComunicacaoEmitida,
+            Convocacao,
+            RegistroDeChamadaExterna,
+        )
+
+        transcrever(bolsista, gestor, "AC", "PPI", "AC", convocacao_externa=True)
+        fato = timezone.localdate()
+        acrescentar(bolsista, gestor, 1, chave="184-hist", fato_em=fato)
+        primeira = ordem(bolsista, None)[0]
+
+        declarado = self._externa(
+            bolsista, gestor, None, primeira, dias=20, chave="184-ext", vencimento_em=15
+        )
+
+        convocada = Convocacao.objects.get(id=declarado["id"])
+        registro = RegistroDeChamadaExterna.objects.get(convocacao=convocada)
+        comunicacao = ComunicacaoEmitida.objects.get(convocacao=convocada)
+        assert registro.ato_em < registro.registrado_em
+        assert convocada.criado_em == registro.registrado_em
+        assert comunicacao.enviado_em == registro.ato_em
+        assert registro.registrado_por == gestor.subject
+        assert declarado["externa"]["documento"].startswith("Publicação")
+        assert mailoutbox == []
+        desfechar(
+            bolsista,
+            gestor,
+            declarado["id"],
+            nomes_da_convocacao.NAO_ATENDIMENTO,
+            chave="184-nao-atendeu",
+        )
+
+    def test_a_repeticao_nao_duplica(self, bolsista, gestor):
+        from processo_seletivo.convocacao.models import Convocacao
+
+        transcrever(bolsista, gestor, "AC", "PPI", convocacao_externa=True)
+        fato = timezone.localdate()
+        acrescentar(bolsista, gestor, 1, chave="184-hist", fato_em=fato)
+        primeira = ordem(bolsista, None)[0]
+
+        um = self._externa(bolsista, gestor, None, primeira, dias=20, chave="184-ext")
+        ato = datetime.datetime.fromisoformat(um["externa"]["atoEm"])
+        dois = self._externa(bolsista, gestor, None, primeira, dias=20, chave="184-ext", ato=ato)
+
+        assert um == dois
+        assert Convocacao.objects.count() == 1
+
+    def test_data_futura_e_recusada(self, bolsista, gestor):
+        transcrever(bolsista, gestor, "AC", "PPI", convocacao_externa=True)
+        acrescentar(
+            bolsista,
+            gestor,
+            1,
+            chave="184-hist",
+            fato_em=timezone.localdate() - datetime.timedelta(days=3),
+        )
+
+        with pytest.raises(DomainError) as recusa:
+            self._externa(bolsista, gestor, None, ordem(bolsista, None)[0], dias=-2, chave="x")
+
+        assert recusa.value.code == "ato_no_futuro"
+
+    def test_a_mesma_pessoa_noutro_recorte_e_recusada(self, bolsista, gestor):
+        """CA-06: a história é onde a mesma pessoa pode ter sido chamada por duas listas."""
+        from processo_seletivo.convocacao.models import Convocacao
+
+        transcrever(bolsista, gestor, "PPI", "PPI", *(["AC"] * 6), convocacao_externa=True)
+        fato = timezone.localdate()
+        acrescentar(bolsista, gestor, 2, chave="184-ppi", fato_em=fato)
+        na_ampla = ordem(bolsista, None)
+        cotista = max(ordem(bolsista, LISTA_PPI), key=na_ampla.index)
+        k = na_ampla.index(cotista) + 1
+        self._externa(bolsista, gestor, LISTA_PPI, cotista, dias=30, chave="184-ext-ppi")
+        acrescentar(bolsista, gestor, k - 1, chave="184-ampla", fato_em=fato)
+        # Quem vem antes dela na ampla é chamado antes — a ordem não se fura —, e o primeiro
+        # desiste.
+        chamadas = [
+            self._externa(bolsista, gestor, None, titular, dias=25, chave=f"184-ext-ampla-{i}")
+            for i, titular in enumerate(na_ampla[: k - 1])
+        ]
+        chamada = chamadas[0]
+        desfechar(
+            bolsista,
+            gestor,
+            chamada["id"],
+            nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+            chave="184-desiste",
+        )
+        antes = Convocacao.objects.count()
+
+        with pytest.raises(DomainError) as recusa:
+            self._externa(bolsista, gestor, None, cotista, dias=20, chave="184-ext-dupla")
+
+        assert recusa.value.code == "chamada_em_outro_recorte"
+        assert Convocacao.objects.count() == antes
