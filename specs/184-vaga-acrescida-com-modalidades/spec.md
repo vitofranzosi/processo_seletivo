@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft — só a spec, sem plano nem código. Clarificada com o usuário em 10/12/2026 (cinco
+**Status**: Em implementação — incremento A (US1 a US5, FR-8625 e a correção da concorrência
+concomitante); o incremento B (US6, FR-8627 a FR-8631, a sequência publicada) fica para depois
+(`research.md`, T-013). Clarificada com o usuário em 10/12/2026 (cinco
 perguntas). Ficam pendentes, para decisão institucional, a regra de prevalência de quem já foi
 convocado e depois alcança a ampla (`D-007`) e o consumo da posição saltada por falta de candidato
 (`D-009`, item 3).
@@ -318,8 +320,9 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
   **transcrição da comissão**: ato de execução que reproduz a regra que o Edital já estabelece, e não a cria. Quando a
   regra não está no Edital, ou precisa mudar, o caminho é a Retificação, e a sequência é transcrita da
   versão retificada (`D-008`, item 1).
-- **FR-8601**: Cada posição MUST nomear o recorte pela identidade da linha do quadro publicado. A
-  ampla concorrência MUST ser nomeada pela linha geral, numa grafia só, e MUST valer no recorte em que
+- **FR-8601**: Cada posição MUST nomear o recorte pela identidade da Modalidade que tem linha no
+  quadro publicado — uma Modalidade tem no máximo uma linha, e a identidade da linha muda por
+  Retificação sem mudar o recorte (`research.md`, T-002). A ampla concorrência MUST ser nomeada pela linha geral, numa grafia só, e MUST valer no recorte em que
   a `097` registra o acréscimo da ampla.
 - **FR-8602**: O registro MUST ser recusado quando uma posição nomear Modalidade sem linha no quadro
   vigente, quando a sequência estiver vazia, ou quando o Perfil não declarar cadastro de reserva.
@@ -370,10 +373,14 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
   dele MUST ser destinada a um recorte pela posição seguinte livre da sequência vigente. O resultado
   MUST ser, em cada recorte destinado, uma vaga acrescida daquele recorte, que a apuração lê como lê a
   vaga acrescida da `097`. Esta spec revisa a FR-2464 da `097` nessa medida, e só nela.
-- **FR-8608**: O consumo da sequência MUST ser **cumulativo** entre acréscimos sucessivos do Perfil: a
-  k-ésima vaga acrescida líquida do Perfil, contada desde o primeiro acréscimo, MUST ir para o recorte
-  da k-ésima posição. Acréscimos que somam N vagas MUST produzir, em cada recorte, as mesmas efetivas
-  que um acréscimo único de N, qualquer que seja a partição.
+- **FR-8608**: O consumo da sequência MUST ser **cumulativo** entre acréscimos sucessivos do Perfil:
+  cada acréscimo MUST consumir as posições livres de menor número, e posição consumida MUST NOT ser
+  consumida de novo enquanto não for devolvida (`FR-8619`). Entre históricos equivalentes — a mesma
+  sequência, sem desfazimento ou só com desfazimentos do acréscimo mais recente —, acréscimos que somam
+  N vagas MUST produzir, em cada recorte, as mesmas efetivas que um acréscimo único de N, qualquer que
+  seja a partição. **O total líquido, sozinho, não determina a distribuição**: desfazer um acréscimo
+  anterior devolve posições do meio da sequência, e o mesmo líquido passa a ter outra repartição até
+  que o acréscimo seguinte as consuma (`research.md`, conferência 1).
 - **FR-8609**: O acréscimo MUST ser recusado, sem gravar nada e sem escolher recorte, quando o Perfil
   tiver linha de Modalidade e nenhuma sequência vigente (CA-15), e quando um recorte destinado não
   tiver ordem vigente ou linha no quadro — com a recusa que a FR-2459 da `097` já dá, nomeando o
@@ -387,7 +394,9 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
   espécie declarada — no 140 (10.5.1), às demais submodalidades de PPIQ e depois à ampla; no 89 (7.6),
   à ampla —; ou a passagem da vaga à posição seguinte da sequência, como a resposta institucional
   descreve. Sem regra declarada, a vaga MUST ficar no recorte, faltando, e a ocupação MUST dizer por
-  quê. A reversão MUST NOT devolver nem consumir
+  quê. *Enquanto a D-009, item 3, estiver pendente, a passagem à posição seguinte MUST NOT ser
+  executada: a vaga fica no recorte, e a prévia diz que o avanço depende daquela decisão
+  (`research.md`, T-009).* A reversão MUST NOT devolver nem consumir
   posição da sequência. Quando o texto do Edital declara a volta à ampla e o Perfil publicado não a
   estrutura, a comissão MAY transcrevê-la junto com a sequência, pela mesma via e com o item citado;
   a apuração MUST aplicá-la como aplica a reversão declarada, e a transcrição MUST NOT declarar
@@ -416,6 +425,9 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
   item do Edital ou da norma que a funda, e MUST NOT ser presumida pelo sistema: nem a primeira
   convocação como critério automático, nem a concorrência concomitante da `016` aplicada por cima de
   ato praticado (CA-06, `D-007`).
+- *Esta entrega e a D-007*: enquanto a D-007 estiver pendente, a regra de prevalência não se declara
+  — nem publicada nem transcrita —, e o reenquadramento da `FR-8633` não existe como ato. Vale sempre a
+  `FR-8632` (`research.md`, T-008).
 - **FR-8632**: Sem regra de prevalência declarada, a prévia MUST mostrar, nominalmente, quem o caso
   alcança e o impacto nas duas listas, e a confirmação do acréscimo MUST ser recusada, dizendo que a
   regra falta — como a `FR-8609` recusa sem sequência (CA-15). Acréscimo que não produz o caso MUST
@@ -467,10 +479,14 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
   praticados (CA-14).
 - **FR-8624**: As convocações feitas fora do sistema antes desta entrega MUST entrar **pelos atos que
   já existem**, na ordem real e antes do primeiro acréscimo novo do Perfil: o acréscimo pela sequência,
-  com a origem e o fundamento de cada vaga surgida; a convocação por publicação, com o registro de
-  onde se publicou (a FR-876 da `050`); e o desfecho, quando houver. Nenhum ato novo MUST ser criado
-  para isso. A trilha MUST distinguir esses registros como fatos anteriores ao registro no sistema
-  (`D-008`, item 2).
+  com a origem, o fundamento e a data em que cada vaga surgiu; a convocação, pelas mesmas verificações
+  de ordem, apuração, déficit e idempotência da convocação comum; e o desfecho, quando houver. Como os
+  atos de hoje gravam o instante do registro, a chamada externa MUST levar um **registro complementar**,
+  na mesma transação, que distinga a **data do ato ou da publicação original**, a **data do registro no
+  sistema**, o **documento comprobatório** e o **responsável pelo registro**; o prazo da chamada MUST
+  correr da data original, e nada MUST ser enviado ao candidato. A chamada externa MUST ser recusada
+  quando a pessoa já tiver chamada pendente ou atendida noutro recorte do Perfil (`D-008`, item 2;
+  `research.md`, conferência 2).
 - **FR-8626**: Ao registrar a sequência, a comissão MUST declarar se o Perfil teve convocação fora do
   sistema. Declarada, o primeiro acréscimo que não registre a história MUST ser recusado até que a
   comissão declare a história registrada; o sistema MUST NOT recomeçar a sequência sem saber quem já
@@ -526,9 +542,9 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
 - **SC-3000**: O cenário do 98/2026 fecha pela interface administrativa, sem shell, banco nem
   Retificação: registrar a sequência, acrescentar 5 vagas, convocar os titulares de cada recorte
   destinado, registrar um não atendimento e convocar o seguinte do mesmo recorte.
-- **SC-3001**: Para toda partição de N vagas em acréscimos sucessivos (de 1 a N atos), as efetivas de
-  cada recorte são iguais às de um acréscimo único de N — conferido para todo N até o comprimento de
-  duas voltas da sequência.
+- **SC-3001**: Para toda partição de N vagas em acréscimos sucessivos (de 1 a N atos), **sem
+  desfazimento entre eles**, as efetivas de cada recorte são iguais às de um acréscimo único de N —
+  conferido para todo N até o comprimento de duas voltas da sequência.
 - **SC-3002**: Nenhuma pessoa é titular de dois recortes nem recebe duas convocações para a mesma
   finalidade, em nenhuma combinação de acréscimos, desfechos e desfazimentos dos cenários de
   aceitação.
