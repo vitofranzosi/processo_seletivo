@@ -42,7 +42,8 @@ As seis falhas, uma a uma:
 Depois das correções, os guardiões afetados e os testes da feature juntos: 1534 passando, 10
 pulados, sem falha.
 
-SEGUNDA
+Segunda rodada, sobre o commit final, nas mesmas condições: **22 367 passando e 32 pulados, sem
+falha**, em 644s.
 
 ## Navegador
 
