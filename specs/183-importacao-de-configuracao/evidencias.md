@@ -138,3 +138,15 @@ a parte da importação, e a medida completa é esta.
 **Achado, para registro e não para escopo:** a validação de publicação leva ~1,9s sobre 1 MB de
 texto de seções. Nenhum edital medido na prova passa de 106 KB, mas o custo cresce com o texto,
 e toda página da composição o paga.
+
+## Divergências entre a spec e o código, corrigidas depois do merge
+
+A revisão da Visão do Sistema de 10/12, conferindo o texto contra a `main` em `01abac3c`, achou três
+pontos em que o código fazia menos do que a spec. Os três foram corrigidos a pedido do usuário, com
+teste que falha sem a correção:
+
+| Requisito | O que o código fazia | Correção | Teste |
+|---|---|---|---|
+| FR-8555 — a orientação "na Documentação da gestão" | só o cartão da Identificação e a tela de importar levavam à página | item **Arquivo de configuração** no grupo da ajuda da barra, antes das Novidades — que continuam coladas à Documentação do Sistema (FR-7413) —, para toda identidade | `test_a_orientacao_esta_na_ajuda_da_barra_e_marcada_quando_aberta` |
+| FR-8525 — comparar número, ano e título | comparava número e ano | o título entra na comparação, sem diferença de caixa nem de espaço, com aviso próprio | `test_titulo_divergente_avisa_e_caixa_ou_espaco_nao` |
+| FR-8550 e a clarificação — outra pessoa registra a própria conferência | um item marcado escondia o botão para todos, e a segunda marca devolvia a primeira | uma marca por pessoa e por item; a primeira continua tirando o item da contagem "a conferir", e quem ainda não conferiu vê **Marcar que também conferi** | `test_outra_pessoa_registra_a_propria_conferencia`, `test_outra_pessoa_ve_a_marca_e_registra_a_propria` |

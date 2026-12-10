@@ -115,6 +115,11 @@ def _slug(texto, limite=100):
     return (base or "documento")[:limite]
 
 
+def _comparavel(texto):
+    """O título sem diferença de caixa, de espaço nem de composição Unicode."""
+    return " ".join(unicodedata.normalize("NFC", texto).split()).casefold()
+
+
 def _data_legivel(texto):
     return date.fromisoformat(texto).strftime("%d/%m/%Y")
 
@@ -770,6 +775,21 @@ class _Tradutor:
                     f"{self.destino.get('numero')}/{self.destino.get('ano')}. A identificação "
                     "deste "
                     "Edital não muda.",
+                )
+            # O título também (FR-8525), que faltava: dois Editais do mesmo ano, de números
+            # próximos, só se distinguem por ele, e o arquivo trocado passava calado. A comparação
+            # ignora caixa e espaços, que o PDF e a tela de criação grafam cada um a seu modo — o
+            # aviso é para o arquivo de outro Edital, e não para uma maiúscula.
+            titulo, titulo_do_destino = identificacao.get("titulo"), self.destino.get("titulo")
+            if (
+                isinstance(titulo, str)
+                and isinstance(titulo_do_destino, str)
+                and _comparavel(titulo) != _comparavel(titulo_do_destino)
+            ):
+                self.avisar(
+                    "identificacao_divergente",
+                    f"O título no arquivo é «{titulo}»; o deste Edital é «{titulo_do_destino}». "
+                    "O título deste Edital não muda.",
                 )
         contagens = self.documento.get("contagens") or {}
         comparacoes = {

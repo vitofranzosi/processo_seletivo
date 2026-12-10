@@ -132,6 +132,18 @@ SECOES = (
         pode_ver_trilha_da_unidade,
         "i-trilha",
     ),
+    # A orientação do arquivo de configuração (183, FR-8555): "na Documentação da gestão". O manual
+    # não pode apontar para ela — o link relativo sairia da pasta servida (`D-002` da `105`) —, e
+    # só o cartão da Identificação e a tela de importar a alcançavam: quem quer obter o arquivo
+    # antes de ter um Edital vazio não a achava. Toda identidade, porque não mostra dado de Edital.
+    # Antes das Novidades, que ficam coladas ao manual (FR-7413 da 168).
+    Secao(
+        "Arquivo de configuração",
+        "interface:arquivo-de-configuracao",
+        AJUDA,
+        _toda_identidade,
+        "i-documento",
+    ),
     # O que mudou no produto (168, FR-7413): na ajuda, antes do manual, porque é o que muda toda
     # semana e o manual descreve o todo. Toda identidade, pela razão da Agenda.
     Secao("Novidades", ROTA_DAS_NOVIDADES, AJUDA, _toda_identidade, "i-novidades"),

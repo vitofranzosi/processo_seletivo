@@ -515,6 +515,21 @@ def test_avisos_de_identificacao_contagem_pagina_e_extensoes():
     assert t.extensoes == ["meu_sistema"]
 
 
+def test_titulo_divergente_avisa_e_caixa_ou_espaco_nao():
+    """FR-8525: o título entra na comparação com o Edital de destino, como o número e o ano."""
+    doc = arquivo_minimo()
+    titulo = doc["identificacao"]["titulo"]
+    mesmo = {"numero": doc["identificacao"]["numero"], "ano": doc["identificacao"]["ano"]}
+
+    outro = _t(doc, destino={**mesmo, "titulo": "Outro processo seletivo"})
+    assert [a["codigo"] for a in outro.avisos] == ["identificacao_divergente"]
+    assert f"«{titulo}»" in outro.avisos[0]["texto"]
+    assert "O título deste Edital não muda." in outro.avisos[0]["texto"]
+
+    grafia = _t(doc, destino={**mesmo, "titulo": "  " + titulo.upper().replace(" ", "  ") + " "})
+    assert grafia.avisos == []
+
+
 def test_resumo_das_decisoes_ignora_vazias_e_ordem():
     assert resumo_das_decisoes({"b": "1", "a": "2", "c": ""}) == resumo_das_decisoes(
         {"a": "2", "b": "1"}

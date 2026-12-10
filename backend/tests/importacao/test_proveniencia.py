@@ -88,6 +88,25 @@ def test_a_marca_grava_evento_proprio_e_nao_toca_a_importacao(edital_vazio, elab
     assert Edital.objects.get(pk=editado.pk).revision == editado.revision
 
 
+def test_outra_pessoa_registra_a_propria_conferencia(edital_vazio, elaborador):
+    """FR-8550: a marca é de quem confere. A segunda pessoa grava a dela; a primeira continua."""
+    editado, _ = importar(edital_vazio, elaborador, conteudo("e77"))
+    a_conferir = importacao_do_edital(editado)["a_conferir"]
+    outra = ator_institucional("carla", "edital:elaborar")
+
+    primeira = marcar_conferido(actor=elaborador, edital_id=editado.pk, item="pendencia:0")
+    segunda = marcar_conferido(actor=outra, edital_id=editado.pk, item="pendencia:0")
+    de_novo = marcar_conferido(actor=outra, edital_id=editado.pk, item="pendencia:0")
+
+    assert segunda.event_id != primeira.event_id and de_novo.event_id == segunda.event_id
+    marcas = RegistroAuditoria.objects.filter(aggregate_id=editado.pk, operation=OPERACAO_DA_MARCA)
+    assert marcas.count() == 2
+    item = importacao_do_edital(editado)["pendencias"][0]
+    assert item["marca"].event_id == primeira.event_id
+    assert [m.actor_subject for m in item["marcas"]] == [elaborador.subject, outra.subject]
+    assert importacao_do_edital(editado)["a_conferir"] == a_conferir - 1
+
+
 def test_marcar_exige_elaborar_e_elaboracao_e_item_existente(edital_vazio, elaborador):
     editado, _ = importar(edital_vazio, elaborador, conteudo("e77"))
     leitor = ator_institucional("hugo", "edital:homologar")

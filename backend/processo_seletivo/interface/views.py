@@ -2141,6 +2141,8 @@ def _contexto_da_importacao(request, edital, ator, etapa):
         # (UX-1056). Sem estado guardado: a URL diz de onde a pessoa veio.
         "painel_aberto": acabou_de_importar or request.GET.get("painel") == "importacao",
         "pode_marcar_importacao": pode_compor(edital, ator),
+        # Para o botão de quem ainda não conferiu o item, mesmo depois da marca de outra pessoa.
+        "sujeito_atual": ator.subject,
         "grupo_aberto": request.GET.get("grupo", ""),
         "etapa_atual": etapa,
     }
