@@ -314,13 +314,18 @@ def importacao_do_edital(edital) -> dict | None:
     if evento is None or not isinstance(evento.detalhe, dict):
         return None
     detalhe = evento.detalhe
+    # Uma marca por pessoa e por item, na ordem em que foram feitas: outra pessoa pode registrar a
+    # própria conferência de um item já conferido (FR-8550, clarificação de 10/12), e a primeira
+    # continua sendo a que tira o item da contagem "a conferir".
     marcas = {}
     for marca in RegistroAuditoria.objects.filter(
         aggregate_type="Edital", aggregate_id=edital.pk, operation=OPERACAO_DA_MARCA
-    ).order_by("occurred_at"):
+    ).order_by("occurred_at", "event_id"):
         dados = marca.detalhe or {}
         if dados.get("importacao") == str(evento.event_id):
-            marcas.setdefault(dados.get("item"), marca)
+            do_item = marcas.setdefault(dados.get("item"), [])
+            if all(m.actor_subject != marca.actor_subject for m in do_item):
+                do_item.append(marca)
 
     # A origem vigente: o objeto continua existindo com aquela identidade? Uma consulta por tipo.
     origens = detalhe.get("origens") or {}
@@ -336,10 +341,17 @@ def importacao_do_edital(edital) -> dict | None:
             )
 
     def itens(lista, prefixo):
-        return [
-            {**item, "chave": f"{prefixo}:{indice}", "marca": marcas.get(f"{prefixo}:{indice}")}
-            for indice, item in enumerate(lista)
-        ]
+        def com_marcas(item, chave):
+            do_item = marcas.get(chave, [])
+            return {
+                **item,
+                "chave": chave,
+                "marca": do_item[0] if do_item else None,
+                "marcas": do_item,
+                "marcado_por": {m.actor_subject for m in do_item},
+            }
+
+        return [com_marcas(item, f"{prefixo}:{indice}") for indice, item in enumerate(lista)]
 
     pendencias = itens(detalhe.get("pendencias") or [], "pendencia")
     nao_importados = itens(detalhe.get("nao_importados") or [], "nao_importado")
@@ -391,8 +403,12 @@ def marcar_conferido(*, actor, edital_id, item: str, correlation_id: str = ""):
         )
         if alvo is None:
             raise DomainError("not_found", "Recurso não encontrado.", 404)
-        if alvo["marca"] is not None:
-            return alvo["marca"]
+        # Idempotente por pessoa, e não por item: o clique duplo de quem já marcou devolve a marca
+        # dela; a conferência de outra pessoa grava a própria (FR-8550). A trava acima impede que
+        # dois cliques concorrentes da mesma pessoa leiam "sem marca" e gravem dois eventos.
+        da_pessoa = next((m for m in alvo["marcas"] if m.actor_subject == actor.subject), None)
+        if da_pessoa is not None:
+            return da_pessoa
         return record_event(
             actor=actor,
             permission=PERMISSAO,

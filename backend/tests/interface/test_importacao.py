@@ -338,6 +338,16 @@ def test_a_orientacao_e_para_toda_identidade_da_gestao(client):
     assert "skill-gps-edital.zip" in corpo
 
 
+def test_a_orientacao_esta_na_ajuda_da_barra_e_marcada_quando_aberta(client):
+    """FR-8555: "na Documentação da gestão" — na ajuda da barra, e não só no cartão do Edital."""
+    identificar(client, "auditor", ["auditor"])
+    orientacao = reverse("interface:arquivo-de-configuracao")
+    corpo = client.get(reverse("interface:lista")).content.decode()
+    assert f'href="{orientacao}"' in corpo
+    corpo = client.get(orientacao).content.decode()
+    assert re.search(rf'href="{re.escape(orientacao)}"[^>]*aria-current="page"', corpo)
+
+
 def test_o_zip_da_skill_traz_o_esquema_do_gps(client):
     identificar(client, "bruno", ["elaborador"])
     resposta = client.get(

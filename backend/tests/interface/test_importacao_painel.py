@@ -66,6 +66,23 @@ def test_marcar_volta_a_etapa_com_o_grupo_aberto(client, importado):
     assert "conferido por" in corpo
 
 
+def test_outra_pessoa_ve_a_marca_e_registra_a_propria(client, importado):
+    """FR-8550: o item conferido por uma pessoa continua oferecendo a conferência às outras."""
+    marcar = reverse("interface:importacao-conferir-item", args=[importado.id])
+    identificar(client, "bruno", ["elaborador"])
+    client.post(marcar, {"item": "pendencia:0", "volta": "perfis"})
+
+    identificar(client, "carla", ["elaborador"])
+    corpo = client.get(composicao(importado, "perfis")).content.decode()
+    assert corpo.count("✓ conferido por") == 1
+    assert "Marcar que também conferi" in corpo
+
+    client.post(marcar, {"item": "pendencia:0", "volta": "perfis"})
+    corpo = client.get(composicao(importado, "perfis")).content.decode()
+    assert corpo.count("✓ conferido por") == 2
+    assert "Marcar que também conferi" not in corpo
+
+
 def test_marcar_sem_permissao_404(client, importado):
     identificar(client, "hugo", ["homologador"])
     resposta = client.post(
