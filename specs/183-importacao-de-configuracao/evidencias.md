@@ -115,3 +115,26 @@ Os sete achados menores da mesma revisão, também corrigidos:
 Os seis testes falham contra o código anterior às correções e passam depois delas. Suíte inteira
 depois das nove correções, nas mesmas condições: **22 379 passando e 32 pulados, sem falha**, em
 628s.
+
+## A falha do CI no PR (fatia 2/3) e o SC-2963
+
+No CI, `test_um_arquivo_de_um_mib_confere_em_menos_de_cinco_segundos` mediu 6,5s e falhou. A
+`main` não tinha andado (`7dafe92f`, a mesma base da branch); a falha era só do teste de tempo.
+
+Medido numa máquina livre, cinco rodadas da conferência de um arquivo de 1 MiB, com 17 seções de
+~59 KB:
+
+| Parte | Tempo |
+|---|---|
+| A importação: ler, traduzir, gravar no *savepoint* e desfazer | 0,050s a 0,059s |
+| A mesma conferência com as pendências do GPS, como a tela a faz | 1,915s a 1,967s |
+
+O perfil mostra que quase todo o tempo está na validação de publicação (`publicacoes/`) sobre o
+texto das seções, que a composição já roda em qualquer rascunho com esse volume de texto, e não
+na importação. **O SC-2963 é atendido no ambiente de desenvolvimento** (1,9s contra 5s). No runner
+do CI, dividido entre workers, os mesmos 1,9s viraram 6,5s. O teste automático passou a medir só
+a parte da importação, e a medida completa é esta.
+
+**Achado, para registro e não para escopo:** a validação de publicação leva ~1,9s sobre 1 MB de
+texto de seções. Nenhum edital medido na prova passa de 106 KB, mas o custo cresce com o texto,
+e toda página da composição o paga.
