@@ -2257,6 +2257,12 @@ def _reexibir_perfis(perfis, *, edital=None):
             # silêncio. A duplicação passa pelo mesmo caminho, e a cópia nascia sem eles.
             "fatos": perfil.get("declaredFacts") or [],
             "vacancyReversion": (perfil.get("vacancyReversion") or {}).get("kind") or "",
+            # A sequência de convocação (184) como o cartão a desenha: códigos, uma por linha.
+            "convocationSequenceText": forms.texto_da_sequencia(
+                perfil.get("convocationSequence"), perfil.get("competitionModalities") or []
+            ),
+            "convocationSequenceEnd": (perfil.get("convocationSequence") or {}).get("endRule")
+            or "",
             # Os marcos que a cópia ainda não gravada leva (043, R-003, FR-650). Sem esta linha a
             # recusa devolveria a cópia sem eles, e a gravação seguinte a gravaria sem marco nenhum
             # — em silêncio, porque Perfil sem marco só é recusado na publicação.

@@ -829,7 +829,7 @@ components:
         [id, code, name, description, requirements, immediateVacancies, reserveType, reserveLimit,
          locality, duties, workload, compensation, classificationInformation, callInformation,
          competitionModalities, declaredFacts, classificationMilestones, vacancyTable,
-         generalCompetitionModalityId, vacancyReversion, callForm]
+         generalCompetitionModalityId, vacancyReversion, callForm, convocationSequence]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         code: { type: string }
@@ -928,6 +928,15 @@ components:
             régua de competitionModalities: a forma publicada confere que o campo existe e é objeto
             ou nulo, e que kind seja um dos dois declaráveis é conferido à parte, porque a recusa
             tem código próprio — vacancy_reversion_kind_required — em vez de "tipo inválido".
+        convocationSequence:
+          type: [object, 'null']
+          description: >-
+            A sequência de convocação das vagas que surgirem depois da publicação (184, degrau 27):
+            positions, a lista ordenada de identidades de Modalidade com linha no quadro (null é a
+            linha geral), e endRule, RESTART ou END. Obrigatório aqui e opcional no input, como
+            vacancyReversion: **null é a declaração de que o Edital não a publica**, e é a forma que
+            todo conteúdo elevado da versão 26 recebe. A forma de dentro é conferida à parte, com
+            códigos próprios (convocation_sequence_*), que nomeiam a posição recusada.
         callForm:
           type: [string, 'null']
           description: >-

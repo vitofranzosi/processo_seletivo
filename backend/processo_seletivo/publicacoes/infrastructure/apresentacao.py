@@ -785,6 +785,18 @@ def _vagas(composicao, snapshot, plano_, tabelas):
         _paragrafo(composicao, frase, antes=composicao_pdf.ANTES_DE_BLOCO)
     _reserva_de_vagas(composicao, perfis, tabelas)
     _reversao(composicao, perfis, com_vaga)
+    # A sequência de convocação (184), uma frase por sequência, com os códigos quando não é a do
+    # todo — a mesma frase e o mesmo agrupamento do documento.
+    composicao_pdf._frases_consolidadas(
+        composicao,
+        composicao_pdf._frases_por_alcance(
+            [
+                (perfil, composicao_pdf.frase_da_sequencia_de_convocacao(perfil) or None)
+                for perfil in perfis
+            ],
+            perfis,
+        ),
+    )
 
 
 def _celulas_das_listas(perfil, listas):

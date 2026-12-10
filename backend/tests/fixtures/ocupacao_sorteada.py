@@ -69,6 +69,7 @@ def rascunho_sorteado_com_quadro(
     sem_corte=False,
     reserva=None,
     alvo=None,
+    sequencia=None,
 ):
     """O rascunho do certame de cotas, com quadro publicado e reversão opcional.
 
@@ -138,6 +139,10 @@ def rascunho_sorteado_com_quadro(
             from tests.fixtures.snapshot import com_cadastro
 
             com_cadastro(perfil, reserva)
+        if sequencia is not None:
+            # A sequência publicada (184, incremento B), já na forma do conteúdo: identidades de
+            # Modalidade, `None` para a linha geral.
+            perfil["convocationSequence"] = sequencia
     return rascunho
 
 

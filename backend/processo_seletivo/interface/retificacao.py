@@ -2215,6 +2215,9 @@ def _perfil_completo(valores):
         # nasce sem quadro seria, além disso, regra inexequível, que a publicação recusa
         # (016, FR-245, FR-251).
         "vacancyReversion": None,
+        # A sequência de convocação (184): o Perfil que nasce por Retificação não a publica — ela
+        # não nasce por Retificação nesta entrega (FR-8631).
+        "convocationSequence": None,
         # A da versão 15, e é a última por enquanto. `None` diz que este Perfil não declarou como
         # comunica a convocação — e nunca "convoca por publicação": as duas formas da amostra são
         # normais, e escolher uma por omissão decidiria norma no lugar do Edital (019, FR-287).

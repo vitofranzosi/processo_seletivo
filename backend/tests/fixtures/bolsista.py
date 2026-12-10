@@ -15,7 +15,9 @@ from tests.fixtures.sorteio import LISTA_PCD, LISTA_PPI, MARCO
 RECORTES = (None, LISTA_PPI, LISTA_PCD)
 
 
-def montar_bolsista(gestor, api_client, manager_headers, process_payload, *, prefixo="184"):
+def montar_bolsista(
+    gestor, api_client, manager_headers, process_payload, *, prefixo="184", sequencia=None
+):
     from tests.integration.ocupacao.test_concomitancia import habilitar
 
     certame = certame_sorteado_com_quadro(
@@ -32,6 +34,7 @@ def montar_bolsista(gestor, api_client, manager_headers, process_payload, *, pre
         pcd=0,
         alvo=6,
         reserva="UNLIMITED",
+        sequencia=sequencia,
     )
     emitir_cortes(certame, gestor, prefixo)
     habilitar(certame, certame["inscricoes"])

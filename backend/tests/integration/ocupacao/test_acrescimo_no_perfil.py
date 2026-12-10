@@ -793,3 +793,47 @@ class TestAChamadaExterna:
 
         assert recusa.value.code == "chamada_em_outro_recorte"
         assert Convocacao.objects.count() == antes
+
+
+class TestASequenciaPublicada:
+    """FR-8628 e FR-8630: o Edital que publica a sequência dispensa e recusa a transcrição."""
+
+    @pytest.fixture
+    def publicado(self, db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
+        return montar_bolsista(
+            gestor,
+            api_client,
+            manager_headers,
+            process_payload,
+            prefixo="184p",
+            sequencia={"positions": [None, LISTA_PCD, None, LISTA_PPI], "endRule": "RESTART"},
+        )
+
+    def test_a_ocupacao_usa_a_publicada_sem_transcricao(self, publicado, gestor):
+        vigente = sequencia.sequencia_vigente(edital=publicado["edital"], perfil_id=PROFILE_ID)
+        assert vigente.publicada
+        assert vigente.posicoes == ["", LISTA_PCD, "", LISTA_PPI]
+
+        declarado = acrescentar(publicado, gestor, 4, chave="184p-quatro")
+
+        assert declarado["posicoes"] == [1, 2, 3, 4]
+        assert [efetivas(publicado, lista) for lista in RECORTES] == [2, 1, 1]
+        assert AcrescimoDeVagas.objects.filter(sequencia__isnull=False).count() == 0
+
+    def test_a_transcricao_e_recusada(self, publicado, gestor):
+        with pytest.raises(DomainError) as recusa:
+            transcrever(publicado, gestor, "AC", "PPI")
+
+        assert recusa.value.code == nomes.SEQUENCIA_PUBLICADA
+        assert SequenciaDeConvocacao.objects.count() == 0
+
+    def test_o_conteudo_publicado_guarda_as_identidades(self, publicado):
+        from processo_seletivo.publicacoes.application.selectors import effective_version
+
+        conteudo = effective_version(edital_id=publicado["edital"].id).content
+        [perfil_] = [p for p in conteudo["profiles"] if p["id"] == PROFILE_ID]
+
+        assert perfil_["convocationSequence"] == {
+            "positions": [None, LISTA_PCD, None, LISTA_PPI],
+            "endRule": "RESTART",
+        }

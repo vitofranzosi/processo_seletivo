@@ -190,7 +190,12 @@ from uuid import UUID
 # Edital anterior deu ao candidato o vídeo como meio (D-001).
 # O degrau 26 traz a regra de CPF coincidente e a finalidade probatória dos documentos (180).
 # Nulo preserva o acervo: nada é ativado ou reinterpretado por evolução técnica.
-SCHEMA_VERSION = 26
+#
+# **O degrau 27 é a sequência de convocação** (184, FR-8628): `convocationSequence` em cada Perfil,
+# `null` ou `{"positions": [...], "endRule": "RESTART"|"END"}`. O acervo se lê `null` — nenhum
+# Edital anterior a publicou —, e o Perfil que reparte vagas entre modalidades continua atendido
+# pela sequência que a comissão transcreve na ocupação.
+SCHEMA_VERSION = 27
 
 
 def _default(value):

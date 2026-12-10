@@ -598,11 +598,54 @@ def ler_identificacao(dados):
     return {"title": _texto(dados, "title"), "description": _texto(dados, "description")}
 
 
+TOKENS_DA_AMPLA = ("AMPLA", "AC")
+
+
+def sequencia_do_formulario(texto, fim, modalidades, apontada):
+    """A sequência de convocação digitada, na forma publicada (184, FR-8627, UX-1084).
+
+    Uma posição por linha, com o código da Modalidade, como o Edital a escreve; `AMPLA` ou `AC` — e
+    o código da Modalidade apontada como ampla — é a linha geral, `None`. O número antes do código
+    («1ª AC») é aceito e ignorado. **O código desconhecido viaja como foi digitado**: a publicação o
+    recusa nomeando a posição, e descartá-lo aqui publicaria outra sequência, sem aviso.
+    """
+    linhas = [linha for linha in (texto or "").splitlines() if linha.strip()]
+    if not linhas and not (fim or "").strip():
+        return None
+    por_codigo = {
+        str(m.get("code") or "").strip().upper(): str(m.get("id"))
+        for m in modalidades
+        if m.get("id") and str(m.get("code") or "").strip()
+    }
+    apontada = str(apontada or "")
+    posicoes = []
+    for linha in linhas:
+        token = re.sub(r"^\s*\d+\s*[ªº°.)\-–]?\s*", "", linha).strip().upper()
+        identidade = por_codigo.get(token)
+        if token in TOKENS_DA_AMPLA and identidade is None or (apontada and identidade == apontada):
+            posicoes.append(None)
+        else:
+            posicoes.append(identidade or token)
+    return {"positions": posicoes, "endRule": (fim or "").strip() or None}
+
+
+def texto_da_sequencia(sequencia, modalidades):
+    """A sequência gravada de volta em códigos, uma posição por linha, para o cartão."""
+    if not isinstance(sequencia, dict):
+        return ""
+    codigos = {str(m.get("id")): m.get("code") or "" for m in modalidades if m.get("id")}
+    return "\n".join(
+        "AMPLA" if posicao is None else codigos.get(str(posicao), str(posicao))
+        for posicao in sequencia.get("positions") or []
+    )
+
+
 def ler_perfis(dados):
     perfis = []
     for indice in _indices(dados, "perfil"):
         base = f"perfil-{indice}"
         reserva = _texto(dados, f"{base}-reserveType") or "NONE"
+        modalidades_do_perfil = _modalidades(dados, f"modalidade-{indice}")
         perfis.append(
             {
                 "id": _texto(dados, f"{base}-id"),
@@ -643,7 +686,15 @@ def ler_perfis(dados):
                 "compensation": _texto(dados, f"{base}-compensation"),
                 # As linhas de modalidade são indexadas dentro do índice do Perfil, e não
                 # renumeradas: `modalidade-3-…` pertence ao Perfil cujo prefixo é `perfil-3`.
-                "competitionModalities": _modalidades(dados, f"modalidade-{indice}"),
+                "competitionModalities": modalidades_do_perfil,
+                # A sequência de convocação (184), lida em códigos e gravada em identidades. Na
+                # mesma travessia 1 das demais: sem ela, a gravação da etapa seguinte a apagaria.
+                "convocationSequence": sequencia_do_formulario(
+                    dados.get(f"{base}-convocationSequence", ""),
+                    _texto(dados, f"{base}-convocationSequenceEnd"),
+                    modalidades_do_perfil,
+                    _texto(dados, f"{base}-generalCompetitionModalityId"),
+                ),
                 # Pelo mesmo esquema de prefixo composto: `marco-3-…` pertence ao `perfil-3`.
                 "declaredFacts": _fatos(dados, f"fato-{indice}"),
                 "classificationMilestones": _marcos_do_perfil(dados, indice),
@@ -1189,6 +1240,12 @@ def perfis_do_edital(edital):
             # Travessia 3, pela mesma razão: sem isto a espécie gravada não voltaria à tela, e a
             # gravação seguinte a apagaria — `ler_perfis` leria um formulário sem ela.
             "vacancyReversion": perfil.especie_de_reversao,
+            # A sequência de convocação (184), em códigos para a caixa de texto. Travessia 3.
+            "convocationSequenceText": texto_da_sequencia(
+                perfil.sequencia_de_convocacao,
+                [{"id": m.id, "code": m.code} for m in perfil.modalidades.all()],
+            ),
+            "convocationSequenceEnd": (perfil.sequencia_de_convocacao or {}).get("endRule") or "",
             # Travessia 3 de novo, e o defeito que ela evita é o mesmo: declarada a forma e gravado
             # qualquer passo seguinte, o formulário voltaria sem ela e a gravação a apagaria — um
             # Edital publicado sem declarar como convoca, sem que ninguém tenha desfeito nada.
@@ -1418,6 +1475,8 @@ def perfis_persistidos(edital):
             "vacancyReversion": (
                 {"kind": perfil.especie_de_reversao} if perfil.especie_de_reversao else None
             ),
+            # A sequência de convocação (184). Travessia 2: sem ela, gravar outra etapa a apagaria.
+            "convocationSequence": perfil.sequencia_de_convocacao or None,
             # **Travessia 2, e ela vale aqui pela mesma razão.** Sem esta linha, declarar a forma
             # no passo dos Perfis e gravar qualquer etapa seguinte publicaria um Edital que não a
             # declara — e a `019` recusaria convocar nele, sem que nada explicasse por quê.
@@ -1507,6 +1566,7 @@ def _o_que_o_cartao_mostra(perfil):
         # O número do limitado não é do cartão desde a `162`: vem do corte, e o cartão não o mostra.
         None,
         texto((perfil.get("vacancyReversion") or {}).get("kind")),
+        repr(perfil.get("convocationSequence") or None),
         tuple(
             sorted(
                 (

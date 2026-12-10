@@ -472,7 +472,12 @@ def acrescentar_vagas_no_perfil(
                     lote=lote,
                     posicoes=list(posicoes),
                     fato_em=fato_em,
-                    sequencia=previa["sequencia"],
+                    # A publicada não é linha desta tabela: o lote a cita pela versão que leu.
+                    sequencia=(
+                        None
+                        if getattr(previa["sequencia"], "publicada", False)
+                        else previa["sequencia"]
+                    ),
                 )
             )
         motivo = (

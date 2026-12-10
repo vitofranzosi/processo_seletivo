@@ -14,6 +14,8 @@ não se transcreve, e o tratamento é normativo (Retificação do quadro) ou ins
 """
 
 import re
+from dataclasses import dataclass, field
+from datetime import datetime
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.classificacao.domain.universo import por_identidade
@@ -108,12 +110,59 @@ def ler_posicoes(texto, codigos):
 # --- A sequência vigente e o que se consumiu -----------------------------------------------------
 
 
-def sequencia_vigente(*, edital, perfil_id):
-    """A sequência do Perfil que ninguém substituiu, ou `None` (T-001).
+@dataclass(frozen=True)
+class SequenciaPublicada:
+    """A sequência que o próprio Edital publica (184, incremento B, FR-8630).
 
-    *Incremento B*: quando o Edital publicar a sequência, ela vencerá esta (FR-8630), e é aqui que
-    a pergunta muda de resposta.
+    Tem os atributos que a ocupação lê da transcrita, para que a destinação, a prévia e a tela não
+    distingam as duas — a não ser onde a origem importa: a publicada não se substitui nem se
+    transcreve, não declara convocação externa e não leva reversão própria (a do Perfil publicado
+    é a que vale).
     """
+
+    id: str
+    posicoes: list
+    regra_de_fim: str
+    fundamento: str
+    registrado_em: datetime
+    registrado_por: str = ""
+    reversao: str = ""
+    convocacao_externa: bool = False
+    substitui: None = None
+    publicada: bool = True
+    perfil_id: str = field(default="")
+
+
+_FIM_PUBLICADO = {"RESTART": nomes.RECOMECA, "END": nomes.ENCERRA}
+
+
+def sequencia_publicada(*, edital, perfil_id, at=None):
+    """A sequência que a versão vigente do Edital publica para o Perfil, ou `None`."""
+    versao = effective_version(edital_id=edital.id, at=at)
+    declarada = perfil_publicado(versao.content, perfil_id).get("convocationSequence")
+    if not isinstance(declarada, dict) or declarada.get("endRule") not in _FIM_PUBLICADO:
+        return None
+    return SequenciaPublicada(
+        id=f"publicada:{versao.id}",
+        posicoes=[
+            nomes.LINHA_GERAL if p is None else str(p) for p in declarada.get("positions") or []
+        ],
+        regra_de_fim=_FIM_PUBLICADO[declarada["endRule"]],
+        fundamento=f"Publicada no próprio Edital (versão de {versao.valid_from:%d/%m/%Y})",
+        registrado_em=versao.valid_from,
+        perfil_id=str(perfil_id),
+    )
+
+
+def sequencia_vigente(*, edital, perfil_id):
+    """A sequência que vale para o Perfil: a publicada, se houver; senão a transcrita (FR-8630).
+
+    **A publicada vence sempre** — a fonte é uma só (Princípio II). A transcrita é o que a comissão
+    leva ao sistema quando o Edital publicado não a tem.
+    """
+    publicada = sequencia_publicada(edital=edital, perfil_id=perfil_id)
+    if publicada is not None:
+        return publicada
     return (
         SequenciaDeConvocacao.objects.filter(
             edital=edital, perfil_id=perfil_id, substituida_por__isnull=True
@@ -137,7 +186,7 @@ def consumidas_do_perfil(registros):
 
 
 def historia_registrada(sequencia):
-    if sequencia is None:
+    if sequencia is None or getattr(sequencia, "publicada", False):
         return None
     return HistoriaExternaRegistrada.objects.filter(sequencia__in=_cadeia(sequencia)).first()
 
@@ -467,6 +516,13 @@ def conferir_transcricao(
                 campo="reversao",
             )
     vigente = previa["vigente"]
+    if getattr(vigente, "publicada", False):
+        raise DomainError(
+            nomes.SEQUENCIA_PUBLICADA,
+            "O próprio Edital publica a sequência de convocação deste Perfil: ela é a que vale, e "
+            "não se transcreve outra. Mudá-la é ato de Retificação.",
+            409,
+        )
     if vigente is not None and str(substitui_id or "") != str(vigente.id):
         raise DomainError(
             nomes.SEQUENCIA_VIGENTE_EXISTENTE,

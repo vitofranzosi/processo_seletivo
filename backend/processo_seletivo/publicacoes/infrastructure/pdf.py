@@ -3202,6 +3202,45 @@ def _reversao_declarada(composicao, perfil):
         composicao.escrever(frase, antes=4.0, justificar=True)
 
 
+def frase_da_sequencia_de_convocacao(perfil):
+    """A sequência de convocação por extenso (184, FR-8628, UX-1084), ou `""` sem sequência.
+
+    **Fora do quadro, e não abaixo dele**: o Perfil só de cadastro de reserva é justamente o que não
+    imprime quadro (067, ED-12), e é nele que a sequência mais importa. Nunca siglas soltas, nunca
+    percentual: o nome de cada lista, na ordem, e o que acontece depois da última posição.
+    """
+    sequencia = perfil.get("convocationSequence")
+    if not isinstance(sequencia, dict) or not sequencia.get("positions"):
+        return ""
+    nomes = {
+        str(m.get("id")): m.get("name") or m.get("code") or ""
+        for m in perfil.get("competitionModalities") or []
+        if isinstance(m, dict)
+    }
+    posicoes = sequencia["positions"]
+    partes = [
+        f"{numero}ª, {'ampla concorrência' if p is None else nomes.get(str(p), str(p))}"
+        for numero, p in enumerate(posicoes, start=1)
+    ]
+    fim = (
+        f"depois da {len(posicoes)}ª, a sequência recomeça da 1ª"
+        if sequencia.get("endRule") == "RESTART"
+        else f"nenhuma vaga é destinada depois da {len(posicoes)}ª"
+    )
+    return (
+        "As vagas que surgirem depois da publicação deste Edital serão destinadas às listas de "
+        f"concorrência nesta sequência: {'; '.join(partes)}; {fim}."
+    )
+
+
+def _sequencia_de_convocacao_publicada(composicao, perfil):
+    frase = frase_da_sequencia_de_convocacao(perfil)
+    if not frase:
+        return
+    with composicao.bloco():
+        composicao.escrever(frase, antes=4.0, justificar=True)
+
+
 def _forma_de_convocacao_declarada(composicao, perfil):
     """Como este Perfil comunica a convocação (019, D-009, R-007).
 
@@ -3378,6 +3417,7 @@ def _perfis(composicao, snapshot, secao=0, tabelas=None):
     for grupo in plano.modalidades:
         _tabela_de_modalidades(composicao, grupo, len(perfis), tabelas)
     _frases_consolidadas(composicao, plano.convocacoes)
+    _frases_consolidadas(composicao, plano.sequencias)
 
     for ordem, perfil in enumerate(perfis, 1):
         with composicao.bloco(coeso=False):
@@ -3451,6 +3491,7 @@ def _perfil_unico(composicao, snapshot, perfil, secao, tabelas):
         _requisitos(composicao, perfil)
         _fatos_declarados(composicao, perfil)
         _quadro_de_vagas_do_perfil(composicao, perfil, tabelas, False)
+        _sequencia_de_convocacao_publicada(composicao, perfil)
         _forma_de_convocacao_declarada(composicao, perfil)
         _modalidades(composicao, perfil, tabelas, False)
         _marcos(composicao, snapshot, perfil, False)
@@ -3622,6 +3663,8 @@ class PlanoDeConsolidacao:
     reversoes: tuple
     convocacoes: tuple
     metodo_remetido: dict
+    # As sequências de convocação (184): uma frase por sequência, com os códigos dos Perfis.
+    sequencias: tuple = ()
 
     def remissao(self, perfil, materia):
         return self.remissoes.get((id(perfil), materia))
@@ -3695,6 +3738,10 @@ def plano_de_consolidacao(snapshot, secao=0, *, metrica=HELVETICA, redacao=REDAC
         reversoes=_frases_da_reversao(perfis, redacao),
         convocacoes=_frases_da_convocacao(perfis, redacao),
         metodo_remetido=_metodo_remetido(snapshot, perfis, secao, subsecoes, remissoes),
+        sequencias=_frases_por_alcance(
+            [(perfil, frase_da_sequencia_de_convocacao(perfil) or None) for perfil in perfis],
+            perfis,
+        ),
     )
 
 

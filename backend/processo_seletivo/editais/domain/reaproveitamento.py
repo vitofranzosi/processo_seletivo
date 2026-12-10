@@ -154,6 +154,18 @@ def remapear(conteudo, mapa):
         novo_perfil["generalCompetitionModalityId"] = trocar(
             perfil.get("generalCompetitionModalityId"), "generalCompetitionModalityId"
         )
+        # **E a sequência de convocação** (184), pela razão do quadro: cada posição é a identidade
+        # de uma Modalidade, e sem a troca o Edital reaproveitado destinaria vaga a recorte do
+        # Edital anterior. `None` é a linha geral, e atravessa intocado.
+        sequencia = perfil.get("convocationSequence")
+        if isinstance(sequencia, dict):
+            novo_perfil["convocationSequence"] = {
+                **sequencia,
+                "positions": [
+                    trocar(p, "convocationSequence.positions[]")
+                    for p in sequencia.get("positions") or []
+                ],
+            }
         marcos = []
         for marco in perfil.get("classificationMilestones") or []:
             novo_marco = {

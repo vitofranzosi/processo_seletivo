@@ -233,9 +233,32 @@ campos já é o digitado.
       <span class="oculto" id="ajuda-reversao-{{ indice }}">Declarar a reversão exige quadro de
         vagas publicado: sem quantidade por recorte não há o que reverter.</span>
     </p>
+    {% comment %}
+    A sequencia de convocacao (184, FR-8627, UX-1084): a ordem em que as vagas surgidas depois da
+    publicacao se repartem entre as listas, como o Edital a escreve. Codigos das Modalidades deste
+    Perfil, uma posicao por linha; AMPLA e a linha geral. Vazia, o Edital nao a publica, e a
+    comissao podera transcreve-la na ocupacao.
+    {% endcomment %}
+    <p class="campo">
+      <label for="perfil-{{ indice }}-convocationSequence">Sequência de convocação das vagas que surgirem depois da publicação (opcional)</label>
+      <textarea id="perfil-{{ indice }}-convocationSequence"
+                name="perfil-{{ indice }}-convocationSequence" rows="6"
+                aria-describedby="ajuda-sequencia-{{ indice }}">{{ perfil.convocationSequenceText|default:'' }}</textarea>
+      <span class="ajuda" id="ajuda-sequencia-{{ indice }}">Uma posição por linha, com o código da Modalidade, como o Edital a escreve; AMPLA é a ampla concorrência. Só para Perfil com cadastro de reserva.</span>
+    </p>
+    <p class="campo">
+      <label for="perfil-{{ indice }}-convocationSequenceEnd">Depois da última posição</label>
+      <select id="perfil-{{ indice }}-convocationSequenceEnd" name="perfil-{{ indice }}-convocationSequenceEnd">
+        <option value="">— sem sequência —</option>
+        <option value="RESTART" {% if perfil.convocationSequenceEnd == "RESTART" %}selected{% endif %}>Recomeça da primeira</option>
+        <option value="END" {% if perfil.convocationSequenceEnd == "END" %}selected{% endif %}>Encerra</option>
+      </select>
+    </p>
     {% else %}
     <input type="hidden" name="perfil-{{ indice }}-generalCompetitionModalityId" value="{{ perfil.generalCompetitionModalityId|default:'' }}">
     <input type="hidden" name="perfil-{{ indice }}-vacancyReversion" value="{{ perfil.vacancyReversion|default:'' }}">
+    <input type="hidden" name="perfil-{{ indice }}-convocationSequence" value="{{ perfil.convocationSequenceText|default:'' }}">
+    <input type="hidden" name="perfil-{{ indice }}-convocationSequenceEnd" value="{{ perfil.convocationSequenceEnd|default:'' }}">
     {% endif %}
     {% comment %}
     Como este Edital comunica a convocacao (019, D-009).

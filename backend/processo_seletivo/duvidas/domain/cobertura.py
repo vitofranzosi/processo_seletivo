@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 26
+VERSAO_DO_ESQUEMA = 27
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -94,6 +94,12 @@ COBERTURA = {
     "/profiles/*/callForm": ("P-10",),
     "/profiles/*/vacancyReversion": ("P-03",),
     "/profiles/*/vacancyReversion/kind": ("P-03",),
+    # A sequência de convocação (184): regra de execução do cadastro de reserva, que nenhuma das
+    # perguntas do candidato alcança hoje.
+    "/profiles/*/convocationSequence": SEM_PERGUNTA,
+    "/profiles/*/convocationSequence/positions": SEM_PERGUNTA,
+    "/profiles/*/convocationSequence/positions/*": SEM_PERGUNTA,
+    "/profiles/*/convocationSequence/endRule": SEM_PERGUNTA,
     "/profiles/*/vacancyTable/*/id": IDENTIDADE,
     "/profiles/*/vacancyTable/*/modalityId": LOCALIZACAO,
     "/profiles/*/vacancyTable/*/immediateVacancies": ("P-03",),

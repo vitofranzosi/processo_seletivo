@@ -24,7 +24,7 @@ def test_o_degrau_26_preserva_a_ausencia_da_regra_e_da_finalidade():
 
     elevado = elevar(anterior)
 
-    assert SCHEMA_VERSION == 26
+    assert SCHEMA_VERSION >= 26
     assert elevado["coincidentCpfRule"] is None
     assert elevado["documentRequirements"][0]["identityEvidenceKind"] is None
 
