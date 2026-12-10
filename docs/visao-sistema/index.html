@@ -89,7 +89,7 @@
 <nav class="trilha-nav" aria-label="Você está em"></nav>
 <article class="pagina" id="pg-inicio" data-camada="entender" data-titulo="Início">
 <section id="inicio">
-        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
+        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · importação da configuração por arquivo (183) acrescentada em 10/12/2026 contra a <code>main</code> em <code>01abac3c</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -1330,14 +1330,17 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <p>O assistente tem nove passos, e a ordem importa: cada passo oferece escolhas que só existem porque o
       anterior as criou. <span class="rotulo-ui">Avançar ›</span>, <span class="rotulo-ui">‹ Voltar</span> e
       <span class="rotulo-ui">Salvar rascunho</span> <strong>gravam</strong>. Com o Edital vazio, o cartão
-      <em>Este Edital está vazio</em> oferece <span class="rotulo-ui">Partir de um Edital anterior</span>:
+      <em>Como começar este Edital</em> oferece três pontos de partida: compor do zero, no formulário logo abaixo;
+      <span class="rotulo-ui">Partir de um Edital anterior</span>, que
       copia a versão vigente de um Edital publicado ou encerrado — Perfis, cotas, quadro, marcos, cronograma,
-      Etapas, documentos, anexos, texto.</p>
+      Etapas, documentos, anexos, texto —; e, desde a 183, <span class="rotulo-ui">Partir de um arquivo</span>,
+      que importa o que um arquivo de configuração traz do edital em PDF, depois de uma conferência que não
+      grava nada (<a href="#importar-configuracao">ver</a>).</p>
       <div class="aviso aviso-risco"><span class="titulo">Atenção ao reaproveitar</span>
         <p>Não vêm: número, ano, título, descrição e Processo Seletivo. Desde 01/11 vêm também o <strong>teto de inscrições</strong> e o <strong>Requerimento de Matrícula</strong> da origem — ou a ausência deles —, e o aviso permanente pede que você confira se valem para esta oferta. Datas vêm do ano anterior: o Cronograma fica “pendente” até você corrigi-las, e período de inscrições já encerrado impede publicar.</p>
       </div>
       <div class="decisao">
-        <div class="d-decide"><b>Você está decidindo</b>Começar do zero ou da cópia de outro Edital.</div>
+        <div class="d-decide"><b>Você está decidindo</b>Começar do zero, da cópia de outro Edital ou de um arquivo de configuração.</div>
         <div class="d-produz"><b>Isso produzirá</b>Um rascunho — nada é público.</div>
         <div class="d-altera"><b>Depois poderá alterar</b>Tudo, até submeter; inclusive trocar a origem (a tela lista o que será descartado).</div>
         <div class="d-trava"><b>Fica travado</b>Nada ainda.</div>
@@ -1827,6 +1830,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>acrescentar uma Etapa depois de publicar</td><td class="centro"><span class="m m-nao">—</span></td><td>—</td><td>Não há “acrescentar Etapa” na Retificação.</td></tr>
         <tr><td>Requerimento de Matrícula</td><td class="centro"><span class="m m-parc">◐</span></td><td>Inscrição</td><td>Na inscrição ou na convocação; pedido na convocação, o portal leva a ele pela convocação e pelo acompanhamento (059). Registrar o <em>Aceite</em> antes do envio o fecha.</td></tr>
         <tr><td>reaproveitar um Edital anterior</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um Edital anterior</td><td>Não copia teto nem Requerimento.</td></tr>
+        <tr><td>partir de um arquivo com o que o edital em PDF diz</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um arquivo</td><td>Só no rascunho vazio; a Classificação fica de fora (183). <a href="#importar-configuracao">Como</a></td></tr>
       </tbody>
     </table></div>
   </section>
@@ -3859,7 +3863,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tbody>
           <tr>
             <td>1</td><td><strong>Identificação</strong></td>
-            <td>Título e descrição. Número, ano e Processo aparecem como fatos fixos. Com o rascunho vazio, oferece <span class="rotulo-ui">Partir de um Edital anterior</span></td>
+            <td>Título e descrição. Número, ano e Processo aparecem como fatos fixos. Com o rascunho vazio, oferece <span class="rotulo-ui">Partir de um Edital anterior</span> e, desde a 183, <span class="rotulo-ui">Partir de um arquivo</span></td>
             <td>—</td>
           </tr>
           <tr>
@@ -4569,10 +4573,12 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         Copiar não é conferir: quem reaproveita confere os dois na etapa Inscrição.
       </p>
     </div>
-    <div class="aviso aviso-nota"><span class="titulo">A primeira oferta de cada família é composta do zero</span>
+    <div class="aviso aviso-nota"><span class="titulo">A primeira oferta de cada família não tem de onde ser reaproveitada</span>
       <p>
         O reaproveitamento exige origem publicada, e não há carga retroativa de Editais já
-        encerrados (decisão de 25/09). O texto herdado de outro certame continua sendo do outro
+        encerrados (decisão de 25/09). Desde a 183, essa primeira oferta pode
+        <a href="#importar-configuracao">partir de um arquivo de configuração</a> em vez de ser composta do zero.
+        O texto herdado de outro certame continua sendo do outro
         certame até alguém revisá-lo: o aviso diz isso em bloco, e não seção a seção.
       </p>
     </div>
@@ -4580,6 +4586,170 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Tela</dt><dd><code>reaproveitar</code> em <code>interface/views.py</code> · <code>reaproveitar.html</code>, <code>reaproveitar_confirmar.html</code></dd>
       <dt>Ato</dt><dd><code>editais/application/reaproveitamento.py</code> (<code>ORIGENS_ELEGIVEIS</code>, <code>reaproveitar_edital</code>)</dd>
       <dt>Remapeamento e exclusões</dt><dd><code>editais/domain/reaproveitamento.py</code> (<code>remapear</code>, <code>payload_do_conteudo</code>)</dd>
+    </dl></div></details>
+  </section>
+
+  <!-- ============================================================ IMPORTAR CONFIGURAÇÃO -->
+  <section id="importar-configuracao">
+    <h2>Partir de um arquivo de configuração <span class="selo selo-impl">Implementado</span></h2>
+    <p class="miudo">Spec 183, mergeada em 10/12/2026 (#593, merge <code>01abac3c</code>). Sem migration, e sem componente de IA no GPS.</p>
+    <p>
+      A primeira oferta de cada família não tem Edital anterior de onde partir, e a maior parte do
+      trabalho de compô-la é digitar o que o edital em PDF já diz. Desde a 183, o Elaborador pode
+      partir de um <strong>arquivo de configuração</strong>: um arquivo no formato
+      <code>gps.edital.configuracao/1</code> com o que o edital diz — Perfis, Modalidades, quadro de
+      vagas, cronograma, Etapas, barema, documentos exigidos, o texto das seções e o limite de
+      inscrições —, cada objeto com a página e o trecho do edital de onde veio. Quem escreve o arquivo
+      não importa ao GPS: a <em>skill</em> oficial numa ferramenta de IA, outro sistema, uma pessoa.
+      Como no reaproveitamento, o arquivo é <strong>ponto de partida, e não forma nova de compor</strong>:
+      completar, revisar, submeter, homologar e publicar continuam os de sempre.
+    </p>
+    <ol class="fluxo">
+      <li class="etapa">Identificação<small>rascunho vazio</small></li>
+      <li class="ato">Partir de um arquivo<small>escolher o .json</small></li>
+      <li class="etapa">Conferir a importação<small>nada é gravado</small></li>
+      <li class="ato">Importar para o rascunho<small>confirmação vinculada</small></li>
+      <li class="etapa">Compor o que falta<small>painel “Da importação”</small></li>
+    </ol>
+
+    <h3 id="importar-pontos-de-partida">Três pontos de partida na Identificação</h3>
+    <p>
+      Com o rascunho vazio, a etapa Identificação mostra o cartão <span class="rotulo-ui">Como começar este Edital</span>,
+      que substituiu o <em>Este Edital está vazio</em> da 023: <strong>Compor do zero</strong>, no formulário logo abaixo;
+      <span class="rotulo-ui">Partir de um Edital anterior</span>, o reaproveitamento de sempre; e
+      <span class="rotulo-ui">Partir de um arquivo</span>, com o link <span class="rotulo-ui">Como obter o arquivo</span>.
+      Nenhuma etapa nova: compor do zero é seguir no formulário. O cartão aparece nas mesmas condições
+      do reaproveitamento — quem elabora (<code>edital:elaborar</code>), Edital em elaboração, Processo
+      que aceita mudanças e rascunho vazio pela mesma definição (<code>rascunho_vazio</code>). Fora
+      delas, as rotas da importação respondem 404, como as demais da composição.
+    </p>
+    <p>
+      A tela <span class="rotulo-ui">Partir de um arquivo de configuração</span> diz o que o arquivo traz,
+      o limite (<strong>1 MiB</strong>, e <strong>32 níveis</strong> de aninhamento, medidos antes de
+      interpretar) e que <em>“Nada é gravado até você confirmar”</em>; o botão é
+      <span class="rotulo-ui">Conferir o arquivo</span>. O arquivo <strong>não é guardado</strong>: a
+      trilha fica com o resumo criptográfico dele, o nome, a versão do formato e o produtor declarado.
+    </p>
+
+    <h3 id="importar-conferencia">A conferência não grava nada</h3>
+    <p>
+      <span class="rotulo-ui">Conferir a importação</span> executa a importação inteira, lê as pendências
+      que o GPS calcularia sobre o rascunho resultante e <strong>desfaz tudo</strong>: nenhuma linha,
+      nenhum registro de trilha, nenhuma revisão nova. A tela começa pela situação, em texto —
+      <em>“Pronto para importar.”</em>, <em>“Faltam N decisões para importar.”</em> ou
+      <em>“Este arquivo não pode ser importado.”</em> —, e segue com a ficha do arquivo (o formato, o
+      produtor <em>“declarado no arquivo”</em>, o Edital de origem e o de destino), os avisos de
+      divergência — o arquivo de outro número ou ano (<em>“A identificação deste Edital não muda.”</em>;
+      o título não é comparado, embora a FR-8525 o nomeie) e as contagens que o próprio edital anuncia
+      e o arquivo não traz —, e os grupos,
+      recolhidos salvo os impedimentos e as decisões:
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Grupo</th><th>O que lista</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rotulo-ui">O que impede a importação</span></td><td>A recusa, do arquivo inteiro: formato que não confere, referência quebrada ou repetida, chave repetida, versão maior diferente, quantidade de vagas incerta, ou regra do domínio (um Evento que termina antes de começar, um barema que não fecha). Cada problema nomeia o objeto pela referência do arquivo e pelo nome legível. Sem botão de importar, só <span class="rotulo-ui">Escolher outro arquivo</span></td></tr>
+        <tr><td><span class="rotulo-ui">O que entra no rascunho</span></td><td>As quantidades por componente, com a lista recolhida</td></tr>
+        <tr><td><span class="rotulo-ui">Decisões</span></td><td>O que o edital não diz e o domínio exige (adiante)</td></tr>
+        <tr><td><span class="rotulo-ui">Não entra</span></td><td>O objeto que o formato não representa com fidelidade — documento com condição que o domínio não admite, Regra Normativa sem percentual seguro, barema com pontuação incerta — ou que a pessoa decidiu não importar. Nunca vira obrigatório para todos, nem “sem percentual”</td></tr>
+        <tr><td><span class="rotulo-ui">Calculado pelo GPS</span></td><td>As quatro derivações, e só elas: o código de Perfil e o tipo de Evento ausentes, a chave do documento e a retirada da numeração digitada no começo dos parágrafos — a mesma que o domínio recusa na publicação, e nenhum outro número</td></tr>
+        <tr><td><span class="rotulo-ui">Escrito por quem fez o arquivo</span></td><td>As pendências da extração: divergência na fonte, regra que não cabe, ambiguidade, tema fora do escopo, com a página</td></tr>
+        <tr><td><span class="rotulo-ui">O que ainda faltará compor</span></td><td>As pendências que o GPS calcula sobre o resultado, por etapa (por exemplo, Perfil sem marco). Dizem o que fazer depois e <strong>não impedem a importação</strong></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="importar-decisoes">O que o edital não diz é decidido por uma pessoa</h3>
+    <p>
+      Quando o domínio exige um valor que o arquivo declara ausente ou incerto, o GPS pede a decisão, e
+      <strong>nunca completa com um padrão</strong>. São quatro grupos, cada caso com o trecho e a
+      página do edital ao lado; o botão <span class="rotulo-ui">Importar para o rascunho</span> só
+      aparece com todos respondidos, e <span class="rotulo-ui">Aplicar as decisões e conferir de novo</span>
+      refaz a conferência.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Decisão</th><th>Como se responde</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rotulo-ui">Horas que o edital não diz</span></td><td>A hora de cada início e término. Os atalhos <span class="rotulo-ui">Mesma hora para todos os inícios sem resposta</span> e o dos términos preenchem só o que está sem resposta. <span class="rotulo-ui">Não importar este Evento</span> deixa o Evento de fora, para cadastrá-lo depois. A tela avisa que <em>“Estas horas entram no Edital como se você as digitasse no Cronograma”</em>: saem no documento publicado, e o período de inscrições abre e fecha por elas</td></tr>
+        <tr><td><span class="rotulo-ui">Cadastro de reserva que o edital não declara</span></td><td><em>Não há cadastro de reserva</em>, <em>Limitado</em> ou <em>Ilimitado</em>, por Perfil ou pelo atalho <span class="rotulo-ui">Para todos sem resposta</span>. O GPS não supõe que não há</td></tr>
+        <tr><td><span class="rotulo-ui">Etapas: o que o edital não declara</span></td><td><em>Como a Etapa é concluída</em> (com pontuação, ou com decisão, sem nota), <em>É eliminatória?</em> e <em>É classificatória?</em></td></tr>
+        <tr><td><span class="rotulo-ui">Data da norma da reserva</span></td><td>A data do fundamento da Regra Normativa. Pode ficar em branco: a regra fica de fora e se informa na etapa Perfis</td></tr>
+      </tbody>
+    </table></div>
+    <p>A hora decidida é <strong>norma do Edital</strong>, como a digitada no Cronograma, e a trilha da importação a registra como decisão humana, com a origem no edital.</p>
+
+    <h3 id="importar-confirmacao">A confirmação vale para o que foi conferido</h3>
+    <p>
+      <span class="rotulo-ui">Importar para o rascunho</span> não confia na conferência. O conteúdo
+      conferido volta com uma assinatura do servidor sobre ele, as decisões, o Edital, a revisão do
+      rascunho e a pessoa — o vínculo vale <strong>duas horas</strong> e não serve a outro conteúdo —,
+      e a confirmação refaz todas as validações: permissão, escopo, estado, revisão, rascunho vazio,
+      formato, tradução e domínio. Nada se guarda entre os dois passos.
+    </p>
+    <ul>
+      <li><strong>Expirou, ou o rascunho mudou de revisão:</strong> o GPS confere de novo e diz <em>“A conferência expirou.”</em> ou <em>“O rascunho mudou desde a conferência.”</em>, seguido de <em>“Conferimos o arquivo de novo: veja se está tudo como esperava.”</em></li>
+      <li><strong>Alguém gravou uma etapa no meio:</strong> <em>“A importação não foi feita”</em> — <em>“Este rascunho já tem conteúdo.”</em> A importação só parte de rascunho vazio; substituir ou mesclar um rascunho preenchido fica fora.</li>
+      <li><strong>Clique duplo:</strong> o segundo termina onde o primeiro terminou — um Edital, uma importação na trilha.</li>
+    </ul>
+    <p>
+      A gravação usa só os comandos que a composição já usa — a substituição do rascunho
+      (<code>replace_draft</code>) e o limite de inscrições —, numa transação: falha em qualquer ponto
+      desfaz tudo. Nada é publicado, submetido, homologado ou enviado. A pessoa volta à Identificação
+      com <em>“Configuração importada: N Perfis, N Eventos, N Etapas, N documentos e N seções. Confira
+      cada etapa; o que ficou para você está no painel Da importação.”</em>
+    </p>
+
+    <h3 id="painel-da-importacao">O painel “Da importação”, em toda etapa</h3>
+    <p>
+      Enquanto o Edital não é publicado — em elaboração, em revisão ou homologado —, toda etapa da
+      composição mostra a quem lê o rascunho (<code>edital:elaborar</code>, <code>edital:submeter</code>
+      ou <code>edital:homologar</code>) o painel <span class="rotulo-ui">Da importação</span>, com o nome
+      do arquivo, a data e quantos itens faltam conferir. Ele abre expandido na página que segue a
+      importação e recolhido nas outras, e lê só o evento da trilha — a fonte do Edital continua sendo o
+      rascunho. Cinco grupos, separados das pendências que o GPS calcula:
+      <span class="rotulo-ui">Escrito por quem fez o arquivo</span>, <span class="rotulo-ui">Não entrou</span>,
+      <span class="rotulo-ui">Decidido na importação</span>, <span class="rotulo-ui">Calculado pelo GPS</span>
+      e <span class="rotulo-ui">Onde está no edital</span>.
+    </p>
+    <ul>
+      <li><strong>A origem é por identidade.</strong> Um Perfil importado e depois removido aparece como <em>“removido depois da importação”</em>; o valor alterado depois não se distingue, e o painel avisa que <em>“o valor pode ter mudado depois”</em>.</li>
+      <li><strong>“Conferido por”.</strong> Nas pendências da extração e nos não importados, quem elabora, com o Edital em elaboração, tem <span class="rotulo-ui">Marcar como conferido</span>. A marca vira <em>“✓ conferido por</em> fulano <em>em</em> data<em>”</em>, grava o evento <em>“Item da importação conferido”</em> na trilha e <strong>não se desfaz</strong> nesta entrega. A marca é uma só por item: marcado, o botão some para todos, e um segundo pedido devolve a primeira marca — a clarificação da spec previa que outra pessoa pudesse registrar a própria conferência, e o código não faz isso. Sem permissão de elaborar, o painel é só leitura.</li>
+      <li><strong>Depois da publicação</strong> o painel some da composição; a trilha continua dizendo que o Edital partiu de um arquivo (<em>“Importação de arquivo de configuração”</em>), como diz o reaproveitamento.</li>
+    </ul>
+
+    <h3 id="arquivo-de-configuracao">A página “Arquivo de configuração do Edital”</h3>
+    <p>
+      Em <code>/gestao/arquivo-de-configuracao/</code>, aberta a toda identidade da gestão porque não
+      mostra dado de Edital nenhum, em linguagem de quem compõe: <em>O que é</em>, <em>Como obter o
+      arquivo com a skill do GPS</em> (baixar, abrir na ferramenta de IA que a pessoa usa, anexar o PDF,
+      salvar a resposta como <code>.json</code>), o caminho sem IA, <em>Como importar</em>, <em>Se der
+      erro</em> e <em>Limites</em> — a ferramenta pode errar, PDF digitalizado é lido como imagem, a
+      Classificação não entra, e há regras que não cabem no GPS. Em <em>Para baixar</em>, uma lista
+      literal, e o que não está nela responde 404:
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>Arquivo</th><th>O que é</th></tr></thead>
+      <tbody>
+        <tr><td><code>skill-gps-edital.zip</code></td><td>A <em>skill</em> oficial, versão 1.0.0: o núcleo de instruções, independente de fornecedor (<code>NUCLEO.md</code>), o esquema, os exemplos válidos e inválidos, a tabela de ambiguidades e uma embalagem de referência (<code>SKILL.md</code>) gerada do núcleo. O zip é montado da mesma pasta que o GPS usa, no momento do download, e é o mesmo byte a byte</td></tr>
+        <tr><td><code>esquema-gps-edital-1.json</code></td><td>O formato, em JSON Schema — o mesmo arquivo com que o GPS valida</td></tr>
+        <tr><td><code>exemplo-gps-edital-1.json</code></td><td>Um exemplo completo e fictício</td></tr>
+      </tbody>
+    </table></div>
+    <p>A suíte confere os exemplos válidos e inválidos da <em>skill</em> contra o esquema, a tradução e o domínio, para que nada disso diverja. Chega-se à página pelo cartão da Identificação e pela tela de importar; <strong>ela não tem entrada na barra nem nesta Visão do Sistema</strong>, embora a FR-8555 a ponha <em>“na Documentação da gestão”</em> (ver <a href="#evolucoes-higiene">Divergências</a>).</p>
+
+    <h3 id="importar-fora">O que fica de fora, e o que não foi validado</h3>
+    <ul>
+      <li><strong>Fora do escopo:</strong> a Classificação inteira (marcos, corte, sorteio, desempate, reversão, convocação), comissões, agenda e anexos — chegam como pendências, para compor nas etapas; importar para Edital publicado ou por Retificação; substituir ou mesclar rascunho preenchido; exportação; leitura de PDF ou OCR no GPS; integração com provedor de IA; e carga de Edital histórico, que continua recusada.</li>
+      <li><strong>Limites do domínio, registrados e não resolvidos:</strong> os achados <strong>A-1 a A-6</strong>, em <code>doc/achados-importacao-estruturada-2026-12-10.md</code> — o Evento sem hora declarada, a condição de documento na inscrição, a data obrigatória da norma, os critérios mutuamente exclusivos no barema, a reserva por ordem de chamada e a informação não declarada sem representação. São decisão do responsável pelo produto; a importação os contorna pelas decisões e pelos não importados, e nenhum virou funcionalidade.</li>
+      <li><strong>SC-2968, a sessão cronometrada com a equipe, não aconteceu.</strong> Sem ela, a redução de esforço frente a compor à mão continua estimada; os números da prova de conceito são de interações do agente, e não de tempo humano. O roteiro é o Roteiro 7 do <code>quickstart.md</code> da spec.</li>
+      <li><strong>SC-2967, a pessoa não técnica, não foi validada.</strong> Ninguém da equipe seguiu a orientação até a conferência de um arquivo; a página e o pacote foram conferidos só pelo agente. A <em>skill</em> final também não foi rodada contra um modelo de linguagem real depois da prova de conceito.</li>
+      <li><strong>O tempo da conferência.</strong> Num arquivo de 1 MiB ela leva ~1,9s no desenvolvimento (SC-2963, menos de 5s), quase todo na validação de publicação sobre o texto das seções, que a composição já paga em qualquer rascunho desse tamanho; a importação em si, ~0,05s. No CI os mesmos 1,9s deram 6,5s, e o teste automático passou a medir só a parte da importação.</li>
+    </ul>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>Telas</dt><dd><code>interface/importacao.py</code> · <code>importar.html</code>, <code>importar_conferencia.html</code>, <code>importar_conflito.html</code>, <code>arquivo_de_configuracao.html</code> · a folha <code>interface/telas/importacao.css</code></dd>
+      <dt>O cartão e o painel</dt><dd><code>compor_identificacao.html</code> (<code>pode_importar</code>) · <code>compor_base.html</code> · <code>_painel_da_importacao.html</code>, <code>_marca_da_importacao.html</code> · <code>_contexto_da_importacao</code> em <code>interface/views.py</code></dd>
+      <dt>O ato e a conferência</dt><dd><code>editais/application/importacao.py</code> (<code>IMPORTAR_CONFIGURACAO</code>, <code>CONFERIR_IMPORTACAO</code>)</dd>
+      <dt>Leitura e tradução</dt><dd><code>editais/importacao/leitura.py</code> · <code>traducao.py</code> · <code>pacote.py</code> · <code>recursos/</code> (esquema, núcleo, exemplos)</dd>
+      <dt>Limites</dt><dd><code>EDITAL_IMPORTACAO_LIMITE_BYTES</code>, <code>EDITAL_IMPORTACAO_PROFUNDIDADE</code> e <code>EDITAL_IMPORTACAO_VALIDADE_S</code> em <code>config/settings/base.py</code></dd>
+      <dt>Especificação</dt><dd><code>specs/183-importacao-de-configuracao/</code> (<code>spec.md</code>, <code>ui.md</code>, <code>evidencias.md</code>) · <code>doc/auditoria-importacao-estruturada-2026-12-10.md</code> · <code>doc/poc-importacao-estruturada-2026-12-10.md</code></dd>
     </dl></div></details>
   </section>
 
@@ -13772,6 +13942,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#retificacao-em-curso">Editar a Retificação devolvida no mesmo registro</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela tela, em elaboração, com a conferência e a trilha (103). Reapontar para a versão vigente continua só pela API.</td></tr>
 <tr data-marca="impl"><td><a href="#retificacao-em-curso">Retificação em curso na página do Edital e na Lista, com quem age a seguir</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Sem permissão, estado nem fila nova; jornada com pessoas (SC-978) pendente (103).</td></tr>
 <tr data-marca="parc"><td><a href="#reaproveitar">Criar a partir de Edital anterior</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Não copia teto nem Requerimento, e não avisa.</td></tr>
+<tr data-marca="impl"><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Conferência sem gravar, decisões humanas e painel “Da importação” (183). Sem validação com a equipe (SC-2967, SC-2968).</td></tr>
 <tr data-marca="impl"><td><a href="#composicao">Seções de texto de catálogo fixo</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>22 seções desde a spec 054, sem redação padrão; a vazia não sai. Quem elabora não acrescenta seção.</td></tr>
 <tr data-marca="impl"><td><a href="#publicacao">Fecho do ato: local, data e autoridade</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O local vem da Unidade, e a autoridade, do registro da unidade (060).</td></tr>
 <tr data-marca="impl"><td><a href="#retificacao">Documento consolidado da Retificação com data</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>“Versão consolidada”, com a data original e a de cada Retificação.</td></tr>
@@ -14131,6 +14302,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">Um titular desiste; a apuração passa a dizer “a ocupar 1” sem ninguém apurar à mão.</dd>
   <dd class="rel"><a href="#g-apuracao">Apuração de ocupação</a> · <a href="#g-desfecho">Desfecho da convocação</a></dd>
   <dd class="mais"><a href="#convocacao">Saiba mais →</a></dd>
+  <dt id="g-arquivo-de-configuracao" data-letra="A">Arquivo de configuração</dt>
+  <dd class="def">Arquivo no formato <code>gps.edital.configuracao/1</code> com o que um edital diz — Perfis, vagas, cronograma, Etapas, barema, documentos e texto —, cada objeto com a página de origem. Serve de ponto de partida de um Edital vazio; o GPS o confere sem gravar e pede à pessoa o que o edital não decide. Não é guardado.</dd>
+  <dd class="ex">A skill do GPS lê o PDF do Edital 28/2026 numa ferramenta de IA e produz o arquivo; o Elaborador o importa no Edital 29/2027 e decide as horas que o PDF não diz.</dd>
+  <dd class="rel"><a href="#reaproveitar">Criar a partir de um Edital anterior</a></dd>
+  <dd class="mais"><a href="#importar-configuracao">Saiba mais →</a></dd>
   <dt id="g-arredondamento-reserva" data-letra="A">Arredondamento da reserva</dt>
   <dd class="def">Declaração da cota que decide a sugestão quando o percentual não dá inteiro: a fração vira vaga, fração de meio ou mais vira vaga, ou a fração é desprezada.</dd>
   <dd class="ex">25% de 7 = 1,75: sugere 2, 2 ou 1, conforme a regra.</dd>
@@ -15266,6 +15442,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Edital NN/AAAA</td><td><code>/gestao/editais/&lt;id&gt;/</code></td><td>quem tem papel no escopo; os destinos mudam com o papel</td></tr>
         <tr><td>Assistente de composição (9 passos: Identificação, Perfis de Vaga, Cronograma, Etapas de Avaliação, Classificação, Inscrição, Anexos, Conteúdo, Revisão)</td><td><code>/gestao/editais/&lt;id&gt;/compor/&lt;passo&gt;</code></td><td>Elaborador</td></tr>
         <tr><td>Partir de um Edital anterior</td><td><code>/gestao/editais/&lt;id&gt;/reaproveitar</code></td><td>Elaborador, com o rascunho vazio</td></tr>
+        <tr><td>Partir de um arquivo de configuração · Conferir a importação · Marcar como conferido</td><td><code>/gestao/editais/&lt;id&gt;/importar</code> · <code>…/importar/confirmar</code> · <code>…/importacao/conferir-item</code></td><td>Elaborador (<code>edital:elaborar</code>); importar só com o rascunho vazio</td></tr>
+        <tr><td>Arquivo de configuração do Edital, e os três downloads</td><td><code>/gestao/arquivo-de-configuracao/</code> · <code>…/&lt;arquivo&gt;</code></td><td>toda identidade da gestão</td></tr>
         <tr><td>Prévia do Edital e do documento</td><td><code>/gestao/editais/&lt;id&gt;/previa</code> · <code>…/previa/documento</code></td><td>quem elabora ou decide o rito</td></tr>
         <tr><td>Submeter · Homologar · Devolver · Revogar homologação · Publicar · Encerrar · Cancelar</td><td><code>/gestao/editais/&lt;id&gt;/atos/&lt;ato&gt;</code></td><td>Elaborador, Homologador, Publicador ou Gestor, conforme o ato</td></tr>
         <tr><td>Retificar Edital</td><td><code>/gestao/editais/&lt;id&gt;/retificar</code></td><td>Elaborador (<code>retificacao:elaborar</code>)</td></tr>
@@ -15680,6 +15858,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <li>A spec 046 lista um consumidor do Resultado que o código torna inalcançável (FR-746: a habilitação do método comum, que <code>validate_common_draw_method</code> recusa).</li>
       <li>Os rótulos da Retificação têm três grafias (gestão, portal, prévia do <span class="rotulo-ui">Aplicar a todos</span>), sem guardião que as compare: não reli as três telas hoje.</li>
       <li>Uma falha intermitente na suíte (<code>no_effective_version</code> ao preparar um caso de <code>test_documento.py</code>), vista uma vez em 29/09, sem causa confirmada e sem novo registro.</li>
+      <li><strong>A 183 diz mais do que o código em três pontos</strong> (conferidos em 10/12 na <code>main</code> em <code>01abac3c</code>): a FR-8555 põe a página <a href="#arquivo-de-configuracao">Arquivo de configuração do Edital</a> <em>“na Documentação da gestão”</em>, e ela não tem entrada na barra nem nesta Visão — chega-se pelo cartão da Identificação e pela tela de importar; a FR-8525 manda comparar número, ano e título com o Edital de destino, e o código compara número e ano; e a clarificação da FR-8550 admite que outra pessoa registre a própria conferência de um item já marcado, e o código devolve a primeira marca e esconde o botão.</li>
     </ul>
 
     <h3 id="evolucoes-nao-fazer">O que o repositório registra que <em>não</em> se deve fazer</h3>
@@ -15805,6 +15984,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>10/12/2026</td><td><code>main</code> em <code>01abac3c</code>, spec 183 (#593)</td><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a>: os três pontos de partida da Identificação, a conferência que não grava, as decisões humanas (hora de Evento, cadastro de reserva, caráter e forma da Etapa, data do fundamento), a confirmação vinculada, o painel <em>Da importação</em> com a marca “conferido por” e a página <em>Arquivo de configuração do Edital</em>; o que fica de fora, os achados A-1 a A-6 como registro, e as validações SC-2967 e SC-2968 não feitas. O tutorial, as tabelas da Identificação, de configuração e de rotas, o catálogo e o glossário passaram a citar o terceiro ponto de partida; três divergências entre a spec e o código ficaram em <a href="#evolucoes-higiene">Divergências</a>. Maturidade não recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>02/12/2026</td><td>Feature 182 na branch <code>feat/182-cpf-coincidente-comissao</code>, em <code>cb91357c</code></td><td>O <a href="#pg-coincidencias-cpf">tratamento institucional das coincidências de CPF</a>: finalidade, abertura do caso, documentos, consulta manual, manifestações, decisão e revisão append-only, efeitos, gates, visão do candidato e avisos. Os cenários S1 a S6 e os gates foram percorridos localmente; a funcionalidade não foi publicada em produção. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>20/09/2026</td><td>specs 001–038</td><td>Primeira reconstrução do produto a partir do código.</td></tr>
           <tr><td>29/09/2026</td><td><code>main</code> em <code>3a53b23</code>, specs 001–053</td><td>Reauditoria contra o código; três camadas (entender, operar, consultar); tutorial, catálogo de capacidades, “o que consigo configurar”, impacto de mudanças, receitas, sorteio, Perfis e reservas em profundidade; lacunas revistas uma a uma. Registro em <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>.</td></tr>
@@ -15842,6 +16022,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
+        <li>A atualização de 10/12 (183) foi feita por leitura direta da spec, do <code>ui.md</code>, do <code>evidencias.md</code> e do código da <code>main</code> em <code>01abac3c</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> e as mensagens, de <code>interface/importacao.py</code> e <code>editais/importacao/traducao.py</code>. Nenhuma tela foi percorrida aqui — o percurso no navegador é o das capturas em <code>specs/183-importacao-de-configuracao/evidencias/</code> —, a suíte inteira não rodou, e os números de <a href="#maturidade">Maturidade</a> não foram recontados. Rodou o guardião da página servida, <code>tests/interface/test_documentacao_do_sistema.py</code>, contra PostgreSQL.</li>
         <li>A atualização da feature 182 foi feita sobre a branch <code>feat/182-cpf-coincidente-comissao</code> em <code>cb91357c</code> e incluiu o percurso guiado local dos cenários S1 a S6 e dos gates em 02/12/2026. Não houve implantação em produção. A política institucional de retenção e expurgo, inclusive o alcance sobre cópias externas e backups, permanece pendente; a documentação não promete apagamento que o sistema não controla.</li>
         <li>Não validei o <strong>sistema de destino do Registro Acadêmico</strong> — ele não está disponível aqui. O que o sistema produz está descrito; o que acontece depois da importação, não.</li>
         <li>A revisão de 10/10 também foi feita por leitura do código e das specs, sem rodar a suíte nem percorrer o produto; o número da suíte é o do <code>AGENTS.md</code>, medido em 09/10.</li>
@@ -15923,7 +16104,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   (<code>745f115f</code>), as 093 a 097 em 21/10/2026 (<code>e869d7a2</code>), as 098 a 104 em 30/10/2026
   (<code>62824816</code>), as 105 a 113 em 02/11/2026 (<code>4dbc5872</code>), as 114 a 119 em 04/11/2026
   (<code>a3e23b1f</code>), a 120 a 122, com as seis famílias que faltavam da 119, em 05/11/2026
-  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. Onde documentação e código
+  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. A importação da configuração por arquivo (183) foi acrescentada em 10/12/2026 (<code>01abac3c</code>). Onde documentação e código
   divergem, o comportamento observável no código foi tratado como estado atual, e a divergência foi
   registrada em <a href="#achados">Auditoria de consistência</a>. Os registros das revisões estão em
   <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>, <code>CHANGELOG-2026-10.md</code>, <code>CHANGELOG-2026-11.md</code> e <code>CHANGELOG-2026-12.md</code>.</p>
