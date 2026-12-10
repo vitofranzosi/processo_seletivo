@@ -154,28 +154,48 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None):
     # Etapa não tem — foi o que a primeira redação fazia, e o teste de orçamento a reprovou.
     faixas = faixas_que_governam(edital, etapa_id, conteudo=conteudo)
     casos, proprio = _casos_da_progressao(edital, etapa_id, vigentes, conteudo)
-    linhas = list(
-        Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA)
-        .annotate(
-            na_faixa=ExpressionWrapper(
-                _dentro_da_faixa(
-                    faixas,
-                    OuterRef("pk"),
-                    OuterRef("profile_id"),
-                    OuterRef("modality_id"),
-                    _que_retiram(vigentes, etapa_id),
-                ),
-                output_field=BooleanField(),
-            ),
-            # **A segunda anotação sai de graça na mesma consulta**, e é ela que evita a pergunta
-            # "existe corte?" custar um round-trip só para decidir se vale conferir a obsolescência.
-            ha_corte=ExpressionWrapper(
-                Exists(_do_recorte(faixas, OuterRef("profile_id"), OuterRef("modality_id"))),
-                output_field=BooleanField(),
-            ),
+    efetivas_de_cpf = None
+    if conteudo.get("coincidentCpfRule") is not None:
+        from django.utils import timezone
+
+        from processo_seletivo.coincidencias.application.divergencias import RESULTADO
+        from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+        afericao_de_cpf, _ = aferir_e_exigir(
+            edital=edital,
+            instante=timezone.now(),
+            operacao="determinar a participação na Etapa",
+            cadeia=RESULTADO,
+            corrige_cadeia=True,
         )
-        .values_list("id", "na_faixa", "ha_corte", "modality_id")
-    )
+        efetivas_de_cpf = set(afericao_de_cpf.inscricoes_efetivas)
+    linhas = [
+        linha
+        for linha in (
+            Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA)
+            .annotate(
+                na_faixa=ExpressionWrapper(
+                    _dentro_da_faixa(
+                        faixas,
+                        OuterRef("pk"),
+                        OuterRef("profile_id"),
+                        OuterRef("modality_id"),
+                        _que_retiram(vigentes, etapa_id),
+                    ),
+                    output_field=BooleanField(),
+                ),
+                # **A segunda anotação sai de graça na mesma consulta**, e é ela que evita a
+                # pergunta "existe corte?" custar um round-trip só para decidir se vale conferir
+                # a obsolescência.
+                ha_corte=ExpressionWrapper(
+                    Exists(_do_recorte(faixas, OuterRef("profile_id"), OuterRef("modality_id"))),
+                    output_field=BooleanField(),
+                ),
+            )
+            .values_list("id", "na_faixa", "ha_corte", "modality_id")
+        )
+        if efetivas_de_cpf is None or linha[0] in efetivas_de_cpf
+    ]
     submetidas = {identidade for identidade, _, _, _ in linhas}
     modalidades = {identidade: modalidade for identidade, _, _, modalidade in linhas}
     # **A quarta regra, da 163: o alcance** (FR-6971). Vem da mesma consulta, pela Modalidade que

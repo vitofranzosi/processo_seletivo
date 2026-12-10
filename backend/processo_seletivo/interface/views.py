@@ -18,6 +18,7 @@ from uuid import UUID, uuid4
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -89,6 +90,7 @@ from processo_seletivo.classificacao.application.selectors import (
     historico as historico_da_ordenacao,
 )
 from processo_seletivo.classificacao.domain import faixa
+from processo_seletivo.coincidencias.application import regra as regra_cpf_command
 from processo_seletivo.comissoes.application import alocacao as alocacao_app
 from processo_seletivo.comissoes.application import comissao as comissao_app
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
@@ -206,6 +208,7 @@ from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto_na_retificacao
 from processo_seletivo.interface import avisos as avisos_da_interface
+from processo_seletivo.interface import importacao as importacao_porta
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
@@ -952,6 +955,7 @@ DESTINO_DA_PENDENCIA = {
     # defeito e informaria que não há caminho, que é exatamente o que a `FR-007` proíbe e o que a
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
+    "coincidentCpfRule": ("inscricao", "#inscricao-cpf-coincidente", True),
 }
 
 # Pendência do marco que **não** se resolve no marco. O peso é campo da Etapa, e a Etapa é quem o
@@ -2033,6 +2037,13 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "inscricao" and digitados is not None
                 else edital.requerimento_declaracao
             ),
+            "regra_cpf": (
+                digitados["regra_cpf"]
+                if etapa == "inscricao" and digitados is not None
+                else forms.regra_cpf_para_exibicao(edital)
+                if etapa == "inscricao"
+                else {}
+            ),
             "momentos_do_requerimento": MOMENTOS_DO_REQUERIMENTO,
             # A mesma regra, para o teto (RC-12): recusado, volta o texto digitado — um "0" que
             # sumisse do campo deixaria a pessoa sem saber o que a mensagem recusou.
@@ -2095,8 +2106,46 @@ def compor_etapa(request, edital_id, etapa):
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
             # são da oferta anterior até alguém atualizá-las (023, FR-014).
             "origem_reaproveitada": _origem_reaproveitada(edital),
+            # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
+            # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
+            "pode_importar": (
+                editavel
+                and etapa == CHAVES_ETAPA[0]
+                and rascunho_vazio(edital)
+                and importacao_porta.processo_aceita_mudancas(edital)
+            ),
+            # O painel da importação, enquanto o Edital não é publicado, a quem lê o rascunho
+            # (FR-8547, FR-8551). Uma consulta à trilha, e só para quem pode ler.
+            **_contexto_da_importacao(request, edital, ator, etapa),
         },
     )
+
+
+def _contexto_da_importacao(request, edital, ator, etapa):
+    from processo_seletivo.editais.application.importacao import importacao_do_edital
+    from processo_seletivo.interface.importacao import decisoes_legiveis
+
+    if edital.status not in ANTES_DA_PUBLICACAO or not any(
+        ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO
+    ):
+        return {"importacao": None}
+    importacao = importacao_do_edital(edital)
+    if importacao is None:
+        return {"importacao": None}
+    acabou_de_importar = request.GET.get("salvo") == "importacao"
+    return {
+        "importacao": importacao,
+        "importacao_decisoes": decisoes_legiveis(importacao["decisoes"]),
+        "importacao_concluida": acabou_de_importar,
+        # Aberto na página que segue a importação, e na volta de uma marca; recolhido no resto
+        # (UX-1056). Sem estado guardado: a URL diz de onde a pessoa veio.
+        "painel_aberto": acabou_de_importar or request.GET.get("painel") == "importacao",
+        "pode_marcar_importacao": pode_compor(edital, ator),
+        # Para o botão de quem ainda não conferiu o item, mesmo depois da marca de outra pessoa.
+        "sujeito_atual": ator.subject,
+        "grupo_aberto": request.GET.get("grupo", ""),
+        "etapa_atual": etapa,
+    }
 
 
 @require_http_methods(["GET", "POST"])
@@ -2715,6 +2764,7 @@ def _gesto(request, ator, edital, etapa, pedido, erros):
     )
 
 
+@transaction.atomic
 def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
     """Grava uma seção preservando a outra: replace_draft substitui o rascunho inteiro.
 
@@ -2808,7 +2858,7 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             registro=gesto["registro"], razao=gesto["razao"], **gravacao
         )
     )
-    return gravar(
+    resultado = gravar(
         actor=ator,
         edital_id=edital.id,
         expected_revision=edital.revision,
@@ -2829,6 +2879,25 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         # O rótulo da etapa, como quem elabora a vê no assistente (FR-042).
         area=dict((chave, rotulo) for chave, rotulo, _ in ETAPAS_COMPOSICAO).get(etapa, ""),
     )
+    if etapa == "inscricao":
+        # Depois da recriação do Cronograma, porque a regra referencia os Eventos com `PROTECT`.
+        # A transação desta função torna a etapa um ato só: se a regra for recusada, teto,
+        # requerimento, documentos e Cronograma também voltam ao estado anterior.
+        _recarregar(edital)
+        regra = digitados["regra_cpf"]
+        resultado = regra_cpf_command.atualizar_regra(
+            actor=ator,
+            edital_id=edital.id,
+            expected_revision=edital.revision,
+            ativa=regra["ativa"],
+            evento_de_evidencia_id=regra["evento_evidencia"],
+            evento_de_revisao_id=regra["evento_revisao"],
+            email_institucional=regra["email"],
+            instrucoes=regra["instrucoes"],
+            prazo_de_guarda_dias=regra["retencao_dias"],
+            correlation_id=request.correlation_id,
+        )
+    return resultado
 
 
 def _conferir_pontuacao_por_unidade(etapas):
@@ -5603,11 +5672,15 @@ OPERACOES = {
     # A declaração do Requerimento de Matrícula (029). Sem rótulo, a trilha exibiria o código cru
     # a quem responde *"quando o Edital passou a pedir isto?"*.
     "ALTERAR_REQUERIMENTO": "Alteração do Requerimento de Matrícula",
+    regra_cpf_command.OPERACAO: "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
+    # A importação por arquivo (183) e a marca de item conferido no painel dela.
+    "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
+    "CONFERIR_IMPORTACAO": "Item da importação conferido",
     "ATIVAR": "Ativação do Processo",
     "SUBMETER": "Submissão para revisão",
     "HOMOLOGAR": "Homologação",

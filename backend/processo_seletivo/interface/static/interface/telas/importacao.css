@@ -1,0 +1,37 @@
+/* As telas da importação do Edital por arquivo (183): escolher o arquivo e conferir. Uma coluna, em
+   listas e não em tabelas, para caber a 375 px e com dezenas de Perfis (UX-1054, UX-1057). */
+.importacao-entrada .campo input[type=file]{max-width:100%;}
+.situacao-da-importacao{border-left:4px solid var(--borda);padding:.6rem 1rem;margin:0 0 1rem;
+  background:var(--branco)}
+.situacao-da-importacao.s-pronto{border-left-color:var(--sucesso);background:var(--sucesso-fundo)}
+.situacao-da-importacao.s-decisoes{border-left-color:var(--amarelo);background:var(--amarelo-fundo)}
+.situacao-da-importacao.s-recusado{border-left-color:var(--vermelho);background:var(--branco)}
+.situacao-da-importacao p{margin:0}
+.ficha-do-arquivo{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;margin:0 0 1rem}
+.ficha-do-arquivo div{display:flex;flex-wrap:wrap;gap:.25rem .75rem}
+.ficha-do-arquivo dt{font-weight:600;min-width:9rem}
+.ficha-do-arquivo dd{margin:0;flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+.ajuda-em-linha{font-size:.8125rem;color:var(--texto-fraco)}
+.avisos-da-importacao{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.4rem}
+.impedimentos-da-importacao{border-left:4px solid var(--vermelho);padding:.25rem 1rem;margin:0 0 1rem}
+.impedimentos-da-importacao .onde{font-family:ui-monospace,monospace;font-size:.8125rem;color:var(--texto-fraco);
+  margin-right:.35rem}
+.resumo-da-importacao{margin:.25rem 0}
+.decisoes-da-importacao{margin:1rem 0}
+.grupo-de-decisoes{border:1px solid var(--borda);border-radius:6px;padding:.5rem 1rem;margin:0 0 1rem;min-width:0}
+.decisao-normativa{margin:.25rem 0 .5rem}
+.atalhos-da-importacao{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin:.5rem 0}
+.lista-de-decisoes{list-style:none;margin:.4rem 0 0;padding:0}
+.lista-de-decisoes>li{padding:.5rem 0;border-top:1px solid var(--fundo)}
+.objeto-da-decisao{margin:0 0 .25rem;font-weight:600;overflow-wrap:anywhere}
+.objeto-da-decisao .origem{font-weight:400}
+.campo-da-decisao{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin:.25rem 0}
+.impede{font-weight:700;color:var(--vermelho);margin-right:.25rem}
+.aviso-curto{font-weight:700;color:var(--amarelo);margin-right:.25rem}
+.rodape-da-importacao{border-top:1px solid var(--borda);margin-top:1.5rem;padding-top:1rem}
+@media (max-width:40rem){.ficha-do-arquivo dt{min-width:0;}
+}
+.campo-da-decisao input,.campo-da-decisao select,.atalhos-da-importacao input,.atalhos-da-importacao select{width:auto;
+  max-width:100%;}
+.passos-da-orientacao{padding-left:1.25rem}
+.passos-da-orientacao li{margin:0 0 .4rem}

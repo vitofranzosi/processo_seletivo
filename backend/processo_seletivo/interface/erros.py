@@ -18,6 +18,7 @@ from django.shortcuts import render
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.http import marcar_como_privada
 
 logger = logging.getLogger("processo_seletivo.interface")
 
@@ -54,16 +55,30 @@ class RecusaDoDominioMiddleware:
         )
         if template is None:
             return None
-        return render(
+        contexto = {
+            "titulo": TITULOS.get(exception.status, "Operação recusada"),
+            "detalhe": exception.detail,
+            "codigo": exception.code,
+        }
+        if exception.code == "case_preview_outdated" and request.path.startswith("/gestao/"):
+            contexto.update(
+                {
+                    "ajuda": (
+                        "Nada foi gravado. Reabra o caso como está agora, confira as novas "
+                        "informações e gere outra prévia antes de confirmar."
+                    ),
+                    "reabrir": request.path,
+                }
+            )
+        resposta = render(
             request,
             template,
-            {
-                "titulo": TITULOS.get(exception.status, "Operação recusada"),
-                "detalhe": exception.detail,
-                "codigo": exception.code,
-            },
+            contexto,
             status=exception.status,
         )
+        # Recusa do portal pode conter situação e dado da própria inscrição. Ela segue o mesmo
+        # regime privado da tela que a originou, inclusive quando a exceção ocorreu antes da view.
+        return marcar_como_privada(resposta) if request.path.startswith("/selecoes/") else resposta
 
 
 def _tela_de_origem(request):

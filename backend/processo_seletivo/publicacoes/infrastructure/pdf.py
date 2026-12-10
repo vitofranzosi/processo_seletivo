@@ -5250,6 +5250,44 @@ def teto_de_inscricoes(snapshot, *, redacao=REDACAO_VIGENTE):
     )
 
 
+def regra_de_cpf_coincidente(snapshot):
+    """A regra executada pelo gate, publicada na seção de inscrição (182, FR-8400)."""
+    regra = snapshot.get("coincidentCpfRule")
+    if not isinstance(regra, dict):
+        return []
+    eventos = {
+        evento.get("id"): evento
+        for evento in snapshot.get("schedule") or []
+        if isinstance(evento, dict)
+    }
+    evidencia = eventos.get(regra.get("evidenceEventId"))
+    revisao = eventos.get(regra.get("reviewEventId"))
+    teto = snapshot.get("maxInscricoesPorCandidato")
+    limite = (
+        f" Depois disso, aplica-se o limite total de {teto} inscrições por pessoa."
+        if isinstance(teto, int) and not isinstance(teto, bool)
+        else ""
+    )
+    paragrafos = [
+        "Quando inscrições de identidades diferentes informarem o mesmo CPF, todas permanecem "
+        "recebidas e a comissão analisará a coincidência antes dos atos de resultado.",
+        "Concluído que pertencem à mesma pessoa, vale a inscrição enviada mais recentemente "
+        f"em cada Perfil.{limite}",
+    ]
+    if evidencia:
+        paragrafos.append(
+            f"A evidência de identificação pode ser apresentada {_periodo_do_evento(evidencia)}. "
+            f"{str(regra.get('instructions') or '').strip()}".strip()
+        )
+    if revisao:
+        paragrafos.append(
+            f"A manifestação ou revisão pode ser apresentada {_periodo_do_evento(revisao)}, "
+            f"pelo canal {regra.get('institutionalEmail')}. A ausência de resposta não impede "
+            "a decisão motivada da comissão."
+        )
+    return paragrafos
+
+
 # A seção textual onde a declaração do Requerimento de Matrícula é publicada (054, FR-996, D-006).
 SECAO_DA_MATRICULA = "matricula"
 
@@ -5318,7 +5356,8 @@ def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
     """
     if secao.get("key") == SECAO_DA_INSCRICAO:
         frase = teto_de_inscricoes(snapshot, redacao=redacao)
-        return [(frase, 0.0)] if frase else []
+        textos = ([frase] if frase else []) + regra_de_cpf_coincidente(snapshot)
+        return [(texto, 0.0) for texto in textos]
     if secao.get("key") == SECAO_DA_MATRICULA:
         return requerimento_de_matricula(snapshot, redacao=redacao)
     return []

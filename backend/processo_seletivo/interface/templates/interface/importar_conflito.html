@@ -1,0 +1,18 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Importação não feita — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Compor</a> › <span aria-current="page">Partir de um arquivo</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>A importação não foi feita</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ edital.title }}</p>
+{% comment %}
+O rascunho deixou de estar vazio entre a conferência e a confirmação (183, UX-1058): alguém gravou
+uma etapa, ou a importação já foi feita noutra aba. A importação só parte de rascunho vazio (D-001),
+e nada foi gravado. O caminho de saída é a composição, onde está o que alguém já fez.
+{% endcomment %}
+<div class="aviso" role="alert">
+  <p><strong>Este rascunho já tem conteúdo.</strong> A importação só parte de um rascunho vazio, e
+    alguém gravou alguma etapa depois que você conferiu o arquivo — ou a importação já foi feita em
+    outra aba. Nada foi gravado agora.</p>
+</div>
+<p class="acoes"><a class="botao" href="{{ voltar }}">Ir à composição</a></p>
+{% endblock %}

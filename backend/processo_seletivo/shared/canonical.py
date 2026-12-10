@@ -188,7 +188,9 @@ from uuid import UUID
 # **O degrau 25 é a admissão do vídeo** (166, FR-7102): `videoOption` em cada item de `stages`,
 # `true` ou `false`, sempre presente. O acervo se lê `false`: a capacidade não existia, e nenhum
 # Edital anterior deu ao candidato o vídeo como meio (D-001).
-SCHEMA_VERSION = 25
+# O degrau 26 traz a regra de CPF coincidente e a finalidade probatória dos documentos (180).
+# Nulo preserva o acervo: nada é ativado ou reinterpretado por evolução técnica.
+SCHEMA_VERSION = 26
 
 
 def _default(value):

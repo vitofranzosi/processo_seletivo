@@ -1,0 +1,365 @@
+"""Porta única para todo ato que publica ou concede vantagem (182, FR-8452 a FR-8455)."""
+
+import secrets
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID
+
+from django.db.models import QuerySet
+from django.utils.dateparse import parse_datetime
+
+from processo_seletivo.coincidencias.models import (
+    CasoDeCpfCoincidente,
+    DecisaoDeCpfCoincidente,
+    EfeitoDaInscricao,
+    ManifestacaoDoCaso,
+)
+from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.publicacoes.application.selectors import effective_version
+from processo_seletivo.publicacoes.domain.elevacao import elevar
+from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.canonical import canonical_sha256
+
+
+@dataclass(frozen=True)
+class AfericaoDaParticipacao:
+    inscricoes_do_recorte: tuple[UUID, ...]
+    inscricoes_efetivas: tuple[UUID, ...]
+    inscricoes_substituidas: tuple[UUID, ...]
+    inscricoes_sem_efeito: tuple[UUID, ...]
+    decisoes_aplicadas: tuple[UUID, ...]
+    casos_pendentes: tuple[UUID, ...]
+    assinatura: str
+
+
+def _ordenados(valores):
+    return tuple(sorted(valores, key=str))
+
+
+def assinatura_do_universo(inscricoes) -> str:
+    """Assina a composição sem incluir CPF, nome ou e-mail."""
+    linhas = sorted(
+        (
+            str(inscricao.id),
+            inscricao.identity_subject,
+            str(inscricao.profile_id),
+            inscricao.submitted_at.isoformat(),
+            inscricao.protocolo,
+        )
+        for inscricao in inscricoes
+    )
+    return canonical_sha256(linhas)
+
+
+def _fim_da_revisao(conteudo):
+    regra = conteudo.get("coincidentCpfRule") or {}
+    evento_id = regra.get("reviewEventId")
+    evento = next(
+        (
+            item
+            for item in conteudo.get("schedule") or []
+            if isinstance(item, dict) and item.get("id") == evento_id
+        ),
+        None,
+    )
+    return parse_datetime(evento.get("endAt")) if evento and evento.get("endAt") else None
+
+
+def _regra_que_afeta_efeitos(conteudo):
+    regra = conteudo.get("coincidentCpfRule") or {}
+    return {
+        "effectiveRegistrationRule": regra.get("effectiveRegistrationRule"),
+        "maxInscricoesPorCandidato": conteudo.get("maxInscricoesPorCandidato"),
+    }
+
+
+def _decisao_vigente_e_completa(caso, universo, versao, conteudo, instante):
+    decisao = (
+        DecisaoDeCpfCoincidente.objects.filter(caso=caso, sucessora__isnull=True)
+        .select_related("versao_consolidada")
+        .prefetch_related("conclusoes", "efeitos")
+        .first()
+    )
+    if decisao is None or decisao.assinatura_do_universo != assinatura_do_universo(universo):
+        return None
+    ids = {inscricao.id for inscricao in universo}
+    sujeitos = {inscricao.identity_subject for inscricao in universo}
+    if set(decisao.efeitos.values_list("inscricao_id", flat=True)) != ids:
+        return None
+    if set(decisao.conclusoes.values_list("identity_subject", flat=True)) != sujeitos:
+        return None
+    norma_da_decisao = elevar(decisao.versao_consolidada.content)
+    if _regra_que_afeta_efeitos(norma_da_decisao) != _regra_que_afeta_efeitos(conteudo):
+        return None
+    fim = _fim_da_revisao(conteudo)
+    if fim is None or instante <= fim:
+        return None
+    if ManifestacaoDoCaso.objects.filter(
+        caso=caso,
+        natureza=ManifestacaoDoCaso.Natureza.REVISAO,
+        recebida_em__gt=decisao.decidida_em,
+        recebida_em__lte=fim,
+    ).exists():
+        return None
+    return decisao
+
+
+def aferir(
+    *,
+    edital_id,
+    instante: datetime,
+    inscricoes: QuerySet | None = None,
+    perfil_ids=None,
+    modalidade_ids=None,
+    versao=None,
+    conteudo=None,
+) -> AfericaoDaParticipacao:
+    versao = versao or effective_version(edital_id=edital_id, at=instante)
+    conteudo = elevar(versao.content) if conteudo is None else conteudo
+    consulta = inscricoes if inscricoes is not None else Inscricao.objects.all()
+    consulta = consulta.filter(edital_id=edital_id, status=Inscricao.Status.SUBMETIDA)
+    if perfil_ids is not None:
+        consulta = consulta.filter(profile_id__in=perfil_ids)
+    if modalidade_ids is not None:
+        consulta = consulta.filter(modality_id__in=modalidade_ids)
+    recorte = list(consulta.order_by("id"))
+    ids_do_recorte = {inscricao.id for inscricao in recorte}
+
+    regra = conteudo.get("coincidentCpfRule")
+    efetivas = set(ids_do_recorte)
+    substituidas = set()
+    sem_efeito = set()
+    decisoes = set()
+    pendentes = set()
+    if regra is not None and recorte:
+        cpfs = {inscricao.cpf_normalizado for inscricao in recorte}
+        casos = CasoDeCpfCoincidente.objects.filter(edital_id=edital_id, cpf_normalizado__in=cpfs)
+        for caso in casos:
+            universo = list(
+                Inscricao.objects.filter(
+                    edital_id=edital_id,
+                    status=Inscricao.Status.SUBMETIDA,
+                    cpf_normalizado=caso.cpf_normalizado,
+                ).order_by("id")
+            )
+            ids_do_caso_no_recorte = {item.id for item in universo} & ids_do_recorte
+            if not ids_do_caso_no_recorte:
+                continue
+            decisao = _decisao_vigente_e_completa(caso, universo, versao, conteudo, instante)
+            if decisao is None:
+                pendentes.add(caso.id)
+                efetivas.difference_update(ids_do_caso_no_recorte)
+                continue
+            decisoes.add(decisao.id)
+            efeitos = decisao.efeitos.filter(inscricao_id__in=ids_do_caso_no_recorte)
+            efetivas.difference_update(ids_do_caso_no_recorte)
+            efetivas.update(
+                efeitos.filter(efeito=EfeitoDaInscricao.Efeito.EFETIVA).values_list(
+                    "inscricao_id", flat=True
+                )
+            )
+            substituidas.update(
+                efeitos.filter(
+                    efeito=EfeitoDaInscricao.Efeito.SUBSTITUIDA_POR_ENVIO_POSTERIOR
+                ).values_list("inscricao_id", flat=True)
+            )
+            sem_efeito.update(
+                efeitos.filter(
+                    efeito=EfeitoDaInscricao.Efeito.SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL
+                ).values_list("inscricao_id", flat=True)
+            )
+
+    recorte_ordenado = _ordenados(ids_do_recorte)
+    efetivas_ordenadas = _ordenados(efetivas)
+    substituidas_ordenadas = _ordenados(substituidas)
+    sem_efeito_ordenadas = _ordenados(sem_efeito)
+    decisoes_ordenadas = _ordenados(decisoes)
+    pendentes_ordenados = _ordenados(pendentes)
+    assinatura = canonical_sha256(
+        {
+            "edital": str(edital_id),
+            "versao": str(versao.id),
+            "recorte": recorte_ordenado,
+            "efetivas": efetivas_ordenadas,
+            "substituidas": substituidas_ordenadas,
+            "sem_efeito": sem_efeito_ordenadas,
+            "decisoes": decisoes_ordenadas,
+            "pendentes": pendentes_ordenados,
+        }
+    )
+    return AfericaoDaParticipacao(
+        recorte_ordenado,
+        efetivas_ordenadas,
+        substituidas_ordenadas,
+        sem_efeito_ordenadas,
+        decisoes_ordenadas,
+        pendentes_ordenados,
+        assinatura,
+    )
+
+
+def exigir_estavel(afericao: AfericaoDaParticipacao, *, operacao: str, ator=None):
+    if afericao.casos_pendentes:
+        quantidade = len(afericao.casos_pendentes)
+        raise DomainError(
+            "coincidencia_de_cpf_pendente",
+            f"A operação {operacao} aguarda a conclusão institucional de "
+            f"{quantidade} pendência(s). "
+            "A comissão deve acessar a fila de coincidências de CPF deste Edital.",
+            409,
+        )
+
+
+def inscricoes_efetivas(queryset, afericao: AfericaoDaParticipacao):
+    return queryset.filter(pk__in=afericao.inscricoes_efetivas)
+
+
+def confirmar_com_assinatura(assinatura_da_previa: str, afericao: AfericaoDaParticipacao):
+    if not secrets.compare_digest(assinatura_da_previa or "", afericao.assinatura):
+        raise DomainError(
+            "participacao_obsoleta",
+            "A participação mudou desde a prévia. Gere uma nova prévia antes de confirmar.",
+            409,
+        )
+
+
+def aferir_e_exigir(
+    *,
+    edital,
+    instante,
+    operacao,
+    inscricoes=None,
+    perfil_ids=None,
+    modalidade_ids=None,
+    ator=None,
+    cadeia=None,
+    corrige_cadeia=False,
+    versao=None,
+    conteudo=None,
+):
+    """Atalho dos consumidores: uma aferição, uma recusa e o queryset efetivo."""
+    afericao = aferir(
+        edital_id=edital.id,
+        instante=instante,
+        inscricoes=inscricoes,
+        perfil_ids=perfil_ids,
+        modalidade_ids=modalidade_ids,
+        versao=versao,
+        conteudo=conteudo,
+    )
+    exigir_estavel(afericao, operacao=operacao, ator=ator)
+    if cadeia is not None:
+        from processo_seletivo.coincidencias.application.divergencias import (
+            exigir_cadeias_corrigidas,
+        )
+
+        exigir_cadeias_corrigidas(
+            edital,
+            instante=instante,
+            cadeia=cadeia,
+            corrige_cadeia=corrige_cadeia,
+            substituidas=(
+                *afericao.inscricoes_substituidas,
+                *afericao.inscricoes_sem_efeito,
+            ),
+        )
+    consulta = inscricoes if inscricoes is not None else Inscricao.objects.all()
+    return afericao, inscricoes_efetivas(consulta, afericao)
+
+
+def exigir_inscricao_efetiva(
+    *, inscricao, instante, operacao, ator=None, cadeia=None, corrige_cadeia=False
+):
+    afericao, _ = aferir_e_exigir(
+        edital=inscricao.edital,
+        instante=instante,
+        operacao=operacao,
+        inscricoes=Inscricao.objects.filter(pk=inscricao.pk),
+        ator=ator,
+        cadeia=cadeia,
+        corrige_cadeia=corrige_cadeia,
+    )
+    if inscricao.pk not in afericao.inscricoes_efetivas:
+        if inscricao.pk in afericao.inscricoes_sem_efeito:
+            raise DomainError(
+                "inscricao_sem_efeito_identificacao_incompativel",
+                (
+                    "Esta inscrição não produz efeitos porque a identificação foi julgada "
+                    "incompatível com o CPF."
+                ),
+                409,
+            )
+        raise DomainError(
+            "inscricao_substituida_por_envio_posterior",
+            "Esta inscrição foi substituída por envio posterior para os atos do certame.",
+            409,
+        )
+    return afericao
+
+
+def exigir_inscricoes_efetivas(
+    *, edital, inscricao_ids, instante, operacao, ator=None, cadeia=None, corrige_cadeia=False
+):
+    ids = {UUID(str(item)) for item in inscricao_ids}
+    afericao, _ = aferir_e_exigir(
+        edital=edital,
+        instante=instante,
+        operacao=operacao,
+        inscricoes=Inscricao.objects.filter(pk__in=ids),
+        ator=ator,
+        cadeia=cadeia,
+        corrige_cadeia=corrige_cadeia,
+    )
+    if not ids.issubset(set(afericao.inscricoes_efetivas)):
+        if ids & set(afericao.inscricoes_sem_efeito):
+            raise DomainError(
+                "inscricao_sem_efeito_identificacao_incompativel",
+                "A seleção contém inscrição sem efeito por incompatibilidade de identificação.",
+                409,
+            )
+        raise DomainError(
+            "inscricao_substituida_por_envio_posterior",
+            "A seleção contém inscrição substituída por envio posterior.",
+            409,
+        )
+    return afericao
+
+
+def efeitos_para_identidade(*, inscricoes, identity_subject):
+    """Efeito próprio e revisão publicada, sem revelar dados de outra identidade (FR-8461)."""
+    ids = {item.pk for item in inscricoes if item.identity_subject == identity_subject}
+    efeitos = (
+        EfeitoDaInscricao.objects.filter(
+            inscricao_id__in=ids,
+            decisao__sucessora__isnull=True,
+            decisao__caso__edital_id__in={item.edital_id for item in inscricoes},
+        )
+        .select_related("decisao__versao_consolidada")
+        .order_by("-decisao__decidida_em")
+    )
+    resultado = {}
+    for efeito in efeitos:
+        conteudo = efeito.decisao.versao_consolidada.content
+        regra = conteudo.get("coincidentCpfRule") or {}
+        resultado.setdefault(
+            efeito.inscricao_id,
+            {
+                "efeito": efeito.efeito,
+                "rotulo": {
+                    EfeitoDaInscricao.Efeito.EFETIVA: "Esta inscrição permanece efetiva",
+                    EfeitoDaInscricao.Efeito.SUBSTITUIDA_POR_ENVIO_POSTERIOR: (
+                        "Esta inscrição foi substituída por um envio posterior"
+                    ),
+                    EfeitoDaInscricao.Efeito.SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL: (
+                        "Esta inscrição está sem efeito por incompatibilidade de identificação"
+                    ),
+                }[efeito.efeito],
+                # A razão do próprio efeito é o fundamento individual que pode ser exposto. A
+                # fundamentação integral da decisão pode mencionar documentos ou outras pessoas.
+                "fundamento": efeito.get_razao_display(),
+                "decidida_em": efeito.decisao.decidida_em,
+                "prazo_de_revisao": _fim_da_revisao(conteudo),
+                "canal_de_revisao": regra.get("institutionalEmail") or "",
+            },
+        )
+    return resultado

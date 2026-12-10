@@ -80,7 +80,16 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
     desfecho e o envio leem, as versões citadas, as identidades, as reservas indeterminadas e as
     publicações anteriores — uma cada, qualquer que seja o número de recortes e de pessoas.
     """
+    from processo_seletivo.coincidencias.application.divergencias import PUBLICACAO_POSTERIOR
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
     from processo_seletivo.convocacao.application.fluxo import _com_emissao_indeterminada
+
+    aferir_e_exigir(
+        edital=edital,
+        instante=at,
+        operacao="publicar as convocações",
+        cadeia=PUBLICACAO_POSTERIOR,
+    )
 
     do_gesto = None if convocacoes is None else {str(c) for c in convocacoes}
     convocacoes = list(

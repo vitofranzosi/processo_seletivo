@@ -63,7 +63,10 @@ def _refazer_a_migration():
         # faltando no banco do worker, e todo teste seguinte quebrava longe daqui.
         executor = MigrationExecutor(connection)
         executor.loader.build_graph()
-        executor.migrate([no for no in executor.loader.graph.leaf_nodes() if no[0] == "inscricoes"])
+        # Dependências de outros apps também são desfeitas ao voltar a `inscricoes/0007`.
+        # Restaurar apenas a folha de `inscricoes` passou a deixar a tabela da `182` ausente no
+        # worker; restaurar todas as folhas devolve exatamente o estado em que o caso entrou.
+        executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 def _baixado_e_publicado(client, inscricao):

@@ -41,7 +41,13 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     reservada produz exatamente a ordem que produzia: o único filtro novo é o que o recorte
     reservado acrescenta.
     """
-    versao = effective_version(edital_id=edital.id, at=at)
+    from django.utils import timezone
+
+    from processo_seletivo.coincidencias.application.divergencias import CLASSIFICACAO
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+    instante = at or timezone.now()
+    versao = effective_version(edital_id=edital.id, at=instante)
     conteudo = versao.content
     perfil = _por_identidade(conteudo.get("profiles"), perfil_id)
     marco = _por_identidade(perfil.get("classificationMilestones") if perfil else None, marco_id)
@@ -62,6 +68,22 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     lidas = etapas_que_a_ordem_le(marco)
 
     consulta = _universo(edital, perfil, etapas, etapa_do_marco, enumeradas=enumeradas)
+    # O acervo sem a regra não paga para reconstruir um universo que permanece integral. Além de
+    # preservar o orçamento do relatório, isto evita reler a mesma Versão Consolidada que este
+    # cálculo acabou de resolver. No Edital alcançado pela 182, o gate recebe essa versão e esse
+    # conteúdo já lidos e continua aferindo todas as inscrições do recorte.
+    if conteudo.get("coincidentCpfRule") is not None:
+        _, consulta = aferir_e_exigir(
+            edital=edital,
+            instante=instante,
+            operacao="calcular a classificação",
+            inscricoes=consulta,
+            perfil_ids=[perfil_id],
+            cadeia=CLASSIFICACAO,
+            corrige_cadeia=True,
+            versao=versao,
+            conteudo=conteudo,
+        )
     # **O filtro do recorte reservado, e ele é o único acréscimo ao universo** (`FR-492`). Fica na
     # própria consulta, junto do resto: filtrar em memória depois de ler leria o Perfil inteiro por
     # recorte, e o projeto tem orçamento de consulta verificado por teste.

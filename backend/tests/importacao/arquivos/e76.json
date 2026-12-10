@@ -1,0 +1,544 @@
+{
+  "contrato": "gps.edital.configuracao/1",
+  "produzido_por": {
+    "ferramenta": "skill-experimental-0.1 (executor: assistente de IA)",
+    "versao": "0.1",
+    "em": "2026-12-10"
+  },
+  "fonte": {
+    "arquivo": "e76.pdf",
+    "paginas": 7,
+    "sha256": "e78d6418d78700ebf8db1a7135461ab1cdbec1ba8e85d324f7282dd6fd45be86",
+    "observacao": "Texto extraível em todas as páginas. O PDF termina no Anexo I (Procuração, p. 7); o Anexo II (Requerimento de Matrícula), citado no item 4.3 d), não está no arquivo."
+  },
+  "contagens": {
+    "perfis": {
+      "valor": 6,
+      "origem": {
+        "pagina": 4,
+        "item": "2.1",
+        "trecho": "distribuído em 6 polos conforme descrito no quadro 2."
+      }
+    }
+  },
+  "identificacao": {
+    "numero": "76",
+    "ano": 2026,
+    "titulo": "Chamada pública para cadastro de reserva de vagas remanescentes para o Curso Técnico Subsequente em Secretaria Escolar",
+    "origem": {
+      "pagina": 1,
+      "trecho": "EDITAL Nº 76/2026 – CHAMADA PÚBLICA PARA CADASTRO DE RESERVA DE VAGAS REMANESCENTES PARA O CURSO TÉCNICO SUBSEQUENTE EM SECRETARIA ESCOLAR"
+    }
+  },
+  "limite_de_inscricoes_por_candidato": {
+    "estado": "ausente"
+  },
+  "perfis": [
+    {
+      "ref": "polo-afonso-claudio",
+      "nome": "Polo UAB Afonso Cláudio",
+      "localidade": "Afonso Cláudio",
+      "vagas_imediatas": 0,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 4,
+          "item": "Quadro 2",
+          "trecho": "POLO UAB AFONSO CLÁUDIO | CR"
+        }
+      },
+      "requisitos": [
+        "Ler atentamente este edital;",
+        "Acesso a computador com internet;",
+        "Ter concluído o Ensino Médio;",
+        "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, que acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação)."
+      ],
+      "modalidades": [],
+      "origem": {
+        "pagina": 4,
+        "item": "Quadro 2",
+        "trecho": "POLO UAB AFONSO CLÁUDIO | CR"
+      }
+    },
+    {
+      "ref": "polo-nova-venecia",
+      "nome": "Polo UAB Nova Venécia",
+      "localidade": "Nova Venécia",
+      "vagas_imediatas": 0,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 4,
+          "item": "Quadro 2",
+          "trecho": "POLO UAB NOVA VENÉCIA | CR"
+        }
+      },
+      "requisitos": [
+        "Ler atentamente este edital;",
+        "Acesso a computador com internet;",
+        "Ter concluído o Ensino Médio;",
+        "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, que acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação)."
+      ],
+      "modalidades": [],
+      "origem": {
+        "pagina": 4,
+        "item": "Quadro 2",
+        "trecho": "POLO UAB NOVA VENÉCIA | CR"
+      }
+    },
+    {
+      "ref": "polo-cachoeiro",
+      "nome": "Polo UAB Cachoeiro de Itapemirim",
+      "localidade": "Cachoeiro de Itapemirim",
+      "vagas_imediatas": 0,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 4,
+          "item": "Quadro 2",
+          "trecho": "POLO UAB CACHOEIRO DE ITAPEMIRIM | CR"
+        }
+      },
+      "requisitos": [
+        "Ler atentamente este edital;",
+        "Acesso a computador com internet;",
+        "Ter concluído o Ensino Médio;",
+        "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, que acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação)."
+      ],
+      "modalidades": [],
+      "origem": {
+        "pagina": 4,
+        "item": "Quadro 2",
+        "trecho": "POLO UAB CACHOEIRO DE ITAPEMIRIM | CR"
+      }
+    },
+    {
+      "ref": "polo-aracruz",
+      "nome": "Polo UAB Aracruz",
+      "localidade": "Aracruz",
+      "vagas_imediatas": 0,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 4,
+          "item": "Quadro 2",
+          "trecho": "POLO UAB ARACRUZ | CR"
+        }
+      },
+      "requisitos": [
+        "Ler atentamente este edital;",
+        "Acesso a computador com internet;",
+        "Ter concluído o Ensino Médio;",
+        "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, que acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação)."
+      ],
+      "modalidades": [],
+      "origem": {
+        "pagina": 4,
+        "item": "Quadro 2",
+        "trecho": "POLO UAB ARACRUZ | CR"
+      }
+    },
+    {
+      "ref": "polo-santa-teresa",
+      "nome": "Polo Santa Teresa (Campus Ifes)",
+      "localidade": "Santa Teresa",
+      "vagas_imediatas": 0,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 4,
+          "item": "Quadro 2",
+          "trecho": "POLO SANTA TERESA (CAMPUS IFES) | CR"
+        }
+      },
+      "requisitos": [
+        "Ler atentamente este edital;",
+        "Acesso a computador com internet;",
+        "Ter concluído o Ensino Médio;",
+        "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, que acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação)."
+      ],
+      "modalidades": [],
+      "origem": {
+        "pagina": 4,
+        "item": "Quadro 2",
+        "trecho": "POLO SANTA TERESA (CAMPUS IFES) | CR"
+      }
+    }
+  ],
+  "cronograma": [
+    {
+      "ref": "ev-01",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação do edital",
+      "inicio": {
+        "data": "2026-08-04",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "www.cefor.ifes.edu.br",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma, linha 1",
+        "trecho": "1 | Publicação do edital | 04/08/2026 | www.cefor.ifes.edu.br"
+      }
+    },
+    {
+      "ref": "ev-02",
+      "tipo": "INSCRICAO",
+      "descricao": "Período de Inscrição",
+      "inicio": {
+        "data": "2026-08-04",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-08-31",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": true,
+      "local": "Link disponibilizado na página do processo seletivo",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma, linha 2",
+        "trecho": "2 | Período de Inscrição | 04/08/2026 à 31/08/2026 | Link disponibilizado na página do processo seletivo"
+      }
+    },
+    {
+      "ref": "ev-03",
+      "tipo": "RESULTADO",
+      "descricao": "Publicação da relação dos inscritos e habilitados para o sorteio",
+      "inicio": {
+        "data": "2026-09-01",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Página da chamada pública.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma, linha 3",
+        "trecho": "3 | Publicação da relação dos inscritos e habilitados para o sorteio | 01/09/2026 | Página da chamada pública."
+      }
+    },
+    {
+      "ref": "ev-04",
+      "tipo": "SORTEIO",
+      "descricao": "Sorteio para classificação do cadastro de reserva",
+      "inicio": {
+        "data": "2026-09-02",
+        "hora": "10:00"
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Canal do Ifes/Cefor no Youtube.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma, linha 4",
+        "trecho": "4 | Sorteio para classificação do cadastro de reserva | 02/09/2026 às 10h | Canal do Ifes/Cefor no Youtube."
+      }
+    },
+    {
+      "ref": "ev-05",
+      "tipo": "RESULTADO",
+      "descricao": "Publicação do Resultado do Sorteio",
+      "inicio": {
+        "data": "2026-09-02",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Sorteio online no canal do Cefor no Youtube.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma, linha 5",
+        "trecho": "5 | Publicação do Resultado do Sorteio | 02/09/2026 | Sorteio online no canal do Cefor no Youtube."
+      }
+    }
+  ],
+  "etapas": [],
+  "documentos": [
+    {
+      "ref": "doc-identificacao",
+      "nome": "Documento de Identificação (frente e verso)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; bem como as carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso. Arquivo pdf, tamanho máximo de 7 Megabytes.",
+      "origem": {
+        "pagina": 4,
+        "item": "4.3 a)",
+        "trecho": "a) Documento de Identificação (frente e verso). Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; ... (Para todos os candidatos);"
+      }
+    },
+    {
+      "ref": "doc-cpf",
+      "nome": "Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "CPF ou comprovante de situação cadastral, obtido no site da receita federal, por meio da página da Receita Federal para consulta da situação cadastral do CPF. Arquivo pdf, tamanho máximo de 7 Megabytes.",
+      "origem": {
+        "pagina": 5,
+        "item": "4.3 b)",
+        "trecho": "b) Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral, obtido no site da receita federal, por meio da página da Receita Federal para consulta da situação cadastral do CPF. (Para todos os candidatos);"
+      }
+    },
+    {
+      "ref": "doc-certidao",
+      "nome": "Certidão de Nascimento ou Casamento",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Caso o candidato envie a declaração de União Estável, fica obrigatório a apresentação da Certidão de Nascimento para efeito de matrícula. Arquivo pdf, tamanho máximo de 7 Megabytes.",
+      "origem": {
+        "pagina": 5,
+        "item": "4.3 c)",
+        "trecho": "c) Certidão de Nascimento ou Casamento. Caso o candidato envie a declaração de União Estável, fica obrigatório a apresentação da Certidão de Nascimento para efeito de matrícula; (Para todos os candidatos);"
+      }
+    },
+    {
+      "ref": "doc-requerimento",
+      "nome": "Requerimento de Matrícula - Anexo II",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Devidamente preenchido digitalmente ou à mão. Não é obrigatório colar a foto do candidato e não é necessário a assinatura. O preenchimento incompleto e/ou incorreto das informações solicitadas implicará no indeferimento do candidato, não cabendo recurso. Arquivo pdf, tamanho máximo de 7 Megabytes.",
+      "origem": {
+        "pagina": 5,
+        "item": "4.3 d)",
+        "trecho": "d) Requerimento de Matrícula - Anexo II (devidamente preenchido digitalmente ou à mão). ... O preenchimento incompleto e/ou incorreto das informações solicitadas implicará no indeferimento do candidato, não cabendo recurso; (Para todos os candidatos);"
+      }
+    },
+    {
+      "ref": "doc-escolaridade",
+      "nome": "Histórico Escolar do ensino médio ou Certificado de Conclusão do Ensino Médio pelo ENCCEJA",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "instrucoes": "Histórico Escolar do ensino médio (frente e verso quando houver); ou Certificado de Conclusão do Ensino Médio pelo Exame Nacional para Certificação de Competências de Jovens e Adultos – ENCCEJA (frente e verso quando houver). Arquivo pdf, tamanho máximo de 7 Megabytes.",
+      "origem": {
+        "pagina": 5,
+        "item": "4.3 e)",
+        "trecho": "e) Histórico Escolar do ensino médio (frente e verso quando houver); ou Certificado de Conclusão do Ensino Médio pelo Exame Nacional para Certificação de Competências de Jovens e Adultos – ENCCEJA (frente e verso quando houver). (Para todos os candidatos);"
+      }
+    }
+  ],
+  "secoes": [
+    {
+      "chave": "apresentacao",
+      "texto": "A Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor) do Instituto Federal de Educação do Espírito Santo (Ifes) no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, faz saber que estarão abertas as inscrições para chamada pública de cadastro de reserva para preenchimento das vagas remanescentes do curso Técnico Subsequente em Secretaria Escolar, para ingresso no segundo semestre do ano letivo de 2026.\nO processo seletivo visa o preenchimento das vagas não preenchidas pelo Edital nº 52/2026, seguindo as condições apresentadas neste edital.",
+      "origem": {
+        "pagina": 2,
+        "trecho": "faz saber que estarão abertas as inscrições para chamada pública de cadastro de reserva para preenchimento das vagas remanescentes do curso Técnico Subsequente em Secretaria Escolar"
+      }
+    },
+    {
+      "chave": "informacoes-gerais",
+      "texto": "1. SOBRE O CURSO\n1.1 O curso tem como principal objetivo: Formar Técnicos em Secretaria Escolar capazes de atuar de forma ética, humanizada, crítica e proativa nos processos de assessoramento, organização e gestão do ambiente escolar, fortalecendo sua identidade como profissionais da educação e integrando inovações tecnológicas às práticas da secretaria escolar, de modo a contribuir para uma gestão democrática, inclusiva e comprometida com a qualidade social da educação básica pública.\n1.2 O curso tem duração de 18 meses, acontece na modalidade a distância, com atividades letivas presenciais previamente agendadas. As atividades letivas presenciais acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação).\n1.3 Matriz Curricular — Curso Técnico em Secretaria Escolar — Regime: Semestral (componente curricular; carga horária total em horas):\n1º Período: 01 Ambientação à Educação a Distância e ao Ambiente Virtual de Aprendizagem (50); 02 Identidade Profissional e Práticas Contemporâneas na Secretaria Escolar (45); 03 Sujeitos da Educação: Perspectivas Históricas (45); 04 Gestão da Educação e das Instituições de Educação Básica (30); 05 Educação, Trabalho e Transformações na Sociedade Contemporânea (45); 06 Cultura, Sociedade e Educação na Era Digital (45); 07 Produção Textual e Comunicação Institucional na Educação Escolar (30).\n2º Período: 07 Organização e Gestão do Trabalho Escolar (45); 08 Tecnologias Digitais e Ferramentas Colaborativas na Secretaria Escolar (30); 09 Comunicação e Relações Interpessoais no Contexto Escolar (45); 10 Gestão Democrática, Participação e Governança Escolar (45); 11 Legislação Educacional e Regulação da Gestão Escolar (45); 12 Projeto Prático I: Diagnóstico da Secretaria Escolar (45).\n3º Período: 13 Legislação Administrativa no Contexto Escolar (30); 14 Gestão da Informação e Indicadores Educacionais (45); 15 Ética e Inclusão na Educação (45); 16 Tecnologias Educacionais e Inteligência Artificial na Secretaria Escolar (45); 17 Planejamento Estratégico e Inovação na Gestão Escolar (45); 18 Projeto Prático II: Inovação e Tecnologias na Secretaria Escolar (45).\nTotal: 800.\n1.4 O curso terá carga horária de 800 horas, na modalidade a distância, com momentos presenciais previamente agendados. As atividades pedagógicas a distância serão realizadas utilizando o ambiente virtual de aprendizagem – Moodle.\n1.5 Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas exclusivamente pelo e-mail: selecaoextensao.cefor@ifes.edu.br ou pelo whatsapp: (27) 3198-0925, no horário de 08h às 17h.",
+      "origem": {
+        "pagina": 2,
+        "item": "1",
+        "trecho": "1. SOBRE O CURSO 1.1 O curso tem como principal objetivo: Formar Técnicos em Secretaria Escolar"
+      }
+    },
+    {
+      "chave": "requisitos-gerais",
+      "texto": "Para participar deste Edital o candidato deverá atender aos seguintes requisitos:\na) Ler atentamente este edital;\nb) Acesso a computador com internet;\nc) Ter concluído o Ensino Médio;\nd) Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, que acontecerão nos polos de apoio presencial, às quartas-feiras, no turno noturno, de 18h às 22h, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais (conforme diretrizes do Catálogo Nacional de Cursos Técnicos e das resoluções do Conselho Nacional de Educação).",
+      "origem": {
+        "pagina": 4,
+        "item": "3",
+        "trecho": "3. REQUISITOS PARA INSCRIÇÃO Para participar deste Edital o candidato deverá atender aos seguintes requisitos:"
+      }
+    },
+    {
+      "chave": "inscricao",
+      "texto": "4.1 A inscrição será realizada somente pelo Sistema de Inscrições, pela internet, no período previsto no cronograma deste Edital. O sistema pode ser acessado a partir do endereço eletrônico: https://sigaa.ifes.edu.br/sigaa/public/processo_seletivo/lista.jsf?aba=p-processo&nivel=F\n4.2 A inscrição implica a aceitação das condições estabelecidas pelo Ifes neste Edital, das quais o candidato ou seu representante legal não poderá, em hipótese alguma, alegar desconhecimento.\n4.3 Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf, com tamanho máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com imagem nítida e sem cortes (a digitalização deve ser a partir do documento original).",
+      "origem": {
+        "pagina": 4,
+        "item": "4",
+        "trecho": "4.1 A inscrição será realizada somente pelo Sistema de Inscrições, pela internet, no período previsto no cronograma deste Edital."
+      }
+    },
+    {
+      "chave": "classificacao",
+      "texto": "5.1 Para efeito de classificação será realizado sorteio eletrônico.\n5.2 O Software usado pelo CEFOR já é utilizado por outros Institutos Federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.\n5.3 DA ELIMINAÇÃO DO CANDIDATO\n5.3.1. Será ELIMINADO, sem prejuízo das sanções penais cabíveis, o candidato que, a qualquer tempo:\nI. Não atender aos pré-requisitos estabelecidos para o curso de interesse.\nII. Cometer falsidade ideológica com prova documental, conforme previsto no Art. 299 do Código Penal.\nIII. Utilizar ou tentar utilizar meios fraudulentos ou ilegais para obter classificação própria ou de terceiros.\nIV. Burlar ou tentar burlar quaisquer normas definidas neste Edital e/ou em outros instrumentos normativos relativos desta Chamada Pública.\nV. Comprovada existência de dolo, irregularidade, má-fé ou fraude, apurada em procedimento que lhe assegure o contraditório e a ampla defesa.",
+      "origem": {
+        "pagina": 5,
+        "item": "5",
+        "trecho": "5. DA CLASSIFICAÇÃO 5.1 Para efeito de classificação será realizado sorteio eletrônico."
+      }
+    },
+    {
+      "chave": "convocacao",
+      "texto": "6. DO PREENCHIMENTO DAS VAGAS\n7.1 O critério de preenchimento das vagas seguirá rigorosamente a ordem de classificação do candidato, conforme o critério descrito no item 4.1.\n7.2 Em caso de vagas não ocupadas, os candidatos suplentes serão convocados por meio de publicação no site do Cefor, respeitando o prazo máximo permitido no calendário acadêmico do campus.\n7.3 O Cefor reserva-se o direito de estabelecer contato individual com cada candidato convocado em chamada de suplentes. No entanto, o Cefor não se responsabilizará pelo não contato devido a problemas técnicos com o telefone ou e-mail informado, à falta do número ou endereço de contato, ou ainda, a erros sobre essas informações.",
+      "origem": {
+        "pagina": 5,
+        "item": "6",
+        "trecho": "6. DO PREENCHIMENTO DAS VAGAS 7.1 O critério de preenchimento das vagas seguirá rigorosamente a ordem de classificação do candidato"
+      }
+    },
+    {
+      "chave": "disposicoes-finais",
+      "texto": "7.1 A constatação de qualquer tipo de fraude na realização do processo sujeita a pessoa envolvida à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a matrícula.\n7.2 Qualquer cidadão é parte legítima para impugnar este Edital por irregularidade na aplicação da legislação pertinente, devendo protocolar o pedido nos campi onde estão sendo oferecidos os cursos, até 05 (cinco) dias úteis após sua publicação.\n7.3 Sempre que necessário, serão divulgadas normas complementares e avisos oficiais no site do Cefor.\n7.4 A inscrição nesta chamada pública implicará conhecimento e tácita aceitação das condições estabelecidas no presente Edital.\n7.5 Os candidatos que tiverem a matrícula confirmada estarão sujeitos ao Regimento Interno do campus.\n7.6 É de responsabilidade exclusiva do candidato e seu responsável legal, quando menor de idade, informar-se acerca de Editais e Normas Complementares, avisos e chamadas oficiais da chamada pública edital 76/2026 para o 2º semestre/2026 e de todas as etapas de confirmação de vaga e matrícula.\n7.7 O transporte dos alunos para os campi do Cefor, para fins de estudo, será de responsabilidade dos pais/responsáveis legais ou do próprio aluno.\n7.8 Em observância à Portaria Normativa nº 18, de 11 de outubro de 2012 - MEC, os documentos relativos a esta Chamada Pública NÃO SERÃO DEVOLVIDOS aos candidatos que não forem classificados ou aprovados nas vagas disponíveis, ou que tiverem sua matrícula cancelada durante o período de vigência deste processo. Esses documentos passarão a compor o acervo da Instituição e permanecerão arquivados por um período de 05 (cinco) anos. Transcorrido este prazo o Ifes adotará procedimentos de eliminação da documentação.\n8.9 Os casos omissos serão resolvidos pelo Setor de Seleção do Cefor em conjunto com a Coordenadoria Geral de Ensino.\n8.10 O candidato que já se encontre matriculado em um dos cursos de técnico de nível médio de quaisquer Campi do Ifes será automaticamente desligado do curso que esteja frequentando caso opte pela matrícula do novo curso (Portaria nº 1.466 de 15/12/2011 e Resolução CS 59/2011).",
+      "origem": {
+        "pagina": 5,
+        "item": "7",
+        "trecho": "7. DAS DISPOSIÇÕES FINAIS 7.1 A constatação de qualquer tipo de fraude na realização do processo sujeita a pessoa envolvida à perda da vaga"
+      }
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "perfis",
+      "texto": "O item 2.1 anuncia o cadastro de reserva 'distribuído em 6 polos conforme descrito no quadro 2', mas o quadro lista só 5 polos (Afonso Cláudio, Nova Venécia, Cachoeiro de Itapemirim, Aracruz e Santa Teresa). Foram extraídos 5 Perfis; confirme com a área se falta um polo no quadro ou se o 6 está errado.",
+      "refs": [
+        "polo-afonso-claudio",
+        "polo-nova-venecia",
+        "polo-cachoeiro",
+        "polo-aracruz",
+        "polo-santa-teresa"
+      ],
+      "origem": {
+        "pagina": 4,
+        "item": "2.1",
+        "trecho": "distribuído em 6 polos conforme descrito no quadro 2."
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "O quadro 2 marca cada polo apenas como 'CR' (cadastro de reserva), sem vaga imediata e sem quantidade de suplentes. Os Perfis foram registrados com 0 vaga imediata e cadastro de reserva ilimitado porque o edital não declara limite; confirme se há limite a configurar.",
+      "refs": [
+        "polo-afonso-claudio",
+        "polo-nova-venecia",
+        "polo-cachoeiro",
+        "polo-aracruz",
+        "polo-santa-teresa"
+      ],
+      "origem": {
+        "pagina": 4,
+        "item": "Quadro 2",
+        "trecho": "QUANTIDADE DE VAGA (CADASTRO DE RESERVA) ... CR"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "documentos",
+      "texto": "O item 4.3 d) exige o 'Requerimento de Matrícula - Anexo II', mas o PDF termina no Anexo I (Procuração, p. 7); o Anexo II não está no arquivo. Obtenha o modelo do requerimento antes de configurar o documento.",
+      "refs": [
+        "doc-requerimento"
+      ],
+      "origem": {
+        "pagina": 5,
+        "item": "4.3 d)",
+        "trecho": "d) Requerimento de Matrícula - Anexo II (devidamente preenchido digitalmente ou à mão)."
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "documentos",
+      "texto": "O Anexo I (Procuração) é um modelo para um procurador 'efetivar a matrícula' do candidato, mas nenhum item do corpo do edital o cita nem diz quando ele é exigido. Não foi registrado como documento; decida se entra na convocação, como documento condicional.",
+      "origem": {
+        "pagina": 7,
+        "item": "Anexo I",
+        "trecho": "nomeio como procurador o(a) Sr(a)___ ... para efetivar a matrícula de ___ no Curso Técnico em ___ perante o Ifes – Cefor, conforme previsto no Edital."
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "documentos",
+      "texto": "O item 4.3 c) cita a 'declaração de União Estável' como alternativa implícita à certidão, sem listá-la como documento, e diz que nesse caso a Certidão de Nascimento será obrigatória 'para efeito de matrícula'. Foi registrado só o documento c), com o texto nas instruções; decida se a declaração e a exigência na matrícula viram documentos próprios.",
+      "refs": [
+        "doc-certidao"
+      ],
+      "origem": {
+        "pagina": 5,
+        "item": "4.3 c)",
+        "trecho": "Caso o candidato envie a declaração de União Estável, fica obrigatório a apresentação da Certidão de Nascimento para efeito de matrícula;"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "etapas",
+      "texto": "O edital não define Etapa de avaliação. Há uma habilitação implícita: o cronograma prevê a 'relação dos inscritos e habilitados para o sorteio' (ev-03) e o item 4.3 d) diz que o requerimento incompleto ou incorreto implica indeferimento, sem recurso. Nenhuma Etapa foi criada; decida se a conferência documental vira Etapa decisória.",
+      "refs": [
+        "ev-03",
+        "doc-requerimento"
+      ],
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma, linha 3",
+        "trecho": "Publicação da relação dos inscritos e habilitados para o sorteio | 01/09/2026"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "A classificação é por sorteio eletrônico (itens 5.1 e 5.2), realizado em 02/09/2026 às 10h no canal do Ifes/Cefor no Youtube, com publicação da semente para auditoria. O edital não define desempate nem ordem por polo; configure o sorteio na Classificação.",
+      "refs": [
+        "ev-04"
+      ],
+      "origem": {
+        "pagina": 5,
+        "item": "5.1",
+        "trecho": "5.1 Para efeito de classificação será realizado sorteio eletrônico."
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "O item 5.3.1 lista cinco hipóteses de eliminação do candidato, a qualquer tempo (pré-requisitos não atendidos, falsidade ideológica, fraude etc.). O texto foi para a seção de classificação.",
+      "origem": {
+        "pagina": 5,
+        "item": "5.3.1",
+        "trecho": "Será ELIMINADO, sem prejuízo das sanções penais cabíveis, o candidato que, a qualquer tempo:"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "convocacao",
+      "texto": "A seção 6 define o preenchimento pela ordem de classificação e a convocação de suplentes por publicação no site do Cefor, respeitando o prazo do calendário acadêmico do campus, com contato individual facultativo. Configure a convocação depois.",
+      "origem": {
+        "pagina": 5,
+        "item": "6 (7.2)",
+        "trecho": "os candidatos suplentes serão convocados por meio de publicação no site do Cefor, respeitando o prazo máximo permitido no calendário acadêmico do campus."
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "secoes",
+      "texto": "Numeração inconsistente: a seção 6 numera seus itens como 7.1 a 7.3, e o 7.1 remete ao 'critério descrito no item 4.1', que trata da inscrição (o sorteio está no 5.1). A seção 7 vai de 7.1 a 7.8 e salta para 8.9 e 8.10. Os textos foram copiados como estão.",
+      "origem": {
+        "pagina": 5,
+        "item": "6 (7.1)",
+        "trecho": "7.1 O critério de preenchimento das vagas seguirá rigorosamente a ordem de classificação do candidato, conforme o critério descrito no item 4.1."
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "recursos",
+      "texto": "O item 7.2 prevê impugnação do Edital por qualquer cidadão, protocolada nos campi, até 5 dias úteis após a publicação. O edital não prevê recurso contra resultado, e o item 4.3 d) afasta recurso no indeferimento por requerimento incompleto. Configure à parte, se for o caso.",
+      "origem": {
+        "pagina": 6,
+        "item": "7.2",
+        "trecho": "Qualquer cidadão é parte legítima para impugnar este Edital ... até 05 (cinco) dias úteis após sua publicação."
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "outro",
+      "texto": "A matriz curricular (item 1.3) repete o número 07 no 1º e no 2º período; a soma das cargas confere com o total de 800 horas. Não afeta a configuração; foi copiada como está na seção de informações gerais.",
+      "origem": {
+        "pagina": 3,
+        "item": "1.3",
+        "trecho": "07 Produção Textual e Comunicação Institucional na Educação Escolar 30 ... 2º Período 07 Organização e Gestão do Trabalho Escolar 45"
+      }
+    }
+  ]
+}

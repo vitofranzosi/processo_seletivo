@@ -111,7 +111,7 @@ def publicar_relacao(
                 422,
                 campo="motivo",
             )
-        participantes = _projetar(edital, versao, perfil_id, marco_id, lista_id)
+        participantes = _projetar(edital, versao, perfil_id, marco_id, lista_id, at=ctx.now)
         if not participantes:
             raise DomainError(
                 "relation_would_be_empty",
@@ -285,15 +285,25 @@ def _recusar_concurso_realizado(conferidas, *, correlation_id):
             )
 
 
-def _projetar(edital, versao, perfil_id, marco_id, lista_id):
+def _projetar(edital, versao, perfil_id, marco_id, lista_id, *, at):
     """As inscrições do recorte, numeradas. A leitura mora aqui; a regra, no domínio."""
-    inscricoes = list(
-        Inscricao.objects.filter(
+    from processo_seletivo.coincidencias.application.divergencias import RELACAO_E_SORTEIO
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+    _, efetivas = aferir_e_exigir(
+        edital=edital,
+        instante=at,
+        operacao="publicar a relação de habilitados",
+        inscricoes=Inscricao.objects.filter(
             edital=edital,
             profile_id=identificador(perfil_id),
             status=Inscricao.Status.SUBMETIDA,
-        )
+        ),
+        perfil_ids=[perfil_id],
+        cadeia=RELACAO_E_SORTEIO,
+        corrige_cadeia=True,
     )
+    inscricoes = list(efetivas)
     return projecao.numerar(
         projecao.elegiveis(
             inscricoes,

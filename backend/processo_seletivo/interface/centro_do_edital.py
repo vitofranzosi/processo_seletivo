@@ -17,6 +17,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.coincidencias.application import selectors as coincidencias
 from processo_seletivo.interface import acoes, andamento, centro
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
@@ -59,6 +60,11 @@ def desenhar(request, leitura):
             "pendencias": leitura.pendencias,
             "grupo": acoes.hierarquia(leitura.conjunto),
             "pode_ver_avisos": leitura.pode_ver_avisos,
+            # A fila precisa ser encontrável pela navegação normal; a autorização da própria fila
+            # continua sendo a barreira, e a contagem não existe para quem não alcança caso algum.
+            "coincidencias_abertas": coincidencias.quantidade_aberta(
+                ator=leitura.ator, edital=edital
+            ),
             # O que só o detalhe oferecia ao Edital publicado, nas mesmas condições (138, FR-4871).
             "pode_conversar_com_o_assistente": leitura.pode_conversar_com_o_assistente,
             "assistente_na_pagina_publica": leitura.assistente_na_pagina_publica,

@@ -24,6 +24,13 @@ from processo_seletivo.shared.http import marcar_como_privada
 LIMITE_EM_MEMORIA = 2 * 1024 * 1024
 
 
+def _endurecer_pdf_privado(resposta):
+    """PDF do candidato não ganha capacidade ativa por ser visualizado no navegador (182)."""
+    resposta["X-Content-Type-Options"] = "nosniff"
+    resposta["Content-Security-Policy"] = "sandbox"
+    return resposta
+
+
 def entregar_ao_titular(*, inscricao, identidade, requirement_id, anexo=False):
     exigir_titularidade(inscricao, identidade)
     documento = DocumentoSubmetido.objects.filter(
@@ -48,7 +55,7 @@ def entregar(documento, *, anexo=False, verificado=None):
         as_attachment=anexo,
         filename=documento.nome_original,
     )
-    return marcar_como_privada(resposta)
+    return _endurecer_pdf_privado(marcar_como_privada(resposta))
 
 
 def entregar_e_registrar_ao_fim(documento, *, anexo=False, verificado, ao_fim):
@@ -84,7 +91,7 @@ def entregar_e_registrar_ao_fim(documento, *, anexo=False, verificado, ao_fim):
     resposta = StreamingHttpResponse(blocos(), content_type="application/pdf")
     resposta["Content-Length"] = str(tamanho)
     resposta["Content-Disposition"] = content_disposition_header(anexo, documento.nome_original)
-    return marcar_como_privada(resposta)
+    return _endurecer_pdf_privado(marcar_como_privada(resposta))
 
 
 #: A frase do arquivo que não está onde o registro diz (117, FR-3695). A mesma em toda tela.

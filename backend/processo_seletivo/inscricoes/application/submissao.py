@@ -35,6 +35,27 @@ SUBMETER = "inscricao:submeter"
 TENTATIVAS_DE_PROTOCOLO = 5
 
 
+def _travar_o_processo(inscricao):
+    """Compartilha o Processo com outras submissões e exclui confirmações consumidoras.
+
+    O caso pode nascer em qualquer Perfil do Edital. O bloqueio no Processo é a fronteira comum
+    usada pelos atos que publicam ou concedem vantagem; `FOR SHARE` mantém candidatos concorrentes.
+    """
+    if connection.vendor != "postgresql":
+        return
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT processo.id
+              FROM processos_processoseletivo AS processo
+              JOIN processos_edital AS edital ON edital.processo_id = processo.id
+             WHERE edital.id = %s
+             FOR SHARE OF processo
+            """,
+            [str(inscricao.edital_id)],
+        )
+
+
 def _travar_o_par(inscricao):
     """Serializa **este candidato neste Edital**, antes de qualquer leitura que decida o ato.
 
@@ -188,6 +209,7 @@ def enviar_inscricao(
         # candidato–Edital, que serializa o teto; e o Edital em `FOR SHARE`, que impede uma
         # Retificação de ser publicada entre a leitura da versão e a gravação. Uma redação anterior
         # afirmava, em comentário, que a versão era lida depois da trava — e o código a lia antes.
+        _travar_o_processo(inscricao)
         _travar_o_par(inscricao)
         _travar_o_edital(inscricao)
         versao = _versao_vigente(inscricao.edital_id)
@@ -275,6 +297,11 @@ def enviar_inscricao(
             # depois; sem CPF e sem nome de arquivo (FR-078, FR-090).
             reason=(f"edital {travada.edital_id} versao {versao.pk} perfil {travada.profile_id}"),
         )
+        # Depois do protocolo e antes do commit: rascunho nunca abre caso, e todo retorno de
+        # sucesso já deixa a coincidência institucional consistente (182, FR-8411/FR-8414).
+        from processo_seletivo.coincidencias.application.casos import atualizar_apos_submissao
+
+        atualizar_apos_submissao(inscricao=travada, versao=versao, agora=agora)
         idem.result_id = travada.pk
         idem.result_type = "Inscricao"
         idem.response_status = 201
@@ -321,6 +348,11 @@ def _conferir_o_teto(inscricao, conteudo):
     **Conta apenas submetidas.** Rascunho não é ato: abandonar um não pode custar um direito, e a
     `009` já o trata assim em toda parte.
     """
+    # Com coincidência ativa, o envio nunca é recusado por outra identidade ter declarado o
+    # CPF. O teto passa a ser efeito institucional posterior à conclusão de mesma pessoa
+    # (182, FR-8412 e FR-8443); a porta central filtra as inscrições efetivas.
+    if _regra_de_cpf_coincidente(conteudo):
+        return
     teto = conteudo.get("maxInscricoesPorCandidato")
     if teto is None:
         return
@@ -346,8 +378,14 @@ def teto_atingido(conteudo, *, enviadas):
     `conteudo` é o da versão **vigente**, como no envio: uma Retificação pode subir ou baixar o teto
     (FR-066), e é o teto de agora que decide o próximo envio.
     """
+    if _regra_de_cpf_coincidente(conteudo):
+        return False
     teto = conteudo.get("maxInscricoesPorCandidato")
     return teto is not None and enviadas >= teto
+
+
+def _regra_de_cpf_coincidente(conteudo) -> bool:
+    return isinstance(conteudo.get("coincidentCpfRule"), dict)
 
 
 def outras_enviadas_no_edital(inscricao):

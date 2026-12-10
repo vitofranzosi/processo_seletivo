@@ -173,6 +173,20 @@ def registrar_ocorrencia(
         edital = _edital_do_processo(ctx.processo, edital_id)
         if ctx.repetido:
             return ctx.desfecho_anterior
+        from processo_seletivo.coincidencias.application.divergencias import RESULTADO
+        from processo_seletivo.coincidencias.application.participacao import (
+            exigir_inscricoes_efetivas,
+        )
+
+        exigir_inscricoes_efetivas(
+            edital=edital,
+            inscricao_ids=ids,
+            instante=ctx.now,
+            operacao="registrar ocorrência de resultado",
+            ator=actor,
+            cadeia=RESULTADO,
+            corrige_cadeia=True,
+        )
         vigentes = etapas_vigentes(edital)
         etapa = vigentes.get(identificador(etapa_id))
         if etapa is None:

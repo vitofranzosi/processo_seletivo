@@ -1,0 +1,40 @@
+.coincidencias-de-cpf section {
+  margin-block-start: var(--e-8);
+}
+
+.coincidencias-de-cpf .codigo {
+  overflow-wrap: anywhere;
+}
+
+.coincidencias-de-cpf fieldset label {
+  display: inline-block;
+  margin-block: var(--e-1);
+}
+
+.coincidencias-de-cpf .acao-em-linha {
+  display: grid;
+  gap: var(--e-2);
+  margin-block-start: var(--e-3);
+  max-width: 40rem;
+}
+
+.coincidencias-de-cpf :is(.s-DETECTADO, .s-AGUARDANDO_EVIDENCIA, .s-AGUARDANDO_MANIFESTACAO) {
+  color: var(--texto);
+  background: var(--amarelo-fundo);
+}
+
+.coincidencias-de-cpf :is(.s-EM_ANALISE, .s-DECIDIDO) {
+  color: var(--azul);
+  background: var(--azul-fundo);
+}
+
+.coincidencias-de-cpf .s-DEFINITIVO {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+
+@media (max-width: 40rem) {
+  .coincidencias-de-cpf .painel {
+    padding: var(--e-4);
+  }
+}

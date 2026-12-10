@@ -193,6 +193,23 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     #
     # Encontrado ao ligar o contrato à API, na revisão do PR #114.
     (RAIZ, "maxInscricoesPorCandidato"): retificavel(),
+    # O tratamento de CPF coincidente nasce antes da publicação (182, FR-8400 e FR-8401).
+    # Canal e instruções podem ser corrigidos; janelas, retenção e regra de efeitos mudariam
+    # direitos e a interpretação de inscrições já recebidas.
+    (RAIZ, "coincidentCpfRule/evidenceEventId"): nao_retificavel(
+        "Mudar a janela depois da publicação alteraria o prazo concedido a quem já se inscreveu."
+    ),
+    (RAIZ, "coincidentCpfRule/reviewEventId"): nao_retificavel(
+        "Mudar a janela depois da publicação alteraria o prazo de revisão já concedido."
+    ),
+    (RAIZ, "coincidentCpfRule/institutionalEmail"): retificavel(),
+    (RAIZ, "coincidentCpfRule/instructions"): retificavel(),
+    (RAIZ, "coincidentCpfRule/retentionDays"): nao_retificavel(
+        "O prazo publicado governa a guarda de evidência sensível e não pode mudar retroativamente."
+    ),
+    (RAIZ, "coincidentCpfRule/effectiveRegistrationRule"): nao_retificavel(
+        "A regra define qual inscrição produz vantagem e não é mera correção de redação."
+    ),
     # ---- matriculationRequest (029) ----------------------------------------------------------
     (RAIZ, "matriculationRequest/moment"): nao_retificavel(
         "O momento da coleta define o que foi exigido de quem já se inscreveu. Mudá-lo depois da "
@@ -553,6 +570,9 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # convocações já praticadas é a lista da chamada, que lê a versão em que nasceu (FR-3573 da
     # `115`), e não o congelamento deste campo.
     ("documentRequirements", "requiredWhen"): retificavel(),
+    ("documentRequirements", "identityEvidenceKind"): nao_retificavel(
+        "A finalidade qualifica o arquivo já enviado; mudá-la reinterpretaria evidência pretérita."
+    ),
 }
 
 
@@ -575,6 +595,11 @@ def natureza_de(colecao: str, caminho: str) -> Mutabilidade:
 #:
 #: Transcrito da matriz aprovada em 13/09/2026.
 PODE_PASSAR_A_EXISTIR: dict[tuple[str, str], tuple[bool, str]] = {
+    (RAIZ, "coincidentCpfRule"): (
+        False,
+        "O tratamento de CPF coincidente afeta direitos desde a inscrição e deve constar do "
+        "Edital inicial; não nasce por Retificação nesta entrega (182, FR-8401).",
+    ),
     ("classificationMilestones", "cutRule"): (
         True,
         "Um marco que não cortava passa a cortar por Retificação, com a regra inteira num ato só — "

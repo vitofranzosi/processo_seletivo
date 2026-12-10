@@ -35,6 +35,16 @@ urlpatterns = [
         views.acompanhamento,
         name="acompanhamento",
     ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/identificacao/",
+        views.identificacao_da_inscricao,
+        name="identificacao",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/identificacao/<uuid:evidencia_id>/arquivo",
+        views.evidencia_de_identificacao,
+        name="evidencia-de-identificacao",
+    ),
     # As duas rotas do recurso (018, US2). O identificador está no **endereço**, e não na
     # linguagem apresentada — que é a distinção que a 017 fixou e esta feature herda.
     # A convocação da pessoa (019, US6). Pende da **Inscrição**, como o acompanhamento e o

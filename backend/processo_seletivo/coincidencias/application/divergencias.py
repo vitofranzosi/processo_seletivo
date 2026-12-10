@@ -1,0 +1,162 @@
+"""Detecta atos que congelaram participação diferente da vigente, sem reescrevê-los (182)."""
+
+from django.db.models import Q
+from django.utils import timezone
+
+from processo_seletivo.coincidencias.application.participacao import aferir
+from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
+from processo_seletivo.shared.api.problems import DomainError
+
+PUBLICACAO_DAS_INSCRICOES = "publicacao_das_inscricoes"
+RELACAO_E_SORTEIO = "relacao_e_sorteio"
+AVALIACAO = "avaliacao"
+RESULTADO = "resultado"
+RECURSO = "recurso"
+CLASSIFICACAO = "classificacao"
+OCUPACAO = "ocupacao"
+CONVOCACAO = "convocacao"
+PUBLICACAO_POSTERIOR = "publicacao_posterior"
+
+_ORDEM = {
+    PUBLICACAO_DAS_INSCRICOES: 0,
+    RELACAO_E_SORTEIO: 1,
+    AVALIACAO: 2,
+    RESULTADO: 3,
+    RECURSO: 4,
+    CLASSIFICACAO: 5,
+    OCUPACAO: 6,
+    CONVOCACAO: 7,
+    PUBLICACAO_POSTERIOR: 8,
+}
+
+
+def publicacoes_das_inscricoes(
+    edital, *, instante=None, substituidas=None, incluir_sem_itens=False
+):
+    """Publicações históricas cuja assinatura pede correção/sucessora."""
+    atual = aferir(edital_id=edital.pk, instante=instante or timezone.now())
+    consulta = PublicacaoDasInscricoes.objects.filter(edital=edital)
+    if substituidas is not None:
+        alcance = Q(itens__inscricao_id__in=substituidas)
+        if incluir_sem_itens:
+            # Publicações reais têm itens; na auditoria integral, um ato legado ou incompleto ainda
+            # precisa ficar detectável porque a assinatura prova a divergência.
+            alcance |= Q(itens__isnull=True)
+        consulta = consulta.filter(alcance).distinct()
+    return list(
+        consulta.filter(sucessoras__isnull=True)
+        .exclude(assinatura_da_participacao="")
+        .exclude(assinatura_da_participacao=atual.assinatura)
+        .order_by("publicado_em", "id")
+    )
+
+
+def ha_ato_divergente(edital, *, instante=None):
+    return bool(publicacoes_das_inscricoes(edital, instante=instante))
+
+
+def matriz(edital, *, instante=None, substituidas=None):
+    """Cadeias vigentes que ainda citam inscrição hoje substituída.
+
+    A leitura não altera atos nem escolhe sucessor; apenas nomeia onde o comando próprio de cada
+    domínio precisa produzir correção antes de novo efeito a jusante (FR-8457).
+    """
+    auditoria_integral = substituidas is None
+    if auditoria_integral:
+        afericao = aferir(edital_id=edital.pk, instante=instante or timezone.now())
+        substituidas = {
+            *afericao.inscricoes_substituidas,
+            *afericao.inscricoes_sem_efeito,
+        }
+    else:
+        substituidas = set(substituidas)
+    if not substituidas:
+        return {}
+
+    from processo_seletivo.classificacao.models import AtoDeOrdenacao
+    from processo_seletivo.convocacao.models import Convocacao
+    from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao
+    from processo_seletivo.resultados.models import ResultadoEtapa
+    from processo_seletivo.sorteios.models import RelacaoDeHabilitados
+
+    return {
+        "publicacao_das_inscricoes": [
+            item.pk
+            for item in publicacoes_das_inscricoes(
+                edital,
+                substituidas=substituidas,
+                incluir_sem_itens=auditoria_integral,
+            )
+        ],
+        "relacao_e_sorteio": list(
+            RelacaoDeHabilitados.objects.filter(
+                edital=edital,
+                sucessoras__isnull=True,
+                participantes__inscricao_id__in=substituidas,
+            )
+            .distinct()
+            .values_list("pk", flat=True)
+        ),
+        "resultado": list(
+            ResultadoEtapa.vigentes.filter(
+                edital=edital, inscricao_id__in=substituidas
+            ).values_list("pk", flat=True)
+        ),
+        "classificacao": list(
+            AtoDeOrdenacao.objects.filter(
+                edital=edital,
+                sucessores__isnull=True,
+                posicoes__inscricao_id__in=substituidas,
+            )
+            .distinct()
+            .values_list("pk", flat=True)
+        ),
+        "ocupacao": list(
+            ApuracaoDeOcupacao.objects.filter(
+                edital=edital,
+                sucessoras__isnull=True,
+                ato__posicoes__inscricao_id__in=substituidas,
+            )
+            .distinct()
+            .values_list("pk", flat=True)
+        ),
+        "convocacao": list(
+            Convocacao.objects.filter(
+                edital=edital,
+                sucessoras__isnull=True,
+                inscricao_id__in=substituidas,
+            ).values_list("pk", flat=True)
+        ),
+    }
+
+
+def cadeias_divergentes(edital, *, instante=None, substituidas=None):
+    return {
+        nome: ids
+        for nome, ids in matriz(edital, instante=instante, substituidas=substituidas).items()
+        if ids
+    }
+
+
+def exigir_cadeias_corrigidas(edital, *, instante, cadeia, corrige_cadeia=False, substituidas=None):
+    """Impede efeito a jusante sem transformar o gate em mecanismo de correção.
+
+    A cadeia que está emitindo o próprio sucessor pode ler o ato divergente; cadeias anteriores
+    continuam obrigatórias. Cadeias posteriores não impedem a correção de uma anterior, pois isso
+    criaria um ciclo sem saída (FR-8457).
+    """
+    limite = _ORDEM[cadeia]
+    divergentes = cadeias_divergentes(edital, instante=instante, substituidas=substituidas)
+    impeditivas = {
+        nome: ids
+        for nome, ids in divergentes.items()
+        if _ORDEM[nome] < limite or (_ORDEM[nome] == limite and not corrige_cadeia)
+    }
+    if impeditivas:
+        nomes = ", ".join(sorted(impeditivas))
+        raise DomainError(
+            "ato_anterior_precisa_de_sucessor",
+            "Existe ato anterior incompatível com a participação vigente. "
+            f"Emita a correção sucessora antes de prosseguir ({nomes}).",
+            409,
+        )

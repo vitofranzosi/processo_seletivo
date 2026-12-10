@@ -114,6 +114,14 @@ class Aviso(_AppendOnly):
     marco_id = models.UUIDField(null=True, blank=True)
     # A Etapa que o aviso do passo cita (171); só nele (`ck_aviso_etapa_da_origem`).
     etapa_id = models.UUIDField(null=True, blank=True)
+    caso_de_cpf = models.ForeignKey(
+        "coincidencias.CasoDeCpfCoincidente",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="avisos",
+    )
+    evento_da_coincidencia = models.CharField(max_length=24, blank=True, default="")
     lista_id = models.UUIDField(null=True, blank=True)
     natureza = models.CharField(
         max_length=16, choices=_escolhas(nomes.NATUREZAS), blank=True, default=""
@@ -154,11 +162,13 @@ class Aviso(_AppendOnly):
                     | Q(origem=nomes.PENDENCIA, natureza="", referencia_da_publicacao="")
                     | (Q(origem=nomes.AGENDA, natureza="") & ~Q(referencia_da_publicacao=""))
                     | Q(origem=nomes.PASSO, natureza="", referencia_da_publicacao="")
+                    | Q(origem=nomes.COINCIDENCIA, natureza="", referencia_da_publicacao="")
                 ),
                 name="ck_aviso_ato_da_origem",
             ),
             models.CheckConstraint(
-                condition=Q(marco_id__isnull=False) | Q(origem__in=(nomes.AGENDA, nomes.PASSO)),
+                condition=Q(marco_id__isnull=False)
+                | Q(origem__in=(nomes.AGENDA, nomes.PASSO, nomes.COINCIDENCIA)),
                 name="ck_aviso_marco_da_origem",
             ),
             # **A Etapa é obrigatória no passo, e o Perfil falta só nele** (171, T-004). O passo não
@@ -166,12 +176,41 @@ class Aviso(_AppendOnly):
             # plano dela previu preenchê-la quando a coluna existisse —; as três primeiras, nunca.
             models.CheckConstraint(
                 condition=Q(origem=nomes.PASSO, etapa_id__isnull=False, marco_id__isnull=True)
+                | Q(
+                    origem=nomes.COINCIDENCIA,
+                    etapa_id__isnull=True,
+                    perfil_id__isnull=True,
+                    marco_id__isnull=True,
+                    caso_de_cpf__isnull=False,
+                    evento_da_coincidencia__in=(
+                        "SOLICITACAO_DE_EVIDENCIA",
+                        "DECISAO",
+                        "REVISAO",
+                    ),
+                )
                 | (
-                    ~Q(origem=nomes.PASSO)
+                    ~Q(origem__in=(nomes.PASSO, nomes.COINCIDENCIA))
                     & Q(perfil_id__isnull=False)
                     & (Q(etapa_id__isnull=True) | Q(origem=nomes.AGENDA))
+                    & Q(caso_de_cpf__isnull=True, evento_da_coincidencia="")
                 ),
                 name="ck_aviso_etapa_da_origem",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    origem=nomes.COINCIDENCIA,
+                    caso_de_cpf__isnull=False,
+                    evento_da_coincidencia__in=(
+                        "SOLICITACAO_DE_EVIDENCIA",
+                        "DECISAO",
+                        "REVISAO",
+                    ),
+                )
+                | (
+                    ~Q(origem=nomes.COINCIDENCIA)
+                    & Q(caso_de_cpf__isnull=True, evento_da_coincidencia="")
+                ),
+                name="ck_aviso_vinculo_da_coincidencia",
             ),
             # Reenvio sem o aviso de que ele é reenvio perderia a história (`R-011`).
             models.CheckConstraint(
@@ -186,6 +225,9 @@ class Aviso(_AppendOnly):
         indexes = [
             models.Index(fields=["edital", "marco_id"], name="ix_aviso_edital_marco"),
             models.Index(fields=["edital", "etapa_id"], name="ix_aviso_edital_etapa"),
+            models.Index(
+                fields=["caso_de_cpf", "evento_da_coincidencia"], name="ix_aviso_cpf_evento"
+            ),
             models.Index(fields=["solicitado_em"], name="ix_aviso_solicitado_em"),
         ]
 

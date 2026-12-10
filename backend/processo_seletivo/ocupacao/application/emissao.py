@@ -63,6 +63,18 @@ def emitir_apuracao(
         if ctx.repetido:
             return ctx.desfecho_anterior
         edital = _edital_do_processo(ctx.processo, edital_id)
+        from processo_seletivo.coincidencias.application.divergencias import OCUPACAO
+        from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+        aferir_e_exigir(
+            edital=edital,
+            instante=ctx.now,
+            operacao="apurar a ocupação",
+            perfil_ids=[perfil_id],
+            ator=actor,
+            cadeia=OCUPACAO,
+            corrige_cadeia=True,
+        )
         apuracao, movimento = _apurar(
             actor=actor,
             edital=edital,

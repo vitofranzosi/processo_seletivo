@@ -1571,7 +1571,7 @@ def _passo_pendente_na_lista(registro, conteudo, agora):
     return next((x for x in passos if x.estado == passo_da_etapa.FALTA), None)
 
 
-def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None):
+def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, identificacao=None):
     """O que decide a próxima ação de uma inscrição, e nada além disso.
 
     Perfil e Edital vêm do **conteúdo publicado**, como em toda tela do candidato: é o que foi
@@ -1610,6 +1610,7 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None):
         agora=agora,
         convocacao=chamada["convocacao"] if aberta else None,
         passo=passo,
+        identificacao=identificacao,
     )
     return {
         "id": registro.id,
@@ -1623,6 +1624,8 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None):
         "fechada": fechada,
         "convocacao_aberta": aberta,
         "passo_pendente": passo.etapa if passo else "",
+        "identificacao": identificacao,
+        "identificacao_pendente": bool(identificacao and identificacao["pode_enviar"]),
         "prazo": prazo,
         # O rótulo do desfecho é o da FR-1172 da `063`, como no acompanhamento e na convocação, e
         # não a espécie crua (156, FR-6405).
@@ -1631,17 +1634,21 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None):
         )
         if chamada["desfecho"]
         else "",
-        "acao": "Ver convocação"
-        if aberta
-        else "Acompanhar"
-        if enviada
-        else "Consultar inscrição"
-        if fechada
-        else "Continuar inscrição",
+        "acao": (
+            "Ver convocação"
+            if aberta
+            else "Enviar identificação"
+            if identificacao and identificacao["pode_enviar"]
+            else "Acompanhar"
+            if enviada
+            else "Consultar inscrição"
+            if fechada
+            else "Continuar inscrição"
+        ),
     }
 
 
-def _prazo_do_cartao(*, enviada, fechada, periodo, agora, convocacao, passo):
+def _prazo_do_cartao(*, enviada, fechada, periodo, agora, convocacao, passo, identificacao=None):
     """O prazo da ação que o cartão oferece, ou `None` (177, FR-8106, D-003).
 
     Um só, e o da ação principal: com a convocação aberta, é ela que o botão abre; sem ela, o
@@ -1653,6 +1660,8 @@ def _prazo_do_cartao(*, enviada, fechada, periodo, agora, convocacao, passo):
     """
     if convocacao is not None:
         fim = convocacao.vencimento
+    elif identificacao is not None and identificacao["pode_enviar"]:
+        fim = identificacao["prazo"]
     elif passo is not None:
         fim = passo.fim
     elif not enviada and fechada is None and periodo is not None:
@@ -1924,22 +1933,28 @@ def inscricoes(request):
     conteudos = _conteudos_publicados(minhas)
     agora = timezone.now()
     convocacoes = _convocacoes_da_lista(minhas)
+    from processo_seletivo.coincidencias.application.evidencias import acoes_por_inscricao
+    from processo_seletivo.coincidencias.application.participacao import efeitos_para_identidade
+
+    identificacoes = acoes_por_inscricao(minhas, identity_subject=identidade.subject, agora=agora)
+    efeitos_de_cpf = efeitos_para_identidade(inscricoes=minhas, identity_subject=identidade.subject)
+    itens = []
+    for registro in minhas:
+        item = _item_da_lista(
+            registro,
+            conteudos.get(registro.edital_id),
+            agora,
+            convocacoes.get(registro.id),
+            passo=_passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora),
+            identificacao=identificacoes.get(registro.id),
+        )
+        item["efeito_de_cpf"] = efeitos_de_cpf.get(registro.id)
+        itens.append(item)
     return render(
         request,
         "portal/inscricoes.html",
         {
-            "inscricoes": [
-                _item_da_lista(
-                    registro,
-                    conteudos.get(registro.edital_id),
-                    agora,
-                    convocacoes.get(registro.id),
-                    passo=_passo_pendente_na_lista(
-                        registro, conteudos.get(registro.edital_id), agora
-                    ),
-                )
-                for registro in minhas
-            ],
+            "inscricoes": itens,
             # O convite de retomada só aparece para quem pode aceitá-lo: identidade sem inscrição
             # alguma e com um endereço que consta de participação anterior de outra identidade. A
             # lista já foi materializada acima; perguntar de novo ao banco seria consulta a mais.
@@ -2199,6 +2214,7 @@ def acompanhamento(request, inscricao_id):
     por Retificação precisa aparecer remarcada. Os dados da inscrição continuam vindo da versão
     **aceita**, e é justamente por lerem versões diferentes que o aviso da `FR-078` existe.
     """
+    from processo_seletivo.coincidencias.application.participacao import efeitos_para_identidade
     from processo_seletivo.convocacao.application.selectors import vigentes_por_inscricao
 
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
@@ -2239,6 +2255,9 @@ def acompanhamento(request, inscricao_id):
     from processo_seletivo.agendamento.application.leitura import horarios_da_inscricao
 
     horarios = horarios_da_inscricao(registro)
+    efeito_de_cpf = efeitos_para_identidade(
+        inscricoes=[registro], identity_subject=_identidade.subject
+    ).get(registro.id)
     return render(
         request,
         "portal/acompanhamento.html",
@@ -2249,6 +2268,9 @@ def acompanhamento(request, inscricao_id):
             # O Perfil no começo da tela (177, FR-8110), do mesmo conteúdo vigente de onde saem o
             # canal e o cadastro reserva; vazio quando uma Retificação o retirou, e a linha some.
             "perfil_da_inscricao": _perfil_legivel(perfil)["nome"],
+            # A decisão é individual: a tela recebe somente o efeito desta Inscrição e dados
+            # publicados de revisão. A fundamentação integral permanece no dossiê institucional.
+            "efeito_de_cpf": efeito_de_cpf,
             # **A situação antes de tudo** (063, FR-1166): Situação → Por quê → O que fazer, saída
             # de uma função pura sobre o que esta view já leu — nenhuma consulta a mais (D-007).
             # Ela não recebe o corte nem a apuração de ocupação, e é isso que a impede de deduzir
@@ -2696,6 +2718,66 @@ def documento_do_candidato(request, inscricao_id, requirement_id):
         identidade=identidade_do_candidato.identidade_da_sessao(request),
         requirement_id=requirement_id,
         anexo=bool(request.GET.get("baixar")),
+    )
+
+
+@require_http_methods(["GET", "POST"])
+@resposta_privada
+def identificacao_da_inscricao(request, inscricao_id):
+    """A ação da própria identidade, ancorada numa inscrição que ela possui (182, FR-8424)."""
+    from processo_seletivo.coincidencias.application import evidencias as servico
+    from processo_seletivo.portal.forms import EvidenciaDeIdentificacaoForm
+
+    identidade = identidade_do_candidato.identidade_da_sessao(request)
+    if identidade is None:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    contexto = servico.contexto_do_titular(
+        inscricao_id=inscricao_id, identity_subject=identidade.subject
+    )
+    formulario = EvidenciaDeIdentificacaoForm(request.POST or None, request.FILES or None)
+    erro = ""
+    if request.method == "POST" and formulario.is_valid():
+        try:
+            servico.enviar(
+                solicitacao=contexto.solicitacao,
+                identity_subject=identidade.subject,
+                tipo=formulario.cleaned_data["tipo"],
+                arquivo=formulario.cleaned_data["arquivo"],
+            )
+        except DomainError as exc:
+            erro = exc.detail
+        else:
+            _avisar(request, "Documento recebido. Guarde o resumo SHA-256 mostrado nesta página.")
+            return redirect(reverse("portal:identificacao", args=[inscricao_id]))
+    elif request.method == "POST":
+        erro = "Confira o tipo e escolha um arquivo em PDF."
+    return render(
+        request,
+        "portal/identificacao.html",
+        {
+            "contexto": contexto,
+            "formulario": formulario,
+            "erro": erro,
+            "pode_enviar": contexto.solicitacao is not None
+            and (contexto.prazo is None or timezone.now() <= contexto.prazo),
+            **_mensagens(request),
+        },
+    )
+
+
+@require_http_methods(["GET"])
+def evidencia_de_identificacao(request, inscricao_id, evidencia_id):
+    """Entrega bytes conferidos somente ao sujeito da solicitação, sem URL direta."""
+    from processo_seletivo.coincidencias.interface.arquivos import entregar_ao_titular
+
+    identidade = identidade_do_candidato.identidade_da_sessao(request)
+    if identidade is None:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
+    return entregar_ao_titular(
+        request,
+        identidade=identidade,
+        inscricao_id=inscricao_id,
+        evidencia_id=evidencia_id,
     )
 
 
@@ -3725,6 +3807,11 @@ def comprovante(request, inscricao_id):
     # reescreve não prova nada (FR-058, FR-063).
     versao = registro.versao_aceita or versao
     conteudo = versao.content
+    from processo_seletivo.coincidencias.application.evidencias import acoes_por_inscricao
+
+    identificacao_da_coincidencia = acoes_por_inscricao(
+        [registro], identity_subject=identidade.subject, agora=timezone.now()
+    ).get(registro.id)
     return render(
         request,
         "portal/comprovante.html",
@@ -3765,6 +3852,9 @@ def comprovante(request, inscricao_id):
             "confirmacao": confirmacao.ultima(registro),
             # Só a frase do intervalo (FR-8363); a recusa, quando houver, é de outra tela.
             "aviso_da_confirmacao": request.session.pop(CHAVE_DO_AVISO, ""),
+            # A confirmação continua começando pelo ato concluído; a identificação é uma ação
+            # separada e nunca transforma o documento em condição do protocolo (182, UX-1040).
+            "identificacao_da_coincidencia": identificacao_da_coincidencia,
         },
     )
 

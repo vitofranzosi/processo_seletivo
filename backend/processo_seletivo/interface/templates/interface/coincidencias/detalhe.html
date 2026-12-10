@@ -1,0 +1,98 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Análise de coincidência de CPF{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/coincidencias.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:coincidencias-fila' processo.id edital.id %}">Coincidências de CPF</a> › <span aria-current="page">Análise do caso</span></nav>{% endblock %}
+{% block conteudo %}
+<div class="coincidencias-de-cpf">
+<h1>Análise de coincidência de CPF</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — caso <span class="codigo">{{ caso.id }}</span></p>
+{% if request.GET.feito %}<p class="sucesso" role="status">Registro concluído. A trilha do caso foi atualizada.</p>{% endif %}
+<p><span class="situacao s-{{ estado.value }}">{{ estado.value }}</span> · revisão {{ caso.revisao }}</p>
+
+<section aria-labelledby="inscricoes-do-caso">
+<h2 id="inscricoes-do-caso">Inscrições alcançadas</h2>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Inscrições alcançadas">
+<table>
+  <thead><tr><th scope="col">Protocolo</th><th scope="col">Dados declarados</th><th scope="col">Perfil</th><th scope="col">Envio</th></tr></thead>
+  <tbody>{% for item in inscricoes %}<tr>
+    <th scope="row" class="codigo">{{ item.inscricao.protocolo }}</th>
+    <td><strong>{{ item.inscricao.nome }}</strong><br>{{ item.inscricao.data_nascimento|date:"d/m/Y" }}<br>{{ item.inscricao.email }}</td>
+    <td>{{ item.perfil }}</td>
+    <td>{{ item.inscricao.submitted_at|date:"d/m/Y H:i:s" }}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="evidencias-do-caso">
+<h2 id="evidencias-do-caso">Evidências e instrução</h2>
+{% for instrucao in instrucoes %}
+<article class="painel">
+  <h3>{{ instrucao.rotulo }}</h3>
+  {% if instrucao.documentos %}<h4>Documentos reaproveitados da inscrição</h4><ul>{% for item in instrucao.documentos %}<li>{{ item.nome }} — recebido em {{ item.documento.uploaded_at|date:"d/m/Y H:i" }} — SHA-256 <span class="codigo">{{ item.documento.content_hash }}</span> — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'inscricao' item.documento.id %}?baixar=1">Baixar arquivo para conferência</a></li>{% endfor %}</ul>{% endif %}
+  {% if instrucao.solicitacao %}
+    {% if instrucao.evidencias %}<h4>Documentos adicionais</h4><ul>{% for evidencia in instrucao.evidencias %}<li>{{ evidencia.get_tipo_display }} — recebido em {{ evidencia.enviada_em|date:"d/m/Y H:i" }} — SHA-256 <span class="codigo">{{ evidencia.sha256 }}</span> — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'evidencia' evidencia.id %}?baixar=1">Baixar arquivo para conferência</a></li>{% endfor %}</ul>{% elif not instrucao.documentos %}<p>Nenhum arquivo recebido.</p>{% endif %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="complemento"><input type="hidden" name="identidade" value="{{ instrucao.inscricao.identity_subject }}"><button class="acao" type="submit">Solicitar complementação</button></form>
+  {% endif %}
+</article>
+{% endfor %}
+</section>
+
+<section aria-labelledby="avisos-do-caso">
+<h2 id="avisos-do-caso">Comunicações</h2>
+{% if entregas %}<ul>{% for entrega in entregas %}<li>{{ entrega.rotulo_evento }} — {{ entrega.rotulo_identidade }} — {{ entrega.estado }}
+{% if entrega.pode_reenviar %}<form method="post" class="acao-em-linha">
+  {% csrf_token %}<input type="hidden" name="acao" value="reenviar"><input type="hidden" name="aviso" value="{{ entrega.aviso.id }}"><input type="hidden" name="chave_idempotencia" value="{{ entrega.chave_idempotencia }}">
+  <label>Justificativa do reenvio <textarea name="justificativa" rows="3" required></textarea></label>
+  <button class="acao" type="submit">Reenviar aviso</button>
+</form>{% endif %}</li>{% endfor %}</ul>{% else %}<p>Nenhuma comunicação preparada.</p>{% endif %}
+<p class="sub">O estado “aceita” informa somente a resposta do servidor de correio; a Área do Candidato permanece a fonte da ação.</p>
+</section>
+
+<section aria-labelledby="consulta-cadastral">
+<h2 id="consulta-cadastral">Consulta cadastral manual</h2>
+<p class="aviso">Situação cadastral não comprova controle do e-mail nem decide que duas identidades são a mesma pessoa.</p>
+{% if caso.consultas.all %}<ul>{% for consulta in caso.consultas.all %}<li>{{ consulta.get_resultado_display }} — {{ consulta.consultada_em|date:"d/m/Y H:i" }}{% if consulta.referencia_de_autenticidade %} — referência {{ consulta.referencia_de_autenticidade }}{% endif %}{% if consulta.comprovante %} — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'consulta' consulta.id %}?baixar=1">Baixar comprovante para conferência</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}<input type="hidden" name="acao" value="consulta">
+  {{ consulta_form.non_field_errors }}
+  {% for field in consulta_form %}<p class="campo">{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+  <p class="salvar"><button class="botao" type="submit">Registrar consulta</button></p>
+</form>
+</section>
+
+<section aria-labelledby="manifestacoes-do-caso">
+<h2 id="manifestacoes-do-caso">Manifestações</h2>
+{% if caso.manifestacoes.all %}<ul>{% for item in caso.manifestacoes.all %}<li><strong>{{ item.get_natureza_display }}</strong>, recebida em {{ item.recebida_em|date:"d/m/Y H:i" }}: {{ item.resumo }}</li>{% endfor %}</ul>{% else %}<p>Nenhuma manifestação registrada. A ausência não equivale a concordância.</p>{% endif %}
+<form method="post">
+  {% csrf_token %}<input type="hidden" name="acao" value="manifestacao">
+  {{ manifestacao_form.non_field_errors }}
+  {% for field in manifestacao_form %}<p class="campo">{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+  <p class="salvar"><button class="botao" type="submit">Registrar manifestação</button></p>
+</form>
+</section>
+
+{% if pode_decidir %}<section aria-labelledby="decisao-do-caso">
+<h2 id="decisao-do-caso">{% if em_revisao %}Revisão institucional{% else %}Decisão institucional{% endif %}</h2>
+{% if em_revisao %}<p class="aviso">Esta decisão será sucessora da anterior. A decisão original permanecerá íntegra na trilha.</p>{% endif %}
+<p>Use o mesmo número de grupo para identidades que a análise institucional concluiu pertencerem à mesma pessoa. O sistema calcula os efeitos pela ordem publicada; quem decide não escolhe qual envio prevalece.</p>
+<form method="post">
+  {% csrf_token %}<input type="hidden" name="acao" value="{% if previa %}confirmar{% else %}previa{% endif %}">
+  {{ decisao_form.revisao_do_caso }}{{ decisao_form.assinatura }}{{ decisao_form.versao_id }}
+  {% for field in decisao_form.visible_fields %}<p class="campo">{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+  <fieldset><legend>Evidências consideradas</legend>
+    {% for item in documentos_para_decisao %}<label><input type="checkbox" name="documento" value="{{ item.documento.id }}"{% if item.selecionado %} checked{% endif %}> {{ item.nome }} — {{ item.rotulo_identidade }}, {{ item.documento.uploaded_at|date:"d/m/Y H:i" }}</label><br>{% endfor %}
+    {% for item in evidencias_para_decisao %}<label><input type="checkbox" name="evidencia" value="{{ item.evidencia.id }}"{% if item.selecionado %} checked{% endif %}> {{ item.evidencia.get_tipo_display }}, {{ item.evidencia.enviada_em|date:"d/m/Y H:i" }}</label><br>{% endfor %}
+    {% for item in consultas_para_decisao %}<label><input type="checkbox" name="consulta" value="{{ item.consulta.id }}"{% if item.selecionado %} checked{% endif %}> Consulta {{ item.consulta.get_resultado_display }}, {{ item.consulta.consultada_em|date:"d/m/Y H:i" }}</label><br>{% endfor %}
+    {% for item in manifestacoes_para_decisao %}<label><input type="checkbox" name="manifestacao" value="{{ item.manifestacao.id }}"{% if item.selecionado %} checked{% endif %}> Manifestação {{ item.manifestacao.recebida_em|date:"d/m/Y H:i" }}</label><br>{% endfor %}
+  </fieldset>
+  {% if previa %}
+  <h3>Prévia dos efeitos</h3>
+  <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Prévia dos efeitos"><table><thead><tr><th scope="col">Protocolo</th><th scope="col">Efeito</th><th scope="col">Razão</th><th scope="col">Referência</th></tr></thead><tbody>{% for item in previa.efeitos %}<tr><th scope="row" class="codigo">{{ item.inscricao.protocolo }}</th><td>{{ item.rotulo_efeito }}</td><td>{{ item.rotulo_razao }}</td><td>{% if item.substituida_por %}{{ item.substituida_por.protocolo }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="aviso"><strong>Confira antes de confirmar.</strong> A decisão será imutável. Nova inscrição, evidência ou manifestação torna esta prévia obsoleta.</p>
+  {% endif %}
+  <p class="salvar"><button class="botao" type="submit">{% if previa %}{% if em_revisao %}Confirmar revisão{% else %}Confirmar decisão{% endif %}{% else %}{% if em_revisao %}Gerar prévia da revisão{% else %}Gerar prévia{% endif %}{% endif %}</button></p>
+</form>
+</section>{% endif %}
+</div>
+{% endblock %}

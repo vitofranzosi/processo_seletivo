@@ -453,7 +453,16 @@ def test_o_cartao_do_documento_nao_ganha_ajuda(client, seletor_ligado, edital):
     assert "como-preencher" not in cartao
     assert sorted(re.findall(r'<span class="oculto" id="([^"]+)"', cartao)) == sorted(
         f"ajuda-{nome}-0"
-        for nome in ("chave", "instrucao", "alcance", "momento", "aproveita", "condicao", "modelo")
+        for nome in (
+            "chave",
+            "instrucao",
+            "alcance",
+            "momento",
+            "aproveita",
+            "condicao",
+            "finalidade-identidade",
+            "modelo",
+        )
     )
 
 

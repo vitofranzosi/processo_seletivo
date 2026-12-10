@@ -20,7 +20,8 @@ AGENDA = "AGENDA"
 # publicação nem de uma chamada. Cita a Etapa, e não o marco nem o Perfil: o passo é de todas as
 # inscrições que a Etapa alcança, em qualquer Perfil (research T-004).
 PASSO = "PASSO"
-ORIGENS = (RESULTADO, CHAMADA, PENDENCIA, AGENDA, PASSO)
+COINCIDENCIA = "COINCIDENCIA"
+ORIGENS = (RESULTADO, CHAMADA, PENDENCIA, AGENDA, PASSO, COINCIDENCIA)
 #: A origem por extenso, para as frases que nomeiam onde uma variável tem valor.
 ORIGEM_POR_EXTENSO = {
     RESULTADO: "resultado",
@@ -28,6 +29,7 @@ ORIGEM_POR_EXTENSO = {
     PENDENCIA: "pendência",
     AGENDA: "agenda",
     PASSO: "passo de uma etapa",
+    COINCIDENCIA: "ação necessária para a inscrição",
 }
 #: A marca do modelo inicial do aviso do passo (171, FR-7320, T-005).
 CHAVE_DO_MODELO_DO_PASSO = PASSO

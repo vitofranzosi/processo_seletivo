@@ -238,6 +238,10 @@ MODELOS = RAIZ / "interface/templates/interface"
 # Quem carrega cada arquivo de `telas/` e de `grupos/`. Escrito à mão, e não derivado dos modelos: é
 # a afirmação que o teste confere — "o estilo de uma tela não viaja nas outras" (040, FR-2096).
 QUEM_CARREGA = {
+    "interface/telas/coincidencias.css": {
+        "coincidencias/detalhe.html",
+        "coincidencias/fila.html",
+    },
     # A agenda da Etapa (167): configurar e montar, com o medidor e as larguras de Minhas etapas; e,
     # na entrega B, a conferência e a agenda publicada.
     "interface/telas/agenda-da-etapa.css": {
@@ -405,6 +409,12 @@ QUEM_CARREGA = {
     "interface/telas/corte.css": {"corte.html", "corte_confirmar.html"},
     # As publicações das inscrições (148): a escolha do ato e a conferência dos nomes.
     "interface/telas/publicacoes-das-inscricoes.css": {"publicacoes_das_inscricoes.html"},
+    # A importação por arquivo (183): escolher, conferir e a orientação sobre o arquivo.
+    "interface/telas/importacao.css": {
+        "importar.html",
+        "importar_conferencia.html",
+        "arquivo_de_configuracao.html",
+    },
 }
 
 
@@ -412,11 +422,11 @@ def test_cada_folha_de_tela_e_carregada_so_por_quem_a_usa():
     """`FR-2096`, `SC-815`: nenhum arquivo de tela viaja numa tela que não o usa, e nenhuma tela
     que tinha estilo deixa de carregá-lo. A base nunca cita arquivo de tela, que iria em todas."""
     citacoes = {}
-    for modelo in sorted(MODELOS.glob("*.html")):
+    for modelo in sorted(MODELOS.rglob("*.html")):
         for caminho in re.findall(
             r"""\{%\s*estatico\s+'(interface/(?:telas|grupos)/[^']+)'""", modelo.read_text()
         ):
-            citacoes.setdefault(caminho, set()).add(modelo.name)
+            citacoes.setdefault(caminho, set()).add(modelo.relative_to(MODELOS).as_posix())
 
     assert citacoes == QUEM_CARREGA
     arquivos = {
