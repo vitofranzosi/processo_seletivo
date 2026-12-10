@@ -78,8 +78,8 @@ def impedimento(conteudo, *, perfil_id, lista_id=None):
         return (
             nomes.ACRESCIMO_FORA_DA_LINHA_GERAL,
             # **A frase mudou com a `184`** (FR-8625, UX-1083): o Perfil que reparte vagas entre
-            # modalidades tem caminho — a vaga é registrada no Perfil e vai ao recorte pela sequência
-            # de convocação. O que continua fora é escolher o recorte por conta própria.
+            # modalidades tem caminho — a vaga é registrada no Perfil e vai ao recorte pela
+            # sequência de convocação. O que continua fora é escolher o recorte aqui.
             "Este Perfil reparte vagas entre modalidades: a vaga acrescida é registrada no Perfil, "
             "e vai ao recorte que a sequência de convocação do Edital indica — e não a um recorte "
             "escolhido aqui.",

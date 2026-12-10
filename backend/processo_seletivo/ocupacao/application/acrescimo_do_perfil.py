@@ -82,8 +82,8 @@ def _efetivas_base(*, edital, perfil_id, marco_id, lista_id, linha):
 def _titulares(*, edital, perfil_id, marco_id, versao, recortes, variacao):
     """`(antes, depois, estado)`: os titulares de cada recorte sem e com a variação do ato.
 
-    **A mesma conta da apuração** (`titulares_iniciais`, com a concorrência concomitante), feita duas
-    vezes — e nenhuma regra nova. O empate na fronteira não é julgado aqui: quem o recusa é a
+    **A mesma conta da apuração** (`titulares_iniciais`, com a concorrência concomitante), feita
+    duas vezes — e nenhuma regra nova. O empate na fronteira não é julgado aqui: quem o recusa é a
     emissão, e a prévia não deve decidir por ela.
     """
     antes, depois, estado = {}, {}, {}
@@ -199,7 +199,7 @@ def _pendencias_de_emissao(estado, afetados, at):
 def previa_do_acrescimo_no_perfil(
     *, edital, perfil_id, marco_id, quantidade, chamadas_do_perfil, fato_em=None, at=None
 ):
-    """O que o ato faria agora, vaga a vaga, e a recusa que daria — **sem gravar nada** (FR-8616)."""
+    """O que o ato faria agora, vaga a vaga, e a recusa que daria — sem gravar nada (FR-8616)."""
     versao = effective_version(edital_id=edital.id, at=at)
     perfil = transcricao.perfil_publicado(versao.content, perfil_id)
     rotulos, _ = transcricao.recortes_aceitos(perfil)
@@ -578,7 +578,8 @@ def _razao(registro, recortes):
         for r in recortes
     )
     return (
-        f"{registro.get_especie_display()} de {registro.quantidade} vaga(s) no lote {registro.lote}, "
+        f"{registro.get_especie_display()} de {registro.quantidade} vaga(s) "
+        f"no lote {registro.lote}, "
         f"Perfil {registro.perfil_id}, marco {registro.marco_id}, "
         f"lista {registro.lista_id or 'ampla concorrência'}, posições "
         + ", ".join(str(p) for p in registro.posicoes)
@@ -611,7 +612,7 @@ def _linhas_do_lote(edital, lote):
 def previa_do_desfazimento_do_lote(
     *, edital, lote, quantidade, pessoas_chamadas, chamadas_do_perfil, at=None
 ):
-    """O que o desfazimento faria: as posições que voltam, os recortes que perdem vaga, as travas."""
+    """O que o desfazimento faria: as posições que voltam, os recortes que perdem, as travas."""
     linhas = _linhas_do_lote(edital, identificador(lote))
     primeira = linhas[0]
     perfil_id, marco_id = primeira.perfil_id, primeira.marco_id
@@ -823,7 +824,9 @@ def desfazer_lote(
             previa["perfilId"],
             previa["marcoId"],
             previa,
-            motivo=f"Vagas acrescidas desfeitas: {previa['quantidade']}. Motivo: {payload['motivo']}",
+            motivo=(
+                f"Vagas acrescidas desfeitas: {previa['quantidade']}. Motivo: {payload['motivo']}"
+            ),
             correlation_id=correlation_id,
         )
         for registro in registros:

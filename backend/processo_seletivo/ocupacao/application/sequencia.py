@@ -435,7 +435,8 @@ def conferir_transcricao(
     if previa["regraDeFim"] not in nomes.REGRAS_DE_FIM:
         raise DomainError(
             nomes.REGRA_DE_FIM_OBRIGATORIA,
-            "Diga o que o Edital manda quando as posições acabam: recomeçar do início, ou encerrar.",
+            "Diga o que o Edital manda quando as posições acabam: recomeçar do início, ou "
+            "encerrar.",
             422,
             campo="regra_de_fim",
         )

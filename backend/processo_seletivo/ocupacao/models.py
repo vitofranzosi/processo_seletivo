@@ -412,8 +412,8 @@ class SequenciaDeConvocacao(models.Model):
     — *"1ª AC, 2ª PcD, 3ª PPIQ…"*, item 10.5 do 140/2025 —, e a comissão a leva ao sistema citando o
     item. Não é Retificação: nada do que o Edital diz muda, e nenhum documento é emitido.
 
-    **Posição nomeia Modalidade, e não linha do quadro** (T-002): a Retificação troca a identidade da
-    linha sem trocar o recorte. `""` é a linha geral, numa grafia só (FR-8601).
+    **Posição nomeia Modalidade, e não linha do quadro** (T-002): a Retificação troca a identidade
+    da linha sem trocar o recorte. `""` é a linha geral, numa grafia só (FR-8601).
 
     **Substitui-se, e não se edita** (FR-8605). A sucessora cita a anterior, e a vigente é a que
     ninguém sucedeu — a mesma leitura da apuração. A sucessora não muda o recorte de posição
@@ -496,6 +496,9 @@ class HistoriaExternaRegistrada(models.Model):
         constraints = [
             models.CheckConstraint(condition=~Q(fundamento=""), name="ck_historia_com_fundamento")
         ]
+
+    def __str__(self):
+        return f"história registrada da sequência {self.sequencia_id}"
 
     def save(self, *args, **kwargs):
         if not self._state.adding:

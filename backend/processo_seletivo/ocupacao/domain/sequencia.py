@@ -3,12 +3,12 @@
 **Nada aqui toca banco**, pela razão de `apuracao.py`: o que o ato decide tem de ser testável
 alimentando a função com o que ele leu.
 
-**A posição consumida é a de menor número livre** (FR-8608, D-005). O desfazimento devolve posições
-do meio da sequência, e o acréscimo seguinte as consome antes de avançar: a sequência nunca salta nem
-repete posição. A consequência, que a conferência 1 do `research.md` mede, é que **o total líquido não
-determina a distribuição** — o mesmo líquido tem outra repartição enquanto a posição devolvida não
-for consumida de novo. A equivalência entre acréscimos fracionados e o único vale entre históricos
-equivalentes, e não por aritmética do total.
+**A posição consumida é a de menor número livre** (FR-8608, D-005). O desfazimento devolve
+posições do meio da sequência, e o acréscimo seguinte as consome antes de avançar: a sequência
+nunca salta nem repete posição. A consequência, que a conferência 1 do `research.md` mede, é que
+**o total líquido não determina a distribuição** — o mesmo líquido tem outra repartição enquanto
+a posição devolvida não for consumida de novo. A equivalência entre acréscimos fracionados e o
+único vale entre históricos equivalentes, e não por aritmética do total.
 
 **O recorte é a identidade da Modalidade, em texto**, com `""` para a linha geral (FR-8601). Quem
 converte em `lista_id` é a aplicação.
@@ -24,9 +24,10 @@ def consumidas(registros):
     não consome nada.
 
     **Por contagem, e não por diferença de conjuntos.** A posição devolvida volta a ser consumida
-    pelo acréscimo seguinte, e então aparece duas vezes como tomada e uma como devolvida. A diferença
-    de conjuntos a daria livre para sempre — e o acréscimo seguinte a consumiria pela segunda vez,
-    pondo duas vagas no recorte de uma posição só. *Foi a primeira versão desta função.*
+    pelo acréscimo seguinte, e então aparece duas vezes como tomada e uma como devolvida. A
+    diferença de conjuntos a daria livre para sempre — e o acréscimo seguinte a consumiria pela
+    segunda vez, pondo duas vagas no recorte de uma posição só. *Foi a primeira versão desta
+    função.*
     """
     saldo = {}
     for especie, posicoes in registros:
