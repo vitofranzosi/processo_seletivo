@@ -67,8 +67,14 @@ def rascunho_sorteado_com_quadro(
     com_corte=False,
     excedente=0,
     sem_corte=False,
+    reserva=None,
+    alvo=None,
 ):
     """O rascunho do certame de cotas, com quadro publicado e reversão opcional.
+
+    `reserva` declara o cadastro de reserva, e `alvo` separa o alvo do corte das vagas da ampla: o
+    Edital de bolsista da `184` publica zero vaga em todo recorte e corta, ainda assim, quem a
+    ordem alcança — sem os dois, o alvo derivado das vagas seria zero e ninguém progrediria.
 
     **O total do Perfil acompanha o quadro**, senão a conferência da soma da `025` recusa a
     submissão — descobri isso pela recusa `blocking_findings`, que é exatamente onde ela deve
@@ -97,7 +103,9 @@ def rascunho_sorteado_com_quadro(
                 # concorrência". Um alvo maior que o quadro faria a faixa alcançar suplentes, que é
                 # legítimo e é outro cenário — o do teto da ocupação.
                 perfil["classificationMilestones"][0]["cutRule"] = regra_de_corte_do_sorteio(
-                    etapa_governada=governada, alvo=geral, excedente=excedente
+                    etapa_governada=governada,
+                    alvo=geral if alvo is None else alvo,
+                    excedente=excedente,
                 )
     for perfil in rascunho["profiles"]:
         if str(perfil["id"]) != PROFILE_ID:
@@ -126,6 +134,10 @@ def rascunho_sorteado_com_quadro(
             perfil["vacancyReversion"] = {"kind": reversao}
         if ampla_declarada is not None:
             perfil["generalCompetitionModalityId"] = ampla_declarada
+        if reserva is not None:
+            from tests.fixtures.snapshot import com_cadastro
+
+            com_cadastro(perfil, reserva)
     return rascunho
 
 

@@ -349,6 +349,24 @@ class AcrescimoDeVagas(models.Model):
     )
     registrado_por = models.CharField(max_length=255)
     registrado_em = models.DateTimeField()
+    # **O acréscimo do Perfil grava uma linha por recorte destinado** (184, T-003), e o lote as une:
+    # as linhas de um mesmo ato levam o mesmo valor, e o desfazimento do lote cita todas elas. Nulo
+    # nas linhas da `097`, que são de um recorte só.
+    lote = models.UUIDField(null=True, blank=True)
+    # As posições da sequência que esta linha consumiu (acréscimo) ou devolveu (desfazimento). Vazio
+    # nas linhas da `097`. A conta do que está consumido é `domain.sequencia.consumidas`.
+    posicoes = models.JSONField(default=list, blank=True)
+    # **Quando a vaga surgiu**, se o acréscimo registra história de fora do sistema (184, FR-8624).
+    # `registrado_em` é o instante do registro; os dois são distintos, e a trilha guarda os dois.
+    fato_em = models.DateField(null=True, blank=True)
+    # A sequência vigente no ato, que destinou as posições acima.
+    sequencia = models.ForeignKey(
+        "SequenciaDeConvocacao",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="acrescimos",
+    )
 
     class Meta:
         constraints = [
@@ -385,6 +403,107 @@ class AcrescimoDeVagas(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("AcrescimoDeVagas é append-only")
+
+
+class SequenciaDeConvocacao(models.Model):
+    """A ordem em que as vagas surgidas depois da publicação se repartem entre os recortes (184).
+
+    **Transcrita pela comissão, e não publicada** (FR-8600, D-008 item 1). O Edital já diz a regra
+    — *"1ª AC, 2ª PcD, 3ª PPIQ…"*, item 10.5 do 140/2025 —, e a comissão a leva ao sistema citando o
+    item. Não é Retificação: nada do que o Edital diz muda, e nenhum documento é emitido.
+
+    **Posição nomeia Modalidade, e não linha do quadro** (T-002): a Retificação troca a identidade da
+    linha sem trocar o recorte. `""` é a linha geral, numa grafia só (FR-8601).
+
+    **Substitui-se, e não se edita** (FR-8605). A sucessora cita a anterior, e a vigente é a que
+    ninguém sucedeu — a mesma leitura da apuração. A sucessora não muda o recorte de posição
+    consumida: a vaga já destinada não muda de recorte por conta de uma transcrição nova.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edital = models.ForeignKey(
+        Edital, on_delete=models.PROTECT, related_name="sequencias_de_convocacao"
+    )
+    perfil_id = models.UUIDField()
+    posicoes = models.JSONField()
+    regra_de_fim = models.CharField(
+        max_length=16,
+        choices=[(nomes.RECOMECA, "Recomeça do início"), (nomes.ENCERRA, "Encerra")],
+    )
+    # **A volta à ampla que o texto declara e o Perfil publicado não estrutura** (FR-8611). Uma das
+    # espécies da `016`, ou vazio; a emissão só a lê quando o Perfil publicado não declara nenhuma.
+    reversao = models.CharField(max_length=32, blank=True, default="")
+    fundamento = models.TextField()
+    # Se o Perfil já convocou fora do sistema (FR-8626): com ela, a história entra antes do primeiro
+    # acréscimo novo.
+    convocacao_externa = models.BooleanField(default=False)
+    substitui = models.OneToOneField(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="substituida_por",
+    )
+    motivo_da_substituicao = models.TextField(blank=True, default="")
+    versao = models.ForeignKey(
+        VersaoConsolidada, on_delete=models.PROTECT, related_name="sequencias_de_convocacao"
+    )
+    registrado_por = models.CharField(max_length=255)
+    registrado_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(regra_de_fim__in=list(nomes.REGRAS_DE_FIM)),
+                name="ck_sequencia_regra_de_fim",
+            ),
+            models.CheckConstraint(condition=~Q(fundamento=""), name="ck_sequencia_com_fundamento"),
+            models.CheckConstraint(
+                condition=Q(substitui__isnull=True) | ~Q(motivo_da_substituicao=""),
+                name="ck_sequencia_substituida_com_motivo",
+            ),
+        ]
+        indexes = [models.Index(fields=["edital", "perfil_id"], name="ix_sequencia_perfil")]
+
+    def __str__(self):
+        return f"sequência de {len(self.posicoes or [])} posições do Perfil {self.perfil_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("SequenciaDeConvocacao é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("SequenciaDeConvocacao é append-only")
+
+
+class HistoriaExternaRegistrada(models.Model):
+    """Que a comissão terminou de levar ao sistema o que aconteceu fora dele (184, FR-8626).
+
+    Antes dela, o Perfil que declarou convocação externa só aceita acréscimo de história; depois,
+    só acréscimo novo. É o que impede a sequência de recomeçar sem saber quem já foi chamado.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sequencia = models.OneToOneField(
+        SequenciaDeConvocacao, on_delete=models.PROTECT, related_name="historia_registrada"
+    )
+    fundamento = models.TextField()
+    registrado_por = models.CharField(max_length=255)
+    registrado_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~Q(fundamento=""), name="ck_historia_com_fundamento")
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("HistoriaExternaRegistrada é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("HistoriaExternaRegistrada é append-only")
 
 
 class VagaNaoPreenchida(models.Model):

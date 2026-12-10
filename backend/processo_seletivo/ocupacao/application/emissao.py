@@ -220,8 +220,21 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # "não constarão na lista de classificados como autodeclarados, abrindo vaga para o próximo
     # suplente autodeclarado". A vaga reservada **continua sendo da reserva**, e o que muda é
     # que ele não a ocupou.
+    # **E os acréscimos da ampla que essa conta leu, congelados** (184, T-006): a reservada fica
+    # obsoleta quando a ampla recebe vaga depois dela, e a reprodução sabe o que ela considerou.
+    acrescimos_da_ampla = (
+        selectors.acrescimos_da_ampla(edital=edital, perfil_id=perfil, marco_id=marco)
+        if lista is not None
+        else []
+    )
     ocupantes_da_ampla = (
-        selectors.ocupantes_da_ampla(edital=edital, perfil_id=perfil, marco_id=marco, versao=versao)
+        selectors.ocupantes_da_ampla(
+            edital=edital,
+            perfil_id=perfil,
+            marco_id=marco,
+            versao=versao,
+            acrescimos=acrescimos_da_ampla,
+        )
         if lista is not None
         else set()
     )
@@ -257,7 +270,13 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # a comissão declarou não preenchida, com fundamento, continua declarada até o ato contrário, e
     # a reversão alcança só o que sobra. Cedê-la seria desfazer a declaração sem ato — o que a
     # `155` exclui (D-001) —, e deixá-la na conta faria a apuração passar das vagas.
-    especie_da_reversao = _declaracao(versao.content, perfil_id=perfil)
+    # **A reversão transcrita é a segunda fonte, e só quando o Perfil publicado não declara
+    # nenhuma** (184, FR-8611, T-009): o texto do Edital a escreve, e a comissão a transcreveu com o
+    # item citado junto da sequência. A publicada vence sempre.
+    # Lida só na reservada, que é a única que cede: a ampla não paga a consulta.
+    especie_da_reversao = _declaracao(versao.content, perfil_id=perfil) or (
+        _transcrita(edital, perfil) if lista is not None else None
+    )
     cede = (
         movimento_de_vaga.quantidade_que_a_cota_cede(
             especie=especie_da_reversao,
@@ -301,7 +320,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         universo={
             "rowId": str(linha.get("id")) if linha.get("id") else None,
             "immediateVacancies": publicadas,
-            "vacancyReversion": _declaracao(versao.content, perfil_id=perfil),
+            "vacancyReversion": especie_da_reversao,
             "governedStage": str(etapa) if etapa else None,
             "orderId": str(ato.id),
             "cutId": str(corte.id) if corte is not None else None,
@@ -312,6 +331,11 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             + ([str(identidade_do_movimento)] if identidade_do_movimento else []),
             "efeitosLidos": [str(e.id) for e in efeitos],
             "acrescimosLidos": [str(a.id) for a in acrescimos],
+            **(
+                {"acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla]}
+                if lista is not None
+                else {}
+            ),
             "naoPreenchidasLidas": [str(n.id) for n in nao_preenchidas_lidas],
         },
         emitida_por=str(getattr(actor, "subject", actor)),
@@ -359,6 +383,13 @@ def _declaracao(conteudo, *, perfil_id):
 
     perfil = por_identidade((conteudo or {}).get("profiles"), perfil_id) or {}
     return reversao.declarada(perfil)
+
+
+def _transcrita(edital, perfil):
+    # Importada aqui: `sequencia` importa este módulo, e a seta é dela para cá.
+    from processo_seletivo.ocupacao.application.sequencia import reversao_transcrita
+
+    return reversao_transcrita(edital=edital, perfil_id=perfil)
 
 
 def _quantidade(linha):

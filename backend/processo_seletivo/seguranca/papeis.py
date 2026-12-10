@@ -230,6 +230,14 @@ TABELAS_APPEND_ONLY = (
     # E o documento de cada ato (`D-012`): os bytes do PDF como saíram. Um compositor que mudasse
     # depois não pode mudar o documento publicado, e o banco é quem garante.
     "agendamento_documentodoatodaagenda",
+    # A sequência de convocação transcrita e a história externa registrada (184). Append-only pela
+    # razão da vaga acrescida que elas destinam: a sequência é o que explica por que a vaga de hoje
+    # foi à PPIQ e não à ampla, e reescrevê-la mudaria, sem rastro, o recorte de vagas já chamadas.
+    "ocupacao_sequenciadeconvocacao",
+    "ocupacao_historiaexternaregistrada",
+    # A chamada feita fora do sistema, levada a ele depois (184): a data do ato original e o
+    # documento que a prova. Reescrevê-la moveria o instante de onde o prazo correu.
+    "convocacao_registrodechamadaexterna",
 )
 
 

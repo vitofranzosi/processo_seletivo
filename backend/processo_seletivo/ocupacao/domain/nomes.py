@@ -143,3 +143,37 @@ ATO_INEXISTENTE = "ato_inexistente"
 # **A conta que o banco recusaria, dita pelo nome** (155, R-002): `ocupadas + nao_preenchidas`
 # acima das efetivas. A emissão e a declaração a recusam antes de chegar à constraint.
 NAO_PREENCHIDAS_ALEM_DAS_VAGAS = "nao_preenchidas_alem_das_vagas"
+
+# --- A sequência de convocação e o acréscimo do Perfil (184) -----------------------------------
+# As regras de fim da sequência (FR-8603): o que acontece quando as posições acabam. Declaradas, e
+# nunca escolhidas pelo sistema — o 140/2025 só diz o que faz porque a resposta institucional disse.
+RECOMECA = "RECOMECA"
+ENCERRA = "ENCERRA"
+REGRAS_DE_FIM = (RECOMECA, ENCERRA)
+# **A linha geral numa grafia só** (FR-8601): a posição que nomeia a ampla guarda o texto vazio, e
+# o recorte dela é o nulo, como em toda a ocupação.
+LINHA_GERAL = ""
+# O token que a transcrição aceita para a linha geral, além do código da Modalidade apontada como
+# ampla (research, T-011).
+TOKEN_DA_AMPLA = "AMPLA"
+
+SEQUENCIA_SEM_MODALIDADE = "sequencia_sem_modalidade"
+SEQUENCIA_VAZIA = "sequencia_vazia"
+POSICAO_FORA_DO_QUADRO = "posicao_fora_do_quadro"
+REGRA_DE_FIM_OBRIGATORIA = "regra_de_fim_obrigatoria"
+REVERSAO_INVALIDA = "reversao_invalida"
+REVERSAO_JA_PUBLICADA = "reversao_ja_publicada"
+SEQUENCIA_VIGENTE_EXISTENTE = "sequencia_vigente_existente"
+SEQUENCIA_SUBSTITUIDA = "sequencia_substituida"
+SUBSTITUICAO_ALTERA_CONSUMIDAS = "substituicao_altera_consumidas"
+SEQUENCIA_AUSENTE = "sequencia_ausente"
+SEQUENCIA_ESGOTADA = "sequencia_esgotada"
+# **A D-007 pendente, dita pelo nome** (FR-8632): o ato faria titular de um recorte quem já tem
+# chamada noutro, e a regra que decide o que prevalece não foi declarada.
+PREVALENCIA_PENDENTE = "prevalencia_pendente"
+HISTORIA_EXTERNA_PENDENTE = "historia_externa_pendente"
+HISTORIA_JA_REGISTRADA = "historia_ja_registrada"
+HISTORIA_SEM_DECLARACAO = "historia_sem_declaracao"
+FATO_NO_FUTURO = "fato_no_futuro"
+LOTE_INEXISTENTE = "lote_inexistente"
+ACRESCIMO_DO_PERFIL = "acrescimo_do_perfil"
