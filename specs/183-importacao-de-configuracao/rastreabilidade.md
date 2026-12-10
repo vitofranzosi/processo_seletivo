@@ -56,11 +56,11 @@ Uma linha por identificador em negrito da [spec](spec.md). Tarefas em [tasks.md]
 | FR-8549 | T012, T026–T030 | `tests/importacao/test_proveniencia.py`, `tests/interface/test_importacao_painel.py` |
 | FR-8550 | T012, T026–T030 | `tests/importacao/test_proveniencia.py`, `tests/interface/test_importacao_painel.py` |
 | FR-8551 | T012, T026–T030 | `tests/importacao/test_proveniencia.py`, `tests/interface/test_importacao_painel.py` |
-| FR-8552 | T031–T037 | `tests/unit/editais/importacao/test_pacote.py`, `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
-| FR-8553 | T031–T037 | `tests/unit/editais/importacao/test_pacote.py`, `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
-| FR-8554 | T031–T037 | `tests/unit/editais/importacao/test_pacote.py`, `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
-| FR-8555 | T031–T037 | `tests/unit/editais/importacao/test_pacote.py`, `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
-| FR-8556 | T031–T037 | `tests/unit/editais/importacao/test_pacote.py`, `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
+| FR-8552 | T031–T037 | `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
+| FR-8553 | T031–T037 | `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
+| FR-8554 | T031–T037 | `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
+| FR-8555 | T031–T037 | `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
+| FR-8556 | T031–T037 | `tests/unit/editais/importacao/test_recursos.py`, `tests/interface/test_importacao.py` |
 | FR-8557 | T021, T028 | `tests/interface/test_importacao.py` (escape) |
 | FR-8558 | T007, T019, T029 | `tests/importacao/test_importacao.py`, `tests/importacao/test_proveniencia.py` |
 | FR-8559 | T013, T014, T035 | `tests/unit/editais/importacao/test_recursos.py`, `tests/importacao/test_exemplos.py` |

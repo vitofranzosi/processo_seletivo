@@ -25,7 +25,7 @@ para a execução (`jsonschema`).
 
 ## Technical Context
 
-**Language/Version**: Python 3.12, Django (versão do `uv.lock`)
+**Language/Version**: Python 3.13, Django (versão do `uv.lock`)
 
 **Primary Dependencies**: Django, DRF (não usado aqui), `jsonschema` 4.23+ (passa a ser de
 execução), `django.core.signing`

@@ -22,9 +22,9 @@ Caminhos relativos à raiz do repositório.
 
 ## Phase 1: Setup
 
-- [ ] T001 Mover `jsonschema>=4.23,<5` de `[project.optional-dependencies].dev` para `[project].dependencies` em `backend/pyproject.toml` e atualizar `backend/uv.lock` com `uv lock` (T-005; FR-8503)
-- [ ] T002 [P] Acrescentar `EDITAL_IMPORTACAO_LIMITE_BYTES` (1 MiB), `EDITAL_IMPORTACAO_PROFUNDIDADE` (32) e `EDITAL_IMPORTACAO_VALIDADE_S` (7200) em `backend/config/settings/base.py`, lidos do ambiente como `EDITAL_ANEXOS_LIMITE_BYTES` (FR-8511, FR-8538)
-- [ ] T003 [P] Criar o pacote `backend/processo_seletivo/editais/importacao/` com `__init__.py` e a docstring do módulo (o que é, o que não é, por que puro), mantendo `recursos/esquema.json` já escrito no plano
+- [x] T001 Mover `jsonschema>=4.23,<5` de `[project.optional-dependencies].dev` para `[project].dependencies` em `backend/pyproject.toml` e atualizar `backend/uv.lock` com `uv lock` (T-005; FR-8503)
+- [x] T002 [P] Acrescentar `EDITAL_IMPORTACAO_LIMITE_BYTES` (1 MiB), `EDITAL_IMPORTACAO_PROFUNDIDADE` (32) e `EDITAL_IMPORTACAO_VALIDADE_S` (7200) em `backend/config/settings/base.py`, lidos do ambiente como `EDITAL_ANEXOS_LIMITE_BYTES` (FR-8511, FR-8538)
+- [x] T003 [P] Criar o pacote `backend/processo_seletivo/editais/importacao/` com `__init__.py` e a docstring do módulo (o que é, o que não é, por que puro), mantendo `recursos/esquema.json` já escrito no plano
 
 ---
 
@@ -34,7 +34,7 @@ Caminhos relativos à raiz do repositório.
 
 ### Testes primeiro
 
-- [ ] T004 [P] Testes da leitura em `backend/tests/unit/editais/importacao/test_leitura.py`:
+- [x] T004 [P] Testes da leitura em `backend/tests/unit/editais/importacao/test_leitura.py`:
   - tamanho acima do limite, recusado antes de decodificar;
   - não UTF-8 e BOM;
   - não JSON;
@@ -50,7 +50,7 @@ Caminhos relativos à raiz do repositório.
   - mensagem com caminho legível.
 
   (FR-8503, FR-8507, FR-8508, FR-8510, FR-8511, FR-8512, FR-8560)
-- [ ] T005 [P] Testes da tradução em `backend/tests/unit/editais/importacao/test_traducao.py`:
+- [x] T005 [P] Testes da tradução em `backend/tests/unit/editais/importacao/test_traducao.py`:
   - cada campo de Perfil, Modalidade, quadro, Evento, Etapa, critério, documento e seção chega ao *payload* com o tipo certo;
   - código e tipo derivados;
   - chave de documento única;
@@ -73,8 +73,8 @@ Caminhos relativos à raiz do repositório.
   - limite incerto não importado e ausente vazio.
 
   (FR-8514 a FR-8533)
-- [ ] T006 [P] Converter os cinco arquivos da prova (e76, e77, e28 v0.2, e14 v0.2, e173 v0.2 corrigido) para o contrato 1, só nas mudanças de forma da T-007, em `backend/tests/importacao/arquivos/*.json`, com `LEIA-ME.md` dizendo a proveniência, o que mudou e que os PDFs não estão no repositório (T-010; SC-2960)
-- [ ] T007 Testes do comando em `backend/tests/importacao/test_importacao.py` (PostgreSQL):
+- [x] T006 [P] Converter os cinco arquivos da prova (e76, e77, e28 v0.2, e14 v0.2, e173 v0.2 corrigido) para o contrato 1, só nas mudanças de forma da T-007, em `backend/tests/importacao/arquivos/*.json`, com `LEIA-ME.md` dizendo a proveniência, o que mudou e que os PDFs não estão no repositório (T-010; SC-2960)
+- [x] T007 Testes do comando em `backend/tests/importacao/test_importacao.py` (PostgreSQL):
   - os cinco arquivos importam com as decisões fixadas;
   - a contagem de objetos por coleção;
   - a revisão avança uma vez;
@@ -92,7 +92,7 @@ Caminhos relativos à raiz do repositório.
   - o teto.
 
   (FR-8500, FR-8502, FR-8513, FR-8536, FR-8541 a FR-8546, FR-8558, FR-8561; SC-2960)
-- [ ] T008 Testes da conferência em `backend/tests/importacao/test_conferencia.py`:
+- [x] T008 Testes da conferência em `backend/tests/importacao/test_conferencia.py`:
   - nenhuma linha nova em nenhuma das tabelas do rascunho, em `RegistroAuditoria` e em `IdempotencyRecord`;
   - revisão inalterada;
   - nenhuma trava do Edital depois;
@@ -103,23 +103,23 @@ Caminhos relativos à raiz do repositório.
 
 ### Implementação
 
-- [ ] T009 Implementar `backend/processo_seletivo/editais/importacao/leitura.py`:
+- [x] T009 Implementar `backend/processo_seletivo/editais/importacao/leitura.py`:
   - `ler(conteudo: bytes) -> Documento | Recusa`, com as seis etapas da T-004;
   - erros com caminho legível e texto do `contracts/contrato-do-arquivo.md`.
-- [ ] T010 Implementar `backend/processo_seletivo/editais/importacao/traducao.py`:
+- [x] T010 Implementar `backend/processo_seletivo/editais/importacao/traducao.py`:
   - `decisoes_pedidas(documento)`;
   - `traduzir(documento, decisoes) -> Traducao`, com o *payload*, o teto, os não importados, os derivados, as decisões aplicadas, os avisos, as origens por identidade e os bloqueios;
   - os tipos `Decisao` e `Decisoes`, com a forma canônica e o resumo.
 
   Reusar `editais/domain/reaproveitamento.converter_valores` só se couber sem forçar. (T-007; FR-8514 a FR-8533)
-- [ ] T011 Implementar `backend/processo_seletivo/editais/application/importacao.py`:
+- [x] T011 Implementar `backend/processo_seletivo/editais/application/importacao.py`:
   - `importar_configuracao(...)`, no molde de `reaproveitar_edital`;
   - `conferir_importacao(...)`, com o *savepoint* e `_pendencias` lido por injeção para não importar `interface` no domínio;
   - `ImportacaoRecusada(camada, problemas)`;
   - a tradução de `DomainError.identidade` para `ref`.
 
   (D-003, D-004; FR-8534, FR-8539, FR-8541 a FR-8546)
-- [ ] T012 Implementar a leitura da trilha em `backend/processo_seletivo/editais/application/importacao.py`:
+- [x] T012 Implementar a leitura da trilha em `backend/processo_seletivo/editais/application/importacao.py`:
   - `importacao_do_edital(edital)`, com o evento, o `detalhe`, as marcas e a origem vigente por identidade (removido depois);
   - `marcar_conferido(...)`, com o evento `CONFERIR_IMPORTACAO`.
 
@@ -135,7 +135,7 @@ Caminhos relativos à raiz do repositório.
 
 **Independent Test**: os exemplos inválidos são recusados na camada e com a mensagem esperada.
 
-- [ ] T013 [P] [US2] Escrever os exemplos inválidos em `backend/processo_seletivo/editais/importacao/recursos/exemplos/invalidos/`, um por classe:
+- [x] T013 [P] [US2] Escrever os exemplos inválidos em `backend/processo_seletivo/editais/importacao/recursos/exemplos/invalidos/`, um por classe:
   - versão, propriedade desconhecida, chave repetida, `ref` repetida e inexistente;
   - ampla em reservadas;
   - vagas incertas;
@@ -143,7 +143,7 @@ Caminhos relativos à raiz do repositório.
   - barema que não fecha.
 
   Mais um `LEIA-ME.md` com a camada e a mensagem de cada um. (FR-8559; SC-2961)
-- [ ] T014 [US2] Teste `backend/tests/unit/editais/importacao/test_recursos.py`:
+- [x] T014 [US2] Teste `backend/tests/unit/editais/importacao/test_recursos.py`:
   - cada inválido é recusado na camada e com a mensagem do `LEIA-ME`, e os de domínio pela integração em `backend/tests/importacao/test_exemplos.py`;
   - cada válido passa pela leitura e pela tradução, e importa na integração.
 
@@ -157,7 +157,7 @@ Caminhos relativos à raiz do repositório.
 
 **Goal**: nenhuma decisão é presumida; a hora decidida é norma registrada como decisão.
 
-- [ ] T015 [US3] Teste de integração em `backend/tests/importacao/test_decisoes.py`:
+- [x] T015 [US3] Teste de integração em `backend/tests/importacao/test_decisoes.py`:
   - sem as decisões, a importação recusa com `decisoes_pendentes`;
   - com elas, a hora gravada é a decidida (lida no `EventoCronograma` e no snapshot);
   - o `detalhe.decisoes` a registra;
@@ -166,7 +166,7 @@ Caminhos relativos à raiz do repositório.
   - o PDF da prévia imprime a hora decidida.
 
   (FR-8528 a FR-8533; SC-2964)
-- [ ] T016 [US3] Ajustar `traducao.py` e `application/importacao.py` até T015 passar, sem padrão escondido (D-006, D-007)
+- [x] T016 [US3] Ajustar `traducao.py` e `application/importacao.py` até T015 passar, sem padrão escondido (D-006, D-007)
 
 **Checkpoint**: Incremento A fechado — Fases 1 a 4 verdes.
 
@@ -180,7 +180,7 @@ Caminhos relativos à raiz do repositório.
 
 ### Testes primeiro
 
-- [ ] T017 [P] [US1] Testes de interface em `backend/tests/interface/test_importacao.py`:
+- [x] T017 [P] [US1] Testes de interface em `backend/tests/interface/test_importacao.py`:
   - o cartão de três opções só com rascunho vazio e permissão, e não com rascunho cheio, sem `edital:elaborar` ou fora da elaboração;
   - as rotas respondem 404 fora das condições, inclusive com outro escopo e todas as capacidades;
   - GET Importar;
@@ -197,11 +197,11 @@ Caminhos relativos à raiz do repositório.
     texto do botão de importar (UX-1053).
 
   (FR-8500, FR-8501, FR-8535 a FR-8540, FR-8557, FR-8560; UX-1050 a UX-1055, UX-1058)
-- [ ] T018 [P] [US1] Teste do fluxo completo em `backend/tests/importacao/test_fluxo_completo.py`: importar o e77 → completar a Classificação pelos comandos das telas → submeter → homologar → publicar (FR-8545; SC-2965)
+- [x] T018 [P] [US1] Teste do fluxo completo em `backend/tests/importacao/test_fluxo_completo.py`: importar o e77 → completar a Classificação pelos comandos das telas → submeter → homologar → publicar (FR-8545; SC-2965)
 
 ### Implementação
 
-- [ ] T019 [US1] Criar `backend/processo_seletivo/interface/importacao.py`:
+- [x] T019 [US1] Criar `backend/processo_seletivo/interface/importacao.py`:
   - `importar` (GET formulário; POST conferir, com o arquivo ou com o conteúdo em base64 e as decisões);
   - `importar_confirmar` (POST);
   - o porteiro `_edital_da_importacao` (identidade, escopo, `edital:elaborar`, estado, Processo, rascunho vazio → 404);
@@ -209,8 +209,8 @@ Caminhos relativos à raiz do repositório.
   - a assinatura e a verificação (`django.core.signing`, sal e validade da T-002).
 
   (FR-8500, FR-8501, FR-8538 a FR-8540)
-- [ ] T020 [US1] Registrar as rotas em `backend/processo_seletivo/interface/urls.py`: `importar`, `importar-confirmar`, `importacao-conferir-item`, `arquivo-de-configuracao` e `arquivo-de-configuracao-baixar` (ui.md §Rotas)
-- [ ] T021 [US1] Templates `backend/processo_seletivo/interface/templates/interface/importar.html` e `importar_conferencia.html`, conforme ui.md §2 e §3:
+- [x] T020 [US1] Registrar as rotas em `backend/processo_seletivo/interface/urls.py`: `importar`, `importar-confirmar`, `importacao-conferir-item`, `arquivo-de-configuracao` e `arquivo-de-configuracao-baixar` (ui.md §Rotas)
+- [x] T021 [US1] Templates `backend/processo_seletivo/interface/templates/interface/importar.html` e `importar_conferencia.html`, conforme ui.md §2 e §3:
   - a situação com `role=status`;
   - a ficha do arquivo;
   - os impedimentos abertos;
@@ -220,10 +220,10 @@ Caminhos relativos à raiz do repositório.
   - o rodapé que muda com o estado.
 
   (UX-1051 a UX-1054, UX-1058)
-- [ ] T022 [US1] Substituir o cartão "Este Edital está vazio" por "Como começar este Edital", com os três pontos de partida, em `backend/processo_seletivo/interface/templates/interface/compor_identificacao.html`; contexto `pode_importar` em `interface/views.py::compor_etapa` (UX-1050)
-- [ ] T023 [US1] Aviso de importação concluída na Identificação (`?salvo=importacao`), no mesmo lugar dos avisos de `salvo` existentes, em `interface/views.py` e `compor_base.html` (UX-1055)
-- [ ] T024 [P] [US1] Folha `backend/processo_seletivo/interface/static/interface/telas/importacao.css`: as regras de todas as classes novas, uma coluna, quebra de linha nas listas, nada de `nowrap` em botão dentro de `fieldset` (UX-1054, UX-1057)
-- [ ] T025 [US1] Acrescentar `interface/importacao.py` à varredura de `backend/tests/test_gramatica_das_portas.py`, e as linhas de cada `Http404` em `specs/033-navegacao-por-capacidade/inventario-das-negativas.md`, como "acrescentada pela `183`" (FR-8501)
+- [x] T022 [US1] Substituir o cartão "Este Edital está vazio" por "Como começar este Edital", com os três pontos de partida, em `backend/processo_seletivo/interface/templates/interface/compor_identificacao.html`; contexto `pode_importar` em `interface/views.py::compor_etapa` (UX-1050)
+- [x] T023 [US1] Aviso de importação concluída na Identificação (`?salvo=importacao`), no mesmo lugar dos avisos de `salvo` existentes, em `interface/views.py` e `compor_base.html` (UX-1055)
+- [x] T024 [P] [US1] Folha `backend/processo_seletivo/interface/static/interface/telas/importacao.css`: as regras de todas as classes novas, uma coluna, quebra de linha nas listas, nada de `nowrap` em botão dentro de `fieldset` (UX-1054, UX-1057)
+- [x] T025 [US1] Acrescentar `interface/importacao.py` à varredura de `backend/tests/test_gramatica_das_portas.py`, e as linhas de cada `Http404` em `specs/033-navegacao-por-capacidade/inventario-das-negativas.md`, como "acrescentada pela `183`" (FR-8501)
 
 **Checkpoint**: Roteiro 1 do quickstart até a Identificação preenchida.
 
@@ -235,7 +235,7 @@ Caminhos relativos à raiz do repositório.
 
 **Independent Test**: Roteiro 4 do quickstart.
 
-- [ ] T026 [P] [US4] Testes em `backend/tests/importacao/test_proveniencia.py`:
+- [x] T026 [P] [US4] Testes em `backend/tests/importacao/test_proveniencia.py`:
   - depois de gravar a etapa Perfis pelos leitores `forms.*_persistidos`, as origens resolvem;
   - o documento removido aparece como removido;
   - a marca cria `CONFERIR_IMPORTACAO` sem alterar o evento da importação;
@@ -243,7 +243,7 @@ Caminhos relativos à raiz do repositório.
   - o painel lê só a importação mais recente.
 
   (FR-8546, FR-8548 a FR-8550; SC-2966)
-- [ ] T027 [P] [US4] Testes de interface do painel em `backend/tests/interface/test_importacao_painel.py`:
+- [x] T027 [P] [US4] Testes de interface do painel em `backend/tests/interface/test_importacao_painel.py`:
   - visível em todas as etapas para elaborar, submeter e homologar, e só leitura sem elaborar;
   - ausente no Edital publicado e no Edital não importado;
   - aberto só depois de importar;
@@ -251,9 +251,9 @@ Caminhos relativos à raiz do repositório.
   - o botão de marcar.
 
   (FR-8547, FR-8551; UX-1056)
-- [ ] T028 [US4] Implementar `_painel_da_importacao.html` e a inclusão em `compor_base.html`, com o contexto em `interface/views.py::compor_etapa` (só a leitura de `importacao_do_edital`, uma consulta) (FR-8547, FR-8548, FR-8549; UX-1056)
-- [ ] T029 [US4] Implementar a view `importacao_conferir_item` em `interface/importacao.py` (POST, PRG de volta à etapa de origem) (FR-8550)
-- [ ] T030 [US4] Garantir que a folha do painel esteja em todas as etapas da composição: a regra entra na folha que `compor_base.html` já carrega, ou num `<link>` no bloco comum da composição (UX-1057)
+- [x] T028 [US4] Implementar `_painel_da_importacao.html` e a inclusão em `compor_base.html`, com o contexto em `interface/views.py::compor_etapa` (só a leitura de `importacao_do_edital`, uma consulta) (FR-8547, FR-8548, FR-8549; UX-1056)
+- [x] T029 [US4] Implementar a view `importacao_conferir_item` em `interface/importacao.py` (POST, PRG de volta à etapa de origem) (FR-8550)
+- [x] T030 [US4] Garantir que a folha do painel esteja em todas as etapas da composição: a regra entra na folha que `compor_base.html` já carrega, ou num `<link>` no bloco comum da composição (UX-1057)
 
 **Checkpoint**: Incremento B fechado — Roteiros 1, 3 e 4 no navegador.
 
@@ -265,7 +265,7 @@ Caminhos relativos à raiz do repositório.
 
 **Independent Test**: Roteiro 6 do quickstart.
 
-- [ ] T031 [P] [US5] Escrever `recursos/NUCLEO.md`, a partir do núcleo da prova:
+- [x] T031 [P] [US5] Escrever `recursos/NUCLEO.md`, a partir do núcleo da prova:
   - os conceitos do contrato 1;
   - as regras que não se negociam;
   - ausente, incerto e não aplicável;
@@ -279,10 +279,10 @@ Caminhos relativos à raiz do repositório.
   - o PDF digitalizado.
 
   (FR-8554)
-- [ ] T032 [P] [US5] Escrever `recursos/LEIA-ME.md` (como usar, com e sem plataforma de *skills*), `recursos/ambiguidades.md` e os exemplos válidos em `recursos/exemplos/validos/` (fictício pequeno; fictício com decisões) (FR-8552, FR-8554)
-- [ ] T033 [P] [US5] Escrever `recursos/embalagens/skill/SKILL.cabecalho.md` (o *frontmatter* da embalagem de referência). O corpo é o `NUCLEO.md`, unido na geração do pacote (D-012)
-- [ ] T034 [US5] Implementar `backend/processo_seletivo/editais/importacao/pacote.py`: zip em memória e determinístico (datas fixas), com lista literal de arquivos e `embalagens/skill/SKILL.md` gerado (FR-8552, FR-8553)
-- [ ] T035 [US5] Testes em `backend/tests/unit/editais/importacao/test_pacote.py` e `test_recursos.py`:
+- [x] T032 [P] [US5] Escrever `recursos/LEIA-ME.md` (como usar, com e sem plataforma de *skills*), `recursos/ambiguidades.md` e os exemplos válidos em `recursos/exemplos/validos/` (fictício pequeno; fictício com decisões) (FR-8552, FR-8554)
+- [x] T033 [P] [US5] Escrever `recursos/embalagens/skill/SKILL.cabecalho.md` (o *frontmatter* da embalagem de referência). O corpo é o `NUCLEO.md`, unido na geração do pacote (D-012)
+- [x] T034 [US5] Implementar `backend/processo_seletivo/editais/importacao/pacote.py`: zip em memória e determinístico (datas fixas), com lista literal de arquivos e `embalagens/skill/SKILL.md` gerado (FR-8552, FR-8553)
+- [x] T035 [US5] Testes em `backend/tests/unit/editais/importacao/test_pacote.py` e `test_recursos.py`:
   - o zip contém a lista;
   - o esquema do zip é byte a byte o do GPS;
   - o `SKILL.md` é o cabeçalho + o núcleo;
@@ -290,8 +290,8 @@ Caminhos relativos à raiz do repositório.
   - os exemplos válidos validam.
 
   (FR-8553, FR-8559)
-- [ ] T036 [US5] Página `arquivo_de_configuracao.html` e views de orientação e download em `interface/importacao.py`, conforme ui.md §6, para toda identidade da gestão, com a lista literal de downloads (FR-8555; SC-2967)
-- [ ] T037 [US5] Testes de interface da orientação e dos downloads em `backend/tests/interface/test_importacao.py`: acesso sem capacidade; 404 para arquivo fora da lista; tipo e nome do zip; o link a partir da tela Importar (FR-8552, FR-8555)
+- [x] T036 [US5] Página `arquivo_de_configuracao.html` e views de orientação e download em `interface/importacao.py`, conforme ui.md §6, para toda identidade da gestão, com a lista literal de downloads (FR-8555; SC-2967)
+- [x] T037 [US5] Testes de interface da orientação e dos downloads em `backend/tests/interface/test_importacao.py`: acesso sem capacidade; 404 para arquivo fora da lista; tipo e nome do zip; o link a partir da tela Importar (FR-8552, FR-8555)
 
 **Checkpoint**: Incremento C fechado — Roteiro 6.
 
@@ -299,16 +299,16 @@ Caminhos relativos à raiz do repositório.
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T038 [P] `specs/183-importacao-de-configuracao/rastreabilidade.md`: a matriz FR/SC/UX → tarefas → testes, uma linha por identificador em negrito da spec (guardião de `test_citacoes_de_requisito.py`)
-- [ ] T039 Rodar `make lint` (`ruff check` e `ruff format --check`) e corrigir
-- [ ] T040 Rodar os testes da feature e os guardiões afetados contra PostgreSQL:
+- [x] T038 [P] `specs/183-importacao-de-configuracao/rastreabilidade.md`: a matriz FR/SC/UX → tarefas → testes, uma linha por identificador em negrito da spec (guardião de `test_citacoes_de_requisito.py`)
+- [x] T039 Rodar `make lint` (`ruff check` e `ruff format --check`) e corrigir
+- [x] T040 Rodar os testes da feature e os guardiões afetados contra PostgreSQL:
   - `tests/unit/editais/importacao tests/importacao tests/interface/test_importacao*.py`;
   - `test_gramatica_das_portas.py`, `test_citacoes_de_requisito.py`, `test_sem_dado_pessoal_da_amostra.py`;
   - os guardiões de acessibilidade, estáticos e vocabulário da interface.
-- [ ] T041 Rodar a suíte inteira com `make test-pg DB_NAME=ps_183` (4 workers) e registrar o resultado em `evidencias.md`
-- [ ] T042 Validação no navegador: Roteiros 1, 3, 4, 5 e 6 do quickstart, a 1280 e 375 px, com capturas e o console sem violação de CSP, em `specs/183-importacao-de-configuracao/evidencias.md` (SC-2969; UX-1057)
-- [ ] T043 [P] Atualizar `README.md` (seção curta: o que é a importação e onde está a orientação) e o `CLAUDE.md`, se a feature criar armadilha nova
-- [ ] T044 [P] Registrar em `evidencias.md` o que não foi validado: a sessão cronometrada (SC-2968) e a validação operacional com pessoa da equipe (SC-2967), com o roteiro do quickstart
+- [x] T041 Rodar a suíte inteira com `make test-pg DB_NAME=ps_183` (4 workers) e registrar o resultado em `evidencias.md`
+- [x] T042 Validação no navegador: Roteiros 1, 3, 4, 5 e 6 do quickstart, a 1280 e 375 px, com capturas e o console sem violação de CSP, em `specs/183-importacao-de-configuracao/evidencias.md` (SC-2969; UX-1057)
+- [x] T043 [P] Atualizar `README.md` (seção curta: o que é a importação e onde está a orientação) e o `CLAUDE.md`, se a feature criar armadilha nova
+- [x] T044 [P] Registrar em `evidencias.md` o que não foi validado: a sessão cronometrada (SC-2968) e a validação operacional com pessoa da equipe (SC-2967), com o roteiro do quickstart
 
 ---
 
@@ -332,3 +332,13 @@ Caminhos relativos à raiz do repositório.
 1. **MVP técnico** = Incremento A (Fases 1 a 4): a importação certa e segura por código.
 2. **MVP de produto** = + Incremento B (Fases 5 e 6): a jornada do Elaborador (Constituição VI).
 3. **Completo** = + Incremento C (Fase 7) e polimento.
+
+## Notas da execução (10/12/2026)
+
+- **T018** importa um arquivo mínimo com Etapa decisória e documento, e não o e77: o caso prova o
+  ciclo (completar marco e convocação → submeter → homologar → publicar) e confere os valores no
+  conteúdo publicado; o e77 é coberto pela importação em `test_importacao.py`.
+- **T035**: os testes do pacote ficaram em `test_recursos.py`, ao lado dos recursos que ele empacota;
+  não há `test_pacote.py`.
+- **T041**: o resultado das duas rodadas da suíte está em [evidencias.md](evidencias.md).
+- **T044**: o que não foi validado está na última seção de [evidencias.md](evidencias.md).
