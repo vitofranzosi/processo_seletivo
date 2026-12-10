@@ -8810,6 +8810,9 @@ def ocupacao(request, edital_id, marco_id):
                 "chave_idempotencia": uuid4().hex,
                 "pode_emitir": pode_emitir,
                 "marco_intermediario": intermediario,
+                # A sequência do Perfil que reparte vagas entre modalidades (184, UX-1080): o bloco
+                # vem num parcial próprio, e `None` no Perfil que a `097` continua atendendo.
+                "sequencia": _sequencia_do_perfil(edital, perfil_id, marco_id),
                 # **Quem lê e não apura sabe a quem pedir** (045, `FR-740`). A auditoria abre a
                 # ocupação pelo `UX-065` e encontrava só "Ocupação ainda não apurada", sem botão e
                 # sem dizer de quem é o ato. Pelo mecanismo único, das mesmas bases da ordenação.
@@ -8848,6 +8851,12 @@ def ocupacao(request, edital_id, marco_id):
             },
         )
     )
+
+
+def _sequencia_do_perfil(edital, perfil_id, marco_id):
+    from processo_seletivo.ocupacao.application.sequencia import leitura_da_sequencia
+
+    return leitura_da_sequencia(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
 
 
 def _com_o_acrescimo(edital, perfil_id, recortes):

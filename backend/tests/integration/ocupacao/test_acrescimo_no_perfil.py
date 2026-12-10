@@ -17,7 +17,6 @@ from processo_seletivo.convocacao.application.desfechar import desfechar as regi
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.ocupacao.application import acrescimo_do_perfil as perfil
 from processo_seletivo.ocupacao.application import selectors, sequencia
-from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.ocupacao.models import (
@@ -27,6 +26,7 @@ from processo_seletivo.ocupacao.models import (
     SequenciaDeConvocacao,
 )
 from processo_seletivo.shared.api.problems import DomainError
+from tests.fixtures.bolsista import RECORTES, apurar, montar_bolsista
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.ocupacao_sorteada import certame_sorteado_com_quadro
 from tests.fixtures.sorteio import LISTA_PCD, LISTA_PPI, MARCO
@@ -34,71 +34,13 @@ from tests.integration.ocupacao.test_concomitancia import habilitar
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-RECORTES = (None, LISTA_PPI, LISTA_PCD)
 ORIGEM = "Demanda da Administração, Memorando 12/2026"
 FUNDAMENTO = "Bolsa disponível no curso"
 
 
 @pytest.fixture
 def bolsista(db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
-    certame = certame_sorteado_com_quadro(
-        gestor,
-        api_client,
-        manager_headers,
-        process_payload,
-        prefixo="184",
-        com_corte=True,
-        quantos=6,
-        cotistas_ppi=2,
-        geral=0,
-        ppi=0,
-        pcd=0,
-        alvo=6,
-        reserva="UNLIMITED",
-    )
-    emitir_cortes(certame, gestor)
-    habilitar(certame, certame["inscricoes"])
-    for indice, lista in enumerate(RECORTES):
-        apurar(certame, gestor, lista, chave=f"184-inicial-{indice}")
-    return certame
-
-
-def emitir_cortes(certame, gestor):
-    from processo_seletivo.classificacao.application.corte import calcular_corte
-    from processo_seletivo.classificacao.application.emissao_do_corte import (
-        assinatura_da_proposta,
-        emitir_corte,
-    )
-
-    for indice, lista in enumerate(RECORTES):
-        proposta = calcular_corte(
-            edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=lista
-        )
-        emitir_corte(
-            actor=gestor,
-            processo_id=certame["processo"].id,
-            edital_id=certame["edital"].id,
-            perfil_id=PROFILE_ID,
-            marco_id=MARCO,
-            lista_id=lista,
-            idempotency_key=f"184-corte-{indice}",
-            correlation_id="teste-184",
-            confirmacao_do_calculo=assinatura_da_proposta(proposta),
-        )
-
-
-def apurar(certame, gestor, lista, *, chave, motivo=""):
-    return emitir_apuracao(
-        actor=gestor,
-        processo_id=certame["processo"].id,
-        edital_id=certame["edital"].id,
-        perfil_id=PROFILE_ID,
-        marco_id=MARCO,
-        lista_id=lista,
-        idempotency_key=chave,
-        correlation_id="teste-184",
-        motivo=motivo,
-    )
+    return montar_bolsista(gestor, api_client, manager_headers, process_payload)
 
 
 def transcrever(certame, gestor, *codigos, regra=nomes.ENCERRA, chave="184-seq", **extra):

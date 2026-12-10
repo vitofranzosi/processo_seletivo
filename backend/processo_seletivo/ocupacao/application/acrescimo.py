@@ -81,7 +81,7 @@ def impedimento(conteudo, *, perfil_id, lista_id=None):
             # modalidades tem caminho — a vaga é registrada no Perfil e vai ao recorte pela
             # sequência de convocação. O que continua fora é escolher o recorte aqui.
             "Este Perfil reparte vagas entre modalidades: a vaga acrescida é registrada no Perfil, "
-            "e vai ao recorte que a sequência de convocação do Edital indica — e não a um recorte "
+            "e vai ao recorte que a sequência transcrita do Edital indica — e não a um recorte "
             "escolhido aqui.",
         )
     return None

@@ -1,0 +1,90 @@
+{% load interface_extras %}{% comment %}
+A sequencia do Perfil que reparte vagas entre modalidades (184, UX-1080). Parcial proprio: a tela da
+ocupacao conta vagas, e o vocabulario dela e o da 016; o que este bloco diz da chamada de cada
+pessoa vem da conferencia, e nao daqui.
+{% endcomment %}<section id="sequencia" aria-labelledby="titulo-da-sequencia">
+<h2 id="titulo-da-sequencia">Sequência de convocação</h2>
+<p class="sub">A ordem, escrita no Edital, em que as vagas surgidas depois da publicação se repartem entre as listas.</p>
+{% if not sequencia.vigente %}
+<p class="nota">Este Perfil reparte vagas entre modalidades e não tem sequência registrada: sem ela, o sistema não escolhe para qual lista vai a vaga que surgir. Transcreva a sequência que o Edital estabelece, com o item de onde ela vem.</p>
+{% if pode_emitir %}<p class="acoes"><a class="botao" href="{% url 'interface:sequencia-de-convocacao' edital.id marco_id %}">Transcrever a sequência do Edital</a></p>{% endif %}
+{% else %}
+<p class="sub">Transcrita de «{{ sequencia.vigente.fundamento }}», em {{ sequencia.vigente.registrado_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa sequencia.vigente.registrado_por %}. {% if sequencia.vigente.regra_de_fim == "RECOMECA" %}Depois da última posição, recomeça da primeira.{% else %}Depois da última posição, encerra{% if sequencia.restantes is not None %}: {{ sequencia.restantes|contagem:"posição resta,posições restam" }}{% endif %}.{% endif %}</p>
+<ol class="consequencias">
+  {% for posicao in sequencia.posicoes %}
+  <li>{{ posicao.rotulo }}{% if posicao.consumida %} — consumida pelo acréscimo de {{ posicao.lote.registrado_em|date:"d/m/Y" }}{% elif posicao.proxima %} — <strong>a próxima</strong>{% endif %}{% if posicao.foraDoQuadro %} — o quadro vigente não tem esta linha{% endif %}</li>
+  {% endfor %}
+</ol>
+{% if sequencia.alemDaPrimeiraVolta %}<p class="nota">E mais {{ sequencia.alemDaPrimeiraVolta|contagem:"posição consumida,posições consumidas" }} depois da primeira volta.</p>{% endif %}
+{% if sequencia.vigente.reversao %}<p class="nota">Volta à ampla transcrita junto com a sequência: a vaga reservada sem quem a ocupe segue a reversão pela apuração da lista.</p>{% endif %}
+{% if pode_emitir %}<p class="acoes"><a class="acao" href="{% url 'interface:sequencia-de-convocacao' edital.id marco_id %}">Substituir a sequência</a></p>{% endif %}
+
+{% if sequencia.historiaPendente %}
+<p class="aviso" role="note">Este Perfil declarou que já chamou pessoas fora do sistema. Registre primeiro as vagas daquele período, com a data em que cada uma surgiu, e as chamadas feitas, com a data e o documento; depois, dê a história por registrada.</p>
+{% if pode_emitir %}
+<p class="acoes"><a class="acao" href="{% url 'interface:chamada-externa' edital.id marco_id %}">Registrar uma chamada feita fora do sistema</a></p>
+<form method="post" action="{% url 'interface:historia-externa' edital.id marco_id %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}-historia">
+  <p class="campo">
+    <label for="fundamento-historia">O que foi conferido para dar a história por completa</label>
+    <textarea id="fundamento-historia" name="fundamento" rows="2" required></textarea>
+  </p>
+  <p class="acoes"><button type="submit" class="botao">Dar a história por registrada</button></p>
+</form>
+{% endif %}
+{% endif %}
+
+{% if sequencia.lotes %}
+<h3>Vagas acrescidas no Perfil</h3>
+<ul class="consequencias">
+  {% for lote in sequencia.lotes %}
+  <li>{{ lote.registro.registrado_em|date:"d/m/Y H:i" }} — {{ lote.quantidade|contagem:"vaga,vagas" }}, posições {{ lote.posicoes|join:", " }}{% if lote.devolvidas %} (devolvidas: {{ lote.devolvidas|join:", " }}){% endif %}: {% for item in lote.porRecorte %}{{ item.rotulo }} {{ item.quantidade }}{% if not forloop.last %}; {% endif %}{% endfor %}. Origem: {{ lote.registro.origem }}.{% if lote.registro.fato_em %} Surgiu em {{ lote.registro.fato_em|date:"d/m/Y" }}, fora do sistema.{% endif %}
+    {% if pode_emitir and lote.restante %}
+    <form method="post" action="{% url 'interface:desfazer-lote' edital.id marco_id %}" class="acoes">
+      {% csrf_token %}
+      <input type="hidden" name="lote" value="{{ lote.lote }}">
+      <input type="hidden" name="chave" value="{{ chave_idempotencia }}-lote-{{ forloop.counter }}">
+      <label for="desfazer-lote-{{ forloop.counter }}">Vagas a desfazer</label>
+      <input type="number" id="desfazer-lote-{{ forloop.counter }}" name="quantidade" min="1" max="{{ lote.restante }}" step="1" value="1" required>
+      <button type="submit" class="botao">Conferir o desfazimento</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if pode_emitir %}
+<h3>Acrescentar vagas ao Perfil</h3>
+<form method="post" action="{% url 'interface:acrescimo-no-perfil' edital.id marco_id %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}-acrescimo-no-perfil">
+  <p class="ajuda" id="ajuda-acrescimo-no-perfil">Vagas que surgiram depois da publicação. Cada uma vai à lista da posição seguinte da sequência, e a conferência mostra o destino e quem a ordem alcança antes de você confirmar. Não escreva o nome de pessoas.</p>
+  <p class="campo">
+    <label for="quantidade-no-perfil">Vagas que surgiram</label>
+    <input type="number" id="quantidade-no-perfil" name="quantidade" min="1" step="1" value="1" required>
+  </p>
+  <p class="campo">
+    <label for="origem-no-perfil">De onde as vagas vieram</label>
+    <input type="text" id="origem-no-perfil" name="origem" required aria-describedby="ajuda-acrescimo-no-perfil">
+  </p>
+  <p class="campo">
+    <label for="fundamento-no-perfil">Por que elas existem</label>
+    <textarea id="fundamento-no-perfil" name="fundamento" rows="3" required></textarea>
+  </p>
+  <p class="campo">
+    <label for="referencia-no-perfil">Processo administrativo (opcional)</label>
+    <input type="text" id="referencia-no-perfil" name="referencia">
+  </p>
+  {% if sequencia.historiaPendente %}
+  <p class="campo">
+    <label for="fato-no-perfil">Quando surgiram, fora do sistema</label>
+    <input type="date" id="fato-no-perfil" name="fato_em" required>
+  </p>
+  {% endif %}
+  <p class="acoes"><button type="submit" class="botao">Conferir o acréscimo</button></p>
+</form>
+{% endif %}
+{% endif %}
+</section>

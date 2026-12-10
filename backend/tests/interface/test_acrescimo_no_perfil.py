@@ -1,0 +1,199 @@
+"""A tela da sequência de convocação, do acréscimo do Perfil e da chamada externa (184).
+
+**O que só a tela prova é o que aparece antes do ato** (FR-8616, UX-1080 a UX-1083): a sequência
+lida por extenso, cada vaga com a lista e a pessoa, o botão com o número — e, no conflito da D-007,
+a ausência do botão.
+"""
+
+import pytest
+from django.urls import reverse
+
+from processo_seletivo.convocacao.application import selectors as convocacao
+from processo_seletivo.convocacao.application.convocar import convocar
+from processo_seletivo.ocupacao.application import selectors
+from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
+from processo_seletivo.ocupacao.models import AcrescimoDeVagas, SequenciaDeConvocacao
+from tests.fixtures.bolsista import montar_bolsista
+from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.sorteio import LISTA_PPI, MARCO
+from tests.interface.conftest import identificar
+
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
+
+
+@pytest.fixture
+def bolsista(db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
+    return montar_bolsista(gestor, api_client, manager_headers, process_payload, prefixo="184t")
+
+
+def url(nome, certame):
+    return reverse(f"interface:{nome}", args=[certame["edital"].id, MARCO])
+
+
+def leitura_de(pagina):
+    marcador = 'name="leitura" value="'
+    inicio = pagina.index(marcador) + len(marcador)
+    return pagina[inicio : pagina.index('"', inicio)]
+
+
+def transcrever(client, certame, texto, regra="RECOMECA"):
+    dados = {"texto": texto, "regra_de_fim": regra, "fundamento": "Item 10.5", "chave": "t-seq"}
+    pagina = client.post(url("sequencia-de-convocacao", certame), dados).content.decode()
+    return client.post(
+        url("sequencia-de-convocacao", certame),
+        {**dados, "confirmar": "1", "leitura": leitura_de(pagina)},
+    )
+
+
+def conferir_acrescimo(client, certame, quantidade, chave="t-acr"):
+    return client.post(
+        url("acrescimo-no-perfil", certame),
+        {
+            "quantidade": quantidade,
+            "origem": "Memorando 12/2026",
+            "fundamento": "Bolsa disponível",
+            "chave": chave,
+        },
+    ).content.decode()
+
+
+def test_sem_sequencia_a_ocupacao_diz_o_que_falta(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = client.get(reverse("interface:ocupacao", args=[bolsista["edital"].id, MARCO]))
+
+    texto = pagina.content.decode()
+    assert "Sequência de convocação" in texto
+    assert "Transcrever a sequência do Edital" in texto
+
+
+def test_a_transcricao_mostra_a_sequencia_lida_e_registra(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+    dados = {"texto": "1ª AC\n2ª PCD\nPPI", "regra_de_fim": "ENCERRA", "fundamento": "Item 10.5"}
+
+    conferencia = client.post(url("sequencia-de-convocacao", bolsista), dados).content.decode()
+
+    assert "Registrar a sequência de 3 posições" in conferencia
+    assert "Pessoas com deficiência" in conferencia
+    assert SequenciaDeConvocacao.objects.count() == 0
+    resposta = client.post(
+        url("sequencia-de-convocacao", bolsista),
+        {**dados, "confirmar": "1", "leitura": leitura_de(conferencia)},
+    )
+    assert resposta.status_code == 302
+    assert SequenciaDeConvocacao.objects.count() == 1
+
+
+def test_codigo_fora_do_quadro_volta_com_a_linha(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = client.post(
+        url("sequencia-de-convocacao", bolsista),
+        {"texto": "AC\nPPIQ (Indígenas)", "regra_de_fim": "ENCERRA", "fundamento": "Item 10.5"},
+    ).content.decode()
+
+    assert "A linha 2" in pagina
+    assert 'name="confirmar"' not in pagina
+
+
+def test_o_acrescimo_mostra_cada_vaga_e_o_botao_com_o_numero(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+    transcrever(client, bolsista, "AC\nPCD\nAC\nPPI")
+
+    conferencia = conferir_acrescimo(client, bolsista, 2)
+
+    assert "1ª posição da sequência → Ampla concorrência" in conferencia
+    assert "2ª posição da sequência → Pessoas com deficiência" in conferencia
+    assert "Acrescentar 2 vagas" in conferencia
+    assert AcrescimoDeVagas.objects.count() == 0
+    client.post(
+        url("acrescimo-no-perfil", bolsista),
+        {
+            "quantidade": 2,
+            "origem": "Memorando 12/2026",
+            "fundamento": "Bolsa disponível",
+            "chave": "t-acr",
+            "confirmar": "1",
+            "leitura": leitura_de(conferencia),
+        },
+    )
+    assert AcrescimoDeVagas.objects.count() == 2
+    ocupacao = client.get(reverse("interface:ocupacao", args=[bolsista["edital"].id, MARCO]))
+    assert "posições 1, 2" in ocupacao.content.decode()
+
+
+def test_o_conflito_da_d007_nao_tem_botao(client, seletor_ligado, bolsista, gestor):
+    identificar(client, "carlos", ["gestor"])
+    transcrever(client, bolsista, "PPI\n" + "\n".join(["AC"] * 6), regra="ENCERRA")
+    conferencia = conferir_acrescimo(client, bolsista, 1, chave="t-ppi")
+    client.post(
+        url("acrescimo-no-perfil", bolsista),
+        {
+            "quantidade": 1,
+            "origem": "Memorando 12/2026",
+            "fundamento": "Bolsa disponível",
+            "chave": "t-ppi",
+            "confirmar": "1",
+            "leitura": leitura_de(conferencia),
+        },
+    )
+    progrediram, _, _ = selectors.progrediram_em_ordem(
+        edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=LISTA_PPI
+    )
+    cotista = chave_da_inscricao(progrediram[0])
+    convocar(
+        actor=gestor,
+        processo_id=bolsista["processo"].id,
+        edital_id=bolsista["edital"].id,
+        perfil_id=PROFILE_ID,
+        marco_id=MARCO,
+        lista_id=LISTA_PPI,
+        inscricao_id=cotista,
+        fundamento="Item 10.5",
+        idempotency_key="t-chama",
+        correlation_id="teste-184",
+    )
+    na_ampla, _, _ = selectors.progrediram_em_ordem(
+        edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
+    )
+    posicao = [chave_da_inscricao(i) for i in na_ampla].index(cotista) + 1
+
+    pagina = conferir_acrescimo(client, bolsista, posicao, chave="t-ampla")
+
+    assert "Este ato não pode ser confirmado" in pagina
+    assert "chamada pendente" in pagina
+    assert 'name="confirmar"' not in pagina
+    assert convocacao.chamadas_do_perfil(
+        edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
+    )
+
+
+def test_a_chamada_externa_abre_e_recusa_data_futura(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+
+    formulario = client.get(url("chamada-externa", bolsista)).content.decode()
+    assert "Documento que comprova a chamada" in formulario
+
+    pagina = client.post(
+        url("chamada-externa", bolsista),
+        {
+            "lista": "",
+            "inscricao": "",
+            "ato_em": "2999-01-01T10:00",
+            "documento": "Site do Cefor",
+            "fundamento": "Item 10.5",
+        },
+    ).content.decode()
+    assert "não pode ser depois do registro" in pagina
+
+
+def test_quem_nao_gere_nao_transcreve(client, seletor_ligado, bolsista):
+    identificar(client, "ana", ["auditor"])
+
+    resposta = client.post(
+        url("sequencia-de-convocacao", bolsista),
+        {"texto": "AC", "regra_de_fim": "ENCERRA", "fundamento": "Item 10.5", "confirmar": "1"},
+    )
+
+    assert resposta.status_code in (403, 404)
+    assert SequenciaDeConvocacao.objects.count() == 0

@@ -4296,7 +4296,7 @@ def _reserva_convocada_fora(perfil, *, base, ato) -> list[ValidationFinding]:
 
 
 def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFinding]:
-    """Perfil só de reserva com linha de Modalidade: o acréscimo da `097` não o alcança (`FR-2475`).
+    """Perfil só de reserva com linha de Modalidade: o acréscimo pede a sequência (`FR-8625`).
 
     A vaga acrescida vale só na ampla de Perfil cujo quadro tem só a linha geral (`D-003`): com
     linha de Modalidade, a concorrência concomitante faria a vaga da ampla mudar quem ocupa a
@@ -4314,10 +4314,13 @@ def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFindi
         ValidationFinding(
             Severity.WARNING,
             "reserve_only_with_reserved_lines",
+            # **A frase mudou com a `184`** (FR-8625): o Perfil tem caminho no sistema, pela
+            # sequência de convocação transcrita na ocupação. A sequência publicada no próprio
+            # Edital é o incremento B da `184`, e a frase a nomeará quando ela existir.
             f"O Perfil '{rotulo}' oferta só cadastro de reserva e reparte vagas entre "
-            "modalidades. O acréscimo de vagas depois da publicação alcança só a ampla "
-            "concorrência de Perfil cujo quadro tem só a linha geral: a convocação deste Perfil "
-            "será feita fora do sistema.",
+            "modalidades. As vagas que surgirem depois da publicação só serão destinadas às "
+            "listas pela sequência de convocação que o Edital estabelece, transcrita na ocupação "
+            "com o item de onde ela vem.",
             f"{base}/vacancyTable",
         )
     ]

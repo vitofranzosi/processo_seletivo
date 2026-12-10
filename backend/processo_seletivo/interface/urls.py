@@ -703,8 +703,8 @@ urlpatterns = [
         name="desfazer-acrescimo",
     ),
     # A sequência de convocação, o acréscimo do Perfil, o desfazimento do lote, a história e a
-    # chamada feita fora do sistema (184). Pendem da ocupação pela razão do acréscimo da `097`: mudam
-    # as vagas dos recortes que ela mostra.
+    # chamada feita fora do sistema (184). Pendem da ocupação pela razão do acréscimo da `097`:
+    # mudam as vagas dos recortes que ela mostra.
     path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/sequencia",
         views_da_sequencia.sequencia,
