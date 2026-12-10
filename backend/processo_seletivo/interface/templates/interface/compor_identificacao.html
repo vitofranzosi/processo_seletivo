@@ -6,12 +6,31 @@ Partir de um Edital anterior (023, FR-001). Só aparece com o rascunho vazio e c
 elaborar: oferecer o que se vai recusar é pior do que não oferecer, e depois da primeira gravação
 `replace_draft` apagaria o que não fosse reenviado.
 {% endcomment %}
-{% if pode_reaproveitar %}
-<section aria-labelledby="reaproveitar-titulo" class="cartao">
-  <h2 id="reaproveitar-titulo">Este Edital está vazio</h2>
-  <p class="ajuda">Se a oferta é parecida com uma anterior, você pode partir do Edital dela em vez de
-    preencher tudo de novo. Reaproveite o que já foi elaborado e atualize o que mudou.</p>
-  <p><a class="botao" href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></p>
+{% comment %}
+Desde a `183`, três pontos de partida (UX-1050): compor do zero, partir de um Edital anterior, partir
+de um arquivo de configuração. A mesma condição vale para os dois atalhos — rascunho vazio e
+permissão de elaborar —, porque a mesma regra de rascunho vazio os governa. Nenhuma etapa nova: compor
+do zero é seguir no formulário logo abaixo.
+{% endcomment %}
+{% if pode_reaproveitar or pode_importar %}
+<section aria-labelledby="reaproveitar-titulo" class="cartao pontos-de-partida">
+  <h2 id="reaproveitar-titulo">Como começar este Edital</h2>
+  <p class="ajuda">Este Edital está vazio. Escolha um ponto de partida; em todos, você confere e
+    completa tudo nas etapas antes de submeter.</p>
+  <ul class="pontos-de-partida-lista">
+    <li><strong>Compor do zero</strong> — preencha as etapas a partir desta, no formulário abaixo.</li>
+    {% if pode_reaproveitar %}
+    <li><strong>Partir de um Edital anterior</strong> — se a oferta é parecida com uma anterior,
+      reaproveite o que já foi elaborado e atualize o que mudou.
+      <a class="botao" href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></li>
+    {% endif %}
+    {% if pode_importar %}
+    <li><strong>Partir de um arquivo de configuração</strong> — importe o que um arquivo traz do
+      edital em PDF; você confere antes de gravar.
+      <a class="botao" href="{% url 'interface:importar' edital.id %}">Partir de um arquivo</a>
+      <a class="acao" href="{% url 'interface:arquivo-de-configuracao' %}">Como obter o arquivo</a></li>
+    {% endif %}
+  </ul>
 </section>
 {% endif %}
 

@@ -110,6 +110,17 @@ sem ela o Edital não é submetido, e a recusa só na submissão ensinaria a ign
 {% endif %}{% endwith %}
 {% endif %}
 
+{% comment %}
+O Edital que partiu de um arquivo (183, FR-8547, UX-1055, UX-1056). O aviso de conclusão é notícia
+da importação que acabou de acontecer, como "Rascunho salvo"; o painel fica em todas as etapas
+enquanto o Edital não é publicado, a quem lê o rascunho, recolhido salvo na volta da importação.
+{% endcomment %}
+{% if importacao_concluida and importacao %}<p class="sucesso" role="status"><strong>Configuração importada:</strong> {{ importacao.detalhe.resumo.perfis|contagem:"Perfil,Perfis" }},
+  {{ importacao.detalhe.resumo.eventos|contagem:"Evento,Eventos" }}, {{ importacao.detalhe.resumo.etapas|contagem:"Etapa,Etapas" }},
+  {{ importacao.detalhe.resumo.documentos|contagem:"documento,documentos" }} e {{ importacao.detalhe.resumo.secoes|contagem:"seção,seções" }}.
+  Confira cada etapa; o que ficou para você está no painel <em>Da importação</em>.</p>{% endif %}
+{% if importacao %}{% include "interface/_painel_da_importacao.html" %}{% endif %}
+
 {% include "interface/_erros.html" with preserva_o_digitado=True %}
 
 {% if not editavel %}

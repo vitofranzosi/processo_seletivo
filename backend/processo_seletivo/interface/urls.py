@@ -9,6 +9,7 @@ from processo_seletivo.interface import (
     documentacao,
     duvidas,
     habilitacao_do_assistente,
+    importacao,
     inscricoes_publicadas,
     kit_de_divulgacao,
     novidades_do_gps,
@@ -178,6 +179,17 @@ urlpatterns = [
     # A Visão do Sistema (105). **Com barra no fim**, ao contrário das vizinhas: o manual pede os
     # arquivos dele por endereço relativo (`assets/style.css`), e sem a barra o navegador os
     # procuraria em `/gestao/assets/`.
+    # A orientação do arquivo de configuração e os downloads da skill (183, FR-8552, FR-8555).
+    path(
+        "arquivo-de-configuracao/",
+        importacao.arquivo_de_configuracao,
+        name="arquivo-de-configuracao",
+    ),
+    path(
+        "arquivo-de-configuracao/<str:arquivo>",
+        importacao.arquivo_de_configuracao_baixar,
+        name="arquivo-de-configuracao-baixar",
+    ),
     path("documentacao/", documentacao.visao_do_sistema, name="documentacao"),
     path(
         "documentacao/<path:arquivo>",
@@ -283,6 +295,19 @@ urlpatterns = [
     # Partir de um Edital anterior (023). Fora do POST da etapa porque não é gravação de etapa:
     # é um ato só, sobre um rascunho que precisa estar vazio.
     path("editais/<uuid:edital_id>/reaproveitar", views.reaproveitar, name="reaproveitar"),
+    # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
+    # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
+    path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),
+    path(
+        "editais/<uuid:edital_id>/importar/confirmar",
+        importacao.importar_confirmar,
+        name="importar-confirmar",
+    ),
+    path(
+        "editais/<uuid:edital_id>/importacao/conferir-item",
+        importacao.importacao_conferir_item,
+        name="importacao-conferir-item",
+    ),
     path("editais/<uuid:edital_id>/previa", views.previa, name="previa"),
     path(
         "editais/<uuid:edital_id>/previa/documento",
