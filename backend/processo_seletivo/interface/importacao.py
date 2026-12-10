@@ -220,7 +220,10 @@ def _grupos_de_decisoes(pedidas):
             )
             etapa["itens"].append(pedida)
     return {
-        "horas": [e for e in horas.values() if e["inicio"] or e["fim"]],
+        # O Evento que a pessoa decidiu não importar fica, com a caixa marcada: ele não tem mais
+        # pergunta de hora, e sem ele o formulário deixava de reenviar a omissão — a decisão se
+        # desfazia na aplicação seguinte, sem aviso (revisão do PR 593).
+        "horas": [e for e in horas.values() if e["inicio"] or e["fim"] or e["omitir"]],
         "reservas": reservas,
         "etapas": list(etapas.values()),
         "fundamentos": fundamentos,

@@ -185,6 +185,25 @@ def test_atalhos_preenchem_so_o_que_esta_sem_resposta(client, edital):
     assert ocultos["hora:ev-insc:inicio"] == "08:00" and ocultos["hora:ev-insc:fim"] == "23:59"
 
 
+def test_a_omissao_do_evento_sobrevive_a_outra_decisao(client, edital):
+    """O Evento omitido continua no formulário, marcado, e a omissão volta no envio seguinte."""
+    identificar(client, "bruno", ["elaborador"])
+    doc = arquivo_minimo()
+    doc["cronograma"][0]["inicio"]["hora"] = AUSENTE
+    doc["perfis"][0]["cadastro_de_reserva"] = {"estado": "ausente"}
+    corpo = enviar(client, edital, em_bytes(doc), **{"omitir:ev-insc": "sim"}).content.decode()
+    assert "Faltam 1 decisão" in corpo or "Falta 1 decisão" in corpo
+    assert 'name="omitir:ev-insc" value="sim" checked' in corpo
+
+    # A pessoa responde à reserva com o formulário como ele veio: a omissão vai junto.
+    corpo = enviar(
+        client, edital, em_bytes(doc), **{"omitir:ev-insc": "sim", "reserva:polo-a": "nenhum"}
+    ).content.decode()
+    assert "Pronto para importar" in corpo
+    ocultos = campos_ocultos(corpo, reverse("interface:importar-confirmar", args=[edital.id]))
+    assert ocultos["omitir:ev-insc"] == "sim"
+
+
 def test_texto_hostil_aparece_escapado(client, edital):
     identificar(client, "bruno", ["elaborador"])
     doc = arquivo_minimo()

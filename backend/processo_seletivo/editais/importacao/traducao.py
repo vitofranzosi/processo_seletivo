@@ -30,6 +30,12 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
+# A numeração digitada é a que o domínio reconhece, e só ela: "6.1 ", "11.2. ", "7.1.3 - " no
+# começo do parágrafo, que é Impede na publicação (`typed_numbering_conflict`). A primeira versão
+# tinha regra própria, que aceitava número solto — e "10 vagas são reservadas" perdia o "10",
+# "2027" virava "27". Retirar mais do que o domínio recusa é alterar o texto normativo.
+from processo_seletivo.editais.domain.numeracao_digitada import numero_de_subitem
+
 # A zona institucional, a mesma de `shared/tempo.py`. Repetida aqui porque este módulo é puro e não
 # importa Django; o teste `test_traducao.py` prende as duas iguais.
 ZONA = ZoneInfo("America/Sao_Paulo")
@@ -42,9 +48,6 @@ MOMENTO = {"inscricao": "AT_ENROLLMENT", "convocacao": "AT_CALL"}
 FORMA = {"pontuada": "PONTUADA", "decisoria": "DECISORIA"}
 SIM_NAO = {"sim": True, "nao": False}
 
-# "6.1 ", "11.2. ", "7.1.3 - " no começo do parágrafo. O GPS numera as seções, e o número digitado
-# é Impede na publicação (`typed_numbering_conflict`).
-NUMERO_DIGITADO = re.compile(r"^\s*\d{1,2}(\.\d{1,2}){0,3}\.?\s*(?:[-–—)]\s*)?(?=\S)")
 HORA = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 DATA = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
@@ -708,8 +711,9 @@ class _Tradutor:
         for secao in self.documento.get("secoes") or []:
             paragrafos = []
             for paragrafo in re.split(r"\n", secao["texto"].strip()):
-                limpo, n = NUMERO_DIGITADO.subn("", paragrafo, count=1)
-                retirados += n
+                numero = numero_de_subitem(paragrafo)
+                limpo = paragrafo if numero is None else numero.resto
+                retirados += numero is not None
                 if limpo.strip():
                     paragrafos.append(limpo.strip())
             textos.setdefault(secao["chave"], []).append("\n\n".join(paragrafos))

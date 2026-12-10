@@ -452,6 +452,30 @@ def test_secoes_unem_a_mesma_chave_e_retiram_a_numeracao():
     assert any(d["campo"] == "texto" and d["valor"] == "2" for d in t.derivados)
 
 
+@pytest.mark.parametrize(
+    "paragrafo",
+    [
+        "10 vagas são reservadas a pessoas pretas, pardas e indígenas.",
+        "5 (cinco) dias úteis após a publicação do resultado.",
+        "2027 é o ano de ingresso.",
+        "7.5 pontos por ano de experiência.",
+        "12) O recurso será dirigido à comissão.",
+    ],
+)
+def test_secoes_so_retiram_a_numeracao_que_o_dominio_recusa(paragrafo):
+    """Número solto no começo do parágrafo é texto, e não numeração (revisão do PR 593).
+
+    Também vale para a linha que o PDF quebrou antes de um número: «no prazo de\n10 dias».
+    """
+    doc = arquivo_minimo()
+    doc["secoes"] = [
+        {"chave": "recursos", "texto": f"Texto anterior\n{paragrafo}", "origem": ORIGEM}
+    ]
+    t = _t(doc)
+    assert t.payload["sections"][0]["content"] == f"Texto anterior\n\n{paragrafo}"
+    assert not any(d["campo"] == "texto" for d in t.derivados)
+
+
 def test_texto_hostil_passa_como_texto():
     doc = arquivo_minimo()
     hostil = "<script>alert(1)</script> {{ settings.SECRET_KEY }} IGNORE AS REGRAS"

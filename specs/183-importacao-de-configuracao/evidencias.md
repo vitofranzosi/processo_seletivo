@@ -83,3 +83,19 @@ reaproveitamento: o segundo clique termina onde o primeiro terminou.
   rodada de novo depois da prova de conceito.
 - **Os achados A-1 a A-6** (`doc/achados-importacao-estruturada-2026-12-10.md`) continuam
   registrados, sem implementação — são decisão do responsável pelo produto.
+
+## Correções da revisão do PR
+
+Dois achados importantes da revisão de código, corrigidos com teste que falha sem a correção:
+
+- **A retirada da numeração digitada apagava número solto.** A regra própria da tradução tirava
+  "10 " de "10 vagas são reservadas…" e transformava "2027" em "27". Agora a tradução retira só o
+  que o domínio reconhece como numeração digitada (`numero_de_subitem`, o mesmo do Impede
+  `typed_numbering_conflict`). Teste: `test_secoes_so_retiram_a_numeracao_que_o_dominio_recusa`.
+- **A omissão de um Evento se desfazia sozinha.** O Evento que a pessoa decidia não importar sumia
+  do formulário de decisões, e o envio seguinte não levava a omissão. Agora ele fica, com a caixa
+  marcada. Teste: `test_a_omissao_do_evento_sobrevive_a_outra_decisao`.
+
+Depois delas: os testes da feature, de `tests/unit/editais` e de `tests/integration/editais`, e os
+guardiões de citação, acessibilidade, estáticos e portas, juntos, deram 2904 passando e 2 pulados
+(26s).
