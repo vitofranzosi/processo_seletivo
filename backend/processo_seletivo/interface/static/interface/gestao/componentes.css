@@ -269,3 +269,22 @@ section h2{margin-bottom:.75rem}
   font-variant-numeric:tabular-nums}
 :is(.cabecalho-do-painel,.dias-do-seletor,.painel-de-acao) .contagem{font-size:.75rem;color:var(--texto-fraco);
   font-variant-numeric:tabular-nums;font-weight:400}
+/* A importação do Edital por arquivo (183): o cartão de pontos de partida da Identificação e o
+   painel "Da importação", que mora em compor_base e por isso precisa estar em toda etapa. */
+.pontos-de-partida h2{margin-top:0}
+.pontos-de-partida-lista{list-style:none;margin:.5rem 0 0;padding:0}
+.pontos-de-partida-lista li{padding:.6rem 0;border-top:1px solid var(--fundo);display:flex;flex-wrap:wrap;
+  align-items:baseline;gap:.4rem .75rem}
+.pontos-de-partida-lista li:first-child{border-top:0}
+.painel-da-importacao{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:.6rem 1rem;margin:0 0 1rem}
+.painel-da-importacao>summary{cursor:pointer}
+.painel-da-importacao[open]>summary{margin-bottom:.5rem}
+.grupo-da-importacao{margin:.5rem 0}
+.grupo-da-importacao>summary{cursor:pointer;font-weight:600}
+.lista-da-importacao{margin:.4rem 0 0;padding-left:1.1rem;overflow-wrap:anywhere}
+.lista-da-importacao li{margin:.3rem 0}
+.lista-da-importacao .origem,.lista-de-decisoes .origem{font-size:.8125rem;color:var(--texto-fraco)}
+.conferido{display:inline-block;font-size:.8125rem;color:var(--sucesso)}
+.formulario-em-linha{display:inline}
+.botao.pequeno{padding:.15rem .5rem;font-size:.8125rem}

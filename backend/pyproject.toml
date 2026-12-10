@@ -21,6 +21,11 @@ dependencies = [
   # pediria a `libcairo2` e acharia a fonte pelo nome. Versão exata, e não intervalo: outro resvg
   # pode mudar o antisserrilhado, e o PNG deixaria de sair com os mesmos bytes (FR-3438).
   "resvg-py==0.5.0",
+  # A sexta, decidida pelo usuário em 10/12 (Q-IMP-6 da auditoria da importação, `183`): o arquivo
+  # de configuração do Edital é validado contra o JSON Schema que também vai na skill. Escrever o
+  # validador à mão seria a segunda fonte do contrato. Já era dependência de desenvolvimento, usada
+  # pelo teste de contrato da `001`; muda de grupo, e não de versão.
+  "jsonschema>=4.23,<5",
 ]
 
 [project.optional-dependencies]
@@ -31,7 +36,6 @@ dev = [
   "pytest-xdist>=3.8,<4",
   "ruff>=0.14.14,<0.15",
   "PyYAML>=6,<7",
-  "jsonschema>=4.23,<5",
 ]
 # O piloto do assistente do Edital (071, `R-006`), e só ele: contar os tokens com o tokenizer
 # publicado do modelo, **antes** de enviar, para que nenhuma fonte seja cortada em silêncio pelo

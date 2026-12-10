@@ -1,0 +1,426 @@
+{
+  "contrato": "gps.edital.configuracao/1",
+  "produzido_por": {
+    "ferramenta": "exemplo do GPS",
+    "versao": "1.0.0"
+  },
+  "fonte": {
+    "arquivo": "edital-ficticio-12-2027.pdf",
+    "paginas": 12
+  },
+  "contagens": {
+    "perfis": {
+      "valor": 2,
+      "origem": {
+        "pagina": 3,
+        "item": "4.1",
+        "trecho": "As vagas estão distribuídas em 2 polos"
+      }
+    },
+    "vagas_imediatas_total": {
+      "valor": 80,
+      "origem": {
+        "pagina": 3,
+        "item": "4.1",
+        "trecho": "num total de 80 vagas"
+      }
+    }
+  },
+  "identificacao": {
+    "numero": "12",
+    "ano": 2027,
+    "titulo": "Processo seletivo para o curso fictício de Aperfeiçoamento em Educação Inclusiva",
+    "origem": {
+      "pagina": 1,
+      "item": "preâmbulo",
+      "trecho": "EDITAL Nº 12/2027 — PROCESSO SELETIVO PARA O CURSO DE APERFEIÇOAMENTO"
+    }
+  },
+  "limite_de_inscricoes_por_candidato": {
+    "valor": 1,
+    "origem": {
+      "pagina": 4,
+      "item": "5.6",
+      "trecho": "Cada candidato poderá realizar uma única inscrição."
+    }
+  },
+  "perfis": [
+    {
+      "ref": "polo-a",
+      "nome": "Polo A",
+      "localidade": "Cidade A/ES",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 9,
+          "item": "8.12",
+          "trecho": "Os candidatos não convocados comporão cadastro de reserva."
+        }
+      },
+      "requisitos": [
+        "Possuir graduação concluída.",
+        "Atuar como professor da educação básica."
+      ],
+      "carga_horaria": "180 horas",
+      "modalidades": [
+        {
+          "ref": "polo-a-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoas com deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução fictícia nº 10/2017",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "item": "4.3",
+            "trecho": "5% das vagas reservadas a pessoas com deficiência"
+          }
+        },
+        {
+          "ref": "polo-a-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, pardos e indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução fictícia nº 10/2017",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "item": "4.3",
+            "trecho": "25% das vagas reservadas a pretos, pardos e indígenas"
+          }
+        },
+        {
+          "ref": "polo-a-ac",
+          "codigo": "AC",
+          "nome": "Ampla concorrência",
+          "ampla_concorrencia": true,
+          "origem": {
+            "pagina": 3,
+            "item": "Quadro 1",
+            "trecho": "POLO A | 28 | 2 | 10 | 40"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "polo-a-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "polo-a-ppi",
+            "vagas": 10
+          },
+          {
+            "modalidade": "polo-a-ac",
+            "vagas": 28
+          }
+        ],
+        "origem": {
+          "pagina": 3,
+          "item": "Quadro 1",
+          "trecho": "POLO A | 28 | 2 | 10 | 40"
+        }
+      },
+      "origem": {
+        "pagina": 3,
+        "item": "Quadro 1",
+        "trecho": "POLO A | 28 | 2 | 10 | 40"
+      }
+    },
+    {
+      "ref": "polo-b",
+      "nome": "Polo B",
+      "localidade": "Cidade B/ES",
+      "vagas_imediatas": 40,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 9,
+          "item": "8.12",
+          "trecho": "Os candidatos não convocados comporão cadastro de reserva."
+        }
+      },
+      "requisitos": [
+        "Possuir graduação concluída.",
+        "Atuar como professor da educação básica."
+      ],
+      "carga_horaria": "180 horas",
+      "modalidades": [
+        {
+          "ref": "polo-b-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoas com deficiência",
+          "regra_normativa": {
+            "fundamento": "Resolução fictícia nº 10/2017",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "5"
+          },
+          "origem": {
+            "pagina": 3,
+            "item": "4.3",
+            "trecho": "5% das vagas reservadas a pessoas com deficiência"
+          }
+        },
+        {
+          "ref": "polo-b-ppi",
+          "codigo": "PPI",
+          "nome": "Pretos, pardos e indígenas",
+          "regra_normativa": {
+            "fundamento": "Resolução fictícia nº 10/2017",
+            "data_do_fundamento": "2017-03-27",
+            "percentual": "25"
+          },
+          "origem": {
+            "pagina": 3,
+            "item": "4.3",
+            "trecho": "25% das vagas reservadas a pretos, pardos e indígenas"
+          }
+        }
+      ],
+      "quadro_de_vagas": {
+        "ampla": 28,
+        "reservadas": [
+          {
+            "modalidade": "polo-b-pcd",
+            "vagas": 2
+          },
+          {
+            "modalidade": "polo-b-ppi",
+            "vagas": 10
+          }
+        ],
+        "origem": {
+          "pagina": 3,
+          "item": "Quadro 1",
+          "trecho": "POLO B | 28 | 2 | 10 | 40"
+        }
+      },
+      "origem": {
+        "pagina": 3,
+        "item": "Quadro 1",
+        "trecho": "POLO B | 28 | 2 | 10 | 40"
+      }
+    }
+  ],
+  "cronograma": [
+    {
+      "ref": "ev-01",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação do Edital",
+      "inicio": {
+        "data": "2027-02-01",
+        "hora": "10:00"
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo I",
+        "trecho": "1 | Publicação do Edital | 01/02/2027 às 10h"
+      }
+    },
+    {
+      "ref": "ev-02",
+      "tipo": "INSCRICAO",
+      "descricao": "Período de inscrições",
+      "inicio": {
+        "data": "2027-02-02",
+        "hora": "08:00"
+      },
+      "fim": {
+        "data": "2027-02-20",
+        "hora": "23:59"
+      },
+      "periodo_de_inscricao": true,
+      "local": "Sistema de inscrições do GPS",
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo I",
+        "trecho": "2 | Inscrições | 02/02/2027, 8h, a 20/02/2027, 23h59"
+      }
+    },
+    {
+      "ref": "ev-03",
+      "tipo": "SORTEIO",
+      "descricao": "Sorteio eletrônico",
+      "inicio": {
+        "data": "2027-02-25",
+        "hora": "10:00"
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo I",
+        "trecho": "3 | Sorteio eletrônico | 25/02/2027 às 10h"
+      }
+    },
+    {
+      "ref": "ev-04",
+      "tipo": "AVALIACAO",
+      "descricao": "Análise da documentação dos sorteados",
+      "inicio": {
+        "data": "2027-02-26",
+        "hora": "08:00"
+      },
+      "fim": {
+        "data": "2027-03-03",
+        "hora": "18:00"
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo I",
+        "trecho": "4 | Análise documental | 26/02 a 03/03/2027, das 8h às 18h"
+      }
+    },
+    {
+      "ref": "ev-05",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado final",
+      "inicio": {
+        "data": "2027-03-10",
+        "hora": "17:00"
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo I",
+        "trecho": "5 | Resultado final | 10/03/2027 às 17h"
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "ref": "et-documental",
+      "nome": "Análise da documentação",
+      "ordem": 1,
+      "forma": "decisoria",
+      "eliminatoria": true,
+      "classificatoria": false,
+      "rotulos": {
+        "favoravel": "Deferida",
+        "desfavoravel": "Indeferida"
+      },
+      "evento": "ev-04",
+      "origem": {
+        "pagina": 7,
+        "item": "7.1",
+        "trecho": "A análise da documentação, de caráter eliminatório, resultará em deferimento ou indeferimento"
+      }
+    }
+  ],
+  "documentos": [
+    {
+      "ref": "doc-rg",
+      "nome": "Documento de identidade com foto",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 5,
+        "item": "5.4 a)",
+        "trecho": "a) documento de identidade com foto (para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-diploma",
+      "nome": "Diploma de graduação",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 5,
+        "item": "5.4 b)",
+        "trecho": "b) diploma de graduação (para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-laudo",
+      "nome": "Laudo médico",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "codigo_da_modalidade": "PcD",
+      "origem": {
+        "pagina": 5,
+        "item": "5.4 c)",
+        "trecho": "c) laudo médico (para os candidatos às vagas reservadas PcD)"
+      }
+    },
+    {
+      "ref": "doc-autodeclaracao",
+      "nome": "Autodeclaração étnico-racial",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "codigo_da_modalidade": "PPI",
+      "origem": {
+        "pagina": 5,
+        "item": "5.4 d)",
+        "trecho": "d) autodeclaração (para os candidatos às vagas reservadas PPI)"
+      }
+    },
+    {
+      "ref": "doc-militar",
+      "nome": "Certificado de alistamento militar",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "condicao": "para candidatos do sexo masculino maiores de 18 anos",
+      "origem": {
+        "pagina": 5,
+        "item": "5.4 e)",
+        "trecho": "e) certificado de alistamento militar, para candidatos do sexo masculino maiores de 18 anos"
+      }
+    }
+  ],
+  "secoes": [
+    {
+      "chave": "apresentacao",
+      "texto": "1.1 O Centro fictício torna público o processo seletivo para o curso de Aperfeiçoamento em Educação Inclusiva, na modalidade a distância.",
+      "origem": {
+        "pagina": 1,
+        "item": "1",
+        "trecho": "torna público o processo seletivo"
+      }
+    },
+    {
+      "chave": "recursos",
+      "texto": "9.1 Caberá recurso contra o resultado preliminar, no prazo do cronograma.\n9.2 O recurso será feito por formulário eletrônico.",
+      "origem": {
+        "pagina": 10,
+        "item": "9",
+        "trecho": "Caberá recurso contra o resultado preliminar"
+      }
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "A seleção é por sorteio eletrônico (item 6.1), por Perfil; configure o método do sorteio na Classificação.",
+      "origem": {
+        "pagina": 6,
+        "item": "6.1",
+        "trecho": "A seleção dar-se-á por sorteio eletrônico"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "documentos",
+      "texto": "O certificado de alistamento militar é exigido só de candidatos do sexo masculino maiores de 18 anos; o GPS não admite condição em documento da inscrição. Configure à mão.",
+      "refs": [
+        "doc-militar"
+      ],
+      "origem": {
+        "pagina": 5,
+        "item": "5.4 e)",
+        "trecho": "para candidatos do sexo masculino maiores de 18 anos"
+      }
+    }
+  ]
+}

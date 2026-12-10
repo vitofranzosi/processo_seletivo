@@ -1,0 +1,36 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Partir de um arquivo de configuração — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/importacao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Compor</a> › <span aria-current="page">Partir de um arquivo</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Partir de um arquivo de configuração</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ edital.title }}</p>
+
+{% include "interface/_erros.html" with titulo_da_recusa="Não foi possível conferir o arquivo:" %}
+
+{% comment %}
+A tela de entrada da importação (183, UX-1051). Diz o formato e o limite antes de a pessoa escolher,
+e o caminho para obter o arquivo: sem isso o importador só serviria a quem já sabe o que é JSON
+(FR-8555). Nada é gravado aqui nem na conferência — o texto diz isso, porque é a pergunta que a
+pessoa faz antes de enviar um arquivo de outra origem.
+{% endcomment %}
+<section aria-labelledby="importar-titulo" class="cartao importacao-entrada">
+  <h2 id="importar-titulo">Escolha o arquivo</h2>
+  <p>O arquivo traz o que o edital diz: Perfis, vagas, cronograma, etapas, barema, documentos e o
+    texto. Antes de gravar, o GPS mostra o que vai entrar e pede o que o edital não decidiu. Nada é
+    gravado até você confirmar.</p>
+  <form method="post" enctype="multipart/form-data" action="{% url 'interface:importar' edital.id %}">
+    {% csrf_token %}
+    <p class="campo largo">
+      <label for="arquivo">Arquivo de configuração <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <input id="arquivo" class="arquivo" name="arquivo" type="file" accept=".json,application/json"
+             required aria-describedby="ajuda-arquivo"{% if erros %} aria-invalid="true"{% endif %}>
+      <span class="ajuda" id="ajuda-arquivo">Arquivo .json do GPS, até {{ limite }} MiB.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="botao">Conferir o arquivo</button>
+      <a class="acao" href="{{ voltar }}">Voltar à composição</a></p>
+  </form>
+  <p class="ajuda">Ainda não tem o arquivo?
+    <a href="{% url 'interface:arquivo-de-configuracao' %}">Veja como obtê-lo a partir do PDF do edital</a>.</p>
+</section>
+{% endblock %}

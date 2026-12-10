@@ -1,0 +1,92 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Arquivo de configuração do Edital{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/importacao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <span aria-current="page">Arquivo de configuração do Edital</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+A orientação da importação, para quem não é técnico (183, FR-8555). Linguagem de quem compõe o
+Edital: "JSON" aparece só como o nome do formato do arquivo. Aberta a toda identidade da gestão, como
+a Documentação — não mostra dado de Edital nenhum. Os downloads são a lista literal de
+`editais/importacao/pacote.py`.
+{% endcomment %}
+<h1>Arquivo de configuração do Edital</h1>
+<p class="sub">Comece um Edital a partir do edital em PDF, sem digitar tudo de novo.</p>
+
+<section aria-labelledby="oque-titulo">
+  <h2 id="oque-titulo">O que é</h2>
+  <p>É um arquivo (formato JSON, versão {{ contrato }}) com o que o edital diz: Perfis e vagas,
+    reservas, cronograma, etapas, barema, documentos exigidos e o texto. Na composição de um Edital
+    vazio, o GPS lê o arquivo, mostra o que vai entrar e pede a você o que o edital não decide — por
+    exemplo, a hora de um evento que o edital só data. Nada é gravado até você confirmar.</p>
+  <p><strong>O arquivo é um ponto de partida, e não um Edital pronto.</strong> Você confere tudo com
+    o PDF ao lado, completa a Classificação e segue o caminho de sempre: submeter, homologar,
+    publicar.</p>
+</section>
+
+<section aria-labelledby="obter-titulo">
+  <h2 id="obter-titulo">Como obter o arquivo com a skill do GPS</h2>
+  <p>A <em>skill</em> do GPS é um conjunto de instruções que ensina uma ferramenta de inteligência
+    artificial a ler o edital e escrever o arquivo. Você usa a ferramenta que preferir; o GPS não
+    depende de nenhuma.</p>
+  <ol class="passos-da-orientacao">
+    <li>Baixe a skill (link abaixo) e descompacte.</li>
+    <li>Abra a ferramenta de IA que você usa. Se ela aceita skills, instale a pasta da skill; se não,
+      anexe à conversa os arquivos <code>NUCLEO.md</code>, <code>esquema.json</code> e
+      <code>ambiguidades.md</code>.</li>
+    <li>Anexe o PDF do edital e peça: <q>Siga o NUCLEO.md e produza o arquivo de configuração do GPS
+      para este edital.</q></li>
+    <li>Salve a resposta como um arquivo <code>.json</code> — por exemplo, <code>edital-12-2027.json</code>.</li>
+  </ol>
+  <p>Sem IA, o arquivo pode ser escrito à mão ou gerado por outro sistema: o formato e o exemplo
+    abaixo dizem tudo o que ele precisa ter.</p>
+</section>
+
+<section aria-labelledby="importar-titulo">
+  <h2 id="importar-titulo">Como importar</h2>
+  <p>Na composição do Edital, etapa <strong>Identificação</strong>, com o Edital ainda vazio, escolha
+    <strong>Partir de um arquivo de configuração</strong>, envie o arquivo (até {{ limite }} MiB) e
+    confira. Responda às decisões que o GPS pedir e confirme. Depois, o painel <em>Da importação</em>,
+    em todas as etapas, guarda o que ficou para você conferir, com a página do edital.</p>
+</section>
+
+<section aria-labelledby="erros-titulo">
+  <h2 id="erros-titulo">Se der erro</h2>
+  <ul>
+    <li><strong>"O arquivo não segue o formato"</strong> — o arquivo tem algo que o GPS não reconhece.
+      A mensagem diz o quê e onde; peça à ferramenta que corrija aquele ponto.</li>
+    <li><strong>"O arquivo traz informação que não dá para importar como está"</strong> — por
+      exemplo, vagas marcadas como incertas. Decida o valor, corrija o arquivo e envie de novo.</li>
+    <li><strong>"O GPS recusa a configuração"</strong> — uma regra do GPS não aceita o que veio (um
+      evento que termina antes de começar, um barema que não soma). Corrija o arquivo, ou retire o que
+      não cabe e configure à mão.</li>
+    <li><strong>"O rascunho mudou desde a conferência"</strong> — alguém gravou o Edital enquanto você
+      conferia. Confira de novo.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="limites-titulo">
+  <h2 id="limites-titulo">Limites</h2>
+  <ul>
+    <li><strong>A ferramenta pode errar.</strong> Confira vagas, percentuais, datas, pontuações e quem
+      precisa enviar cada documento.</li>
+    <li><strong>PDF digitalizado</strong> é lido como imagem: um dígito pode sair trocado.</li>
+    <li><strong>Não entram</strong> a Classificação, o sorteio, o desempate, a convocação e os anexos;
+      eles chegam como pendências, para você configurar nas etapas.</li>
+    <li><strong>Algumas regras não cabem no GPS</strong> — documento exigido só de parte dos
+      candidatos na inscrição, barema em que só a maior titulação conta. Elas são listadas, e não
+      importadas de outro jeito.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="baixar-titulo">
+  <h2 id="baixar-titulo">Para baixar</h2>
+  <ul>
+    <li><a href="{% url 'interface:arquivo-de-configuracao-baixar' pacote %}">A skill do GPS</a> —
+      versão {{ versao_da_skill }}, com as instruções, o formato e os exemplos (.zip)</li>
+    <li><a href="{% url 'interface:arquivo-de-configuracao-baixar' 'esquema-gps-edital-1.json' %}">O
+      formato do arquivo</a> (JSON Schema)</li>
+    <li><a href="{% url 'interface:arquivo-de-configuracao-baixar' 'exemplo-gps-edital-1.json' %}">Um
+      exemplo completo</a>, fictício</li>
+  </ul>
+</section>
+{% endblock %}

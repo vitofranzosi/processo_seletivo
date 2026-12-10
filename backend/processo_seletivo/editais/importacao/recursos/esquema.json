@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gps:edital:configuracao:1",
+  "title": "Arquivo de configuração do Edital — GPS (contrato 1)",
+  "description": "O que um edital diz, na forma que o GPS importa como ponto de partida de um Edital em elaboração. Referências locais, origem obrigatória por objeto e distinção entre ausente, incerto e não se aplica. O GPS gera as identidades e valida as regras do domínio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contrato", "produzido_por", "fonte", "identificacao", "perfis", "cronograma", "pendencias"],
+  "properties": {
+    "contrato": {
+      "description": "A versão do contrato. Uma versão maior nova muda este valor; acréscimos opcionais não.",
+      "const": "gps.edital.configuracao/1"
+    },
+    "produzido_por": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ferramenta"],
+      "properties": {
+        "ferramenta": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "versao": { "type": "string", "maxLength": 40 },
+        "em": { "type": "string", "maxLength": 40 }
+      }
+    },
+    "fonte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arquivo", "paginas"],
+      "properties": {
+        "arquivo": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "paginas": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "observacao": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "contagens": {
+      "description": "Quantidades que o próprio edital anuncia, para o GPS comparar com o que foi extraído.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "perfis": { "$ref": "#/$defs/contagem" },
+        "vagas_imediatas_total": { "$ref": "#/$defs/contagem" },
+        "eventos_do_cronograma": { "$ref": "#/$defs/contagem" },
+        "documentos": { "$ref": "#/$defs/contagem" }
+      }
+    },
+    "identificacao": {
+      "description": "Para conferência: o GPS compara com o Edital de destino e não altera a identidade dele.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numero", "ano", "titulo", "origem"],
+      "properties": {
+        "numero": { "oneOf": [{ "type": "string", "minLength": 1, "maxLength": 50 }, { "$ref": "#/$defs/ausente" }, { "$ref": "#/$defs/incerto" }] },
+        "ano": { "oneOf": [{ "type": "integer", "minimum": 2000, "maximum": 9999 }, { "$ref": "#/$defs/ausente" }, { "$ref": "#/$defs/incerto" }] },
+        "titulo": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "limite_de_inscricoes_por_candidato": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["valor", "origem"],
+          "properties": { "valor": { "type": "integer", "minimum": 1, "maximum": 1000 }, "origem": { "$ref": "#/$defs/origem" } }
+        },
+        { "$ref": "#/$defs/ausente" },
+        { "$ref": "#/$defs/incerto" }
+      ]
+    },
+    "perfis": { "type": "array", "minItems": 1, "maxItems": 300, "items": { "$ref": "#/$defs/perfil" } },
+    "cronograma": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/evento" } },
+    "etapas": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/etapa" } },
+    "documentos": { "type": "array", "maxItems": 300, "items": { "$ref": "#/$defs/documento" } },
+    "secoes": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/secao" } },
+    "pendencias": { "type": "array", "maxItems": 300, "items": { "$ref": "#/$defs/pendencia" } },
+    "extensoes": {
+      "description": "Informação própria do produtor. O GPS ignora o conteúdo e apenas diz que existe.",
+      "type": "object",
+      "maxProperties": 50
+    }
+  },
+  "$defs": {
+    "ref": {
+      "description": "Identificador local, único no arquivo. Minúsculas, dígitos, ponto, hífen ou sublinhado.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,79}$"
+    },
+    "texto_de_linha": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "^[^\\r\\n]*$" },
+    "decimal": {
+      "description": "Número decimal como texto, com ponto e até quatro casas: \"25\", \"2.5\", \"0.0001\".",
+      "type": "string",
+      "pattern": "^[0-9]{1,3}(\\.[0-9]{1,4})?$"
+    },
+    "data": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+    "contagem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valor", "origem"],
+      "properties": { "valor": { "type": "integer", "minimum": 0, "maximum": 100000 }, "origem": { "$ref": "#/$defs/origem" } }
+    },
+    "origem": {
+      "description": "Onde o edital diz isto: a página física do PDF (a capa é 1), o item e um trecho curto copiado. Serve à conferência humana; não prova que o valor está certo.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pagina", "trecho"],
+      "properties": {
+        "pagina": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "item": { "type": "string", "maxLength": 120 },
+        "trecho": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    },
+    "ausente": {
+      "description": "O edital não diz. Nunca significa \"não\", \"nenhum\" ou zero.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estado"],
+      "properties": { "estado": { "const": "ausente" } }
+    },
+    "incerto": {
+      "description": "O edital diz algo que não se estrutura com segurança: contradição, ilegibilidade, tabela quebrada.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estado", "motivo", "evidencias"],
+      "properties": {
+        "estado": { "const": "incerto" },
+        "motivo": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "evidencias": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/origem" } }
+      }
+    },
+    "nao_se_aplica": {
+      "description": "O edital afirma expressamente que não há.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estado", "origem"],
+      "properties": { "estado": { "const": "nao_se_aplica" }, "origem": { "$ref": "#/$defs/origem" } }
+    },
+    "instante": {
+      "description": "Data civil e, quando o edital a diz, hora civil, na zona do Cefor (America/Sao_Paulo). Hora que o edital não diz é ausente, nunca 00:00: a pessoa a decide na importação.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["data", "hora"],
+          "properties": {
+            "data": { "$ref": "#/$defs/data" },
+            "hora": { "oneOf": [{ "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }, { "$ref": "#/$defs/ausente" }] }
+          }
+        },
+        { "$ref": "#/$defs/incerto" }
+      ]
+    },
+    "perfil": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "nome", "vagas_imediatas", "cadastro_de_reserva", "requisitos", "modalidades", "origem"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "codigo": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Só o código que o edital usa. Sem código no edital, omita: o GPS deriva um e o mostra." },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "descricao": { "type": "string", "maxLength": 4000 },
+        "localidade": { "type": "string", "maxLength": 255 },
+        "vagas_imediatas": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 100000 }, { "$ref": "#/$defs/incerto" }] },
+        "cadastro_de_reserva": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tipo", "origem"],
+              "properties": {
+                "tipo": { "enum": ["nenhum", "limitado", "ilimitado"] },
+                "limite_declarado_no_edital": { "type": "integer", "minimum": 0, "maximum": 100000, "description": "Só para conferência: no GPS o número do limitado vem do corte do marco que convoca." },
+                "origem": { "$ref": "#/$defs/origem" }
+              }
+            },
+            { "$ref": "#/$defs/ausente" },
+            { "$ref": "#/$defs/incerto" }
+          ]
+        },
+        "requisitos": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/texto_de_linha" } },
+        "atribuicoes": { "type": "string", "maxLength": 8000 },
+        "carga_horaria": { "type": "string", "maxLength": 255 },
+        "remuneracao": { "type": "string", "maxLength": 255 },
+        "modalidades": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/modalidade" } },
+        "quadro_de_vagas": {
+          "description": "Só quando o edital reparte as vagas do Perfil em quantidades. A ampla concorrência vai em 'ampla'; cada lista reservada, em 'reservadas'.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ampla", "reservadas", "origem"],
+          "properties": {
+            "ampla": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 100000 }, { "$ref": "#/$defs/incerto" }] },
+            "reservadas": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["modalidade", "vagas"],
+                "properties": {
+                  "modalidade": { "$ref": "#/$defs/ref" },
+                  "vagas": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 100000 }, { "$ref": "#/$defs/incerto" }] }
+                }
+              }
+            },
+            "origem": { "$ref": "#/$defs/origem" }
+          }
+        },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "modalidade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "codigo", "nome", "origem"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "codigo": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "ampla_concorrencia": {
+          "description": "Verdadeiro só quando o edital trata a ampla concorrência como modalidade. No máximo uma por Perfil. Ela não entra em 'reservadas' do quadro.",
+          "type": "boolean"
+        },
+        "regra_normativa": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fundamento", "percentual"],
+          "properties": {
+            "fundamento": { "type": "string", "minLength": 1, "maxLength": 1000 },
+            "data_do_fundamento": { "$ref": "#/$defs/data", "description": "Só se o edital a disser. Não deduza do número da lei." },
+            "percentual": { "oneOf": [{ "$ref": "#/$defs/decimal" }, { "$ref": "#/$defs/ausente" }, { "$ref": "#/$defs/incerto" }, { "$ref": "#/$defs/nao_se_aplica" }] }
+          }
+        },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "evento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "descricao", "inicio", "periodo_de_inscricao", "origem"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "tipo": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "descricao": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "inicio": { "$ref": "#/$defs/instante" },
+        "fim": { "oneOf": [{ "$ref": "#/$defs/instante" }, { "type": "null" }] },
+        "periodo_de_inscricao": { "type": "boolean" },
+        "local": { "type": "string", "maxLength": 255 },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "etapa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "nome", "ordem", "forma", "eliminatoria", "classificatoria", "origem"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "ordem": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "forma": { "oneOf": [{ "enum": ["pontuada", "decisoria"] }, { "$ref": "#/$defs/ausente" }, { "$ref": "#/$defs/incerto" }] },
+        "eliminatoria": { "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/ausente" }, { "$ref": "#/$defs/incerto" }] },
+        "classificatoria": { "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/ausente" }, { "$ref": "#/$defs/incerto" }] },
+        "peso": { "$ref": "#/$defs/decimal" },
+        "nota_minima": { "$ref": "#/$defs/decimal" },
+        "nota_maxima": { "$ref": "#/$defs/decimal" },
+        "rotulos": {
+          "description": "Os nomes do resultado da Etapa decisória (ex.: \"Deferido\" e \"Indeferido\").",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["favoravel", "desfavoravel"],
+          "properties": {
+            "favoravel": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "desfavoravel": { "type": "string", "minLength": 1, "maxLength": 100 }
+          }
+        },
+        "evento": { "$ref": "#/$defs/ref" },
+        "criterios": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/criterio" } },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "criterio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "nome", "pontuacao_maxima", "origem"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "descricao": { "type": "string", "maxLength": 2000 },
+        "pontuacao_maxima": { "oneOf": [{ "$ref": "#/$defs/decimal" }, { "$ref": "#/$defs/incerto" }] },
+        "pontos_por_unidade": { "$ref": "#/$defs/decimal" },
+        "unidade": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "documento": { "$ref": "#/$defs/ref" },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "documento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "nome", "obrigatorio", "momento", "origem"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "instrucoes": { "type": "string", "maxLength": 4000 },
+        "obrigatorio": { "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/incerto" }] },
+        "momento": { "enum": ["inscricao", "convocacao"] },
+        "perfil": { "$ref": "#/$defs/ref" },
+        "codigo_da_modalidade": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "condicao": {
+          "description": "Só o que restringe além do Perfil e da Modalidade, com as palavras do edital (ex.: \"para candidatos do sexo masculino\").",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "secao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chave", "texto", "origem"],
+      "properties": {
+        "chave": {
+          "enum": [
+            "apresentacao", "disposicoes-preliminares", "informacoes-gerais", "publico-alvo",
+            "requisitos-gerais", "inscricao", "atendimento-pcd", "classificacao",
+            "verificacao-autodeclaracao", "recursos", "convocacao", "matricula", "acesso-ao-curso",
+            "homologacao-matricula", "certificado", "prazo-de-validade", "disposicoes-finais"
+          ]
+        },
+        "texto": { "type": "string", "minLength": 1, "maxLength": 60000 },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    },
+    "pendencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo", "assunto", "texto", "origem"],
+      "properties": {
+        "tipo": { "enum": ["nao_representavel", "ambiguidade", "divergencia_na_fonte", "ilegivel", "fora_do_escopo"] },
+        "assunto": { "enum": ["identificacao", "perfis", "modalidades", "quadro", "cronograma", "etapas", "barema", "documentos", "secoes", "classificacao", "desempate", "convocacao", "recursos", "outro"] },
+        "texto": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "refs": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/ref" } },
+        "origem": { "$ref": "#/$defs/origem" }
+      }
+    }
+  }
+}

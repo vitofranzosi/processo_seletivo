@@ -208,6 +208,7 @@ from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto_na_retificacao
 from processo_seletivo.interface import avisos as avisos_da_interface
+from processo_seletivo.interface import importacao as importacao_porta
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
@@ -2105,8 +2106,44 @@ def compor_etapa(request, edital_id, etapa):
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
             # são da oferta anterior até alguém atualizá-las (023, FR-014).
             "origem_reaproveitada": _origem_reaproveitada(edital),
+            # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
+            # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
+            "pode_importar": (
+                editavel
+                and etapa == CHAVES_ETAPA[0]
+                and rascunho_vazio(edital)
+                and importacao_porta.processo_aceita_mudancas(edital)
+            ),
+            # O painel da importação, enquanto o Edital não é publicado, a quem lê o rascunho
+            # (FR-8547, FR-8551). Uma consulta à trilha, e só para quem pode ler.
+            **_contexto_da_importacao(request, edital, ator, etapa),
         },
     )
+
+
+def _contexto_da_importacao(request, edital, ator, etapa):
+    from processo_seletivo.editais.application.importacao import importacao_do_edital
+    from processo_seletivo.interface.importacao import decisoes_legiveis
+
+    if edital.status not in ANTES_DA_PUBLICACAO or not any(
+        ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO
+    ):
+        return {"importacao": None}
+    importacao = importacao_do_edital(edital)
+    if importacao is None:
+        return {"importacao": None}
+    acabou_de_importar = request.GET.get("salvo") == "importacao"
+    return {
+        "importacao": importacao,
+        "importacao_decisoes": decisoes_legiveis(importacao["decisoes"]),
+        "importacao_concluida": acabou_de_importar,
+        # Aberto na página que segue a importação, e na volta de uma marca; recolhido no resto
+        # (UX-1056). Sem estado guardado: a URL diz de onde a pessoa veio.
+        "painel_aberto": acabou_de_importar or request.GET.get("painel") == "importacao",
+        "pode_marcar_importacao": pode_compor(edital, ator),
+        "grupo_aberto": request.GET.get("grupo", ""),
+        "etapa_atual": etapa,
+    }
 
 
 @require_http_methods(["GET", "POST"])
@@ -5639,6 +5676,9 @@ OPERACOES = {
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
+    # A importação por arquivo (183) e a marca de item conferido no painel dela.
+    "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
+    "CONFERIR_IMPORTACAO": "Item da importação conferido",
     "ATIVAR": "Ativação do Processo",
     "SUBMETER": "Submissão para revisão",
     "HOMOLOGAR": "Homologação",
