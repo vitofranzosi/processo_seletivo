@@ -78,3 +78,17 @@ def test_gravar_de_novo_sem_mexer_nao_apaga(client, com_sequencia):
         PCD,
         PPI,
     ]
+
+
+def test_sem_lista_reservada_a_sequencia_nao_viaja_oculta(client, com_sequencia):
+    """Achado da revisão: o cartão escondia o campo, reenviava o valor, e a publicação recusava."""
+    from tests.interface.test_compor_quadro import perfil_sem_modalidade
+
+    compor(
+        client,
+        com_sequencia,
+        {**perfil_sem_modalidade(), "perfil-0-reserveType": "UNLIMITED"},
+    )
+
+    assert PerfilVaga.objects.get(pk=PERFIL).sequencia_de_convocacao is None
+    assert "convocationSequence" not in tela(client, com_sequencia)

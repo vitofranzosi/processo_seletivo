@@ -98,15 +98,22 @@ def registrar_chamada_externa(
     lista_id=None,
     vencimento=None,
 ):
-    """Registra a chamada externa: convocação, registro complementar e comunicação, num ato só."""
+    """Registra a chamada externa: convocação, registro complementar e comunicação, num ato só.
+
+    **Autorizar antes de conferir** (Princípio III): a conferência lê a data de publicação do
+    Edital, e respondê-la a quem não tem base na comissão revelaria que o Edital existe e quando foi
+    publicado. A mesma regra de `comunicar`. E o Edital é procurado **dentro do Processo** pedido.
+    """
+    from processo_seletivo.comissoes.application import exigir_base_de_comissao
     from processo_seletivo.processos.models import Edital
 
+    exigir_base_de_comissao(actor=actor, processo_id=processo_id)
     documento = (documento or "").strip()
     conferir_campos(
         ato_em=ato_em,
         documento=documento,
         vencimento=vencimento,
-        edital=Edital.objects.filter(id=edital_id).first(),
+        edital=Edital.objects.filter(id=edital_id, processo_id=processo_id).first(),
     )
 
     def ao_gravar(ctx, convocacao):
@@ -137,11 +144,14 @@ def registrar_chamada_externa(
             registrado_por=str(getattr(actor, "subject", actor)),
             registrado_em=ctx.now,
         )
+        forma = forma_declarada(convocacao) or FORMA_POR_PUBLICACAO
         ComunicacaoEmitida.objects.create(
             convocacao=convocacao,
-            forma=forma_declarada(convocacao) or FORMA_POR_PUBLICACAO,
+            forma=forma,
             destinatario="",
-            referencia_da_publicacao=documento,
+            # Só na publicação, como em `comunicar`: fora dela o documento mora no registro
+            # complementar, e a comunicação não afirma uma publicação que a forma não tem.
+            referencia_da_publicacao=documento if forma == FORMA_POR_PUBLICACAO else "",
             enviado_em=ato_em,
             resultado="ENVIADA",
         )

@@ -178,7 +178,7 @@ def test_a_chamada_externa_abre_e_recusa_data_futura(client, seletor_ligado, bol
         url("chamada-externa", bolsista),
         {
             "lista": "",
-            "inscricao": "",
+            "inscricao": "x",
             "ato_em": "2999-01-01T10:00",
             "documento": "Site do Cefor",
             "fundamento": "Item 10.5",
@@ -197,3 +197,54 @@ def test_quem_nao_gere_nao_transcreve(client, seletor_ligado, bolsista):
 
     assert resposta.status_code in (403, 404)
     assert SequenciaDeConvocacao.objects.count() == 0
+
+
+def test_a_transcricao_sem_fundamento_volta_ao_formulario(client, seletor_ligado, bolsista):
+    """Achado da revisão: a conferência escondia o campo recusado."""
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = client.post(
+        url("sequencia-de-convocacao", bolsista),
+        {"texto": "AC\nPPI", "regra_de_fim": "ENCERRA", "fundamento": ""},
+    ).content.decode()
+
+    assert 'name="fundamento"' in pagina and 'type="text"' in pagina
+    assert "Registrar a sequência de" not in pagina
+
+
+def test_desfazer_com_quantidade_invalida_volta_com_a_recusa(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+    transcrever(client, bolsista, "AC\nPPI")
+    conferencia = conferir_acrescimo(client, bolsista, 1)
+    client.post(
+        url("acrescimo-no-perfil", bolsista),
+        {
+            "quantidade": 1,
+            "origem": "Memorando 12/2026",
+            "fundamento": "Bolsa disponível",
+            "chave": "t-acr",
+            "confirmar": "1",
+            "leitura": leitura_de(conferencia),
+        },
+    )
+    lote = AcrescimoDeVagas.objects.get().lote
+
+    resposta = client.post(url("desfazer-lote", bolsista), {"lote": str(lote), "quantidade": "x"})
+
+    assert resposta.status_code == 302
+
+
+def test_a_chamada_externa_diz_data_invalida_e_falta_de_pessoa(client, seletor_ligado, bolsista):
+    identificar(client, "carlos", ["gestor"])
+
+    invalida = client.post(
+        url("chamada-externa", bolsista),
+        {"lista": "", "inscricao": "x", "ato_em": "10/11/2026 14:00", "documento": "Site"},
+    ).content.decode()
+    sem_pessoa = client.post(
+        url("chamada-externa", bolsista),
+        {"lista": "", "inscricao": "", "ato_em": "2026-01-01T10:00", "documento": "Site"},
+    ).content.decode()
+
+    assert "não foi entendida" in invalida
+    assert "Escolha quem foi chamado" in sem_pessoa

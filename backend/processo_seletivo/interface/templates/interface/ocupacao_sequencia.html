@@ -12,7 +12,7 @@
 A conferencia (184, FR-8604, T-011): a sequencia lida, posicao a posicao, por extenso. O sistema
 nao completa nem infere nada; o que nao fecha com o quadro deste Perfil volta como erro, com a linha.
 {% endcomment %}
-{% if previa and not previa.erros and previa.posicoes %}
+{% if previa and not previa.erros and previa.posicoes and not previa.voltaAoFormulario %}
 <h2>A sequência lida</h2>
 <ol class="consequencias">
   {% for posicao in previa.posicoes %}

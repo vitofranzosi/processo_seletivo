@@ -371,8 +371,9 @@ def conferir_previa(previa):
             f"A sequência deste Perfil encerra, e restam {detalhe} posição(ões) para consumir."
         ),
         nomes.POSICAO_FORA_DO_QUADRO: (
-            "A sequência nomeia recorte que o quadro de vagas vigente não tem mais "
-            f"({detalhe}): substitua a sequência antes de acrescentar."
+            "A sequência nomeia lista que o quadro de vagas vigente não tem mais "
+            f"({detalhe}). A transcrita se substitui, com motivo; a publicada no Edital não se "
+            "corrige por Retificação nesta entrega, e a vaga não é destinada a essa posição."
         ),
         nomes.ORDEM_NAO_VIGENTE: (
             f"O recorte {detalhe} não tem ordem vigente: não há a quem a vaga destinada a ele "
@@ -624,15 +625,13 @@ def previa_do_desfazimento_do_lote(
     versao = effective_version(edital_id=edital.id, at=at)
     perfil = transcricao.perfil_publicado(versao.content, perfil_id)
     rotulos, _ = transcricao.recortes_aceitos(perfil)
-    desfeitas = {
-        linha.id: [
-            p
-            for d in AcrescimoDeVagas.objects.filter(desfaz__in=linhas, especie=nomes.DESFAZIMENTO)
-            if d.desfaz_id == linha.id
-            for p in d.posicoes or ()
-        ]
-        for linha in linhas
-    }
+    # **Uma consulta para o lote**, e não uma por linha (SC-3005): os desfazimentos citam as
+    # linhas pela FK, e o agrupamento é em Python.
+    desfeitas = {linha.id: [] for linha in linhas}
+    for desfazimento in AcrescimoDeVagas.objects.filter(
+        desfaz__in=linhas, especie=nomes.DESFAZIMENTO
+    ):
+        desfeitas[desfazimento.desfaz_id].extend(desfazimento.posicoes or ())
     tomadas = [int(p) for linha in linhas for p in linha.posicoes or ()]
     ja = [int(p) for ps in desfeitas.values() for p in ps]
     quantidade = acrescimo_da_097._inteiro(quantidade)

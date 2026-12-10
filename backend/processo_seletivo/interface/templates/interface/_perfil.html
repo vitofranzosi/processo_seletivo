@@ -257,8 +257,10 @@ campos já é o digitado.
     {% else %}
     <input type="hidden" name="perfil-{{ indice }}-generalCompetitionModalityId" value="{{ perfil.generalCompetitionModalityId|default:'' }}">
     <input type="hidden" name="perfil-{{ indice }}-vacancyReversion" value="{{ perfil.vacancyReversion|default:'' }}">
-    <input type="hidden" name="perfil-{{ indice }}-convocationSequence" value="{{ perfil.convocationSequenceText|default:'' }}">
-    <input type="hidden" name="perfil-{{ indice }}-convocationSequenceEnd" value="{{ perfil.convocationSequenceEnd|default:'' }}">
+    {% comment %}
+    A sequencia de convocacao (184) nao viaja oculta: sem lista reservada ela nao reparte nada, e
+    carrega-la escondida faria a publicacao recusar um campo que a tela nao mostra.
+    {% endcomment %}
     {% endif %}
     {% comment %}
     Como este Edital comunica a convocacao (019, D-009).

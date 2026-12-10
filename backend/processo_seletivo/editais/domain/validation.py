@@ -4403,10 +4403,26 @@ def _sequencia_de_convocacao(perfil, *, base, ato) -> list[ValidationFinding]:
         return []
     if not isinstance(sequencia, dict):
         return [_impeditivo("convocation_sequence_invalid", "Sequência malformada.", caminho)]
+
+    # **Na Retificação, advertência, e não recusa.** A sequência publicada não se retifica nesta
+    # entrega (T-015): recusar a Retificação do quadro que remove a linha citada travaria o quadro
+    # para sempre, porque nenhuma Retificação pode acompanhar a sequência. A ocupação, por sua vez,
+    # recusa destinar vaga à posição que nomeia linha que o quadro vigente não tem.
+    def achar(codigo, mensagem, caminho_):
+        if ato == ATO_DE_PUBLICACAO:
+            return _impeditivo(codigo, mensagem, caminho_)
+        return ValidationFinding(
+            Severity.WARNING,
+            codigo,
+            mensagem + " A sequência publicada não se corrige por Retificação nesta entrega: a "
+            "posição que nomeia lista ausente deixa de receber vaga na ocupação.",
+            caminho_,
+        )
+
     achados = []
     if not reserva or not com_linha:
         achados.append(
-            _impeditivo(
+            achar(
                 "convocation_sequence_without_modalities",
                 f"O Perfil '{rotulo}' declara sequência de convocação sem cadastro de reserva ou "
                 "sem linha de Modalidade no quadro: a sequência reparte vagas futuras entre "
@@ -4417,7 +4433,7 @@ def _sequencia_de_convocacao(perfil, *, base, ato) -> list[ValidationFinding]:
     posicoes = sequencia.get("positions")
     if not isinstance(posicoes, list) or not posicoes:
         achados.append(
-            _impeditivo(
+            achar(
                 "convocation_sequence_empty",
                 f"A sequência de convocação do Perfil '{rotulo}' não tem posição nenhuma.",
                 f"{caminho}/positions",
@@ -4431,7 +4447,7 @@ def _sequencia_de_convocacao(perfil, *, base, ato) -> list[ValidationFinding]:
             if not valida:
                 nomeada = posicao if posicao is not None else "ampla concorrência"
                 achados.append(
-                    _impeditivo(
+                    achar(
                         "convocation_sequence_position_outside_table",
                         f"A {numero}ª posição da sequência de convocação do Perfil '{rotulo}' "
                         f"(«{nomeada}») não nomeia linha do quadro de vagas deste Perfil.",
@@ -4440,7 +4456,7 @@ def _sequencia_de_convocacao(perfil, *, base, ato) -> list[ValidationFinding]:
                 )
     if sequencia.get("endRule") not in FINS_DA_SEQUENCIA:
         achados.append(
-            _impeditivo(
+            achar(
                 "convocation_sequence_end_rule_required",
                 f"A sequência de convocação do Perfil '{rotulo}' não diz o que acontece depois da "
                 "última posição: recomeça da primeira, ou encerra.",

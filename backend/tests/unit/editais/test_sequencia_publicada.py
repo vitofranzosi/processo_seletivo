@@ -80,3 +80,17 @@ def test_o_documento_escreve_a_sequencia_por_extenso():
 
     assert "1ª, ampla concorrência; 2ª, Pessoas com deficiência" in frase
     assert "depois da 3ª, a sequência recomeça da 1ª" in frase
+
+
+def test_na_retificacao_a_posicao_fora_do_quadro_e_advertencia():
+    """Achado da revisão: recusar travaria a Retificação do quadro para sempre."""
+    from processo_seletivo.editais.domain.validation import ATO_DE_RETIFICACAO, Severity
+
+    achados = _sequencia_de_convocacao(
+        perfil({"positions": [None, PCD], "endRule": "END"}, linhas=(PPI,)),
+        base="/p",
+        ato=ATO_DE_RETIFICACAO,
+    )
+
+    assert {a.code for a in achados} == {"convocation_sequence_position_outside_table"}
+    assert {a.severity for a in achados} == {Severity.WARNING}

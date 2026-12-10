@@ -734,6 +734,28 @@ class TestAChamadaExterna:
         assert um == dois
         assert Convocacao.objects.count() == 1
 
+    def test_quem_nao_gere_a_comissao_recebe_404_antes_da_conferencia(self, bolsista):
+        """Achado da revisão: a conferência lia a publicação antes de autorizar."""
+        from processo_seletivo.convocacao.application.externa import registrar_chamada_externa
+        from tests.conftest import ator_institucional
+
+        with pytest.raises(DomainError) as recusa:
+            registrar_chamada_externa(
+                actor=ator_institucional("estranho"),
+                processo_id=bolsista["processo"].id,
+                edital_id=bolsista["edital"].id,
+                perfil_id=PROFILE_ID,
+                marco_id=MARCO,
+                inscricao_id=ordem(bolsista, None)[0],
+                fundamento="Item 10.5",
+                ato_em=timezone.now() - datetime.timedelta(days=3650),
+                documento="Site",
+                idempotency_key="184-estranho",
+                correlation_id="teste-184",
+            )
+
+        assert recusa.value.status == 404
+
     def test_data_futura_e_recusada(self, bolsista, gestor):
         transcrever(bolsista, gestor, "AC", "PPI", convocacao_externa=True)
         acrescentar(

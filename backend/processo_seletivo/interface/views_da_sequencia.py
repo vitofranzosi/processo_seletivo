@@ -25,8 +25,8 @@ from processo_seletivo.interface import identidade
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 
-_REFAZ_A_CONFERENCIA = {
-    "leitura_do_recorte_mudou",
+#: As recusas que se corrigem no formulário: a tela volta a ele, com o que foi digitado.
+_VOLTA_AO_FORMULARIO = {
     "fundamento_obrigatorio",
     "motivo_obrigatorio",
     "regra_de_fim_obrigatoria",
@@ -34,6 +34,7 @@ _REFAZ_A_CONFERENCIA = {
     "sequencia_vazia",
     "reversao_invalida",
 }
+_REFAZ_A_CONFERENCIA = {"leitura_do_recorte_mudou", *_VOLTA_AO_FORMULARIO}
 
 
 def _porta(request, edital_id, marco_id):
@@ -133,6 +134,23 @@ def sequencia(request, edital_id, marco_id):
             texto=campos["texto"],
             regra_de_fim=campos["regra_de_fim"],
         )
+        # **A conferência só abre sobre o que o ato aceitaria** (a regra da `097`): a recusa de
+        # campo volta ao formulário, onde o campo está, e não a uma conferência que o esconde.
+        try:
+            transcricao.conferir_transcricao(
+                previa,
+                fundamento=campos["fundamento"],
+                reversao_transcrita_=campos["reversao"],
+                substitui_id=vigente.id if vigente is not None else None,
+                motivo=campos["motivo"],
+                edital=edital,
+                marco_id=marco_id,
+            )
+        except DomainError as erro:
+            if erro.code not in _VOLTA_AO_FORMULARIO:
+                return _recusa(request, edital_id, marco_id, erro, "sequencia")
+            aviso = aviso or erro.detail
+            previa = {**previa, "voltaAoFormulario": True}
     leitura = transcricao.leitura_da_sequencia(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id
     )
@@ -285,6 +303,7 @@ def desfazer_lote(request, edital_id, marco_id):
         chamadas_do_perfil,
         pessoas_chamadas,
     )
+    from processo_seletivo.ocupacao.application import acrescimo as acrescimo_da_097
     from processo_seletivo.ocupacao.application import acrescimo_do_perfil as perfil
 
     ator, edital, _, resposta = _porta(request, edital_id, marco_id)
@@ -319,6 +338,9 @@ def desfazer_lote(request, edital_id, marco_id):
                 return _recusa(request, edital_id, marco_id, erro, "desfazimento")
             aviso = erro.detail
     try:
+        # A quantidade antes da prévia: com conflito da D-007, a conferência abre sem passar por
+        # `conferir_desfazimento`, e a tela converteria em número o que não é número.
+        acrescimo_da_097._quantidade_do_ato(campos["quantidade"])
         previa = perfil.previa_do_desfazimento_do_lote(
             edital=edital,
             lote=lote,
@@ -390,6 +412,20 @@ def chamada_externa(request, edital_id, marco_id):
     conferencia = False
     if request.method == "POST":
         try:
+            # **Data malformada não é data ausente**: a conferência só sabe que não recebeu
+            # instante, e diria "diga em que data", o que confunde quem digitou uma.
+            for campo, rotulo in (("ato_em", "do ato"), ("vencimento", "do vencimento")):
+                if campos[campo] and _instante(campos[campo]) is None:
+                    raise DomainError(
+                        "data_invalida",
+                        f"A data {rotulo} não foi entendida: use dia, mês, ano, hora e minuto.",
+                        422,
+                        campo=campo,
+                    )
+            if not campos["inscricao"]:
+                raise DomainError(
+                    "inscricao_obrigatoria", "Escolha quem foi chamado.", 422, campo="inscricao"
+                )
             externa.conferir_campos(
                 ato_em=_instante(campos["ato_em"]),
                 documento=campos["documento"],
