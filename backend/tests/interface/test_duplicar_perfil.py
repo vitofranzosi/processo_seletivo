@@ -212,6 +212,7 @@ NOVA, INFORMADA, IGUAL, REMAPEADA, AUSENTE, DERIVADA = (
 )
 OPACOS = {
     "vacancyReversion",
+    "convocationSequence",
     "competitionModalities[].normativeRule.distribution",
     "competitionModalities[].normativeRule.callRules",
     "classificationMilestones[].rounding",
@@ -243,6 +244,9 @@ CATEGORIAS = {
         )
     },
     "generalCompetitionModalityId": REMAPEADA,
+    # As posições da sequência de convocação são identidades de Modalidade (184): a cópia as troca
+    # pelas das Modalidades novas, como faz com a linha do quadro.
+    "convocationSequence": REMAPEADA,
     "competitionModalities[].id": NOVA,
     **{f"competitionModalities[].{campo}": IGUAL for campo in ("code", "name", "description")},
     "competitionModalities[].normativeRule.id": NOVA,

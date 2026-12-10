@@ -162,7 +162,12 @@ def _injetado(conteudo, caminho, sufixo):
 
 # O que o documento imprime e esta regra não confere, com a razão de cada um. Não é texto livre:
 # é enumeração que a tela só oferece como escolha.
-NAO_SAO_TEXTO_LIVRE = {("matriculationRequest", "moment")}
+NAO_SAO_TEXTO_LIVRE = {
+    ("matriculationRequest", "moment"),
+    # A posição da sequência de convocação (184) é a identidade de uma Modalidade, e o documento
+    # imprime o nome dela; a identidade adulterada é recusada pela conferência da sequência.
+    ("profiles", 0, "convocationSequence", "positions", 1),
+}
 
 
 def test_todo_texto_impresso_passa_pela_validacao():

@@ -1874,6 +1874,8 @@ ROTULO_DO_EXCLUIDO = {
     (mutabilidade.RAIZ, "coincidentCpfRule/evidenceEventId"): "Prazo para enviar evidência",
     (mutabilidade.RAIZ, "coincidentCpfRule/reviewEventId"): "Prazo para manifestação e revisão",
     (mutabilidade.RAIZ, "coincidentCpfRule/retentionDays"): "Prazo de guarda da evidência",
+    ("profiles", "convocationSequence/positions"): "Sequência de convocação",
+    ("profiles", "convocationSequence/endRule"): "O que a sequência de convocação faz no fim",
     ("profiles", "reserveType"): "Espécie do Cadastro Reserva",
     ("profiles", "classificationInformation"): "Informações sobre a classificação",
     ("profiles", "callInformation"): "Informações sobre a convocação",

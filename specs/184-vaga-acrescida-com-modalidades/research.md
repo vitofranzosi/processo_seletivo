@@ -193,6 +193,25 @@ concomitância. **Incremento B**: US6, FR-8627 a FR-8631, que lê a sequência p
 função de domínio do incremento A — a ocupação pergunta "qual a sequência vigente", e B só acrescenta
 uma fonte, com precedência (FR-8630).
 
+### T-015 — O incremento B: forma do dado e o que ficou fora
+
+**Campo JSON no Perfil, na forma do objeto publicado**: `convocationSequence = {"positions": [...],
+"endRule": "RESTART"|"END"}` ou `null`, cada posição a identidade de uma Modalidade com linha no
+quadro, `null` para a linha geral. Há precedente — `requirements` e `etapas` são JSON — e uma
+tabela própria pediria uma quinta travessia sem garantia nova: a conferência mora na publicação.
+A tela recebe **códigos**, uma posição por linha, e grava identidades; o código desconhecido viaja
+como foi digitado, e a publicação o recusa nomeando a posição (FR-8629). Degrau 27 do esquema
+canônico, com o acervo lido como `null`. A duplicação remapeia por valor e alcança a sequência
+sozinha; o reaproveitamento, campo a campo, ganhou a troca das posições.
+
+**A Retificação da sequência ficou fora** (FR-8631), pelo precedente da `182` com a regra de CPF
+coincidente: os dois caminhos `convocationSequence/positions` e `/endRule` são `nao_retificavel`
+com o motivo escrito, e o objeto não nasce por Retificação. Uma lista posicional pede um campo novo
+na tela da Retificação, com códigos na tela e identidades no conteúdo. **Consequência**: uma
+sequência publicada com erro não tem saída hoje — a transcrição é recusada porque a publicada
+vence (FR-8630). A conferência impeditiva da publicação reduz o risco, e a próxima entrega é a
+tela da Retificação.
+
 ### T-014 — Orçamento de consulta
 
 Prévia e ato leem os acréscimos e as sequências do Perfil uma vez cada; o custo cresce com o número de

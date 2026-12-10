@@ -1,4 +1,4 @@
-# Homologação — 184, incremento A
+# Homologação — 184, incrementos A e B
 
 Roteiro para conferir a entrega pela interface, num banco de demonstração descartável, e as
 perguntas que destravam as duas decisões institucionais pendentes. Nada aqui toca dado real, publica
@@ -33,9 +33,19 @@ ato ou envia comunicação.
 | 12 | Perfil só com a linha geral | O acréscimo da `097` aparece e funciona como antes. |
 | 13 | Revisão de um rascunho de reserva com PPI | A advertência diz que as vagas futuras dependem da sequência transcrita, e não diz "fora do sistema". |
 
+### Incremento B — a sequência publicada
+
+| Passo | Onde | O que conferir |
+|---|---|---|
+| 14 | Etapa Perfis de um Edital em elaboração, Perfil com cadastro de reserva e linhas PcD e PPI | O cartão tem a caixa "Sequência de convocação…" e a regra de fim. Escrever `AMPLA`, `PCD`, `AMPLA`, `PPI`, *recomeça*; gravar; reabrir a etapa: a caixa volta com os códigos. |
+| 15 | Revisão | A sequência aparece por extenso. Um código que o quadro não tem (`PPIQ`) recusa a publicação nomeando a posição; sem regra de fim, idem. |
+| 16 | Publicar e abrir o documento | A frase "As vagas que surgirem depois da publicação deste Edital serão destinadas … nesta sequência: 1ª, ampla concorrência; 2ª, …; depois da 4ª, a sequência recomeça da 1ª." |
+| 17 | Ocupação do Edital publicado | O bloco diz que a sequência é a publicada; não há "Transcrever" nem "Substituir"; o acréscimo a consome como a transcrita. |
+
 ## 3. O que ainda não se homologa
 
-- **A sequência publicada no Edital** (US6, FR-8627 a FR-8631): incremento B, não implementado.
+- **A Retificação da sequência publicada** (FR-8631): fora desta entrega; o contrato a declara não
+  retificável. Uma sequência publicada com erro não tem saída até a próxima entrega.
 - **A regra de prevalência e o reenquadramento** (FR-8615, FR-8633): dependem da D-007.
 - **O avanço à posição seguinte por falta de candidato**: depende da D-009, item 3.
 

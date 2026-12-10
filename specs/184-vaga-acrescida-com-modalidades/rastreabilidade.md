@@ -4,15 +4,17 @@
 sequência que o Edital escreve; sem a sequência, o sistema não escolhe, e onde a regra do Edital
 falta (D-007, D-009), ele recusa ou não executa.*
 
-Cada linha aponta onde o requisito entrou e o teste que o prende pelo nome. **Incremento A** é esta
-entrega; as linhas do **incremento B** (a sequência publicada, US6) e as que dependem da **D-007**
-dizem que não foram implementadas, e por quê. Abreviações:
+Cada linha aponta onde o requisito entrou e o teste que o prende pelo nome. Os incrementos A e B estão
+implementados; as linhas que dependem da **D-007** e a Retificação da sequência (FR-8631) dizem que não
+foram implementadas, e por quê. Abreviações:
 
 - **US** — `tests/unit/ocupacao/test_sequencia.py`
 - **IP** — `tests/integration/ocupacao/test_acrescimo_no_perfil.py`
 - **TP** — `tests/interface/test_acrescimo_no_perfil.py`
 - **RV** — `tests/unit/editais/test_reserva_convocada_fora.py`
 - **EX** — `tests/integration/ocupacao/test_extracao_da_ocupacao_equivale.py`
+- **UB** — `tests/unit/editais/test_sequencia_publicada.py`
+- **TE** — `tests/interface/test_sequencia_na_elaboracao.py`
 
 ## 1. Requisitos
 
@@ -45,7 +47,11 @@ dizem que não foram implementadas, e por quê. Abreviações:
 | **FR-8624** | `convocacao/application/externa.py`; `RegistroDeChamadaExterna`; `AcrescimoDeVagas.fato_em` | IP `TestAChamadaExterna` |
 | **FR-8625** | `editais/domain/validation.py::_reserva_com_linhas_reservadas` | RV `test_e_advertido_que_o_acrescimo_pede_a_sequencia` |
 | **FR-8626** | `SequenciaDeConvocacao.convocacao_externa`; `HistoriaExternaRegistrada`; `_recusa_da_historia` | IP `TestAHistoriaExterna` |
-| **FR-8627 a FR-8631** | **não implementados**: incremento B, a sequência publicada (`research.md`, T-013) | — |
+| **FR-8627** | `PerfilVaga.sequencia_de_convocacao`; `forms.sequencia_do_formulario`, `texto_da_sequencia`; as quatro travessias; `_perfil.html` | UB `TestOFormulario`; TE (todos) |
+| **FR-8628** | `publish_edital._sequencia_publicada`; degrau 27 (`canonical.py`, `elevacao.py`); `PERFIL_PUBLICADO`; `pdf.frase_da_sequencia_de_convocacao`; `apresentacao.py` | UB `test_o_documento_escreve_a_sequencia_por_extenso`; TE `test_o_snapshot_publica_a_sequencia`; IP `test_o_conteudo_publicado_guarda_as_identidades`; `tests/contract/test_elevacao_degrau_27.py` |
+| **FR-8629** | `validation._sequencia_de_convocacao`; `revisao.frase_da_sequencia` | UB `TestAConferenciaDePublicacao` |
+| **FR-8630** | `sequencia.sequencia_publicada`, `sequencia_vigente`; recusa `sequencia_publicada` | IP `TestASequenciaPublicada` |
+| **FR-8631** | **não implementado nesta entrega**: `mutabilidade.py` declara a sequência não retificável, com o motivo (`research.md`, T-015) | `tests/contract/test_elevacao_degrau_27.py` |
 | **FR-8632** | `domain/sequencia.py::conflitos`; `previa_do_acrescimo_no_perfil`, `previa_do_desfazimento_do_lote` | US `TestConflitos`; IP `TestAPrevalenciaPendente`; TP `test_o_conflito_da_d007_nao_tem_botao` |
 | **FR-8633** | **não implementado**: o reenquadramento depende da D-007 | — |
 | **SC-3000** | o percurso pela interface | TP `test_a_transcricao_mostra_a_sequencia_lida_e_registra`, `test_o_acrescimo_mostra_cada_vaga_e_o_botao_com_o_numero`; roteiro de homologação |
@@ -54,6 +60,6 @@ dizem que não foram implementadas, e por quê. Abreviações:
 | **SC-3003** | `conferir_previa`; `ck_sequencia_com_fundamento` | IP `test_sem_sequencia_a_confirmacao_e_recusada`, `test_as_recusas_da_transcricao` |
 | **SC-3004** | a apuração lê o lote como vaga acrescida do recorte | IP `test_cinco_vagas_vao_aos_recortes_da_sequencia` |
 | **SC-3005** | prévia lê os acréscimos do Perfil uma vez | IP `test_o_orcamento_de_consulta_nao_cresce_com_os_acrescimos` |
-| **SC-3006** | **não implementado**: incremento B | — |
+| **SC-3006** | o percurso elaborar → publicar → acrescentar pela sequência publicada | TE `test_o_snapshot_publica_a_sequencia`; IP `test_a_ocupacao_usa_a_publicada_sem_transcricao` |
 | **UX-1080 a UX-1083** | `_sequencia_do_perfil.html`, `ocupacao_sequencia.html`, `ocupacao_acrescimo_no_perfil.html` | TP (todos) |
-| **UX-1084** | **não implementado**: incremento B | — |
+| **UX-1084** | `_perfil.html`; a frase por extenso no documento | TE `test_a_sequencia_gravada_volta_ao_cartao_em_codigos`; UB `test_o_documento_escreve_a_sequencia_por_extenso` |
