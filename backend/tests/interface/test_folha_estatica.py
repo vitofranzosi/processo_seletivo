@@ -304,6 +304,10 @@ QUEM_CARREGA = {
         "ocupacao_acrescimo.html",
         "ocupacao_nao_preenchida.html",
         "lista.html",
+        # As três conferências da sequência de convocação (184), na mesma família da ocupação.
+        "ocupacao_sequencia.html",
+        "ocupacao_acrescimo_no_perfil.html",
+        "ocupacao_chamada_externa.html",
     },
     "interface/grupos/terminais.css": {
         # O Centro de Controle (136) desenha Encerrar e Cancelar como o detalhe os desenha.
