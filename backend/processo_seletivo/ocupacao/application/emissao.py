@@ -227,6 +227,16 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         if lista is not None
         else []
     )
+    # **E os efeitos da ampla, congelados pela mesma razão** (achado da revisão da 184): o aceite e
+    # a desistência na ampla mudam quem ocupa por ela, e a reservada fica obsoleta pelo efeito que
+    # não leu.
+    efeitos_da_ampla = (
+        efeitos_de_ocupacao.efeitos_do_recorte(
+            edital=edital, perfil_id=perfil, marco_id=marco, lista_id=None
+        )
+        if lista is not None
+        else []
+    )
     ocupantes_da_ampla = (
         selectors.ocupantes_da_ampla(
             edital=edital,
@@ -234,6 +244,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             marco_id=marco,
             versao=versao,
             acrescimos=acrescimos_da_ampla,
+            efeitos=efeitos_da_ampla,
         )
         if lista is not None
         else set()
@@ -332,7 +343,10 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             "efeitosLidos": [str(e.id) for e in efeitos],
             "acrescimosLidos": [str(a.id) for a in acrescimos],
             **(
-                {"acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla]}
+                {
+                    "acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla],
+                    "efeitosDaAmplaLidos": [str(e.id) for e in efeitos_da_ampla],
+                }
                 if lista is not None
                 else {}
             ),

@@ -859,3 +859,67 @@ class TestASequenciaPublicada:
             "positions": [None, LISTA_PCD, None, LISTA_PPI],
             "endRule": "RESTART",
         }
+
+
+class TestODesfechoNaAmpla:
+    """Achado anterior à `184` (FR-252 da `016`): o desfecho na ampla não tornava a reservada
+    obsoleta, e ela continuava excluindo quem já não ocupava pela ampla."""
+
+    def test_a_desistencia_na_ampla_reapura_a_reservada_no_mesmo_ato(self, bolsista, gestor):
+        transcrever(bolsista, gestor, "PPI", *(["AC"] * 6))
+        acrescentar(bolsista, gestor, 1, chave="184-ppi")
+        cotista = ordem(bolsista, LISTA_PPI)[0]
+        posicao = ordem(bolsista, None).index(cotista) + 1
+        acrescentar(bolsista, gestor, posicao, chave="184-ampla")
+        assert cotista in ocupando(bolsista, None)
+        assert cotista not in ocupando(bolsista, LISTA_PPI)
+        antes = ordem(bolsista, None)[:posicao]
+        for indice, pessoa in enumerate(antes):
+            chamada = chamar(bolsista, gestor, None, pessoa, chave=f"184-amp-{indice}")
+            if pessoa == cotista:
+                da_cotista = chamada
+
+        desfechar(
+            bolsista,
+            gestor,
+            da_cotista["id"],
+            nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+            chave="184-desiste-ampla",
+        )
+
+        ppi = selectors.apuracao_vigente(
+            edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=LISTA_PPI
+        )
+        assert selectors.causas_de_obsolescencia(ppi) == []
+        assert ppi.universo["efeitosDaAmplaLidos"]
+        assert cotista in ocupando(bolsista, LISTA_PPI)
+
+    def test_o_efeito_da_ampla_torna_a_reservada_obsoleta(self, bolsista, gestor):
+        from processo_seletivo.ocupacao.models import EfeitoDeOcupacao
+
+        transcrever(bolsista, gestor, "PPI", "AC")
+        acrescentar(bolsista, gestor, 2, chave="184-dois")
+        ppi = selectors.apuracao_vigente(
+            edital=bolsista["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=LISTA_PPI
+        )
+        assert selectors.causas_de_obsolescencia(ppi) == []
+
+        # Gravado à mão, como o 097 grava o acréscimo nos testes da leitura: o que se prende aqui é
+        # a leitura da reservada, e não o ato que produz o efeito.
+        EfeitoDeOcupacao.objects.create(
+            edital=bolsista["edital"],
+            perfil_id=PROFILE_ID,
+            marco_id=MARCO,
+            lista_id=None,
+            inscricao_id=ordem(bolsista, None)[0],
+            especie=EfeitoDeOcupacao._meta.get_field("especie").choices[0][0],
+            fundamento="Desfecho registrado na ampla.",
+            ato_de_origem_id=ppi.id,
+            rotulo_da_origem="teste",
+            registrado_por="teste",
+            registrado_em=timezone.now(),
+        )
+
+        assert nomes.CAUSA_EFEITO_POSTERIOR in {
+            c["causa"] for c in selectors.causas_de_obsolescencia(ppi)
+        }

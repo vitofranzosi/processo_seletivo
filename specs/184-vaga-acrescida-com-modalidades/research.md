@@ -212,6 +212,17 @@ sequência publicada com erro não tem saída hoje — a transcrição é recusa
 vence (FR-8630). A conferência impeditiva da publicação reduz o risco, e a próxima entrega é a
 tela da Retificação.
 
+### T-016 — O desfecho na ampla e a reservada (achado da revisão, anterior a esta branch)
+
+A revisão de código achou um defeito que a `184` não criou: o efeito de um desfecho na ampla — o
+aceite, a desistência — muda quem ocupa pela ampla, e portanto quem a reservada computa pela
+concorrência concomitante (FR-252 da `016`), mas a apuração reservada continuava vigente. O usuário
+pediu a correção nesta branch. A reservada passa a registrar `efeitosDaAmplaLidos` e fica obsoleta
+pelo efeito da ampla que não leu, na mesma `UNION` de `_registros_posteriores`; a apuração anterior
+à correção, sem a chave, lê como posterior o efeito registrado depois de ela ser emitida. E o
+desfecho na ampla emite, no mesmo ato, as reservadas cuja única causa é esse efeito, como o
+acréscimo do Perfil já fazia (T-007); a que tem outra causa fica obsoleta, dita na ocupação.
+
 ### T-014 — Orçamento de consulta
 
 Prévia e ato leem os acréscimos e as sequências do Perfil uma vez cada; o custo cresce com o número de
