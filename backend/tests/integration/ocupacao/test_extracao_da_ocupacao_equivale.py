@@ -162,7 +162,9 @@ class TestOcupantesDaAmpla:
                 edital=com_suplentes["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, versao=versao
             )
 
-        assert len(consultas) == 8
+        # **Sobe para 9 com a 184**: as vagas acrescidas da linha geral entram na janela da ampla
+        # (FR-8613), numa consulta só, qualquer que seja o número de acréscimos.
+        assert len(consultas) == 9
 
 
 class TestHaQuemOcupar:

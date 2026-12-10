@@ -19,6 +19,7 @@ from processo_seletivo.interface import (
     verificacao,
     views,
     views_da_nao_preenchida,
+    views_da_sequencia,
     views_formalizacao,
 )
 
@@ -700,6 +701,34 @@ urlpatterns = [
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/desfazer-acrescimo",
         views.desfazer_acrescimo_view,
         name="desfazer-acrescimo",
+    ),
+    # A sequência de convocação, o acréscimo do Perfil, o desfazimento do lote, a história e a
+    # chamada feita fora do sistema (184). Pendem da ocupação pela razão do acréscimo da `097`: mudam
+    # as vagas dos recortes que ela mostra.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/sequencia",
+        views_da_sequencia.sequencia,
+        name="sequencia-de-convocacao",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/historia",
+        views_da_sequencia.historia,
+        name="historia-externa",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/acrescimo-no-perfil",
+        views_da_sequencia.acrescimo_no_perfil,
+        name="acrescimo-no-perfil",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/desfazer-lote",
+        views_da_sequencia.desfazer_lote,
+        name="desfazer-lote",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/chamada-externa",
+        views_da_sequencia.chamada_externa,
+        name="chamada-externa",
     ),
     # A declaração de vaga não preenchida e o desfazimento dela (155, FR-6323, FR-6334). Pendem da
     # ocupação, onde a situação é dita, e têm os dois passos na mesma rota, como o acréscimo.

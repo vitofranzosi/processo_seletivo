@@ -22,6 +22,7 @@ from processo_seletivo.convocacao.models import (
     ComunicacaoEmitida,
     Convocacao,
     DesfechoDaConvocacao,
+    RegistroDeChamadaExterna,
 )
 from processo_seletivo.seguranca.papeis import TABELAS_APPEND_ONLY, comandos_de_privilegios
 
@@ -34,6 +35,7 @@ TABELAS = (
     ("convocacao_desfechodaconvocacao", DesfechoDaConvocacao),
     ("convocacao_comunicacaoemitida", ComunicacaoEmitida),
     ("convocacao_atestadodefatoexterno", AtestadoDeFatoExterno),
+    ("convocacao_registrodechamadaexterna", RegistroDeChamadaExterna),
 )
 
 
@@ -119,4 +121,7 @@ class TestVigenciaNaoEColuna:
             "PublicacaoDeConvocados",
             "ConvocacaoPublicada",
             "DocumentoDaPublicacaoDeConvocados",
+            # A chamada feita fora do sistema (184): a data do ato original e o documento. Registra
+            # que uma pessoa foi chamada, e não uma vaga numerada.
+            "RegistroDeChamadaExterna",
         }

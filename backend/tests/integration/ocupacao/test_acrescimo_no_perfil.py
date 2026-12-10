@@ -603,8 +603,9 @@ class TestODesfazimento:
         transcrever(bolsista, gestor, "AC", "PCD", "AC", "PPI", "AC", regra=nomes.RECOMECA)
         a = acrescentar(bolsista, gestor, 3, chave="184-a")
         acrescentar(bolsista, gestor, 2, chave="184-b")
-        titular_ppi = ordem(bolsista, LISTA_PPI)[0]
-        chamada = chamar(bolsista, gestor, LISTA_PPI, titular_ppi, chave="184-chama")
+        # O primeiro da ampla é titular dela em qualquer sorteio: é a chamada do acréscimo
+        # posterior que o desfazimento do anterior não pode alcançar.
+        chamada = chamar(bolsista, gestor, None, ordem(bolsista, None)[0], chave="184-chama")
 
         desfeito = desfazer(bolsista, gestor, a["lote"], 1, chave="184-desfaz")
 
@@ -816,6 +817,17 @@ class TestAChamadaExterna:
         na_ampla = ordem(bolsista, None)
         cotista = max(ordem(bolsista, LISTA_PPI), key=na_ampla.index)
         k = na_ampla.index(cotista) + 1
+        outra = next(p for p in ordem(bolsista, LISTA_PPI) if p != cotista)
+        if ordem(bolsista, LISTA_PPI).index(outra) == 0:
+            # A ordem da PPI não se fura: a outra cotista vem antes, é chamada e desiste.
+            antes = self._externa(bolsista, gestor, LISTA_PPI, outra, dias=35, chave="184-ext-0")
+            desfechar(
+                bolsista,
+                gestor,
+                antes["id"],
+                nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+                chave="184-desiste-0",
+            )
         self._externa(bolsista, gestor, LISTA_PPI, cotista, dias=30, chave="184-ext-ppi")
         acrescentar(bolsista, gestor, k - 1, chave="184-ampla", fato_em=fato)
         # Quem vem antes dela na ampla é chamado antes — a ordem não se fura —, e o primeiro

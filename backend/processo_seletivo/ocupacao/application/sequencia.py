@@ -218,6 +218,12 @@ def leitura_da_sequencia(*, edital, perfil_id, marco_id, at=None):
             else None
         ),
         "codigos": sorted(codigos),
+        # O código com que a tela reescreve a sequência vigente, para substituí-la: o da Modalidade
+        # e, para a linha geral, o token.
+        "codigoDoRecorte": {
+            **{r: c for c, r in sorted(codigos.items(), reverse=True)},
+            nomes.LINHA_GERAL: nomes.TOKEN_DA_AMPLA,
+        },
         "rotulos": rotulos,
         "convocacaoExterna": declara_convocacao_externa(vigente),
         "historia": historia,
