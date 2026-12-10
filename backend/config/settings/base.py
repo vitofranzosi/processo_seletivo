@@ -488,6 +488,13 @@ ARQUIVOS_CANDIDATOS_LIMITE_BYTES = int(
 # o candidato digitaliza documento em papel, e o formulário que a instituição publica nasce
 # digital. Aqui os bytes moram em coluna binária, então o limite protege o banco.
 EDITAL_ANEXOS_LIMITE_BYTES = int(os.getenv("EDITAL_ANEXOS_LIMITE_BYTES", str(5 * 1024 * 1024)))
+# O arquivo de configuração do Edital (183, FR-8511, FR-8538). **1 MiB**: os editais medidos na
+# prova de conceito deram de 30 a 106 KB, e o conteúdo volta à confirmação em base64 (~1,4 MB),
+# abaixo dos 2,5 MB do `DATA_UPLOAD_MAX_MEMORY_SIZE`. A profundidade é medida **antes** do parser,
+# que sozinho aceitou 5000 níveis na prova. A validade é a do vínculo conferência–confirmação.
+EDITAL_IMPORTACAO_LIMITE_BYTES = int(os.getenv("EDITAL_IMPORTACAO_LIMITE_BYTES", str(1024 * 1024)))
+EDITAL_IMPORTACAO_PROFUNDIDADE = int(os.getenv("EDITAL_IMPORTACAO_PROFUNDIDADE", "32"))
+EDITAL_IMPORTACAO_VALIDADE_S = int(os.getenv("EDITAL_IMPORTACAO_VALIDADE_S", str(2 * 60 * 60)))
 # O teto de uma exportação de documentos à formalização, em megabytes (117, FR-3691, D-019). **É o
 # limite inicial, e não a capacidade da VM**: 400 MB cobrem o maior cenário medido (~300 MB), e a
 # capacidade real só se mede na homologação. Se a medição não couber, a primeira resposta é baixar
