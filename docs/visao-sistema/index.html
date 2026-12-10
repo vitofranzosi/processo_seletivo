@@ -4639,9 +4639,10 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <em>“Pronto para importar.”</em>, <em>“Faltam N decisões para importar.”</em> ou
       <em>“Este arquivo não pode ser importado.”</em> —, e segue com a ficha do arquivo (o formato, o
       produtor <em>“declarado no arquivo”</em>, o Edital de origem e o de destino), os avisos de
-      divergência — o arquivo de outro número ou ano (<em>“A identificação deste Edital não muda.”</em>;
-      o título não é comparado, embora a FR-8525 o nomeie) e as contagens que o próprio edital anuncia
-      e o arquivo não traz —, e os grupos,
+      divergência — o arquivo de outro número ou ano (<em>“A identificação deste Edital não muda.”</em>),
+      de outro título, comparado sem diferença de caixa nem de espaço (<em>“O título deste Edital não
+      muda.”</em>, desde o #595), e as contagens que o próprio edital anuncia e o arquivo não traz —,
+      e os grupos,
       recolhidos salvo os impedimentos e as decisões:
     </p>
     <div class="rolagem"><table>
@@ -4711,7 +4712,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <ul>
       <li><strong>A origem é por identidade.</strong> Um Perfil importado e depois removido aparece como <em>“removido depois da importação”</em>; o valor alterado depois não se distingue, e o painel avisa que <em>“o valor pode ter mudado depois”</em>.</li>
-      <li><strong>“Conferido por”.</strong> Nas pendências da extração e nos não importados, quem elabora, com o Edital em elaboração, tem <span class="rotulo-ui">Marcar como conferido</span>. A marca vira <em>“✓ conferido por</em> fulano <em>em</em> data<em>”</em>, grava o evento <em>“Item da importação conferido”</em> na trilha e <strong>não se desfaz</strong> nesta entrega. A marca é uma só por item: marcado, o botão some para todos, e um segundo pedido devolve a primeira marca — a clarificação da spec previa que outra pessoa pudesse registrar a própria conferência, e o código não faz isso. Sem permissão de elaborar, o painel é só leitura.</li>
+      <li><strong>“Conferido por”.</strong> Nas pendências da extração e nos não importados, quem elabora, com o Edital em elaboração, tem <span class="rotulo-ui">Marcar como conferido</span>. A marca vira <em>“✓ conferido por</em> fulano <em>em</em> data<em>”</em>, grava o evento <em>“Item da importação conferido”</em> na trilha e <strong>não se desfaz</strong> nesta entrega. A marca é <strong>uma por pessoa</strong> (desde o #595): quem ainda não conferiu um item já marcado por outra pessoa vê <span class="rotulo-ui">Marcar que também conferi</span>, o painel mostra todas as marcas, e a primeira é a que tira o item da contagem <em>a conferir</em>; o clique duplo da mesma pessoa não duplica. Sem permissão de elaborar, o painel é só leitura.</li>
       <li><strong>Depois da publicação</strong> o painel some da composição; a trilha continua dizendo que o Edital partiu de um arquivo (<em>“Importação de arquivo de configuração”</em>), como diz o reaproveitamento.</li>
     </ul>
 
@@ -4733,7 +4734,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tr><td><code>exemplo-gps-edital-1.json</code></td><td>Um exemplo completo e fictício</td></tr>
       </tbody>
     </table></div>
-    <p>A suíte confere os exemplos válidos e inválidos da <em>skill</em> contra o esquema, a tradução e o domínio, para que nada disso diverja. Chega-se à página pelo cartão da Identificação e pela tela de importar; <strong>ela não tem entrada na barra nem nesta Visão do Sistema</strong>, embora a FR-8555 a ponha <em>“na Documentação da gestão”</em> (ver <a href="#evolucoes-higiene">Divergências</a>).</p>
+    <p>A suíte confere os exemplos válidos e inválidos da <em>skill</em> contra o esquema, a tradução e o domínio, para que nada disso diverja. Chega-se à página pela barra, em <span class="rotulo-ui">Arquivo de configuração</span>, no grupo Ajuda (desde o #595, pela FR-8555, que a põe <em>“na Documentação da gestão”</em>), pelo cartão da Identificação e pela tela de importar. Esta Visão não aponta para ela: o manual não pode ter link que saia da pasta servida.</p>
 
     <h3 id="importar-fora">O que fica de fora, e o que não foi validado</h3>
     <ul>
@@ -12921,6 +12922,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tr><td><span class="rotulo-ui">Administração de acessos</span> (107)</td><td>Unidade</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td><span class="rotulo-ui">Unidades</span> (110)</td><td>Unidade</td><td>Administrador institucional (<code>unidade:administrar</code>), idem</td></tr>
         <tr><td><span class="rotulo-ui">Assistente do Edital</span> (170)</td><td>Unidade</td><td>Administrador institucional (<code>assistente:habilitar</code>), idem</td></tr>
+        <tr><td><span class="rotulo-ui">Arquivo de configuração</span> (183)</td><td>Ajuda</td><td>Toda identidade</td></tr>
         <tr><td><span class="rotulo-ui">Novidades</span> (168), com o selo das não vistas</td><td>Ajuda</td><td>Toda identidade</td></tr>
         <tr><td><span class="rotulo-ui">Documentação do Sistema</span> (105)</td><td>Ajuda</td><td>Toda identidade</td></tr>
       </tbody>
@@ -12929,6 +12931,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       Modelos de aviso; o Publicador, Processos Seletivos, Minhas atividades, Agenda e Modelos de aviso; o
       Auditor, a Trilha da unidade além das três comuns. Os demais papéis, e quem só tem vínculo de
       comissão, veem Processos Seletivos, Minhas atividades e Agenda (a Formalização vê também a seção dela), sem o grupo Unidade. Toda identidade vê
+      <span class="rotulo-ui">Arquivo de configuração</span>, a orientação da <a href="#arquivo-de-configuracao">importação</a>,
       <span class="rotulo-ui">Novidades</span> e a <span class="rotulo-ui">Documentação do Sistema</span>, no grupo Ajuda, esta por último: ela abre
       esta página, fora da moldura da gestão, com um <span class="rotulo-ui">Voltar</span> no pé da barra
       dela. As seções de acesso só existem na entrada institucional: a demonstração não as alcança. <span class="rotulo-ui">Novo Processo Seletivo</span> fica na lista, porque é ação
@@ -15858,7 +15861,6 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <li>A spec 046 lista um consumidor do Resultado que o código torna inalcançável (FR-746: a habilitação do método comum, que <code>validate_common_draw_method</code> recusa).</li>
       <li>Os rótulos da Retificação têm três grafias (gestão, portal, prévia do <span class="rotulo-ui">Aplicar a todos</span>), sem guardião que as compare: não reli as três telas hoje.</li>
       <li>Uma falha intermitente na suíte (<code>no_effective_version</code> ao preparar um caso de <code>test_documento.py</code>), vista uma vez em 29/09, sem causa confirmada e sem novo registro.</li>
-      <li><strong>A 183 diz mais do que o código em três pontos</strong> (conferidos em 10/12 na <code>main</code> em <code>01abac3c</code>): a FR-8555 põe a página <a href="#arquivo-de-configuracao">Arquivo de configuração do Edital</a> <em>“na Documentação da gestão”</em>, e ela não tem entrada na barra nem nesta Visão — chega-se pelo cartão da Identificação e pela tela de importar; a FR-8525 manda comparar número, ano e título com o Edital de destino, e o código compara número e ano; e a clarificação da FR-8550 admite que outra pessoa registre a própria conferência de um item já marcado, e o código devolve a primeira marca e esconde o botão.</li>
     </ul>
 
     <h3 id="evolucoes-nao-fazer">O que o repositório registra que <em>não</em> se deve fazer</h3>
@@ -15984,7 +15986,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
-          <tr><td>10/12/2026</td><td><code>main</code> em <code>01abac3c</code>, spec 183 (#593)</td><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a>: os três pontos de partida da Identificação, a conferência que não grava, as decisões humanas (hora de Evento, cadastro de reserva, caráter e forma da Etapa, data do fundamento), a confirmação vinculada, o painel <em>Da importação</em> com a marca “conferido por” e a página <em>Arquivo de configuração do Edital</em>; o que fica de fora, os achados A-1 a A-6 como registro, e as validações SC-2967 e SC-2968 não feitas. O tutorial, as tabelas da Identificação, de configuração e de rotas, o catálogo e o glossário passaram a citar o terceiro ponto de partida; três divergências entre a spec e o código ficaram em <a href="#evolucoes-higiene">Divergências</a>. Maturidade não recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
+          <tr><td>10/12/2026</td><td><code>main</code> em <code>01abac3c</code>, spec 183 (#593)</td><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a>: os três pontos de partida da Identificação, a conferência que não grava, as decisões humanas (hora de Evento, cadastro de reserva, caráter e forma da Etapa, data do fundamento), a confirmação vinculada, o painel <em>Da importação</em> com a marca “conferido por” e a página <em>Arquivo de configuração do Edital</em>; o que fica de fora, os achados A-1 a A-6 como registro, e as validações SC-2967 e SC-2968 não feitas. O tutorial, as tabelas da Identificação, de configuração e de rotas, o catálogo e o glossário passaram a citar o terceiro ponto de partida; as três divergências que esta revisão achou entre a spec e o código — a orientação fora da barra, o título não comparado, a marca única por item — estão descritas já corrigidas, pelo #595. Maturidade não recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>02/12/2026</td><td>Feature 182 na branch <code>feat/182-cpf-coincidente-comissao</code>, em <code>cb91357c</code></td><td>O <a href="#pg-coincidencias-cpf">tratamento institucional das coincidências de CPF</a>: finalidade, abertura do caso, documentos, consulta manual, manifestações, decisão e revisão append-only, efeitos, gates, visão do candidato e avisos. Os cenários S1 a S6 e os gates foram percorridos localmente; a funcionalidade não foi publicada em produção. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>20/09/2026</td><td>specs 001–038</td><td>Primeira reconstrução do produto a partir do código.</td></tr>
           <tr><td>29/09/2026</td><td><code>main</code> em <code>3a53b23</code>, specs 001–053</td><td>Reauditoria contra o código; três camadas (entender, operar, consultar); tutorial, catálogo de capacidades, “o que consigo configurar”, impacto de mudanças, receitas, sorteio, Perfis e reservas em profundidade; lacunas revistas uma a uma. Registro em <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>.</td></tr>
@@ -16022,7 +16024,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
-        <li>A atualização de 10/12 (183) foi feita por leitura direta da spec, do <code>ui.md</code>, do <code>evidencias.md</code> e do código da <code>main</code> em <code>01abac3c</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> e as mensagens, de <code>interface/importacao.py</code> e <code>editais/importacao/traducao.py</code>. Nenhuma tela foi percorrida aqui — o percurso no navegador é o das capturas em <code>specs/183-importacao-de-configuracao/evidencias/</code> —, a suíte inteira não rodou, e os números de <a href="#maturidade">Maturidade</a> não foram recontados. Rodou o guardião da página servida, <code>tests/interface/test_documentacao_do_sistema.py</code>, contra PostgreSQL.</li>
+        <li>A atualização de 10/12 (183) foi feita por leitura direta da spec, do <code>ui.md</code>, do <code>evidencias.md</code> e do código da <code>main</code> em <code>01abac3c</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> e as mensagens, de <code>interface/importacao.py</code> e <code>editais/importacao/traducao.py</code>. Nenhuma tela foi percorrida aqui — o percurso no navegador é o das capturas em <code>specs/183-importacao-de-configuracao/evidencias/</code> —, a suíte inteira não rodou, e os números de <a href="#maturidade">Maturidade</a> não foram recontados. Rodou o guardião da página servida, <code>tests/interface/test_documentacao_do_sistema.py</code>, contra PostgreSQL. A orientação na barra, a comparação do título e a marca por pessoa são as do #595, descritas contra a branch dele, e valem depois do merge dele.</li>
         <li>A atualização da feature 182 foi feita sobre a branch <code>feat/182-cpf-coincidente-comissao</code> em <code>cb91357c</code> e incluiu o percurso guiado local dos cenários S1 a S6 e dos gates em 02/12/2026. Não houve implantação em produção. A política institucional de retenção e expurgo, inclusive o alcance sobre cópias externas e backups, permanece pendente; a documentação não promete apagamento que o sistema não controla.</li>
         <li>Não validei o <strong>sistema de destino do Registro Acadêmico</strong> — ele não está disponível aqui. O que o sistema produz está descrito; o que acontece depois da importação, não.</li>
         <li>A revisão de 10/10 também foi feita por leitura do código e das specs, sem rodar a suíte nem percorrer o produto; o número da suíte é o do <code>AGENTS.md</code>, medido em 09/10.</li>

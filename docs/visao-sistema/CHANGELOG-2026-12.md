@@ -61,13 +61,13 @@ A `main` recebeu o #593 (merge `01abac3c`), que implementou a spec 183: o Edital
   - **o que fica de fora e o que não foi validado** (`#importar-fora`).
 - **Frases que ficaram falsas, corrigidas:** o tutorial (passo 2) citava o cartão *Este Edital está vazio* com um só ponto de partida; o aviso *A primeira oferta de cada família é composta do zero* passou a dizer que ela pode partir de um arquivo.
 - **Tabelas:** a da Identificação, a do *O que eu consigo configurar?*, a de rotas da gestão e o catálogo de capacidades ganharam a importação; o glossário ganhou *Arquivo de configuração*.
-- **Divergências:** três pontos em que a spec diz mais do que o código foram registrados em *Divergências entre código e documentação* — a página de orientação não está na Documentação da gestão nem na barra; a identificação compara número e ano, e não o título; e um item já marcado como conferido não aceita a conferência de outra pessoa.
+- **Divergências, já corrigidas pelo #595:** esta revisão achou três pontos em que o código fazia menos do que a spec — a página de orientação fora da barra (FR-8555), a identificação que não comparava o título (FR-8525) e a marca única por item, que não deixava outra pessoa registrar a própria conferência (FR-8550). O #595 os corrigiu, e a Visão os descreve já corrigidos: o item *Arquivo de configuração* no grupo Ajuda da barra, antes das Novidades, também na tabela da barra; o aviso do título; e *Marcar que também conferi*. **Este PR deve entrar depois do #595**, para não descrever na `main` o que ela ainda não tem.
 - **Revisões, a nota de alcance, a linha do topo e o rodapé** citam esta atualização.
 
 ## Como foi conferido
 
 - Leitura direta da `spec.md`, do `ui.md` e do `evidencias.md` da 183 e do código da `main` em `01abac3c`, sem leituras paralelas. Os rótulos vêm dos *templates* (`compor_identificacao.html`, `importar.html`, `importar_conferencia.html`, `importar_conflito.html`, `_painel_da_importacao.html`, `_marca_da_importacao.html`, `arquivo_de_configuracao.html`); as mensagens, de `interface/importacao.py` e `editais/importacao/traducao.py`; os limites, de `config/settings/base.py`; a marca, de `marcar_conferido` em `editais/application/importacao.py`.
-- Onde a spec e o código divergiram, valeu o código, e a divergência ficou registrada.
+- Onde a spec e o código divergiram, valeu o código; as três divergências foram corrigidas no #595, e o texto delas foi conferido contra a branch `fix/183-divergencias` em `72d73e4f`.
 - Verificações estruturais da página: nenhum `id` repetido, toda âncora interna com destino, tags fechadas.
 - `tests/interface/test_documentacao_do_sistema.py`, `tests/test_vocabulario_dos_documentos_da_convocacao.py` e `tests/novidades/test_catalogo.py` rodaram contra PostgreSQL.
 
