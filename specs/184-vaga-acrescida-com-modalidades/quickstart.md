@@ -7,7 +7,7 @@ cd backend && uv sync --extra dev
 TEST_DB_ENGINE=postgresql LC_ALL=en_US.UTF-8 DB_USER=$USER DB_RUNTIME_USER=$USER \
   POSTGRES_USER=$USER POSTGRES_PASSWORD= DB_NAME=ps184 \
   uv run pytest -q tests/unit/ocupacao/test_sequencia.py tests/integration/ocupacao/test_acrescimo_no_perfil.py \
-  tests/integration/convocacao/test_chamada_externa.py tests/interface/test_acrescimo_no_perfil.py
+  tests/interface/test_acrescimo_no_perfil.py
 ```
 
 Os cenários cobertos, cada um com teste nomeado em `rastreabilidade.md`:
