@@ -211,3 +211,13 @@ def test_renomear_a_etapa_renomeia_a_descricao_composta_pelo_gps(client, elabora
     vinculados = _vinculados()
     assert vinculados["RECURSO"].description == "Período de recurso — Banca PcD"
     assert vinculados["DEFINITIVA"].description == "Lista final da PcD"
+
+
+def test_a_etapa_acrescentada_ja_traz_os_quatro_periodos(client, elaborando):
+    """D-002: o cartão novo, vindo do fragmento, tem os campos dos períodos para o Sim preencher."""
+    from django.urls import reverse
+
+    corpo = client.get(reverse("interface:fragmento-etapa", args=[elaborando.id])).content.decode()
+
+    for papel in ("CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA"):
+        assert re.search(rf'name="etapa-[^"]+-resultado-{papel}-inicio"', corpo), papel

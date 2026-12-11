@@ -3797,8 +3797,14 @@ def fragmento_etapa(request, edital_id):
         request,
         "interface/_etapa.html",
         {
-            # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931).
-            "etapa_linha": {"id": str(uuid4()), "nova": True},
+            # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931). Os
+            # períodos em branco da publicação própria (185, D-002): sem eles, o "Sim" da Etapa
+            # recém-acrescentada abria um bloco de períodos sem campo nenhum.
+            "etapa_linha": {
+                "id": str(uuid4()),
+                "nova": True,
+                forms.PERIODOS_DO_RESULTADO: forms.periodos_vazios(),
+            },
             "indice": _indice_de_linha(request),
             "eventos": forms.eventos_do_edital(edital),
             "documentos_do_barema": forms.documentos_para_o_barema(edital),

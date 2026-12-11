@@ -980,6 +980,11 @@ def _periodos_do_resultado(dados, base):
     return periodos
 
 
+def periodos_vazios():
+    """Os quatro períodos em branco, na ordem dos papéis: o cartão da Etapa ainda sem Eventos."""
+    return [_periodo(papel, "", "") for papel in PAPEIS_DO_RESULTADO]
+
+
 def _no_campo_de_data(instante):
     return instante.astimezone(ZONA).strftime("%Y-%m-%dT%H:%M") if instante else ""
 
@@ -1959,9 +1964,8 @@ def etapas_do_edital(edital):
     mostra, e quem os grava é a etapa Etapas, que os devolve ao Cronograma.
     """
     periodos = periodos_gravados(edital)
-    vazios = [_periodo(papel, "", "") for papel in PAPEIS_DO_RESULTADO]
     return [
-        {**etapa, PERIODOS_DO_RESULTADO: periodos.get(etapa["id"]) or vazios}
+        {**etapa, PERIODOS_DO_RESULTADO: periodos.get(etapa["id"]) or periodos_vazios()}
         for etapa in _etapas_gravadas_para_o_cartao(edital)
     ]
 
