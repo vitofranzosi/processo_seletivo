@@ -178,3 +178,13 @@ e não foi feita nesta spec: a decisão acima é do produto, e não substitui es
 mudança de FR-8710 e desta decisão, e alcança o PDF, a página pública e a prévia da gestão, que
 compõem a mesma lista (`divulgacao/application/etapas.py`, `DESFECHOS`).
 
+## D-008 — A correção da preliminar não reabre o prazo para todos
+
+*Decisão do usuário em 11/12/2026.* A interposição lia o prazo da preliminar **mais recente** com o
+resultado da inscrição, e a correção reabria o recurso para todos. Passa a ler a **primeira**: o
+resultado que a correção publica pela primeira vez — desfecho alterado, resultado refeito ou
+inscrição acrescentada — tem o prazo dela; o que ela só republica guarda o prazo original. A linha
+publicada já guarda o resultado, e a regra não pede coluna nova.
+
+*Pendente, por ora sem efeito no candidato:* a correção que não publica resultado novo ainda grava
+e anuncia um prazo próprio, que não vale para ninguém, e a definitiva espera por ele.

@@ -177,6 +177,9 @@ recurso deferido que restaure a reserva. Confirmar o desfecho individual e a lis
   recurso correr ou houver recurso ou reavaliação por concluir, com a data ou a razão. A
   providência leva à tela de publicação da Etapa e repete a recusa dela. *(Acrescentado em
   11/12/2026, depois do teste pela tela.)*
+- **FR-8716** — A preliminar corrigida não deve reabrir o prazo de recurso para todas as
+  inscrições: o prazo de cada uma é o da primeira preliminar que publicou o resultado dela.
+  *(Decisão do usuário em 11/12/2026, D-008.)*
 
 ### Entidades principais
 

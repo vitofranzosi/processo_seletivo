@@ -8,6 +8,7 @@ mesmo tempo, e o comando que depende da definitiva — a relação do sorteio.
 
 import threading
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 from django.db import connection
@@ -354,3 +355,42 @@ def test_a_convocacao_em_lote_recusa_a_ordem_de_uma_definitiva_corrigida(
 
     assert recusa.value.code == "definitiva_da_etapa_superada"
     assert not Convocacao.objects.filter(edital=cenario["edital"]).exists()
+
+
+@pytest.mark.django_db
+def test_a_correcao_da_preliminar_abre_prazo_so_para_o_resultado_que_ela_publica_primeiro(
+    gestor, api_client, manager_headers, monkeypatch
+):
+    """FR-8716, D-008: a correção depois do prazo não reabre o recurso de quem nada mudou.
+
+    A inscrição acrescentada pela correção tem o prazo dela; a que a correção só republica guarda o
+    prazo da primeira preliminar, já encerrado.
+    """
+    from processo_seletivo.recursos.application.interpor import _janelas_pertinentes
+    from processo_seletivo.resultados.models import ResultadoEtapa
+
+    cenario = montar(gestor, api_client, manager_headers)
+    edital, etapa_id = cenario["edital"], cenario["etapa_id"]
+    original = publicar(cenario, chave="preliminar-original")
+    (acrescentada,) = inscrever(
+        edital, 1, primeiro=9, perfil=cenario["perfil"], modalidades=MODALIDADE_PPI
+    )
+    _ausencia(cenario, [acrescentada], chave="garantias-ausencia-acrescentada")
+    agenda_vigente = etapas.vigentes_da_agenda
+    monkeypatch.setattr(
+        etapas,
+        "vigentes_da_agenda",
+        lambda agenda: [*agenda_vigente(agenda), SimpleNamespace(inscricao=acrescentada)],
+    )
+    depois = original.recurso_ate + timedelta(hours=1)
+    monkeypatch.setattr(timezone, "now", lambda: depois)
+    correcao = publicar(cenario, chave="preliminar-corrigida", motivo="Inscrição esquecida.")
+    assert correcao.recurso_ate > depois
+
+    def prazo(inscricao):
+        resultado = ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=etapa_id)
+        janelas, _ = _janelas_pertinentes(inscricao, None, resultado, depois)
+        return [fim for _, fim in janelas]
+
+    assert prazo(cenario["inscricao"]) == [original.recurso_ate]
+    assert prazo(acrescentada) == [correcao.recurso_ate]

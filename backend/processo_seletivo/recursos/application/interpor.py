@@ -213,7 +213,10 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
             ),
             {},
         )
-        desfecho = _desfecho_publicado_na_preliminar(resultado)
+        # **O prazo é o da primeira preliminar que publicou este resultado** (185, FR-8716, D-008).
+        # A correção que só o republica não reabre o recurso; o resultado que ela publica pela
+        # primeira vez tem o prazo dela. O desfecho que o recurso cita continua o da última.
+        desfecho = _desfecho_publicado_na_preliminar(resultado, primeira=True)
         if desfecho or etapa.get("ownResultPublication") is True:
             from processo_seletivo.divulgacao.application.etapas import janela_de_recurso
 
@@ -261,16 +264,17 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
     return janelas, bool(negados) and all(negados)
 
 
-def _desfecho_publicado_na_preliminar(resultado):
+def _desfecho_publicado_na_preliminar(resultado, *, primeira=False):
     from processo_seletivo.divulgacao.models import DesfechoPublicadoDaEtapa, PublicacaoDaEtapa
 
+    ordem = ("publicacao__publicado_em", "publicacao_id")
     return (
         DesfechoPublicadoDaEtapa.objects.filter(
             resultado=resultado,
             publicacao__natureza=PublicacaoDaEtapa.Natureza.PRELIMINAR,
         )
         .select_related("publicacao")
-        .order_by("-publicacao__publicado_em", "-publicacao_id")
+        .order_by(*(ordem if primeira else [f"-{campo}" for campo in ordem]))
         .first()
     )
 
