@@ -223,7 +223,9 @@ recurso deferido que restaure a reserva. Confirmar o desfecho individual e a lis
 - O primeiro recorte abrange verificações decisórias restritas por modalidade, como PPI e
   PcD. O alcance e os efeitos da decisão ou da ausência seguem o que foi publicado no Edital.
 - O protocolo é o identificador público proposto para minimizar a exposição. A decisão
-  individual é comunicada no acompanhamento autenticado. Outros canais de aviso podem ser
+  individual é comunicada no acompanhamento autenticado. Como a homologação das inscrições
+  publica protocolo e nome, a lista da Etapa expõe o desfecho de quem pode ser identificado; a
+  manutenção dessa lista, com os desfechos negativos, é decisão registrada (D-007). Outros canais de aviso podem ser
   avaliados no planejamento conforme os mecanismos já disponíveis.
 - A publicação de agenda da Etapa é a referência a examinar no planejamento do ato anterior
   à entrevista. A convocação para ocupar uma vaga é um ato posterior e tem finalidade própria.

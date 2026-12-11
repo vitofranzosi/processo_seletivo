@@ -21,7 +21,7 @@ são lidos a partir do conteúdo congelado. [Decisões de pesquisa](research.md)
 |---|---|
 | I. Domínio | Etapa, agenda da verificação, resultado consolidado, publicação e classificação conservam suas identidades. |
 | II. Imutabilidade | Atos ancorados na versão do Edital, com documento imutável e sucessão explícita. Migrações aditivas. |
-| III. Segurança | Escopo da unidade, permissão do ato, signatário, acesso individual restrito, trilha e lista pública minimizada. |
+| III. Segurança | Escopo da unidade, permissão do ato, signatário, acesso individual restrito e trilha. A lista pública traz o desfecho por protocolo, inclusive os negativos, por decisão (D-007); a avaliação de LGPD dessa publicação é da instituição. |
 | IV. Consistência | Prévia validada sob trava, idempotência e bloqueio dos atos dependentes enquanto a definitiva estiver pendente. |
 | V. Rastreabilidade | Verificar cenários de domínio, integração, autorização, concorrência e consulta histórica em PostgreSQL. |
 | VI. Jornada | Demonstrar composição, convocação, preliminar, recurso, definitiva e consumo pela classificação ou convocação. |

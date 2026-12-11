@@ -148,3 +148,33 @@ declaravam **Sim** — marcando os quatro Eventos que ele apontava, ou voltando 
 quando o JSON não fechava os quatro papéis — e só então retira o campo `cronograma_do_resultado`.
 Nenhum Edital publicado antes do PR tem marca, e nenhum rascunho anterior ao PR declara **Sim**
 (FR-8714).
+
+## D-007 — A lista pública da Etapa traz o desfecho de cada protocolo
+
+*Decisão do usuário em 11/12/2026, depois da análise crítica do PR #598.*
+
+**Pergunta.** A preliminar e a definitiva da Etapa publicam, por protocolo, quem segue apenas na
+ampla concorrência e quem foi eliminado. A homologação das inscrições (148) publica protocolo e
+nome, e por isso o protocolo leva ao nome. Numa verificação PPI ou PcD, "Segue apenas na ampla
+concorrência" diz que a autodeclaração ou a condição não foi confirmada — dado sensível (LGPD,
+art. 11). A regra de divulgação vigente desde a 017, retomada na decisão 10 da 148, é outra:
+contar os eliminados, sem nomeá-los, e publicá-los nominalmente é escolha institucional.
+
+**Decisão.** A lista fica como está: *protocolo · Perfil · desfecho*, com os quatro desfechos,
+inclusive "Segue apenas na ampla concorrência" e "Eliminada do processo seletivo". É a escolha
+institucional que a 148 reservava, feita para o resultado da verificação; ela não muda a regra da
+017 nem a das listas da 148, que continuam contando os indeferidos e os eliminados.
+
+**O que continua fora da lista** (FR-8710): parecer, motivo individual, laudo, condição de
+deficiência e documento comprobatório. Eles ficam no acompanhamento autenticado do titular e na
+gestão, sob a permissão de quem avalia e julga.
+
+**Por que se registra.** Sem o registro, a exposição seria efeito do desenho, e o Princípio V não
+deixa comportamento acidental virar regra. A avaliação de LGPD que o Princípio III pede para esta
+publicação — finalidade, base legal e necessidade de nomear o desfecho negativo — é da instituição,
+e não foi feita nesta spec: a decisão acima é do produto, e não substitui essa avaliação.
+
+**Consequência para quem mudar isto.** Passar a contar, em vez de listar, os desfechos negativos é
+mudança de FR-8710 e desta decisão, e alcança o PDF, a página pública e a prévia da gestão, que
+compõem a mesma lista (`divulgacao/application/etapas.py`, `DESFECHOS`).
+
