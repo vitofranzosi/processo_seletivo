@@ -221,3 +221,26 @@ def test_a_etapa_acrescentada_ja_traz_os_quatro_periodos(client, elaborando):
 
     for papel in ("CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA"):
         assert re.search(rf'name="etapa-[^"]+-resultado-{papel}-inicio"', corpo), papel
+
+
+def test_o_evento_da_etapa_nao_oferece_os_eventos_da_publicacao_propria(client, elaborando):
+    """D-002: os quatro Eventos vinculados são da publicação, e não o Evento da verificação.
+
+    O seletor do Evento da Etapa os oferecia, e escolher "Resultado preliminar" como o Evento da
+    entrevista era configuração que nada recusava. Eles saem do seletor, no cartão gravado e no
+    acrescentado; o Evento comum continua lá.
+    """
+    from django.urls import reverse
+
+    client.post(etapa(elaborando, "etapas"), verificacao())
+    vinculados = {str(evento.pk) for evento in _vinculados().values()}
+    comum = str(EventoCronograma.objects.get(etapa_do_resultado__isnull=True).pk)
+
+    for corpo in (
+        client.get(etapa(elaborando, "etapas")).content.decode(),
+        client.get(reverse("interface:fragmento-etapa", args=[elaborando.id])).content.decode(),
+    ):
+        seletor = re.search(r'<select id="etapa-[^"]+-scheduleEventId".*?</select>', corpo, re.S)
+        oferecidos = set(re.findall(r'<option value="([^"]+)"', seletor.group(0)))
+        assert comum in oferecidos
+        assert not oferecidos & vinculados

@@ -3,12 +3,14 @@
 {% block conteudo %}
 <h1>{{ ato.get_natureza_display }} — {{ etapa.name }}</h1>
 <p>{{ ato.edital }} · Publicado em {{ ato.publicado_em|date:"d/m/Y H:i" }}</p>
-{% if ato.recurso_ate %}<p>Prazo de recurso de {{ recurso_abre|date:"d/m/Y H:i" }} até {{ ato.recurso_ate|date:"d/m/Y H:i" }}. Consulte sua inscrição para recorrer.</p>{% endif %}
+{% if ato.recurso_ate %}<p>Prazo de recurso de {{ recurso_abre|date:"d/m/Y H:i" }} até {{ ato.recurso_ate|date:"d/m/Y H:i" }}. Consulte sua inscrição para recorrer.</p>{% if ato.anterior_id and ato.natureza == "PRELIMINAR" %}<p>{{ prazo_da_correcao }}</p>{% endif %}{% endif %}
 <p><a href="{% url 'portal:resultado-da-etapa-documento' ato.pk %}">Documento oficial em PDF</a></p>
-<table>
-  <thead><tr><th>Protocolo</th><th>Perfil</th><th>Desfecho</th></tr></thead>
+<div class="tabela-rolavel">
+<table class="resultado resultado-da-etapa">
+  <thead><tr><th scope="col">Protocolo</th><th scope="col">Perfil</th><th scope="col">Desfecho</th></tr></thead>
   <tbody>{% for linha, desfecho in linhas %}<tr><td>{{ linha.protocolo }}</td><td>{{ linha.perfil }}</td><td>{{ desfecho }}</td></tr>{% endfor %}</tbody>
 </table>
+</div>
 <h2>Histórico da Etapa</h2>
 <ul>{% for outro in historico %}
   <li><a href="{% url 'portal:resultado-da-etapa' outro.pk %}">{{ outro.get_natureza_display }} · {{ outro.publicado_em|date:"d/m/Y H:i" }}</a>{% if outro.pk == ato.pk %} (em consulta){% endif %}</li>

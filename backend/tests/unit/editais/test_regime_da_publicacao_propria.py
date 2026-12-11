@@ -387,3 +387,35 @@ def test_o_resultado_corrigido_diz_que_quem_fixou_foi_o_recurso(monkeypatch):
         None, None, DecisaoRecurso.Especie.CORRECAO_FIXADA, ETAPA, None, None
     )
     assert motivo == "pontuação igual"
+
+
+def test_na_retificacao_o_evento_vinculado_diz_a_etapa_e_nao_se_remove_sozinho():
+    """FR-8712: na Retificação, o Evento da publicação própria nomeia a Etapa e não oferece remover.
+
+    PPI e PcD tinham dois cartões "Convocação para a verificação" iguais, e "Remover do Edital"
+    levava a uma recusa na conferência. O Evento comum continua removível.
+    """
+    from processo_seletivo.interface.retificacao import campos_editaveis
+
+    conteudo = {
+        "stages": [{"id": "e-ppi", "name": "Heteroidentificação PPI"}],
+        "schedule": [
+            {"id": "ev-1", "order": 1, "type": "INSCRICAO"},
+            {
+                "id": "ev-2",
+                "order": 2,
+                "type": "OUTRO",
+                "stageResult": {"stageId": "e-ppi", "role": "CONVOCACAO"},
+            },
+        ],
+    }
+    eventos = {
+        grupo["caminho"]: grupo
+        for grupo in campos_editaveis(conteudo)
+        if grupo["caminho"].startswith("/schedule/")
+    }
+
+    assert eventos["/schedule/id=ev-1"]["removivel"] is True
+    vinculado = eventos["/schedule/id=ev-2"]
+    assert vinculado["removivel"] is False
+    assert vinculado["nome"] == "2 — OUTRO — Heteroidentificação PPI"

@@ -26,10 +26,10 @@
       <select id="etapa-{{ indice }}-scheduleEventId" name="etapa-{{ indice }}-scheduleEventId"
               aria-describedby="ajuda-evento-{{ indice }}">
         <option value="">Sem vínculo</option>
-        {% for evento in eventos %}
+        {% for evento in eventos %}{% if not evento.vinculoDoResultado or evento.id == etapa_linha.scheduleEventId %}
         <option value="{{ evento.id }}"
                 {% if evento.id == etapa_linha.scheduleEventId %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>
-        {% endfor %}
+        {% endif %}{% endfor %}
       </select>
       <span class="oculto" id="ajuda-evento-{{ indice }}">As datas vêm do Evento; não se digitam
         aqui.</span>
@@ -366,7 +366,7 @@
         {% if recusado_periodo %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-{{ periodo.papel }}">{{ recusado_periodo }}</span>{% endif %}
       </p>
       <p class="campo">
-        <label for="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim">{{ periodo.rotulo }} — término <span class="opcional">{% if periodo.papel == "RECURSO" %}(exigido no período de recurso){% else %}(opcional){% endif %}</span></label>
+        <label for="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim">{{ periodo.rotulo }} — término <span class="opcional">{% if periodo.papel == "RECURSO" %}(obrigatório){% else %}(opcional){% endif %}</span></label>
         <input type="datetime-local" id="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim"
                name="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim" value="{{ periodo.fim }}">
       </p>

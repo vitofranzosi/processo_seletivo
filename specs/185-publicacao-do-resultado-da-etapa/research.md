@@ -185,6 +185,8 @@ resultado da inscrição, e a correção reabria o recurso para todos. Passa a l
 resultado que a correção publica pela primeira vez — desfecho alterado, resultado refeito ou
 inscrição acrescentada — tem o prazo dela; o que ela só republica guarda o prazo original. A linha
 publicada já guarda o resultado, e a regra não pede coluna nova.
+O documento, a página pública e a prévia da correção dizem que o prazo vale só para as inscrições
+cujo resultado ela alterou: sem isso, quem nada mudou lê o prazo aberto, recorre e é recusado.
 
 *Pendente, por ora sem efeito no candidato:* a correção que não publica resultado novo ainda grava
 e anuncia um prazo próprio, que não vale para ninguém, e a definitiva espera por ele.

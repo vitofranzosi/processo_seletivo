@@ -20,8 +20,9 @@
 {% if natureza == "PRELIMINAR" %}
 <p>A publicação abre o recurso. Prazo previsto no Cronograma de {{ previa.periodo_de_recurso.0|date:"d/m/Y H:i" }} até {{ previa.periodo_de_recurso.1|date:"d/m/Y H:i" }}.
   Em caso de atraso na publicação, a data final é prorrogada pelo atraso.</p>
+{% if previa.anterior %}<p>Esta publicação corrige a preliminar anterior. O prazo vale só para as inscrições cujo resultado ela altera; as demais mantêm o prazo da publicação anterior.</p>{% endif %}
 {% endif %}
-<table>
+<table class="relacao-da-etapa">
   <thead><tr><th>Protocolo</th><th>Perfil</th><th>Desfecho</th></tr></thead>
   <tbody>{% for linha, desfecho in linhas %}<tr><td>{{ linha.protocolo }}</td><td>{{ linha.perfil }}</td><td>{{ desfecho }}</td></tr>{% endfor %}</tbody>
 </table>

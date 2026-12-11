@@ -31,6 +31,8 @@ def render_pdf(cabecalho, linhas):
         )
     elif cabecalho["prazo"]:
         _par(composicao, "RECURSO ATÉ", _instante(cabecalho["prazo"]))
+    if cabecalho.get("prazo_da_correcao"):
+        _par(composicao, "ALCANCE DO PRAZO", cabecalho["prazo_da_correcao"])
     if cabecalho["motivo"]:
         _par(composicao, "MOTIVO DA SUCESSÃO", cabecalho["motivo"])
     _tabela(

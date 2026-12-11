@@ -1697,14 +1697,27 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     )
                 )
 
+    nomes_das_etapas = {
+        str(etapa.get("id")): etapa.get("name") or ""
+        for etapa in conteudo.get("stages") or []
+        if isinstance(etapa, dict)
+    }
     for evento in conteudo.get("schedule") or []:
         nome = f"{evento.get('order', '')} — {evento.get('type', '')}".strip(" —")
+        # **O Evento da publicação própria diz de que Etapa é, e não se remove sozinho** (185,
+        # FR-8712). Sem o nome, a PPI e a PcD mostravam dois "Convocação para a verificação"
+        # iguais; e a remoção isolada, que a composição não oferece, aqui só chegaria à recusa da
+        # conferência. Ele sai com o "Não" da Etapa, que esta tela também oferece.
+        vinculo = vinculo_do_evento(evento)
+        if vinculo is not None and nomes_das_etapas.get(vinculo[0]):
+            nome = f"{nome} — {nomes_das_etapas[vinculo[0]]}"
         grupos.append(
             _grupo(
                 f"Evento {nome}",
                 f"/schedule/id={evento.get('id', '')}",
                 evento,
                 CAMPOS_EVENTO,
+                removivel=vinculo is None,
                 tipo="Evento",
                 nome=nome,
             )

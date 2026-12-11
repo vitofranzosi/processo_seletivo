@@ -359,15 +359,19 @@ def test_a_convocacao_em_lote_recusa_a_ordem_de_uma_definitiva_corrigida(
 
 @pytest.mark.django_db
 def test_a_correcao_da_preliminar_abre_prazo_so_para_o_resultado_que_ela_publica_primeiro(
-    gestor, api_client, manager_headers, monkeypatch
+    gestor, api_client, manager_headers, monkeypatch, client
 ):
     """FR-8716, D-008: a correção depois do prazo não reabre o recurso de quem nada mudou.
 
     A inscrição acrescentada pela correção tem o prazo dela; a que a correção só republica guarda o
-    prazo da primeira preliminar, já encerrado.
+    prazo da primeira preliminar, já encerrado. O documento e a página da correção dizem a quem o
+    prazo se aplica; os da preliminar original, não.
     """
+    from django.urls import reverse
+
     from processo_seletivo.recursos.application.interpor import _janelas_pertinentes
     from processo_seletivo.resultados.models import ResultadoEtapa
+    from tests.interface.test_fluxo import texto_de_pdf_bytes
 
     cenario = montar(gestor, api_client, manager_headers)
     edital, etapa_id = cenario["edital"], cenario["etapa_id"]
@@ -394,3 +398,11 @@ def test_a_correcao_da_preliminar_abre_prazo_so_para_o_resultado_que_ela_publica
 
     assert prazo(cenario["inscricao"]) == [original.recurso_ate]
     assert prazo(acrescentada) == [correcao.recurso_ate]
+
+    def pagina(ato):
+        return client.get(reverse("portal:resultado-da-etapa", args=[ato.pk])).content.decode()
+
+    assert etapas.PRAZO_DA_CORRECAO in pagina(correcao)
+    assert etapas.PRAZO_DA_CORRECAO not in pagina(original)
+    assert "ALCANCE DO PRAZO" in texto_de_pdf_bytes(bytes(correcao.documento))
+    assert "ALCANCE DO PRAZO" not in texto_de_pdf_bytes(bytes(original.documento))

@@ -62,6 +62,15 @@ class Previa:
     assinatura: str
 
 
+#: A quem o prazo da preliminar corrigida se aplica (185, FR-8716, D-008). A correção não reabre o
+#: recurso de quem ela só republica, e o documento que anuncia o prazo precisa dizer isso: sem a
+#: frase, quem nada mudou lê um prazo aberto, recorre e é recusado.
+PRAZO_DA_CORRECAO = (
+    "O prazo vale para as inscrições cujo resultado esta correção alterou; "
+    "as demais mantêm o prazo da publicação anterior."
+)
+
+
 def janela_de_recurso(ato):
     """`(abre, fecha)` do recurso contra o desfecho divulgado pela preliminar (185, FR-8705).
 
@@ -231,6 +240,9 @@ def publicar(*, actor, edital_id, etapa_id, natureza, autoridade, assinatura, ch
             "publicado_em": agora.isoformat(),
             "prazo": recurso_ate.isoformat() if recurso_ate else "",
             "prazo_de": recurso_de.isoformat() if recurso_de else "",
+            "prazo_da_correcao": PRAZO_DA_CORRECAO
+            if natureza == PRELIMINAR and previa.anterior
+            else "",
             "motivo": motivo,
             "signatario_nome": signatario.nome,
             "signatario_cargo": signatario.cargo,
