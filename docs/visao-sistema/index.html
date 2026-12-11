@@ -89,7 +89,7 @@
 <nav class="trilha-nav" aria-label="Você está em"></nav>
 <article class="pagina" id="pg-inicio" data-camada="entender" data-titulo="Início">
 <section id="inicio">
-        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · importação da configuração por arquivo (183) acrescentada em 10/12/2026 contra a <code>main</code> em <code>01abac3c</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
+        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · importação da configuração por arquivo (183) acrescentada em 10/12/2026 contra a <code>main</code> em <code>01abac3c</code> · vaga acrescida em Perfil com modalidades (184) acrescentada em 11/12/2026 contra a <code>main</code> em <code>1854b42b</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -618,7 +618,7 @@
       <h4>Reserva de vaga ≠ Cadastro de reserva</h4>
       <div class="par">
         <div><strong>Reserva de vaga (cota)</strong><p>Uma parte das vagas imediatas separada para uma lista — PPI, PcD. Tem quantidade no quadro e o sistema a usa para apurar e convocar.</p></div>
-        <div><strong>Cadastro de reserva</strong><p>O que o Edital diz oferecer <em>além</em> das vagas. Sai no documento e no portal. Desde a 097, é o que autoriza a <em>vaga acrescida</em> depois da publicação, na ocupação; o limite “até N” continua sem regra que o execute. <span class="selo selo-parc">Operacionalizado em parte</span></p></div>
+        <div><strong>Cadastro de reserva</strong><p>O que o Edital diz oferecer <em>além</em> das vagas. Sai no documento e no portal. Desde a 097, é o que autoriza a <em>vaga acrescida</em> depois da publicação, na ocupação — e, desde a 184, também no Perfil com cotas, pela sequência de convocação; o limite “até N” continua sem regra que o execute. <span class="selo selo-parc">Operacionalizado em parte</span></p></div>
       </div>
     </div>
   </section>
@@ -776,7 +776,7 @@
       <h4>Reserva de vaga (cota) ≠ Cadastro de reserva</h4>
       <div class="par">
         <div><strong>Reserva de vaga</strong><p>Parte das vagas imediatas separada para uma lista. Tem linha no quadro, entra na apuração e na convocação.</p></div>
-        <div><strong>Cadastro de reserva</strong><p>O que o Edital declara oferecer <em>além</em> das vagas (“limitado a 20”). É publicado e mostrado; desde a 097, autoriza a vaga acrescida depois da publicação, que a ocupação soma e a convocação chama. O limite declarado continua sem execução. <span class="selo selo-parc">Operacionalizado em parte</span></p></div>
+        <div><strong>Cadastro de reserva</strong><p>O que o Edital declara oferecer <em>além</em> das vagas (“limitado a 20”). É publicado e mostrado; desde a 097, autoriza a vaga acrescida depois da publicação, que a ocupação soma e a convocação chama; com cotas, desde a 184, cada vaga vai à lista que a sequência de convocação indica. O limite declarado continua sem execução. <span class="selo selo-parc">Operacionalizado em parte</span></p></div>
       </div>
       <p class="par-rodape">Quem de fato segue na lista além das vagas é decidido pelos <strong>suplentes</strong> da regra de corte do marco — que é outra coisa (veja abaixo). <a href="#cadastro-de-reserva">Mais →</a></p>
     </div>
@@ -1661,8 +1661,9 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <tbody>
         <tr><td>Quantas ofertas separadas</td><td>Um <a href="#perfis">Perfil de Vaga</a> por disputa; sem limite</td><td>Passo <em>Perfis de Vaga</em></td><td>Curso, campus, turno e polo <strong>não</strong> são eixos: vão no código, denominação e “Localidade”. <span class="selo selo-impl">Implementado</span></td></tr>
         <tr><td>Descrever a oferta</td><td>Denominação, localidade, descrição, requisitos (um por linha), atribuições, carga horária, remuneração</td><td>Cartão do Perfil</td><td>Atribuições, carga e remuneração servem a Editais de bolsista/tutor. Desde a 119, a carga horária publicada também entra no <a href="#kit-de-divulgacao">Kit de divulgação</a>.</td></tr>
-        <tr><td>Quantas vagas</td><td>Vagas imediatas ≥ 0</td><td>Cartão do Perfil</td><td>Zero é legítimo: com cadastro de reserva, o documento imprime <code>CR</code> (096), e o Perfil convoca pela vaga acrescida depois da publicação, só na ampla sem Modalidade (097).</td></tr>
+        <tr><td>Quantas vagas</td><td>Vagas imediatas ≥ 0</td><td>Cartão do Perfil</td><td>Zero é legítimo: com cadastro de reserva, o documento imprime <code>CR</code> (096), e o Perfil convoca pela vaga acrescida depois da publicação: na ampla, sem Modalidade (097); com Modalidade, pela sequência de convocação (184).</td></tr>
         <tr><td>Cadastro de reserva</td><td>Não há · limitado · ilimitado</td><td>Fieldset “Cadastro Reserva”</td><td>Publicado; o número do limitado vem do corte do marco que convoca (162), e a espécie autoriza a vaga acrescida. <span class="selo selo-parc">Parcial</span> <a href="#cadastro-de-reserva">Mais</a></td></tr>
+        <tr><td>Repartir entre as listas as vagas que surgirem</td><td>Uma posição por linha, com o código da Modalidade (<code>AMPLA</code> é a ampla), e o que acontece depois da última</td><td>Cartão do Perfil, <span class="rotulo-ui">Sequência de convocação das vagas que surgirem depois da publicação (opcional)</span></td><td>Só com cadastro de reserva e linha de Modalidade; publicada, impressa por extenso e não retificável (184). <a href="#sequencia-de-convocacao">Mais</a></td></tr>
         <tr><td>Criar muitos Perfis parecidos</td><td>Duplicar este Perfil (pede Código e Localidade)</td><td>Cartão do Perfil</td><td>Só antes de publicar. <a href="#duplicar-perfil">O que copia</a></td></tr>
       </tbody>
     </table></div>
@@ -1816,7 +1817,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>a mesma cota em todos os Perfis</td><td class="centro"><span class="m m-sim">✓</span></td><td>“Aplicar aos demais Perfis (N)”</td><td>Cópia, não catálogo único.</td></tr>
         <tr><td>devolver vaga de cota para a ampla</td><td class="centro"><span class="m m-sim">✓</span></td><td>Reversão</td><td>Na apuração da cota.</td></tr>
         <tr><td>limitar o cadastro de reserva a N</td><td class="centro"><span class="m m-sim">✓</span></td><td>Cadastro Reserva limitado + N suplentes no corte, sem continuação</td><td>O número é o do corte, por lista (162).</td></tr>
-        <tr><td>convocar do cadastro de reserva sem vaga imediata</td><td class="centro"><span class="m m-parc">◐</span></td><td>Vaga acrescida, na ocupação</td><td>Só na ampla de Perfil sem linha de Modalidade e sem reversão (097). Com cotas, fora do sistema.</td></tr>
+        <tr><td>convocar do cadastro de reserva sem vaga imediata</td><td class="centro"><span class="m m-parc">◐</span></td><td>Vaga acrescida, na ocupação</td><td>Na ampla de Perfil sem linha de Modalidade e sem reversão (097); com cotas, no Perfil, pela <a href="#sequencia-de-convocacao">sequência de convocação</a> transcrita ou publicada (184). Recusado quando faria titular de uma lista quem já tem chamada noutra (D-007, pendente).</td></tr>
         <tr><td>várias Etapas, com eliminação entre elas</td><td class="centro"><span class="m m-sim">✓</span></td><td>Etapas</td><td>Eliminado sai das seguintes automaticamente.</td></tr>
         <tr><td>só os N primeiros seguirem para a Etapa seguinte</td><td class="centro"><span class="m m-sim">✓</span></td><td>Corte que governa a Etapa</td><td>O corte é um ato emitido.</td></tr>
         <tr><td>dupla avaliação por inscrição</td><td class="centro"><span class="m m-parc">◐</span></td><td>Avaliações por inscrição</td><td>A decisória delibera pela regra do Edital (165); a pontuada distribui, mas não consolida.</td></tr>
@@ -2133,7 +2134,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <tr><th>Quando faz sentido</th><td>O Edital promete chamar, além das vagas, até N classificados.</td></tr>
       <tr><th>O que configurar</th><td>No marco que convoca: “Suplentes” = N e “Faixa seguinte” <em>Não admite</em>. No Perfil: “Cadastro reserva limitado”, sem número — o documento, o portal e a Revisão dizem “até N”, lido do corte (162). Para chamar sem limite: “Cadastro reserva ilimitado” com a faixa seguinte admitida.</td></tr>
       <tr><th>Decisões</th><td>N, ou se o cadastro é sem limite — a espécie e a continuação andam juntas, e a Revisão recusa o par incoerente.</td></tr>
-      <tr><th>Limites</th><td>O número vale por lista de concorrência: com cotas, o documento diz “em cada lista” ou o número de cada uma. Um Perfil <strong>só</strong> de cadastro de reserva (0 vagas imediatas) classifica e publica, e convoca pela <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação se o quadro tiver só a linha geral; com linha de Modalidade, a Revisão avisa que a convocação será feita fora do sistema (097). <a href="#cadastro-de-reserva">Mais</a></td></tr>
+      <tr><th>Limites</th><td>O número vale por lista de concorrência: com cotas, o documento diz “em cada lista” ou o número de cada uma. Um Perfil <strong>só</strong> de cadastro de reserva (0 vagas imediatas) classifica e publica, e convoca pela <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação: com só a linha geral, na ampla (097); com linha de Modalidade, pela <a href="#sequencia-de-convocacao">sequência de convocação</a>, e a Revisão avisa quando o Perfil não a declara (184). <a href="#cadastro-de-reserva">Mais</a></td></tr>
     </tbody></table></div>
 
     <h3 id="r-polos">Receita 8 — Muitos Perfis (vários polos)</h3>
@@ -5980,6 +5981,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tr><td><span class="rotulo-ui">Cadastro Reserva</span></td><td>Não há / limitado / ilimitado</td><td>O número do limitado vem do corte do marco que convoca (162); a espécie autoriza a vaga acrescida na ocupação (097). Ver <a href="#cadastro-de-reserva">cadastro de reserva</a></td><td>espécie <span class="m m-nao">—</span> · número pelo corte</td></tr>
         <tr><td><span class="rotulo-ui">Qual delas é a ampla concorrência</span></td><td>Aponta a Modalidade que é a ampla</td><td>Recortes, quadro, corte, ocupação, inscrição</td><td><span class="m m-sim">✓</span></td></tr>
         <tr><td><span class="rotulo-ui">Reverter vaga reservada não preenchida para a ampla concorrência</span></td><td>Espécie da reversão</td><td><a href="#ocupacao">Ocupação</a></td><td><span class="m m-sim">✓</span>, e pode nascer</td></tr>
+        <tr><td><span class="rotulo-ui">Sequência de convocação das vagas que surgirem depois da publicação</span> e <span class="rotulo-ui">Depois da última posição</span></td><td>As posições, na ordem, e a regra de fim (recomeça da primeira ou encerra)</td><td><a href="#sequencia-de-convocacao">Ocupação</a> (o acréscimo no Perfil), Revisão, PDF</td><td><span class="m m-nao">—</span> (fora da 184)</td></tr>
         <tr><td><span class="rotulo-ui">Como a convocação é comunicada</span></td><td>Por publicação ou por mensagem individual</td><td><a href="#convocacao">Convocação</a>; sem ela, Perfil que corta não publica</td><td><span class="m m-sim">✓</span></td></tr>
         <tr><td><span class="rotulo-ui">Fatos exigidos do candidato</span></td><td>Data ou inteiro que a inscrição pergunta</td><td><a href="#desempate">Critérios de desempate</a></td><td>rótulo <span class="m m-sim">✓</span> · código e tipo <span class="m m-nao">—</span></td></tr>
       </tbody>
@@ -6403,21 +6405,22 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           onde vem o número e, com o corte já salvo, qual é. O corte se declara na etapa Classificação.</dd>
         <dt>O que posso fazer</dt><dd>Declarar e publicar. Mudar o número retificando o alvo ou os
           suplentes do corte. Com o cadastro publicado, chamar além das vagas pela
-          <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, na ocupação (097).</dd>
+          <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, na ocupação (097); no Perfil que
+          reparte vagas entre Modalidades, pela <a href="#sequencia-de-convocacao">sequência de convocação</a> (184).</dd>
         <dt>O que não posso</dt><dd>Digitar o número: a gravação recusa, <em>“O número do cadastro de
           reserva limitado não se digita: ele vem do corte do marco que convoca deste Perfil.”</em>
           Publicar o limitado com continuação, o ilimitado sem ela, o limitado sem corte no marco que
           convoca, o que não alcança ninguém além das vagas, ou com dois marcos que convocam e dão números
           diferentes. Retificar a espécie (“trocá-la depois não corrige um erro de redação, oferece outra
-          coisa”). Acrescentar vaga num Perfil que reparte vagas entre Modalidades: a convocação desse
-          Perfil é feita fora do sistema (097).</dd>
+          coisa”). Acrescentar vaga num Perfil que reparte vagas entre Modalidades sem sequência de
+          convocação: o sistema não escolhe a lista (184). Retificar a sequência publicada (fora da 184).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#corte">Corte</a> (os suplentes do marco que convoca
           <strong>são</strong> o cadastro) · <a href="#convocacao">Convocação</a> ·
           <a href="#g-cadastro-de-reserva">Glossário</a></dd>
         <dt>Na interface</dt><dd>Etapa Perfis (a nota da opção limitada e o resumo da tabela da etapa);
           Revisão (linha <span class="rotulo-ui">Cadastro Reserva</span>, recusas e advertências); Retificação
           (a linha derivada <span class="rotulo-ui">Cadastro de reserva</span> na conferência);
-          PDF (a frase e a coluna “Cadastro reserva”; o Perfil só de cadastro de reserva sai com <code>CR</code> no lugar das vagas e a nota <em>“CR: cadastro de reserva.”</em>, 096, e não imprime quadro nem reversão, 067); portal, que não diz o zero (096), inclusive no acompanhamento de quem aguarda chamada, como fato do Edital (063); relatório do Edital; visão institucional; assistente de dúvidas; ocupação, com o formulário da vaga acrescida (097).</dd>
+          PDF (a frase e a coluna “Cadastro reserva”; o Perfil só de cadastro de reserva sai com <code>CR</code> no lugar das vagas e a nota <em>“CR: cadastro de reserva.”</em>, 096, e não imprime quadro nem reversão, 067); portal, que não diz o zero (096), inclusive no acompanhamento de quem aguarda chamada, como fato do Edital (063); relatório do Edital; visão institucional; assistente de dúvidas; ocupação, com o formulário da vaga acrescida (097) e a sequência de convocação (184); a etapa Perfis, a Revisão e o PDF dizem a sequência publicada (184).</dd>
         <dt>Evidência técnica</dt><dd><code>editais/domain/cadastro_de_reserva.py</code> (<code>do_perfil</code>,
           <code>incoerencias</code>) · <code>PerfilVaga.reserve_type</code>/<code>reserve_limit</code> (a
           <code>editais/0028</code> admite o limitado sem número) · <code>editais/domain/perfis.py</code>
@@ -6451,10 +6454,10 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <thead><tr><th>Lugar</th><th>Lê o cadastro reserva?</th><th>Efeito</th></tr></thead>
       <tbody>
         <tr><td>Gravação do rascunho</td><td><span class="m m-sim">✓</span></td><td>Recusa número no limitado, e no “não há” e no ilimitado, como antes. O rascunho salvo antes da 162 guarda o número que tinha, e a Revisão diz o digitado e o derivado quando diferem</td></tr>
-        <tr><td>Revisão / publicação</td><td><span class="m m-sim">✓</span></td><td>As recusas da espécie contra o corte (acima); e as duas advertências do Perfil com 0 vaga imediata: <em>“…a convocação depende de vagas acrescidas depois da publicação, registradas na ocupação.”</em>, com quantos a faixa pode alcançar, e, se ele reparte vagas entre Modalidades, que <em>“a convocação deste Perfil será feita fora do sistema”</em> (097)</td></tr>
+        <tr><td>Revisão / publicação</td><td><span class="m m-sim">✓</span></td><td>As recusas da espécie contra o corte (acima); e as duas advertências do Perfil com 0 vaga imediata: <em>“…a convocação depende de vagas acrescidas depois da publicação, registradas na ocupação.”</em>, com quantos a faixa pode alcançar, e, se ele reparte vagas entre Modalidades e não declara a sequência de convocação, que <em>“As vagas que surgirem depois da publicação só serão destinadas às listas pela sequência de convocação: declare-a neste Perfil, para que o Edital a publique, ou ela terá de ser transcrita na ocupação, com o item de onde vem.”</em> (184; até a 184, dizia que a convocação seria feita fora do sistema)</td></tr>
         <tr><td>Retificação</td><td><span class="m m-sim">✓</span></td><td>O número muda com o alvo e os suplentes, e a conferência mostra o antes e o depois. Recusa o zero, a divergência entre marcos e o corte que nasce com continuação num limitado</td></tr>
         <tr><td>PDF, portal, Revisão, relatório, visão institucional, tabela da etapa, assistente</td><td><span class="m m-sim">✓</span></td><td>O mesmo número, por uma regra só. Sem vaga imediata, o documento imprime <code>CR</code> com nota, e o portal não diz o zero (096)</td></tr>
-        <tr><td><a href="#ocupacao">Ocupação</a>, <a href="#convocacao">convocação</a></td><td><span class="m m-parc">◐</span></td><td>A espécie: com cadastro limitado ou ilimitado, a ocupação aceita a <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, e a convocação a chama (097). O alcance é o do corte, que é o número do cadastro</td></tr>
+        <tr><td><a href="#ocupacao">Ocupação</a>, <a href="#convocacao">convocação</a></td><td><span class="m m-parc">◐</span></td><td>A espécie: com cadastro limitado ou ilimitado, a ocupação aceita a <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, e a convocação a chama (097); com cotas, pela <a href="#sequencia-de-convocacao">sequência de convocação</a> (184). O alcance é o do corte, que é o número do cadastro</td></tr>
         <tr><td><a href="#classificacao">Classificação</a>, <a href="#corte">corte</a>, <a href="#sorteio">sorteio</a></td><td><span class="m m-nao">—</span></td><td>Nenhum motor mudou: é o corte que executa, e o número do cadastro é lido dele</td></tr>
       </tbody>
     </table></div>
@@ -6467,8 +6470,11 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         número: a convocação alcança quem o corte alcança — …”</em>.</p>
     </div>
     <div class="aviso aviso-risco"><span class="titulo">Por que <span class="selo selo-parc">Parcial</span></span>
-      <p>O número é executado, mas a convocação do cadastro de reserva sem vaga imediata só existe na ampla
-        de Perfil sem linha de Modalidade e sem reversão (097); com cotas, ela é feita fora do sistema. O
+      <p>O número é executado, e a convocação do cadastro de reserva sem vaga imediata existe na ampla
+        de Perfil sem linha de Modalidade e sem reversão (097) e, com cotas, pela sequência de convocação
+        (184) — mas a 184 recusa o acréscimo que faria titular de uma lista quem já tem chamada noutra, e
+        não executa a passagem à posição seguinte por falta de candidato, enquanto a D-007 e a D-009
+        estiverem pendentes; e a sequência publicada não se retifica. O
         suplente por multiplicador das vagas (<em>“até o triplo do número de vagas”</em>, 46/2026), a
         validade e a prorrogação do Edital não são modelados.</p>
     </div>
@@ -9091,7 +9097,7 @@ FILA        = chamáveis
     <ul>
       <li><em>“Este Edital não publicou quadro de vagas para este recorte…”</em>, com o caminho da Retificação;</li>
       <li><em>“Ocupação ainda não apurada.”</em>, só com as publicadas, e o botão <span class="rotulo-ui">Apurar a ocupação deste recorte</span>;</li>
-      <li><em>“Esta apuração está obsoleta.”</em>, com as causas (ordem sucedida, corte obsoleto, quadro retificado, movimento de vaga, efeito de convocação, vaga acrescida ou desfeita) e <span class="rotulo-ui">Motivo da nova apuração</span> + <span class="rotulo-ui">Emitir nova apuração</span>;</li>
+      <li><em>“Esta apuração está obsoleta.”</em>, com as causas (ordem sucedida, corte obsoleto, quadro retificado, movimento de vaga, efeito de convocação, vaga acrescida ou desfeita — e, na lista reservada, o efeito ou a vaga acrescida na ampla, desde a 184) e <span class="rotulo-ui">Motivo da nova apuração</span> + <span class="rotulo-ui">Emitir nova apuração</span>;</li>
       <li>os quatro números, com <span class="rotulo-ui">Ver o histórico deste recorte</span> e <span class="rotulo-ui">Abrir a convocação deste recorte</span>;</li>
       <li><span class="rotulo-ui">Não se aplica</span>, para a lista que nenhuma inscrição enviada declarou, sem ação (126);</li>
       <li>no marco intermediário, o aviso com a frase da recusa e o caminho para a ocupação do marco que lê a Etapa, sem formulário (133, <a href="#marco-intermediario">ver</a>).</li>
@@ -9150,8 +9156,9 @@ FILA        = chamáveis
     <ul>
       <li><strong>Só com cadastro de reserva publicado</strong>, limitado ou ilimitado, e só na ampla de
         Perfil cujo quadro tem só a linha geral e que não declara reversão. Sem cadastro, a tela diz que
-        <em>“não há norma que autorize chamar além das vagas publicadas”</em>; com linha de Modalidade, diz
-        que essa repartição está fora do acréscimo.</li>
+        <em>“não há norma que autorize chamar além das vagas publicadas”</em>. Com linha de Modalidade,
+        o bloco da ampla não oferece o formulário: desde a 184, a vaga é registrada no Perfil e vai à lista
+        que a <a href="#sequencia-de-convocacao">sequência de convocação</a> indica (abaixo).</li>
       <li><strong>Não é publicado.</strong> Não gera documento, versão, Publicação nem aviso. Origem e
         fundamento não saem da gestão, o portal continua dizendo as vagas publicadas, e o convocado vê a
         convocação como qualquer outra.</li>
@@ -9160,7 +9167,8 @@ FILA        = chamáveis
         sem novo acréscimo.</li>
       <li><strong>Desfazer é outro ato</strong>, com motivo (<span class="rotulo-ui">Vagas a desfazer</span>,
         <span class="rotulo-ui">Conferir o desfazimento</span>), recusado se deixar sem vaga quem já tem
-        chamada em aberto ou atendida. Os dois atos ficam, numa tabela append-only.</li>
+        chamada em aberto ou atendida. Os dois atos ficam, numa tabela append-only. A vaga acrescida pela
+        sequência não se desfaz por aqui: desfaz-se pelo acréscimo do Perfil, que devolve as posições.</li>
     </ul>
     <p class="miudo">
       Os atos aparecem em <span class="rotulo-ui">Vagas acrescidas depois da publicação</span>, na mesma tela.
@@ -9175,6 +9183,168 @@ FILA        = chamáveis
         <li>O histórico não traduz a causa “efeito de convocação”, deixando um item de lista vazio.</li>
       </ul>
     </div>
+
+    <h3 id="sequencia-de-convocacao">A vaga acrescida em Perfil com modalidades: a sequência de convocação (184) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Spec 184, mergeada em 11/12/2026 (#596, merge <code>1854b42b</code>), com os incrementos A (a sequência transcrita) e B (a sequência publicada). Fora da entrega: a Retificação da sequência publicada e o que depende da D-007.</p>
+    <p>
+      Num Edital de cadastro de reserva com cotas, a vaga que surge depois da publicação precisa ir a uma
+      lista, e escolher a lista é decidir a ordem de chamada entre modalidades. Por isso a 097 recusava o
+      Perfil com linha de Modalidade. O caso que trouxe a spec foi o 98/2026: zero vagas publicadas, quatro
+      listas (ampla, PcD, PPIQ e PTT) e vagas surgidas depois que não havia como convocar.
+      Desde a 184, a regra vem do Edital, como <strong>sequência de convocação</strong>: uma lista ordenada
+      de posições, cada uma nomeando uma linha do quadro (<em>“1ª AC, 2ª PcD, 3ª PPIQ…”</em>, como escreve o
+      140/2025), e uma regra de fim, que <span class="rotulo-ui">Recomeça da primeira</span> ou
+      <span class="rotulo-ui">Encerra</span>. <strong>O sistema não a infere</strong>, nem de percentual, nem
+      de arredondamento, nem de lei, e não propõe sequência padrão. Sem ela, o acréscimo num Perfil com
+      modalidades é recusado sem que nenhuma lista seja escolhida.
+    </p>
+    <p>A sequência tem duas origens, e o Perfil usa uma só:</p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Origem</th><th>Quando</th><th>Como entra</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Transcrita pela comissão</strong> (incremento A)</td><td>Edital já publicado sem a sequência estruturada, mas que a escreve no texto, como o 98/2026</td><td>Na <span class="rotulo-ui">Ocupação de vagas</span>, o bloco <span class="rotulo-ui">Sequência de convocação</span> diz que ela falta e oferece <span class="rotulo-ui">Transcrever a sequência do Edital</span>. A tela pede <span class="rotulo-ui">Uma posição por linha, como o Edital a escreve</span> (os códigos das Modalidades do Perfil; <code>AMPLA</code> ou <code>AC</code> para a ampla; o <em>“1ª”</em> antes do código é aceito e ignorado), <span class="rotulo-ui">Depois da última posição</span>, <span class="rotulo-ui">Item do Edital de onde a sequência vem</span> (obrigatório), a <span class="rotulo-ui">Volta à ampla que o texto declara (opcional)</span>, quando o Perfil publicado não declara a reversão, e a caixa <span class="rotulo-ui">Este Perfil já convocou alguém fora do sistema</span>. <span class="rotulo-ui">Conferir a sequência</span> mostra as posições por extenso, e <span class="rotulo-ui">Registrar a sequência de N posições</span> grava. É ato de execução, e não muda o Edital: não há Publicação, versão, documento nem aviso</td></tr>
+          <tr><td><strong>Publicada no Edital</strong> (incremento B)</td><td>Edital novo, elaborado com ela</td><td>Na etapa <span class="rotulo-ui">Perfis</span>, o cartão do Perfil tem <span class="rotulo-ui">Sequência de convocação das vagas que surgirem depois da publicação (opcional)</span>, uma posição por linha com o código da Modalidade, e <span class="rotulo-ui">Depois da última posição</span>. A Revisão a mostra por extenso; o documento a imprime fora do quadro, porque o Perfil só de reserva não imprime quadro (067): <em>“As vagas que surgirem depois da publicação deste Edital serão destinadas às listas de concorrência nesta sequência: 1ª, ampla concorrência; 2ª, …; depois da 5ª, a sequência recomeça da 1ª.”</em> Publicada, é a que a ocupação usa: o bloco diz que <em>“é a que vale, e não se transcreve outra”</em>, e não oferece transcrever nem substituir</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>A transcrição recusa</strong> a linha que não nomeia linha do quadro do Perfil (<em>“A linha N («código») não nomeia nenhuma linha do quadro de vagas deste Perfil…”</em>, com os códigos aceitos), a sequência vazia, a falta da regra de fim e a do item do Edital, o Perfil sem cadastro de reserva e o Perfil só com a linha geral, que continua na 097. Se o Edital separa subgrupos que o quadro não tem, como os de PPIQ do 140/2025, a sequência não se transcreve: o quadro precisa da linha, por Retificação, ou a instituição decide como ler a tabela.</li>
+      <li><strong>Não se edita, substitui-se.</strong> <span class="rotulo-ui">Substituir a sequência</span> pede <span class="rotulo-ui">Por que a sequência está sendo substituída</span>, e é recusada se mudar a lista de uma posição já consumida. As duas ficam, numa tabela append-only.</li>
+      <li><strong>Na Revisão do Edital novo</strong>, a publicação é recusada por posição que não nomeia linha do quadro, sequência vazia, falta da regra de fim, ou sequência em Perfil sem cadastro de reserva ou sem linha de Modalidade. O Perfil de reserva com Modalidade que não declara sequência é só advertido: as vagas futuras dependerão da sequência transcrita. No Perfil só de reserva, a advertência da 097 mudou: ela já não diz que a convocação será feita fora do sistema, e manda declarar a sequência ou transcrevê-la na ocupação. Editais publicados antes não são reavaliados.</li>
+      <li><strong>Na ocupação</strong>, as posições aparecem em ordem, cada consumida com o acréscimo que a consumiu, e a próxima livre marcada. A tela nunca mostra porcentagem. Na página pública, no portal e no documento de Edital publicado antes da 184 nada muda: a transcrita fica só na gestão.</li>
+    </ul>
+
+    <h3 id="acrescimo-no-perfil">Acrescentar vagas ao Perfil: cada vaga vai à posição seguinte (184)</h3>
+    <p>
+      Com a sequência vigente, o bloco tem <span class="rotulo-ui">Acrescentar vagas ao Perfil</span>, com
+      <span class="rotulo-ui">Vagas que surgiram</span>, <span class="rotulo-ui">De onde as vagas vieram</span>,
+      <span class="rotulo-ui">Por que elas existem</span> e <span class="rotulo-ui">Processo administrativo
+      (opcional)</span>, e <span class="rotulo-ui">Conferir o acréscimo</span>. A conferência fala de uma vaga
+      por linha: <em>“1ª posição da sequência → Ampla concorrência: ‹nome›”</em>. Mostra também as listas que
+      o ato muda, com as efetivas depois, e diz que as apurações seguintes serão emitidas pelo ato, a ampla
+      primeiro. <span class="rotulo-ui">Acrescentar N vagas</span> grava uma vaga acrescida da 097 em cada lista
+      destinada e emite as apurações seguintes. Se uma delas já estava obsoleta por outra causa, o ato não a
+      emite, e a tela diz qual falta.
+    </p>
+    <ul>
+      <li><strong>O consumo é cumulativo.</strong> Cada acréscimo consome as posições livres de menor número,
+        e uma vaga hoje e quatro amanhã dão o mesmo que cinco de uma vez. Com <em>ampla, PcD, ampla, PPIQ,
+        ampla</em>, cinco vagas dão ampla 3, PcD 1, PPIQ 1 e PTT 0. Encerrada a sequência, o acréscimo que
+        passaria da última posição é recusado e diz quantas restam.</li>
+      <li><strong>A conta é a de sempre.</strong> A apuração lê a vaga destinada como lê a vaga acrescida da 097,
+        e a 184 só acrescentou a destinação. A concorrência concomitante passou a contar as vagas acrescidas da
+        ampla, e a cotista que um acréscimo faz titular da ampla sai da conta da reservada, que chama a seguinte.
+        A conferência diz quando uma lista só muda por isso.</li>
+      <li><strong>A vaga devolvida não é vaga nova.</strong> Um não atendimento ou uma desistência devolvem a vaga
+        à mesma lista, e o seguinte dela é chamado, sem consumir posição. A reversão também não consome nem
+        devolve posição: a declarada no Perfil, ou a volta à ampla transcrita junto com a sequência, cede a vaga
+        pela apuração da lista, como faria com uma vaga publicada.</li>
+      <li><strong>As recusas antes de gravar:</strong> Perfil com Modalidade e sem sequência; lista destinada sem
+        ordem vigente ou sem linha no quadro vigente; a lista que a sequência nomeia e que uma Retificação do
+        quadro tirou; a história de fora do sistema ainda não registrada (<a href="#chamada-externa">abaixo</a>);
+        e a prévia vencida, porque a sequência, as posições ou as apurações mudaram desde a conferência. A
+        confirmação repetida não consome posição duas vezes.</li>
+      <li><strong>Desfazer devolve as posições.</strong> Na lista <span class="rotulo-ui">Vagas acrescidas no
+        Perfil</span>, cada acréscimo tem <span class="rotulo-ui">Vagas a desfazer</span> e
+        <span class="rotulo-ui">Conferir o desfazimento</span>. A conferência diz as posições que voltam, que
+        o acréscimo seguinte consome antes de avançar, e pede <span class="rotulo-ui">Motivo do
+        desfazimento</span>. As posições do acréscimo citado voltam da última para a primeira, decisão do
+        usuário (D-005 da 184). Desfazer um acréscimo do meio deixa o mesmo total com outra repartição, até o
+        acréscimo seguinte as consumir. O desfazimento é recusado se deixar sem vaga quem já foi chamado, e
+        diz em que lista registrar o desfecho antes.</li>
+    </ul>
+    <p class="miudo">
+      Quem pratica é quem pratica o acréscimo da 097, na gestão da comissão do Processo, sem autoridade nova.
+      Os atos vão à trilha com as posições, as listas e as apurações. O Perfil só com a linha geral segue
+      exatamente a 097.
+    </p>
+
+    <h3 id="chamada-externa">A chamada feita fora do sistema, antes da sequência (184)</h3>
+    <p>
+      O Perfil pode ter convocado fora do GPS antes de a sequência existir nele. Para que o primeiro
+      acréscimo não recomece do início sem saber quem já foi chamado, a comissão declara isso ao transcrever
+      a sequência e leva a história ao sistema <strong>pelos atos que já existem</strong>, na ordem real
+      (decisão do usuário, D-008 da 184). Até a história ser dada por registrada, o acréscimo novo é
+      recusado. Os acréscimos daquele período pedem <span class="rotulo-ui">Quando surgiram, fora do
+      sistema</span>.
+    </p>
+    <ul>
+      <li><span class="rotulo-ui">Registrar uma chamada feita fora do sistema</span> leva a uma tela própria:
+        <span class="rotulo-ui">Lista</span>, <span class="rotulo-ui">Quem foi chamado</span>,
+        <span class="rotulo-ui">Data e hora do ato ou da publicação original</span>,
+        <span class="rotulo-ui">Documento que comprova a chamada</span>, <span class="rotulo-ui">Fundamento da
+        convocação</span> e <span class="rotulo-ui">Vencimento do prazo (opcional)</span>. Quem já tem chamada
+        no Perfil não aparece na lista de pessoas.</li>
+      <li>A conferência separa a data original da data do registro, e diz que <em>“O prazo desta chamada corre
+        da data original, e não do registro”</em> e que nada será enviado à pessoa.
+        <span class="rotulo-ui">Registrar a chamada de ‹nome›</span> passa pelas verificações da convocação de
+        hoje (ordem, apuração, déficit, idempotência) e grava, na mesma transação, um registro append-only da data
+        original e do documento.</li>
+      <li>É recusada a chamada com data futura, anterior à publicação do Edital, sem documento, com vencimento
+        antes do ato, ou de quem já tem chamada pendente ou atendida noutra lista do Perfil.</li>
+      <li><span class="rotulo-ui">Dar a história por registrada</span> pede <span class="rotulo-ui">O que foi
+        conferido para dar a história por completa</span>. Daí em diante os acréscimos são novos, e o que
+        levar data de fato anterior é recusado.</li>
+    </ul>
+
+    <h3 id="sequencia-pendente">O que a 184 recusa enquanto a instituição não decide, e o que ficou fora</h3>
+    <div class="aviso aviso-lacuna"><span class="titulo">Duas decisões institucionais pendentes</span>
+      <ul>
+        <li><strong>D-007: quem já foi chamado e depois alcança a ampla.</strong> Um acréscimo pode fazer titular
+          da ampla a cotista que já tem chamada pendente, ou ocupação confirmada, na PPIQ. Os Editais da família
+          lidos (140/2025, 173/2025, 89/2026) dizem que ela concorre nas duas listas, e não dizem o que prevalece.
+          O usuário recusou as duas saídas automáticas, manter a primeira chamada por critério do sistema e
+          migrar a pessoa pela conta, e mandou seguir a regra do Edital e da norma. Até que ela seja declarada,
+          a conferência diz <em>“Este ato não pode ser confirmado”</em>, nomeia cada pessoa (<em>“‹nome›:
+          passaria a titular de ‹lista›, e tem chamada pendente em ‹lista›”</em>) e não tem botão. Vale também
+          para o desfazimento que produziria o caso. A regra de prevalência e o reenquadramento na ampla
+          (FR-8615, FR-8633) não existem.</li>
+        <li><strong>D-009, item 3: a posição saltada por falta de candidato.</strong> A resposta institucional
+          sobre a ordem de convocação diz que, sem candidato na lista da vez, <em>“segue o próximo da
+          tabela”</em>. Falta decidir se a posição saltada fica consumida ou volta a ser a próxima livre. Até lá
+          o sistema não avança: sem reversão declarada, a vaga fica faltando na lista, e a conferência diz que
+          <em>“A passagem à posição seguinte da sequência depende de decisão institucional ainda não
+          tomada.”</em></li>
+      </ul>
+      <p>As perguntas que destravam as duas, com as alternativas e as consequências, estão no roteiro de
+        homologação da spec (<code>specs/184-vaga-acrescida-com-modalidades/homologacao.md</code>). <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <div class="aviso aviso-risco"><span class="titulo">A sequência publicada não se retifica</span>
+      <p>
+        A FR-8631 ficou fora da entrega. A Retificação não acrescenta, não altera e não remove a sequência
+        publicada: o contrato de mutabilidade a declara não retificável, <em>“a tela da Retificação ainda não
+        tem o campo da lista de posições, e a posição já consumida por uma vaga não pode mudar de lista”</em>.
+        Uma sequência publicada com erro não tem saída. Se uma Retificação do quadro tirar a linha que ela
+        nomeia, a Revisão da Retificação adverte, sem recusar, e a ocupação deixa de destinar vaga àquela
+        posição. O Edital publicado sem sequência continua atendido pela transcrição.
+      </p>
+    </div>
+
+    <h3 id="desfecho-na-ampla">O desfecho na ampla torna obsoleta a apuração reservada (correção de 10/12)</h3>
+    <p>
+      A apuração de uma lista reservada tira da conta quem já ocupa pela ampla (a concorrência concomitante,
+      FR-252 da 016). Um desfecho na ampla, como um aceite ou uma desistência, muda quem ocupa pela ampla, e a
+      apuração reservada continuava vigente como se nada tivesse mudado. A revisão da 184 achou o defeito, que
+      era anterior a ela, e o <code>0352163e</code> o corrigiu na mesma branch. Agora a apuração reservada
+      guarda os efeitos da ampla que leu e fica obsoleta pelo que não leu, com a causa <em>“Um efeito
+      registrado na ampla concorrência depois desta apuração mudou quem ocupa pela ampla, e portanto quem
+      este recorte computa.”</em> O desfecho na ampla emite, no mesmo ato, a apuração seguinte de cada
+      reservada que só tem essa causa. A reservada com outra causa fica obsoleta, com a causa dita na
+      ocupação. A apuração anterior à correção, que não guardava esses efeitos, conta como posterior o efeito
+      registrado depois dela. Por isso o relatório do Edital (100) passou a contar, na trilha depois do
+      encerramento, também a apuração da reservada que o desfecho emitiu.
+    </p>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A sequência e as contas</dt><dd><code>ocupacao/domain/sequencia.py</code> (<code>proximas</code>, <code>consumidas</code>, <code>devolvidas</code>, <code>conflitos</code>) · <code>ocupacao/application/sequencia.py</code> (<code>transcrever_sequencia</code>, <code>sequencia_vigente</code>, <code>registrar_historia</code>)</dd>
+      <dt>O acréscimo do Perfil</dt><dd><code>ocupacao/application/acrescimo_do_perfil.py</code> (<code>previa_do_acrescimo_no_perfil</code>, <code>acrescentar_vagas_no_perfil</code>, <code>desfazer_lote</code>) · a concorrência concomitante em <code>ocupacao/application/selectors.py</code> (<code>acrescimos_da_ampla</code>, <code>ocupantes_da_ampla</code>) e <code>emissao.py</code></dd>
+      <dt>A chamada externa</dt><dd><code>convocacao/application/externa.py</code> · <code>RegistroDeChamadaExterna</code></dd>
+      <dt>A sequência publicada</dt><dd><code>PerfilVaga.sequencia_de_convocacao</code> (<code>editais/0034</code>) · <code>editais/domain/validation.py</code> (<code>_sequencia_de_convocacao</code>, <code>_reserva_com_linhas_reservadas</code>) · <code>editais/domain/mutabilidade.py</code> · <code>publicacoes/infrastructure/pdf.py</code> (<code>frase_da_sequencia_de_convocacao</code>) · <code>interface/revisao.py</code> (<code>frase_da_sequencia</code>)</dd>
+      <dt>O desfecho na ampla</dt><dd><code>convocacao/application/desfechar.py</code> (<code>apuracao_seguinte</code>, <code>_apuracoes_das_reservadas</code>) · <code>ocupacao/application/selectors.py</code> (<code>EFEITO_DA_AMPLA</code>)</dd>
+      <dt>Telas</dt><dd><code>interface/views_da_sequencia.py</code> · <code>_sequencia_do_perfil.html</code>, <code>ocupacao_sequencia.html</code>, <code>ocupacao_acrescimo_no_perfil.html</code>, <code>ocupacao_chamada_externa.html</code>, <code>_sequencia_resultado.html</code> · o cartão em <code>_perfil.html</code></dd>
+      <dt>Tabelas</dt><dd><code>ocupacao_sequenciadeconvocacao</code>, <code>ocupacao_historiaexternaregistrada</code> (<code>ocupacao/0006</code>) e <code>convocacao_registrodechamadaexterna</code> (<code>convocacao/0008</code>), append-only com gatilho e privilégio ausente; o provisionamento passou a 81</dd>
+      <dt>Especificação</dt><dd><code>specs/184-vaga-acrescida-com-modalidades/</code> (<code>spec.md</code>, <code>plan.md</code>, <code>research.md</code>, <code>rastreabilidade.md</code>, <code>homologacao.md</code>)</dd>
+    </dl></div></details>
 
     <h3 id="marco-intermediario">O marco intermediário não apura nem convoca, e a orientação não aponta o ato errado (133) <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -9289,7 +9459,8 @@ FILA        = chamáveis
       <dt>Efeitos das convocações</dt><dd><code>ocupacao/application/efeitos.py</code></dd>
       <dt>O déficit pede a faixa seguinte</dt><dd><code>ocupacao/application/causar_faixa.py</code></dd>
       <dt>A fila de chamada</dt><dd><code>convocacao/domain/fila.py</code></dd>
-      <dt>A vaga acrescida</dt><dd><code>ocupacao/application/acrescimo.py</code> · <code>ocupacao/domain/acrescimo.py</code> · tabela <code>ocupacao_acrescimodevagas</code>, com gatilho, da migration <code>ocupacao/0004_vaga_acrescida</code></dd>
+      <dt>A vaga acrescida</dt><dd><code>ocupacao/application/acrescimo.py</code> · <code>ocupacao/domain/acrescimo.py</code> · tabela <code>ocupacao_acrescimodevagas</code>, com gatilho, da migration <code>ocupacao/0004_vaga_acrescida</code>; desde a 184, com o lote, as posições e a data do fato (<code>ocupacao/0006</code>)</dd>
+      <dt>A sequência de convocação</dt><dd><code>ocupacao/domain/sequencia.py</code> · <code>ocupacao/application/sequencia.py</code> · <code>ocupacao/application/acrescimo_do_perfil.py</code> · <code>convocacao/application/externa.py</code> · ver <a href="#sequencia-de-convocacao">a sequência</a></dd>
     </dl></div></details>
 
     <h3 id="sucessora-espera-o-reabilitado">A ordem sucessora e o corte esperam a avaliação de quem o recurso reabilitou (141) <span class="selo selo-impl">Implementado</span></h3>
@@ -13142,7 +13313,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
 <tr><td>Abrir inscrição e documentos na Mesa; salvar e concluir avaliação</td><td class="centro"><span class="m m-nao">—</span> <small>404²</small></td><td class="centro"><span class="m m-nao">—</span> <small>404²</small></td><td class="centro"><span class="m m-sim">✓</span> <small>A+T</small></td><td class="centro"><span class="m m-nao">—</span> <small>404</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr class="grupo"><th colspan="10">Classificação, resultado e convocação</th></tr>
 <tr><td>Consultar ordenação, corte, ocupação, convocação, sorteio</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span> <small>consulta</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
-<tr><td>Emitir ordenação, emitir e continuar corte, apurar ocupação, acrescentar e desfazer vaga (097)</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
+<tr><td>Emitir ordenação, emitir e continuar corte, apurar ocupação, acrescentar e desfazer vaga (097); transcrever a sequência de convocação, acrescentar no Perfil, registrar a chamada feita fora do sistema (184)</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Convocar, registrar desfecho, comunicar, atestar</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Publicar as convocações no GPS (149 e 159; o Auditor lê)</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Conduzir o sorteio</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
@@ -13703,7 +13874,7 @@ admitido ──julgar (recurso:julgar)──▶ julgado: INDEFERIDO | CORRECAO_F
         <rect class="cx-z" x="480" y="30" width="390" height="150" rx="10"/>
         <text class="rt-t" x="500" y="56">2 · Privilégio ausente</text>
         <text class="rt-p" x="500" y="78">O papel de runtime tem SELECT e INSERT nas</text>
-        <text class="rt-p" x="500" y="96">78 tabelas append-only — e nada mais.</text>
+        <text class="rt-p" x="500" y="96">81 tabelas append-only — e nada mais.</text>
         <text class="rt-p" x="500" y="122">Recusa antes, mesmo que o gatilho seja removido.</text>
         <text class="rt-p" x="500" y="152">Quem migra é outro papel, e nenhuma das duas</text>
         <text class="rt-p" x="500" y="168">camadas depende de a aplicação se comportar.</text>
@@ -13724,7 +13895,7 @@ admitido ──julgar (recurso:julgar)──▶ julgado: INDEFERIDO | CORRECAO_F
       <p><strong>Exemplo:</strong> o valor que a inscrição congelou no envio (<code>ValorDeFato</code>) estava na lista e não tinha gatilho — uma camada só. Desde 26/09 tem gatilho e recusa no modelo.</p>
       <details><summary>Em detalhes</summary>
         <p>
-          Hoje são 109 gatilhos, em 40 migrations, sobre 87 tabelas (recontados em 10/12, por leitura das migrations, sobre a <code>main</code> em <code>9a0682a0</code>: os 100 de 15/11 e os nove da 182; eram 91 em 36 migrations sobre 73 tabelas em 13/11), com 78 append-only. A repartição que segue é a de quando eram 83 gatilhos sobre 67 tabelas, e não foi refeita: as 53 append-only (a posição na
+          Hoje são 112 gatilhos, em 42 migrations, sobre 90 tabelas (recontados em 11/12, por leitura das migrations, sobre a <code>main</code> em <code>1854b42b</code>: os 100 de 15/11, os nove da 182 e os três da 184; eram 91 em 36 migrations sobre 73 tabelas em 13/11), com 81 append-only. A repartição que segue é a de quando eram 83 gatilhos sobre 67 tabelas, e não foi refeita: as 53 append-only (a posição na
           ordem tem só o gatilho de coerência, e é protegida contra mutação pelo privilégio) e catorze
           que não são append-only mas travam o que ficou final ou não se exclui — o artefato de anexo
           congelado, a alteração normativa e a Retificação finais, o Requerimento de Matrícula enviado,
@@ -14032,8 +14203,9 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="parc"><td><a href="#cadastro-de-reserva">Declarar cadastro de reserva (não há / limitado / ilimitado)</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-parc">◐</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Sai no PDF e no portal; a espécie autoriza a vaga acrescida (097), e o limite não é lido.</td></tr>
 <tr data-marca="impl"><td><a href="#corte">Suplentes na faixa do corte</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>É o que decide quem é chamável além das vagas.</td></tr>
 <tr data-marca="impl"><td><a href="#ocupacao">Faixa seguinte quando a lista esgota</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só se o Edital admite continuação; o botão aparece mesmo quando não admite.</td></tr>
-<tr data-marca="parc"><td><a href="#vaga-acrescida">Convocar Perfil só de cadastro de reserva</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela vaga acrescida, só na ampla de Perfil sem Modalidade (097); com cotas, a Revisão avisa que é fora do sistema.</td></tr>
-<tr data-marca="impl"><td><a href="#vaga-acrescida">Acrescentar e desfazer vaga depois da publicação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ato append-only, com origem e fundamento, não publicado; emite a apuração seguinte (097).</td></tr>
+<tr data-marca="parc"><td><a href="#vaga-acrescida">Convocar Perfil só de cadastro de reserva</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela vaga acrescida: na ampla de Perfil sem Modalidade (097); com cotas, pela <a href="#sequencia-de-convocacao">sequência de convocação</a> (184), com as recusas da D-007 e da D-009 pendentes.</td></tr>
+<tr data-marca="impl"><td><a href="#vaga-acrescida">Acrescentar e desfazer vaga depois da publicação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ato append-only, com origem e fundamento, não publicado; emite a apuração seguinte (097). No Perfil com cotas, pela sequência de convocação, e o desfazimento devolve as posições (184).</td></tr>
+<tr data-marca="parc"><td><a href="#sequencia-de-convocacao">Sequência de convocação entre modalidades</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Transcrita pela comissão ou publicada no Edital; a chamada feita fora do sistema entra com a data original. A Retificação da sequência publicada ficou fora, e a D-007 e a D-009 esperam a instituição (184).</td></tr>
 <tr class="grupo-linha"><td colspan="6">Critérios e desempate</td></tr>
 <tr data-marca="impl"><td><a href="#desempate">Desempate por pontuação numa Etapa</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Inclusive Etapa que o marco não soma: ela só desempata (114).</td></tr>
 <tr data-marca="impl"><td><a href="#desempate">Desempate por fato declarado (maior/menor)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Fatos de data ou inteiro, por Perfil.</td></tr>
@@ -14869,6 +15041,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">“Sortear de novo” troca a semente; mudar a população a mantém.</dd>
   <dd class="rel"><a href="#g-semente">Semente</a> · <a href="#g-sorteio">Sorteio</a></dd>
   <dd class="mais"><a href="#previa-do-sorteio">Saiba mais →</a></dd>
+  <dt id="g-sequencia-de-convocacao" data-letra="S">Sequência de convocação</dt>
+  <dd class="def">A ordem, escrita no Edital, em que as vagas surgidas depois da publicação se repartem entre as listas de um Perfil com cadastro de reserva e cotas: posições que nomeiam linhas do quadro, e uma regra de fim (recomeça da primeira ou encerra). Publicada no Edital, ou transcrita pela comissão quando o Edital publicado não a estrutura. O sistema nunca a infere de percentuais.</dd>
+  <dd class="ex">“1ª ampla concorrência; 2ª PcD; 3ª ampla; 4ª PPIQ; 5ª ampla; depois da 5ª, recomeça da 1ª”: uma vaga hoje e quatro amanhã dão o mesmo que cinco de uma vez — ampla 3, PcD 1, PPIQ 1.</dd>
+  <dd class="rel"><a href="#g-vaga-acrescida">Vaga acrescida</a> · <a href="#g-cadastro-de-reserva">Cadastro de reserva</a></dd>
+  <dd class="mais"><a href="#sequencia-de-convocacao">Saiba mais →</a></dd>
   <dt id="g-situacao-da-inscricao" data-letra="S">Situação da inscrição</dt>
   <dd class="def">O que o acompanhamento diz primeiro ao candidato: um rótulo, o por quê e o que fazer, derivados a cada leitura e nunca gravados. Precedência fechada: o desfecho da convocação, Convocado, Eliminado, o passo de uma Etapa restrita (<em>Falta um passo seu</em>, <em>Aguardando a comissão</em>, <em>Aguardando o resultado</em>; 171), Aguardando chamada, Aguardando resultado definitivo, Não classificado, Inscrição enviada. Nenhuma afirma perda.</dd>
   <dd class="ex">“Aguardando chamada” — só depois de publicação definitiva, e antes de qualquer convocação.</dd>
@@ -14940,7 +15117,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-obsolescencia">Obsolescência</a></dd>
   <dd class="mais"><a href="#ato">Saiba mais →</a></dd>
   <dt id="g-vaga-acrescida" data-letra="V">Vaga acrescida</dt>
-  <dd class="def">Vaga que entra na ampla de um Perfil com cadastro de reserva depois da publicação, por fato de fora do Edital, registrada na ocupação com origem, fundamento e autor. Não é Retificação nem publicação; desfaz-se por outro ato, com motivo.</dd>
+  <dd class="def">Vaga que entra num Perfil com cadastro de reserva depois da publicação, por fato de fora do Edital, registrada na ocupação com origem, fundamento e autor. Sem linha de Modalidade, vai à ampla (097); com ela, à lista que a sequência de convocação indica (184). Não é Retificação nem publicação; desfaz-se por outro ato, com motivo.</dd>
   <dd class="ex">Uma matrícula não efetivada em outro Edital libera 1 vaga: as efetivas passam de 0 a 1, e o 1º do cadastro é convocado.</dd>
   <dd class="rel"><a href="#g-cadastro-de-reserva">Cadastro de reserva</a> · <a href="#g-ocupacao-numeros">Publicadas · efetivas · ocupadas</a></dd>
   <dd class="mais"><a href="#vaga-acrescida">Saiba mais →</a></dd>
@@ -14993,27 +15170,27 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       provedor do Ifes não foi integrado, e não há caminho de produção no ar.
     </p>
 
-    <h3>Os números de 10/12, contra os de 14/11</h3>
-    <p class="miudo">Cada número é o da <code>main</code> em <code>9a0682a0</code>, com as specs 163 a 183 já mergeadas. Entre parênteses, o que eram em 14/11, na <code>main</code> de <code>37ed0ad0</code>.</p>
+    <h3>Os números de 11/12, contra os de 14/11</h3>
+    <p class="miudo">Cada número é o da <code>main</code> em <code>1854b42b</code>, com as specs 163 a 184 já mergeadas. Entre parênteses, o que eram em 14/11, na <code>main</code> de <code>37ed0ad0</code>.</p>
     <div class="numeros">
-      <div><b>183</b><span>pastas de especificação (eram 163), até a 183 — as 133 e 134 em duas pastas cada; não há 173</span></div>
-      <div><b>78</b><span>tabelas append-only (eram 59: dez a mais, as da 165, da 166, da 170 e da 167, e nove da 182); a 172 a 176, a 180, a 181 e a 183 não acrescentaram nenhuma</span></div>
-      <div><b>109</b><span>gatilhos de banco, em 40 migrations, sobre 87 tabelas (eram 91, em 36, sobre 73); os nove da 182 são criados por laço, numa migration só</span></div>
-      <div><b>143</b><span>migrations (eram 119; a 180 acrescentou duas, e a 182, com as migrations que a acompanham, seis a mais)</span></div>
+      <div><b>184</b><span>pastas de especificação (eram 163), até a 184 — as 133 e 134 em duas pastas cada; não há 173</span></div>
+      <div><b>81</b><span>tabelas append-only (eram 59: dez a mais, as da 165, da 166, da 170 e da 167, nove da 182 e três da 184 — a sequência de convocação, a história externa e a chamada externa); a 172 a 176, a 180, a 181 e a 183 não acrescentaram nenhuma</span></div>
+      <div><b>112</b><span>gatilhos de banco, em 42 migrations, sobre 90 tabelas (eram 91, em 36, sobre 73); os nove da 182 são criados por laço, numa migration só</span></div>
+      <div><b>146</b><span>migrations (eram 119; a 180 acrescentou duas, a 182, com as migrations que a acompanham, seis a mais, e a 184, três)</span></div>
       <div><b>28</b><span>módulos de domínio (eram 24: entraram <code>agendamento</code>, <code>novidades</code>, <code>verificacao</code> e <code>coincidencias</code>)</span></div>
-      <div><b>688</b><span>arquivos Python de aplicação (eram 583), 192,8 mil linhas (eram 167,1 mil)</span></div>
-      <div><b>302</b><span>templates (eram 266)</span></div>
-      <div><b>1 408</b><span>arquivos de teste Python, + 27 de JavaScript (eram 1 233 + 25)</span></div>
-      <div><b>197</b><span>rotas da gestão (eram 180); o portal tem 55 (eram 42)</span></div>
+      <div><b>693</b><span>arquivos Python de aplicação (eram 583), 196,0 mil linhas (eram 167,1 mil)</span></div>
+      <div><b>307</b><span>templates (eram 266)</span></div>
+      <div><b>1 415</b><span>arquivos de teste Python, + 27 de JavaScript (eram 1 233 + 25)</span></div>
+      <div><b>202</b><span>rotas da gestão (eram 180; a 184 acrescentou cinco); o portal tem 55 (eram 42)</span></div>
       <div><b>8</b><span>espécies de sinal na Atenção (sem mudança)</span></div>
     </div>
     <details class="evidencia"><summary>Como cada número foi medido</summary><div class="evidencia-corpo"><dl>
       <dt>Especificações</dt><dd><code>ls -d specs/*/ | wc -l</code></dd>
       <dt>Append-only</dt><dd>itens de <code>TABELAS_APPEND_ONLY</code> em <code>seguranca/papeis.py</code></dd>
-      <dt>Gatilhos</dt><dd>nomes únicos de <code>CREATE TRIGGER</code> e <code>CREATE CONSTRAINT TRIGGER</code> nas migrations — 100, em 39 migrations, sobre 78 tabelas (as tabelas são as que vêm depois de <code>ON</code>) —, <strong>mais os nove da 182</strong>, que a busca por texto não vê porque a migration os cria num laço (<code>{tabela}_append_only</code>): 109, em 40 migrations, sobre 87 tabelas, por leitura da migration. Os dois adiáveis da 165 são <code>CONSTRAINT TRIGGER</code>, e é por isso que a contagem os inclui pelo nome</dd>
+      <dt>Gatilhos</dt><dd>nomes únicos de <code>CREATE TRIGGER</code> e <code>CREATE CONSTRAINT TRIGGER</code> nas migrations — 100, em 39 migrations, sobre 78 tabelas (as tabelas são as que vêm depois de <code>ON</code>) —, <strong>mais os nove da 182</strong>, que a busca por texto não vê porque a migration os cria num laço (<code>{tabela}_append_only</code>): 109, em 40 migrations, sobre 87 tabelas, por leitura da migration. Em 11/12 a mesma busca deu 103, em 41 migrations, sobre 81 tabelas — os três da 184, em <code>ocupacao/0006</code> e <code>convocacao/0008</code> —, e com os nove da 182, 112, em 42, sobre 90. Os dois adiáveis da 165 são <code>CONSTRAINT TRIGGER</code>, e é por isso que a contagem os inclui pelo nome</dd>
       <dt>Migrations</dt><dd>arquivos em <code>*/migrations/</code>, sem <code>__init__</code></dd>
       <dt>Módulos</dt><dd>apps com <code>apps.py</code>, sem o <code>interface</code>, que ganhou o seu na 089 e não é domínio (o <code>shared</code> não tem)</dd>
-      <dt>Python de aplicação</dt><dd>sem <code>tests/</code> e sem <code>migrations/</code>: 192,8 mil linhas (eram 167,1 mil)</dd>
+      <dt>Python de aplicação</dt><dd>sem <code>tests/</code> e sem <code>migrations/</code>: 196,0 mil linhas (eram 167,1 mil)</dd>
       <dt>Testes</dt><dd><code>find tests -name 'test_*.py'</code> e <code>*.test.js</code>. A suíte não rodou sobre a <code>main</code> nesta revisão: a medição que a página cita é a da branch da 165 em 14/11, 20 042 passando e 24 pulados, e cada PR de 14/11 e 15/11 passou pela CI em três fatias antes do merge</dd>
       <dt>Rotas</dt><dd><code>path(</code> em <code>interface/urls.py</code> e <code>portal/urls.py</code></dd>
       <dt>Espécies de sinal</dt><dd><code>ESPECIES</code> em <code>interface/supervisao.py</code></dd>
@@ -15088,7 +15265,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr>
             <td><strong><a href="#ocupacao">Ocupação de vagas</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
-            <td>Três números gravados, duas espécies de reversão, histórico por recorte, porta para a convocação do recorte; a <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, com o ato que a desfaz (097)</td>
+            <td>Três números gravados, duas espécies de reversão, histórico por recorte, porta para a convocação do recorte; a <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, com o ato que a desfaz (097), e no Perfil com cotas pela <a href="#sequencia-de-convocacao">sequência de convocação</a> (184)</td>
             <td>Uma Retificação da reversão não torna a apuração obsoleta</td>
           </tr>
           <tr>
@@ -15107,7 +15284,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
             <td><strong><a href="#convocacao">Convocação e suplência</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
             <td>3 espécies, 7 desfechos, atestado de fato externo, fila derivada, comunicação append-only. Porta pela página do Edital e pela ocupação; convocar os titulares num ato; registrar o não atendimento de todos os vencidos num gesto; apuração seguinte emitida pelo desfecho; corrigir a convocação em aberto pelo cartão, que é como se dá mais prazo (120)</td>
-            <td>Suceder um desfecho com motivo não tem tela; a chamada sem vencimento não se corrige pela tela. O <a href="#cadastro-de-reserva">cadastro de reserva</a> convoca pela vaga acrescida só na ampla de Perfil sem Modalidade (097); com cotas, a convocação é feita fora</td>
+            <td>Suceder um desfecho com motivo não tem tela; a chamada sem vencimento não se corrige pela tela. No <a href="#cadastro-de-reserva">cadastro de reserva</a> com cotas, a vaga acrescida segue a <a href="#sequencia-de-convocacao">sequência de convocação</a> (184), mas o acréscimo que faria titular de uma lista quem já tem chamada noutra é recusado (D-007) e a posição saltada por falta de candidato não avança (D-009); a sequência publicada não se retifica</td>
           </tr>
           <tr>
             <td><strong><a href="#matricula">Requerimento de Matrícula</a></strong></td>
@@ -15142,7 +15319,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr>
             <td><strong><a href="#auditoria">Auditoria e imutabilidade</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
-            <td>78 tabelas em duas camadas independentes, com 109 gatilhos (recontados em 10/12) — desde 01/11 também sobre a inscrição enviada, a avaliação concluída e a homologação (A-03) —, trilha com ator/ato/estados/motivo e, nos gestos em lote, o alcance; a <a href="#trilha-da-unidade">trilha da unidade</a> mostra ao Auditor os atos administrativos (108)</td>
+            <td>81 tabelas em duas camadas independentes, com 112 gatilhos (recontados em 11/12) — desde 01/11 também sobre a inscrição enviada, a avaliação concluída e a homologação (A-03) —, trilha com ator/ato/estados/motivo e, nos gestos em lote, o alcance; a <a href="#trilha-da-unidade">trilha da unidade</a> mostra ao Auditor os atos administrativos (108)</td>
             <td>Quem audita o nível institucional é decisão pendente (108, 110)</td>
           </tr>
           <tr>
@@ -15299,7 +15476,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>O caminho no topo oferecia ao Auditor duas telas que o recusavam</td><td>Em Resultados da Etapa, Trilha da avaliação e Conclusões preservadas, Alocação por Etapa e a Etapa eram links que respondiam 403 a quem audita sem presidir</td><td>18/10, spec 090: os dois níveis viram texto para quem não os abre</td></tr>
           <tr><td>A recusa de CSRF sem desenho</td><td>O formulário expirado respondia com a página do Django, em inglês, falando em <em>“cookie”</em>, e sem estilo sob a política de conteúdo</td><td>20/10, spec 093: a moldura da área de onde o envio veio, 403, <em>“Nada foi gravado.”</em> e o caminho de volta</td></tr>
           <tr><td>“0” nas vagas do Perfil só de cadastro de reserva (P-2 dos Editais externos)</td><td>O documento imprimia 0 vaga imediata, que se lia como ausência de oferta; o portal dizia <em>“0 vagas imediatas agora”</em></td><td>21/10, spec 096: <code>CR</code> com a nota <em>“CR: cadastro de reserva.”</em>, e o portal não diz o zero. O dado continua 0, e a gestão o mostra. O cadastro limitado a zero deixou de ser publicável na 162</td></tr>
-          <tr><td>Edital só de cadastro de reserva sem convocação (RC-58)</td><td>Classificava e divulgava, e convocar era recusado por falta de vaga apurada</td><td>21/10, spec 097, em parte: a <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, na ocupação, para a ampla de Perfil sem Modalidade. O limite “até N” passou a vir do corte na 162; com cotas, a convocação continua externa</td></tr>
+          <tr><td>Edital só de cadastro de reserva sem convocação (RC-58)</td><td>Classificava e divulgava, e convocar era recusado por falta de vaga apurada</td><td>21/10, spec 097, em parte: a <a href="#vaga-acrescida">vaga acrescida</a> depois da publicação, na ocupação, para a ampla de Perfil sem Modalidade. O limite “até N” passou a vir do corte na 162; com cotas, desde 11/12 (184), pela <a href="#sequencia-de-convocacao">sequência de convocação</a>, com as recusas da D-007 e da D-009</td></tr>
           <tr><td>Retificação em curso sem porta (AUD-RET-01 a 04, da auditoria de 29/10)</td><td>Nenhuma tela listava Retificação ainda não publicada: quem homologa só chegava a ela colando o endereço, e a devolvida só se editava pela API</td><td>30/10, spec 103: <a href="#retificacao-em-curso">Retificações em curso</a> na página do Edital e marca na Lista; quem age a seguir; <span class="rotulo-ui">Editar a Retificação</span> no mesmo registro</td></tr>
           <tr><td>Extração do sorteio no dia do fim das inscrições (Edital 72/2026)</td><td>O Edital publicava um sorteio que seria sempre recusado, e nada avisava até o dia do certame; a recusa dizia os instantes em UTC</td><td>30/10, PR 335 e spec 102: a publicação é <a href="#sorteio-viavel">impedida</a>, a Retificação adverte, a tela do sorteio avisa antes de congelar, e a recusa diz a saída no fuso da tela</td></tr>
           <tr><td>“Nenhuma ação disponível para seus papéis” ao lado da Retificação que espera quem lê</td><td>A coluna da Lista só conhecia os atos do Edital</td><td>30/10, spec 104: o ato da Retificação vem primeiro, e a Lista abre por <a href="#acoes-disponiveis">Ações disponíveis para você</a></td></tr>
@@ -15560,6 +15737,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Corte — progressão para a Etapa seguinte · emitir · continuar</td><td><code>…/corte</code> · <code>…/corte/emitir</code> · <code>…/corte/continuar</code></td><td>idem</td></tr>
         <tr><td>Corte histórico</td><td><code>/gestao/editais/&lt;id&gt;/cortes/&lt;corte&gt;</code></td><td>idem</td></tr>
         <tr><td>Ocupação de vagas · apurar · faixa seguinte · histórico · acrescentar e desfazer vaga <span class="selo selo-impl">nova</span></td><td><code>…/ocupacao</code> e sub-rotas</td><td>idem</td></tr>
+        <tr><td>Sequência de convocação · acrescentar vagas ao Perfil · desfazer o acréscimo do Perfil · dar a história por registrada · registrar chamada feita fora do sistema (184) <span class="selo selo-impl">nova</span></td><td><code>…/ocupacao/sequencia</code> · <code>…/acrescimo-no-perfil</code> · <code>…/desfazer-lote</code> · <code>…/historia</code> · <code>…/chamada-externa</code></td><td>idem</td></tr>
         <tr><td>Sorteio · publicar a relação · registrar a ocorrência · realizar · anular</td><td><code>…/sorteio</code> e sub-rotas</td><td>idem</td></tr>
         <tr><td>Publicar resultado — prévia e confirmação</td><td><code>…/atos/&lt;ato&gt;/publicar</code> · <code>…/publicar/confirmar</code></td><td>Publicador (<code>resultado:publicar</code>)</td></tr>
         <tr><td>Resultados divulgados</td><td><code>…/publicacoes</code></td><td>Publicador ou Auditor</td></tr>
@@ -15706,7 +15884,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>O cartão da convocação mostra só o último envio</strong></td><td>O <em>“Comunicação enviada em”</em> da gestão e do portal esconde, depois de um reenvio, quando a primeira mensagem saiu — a informação que importa quando o Edital conta o prazo a partir do recebimento do e-mail. As frases do portal que dizem <em>“contado do envio da comunicação”</em> (FR-3998 da 125) ficaram fora da 156 de propósito. Nenhuma spec cobre isto. A mensagem em si já diz só a data (#533)</td><td><code>interface/templates/interface/convocacao.html</code>; <code>portal/templates/portal/_convocacao_da_inscricao.html</code>; <code>doc/achado-reenvio-da-convocacao-sugere-prazo-novo.md</code> (a segunda oportunidade)</td></tr>
         <tr><td><strong>Alocação de avaliação e distribuição sem Perfil nem polo</strong></td><td>A conferência documental ganhou o Perfil (115). A alocação à Etapa e a distribuição não: com 7 polos, a comissão inteira alcança os sete, e nenhuma comissão local recebe só o que é dela (DP-11)</td><td><code>comissoes/models.py</code>; <code>distribuicao.html</code> sem <em>“Perfil”</em></td></tr>
         <tr><td><strong>A reabilitação antes do marco alcança o corte só pelo Centro</strong></td><td>A 141 faz o Centro esperar a avaliação do reabilitado antes de oferecer a ordem e o corte. O serviço não mudou: fora do Centro a janela permanece, e o teste ainda prende o achado. A escolha entre as três saídas é do usuário (<a href="#evolucoes-decisoes">grupo 2</a>)</td><td><code>classificacao/application/corte.py</code> (<code>_reingressou</code>); <code>interface/andamento.py</code>; <code>doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md</code></td></tr>
-        <tr><td><strong>Cadastro de reserva: só a ampla com linha geral</strong></td><td>A 097 faz a convocação chamar o cadastro, e só na ampla de Perfil cujo quadro tem só a linha geral. Os Editais de bolsista, que repartem o cadastro entre Modalidades, não têm spec, e a Revisão avisa que a convocação será feita fora do sistema. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>ocupacao/application/acrescimo.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
+        <tr><td><strong>Cadastro de reserva com cotas: o que a 184 deixou de fora</strong></td><td>A 184 leva a vaga acrescida às listas pela sequência de convocação, mas não retifica a sequência publicada (FR-8631): uma sequência publicada com erro não tem saída. A regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633) esperam a D-007, e o avanço à posição seguinte por falta de candidato, a D-009. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>editais/domain/mutabilidade.py</code> (a sequência <code>nao_retificavel</code>); <code>ocupacao/application/acrescimo_do_perfil.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>, <code>convocation_sequence_absent</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
         <tr><td><strong>A convocação para heteroidentificação, entrevista ou títulos só tem ato quando a Etapa tem agenda</strong></td><td>Com a agenda publicada (167), o ato existe e o aviso do horário o cita — ligado por padrão desde 15/11. Sem agenda, a convocação continua sem ato e sem aviso, e a 066 declara que isso não encerra a demanda do setor. Quem avisa quem a Etapa restrita alcança, sem horário, é o aviso do passo (171)</td><td><code>specs/167-agendamento-da-etapa/</code>, <code>specs/171-orientacao-da-verificacao/</code>, <code>specs/066-avisos-complementares/spec.md</code></td></tr>
         <tr><td><strong>Cronograma e janela recursal podem dizer datas diferentes</strong></td><td>O Evento <em>“prazo para recurso”</em> é texto livre, e nada o liga ao marco que abre a janela. A Revisão os põe lado a lado, sem afirmar que correspondem (decidido: depois do piloto)</td><td><code>editais/domain/validation.py</code>; <code>interface/revisao.py</code></td></tr>
         <tr><td><strong>O membro da comissão ainda é texto livre</strong></td><td>A busca de pessoa da gestão de acessos não chegou à comissão: com os identificadores opacos do provedor real, digitar o do membro é erro esperado</td><td><code>interface/forms.py</code>; <code>interface/views.py</code> (<code>identity_subject</code> digitado)</td></tr>
@@ -15902,7 +16080,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 
     <h3 id="evolucoes-higiene">Divergências entre código e documentação</h3>
     <ul>
-      <li><strong>O campo <code>Status</code> das specs.</strong> Das 183 pastas, 180 têm a linha, e <strong>74 começam com <code>Draft</code></strong> (contadas em 16/11) (eram 67 de 114 na revisão anterior), inclusive as implementadas — entre elas a 069, 070, 071, 072, 097, 100, 101, 102, 113, 114, 116 e 118. O #530 (13/11) corrigiu 35 linhas à mão e guardou a antiga como <em>“Status anterior”</em>, sem decidir a DP-12: nada guarda o campo, o guardião do README só confere a existência da pasta na tabela de incrementos, e o <code>spec-template.md</code> ainda nasce <code>Draft</code>. A 103, a 104 e as 105 a 109 ainda dizem <em>“merge não autorizado”</em>; a 099 diz <em>“PR aberto, merge é do usuário”</em>; a 076 diz <em>“Em emenda”</em>. <strong>Dezesseis</strong> specs — da 077 à 087, a 089, a 091 a 093 e a 096 — ainda dizem <em>“PR aberto, merge com o usuário”</em>. Todas as conferidas estão na <code>main</code>.</li>
+      <li><strong>O campo <code>Status</code> das specs.</strong> Das 184 pastas, 181 têm a linha, e <strong>74 começam com <code>Draft</code></strong> (contadas em 16/11) (eram 67 de 114 na revisão anterior), inclusive as implementadas — entre elas a 069, 070, 071, 072, 097, 100, 101, 102, 113, 114, 116 e 118. O #530 (13/11) corrigiu 35 linhas à mão e guardou a antiga como <em>“Status anterior”</em>, sem decidir a DP-12: nada guarda o campo, o guardião do README só confere a existência da pasta na tabela de incrementos, e o <code>spec-template.md</code> ainda nasce <code>Draft</code>. A 103, a 104 e as 105 a 109 ainda dizem <em>“merge não autorizado”</em>; a 099 diz <em>“PR aberto, merge é do usuário”</em>; a 076 diz <em>“Em emenda”</em>. <strong>Dezesseis</strong> specs — da 077 à 087, a 089, a 091 a 093 e a 096 — ainda dizem <em>“PR aberto, merge com o usuário”</em>. Todas as conferidas estão na <code>main</code>.</li>
       <li>A 099 e a 100 dizem <em>“Baixar PDF”</em>, e a tela diz <span class="rotulo-ui">Emitir e baixar PDF</span>; a 104 diz <em>“Mostrar as outras N”</em>, e uma tela diz <em>“os outros N”</em>.</li>
       <li>O cabeçalho da 071 ainda diz que ela está empilhada sobre a 070, que <em>“não está na <code>main</code>”</em>; as duas estão. A verificação da 071 diz <em>“Nenhuma chamada externa aconteceu”</em> e, adiante, registra o ensaio no OpenRouter de 14/10.</li>
       <li>A 071 manda excluir <em>todo</em> o registro do piloto; o comando exclui as trocas criadas até o dia do relatório final, como diz o contrato do comando.</li>
@@ -16035,6 +16213,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>11/12/2026</td><td><code>main</code> em <code>1854b42b</code>, spec 184 (#596)</td><td><a href="#sequencia-de-convocacao">A vaga acrescida em Perfil com modalidades</a>: a sequência de convocação transcrita pela comissão (incremento A) ou publicada no Edital (incremento B); o <a href="#acrescimo-no-perfil">acréscimo no Perfil</a>, que consome a sequência de forma cumulativa, e o desfazimento que devolve as posições; a <a href="#chamada-externa">chamada feita fora do sistema</a>; as <a href="#sequencia-pendente">recusas enquanto a D-007 e a D-009 estiverem pendentes</a> e a Retificação da sequência publicada, que ficou fora; e a correção do <code>0352163e</code>: <a href="#desfecho-na-ampla">o desfecho na ampla torna obsoleta a apuração reservada</a>. As frases que diziam que a convocação do cadastro com cotas era feita fora do sistema foram corrigidas; rotas, matriz, catálogo e glossário ganharam a sequência. Maturidade recontada (184 pastas, 146 migrations, 81 tabelas append-only, 112 gatilhos, 202 rotas da gestão). Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>10/12/2026</td><td><code>main</code> em <code>01abac3c</code>, spec 183 (#593)</td><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a>: os três pontos de partida da Identificação, a conferência que não grava, as decisões humanas (hora de Evento, cadastro de reserva, caráter e forma da Etapa, data do fundamento), a confirmação vinculada, o painel <em>Da importação</em> com a marca “conferido por” e a página <em>Arquivo de configuração do Edital</em>; o que fica de fora, os achados A-1 a A-6 como registro, e as validações SC-2967 e SC-2968 não feitas. O tutorial, as tabelas da Identificação, de configuração e de rotas, o catálogo e o glossário passaram a citar o terceiro ponto de partida; as três divergências que esta revisão achou entre a spec e o código — a orientação fora da barra, o título não comparado, a marca única por item — estão descritas já corrigidas, pelo #595. Maturidade não recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>02/12/2026</td><td>Feature 182 na branch <code>feat/182-cpf-coincidente-comissao</code>, em <code>cb91357c</code></td><td>O <a href="#pg-coincidencias-cpf">tratamento institucional das coincidências de CPF</a>: finalidade, abertura do caso, documentos, consulta manual, manifestações, decisão e revisão append-only, efeitos, gates, visão do candidato e avisos. Os cenários S1 a S6 e os gates foram percorridos localmente; a funcionalidade não foi publicada em produção. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>20/09/2026</td><td>specs 001–038</td><td>Primeira reconstrução do produto a partir do código.</td></tr>
@@ -16074,6 +16253,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
+        <li>A atualização de 11/12 (184) foi feita por leitura direta da <code>spec.md</code>, do <code>plan.md</code>, do <code>research.md</code>, da <code>rastreabilidade.md</code> e da <code>homologacao.md</code> da 184 e do código da <code>main</code> em <code>1854b42b</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> (<code>_sequencia_do_perfil.html</code>, <code>ocupacao_sequencia.html</code>, <code>ocupacao_acrescimo_no_perfil.html</code>, <code>ocupacao_chamada_externa.html</code>, <code>_perfil.html</code>) e as recusas, de <code>ocupacao/application/sequencia.py</code>, <code>acrescimo_do_perfil.py</code> e <code>convocacao/application/externa.py</code>. Nenhuma tela foi percorrida aqui — o percurso é o do roteiro de homologação da spec, que esta revisão não refez —, e a suíte inteira não rodou. A D-007 e a D-009 estão descritas como pendentes, sem antecipar resposta.</li>
         <li>A atualização de 10/12 (183) foi feita por leitura direta da spec, do <code>ui.md</code>, do <code>evidencias.md</code> e do código da <code>main</code> em <code>01abac3c</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> e as mensagens, de <code>interface/importacao.py</code> e <code>editais/importacao/traducao.py</code>. Nenhuma tela foi percorrida aqui — o percurso no navegador é o das capturas em <code>specs/183-importacao-de-configuracao/evidencias/</code> —, a suíte inteira não rodou, e os números de <a href="#maturidade">Maturidade</a> não foram recontados. Rodou o guardião da página servida, <code>tests/interface/test_documentacao_do_sistema.py</code>, contra PostgreSQL. A orientação na barra, a comparação do título e a marca por pessoa são as do #595, descritas contra a branch dele, e valem depois do merge dele.</li>
         <li>A atualização da feature 182 foi feita sobre a branch <code>feat/182-cpf-coincidente-comissao</code> em <code>cb91357c</code> e incluiu o percurso guiado local dos cenários S1 a S6 e dos gates em 02/12/2026. Não houve implantação em produção. A política institucional de retenção e expurgo, inclusive o alcance sobre cópias externas e backups, permanece pendente; a documentação não promete apagamento que o sistema não controla.</li>
         <li>Não validei o <strong>sistema de destino do Registro Acadêmico</strong> — ele não está disponível aqui. O que o sistema produz está descrito; o que acontece depois da importação, não.</li>
@@ -16157,7 +16337,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   (<code>745f115f</code>), as 093 a 097 em 21/10/2026 (<code>e869d7a2</code>), as 098 a 104 em 30/10/2026
   (<code>62824816</code>), as 105 a 113 em 02/11/2026 (<code>4dbc5872</code>), as 114 a 119 em 04/11/2026
   (<code>a3e23b1f</code>), a 120 a 122, com as seis famílias que faltavam da 119, em 05/11/2026
-  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. A importação da configuração por arquivo (183) foi acrescentada em 10/12/2026 (<code>01abac3c</code>). Onde documentação e código
+  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. A importação da configuração por arquivo (183) foi acrescentada em 10/12/2026 (<code>01abac3c</code>), e a vaga acrescida em Perfil com modalidades (184) em 11/12/2026 (<code>1854b42b</code>). Onde documentação e código
   divergem, o comportamento observável no código foi tratado como estado atual, e a divergência foi
   registrada em <a href="#achados">Auditoria de consistência</a>. Os registros das revisões estão em
   <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>, <code>CHANGELOG-2026-10.md</code>, <code>CHANGELOG-2026-11.md</code> e <code>CHANGELOG-2026-12.md</code>.</p>
