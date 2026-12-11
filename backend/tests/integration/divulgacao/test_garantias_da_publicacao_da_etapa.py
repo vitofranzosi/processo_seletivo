@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from processo_seletivo.divulgacao.application import etapas
 from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+from processo_seletivo.editais.domain.marcos import POR_PONTUACAO
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional, encerrar_conexoes_da_thread
@@ -30,23 +31,29 @@ pytestmark = [pytest.mark.integration]
 PUBLICADOR = ator_institucional("publicador", "resultado:publicar")
 
 
-def montar(gestor, api_client, manager_headers, *, habilitacao=False):
+def montar(gestor, api_client, manager_headers, *, habilitacao=False, pontuacao=False):
     """O Edital da jornada até a Etapa PPI consolidada: convocada, avaliada e pronta a publicar.
 
     `habilitacao` faz da Prova a Etapa de habilitação do sorteio: o marco passa a ler a
     Heteroidentificação, e a relação dos recortes que ela condiciona espera a definitiva (FR-8708).
+    `pontuacao` troca o sorteio pela ordem calculada sobre a Prova, que lê a mesma Etapa restrita
+    anterior a ela (164, FR-7012).
     """
     agora = timezone.localtime().replace(hour=8, minute=0, second=0, microsecond=0)
 
     def completar(rascunho):
         _rascunho(rascunho, agora)
-        if habilitacao:
+        if habilitacao or pontuacao:
             rascunho["stages"][-1]["weight"] = rascunho["stages"][-1].get("weight") or "1.0000"
             prova = rascunho["stages"][-1]["id"]
             for perfil in rascunho["profiles"]:
                 for marco in perfil.get("classificationMilestones") or []:
-                    marco["drawMethod"]["qualifyingStageId"] = prova
                     marco["stages"] = [prova]
+                    if pontuacao:
+                        marco["orderProduction"] = POR_PONTUACAO
+                        marco.pop("drawMethod", None)
+                    else:
+                        marco["drawMethod"]["qualifyingStageId"] = prova
 
     cenario = montar_com_alcance(
         gestor,
@@ -223,3 +230,127 @@ def test_duas_confirmacoes_ao_mesmo_tempo_produzem_um_ato_so(gestor, api_client,
     assert sorted(tipo for tipo, _ in desfechos) == ["publicou", "recusou"]
     assert ("recusou", "publication_preview_stale") in desfechos
     assert PublicacaoDaEtapa.objects.filter(edital=cenario["edital"]).count() == 1
+
+
+def _marco(cenario):
+    conteudo = effective_version(edital_id=cenario["edital"].id).content
+    perfil = next(p for p in conteudo["profiles"] if str(p["id"]) == str(cenario["perfil"]))
+    return perfil["classificationMilestones"][0]["id"]
+
+
+def _emitir_a_ordem_ppi(cenario, *, chave):
+    from processo_seletivo.classificacao.application.calculo import calcular_ordem
+    from processo_seletivo.classificacao.application.emissao import (
+        assinatura_da_proposta,
+        emitir_ordem,
+    )
+
+    marco = _marco(cenario)
+    proposta = calcular_ordem(
+        edital=cenario["edital"],
+        perfil_id=cenario["perfil"],
+        marco_id=marco,
+        lista_id=MODALIDADE_PPI,
+    )
+    return emitir_ordem(
+        actor=ator_institucional("maria"),
+        processo_id=cenario["processo"].id,
+        edital_id=cenario["edital"].id,
+        perfil_id=cenario["perfil"],
+        marco_id=marco,
+        lista_id=MODALIDADE_PPI,
+        idempotency_key=chave,
+        correlation_id="garantias-185",
+        confirmacao_do_calculo=assinatura_da_proposta(proposta, ato_vigente=None),
+    )
+
+
+@pytest.mark.django_db
+def test_a_ordem_que_le_a_verificacao_nao_se_emite_sem_a_definitiva(
+    gestor, api_client, manager_headers
+):
+    """FR-8708: a emissão da ordem PPI, com a preliminar publicada, espera a definitiva.
+
+    A recusa vem de dentro do cálculo, que a emissão chama sob a trava: nenhuma ordem é gravada, e
+    a tela que calcula a prévia recebe a mesma frase.
+    """
+    from processo_seletivo.classificacao.application.emissao import emitir_ordem
+    from processo_seletivo.classificacao.models import AtoDeOrdenacao
+
+    cenario = montar(gestor, api_client, manager_headers, pontuacao=True)
+    publicar(cenario, chave="preliminar-da-ordem")
+
+    with pytest.raises(DomainError) as recusa:
+        emitir_ordem(
+            actor=ator_institucional("maria"),
+            processo_id=cenario["processo"].id,
+            edital_id=cenario["edital"].id,
+            perfil_id=cenario["perfil"],
+            marco_id=_marco(cenario),
+            lista_id=MODALIDADE_PPI,
+            idempotency_key="ordem-sem-definitiva",
+            correlation_id="garantias-185",
+            confirmacao_do_calculo="qualquer",
+        )
+
+    assert recusa.value.code == "definitiva_da_etapa_pendente"
+    assert "Heteroidentificação" in recusa.value.detail
+    assert not AtoDeOrdenacao.objects.filter(edital=cenario["edital"]).exists()
+
+
+@pytest.mark.django_db
+def test_a_convocacao_em_lote_recusa_a_ordem_de_uma_definitiva_corrigida(
+    gestor, api_client, manager_headers, monkeypatch
+):
+    """FR-8708: a ordem guarda a definitiva que leu, e o lote recusa a que ficou para trás.
+
+    A ordem PPI sai depois da definitiva e a cita. Corrigida a definitiva, convocar por aquela
+    ordem seria chamar segundo o resultado de ontem: a recusa sobe antes da apuração, e nenhuma
+    convocação é gravada.
+    """
+    from processo_seletivo.classificacao.models import AtoDeOrdenacao
+    from processo_seletivo.comissoes.application import comando_de_comissao
+    from processo_seletivo.convocacao.application.convocar import convocar_em_sequencia
+    from processo_seletivo.convocacao.models import Convocacao
+
+    cenario = montar(gestor, api_client, manager_headers, pontuacao=True)
+    preliminar = publicar(cenario, chave="preliminar-do-lote")
+    depois = preliminar.recurso_ate + timedelta(seconds=1)
+    monkeypatch.setattr(timezone, "now", lambda: depois)
+    definitiva = publicar(cenario, natureza=etapas.DEFINITIVA, chave="definitiva-do-lote")
+    _emitir_a_ordem_ppi(cenario, chave="ordem-do-lote")
+    ato = AtoDeOrdenacao.objects.get(edital=cenario["edital"], lista_id=MODALIDADE_PPI)
+    assert ato.universo["publicacoesDefinitivasDasEtapas"] == {
+        str(cenario["etapa_id"]): str(definitiva.pk)
+    }
+    publicar(
+        cenario,
+        natureza=etapas.DEFINITIVA,
+        chave="definitiva-corrigida",
+        motivo="Protocolo transcrito com erro.",
+    )
+
+    maria = ator_institucional("maria")
+    with pytest.raises(DomainError) as recusa:
+        with comando_de_comissao(
+            actor=maria,
+            processo_id=cenario["processo"].id,
+            operation="convocar-em-lote-185",
+            payload={},
+            idempotency_key="lote-com-definitiva-corrigida",
+        ) as ctx:
+            convocar_em_sequencia(
+                ctx,
+                actor=maria,
+                edital=cenario["edital"],
+                perfil_id=cenario["perfil"],
+                marco_id=_marco(cenario),
+                lista_id=MODALIDADE_PPI,
+                inscricoes=[cenario["inscricao"].pk],
+                fundamento="Convocação dos titulares.",
+                vencimento=depois + timedelta(days=5),
+                correlation_id="garantias-185",
+            )
+
+    assert recusa.value.code == "definitiva_da_etapa_superada"
+    assert not Convocacao.objects.filter(edital=cenario["edital"]).exists()
