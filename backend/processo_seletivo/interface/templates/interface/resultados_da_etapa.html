@@ -1,0 +1,52 @@
+{% extends "interface/base.html" %}
+{% block titulo %}Resultado da Etapa — {{ edital }}{% endblock %}
+{% block conteudo %}
+<h1>Resultado da Etapa{% if previa %} — {{ previa.etapa.name }}{% endif %}</h1>
+<p>{{ edital }}</p>
+<form method="get">
+  <label for="natureza">Publicação</label>
+  <select name="natureza" id="natureza">
+    <option value="PRELIMINAR"{% if natureza == "PRELIMINAR" %} selected{% endif %}>Preliminar</option>
+    <option value="DEFINITIVA"{% if natureza == "DEFINITIVA" %} selected{% endif %}>Definitiva</option>
+  </select>
+  <button type="submit">Conferir</button>
+</form>
+{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
+{% if previa %}
+<h2>Relação a publicar</h2>
+<p>{{ linhas|length }} inscrições convocadas</p>
+<p>Fonte: <a href="{% url 'portal:agenda-da-etapa' previa.convocacao.agenda_id %}">Convocação para a verificação</a>,
+  publicada em {{ previa.convocacao.praticado_em|date:"d/m/Y H:i" }}.</p>
+{% if natureza == "PRELIMINAR" %}
+<p>A publicação abre o recurso. Prazo previsto no Cronograma até {{ previa.periodo_de_recurso.1|date:"d/m/Y H:i" }}.
+  Em caso de atraso na publicação, a data final é prorrogada pelo atraso.</p>
+{% endif %}
+<table>
+  <thead><tr><th>Protocolo</th><th>Perfil</th><th>Desfecho</th></tr></thead>
+  <tbody>{% for linha, desfecho in linhas %}<tr><td>{{ linha.protocolo }}</td><td>{{ linha.perfil }}</td><td>{{ desfecho }}</td></tr>{% endfor %}</tbody>
+</table>
+{% if autoridades %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="natureza" value="{{ natureza }}">
+  <input type="hidden" name="assinatura" value="{{ previa.assinatura }}">
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <p><label for="autoridade">Autoridade signatária</label>
+    <select id="autoridade" name="autoridade" required>
+      <option value="">Selecione</option>
+      {% for opcao in autoridades %}<option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option>{% endfor %}
+    </select>
+  </p>
+  {% if previa.anterior.natureza == natureza %}
+  <p><label for="motivo">Motivo público da correção</label>
+    <textarea id="motivo" name="motivo" aria-describedby="ajuda-motivo" required></textarea>
+    <small id="ajuda-motivo">Explique a correção do ato sem incluir informações individuais.</small>
+  </p>
+  {% endif %}
+  <button type="submit">Confirmar publicação</button>
+</form>
+{% else %}
+<p>Cadastre uma autoridade signatária vigente para publicar.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

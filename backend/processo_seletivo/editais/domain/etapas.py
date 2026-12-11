@@ -20,6 +20,26 @@ class StageValidationError(RecusaDeCampo):
     pass
 
 
+EVENTOS_DO_RESULTADO = {
+    "convocacao": "Convocação para verificação",
+    "preliminar": "Resultado preliminar",
+    "recurso": "Período de recurso",
+    "definitiva": "Resultado definitivo",
+}
+
+
+def vinculos_do_resultado(etapa, conteudo):
+    if etapa.get("ownResultPublication") is not True:
+        return []
+    referencias = etapa.get("ownResultSchedule") or {}
+    eventos = {item["id"]: item.get("description", "") for item in conteudo.get("schedule") or []}
+    return [
+        (rotulo, eventos[referencias[chave]])
+        for chave, rotulo in EVENTOS_DO_RESULTADO.items()
+        if referencias.get(chave) in eventos
+    ]
+
+
 def validate_stage(stage: dict, *, event_ids: frozenset[str]) -> None:
     if not (stage.get("name") or "").strip():
         raise StageValidationError(
@@ -75,6 +95,15 @@ def validate_stage(stage: dict, *, event_ids: frozenset[str]) -> None:
         raise StageValidationError(
             f"A admissão do vídeo na Etapa «{_nome_da_etapa(stage)}» é sim ou não.",
             campo="videoOption",
+            identidade=stage.get("id", ""),
+        )
+    publica_resultado = stage.get("ownResultPublication", False)
+    if type(publica_resultado) is not bool or (
+        publica_resultado and (stage.get("forma") != "DECISORIA" or not stage.get("modalityCodes"))
+    ):
+        raise StageValidationError(
+            "A publicação própria exige uma Etapa decisória restrita por modalidade.",
+            campo="ownResultPublication",
             identidade=stage.get("id", ""),
         )
     evento = stage.get("scheduleEventId")

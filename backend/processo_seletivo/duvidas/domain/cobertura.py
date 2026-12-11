@@ -234,6 +234,9 @@ COBERTURA = {
     "/stages/*/videoOption": excluido(
         "admissão do vídeo (166); só em desenvolvimento, e a resposta sobre as Etapas não a lê"
     ),
+    "/stages/*/ownResultPublication": excluido(
+        "previsão de publicação própria; a resposta sobre as Etapas ainda não a lê"
+    ),
     "/stages/*/rotuloFavoravel": ("P-07",),
     "/stages/*/rotuloDesfavoravel": ("P-07",),
     "/stages/*/scheduleEventId": excluido(

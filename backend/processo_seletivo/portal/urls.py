@@ -1,10 +1,20 @@
 from django.urls import path
 
-from processo_seletivo.portal import assistente, verificacao, views
+from processo_seletivo.portal import assistente, resultados_da_etapa, verificacao, views
 
 app_name = "portal"
 
 urlpatterns = [
+    path(
+        "resultados-de-etapa/<uuid:publicacao_id>/",
+        resultados_da_etapa.resultado,
+        name="resultado-da-etapa",
+    ),
+    path(
+        "resultados-de-etapa/<uuid:publicacao_id>/documento.pdf",
+        resultados_da_etapa.documento,
+        name="resultado-da-etapa-documento",
+    ),
     path("", views.vitrine, name="vitrine"),
     # Acesso sem senha (010). Três telas curtas e nenhuma delas carrega dado pessoal no endereço.
     path("acesso", views.acesso, name="acesso"),

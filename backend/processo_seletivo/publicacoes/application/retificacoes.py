@@ -263,6 +263,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content):
     _recusar_reducao_abaixo_das_conclusoes(edital, base, content)
     _recusar_video_sem_protocolo(base, content)
     _recusar_video_retirado_apos_recebido(edital, base, content)
+    _recusar_retirada_da_publicacao_propria(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
 
@@ -669,6 +670,25 @@ def _recusar_video_retirado_apos_recebido(edital, base, content):
                 "agora tiraria o meio de quem o usou.",
                 422,
             )
+
+
+def _recusar_retirada_da_publicacao_propria(edital, base, conteudo):
+    from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+
+    antes = {etapa["id"] for etapa in base.get("stages") or [] if etapa.get("ownResultPublication")}
+    depois = {
+        etapa["id"] for etapa in conteudo.get("stages") or [] if etapa.get("ownResultPublication")
+    }
+    removidas = antes - depois
+    if (
+        removidas
+        and PublicacaoDaEtapa.objects.filter(edital=edital, etapa_id__in=removidas).exists()
+    ):
+        raise DomainError(
+            "publicacao_propria_ja_praticada",
+            "A verificação já tem resultado divulgado. Preserve a publicação própria da Etapa.",
+            422,
+        )
 
 
 def _replace_changes(retificacao, changes, base_content):

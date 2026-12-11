@@ -75,11 +75,17 @@ def constituir_sorteio(
         # **A relação excedente já congelada não sorteia** (122, FR-3898; 9ª decisão do usuário).
         # Tirá-la dos botões não basta: ela é alcançável por chamada direta. A pergunta é feita à
         # versão vigente, e não à que a relação cita, porque o que se recusa é o ato de hoje.
+        conteudo_vigente = effective_version(edital_id=edital.id, at=ctx.now).content
         exigir_recorte_operacional(
-            effective_version(edital_id=edital.id, at=ctx.now).content,
+            conteudo_vigente,
             perfil_id=relacao.perfil_id,
             lista_id=relacao.lista_id,
         )
+        from processo_seletivo.divulgacao.application.definitivas_da_etapa import (
+            definitivas_da_relacao,
+        )
+
+        definitivas = definitivas_da_relacao(edital, conteudo_vigente, relacao)
         ocorrencia = _ocorrencia(ocorrencia_id)
         anterior = _anterior(edital, sorteio_anterior_id, motivo_da_anulacao, relacao, ocorrencia)
 
@@ -127,6 +133,7 @@ def constituir_sorteio(
             ordem=ordem,
             anterior=anterior,
             motivo=(motivo_da_anulacao or "").strip(),
+            definitivas=definitivas,
         )
         auditar(
             actor=actor,
@@ -367,6 +374,7 @@ def _gravar(
     ordem,
     anterior,
     motivo,
+    definitivas,
 ):
     por_numero = {p.numero_publico: p for p in participantes}
     ato = AtoDeOrdenacao.objects.create(
@@ -390,6 +398,7 @@ def _gravar(
             "relacaoId": str(relacao.id),
             "relationHash": relacao.resumo,
             "quantidade": relacao.quantidade,
+            **({"publicacoesDefinitivasDasEtapas": definitivas} if definitivas else {}),
         },
         emitido_por=actor.subject,
         emitido_em=now,

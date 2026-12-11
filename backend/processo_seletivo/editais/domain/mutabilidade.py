@@ -510,6 +510,11 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # existir; retirá-la depois do primeiro vídeo recebido é recusado por `retificacoes.py`, porque
     # tiraria o meio de quem já o usou.
     ("stages", "videoOption"): retificavel(),
+    ("stages", "ownResultPublication"): retificavel(),
+    ("stages", "ownResultSchedule/convocacao"): retificavel(),
+    ("stages", "ownResultSchedule/preliminar"): retificavel(),
+    ("stages", "ownResultSchedule/recurso"): retificavel(),
+    ("stages", "ownResultSchedule/definitiva"): retificavel(),
     # ---- criteria (o barema da Etapa, 146) ----------------------------------------------------
     # **Todos retificáveis, menos a identidade** (FR-5210). O barema é a regra contra a qual a
     # comissão pontua, e um título errado, uma máxima trocada ou o documento que não comprova o que

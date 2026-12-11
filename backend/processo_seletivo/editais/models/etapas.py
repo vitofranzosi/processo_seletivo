@@ -101,6 +101,8 @@ class EtapaAvaliacao(models.Model):
     # colegiada, com alcance e período, a declara, e só com a chave `VERIFICACAO_POR_VIDEO` ligada;
     # quem recusa o resto é a publicação (FR-7103, FR-7104). `False` é o que toda Etapa significava.
     admite_video = models.BooleanField(default=False)
+    publica_resultado_proprio = models.BooleanField(default=False)
+    cronograma_do_resultado = models.JSONField(default=dict, blank=True)
     # A Etapa referencia o Evento; as datas são do Evento e não são copiadas. `SET_NULL` porque
     # remover o Evento não pode remover a Etapa — o que não pode é o vínculo sobreviver a ele.
     evento = models.ForeignKey(

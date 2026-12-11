@@ -15,6 +15,7 @@ from processo_seletivo.interface import (
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
+    resultados_da_etapa,
     trilha_da_unidade,
     unidades,
     verificacao,
@@ -395,6 +396,11 @@ urlpatterns = [
         "editais/<uuid:edital_id>/inscricoes/publicacoes",
         inscricoes_publicadas.publicacoes_das_inscricoes,
         name="publicacoes-das-inscricoes",
+    ),
+    path(
+        "editais/<uuid:edital_id>/etapas/<uuid:etapa_id>/resultado",
+        resultados_da_etapa.publicar,
+        name="publicar-resultado-da-etapa",
     ),
     path(
         "inscricoes/<uuid:inscricao_id>/",

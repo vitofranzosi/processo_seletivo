@@ -14,6 +14,8 @@ consulta a mais não é gargalo.
 
 from collections import defaultdict
 
+from django.db.models import Q
+
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
 from processo_seletivo.resultados.models import ResultadoEtapa
 
@@ -321,7 +323,7 @@ def resultados_visiveis(inscricao):
     traria uma cópia do Edital por linha — e os Resultados vigentes (T-009).
     """
     from processo_seletivo.classificacao.domain.universo import por_identidade
-    from processo_seletivo.divulgacao.models import PublicacaoResultado
+    from processo_seletivo.divulgacao.models import DesfechoPublicadoDaEtapa, PublicacaoResultado
 
     publicacoes = list(
         PublicacaoResultado.objects.filter(
@@ -341,7 +343,12 @@ def resultados_visiveis(inscricao):
     # resultado preliminar (ou a homologação) da Etapa autoriza o mesmo acesso que a divulgação do
     # marco autoriza, pela mesma razão: a instituição já afirmou aquele resultado.
     das_inscricoes = _etapas_das_publicacoes_das_inscricoes(inscricao)
-    if not publicacoes and not das_inscricoes:
+    proprios = list(
+        DesfechoPublicadoDaEtapa.objects.filter(
+            inscricao=inscricao, publicacao__sucessora__isnull=True
+        ).select_related("publicacao__versao")
+    )
+    if not publicacoes and not das_inscricoes and not proprios:
         return []
 
     conteudos = conteudos_das_versoes(
@@ -368,11 +375,21 @@ def resultados_visiveis(inscricao):
             # duas vezes. O primeiro a chegar carrega o rótulo, e a ordem é a de publicação.
             etapas_autorizadas.setdefault(str(etapa_id), rotulos.get(str(etapa_id)) or {})
 
+    proprios_por_etapa = {str(item.publicacao.etapa_id): item for item in proprios}
+    etapas_legadas = set(etapas_autorizadas) - proprios_por_etapa.keys()
+    for identidade, item in proprios_por_etapa.items():
+        etapas_autorizadas[identidade] = (
+            por_identidade(item.publicacao.versao.content.get("stages"), identidade) or {}
+        )
     if not etapas_autorizadas:
         return []
 
     resultados = list(
-        ResultadoEtapa.vigentes.filter(inscricao=inscricao, etapa_id__in=list(etapas_autorizadas))
+        ResultadoEtapa.objects.filter(inscricao=inscricao)
+        .filter(
+            Q(etapa_id__in=etapas_legadas, sucessor__isnull=True)
+            | Q(pk__in=[item.resultado_id for item in proprios])
+        )
         # `decisao__recurso` entra na junção: o protocolo é o que identifica a decisão para quem a
         # recebe, e buscá-lo depois custaria uma consulta por Resultado corrigido — o tipo de custo
         # que só aparece quando o histórico cresce. A `avaliacao` entra pela mesma razão: é dela que

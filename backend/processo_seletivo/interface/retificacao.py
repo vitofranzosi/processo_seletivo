@@ -458,6 +458,11 @@ CAMPOS_ETAPA = [
     # A admissão do vídeo (166, FR-7104, FR-7105): acrescentá-la sem a chave, ou retirá-la depois do
     # primeiro vídeo recebido, é recusado por `retificacoes.py`.
     ("videoOption", "Admite vídeo gravado pelo candidato", BOOLEANO),
+    ("ownResultPublication", "Publicar resultado próprio desta etapa", BOOLEANO),
+    ("ownResultSchedule/convocacao", "Convocação para verificação", REFERENCIA),
+    ("ownResultSchedule/preliminar", "Resultado preliminar da Etapa", REFERENCIA),
+    ("ownResultSchedule/recurso", "Período de recurso da Etapa", REFERENCIA),
+    ("ownResultSchedule/definitiva", "Resultado definitivo da Etapa", REFERENCIA),
 ]
 REGRAS_DE_DELIBERACAO = (
     # **O vazio é "não declarada", e não um padrão** (165, D-002): na Etapa decisória com várias
@@ -1669,6 +1674,10 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
         )
 
     documentos_do_barema = opcoes_do_barema(conteudo)
+    eventos_do_resultado = [("", "Selecione")]
+    eventos_do_resultado.extend(
+        (evento["id"], evento["description"]) for evento in conteudo.get("schedule") or []
+    )
     for etapa in conteudo.get("stages") or []:
         nome = f"{etapa.get('order', '')} — {etapa.get('name', '')}".strip(" —")
         grupos.append(
@@ -1683,6 +1692,10 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     "unfavorableOutcomeEffect": EFEITOS_DO_DESFAVORAVEL,
                     "absenceEffect": EFEITOS_DA_AUSENCIA,
                     "deliberationRule": REGRAS_DE_DELIBERACAO,
+                    **{
+                        f"ownResultSchedule/{chave}": eventos_do_resultado
+                        for chave in ("convocacao", "preliminar", "recurso", "definitiva")
+                    },
                 },
             )
         )

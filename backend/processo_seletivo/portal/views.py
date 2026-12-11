@@ -681,7 +681,26 @@ def selecao(request, edital_id, *, assistente=True):
     # participa de uma Etapa com comparecimento. Uma consulta, e só o que os atos publicaram.
     from processo_seletivo.agendamento.application.leitura import agendas_publicadas_do_edital
 
+    etapas_com_publicacao = {
+        str(item["id"])
+        for item in versao.content.get("stages") or []
+        if item.get("ownResultPublication")
+    }
     contexto["agendas_publicadas"] = agendas_publicadas_do_edital(versao.edital_id)
+    if etapas_com_publicacao:
+        for item in contexto["agendas_publicadas"]:
+            item["convocacao_para_verificacao"] = item["etapa_id"] in etapas_com_publicacao
+        from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+
+        publicacoes_da_etapa = PublicacaoDaEtapa.objects.filter(
+            edital_id=versao.edital_id, sucessora__isnull=True
+        ).select_related("versao")
+        contexto["resultados_das_etapas"] = [
+            (ato, etapa["name"])
+            for ato in publicacoes_da_etapa.order_by("-publicado_em", "-id")
+            for etapa in ato.versao.content.get("stages") or []
+            if str(etapa["id"]) == str(ato.etapa_id)
+        ]
     # **O prazo que ainda corre, ao lado de cada resultado** (047, `FR-770`). A conta é a mesma da
     # página do resultado e da interposição, sobre a versão que cada ato citou e a vigente, que já
     # está carregada (RC-121) — e é a mesma função que a vitrine chama (072, FR-1635).

@@ -1,0 +1,171 @@
+from datetime import timedelta
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from processo_seletivo.divulgacao.application import etapas
+from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
+from processo_seletivo.portal.identidade import IdentidadeDoCandidato
+from processo_seletivo.recursos.application.interpor import _janelas_pertinentes, interpor
+from processo_seletivo.recursos.application.julgar import julgar
+from processo_seletivo.recursos.models import DecisaoRecurso
+from processo_seletivo.resultados.application.selectors import resultados_visiveis
+from processo_seletivo.shared.api.problems import DomainError
+from tests.conftest import ator_institucional
+from tests.fixtures.agenda_da_etapa import configuracao, montar_completa, publicar_agenda
+from tests.fixtures.alcance import MODALIDADE_PCD, MODALIDADE_PPI, montar_com_alcance
+from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
+from tests.fixtures.comissao import inscrever
+from tests.fixtures.edital import identificador
+from tests.fixtures.recursos import admitir
+from tests.fixtures.recursos_us4 import julgador
+from tests.integration.resultados.test_retirada_da_reserva import _ausencia
+from tests.interface.conftest import identificar
+
+pytestmark = [pytest.mark.integration, pytest.mark.django_db]
+SEMENTE = 183
+ETAPA_PCD = identificador(609, SEMENTE)
+
+
+def _rascunho(rascunho, agora):
+    etapas_do_rascunho = rascunho["stages"]
+    etapa_ppi = etapas_do_rascunho[1]
+    _prever_atos(rascunho, etapa_ppi, agora)
+    etapa_pcd = {**etapa_ppi, "id": ETAPA_PCD, "name": "Verificação PcD", "order": 3}
+    etapa_pcd["modalityCodes"] = ["PCD"]
+    _prever_atos(rascunho, etapa_pcd, agora, deslocamento=10)
+    etapas_do_rascunho[2]["order"] = 4
+    etapas_do_rascunho.insert(2, etapa_pcd)
+
+
+def _prever_atos(rascunho, etapa, agora, deslocamento=0):
+    referencias = {}
+    for ordem, nome in enumerate(
+        ("convocacao", "entrevista", "preliminar", "recurso", "definitiva"), 2 + deslocamento
+    ):
+        inicio = agora + timedelta(days=ordem)
+        identidade = identificador(500 + ordem, SEMENTE)
+        referencias[nome] = identidade
+        rascunho["schedule"].append(
+            {
+                "id": identidade,
+                "type": "OUTRO",
+                "description": nome.capitalize(),
+                "startAt": inicio.isoformat(),
+                "endAt": (inicio + timedelta(hours=2)).isoformat(),
+                "order": ordem,
+            }
+        )
+    etapa["scheduleEventId"] = referencias.pop("entrevista")
+    etapa["ownResultPublication"] = True
+    etapa["ownResultSchedule"] = referencias
+
+
+def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
+    gestor, api_client, manager_headers, client, monkeypatch, seletor_ligado
+):
+    agora = timezone.localtime().replace(hour=8, minute=0, second=0, microsecond=0)
+    cenario = montar_com_alcance(
+        gestor,
+        api_client,
+        manager_headers,
+        seed=SEMENTE,
+        codigo="183",
+        completar_rascunho=lambda rascunho: _rascunho(rascunho, agora),
+    )
+    edital, etapa_id = cenario["edital"], cenario["hetero"]
+    inscricao, _ = inscrever(
+        edital,
+        quantos=2,
+        perfil=cenario["perfil"],
+        modalidades={0: MODALIDADE_PPI, 1: MODALIDADE_PCD},
+    )
+    data_da_entrevista = (agora + timedelta(days=3)).date()
+    montar_completa(
+        gestor,
+        edital,
+        etapa_id,
+        config=configuracao(dias=((data_da_entrevista, configuracao().dias[0][1]),)),
+    )
+    publicar_agenda(gestor, edital, etapa_id)
+    with pytest.raises(DomainError, match="sem desfecho"):
+        etapas.preparar(edital, etapa_id, etapas.PRELIMINAR, agora=timezone.now())
+    _ausencia(cenario, [inscricao], chave="183-ausencia")
+    assert resultados_visiveis(inscricao) == []
+    publicador = ator_institucional("publicador", "resultado:publicar")
+    previa = etapas.preparar(edital, etapa_id, etapas.PRELIMINAR, agora=timezone.now())
+    argumentos = {
+        "actor": publicador,
+        "edital_id": edital.pk,
+        "etapa_id": etapa_id,
+        "autoridade": AUTORIDADE_DA_SUITE,
+    }
+    rota_da_gestao = reverse("interface:publicar-resultado-da-etapa", args=[edital.pk, etapa_id])
+    identificar(client, "publicador", ["publicador"])
+    assert inscricao.protocolo in client.get(rota_da_gestao).content.decode()
+    confirmacao = {
+        "autoridade": str(AUTORIDADE_DA_SUITE),
+        "natureza": etapas.PRELIMINAR,
+        "assinatura": previa.assinatura,
+        "chave": "183-preliminar",
+    }
+    assert client.post(rota_da_gestao, {**confirmacao, "assinatura": "obsoleta"}).status_code == 409
+    resposta = client.post(rota_da_gestao, confirmacao)
+    assert resposta.status_code == 302
+    preliminar = etapas.vigente(edital, etapa_id)
+    assert client.post(rota_da_gestao, confirmacao)["Location"] == resposta["Location"]
+    resultado = preliminar.linhas.get().resultado
+    assert resultados_visiveis(inscricao)[0]["id"] == resultado.pk
+    assert _janelas_pertinentes(inscricao, None, resultado, timezone.now()) == (
+        [(preliminar.publicado_em, preliminar.recurso_ate)],
+        False,
+    )
+    rota = reverse("portal:resultado-da-etapa", args=[preliminar.pk])
+    assert "Segue apenas na ampla concorrência" in client.get(rota).content.decode()
+    assert bytes(preliminar.documento).startswith(b"%PDF")
+    with pytest.raises(DomainError, match="prazo de recurso"):
+        etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=timezone.now())
+    recurso = interpor(
+        identidade=IdentidadeDoCandidato(inscricao.identity_subject),
+        inscricao=inscricao,
+        resultado=resultado,
+        fundamentacao="Peço revisão do desfecho da verificação.",
+        assinatura_do_objeto=str(resultado.pk),
+        idempotency_key="183-recurso",
+    )
+    assert recurso.desfecho_publicado_da_etapa.publicacao_id == preliminar.pk
+    admitir(recurso)
+    julgar(
+        actor=julgador(),
+        recurso_id=recurso.pk,
+        especie=DecisaoRecurso.Especie.CORRECAO_FIXADA,
+        motivacao="A conferência mostrou que a inscrição permanece na reserva.",
+        etapa_id=etapa_id,
+        sentido="FAVORAVEL",
+        assinatura_do_resultado=str(resultado.pk),
+        idempotency_key="183-julgamento",
+    )
+    assert resultados_visiveis(inscricao)[0]["id"] == resultado.pk
+    depois = preliminar.recurso_ate + timedelta(seconds=1)
+    monkeypatch.setattr(timezone, "now", lambda: depois)
+    previa = etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=depois)
+    definitiva = etapas.publicar(
+        **argumentos,
+        natureza=etapas.DEFINITIVA,
+        assinatura=previa.assinatura,
+        chave="183-definitiva",
+    )
+    assert definitiva.anterior == preliminar
+    assert definitiva.linhas.get().desfecho == "HABILITADA"
+    assert resultados_visiveis(inscricao)[0]["habilitada"]
+    assert client.get(rota).status_code == 200
+    conteudo = definitiva.versao.content
+    perfil = conteudo["profiles"][0]
+    marco = perfil["classificationMilestones"][0]
+    marco["drawMethod"]["qualifyingStageId"] = cenario["prova"]
+    assert definitivas_do_recorte(edital, conteudo, perfil["id"], marco["id"], MODALIDADE_PPI) == {
+        str(etapa_id): str(definitiva.pk)
+    }
+    with pytest.raises(DomainError, match="Aguarde o resultado definitivo de Verificação PcD"):
+        definitivas_do_recorte(edital, conteudo, perfil["id"], marco["id"], MODALIDADE_PCD)

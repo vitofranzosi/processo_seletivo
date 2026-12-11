@@ -29,6 +29,7 @@ from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain.documentos import denominacao_do_codigo
+from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
 from processo_seletivo.editais.domain.secoes import GERADA
 from processo_seletivo.publicacoes.domain import grafia
@@ -4540,6 +4541,14 @@ def _etapas(composicao, snapshot, secao=0, tabelas=None):
                 # A admissão do vídeo (166, FR-7106), pela mesma régua: só quando declarada.
                 if frase := admissao_do_video.frase(etapa):
                     composicao.escrever(frase, antes=ANTES_DE_PARAGRAFO, justificar=True)
+                if etapa.get("ownResultPublication") is True:
+                    composicao.escrever(
+                        "A etapa terá publicação própria de resultado.",
+                        antes=ANTES_DE_PARAGRAFO,
+                        justificar=True,
+                    )
+                for rotulo, evento in vinculos_do_resultado(etapa, snapshot):
+                    composicao.escrever(f"{rotulo} — {evento}.", antes=ANTES_DE_PARAGRAFO)
                 tabela_do_barema(composicao, etapa, snapshot, tabelas)
                 continue
             caracteres = [rotulo for chave, rotulo in CARATER_DA_ETAPA if etapa.get(chave)]
@@ -4579,6 +4588,9 @@ def _etapas(composicao, snapshot, secao=0, tabelas=None):
                 pares.append(["Deliberação", frase])
             if frase := admissao_do_video.frase(etapa):
                 pares.append(["Vídeo", frase])
+            if etapa.get("ownResultPublication") is True:
+                pares.append(["Resultado", "A etapa terá publicação própria de resultado."])
+            pares.extend(vinculos_do_resultado(etapa, snapshot))
             # As datas são do Evento e não são copiadas: o documento as lê de lá, como o domínio.
             # E o rótulo humano é que vai para o papel, não a chave do tipo.
             evento = eventos.get(etapa.get("scheduleEventId"))

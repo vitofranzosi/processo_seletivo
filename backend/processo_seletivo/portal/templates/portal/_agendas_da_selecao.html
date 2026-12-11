@@ -9,7 +9,7 @@ convocações, porque é o mesmo tipo de pergunta: "quando e onde eu preciso est
   <ul class="agendas-publicadas">
     {% for item in agendas_publicadas %}
     <li class="agenda-publicada">
-      <a class="titulo-da-agenda" href="{% url 'portal:agenda-da-etapa' item.agenda_id %}">Agenda: {{ item.etapa }}</a>
+      <a class="titulo-da-agenda" href="{% url 'portal:agenda-da-etapa' item.agenda_id %}">{% if item.convocacao_para_verificacao %}Convocação para verificação{% else %}Agenda{% endif %}: {{ item.etapa }}</a>
       <span class="meta">{% if item.periodo %}{{ item.periodo|capfirst }} · {% endif %}publicada em {{ item.ato.praticado_em|date:"d/m/Y" }}</span>
     </li>
     {% endfor %}

@@ -933,6 +933,12 @@ def ler_etapas(dados):
         # A admissão do vídeo (166, FR-7102): a caixa marcada é "admite"; quem recusa a admissão
         # fora da Etapa colegiada, sem alcance, sem período ou sem a chave é a publicação.
         etapas[-1]["videoOption"] = _texto(dados, f"{base}-admiteVideo") == "1"
+        etapas[-1]["ownResultPublication"] = _texto(dados, f"{base}-publicaResultadoProprio") == "1"
+        etapas[-1]["ownResultSchedule"] = {
+            chave: valor
+            for chave in ("convocacao", "preliminar", "recurso", "definitiva")
+            if (valor := _texto(dados, f"{base}-resultado-{chave}"))
+        }
     return _renumerar(etapas)
 
 
@@ -1837,6 +1843,8 @@ def etapas_do_edital(edital):
             "deliberationRule": deliberacao.da_coluna(etapa.regra_de_deliberacao) or "",
             # A admissão do vídeo (166).
             "videoOption": etapa.admite_video,
+            "ownResultPublication": etapa.publica_resultado_proprio,
+            "ownResultSchedule": etapa.cronograma_do_resultado,
             # O barema (146), no formato que o cartão desenha: números sem zeros à direita.
             "criteria": [
                 {
@@ -1962,6 +1970,8 @@ def etapas_persistidas(edital):
             "deliberationRule": deliberacao.da_coluna(etapa.regra_de_deliberacao),
             # A admissão do vídeo (166), pela mesma razão do efeito.
             "videoOption": etapa.admite_video,
+            "ownResultPublication": etapa.publica_resultado_proprio,
+            "ownResultSchedule": etapa.cronograma_do_resultado,
             # **E o barema, pela razão de tudo nesta lista** (146, risco 2 do plano): sem ele,
             # gravar Perfis, Cronograma ou Inscrição depois de compor a ficha a apagaria em
             # silêncio — `replace_draft` recria as Etapas, e a `CASCADE` leva os critérios junto.

@@ -87,6 +87,8 @@ TABELAS_APPEND_ONLY = (
     # nova, de modo que nenhuma alteração de linha existente é sequer legítima (148, FR-5425).
     "divulgacao_publicacaodasinscricoes",
     "divulgacao_inscricaonapublicacao",
+    "divulgacao_publicacaodaetapa",
+    "divulgacao_desfechopublicadodaetapa",
     # A contestação do que foi divulgado (018): a peça, o juízo de admissibilidade e a decisão.
     # Históricas pela mesma razão das demais — nascem e não mudam —, e com um agravante próprio:
     # a decisão é a fonte jurídica de um Resultado sucessor, e reescrevê-la depois faria o

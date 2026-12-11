@@ -1677,7 +1677,9 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
         return []
 
     eventos = {
-        evento.get("id") for evento in (snapshot.get("schedule") or []) if isinstance(evento, dict)
+        evento.get("id"): evento
+        for evento in (snapshot.get("schedule") or [])
+        if isinstance(evento, dict) and isinstance(evento.get("id"), str)
     }
     findings = []
     for posicao, item in enumerate(itens):
@@ -1685,6 +1687,32 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
             continue
         caminho = _caminho_da_entidade("stages", item, posicao)
         referencia = item.get("scheduleEventId")
+        publica_resultado = item.get("ownResultPublication", False)
+        if type(publica_resultado) is not bool or (
+            publica_resultado
+            and (item.get("forma") != "DECISORIA" or not item.get("modalityCodes"))
+        ):
+            findings.append(
+                _impeditivo(
+                    RESTRICAO_VIOLADA,
+                    "A publicação própria exige uma Etapa decisória restrita por modalidade.",
+                    f"{caminho}/ownResultPublication",
+                )
+            )
+        elif publica_resultado:
+            findings.extend(_cronograma_do_resultado_da_etapa(item, eventos, caminho))
+            from processo_seletivo.resultados.domain.regra import impedimento_da_regra
+
+            impedimento = impedimento_da_regra(item)
+            if impedimento:
+                findings.append(
+                    _impeditivo(
+                        RESTRICAO_VIOLADA,
+                        f"A Etapa precisa produzir resultado para ter publicação própria. "
+                        f"{impedimento[1]}.",
+                        f"{caminho}/ownResultPublication",
+                    )
+                )
         if referencia is not None and referencia not in eventos:
             findings.append(
                 _impeditivo(
@@ -1763,6 +1791,41 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
                 )
             )
     return findings
+
+
+def _cronograma_do_resultado_da_etapa(item, eventos, caminho):
+    mensagem = (
+        "Vincule a convocação, a verificação, a preliminar, o período de recurso e a definitiva "
+        "a eventos distintos do Cronograma, nesta ordem."
+    )
+    previsao = item.get("ownResultSchedule")
+    chaves = {"convocacao", "preliminar", "recurso", "definitiva"}
+    if isinstance(previsao, dict) and set(previsao) == chaves:
+        referencias = (
+            previsao["convocacao"],
+            item.get("scheduleEventId"),
+            previsao["preliminar"],
+            previsao["recurso"],
+            previsao["definitiva"],
+        )
+        if all(isinstance(ref, str) and ref in eventos for ref in referencias):
+            inicio = [_instante(eventos[ref].get("startAt")) for ref in referencias]
+            fim_recurso = _instante(eventos[referencias[3]].get("endAt"))
+            fim_entrevista = _instante(eventos[referencias[1]].get("endAt")) or inicio[1]
+            if (
+                len(set(referencias)) == len(referencias)
+                and all(inicio)
+                and fim_recurso
+                and inicio[0]
+                <= inicio[1]
+                <= fim_entrevista
+                <= inicio[2]
+                <= inicio[3]
+                < fim_recurso
+                <= inicio[4]
+            ):
+                return []
+    return [_impeditivo(RESTRICAO_VIOLADA, mensagem, f"{caminho}/ownResultSchedule")]
 
 
 def _coerencia_do_barema(snapshot: dict) -> list[ValidationFinding]:

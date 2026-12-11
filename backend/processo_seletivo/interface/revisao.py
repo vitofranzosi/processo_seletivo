@@ -29,6 +29,7 @@ from processo_seletivo.editais.domain import cadastro_de_reserva, quadro
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain.documentos import denominacao_do_codigo
+from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.editais.domain.mutabilidade import RAIZ
 from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
 from processo_seletivo.interface import origens
@@ -410,6 +411,11 @@ def _etapa(etapa, snapshot):
     # A admissão do vídeo (166, FR-7106), com as palavras do documento, só onde é declarada.
     if frase := admissao_do_video.frase(etapa):
         linhas.append(Rotulada("Vídeo", frase))
+    if etapa.get("ownResultPublication") is True:
+        linhas.append(Rotulada("Resultado", "A etapa terá publicação própria de resultado."))
+        linhas.extend(
+            Rotulada(rotulo, evento) for rotulo, evento in vinculos_do_resultado(etapa, snapshot)
+        )
     vinculado = next(
         (
             evento
@@ -1110,6 +1116,7 @@ _LIDOS_POR_COLECAO = {
         "deliberationRule",
         # A admissão do vídeo (166, FR-7106): a linha "Vídeo" de `_etapa`.
         "videoOption",
+        "ownResultPublication",
     ),
     "sections": ("title", "order", "type", "content", "source"),
     # A ordem é a da lista: o conteúdo publica os Anexos na ordem editorial, e a conferência os

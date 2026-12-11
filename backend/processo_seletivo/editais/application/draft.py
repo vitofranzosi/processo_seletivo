@@ -535,6 +535,8 @@ def replace_draft(
                     regra_de_deliberacao=deliberacao.para_coluna(stage.get("deliberationRule")),
                     # A admissão do vídeo (166, FR-7102): só `true` admite.
                     admite_video=admissao_do_video.ler(stage.get("videoOption")),
+                    publica_resultado_proprio=stage.get("ownResultPublication") is True,
+                    cronograma_do_resultado=stage.get("ownResultSchedule") or {},
                 )
                 for stage in stages
             ]

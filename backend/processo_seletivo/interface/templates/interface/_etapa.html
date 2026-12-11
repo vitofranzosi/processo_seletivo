@@ -333,6 +333,22 @@
   institucional que ainda não existe (P-0). Desabilitado ele não é enviado, e a Etapa que o tinha
   marcado em desenvolvimento continua marcada no rascunho só se a chave voltar.
   {% endcomment %}
+  <p>
+    <label for="etapa-{{ indice }}-publicaResultadoProprio">Publicar resultado próprio desta etapa</label>
+    <select id="etapa-{{ indice }}-publicaResultadoProprio" name="etapa-{{ indice }}-publicaResultadoProprio">
+      <option value="0"{% if not etapa_linha.ownResultPublication %} selected{% endif %}>Não</option>
+      <option value="1"{% if etapa_linha.ownResultPublication %} selected{% endif %}>Sim</option>
+    </select>
+    {% recusa_de recusas "etapa" indice "ownResultPublication" as recusado_resultado %}
+    {% if recusado_resultado %}<span class="recusa" role="alert">{{ recusado_resultado }}</span>{% endif %}
+  </p>
+  <fieldset>
+    <legend>Cronograma da publicação própria</legend>
+    {% include "interface/_evento_do_resultado_da_etapa.html" with chave="convocacao" rotulo="Convocação para verificação" selecionado=etapa_linha.ownResultSchedule.convocacao %}
+    {% include "interface/_evento_do_resultado_da_etapa.html" with chave="preliminar" rotulo="Resultado preliminar" selecionado=etapa_linha.ownResultSchedule.preliminar %}
+    {% include "interface/_evento_do_resultado_da_etapa.html" with chave="recurso" rotulo="Período de recurso" selecionado=etapa_linha.ownResultSchedule.recurso %}
+    {% include "interface/_evento_do_resultado_da_etapa.html" with chave="definitiva" rotulo="Resultado definitivo" selecionado=etapa_linha.ownResultSchedule.definitiva %}
+  </fieldset>
   {% chave_do_video as video_ligado %}
   <div class="campos dependentes so-decisoria so-colegiada">
     <p class="opcao">

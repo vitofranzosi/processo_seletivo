@@ -115,6 +115,9 @@ def _stages(edital: Edital) -> list[dict]:
         # **A admissão do vídeo** (166, degrau 25): sempre presente, `true` ou `false`. Quem recusa
         # a admissão fora da Etapa colegiada, sem alcance ou sem período é a conferência (FR-7103).
         item.update(admissao_do_video.publicar(etapa.admite_video))
+        if etapa.publica_resultado_proprio:
+            item["ownResultPublication"] = True
+            item["ownResultSchedule"] = etapa.cronograma_do_resultado
         itens.append(item)
     return itens
 
