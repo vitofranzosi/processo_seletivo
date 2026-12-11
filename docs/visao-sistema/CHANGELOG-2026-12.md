@@ -109,3 +109,40 @@ O `M` do provisionamento já dizia **81** com as três tabelas da 184: o própri
 - **Não decidido aqui:** a D-007 (o que prevalece para quem já foi chamado numa reservada e depois alcança a ampla, para chamada pendente e para ocupação confirmada) e a D-009, item 3 (se a posição saltada por falta de candidato fica consumida). A página as descreve como pendentes e diz o que o sistema faz enquanto isso.
 - **Não feito pela 184:** a Retificação da sequência publicada (FR-8631), a regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633).
 - **Não feito nesta atualização:** nenhuma tela foi percorrida (o percurso é o do roteiro de homologação da spec, que não foi refeito), a suíte inteira não rodou, e as Novidades do GPS não ganharam nota.
+
+# Atualização de 11/12/2026 da Visão do Sistema: a publicação do resultado da Etapa (185)
+
+A `main` recebeu o #598 (merge `33f60ab1`), que implementou a spec 185: a Etapa de verificação decisória e restrita por modalidade (PPI, PcD) pode ter **publicação própria do resultado**, com a convocação, um resultado preliminar que abre o recurso da Etapa e um resultado definitivo, sem ato de ordenação. O PR passou por análise crítica, por uma revisão do regime (a opção só nas Etapas admitidas, os Eventos criados pelo GPS, a trava da Retificação), por testes de garantia e por uma revisão de UI/UX pela tela. A Visão não a descrevia. Esta atualização a descreve contra a `main` em `33f60ab1`.
+
+## O que mudou na documentação
+
+- **Seção nova, *O resultado próprio da Etapa de verificação*** (`#resultado-da-etapa`), na página *Resultados e recursos*, entre a publicação do resultado do marco e os recursos, com sete subseções:
+  - **declarar no Edital** (`#resultado-proprio-declarar`): *Publicar resultado próprio desta etapa*, com *Não* por padrão, só na Etapa decisória e restrita por modalidade; com *Sim*, o GPS cria no Cronograma os quatro Eventos vinculados — convocação, preliminar, recurso e definitiva — e quem elabora define só as datas; o vínculo é marca do Evento (D-001, D-002), sem lixeira no Cronograma; *Não*, ou a Etapa removida, remove os Eventos; a gravação recusa marca órfã, papel repetido e papel faltando, e a publicação confere a ordem dos períodos;
+  - **a convocação é a agenda da Etapa publicada** (167), que a página pública passa a chamar *“Convocação para verificação: ‹Etapa›”* (`#resultado-proprio-convocacao`);
+  - **a preliminar** parte da convocação, lista *protocolo · Perfil · desfecho*, com três desfechos, e abre o prazo de recurso — no início do período publicado, ou na publicação atrasada, com o fim deslocado pelo atraso (`#resultado-proprio-preliminar`);
+  - **a definitiva** espera o prazo e os julgamentos e reavaliações, traz todos os desfechos vigentes e é uma por Etapa; o titular lê a decisão do recurso antes dela (`#resultado-proprio-definitiva`);
+  - **o que espera a definitiva** (`#resultado-proprio-dependentes`): a emissão e a publicação da ordem, a relação do sorteio e a convocação, individual e em lote, dos recortes que dependem da verificação, com as quatro recusas; a trava é por recorte, e a ocupação lê a definitiva pendente como obsolescência;
+  - **a Retificação não muda o regime quando já há ato dependente**, nos dois sentidos, nomeando o ato (FR-8713, D-003); sem ato dependente, ligar cria os quatro Eventos e desligar os remove; os Editais existentes ficam como estão (`#resultado-proprio-retificacao`);
+  - **o mapa do Edital** (127): a Etapa com publicação própria é esperada pela declaração, e quem publica vê a preliminar e a definitiva como providência (FR-8715, D-006) (`#resultado-proprio-mapa`);
+  - **as decisões e o que ficou em aberto** (`#resultado-proprio-decisoes`): a **D-007** (a lista pública mantém o desfecho por protocolo, inclusive os negativos, com a avaliação de LGPD da instituição por fazer), a **D-008** (a correção da preliminar só abre prazo para o resultado que publica pela primeira vez) e o ***Não* livre** por decisão do usuário, com a obrigatoriedade como questão em aberto.
+- **Frases e tabelas que passaram a citar a 185:** o fluxo do início; o lead de *Resultados e publicações* (a exceção ao “sobre um ato de ordenação”); *O que se pode contestar*; um aviso na agenda da Etapa; as linhas *Agendas* e *Resultados das etapas de verificação* da página pública; o parágrafo das Etapas no mapa do Edital (127), que dizia só *“sem efeito no GPS”*; a tabela da Seleção em *O que eu consigo configurar?*; a matriz de permissões; as rotas da gestão e do portal; o catálogo (uma linha nova, Implementado); o estado por área; o glossário (*Publicação própria do resultado da Etapa*).
+- **Pendências registradas, sem decidir:** a linha *Resultado próprio da Etapa: o que a 185 deixou pendente* (a correção que não publica resultado novo e ainda anuncia um prazo; nenhum aviso por e-mail) e a linha *Publicação própria da verificação* nas decisões pendentes (a obrigatoriedade e a avaliação de LGPD).
+- **Divergência registrada:** a D-007 diz *“os quatro desfechos”*, e o código tem três; o cabeçalho da spec ainda diz *“Implementação em validação”*.
+- **Maturidade recontada** pelo método da seção, sobre `33f60ab1`: 185 pastas, 150 migrations (a 185 acrescentou quatro: `divulgacao/0008`, `editais/0035`, `editais/0036`, `recursos/0005`), 28 módulos, 698 arquivos Python (198,0 mil linhas), 310 templates, 1 424 + 27 testes e 204 + 57 rotas. São **83 tabelas append-only**, duas a mais (`divulgacao_publicacaodaetapa`, `divulgacao_desfechopublicadodaetapa`). São **116 gatilhos**, em 43 migrations, sobre 92 tabelas: a busca por texto deu 106, em 42, sobre 83; somam-se os nove da 182, criados por laço, e um segundo `publicacao_da_etapa_append_only`, que a `divulgacao/0008` cria com o mesmo nome sobre as duas tabelas. As citações de 81 e 112 na auditoria e no estado por área passaram a 83 e 116.
+- **Revisões, a nota de alcance, a linha do topo e o rodapé** citam esta atualização.
+
+## O `CLAUDE.md`
+
+O `M` do provisionamento já dizia **83** com as duas tabelas da 185: o próprio PR da 185 o atualizou. Nada mudou ali.
+
+## Como foi conferido
+
+- Leitura direta da `spec.md`, do `research.md` (D-001 a D-008) e do `tasks.md` (T001 a T035) da 185 e do código da `main` em `33f60ab1`, sem leituras paralelas. Os rótulos vêm dos *templates* (`_etapa.html`, `_evento.html`, `resultados_da_etapa.html`, `retificar.html`, `_retificacao_periodos_do_resultado.html`, `portal/resultado_da_etapa.html`, `selecao.html`, `agenda_da_etapa.html`, `acompanhamento.html`); as recusas, de `divulgacao/application/etapas.py`, `definitivas_da_etapa.py`, `publicacoes/application/retificacoes.py` e `editais/domain/validation.py`; o mapa, de `interface/andamento.py`.
+- Verificações estruturais da página: nenhum `id` repetido, toda âncora interna com destino, tags fechadas.
+- `tests/interface/test_documentacao_do_sistema.py` e `tests/test_citacoes_de_requisito.py` rodaram contra PostgreSQL, num banco próprio; `ruff check` e `ruff format --check` passaram.
+
+## Limites registrados
+
+- **Não decidido aqui:** se toda verificação restrita deve ter publicação própria, sem *Não*, e a avaliação de LGPD da lista com os desfechos negativos (D-007). A página as descreve como abertas.
+- **Não feito pela 185:** o aviso por e-mail da preliminar, da definitiva e da decisão do recurso da Etapa; a correção que não publica resultado novo ainda anuncia prazo (pendência da D-008); a T013 segue aberta na lista de tarefas.
+- **Não feito nesta atualização:** nenhuma tela foi percorrida (o percurso é o do `quickstart.md` e o da revisão pela tela de 11/12, que não foram refeitos), a suíte inteira não rodou, e as Novidades do GPS não ganharam nota.

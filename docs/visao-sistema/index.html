@@ -89,7 +89,7 @@
 <nav class="trilha-nav" aria-label="Você está em"></nav>
 <article class="pagina" id="pg-inicio" data-camada="entender" data-titulo="Início">
 <section id="inicio">
-        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · importação da configuração por arquivo (183) acrescentada em 10/12/2026 contra a <code>main</code> em <code>01abac3c</code> · vaga acrescida em Perfil com modalidades (184) acrescentada em 11/12/2026 contra a <code>main</code> em <code>1854b42b</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
+        <p class="trilha">Visão do produto · base consolidada em 13/11/2026 contra a <code>main</code> em <code>214c8cd7</code> · tratamento de CPF coincidente atualizado em 02/12/2026 a partir da feature 182, validada localmente na branch em <code>cb91357c</code> · importação da configuração por arquivo (183) acrescentada em 10/12/2026 contra a <code>main</code> em <code>01abac3c</code> · vaga acrescida em Perfil com modalidades (184) acrescentada em 11/12/2026 contra a <code>main</code> em <code>1854b42b</code> · publicação do resultado da Etapa de verificação (185) acrescentada em 11/12/2026 contra a <code>main</code> em <code>33f60ab1</code> · o histórico das revisões está em <a href="#pg-sobre">Sobre esta documentação</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -263,6 +263,7 @@
     <li>Distribuição<small>quem avalia qual inscrição</small></li>
     <li class="etapa">Avaliação<small>nota ou decisão</small></li>
     <li class="ato">Consolidação<small>Resultado da Etapa</small></li>
+    <li class="opc">Resultado próprio da Etapa<small>verificação: preliminar, recurso e definitivo</small></li>
     <li class="ato">Ordenar<small>por nota ou por sorteio, por recorte</small></li>
     <li class="pub">Publicar resultado<small>preliminar ou definitivo</small></li>
     <li class="opc">Recursos<small>dentro da janela</small></li>
@@ -1705,6 +1706,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>Peso</td><td>Número</td><td>Cartão da Etapa</td><td>Obrigatório quando um marco a soma. O peso mora na Etapa, não no marco.</td></tr>
         <tr><td>Avaliações por inscrição</td><td>1 · mais de uma</td><td>Cartão da Etapa</td><td>Na decisória, mais de uma pede a <a href="#deliberacao">regra de deliberação</a> (maioria, só ímpar, ou unanimidade para um dos lados). Na pontuada, mais de uma <strong>não consolida</strong>: não há como declarar a combinação de notas. <span class="selo selo-parc">Parcial</span></td></tr>
         <tr><td>Datas da Etapa</td><td>Vínculo a um Evento</td><td>Cartão da Etapa</td><td>Informa; não bloqueia avaliação fora do período.</td></tr>
+        <tr><td>Publicar resultado próprio desta etapa</td><td>Não (padrão) · Sim, com os períodos da convocação, do resultado preliminar, do recurso e do resultado definitivo</td><td>Cartão da Etapa</td><td>Só na Etapa decisória restrita por modalidade. Com Sim, o GPS cria os quatro Eventos vinculados no Cronograma, e quem elabora define só as datas; depois de publicado, mudar o regime pede Retificação, recusada se já houver ato dependente (185). <a href="#resultado-da-etapa">Mais</a></td></tr>
       </tbody>
     </table></div>
 
@@ -2466,7 +2468,10 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       mesmo resumo que a tela da <a href="#distribuicao">distribuição</a> lê: uma Etapa pode pedir, ao mesmo tempo,
       distribuir, avaliar e consolidar, com a contagem junto. A Etapa que nada consome <strong>não é cobrada</strong>:
       aparece no pé do cartão como <em>“Atenção: ‹Etapa› está declarada no Edital, e nenhum ato do GPS depende do
-      resultado dela.”</em>, e no nível 2 como célula <em>“sem efeito no GPS”</em>.
+      resultado dela.”</em>, e no nível 2 como célula <em>“sem efeito no GPS”</em>. <strong>Desde a 185</strong>, a
+      Etapa que declara <a href="#resultado-proprio-mapa">publicação própria do resultado</a> é esperada pela
+      própria declaração, e quem publica vê <em>“Publicar o resultado preliminar de ‹Etapa›”</em> e, depois, o
+      definitivo, que aguarda com a razão enquanto o prazo de recurso corre.
     </p>
     <p>
       <strong>O que saiu do cartão, e o que ficou.</strong> Depois da publicação a trilha de situação não aparece: o
@@ -7917,6 +7922,11 @@ Se já houver Resultado
       <p>A <a href="#agenda">Agenda dos Editais</a> (101) mostra o <em>cronograma</em> de todos os Editais da unidade, só leitura. A agenda da Etapa mostra <em>pessoas e horários</em> de uma Etapa. As duas não se ligam no código. A <em>banca</em> daqui é um ponto de atendimento — atende uma pessoa por vez —, e não o grupo de avaliadores da comissão.</p>
     </div>
 
+    <div class="aviso aviso-nota">
+      <span class="titulo">Na Etapa com publicação própria, a agenda é a convocação (185)</span>
+      <p>Quando a Etapa declara <a href="#resultado-da-etapa">publicação própria do resultado</a>, a agenda publicada é a convocação para a verificação: a página pública a chama <em>“Convocação para verificação: ‹Etapa›”</em>, e o resultado preliminar parte da relação que ela congelou. Não há segunda lista de convocados.</p>
+    </div>
+
     <h3>Quem conduz, e onde</h3>
     <p>
       Quem tem a permissão de gerir a comissão (<code>comissao:gerir</code>, o Gestor) ou preside o Processo.
@@ -10303,7 +10313,9 @@ FILA        = chamáveis
     <p class="lead">
       Divulgar um resultado é um ato de quem tem a <strong>permissão de publicar resultado</strong>,
       sobre um <a href="#ato">ato de ordenação</a> já emitido — portanto sobre <strong>um recorte</strong>.
-      Ele congela duas projeções que não se misturam e gera o documento oficial.
+      Ele congela duas projeções que não se misturam e gera o documento oficial. A exceção, desde a 185, é
+      a Etapa de verificação que declara publicação própria: o desfecho dela sai em ato à parte, sem
+      ordenação — ver <a href="#resultado-da-etapa">O resultado próprio da Etapa de verificação</a>.
     </p>
 
     <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
@@ -10512,6 +10524,218 @@ FILA        = chamáveis
   </section>
 
   <!-- ============================================================ -->
+  <section id="resultado-da-etapa">
+    <h2>O resultado próprio da Etapa de verificação (185) <span class="selo selo-impl">Implementado</span></h2>
+    <p class="lead">
+      A verificação PPI ou PcD decide se a inscrição permanece na reserva, e até a 185 esse desfecho só se
+      tornava público pela publicação de um marco — portanto depois de uma <a href="#ato">ordem de
+      classificação</a>. Agora a Etapa pode ter <strong>publicação própria</strong>: a convocação para a
+      verificação, um resultado preliminar que abre o recurso e um resultado definitivo, sem ato de
+      ordenação. Spec 185, mergeada em 11/12/2026 (#598), com a revisão do regime feita no mesmo PR.
+    </p>
+
+    <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
+      <h4>Publicação do resultado de um marco ≠ Publicação própria da Etapa</h4>
+      <div class="par">
+        <div><strong>Publicação do resultado de um marco</strong><p>Divulga uma ordem de classificação de um recorte, com posição e pontuação. Abre o prazo de recurso do marco. É a que esta página descreve acima.</p></div>
+        <div><strong>Publicação própria da Etapa</strong><p>Divulga o desfecho da verificação de cada inscrição convocada, por protocolo, sem nota e sem posição. Abre o prazo de recurso <em>da Etapa</em>. Só existe na Etapa que a declara.</p></div>
+      </div>
+      <p class="par-rodape">As duas convivem: o marco publicado depois reconhece o prazo que a preliminar da Etapa já abriu, e não abre outro para aquele desfecho.</p>
+    </div>
+
+    <h3 id="resultado-proprio-declarar">Declarar no Edital: só nas Etapas admitidas, e o GPS cria os Eventos</h3>
+    <p>
+      No cartão da Etapa, <span class="rotulo-ui">Publicar resultado próprio desta etapa</span>, com
+      <span class="rotulo-ui">Não</span> (o padrão) e <span class="rotulo-ui">Sim</span>. A opção aparece
+      <strong>só na Etapa decisória e restrita por modalidade</strong>: na pontuada, ou na que alcança todas as
+      inscrições, o bloco some, e a leitura do formulário descarta o <em>Sim</em> que chegar de lá. A API, que
+      não passa pela tela, é recusada pelo domínio: <em>“A publicação própria exige uma Etapa decisória restrita
+      por modalidade.”</em> O valor independe do caráter classificatório, e Etapa anterior à funcionalidade é
+      lida como <em>Não</em>.
+    </p>
+    <p>
+      Com <span class="rotulo-ui">Sim</span>, o cartão abre <span class="rotulo-ui">Períodos da publicação
+      própria</span>, com início e término de quatro períodos, e quem elabora <strong>só define as datas</strong>.
+      Ao gravar, o GPS cria no Cronograma <strong>quatro Eventos vinculados à Etapa</strong>, um por papel:
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Papel</th><th>O que marca</th><th>Término</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rotulo-ui">Convocação para a verificação</span></td><td>Quando sai a relação dos convocados, com horário e orientações</td><td>opcional</td></tr>
+          <tr><td><span class="rotulo-ui">Resultado preliminar</span></td><td>Quando sai o desfecho de cada convocado</td><td>opcional</td></tr>
+          <tr><td><span class="rotulo-ui">Período de recurso</span></td><td>O prazo contra o resultado da Etapa</td><td><strong>obrigatório</strong></td></tr>
+          <tr><td><span class="rotulo-ui">Resultado definitivo</span></td><td>Quando sai a lista que os atos seguintes leem</td><td>opcional</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>O vínculo é marca do Evento, e é o GPS que a põe</strong> (D-001, D-002). Nenhum canal vincula à Etapa um Evento escolhido à mão, nem dá o mesmo papel a dois Eventos da mesma Etapa. O tipo do Evento é texto livre, e decidir um prazo de recurso lendo o que alguém digitou foi a alternativa descartada.</li>
+      <li><strong>No Cronograma</strong>, o Evento vinculado diz <em>“Período de recurso da Etapa ‹nome›. O período se ajusta aqui ou no cartão da Etapa; o evento sai junto com a publicação própria.”</em> As datas e o local se editam ali; a lixeira não aparece, e a remoção isolada é recusada. Tipo, local, visibilidade e posição que alguém ajustou continuam como ficaram; a descrição composta pelo GPS acompanha o nome da Etapa.</li>
+      <li><strong>Declarar <em>Não</em>, ou remover a Etapa, em elaboração, remove os quatro Eventos.</strong> Trocar a forma para pontuada, ou o alcance para todas as inscrições, também.</li>
+      <li><strong>A gravação recusa</strong> marca órfã, papel repetido e Etapa com <em>Sim</em> a que falte o Evento de algum papel; a recusa se ancora no período que falta, no cartão da Etapa. <strong>A publicação confere a ordem</strong> — <em>“Os períodos da publicação própria precisam seguir esta ordem: convocação, verificação, resultado preliminar, período de recurso (com término) e resultado definitivo.”</em> —, e por isso a Etapa precisa estar vinculada ao Evento da própria verificação.</li>
+      <li><strong>Na Revisão e no documento do Edital</strong>, a Etapa ganha <em>“A etapa terá publicação própria de resultado.”</em> e uma linha por papel com o período, lido do Evento vinculado.</li>
+    </ul>
+
+    <h3 id="resultado-proprio-convocacao">A convocação é a agenda da Etapa publicada</h3>
+    <p>
+      A 185 não criou uma segunda lista de convocados: a convocação para a verificação é a
+      <a href="#agenda-da-etapa">agenda da Etapa</a> (167) publicada, com a relação que ela congelou. Na página
+      pública da seleção, o link da agenda dessa Etapa passa a se chamar <em>“Convocação para verificação:
+      ‹Etapa›”</em>, e a página da agenda leva o mesmo título. Como a Etapa é restrita por modalidade, a agenda
+      já identifica só pelo número da inscrição, e nunca traz o endereço da sala.
+    </p>
+
+    <h3 id="resultado-proprio-preliminar">O resultado preliminar abre o prazo de recurso</h3>
+    <p>
+      A porta é <span class="rotulo-ui">Publicações das inscrições</span>, que ganha a seção
+      <span class="rotulo-ui">Resultados das etapas de verificação</span>, com um link por Etapa que declara
+      publicação própria. A tela <span class="rotulo-ui">Resultado da Etapa — ‹Etapa›</span> escolhe
+      <span class="rotulo-ui">Preliminar</span> ou <span class="rotulo-ui">Definitiva</span> e mostra a prévia
+      antes do irreversível: quantas inscrições convocadas, a fonte (<em>“Fonte: Convocação para a verificação,
+      publicada em …”</em>), o prazo previsto no Cronograma, a relação a publicar, a autoridade signatária e
+      <span class="rotulo-ui">Confirmar publicação</span>. Quem pratica é o Publicador
+      (<code>resultado:publicar</code>), no escopo do Edital.
+    </p>
+    <ul>
+      <li><strong>Parte da convocação.</strong> A preliminar lista quem a agenda vigente chamou, com o Resultado vigente de cada um. Sem convocação publicada, <em>“Publique a convocação da verificação primeiro.”</em>; com convocado sem desfecho consolidado, <em>“Há inscrições convocadas sem desfecho.”</em> Nada se publica pela metade.</li>
+      <li><strong>A lista</strong> é <em>protocolo · Perfil · desfecho</em>, sem nota nem posição, com um de três desfechos: <em>“Permanece na reserva”</em>, <em>“Segue apenas na ampla concorrência”</em> (a retirada da reserva da 164, que preserva a Modalidade declarada) e <em>“Eliminada do processo seletivo”</em>, quando o Edital prevê e a regra a aplicou. Parecer, motivo individual, laudo, condição de deficiência e documento comprobatório ficam fora (FR-8710).</li>
+      <li><strong>O prazo.</strong> A preliminar abre o recurso da Etapa. O prazo abre no início do período publicado, e não antes — a preliminar que sai cedo não dá prazo mais longo que o do Edital —; atrasada, abre na publicação, e o fim é deslocado pelo mesmo atraso. O documento oficial diz o período inteiro.</li>
+      <li><strong>O ato</strong> grava operador, autoridade signatária, momento, a versão do Edital que o rege, a convocação de origem e o documento oficial em PDF, gerado uma vez e gravado no ato. Confirmações repetidas ou simultâneas produzem uma publicação só; a prévia que mudou antes da confirmação pede nova conferência.</li>
+      <li><strong>Na página pública da seleção</strong>, a seção <em>Resultados das etapas de verificação</em> leva ao ato vigente (<code>/selecoes/resultados-de-etapa/&lt;id&gt;/</code>, sem login): o prazo de recurso, <em>“Consulte sua inscrição para recorrer.”</em>, o documento oficial e o histórico da Etapa.</li>
+      <li><strong>No acompanhamento</strong>, o titular vê o desfecho que a preliminar divulgou, o prazo e o caminho para recorrer; o recurso é o de sempre (<a href="#recursos">018</a>), contra o resultado da Etapa, e a peça guarda a linha publicada que contestou.</li>
+    </ul>
+
+    <h3 id="resultado-proprio-definitiva">A definitiva espera o prazo e os julgamentos</h3>
+    <p>
+      A decisão de cada recurso chega ao titular antes da definitiva: <em>“O julgamento do seu recurso ‹protocolo›,
+      em dd/mm/aaaa, corrigiu este resultado: ele passa a ser «‹desfecho›» com a publicação do resultado
+      definitivo.”</em> A lista pública vigente continua a preliminar até lá.
+    </p>
+    <p>
+      A definitiva é recusada enquanto o prazo corre — <em>“Aguarde o encerramento do prazo de recurso, em dd/mm/aaaa
+      às hh:mm.”</em> — e enquanto houver recurso ou reavaliação por concluir — <em>“Conclua os julgamentos e as
+      reavaliações da Etapa.”</em> Encerrado o prazo sem recurso, ela sai com os desfechos da preliminar. Ela traz
+      <strong>todos</strong> os desfechos vigentes das inscrições convocadas, os mantidos e os alterados por recurso,
+      e não volta a preliminar. Cada Etapa tem a sua: a PPI pode ter a definitiva enquanto a PcD ainda espera os
+      próprios recursos. A correção de uma lista publicada é ato sucessor, com <span class="rotulo-ui">Motivo público
+      da correção</span> obrigatório; o anterior e o documento dele continuam consultáveis. A sucessora relê a agenda
+      vigente, e alcança quem foi convocado depois da preliminar.
+    </p>
+
+    <h3 id="resultado-proprio-dependentes">O que espera a definitiva</h3>
+    <p>
+      A definitiva vigente é a referência dos atos que dependem do desfecho da reserva (FR-8708). Enquanto ela falta,
+      a <strong>emissão da ordem de classificação</strong>, a <strong>publicação de ordem já emitida</strong>, a
+      <strong>relação de habilitados ao sorteio</strong> e a <strong>convocação</strong>, individual e em lote, são
+      recusadas para os recortes que dependem da verificação, nomeando a Etapa:
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Recusa</th><th>Quando</th><th>Caminho</th></tr></thead>
+        <tbody>
+          <tr><td><code>definitiva_da_etapa_pendente</code></td><td>A Etapa que o recorte lê não tem definitiva — <em>“Aguarde o resultado definitivo de ‹Etapa›.”</em></td><td>Publicar a definitiva da Etapa</td></tr>
+          <tr><td><code>definitiva_da_etapa_desatualizada</code></td><td>Os Resultados vigentes mudaram desde a definitiva — <em>“Confira e corrija o resultado definitivo de ‹Etapa›.”</em></td><td>Publicar a definitiva corrigida</td></tr>
+          <tr><td><code>definitiva_da_etapa_superada</code></td><td>A ordem citou uma definitiva que foi corrigida depois — <em>“Emita uma nova ordem com os resultados definitivos vigentes das etapas.”</em></td><td>Emitir a ordem sucessora</td></tr>
+          <tr><td><code>definitiva_da_relacao_superada</code></td><td>A relação do sorteio é anterior à definitiva vigente</td><td>Publicar nova relação de habilitados</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>A trava é por recorte, e não do Edital.</strong> Dependem da verificação as listas reservadas das
+      Modalidades que a Etapa alcança, quando há inscrição nelas, e a ampla só quando o desfecho desfavorável ou a
+      ausência <em>elimina</em>. O marco sorteado depende pela Etapa de habilitação do sorteio. Os outros recortes
+      seguem. A ordem grava as definitivas que leu, e a ocupação lê a definitiva pendente ou desatualizada como causa
+      de obsolescência, e não como erro. Publicações e ordens anteriores continuam reproduzíveis pelas referências
+      originais.
+    </p>
+
+    <h3 id="resultado-proprio-retificacao">A Retificação não muda o regime quando já há ato dependente</h3>
+    <p>
+      Ligar ou desligar a publicação própria muda de onde sai o prazo de recurso do resultado da Etapa e se a
+      classificação espera a definitiva. Por isso a Retificação que muda o regime é <strong>recusada nos dois
+      sentidos</strong> quando já existe ato que se apoiou no regime vigente (FR-8713, D-003): a publicação própria da
+      Etapa, uma publicação das inscrições que a cite, um recurso contra o resultado dela, ou, para um marco que a lê
+      — ou cujo sorteio a tem como Etapa de habilitação —, a publicação do resultado, uma ordem emitida ou a relação
+      de habilitados publicada. A recusa nomeia o ato: <em>“A Etapa «‹nome›» já tem ‹ato›. Ligar a publicação própria
+      agora mudaria de onde sai o prazo de recurso de quem já foi avaliado.”</em> Ela vale na gravação e na
+      publicação da Retificação, e os atos se procuram no conteúdo base, onde foram praticados.
+    </p>
+    <p>
+      Sem ato dependente, a mudança é aceita. Para ligar, a Retificação oferece <span class="rotulo-ui">Informar os
+      períodos da publicação própria</span>, e os quatro Eventos entram no Cronograma quando ela é publicada; para
+      desligar, eles saem no mesmo ato. A Retificação só oferece a publicação própria na Etapa admitida, ou na que
+      já a declara, e na Retificação o Evento vinculado nomeia a Etapa e não se remove sozinho.
+    </p>
+    <p class="miudo">
+      <strong>Editais existentes ficam como estão</strong> (FR-8714): nenhum conteúdo publicado é reescrito, a
+      ausência da declaração continua <em>Não</em>, e nenhum Evento existente passa a ser vinculado sem ato de quem
+      elabora. A migração <code>editais/0036</code> converteu os rascunhos de desenvolvimento que já declaravam
+      <em>Sim</em> no desenho anterior, ou os voltou a <em>Não</em> quando não fechavam os quatro papéis.
+    </p>
+
+    <h3 id="resultado-proprio-mapa">No mapa do Edital</h3>
+    <p>
+      Antes da revisão pela tela, o <a href="#andamento-da-selecao">mapa do Edital</a> (127) dizia <em>“sem efeito no
+      GPS”</em> da verificação, e quem publica lia que nenhuma ação era sua com a preliminar pronta. Agora a Etapa
+      com publicação própria é <strong>esperada pela própria declaração</strong> (FR-8715, D-006): entra na fase de
+      Avaliação, com distribuir, avaliar e consolidar para a presidência, e quem publica vê
+      <span class="rotulo-ui">Publicar o resultado preliminar de ‹Etapa›</span> e, depois,
+      <span class="rotulo-ui">Publicar o resultado definitivo de ‹Etapa›</span>. A definitiva <em>aguarda</em> com a
+      razão — <em>“o prazo de recurso da preliminar ainda corre, até …”</em> ou <em>“há recurso ou reavaliação da
+      Etapa por concluir”</em> —, e sem convocação ou com resultado pendente a publicação vem depois. A situação sai
+      da mesma função que decide a tela de publicação, e a providência leva a ela.
+    </p>
+
+    <h3 id="resultado-proprio-decisoes">Decisões do usuário, e o que ficou em aberto</h3>
+    <div class="aviso aviso-chave"><span class="titulo">Três decisões de 11/12/2026</span>
+      <ul>
+        <li><strong>D-007 — a lista pública mantém o desfecho de cada protocolo.</strong> Inclusive os negativos:
+          <em>“Segue apenas na ampla concorrência”</em> e <em>“Eliminada do processo seletivo”</em>. Como a
+          homologação das inscrições (148) publica protocolo e nome, o protocolo leva ao nome, e numa verificação PPI
+          ou PcD o desfecho negativo diz que a autodeclaração ou a condição não foi confirmada. A decisão é a escolha
+          institucional que a 148 reservava, feita para o resultado da verificação; ela não muda a regra da 017 nem a
+          das listas da 148, que continuam contando, sem nomear, os indeferidos e os eliminados. <strong>A avaliação
+          de LGPD dessa publicação é da instituição e não foi feita</strong>; a decisão é do produto e não a
+          substitui.</li>
+        <li><strong>D-008 — a correção da preliminar só abre prazo para o resultado que publica pela primeira
+          vez.</strong> O prazo de cada inscrição é o da primeira preliminar que publicou o resultado dela: desfecho
+          alterado, resultado refeito ou inscrição acrescentada têm o prazo da correção; o que ela só republica guarda
+          o prazo original. O documento, a página pública e a prévia da correção dizem <em>“O prazo vale para as
+          inscrições cujo resultado esta correção alterou; as demais mantêm o prazo da publicação anterior.”</em></li>
+        <li><strong>O <em>Não</em> continua livre.</strong> Se toda verificação restrita por modalidade deve ter
+          publicação e recurso próprios, sem opção de <em>Não</em>, ficou para decisão posterior. O usuário registrou
+          que ocorrer depois da classificação não significa dispensar publicação e recurso próprios; até a decisão, a
+          opção continua nas Etapas admitidas, com <em>Não</em> como padrão.</li>
+      </ul>
+    </div>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que ficou pendente</span>
+      <ul>
+        <li><strong>A correção que não publica resultado novo</strong> ainda grava e anuncia um prazo próprio, que
+          não vale para ninguém, e a definitiva espera por ele (pendência registrada na D-008, sem efeito no
+          candidato).</li>
+        <li><strong>Nenhum aviso por e-mail</strong> sai da preliminar, da definitiva ou da decisão do recurso: o
+          titular as lê no acompanhamento.</li>
+        <li><strong>T013</strong>, a conferência final contra todos os requisitos pelo <code>Makefile</code>, segue
+          aberta na lista de tarefas; a suíte inteira contra PostgreSQL passou em 11/12 (T024).</li>
+      </ul>
+    </div>
+
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A declaração, os papéis e o vínculo</dt><dd><code>editais/domain/etapas.py</code> (<code>admite_publicacao_propria</code>, <code>PAPEIS_DO_RESULTADO</code>, <code>eventos_do_resultado</code>) · <code>editais/models/cronograma.py</code> · migrations <code>editais/0035</code> e <code>0036</code></dd>
+      <dt>A composição e o Cronograma</dt><dd><code>interface/forms.py</code> · <code>interface/templates/interface/_etapa.html</code> · <code>_evento.html</code> · <code>editais/domain/validation.py</code></dd>
+      <dt>A Retificação</dt><dd><code>publicacoes/application/retificacoes.py</code> (<code>_ato_que_depende_do_regime</code>) · <code>interface/retificacao.py</code> · <code>_retificacao_periodos_do_resultado.html</code></dd>
+      <dt>A prévia e a confirmação</dt><dd><code>divulgacao/application/etapas.py</code> (<code>preparar</code>, <code>publicar</code>, <code>janela_de_recurso</code>, <code>DESFECHOS</code>) · <code>divulgacao/infrastructure/documento_da_etapa.py</code> · <code>interface/resultados_da_etapa.py</code></dd>
+      <dt>As tabelas</dt><dd><code>divulgacao_publicacaodaetapa</code> e <code>divulgacao_desfechopublicadodaetapa</code>, append-only, com gatilhos de coerência, da migration <code>divulgacao/0008</code></dd>
+      <dt>O recurso e o acompanhamento</dt><dd><code>recursos/application/interpor.py</code> · <code>recursos/0005</code> (a linha publicada na peça) · <code>resultados/application/selectors.py</code></dd>
+      <dt>Os atos que esperam a definitiva</dt><dd><code>divulgacao/application/definitivas_da_etapa.py</code> · <code>classificacao/application/calculo.py</code> · <code>divulgacao/domain/publicabilidade.py</code> · <code>convocacao/application/convocar.py</code> · <code>sorteios/application/relacao.py</code> e <code>sorteio.py</code> · <code>ocupacao/application/selectors.py</code></dd>
+      <dt>O mapa do Edital</dt><dd><code>interface/andamento.py</code> (<code>PUBLICAR_ETAPA</code>)</dd>
+      <dt>Portal</dt><dd><code>portal/resultados_da_etapa.py</code> · <code>resultado_da_etapa.html</code> · <code>selecao.html</code> · <code>agenda_da_etapa.html</code> · <code>acompanhamento.html</code></dd>
+      <dt>Especificação</dt><dd><code>specs/185-publicacao-do-resultado-da-etapa/</code> — spec, pesquisa (D-001 a D-008) e tarefas (T001 a T035)</dd>
+    </dl></div></details>
+  </section>
+
+  <!-- ============================================================ -->
   <section id="recursos">
     <h2>Recursos e superação de resultados <span class="selo selo-impl">Implementado</span></h2>
     <p class="lead">
@@ -10523,7 +10747,9 @@ FILA        = chamáveis
     <p>
       Duas coisas: a <strong>publicação de resultado</strong> de um marco, e o <strong>Resultado de
       Etapa</strong> da própria inscrição — o indeferimento documental entra aqui, como resultado da
-      Etapa de análise. Um recurso por pessoa e por objeto.
+      Etapa de análise. Um recurso por pessoa e por objeto. Na Etapa com publicação própria, quem abre o
+      prazo contra o Resultado de Etapa é a preliminar dela, e o prazo de cada inscrição é o da primeira
+      preliminar que publicou o resultado dela (<a href="#resultado-proprio-preliminar">185</a>).
     </p>
 
     <h3>O ciclo da peça</h3>
@@ -12212,7 +12438,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>Teto</td><td>Quando o Edital declara, a frase do documento; atingido, o convite dá lugar a <em>“Limite atingido: você já enviou N inscrições neste Edital.”</em></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Sorteio público</td><td>Só o andamento do Edital inteiro, e a garantia de que a lista fecha antes dos números (145). Vem antes das vagas. O sorteio de cada vaga está no <strong>cartão dela</strong>. Ver <a href="#sorteio-no-cartao-da-vaga">O sorteio de cada vaga, no cartão dela</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Convocações</td><td>Só com publicação (149): as três mais recentes à vista, <em>“Publicações anteriores (N)”</em> e a orientação <em>“Foi convocado? As providências … estão em Minhas inscrições.”</em> A página de cada ato (<code>/selecoes/convocacoes/&lt;id&gt;/</code>, sem login) traz <em>“Está nesta relação?”</em>, o prazo, o resumo SHA-256 e o PDF, com nome, protocolo, vaga, lista e vencimento — e nada além</td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Agendas</td><td>Só com agenda publicada de uma Etapa (167): <em>“Agenda: {Etapa}”</em>, com o período e a data da publicação, que levam à página da agenda, com a busca <em>Encontre o seu horário</em> e os PDF de cada ato. Na Etapa restrita por Modalidade, só o número da inscrição. O endereço da sala nunca aparece. <a href="#agenda-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Agendas</td><td>Só com agenda publicada de uma Etapa (167): <em>“Agenda: {Etapa}”</em> — ou <em>“Convocação para verificação: {Etapa}”</em>, na Etapa com publicação própria (185) —, com o período e a data da publicação, que levam à página da agenda, com a busca <em>Encontre o seu horário</em> e os PDF de cada ato. Na Etapa restrita por Modalidade, só o número da inscrição. O endereço da sala nunca aparece. <a href="#agenda-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Resultados das etapas de verificação</td><td>Só com publicação própria de uma Etapa (185): um link por Etapa, <em>“Preliminar — {Etapa}”</em> ou <em>“Definitiva — {Etapa}”</em>, para o ato vigente, com o prazo de recurso, a lista por protocolo, o documento oficial e o histórico da Etapa. <a href="#resultado-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Cronograma</td><td>Os Eventos com a fase de cada um</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Edital e documentos</td><td>O documento oficial, anexos e, se houve Retificação, <em>“Este Edital foi retificado…”</em> com o que mudou em linguagem de domínio</td><td><span class="selo selo-impl">Implementado</span></td></tr>
         </tbody>
@@ -13317,7 +13544,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
 <tr><td>Convocar, registrar desfecho, comunicar, atestar</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Publicar as convocações no GPS (149 e 159; o Auditor lê)</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Conduzir o sorteio</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
-<tr><td>Divulgar resultado</td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
+<tr><td>Divulgar resultado; publicar o resultado próprio da Etapa de verificação (185)</td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Publicar a relação, o resultado preliminar e a homologação das inscrições (148; o Auditor lê)</td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Avisar os candidatos de um resultado publicado</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Avisar os convocados de uma chamada por publicação</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>P</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
@@ -13874,7 +14101,7 @@ admitido ──julgar (recurso:julgar)──▶ julgado: INDEFERIDO | CORRECAO_F
         <rect class="cx-z" x="480" y="30" width="390" height="150" rx="10"/>
         <text class="rt-t" x="500" y="56">2 · Privilégio ausente</text>
         <text class="rt-p" x="500" y="78">O papel de runtime tem SELECT e INSERT nas</text>
-        <text class="rt-p" x="500" y="96">81 tabelas append-only — e nada mais.</text>
+        <text class="rt-p" x="500" y="96">83 tabelas append-only — e nada mais.</text>
         <text class="rt-p" x="500" y="122">Recusa antes, mesmo que o gatilho seja removido.</text>
         <text class="rt-p" x="500" y="152">Quem migra é outro papel, e nenhuma das duas</text>
         <text class="rt-p" x="500" y="168">camadas depende de a aplicação se comportar.</text>
@@ -13895,7 +14122,7 @@ admitido ──julgar (recurso:julgar)──▶ julgado: INDEFERIDO | CORRECAO_F
       <p><strong>Exemplo:</strong> o valor que a inscrição congelou no envio (<code>ValorDeFato</code>) estava na lista e não tinha gatilho — uma camada só. Desde 26/09 tem gatilho e recusa no modelo.</p>
       <details><summary>Em detalhes</summary>
         <p>
-          Hoje são 112 gatilhos, em 42 migrations, sobre 90 tabelas (recontados em 11/12, por leitura das migrations, sobre a <code>main</code> em <code>1854b42b</code>: os 100 de 15/11, os nove da 182 e os três da 184; eram 91 em 36 migrations sobre 73 tabelas em 13/11), com 81 append-only. A repartição que segue é a de quando eram 83 gatilhos sobre 67 tabelas, e não foi refeita: as 53 append-only (a posição na
+          Hoje são 116 gatilhos, em 43 migrations, sobre 92 tabelas (recontados em 11/12, por leitura das migrations, sobre a <code>main</code> em <code>33f60ab1</code>: os 100 de 15/11, os nove da 182, os três da 184 e os quatro da 185; eram 91 em 36 migrations sobre 73 tabelas em 13/11), com 83 append-only. A repartição que segue é a de quando eram 83 gatilhos sobre 67 tabelas, e não foi refeita: as 53 append-only (a posição na
           ordem tem só o gatilho de coerência, e é protegida contra mutação pelo privilégio) e catorze
           que não são append-only mas travam o que ficou final ou não se exclui — o artefato de anexo
           congelado, a alteração normativa e a Retificação finais, o Requerimento de Matrícula enviado,
@@ -14262,6 +14489,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="prev"><td><a href="#resultados">Documento único com todas as listas do marco</a></td><td><span class="selo selo-prev">Previsto</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Decisão pendente.</td></tr>
 <tr data-marca="impl"><td><a href="#resultados">Resultado que diz de qual lista é</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>No portal (062, 063) e, desde 13/11, no histórico e na prévia da gestão.</td></tr>
 <tr data-marca="lacun"><td><a href="#resultados">Divulgar o corte (faixa) ao público</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td></td></tr>
+<tr data-marca="impl"><td><a href="#resultado-da-etapa">Resultado próprio da Etapa de verificação: convocação, preliminar, recurso e definitiva</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só na Etapa decisória restrita por modalidade; o GPS cria os quatro Eventos; a definitiva espera o prazo e os julgamentos, e a classificação, o sorteio e a convocação dos recortes que dependem dela a esperam; a Retificação não muda o regime com ato dependente (185).</td></tr>
 <tr data-marca="impl"><td><a href="#recursos">Recurso com janela, admissibilidade e mérito</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="na"><td><a href="#recursos">Anexo de prova pelo recorrente</a></td><td><span class="selo selo-na">Não se aplica</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Não aceito, por decisão; a comissão instrui.</td></tr>
 <tr data-marca="impl"><td><a href="#recursos">Instrução do recurso pela comissão</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Exige também o papel de Julgador.</td></tr>
@@ -14931,6 +15159,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">Resultado preliminar da ampla concorrência do marco FINAL.</dd>
   <dd class="rel"><a href="#g-resultado-preliminar">Resultado preliminar / definitivo</a> · <a href="#g-janela-recursal">Janela recursal</a></dd>
   <dd class="mais"><a href="#resultados">Saiba mais →</a></dd>
+  <dt id="g-publicacao-propria" data-letra="P">Publicação própria do resultado da Etapa</dt>
+  <dd class="def">O regime em que uma Etapa decisória restrita por modalidade divulga o próprio resultado, sem ato de ordenação: a convocação (a agenda da Etapa publicada), um resultado preliminar que abre o recurso da Etapa e um resultado definitivo, que a classificação, o sorteio e a convocação dos recortes que dependem dela esperam. Declarado no cartão da Etapa; os quatro Eventos do Cronograma são do GPS.</dd>
+  <dd class="ex">“Heteroidentificação — Resultado preliminar”: protocolo, Perfil e “Permanece na reserva” ou “Segue apenas na ampla concorrência”, com o prazo de recurso.</dd>
+  <dd class="rel"><a href="#g-publicacao-resultado">Publicação de resultado</a> · <a href="#g-resultado-preliminar">Resultado preliminar / definitivo</a> · <a href="#g-etapa">Etapa de Avaliação</a></dd>
+  <dd class="mais"><a href="#resultado-da-etapa">Saiba mais →</a></dd>
   <dt id="g-ocupacao-numeros" data-letra="P">Publicadas · efetivas · ocupadas</dt>
   <dd class="def">Os números da apuração: o que o quadro publicou; isso mais ou menos o que a reversão moveu, mais as vagas acrescidas depois da publicação; e quantas vagas já estão servidas.</dd>
   <dd class="ex">PcD: publicadas 2, efetivas 1 (cedeu 1), ocupadas 1.</dd>
@@ -15171,26 +15404,26 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     </p>
 
     <h3>Os números de 11/12, contra os de 14/11</h3>
-    <p class="miudo">Cada número é o da <code>main</code> em <code>1854b42b</code>, com as specs 163 a 184 já mergeadas. Entre parênteses, o que eram em 14/11, na <code>main</code> de <code>37ed0ad0</code>.</p>
+    <p class="miudo">Cada número é o da <code>main</code> em <code>33f60ab1</code>, com as specs 163 a 185 já mergeadas. Entre parênteses, o que eram em 14/11, na <code>main</code> de <code>37ed0ad0</code>.</p>
     <div class="numeros">
-      <div><b>184</b><span>pastas de especificação (eram 163), até a 184 — as 133 e 134 em duas pastas cada; não há 173</span></div>
-      <div><b>81</b><span>tabelas append-only (eram 59: dez a mais, as da 165, da 166, da 170 e da 167, nove da 182 e três da 184 — a sequência de convocação, a história externa e a chamada externa); a 172 a 176, a 180, a 181 e a 183 não acrescentaram nenhuma</span></div>
-      <div><b>112</b><span>gatilhos de banco, em 42 migrations, sobre 90 tabelas (eram 91, em 36, sobre 73); os nove da 182 são criados por laço, numa migration só</span></div>
-      <div><b>146</b><span>migrations (eram 119; a 180 acrescentou duas, a 182, com as migrations que a acompanham, seis a mais, e a 184, três)</span></div>
+      <div><b>185</b><span>pastas de especificação (eram 163), até a 185 — as 133 e 134 em duas pastas cada; não há 173</span></div>
+      <div><b>83</b><span>tabelas append-only (eram 59: dez a mais, as da 165, da 166, da 170 e da 167, nove da 182, três da 184 — a sequência de convocação, a história externa e a chamada externa — e duas da 185 — a publicação do resultado da Etapa e os desfechos publicados); a 172 a 176, a 180, a 181 e a 183 não acrescentaram nenhuma</span></div>
+      <div><b>116</b><span>gatilhos de banco, em 43 migrations, sobre 92 tabelas (eram 91, em 36, sobre 73); os nove da 182 são criados por laço, numa migration só, e o append-only da 185 é um nome só sobre duas tabelas</span></div>
+      <div><b>150</b><span>migrations (eram 119; a 180 acrescentou duas, a 182, com as migrations que a acompanham, seis a mais, a 184, três, e a 185, quatro)</span></div>
       <div><b>28</b><span>módulos de domínio (eram 24: entraram <code>agendamento</code>, <code>novidades</code>, <code>verificacao</code> e <code>coincidencias</code>)</span></div>
-      <div><b>693</b><span>arquivos Python de aplicação (eram 583), 196,0 mil linhas (eram 167,1 mil)</span></div>
-      <div><b>307</b><span>templates (eram 266)</span></div>
-      <div><b>1 415</b><span>arquivos de teste Python, + 27 de JavaScript (eram 1 233 + 25)</span></div>
-      <div><b>202</b><span>rotas da gestão (eram 180; a 184 acrescentou cinco); o portal tem 55 (eram 42)</span></div>
+      <div><b>698</b><span>arquivos Python de aplicação (eram 583), 198,0 mil linhas (eram 167,1 mil)</span></div>
+      <div><b>310</b><span>templates (eram 266)</span></div>
+      <div><b>1 424</b><span>arquivos de teste Python, + 27 de JavaScript (eram 1 233 + 25)</span></div>
+      <div><b>204</b><span>rotas da gestão (eram 180; a 184 acrescentou cinco, e a 185, duas); o portal tem 57 (eram 42; a 185 acrescentou duas)</span></div>
       <div><b>8</b><span>espécies de sinal na Atenção (sem mudança)</span></div>
     </div>
     <details class="evidencia"><summary>Como cada número foi medido</summary><div class="evidencia-corpo"><dl>
       <dt>Especificações</dt><dd><code>ls -d specs/*/ | wc -l</code></dd>
       <dt>Append-only</dt><dd>itens de <code>TABELAS_APPEND_ONLY</code> em <code>seguranca/papeis.py</code></dd>
-      <dt>Gatilhos</dt><dd>nomes únicos de <code>CREATE TRIGGER</code> e <code>CREATE CONSTRAINT TRIGGER</code> nas migrations — 100, em 39 migrations, sobre 78 tabelas (as tabelas são as que vêm depois de <code>ON</code>) —, <strong>mais os nove da 182</strong>, que a busca por texto não vê porque a migration os cria num laço (<code>{tabela}_append_only</code>): 109, em 40 migrations, sobre 87 tabelas, por leitura da migration. Em 11/12 a mesma busca deu 103, em 41 migrations, sobre 81 tabelas — os três da 184, em <code>ocupacao/0006</code> e <code>convocacao/0008</code> —, e com os nove da 182, 112, em 42, sobre 90. Os dois adiáveis da 165 são <code>CONSTRAINT TRIGGER</code>, e é por isso que a contagem os inclui pelo nome</dd>
+      <dt>Gatilhos</dt><dd>nomes únicos de <code>CREATE TRIGGER</code> e <code>CREATE CONSTRAINT TRIGGER</code> nas migrations — 100, em 39 migrations, sobre 78 tabelas (as tabelas são as que vêm depois de <code>ON</code>) —, <strong>mais os nove da 182</strong>, que a busca por texto não vê porque a migration os cria num laço (<code>{tabela}_append_only</code>): 109, em 40 migrations, sobre 87 tabelas, por leitura da migration. Em 11/12 a mesma busca deu 103, em 41 migrations, sobre 81 tabelas — os três da 184, em <code>ocupacao/0006</code> e <code>convocacao/0008</code> —, e com os nove da 182, 112, em 42, sobre 90. Sobre <code>33f60ab1</code>, a busca deu 106, em 42 migrations, sobre 83 tabelas — os três nomes da 185, em <code>divulgacao/0008</code> —; o nome <code>publicacao_da_etapa_append_only</code> é um só, criado num laço sobre as duas tabelas da 185, e conta duas vezes: com ele e os nove da 182, 116, em 43, sobre 92. Os dois adiáveis da 165 são <code>CONSTRAINT TRIGGER</code>, e é por isso que a contagem os inclui pelo nome</dd>
       <dt>Migrations</dt><dd>arquivos em <code>*/migrations/</code>, sem <code>__init__</code></dd>
       <dt>Módulos</dt><dd>apps com <code>apps.py</code>, sem o <code>interface</code>, que ganhou o seu na 089 e não é domínio (o <code>shared</code> não tem)</dd>
-      <dt>Python de aplicação</dt><dd>sem <code>tests/</code> e sem <code>migrations/</code>: 196,0 mil linhas (eram 167,1 mil)</dd>
+      <dt>Python de aplicação</dt><dd>sem <code>tests/</code> e sem <code>migrations/</code>: 198,0 mil linhas (eram 167,1 mil)</dd>
       <dt>Testes</dt><dd><code>find tests -name 'test_*.py'</code> e <code>*.test.js</code>. A suíte não rodou sobre a <code>main</code> nesta revisão: a medição que a página cita é a da branch da 165 em 14/11, 20 042 passando e 24 pulados, e cada PR de 14/11 e 15/11 passou pela CI em três fatias antes do merge</dd>
       <dt>Rotas</dt><dd><code>path(</code> em <code>interface/urls.py</code> e <code>portal/urls.py</code></dd>
       <dt>Espécies de sinal</dt><dd><code>ESPECIES</code> em <code>interface/supervisao.py</code></dd>
@@ -15271,7 +15504,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr>
             <td><strong><a href="#resultados">Divulgação de resultados</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
-            <td>Duas projeções separadas, recusas de publicabilidade, prévia com assinatura, endereço histórico; a página pública diz o prazo recursal</td>
+            <td>Duas projeções separadas, recusas de publicabilidade, prévia com assinatura, endereço histórico; a página pública diz o prazo recursal. A Etapa de verificação pode ter <a href="#resultado-da-etapa">resultado próprio</a>, preliminar e definitivo, sem ordenação (185)</td>
             <td>O documento é um por recorte; a prévia não diz a data-limite do recurso</td>
           </tr>
           <tr>
@@ -15319,7 +15552,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr>
             <td><strong><a href="#auditoria">Auditoria e imutabilidade</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
-            <td>81 tabelas em duas camadas independentes, com 112 gatilhos (recontados em 11/12) — desde 01/11 também sobre a inscrição enviada, a avaliação concluída e a homologação (A-03) —, trilha com ator/ato/estados/motivo e, nos gestos em lote, o alcance; a <a href="#trilha-da-unidade">trilha da unidade</a> mostra ao Auditor os atos administrativos (108)</td>
+            <td>83 tabelas em duas camadas independentes, com 116 gatilhos (recontados em 11/12, sobre a 185) — desde 01/11 também sobre a inscrição enviada, a avaliação concluída e a homologação (A-03) —, trilha com ator/ato/estados/motivo e, nos gestos em lote, o alcance; a <a href="#trilha-da-unidade">trilha da unidade</a> mostra ao Auditor os atos administrativos (108)</td>
             <td>Quem audita o nível institucional é decisão pendente (108, 110)</td>
           </tr>
           <tr>
@@ -15723,6 +15956,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Minhas atividades (a página) · a Mesa</td><td><code>/gestao/minhas-etapas</code> · <code>…/&lt;edital&gt;/&lt;etapa&gt;</code></td><td>toda identidade (a página) · membro alocado à Etapa (a Mesa)</td></tr>
         <tr><td>Inscrição na Mesa · gravar · concluir · documento</td><td><code>/gestao/minhas-etapas/&lt;edital&gt;/&lt;etapa&gt;/inscricoes/&lt;id&gt;</code> e sub-rotas</td><td>avaliador com atribuição naquela inscrição</td></tr>
         <tr><td>Publicações das inscrições (gestão) · página pública e PDF</td><td><code>/gestao/editais/&lt;id&gt;/inscricoes/publicacoes</code> · <code>/selecoes/inscricoes-publicadas/&lt;id&gt;/</code> e <code>…/documento.pdf</code></td><td>Publicador (publica); Auditor (lê) · público</td></tr>
+        <tr><td>Resultado da Etapa — prévia e confirmação da preliminar e da definitiva (185) <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/etapas/&lt;etapa&gt;/resultado</code></td><td>Publicador (<code>resultado:publicar</code>)</td></tr>
         <tr><td>Publicação das convocações (gestão) · página pública e PDF</td><td><code>/gestao/editais/&lt;id&gt;/convocacoes/publicacao</code> · <code>/selecoes/convocacoes/&lt;id&gt;/</code> e <code>…/documento.pdf</code></td><td>presidência ou <code>comissao:gerir</code> (publica); Auditor (lê) · público</td></tr>
       </tbody>
     </table></div>
@@ -15773,6 +16007,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Convocação</td><td><code>…/convocacao</code></td><td>o titular</td></tr>
         <tr><td>Requerimento de Matrícula · anterior · CEP</td><td><code>…/requerimento</code> · <code>…/requerimento/anterior/&lt;id&gt;</code> · <code>/selecoes/requerimento/cep</code></td><td>o titular, quando o Edital declara o momento</td></tr>
         <tr><td>Resultado divulgado (tela e PDF)</td><td><code>/selecoes/resultados/&lt;id&gt;/</code> · <code>…/documento.pdf</code></td><td>qualquer pessoa</td></tr>
+        <tr><td>Resultado da Etapa de verificação (tela e PDF) (185)</td><td><code>/selecoes/resultados-de-etapa/&lt;id&gt;/</code> · <code>…/documento.pdf</code></td><td>qualquer pessoa</td></tr>
         <tr><td>Relação de habilitados ao sorteio</td><td><code>/selecoes/sorteio/relacoes/&lt;id&gt;/</code></td><td>qualquer pessoa</td></tr>
         <tr><td>Verificar este sorteio · manifesto</td><td><code>/selecoes/sorteio/&lt;id&gt;/verificar</code> · <code>…/manifesto.json</code></td><td>qualquer pessoa</td></tr>
       </tbody>
@@ -15884,6 +16119,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>O cartão da convocação mostra só o último envio</strong></td><td>O <em>“Comunicação enviada em”</em> da gestão e do portal esconde, depois de um reenvio, quando a primeira mensagem saiu — a informação que importa quando o Edital conta o prazo a partir do recebimento do e-mail. As frases do portal que dizem <em>“contado do envio da comunicação”</em> (FR-3998 da 125) ficaram fora da 156 de propósito. Nenhuma spec cobre isto. A mensagem em si já diz só a data (#533)</td><td><code>interface/templates/interface/convocacao.html</code>; <code>portal/templates/portal/_convocacao_da_inscricao.html</code>; <code>doc/achado-reenvio-da-convocacao-sugere-prazo-novo.md</code> (a segunda oportunidade)</td></tr>
         <tr><td><strong>Alocação de avaliação e distribuição sem Perfil nem polo</strong></td><td>A conferência documental ganhou o Perfil (115). A alocação à Etapa e a distribuição não: com 7 polos, a comissão inteira alcança os sete, e nenhuma comissão local recebe só o que é dela (DP-11)</td><td><code>comissoes/models.py</code>; <code>distribuicao.html</code> sem <em>“Perfil”</em></td></tr>
         <tr><td><strong>A reabilitação antes do marco alcança o corte só pelo Centro</strong></td><td>A 141 faz o Centro esperar a avaliação do reabilitado antes de oferecer a ordem e o corte. O serviço não mudou: fora do Centro a janela permanece, e o teste ainda prende o achado. A escolha entre as três saídas é do usuário (<a href="#evolucoes-decisoes">grupo 2</a>)</td><td><code>classificacao/application/corte.py</code> (<code>_reingressou</code>); <code>interface/andamento.py</code>; <code>doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md</code></td></tr>
+        <tr><td><strong>Resultado próprio da Etapa: o que a 185 deixou pendente</strong></td><td>A preliminar corrigida que não publica resultado novo ainda grava e anuncia um prazo de recurso que não vale para ninguém, e a definitiva espera por ele (pendência da D-008). Nenhum aviso por e-mail sai da preliminar, da definitiva nem da decisão do recurso da Etapa</td><td><code>divulgacao/application/etapas.py</code> (<code>publicar</code>); <code>specs/185-publicacao-do-resultado-da-etapa/research.md</code> (D-008). Ver <a href="#resultado-proprio-decisoes">as decisões da 185</a></td></tr>
         <tr><td><strong>Cadastro de reserva com cotas: o que a 184 deixou de fora</strong></td><td>A 184 leva a vaga acrescida às listas pela sequência de convocação, mas não retifica a sequência publicada (FR-8631): uma sequência publicada com erro não tem saída. A regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633) esperam a D-007, e o avanço à posição seguinte por falta de candidato, a D-009. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>editais/domain/mutabilidade.py</code> (a sequência <code>nao_retificavel</code>); <code>ocupacao/application/acrescimo_do_perfil.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>, <code>convocation_sequence_absent</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
         <tr><td><strong>A convocação para heteroidentificação, entrevista ou títulos só tem ato quando a Etapa tem agenda</strong></td><td>Com a agenda publicada (167), o ato existe e o aviso do horário o cita — ligado por padrão desde 15/11. Sem agenda, a convocação continua sem ato e sem aviso, e a 066 declara que isso não encerra a demanda do setor. Quem avisa quem a Etapa restrita alcança, sem horário, é o aviso do passo (171)</td><td><code>specs/167-agendamento-da-etapa/</code>, <code>specs/171-orientacao-da-verificacao/</code>, <code>specs/066-avisos-complementares/spec.md</code></td></tr>
         <tr><td><strong>Cronograma e janela recursal podem dizer datas diferentes</strong></td><td>O Evento <em>“prazo para recurso”</em> é texto livre, e nada o liga ao marco que abre a janela. A Revisão os põe lado a lado, sem afirmar que correspondem (decidido: depois do piloto)</td><td><code>editais/domain/validation.py</code>; <code>interface/revisao.py</code></td></tr>
@@ -15986,6 +16222,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>Desempate por outra Etapa</strong> (114)</td><td>D-005: o candidato vê e pode recorrer da nota que só desempata? D-007: o empate na fronteira de um corte que governa a própria Etapa do desempate</td><td>Decisões de regra: a 114 está implementada</td></tr>
         <tr><td><strong>Documentos da convocação</strong> (115, 131)</td><td>D-015 da 115: o auditor abre o arquivo? QI-6: recurso contra o indeferimento? QI-4 (guarda e destinação) e MAT-08 (varredura de PDF), adiados em 04/11; P-3 e P-4 da 131</td><td>Decisão do usuário; QI-4 e MAT-08 pedem também o institucional e a TI</td></tr>
         <tr><td><strong>Requerimento com o Processo encerrado</strong> (118, 029)</td><td>A atualização do Requerimento pedido na inscrição também fecha com o Processo final? (A parte da convocação fechou.)</td><td><code>doc/encaminhamento-requerimento-com-processo-encerrado-2026-11-04.md</code></td></tr>
+        <tr><td><strong>Publicação própria da verificação</strong> (185)</td><td>Toda verificação restrita por modalidade deve ter publicação e recurso próprios, sem a opção <em>Não</em>? E a avaliação de LGPD da lista pública com os desfechos negativos por protocolo (D-007)</td><td>A primeira é do usuário, registrada como questão em aberto em 11/12; até lá o <em>Não</em> continua livre. A segunda é da instituição: a D-007 é decisão de produto e não a substitui. Ver <a href="#resultado-proprio-decisoes">as decisões da 185</a></td></tr>
         <tr><td><strong>Prazo final da convocação da vaga acrescida</strong> (097, D-005)</td><td>Quem declara o prazo final: o sistema ou a equipe?</td><td>A spec diz que é da equipe; nenhum prazo foi declarado</td></tr>
         <tr><td><strong>Lacunas de domínio da 063</strong></td><td>Ocupante da vaga, corte que chega ao candidato, ato de matrícula, consequência da convocação no Edital, vocabulário da fila, tipo de certame, origem do vencimento (L-1 a L-7)</td><td>Registradas na spec 063. A 117 e a 118 reafirmam que o sistema não diz <em>“matriculado”</em> (L-3); L-2 e L-4 a L-7: não conferi uma a uma</td></tr>
         <tr><td><strong>Leitura múltipla pontuada</strong> (046, DP-06 opção C)</td><td>A combinação das notas de uma Etapa pontuada com dupla leitura</td><td>Decidido esperar um Edital real de dupla leitura; hoje a Etapa pontuada não se consolida e não publica quando o resultado é necessário. A decisória tem a regra de deliberação (165)</td></tr>
@@ -16080,10 +16317,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 
     <h3 id="evolucoes-higiene">Divergências entre código e documentação</h3>
     <ul>
-      <li><strong>O campo <code>Status</code> das specs.</strong> Das 184 pastas, 181 têm a linha, e <strong>74 começam com <code>Draft</code></strong> (contadas em 16/11) (eram 67 de 114 na revisão anterior), inclusive as implementadas — entre elas a 069, 070, 071, 072, 097, 100, 101, 102, 113, 114, 116 e 118. O #530 (13/11) corrigiu 35 linhas à mão e guardou a antiga como <em>“Status anterior”</em>, sem decidir a DP-12: nada guarda o campo, o guardião do README só confere a existência da pasta na tabela de incrementos, e o <code>spec-template.md</code> ainda nasce <code>Draft</code>. A 103, a 104 e as 105 a 109 ainda dizem <em>“merge não autorizado”</em>; a 099 diz <em>“PR aberto, merge é do usuário”</em>; a 076 diz <em>“Em emenda”</em>. <strong>Dezesseis</strong> specs — da 077 à 087, a 089, a 091 a 093 e a 096 — ainda dizem <em>“PR aberto, merge com o usuário”</em>. Todas as conferidas estão na <code>main</code>.</li>
+      <li><strong>O campo <code>Status</code> das specs.</strong> Das 185 pastas, 181 têm a linha, e <strong>74 começam com <code>Draft</code></strong> (contadas em 16/11) (eram 67 de 114 na revisão anterior), inclusive as implementadas — entre elas a 069, 070, 071, 072, 097, 100, 101, 102, 113, 114, 116 e 118. O #530 (13/11) corrigiu 35 linhas à mão e guardou a antiga como <em>“Status anterior”</em>, sem decidir a DP-12: nada guarda o campo, o guardião do README só confere a existência da pasta na tabela de incrementos, e o <code>spec-template.md</code> ainda nasce <code>Draft</code>. A 103, a 104 e as 105 a 109 ainda dizem <em>“merge não autorizado”</em>; a 099 diz <em>“PR aberto, merge é do usuário”</em>; a 076 diz <em>“Em emenda”</em>. <strong>Dezesseis</strong> specs — da 077 à 087, a 089, a 091 a 093 e a 096 — ainda dizem <em>“PR aberto, merge com o usuário”</em>. Todas as conferidas estão na <code>main</code>.</li>
       <li>A 099 e a 100 dizem <em>“Baixar PDF”</em>, e a tela diz <span class="rotulo-ui">Emitir e baixar PDF</span>; a 104 diz <em>“Mostrar as outras N”</em>, e uma tela diz <em>“os outros N”</em>.</li>
       <li>O cabeçalho da 071 ainda diz que ela está empilhada sobre a 070, que <em>“não está na <code>main</code>”</em>; as duas estão. A verificação da 071 diz <em>“Nenhuma chamada externa aconteceu”</em> e, adiante, registra o ensaio no OpenRouter de 14/10.</li>
       <li>A 071 manda excluir <em>todo</em> o registro do piloto; o comando exclui as trocas criadas até o dia do relatório final, como diz o contrato do comando.</li>
+      <li>A D-007 da 185 diz que a lista pública da Etapa traz <em>“os quatro desfechos”</em>; o código tem três (<code>DESFECHOS</code> em <code>divulgacao/application/etapas.py</code>: permanece na reserva, segue apenas na ampla concorrência, eliminada), como a FR-8704. O cabeçalho da spec ainda diz <em>“Implementação em validação”</em>, e ela está na <code>main</code> desde 11/12 (#598).</li>
       <li><code>doc/achado-suite-em-sqlite.md</code> nomeia uma causa; são três (o <code>CLAUDE.md</code> as reparte).</li>
       <li>A spec 046 lista um consumidor do Resultado que o código torna inalcançável (FR-746: a habilitação do método comum, que <code>validate_common_draw_method</code> recusa).</li>
       <li>Os rótulos da Retificação têm três grafias (gestão, portal, prévia do <span class="rotulo-ui">Aplicar a todos</span>), sem guardião que as compare: não reli as três telas hoje.</li>
@@ -16213,6 +16451,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>11/12/2026</td><td><code>main</code> em <code>33f60ab1</code>, spec 185 (#598)</td><td><a href="#resultado-da-etapa">O resultado próprio da Etapa de verificação</a>: a declaração só nas Etapas decisórias restritas por modalidade, com os quatro Eventos vinculados criados pelo GPS; a convocação, que é a agenda da Etapa publicada (167); a preliminar, que abre o recurso; a definitiva, que espera o prazo e os julgamentos; os atos que esperam a definitiva nos recortes que dependem dela; a Retificação que não muda o regime com ato dependente; o mapa do Edital; as decisões D-007 e D-008 e o <em>Não</em> livre. A agenda, a página pública, o mapa, as tabelas de configuração, permissões e rotas, o catálogo e o glossário passaram a citá-la. Maturidade recontada (185 pastas, 150 migrations, 83 tabelas append-only, 116 gatilhos, 204 rotas da gestão). Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>11/12/2026</td><td><code>main</code> em <code>1854b42b</code>, spec 184 (#596)</td><td><a href="#sequencia-de-convocacao">A vaga acrescida em Perfil com modalidades</a>: a sequência de convocação transcrita pela comissão (incremento A) ou publicada no Edital (incremento B); o <a href="#acrescimo-no-perfil">acréscimo no Perfil</a>, que consome a sequência de forma cumulativa, e o desfazimento que devolve as posições; a <a href="#chamada-externa">chamada feita fora do sistema</a>; as <a href="#sequencia-pendente">recusas enquanto a D-007 e a D-009 estiverem pendentes</a> e a Retificação da sequência publicada, que ficou fora; e a correção do <code>0352163e</code>: <a href="#desfecho-na-ampla">o desfecho na ampla torna obsoleta a apuração reservada</a>. As frases que diziam que a convocação do cadastro com cotas era feita fora do sistema foram corrigidas; rotas, matriz, catálogo e glossário ganharam a sequência. Maturidade recontada (184 pastas, 146 migrations, 81 tabelas append-only, 112 gatilhos, 202 rotas da gestão). Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>10/12/2026</td><td><code>main</code> em <code>01abac3c</code>, spec 183 (#593)</td><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a>: os três pontos de partida da Identificação, a conferência que não grava, as decisões humanas (hora de Evento, cadastro de reserva, caráter e forma da Etapa, data do fundamento), a confirmação vinculada, o painel <em>Da importação</em> com a marca “conferido por” e a página <em>Arquivo de configuração do Edital</em>; o que fica de fora, os achados A-1 a A-6 como registro, e as validações SC-2967 e SC-2968 não feitas. O tutorial, as tabelas da Identificação, de configuração e de rotas, o catálogo e o glossário passaram a citar o terceiro ponto de partida; as três divergências que esta revisão achou entre a spec e o código — a orientação fora da barra, o título não comparado, a marca única por item — estão descritas já corrigidas, pelo #595. Maturidade não recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>02/12/2026</td><td>Feature 182 na branch <code>feat/182-cpf-coincidente-comissao</code>, em <code>cb91357c</code></td><td>O <a href="#pg-coincidencias-cpf">tratamento institucional das coincidências de CPF</a>: finalidade, abertura do caso, documentos, consulta manual, manifestações, decisão e revisão append-only, efeitos, gates, visão do candidato e avisos. Os cenários S1 a S6 e os gates foram percorridos localmente; a funcionalidade não foi publicada em produção. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
@@ -16253,6 +16492,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
+        <li>A atualização de 11/12 (185) foi feita por leitura direta da <code>spec.md</code>, do <code>research.md</code> (D-001 a D-008) e do <code>tasks.md</code> (T001 a T035) da 185 e do código da <code>main</code> em <code>33f60ab1</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> (<code>_etapa.html</code>, <code>_evento.html</code>, <code>resultados_da_etapa.html</code>, <code>retificar.html</code>, <code>resultado_da_etapa.html</code>, <code>selecao.html</code>, <code>acompanhamento.html</code>) e as recusas, de <code>divulgacao/application/etapas.py</code>, <code>definitivas_da_etapa.py</code>, <code>publicacoes/application/retificacoes.py</code> e <code>editais/domain/validation.py</code>. Nenhuma tela foi percorrida aqui — o percurso é o do roteiro da spec (<code>quickstart.md</code>) e o da revisão pela tela de 11/12, que esta atualização não refez —, e a suíte inteira não rodou. A questão do <em>Não</em> e a avaliação de LGPD da D-007 estão descritas como abertas, sem antecipar resposta.</li>
         <li>A atualização de 11/12 (184) foi feita por leitura direta da <code>spec.md</code>, do <code>plan.md</code>, do <code>research.md</code>, da <code>rastreabilidade.md</code> e da <code>homologacao.md</code> da 184 e do código da <code>main</code> em <code>1854b42b</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> (<code>_sequencia_do_perfil.html</code>, <code>ocupacao_sequencia.html</code>, <code>ocupacao_acrescimo_no_perfil.html</code>, <code>ocupacao_chamada_externa.html</code>, <code>_perfil.html</code>) e as recusas, de <code>ocupacao/application/sequencia.py</code>, <code>acrescimo_do_perfil.py</code> e <code>convocacao/application/externa.py</code>. Nenhuma tela foi percorrida aqui — o percurso é o do roteiro de homologação da spec, que esta revisão não refez —, e a suíte inteira não rodou. A D-007 e a D-009 estão descritas como pendentes, sem antecipar resposta.</li>
         <li>A atualização de 10/12 (183) foi feita por leitura direta da spec, do <code>ui.md</code>, do <code>evidencias.md</code> e do código da <code>main</code> em <code>01abac3c</code>, sem leituras paralelas; os rótulos vêm dos <em>templates</em> e as mensagens, de <code>interface/importacao.py</code> e <code>editais/importacao/traducao.py</code>. Nenhuma tela foi percorrida aqui — o percurso no navegador é o das capturas em <code>specs/183-importacao-de-configuracao/evidencias/</code> —, a suíte inteira não rodou, e os números de <a href="#maturidade">Maturidade</a> não foram recontados. Rodou o guardião da página servida, <code>tests/interface/test_documentacao_do_sistema.py</code>, contra PostgreSQL. A orientação na barra, a comparação do título e a marca por pessoa são as do #595, descritas contra a branch dele, e valem depois do merge dele.</li>
         <li>A atualização da feature 182 foi feita sobre a branch <code>feat/182-cpf-coincidente-comissao</code> em <code>cb91357c</code> e incluiu o percurso guiado local dos cenários S1 a S6 e dos gates em 02/12/2026. Não houve implantação em produção. A política institucional de retenção e expurgo, inclusive o alcance sobre cópias externas e backups, permanece pendente; a documentação não promete apagamento que o sistema não controla.</li>
@@ -16337,7 +16577,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   (<code>745f115f</code>), as 093 a 097 em 21/10/2026 (<code>e869d7a2</code>), as 098 a 104 em 30/10/2026
   (<code>62824816</code>), as 105 a 113 em 02/11/2026 (<code>4dbc5872</code>), as 114 a 119 em 04/11/2026
   (<code>a3e23b1f</code>), a 120 a 122, com as seis famílias que faltavam da 119, em 05/11/2026
-  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. A importação da configuração por arquivo (183) foi acrescentada em 10/12/2026 (<code>01abac3c</code>), e a vaga acrescida em Perfil com modalidades (184) em 11/12/2026 (<code>1854b42b</code>). Onde documentação e código
+  (<code>4e6d211f</code>) a 123 a 125 em 06/11/2026 (<code>22a722af</code>) a 126 a 133, com a correção da 115, em 08/11/2026 (<code>86cd0ee0</code>) a 134 a 141 em 10/11/2026 (<code>daba322f</code>) a 142 a 144, esta só como especificação, e o incremento A da 144, tudo em 10/11/2026 (<code>d184fcee</code>) a 145 e a 146, em 11/11/2026 (<code>04797399</code>) a 147 a 161, com as implementações da 147, 148, 149, 150, 152 (parcial), 153, 154 (parcial), 155 (entrega mínima), 157, 159 e 160 e as 156, 158 e 161 só como especificação, em 13/11/2026 (<code>60f9ff24</code>); a visão do produto foi consolidada em 13/11/2026 (<code>214c8cd7</code>), com a 156 parcialmente implementada, e a 162 no PR #537. O tratamento de CPF coincidente da feature 182 foi acrescentado em 02/12/2026 a partir da branch <code>feat/182-cpf-coincidente-comissao</code> (<code>cb91357c</code>), depois da validação guiada local e sem implantação em produção. A importação da configuração por arquivo (183) foi acrescentada em 10/12/2026 (<code>01abac3c</code>), a vaga acrescida em Perfil com modalidades (184) em 11/12/2026 (<code>1854b42b</code>), e a publicação do resultado da Etapa de verificação (185) no mesmo dia (<code>33f60ab1</code>). Onde documentação e código
   divergem, o comportamento observável no código foi tratado como estado atual, e a divergência foi
   registrada em <a href="#achados">Auditoria de consistência</a>. Os registros das revisões estão em
   <code>docs/visao-sistema/CHANGELOG-2026-09.md</code>, <code>CHANGELOG-2026-10.md</code>, <code>CHANGELOG-2026-11.md</code> e <code>CHANGELOG-2026-12.md</code>.</p>
