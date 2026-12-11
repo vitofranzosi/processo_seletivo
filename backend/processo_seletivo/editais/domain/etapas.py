@@ -20,24 +20,157 @@ class StageValidationError(RecusaDeCampo):
     pass
 
 
-EVENTOS_DO_RESULTADO = {
-    "convocacao": "Convocação para verificação",
-    "preliminar": "Resultado preliminar",
-    "recurso": "Período de recurso",
-    "definitiva": "Resultado definitivo",
+#: A chave da declaração na Etapa e a do vínculo no Evento (185, degrau 28, D-001).
+PUBLICACAO_PROPRIA = "ownResultPublication"
+VINCULO_DO_RESULTADO = "stageResult"
+
+#: Os papéis de um Evento na publicação própria, na ordem em que acontecem, com o nome que a tela,
+#: a revisão e o documento usam. A grafia é a da coluna `papel_no_resultado` do Evento.
+PAPEIS_DO_RESULTADO = {
+    "CONVOCACAO": "Convocação para a verificação",
+    "PRELIMINAR": "Resultado preliminar",
+    "RECURSO": "Período de recurso",
+    "DEFINITIVA": "Resultado definitivo",
 }
 
 
+def admite_publicacao_propria(etapa) -> bool:
+    """A Etapa pode declarar publicação própria? Decisória e restrita por modalidade (FR-8700).
+
+    Uma regra só, para a tela, a gravação e a publicação (D-004). A Etapa que alcança todas as
+    inscrições não tem reserva a confirmar, e a pontuada produz nota, que a classificação divulga.
+    """
+    from processo_seletivo.editais.domain import alcance
+
+    return (etapa or {}).get("forma") == DECISORIA and bool(alcance.codigos(etapa))
+
+
+def declara_publicacao_propria(etapa) -> bool:
+    return (etapa or {}).get(PUBLICACAO_PROPRIA) is True
+
+
+def vinculo_do_evento(evento) -> tuple[str, str] | None:
+    """`(identidade da Etapa, papel)` do Evento marcado, ou `None`.
+
+    A forma é conferida pela gravação e pela publicação; aqui, o que não tiver a forma esperada
+    não é vínculo — e uma marca torta é recusada por quem confere, e não lida pela metade.
+    """
+    marca = (evento or {}).get(VINCULO_DO_RESULTADO)
+    if not isinstance(marca, dict):
+        return None
+    etapa, papel = marca.get("stageId"), marca.get("role")
+    if not isinstance(etapa, str) or papel not in PAPEIS_DO_RESULTADO:
+        return None
+    return etapa, papel
+
+
+def eventos_do_resultado(conteudo, etapa_id) -> dict[str, dict]:
+    """Os Eventos da publicação própria da Etapa, por papel (D-001).
+
+    Um só lugar lê o vínculo: o prazo de recurso, a revisão, o documento e a conferência. Papel
+    repetido é recusado antes de chegar aqui; se chegasse, o primeiro na ordem do Cronograma vence,
+    que é a ordem em que a tabela o imprime.
+    """
+    encontrados = {}
+    for evento in (conteudo or {}).get("schedule") or []:
+        vinculo = vinculo_do_evento(evento)
+        if vinculo and vinculo[0] == str(etapa_id):
+            encontrados.setdefault(vinculo[1], evento)
+    return encontrados
+
+
+def _quando(evento):
+    """ "11/12/2026 08:00" ou "11/12/2026 08:00 a 13/12/2026 18:00", na zona institucional."""
+    from datetime import datetime
+
+    from processo_seletivo.shared.tempo import ZONA
+
+    def legivel(texto):
+        try:
+            return datetime.fromisoformat(texto).astimezone(ZONA).strftime("%d/%m/%Y %H:%M")
+        except (TypeError, ValueError):
+            return ""
+
+    inicio, fim = legivel(evento.get("startAt")), legivel(evento.get("endAt"))
+    return f"{inicio} a {fim}" if inicio and fim else inicio
+
+
 def vinculos_do_resultado(etapa, conteudo):
-    if etapa.get("ownResultPublication") is not True:
+    """`(papel por extenso, quando)` na ordem dos papéis, para a revisão e o documento (FR-8701).
+
+    O "quando" sai do Evento vinculado, que é a fonte única das datas: o documento as lê dele, como
+    lê as do Evento da própria Etapa.
+    """
+    if not declara_publicacao_propria(etapa):
         return []
-    referencias = etapa.get("ownResultSchedule") or {}
-    eventos = {item["id"]: item.get("description", "") for item in conteudo.get("schedule") or []}
+    eventos = eventos_do_resultado(conteudo, etapa.get("id"))
     return [
-        (rotulo, eventos[referencias[chave]])
-        for chave, rotulo in EVENTOS_DO_RESULTADO.items()
-        if referencias.get(chave) in eventos
+        (rotulo, _quando(eventos[papel]))
+        for papel, rotulo in PAPEIS_DO_RESULTADO.items()
+        if papel in eventos
     ]
+
+
+def problemas_da_publicacao_propria(stages, schedule):
+    """`(identidade da Etapa, campo, mensagem)` de cada incoerência entre Etapas e Eventos marcados.
+
+    É a mesma conferência na gravação do rascunho e na publicação (FR-8711, FR-8712): marca de
+    forma inválida, marca que aponta Etapa inexistente ou sem publicação própria, papel repetido, e
+    Etapa com publicação própria a que falte o Evento de algum papel. O campo da recusa é
+    `stageResult/<PAPEL>`, para que a tela a ancore no período que falta.
+    """
+    etapas = {str(etapa.get("id")): etapa for etapa in stages or [] if isinstance(etapa, dict)}
+    problemas, vistos = [], set()
+    for evento in schedule or []:
+        if not isinstance(evento, dict) or evento.get(VINCULO_DO_RESULTADO) is None:
+            continue
+        vinculo = vinculo_do_evento(evento)
+        if vinculo is None:
+            problemas.append(
+                (
+                    "",
+                    VINCULO_DO_RESULTADO,
+                    f"O vínculo de resultado do Evento «{evento.get('description') or ''}» não "
+                    "tem a forma esperada.",
+                )
+            )
+            continue
+        etapa_id, papel = vinculo
+        etapa = etapas.get(etapa_id)
+        if etapa is None or not declara_publicacao_propria(etapa):
+            problemas.append(
+                (
+                    etapa_id if etapa is not None else "",
+                    PUBLICACAO_PROPRIA,
+                    f"O Evento «{evento.get('description') or ''}» pertence à publicação própria "
+                    "de uma Etapa que não a declara.",
+                )
+            )
+            continue
+        if (etapa_id, papel) in vistos:
+            problemas.append(
+                (
+                    etapa_id,
+                    f"{VINCULO_DO_RESULTADO}/{papel}",
+                    f"A Etapa {etapa.get('name', '')} tem mais de um Evento de "
+                    f"{PAPEIS_DO_RESULTADO[papel].lower()}.",
+                )
+            )
+        vistos.add((etapa_id, papel))
+    for etapa_id, etapa in etapas.items():
+        if not declara_publicacao_propria(etapa):
+            continue
+        for papel, rotulo in PAPEIS_DO_RESULTADO.items():
+            if (etapa_id, papel) not in vistos:
+                problemas.append(
+                    (
+                        etapa_id,
+                        f"{VINCULO_DO_RESULTADO}/{papel}",
+                        f"Informe o início de «{rotulo}» da Etapa {etapa.get('name', '')}: o "
+                        "Evento desse papel é criado com ele.",
+                    )
+                )
+    return problemas
 
 
 def validate_stage(stage: dict, *, event_ids: frozenset[str]) -> None:
@@ -97,13 +230,13 @@ def validate_stage(stage: dict, *, event_ids: frozenset[str]) -> None:
             campo="videoOption",
             identidade=stage.get("id", ""),
         )
-    publica_resultado = stage.get("ownResultPublication", False)
+    publica_resultado = stage.get(PUBLICACAO_PROPRIA, False)
     if type(publica_resultado) is not bool or (
-        publica_resultado and (stage.get("forma") != "DECISORIA" or not stage.get("modalityCodes"))
+        publica_resultado and not admite_publicacao_propria(stage)
     ):
         raise StageValidationError(
             "A publicação própria exige uma Etapa decisória restrita por modalidade.",
-            campo="ownResultPublication",
+            campo=PUBLICACAO_PROPRIA,
             identidade=stage.get("id", ""),
         )
     evento = stage.get("scheduleEventId")
@@ -233,6 +366,10 @@ def validate_stages(
     for stage in stages:
         for identidade, campo, mensagem in problemas_do_barema(stage, document_requirements or []):
             raise StageValidationError(mensagem, campo=campo, identidade=identidade)
+    # Os Eventos da publicação própria, contra as Etapas **desta gravação** (185, FR-8711, FR-8712):
+    # o vínculo é do GPS, e o rascunho que o deixasse torto publicaria um prazo de recurso sem dono.
+    for identidade, campo, mensagem in problemas_da_publicacao_propria(stages, schedule):
+        raise StageValidationError(mensagem, campo=campo, identidade=identidade)
 
 
 # ------------------------------------------------------------------------------------------------

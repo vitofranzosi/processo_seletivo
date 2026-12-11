@@ -58,3 +58,76 @@ normativos. A prévia deve identificar a versão normativa, a fonte de convocaç
 vigentes e o predecessor. Proteger os novos registros publicados com gatilho e ausência de
 privilégio de atualização e exclusão. A projeção pública usa protocolo, Perfil e desfecho ou
 orientação de comparecimento. O detalhe do recurso permanece sob autorização individual.
+
+## Revisão de 11/12/2026 — o regime da publicação própria
+
+As cinco decisões abaixo respondem à revisão registrada no início da [especificação](spec.md).
+Elas substituem o desenho anterior, em que a Etapa guardava num campo JSON os identificadores de
+quatro Eventos escolhidos à mão.
+
+## D-001 — O vínculo é marca do Evento
+
+Cada Evento do Cronograma pode levar a Etapa e o papel que cumpre na publicação própria dela:
+convocação, preliminar, recurso ou definitiva. A Etapa declara só **Sim** ou **Não**, e o mapa
+de papéis é lido dos Eventos (FR-8711).
+
+É o desenho que o período de inscrições já tem: a marca mora no Evento, e não num campo de
+outro objeto, porque o pertencimento é da estrutura e a unicidade cabe numa constraint. Duas
+constraints o garantem: a marca é inteira (Etapa e papel juntos, ou nenhum) e um papel por
+Etapa. A referência à Etapa é chave estrangeira, como a da Etapa ao Evento; ela não age na
+exclusão (`DO_NOTHING`), porque o rascunho apaga e recria Etapas com as mesmas identidades na
+mesma transação, e a constraint do PostgreSQL, adiada, confere no fim.
+
+Alternativa descartada: guardar os quatro identificadores na Etapa, como fazia o desenho anterior.
+Era um segundo lugar para a mesma relação, sem integridade referencial, e qualquer Evento podia
+ser apontado. Outra descartada: inferir o papel pelo `type` do Evento, que é texto livre — seria
+decidir um prazo de recurso lendo o que alguém digitou.
+
+## D-002 — Os Eventos nascem da Etapa, e o Cronograma os preserva
+
+Na composição, a gravação das Etapas escreve em duas coleções, como a de Inscrição já faz com o
+período. Para cada Etapa com **Sim**, o cartão mostra os quatro períodos; ao gravar, o GPS
+reaproveita o Evento que já tem aquela marca ou cria um, com tipo e descrição compostos pelo
+papel e pelo nome da Etapa, e grava os períodos digitados. Tipo, descrição, local, visibilidade
+e posição de um Evento que já existia não são reescritos: quem os ajustou no Cronograma
+continua com o ajuste. Declarar **Não**, deixar de ser admitida ou remover a Etapa remove os
+Eventos dela (FR-8712).
+
+No Cronograma, os Eventos vinculados aparecem com a Etapa a que pertencem, editáveis nas datas e
+no local, sem botão de remover; a marca viaja entre os passos pela mesma fusão que preserva o
+período de inscrições. O domínio recusa, já na gravação do rascunho, marca órfã, papel
+repetido e Etapa com **Sim** a que falte Evento de algum papel; a recusa se ancora no período que
+falta, no cartão da Etapa. A ordem entre os períodos continua conferida na publicação, como no
+desenho anterior, porque o rascunho admite datas provisórias.
+
+## D-003 — Atos dependentes valem para os dois sentidos
+
+Mudar o regime muda de onde sai o prazo de recurso do resultado da Etapa e se a classificação
+espera a definitiva. Por isso a recusa da FR-8713 vale para ligar e para desligar, e alcança
+todo ato que já se apoiou no regime vigente:
+
+- publicação do resultado de um marco que lê a Etapa — pelo critério de
+  `efeito.etapas_lidas_pelo_marco`, o mesmo que decide quem vê o resultado pela publicação;
+- ordem de classificação emitida para marco que lê a Etapa, incluída a ordem do sorteio cuja
+  Etapa de habilitação é ela;
+- relação de habilitados para sorteio publicada para marco cuja habilitação é a Etapa;
+- recurso interposto contra resultado da Etapa;
+- publicação das inscrições (148) que cita a Etapa;
+- publicação própria da Etapa (o que já era recusado ao desligar).
+
+A conferência lê o conteúdo base da Retificação, porque é nele que os atos foram praticados. Ela
+roda na gravação e na publicação do ato, pela mesma função de `retificacoes.py`.
+
+## D-004 — Fora do recorte, a tela descarta e o domínio recusa
+
+A opção fica no bloco que a folha esconde quando a forma é pontuada ou o alcance é de todas as
+inscrições, pela regra do `:has` que já governa os campos dependentes. Esconder não é descartar:
+a leitura do formulário só aceita **Sim** de Etapa decisória e restrita, e, sem ele, remove os
+Eventos vinculados. A API, que não passa pela tela, continua recusada por `validate_stage`.
+
+## D-005 — Migração nova, sem reescrever a anterior
+
+A migração `editais/0035` do PR já pode estar aplicada em bancos de desenvolvimento. A revisão
+acrescenta a `0036`, que retira o campo `cronograma_do_resultado` da Etapa e acrescenta a marca
+ao Evento. Nenhum Edital publicado tem marca, e nenhum rascunho anterior ao PR declara **Sim**
+(FR-8714).

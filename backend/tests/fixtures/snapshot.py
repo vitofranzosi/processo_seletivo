@@ -193,6 +193,9 @@ def evento(identificador, tipo, ordem, inicio):
         "isRegistrationPeriod": False,
         # A visibilidade no PDF (144): todo Evento sai, salvo o teste que o oculta.
         "shownInPdf": True,
+        # O vínculo com a publicação própria de uma Etapa (185, degrau 28): nenhum, salvo o teste
+        # que fala dela.
+        "stageResult": None,
     }
 
 

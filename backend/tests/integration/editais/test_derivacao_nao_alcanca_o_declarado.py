@@ -102,4 +102,7 @@ def test_a_retificacao_nao_acrescenta_marco_e_por_isso_nao_deriva_nada(publicado
         "fragmento-retificacao-modalidade",
         # O critério do barema (146): acrescenta-se inteiro, sem derivar nada do que já está.
         "fragmento-retificacao-criterio-de-avaliacao",
+        # Os períodos da publicação própria (185): acrescentam os quatro Eventos com as datas que a
+        # pessoa preenche; o vínculo é o papel de cada par de datas, e nada se deriva.
+        "fragmento-retificacao-periodos-do-resultado",
     }

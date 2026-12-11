@@ -1,3 +1,4 @@
+import copy
 from datetime import timedelta
 
 import pytest
@@ -7,6 +8,9 @@ from django.utils import timezone
 from processo_seletivo.divulgacao.application import etapas
 from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
+from processo_seletivo.publicacoes.application.retificacoes import (
+    _recusar_mudanca_de_regime_com_ato_dependente,
+)
 from processo_seletivo.recursos.application.interpor import _janelas_pertinentes, interpor
 from processo_seletivo.recursos.application.julgar import julgar
 from processo_seletivo.recursos.models import DecisaoRecurso
@@ -40,26 +44,28 @@ def _rascunho(rascunho, agora):
 
 
 def _prever_atos(rascunho, etapa, agora, deslocamento=0):
-    referencias = {}
-    for ordem, nome in enumerate(
-        ("convocacao", "entrevista", "preliminar", "recurso", "definitiva"), 2 + deslocamento
+    """Os quatro Eventos vinculados pela marca; o da entrevista, pela Etapa (185, D-001)."""
+    for ordem, papel in enumerate(
+        ("CONVOCACAO", "entrevista", "PRELIMINAR", "RECURSO", "DEFINITIVA"), 2 + deslocamento
     ):
         inicio = agora + timedelta(days=ordem)
         identidade = identificador(500 + ordem, SEMENTE)
-        referencias[nome] = identidade
         rascunho["schedule"].append(
             {
                 "id": identidade,
                 "type": "OUTRO",
-                "description": nome.capitalize(),
+                "description": papel.capitalize(),
                 "startAt": inicio.isoformat(),
                 "endAt": (inicio + timedelta(hours=2)).isoformat(),
                 "order": ordem,
+                "stageResult": (
+                    None if papel == "entrevista" else {"stageId": etapa["id"], "role": papel}
+                ),
             }
         )
-    etapa["scheduleEventId"] = referencias.pop("entrevista")
+        if papel == "entrevista":
+            etapa["scheduleEventId"] = identidade
     etapa["ownResultPublication"] = True
-    etapa["ownResultSchedule"] = referencias
 
 
 def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
@@ -123,6 +129,20 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     )
     rota = reverse("portal:resultado-da-etapa", args=[preliminar.pk])
     assert "Segue apenas na ampla concorrência" in client.get(rota).content.decode()
+    # O vínculo publicado é a marca do Evento (185, D-001), e o prazo de recurso vem dele.
+    marcados = [item for item in preliminar.versao.content["schedule"] if item["stageResult"]]
+    assert {
+        item["stageResult"]["role"]
+        for item in marcados
+        if item["stageResult"]["stageId"] == str(etapa_id)
+    } == {"CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA"}
+    # Publicada a preliminar, a Retificação não desliga a publicação própria (FR-8713, SC-3027).
+    retificado = copy.deepcopy(preliminar.versao.content)
+    next(item for item in retificado["stages"] if item["id"] == str(etapa_id))[
+        "ownResultPublication"
+    ] = False
+    with pytest.raises(DomainError, match="resultado publicado em ato próprio"):
+        _recusar_mudanca_de_regime_com_ato_dependente(edital, preliminar.versao.content, retificado)
     assert bytes(preliminar.documento).startswith(b"%PDF")
     with pytest.raises(DomainError, match="prazo de recurso"):
         etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=timezone.now())

@@ -411,6 +411,7 @@ def _etapa(etapa, snapshot):
     # A admissão do vídeo (166, FR-7106), com as palavras do documento, só onde é declarada.
     if frase := admissao_do_video.frase(etapa):
         linhas.append(Rotulada("Vídeo", frase))
+    # A publicação própria (185, FR-8701): a declaração e os Eventos que o GPS vinculou à Etapa.
     if etapa.get("ownResultPublication") is True:
         linhas.append(Rotulada("Resultado", "A etapa terá publicação própria de resultado."))
         linhas.extend(
@@ -1084,6 +1085,9 @@ _LIDOS_POR_COLECAO = {
         "isRegistrationPeriod",
         # A visibilidade no PDF (144, D-009): "Não sai na tabela do Cronograma do PDF".
         "shownInPdf",
+        # O vínculo com a publicação própria (185, D-001): a linha da Etapa lista os Eventos dela,
+        # pelo papel, em `_etapa`.
+        "stageResult",
     ),
     # O barema (146, FR-5211): cada critério numa linha da Etapa — o documento, pelo nome.
     "criteria": (

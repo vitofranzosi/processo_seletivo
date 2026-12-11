@@ -17,6 +17,8 @@
 - [x] Os casos de borda incluem ausência, prazo sem recursos, atraso, prévia obsoleta e correção.
 - [x] O recorte inicial e as dependências com classificação, convocação e agendamento estão explícitos.
 - [x] A especificação trata autorização, proteção de dados, autoria, vigência e histórico.
+- [x] A revisão de 11/12/2026 restringe a opção às Etapas admitidas, tira do elaborador a escolha
+  do vínculo e trata a mudança de regime por Retificação, preservando os Editais existentes.
 
 ## Prontidão para planejamento
 

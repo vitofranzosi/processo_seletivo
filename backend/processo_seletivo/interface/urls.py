@@ -553,6 +553,11 @@ urlpatterns = [
         views.fragmento_retificacao_criterio_de_avaliacao,
         name="fragmento-retificacao-criterio-de-avaliacao",
     ),
+    path(
+        "editais/<uuid:edital_id>/fragmentos/retificacao/periodos-do-resultado",
+        views.fragmento_retificacao_periodos_do_resultado,
+        name="fragmento-retificacao-periodos-do-resultado",
+    ),
     path("fragmentos/remover", views.fragmento_remover, name="fragmento-remover"),
     # A organização do trabalho (011). Nenhuma rota usa `etapas/` como segmento: a palavra já
     # significa "passo do compositor" em `editais/<uuid>/compor/<slug:etapa>` (D-009, D-015).

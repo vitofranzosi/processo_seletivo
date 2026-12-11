@@ -1,9 +1,0 @@
-<p>
-  <label for="etapa-{{ indice }}-resultado-{{ chave }}">{{ rotulo }}</label>
-  <select id="etapa-{{ indice }}-resultado-{{ chave }}" name="etapa-{{ indice }}-resultado-{{ chave }}">
-    <option value="">Selecione um evento</option>
-    {% for evento in eventos %}
-      <option value="{{ evento.id }}"{% if evento.id == selecionado %} selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>
-    {% endfor %}
-  </select>
-</p>

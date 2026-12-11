@@ -2573,7 +2573,9 @@ COLECAO_DA_ETAPA = {
 # gravar **outra** etapa; aqui, ao gravar a **própria**. Fechar só um dos dois deixaria a marca
 # morrendo por meia jornada.
 PRESERVADO_DA_ETAPA = {
-    "cronograma": ("status", "isRegistrationPeriod"),
+    # O vínculo com a publicação própria (185, D-002) entra pela razão do período de inscrições:
+    # quem o decide é outra etapa — a das Etapas —, e esta não o desenha.
+    "cronograma": ("status", "isRegistrationPeriod", "stageResult"),
     # Os objetos do Perfil que **esta** tela não desenha. O quadro de vagas **não** entra aqui, e
     # não é esquecimento: esta tela o desenha, e preservar o gravado por cima do digitado faria
     # remover uma linha ser impossível — a remoção voltaria da fusão (025, T034).
@@ -2857,6 +2859,13 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         conteudo[colecao] = _preservando(digitados, persistidos, PRESERVADO_DA_ETAPA.get(etapa, ()))
         if etapa == "perfis":
             conteudo[colecao] = _preservando_a_regra(conteudo[colecao], persistidos)
+        if etapa == "etapas":
+            # **A segunda etapa que escreve em duas coleções** (185, D-002), como a de Inscrição:
+            # a Etapa com publicação própria leva ao Cronograma os Eventos que o GPS vincula a
+            # ela, e a que deixou de tê-la leva embora os dela (FR-8711, FR-8712).
+            conteudo["stages"], conteudo["schedule"] = forms.com_eventos_da_publicacao_propria(
+                conteudo["stages"], conteudo["schedule"]
+            )
     gravar = (
         replace_draft
         if gesto is None
@@ -3955,6 +3964,30 @@ def fragmento_retificacao_criterio_de_avaliacao(request, edital_id):
 
 
 @require_http_methods(["GET"])
+def fragmento_retificacao_periodos_do_resultado(request, edital_id):
+    """Os períodos da publicação própria de uma Etapa que a Retificação liga (185, FR-8713).
+
+    Escopado ao Edital, como o critério do barema: as Etapas oferecidas saem do conteúdo vigente
+    **daquele** Edital — as admitidas e ainda sem Eventos vinculados.
+    """
+    if identidade.ator_da_sessao(request) is None:
+        return identidade.pedir_identificacao(request)
+    campos = _campos_do_fragmento_de_retificacao(
+        request,
+        edital_id,
+        retificacao_ui.NOVOS_PERIODOS_DO_RESULTADO,
+        retificacao_ui.opcoes_dos_periodos_do_resultado,
+    )
+    if campos is None:
+        raise Http404
+    return render(
+        request,
+        "interface/_retificacao_periodos_do_resultado.html",
+        {"indice": _indice_de_linha(request), "campos": campos},
+    )
+
+
+@require_http_methods(["GET"])
 def fragmento_retificacao_linha_do_quadro(request, edital_id):
     """Uma linha do quadro a acrescentar por Retificação (025, FR-171).
 
@@ -5027,6 +5060,14 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 retificacao_ui.PREFIXO_DO_CRITERIO_DE_AVALIACAO,
                 retificacao_ui.NOVO_CRITERIO_DE_AVALIACAO,
                 opcoes=retificacao_ui.opcoes_do_criterio_de_avaliacao_novo(projecao),
+            ),
+            # Os períodos da publicação própria de uma Etapa ligada pela Retificação (185), com as
+            # opções pela mesma razão.
+            "novos_periodos_do_resultado": retificacao_ui.novas_para_formulario(
+                dados or {},
+                retificacao_ui.PREFIXO_DOS_PERIODOS_DO_RESULTADO,
+                retificacao_ui.NOVOS_PERIODOS_DO_RESULTADO,
+                opcoes=retificacao_ui.opcoes_dos_periodos_do_resultado(projecao),
             ),
             "resumo": resumo,
             # Os gestos declarados (051): os valores voltam ocultos no formulário, e cada um que

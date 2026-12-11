@@ -1,0 +1,30 @@
+<fieldset class="linha criterio-novo">
+  <legend><span class="nome">Períodos da publicação própria</span></legend>
+  {% comment %}
+  Os quatro períodos de uma Etapa cuja publicação própria a Retificação liga (185, D-002). A Etapa
+  é escolhida entre as admitidas e ainda sem Eventos vinculados; os papéis não se escolhem: cada
+  par de datas vira o Evento daquele papel, com o vínculo que o GPS estabelece.
+  {% endcomment %}
+  <div class="campos">
+    {% for campo in campos %}
+    <p class="campo{% if campo.tipo == 'instante' %} curto{% else %} largo{% endif %}">
+      <label for="npr-{{ indice }}-{{ forloop.counter }}">{{ campo.rotulo }}</label>
+      {% if campo.tipo == 'referencia' %}
+      <select id="npr-{{ indice }}-{{ forloop.counter }}" name="novo-periodos-do-resultado-{{ indice }}-{{ campo.chave }}">
+        <option value="">Escolha</option>
+        {% for identificador, rotulo in campo.opcoes %}
+        <option value="{{ identificador }}"{% if campo.valor == identificador %} selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+      {% else %}
+      <input id="npr-{{ indice }}-{{ forloop.counter }}" name="novo-periodos-do-resultado-{{ indice }}-{{ campo.chave }}"
+             type="datetime-local" value="{{ campo.valor }}">
+      {% endif %}
+    </p>
+    {% endfor %}
+  </div>
+  <p class="acoes-linha">
+    <button type="button" class="acao" hx-get="{% url 'interface:fragmento-remover' %}"
+            hx-target="closest fieldset" hx-swap="outerHTML">Não informar estes períodos</button>
+  </p>
+</fieldset>

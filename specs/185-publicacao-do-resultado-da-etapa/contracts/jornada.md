@@ -2,7 +2,9 @@
 
 | Canal e ator | Entrada e operação | Resultado ou recusa |
 |---|---|---|
-| Gestão, Elaborador | Edital em elaboração ou Retificação, Etapa, Sim ou Não e Cronograma | Revisão e documento exibem a previsão. Sim só é aceito no recorte da spec, com cronograma coerente. |
+| Gestão, Elaborador | Edital em elaboração, Etapa admitida, Sim ou Não e os quatro períodos | O GPS cria, atualiza ou remove os Eventos vinculados à Etapa. A opção não aparece em Etapa fora do recorte. Revisão e documento exibem a previsão. |
+| Gestão, Elaborador | Retificação que liga ou desliga a publicação própria | Sem ato dependente, os Eventos vinculados acompanham o regime. Com ato dependente, recusa que nomeia o ato. |
+| API do rascunho | Etapa com `ownResultPublication` e Eventos com `stageResult` | Recusa Sim fora do recorte, marca órfã, papel repetido e Etapa com Sim sem os quatro Eventos. |
 | Gestão, equipe autorizada na agenda | Etapa, relação e orientação de comparecimento | Convocação assinada e acessível na página pública. A autorização segue a do ato de agenda. |
 | Gestão, Publicador da unidade | Etapa, natureza, signatário e confirmação da prévia | Publicação e documento. A gestão mostra motivos de recusa como falta de resultado, prazo em curso, recurso pendente ou prévia desatualizada. |
 | Página pública do Edital | Identidade pública do ato | Convocação ou lista de resultados, documento, vigência e histórico. |

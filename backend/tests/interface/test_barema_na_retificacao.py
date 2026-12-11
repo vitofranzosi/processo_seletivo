@@ -42,6 +42,7 @@ def conteudo():
                 "forma": "PONTUADA",
                 # O degrau 25 (166): o conteúdo da Retificação já vem elevado.
                 "videoOption": False,
+                "ownResultPublication": False,
                 "rotuloFavoravel": None,
                 "rotuloDesfavoravel": None,
                 "scheduleEventId": None,
@@ -69,6 +70,7 @@ def conteudo():
                 "maximumScore": None,
                 "forma": "DECISORIA",
                 "videoOption": False,
+                "ownResultPublication": False,
                 "rotuloFavoravel": "Apto",
                 "rotuloDesfavoravel": "Inapto",
                 "scheduleEventId": None,

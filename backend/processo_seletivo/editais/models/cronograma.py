@@ -60,6 +60,32 @@ class EventoCronograma(models.Model):
     # Evento novo nasce exibido.
     shown_in_pdf = models.BooleanField(default=True)
 
+    class PapelNoResultado(models.TextChoices):
+        CONVOCACAO = "CONVOCACAO", "Convocação para a verificação"
+        PRELIMINAR = "PRELIMINAR", "Resultado preliminar"
+        RECURSO = "RECURSO", "Período de recurso"
+        DEFINITIVA = "DEFINITIVA", "Resultado definitivo"
+
+    # A que Etapa, e em que papel, este Evento pertence à publicação própria do resultado (185,
+    # D-001). Marca no próprio Evento, pela razão de `is_registration_period`: o vínculo é da
+    # estrutura e a unicidade cabe numa constraint. Quem o estabelece é o GPS, ao gravar a Etapa
+    # com publicação própria; quem elabora só define o período (FR-8711).
+    #
+    # `DO_NOTHING`, e não `CASCADE` nem `SET_NULL`: o rascunho apaga e recria as Etapas com as
+    # mesmas identidades **depois** de recriar os Eventos, na mesma transação, e qualquer ação na
+    # exclusão desfaria a marca recém-gravada. A chave do PostgreSQL é adiada e confere no fim; a
+    # marca órfã é recusada antes, por `validate_stages`.
+    etapa_do_resultado = models.ForeignKey(
+        "editais.EtapaAvaliacao",
+        null=True,
+        blank=True,
+        on_delete=models.DO_NOTHING,
+        related_name="eventos_do_resultado",
+    )
+    papel_no_resultado = models.CharField(
+        max_length=12, choices=PapelNoResultado.choices, blank=True, default=""
+    )
+
     class Meta:
         ordering = ["order", "start_at", "id"]
         constraints = [
@@ -77,6 +103,24 @@ class EventoCronograma(models.Model):
                 fields=["cronograma"],
                 condition=Q(is_registration_period=True),
                 name="uq_evento_periodo_de_inscricoes",
+            ),
+            # A marca é inteira: Etapa e papel juntos, ou nenhum dos dois (185, D-001).
+            models.CheckConstraint(
+                condition=Q(etapa_do_resultado__isnull=True, papel_no_resultado="")
+                | (
+                    Q(etapa_do_resultado__isnull=False)
+                    & Q(
+                        papel_no_resultado__in=["CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA"]
+                    )
+                ),
+                name="ck_evento_marca_do_resultado_inteira",
+            ),
+            # Um Evento por papel e Etapa: dois "períodos de recurso" da mesma Etapa deixariam o
+            # prazo do candidato à escolha de quem lê (FR-8711).
+            models.UniqueConstraint(
+                fields=["etapa_do_resultado", "papel_no_resultado"],
+                condition=Q(etapa_do_resultado__isnull=False),
+                name="uq_evento_papel_no_resultado",
             ),
         ]
 

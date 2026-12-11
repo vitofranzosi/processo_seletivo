@@ -65,6 +65,10 @@ DEGRAUS = {
     # **O degrau 25 é a admissão do vídeo** (166, FR-7102). `False` é verdade sobre todo Edital
     # anterior: nenhum publicou o vídeo como meio, e ler `true` daria um direito sem norma (D-001).
     25: {"videoOption": False},
+    # **O degrau 28 é a publicação própria** (185, FR-8714). `False` é verdade sobre todo Edital
+    # anterior: o resultado da Etapa saía pela publicação do marco, e ler `true` mudaria de onde sai
+    # o prazo de recurso de quem já foi avaliado.
+    28: {"ownResultPublication": False},
 }
 
 # **O degrau 7 não é de Etapa, e é o primeiro que não é.** A leva da `015` acrescentou uma coleção
@@ -203,6 +207,10 @@ DEGRAUS_DE_EVENTO = {
     # todos os Eventos na tabela do Cronograma: `true` é a verdade sobre o acervo, e não um padrão
     # escolhido. Booleano e não `None`, pela convenção de `isRegistrationPeriod`, o vizinho dele.
     20: {"shownInPdf": True},
+    # **O degrau 28 é o vínculo com a publicação própria da Etapa** (185, D-001). `None` diz "este
+    # Evento não pertence à publicação de Etapa nenhuma", e é verdade sobre todo Evento anterior —
+    # a capacidade não existia, e inferir o vínculo pelo tipo seria ler o que alguém digitou.
+    28: {"stageResult": None},
 }
 
 COLECAO_DE_EVENTOS = "schedule"
@@ -514,11 +522,26 @@ def _e_entidade_de_documento(target_path):
     return None if "/" in target_path[len(prefixo) :] else "entidade"
 
 
+def _e_entidade_de_evento(target_path):
+    """Se o caminho endereça um Evento do Cronograma inteiro — e não um campo dele (185).
+
+    A mesma régua de `_e_entidade_de_documento`: `/schedule/-`, `/schedule/id=<uuid>` e
+    `/schedule`. `/schedule/id=<uuid>/location` carrega escalar, e elevá-lo seria corrompê-lo.
+    """
+    if target_path == f"/{COLECAO_DE_EVENTOS}":
+        return "colecao"
+    prefixo = f"/{COLECAO_DE_EVENTOS}/"
+    if not target_path.startswith(prefixo):
+        return None
+    return None if "/" in target_path[len(prefixo) :] else "entidade"
+
+
 def elevar_valor(target_path, valor):
     """O `newValue` de uma Alteração, elevado quando — e só quando — ele é entidade elevável.
 
-    Três coleções alcançam a elevação: as Etapas, desde a 012; os marcos classificatórios, desde a
-    018; e os Documentos Exigidos, desde a 020. Nas três a regra é a mesma — a **entidade inteira**
+    Quatro coleções alcançam a elevação: as Etapas, desde a 012; os marcos classificatórios, desde
+    a 018; os Documentos Exigidos, desde a 020; e os Eventos, desde a 185. Nas quatro a regra é a
+    mesma — a **entidade inteira**
     é elevada, e o campo isolado não é, porque quem endereça um campo está escrevendo a forma que
     ele já tem.
 
@@ -541,6 +564,15 @@ def elevar_valor(target_path, valor):
         return elevar_documento(valor)
     if forma_do_documento == "colecao" and isinstance(valor, list):
         return [elevar_documento(item) for item in valor]
+    # **O Evento entra com a 185** (degrau 28). O Evento acrescentado por um cliente da API que não
+    # conhece o vínculo com a publicação própria não declara `stageResult`, e a ausência dele é a
+    # mesma do acervo: o Evento não pertence à publicação de Etapa nenhuma. Sem isto, todo Evento
+    # acrescentado assim seria recusado na publicação da Retificação, por campo ausente.
+    forma_do_evento = _e_entidade_de_evento(target_path or "")
+    if forma_do_evento == "entidade":
+        return elevar_evento(valor)
+    if forma_do_evento == "colecao" and isinstance(valor, list):
+        return [elevar_evento(item) for item in valor]
     return valor
 
 

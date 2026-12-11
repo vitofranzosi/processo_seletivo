@@ -201,5 +201,5 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_167
         + da_184
     )
-    assert len(TABELAS_APPEND_ONLY) == 81
-    assert len(set(TABELAS_APPEND_ONLY)) == 81
+    assert len(TABELAS_APPEND_ONLY) == 83
+    assert len(set(TABELAS_APPEND_ONLY)) == 83

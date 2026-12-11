@@ -50,26 +50,34 @@ Publicador, presidência da comissão, avaliador alocado e Julgador de recursos.
 distinto dos responsáveis pelo resultado contestado. Para testar autorização, prepare também
 uma conta sem o papel Publicador e outra de unidade diferente.
 
-Planeje o Cronograma a partir da data do ensaio. Cada Etapa precisa de cinco eventos
-distintos e em ordem: convocação, verificação, preliminar, período de recurso com início e
-fim e definitiva. Programe o fim do recurso PPI antes do fim do recurso PcD. Reserve tempo
+Planeje o Cronograma a partir da data do ensaio. Cada Etapa precisa do evento da verificação,
+escolhido no Cronograma, e dos quatro períodos da publicação própria, informados no cartão da
+Etapa, em ordem: convocação, verificação, preliminar, período de recurso com início e fim e
+definitiva. Programe o fim do recurso PPI antes do fim do recurso PcD. Reserve tempo
 para interpor o recurso e conferir os bloqueios antes desses vencimentos. Use o prazo efetivo
 mostrado no portal como referência, inclusive se a preliminar sair com atraso.
 
 ### CT-01 — Cadastro, revisão e validação do Cronograma
 
-1. Como Elaborador, abra a composição do Edital na etapa **Etapas**. Crie a verificação PPI e
-   confira que **Publicar resultado próprio desta etapa** inicia em **Não**.
-2. Selecione **Sim**, mantenha **Classificatória** desmarcada e associe o evento da verificação
-   em **Evento do Cronograma**. Em **Cronograma da publicação própria**, selecione os quatro
-   eventos restantes correspondentes à Etapa.
-3. Salve, reabra e confira os valores. Repita para PcD com os eventos dela.
-4. Antes de submeter, retire o vínculo com o período de recurso de uma Etapa e tente submeter.
-   Confira a recusa. Restaure o vínculo, submeta, homologue e publique pelos papéis respectivos.
+1. Como Elaborador, abra a composição do Edital na etapa **Etapas**. Crie uma Etapa pontuada
+   e confira que **Publicar resultado próprio desta etapa** não aparece. Marque **Decisória**
+   e deixe o alcance em **Todas as inscrições**: a opção continua ausente.
+2. Restrinja o alcance à modalidade PPI. A opção aparece, em **Não**. Selecione **Sim**,
+   mantenha **Classificatória** desmarcada e associe o evento da verificação em **Evento do
+   Cronograma**. Preencha os quatro períodos que o cartão mostra: convocação, resultado
+   preliminar, período de recurso (início e fim) e resultado definitivo.
+3. Salve e abra o **Cronograma**. Confira os quatro Eventos criados, cada um com o nome da Etapa
+   e sem botão de remover. Altere o local de um deles, salve e volte às **Etapas**: o cartão
+   mostra os mesmos períodos, e o local continua o que foi digitado.
+4. Repita para PcD. Depois apague o fim do recurso de PPI e tente salvar: confira a recusa ao
+   lado do período. Restaure, submeta, homologue e publique pelos papéis respectivos.
+5. Num Edital de rascunho de teste, troque **Sim** por **Não** e salve: os quatro Eventos da
+   Etapa saem do Cronograma.
 
-**Esperado** — O rascunho preserva as seleções. A composição incompleta é recusada com indicação
-do Cronograma. A revisão e o Edital publicado mostram a previsão de publicação própria e os
-eventos de cada Etapa. As duas Etapas continuam não classificatórias.
+**Esperado** — A opção aparece só na Etapa decisória restrita. Os Eventos vinculados são criados
+pelo GPS, preservados entre os passos e removidos com o **Não**. A composição sem um período é
+recusada no cartão da Etapa. A revisão e o Edital publicado mostram a previsão de publicação
+própria e os Eventos de cada Etapa. As duas Etapas continuam não classificatórias.
 
 ### CT-02 — Convocar somente quem participa da verificação
 
@@ -163,6 +171,20 @@ recebe recurso inexistente. A confirmação antiga é recusada ou devolve a publ
 confirmada se o navegador reenviar a mesma operação. O histórico tem um único ato preliminar
 para essa confirmação. No Edital legado, a seção de publicação própria fica ausente e os atos
 de publicação das inscrições continuam acessíveis conforme as permissões.
+
+### CT-09 — Mudar o regime por Retificação
+
+1. Num Edital publicado sem nenhum ato sobre a Etapa PcD, abra a Retificação, selecione **Não**
+   em **Publicar resultado próprio desta etapa** e confira: os quatro Eventos da Etapa aparecem
+   como removidos no resumo.
+2. Descarte essa Retificação. No Edital do CT-06, em que a Etapa PPI já tem preliminar
+   publicada, tente a mesma mudança.
+3. Num Edital publicado com a opção em **Não** e o resultado de um marco que lê a Etapa já
+   publicado, tente ligar a publicação própria.
+
+**Esperado** — Sem ato dependente, a Retificação é aceita e os Eventos acompanham o regime. Com a
+preliminar publicada, ou com o resultado do marco divulgado, a Retificação é recusada, e a
+mensagem nomeia o ato que a impede.
 
 ### Registro da execução
 

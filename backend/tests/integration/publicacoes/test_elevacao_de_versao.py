@@ -509,13 +509,18 @@ def test_a_publicacao_na_versao_6_continua_servindo_o_conteudo_literal(legado_v6
 #:
 #: **E muda com a `184`, também de propósito**: o degrau 27 declara a ausência da sequência de
 #: convocação em cada Perfil, que é verdade sobre todo Edital publicado antes dela.
+#:
+#: **E muda com a `185`, também de propósito**: o degrau 28 escreve `ownResultPublication: false` em
+#: toda Etapa e `stageResult: null` em todo Evento — o resultado da Etapa saía pelo marco, e nenhum
+#: Evento pertencia à publicação própria —, que é verdade sobre todo Edital publicado antes dela
+#: (185, FR-8714, D-005).
 CENSO_DOS_DEGRAUS_ANTES_DA_032 = {
-    "SCHEMA_VERSION": 27,
-    "DEGRAUS": (5, 6, 21, 22, 23, 24, 25),
+    "SCHEMA_VERSION": 28,
+    "DEGRAUS": (5, 6, 21, 22, 23, 24, 25, 28),
     "DEGRAUS_DE_PERFIL": (7, 12, 13, 14, 15, 27),
     "DEGRAUS_DA_RAIZ": (7, 9, 16, 26),
     "DEGRAUS_DE_MARCO": (8, 10, 13),
-    "DEGRAUS_DE_EVENTO": (11, 20),
+    "DEGRAUS_DE_EVENTO": (11, 20, 28),
     "DEGRAUS_DE_DOCUMENTO": (9, 17, 18, 19, 26),
 }
 

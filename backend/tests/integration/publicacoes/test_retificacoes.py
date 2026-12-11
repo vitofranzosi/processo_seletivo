@@ -679,6 +679,9 @@ def test_swapping_the_whole_schedule_is_done_entity_by_entity(
         "isRegistrationPeriod": False,
         # E a visibilidade no PDF, desde a versão canônica 20 (144): pela mesma regra.
         "shownInPdf": True,
+        # E o vínculo com a publicação própria, desde a versão canônica 28 (185). Quem não o
+        # declara recebe `null` pela elevação do ato; este o declara, como os demais.
+        "stageResult": None,
     }
     created = create_retification(
         api_client,

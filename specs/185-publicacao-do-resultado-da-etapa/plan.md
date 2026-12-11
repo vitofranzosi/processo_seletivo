@@ -46,3 +46,21 @@ antecede a implementação substancial, conforme o fluxo constitucional.
 4. Consumo da definitiva, sucessão, testes de concorrência e jornada integrada.
 
 [Modelo de dados](data-model.md) · [Contrato da jornada](contracts/jornada.md) · [Roteiro de validação](quickstart.md)
+
+## Revisão de 11/12/2026 — regime da publicação própria
+
+[Decisões D-001 a D-005](research.md). A revisão troca o campo JSON da Etapa pela marca no
+Evento e mantém o resto do desenho.
+
+| Princípio | Aplicação na revisão |
+|---|---|
+| I. Domínio | O vínculo Etapa–Evento passa a ser relação com integridade referencial e constraint de unicidade, e deixa de ser lista de identificadores num JSON. |
+| II. Imutabilidade | Nenhum conteúdo publicado é reescrito. Mudar o regime depois de ato dependente é recusado, para que regra atual não substitua a que regeu o ato. |
+| III. Segurança | Sem mudança de autorização: a composição exige `edital:elaborar`, a Retificação segue as permissões dela. |
+| IV. Consistência | Uma regra de admissão (`etapas.admite_publicacao_propria`) usada pela tela, pela gravação e pela publicação. A recusa por ato dependente roda na gravação e na publicação da Retificação. |
+| V. Rastreabilidade | Testes de domínio para admissão, marcas e atos dependentes; testes da tela para os eventos criados e preservados. |
+| VI. Jornada | O elaborador compõe pela gestão sem escolher Evento à mão; a Retificação é demonstrável pela tela. |
+
+Módulos tocados: `editais` (modelo, migração `0036`, domínio, rascunho, API), `publicacoes`
+(snapshot, Retificação, documento), `interface` (cartão da Etapa, Cronograma, Retificação,
+revisão) e `divulgacao` (leitura do período de recurso).

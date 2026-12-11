@@ -49,3 +49,17 @@ integração das três histórias.
   apresentou falhas e foi interrompida antes do fim. A reprodução em série parou na
   distribuição de avaliações de uma agenda datada em 23/11, com 707 testes aprovados
   e 15 pulados até a primeira falha.
+
+## Revisão de 11/12/2026 — regime da publicação própria
+
+- [x] T016 Atualizar spec, pesquisa, modelo de dados, plano, contrato e roteiro com a FR-8711 a FR-8714, o SC-3026, o SC-3027 e as decisões D-001 a D-005.
+- [x] T017 Marcar o Evento com a Etapa e o papel, retirar `cronograma_do_resultado` da Etapa e criar a migração `editais/0036` (FR-8711, FR-8714).
+- [x] T018 Ler o mapa de papéis dos Eventos em um só lugar e trocar os leitores do campo antigo: conferência da publicação, revisão, documento e prazo de recurso (FR-8701, FR-8711).
+- [x] T019 Recusar na gravação marca órfã, papel repetido e Etapa com Sim sem os quatro Eventos; publicar `stageResult` no Evento marcado (FR-8711, FR-8712).
+- [x] T020 Mostrar a opção só na Etapa admitida, descartar a declaração fora do recorte e criar, atualizar e remover os Eventos vinculados ao gravar as Etapas em `interface/forms.py` e `interface/views.py` (FR-8700, FR-8711, FR-8712).
+- [x] T021 Preservar a marca no passo do Cronograma e não oferecer a remoção isolada do Evento vinculado (FR-8712).
+- [x] T022 Recusar a Retificação que muda o regime com ato dependente, na gravação e na publicação, e criar ou remover os Eventos vinculados quando a mudança é admitida (FR-8713).
+- [x] T023 Cobrir admissão, marcas, Eventos criados e preservados, atos dependentes e Editais existentes em `backend/tests/` (SC-3026, SC-3027, FR-8714).
+- [x] T024 Executar lint, check, a suíte afetada em PostgreSQL e o guardião das citações. Em 11/12/2026, a suíte inteira contra PostgreSQL, 4 workers: 22628 passando, 32 pulados, sem falha.
+- [x] T025 Corrigir as 61 falhas que o CI do PR #598 acusou em 11/12/2026: a Retificação emitia alteração da declaração em toda Etapa do acervo (resolvido pelo degrau 28, que eleva a ausência a `false`), os quatro vínculos retificáveis sem tela nem forma publicada, as contagens de migrações e de tabelas append-only, o inventário dos leitores da consequência, o peso dos botões da prévia e o orçamento de consultas do resultado da Etapa (FR-8714).
+- [x] T026 Levar o vínculo para a Etapa do destino no reaproveitamento de Edital e elevar o Evento inteiro acrescentado por Retificação, para que o cliente que não conhece `stageResult` continue publicando (FR-8714).

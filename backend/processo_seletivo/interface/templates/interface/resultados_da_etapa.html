@@ -9,7 +9,7 @@
     <option value="PRELIMINAR"{% if natureza == "PRELIMINAR" %} selected{% endif %}>Preliminar</option>
     <option value="DEFINITIVA"{% if natureza == "DEFINITIVA" %} selected{% endif %}>Definitiva</option>
   </select>
-  <button type="submit">Conferir</button>
+  <button type="submit" class="botao secundario">Conferir</button>
 </form>
 {% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
 {% if previa %}
@@ -43,7 +43,7 @@
     <small id="ajuda-motivo">Explique a correção do ato sem incluir informações individuais.</small>
   </p>
   {% endif %}
-  <button type="submit">Confirmar publicação</button>
+  <button type="submit" class="botao perigoso">Confirmar publicação</button>
 </form>
 {% else %}
 <p>Cadastre uma autoridade signatária vigente para publicar.</p>

@@ -263,7 +263,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content):
     _recusar_reducao_abaixo_das_conclusoes(edital, base, content)
     _recusar_video_sem_protocolo(base, content)
     _recusar_video_retirado_apos_recebido(edital, base, content)
-    _recusar_retirada_da_publicacao_propria(edital, base, content)
+    _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
 
@@ -672,23 +672,82 @@ def _recusar_video_retirado_apos_recebido(edital, base, content):
             )
 
 
-def _recusar_retirada_da_publicacao_propria(edital, base, conteudo):
-    from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+def _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content):
+    """A Etapa não muda de regime de publicação depois de ato que dependa do vigente (185, FR-8713).
 
-    antes = {etapa["id"] for etapa in base.get("stages") or [] if etapa.get("ownResultPublication")}
-    depois = {
-        etapa["id"] for etapa in conteudo.get("stages") or [] if etapa.get("ownResultPublication")
-    }
-    removidas = antes - depois
-    if (
-        removidas
-        and PublicacaoDaEtapa.objects.filter(edital=edital, etapa_id__in=removidas).exists()
-    ):
+    Ligar ou desligar a publicação própria muda de onde sai o prazo de recurso do resultado da
+    Etapa — da preliminar dela ou da publicação do marco — e se a classificação espera a definitiva.
+    Depois de um ato apoiado no regime vigente, a mudança substituiria a regra que o regeu: a recusa
+    vale nos dois sentidos (D-003). A Etapa removida com publicação própria conta como desligar.
+
+    Os atos se procuram no conteúdo **base**, que é onde eles foram praticados.
+    """
+    depois = _etapas_por_id(content)
+    for identidade, anterior in _etapas_por_id(base).items():
+        antes_declara = anterior.get("ownResultPublication") is True
+        atual = depois.get(identidade)
+        depois_declara = (atual or {}).get("ownResultPublication") is True
+        if antes_declara == depois_declara:
+            continue
+        ato = _ato_que_depende_do_regime(edital, base, identidade)
+        if ato is None:
+            continue
+        sentido = "Ligar" if depois_declara else "Desligar"
         raise DomainError(
-            "publicacao_propria_ja_praticada",
-            "A verificação já tem resultado divulgado. Preserve a publicação própria da Etapa.",
+            "regime_da_etapa_com_ato_dependente",
+            f"A Etapa «{anterior.get('name') or ''}» já tem {ato}. {sentido} a publicação própria "
+            "agora mudaria de onde sai o prazo de recurso de quem já foi avaliado.",
             422,
         )
+
+
+def _ato_que_depende_do_regime(edital, conteudo, etapa_id):
+    """O primeiro ato que se apoiou no regime de publicação da Etapa, por extenso, ou `None`.
+
+    A lista é a da D-003. Os marcos que "leem" a Etapa são os de `efeito.etapas_lidas_pelo_marco` —
+    o critério que decide quem vê o resultado pela publicação do marco — e o marco sorteado cuja
+    Etapa de habilitação é ela.
+    """
+    from processo_seletivo.classificacao.models import AtoDeOrdenacao
+    from processo_seletivo.divulgacao.models import (
+        PublicacaoDaEtapa,
+        PublicacaoDasInscricoes,
+        PublicacaoResultado,
+    )
+    from processo_seletivo.editais.domain.marcos import metodo_que_governa
+    from processo_seletivo.recursos.models import Recurso
+    from processo_seletivo.resultados.domain import efeito
+    from processo_seletivo.sorteios.models import RelacaoDeHabilitados
+
+    if PublicacaoDaEtapa.objects.filter(edital=edital, etapa_id=etapa_id).exists():
+        return "resultado publicado em ato próprio"
+    if PublicacaoDasInscricoes.objects.filter(edital=edital, etapa_id=etapa_id).exists():
+        return "publicação das inscrições"
+    if Recurso.objects.filter(
+        inscricao__edital=edital, resultado_atacado__etapa_id=etapa_id
+    ).exists():
+        return "recurso interposto contra o resultado dela"
+    etapas = _etapas_por_id(conteudo)
+    marcos = set()
+    for perfil in (conteudo or {}).get("profiles") or []:
+        for marco in perfil.get("classificationMilestones") or []:
+            metodo = (
+                metodo_que_governa(conteudo, perfil_id=perfil.get("id"), marco_id=marco.get("id"))
+                or {}
+            )
+            if etapa_id in efeito.etapas_lidas_pelo_marco(marco, etapas) or str(
+                metodo.get("qualifyingStageId") or ""
+            ) == str(etapa_id):
+                marcos.add(str(marco.get("id")))
+    if not marcos:
+        return None
+    if PublicacaoResultado.objects.filter(edital=edital, marco_id__in=marcos).exists():
+        return "resultado divulgado pela publicação de um marco que a lê"
+    if AtoDeOrdenacao.objects.filter(edital=edital, marco_id__in=marcos).exists():
+        return "ordem de classificação emitida para um marco que a lê"
+    if RelacaoDeHabilitados.objects.filter(edital=edital, marco_id__in=marcos).exists():
+        return "relação de habilitados publicada para um marco que a lê"
+    return None
 
 
 def _replace_changes(retificacao, changes, base_content):

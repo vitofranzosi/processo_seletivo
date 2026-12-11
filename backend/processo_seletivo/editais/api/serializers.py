@@ -183,6 +183,13 @@ class ProfileSerializer(serializers.Serializer):
         return attrs
 
 
+class StageResultSerializer(serializers.Serializer):
+    """O vínculo do Evento com a publicação própria de uma Etapa (185, D-001)."""
+
+    stageId = serializers.CharField()
+    role = serializers.ChoiceField(choices=["CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA"])
+
+
 class EventSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     type = serializers.CharField(min_length=1, max_length=100)
@@ -210,6 +217,9 @@ class EventSerializer(serializers.Serializer):
     # o cliente que não conhece o campo não oculta nada sem ter pedido. O preço é o de todo campo
     # desta lista — quem lê o rascunho e o reenvia sem a chave volta a exibir.
     shownInPdf = serializers.BooleanField(required=False, default=True)
+    # O vínculo com a publicação própria de uma Etapa (185, D-001): a Etapa e o papel. Ausente ou
+    # nulo é "não pertence"; a coerência com as Etapas é de `validate_stages`, que as conhece.
+    stageResult = StageResultSerializer(required=False, allow_null=True, default=None)
 
     def validate(self, attrs):
         try:
@@ -311,10 +321,9 @@ class StageSerializer(serializers.Serializer):
     # A admissão do vídeo (166, FR-7102). Ausência e `null` são "não admite", que é a leitura de
     # quem integrava antes do campo existir.
     videoOption = serializers.BooleanField(required=False, allow_null=True, default=False)
+    # A publicação própria do resultado (185, FR-8700). Ausente é "não declara". Os períodos não
+    # vêm aqui: são os Eventos com `stageResult` apontando esta Etapa (D-001).
     ownResultPublication = serializers.BooleanField(required=False, default=False)
-    ownResultSchedule = serializers.DictField(
-        child=serializers.CharField(max_length=36), required=False
-    )
     # O barema (146, FR-5213). **Ausente é sem critérios**, e o preço é o de todo campo deste
     # contrato: quem lê o rascunho e o reenvia sem a chave apaga a ficha. É a regra que a API já
     # tem para as outras coleções, e a única grafia que a FR-5213 admite.

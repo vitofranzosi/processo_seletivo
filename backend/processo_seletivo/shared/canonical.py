@@ -195,7 +195,12 @@ from uuid import UUID
 # `null` ou `{"positions": [...], "endRule": "RESTART"|"END"}`. O acervo se lê `null` — nenhum
 # Edital anterior a publicou —, e o Perfil que reparte vagas entre modalidades continua atendido
 # pela sequência que a comissão transcreve na ocupação.
-SCHEMA_VERSION = 27
+#
+# **O degrau 28 é a publicação própria da Etapa** (185, FR-8714, D-001): `ownResultPublication` em
+# cada item de `stages`, `true` ou `false`, e `stageResult` em cada item de `schedule`, `null` ou
+# `{"stageId": ..., "role": ...}`. O acervo se lê `false` e `null`: nenhum Edital anterior publicou
+# o resultado de uma Etapa em ato próprio, e nenhum Evento dele pertencia a essa publicação.
+SCHEMA_VERSION = 28
 
 
 def _default(value):

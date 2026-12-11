@@ -343,16 +343,22 @@ def resultados_visiveis(inscricao):
     # resultado preliminar (ou a homologação) da Etapa autoriza o mesmo acesso que a divulgação do
     # marco autoriza, pela mesma razão: a instituição já afirmou aquele resultado.
     das_inscricoes = _etapas_das_publicacoes_das_inscricoes(inscricao)
+    # **O terceiro fato autorizador: a publicação própria da Etapa** (185, FR-8705). Só a linha
+    # vigente: a sucedida é história, e a decisão de recurso chega pelo Resultado sucessor. A versão
+    # que o ato citou entra no mesmo `conteudos_das_versoes` das outras, e não por
+    # `select_related("publicacao__versao")`, que traria uma cópia do Edital por linha (013, D-1).
     proprios = list(
         DesfechoPublicadoDaEtapa.objects.filter(
             inscricao=inscricao, publicacao__sucessora__isnull=True
-        ).select_related("publicacao__versao")
+        ).select_related("publicacao")
     )
     if not publicacoes and not das_inscricoes and not proprios:
         return []
 
     conteudos = conteudos_das_versoes(
-        {p.ato.versao_id for p in publicacoes} | {versao for _etapa, versao in das_inscricoes}
+        {p.ato.versao_id for p in publicacoes}
+        | {versao for _etapa, versao in das_inscricoes}
+        | {item.publicacao.versao_id for item in proprios}
     )
     etapas_autorizadas = {}
     for etapa_id, versao_id in das_inscricoes:
@@ -379,7 +385,10 @@ def resultados_visiveis(inscricao):
     etapas_legadas = set(etapas_autorizadas) - proprios_por_etapa.keys()
     for identidade, item in proprios_por_etapa.items():
         etapas_autorizadas[identidade] = (
-            por_identidade(item.publicacao.versao.content.get("stages"), identidade) or {}
+            por_identidade(
+                (conteudos.get(item.publicacao.versao_id) or {}).get("stages"), identidade
+            )
+            or {}
         )
     if not etapas_autorizadas:
         return []

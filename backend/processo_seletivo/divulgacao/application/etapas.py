@@ -15,6 +15,7 @@ from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.classificacao.domain.nomes import edital_por_extenso
 from processo_seletivo.divulgacao.infrastructure.documento_da_etapa import render_pdf
 from processo_seletivo.divulgacao.models import DesfechoPublicadoDaEtapa, PublicacaoDaEtapa
+from processo_seletivo.editais.domain.etapas import eventos_do_resultado
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.publicacoes.application.contexto_do_ato import contexto_do_ato
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -61,8 +62,8 @@ class Previa:
 
 
 def _periodo_de_recurso(conteudo, etapa):
-    identidade = (etapa.get("ownResultSchedule") or {}).get("recurso")
-    evento = next((item for item in conteudo.get("schedule") or [] if item["id"] == identidade), {})
+    # O Evento do recurso é o marcado com esta Etapa (185, D-001), lido da versão que rege o ato.
+    evento = eventos_do_resultado(conteudo, etapa["id"]).get("RECURSO") or {}
     inicio = parse_datetime(evento.get("startAt") or "")
     fim = parse_datetime(evento.get("endAt") or "")
     if inicio is None or fim is None or fim <= inicio:
