@@ -1,0 +1,93 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{% if modo == "acrescimo" %}Conferir o acréscimo de vagas do Perfil{% else %}Conferir o desfazimento do acréscimo{% endif %}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:ocupacao' edital.id marco_id %}">Ocupação de vagas</a> › <span aria-current="page">{% if modo == "acrescimo" %}Acrescentar vagas{% else %}Desfazer acréscimo{% endif %}</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/piloto-ds.css' %}">{% endblock %}
+{% block conteudo %}<div class="piloto-ds">
+<h1>{% if modo == "acrescimo" %}Conferir o acréscimo de {{ quantidade|contagem:"vaga,vagas" }}{% else %}Desfazer {{ quantidade|contagem:"vaga,vagas" }} do acréscimo{% endif %}</h1>
+<p class="sub">Para qual lista vai cada vaga, e quem a ordem dela alcança, antes de o ato ser praticado. Nada foi gravado ainda.</p>
+
+{% if aviso %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ aviso }}</p>{% endif %}
+
+{% comment %}
+D-007 pendente (184, FR-8632): o ato faria titular de uma lista quem ja tem chamada noutra. A
+conferencia diz quem e onde, e nao oferece confirmar. Nenhuma migracao, nenhum criterio da
+primeira chamada: a regra e do Edital, e ninguem a declarou.
+{% endcomment %}
+{% if previa.conflitos %}
+<h2>Este ato não pode ser confirmado</h2>
+<p class="aviso" role="alert">Ele faria titular de uma lista quem já tem chamada noutra. O que prevalece — manter a vinculação da primeira chamada ou reenquadrar a pessoa na ampla concorrência — é regra do Edital, e ela ainda não foi declarada: a decisão é institucional e está pendente.</p>
+<ul class="consequencias">
+  {% for conflito in previa.conflitos %}
+  <li>{{ conflito.nome }}: passaria a titular de {{ conflito.rotuloDoRecorte }}, e tem {% if conflito.estado == "confirmada" %}ocupação confirmada{% else %}chamada pendente{% endif %} em {{ conflito.rotuloDaChamada }}.</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if modo == "acrescimo" %}
+{% comment %} Uma linha por vaga, como a UX-1081 pede: a posicao, a lista e a pessoa. {% endcomment %}
+<h2>As vagas, uma a uma</h2>
+<ol class="consequencias">
+  {% for vaga in previa.vagas %}
+  <li>{{ vaga.posicao }}ª posição da sequência → {{ vaga.rotulo }}: {% if vaga.pessoa %}{{ vaga.pessoa }}{% else %}a ordem desta lista não alcança ninguém para esta vaga. {% if vaga.reversao %}{% if vaga.reversaoTranscrita %}A volta à ampla transcrita da sequência{% else %}A reversão que o Edital declara{% endif %} a cede pela apuração da lista.{% else %}O Edital não declara destino estruturado: a vaga fica faltando nesta lista. A passagem à posição seguinte da sequência depende de decisão institucional ainda não tomada.{% endif %}{% endif %}</li>
+  {% endfor %}
+</ol>
+{% else %}
+<h2>As posições que voltam à sequência</h2>
+<p class="nota">{% for posicao in previa.volta %}{{ posicao }}ª{% if not forloop.last %}, {% endif %}{% endfor %}. O acréscimo seguinte {% if previa.volta|length == 1 %}a consome{% else %}as consome{% endif %} antes de avançar.</p>
+{% if previa.travas %}<ul class="consequencias">{% for trava in previa.travas %}<li>{{ trava.rotulo }}: {{ trava.chamadas|contagem:"pessoa chamada,pessoas chamadas" }} — registre antes o desfecho de quem não vai ocupar a vaga.</li>{% endfor %}</ul>{% endif %}
+{% endif %}
+
+<h2>As listas que o ato muda</h2>
+<ul class="consequencias">
+  {% for item in previa.porRecorte %}
+  <li>{{ item.rotulo }}{% if item.quantidade %}: {{ item.quantidade|contagem:"vaga,vagas" }}{% if modo == "acrescimo" %} a mais; {{ item.efetivasDepois|contagem:"vaga efetiva,vagas efetivas" }} depois do ato{% else %} a menos{% endif %}{% endif %}{% if item.soPelaConcomitancia %}: nenhuma vaga nova, mas quem ocupa pela ampla deixa de ser computado aqui{% endif %}.</li>
+  {% endfor %}
+</ul>
+{% if previa.emissao %}<p class="aviso" role="status">{% for item in previa.emissao %}A apuração de uma das listas já está obsoleta por outra causa, e este ato não a emite: emita a seguinte na ocupação. {% endfor %}</p>{% else %}<p class="nota">As apurações seguintes serão emitidas por este ato, em seu nome, a ampla primeiro.</p>{% endif %}
+
+<p class="imutavel">{% if modo == "acrescimo" %}O acréscimo não se apaga. Se estiver errado, desfaça-o por outro ato, com motivo: as posições dele voltam à sequência.{% else %}O desfazimento não se apaga, e o acréscimo continua na lista, ao lado dele.{% endif %}</p>
+
+{% if not previa.conflitos %}
+{% if modo == "acrescimo" %}
+<form method="post" action="{% url 'interface:acrescimo-no-perfil' edital.id marco_id %}" class="confirmar">
+  {% csrf_token %}
+  <input type="hidden" name="confirmar" value="1">
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}">
+  <input type="hidden" name="leitura" value="{{ previa.assinatura }}">
+  <input type="hidden" name="quantidade" value="{{ quantidade }}">
+  <input type="hidden" name="origem" value="{{ campos.origem }}">
+  <input type="hidden" name="fundamento" value="{{ campos.fundamento }}">
+  <input type="hidden" name="referencia" value="{{ campos.referencia }}">
+  <input type="hidden" name="fato_em" value="{{ campos.fato_em }}">
+  <dl class="meta">
+    <dt>De onde as vagas vieram</dt><dd>{{ campos.origem }}</dd>
+    <dt>Por que elas existem</dt><dd>{{ campos.fundamento }}</dd>
+    {% if campos.fato_em %}<dt>Quando surgiram, fora do sistema</dt><dd>{{ previa.fatoEm|date:"d/m/Y" }}</dd>{% endif %}
+  </dl>
+  <p class="salvar">
+    <button type="submit" class="botao">Acrescentar {{ quantidade|contagem:"vaga,vagas" }}</button>
+    <a href="{% url 'interface:ocupacao' edital.id marco_id %}" class="acao">Voltar à ocupação</a>
+  </p>
+</form>
+{% else %}
+<form method="post" action="{% url 'interface:desfazer-lote' edital.id marco_id %}" class="confirmar">
+  {% csrf_token %}
+  <input type="hidden" name="confirmar" value="1">
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}">
+  <input type="hidden" name="leitura" value="{{ previa.assinatura }}">
+  <input type="hidden" name="lote" value="{{ lote }}">
+  <input type="hidden" name="quantidade" value="{{ quantidade }}">
+  <p class="campo">
+    <label for="motivo">Motivo do desfazimento</label>
+    <textarea id="motivo" name="motivo" rows="3" required>{{ campos.motivo }}</textarea>
+  </p>
+  <p class="salvar">
+    <button type="submit" class="botao">Desfazer {{ quantidade|contagem:"vaga,vagas" }}</button>
+    <a href="{% url 'interface:ocupacao' edital.id marco_id %}" class="acao">Voltar à ocupação</a>
+  </p>
+</form>
+{% endif %}
+{% else %}
+<p class="salvar"><a href="{% url 'interface:ocupacao' edital.id marco_id %}" class="acao">Voltar à ocupação</a></p>
+{% endif %}
+</div>{% endblock %}

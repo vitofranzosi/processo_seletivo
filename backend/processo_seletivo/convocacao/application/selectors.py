@@ -563,6 +563,38 @@ def pessoas_chamadas(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     return len(em_aberto | servidos)
 
 
+def chamadas_do_perfil(*, edital, perfil_id, marco_id, at=None):
+    """`{chave da inscrição: [(recorte, "pendente"|"confirmada")]}` no Perfil e marco (184, D-007).
+
+    **A ocupação pergunta, e a convocação responde**, como em `pessoas_chamadas` (`T-005` da
+    `097`): o acréscimo do Perfil precisa saber quem já tem chamada em algum recorte para não fazer
+    dessa pessoa titular de outro sem a regra de prevalência que a D-007 deixou pendente. Pendente é
+    a chamada sem desfecho; confirmada, a que teve desfecho que inclui. Quem encerrou não conta.
+
+    Uma consulta para o Perfil inteiro, e não uma por recorte. O recorte é a identidade da lista em
+    texto, `""` para a ampla — a grafia de `ocupacao/domain/sequencia.py`.
+    """
+    from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
+    from processo_seletivo.ocupacao.domain.sequencia import CONFIRMADA, PENDENTE
+
+    convocacoes = list(
+        Convocacao.objects.filter(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
+        .prefetch_related("desfechos", "sucessoras")
+        .order_by("criado_em", "id")
+    )
+    por_recorte = {}
+    for convocacao in convocacoes:
+        por_recorte.setdefault(str(convocacao.lista_id or ""), []).append(convocacao)
+    chamadas = {}
+    for recorte, do_recorte in por_recorte.items():
+        em_aberto, servidos, _, _ = _situacoes(do_recorte)
+        for inscricao in em_aberto:
+            chamadas.setdefault(chave_da_inscricao(inscricao), []).append((recorte, PENDENTE))
+        for inscricao in servidos:
+            chamadas.setdefault(chave_da_inscricao(inscricao), []).append((recorte, CONFIRMADA))
+    return chamadas
+
+
 def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     """O que a tela do recorte mostra: os quatro números da `016` e o estado de cada chamada.
 

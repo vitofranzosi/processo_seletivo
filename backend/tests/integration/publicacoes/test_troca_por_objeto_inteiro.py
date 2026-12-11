@@ -87,7 +87,12 @@ TROCAS = {
     ),
     "a espécie do cadastro reserva": (
         PRINCIPAL,
-        lambda c: _com(_perfil(c), reserveType="UNLIMITED"),
+        # Uma espécie diferente da que o Edital máximo publica — desde a `184` ele publica o
+        # ilimitado, para declarar a sequência de convocação.
+        lambda c: _com(
+            _perfil(c),
+            reserveType="NONE" if _perfil(c).get("reserveType") != "NONE" else "UNLIMITED",
+        ),
         f"{PRINCIPAL}/reserveType",
     ),
 }

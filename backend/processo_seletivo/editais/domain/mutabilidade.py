@@ -278,6 +278,19 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     ("profiles", "generalCompetitionModalityId"): retificavel(),
     ("profiles", "vacancyReversion/kind"): retificavel(),
     ("profiles", "callForm"): retificavel(),
+    # **A sequência de convocação não se retifica nesta entrega** (184, T-013, pelo precedente da
+    # `182`). A Retificação de uma lista posicional pede um campo novo na tela da Retificação —
+    # códigos na tela, identidades no conteúdo —, e a posição já consumida não pode mudar de recorte
+    # (FR-8631). Sem a tela, declarar `retificavel` ofereceria um caminho que ninguém percorre.
+    ("profiles", "convocationSequence/positions"): nao_retificavel(
+        "A sequência publicada não se retifica nesta entrega: a tela da Retificação ainda não tem "
+        "o campo da lista de posições, e a posição já consumida por uma vaga não pode mudar de "
+        "lista."
+    ),
+    ("profiles", "convocationSequence/endRule"): nao_retificavel(
+        "Pela razão da lista de posições: a regra de fim muda a lista das posições depois da "
+        "última, e sem a tela da Retificação não há onde conferi-la."
+    ),
     # ---- competitionModalities --------------------------------------------------------------
     ("competitionModalities", "id"): estrutural(),
     ("competitionModalities", "code"): estrutural(),
@@ -626,6 +639,12 @@ PODE_PASSAR_A_EXISTIR: dict[tuple[str, str], tuple[bool, str]] = {
         True,
         "A `016` já trata a reversão como declaração do Edital, e dizer como as vagas "
         "reservadas não preenchidas revertem não retira nada de quem concorre.",
+    ),
+    ("profiles", "convocationSequence"): (
+        False,
+        "Nesta entrega a sequência de convocação nasce na elaboração e não por Retificação: o "
+        "Edital publicado sem ela continua atendido pela sequência que a comissão transcreve na "
+        "ocupação, com o item do Edital.",
     ),
     ("competitionModalities", "normativeRule"): (
         False,

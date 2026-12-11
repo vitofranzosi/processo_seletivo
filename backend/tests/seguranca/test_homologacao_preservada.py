@@ -182,8 +182,24 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         "agendamento_horariopublicado",
         "agendamento_documentodoatodaagenda",
     )
-    assert TABELAS_APPEND_ONLY[-26:] == (
-        novas + da_107 + da_115 + da_117 + da_149 + da_155 + da_165 + da_166 + da_170 + da_167
+    # E a 184, a sequência de convocação, a história externa e a chamada externa, depois das da 167.
+    da_184 = (
+        "ocupacao_sequenciadeconvocacao",
+        "ocupacao_historiaexternaregistrada",
+        "convocacao_registrodechamadaexterna",
     )
-    assert len(TABELAS_APPEND_ONLY) == 78
-    assert len(set(TABELAS_APPEND_ONLY)) == 78
+    assert TABELAS_APPEND_ONLY[-29:] == (
+        novas
+        + da_107
+        + da_115
+        + da_117
+        + da_149
+        + da_155
+        + da_165
+        + da_166
+        + da_170
+        + da_167
+        + da_184
+    )
+    assert len(TABELAS_APPEND_ONLY) == 81
+    assert len(set(TABELAS_APPEND_ONLY)) == 81

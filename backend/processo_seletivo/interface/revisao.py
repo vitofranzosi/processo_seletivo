@@ -198,6 +198,11 @@ def _perfil(perfil, snapshot):
     # operação, e que depois da publicação só se corrigem por Retificação. A reversão só é dita
     # onde há lista reservada que pudesse reverter — num Perfil só de ampla, "não reverte" seria
     # resposta a uma pergunta que o Perfil não coloca.
+    # A sequência de convocação (184, FR-8629): dita por extenso, posição a posição, porque depois
+    # de publicada ela decide a lista de cada vaga que surgir e não se retifica nesta entrega.
+    sequencia = perfil.get("convocationSequence")
+    if isinstance(sequencia, dict):
+        linhas.append(Rotulada(ROTULO_DA_SEQUENCIA, frase_da_sequencia(perfil, sequencia)))
     especie = (perfil.get("vacancyReversion") or {}).get("kind")
     if especie or set(denominacoes) - {str(perfil.get("generalCompetitionModalityId"))}:
         gesto = origens.gesto_do_campo(_alcance_dos_gestos(snapshot), perfil, "vacancyReversion")
@@ -248,6 +253,27 @@ REVERSAO = {
     "ON_EXHAUSTION": "só quando a lista reservada esgota",
     "ON_BALANCE": "a quantidade que ficou sem preencher",
 }
+
+
+ROTULO_DA_SEQUENCIA = "Sequência de convocação das vagas que surgirem depois da publicação"
+
+
+def frase_da_sequencia(perfil, sequencia):
+    """A sequência por extenso: «1ª ampla concorrência; 2ª PcD; …; depois da 5ª, recomeça.»"""
+    nomes_ = {
+        str(m.get("id")): m.get("name") or m.get("code") or ""
+        for m in perfil.get("competitionModalities") or []
+        if isinstance(m, dict)
+    }
+    posicoes = sequencia.get("positions") or []
+    partes = [
+        f"{numero}ª {'ampla concorrência' if p is None else nomes_.get(str(p), str(p))}"
+        for numero, p in enumerate(posicoes, start=1)
+    ]
+    fim = {"RESTART": "recomeça da primeira", "END": "encerra"}.get(
+        sequencia.get("endRule"), "sem regra de fim declarada"
+    )
+    return "; ".join(partes) + f". Depois da {len(posicoes)}ª posição, {fim}."
 
 
 #: Os rótulos dos dois valores do Perfil que o controle do Edital aplica (051, FR-926) — os mesmos
@@ -999,6 +1025,8 @@ _LIDOS_POR_COLECAO = {
         "compensation",
         "generalCompetitionModalityId",
         "vacancyReversion/kind",
+        "convocationSequence/positions",
+        "convocationSequence/endRule",
         "callForm",
     ),
     "competitionModalities": (
@@ -1377,6 +1405,25 @@ def _valor_definitivo(colecao, caminho, valor, snapshot):
         return "fato que não existe"
     if caminho == "whenMissing":
         return _QUANDO_FALTA.get(valor, str(valor))
+    # A sequência (184) chega aqui como a lista de identidades das Modalidades e o código da regra
+    # de fim: no navegador, a Revisão mostrava `[None, '0000…832', …]` e `RESTART` a quem confere.
+    if (colecao, caminho) == ("profiles", "convocationSequence/positions"):
+        nomes_ = {
+            str(m.get("id")): m.get("name") or m.get("code") or ""
+            for perfil in snapshot.get("profiles") or []
+            for m in perfil.get("competitionModalities") or []
+            if isinstance(m, dict)
+        }
+
+        def recorte(posicao):
+            if posicao is None:
+                return "ampla concorrência"
+            # O código que o quadro não tem sai como foi escrito, como em `frase_da_sequencia`.
+            return nomes_.get(str(posicao), str(posicao))
+
+        return "; ".join(f"{numero}ª {recorte(p)}" for numero, p in enumerate(valor or [], start=1))
+    if (colecao, caminho) == ("profiles", "convocationSequence/endRule"):
+        return {"RESTART": "recomeça da primeira", "END": "encerra"}.get(valor, str(valor))
     return str(valor)
 
 

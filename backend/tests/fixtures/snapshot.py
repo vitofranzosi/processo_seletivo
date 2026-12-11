@@ -164,6 +164,9 @@ def perfil(identificador, sigla, nome, *, modalidades=(), requisitos=(), fatos=(
         # vaga reservada" — que é o que todo Edital publicado antes do degrau afirma —, e nunca
         # "reverte do jeito comum" (016, D-007, FR-245).
         "vacancyReversion": None,
+        # A da versão 27 (184): `None` significa "este Edital não publica a sequência de
+        # convocação", que é o que todo Edital anterior ao degrau afirma.
+        "convocationSequence": None,
         # A da versão 15. `None` significa "este Edital não declarou como comunica a convocação" —
         # o que todo Edital publicado antes do degrau afirma —, e nunca "convoca por publicação"
         # (019, D-009, FR-287). **O construtor a declara desde a `051`** (FR-943): o marco dele
@@ -273,6 +276,7 @@ def rascunho_publicavel():
         # Pela mesma assimetria: opcional no rascunho, presente no publicado (014, FR-231).
         perfil_.pop("generalCompetitionModalityId", None)
         perfil_.pop("vacancyReversion", None)
+        perfil_.pop("convocationSequence", None)
         # A forma de convocação **fica** (051, FR-943): o marco deste rascunho corta, e quem corta
         # sem declarar como convoca não publica. O rascunho a aceita desde a `019`.
         # **Mas a ampla concorrência é declarada** (027, FR-317). Quem compõe um Perfil com uma
@@ -559,6 +563,14 @@ def rascunho_completo():
         {"id": LINHA["GERAL"], "modalityId": None, "immediateVacancies": 1},
         {"id": LINHA["PPI"], "modalityId": MODALIDADE["B"], "immediateVacancies": 0},
     ]
+    # A sequência de convocação (184), para que a travessia alcance `positions` e `endRule`: com
+    # ela nula, o guardião só veria o objeto. Ela pede cadastro de reserva, e o cadastro, o corte
+    # coerente que `com_cadastro` lhe dá.
+    com_cadastro(principal, "UNLIMITED")
+    principal["convocationSequence"] = {
+        "positions": [None, MODALIDADE["B"], None],
+        "endRule": "RESTART",
+    }
     # A Regra Normativa inteira: os quatro objetos de forma livre precisam vir com conteúdo, ou a
     # travessia não os encontra — e o contrato os classifica como opacos justamente por eles não
     # terem forma declarada (026).

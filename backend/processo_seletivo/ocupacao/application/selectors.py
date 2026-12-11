@@ -259,6 +259,26 @@ def causas_de_obsolescencia(apuracao, *, at=None):
                 ),
             }
         )
+    if EFEITO_DA_AMPLA in posteriores and EFEITO not in posteriores:
+        causas.append(
+            {
+                "causa": nomes.CAUSA_EFEITO_POSTERIOR,
+                "descricao": (
+                    "Um efeito registrado na ampla concorrência depois desta apuração mudou quem "
+                    "ocupa pela ampla, e portanto quem este recorte computa."
+                ),
+            }
+        )
+    if AMPLA in posteriores and ACRESCIMO not in posteriores:
+        causas.append(
+            {
+                "causa": nomes.CAUSA_ACRESCIMO_POSTERIOR,
+                "descricao": (
+                    "Uma vaga acrescida ou desfeita na ampla concorrência depois desta apuração "
+                    "mudou quem ocupa pela ampla, e portanto quem este recorte computa."
+                ),
+            }
+        )
     if DECLARACAO in posteriores:
         causas.append(
             {
@@ -676,7 +696,26 @@ def _movimento_posterior(apuracao):
     return False
 
 
-def ocupantes_da_ampla(*, edital, perfil_id, marco_id, versao):
+def acrescimos_da_ampla(*, edital, perfil_id, marco_id):
+    """As vagas acrescidas e desfeitas da linha geral do Perfil (184, T-006).
+
+    A concorrência concomitante da reservada precisa delas: a cotista que vira titular da ampla
+    pela vaga acrescida ocupa pela ampla, e a reservada não a computa (FR-8613).
+
+    **Só o recorte nulo.** A `097` aceita também a Modalidade apontada como ampla, mas só em Perfil
+    sem linha de Modalidade — onde não há reservada a computar. No Perfil com Modalidade, o
+    acréscimo da `184` grava a linha geral sempre no recorte nulo (FR-8601).
+    """
+    return list(
+        AcrescimoDeVagas.objects.filter(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id__isnull=True
+        ).order_by("registrado_em", "id")
+    )
+
+
+def ocupantes_da_ampla(
+    *, edital, perfil_id, marco_id, versao, acrescimos=None, acrescidas_a_mais=0, efeitos=None
+):
     """Quem **ocupa vaga** pela ampla concorrência: os titulares dela, e não a faixa inteira.
 
     É a mesma conta que a apuração da ampla faz, lida de fora — e é ela que a reservada subtrai.
@@ -712,16 +751,24 @@ def ocupantes_da_ampla(*, edital, perfil_id, marco_id, versao):
     lidos = [
         (m.especie, calculo.mesma_lista(m.destino_lista_id, None), m.quantidade) for m in movimentos
     ]
-    efeitos = efeitos_de_ocupacao.efeitos_do_recorte(
-        edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=None
-    )
+    if efeitos is None:
+        efeitos = efeitos_de_ocupacao.efeitos_do_recorte(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=None
+        )
     # **A decisão é do domínio, e esta função só consulta** (095, D-005): a prévia da classificação
     # chama a mesma conta sobre candidatos fictícios. Os efeitos da ampla entram — quem desistiu de
     # uma vaga de ampla deixou de ocupá-la, e continuar subtraindo essa pessoa da reserva a manteria
     # fora das duas listas ao mesmo tempo.
+    # **As vagas acrescidas da ampla entram na janela** (184, FR-8613, T-006). Sem elas, a cotista
+    # que vira titular da ampla pela vaga acrescida continuava computada na reservada, e ocupava
+    # as duas: a apuração da ampla somava o acréscimo, e esta conta, que a reservada subtrai, não.
+    # `acrescidas_a_mais` é a prévia do ato, que pergunta quem ocuparia depois dele.
+    if acrescimos is None:
+        acrescimos = acrescimos_da_ampla(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
+    acrescidas = conta_do_acrescimo.saldo((a.especie, a.quantidade) for a in acrescimos)
     return calculo.ocupantes_pela_ampla(
         progrediram_em_ordem=progrediram,
-        publicadas=_quantidade(linha) or 0,
+        publicadas=(_quantidade(linha) or 0) + acrescidas + int(acrescidas_a_mais),
         movimentos_lidos=lidos,
         efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
         empates_residuais=empates,
@@ -732,6 +779,10 @@ def ocupantes_da_ampla(*, edital, perfil_id, marco_id, versao):
 EFEITO = "efeito"
 ACRESCIMO = "acrescimo"
 DECLARACAO = "declaracao"
+# A porta que só a reservada tem (184): o acréscimo da ampla, pela concorrência concomitante.
+AMPLA = "acrescimo_da_ampla"
+# E o efeito da ampla, pela mesma concorrência concomitante (achado da revisão da 184).
+EFEITO_DA_AMPLA = "efeito_da_ampla"
 
 
 def _registros_posteriores(apuracao):
@@ -770,12 +821,50 @@ def _registros_posteriores(apuracao):
             .values_list("porta", flat=True)
         )
 
-    return set(
-        porta(EfeitoDeOcupacao, "efeitosLidos", EFEITO).union(
-            porta(AcrescimoDeVagas, "acrescimosLidos", ACRESCIMO),
-            porta(VagaNaoPreenchida, "naoPreenchidasLidas", DECLARACAO),
+    partes = [
+        porta(AcrescimoDeVagas, "acrescimosLidos", ACRESCIMO),
+        porta(VagaNaoPreenchida, "naoPreenchidasLidas", DECLARACAO),
+    ]
+    if apuracao.lista_id is not None:
+        # **E a quinta, da reservada: o efeito da ampla que ela não leu** (achado da revisão da
+        # `184`, FR-252 da `016`). O aceite ou a desistência na ampla muda quem ocupa pela ampla, e
+        # portanto quem a reservada computa — e a reservada continuava se dizendo vigente. A
+        # apuração anterior a esta correção não tem a chave: para ela, posterior é o efeito
+        # registrado depois de ela ser emitida, que é a única leitura possível sem os ids.
+        efeitos_da_ampla = EfeitoDeOcupacao.objects.filter(
+            edital=apuracao.edital_id,
+            perfil_id=apuracao.perfil_id,
+            marco_id=apuracao.marco_id,
+            lista_id__isnull=True,
         )
-    )
+        if "efeitosDaAmplaLidos" in universo:
+            efeitos_da_ampla = efeitos_da_ampla.exclude(
+                id__in=[str(i) for i in universo["efeitosDaAmplaLidos"]]
+            )
+        else:
+            efeitos_da_ampla = efeitos_da_ampla.filter(registrado_em__gt=apuracao.emitida_em)
+        partes.append(
+            efeitos_da_ampla.order_by()
+            .annotate(porta=Value(EFEITO_DA_AMPLA, output_field=CharField()))
+            .values_list("porta", flat=True)
+        )
+        # **A quarta porta, da reservada: o acréscimo da ampla que ela não leu** (184, T-006). Ele
+        # muda quem ocupa pela ampla, e portanto quem a reservada computa. Na mesma `UNION`, pelo
+        # orçamento da `155`: nenhuma consulta a mais por recorte.
+        lidos_da_ampla = [str(i) for i in universo.get("acrescimosDaAmplaLidos") or []]
+        partes.append(
+            AcrescimoDeVagas.objects.filter(
+                edital=apuracao.edital_id,
+                perfil_id=apuracao.perfil_id,
+                marco_id=apuracao.marco_id,
+                lista_id__isnull=True,
+            )
+            .exclude(id__in=lidos_da_ampla)
+            .order_by()
+            .annotate(porta=Value(AMPLA, output_field=CharField()))
+            .values_list("porta", flat=True)
+        )
+    return set(porta(EfeitoDeOcupacao, "efeitosLidos", EFEITO).union(*partes))
 
 
 def _efeito_posterior(apuracao):

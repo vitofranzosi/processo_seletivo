@@ -383,6 +383,8 @@ def replace_draft(
                 # Campo solto no conteúdo publicado, e por isso lido direto (019, R-007). Vazio
                 # quando ausente, pela mesma razão da linha acima.
                 forma_de_convocacao=(payload.get("callForm") or ""),
+                # A sequência de convocação (184), na forma em que será publicada.
+                sequencia_de_convocacao=payload.get("convocationSequence") or None,
                 locality=payload.get("locality", ""),
                 duties=payload.get("duties", ""),
                 workload=payload.get("workload", ""),

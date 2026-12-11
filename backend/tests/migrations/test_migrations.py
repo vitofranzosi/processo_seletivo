@@ -820,7 +820,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # fora do `M`.
         # **Sobe para 33 com a 182**: a finalidade de identificação distingue o documento que pode
         # instruir o caso; é elaboração e não reescreve ato publicado.
-        "editais": 33,
+        # **Sobe para 34 com a 184**: a `editais/0034` acrescenta ao Perfil a sequência de
+        # convocação (FR-8627). Nasce nula — "não declara" —; elaboração, fora do `M`.
+        "editais": 34,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1073,7 +1075,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # (FR-7102). Nasce `False` — "não admite" —, que é o que toda Etapa significava; elaboração,
         # fora do `M`.
         # **Sobe para 33 com a 182**: finalidade de identificação é elaboração do Edital.
-        "editais": 33,
+        # **Sobe para 34 com a 184**: a `editais/0034` acrescenta ao Perfil a sequência de
+        # convocação (FR-8627). Nasce nula — "não declara" —; elaboração, fora do `M`.
+        "editais": 34,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se

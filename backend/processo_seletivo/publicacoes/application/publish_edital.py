@@ -179,6 +179,21 @@ def _regra_de_cpf_coincidente(edital):
     }
 
 
+def _sequencia_publicada(declarada):
+    """A sequência como o conteúdo canônico a guarda: só as duas chaves, na forma declarada.
+
+    Posição e regra de fim inválidas **viajam como estão**: a conferência de publicação as recusa
+    nomeando o Perfil e a posição, e limpá-las aqui publicaria outra sequência sem que ninguém a
+    tivesse escrito.
+    """
+    if not isinstance(declarada, dict):
+        return None
+    return {
+        "positions": list(declarada.get("positions") or []),
+        "endRule": declarada.get("endRule"),
+    }
+
+
 def edital_snapshot(edital: Edital) -> dict:
     profiles = []
     for profile in edital.perfis.prefetch_related(
@@ -343,6 +358,10 @@ def edital_snapshot(edital: Edital) -> dict:
                 # existe porque a decisão da `016` previa parâmetros do gatilho. Aqui há um valor
                 # entre dois, e um envelope com uma chave só seria forma sem conteúdo.
                 "callForm": profile.forma_de_convocacao or None,
+                # A sequência de convocação (184, FR-8628), ou `None`. Objeto, pela razão de
+                # `vacancyReversion`: é onde a regra de prevalência da D-007 entrará, se a decisão
+                # institucional a puser no Edital, sem um segundo degrau.
+                "convocationSequence": _sequencia_publicada(profile.sequencia_de_convocacao),
                 "declaredFacts": declared_facts,
                 "classificationMilestones": milestones,
                 "vacancyTable": vacancy_table,

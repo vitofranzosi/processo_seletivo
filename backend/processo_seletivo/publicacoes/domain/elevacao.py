@@ -109,6 +109,9 @@ DEGRAUS_DE_PERFIL = {
     # padrão aqui faria todo Edital anterior passar a declarar o que ele não declarou — e a
     # convocação por forma errada não tem conserto depois de emitida.
     15: {"callForm": None},
+    # **O degrau 27 é a sequência de convocação** (184, FR-8628). `None` diz "este Edital não a
+    # publicou", e é verdade sobre todos eles. A ocupação continua aceitando a transcrita para eles.
+    27: {"convocationSequence": None},
 }
 
 DEGRAUS_DA_RAIZ = {

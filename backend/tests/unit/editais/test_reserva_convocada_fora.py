@@ -117,15 +117,16 @@ class TestOAlcanceDaFaixa:
 
 
 class TestOPerfilComLinhaDeModalidade:
-    """`FR-2475`: o acréscimo da `097` só alcança Perfil cujo quadro tem só a linha geral."""
+    """`FR-2475`, revista pela `FR-8625` da `184`: o caminho é a sequência de convocação."""
 
-    def test_e_advertido_que_o_acrescimo_nao_o_alcanca(self):
+    def test_e_advertido_que_o_acrescimo_pede_a_sequencia(self):
         um_perfil = so_reserva(vacancyTable=[geral(0), linha(0, PPI)])
 
         (achado,) = achados(um_perfil, codigo=LINHAS_RESERVADAS)
 
         assert achado.severity == Severity.WARNING
-        assert "só a ampla concorrência" in achado.message
+        assert "sequência de convocação" in achado.message
+        assert "fora do sistema" not in achado.message
 
     def test_so_a_linha_geral_nao_e_advertido(self):
         assert achados(so_reserva(), codigo=LINHAS_RESERVADAS) == []

@@ -157,6 +157,10 @@ PERFIL_PUBLICADO = (
     # campo, o degrau 14 o elevava, e a forma publicada não o conferia. Quem o encontrou foi
     # `tests/contract/test_forma_publicada.py`, ao acrescentar `vacancyReversion` ao contrato.
     Campo("vacancyReversion", dict, admite_nulo=True),
+    # A sequência de convocação da `184` (FR-8628). Objeto anulável, como a reversão: nulo é "não
+    # publica"; a forma de dentro é conferida por `_sequencia_de_convocacao`, que recusa com código
+    # próprio e nomeia a posição.
+    Campo("convocationSequence", dict, admite_nulo=True),
     # A forma de comunicar a convocação da `019` (D-009, R-007). **Texto anulável, e nulo é a
     # declaração de que este Edital não disse como convoca** — não a ausência do campo: sempre
     # presente depois do degrau 15, pela mesma razão do quadro depois do 12 e da reversão depois do
@@ -4038,6 +4042,7 @@ def _coerencia_do_quadro_de_vagas(
         base = _caminho_da_entidade("profiles", perfil, posicao)
         findings.extend(_reserva_convocada_fora(perfil, base=base, ato=ato))
         findings.extend(_reserva_com_linhas_reservadas(perfil, base=base, ato=ato))
+        findings.extend(_sequencia_de_convocacao(perfil, base=base, ato=ato))
         linhas = perfil.get("vacancyTable")
         if not isinstance(linhas, list) or not linhas:
             # **Quadro ausente tem duas leituras, e é o ato que decide qual vale** (027, FR-323).
@@ -4296,7 +4301,7 @@ def _reserva_convocada_fora(perfil, *, base, ato) -> list[ValidationFinding]:
 
 
 def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFinding]:
-    """Perfil só de reserva com linha de Modalidade: o acréscimo da `097` não o alcança (`FR-2475`).
+    """Perfil só de reserva com linha de Modalidade: o acréscimo pede a sequência (`FR-8625`).
 
     A vaga acrescida vale só na ampla de Perfil cujo quadro tem só a linha geral (`D-003`): com
     linha de Modalidade, a concorrência concomitante faria a vaga da ampla mudar quem ocupa a
@@ -4306,6 +4311,9 @@ def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFindi
     """
     if not _so_de_reserva(perfil, ato):
         return []
+    if perfil.get("convocationSequence") is not None:
+        # O Perfil publica a sequência (184, FR-8628): não há o que advertir.
+        return []
     linhas = perfil.get("vacancyTable") or []
     if not any(isinstance(item, dict) and item.get("modalityId") for item in linhas):
         return []
@@ -4314,10 +4322,13 @@ def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFindi
         ValidationFinding(
             Severity.WARNING,
             "reserve_only_with_reserved_lines",
+            # **A frase mudou com a `184`** (FR-8625): o Perfil tem caminho no sistema, pela
+            # sequência de convocação transcrita na ocupação. A sequência publicada no próprio
+            # Edital é o incremento B da `184`, e a frase a nomeará quando ela existir.
             f"O Perfil '{rotulo}' oferta só cadastro de reserva e reparte vagas entre "
-            "modalidades. O acréscimo de vagas depois da publicação alcança só a ampla "
-            "concorrência de Perfil cujo quadro tem só a linha geral: a convocação deste Perfil "
-            "será feita fora do sistema.",
+            "modalidades. As vagas que surgirem depois da publicação só serão destinadas às "
+            "listas pela sequência de convocação: declare-a neste Perfil, para que o Edital a "
+            "publique, ou ela terá de ser transcrita na ocupação, com o item de onde vem.",
             f"{base}/vacancyTable",
         )
     ]
@@ -4352,6 +4363,107 @@ def _coerencia_do_cadastro(perfil, *, base, ato) -> list[ValidationFinding]:
             na_publicacao=ato == ATO_DE_PUBLICACAO,
         )
     ]
+
+
+FINS_DA_SEQUENCIA = ("RESTART", "END")
+
+
+def _sequencia_de_convocacao(perfil, *, base, ato) -> list[ValidationFinding]:
+    """A sequência de convocação publicada (184, FR-8629): impeditivos e uma advertência.
+
+    **Impeditivo**, porque a sequência errada destina vaga ao recorte errado e só sai por
+    Retificação: posição que não nomeia linha do quadro deste Perfil, sequência vazia, regra de fim
+    ausente, e sequência em Perfil sem reserva ou sem linha de Modalidade. **Advertência**, no ato
+    de publicação, para o Perfil de reserva que reparte vagas e não a publica — que é legítimo: a
+    comissão poderá transcrevê-la na ocupação.
+
+    O sistema não infere nem completa nada (FR-8604): a conferência só compara o que foi declarado
+    com o quadro do próprio Perfil.
+    """
+    sequencia = perfil.get("convocationSequence")
+    caminho = f"{base}/convocationSequence"
+    rotulo = perfil.get("code") or perfil.get("name") or ""
+    linhas = [item for item in perfil.get("vacancyTable") or [] if isinstance(item, dict)]
+    com_linha = {str(item["modalityId"]) for item in linhas if item.get("modalityId")}
+    tem_geral = any(not item.get("modalityId") for item in linhas)
+    reserva = perfil.get("reserveType") in ("LIMITED", "UNLIMITED")
+    if sequencia is None:
+        if ato == ATO_DE_PUBLICACAO and reserva and com_linha and not _so_de_reserva(perfil, ato):
+            return [
+                ValidationFinding(
+                    Severity.WARNING,
+                    "convocation_sequence_absent",
+                    f"O Perfil '{rotulo}' oferta cadastro de reserva e reparte vagas entre "
+                    "modalidades, e não declara a sequência de convocação: as vagas que surgirem "
+                    "depois da publicação só serão destinadas às listas pela sequência que a "
+                    "comissão transcrever na ocupação.",
+                    caminho,
+                )
+            ]
+        return []
+    if not isinstance(sequencia, dict):
+        return [_impeditivo("convocation_sequence_invalid", "Sequência malformada.", caminho)]
+
+    # **Na Retificação, advertência, e não recusa.** A sequência publicada não se retifica nesta
+    # entrega (T-015): recusar a Retificação do quadro que remove a linha citada travaria o quadro
+    # para sempre, porque nenhuma Retificação pode acompanhar a sequência. A ocupação, por sua vez,
+    # recusa destinar vaga à posição que nomeia linha que o quadro vigente não tem.
+    def achar(codigo, mensagem, caminho_):
+        if ato == ATO_DE_PUBLICACAO:
+            return _impeditivo(codigo, mensagem, caminho_)
+        return ValidationFinding(
+            Severity.WARNING,
+            codigo,
+            mensagem + " A sequência publicada não se corrige por Retificação nesta entrega: a "
+            "posição que nomeia lista ausente deixa de receber vaga na ocupação.",
+            caminho_,
+        )
+
+    achados = []
+    if not reserva or not com_linha:
+        achados.append(
+            achar(
+                "convocation_sequence_without_modalities",
+                f"O Perfil '{rotulo}' declara sequência de convocação sem cadastro de reserva ou "
+                "sem linha de Modalidade no quadro: a sequência reparte vagas futuras entre "
+                "modalidades, e aqui não há o que repartir.",
+                caminho,
+            )
+        )
+    posicoes = sequencia.get("positions")
+    if not isinstance(posicoes, list) or not posicoes:
+        achados.append(
+            achar(
+                "convocation_sequence_empty",
+                f"A sequência de convocação do Perfil '{rotulo}' não tem posição nenhuma.",
+                f"{caminho}/positions",
+            )
+        )
+    else:
+        for numero, posicao in enumerate(posicoes, start=1):
+            valida = (posicao is None and tem_geral) or (
+                isinstance(posicao, str) and posicao in com_linha
+            )
+            if not valida:
+                nomeada = posicao if posicao is not None else "ampla concorrência"
+                achados.append(
+                    achar(
+                        "convocation_sequence_position_outside_table",
+                        f"A {numero}ª posição da sequência de convocação do Perfil '{rotulo}' "
+                        f"(«{nomeada}») não nomeia linha do quadro de vagas deste Perfil.",
+                        f"{caminho}/positions",
+                    )
+                )
+    if sequencia.get("endRule") not in FINS_DA_SEQUENCIA:
+        achados.append(
+            achar(
+                "convocation_sequence_end_rule_required",
+                f"A sequência de convocação do Perfil '{rotulo}' não diz o que acontece depois da "
+                "última posição: recomeça da primeira, ou encerra.",
+                f"{caminho}/endRule",
+            )
+        )
+    return achados
 
 
 def _so_de_reserva(perfil, ato):

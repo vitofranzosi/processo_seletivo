@@ -163,6 +163,9 @@ class ProfileSerializer(serializers.Serializer):
     # das duas formas. A grafia desconhecida é recusada pela conferência de publicação, e não aqui:
     # é lá que a recusa nomeia o Perfil.
     callForm = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    # A sequência de convocação (184, FR-8627). Objeto anulável, como a reversão: a forma é
+    # conferida na publicação, que nomeia o Perfil e a posição.
+    convocationSequence = serializers.DictField(required=False, allow_null=True)
     competitionModalities = CompetitionModalitySerializer(many=True)
     # Opcional no rascunho: um Edital que não classifica não declara marco nenhum.
     classificationMilestones = ClassificationMilestoneSerializer(many=True, required=False)
