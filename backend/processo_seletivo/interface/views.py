@@ -4851,6 +4851,16 @@ def _base_da_composicao(edital, dados):
     return VersaoConsolidada.objects.filter(edital=edital, pk=declarada).first()
 
 
+def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
+    """A recusa de `retificacoes.py` sobre o conteúdo que as alterações produziriam (185)."""
+    from processo_seletivo.publicacoes.application.retificacoes import (
+        _recusar_mudanca_de_regime_com_ato_dependente,
+    )
+
+    proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
+    _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
+
+
 @require_http_methods(["GET", "POST"])
 def retificar(request, edital_id):
     """Compõe uma Retificação editando o conteúdo vigente (US4 da 002)."""
@@ -4967,6 +4977,11 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 todas = alteracoes + [
                     alteracao for calculado in calculados for alteracao in calculado.alteracoes
                 ]
+                # **A mudança de regime da Etapa é recusada já na conferência** (185, FR-8713): a
+                # recusa da gravação é a mesma, mas quem confere precisa saber antes de escrever a
+                # justificativa — e não ao clicar em "Criar Retificação".
+                if todas:
+                    _recusar_mudanca_de_regime(edital, projecao, todas)
                 # Na edição, nenhuma diferença é legítimo: a pessoa pode estar só corrigindo a
                 # justificativa ou desfazendo uma remoção. Se o ato inteiro ficar vazio, quem diz é
                 # a gravação, depois da fusão (103, FR-2718).

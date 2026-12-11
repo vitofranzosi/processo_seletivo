@@ -1713,12 +1713,20 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
     documentos_do_barema = opcoes_do_barema(conteudo)
     for etapa in conteudo.get("stages") or []:
         nome = f"{etapa.get('order', '')} — {etapa.get('name', '')}".strip(" —")
+        # **A publicação própria só se oferece onde cabe** (185, FR-8700, D-004): na Etapa
+        # decisória restrita, ou na que já a declara — para poder desligá-la. Nas demais, o campo
+        # convidaria a uma Retificação que a publicação recusaria.
+        campos_da_etapa = (
+            CAMPOS_ETAPA
+            if admite_publicacao_propria(etapa) or etapa.get("ownResultPublication") is True
+            else [campo for campo in CAMPOS_ETAPA if campo[0] != "ownResultPublication"]
+        )
         grupos.append(
             _grupo(
                 f"Etapa {nome}",
                 f"/stages/id={etapa.get('id', '')}",
                 etapa,
-                CAMPOS_ETAPA,
+                campos_da_etapa,
                 tipo="Etapa",
                 nome=nome,
                 opcoes={

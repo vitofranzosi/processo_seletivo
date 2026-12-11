@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from hashlib import sha256
 
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.agendamento.application.leitura import (
@@ -151,8 +152,14 @@ def preparar(edital, etapa_id, natureza, *, agora):
         _recusar("natureza_da_etapa_invalida", "Escolha a natureza do resultado.")
     anterior = vigente(edital, etapa_id)
     if natureza == DEFINITIVA:
-        if anterior is None or (anterior.recurso_ate and anterior.recurso_ate >= agora):
+        if anterior is None:
             _recusar("recurso_da_etapa_em_curso", "Aguarde o encerramento do prazo de recurso.")
+        if anterior.recurso_ate and anterior.recurso_ate >= agora:
+            fim = timezone.localtime(anterior.recurso_ate)
+            _recusar(
+                "recurso_da_etapa_em_curso",
+                f"Aguarde o encerramento do prazo de recurso, em {fim:%d/%m/%Y} às {fim:%H:%M}.",
+            )
         if recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id) or reavaliacoes_pendentes(
             edital, etapa_id=etapa_id
         ):
@@ -208,6 +215,9 @@ def publicar(*, actor, edital_id, etapa_id, natureza, autoridade, assinatura, ch
 
         inicio, fim = previa.periodo_de_recurso
         recurso_ate = None
+        # O início do prazo, como a interposição o grava (`janela_de_recurso`): o do período
+        # publicado, ou a publicação, quando ela atrasa. O documento oficial o diz (185, FR-8705).
+        recurso_de = max(agora, inicio) if natureza == PRELIMINAR else None
         if natureza == PRELIMINAR:
             recurso_ate = fim + max(agora - inicio, timedelta())
             if previa.anterior and previa.anterior.recurso_ate:
@@ -220,6 +230,7 @@ def publicar(*, actor, edital_id, etapa_id, natureza, autoridade, assinatura, ch
             "etapa": previa.etapa["name"],
             "publicado_em": agora.isoformat(),
             "prazo": recurso_ate.isoformat() if recurso_ate else "",
+            "prazo_de": recurso_de.isoformat() if recurso_de else "",
             "motivo": motivo,
             "signatario_nome": signatario.nome,
             "signatario_cargo": signatario.cargo,

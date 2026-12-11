@@ -21,7 +21,15 @@ def render_pdf(cabecalho, linhas):
     _par(composicao, "EDITAL", cabecalho["edital"])
     _par(composicao, "ETAPA", cabecalho["etapa"])
     _par(composicao, "PUBLICADO EM", _instante(cabecalho["publicado_em"]))
-    if cabecalho["prazo"]:
+    if cabecalho["prazo"] and cabecalho.get("prazo_de"):
+        # O período inteiro, e não só o fim (185, FR-8705): a preliminar pode sair antes do início
+        # publicado, e o candidato precisa saber desde quando recorre.
+        _par(
+            composicao,
+            "PRAZO DE RECURSO",
+            f"de {_instante(cabecalho['prazo_de'])} até {_instante(cabecalho['prazo'])}",
+        )
+    elif cabecalho["prazo"]:
         _par(composicao, "RECURSO ATÉ", _instante(cabecalho["prazo"]))
     if cabecalho["motivo"]:
         _par(composicao, "MOTIVO DA SUCESSÃO", cabecalho["motivo"])

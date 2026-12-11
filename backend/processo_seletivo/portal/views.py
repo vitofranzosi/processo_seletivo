@@ -4142,7 +4142,27 @@ def agenda_da_etapa(request, agenda_id):
     leitura_ = agenda_publica(agenda_id, request.GET.get("busca", ""))
     if leitura_ is None:
         raise Http404
+    # **O mesmo nome do link** (185): na Etapa com publicação própria a agenda é a convocação para a
+    # verificação, e a página da seleção já a chama assim.
+    leitura_["titulo"] = (
+        "Convocação para verificação"
+        if _etapa_publica_resultado_proprio(leitura_["ato"])
+        else "Agenda"
+    )
     return render(request, "portal/agenda_da_etapa.html", leitura_)
+
+
+def _etapa_publica_resultado_proprio(ato):
+    from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    versao = effective_version(edital_id=ato.edital_id, at=timezone.now())
+    etapa_id = str(ato.agenda.etapa_id)
+    return any(
+        declara_publicacao_propria(etapa)
+        for etapa in ((versao.content.get("stages") or []) if versao else [])
+        if str(etapa.get("id")) == etapa_id
+    )
 
 
 @require_http_methods(["GET"])

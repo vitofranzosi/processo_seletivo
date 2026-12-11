@@ -10,6 +10,14 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 
 
+def _nome_da_etapa(edital, etapa_id):
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    versao = effective_version(edital_id=edital.pk, at=timezone.now())
+    etapas = (versao.content.get("stages") or []) if versao else []
+    return next((e.get("name", "") for e in etapas if str(e.get("id")) == str(etapa_id)), "")
+
+
 @require_http_methods(["GET", "POST"])
 def publicar(request, edital_id, etapa_id):
     from processo_seletivo.interface.views import _edital_para_publicar, _escolha_da_autoridade
@@ -48,6 +56,9 @@ def publicar(request, edital_id, etapa_id):
             {
                 "edital": edital,
                 "etapa_id": etapa_id,
+                # O nome vem da versão vigente, e não da prévia: com a recusa não há prévia, e o
+                # título perdia a Etapa justamente quando a pessoa precisa saber de qual se trata.
+                "nome_da_etapa": _nome_da_etapa(edital, etapa_id),
                 "erro": erro,
                 "natureza": natureza,
                 "previa": previa,

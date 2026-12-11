@@ -21,6 +21,7 @@ pytestmark = [pytest.mark.contract]
 
 ETAPA = "aaaaaaaa-0000-4000-8000-000000018501"
 OUTRA = "aaaaaaaa-0000-4000-8000-000000018502"
+ETAPA_PCD_FORA = "aaaaaaaa-0000-4000-8000-000000018503"
 PAPEIS = ("CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA")
 
 
@@ -318,3 +319,71 @@ def test_o_reaproveitamento_leva_o_vinculo_para_a_etapa_do_destino():
     assert nova_etapa == mapa[ETAPA]
     assert {item["stageResult"]["stageId"] for item in destino["schedule"]} == {nova_etapa}
     assert problemas_da_publicacao_propria(destino["stages"], destino["schedule"]) == []
+
+
+# ---- os ajustes do teste pela tela (11/12/2026) ---------------------------------------------
+
+
+def test_a_retificacao_so_oferece_a_publicacao_propria_onde_ela_cabe():
+    """FR-8700, D-004: a Etapa pontuada não ganha o campo; a que já declara, sim, para desligar."""
+    base = conteudo()
+    pontuada = {
+        **base["stages"][0],
+        "id": OUTRA,
+        "name": "Prova",
+        "forma": "PONTUADA",
+        "ownResultPublication": False,
+    }
+    declarada_fora = {**base["stages"][0], "id": ETAPA_PCD_FORA, "modalityCodes": None}
+    base["stages"] += [pontuada, declarada_fora]
+
+    por_identidade = {
+        grupo["caminho"].removeprefix("/stages/id="): [c["chave"] for c in grupo["campos"]]
+        for grupo in ui.campos_editaveis(base)
+        if grupo["tipo"] == "Etapa"
+    }
+    assert "ownResultPublication" in por_identidade[ETAPA]
+    assert "ownResultPublication" not in por_identidade[OUTRA]
+    assert "ownResultPublication" in por_identidade[ETAPA_PCD_FORA]
+
+
+def test_a_peca_que_chega_antes_da_abertura_nao_se_diz_dentro_do_prazo():
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+    from zoneinfo import ZoneInfo
+
+    from processo_seletivo.recursos.application import selectors
+
+    abre = datetime(2026, 12, 11, 11, 38, tzinfo=ZoneInfo("America/Sao_Paulo"))
+    fecha = abre + timedelta(minutes=20)
+
+    def peca(quando):
+        return SimpleNamespace(interposto_em=quando, janela_abriu_em=abre, janela_fecha_em=fecha)
+
+    assert selectors._tempestividade(peca(abre - timedelta(minutes=30))) == selectors.ANTES
+    assert selectors.TEMPESTIVIDADES[selectors.ANTES] == "Antes da abertura do prazo"
+    assert selectors._tempestividade(peca(abre)) == selectors.DENTRO
+    assert selectors._tempestividade(peca(fecha + timedelta(seconds=1))) == selectors.FORA
+
+
+def test_o_resultado_corrigido_diz_que_quem_fixou_foi_o_recurso(monkeypatch):
+    """O sucessor herdava "a avaliação concluiu", e o candidato lia que a banca o confirmara."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.recursos.application import julgar
+    from processo_seletivo.recursos.models import DecisaoRecurso
+
+    monkeypatch.setattr(julgar, "_vigente_do_par", lambda *_: SimpleNamespace(forma="DECISORIA"))
+    monkeypatch.setattr(
+        julgar, "derivar", lambda **_: ("HABILITADA", "a avaliação concluiu Confirmada", None)
+    )
+    _, motivo, _ = julgar._conclusao(
+        None, None, DecisaoRecurso.Especie.CORRECAO_FIXADA, ETAPA, None, "FAVORAVEL"
+    )
+    assert motivo == "a decisão do recurso fixou Confirmada"
+
+    monkeypatch.setattr(julgar, "derivar", lambda **_: ("HABILITADA", "pontuação igual", None))
+    _, motivo, _ = julgar._conclusao(
+        None, None, DecisaoRecurso.Especie.CORRECAO_FIXADA, ETAPA, None, None
+    )
+    assert motivo == "pontuação igual"

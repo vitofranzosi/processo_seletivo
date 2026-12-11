@@ -313,6 +313,11 @@ def _conclusao(peca, versao, especie, etapa_id, pontuacao, sentido, criterios=No
         sentido=sentido,
         criterios=criterios,
     )
+    # **Quem fixou o sentido foi a decisão, e não a avaliação** (185, visto no teste pela tela): o
+    # motivo da regra decisória diz "a avaliação concluiu", e o sucessor o herdava — o candidato lia
+    # que a banca o tinha confirmado, quando quem o confirmou foi o recurso.
+    if motivo.startswith("a avaliação concluiu "):
+        motivo = "a decisão do recurso fixou " + motivo.removeprefix("a avaliação concluiu ")
     return str(efeito), motivo, conclusao
 
 

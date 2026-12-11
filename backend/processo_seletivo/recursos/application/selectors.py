@@ -157,9 +157,13 @@ def _nome_da_etapa(conteudo, etapa_id):
 DENTRO = "dentro"
 FORA = "fora"
 SEM_JANELA = "sem_janela"
+#: A peça que chegou antes de a janela abrir (185). A interposição a aceita — toda janela recusa só
+#: o que chega depois do fim, a favor de quem recorre —, mas "dentro do prazo" diria o que não foi.
+ANTES = "antes"
 
 TEMPESTIVIDADES = {
     DENTRO: "Dentro do prazo",
+    ANTES: "Antes da abertura do prazo",
     FORA: "Fora do prazo",
     # Não é omissão a corrigir: é o que o Edital declarou. Enquanto a norma não declara janela, a
     # tempestividade é juízo humano motivado, e a tela precisa dizer isso em vez de fingir um prazo
@@ -231,7 +235,11 @@ def _tempestividade(peca):
     """
     if peca.janela_fecha_em is None:
         return SEM_JANELA
-    return DENTRO if peca.interposto_em <= peca.janela_fecha_em else FORA
+    if peca.interposto_em > peca.janela_fecha_em:
+        return FORA
+    if peca.janela_abriu_em and peca.interposto_em < peca.janela_abriu_em:
+        return ANTES
+    return DENTRO
 
 
 def proveniencia(peca):

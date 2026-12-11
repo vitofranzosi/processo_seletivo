@@ -414,6 +414,7 @@ def resultados_visiveis(inscricao):
         .order_by("consolidado_em")
     )
     fichas = _fichas_dos_resultados(resultados)
+    a_publicar = _correcoes_a_publicar(inscricao, proprios)
     return [
         {
             # O identificador vai no dicionário porque a tela precisa dele **no endereço** do
@@ -453,6 +454,10 @@ def resultados_visiveis(inscricao):
             # que renomeie critério não muda o que o titular lê. A visibilidade é a da nota — esta
             # mesma função —, e nada além do próprio Resultado do titular entra aqui.
             "ficha": fichas.get(resultado.id),
+            # **A decisão do recurso, antes da definitiva** (185, FR-8706): o resultado mostrado é o
+            # da preliminar, que é o divulgado; a correção deferida só vale com a definitiva, e quem
+            # recorreu precisa saber, aqui, o que vai mudar e por quê.
+            "correcao_a_publicar": a_publicar.get(resultado.id),
         }
         for resultado in sorted(
             resultados,
@@ -462,6 +467,38 @@ def resultados_visiveis(inscricao):
             ),
         )
     ]
+
+
+def _correcoes_a_publicar(inscricao, proprios):
+    """`{Resultado divulgado: correção}` dos deferidos que aguardam a definitiva da Etapa (185).
+
+    Uma consulta, e só quando há publicação própria: o Resultado vigente da Etapa que não é o
+    divulgado é o sucessor que a decisão produziu, e ele só aparece na lista com a definitiva.
+    """
+    if not proprios:
+        return {}
+    from processo_seletivo.divulgacao.application.etapas import DESFECHOS
+
+    divulgados = {item.resultado_id: str(item.publicacao.etapa_id) for item in proprios}
+    vigentes = (
+        ResultadoEtapa.vigentes.filter(
+            inscricao=inscricao, etapa_id__in=set(divulgados.values()), decisao__isnull=False
+        )
+        .exclude(pk__in=list(divulgados))
+        .select_related("decisao__recurso")
+    )
+    por_etapa = {str(resultado.etapa_id): resultado for resultado in vigentes}
+    saida = {}
+    for divulgado, etapa_id in divulgados.items():
+        sucessor = por_etapa.get(etapa_id)
+        if sucessor is None:
+            continue
+        saida[divulgado] = {
+            "desfecho": DESFECHOS.get(sucessor.consequencia, sucessor.get_consequencia_display()),
+            "protocolo": sucessor.decisao.recurso.protocolo,
+            "decidido_em": sucessor.decisao.decidido_em,
+        }
+    return saida
 
 
 def detalhamento_do_resultado(resultado):

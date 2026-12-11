@@ -81,3 +81,19 @@ def test_mudar_outra_coisa_da_etapa_nao_e_mudar_o_regime(com_marco, gestor):
     retificado["stages"][0]["name"] = "Prova escrita (retificada)"
 
     _recusar_mudanca_de_regime_com_ato_dependente(com_marco["edital"], base, retificado)
+
+
+def test_a_conferencia_da_tela_ja_recusa_a_mudanca_de_regime(com_marco, gestor):
+    """A recusa aparece em "Ver o que vai mudar", e não só ao criar a Retificação (FR-8713)."""
+    from processo_seletivo.interface.views import _recusar_mudanca_de_regime
+
+    emitir(com_marco, gestor, chave="emitir-185-conferencia")
+    base = effective_version(edital_id=com_marco["edital"].id).content
+    ligar = {
+        "targetPath": f"/stages/id={com_marco['etapa']}/ownResultPublication",
+        "operation": "REPLACE",
+        "newValue": True,
+    }
+
+    with pytest.raises(DomainError, match="ordem de classificação emitida"):
+        _recusar_mudanca_de_regime(com_marco["edital"], base, [ligar])

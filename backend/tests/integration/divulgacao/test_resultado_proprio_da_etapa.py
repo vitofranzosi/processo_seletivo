@@ -28,6 +28,7 @@ from tests.fixtures.recursos import admitir
 from tests.fixtures.recursos_us4 import julgador
 from tests.integration.resultados.test_retirada_da_reserva import _ausencia
 from tests.interface.conftest import identificar
+from tests.interface.test_fluxo import texto_de_pdf_bytes
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 SEMENTE = 183
@@ -68,6 +69,12 @@ def _prever_atos(rascunho, etapa, agora, deslocamento=0):
         if papel == "entrevista":
             etapa["scheduleEventId"] = identidade
     etapa["ownResultPublication"] = True
+
+
+def preliminar_da_agenda(edital, etapa_id):
+    from processo_seletivo.agendamento.models import AgendaDaEtapa
+
+    return AgendaDaEtapa.objects.get(edital=edital, etapa_id=etapa_id).pk
 
 
 def _no_mapa(edital, ator):
@@ -126,7 +133,14 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     }
     rota_da_gestao = reverse("interface:publicar-resultado-da-etapa", args=[edital.pk, etapa_id])
     identificar(client, "publicador", ["publicador"])
-    assert inscricao.protocolo in client.get(rota_da_gestao).content.decode()
+    tela = client.get(rota_da_gestao).content.decode()
+    assert inscricao.protocolo in tela
+    assert "1 inscrição convocada" in tela
+    # A convocação pública tem o nome do link que a página da seleção lhe dá (185).
+    agenda = client.get(
+        reverse("portal:agenda-da-etapa", args=[preliminar_da_agenda(edital, etapa_id)])
+    ).content.decode()
+    assert "<h1>Convocação para verificação: Heteroidentificação</h1>" in agenda
     confirmacao = {
         "autoridade": str(AUTORIDADE_DA_SUITE),
         "natureza": etapas.PRELIMINAR,
@@ -168,7 +182,9 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     with pytest.raises(DomainError, match="resultado publicado em ato próprio"):
         _recusar_mudanca_de_regime_com_ato_dependente(edital, preliminar.versao.content, retificado)
     assert bytes(preliminar.documento).startswith(b"%PDF")
-    with pytest.raises(DomainError, match="prazo de recurso"):
+    # O documento oficial diz o período inteiro do recurso, e não só o fim (FR-8705).
+    assert "PRAZO DE RECURSO" in texto_de_pdf_bytes(bytes(preliminar.documento))
+    with pytest.raises(DomainError, match=r"prazo de recurso, em \d{2}/\d{2}/\d{4} às"):
         etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=timezone.now())
     pedido = {
         "identidade": IdentidadeDoCandidato(inscricao.identity_subject),
@@ -193,7 +209,11 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         assinatura_do_resultado=str(resultado.pk),
         idempotency_key="183-julgamento",
     )
-    assert resultados_visiveis(inscricao)[0]["id"] == resultado.pk
+    visivel = resultados_visiveis(inscricao)[0]
+    assert visivel["id"] == resultado.pk
+    # Antes da definitiva, o titular lê o divulgado e, junto, a correção que o recurso deferiu.
+    assert visivel["correcao_a_publicar"]["desfecho"] == "Permanece na reserva"
+    assert visivel["correcao_a_publicar"]["protocolo"] == recurso.protocolo
     # Uma inscrição PPI esquecida é chamada por ato individual depois da preliminar, e é avaliada.
     # A definitiva relê a agenda vigente e a inclui; sem isso, ela nunca mais conferiria com os
     # Resultados vigentes, e a classificação do recorte ficaria presa (achado da revisão do #598).
