@@ -2,7 +2,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
-from processo_seletivo.divulgacao.application.etapas import DESFECHOS
+from processo_seletivo.divulgacao.application.etapas import DESFECHOS, janela_de_recurso
 from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
 
 
@@ -26,6 +26,9 @@ def resultado(request, publicacao_id):
         {
             "ato": ato,
             "etapa": etapa,
+            # O prazo como o candidato o terá (FR-8705): do início do período publicado, ou da
+            # publicação atrasada, até o fim efetivo — a mesma conta da interposição.
+            "recurso_abre": janela_de_recurso(ato)[0] if ato.recurso_ate else None,
             "linhas": [
                 (linha, DESFECHOS[linha.desfecho])
                 for linha in ato.linhas.order_by("perfil", "protocolo")

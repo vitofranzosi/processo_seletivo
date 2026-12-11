@@ -8,6 +8,13 @@ from processo_seletivo.resultados.domain import efeito
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 
+#: As duas recusas de quem depende da definitiva da Etapa (FR-8708). Quem emite as recebe como
+#: recusa; quem só lê o estado do marco — a publicabilidade, a ocupação — as lê como impedimento ou
+#: obsolescência, e por isso o conjunto é dito uma vez.
+CODIGOS_DA_DEFINITIVA_DA_ETAPA = frozenset(
+    {"definitiva_da_etapa_pendente", "definitiva_da_etapa_desatualizada"}
+)
+
 
 def definitivas_do_recorte(edital, conteudo, perfil_id, marco_id, lista_id):
     etapas = {str(item["id"]): item for item in conteudo.get("stages") or []}

@@ -1048,15 +1048,25 @@ def com_eventos_da_publicacao_propria(etapas, eventos):
                 continue
             fim = _instante_do_periodo(periodo["fim"])
             anterior = vinculados_antes.get((str(etapa["id"]), periodo["papel"]))
+            gerada = f"{periodo['rotulo']} — {etapa.get('name', '')}".strip(" —")
             if anterior is not None:
-                vinculados.append({**anterior, "startAt": inicio, "endAt": fim})
+                # A descrição que o GPS compôs acompanha o nome da Etapa; a que alguém reescreveu
+                # no Cronograma fica como está. A composta é reconhecida pelo prefixo do papel.
+                descricao = (
+                    gerada
+                    if (anterior.get("description") or "").startswith(f"{periodo['rotulo']} — ")
+                    else anterior.get("description")
+                )
+                vinculados.append(
+                    {**anterior, "startAt": inicio, "endAt": fim, "description": descricao}
+                )
                 continue
             proxima += 1
             vinculados.append(
                 {
                     "id": str(uuid4()),
                     "type": periodo["rotulo"],
-                    "description": f"{periodo['rotulo']} — {etapa.get('name', '')}".strip(" —"),
+                    "description": gerada,
                     "startAt": inicio,
                     "endAt": fim,
                     "order": proxima,

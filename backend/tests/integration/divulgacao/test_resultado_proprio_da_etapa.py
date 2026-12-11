@@ -1,5 +1,6 @@
 import copy
-from datetime import timedelta
+from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from django.urls import reverse
@@ -123,8 +124,12 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     assert client.post(rota_da_gestao, confirmacao)["Location"] == resposta["Location"]
     resultado = preliminar.linhas.get().resultado
     assert resultados_visiveis(inscricao)[0]["id"] == resultado.pk
+    # O prazo abre no início do período publicado, e não na publicação, que saiu antes dele.
+    recurso_publicado = etapas.eventos_do_resultado(preliminar.versao.content, etapa_id)["RECURSO"]
+    abre = datetime.fromisoformat(recurso_publicado["startAt"])
+    assert abre > preliminar.publicado_em
     assert _janelas_pertinentes(inscricao, None, resultado, timezone.now()) == (
-        [(preliminar.publicado_em, preliminar.recurso_ate)],
+        [(abre, preliminar.recurso_ate)],
         False,
     )
     rota = reverse("portal:resultado-da-etapa", args=[preliminar.pk])
@@ -146,14 +151,17 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     assert bytes(preliminar.documento).startswith(b"%PDF")
     with pytest.raises(DomainError, match="prazo de recurso"):
         etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=timezone.now())
-    recurso = interpor(
-        identidade=IdentidadeDoCandidato(inscricao.identity_subject),
-        inscricao=inscricao,
-        resultado=resultado,
-        fundamentacao="Peço revisão do desfecho da verificação.",
-        assinatura_do_objeto=str(resultado.pk),
-        idempotency_key="183-recurso",
-    )
+    pedido = {
+        "identidade": IdentidadeDoCandidato(inscricao.identity_subject),
+        "inscricao": inscricao,
+        "resultado": resultado,
+        "fundamentacao": "Peço revisão do desfecho da verificação.",
+        "assinatura_do_objeto": str(resultado.pk),
+    }
+    # Chegar antes do período não é recusado — a regra de toda janela é só o fim, a favor de quem
+    # recorre —, mas a peça grava o prazo que o Edital publicou, e não o que a publicação abriu.
+    recurso = interpor(**pedido, idempotency_key="183-recurso")
+    assert (recurso.janela_abriu_em, recurso.janela_fecha_em) == (abre, preliminar.recurso_ate)
     assert recurso.desfecho_publicado_da_etapa.publicacao_id == preliminar.pk
     admitir(recurso)
     julgar(
@@ -167,6 +175,19 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         idempotency_key="183-julgamento",
     )
     assert resultados_visiveis(inscricao)[0]["id"] == resultado.pk
+    # Uma inscrição PPI esquecida é chamada por ato individual depois da preliminar, e é avaliada.
+    # A definitiva relê a agenda vigente e a inclui; sem isso, ela nunca mais conferiria com os
+    # Resultados vigentes, e a classificação do recorte ficaria presa (achado da revisão do #598).
+    (esquecida,) = inscrever(
+        edital, 1, primeiro=9, perfil=cenario["perfil"], modalidades=MODALIDADE_PPI
+    )
+    _ausencia(cenario, [esquecida], chave="183-ausencia-esquecida")
+    agenda_vigente = etapas.vigentes_da_agenda
+    monkeypatch.setattr(
+        etapas,
+        "vigentes_da_agenda",
+        lambda agenda: [*agenda_vigente(agenda), SimpleNamespace(inscricao=esquecida)],
+    )
     depois = preliminar.recurso_ate + timedelta(seconds=1)
     monkeypatch.setattr(timezone, "now", lambda: depois)
     previa = etapas.preparar(edital, etapa_id, etapas.DEFINITIVA, agora=depois)
@@ -177,7 +198,8 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         chave="183-definitiva",
     )
     assert definitiva.anterior == preliminar
-    assert definitiva.linhas.get().desfecho == "HABILITADA"
+    assert definitiva.linhas.get(inscricao=inscricao).desfecho == "HABILITADA"
+    assert definitiva.linhas.get(inscricao=esquecida).desfecho == "RETIRADA_DA_RESERVA"
     assert resultados_visiveis(inscricao)[0]["habilitada"]
     assert client.get(rota).status_code == 200
     conteudo = definitiva.versao.content

@@ -2005,7 +2005,7 @@ def compor_etapa(request, edital_id, etapa):
                 else bool(edital.metodo_de_sorteio_comum)
             ),
             "eventos": (
-                _reexibir_eventos(digitados)
+                _reexibir_eventos(digitados, forms.eventos_do_edital(edital))
                 if etapa == "cronograma" and digitados is not None
                 else forms.eventos_do_edital(edital)
             ),
@@ -2539,12 +2539,20 @@ def _decimal_digitado(valor):
     return "" if valor is None else f"{valor:f}"
 
 
-def _reexibir_eventos(eventos):
+def _reexibir_eventos(eventos, gravados=()):
+    """O que foi digitado, de volta ao formulário, com o que a tela do Cronograma não digita.
+
+    O vínculo com a publicação própria (185, FR-8712) vem do gravado, pela identidade: o
+    formulário não o carrega, e sem ele o Evento vinculado voltava da recusa com a lixeira — e
+    removê-lo produzia outra recusa, ancorada numa Etapa que não está nesta tela.
+    """
+    vinculos = {str(item["id"]): item.get("vinculoDoResultado", "") for item in gravados}
     return [
         {
             **evento,
             "startAt": evento["startAt"].strftime("%Y-%m-%dT%H:%M") if evento["startAt"] else "",
             "endAt": evento["endAt"].strftime("%Y-%m-%dT%H:%M") if evento["endAt"] else "",
+            "vinculoDoResultado": vinculos.get(str(evento.get("id", "")), ""),
         }
         for evento in eventos
     ]

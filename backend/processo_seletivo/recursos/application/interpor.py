@@ -215,12 +215,10 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
         )
         desfecho = _desfecho_publicado_na_preliminar(resultado)
         if desfecho or etapa.get("ownResultPublication") is True:
+            from processo_seletivo.divulgacao.application.etapas import janela_de_recurso
+
             preliminar = desfecho.publicacao if desfecho else None
-            return (
-                ([(preliminar.publicado_em, preliminar.recurso_ate)], False)
-                if preliminar
-                else ([], True)
-            )
+            return ([janela_de_recurso(preliminar)], False) if preliminar else ([], True)
     if publicacao is not None:
         marcos = [str(publicacao.marco_id)]
     else:

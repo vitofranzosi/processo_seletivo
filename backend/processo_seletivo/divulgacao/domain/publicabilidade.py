@@ -359,7 +359,11 @@ def aferir(
     try:
         estado = estado_do_marco(edital=edital, marco_id=marco_id, at=at, lista_id=lista_id)
     except DomainError as recusa:
-        if recusa.code not in {"definitiva_da_etapa_pendente", "definitiva_da_etapa_desatualizada"}:
+        from processo_seletivo.divulgacao.application.definitivas_da_etapa import (
+            CODIGOS_DA_DEFINITIVA_DA_ETAPA,
+        )
+
+        if recusa.code not in CODIGOS_DA_DEFINITIVA_DA_ETAPA:
             raise
         return Afericao(
             IMPEDIMENTO, recusa.code, recusa.detail, recusa.status, admite_sucessor=False

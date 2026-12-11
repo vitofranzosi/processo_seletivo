@@ -88,9 +88,9 @@ decidir um prazo de recurso lendo o que alguém digitou.
 Na composição, a gravação das Etapas escreve em duas coleções, como a de Inscrição já faz com o
 período. Para cada Etapa com **Sim**, o cartão mostra os quatro períodos; ao gravar, o GPS
 reaproveita o Evento que já tem aquela marca ou cria um, com tipo e descrição compostos pelo
-papel e pelo nome da Etapa, e grava os períodos digitados. Tipo, descrição, local, visibilidade
-e posição de um Evento que já existia não são reescritos: quem os ajustou no Cronograma
-continua com o ajuste. Declarar **Não**, deixar de ser admitida ou remover a Etapa remove os
+papel e pelo nome da Etapa, e grava os períodos digitados. Tipo, local, visibilidade e posição
+de um Evento que já existia não são reescritos: quem os ajustou no Cronograma continua com o
+ajuste. A descrição composta pelo GPS acompanha o nome da Etapa; a que alguém reescreveu fica. Declarar **Não**, deixar de ser admitida ou remover a Etapa remove os
 Eventos dela (FR-8712).
 
 No Cronograma, os Eventos vinculados aparecem com a Etapa a que pertencem, editáveis nas datas e
@@ -128,6 +128,8 @@ Eventos vinculados. A API, que não passa pela tela, continua recusada por `vali
 ## D-005 — Migração nova, sem reescrever a anterior
 
 A migração `editais/0035` do PR já pode estar aplicada em bancos de desenvolvimento. A revisão
-acrescenta a `0036`, que retira o campo `cronograma_do_resultado` da Etapa e acrescenta a marca
-ao Evento. Nenhum Edital publicado tem marca, e nenhum rascunho anterior ao PR declara **Sim**
+acrescenta a `0036`, que acrescenta a marca ao Evento, converte o JSON dos rascunhos que já
+declaravam **Sim** — marcando os quatro Eventos que ele apontava, ou voltando a Etapa a **Não**
+quando o JSON não fechava os quatro papéis — e só então retira o campo `cronograma_do_resultado`.
+Nenhum Edital publicado antes do PR tem marca, e nenhum rascunho anterior ao PR declara **Sim**
 (FR-8714).

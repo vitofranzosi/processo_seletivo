@@ -61,6 +61,22 @@ class Previa:
     assinatura: str
 
 
+def janela_de_recurso(ato):
+    """`(abre, fecha)` do recurso contra o desfecho divulgado pela preliminar (185, FR-8705).
+
+    **Abre no início do período publicado, e não antes.** A preliminar pode sair antes do período
+    de recurso do Cronograma, e abrir na publicação daria um prazo mais longo que o publicado no
+    Edital. Atrasada, ela abre na publicação, e o fim já foi deslocado pelo mesmo atraso, na
+    confirmação — o prazo efetivo do candidato nunca é menor que o publicado. O início é lido da
+    versão que o ato citou, e não da vigente: uma Retificação posterior não reabre ato praticado.
+    """
+    conteudo = ato.versao.content
+    evento = eventos_do_resultado(conteudo, ato.etapa_id).get("RECURSO") or {}
+    inicio = parse_datetime(evento.get("startAt") or "")
+    abre = max(ato.publicado_em, inicio) if inicio else ato.publicado_em
+    return abre, ato.recurso_ate
+
+
 def _periodo_de_recurso(conteudo, etapa):
     # O Evento do recurso é o marcado com esta Etapa (185, D-001), lido da versão que rege o ato.
     evento = eventos_do_resultado(conteudo, etapa["id"]).get("RECURSO") or {}
@@ -72,15 +88,29 @@ def _periodo_de_recurso(conteudo, etapa):
 
 
 def _projetar(edital, etapa_id, versao, anterior):
+    """As linhas do ato: quem a convocação chamou, com o Resultado vigente de cada um.
+
+    **A sucessora relê a agenda vigente, e não só as linhas da anterior.** Quem foi chamado por ato
+    individual depois da preliminar — a remarcação que acrescenta a inscrição esquecida — tem
+    Resultado na Etapa, e a definitiva que o deixasse de fora nunca mais conferiria com os
+    Resultados vigentes: a classificação do recorte ficaria presa em `definitiva_da_etapa
+    _desatualizada`, sem ato que a corrigisse. Ninguém que a anterior listou sai da lista, e a
+    convocação citada continua a da cadeia, que é a que o gatilho exige.
+    """
+    agenda = agenda_da_etapa(edital, etapa_id)
     if anterior:
-        inscricoes = [linha.inscricao for linha in anterior.linhas.select_related("inscricao")]
         convocacao = anterior.convocacao
+        inscricoes = [linha.inscricao for linha in anterior.linhas.select_related("inscricao")]
     else:
-        agenda = agenda_da_etapa(edital, etapa_id)
         convocacao = publicacao(agenda)
         if not convocacao:
             _recusar("etapa_sem_convocacao", "Publique a convocação da verificação primeiro.")
-        inscricoes = [horario.inscricao for horario in vigentes_da_agenda(agenda)]
+        inscricoes = []
+    ja_listadas = {inscricao.pk for inscricao in inscricoes}
+    for horario in vigentes_da_agenda(agenda) if agenda is not None else []:
+        if horario.inscricao.pk not in ja_listadas:
+            inscricoes.append(horario.inscricao)
+            ja_listadas.add(horario.inscricao.pk)
     if not inscricoes:
         _recusar("etapa_sem_convocados", "A Etapa precisa ter inscrições convocadas.")
     resultados = {

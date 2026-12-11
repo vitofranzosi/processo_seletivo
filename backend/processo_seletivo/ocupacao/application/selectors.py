@@ -15,6 +15,9 @@ from processo_seletivo.classificacao.application.corte import (
 )
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
 from processo_seletivo.classificacao.models import ItemDoCorte
+from processo_seletivo.divulgacao.application.definitivas_da_etapa import (
+    CODIGOS_DA_DEFINITIVA_DA_ETAPA,
+)
 
 # **A primeira dependência de `ocupacao` sobre `editais`**, e ela é deliberada — conferido em
 # 18/09/2026: até aqui este módulo importava `classificacao`, `publicacoes` e `resultados`, e nada
@@ -36,6 +39,7 @@ from processo_seletivo.ocupacao.models import (
 )
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.resultados.models import ResultadoEtapa
+from processo_seletivo.shared.api.problems import DomainError
 
 
 def apuracao_vigente(*, edital, perfil_id, marco_id, lista_id=None):
@@ -172,9 +176,19 @@ def causas_de_obsolescencia(apuracao, *, at=None):
                 "descricao": "A ordem deste recorte foi sucedida depois desta apuração.",
             }
         )
-    estado = estado_do_marco(
-        edital=edital, marco_id=apuracao.marco_id, at=at, lista_id=apuracao.lista_id
-    )
+    # **A definitiva da verificação que deixou de conferir também torna a ordem obsoleta** (185,
+    # FR-8708). `calcular_ordem` a recusa — é o certo para quem emite —, mas esta função serve às
+    # telas de leitura e aos comandos que perguntam se a apuração ainda vale: a recusa vira causa,
+    # com a frase que diz qual Etapa corrigir, em vez de derrubar a página.
+    try:
+        estado = estado_do_marco(
+            edital=edital, marco_id=apuracao.marco_id, at=at, lista_id=apuracao.lista_id
+        )
+    except DomainError as recusa:
+        if recusa.code not in CODIGOS_DA_DEFINITIVA_DA_ETAPA:
+            raise
+        estado = {}
+        causas.append({"causa": nomes.CAUSA_ORDEM_SUCEDIDA, "descricao": recusa.detail})
     if estado.get("obsoleto"):
         causas.append(
             {

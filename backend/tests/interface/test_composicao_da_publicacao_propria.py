@@ -176,3 +176,38 @@ def test_o_cronograma_mostra_o_vinculo_e_nao_oferece_remover(client, elaborando)
     assert all("Remover este Evento" not in cartao for cartao in vinculados)
     livres = [cartao for cartao in cartoes if "da Etapa Verificação PcD" not in cartao]
     assert livres and all("Remover este Evento" in cartao for cartao in livres)
+
+
+def test_a_recusa_no_cronograma_reexibe_o_vinculo_sem_lixeira(client, elaborando):
+    """FR-8712: reexibido o que foi digitado, o Evento vinculado continua sem o botão de remover."""
+    from processo_seletivo.interface import forms
+
+    client.post(etapa(elaborando, "etapas"), verificacao())
+    dados = {}
+    for indice, evento in enumerate(forms.eventos_do_edital(elaborando)):
+        for campo in ("id", "type", "description", "startAt", "endAt", "order", "location"):
+            dados[f"evento-{indice}-{campo}"] = evento[campo]
+    # O Evento livre termina antes de começar: a gravação é recusada e a tela volta do digitado.
+    dados["evento-0-endAt"] = "2026-09-01T09:00"
+
+    resposta = client.post(etapa(elaborando, "cronograma"), dados)
+
+    corpo = resposta.content.decode()
+    assert resposta.status_code == 200
+    cartoes = re.findall(r'<fieldset class="linha evento.*?</fieldset>', corpo, flags=re.S)
+    vinculados = [cartao for cartao in cartoes if "da Etapa Verificação PcD" in cartao]
+    assert len(vinculados) == 4
+    assert all("Remover este Evento" not in cartao for cartao in vinculados)
+
+
+def test_renomear_a_etapa_renomeia_a_descricao_composta_pelo_gps(client, elaborando):
+    """A descrição que o GPS compôs acompanha o nome; a reescrita no Cronograma fica (D-002)."""
+    client.post(etapa(elaborando, "etapas"), verificacao())
+    reescrita = _vinculados()["DEFINITIVA"]
+    EventoCronograma.objects.filter(pk=reescrita.pk).update(description="Lista final da PcD")
+
+    client.post(etapa(elaborando, "etapas"), verificacao(**{"etapa-0-name": "Banca PcD"}))
+
+    vinculados = _vinculados()
+    assert vinculados["RECURSO"].description == "Período de recurso — Banca PcD"
+    assert vinculados["DEFINITIVA"].description == "Lista final da PcD"
