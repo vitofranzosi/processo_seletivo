@@ -1,0 +1,225 @@
+"""As garantias da publicação própria que a jornada não exercita (185, FR-8707, FR-8708, FR-8709).
+
+A jornada (`test_resultado_proprio_da_etapa.py`) percorre o caminho feliz. Aqui ficam as recusas
+e as corridas que a análise do PR #598 apontou sem teste: quem não tem o papel ou é de outra
+unidade, a correção da preliminar, que exige motivo e sucede o ato anterior, duas confirmações ao
+mesmo tempo, e o comando que depende da definitiva — a relação do sorteio.
+"""
+
+import threading
+from datetime import timedelta
+
+import pytest
+from django.db import connection
+from django.utils import timezone
+
+from processo_seletivo.divulgacao.application import etapas
+from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+from processo_seletivo.publicacoes.application.selectors import effective_version
+from processo_seletivo.shared.api.problems import DomainError
+from tests.conftest import ator_institucional, encerrar_conexoes_da_thread
+from tests.fixtures.agenda_da_etapa import configuracao, montar_completa, publicar_agenda
+from tests.fixtures.alcance import MODALIDADE_PPI, montar_com_alcance
+from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
+from tests.fixtures.comissao import inscrever
+from tests.integration.divulgacao.test_resultado_proprio_da_etapa import SEMENTE, _rascunho
+from tests.integration.resultados.test_retirada_da_reserva import _ausencia
+
+pytestmark = [pytest.mark.integration]
+
+PUBLICADOR = ator_institucional("publicador", "resultado:publicar")
+
+
+def montar(gestor, api_client, manager_headers, *, habilitacao=False):
+    """O Edital da jornada até a Etapa PPI consolidada: convocada, avaliada e pronta a publicar.
+
+    `habilitacao` faz da Prova a Etapa de habilitação do sorteio: o marco passa a ler a
+    Heteroidentificação, e a relação dos recortes que ela condiciona espera a definitiva (FR-8708).
+    """
+    agora = timezone.localtime().replace(hour=8, minute=0, second=0, microsecond=0)
+
+    def completar(rascunho):
+        _rascunho(rascunho, agora)
+        if habilitacao:
+            rascunho["stages"][-1]["weight"] = rascunho["stages"][-1].get("weight") or "1.0000"
+            prova = rascunho["stages"][-1]["id"]
+            for perfil in rascunho["profiles"]:
+                for marco in perfil.get("classificationMilestones") or []:
+                    marco["drawMethod"]["qualifyingStageId"] = prova
+                    marco["stages"] = [prova]
+
+    cenario = montar_com_alcance(
+        gestor,
+        api_client,
+        manager_headers,
+        seed=SEMENTE,
+        codigo="185",
+        completar_rascunho=completar,
+    )
+    edital, etapa_id = cenario["edital"], cenario["hetero"]
+    (inscricao,) = inscrever(edital, 1, perfil=cenario["perfil"], modalidades={0: MODALIDADE_PPI})
+    dia = (agora + timedelta(days=3)).date()
+    montar_completa(
+        gestor, edital, etapa_id, config=configuracao(dias=((dia, configuracao().dias[0][1]),))
+    )
+    publicar_agenda(gestor, edital, etapa_id)
+    _ausencia(cenario, [inscricao], chave="garantias-ausencia")
+    return {**cenario, "edital": edital, "etapa_id": etapa_id, "inscricao": inscricao}
+
+
+def publicar(cenario, *, ator=PUBLICADOR, natureza=etapas.PRELIMINAR, chave, motivo="", agora=None):
+    previa = etapas.preparar(
+        cenario["edital"], cenario["etapa_id"], natureza, agora=agora or timezone.now()
+    )
+    return etapas.publicar(
+        actor=ator,
+        edital_id=cenario["edital"].pk,
+        etapa_id=cenario["etapa_id"],
+        natureza=natureza,
+        autoridade=AUTORIDADE_DA_SUITE,
+        assinatura=previa.assinatura,
+        chave=chave,
+        motivo=motivo,
+    )
+
+
+@pytest.mark.django_db
+def test_quem_nao_tem_o_papel_de_publicar_e_recusado(gestor, api_client, manager_headers):
+    """FR-8709: a publicação exige `resultado:publicar`, e a recusa é 403, sem gravar nada."""
+    cenario = montar(gestor, api_client, manager_headers)
+
+    with pytest.raises(DomainError) as recusa:
+        publicar(cenario, ator=ator_institucional("maria", "comissao:gerir"), chave="sem-papel")
+
+    assert recusa.value.status == 403
+    assert not PublicacaoDaEtapa.objects.exists()
+
+
+@pytest.mark.django_db
+def test_quem_publica_em_outra_unidade_nao_encontra_o_edital(gestor, api_client, manager_headers):
+    """FR-8709: o escopo é o da unidade, e o Edital alheio responde como inexistente."""
+    cenario = montar(gestor, api_client, manager_headers)
+    de_fora = ator_institucional("publicador", "resultado:publicar", escopo="outra")
+
+    with pytest.raises(DomainError) as recusa:
+        publicar(cenario, ator=de_fora, chave="outra-unidade")
+
+    assert (recusa.value.code, recusa.value.status) == ("edital_nao_encontrado", 404)
+    assert not PublicacaoDaEtapa.objects.exists()
+
+
+@pytest.mark.django_db
+def test_a_correcao_da_preliminar_exige_motivo_e_sucede_a_anterior(
+    gestor, api_client, manager_headers
+):
+    """A correção é ato sucessor motivado, e a preliminar anterior continua no histórico."""
+    cenario = montar(gestor, api_client, manager_headers)
+    primeira = publicar(cenario, chave="primeira")
+
+    with pytest.raises(DomainError) as sem_motivo:
+        publicar(cenario, chave="correcao-sem-motivo")
+    assert sem_motivo.value.code == "etapa_motivo_obrigatorio"
+
+    correcao = publicar(cenario, chave="correcao", motivo="Protocolo transcrito com erro.")
+
+    assert correcao.anterior == primeira
+    assert correcao.motivo_da_sucessao == "Protocolo transcrito com erro."
+    assert correcao.recurso_ate >= primeira.recurso_ate
+    assert etapas.vigente(cenario["edital"], cenario["etapa_id"]) == correcao
+    assert PublicacaoDaEtapa.objects.filter(pk=primeira.pk).exists()
+
+
+@pytest.mark.django_db
+def test_a_relacao_do_sorteio_que_le_a_verificacao_espera_a_definitiva(
+    gestor, api_client, manager_headers
+):
+    """FR-8708: com a Prova como habilitação, o marco lê a verificação, e a relação PPI espera."""
+    from processo_seletivo.sorteios.application.relacao import publicar_relacao
+
+    cenario = montar(gestor, api_client, manager_headers, habilitacao=True)
+    publicar(cenario, chave="preliminar-da-relacao")
+    perfil = cenario["perfil"]
+    conteudo = effective_version(edital_id=cenario["edital"].id).content
+    marco = next(
+        m["id"]
+        for p in conteudo["profiles"]
+        if str(p["id"]) == str(perfil)
+        for m in p["classificationMilestones"]
+    )
+
+    with pytest.raises(DomainError) as recusa:
+        publicar_relacao(
+            actor=ator_institucional("maria"),
+            processo_id=cenario["processo"].id,
+            edital_id=cenario["edital"].id,
+            perfil_id=perfil,
+            marco_id=marco,
+            lista_id=MODALIDADE_PPI,
+            idempotency_key="relacao-ppi-sem-definitiva",
+            correlation_id="garantias-185",
+        )
+
+    assert recusa.value.code == "definitiva_da_etapa_pendente"
+    assert "Heteroidentificação" in recusa.value.detail
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.skipif(
+    connection.vendor != "postgresql",
+    reason="A serialização é do banco; em sqlite não há duas transações concorrentes.",
+)
+def test_duas_confirmacoes_ao_mesmo_tempo_produzem_um_ato_so(gestor, api_client, manager_headers):
+    """FR-8709: a mesma prévia, confirmada duas vezes em paralelo, publica uma vez.
+
+    A interleaving perigosa é forçada, como em `test_concorrencia.py`: a trava do Processo fica
+    presa, as duas confirmações partem e esperam, e só então a trava é solta. Sem ela, as duas
+    aferiam "sem preliminar" e uma morria na constraint, com erro cru; com ela, a segunda encontra a
+    preliminar já publicada, a prévia que ela confirma deixou de valer, e a recusa diz isso.
+    """
+    from django.db import transaction
+
+    from processo_seletivo.processos.models import ProcessoSeletivo
+
+    cenario = montar(gestor, api_client, manager_headers)
+    previa = etapas.preparar(
+        cenario["edital"], cenario["etapa_id"], etapas.PRELIMINAR, agora=timezone.now()
+    )
+    desfechos = []
+    soltar = threading.Event()
+
+    def confirmar(chave):
+        try:
+            ato = etapas.publicar(
+                actor=PUBLICADOR,
+                edital_id=cenario["edital"].pk,
+                etapa_id=cenario["etapa_id"],
+                natureza=etapas.PRELIMINAR,
+                autoridade=AUTORIDADE_DA_SUITE,
+                assinatura=previa.assinatura,
+                chave=chave,
+            )
+            desfechos.append(("publicou", ato.pk))
+        except DomainError as recusa:
+            desfechos.append(("recusou", recusa.code))
+        finally:
+            encerrar_conexoes_da_thread()
+
+    def segurar():
+        with transaction.atomic():
+            ProcessoSeletivo.objects.select_for_update().get(pk=cenario["processo"].pk)
+            soltar.wait(timeout=10)
+        encerrar_conexoes_da_thread()
+
+    trava = threading.Thread(target=segurar)
+    trava.start()
+    confirmacoes = [threading.Thread(target=confirmar, args=(f"simultanea-{n}",)) for n in (1, 2)]
+    for thread in confirmacoes:
+        thread.start()
+    threading.Event().wait(0.5)
+    soltar.set()
+    for thread in (trava, *confirmacoes):
+        thread.join(timeout=30)
+
+    assert sorted(tipo for tipo, _ in desfechos) == ["publicou", "recusou"]
+    assert ("recusou", "publication_preview_stale") in desfechos
+    assert PublicacaoDaEtapa.objects.filter(edital=cenario["edital"]).count() == 1

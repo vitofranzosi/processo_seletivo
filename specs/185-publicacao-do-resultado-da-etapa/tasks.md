@@ -20,7 +20,7 @@
 
 - [x] T008 [US3] Expor a decisão individual no portal e aferir julgamentos e reavaliações pendentes em `backend/processo_seletivo/recursos/application/selectors.py` e `backend/processo_seletivo/portal/` (FR-8706, FR-8707).
 - [x] T009 [US3] Publicar a definitiva completa e sucessão motivada com histórico pela gestão em `backend/processo_seletivo/divulgacao/application/` e `backend/processo_seletivo/interface/` (FR-8707, FR-8709).
-- [x] T010 [US3] Usar a definitiva nos atos dependentes em `backend/processo_seletivo/classificacao/application/emissao.py`, `backend/processo_seletivo/divulgacao/domain/publicabilidade.py` e `backend/processo_seletivo/convocacao/application/convocar.py`, incluindo convocação em lote (FR-8708).
+- [x] T010 [US3] Usar a definitiva nos atos dependentes em `backend/processo_seletivo/classificacao/application/calculo.py`, `backend/processo_seletivo/divulgacao/domain/publicabilidade.py` e `backend/processo_seletivo/convocacao/application/convocar.py`, incluindo convocação em lote (FR-8708).
 
 ## Verificação e convergência
 
@@ -38,6 +38,9 @@ integração das três histórias.
 - [x] T015 Conferir a definitiva quando o marco usa sorteio cuja Etapa de habilitação lê o desfecho da verificação, preservando a referência da ordem em `backend/processo_seletivo/sorteios/application/relacao.py` e `backend/processo_seletivo/sorteios/application/sorteio.py` (FR-8708).
 
 ## Verificação local de 26/11/2026
+
+*Superada.* O registro abaixo é o estado da primeira versão do PR; a suíte inteira passou depois
+das correções de 11/12/2026, como dizem a T024 e as tarefas seguintes.
 
 - PostgreSQL isolado, quatro workers: 780 testes passaram nos componentes afetados, incluindo
   a jornada da verificação e as regressões de divulgação, classificação, sorteio e recursos.
@@ -66,3 +69,4 @@ integração das três histórias.
 - [x] T027 Corrigir os achados da revisão de código de 11/12/2026: a `0036` converte os vínculos antes de retirar o JSON (D-005); a ocupação lê a definitiva pendente ou desatualizada como causa de obsolescência, e não como erro (FR-8708); o prazo de recurso gravado na peça e mostrado no portal abre no início do período publicado, ou na publicação atrasada (FR-8705); a sucessora relê a agenda vigente e alcança quem foi convocado depois da preliminar (FR-8707); a recusa do Cronograma reexibe o vínculo sem lixeira e a descrição composta acompanha o nome da Etapa (FR-8712).
 - [x] T028 Levar a publicação própria ao mapa do Edital: a Etapa esperada pela declaração e as providências de publicar a preliminar e a definitiva para quem publica, pela mesma recusa da tela (FR-8715, SC-3028, D-006).
 - [x] T029 Corrigir os ajustes menores do teste pela tela de 11/12/2026: a Retificação só oferece a publicação própria na Etapa admitida ou que já a declara, e a conferência já recusa a mudança de regime com ato dependente (FR-8700, FR-8713); o documento oficial da preliminar diz o período inteiro do recurso, a recusa da definitiva diz até quando esperar e a peça chegada antes da abertura deixa de se dizer "dentro do prazo" (FR-8705); o titular vê, antes da definitiva, a correção que o recurso deferiu, e o resultado corrigido diz que quem fixou o sentido foi a decisão (FR-8706); a página pública da convocação tem o nome do link, e a tela de publicação mantém o nome da Etapa na recusa e flexiona "inscrição". O "Nada por enquanto" antes do recurso fica como está: é decisão registrada no modelo do acompanhamento (auditoria de 13/09).
+- [x] T030 Fechar o que a análise do PR #598 deixou sem teste: a publicação sem o papel e por outra unidade, a correção da preliminar com motivo obrigatório, duas confirmações simultâneas e a relação do sorteio que espera a definitiva (FR-8707, FR-8708, FR-8709), em `backend/tests/integration/divulgacao/test_garantias_da_publicacao_da_etapa.py`; e os restos da integração: as sementes `183` dos testes, a T010 que citava `emissao.py` e a página pública que respondia 500 a conteúdo inesperado.

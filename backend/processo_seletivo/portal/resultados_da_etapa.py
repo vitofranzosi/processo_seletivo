@@ -15,10 +15,16 @@ def _ato(publicacao_id):
 @require_safe
 def resultado(request, publicacao_id):
     ato = _ato(publicacao_id)
+    # A versão que o ato cita sempre tem a Etapa — `preparar` a leu ali —, mas o `next` sem padrão
+    # transformaria um conteúdo inesperado em erro 500 numa página pública. Sem a Etapa, a página
+    # sai sem o nome dela, e a lista publicada continua legível.
     etapa = next(
-        item
-        for item in ato.versao.content.get("stages") or []
-        if str(item["id"]) == str(ato.etapa_id)
+        (
+            item
+            for item in ato.versao.content.get("stages") or []
+            if str(item.get("id")) == str(ato.etapa_id)
+        ),
+        {},
     )
     return render(
         request,

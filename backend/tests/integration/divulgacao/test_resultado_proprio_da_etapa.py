@@ -31,7 +31,7 @@ from tests.interface.conftest import identificar
 from tests.interface.test_fluxo import texto_de_pdf_bytes
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
-SEMENTE = 183
+SEMENTE = 185
 ETAPA_PCD = identificador(609, SEMENTE)
 
 
@@ -95,7 +95,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         api_client,
         manager_headers,
         seed=SEMENTE,
-        codigo="183",
+        codigo="185",
         completar_rascunho=lambda rascunho: _rascunho(rascunho, agora),
     )
     edital, etapa_id = cenario["edital"], cenario["hetero"]
@@ -115,7 +115,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     publicar_agenda(gestor, edital, etapa_id)
     with pytest.raises(DomainError, match="sem desfecho"):
         etapas.preparar(edital, etapa_id, etapas.PRELIMINAR, agora=timezone.now())
-    _ausencia(cenario, [inscricao], chave="183-ausencia")
+    _ausencia(cenario, [inscricao], chave="185-ausencia")
     assert resultados_visiveis(inscricao) == []
     publicador = ator_institucional("publicador", "resultado:publicar")
     # O mapa leva quem publica à preliminar, e não diz que nada depende da Etapa (FR-8715).
@@ -145,7 +145,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         "autoridade": str(AUTORIDADE_DA_SUITE),
         "natureza": etapas.PRELIMINAR,
         "assinatura": previa.assinatura,
-        "chave": "183-preliminar",
+        "chave": "185-preliminar",
     }
     assert client.post(rota_da_gestao, {**confirmacao, "assinatura": "obsoleta"}).status_code == 409
     resposta = client.post(rota_da_gestao, confirmacao)
@@ -195,7 +195,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     }
     # Chegar antes do período não é recusado — a regra de toda janela é só o fim, a favor de quem
     # recorre —, mas a peça grava o prazo que o Edital publicou, e não o que a publicação abriu.
-    recurso = interpor(**pedido, idempotency_key="183-recurso")
+    recurso = interpor(**pedido, idempotency_key="185-recurso")
     assert (recurso.janela_abriu_em, recurso.janela_fecha_em) == (abre, preliminar.recurso_ate)
     assert recurso.desfecho_publicado_da_etapa.publicacao_id == preliminar.pk
     admitir(recurso)
@@ -207,7 +207,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         etapa_id=etapa_id,
         sentido="FAVORAVEL",
         assinatura_do_resultado=str(resultado.pk),
-        idempotency_key="183-julgamento",
+        idempotency_key="185-julgamento",
     )
     visivel = resultados_visiveis(inscricao)[0]
     assert visivel["id"] == resultado.pk
@@ -220,7 +220,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     (esquecida,) = inscrever(
         edital, 1, primeiro=9, perfil=cenario["perfil"], modalidades=MODALIDADE_PPI
     )
-    _ausencia(cenario, [esquecida], chave="183-ausencia-esquecida")
+    _ausencia(cenario, [esquecida], chave="185-ausencia-esquecida")
     agenda_vigente = etapas.vigentes_da_agenda
     monkeypatch.setattr(
         etapas,
@@ -234,7 +234,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         **argumentos,
         natureza=etapas.DEFINITIVA,
         assinatura=previa.assinatura,
-        chave="183-definitiva",
+        chave="185-definitiva",
     )
     assert definitiva.anterior == preliminar
     assert _no_mapa(edital, publicador) == []
