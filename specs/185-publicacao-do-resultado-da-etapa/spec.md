@@ -170,6 +170,13 @@ recurso deferido que restaure a reserva. Confirmar o desfecho individual e a lis
 - **FR-8714** — Editais já publicados e rascunhos existentes devem permanecer como estão:
   nenhum conteúdo publicado é reescrito, a ausência da declaração continua lida como **Não**, e
   nenhum Evento existente passa a ser vinculado a uma Etapa sem ato de quem elabora.
+- **FR-8715** — O mapa do Edital deve tratar a Etapa com publicação própria como Etapa de que o
+  GPS depende: ela entra na fase de Avaliação, com distribuir, avaliar e consolidar, e não é
+  apresentada como "sem efeito no GPS". Quem publica resultado deve ver, como providência, a
+  publicação da preliminar quando ela puder sair, e a da definitiva, em espera enquanto o prazo de
+  recurso correr ou houver recurso ou reavaliação por concluir, com a data ou a razão. A
+  providência leva à tela de publicação da Etapa e repete a recusa dela. *(Acrescentado em
+  11/12/2026, depois do teste pela tela.)*
 
 ### Entidades principais
 
@@ -206,6 +213,10 @@ recurso deferido que restaure a reserva. Confirmar o desfecho individual e a lis
 - **SC-3027** — Em cenários com cada um dos atos dependentes da FR-8713, 100% das Retificações
   que mudam o regime da Etapa são recusadas com o nome do ato; sem ato dependente, a mudança é
   aceita e os Eventos vinculados acompanham o regime.
+
+- **SC-3028** — No Edital com publicação própria, a presidência encontra a avaliação da Etapa
+  em "O que fazer agora", e quem publica encontra a preliminar e a definitiva no mesmo lugar, sem
+  passar por outra tela; nenhuma Etapa com publicação própria aparece como "sem efeito no GPS".
 
 ## Premissas e limites
 

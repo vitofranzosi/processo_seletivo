@@ -125,6 +125,21 @@ inscrições, pela regra do `:has` que já governa os campos dependentes. Escond
 a leitura do formulário só aceita **Sim** de Etapa decisória e restrita, e, sem ele, remove os
 Eventos vinculados. A API, que não passa pela tela, continua recusada por `validate_stage`.
 
+## D-006 — O mapa do Edital pergunta à tela de publicação
+
+O teste pela tela de 11/12/2026 mostrou que o mapa do Edital (127) dizia "Avaliação: não se aplica"
+e "nenhum ato do GPS depende do resultado" das verificações, e que quem publica lia "nenhuma ação é
+sua" com a preliminar pronta. A expectativa da Etapa vinha só dos marcos de classificação.
+
+A Etapa que declara publicação própria passa a ser esperada pela própria declaração: os atos dela
+leem o resultado. As providências de publicar seguem a regra do mapa — leitura, e não motor —:
+a situação sai de `divulgacao.application.etapas.preparar`, a mesma função que decide a tela de
+publicação. Sem recusa, a publicação é pendente para quem publica; com prazo em curso ou recurso por
+concluir, aguarda, com a data ou a razão; sem convocação ou com resultado pendente, vem depois, e a
+presidência já vê o que fazer pela distribuição. A providência mora na fase de Avaliação, porque o
+resultado é da Etapa, e não de um marco. A publicação própria não puxa as Etapas anteriores para a
+expectativa: nada indica que elas filtrem quem chega à verificação.
+
 ## D-005 — Migração nova, sem reescrever a anterior
 
 A migração `editais/0035` do PR já pode estar aplicada em bancos de desenvolvimento. A revisão

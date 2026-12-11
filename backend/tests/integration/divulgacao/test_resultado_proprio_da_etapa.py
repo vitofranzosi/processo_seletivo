@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from processo_seletivo.divulgacao.application import etapas
 from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
+from processo_seletivo.interface import andamento
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
 from processo_seletivo.publicacoes.application.retificacoes import (
     _recusar_mudanca_de_regime_com_ato_dependente,
@@ -69,6 +70,15 @@ def _prever_atos(rascunho, etapa, agora, deslocamento=0):
     etapa["ownResultPublication"] = True
 
 
+def _no_mapa(edital, ator):
+    """`(ato, situação, é sua)` das providências de publicação própria no mapa do Edital."""
+    return [
+        (item.ato, item.situacao, item.sua)
+        for item in andamento.do_edital(edital, ator).providencias
+        if item.natureza == andamento.PUBLICAR_ETAPA
+    ]
+
+
 def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     gestor, api_client, manager_headers, client, monkeypatch, seletor_ligado
 ):
@@ -101,6 +111,12 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     _ausencia(cenario, [inscricao], chave="183-ausencia")
     assert resultados_visiveis(inscricao) == []
     publicador = ator_institucional("publicador", "resultado:publicar")
+    # O mapa leva quem publica à preliminar, e não diz que nada depende da Etapa (FR-8715).
+    mapa = andamento.do_edital(edital, publicador)
+    assert "Heteroidentificação" not in [atencao.etapa for atencao in mapa.atencoes]
+    assert _no_mapa(edital, publicador) == [
+        ("Publicar o resultado preliminar de Heteroidentificação", andamento.PENDENTE, True)
+    ]
     previa = etapas.preparar(edital, etapa_id, etapas.PRELIMINAR, agora=timezone.now())
     argumentos = {
         "actor": publicador,
@@ -121,6 +137,9 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     resposta = client.post(rota_da_gestao, confirmacao)
     assert resposta.status_code == 302
     preliminar = etapas.vigente(edital, etapa_id)
+    assert _no_mapa(edital, publicador) == [
+        ("Publicar o resultado definitivo de Heteroidentificação", andamento.AGUARDA, False)
+    ]
     assert client.post(rota_da_gestao, confirmacao)["Location"] == resposta["Location"]
     resultado = preliminar.linhas.get().resultado
     assert resultados_visiveis(inscricao)[0]["id"] == resultado.pk
@@ -198,6 +217,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         chave="183-definitiva",
     )
     assert definitiva.anterior == preliminar
+    assert _no_mapa(edital, publicador) == []
     assert definitiva.linhas.get(inscricao=inscricao).desfecho == "HABILITADA"
     assert definitiva.linhas.get(inscricao=esquecida).desfecho == "RETIRADA_DA_RESERVA"
     assert resultados_visiveis(inscricao)[0]["habilitada"]
