@@ -705,6 +705,7 @@ fieldset.etapa:has(input[name$="-forma"][value="DECISORIA"]:checked) .so-pontuad
 fieldset.etapa:has(input[name$="-forma"][value="PONTUADA"]:checked) .so-decisoria,
 fieldset.etapa:has(input[name$="-alcance"][value="TODAS"]:checked) .so-restrita,
 fieldset.etapa:has(input[name$="-evaluationsPerRegistration"]:placeholder-shown) .so-colegiada,
+fieldset.etapa:has(select[name$="-publicaResultadoProprio"] option[value="0"]:checked) .so-resultado-proprio,
 fieldset.etapa:has(input[name$="-forma"][value="PONTUADA"]:checked):has(input[name$="-eliminatory"]:not(:checked)) .so-eliminatoria,
 fieldset.etapa:has(input[name$="-forma"][value="DECISORIA"]:checked):has(input[name$="-eliminatoryDecisoria"]:not(:checked)) .so-eliminatoria,
 fieldset.marco:has(input[name$="-appealDeclaration"]:checked:not([value="admite"])) .so-admite,
@@ -906,3 +907,6 @@ form.confirmar .salvar{border-top:0;padding:var(--e-2) 0 0}
   :where(main) dl{grid-template-columns:minmax(0,1fr);gap:0}
   :where(main) dd{margin-bottom:var(--e-2)}
 }
+/* A relação da Etapa a publicar (185): o protocolo inteiro, que é o que se confere linha a linha
+   contra a convocação. Em 375 px ele se partia em "INS-2026-" / "1984". */
+.relacao-da-etapa td:first-child{white-space:nowrap}

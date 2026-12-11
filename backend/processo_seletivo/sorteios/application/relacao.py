@@ -54,6 +54,8 @@ def publicar_relacao(
     motivo="",
 ):
     """Projeta, numera, cita o método e publica. Havendo vigente, sucede — nunca edita."""
+    from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
+
     # **A conferência do concurso antes da transação** (116, FR-3636): ela é de rede, e a trava do
     # Processo não pode esperar a Caixa. Dentro, só vale para o método da versão relida.
     situacoes = _consultar_antes_de_congelar(
@@ -86,6 +88,7 @@ def publicar_relacao(
         metodo, metodo_hash = dominio_do_metodo.exigir_metodo(
             versao.content, perfil_id=perfil_id, marco_id=marco_id
         )
+        definitivas_do_recorte(edital, versao.content, perfil_id, marco_id, lista_id)
         # **O universo fechado antes do compromisso** (US1: "Encerradas as inscrições, quem
         # conduz o certame publica a relação"). Congelada com o período correndo, a relação deixava
         # de fora quem se inscrevesse depois, e a saída era um segundo ato público para corrigir o

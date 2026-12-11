@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes
+from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     REDACAO_2,
     REDACAO_VIGENTE,
@@ -684,6 +685,14 @@ def _parte(composicao, snapshot, plano_, secao, parte, tabelas):
         # A admissão do vídeo (166, FR-7106), só onde é declarada.
         if frase := admissao_do_video.frase(parte.etapa):
             _paragrafo(composicao, frase, antes=composicao_pdf.ANTES_DE_PARAGRAFO)
+        if parte.etapa.get("ownResultPublication") is True:
+            _paragrafo(
+                composicao,
+                "A etapa terá publicação própria de resultado.",
+                antes=composicao_pdf.ANTES_DE_PARAGRAFO,
+            )
+        for rotulo, evento in vinculos_do_resultado(parte.etapa, snapshot):
+            _paragrafo(composicao, f"{rotulo} — {evento}.", antes=composicao_pdf.ANTES_DE_PARAGRAFO)
         # O barema logo depois da frase da Etapa, pelo mesmo compositor da apresentação plana
         # (146, FR-5209). Sem critério, nada é escrito.
         composicao_pdf.tabela_do_barema(composicao, parte.etapa, snapshot, tabelas)

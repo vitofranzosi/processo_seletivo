@@ -243,7 +243,26 @@ def remapear(conteudo, mapa):
         "coincidentCpfRule": regra_de_cpf_remapeada,
         "profiles": perfis,
         "schedule": [
-            {**evento, "id": trocar(evento.get("id"), "schedule[].id")}
+            {
+                **evento,
+                "id": trocar(evento.get("id"), "schedule[].id"),
+                # O vínculo com a publicação própria aponta a Etapa do **destino** (185, D-001):
+                # com a da origem, a gravação recusaria a marca como órfã, e o Edital reaproveitado
+                # não nasceria.
+                **(
+                    {
+                        "stageResult": {
+                            **evento["stageResult"],
+                            "stageId": trocar(
+                                evento["stageResult"].get("stageId"),
+                                "schedule[].stageResult.stageId",
+                            ),
+                        }
+                    }
+                    if isinstance(evento.get("stageResult"), dict)
+                    else {}
+                ),
+            }
             for evento in conteudo.get("schedule") or []
         ],
         "stages": [

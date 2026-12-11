@@ -393,8 +393,9 @@ def test_nenhuma_descricao_se_perdeu_ao_sair_de_vista(etapa):
     """
     ocultos = dict(re.findall(r'<span class="oculto" id="([^"]+)">(.*?)</span>', etapa, re.S))
     # Oito desde a 165: a da regra de deliberação, que o grupo de rádios aponta (UX-750). Nove
-    # desde a 166: a da admissão do vídeo, que a caixa aponta.
-    assert len(ocultos) == 9, f"esperava nove descrições preservadas, achei {len(ocultos)}"
+    # desde a 166: a da admissão do vídeo, que a caixa aponta. Dez desde a 185: a da publicação
+    # própria, que o seletor aponta.
+    assert len(ocultos) == 10, f"esperava dez descrições preservadas, achei {len(ocultos)}"
 
     for nome in ("scheduleEventId", "minimumScore", "maximumScore", "weight"):
         controle = re.search(

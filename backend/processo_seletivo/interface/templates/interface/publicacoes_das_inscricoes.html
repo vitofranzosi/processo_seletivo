@@ -4,6 +4,12 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Publicações das inscrições</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Publicações das inscrições</h1>
+{% if etapas_com_resultado_proprio %}
+<h2>Resultados das etapas de verificação</h2>
+<ul>{% for etapa in etapas_com_resultado_proprio %}
+  <li><a href="{% url 'interface:publicar-resultado-da-etapa' edital.pk etapa.id %}">{{ etapa.name }}</a></li>
+{% endfor %}</ul>
+{% endif %}
 <p class="sub">{{ processo.institutional_code }} · Edital {{ edital.number }}/{{ edital.year }} — {{ edital.title }}</p>
 
 {% comment %}

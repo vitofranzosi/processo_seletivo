@@ -476,6 +476,10 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # apresentação — o Evento oculto continua no conteúdo e operacional —, e por isso alterá-lo não
     # reinterpreta ato praticado.
     ("schedule", "shownInPdf"): retificavel(),
+    # O vínculo com a publicação própria de uma Etapa (185, D-001). Derivado: quem o estabelece é o
+    # GPS, ao ligar a publicação própria da Etapa, e a Retificação o alcança por esse ato — os
+    # Eventos vinculados nascem e saem com ele —, nunca apontando um Evento à mão (FR-8711).
+    ("schedule", "stageResult"): derivado(),
     # ---- stages -----------------------------------------------------------------------------
     ("stages", "id"): estrutural(),
     ("stages", "order"): estrutural(),
@@ -510,6 +514,10 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # existir; retirá-la depois do primeiro vídeo recebido é recusado por `retificacoes.py`, porque
     # tiraria o meio de quem já o usou.
     ("stages", "videoOption"): retificavel(),
+    # A publicação própria (185, FR-8713). Retificável, mas não depois de ato que dependa do regime
+    # vigente: ligar ou desligar então mudaria de onde sai o prazo de recurso de quem já foi
+    # avaliado. A recusa é de `retificacoes.py`, na gravação e na publicação do ato.
+    ("stages", "ownResultPublication"): retificavel(),
     # ---- criteria (o barema da Etapa, 146) ----------------------------------------------------
     # **Todos retificáveis, menos a identidade** (FR-5210). O barema é a regra contra a qual a
     # comissão pontua, e um título errado, uma máxima trocada ou o documento que não comprova o que

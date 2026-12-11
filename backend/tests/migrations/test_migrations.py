@@ -822,7 +822,11 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # instruir o caso; é elaboração e não reescreve ato publicado.
         # **Sobe para 34 com a 184**: a `editais/0034` acrescenta ao Perfil a sequência de
         # convocação (FR-8627). Nasce nula — "não declara" —; elaboração, fora do `M`.
-        "editais": 34,
+        # **Sobe para 36 com a 185**: a `editais/0035` acrescenta à Etapa a declaração de
+        # publicação própria do resultado (FR-8700), e a `0036` dá ao Evento a marca da Etapa e do
+        # papel (D-001). Nascem `False` e vazias — o que toda Etapa e todo Evento significavam —;
+        # elaboração, fora do `M`.
+        "editais": 36,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -863,7 +867,10 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # situação substituída sem retirar nenhuma inscrição da relação de recebidas.
         # **Sobe para 7 ainda com a 182**: a decisão institucional também pode deixar sem efeito a
         # inscrição cuja identificação seja incompatível com o CPF declarado.
-        "divulgacao": 7,
+        # **Sobe para 8 com a 185**: a `divulgacao/0008` cria as duas tabelas append-only da
+        # publicação do resultado da Etapa e os seus gatilhos. Só cria: nenhuma coluna em tabela
+        # existente, nenhuma linha percorrida (FR-8709).
+        "divulgacao": 8,
     }
     for app, quantas in esperadas.items():
         migrations = sorted((raiz / app / "migrations").glob("[0-9]*.py"))
@@ -999,7 +1006,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # estado da supervisão da 022.
         # **Sobe para 7 ainda com a 182**: a publicação distingue a inscrição sem efeito por
         # identificação incompatível; continua sem alterar estado da supervisão.
-        "divulgacao": 7,
+        # **Sobe para 8 com a 185**: a `divulgacao/0008` cria as duas tabelas append-only da
+        # publicação do resultado da Etapa e os seus gatilhos. Só cria: nenhuma coluna em tabela
+        # existente, nenhuma linha percorrida (FR-8709).
+        "divulgacao": 8,
         # **Sobe para 15 com a 021**: a `editais/0014` põe o método de sorteio no marco e a `0015`
         # o local do Evento. As duas são elaboração — quem declara é o Edital —, e nenhuma delas é
         # da supervisão.
@@ -1077,7 +1087,11 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 33 com a 182**: finalidade de identificação é elaboração do Edital.
         # **Sobe para 34 com a 184**: a `editais/0034` acrescenta ao Perfil a sequência de
         # convocação (FR-8627). Nasce nula — "não declara" —; elaboração, fora do `M`.
-        "editais": 34,
+        # **Sobe para 36 com a 185**: a `editais/0035` acrescenta à Etapa a declaração de
+        # publicação própria do resultado (FR-8700), e a `0036` dá ao Evento a marca da Etapa e do
+        # papel (D-001). Nascem `False` e vazias — o que toda Etapa e todo Evento significavam —;
+        # elaboração, fora do `M`.
+        "editais": 36,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se
@@ -1145,7 +1159,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 4 com a 164**: a `recursos/0004` estende `ck_decisao_consequencia` à
         # consequência nova. A decisão continua derivando a consequência da regra publicada (018,
         # FR-059); a constraint só aceita o valor que a regra agora produz.
-        "recursos": 4,
+        # **Sobe para 5 com a 185**: a `recursos/0005` acrescenta ao Recurso a linha publicada da
+        # preliminar da Etapa que ele contesta (FR-8705). Coluna anulável, sem preenchimento:
+        # nenhuma linha muda, e o recurso de antes continua citando o que sempre citou.
+        "recursos": 5,
         # **Sobe para 6 com a 019**: a `resultados/0006` acrescenta a quinta linha legítima de
         # `ck_resultado_origem` — o sucessor por regularização — e a fonte jurídica própria dele.
         # Não é a 022 tocando o que lê: é outra feature, e a constraint foi **estendida**, não

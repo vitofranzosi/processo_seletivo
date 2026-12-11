@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 27
+VERSAO_DO_ESQUEMA = 28
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -169,6 +169,11 @@ COBERTURA = {
     "/schedule/*/shownInPdf": excluido(
         "visibilidade na tabela do PDF (144): o assistente responde por todos os Eventos"
     ),
+    # O vínculo com a publicação própria de uma Etapa (185). O assistente responde pelas datas do
+    # Evento, que já lê; a que Etapa ele pertence ainda não entra na resposta.
+    "/schedule/*/stageResult": excluido(
+        "vínculo com a publicação própria da Etapa (185); a resposta lê as datas, não o vínculo"
+    ),
     # ---- documentos exigidos
     "/documentRequirements/*/id": IDENTIDADE,
     "/documentRequirements/*/key": CODIGO_INTERNO,
@@ -233,6 +238,9 @@ COBERTURA = {
     # A admissão do vídeo (166): só em desenvolvimento, atrás de chave recusada em produção (P-0).
     "/stages/*/videoOption": excluido(
         "admissão do vídeo (166); só em desenvolvimento, e a resposta sobre as Etapas não a lê"
+    ),
+    "/stages/*/ownResultPublication": excluido(
+        "previsão de publicação própria; a resposta sobre as Etapas ainda não a lê"
     ),
     "/stages/*/rotuloFavoravel": ("P-07",),
     "/stages/*/rotuloDesfavoravel": ("P-07",),

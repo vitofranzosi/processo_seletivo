@@ -2005,7 +2005,7 @@ def compor_etapa(request, edital_id, etapa):
                 else bool(edital.metodo_de_sorteio_comum)
             ),
             "eventos": (
-                _reexibir_eventos(digitados)
+                _reexibir_eventos(digitados, forms.eventos_do_edital(edital))
                 if etapa == "cronograma" and digitados is not None
                 else forms.eventos_do_edital(edital)
             ),
@@ -2539,12 +2539,20 @@ def _decimal_digitado(valor):
     return "" if valor is None else f"{valor:f}"
 
 
-def _reexibir_eventos(eventos):
+def _reexibir_eventos(eventos, gravados=()):
+    """O que foi digitado, de volta ao formulário, com o que a tela do Cronograma não digita.
+
+    O vínculo com a publicação própria (185, FR-8712) vem do gravado, pela identidade: o
+    formulário não o carrega, e sem ele o Evento vinculado voltava da recusa com a lixeira — e
+    removê-lo produzia outra recusa, ancorada numa Etapa que não está nesta tela.
+    """
+    vinculos = {str(item["id"]): item.get("vinculoDoResultado", "") for item in gravados}
     return [
         {
             **evento,
             "startAt": evento["startAt"].strftime("%Y-%m-%dT%H:%M") if evento["startAt"] else "",
             "endAt": evento["endAt"].strftime("%Y-%m-%dT%H:%M") if evento["endAt"] else "",
+            "vinculoDoResultado": vinculos.get(str(evento.get("id", "")), ""),
         }
         for evento in eventos
     ]
@@ -2573,7 +2581,9 @@ COLECAO_DA_ETAPA = {
 # gravar **outra** etapa; aqui, ao gravar a **própria**. Fechar só um dos dois deixaria a marca
 # morrendo por meia jornada.
 PRESERVADO_DA_ETAPA = {
-    "cronograma": ("status", "isRegistrationPeriod"),
+    # O vínculo com a publicação própria (185, D-002) entra pela razão do período de inscrições:
+    # quem o decide é outra etapa — a das Etapas —, e esta não o desenha.
+    "cronograma": ("status", "isRegistrationPeriod", "stageResult"),
     # Os objetos do Perfil que **esta** tela não desenha. O quadro de vagas **não** entra aqui, e
     # não é esquecimento: esta tela o desenha, e preservar o gravado por cima do digitado faria
     # remover uma linha ser impossível — a remoção voltaria da fusão (025, T034).
@@ -2857,6 +2867,13 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         conteudo[colecao] = _preservando(digitados, persistidos, PRESERVADO_DA_ETAPA.get(etapa, ()))
         if etapa == "perfis":
             conteudo[colecao] = _preservando_a_regra(conteudo[colecao], persistidos)
+        if etapa == "etapas":
+            # **A segunda etapa que escreve em duas coleções** (185, D-002), como a de Inscrição:
+            # a Etapa com publicação própria leva ao Cronograma os Eventos que o GPS vincula a
+            # ela, e a que deixou de tê-la leva embora os dela (FR-8711, FR-8712).
+            conteudo["stages"], conteudo["schedule"] = forms.com_eventos_da_publicacao_propria(
+                conteudo["stages"], conteudo["schedule"]
+            )
     gravar = (
         replace_draft
         if gesto is None
@@ -3780,8 +3797,14 @@ def fragmento_etapa(request, edital_id):
         request,
         "interface/_etapa.html",
         {
-            # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931).
-            "etapa_linha": {"id": str(uuid4()), "nova": True},
+            # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931). Os
+            # períodos em branco da publicação própria (185, D-002): sem eles, o "Sim" da Etapa
+            # recém-acrescentada abria um bloco de períodos sem campo nenhum.
+            "etapa_linha": {
+                "id": str(uuid4()),
+                "nova": True,
+                forms.PERIODOS_DO_RESULTADO: forms.periodos_vazios(),
+            },
             "indice": _indice_de_linha(request),
             "eventos": forms.eventos_do_edital(edital),
             "documentos_do_barema": forms.documentos_para_o_barema(edital),
@@ -3950,6 +3973,30 @@ def fragmento_retificacao_criterio_de_avaliacao(request, edital_id):
     return render(
         request,
         "interface/_retificacao_criterio_de_avaliacao.html",
+        {"indice": _indice_de_linha(request), "campos": campos},
+    )
+
+
+@require_http_methods(["GET"])
+def fragmento_retificacao_periodos_do_resultado(request, edital_id):
+    """Os períodos da publicação própria de uma Etapa que a Retificação liga (185, FR-8713).
+
+    Escopado ao Edital, como o critério do barema: as Etapas oferecidas saem do conteúdo vigente
+    **daquele** Edital — as admitidas e ainda sem Eventos vinculados.
+    """
+    if identidade.ator_da_sessao(request) is None:
+        return identidade.pedir_identificacao(request)
+    campos = _campos_do_fragmento_de_retificacao(
+        request,
+        edital_id,
+        retificacao_ui.NOVOS_PERIODOS_DO_RESULTADO,
+        retificacao_ui.opcoes_dos_periodos_do_resultado,
+    )
+    if campos is None:
+        raise Http404
+    return render(
+        request,
+        "interface/_retificacao_periodos_do_resultado.html",
         {"indice": _indice_de_linha(request), "campos": campos},
     )
 
@@ -4804,6 +4851,16 @@ def _base_da_composicao(edital, dados):
     return VersaoConsolidada.objects.filter(edital=edital, pk=declarada).first()
 
 
+def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
+    """A recusa de `retificacoes.py` sobre o conteúdo que as alterações produziriam (185)."""
+    from processo_seletivo.publicacoes.application.retificacoes import (
+        _recusar_mudanca_de_regime_com_ato_dependente,
+    )
+
+    proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
+    _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
+
+
 @require_http_methods(["GET", "POST"])
 def retificar(request, edital_id):
     """Compõe uma Retificação editando o conteúdo vigente (US4 da 002)."""
@@ -4920,6 +4977,11 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 todas = alteracoes + [
                     alteracao for calculado in calculados for alteracao in calculado.alteracoes
                 ]
+                # **A mudança de regime da Etapa é recusada já na conferência** (185, FR-8713): a
+                # recusa da gravação é a mesma, mas quem confere precisa saber antes de escrever a
+                # justificativa — e não ao clicar em "Criar Retificação".
+                if todas:
+                    _recusar_mudanca_de_regime(edital, projecao, todas)
                 # Na edição, nenhuma diferença é legítimo: a pessoa pode estar só corrigindo a
                 # justificativa ou desfazendo uma remoção. Se o ato inteiro ficar vazio, quem diz é
                 # a gravação, depois da fusão (103, FR-2718).
@@ -5027,6 +5089,14 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 retificacao_ui.PREFIXO_DO_CRITERIO_DE_AVALIACAO,
                 retificacao_ui.NOVO_CRITERIO_DE_AVALIACAO,
                 opcoes=retificacao_ui.opcoes_do_criterio_de_avaliacao_novo(projecao),
+            ),
+            # Os períodos da publicação própria de uma Etapa ligada pela Retificação (185), com as
+            # opções pela mesma razão.
+            "novos_periodos_do_resultado": retificacao_ui.novas_para_formulario(
+                dados or {},
+                retificacao_ui.PREFIXO_DOS_PERIODOS_DO_RESULTADO,
+                retificacao_ui.NOVOS_PERIODOS_DO_RESULTADO,
+                opcoes=retificacao_ui.opcoes_dos_periodos_do_resultado(projecao),
             ),
             "resumo": resumo,
             # Os gestos declarados (051): os valores voltam ocultos no formulário, e cada um que

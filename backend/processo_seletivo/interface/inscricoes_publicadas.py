@@ -144,6 +144,13 @@ def _renderizar(request, ator, edital, pode_publicar, *, natureza, etapa_id, err
                 "escolher_etapa": _escolher_etapa(afericao, etapas),
                 "pede_motivo": vigente is not None and vigente.natureza == escolhida,
                 "pode_publicar": pode_publicar,
+                "etapas_com_resultado_proprio": [
+                    item
+                    for item in conteudo.get("stages") or []
+                    if item.get("ownResultPublication")
+                ]
+                if pode_publicar
+                else [],
                 "escolha_da_autoridade": _escolha_da_autoridade(edital) if pode_publicar else None,
                 "sem_recurso": atos.SEM_RECURSO,
                 "chave_idempotencia": uuid4().hex,

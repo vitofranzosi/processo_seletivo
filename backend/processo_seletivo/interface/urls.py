@@ -15,6 +15,7 @@ from processo_seletivo.interface import (
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
+    resultados_da_etapa,
     trilha_da_unidade,
     unidades,
     verificacao,
@@ -397,6 +398,11 @@ urlpatterns = [
         name="publicacoes-das-inscricoes",
     ),
     path(
+        "editais/<uuid:edital_id>/etapas/<uuid:etapa_id>/resultado",
+        resultados_da_etapa.publicar,
+        name="publicar-resultado-da-etapa",
+    ),
+    path(
         "inscricoes/<uuid:inscricao_id>/",
         views.inscricao_recebida,
         name="inscricao-recebida",
@@ -546,6 +552,11 @@ urlpatterns = [
         "editais/<uuid:edital_id>/fragmentos/retificacao/criterio-de-avaliacao",
         views.fragmento_retificacao_criterio_de_avaliacao,
         name="fragmento-retificacao-criterio-de-avaliacao",
+    ),
+    path(
+        "editais/<uuid:edital_id>/fragmentos/retificacao/periodos-do-resultado",
+        views.fragmento_retificacao_periodos_do_resultado,
+        name="fragmento-retificacao-periodos-do-resultado",
     ),
     path("fragmentos/remover", views.fragmento_remover, name="fragmento-remover"),
     # A organização do trabalho (011). Nenhuma rota usa `etapas/` como segmento: a palavra já

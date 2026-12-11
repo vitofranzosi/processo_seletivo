@@ -31,6 +31,7 @@ from enum import StrEnum
 from uuid import UUID
 
 from processo_seletivo.editais.domain import cadastro_de_reserva, marcos
+from processo_seletivo.editais.domain import etapas as etapas_do_dominio
 from processo_seletivo.editais.domain.calendario import (
     ano_do_evento,
     instante_vencido,
@@ -214,6 +215,10 @@ EVENTO_PUBLICADO = (
     # Se a linha do Evento sai na tabela do Cronograma do PDF (144, D-001). Sempre presente, nunca
     # nulo, pela convenção do vizinho de cima.
     Campo("shownInPdf", bool),
+    # O vínculo com a publicação própria de uma Etapa (185, degrau 28, D-001). `null` no Evento que
+    # não pertence a nenhuma; que a Etapa exista, declare a publicação e tenha um Evento por papel é
+    # coerência entre coleções, e mora em `_coerencia_da_publicacao_propria`.
+    Campo("stageResult", dict, admite_nulo=True),
 )
 
 # Os dois identificadores e o código são anuláveis por semântica: `null` é "não restringe". É a
@@ -332,6 +337,9 @@ ETAPA_PUBLICADA = (
     # A admissão do vídeo (166, degrau 25). Que só a Etapa colegiada, com alcance e período, a
     # declare, e só com a chave, é `_coerencia_do_video`.
     Campo("videoOption", bool),
+    # A publicação própria do resultado (185, degrau 28). Que só a Etapa decisória restrita a
+    # declare, e com os quatro Eventos vinculados, é `_coerencia_da_publicacao_propria`.
+    Campo("ownResultPublication", bool),
 )
 
 # Um critério do barema na forma publicada (146, FR-5201). Os decimais na forma canônica da Etapa;
@@ -1677,7 +1685,9 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
         return []
 
     eventos = {
-        evento.get("id") for evento in (snapshot.get("schedule") or []) if isinstance(evento, dict)
+        evento.get("id"): evento
+        for evento in (snapshot.get("schedule") or [])
+        if isinstance(evento, dict) and isinstance(evento.get("id"), str)
     }
     findings = []
     for posicao, item in enumerate(itens):
@@ -1685,6 +1695,31 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
             continue
         caminho = _caminho_da_entidade("stages", item, posicao)
         referencia = item.get("scheduleEventId")
+        publica_resultado = item.get("ownResultPublication", False)
+        if type(publica_resultado) is not bool or (
+            publica_resultado and not etapas_do_dominio.admite_publicacao_propria(item)
+        ):
+            findings.append(
+                _impeditivo(
+                    RESTRICAO_VIOLADA,
+                    "A publicação própria exige uma Etapa decisória restrita por modalidade.",
+                    f"{caminho}/ownResultPublication",
+                )
+            )
+        elif publica_resultado:
+            findings.extend(_cronograma_do_resultado_da_etapa(item, snapshot, eventos, caminho))
+            from processo_seletivo.resultados.domain.regra import impedimento_da_regra
+
+            impedimento = impedimento_da_regra(item)
+            if impedimento:
+                findings.append(
+                    _impeditivo(
+                        RESTRICAO_VIOLADA,
+                        f"A Etapa precisa produzir resultado para ter publicação própria. "
+                        f"{impedimento[1]}.",
+                        f"{caminho}/ownResultPublication",
+                    )
+                )
         if referencia is not None and referencia not in eventos:
             findings.append(
                 _impeditivo(
@@ -1763,6 +1798,74 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
                 )
             )
     return findings
+
+
+def _cronograma_do_resultado_da_etapa(item, snapshot, eventos, caminho):
+    """A ordem dos períodos da publicação própria, lidos dos Eventos vinculados (185, D-001).
+
+    Os Eventos que faltam são recusados por `_coerencia_da_publicacao_propria`, com o papel que
+    falta; aqui só se confere a ordem, e só quando os quatro existem. A verificação, que é o Evento
+    da própria Etapa, entra entre a convocação e o resultado preliminar.
+    """
+    vinculados = etapas_do_dominio.eventos_do_resultado(snapshot, item.get("id"))
+    if set(vinculados) != set(etapas_do_dominio.PAPEIS_DO_RESULTADO):
+        return []
+    verificacao = eventos.get(item.get("scheduleEventId"))
+    if verificacao is None:
+        return [
+            _impeditivo(
+                RESTRICAO_VIOLADA,
+                "Vincule a Etapa ao Evento da verificação: os períodos da publicação própria se "
+                "ordenam em torno dele.",
+                f"{caminho}/scheduleEventId",
+            )
+        ]
+    inicio = [
+        _instante(evento.get("startAt"))
+        for evento in (
+            vinculados["CONVOCACAO"],
+            verificacao,
+            vinculados["PRELIMINAR"],
+            vinculados["RECURSO"],
+            vinculados["DEFINITIVA"],
+        )
+    ]
+    fim_recurso = _instante(vinculados["RECURSO"].get("endAt"))
+    fim_da_verificacao = _instante(verificacao.get("endAt")) or inicio[1]
+    if (
+        all(inicio)
+        and fim_recurso
+        and inicio[0] <= inicio[1] <= fim_da_verificacao <= inicio[2] <= inicio[3] < fim_recurso
+        and fim_recurso <= inicio[4]
+    ):
+        return []
+    return [
+        _impeditivo(
+            RESTRICAO_VIOLADA,
+            "Os períodos da publicação própria precisam seguir esta ordem: convocação, "
+            "verificação, resultado preliminar, período de recurso (com término) e resultado "
+            "definitivo.",
+            f"{caminho}/ownResultPublication",
+        )
+    ]
+
+
+def _coerencia_da_publicacao_propria(snapshot: dict) -> list[ValidationFinding]:
+    """As marcas dos Eventos contra as Etapas do conteúdo (185, FR-8711, FR-8712).
+
+    A mesma função da gravação do rascunho, aqui sobre o conteúdo que será publicado — inclusive o
+    que uma Retificação produz, que não passa pela gravação.
+    """
+    return [
+        _impeditivo(
+            RESTRICAO_VIOLADA,
+            mensagem,
+            f"/stages/id={identidade}/{campo}" if identidade else "/schedule",
+        )
+        for identidade, campo, mensagem in etapas_do_dominio.problemas_da_publicacao_propria(
+            snapshot.get("stages") or [], snapshot.get("schedule") or []
+        )
+    ]
 
 
 def _coerencia_do_barema(snapshot: dict) -> list[ValidationFinding]:
@@ -2259,6 +2362,7 @@ def validate_for_publication(
         findings.extend(_violacoes_da_colecao(snapshot, colecao, forma))
     findings.extend(_topologia_das_secoes(snapshot, topologia))
     findings.extend(_coerencia_das_etapas(snapshot))
+    findings.extend(_coerencia_da_publicacao_propria(snapshot))
     findings.extend(_coerencia_do_barema(snapshot))
     findings.extend(_coerencia_do_alcance(snapshot))
     findings.extend(_coerencia_do_efeito(snapshot))

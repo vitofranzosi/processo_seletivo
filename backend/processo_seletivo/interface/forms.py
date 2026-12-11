@@ -14,7 +14,11 @@ from uuid import uuid4
 from processo_seletivo.avaliacoes.domain.formas import Forma
 from processo_seletivo.classificacao.domain.faixa import ALVO_FIXO
 from processo_seletivo.editais.domain import cadastro_de_reserva, duplicacao, quadro, secoes
-from processo_seletivo.editais.domain.etapas import soma_das_maximas
+from processo_seletivo.editais.domain.etapas import (
+    PAPEIS_DO_RESULTADO,
+    admite_publicacao_propria,
+    soma_das_maximas,
+)
 from processo_seletivo.editais.domain.marcos import POR_SORTEIO
 from processo_seletivo.editais.domain.perfis import identidade_da_linha_geral, listas_reservadas
 from processo_seletivo.editais.models.cronograma import EventoCronograma
@@ -933,7 +937,152 @@ def ler_etapas(dados):
         # A admissão do vídeo (166, FR-7102): a caixa marcada é "admite"; quem recusa a admissão
         # fora da Etapa colegiada, sem alcance, sem período ou sem a chave é a publicação.
         etapas[-1]["videoOption"] = _texto(dados, f"{base}-admiteVideo") == "1"
+        # A publicação própria (185, FR-8700, D-004). A folha esconde a opção fora da Etapa
+        # decisória restrita, mas esconder não é descartar: quem marcou Sim e depois trocou a forma
+        # ou o alcance continua enviando o Sim. Fora do recorte, é aqui que ele cai — e com ele os
+        # Eventos vinculados, que a gravação remove (FR-8712).
+        etapas[-1]["ownResultPublication"] = _texto(
+            dados, f"{base}-publicaResultadoProprio"
+        ) == "1" and admite_publicacao_propria(etapas[-1])
+        etapas[-1][PERIODOS_DO_RESULTADO] = _periodos_do_resultado(dados, base)
     return _renumerar(etapas)
+
+
+#: Os períodos que o cartão da Etapa mostra para a publicação própria (185, D-002). **Não é campo
+#: do contrato**: a gravação das Etapas os transforma em Eventos vinculados e os retira da Etapa
+#: antes do `replace_draft` (`com_eventos_da_publicacao_propria`). Viajam na Etapa só para que a
+#: recusa reexiba o que foi digitado.
+PERIODOS_DO_RESULTADO = "ownResultPeriods"
+
+
+def _periodo(papel, inicio, fim):
+    return {
+        "papel": papel,
+        "rotulo": PAPEIS_DO_RESULTADO[papel],
+        # O campo com que o domínio ancora a recusa do período que falta (`problemas_da_publicacao
+        # _propria`): a âncora da tela é `etapa-<índice>-<campo>`, o `id` do início.
+        "campo": f"stageResult/{papel}",
+        "inicio": inicio,
+        "fim": fim,
+    }
+
+
+def _periodos_do_resultado(dados, base):
+    """Os quatro períodos como digitados, na ordem dos papéis. A data inválida é recusada aqui."""
+    periodos = []
+    for papel in PAPEIS_DO_RESULTADO:
+        inicio = _texto(dados, f"{base}-resultado-{papel}-inicio")
+        fim = _texto(dados, f"{base}-resultado-{papel}-fim")
+        # Lidos só para recusar o que não é data; a gravação converte de novo, com a mesma regra.
+        _instante(dados, f"{base}-resultado-{papel}-inicio")
+        _instante(dados, f"{base}-resultado-{papel}-fim")
+        periodos.append(_periodo(papel, inicio, fim))
+    return periodos
+
+
+def periodos_vazios():
+    """Os quatro períodos em branco, na ordem dos papéis: o cartão da Etapa ainda sem Eventos."""
+    return [_periodo(papel, "", "") for papel in PAPEIS_DO_RESULTADO]
+
+
+def _no_campo_de_data(instante):
+    return instante.astimezone(ZONA).strftime("%Y-%m-%dT%H:%M") if instante else ""
+
+
+def periodos_gravados(edital):
+    """`{identidade da Etapa: períodos}` dos Eventos vinculados já gravados, para o cartão."""
+    cronograma = getattr(edital, "cronograma", None)
+    if cronograma is None:
+        return {}
+    por_etapa = {}
+    for evento in cronograma.eventos.filter(etapa_do_resultado__isnull=False):
+        por_etapa.setdefault(str(evento.etapa_do_resultado_id), {})[evento.papel_no_resultado] = (
+            evento
+        )
+    return {
+        etapa: [
+            _periodo(
+                papel,
+                _no_campo_de_data(getattr(eventos.get(papel), "start_at", None)),
+                _no_campo_de_data(getattr(eventos.get(papel), "end_at", None)),
+            )
+            for papel in PAPEIS_DO_RESULTADO
+        ]
+        for etapa, eventos in por_etapa.items()
+    }
+
+
+def _instante_do_periodo(bruto):
+    return datetime.fromisoformat(bruto).replace(tzinfo=ZONA) if bruto else None
+
+
+def com_eventos_da_publicacao_propria(etapas, eventos):
+    """As Etapas sem os períodos, e o Cronograma com os Eventos vinculados a elas (185, D-002).
+
+    É a gravação das Etapas escrevendo em duas coleções, como a de Inscrição já faz com o período de
+    inscrições: para quem elabora, "esta Etapa publica o próprio resultado, nestas datas" é uma
+    decisão só. O vínculo é do GPS (FR-8711):
+
+    - o Evento que já tem a marca daquela Etapa e daquele papel é reaproveitado, e só as datas
+      mudam — tipo, descrição, local, visibilidade e posição ajustados no Cronograma ficam;
+    - o que falta nasce com tipo e descrição compostos pelo papel e pelo nome da Etapa;
+    - o período sem início não vira Evento, e o domínio recusa a Etapa ancorando no período;
+    - a Etapa com Não, ou que saiu do formulário, perde os Eventos dela (FR-8712).
+
+    Não altera as listas recebidas: a recusa ainda precisa reexibir o que foi digitado.
+    """
+    vinculados_antes = {}
+    outros = []
+    for evento in eventos:
+        marca = evento.get("stageResult")
+        if marca:
+            vinculados_antes[(str(marca["stageId"]), marca["role"])] = evento
+        else:
+            outros.append(evento)
+    proxima = max((evento.get("order") or 0 for evento in eventos), default=0)
+    limpas, vinculados = [], []
+    for etapa in etapas:
+        limpas.append(
+            {chave: valor for chave, valor in etapa.items() if chave != PERIODOS_DO_RESULTADO}
+        )
+        if etapa.get("ownResultPublication") is not True:
+            continue
+        for periodo in etapa.get(PERIODOS_DO_RESULTADO) or []:
+            inicio = _instante_do_periodo(periodo["inicio"])
+            if inicio is None:
+                continue
+            fim = _instante_do_periodo(periodo["fim"])
+            anterior = vinculados_antes.get((str(etapa["id"]), periodo["papel"]))
+            gerada = f"{periodo['rotulo']} — {etapa.get('name', '')}".strip(" —")
+            if anterior is not None:
+                # A descrição que o GPS compôs acompanha o nome da Etapa; a que alguém reescreveu
+                # no Cronograma fica como está. A composta é reconhecida pelo prefixo do papel.
+                descricao = (
+                    gerada
+                    if (anterior.get("description") or "").startswith(f"{periodo['rotulo']} — ")
+                    else anterior.get("description")
+                )
+                vinculados.append(
+                    {**anterior, "startAt": inicio, "endAt": fim, "description": descricao}
+                )
+                continue
+            proxima += 1
+            vinculados.append(
+                {
+                    "id": str(uuid4()),
+                    "type": periodo["rotulo"],
+                    "description": gerada,
+                    "startAt": inicio,
+                    "endAt": fim,
+                    "order": proxima,
+                    "status": EventoCronograma.Status.PLANEJADO,
+                    "isRegistrationPeriod": False,
+                    "location": "",
+                    "shownInPdf": True,
+                    "stageResult": {"stageId": str(etapa["id"]), "role": periodo["papel"]},
+                }
+            )
+    return limpas, _renumerar([*outros, *vinculados])
 
 
 def _regra_de_deliberacao(dados, base, etapa):
@@ -1439,6 +1588,9 @@ def eventos_do_edital(edital):
             "location": evento.location,
             # A visibilidade no PDF (144): a etapa a desenha no campo oculto do cartão.
             "shownInPdf": evento.shown_in_pdf,
+            # A que publicação própria o Evento pertence (185, D-002): o cartão do Cronograma o diz,
+            # e não oferece remover o Evento sozinho — ele sai com a Etapa ou com o "Não" (FR-8712).
+            "vinculoDoResultado": _vinculo_legivel(evento),
             # O rótulo que a Etapa mostra ao escolher o vínculo (FR-036). A Etapa se vincula a um
             # Evento **para herdar as datas** — é o que a ajuda promete —, e a lista mostrava
             # "tipo — descrição", cortava por falta de largura e não mostrava data nenhuma: para
@@ -1447,7 +1599,7 @@ def eventos_do_edital(edital):
                 f"{evento.type} · {evento.start_at.astimezone(ZONA).strftime('%d/%m/%Y %H:%M')}"
             ),
         }
-        for evento in cronograma.eventos.order_by("order")
+        for evento in cronograma.eventos.order_by("order").select_related("etapa_do_resultado")
     ]
 
 
@@ -1806,7 +1958,19 @@ def _criterios_da_ficha(dados):
 
 
 def etapas_do_edital(edital):
-    """Etapas persistidas, no formato que o formulário renderiza."""
+    """Etapas persistidas, no formato que o formulário renderiza.
+
+    Com os períodos da publicação própria lidos dos Eventos vinculados (185, D-002): o cartão os
+    mostra, e quem os grava é a etapa Etapas, que os devolve ao Cronograma.
+    """
+    periodos = periodos_gravados(edital)
+    return [
+        {**etapa, PERIODOS_DO_RESULTADO: periodos.get(etapa["id"]) or periodos_vazios()}
+        for etapa in _etapas_gravadas_para_o_cartao(edital)
+    ]
+
+
+def _etapas_gravadas_para_o_cartao(edital):
     return [
         {
             "id": str(etapa.id),
@@ -1837,6 +2001,8 @@ def etapas_do_edital(edital):
             "deliberationRule": deliberacao.da_coluna(etapa.regra_de_deliberacao) or "",
             # A admissão do vídeo (166).
             "videoOption": etapa.admite_video,
+            # A publicação própria (185). Os períodos se juntam depois, pelos Eventos vinculados.
+            "ownResultPublication": etapa.publica_resultado_proprio,
             # O barema (146), no formato que o cartão desenha: números sem zeros à direita.
             "criteria": [
                 {
@@ -1962,6 +2128,9 @@ def etapas_persistidas(edital):
             "deliberationRule": deliberacao.da_coluna(etapa.regra_de_deliberacao),
             # A admissão do vídeo (166), pela mesma razão do efeito.
             "videoOption": etapa.admite_video,
+            # A publicação própria (185), pela razão de tudo nesta lista. Os períodos não: são os
+            # Eventos vinculados, que `eventos_persistidos` preserva com a marca.
+            "ownResultPublication": etapa.publica_resultado_proprio,
             # **E o barema, pela razão de tudo nesta lista** (146, risco 2 do plano): sem ele,
             # gravar Perfis, Cronograma ou Inscrição depois de compor a ficha a apagaria em
             # silêncio — `replace_draft` recria as Etapas, e a `CASCADE` leva os critérios junto.
@@ -2012,9 +2181,25 @@ def eventos_persistidos(edital):
             # lista. Sem ele, ocultar no Cronograma e gravar Perfis, Etapas ou Inscrição depois
             # voltaria a exibir o Evento sem aviso — e o PDF publicaria a linha que se ocultou.
             "shownInPdf": evento.shown_in_pdf,
+            # **E o vínculo com a publicação própria pelo mesmo motivo** (185, D-002): o quinto
+            # campo desta lista. Sem ele, gravar Perfis ou o Cronograma depois de compor a Etapa
+            # apagaria a marca, e a Etapa com "Sim" ficaria sem os Eventos que o GPS criou para ela.
+            "stageResult": (
+                {"stageId": str(evento.etapa_do_resultado_id), "role": evento.papel_no_resultado}
+                if evento.etapa_do_resultado_id
+                else None
+            ),
         }
         for evento in cronograma.eventos.order_by("order")
     ]
+
+
+def _vinculo_legivel(evento):
+    """ "Período de recurso da Etapa Heteroidentificação", ou vazio para o Evento sem vínculo."""
+    if not evento.etapa_do_resultado_id:
+        return ""
+    etapa = getattr(evento.etapa_do_resultado, "name", "") if evento.etapa_do_resultado else ""
+    return f"{PAPEIS_DO_RESULTADO[evento.papel_no_resultado]} da Etapa {etapa}".strip()
 
 
 def ler_inscricao(dados):

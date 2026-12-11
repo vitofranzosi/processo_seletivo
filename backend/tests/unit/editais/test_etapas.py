@@ -126,6 +126,7 @@ def _publicada(**extra):
         "absenceEffect": None,
         "deliberationRule": None,
         "videoOption": False,
+        "ownResultPublication": False,
         **extra,
     }
 

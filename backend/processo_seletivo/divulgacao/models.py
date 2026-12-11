@@ -381,6 +381,89 @@ class PublicacaoDasInscricoes(models.Model):
         raise TypeError("PublicacaoDasInscricoes é append-only")
 
 
+class PublicacaoDaEtapa(models.Model):
+    """O ato sobre um recorte congelado de verificação, identificado pela Etapa do Edital."""
+
+    class Natureza(models.TextChoices):
+        PRELIMINAR = "PRELIMINAR", "Resultado preliminar da verificação"
+        DEFINITIVA = "DEFINITIVA", "Resultado definitivo da verificação"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edital = models.ForeignKey(
+        Edital, on_delete=models.PROTECT, related_name="publicacoes_de_etapas"
+    )
+    etapa_id = models.UUIDField()
+    versao = models.ForeignKey("publicacoes.VersaoConsolidada", on_delete=models.PROTECT)
+    convocacao = models.ForeignKey("agendamento.AtoDaAgenda", on_delete=models.PROTECT)
+    natureza = models.CharField(max_length=12, choices=Natureza.choices)
+    anterior = models.OneToOneField(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="sucessora"
+    )
+    motivo_da_sucessao = models.TextField(blank=True, default="")
+    recurso_ate = models.DateTimeField(null=True, blank=True)
+    publicado_em = models.DateTimeField()
+    publicado_por = models.CharField(max_length=255)
+    signatario_id = models.UUIDField()
+    signatario_nome = models.CharField(max_length=255)
+    signatario_cargo = models.CharField(max_length=255)
+    documento = models.BinaryField()
+    documento_hash = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edital", "etapa_id"],
+                condition=Q(anterior__isnull=True),
+                name="uq_publicacao_etapa_raiz",
+            ),
+            models.CheckConstraint(
+                condition=Q(natureza="PRELIMINAR", recurso_ate__isnull=False)
+                | Q(natureza="DEFINITIVA", recurso_ate__isnull=True, anterior__isnull=False),
+                name="ck_publicacao_etapa_natureza_prazo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_natureza_display()} — {self.publicado_em}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("PublicacaoDaEtapa é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("PublicacaoDaEtapa é append-only")
+
+
+class DesfechoPublicadoDaEtapa(models.Model):
+    publicacao = models.ForeignKey(
+        PublicacaoDaEtapa, on_delete=models.PROTECT, related_name="linhas"
+    )
+    resultado = models.ForeignKey("resultados.ResultadoEtapa", on_delete=models.PROTECT)
+    inscricao = models.ForeignKey(Inscricao, on_delete=models.PROTECT)
+    protocolo = models.CharField(max_length=100)
+    perfil = models.CharField(max_length=255)
+    desfecho = models.CharField(max_length=32)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["publicacao", "inscricao"], name="uq_publicacao_etapa_inscricao"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.protocolo} — {self.desfecho}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("DesfechoPublicadoDaEtapa é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("DesfechoPublicadoDaEtapa é append-only")
+
+
 class InscricaoNaPublicacao(models.Model):
     """A situação de **uma** inscrição naquele ato — a projeção individual, nunca pública (148).
 

@@ -24,6 +24,11 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from processo_seletivo.editais.domain import cadastro_de_reserva, mutabilidade
 from processo_seletivo.editais.domain import secoes as catalogo
+from processo_seletivo.editais.domain.etapas import (
+    PAPEIS_DO_RESULTADO,
+    admite_publicacao_propria,
+    vinculo_do_evento,
+)
 from processo_seletivo.editais.domain.marcos import declara_sorteio
 from processo_seletivo.editais.domain.validation import vazio_e_ausencia
 from processo_seletivo.interface.forms import opcoes_do_metodo
@@ -458,6 +463,10 @@ CAMPOS_ETAPA = [
     # A admissão do vídeo (166, FR-7104, FR-7105): acrescentá-la sem a chave, ou retirá-la depois do
     # primeiro vídeo recebido, é recusado por `retificacoes.py`.
     ("videoOption", "Admite vídeo gravado pelo candidato", BOOLEANO),
+    # A publicação própria (185, FR-8713). Ligá-la ou desligá-la depois de ato dependente é recusado
+    # por `retificacoes.py`; sem ato dependente, desligar leva embora os Eventos vinculados, e ligar
+    # pede os períodos na linha "Períodos da publicação própria" (`NOVOS_PERIODOS_DO_RESULTADO`).
+    ("ownResultPublication", "Publicar resultado próprio desta etapa", BOOLEANO),
 ]
 REGRAS_DE_DELIBERACAO = (
     # **O vazio é "não declarada", e não um padrão** (165, D-002): na Etapa decisória com várias
@@ -782,6 +791,20 @@ NOVO_CRITERIO_DE_AVALIACAO = [
 #: índice depois de `novo-criterio-`, e um prefixo que começasse por ele daria ao desempate uma
 #: linha fantasma de índice `de`.
 PREFIXO_DO_CRITERIO_DE_AVALIACAO = "barema"
+# Os períodos da publicação própria de uma Etapa que a Retificação liga (185, FR-8713, D-002). Uma
+# linha por Etapa, com os quatro períodos: quem retifica escolhe a Etapa e informa as datas, e o
+# GPS cria os quatro Eventos já vinculados a ela, cada um no seu papel — o vínculo continua sendo do
+# sistema, como na composição. Fora de `COLECAO_DA_LISTA`, como as demais linhas a acrescentar: o
+# que nasce aqui são Eventos inteiros, e a marca deles é derivada (`mutabilidade`).
+PREFIXO_DOS_PERIODOS_DO_RESULTADO = "periodos-do-resultado"
+NOVOS_PERIODOS_DO_RESULTADO = [
+    ("stageId", "Etapa", REFERENCIA),
+    *(
+        (f"{papel}/{ponta}", f"{rotulo} — {nome_da_ponta}", INSTANTE)
+        for papel, rotulo in PAPEIS_DO_RESULTADO.items()
+        for ponta, nome_da_ponta in (("startAt", "início"), ("endAt", "término"))
+    ),
+]
 # Um Anexo acrescentado por Retificação. O arquivo entra como os demais — enviado antes, citado
 # pela identidade —, e o resumo é resolvido no servidor: nem aqui nem em lugar nenhum alguém digita
 # um SHA-256 (020, FR-031, FR-035).
@@ -1260,6 +1283,25 @@ def opcoes_do_barema(conteudo):
     }
 
 
+def opcoes_dos_periodos_do_resultado(conteudo):
+    """As Etapas que podem ganhar os Eventos da publicação própria: admitidas e ainda sem eles."""
+    com_eventos = {
+        vinculo[0]
+        for evento in conteudo.get("schedule") or []
+        if (vinculo := vinculo_do_evento(evento))
+    }
+    return {
+        "stageId": tuple(
+            (str(etapa["id"]), etapa.get("name") or "")
+            for etapa in conteudo.get("stages") or []
+            if isinstance(etapa, dict)
+            and etapa.get("id")
+            and admite_publicacao_propria(etapa)
+            and str(etapa["id"]) not in com_eventos
+        )
+    }
+
+
 def opcoes_do_criterio_de_avaliacao_novo(conteudo):
     """As Etapas pontuadas e os documentos, para o critério acrescentado (146)."""
     etapas = tuple(
@@ -1655,14 +1697,27 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     )
                 )
 
+    nomes_das_etapas = {
+        str(etapa.get("id")): etapa.get("name") or ""
+        for etapa in conteudo.get("stages") or []
+        if isinstance(etapa, dict)
+    }
     for evento in conteudo.get("schedule") or []:
         nome = f"{evento.get('order', '')} — {evento.get('type', '')}".strip(" —")
+        # **O Evento da publicação própria diz de que Etapa é, e não se remove sozinho** (185,
+        # FR-8712). Sem o nome, a PPI e a PcD mostravam dois "Convocação para a verificação"
+        # iguais; e a remoção isolada, que a composição não oferece, aqui só chegaria à recusa da
+        # conferência. Ele sai com o "Não" da Etapa, que esta tela também oferece.
+        vinculo = vinculo_do_evento(evento)
+        if vinculo is not None and nomes_das_etapas.get(vinculo[0]):
+            nome = f"{nome} — {nomes_das_etapas[vinculo[0]]}"
         grupos.append(
             _grupo(
                 f"Evento {nome}",
                 f"/schedule/id={evento.get('id', '')}",
                 evento,
                 CAMPOS_EVENTO,
+                removivel=vinculo is None,
                 tipo="Evento",
                 nome=nome,
             )
@@ -1671,12 +1726,20 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
     documentos_do_barema = opcoes_do_barema(conteudo)
     for etapa in conteudo.get("stages") or []:
         nome = f"{etapa.get('order', '')} — {etapa.get('name', '')}".strip(" —")
+        # **A publicação própria só se oferece onde cabe** (185, FR-8700, D-004): na Etapa
+        # decisória restrita, ou na que já a declara — para poder desligá-la. Nas demais, o campo
+        # convidaria a uma Retificação que a publicação recusaria.
+        campos_da_etapa = (
+            CAMPOS_ETAPA
+            if admite_publicacao_propria(etapa) or etapa.get("ownResultPublication") is True
+            else [campo for campo in CAMPOS_ETAPA if campo[0] != "ownResultPublication"]
+        )
         grupos.append(
             _grupo(
                 f"Etapa {nome}",
                 f"/stages/id={etapa.get('id', '')}",
                 etapa,
-                CAMPOS_ETAPA,
+                campos_da_etapa,
                 tipo="Etapa",
                 nome=nome,
                 opcoes={
@@ -2253,6 +2316,10 @@ def _evento_completo(valores, ordem):
         # **Nasce exibido, e também fixo** (144, FR-5113): acrescentar um Evento por Retificação é
         # publicá-lo, e quem quiser ocultá-lo depois retifica o campo, que é retificável.
         "shownInPdf": True,
+        # **Nasce sem vínculo** (185, degrau 28): o Evento acrescentado à mão não pertence à
+        # publicação própria de Etapa nenhuma. Os que pertencem nascem pela linha dos períodos,
+        # que acrescenta a marca (`_eventos_da_publicacao_propria`).
+        "stageResult": None,
     }
 
 
@@ -2687,8 +2754,100 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
                 }
             )
 
+    _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removidos)
     resumo.extend(_cadastro_retificado(conteudo, alteracoes))
     return alteracoes, resumo
+
+
+def _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removidos):
+    """Os Eventos vinculados acompanham o regime da Etapa na Retificação (185, FR-8713, D-002).
+
+    **Desligar leva os Eventos junto.** A Etapa que passa a Não, ou que sai do Edital, deixa de ter
+    publicação própria, e os Eventos dela não pertencem a mais nada: ficar no Cronograma seria
+    publicar um prazo de recurso que não abre. A remoção aparece no resumo, Evento a Evento.
+
+    **Ligar pede os períodos**, na linha "Períodos da publicação própria": os quatro Eventos nascem
+    com a marca da Etapa e do papel. Sem a linha, é a publicação que recusa, nomeando o período que
+    falta — e, com ato dependente, `retificacoes.py` recusa antes, nos dois sentidos.
+    """
+    desligadas = {
+        alteracao["targetPath"].split("/")[2].removeprefix("id=")
+        for alteracao in alteracoes
+        if alteracao.get("operation") == "REPLACE"
+        and alteracao["targetPath"].startswith("/stages/")
+        and alteracao["targetPath"].endswith("/ownResultPublication")
+        and alteracao.get("newValue") is not True
+    } | {
+        caminho.removeprefix("/stages/id=")
+        for caminho in removidos
+        if caminho.startswith("/stages/id=") and caminho.count("/") == 2
+    }
+    for evento in conteudo.get("schedule") or []:
+        vinculo = vinculo_do_evento(evento)
+        caminho = f"/schedule/id={evento.get('id')}"
+        if vinculo is None or vinculo[0] not in desligadas or caminho in removidos:
+            continue
+        alteracoes.append({"targetPath": caminho, "operation": "REMOVE"})
+        resumo.append(
+            {
+                "grupo": f"Evento {evento.get('type') or ''}".strip(),
+                "rotulo": "Remoção",
+                "antes": evento.get("description") or "—",
+                "depois": "removido com a publicação própria da Etapa",
+            }
+        )
+    linhas = _linhas_novas(
+        dados,
+        PREFIXO_DOS_PERIODOS_DO_RESULTADO,
+        NOVOS_PERIODOS_DO_RESULTADO,
+        opcoes_dos_periodos_do_resultado(conteudo),
+    )
+    if not linhas:
+        return
+    etapas = {str(etapa.get("id")): etapa for etapa in conteudo.get("stages") or []}
+    acrescentados = sum(
+        1
+        for alteracao in alteracoes
+        if alteracao.get("operation") == "ADD" and alteracao["targetPath"] == "/schedule/-"
+    )
+    tirados = sum(
+        1
+        for alteracao in alteracoes
+        if alteracao.get("operation") == "REMOVE"
+        and alteracao["targetPath"].startswith("/schedule/")
+    )
+    ordem = len(conteudo.get("schedule") or []) - tirados + acrescentados
+    for valores in linhas:
+        etapa_id = valores.get("stageId")
+        if not etapa_id:
+            raise ValueError("Períodos da publicação própria: escolha a Etapa.")
+        nome = (etapas.get(etapa_id) or {}).get("name") or ""
+        for papel, rotulo in PAPEIS_DO_RESULTADO.items():
+            inicio = valores.get(f"{papel}/startAt")
+            if not inicio:
+                continue
+            ordem += 1
+            evento = {
+                **_evento_completo(
+                    {
+                        "type": rotulo,
+                        "description": f"{rotulo} — {nome}".strip(" —"),
+                        "startAt": inicio,
+                        "endAt": valores.get(f"{papel}/endAt"),
+                    },
+                    ordem,
+                ),
+                "stageResult": {"stageId": etapa_id, "role": papel},
+            }
+            alteracoes.append({"targetPath": "/schedule/-", "operation": "ADD", "newValue": evento})
+            resumo.append(
+                {
+                    "grupo": f"Evento {rotulo}",
+                    "rotulo": "Acréscimo",
+                    "antes": "—",
+                    "depois": f"{evento['description']}, vinculado à publicação própria da Etapa",
+                }
+            )
 
 
 def _cadastro_retificado(conteudo, alteracoes):

@@ -235,9 +235,8 @@ def verificar_chamada(
     # **O marco intermediário não convoca** (133, FR-4534): ele decidiu quem foi à Etapa
     # seguinte, e as vagas são do marco que a lê. Antes de tudo, porque nenhuma outra recusa
     # diria o motivo verdadeiro — e porque a correção da `120` também passa por aqui.
-    marco_intermediario.recusar(
-        effective_version(edital_id=edital.id, at=agora).content, perfil, marco
-    )
+    conteudo = effective_version(edital_id=edital.id, at=agora).content
+    marco_intermediario.recusar(conteudo, perfil, marco)
     informada = _especie(especie) if (especie or "").strip() else ""
     if sem_fundamento:
         # O *"no interesse da Administração"* do 77/2026 entra aqui, e é o que faz a chamada
@@ -258,6 +257,9 @@ def verificar_chamada(
             "Este recorte não tem ordem vigente: não há de onde tirar quem é o próximo.",
             409,
         )
+    from processo_seletivo.divulgacao.application.definitivas_da_etapa import conferir_base_da_ordem
+
+    conferir_base_da_ordem(edital, ato, conteudo)
 
     contexto = selectors.contexto_do_recorte(
         edital=edital, perfil_id=perfil, marco_id=marco, lista_id=lista, at=agora
@@ -849,9 +851,8 @@ def convocar_em_sequencia(
     """
     # O lote não passa por `convocar`, e por isso a recusa do marco intermediário se repete aqui
     # (133, FR-4534): são os dois únicos lugares que gravam `Convocacao`.
-    marco_intermediario.recusar(
-        effective_version(edital_id=edital.id, at=ctx.now).content, perfil_id, marco_id
-    )
+    conteudo = effective_version(edital_id=edital.id, at=ctx.now).content
+    marco_intermediario.recusar(conteudo, perfil_id, marco_id)
     ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
     if ato is None:
         raise DomainError(
@@ -859,6 +860,9 @@ def convocar_em_sequencia(
             "Este recorte não tem ordem vigente: não há de onde tirar quem é o próximo.",
             409,
         )
+    from processo_seletivo.divulgacao.application.definitivas_da_etapa import conferir_base_da_ordem
+
+    conferir_base_da_ordem(edital, ato, conteudo)
     contexto = selectors.contexto_do_recorte(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=ctx.now
     )

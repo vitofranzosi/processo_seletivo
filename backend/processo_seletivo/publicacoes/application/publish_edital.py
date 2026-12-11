@@ -115,6 +115,9 @@ def _stages(edital: Edital) -> list[dict]:
         # **A admissão do vídeo** (166, degrau 25): sempre presente, `true` ou `false`. Quem recusa
         # a admissão fora da Etapa colegiada, sem alcance ou sem período é a conferência (FR-7103).
         item.update(admissao_do_video.publicar(etapa.admite_video))
+        # **A publicação própria** (185, degrau 28): sempre presente, `true` ou `false`. Os períodos
+        # não moram aqui: são os Eventos marcados com esta Etapa (D-001).
+        item["ownResultPublication"] = bool(etapa.publica_resultado_proprio)
         itens.append(item)
     return itens
 
@@ -394,6 +397,14 @@ def edital_snapshot(edital: Edital) -> dict:
                 # a Retificação e o consolidado precisam reproduzi-lo. Ocultar não tira o Evento
                 # daqui — ele continua no ato, e é só a tabela que deixa de imprimi-lo.
                 "shownInPdf": event.shown_in_pdf,
+                # O vínculo com a publicação própria de uma Etapa (185, degrau 28, D-001). Sempre
+                # presente, `null` no Evento que não pertence a nenhuma: é o GPS que o estabelece,
+                # e o documento e o prazo de recurso o leem daqui, sem consultar o banco.
+                "stageResult": (
+                    {"stageId": str(event.etapa_do_resultado_id), "role": event.papel_no_resultado}
+                    if event.etapa_do_resultado_id
+                    else None
+                ),
             }
             for event in cronograma.eventos.all()
         ]

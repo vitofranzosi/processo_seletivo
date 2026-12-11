@@ -314,10 +314,10 @@ alcançou o que a decisão determinou — e que o anterior continua registrado (
 {% endcomment %}
 <dl class="ficha">
   <div><dt>Resultado atacado</dt>
-    <dd>{{ proveniencia.resultado_superado.consequencia }}{% if proveniencia.resultado_superado.pontuacao is not None %} · {{ proveniencia.resultado_superado.pontuacao }}{% endif %}</dd></div>
+    <dd>{{ proveniencia.resultado_superado.get_consequencia_display }}{% if proveniencia.resultado_superado.pontuacao is not None %} · {{ proveniencia.resultado_superado.pontuacao }}{% endif %}</dd></div>
   <div><dt>Sucessor</dt>
   {% if proveniencia.sucessor %}
-    <dd class="destaque">{{ proveniencia.sucessor.consequencia }}{% if proveniencia.sucessor.pontuacao is not None %} · {{ proveniencia.sucessor.pontuacao }}{% endif %}</dd>
+    <dd class="destaque">{{ proveniencia.sucessor.get_consequencia_display }}{% if proveniencia.sucessor.pontuacao is not None %} · {{ proveniencia.sucessor.pontuacao }}{% endif %}</dd>
   {% else %}
     <dd>Nenhum — este recurso não produziu resultado sucessor.</dd>
   {% endif %}</div>
