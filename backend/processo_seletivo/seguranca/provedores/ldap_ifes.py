@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import base64
 import logging
-import os
-import re
+import socket
+import ssl
 import time
 import unicodedata
 from dataclasses import dataclass
@@ -18,13 +18,18 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
 from processo_seletivo.seguranca.autenticacao import IdentidadeAutenticada
+from processo_seletivo.seguranca.provedores.configuracao_ldap import (
+    DEADLINE_SEGUNDOS,
+    ConfiguracaoLDAP,
+    ConfiguracaoRecusada,
+    validar_arquivos,
+    validar_configuracao,
+)
 
 logger = logging.getLogger(__name__)
 
 NOME_DO_PROVEDOR = "ifes-ad"
 ATRIBUTO_DE_PRODUCAO = "objectGUID"
-DEADLINE_SEGUNDOS = 10.0
-_NOME_LDAP = re.compile(r"^[A-Za-z][A-Za-z0-9-]*$")
 
 
 class CategoriaLDAP(str, Enum):
@@ -48,86 +53,38 @@ class ResultadoDiagnosticoLDAP:
     categoria: CategoriaLDAP | None = None
 
 
-@dataclass(frozen=True)
-class ConfiguracaoLDAP:
-    uris: tuple[str, ...]
-    modo_tls: str
-    ca_arquivo: str
-    base_dn: str
-    filtro_conta: str
-    atributo_identificador: str
-    atributo_nome: str
-    atributo_email: str
-    bind_dn: str
-    bind_senha_arquivo: str
-    timeout_conexao: float
-    timeout_operacao: float
-
-
 class _FalhaLDAP(Exception):
     def __init__(self, categoria):
         self.categoria = categoria
 
 
-def _configuracao() -> ConfiguracaoLDAP:
-    configuracao = ConfiguracaoLDAP(
-        uris=tuple(settings.LDAP_IFES_URIS),
-        modo_tls=str(settings.LDAP_IFES_MODO_TLS),
-        ca_arquivo=str(settings.LDAP_IFES_CA_ARQUIVO),
-        base_dn=str(settings.LDAP_IFES_BASE_DN),
-        filtro_conta=str(settings.LDAP_IFES_FILTRO_CONTA),
-        atributo_identificador=str(settings.LDAP_IFES_ATRIBUTO_IDENTIFICADOR),
-        atributo_nome=str(settings.LDAP_IFES_ATRIBUTO_NOME),
-        atributo_email=str(settings.LDAP_IFES_ATRIBUTO_EMAIL),
-        bind_dn=str(settings.LDAP_IFES_BIND_DN),
-        bind_senha_arquivo=str(settings.LDAP_IFES_BIND_SENHA_ARQUIVO),
-        timeout_conexao=float(settings.LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS),
-        timeout_operacao=float(settings.LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS),
-    )
-    _validar(configuracao)
+def _configuracao(*, arquivos=True) -> ConfiguracaoLDAP:
+    """A configuração declarada; com `arquivos`, também a CA e o segredo legíveis agora.
+
+    A sessão aberta pede só a declaração (`arquivos=False`, FR-8489); a entrada e o diagnóstico,
+    que vão usar os arquivos em seguida, pedem os dois.
+    """
+    try:
+        configuracao = ConfiguracaoLDAP(
+            uris=tuple(settings.LDAP_IFES_URIS),
+            modo_tls=str(settings.LDAP_IFES_MODO_TLS),
+            ca_arquivo=str(settings.LDAP_IFES_CA_ARQUIVO),
+            base_dn=str(settings.LDAP_IFES_BASE_DN),
+            filtro_conta=str(settings.LDAP_IFES_FILTRO_CONTA),
+            atributo_identificador=str(settings.LDAP_IFES_ATRIBUTO_IDENTIFICADOR),
+            atributo_nome=str(settings.LDAP_IFES_ATRIBUTO_NOME),
+            atributo_email=str(settings.LDAP_IFES_ATRIBUTO_EMAIL),
+            bind_dn=str(settings.LDAP_IFES_BIND_DN),
+            bind_senha_arquivo=str(settings.LDAP_IFES_BIND_SENHA_ARQUIVO),
+            timeout_conexao=float(settings.LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS),
+            timeout_operacao=float(settings.LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS),
+        )
+        validar_configuracao(configuracao)
+        if arquivos:
+            validar_arquivos(configuracao)
+    except (ConfiguracaoRecusada, TypeError, ValueError) as erro:
+        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA) from erro
     return configuracao
-
-
-def _validar(configuracao):
-    if not configuracao.uris or configuracao.modo_tls not in {"ldaps", "starttls"}:
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    esquema = "ldaps" if configuracao.modo_tls == "ldaps" else "ldap"
-    for uri in configuracao.uris:
-        lida = urlsplit(uri)
-        if (
-            lida.scheme != esquema
-            or not lida.hostname
-            or lida.username
-            or lida.password
-            or lida.query
-            or lida.fragment
-            or lida.path not in {"", "/"}
-        ):
-            raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    if not configuracao.base_dn or not configuracao.bind_dn:
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    if configuracao.filtro_conta.count("%s") != 1:
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    atributos = (
-        configuracao.atributo_identificador,
-        configuracao.atributo_nome,
-        configuracao.atributo_email,
-    )
-    if not all(_NOME_LDAP.fullmatch(atributo) for atributo in atributos):
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    if not 0 < configuracao.timeout_conexao <= DEADLINE_SEGUNDOS:
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    if not 0 < configuracao.timeout_operacao <= DEADLINE_SEGUNDOS:
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    for arquivo in (configuracao.ca_arquivo, configuracao.bind_senha_arquivo):
-        caminho = Path(arquivo)
-        if not caminho.is_file() or caminho.stat().st_size == 0:
-            raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
-    segredo = Path(configuracao.bind_senha_arquivo)
-    # Secrets do Compose são somente leitura. No Docker Desktop o filesystem 9p ainda anuncia
-    # modo 0777, embora recuse escrita; por isso a garantia combina bits e permissão efetiva.
-    if os.name != "nt" and segredo.stat().st_mode & 0o022 and os.access(segredo, os.W_OK):
-        raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA)
 
 
 def _restante(deadline, teto):
@@ -163,11 +120,18 @@ def _abrir(uri, configuracao, deadline, ldap):
         conexao.set_option(ldap.OPT_X_TLS_REQUIRE_CERT, ldap.OPT_X_TLS_DEMAND)
         conexao.set_option(ldap.OPT_X_TLS_NEWCTX, 0)
         if configuracao.modo_tls == "starttls":
+            # O `OPT_NETWORK_TIMEOUT` só alcança o connect. Sem `OPT_TIMEOUT`, um servidor que
+            # aceita a conexão e não responde à operação estendida prende o worker para sempre —
+            # medido em 14/12: sem a opção o `start_tls_s` não voltou; com ela, `TIMEOUT` no prazo.
+            conexao.set_option(ldap.OPT_TIMEOUT, _restante(deadline, configuracao.timeout_operacao))
             conexao.start_tls_s()
         return conexao
-    except _FalhaLDAP:
-        raise
     except Exception as erro:
+        # A conexão que não chegou a ser devolvida não tem quem a feche: com o prazo acima, a do
+        # servidor mudo ficaria aberta até o coletor passar.
+        _fechar(conexao)
+        if isinstance(erro, _FalhaLDAP):
+            raise
         if isinstance(erro, getattr(ldap, "LDAPError", ())):
             raise _FalhaLDAP(_categoria_da_abertura(erro, ldap)) from erro
         raise
@@ -192,6 +156,39 @@ def _categoria_da_abertura(erro, ldap):
     if rede and isinstance(erro, rede):
         return CategoriaLDAP.INDISPONIVEL
     return CategoriaLDAP.CONFIANCA_RECUSADA
+
+
+def _sondar_tls(uri, configuracao, deadline):
+    """No LDAPS, diz se o certificado foi recusado; None quando o TLS se estabelece.
+
+    `ldap.initialize` não conecta: no LDAPS a conexão e o handshake acontecem na primeira operação,
+    e a libldap (GnuTLS na imagem) devolve `SERVER_DOWN` com `info` genérico tanto para CA ou
+    hostname recusados quanto para rede fora — medido em 14/12. Sem esta sondagem, a CA errada
+    aparecia como `indisponivel` no bind, e o operador ia atrás da rede ou da conta técnica. Ela
+    refaz só o TCP e o handshake, com a mesma CA e o mesmo nome, e só depois de uma falha ou no
+    diagnóstico; nenhum dado LDAP trafega. Resíduo aceito: se o `ssl` do Python aceitar um
+    certificado que o GnuTLS recusa, a categoria continua `indisponivel`.
+    """
+    lida = urlsplit(uri)
+    try:
+        prazo = _restante(deadline, configuracao.timeout_conexao)
+        # O TCP antes da CA: com a rede fora, a resposta é `indisponivel` qualquer que seja a CA.
+        with socket.create_connection((lida.hostname, lida.port or 636), timeout=prazo) as bruto:
+            contexto = ssl.create_default_context(cafile=configuracao.ca_arquivo)
+            with contexto.wrap_socket(bruto, server_hostname=lida.hostname):
+                return None
+    except ssl.SSLError:
+        # Antes de `OSError`, da qual é subclasse: CA ilegível, cadeia, nome ou protocolo.
+        return CategoriaLDAP.CONFIANCA_RECUSADA
+    except (OSError, _FalhaLDAP):
+        return CategoriaLDAP.INDISPONIVEL
+
+
+def _categoria_da_operacao(erro, uri, configuracao, deadline, ldap):
+    """A categoria de uma `LDAPError` em bind ou busca, que no LDAPS pode ser o TLS da conexão."""
+    if configuracao.modo_tls == "ldaps" and isinstance(erro, getattr(ldap, "SERVER_DOWN", ())):
+        return _sondar_tls(uri, configuracao, deadline) or CategoriaLDAP.INDISPONIVEL
+    return CategoriaLDAP.INDISPONIVEL
 
 
 def _senha_tecnica(configuracao):
@@ -266,9 +263,14 @@ def _localizar(configuracao, login, deadline, ldap, filter_format):
         except Exception as erro:
             if isinstance(erro, getattr(ldap, "INVALID_CREDENTIALS", ())):
                 raise _FalhaLDAP(CategoriaLDAP.CONFIGURACAO_RECUSADA) from erro
+            if isinstance(erro, getattr(ldap, "SIZELIMIT_EXCEEDED", ())):
+                # Três ou mais contas para o login: com `sizelimit=2` o servidor recusa a busca em
+                # vez de devolver as linhas. É a mesma ambiguidade de duas linhas, e não queda —
+                # tentar o próximo endpoint e responder 503 mandaria o operador atrás de rede.
+                raise _FalhaLDAP(CategoriaLDAP.RECUSADA) from erro
             if not isinstance(erro, getattr(ldap, "LDAPError", ())):
                 raise
-            ultima = CategoriaLDAP.INDISPONIVEL
+            ultima = _categoria_da_operacao(erro, uri, configuracao, deadline, ldap)
         finally:
             _fechar(conexao)
         logger.warning(
@@ -279,8 +281,21 @@ def _localizar(configuracao, login, deadline, ldap, filter_format):
     raise _FalhaLDAP(ultima)
 
 
+def _nome_do_atributo(chave):
+    return (chave.decode("utf-8", "replace") if isinstance(chave, bytes) else chave).casefold()
+
+
 def _valor_unico(atributos, nome):
-    valores = atributos.get(nome) or atributos.get(nome.encode()) or []
+    # O nome do atributo não distingue caixa no LDAP, e o servidor responde com a grafia dele
+    # (`displayName` do AD para um `displayname` configurado): a busca exata recusava todo mundo.
+    # Chaves que coincidem sem a caixa somam os valores, e a soma cai na recusa por ambiguidade.
+    alvo = nome.casefold()
+    valores = [
+        valor
+        for chave, lista in atributos.items()
+        if _nome_do_atributo(chave) == alvo
+        for valor in lista
+    ]
     if len(valores) != 1 or not isinstance(valores[0], bytes) or not valores[0]:
         raise _FalhaLDAP(CategoriaLDAP.RECUSADA)
     return valores[0]
@@ -320,8 +335,10 @@ class ProvedorLDAPIfes:
     apenas_para_testes = False
 
     def configuracao_admitida(self):
+        """A declaração, sem os arquivos: lida a cada requisição da gestão, ela decide se as
+        sessões abertas continuam, e a rotação do segredo não pode encerrá-las (FR-8489)."""
         try:
-            _configuracao()
+            _configuracao(arquivos=False)
         except _FalhaLDAP:
             return False
         return True
@@ -347,7 +364,9 @@ class ProvedorLDAPIfes:
                 if isinstance(erro, getattr(ldap, "INVALID_CREDENTIALS", ())):
                     return ResultadoLDAP(CategoriaLDAP.RECUSADA)
                 if isinstance(erro, getattr(ldap, "LDAPError", ())):
-                    raise _FalhaLDAP(CategoriaLDAP.INDISPONIVEL) from erro
+                    raise _FalhaLDAP(
+                        _categoria_da_operacao(erro, uri, configuracao, deadline, ldap)
+                    ) from erro
                 raise
             finally:
                 _fechar(conexao)
@@ -389,6 +408,11 @@ def verificar_endpoint(indice, uri):
             return _falha_no_diagnostico(indice, "tls", erro.categoria)
         except Exception:
             return _falha_no_diagnostico(indice, "tls", CategoriaLDAP.INDISPONIVEL)
+        if configuracao.modo_tls == "ldaps":
+            # No LDAPS nada conectou ainda: sem a sondagem, "TLS válido" seria impresso sobre um
+            # handshake que nunca aconteceu, e a CA errada apareceria só no bind.
+            if categoria := _sondar_tls(uri, configuracao, deadline):
+                return _falha_no_diagnostico(indice, "tls", categoria)
         try:
             _bind(
                 conexao,
@@ -400,11 +424,12 @@ def verificar_endpoint(indice, uri):
         except _FalhaLDAP as erro:
             return _falha_no_diagnostico(indice, "bind_tecnico", erro.categoria)
         except Exception as erro:
-            categoria = (
-                CategoriaLDAP.CONFIGURACAO_RECUSADA
-                if isinstance(erro, getattr(ldap, "INVALID_CREDENTIALS", ()))
-                else CategoriaLDAP.INDISPONIVEL
-            )
+            if isinstance(erro, getattr(ldap, "INVALID_CREDENTIALS", ())):
+                categoria = CategoriaLDAP.CONFIGURACAO_RECUSADA
+            elif isinstance(erro, getattr(ldap, "LDAPError", ())):
+                categoria = _categoria_da_operacao(erro, uri, configuracao, deadline, ldap)
+            else:
+                categoria = CategoriaLDAP.INDISPONIVEL
             return _falha_no_diagnostico(indice, "bind_tecnico", categoria)
         try:
             conexao.search_ext_s(

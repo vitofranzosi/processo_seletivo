@@ -7,7 +7,7 @@
   <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-marca"/></svg></span>
   <h1>Conta institucional</h1>
   <p class="chamada">Use o mesmo login e a mesma senha da sua conta institucional.</p>
-  {% if erro_da_entrada %}<div class="recusa-da-entrada" role="alert" tabindex="-1"><strong>Não foi possível entrar</strong><span>{{ erro_da_entrada }}</span>{% if retry_after %}<span>Tente novamente em cerca de {{ retry_after }} segundos.</span>{% endif %}</div>{% endif %}
+  {% if erro_da_entrada %}<div class="recusa-da-entrada" role="alert" tabindex="-1"><strong>Não foi possível entrar</strong><span>{{ erro_da_entrada }}</span>{% if espera_segundos %}<span>Tente novamente em cerca de {{ espera_segundos }} segundos.</span>{% endif %}</div>{% endif %}
   <form class="formulario-institucional" method="post" action="{% url 'interface:entrar-institucional' %}">
     {% csrf_token %}
     <input type="hidden" name="state" value="{{ state }}">

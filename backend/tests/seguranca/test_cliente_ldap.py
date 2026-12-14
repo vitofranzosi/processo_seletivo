@@ -27,6 +27,22 @@ class CONNECT_ERROR(LDAPError):
     pass
 
 
+class SIZELIMIT_EXCEEDED(LDAPError):
+    pass
+
+
+SONDAGEM_REAL = ldap_ifes._sondar_tls
+
+
+@pytest.fixture(autouse=True)
+def sondagem_sem_rede(monkeypatch):
+    """A sondagem TLS do LDAPS abriria socket de verdade; aqui ela responde "rede fora", e os casos
+    que a exercitam trocam a resposta."""
+    monkeypatch.setattr(
+        ldap_ifes, "_sondar_tls", lambda uri, configuracao, deadline: CategoriaLDAP.INDISPONIVEL
+    )
+
+
 class Conexao:
     def __init__(self, *, linhas=None, erro_bind=None):
         self.linhas = linhas or []
@@ -70,6 +86,8 @@ class Biblioteca:
     SERVER_DOWN = SERVER_DOWN
     TIMEOUT = TIMEOUT
     CONNECT_ERROR = CONNECT_ERROR
+    SIZELIMIT_EXCEEDED = SIZELIMIT_EXCEEDED
+    OPT_TIMEOUT = 10
     OPT_PROTOCOL_VERSION = 1
     VERSION3 = 3
     OPT_REFERRALS = 2
@@ -304,6 +322,7 @@ def test_starttls_separa_rede_que_nao_responde_de_tls_que_recusa(
     assert resultado.categoria == categoria
     assert codigos and set(codigos) == {categoria.value}
     assert conexao.binds == []
+    assert conexao.fechada
 
 
 @pytest.mark.parametrize(("erro", "categoria"), CATEGORIAS_DO_STARTTLS)
@@ -320,3 +339,150 @@ def test_diagnostico_no_starttls_nomeia_a_causa_certa(
     assert resultado == ldap_ifes.ResultadoDiagnosticoLDAP(
         aprovado=False, etapa="tls", categoria=categoria
     )
+
+
+def _biblioteca_com(monkeypatch, conexoes):
+    biblioteca = Biblioteca(conexoes)
+    monkeypatch.setattr(
+        ldap_ifes, "_biblioteca", lambda: (biblioteca, lambda modelo, valores: "(uid=ana)")
+    )
+    return biblioteca
+
+
+def test_starttls_recebe_prazo_antes_da_operacao_estendida(tmp_path, monkeypatch, settings):
+    """Revisão do #601: sem `OPT_TIMEOUT`, o `start_tls_s` de um servidor mudo não voltava."""
+    prazos = []
+
+    class ConexaoQueConfereOPrazo(Conexao):
+        def start_tls_s(self):
+            prazos.extend(valor for opcao, valor in self.opcoes if opcao == Biblioteca.OPT_TIMEOUT)
+
+    tecnica = ConexaoQueConfereOPrazo(linhas=[_linha()])
+    pessoa = ConexaoQueConfereOPrazo()
+    _biblioteca_com(monkeypatch, [tecnica, pessoa])
+    with configuracao(tmp_path):
+        settings.LDAP_IFES_URIS = ("ldap://ldap.example.test",)
+        settings.LDAP_IFES_MODO_TLS = "starttls"
+        resultado = ProvedorLDAPIfes().autenticar(login="ana", senha="senha")
+
+    assert resultado.categoria == CategoriaLDAP.AUTENTICADA
+    assert len(prazos) == 2
+    assert all(0 < prazo <= 3 for prazo in prazos)
+
+
+def test_tres_ou_mais_contas_para_o_login_e_recusa_e_nao_queda(tmp_path, monkeypatch, settings):
+    """Revisão do #601: `SIZELIMIT_EXCEEDED` virava `indisponivel` e percorria os endpoints."""
+
+    class ConexaoAmbigua(Conexao):
+        def search_ext_s(self, *args, **opcoes):
+            raise SIZELIMIT_EXCEEDED()
+
+    biblioteca = _biblioteca_com(monkeypatch, [ConexaoAmbigua(), Conexao()])
+    with configuracao(tmp_path):
+        settings.LDAP_IFES_URIS = ("ldaps://um.example.test", "ldaps://dois.example.test")
+        resultado = ProvedorLDAPIfes().autenticar(login="ana", senha="nao-usada")
+
+    assert resultado.categoria == CategoriaLDAP.RECUSADA
+    assert biblioteca.uris == ["ldaps://um.example.test"]
+
+
+def test_nome_de_atributo_nao_distingue_caixa(tmp_path, monkeypatch, settings):
+    """Revisão do #601: `displayname` configurado contra o `displayName` do AD recusava todos."""
+    _biblioteca_com(monkeypatch, [Conexao(linhas=[_linha()]), Conexao()])
+    with configuracao(tmp_path):
+        settings.LDAP_IFES_ATRIBUTO_NOME = "displayname"
+        settings.LDAP_IFES_ATRIBUTO_EMAIL = "MAIL"
+        resultado = ProvedorLDAPIfes().autenticar(login="ana", senha="senha")
+
+    assert resultado.categoria == CategoriaLDAP.AUTENTICADA
+    assert (resultado.identidade.nome, resultado.identidade.email) == ("Ana", "ana@example.test")
+
+
+@pytest.mark.parametrize(
+    ("sondagem", "categoria"),
+    [
+        (CategoriaLDAP.CONFIANCA_RECUSADA, CategoriaLDAP.CONFIANCA_RECUSADA),
+        (CategoriaLDAP.INDISPONIVEL, CategoriaLDAP.INDISPONIVEL),
+        (None, CategoriaLDAP.INDISPONIVEL),
+    ],
+)
+def test_ldaps_consulta_a_sondagem_quando_o_bind_nao_conecta(
+    tmp_path, monkeypatch, sondagem, categoria
+):
+    """Revisão do #601: no LDAPS o handshake é no bind, e a CA errada saía como `indisponivel`."""
+    sondados = []
+    monkeypatch.setattr(
+        ldap_ifes,
+        "_sondar_tls",
+        lambda uri, configuracao, deadline: sondados.append(uri) or sondagem,
+    )
+    _biblioteca_com(monkeypatch, [Conexao(erro_bind=SERVER_DOWN)])
+    with configuracao(tmp_path):
+        resultado = ProvedorLDAPIfes().autenticar(login="ana", senha="nao-usada")
+
+    assert resultado.categoria == categoria
+    assert sondados == ["ldaps://ldap.example.test"]
+
+
+def test_starttls_nao_sonda_porque_o_handshake_ja_foi_classificado(tmp_path, monkeypatch, settings):
+    sondados = []
+    monkeypatch.setattr(
+        ldap_ifes, "_sondar_tls", lambda uri, configuracao, deadline: sondados.append(uri)
+    )
+    _biblioteca_com(monkeypatch, [Conexao(erro_bind=SERVER_DOWN)])
+    with configuracao(tmp_path):
+        settings.LDAP_IFES_URIS = ("ldap://ldap.example.test",)
+        settings.LDAP_IFES_MODO_TLS = "starttls"
+        resultado = ProvedorLDAPIfes().autenticar(login="ana", senha="nao-usada")
+
+    assert resultado.categoria == CategoriaLDAP.INDISPONIVEL
+    assert sondados == []
+
+
+def test_diagnostico_ldaps_so_diz_tls_valido_depois_do_handshake(tmp_path, monkeypatch):
+    """Revisão do #601: no LDAPS nada conectava antes do bind, e o diagnóstico não via o TLS."""
+    monkeypatch.setattr(
+        ldap_ifes,
+        "_sondar_tls",
+        lambda uri, configuracao, deadline: CategoriaLDAP.CONFIANCA_RECUSADA,
+    )
+    conexao = Conexao()
+    _biblioteca_com(monkeypatch, [conexao])
+    with configuracao(tmp_path):
+        resultado = ldap_ifes.verificar_endpoint(1, "ldaps://ldap.example.test")
+
+    assert resultado == ldap_ifes.ResultadoDiagnosticoLDAP(
+        aprovado=False, etapa="tls", categoria=CategoriaLDAP.CONFIANCA_RECUSADA
+    )
+    assert conexao.binds == []
+    assert conexao.fechada
+
+
+def test_sondagem_real_com_a_porta_fechada_e_indisponivel(tmp_path, settings):
+    """Sem o dublê: socket de verdade contra uma porta local que ninguém escuta."""
+    import socket
+    import time
+
+    with socket.socket() as reservado:
+        reservado.bind(("127.0.0.1", 0))
+        porta = reservado.getsockname()[1]
+    with configuracao(tmp_path):
+        configuracao_lida = ldap_ifes._configuracao()
+        categoria = SONDAGEM_REAL(
+            f"ldaps://127.0.0.1:{porta}", configuracao_lida, time.monotonic() + 5
+        )
+
+    assert categoria == CategoriaLDAP.INDISPONIVEL
+
+
+def test_sessao_depende_da_declaracao_e_nao_dos_arquivos(tmp_path, settings):
+    """Revisão do #601: a rotação do segredo não pode tirar o provedor das sessões abertas."""
+    with configuracao(tmp_path):
+        settings.LDAP_IFES_CA_ARQUIVO = str(tmp_path / "ausente.pem")
+        assert ProvedorLDAPIfes().configuracao_admitida() is True
+        assert (
+            ProvedorLDAPIfes().autenticar(login="ana", senha="x").categoria
+            == CategoriaLDAP.CONFIGURACAO_RECUSADA
+        )
+        settings.LDAP_IFES_URIS = ("ldaps://ldap.example.test/dc=example",)
+        assert ProvedorLDAPIfes().configuracao_admitida() is False

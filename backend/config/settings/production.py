@@ -390,6 +390,48 @@ _exigir(
     "deve ser inteiro positivo e alinhado à política institucional.",
 )
 
+# As mesmas regras que o provedor aplica a cada entrada (revisão do #601). As barreiras acima dão a
+# mensagem específica dos casos mais prováveis; esta fecha o resto — URI com caminho, nome de
+# atributo inválido, segredo gravável —, que antes passava no boot e era recusado em toda entrada,
+# com a gestão indisponível e nenhuma mensagem na inicialização (FR-8494).
+# Sem Django nem model: o módulo foi escrito para rodar enquanto as settings ainda carregam.
+from processo_seletivo.seguranca.provedores import configuracao_ldap as _regras_ldap  # noqa: E402
+
+try:
+    _configuracao_ldap = _regras_ldap.ConfiguracaoLDAP(
+        uris=_ldap_uris,
+        modo_tls=str(_ldap_modo_tls),
+        ca_arquivo=str(globals().get("LDAP_IFES_CA_ARQUIVO", "")),
+        base_dn=str(globals().get("LDAP_IFES_BASE_DN", "")),
+        filtro_conta=str(_ldap_filtro),
+        atributo_identificador=str(_ldap_identificador),
+        atributo_nome=str(globals().get("LDAP_IFES_ATRIBUTO_NOME", "")),
+        atributo_email=str(globals().get("LDAP_IFES_ATRIBUTO_EMAIL", "")),
+        bind_dn=str(globals().get("LDAP_IFES_BIND_DN", "")),
+        bind_senha_arquivo=str(globals().get("LDAP_IFES_BIND_SENHA_ARQUIVO", "")),
+        timeout_conexao=float(globals()["LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS"]),
+        timeout_operacao=float(globals()["LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS"]),
+    )
+    _regras_ldap.validar_configuracao(_configuracao_ldap)
+    _regras_ldap.validar_arquivos(_configuracao_ldap)
+except _regras_ldap.ConfiguracaoRecusada as _recusa:
+    _exigir(
+        False,
+        _recusa.variavel,
+        "o provedor LDAP recusaria esta configuração em toda entrada; corrija-a antes de subir.",
+    )
+
+# `find_spec` acima só prova o módulo do adaptador. Sem a biblioteca — ou com ela quebrada, sem a
+# libldap do sistema —, toda entrada terminaria em `configuracao_recusada`.
+try:
+    importlib.import_module("ldap")
+except ImportError:
+    _exigir(
+        False,
+        "GESTAO_PROVEDOR_INSTITUCIONAL",
+        "a biblioteca python-ldap não carrega nesta imagem; o provedor LDAP não funcionaria.",
+    )
+
 if GESTAO_PROVEDOR_INSTITUCIONAL:
     # Os prazos da sessão são decisão do usuário, e não padrão do código (107, `D-010`): a de 30/10
     # é 480 e 30 minutos **declarados expressamente** em produção (P4), e por isso, com provedor,

@@ -144,10 +144,21 @@ fora das contas designadas. Retirar o LDAP da homologação preservando o seleto
   na declaração institucional de preservação do `objectGUID` e no ensaio automatizado de renome
   contra o `slapd` descartável (10/12/2026). A verificação real deve integrar o plano de
   implantação.
-- Também ficam registrados, sem escopo atribuído: no modo LDAPS a recusa de certificado aparece
-  como `indisponivel`; a conexão iniciada não é encerrada quando o StartTLS falha; e a concessão da
-  Administração institucional continua exigindo o identificador opaco no comando de implantação,
-  mantida como está por decisão do usuário em 14/12/2026.
+- A concessão da Administração institucional continua exigindo o identificador opaco no comando
+  de implantação, mantida como está por decisão do usuário em 14/12/2026.
+- Revisão de código do PR #601 (14/12/2026), tratada por decisão do usuário: a origem passou a ser
+  a última entrada do `X-Forwarded-For`; o StartTLS ganhou prazo (`OPT_TIMEOUT`) e a conexão que
+  falha na abertura é encerrada; a sessão aberta passou a depender só da configuração declarada, e
+  não da CA e do segredo legíveis (rotação); no LDAPS, a recusa de certificado passou a ser
+  identificada por sondagem TLS própria, inclusive no diagnóstico; o boot de produção aplica as
+  mesmas regras do provedor e exige o python-ldap; a rota de retorno da 106 recusa no modo de
+  credenciais; três ou mais contas para o login são recusa, e não queda; o nome de atributo não
+  distingue caixa; e `retry_after` virou `espera_segundos`. Os dois itens antes registrados sem
+  escopo — LDAPS e conexão não encerrada — ficaram resolvidos nessa revisão.
+- Achado A-184-02, registrado sem escopo: o `JsonFormatter` publica só uma lista fixa de campos, e
+  `endpoint`, `stage` e `duration_ms`, que a 184 grava nos eventos do LDAP, não chegam ao log; o
+  diagnóstico registra a categoria, mas não a etapa nem a posição do endpoint. O tempo de espera
+  do limite passou a usar o campo já publicado, `retryAfter`.
 - Autorização de implantação: **fora do escopo e inexistente**. Qualquer ação de produção exige
   nova autorização e plano separado, com diagnóstico pré-tráfego, timer diário da limpeza de
   reservas e alerta de falha/crescimento.

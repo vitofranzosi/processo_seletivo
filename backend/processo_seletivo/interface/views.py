@@ -869,11 +869,21 @@ def retorno_institucional(request):
     """
     from processo_seletivo.interface.entrada_institucional import VALIDADE_DO_ESTADO_SEGUNDOS
     from processo_seletivo.seguranca import relogio
-    from processo_seletivo.seguranca.autenticacao import estado_do_retorno, provedor_configurado
+    from processo_seletivo.seguranca.autenticacao import (
+        estado_do_retorno,
+        modo_do_provedor,
+        provedor_configurado,
+    )
 
     provedor = provedor_configurado()
     if provedor is None:
         return render(request, "interface/sem_autenticacao.html", status=503)
+    if modo_do_provedor(provedor) != "redirecionamento":
+        # O LDAP da 184 não tem retorno: o estado do formulário dele mora na mesma chave da sessão,
+        # e um `state` copiado da página passava a conferência e chegava a um `concluir` que o
+        # provedor não tem — 500 com rastro no log (revisão do #601). Recusa antes de consumir o
+        # estado, para não derrubar o formulário aberto em outra aba.
+        raise _recusa_da_entrada()
     ida = request.session.pop(identidade.CHAVE_ESTADO_INSTITUCIONAL, None) or {}
     estado = ida.get("estado")
     emitido = ida.get("emitido_em")

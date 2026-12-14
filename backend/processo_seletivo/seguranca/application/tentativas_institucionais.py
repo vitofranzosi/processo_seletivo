@@ -19,7 +19,7 @@ from processo_seletivo.seguranca.models import ReservaDeTentativaInstitucional
 @dataclass(frozen=True)
 class Reserva:
     aceita: bool
-    retry_after: int = 0
+    espera_segundos: int = 0
 
 
 def normalizar_login(valor: str) -> str:

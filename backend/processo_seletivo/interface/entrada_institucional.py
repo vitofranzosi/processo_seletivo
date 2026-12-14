@@ -42,16 +42,16 @@ def _novo_estado(request, *, proximo=None):
     return estado
 
 
-def _pagina(request, *, proximo=None, erro="", status=200, retry_after=0):
+def _pagina(request, *, proximo=None, erro="", status=200, espera_segundos=0):
     estado = _novo_estado(request, proximo=proximo)
     resposta = render(
         request,
         "interface/entrar_institucional.html",
-        {"state": estado, "erro_da_entrada": erro, "retry_after": retry_after},
+        {"state": estado, "erro_da_entrada": erro, "espera_segundos": espera_segundos},
         status=status,
     )
-    if retry_after:
-        resposta["Retry-After"] = str(retry_after)
+    if espera_segundos:
+        resposta["Retry-After"] = str(espera_segundos)
     return resposta
 
 
@@ -113,7 +113,8 @@ def entrar(request):
             extra={
                 "operation": "gestao.entrada_ldap",
                 "code": "limite",
-                "retry_after": reserva.retry_after,
+                # O campo que o `JsonFormatter` publica desde a 010; outro nome sumia do log.
+                "retryAfter": reserva.espera_segundos,
             },
         )
         return _pagina(
@@ -121,7 +122,7 @@ def entrar(request):
             proximo=ida.get("proximo"),
             erro="Há tentativas demais agora. Aguarde e tente novamente.",
             status=429,
-            retry_after=reserva.retry_after,
+            espera_segundos=reserva.espera_segundos,
         )
 
     resultado = provedor.autenticar(login=login, senha=senha)

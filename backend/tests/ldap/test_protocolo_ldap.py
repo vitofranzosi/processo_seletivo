@@ -59,7 +59,9 @@ def test_ca_nao_confiavel_recusa_sem_ultrapassar_o_deadline(servidor_ldap, modo)
     ):
         resultado = ProvedorLDAPIfes().autenticar(login="ana", senha="senha-ana")
 
-    assert resultado.categoria in {CategoriaLDAP.CONFIANCA_RECUSADA, CategoriaLDAP.INDISPONIVEL}
+    # Antes aceitava as duas categorias, e escondia que no LDAPS a CA recusada saía `indisponivel`
+    # (revisão do #601): agora o StartTLS acusa `CONNECT_ERROR`, e o LDAPS, a sondagem TLS.
+    assert resultado.categoria == CategoriaLDAP.CONFIANCA_RECUSADA
     assert time.monotonic() - inicio <= 10
 
 

@@ -177,6 +177,61 @@ def test_sessao_aberta_nao_consulta_ldap_durante_indisponibilidade(client):
     assert identidade.CHAVE_SESSAO in client.session
 
 
+def test_rotacao_do_segredo_nao_encerra_a_sessao_aberta(client, settings, tmp_path):
+    """Revisão do #601: a sessão lia a CA e o segredo a cada requisição (FR-8489, FR-8499).
+
+    Com o provedor real configurado e os dois arquivos ausentes — o instante da rotação, ou uma
+    montagem que oscila —, a sessão aberta continua; só a próxima entrada é recusada.
+    """
+    from processo_seletivo.seguranca.autenticacao import CAMINHO_PROVEDOR_LDAP
+    from processo_seletivo.seguranca.provedores.ldap_ifes import ProvedorLDAPIfes
+
+    _, state = _estado(client)
+    autenticada = IdentidadeAutenticada("ifes-ad", "opaco-rotacao", "Ana", "ana@example.test")
+    ProvedorLDAPControlado.resultado = ResultadoLDAP(CategoriaLDAP.AUTENTICADA, autenticada)
+    client.post(
+        reverse("interface:entrar-institucional"),
+        {"state": state, "login": "ana", "senha": "senha-sentinela"},
+    )
+    assert identidade.CHAVE_SESSAO in client.session
+
+    settings.GESTAO_PROVEDOR_INSTITUCIONAL = CAMINHO_PROVEDOR_LDAP
+    settings.LDAP_IFES_URIS = ("ldaps://ldap.example.test",)
+    settings.LDAP_IFES_MODO_TLS = "ldaps"
+    settings.LDAP_IFES_BASE_DN = "dc=example,dc=test"
+    settings.LDAP_IFES_BIND_DN = "cn=servico,dc=example,dc=test"
+    settings.LDAP_IFES_FILTRO_CONTA = "(uid=%s)"
+    settings.LDAP_IFES_ATRIBUTO_IDENTIFICADOR = "objectGUID"
+    settings.LDAP_IFES_ATRIBUTO_NOME = "displayName"
+    settings.LDAP_IFES_ATRIBUTO_EMAIL = "mail"
+    settings.LDAP_IFES_CA_ARQUIVO = str(tmp_path / "ca-em-rotacao.pem")
+    settings.LDAP_IFES_BIND_SENHA_ARQUIVO = str(tmp_path / "senha-em-rotacao")
+
+    resposta = client.get(reverse("interface:lista"))
+
+    # Sem vínculo, a pessoa autenticada vai a "Sem acesso" — e não à entrada, que é o destino de
+    # quem teve a sessão encerrada.
+    assert resposta.status_code == 302
+    assert resposta.url.endswith("/sem-acesso")
+    assert identidade.CHAVE_SESSAO in client.session
+    assert "_auth_user_id" in client.session
+    assert (
+        ProvedorLDAPIfes().autenticar(login="ana", senha="x").categoria
+        == CategoriaLDAP.CONFIGURACAO_RECUSADA
+    )
+
+
+def test_retorno_da_106_e_recusado_no_modo_de_credenciais_sem_consumir_o_estado(client):
+    """Revisão do #601: o `state` do formulário LDAP chegava a um `concluir` inexistente (500)."""
+    _, state = _estado(client)
+
+    resposta = client.get(reverse("interface:retorno-institucional"), {"state": state})
+
+    assert resposta.status_code == 403
+    assert client.session[identidade.CHAVE_ESTADO_INSTITUCIONAL]["estado"] == state
+    assert ProvedorLDAPControlado.chamadas == []
+
+
 def test_remover_o_metodo_em_execucao_encerra_sessao_institucional(client, settings):
     _, state = _estado(client)
     autenticada = IdentidadeAutenticada("ifes-ad", "opaco-removido", "Ana", "ana@example.test")

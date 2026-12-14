@@ -5,13 +5,34 @@ produção com variáveis de ambiente controladas e verifica que a falta ou o va
 cada uma impede o processo de iniciar, nomeando a variável a corrigir.
 """
 
+import atexit
 import importlib
 import os
 import pathlib
+import sys
+import tempfile
 from unittest import mock
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
+
+
+def _segredo_somente_leitura():
+    """O segredo sintético do boot, fora da árvore e sem escrita para ninguém.
+
+    Desde a revisão do #601 o boot aplica as regras de arquivo do provedor, que recusam segredo
+    gravável. Este arquivo apontava para o próprio teste, que no contêiner montado do Docker Desktop
+    aparece como 0777 e gravável — o ambiente mínimo deixaria de subir por razão do host.
+    """
+    descritor, caminho = tempfile.mkstemp(prefix="segredo-ldap-sintetico-")
+    with os.fdopen(descritor, "w") as arquivo:
+        arquivo.write("segredo-sintetico")
+    os.chmod(caminho, 0o400)
+    atexit.register(lambda: os.path.exists(caminho) and os.remove(caminho))
+    return caminho
+
+
+SEGREDO_SINTETICO = _segredo_somente_leitura()
 
 CHAVE_VALIDA = "8f2a-Kq7!zR3wLpX9nB6vT1yU4sE0mHdC5gJiOaZrQ2fW.tYuNbVcXlPkMjHgFdSa"
 AMBIENTE_MINIMO = {
@@ -48,7 +69,7 @@ AMBIENTE_MINIMO = {
     "LDAP_IFES_ATRIBUTO_NOME": "displayName",
     "LDAP_IFES_ATRIBUTO_EMAIL": "mail",
     "LDAP_IFES_BIND_DN": "cn=servico,dc=example,dc=test",
-    "LDAP_IFES_BIND_SENHA_ARQUIVO": str(pathlib.Path(__file__).resolve()),
+    "LDAP_IFES_BIND_SENHA_ARQUIVO": SEGREDO_SINTETICO,
     "LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS": "3",
     "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS": "3",
     "LDAP_IFES_LIMITE_LOGIN": "5",
@@ -216,6 +237,11 @@ def test_os_cenarios_de_treinamento_vem_desligados_por_padrao():
         ({"LDAP_IFES_LIMITE_LOGIN": "0"}, "LDAP_IFES_LIMITE_LOGIN"),
         ({"LDAP_IFES_LIMITE_ORIGEM": "5"}, "LDAP_IFES_LIMITE_ORIGEM"),
         ({"LDAP_IFES_JANELA_SEGUNDOS": "0"}, "LDAP_IFES_JANELA_SEGUNDOS"),
+        # Revisão do #601: o que o provedor recusaria em toda entrada não sobe mais em silêncio.
+        ({"LDAP_IFES_URIS": "ldaps://ldap.example.test/dc=example"}, "LDAP_IFES_URIS"),
+        ({"LDAP_IFES_URIS": "ldaps://ldap.example.test:porta"}, "LDAP_IFES_URIS"),
+        ({"LDAP_IFES_ATRIBUTO_NOME": "display name"}, "LDAP_IFES_ATRIBUTO_NOME"),
+        ({"LDAP_IFES_ATRIBUTO_EMAIL": "mail;binary"}, "LDAP_IFES_ATRIBUTO_EMAIL"),
         # O assistente (071): em produção, só com o serviço local, e com o tempo-limite abaixo do
         # servidor de aplicação (`FR-1503`, `FR-1500`) — **desde a 170, com o piloto desligado**:
         # basta o serviço declarado, porque a decisão de ligar está na interface (FR-7505).
@@ -240,6 +266,26 @@ def test_configuracao_insegura_impede_a_inicializacao(alteracoes, variavel):
     with pytest.raises(ImproperlyConfigured) as recusa:
         _carregar(**alteracoes)
     assert variavel in str(recusa.value)
+
+
+def test_sem_python_ldap_producao_nao_sobe():
+    """Revisão do #601: `find_spec` provava só o adaptador, e a biblioteca podia faltar."""
+    with (
+        mock.patch.dict(sys.modules, {"ldap": None}),
+        pytest.raises(ImproperlyConfigured) as recusa,
+    ):
+        _carregar()
+    assert "python-ldap" in str(recusa.value)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a permissão de escrita por bits é de POSIX")
+def test_segredo_gravavel_impede_a_inicializacao(tmp_path):
+    gravavel = tmp_path / "segredo-gravavel"
+    gravavel.write_text("segredo-sintetico")
+    gravavel.chmod(0o666)
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(LDAP_IFES_BIND_SENHA_ARQUIVO=str(gravavel))
+    assert "LDAP_IFES_BIND_SENHA_ARQUIVO" in str(recusa.value)
 
 
 # A entrada institucional da gestão (106, `FR-3026`, `FR-3027`). Sem provedor, produção sobe e a
