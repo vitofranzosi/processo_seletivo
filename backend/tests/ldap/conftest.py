@@ -25,14 +25,21 @@ def _porta_livre():
         return servidor.getsockname()[1]
 
 
-def _esperar_porta(porta):
+def _esperar_porta(porta, processo, registro):
     limite = time.monotonic() + 5
     while time.monotonic() < limite:
         with socket.socket() as cliente:
             if cliente.connect_ex(("127.0.0.1", porta)) == 0:
                 return
+        if processo.poll() is not None:
+            break
         time.sleep(0.05)
-    raise RuntimeError("slapd sintético não abriu a porta esperada")
+    # O motivo vem do próprio slapd: sem ele, a falha no CI não distingue perfil de segurança,
+    # configuração recusada e porta ocupada. O servidor é sintético, e o registro não tem segredo.
+    raise RuntimeError(
+        f"slapd sintético não abriu a porta esperada (código {processo.poll()}): "
+        f"{registro.read_text(encoding='utf-8', errors='replace')[-2000:]}"
+    )
 
 
 @pytest.fixture(scope="session")
@@ -170,6 +177,8 @@ userPassword: senha-dois
         capture_output=True,
     )
     porta_ldap, porta_ldaps = _porta_livre(), _porta_livre()
+    registro = raiz / "slapd.log"
+    saida = registro.open("w", encoding="utf-8")
     processo = subprocess.Popen(
         [
             "slapd",
@@ -177,15 +186,17 @@ userPassword: senha-dois
             str(configuracao),
             "-h",
             f"ldap://127.0.0.1:{porta_ldap} ldaps://127.0.0.1:{porta_ldaps}",
+            # `-d 32768` (o nível "none") mantém o slapd em primeiro plano e escreve só as
+            # mensagens sem categoria, as das falhas que impedem a subida.
             "-d",
-            "0",
+            "32768",
         ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=saida,
+        stderr=subprocess.STDOUT,
     )
     try:
-        _esperar_porta(porta_ldap)
-        _esperar_porta(porta_ldaps)
+        _esperar_porta(porta_ldap, processo, registro)
+        _esperar_porta(porta_ldaps, processo, registro)
         yield ServidorLDAP(
             ldap_uri=f"ldap://127.0.0.1:{porta_ldap}",
             ldaps_uri=f"ldaps://127.0.0.1:{porta_ldaps}",
@@ -206,3 +217,4 @@ userPassword: senha-dois
             # teardown. SIGKILL já tornou o processo incapaz de atender; este prazo maior serve
             # apenas para o pai ser escalonado e colher o filho, não prolonga o servidor LDAP.
             processo.wait(timeout=30)
+        saida.close()
