@@ -20,7 +20,7 @@ que nenhum Edital lido responde.
 import uuid
 
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.inscricoes.models import Inscricao
@@ -435,6 +435,48 @@ class ComunicacaoEmitida(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("ComunicacaoEmitida é append-only")
+
+
+class RegistroDeChamadaExterna(models.Model):
+    """A chamada feita fora do sistema antes da `184`, levada a ele depois (184, FR-8624).
+
+    **Três instantes, e não um.** A convocação guarda o registro (`criado_em`); a comunicação guarda
+    de onde o prazo corre (`enviado_em`, aqui igual à data do ato original); este registro guarda a
+    data do ato ou da publicação original e o documento que a prova. Gravar tudo com o instante do
+    registro faria o prazo de uma chamada de dois meses atrás correr a partir de hoje — e o desfecho
+    de não atendimento seria recusado como prematuro.
+
+    **O documento é referência, e não arquivo** — onde se publicou, o número, o endereço. O
+    documento vive onde sempre viveu, como o do atestado de fato externo.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    convocacao = models.OneToOneField(
+        Convocacao, on_delete=models.PROTECT, related_name="registro_externo"
+    )
+    ato_em = models.DateTimeField()
+    documento = models.TextField()
+    registrado_por = models.CharField(max_length=255)
+    registrado_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~Q(documento=""), name="ck_externa_com_documento"),
+            models.CheckConstraint(
+                condition=Q(ato_em__lte=F("registrado_em")), name="ck_externa_ato_antes_do_registro"
+            ),
+        ]
+
+    def __str__(self):
+        return f"chamada externa de {self.ato_em:%d/%m/%Y} — convocação {self.convocacao_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("RegistroDeChamadaExterna é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("RegistroDeChamadaExterna é append-only")
 
 
 # -------------------------------------------------------------------------------------------------

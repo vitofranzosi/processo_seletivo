@@ -1,0 +1,985 @@
+{
+  "contrato": "gps.edital.configuracao/1",
+  "produzido_por": {
+    "ferramenta": "skill-experimental-0.1 (executor: assistente de IA)",
+    "versao": "0.2"
+  },
+  "fonte": {
+    "arquivo": "e173.pdf",
+    "paginas": 18,
+    "sha256": "3624c707cb1e357d77e309ebe27eccfe4b4bf3fed32762a93bdd3177271d4232",
+    "observacao": "CORREÇÃO HUMANA SIMULADA: ev-02 início 2026-12-31 → 2025-12-31 (erro de ano da fonte). Único campo alterado sobre extraido-v02.json."
+  },
+  "identificacao": {
+    "numero": "173",
+    "ano": 2025,
+    "titulo": "Seleção de cadastro de reserva de Designer Educacional (DE) para atuação no curso de Pós-graduação Lato Sensu em Rochas Ornamentais do Programa Universidade Aberta Capixaba (UnAC - Ifes)",
+    "origem": {
+      "pagina": 1,
+      "trecho": "EDITAL Nº 173/2025 – SELEÇÃO DE CADASTRO DE RESERVA DE DESIGNER EDUCACIONAL (DE) PARA ATUAÇÃO NO CURSO DE PÓS-GRADUAÇÃO LATO SENSU EM ROCHAS ORNAMENTAIS DO PROGRAMA UNIVERSIDADE ABERTA CAPIXABA (UNAC - IFES)"
+    }
+  },
+  "limite_de_inscricoes_por_candidato": {
+    "estado": "ausente"
+  },
+  "perfis": [
+    {
+      "ref": "designer-educacional",
+      "nome": "Designer Educacional",
+      "descricao": "Designer Educacional (DE) para atuar no curso de Pós-graduação Lato Sensu em Rochas Ornamentais do Programa Universidade Aberta Capixaba (UnAC-Ifes), em caráter temporário e na condição de bolsista da Fapes.",
+      "vagas_imediatas": 0,
+      "cadastro_de_reserva": {
+        "tipo": "ilimitado",
+        "origem": {
+          "pagina": 12,
+          "item": "Anexo III",
+          "trecho": "Designer Educacional | Cadastro de Reserva"
+        }
+      },
+      "requisitos": [
+        "3.1 Ter habilidade para utilizar computadores com sistema operacional Windows ou Linux e Internet, além de possuir computador com acesso à Internet banda larga.",
+        "3.2 Ter conhecimento para utilização do Ambiente Virtual de Aprendizagem Moodle e para participar de webconferências.",
+        "3.4 Ser brasileiro nato ou naturalizado, ou estrangeiro naturalizado.",
+        "3.5 Estar quite com as obrigações eleitorais.",
+        "3.6 Residir obrigatoriamente no estado do Espírito Santo.",
+        "3.7 Ao candidato com deficiência, enquadrar-se, comprovadamente, na previsão do Decreto Federal nº 3.298, de 20 de dezembro de 1999, com as alterações do Decreto nº 5.296, de 2 de dezembro de 2004, e § 1º do Art. 1º da Lei nº 12.764, de 27 de dezembro de 2012.",
+        "3.8.1 a) (requisito mínimo para contratação do bolsista) ter sido aprovado em processo seletivo realizado pelo órgão demandante e/ou instituição executora do projeto.",
+        "3.8.1 b) (requisito mínimo para contratação do bolsista) possuir cadastro no Sistema de Informação e Gestão da Fapes.",
+        "3.8.1 c) (requisito mínimo para contratação do bolsista) residir no estado do Espírito Santo.",
+        "3.8.1 d) (requisito mínimo para contratação do bolsista) ser brasileiro ou estrangeiro com visto permanente.",
+        "3.8.1 e) (requisito mínimo para contratação do bolsista) possuir currículo cadastrado na Plataforma Lattes.",
+        "3.8.1 f) (requisito mínimo para contratação do bolsista) estar adimplente junto à Fapes e às Fazendas Federal, Estadual e Municipal, bem como à Justiça Trabalhista.",
+        "3.8.2 a) (bolsa B-UnAC-V) ter curso de graduação concluído em área correlata às atividades a serem desenvolvidas no Programa UnAC.",
+        "3.8.2 b) (bolsa B-UnAC-V) Possuir experiência mínima de 1 (um) ano em docência.",
+        "Anexo III: Graduação em qualquer área com curso complementar na área de Design Educacional / Instrucional ou pelo menos 6 meses de experiência como Designer Educacional / Instrucional.",
+        "Anexo III: Com experiência mínima comprovada de 1 (um) ano como Professor em cursos ofertados na modalidade a distância com utilização do Ambiente Virtual Moodle.",
+        "Anexo III: Com curso de Moodle para professores/educadores de no mínimo 60 horas."
+      ],
+      "atribuicoes": "O designer educacional de curso possui as seguintes atribuições: a) auxiliar e acompanhar os professores nos processos de formulação das disciplinas e no design educacional de suas salas virtuais; b) elaborar mapa de atividades em conjunto com o professor formador, aplicando metodologias e estratégias de ensino para elaboração de conteúdos e atividades para os alunos; c) estruturar a edição das salas do AVA, considerando aspectos tecnológicos e acessíveis, em parceria com o professor de atendimento educacional especializado, o tradutor/intérprete de libras e o audiodescritor; d) editar disciplina no Moodle, quando houver necessidade, para aplicação de padrões da sala virtual ou configurações avançadas em atividades ou recursos; e) gerir a equipe multidisciplinar responsável pela produção de materiais didáticos e de divulgação do curso e das disciplinas; f) organizar, distribuir e acompanhar as demandas, compartilhadas em Drive; g) auxiliar o professor formador na produção dos objetos de aprendizagem; h) validar a sala da disciplina no AVA com professor formador, bem como fazer a verificação final da funcionalidade dos recursos e atividades antes da inserção dos discentes no AVA; i) participar de reuniões com a coordenadoria de designer educacional da UnAc; j) pesquisar novas tecnologias, softwares e recursos educacionais que possam ser usados nas disciplinas; k) participar de grupos de estudos e/ou pesquisa sobre a modalidade EaD e Design educacional; l) buscar soluções, junto à TI/Cefor, para problemas técnicos no Moodle, quando existirem; m) organizar manuais, guias de orientação e tutoriais para professores, discentes, equipe técnica para a construção, criação e funcionamento das disciplinas; n) construir FAQ, enquetes e questionários para levantamento de dados, se necessário; e o) executar outras tarefas compatíveis com as exigências do exercício da função.",
+      "carga_horaria": "Até 20 (vinte) horas semanais (distribuídas de segunda a sexta-feira, de acordo com agenda a ser definida)",
+      "remuneracao": "Bolsa B-UnAC-V no valor de R$ 1.980,00 mensais",
+      "modalidades": [
+        {
+          "ref": "de-pcd",
+          "codigo": "PcD",
+          "nome": "Pessoas com Deficiência",
+          "regra_normativa": {
+            "fundamento": "Artigo 37, Inciso VIII, da Constituição Federal; Decreto 3.298/99; Lei 8.112/90",
+            "percentual": {
+              "estado": "incerto",
+              "motivo": "O edital dá uma faixa, e não um percentual: 5% a 20% dos convocados (mínimo 5%, máximo 20%).",
+              "evidencias": [
+                {
+                  "pagina": 2,
+                  "item": "4.3",
+                  "trecho": "atenderá o Artigo 37, Inciso VIII, da Constituição Federal, Decreto 3.298/99 e Lei 8.112/90, 5% a 20% dos convocados para cada curso/área (Professor Mediador) para Pessoas com Deficiência (PcD)"
+                },
+                {
+                  "pagina": 5,
+                  "item": "9.4",
+                  "trecho": "nos percentuais mínimos de 5% (cinco por cento) e máximo de 20% (vinte por cento) (PcD)"
+                }
+              ]
+            }
+          },
+          "origem": {
+            "pagina": 2,
+            "item": "4.4",
+            "trecho": "qual modalidade de vaga deseja concorrer: Ampla Concorrência (AC), Pretos, Pardos, Indígenas e Quilombolas (PPIQ) ou Pessoas com Deficiência (PcD)."
+          }
+        },
+        {
+          "ref": "de-ppiq",
+          "codigo": "PPIQ",
+          "nome": "Pretos, Pardos, Indígenas e Quilombolas",
+          "regra_normativa": {
+            "fundamento": "Lei 15.142/2025 e Decreto 12.536/2025",
+            "percentual": "30"
+          },
+          "origem": {
+            "pagina": 5,
+            "item": "9.4",
+            "trecho": "Lei 15.142/25 e Decreto 12.536/25 (PPIQ), nos percentuais mínimos de 5% (cinco por cento) e máximo de 20% (vinte por cento) (PcD) e mínimo de 30% (trinta por cento) (PPIQ)"
+          }
+        }
+      ],
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo III",
+        "trecho": "Designer Educacional | Cadastro de Reserva | B-UnAC-V (graduação, com experiência mínima de 1 ano em docência): R$ 1.980,00"
+      }
+    }
+  ],
+  "cronograma": [
+    {
+      "ref": "ev-01",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação do Edital",
+      "inicio": {
+        "data": "2025-12-31",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "1 Publicação do Edital 31/12/2025"
+      }
+    },
+    {
+      "ref": "ev-02",
+      "tipo": "INSCRICAO",
+      "descricao": "Inscrição com envio de documentos",
+      "inicio": {
+        "data": "2025-12-31",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-01-13",
+        "hora": "23:59"
+      },
+      "periodo_de_inscricao": true,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "2 Inscrição com envio de documentos 31/12/2026 a 13/01/2026"
+      }
+    },
+    {
+      "ref": "ev-03",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação da situação de inscrição",
+      "inicio": {
+        "data": "2026-01-14",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "3 Publicação da situação de inscrição 14/01/2026"
+      }
+    },
+    {
+      "ref": "ev-04",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado Preliminar da análise da documentação e da Prova de Títulos",
+      "inicio": {
+        "data": "2026-01-19",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "4 Resultado Preliminar da análise da documentação e da Prova de Títulos 19/01/2026"
+      }
+    },
+    {
+      "ref": "ev-05",
+      "tipo": "RECURSO",
+      "descricao": "Período de envio de recursos contra o resultado preliminar da análise da documentação e da Prova de Títulos",
+      "inicio": {
+        "data": "2026-01-19",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-01-20",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "5 Período de envio de recursos contra o resultado preliminar da análise da documentação e da Prova de Títulos 19/01/2026 a 20/01/2026"
+      }
+    },
+    {
+      "ref": "ev-06",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado dos Recursos contra o resultado preliminar da análise da documentação e da Prova de Títulos",
+      "inicio": {
+        "data": "2026-01-22",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "6 Resultado dos Recursos contra o resultado preliminar da análise da documentação e da Prova de Títulos 22/01/2026"
+      }
+    },
+    {
+      "ref": "ev-07",
+      "tipo": "PUBLICACAO",
+      "descricao": "Convocação para entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD",
+      "inicio": {
+        "data": "2026-01-28",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "7 Convocação para entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD 28/01/2026"
+      }
+    },
+    {
+      "ref": "ev-08",
+      "tipo": "AVALIACAO",
+      "descricao": "Período de entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD",
+      "inicio": {
+        "data": "2026-02-02",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-02-03",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "8 Período de entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD 02/02/2026 a 03/02/2026"
+      }
+    },
+    {
+      "ref": "ev-09",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD",
+      "inicio": {
+        "data": "2026-02-04",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "9 Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD 04/02/2026"
+      }
+    },
+    {
+      "ref": "ev-10",
+      "tipo": "RECURSO",
+      "descricao": "Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD",
+      "inicio": {
+        "data": "2026-02-04",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-02-05",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "10 Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD 04/02/2026 a 05/02/2026"
+      }
+    },
+    {
+      "ref": "ev-11",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD",
+      "inicio": {
+        "data": "2026-02-06",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "11 Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPIQ e PcD 06/02/2026"
+      }
+    },
+    {
+      "ref": "ev-12",
+      "tipo": "RESULTADO",
+      "descricao": "Resultado Final",
+      "inicio": {
+        "data": "2026-02-06",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II",
+        "trecho": "12 Resultado Final 06/02/2026"
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "ref": "et-titulos",
+      "nome": "Prova de Títulos",
+      "ordem": 1,
+      "forma": "pontuada",
+      "nota_maxima": "100",
+      "criterios": [
+        {
+          "ref": "cr-exp-de",
+          "nome": "Experiência como Designer Educacional / Instrucional",
+          "pontuacao_maxima": "30",
+          "pontos_por_unidade": "5",
+          "unidade": "semestre",
+          "documento": "doc-pontuacao",
+          "origem": {
+            "pagina": 13,
+            "item": "Anexo IV",
+            "trecho": "Experiência como Designer Educacional / Instrucional | 30 pontos (5 a cada semestre)"
+          }
+        },
+        {
+          "ref": "cr-doutorado",
+          "nome": "Pós-Graduação Stricto Sensu (Doutorado) na área de Design Educacional / Instrucional ou de informática",
+          "pontuacao_maxima": "25",
+          "documento": "doc-pontuacao",
+          "origem": {
+            "pagina": 13,
+            "item": "Anexo IV",
+            "trecho": "Pós-Graduação Stricto Sensu (Doutorado) na área de Design Educacional / Instrucional ou de informática | 25 pontos"
+          }
+        },
+        {
+          "ref": "cr-mestrado",
+          "nome": "Pós-Graduação Stricto Sensu (Mestrado) na área Design Educacional / Instrucional ou de informática",
+          "pontuacao_maxima": "20",
+          "documento": "doc-pontuacao",
+          "origem": {
+            "pagina": 13,
+            "item": "Anexo IV",
+            "trecho": "Pós-Graduação Stricto Sensu (Mestrado) na área Design Educacional / Instrucional ou de informática | 20 pontos"
+          }
+        },
+        {
+          "ref": "cr-especializacao",
+          "nome": "Pós-Graduação Lato Sensu (Especialização) na área Design Educacional / Instrucional ou de informática",
+          "pontuacao_maxima": "15",
+          "documento": "doc-pontuacao",
+          "origem": {
+            "pagina": 13,
+            "item": "Anexo IV",
+            "trecho": "Pós-Graduação Lato Sensu (Especialização) na área Design Educacional / Instrucional ou de informática | 15 pontos"
+          }
+        },
+        {
+          "ref": "cr-aperfeicoamento",
+          "nome": "Pós-Graduação Aperfeiçoamento na área Design Educacional / Instrucional ou de informática",
+          "pontuacao_maxima": "10",
+          "documento": "doc-pontuacao",
+          "origem": {
+            "pagina": 13,
+            "item": "Anexo IV",
+            "trecho": "Pós-Graduação Aperfeiçoamento na área Design Educacional / Instrucional ou de informática | 10 pontos"
+          }
+        }
+      ],
+      "origem": {
+        "pagina": 5,
+        "item": "6.1",
+        "trecho": "O processo seletivo se dará por meio de Prova de Títulos e análise documental, o candidato deverá verificar o ANEXO IV – FICHA DE AVALIAÇÃO e anexar a documentação comprobatória."
+      },
+      "eliminatoria": {
+        "estado": "ausente"
+      },
+      "classificatoria": {
+        "estado": "ausente"
+      }
+    },
+    {
+      "ref": "et-documental",
+      "nome": "Análise documental",
+      "ordem": 2,
+      "origem": {
+        "pagina": 5,
+        "item": "6.1",
+        "trecho": "O processo seletivo se dará por meio de Prova de Títulos e análise documental"
+      },
+      "forma": {
+        "estado": "ausente"
+      },
+      "eliminatoria": {
+        "estado": "ausente"
+      },
+      "classificatoria": {
+        "estado": "ausente"
+      }
+    }
+  ],
+  "documentos": [
+    {
+      "ref": "doc-diploma",
+      "nome": "Diploma de Graduação ou Declaração de Conclusão da Graduação acompanhada do histórico final",
+      "instrucoes": "Frente e verso, completo, legível e sem rasuras, emitidos por Instituição reconhecida pelo MEC.",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 a)",
+        "trecho": "a) Diploma de Graduação (frente e verso, completo, legível e sem rasuras) ou Declaração de Conclusão da Graduação acompanhada do histórico final, emitidos por Instituição reconhecida pelo MEC;"
+      }
+    },
+    {
+      "ref": "doc-identidade",
+      "nome": "Documento de Identificação (frente e verso)",
+      "instrucoes": "Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; bem como as carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso;",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 b)",
+        "trecho": "b) Documento de Identificação (frente e verso). Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho"
+      }
+    },
+    {
+      "ref": "doc-cpf",
+      "nome": "Cadastro de Pessoas Físicas – CPF ou documento em que conste o número",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 c)",
+        "trecho": "c) Cadastro de Pessoas Físicas – CPF ou documento em que conste o número;"
+      }
+    },
+    {
+      "ref": "doc-eleitoral",
+      "nome": "Comprovante da última votação ou Certidão de Quitação Eleitoral",
+      "instrucoes": "Comprovante da última votação (eleições de 2024 - 1º e 2º turno, se houver) ou Certidão de Quitação Eleitoral atualizada, retirada no site do Tribunal Superior Eleitoral (www.tse.jus.br).",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 d)",
+        "trecho": "d) Comprovante da última votação (eleições de 2024 - 1º e 2º turno, se houver) ou Certidão de Quitação Eleitoral atualizada"
+      }
+    },
+    {
+      "ref": "doc-militar",
+      "nome": "Certidão de alistamento militar ou Certificado de Reservista, Dispensa ou Isenção",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "condicao": "Certidão de alistamento militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 e)",
+        "trecho": "e) Certidão de alistamento militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos;"
+      }
+    },
+    {
+      "ref": "doc-requisitos-perfil",
+      "nome": "Documentação exigida para o perfil (coluna Requisitos do Anexo III)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "perfil": "designer-educacional",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 f)",
+        "trecho": "f) Documentação exigida para o perfil escolhido e conforme apresentado na coluna requisitos no ANEXO III – QUADRO DE REQUISITOS DE PERFIL;"
+      }
+    },
+    {
+      "ref": "doc-experiencia",
+      "nome": "Documento comprobatório de experiência",
+      "instrucoes": "Serão aceitos como documentos comprobatórios de experiência: página de rosto, identificação e contrato de trabalho da Carteira de Trabalho e Previdência Social (CTPS), que comprovem a experiência, OU; Documento expedido pelo Poder Público Federal, Estadual ou Municipal, conforme o âmbito da prestação da atividade, em papel timbrado, com carimbo do órgão expedidor, datado e assinado pelo Departamento de Pessoal/Recursos Humanos da Secretaria de Administração ou Unidades Regionais da Secretaria de Estado do Espírito Santo, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada, OU; Declaração expedida pelo Diretor da escola onde atuou, contendo carimbo da unidade de ensino e número da autorização do diretor, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada. Observação: É vedada a contagem cumulativa de tempo de serviço prestado, concomitantemente, em mais de um cargo, emprego ou função nos três níveis de poder, nas autarquias, nas fundações públicas, nas sociedades de economia mista e nas empresas públicas e privadas. Experiência de tutoria não será aceita como comprovante de docência.",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "perfil": "designer-educacional",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 g)",
+        "trecho": "g) Documento comprobatório de experiência, exigidos conforme perfil no ANEXO III - QUADRO DE REQUISITOS DE PERFIL: Designer Educacional:"
+      }
+    },
+    {
+      "ref": "doc-pontuacao",
+      "nome": "Anexo IV – Ficha de Avaliação preenchida e documentação comprobatória da pontuação",
+      "instrucoes": "Preencher a coluna “EXPECTATIVA DE PONTUAÇÃO PELO CANDIDATO” com os respectivos pontos e enviar toda a documentação que comprova a expectativa de pontuação, no mesmo arquivo único dos documentos exigidos no item 5.5. Não será atribuída pontuação que exceda à informada pelo candidato.",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5.3 h)",
+        "trecho": "h) Os candidatos devem preencher o ANEXO IV – FICHA DE AVALIAÇÃO, a coluna “EXPECTATIVA DE PONTUAÇÃO PELO CANDIDATO” com os respectivos pontos. O candidato deverá enviar toda a documentação (no mesmo arquivo único dos documentos exigidos no item 5.5) que comprova"
+      }
+    },
+    {
+      "ref": "doc-residencia",
+      "nome": "Comprovante de residência no estado do Espírito Santo",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 i)",
+        "trecho": "i) Comprovante de residência no estado do Espírito Santo;"
+      }
+    },
+    {
+      "ref": "doc-requerimento",
+      "nome": "Anexo V – Requerimento de Inscrição",
+      "instrucoes": "Devidamente preenchido e assinado.",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 j)",
+        "trecho": "j) Para todos os candidatos ANEXO V – REQUERIMENTO DE INSCRIÇÃO devidamente preenchido e assinado."
+      }
+    },
+    {
+      "ref": "doc-autodeclaracao",
+      "nome": "Autodeclaração Étnico-racial (Anexo VI)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "codigo_da_modalidade": "PPIQ",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 k) I",
+        "trecho": "k) Para Candidatos às vagas reservadas para Pretos, Pardos, Indígenas ou Quilombolas, além dos documentos citados nas alíneas “a” até “l”, deverão enviar: I) Autodeclaração Étnico-racial (ANEXO VI);"
+      }
+    },
+    {
+      "ref": "doc-pertencimento-indigena",
+      "nome": "Declaração de pertencimento étnico da comunidade indígena (Anexo VII)",
+      "instrucoes": "Assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas; deverá conter contatos/endereços para possíveis verificações.",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "codigo_da_modalidade": "PPIQ",
+      "condicao": "Apenas para candidato autodeclarado indígena",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 k) II",
+        "trecho": "II) Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas que deverá conter contatos/endereços para possíveis verificações (ANEXO VII); (Apenas para candidato autodeclarado indígena);"
+      }
+    },
+    {
+      "ref": "doc-pertencimento-quilombola",
+      "nome": "Declaração de Pertencimento Quilombola (Anexo VIII)",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "codigo_da_modalidade": "PPIQ",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 k) III",
+        "trecho": "III) Declaração de Pertencimento Quilombola (ANEXO VIII)."
+      }
+    },
+    {
+      "ref": "doc-laudo-pcd",
+      "nome": "Laudo Médico de Especialista",
+      "instrucoes": "Laudo Médico de Especialista, que ateste a espécie e o grau ou nível de deficiência, com expressa referência ao código correspondente da Classificação Internacional de Doença – CID (Lei nº 7.853/89 regulamentada pelo Decreto nº 3.298, de 20 de dezembro de 1999) - O laudo deverá conter a descrição da espécie e do grau ou nível da deficiência do candidato, com expressa referência ao comprometimento/dificuldades no desenvolvimento de funções e nas atividades diárias, com o código correspondente da Classificação Internacional de Doença (CID), bem como sua provável causa, emitido nos últimos 12 (doze) meses (que antecedem o presente processo seletivo). Deve ainda conter nome legível, carimbo, assinatura, especialização e CRM ou RMS atualizado do médico especialista que forneceu o laudo",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "codigo_da_modalidade": "PcD",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 l)",
+        "trecho": "l) Para Candidatos às vagas reservadas para Pessoas com Deficiência, além dos documentos citados nas alíneas “a” até “l”, deverão enviar: Laudo Médico de Especialista, que ateste a espécie e o grau ou nível de deficiência"
+      }
+    },
+    {
+      "ref": "doc-anuencia",
+      "nome": "Anexo IX – Declaração de Anuência da Chefia Imediata",
+      "instrucoes": "Devidamente preenchido e assinado pela chefia imediata indicando a ciência da participação do candidato no processo seletivo.",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "condicao": "Para Candidatos que são servidores efetivos do Ifes",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 m)",
+        "trecho": "m) Para Candidatos que são servidores efetivos do Ifes, além dos documentos citados acima, deverão enviar: I) ANEXO IX - DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA, devidamente preenchido e assinado pela chefia imediata"
+      }
+    }
+  ],
+  "secoes": [
+    {
+      "chave": "apresentacao",
+      "texto": "A Diretora do Centro de Referência em Formação e em Educação a Distância (Cefor - Ifes), no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, em parceria com o Governo do Espírito Santo, faz saber, pelo presente edital, as normas do processo de seleção de cadastro de reserva de Designer Educacional (DE) para atuar no curso de Pós-graduação Lato Sensu em Rochas Ornamentais do Programa Universidade Aberta Capixaba (UnAC-Ifes), do Sistema UniversidadES.",
+      "origem": {
+        "pagina": 1,
+        "trecho": "faz saber, pelo presente edital, as normas do processo de seleção de cadastro de reserva de Designer Educacional (DE)"
+      }
+    },
+    {
+      "chave": "disposicoes-preliminares",
+      "texto": "1.1 O presente Edital rege o processo de seleção de cadastro de reserva de Designer Educacional para atuar no curso de Pós-graduação Lato Sensu em Rochas Ornamentais do Programa Universidade Aberta Capixaba (UnAC-Ifes), do Sistema UniversidadES, em caráter temporário e na condição de bolsista da Fundação de Amparo à Pesquisa e Inovação do Espírito Santo (Fapes). 1.2 A atuação como bolsista não originará qualquer vínculo empregatício com o Ifes, sendo o regulamento para concessão de bolsas definido pela Resolução CCAF Nº 349, de 06 de dezembro de 2024 do Conselho Científico-Administrativo da Fundação de Amparo à Pesquisa e Inovação do Espírito Santo (Fapes). Para acessar a resolução, basta clicar no link abaixo: https://fapes.es.gov.br/Media/fapes/Resolu/ Resolu%C3%A7%C3%A3o_CCAF_n%C2%BA_349.2024_- _Programa_Universidade_Aberta_Capixaba_(UnAC).pdf 1.3 A participação de servidor público do Ifes como candidato no presente edital não implicará na redução da carga horária e/ou das atividades normalmente desempenhadas em seu campus de atuação. Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO IX - DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital.",
+      "origem": {
+        "pagina": 1,
+        "item": "1",
+        "trecho": "1.1 O presente Edital rege o processo de seleção de cadastro de reserva de Designer Educacional"
+      }
+    },
+    {
+      "chave": "requisitos-gerais",
+      "texto": "3.1 Ter habilidade para utilizar computadores com sistema operacional Windows ou Linux e Internet, além de possuir computador com acesso à Internet banda larga. 3.2 Ter conhecimento para utilização do Ambiente Virtual de Aprendizagem Moodle e para participar de webconferências. 3.3 Possuir a formação exigida para o perfil, conforme apresentado na coluna Requisito do ANEXO III – QUADRO DE REQUISITOS DE PERFIL. 3.4 Ser brasileiro nato ou naturalizado, ou estrangeiro naturalizado. 3.5 Estar quite com as obrigações eleitorais. 3.6 Para se candidatar às vagas deste Edital é necessário residir obrigatoriamente no estado do Espírito Santo. 3.7 Ao candidato com deficiência, enquadrar-se, comprovadamente, na previsão do Decreto Federal nº 3.298, de 20 de dezembro de 1999, com as alterações do Decreto nº 5.296, de 2 de dezembro de 2004, e § 1º do Art. 1º da Lei nº 12.764, de 27 de dezembro de 2012 (Política Nacional de Proteção dos Direitos da Pessoa com Transtorno do Espectro Autista). 3.8 Atender aos requisitos definidos pela Resolução CCAF Nº 349, de 06 de dezembro de 2024 do Conselho Científico-Administrativo da Fundação de Amparo à Pesquisa e Inovação do Espírito Santo (Fapes). 3.8.1 Requisitos mínimos para contratação do bolsista: a) ter sido aprovado em processo seletivo realizado pelo órgão demandante e/ou instituição executora do projeto, respeitando os princípios de publicidade, competitividade, transparência e impessoalidade, excetuando-se àqueles citados no Art. 6º cujas indicações são de responsabilidade da Instituição Demandante; b) possuir cadastro no Sistema de Informação e Gestão da Fapes; c) residir no estado do Espírito Santo; d) ser brasileiro ou estrangeiro com visto permanente; e) possuir currículo cadastrado na Plataforma Lattes; f) estar adimplente junto à Fapes e às Fazendas Federal, Estadual e Municipal, bem como à Justiça Trabalhista. 3.8.2 Requisitos específicos para contratação do bolsista, conforme o tipo de bolsa - Designer Educacional - bolsa B-UnAC-V: a) ter curso de graduação concluído em área correlata às atividades a serem desenvolvidas no Programa UnAC; b) Possuir experiência mínima de 1 (um) ano em docência.",
+      "origem": {
+        "pagina": 1,
+        "item": "3",
+        "trecho": "3.1 Ter habilidade para utilizar computadores com sistema operacional Windows ou Linux e Internet"
+      }
+    },
+    {
+      "chave": "inscricao",
+      "texto": "5.1 Somente serão admitidas inscrições pela internet via formulário eletrônico pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma (ANEXO II). 5.2 Somente serão admitidas inscrições via Internet, solicitadas no período previsto no Cronograma (ANEXO II), até as 23h59 do horário de Brasília. Após esse período, o sistema, automaticamente, não aceitará novas inscrições. 5.3 Em hipótese alguma será aceita inscrição via Correios ou qualquer outra forma de entrega que seja diferente da descrita no item 5.1 disponibilizado para este fim no presente edital. 5.4 Após realizar o preenchimento dos dados solicitados no formulário eletrônico e anexar os documentos exigidos no item 5.5, o candidato deverá clicar no botão, localizado no final do formulário, para efetivar sua inscrição. 5.5 Todos os documentos solicitados no item 5.5.3 devem estar em um único arquivo (pdf.), com tamanho máximo de 10 (dez) Megabytes, em quantidade máxima de 50 (cinquenta) páginas no total, que DEVERÁ ser anexado no campo indicado no formulário de inscrição. 5.5.1 A documentação enviada pelo candidato deverá possuir o tamanho máximo de 50 páginas, somando-se os documentos obrigatórios exigidos no item 5.5 e os documentos passíveis de pontuação descritos no ANEXO IV – FICHA DE AVALIAÇÃO. A pontuação referente às páginas para além desse limite não será considerada. 5.5.2 Não haverá conferência de documentação no momento da inscrição e a responsabilidade em relação à juntada dos documentos é exclusiva do candidato. 5.5.3 Documentos exigidos para a inscrição: a) Diploma de Graduação (frente e verso, completo, legível e sem rasuras) ou Declaração de Conclusão da Graduação acompanhada do histórico final, emitidos por Instituição reconhecida pelo MEC; b) Documento de Identificação (frente e verso). Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; bem como as carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso; c) Cadastro de Pessoas Físicas – CPF ou documento em que conste o número; d) Comprovante da última votação (eleições de 2024 - 1º e 2º turno, se houver) ou Certidão de Quitação Eleitoral atualizada, retirada no site do Tribunal Superior Eleitoral (www.tse.jus.br); e) Certidão de alistamento militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos; f) Documentação exigida para o perfil escolhido e conforme apresentado na coluna requisitos no ANEXO III – QUADRO DE REQUISITOS DE PERFIL; g) Documento comprobatório de experiência, exigidos conforme perfil no ANEXO III - QUADRO DE REQUISITOS DE PERFIL: Designer Educacional: Serão aceitos como documentos comprobatórios de experiência: página de rosto, identificação e contrato de trabalho da Carteira de Trabalho e Previdência Social (CTPS), que comprovem a experiência, OU; Documento expedido pelo Poder Público Federal, Estadual ou Municipal, conforme o âmbito da prestação da atividade, em papel timbrado, com carimbo do órgão expedidor, datado e assinado pelo Departamento de Pessoal/Recursos Humanos da Secretaria de Administração ou Unidades Regionais da Secretaria de Estado do Espírito Santo, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada, OU; Declaração expedida pelo Diretor da escola onde atuou, contendo carimbo da unidade de ensino e número da autorização do diretor, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada. Observação: É vedada a contagem cumulativa de tempo de serviço prestado, concomitantemente, em mais de um cargo, emprego ou função nos três níveis de poder, nas autarquias, nas fundações públicas, nas sociedades de economia mista e nas empresas públicas e privadas. Experiência de tutoria não será aceita como comprovante de docência. h) Os candidatos devem preencher o ANEXO IV – FICHA DE AVALIAÇÃO, a coluna “EXPECTATIVA DE PONTUAÇÃO PELO CANDIDATO” com os respectivos pontos. O candidato deverá enviar toda a documentação (no mesmo arquivo único dos documentos exigidos no item 5.5) que comprova a expectativa de pontuação apontada pelo candidato, que será conferida e validada, não sendo atribuída pontuação que exceda à informada pelo candidato; i) Comprovante de residência no estado do Espírito Santo; j) Para todos os candidatos ANEXO V – REQUERIMENTO DE INSCRIÇÃO devidamente preenchido e assinado. k) Para Candidatos às vagas reservadas para Pretos, Pardos, Indígenas ou Quilombolas, além dos documentos citados nas alíneas “a” até “l”, deverão enviar: I) Autodeclaração Étnico-racial (ANEXO VI); II) Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas que deverá conter contatos/endereços para possíveis verificações (ANEXO VII); (Apenas para candidato autodeclarado indígena); III) Declaração de Pertencimento Quilombola (ANEXO VIII). l) Para Candidatos às vagas reservadas para Pessoas com Deficiência, além dos documentos citados nas alíneas “a” até “l”, deverão enviar: Laudo Médico de Especialista, que ateste a espécie e o grau ou nível de deficiência, com expressa referência ao código correspondente da Classificação Internacional de Doença – CID (Lei nº 7.853/89 regulamentada pelo Decreto nº 3.298, de 20 de dezembro de 1999) - O laudo deverá conter a descrição da espécie e do grau ou nível da deficiência do candidato, com expressa referência ao comprometimento/dificuldades no desenvolvimento de funções e nas atividades diárias, com o código correspondente da Classificação Internacional de Doença (CID), bem como sua provável causa, emitido nos últimos 12 (doze) meses (que antecedem o presente processo seletivo). Deve ainda conter nome legível, carimbo, assinatura, especialização e CRM ou RMS atualizado do médico especialista que forneceu o laudo; m) Para Candidatos que são servidores efetivos do Ifes, além dos documentos citados acima, deverão enviar: I) ANEXO IX - DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA, devidamente preenchido e assinado pela chefia imediata indicando a ciência da participação do candidato no processo seletivo. 5.6 O período da inscrição neste edital está definido no ANEXO II – CRONOGRAMA. Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis no endereço eletrônico https://cefor.ifes.edu.br/index.php/processo-seletivo/tutores. 5.7 Em caso de duplicidade de inscrição, será considerada apenas a última inscrição. 5.8 O candidato que participar desta seleção automaticamente certifica serem verdadeiras as informações contidas na inscrição, bem como o reconhecimento e o cumprimento dos requisitos de autenticidade dos documentos. 5.9 Não será aceito estágio em mestrado ou doutorado como experiência em docência no Ensino Superior. 5.10 A inscrição implica reconhecimento e aceitação, pelo candidato, das condições totais previstas neste Edital e seus ANEXOS. 5.11 O Ifes não se responsabilizará por eventuais prejuízos causados pelo envio de dados incorretos, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados. 5.12 De acordo com a Resolução nº 12/2011 do Conselho Superior do Ifes, é vedada a participação de alunos matriculados nos cursos de Educação a Distância (EaD) do Ifes como integrantes da equipe multidisciplinar do mesmo curso, haja vista que ambas as vinculações são incompatíveis com as rotinas operacionais do processo de cursos EaD. O professor mediador selecionado que se matricular no curso, em caso de aprovação no processo seletivo de aluno, será imediatamente desligado da função. PARÁGRAFO ÚNICO: A inscrição do candidato será indeferida se os documentos solicitados no item 5.5 estiverem em outro formato que não o pdf., “cortados”, incompletos, ilegíveis, com digitalização inadequada, rasurados e/ou fora da data de validade.",
+      "origem": {
+        "pagina": 2,
+        "item": "5",
+        "trecho": "5.1 Somente serão admitidas inscrições pela internet via formulário eletrônico"
+      }
+    },
+    {
+      "chave": "classificacao",
+      "texto": "6.1 O processo seletivo se dará por meio de Prova de Títulos e análise documental, o candidato deverá verificar o ANEXO IV – FICHA DE AVALIAÇÃO e anexar a documentação comprobatória. Só serão pontuados os documentos constantes no ANEXO IV – FICHA DE AVALIAÇÃO, diferentes dos já solicitados no requisito mínimo do ANEXO III – QUADRO DE REQUISITOS DE PERFIL. 6.2 Os títulos, suas pontuações e o limite máximo de pontos estão discriminados no ANEXO IV – FICHA DE AVALIAÇÃO. 6.3 O candidato deverá preencher seus respectivos pontos na coluna “EXPECTATIVA DE PONTUAÇÃO PELO CANDIDATO” do ANEXO IV – FICHA DE AVALIAÇÃO, que será verificada e validada ou não, pela banca responsável pelo processo seletivo. 6.4 Em caso de empate na pontuação final da Prova de Títulos entre os candidatos, o desempate se dará da seguinte forma: a) Candidato mais idoso, em atendimento à Lei 10.741/2003 – ESTATUTO DO IDOSO; b) Maior experiência profissional no perfil do candidato (em mês); 6.5 A classificação final será apresentada em ordem decrescente de pontuação. 6.6 O resultado da etapa da Prova de Títulos seguirá o ANEXO II – CRONOGRAMA deste edital e estará disponível na página Cefor do Ifes https://cefor.ifes.edu.br/index.php/processo-seletivo/tutores",
+      "origem": {
+        "pagina": 5,
+        "item": "6",
+        "trecho": "6.1 O processo seletivo se dará por meio de Prova de Títulos e análise documental"
+      }
+    },
+    {
+      "chave": "recursos",
+      "texto": "7.1 Os recursos deverão ser realizados exclusivamente por meio de formulário eletrônico, respeitando os prazos previstos no ANEXO II – CRONOGRAMA deste edital. 7.2 O candidato que não localizar seu nome na lista de inscritos, poderá interpor recurso conforme previsto no cronograma deste edital. A comissão responsável verificará o sistema de inscrição e, caso constate que houve problema técnico, procederá à retificação da lista. Ao interpor recurso o candidato deverá enviar o arquivo contendo toda a documentação exigida na inscrição. Após essa etapa de recurso, o candidato não poderá contestar problemas na inscrição. 7.3 Serão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou embasamento. 7.4 Não serão aceitos recursos fora do prazo previsto. 7.5 O resultado do recurso estará disponível no site do Cefor, conforme cronograma deste edital.",
+      "origem": {
+        "pagina": 5,
+        "item": "7",
+        "trecho": "7.1 Os recursos deverão ser realizados exclusivamente por meio de formulário eletrônico"
+      }
+    },
+    {
+      "chave": "classificacao",
+      "texto": "8.1 A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente das pontuações obtidas na prova de títulos, conforme ANEXO II – CRONOGRAMA, no link destinado a este edital, na página do Cefor https://cefor.ifes.edu.br/index.php/processo- seletivo/tutores. 8.2 O resultado final será divulgado conforme ANEXO II – CRONOGRAMA.",
+      "origem": {
+        "pagina": 5,
+        "item": "8",
+        "trecho": "8.1 A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente"
+      }
+    },
+    {
+      "chave": "convocacao",
+      "texto": "9.1 No interesse da Administração, para o cumprimento das demandas institucionais, serão convocados os candidatos classificados para atuação como Designer Educacional respeitando-se a ordem de classificação. 9.2 A convocação dar-se-á em atendimento à Lei 8.112/90 e à Lei 12.990/14, em ato único ou por etapas, respeitando a ordem conforme tabela apresentada no item 9.5. 9.3 No ato da vinculação apenas serão vinculados os candidatos que, quando convocados, cumpram os requisitos necessários à sua função. 9.4 Está garantido o atendimento ao Decreto 3.298/99, Lei 8.112/90 (PcD) e Lei 15.142/25 e Decreto 12.536/25 (PPIQ), nos percentuais mínimos de 5% (cinco por cento) e máximo de 20% (vinte por cento) (PcD) e mínimo de 30% (trinta por cento) (PPIQ), conforme tabela de convocação, item 9.5. 9.5 Serão convocados, na ordem abaixo listada, os candidatos inscritos conforme a disposição em Ampla Concorrência (AC), Pessoa Preta, Parda, Indígena e Quilombola (PPIQ) e Pessoa com Deficiência (PcD), de acordo com interesse da Administração, a saber: ORDEM DE CONVOCAÇÃO MODALIDADE DE VAGA 1ª AC 2ª PCD 3ª PPIQ (Pretos/Pardos) 4ª AC 5ª AC 6ª PPIQ (Pretos/Pardos) 7ª AC 8ª AC 9ª PPIQ (Indígenas) 10ª AC 11ª AC 12ª PCD 13ª PPIQ (Pretos/Pardos) 14ª AC 15ª AC 16ª PPIQ (Pretos/Pardos) 17ª AC 18ª AC 19ª PPIQ (Pretos/Pardos) 20ª AC 21ª AC 22ª PCD 23ª PPIQ (Pretos/Pardos) 24ª AC 25ª AC 26ª PPIQ (Quilombolas) 27ª AC 28ª AC 29ª PPIQ (Pretos/Pardos) 30ª AC 9.5.1 Na hipótese de inexistência de candidatos habilitados em determinado subgrupo (pretos/pardos, indígenas ou quilombolas), as vagas serão revertidas aos demais subgrupos de PPIQ e, persistindo a ausência, à Ampla Concorrência, conforme previsto no Decreto nº 12.536/2025. 9.5.2 O candidato que concorrer às vagas reservadas de PPIQ e PCD participará, simultaneamente, da classificação geral de Ampla Concorrência, sem prejuízo da reserva legal. 9.5.3 A convocação será publicada na página do https://cefor.ifes.edu.br/index.php/processo- seletivo/tutores, na área correspondente a este Edital, conforme ANEXO II – CRONOGRAMA. 9.5.4 É responsabilidade do candidato acompanhar as publicações na página do Cefor e do Ifes. 9.5.5 Os candidatos que optarem por concorrer às vagas reservadas a Pretos, Pardos e Indígenas deverão participar de procedimento complementar de verificação da autodeclaração, ou heteroidentificação. Os candidatos serão convocados para entrevista online por meio de listagem divulgada no sítio eletrônico oficial do respectivo processo seletivo e estes deverão se apresentar em dia e horário estabelecido no cronograma do processo seletivo, munidos de documento oficial de identificação com foto. 9.5.6 Havendo ausência de candidatos aprovados na reserva de vagas destinadas (PPIQ e PcD), o quantitativo de vagas será destinado para ampla concorrência.",
+      "origem": {
+        "pagina": 5,
+        "item": "9",
+        "trecho": "9.1 No interesse da Administração, para o cumprimento das demandas institucionais, serão convocados os candidatos classificados"
+      }
+    },
+    {
+      "chave": "verificacao-autodeclaracao",
+      "texto": "10.1 Os candidatos inscritos para as vagas de ação afirmativa – autodeclarados negros (pretos e pardos), serão convocados para entrevista via videoconferência por meio de listagem divulgada no endereço eletrônico: https://cefor.ifes.edu.br/index.php/processo-seletivo/tutores no link correspondente a este edital. 10.2 Para participar, o candidato deverá apresentar documento de identificação oficial original, com foto, que contenha o número do documento de identificação. 10.3 Os candidatos convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração por meio de videoconferência deverão observar as orientações seguintes: a) O candidato deverá possuir computador desktop ou notebook com: sistema operacional Windows 7 ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de som ou fone de ouvido; conexão com velocidade mínima de 512 Kbps; software Adobe Flash Player (disponível em https://get.adobe.com/br/flashplayer/); em suas últimas versões navegadores Google Chrome, Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso prefira, também poderá utilizar aparelho Smartphone. b) O candidato deverá estar em ambiente com uma boa iluminação, a fim de não comprometer a visualização do candidato na gravação. c) O candidato deverá usar roupas sem estampas, bem como não poderá usar boné, chapéu ou qualquer outro acessório que dificulte a verificação fenotípica, prejudicando o procedimento de heteroidentificação do candidato. d) O candidato não deverá estar maquiado para não causar à comissão algum tipo de dúvida, podendo inclusive levar ao indeferimento da verificação. 10.4 Os candidatos deverão acessar a sala de videoconferência com antecedência de até 10 (dez) minutos antes do respectivo horário de início da sessão on-line de verificação onde estarão presentes os membros da Comissão Local de Verificação da Autodeclaração – CLVA que realizarão o procedimento de verificação complementar à autodeclaração. 10.5 Os candidatos deverão certificar-se do dia e horário estabelecido para apresentação no procedimento de Verificação da Veracidade da Autodeclaração e seguir os seguintes passos: I - Verificar se os dispositivos webcam, microfone e fones de ouvido ou caixa de som, estão em perfeito funcionamento; Acessar o link, que será disponibilizado no ato da convocação, no seu computador desktop, notebook ou Smartphone; Verificar se o estado atual da conferência está indicado como “em andamento!”, com fundo na cor verde. Na coluna “Não tenho uma conta”, preencher o campo “seu nome completo” com o número de documento de identificação e clicar no botão entrar. II - Uma vez dentro da sala de reunião, são necessárias algumas configurações para iniciar sua participação: será exibida uma tela para selecionar o compartilhamento do microfone, clicando no ícone e legenda de “microfone”; é necessário habilitar/ativar o compartilhamento de microfone pelo navegador; na barra inferior da tela, há três ícones juntos, clicar no ícone do meio com figura de câmera em um círculo com barra para habilitá-la; selecionar a câmera, clicar no botão iniciar compartilhamento e habilitar no navegador. 10.6 Fica estabelecido que, havendo impossibilidade de conexão ao início da entrevista, decorrente de falha oriunda do equipamento ou da conexão da parte do candidato, a entrevista será cancelada após 03 (três) tentativas, ficando classificada como pendente. O candidato deverá tirar um “printscreen” da tela do computador ou smartphone para comprovar a falha. 10.7 Fica estabelecido que, havendo descontinuidade de conexão ao início da entrevista, ou no seu decorrer, que dure mais do que 10 (dez) minutos, a entrevista será cancelada. O setor de informática será acionado para diagnosticar os motivos da ocorrência. Ficando evidenciado que houve falha em estabelecer ou manter contato oriundo dos sistemas, a entrevista será reagendada e informada ao candidato por e-mail. 10.8 O candidato só terá direito a uma nova convocação para a entrevista se justificar sua ausência conforme solicitado no item 10.6. 10.9 A entrevista será gravada em áudio e vídeo. 10.10 Para a análise, serão considerados, tão somente, os aspectos fenotípicos do candidato e não a ascendência. 10.11 O candidato Preto ou Pardo terá sua autodeclaração INDEFERIDA quando: I. Não preencher corretamente o formulário de autodeclaração (ANEXO VI); II. Não comparecer à entrevista em dia, horário e local determinados, conforme convocação, munido de documento oficial de identificação civil com foto; III. Recusar-se a seguir as orientações da CLVA; IV. Não for constatada, de maneira unânime pela CLVA, a presença das características fenotípicas; V. Quando convocado para entrevista e na ocasião desta, recusar-se a ser filmado. 10.12 O Candidato indeferido pela ausência das características fenotípicas será mantido como deferido na lista de Ampla Concorrência (AC).",
+      "origem": {
+        "pagina": 7,
+        "item": "10",
+        "trecho": "10.1 Os candidatos inscritos para as vagas de ação afirmativa – autodeclarados negros (pretos e pardos), serão convocados para entrevista via videoconferência"
+      }
+    },
+    {
+      "chave": "prazo-de-validade",
+      "texto": "11.1 Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final na página do https://cefor.ifes.edu.br/index.php/processo-seletivo/tutores, na área correspondente a este edital, conforme ANEXO II – CRONOGRAMA.",
+      "origem": {
+        "pagina": 8,
+        "item": "11",
+        "trecho": "11.1 Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final"
+      }
+    },
+    {
+      "chave": "disposicoes-finais",
+      "texto": "12.1 Este edital é regido conforme o ANEXO II – CRONOGRAMA, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação. 12.2 O candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não – exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos. 12.3 O Cefor/Ifes, por meio da Coordenação do UnAC-Ifes, poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas. 12.4 A convocação dos candidatos aprovados em cadastro de reserva apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento. 12.5 A Coordenação do UnAC-Ifes reserva-se ao direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas. 12.6 Contatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: psunac.cefor@ifes.edu.br. 12.7 Os casos omissos serão resolvidos pela comissão de avaliação deste Edital. Vitória (ES), 31 de dezembro de 2025. Aline Freitas da Silva de Carvalho Diretora do Centro de Referência em Formação e em Educação a Distância Portaria nº 797, de 08 de abril de 2022",
+      "origem": {
+        "pagina": 8,
+        "item": "12",
+        "trecho": "12.1 Este edital é regido conforme o ANEXO II – CRONOGRAMA, devendo o candidato atender aos prazos e exigências"
+      }
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "cronograma",
+      "texto": "O Anexo II dá o período de inscrição como \"31/12/2026 a 13/01/2026\": o início é posterior ao fim. O Edital é publicado em 31/12/2025 (linha 1), e o início provavelmente seria 31/12/2025, mas o arquivo registra o que está escrito. Confirme a data de início antes de configurar. A hora 23:59 do fim vem do item 5.2 (\"até as 23h59 do horário de Brasília\"); a hora de início não é dita.",
+      "origem": {
+        "pagina": 11,
+        "item": "Anexo II, linha 2",
+        "trecho": "2 Inscrição com envio de documentos 31/12/2026 a 13/01/2026"
+      },
+      "refs": [
+        "ev-02"
+      ]
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "identificacao",
+      "texto": "O título e o item 1.1 falam do curso de Pós-graduação Lato Sensu em Rochas Ornamentais; o item 4.1 fala do curso de Pós-Graduação Especialização em Gestão Pública. Confirme o curso antes de publicar.",
+      "origem": {
+        "pagina": 2,
+        "item": "4.1",
+        "trecho": "para atuação junto ao curso de Pós-Graduação Especialização em Gestão Pública do Programa Universidade Aberta Capixaba (UnAC-Ifes)"
+      },
+      "refs": [
+        "designer-educacional"
+      ]
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "quadro",
+      "texto": "A reserva é aplicada por ordem de convocação (tabela do item 9.5, 30 posições: 1ª AC, 2ª PCD, 3ª PPIQ (Pretos/Pardos)... com posições próprias para Indígenas (9ª) e Quilombolas (26ª)), e não por quantidades: o quadro de vagas não foi montado. Configure a ordem de convocação e os subgrupos de PPIQ na Classificação/Convocação.",
+      "origem": {
+        "pagina": 6,
+        "item": "9.5",
+        "trecho": "Serão convocados, na ordem abaixo listada, os candidatos inscritos conforme a disposição em Ampla Concorrência (AC), Pessoa Preta, Parda, Indígena e Quilombola (PPIQ) e Pessoa com Deficiência (PcD)"
+      },
+      "refs": [
+        "de-pcd",
+        "de-ppiq"
+      ]
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "modalidades",
+      "texto": "PPIQ é uma Modalidade só no formulário (4.4), mas o item 4.3 reparte o percentual em subgrupos: 25% Pretos e Pardos, 3% Indígenas e 2% Quilombolas; o item 9.4 fala em \"mínimo de 30%\" para PPIQ. O percentual 30 registrado é um mínimo. Decida se os subgrupos serão Modalidades separadas.",
+      "origem": {
+        "pagina": 2,
+        "item": "4.3",
+        "trecho": "Lei 15.142/2025, e Decreto 12.536/2025, 25% para candidatos Pretos e Pardos, 3% para candidatos Indígenas e 2% para candidatos Quilombolas, conforme ordem de convocação item 9.5."
+      },
+      "refs": [
+        "de-ppiq"
+      ]
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "modalidades",
+      "texto": "Os fundamentos da reserva variam entre os itens: o 4.3 cita Art. 37, VIII, da CF, Decreto 3.298/99, Lei 8.112/90, Lei 15.142/2025 e Decreto 12.536/2025; o 9.2 cita a Lei 8.112/90 e a Lei 12.990/14. O 4.3 ainda menciona \"(Professor Mediador)\", que não é o perfil deste Edital. Confira o fundamento de cada Modalidade.",
+      "origem": {
+        "pagina": 5,
+        "item": "9.2",
+        "trecho": "A convocação dar-se-á em atendimento à Lei 8.112/90 e à Lei 12.990/14, em ato único ou por etapas"
+      },
+      "refs": [
+        "de-pcd",
+        "de-ppiq"
+      ]
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "A reversão de vagas é definida nos itens 4.5, 9.5.1 e 9.5.6: na falta de candidatos de um subgrupo de PPIQ, as vagas vão aos demais subgrupos e depois à Ampla Concorrência; na falta de PcD ou PPIQ, à Ampla Concorrência. O item 9.5.2 diz que o candidato de reserva concorre simultaneamente na Ampla Concorrência. Configure na Classificação.",
+      "origem": {
+        "pagina": 6,
+        "item": "9.5.1",
+        "trecho": "as vagas serão revertidas aos demais subgrupos de PPIQ e, persistindo a ausência, à Ampla Concorrência, conforme previsto no Decreto nº 12.536/2025."
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "desempate",
+      "texto": "O item 6.4 define o desempate na Prova de Títulos: a) candidato mais idoso (Estatuto do Idoso); b) maior experiência profissional no perfil (em mês). Configure na Classificação.",
+      "origem": {
+        "pagina": 5,
+        "item": "6.4",
+        "trecho": "a) Candidato mais idoso, em atendimento à Lei 10.741/2003 – ESTATUTO DO IDOSO; b) Maior experiência profissional no perfil do candidato (em mês);"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "A classificação final é em ordem decrescente da pontuação da Prova de Títulos, após a fase de recurso (6.5 e 8.1). Configure na Classificação.",
+      "origem": {
+        "pagina": 5,
+        "item": "8.1",
+        "trecho": "A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente das pontuações obtidas na prova de títulos"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "recursos",
+      "texto": "Os recursos são por formulário eletrônico, nos prazos do Anexo II (capítulo 7). O item 7.2 prevê recurso de quem não localizar o nome na lista de inscritos \"conforme previsto no cronograma\", mas o Anexo II não tem linha para esse recurso. Configure os recursos e confirme o prazo do recurso da lista de inscritos.",
+      "origem": {
+        "pagina": 5,
+        "item": "7.2",
+        "trecho": "O candidato que não localizar seu nome na lista de inscritos, poderá interpor recurso conforme previsto no cronograma deste edital."
+      },
+      "refs": [
+        "ev-03"
+      ]
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "etapas",
+      "texto": "A verificação da autodeclaração (heteroidentificação) não foi estruturada como Etapa: ela decide a Modalidade, e não elimina (10.12 mantém o indeferido na Ampla Concorrência). Há divergência sobre o público: o cronograma (linhas 7 a 11) fala em \"candidatos PPIQ e PcD\"; o 9.5.5 em Pretos, Pardos e Indígenas; o 10.1 só em negros (pretos e pardos). Configure a verificação e confirme quem a faz.",
+      "origem": {
+        "pagina": 7,
+        "item": "10.1",
+        "trecho": "Os candidatos inscritos para as vagas de ação afirmativa – autodeclarados negros (pretos e pardos), serão convocados para entrevista via videoconferência"
+      },
+      "refs": [
+        "ev-07",
+        "ev-08",
+        "ev-09",
+        "ev-10",
+        "ev-11",
+        "de-ppiq",
+        "de-pcd"
+      ]
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "etapas",
+      "texto": "O item 6.1 diz que o processo se dá por \"Prova de Títulos e análise documental\", e o cronograma divulga o resultado das duas juntas (linha 4). O edital não diz se a análise documental é decisória (deferido/indeferido), nem se a Prova de Títulos é eliminatória ou classificatória. A Etapa \"Análise documental\" foi registrada sem forma; confirme as duas.",
+      "origem": {
+        "pagina": 5,
+        "item": "6.1",
+        "trecho": "O processo seletivo se dará por meio de Prova de Títulos e análise documental"
+      },
+      "refs": [
+        "et-titulos",
+        "et-documental",
+        "ev-04"
+      ]
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "barema",
+      "texto": "Regras do barema que o contrato não representa: só são pontuados documentos diferentes dos já usados como requisito mínimo do Anexo III (6.1) — por exemplo, a experiência como Designer Educacional também é requisito alternativo; não se atribui pontuação acima da expectativa informada pelo candidato (5.5.3 h); páginas além do limite de 50 não são pontuadas (5.5.1). O edital não diz se os títulos de pós-graduação se acumulam.",
+      "origem": {
+        "pagina": 5,
+        "item": "6.1",
+        "trecho": "Só serão pontuados os documentos constantes no ANEXO IV – FICHA DE AVALIAÇÃO, diferentes dos já solicitados no requisito mínimo do ANEXO III – QUADRO DE REQUISITOS DE PERFIL."
+      },
+      "refs": [
+        "et-titulos",
+        "cr-exp-de"
+      ]
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "documentos",
+      "texto": "Todos os documentos vão em um único arquivo PDF, de até 10 MB e 50 páginas (5.5 e 5.5.1); a inscrição é indeferida se os documentos estiverem fora do PDF, cortados, incompletos, ilegíveis, rasurados ou vencidos (parágrafo único do capítulo 5).",
+      "origem": {
+        "pagina": 3,
+        "item": "5.5",
+        "trecho": "Todos os documentos solicitados no item 5.5.3 devem estar em um único arquivo (pdf.), com tamanho máximo de 10 (dez) Megabytes, em quantidade máxima de 50 (cinquenta) páginas no total"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "documentos",
+      "texto": "A Declaração de Pertencimento Quilombola (5.5.3 k III) está listada para todos os candidatos de PPIQ, sem a ressalva que o item II traz para indígenas; pela natureza, vale para quilombolas. O item 1.3 exige a anuência de \"servidor público do Ifes\", e o 5.5.3 m) de \"servidores efetivos do Ifes\". As alíneas k) e l) remetem aos documentos \"a\" até \"l\". Confirme as condições.",
+      "origem": {
+        "pagina": 4,
+        "item": "5.5.3 k) III",
+        "trecho": "III) Declaração de Pertencimento Quilombola (ANEXO VIII)."
+      },
+      "refs": [
+        "doc-pertencimento-quilombola",
+        "doc-anuencia"
+      ]
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "Requisitos que divergem entre si: o Anexo III aceita \"Graduação em qualquer área\", e o 3.8.2 a) exige graduação \"em área correlata\"; o 3.4 admite \"brasileiro nato ou naturalizado, ou estrangeiro naturalizado\", e o 3.8.1 d) \"brasileiro ou estrangeiro com visto permanente\". As três linhas do Anexo III estão em células separadas, sem \"E\" nem \"OU\" entre elas. Confirme a lógica dos requisitos.",
+      "origem": {
+        "pagina": 12,
+        "item": "Anexo III",
+        "trecho": "Graduação em qualquer área com curso complementar na área de Design Educacional / Instrucional ou pelo menos 6 meses de experiência como Designer Educacional / Instrucional."
+      },
+      "refs": [
+        "designer-educacional"
+      ]
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "O Edital é de cadastro de reserva (vagas: \"Cadastro de Reserva\") e não declara limite de classificados; registrado como cadastro ilimitado e 0 vagas imediatas. Confirme.",
+      "origem": {
+        "pagina": 2,
+        "item": "4.1",
+        "trecho": "O presente Edital destina-se à seleção de cadastro de reserva de Designer Educacional, que será convocado conforme interesse da Administração, no decorrer do prazo de validade deste Edital"
+      },
+      "refs": [
+        "designer-educacional"
+      ]
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "outro",
+      "texto": "O edital não limita expressamente o número de inscrições; o item 5.7 diz que, em caso de duplicidade, vale apenas a última. O limite de inscrições por candidato ficou ausente.",
+      "origem": {
+        "pagina": 4,
+        "item": "5.7",
+        "trecho": "Em caso de duplicidade de inscrição, será considerada apenas a última inscrição."
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "secoes",
+      "texto": "O capítulo 11, \"Vinculação do bolsista à Fapes\" (formações obrigatórias, comprovação dos requisitos da Resolução CCAF nº 349/2024, bolsa B-UnAC-V de R$ 1.980,00, avaliação pela Coordenação do Curso, acúmulo de bolsas), não cabe em chave do catálogo. A numeração do edital também falha: há dois capítulos 11 e os itens 10.4 e 10.5 aparecem dentro do capítulo 11.",
+      "origem": {
+        "pagina": 8,
+        "item": "11",
+        "trecho": "11. VINCULAÇÃO DO BOLSISTA À FAPES 11.1 Os profissionais aprovados no processo seletivo deverão participar de todas formações e reuniões"
+      }
+    },
+    {
+      "tipo": "nao_representavel",
+      "assunto": "secoes",
+      "texto": "Os capítulos 2 (Perfil) e 4 (Vagas) não foram copiados como seções: são gerados a partir da estrutura. O item 5.12 (vedação a alunos de EaD do Ifes no mesmo curso, que menciona \"professor mediador\") ficou só na seção de inscrição.",
+      "origem": {
+        "pagina": 4,
+        "item": "5.12",
+        "trecho": "é vedada a participação de alunos matriculados nos cursos de Educação a Distância (EaD) do Ifes como integrantes da equipe multidisciplinar do mesmo curso"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "cronograma",
+      "texto": "O item 11.1 conta a validade de 2 anos a partir da publicação da homologação do resultado final \"conforme ANEXO II\", mas o Anexo II não tem linha de homologação (a última é o Resultado Final, 06/02/2026).",
+      "origem": {
+        "pagina": 8,
+        "item": "11.1",
+        "trecho": "Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final"
+      },
+      "refs": [
+        "ev-12"
+      ]
+    }
+  ]
+}

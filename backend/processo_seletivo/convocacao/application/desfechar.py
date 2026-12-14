@@ -265,6 +265,74 @@ def _conferir_a_ciencia(leitura, ciencia):
 
 
 def apuracao_seguinte(ctx, convocacao, *, actor, quantos, correlation_id):
+    """A apuração seguinte do recorte e, quando ele é a ampla, as das reservadas que ela alcança.
+
+    **As reservadas vêm junto** (achado da revisão da `184`, FR-252 da `016`): o desfecho na ampla
+    muda quem ocupa pela ampla, e a reservada computa a concorrência concomitante a partir disso. A
+    reservada cuja única causa é esse efeito sai no mesmo ato; a que tem outra causa fica obsoleta,
+    com a causa dita na ocupação, como a do próprio recorte.
+    """
+    declarado = _apuracao_do_recorte(
+        ctx, convocacao, actor=actor, quantos=quantos, correlation_id=correlation_id
+    )
+    if convocacao.lista_id is None:
+        reservadas = _apuracoes_das_reservadas(
+            ctx, convocacao, actor=actor, quantos=quantos, correlation_id=correlation_id
+        )
+        if reservadas:
+            declarado = {**declarado, "apuracoesDasReservadas": reservadas}
+    return declarado
+
+
+def _apuracoes_das_reservadas(ctx, convocacao, *, actor, quantos, correlation_id):
+    from django.db import transaction
+
+    from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+    from processo_seletivo.ocupacao.application import selectors as ocupacao_selectors
+    from processo_seletivo.ocupacao.application.emissao import emitir_sucessora_por_efeito
+    from processo_seletivo.ocupacao.domain import nomes as nomes_da_ocupacao
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    conteudo = effective_version(edital_id=convocacao.edital_id, at=ctx.now).content
+    emitidas = []
+    for lista_id, _rotulo in recortes_do_perfil(conteudo, perfil_id=convocacao.perfil_id):
+        if lista_id is None:
+            continue
+        vigente = ocupacao_selectors.apuracao_vigente(
+            edital=convocacao.edital,
+            perfil_id=convocacao.perfil_id,
+            marco_id=convocacao.marco_id,
+            lista_id=lista_id,
+        )
+        causas = {
+            c["causa"] for c in ocupacao_selectors.causas_de_obsolescencia(vigente, at=ctx.now)
+        }
+        if vigente is None or causas != {nomes_da_ocupacao.CAUSA_EFEITO_POSTERIOR}:
+            continue
+        try:
+            with transaction.atomic():
+                seguinte = emitir_sucessora_por_efeito(
+                    actor=actor,
+                    permissao=ctx.base.permissao,
+                    edital=convocacao.edital,
+                    perfil_id=convocacao.perfil_id,
+                    marco_id=convocacao.marco_id,
+                    lista_id=lista_id,
+                    motivo=(
+                        f"Efeito de {quantos} desfecho(s) na ampla concorrência, que muda quem "
+                        "este recorte computa pela concorrência concomitante."
+                    ),
+                    now=ctx.now,
+                    correlation_id=correlation_id,
+                )
+        except DomainError:
+            continue
+        if seguinte is not None:
+            emitidas.append(seguinte)
+    return emitidas
+
+
+def _apuracao_do_recorte(ctx, convocacao, *, actor, quantos, correlation_id):
     """Emite a apuração seguinte do recorte, quando a única causa de obsolescência é o desfecho.
 
     **Três condições, e cada uma protege uma coisa** (050, `D-005`):

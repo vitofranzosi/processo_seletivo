@@ -1,0 +1,276 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Conferir a importação — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/importacao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Compor</a> › <span aria-current="page">Conferir a importação</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Conferir a importação</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ edital.title }}</p>
+
+{% comment %}
+A conferência da importação (183, UX-1052 a UX-1054, UX-1058). **Primeiro a situação**, em texto e
+não só em cor: pode importar, faltam decisões, ou não pode. Depois a ficha do arquivo, e os grupos —
+recolhidos, salvo os impedimentos e as decisões, que são o que a pessoa precisa fazer. Tudo em
+listas, e não em tabelas: um edital de 16 Perfis e 18 Eventos cabe na coluna da composição.
+
+Nada aqui foi gravado: a conferência executou a importação e a desfez (D-004).
+{% endcomment %}
+{% if aviso %}<p class="aviso" role="alert">{{ aviso }}</p>{% endif %}
+
+<div class="situacao-da-importacao s-{{ situacao }}" role="status">
+  {% if situacao == "pronto" %}
+  <p><strong>Pronto para importar.</strong> O arquivo é válido e as decisões estão respondidas.
+    Confira o resumo abaixo antes de importar.</p>
+  {% elif situacao == "decisoes" %}
+  <p><strong>{% if pendentes == 1 %}Falta 1 decisão{% else %}Faltam {{ pendentes }} decisões{% endif %} para importar.</strong>
+    O arquivo é válido, mas o edital não diz algumas informações de que o Edital precisa. Decida abaixo.</p>
+  {% else %}
+  <p><strong>Este arquivo não pode ser importado.</strong> {{ camada_legivel }}: veja o que corrigir
+    abaixo. Nada foi gravado.</p>
+  {% endif %}
+</div>
+
+<dl class="ficha-do-arquivo">
+  <div><dt>Arquivo</dt><dd>{{ nome_do_arquivo|default:"(sem nome)" }}</dd></div>
+  {% if documento %}
+  <div><dt>Formato</dt><dd>{{ documento.contrato }}</dd></div>
+  <div><dt>Produzido por</dt><dd>{{ documento.produzido_por.ferramenta }}{% if documento.produzido_por.versao %} {{ documento.produzido_por.versao }}{% endif %} <span class="ajuda-em-linha">(declarado no arquivo)</span></dd></div>
+  <div><dt>Edital de origem</dt><dd>{% if documento.identificacao.numero.estado %}sem número{% else %}{{ documento.identificacao.numero }}{% endif %}/{% if documento.identificacao.ano.estado %}?{% else %}{{ documento.identificacao.ano }}{% endif %} — {{ documento.identificacao.titulo }} ({{ documento.fonte.paginas }} página{{ documento.fonte.paginas|pluralize }})</dd></div>
+  {% endif %}
+  <div><dt>Edital de destino</dt><dd>{{ edital.number }}/{{ edital.year }} — {{ edital.title }}</dd></div>
+</dl>
+
+{% if traducao.avisos %}
+<ul class="avisos-da-importacao">
+  {% for item in traducao.avisos %}<li class="aviso">{{ item.texto }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+{% if recusa %}
+<section aria-labelledby="impedimentos-titulo" class="impedimentos-da-importacao">
+  <h2 id="impedimentos-titulo">O que impede a importação</h2>
+  <ul class="lista-da-importacao">
+    {% for problema in recusa.problemas %}
+    <li>{% if problema.onde %}<span class="onde">{{ problema.onde }}</span> {% endif %}{{ problema.mensagem }}</li>
+    {% endfor %}
+  </ul>
+  {% if recusa.camada == "dominio" %}
+  <p class="ajuda">Corrija o arquivo — ou, se a regra do edital não cabe no GPS, retire do arquivo o
+    que não cabe e configure à mão depois — e envie de novo.</p>
+  {% else %}
+  <p class="ajuda">Corrija o arquivo e envie de novo. Se ele foi gerado pela skill do GPS, peça a ela
+    que corrija estes pontos.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if traducao %}
+<section aria-labelledby="entra-titulo">
+  <h2 id="entra-titulo">O que entra no rascunho</h2>
+  <p class="resumo-da-importacao">
+    {{ traducao.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ traducao.resumo.vagas|contagem:"vaga imediata,vagas imediatas" }}
+    · {{ traducao.resumo.modalidades|contagem:"Modalidade,Modalidades" }}
+    · {{ traducao.resumo.eventos|contagem:"Evento,Eventos" }} · {{ traducao.resumo.etapas|contagem:"Etapa,Etapas" }}
+    · {{ traducao.resumo.criterios|contagem:"critério do barema,critérios do barema" }}
+    · {{ traducao.resumo.documentos|contagem:"documento,documentos" }} · {{ traducao.resumo.secoes|contagem:"seção,seções" }}
+    {% if traducao.resumo.teto %}· limite de {{ traducao.resumo.teto }} inscrição por candidato{% endif %}
+  </p>
+  {% if traducao.provisoria %}<p class="ajuda">A contagem supõe que você vai responder às decisões; o
+    Evento que você decidir não importar sai dela.</p>{% endif %}
+  <details class="grupo-da-importacao">
+    <summary>Ver a lista</summary>
+    <h3>Perfis</h3>
+    <ul class="lista-da-importacao">{% for perfil in traducao.payload.profiles %}<li>{{ perfil.code }} — {{ perfil.name }}: {{ perfil.immediateVacancies|contagem:"vaga imediata,vagas imediatas" }}{% if perfil.competitionModalities %}; {{ perfil.competitionModalities|length|contagem:"Modalidade,Modalidades" }}{% endif %}</li>{% endfor %}</ul>
+    {% if traducao.payload.schedule %}<h3>Cronograma</h3>
+    <ul class="lista-da-importacao">{% for evento in traducao.payload.schedule %}<li>{{ evento.description }} — {{ evento.startAt|instante }}{% if evento.endAt %} a {{ evento.endAt|instante }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if traducao.payload.stages %}<h3>Etapas</h3>
+    <ul class="lista-da-importacao">{% for etapa in traducao.payload.stages %}<li>{{ etapa.name }}{% if etapa.criteria %} — barema com {{ etapa.criteria|length|contagem:"critério,critérios" }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if traducao.payload.documentRequirements %}<h3>Documentos</h3>
+    <ul class="lista-da-importacao">{% for doc in traducao.payload.documentRequirements %}<li>{{ doc.name }} — {% if doc.required %}obrigatório{% else %}facultativo{% endif %}{% if doc.moment == "AT_CALL" %}, na convocação{% else %}, na inscrição{% endif %}{% if doc.modalityCode %}, para {{ doc.modalityCode }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+  </details>
+</section>
+
+{% if grupos.horas or grupos.reservas or grupos.etapas or grupos.fundamentos %}
+<section aria-labelledby="decisoes-titulo" class="decisoes-da-importacao">
+  <h2 id="decisoes-titulo">Decisões</h2>
+  {% if situacao == "pronto" and not editar_decisoes %}
+  <details class="grupo-da-importacao">
+    <summary>Suas decisões ({{ decisoes_tomadas|length }})</summary>
+    <ul class="lista-da-importacao">{% for d in decisoes_tomadas %}<li>{{ d.rotulo }} — {{ d.campo_legivel }}: <strong>{{ d.valor_legivel }}</strong></li>{% endfor %}</ul>
+  </details>
+  <form method="post" action="{% url 'interface:importar' edital.id %}" class="formulario-em-linha">
+    {% csrf_token %}
+    <input type="hidden" name="conteudo" value="{{ conteudo }}">
+    <input type="hidden" name="nome_do_arquivo" value="{{ nome_do_arquivo }}">
+    <input type="hidden" name="editar" value="1">
+    {% for chave, valor in decisoes.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+    <button type="submit" class="botao secundario">Mudar as decisões</button>
+  </form>
+  {% else %}
+  <form method="post" action="{% url 'interface:importar' edital.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="conteudo" value="{{ conteudo }}">
+    <input type="hidden" name="nome_do_arquivo" value="{{ nome_do_arquivo }}">
+
+    {% if grupos.horas %}
+    <fieldset class="grupo-de-decisoes">
+      <legend>Horas que o edital não diz</legend>
+      <p class="decisao-normativa"><strong>Estas horas entram no Edital como se você as digitasse no
+        Cronograma:</strong> saem no documento publicado, e o período de inscrições abre e fecha por
+        elas. Se não quiser decidir agora, marque "não importar" e cadastre o Evento depois.</p>
+      <p class="atalhos-da-importacao">
+        <label for="atalho-hora-inicio">Mesma hora para todos os inícios sem resposta</label>
+        <input id="atalho-hora-inicio" name="atalho_hora_inicio" type="time">
+        <label for="atalho-hora-fim">Mesma hora para todos os términos sem resposta</label>
+        <input id="atalho-hora-fim" name="atalho_hora_fim" type="time">
+      </p>
+      <details class="grupo-da-importacao"{% if situacao == "decisoes" %} open{% endif %}>
+        <summary>{{ grupos.horas|length|contagem:"Evento sem hora,Eventos sem hora" }}</summary>
+        <ul class="lista-de-decisoes">
+          {% for evento in grupos.horas %}
+          <li>
+            <p class="objeto-da-decisao">{{ evento.rotulo }}{% if evento.origem %} <span class="origem">p. {{ evento.origem.pagina }}{% if evento.origem.item %}, {{ evento.origem.item }}{% endif %} · «{{ evento.origem.trecho|truncatechars:160 }}»</span>{% endif %}</p>
+            {% if evento.inicio %}
+            <p class="campo-da-decisao"><label for="d-{{ evento.ref }}-inicio">Início em {{ evento.inicio.contexto }} — hora</label>
+              <input id="d-{{ evento.ref }}-inicio" type="time" name="{{ evento.inicio.chave }}" value="{{ decisoes|dicionario_simples:evento.inicio.chave }}"></p>
+            {% endif %}
+            {% if evento.fim %}
+            <p class="campo-da-decisao"><label for="d-{{ evento.ref }}-fim">Término em {{ evento.fim.contexto }} — hora</label>
+              <input id="d-{{ evento.ref }}-fim" type="time" name="{{ evento.fim.chave }}" value="{{ decisoes|dicionario_simples:evento.fim.chave }}"></p>
+            {% endif %}
+            {% if evento.omitir %}
+            <p class="campo-da-decisao"><input id="d-{{ evento.ref }}-omitir" type="checkbox" name="{{ evento.omitir.chave }}" value="sim"{% if decisoes|dicionario_simples:evento.omitir.chave == "sim" %} checked{% endif %}>
+              <label for="d-{{ evento.ref }}-omitir">Não importar este Evento</label></p>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+    </fieldset>
+    {% endif %}
+
+    {% if grupos.reservas %}
+    <fieldset class="grupo-de-decisoes">
+      <legend>Cadastro de reserva que o edital não declara</legend>
+      <p class="decisao-normativa">O tipo do cadastro de reserva é norma do Edital: o GPS não supõe
+        que não há.</p>
+      <p class="atalhos-da-importacao"><label for="atalho-reserva">Para todos sem resposta</label>
+        <select id="atalho-reserva" name="atalho_reserva">
+          <option value="">— escolha —</option>
+          <option value="nenhum">Não há cadastro de reserva</option>
+          <option value="limitado">Limitado</option>
+          <option value="ilimitado">Ilimitado</option>
+        </select></p>
+      <ul class="lista-de-decisoes">
+        {% for pedida in grupos.reservas %}
+        <li><p class="campo-da-decisao"><label for="d-reserva-{{ pedida.ref }}">{{ pedida.rotulo }}</label>
+          <select id="d-reserva-{{ pedida.ref }}" name="{{ pedida.chave }}">
+            {% with atual=decisoes|dicionario_simples:pedida.chave %}
+            <option value="">— escolha —</option>
+            <option value="nenhum"{% if atual == "nenhum" %} selected{% endif %}>Não há cadastro de reserva</option>
+            <option value="limitado"{% if atual == "limitado" %} selected{% endif %}>Limitado</option>
+            <option value="ilimitado"{% if atual == "ilimitado" %} selected{% endif %}>Ilimitado</option>
+            {% endwith %}
+          </select></p>
+          <p class="origem">{{ pedida.contexto }}{% if pedida.origem %} — p. {{ pedida.origem.pagina }}{% endif %}</p></li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+    {% endif %}
+
+    {% if grupos.etapas %}
+    <fieldset class="grupo-de-decisoes">
+      <legend>Etapas: o que o edital não declara</legend>
+      <ul class="lista-de-decisoes">
+        {% for etapa in grupos.etapas %}
+        <li><p class="objeto-da-decisao">{{ etapa.rotulo }}{% if etapa.origem %} <span class="origem">p. {{ etapa.origem.pagina }}</span>{% endif %}</p>
+          {% for pedida in etapa.itens %}
+          <p class="campo-da-decisao"><label for="d-{{ pedida.tipo }}-{{ pedida.ref }}">{% if pedida.tipo == "forma" %}Como a Etapa é concluída{% elif pedida.tipo == "eliminatoria" %}É eliminatória?{% else %}É classificatória?{% endif %}</label>
+            <select id="d-{{ pedida.tipo }}-{{ pedida.ref }}" name="{{ pedida.chave }}">
+              {% with atual=decisoes|dicionario_simples:pedida.chave %}
+              <option value="">— escolha —</option>
+              {% if pedida.tipo == "forma" %}
+              <option value="pontuada"{% if atual == "pontuada" %} selected{% endif %}>Com pontuação</option>
+              <option value="decisoria"{% if atual == "decisoria" %} selected{% endif %}>Com decisão, sem nota</option>
+              {% else %}
+              <option value="sim"{% if atual == "sim" %} selected{% endif %}>Sim</option>
+              <option value="nao"{% if atual == "nao" %} selected{% endif %}>Não</option>
+              {% endif %}
+              {% endwith %}
+            </select></p>
+          {% endfor %}
+        </li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+    {% endif %}
+
+    {% if grupos.fundamentos %}
+    <fieldset class="grupo-de-decisoes">
+      <legend>Data da norma da reserva</legend>
+      <p class="decisao-normativa">O GPS exige a data do fundamento da reserva. Se o edital não a diz e
+        você não a tem agora, deixe em branco: a regra fica de fora e você a informa na etapa Perfis.</p>
+      <ul class="lista-de-decisoes">
+        {% for pedida in grupos.fundamentos %}
+        <li><p class="campo-da-decisao"><label for="d-fundamento-{{ pedida.ref }}">{{ pedida.rotulo }}</label>
+          <input id="d-fundamento-{{ pedida.ref }}" type="date" name="{{ pedida.chave }}" value="{{ decisoes|dicionario_simples:pedida.chave }}"></p>
+          <p class="origem">{{ pedida.contexto }}</p></li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+    {% endif %}
+
+    <p class="acoes"><button type="submit" class="botao">Aplicar as decisões e conferir de novo</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if traducao.nao_importados %}
+<details class="grupo-da-importacao">
+  <summary>Não entra ({{ traducao.nao_importados|length }})</summary>
+  <ul class="lista-da-importacao">{% for item in traducao.nao_importados %}<li>{{ item.texto }}{% if item.origem %} <span class="origem">p. {{ item.origem.pagina }}</span>{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% if traducao.derivados %}
+<details class="grupo-da-importacao">
+  <summary>Calculado pelo GPS ({{ traducao.derivados|length }})</summary>
+  <ul class="lista-da-importacao">{% for item in traducao.derivados %}<li>{% if item.ref %}{{ item.ref }} — {% endif %}{{ item.campo }}: {{ item.valor }} ({{ item.motivo }})</li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% if documento.pendencias %}
+<details class="grupo-da-importacao">
+  <summary>Escrito por quem fez o arquivo ({{ documento.pendencias|length }})</summary>
+  <ul class="lista-da-importacao">{% for item in documento.pendencias %}<li>{{ item.texto }} <span class="origem">p. {{ item.origem.pagina }}{% if item.origem.item %}, {{ item.origem.item }}{% endif %}</span></li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% if gps.total %}
+<details class="grupo-da-importacao">
+  <summary>O que ainda faltará compor ({{ gps.impede|contagem:"impede,impedem" }} a submissão)</summary>
+  <p class="ajuda">O GPS diria isto do rascunho importado{% if traducao.provisoria %}, com as decisões ainda em aberto{% endif %}. Não impede a importação: você completa nas etapas.</p>
+  {% for grupo in gps.por_etapa %}
+  <h3>{{ grupo.etapa }}</h3>
+  <ul class="lista-da-importacao">{% for entrada in grupo.itens|agrupar_repetidas %}<li>{% if entrada.item %}{% if entrada.item.severidade == "erro" %}<span class="impede">Impede</span>{% else %}<span class="aviso-curto">Aviso</span>{% endif %} {{ entrada.item.mensagem }}{% else %}<span class="aviso-curto">Aviso</span> {{ entrada.resumo }}{% endif %}</li>{% endfor %}</ul>
+  {% endfor %}
+</details>
+{% endif %}
+{% endif %}
+
+<div class="rodape-da-importacao">
+  {% if situacao == "pronto" %}
+  <p>Nada foi gravado ainda. Ao importar, o rascunho deste Edital recebe o que está acima, e a
+    importação fica registrada na trilha.</p>
+  <form method="post" action="{% url 'interface:importar-confirmar' edital.id %}" class="formulario-em-linha">
+    {% csrf_token %}
+    <input type="hidden" name="conteudo" value="{{ conteudo }}">
+    <input type="hidden" name="nome_do_arquivo" value="{{ nome_do_arquivo }}">
+    <input type="hidden" name="vinculo" value="{{ vinculo }}">
+    {% for chave, valor in decisoes.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+    <button type="submit" class="botao">Importar para o rascunho</button>
+  </form>
+  {% elif situacao == "decisoes" %}
+  <p>Responda às decisões para poder importar.</p>
+  {% endif %}
+  <p><a class="acao" href="{% url 'interface:importar' edital.id %}">Escolher outro arquivo</a> ·
+    <a class="acao" href="{{ voltar }}">Voltar à composição</a></p>
+</div>
+{% endblock %}

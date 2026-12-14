@@ -134,6 +134,7 @@ CAMPOS = {
         "deliberationRule": "Regra de deliberação",
         # A admissão do vídeo (166).
         "videoOption": "Admite vídeo gravado pelo candidato",
+        "ownResultPublication": "Publicar resultado próprio desta etapa",
     },
     "sections": {"title": "Título", "content": "Texto", "order": "Ordem"},
     "attachments": {

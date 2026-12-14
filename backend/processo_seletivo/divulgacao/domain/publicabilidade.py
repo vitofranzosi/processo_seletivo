@@ -25,6 +25,7 @@ código da recusa sem repetir aqui a regra que vive aqui.
 from dataclasses import dataclass, field
 
 from processo_seletivo.classificacao.application.selectors import ORIGEM_SORTEIO, estado_do_marco
+from processo_seletivo.shared.api.problems import DomainError
 
 INFORMACAO, AVISO, IMPEDIMENTO = "informacao", "aviso", "impedimento"
 
@@ -355,7 +356,18 @@ def aferir(
     Quem chama sem `sucede` — o comando, que precisa saber apenas se recusa — recebe `informacao`
     no lugar de `aviso`, e a decisão dele é a mesma nos dois casos.
     """
-    estado = estado_do_marco(edital=edital, marco_id=marco_id, at=at, lista_id=lista_id)
+    try:
+        estado = estado_do_marco(edital=edital, marco_id=marco_id, at=at, lista_id=lista_id)
+    except DomainError as recusa:
+        from processo_seletivo.divulgacao.application.definitivas_da_etapa import (
+            CODIGOS_DA_DEFINITIVA_DA_ETAPA,
+        )
+
+        if recusa.code not in CODIGOS_DA_DEFINITIVA_DA_ETAPA:
+            raise
+        return Afericao(
+            IMPEDIMENTO, recusa.code, recusa.detail, recusa.status, admite_sucessor=False
+        )
     # **Ato de sorteio não se afere recomputando** (021, FR-069, R-014). Ele também não é
     # recomputável, e pela razão oposta: não falta regra, falta cabimento — recalcular por Etapas
     # produziria uma ordem que não é a dele. A obsolescência dele já veio decidida no estado, pela
@@ -386,6 +398,30 @@ def aferir(
             STATUS[SUCEDIDO],
             estado["divergencias"],
             ADMITE_SUCESSOR[SUCEDIDO],
+        )
+    chave_das_definitivas = "publicacoesDefinitivasDasEtapas"
+    universo_atual = (estado.get("proposta") or {}).get("universo") or {}
+    universo_do_ato = getattr(ato, "universo", None) or {}
+    if sorteado:
+        from processo_seletivo.divulgacao.application.definitivas_da_etapa import (
+            conferir_base_da_ordem,
+        )
+        from processo_seletivo.publicacoes.application.selectors import effective_version
+
+        try:
+            conferir_base_da_ordem(
+                edital, ato, effective_version(edital_id=edital.pk, at=at).content
+            )
+        except DomainError as recusa:
+            return Afericao(
+                IMPEDIMENTO, recusa.code, recusa.detail, recusa.status, admite_sucessor=True
+            )
+    elif universo_atual.get(chave_das_definitivas) != universo_do_ato.get(chave_das_definitivas):
+        return Afericao(
+            IMPEDIMENTO,
+            "definitiva_da_etapa_superada",
+            "Emita uma nova ordem com os resultados definitivos vigentes das etapas.",
+            409,
         )
 
     # O reingresso pendente é pergunta sobre **Etapas**: falta Resultado na Etapa seguinte para

@@ -244,6 +244,8 @@ def _etapa(**numeros):
         alcance=None,
         # A admissão do vídeo (166): a Etapa que não o admite.
         admite_video=False,
+        # A publicação própria (185): a Etapa cujo resultado sai pelo marco.
+        publica_resultado_proprio=False,
     )
     return SimpleNamespace(**{**campos, **numeros})
 

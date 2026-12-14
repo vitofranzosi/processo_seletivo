@@ -1,5 +1,5 @@
 {% extends "portal/base.html" %}
-{% block titulo %}Agenda: {{ cabecalho.etapa }} — {{ cabecalho.edital }}{% endblock %}
+{% block titulo %}{{ titulo|default:"Agenda" }}: {{ cabecalho.etapa }} — {{ cabecalho.edital }}{% endblock %}
 {% block conteudo %}
 {% comment %}
 **A agenda publicada de uma Etapa** (167, FR-7225 a FR-7227, FR-7245; protótipo `publica.html`).
@@ -12,7 +12,7 @@ filtra, ela não os recebe. Na Etapa restrita por Modalidade, só o número de i
 com `?busca=` pode ser guardado. Sem tabela, como as demais listas públicas: uma lista por dia.
 {% endcomment %}
 <p class="meta"><a href="{% url 'portal:selecao' edital.id %}">{{ cabecalho.edital }}</a>{% if cabecalho.unidade.sigla %} · {{ cabecalho.unidade.sigla }}{% endif %}</p>
-<h1>Agenda: {{ cabecalho.etapa }}</h1>
+<h1>{{ titulo|default:"Agenda" }}: {{ cabecalho.etapa }}</h1>
 <p class="sub">Publicada em {{ ato.praticado_em|date:"d/m/Y" }}, assinada por {% if cabecalho.signatario.nome %}{{ cabecalho.signatario.nome }} — {% endif %}{{ cabecalho.signatario.cargo }}{% if ato.veiculo == "EXTERNO" %}; publicada também em {{ ato.publicado_fora_onde }}, em {{ ato.publicado_fora_em|date:"d/m/Y" }}{% endif %}.{% if remarcacoes %} Depois, {{ remarcacoes }} remarcaç{{ remarcacoes|pluralize:"ão individual,ões individuais" }}, marcada{{ remarcacoes|pluralize:"s" }} na lista.{% endif %}</p>
 
 <section class="painel busca-na-agenda" aria-labelledby="busca-titulo">

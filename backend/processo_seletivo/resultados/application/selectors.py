@@ -14,6 +14,8 @@ consulta a mais não é gargalo.
 
 from collections import defaultdict
 
+from django.db.models import Q
+
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
 from processo_seletivo.resultados.models import ResultadoEtapa
 
@@ -321,7 +323,7 @@ def resultados_visiveis(inscricao):
     traria uma cópia do Edital por linha — e os Resultados vigentes (T-009).
     """
     from processo_seletivo.classificacao.domain.universo import por_identidade
-    from processo_seletivo.divulgacao.models import PublicacaoResultado
+    from processo_seletivo.divulgacao.models import DesfechoPublicadoDaEtapa, PublicacaoResultado
 
     publicacoes = list(
         PublicacaoResultado.objects.filter(
@@ -341,11 +343,22 @@ def resultados_visiveis(inscricao):
     # resultado preliminar (ou a homologação) da Etapa autoriza o mesmo acesso que a divulgação do
     # marco autoriza, pela mesma razão: a instituição já afirmou aquele resultado.
     das_inscricoes = _etapas_das_publicacoes_das_inscricoes(inscricao)
-    if not publicacoes and not das_inscricoes:
+    # **O terceiro fato autorizador: a publicação própria da Etapa** (185, FR-8705). Só a linha
+    # vigente: a sucedida é história, e a decisão de recurso chega pelo Resultado sucessor. A versão
+    # que o ato citou entra no mesmo `conteudos_das_versoes` das outras, e não por
+    # `select_related("publicacao__versao")`, que traria uma cópia do Edital por linha (013, D-1).
+    proprios = list(
+        DesfechoPublicadoDaEtapa.objects.filter(
+            inscricao=inscricao, publicacao__sucessora__isnull=True
+        ).select_related("publicacao")
+    )
+    if not publicacoes and not das_inscricoes and not proprios:
         return []
 
     conteudos = conteudos_das_versoes(
-        {p.ato.versao_id for p in publicacoes} | {versao for _etapa, versao in das_inscricoes}
+        {p.ato.versao_id for p in publicacoes}
+        | {versao for _etapa, versao in das_inscricoes}
+        | {item.publicacao.versao_id for item in proprios}
     )
     etapas_autorizadas = {}
     for etapa_id, versao_id in das_inscricoes:
@@ -368,11 +381,24 @@ def resultados_visiveis(inscricao):
             # duas vezes. O primeiro a chegar carrega o rótulo, e a ordem é a de publicação.
             etapas_autorizadas.setdefault(str(etapa_id), rotulos.get(str(etapa_id)) or {})
 
+    proprios_por_etapa = {str(item.publicacao.etapa_id): item for item in proprios}
+    etapas_legadas = set(etapas_autorizadas) - proprios_por_etapa.keys()
+    for identidade, item in proprios_por_etapa.items():
+        etapas_autorizadas[identidade] = (
+            por_identidade(
+                (conteudos.get(item.publicacao.versao_id) or {}).get("stages"), identidade
+            )
+            or {}
+        )
     if not etapas_autorizadas:
         return []
 
     resultados = list(
-        ResultadoEtapa.vigentes.filter(inscricao=inscricao, etapa_id__in=list(etapas_autorizadas))
+        ResultadoEtapa.objects.filter(inscricao=inscricao)
+        .filter(
+            Q(etapa_id__in=etapas_legadas, sucessor__isnull=True)
+            | Q(pk__in=[item.resultado_id for item in proprios])
+        )
         # `decisao__recurso` entra na junção: o protocolo é o que identifica a decisão para quem a
         # recebe, e buscá-lo depois custaria uma consulta por Resultado corrigido — o tipo de custo
         # que só aparece quando o histórico cresce. A `avaliacao` entra pela mesma razão: é dela que
@@ -388,6 +414,7 @@ def resultados_visiveis(inscricao):
         .order_by("consolidado_em")
     )
     fichas = _fichas_dos_resultados(resultados)
+    a_publicar = _correcoes_a_publicar(inscricao, proprios)
     return [
         {
             # O identificador vai no dicionário porque a tela precisa dele **no endereço** do
@@ -427,6 +454,10 @@ def resultados_visiveis(inscricao):
             # que renomeie critério não muda o que o titular lê. A visibilidade é a da nota — esta
             # mesma função —, e nada além do próprio Resultado do titular entra aqui.
             "ficha": fichas.get(resultado.id),
+            # **A decisão do recurso, antes da definitiva** (185, FR-8706): o resultado mostrado é o
+            # da preliminar, que é o divulgado; a correção deferida só vale com a definitiva, e quem
+            # recorreu precisa saber, aqui, o que vai mudar e por quê.
+            "correcao_a_publicar": a_publicar.get(resultado.id),
         }
         for resultado in sorted(
             resultados,
@@ -436,6 +467,38 @@ def resultados_visiveis(inscricao):
             ),
         )
     ]
+
+
+def _correcoes_a_publicar(inscricao, proprios):
+    """`{Resultado divulgado: correção}` dos deferidos que aguardam a definitiva da Etapa (185).
+
+    Uma consulta, e só quando há publicação própria: o Resultado vigente da Etapa que não é o
+    divulgado é o sucessor que a decisão produziu, e ele só aparece na lista com a definitiva.
+    """
+    if not proprios:
+        return {}
+    from processo_seletivo.divulgacao.application.etapas import DESFECHOS
+
+    divulgados = {item.resultado_id: str(item.publicacao.etapa_id) for item in proprios}
+    vigentes = (
+        ResultadoEtapa.vigentes.filter(
+            inscricao=inscricao, etapa_id__in=set(divulgados.values()), decisao__isnull=False
+        )
+        .exclude(pk__in=list(divulgados))
+        .select_related("decisao__recurso")
+    )
+    por_etapa = {str(resultado.etapa_id): resultado for resultado in vigentes}
+    saida = {}
+    for divulgado, etapa_id in divulgados.items():
+        sucessor = por_etapa.get(etapa_id)
+        if sucessor is None:
+            continue
+        saida[divulgado] = {
+            "desfecho": DESFECHOS.get(sucessor.consequencia, sucessor.get_consequencia_display()),
+            "protocolo": sucessor.decisao.recurso.protocolo,
+            "decidido_em": sucessor.decisao.decidido_em,
+        }
+    return saida
 
 
 def detalhamento_do_resultado(resultado):

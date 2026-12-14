@@ -1,0 +1,74 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Registrar chamada feita fora do sistema{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:ocupacao' edital.id marco_id %}">Ocupação de vagas</a> › <span aria-current="page">Chamada feita fora do sistema</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/piloto-ds.css' %}">{% endblock %}
+{% block conteudo %}<div class="piloto-ds">
+<h1>Registrar chamada feita fora do sistema</h1>
+<p class="sub">A chamada que este Perfil fez antes de a sequência existir aqui. Ela passa pelas mesmas verificações de uma chamada de hoje, e nada é enviado à pessoa: ela já foi chamada.</p>
+
+{% if aviso %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ aviso }}</p>{% endif %}
+
+{% if conferencia %}
+<h2>O que será registrado</h2>
+<dl class="meta">
+  <dt>Pessoa</dt><dd>{{ escolhida.nome }}, {{ escolhida.posicao }}ª da ordem</dd>
+  <dt>Data do ato ou da publicação original</dt><dd>{{ ato_em|date:"d/m/Y H:i" }}</dd>
+  <dt>Documento que a comprova</dt><dd>{{ campos.documento }}</dd>
+  <dt>Fundamento da convocação</dt><dd>{{ campos.fundamento }}</dd>
+  <dt>Data do registro no sistema</dt><dd>agora, em seu nome</dd>
+  {% if vencimento %}<dt>Vencimento</dt><dd>{{ vencimento|date:"d/m/Y H:i" }}</dd>{% endif %}
+</dl>
+<p class="nota">O prazo desta chamada corre da data original, e não do registro. Nada será enviado a {{ escolhida.nome }}: a chamada já foi feita.</p>
+<form method="post" action="{% url 'interface:chamada-externa' edital.id marco_id %}" class="confirmar">
+  {% csrf_token %}
+  <input type="hidden" name="confirmar" value="1">
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}">
+  {% for nome, valor in campos.items %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}
+  <p class="salvar">
+    <button type="submit" class="botao">Registrar a chamada de {{ escolhida.nome }}</button>
+    <a href="{% url 'interface:ocupacao' edital.id marco_id %}" class="acao">Voltar à ocupação</a>
+  </p>
+</form>
+{% else %}
+<form method="get" action="{% url 'interface:chamada-externa' edital.id marco_id %}">
+  <p class="campo">
+    <label for="lista">Lista</label>
+    <select id="lista" name="lista">
+      {% for recorte in recortes %}<option value="{{ recorte.id }}"{% if recorte.id == campos.lista %} selected{% endif %}>{{ recorte.rotulo }}</option>{% endfor %}
+    </select>
+  </p>
+  <p class="acoes"><button type="submit" class="botao">Mostrar a ordem desta lista</button></p>
+</form>
+<form method="post" action="{% url 'interface:chamada-externa' edital.id marco_id %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}">
+  <input type="hidden" name="lista" value="{{ campos.lista }}">
+  <p class="campo">
+    <label for="inscricao">Quem foi chamado</label>
+    <select id="inscricao" name="inscricao" required aria-describedby="ajuda-inscricao">
+      {% for pessoa in pessoas %}<option value="{{ pessoa.id }}"{% if pessoa.id == campos.inscricao %} selected{% endif %}>{{ pessoa.posicao }}ª — {{ pessoa.nome }}</option>{% endfor %}
+    </select>
+    <span class="ajuda" id="ajuda-inscricao">{% if pessoas %}Quem já tem chamada neste Perfil não aparece: a mesma pessoa não se chama duas vezes.{% else %}Todas as pessoas que a ordem desta lista alcança já têm chamada neste Perfil.{% endif %}</span>
+  </p>
+  <p class="campo">
+    <label for="ato_em">Data e hora do ato ou da publicação original</label>
+    <input type="datetime-local" id="ato_em" name="ato_em" value="{{ campos.ato_em }}" required>
+  </p>
+  <p class="campo">
+    <label for="documento">Documento que comprova a chamada</label>
+    <input type="text" id="documento" name="documento" value="{{ campos.documento }}" required aria-describedby="ajuda-documento">
+    <span class="ajuda" id="ajuda-documento">Onde foi publicada, o número do processo, o endereço da página.</span>
+  </p>
+  <p class="campo">
+    <label for="fundamento">Fundamento da convocação</label>
+    <textarea id="fundamento" name="fundamento" rows="3" required>{{ campos.fundamento }}</textarea>
+  </p>
+  <p class="campo">
+    <label for="vencimento">Vencimento do prazo (opcional)</label>
+    <input type="datetime-local" id="vencimento" name="vencimento" value="{{ campos.vencimento }}">
+  </p>
+  <p class="acoes"><button type="submit" class="botao">Conferir a chamada</button>
+    <a href="{% url 'interface:ocupacao' edital.id marco_id %}" class="acao">Voltar à ocupação</a></p>
+</form>
+{% endif %}
+</div>{% endblock %}

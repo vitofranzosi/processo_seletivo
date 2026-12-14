@@ -310,6 +310,24 @@ conferência no alto, abria rolada até o cartão, longe do que a pessoa acabou 
         for publicada. A pontuação máxima da Etapa precisa continuar sendo a soma das máximas dos
         critérios: altere-a no mesmo ato.</span>
     </p>
+    {% comment %}
+    Os períodos da publicação própria (185, FR-8713, D-002). Quem liga a publicação própria de uma
+    Etapa informa aqui os quatro períodos, e o GPS cria os Eventos já vinculados a ela. Quem a
+    desliga não precisa fazer nada além disso: os Eventos dela saem no mesmo ato, e o resumo os lista.
+    {% endcomment %}
+    <div id="novos-periodos-do-resultado">
+      {% for linha in novos_periodos_do_resultado %}
+      {% include "interface/_retificacao_periodos_do_resultado.html" with indice=linha.indice campos=linha.campos %}
+      {% endfor %}
+    </div>
+    <p class="acrescentar">
+      <button type="button" class="botao secundario"
+              hx-get="{% url 'interface:fragmento-retificacao-periodos-do-resultado' edital.id %}"
+              hx-target="#novos-periodos-do-resultado"
+              hx-swap="beforeend">Informar os períodos da publicação própria</button>
+      <span class="ajuda">Use ao mudar para Sim a publicação própria de uma Etapa. Os quatro eventos
+        entram no Cronograma quando a Retificação for publicada.</span>
+    </p>
     {% elif secao.id == 'anexos' %}
     <div id="novos-anexos">
       {% for linha in novos_anexos %}

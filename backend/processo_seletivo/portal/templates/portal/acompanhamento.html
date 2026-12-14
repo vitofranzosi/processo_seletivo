@@ -257,6 +257,15 @@ As duas coisas são possíveis porque as projeções são duas (FR-017, FR-059).
     Resultado corrigido em cumprimento da decisão de {{ etapa.corrigido_em|date:"d/m/Y" }} no recurso {{ etapa.corrigido_por }}. O resultado anterior permanece registrado.
   </p>
   {% endif %}
+  {% if etapa.correcao_a_publicar %}
+  {% comment %}
+    A decisão do recurso antes do resultado definitivo (185, FR-8706): o que se lê acima é o que a
+    preliminar divulgou, e a correção só vale com a definitiva.
+  {% endcomment %}
+  <p class="meta corrigido">
+    O julgamento do seu recurso {{ etapa.correcao_a_publicar.protocolo }}, em {{ etapa.correcao_a_publicar.decidido_em|date:"d/m/Y" }}, corrigiu este resultado: ele passa a ser «{{ etapa.correcao_a_publicar.desfecho }}» com a publicação do resultado definitivo.
+  </p>
+  {% endif %}
 </section>
 {% endfor %}
 

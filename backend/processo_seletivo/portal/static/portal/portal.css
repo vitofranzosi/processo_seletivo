@@ -969,6 +969,11 @@ form.convite{margin:.75rem 0 0}
 .resultado thead th{font-size:.8125rem;color:var(--texto-fraco);text-transform:uppercase;
   letter-spacing:.02em;white-space:nowrap}
 .resultado td:last-child{text-align:right;white-space:nowrap}
+/* A lista da Etapa (185) termina no desfecho, que é frase, e não número: alinhado à esquerda e
+   quebrando linha, ele cabe em 375 px sem rolar. Quem não quebra é o protocolo, que é o que o
+   candidato procura e se lia partido em dois ("INS-2026-" / "1981"). */
+.resultado-da-etapa td:last-child{text-align:left;white-space:normal}
+.resultado-da-etapa td:first-child{white-space:nowrap}
 /* A legenda da tabela, quando ela é visível (021): é frase, e não rótulo — alinhada à esquerda e
    com a mesma cor de texto secundário do resto do portal. */
 .resultado caption{text-align:left;color:var(--texto-fraco);font-size:.875rem;

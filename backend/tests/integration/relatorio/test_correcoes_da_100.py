@@ -64,6 +64,8 @@ def test_perfil_sem_inscricao_nao_deve_resultado(db):
 def test_a_trilha_e_dita_pelo_que_registra(pendente):
     relatorio = ler(pendente)
     titulos = [titulo for titulo, _ in relatorio.pontos_de_atencao]
-    assert "A trilha de auditoria tem 2 registros depois do encerramento." in titulos
+    # Três desde a `184`: o desfecho na ampla, a apuração seguinte da ampla e a da reservada, que
+    # o efeito da ampla tornou obsoleta e o mesmo ato emite (`0352163e`, achado anterior à 184).
+    assert "A trilha de auditoria tem 3 registros depois do encerramento." in titulos
     _, anexo = executiva_e_anexo(texto_do_documento(relatorio))
     assert "A contagem cobre os atos que a trilha registra, e não todo acontecimento." in anexo

@@ -23,7 +23,9 @@ def test_encerrado_com_convocacao_no_prazo_e_acompanhamento(pendente):
     titulos = [titulo for titulo, _ in relatorio.pontos_de_atencao]
     assert titulos == [
         "O Edital está encerrado no GPS, mas ainda há providência pendente.",
-        "A trilha de auditoria tem 2 registros depois do encerramento.",
+        # Três desde a `184`: a apuração seguinte da reservada sai no mesmo ato do desfecho na
+        # ampla, como a da ampla (`0352163e`); os rótulos acima não mudam, só a contagem.
+        "A trilha de auditoria tem 3 registros depois do encerramento.",
         "O GPS não registra matrículas.",
     ]
 

@@ -305,6 +305,10 @@ QUEM_CARREGA = {
         "ocupacao_acrescimo.html",
         "ocupacao_nao_preenchida.html",
         "lista.html",
+        # As três conferências da sequência de convocação (184), na mesma família da ocupação.
+        "ocupacao_sequencia.html",
+        "ocupacao_acrescimo_no_perfil.html",
+        "ocupacao_chamada_externa.html",
     },
     "interface/grupos/terminais.css": {
         # O Centro de Controle (136) desenha Encerrar e Cancelar como o detalhe os desenha.
@@ -410,6 +414,12 @@ QUEM_CARREGA = {
     "interface/telas/corte.css": {"corte.html", "corte_confirmar.html"},
     # As publicações das inscrições (148): a escolha do ato e a conferência dos nomes.
     "interface/telas/publicacoes-das-inscricoes.css": {"publicacoes_das_inscricoes.html"},
+    # A importação por arquivo (183): escolher, conferir e a orientação sobre o arquivo.
+    "interface/telas/importacao.css": {
+        "importar.html",
+        "importar_conferencia.html",
+        "arquivo_de_configuracao.html",
+    },
 }
 
 

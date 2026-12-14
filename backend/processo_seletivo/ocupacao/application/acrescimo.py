@@ -77,9 +77,12 @@ def impedimento(conteudo, *, perfil_id, lista_id=None):
     if fora:
         return (
             nomes.ACRESCIMO_FORA_DA_LINHA_GERAL,
-            "A vaga acrescida alcança só a ampla concorrência de Perfil cujo quadro tem só a linha "
-            "geral. Este Perfil reparte vagas entre modalidades, e essa repartição está fora do "
-            "acréscimo.",
+            # **A frase mudou com a `184`** (FR-8625, UX-1083): o Perfil que reparte vagas entre
+            # modalidades tem caminho — a vaga é registrada no Perfil e vai ao recorte pela
+            # sequência de convocação. O que continua fora é escolher o recorte aqui.
+            "Este Perfil reparte vagas entre modalidades: a vaga acrescida é registrada no Perfil, "
+            "e vai ao recorte que a sequência transcrita do Edital indica — e não a um recorte "
+            "escolhido aqui.",
         )
     return None
 
@@ -395,6 +398,15 @@ def previa_do_desfazimento(*, edital, acrescimo_id, quantidade, pessoas_chamadas
     ato seria recusado.
     """
     registro = _acrescimo_do_edital(edital, acrescimo_id)
+    if registro.lote is not None:
+        # **A linha do lote se desfaz pelo lote** (184, FR-8619): desfeita aqui, a vaga sairia do
+        # recorte sem devolver a posição, e a sequência ficaria adiantada para sempre.
+        raise DomainError(
+            nomes.ACRESCIMO_DO_PERFIL,
+            "Esta vaga foi acrescida pela sequência de convocação do Perfil: desfaça-a pelo "
+            "acréscimo do Perfil, que devolve as posições que ela consumiu.",
+            409,
+        )
     variacao = _inteiro(quantidade)
     previa = _previa(
         edital=edital,

@@ -69,6 +69,12 @@ class Recurso(models.Model):
         on_delete=models.PROTECT,
         related_name="recursos",
     )
+    desfecho_publicado_da_etapa = models.ForeignKey(
+        "divulgacao.DesfechoPublicadoDaEtapa",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+    )
     versao = models.ForeignKey(VersaoConsolidada, on_delete=models.PROTECT, related_name="recursos")
     # Os dois juntos são "havia prazo, e era este". Nulos quando o Edital não declarou janela: o
     # sistema não inventa prazo, e a ausência é a afirmação certa (FR-028).

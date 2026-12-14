@@ -10,16 +10,19 @@ from processo_seletivo.interface import (
     duvidas,
     entrada_institucional,
     habilitacao_do_assistente,
+    importacao,
     inscricoes_publicadas,
     kit_de_divulgacao,
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
+    resultados_da_etapa,
     trilha_da_unidade,
     unidades,
     verificacao,
     views,
     views_da_nao_preenchida,
+    views_da_sequencia,
     views_formalizacao,
 )
 
@@ -179,6 +182,17 @@ urlpatterns = [
     # A Visão do Sistema (105). **Com barra no fim**, ao contrário das vizinhas: o manual pede os
     # arquivos dele por endereço relativo (`assets/style.css`), e sem a barra o navegador os
     # procuraria em `/gestao/assets/`.
+    # A orientação do arquivo de configuração e os downloads da skill (183, FR-8552, FR-8555).
+    path(
+        "arquivo-de-configuracao/",
+        importacao.arquivo_de_configuracao,
+        name="arquivo-de-configuracao",
+    ),
+    path(
+        "arquivo-de-configuracao/<str:arquivo>",
+        importacao.arquivo_de_configuracao_baixar,
+        name="arquivo-de-configuracao-baixar",
+    ),
     path("documentacao/", documentacao.visao_do_sistema, name="documentacao"),
     path(
         "documentacao/<path:arquivo>",
@@ -284,6 +298,19 @@ urlpatterns = [
     # Partir de um Edital anterior (023). Fora do POST da etapa porque não é gravação de etapa:
     # é um ato só, sobre um rascunho que precisa estar vazio.
     path("editais/<uuid:edital_id>/reaproveitar", views.reaproveitar, name="reaproveitar"),
+    # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
+    # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
+    path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),
+    path(
+        "editais/<uuid:edital_id>/importar/confirmar",
+        importacao.importar_confirmar,
+        name="importar-confirmar",
+    ),
+    path(
+        "editais/<uuid:edital_id>/importacao/conferir-item",
+        importacao.importacao_conferir_item,
+        name="importacao-conferir-item",
+    ),
     path("editais/<uuid:edital_id>/previa", views.previa, name="previa"),
     path(
         "editais/<uuid:edital_id>/previa/documento",
@@ -370,6 +397,11 @@ urlpatterns = [
         "editais/<uuid:edital_id>/inscricoes/publicacoes",
         inscricoes_publicadas.publicacoes_das_inscricoes,
         name="publicacoes-das-inscricoes",
+    ),
+    path(
+        "editais/<uuid:edital_id>/etapas/<uuid:etapa_id>/resultado",
+        resultados_da_etapa.publicar,
+        name="publicar-resultado-da-etapa",
     ),
     path(
         "inscricoes/<uuid:inscricao_id>/",
@@ -521,6 +553,11 @@ urlpatterns = [
         "editais/<uuid:edital_id>/fragmentos/retificacao/criterio-de-avaliacao",
         views.fragmento_retificacao_criterio_de_avaliacao,
         name="fragmento-retificacao-criterio-de-avaliacao",
+    ),
+    path(
+        "editais/<uuid:edital_id>/fragmentos/retificacao/periodos-do-resultado",
+        views.fragmento_retificacao_periodos_do_resultado,
+        name="fragmento-retificacao-periodos-do-resultado",
     ),
     path("fragmentos/remover", views.fragmento_remover, name="fragmento-remover"),
     # A organização do trabalho (011). Nenhuma rota usa `etapas/` como segmento: a palavra já
@@ -701,6 +738,34 @@ urlpatterns = [
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/desfazer-acrescimo",
         views.desfazer_acrescimo_view,
         name="desfazer-acrescimo",
+    ),
+    # A sequência de convocação, o acréscimo do Perfil, o desfazimento do lote, a história e a
+    # chamada feita fora do sistema (184). Pendem da ocupação pela razão do acréscimo da `097`:
+    # mudam as vagas dos recortes que ela mostra.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/sequencia",
+        views_da_sequencia.sequencia,
+        name="sequencia-de-convocacao",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/historia",
+        views_da_sequencia.historia,
+        name="historia-externa",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/acrescimo-no-perfil",
+        views_da_sequencia.acrescimo_no_perfil,
+        name="acrescimo-no-perfil",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/desfazer-lote",
+        views_da_sequencia.desfazer_lote,
+        name="desfazer-lote",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/chamada-externa",
+        views_da_sequencia.chamada_externa,
+        name="chamada-externa",
     ),
     # A declaração de vaga não preenchida e o desfazimento dela (155, FR-6323, FR-6334). Pendem da
     # ocupação, onde a situação é dita, e têm os dois passos na mesma rota, como o acréscimo.

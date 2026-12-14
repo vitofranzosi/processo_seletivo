@@ -26,10 +26,10 @@
       <select id="etapa-{{ indice }}-scheduleEventId" name="etapa-{{ indice }}-scheduleEventId"
               aria-describedby="ajuda-evento-{{ indice }}">
         <option value="">Sem vínculo</option>
-        {% for evento in eventos %}
+        {% for evento in eventos %}{% if not evento.vinculoDoResultado or evento.id == etapa_linha.scheduleEventId %}
         <option value="{{ evento.id }}"
                 {% if evento.id == etapa_linha.scheduleEventId %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>
-        {% endfor %}
+        {% endif %}{% endfor %}
       </select>
       <span class="oculto" id="ajuda-evento-{{ indice }}">As datas vêm do Evento; não se digitam
         aqui.</span>
@@ -333,6 +333,46 @@
   institucional que ainda não existe (P-0). Desabilitado ele não é enviado, e a Etapa que o tinha
   marcado em desenvolvimento continua marcada no rascunho só se a chave voltar.
   {% endcomment %}
+  {% comment %}
+  A publicação própria do resultado (185, FR-8700, FR-8711, D-002, D-004). **Só na Etapa decisória
+  restrita por modalidade**: o bloco leva as duas marcas que a folha esconde quando a forma é
+  pontuada ou o alcance é de todas as inscrições — e a leitura do formulário descarta o Sim que
+  chegar de fora do recorte. Com Sim, o cartão pede os quatro períodos; quem cria e vincula os
+  Eventos no Cronograma é o GPS, ao gravar. Os campos de data **não** levam `required`: escondidos
+  pela folha, o navegador recusaria o envio sem conseguir mostrar onde.
+  {% endcomment %}
+  <div class="campos dependentes so-decisoria so-restrita">
+    <p>
+      <label for="etapa-{{ indice }}-publicaResultadoProprio">Publicar resultado próprio desta etapa</label>
+      {% recusa_de recusas "etapa" indice "ownResultPublication" as recusado_resultado %}
+      <select id="etapa-{{ indice }}-publicaResultadoProprio" name="etapa-{{ indice }}-publicaResultadoProprio"
+              aria-describedby="ajuda-resultado-proprio-{{ indice }}{% if recusado_resultado %} recusa-etapa-{{ indice }}-ownResultPublication{% endif %}"
+              {% if recusado_resultado %}aria-invalid="true"{% endif %}>
+        <option value="0"{% if not etapa_linha.ownResultPublication %} selected{% endif %}>Não</option>
+        <option value="1"{% if etapa_linha.ownResultPublication %} selected{% endif %}>Sim</option>
+      </select>
+      <span class="oculto" id="ajuda-resultado-proprio-{{ indice }}">Com Sim, o resultado desta etapa sai em ato próprio, com prazo de recurso, e o Cronograma ganha os quatro eventos abaixo.</span>
+      {% if recusado_resultado %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-ownResultPublication">{{ recusado_resultado }}</span>{% endif %}
+    </p>
+    <fieldset class="opcoes so-resultado-proprio">
+      <legend>Períodos da publicação própria</legend>
+      {% for periodo in etapa_linha.ownResultPeriods %}
+      {% recusa_de recusas "etapa" indice periodo.campo as recusado_periodo %}
+      <p class="campo">
+        <label for="etapa-{{ indice }}-{{ periodo.campo }}">{{ periodo.rotulo }} — início</label>
+        <input type="datetime-local" id="etapa-{{ indice }}-{{ periodo.campo }}"
+               name="etapa-{{ indice }}-resultado-{{ periodo.papel }}-inicio" value="{{ periodo.inicio }}"
+               {% if recusado_periodo %}aria-invalid="true" aria-describedby="recusa-etapa-{{ indice }}-{{ periodo.papel }}"{% endif %}>
+        {% if recusado_periodo %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-{{ periodo.papel }}">{{ recusado_periodo }}</span>{% endif %}
+      </p>
+      <p class="campo">
+        <label for="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim">{{ periodo.rotulo }} — término <span class="opcional">{% if periodo.papel == "RECURSO" %}(obrigatório){% else %}(opcional){% endif %}</span></label>
+        <input type="datetime-local" id="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim"
+               name="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim" value="{{ periodo.fim }}">
+      </p>
+      {% endfor %}
+    </fieldset>
+  </div>
   {% chave_do_video as video_ligado %}
   <div class="campos dependentes so-decisoria so-colegiada">
     <p class="opcao">

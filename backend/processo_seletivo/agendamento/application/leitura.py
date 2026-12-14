@@ -524,8 +524,10 @@ def agendas_publicadas_do_edital(edital_id):
     uma Retificação que renomeasse a Etapa não reescreve o ato.
     """
     linhas = []
-    for ato in AtoDaAgenda.objects.filter(edital_id=edital_id, especie=PUBLICACAO).order_by(
-        "praticado_em", "id"
+    for ato in (
+        AtoDaAgenda.objects.filter(edital_id=edital_id, especie=PUBLICACAO)
+        .order_by("praticado_em", "id")
+        .select_related("agenda")
     ):
         conteudo = conteudo_do_ato(ato)
         dias = [date.fromisoformat(dia["dia"]) for dia in conteudo.get("dias") or []]
@@ -533,6 +535,7 @@ def agendas_publicadas_do_edital(edital_id):
             {
                 "ato": ato,
                 "agenda_id": ato.agenda_id,
+                "etapa_id": str(ato.agenda.etapa_id),
                 "etapa": conteudo["cabecalho"].get("etapa", ""),
                 "periodo": periodo_por_extenso((dias[0], dias[-1])) if dias else "",
             }

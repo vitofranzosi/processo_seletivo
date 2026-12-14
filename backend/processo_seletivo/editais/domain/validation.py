@@ -31,6 +31,7 @@ from enum import StrEnum
 from uuid import UUID
 
 from processo_seletivo.editais.domain import cadastro_de_reserva, marcos
+from processo_seletivo.editais.domain import etapas as etapas_do_dominio
 from processo_seletivo.editais.domain.calendario import (
     ano_do_evento,
     instante_vencido,
@@ -157,6 +158,10 @@ PERFIL_PUBLICADO = (
     # campo, o degrau 14 o elevava, e a forma publicada não o conferia. Quem o encontrou foi
     # `tests/contract/test_forma_publicada.py`, ao acrescentar `vacancyReversion` ao contrato.
     Campo("vacancyReversion", dict, admite_nulo=True),
+    # A sequência de convocação da `184` (FR-8628). Objeto anulável, como a reversão: nulo é "não
+    # publica"; a forma de dentro é conferida por `_sequencia_de_convocacao`, que recusa com código
+    # próprio e nomeia a posição.
+    Campo("convocationSequence", dict, admite_nulo=True),
     # A forma de comunicar a convocação da `019` (D-009, R-007). **Texto anulável, e nulo é a
     # declaração de que este Edital não disse como convoca** — não a ausência do campo: sempre
     # presente depois do degrau 15, pela mesma razão do quadro depois do 12 e da reversão depois do
@@ -210,6 +215,10 @@ EVENTO_PUBLICADO = (
     # Se a linha do Evento sai na tabela do Cronograma do PDF (144, D-001). Sempre presente, nunca
     # nulo, pela convenção do vizinho de cima.
     Campo("shownInPdf", bool),
+    # O vínculo com a publicação própria de uma Etapa (185, degrau 28, D-001). `null` no Evento que
+    # não pertence a nenhuma; que a Etapa exista, declare a publicação e tenha um Evento por papel é
+    # coerência entre coleções, e mora em `_coerencia_da_publicacao_propria`.
+    Campo("stageResult", dict, admite_nulo=True),
 )
 
 # Os dois identificadores e o código são anuláveis por semântica: `null` é "não restringe". É a
@@ -328,6 +337,9 @@ ETAPA_PUBLICADA = (
     # A admissão do vídeo (166, degrau 25). Que só a Etapa colegiada, com alcance e período, a
     # declare, e só com a chave, é `_coerencia_do_video`.
     Campo("videoOption", bool),
+    # A publicação própria do resultado (185, degrau 28). Que só a Etapa decisória restrita a
+    # declare, e com os quatro Eventos vinculados, é `_coerencia_da_publicacao_propria`.
+    Campo("ownResultPublication", bool),
 )
 
 # Um critério do barema na forma publicada (146, FR-5201). Os decimais na forma canônica da Etapa;
@@ -1673,7 +1685,9 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
         return []
 
     eventos = {
-        evento.get("id") for evento in (snapshot.get("schedule") or []) if isinstance(evento, dict)
+        evento.get("id"): evento
+        for evento in (snapshot.get("schedule") or [])
+        if isinstance(evento, dict) and isinstance(evento.get("id"), str)
     }
     findings = []
     for posicao, item in enumerate(itens):
@@ -1681,6 +1695,31 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
             continue
         caminho = _caminho_da_entidade("stages", item, posicao)
         referencia = item.get("scheduleEventId")
+        publica_resultado = item.get("ownResultPublication", False)
+        if type(publica_resultado) is not bool or (
+            publica_resultado and not etapas_do_dominio.admite_publicacao_propria(item)
+        ):
+            findings.append(
+                _impeditivo(
+                    RESTRICAO_VIOLADA,
+                    "A publicação própria exige uma Etapa decisória restrita por modalidade.",
+                    f"{caminho}/ownResultPublication",
+                )
+            )
+        elif publica_resultado:
+            findings.extend(_cronograma_do_resultado_da_etapa(item, snapshot, eventos, caminho))
+            from processo_seletivo.resultados.domain.regra import impedimento_da_regra
+
+            impedimento = impedimento_da_regra(item)
+            if impedimento:
+                findings.append(
+                    _impeditivo(
+                        RESTRICAO_VIOLADA,
+                        f"A Etapa precisa produzir resultado para ter publicação própria. "
+                        f"{impedimento[1]}.",
+                        f"{caminho}/ownResultPublication",
+                    )
+                )
         if referencia is not None and referencia not in eventos:
             findings.append(
                 _impeditivo(
@@ -1759,6 +1798,74 @@ def _coerencia_das_etapas(snapshot: dict) -> list[ValidationFinding]:
                 )
             )
     return findings
+
+
+def _cronograma_do_resultado_da_etapa(item, snapshot, eventos, caminho):
+    """A ordem dos períodos da publicação própria, lidos dos Eventos vinculados (185, D-001).
+
+    Os Eventos que faltam são recusados por `_coerencia_da_publicacao_propria`, com o papel que
+    falta; aqui só se confere a ordem, e só quando os quatro existem. A verificação, que é o Evento
+    da própria Etapa, entra entre a convocação e o resultado preliminar.
+    """
+    vinculados = etapas_do_dominio.eventos_do_resultado(snapshot, item.get("id"))
+    if set(vinculados) != set(etapas_do_dominio.PAPEIS_DO_RESULTADO):
+        return []
+    verificacao = eventos.get(item.get("scheduleEventId"))
+    if verificacao is None:
+        return [
+            _impeditivo(
+                RESTRICAO_VIOLADA,
+                "Vincule a Etapa ao Evento da verificação: os períodos da publicação própria se "
+                "ordenam em torno dele.",
+                f"{caminho}/scheduleEventId",
+            )
+        ]
+    inicio = [
+        _instante(evento.get("startAt"))
+        for evento in (
+            vinculados["CONVOCACAO"],
+            verificacao,
+            vinculados["PRELIMINAR"],
+            vinculados["RECURSO"],
+            vinculados["DEFINITIVA"],
+        )
+    ]
+    fim_recurso = _instante(vinculados["RECURSO"].get("endAt"))
+    fim_da_verificacao = _instante(verificacao.get("endAt")) or inicio[1]
+    if (
+        all(inicio)
+        and fim_recurso
+        and inicio[0] <= inicio[1] <= fim_da_verificacao <= inicio[2] <= inicio[3] < fim_recurso
+        and fim_recurso <= inicio[4]
+    ):
+        return []
+    return [
+        _impeditivo(
+            RESTRICAO_VIOLADA,
+            "Os períodos da publicação própria precisam seguir esta ordem: convocação, "
+            "verificação, resultado preliminar, período de recurso (com término) e resultado "
+            "definitivo.",
+            f"{caminho}/ownResultPublication",
+        )
+    ]
+
+
+def _coerencia_da_publicacao_propria(snapshot: dict) -> list[ValidationFinding]:
+    """As marcas dos Eventos contra as Etapas do conteúdo (185, FR-8711, FR-8712).
+
+    A mesma função da gravação do rascunho, aqui sobre o conteúdo que será publicado — inclusive o
+    que uma Retificação produz, que não passa pela gravação.
+    """
+    return [
+        _impeditivo(
+            RESTRICAO_VIOLADA,
+            mensagem,
+            f"/stages/id={identidade}/{campo}" if identidade else "/schedule",
+        )
+        for identidade, campo, mensagem in etapas_do_dominio.problemas_da_publicacao_propria(
+            snapshot.get("stages") or [], snapshot.get("schedule") or []
+        )
+    ]
 
 
 def _coerencia_do_barema(snapshot: dict) -> list[ValidationFinding]:
@@ -2255,6 +2362,7 @@ def validate_for_publication(
         findings.extend(_violacoes_da_colecao(snapshot, colecao, forma))
     findings.extend(_topologia_das_secoes(snapshot, topologia))
     findings.extend(_coerencia_das_etapas(snapshot))
+    findings.extend(_coerencia_da_publicacao_propria(snapshot))
     findings.extend(_coerencia_do_barema(snapshot))
     findings.extend(_coerencia_do_alcance(snapshot))
     findings.extend(_coerencia_do_efeito(snapshot))
@@ -4038,6 +4146,7 @@ def _coerencia_do_quadro_de_vagas(
         base = _caminho_da_entidade("profiles", perfil, posicao)
         findings.extend(_reserva_convocada_fora(perfil, base=base, ato=ato))
         findings.extend(_reserva_com_linhas_reservadas(perfil, base=base, ato=ato))
+        findings.extend(_sequencia_de_convocacao(perfil, base=base, ato=ato))
         linhas = perfil.get("vacancyTable")
         if not isinstance(linhas, list) or not linhas:
             # **Quadro ausente tem duas leituras, e é o ato que decide qual vale** (027, FR-323).
@@ -4296,7 +4405,7 @@ def _reserva_convocada_fora(perfil, *, base, ato) -> list[ValidationFinding]:
 
 
 def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFinding]:
-    """Perfil só de reserva com linha de Modalidade: o acréscimo da `097` não o alcança (`FR-2475`).
+    """Perfil só de reserva com linha de Modalidade: o acréscimo pede a sequência (`FR-8625`).
 
     A vaga acrescida vale só na ampla de Perfil cujo quadro tem só a linha geral (`D-003`): com
     linha de Modalidade, a concorrência concomitante faria a vaga da ampla mudar quem ocupa a
@@ -4306,6 +4415,9 @@ def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFindi
     """
     if not _so_de_reserva(perfil, ato):
         return []
+    if perfil.get("convocationSequence") is not None:
+        # O Perfil publica a sequência (184, FR-8628): não há o que advertir.
+        return []
     linhas = perfil.get("vacancyTable") or []
     if not any(isinstance(item, dict) and item.get("modalityId") for item in linhas):
         return []
@@ -4314,10 +4426,13 @@ def _reserva_com_linhas_reservadas(perfil, *, base, ato) -> list[ValidationFindi
         ValidationFinding(
             Severity.WARNING,
             "reserve_only_with_reserved_lines",
+            # **A frase mudou com a `184`** (FR-8625): o Perfil tem caminho no sistema, pela
+            # sequência de convocação transcrita na ocupação. A sequência publicada no próprio
+            # Edital é o incremento B da `184`, e a frase a nomeará quando ela existir.
             f"O Perfil '{rotulo}' oferta só cadastro de reserva e reparte vagas entre "
-            "modalidades. O acréscimo de vagas depois da publicação alcança só a ampla "
-            "concorrência de Perfil cujo quadro tem só a linha geral: a convocação deste Perfil "
-            "será feita fora do sistema.",
+            "modalidades. As vagas que surgirem depois da publicação só serão destinadas às "
+            "listas pela sequência de convocação: declare-a neste Perfil, para que o Edital a "
+            "publique, ou ela terá de ser transcrita na ocupação, com o item de onde vem.",
             f"{base}/vacancyTable",
         )
     ]
@@ -4352,6 +4467,107 @@ def _coerencia_do_cadastro(perfil, *, base, ato) -> list[ValidationFinding]:
             na_publicacao=ato == ATO_DE_PUBLICACAO,
         )
     ]
+
+
+FINS_DA_SEQUENCIA = ("RESTART", "END")
+
+
+def _sequencia_de_convocacao(perfil, *, base, ato) -> list[ValidationFinding]:
+    """A sequência de convocação publicada (184, FR-8629): impeditivos e uma advertência.
+
+    **Impeditivo**, porque a sequência errada destina vaga ao recorte errado e só sai por
+    Retificação: posição que não nomeia linha do quadro deste Perfil, sequência vazia, regra de fim
+    ausente, e sequência em Perfil sem reserva ou sem linha de Modalidade. **Advertência**, no ato
+    de publicação, para o Perfil de reserva que reparte vagas e não a publica — que é legítimo: a
+    comissão poderá transcrevê-la na ocupação.
+
+    O sistema não infere nem completa nada (FR-8604): a conferência só compara o que foi declarado
+    com o quadro do próprio Perfil.
+    """
+    sequencia = perfil.get("convocationSequence")
+    caminho = f"{base}/convocationSequence"
+    rotulo = perfil.get("code") or perfil.get("name") or ""
+    linhas = [item for item in perfil.get("vacancyTable") or [] if isinstance(item, dict)]
+    com_linha = {str(item["modalityId"]) for item in linhas if item.get("modalityId")}
+    tem_geral = any(not item.get("modalityId") for item in linhas)
+    reserva = perfil.get("reserveType") in ("LIMITED", "UNLIMITED")
+    if sequencia is None:
+        if ato == ATO_DE_PUBLICACAO and reserva and com_linha and not _so_de_reserva(perfil, ato):
+            return [
+                ValidationFinding(
+                    Severity.WARNING,
+                    "convocation_sequence_absent",
+                    f"O Perfil '{rotulo}' oferta cadastro de reserva e reparte vagas entre "
+                    "modalidades, e não declara a sequência de convocação: as vagas que surgirem "
+                    "depois da publicação só serão destinadas às listas pela sequência que a "
+                    "comissão transcrever na ocupação.",
+                    caminho,
+                )
+            ]
+        return []
+    if not isinstance(sequencia, dict):
+        return [_impeditivo("convocation_sequence_invalid", "Sequência malformada.", caminho)]
+
+    # **Na Retificação, advertência, e não recusa.** A sequência publicada não se retifica nesta
+    # entrega (T-015): recusar a Retificação do quadro que remove a linha citada travaria o quadro
+    # para sempre, porque nenhuma Retificação pode acompanhar a sequência. A ocupação, por sua vez,
+    # recusa destinar vaga à posição que nomeia linha que o quadro vigente não tem.
+    def achar(codigo, mensagem, caminho_):
+        if ato == ATO_DE_PUBLICACAO:
+            return _impeditivo(codigo, mensagem, caminho_)
+        return ValidationFinding(
+            Severity.WARNING,
+            codigo,
+            mensagem + " A sequência publicada não se corrige por Retificação nesta entrega: a "
+            "posição que nomeia lista ausente deixa de receber vaga na ocupação.",
+            caminho_,
+        )
+
+    achados = []
+    if not reserva or not com_linha:
+        achados.append(
+            achar(
+                "convocation_sequence_without_modalities",
+                f"O Perfil '{rotulo}' declara sequência de convocação sem cadastro de reserva ou "
+                "sem linha de Modalidade no quadro: a sequência reparte vagas futuras entre "
+                "modalidades, e aqui não há o que repartir.",
+                caminho,
+            )
+        )
+    posicoes = sequencia.get("positions")
+    if not isinstance(posicoes, list) or not posicoes:
+        achados.append(
+            achar(
+                "convocation_sequence_empty",
+                f"A sequência de convocação do Perfil '{rotulo}' não tem posição nenhuma.",
+                f"{caminho}/positions",
+            )
+        )
+    else:
+        for numero, posicao in enumerate(posicoes, start=1):
+            valida = (posicao is None and tem_geral) or (
+                isinstance(posicao, str) and posicao in com_linha
+            )
+            if not valida:
+                nomeada = posicao if posicao is not None else "ampla concorrência"
+                achados.append(
+                    achar(
+                        "convocation_sequence_position_outside_table",
+                        f"A {numero}ª posição da sequência de convocação do Perfil '{rotulo}' "
+                        f"(«{nomeada}») não nomeia linha do quadro de vagas deste Perfil.",
+                        f"{caminho}/positions",
+                    )
+                )
+    if sequencia.get("endRule") not in FINS_DA_SEQUENCIA:
+        achados.append(
+            achar(
+                "convocation_sequence_end_rule_required",
+                f"A sequência de convocação do Perfil '{rotulo}' não diz o que acontece depois da "
+                "última posição: recomeça da primeira, ou encerra.",
+                f"{caminho}/endRule",
+            )
+        )
+    return achados
 
 
 def _so_de_reserva(perfil, ato):

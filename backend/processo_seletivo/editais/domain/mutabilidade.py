@@ -278,6 +278,19 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     ("profiles", "generalCompetitionModalityId"): retificavel(),
     ("profiles", "vacancyReversion/kind"): retificavel(),
     ("profiles", "callForm"): retificavel(),
+    # **A sequência de convocação não se retifica nesta entrega** (184, T-013, pelo precedente da
+    # `182`). A Retificação de uma lista posicional pede um campo novo na tela da Retificação —
+    # códigos na tela, identidades no conteúdo —, e a posição já consumida não pode mudar de recorte
+    # (FR-8631). Sem a tela, declarar `retificavel` ofereceria um caminho que ninguém percorre.
+    ("profiles", "convocationSequence/positions"): nao_retificavel(
+        "A sequência publicada não se retifica nesta entrega: a tela da Retificação ainda não tem "
+        "o campo da lista de posições, e a posição já consumida por uma vaga não pode mudar de "
+        "lista."
+    ),
+    ("profiles", "convocationSequence/endRule"): nao_retificavel(
+        "Pela razão da lista de posições: a regra de fim muda a lista das posições depois da "
+        "última, e sem a tela da Retificação não há onde conferi-la."
+    ),
     # ---- competitionModalities --------------------------------------------------------------
     ("competitionModalities", "id"): estrutural(),
     ("competitionModalities", "code"): estrutural(),
@@ -463,6 +476,10 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # apresentação — o Evento oculto continua no conteúdo e operacional —, e por isso alterá-lo não
     # reinterpreta ato praticado.
     ("schedule", "shownInPdf"): retificavel(),
+    # O vínculo com a publicação própria de uma Etapa (185, D-001). Derivado: quem o estabelece é o
+    # GPS, ao ligar a publicação própria da Etapa, e a Retificação o alcança por esse ato — os
+    # Eventos vinculados nascem e saem com ele —, nunca apontando um Evento à mão (FR-8711).
+    ("schedule", "stageResult"): derivado(),
     # ---- stages -----------------------------------------------------------------------------
     ("stages", "id"): estrutural(),
     ("stages", "order"): estrutural(),
@@ -497,6 +514,10 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # existir; retirá-la depois do primeiro vídeo recebido é recusado por `retificacoes.py`, porque
     # tiraria o meio de quem já o usou.
     ("stages", "videoOption"): retificavel(),
+    # A publicação própria (185, FR-8713). Retificável, mas não depois de ato que dependa do regime
+    # vigente: ligar ou desligar então mudaria de onde sai o prazo de recurso de quem já foi
+    # avaliado. A recusa é de `retificacoes.py`, na gravação e na publicação do ato.
+    ("stages", "ownResultPublication"): retificavel(),
     # ---- criteria (o barema da Etapa, 146) ----------------------------------------------------
     # **Todos retificáveis, menos a identidade** (FR-5210). O barema é a regra contra a qual a
     # comissão pontua, e um título errado, uma máxima trocada ou o documento que não comprova o que
@@ -626,6 +647,12 @@ PODE_PASSAR_A_EXISTIR: dict[tuple[str, str], tuple[bool, str]] = {
         True,
         "A `016` já trata a reversão como declaração do Edital, e dizer como as vagas "
         "reservadas não preenchidas revertem não retira nada de quem concorre.",
+    ),
+    ("profiles", "convocationSequence"): (
+        False,
+        "Nesta entrega a sequência de convocação nasce na elaboração e não por Retificação: o "
+        "Edital publicado sem ela continua atendido pela sequência que a comissão transcreve na "
+        "ocupação, com o item do Edital.",
     ),
     ("competitionModalities", "normativeRule"): (
         False,

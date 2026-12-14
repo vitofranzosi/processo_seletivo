@@ -114,6 +114,7 @@ def interpor(
 
         versao = selecao_publica(edital_id=inscricao.edital_id)
         abriu, fecha = _janela(inscricao, publicacao, resultado, agora)
+        desfecho_publicado = _desfecho_publicado_na_preliminar(resultado) if resultado else None
         peca = _gravar(
             protocolo=protocolo_do_recurso.gerar(agora.year),
             inscricao=inscricao,
@@ -122,6 +123,7 @@ def interpor(
             fundamentacao=fundamentacao.strip(),
             publicacao_atacada=publicacao,
             resultado_atacado=resultado,
+            desfecho_publicado_da_etapa=desfecho_publicado,
             versao=versao,
             # **Gravada, e não recalculada depois** (FR-024). Recalcular na leitura responderia
             # com a norma de hoje sobre um ato de ontem. `None` nos dois quando o Edital não
@@ -202,6 +204,24 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
 
     edital = inscricao.edital
     conteudo = conteudo_vigente(edital)
+    if publicacao is None and resultado is not None:
+        etapa = next(
+            (
+                item
+                for item in conteudo.get("stages") or []
+                if str(item["id"]) == str(resultado.etapa_id)
+            ),
+            {},
+        )
+        # **O prazo é o da primeira preliminar que publicou este resultado** (185, FR-8716, D-008).
+        # A correção que só o republica não reabre o recurso; o resultado que ela publica pela
+        # primeira vez tem o prazo dela. O desfecho que o recurso cita continua o da última.
+        desfecho = _desfecho_publicado_na_preliminar(resultado, primeira=True)
+        if desfecho or etapa.get("ownResultPublication") is True:
+            from processo_seletivo.divulgacao.application.etapas import janela_de_recurso
+
+            preliminar = desfecho.publicacao if desfecho else None
+            return ([janela_de_recurso(preliminar)], False) if preliminar else ([], True)
     if publicacao is not None:
         marcos = [str(publicacao.marco_id)]
     else:
@@ -242,6 +262,21 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
     if resultado is not None and publicacao is None:
         _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados)
     return janelas, bool(negados) and all(negados)
+
+
+def _desfecho_publicado_na_preliminar(resultado, *, primeira=False):
+    from processo_seletivo.divulgacao.models import DesfechoPublicadoDaEtapa, PublicacaoDaEtapa
+
+    ordem = ("publicacao__publicado_em", "publicacao_id")
+    return (
+        DesfechoPublicadoDaEtapa.objects.filter(
+            resultado=resultado,
+            publicacao__natureza=PublicacaoDaEtapa.Natureza.PRELIMINAR,
+        )
+        .select_related("publicacao")
+        .order_by(*(ordem if primeira else [f"-{campo}" for campo in ordem]))
+        .first()
+    )
 
 
 def _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados):

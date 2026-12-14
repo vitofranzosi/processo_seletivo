@@ -94,6 +94,13 @@ class PerfilVaga(models.Model):
             ("INDIVIDUAL_MESSAGE", "Por mensagem individual à pessoa convocada"),
         ],
     )
+    # **A sequência de convocação das vagas que surgirem depois da publicação** (184, FR-8627).
+    # `None` é "não declara"; declarada, é o objeto publicado — `{"positions": [...], "endRule":
+    # ...}`, cada posição a identidade de uma Modalidade com linha no quadro, ou `None` para a
+    # linha geral. JSON, como `requirements`: é uma lista ordenada que só o Perfil lê, e uma tabela
+    # própria pediria uma quinta travessia sem acrescentar garantia — a conferência mora na
+    # publicação, que a recusa nomeando a posição.
+    sequencia_de_convocacao = models.JSONField(null=True, blank=True, default=None)
 
     class Meta:
         constraints = [

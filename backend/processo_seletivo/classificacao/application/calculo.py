@@ -13,6 +13,7 @@ from django.db.models import Exists, OuterRef, Q
 
 from processo_seletivo.classificacao.domain import universo_classificavel
 from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le, ordenar
+from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain.recortes import normalizar_recorte
 from processo_seletivo.inscricoes.models import Inscricao, ValorDeFato
@@ -58,6 +59,7 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     # tivesse o formulário antigo aberto. A normalização também reduz ao nulo a Modalidade que o
     # Perfil aponta como sendo a ampla: aceitar o apelido e nunca oferecê-lo é o que o corte já faz.
     recorte = normalizar_recorte(conteudo, perfil_id=perfil["id"], lista_id=lista_id)
+    definitivas = definitivas_do_recorte(edital, conteudo, perfil_id, marco_id, recorte)
 
     etapas = {str(item["id"]): item for item in conteudo.get("stages") or []}
     enumeradas = [str(item) for item in marco.get("stages") or []]
@@ -190,7 +192,10 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "etapas": etapas,
         "posicoes": posicoes,
         "sem_posicao": sem_posicao,
-        "universo": _resumo_do_universo(edital, perfil, marco, versao, inscricoes, resultados),
+        "universo": {
+            **_resumo_do_universo(edital, perfil, marco, versao, inscricoes, resultados),
+            **({"publicacoesDefinitivasDasEtapas": definitivas} if definitivas else {}),
+        },
     }
 
 

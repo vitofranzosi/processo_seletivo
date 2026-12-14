@@ -208,6 +208,7 @@ from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto_na_retificacao
 from processo_seletivo.interface import avisos as avisos_da_interface
+from processo_seletivo.interface import importacao as importacao_porta
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
@@ -2015,7 +2016,7 @@ def compor_etapa(request, edital_id, etapa):
                 else bool(edital.metodo_de_sorteio_comum)
             ),
             "eventos": (
-                _reexibir_eventos(digitados)
+                _reexibir_eventos(digitados, forms.eventos_do_edital(edital))
                 if etapa == "cronograma" and digitados is not None
                 else forms.eventos_do_edital(edital)
             ),
@@ -2116,8 +2117,46 @@ def compor_etapa(request, edital_id, etapa):
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
             # são da oferta anterior até alguém atualizá-las (023, FR-014).
             "origem_reaproveitada": _origem_reaproveitada(edital),
+            # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
+            # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
+            "pode_importar": (
+                editavel
+                and etapa == CHAVES_ETAPA[0]
+                and rascunho_vazio(edital)
+                and importacao_porta.processo_aceita_mudancas(edital)
+            ),
+            # O painel da importação, enquanto o Edital não é publicado, a quem lê o rascunho
+            # (FR-8547, FR-8551). Uma consulta à trilha, e só para quem pode ler.
+            **_contexto_da_importacao(request, edital, ator, etapa),
         },
     )
+
+
+def _contexto_da_importacao(request, edital, ator, etapa):
+    from processo_seletivo.editais.application.importacao import importacao_do_edital
+    from processo_seletivo.interface.importacao import decisoes_legiveis
+
+    if edital.status not in ANTES_DA_PUBLICACAO or not any(
+        ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO
+    ):
+        return {"importacao": None}
+    importacao = importacao_do_edital(edital)
+    if importacao is None:
+        return {"importacao": None}
+    acabou_de_importar = request.GET.get("salvo") == "importacao"
+    return {
+        "importacao": importacao,
+        "importacao_decisoes": decisoes_legiveis(importacao["decisoes"]),
+        "importacao_concluida": acabou_de_importar,
+        # Aberto na página que segue a importação, e na volta de uma marca; recolhido no resto
+        # (UX-1056). Sem estado guardado: a URL diz de onde a pessoa veio.
+        "painel_aberto": acabou_de_importar or request.GET.get("painel") == "importacao",
+        "pode_marcar_importacao": pode_compor(edital, ator),
+        # Para o botão de quem ainda não conferiu o item, mesmo depois da marca de outra pessoa.
+        "sujeito_atual": ator.subject,
+        "grupo_aberto": request.GET.get("grupo", ""),
+        "etapa_atual": etapa,
+    }
 
 
 @require_http_methods(["GET", "POST"])
@@ -2268,6 +2307,12 @@ def _reexibir_perfis(perfis, *, edital=None):
             # silêncio. A duplicação passa pelo mesmo caminho, e a cópia nascia sem eles.
             "fatos": perfil.get("declaredFacts") or [],
             "vacancyReversion": (perfil.get("vacancyReversion") or {}).get("kind") or "",
+            # A sequência de convocação (184) como o cartão a desenha: códigos, uma por linha.
+            "convocationSequenceText": forms.texto_da_sequencia(
+                perfil.get("convocationSequence"), perfil.get("competitionModalities") or []
+            ),
+            "convocationSequenceEnd": (perfil.get("convocationSequence") or {}).get("endRule")
+            or "",
             # Os marcos que a cópia ainda não gravada leva (043, R-003, FR-650). Sem esta linha a
             # recusa devolveria a cópia sem eles, e a gravação seguinte a gravaria sem marco nenhum
             # — em silêncio, porque Perfil sem marco só é recusado na publicação.
@@ -2505,12 +2550,20 @@ def _decimal_digitado(valor):
     return "" if valor is None else f"{valor:f}"
 
 
-def _reexibir_eventos(eventos):
+def _reexibir_eventos(eventos, gravados=()):
+    """O que foi digitado, de volta ao formulário, com o que a tela do Cronograma não digita.
+
+    O vínculo com a publicação própria (185, FR-8712) vem do gravado, pela identidade: o
+    formulário não o carrega, e sem ele o Evento vinculado voltava da recusa com a lixeira — e
+    removê-lo produzia outra recusa, ancorada numa Etapa que não está nesta tela.
+    """
+    vinculos = {str(item["id"]): item.get("vinculoDoResultado", "") for item in gravados}
     return [
         {
             **evento,
             "startAt": evento["startAt"].strftime("%Y-%m-%dT%H:%M") if evento["startAt"] else "",
             "endAt": evento["endAt"].strftime("%Y-%m-%dT%H:%M") if evento["endAt"] else "",
+            "vinculoDoResultado": vinculos.get(str(evento.get("id", "")), ""),
         }
         for evento in eventos
     ]
@@ -2539,7 +2592,9 @@ COLECAO_DA_ETAPA = {
 # gravar **outra** etapa; aqui, ao gravar a **própria**. Fechar só um dos dois deixaria a marca
 # morrendo por meia jornada.
 PRESERVADO_DA_ETAPA = {
-    "cronograma": ("status", "isRegistrationPeriod"),
+    # O vínculo com a publicação própria (185, D-002) entra pela razão do período de inscrições:
+    # quem o decide é outra etapa — a das Etapas —, e esta não o desenha.
+    "cronograma": ("status", "isRegistrationPeriod", "stageResult"),
     # Os objetos do Perfil que **esta** tela não desenha. O quadro de vagas **não** entra aqui, e
     # não é esquecimento: esta tela o desenha, e preservar o gravado por cima do digitado faria
     # remover uma linha ser impossível — a remoção voltaria da fusão (025, T034).
@@ -2823,6 +2878,13 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         conteudo[colecao] = _preservando(digitados, persistidos, PRESERVADO_DA_ETAPA.get(etapa, ()))
         if etapa == "perfis":
             conteudo[colecao] = _preservando_a_regra(conteudo[colecao], persistidos)
+        if etapa == "etapas":
+            # **A segunda etapa que escreve em duas coleções** (185, D-002), como a de Inscrição:
+            # a Etapa com publicação própria leva ao Cronograma os Eventos que o GPS vincula a
+            # ela, e a que deixou de tê-la leva embora os dela (FR-8711, FR-8712).
+            conteudo["stages"], conteudo["schedule"] = forms.com_eventos_da_publicacao_propria(
+                conteudo["stages"], conteudo["schedule"]
+            )
     gravar = (
         replace_draft
         if gesto is None
@@ -3746,8 +3808,14 @@ def fragmento_etapa(request, edital_id):
         request,
         "interface/_etapa.html",
         {
-            # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931).
-            "etapa_linha": {"id": str(uuid4()), "nova": True},
+            # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931). Os
+            # períodos em branco da publicação própria (185, D-002): sem eles, o "Sim" da Etapa
+            # recém-acrescentada abria um bloco de períodos sem campo nenhum.
+            "etapa_linha": {
+                "id": str(uuid4()),
+                "nova": True,
+                forms.PERIODOS_DO_RESULTADO: forms.periodos_vazios(),
+            },
             "indice": _indice_de_linha(request),
             "eventos": forms.eventos_do_edital(edital),
             "documentos_do_barema": forms.documentos_para_o_barema(edital),
@@ -3916,6 +3984,30 @@ def fragmento_retificacao_criterio_de_avaliacao(request, edital_id):
     return render(
         request,
         "interface/_retificacao_criterio_de_avaliacao.html",
+        {"indice": _indice_de_linha(request), "campos": campos},
+    )
+
+
+@require_http_methods(["GET"])
+def fragmento_retificacao_periodos_do_resultado(request, edital_id):
+    """Os períodos da publicação própria de uma Etapa que a Retificação liga (185, FR-8713).
+
+    Escopado ao Edital, como o critério do barema: as Etapas oferecidas saem do conteúdo vigente
+    **daquele** Edital — as admitidas e ainda sem Eventos vinculados.
+    """
+    if identidade.ator_da_sessao(request) is None:
+        return identidade.pedir_identificacao(request)
+    campos = _campos_do_fragmento_de_retificacao(
+        request,
+        edital_id,
+        retificacao_ui.NOVOS_PERIODOS_DO_RESULTADO,
+        retificacao_ui.opcoes_dos_periodos_do_resultado,
+    )
+    if campos is None:
+        raise Http404
+    return render(
+        request,
+        "interface/_retificacao_periodos_do_resultado.html",
         {"indice": _indice_de_linha(request), "campos": campos},
     )
 
@@ -4770,6 +4862,16 @@ def _base_da_composicao(edital, dados):
     return VersaoConsolidada.objects.filter(edital=edital, pk=declarada).first()
 
 
+def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
+    """A recusa de `retificacoes.py` sobre o conteúdo que as alterações produziriam (185)."""
+    from processo_seletivo.publicacoes.application.retificacoes import (
+        _recusar_mudanca_de_regime_com_ato_dependente,
+    )
+
+    proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
+    _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
+
+
 @require_http_methods(["GET", "POST"])
 def retificar(request, edital_id):
     """Compõe uma Retificação editando o conteúdo vigente (US4 da 002)."""
@@ -4886,6 +4988,11 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 todas = alteracoes + [
                     alteracao for calculado in calculados for alteracao in calculado.alteracoes
                 ]
+                # **A mudança de regime da Etapa é recusada já na conferência** (185, FR-8713): a
+                # recusa da gravação é a mesma, mas quem confere precisa saber antes de escrever a
+                # justificativa — e não ao clicar em "Criar Retificação".
+                if todas:
+                    _recusar_mudanca_de_regime(edital, projecao, todas)
                 # Na edição, nenhuma diferença é legítimo: a pessoa pode estar só corrigindo a
                 # justificativa ou desfazendo uma remoção. Se o ato inteiro ficar vazio, quem diz é
                 # a gravação, depois da fusão (103, FR-2718).
@@ -4993,6 +5100,14 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 retificacao_ui.PREFIXO_DO_CRITERIO_DE_AVALIACAO,
                 retificacao_ui.NOVO_CRITERIO_DE_AVALIACAO,
                 opcoes=retificacao_ui.opcoes_do_criterio_de_avaliacao_novo(projecao),
+            ),
+            # Os períodos da publicação própria de uma Etapa ligada pela Retificação (185), com as
+            # opções pela mesma razão.
+            "novos_periodos_do_resultado": retificacao_ui.novas_para_formulario(
+                dados or {},
+                retificacao_ui.PREFIXO_DOS_PERIODOS_DO_RESULTADO,
+                retificacao_ui.NOVOS_PERIODOS_DO_RESULTADO,
+                opcoes=retificacao_ui.opcoes_dos_periodos_do_resultado(projecao),
             ),
             "resumo": resumo,
             # Os gestos declarados (051): os valores voltam ocultos no formulário, e cada um que
@@ -5650,6 +5765,9 @@ OPERACOES = {
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
+    # A importação por arquivo (183) e a marca de item conferido no painel dela.
+    "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
+    "CONFERIR_IMPORTACAO": "Item da importação conferido",
     "ATIVAR": "Ativação do Processo",
     "SUBMETER": "Submissão para revisão",
     "HOMOLOGAR": "Homologação",
@@ -8821,6 +8939,9 @@ def ocupacao(request, edital_id, marco_id):
                 "chave_idempotencia": uuid4().hex,
                 "pode_emitir": pode_emitir,
                 "marco_intermediario": intermediario,
+                # A sequência do Perfil que reparte vagas entre modalidades (184, UX-1080): o bloco
+                # vem num parcial próprio, e `None` no Perfil que a `097` continua atendendo.
+                "sequencia": _sequencia_do_perfil(edital, perfil_id, marco_id),
                 # **Quem lê e não apura sabe a quem pedir** (045, `FR-740`). A auditoria abre a
                 # ocupação pelo `UX-065` e encontrava só "Ocupação ainda não apurada", sem botão e
                 # sem dizer de quem é o ato. Pelo mecanismo único, das mesmas bases da ordenação.
@@ -8859,6 +8980,12 @@ def ocupacao(request, edital_id, marco_id):
             },
         )
     )
+
+
+def _sequencia_do_perfil(edital, perfil_id, marco_id):
+    from processo_seletivo.ocupacao.application.sequencia import leitura_da_sequencia
+
+    return leitura_da_sequencia(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
 
 
 def _com_o_acrescimo(edital, perfil_id, recortes):

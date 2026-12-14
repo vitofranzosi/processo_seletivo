@@ -41,6 +41,7 @@ def etapa(identificador, *, classificatory, weight="1.0000"):
         "absenceEffect": None,
         "deliberationRule": None,
         "videoOption": False,
+        "ownResultPublication": False,
     }
 
 

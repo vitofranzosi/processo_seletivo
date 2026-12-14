@@ -84,8 +84,14 @@ def montar_com_alcance(
     avaliador="joao",
     efeito=None,
     efeito_da_ausencia=None,
+    completar_rascunho=None,
 ):
     """Publica, constitui a comissão e aloca o avaliador nas três Etapas."""
+    rascunho = rascunho_com_alcance(
+        seed, alcance=alcance, efeito=efeito, efeito_da_ausencia=efeito_da_ausencia
+    )
+    if completar_rascunho is not None:
+        completar_rascunho(rascunho)
     edital = publish_original(
         api_client,
         {**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"alcance-163-{seed:04d}"},
@@ -94,9 +100,7 @@ def montar_com_alcance(
             "title": f"Processo {codigo}",
             "firstEdital": {"number": codigo, "year": 2026, "title": f"Edital {codigo}"},
         },
-        draft=rascunho_com_alcance(
-            seed, alcance=alcance, efeito=efeito, efeito_da_ausencia=efeito_da_ausencia
-        ),
+        draft=rascunho,
     )
     processo = edital.processo
     membros = constituir(

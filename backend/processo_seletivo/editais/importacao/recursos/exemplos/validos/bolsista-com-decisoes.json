@@ -1,0 +1,173 @@
+{
+  "contrato": "gps.edital.configuracao/1",
+  "produzido_por": {
+    "ferramenta": "exemplo do GPS",
+    "versao": "1.0.0"
+  },
+  "fonte": {
+    "arquivo": "edital-ficticio-30-2027.pdf",
+    "paginas": 9
+  },
+  "identificacao": {
+    "numero": "30",
+    "ano": 2027,
+    "titulo": "Seleção fictícia de orientadores de trabalho final",
+    "origem": {
+      "pagina": 1,
+      "item": "preâmbulo",
+      "trecho": "EDITAL Nº 30/2027 — SELEÇÃO DE ORIENTADORES"
+    }
+  },
+  "perfis": [
+    {
+      "ref": "orientador",
+      "codigo": "OR-01",
+      "nome": "Orientador de trabalho final",
+      "vagas_imediatas": 3,
+      "cadastro_de_reserva": {
+        "estado": "ausente"
+      },
+      "requisitos": [
+        "Possuir mestrado.",
+        "Ter experiência em educação a distância."
+      ],
+      "atribuicoes": "Orientar os trabalhos finais dos estudantes do curso.",
+      "remuneracao": "Bolsa conforme a portaria do programa.",
+      "modalidades": [],
+      "origem": {
+        "pagina": 2,
+        "item": "2.1",
+        "trecho": "3 vagas para orientador de trabalho final"
+      }
+    }
+  ],
+  "cronograma": [
+    {
+      "ref": "ev-insc",
+      "tipo": "INSCRICAO",
+      "descricao": "Inscrições",
+      "inicio": {
+        "data": "2027-04-01",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2027-04-10",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": true,
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I",
+        "trecho": "1 | Inscrições | 01/04/2027 a 10/04/2027"
+      }
+    },
+    {
+      "ref": "ev-titulos",
+      "tipo": "AVALIACAO",
+      "descricao": "Prova de títulos",
+      "inicio": {
+        "data": "2027-04-12",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2027-04-16",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": false,
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I",
+        "trecho": "2 | Prova de títulos | 12/04 a 16/04/2027"
+      }
+    }
+  ],
+  "etapas": [
+    {
+      "ref": "et-titulos",
+      "nome": "Prova de títulos",
+      "ordem": 1,
+      "forma": "pontuada",
+      "eliminatoria": {
+        "estado": "ausente"
+      },
+      "classificatoria": true,
+      "nota_maxima": "50",
+      "evento": "ev-titulos",
+      "criterios": [
+        {
+          "ref": "cr-doutorado",
+          "nome": "Doutorado",
+          "pontuacao_maxima": "20",
+          "documento": "doc-titulos",
+          "origem": {
+            "pagina": 8,
+            "item": "Anexo II",
+            "trecho": "Doutorado | 20 pontos"
+          }
+        },
+        {
+          "ref": "cr-experiencia",
+          "nome": "Experiência em orientação",
+          "pontuacao_maxima": "30",
+          "pontos_por_unidade": "1",
+          "unidade": "mês",
+          "descricao": "1 ponto por mês, até 30",
+          "origem": {
+            "pagina": 8,
+            "item": "Anexo II",
+            "trecho": "1 ponto por mês, até 30 pontos"
+          }
+        }
+      ],
+      "origem": {
+        "pagina": 6,
+        "item": "6.1",
+        "trecho": "A prova de títulos, de caráter classificatório"
+      }
+    }
+  ],
+  "documentos": [
+    {
+      "ref": "doc-titulos",
+      "nome": "Comprovantes dos títulos",
+      "obrigatorio": true,
+      "momento": "inscricao",
+      "origem": {
+        "pagina": 5,
+        "item": "5.2",
+        "trecho": "comprovantes dos títulos declarados"
+      }
+    }
+  ],
+  "secoes": [
+    {
+      "chave": "classificacao",
+      "texto": "7.1 A nota final será a da prova de títulos.",
+      "origem": {
+        "pagina": 7,
+        "item": "7.1",
+        "trecho": "A nota final será a da prova de títulos"
+      }
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "desempate",
+      "texto": "O item 7.3 define o desempate pela maior idade; configure na Classificação.",
+      "origem": {
+        "pagina": 7,
+        "item": "7.3",
+        "trecho": "Em caso de empate, o mais idoso"
+      }
+    }
+  ]
+}

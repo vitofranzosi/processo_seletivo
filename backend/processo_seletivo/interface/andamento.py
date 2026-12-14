@@ -37,6 +37,7 @@ from django.utils import timezone
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
+from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +111,8 @@ AVISAR = "avisar"
 AGENDA = "agenda"
 #: A passagem ao setor da formalização (153): definir, designar, exportar.
 FORMALIZACAO = "formalizacao"
+#: A publicação própria do resultado da Etapa (185, FR-8715): a preliminar e a definitiva.
+PUBLICAR_ETAPA = "publicar_etapa"
 
 #: O que a Etapa "sem efeito" diz no nível 1 (D-010). Não manda fazer nada.
 SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
@@ -293,6 +296,10 @@ def expectativa_das_etapas(conteudo, perfis=None):
             esperadas.update(
                 str(e) for e in marco.get("stages") or [] if consolidavel.get(str(e), False)
             )
+    # **A publicação própria é um ato que lê o resultado** (185, FR-8715, D-006): a Etapa que a
+    # declara é esperada pela própria declaração, ainda que nenhum marco a leia. Ela não entra em
+    # `consumidas`: nada indica que as Etapas anteriores filtrem quem chega à verificação.
+    esperadas.update(eid for eid, etapa in etapas.items() if declara_publicacao_propria(etapa))
     esperadas &= set(etapas)
     consumidas = _consumidas_por_ato(conteudo, perfis) & esperadas
     mudou = True
@@ -516,6 +523,53 @@ def situacoes_da_etapa(f):
         nota=nota,
     )
     return celula, [celula]
+
+
+#: As recusas da tela de publicação que dizem "ainda não é a vez" (185, D-006): a presidência já vê
+#: o que falta pela distribuição, e quem publica não tem o que fazer até lá.
+_PUBLICACAO_DEPOIS = {
+    "etapa_sem_convocacao": "a convocação da Etapa ainda não foi publicada",
+    "etapa_sem_convocados": "a convocação da Etapa não chamou ninguém",
+    "etapa_com_resultado_pendente": "há convocados ainda sem resultado consolidado",
+}
+
+
+def situacao_da_publicacao_propria(f):
+    """A célula da publicação própria do resultado da Etapa (185, FR-8715, D-006) — pura.
+
+    `f` traz o `nome` da Etapa, a `vigente` (`"PRELIMINAR"`, `"DEFINITIVA"` ou `None`), a `recusa`
+    da tela de publicação para o próximo ato (`(codigo, frase)` ou `None`), o `recurso_ate` da
+    preliminar vigente e a `url` da tela, vazia para quem não publica.
+
+    **A situação é a da tela, e não uma segunda regra**: quem a decide é `preparar`, que a tela de
+    publicação chama. Sem recusa, publicar é pendente; prazo correndo ou recurso por concluir,
+    aguarda; sem convocação ou com resultado por consolidar, vem depois.
+    """
+    nome = f.get("nome") or "a Etapa"
+    if f.get("vigente") == "DEFINITIVA":
+        return _c(FEITO, natureza=PUBLICAR_ETAPA, nota="resultado definitivo publicado")
+    proxima = "definitivo" if f.get("vigente") == "PRELIMINAR" else "preliminar"
+    campos = {
+        "natureza": PUBLICAR_ETAPA,
+        "ato": f"Publicar o resultado {proxima} de {nome}",
+        "responsavel": PUBLICA,
+        "url": f.get("url") or "",
+    }
+    recusa = f.get("recusa")
+    if recusa is None:
+        return _c(PENDENTE, **campos)
+    codigo, frase = recusa
+    if codigo in _PUBLICACAO_DEPOIS:
+        return _c(DEPOIS, natureza=PUBLICAR_ETAPA, razao=_PUBLICACAO_DEPOIS[codigo])
+    if codigo == "recurso_da_etapa_em_curso":
+        ate = f.get("recurso_ate")
+        razao = "o prazo de recurso da preliminar ainda corre"
+        if ate:
+            razao += f", até {_data_e_hora(ate)}"
+        return _c(AGUARDA, razao=razao, ate=ate, **campos)
+    if codigo == "recurso_da_etapa_pendente":
+        return _c(AGUARDA, razao="há recurso ou reavaliação da Etapa por concluir", **campos)
+    return _c(IMPEDIDO, razao=_frase(frase), **campos)
 
 
 def _pendencias_da_restrita(f, nome, url, nota):
@@ -2137,6 +2191,14 @@ class _Leitor:
             resumo, providencias = situacoes_da_etapa(fatos)
             for celula in providencias:
                 self._acrescentar(celula, onde=nome, chave=("etapa", eid))
+            publicacao = None
+            if declara_publicacao_propria(etapa) and not em_curso:
+                publicacao = self._publicacao_propria(etapa)
+                self._acrescentar(publicacao, onde=nome, chave=("etapa", eid, PUBLICAR_ETAPA))
+                # A Etapa consolidada ainda não terminou enquanto o resultado dela não sai (185,
+                # FR-8715): o ponto do mapa mostra a publicação que falta, e não "feito".
+                if resumo.situacao == FEITO and publicacao.situacao != FEITO:
+                    resumo = replace(publicacao, natureza=ETAPA)
             agenda = (
                 self._agenda(eid, resumo, panorama.get("participantes") or ()) if panorama else None
             )
@@ -2146,8 +2208,43 @@ class _Leitor:
                 "resumo": resumo,
                 "estados": panorama.get("estados") or {},
                 "participantes": {str(i) for i in panorama.get("participantes") or ()},
+                "publicacao": publicacao,
             }
         return saida
+
+    def _publicacao_propria(self, etapa):
+        """A célula da publicação própria, pela recusa da tela de publicação (185, D-006)."""
+        from processo_seletivo.divulgacao.application import etapas as publicacao_da_etapa
+        from processo_seletivo.shared.api.problems import DomainError
+
+        eid = str(etapa["id"])
+        vigente = publicacao_da_etapa.vigente(self.edital, eid)
+        natureza = getattr(vigente, "natureza", None)
+        recusa = None
+        if natureza != publicacao_da_etapa.DEFINITIVA:
+            proxima = (
+                publicacao_da_etapa.DEFINITIVA
+                if natureza == publicacao_da_etapa.PRELIMINAR
+                else publicacao_da_etapa.PRELIMINAR
+            )
+            try:
+                publicacao_da_etapa.preparar(self.edital, eid, proxima, agora=self.agora)
+            except DomainError as erro:
+                recusa = (erro.code, erro.detail)
+        url = ""
+        if self.alcance.publica:
+            url = reverse("interface:publicar-resultado-da-etapa", args=[self.edital.id, eid])
+            if natureza == publicacao_da_etapa.PRELIMINAR:
+                url += "?natureza=DEFINITIVA"
+        return situacao_da_publicacao_propria(
+            {
+                "nome": etapa.get("name") or "",
+                "vigente": str(natureza) if natureza else None,
+                "recusa": recusa,
+                "recurso_ate": getattr(vigente, "recurso_ate", None),
+                "url": url,
+            }
+        )
 
     def _fatos_da_restrita(self, etapa, panorama, resumo_da_tela):
         """Os fatos da Etapa restrita (171, T-006). Só para quem conduz: é a pendência dela.
@@ -2270,12 +2367,18 @@ class _Leitor:
             for i in do_perfil
             if (estados.get(_uuid(i)) or estados.get(i) or ("",))[0] == "reavaliacao-determinada"
         )
-        return situacao_da_etapa_no_perfil(
+        celula = situacao_da_etapa_no_perfil(
             lida["resumo"],
             participantes=len(do_perfil),
             consolidadas=consolidadas,
             reavaliacoes=reavaliacoes,
         )
+        # **Consolidada não é feita enquanto o resultado da Etapa não sai** (185, FR-8715): com
+        # publicação própria, a fase só se conclui com a definitiva publicada.
+        publicacao = lida.get("publicacao")
+        if celula.situacao == FEITO and publicacao is not None and publicacao.situacao != FEITO:
+            return replace(publicacao, natureza=ETAPA, nota=celula.nota)
+        return celula
 
     # --- um Perfil -------------------------------------------------------------------------
 

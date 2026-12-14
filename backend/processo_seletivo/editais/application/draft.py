@@ -383,6 +383,8 @@ def replace_draft(
                 # Campo solto no conteúdo publicado, e por isso lido direto (019, R-007). Vazio
                 # quando ausente, pela mesma razão da linha acima.
                 forma_de_convocacao=(payload.get("callForm") or ""),
+                # A sequência de convocação (184), na forma em que será publicada.
+                sequencia_de_convocacao=payload.get("convocationSequence") or None,
                 locality=payload.get("locality", ""),
                 duties=payload.get("duties", ""),
                 workload=payload.get("workload", ""),
@@ -492,6 +494,12 @@ def replace_draft(
                     # reaproveitamento de conteúdo publicado antes do degrau 20 e o cliente da API
                     # que não conhece o campo não ocultam nada sem ter pedido.
                     shown_in_pdf=event.get("shownInPdf", True) is not False,
+                    # O vínculo com a publicação própria de uma Etapa (185, D-001). A Etapa
+                    # ainda não existe nesta transação: ela renasce logo abaixo com a mesma
+                    # identidade, e a chave, adiada, confere no fim. `validate_stages` já recusou
+                    # a marca órfã.
+                    etapa_do_resultado_id=(event.get("stageResult") or {}).get("stageId"),
+                    papel_no_resultado=(event.get("stageResult") or {}).get("role") or "",
                 )
                 for event in schedule
             ]
@@ -533,6 +541,9 @@ def replace_draft(
                     regra_de_deliberacao=deliberacao.para_coluna(stage.get("deliberationRule")),
                     # A admissão do vídeo (166, FR-7102): só `true` admite.
                     admite_video=admissao_do_video.ler(stage.get("videoOption")),
+                    # A publicação própria (185, FR-8700): só `true` declara. Os períodos são os
+                    # Eventos marcados com esta Etapa, gravados logo acima (D-001).
+                    publica_resultado_proprio=stage.get("ownResultPublication") is True,
                 )
                 for stage in stages
             ]

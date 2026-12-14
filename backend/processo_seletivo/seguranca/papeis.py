@@ -87,6 +87,8 @@ TABELAS_APPEND_ONLY = (
     # nova, de modo que nenhuma alteração de linha existente é sequer legítima (148, FR-5425).
     "divulgacao_publicacaodasinscricoes",
     "divulgacao_inscricaonapublicacao",
+    "divulgacao_publicacaodaetapa",
+    "divulgacao_desfechopublicadodaetapa",
     # A contestação do que foi divulgado (018): a peça, o juízo de admissibilidade e a decisão.
     # Históricas pela mesma razão das demais — nascem e não mudam —, e com um agravante próprio:
     # a decisão é a fonte jurídica de um Resultado sucessor, e reescrevê-la depois faria o
@@ -230,6 +232,14 @@ TABELAS_APPEND_ONLY = (
     # E o documento de cada ato (`D-012`): os bytes do PDF como saíram. Um compositor que mudasse
     # depois não pode mudar o documento publicado, e o banco é quem garante.
     "agendamento_documentodoatodaagenda",
+    # A sequência de convocação transcrita e a história externa registrada (184). Append-only pela
+    # razão da vaga acrescida que elas destinam: a sequência é o que explica por que a vaga de hoje
+    # foi à PPIQ e não à ampla, e reescrevê-la mudaria, sem rastro, o recorte de vagas já chamadas.
+    "ocupacao_sequenciadeconvocacao",
+    "ocupacao_historiaexternaregistrada",
+    # A chamada feita fora do sistema, levada a ele depois (184): a data do ato original e o
+    # documento que a prova. Reescrevê-la moveria o instante de onde o prazo correu.
+    "convocacao_registrodechamadaexterna",
 )
 
 # A reserva da 184 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

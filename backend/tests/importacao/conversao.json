@@ -1,0 +1,32 @@
+{
+  "e76": [
+    "identificacao.descricao retirada"
+  ],
+  "e77": [
+    "identificacao.descricao retirada",
+    "et-analise-documental: eliminatoria → ausente",
+    "et-analise-documental: classificatoria → ausente"
+  ],
+  "e28": [
+    "identificacao.descricao retirada",
+    "et-analise-documental: eliminatoria → ausente",
+    "et-analise-documental: classificatoria → ausente",
+    "et-heteroidentificacao: eliminatoria → ausente",
+    "et-heteroidentificacao: classificatoria → ausente",
+    "et-verificacao-pcd: eliminatoria → ausente",
+    "et-verificacao-pcd: classificatoria → ausente"
+  ],
+  "e14": [
+    "identificacao.descricao retirada",
+    "et-entrevista: eliminatoria → ausente",
+    "et-entrevista: classificatoria → ausente"
+  ],
+  "e173": [
+    "identificacao.descricao retirada",
+    "et-titulos: eliminatoria → ausente",
+    "et-titulos: classificatoria → ausente",
+    "et-documental: forma → ausente",
+    "et-documental: eliminatoria → ausente",
+    "et-documental: classificatoria → ausente"
+  ]
+}

@@ -115,6 +115,9 @@ def _stages(edital: Edital) -> list[dict]:
         # **A admissão do vídeo** (166, degrau 25): sempre presente, `true` ou `false`. Quem recusa
         # a admissão fora da Etapa colegiada, sem alcance ou sem período é a conferência (FR-7103).
         item.update(admissao_do_video.publicar(etapa.admite_video))
+        # **A publicação própria** (185, degrau 28): sempre presente, `true` ou `false`. Os períodos
+        # não moram aqui: são os Eventos marcados com esta Etapa (D-001).
+        item["ownResultPublication"] = bool(etapa.publica_resultado_proprio)
         itens.append(item)
     return itens
 
@@ -176,6 +179,21 @@ def _regra_de_cpf_coincidente(edital):
         "instructions": regra.instrucoes,
         "retentionDays": regra.prazo_de_guarda_dias,
         "effectiveRegistrationRule": "LATEST_PER_PROFILE_THEN_EDITAL_LIMIT",
+    }
+
+
+def _sequencia_publicada(declarada):
+    """A sequência como o conteúdo canônico a guarda: só as duas chaves, na forma declarada.
+
+    Posição e regra de fim inválidas **viajam como estão**: a conferência de publicação as recusa
+    nomeando o Perfil e a posição, e limpá-las aqui publicaria outra sequência sem que ninguém a
+    tivesse escrito.
+    """
+    if not isinstance(declarada, dict):
+        return None
+    return {
+        "positions": list(declarada.get("positions") or []),
+        "endRule": declarada.get("endRule"),
     }
 
 
@@ -343,6 +361,10 @@ def edital_snapshot(edital: Edital) -> dict:
                 # existe porque a decisão da `016` previa parâmetros do gatilho. Aqui há um valor
                 # entre dois, e um envelope com uma chave só seria forma sem conteúdo.
                 "callForm": profile.forma_de_convocacao or None,
+                # A sequência de convocação (184, FR-8628), ou `None`. Objeto, pela razão de
+                # `vacancyReversion`: é onde a regra de prevalência da D-007 entrará, se a decisão
+                # institucional a puser no Edital, sem um segundo degrau.
+                "convocationSequence": _sequencia_publicada(profile.sequencia_de_convocacao),
                 "declaredFacts": declared_facts,
                 "classificationMilestones": milestones,
                 "vacancyTable": vacancy_table,
@@ -375,6 +397,14 @@ def edital_snapshot(edital: Edital) -> dict:
                 # a Retificação e o consolidado precisam reproduzi-lo. Ocultar não tira o Evento
                 # daqui — ele continua no ato, e é só a tabela que deixa de imprimi-lo.
                 "shownInPdf": event.shown_in_pdf,
+                # O vínculo com a publicação própria de uma Etapa (185, degrau 28, D-001). Sempre
+                # presente, `null` no Evento que não pertence a nenhuma: é o GPS que o estabelece,
+                # e o documento e o prazo de recurso o leem daqui, sem consultar o banco.
+                "stageResult": (
+                    {"stageId": str(event.etapa_do_resultado_id), "role": event.papel_no_resultado}
+                    if event.etapa_do_resultado_id
+                    else None
+                ),
             }
             for event in cronograma.eventos.all()
         ]

@@ -165,6 +165,19 @@ def _injetado(conteudo, caminho, sufixo):
 NAO_SAO_TEXTO_LIVRE = {("matriculationRequest", "moment")}
 
 
+def _nao_e_texto_livre(caminho):
+    """Também as posições da sequência de convocação (184), **qualquer que seja o índice**: cada uma
+    é a identidade de uma Modalidade, o documento imprime o nome dela, e a identidade adulterada é
+    recusada pela conferência da sequência, e não pela da grafia."""
+    if caminho in NAO_SAO_TEXTO_LIVRE:
+        return True
+    return (
+        len(caminho) == 5
+        and caminho[0] == "profiles"
+        and caminho[2:4] == ("convocationSequence", "positions")
+    )
+
+
 def test_todo_texto_impresso_passa_pela_validacao():
     """Injeta `≥` em cada texto do snapshot máximo, um por vez.
 
@@ -180,7 +193,7 @@ def test_todo_texto_impresso_passa_pela_validacao():
     }
     impressos, buracos = 0, []
     for caminho in _textos(base):
-        if caminho in NAO_SAO_TEXTO_LIVRE:
+        if _nao_e_texto_livre(caminho):
             continue
         alterado = _injetado(base, caminho, " ≥")
         try:

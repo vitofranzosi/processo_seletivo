@@ -27,6 +27,9 @@ inclui —, e as demais linhas não mudam. Botão de alternância com nome const
 —, e o estado em `aria-pressed`: o leitor de tela diz "pressionado" quando o Evento está oculto, e o
 `title` diz o estado em palavras a quem passa o mouse. Sai com `hidden`, e é o `cronograma.js` que o
 revela: sem o script, o botão não faria nada, e botão inerte é pior do que botão ausente.
+
+**A lixeira sai com `sem_remover`** (185, FR-8712): o Evento vinculado à publicação própria de uma
+Etapa não se remove sozinho — sai com a Etapa ou com o Não, na etapa Etapas.
 {% endcomment %}
 {% if not somente_leitura %}<p class="acoes-da-linha">
   <span class="grupo">
@@ -40,11 +43,11 @@ revela: sem o script, o botão não faria nada, e botão inerte é pior do que b
             aria-label="Subir" title="Subir"><span aria-hidden="true">↑</span></button>
     <button type="button" class="acao simbolo" data-mover="baixo"
             aria-label="Descer" title="Descer"><span aria-hidden="true">↓</span></button>
-    <button type="button" class="acao simbolo perigo"
+    {% if not sem_remover %}<button type="button" class="acao simbolo perigo"
             aria-label="{{ rotulo_remover }}" title="{{ rotulo_remover }}"
             hx-get="{% url 'interface:fragmento-remover' %}"
             hx-target="closest fieldset" hx-swap="outerHTML">
       {% include "interface/_lixeira.html" %}
-    </button>
+    </button>{% endif %}
   </span>
 </p>{% endif %}

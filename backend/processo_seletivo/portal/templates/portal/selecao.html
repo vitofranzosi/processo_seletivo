@@ -212,6 +212,14 @@ mesma forma: o vigente em destaque, os anteriores recolhidos, o prazo que ainda 
 
 {% if convocacoes_publicadas %}{% include "portal/_convocacoes_da_selecao.html" %}{% endif %}
 {% if agendas_publicadas %}{% include "portal/_agendas_da_selecao.html" %}{% endif %}
+{% if resultados_das_etapas %}
+<section aria-labelledby="resultados-das-etapas-titulo">
+  <h2 id="resultados-das-etapas-titulo">Resultados das etapas de verificação</h2>
+  <ul>{% for ato, etapa in resultados_das_etapas %}
+    <li><a href="{% url 'portal:resultado-da-etapa' ato.pk %}">{{ ato.get_natureza_display }} — {{ etapa }}</a></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
 
 {% comment %}
 Duas colunas em tela larga, uma em 375px — e a ordem de leitura no celular é vagas, cronograma,
