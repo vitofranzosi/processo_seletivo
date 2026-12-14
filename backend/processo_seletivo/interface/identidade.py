@@ -234,10 +234,10 @@ def _resolucao_institucional(request, dados):
     from django.contrib.auth import get_user
 
     from processo_seletivo.seguranca.application import acessos
-    from processo_seletivo.seguranca.autenticacao import caminho_do_provedor
+    from processo_seletivo.seguranca.autenticacao import provedor_configurado
 
     resultado = Resolucao()
-    if not caminho_do_provedor():
+    if provedor_configurado() is None:
         encerrar(request)
     else:
         pessoa = get_user(request)
@@ -467,9 +467,9 @@ def seletor_disponivel():
 
 
 def institucional_disponivel():
-    from processo_seletivo.seguranca.autenticacao import caminho_do_provedor
+    from processo_seletivo.seguranca.autenticacao import provedor_configurado
 
-    return bool(caminho_do_provedor())
+    return provedor_configurado() is not None
 
 
 def metodos_disponiveis():

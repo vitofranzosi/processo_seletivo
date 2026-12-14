@@ -1,0 +1,22 @@
+{% extends "interface/base_de_acesso.html" %}{% load estaticos %}
+{% block titulo %}Entrar com a conta institucional{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/acesso.css' %}">{% endblock %}
+{% block acesso %}
+<div class="cartao-de-acesso">
+  <a class="voltar" href="{% url 'interface:identificar' %}"><svg class="i" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</a>
+  <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-marca"/></svg></span>
+  <h1>Conta institucional</h1>
+  <p class="chamada">Use o mesmo login e a mesma senha da sua conta institucional.</p>
+  {% if erro_da_entrada %}<div class="recusa-da-entrada" role="alert" tabindex="-1"><strong>Não foi possível entrar</strong><span>{{ erro_da_entrada }}</span>{% if espera_segundos %}<span>Tente novamente em cerca de {{ espera_segundos }} segundos.</span>{% endif %}</div>{% endif %}
+  <form class="formulario-institucional" method="post" action="{% url 'interface:entrar-institucional' %}">
+    {% csrf_token %}
+    <input type="hidden" name="state" value="{{ state }}">
+    <label for="login-institucional">Login institucional <span aria-hidden="true">*</span></label>
+    <input id="login-institucional" name="login" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+    <label for="senha-institucional">Senha institucional <span aria-hidden="true">*</span></label>
+    <input id="senha-institucional" name="senha" type="password" required autocomplete="current-password">
+    <button class="entrar" type="submit">Entrar com a conta institucional</button>
+  </form>
+  <p class="nota-do-metodo">A senha é usada somente nesta tentativa e não é guardada pelo GPS.</p>
+</div>
+{% endblock %}

@@ -979,11 +979,9 @@ def _origem(request) -> str:
     ninguém — daí a variável. Quem implanta declara o que é verdade na sua topologia; o padrão é
     não confiar. O valor é resumido antes de ser gravado (D-005).
     """
-    if getattr(settings, "PORTAL_ATRAS_DE_PROXY", False):
-        encaminhado = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        if encaminhado:
-            return encaminhado.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "")
+    from processo_seletivo.shared.origem import origem_confiavel
+
+    return origem_confiavel(request)
 
 
 def acesso(request):

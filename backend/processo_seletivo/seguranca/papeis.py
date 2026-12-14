@@ -242,6 +242,10 @@ TABELAS_APPEND_ONLY = (
     "convocacao_registrodechamadaexterna",
 )
 
+# A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra
+# no total append-only: não é ato nem história, e sai fisicamente quando perde a finalidade.
+TABELAS_SEM_UPDATE = ("seguranca_reservadetentativainstitucional",)
+
 
 def _citar(identificador: str) -> str:
     """Aspas duplas com escape, para nome de papel vindo de configuração."""
@@ -296,7 +300,13 @@ def comandos_de_papeis(
     ]
 
 
-def comandos_de_privilegios(*, migration_role, runtime_role, tabelas=TABELAS_APPEND_ONLY):
+def comandos_de_privilegios(
+    *,
+    migration_role,
+    runtime_role,
+    tabelas=TABELAS_APPEND_ONLY,
+    tabelas_sem_update=TABELAS_SEM_UPDATE,
+):
     """Propriedade e privilégios sobre as tabelas que já existem. No-op em banco vazio.
 
     A transferência de propriedade não é detalhe: `GRANT ALL` deixa o papel de migração usar as
@@ -329,6 +339,18 @@ def comandos_de_privilegios(*, migration_role, runtime_role, tabelas=TABELAS_APP
             FOREACH nome IN ARRAY {_lista_sql(tabelas)} LOOP
                 IF to_regclass('public.' || nome) IS NOT NULL THEN
                     EXECUTE format('REVOKE UPDATE, DELETE ON public.%I FROM {runtime}', nome);
+                END IF;
+            END LOOP;
+        END
+        $$;
+        """,
+        f"""
+        DO $$
+        DECLARE nome text;
+        BEGIN
+            FOREACH nome IN ARRAY {_lista_sql(tabelas_sem_update)} LOOP
+                IF to_regclass('public.' || nome) IS NOT NULL THEN
+                    EXECUTE format('REVOKE UPDATE ON public.%I FROM {runtime}', nome);
                 END IF;
             END LOOP;
         END

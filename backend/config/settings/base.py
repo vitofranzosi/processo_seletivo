@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-development-key")
 DEBUG = False
@@ -219,6 +221,40 @@ INTERFACE_SELETOR_IDENTIDADE = os.getenv("INTERFACE_SELETOR_IDENTIDADE", "false"
 # institucional não existe — e em produção, sem ela, a gestão continua respondendo 503. Nenhum
 # provedor real foi integrado ainda; o simulado mora no código de teste, e `production.py` o recusa.
 GESTAO_PROVEDOR_INSTITUCIONAL = os.getenv("GESTAO_PROVEDOR_INSTITUCIONAL", "").strip()
+
+# Integração LDAP direta da gestão (186). Fora de produção, vazia significa que o método não
+# aparece; os valores conservadores existem para testes sintéticos e nunca viram configuração de
+# produção por omissão — `production.py` exige cada um expressamente.
+LDAP_IFES_URIS = tuple(
+    valor.strip() for valor in os.getenv("LDAP_IFES_URIS", "").split(",") if valor.strip()
+)
+LDAP_IFES_MODO_TLS = os.getenv("LDAP_IFES_MODO_TLS", "ldaps").strip().lower()
+LDAP_IFES_CA_ARQUIVO = os.getenv("LDAP_IFES_CA_ARQUIVO", "").strip()
+LDAP_IFES_BASE_DN = os.getenv("LDAP_IFES_BASE_DN", "").strip()
+LDAP_IFES_FILTRO_CONTA = os.getenv("LDAP_IFES_FILTRO_CONTA", "(uid=%s)").strip()
+LDAP_IFES_ATRIBUTO_IDENTIFICADOR = os.getenv(
+    "LDAP_IFES_ATRIBUTO_IDENTIFICADOR", "objectGUID"
+).strip()
+LDAP_IFES_ATRIBUTO_NOME = os.getenv("LDAP_IFES_ATRIBUTO_NOME", "displayName").strip()
+LDAP_IFES_ATRIBUTO_EMAIL = os.getenv("LDAP_IFES_ATRIBUTO_EMAIL", "mail").strip()
+LDAP_IFES_BIND_DN = os.getenv("LDAP_IFES_BIND_DN", "").strip()
+LDAP_IFES_BIND_SENHA_ARQUIVO = os.getenv("LDAP_IFES_BIND_SENHA_ARQUIVO", "").strip()
+
+
+def _numero_ldap(nome, padrao, tipo):
+    try:
+        return tipo(os.getenv(nome, padrao))
+    except (TypeError, ValueError) as erro:
+        raise ImproperlyConfigured(f"{nome}: deve ser um número válido.") from erro
+
+
+LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS = _numero_ldap("LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS", "3", float)
+LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS = _numero_ldap(
+    "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS", "3", float
+)
+LDAP_IFES_LIMITE_LOGIN = _numero_ldap("LDAP_IFES_LIMITE_LOGIN", "5", int)
+LDAP_IFES_LIMITE_ORIGEM = _numero_ldap("LDAP_IFES_LIMITE_ORIGEM", "30", int)
+LDAP_IFES_JANELA_SEGUNDOS = _numero_ldap("LDAP_IFES_JANELA_SEGUNDOS", "900", int)
 
 
 # Os prazos da sessão institucional da gestão, em minutos (107, `D-009`): a duração máxima, contada
