@@ -90,12 +90,15 @@ jobs:
         with:
           python-version: "3.13"
       - name: Instalar cliente e diretório LDAP descartável
-        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes libldap2-dev libsasl2-dev slapd ldap-utils apparmor-utils
+        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes libldap2-dev libsasl2-dev slapd ldap-utils
       # O perfil AppArmor do pacote só deixa o `slapd` ler `/etc/ldap` e `/var/lib/ldap`; o
       # servidor descartável dos testes (186) monta configuração, certificados e base no diretório
-      # temporário do pytest e morria antes de abrir a porta. O perfil só vale neste runner.
+      # temporário do pytest e morria antes de abrir a porta. O perfil só vale neste runner. Sem
+      # `aa-disable`: ele relê todos os perfis da imagem e sai com erro num perfil alheio ilegível.
       - name: Liberar o slapd descartável do perfil AppArmor
-        run: sudo aa-disable /usr/sbin/slapd
+        run: |
+          sudo ln -sf /etc/apparmor.d/usr.sbin.slapd /etc/apparmor.d/disable/
+          sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.slapd
       # O grupo `assistente` (071) traz a `tokenizers`: sem ela, o teste da contagem real de tokens
       # pula, e o controle que impede o corte silencioso do contexto fica sem verificação contínua.
       # O teste monta um tokenizer mínimo, e não baixa nada.
