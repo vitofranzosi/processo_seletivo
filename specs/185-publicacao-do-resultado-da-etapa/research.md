@@ -160,8 +160,9 @@ concorrência" diz que a autodeclaração ou a condição não foi confirmada �
 art. 11). A regra de divulgação vigente desde a 017, retomada na decisão 10 da 148, é outra:
 contar os eliminados, sem nomeá-los, e publicá-los nominalmente é escolha institucional.
 
-**Decisão.** A lista fica como está: *protocolo · Perfil · desfecho*, com os quatro desfechos,
-inclusive "Segue apenas na ampla concorrência" e "Eliminada do processo seletivo". É a escolha
+**Decisão.** A lista fica como está: *protocolo · Perfil · desfecho*, com os três desfechos —
+"Permanece na reserva", "Segue apenas na ampla concorrência" e "Eliminada do processo seletivo"
+(FR-8704). É a escolha
 institucional que a 148 reservava, feita para o resultado da verificação; ela não muda a regra da
 017 nem a das listas da 148, que continuam contando os indeferidos e os eliminados.
 
