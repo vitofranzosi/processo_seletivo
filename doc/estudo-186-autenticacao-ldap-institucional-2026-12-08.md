@@ -1,7 +1,7 @@
-# Estudo pré-SDD e auditoria — demanda 184 — autenticação institucional por LDAP
+# Estudo pré-SDD e auditoria — demanda 186 — autenticação institucional por LDAP
 
-*Estudo de 08/12/2026 sobre a `main` em `7dafe92f`. A demanda **184** foi reservada por este
-documento e sua [especificação](../specs/184-autenticacao-ldap-institucional/spec.md) foi aberta na
+*Estudo de 08/12/2026 sobre a `main` em `7dafe92f`. A demanda **186** foi reservada por este
+documento e sua [especificação](../specs/186-autenticacao-ldap-institucional/spec.md) foi aberta na
 mesma data. O objetivo deste estudo é separar o que o GPS já resolveu do adaptador LDAP direto que
 ainda precisa ser implementado.*
 
@@ -19,7 +19,7 @@ integrado ao LDAP**. As entregas `106` e `107` já implementaram pessoa instituc
 externa, vínculos por unidade, revogação, suspensão, administração de acessos, sessão com prazo,
 troca de unidade e o `Actor` recalculado a cada requisição. O que falta é a prova real de identidade.
 
-A demanda `184` não deve reconstruir esse núcleo. Seu menor escopo útil é:
+A demanda `186` não deve reconstruir esse núcleo. Seu menor escopo útil é:
 
 1. implementar um provedor real que autentique no diretório por LDAP direto e devolva a
    `IdentidadeAutenticada` já aceita pelo GPS;
@@ -71,7 +71,7 @@ controlada e registrar no plano, não dependências institucionais para abrir a 
 | estudo pré-SDD de 30/10 | comparou OIDC, proxy e bind LDAP; recomendou provedor delegado e autorização local | a autorização local permanece válida; esta revisão decide LDAP direto porque a conta de serviço e a conectividade já existem |
 | `106` | `auth.User` como pessoa, identidade externa imutável, vínculo local, adaptador institucional, backend exclusivo e provedor simulado | implementado; excluiu expressamente SSO/LDAP real |
 | `107` | telas de acesso, unidade ativa, prazos de 8 h/30 min, suspensão e encerramento das sessões | implementado; excluiu expressamente AD/LDAP/OIDC/SAML real |
-| roteiro de ativação | lista o adaptador e as configurações que faltam; deixa provedor e portão do diretório em aberto | deve ser atualizado para LDAP direto quando a `184` for implementada |
+| roteiro de ativação | lista o adaptador e as configurações que faltam; deixa provedor e portão do diretório em aberto | deve ser atualizado para LDAP direto quando a `186` for implementada |
 
 ### Conclusão de rastreabilidade
 
@@ -149,7 +149,7 @@ há fallback para demonstração, usuário local, senha do Django ou identidade 
 
 ```mermaid
 flowchart LR
-    N[Navegador] -->|usuário e senha por HTTPS| G[Provedor LDAP da 184]
+    N[Navegador] -->|usuário e senha por HTTPS| G[Provedor LDAP da 186]
     G -->|TLS e bind| L[AD/LDAP do Ifes]
     L -->|atributo estável, nome e e-mail| G
     G --> I[IdentidadeAutenticada]
@@ -209,7 +209,7 @@ Substituir o backend reabriria as decisões mais sensíveis da `106` sem ganho f
 
 ### Biblioteca recomendada para LDAP direto
 
-**`python-ldap`**, encapsulada pelo provedor da `184`.
+**`python-ldap`**, encapsulada pelo provedor da `186`.
 
 - versão estável consultada: 3.4.8, com suporte declarado ao Python 3.13;
 - usa as bibliotecas do OpenLDAP, com opções explícitas de TLS, CA, busca, bind e tempos-limite;
@@ -356,15 +356,15 @@ na configuração ou tempos-limite ausentes. Não deve fazer conexão no import 
 
 | ID | Severidade | Achado | Situação |
 |---|---|---|---|
-| S-184-01 | P0 de implantação, não vulnerabilidade exposta | não existe provedor real; `/gestao/` permanece 503 sem o seletor, que produção recusa | aberto; é o objetivo da demanda |
-| S-184-02 | P1 de implementação | o identificador estável do AD é irreversível na associação com atos; o atributo precisa ser provado antes da primeira entrada real | critério obrigatório do plano e da homologação |
-| S-184-03 | P1 de implementação | LDAP direto coloca a senha no processo e exige limitação, TLS, higiene de log e política de falhas que ainda não existem | controles obrigatórios da spec; bloqueia código incompleto, não a abertura da spec |
-| S-184-04 | P2 | uma conta desativada apenas no AD pode manter sessão por até 8 h | risco residual explícito; suspensão local continua imediata |
-| S-184-05 | P2 | `python-ldap` altera build, imagem e suporte de desenvolvimento no Windows | tratar no plano técnico e no CI |
-| S-184-06 | P2 fora do escopo | a API administrativa continua sem autenticação institucional real mesmo depois do login LDAP da gestão | manter fechada ou abrir demanda própria; não mascarar como resolvida pela 184 |
+| S-186-01 | P0 de implantação, não vulnerabilidade exposta | não existe provedor real; `/gestao/` permanece 503 sem o seletor, que produção recusa | aberto; é o objetivo da demanda |
+| S-186-02 | P1 de implementação | o identificador estável do AD é irreversível na associação com atos; o atributo precisa ser provado antes da primeira entrada real | critério obrigatório do plano e da homologação |
+| S-186-03 | P1 de implementação | LDAP direto coloca a senha no processo e exige limitação, TLS, higiene de log e política de falhas que ainda não existem | controles obrigatórios da spec; bloqueia código incompleto, não a abertura da spec |
+| S-186-04 | P2 | uma conta desativada apenas no AD pode manter sessão por até 8 h | risco residual explícito; suspensão local continua imediata |
+| S-186-05 | P2 | `python-ldap` altera build, imagem e suporte de desenvolvimento no Windows | tratar no plano técnico e no CI |
+| S-186-06 | P2 fora do escopo | a API administrativa continua sem autenticação institucional real mesmo depois do login LDAP da gestão | manter fechada ou abrir demanda própria; não mascarar como resolvida pela 186 |
 
 Não há P0/P1 explorável no estado atual porque o sistema nega entrada sem provedor. Os P1 acima
-devem virar requisitos e testes da `184`; impedem liberar uma implementação incompleta, não abrir a
+devem virar requisitos e testes da `186`; impedem liberar uma implementação incompleta, não abrir a
 spec.
 
 ## 8. Verificação proposta para a futura spec
@@ -467,17 +467,17 @@ mecanismo de segredos do ambiente.
 
 | ID | Item | Situação |
 |---|---|---|
-| D-184-01 | modo de integração | **decidido**: LDAP direto |
-| D-184-02 | conta de busca | **decidido**: conta de serviço já existente; mínimo privilégio deve ser provado |
-| D-184-03 | conectividade | **decidido**: a rede da aplicação alcança o LDAP; TLS e failover serão conferidos |
-| D-184-04 | biblioteca | recomendação: provedor próprio sobre `python-ldap`, sem trocar `BackendInstitucional` |
-| D-184-05 | identificador externo | pesquisa do plano: atributo imutável; `objectGUID` é candidato |
-| D-184-06 | portão | pesquisa do plano: base/grupo/filtro só restringe entrada; papéis continuam no GPS |
-| D-184-07 | sessão após desativação no AD | preservar 8 h/30 min como risco residual explícito, salvo decisão de produto em contrário |
-| D-184-08 | métodos por ambiente | **decidido**: homologação testa seletor atual e LDAP; produção aceita somente LDAP, sem fallback |
+| D-186-01 | modo de integração | **decidido**: LDAP direto |
+| D-186-02 | conta de busca | **decidido**: conta de serviço já existente; mínimo privilégio deve ser provado |
+| D-186-03 | conectividade | **decidido**: a rede da aplicação alcança o LDAP; TLS e failover serão conferidos |
+| D-186-04 | biblioteca | recomendação: provedor próprio sobre `python-ldap`, sem trocar `BackendInstitucional` |
+| D-186-05 | identificador externo | pesquisa do plano: atributo imutável; `objectGUID` é candidato |
+| D-186-06 | portão | pesquisa do plano: base/grupo/filtro só restringe entrada; papéis continuam no GPS |
+| D-186-07 | sessão após desativação no AD | preservar 8 h/30 min como risco residual explícito, salvo decisão de produto em contrário |
+| D-186-08 | métodos por ambiente | **decidido**: homologação testa seletor atual e LDAP; produção aceita somente LDAP, sem fallback |
 
-Nenhum desses pontos exige coordenação institucional para abrir a spec. `D-184-04` a `D-184-07`
-devem ser confirmados no research/plano antes da implementação; `D-184-08` já é requisito fechado.
+Nenhum desses pontos exige coordenação institucional para abrir a spec. `D-186-04` a `D-186-07`
+devem ser confirmados no research/plano antes da implementação; `D-186-08` já é requisito fechado.
 
 ## 12. Parecer final
 
@@ -502,8 +502,8 @@ mensagem neutra, timeouts, higiene de segredo e validação controlada contra o 
 
 ### Próximo passo
 
-Este estudo considerou a demanda `184` **pronta para abrir a spec de integração LDAP direta**. A
-[spec `184`](../specs/184-autenticacao-ldap-institucional/spec.md) parte das premissas confirmadas da
+Este estudo considerou a demanda `186` **pronta para abrir a spec de integração LDAP direta**. A
+[spec `186`](../specs/186-autenticacao-ldap-institucional/spec.md) parte das premissas confirmadas da
 seção 4 e transforma os controles da seção 7 em critérios verificáveis. Este artefato permanece como
 evidência pré-SDD e insumo técnico para o `research.md` e o plano.
 

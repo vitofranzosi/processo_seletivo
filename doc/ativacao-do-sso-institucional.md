@@ -1,6 +1,6 @@
 # Ativação da autenticação LDAP institucional
 
-Este roteiro opera a demanda 184 sem transformar LDAP em autorização. O diretório apenas prova a
+Este roteiro opera a demanda 186 sem transformar LDAP em autorização. O diretório apenas prova a
 identidade; papéis, unidades, suspensão e revogação continuam no GPS. A ativação em produção não
 faz parte desta demanda e exige autorização e plano posteriores.
 

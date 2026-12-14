@@ -1,6 +1,6 @@
 # Tasks: Autenticação institucional por LDAP direto
 
-**Input**: artefatos de desenho em `/specs/184-autenticacao-ldap-institucional/`
+**Input**: artefatos de desenho em `/specs/186-autenticacao-ldap-institucional/`
 
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/`,
 `quickstart.md`, `seguranca.md`
@@ -204,14 +204,14 @@ qualquer implantação.
 - [X] T053 [P] Concluir a jornada Playwright de ponta a ponta com entrada, “Sem acesso”, concessão, operação, revogação, suspensão, logout e seletor isolado em `backend/tests/navegador/test_jornada_ldap.py`
 - [X] T054 [P] Cobrir teclado, foco, mensagens, CSP e largura de 375 px nos guardiões existentes e em `backend/tests/navegador/test_jornada_ldap.py`
 - [X] T055 [P] Escrever o roteiro operacional sem valores reais, incluindo montagem de segredos, diagnóstico, rotação, monitor e limpeza, em `doc/ativacao-do-sso-institucional.md`
-- [X] T056 Executar revisão de segurança do diff, dependências, imagem, CI, settings, migrations, privilégios, logs e testes e atualizar a decisão P0–P3 em `specs/184-autenticacao-ldap-institucional/seguranca.md`
+- [X] T056 Executar revisão de segurança do diff, dependências, imagem, CI, settings, migrations, privilégios, logs e testes e atualizar a decisão P0–P3 em `specs/186-autenticacao-ldap-institucional/seguranca.md`
 - [X] T057 Executar os alvos de `backend/Makefile` para lint/check e os recortes em `backend/tests/ldap/`, `backend/tests/seguranca/`, `backend/tests/security/`, `backend/tests/authorization/` e `backend/tests/navegador/test_jornada_ldap.py` contra PostgreSQL, corrigindo toda regressão da feature
-- [X] T058 Executar uma única suíte PostgreSQL completa sem concorrência de outra worktree e registrar resultados e pulos deliberados em `specs/184-autenticacao-ldap-institucional/evidencias.md`
-- [X] T059 Construir a imagem do zero, executar `check --deploy` somente com valores sintéticos/segredos temporários e registrar a prova em `specs/184-autenticacao-ldap-institucional/evidencias.md`
-- [X] T060 Preparar os casos, contas designadas, limites autorizados, dados mascarados, responsáveis, evidência institucional de leitura mínima/ausência de escrita, documentação ou declaração de unicidade/não reutilização do identificador e critérios de interrupção em `specs/184-autenticacao-ldap-institucional/validacao-guiada.md`, sem guardar credenciais nem planejar varredura, escrita ou exclusão
-- [X] T061 **PAUSA OBRIGATÓRIA**: apresentar `specs/184-autenticacao-ldap-institucional/validacao-guiada.md` ao usuário e obter autorização explícita antes de iniciar qualquer teste contra o LDAP institucional; não implantar nem liberar tráfego
-- [X] T062 Conferir com o usuário, antes da primeira entrada pela aplicação, a documentação/declaração de unicidade, não reutilização e menor privilégio sem varredura/escrita real; depois executar os testes guiados autorizados em homologação — seletor, LDAP, conta válida/inválida/impedida, presença e renome do identificador, limites não intrusivos, deadline com indisponibilidade, vínculo, revogação, suspensão e saída — e registrar somente evidência mascarada em `specs/184-autenticacao-ldap-institucional/evidencias.md`
-- [X] T063 Registrar a decisão do teste guiado, pendências e aceite ou recusa em `specs/184-autenticacao-ldap-institucional/validacao-guiada.md`; encerrar esta lista sem implantação e, se houver aceite, exigir nova autorização e plano separado que inclua diagnóstico pré-tráfego, timer diário da limpeza e alerta de falha/crescimento antes de qualquer ação de produção
+- [X] T058 Executar uma única suíte PostgreSQL completa sem concorrência de outra worktree e registrar resultados e pulos deliberados em `specs/186-autenticacao-ldap-institucional/evidencias.md`
+- [X] T059 Construir a imagem do zero, executar `check --deploy` somente com valores sintéticos/segredos temporários e registrar a prova em `specs/186-autenticacao-ldap-institucional/evidencias.md`
+- [X] T060 Preparar os casos, contas designadas, limites autorizados, dados mascarados, responsáveis, evidência institucional de leitura mínima/ausência de escrita, documentação ou declaração de unicidade/não reutilização do identificador e critérios de interrupção em `specs/186-autenticacao-ldap-institucional/validacao-guiada.md`, sem guardar credenciais nem planejar varredura, escrita ou exclusão
+- [X] T061 **PAUSA OBRIGATÓRIA**: apresentar `specs/186-autenticacao-ldap-institucional/validacao-guiada.md` ao usuário e obter autorização explícita antes de iniciar qualquer teste contra o LDAP institucional; não implantar nem liberar tráfego
+- [X] T062 Conferir com o usuário, antes da primeira entrada pela aplicação, a documentação/declaração de unicidade, não reutilização e menor privilégio sem varredura/escrita real; depois executar os testes guiados autorizados em homologação — seletor, LDAP, conta válida/inválida/impedida, presença e renome do identificador, limites não intrusivos, deadline com indisponibilidade, vínculo, revogação, suspensão e saída — e registrar somente evidência mascarada em `specs/186-autenticacao-ldap-institucional/evidencias.md`
+- [X] T063 Registrar a decisão do teste guiado, pendências e aceite ou recusa em `specs/186-autenticacao-ldap-institucional/validacao-guiada.md`; encerrar esta lista sem implantação e, se houver aceite, exigir nova autorização e plano separado que inclua diagnóstico pré-tráfego, timer diário da limpeza e alerta de falha/crescimento antes de qualquer ação de produção
 
 ---
 

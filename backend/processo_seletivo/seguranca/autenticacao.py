@@ -75,7 +75,7 @@ def provedor_configurado():
 
 
 def modo_do_provedor(provedor=None):
-    """`redirecionamento` preserva a 106; `credenciais` é o LDAP direto da 184."""
+    """`redirecionamento` preserva a 106; `credenciais` é o LDAP direto da 186."""
     provedor = provedor or provedor_configurado()
     return getattr(provedor, "modo", "redirecionamento") if provedor is not None else ""
 

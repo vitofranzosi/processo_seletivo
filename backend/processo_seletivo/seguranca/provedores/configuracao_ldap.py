@@ -1,4 +1,4 @@
-"""As regras da configuração do LDAP institucional, sem Django (184, FR-8494).
+"""As regras da configuração do LDAP institucional, sem Django (186, FR-8819).
 
 O boot de produção e o provedor em execução leem a configuração pelas mesmas regras. Antes, as
 barreiras do `production.py` eram uma cópia mais frouxa das do provedor: uma URI com caminho ou um
@@ -8,7 +8,7 @@ indisponível sem nenhuma mensagem na inicialização. Por isso este módulo nã
 
 As regras se dividem em duas, de propósito. As de **configuração** dizem se o que foi declarado
 pode valer; as de **arquivo** dizem se a CA e o segredo estão legíveis agora. Uma sessão aberta
-depende só das primeiras (FR-8489): o segredo trocado na rotação (FR-8499), ou uma montagem que
+depende só das primeiras (FR-8814): o segredo trocado na rotação (FR-8824), ou uma montagem que
 oscila por um instante, recusa a próxima entrada, e não encerra a sessão de todo mundo.
 """
 

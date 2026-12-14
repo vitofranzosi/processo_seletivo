@@ -1,6 +1,6 @@
 # Revisão de segurança do plano — autenticação LDAP institucional
 
-**Escopo da decisão**: spec, pesquisa e desenho da feature 184. Não é revisão de implementação nem
+**Escopo da decisão**: spec, pesquisa e desenho da feature 186. Não é revisão de implementação nem
 autorização de produção.
 
 **Baseline**: Constituição, OWASP ASVS 5.0 nível 2, OWASP LDAP Injection Prevention, NIST SSDF e

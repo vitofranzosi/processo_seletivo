@@ -197,7 +197,7 @@ sozinha. O único elemento visual dela é uma grade de linhas finas que se apaga
   .acesso{grid-template-columns:1fr}
   /* No Chromium estreito, o item que deixou de ser sticky ainda conservava a caixa de captura
      sobre o primeiro controle da linha seguinte. A camada explícita mantém cada linha da grade
-     no seu plano e impede o painel institucional de interceptar a entrada (184, SC-013). */
+     no seu plano e impede o painel institucional de interceptar a entrada (186, SC-013). */
   .produto{position:relative;z-index:0;height:auto;padding:1.25rem 1rem 1.75rem;gap:1.25rem}
   .produto::before{-webkit-mask-image:linear-gradient(to left,#000,transparent 80%);mask-image:linear-gradient(to left,#000,transparent 80%)}
   .sobretitulo{margin:0 0 .5rem}

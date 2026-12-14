@@ -1,4 +1,4 @@
-"""Origem de rede confiável, interpretada uma vez para portal e gestão (184, D-009)."""
+"""Origem de rede confiável, interpretada uma vez para portal e gestão (186, D-009)."""
 
 from django.conf import settings
 
@@ -11,7 +11,7 @@ def origem_confiavel(request) -> str:
     mesma. Mas um proxy que *acrescenta* (`$proxy_add_x_forwarded_for`, a maioria dos
     balanceadores) preserva o que o cliente mandou à esquerda e põe o endereço que ele viu no fim:
     lendo a primeira, um valor aleatório por requisição dava a cada tentativa uma origem nova, e o
-    limite por origem do portal e da entrada LDAP nunca chegava (FR-8502). A última é a que o
+    limite por origem do portal e da entrada LDAP nunca chegava (FR-8827). A última é a que o
     proxy declarado escreveu, nas duas configurações.
     """
     if getattr(settings, "PORTAL_ATRAS_DE_PROXY", False):

@@ -1,6 +1,6 @@
 # Feature Specification: Autenticação institucional por LDAP direto
 
-**Feature Branch**: `feat/184-autenticacao-ldap-institucional`
+**Feature Branch**: `feat/186-autenticacao-ldap-institucional`
 
 **Created**: 2026-12-08
 
@@ -11,10 +11,13 @@ do caso 7 como pendência registrada em `validacao-guiada.md`. Sem implantação
 serviço e a conectividade já disponíveis. Em homologação, preservar o seletor de identidade atual e
 permitir que ele e a autenticação real sejam testados separadamente. Em produção, admitir somente a
 autenticação LDAP, sem fallback. Esta especificação deriva do
-[estudo pré-SDD e auditoria da demanda 184](../../doc/estudo-184-autenticacao-ldap-institucional-2026-12-08.md).
+[estudo pré-SDD e auditoria da demanda 186](../../doc/estudo-186-autenticacao-ldap-institucional-2026-12-08.md).
 
-> **Identificadores definidos.** Esta spec define **FR-8475 a FR-8510**, **SC-2951 a SC-2961** e
-> **UX-1046 a UX-1051**. A `182` encerra em FR-8474, SC-2950 e UX-1045.
+> **Identificadores definidos.** Esta spec define **FR-8800 a FR-8835**, **SC-3040 a SC-3050** e
+> **UX-1090 a UX-1095**. Escrita como `184`, foi renumerada em 2026-12-14: o número já era da
+> vaga acrescida e as faixas antigas (8475 a 8510 nos FR, 2951 a 2961 nos SC e 1046 a 1051 nos
+> UX) colidiam com as da `183`. As novas ficam acima das maiores em uso na `main` (FR-8716,
+> SC-3028 e UX-1084), sem sobrepor a reserva da `185`.
 
 ## Por que esta feature existe
 
@@ -237,145 +240,145 @@ sem identificador ou com resultado ambíguo e comprovar a recusa sem gravação 
 
 #### Entrada institucional e prova da credencial
 
-- **FR-8475**: A página de acesso à gestão DEVE oferecer a entrada institucional quando o ambiente
+- **FR-8800**: A página de acesso à gestão DEVE oferecer a entrada institucional quando o ambiente
   admitir o LDAP e a configuração necessária estiver completa.
-- **FR-8476**: A entrada institucional DEVE receber login e senha pela própria página da gestão e
+- **FR-8801**: A entrada institucional DEVE receber login e senha pela própria página da gestão e
   comprovar a credencial diretamente no LDAP institucional; o GPS NÃO DEVE tratar senha local como
   alternativa nem encaminhar a credencial a outro método.
-- **FR-8477**: A conta de serviço DEVE localizar exatamente uma conta institucional e ler somente os
+- **FR-8802**: A conta de serviço DEVE localizar exatamente uma conta institucional e ler somente os
   atributos necessários; a senha informada pela pessoa DEVE provar a titularidade dessa conta, e a
   conta de serviço NÃO PODE autenticar em nome da pessoa.
-- **FR-8478**: Login e senha DEVEM ser enviados somente por operação de entrada protegida contra
+- **FR-8803**: Login e senha DEVEM ser enviados somente por operação de entrada protegida contra
   falsificação de requisição; cada tentativa DEVE usar estado imprevisível, ligado à sessão e de uso
   único, válido por no máximo 10 minutos desde a emissão. Estado ausente, divergente, expirado ou
   repetido NÃO PODE autenticar nem produzir contato com o LDAP.
-- **FR-8479**: Senha vazia, login vazio ou formato não admitido DEVEM ser recusados antes de qualquer
+- **FR-8804**: Senha vazia, login vazio ou formato não admitido DEVEM ser recusados antes de qualquer
   contato com o LDAP. Valores usados em busca DEVEM ser tratados como dados e NÃO PODEM alterar o
   critério da consulta.
-- **FR-8480**: A busca DEVE produzir exatamente uma conta com identificador estável, nome e e-mail
+- **FR-8805**: A busca DEVE produzir exatamente uma conta com identificador estável, nome e e-mail
   válidos. Resultado ausente, múltiplo, incompleto ou ambíguo DEVE falhar fechado, sem criar pessoa,
   identidade ou sessão parcial.
-- **FR-8481**: Login inexistente, senha incorreta, conta impedida e conta que não possa ser admitida
+- **FR-8806**: Login inexistente, senha incorreta, conta impedida e conta que não possa ser admitida
   DEVEM produzir a mesma resposta externa, sem revelar existência, estado, base, grupo ou etapa da
   falha.
-- **FR-8482**: Indisponibilidade, timeout ou falha de confiança no LDAP DEVE recusar nova entrada em
+- **FR-8807**: Indisponibilidade, timeout ou falha de confiança no LDAP DEVE recusar nova entrada em
   tempo limitado, sem fallback e com mensagem operacional compreensível que não exponha endereço,
   estrutura, conta técnica ou exceção interna. Conexão, proteção do canal, bind técnico, busca,
   eventual failover anterior à prova da senha e bind da pessoa DEVEM compartilhar um único prazo
   total de no máximo 10 segundos por ação humana.
-- **FR-8483**: O sistema NÃO DEVE repetir automaticamente uma prova de senha que falhou ou ficou sem
+- **FR-8808**: O sistema NÃO DEVE repetir automaticamente uma prova de senha que falhou ou ficou sem
   resposta. Eventual nova tentativa depende de nova ação da pessoa e obedece aos mesmos limites.
 
 #### Identidade, autorização e sessão
 
-- **FR-8484**: A identidade externa DEVE usar um identificador do diretório demonstrado como estável,
+- **FR-8809**: A identidade externa DEVE usar um identificador do diretório demonstrado como estável,
   único e não reutilizável. Login, nome, e-mail e endereço da conta no diretório NÃO PODEM associar
   pessoas. Em produção, o atributo aprovado na homologação NÃO PODE ser trocado apenas por
   configuração; qualquer troca exige nova especificação, análise de migração e revisão de segurança.
-- **FR-8485**: Entradas posteriores com o mesmo identificador estável DEVEM resolver a mesma pessoa,
+- **FR-8810**: Entradas posteriores com o mesmo identificador estável DEVEM resolver a mesma pessoa,
   preservar vínculos e autoria e atualizar somente nome e e-mail correntes conforme as regras já
   existentes. Primeiras entradas concorrentes NÃO PODEM criar duplicidade.
-- **FR-8486**: O LDAP DEVE somente autenticar. Grupo, unidade organizacional, cargo ou qualquer outro
+- **FR-8811**: O LDAP DEVE somente autenticar. Grupo, unidade organizacional, cargo ou qualquer outro
   atributo do diretório NÃO PODE conceder, revogar, ampliar ou reduzir papel no GPS.
-- **FR-8487**: Toda autorização DEVE continuar derivada dos vínculos locais vigentes, no backend e no
+- **FR-8812**: Toda autorização DEVE continuar derivada dos vínculos locais vigentes, no backend e no
   escopo da unidade. Pessoa autenticada sem vínculo DEVE ver “Sem acesso”; revogação e suspensão
   locais DEVEM continuar valendo na requisição seguinte.
-- **FR-8488**: A entrada bem-sucedida DEVE trocar o identificador da sessão, descartar o estado de
+- **FR-8813**: A entrada bem-sucedida DEVE trocar o identificador da sessão, descartar o estado de
   entrada, registrar a origem institucional e obedecer à duração máxima de 8 horas e ao limite de 30
   minutos de inatividade já vigentes.
-- **FR-8489**: Uma sessão institucional já aberta NÃO DEVE depender de consulta ao LDAP a cada
+- **FR-8814**: Uma sessão institucional já aberta NÃO DEVE depender de consulta ao LDAP a cada
   requisição. Desativação apenas no diretório pode valer no máximo até o fim da sessão vigente;
   suspensão local DEVE continuar encerrando todas as sessões imediatamente.
-- **FR-8490**: Sair DEVE continuar sendo operação confirmada, protegida contra falsificação de
+- **FR-8815**: Sair DEVE continuar sendo operação confirmada, protegida contra falsificação de
   requisição e capaz de invalidar a sessão no servidor.
 
 #### Modos por ambiente
 
-- **FR-8491**: Homologação DEVE permitir que o seletor de identidade atual e o LDAP real estejam
+- **FR-8816**: Homologação DEVE permitir que o seletor de identidade atual e o LDAP real estejam
   disponíveis simultaneamente na mesma página, quando ambos estiverem configurados, como escolhas
   explícitas e independentes.
-- **FR-8492**: A entrada por demonstração em homologação DEVE preservar o comportamento atual e NÃO
+- **FR-8817**: A entrada por demonstração em homologação DEVE preservar o comportamento atual e NÃO
   PODE criar pessoa, identidade externa ou vínculo institucional. A entrada por LDAP NÃO PODE ler
   identidade, papel ou unidade declarados pelo seletor.
-- **FR-8493**: Falha ou indisponibilidade do LDAP NÃO PODE transformar uma tentativa institucional em
+- **FR-8818**: Falha ou indisponibilidade do LDAP NÃO PODE transformar uma tentativa institucional em
   entrada pela demonstração, por senha local, por método de teste nem por qualquer outro fallback.
-- **FR-8494**: Produção DEVE admitir somente LDAP institucional com configuração segura. A aplicação
+- **FR-8819**: Produção DEVE admitir somente LDAP institucional com configuração segura. A aplicação
   DEVE recusar iniciar com seletor de demonstração, provedor de teste, autenticação local adicional,
   canal LDAP sem proteção, validação de certificado desabilitada ou configuração obrigatória ausente.
-- **FR-8495**: As barreiras de produção DEVEM valer também em cada requisição. Habilitar o seletor em
+- **FR-8820**: As barreiras de produção DEVEM valer também em cada requisição. Habilitar o seletor em
   execução, apresentar sessão de demonstração preexistente ou remover o LDAP NÃO PODE produzir
   identidade válida.
-- **FR-8496**: Produção sem LDAP institucional disponível como método configurado DEVE manter a
+- **FR-8821**: Produção sem LDAP institucional disponível como método configurado DEVE manter a
   gestão indisponível e NÃO PODE liberar outro caminho de entrada.
 
 #### Proteção de credenciais, diretório e operação
 
-- **FR-8497**: O canal até o LDAP DEVE proteger a credencial, validar a cadeia de confiança e o nome
+- **FR-8822**: O canal até o LDAP DEVE proteger a credencial, validar a cadeia de confiança e o nome
   do serviço e recusar redução de proteção. O canal do navegador até a gestão DEVE permanecer
   protegido pela configuração de produção já exigida.
-- **FR-8498**: A conta de serviço DEVE possuir somente leitura sobre a população e os atributos
+- **FR-8823**: A conta de serviço DEVE possuir somente leitura sobre a população e os atributos
   necessários à autenticação. Ela NÃO PODE autorizar ações, alterar o diretório nem ler atributos
   sem finalidade nesta feature. A entrega DEVE provar localmente a recusa de escrita e a lista exata
   de atributos solicitados; no diretório institucional, o menor privilégio DEVE ser confirmado por
   evidência do responsável, sem ensaio de escrita.
-- **FR-8499**: O segredo da conta de serviço DEVE ter origem externa ao repositório, separação por
+- **FR-8824**: O segredo da conta de serviço DEVE ter origem externa ao repositório, separação por
   ambiente, rotação documentada e acesso restrito. Seu valor NÃO PODE aparecer em interface, sessão,
   banco, log, auditoria, diagnóstico ou evidência.
-- **FR-8500**: A senha da pessoa NÃO PODE ser persistida, copiada para sessão, incluída em exceção,
+- **FR-8825**: A senha da pessoa NÃO PODE ser persistida, copiada para sessão, incluída em exceção,
   log, auditoria, métrica, diagnóstico, resposta ou evidência. Depois da tentativa, ela NÃO PODE ser
   usada para nenhuma finalidade além da prova de identidade em curso.
-- **FR-8501**: Tentativas de entrada DEVEM ter limitação persistente e atômica, simultaneamente por
+- **FR-8826**: Tentativas de entrada DEVEM ter limitação persistente e atômica, simultaneamente por
   resumo não reversível do login normalizado e por origem de rede confiável, com parâmetros alinhados
   à política de bloqueio do diretório. Login e origem brutos NÃO PODEM ser guardados nesse controle.
-- **FR-8502**: Pedidos concorrentes DEVEM reservar o limite antes do contato com o LDAP, de modo que
+- **FR-8827**: Pedidos concorrentes DEVEM reservar o limite antes do contato com o LDAP, de modo que
   a quantidade de provas de senha nunca exceda a cota disponível. Cabeçalho de origem não confiável
   NÃO PODE contornar nem concentrar indevidamente o limite.
-- **FR-8503**: Os registros mínimos usados para limitar tentativas DEVEM expirar automaticamente
+- **FR-8828**: Os registros mínimos usados para limitar tentativas DEVEM expirar automaticamente
   quando perderem sua finalidade e NÃO PODEM ser usados para histórico de presença ou perfil de uso.
   A consulta DEVE ignorá-los imediatamente ao fim da janela, e a liberação de produção DEVE ficar
   bloqueada até existir limpeza diária agendada e alerta para falha ou crescimento anormal.
-- **FR-8504**: Entradas bem-sucedidas, bloqueios pelo limite, indisponibilidade do diretório e falhas
+- **FR-8829**: Entradas bem-sucedidas, bloqueios pelo limite, indisponibilidade do diretório e falhas
   de configuração DEVEM ser observáveis com instante e correlação suficientes, sem senha, segredo,
   login bruto, endereço bruto, nome, e-mail, DN completo ou resposta integral do LDAP.
-- **FR-8505**: Erros vindos do LDAP DEVEM ser traduzidos para categorias controladas. Resposta ao
+- **FR-8830**: Erros vindos do LDAP DEVEM ser traduzidos para categorias controladas. Resposta ao
   usuário e registro técnico NÃO PODEM expor endpoint, base, filtro, DN, atributo, stack trace ou
   conteúdo injetável devolvido pelo serviço.
-- **FR-8506**: A implantação DEVE poder verificar conectividade, proteção do canal e autenticação da
+- **FR-8831**: A implantação DEVE poder verificar conectividade, proteção do canal e autenticação da
   conta de serviço sem usar senha de pessoa real e sem imprimir segredo ou dado pessoal. A
   indisponibilidade do LDAP NÃO DEVE declarar indisponíveis as sessões já abertas.
 
 #### Validação da integração e compatibilidade
 
-- **FR-8507**: Antes da primeira entrada real, a homologação DEVE comprovar, com dados mascarados, que
+- **FR-8832**: Antes da primeira entrada real, a homologação DEVE comprovar, com dados mascarados, que
   o atributo escolhido para identidade é estável, único e não reutilizável e que nome e e-mail
   correspondem à pessoa esperada. Presença e estabilidade DEVEM ser exercitadas com conta designada;
   unicidade e não reutilização DEVEM ser sustentadas por documentação do esquema ou declaração do
   responsável institucional pelo diretório, sem varrer o diretório, excluir ou recriar conta.
-- **FR-8508**: A homologação contra o LDAP institucional DEVE usar contas de teste designadas para os
+- **FR-8833**: A homologação contra o LDAP institucional DEVE usar contas de teste designadas para os
   casos válido, credencial inválida, conta impedida e alteração de login, nome ou e-mail, sem guardar
   credencial real em código, automação, CI ou evidência.
-- **FR-8509**: A validação externa DEVE respeitar os limites autorizados: NÃO PODE executar carga,
+- **FR-8834**: A validação externa DEVE respeitar os limites autorizados: NÃO PODE executar carga,
   força bruta, bloqueio deliberado, varredura de diretório ou leitura de atributos além dos exigidos.
-- **FR-8510**: A entrega DEVE preservar sem regressão o seletor de homologação, a administração de
+- **FR-8835**: A entrega DEVE preservar sem regressão o seletor de homologação, a administração de
   acessos, a suspensão, a revogação, a troca de unidade, a trilha e todas as recusas de produção das
   specs `075`, `106` e `107`.
 
 ### Requisitos de experiência
 
-- **UX-1046**: A página de acesso DEVE distinguir “Entrar com conta institucional” de “Acessar
+- **UX-1090**: A página de acesso DEVE distinguir “Entrar com conta institucional” de “Acessar
   ambiente de demonstração” e explicar, em homologação, a finalidade de cada escolha sem apresentar
   a demonstração como alternativa a uma falha do LDAP.
-- **UX-1047**: O formulário institucional DEVE ter rótulos programaticamente associados, ordem de
+- **UX-1091**: O formulário institucional DEVE ter rótulos programaticamente associados, ordem de
   teclado lógica, indicação de campo obrigatório, foco no primeiro erro e suporte ao preenchimento
   seguro por gerenciador de senhas.
-- **UX-1048**: A senha DEVE permanecer mascarada por padrão e NÃO PODE reaparecer no formulário,
+- **UX-1092**: A senha DEVE permanecer mascarada por padrão e NÃO PODE reaparecer no formulário,
   URL, histórico, confirmação, mensagem ou página de erro.
-- **UX-1049**: Erros de login DEVEM usar mensagem neutra e acionável, sem dizer se a conta existe,
+- **UX-1093**: Erros de login DEVEM usar mensagem neutra e acionável, sem dizer se a conta existe,
   está bloqueada, desativada, fora de grupo ou com senha incorreta.
-- **UX-1050**: Indisponibilidade do serviço institucional DEVE ser distinguida de erro de digitação
+- **UX-1094**: Indisponibilidade do serviço institucional DEVE ser distinguida de erro de digitação
   apenas para orientar nova tentativa posterior, sem revelar detalhe do diretório e sem oferecer
   fallback.
-- **UX-1051**: A entrada institucional, seus erros e a escolha entre métodos em homologação DEVEM ser
+- **UX-1095**: A entrada institucional, seus erros e a escolha entre métodos em homologação DEVEM ser
   utilizáveis exclusivamente por teclado, sem rolagem horizontal a 375 px e sem depender apenas de
   cor, ícone ou posição para comunicar estado.
 
@@ -407,30 +410,30 @@ limitado pelas permissões locais já especificadas.
 
 ### Measurable Outcomes
 
-- **SC-2951**: Em 100% da matriz de autenticação exercitada — credencial válida, inválida, vazia,
+- **SC-3040**: Em 100% da matriz de autenticação exercitada — credencial válida, inválida, vazia,
   conta inexistente, impedida, resposta ambígua e atributo obrigatório ausente — somente a conta
   válida e completa inicia sessão.
-- **SC-2952**: Em homologação, as duas jornadas completas, demonstração e LDAP, partem da mesma página
+- **SC-3041**: Em homologação, as duas jornadas completas, demonstração e LDAP, partem da mesma página
   e terminam com suas origens corretas, sem criação ou leitura cruzada de identidade e papéis.
-- **SC-2953**: Em 100% das configurações de produção exercitadas, somente o LDAP seguro autentica;
+- **SC-3042**: Em 100% das configurações de produção exercitadas, somente o LDAP seguro autentica;
   seletor, sessão de demonstração, método de teste, senha local e backend adicional produzem zero
   entradas válidas.
-- **SC-2954**: Uma pessoa com credencial válida e vínculo vigente chega da página de acesso ao seu
+- **SC-3043**: Uma pessoa com credencial válida e vínculo vigente chega da página de acesso ao seu
   escopo em uma única submissão de credencial e sem ação externa à interface.
-- **SC-2955**: Uma pessoa com credencial válida e sem vínculo chega à tela “Sem acesso”, recebe um
+- **SC-3044**: Uma pessoa com credencial válida e sem vínculo chega à tela “Sem acesso”, recebe um
   vínculo pela interface existente e passa a ter a nova permissão na primeira requisição seguinte.
-- **SC-2956**: Senha institucional, segredo da conta de serviço, login bruto e endereço de rede bruto
+- **SC-3045**: Senha institucional, segredo da conta de serviço, login bruto e endereço de rede bruto
   aparecem zero vezes em banco, sessão, log, auditoria, diagnóstico, resposta e evidência de teste.
-- **SC-2957**: Sob tentativas concorrentes, 100% dos contatos com o diretório respeitam a cota
+- **SC-3046**: Sob tentativas concorrentes, 100% dos contatos com o diretório respeitam a cota
   disponível; nenhuma corrida produz tentativa adicional nem bloqueio perdido.
-- **SC-2958**: Quando o LDAP não responde, uma nova entrada recebe orientação segura em no máximo 10
+- **SC-3047**: Quando o LDAP não responde, uma nova entrada recebe orientação segura em no máximo 10
   segundos desde a submissão, inclusive com todos os endpoints configurados indisponíveis, e 100%
   das sessões institucionais ainda válidas continuam operando segundo os controles locais.
-- **SC-2959**: Em 100% dos casos de mudança de login, nome ou e-mail com identificador estável, a
+- **SC-3048**: Em 100% dos casos de mudança de login, nome ou e-mail com identificador estável, a
   segunda entrada resolve a mesma pessoa e preserva vínculos e autoria.
-- **SC-2960**: A jornada completa pelo navegador prova entrada LDAP, “Sem acesso”, concessão local,
+- **SC-3049**: A jornada completa pelo navegador prova entrada LDAP, “Sem acesso”, concessão local,
   acesso autorizado, revogação, suspensão e saída sem banco, shell ou canal alheio ao usuário.
-- **SC-2961**: A suíte de regressão das specs `075`, `106` e `107` permanece integralmente aprovada,
+- **SC-3050**: A suíte de regressão das specs `075`, `106` e `107` permanece integralmente aprovada,
   incluindo as recusas de produção e a jornada atual do seletor.
 
 ## Assumptions

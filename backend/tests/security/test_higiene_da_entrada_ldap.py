@@ -16,9 +16,9 @@ def test_credenciais_e_origem_brutas_nao_saem_da_memoria_da_tentativa(client, se
     settings.LDAP_IFES_LIMITE_ORIGEM = 30
     settings.LDAP_IFES_JANELA_SEGUNDOS = 900
     ProvedorLDAPControlado.limpar()
-    login = "login-sentinela-184"
-    senha = "senha-sentinela-184"
-    origem = "198.51.100.184"
+    login = "login-sentinela-186"
+    senha = "senha-sentinela-186"
+    origem = "198.51.100.186"
     client.get(reverse("interface:entrar-institucional"))
     state = client.session[identidade.CHAVE_ESTADO_INSTITUCIONAL]["estado"]
 

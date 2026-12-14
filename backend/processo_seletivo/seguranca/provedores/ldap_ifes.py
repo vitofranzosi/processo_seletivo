@@ -1,4 +1,4 @@
-"""LDAP institucional direto, sem trazer autorização do diretório para o GPS (184)."""
+"""LDAP institucional direto, sem trazer autorização do diretório para o GPS (186)."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ class _FalhaLDAP(Exception):
 def _configuracao(*, arquivos=True) -> ConfiguracaoLDAP:
     """A configuração declarada; com `arquivos`, também a CA e o segredo legíveis agora.
 
-    A sessão aberta pede só a declaração (`arquivos=False`, FR-8489); a entrada e o diagnóstico,
+    A sessão aberta pede só a declaração (`arquivos=False`, FR-8814); a entrada e o diagnóstico,
     que vão usar os arquivos em seguida, pedem os dois.
     """
     try:
@@ -138,7 +138,7 @@ def _abrir(uri, configuracao, deadline, ldap):
 
 
 def _categoria_da_abertura(erro, ldap):
-    """Separa a rede que não respondeu do TLS que recusou (achado A-184-01 da validação guiada).
+    """Separa a rede que não respondeu do TLS que recusou (achado A-186-01 da validação guiada).
 
     No StartTLS a conexão TCP só acontece em `start_tls_s`, e tudo que falhava ali virava
     `confianca_recusada`: com o endpoint inalcançável, o log e o diagnóstico acusavam CA ou
@@ -274,7 +274,7 @@ def _localizar(configuracao, login, deadline, ldap, filter_format):
         finally:
             _fechar(conexao)
         logger.warning(
-            # A mensagem não afirma a causa: quem a diz é o `code` (A-184-01).
+            # A mensagem não afirma a causa: quem a diz é o `code` (A-186-01).
             "Endpoint LDAP institucional falhou antes da prova da pessoa",
             extra={"operation": "gestao.entrada_ldap", "code": ultima.value, "endpoint": indice},
         )
@@ -336,7 +336,7 @@ class ProvedorLDAPIfes:
 
     def configuracao_admitida(self):
         """A declaração, sem os arquivos: lida a cada requisição da gestão, ela decide se as
-        sessões abertas continuam, e a rotação do segredo não pode encerrá-las (FR-8489)."""
+        sessões abertas continuam, e a rotação do segredo não pode encerrá-las (FR-8814)."""
         try:
             _configuracao(arquivos=False)
         except _FalhaLDAP:

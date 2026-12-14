@@ -2,7 +2,7 @@
 
 **Estado:** concluída em 14/12/2026 com **aceite** do usuário: casos 1 a 6 e 8 a 10 aprovados;
 caso 7 aprovado na presença do identificador, com o renome/movimento real como pendência
-registrada; achado A-184-01 corrigido. Sem implantação.  
+registrada; achado A-186-01 corrigido. Sem implantação.  
 **Gate:** nenhuma chamada ao LDAP institucional pode ocorrer antes de autorização explícita do
 usuário depois da apresentação deste roteiro. Nenhuma implantação ou liberação de tráfego integra
 esta validação.
@@ -94,17 +94,17 @@ fora das contas designadas. Retirar o LDAP da homologação preservando o seleto
   o endpoint foi trocado por endereço não roteável apenas na aplicação local, por arquivo Compose
   temporário; a sessão já aberta continuou válida, as novas entradas falharam com a mensagem de
   indisponibilidade em 5 a 6 segundos, sem fallback para a demonstração, e a configuração original
-  foi restaurada com o diagnóstico oficial aprovado; o caso 9 foi aprovado com o achado A-184-01.
+  foi restaurada com o diagnóstico oficial aprovado; o caso 9 foi aprovado com o achado A-186-01.
   No caso 10, um mesmo login recebeu cinco recusas neutras e a sexta tentativa foi recusada pelo
   limitador antes do diretório, com espera de cerca de 882 segundos, sem reserva nem chamada LDAP;
   o caso 10 foi aprovado**.
-- Achado A-184-01 (diagnosticabilidade, sem efeito sobre a pessoa): com o endereço inalcançável, o
+- Achado A-186-01 (diagnosticabilidade, sem efeito sobre a pessoa): com o endereço inalcançável, o
   log registrou a categoria `confianca_recusada`, embora a mensagem diga “indisponível”. Em
   `_abrir`, toda `LDAPError` do StartTLS vira `CONFIANCA_RECUSADA`, inclusive `SERVER_DOWN` e
   `TIMEOUT`, porque a conexão TCP só acontece no `start_tls_s`. O operador não distingue queda de
   rede de CA/hostname recusados — e o diagnóstico oficial também reportaria `tls/confianca_recusada`
   numa queda. A resposta à pessoa (503, indisponível) está correta. **Decidido pelo usuário em
-  14/12/2026: corrigir na 184. Corrigido:** `_categoria_da_abertura` classifica `SERVER_DOWN` e
+  14/12/2026: corrigir na 186. Corrigido:** `_categoria_da_abertura` classifica `SERVER_DOWN` e
   `TIMEOUT` como `indisponivel` e mantém `CONNECT_ERROR` e qualquer outra recusa como
   `confianca_recusada`; a mensagem do log deixou de afirmar a causa. Regressão em
   `tests/seguranca/test_cliente_ldap.py` (entrada e diagnóstico, quatro erros cada), que falha com
@@ -155,8 +155,8 @@ fora das contas designadas. Retirar o LDAP da homologação preservando o seleto
   credenciais; três ou mais contas para o login são recusa, e não queda; o nome de atributo não
   distingue caixa; e `retry_after` virou `espera_segundos`. Os dois itens antes registrados sem
   escopo — LDAPS e conexão não encerrada — ficaram resolvidos nessa revisão.
-- Achado A-184-02, registrado sem escopo: o `JsonFormatter` publica só uma lista fixa de campos, e
-  `endpoint`, `stage` e `duration_ms`, que a 184 grava nos eventos do LDAP, não chegam ao log; o
+- Achado A-186-02, registrado sem escopo: o `JsonFormatter` publica só uma lista fixa de campos, e
+  `endpoint`, `stage` e `duration_ms`, que a 186 grava nos eventos do LDAP, não chegam ao log; o
   diagnóstico registra a categoria, mas não a etapa nem a posição do endpoint. O tempo de espera
   do limite passou a usar o campo já publicado, `retryAfter`.
 - Autorização de implantação: **fora do escopo e inexistente**. Qualquer ação de produção exige

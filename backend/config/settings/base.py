@@ -222,7 +222,7 @@ INTERFACE_SELETOR_IDENTIDADE = os.getenv("INTERFACE_SELETOR_IDENTIDADE", "false"
 # provedor real foi integrado ainda; o simulado mora no código de teste, e `production.py` o recusa.
 GESTAO_PROVEDOR_INSTITUCIONAL = os.getenv("GESTAO_PROVEDOR_INSTITUCIONAL", "").strip()
 
-# Integração LDAP direta da gestão (184). Fora de produção, vazia significa que o método não
+# Integração LDAP direta da gestão (186). Fora de produção, vazia significa que o método não
 # aparece; os valores conservadores existem para testes sintéticos e nunca viram configuração de
 # produção por omissão — `production.py` exige cada um expressamente.
 LDAP_IFES_URIS = tuple(

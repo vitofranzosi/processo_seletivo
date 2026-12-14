@@ -289,7 +289,7 @@ class ConexaoQueFalhaNoStartTLS(Conexao):
         raise self.erro()
 
 
-# A-184-01, da validação guiada de 14/12: com o endpoint inalcançável, o StartTLS levantava
+# A-186-01, da validação guiada de 14/12: com o endpoint inalcançável, o StartTLS levantava
 # `SERVER_DOWN` e o log dizia `confianca_recusada` — o operador ia atrás de certificado numa queda.
 CATEGORIAS_DO_STARTTLS = [
     (SERVER_DOWN, CategoriaLDAP.INDISPONIVEL),

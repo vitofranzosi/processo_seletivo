@@ -67,7 +67,7 @@ um endpoint e iniciado o bind da pessoa, timeout, queda ou resposta inconclusiva
 tentativa; a senha não é repetida automaticamente em outro controlador.
 
 **Por quê**: uma repetição invisível pode consumir duas tentativas da política de bloqueio do AD e
-contradiz a FR-8483. O failover continua útil para indisponibilidade detectada antes de usar a senha.
+contradiz a FR-8808. O failover continua útil para indisponibilidade detectada antes de usar a senha.
 
 **Alternativas consideradas**:
 

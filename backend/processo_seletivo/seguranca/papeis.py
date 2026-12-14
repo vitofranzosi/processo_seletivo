@@ -242,7 +242,7 @@ TABELAS_APPEND_ONLY = (
     "convocacao_registrodechamadaexterna",
 )
 
-# A reserva da 184 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra
+# A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra
 # no total append-only: não é ato nem história, e sai fisicamente quando perde a finalidade.
 TABELAS_SEM_UPDATE = ("seguranca_reservadetentativainstitucional",)
 

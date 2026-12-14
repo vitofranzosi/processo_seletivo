@@ -4,7 +4,7 @@ from .base import *  # noqa: F403
 from .base import liberacao_do_kit
 
 # A suíte nunca alcança o diretório configurado na máquina de quem a executa. Cada caso LDAP
-# liga explicitamente um provedor controlado ou o `slapd` descartável (184, FR-8497).
+# liga explicitamente um provedor controlado ou o `slapd` descartável (186, FR-8822).
 GESTAO_PROVEDOR_INSTITUCIONAL = ""
 
 if os.getenv("TEST_DB_ENGINE") != "postgresql":

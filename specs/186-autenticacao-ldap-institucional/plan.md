@@ -1,10 +1,10 @@
 # Implementation Plan: Autenticação institucional por LDAP direto
 
-**Branch**: `feat/184-autenticacao-ldap-institucional` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/186-autenticacao-ldap-institucional` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
 **Security review**: `seguranca_avaliada_no_plano: sim`
 
-**Input**: [spec da feature](spec.md), [estudo pré-SDD](../../doc/estudo-184-autenticacao-ldap-institucional-2026-12-08.md)
+**Input**: [spec da feature](spec.md), [estudo pré-SDD](../../doc/estudo-186-autenticacao-ldap-institucional-2026-12-08.md)
 e decisões D-001 a D-013 do [research.md](research.md).
 
 ## Summary
@@ -231,7 +231,7 @@ automatizadas e a evidência de homologação do diretório.
 ### Documentation
 
 ```text
-specs/184-autenticacao-ldap-institucional/
+specs/186-autenticacao-ldap-institucional/
 ├── spec.md
 ├── plan.md
 ├── research.md

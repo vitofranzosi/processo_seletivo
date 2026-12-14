@@ -38,7 +38,7 @@ Recorte rápido durante o desenvolvimento:
 
 ```bash
 docker compose exec app make lint check
-docker compose exec app make test-pg DB_NAME=ps_184 PYTEST_WORKERS=0 \
+docker compose exec app make test-pg DB_NAME=ps_186 PYTEST_WORKERS=0 \
   PYTEST_ADDOPTS="tests/seguranca/test_cliente_ldap.py tests/seguranca/test_entrada_ldap.py tests/seguranca/test_configuracao_ldap.py tests/integration/seguranca/test_limite_da_entrada_institucional.py tests/test_configuracao_producao.py"
 ```
 
@@ -173,7 +173,7 @@ cluster:
 
 ```bash
 docker compose exec app make lint check
-docker compose exec app make test-pg DB_NAME=ps_184
+docker compose exec app make test-pg DB_NAME=ps_186
 ```
 
 Em um ambiente descartável, preenchido com todas as variáveis obrigatórias de produção por valores

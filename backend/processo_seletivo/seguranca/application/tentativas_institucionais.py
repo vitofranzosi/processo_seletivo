@@ -1,4 +1,4 @@
-"""Reserva atômica das tentativas de entrada institucional (184, FR-8501–FR-8503)."""
+"""Reserva atômica das tentativas de entrada institucional (186, FR-8826–FR-8828)."""
 
 from __future__ import annotations
 

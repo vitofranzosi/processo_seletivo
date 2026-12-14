@@ -41,7 +41,7 @@ def servidor_ldap(tmp_path_factory):
     if any(shutil.which(comando) is None for comando in exigidos):
         pytest.skip("slapd e openssl são exigidos para a prova local de protocolo")
 
-    raiz = tmp_path_factory.mktemp("slapd-184")
+    raiz = tmp_path_factory.mktemp("slapd-186")
     dados = raiz / "dados"
     dados.mkdir()
     ca = raiz / "certificado.pem"

@@ -135,7 +135,7 @@ class ReativacaoDePessoa(_SoInclui):
 
 
 class ReservaDeTentativaInstitucional(models.Model):
-    """Cota efêmera para chegar ao LDAP; não é história de presença (184, FR-8503)."""
+    """Cota efêmera para chegar ao LDAP; não é história de presença (186, FR-8828)."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     login_resumo = models.CharField(max_length=64)

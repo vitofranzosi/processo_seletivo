@@ -143,7 +143,7 @@ def test_jornada_ldap_completa_da_concessao_ate_a_saida(navegador, live_server):
         administrador.get_by_role("button", name="Buscar").click()
         administrador.get_by_label("Papel").select_option(label="Elaborador")
         administrador.get_by_role("button", name="Conferir a concessão a Nádia LDAP").click()
-        administrador.get_by_label("Motivo").fill("Teste guiado automatizado da 184")
+        administrador.get_by_label("Motivo").fill("Teste guiado automatizado da 186")
         administrador.get_by_role("button", name="Confirmar a concessão").click()
         expect(administrador.get_by_text("Acesso concedido")).to_be_visible()
 
@@ -172,7 +172,7 @@ def test_jornada_ldap_completa_da_concessao_ate_a_saida(navegador, live_server):
         institucional.get_by_label("Nome ou e-mail da pessoa").fill("nadia.ciclo")
         institucional.get_by_role("button", name="Buscar").click()
         institucional.get_by_role("button", name="Suspender Nádia LDAP").click()
-        institucional.get_by_label("Motivo").fill("Suspensão de prova da 184")
+        institucional.get_by_label("Motivo").fill("Suspensão de prova da 186")
         institucional.get_by_role("button", name="Confirmar a suspensão").click()
         expect(institucional.get_by_text("Pessoa suspensa")).to_be_visible()
 

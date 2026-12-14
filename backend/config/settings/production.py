@@ -393,7 +393,7 @@ _exigir(
 # As mesmas regras que o provedor aplica a cada entrada (revisão do #601). As barreiras acima dão a
 # mensagem específica dos casos mais prováveis; esta fecha o resto — URI com caminho, nome de
 # atributo inválido, segredo gravável —, que antes passava no boot e era recusado em toda entrada,
-# com a gestão indisponível e nenhuma mensagem na inicialização (FR-8494).
+# com a gestão indisponível e nenhuma mensagem na inicialização (FR-8819).
 # Sem Django nem model: o módulo foi escrito para rodar enquanto as settings ainda carregam.
 from processo_seletivo.seguranca.provedores import configuracao_ldap as _regras_ldap  # noqa: E402
 

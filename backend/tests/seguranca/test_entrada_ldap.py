@@ -61,7 +61,7 @@ def test_formulario_nao_ecoa_credencial_e_entrada_valida_cria_pessoa(client):
 
 @pytest.mark.parametrize(
     "login,senha",
-    [("", "senha-sentinela-184"), ("ana", ""), ("a\x00b", "senha-sentinela-184")],
+    [("", "senha-sentinela-186"), ("ana", ""), ("a\x00b", "senha-sentinela-186")],
 )
 def test_entrada_invalida_para_antes_da_reserva_e_do_ldap(client, login, senha):
     _, state = _estado(client)
@@ -178,7 +178,7 @@ def test_sessao_aberta_nao_consulta_ldap_durante_indisponibilidade(client):
 
 
 def test_rotacao_do_segredo_nao_encerra_a_sessao_aberta(client, settings, tmp_path):
-    """Revisão do #601: a sessão lia a CA e o segredo a cada requisição (FR-8489, FR-8499).
+    """Revisão do #601: a sessão lia a CA e o segredo a cada requisição (FR-8814, FR-8824).
 
     Com o provedor real configurado e os dois arquivos ausentes — o instante da rotação, ou uma
     montagem que oscila —, a sessão aberta continua; só a próxima entrada é recusada.

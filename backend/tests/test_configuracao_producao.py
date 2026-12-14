@@ -55,7 +55,7 @@ AMBIENTE_MINIMO = {
     "PORTAL_ATRAS_DE_PROXY": "true",
     # Duas telas mandam procurar o atendimento; sem esta variável elas não dizem qual.
     "PORTAL_ATENDIMENTO": "selecao@cefor.ifes.edu.br",
-    # A 184 torna o LDAP direto a única entrada da gestão em produção. Estes valores são
+    # A 186 torna o LDAP direto a única entrada da gestão em produção. Estes valores são
     # estritamente sintéticos; o módulo só valida estrutura/arquivos e não abre rede no boot.
     "GESTAO_PROVEDOR_INSTITUCIONAL": (
         "processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes"
