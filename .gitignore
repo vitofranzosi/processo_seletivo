@@ -12,6 +12,8 @@ htmlcov/
 .env
 .env.*
 !.env.example
+/backend/.secrets/*
+!/backend/.secrets/README.md
 *.log
 .DS_Store
 Thumbs.db

@@ -18,7 +18,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /uvx /bin/
 # está dentro do container roda os mesmos alvos que quem está fora (`make lint`, `make test-pg`).
 # Sem ele, a documentação teria duas versões de cada comando.
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends make \
+    && apt-get install --yes --no-install-recommends make libldap-2.5-0 libsasl2-2 \
     && rm -rf /var/lib/apt/lists/*
 
 # O ambiente virtual mora **fora** da árvore do código de propósito. O `compose.yaml` monta
@@ -38,7 +38,11 @@ WORKDIR /app/backend
 # o manifesto e o lock mudam raramente, o código muda a cada commit. `--no-install-project`
 # resolve só as dependências, porque o projeto ainda não foi copiado.
 COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --extra dev --locked --no-install-project
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends build-essential libldap2-dev libsasl2-dev \
+    && uv sync --extra dev --locked --no-install-project \
+    && apt-get purge --yes --auto-remove build-essential libldap2-dev libsasl2-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY backend/ ./
 COPY docs/visao-sistema/ /app/docs/visao-sistema/

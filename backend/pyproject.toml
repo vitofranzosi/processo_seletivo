@@ -10,6 +10,10 @@ dependencies = [
   "Django>=5.2,<5.3",
   "djangorestframework>=3.16,<3.17",
   "psycopg[binary]>=3.2,<3.4",
+  # A autenticação institucional direta (184). O adaptador próprio usa somente o cliente LDAP;
+  # grupos e permissões continuam nos vínculos locais. O intervalo acompanha a linha estável que
+  # declara Python 3.13, e o lock fixa a versão e os hashes efetivos.
+  "python-ldap>=3.4.8,<3.5",
   # A quarta, e a razão está escrita em `matriculas/infrastructure/planilha.py` e no
   # *Complexity Tracking* do plano da `031`: o formato de destino é `.xlsx`, e o detalhe que decide
   # — formato de célula `@` — é onde implementação caseira erra primeiro, num formato cuja única

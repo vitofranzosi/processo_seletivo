@@ -132,3 +132,22 @@ class ReativacaoDePessoa(_SoInclui):
 
     def __str__(self):
         return f"reativação de {self.suspensao_id}"
+
+
+class ReservaDeTentativaInstitucional(models.Model):
+    """Cota efêmera para chegar ao LDAP; não é história de presença (184, FR-8503)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    login_resumo = models.CharField(max_length=64)
+    origem_resumo = models.CharField(max_length=64)
+    reservada_em = models.DateTimeField()
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["login_resumo", "reservada_em"], name="reserva_login_quando"),
+            models.Index(fields=["origem_resumo", "reservada_em"], name="reserva_origem_quando"),
+            models.Index(fields=["reservada_em"], name="reserva_quando"),
+        ]
+
+    def __str__(self):
+        return f"reserva institucional em {self.reservada_em.isoformat()}"

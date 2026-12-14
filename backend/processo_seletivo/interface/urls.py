@@ -8,6 +8,7 @@ from processo_seletivo.interface import (
     centro_do_edital,
     documentacao,
     duvidas,
+    entrada_institucional,
     habilitacao_do_assistente,
     inscricoes_publicadas,
     kit_de_divulgacao,
@@ -42,7 +43,7 @@ urlpatterns = [
     # A entrada institucional (106): a ida ao provedor, o retorno dele e a troca da unidade ativa.
     # Nenhuma tem template — respondem redirecionamento, a página de entrada não configurada ou a
     # recusa do domínio (`D-012`).
-    path("entrar/institucional", views.entrar_institucional, name="entrar-institucional"),
+    path("entrar/institucional", entrada_institucional.entrar, name="entrar-institucional"),
     path(
         "entrar/institucional/retorno",
         views.retorno_institucional,

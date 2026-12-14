@@ -34,6 +34,28 @@ AMBIENTE_MINIMO = {
     "PORTAL_ATRAS_DE_PROXY": "true",
     # Duas telas mandam procurar o atendimento; sem esta variável elas não dizem qual.
     "PORTAL_ATENDIMENTO": "selecao@cefor.ifes.edu.br",
+    # A 184 torna o LDAP direto a única entrada da gestão em produção. Estes valores são
+    # estritamente sintéticos; o módulo só valida estrutura/arquivos e não abre rede no boot.
+    "GESTAO_PROVEDOR_INSTITUCIONAL": (
+        "processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes"
+    ),
+    "LDAP_IFES_URIS": "ldaps://ldap.example.test",
+    "LDAP_IFES_MODO_TLS": "ldaps",
+    "LDAP_IFES_CA_ARQUIVO": str(pathlib.Path(__file__).resolve()),
+    "LDAP_IFES_BASE_DN": "dc=example,dc=test",
+    "LDAP_IFES_FILTRO_CONTA": "(uid=%s)",
+    "LDAP_IFES_ATRIBUTO_IDENTIFICADOR": "objectGUID",
+    "LDAP_IFES_ATRIBUTO_NOME": "displayName",
+    "LDAP_IFES_ATRIBUTO_EMAIL": "mail",
+    "LDAP_IFES_BIND_DN": "cn=servico,dc=example,dc=test",
+    "LDAP_IFES_BIND_SENHA_ARQUIVO": str(pathlib.Path(__file__).resolve()),
+    "LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS": "3",
+    "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS": "3",
+    "LDAP_IFES_LIMITE_LOGIN": "5",
+    "LDAP_IFES_LIMITE_ORIGEM": "30",
+    "LDAP_IFES_JANELA_SEGUNDOS": "900",
+    "GESTAO_SESSAO_DURACAO_MAXIMA_MINUTOS": "480",
+    "GESTAO_SESSAO_INATIVIDADE_MINUTOS": "30",
 }
 RAIZ_DO_CODIGO = pathlib.Path(__file__).resolve().parents[1]
 ADAPTADOR_PROVISORIO = (
@@ -174,6 +196,26 @@ def test_os_cenarios_de_treinamento_vem_desligados_por_padrao():
         # Sem canal de atendimento declarado, duas telas do candidato viram beco sem saída.
         ({"PORTAL_ATENDIMENTO": None}, "PORTAL_ATENDIMENTO"),
         ({"PORTAL_ATENDIMENTO": "   "}, "PORTAL_ATENDIMENTO"),
+        ({"GESTAO_PROVEDOR_INSTITUCIONAL": None}, "GESTAO_PROVEDOR_INSTITUCIONAL"),
+        ({"LDAP_IFES_URIS": None}, "LDAP_IFES_URIS"),
+        ({"LDAP_IFES_URIS": "ldap://ldap.example.test"}, "LDAP_IFES_URIS"),
+        ({"LDAP_IFES_URIS": "ldaps://usuario@ldap.example.test"}, "LDAP_IFES_URIS"),
+        ({"LDAP_IFES_MODO_TLS": "claro"}, "LDAP_IFES_MODO_TLS"),
+        ({"LDAP_IFES_CA_ARQUIVO": None}, "LDAP_IFES_CA_ARQUIVO"),
+        ({"LDAP_IFES_CA_ARQUIVO": "/nao/existe/ca.pem"}, "LDAP_IFES_CA_ARQUIVO"),
+        ({"LDAP_IFES_BASE_DN": None}, "LDAP_IFES_BASE_DN"),
+        ({"LDAP_IFES_FILTRO_CONTA": "(uid=fixo)"}, "LDAP_IFES_FILTRO_CONTA"),
+        ({"LDAP_IFES_FILTRO_CONTA": "(|(uid=%s)(mail=%s))"}, "LDAP_IFES_FILTRO_CONTA"),
+        ({"LDAP_IFES_ATRIBUTO_IDENTIFICADOR": "uid"}, "LDAP_IFES_ATRIBUTO_IDENTIFICADOR"),
+        ({"LDAP_IFES_ATRIBUTO_NOME": None}, "LDAP_IFES_ATRIBUTO_NOME"),
+        ({"LDAP_IFES_ATRIBUTO_EMAIL": None}, "LDAP_IFES_ATRIBUTO_EMAIL"),
+        ({"LDAP_IFES_BIND_DN": None}, "LDAP_IFES_BIND_DN"),
+        ({"LDAP_IFES_BIND_SENHA_ARQUIVO": None}, "LDAP_IFES_BIND_SENHA_ARQUIVO"),
+        ({"LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS": "0"}, "LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS"),
+        ({"LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS": "11"}, "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS"),
+        ({"LDAP_IFES_LIMITE_LOGIN": "0"}, "LDAP_IFES_LIMITE_LOGIN"),
+        ({"LDAP_IFES_LIMITE_ORIGEM": "5"}, "LDAP_IFES_LIMITE_ORIGEM"),
+        ({"LDAP_IFES_JANELA_SEGUNDOS": "0"}, "LDAP_IFES_JANELA_SEGUNDOS"),
         # O assistente (071): em produção, só com o serviço local, e com o tempo-limite abaixo do
         # servidor de aplicação (`FR-1503`, `FR-1500`) — **desde a 170, com o piloto desligado**:
         # basta o serviço declarado, porque a decisão de ligar está na interface (FR-7505).
@@ -235,7 +277,7 @@ def test_provedor_que_se_declara_de_teste_impede_a_inicializacao():
             _carregar(GESTAO_PROVEDOR_INSTITUCIONAL="provedor_copiado.Provedor")
     finally:
         del sys.modules["provedor_copiado"]
-    assert "se declara de teste" in str(recusa.value)
+    assert "GESTAO_PROVEDOR_INSTITUCIONAL" in str(recusa.value)
 
 
 def test_o_provedor_de_homologacao_copiado_para_fora_de_tests_ainda_e_recusado():
@@ -253,47 +295,19 @@ def test_o_provedor_de_homologacao_copiado_para_fora_de_tests_ainda_e_recusado()
             _carregar(GESTAO_PROVEDOR_INSTITUCIONAL="homologacao_copiada.Provedor")
     finally:
         del sys.modules["homologacao_copiada"]
-    assert "se declara de teste" in str(recusa.value)
+    assert "GESTAO_PROVEDOR_INSTITUCIONAL" in str(recusa.value)
 
 
-def test_producao_sem_provedor_sobe_com_o_backend_institucional_e_sem_seletor():
-    """Sem provedor, a gestão fica no 503; nada de senha nem de demonstração (`FR-3027`)."""
-    producao = _carregar()
-    assert producao.GESTAO_PROVEDOR_INSTITUCIONAL == ""
-    assert producao.INTERFACE_SELETOR_IDENTIDADE is False
-    assert producao.AUTHENTICATION_BACKENDS == [
-        "processo_seletivo.seguranca.autenticacao.BackendInstitucional"
-    ]
+def test_producao_sem_provedor_recusa_inicializar():
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(GESTAO_PROVEDOR_INSTITUCIONAL=None)
+    assert "GESTAO_PROVEDOR_INSTITUCIONAL" in str(recusa.value)
 
 
 def test_seletor_ao_lado_do_provedor_continua_recusado():
     """Ter a entrada institucional não legitima o seletor: produção continua recusando-o."""
-    import sys
-    import types
-
-    class Real:
-        nome = "real"
-
-    modulo = types.ModuleType("provedor_real")
-    modulo.Provedor = Real
-    sys.modules["provedor_real"] = modulo
-    try:
-        # Os prazos da sessão entram com a 107 (`FR-3124`): sem eles, a carga sem o seletor seria
-        # recusada por eles, e o caso deixaria de provar o que prova — que é o seletor a recusa.
-        assert (
-            _carregar(
-                GESTAO_PROVEDOR_INSTITUCIONAL="provedor_real.Provedor", **PRAZOS_DECLARADOS
-            ).GESTAO_PROVEDOR_INSTITUCIONAL
-            == "provedor_real.Provedor"
-        )
-        with pytest.raises(ImproperlyConfigured) as recusa:
-            _carregar(
-                GESTAO_PROVEDOR_INSTITUCIONAL="provedor_real.Provedor",
-                INTERFACE_SELETOR_IDENTIDADE="true",
-                **PRAZOS_DECLARADOS,
-            )
-    finally:
-        del sys.modules["provedor_real"]
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(INTERFACE_SELETOR_IDENTIDADE="true")
     assert "INTERFACE_SELETOR_IDENTIDADE" in str(recusa.value)
 
 
@@ -417,18 +431,7 @@ def test_o_servico_local_em_producao_sobe_sem_o_atalho():
 
 @pytest.fixture
 def provedor_implantavel():
-    """Um adaptador que produção aceitaria: fora de `tests.`, sem se declarar de teste."""
-    import sys
-    import types
-
-    class Real:
-        nome = "real"
-
-    modulo = types.ModuleType("provedor_implantavel")
-    modulo.Provedor = Real
-    sys.modules["provedor_implantavel"] = modulo
-    yield "provedor_implantavel.Provedor"
-    del sys.modules["provedor_implantavel"]
+    yield "processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes"
 
 
 @pytest.mark.parametrize(
@@ -461,6 +464,6 @@ def test_com_provedor_e_prazos_declarados_producao_sobe(provedor_implantavel):
     )
 
 
-def test_sem_provedor_producao_nao_pede_os_prazos():
-    """Sem entrada institucional, a gestão continua no 503, e não há sessão a limitar."""
-    assert _carregar().GESTAO_PROVEDOR_INSTITUCIONAL == ""
+def test_sem_provedor_producao_nao_inicializa():
+    with pytest.raises(ImproperlyConfigured):
+        _carregar(GESTAO_PROVEDOR_INSTITUCIONAL=None)

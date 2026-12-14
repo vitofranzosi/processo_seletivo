@@ -36,6 +36,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install --yes libldap2-dev libsasl2-dev
       - run: uv sync --extra dev --locked
       - run: uv run ruff check .
       # O `check` não olha formatação: sem este passo a divergência cresce sem sinal —
@@ -88,6 +89,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.13"
+      - name: Instalar cliente e diretório LDAP descartável
+        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes libldap2-dev libsasl2-dev slapd ldap-utils
       # O grupo `assistente` (071) traz a `tokenizers`: sem ela, o teste da contagem real de tokens
       # pula, e o controle que impede o corte silencioso do contexto fica sem verificação contínua.
       # O teste monta um tokenizer mínimo, e não baixa nada.
@@ -127,6 +130,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install --yes libldap2-dev libsasl2-dev
       - run: uv sync --extra dev --locked
       - run: uv run python -m pytest tests/pdfa -q
       # Pelo espelho primeiro, como o PostgreSQL das fatias (o `toomanyrequests` do PR #270); o

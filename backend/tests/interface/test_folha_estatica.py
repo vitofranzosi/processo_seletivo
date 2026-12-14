@@ -260,6 +260,7 @@ QUEM_CARREGA = {
     },
     "interface/grupos/acesso.css": {
         "base_de_acesso.html",
+        "entrar_institucional.html",
         "identificar.html",
         "identificar_demonstracao.html",
         "sem_autenticacao.html",

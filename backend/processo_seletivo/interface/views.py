@@ -842,6 +842,7 @@ def entrar_institucional(request):
     que impede alguém de entregar a outra pessoa um retorno pronto — a sessão dela entraria como a
     dele (*login CSRF*).
     """
+    from processo_seletivo.seguranca import relogio
     from processo_seletivo.seguranca.autenticacao import provedor_configurado
 
     provedor = provedor_configurado()
@@ -850,6 +851,7 @@ def entrar_institucional(request):
     estado = secrets.token_urlsafe(32)
     request.session[identidade.CHAVE_ESTADO_INSTITUCIONAL] = {
         "estado": estado,
+        "emitido_em": relogio.agora().timestamp(),
         "proximo": identidade.destino_seguro(request, request.GET.get("proximo")),
     }
     retorno = request.build_absolute_uri(reverse("interface:retorno-institucional"))
@@ -864,6 +866,8 @@ def retorno_institucional(request):
     vale. Nada do pedido vira identidade além do que o adaptador devolve — nenhum cabeçalho é lido
     aqui.
     """
+    from processo_seletivo.interface.entrada_institucional import VALIDADE_DO_ESTADO_SEGUNDOS
+    from processo_seletivo.seguranca import relogio
     from processo_seletivo.seguranca.autenticacao import estado_do_retorno, provedor_configurado
 
     provedor = provedor_configurado()
@@ -871,8 +875,15 @@ def retorno_institucional(request):
         return render(request, "interface/sem_autenticacao.html", status=503)
     ida = request.session.pop(identidade.CHAVE_ESTADO_INSTITUCIONAL, None) or {}
     estado = ida.get("estado")
+    emitido = ida.get("emitido_em")
     recebido = estado_do_retorno(provedor, request)
-    if not estado or not secrets.compare_digest(estado, recebido):
+    idade = relogio.agora().timestamp() - float(emitido) if emitido is not None else -1
+    if (
+        not estado
+        or not secrets.compare_digest(estado, recebido)
+        or idade < 0
+        or idade >= VALIDADE_DO_ESTADO_SEGUNDOS
+    ):
         raise _recusa_da_entrada()
     autenticada = provedor.concluir(request, estado=estado)
     if autenticada is None or autenticada.provedor != provedor.nome:

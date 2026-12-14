@@ -183,16 +183,28 @@ sozinha. O único elemento visual dela é uma grade de linhas finas que se apaga
 .enviar-combinacao:hover{background:#000}
 .recusa-do-nome{color:var(--vermelho);background:var(--vermelho-fundo);border-radius:var(--raio-p);padding:.6rem .8rem;
   font-size:.875rem;margin:0 0 1rem}
+.recusa-da-entrada{display:grid;gap:.2rem;color:var(--vermelho);background:var(--vermelho-fundo);border-radius:var(--raio-p);
+  padding:.75rem .9rem;font-size:.875rem;margin:0 0 1rem}
+.recusa-da-entrada strong{font-weight:700}
+.formulario-institucional{display:grid;gap:.45rem}
+.formulario-institucional label{font-size:.875rem;font-weight:600;margin-top:.45rem}
+.formulario-institucional input{width:100%;min-height:2.75rem;padding:.6rem .75rem;border:1px solid var(--linha-forte);
+  border-radius:var(--raio-p);background:var(--branco)}
+.formulario-institucional input:focus{border-color:var(--verde);outline:none;box-shadow:0 0 0 3px var(--verde-100)}
+.formulario-institucional .entrar{margin-top:1rem}
 
 @media (max-width:900px){
   .acesso{grid-template-columns:1fr}
-  .produto{position:static;height:auto;padding:1.25rem 1rem 1.75rem;gap:1.25rem}
+  /* No Chromium estreito, o item que deixou de ser sticky ainda conservava a caixa de captura
+     sobre o primeiro controle da linha seguinte. A camada explícita mantém cada linha da grade
+     no seu plano e impede o painel institucional de interceptar a entrada (184, SC-013). */
+  .produto{position:relative;z-index:0;height:auto;padding:1.25rem 1rem 1.75rem;gap:1.25rem}
   .produto::before{-webkit-mask-image:linear-gradient(to left,#000,transparent 80%);mask-image:linear-gradient(to left,#000,transparent 80%)}
   .sobretitulo{margin:0 0 .5rem}
   .manchete{font-size:1.5rem;margin:0;max-width:none}
   .apresentacao,.ciclo,.unidade{display:none}
-  .lado-do-acesso{padding:1rem 1rem 2rem}
-  .topo-do-acesso{justify-content:space-between}
+  .lado-do-acesso{position:relative;z-index:1;padding:1rem 1rem 2rem;background:var(--branco)}
+  .topo-do-acesso{justify-content:space-between;flex-wrap:wrap}
   .centro-do-acesso{justify-content:flex-start;padding:1.5rem 0 2rem}
   .cartao-de-acesso h1{font-size:1.625rem}
   .identidade-da-demonstracao{grid-template-columns:auto minmax(0,1fr);padding:.85rem}

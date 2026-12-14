@@ -26,6 +26,7 @@ from processo_seletivo.seguranca.models import IdentidadeExterna
 # O que distingue o identificador interno de qualquer identidade de demonstração escrita à mão, e de
 # um identificador qualquer num relatório da trilha (`D-002`).
 PREFIXO_DO_IDENTIFICADOR = "pessoa-"
+CAMINHO_PROVEDOR_LDAP = "processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes"
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ def caminho_do_provedor():
     caminho = (getattr(settings, "GESTAO_PROVEDOR_INSTITUCIONAL", "") or "").strip()
     # A mesma recusa de `production.py`, em execução: o código de teste não autentica ninguém sob a
     # marca de produção, mesmo que a configuração mude depois do *boot* (`FR-3026`).
-    if _em_producao() and caminho.startswith("tests."):
+    if _em_producao() and caminho != CAMINHO_PROVEDOR_LDAP:
         return ""
     return caminho
 
@@ -60,10 +61,23 @@ def provedor_configurado():
     caminho = caminho_do_provedor()
     if not caminho:
         return None
-    classe = import_string(caminho)
+    try:
+        classe = import_string(caminho)
+    except (ImportError, AttributeError):
+        return None
     if _em_producao() and getattr(classe, "apenas_para_testes", False):
         return None
-    return classe()
+    provedor = classe()
+    conferir = getattr(provedor, "configuracao_admitida", None)
+    if conferir is not None and not conferir():
+        return None
+    return provedor
+
+
+def modo_do_provedor(provedor=None):
+    """`redirecionamento` preserva a 106; `credenciais` é o LDAP direto da 184."""
+    provedor = provedor or provedor_configurado()
+    return getattr(provedor, "modo", "redirecionamento") if provedor is not None else ""
 
 
 # O parâmetro em que o protocolo devolve o estado da ida. OIDC e OAuth 2 o chamam `state` (RFC 6749,

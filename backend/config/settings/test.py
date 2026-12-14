@@ -3,6 +3,10 @@ import os
 from .base import *  # noqa: F403
 from .base import liberacao_do_kit
 
+# A suíte nunca alcança o diretório configurado na máquina de quem a executa. Cada caso LDAP
+# liga explicitamente um provedor controlado ou o `slapd` descartável (184, FR-8497).
+GESTAO_PROVEDOR_INSTITUCIONAL = ""
+
 if os.getenv("TEST_DB_ENGINE") != "postgresql":
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

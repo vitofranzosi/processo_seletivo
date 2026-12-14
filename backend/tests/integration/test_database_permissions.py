@@ -21,6 +21,7 @@ from processo_seletivo.publicacoes.models import DocumentoPublicado, Publicacao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.seguranca.papeis import (
     TABELAS_APPEND_ONLY,
+    TABELAS_SEM_UPDATE,
     comandos,
     comandos_de_privilegios,
 )
@@ -135,6 +136,28 @@ def test_runtime_role_keeps_the_privileges_it_needs(runtime_connection, table):
     with runtime_connection.cursor() as cursor:
         cursor.execute("SELECT has_table_privilege(%s, %s, 'INSERT')", [RUNTIME_ROLE, table])
         assert cursor.fetchone()[0] is True
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.integration
+@postgresql_only
+def test_reserva_efemera_pode_ser_inserida_e_limpa_mas_nunca_atualizada(runtime_connection):
+    tabela = TABELAS_SEM_UPDATE[0]
+    with runtime_connection.cursor() as cursor:
+        cursor.execute(
+            f"""
+            INSERT INTO {tabela} (id, login_resumo, origem_resumo, reservada_em)
+            VALUES (gen_random_uuid(), %s, %s, now()) RETURNING id
+            """,
+            ["a" * 64, "b" * 64],
+        )
+        reserva_id = cursor.fetchone()[0]
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        with runtime_connection.cursor() as cursor:
+            cursor.execute(f"UPDATE {tabela} SET reservada_em = now() WHERE id = %s", [reserva_id])
+    with runtime_connection.cursor() as cursor:
+        cursor.execute(f"DELETE FROM {tabela} WHERE id = %s", [reserva_id])
+        assert cursor.rowcount == 1
 
 
 @pytest.mark.django_db(transaction=True)

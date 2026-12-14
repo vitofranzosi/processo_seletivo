@@ -19,6 +19,7 @@ provar isso. Quem implanta continua respondendo pela escolha; o que o módulo ga
 escolha seja explícita, exista, e não seja um dos caminhos conhecidamente inseguros.
 """
 
+import importlib.util
 import os
 from pathlib import Path
 
@@ -294,26 +295,102 @@ _exigir(
 # prova** que a classe declarada fale com o provedor do Ifes. O adaptador não deve importar modelos
 # no topo do módulo, porque é importado aqui, antes de os apps existirem.
 GESTAO_PROVEDOR_INSTITUCIONAL = os.getenv("GESTAO_PROVEDOR_INSTITUCIONAL", "").strip()
+_CAMINHO_LDAP = "processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes"
+_exigir(
+    GESTAO_PROVEDOR_INSTITUCIONAL == _CAMINHO_LDAP,
+    "GESTAO_PROVEDOR_INSTITUCIONAL",
+    "produção admite somente o provedor LDAP institucional aprovado; vazio, demonstração, teste "
+    "ou outra classe não constituem autenticação institucional.",
+)
+_modulo_ldap, _, _classe_ldap = GESTAO_PROVEDOR_INSTITUCIONAL.rpartition(".")
+_exigir(
+    bool(_classe_ldap and importlib.util.find_spec(_modulo_ldap)),
+    "GESTAO_PROVEDOR_INSTITUCIONAL",
+    "o módulo do provedor LDAP aprovado não está disponível.",
+)
+
+
+def _arquivo_ldap(nome):
+    caminho = str(globals().get(nome, "") or "").strip()
+    alvo = Path(caminho) if caminho else None
+    _exigir(
+        bool(alvo and alvo.is_file() and alvo.stat().st_size > 0),
+        nome,
+        "deve apontar para arquivo regular, legível e não vazio, montado fora do repositório.",
+    )
+
+
+for _nome in (
+    "LDAP_IFES_CA_ARQUIVO",
+    "LDAP_IFES_BIND_SENHA_ARQUIVO",
+):
+    _arquivo_ldap(_nome)
+
+_ldap_uris = tuple(globals().get("LDAP_IFES_URIS", ()))
+_ldap_modo_tls = globals().get("LDAP_IFES_MODO_TLS", "")
+_ldap_filtro = globals().get("LDAP_IFES_FILTRO_CONTA", "")
+_ldap_identificador = globals().get("LDAP_IFES_ATRIBUTO_IDENTIFICADOR", "")
+_ldap_limite_login = globals().get("LDAP_IFES_LIMITE_LOGIN", 0)
+_ldap_limite_origem = globals().get("LDAP_IFES_LIMITE_ORIGEM", 0)
+_ldap_janela = globals().get("LDAP_IFES_JANELA_SEGUNDOS", 0)
+
+_exigir(bool(_ldap_uris), "LDAP_IFES_URIS", "declare ao menos um endpoint protegido.")
+_exigir(
+    _ldap_modo_tls in {"ldaps", "starttls"},
+    "LDAP_IFES_MODO_TLS",
+    "use somente ldaps ou starttls.",
+)
+_esquema = "ldaps://" if _ldap_modo_tls == "ldaps" else "ldap://"
+_exigir(
+    all(
+        uri.startswith(_esquema) and "@" not in uri and "?" not in uri and "#" not in uri
+        for uri in _ldap_uris
+    ),
+    "LDAP_IFES_URIS",
+    "os endpoints devem concordar com o modo TLS e não conter credencial, consulta ou fragmento.",
+)
+for _nome in (
+    "LDAP_IFES_BASE_DN",
+    "LDAP_IFES_BIND_DN",
+    "LDAP_IFES_ATRIBUTO_NOME",
+    "LDAP_IFES_ATRIBUTO_EMAIL",
+):
+    _exigir(
+        bool(os.getenv(_nome, "").strip()),
+        _nome,
+        "deve ser declarado explicitamente com o LDAP institucional.",
+    )
+_exigir(
+    _ldap_filtro.count("%s") == 1,
+    "LDAP_IFES_FILTRO_CONTA",
+    "o filtro deve conter exatamente um marcador %s para o login escapado.",
+)
+_exigir(
+    _ldap_identificador == "objectGUID",
+    "LDAP_IFES_ATRIBUTO_IDENTIFICADOR",
+    "produção aceita somente o candidato aprovado pela spec; a ativação continua bloqueada até "
+    "o teste guiado.",
+)
+for _nome in ("LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS", "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS"):
+    _valor = float(globals()[_nome])
+    _exigir(0 < _valor <= 10, _nome, "deve ser positivo e não superar o deadline global de 10 s.")
+_exigir(
+    _ldap_limite_login > 0,
+    "LDAP_IFES_LIMITE_LOGIN",
+    "deve ser inteiro positivo e inferior ao lockout homologado.",
+)
+_exigir(
+    _ldap_limite_origem > _ldap_limite_login,
+    "LDAP_IFES_LIMITE_ORIGEM",
+    "deve ser positivo e maior que o limite por login.",
+)
+_exigir(
+    _ldap_janela > 0,
+    "LDAP_IFES_JANELA_SEGUNDOS",
+    "deve ser inteiro positivo e alinhado à política institucional.",
+)
+
 if GESTAO_PROVEDOR_INSTITUCIONAL:
-    _exigir(
-        not GESTAO_PROVEDOR_INSTITUCIONAL.startswith("tests."),
-        "GESTAO_PROVEDOR_INSTITUCIONAL",
-        "o provedor declarado é do código de teste: ele autentica quem a suíte mandar, sem "
-        "provedor nenhum por trás, e não pode existir em produção.",
-    )
-    try:
-        _provedor = import_string(GESTAO_PROVEDOR_INSTITUCIONAL)
-    except ImportError as _erro:
-        raise ImproperlyConfigured(
-            f"GESTAO_PROVEDOR_INSTITUCIONAL: {GESTAO_PROVEDOR_INSTITUCIONAL} não pôde ser "
-            f"importado ({_erro})."
-        ) from _erro
-    _exigir(
-        not getattr(_provedor, "apenas_para_testes", False),
-        "GESTAO_PROVEDOR_INSTITUCIONAL",
-        "o provedor declarado se declara de teste, e não autentica contra o provedor "
-        "institucional.",
-    )
     # Os prazos da sessão são decisão do usuário, e não padrão do código (107, `D-010`): a de 30/10
     # é 480 e 30 minutos **declarados expressamente** em produção (P4), e por isso, com provedor,
     # produção não sobe sem os dois — o padrão da base não vira valor de produção por omissão.
