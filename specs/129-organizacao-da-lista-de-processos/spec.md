@@ -546,3 +546,11 @@ Encerrar continua sendo ato manual do gestor, no detalhe do Processo, como hoje.
 providências em aberto nessa confirmação é a décima decisão da revisão, e o usuário a quer antecipada
 em separado. Ela reduz o risco de cortar o convocado no meio do prazo, mas não o elimina, e impedir o
 encerramento seria outra decisão de domínio.
+
+## Revisões posteriores
+
+A `187` (validade do processo seletivo), na ampliação de 15/12/2026, acrescentou à linha de cada
+Edital a frase da validade, depois do estado, e ao recorte um filtro de validade, ao lado das abas e
+combinável com elas e com a busca, no endereço como `?validade=` (FR-8950 a FR-8952 da `187`). O
+recorte continua pelo Processo: o filtro escolhe o Processo que tem algum Edital na condição, e a
+linha continua mostrando todos os Editais dele.

@@ -138,6 +138,10 @@ DEGRAUS_DA_RAIZ = {
     16: {"matriculationRequest": None},
     # Nenhum Edital anterior publicou este fluxo, seus prazos ou seu efeito (182, FR-8400).
     26: {"coincidentCpfRule": None},
+    # **O degrau 29 é a regra de validade do processo seletivo** (187, FR-8903). `null` diz "não
+    # estruturada", e é verdade sobre todo Edital anterior: a validade dele está, quando está, no
+    # texto da seção. Nada se infere do texto — nem um prazo, nem a ausência de prazo.
+    29: {"validity": None},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`

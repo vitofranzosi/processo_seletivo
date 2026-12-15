@@ -174,6 +174,9 @@ def registrar_chamada_externa(
         correlation_id=correlation_id,
         lista_id=lista_id,
         vencimento=vencimento,
+        # A validade confere a data do ato externo, e não a do registro (187, FR-8922): a chamada
+        # praticada durante a validade é história, e entra mesmo registrada depois.
+        instante_do_provimento=ato_em,
         razao_adicional=(
             f"Chamada feita fora do sistema em {ato_em:%d/%m/%Y}, registrada depois. "
             f"Documento: {documento}."

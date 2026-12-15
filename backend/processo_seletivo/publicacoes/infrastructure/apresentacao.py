@@ -188,6 +188,8 @@ def _lugar_presente(snapshot, lugar):
         return any(frase_da_convocacao(perfil.get("callForm")) for perfil in perfis)
     if lugar == secoes.REQUERIMENTO:
         return bool(composicao_pdf.requerimento_de_matricula(snapshot))
+    if lugar == secoes.VALIDADE:
+        return composicao_pdf.clausula_da_validade(snapshot.get("validity")) is not None
     return False
 
 
@@ -1355,6 +1357,18 @@ def _forma_de_convocacao(composicao, snapshot, plano_, tabelas):
     )
 
 
+# --- Prazo de validade --------------------------------------------------------------------------
+
+
+def _validade(composicao, snapshot, plano_, tabelas):
+    """A cláusula gerada da regra, antes do complemento de quem redige (187, FR-8907)."""
+    _paragrafo(
+        composicao,
+        composicao_pdf.clausula_da_validade(snapshot.get("validity")),
+        antes=composicao_pdf.ANTES_DE_PARAGRAFO,
+    )
+
+
 # --- Como será a matrícula? ---------------------------------------------------------------------
 
 
@@ -1380,4 +1394,5 @@ COMPOSICAO_DO_LUGAR = {
     secoes.RECURSO_DOS_MARCOS: _recurso_dos_marcos,
     secoes.FORMA_DE_CONVOCACAO: _forma_de_convocacao,
     secoes.REQUERIMENTO: _requerimento,
+    secoes.VALIDADE: _validade,
 }

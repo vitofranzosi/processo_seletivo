@@ -386,6 +386,11 @@ def vitrine(request):
         {versao.edital_id: versao.content for versao in versoes},
         agora,
     )
+    # **A validade de todos os cartões, em lote** (187, FR-8961, D-018): quatro consultas fixas. No
+    # cartão do Edital encerrado é ela que distingue o encerramento da reserva que ainda vale.
+    from processo_seletivo.divulgacao.application import validade as validade_app
+
+    validades = validade_app.leituras_em_lote([versao.edital for versao in versoes], agora)
     selecoes = [
         _selecao_da_vitrine(
             versao,
@@ -393,6 +398,7 @@ def vitrine(request):
             finais[versao.edital_id],
             siglas,
             leitura.resumo_do_acompanhamento(resultados.get(versao.edital_id, [])),
+            validade=validade_app.frase_do_cartao(validades[versao.edital_id]),
         )
         for versao in versoes
     ]
@@ -504,7 +510,9 @@ def _recortar_para_o_cartao(selecao, busca):
     )
 
 
-def _selecao_da_vitrine(versao, agora, desfecho=None, siglas=None, acompanhamento=None):
+def _selecao_da_vitrine(
+    versao, agora, desfecho=None, siglas=None, acompanhamento=None, validade=""
+):
     """O cartão da vitrine: o da página da seleção, mais o que decide clicar.
 
     Perfis e vagas vêm do conteúdo publicado, e não de uma contagem própria: é o mesmo número que
@@ -546,6 +554,8 @@ def _selecao_da_vitrine(versao, agora, desfecho=None, siglas=None, acompanhament
         "numero_no_titulo": bool(dados["titulo"]) and numero in dados["titulo"],
         # Resultado e prazo de recurso, resumidos pela regra da D-004 (072).
         "acompanhamento": acompanhamento,
+        # A validade, quando o término é conhecido (187, FR-8961).
+        "validade": validade,
         "dias_restantes": (
             _dias_ate(periodo.fim, agora)
             if periodo.estado == "aberto" and not (desfecho and desfecho.do_edital)
@@ -768,6 +778,15 @@ def selecao(request, edital_id, *, assistente=True):
         ato["natureza"] == "retificacao" for ato in contexto["atos"]
     )
     contexto["vigente_desde"] = versao.valid_from
+    # A validade do processo seletivo (187, FR-8945): uma linha perto do período, e os atos de
+    # prorrogação na lista de documentos. Depois de expirada, nada some.
+    from processo_seletivo.divulgacao.application import validade
+
+    leitura_da_validade = validade.situacao_pelo_conteudo(
+        versao.edital, versao.content, timezone.now()
+    )
+    contexto["linha_da_validade"] = validade.frase_publica(leitura_da_validade)
+    contexto["prorrogacoes_da_validade"] = list(reversed(leitura_da_validade.prorrogacoes))
     # **A volta, com a consulta preservada** (024, FR-144). Só os cinco parâmetros declarados
     # atravessam: repassar texto arbitrário de volta para dentro de um endereço é como se abre
     # redirecionamento, e aqui o critério é ainda mais estreito que o de `_destino_seguro` — o que
@@ -4827,3 +4846,19 @@ def _linhas_do_requerimento(requerimento):
         }
         for titulo, campos in rotulos_do_requerimento.GRUPOS
     ]
+
+
+@require_http_methods(["GET"])
+def prorrogacao_da_validade_em_pdf(request, ato_id):
+    """Os bytes gravados na prorrogação da validade, e nada recomposto (187, FR-8932)."""
+    from processo_seletivo.divulgacao.models import ProrrogacaoDaValidade
+
+    ato = ProrrogacaoDaValidade.objects.filter(pk=ato_id).first()
+    if ato is None:
+        raise Http404
+    resposta = HttpResponse(bytes(ato.documento), content_type="application/pdf")
+    resposta["ETag"] = f'"{ato.documento_hash}"'
+    resposta["Content-Disposition"] = (
+        f'attachment; filename="Prorrogacao-da-validade-{ato.numero}.pdf"'
+    )
+    return resposta

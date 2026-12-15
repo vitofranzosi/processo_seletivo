@@ -69,3 +69,13 @@
 .atencao-do-relatorio li{margin:.45rem 0;line-height:1.55}
 
 .natureza-da-data{white-space:nowrap}
+
+/* A validade do processo seletivo (187, UX-1110): rótulo e valor por linha, como no PDF. */
+.validade-do-relatorio{display:grid;grid-template-columns:minmax(9rem,max-content) 1fr;gap:.35rem 1rem;margin:0 0 1rem}
+.validade-do-relatorio div{display:contents}
+.validade-do-relatorio dt{color:var(--texto-fraco)}
+.validade-do-relatorio dd{margin:0}
+@media (max-width:40rem){
+  .validade-do-relatorio{grid-template-columns:minmax(0,1fr);gap:0 1rem}
+  .validade-do-relatorio dd{margin-bottom:.5rem}
+}

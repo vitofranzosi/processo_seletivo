@@ -109,6 +109,7 @@ from processo_seletivo.comissoes.domain.etapas import (
 )
 from processo_seletivo.comissoes.models import Funcao
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
+from processo_seletivo.divulgacao.application import validade as validade_app
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
 )
@@ -133,6 +134,7 @@ from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
 from processo_seletivo.editais.application import teto as teto_command
+from processo_seletivo.editais.application import validade as validade_command
 from processo_seletivo.editais.application.aplicacao import gravar_aplicacao
 from processo_seletivo.editais.application.draft import (
     advertencias_do_numero_digitado,
@@ -323,7 +325,19 @@ def lista(request):
         return identidade.pedir_identificacao(request)
 
     recorte = lista_de_processos.recorte_de(request.GET)
-    contagem = contar_por_situacao(actor=ator, busca=recorte.busca)
+    editais = list(editais_da_unidade(actor=ator))
+    # **A validade de todos os Editais da unidade, em lote** (187, FR-8950 a FR-8952): quatro
+    # consultas, quantos Editais houver. Todos, e não só os da página, porque o filtro escolhe os
+    # Processos antes de paginar — e um Processo entra quando algum Edital dele atende (D-013).
+    validades = validade_app.leituras_em_lote(editais)
+    filtrados = None
+    if recorte.validade:
+        filtrados = {
+            edital.processo_id
+            for edital in editais
+            if validade_app.atende(validades[edital.id], recorte.validade)
+        }
+    contagem = contar_por_situacao(actor=ator, busca=recorte.busca, processo_ids=filtrados)
     total = (
         contagem.encontrados_no_total
         if recorte.busca
@@ -331,12 +345,11 @@ def lista(request):
     )
     pagina = lista_de_processos.paginar(recorte, total)
     processos = list(
-        listar_processos(actor=ator, grupo=recorte.grupo, busca=recorte.busca)[
-            pagina.inicio : pagina.inicio + lista_de_processos.POR_PAGINA
-        ]
+        listar_processos(
+            actor=ator, grupo=recorte.grupo, busca=recorte.busca, processo_ids=filtrados
+        )[pagina.inicio : pagina.inicio + lista_de_processos.POR_PAGINA]
     )
 
-    editais = list(editais_da_unidade(actor=ator))
     # **A entrada de quem homologa e de quem publica** (103, FR-2706, D-002): uma consulta para a
     # unidade inteira (FR-2707). Serve à marca da linha e à faixa, que a recebe pronta.
     em_curso = atos_retificacao.em_curso_por_edital((edital.id for edital in editais), ator)
@@ -359,6 +372,10 @@ def lista(request):
             # O título do Edital só quando difere do do Processo (FR-4318): na maioria repete, e a
             # linha compacta não tem por que dizer a mesma coisa duas vezes.
             edital.titulo_difere = _sem_espacos(edital.title) != _sem_espacos(processo.title)
+            # A validade, ao lado do estado, e nunca coluna (FR-8950, UX-1107).
+            edital.frase_da_validade, edital.validade_em_destaque = validade_app.frase_da_lista(
+                validades[edital.id], recorte.validade
+            )
         processo.vinculo = vinculos.get(processo.id)
         # E a recíproca: **quem pode gerir vê o caminho**, ainda que não integre a comissão. O
         # gestor com `comissao:gerir` que não fosse membro não recebia link nenhum para a comissão
@@ -384,6 +401,8 @@ def lista(request):
             "pagina": pagina,
             "contagem": contagem,
             "abas": lista_de_processos.abas(recorte, contagem),
+            "filtros_de_validade": lista_de_processos.FILTROS_DE_VALIDADE,
+            "sem_filtro_de_validade": lista_de_processos.sem_filtro_de_validade(recorte),
             "frase": (
                 lista_de_processos.frase_da_busca(pagina, contagem)
                 if recorte.busca
@@ -977,6 +996,9 @@ DESTINO_DA_PENDENCIA = {
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
     "coincidentCpfRule": ("inscricao", "#inscricao-cpf-coincidente", True),
+    # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
+    # Conteúdo, que é onde ela se corrige.
+    "validity": ("conteudo", "#validade-do-processo-seletivo", True),
 }
 
 # Pendência do marco que **não** se resolve no marco. O peso é campo da Etapa, e a Etapa é quem o
@@ -2108,6 +2130,15 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "conteudo" and digitados is not None
                 else forms.secoes_do_edital(edital, snapshot_da_etapa)
             ),
+            # A regra de validade, na seção "Prazo de validade" (187, UX-1100). Na volta com recusa,
+            # o que foi escolhido, e não o gravado — como as seções.
+            "validade": (
+                forms.validade_para_o_formulario(
+                    forms.ler_validade(request.POST) if digitados is not None else edital.validade
+                )
+                if etapa == "conteudo"
+                else None
+            ),
             # Na apresentação por perguntas o número vem do servidor, e o script da etapa não o
             # reconta (069, R-003).
             "numeracao_apresentada": (
@@ -2882,6 +2913,18 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             for perfil in conteudo["profiles"]
         ]
     else:
+        if etapa == "conteudo":
+            # **A regra de validade, antes das seções** (187, T-001): coluna de raiz, por ato
+            # próprio, como o teto na etapa Inscrição — `replace_draft` não a carrega, e a recusa
+            # dela (prazo zero, campo faltando) interrompe a gravação antes de qualquer seção.
+            validade_command.atualizar_validade(
+                actor=ator,
+                edital_id=edital.id,
+                expected_revision=edital.revision,
+                regra=forms.ler_validade(request.POST),
+                correlation_id=request.correlation_id,
+            )
+            _recarregar(edital)
         colecao = COLECAO_DA_ETAPA[etapa]
         # O gravado, lido uma vez: a fusão por Perfil e a da regra normativa comparam com ele.
         persistidos = conteudo[colecao]
@@ -4873,13 +4916,21 @@ def _base_da_composicao(edital, dados):
 
 
 def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
-    """A recusa de `retificacoes.py` sobre o conteúdo que as alterações produziriam (185)."""
+    """As recusas de `retificacoes.py` que quem confere precisa saber antes de justificar: a do
+    regime da Etapa (185) e a da regra de validade depois do início (187, D-009, T058).
+
+    As duas são as mesmas da gravação, sobre o conteúdo que as alterações produziriam. A da validade
+    lê o instante de agora, como a criação: a publicação confere de novo, no instante em que passa a
+    valer.
+    """
     from processo_seletivo.publicacoes.application.retificacoes import (
+        _recusar_mudanca_da_validade,
         _recusar_mudanca_de_regime_com_ato_dependente,
     )
 
     proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
     _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
+    _recusar_mudanca_da_validade(edital, projecao, proposto)
 
 
 @require_http_methods(["GET", "POST"])
@@ -5772,6 +5823,11 @@ OPERACOES = {
     regra_cpf_command.OPERACAO: "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
+    validade_command.OPERACAO: "Alteração da validade do processo seletivo",
+    # Os atos da validade em execução (187, FR-8953): sem rótulo, o Histórico os diria pelo código.
+    validade_app.REGISTRAR_INICIO: "Registro do início da validade",
+    validade_app.CORRIGIR_INICIO: "Correção do início da validade",
+    validade_app.PRORROGAR: "Prorrogação da validade",
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
@@ -8984,6 +9040,8 @@ def ocupacao(request, edital_id, marco_id):
                 # percurso conduzido da `016`.
                 "acao": request.session.pop("acao_da_ocupacao", None),
                 "erro": request.session.pop("erro_da_ocupacao", None),
+                # A recusa por validade leva ao lugar que resolve (187, UX-1103).
+                "caminho_da_validade": _caminho_da_validade(request, edital),
                 # **De qual ato é a recusa** (097). A frase "Não foi possível apurar" ficava falsa
                 # quando o que se recusou foi o acréscimo, que não apura nada sozinho.
                 "acao_do_erro": request.session.pop("acao_do_erro_da_ocupacao", None),
@@ -9130,6 +9188,7 @@ def emitir_apuracao_view(request, edital_id, marco_id):
         request.session["acao_da_ocupacao"] = "apuracao"
     except DomainError as erro:
         request.session["erro_da_ocupacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
 
 
@@ -9280,6 +9339,7 @@ def desfazer_acrescimo_view(request, edital_id, marco_id):
 
 def _recusa_da_ocupacao(request, destino, erro, acao):
     request.session["erro_da_ocupacao"] = erro.detail
+    request.session["codigo_do_erro"] = getattr(erro, "code", "")
     request.session["acao_do_erro_da_ocupacao"] = acao
     return redirect(destino)
 
@@ -9624,6 +9684,8 @@ def convocacao(request, edital_id, marco_id):
                 "resultado": request.session.pop("resultado_da_convocacao", None),
                 "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
                 "erro": request.session.pop("erro_da_convocacao", None),
+                # A recusa por validade leva ao lugar que resolve (187, UX-1103).
+                "caminho_da_validade": _caminho_da_validade(request, edital),
             },
         )
     )
@@ -10598,6 +10660,7 @@ def convocar_view(request, edital_id, marco_id):
     except DomainError as erro:
         if correcao is None:
             request.session["erro_da_convocacao"] = erro.detail
+            request.session["codigo_do_erro"] = getattr(erro, "code", "")
         elif erro.status == 404:
             # A convocação nomeada fora do recorte ou da inscrição: referência fora do escopo do
             # ato, e a resposta é a de toda referência assim (`FR-3847`).
@@ -10929,6 +10992,7 @@ def _gesto_da_convocacao(request, edital_id, marco_id, *, acao, praticar, compor
         request.session["acao_da_convocacao"] = acao
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
 
 
@@ -11325,6 +11389,7 @@ def avisar_pendencias_view(request, edital_id, marco_id):
         if erro.status == 404:
             raise
         request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
         return redirect(destino)
     request.session["resultado_da_convocacao"] = _serializavel(declarado)
     request.session["acao_da_convocacao"] = "pendencias_avisadas"
@@ -11381,6 +11446,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
 
 
@@ -11407,6 +11473,7 @@ def comunicar_view(request, edital_id, marco_id, convocacao_id):
         request.session["acao_da_convocacao"] = "comunicacao"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
 
 
@@ -11444,6 +11511,7 @@ def atestar_view(request, inscricao_id):
         request.session["acao_da_convocacao"] = "atestado"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
 
 
@@ -11521,6 +11589,7 @@ def causar_faixa_view(request, edital_id, marco_id):
         request.session["acao_da_ocupacao"] = "faixa"
     except DomainError as erro:
         request.session["erro_da_ocupacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
 
 
@@ -14133,3 +14202,158 @@ def _por_consequencia(contagem):
         for chave in NOMES_DAS_CONSEQUENCIAS
         if contagem.get(chave)
     ]
+
+
+def _data_br(iso):
+    ano, mes, dia = iso.split("-")
+    return f"{dia}/{mes}/{ano}"
+
+
+@require_http_methods(["GET", "POST"])
+def validade_do_processo_seletivo(request, edital_id):
+    """A validade do processo seletivo do Edital: a situação, o histórico e os dois atos (187).
+
+    **Uma página, e não três** (`contracts/tela.md`, telas 3, 4 e 5): a situação é o que se confere
+    antes de registrar o início ou prorrogar, e ver as duas coisas juntas é o que a conferência
+    pede. Abrir não grava nada; o POST pratica um dos atos, com a conferência que a página mostrou.
+
+    **A porta é a da condução** (FR-8910, FR-8928): presidência e auditoria leem; registrar e
+    prorrogar exigem a base de gestão da comissão, e o comando volta a conferi-la sob a trava.
+    """
+    from datetime import date
+
+    from processo_seletivo.divulgacao.application import validade as validade_app
+    from processo_seletivo.divulgacao.domain import validade as conta
+    from processo_seletivo.editais.domain import validade as regra_da_validade
+
+    ator, edital, pode_agir = _edital_para_classificar(
+        request, edital_id, somente_gestao=request.method == "POST"
+    )
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = reverse("interface:validade-do-processo-seletivo", args=[edital.id])
+    erro, digitado = None, {}
+    if request.method == "POST":
+        acao = request.POST.get("acao") or ""
+        digitado = request.POST
+        try:
+            if acao in ("inicio", "corrigir"):
+                bruta = (request.POST.get("ato_externo_data") or "").strip()
+                try:
+                    data_externa = date.fromisoformat(bruta) if bruta else None
+                except ValueError:
+                    data_externa = None
+                # Um grupo só de opções: `pub:<id>` para um resultado definitivo, ou o ato externo.
+                escolha = request.POST.get("fundamento") or ""
+                publicacao_id = escolha[4:] if escolha.startswith("pub:") else None
+                declarado = validade_app.registrar_inicio(
+                    actor=ator,
+                    processo_id=edital.processo_id,
+                    edital_id=edital.id,
+                    fundamento=(validade_app.PUBLICACAO if publicacao_id else escolha or ""),
+                    publicacao_id=publicacao_id,
+                    ato_externo={
+                        "identificacao": request.POST.get("ato_externo_identificacao"),
+                        "referencia": request.POST.get("ato_externo_referencia"),
+                        "data": data_externa,
+                    },
+                    motivo=request.POST.get("motivo") or "",
+                    corrigir=acao == "corrigir",
+                    idempotency_key=request.POST.get("chave") or "",
+                    correlation_id=request.correlation_id,
+                )
+                request.session["validade_feita"] = {
+                    "acao": acao,
+                    "termino": _data_br(declarado["termino"]),
+                }
+            elif acao == "prorrogar":
+                declarado = validade_app.prorrogar(
+                    actor=ator,
+                    processo_id=edital.processo_id,
+                    edital_id=edital.id,
+                    autoridade_id=request.POST.get("autoridade") or None,
+                    motivo=request.POST.get("motivo") or "",
+                    idempotency_key=request.POST.get("chave") or "",
+                    correlation_id=request.correlation_id,
+                )
+                request.session["validade_feita"] = {
+                    "acao": acao,
+                    "numero": declarado["numero"],
+                    "termino": _data_br(declarado["terminoNovo"]),
+                }
+            else:
+                raise DomainError("acao_desconhecida", "Escolha o que registrar.", 422)
+        except DomainError as recusa:
+            erro = recusa.detail
+        else:
+            return redirect(destino)
+    leitura = validade_app.situacao_da_validade(edital, timezone.now())
+    situacao = leitura.situacao
+    definitivas = (
+        validade_app.publicacoes_definitivas(edital)
+        if situacao.condicao in (conta.INICIO_PENDENTE, conta.VIGENTE)
+        else []
+    )
+    sugerida = validade_app.sugestao(definitivas)
+    regra = situacao.regra
+    pode_prorrogar = (
+        pode_agir
+        and not leitura.cancelado
+        and situacao.condicao == conta.VIGENTE
+        and regra is not None
+        and conta.recusa_da_prorrogacao(regra, situacao.usadas) is None
+    )
+    novo_termino = (
+        conta.termino(situacao.inicio, regra, situacao.usadas + 1) if pode_prorrogar else None
+    )
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/validade_do_processo_seletivo.html",
+            {
+                "processo": edital.processo,
+                "edital": edital,
+                "leitura": leitura,
+                "situacao": situacao,
+                "regra": regra,
+                "clausula": regra_da_validade.clausula(regra),
+                "rotulo_da_prorrogacao": (
+                    regra_da_validade.ROTULO_DA_PRORROGACAO.get(regra.get("extension"))
+                    if regra
+                    else ""
+                ),
+                "definitivas": validade_app.opcoes_do_inicio(definitivas, regra),
+                "sugerida": sugerida,
+                "pode_agir": pode_agir and not leitura.cancelado,
+                "pode_prorrogar": pode_prorrogar,
+                "novo_termino": novo_termino,
+                "recusa_da_prorrogacao": (
+                    validade_app.FRASE_DA_RECUSA.get(
+                        conta.recusa_da_prorrogacao(regra, situacao.usadas)
+                    )
+                    if regra and situacao.condicao == conta.VIGENTE
+                    else ""
+                ),
+                "feita_agora": request.session.pop("validade_feita", None),
+                "erro": erro,
+                "digitado": digitado,
+                "escolha_da_autoridade": _escolha_da_autoridade(edital) if pode_prorrogar else None,
+                "chave": request.POST.get("chave") or f"ui-{uuid4().hex}",
+                "destino": destino,
+                "conta": conta,
+            },
+        )
+    )
+
+
+def _caminho_da_validade(request, edital):
+    """O endereço da validade quando a recusa que voltou à tela foi por ela (187, UX-1103)."""
+    from processo_seletivo.divulgacao.application.validade import (
+        INICIO_NAO_REGISTRADO,
+        VALIDADE_EXPIRADA,
+    )
+
+    codigo = request.session.pop("codigo_do_erro", "")
+    if codigo not in (INICIO_NAO_REGISTRADO, VALIDADE_EXPIRADA):
+        return ""
+    return reverse("interface:validade-do-processo-seletivo", args=[edital.id])

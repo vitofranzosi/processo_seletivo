@@ -210,6 +210,17 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     (RAIZ, "coincidentCpfRule/effectiveRegistrationRule"): nao_retificavel(
         "A regra define qual inscrição produz vantagem e não é mera correção de redação."
     ),
+    # ---- validity (187) ----------------------------------------------------------------------
+    # A regra de validade do processo seletivo (187, FR-8936 a FR-8939). **Retificável nos quatro
+    # campos, e só pela natureza**: o que a Retificação pode mudar depende do que já aconteceu — o
+    # início registrado, a prorrogação, a expiração —, e isso é fato da execução, que o contrato
+    # estático não enxerga. A conferência que lê os fatos é `_recusar_mudanca_da_validade`
+    # (`publicacoes/application/retificacoes.py`, D-009): antes do início tudo muda; depois dele só
+    # o que concede; depois de expirada, nada.
+    (RAIZ, "validity/anchor"): retificavel(),
+    (RAIZ, "validity/duration/amount"): retificavel(),
+    (RAIZ, "validity/duration/unit"): retificavel(),
+    (RAIZ, "validity/extension"): retificavel(),
     # ---- matriculationRequest (029) ----------------------------------------------------------
     (RAIZ, "matriculationRequest/moment"): nao_retificavel(
         "O momento da coleta define o que foi exigido de quem já se inscreveu. Mudá-lo depois da "
@@ -616,6 +627,15 @@ def natureza_de(colecao: str, caminho: str) -> Mutabilidade:
 #:
 #: Transcrito da matriz aprovada em 13/09/2026.
 PODE_PASSAR_A_EXISTIR: dict[tuple[str, str], tuple[bool, str]] = {
+    # **Pode** (187, FR-8940): os Editais de bolsista de 2025 e 2026 publicaram a validade só no
+    # texto e estão em plena validade. Estruturá-la por Retificação, fiel ao texto, é o caminho que
+    # o usuário decidiu em 15/12/2026 para os legados — ato público, com autoridade e motivo, que
+    # não alcança nenhum ato anterior a ele.
+    (RAIZ, "validity"): (
+        True,
+        "O Edital publicado com a validade só no texto passa a tê-la estruturada por Retificação, "
+        "fiel ao texto; os atos anteriores a ela continuam como foram (187, FR-8940).",
+    ),
     (RAIZ, "coincidentCpfRule"): (
         False,
         "O tratamento de CPF coincidente afeta direitos desde a inscrição e deve constar do "

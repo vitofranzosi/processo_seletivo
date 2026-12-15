@@ -243,7 +243,7 @@ def _recusar_troca_pelo_objeto_inteiro(base, content):
         raise _recusa_de_caminho(exc) from exc
 
 
-def _recusar_o_que_o_ato_acrescenta(edital, base, content):
+def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     """O que este ato faz nascer ou acrescenta vale o que a composição exigiria (048).
 
     **Mora no ato, e não em `apply_changes`**, que também reproduz atos já publicados em
@@ -264,6 +264,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content):
     _recusar_video_sem_protocolo(base, content)
     _recusar_video_retirado_apos_recebido(edital, base, content)
     _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content)
+    _recusar_mudanca_da_validade(edital, base, content, vigencia=vigencia)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
 
@@ -670,6 +671,68 @@ def _recusar_video_retirado_apos_recebido(edital, base, content):
                 "agora tiraria o meio de quem o usou.",
                 422,
             )
+
+
+def _recusar_mudanca_da_validade(edital, base, content, *, vigencia=None):
+    """A Retificação da regra de validade, conforme o que já aconteceu (187, D-009, FR-8936 a 8940).
+
+    | Momento                     | Concede            | Encurta, retira ou muda o marco |
+    | sem início registrado       | aceita             | aceita                          |
+    | com início, vigente         | aceita, e alcança  | recusada                        |
+    | depois de uma prorrogação   | só na prorrogação  | recusada                        |
+    | expirada                    | recusada           | recusada                        |
+
+    **Recusar, e não "aceitar sem alcançar"**, como a janela recursal faria: a Retificação aceita
+    que não produz efeito deixaria o documento dizendo uma coisa e o sistema fazendo outra — a
+    contradição que a 187 existe para eliminar. Os atos anteriores nunca são revistos.
+
+    Fazer nascer a regra num Edital legado é "sem início registrado": não há início sem regra.
+    """
+    antes, depois = base.get("validity"), content.get("validity")
+    if antes == depois or not isinstance(antes, dict):
+        return
+    from django.utils import timezone
+
+    from processo_seletivo.divulgacao.application import validade
+    from processo_seletivo.divulgacao.domain import validade as conta
+    from processo_seletivo.editais.domain import validade as regra_da_validade
+
+    registro = validade.inicio_vigente(edital)
+    if registro is None:
+        return
+    usadas = validade.ProrrogacaoDaValidade.objects.filter(edital=edital).count()
+    termino = conta.termino(registro.data_do_inicio, antes, usadas)
+    # **O instante é o em que a mudança passa a valer**, e não o da conferência (code review de
+    # 15/12). Uma Retificação publicada antes do término com vigência depois dele deixaria o certame
+    # expirado no intervalo e o faria reviver na vigência — a reativação que a D-009 proíbe. A
+    # elaboração não tem vigência firme e confere com o agora; a publicação passa a dela.
+    agora = timezone.now()
+    instante = vigencia if vigencia is not None and vigencia > agora else agora
+    if instante > conta.fim_do_dia(termino):
+        raise DomainError(
+            "validade_expirada",
+            f"A validade termina em {termino:%d/%m/%Y}, antes de esta Retificação passar a valer. "
+            "A Retificação não reativa um certame expirado."
+            if instante is not agora
+            else f"A validade terminou em {termino:%d/%m/%Y}. A Retificação não reativa um "
+            "certame expirado.",
+            422,
+        )
+    if not regra_da_validade.concede(antes, depois):
+        raise DomainError(
+            "validade_ja_iniciada",
+            f"A validade começou a contar em {registro.data_do_inicio:%d/%m/%Y}. Depois do início, "
+            "a Retificação só pode ampliar o prazo ou a prorrogação; encurtar, retirar a "
+            "prorrogação ou mudar o marco alcançaria quem está no cadastro de reserva.",
+            422,
+        )
+    if usadas and antes.get("duration") != depois.get("duration"):
+        raise DomainError(
+            "validade_ja_prorrogada",
+            "A validade já foi prorrogada, e a prorrogação citou o prazo publicado. O prazo não se "
+            "retifica mais; a forma da prorrogação, sim.",
+            422,
+        )
 
 
 def _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content):
@@ -1412,7 +1475,7 @@ def publish_retification(
         _assert_effective_change(edital, item, effective_at, edital.next_publication_order)
         content, _ = apply_changes(base_publicacao, changes, publication_id="pending")
         _recusar_troca_pelo_objeto_inteiro(base_publicacao, content)
-        _recusar_o_que_o_ato_acrescenta(edital, base_publicacao, content)
+        _recusar_o_que_o_ato_acrescenta(edital, base_publicacao, content, vigencia=effective_at)
         conferidas = conferencia.conferidas(
             _referencias_introduzidas(edital, base_publicacao, content), situacoes, agora=now
         )

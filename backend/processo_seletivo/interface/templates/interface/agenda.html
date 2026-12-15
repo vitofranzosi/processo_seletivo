@@ -64,7 +64,7 @@ antes de qualquer número, e a legenda de previsto × efetivo fecha a página (F
     </select>
   </p>
   <p>
-    <label for="f-especie">Espécie do Evento</label>
+    <label for="f-especie">Espécie</label>
     <select name="especie" id="f-especie">
       <option value="">Todas</option>
       {% for valor, rotulo in leitura.especies %}
@@ -90,5 +90,6 @@ antes de qualquer número, e a legenda de previsto × efetivo fecha a página (F
 <p class="legenda-da-agenda">Cada marco é uma data prevista no cronograma publicado: um Evento pontual, ou a
   abertura ou o encerramento de um período. Uma data prevista que passou não quer dizer que o ato aconteceu.
   Prazos contados a partir da publicação de um ato — como o de recurso — podem diferir das datas previstas;
-  o prazo efetivo está na publicação do ato.</p>
+  o prazo efetivo está na publicação do ato. A exceção é o término da validade: não está no cronograma, e
+  sim na regra do Edital, contada do início registrado e das prorrogações.</p>
 {% endblock %}

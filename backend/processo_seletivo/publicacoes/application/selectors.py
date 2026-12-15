@@ -421,6 +421,24 @@ def versoes_vigentes(*, edital_ids, at=None):
     }
 
 
+def validades_vigentes(*, edital_ids, at=None):
+    """A regra de validade (187) da versão vigente de cada Edital, numa consulta (T-017).
+
+    A mesma regra de desempate de `versoes_vigentes`, logo acima — e por isso mora aqui, ao lado
+    dela —, lendo só `content.validity`: a versão inteira de cada Edital da unidade seria megabytes
+    para uma frase por linha. Devolve `{edital_id: regra}`, com `None` onde não há regra.
+    """
+    moment = at or timezone.now()
+    vigentes = {}
+    for edital_id, regra in (
+        VersaoConsolidada.objects.filter(edital_id__in=list(edital_ids), valid_from__lte=moment)
+        .order_by("edital_id", "-valid_from", "-materialized_at")
+        .values_list("edital_id", "content__validity")
+    ):
+        vigentes.setdefault(edital_id, regra)
+    return vigentes
+
+
 def selecoes_publicas(*, at=None):
     """As seleções que uma pessoa de fora pode consultar, com a versão vigente de cada uma.
 

@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 28
+VERSAO_DO_ESQUEMA = 29
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -70,6 +70,11 @@ COBERTURA = {
     "/drawMethod/**": ("P-09",),
     "/coincidentCpfRule": SEM_PERGUNTA,
     "/coincidentCpfRule/**": SEM_PERGUNTA,
+    # A regra de validade (187, FR-8949): nenhuma das perguntas fixas a mostra num cartão. Ela chega
+    # ao modelo pela cláusula gerada, que abre o texto da seção "Prazo de validade" na fonte da
+    # pergunta livre (`fontes.py`), e não ganha pergunta fixa nova.
+    "/validity": SEM_PERGUNTA,
+    "/validity/**": SEM_PERGUNTA,
     # ---- Perfis
     "/profiles/*/id": IDENTIDADE,
     "/profiles/*/code": LOCALIZACAO,

@@ -64,6 +64,8 @@ _DA_NATUREZA = {
     a.RECURSO: c.RESULTADO,
     # A passagem ao setor vem depois do desfecho, e é a pergunta da Conclusão (153, D-002).
     a.FORMALIZACAO: c.CONCLUSAO,
+    # A validade governa quem ainda pode ser convocado (187): mora na fase da convocação.
+    a.VALIDADE: c.CONVOCACAO,
 }
 #: Toda natureza que a `127` emite tem fase. O teste prende que nenhuma cai no padrão.
 NATUREZAS_CONHECIDAS = frozenset(_DA_NATUREZA)

@@ -55,6 +55,7 @@ from processo_seletivo.editais.domain.perfis import (
 )
 from processo_seletivo.editais.domain.secoes import CATALOGO, GERADA, TEXTUAL, Secao
 from processo_seletivo.editais.domain.teto import teto_declarado
+from processo_seletivo.editais.domain.validade import problemas as problemas_da_validade
 from processo_seletivo.inscricoes.domain.periodo import (
     ENCERRADO,
     evento_designado,
@@ -2402,6 +2403,8 @@ def validate_for_publication(
     findings.extend(_coerencia_dos_anexos(snapshot))
     findings.extend(_anexo_citado_sem_rotulo(snapshot, ato=ato))
     findings.extend(_secao_universal_vazia(snapshot, ato=ato))
+    findings.extend(_forma_da_validade(snapshot))
+    findings.extend(_complemento_da_validade_repete_prazo(snapshot, ato=ato))
     findings.extend(_coerencia_do_quadro_de_vagas(snapshot, ato=ato))
     findings.extend(_coerencia_dos_cadastros(snapshot, ato=ato))
     findings.extend(_caractere_sem_grafia(snapshot))
@@ -3838,6 +3841,56 @@ def _anexo_citado_sem_rotulo(snapshot: dict, *, ato: str) -> list[ValidationFind
                 )
             )
     return findings
+
+
+VALIDADE_INVALIDA = "validade_invalida"
+COMPLEMENTO_DA_VALIDADE_REPETE_PRAZO = "complemento_da_validade_repete_prazo"
+
+# Um número — com o extenso entre parênteses, como os Editais escrevem — seguido da unidade. Busca
+# literal, e não leitura de norma: a decisão é de quem confere (187, T-005, D-006).
+_PRAZO_NO_TEXTO = re.compile(r"\b\d+\s*(?:\([^)]*\)\s*)?(?:m[eê]s|meses|anos?)\b", re.IGNORECASE)
+
+
+def _forma_da_validade(snapshot: dict) -> list[ValidationFinding]:
+    """A regra de validade mal formada não publica (187, T-002).
+
+    A tela e o comando já recusam; esta é a guarda do que chegar por outro canal — a Retificação
+    que faz a regra nascer pela metade, a importação. Regra pela metade não se aplica, e publicada
+    seria norma que o GPS não sabe executar.
+    """
+    return [
+        _impeditivo(VALIDADE_INVALIDA, frase, f"/validity/{campo}")
+        for campo, frase in problemas_da_validade(snapshot.get("validity"))
+    ]
+
+
+def _complemento_da_validade_repete_prazo(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """O texto da seção "Prazo de validade" parece repetir o prazo que a regra já declara (187).
+
+    **Advertência, e não impedimento** (FR-8908; plano, nota do princípio II): impedir exigiria
+    interpretar o texto, e o usuário vetou isso em 15/12/2026. O efeito operacional e a cláusula do
+    documento vêm **só** da regra estruturada; o aviso põe a possível contradição diante de quem
+    confere, e a Revisão mostra as duas lado a lado. Só no ato de publicação, como o das seções
+    universais vazias.
+    """
+    if ato != ATO_DE_PUBLICACAO or not isinstance(snapshot.get("validity"), dict):
+        return []
+    for posicao, secao in _secoes_textuais(snapshot):
+        if secao.get("key") != "prazo-de-validade":
+            continue
+        if _PRAZO_NO_TEXTO.search(str(secao.get("content") or "")):
+            return [
+                ValidationFinding(
+                    Severity.WARNING,
+                    COMPLEMENTO_DA_VALIDADE_REPETE_PRAZO,
+                    "O texto da seção «Prazo de validade» parece repetir o prazo. A regra "
+                    "declarada na seção já abre o texto no documento, e é ela que o GPS aplica: "
+                    "confira se o texto não diz outro prazo e, se repetir o mesmo, deixe só o "
+                    "complemento.",
+                    f"{_caminho_da_entidade('sections', secao, posicao)}/content",
+                )
+            ]
+    return []
 
 
 SECAO_UNIVERSAL_VAZIA = "section_universal_empty"
