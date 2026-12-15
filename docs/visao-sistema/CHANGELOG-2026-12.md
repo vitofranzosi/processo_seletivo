@@ -184,3 +184,19 @@ O `M` do provisionamento já diz **85** com as duas tabelas da 187: o próprio P
 - **Não decidido aqui:** a FR-8943, a confirmação jurídica e o número de prorrogações quando o Edital não o diz. A página as descreve como abertas.
 - **Não feito pela 187:** o sinal na Lista de Processos (FR-8943), o teste dos cem pares (SC-3105), a antecipação da recusa na conferência da Retificação, e o passo de conferência do registro do início com o recorte de cada definitiva.
 - **Não feito nesta atualização:** nenhuma tela foi percorrida (o percurso é o da `auditoria-de-ui.md` da spec, que não foi refeito), a suíte inteira não rodou, e a nota das Novidades do GPS não é desta atualização. A 186 (autenticação LDAP, #601), que está na `main` desde antes da base, continua sem descrição na página; os números de Maturidade a incluem.
+
+# Atualização de 15/12/2026 da Visão do Sistema: o merge da 187
+
+A spec 187 foi mergeada em 15/12/2026 pelo #604 (`main` em `55d2e9de`), com a ampliação às superfícies de gestão e as correções das duas revisões de código, depois do CI verde nas três fatias. A descrição da página entrou no mesmo PR; esta atualização só registra o merge.
+
+## O que mudou na documentação
+
+- **Onde a página dizia "PR #604" ou "branch da 187"** como estado atual, passou a dizer a `main` em `55d2e9de`: a linha do topo, a abertura da seção *Validade do processo seletivo*, a linha do catálogo, os gatilhos recontados da auditoria, a frase de base da *Maturidade*, a linha de 15/12 do histórico das revisões e a nota de método de *Sobre esta documentação*.
+- **As notas de método** que descrevem o que foi lido em `bff5864a` e em `43517e00` continuam como estão: são o registro de quando a descrição foi feita.
+- **A linha de 15/12 do histórico** passou a nomear a ampliação e a dizer que as pendências que ficaram são só institucionais: a confirmação jurídica e a D-007 da 187.
+
+## Como foi conferido
+
+- **Os números da *Maturidade* não mudaram.** O primeiro pai do merge é `29278f4c`, a base da branch, e a `main` não tinha nada além dela; os números contados em `43517e00` valem para `55d2e9de`.
+- **O guardião da documentação** (`tests/interface/test_documentacao_do_sistema.py`) passou.
+
