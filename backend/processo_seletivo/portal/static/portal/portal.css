@@ -727,6 +727,9 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
   width:100%;max-width:32rem}
 .principal:hover{background:var(--verde-escuro)}
 a.principal{display:inline-block;width:auto;text-align:center;text-decoration:none}
+/* O "Cancelar" da atualização do Requerimento é link, e não botão: cancelar não envia nada (189,
+   FR-9115). Com o desenho da ação secundária, sem o sublinhado de link de texto. */
+a.secundario{display:inline-block;text-align:center;text-decoration:none}
 /* A ação secundária de uma página clara (010). `button.sair` não servia: ela é branca sobre o
    verde do cabeçalho, e no corpo da página ficava branco sobre cinza — visível apenas para quem
    já sabia que estava lá. Contorno e texto verdes, com a mesma altura de alvo do botão

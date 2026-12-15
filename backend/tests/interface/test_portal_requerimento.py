@@ -203,7 +203,10 @@ class TestOPreenchimento:
             },
         )
 
-        corpo = resposta.content.decode()
+        # **Por redirecionamento, desde a 189** (FR-9104): o preenchimento já foi gravado, e a
+        # página relida o mostra; atualizar não pede reenvio de formulário.
+        assert resposta.status_code == 302
+        corpo = client.get(resposta["Location"]).content.decode()
         assert "aceitar a declaração" in corpo
         assert campos_declarados["nome_da_mae"] in corpo
         assert preencher.vigente_de(inscricao).status == nomes.RASCUNHO

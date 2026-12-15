@@ -1,9 +1,9 @@
 """Corrigir o que se declarou, sem apagar o que se declarou antes (029, `US5`, `SC-135`).
 
-**O sucessor nasce da mudança, e não do clique.** `atualizar` compara **antes** de gravar: conteúdo
-idêntico ao antecessor é recusado sem que linha nenhuma exista. A redação anterior criava a cópia ao
-abrir a conferência — bastava clicar e sair para o requerimento enviado sumir da tela da pessoa e do
-dossiê, escondido atrás de um rascunho que ninguém pediu (`FR-406`, `FR-410`).
+**O sucessor nasce da mudança e do aceite, e não do clique.** `enviar_atualizacao` compara
+**antes** de gravar: conteúdo idêntico ao antecessor é recusado sem que linha nenhuma exista. E,
+desde a `189`, o sucessor nasce **já enviado**, num ato só (FR-9117): a redação anterior o deixava
+em rascunho, e quem saía no meio voltava a ser "não enviado" (`FR-406`, `FR-410`).
 
 **A autorização é a porta, e é a regra inteira** (`R-6`). Sucessor só nasce sob chamada em aberto, e
 cita a convocação que o autorizou. Se essa porta afrouxar, o requerimento deixa de ser declaração
@@ -29,6 +29,8 @@ from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures.candidato import MARIA
 from tests.fixtures.convocacao import apurar, convocar, montar_cenario_da_convocacao
+from tests.fixtures.requerimento import como_antes_da_inscricao, sucessor_em_rascunho_legado
+from tests.fixtures.requerimento import enviar_atualizacao as atualizar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -143,7 +145,7 @@ class TestConferirNaoCriaLinha:
         antes = RequerimentoDeMatricula.objects.count()
 
         with pytest.raises(DomainError) as recusa:
-            preencher.atualizar(inscricao=enviado["pessoa"], dados=campos_declarados)
+            atualizar(enviado["pessoa"], campos_declarados)
 
         assert recusa.value.code == nomes.SUCESSOR_NAO_AUTORIZADO
         assert "Nada mudou" in recusa.value.detail
@@ -154,23 +156,24 @@ class TestConferirNaoCriaLinha:
 class TestComChamadaEmAberto:
     def test_o_sucessor_nasce_com_a_mudanca_e_o_resto_copiado(self, enviado, campos_declarados):
         """`FR-409`: o que mudou entra, e o que não mudou vem do antecessor — sem redigitar."""
-        sucessor = preencher.atualizar(
-            inscricao=enviado["pessoa"],
-            dados=com_mudanca(campos_declarados, bairro="Praia do Canto"),
+        sucessor = atualizar(
+            enviado["pessoa"],
+            com_mudanca(campos_declarados, bairro="Praia do Canto"),
         )
 
         assert sucessor.id != enviado["requerimento"].id
         assert sucessor.requerimento_anterior_id == enviado["requerimento"].id
-        assert sucessor.status == nomes.RASCUNHO
+        assert sucessor.status == nomes.ENVIADO, "o sucessor nasce enviado (189, FR-9117)"
+        assert sucessor.declaracao_hash and sucessor.versao_aceita_id
         assert sucessor.bairro == "Praia do Canto"
         assert sucessor.nome_da_mae == campos_declarados["nome_da_mae"], "o resto veio copiado"
         assert sucessor.rg == campos_declarados["rg"]
 
     def test_o_sucessor_cita_a_convocacao_que_o_autorizou(self, enviado, campos_declarados):
         """`FR-408`: sem a citação, a sucessão seria edição com outro nome."""
-        sucessor = preencher.atualizar(
-            inscricao=enviado["pessoa"],
-            dados=com_mudanca(campos_declarados, telefone_celular="(27) 98888-1111"),
+        sucessor = atualizar(
+            enviado["pessoa"],
+            com_mudanca(campos_declarados, telefone_celular="(27) 98888-1111"),
         )
 
         assert sucessor.convocacao_autorizadora_id == enviado["chamada"].id
@@ -182,11 +185,10 @@ class TestComChamadaEmAberto:
         """
         antes = RequerimentoDeMatricula.objects.filter(pk=enviado["requerimento"].pk).values().get()
 
-        preencher.atualizar(
-            inscricao=enviado["pessoa"],
-            dados=com_mudanca(campos_declarados, nome_da_mae="Outro Nome Completamente"),
+        atualizar(
+            enviado["pessoa"],
+            com_mudanca(campos_declarados, nome_da_mae="Outro Nome Completamente"),
         )
-        enviar(enviado["pessoa"])
 
         depois = (
             RequerimentoDeMatricula.objects.filter(pk=enviado["requerimento"].pk).values().get()
@@ -196,12 +198,13 @@ class TestComChamadaEmAberto:
 
     def test_o_vigente_passa_a_ser_o_sucessor(self, enviado, campos_declarados):
         """Vigência é derivada: vigente é quem ninguém sucedeu."""
-        preencher.atualizar(
-            inscricao=enviado["pessoa"],
-            dados=com_mudanca(campos_declarados, telefone_celular="(27) 98888-1111"),
+        atualizar(
+            enviado["pessoa"],
+            com_mudanca(campos_declarados, telefone_celular="(27) 98888-1111"),
         )
-        sucessor = enviar(enviado["pessoa"])
+        sucessor = exigencia.vigente_de(enviado["pessoa"])
 
+        assert sucessor.status == nomes.ENVIADO
         assert exigencia.vigente_de(enviado["pessoa"]).id == sucessor.id
         assert sucessor.telefone_celular == "(27) 98888-1111"
 
@@ -251,9 +254,7 @@ class TestASegundaCorrecao:
         """
         from django.db import IntegrityError, transaction
 
-        primeiro = preencher.atualizar(
-            inscricao=enviado["pessoa"], dados=com_mudanca(campos_declarados, bairro="Outro")
-        )
+        primeiro = atualizar(enviado["pessoa"], com_mudanca(campos_declarados, bairro="Outro"))
 
         with pytest.raises(IntegrityError), transaction.atomic():
             RequerimentoDeMatricula.objects.create(
@@ -271,14 +272,11 @@ class TestSucessorQueNaoCorrigeNada:
     def test_editar_o_sucessor_de_volta_ao_original_e_recusado_no_envio(
         self, enviado, campos_declarados
     ):
-        """A **segunda** camada: a comparação de `atualizar` impede a linha nascer sem mudança, e
-        esta impede que ela seja editada de volta ao que o antecessor dizia.
-
-        Um `POST` montado à mão faria isso; a tela nunca oferece.
+        """A **segunda** camada, que vale para o **legado** (189, FR-9122): o sucessor em rascunho
+        que a atualização em dois atos deixava não pode ser editado de volta ao que o antecessor
+        dizia e enviado como correção.
         """
-        preencher.atualizar(
-            inscricao=enviado["pessoa"], dados=com_mudanca(campos_declarados, bairro="Outro")
-        )
+        sucessor_em_rascunho_legado(enviado["requerimento"], enviado["chamada"], bairro="Outro")
         preencher.gravar(
             inscricao=enviado["pessoa"], dados=campos_declarados, expected_revision=None
         )
@@ -291,14 +289,12 @@ class TestSucessorQueNaoCorrigeNada:
 
     def test_uma_letra_diferente_ja_e_correcao(self, enviado, campos_declarados):
         """A comparação é exata, e não por semelhança: quem decide o que é correção é a pessoa."""
-        preencher.atualizar(
-            inscricao=enviado["pessoa"],
-            dados=com_mudanca(
-                campos_declarados, nome_da_mae=campos_declarados["nome_da_mae"] + "a"
-            ),
+        atualizar(
+            enviado["pessoa"],
+            com_mudanca(campos_declarados, nome_da_mae=campos_declarados["nome_da_mae"] + "a"),
         )
 
-        assert enviar(enviado["pessoa"]).status == nomes.ENVIADO
+        assert exigencia.vigente_de(enviado["pessoa"]).status == nomes.ENVIADO
 
 
 class TestATrilhaDaSucessao:
@@ -306,11 +302,11 @@ class TestATrilhaDaSucessao:
         """`FR-397`: a trilha distingue o envio original da correção, e nomeia o que ele sucede."""
         from processo_seletivo.auditoria.models import RegistroAuditoria
 
-        preencher.atualizar(
-            inscricao=enviado["pessoa"],
-            dados=com_mudanca(campos_declarados, bairro="Outro Bairro"),
+        atualizar(
+            enviado["pessoa"],
+            com_mudanca(campos_declarados, bairro="Outro Bairro"),
         )
-        sucessor = enviar(enviado["pessoa"])
+        sucessor = exigencia.vigente_de(enviado["pessoa"])
 
         registro = RegistroAuditoria.objects.get(operation=nomes.OPERACAO_SUCESSAO)
         assert str(registro.aggregate_id) == str(sucessor.id)
@@ -339,9 +335,7 @@ class TestOSuplenteCorrigeIgual:
         )
         declarar_e_enviar(suplente, campos_declarados)
 
-        sucessor = preencher.atualizar(
-            inscricao=suplente, dados=com_mudanca(campos_declarados, bairro="Praia da Costa")
-        )
+        sucessor = atualizar(suplente, com_mudanca(campos_declarados, bairro="Praia da Costa"))
 
         assert sucessor.requerimento_anterior_id is not None
         assert sucessor.convocacao_autorizadora_id is not None
@@ -396,7 +390,8 @@ class TestQuemDeclarouNaInscricao:
             publicar=publicar_declarando,
         )
         pessoa = inscricoes[0]
-        declarar_e_enviar(pessoa, campos_declarados)
+        with como_antes_da_inscricao():
+            declarar_e_enviar(pessoa, campos_declarados)
         chamada = praticar(edital, gestor, pessoa, idempotency_key="na-inscricao-chamada")
         return {"edital": edital, "pessoa": pessoa, "chamada": chamada}
 
@@ -413,9 +408,9 @@ class TestQuemDeclarouNaInscricao:
         assert apurado.chamada.id == declarou_na_inscricao["chamada"].id
 
     def test_a_correcao_funciona_pelo_mesmo_caminho(self, declarou_na_inscricao, campos_declarados):
-        sucessor = preencher.atualizar(
-            inscricao=declarou_na_inscricao["pessoa"],
-            dados=com_mudanca(campos_declarados, logradouro="Rua Nova, mudei de casa"),
+        sucessor = atualizar(
+            declarou_na_inscricao["pessoa"],
+            com_mudanca(campos_declarados, logradouro="Rua Nova, mudei de casa"),
         )
 
         assert sucessor.requerimento_anterior_id is not None

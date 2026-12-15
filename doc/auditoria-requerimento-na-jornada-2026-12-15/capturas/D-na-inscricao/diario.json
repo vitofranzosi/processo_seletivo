@@ -1,0 +1,83 @@
+[
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Requerimento de Matrícula enviado."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2705,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 1,
+    "rotulo": "duplo-clique",
+    "url": "http://localhost:55749/selecoes/inscricoes/7c594758-cbd1-4d0f-b29e-d38ee12304df/requerimento",
+    "cadeia": [
+      "ENVIADO"
+    ],
+    "captura": "D-na-inscricao/01-duplo-clique.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2639,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 2,
+    "rotulo": "atualizar-depois-do-duplo-clique",
+    "url": "http://localhost:55749/selecoes/inscricoes/7c594758-cbd1-4d0f-b29e-d38ee12304df/requerimento",
+    "captura": "D-na-inscricao/02-atualizar-depois-do-duplo-clique.png"
+  }
+]

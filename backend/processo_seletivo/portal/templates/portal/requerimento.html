@@ -1,7 +1,17 @@
 {% extends "portal/base.html" %}
 {% block titulo %}Requerimento de Matrícula{% endblock %}
 {% block conteudo %}
+{% comment %}
+**O Requerimento é tarefa de uma atividade, e a tela diz qual** (189, FR-9105, FR-9106). Na
+inscrição, a etapa em que a pessoa está — a 1, sem etapa nova — e o Edital e a vaga, como na *Sua
+inscrição*. E sempre o caminho de volta, que nunca grava nada: a auditoria achou a página sem saída
+nenhuma depois do envio, e a pessoa voltava pelo navegador.
+{% endcomment %}
+{% if destino.na_inscricao %}{% include "portal/_etapas.html" %}{% endif %}
+<p class="voltar"><a href="{{ destino.url }}">← {{ destino.voltar }}</a></p>
 <h1>Requerimento de Matrícula</h1>
+<p class="sub">{{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}<br>
+  <strong>{{ perfil.nome }}</strong></p>
 
 {% comment %}
 **A tela separa o que ja sabemos do que falta voce informar** (UX-053). Sem essa separacao, os
@@ -21,7 +31,13 @@ a tela em que se preenche.
 {% endcomment %}
 
 {% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if sucesso %}<p class="situacao aberto" role="status"><span aria-hidden="true">✓</span> {{ sucesso }}</p>{% endif %}
 {% if recusa %}<p class="recusa" role="alert" tabindex="-1">{{ recusa }}</p>{% endif %}
+{% comment %}
+**Requerimento enviado não é inscrição enviada** (189, UX-1144). Dito antes do formulário, a quem
+ainda vai preencher: a falsa conclusão que a auditoria achou começava por a página não dizer isso.
+{% endcomment %}
+{% if destino.na_inscricao and pode_escrever %}<p class="ajuda">Este requerimento faz parte da sua inscrição. Depois de enviá-lo, volte à inscrição para revisá-la e enviá-la: a inscrição ainda não foi enviada.</p>{% endif %}
 
 <section aria-labelledby="ja-sabemos">
   <h2 id="ja-sabemos">O que já sabemos</h2>
@@ -50,11 +66,7 @@ mesma frase nos dois casos faria quem ainda tem chance ler que nao tem.
 <section aria-labelledby="ainda-nao">
   <h2 id="ainda-nao">{{ titulo_do_estado }}</h2>
   <p class="aviso" role="status">{{ explicacao_do_estado }}</p>
-  {% if convocacao_vigente %}
-  <p><a href="{% url 'portal:convocacao' inscricao.id %}">Voltar à convocação</a></p>
-  {% else %}
-  <p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
-  {% endif %}
+  <p><a href="{{ destino.url }}">{{ destino.voltar }}</a></p>
 </section>
 
 {% elif enviado and not conferindo %}
@@ -105,8 +117,15 @@ enviada ja cumpre: o que a pessoa mandou nao some da vista dela.
     telefone, estado civil —, atualize agora. O que você enviou antes continua registrado.</p>
   <p><a href="?atualizando=1">Conferir e atualizar</a></p>
   {% endif %}
-  {% comment %}O caminho de volta, com convocação vigente (118, FR-3752; FR-406 da 029).{% endcomment %}
-  {% if convocacao_vigente %}<p><a href="{% url 'portal:convocacao' inscricao.id %}">Voltar à convocação</a></p>{% endif %}
+  {% comment %}
+  O caminho de volta, em todo estado (118, FR-3752; 189, FR-9107). Com a inscrição ainda em
+  rascunho, ele é a ação principal da tela: é o próximo passo para concluir a inscrição.
+  {% endcomment %}
+  {% if destino.na_inscricao %}
+  <div class="barra-de-acao"><a class="principal" href="{{ destino.url_do_cartao }}">{{ destino.voltar }}</a></div>
+  {% else %}
+  <p><a href="{{ destino.url }}">{{ destino.voltar }}</a></p>
+  {% endif %}
 </section>
 
 {% else %}
@@ -121,6 +140,10 @@ rolagem inteira de volta.
   Você pode guardar o que já preencheu e voltar depois.</p>
 {% endif %}
 
+{% if atualizacao_iniciada and anterior %}
+{% comment %}O legado da atualização em dois atos (189, FR-9122): o enviado continua registrado.{% endcomment %}
+<p><a href="{% url 'portal:requerimento-anterior' inscricao.id anterior %}">Ver o requerimento que você enviou antes</a> — ele continua registrado.</p>
+{% endif %}
 <form method="post" action="{% url 'portal:requerimento' inscricao.id %}" id="formulario-do-requerimento" novalidate>
   {% csrf_token %}
   <input type="hidden" id="versao-exibida" name="versao_exibida" value="{{ versao_exibida }}">
@@ -129,13 +152,15 @@ rolagem inteira de volta.
   gravado no meio — sem ela, duas abas da mesma pessoa se sobrescrevem em silencio.
   {% endcomment %}
   <input type="hidden" id="revisao-exibida" name="revisao" value="{{ revisao }}">
-  {% if conferindo %}<input type="hidden" id="atualizando" name="atualizando" value="1">{% endif %}
+  {% if conferindo %}<input type="hidden" id="atualizando" name="atualizando" value="1">
+  {% comment %}O enviado que esta conferência exibe: outro vigente no envio é conflito (189, FR-9119).{% endcomment %}
+  <input type="hidden" id="anterior-exibido" name="anterior_exibido" value="{{ requerimento.id }}">{% endif %}
   <input type="hidden" id="declaracao-exibida" name="declaracao_exibida" value="{{ declaracao }}">
 
   {% if conferindo %}
   <h2>Confira e atualize</h2>
-  <p class="sub">Estes são os dados que você enviou. Altere o que mudou e envie de novo — o
-    requerimento anterior continua registrado, e nada é criado se você não mudar nada.</p>
+  <p class="sub">Estes são os dados que você enviou. Altere o que mudou, aceite a declaração e envie
+    a atualização. Até você enviar, vale o que você enviou antes — e ele continua registrado depois.</p>
   {% else %}
   <h2>{{ titulo_do_estado }}</h2>
   {% comment %}O prazo, no formato único, ou a frase do prazo que não começou (118, FR-3753).{% endcomment %}
@@ -185,11 +210,12 @@ rolagem inteira de volta.
   {% endfor %}
 
   {% comment %}
-  **A declaracao nao aparece na conferencia**, e a razao e que ali nao se envia: salva-se a
-  alteracao, o sucessor nasce, e o aceite acontece na tela seguinte — sobre o texto vigente naquele
-  momento. Pedir o aceite aqui o colheria antes de existir o requerimento que ele acompanha.
+  **A declaracao aparece tambem na conferencia, desde a 189** (FR-9115). A atualizacao e um ato so:
+  o sucessor nasce enviado, com o aceite, ou nao nasce (decisao D-001). *Redacao anterior deste
+  comentario*: a declaracao ficava de fora porque ali "salva-se a alteracao, o sucessor nasce, e o
+  aceite acontece na tela seguinte" — e quem saia antes da tela seguinte deixava um rascunho no
+  lugar do enviado.
   {% endcomment %}
-  {% if not conferindo %}
   <fieldset class="grupo-de-campos">
     <legend>Declaração</legend>
     {% comment %}
@@ -199,19 +225,28 @@ rolagem inteira de volta.
     incoerente que ninguem notaria (FR-393).
     {% endcomment %}
     <p>{{ declaracao }}</p>
-    <div class="campo">
-      <label for="aceite">
-        <input type="checkbox" id="aceite" name="aceite" value="1"> Li e aceito a declaração acima.
-      </label>
-    </div>
+    {% comment %}
+    O aceite no padrao das declaracoes da revisao (189, FR-9113): a caixa com a largura dela, ao
+    lado do rotulo. Dentro de `.campo` ela herdava a largura dos campos de texto, e aparecia
+    centralizada, longe do que se aceita.
+    {% endcomment %}
+    <p class="papel">
+      <input type="checkbox" id="aceite" name="aceite" value="1">
+      <label for="aceite">Li e aceito a declaração acima.</label>
+    </p>
   </fieldset>
 
-  {% endif %}
-
   <div class="acoes">
-    {% if not conferindo %}<button type="submit" name="guardar" value="1" class="secundario">Guardar e continuar depois</button>{% endif %}
-    <button type="submit" name="enviar" value="1" class="principal">{% if conferindo %}Salvar a atualização{% else %}Enviar requerimento{% endif %}</button>
+    {% if conferindo %}
+    <a class="secundario" href="{% url 'portal:requerimento' inscricao.id %}">Cancelar</a>
+    <button type="submit" name="enviar" value="1" class="principal">Enviar atualização</button>
+    {% else %}
+    <button type="submit" name="guardar" value="1" class="secundario">{{ destino.guardar }}</button>
+    <button type="submit" name="enviar" value="1" class="principal">Enviar requerimento</button>
+    {% endif %}
   </div>
+  {% comment %}O que grava e o que não grava, junto das ações (189, FR-9114, decisão D-004).{% endcomment %}
+  <p class="ajuda">{% if conferindo %}Só <strong>Enviar atualização</strong> grava. Cancelar ou sair desta página não muda nada no que você enviou.{% else %}Só <strong>{{ destino.guardar }}</strong> e <strong>Enviar requerimento</strong> gravam o que está nesta página.{% endif %}</p>
 </form>
 {% load static %}<script src="{% static 'portal/cep.js' %}" defer></script>
 <script src="{% static 'portal/requerimento.js' %}" defer></script>

@@ -53,9 +53,16 @@ class Disponibilidade:
     # **O Processo Seletivo está em estado final** — o status dele, `ENCERRADO` ou `CANCELADO`, ou
     # `""` (FR-373 e FR-408 da `029`, revistas em 04/11/2026). No molde de `prazo_decorrido`: fecha
     # o preenchimento, o envio e o sucessor, e **não** é estado de leitura — a leitura e o rascunho
-    # ficam. Só o Requerimento *na convocação* a recebe; o *na inscrição* não muda (decisão
-    # pendente). O status, e não um booleano, porque a tela diz *encerrado* ou *cancelado*.
+    # ficam. O status, e não um booleano, porque a tela diz *encerrado* ou *cancelado*.
+    #
+    # **Desde a `189` ele vale também *na inscrição*** (FR-9125): a decisão que a FR-408 deixou
+    # pendente foi tomada — em estado final, somente leitura, em qualquer momento declarado.
     estado_final_do_processo: str = ""
+    # **A inscrição não pode mais ser enviada** (189, FR-9124). Só para o requerimento raiz *na
+    # inscrição*: ele é tarefa da inscrição, e a janela dele é a dela — a mesma pergunta que fecha o
+    # rascunho da inscrição, injetada como o prazo. O sucessor não a recebe: quem o autoriza é a
+    # convocação (FR-9126). Como o prazo, fecha a escrita e não a leitura.
+    inscricao_encerrada: bool = False
 
     @property
     def enviado(self) -> bool:
@@ -113,6 +120,7 @@ def apurar(
     requerimento=None,
     prazo_decorrido=False,
     estado_final_do_processo="",
+    inscricao_encerrada=False,
 ) -> Disponibilidade:
     """A política inteira: **se é exigível, se está disponível e se já foi enviado**.
 
@@ -124,9 +132,12 @@ def apurar(
     feature de convocação registra o beco que confundir as duas produziu.
 
     `estado_final_do_processo` é o status do Processo quando ele está encerrado ou cancelado, e
-    `""` nos demais — o domínio não sabe quais status são finais, quem chama sabe. Ele só pesa no
-    momento *na convocação* e com chamada em aberto: sem chamada já não há o que escrever, e o
-    *na inscrição* não mudou.
+    `""` nos demais — o domínio não sabe quais status são finais, quem chama sabe. *Na convocação*,
+    ele só pesa com chamada em aberto, porque sem chamada já não há o que escrever; *na inscrição*,
+    pesa sempre (189, FR-9125).
+
+    `inscricao_encerrada` diz que a inscrição já não pode ser enviada (189, FR-9124). Só o raiz *na
+    inscrição* a recebe; quem a calcula é a aplicação, pela pergunta que fecha o rascunho dela.
     """
     status = getattr(requerimento, "status", "") or ""
     momento = momento_declarado(conteudo)
@@ -141,13 +152,21 @@ def apurar(
         #
         # Descartá-la era o que fazia *conferir e atualizar* nunca aparecer justamente para quem
         # mais precisa dele, e o buraco não aparecia nos testes porque todos usavam o outro momento.
+        #
+        # **O sucessor em rascunho precisa da chamada também aqui** (189, FR-9122). Ele só existe
+        # como legado — a atualização passou a ser ato único —, e sem esta condição ele seria
+        # gravável e enviável por quem já não tem convocação nenhuma, porque o raiz *na inscrição*
+        # abre para todo mundo.
+        sucessor = getattr(requerimento, "requerimento_anterior_id", None) is not None
         return Disponibilidade(
             exigido=True,
             momento=momento,
-            disponivel=True,
+            disponivel=chamada_em_aberto is not None if sucessor else True,
             chamada=chamada_em_aberto,
             status_do_requerimento=status,
             prazo_decorrido=bool(prazo_decorrido and chamada_em_aberto is not None),
+            estado_final_do_processo=estado_final_do_processo or "",
+            inscricao_encerrada=bool(inscricao_encerrada and not sucessor),
         )
     return Disponibilidade(
         exigido=True,

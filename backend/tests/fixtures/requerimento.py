@@ -218,3 +218,61 @@ def _modalidades_do_perfil(edital, perfil_id):
         (item for item in conteudo.get("profiles") or [] if str(item["id"]) == str(perfil_id)), {}
     )
     return perfil.get("competitionModalities") or []
+
+
+def enviar_atualizacao(inscricao, dados, *, identidade=None, aceite=True):
+    """A atualização do enviado pelo comando de verdade, como a tela a manda (189, FR-9117).
+
+    O enviado exibido é o vigente: é o que a conferência mostra a quem a abre.
+    """
+    from processo_seletivo.requerimentos.application import exigencia, preencher
+    from tests.fixtures.candidato import MARIA
+
+    versao = preencher._conteudo(inscricao)
+    return preencher.enviar_atualizacao(
+        identidade=identidade or MARIA,
+        inscricao=inscricao,
+        dados=dados,
+        anterior_exibido_id=exigencia.vigente_de(inscricao).id,
+        versao_exibida_id=versao.id,
+        declaracao_exibida=preencher.declaracao_publicada(versao.content),
+        aceite=aceite,
+    )
+
+
+def sucessor_em_rascunho_legado(anterior, chamada, **ajustes):
+    """A cadeia `[enviado, rascunho]` que a atualização em dois atos deixava (189, FR-9122).
+
+    Montada direto no banco, como o comando antigo a montava: a aplicação não tem mais caminho que
+    a crie, e é exatamente isso que os testes do legado precisam ter de pé.
+    """
+    from processo_seletivo.requerimentos.application import preencher
+    from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
+
+    agora = timezone.now()
+    dados = {campo: getattr(anterior, campo) for campo in preencher.CAMPOS_DECLARADOS}
+    dados.update(ajustes)
+    return RequerimentoDeMatricula.objects.create(
+        inscricao=anterior.inscricao,
+        status=nomes.RASCUNHO,
+        disponibilizado_em=agora,
+        created_at=agora,
+        requerimento_anterior=anterior,
+        convocacao_autorizadora=chamada,
+        **dados,
+    )
+
+
+def como_antes_da_inscricao():
+    """Declarar o Requerimento *na inscrição* de uma Inscrição que a fixture já enviou.
+
+    `montar_cenario_da_convocacao` envia as inscrições direto no banco, sem passar pelo Requerimento
+    que o momento *na inscrição* exige. Desde a `189` a escrita dele fecha com a inscrição
+    (FR-9124), e declarar depois seria recusado — com razão: na jornada real ele é enviado antes.
+    Este contexto devolve aos testes o estado que a jornada produz, sem afrouxar a regra.
+    """
+    from unittest import mock
+
+    from processo_seletivo.requerimentos.application import preencher
+
+    return mock.patch.object(preencher, "_inscricao_recebe_envio", return_value=True)

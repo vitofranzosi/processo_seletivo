@@ -1,0 +1,35 @@
+{
+  "preenchido": "Maria da Silva",
+  "respostas": [
+    {
+      "metodo": "GET",
+      "status": 200,
+      "url": "cbd1-4d0f-b29e-d38ee12304df/requerimento",
+      "destino": ""
+    },
+    {
+      "metodo": "GET",
+      "status": 200,
+      "url": "host:55749/static/portal/requerimento.js",
+      "destino": ""
+    },
+    {
+      "metodo": "POST",
+      "status": 200,
+      "url": "ocalhost:55749/selecoes/requerimento/cep",
+      "destino": ""
+    },
+    {
+      "metodo": "POST",
+      "status": 302,
+      "url": "cbd1-4d0f-b29e-d38ee12304df/requerimento",
+      "destino": "/selecoes/inscricoes/7c594758-cbd1-4d0f-b29e-d38ee12304df/requerimento"
+    },
+    {
+      "metodo": "GET",
+      "status": 200,
+      "url": "cbd1-4d0f-b29e-d38ee12304df/requerimento",
+      "destino": ""
+    }
+  ]
+}

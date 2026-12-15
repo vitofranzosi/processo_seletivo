@@ -200,3 +200,24 @@ A spec 187 foi mergeada em 15/12/2026 pelo #604 (`main` em `55d2e9de`), com a am
 - **Os números da *Maturidade* não mudaram.** O primeiro pai do merge é `29278f4c`, a base da branch, e a `main` não tinha nada além dela; os números contados em `43517e00` valem para `55d2e9de`.
 - **O guardião da documentação** (`tests/interface/test_documentacao_do_sistema.py`) passou.
 
+# Atualização de 15/12/2026 da Visão do Sistema: o Requerimento de Matrícula dentro da jornada (189)
+
+A spec 189 está no PR #606, sobre a `main` em `55d2e9de` (com a 187 mergeada): o Requerimento de Matrícula passa a ser tarefa da atividade a que pertence. A Visão descrevia a tela como era antes — o envio que ficava na própria página, a atualização em rascunho e a decisão pendente do Processo em estado final no momento *na inscrição*. Esta atualização a descreve contra o código da branch e entra no mesmo PR.
+
+## O que mudou na documentação
+
+- **Subseção nova, *O Requerimento dentro da jornada*** (`#requerimento-na-jornada`), na seção *Requerimento de Matrícula*: uma tabela ato a ato (abrir, guardar, enviar, recusa, revisão, inscrição enviada) nos dois momentos; o destino que sai do estado; a atualização num ato só; a janela da atividade; o que mudou na tela; e um aviso de **Lacuna** para a atualização em rascunho anterior à 189, com o diagnóstico somente leitura e a Q-1.
+- **Frases que eram falsas e foram corrigidas:** *“Sempre, desde o rascunho”* (o *na inscrição* fecha com a inscrição); o *O que não pode*, que restringia o Processo em estado final ao momento *na convocação*; a lacuna *“O Requerimento pedido na inscrição não mudou”* em `#requerimento-processo-encerrado` e a frase *“A exceção que resta … decisão pendente”* nos estados do Processo — as duas viraram a decisão tomada; e o diagrama dos estados, que mostrava o sucessor nascendo em rascunho.
+- **Frases que passaram a citar a 189:** a linha do topo; o *O que o candidato pode fazer*; o versionamento; o passo 12 da jornada do candidato; a tabela de rotas do portal; a linha *Implementado* do catálogo, mais uma linha de *Lacuna* para o legado; a evidência técnica (`portal/requerimento_na_jornada.py` e o comando).
+- **Revisões, o método e o rodapé** citam esta atualização.
+
+## Como foi conferido
+
+- Leitura da `spec.md`, da `research.md` e da `validacao.md` da 189, da auditoria de origem e do código da branch. Os rótulos vêm dos *templates*; as frases, de `requerimentos/application/selectors.py` e `portal/views.py`.
+- As telas foram percorridas pela jornada permanente em navegador da feature, a 375, 768 e 1280 px, e não à mão.
+- `tests/interface/test_documentacao_do_sistema.py` rodou contra PostgreSQL.
+
+## Limites registrados
+
+- **Não decidido aqui:** a Q-1 (o legado com a escrita fechada). A página a descreve como lacuna.
+- **Não feito nesta atualização:** a Maturidade não foi recontada — a 189 não acrescenta migration, tabela append-only, gatilho nem rota; acrescenta dois arquivos Python de aplicação e cinco de teste.

@@ -1,0 +1,676 @@
+[
+  {
+    "titulo": "Acompanhar — Cefor/Ifes",
+    "h1": [
+      "Acompanhar"
+    ],
+    "h2": [
+      "Sua situação",
+      "Convocação",
+      "Sua participação",
+      "Cronograma do processo"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Minhas inscrições",
+        "href": "/selecoes/inscricoes/",
+        "y": 87
+      },
+      {
+        "texto": "Ver o que falta na convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 476
+      },
+      {
+        "texto": "Ver convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 938
+      },
+      {
+        "texto": "Ver o que enviei",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/",
+        "y": 1258
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Ver o que falta na convocação"
+    ],
+    "altura": 1332,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 1,
+    "rotulo": "acompanhamento",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/acompanhamento",
+    "captura": "C-na-convocacao-C1/01-acompanhamento.png"
+  },
+  {
+    "titulo": "Você tem uma convocação! — Cefor/Ifes",
+    "h1": [
+      "Você tem uma convocação!"
+    ],
+    "h2": [
+      "Andamento",
+      "O que falta",
+      "Sobre esta convocação"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Ver o que preciso fazer",
+        "href": "#item-f0a9bbd4-9333-461e-b065-6aa3b0f0a085",
+        "y": 402
+      },
+      {
+        "texto": "Preencher o Requerimento de Matrícula",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+        "y": 1369
+      },
+      {
+        "texto": "Voltar ao acompanhamento",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/acompanhamento",
+        "y": 1866
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Remover a escolha: Certidão de nascimento ou casamento",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Certidão de nascimento ou casamento",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Histórico escolar do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Histórico escolar do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Certificado de conclusão do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Certificado de conclusão do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Comprovante de residência",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Comprovante de residência",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar documentos",
+        "y": 1429,
+        "principal": false
+      }
+    ],
+    "principais": [
+      "Ver o que preciso fazer"
+    ],
+    "altura": 1912,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 2,
+    "rotulo": "convocacao",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+    "captura": "C-na-convocacao-C1/02-convocacao.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Para enviar, ainda falta informar: a data de nascimento, o município de nascimento, a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, o órgão emissor do documento, a data de expedição do documento, o telefone celular, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2614,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2615,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2681,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 3,
+    "rotulo": "requerimento-aberto",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+    "captura": "C-na-convocacao-C1/03-requerimento-aberto.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Guardamos o que você preencheu. Você pode continuar depois.",
+      "Para enviar, ainda falta informar: a data de nascimento, a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, o órgão emissor do documento, a data de expedição do documento, o telefone celular, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2680,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2680,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2746,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 4,
+    "rotulo": "depois-de-guardar",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+    "captura": "C-na-convocacao-C1/04-depois-de-guardar.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Requerimento de Matrícula enviado. Veja na convocação se ainda falta algum documento."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      },
+      {
+        "texto": "Conferir e atualizar",
+        "href": "?atualizando=1",
+        "y": 2788
+      },
+      {
+        "texto": "Voltar à convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 2829
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2892,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 5,
+    "rotulo": "depois-de-enviar",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+    "captura": "C-na-convocacao-C1/05-depois-de-enviar.png"
+  },
+  {
+    "titulo": "Você tem uma convocação! — Cefor/Ifes",
+    "h1": [
+      "Você tem uma convocação!"
+    ],
+    "h2": [
+      "Andamento",
+      "O que falta",
+      "O que você já apresentou",
+      "Sobre esta convocação"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Ver o que preciso fazer",
+        "href": "#item-f0a9bbd4-9333-461e-b065-6aa3b0f0a085",
+        "y": 402
+      },
+      {
+        "texto": "Conferir o Requerimento de Matrícula enviado",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+        "y": 1513
+      },
+      {
+        "texto": "Voltar ao acompanhamento",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/acompanhamento",
+        "y": 1917
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Remover a escolha: Certidão de nascimento ou casamento",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Certidão de nascimento ou casamento",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Histórico escolar do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Histórico escolar do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Certificado de conclusão do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Certificado de conclusão do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Comprovante de residência",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Comprovante de residência",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar documentos",
+        "y": 1391,
+        "principal": false
+      }
+    ],
+    "principais": [
+      "Ver o que preciso fazer"
+    ],
+    "altura": 1963,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 6,
+    "rotulo": "convocacao-depois-do-envio",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+    "captura": "C-na-convocacao-C1/06-convocacao-depois-do-envio.png"
+  },
+  {
+    "titulo": "Acompanhar — Cefor/Ifes",
+    "h1": [
+      "Acompanhar"
+    ],
+    "h2": [
+      "Sua situação",
+      "Convocação",
+      "Sua participação",
+      "Cronograma do processo"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Minhas inscrições",
+        "href": "/selecoes/inscricoes/",
+        "y": 87
+      },
+      {
+        "texto": "Ver o que falta na convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 476
+      },
+      {
+        "texto": "Conferir o Requerimento de Matrícula enviado",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+        "y": 545
+      },
+      {
+        "texto": "Ver convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 971
+      },
+      {
+        "texto": "Ver o que enviei",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/",
+        "y": 1292
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Ver o que falta na convocação"
+    ],
+    "altura": 1366,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 7,
+    "rotulo": "acompanhamento-depois-do-envio",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/acompanhamento",
+    "captura": "C-na-convocacao-C1/07-acompanhamento-depois-do-envio.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Confira e atualize"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Salvar a atualização",
+        "y": 2303,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Salvar a atualização"
+    ],
+    "altura": 2369,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 8,
+    "rotulo": "conferir-e-atualizar",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento?atualizando=1",
+    "captura": "C-na-convocacao-C1/08-conferir-e-atualizar.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Requerimento atualizado. Agora confira e envie.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2508,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2508,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2574,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 9,
+    "rotulo": "depois-de-atualizar",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+    "vigente": "RASCUNHO",
+    "cadeia": [
+      "ENVIADO",
+      "RASCUNHO"
+    ],
+    "captura": "C-na-convocacao-C1/09-depois-de-atualizar.png"
+  },
+  {
+    "titulo": "Você tem uma convocação! — Cefor/Ifes",
+    "h1": [
+      "Você tem uma convocação!"
+    ],
+    "h2": [
+      "Andamento",
+      "O que falta",
+      "Sobre esta convocação"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Ver o que preciso fazer",
+        "href": "#item-f0a9bbd4-9333-461e-b065-6aa3b0f0a085",
+        "y": 402
+      },
+      {
+        "texto": "Preencher o Requerimento de Matrícula",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/requerimento",
+        "y": 1369
+      },
+      {
+        "texto": "Voltar ao acompanhamento",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/acompanhamento",
+        "y": 1866
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Remover a escolha: Certidão de nascimento ou casamento",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Certidão de nascimento ou casamento",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Histórico escolar do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Histórico escolar do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Certificado de conclusão do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Certificado de conclusão do ensino médio",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Remover a escolha: Comprovante de residência",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar: Comprovante de residência",
+        "y": 0,
+        "principal": false
+      },
+      {
+        "texto": "Enviar documentos",
+        "y": 1429,
+        "principal": false
+      }
+    ],
+    "principais": [
+      "Ver o que preciso fazer"
+    ],
+    "altura": 1912,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 10,
+    "rotulo": "convocacao-com-sucessor-em-rascunho",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+    "captura": "C-na-convocacao-C1/10-convocacao-com-sucessor-em-rascunho.png"
+  },
+  {
+    "titulo": "Acompanhar — Cefor/Ifes",
+    "h1": [
+      "Acompanhar"
+    ],
+    "h2": [
+      "Sua situação",
+      "Convocação",
+      "Sua participação",
+      "Cronograma do processo"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Minhas inscrições",
+        "href": "/selecoes/inscricoes/",
+        "y": 87
+      },
+      {
+        "texto": "Ver o que falta na convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 476
+      },
+      {
+        "texto": "Ver convocação",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/convocacao",
+        "y": 938
+      },
+      {
+        "texto": "Ver o que enviei",
+        "href": "/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/",
+        "y": 1258
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Ver o que falta na convocação"
+    ],
+    "altura": 1332,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 11,
+    "rotulo": "acompanhamento-com-sucessor-em-rascunho",
+    "url": "http://localhost:55749/selecoes/inscricoes/a607d7d6-e0f4-43d1-9902-d3d9547e8602/acompanhamento",
+    "captura": "C-na-convocacao-C1/11-acompanhamento-com-sucessor-em-rascunho.png"
+  }
+]

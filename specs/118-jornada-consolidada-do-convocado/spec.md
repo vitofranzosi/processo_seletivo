@@ -842,6 +842,9 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   - com a atualização admitida pela política (FR-410 da `029`): *"Enviado não é alterado. Se algo
     mudou, a atualização cria uma nova versão, e esta continua registrada."*;
   - com a atualização não admitida (prazo decorrido ou desfecho): *"Enviado não é alterado."*
+  **Acréscimo da `189` (2026-12-15).** O caminho de volta à convocação MUST estar também no
+  formulário do Requerimento, e *Guardar* MUST levar à convocação (FR-9111 da `189`). O envio continua
+  ficando no enviado, como esta requisição decidiu.
 - **FR-3753**: Com o Requerimento declarado *na convocação* e o preenchimento admitido pela política,
   a página dele MUST mostrar o prazo da FR-3747, ou, com o prazo não iniciado, a frase da FR-3749.
 - **FR-3754**: Aberto o endereço do Requerimento com o **prazo da chamada decorrido** e **nenhum**
