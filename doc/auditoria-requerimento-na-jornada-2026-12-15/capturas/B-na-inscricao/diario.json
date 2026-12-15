@@ -1,0 +1,831 @@
+[
+  {
+    "titulo": "Sua inscrição — Cefor/Ifes",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "h2": [
+      "Seus dados",
+      "Concorrência",
+      "Documentos necessários",
+      "Requerimento de Matrícula"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "2 de 2 documentos obrigatórios enviados.",
+      "Este Processo Seletivo pede o Requerimento de Matrícula no ato da inscrição. Você não consegue enviar a inscrição sem ele."
+    ],
+    "links": [
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 1161
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1322
+      },
+      {
+        "texto": "Preencher o requerimento",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+        "y": 1618
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar",
+        "y": 1251,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1349,
+        "principal": false
+      },
+      {
+        "texto": "Enviar",
+        "y": 1412,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1510,
+        "principal": false
+      },
+      {
+        "texto": "Revisar inscrição",
+        "y": 1724,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Preencher o requerimento",
+      "Revisar inscrição"
+    ],
+    "altura": 1822,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 1,
+    "rotulo": "inscricao-requerimento-pendente",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+    "captura": "B-na-inscricao/01-inscricao-requerimento-pendente.png"
+  },
+  {
+    "titulo": "Revisar e enviar — Cefor/Ifes",
+    "h1": [
+      "Revisar e enviar"
+    ],
+    "h2": [
+      "Oportunidade",
+      "Seus dados",
+      "Documentos",
+      "Declarações"
+    ],
+    "etapas": true,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 400
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 684
+      },
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 827
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 943
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 1010
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar inscrição",
+        "y": 1169,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar inscrição"
+    ],
+    "altura": 1279,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 2,
+    "rotulo": "revisao-sem-requerimento",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/revisao",
+    "captura": "B-na-inscricao/02-revisao-sem-requerimento.png"
+  },
+  {
+    "titulo": "Revisar e enviar — Cefor/Ifes",
+    "h1": [
+      "Revisar e enviar"
+    ],
+    "h2": [
+      "Oportunidade",
+      "Seus dados",
+      "Documentos",
+      "Declarações"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "Este Edital pede o Requerimento de Matrícula no ato da inscrição. Preencha e envie o requerimento antes de enviar a inscrição."
+    ],
+    "links": [
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 506
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 789
+      },
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 932
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1049
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 1116
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar inscrição",
+        "y": 1275,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar inscrição"
+    ],
+    "altura": 1385,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 3,
+    "rotulo": "revisao-recusada",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/revisao",
+    "captura": "B-na-inscricao/03-revisao-recusada.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Para enviar, ainda falta informar: o município de nascimento, a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, o órgão emissor do documento, a data de expedição do documento, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2552,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2552,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2618,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 4,
+    "rotulo": "requerimento-aberto",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/04-requerimento-aberto.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Guardamos o que você preencheu. Você pode continuar depois.",
+      "Para enviar, ainda falta informar: a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, o órgão emissor do documento, a data de expedição do documento, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2592,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2592,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2658,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 5,
+    "rotulo": "depois-de-guardar",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/05-depois-de-guardar.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Para enviar, é preciso aceitar a declaração de veracidade.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 264
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 293
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 322
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2408,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2408,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2474,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 6,
+    "rotulo": "enviar-sem-aceite",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/06-enviar-sem-aceite.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Requerimento de Matrícula enviado."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2705,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 7,
+    "rotulo": "depois-de-enviar",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/07-depois-de-enviar.png"
+  },
+  {
+    "titulo": "",
+    "h1": [],
+    "h2": [],
+    "etapas": false,
+    "mensagens": [],
+    "links": [],
+    "botoes": [],
+    "principais": [],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 8,
+    "rotulo": "voltar-1",
+    "url": "chrome-error://chromewebdata/",
+    "captura": "B-na-inscricao/08-voltar-1.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2639,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 9,
+    "rotulo": "voltar-1-depois-do-erro",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/09-voltar-1-depois-do-erro.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2639,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 10,
+    "rotulo": "voltar-2",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/10-voltar-2.png"
+  },
+  {
+    "titulo": "Sua inscrição — Cefor/Ifes",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "h2": [
+      "Seus dados",
+      "Concorrência",
+      "Documentos necessários",
+      "Requerimento de Matrícula"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "2 de 2 documentos obrigatórios enviados."
+    ],
+    "links": [
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 1161
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1322
+      },
+      {
+        "texto": "Conferir o que você enviou",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+        "y": 1521
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar",
+        "y": 1251,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1349,
+        "principal": false
+      },
+      {
+        "texto": "Enviar",
+        "y": 1412,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1510,
+        "principal": false
+      },
+      {
+        "texto": "Revisar inscrição",
+        "y": 1601,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Revisar inscrição"
+    ],
+    "altura": 1699,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 11,
+    "rotulo": "voltar-3",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+    "captura": "B-na-inscricao/11-voltar-3.png"
+  },
+  {
+    "titulo": "Minhas inscrições — Cefor/Ifes",
+    "h1": [
+      "Minhas inscrições"
+    ],
+    "h2": [],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Acesso à conta",
+        "href": "/selecoes/conta",
+        "y": 93
+      },
+      {
+        "texto": "Processo Seletivo 2026",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 163
+      },
+      {
+        "texto": "Continuar inscrição",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 307
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Continuar inscrição"
+    ],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 12,
+    "rotulo": "minhas-inscricoes",
+    "url": "http://localhost:55749/selecoes/inscricoes/",
+    "captura": "B-na-inscricao/12-minhas-inscricoes.png"
+  },
+  {
+    "titulo": "Sua inscrição — Cefor/Ifes",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "h2": [
+      "Seus dados",
+      "Concorrência",
+      "Documentos necessários",
+      "Requerimento de Matrícula"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "2 de 2 documentos obrigatórios enviados."
+    ],
+    "links": [
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 1161
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1322
+      },
+      {
+        "texto": "Conferir o que você enviou",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+        "y": 1521
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar",
+        "y": 1251,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1349,
+        "principal": false
+      },
+      {
+        "texto": "Enviar",
+        "y": 1412,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1510,
+        "principal": false
+      },
+      {
+        "texto": "Revisar inscrição",
+        "y": 1601,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Revisar inscrição"
+    ],
+    "altura": 1699,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 13,
+    "rotulo": "inscricao-requerimento-enviado",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+    "captura": "B-na-inscricao/13-inscricao-requerimento-enviado.png"
+  },
+  {
+    "titulo": "Revisar e enviar — Cefor/Ifes",
+    "h1": [
+      "Revisar e enviar"
+    ],
+    "h2": [
+      "Oportunidade",
+      "Seus dados",
+      "Documentos",
+      "Declarações"
+    ],
+    "etapas": true,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 400
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 684
+      },
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 827
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 943
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 1010
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar inscrição",
+        "y": 1169,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar inscrição"
+    ],
+    "altura": 1279,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 14,
+    "rotulo": "revisao-com-requerimento",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/revisao",
+    "captura": "B-na-inscricao/14-revisao-com-requerimento.png"
+  },
+  {
+    "titulo": "Comprovante INS-2026-3JMRU7M3 — Cefor/Ifes",
+    "h1": [
+      "Comprovante de inscrição"
+    ],
+    "h2": [
+      "Documentos apresentados"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "✓ Inscrição enviada"
+    ],
+    "links": [
+      {
+        "texto": "Baixar o comprovante em PDF",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/comprovante.pdf",
+        "y": 1322
+      },
+      {
+        "texto": "Voltar à seleção",
+        "href": "/selecoes/85ed7bd4-285c-418c-9706-f659a0299f4b/",
+        "y": 1533
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Baixar o comprovante em PDF"
+    ],
+    "altura": 1596,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 15,
+    "rotulo": "comprovante",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/comprovante",
+    "captura": "B-na-inscricao/15-comprovante.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2668,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 16,
+    "rotulo": "requerimento-apos-inscricao-enviada",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "captura": "B-na-inscricao/16-requerimento-apos-inscricao-enviada.png"
+  },
+  {
+    "titulo": "Acompanhar — Cefor/Ifes",
+    "h1": [
+      "Acompanhar"
+    ],
+    "h2": [
+      "Sua situação",
+      "Sua participação",
+      "Cronograma do processo"
+    ],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Minhas inscrições",
+        "href": "/selecoes/inscricoes/",
+        "y": 87
+      },
+      {
+        "texto": "Ver o que enviei",
+        "href": "/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+        "y": 732
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 17,
+    "rotulo": "acompanhamento",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/acompanhamento",
+    "captura": "B-na-inscricao/17-acompanhamento.png"
+  }
+]

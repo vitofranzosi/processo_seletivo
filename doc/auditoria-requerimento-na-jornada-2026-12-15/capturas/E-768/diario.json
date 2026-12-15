@@ -1,0 +1,180 @@
+[
+  {
+    "titulo": "Sua inscrição — Cefor/Ifes",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "h2": [
+      "Seus dados",
+      "Concorrência",
+      "Documentos necessários",
+      "Requerimento de Matrícula"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "2 de 2 documentos obrigatórios enviados.",
+      "Este Processo Seletivo pede o Requerimento de Matrícula no ato da inscrição. Você não consegue enviar a inscrição sem ele."
+    ],
+    "links": [
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/e69b252f-09ad-4299-9bf3-5bcec05f2651/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 1161
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/e69b252f-09ad-4299-9bf3-5bcec05f2651/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1322
+      },
+      {
+        "texto": "Preencher o requerimento",
+        "href": "/selecoes/inscricoes/e69b252f-09ad-4299-9bf3-5bcec05f2651/requerimento",
+        "y": 1618
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar",
+        "y": 1251,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1349,
+        "principal": false
+      },
+      {
+        "texto": "Enviar",
+        "y": 1412,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1510,
+        "principal": false
+      },
+      {
+        "texto": "Revisar inscrição",
+        "y": 1724,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Preencher o requerimento",
+      "Revisar inscrição"
+    ],
+    "altura": 1822,
+    "largura": 768,
+    "janela": 1024,
+    "passo": 1,
+    "rotulo": "inscricao",
+    "url": "http://localhost:56816/selecoes/inscricoes/e69b252f-09ad-4299-9bf3-5bcec05f2651/",
+    "captura": "E-768/01-inscricao.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Para enviar, ainda falta informar: o município de nascimento, a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, o órgão emissor do documento, a data de expedição do documento, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2890,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2890,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2956,
+    "largura": 768,
+    "janela": 1024,
+    "passo": 2,
+    "rotulo": "requerimento",
+    "url": "http://localhost:56816/selecoes/inscricoes/e69b252f-09ad-4299-9bf3-5bcec05f2651/requerimento",
+    "captura": "E-768/02-requerimento.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "Enviado"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Requerimento de Matrícula enviado."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 2705,
+    "largura": 768,
+    "janela": 1024,
+    "passo": 3,
+    "rotulo": "enviado",
+    "url": "http://localhost:56816/selecoes/inscricoes/e69b252f-09ad-4299-9bf3-5bcec05f2651/requerimento",
+    "caixa_do_aceite": {
+      "x": 28,
+      "y": 2811.375,
+      "width": 512,
+      "height": 13
+    },
+    "rotulo_do_aceite": {
+      "x": 24,
+      "y": 2806.375,
+      "width": 512,
+      "height": 51.1875
+    },
+    "captura": "E-768/03-enviado.png"
+  }
+]

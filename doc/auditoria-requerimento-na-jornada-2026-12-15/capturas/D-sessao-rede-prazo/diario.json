@@ -1,0 +1,241 @@
+[
+  {
+    "erro_ao_observar": "Page.evaluate: Execution context was destroyed, most likely because of a navigation",
+    "passo": 1,
+    "rotulo": "rede-caiu",
+    "url": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+    "captura": "D-sessao-rede-prazo/01-rede-caiu.png"
+  },
+  {
+    "titulo": "",
+    "h1": [],
+    "h2": [],
+    "etapas": false,
+    "mensagens": [],
+    "links": [],
+    "botoes": [],
+    "principais": [],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 2,
+    "rotulo": "rede-caiu-voltar",
+    "url": "about:blank",
+    "mae_no_campo": null,
+    "mae_gravada": "",
+    "captura": "D-sessao-rede-prazo/02-rede-caiu-voltar.png"
+  },
+  {
+    "titulo": "O formulário não pôde ser enviado — Cefor/Ifes",
+    "h1": [
+      "O formulário não pôde ser enviado"
+    ],
+    "h2": [],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Abrir a página do formulário de novo",
+        "href": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+        "y": 263
+      },
+      {
+        "texto": "Voltar às seleções",
+        "href": "/selecoes/",
+        "y": 305
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 3,
+    "rotulo": "sessao-expirada",
+    "url": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+    "pai_gravado": "",
+    "captura": "D-sessao-rede-prazo/03-sessao-expirada.png"
+  },
+  {
+    "titulo": "Recurso não encontrado — Cefor/Ifes",
+    "h1": [
+      "Recurso não encontrado"
+    ],
+    "h2": [],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Voltar às seleções",
+        "href": "/selecoes/",
+        "y": 171
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 4,
+    "rotulo": "sessao-expirada-so-sessionid",
+    "url": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+    "pai_gravado": "",
+    "captura": "D-sessao-rede-prazo/04-sessao-expirada-so-sessionid.png"
+  },
+  {
+    "titulo": "Sua inscrição — Cefor/Ifes",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "h2": [
+      "Seus dados",
+      "Concorrência",
+      "Documentos necessários",
+      "Requerimento de Matrícula"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "O período de inscrições terminou em 25/12/2026 às 14h02. Esta inscrição não foi enviada e não pode mais ser. Ela continua disponível só para consulta.",
+      "2 de 2 documentos obrigatórios enviados.",
+      "Este Processo Seletivo pede o Requerimento de Matrícula no ato da inscrição. Você não consegue enviar a inscrição sem ele."
+    ],
+    "links": [
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 1198
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1315
+      },
+      {
+        "texto": "Preencher o requerimento",
+        "href": "/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+        "y": 1566
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Preencher o requerimento"
+    ],
+    "altura": 1688,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 5,
+    "rotulo": "inscricao-fora-do-periodo",
+    "url": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/",
+    "captura": "D-sessao-rede-prazo/05-inscricao-fora-do-periodo.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Para enviar, ainda falta informar: o município de nascimento, a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, o órgão emissor do documento, a data de expedição do documento, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 236
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 265
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 294
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2552,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2552,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2618,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 6,
+    "rotulo": "requerimento-fora-do-periodo",
+    "url": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+    "captura": "D-sessao-rede-prazo/06-requerimento-fora-do-periodo.png"
+  },
+  {
+    "titulo": "Requerimento de Matrícula — Cefor/Ifes",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "h2": [
+      "O que já sabemos",
+      "O que falta você informar"
+    ],
+    "etapas": false,
+    "mensagens": [
+      "Guardamos o que você preencheu. Você pode continuar depois.",
+      "Para enviar, ainda falta informar: o município de nascimento, a UF de nascimento, a nacionalidade, o sexo, a cor ou raça, o estado civil, o número do documento de identidade, a data de expedição do documento, a faixa de renda familiar, o CEP, o logradouro, o município, a UF. Você pode guardar o que já preencheu e voltar depois.",
+      "Preenchemos município e UF."
+    ],
+    "links": [
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 302
+      },
+      {
+        "texto": "corrigir em Seus dados",
+        "href": "/selecoes/meus-dados",
+        "y": 331
+      },
+      {
+        "texto": "corrigir em Sua conta",
+        "href": "/selecoes/conta",
+        "y": 359
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Guardar e continuar depois",
+        "y": 2592,
+        "principal": false
+      },
+      {
+        "texto": "Enviar requerimento",
+        "y": 2592,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar requerimento"
+    ],
+    "altura": 2658,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 7,
+    "rotulo": "guardar-fora-do-periodo",
+    "url": "http://localhost:55749/selecoes/inscricoes/2a414c2c-96f5-422b-b175-eaeb69f5c9ee/requerimento",
+    "orgao_gravado": "SSP-ES",
+    "captura": "D-sessao-rede-prazo/07-guardar-fora-do-periodo.png"
+  }
+]

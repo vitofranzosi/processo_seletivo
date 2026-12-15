@@ -1,0 +1,68 @@
+{
+  "currentIndex": 8,
+  "entries": [
+    {
+      "id": 2,
+      "url": "about:blank",
+      "userTypedURL": "about:blank",
+      "title": "",
+      "transitionType": "typed"
+    },
+    {
+      "id": 4,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+      "title": "Sua inscrição — Cefor/Ifes",
+      "transitionType": "typed"
+    },
+    {
+      "id": 6,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/revisao",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+      "title": "Revisar e enviar — Cefor/Ifes",
+      "transitionType": "form_submit"
+    },
+    {
+      "id": 8,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/revisao",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/revisao",
+      "title": "Revisar e enviar — Cefor/Ifes",
+      "transitionType": "form_submit"
+    },
+    {
+      "id": 10,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+      "title": "Sua inscrição — Cefor/Ifes",
+      "transitionType": "typed"
+    },
+    {
+      "id": 12,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "title": "Requerimento de Matrícula — Cefor/Ifes",
+      "transitionType": "link"
+    },
+    {
+      "id": 14,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "title": "Requerimento de Matrícula — Cefor/Ifes",
+      "transitionType": "form_submit"
+    },
+    {
+      "id": 16,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "title": "Requerimento de Matrícula — Cefor/Ifes",
+      "transitionType": "form_submit"
+    },
+    {
+      "id": 18,
+      "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "userTypedURL": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+      "title": "Requerimento de Matrícula — Cefor/Ifes",
+      "transitionType": "form_submit"
+    }
+  ]
+}
