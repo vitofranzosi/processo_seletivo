@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "requerimento-dentro-da-inscricao"
+data = 2026-12-15
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O candidato envia o Requerimento e volta direto para a inscrição"
+resumo = """
+Depois de enviar o Requerimento de Matrícula, o candidato volta à inscrição, que diz o que ainda
+falta. E quem atualiza o Requerimento já enviado não volta mais a aparecer como pendente na
+convocação nem na planilha da matrícula.
+"""
+exemplo = """
+No Edital 77/2026, Ana envia o Requerimento e vê, na própria inscrição: "Requerimento de Matrícula
+enviado. Agora revise e envie a sua inscrição para concluir", com o botão Revisar inscrição logo
+abaixo. Ninguém mais precisa voltar pelo navegador.
+"""
+documentacao = "requerimento-na-jornada"
+prs = [606]
+specs = ["189"]
+
+[[nota]]
 id = "validade-da-selecao"
 data = 2026-12-15
 categoria = "novidade"

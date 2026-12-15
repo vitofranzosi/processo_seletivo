@@ -40,7 +40,7 @@ escopo desta feature: nenhum comando anterior pedia as duas linhas, e ninguém s
 import hashlib
 import unicodedata
 
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.convocacao.application.selectors import chamada_em_aberto
@@ -162,7 +162,10 @@ def apurar(inscricao, conteudo=None, *, status_do_processo=None):
     momento = disponibilidade.momento_declarado(conteudo)
     vigente = vigente_de(inscricao)
     ja_enviado = vigente is not None and vigente.status == nomes.ENVIADO
-    precisa_da_chamada = momento == nomes.NA_CONVOCACAO or ja_enviado
+    # **O sucessor em rascunho também precisa da chamada** (189, FR-9122): é o legado da
+    # atualização em dois atos, e quem o autoriza é a convocação, em qualquer momento declarado.
+    sucessor = vigente is not None and vigente.requerimento_anterior_id is not None
+    precisa_da_chamada = momento == nomes.NA_CONVOCACAO or ja_enviado or sucessor
     chamada = chamada_em_aberto(inscricao) if precisa_da_chamada else None
     return disponibilidade.apurar(
         conteudo,
@@ -172,20 +175,51 @@ def apurar(inscricao, conteudo=None, *, status_do_processo=None):
         estado_final_do_processo=_estado_final_do_processo(
             inscricao, momento, chamada, status_do_processo
         ),
+        inscricao_encerrada=(
+            momento == nomes.NA_INSCRICAO
+            and not ja_enviado
+            and not sucessor
+            and not _inscricao_recebe_envio(inscricao, conteudo)
+        ),
     )
+
+
+def _inscricao_recebe_envio(inscricao, conteudo):
+    """A inscrição ainda pode ser enviada? (189, FR-9124, decisão D-002 da pesquisa.)
+
+    **A mesma pergunta que fecha o rascunho da inscrição**, e não uma releitura do período:
+    `recebe_inscricoes` junta o estado do Edital e o período do conteúdo vigente, e por isso uma
+    Retificação que prorroga o período reabre as duas coisas juntas, sem passo próprio. Uma segunda
+    regra aqui divergiria da da inscrição na primeira Retificação.
+
+    **O estado é relido do banco**, e não do objeto que a view carregou: o Edital encerrado ou a
+    inscrição enviada entre a leitura da tela e o ato são exatamente o que esta pergunta existe
+    para ver.
+    """
+    from django.utils import timezone
+
+    from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    lido = Inscricao.objects.filter(pk=inscricao.pk).values_list("status", "edital__status").first()
+    if lido is None or lido[0] != Inscricao.Status.RASCUNHO:
+        return False
+    return recebe_inscricoes(status=lido[1], conteudo=conteudo, agora=timezone.now())
 
 
 def _estado_final_do_processo(inscricao, momento, chamada, status_do_processo):
     """O status do Processo quando ele é final e fecha o Requerimento; `""` nos demais casos.
 
-    **Só *na convocação***: a decisão de 04/11/2026 alcançou esse momento, e o sucessor do
-    Requerimento *na inscrição* ficou pendente. Fechá-lo aqui seria tomar a decisão que o usuário
-    deixou em aberto.
+    **Nos dois momentos, desde a `189`** (FR-9125). A decisão de 04/11/2026 alcançou só *na
+    convocação* e deixou pendente o *na inscrição*; o usuário a tomou em 15/12/2026: em estado
+    final, somente leitura, em qualquer momento.
 
-    **E só com chamada**: sem ela, a política já não admite escrita, e ler o Processo seria
-    consulta paga para nada.
+    **Na convocação, só com chamada**: sem ela, a política já não admite escrita, e ler o Processo
+    seria consulta paga para nada.
     """
-    if momento != nomes.NA_CONVOCACAO or chamada is None:
+    if momento == nomes.NA_CONVOCACAO and chamada is None:
+        return ""
+    if momento not in nomes.MOMENTOS:
         return ""
     if status_do_processo is None:
         status_do_processo = inscricao.edital.processo.status
@@ -220,6 +254,10 @@ def _recusar_escrita_fechada(apurado):
     """
     if apurado.fechado_pelo_processo:
         raise recusa_do_processo_em_estado_final()
+    if apurado.inscricao_encerrada:
+        # **A recusa do rascunho da inscrição**, com o mesmo código e a mesma frase (189,
+        # FR-9124): é a mesma pergunta, e a pessoa leria duas respostas para o mesmo fato.
+        raise DomainError("registration_closed", "Esta seleção não está recebendo inscrições.", 409)
     _recusar_prazo_decorrido(apurado)
 
 
@@ -495,6 +533,45 @@ def declaracao_publicada(conteudo) -> str:
     return ((conteudo or {}).get("matriculationRequest") or {}).get("declarationText") or ""
 
 
+def _conferir_o_aceite(versao, versao_exibida_id, declaracao_exibida, aceite):
+    """A versão e o texto que a tela exibiu, e o aceite — e devolve o texto publicado.
+
+    Comum ao envio e ao envio da atualização (189, FR-9117): as duas portas aceitam a mesma
+    declaração, e duas conferências escritas em dois lugares divergiriam na primeira correção.
+    Conferida **sob a trava**, por quem chama.
+    """
+    conteudo = versao.content
+    if str(versao.id) != str(versao_exibida_id):
+        raise DomainError(
+            nomes.EDITAL_ATUALIZADO,
+            "O Edital foi retificado enquanto você preenchia. Releia a declaração e envie de novo.",
+            409,
+        )
+    # **O resumo sai do conteúdo publicado, e o texto recebido é apenas conferido.** A
+    # redação anterior resumia direto o que o `POST` mandava: com o identificador de versão
+    # certo — que é público — dava para gravar o resumo de qualquer texto, e a `SC-129`
+    # reconstituiria a declaração que o remetente escolheu, não a que o Edital publicou. Um
+    # resumo que o cliente escolhe não prova nada sobre o que ele leu.
+    #
+    # Conferir o texto recebido continua valendo: ele é a prova de que a tela exibiu o mesmo
+    # que está publicado agora. Divergência aqui é a mesma situação que a versão obsoleta — a
+    # pessoa leu outra coisa —, e a resposta é a mesma: releia e envie de novo.
+    publicada = declaracao_publicada(conteudo)
+    if resumo_da_declaracao(declaracao_exibida or "") != resumo_da_declaracao(publicada):
+        raise DomainError(
+            nomes.EDITAL_ATUALIZADO,
+            "O texto da declaração mudou enquanto você preenchia. Releia e envie de novo.",
+            409,
+        )
+    if not aceite:
+        raise DomainError(
+            nomes.DECLARACAO_NAO_ACEITA,
+            "Para enviar, é preciso aceitar a declaração de veracidade.",
+            422,
+        )
+    return publicada
+
+
 def enviar(
     *, identidade, inscricao, versao_exibida_id, declaracao_exibida, aceite, correlation_id=""
 ):
@@ -513,35 +590,7 @@ def enviar(
         versao = _conteudo(inscricao)
         conteudo = versao.content
         _exigir_disponibilidade(inscricao, conteudo, status_do_processo)
-        if str(versao.id) != str(versao_exibida_id):
-            raise DomainError(
-                nomes.EDITAL_ATUALIZADO,
-                "O Edital foi retificado enquanto você preenchia. Releia a declaração e envie de "
-                "novo.",
-                409,
-            )
-        # **O resumo sai do conteúdo publicado, e o texto recebido é apenas conferido.** A
-        # redação anterior resumia direto o que o `POST` mandava: com o identificador de versão
-        # certo — que é público — dava para gravar o resumo de qualquer texto, e a `SC-129`
-        # reconstituiria a declaração que o remetente escolheu, não a que o Edital publicou. Um
-        # resumo que o cliente escolhe não prova nada sobre o que ele leu.
-        #
-        # Conferir o texto recebido continua valendo: ele é a prova de que a tela exibiu o mesmo
-        # que está publicado agora. Divergência aqui é a mesma situação que a versão obsoleta — a
-        # pessoa leu outra coisa —, e a resposta é a mesma: releia e envie de novo.
-        publicada = declaracao_publicada(conteudo)
-        if resumo_da_declaracao(declaracao_exibida or "") != resumo_da_declaracao(publicada):
-            raise DomainError(
-                nomes.EDITAL_ATUALIZADO,
-                "O texto da declaração mudou enquanto você preenchia. Releia e envie de novo.",
-                409,
-            )
-        if not aceite:
-            raise DomainError(
-                nomes.DECLARACAO_NAO_ACEITA,
-                "Para enviar, é preciso aceitar a declaração de veracidade.",
-                422,
-            )
+        publicada = _conferir_o_aceite(versao, versao_exibida_id, declaracao_exibida, aceite)
         requerimento = _rascunho_para_escrita(inscricao, None)
         # **Sucessor que não corrige nada é recusado aqui, e não na tela** (`FR-410`). A cadeia de
         # sucessão é histórico de correções; um elo em que nada mudou faria quem audita ler
@@ -628,9 +677,11 @@ def autorizacao_para_atualizar(inscricao, conteudo=None, *, status_do_processo=N
     mudou"* só chegava no envio, tarde demais, com a linha já criada. Contrariava a `FR-406`, que
     manda o enviado continuar legível, e a `FR-410`, que proíbe sucessor sem mudança.
 
-    Quem decide se há sucessor é `atualizar`, e só depois de comparar.
+    Quem decide se há sucessor é `enviar_atualizacao`, e só depois de comparar e de colher o aceite
+    (189, FR-9117).
 
-    `status_do_processo` é o que `atualizar` leu sob a trava; a tela, que só pergunta, não o passa.
+    `status_do_processo` é o que `enviar_atualizacao` leu sob a trava; a tela, que só pergunta, não
+    o passa.
     """
     if conteudo is None:
         conteudo = _conteudo(inscricao).content
@@ -664,37 +715,43 @@ def autorizacao_para_atualizar(inscricao, conteudo=None, *, status_do_processo=N
     return vigente, apurado.chamada
 
 
-def atualizar(*, inscricao, dados, correlation_id=""):
-    """Cria o sucessor **se, e somente se, alguma coisa mudou** (`FR-409`, `FR-410`).
+def enviar_atualizacao(
+    *,
+    identidade,
+    inscricao,
+    dados,
+    anterior_exibido_id,
+    versao_exibida_id,
+    declaracao_exibida,
+    aceite,
+    correlation_id="",
+):
+    """A atualização do Requerimento enviado, **num ato só** (189, FR-9117, decisão D-001).
 
-    **A comparação vem antes da gravação**, e é essa ordem que faz a `FR-410` ser regra em vez de
-    intenção: *"MUST NOT criar sucessor quando nada mudar"*. Comparar depois deixaria a linha
-    criada, e a cadeia de sucessão passaria a registrar correções em que nada foi corrigido — quem
-    auditasse leria movimento onde não houve nenhum.
+    **O sucessor nasce enviado, ou não nasce.** A redação anterior (`atualizar`) criava o sucessor
+    em rascunho e deixava o aceite para a tela seguinte; como vigente é a folha da cadeia, quem
+    saía no meio voltava a ser "não enviado" na convocação, no dossiê e na exportação — e, vencido
+    o prazo, não saía mais desse estado. Aqui a autorização, a declaração, a mudança e a completude
+    são conferidas antes de qualquer linha existir, e a linha nasce com o aceite.
 
-    **O sucessor nasce já com o conteúdo novo**, e não com uma cópia a ser editada depois: é o que
-    dispensa a linha intermediária que não corrige nada. O antecessor fica intacto e legível
-    (`FR-409`) — corrigir não apaga, porque é sob aquela declaração que atos já praticados se
-    fundaram.
+    **O gatilho do enviado protege `UPDATE` e `DELETE`, e não `INSERT`**: a linha nasce enviada sem
+    tocar em linha protegida, e o antecessor fica intacto e legível (FR-409 da `029`).
 
-    **A autorização é a porta, e ela é a regra inteira** (`R-6`). Sucessor só nasce sob chamada em
-    aberto, e cita a convocação que o autorizou. Se essa porta afrouxar, o requerimento deixa de
-    ser declaração num instante determinado e vira campo editável com histórico.
+    **Duas abas** (FR-9119): a tela manda o enviado que exibiu, e outro vigente é conflito. Duas que
+    passem juntas por essa conferência esbarram na restrição de um sucessor por requerimento; a
+    violação, tomada num ponto de salvamento, vira a mesma recusa.
     """
-    conteudo = _conteudo(inscricao).content
     with command_context() as agora:
         status_do_processo = _travar(inscricao)
+        versao = _conteudo(inscricao)
+        conteudo = versao.content
         anterior, chamada = autorizacao_para_atualizar(
             inscricao, conteudo, status_do_processo=status_do_processo
         )
-        if chamada is None:
-            # Há rascunho em curso: gravar nele é o caminho, e não abrir outro.
-            return gravar(
-                inscricao=inscricao,
-                dados=dados,
-                expected_revision=None,
-                correlation_id=correlation_id,
-            )
+        if chamada is None or str(anterior.id) != str(anterior_exibido_id):
+            # Sem chamada aqui é o vigente em rascunho: uma atualização antiga, ou o raiz nunca
+            # enviado. Os dois casos são de quem está vendo outra coisa que não o vigente.
+            raise _conflito()
         sucessor = RequerimentoDeMatricula(
             inscricao=inscricao,
             status=nomes.RASCUNHO,
@@ -713,11 +770,44 @@ def atualizar(*, inscricao, dados, correlation_id=""):
             raise DomainError(
                 nomes.SUCESSOR_NAO_AUTORIZADO,
                 "Nada mudou em relação ao que você já havia enviado. Altere o que precisa "
-                "corrigir, ou volte — o requerimento anterior continua valendo.",
+                "corrigir, ou cancele — o requerimento enviado continua valendo.",
                 422,
             )
-        sucessor.save()
+        publicada = _conferir_o_aceite(versao, versao_exibida_id, declaracao_exibida, aceite)
+        faltando = faltando_para_enviar(sucessor)
+        if faltando:
+            raise DomainError(
+                "field_required",
+                "Para enviar, ainda falta informar: " + ", ".join(faltando) + ".",
+                422,
+            )
+        sucessor.status = nomes.ENVIADO
+        sucessor.enviado_em = agora
+        sucessor.versao_aceita = versao
+        sucessor.declaracao_hash = resumo_da_declaracao(publicada)
+        sucessor.declaracao_aceita_em = agora
+        try:
+            with transaction.atomic():
+                sucessor.save(force_insert=True)
+        except IntegrityError as violacao:
+            raise _conflito() from violacao
+        _registrar(
+            identidade=identidade,
+            inscricao=inscricao,
+            requerimento=sucessor,
+            agora=agora,
+            correlation_id=correlation_id,
+        )
         return sucessor
+
+
+def _conflito():
+    return DomainError(
+        "revision_conflict",
+        "O Requerimento de Matrícula foi atualizado em outra janela. Confira o que vale agora "
+        "antes de atualizar de novo.",
+        409,
+    )
 
 
 def _conteudo_declarado(requerimento):

@@ -243,7 +243,7 @@ migrations da `167`, da `168` e da `170` — não o migre, restaure a cópia com
 roteiro diz como regerar o dump).
 
 **Os documentos que o GPS compõe são PDF/A desde a `178`, e o veraPDF os confere só no CI.** O job
-`pdfa` grava um exemplar de cada um dos nove tipos (`tests/pdfa/exemplares.py`), roda o veraPDF uma vez
+`pdfa` grava um exemplar de cada um dos dez tipos (`tests/pdfa/exemplares.py`), roda o veraPDF uma vez
 sobre o lote e compara o relatório com o nível esperado (`scripts/conferir_o_verapdf.py`). Localmente,
 o módulo do lote **pula** sem `PDFA_EXEMPLARES=<pasta>` — **um pulado a mais em toda configuração**, como
 os dois do piloto da `172` —, e `tests/unit/publicacoes/test_conformidade_pdfa.py` confere os

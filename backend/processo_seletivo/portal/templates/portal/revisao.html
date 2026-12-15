@@ -125,6 +125,24 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
   <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
 </section>
 
+{% comment %}
+**O Requerimento entra na revisao, nos dois estados** (189, FR-9109). Pendente, ele e pendencia
+como um documento que falta, e a revisao nao oferece o envio: a auditoria viu a recusa chegar so no
+clique, sem caminho ate ele, e os dados do Edital digitados se perderem na ida. Enviado, ele aparece
+entre o que foi entregue.
+{% endcomment %}
+{% if requerimento_pendente or requerimento_enviado_na_revisao %}
+<section aria-labelledby="requerimento-revisao">
+  <h2 id="requerimento-revisao">Requerimento de Matrícula</h2>
+  {% if requerimento_pendente %}
+  <p class="recusa">Ainda não enviado.</p>
+  <p><a href="{% url 'portal:requerimento' inscricao.id %}">Preencher o requerimento</a></p>
+  {% else %}
+  <p><span aria-hidden="true">✓</span> Enviado. <a href="{% url 'portal:requerimento' inscricao.id %}">Conferir o que você enviou</a></p>
+  {% endif %}
+</section>
+{% endif %}
+
 {% if fechada %}
 {% comment %} Nem pendência, nem formulário de envio: com o prazo fechado, nenhum dos dois leva a
 lugar nenhum, e o aviso do alto já diz por quê. {% endcomment %}
@@ -141,6 +159,7 @@ aviso apenas a antecipa, como o do prazo encerrado. O rascunho não muda de esta
 {% elif pendencias %}
 <div class="erro" role="alert">
   <p>Falta enviar: {{ pendencias|join:", " }}.</p>
+  {% if requerimento_pendente %}<p><a href="{% url 'portal:requerimento' inscricao.id %}">Preencher o Requerimento de Matrícula</a></p>{% endif %}
 </div>
 {% elif retificado %}
 {% comment %}
