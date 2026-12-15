@@ -53,55 +53,55 @@ test-pg DB_NAME=ps_187`).
 
 **Independent Test**: com a regra e uma definitiva, registrar o início e ver o término.
 
-- [ ] T020 [US2] Modelos `InicioDaValidade` e `ProrrogacaoDaValidade` (`_AppendOnly`, constraints) em `processo_seletivo/divulgacao/models.py`, com a migration de tabelas e gatilhos em `processo_seletivo/divulgacao/migrations/`.
-- [ ] T021 [US2] As duas tabelas em `TABELAS_APPEND_ONLY`, em `processo_seletivo/seguranca/papeis.py`. Ajustar as contagens em `tests/migrations/test_migrations.py` e o `M` (85) no `AGENTS.md`.
-- [ ] T022 [US2] Selector `situacao_da_validade` e `publicacoes_definitivas_vigentes`, com a sugestão, em `processo_seletivo/divulgacao/application/validade.py`. Referência: T-011.
-- [ ] T023 [US2] Atos `registrar_inicio` e `corrigir_inicio` em `processo_seletivo/divulgacao/application/validade.py`. Referência: `contracts/atos.md`.
-- [ ] T024 [US2] Tela "Registrar início da validade" e "Corrigir": rota, view e template, em `processo_seletivo/interface/views.py`, `urls.py` e `templates/interface/inicio_da_validade.html`. Tela 3 de `contracts/tela.md`.
-- [ ] T025 [P] [US2] Testes de integração do início em `tests/integration/divulgacao/test_inicio_e_prorrogacao.py` (classe `TestOInicio`): recusas, sugestão, ato externo, correção, idempotência e append-only.
+- [X] T020 [US2] Modelos `InicioDaValidade` e `ProrrogacaoDaValidade` (`_AppendOnly`, constraints) em `processo_seletivo/divulgacao/models.py`, com a migration de tabelas e gatilhos em `processo_seletivo/divulgacao/migrations/`.
+- [X] T021 [US2] As duas tabelas em `TABELAS_APPEND_ONLY`, em `processo_seletivo/seguranca/papeis.py`. Ajustar as contagens em `tests/migrations/test_migrations.py` e o `M` (85) no `AGENTS.md`.
+- [X] T022 [US2] Selector `situacao_da_validade` e `publicacoes_definitivas_vigentes`, com a sugestão, em `processo_seletivo/divulgacao/application/validade.py`. Referência: T-011.
+- [X] T023 [US2] Atos `registrar_inicio` e `corrigir_inicio` em `processo_seletivo/divulgacao/application/validade.py`. Referência: `contracts/atos.md`.
+- [X] T024 [US2] Tela "Registrar início da validade" e "Corrigir": rota, view e template, em `processo_seletivo/interface/views.py`, `urls.py` e `templates/interface/inicio_da_validade.html`. Tela 3 de `contracts/tela.md`.
+- [X] T025 [P] [US2] Testes de integração do início em `tests/integration/divulgacao/test_inicio_e_prorrogacao.py` (classe `TestOInicio`): recusas, sugestão, ato externo, correção, idempotência e append-only.
 
 ## Phase 5: User Story 3 — recusar provimento fora da validade (P1) · incremento B
 
 **Independent Test**: depois do término, convocar e acrescentar são recusados, e o documento da convocada anterior é aceito.
 
-- [ ] T026 [US3] `exigir_validade_para_provimento` em `processo_seletivo/divulgacao/application/validade.py`, com o recorte com definitiva (D-004).
-- [ ] T027 [US3] A chamada em `processo_seletivo/convocacao/application/convocar.py`: em `convocar`, só para chamada nova, com o argumento `instante_do_provimento`; em `convocar_em_sequencia`, antes do laço. E o instante do ato externo em `processo_seletivo/convocacao/application/externa.py`.
-- [ ] T028 [US3] A chamada em `processo_seletivo/ocupacao/application/acrescimo.py` e em `processo_seletivo/ocupacao/application/acrescimo_do_perfil.py`.
-- [ ] T029 [US3] A recusa com caminho nas telas de convocação e de ocupação, em `processo_seletivo/interface/views.py`: o caminho para o registro do início, quando o código é `inicio_da_validade_nao_registrado`. UX-1103.
-- [ ] T030 [P] [US3] Testes em `tests/integration/convocacao/test_provimento_e_validade.py`. Recusados: titulares, suplente, acréscimo da 097, acréscimo da 184 e chamada externa. Aceitos: correção, documento, desfecho e não preenchida. O limite de 23h59min59s; o recorte com e sem definitiva; o Edital sem regra. SC-3102, SC-3103, SC-3108.
+- [X] T026 [US3] `exigir_validade_para_provimento` em `processo_seletivo/divulgacao/application/validade.py`, com o recorte com definitiva (D-004).
+- [X] T027 [US3] A chamada em `processo_seletivo/convocacao/application/convocar.py`: em `convocar`, só para chamada nova, com o argumento `instante_do_provimento`; em `convocar_em_sequencia`, antes do laço. E o instante do ato externo em `processo_seletivo/convocacao/application/externa.py`.
+- [X] T028 [US3] A chamada em `processo_seletivo/ocupacao/application/acrescimo.py` e em `processo_seletivo/ocupacao/application/acrescimo_do_perfil.py`.
+- [X] T029 [US3] A recusa com caminho nas telas de convocação e de ocupação, em `processo_seletivo/interface/views.py`: o caminho para o registro do início, quando o código é `inicio_da_validade_nao_registrado`. UX-1103.
+- [X] T030 [P] [US3] Testes em `tests/integration/convocacao/test_provimento_e_validade.py`. Recusados: titulares, suplente, acréscimo da 097, acréscimo da 184 e chamada externa. Aceitos: correção, documento, desfecho e não preenchida. O limite de 23h59min59s; o recorte com e sem definitiva; o Edital sem regra. SC-3102, SC-3103, SC-3108.
 
 ## Phase 6: User Story 4 — prorrogar (P1) · incremento B
 
 **Independent Test**: prorrogar uma vez, ver o término novo e o documento, e ver a segunda recusada.
 
-- [ ] T031 [US4] Documento da prorrogação (PDF/A, `METRICA_DO_EDITAL`) em `processo_seletivo/divulgacao/infrastructure/validade.py`.
-- [ ] T032 [US4] O ato `prorrogar` em `processo_seletivo/divulgacao/application/validade.py`. Referência: `contracts/atos.md`.
-- [ ] T033 [US4] A tela "Registrar prorrogação", com a conferência: rota, view e template em `processo_seletivo/interface/views.py`, `urls.py` e `templates/interface/prorrogacao_da_validade.html`. Tela 5.
-- [ ] T034 [US4] Portal: rota do documento, `_documentos_do_edital.html` e a condição da lista, em `processo_seletivo/portal/views.py`, `urls.py` e `templates/portal/_documentos_do_edital.html`.
-- [ ] T035 [P] [US4] Testes em `tests/integration/divulgacao/test_inicio_e_prorrogacao.py` (classe `TestAProrrogacao`): as três formas; esgotada; sem definição institucional; expirada; concorrência de 100 pares; idempotência; documento PDF/A determinístico. SC-3105.
+- [X] T031 [US4] Documento da prorrogação (PDF/A, `METRICA_DO_EDITAL`) em `processo_seletivo/divulgacao/infrastructure/validade.py`.
+- [X] T032 [US4] O ato `prorrogar` em `processo_seletivo/divulgacao/application/validade.py`. Referência: `contracts/atos.md`.
+- [X] T033 [US4] A tela "Registrar prorrogação", com a conferência: rota, view e template em `processo_seletivo/interface/views.py`, `urls.py` e `templates/interface/prorrogacao_da_validade.html`. Tela 5.
+- [X] T034 [US4] Portal: rota do documento, `_documentos_do_edital.html` e a condição da lista, em `processo_seletivo/portal/views.py`, `urls.py` e `templates/portal/_documentos_do_edital.html`.
+- [X] T035 [P] [US4] Testes em `tests/integration/divulgacao/test_inicio_e_prorrogacao.py` (classe `TestAProrrogacao`): as três formas; esgotada; sem definição institucional; expirada; concorrência de 100 pares; idempotência; documento PDF/A determinístico. SC-3105.
 
 ## Phase 7: User Story 5 — validade junto do estado (P2) · incremento B
 
 **Independent Test**: um Edital encerrado com validade vigente mostra as duas informações na gestão e no portal.
 
-- [ ] T036 [US5] O bloco "Validade do processo seletivo" na página do Edital, em `processo_seletivo/interface/centro_do_edital.py` e `templates/interface/centro_do_edital.html`, com a folha. Tela 4.
-- [ ] T037 [US5] A providência do Andamento (início pendente; expira em ≤ 60 dias) em `processo_seletivo/interface/andamento.py`, e o reflexo em "O que fazer agora" do Centro.
-- [ ] T038 [US5] A advertência por Edital com validade vigente na confirmação de "Encerrar Processo", em `processo_seletivo/interface/encerramento.py` e `templates/interface/processo_confirmar.html`.
-- [ ] T039 [US5] Portal: a linha da validade em `processo_seletivo/portal/views.py` e `templates/portal/_periodo.html`. Tela 8.
-- [ ] T040 [US5] A faixa da lista de Processos, em lote, só se couber no orçamento de consultas: `processo_seletivo/interface/trabalho.py` (T-012). Se não couber, registrar a pendência em `rastreabilidade.md`.
-- [ ] T041 [P] [US5] Testes de interface em `tests/interface/test_validade_na_operacao.py`: o bloco nas cinco condições; a providência; o encerramento do Processo; o portal encerrado e vigente; o expirado com atos. SC-3107.
+- [X] T036 [US5] O bloco "Validade do processo seletivo" na página do Edital, em `processo_seletivo/interface/centro_do_edital.py` e `templates/interface/centro_do_edital.html`, com a folha. Tela 4.
+- [X] T037 [US5] A providência do Andamento (início pendente; expira em ≤ 60 dias) em `processo_seletivo/interface/andamento.py`, e o reflexo em "O que fazer agora" do Centro.
+- [X] T038 [US5] A advertência por Edital com validade vigente na confirmação de "Encerrar Processo", em `processo_seletivo/interface/encerramento.py` e `templates/interface/processo_confirmar.html`.
+- [X] T039 [US5] Portal: a linha da validade em `processo_seletivo/portal/views.py` e `templates/portal/_periodo.html`. Tela 8.
+- [ ] T040 *(Não feita nesta entrega: a leitura em lote não coube; pendência registrada em `rastreabilidade.md`.)* [US5] A faixa da lista de Processos, em lote, só se couber no orçamento de consultas: `processo_seletivo/interface/trabalho.py` (T-012). Se não couber, registrar a pendência em `rastreabilidade.md`.
+- [X] T041 [P] [US5] Testes de interface em `tests/interface/test_validade_na_operacao.py`: o bloco nas cinco condições; a providência; o encerramento do Processo; o portal encerrado e vigente; o expirado com atos. SC-3107.
 
 ## Phase 8: User Story 6 — estruturar legados (P3) · incremento A
 
 **Independent Test**: acrescentar a regra por Retificação a um Edital publicado sem ela.
 
 - [X] T042 [US6] O nascimento de `validity` na raiz da tela da Retificação, em `processo_seletivo/interface/retificacao.py` (T-016).
-- [ ] T043 [US6] A conferência `_recusar_mudanca_da_validade` em `processo_seletivo/publicacoes/application/retificacoes.py`, com a antecipação em "Ver o que vai mudar" (`interface/views.py`). D-009.
-- [ ] T044 [P] [US6] Testes em `tests/integration/publicacoes/test_retificacao_da_validade.py`: a tabela da D-009; o nascimento em legado; os atos anteriores preservados.
+- [X] T043 [US6] A conferência `_recusar_mudanca_da_validade` em `processo_seletivo/publicacoes/application/retificacoes.py`, com a antecipação em "Ver o que vai mudar" (`interface/views.py`). D-009.
+- [X] T044 [P] [US6] Testes em `tests/integration/publicacoes/test_retificacao_da_validade.py`: a tabela da D-009; o nascimento em legado; os atos anteriores preservados.
 
 ## Phase 9: Polish
 
-- [ ] T045 `rastreabilidade.md`: cada FR e SC → teste ou tela.
+- [X] T045 `rastreabilidade.md`: cada FR e SC → teste ou tela.
 - [ ] T046 `make lint check` e `make test-pg DB_NAME=ps_187` com a suíte inteira, sem falha.
 - [ ] T047 O roteiro do `quickstart.md` pelo navegador, com a captura das telas 1, 3, 4, 5, 7 e 8.
 - [ ] T048 Auditoria de UI/UX das telas novas (vocabulário, 375 px, teclado, foco, contraste), com o relatório na pasta da spec.

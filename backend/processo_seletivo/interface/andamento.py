@@ -113,6 +113,8 @@ AGENDA = "agenda"
 FORMALIZACAO = "formalizacao"
 #: A publicação própria do resultado da Etapa (185, FR-8715): a preliminar e a definitiva.
 PUBLICAR_ETAPA = "publicar_etapa"
+#: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
+VALIDADE = "validade"
 
 #: O que a Etapa "sem efeito" diz no nível 1 (D-010). Não manda fazer nada.
 SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
@@ -2075,6 +2077,8 @@ class _Leitor:
         ]
         self._providencias_da_104(em_curso)
         formalizacao = self._providencias_da_formalizacao() if pedidos is None else None
+        if pedidos is None:
+            self._providencias_da_validade()
         return Andamento(
             perfis=perfis,
             providencias=self.providencias,
@@ -2995,6 +2999,66 @@ class _Leitor:
         # **A Retificação não entra aqui** (D-017): ela é trabalho sobre o documento, e o cartão já
         # a diz pelas frases da `104` (FR-2819, FR-2820), logo abaixo das providências. Repeti-la
         # aqui faria o mesmo trabalho aparecer duas vezes no mesmo cartão.
+
+    def _providencias_da_validade(self):
+        """O início da validade pendente, e o término a 60 dias ou menos (187, FR-8942, FR-8943).
+
+        **Só na leitura do Edital inteiro**, como a passagem ao setor: a leitura de um Perfil é a da
+        transição de um ato, e a validade é do Edital (D-001). Lê o conteúdo que o Andamento já tem,
+        e não a versão de novo — uma ou duas consultas por Edital, e nenhuma sem regra estruturada.
+
+        **Sem agendador**: o término próximo é lido agora, por quem abre a tela.
+        """
+        from processo_seletivo.divulgacao.application import validade
+        from processo_seletivo.divulgacao.domain import validade as conta
+        from processo_seletivo.interface.providencias import Providencia
+
+        if not isinstance((self.conteudo or {}).get("validity"), dict):
+            return
+        leitura = validade.situacao_pelo_conteudo(self.edital, self.conteudo, self.agora)
+        situacao = leitura.situacao
+        if leitura.cancelado:
+            return
+        sua = self.alcance.conduz
+        url = (
+            reverse("interface:validade-do-processo-seletivo", args=[self.edital.id]) if sua else ""
+        )
+        onde = "A validade do processo seletivo"
+        if situacao.condicao == conta.INICIO_PENDENTE:
+            self.providencias.append(
+                Providencia(
+                    natureza=VALIDADE,
+                    chave=(VALIDADE, "inicio"),
+                    onde=onde,
+                    lugar=onde,
+                    ato=(
+                        "Registrar início da validade: o resultado definitivo foi publicado, e "
+                        "convocar depende do registro"
+                    ),
+                    situacao=PENDENTE,
+                    responsavel=CONDUZ,
+                    sua=sua,
+                    url=url,
+                )
+            )
+        elif situacao.proxima_do_fim:
+            self.providencias.append(
+                Providencia(
+                    natureza=VALIDADE,
+                    chave=(VALIDADE, "termino"),
+                    onde=onde,
+                    lugar=onde,
+                    ato=(
+                        f"A validade termina em {situacao.termino:%d/%m/%Y}. Prorrogue, se o "
+                        "Edital permitir e for o caso"
+                    ),
+                    situacao=PENDENTE,
+                    responsavel=CONDUZ,
+                    sua=sua,
+                    url=url,
+                    ate=situacao.fim,
+                )
+            )
 
     def _providencias_da_formalizacao(self):
         """Uma providência por causa com pessoa apta pendente (153, FR-6108 a FR-6113).

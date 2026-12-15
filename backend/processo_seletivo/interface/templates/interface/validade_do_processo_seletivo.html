@@ -1,0 +1,114 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Validade do processo seletivo — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Validade do processo seletivo</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**A validade do processo seletivo** (187, `contracts/tela.md`, telas 3, 4 e 5): a situação, o que a
+fundamenta, e os dois atos — o registro do início e a prorrogação —, cada um com a conferência do que
+ele produz antes de confirmar (Princípio IV). O estado administrativo do Edital fica ao lado, e não no
+lugar: um Edital encerrado pode ter a reserva vigente (FR-8946).
+
+**O registro do início nunca se chama homologação** (UX-1104): o GPS reconhece um fato que já é
+público, e não pratica o ato de homologar o resultado.
+{% endcomment %}
+<h1>Validade do processo seletivo</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ edital.status|situacao }}. A validade não muda a situação administrativa do Edital: ela diz até quando o certame pode fazer convocação nova.</p>
+
+{% if feita_agora %}
+<p class="sucesso" role="status" tabindex="-1" autofocus>
+  {% if feita_agora.acao == "prorrogar" %}<strong>Prorrogação da validade nº {{ feita_agora.numero }} registrada e publicada.</strong> O término passou para {{ feita_agora.termino }}.
+  {% else %}<strong>Início da validade {% if feita_agora.acao == "corrigir" %}corrigido{% else %}registrado{% endif %}.</strong> A validade vai até {{ feita_agora.termino }}.{% endif %}
+</p>
+{% endif %}
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
+
+<section aria-labelledby="situacao-titulo">
+  <h2 id="situacao-titulo">Situação</h2>
+  {% if leitura.cancelado %}
+  <p class="aviso" role="status">O Edital foi cancelado: a validade não se aplica, e nenhum ato de validade é aceito.</p>
+  {% elif situacao.condicao == conta.NAO_ESTRUTURADA %}
+  <p>A validade deste Edital não está estruturada no GPS. Consulte o item «Prazo de validade» do Edital: o GPS não aplica prazo que o Edital não declarou de forma estruturada, e também não afirma que a validade seja ilimitada.</p>
+  {% else %}
+  <dl class="dados-da-inscricao">
+    <dt>Regra</dt><dd>{{ clausula }}</dd>
+    <dt>Situação</dt><dd>{% if situacao.condicao == conta.AGUARDANDO_RESULTADO %}Aguardando o resultado final: a contagem começa com a publicação dele.{% elif situacao.condicao == conta.INICIO_PENDENTE %}<strong>Início pendente.</strong> O resultado definitivo já foi publicado: registre o início da validade para continuar convocando.{% elif situacao.condicao == conta.VIGENTE %}Vigente{% if situacao.dias_restantes is not None %} · {% if situacao.dias_restantes == 0 %}termina hoje{% else %}{{ situacao.dias_restantes }} {{ situacao.dias_restantes|plural:"dia restante,dias restantes" }}{% endif %}{% endif %}{% else %}<strong>Expirada em {{ situacao.termino|date:"d/m/Y" }}.</strong> Nenhuma convocação nova pode ser feita; as convocações anteriores seguem o prazo de cada chamada.{% endif %}</dd>
+    {% if situacao.inicio %}
+    <dt>Início da validade</dt><dd>{{ situacao.inicio|date:"d/m/Y" }} · {% with registro=leitura.registro_do_inicio %}{% if registro.publicacao %}resultado definitivo publicado em {{ registro.publicacao.publicado_em|date:"d/m/Y" }}{% else %}{{ registro.ato_externo_identificacao }} ({{ registro.ato_externo_referencia }}){% endif %}{% endwith %}</dd>
+    <dt>Término da validade</dt><dd>{{ situacao.termino|date:"d/m/Y" }}</dd>
+    {% endif %}
+    <dt>Prorrogação</dt><dd>{{ rotulo_da_prorrogacao }}{% if situacao.inicio %} · {% if situacao.usadas %}{{ situacao.usadas }} {{ situacao.usadas|plural:"registrada,registradas" }}{% else %}nenhuma registrada{% endif %}{% endif %}</dd>
+    {% if situacao.limite_potencial %}<dt>Limite potencial</dt><dd>{{ situacao.limite_potencial|date:"d/m/Y" }}, se prorrogada</dd>{% endif %}
+  </dl>
+  {% if recusa_da_prorrogacao %}<p class="nota">{{ recusa_da_prorrogacao }}</p>{% endif %}
+  {% endif %}
+</section>
+
+{% if leitura.prorrogacoes %}
+<section aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Prorrogações publicadas</h2>
+  <ul>
+    {% for ato in leitura.prorrogacoes %}
+    <li><a href="{% url 'portal:prorrogacao-da-validade' ato.id %}">Prorrogação da validade nº {{ ato.numero }}</a>
+      <span class="nota">publicada em {{ ato.publicado_em|date:"d/m/Y" }} · de {{ ato.termino_anterior|date:"d/m/Y" }} para {{ ato.termino_novo|date:"d/m/Y" }} · {{ ato.signatario_cargo }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if pode_agir and situacao.condicao == conta.INICIO_PENDENTE or pode_agir and situacao.condicao == conta.VIGENTE and not situacao.usadas %}
+<section aria-labelledby="inicio-titulo">
+  <h2 id="inicio-titulo">{% if situacao.condicao == conta.VIGENTE %}Corrigir o início da validade{% else %}Registrar início da validade{% endif %}</h2>
+  <p class="ajuda">O início é a data do fato que o Edital nomeia — a publicação do resultado final, ou a da homologação dele —, e não a data deste registro. {% if sugerida %}Sugerimos o resultado definitivo mais recente, porque é ele que completa o resultado final; confira se é este o fato que o Edital nomeia.{% endif %}</p>
+  <form method="post" action="{{ destino }}">
+    {% csrf_token %}
+    <input type="hidden" name="acao" value="{% if situacao.condicao == conta.VIGENTE %}corrigir{% else %}inicio{% endif %}">
+    <input type="hidden" name="chave" value="{{ chave }}">
+    <fieldset class="opcoes">
+      <legend>Fundamento</legend>
+      {% for publicacao in definitivas %}
+      <p class="opcao"><input type="radio" id="publicacao-{{ forloop.counter }}" name="publicacao" value="{{ publicacao.id }}"{% if publicacao == sugerida %} checked{% endif %}>
+        <label for="publicacao-{{ forloop.counter }}">Resultado definitivo publicado em {{ publicacao.publicado_em|date:"d/m/Y" }}{% if publicacao == sugerida %} — sugerido{% endif %}</label></p>
+      {% endfor %}
+      <p class="opcao"><input type="radio" id="fundamento-publicacao" name="fundamento" value="PUBLICACAO" checked>
+        <label for="fundamento-publicacao">Usar o resultado escolhido acima</label></p>
+      <p class="opcao"><input type="radio" id="fundamento-externo" name="fundamento" value="ATO_EXTERNO">
+        <label for="fundamento-externo">Usar um ato institucional publicado fora do GPS</label></p>
+    </fieldset>
+    <p class="campo largo"><label for="ato_externo_identificacao">Identificação do ato externo</label>
+      <input type="text" id="ato_externo_identificacao" name="ato_externo_identificacao" value="{{ digitado.ato_externo_identificacao|default:'' }}" placeholder="por exemplo, Portaria 123/2027 — homologação do resultado"></p>
+    <p class="campo"><label for="ato_externo_data">Data do ato externo</label>
+      <input type="date" id="ato_externo_data" name="ato_externo_data" value="{{ digitado.ato_externo_data|default:'' }}"></p>
+    <p class="campo largo"><label for="ato_externo_referencia">Referência do documento</label>
+      <input type="text" id="ato_externo_referencia" name="ato_externo_referencia" value="{{ digitado.ato_externo_referencia|default:'' }}" placeholder="número do processo ou endereço de publicação"></p>
+    <p class="campo largo"><label for="motivo-inicio">Motivo{% if situacao.condicao == conta.VIGENTE %} <span class="obrigatorio" aria-hidden="true">*</span>{% endif %}</label>
+      <textarea id="motivo-inicio" name="motivo" rows="2"{% if situacao.condicao == conta.VIGENTE %} required aria-required="true"{% endif %}>{{ digitado.motivo|default:'' }}</textarea></p>
+    <p class="salvar"><button type="submit" class="botao">{% if situacao.condicao == conta.VIGENTE %}Corrigir o início da validade{% else %}Registrar início da validade{% endif %}</button></p>
+  </form>
+</section>
+{% endif %}
+
+{% if pode_prorrogar %}
+<section aria-labelledby="prorrogacao-titulo">
+  <h2 id="prorrogacao-titulo">Registrar prorrogação</h2>
+  <section aria-labelledby="efeito-titulo" class="consequencias irreversivel">
+    <h3 id="efeito-titulo">O que acontece ao prorrogar</h3>
+    <dl class="dados-da-inscricao">
+      <dt>Término vigente</dt><dd>{{ situacao.termino|date:"d/m/Y" }}</dd>
+      <dt>Regra que autoriza</dt><dd>{{ clausula }}</dd>
+      <dt>Novo término</dt><dd><strong>{{ novo_termino|date:"d/m/Y" }}</strong></dd>
+      <dt>Prorrogações</dt><dd>{{ situacao.usadas }} → {{ situacao.usadas|add:1 }}{% if regra.extension == "UNSPECIFIED_TIMES" %} · outra depois desta depende de definição institucional, porque o Edital não diz quantas vezes{% else %} · nenhuma restante depois desta{% endif %}</dd>
+    </dl>
+    <p><strong>Este ato é publicado entre os documentos do Edital e não se desfaz.</strong></p>
+  </section>
+  <form method="post" action="{{ destino }}">
+    {% csrf_token %}
+    <input type="hidden" name="acao" value="prorrogar">
+    <input type="hidden" name="chave" value="{{ chave }}">
+    {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="Nome, cargo e ato de nomeação ficam gravados no ato e impressos no documento." com_vazio=True %}
+    <p class="campo largo"><label for="motivo-prorrogacao">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <textarea id="motivo-prorrogacao" name="motivo" rows="2" required aria-required="true">{{ digitado.motivo|default:'' }}</textarea></p>
+    <p class="salvar"><button type="submit" class="botao perigoso"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Registrar prorrogação até {{ novo_termino|date:"d/m/Y" }}</button></p>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -331,6 +331,44 @@ def resumo_de(grupos):
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
+def _validade_vigente(edital, agora):
+    """A validade que ainda permitiria convocar, e que o encerramento corta (187, FR-8944).
+
+    Com a validade estruturada, a advertência da `130` deixa de dizer só que o GPS não sabe: ela diz
+    a data, e o que se perde. Expirada ou não estruturada, nada a dizer aqui.
+    """
+    from processo_seletivo.divulgacao.application import validade
+    from processo_seletivo.divulgacao.domain import validade as conta
+
+    regra = validade.regra_vigente(edital, agora)
+    if regra is None:
+        return []
+    situacao = validade.situacao_pelo_conteudo(edital, {"validity": regra}, agora).situacao
+    url = reverse("interface:validade-do-processo-seletivo", args=[edital.id])
+    if situacao.condicao == conta.VIGENTE:
+        return [
+            Item(
+                f"A validade do processo seletivo vai até {situacao.termino:%d/%m/%Y}. Encerrar o "
+                "Processo impede as convocações que ela ainda permitiria.",
+                url,
+                "Ver a validade",
+                tipo="validade_vigente",
+            )
+        ]
+    if situacao.condicao == conta.INICIO_PENDENTE:
+        return [
+            Item(
+                "O resultado definitivo foi publicado e o início da validade não foi registrado: o "
+                "GPS não sabe até quando a reserva vale. Encerrar o Processo impede as convocações "
+                "que ela ainda permitiria.",
+                url,
+                "Registrar início da validade",
+                tipo="validade_inicio_pendente",
+            )
+        ]
+    return []
+
+
 def do_processo(processo, ator, *, agora):
     """A advertência de "Encerrar Processo": por Edital final publicado, o que está em aberto (130).
 
@@ -354,6 +392,7 @@ def do_processo(processo, ator, *, agora):
             if situacao.tipo in TIPOS_NO_PROCESSO
         ]
         itens.extend(_providencias_da_099(edital, agora, ator))
+        itens.extend(_validade_vigente(edital, agora))
         if itens:
             grupos.append(GrupoDoEdital(edital, tuple(itens)))
     return AdvertenciaDoProcesso.de(grupos)

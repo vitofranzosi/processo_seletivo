@@ -52,6 +52,13 @@ Nada de conteúdo se perdeu na compressão: mudou quanto espaço ele ocupa antes
   no rótulo: dois links de aparência igual e comportamento diferente é o que faz alguém clicar
   esperando ler e receber um arquivo (FR-039, FR-039a).
   {% endcomment %}
+  {% comment %} As prorrogações da validade (187, FR-8932): atos publicados, com data e documento. {% endcomment %}
+  {% for ato in prorrogacoes_da_validade %}
+  <li class="documento-publicado">
+    <a href="{% url 'portal:prorrogacao-da-validade' ato.id %}" download>Prorrogação da validade nº {{ ato.numero }} — até {{ ato.termino_novo|date:"d/m/Y" }}
+      <span class="quando">{{ ato.publicado_em|date:"d/m/Y" }} (PDF, baixar)</span></a>
+  </li>
+  {% endfor %}
   {% for anexo in anexos %}
   <li class="documento-publicado anexo">
     <a href="{% url 'public-anexo' anexo.artefato_id %}" download>{{ anexo.rotulo }}

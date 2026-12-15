@@ -870,7 +870,10 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 8 com a 185**: a `divulgacao/0008` cria as duas tabelas append-only da
         # publicação do resultado da Etapa e os seus gatilhos. Só cria: nenhuma coluna em tabela
         # existente, nenhuma linha percorrida (FR-8709).
-        "divulgacao": 8,
+        # **Sobe para 9 com a 187**: a `divulgacao/0009` cria as duas tabelas append-only da
+        # validade do processo seletivo — o início e as prorrogações — e os gatilhos delas. Só cria
+        # (FR-8934).
+        "divulgacao": 9,
     }
     for app, quantas in esperadas.items():
         migrations = sorted((raiz / app / "migrations").glob("[0-9]*.py"))
@@ -1009,7 +1012,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 8 com a 185**: a `divulgacao/0008` cria as duas tabelas append-only da
         # publicação do resultado da Etapa e os seus gatilhos. Só cria: nenhuma coluna em tabela
         # existente, nenhuma linha percorrida (FR-8709).
-        "divulgacao": 8,
+        # **Sobe para 9 com a 187**: a `divulgacao/0009` cria as duas tabelas append-only da
+        # validade do processo seletivo — o início e as prorrogações — e os gatilhos delas. Só cria
+        # (FR-8934).
+        "divulgacao": 9,
         # **Sobe para 15 com a 021**: a `editais/0014` põe o método de sorteio no marco e a `0015`
         # o local do Evento. As duas são elaboração — quem declara é o Edital —, e nenhuma delas é
         # da supervisão.

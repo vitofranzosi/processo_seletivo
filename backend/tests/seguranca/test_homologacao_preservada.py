@@ -188,7 +188,9 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         "ocupacao_historiaexternaregistrada",
         "convocacao_registrodechamadaexterna",
     )
-    assert TABELAS_APPEND_ONLY[-29:] == (
+    # E a 187, o início e as prorrogações da validade do processo seletivo, depois das da 184.
+    da_187 = ("divulgacao_iniciodavalidade", "divulgacao_prorrogacaodavalidade")
+    assert TABELAS_APPEND_ONLY[-31:] == (
         novas
         + da_107
         + da_115
@@ -200,6 +202,7 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_170
         + da_167
         + da_184
+        + da_187
     )
-    assert len(TABELAS_APPEND_ONLY) == 83
-    assert len(set(TABELAS_APPEND_ONLY)) == 83
+    assert len(TABELAS_APPEND_ONLY) == 85
+    assert len(set(TABELAS_APPEND_ONLY)) == 85

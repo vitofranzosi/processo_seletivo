@@ -768,6 +768,15 @@ def selecao(request, edital_id, *, assistente=True):
         ato["natureza"] == "retificacao" for ato in contexto["atos"]
     )
     contexto["vigente_desde"] = versao.valid_from
+    # A validade do processo seletivo (187, FR-8945): uma linha perto do período, e os atos de
+    # prorrogação na lista de documentos. Depois de expirada, nada some.
+    from processo_seletivo.divulgacao.application import validade
+
+    leitura_da_validade = validade.situacao_pelo_conteudo(
+        versao.edital, versao.content, timezone.now()
+    )
+    contexto["linha_da_validade"] = validade.frase_publica(leitura_da_validade)
+    contexto["prorrogacoes_da_validade"] = list(reversed(leitura_da_validade.prorrogacoes))
     # **A volta, com a consulta preservada** (024, FR-144). Só os cinco parâmetros declarados
     # atravessam: repassar texto arbitrário de volta para dentro de um endereço é como se abre
     # redirecionamento, e aqui o critério é ainda mais estreito que o de `_destino_seguro` — o que
@@ -4827,3 +4836,19 @@ def _linhas_do_requerimento(requerimento):
         }
         for titulo, campos in rotulos_do_requerimento.GRUPOS
     ]
+
+
+@require_http_methods(["GET"])
+def prorrogacao_da_validade_em_pdf(request, ato_id):
+    """Os bytes gravados na prorrogação da validade, e nada recomposto (187, FR-8932)."""
+    from processo_seletivo.divulgacao.models import ProrrogacaoDaValidade
+
+    ato = ProrrogacaoDaValidade.objects.filter(pk=ato_id).first()
+    if ato is None:
+        raise Http404
+    resposta = HttpResponse(bytes(ato.documento), content_type="application/pdf")
+    resposta["ETag"] = f'"{ato.documento_hash}"'
+    resposta["Content-Disposition"] = (
+        f'attachment; filename="Prorrogacao-da-validade-{ato.numero}.pdf"'
+    )
+    return resposta

@@ -37,6 +37,7 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
   {% if assistente_encerrado %}<p class="aviso" role="status">O assistente desta seleção foi encerrado. As informações oficiais estão nesta página e no Edital.</p>{% endif %}
 
   {% include "portal/_periodo.html" with dias_restantes=dias_restantes %}
+  {% if linha_da_validade %}<p class="validade-da-selecao">{{ linha_da_validade }}</p>{% endif %}
 
   {% include "portal/_resumo_da_oferta.html" %}
 
@@ -545,7 +546,7 @@ documentos, que é a ordem das perguntas de quem decide.
   Anexo, o botão do Edital lá em cima já é a lista inteira, e uma seção chamada "documentos" com uma
   linha só ensinaria que há história onde não há (FR-133).
   {% endcomment %}
-  {% if houve_retificacao or anexos %}
+  {% if houve_retificacao or anexos or prorrogacoes_da_validade %}
   <section class="documentos-da-selecao" aria-labelledby="documentos-titulo">
     <h2 id="documentos-titulo">Edital e documentos</h2>
     {% include "portal/_documentos_do_edital.html" %}

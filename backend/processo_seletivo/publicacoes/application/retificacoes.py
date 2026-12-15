@@ -264,6 +264,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content):
     _recusar_video_sem_protocolo(base, content)
     _recusar_video_retirado_apos_recebido(edital, base, content)
     _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content)
+    _recusar_mudanca_da_validade(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
 
@@ -670,6 +671,59 @@ def _recusar_video_retirado_apos_recebido(edital, base, content):
                 "agora tiraria o meio de quem o usou.",
                 422,
             )
+
+
+def _recusar_mudanca_da_validade(edital, base, content):
+    """A Retificação da regra de validade, conforme o que já aconteceu (187, D-009, FR-8936 a 8940).
+
+    | Momento                     | Concede            | Encurta, retira ou muda o marco |
+    | sem início registrado       | aceita             | aceita                          |
+    | com início, vigente         | aceita, e alcança  | recusada                        |
+    | depois de uma prorrogação   | só na prorrogação  | recusada                        |
+    | expirada                    | recusada           | recusada                        |
+
+    **Recusar, e não "aceitar sem alcançar"**, como a janela recursal faria: a Retificação aceita
+    que não produz efeito deixaria o documento dizendo uma coisa e o sistema fazendo outra — a
+    contradição que a 187 existe para eliminar. Os atos anteriores nunca são revistos.
+
+    Fazer nascer a regra num Edital legado é "sem início registrado": não há início sem regra.
+    """
+    antes, depois = base.get("validity"), content.get("validity")
+    if antes == depois or not isinstance(antes, dict):
+        return
+    from django.utils import timezone
+
+    from processo_seletivo.divulgacao.application import validade
+    from processo_seletivo.divulgacao.domain import validade as conta
+    from processo_seletivo.editais.domain import validade as regra_da_validade
+
+    registro = validade.inicio_vigente(edital)
+    if registro is None:
+        return
+    usadas = validade.ProrrogacaoDaValidade.objects.filter(edital=edital).count()
+    termino = conta.termino(registro.data_do_inicio, antes, usadas)
+    if timezone.now() > conta.fim_do_dia(termino):
+        raise DomainError(
+            "validade_expirada",
+            f"A validade terminou em {termino:%d/%m/%Y}. A Retificação não reativa um certame "
+            "expirado.",
+            422,
+        )
+    if not regra_da_validade.concede(antes, depois):
+        raise DomainError(
+            "validade_ja_iniciada",
+            f"A validade começou a contar em {registro.data_do_inicio:%d/%m/%Y}. Depois do início, "
+            "a Retificação só pode ampliar o prazo ou a prorrogação; encurtar, retirar a "
+            "prorrogação ou mudar o marco alcançaria quem está no cadastro de reserva.",
+            422,
+        )
+    if usadas and antes.get("duration") != depois.get("duration"):
+        raise DomainError(
+            "validade_ja_prorrogada",
+            "A validade já foi prorrogada, e a prorrogação citou o prazo publicado. O prazo não se "
+            "retifica mais; a forma da prorrogação, sim.",
+            422,
+        )
 
 
 def _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content):
