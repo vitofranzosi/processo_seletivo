@@ -422,6 +422,12 @@ QUEM_CARREGA = {
         "importar_conferencia.html",
         "arquivo_de_configuracao.html",
     },
+    # A biblioteca de Modelos de Edital (188): a lista, o detalhe e o formulário da curadoria.
+    "interface/telas/modelos-de-edital.css": {
+        "modelos_de_edital.html",
+        "modelo_de_edital.html",
+        "modelo_de_edital_formulario.html",
+    },
 }
 
 

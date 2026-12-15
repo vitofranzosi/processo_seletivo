@@ -78,7 +78,38 @@ que responde *de qual configuração partimos* depois de a origem ser retificada
 **duas** datas porque uma Retificação rematerializa uma versão por fronteira temporal: só a data de
 vigência não distingue duas linhas diferentes.
 {% endcomment %}
-{% if origem_reaproveitada %}
+{% if origem_reaproveitada.modelo %}
+{% comment %}
+O Edital que partiu de um modelo da instituição (188, FR-9033 a FR-9036). Tudo vem do evento da
+aplicação, e nada do modelo de agora: renomear ou descontinuar o modelo depois não muda o que este
+Edital diz de si. Nenhum link para a gestão do Edital-base, que pode ser de outra unidade (FR-9034).
+{% endcomment %}
+{% with origem=origem_reaproveitada.modelo %}
+{% if modelo_aplicado %}<p class="sucesso" role="status">Configuração do modelo “{{ origem.nome }}” aplicada. Revise o que é da oferta de origem antes de submeter.</p>{% endif %}
+<div class="aviso" role="status">
+  <p><strong>Este Edital foi iniciado a partir do modelo “{{ origem.nome }}”</strong> — Edital
+    {{ origem.numero }}/{{ origem.ano }} da unidade {{ origem.unidade }}{% if origem.desde %}, versão de {{ origem.desde|date:"d/m/Y" }}{% endif %}.
+    São {{ origem.total|contagem:"informação,informações" }} da oferta de origem, que não valem para este Edital até alguém conferi-las.</p>
+  {% if origem.grupos_da_etapa %}
+  <p><strong>Nesta etapa:</strong></p>
+  {% include "interface/_itens_a_revisar.html" with grupos=origem.grupos_da_etapa edital=None %}
+  {% endif %}
+  {% if origem.demais_grupos %}
+  <details class="revisar-tudo">
+    <summary>{% if origem.grupos_da_etapa %}O que revisar nas outras etapas{% else %}Ver o que revisar{% endif %}</summary>
+    {% include "interface/_itens_a_revisar.html" with grupos=origem.demais_grupos edital=edital %}
+  </details>
+  {% endif %}
+  {% if editavel and origem.na_identificacao %}<p><a href="{% url 'interface:modelos-de-edital' %}?edital={{ edital.id }}">Escolher outro modelo</a> · <a href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></p>{% endif %}
+</div>
+{% endwith %}
+{% with n=origem_reaproveitada.metodos_sem_a_extracao %}{% if n %}
+<p class="aviso" role="status"><strong>A extração do sorteio não veio do modelo.</strong>
+  Declare, na etapa <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Classificação</a>,
+  o concurso e quando ele acontece — {% if n == 1 %}1 método do sorteio espera{% else %}{{ n }} métodos do sorteio esperam{% endif %}
+  a extração deste certame. Sem a extração, o Edital não é submetido.</p>
+{% endif %}{% endwith %}
+{% elif origem_reaproveitada %}
 <p class="aviso" role="status">
   {% if origem_reaproveitada.edital %}<strong>Este Edital foi iniciado a partir do Edital {{ origem_reaproveitada.edital.number }}/{{ origem_reaproveitada.edital.year }}</strong> — {{ origem_reaproveitada.versao_por_extenso }}.
   {% else %}<strong>Este Edital foi iniciado a partir de outro Edital.</strong>{% endif %}

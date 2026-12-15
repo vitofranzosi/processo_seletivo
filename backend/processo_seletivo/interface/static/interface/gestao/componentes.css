@@ -282,6 +282,13 @@ section h2{margin-bottom:.75rem}
 .painel-da-importacao[open]>summary{margin-bottom:.5rem}
 .grupo-da-importacao{margin:.5rem 0}
 .grupo-da-importacao>summary{cursor:pointer;font-weight:600}
+/* O que revisar do Edital que partiu de um modelo (188): no aviso da composição, em toda etapa, e
+   no detalhe do modelo. Aqui, e não na folha da biblioteca, porque a composição não a carrega. */
+.itens-a-revisar{margin:.25rem 0 .5rem;padding-left:1.25rem}
+.itens-a-revisar ul{margin:.15rem 0 .35rem;padding-left:1.1rem}
+.itens-a-revisar li{overflow-wrap:anywhere}
+.revisar-tudo>summary{cursor:pointer;font-weight:600}
+.revisar-tudo[open]>summary{margin-bottom:.35rem}
 .lista-da-importacao{margin:.4rem 0 0;padding-left:1.1rem;overflow-wrap:anywhere}
 .lista-da-importacao li{margin:.3rem 0}
 .lista-da-importacao .origem,.lista-de-decisoes .origem{font-size:.8125rem;color:var(--texto-fraco)}

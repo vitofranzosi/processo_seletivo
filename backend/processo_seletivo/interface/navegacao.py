@@ -38,6 +38,13 @@ def pode_gerir_modelos(ator):
     return ator.can("aviso:enviar")
 
 
+def pode_ver_modelos_de_edital(ator):
+    # A biblioteca institucional de Modelos de Edital (188, FR-9044): quem elabora, em qualquer
+    # unidade, e quem cura, no escopo institucional. **Não é `pode_gerir_modelos`**, que é dos
+    # modelos de aviso da unidade — os dois nomes se parecem, e as duas coisas não.
+    return ator.can("edital:elaborar") or ator.can("modelo:curar")
+
+
 def pode_ver_trilha_da_unidade(ator):
     # A trilha administrativa da unidade (108, `D-001`): a mesma permissão com que o Auditor lê a
     # trilha de todo Edital. No `SECOES`, e não no `SECOES_DE_ACESSO`: o Auditor do seletor a tem.
@@ -110,6 +117,16 @@ SECOES = (
         "Minhas atividades", "interface:minhas-etapas", TRABALHO, _toda_identidade, "i-prancheta"
     ),
     Secao("Visão Geral", "interface:visao-geral", TRABALHO, pode_ver_visao, "i-grafico"),
+    # A biblioteca de Modelos de Edital (188): no trabalho, porque é de onde se parte para compor,
+    # e ao lado da lista, que é onde o Edital vazio está. Ícone próprio, as duas folhas
+    # sobrepostas: cada seção tem o seu (`FR-1731`), e o documento já é do arquivo de configuração.
+    Secao(
+        "Modelos de Edital",
+        "interface:modelos-de-edital",
+        TRABALHO,
+        pode_ver_modelos_de_edital,
+        "i-modelos",
+    ),
     # Toda identidade, como a lista: a agenda só mostra cronograma publicado (101, `D-004`).
     Secao("Agenda", "interface:agenda", TRABALHO, _toda_identidade, "i-calendario"),
     # O setor que formaliza (117): no grupo do trabalho, porque é onde ele trabalha. Pelo papel,

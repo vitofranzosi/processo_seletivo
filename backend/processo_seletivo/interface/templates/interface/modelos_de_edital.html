@@ -1,0 +1,89 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Modelos de Edital{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/modelos-de-edital.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% if destino %}{% include "interface/_ate_o_edital_na_trilha.html" with edital=destino %} <a href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Compor</a> › {% endif %}<span aria-current="page">Modelos de Edital</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Modelos de Edital</h1>
+<p class="sub">Configurações de processos seletivos escolhidas pela instituição como exemplo. Cada
+  modelo é um Edital já publicado: use-o como ponto de partida e revise o que é da oferta de origem.</p>
+
+{% if salvo %}<p class="sucesso" role="status" tabindex="-1" autofocus>{{ salvo }}</p>{% endif %}
+
+{% if destino %}
+{% comment %}
+Vindo da composição, a página diz para onde o modelo vai (FR-9021). Sem isso, quem abre o detalhe
+não saberia que "Usar este modelo" grava neste Edital. Em tom de informação, e não de advertência:
+o âmbar é da gestão para o que pede cuidado, e aqui nada pede (revisão de UX do #605).
+{% endcomment %}
+<p class="destino-do-modelo">Escolhendo um modelo, ele será usado no <strong>Edital {{ destino.number }}/{{ destino.year }}</strong>. Antes de gravar, você vê o que vem e o que precisa revisar.</p>
+{% endif %}
+
+{% if pode_curar %}
+<p class="acoes-do-painel"><a class="botao" href="{% url 'interface:modelo-de-edital-disponibilizar' %}">Disponibilizar modelo</a></p>
+{% endif %}
+
+<nav aria-label="Categorias" class="categorias-de-modelos">
+  <ul>
+    {% for item in categorias %}
+    <li><a href="{{ item.endereco }}"{% if item.atual %} aria-current="true"{% endif %}>{{ item.rotulo }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<form method="get" class="filtros" role="search">
+  {% if destino %}<input type="hidden" name="edital" value="{{ destino.id }}">{% endif %}
+  {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+  <p class="campo">
+    <label for="busca">Procurar</label>
+    <input type="search" id="busca" name="busca" value="{{ busca }}" aria-describedby="ajuda-busca-modelos">
+    <span class="ajuda" id="ajuda-busca-modelos">Pelo nome, pela finalidade ou pelo que o modelo faz — "sorteio", "barema", "entrevista".</span>
+  </p>
+  <p class="acoes">
+    <button type="submit" class="botao">Procurar</button>
+    {% if filtrado %}<a class="acao" href="{% url 'interface:modelos-de-edital' %}{% if destino %}?edital={{ destino.id }}{% endif %}">Limpar</a>{% endif %}
+  </p>
+</form>
+
+{% if fichas %}
+<p class="contadores"><span><strong>{{ fichas|length }}</strong> {{ fichas|length|plural:"modelo,modelos" }}{% if filtrado %} {{ fichas|length|plural:"encontrado,encontrados" }}{% endif %}</span></p>
+<ul class="biblioteca-de-modelos">
+  {% for item in fichas %}{% with ficha=item.ficha %}
+  <li class="cartao cartao-de-modelo">
+    <h2><a href="{{ item.endereco }}">{{ ficha.modelo.nome }}</a></h2>
+    <ul class="etiquetas-do-modelo" aria-label="Características">
+      <li class="etiqueta-categoria">{{ ficha.modelo.get_categoria_display }}</li>
+      {% for caracteristica in ficha.caracteristicas|slice:":4" %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
+    </ul>
+    <p>{{ ficha.modelo.finalidade }}</p>
+    <p class="ajuda">{{ ficha.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ ficha.resumo.etapas|contagem:"Etapa,Etapas" }} · {{ ficha.resumo.eventos|contagem:"evento,eventos" }} · {{ ficha.resumo.documentos|contagem:"documento,documentos" }}</p>
+    <p class="origem-do-modelo">Base: Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.unidade_base }}, versão de {{ ficha.modelo.versao.valid_from|date:"d/m/Y" }}</p>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% else %}
+{% comment %}
+O vazio diz o que fazer em vez disso (UX-1125), e a razão muda conforme a pessoa procurou ou não.
+{% endcomment %}
+<div class="vazio">
+  {% if filtrado %}
+  <p>Nenhum modelo corresponde ao que você procurou.</p>
+  {% else %}
+  <p>A instituição ainda não disponibilizou modelos de Edital.</p>
+  {% endif %}
+  <p>Você pode compor do zero, partir de um Edital anterior da sua unidade ou partir de um arquivo de configuração — os três ficam na etapa Identificação de um Edital vazio.</p>
+  {% if destino %}<p><a class="acao" href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Voltar para a composição</a></p>{% endif %}
+</div>
+{% endif %}
+
+{% if pode_curar and fora %}
+<section aria-labelledby="fora-titulo" class="fora-da-biblioteca">
+  <h2 id="fora-titulo">Fora da biblioteca</h2>
+  <p class="ajuda">Só a curadoria vê estes modelos. Os Editais já criados com eles não mudam.</p>
+  <ul>
+    {% for ficha in fora %}
+    <li><a href="{% url 'interface:modelo-de-edital' ficha.modelo.id %}">{{ ficha.modelo.nome }}</a> — {{ ficha.motivo }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

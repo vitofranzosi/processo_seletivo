@@ -1,0 +1,123 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{{ modelo.nome }} — Modelos de Edital{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/modelos-de-edital.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{{ voltar }}">Modelos de Edital</a> › <span aria-current="page">{{ modelo.nome }}</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>{{ modelo.nome }}</h1>
+<ul class="etiquetas-do-modelo" aria-label="Características">
+  <li class="etiqueta-categoria">{{ modelo.get_categoria_display }}</li>
+  {% for caracteristica in ficha.caracteristicas %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
+</ul>
+
+{% comment %}
+A finalidade abre a página, como frase, e não num cartão (UX-1122): é a primeira pergunta de quem
+chega — "serve para o meu caso?" —, e o cartão ao lado de "O que vem" ficava meio vazio.
+{% endcomment %}
+<p class="finalidade-do-modelo"><strong>Quando usar:</strong> {{ modelo.finalidade }}</p>
+
+{% if salvo %}<p class="sucesso" role="status" tabindex="-1" autofocus>{{ salvo }}</p>{% endif %}
+{% if erro %}<p class="aviso" role="alert">{{ erro }}</p>{% endif %}
+{% if not ficha.oferecido %}<p class="aviso">Este modelo está fora da biblioteca: {{ ficha.motivo|lower }}.</p>{% endif %}
+
+{% comment %}
+A ação principal no topo quando há Edital de destino (UX-1122), com a aplicabilidade como estado
+(UX-1124). A aplicabilidade é a aplicação inteira desfeita: o que ela diz é o que o comando faria.
+{% endcomment %}
+{% if destino and ficha.oferecido %}
+<section aria-labelledby="usar-titulo" class="cartao usar-o-modelo">
+  <h2 id="usar-titulo">Usar no Edital {{ destino.number }}/{{ destino.year }}</h2>
+  {% if aplicabilidade.aplicavel %}
+  <p class="aplicabilidade s-aplicavel" role="status"><strong>Pode ser usado neste Edital.</strong></p>
+  {% if not vazio %}
+  <p class="aviso">Este Edital já tem conteúdo composto. Usar o modelo <strong>substitui</strong> o que está nele{% if descarte.perfis %}: {{ descarte.perfis|contagem:"Perfil,Perfis" }}{% endif %}{% if descarte.eventos %}, {{ descarte.eventos|contagem:"evento,eventos" }}{% endif %}{% if descarte.secoes %}, {{ descarte.secoes|contagem:"seção redigida,seções redigidas" }}{% endif %}. Você confirma antes de qualquer coisa ser trocada.</p>
+  {% endif %}
+  <form method="post" action="{% url 'interface:modelo-de-edital-aplicar' modelo.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="edital" value="{{ destino.id }}">
+    <input type="hidden" name="revisao" value="{{ destino.revision }}">
+    <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+    <p class="navegacao-etapa">
+      <a href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Voltar para a composição</a>
+      {% comment %}
+      O rótulo diz o que o clique faz (revisão de UX do #605): com o rascunho cheio, usar é
+      substituir, e o aviso logo acima já o disse — o botão não pode dizer outra coisa. A
+      confirmação continua, na página seguinte, com a lista inteira do que se perde.
+      {% endcomment %}
+      <button type="submit" class="botao{% if not vazio %} perigoso{% endif %}">{% if vazio %}Usar este modelo{% else %}Substituir pelo modelo…{% endif %}</button>
+    </p>
+  </form>
+  {% else %}
+  <p class="aplicabilidade s-inaplicavel" role="status"><strong>Não pode ser usado neste Edital.</strong> {{ aplicabilidade.motivo }}</p>
+  <p class="ajuda">A regra que recusa é a de hoje; o modelo foi disponibilizado antes dela. A curadoria pode atualizar a versão-base.</p>
+  {% endif %}
+</section>
+{% elif not destino and ficha.oferecido %}
+<p class="destino-do-modelo">Para usar este modelo, abra um Edital vazio em elaboração e escolha, na etapa Identificação, <strong>Partir de um modelo da instituição</strong>.</p>
+{% endif %}
+
+<div class="colunas">
+  <section aria-labelledby="vem-titulo" class="cartao">
+    <h2 id="vem-titulo">O que vem</h2>
+    {% comment %}
+    Lista, e não frase corrida, e só o que existe (revisão de UX do #605): "0 anexos" no meio da
+    frase era ruído, e a frase escondia a contagem que a pessoa procura.
+    {% endcomment %}
+    <ul class="o-que-vem">
+      {% if ficha.resumo.perfis %}<li>{{ ficha.resumo.perfis|contagem:"Perfil de vaga,Perfis de vaga" }}, com modalidades e quadro de vagas</li>{% endif %}
+      {% if ficha.resumo.eventos %}<li>{{ ficha.resumo.eventos|contagem:"evento do cronograma,eventos do cronograma" }}</li>{% endif %}
+      {% if ficha.resumo.etapas %}<li>{{ ficha.resumo.etapas|contagem:"Etapa de avaliação,Etapas de avaliação" }}</li>{% endif %}
+      {% if ficha.resumo.documentos %}<li>{{ ficha.resumo.documentos|contagem:"documento exigido,documentos exigidos" }}</li>{% endif %}
+      {% if ficha.resumo.secoes %}<li>{{ ficha.resumo.secoes|contagem:"seção redigida,seções redigidas" }}</li>{% endif %}
+      {% if ficha.resumo.anexos %}<li>{{ ficha.resumo.anexos|contagem:"anexo,anexos" }}</li>{% endif %}
+    </ul>
+    <p>A classificação, o desempate e o corte vêm como foram publicados.</p>
+    {% if ficha.sintese.etapas or ficha.sintese.classificacao %}
+    <h3>Como a seleção acontece</h3>
+    <ol class="sintese-das-etapas">
+      {% for etapa in ficha.sintese.etapas %}
+      <li>{{ etapa.nome }} <span class="ajuda-em-linha">— {{ etapa.forma }}{% if etapa.criterios %}, barema de {{ etapa.criterios|contagem:"critério,critérios" }}{% endif %}</span></li>
+      {% endfor %}
+    </ol>
+    {% if ficha.sintese.classificacao %}<p>Ao final, a classificação é {{ ficha.sintese.classificacao }}.</p>{% endif %}
+    {% endif %}
+  </section>
+  <section aria-labelledby="revisar-titulo" class="cartao">
+    <h2 id="revisar-titulo">O que você revisa</h2>
+    <p class="ajuda">Estas informações são da oferta de origem. Vêm prontas, mas não valem para o seu Edital até alguém conferi-las.</p>
+    {% include "interface/_itens_a_revisar.html" with grupos=ficha.grupos_a_revisar edital=None %}
+  </section>
+</div>
+
+<section aria-labelledby="nao-vem-titulo" class="cartao nao-vem">
+    <h2 id="nao-vem-titulo">O que não vem</h2>
+    <p>Número, ano, título e Processo Seletivo continuam os do seu Edital. Comissão, agenda das etapas, autoridade que assina, inscrições, resultados e recursos da oferta de origem não vêm. As fases do cronograma voltam a "planejado".</p>
+    {% if ficha.sorteia %}<p>O método do sorteio vem <strong>sem a extração</strong>: o concurso e a data são declarados para o seu certame, e a publicação os pede.</p>{% endif %}
+  </section>
+
+<section aria-labelledby="origem-titulo" class="origem-do-modelo">
+  <h2 id="origem-titulo">Origem</h2>
+  <p>Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.titulo_da_base }}, da unidade {{ ficha.unidade_base }}. Versão de {{ modelo.versao.valid_from|date:"d/m/Y" }}.
+    <a href="{% url 'public-document' modelo.versao.source_publication_id %}" target="_blank" rel="noopener">Ler o documento publicado <span class="oculto">que deu origem a esta versão, em nova aba</span></a></p>
+  <p class="ajuda">Disponibilizar um modelo não aprova o Edital que nasce dele: ele passa por submissão, homologação e publicação como qualquer outro.</p>
+</section>
+
+{% if pode_curar %}
+<section aria-labelledby="curadoria-titulo" class="cartao curadoria-do-modelo">
+  <h2 id="curadoria-titulo">Curadoria</h2>
+  <p class="ajuda">Usado em {{ aplicacoes|contagem:"Edital,Editais" }}. Nada do que se faz aqui muda os Editais já criados com o modelo.</p>
+  <p class="linha-de-acoes">
+    <a class="acao" href="{% url 'interface:modelo-de-edital-editar' modelo.id %}">Editar nome, finalidade e categoria</a>
+  </p>
+  {% if versao_nova %}
+  <form method="post" action="{% url 'interface:modelo-de-edital-atualizar' modelo.id %}">
+    {% csrf_token %}<input type="hidden" name="revisao" value="{{ modelo.revision }}">
+    <p>O Edital-base tem uma versão mais nova, de {{ versao_nova.valid_from|date:"d/m/Y" }}. <button type="submit" class="acao">Atualizar a versão-base</button></p>
+  </form>
+  {% endif %}
+  <form method="post" action="{% if modelo.situacao == 'DISPONIVEL' %}{% url 'interface:modelo-de-edital-descontinuar' modelo.id %}{% else %}{% url 'interface:modelo-de-edital-reativar' modelo.id %}{% endif %}">
+    {% csrf_token %}<input type="hidden" name="revisao" value="{{ modelo.revision }}">
+    <p><button type="submit" class="acao">{% if modelo.situacao == 'DISPONIVEL' %}Descontinuar o modelo{% else %}Reativar o modelo{% endif %}</button></p>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

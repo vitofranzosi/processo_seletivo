@@ -51,8 +51,15 @@ PAPEIS_INSTITUCIONAIS = {
     # **A habilitação do assistente veio com a 170, pelo mesmo caminho** (Q-2): a decisão de usar o
     # assistente custa GPU da instituição e expõe resposta não oficial, e não é de uma unidade só.
     # Como na 110, a ampliação passa pela autorização expressa antes do deploy (quickstart, D).
+    #
+    # **A curadoria dos Modelos de Edital veio com a 188, pelo mesmo caminho** (`D-003` da 188): a
+    # biblioteca é da instituição, e não de uma unidade, e um papel próprio no escopo institucional
+    # pediria o segundo mecanismo de designação que a 110 recusou. A permissão é distinta para poder
+    # mudar de papel sem tocar quem a exige, e não conduz Processo, Edital nem resultado: dispor um
+    # Edital publicado como modelo não dá acesso a ele. Como na 110, a ampliação passa pela
+    # autorização expressa antes do deploy (quickstart da 188).
     ADMINISTRADOR_INSTITUCIONAL: (
         "Administrador institucional",
-        [ADMINISTRAR, "unidade:administrar", "assistente:habilitar"],
+        [ADMINISTRAR, "unidade:administrar", "assistente:habilitar", "modelo:curar"],
     ),
 }

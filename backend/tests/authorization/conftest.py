@@ -19,3 +19,13 @@ def _candidatos_registrados(request):
 
     for identidade in (MARIA, JOAO):
         registrar(identidade)
+
+
+# A biblioteca de Modelos de Edital (188): as fixtures pelo conftest, pela razão do de
+# `tests/integration/editais/` — importadas em cada módulo, o parâmetro as sombrearia.
+from tests.fixtures.modelos_de_edital import (  # noqa: E402, F401
+    base_rica,
+    campus,
+    curadora,
+    vazio_do_cefor,
+)
