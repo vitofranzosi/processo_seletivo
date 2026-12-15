@@ -30,7 +30,7 @@ a tela já mostra ao lado de cada seção (T-003).
 │               ( ) Por igual período, sem número de vezes declarado          │
 │                                                                             │
 │  Como sai no Edital                                                         │
-│  ▏O prazo de validade deste processo seletivo é de 2 (dois) anos, contados  │
+│  ▏O prazo de validade deste processo seletivo é de 2 (dois) anos, contado   │
 │  ▏a partir da data de publicação da homologação do resultado final,         │
 │  ▏podendo ser prorrogado uma única vez, por igual período.                  │
 │                                                                             │

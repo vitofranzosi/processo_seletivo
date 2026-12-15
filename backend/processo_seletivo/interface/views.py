@@ -14213,12 +14213,15 @@ def validade_do_processo_seletivo(request, edital_id):
                     data_externa = date.fromisoformat(bruta) if bruta else None
                 except ValueError:
                     data_externa = None
+                # Um grupo só de opções: `pub:<id>` para um resultado definitivo, ou o ato externo.
+                escolha = request.POST.get("fundamento") or ""
+                publicacao_id = escolha[4:] if escolha.startswith("pub:") else None
                 declarado = validade_app.registrar_inicio(
                     actor=ator,
                     processo_id=edital.processo_id,
                     edital_id=edital.id,
-                    fundamento=request.POST.get("fundamento") or "",
-                    publicacao_id=request.POST.get("publicacao") or None,
+                    fundamento=(validade_app.PUBLICACAO if publicacao_id else escolha or ""),
+                    publicacao_id=publicacao_id,
                     ato_externo={
                         "identificacao": request.POST.get("ato_externo_identificacao"),
                         "referencia": request.POST.get("ato_externo_referencia"),

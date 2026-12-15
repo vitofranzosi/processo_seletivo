@@ -41,6 +41,18 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-8948 | `editais/importacao/*` | suíte da importação |
 | FR-8949 | `duvidas/domain/cobertura.py`, `fontes.py` | `tests/unit/duvidas/test_cobertura.py`, `test_importacoes.py` |
 
+## Diretrizes de interface
+
+| Diretriz | Onde | Verificação |
+|---|---|---|
+| UX-1100 | `_validade_na_composicao.html`; `compor-conteudo.css` (divulgação progressiva) | comp `TestAEtapa` |
+| UX-1101 | a prévia é `norma_acrescentada`; o complemento ganha `complemento-da-validade` | comp `test_a_regra_fica_gravada…` |
+| UX-1102 | a linha "Validade" em `cc-estados` do Centro | op `test_o_edital_encerrado…`; `auditoria-de-ui.md` |
+| UX-1103 | `_caminho_da_validade`; `convocacao.html`, `ocupacao.html` | `auditoria-de-ui.md` (a tela da sequência fica sem o link; ver *Pendências*) |
+| UX-1104 | "Registrar início da validade", nunca "homologação" | op `test_o_inicio_pendente…` |
+| UX-1105 | o portal expirado mantém os atos | op `test_expirada_o_portal_diz_e_nada_some` |
+| UX-1106 | "Prorrogação da validade nº N"; o Kit continua só com as inscrições | `auditoria-de-ui.md` |
+
 ## Critérios de sucesso
 
 | Critério | Teste |

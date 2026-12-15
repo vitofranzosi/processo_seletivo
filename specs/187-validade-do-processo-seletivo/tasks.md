@@ -102,9 +102,9 @@ test-pg DB_NAME=ps_187`).
 ## Phase 9: Polish
 
 - [X] T045 `rastreabilidade.md`: cada FR e SC → teste ou tela.
-- [ ] T046 `make lint check` e `make test-pg DB_NAME=ps_187` com a suíte inteira, sem falha.
-- [ ] T047 O roteiro do `quickstart.md` pelo navegador, com a captura das telas 1, 3, 4, 5, 7 e 8.
-- [ ] T048 Auditoria de UI/UX das telas novas (vocabulário, 375 px, teclado, foco, contraste), com o relatório na pasta da spec.
+- [X] T046 `make lint check` e `make test-pg DB_NAME=ps_187` com a suíte inteira, sem falha.
+- [X] T047 O roteiro do `quickstart.md` pelo navegador, com a captura das telas 1, 3, 4, 5, 7 e 8.
+- [X] T048 Auditoria de UI/UX das telas novas (vocabulário, 375 px, teclado, foco, contraste), com o relatório na pasta da spec.
 
 ## Dependencies
 

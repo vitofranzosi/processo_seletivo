@@ -67,7 +67,7 @@ função alimenta:
 
 | Prorrogação | Frase |
 |---|---|
-| `NONE` | *"O prazo de validade deste processo seletivo é de 2 (dois) anos, contados a partir da data de publicação da homologação do resultado final."* |
+| `NONE` | *"O prazo de validade deste processo seletivo é de 2 (dois) anos, contado a partir da data da publicação da homologação do resultado final."* |
 | `ONCE` | … *"…do resultado final, podendo ser prorrogado uma única vez, por igual período."* |
 | `UNSPECIFIED_TIMES` | … *"…do resultado final, prorrogável por igual período."* |
 

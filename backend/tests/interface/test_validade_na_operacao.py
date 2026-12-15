@@ -66,8 +66,7 @@ class TestAPaginaDaValidade:
             reverse("interface:validade-do-processo-seletivo", args=[edital.id]),
             {
                 "acao": "inicio",
-                "fundamento": "PUBLICACAO",
-                "publicacao": str(publicacao.id),
+                "fundamento": f"pub:{publicacao.id}",
                 "chave": "tela-inicio",
             },
         )
