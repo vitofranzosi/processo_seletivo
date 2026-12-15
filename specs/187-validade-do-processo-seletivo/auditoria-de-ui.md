@@ -48,3 +48,17 @@ preparado pelo cenário dos testes.
 - **A recusa com o caminho na tela da convocação** depois do término. Exigiria adiantar o relógio do
   servidor. Ela é coberta pela integração, e o link é montado por `_caminho_da_validade`.
 - **A faixa da lista de Processos** (FR-8943), que não foi feita: ver `rastreabilidade.md`.
+
+## Ampliação de 15/12 — as superfícies de gestão
+
+Conferida no navegador sobre um servidor de teste com dois Editais: um com a regra de 2 anos, o início
+registrado e o relógio a 30 dias do término, e outro publicado antes da 187, sem regra.
+
+| Tela | O que se viu | Achado e destino |
+|---|---|---|
+| Lista de Processos, 1280 px | "Publicado · Validade termina em 15/12/2028", no destaque; o Edital sem regra sem frase. O seletor *Validade* entre as abas e a busca. Contraste do destaque: 6,3:1 | — |
+| Lista, filtro *termina em até 60 dias* | "1 Processo com validade que termina em até 60 dias, mostrando 1–1. Limpar o filtro de validade"; as abas contam com o filtro (Em andamento 1, Encerrados 0) | — |
+| Lista, 375 px | Nada rola de lado (`scrollWidth` 375). A opção "termina em até 60 dias" saía cortada no seletor | **Corrigido:** a base do seletor passou a 15rem, e o botão desce de linha quando falta largura |
+| Agenda, dia 15/12/2028 | "Término da validade — Edital 01/2026", com "Prazo derivado da validade do processo seletivo, e não Evento do cronograma" e o link para a página da validade; *Término da validade* entre as espécies do filtro | **Corrigido:** a legenda do rodapé dizia que todo marco é data do cronograma; agora nomeia a exceção |
+| Relatório do Edital | A seção entre *Datas principais* e *Documentos oficiais*, em "rótulo: valor": regra, contagem, "Vigente até 15/12/2028 · faltam 30 dias", início com o fundamento, término original e vigente, prorrogação e limite potencial | — |
+| Vitrine | "Validade: até 15/12/2028" no cartão do Edital com regra; nada no Edital sem regra | — |

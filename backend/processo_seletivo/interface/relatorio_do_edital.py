@@ -37,7 +37,9 @@ from processo_seletivo.convocacao.application import selectors as convocacao
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.convocacao.domain import prazo as prazo_da_convocacao
 from processo_seletivo.convocacao.models import Convocacao
+from processo_seletivo.divulgacao.application import validade as validade_do_edital
 from processo_seletivo.divulgacao.application.selectors import vigente_do_marco
+from processo_seletivo.divulgacao.domain import validade as conta_da_validade
 from processo_seletivo.divulgacao.models import (
     DocumentoDoResultado,
     Natureza,
@@ -45,6 +47,7 @@ from processo_seletivo.divulgacao.models import (
     SituacaoDivulgada,
 )
 from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import relatorio_trilha, supervisao, visao_geral
@@ -228,6 +231,35 @@ class Documento:
     #: Resultado sem publicação sucessora: o que a camada executiva aponta (FR-2539). O Edital e as
     #: Retificações ficam fora, porque a referência deles é a página da seleção.
     resultado_vigente: bool = False
+    #: O documento de uma prorrogação da validade (187, FR-8955): ato oficial próprio, que a
+    #: camada executiva também aponta — a página da seleção o mostra, mas não pelo título.
+    da_validade: bool = False
+
+
+@dataclass(frozen=True)
+class LinhaDaProrrogacao:
+    numero: int
+    publicada_em: str
+    termino_anterior: str
+    termino_novo: str
+    endereco: str
+
+    @property
+    def titulo(self):
+        return f"Prorrogação da validade nº {self.numero}"
+
+
+@dataclass(frozen=True)
+class SecaoDaValidade:
+    """A validade do Edital no instante de referência, já redigida (187, FR-8954, UX-1110).
+
+    A página e o PDF leem a mesma seção, como leem o mesmo `Relatorio` (D-001): nenhum dos dois
+    formata data. Sem regra estruturada, ou com o Edital cancelado, há só a `frase`.
+    """
+
+    frase: str = ""
+    pares: tuple = ()
+    prorrogacoes: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -266,6 +298,8 @@ class Relatorio:
     pontos_de_atencao: list = field(default_factory=list)
     #: Edital com menos inscrições que o limiar: os totais não públicos dele não são ditos (100).
     total_omitido: bool = False
+    #: A validade do processo seletivo (187, FR-8954). `None` só nos relatórios montados à mão.
+    validade: SecaoDaValidade | None = None
 
     @property
     def titulo(self):
@@ -447,7 +481,15 @@ def _regra_da_etapa(etapa):
 
 #: O que é público por ato: que um resultado previsto ainda não saiu está na página da seleção. O
 #: resto é fato não público, e obedece à privacidade (FR-2550).
-PENDENCIAS_PUBLICAS = frozenset({RESULTADO_NAO_DIVULGADO, DEFINITIVO_NAO_PUBLICADO})
+#: O início da validade não registrado com a definitiva publicada (187, FR-8956), a providência que
+#: o Andamento já mostra (FR-8942). É do Edital inteiro, e é pública: a regra e a definitiva que o
+#: tornam devido estão publicadas, e o Perfil pequeno não se revela por ela.
+INICIO_DA_VALIDADE_PENDENTE = "INICIO_DA_VALIDADE_PENDENTE"
+PENDENCIAS_PUBLICAS = frozenset(
+    {RESULTADO_NAO_DIVULGADO, DEFINITIVO_NAO_PUBLICADO, INICIO_DA_VALIDADE_PENDENTE}
+)
+#: As públicas ditas do Edital inteiro, sem o nome de um Perfil à frente.
+PUBLICAS_DO_EDITAL = frozenset({INICIO_DA_VALIDADE_PENDENTE})
 
 
 @dataclass(frozen=True)
@@ -508,6 +550,9 @@ class FatosDoEdital:
     omitidos: frozenset
     complementares: frozenset
     total_omitido: bool
+    #: A `Leitura` da validade no instante de referência (187, FR-8957): o consolidado soma a
+    #: condição; o relatório redige a seção. `None` nos fatos montados à mão.
+    validade: object = None
     _perfis_publicados: list = field(repr=False, default_factory=list)
     _etapas: list = field(repr=False, default_factory=list)
     _original: dict | None = field(repr=False, default=None)
@@ -589,6 +634,9 @@ def fatos_do_edital(edital, *, agora):
 
     recursos_por_perfil, recursos_total = _recursos(edital)
     convocacoes_por_perfil, pendencias_de_convocacao, prazos_em_curso = _convocacoes(edital, agora)
+    # A validade pelo conteúdo vigente já lido, no instante de referência (187, FR-8957): sem regra,
+    # nenhuma consulta; com ela, as do início, das prorrogações e da definitiva.
+    validade = validade_do_edital.situacao_pelo_conteudo(edital, vigente, agora)
     retificacoes_lidas = retificacoes_publicadas(edital, agora)
 
     pendencias_de_resultado = []
@@ -808,6 +856,8 @@ def fatos_do_edital(edital, *, agora):
     if recursos_total.aguardando:
         pendencias.append(Pendencia(RECURSO_AGUARDANDO, None, recursos_total.aguardando))
     pendencias.extend(_pendencia_da_passagem(edital))
+    if not validade.cancelado and validade.condicao == conta_da_validade.INICIO_PENDENTE:
+        pendencias.append(Pendencia(INICIO_DA_VALIDADE_PENDENTE, None))
 
     if edital.status == Edital.Status.CANCELADO:
         especie = INTERRUPCAO
@@ -847,6 +897,7 @@ def fatos_do_edital(edital, *, agora):
         omitidos=frozenset(omitidos),
         complementares=frozenset(complementares),
         total_omitido=total_omitido,
+        validade=validade,
         _perfis_publicados=perfis_publicados,
         _etapas=etapas,
         _original=original,
@@ -908,7 +959,16 @@ def texto_da_pendencia(pendencia):
         return f"{n} {_plural(n, 'recurso aguarda', 'recursos aguardam')} decisão"
     if pendencia.tipo == APTAS_SEM_DISPONIBILIZACAO:
         return texto_da_passagem(n, pendencia.detalhe)
+    if pendencia.tipo == INICIO_DA_VALIDADE_PENDENTE:
+        return FRASE_DO_INICIO_PENDENTE
     raise ValueError(pendencia.tipo)
+
+
+#: A providência do Andamento (FR-8942), dita como pendência: o fato, e não a ordem.
+FRASE_DO_INICIO_PENDENTE = (
+    "início da validade ainda não registrado: o resultado definitivo foi publicado, e convocar "
+    "depende do registro"
+)
 
 
 #: O que falta, por causa, na frase do relatório e da confirmação de encerrar (153, FR-6125).
@@ -967,8 +1027,9 @@ def redigir_pendencias(fatos):
     redigidas = [
         f"{nomes.get(p.perfil_id, 'Perfil')}: {texto_da_pendencia(p)}"
         for p in fatos.pendencias
-        if p.publica
+        if p.publica and p.tipo not in PUBLICAS_DO_EDITAL
     ]
+    do_edital = [texto_da_pendencia(p) for p in fatos.pendencias if p.tipo in PUBLICAS_DO_EDITAL]
     nao_publicas = [
         (p.perfil_id, texto_da_pendencia(p))
         for p in fatos.pendencias
@@ -979,10 +1040,10 @@ def redigir_pendencias(fatos):
         # o fato que se protege (FR-2587).
         if any(not p.publica for p in fatos.pendencias):
             redigidas.append(f"providência pendente com {FRASE_DO_EDITAL}")
-        return redigidas
+        return redigidas + do_edital
     redigidas.extend(_redigir(nao_publicas, perfis, fatos.omitidos, fatos.complementares))
     redigidas.extend(texto_da_pendencia(p) for p in fatos.pendencias if p.tipo in DO_EDITAL_INTEIRO)
-    return redigidas
+    return redigidas + do_edital
 
 
 def montar(edital, *, agora, enderecos):
@@ -1007,6 +1068,8 @@ def montar(edital, *, agora, enderecos):
         ]
     retificacoes = _retificacoes(fatos._retificacoes_lidas)
     documentos = _documentos(edital, fatos._perfis_publicados, enderecos)
+    validade = _secao_da_validade(fatos.validade, enderecos)
+    documentos.extend(_documentos_da_validade(fatos.validade, enderecos))
     publicados = _resultados_publicados(edital, agora)
     datas = _datas(
         edital,
@@ -1070,6 +1133,7 @@ def montar(edital, *, agora, enderecos):
         cadastros_distintos=fatos.cadastros_distintos,
         desfecho_em=fatos.desfecho_em,
         total_omitido=fatos.total_omitido,
+        validade=validade,
     )
     marcos = (fatos.marcos_definitivos, fatos.marcos_declarados, list(fatos.datas_definitivas))
     relatorio.indicadores = _indicadores(
@@ -1413,6 +1477,95 @@ def _documentos(edital, perfis, enderecos):
             )
         )
     return lista
+
+
+def _endereco_da_prorrogacao(enderecos, ato_id):
+    # Os endereços de teste que não sabem montar o da prorrogação respondem sem ele, como o PDF
+    # emitido de um host local (FR-2603 da `099`).
+    montar = getattr(enderecos, "prorrogacao", None)
+    return montar(ato_id) if montar else ""
+
+
+def _documentos_da_validade(leitura, enderecos):
+    """O documento de cada prorrogação publicada até a referência (187, FR-8955)."""
+    if leitura is None:
+        return []
+    return [
+        Documento(
+            titulo=f"Prorrogação da validade nº {ato.numero}",
+            publicado_em=ato.publicado_em,
+            sha256=ato.documento_hash,
+            endereco=_endereco_da_prorrogacao(enderecos, ato.pk),
+            da_validade=True,
+        )
+        for ato in leitura.prorrogacoes
+    ]
+
+
+def _data(dia):
+    return f"{dia:%d/%m/%Y}"
+
+
+def _secao_da_validade(leitura, enderecos):
+    """A seção "Validade do processo seletivo" (187, FR-8954): lida pela 187, nada contado aqui.
+
+    As datas são as de `conta_da_validade` — a mesma conta do Centro, da Lista e do portal
+    (FR-8962) —, e a condição é a frase da gestão. "Não estruturada" nunca vira "ilimitada"
+    (FR-8904): o relatório diz que o Edital não a estrutura, e para aí.
+    """
+    if leitura is None:
+        return None
+    if leitura.cancelado:
+        return SecaoDaValidade(frase="O Edital foi cancelado: a validade não se aplica.")
+    situacao = leitura.situacao
+    if situacao.condicao == conta_da_validade.NAO_ESTRUTURADA:
+        return SecaoDaValidade(
+            frase=(
+                "O Edital não estrutura a validade no GPS. O prazo, se houver, está no item "
+                "«Prazo de validade» do Edital; o GPS não aplica prazo que o Edital não "
+                "declarou de forma estruturada, e também não afirma que a validade seja "
+                "ilimitada."
+            )
+        )
+    regra = situacao.regra
+    pares = [
+        ("Regra", regra_da_validade.clausula(regra)),
+        ("Contagem", regra_da_validade.ROTULO_DO_MARCO[regra["anchor"]]),
+        ("Situação na data dos dados", validade_do_edital.frase_da_gestao(leitura)),
+    ]
+    if situacao.inicio is not None:
+        fundamento = validade_do_edital.frase_do_fundamento(leitura.registro_do_inicio)
+        original = conta_da_validade.termino(situacao.inicio, regra, 0)
+        pares += [
+            ("Início da validade", f"{_data(situacao.inicio)} · {fundamento}"),
+            ("Término original", _data(original)),
+            ("Término vigente", _data(situacao.termino)),
+        ]
+    prorrogacao = regra_da_validade.ROTULO_DA_PRORROGACAO[regra["extension"]]
+    if situacao.inicio is not None:
+        usadas = situacao.usadas
+        prorrogacao += (
+            f" · {usadas} {_plural(usadas, 'registrada', 'registradas')}"
+            if usadas
+            else " · nenhuma registrada"
+        )
+        prorrogacao += f" · {validade_do_edital.frase_das_restantes(situacao)}"
+    pares.append(("Prorrogação", prorrogacao))
+    if situacao.limite_potencial:
+        pares.append(("Limite potencial", f"{_data(situacao.limite_potencial)}, se prorrogada"))
+    return SecaoDaValidade(
+        pares=tuple(pares),
+        prorrogacoes=tuple(
+            LinhaDaProrrogacao(
+                numero=ato.numero,
+                publicada_em=data_curta(ato.publicado_em),
+                termino_anterior=_data(ato.termino_anterior),
+                termino_novo=_data(ato.termino_novo),
+                endereco=_endereco_da_prorrogacao(enderecos, ato.pk),
+            )
+            for ato in leitura.prorrogacoes
+        ),
+    )
 
 
 def _datas(

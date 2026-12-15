@@ -2297,6 +2297,15 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </dl></div></details>
 
     <h3 id="lista-de-processos-recortada">A Lista abre em “Em andamento”, com busca e páginas (129) <span class="selo selo-impl">Implementado</span></h3>
+    <p class="miudo">
+      <strong>Desde a ampliação da 187</strong>, cada Edital da linha diz a <a href="#validade">validade</a> depois do
+      estado — <em>“Encerrado · Validade até 15/03/2028”</em>, ou <em>“Validade termina em …”</em>, em destaque, a 60 dias
+      ou menos —, e o recorte ganhou o seletor <span class="rotulo-ui">Validade</span>, ao lado das abas: vigente,
+      termina em até 60 dias, expirada, início a registrar, aguardando o resultado final e sem validade estruturada. Ele
+      combina com a aba e com a busca, fica no endereço (<code>?validade=</code>) e as contagens das abas contam com ele;
+      um Processo entra quando algum Edital dele, não cancelado, está na condição (ver <a href="#validade-telas">onde a
+      validade aparece</a>).
+    </p>
     <p>
       Até a 129, <code>/gestao/</code> listava todos os Processos da unidade, sem recorte, busca nem página, e cada
       Edital trazia uma coluna de ações. Agora a página abre com a faixa <span class="rotulo-ui">Ações disponíveis
@@ -2375,7 +2384,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 129 deixa aberto</span>
       <p>Um Processo ativo cujos Editais estão todos encerrados, sem nada a fazer, fica em <em>Em andamento</em> até
-        alguém encerrá-lo: não há sinal de “pronto para encerrar”. A validade do certame era só texto do Edital; desde a 187 ela pode ser regra, mas o sinal de término próximo ficou no Centro e no Andamento, e não chegou a esta faixa (<a href="#validade-pendencias">FR-8943</a>). A
+        alguém encerrá-lo: não há sinal de “pronto para encerrar”. A validade do certame era só texto do Edital; desde a 187 ela pode ser regra, e a Lista diz a de cada Edital, com o filtro <span class="rotulo-ui">Validade</span> (<a href="#validade-telas">ampliação de 15/12</a>). A
         faixa continua sem cobrir convocação, resultado, sorteio e as demais famílias da nota. Os achados de domínio
         A-1 a A-6 da revisão do estudo (recurso, formalização, avisos e exportação com o Processo final) estão
         registrados, sem decisão. O roteiro com duas pessoas (SC-1315) espera o usuário.
@@ -3048,9 +3057,13 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           envolvidos</span>, <span class="rotulo-ui">Encerramentos de período</span> e os dias com mais de
           um marco.</dd>
         <dt>O que posso fazer</dt><dd>Navegar entre os meses; abrir um dia; filtrar por
-          <span class="rotulo-ui">Edital</span> e por <span class="rotulo-ui">Espécie do Evento</span>
-          (período de inscrições, ligados a uma Etapa, demais); ir de cada marco ao Edital na gestão ou ao
-          <span class="rotulo-ui">Cronograma publicado</span> na página pública.</dd>
+          <span class="rotulo-ui">Edital</span> e por <span class="rotulo-ui">Espécie</span>
+          (período de inscrições, ligados a uma Etapa, demais e <span class="rotulo-ui">Término da
+          validade</span>); ir de cada marco ao Edital na gestão ou ao
+          <span class="rotulo-ui">Cronograma publicado</span> na página pública. Desde a ampliação da 187, o
+          término vigente da <a href="#validade">validade</a> de cada Edital entra como marco pontual próprio,
+          com a frase <em>“Prazo derivado da validade do processo seletivo, e não Evento do cronograma”</em> e o
+          link para a página da validade: um marco por Edital, que muda de dia com a prorrogação.</dd>
         <dt>O que não posso</dt><dd>Cadastrar ou mover data — a página só lê; ver outras unidades;
           exportar para outro calendário.</dd>
         <dt>Relaciona-se com</dt><dd><a href="#cronograma">Cronograma</a> · <a href="#supervisao">Supervisão</a> ·
@@ -3077,7 +3090,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h2>O relatório do Edital <span class="selo selo-impl">Implementado</span></h2>
     <p class="lead">
       Para quem responde pela seleção e não opera o sistema — a direção, as coordenações —, uma página e
-      um PDF que dizem, de um Edital publicado, o que saiu e o que falta (099).
+      um PDF que dizem, de um Edital publicado, o que saiu e o que falta (099). Desde a ampliação da 187, a
+      página e o PDF têm a seção da <a href="#validade">validade</a>, a relação de documentos traz cada
+      prorrogação, e o início pendente é providência.
     </p>
     <div class="conceito" id="c-relatorio-do-edital">
       <header><h3>Relatório do Edital</h3><span class="selo selo-impl">Implementado</span>
@@ -3145,7 +3160,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h2>O relatório consolidado da unidade <span class="selo selo-parc">Parcial</span></h2>
     <p class="lead">
       A soma dos relatórios do Edital sobre um conjunto escolhido, num documento: o balanço de um ano ou
-      de um semestre sem abrir relatório por relatório e somar à mão (100).
+      de um semestre sem abrir relatório por relatório e somar à mão (100). Desde a ampliação da 187, diz
+      quantos Editais do conjunto, fora os cancelados, estão em cada condição da <a href="#validade">validade</a>,
+      e a relação de Editais traz a de cada um — sem filtro de validade, que mudaria o universo dos demais números.
     </p>
     <ul>
       <li><strong>Onde</strong>: na <a href="#visao-institucional">Visão Geral</a>, o botão
@@ -12189,6 +12206,12 @@ Em paralelo, se o Edital pede:
           <tr><td>Encerrar o Processo</td><td>Por Edital final com a validade vigente, o término e <em>“Encerrar o Processo impede as convocações que ela ainda permitiria.”</em>; com o início pendente, que o GPS não sabe até quando a reserva vale (<a href="#encerrar-processo-adverte">ver</a>)</td></tr>
           <tr><td>Portal, página da seleção</td><td>Uma linha logo depois do período: <em>“Validade: 2 anos a partir da publicação da homologação do resultado final”</em> enquanto o início não existe — o portal não expõe a pendência interna —, <em>“Validade: até dd/mm/aaaa”</em>, com <em>“(prorrogada em dd/mm/aaaa)”</em> se houver, e <em>“Validade encerrada em dd/mm/aaaa”</em>. Não estruturada ou cancelada, nada. Em <em>Edital e documentos</em>, <em>“Prorrogação da validade nº N — até dd/mm/aaaa”</em>, o PDF do ato. Expirada, nada some: o Edital, os resultados, as convocações e os atos continuam (UX-1105)</td></tr>
           <tr><td>Assistente de dúvidas</td><td>A cláusula gerada entra na fonte da pergunta livre como parte da seção <em>Prazo de validade</em>, sem pergunta fixa nova (FR-8949)</td></tr>
+          <tr><td>Lista de Processos</td><td>Na linha de cada Edital, depois do estado: <em>“Validade até dd/mm/aaaa”</em>, <em>“Validade termina em dd/mm/aaaa”</em> (destaque, a 60 dias ou menos), <em>“Validade expirada em dd/mm/aaaa”</em>, <em>“Validade: registrar o início”</em> ou <em>“Validade conta do resultado final”</em>; o não estruturado só diz <em>“Validade não estruturada”</em> sob o filtro que o pede. O seletor <span class="rotulo-ui">Validade</span> fica ao lado das abas, combina com elas e com a busca, e a frase do recorte o nomeia (<em>“1 Processo com validade vigente, mostrando 1–1.”</em>), com <span class="rotulo-ui">Limpar o filtro de validade</span>. A leitura é em lote: quatro consultas, quantos Editais houver (FR-8950 a FR-8952)</td></tr>
+          <tr><td>Histórico do Edital</td><td><em>“Registro do início da validade”</em>, <em>“Correção do início da validade”</em> e <em>“Prorrogação da validade”</em>, com o motivo. Até a ampliação, os três eram gravados e nenhuma tela os alcançava (FR-8953)</td></tr>
+          <tr><td>Relatório do Edital e PDF</td><td>A seção da validade entre <em>Datas principais</em> e <em>Documentos oficiais</em>: regra, contagem, situação na data dos dados, início com o fundamento, término original e vigente, prorrogação e limite potencial, e uma linha por prorrogação. A relação de documentos traz o PDF de cada prorrogação, com o resumo; o início pendente é providência; os atos da validade depois do encerramento contam com rótulo próprio. Lido no instante dos dados: o que veio depois não entra (FR-8954 a FR-8957)</td></tr>
+          <tr><td>Relatório consolidado</td><td>Quantos Editais do conjunto, fora os cancelados, estão em cada condição, e a condição de cada um na relação; sem filtro (FR-8958)</td></tr>
+          <tr><td>Agenda dos Editais</td><td>O marco <span class="rotulo-ui">Término da validade</span> no dia do término vigente, de espécie própria no filtro, dito como prazo derivado, e não Evento do cronograma (FR-8959, FR-8960)</td></tr>
+          <tr><td>Vitrine pública</td><td>O cartão diz <em>“Validade: até dd/mm/aaaa”</em> ou <em>“Validade encerrada em dd/mm/aaaa”</em> quando o término é conhecido: no Edital encerrado com reserva vigente, é o que separa o encerramento da reserva que acabou. Sem filtro de validade (FR-8961)</td></tr>
         </tbody>
       </table>
     </div>
@@ -12203,20 +12226,15 @@ Em paralelo, se o Edital pede:
     <h3 id="validade-pendencias">Decisões do usuário, e o que ficou pendente</h3>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 187 deixou aberto</span>
       <ul>
-        <li><strong>FR-8943 — o sinal na Lista de Processos não foi feito.</strong> <em>“Validade termina em dd/mm”</em> ficou no
-          Centro e no Andamento. Na Lista, ele exigiria a leitura em lote que a entrega não fez, e a Lista tem guardião de
-          orçamento de consultas. Aceitar o recorte ou pedir a leitura em lote é decisão do usuário.</li>
-        <li><strong>SC-3105 — os cem pares concorrentes.</strong> A serialização é estrutural, pela trava do Processo e pelo
-          número único da prorrogação; o teste cobre a repetição pela mesma chave e a segunda prorrogação recusada, mas não
-          roda cem pares em paralelo.</li>
+        <li><strong>Resolvido na ampliação de 15/12:</strong> o sinal na Lista de Processos (FR-8943), agora com o filtro; os cem
+          pares concorrentes (SC-3105), em fios com barreira; e a recusa da D-009 antecipada em <span class="rotulo-ui">Ver o
+          que vai mudar</span>.</li>
         <li><strong>Confirmação jurídica.</strong> A contagem de data a data, com o último dia do mês, segue a regra geral do
           processo administrativo federal (Lei 9.784/1999, art. 66, § 3º), e está registrada para confirmação da área
           jurídica. A prorrogação depois de expirada é recusada por decisão conservadora de produto, e não por interpretação
           jurídica universal: uma hipótese excepcional dependeria de confirmação institucional e de requisito novo.</li>
         <li><strong>A segunda prorrogação quando o Edital não diz quantas vezes</strong> (D-007) é questão institucional ao
           Cefor; a resposta pode virar Retificação (“uma única vez”) ou requisito novo.</li>
-        <li><strong>A conferência <span class="rotulo-ui">Ver o que vai mudar</span> da Retificação</strong> não antecipa a
-          recusa da D-009: ela vem ao criar, editar e publicar.</li>
         <li>Fora da spec: o registro posterior de uma prorrogação praticada fora do GPS, a convocação de suplentes para nova
           oferta ou turma que ainda não existe, avisos por tempo e os limites do calendário acadêmico do 69/2026 e do 76/2026, que
           não são validade.</li>
@@ -14792,7 +14810,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="na"><td><a href="#convocacao">Candidato responder à convocação pelo portal</a></td><td><span class="selo selo-na">Não se aplica</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Todo desfecho é registrado pela comissão.</td></tr>
 <tr data-marca="impl"><td><a href="#convocacao">Página de convocação com link no portal</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ver convocação, em Minhas inscrições e no acompanhamento (059). Sem sessão, o link passa pelo acesso e volta à convocação (121).</td></tr>
 <tr data-marca="impl"><td><a href="#validade">Validade do processo seletivo: regra no Edital, início registrado, prorrogação publicada, recusa de provimento depois do término</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Na composição, a regra contada do resultado final ou da homologação dele; a condição é derivada, e a expiração recusa convocação nova, chamada externa e acréscimo de vaga, sem desfazer nada; sem regra estruturada, nada muda (187, PR #604).</td></tr>
-<tr data-marca="lacun"><td><a href="#validade-pendencias">Sinal “Validade termina em …” na Lista de Processos</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>A FR-8943 pede o sinal na faixa da Lista; a 187 o pôs no Centro e no Andamento, e não na Lista.</td></tr>
+<tr data-marca="impl"><td><a href="#validade-telas">Validade na Lista de Processos (sinal e filtro), no Histórico, nos relatórios, na Agenda e na vitrine</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ampliação de 15/12 da 187 (FR-8950 a FR-8962): uma leitura em lote, a mesma derivação em toda superfície.</td></tr>
 <tr class="grupo-linha"><td colspan="6">Matrícula e integração</td></tr>
 <tr data-marca="impl"><td><a href="#matricula">Requerimento de Matrícula na inscrição ou na convocação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pedido na convocação, o chamado está na convocação e no acompanhamento (059).</td></tr>
 <tr data-marca="impl"><td><a href="#matricula">Base local de CEP</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
@@ -16411,7 +16429,6 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>O cartão da convocação mostra só o último envio</strong></td><td>O <em>“Comunicação enviada em”</em> da gestão e do portal esconde, depois de um reenvio, quando a primeira mensagem saiu — a informação que importa quando o Edital conta o prazo a partir do recebimento do e-mail. As frases do portal que dizem <em>“contado do envio da comunicação”</em> (FR-3998 da 125) ficaram fora da 156 de propósito. Nenhuma spec cobre isto. A mensagem em si já diz só a data (#533)</td><td><code>interface/templates/interface/convocacao.html</code>; <code>portal/templates/portal/_convocacao_da_inscricao.html</code>; <code>doc/achado-reenvio-da-convocacao-sugere-prazo-novo.md</code> (a segunda oportunidade)</td></tr>
         <tr><td><strong>Alocação de avaliação e distribuição sem Perfil nem polo</strong></td><td>A conferência documental ganhou o Perfil (115). A alocação à Etapa e a distribuição não: com 7 polos, a comissão inteira alcança os sete, e nenhuma comissão local recebe só o que é dela (DP-11)</td><td><code>comissoes/models.py</code>; <code>distribuicao.html</code> sem <em>“Perfil”</em></td></tr>
         <tr><td><strong>A reabilitação antes do marco alcança o corte só pelo Centro</strong></td><td>A 141 faz o Centro esperar a avaliação do reabilitado antes de oferecer a ordem e o corte. O serviço não mudou: fora do Centro a janela permanece, e o teste ainda prende o achado. A escolha entre as três saídas é do usuário (<a href="#evolucoes-decisoes">grupo 2</a>)</td><td><code>classificacao/application/corte.py</code> (<code>_reingressou</code>); <code>interface/andamento.py</code>; <code>doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md</code></td></tr>
-        <tr><td><strong>Validade do processo seletivo: o que a 187 deixou pendente</strong></td><td>O sinal <em>“Validade termina em dd/mm”</em> não chegou à faixa da Lista de Processos (FR-8943), que pede leitura em lote; o teste de cem pares de prorrogações concorrentes não existe (SC-3105); a conferência <span class="rotulo-ui">Ver o que vai mudar</span> da Retificação não antecipa a recusa da regra</td><td><code>specs/187-validade-do-processo-seletivo/rastreabilidade.md</code> (<em>Pendências registradas</em>); <code>interface/templates/interface/validade_do_processo_seletivo.html</code>. Ver <a href="#validade-pendencias">as pendências da 187</a></td></tr>
         <tr><td><strong>Resultado próprio da Etapa: o que a 185 deixou pendente</strong></td><td>A preliminar corrigida que não publica resultado novo ainda grava e anuncia um prazo de recurso que não vale para ninguém, e a definitiva espera por ele (pendência da D-008). Nenhum aviso por e-mail sai da preliminar, da definitiva nem da decisão do recurso da Etapa</td><td><code>divulgacao/application/etapas.py</code> (<code>publicar</code>); <code>specs/185-publicacao-do-resultado-da-etapa/research.md</code> (D-008). Ver <a href="#resultado-proprio-decisoes">as decisões da 185</a></td></tr>
         <tr><td><strong>Cadastro de reserva com cotas: o que a 184 deixou de fora</strong></td><td>A 184 leva a vaga acrescida às listas pela sequência de convocação, mas não retifica a sequência publicada (FR-8631): uma sequência publicada com erro não tem saída. A regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633) esperam a D-007, e o avanço à posição seguinte por falta de candidato, a D-009. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>editais/domain/mutabilidade.py</code> (a sequência <code>nao_retificavel</code>); <code>ocupacao/application/acrescimo_do_perfil.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>, <code>convocation_sequence_absent</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
         <tr><td><strong>A convocação para heteroidentificação, entrevista ou títulos só tem ato quando a Etapa tem agenda</strong></td><td>Com a agenda publicada (167), o ato existe e o aviso do horário o cita — ligado por padrão desde 15/11. Sem agenda, a convocação continua sem ato e sem aviso, e a 066 declara que isso não encerra a demanda do setor. Quem avisa quem a Etapa restrita alcança, sem horário, é o aviso do passo (171)</td><td><code>specs/167-agendamento-da-etapa/</code>, <code>specs/171-orientacao-da-verificacao/</code>, <code>specs/066-avisos-complementares/spec.md</code></td></tr>

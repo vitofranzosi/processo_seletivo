@@ -13,6 +13,7 @@ memória mudaria em silêncio o que abre quem clica em "Processos Seletivos" esp
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
+from processo_seletivo.divulgacao.application import validade as validade_app
 from processo_seletivo.processos.application.selectors import (
     ANDAMENTO,
     CANCELADOS,
@@ -38,11 +39,29 @@ GRUPO_DA_ABA = {valor: grupo for valor, _, grupo in ABAS}
 PADRAO = "andamento"
 
 
+#: O filtro de validade (187, FR-8951): dimensão independente da aba, e por isso no recorte ao lado
+#: dela, e não como quinta aba (UX-1108). As condições e os rótulos são os da validade, e não daqui.
+FILTROS_DE_VALIDADE = validade_app.FILTROS
+
+#: Como a frase do recorte nomeia o filtro: "3 Processos com validade vigente".
+DO_FILTRO = {
+    validade_app.conta.VIGENTE: "com validade vigente",
+    validade_app.PROXIMA: (
+        f"com validade que termina em até {validade_app.conta.DIAS_DE_ANTECEDENCIA} dias"
+    ),
+    validade_app.conta.EXPIRADA: "com validade expirada",
+    validade_app.conta.INICIO_PENDENTE: "com o início da validade a registrar",
+    validade_app.conta.AGUARDANDO_RESULTADO: "com validade aguardando o resultado final",
+    validade_app.conta.NAO_ESTRUTURADA: "sem validade estruturada",
+}
+
+
 @dataclass(frozen=True)
 class Recorte:
     situacao: str
     busca: str
     pagina_pedida: int
+    validade: str = validade_app.TODAS
 
     @property
     def grupo(self):
@@ -68,11 +87,14 @@ def recorte_de(parametros):
     Busca só com espaços é ausência de busca, e a aba volta a valer (Edge Cases).
     """
     situacao = parametros.get("situacao") or PADRAO
+    validade = parametros.get("validade") or validade_app.TODAS
     return Recorte(
         situacao=situacao if situacao in GRUPO_DA_ABA else PADRAO,
         # Sem o NUL: o PostgreSQL recusa o byte em texto, e `?busca=%00` respondia 500.
         busca=(parametros.get("busca") or "").replace("\x00", "").strip()[:BUSCA_MAXIMA],
         pagina_pedida=_pagina_pedida(parametros.get("pagina")),
+        # O valor desconhecido cai no padrão, como a aba (T-018).
+        validade=validade if validade in DO_FILTRO else validade_app.TODAS,
     )
 
 
@@ -83,6 +105,9 @@ def _consulta(recorte, pagina=None):
         pares.append(("busca", recorte.busca))
     elif recorte.situacao != PADRAO:
         pares.append(("situacao", recorte.situacao))
+    # O filtro de validade viaja com a aba e com a busca: as três se combinam (FR-8951).
+    if recorte.validade:
+        pares.append(("validade", recorte.validade))
     if pagina and pagina > 1:
         pares.append(("pagina", pagina))
     return "?" + urlencode(pares) if pares else ""
@@ -155,7 +180,7 @@ def abas(recorte, contagem):
             rotulo,
             contagem.todos if grupo is None else contagem.por_grupo[grupo],
             not recorte.busca and recorte.situacao == valor,
-            _consulta(Recorte(valor, "", 1)),
+            _consulta(Recorte(valor, "", 1, recorte.validade)),
         )
         for valor, rotulo, grupo in ABAS
     ]
@@ -165,11 +190,22 @@ def _processos(quantos):
     return f"{quantos} Processo{'s' if quantos != 1 else ''}"
 
 
+def _do_filtro(recorte):
+    return f" {DO_FILTRO[recorte.validade]}" if recorte.validade else ""
+
+
 def frase_do_recorte(pagina):
-    """ "61 Processos, mostrando 1–20" (FR-4312), ou a aba vazia."""
+    """ "61 Processos, mostrando 1–20" (FR-4312), ou a aba vazia — com o filtro de validade dito,
+    quando há (UX-1108)."""
+    filtro = _do_filtro(pagina.recorte)
     if not pagina.total:
-        return "Nenhum Processo nesta situação."
-    return f"{_processos(pagina.total)}, mostrando {pagina.mostrando}."
+        return f"Nenhum Processo{filtro} nesta situação."
+    return f"{_processos(pagina.total)}{filtro}, mostrando {pagina.mostrando}."
+
+
+def sem_filtro_de_validade(recorte):
+    """O endereço de "Limpar o filtro de validade": o mesmo recorte, sem ele, na página 1."""
+    return _consulta(Recorte(recorte.situacao, recorte.busca, 1))
 
 
 def frase_da_busca(pagina, contagem):
@@ -179,11 +215,12 @@ def frase_da_busca(pagina, contagem):
     selo "Cancelado" ao lado do nome — por isso a frase vem antes dos resultados.
     """
     termo = pagina.recorte.busca
+    filtro = _do_filtro(pagina.recorte)
     if not pagina.total:
-        return f"Nenhum Processo encontrado para “{termo}” em nenhuma situação."
+        return f"Nenhum Processo{filtro} encontrado para “{termo}” em nenhuma situação."
     encontrado = "encontrado" if pagina.total == 1 else "encontrados"
     frase = (
-        f"{_processos(pagina.total)} {encontrado} para “{termo}”, em todas as situações, "
+        f"{_processos(pagina.total)}{filtro} {encontrado} para “{termo}”, em todas as situações, "
         f"mostrando {pagina.mostrando}."
     )
     finais = contagem.encontrados_finais

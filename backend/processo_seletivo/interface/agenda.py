@@ -15,6 +15,11 @@ de concluído o que tem data passada, e a agenda lê o cronograma, e não os ato
 
 As derivações são funções puras sobre o conteúdo publicado, para que se testem sem banco; só `ler`
 consulta, e num número fixo de consultas (`FR-2646`).
+
+**E o término da validade do processo seletivo** (187, FR-8959, D-017). Não é Evento do
+cronograma: é prazo derivado da regra publicada e dos registros do início e das prorrogações. Entra
+como marco de espécie própria, que diz a natureza, lido pela mesma derivação de toda superfície
+(`leituras_em_lote`, FR-8962) — nenhuma data se calcula aqui, e nada se grava.
 """
 
 from calendar import Calendar
@@ -27,6 +32,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
 
+from processo_seletivo.divulgacao.application.validade import leituras_em_lote
+from processo_seletivo.divulgacao.domain import validade as conta_da_validade
 from processo_seletivo.editais.domain import calendario
 from processo_seletivo.editais.domain.fase_do_evento import (
     descricao_do_evento,
@@ -49,11 +56,17 @@ JANELAS = (7, 30)
 # As três espécies do filtro (`D-007`). Saem de marcas estruturais publicadas — a do período de
 # inscrições e o vínculo de uma Etapa —, e nunca do texto da espécie, que é livre.
 INSCRICOES, ETAPA, DEMAIS = "inscricoes", "etapa", "demais"
+# A quarta não é Evento (187, D-017): o término da validade, prazo derivado. Entra no mesmo filtro
+# porque quem procura "o que vence este mês" procura os dois, e o rótulo diz a diferença (UX-1109).
+VALIDADE = "validade"
 ESPECIES = {
     INSCRICOES: "Período de inscrições",
     ETAPA: "Ligados a uma Etapa",
     DEMAIS: "Demais Eventos",
+    VALIDADE: "Término da validade",
 }
+TERMINO_DA_VALIDADE = "Término da validade"
+NATUREZA_DO_TERMINO = "Prazo derivado da validade do processo seletivo, e não Evento do cronograma"
 
 PONTUAL, ABERTURA, ENCERRAMENTO = "pontual", "abertura", "encerramento"
 
@@ -173,6 +186,9 @@ class Marco:
     fase: str
     cancelado: bool
     edital: EditalDaAgenda
+    #: O término da validade (187): prazo derivado, e não Evento. O template diz a natureza e leva
+    #: à página da validade, e não ao cronograma publicado, onde ele não está.
+    derivado: bool = False
 
     @property
     def rotulo_da_fase(self):
@@ -181,6 +197,10 @@ class Marco:
     @property
     def de_periodo(self):
         return self.tipo != PONTUAL
+
+    @property
+    def natureza(self):
+        return NATUREZA_DO_TERMINO if self.derivado else ""
 
 
 @dataclass(frozen=True)
@@ -524,6 +544,42 @@ def periodos_do_conteudo(edital, conteudo, agora):
     return periodos
 
 
+def marco_da_validade(edital, leitura, agora):
+    """O término vigente da validade de um Edital, como marco — ou `None` (FR-8959, D-017).
+
+    Só com término determinável: vigente ou expirada. Um marco por Edital, no dia do término
+    **vigente** — depois de uma prorrogação, o dia muda e o anterior some, porque o término original
+    não é prazo de mais nada (está no relatório e na página da validade).
+
+    **O Edital encerrado também** (diferente do Evento, `D-009` da 101): o encerramento fecha o
+    cronograma, e não a validade — a reserva de um Edital encerrado continua valendo, e o término é
+    justamente o prazo que importa a quem ainda pode convocar.
+    """
+    situacao = leitura.situacao
+    if leitura.cancelado or situacao.condicao not in (
+        conta_da_validade.VIGENTE,
+        conta_da_validade.EXPIRADA,
+    ):
+        return None
+    fim = situacao.fim
+    return Marco(
+        dia=situacao.termino,
+        instante=fim,
+        hora="",
+        tipo=PONTUAL,
+        evento_id=f"validade:{edital.id}",
+        nome=TERMINO_DA_VALIDADE,
+        local="",
+        intervalo="",
+        especie=VALIDADE,
+        # Data, e não execução (`D-006`): o término que passou é "data passada", como todo pontual.
+        fase=PASSADA if agora > fim else POR_VIR,
+        cancelado=False,
+        edital=edital,
+        derivado=True,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Janelas, ordem, filtros e síntese
 # ---------------------------------------------------------------------------
@@ -703,8 +759,8 @@ def ler(ator, parametros, *, agora=None):
     """A página inteira, num número fixo de consultas (`FR-2646`).
 
     Uma para os Editais do escopo, duas para a versão vigente de cada um, uma para as Retificações
-    a vigorar; o resto é derivação em memória. As duas visualizações leem o mesmo conjunto e diferem
-    só na janela aplicada sobre ele.
+    a vigorar, e até quatro para a validade, em lote (187, FR-8960); o resto é derivação em
+    memória. As duas visualizações leem o mesmo conjunto e diferem só na janela aplicada sobre ele.
     """
     agora = agora or timezone.now()
     hoje = agora.astimezone(ZONA).date()
@@ -712,6 +768,7 @@ def ler(ator, parametros, *, agora=None):
     editais = editais_da_agenda(ator)
     versoes = versoes_vigentes(edital_ids=[edital.pk for edital in editais], at=agora)
     a_vigorar = retificacoes_a_vigorar([edital.pk for edital in editais], agora)
+    validades = leituras_em_lote(editais, agora)
 
     considerados, todos_marcos, todos_periodos, opcoes = [], [], [], []
     for edital in editais:
@@ -722,8 +779,12 @@ def ler(ator, parametros, *, agora=None):
         considerados.append((edital.pk, da_agenda))
         todos_marcos.extend(marcos_do_conteudo(da_agenda, versao.content, agora))
         todos_periodos.extend(periodos_do_conteudo(da_agenda, versao.content, agora))
-        # Edital sem Evento não é opção de filtro: escolhê-lo só produziria uma página vazia.
-        if eventos_do_conteudo(versao.content):
+        termino = marco_da_validade(da_agenda, validades[edital.pk], agora)
+        if termino is not None:
+            todos_marcos.append(termino)
+        # Edital sem Evento nem término não é opção de filtro: escolhê-lo só produziria uma página
+        # vazia.
+        if eventos_do_conteudo(versao.content) or termino is not None:
             opcoes.append(da_agenda)
     opcoes.sort(key=lambda edital: edital.chave_de_ordem)
 

@@ -21,13 +21,13 @@ categoria = "novidade"
 relevancia = "transformadora"
 titulo = "Saiba até quando a seleção vale, e prorrogue pela tela"
 resumo = """
-Você declara no Edital o prazo de validade da seleção, e o GPS passa a contar: mostra até quando ela
-vale, avisa quando faltam 60 dias e não deixa chamar ninguém depois do fim. A prorrogação que o Edital
-permite se registra numa tela, e o documento sai publicado.
+Você declara no Edital o prazo de validade da seleção, e o GPS passa a contar: não deixa chamar
+ninguém depois do fim e mostra até quando cada seleção vale na lista de Processos, com filtro, na
+Agenda e nos relatórios. A prorrogação se registra numa tela, e o documento sai publicado.
 """
 exemplo = """
-No Edital 90/2026, válido por 2 anos, você registra o início em 15/03/2027 e lê "Vigente até
-15/03/2029". Perto do fim, prorroga com a autoridade escolhida, e quem está na reserva vê no site
+Na lista de Processos, você escolhe "termina em até 60 dias" e vê o Edital 90/2026 com "Validade
+termina em 15/03/2029". Prorroga com a autoridade escolhida, e quem está na reserva vê no site
 "Validade: até 15/03/2031".
 """
 documentacao = "validade"

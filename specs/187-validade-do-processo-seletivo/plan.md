@@ -34,6 +34,25 @@ As decisões técnicas estão em [research.md](research.md) (`T-001` a `T-016`).
 [data-model.md](data-model.md), os atos e as telas em [contracts/](contracts/), e o roteiro em
 [quickstart.md](quickstart.md).
 
+## Incremento C — a validade nas superfícies de gestão (ampliação de 15/12)
+
+O encaminhamento do usuário de 15/12 (D-012) leva a validade às superfícies que a gestão usa em
+escala. Nada de modelo novo, migration nova nem tabela nova: tudo é leitura derivada. As decisões
+técnicas estão em [research.md](research.md) (`T-017` a `T-023`); as tarefas, na fase 10 de
+[tasks.md](tasks.md).
+
+- **Uma leitura em lote** (`leituras_em_lote`, em `divulgacao/application/validade.py`), quatro
+  consultas fixas, que entrega cada Edital à mesma `conta.condicao`. A Lista, a Agenda e a vitrine a
+  usam; o relatório do Edital lê pela leitura de um Edital, que passa a respeitar o instante
+  (FR-8957).
+- **As frases curtas** moram com as da 187 (`frase_da_lista`), e o filtro tem as condições como
+  constantes do mesmo módulo.
+- **Os defeitos** (FR-8953, FR-8957, FR-8961) e os requisitos abertos (FR-8950, FR-8952) vêm antes
+  das ampliações.
+- **Um PR só**, o #604: a 187 ainda não está na `main`, e entregar a validade sem os instrumentos de
+  gestão seria a fragmentação que o encaminhamento recusa. Um commit por superfície mantém a revisão
+  legível.
+
 ## Technical Context
 
 **Language/Version**: Python 3.13, Django 5.2

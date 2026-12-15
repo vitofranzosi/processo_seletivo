@@ -515,3 +515,11 @@ determinística do arquivo do Edital, sem tocar no escritor dele, e acrescenta o
 - **SC-945** espera a conversa com destinatários reais, no piloto.
 - **D-006**: o limiar de cinco inscrições continua pedindo manifestação do encarregado de dados.
 - **D-009**: consolidado para a presidência sobre os próprios Processos.
+
+## Revisões posteriores
+
+A `187` (validade do processo seletivo), na ampliação de 15/12/2026, acrescentou a distribuição dos
+Editais do conjunto por condição da validade e a condição de cada Edital na relação, somando os fatos
+do relatório de cada um, sobre o mesmo universo — os não cancelados (FR-8958 da `187`). Não há filtro
+de validade aqui: ele mudaria o universo de todos os outros números; o filtro está na Lista de
+Processos (FR-8951 da `187`).

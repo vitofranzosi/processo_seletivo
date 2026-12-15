@@ -386,6 +386,11 @@ def vitrine(request):
         {versao.edital_id: versao.content for versao in versoes},
         agora,
     )
+    # **A validade de todos os cartões, em lote** (187, FR-8961, D-018): quatro consultas fixas. No
+    # cartão do Edital encerrado é ela que distingue o encerramento da reserva que ainda vale.
+    from processo_seletivo.divulgacao.application import validade as validade_app
+
+    validades = validade_app.leituras_em_lote([versao.edital for versao in versoes], agora)
     selecoes = [
         _selecao_da_vitrine(
             versao,
@@ -393,6 +398,7 @@ def vitrine(request):
             finais[versao.edital_id],
             siglas,
             leitura.resumo_do_acompanhamento(resultados.get(versao.edital_id, [])),
+            validade=validade_app.frase_do_cartao(validades[versao.edital_id]),
         )
         for versao in versoes
     ]
@@ -504,7 +510,9 @@ def _recortar_para_o_cartao(selecao, busca):
     )
 
 
-def _selecao_da_vitrine(versao, agora, desfecho=None, siglas=None, acompanhamento=None):
+def _selecao_da_vitrine(
+    versao, agora, desfecho=None, siglas=None, acompanhamento=None, validade=""
+):
     """O cartão da vitrine: o da página da seleção, mais o que decide clicar.
 
     Perfis e vagas vêm do conteúdo publicado, e não de uma contagem própria: é o mesmo número que
@@ -546,6 +554,8 @@ def _selecao_da_vitrine(versao, agora, desfecho=None, siglas=None, acompanhament
         "numero_no_titulo": bool(dados["titulo"]) and numero in dados["titulo"],
         # Resultado e prazo de recurso, resumidos pela regra da D-004 (072).
         "acompanhamento": acompanhamento,
+        # A validade, quando o término é conhecido (187, FR-8961).
+        "validade": validade,
         "dias_restantes": (
             _dias_ate(periodo.fim, agora)
             if periodo.estado == "aberto" and not (desfecho and desfecho.do_edital)

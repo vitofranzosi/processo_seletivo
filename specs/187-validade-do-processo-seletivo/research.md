@@ -295,3 +295,57 @@ Com o objeto presente, os quatro campos são alterados um a um e passam pela T-0
 
 **Prioridade.** É a P3, a última do incremento A. Se o nascimento na raiz exigir reescrever o
 mecanismo da coleção, ela vira pendência registrada da spec, e não atalho.
+
+## T-017 — A leitura em lote (FR-8952, FR-8960, D-015)
+
+**Quatro consultas, fixas.** (1) A regra vigente de cada Edital: `VersaoConsolidada` com
+`valid_from <= instante`, na ordem de desempate de `versoes_vigentes`, lendo só
+`content__validity` — a versão inteira de duzentos Editais seria megabytes por página. (2) Os registros
+de início com `registrado_em <= instante`. (3) As prorrogações com `publicado_em <= instante`. (4) Os
+Editais com definitiva publicada até o instante. As três últimas só para os Editais com regra; sem
+nenhum, a leitura é uma consulta.
+
+**O registro vigente num instante** é o que existia e não tinha sucessora existente naquele instante.
+Em lote, decide-se em memória sobre os registros lidos; por Edital, numa consulta com
+`exclude(sucessoras__registrado_em__lte=instante)`.
+
+**A regra de desempate mora num lugar só.** A consulta (1) fica em `publicacoes/application/selectors.py`,
+ao lado de `versoes_vigentes`, como `validades_vigentes`, para que as duas não divirjam.
+
+## T-018 — O filtro da Lista (FR-8951, D-013)
+
+O recorte ganha `validade`, no endereço como `?validade=`. A view lê os Editais da unidade uma vez
+(já lia, para a faixa), lê a validade deles em lote, e reduz a um conjunto de Processos; o conjunto
+entra como `id__in` em `listar_processos` e em `contar_por_situacao`, que continuam uma consulta cada.
+A paginação e as abas não mudam de forma. O valor desconhecido cai no padrão, como a aba.
+
+## T-019 — O Histórico e os registros posteriores (FR-8953)
+
+`_atos_da_conducao` (`auditoria/selectors.py`) reúne os identificadores dos atos auditados sob o próprio
+registro. Entram os de `InicioDaValidade` e `ProrrogacaoDaValidade`. `relatorio_trilha` ganha os
+rótulos das três operações.
+
+## T-020 — O relatório do Edital (FR-8954 a FR-8956)
+
+`fatos_do_edital` ganha a `Leitura` da validade no instante de referência, e `montar` a seção. O PDF lê
+o mesmo `Relatorio`. Os documentos de prorrogação entram em `_documentos`, com o endereço público da
+`187`. O início pendente entra nas pendências do relatório, com a frase do Andamento. O `fatos` que o
+consolidado soma passa a trazer a condição.
+
+## T-021 — O consolidado (FR-8958, D-016)
+
+A distribuição soma a condição que `fatos_do_edital` já traz, sobre o universo da `100` (os não
+cancelados). Sem consulta nova: o consolidado lê os fatos de cada Edital, e a validade vem neles.
+
+## T-022 — A Agenda (FR-8959, FR-8960, D-017)
+
+`ler` já tem os Editais da Agenda (publicados e encerrados). Lê-se a validade deles em lote, e cada
+término determinável vira um `Marco` pontual de espécie nova, `validade`, com o rótulo da natureza e o
+endereço da página da validade do Edital. Os filtros por espécie e por Edital valem para ele como para
+os demais.
+
+## T-023 — A vitrine (FR-8961, D-018)
+
+A vitrine já lê os Editais da página num número fixo de consultas. A leitura em lote soma até quatro,
+e o cartão do Edital encerrado recebe `frase_publica`. Sem filtro.
+

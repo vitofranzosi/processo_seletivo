@@ -96,7 +96,7 @@ test-pg DB_NAME=ps_187`).
 **Independent Test**: acrescentar a regra por Retificação a um Edital publicado sem ela.
 
 - [X] T042 [US6] O nascimento de `validity` na raiz da tela da Retificação, em `processo_seletivo/interface/retificacao.py` (T-016).
-- [X] T043 [US6] A conferência `_recusar_mudanca_da_validade` em `processo_seletivo/publicacoes/application/retificacoes.py`, com a antecipação em "Ver o que vai mudar" (`interface/views.py`). D-009.
+- [X] T043 [US6] A conferência `_recusar_mudanca_da_validade` em `processo_seletivo/publicacoes/application/retificacoes.py`. D-009. *(A antecipação em "Ver o que vai mudar" não estava feita: ver T058.)*
 - [X] T044 [P] [US6] Testes em `tests/integration/publicacoes/test_retificacao_da_validade.py`: a tabela da D-009; o nascimento em legado; os atos anteriores preservados.
 
 ## Phase 9: Polish
@@ -106,6 +106,25 @@ test-pg DB_NAME=ps_187`).
 - [X] T047 O roteiro do `quickstart.md` pelo navegador, com a captura das telas 1, 3, 4, 5, 7 e 8.
 - [X] T048 Auditoria de UI/UX das telas novas (vocabulário, 375 px, teclado, foco, contraste), com o relatório na pasta da spec.
 
+## Phase 10: Ampliação de 15/12 — a validade nas superfícies de gestão (US7)
+
+Espécie de cada tarefa: **[DEF]** defeito, **[ABERTO]** requisito da 187 não atendido, **[AMP]**
+ampliação autorizada (D-012).
+
+- [X] T050 [US7] [DEF] A leitura num instante: `inicio_vigente` e `_prorrogacoes` com `ate`, e `situacao_da_validade` por elas, em `processo_seletivo/divulgacao/application/validade.py` (FR-8957).
+- [X] T051 [US7] A leitura em lote `leituras_em_lote` e as frases `frase_da_lista`, em `processo_seletivo/divulgacao/application/validade.py`, com `validades_vigentes` em `processo_seletivo/publicacoes/application/selectors.py` (FR-8952, FR-8962; T-017).
+- [X] T052 [US7] [DEF] O Histórico: `_atos_da_conducao` em `processo_seletivo/auditoria/selectors.py`; os rótulos em `processo_seletivo/interface/relatorio_trilha.py` (FR-8953; T-019).
+- [X] T053 [US7] [ABERTO] [AMP] A Lista de Processos: o recorte e a frase em `processo_seletivo/interface/lista_de_processos.py`; o `id__in` em `processo_seletivo/processos/application/selectors.py`; a view e `interface/lista.html` (FR-8950, FR-8951; T-018).
+- [X] T054 [US7] [AMP] O relatório do Edital e o PDF: `processo_seletivo/interface/relatorio_do_edital.py`, `relatorio_pdf.py` e o template (FR-8954 a FR-8956; T-020).
+- [X] T055 [US7] [AMP] O consolidado: `processo_seletivo/interface/relatorio_consolidado.py` e `relatorio_consolidado_pdf.py` (FR-8958; T-021).
+- [X] T056 [US7] [AMP] A Agenda: `processo_seletivo/interface/agenda.py` e os templates dela (FR-8959, FR-8960; T-022).
+- [X] T057 [US7] [DEF] A vitrine: `processo_seletivo/portal/leitura.py` e `_cartao_da_selecao.html` (FR-8961; T-023).
+- [X] T058 [US7] [ABERTO] A antecipação da recusa da D-009 em "Ver o que vai mudar" (`interface/views.py`), que a T043 dava por feita e não estava.
+- [X] T059 [US7] [ABERTO] SC-3105: as prorrogações concorrentes em paralelo, em `tests/integration/divulgacao/test_validade_em_execucao.py`.
+- [X] T060 [P] [US7] Testes: `tests/interface/test_validade_nas_superficies.py` (Lista, filtro, orçamento, Histórico, Agenda, vitrine, a mesma data em toda superfície) e os do relatório e do consolidado.
+- [X] T061 [US7] As specs `099`, `100`, `101` e `129` citam a ampliação; `rastreabilidade.md`, a Visão do Sistema e a nota das Novidades.
+- [X] T062 [US7] Suíte inteira, auditoria de UI das superfícies (375 px, teclado, vocabulário) e `/speckit-analyze`.
+
 ## Dependencies
 
 - O Foundational (T002–T007) vem antes de tudo.
@@ -114,6 +133,8 @@ test-pg DB_NAME=ps_187`).
 - US3 e US4 dependem de US2: o início e as tabelas.
 - US5 depende de US2, de US3 e de US4.
 - US6: a T043 depende de US2, porque lê os registros. A T042 depende de US1.
+- US7: a T050 e a T051 vêm antes das demais da fase 10; a T054 vem antes da T055, porque o
+  consolidado soma os fatos do relatório. A T053, a T054, a T056 e a T057 tocam arquivos distintos.
 
 ## Parallel opportunities
 

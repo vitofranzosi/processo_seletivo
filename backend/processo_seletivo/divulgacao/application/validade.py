@@ -85,18 +85,32 @@ def regra_vigente(edital, instante):
     return regra if isinstance(regra, dict) else None
 
 
-def inicio_vigente(edital):
-    """O registro do início sem sucessora, ou `None`."""
-    return (
-        InicioDaValidade.objects.filter(edital=edital, sucessoras__isnull=True)
-        .select_related("publicacao")
-        .order_by("-registrado_em")
-        .first()
-    )
+def inicio_vigente(edital, ate=None):
+    """O registro do início sem sucessora, ou `None` — no instante `ate`, quando dado (FR-8957).
+
+    No instante, vigente é o registro que já existia e cuja sucessora ainda não existia: o
+    relatório emitido sobre um instante não pode citar o início que só foi corrigido depois dele.
+    """
+    consulta = InicioDaValidade.objects.filter(edital=edital)
+    if ate is None:
+        consulta = consulta.filter(sucessoras__isnull=True)
+    else:
+        consulta = consulta.filter(registrado_em__lte=ate).exclude(
+            sucessoras__registrado_em__lte=ate
+        )
+    return consulta.select_related("publicacao").order_by("-registrado_em").first()
 
 
-def _prorrogacoes(edital):
-    return tuple(ProrrogacaoDaValidade.objects.filter(edital=edital).order_by("numero"))
+#: O que as leituras não usam da prorrogação: o PDF e os bytes publicados saem pela rota do
+#: documento. Carregá-los em toda leitura levaria megabytes à Lista e à Agenda.
+_PESADOS = ("documento", "conteudo_publico")
+
+
+def _prorrogacoes(edital, ate=None):
+    consulta = ProrrogacaoDaValidade.objects.filter(edital=edital)
+    if ate is not None:
+        consulta = consulta.filter(publicado_em__lte=ate)
+    return tuple(consulta.defer(*_PESADOS).order_by("numero"))
 
 
 def _ha_definitiva(
@@ -134,13 +148,15 @@ def situacao_da_validade(edital, agora=None):
             prorrogacoes=(),
             cancelado=cancelado,
         )
-    registro = inicio_vigente(edital)
-    prorrogacoes = _prorrogacoes(edital) if registro is not None else ()
+    # Os registros do instante, e não os de hoje (FR-8957): `agora` é o instante de referência de
+    # quem lê, e o relatório emitido sobre ele não pode citar o que veio depois.
+    registro = inicio_vigente(edital, ate=agora)
+    prorrogacoes = _prorrogacoes(edital, ate=agora) if registro is not None else ()
     situacao = conta.condicao(
         regra=regra,
         inicio=registro.data_do_inicio if registro is not None else None,
         usadas=len(prorrogacoes),
-        ha_definitiva=registro is not None or _ha_definitiva(edital),
+        ha_definitiva=registro is not None or _ha_definitiva(edital, ate=agora),
         agora=agora,
     )
     return Leitura(
@@ -614,20 +630,155 @@ def situacao_pelo_conteudo(edital, conteudo, agora):
             prorrogacoes=(),
             cancelado=edital.status == Edital.Status.CANCELADO,
         )
-    registro = inicio_vigente(edital)
-    prorrogacoes = _prorrogacoes(edital) if registro is not None else ()
+    # No instante de quem lê (FR-8957): o relatório do Edital lê por aqui, com o conteúdo vigente
+    # que já leu, e não pode citar registro posterior à referência. Para quem lê agora, é o mesmo.
+    registro = inicio_vigente(edital, ate=agora)
+    prorrogacoes = _prorrogacoes(edital, ate=agora) if registro is not None else ()
     return Leitura(
         situacao=conta.condicao(
             regra=regra,
             inicio=registro.data_do_inicio if registro is not None else None,
             usadas=len(prorrogacoes),
-            ha_definitiva=registro is not None or _ha_definitiva(edital),
+            ha_definitiva=registro is not None or _ha_definitiva(edital, ate=agora),
             agora=agora,
         ),
         registro_do_inicio=registro,
         prorrogacoes=prorrogacoes,
         cancelado=edital.status == Edital.Status.CANCELADO,
     )
+
+
+# ---- leitura em lote (FR-8952, FR-8960, FR-8962; D-015) ----------------------------------------
+
+#: As condições do filtro da Lista (FR-8951), na ordem do seletor. `PROXIMA` é recorte da vigente:
+#: a que termina em até `conta.DIAS_DE_ANTECEDENCIA` dias.
+TODAS = ""
+PROXIMA = "PROXIMA"
+FILTROS = (
+    (TODAS, "todas"),
+    (conta.VIGENTE, "vigente"),
+    (PROXIMA, f"termina em até {conta.DIAS_DE_ANTECEDENCIA} dias"),
+    (conta.EXPIRADA, "expirada"),
+    (conta.INICIO_PENDENTE, "início a registrar"),
+    (conta.AGUARDANDO_RESULTADO, "aguardando o resultado final"),
+    (conta.NAO_ESTRUTURADA, "sem validade estruturada"),
+)
+ROTULO_DO_FILTRO = dict(FILTROS)
+
+
+def atende(leitura, filtro):
+    """A leitura está na condição que o filtro pede? O cancelado não está em nenhuma (D-013)."""
+    if leitura.cancelado:
+        return False
+    if filtro == PROXIMA:
+        return leitura.situacao.proxima_do_fim
+    return leitura.condicao == filtro
+
+
+def leituras_em_lote(editais, agora=None):
+    """A `Leitura` de cada Edital, em quatro consultas fixas (T-017).
+
+    É a mesma derivação de `situacao_da_validade` — a mesma regra vigente, os mesmos registros no
+    instante, a mesma `conta.condicao` —, só que lida de uma vez para a Lista, a Agenda e a vitrine,
+    que não podem custar uma consulta por Edital (FR-8952). Devolve `{edital.id: Leitura}`.
+    """
+    from django.utils import timezone
+
+    from processo_seletivo.publicacoes.application.selectors import validades_vigentes
+
+    agora = agora or timezone.now()
+    editais = list(editais)
+    regras = validades_vigentes(edital_ids=[edital.id for edital in editais], at=agora)
+    com_regra = [edital.id for edital in editais if isinstance(regras.get(edital.id), dict)]
+
+    inicios, prorrogacoes, com_definitiva = {}, {}, set()
+    if com_regra:
+        registros = list(
+            InicioDaValidade.objects.filter(edital_id__in=com_regra, registrado_em__lte=agora)
+        )
+        substituidos = {r.anterior_id for r in registros if r.anterior_id}
+        for registro in registros:
+            if registro.id in substituidos:
+                continue
+            atual = inicios.get(registro.edital_id)
+            if atual is None or registro.registrado_em > atual.registrado_em:
+                inicios[registro.edital_id] = registro
+        for prorrogacao in (
+            ProrrogacaoDaValidade.objects.filter(edital_id__in=com_regra, publicado_em__lte=agora)
+            .defer(*_PESADOS)
+            .order_by("edital_id", "numero")
+        ):
+            prorrogacoes.setdefault(prorrogacao.edital_id, []).append(prorrogacao)
+        sem_inicio = [i for i in com_regra if i not in inicios]
+        if sem_inicio:
+            com_definitiva = set(
+                PublicacaoResultado.objects.filter(
+                    edital_id__in=sem_inicio, natureza="DEFINITIVA", publicado_em__lte=agora
+                )
+                .values_list("edital_id", flat=True)
+                .distinct()
+            )
+
+    leituras = {}
+    for edital in editais:
+        regra = regras.get(edital.id)
+        regra = regra if isinstance(regra, dict) else None
+        registro = inicios.get(edital.id) if regra else None
+        usadas = tuple(prorrogacoes.get(edital.id, ())) if registro is not None else ()
+        leituras[edital.id] = Leitura(
+            situacao=conta.condicao(
+                regra=regra,
+                inicio=registro.data_do_inicio if registro is not None else None,
+                usadas=len(usadas),
+                ha_definitiva=registro is not None or edital.id in com_definitiva,
+                agora=agora,
+            ),
+            registro_do_inicio=registro,
+            prorrogacoes=usadas,
+            cancelado=edital.status == Edital.Status.CANCELADO,
+        )
+    return leituras
+
+
+def frase_da_condicao(leitura):
+    """A condição de um Edital numa relação de Editais, sem o sujeito (FR-8958): "até 15/03/2029".
+
+    Diferente da frase da Lista, diz também "sem validade estruturada" — numa relação a coluna
+    vazia seria lida como esquecimento —, e nunca "sem prazo" (FR-8904).
+    """
+    situacao = leitura.situacao
+    if leitura.cancelado:
+        return "não se aplica"
+    if situacao.condicao == conta.VIGENTE:
+        verbo = "termina em" if situacao.proxima_do_fim else "até"
+        return f"{verbo} {situacao.termino:%d/%m/%Y}"
+    if situacao.condicao == conta.EXPIRADA:
+        return f"expirada em {situacao.termino:%d/%m/%Y}"
+    return ROTULO_DO_FILTRO[situacao.condicao]
+
+
+def frase_da_lista(leitura, filtro=TODAS):
+    """A frase curta da linha do Edital na Lista de Processos (FR-8950, UX-1107), ou `""`.
+
+    Devolve `(frase, destaque)`. O não estruturado só tem frase sob o filtro que o pede (D-014): no
+    acervo inteiro ela seria ruído, e a ausência dela nada afirma.
+    """
+    situacao = leitura.situacao
+    if leitura.cancelado:
+        return "", False
+    if situacao.condicao == conta.NAO_ESTRUTURADA:
+        return (
+            ("Validade não estruturada", False) if filtro == conta.NAO_ESTRUTURADA else ("", False)
+        )
+    if situacao.condicao == conta.AGUARDANDO_RESULTADO:
+        return "Validade conta do resultado final", False
+    if situacao.condicao == conta.INICIO_PENDENTE:
+        return "Validade: registrar o início", False
+    if situacao.condicao == conta.EXPIRADA:
+        return f"Validade expirada em {situacao.termino:%d/%m/%Y}", False
+    if situacao.proxima_do_fim:
+        return f"Validade termina em {situacao.termino:%d/%m/%Y}", True
+    return f"Validade até {situacao.termino:%d/%m/%Y}", False
 
 
 def _prazo_da_regra(regra):
@@ -666,6 +817,36 @@ def frase_da_gestao(leitura):
         else:
             frase += f" · faltam {dias} dias"
     return frase
+
+
+def frase_do_fundamento(registro):
+    """O fundamento do início registrado, como a página da validade o diz (FR-8915, FR-8954)."""
+    if registro.publicacao_id:
+        publicada = conta.data_institucional(registro.publicacao.publicado_em)
+        return f"resultado definitivo publicado em {publicada:%d/%m/%Y}"
+    referencia = registro.ato_externo_referencia
+    return registro.ato_externo_identificacao + (f" ({referencia})" if referencia else "")
+
+
+def frase_das_restantes(situacao):
+    """Quantas prorrogações ainda cabem, em palavras (FR-8954), sem dizer o que o Edital calou."""
+    if situacao.restantes is None:
+        return "outra prorrogação depende de definição institucional"
+    if situacao.restantes == 0:
+        return "nenhuma prorrogação restante"
+    vezes = "vez" if situacao.restantes == 1 else "vezes"
+    return f"pode ser prorrogada mais {situacao.restantes} {vezes}"
+
+
+def frase_do_cartao(leitura):
+    """A linha do cartão da vitrine (FR-8961), ou `""`: só com o término conhecido.
+
+    A regra sem início ("2 anos a partir de…") é dita na página da seleção; no cartão ela não
+    distingue nada, e o espaço é do que decide clicar.
+    """
+    if leitura.cancelado or leitura.condicao not in (conta.VIGENTE, conta.EXPIRADA):
+        return ""
+    return frase_publica(leitura)
 
 
 def frase_publica(leitura):

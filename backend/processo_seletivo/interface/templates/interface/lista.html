@@ -63,12 +63,30 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
   </ul>
 </nav>
 
+{% comment %} O filtro de validade (187, FR-8951, UX-1108): ao lado das abas, e não uma quinta aba —
+   é outra dimensão, e combina com a aba e com a busca, que viajam ocultas. Sem script: escolher e
+   aplicar. {% endcomment %}
+<form class="filtro-de-validade" method="get" action="{% url 'interface:lista' %}">
+  {% if recorte.busca %}<input type="hidden" name="busca" value="{{ recorte.busca }}">{% elif recorte.situacao != "andamento" %}<input type="hidden" name="situacao" value="{{ recorte.situacao }}">{% endif %}
+  <label for="filtro-de-validade">Validade</label>
+  <span class="campo-do-filtro">
+    <select id="filtro-de-validade" name="validade" aria-describedby="filtro-de-validade-dica">
+      {% for valor, rotulo in filtros_de_validade %}
+      <option value="{{ valor }}"{% if recorte.validade == valor %} selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="botao secundario">Aplicar</button>
+  </span>
+  <span class="dica-da-busca" id="filtro-de-validade-dica">Mostra o Processo que tem algum Edital nessa situação.</span>
+</form>
+
 {% comment %} GET, sem a aba: uma busca nova volta à página 1 e procura em tudo (FR-4314, D-004). O
    texto buscado fica no campo depois da resposta (UX-271). {% endcomment %}
 <form class="busca-da-lista" method="get" action="{% url 'interface:lista' %}" role="search">
   {% comment %} A aba aberta viaja junto: a busca a ignora, mas a busca vazia volta a ela, e não ao
      padrão (Edge Cases). {% endcomment %}
   {% if recorte.situacao != "andamento" %}<input type="hidden" name="situacao" value="{{ recorte.situacao }}">{% endif %}
+  {% if recorte.validade %}<input type="hidden" name="validade" value="{{ recorte.validade }}">{% endif %}
   <label for="busca-da-lista">Buscar em todas as situações</label>
   <span class="campo-da-busca">
     <input type="search" id="busca-da-lista" name="busca" value="{{ recorte.busca }}"
@@ -80,8 +98,8 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
 
 {% comment %} A frase vem antes dos resultados (UX-273): quem buscou a partir de "Em andamento"
    precisa saber que a busca olhou em tudo antes de ler o selo "Cancelado" ao lado do nome. {% endcomment %}
-{% if contagem.todos or recorte.busca %}
-<p class="frase-do-recorte">{{ frase }}{% if recorte.busca %} <a href="{% url 'interface:lista' %}">Limpar a busca</a>{% endif %}</p>
+{% if contagem.todos or recorte.busca or recorte.validade %}
+<p class="frase-do-recorte">{{ frase }}{% if recorte.busca %} <a href="{% url 'interface:lista' %}">Limpar a busca</a>{% endif %}{% if recorte.validade %} <a href="{% url 'interface:lista' %}{{ sem_filtro_de_validade }}">Limpar o filtro de validade</a>{% endif %}</p>
 {% endif %}
 
 {% for processo in processos %}
@@ -138,6 +156,9 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
       {% for item in edital.retificacoes_em_curso %}
       {% include "interface/_marca_da_retificacao.html" with retificacao=item %}
       {% endfor %}
+      {% comment %} A validade logo depois do estado, em texto: "Encerrado · Validade até…" se lê junto
+      (187, FR-8950, UX-1107). Só o "termina em" tem destaque, e ele está no texto, não só na cor. {% endcomment %}
+      {% if edital.frase_da_validade %}<span class="validade-do-edital{% if edital.validade_em_destaque %} perto-do-fim{% endif %}">{{ edital.frase_da_validade }}</span>{% endif %}
       </span>
     </li>
     {% endfor %}

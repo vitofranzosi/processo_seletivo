@@ -252,6 +252,7 @@ def _atos_da_conducao(edital):
         Convocacao,
         DesfechoDaConvocacao,
     )
+    from processo_seletivo.divulgacao.models import InicioDaValidade, ProrrogacaoDaValidade
     from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
     from processo_seletivo.inscricoes.models import DocumentoSubmetido
     from processo_seletivo.ocupacao.models import AcrescimoDeVagas, ApuracaoDeOcupacao
@@ -304,6 +305,12 @@ def _atos_da_conducao(edital):
                     operation__in=OPERACOES_DO_DOCUMENTO_NA_FORMALIZACAO,
                 ).values("aggregate_id"),
             ).values_list("id", flat=True),
+            # O início, a correção do início e a prorrogação da validade (187, FR-8953): auditados
+            # sob o próprio registro, e sem esta linha nenhuma tela os alcançava — o Princípio VI
+            # cumprido no banco e não no canal de quem audita. Na mesma união, para que o
+            # orçamento do relatório continue constante.
+            InicioDaValidade.objects.filter(edital=edital).values_list("id", flat=True),
+            ProrrogacaoDaValidade.objects.filter(edital=edital).values_list("id", flat=True),
         ),
     ]
 

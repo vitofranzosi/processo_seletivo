@@ -386,6 +386,29 @@ class TestARetificacao:
             )
         assert recusa.value.code == "validade_ja_iniciada"
 
+    def test_ver_o_que_vai_mudar_antecipa_a_recusa(self, com_regra, gestor):
+        """T058: a conferência da tela recusa antes de a pessoa escrever a justificativa."""
+        from processo_seletivo.interface.views import _recusar_mudanca_de_regime
+        from processo_seletivo.publicacoes.application.selectors import effective_version
+
+        edital, _ = com_regra
+        _registrar(edital, gestor, _definitiva(edital))
+        projecao = effective_version(edital_id=edital.id).content
+        retira = [
+            {
+                "targetPath": "/validity/extension",
+                "operation": "REPLACE",
+                "newValue": r.NAO_PREVISTA,
+            }
+        ]
+        with pytest.raises(DomainError) as recusa:
+            _recusar_mudanca_de_regime(edital, projecao, retira)
+        assert recusa.value.code == "validade_ja_iniciada"
+        concede = [
+            {"targetPath": "/validity/duration/amount", "operation": "REPLACE", "newValue": 3}
+        ]
+        _recusar_mudanca_de_regime(edital, projecao, concede)
+
     def test_depois_da_prorrogacao_o_prazo_nao_se_retifica(self, com_regra, gestor):
         edital, _ = com_regra
         _registrar(edital, gestor, _definitiva(edital))

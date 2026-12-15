@@ -16,6 +16,9 @@ e as decisões do usuário de 15/12/2026 registradas nela (*Decisões do usuári
 > diretriz mil e noventa e cinco. A pasta `187` não existe em nenhum desses lugares. As decisões
 > começam em `D-001`.
 >
+> **A ampliação de 15/12** (D-012) continua as mesmas faixas: **FR-8950** a **FR-8962**, **SC-3109** a
+> **SC-3112**, **UX-1107** a **UX-1110** e **D-012** a **D-018**, livres na mesma medição.
+>
 > **Como esta spec cita outras.** Um requisito de outra feature é citado pelo identificador e pela
 > feature ("a FR-8628 da `184`"). Uma decisão de outra feature é citada pelo assunto e pela feature,
 > nunca pelo número.
@@ -89,6 +92,25 @@ Decisões do usuário sobre a auditoria, que não se reabrem aqui:
 - Q: O registro do início gera documento público próprio? → A: **Não.** É registro auditável ligado
   à publicação definitiva ou ao ato externo anexado; o portal mostra o início e o fundamento (D-011,
   FR-8915).
+
+### Session 2026-12-15 — ampliação às superfícies de gestão
+
+Encaminhamento do usuário depois da primeira entrega, que não se reabre aqui. A validade é dimensão
+transversal do domínio, e não funcionalidade da convocação; a evolução fica na própria 187 (D-012).
+
+- Q: O que fazer com o Histórico do Edital que não mostra o início nem a prorrogação? → A: **Corrigir
+  no PR #604**, como defeito da implementação (FR-8953).
+- Q: Relatórios, Lista de Processos e Agenda ficam para specs futuras? → A: **Não.** Entram agora, na
+  187: o Relatório do Edital e o PDF dele, a relação de documentos, a Lista de Processos com o sinal e
+  um filtro de validade, o Relatório consolidado e a Agenda (FR-8950 a FR-8961).
+- Q: Como é o filtro da Lista? → A: **Dimensão independente da situação administrativa**, combinável
+  com as abas e a busca, sem coluna nova. Um Edital encerrado com validade vigente tem de ser
+  encontrável e compreensível (FR-8951, UX-1108).
+- Q: E a vitrine pública? → A: **Sem filtro público** sem evidência de utilidade; avaliar se a
+  sinalização basta para distinguir encerramento de expiração (FR-8961, D-018).
+- Q: E o Kit de Divulgação? → A: **Inalterado**, salvo inconsistência concreta.
+- Q: Onde mora a conta? → A: **Uma fonte só**: término, condição, prorrogações e o limiar de 60 dias
+  não se duplicam em nenhuma superfície (FR-8962).
 
 ---
 
@@ -283,6 +305,45 @@ início.
 
 ---
 
+### User Story 7 - Gerir a validade em escala (Priority: P2)
+
+A gestora acompanha quarenta Editais de bolsistas, cada um com cadastro de reserva válido por dois
+anos. Na Lista de Processos, ela escolhe "Validade: termina em até 60 dias" e vê só os Processos com
+algum Edital nessa situação, cada Edital com "Validade termina em 20/01/2027" na própria linha. Troca
+para "Encerrados" e o filtro continua: são os certames encerrados cuja reserva ainda vale. No relatório
+do Edital, a seção da validade diz a regra, o início, o término original e o vigente, e cada
+prorrogação com o documento. O consolidado da unidade diz quantos Editais do conjunto estão em cada
+condição. A Agenda mostra, no dia 20/01/2027, "Término da validade — Edital 58/2026", marcado como
+prazo derivado, e não como Evento do cronograma. Depois de uma prorrogação, a data muda em todas essas
+telas ao mesmo tempo.
+
+**Why this priority**: controlar a validade sem os instrumentos para geri-la em escala obriga a abrir
+Edital por Edital — exatamente o que o registro estruturado existia para evitar.
+
+**Independent Test**: com Editais em cada condição, conferir o filtro em cada aba e com busca, o
+relatório e o PDF de um Edital prorrogado, o consolidado da unidade e a Agenda, antes e depois de uma
+prorrogação.
+
+**Acceptance Scenarios**:
+
+1. **Given** Editais em cada condição, **When** a gestão escolhe um valor do filtro de validade,
+   **Then** a lista mostra só os Processos com ao menos um Edital, não cancelado, naquela condição, e
+   as contagens das abas passam a contar com o filtro.
+2. **Given** o filtro "Vigente" e a aba "Encerrados", **When** a lista abre, **Then** mostra os
+   Processos encerrados com Edital de validade vigente, com o estado e a validade lidos juntos.
+3. **Given** um Edital prorrogado, **When** a gestão emite o relatório do Edital, **Then** a página e o
+   PDF dizem a regra, o início com o fundamento, o término original, o vigente, cada prorrogação e o
+   documento dela, que também está na relação de documentos.
+4. **Given** o Histórico do Edital, **When** a comissão registra, corrige o início ou prorroga,
+   **Then** cada registro aparece nele com rótulo próprio.
+5. **Given** um Edital com término determinável, **When** a gestão abre a Agenda no mês do término,
+   **Then** vê um só marco "Término da validade", com a natureza dita, que leva ao Edital; depois de
+   uma prorrogação, o marco muda de dia e não se duplica.
+6. **Given** um Edital encerrado na vitrine pública com validade vigente, **When** o candidato o vê,
+   **Then** o cartão diz a validade ao lado de "Edital encerrado".
+
+---
+
 ### Edge Cases
 
 - **Mês sem o dia equivalente.** 31/08 + 6 meses = 28/02 (29/02 em ano bissexto). 29/02/2028 + 1 ano =
@@ -472,6 +533,59 @@ início.
 
 ---
 
+### Ampliação de 15/12: a validade nas superfícies de gestão
+
+Cada requisito abaixo é de uma de três espécies, e a espécie está entre parênteses: **defeito** da
+implementação entregue, requisito **aberto** da própria 187, ou **ampliação** autorizada no
+encaminhamento de 15/12.
+
+- **FR-8950** *(aberto: FR-8943 e FR-8946)* — Na Lista de Processos, cada Edital da linha DEVE dizer a
+  validade numa frase curta, depois do estado administrativo, sem coluna nova: "Validade até
+  dd/mm/aaaa"; "Validade termina em dd/mm/aaaa", com destaque, faltando 60 dias ou menos; "Validade
+  expirada em dd/mm/aaaa"; "Validade: registrar o início"; "Validade conta do resultado final". O
+  Edital cancelado e o não estruturado não têm frase, salvo o não estruturado sob o filtro que o pede
+  (D-014).
+- **FR-8951** *(ampliação)* — A Lista de Processos DEVE ter um filtro de validade, independente da
+  situação administrativa, com os valores: todas (padrão), vigente, termina em até 60 dias, expirada,
+  início a registrar, aguardando o resultado final e sem validade estruturada. O Processo entra quando
+  ao menos um Edital dele, não cancelado, está na condição. O filtro DEVE combinar com as abas e com a
+  busca, DEVE ficar no endereço, e as contagens das abas e a frase do recorte DEVEM contar com ele.
+- **FR-8952** *(aberto: T040)* — A Lista DEVE ler a validade de todos os Editais da unidade num número
+  fixo de consultas, que não cresce com o número de Editais.
+- **FR-8953** *(defeito: FR-8934)* — O Histórico do Edital DEVE mostrar o registro do início, a
+  correção e cada prorrogação. Os registros posteriores ao desfecho, no relatório do Edital, DEVEM
+  contá-los com rótulo próprio, e não como "outros registros".
+- **FR-8954** *(ampliação)* — O relatório do Edital (`099`) DEVE ter, na página e no PDF, pela mesma
+  derivação, a validade do Edital no instante de referência: a regra, o marco de contagem, o início com
+  o fundamento, o término original, o término vigente, a condição, a prorrogação prevista com as usadas
+  e as restantes, e cada prorrogação com o número, a data da publicação, o término novo e o documento.
+  Sem regra, DEVE dizer que o Edital não estrutura a validade, sem a chamar de ilimitada. No Edital
+  cancelado, DEVE dizer que a validade não se aplica.
+- **FR-8955** *(ampliação)* — A relação de documentos do relatório do Edital DEVE incluir o documento
+  de cada prorrogação, com o resumo criptográfico e o endereço público.
+- **FR-8956** *(ampliação)* — O início pendente DEVE ser providência do Edital no relatório, como já é
+  no Andamento (FR-8942).
+- **FR-8957** *(defeito: FR-8935)* — A leitura da validade num instante DEVE considerar só os registros
+  de início e as prorrogações existentes naquele instante. Toda superfície que lê num instante de
+  referência DEVE ler por ela.
+- **FR-8958** *(ampliação)* — O relatório consolidado (`100`) DEVE dizer quantos Editais do conjunto,
+  fora os cancelados, estão em cada condição — vigente, termina em até 60 dias, expirada, início a
+  registrar, aguardando o resultado final, sem validade estruturada —, somando os fatos do relatório
+  de cada Edital, e a relação de Editais DEVE trazer a condição de cada um. "Sem validade estruturada"
+  NÃO DEVE ser dito como "sem prazo".
+- **FR-8959** *(ampliação)* — A Agenda dos Editais (`101`) DEVE mostrar, para cada Edital da Agenda com
+  término determinável, um marco "Término da validade" no dia do término vigente, de espécie própria
+  no filtro, com a natureza dita ("prazo derivado da validade, e não Evento do cronograma") e o
+  caminho para o Edital. Um marco por Edital: a prorrogação muda o dia, sem deixar o término anterior.
+- **FR-8960** *(ampliação)* — A Agenda DEVE ler a validade em número fixo de consultas, sem gravar
+  nada.
+- **FR-8961** *(defeito: FR-8946)* — O cartão da vitrine pública DEVE dizer a validade, pela frase
+  pública, quando o término é conhecido (vigente ou expirada) — e é ela que, no Edital encerrado, o
+  separa da reserva que acabou. A vitrine NÃO DEVE ganhar filtro de validade (D-018).
+- **FR-8962** *(ampliação)* — Toda superfície DEVE ler a condição, o término, as prorrogações e o
+  limiar de 60 dias pela mesma derivação do domínio, por Edital ou em lote, e as frases curtas DEVEM
+  morar junto das frases da 187. Nenhuma superfície recalcula data.
+
 ### Diretrizes de interface
 
 - **UX-1100** — **A validade fica ao lado do texto da seção, na mesma etapa da composição.** Mesma
@@ -490,6 +604,15 @@ início.
   a linha da validade.
 - **UX-1106** — **"Prazo de inscrição prorrogado" e "validade prorrogada" nunca se abreviam para
   "prorrogado"** na mesma tela.
+- **UX-1107** — **Na Lista, a validade é texto da linha do Edital**, logo depois do estado, e nunca
+  coluna: "Encerrado · Validade até 15/03/2028" se lê junto. Só o "termina em" tem destaque.
+- **UX-1108** — **O filtro de validade é um seletor ao lado das abas, e não uma quinta aba.** O
+  padrão diz "Validade: todas". Com o filtro ativo, a frase do recorte o nomeia ("3 Processos com
+  validade vigente, em Encerrados") e oferece "Limpar o filtro de validade".
+- **UX-1109** — **Na Agenda, o término da validade se distingue do Evento** pela espécie e pelo texto,
+  e não só pela cor.
+- **UX-1110** — **No relatório, a validade é uma seção própria**, em "rótulo: valor", e as
+  prorrogações uma tabela; o PDF repete a página.
 
 ### Key Entities
 
@@ -528,6 +651,14 @@ início.
   portal, o estado e a validade, e a confirmação do encerramento do Processo diz o término.
 - **SC-3108** — Zero Editais publicados antes desta feature passam a recusar qualquer ato, e zero telas
   dizem "validade ilimitada" ou equivalente.
+- **SC-3109** — Na Lista de Processos, o número de consultas não muda quando a unidade passa de um
+  Edital a cinco, e as consultas da validade são as mesmas quatro.
+- **SC-3110** — Com Editais em cada condição, cada valor do filtro de validade devolve exatamente os
+  Processos esperados, em cada aba e com busca.
+- **SC-3111** — Para o mesmo Edital e o mesmo instante, o término dito pela Lista, pelo Centro, pelo
+  relatório e o PDF, pelo consolidado, pela Agenda e pelo portal é o mesmo, antes e depois de uma
+  prorrogação.
+- **SC-3112** — 100% dos registros de início, correção e prorrogação aparecem no Histórico do Edital.
 
 ---
 
@@ -644,6 +775,54 @@ O início reconhece um fato que já é público: a publicação definitiva, ou o
 é anexado. Um documento a mais repetiria o que já está publicado. O portal mostra o início e o
 fundamento. A prorrogação é decisão nova da autoridade, com efeito externo, e por isso é publicada.
 
+### D-012 — A ampliação fica na própria 187
+
+Decisão do usuário de 15/12: a validade é dimensão transversal, e uma spec por superfície fragmentaria
+a funcionalidade. A ampliação separa as três espécies — defeito, requisito aberto e ampliação —, e
+cada requisito novo diz a sua. As decisões da `099`, da `100`, da `101` e da `129` continuam valendo; o
+que muda nelas é registrado aqui e citado lá.
+
+### D-013 — A Lista mostra Processos; o filtro escolhe o Processo pelo Edital
+
+A linha da Lista é o Processo, e a validade é do Edital. O filtro escolhe o Processo que tem **ao
+menos um** Edital não cancelado na condição, e a linha continua mostrando todos os Editais dele, cada
+um com a sua frase: esconder os outros Editais faria a linha dizer menos do que o Processo é. O
+cancelado não entra em filtro nenhum, porque nele a validade não se aplica.
+
+### D-014 — "Sem validade estruturada" não se escreve em toda linha
+
+Todo Edital publicado antes da 187 é não estruturado. Escrever "Validade não estruturada" em cada
+linha repetiria a mesma frase no acervo inteiro e a tornaria ruído. A frase aparece quando o filtro
+"sem validade estruturada" está ativo — quando é a resposta à pergunta feita —, e a ausência dela
+nunca é lida como validade ilimitada (FR-8904), porque nada na linha a afirma.
+
+### D-015 — A leitura em lote é a mesma derivação
+
+A Lista, a Agenda e a vitrine leem a validade de muitos Editais. A leitura em lote faz quatro
+consultas fixas — a regra vigente de cada Edital, os registros de início, as prorrogações e a
+existência de definitiva — e entrega cada Edital à mesma função de domínio que a leitura de um Edital
+usa. A regra vigente sai pela regra de desempate de `versoes_vigentes`, e não por uma segunda.
+
+### D-016 — O consolidado ganha a distribuição, e não um filtro
+
+O consolidado escolhe Editais por período, e todo número dele tem o mesmo universo (as decisões da
+`100`). Um filtro de validade mudaria o universo de todos os outros números. A validade entra como
+distribuição do conjunto e como coluna da relação de Editais; quem quer os Editais de uma condição usa
+o filtro da Lista.
+
+### D-017 — Na Agenda, o término é prazo derivado
+
+A Agenda projeta o cronograma publicado. O término da validade não é Evento do cronograma: é derivado
+da regra e dos registros. Entra como espécie própria, com o texto que diz a natureza, e se lê a cada
+abertura, sem tabela nova. Só o término vigente aparece; o término original de um Edital prorrogado
+está no relatório e na página da validade.
+
+### D-018 — Na vitrine, a frase basta
+
+Nenhuma evidência mostra candidato procurando seleção por validade, e um filtro público convidaria a
+crer que a reserva expirada ainda aceita alguma coisa. O cartão do Edital encerrado com reserva
+vigente passa a dizer a validade, que é a informação que distingue encerramento de expiração.
+
 ### Outras premissas
 
 - A comissão do Processo, que já conduz a ocupação e a convocação, registra o início e a prorrogação.
@@ -666,3 +845,5 @@ fundamento. A prorrogação é decisão nova da autoridade, com efeito externo, 
 - Avisos por tempo aos candidatos ou à gestão.
 - Registro posterior de prorrogação praticada fora do GPS.
 - Os limites do calendário acadêmico de 69/2026 e 76/2026, que não são validade.
+- Filtro de validade na vitrine pública (D-018) e no relatório consolidado (D-016).
+- Mudança no Kit de Divulgação, que não fala de validade do processo seletivo.

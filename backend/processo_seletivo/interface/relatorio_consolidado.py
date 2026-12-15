@@ -24,6 +24,7 @@ from datetime import date, datetime, time
 
 from django.utils import timezone
 
+from processo_seletivo.divulgacao.application import validade as validade_do_edital
 from processo_seletivo.interface import relatorio_do_edital as rel
 from processo_seletivo.interface import visao_geral
 from processo_seletivo.interface.relatorio_do_edital import (
@@ -352,6 +353,8 @@ class LinhaDaRelacao:
     primeira: datetime | None
     situacao: str
     especie: str
+    #: A condição da validade do Edital na data dos dados (187, FR-8958).
+    validade: str = ""
 
 
 @dataclass(frozen=True)
@@ -415,6 +418,8 @@ class Consolidado:
     frases: list = field(default_factory=list)
     indicadores: list = field(default_factory=list)
     pontos_de_atencao: list = field(default_factory=list)
+    #: `(condição, Editais)` da validade, sobre o universo — vazio quando nenhum fato a traz (187).
+    validade: list = field(default_factory=list)
 
     @property
     def titulo(self):
@@ -423,6 +428,15 @@ class Consolidado:
     @property
     def data_dos_dados(self):
         return DATA_DOS_DADOS.format(instante=rel.instante_por_extenso(self.referencia))
+
+
+#: O que a distribuição da validade não diz, na página e no PDF (187, FR-8958). O limiar é o da
+#: conta da 187, e não um número escrito aqui.
+NOTA_DA_VALIDADE = (
+    f"Os Editais que terminam em até {validade_do_edital.conta.DIAS_DE_ANTECEDENCIA} dias também "
+    "estão entre os vigentes. Sem validade estruturada quer dizer que o Edital não a declara no "
+    "GPS, e não que ela seja ilimitada. Os cancelados ficam fora."
+)
 
 
 ROTULOS_DAS_PENDENCIAS = {
@@ -436,6 +450,7 @@ ROTULOS_DAS_PENDENCIAS = {
     rel.CONVOCACAO_VENCIDA: "convocação com prazo encerrado sem registro de resposta",
     rel.RECURSO_AGUARDANDO: "recurso aguardando decisão",
     rel.APTAS_SEM_DISPONIBILIZACAO: "inscrição apta sem documentos disponibilizados ao setor",
+    rel.INICIO_DA_VALIDADE_PENDENTE: "início da validade ainda não registrado",
 }
 ORDEM_DAS_PENDENCIAS = tuple(ROTULOS_DAS_PENDENCIAS)
 ROTULOS_NO_PLURAL = {
@@ -449,6 +464,7 @@ ROTULOS_NO_PLURAL = {
     rel.CONVOCACAO_VENCIDA: "convocações com prazo encerrado sem registro de resposta",
     rel.RECURSO_AGUARDANDO: "recursos aguardando decisão",
     rel.APTAS_SEM_DISPONIBILIZACAO: "inscrições aptas sem documentos disponibilizados ao setor",
+    rel.INICIO_DA_VALIDADE_PENDENTE: "inícios da validade ainda não registrados",
 }
 
 
@@ -575,6 +591,21 @@ def consolidar(fatos, conjunto, *, agora, unidade=None):
     ]
 
     situacoes = Counter(f.edital.status for f in fatos)
+    # A validade, pela condição que cada relatório de Edital já leu (187, FR-8958, D-016): a
+    # mesma `atende` do filtro da Lista, sobre o universo da `100`. Nenhuma data é contada aqui.
+    com_validade = [f.validade for f in universo if f.validade is not None]
+    validade = (
+        [
+            (
+                rotulo,
+                sum(1 for leitura in com_validade if validade_do_edital.atende(leitura, filtro)),
+            )
+            for filtro, rotulo in validade_do_edital.FILTROS
+            if filtro != validade_do_edital.TODAS
+        ]
+        if com_validade
+        else []
+    )
     consolidado = Consolidado(
         referencia=agora,
         conjunto=conjunto,
@@ -644,9 +675,11 @@ def consolidar(fatos, conjunto, *, agora, unidade=None):
                     rel.ENCERRAMENTO: "encerramento",
                     rel.INTERRUPCAO: "interrupção",
                 }[f.especie],
+                validade=(validade_do_edital.frase_da_condicao(f.validade) if f.validade else ""),
             )
             for f in fatos
         ],
+        validade=validade,
     )
     consolidado.situacao_no_gps = " · ".join(f"{n} {rotulo}" for rotulo, n in consolidado.situacoes)
     if consolidado.com_pendencia:

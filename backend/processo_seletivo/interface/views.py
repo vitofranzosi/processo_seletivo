@@ -109,6 +109,7 @@ from processo_seletivo.comissoes.domain.etapas import (
 )
 from processo_seletivo.comissoes.models import Funcao
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
+from processo_seletivo.divulgacao.application import validade as validade_app
 from processo_seletivo.divulgacao.application.publicar import (
     assinatura_da_previa,
 )
@@ -324,7 +325,19 @@ def lista(request):
         return identidade.pedir_identificacao(request)
 
     recorte = lista_de_processos.recorte_de(request.GET)
-    contagem = contar_por_situacao(actor=ator, busca=recorte.busca)
+    editais = list(editais_da_unidade(actor=ator))
+    # **A validade de todos os Editais da unidade, em lote** (187, FR-8950 a FR-8952): quatro
+    # consultas, quantos Editais houver. Todos, e não só os da página, porque o filtro escolhe os
+    # Processos antes de paginar — e um Processo entra quando algum Edital dele atende (D-013).
+    validades = validade_app.leituras_em_lote(editais)
+    filtrados = None
+    if recorte.validade:
+        filtrados = {
+            edital.processo_id
+            for edital in editais
+            if validade_app.atende(validades[edital.id], recorte.validade)
+        }
+    contagem = contar_por_situacao(actor=ator, busca=recorte.busca, processo_ids=filtrados)
     total = (
         contagem.encontrados_no_total
         if recorte.busca
@@ -332,12 +345,11 @@ def lista(request):
     )
     pagina = lista_de_processos.paginar(recorte, total)
     processos = list(
-        listar_processos(actor=ator, grupo=recorte.grupo, busca=recorte.busca)[
-            pagina.inicio : pagina.inicio + lista_de_processos.POR_PAGINA
-        ]
+        listar_processos(
+            actor=ator, grupo=recorte.grupo, busca=recorte.busca, processo_ids=filtrados
+        )[pagina.inicio : pagina.inicio + lista_de_processos.POR_PAGINA]
     )
 
-    editais = list(editais_da_unidade(actor=ator))
     # **A entrada de quem homologa e de quem publica** (103, FR-2706, D-002): uma consulta para a
     # unidade inteira (FR-2707). Serve à marca da linha e à faixa, que a recebe pronta.
     em_curso = atos_retificacao.em_curso_por_edital((edital.id for edital in editais), ator)
@@ -360,6 +372,10 @@ def lista(request):
             # O título do Edital só quando difere do do Processo (FR-4318): na maioria repete, e a
             # linha compacta não tem por que dizer a mesma coisa duas vezes.
             edital.titulo_difere = _sem_espacos(edital.title) != _sem_espacos(processo.title)
+            # A validade, ao lado do estado, e nunca coluna (FR-8950, UX-1107).
+            edital.frase_da_validade, edital.validade_em_destaque = validade_app.frase_da_lista(
+                validades[edital.id], recorte.validade
+            )
         processo.vinculo = vinculos.get(processo.id)
         # E a recíproca: **quem pode gerir vê o caminho**, ainda que não integre a comissão. O
         # gestor com `comissao:gerir` que não fosse membro não recebia link nenhum para a comissão
@@ -385,6 +401,8 @@ def lista(request):
             "pagina": pagina,
             "contagem": contagem,
             "abas": lista_de_processos.abas(recorte, contagem),
+            "filtros_de_validade": lista_de_processos.FILTROS_DE_VALIDADE,
+            "sem_filtro_de_validade": lista_de_processos.sem_filtro_de_validade(recorte),
             "frase": (
                 lista_de_processos.frase_da_busca(pagina, contagem)
                 if recorte.busca
@@ -4898,13 +4916,21 @@ def _base_da_composicao(edital, dados):
 
 
 def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
-    """A recusa de `retificacoes.py` sobre o conteúdo que as alterações produziriam (185)."""
+    """As recusas de `retificacoes.py` que quem confere precisa saber antes de justificar: a do
+    regime da Etapa (185) e a da regra de validade depois do início (187, D-009, T058).
+
+    As duas são as mesmas da gravação, sobre o conteúdo que as alterações produziriam. A da validade
+    lê o instante de agora, como a criação: a publicação confere de novo, no instante em que passa a
+    valer.
+    """
     from processo_seletivo.publicacoes.application.retificacoes import (
+        _recusar_mudanca_da_validade,
         _recusar_mudanca_de_regime_com_ato_dependente,
     )
 
     proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
     _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
+    _recusar_mudanca_da_validade(edital, projecao, proposto)
 
 
 @require_http_methods(["GET", "POST"])
@@ -5798,6 +5824,10 @@ OPERACOES = {
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
     validade_command.OPERACAO: "Alteração da validade do processo seletivo",
+    # Os atos da validade em execução (187, FR-8953): sem rótulo, o Histórico os diria pelo código.
+    validade_app.REGISTRAR_INICIO: "Registro do início da validade",
+    validade_app.CORRIGIR_INICIO: "Correção do início da validade",
+    validade_app.PRORROGAR: "Prorrogação da validade",
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
