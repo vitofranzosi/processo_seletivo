@@ -248,7 +248,7 @@ fora do app. Com a alternativa A, cada consumidor cai em uma de quatro classes:
 | `publicacoes/application/retificacoes.py:419` | durante ou depois | ✓ | Conta afetadas; a cancelada não é afetada |
 | classificação, ocupação, convocação, recursos, requerimentos | depois | — | Pela porta |
 | `seed_demo.py:1239,1410`, `treinamento/retrato.py:43` | sintético | ◐ | Cenário novo; o retrato passa a ver a tabela do ato |
-| `duvidas` (assistente) | — | ◐ | A FAQ do Edital deve responder "posso cancelar?" a partir do campo normativo (C-2) |
+| `duvidas` (assistente) | — | ◐ | A FAQ deve responder "posso cancelar?" com a regra geral (decisão Q2, §9.1) |
 
 ### 4.3 O que o recorte "só durante o período" garante
 
@@ -275,7 +275,7 @@ mesma condição, `recebe_inscricoes`, governando o cancelamento**, nenhum ato p
 | R7 | **Ciclo de cancelar e reinscrever** para gerar ruído ou poluir números | Baixa | Cada ciclo exige código novo e documentos de novo. Limite opcional por Edital (§9, Q9) |
 | R8 | **Comprovante do envio contradito.** O PDF/A do envio é congelado e continua dizendo "enviada" | Média | Não reescrever esse PDF (AGENTS.md: mexer ali muda o comprovante de quem já se inscreveu). Emitir **comprovante de cancelamento** próprio e marcar a tela da inscrição (C-11) |
 | R9 | **LGPD.** Documentos de uma inscrição cancelada continuam armazenados | Média | Preservação, como na `182` (FR-8442): a eliminação segue a política institucional ainda aberta (PC-003 da `010`). Registrar como pendência, sem expurgo nesta feature. Motivo do cancelamento opcional e por lista fechada, sem texto livre (minimização) |
-| R10 | **Edital publicado antes da feature.** Mudar a regra no meio do certame | Média | Só vale para Edital cuja versão vigente declare o campo normativo (C-2). Edital já publicado só ganha o direito por Retificação |
+| R10 | **Edital publicado antes da feature.** Mudar a regra no meio do certame | Média | Proposta original: só para Edital que declare o direito. **Decisão Q2 (§9.1): vale para todos; risco aceito** |
 
 ## 6. Fluxo seguro proposto (portal)
 
@@ -283,7 +283,7 @@ mesma condição, `recebe_inscricoes`, governando o cancelamento**, nenhum ato p
 
 - Em **Minhas inscrições** e na conferência da inscrição enviada, aparece o link "Cancelar esta
   inscrição". Ele tem aparência secundária de perigo, nunca de ação principal.
-- O link só aparece quando o cancelamento é admissível: Edital declara o direito, período aberto,
+- O link só aparece quando o cancelamento é admissível: período aberto,
   inscrição `SUBMETIDA` da titular, sem ato que feche o universo.
 - Fora disso, a conferência diz por que não é possível ("O prazo para cancelar terminou em
   dd/mm/aaaa às hh:mm").
@@ -327,7 +327,6 @@ A tela "Cancelar a inscrição INS-2026-XXXXXXXX" mostra:
    - titularidade (404 se não for a titular);
    - status `SUBMETIDA`;
    - `recebe_inscricoes` verdadeiro;
-   - direito declarado pela versão vigente;
    - nenhum ato que feche o universo;
    - código válido e não consumido.
 4. Gravação do ato `CancelamentoDaInscricao` (append-only), depois a transição `SUBMETIDA→CANCELADA`
@@ -357,7 +356,7 @@ de spec.
 
 - **C-1:** a inscrição ganha o estado `CANCELADA`, alcançável só a partir de `SUBMETIDA`, e
   terminal.
-- **C-2:** o direito é norma do Edital. O campo novo (nome a definir, por exemplo
+- **C-2 (retirada pela decisão Q2, §9.1):** o direito é norma do Edital. O campo novo (nome a definir, por exemplo
   `registrationCancellation`) é retificável, aparece no PDF como cláusula e é lido pela FAQ do
   assistente. Sem o campo, não há cancelamento.
 - **C-3:** a janela é a de `recebe_inscricoes`: Edital publicado, período aberto e não cancelado.
@@ -393,7 +392,6 @@ de spec.
 | `015` | FR-063 a FR-066 (teto) | A cancelada não conta |
 | `148`, `181` | Fora do escopo | Remover a frase "não existe no sistema" |
 | `182` | FR-8416 (ciclo de vida), FR-8415 | Estado `DISSOLVIDO`; cancelamento também invalida a prévia |
-| `001` / contrato do Edital | — | Campo normativo do direito de cancelar (C-2); importação estruturada (`183`) |
 
 Lembrete do AGENTS.md: `tests/test_citacoes_de_requisito.py` falha se uma citação `FR-`, `D-` ou
 `UX-` não existir em nenhuma spec. As emendas precisam criar os identificadores antes de o código
@@ -415,6 +413,28 @@ citá-los.
 | Q10 | A nova inscrição aproveita dados e documentos da cancelada? | **Dados pessoais sim**, porque já vêm da identidade. **Documentos não** na primeira versão: reaproveitar documento de inscrição cancelada exige regra de validade por versão, como o `documentos_reaproveitaveis` da `182` |
 | Q11 | A comissão também pode cancelar? | **Fora deste incremento.** É ato institucional, com outra autorização e outra motivação |
 
+### 9.1 Decisões registradas em 2026-12-15
+
+O usuário decidiu as questões abaixo.
+
+| # | Decisão | Efeito sobre o estudo |
+|---|---|---|
+| Q1 | **Permitir**, com a alternativa A | Reabre o P-11/I5 do estudo de 17/11 |
+| Q2 | **Vale para todos os Editais**, sem campo normativo e inclusive para os já publicados com período aberto. Contrária à recomendação | **C-2 sai.** A F5 se reduz a FAQ do assistente e texto de ajuda, sem contrato, assistente de criação, importação ou cláusula no PDF. O **R10 fica aceito como risco residual**: um Edital publicado cujo texto proíba alterar a inscrição depois do envio passa a ter uma regra no sistema que o texto não diz. A comissão precisa conferir os Editais em curso quando a feature entrar em produção |
+| Q3 | **Só durante o período de inscrições** | C-3 |
+| Q4 | **Código novo por e-mail**, além das duas confirmações | C-6 e §6.3 |
+| Q6, Q7 | **Canceladas só na gestão**: a relação pública não as menciona; os painéis mostram "N recebidas · M canceladas" | §4.2 |
+| Q10 | **Documentos não são reaproveitados** na nova inscrição | §6.2 |
+
+As demais seguem a recomendação do §9 até decisão em contrário:
+
+- Q5: motivo opcional, por lista fechada.
+- Q8: comprovante de cancelamento em PDF/A.
+- Q9: sem limite de cancelamentos.
+- Q11: a comissão não cancela neste incremento.
+
+**Com isso, nenhuma decisão bloqueia a abertura da spec.**
+
 ## 10. Incremento em fatias
 
 | Fatia | Conteúdo | Depende de |
@@ -423,7 +443,7 @@ citá-los.
 | F2. Coincidências | Estado `DISSOLVIDO`; recálculo no cancelamento; prévia invalidada | F1 |
 | F3. Portal | Telas do §6; finalidade `CANCELAR_INSCRICAO` no `DesafioDeAcesso`; aviso por e-mail; comprovante de cancelamento; ramos "cancelada" nos pontos ✗ do §4.2 | F1 |
 | F4. Gestão | Lista com terceira seção; `visao_geral`, `supervisao`, `acoes`, `andamento`; relatório de execução e consolidado com recorte rotulado | F1 |
-| F5. Norma do Edital | Campo normativo, validação, cláusula no PDF, assistente de criação, importação (`183`), Retificação, FAQ do assistente | Q2 |
+| F5. Ajuda | FAQ do assistente e textos de ajuda do portal. Pela decisão Q2 (§9.1), não há campo normativo, assistente de criação, importação nem cláusula no PDF | — |
 | F6. Apoio | `seed_demo`, cenário de treinamento, nota das Novidades (seguir `doc/curadoria-das-novidades.md`) | F3 |
 
 Os testes que precisam existir:
@@ -454,7 +474,8 @@ Os testes que precisam existir:
    atos do Edital não ficam pendentes.
 10. **Período reaberto.** Com a relação do sorteio já congelada, uma Retificação estende o período, e
     o cancelamento da inscrição que consta da relação é recusado com o motivo.
-11. **Edital sem o direito.** O link não aparece, e um POST montado à mão é recusado.
+11. **Período encerrado.** O link não aparece, e um POST montado à mão é recusado. Pela decisão Q2,
+    não existe "Edital sem o direito".
 12. **Imutabilidade.** `UPDATE` em qualquer coluna da cancelada, ou de volta a `SUBMETIDA`, é recusado
     pelo gatilho.
 13. **Comprovantes.** O PDF do envio continua idêntico ao emitido. O comprovante de cancelamento
