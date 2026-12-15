@@ -25,6 +25,7 @@ antes fica por um ciclo na página anterior, por um link só, no fim da administ
   {% comment %} Três estados, e não um selo só (FR-4720): "Publicado" responde à situação administrativa e cala sobre a seleção. {% endcomment %}
   <dl class="cc-estados">
     <div><dt>Situação administrativa</dt><dd><span class="situacao s-{{ edital.status }}">{{ edital.status|situacao }}</span> <span class="cc-fraco">Processo {{ edital.processo.status|situacao|lower }}</span></dd></div>
+    {% if linha_da_validade %}<div><dt>Validade</dt><dd>{{ linha_da_validade }} <a class="acao" href="{% url 'interface:validade-do-processo-seletivo' edital.id %}">Ver a validade</a></dd></div>{% endif %}
     <div><dt>Inscrições</dt><dd>{{ linha_das_inscricoes }}</dd></div>
     <div><dt>Seu papel aqui</dt><dd>{{ centro.papel }}</dd></div>
   </dl>

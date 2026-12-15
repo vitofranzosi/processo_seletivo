@@ -442,6 +442,21 @@ def acrescentar_vagas_no_perfil(
         marco_intermediario.recusar(
             effective_version(edital_id=edital.id, at=ctx.now).content, perfil, marco
         )
+        # A validade do processo seletivo (187, FR-8921, D-004): o recorte é o Perfil, porque o
+        # acréscimo dele reparte vagas entre as listas. **O acréscimo que registra um fato passado é
+        # julgado pela data do fato** (FR-8922, pela razão da chamada externa): o que aconteceu
+        # durante a validade é história, e entra mesmo registrado depois. A data vira o primeiro
+        # instante do dia na zona institucional.
+        from processo_seletivo.divulgacao.application.validade import (
+            exigir_validade_para_provimento,
+        )
+        from processo_seletivo.divulgacao.domain.validade import inicio_do_dia
+
+        exigir_validade_para_provimento(
+            edital,
+            instante=inicio_do_dia(fato_em) if fato_em else ctx.now,
+            perfil_id=perfil,
+        )
         previa = previa_do_acrescimo_no_perfil(
             edital=edital,
             perfil_id=perfil,

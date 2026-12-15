@@ -110,6 +110,17 @@ class Edital(models.Model):
     # a mesma extração semeia todas as listas do certame. O marco que precisar divergir declara o
     # próprio, e a divergência fica explícita porque a chave existe nele (FR-430).
     metodo_de_sorteio_comum = models.JSONField(default=dict, blank=True)
+    # **A regra de validade do processo seletivo** (187, FR-8900, T-001). `None` é "não
+    # estruturada" — o Edital trata da validade só no texto, ou não trata —, e **nunca** "ilimitada"
+    # (FR-8904). A forma está em `editais/domain/validade.py`.
+    #
+    # **Do Edital, e não do Processo nem do Perfil** (D-001): a cláusula diz "este edital terá
+    # validade", Editais do mesmo Processo têm cronogramas independentes, e nenhum Edital da amostra
+    # reparte a validade por Perfil. **Coluna, e não modelo próprio**: a regra não aponta para
+    # Evento nenhum — a de CPF coincidente precisou de tabela só por isso. Os fatos da execução (o
+    # início, as prorrogações) não moram aqui: são registros append-only da divulgação, e nunca
+    # viajam no reaproveitamento.
+    validade = models.JSONField(null=True, blank=True, default=None)
     created_at = models.DateTimeField()
     created_by = models.CharField(max_length=255)
     last_edited_by = models.CharField(max_length=255)

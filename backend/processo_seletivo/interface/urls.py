@@ -801,6 +801,13 @@ urlpatterns = [
         views.publicacao_de_convocados,
         name="publicacao-de-convocados",
     ),
+    # A validade do processo seletivo (187): a situação, o registro do início e a prorrogação. Pende
+    # do **Edital**, porque a regra é dele (D-001). GET mostra; POST pratica um dos atos.
+    path(
+        "editais/<uuid:edital_id>/validade",
+        views.validade_do_processo_seletivo,
+        name="validade-do-processo-seletivo",
+    ),
     # A convocação (019). Pende do **marco**, como a ocupação, e pela mesma razão: é o recorte que
     # ela conduz, e um marco com cotas tem três — cada um com a sua fila. O recorte vem em
     # `?lista=`, e não no caminho, pelo mesmo precedente do histórico da `016`.

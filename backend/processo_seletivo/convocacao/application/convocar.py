@@ -58,6 +58,7 @@ def convocar(
     fundamento_por_especie=None,
     correcao=None,
     ao_gravar=None,
+    instante_do_provimento=None,
     marca_do_pedido=None,
 ):
     """Pratica a convocação e devolve o que ela declarou. Recusa antes de gravar qualquer coisa.
@@ -124,6 +125,21 @@ def convocar(
         marco = identificador(marco_id)
         lista = identificador(lista_id) if lista_id else None
         inscricao = identificador(inscricao_id)
+        if correcao is None:
+            # **A validade do processo seletivo** (187, FR-8921 a FR-8923). Só a chamada nova: a
+            # correção sucede a mesma convocação, e é continuidade de ato regular (FR-8925). O
+            # instante é o do ato — o da chamada externa é a data do ato externo, porque o que se
+            # registra é história.
+            from processo_seletivo.divulgacao.application.validade import (
+                exigir_validade_para_provimento,
+            )
+
+            exigir_validade_para_provimento(
+                edital,
+                instante=instante_do_provimento or ctx.now,
+                marco_id=marco,
+                lista_id=lista,
+            )
         texto_do_fundamento = (fundamento or "").strip()
         verificada = verificar_chamada(
             edital=edital,
@@ -853,6 +869,10 @@ def convocar_em_sequencia(
     # (133, FR-4534): são os dois únicos lugares que gravam `Convocacao`.
     conteudo = effective_version(edital_id=edital.id, at=ctx.now).content
     marco_intermediario.recusar(conteudo, perfil_id, marco_id)
+    # A validade do processo seletivo (187, FR-8921): convocar titulares é provimento.
+    from processo_seletivo.divulgacao.application.validade import exigir_validade_para_provimento
+
+    exigir_validade_para_provimento(edital, instante=ctx.now, marco_id=marco_id, lista_id=lista_id)
     ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
     if ato is None:
         raise DomainError(

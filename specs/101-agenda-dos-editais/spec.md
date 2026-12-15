@@ -565,3 +565,11 @@ marcos" —, e não um limiar inventado.
 - **SC-948** depende de sessão observada com quem gere Processos; não é verificável por teste.
 - As decisões do estudo sobre o nome na barra (*Agenda*) e sobre a visão entre unidades continuam
   como estão: *Agenda dos Editais*, e nenhuma visão entre unidades.
+
+## Revisões posteriores
+
+A `187` (validade do processo seletivo), na ampliação de 15/12/2026, acrescentou o término vigente da
+validade como marco pontual de espécie própria, "Término da validade", dito como prazo derivado e não
+como Evento do cronograma, lido a cada abertura em número fixo de consultas, sem nada gravado
+(FR-8959 e FR-8960 da `187`). O filtro de espécie passou a se chamar "Espécie", porque o término não é
+Evento. A projeção continua só leitura, e a fase continua dita sem afirmar execução.

@@ -46,8 +46,12 @@ def consultas(processo):
 # porta à obsolescência da apuração, e as três — efeito, acréscimo e declaração — passaram a ser
 # perguntadas numa consulta só por recorte, em vez de uma por porta. Os dois recortes apurados do
 # cenário custavam quatro e passaram a custar dois.
-ORCAMENTO_DE_UM = 151
-POR_EDITAL = 148
+#
+# 152 e 149 desde a `187` (FR-8944): a regra de validade da versão vigente, uma consulta por Edital,
+# que só lê o resto da validade quando há regra — o cenário não a declara. Ler a versão inteira de
+# novo custaria duas.
+ORCAMENTO_DE_UM = 152
+POR_EDITAL = 149
 
 
 @pytest.mark.parametrize("escala", [1, 10])

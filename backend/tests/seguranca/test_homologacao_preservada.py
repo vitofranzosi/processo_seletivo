@@ -188,7 +188,9 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         "ocupacao_historiaexternaregistrada",
         "convocacao_registrodechamadaexterna",
     )
-    assert TABELAS_APPEND_ONLY[-29:] == (
+    # E a 187, o início e as prorrogações da validade do processo seletivo, depois das da 184.
+    da_187 = ("divulgacao_iniciodavalidade", "divulgacao_prorrogacaodavalidade")
+    assert TABELAS_APPEND_ONLY[-31:] == (
         novas
         + da_107
         + da_115
@@ -200,9 +202,10 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_170
         + da_167
         + da_184
+        + da_187
     )
     # A 190 acrescentou o ato de cancelamento junto das outras tabelas da inscrição, e não no fim:
     # a contagem sobe, e a fatia acima não muda.
     assert "inscricoes_cancelamentodainscricao" in TABELAS_APPEND_ONLY
-    assert len(TABELAS_APPEND_ONLY) == 84
-    assert len(set(TABELAS_APPEND_ONLY)) == 84
+    assert len(TABELAS_APPEND_ONLY) == 86
+    assert len(set(TABELAS_APPEND_ONLY)) == 86

@@ -30,6 +30,7 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.coincidencias.models import RegraDeCpfCoincidente
 from processo_seletivo.editais.application.draft import replace_draft
 from processo_seletivo.editais.application.requerimento import requerimento_declarado
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.reaproveitamento import (
     configuracao_da_inscricao,
     converter_valores,
@@ -85,6 +86,8 @@ def rascunho_vazio(edital) -> bool:
         (
             edital.max_inscricoes_por_candidato is not None,
             bool(edital.requerimento_momento),
+            # A regra de validade (187): declarada no destino, a cópia a trocaria sem perguntar.
+            edital.validade is not None,
             RegraDeCpfCoincidente.objects.filter(edital=edital).exists(),
             edital.perfis.exists(),
             edital.etapas.exists(),
@@ -361,10 +364,22 @@ def reaproveitar_edital(
         )
         # **Sem tocar na revisão**: quem a avança é o `compare_and_swap` de `replace_draft`, logo
         # abaixo, sob a mesma trava e na mesma transação. Uma revisão para a operação inteira.
+        # **A regra de validade viaja; os fatos dela, nunca** (187, FR-8947). A regra é norma da
+        # origem, como o teto; o início e as prorrogações são registros da execução da origem, e não
+        # há nada na cópia que os leia. Mal formada, recusa a cópia, pela regra do comando dela.
+        validade = regra_da_validade.normalizada(conteudo.get("validity"))
+        if regra_da_validade.problemas(validade):
+            raise DomainError(
+                "validade_invalida",
+                "A validade publicada pela origem não tem a forma que o GPS aplica hoje. Copie sem "
+                "ela e declare-a na etapa Conteúdo.",
+                422,
+            )
         Edital.objects.filter(pk=edital.pk).update(
             max_inscricoes_por_candidato=teto_declarado(inscricao["max_inscricoes_por_candidato"]),
             requerimento_momento=momento,
             requerimento_declaracao=declaracao,
+            validade=validade,
         )
         mapa = mapa_de_identidades(conteudo)
         _copiar_anexos(edital, conteudo, mapa, actor=actor, now=now)

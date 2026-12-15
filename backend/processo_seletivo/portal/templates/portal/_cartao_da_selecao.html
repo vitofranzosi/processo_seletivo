@@ -68,6 +68,13 @@ O cartão inteiro é alvo do toque; o link é um só, estendido pelo pseudo-elem
   {% endif %}
 
   {% comment %}
+  **A validade, quando o término é conhecido** (187, FR-8961, D-018). No Edital encerrado com a
+  reserva ainda vigente, "Edital encerrado" sozinho se lia como "acabou tudo"; a linha diz até quando
+  ainda pode haver convocação. Sem filtro na vitrine: a frase basta.
+  {% endcomment %}
+  {% if selecao.validade %}<p class="validade-do-cartao">{{ selecao.validade }}</p>{% endif %}
+
+  {% comment %}
   **Toda seleção tem caminho visível** (024, FR-148), e ele diz para onde leva (072, FR-1634).
   Continua sendo um alvo só — o link do título, estendido a todo o cartão pelo pseudo-elemento —, e o
   que muda é ele parecer o que é.

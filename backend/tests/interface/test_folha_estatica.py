@@ -372,6 +372,8 @@ QUEM_CARREGA = {
     "interface/telas/processo.css": {"processo_detalhe.html"},
     # A publicação das convocações no GPS (149): a prévia, a escolha dos recortes e o que já saiu.
     "interface/telas/publicacao-de-convocados.css": {"publicacao_de_convocados.html"},
+    # A validade do processo seletivo (187): a divulgação progressiva do ato externo e a correção.
+    "interface/telas/validade.css": {"validade_do_processo_seletivo.html"},
     **{
         f"interface/telas/{tela}.css": {f"{tela.replace('-', '_')}.html"}
         for tela in (

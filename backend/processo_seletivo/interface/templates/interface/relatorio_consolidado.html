@@ -101,6 +101,25 @@ valor, o mesmo "de N", e a ausência dita como traço e motivo, e nunca como zer
 </section>
 {% endif %}
 
+{% if consolidado.validade %}
+{% comment %} A validade do processo seletivo (187, FR-8958): a mesma distribuição do PDF, sobre os Editais não cancelados. {% endcomment %}
+<section class="secao-do-consolidado" aria-labelledby="titulo-validade">
+<h2 id="titulo-validade">Validade do processo seletivo</h2>
+<div class="tabela-rolavel">
+<table class="tabela tabela-estreita">
+  <caption class="oculto">Editais do conjunto, fora os cancelados, em cada condição da validade</caption>
+  <thead><tr><th scope="col">Condição</th><th scope="col" class="numero">Editais</th></tr></thead>
+  <tbody>
+    {% for rotulo, editais in consolidado.validade %}
+    <tr><th scope="row">{{ rotulo|capfirst }}</th><td class="numero">{{ editais }} de {{ consolidado.universo }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="nota">{{ nota_da_validade }}</p>
+</section>
+{% endif %}
+
 {% if consolidado.pendencias_por_tipo %}
 <section class="secao-do-consolidado" aria-labelledby="titulo-providencias">
 <h2 id="titulo-providencias">Providências em curso</h2>
