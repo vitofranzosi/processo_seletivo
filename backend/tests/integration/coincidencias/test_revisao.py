@@ -10,6 +10,7 @@ from processo_seletivo.coincidencias.models import (
     DecisaoDeCpfCoincidente,
     ManifestacaoDoCaso,
 )
+from tests.builders.coincidencias import conclusao_da_outra
 from tests.conftest import ator_institucional
 
 Compatibilidade = ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao
@@ -19,11 +20,12 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
 def _conclusoes(cenario):
     return {
+        **conclusao_da_outra(cenario),
         cenario.inscricao.identity_subject: {
             "grupo_de_pessoa": 1,
             "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
             "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
-        }
+        },
     }
 
 

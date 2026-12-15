@@ -10,6 +10,7 @@ from django.utils import timezone
 from processo_seletivo.coincidencias.application import decisao, participacao
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade, EfeitoDaInscricao
 from processo_seletivo.inscricoes.models import Inscricao
+from tests.builders.coincidencias import caso_com_solicitacao
 from tests.conftest import ator_institucional
 from tests.fixtures.candidato import PERFIL_DOCENTE
 
@@ -28,6 +29,12 @@ CONSUMIDORES = (
     "ocupacao",
     "convocacao",
 )
+
+
+@pytest.fixture
+def caso_de_cpf_da_maria(selecao):
+    """Maria só: cada teste acrescenta a segunda identidade e mede o universo exato que montou."""
+    return caso_com_solicitacao(selecao, outra_identidade=None)
 
 
 def _segunda(cenario):

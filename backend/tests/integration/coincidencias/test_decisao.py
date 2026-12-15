@@ -13,6 +13,7 @@ from processo_seletivo.coincidencias.models import (
 )
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.shared.api.problems import DomainError
+from tests.builders.coincidencias import conclusao_da_outra
 from tests.conftest import ator_institucional
 from tests.fixtures.candidato import PERFIL_DOCENTE, PERFIL_TECNICO
 
@@ -63,6 +64,7 @@ def test_mesma_pessoa_preserva_ultima_e_identificacao_incompativel_fica_sem_efei
         ator=ator,
         caso=cenario.caso,
         conclusoes={
+            **conclusao_da_outra(cenario),
             cenario.inscricao.identity_subject: {
                 "grupo_de_pessoa": 1,
                 "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
@@ -109,7 +111,8 @@ def test_mesma_pessoa_preserva_ultima_e_identificacao_incompativel_fica_sem_efei
     sem_efeito = ato.efeitos.get(inscricao=terceira)
     assert sem_efeito.efeito == (EfeitoDaInscricao.Efeito.SEM_EFEITO_IDENTIFICACAO_INCOMPATIVEL)
     assert sem_efeito.razao == EfeitoDaInscricao.Razao.IDENTIFICACAO_INCOMPATIVEL
-    assert ato.conclusoes.count() == 3
+    # Uma por identidade do universo: as três do teste e a outra pessoa do caso.
+    assert ato.conclusoes.count() == 4
 
 
 def test_decisao_exige_conclusao_para_todas_as_identidades(caso_de_cpf_da_maria):
@@ -128,13 +131,14 @@ def test_decisao_exige_conclusao_para_todas_as_identidades(caso_de_cpf_da_maria)
             ator=ator,
             caso=cenario.caso,
             conclusoes={
+                **conclusao_da_outra(cenario),
                 cenario.inscricao.identity_subject: {
                     "grupo_de_pessoa": 1,
                     "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
                     "compatibilidade_da_identificacao": (
                         ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao.COMPATIVEL
                     ),
-                }
+                },
             },
         )
 
@@ -146,13 +150,14 @@ def test_repeticao_da_confirmacao_devolve_o_mesmo_ato(caso_de_cpf_da_maria):
         ator=ator,
         caso=cenario.caso,
         conclusoes={
+            **conclusao_da_outra(cenario),
             cenario.inscricao.identity_subject: {
                 "grupo_de_pessoa": 1,
                 "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
                 "compatibilidade_da_identificacao": (
                     ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao.COMPATIVEL
                 ),
-            }
+            },
         },
     )
     primeira = decisao.confirmar(
@@ -173,13 +178,14 @@ def test_evidencias_selecionadas_fazem_parte_da_assinatura_da_previa(caso_de_cpf
         ator=ator,
         caso=cenario.caso,
         conclusoes={
+            **conclusao_da_outra(cenario),
             cenario.inscricao.identity_subject: {
                 "grupo_de_pessoa": 1,
                 "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
                 "compatibilidade_da_identificacao": (
                     ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao.COMPATIVEL
                 ),
-            }
+            },
         },
         fundamentacao=fundamento,
         documento_ids=[uuid4()],
@@ -216,6 +222,7 @@ def test_decisao_recusa_mais_de_um_grupo_compativel(caso_de_cpf_da_maria):
             ator=ator_institucional("presidente", "comissao:gerir"),
             caso=cenario.caso,
             conclusoes={
+                **conclusao_da_outra(cenario),
                 cenario.inscricao.identity_subject: {"grupo_de_pessoa": 1, **conclusao},
                 segunda.identity_subject: {"grupo_de_pessoa": 2, **conclusao},
             },
@@ -249,10 +256,11 @@ def test_decisao_recusa_situacao_e_compatibilidade_contraditorias(
             ator=ator_institucional("presidente", "comissao:gerir"),
             caso=cenario.caso,
             conclusoes={
+                **conclusao_da_outra(cenario),
                 cenario.inscricao.identity_subject: {
                     "grupo_de_pessoa": 1,
                     "situacao_do_cpf": situacao,
                     "compatibilidade_da_identificacao": compatibilidade,
-                }
+                },
             },
         )

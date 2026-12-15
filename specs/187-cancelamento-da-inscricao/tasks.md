@@ -69,8 +69,10 @@ nesta mesma entrega:
   outro envio com o mesmo CPF devolve o caso, sem ato de reabertura
 - [x] T026 Situação do caso com nome legível na fila e no detalhe (a `182` mostrava o valor cru), e o
   caminho do Edital até a fila também sem caso em aberto
-- [x] T027 Os testes da interface de coincidências montam o caso com duas identidades, como a
-  detecção o abre: com uma só, desde a FR-8926, ele é lido como dissolvido
+- [x] T027 O atalho de teste `caso_com_solicitacao` monta o caso com duas identidades, como a
+  detecção o abre: com uma só, desde a FR-8926, ele é lido como dissolvido e recusa todo ato. As
+  decisões dos testes passam a concluir também sobre a outra pessoa (`conclusao_da_outra`); os
+  testes que medem o universo exato, ou a própria dissolução, pedem `outra_identidade=None`
 
 ## Testes (rastreabilidade)
 

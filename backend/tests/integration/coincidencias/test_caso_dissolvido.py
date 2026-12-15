@@ -42,7 +42,7 @@ GESTOR = ator_institucional("bruno.gestor", "comissao:gerir")
 @pytest.fixture
 def cenario(selecao, candidatos_registrados):
     """O caso aberto com duas identidades, e já dissolvido pelo cancelamento de João."""
-    cenario = caso_com_solicitacao(selecao)
+    cenario = caso_com_solicitacao(selecao, outra_identidade=None)
     da_de_joao = acrescentar_inscricao(cenario, subject=JOAO.subject)
     assert cancelar(da_de_joao, identidade=JOAO).cancelada
     return cenario

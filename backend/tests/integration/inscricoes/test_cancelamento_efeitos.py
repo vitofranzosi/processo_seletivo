@@ -91,7 +91,7 @@ def test_a_cancelada_sai_do_recorte_de_participacao(enviada):
 def test_o_caso_que_fica_com_uma_identidade_se_dissolve_e_nao_pende(
     selecao, candidatos_registrados
 ):
-    cenario = caso_com_solicitacao(selecao)
+    cenario = caso_com_solicitacao(selecao, outra_identidade=None)
     outra = acrescentar_inscricao(cenario)
     conteudo = {**effective_version(edital_id=selecao.id, at=timezone.now()).content}
     conteudo["coincidentCpfRule"] = REGRA_DE_CPF
