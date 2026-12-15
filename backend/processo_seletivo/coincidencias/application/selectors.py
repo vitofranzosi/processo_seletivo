@@ -10,6 +10,7 @@ from django.utils.dateparse import parse_datetime
 from processo_seletivo.coincidencias.application.evidencias import prazo_da_solicitacao
 from processo_seletivo.coincidencias.domain.autorizacao import pode_analisar
 from processo_seletivo.coincidencias.domain.estados import (
+    ENCERRADOS,
     EstadoDoCaso,
     SinaisDoCaso,
     derivar_estado,
@@ -121,6 +122,7 @@ def estado_do_caso(caso, *, agora=None):
             decisao_cobre_universo=cobre,
             tem_revisao_pendente=revisao_pendente,
             revisao_encerrada=bool(fim and agora > fim),
+            dissolvido=len(identidades) < 2,
         )
     )
 
@@ -128,6 +130,9 @@ def estado_do_caso(caso, *, agora=None):
 def prazo_do_caso(caso, *, estado=None):
     """Próximo prazo operacional: evidência durante a instrução, revisão depois da decisão."""
     estado = estado or estado_do_caso(caso)
+    if estado == EstadoDoCaso.DISSOLVIDO:
+        # O dissolvido não espera nada de ninguém (187): o prazo da solicitação já não cobra.
+        return None
     if estado in {EstadoDoCaso.DECIDIDO, EstadoDoCaso.EM_REVISAO}:
         return _fim_da_revisao(caso, _decisao_vigente(caso))
     prazos = [prazo_da_solicitacao(item) for item in caso.solicitacoes.all()]
@@ -206,7 +211,7 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
     abertos = {}
     for caso in _carregar(casos.order_by("edital__year", "edital__number", "edital_id", "id")):
         estado = estado_do_caso(caso, agora=agora)
-        if estado == EstadoDoCaso.DEFINITIVO:
+        if estado in ENCERRADOS:
             continue
         perfis = {item.profile_id for item in caso.inscricoes_do_universo}
         if pode_analisar(ator, caso.edital, perfis) is None:
@@ -241,15 +246,25 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
 
 def quantidade_aberta(*, ator, edital, agora=None):
     """Quantidade visível no caminho normal do Edital, sem revelar o caso a quem não o alcança."""
+    return casos_na_fila(ator=ator, edital=edital, agora=agora)[0]
+
+
+def casos_na_fila(*, ator, edital, agora=None):
+    """`(em aberto, todos)` que o ator alcança, para o caminho do Edital até a fila.
+
+    Os dois números, e não só o primeiro: o caso definitivo ou dissolvido (187) não é trabalho, mas
+    continua sendo consulta, e sem o total o caminho até ele sumia junto com a pendência.
+    """
     casos = _carregar(CasoDeCpfCoincidente.objects.filter(edital=edital).order_by("id"))
-    quantidade = 0
+    abertos = todos = 0
     for caso in casos:
-        if estado_do_caso(caso, agora=agora) == EstadoDoCaso.DEFINITIVO:
-            continue
         perfis = {item.profile_id for item in caso.inscricoes_do_universo}
-        if pode_analisar(ator, edital, perfis) is not None:
-            quantidade += 1
-    return quantidade
+        if pode_analisar(ator, edital, perfis) is None:
+            continue
+        todos += 1
+        if estado_do_caso(caso, agora=agora) not in ENCERRADOS:
+            abertos += 1
+    return abertos, todos
 
 
 def fila(*, ator, processo_id, edital_id, pagina=1, busca="", estado=""):

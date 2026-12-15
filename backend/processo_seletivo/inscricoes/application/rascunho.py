@@ -165,8 +165,8 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
     """Abre o rascunho, ou devolve o que já existe (FR-029).
 
     Reabrir a mesma vaga leva à mesma Inscrição — a unicidade é por identidade, Edital e Perfil, em
-    qualquer estado, e é o banco que a garante. Aqui a consulta vem antes para que o caminho comum
-    não dependa de exceção.
+    todo estado salvo a cancelada (187, FR-8908), e é o banco que a garante. Aqui a consulta vem
+    antes para que o caminho comum não dependa de exceção.
     """
     versao = _versao_vigente(edital_id)
     conteudo = versao.content
@@ -249,9 +249,18 @@ def _travar_a_identidade(identidade):
 
 
 def _inscricao_existente(identidade, edital_id, profile_id):
-    return Inscricao.objects.filter(
-        identity_subject=identidade.subject, edital_id=edital_id, profile_id=profile_id
-    ).first()
+    """A inscrição viva desta pessoa neste Perfil — e a cancelada não é viva (187, FR-8908).
+
+    Sem a exclusão, quem cancelou para refazer no mesmo Perfil seria devolvido à cancelada em vez
+    de ganhar rascunho novo: exatamente o caminho que a `187` existe para abrir.
+    """
+    return (
+        Inscricao.objects.filter(
+            identity_subject=identidade.subject, edital_id=edital_id, profile_id=profile_id
+        )
+        .exclude(status=Inscricao.Status.CANCELADA)
+        .first()
+    )
 
 
 def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), correlation_id=""):

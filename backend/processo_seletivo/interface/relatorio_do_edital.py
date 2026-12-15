@@ -517,6 +517,8 @@ class FatosDoEdital:
     _evento_vigente: dict | None = field(repr=False, default=None)
     _termino_original: datetime | None = field(repr=False, default=None)
     _no_periodo_acrescentado: int = field(repr=False, default=0)
+    #: As canceladas pela titular (187, FR-8925): fora das recebidas, e ditas à parte.
+    _canceladas: int = field(repr=False, default=0)
     _por_etapa: dict = field(repr=False, default_factory=dict)
     _prazos_em_curso: list = field(repr=False, default_factory=list)
     _retificacoes_lidas: list = field(repr=False, default_factory=list)
@@ -546,6 +548,7 @@ def fatos_do_edital(edital, *, agora):
         edital.id, {"submetidas": {}, "rascunhos": {}}
     )
     enviadas = Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA)
+    canceladas = sum(contagem.get("canceladas", {}).values())
     cadastros = enviadas.values("identity_subject").distinct().count()
     instantes = list(enviadas.order_by("submitted_at").values_list("submitted_at", flat=True))
     periodo = periodo_de_inscricoes(vigente, agora)
@@ -856,6 +859,7 @@ def fatos_do_edital(edital, *, agora):
         _evento_vigente=evento_vigente,
         _termino_original=termino_original if prorrogado else None,
         _no_periodo_acrescentado=no_periodo_acrescentado,
+        _canceladas=canceladas,
         _por_etapa=por_etapa,
         _prazos_em_curso=prazos_em_curso,
         _retificacoes_lidas=retificacoes_lidas,
@@ -1086,6 +1090,7 @@ def montar(edital, *, agora, enderecos):
         vagas_total=fatos.vagas,
         inscricoes=fatos.inscricoes,
         instantes=list(fatos.envios),
+        canceladas=fatos._canceladas,
         marcos=marcos,
         vagas_habilitadas=fatos.vagas_habilitadas,
         convocacoes=fatos.convocacoes,
@@ -1684,7 +1689,15 @@ def _indicadores(
 
 
 def _frases(
-    relatorio, *, vagas_total, inscricoes, instantes, marcos, vagas_habilitadas, convocacoes
+    relatorio,
+    *,
+    vagas_total,
+    inscricoes,
+    instantes,
+    marcos,
+    vagas_habilitadas,
+    convocacoes,
+    canceladas=0,
 ):
     """A visão geral, frase a frase: cada uma com condição e fonte (FR-2527)."""
     frases = []
@@ -1735,6 +1748,14 @@ def _frases(
         frases.append("Ainda não recebeu inscrição enviada, e o período segue aberto.")
     else:
         frases.append("Não recebeu inscrição enviada.")
+    if canceladas:
+        # À parte, e nunca somadas às recebidas (187, FR-8925): foram enviadas e deixaram de valer
+        # por ato de quem as enviou.
+        verbo = _plural(canceladas, "inscrição foi cancelada", "inscrições foram canceladas")
+        frases.append(
+            f"{canceladas} {verbo} pela titular durante o período de inscrições, e não "
+            f"{_plural(canceladas, 'conta como recebida', 'contam como recebidas')}."
+        )
     if relatorio.termino_original:
         n = relatorio.no_periodo_acrescentado
         chegaram = _plural(n, "inscrição chegou", "inscrições chegaram")

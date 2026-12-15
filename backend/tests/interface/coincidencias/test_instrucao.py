@@ -259,13 +259,16 @@ def test_revisao_pela_interface_cria_sucessora_e_preserva_a_originaria(
     _tempestiva, gestor, caso_de_cpf_da_maria
 ):
     cenario = caso_de_cpf_da_maria
+    # Duas identidades, como a detecção abre o caso: com uma só ele é lido como dissolvido (187).
+    segunda = acrescentar_inscricao(cenario)
     ator = ator_institucional("bruno.gestor", "comissao:gerir")
     conclusoes = {
-        cenario.inscricao.identity_subject: {
+        subject: {
             "grupo_de_pessoa": 1,
             "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
             "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
         }
+        for subject in (cenario.inscricao.identity_subject, segunda.identity_subject)
     }
     original = decisao.confirmar(
         ator=ator,
@@ -297,6 +300,10 @@ def test_revisao_pela_interface_cria_sucessora_e_preserva_a_originaria(
         "situacao_0": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
         "compatibilidade_0": Compatibilidade.COMPATIVEL,
         "observacao_0": "Identidade conferida.",
+        "grupo_1": 1,
+        "situacao_1": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
+        "compatibilidade_1": Compatibilidade.COMPATIVEL,
+        "observacao_1": "Identidade conferida.",
         "manifestacao": str(pedido.id),
     }
     previa = gestor.post(_url(cenario), dados)

@@ -1,0 +1,19 @@
+{% autoescape off %}{% comment %}
+O código para cancelar uma inscrição (187, FR-8912; 010, FR-082a). A PRIMEIRA LINHA É O ASSUNTO.
+
+O risco é o de perder a inscrição, e o texto diz isso: quem tiver este código e uma sessão aberta na
+conta cancela a inscrição, e o cancelamento não se desfaz. Sem dado da inscrição (FR-082 da 010): nem
+protocolo nem seleção — a tela em que o código foi pedido já os mostra.
+{% endcomment %}Código para cancelar uma inscrição — Seleções {{ assinatura }}
+
+Alguém pediu, na sua conta das Seleções {{ assinatura }}, para cancelar uma inscrição. Se foi você, o código é:
+
+    {{ codigo }}
+
+Digite-o na tela em que você o pediu. Ele vale por {{ validade }} minutos e só pode ser usado uma vez.
+
+Se não foi você, não informe este código a ninguém: com ele, a inscrição é cancelada, e o cancelamento não pode ser desfeito. Ignorar esta mensagem é suficiente — nada é cancelado sem o código.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

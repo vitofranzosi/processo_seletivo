@@ -33,6 +33,7 @@ def desenhar(request, leitura):
         em_curso=leitura.em_curso,
         alcance=dados.alcance,
     )
+    abertas, no_edital = coincidencias.casos_na_fila(ator=leitura.ator, edital=edital)
     return render(
         request,
         "interface/centro_do_edital.html",
@@ -62,9 +63,9 @@ def desenhar(request, leitura):
             "pode_ver_avisos": leitura.pode_ver_avisos,
             # A fila precisa ser encontrável pela navegação normal; a autorização da própria fila
             # continua sendo a barreira, e a contagem não existe para quem não alcança caso algum.
-            "coincidencias_abertas": coincidencias.quantidade_aberta(
-                ator=leitura.ator, edital=edital
-            ),
+            "coincidencias_abertas": abertas,
+            # Também sem caso em aberto (187): o definitivo e o dissolvido continuam consultáveis.
+            "coincidencias_no_edital": no_edital,
             # O que só o detalhe oferecia ao Edital publicado, nas mesmas condições (138, FR-4871).
             "pode_conversar_com_o_assistente": leitura.pode_conversar_com_o_assistente,
             "assistente_na_pagina_publica": leitura.assistente_na_pagina_publica,

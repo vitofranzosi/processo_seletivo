@@ -96,7 +96,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
 )
 from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
-from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
+from processo_seletivo.inscricoes.models import ENVIADAS, DocumentoSubmetido, Inscricao
 from processo_seletivo.portal import assistente as assistente_do_edital
 from processo_seletivo.portal import desfecho as desfecho_em_frases
 from processo_seletivo.portal import identidade as identidade_do_candidato
@@ -650,6 +650,17 @@ def selecao(request, edital_id, *, assistente=True):
     contexto["teto_atingido"] = contexto["teto"] is not None and teto_atingido(
         versao.content, enviadas=contexto["enviadas"]
     )
+    # **O teto atingido não é beco sem saída** (187, FR-8922): dentro do período, cancelar uma
+    # enviada libera a vaga. Com uma só, o caminho leva direto ao cancelamento dela; com mais, à
+    # lista, onde a pessoa escolhe qual — o sistema não escolhe por ela.
+    enviadas_aqui = [
+        registro for registro in iniciadas.values() if registro.status == Inscricao.Status.SUBMETIDA
+    ]
+    contexto["cancelar_para_trocar"] = (
+        reverse("portal:cancelar-inscricao", args=[enviadas_aqui[0].id])
+        if len(enviadas_aqui) == 1
+        else reverse("portal:inscricoes")
+    )
     # Consultável e recebendo inscrição são decisões diferentes: um Edital cancelado continua
     # legível — o ato publicado não se apaga — e não convida ninguém a se inscrever no que não
     # existe mais.
@@ -883,6 +894,9 @@ def _inscricoes_iniciadas(identidade, edital_id):
 
     Sem identidade não há o que procurar, e é por isso que a consulta nem acontece: a página
     pública continua sendo pública, e ninguém descobre inscrição de terceiro por ela.
+
+    **Sem as canceladas** (187, FR-8908): uma por Perfil, e a cancelada não é a do Perfil — quem
+    cancelou vê de novo o convite para se inscrever, e quem já refez vê o rascunho ou a enviada.
     """
     if identidade is None:
         return {}
@@ -890,7 +904,7 @@ def _inscricoes_iniciadas(identidade, edital_id):
         str(registro.profile_id): registro
         for registro in Inscricao.objects.filter(
             identity_subject=identidade.subject, edital_id=edital_id
-        )
+        ).exclude(status=Inscricao.Status.CANCELADA)
     }
 
 
@@ -1161,7 +1175,7 @@ def _explicar_o_teto(bloqueio) -> str:
     )
 
 
-def _recusa_do_codigo(email_canonico: str, finalidade: str) -> str:
+def _recusa_do_codigo(email_canonico: str, finalidade: str, alvo=None) -> str:
     """Diz qual dos motivos foi — e é a correção de um defeito que perdia candidato.
 
     A frase única ("código inválido ou expirado") cobria quatro situações, e uma delas é fatal:
@@ -1173,7 +1187,9 @@ def _recusa_do_codigo(email_canonico: str, finalidade: str) -> str:
     nenhuma destas frases faz isso — `solicitar` cria desafio para qualquer endereço de forma
     aceitável, então motivo e saldo são idênticos exista ou não identidade (ver `estado_atual`).
     """
-    estado = desafio_de_acesso.estado_atual(email_canonico=email_canonico, finalidade=finalidade)
+    estado = desafio_de_acesso.estado_atual(
+        email_canonico=email_canonico, finalidade=finalidade, alvo=alvo
+    )
     if estado.motivo == desafio_de_acesso.CODIGO_ERRADO:
         if estado.tentativas_restantes == 1:
             return "Código incorreto. Resta 1 tentativa antes de este código ser cancelado."
@@ -1604,6 +1620,10 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
     Concluída, a convocação vira nota e a ação volta a ser "Acompanhar" (`D-004`).
     """
     enviada = registro.status == Inscricao.Status.SUBMETIDA
+    # **A cancelada continua na lista** (187, FR-8928): é um ato da pessoa, com comprovante, e
+    # sumir com ela faria quem cancelou duvidar de que cancelou. Não é rascunho: não tem prazo nem
+    # "Continuar".
+    cancelada = registro.status == Inscricao.Status.CANCELADA
     chamada = _convocacao_para_a_tela(convocacao, agora)
     aberta = chamada["convocacao"] is not None and chamada["desfecho"] is None
     fechada = periodo = None
@@ -1616,7 +1636,7 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
         # bastava; com três processos abertos ao mesmo tempo — que é a situação normal de um
         # instituto — ele deixa de identificar qualquer coisa.
         processo = conteudo.get("processoTitle", "")
-        if not enviada:
+        if not enviada and not cancelada:
             # O período uma vez só: o rascunho fechado e o prazo do cartão leem o mesmo (177).
             periodo = periodo_de_inscricoes(conteudo, agora)
             fechada = _rascunho_fechado(registro, conteudo, agora, periodo=periodo)
@@ -1635,6 +1655,8 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
         "processo": processo,
         "edital": edital,
         "enviada": enviada,
+        "cancelada": cancelada,
+        "cancelada_em": registro.cancelamento.cancelada_em if cancelada else None,
         "protocolo": registro.protocolo,
         # O rascunho que o prazo fechou não se continua: se consulta (009, FR-032). "Continuar"
         # prometia um envio que o domínio já recusava, e a pessoa só o descobria pela recusa.
@@ -1652,7 +1674,9 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
         if chamada["desfecho"]
         else "",
         "acao": (
-            "Ver convocação"
+            "Ver cancelamento"
+            if cancelada
+            else "Ver convocação"
             if aberta
             else "Enviar identificação"
             if identificacao and identificacao["pode_enviar"]
@@ -1944,7 +1968,8 @@ def inscricoes(request):
         return redirect(reverse("portal:acesso"))
     minhas = list(
         Inscricao.objects.filter(identity_subject=identidade.subject)
-        .select_related("edital")
+        # O cancelamento vem na mesma leitura: a cancelada diz quando foi, sem consulta por item.
+        .select_related("edital", "cancelamento")
         .order_by("-created_at")
     )
     conteudos = _conteudos_publicados(minhas)
@@ -2052,6 +2077,10 @@ def inscricao(request, inscricao_id):
         raise DomainError("not_found", "Recurso não encontrado.", 404)
     exigir_titularidade(registro, identidade)
     versao = selectors.selecao_publica(edital_id=registro.edital_id)
+    if registro.status == Inscricao.Status.CANCELADA:
+        # A cancelada não se edita nem se confere como enviada: a tela dela é a do resultado do
+        # cancelamento, com os dois comprovantes (187, FR-8928).
+        return redirect(reverse("portal:inscricao-cancelada", args=[registro.id]))
     if registro.status == Inscricao.Status.SUBMETIDA:
         # Enviada não se edita (FR-075). O que esta tela passa a fazer é o que a `010` prometeu:
         # mostrar exatamente o que o sistema recebeu.
@@ -2197,8 +2226,28 @@ def _conferencia(request, registro, versao):
             "campos": dados["campos"],
             "documentos": documentos,
             "codigo_de_verificacao": dados["codigo_de_verificacao"],
+            "cancelamento": _oferta_de_cancelamento(registro, versao),
+            # A recusa do cancelamento volta para cá (187, UX-1102), e é aqui que ela é dita.
+            **_mensagens(request),
         },
     )
+
+
+def _oferta_de_cancelamento(registro, versao):
+    """O que a conferência diz sobre cancelar: o link, ou até quando era possível (187, FR-8928).
+
+    É cortesia, e não fronteira: o comando confere de novo, sob trava. Depois de um ato que fecha o
+    universo (FR-8902) a tela não oferece nada nem explica nada — o prazo talvez ainda corra, por
+    uma Retificação, e "o prazo terminou" seria falso.
+    """
+    from processo_seletivo.inscricoes.application import cancelamento
+
+    admitida = cancelamento.admissao(registro, agora=timezone.now(), conteudo=versao.content)
+    if admitida.admitido:
+        return {"pode": True, "fim": admitida.fim}
+    if admitida.motivo == cancelamento.FORA_DO_PRAZO:
+        return {"pode": False, "fim": admitida.fim}
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -2533,7 +2582,7 @@ def _requisitos_pedidos(conteudo, inscricao):
     em que a regra mudar, e nesse dia o portal contaria como faltante o que a Mesa e a consulta
     mostram como facultativo.
     """
-    if inscricao.status == Inscricao.Status.SUBMETIDA:
+    if inscricao.status in ENVIADAS:
         return [
             (veredito.requisito, veredito.situacao == OBRIGATORIO)
             for veredito in lista_exigida(inscricao, conteudo).pedidos
@@ -2776,6 +2825,7 @@ def identificacao_da_inscricao(request, inscricao_id):
             "formulario": formulario,
             "erro": erro,
             "pode_enviar": contexto.solicitacao is not None
+            and not contexto.dissolvido
             and (contexto.prazo is None or timezone.now() <= contexto.prazo),
             **_mensagens(request),
         },
@@ -3533,7 +3583,8 @@ def revisao(request, inscricao_id):
     atualizado é parte do ato, e mostrá-lo depois seria pedir concordância com o que ela não viu.
     """
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
-    if registro.status == Inscricao.Status.SUBMETIDA:
+    if registro.status in ENVIADAS:
+        # A cancelada também: ela nunca volta a ser rascunho (187, FR-8904).
         return redirect(reverse("portal:comprovante", args=[registro.id]))
     conteudo = versao.content
     retificado = edital_foi_retificado(registro, versao)
@@ -3788,7 +3839,9 @@ def comprovante_em_pdf(request, inscricao_id):
     autoriza (FR-071).
     """
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
-    if registro.status != Inscricao.Status.SUBMETIDA:
+    # O comprovante do envio continua valendo depois do cancelamento (187, FR-8920): é a prova do
+    # envio, que aconteceu; o do cancelamento é outro arquivo.
+    if registro.status not in ENVIADAS:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
     versao = registro.versao_aceita or versao
     dados = _dados_do_comprovante(request, registro, versao.content, versao)
@@ -3817,7 +3870,7 @@ def comprovante(request, inscricao_id):
     if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
         return ao_acesso
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
-    if registro.status != Inscricao.Status.SUBMETIDA:
+    if registro.status not in ENVIADAS:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
     # O comprovante é a prova de um ato, e o ato aconteceu sob uma versão. Ler a vigente faria o
     # Perfil e a modalidade impressos mudarem depois de uma Retificação — um comprovante que se
@@ -3866,7 +3919,17 @@ def comprovante(request, inscricao_id):
             "cpf_do_candidato": formatar_cpf(registro.cpf),
             # O que aconteceu com a mensagem, pela última tentativa (181, FR-8362). Sem tentativa —
             # a inscrição anterior à 181, o cenário de treinamento —, a tela não afirma nada.
-            "confirmacao": confirmacao.ultima(registro),
+            "confirmacao": (
+                confirmacao.ultima(registro)
+                if registro.status == Inscricao.Status.SUBMETIDA
+                else None
+            ),
+            # **A cancelada mostra o comprovante do envio com a faixa do cancelamento** (187,
+            # FR-8920): o envio aconteceu e o papel o prova; a tela diz, fora do papel, que a
+            # inscrição deixou de valer. A confirmação não é reenviada de uma inscrição cancelada.
+            "cancelamento": getattr(registro, "cancelamento", None)
+            if registro.status == Inscricao.Status.CANCELADA
+            else None,
             # Só a frase do intervalo (FR-8363); a recusa, quando houver, é de outra tela.
             "aviso_da_confirmacao": request.session.pop(CHAVE_DO_AVISO, ""),
             # A confirmação continua começando pelo ato concluído; a identificação é uma ação

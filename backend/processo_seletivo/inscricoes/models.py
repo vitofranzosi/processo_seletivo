@@ -1,8 +1,10 @@
 """Inscrição: o vínculo entre uma identidade e um Perfil de um Edital.
 
-Dois estados e nada mais (FR-027). `status` e `revision` existem porque a auditoria e o controle
-de concorrência do projeto os leem do agregado — reusar os dois mecanismos custa dois campos, e
-inventar um terceiro estado custaria uma máquina que ninguém pediu.
+Dois estados até a `187` (FR-027 da `009`), e três desde ela: a titular pode cancelar a enviada
+enquanto o período estiver aberto (FR-8904). O terceiro estado não é flag ao lado do status porque
+os ~31 leitores que filtram `SUBMETIDA` — a porta de participação da `182` entre eles — passam a
+deixar a cancelada de fora sem mudar uma linha (D-009). `status` e `revision` existem porque a
+auditoria e o controle de concorrência do projeto os leem do agregado.
 
 **Por que `profile_id` e `modality_id` não são chaves estrangeiras.** O candidato se inscreve para
 o Perfil do **conteúdo publicado**, cuja identidade é estável e sobrevive à Retificação. Amarrar à
@@ -24,6 +26,9 @@ class Inscricao(models.Model):
     class Status(models.TextChoices):
         RASCUNHO = "RASCUNHO"
         SUBMETIDA = "SUBMETIDA"
+        # Terminal, e só a partir de `SUBMETIDA`, por ato da titular (187, FR-8904). O gatilho da
+        # `0010` admite a transição em forma exata e nada depois dela.
+        CANCELADA = "CANCELADA"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     # O identificador estável do provedor, e nunca o nome: propriedade de inscrição não pode
@@ -81,10 +86,13 @@ class Inscricao(models.Model):
 
     class Meta:
         constraints = [
-            # Em **qualquer** estado (FR-028). Rascunho duplicado e envio duplicado são a mesma
-            # violação, e uma restrição só responde pelas duas.
+            # Em todo estado **salvo a cancelada** (FR-028; 187, FR-8908). Rascunho duplicado e
+            # envio duplicado continuam a mesma violação, e uma restrição só responde pelas duas.
+            # A cancelada sai da conta porque refazer no mesmo Perfil é o motivo da `187`: sem
+            # isso, quem errou a modalidade cancelaria e não poderia se inscrever de novo.
             models.UniqueConstraint(
                 fields=["identity_subject", "edital", "profile_id"],
+                condition=~Q(status="CANCELADA"),
                 name="uq_inscricao_identidade_edital_perfil",
             ),
             models.UniqueConstraint(
@@ -93,12 +101,13 @@ class Inscricao(models.Model):
                 name="uq_inscricao_protocolo",
             ),
             # O que "submetida" significa, dito no banco: sem instante, protocolo, versão aceita e
-            # aceite das declarações, o estado não é alcançável.
+            # aceite das declarações, o estado não é alcançável. A cancelada foi enviada antes, e
+            # guarda tudo isso (187, FR-8906).
             models.CheckConstraint(
                 condition=Q(status="RASCUNHO")
                 | (
                     Q(
-                        status="SUBMETIDA",
+                        status__in=["SUBMETIDA", "CANCELADA"],
                         submitted_at__isnull=False,
                         versao_aceita__isnull=False,
                         declaracoes_aceitas_em__isnull=False,
@@ -144,9 +153,61 @@ class Inscricao(models.Model):
         """
         if not self._state.adding:
             anterior = Inscricao.objects.filter(pk=self.pk).values("status").first()
-            if anterior and anterior["status"] == self.Status.SUBMETIDA:
+            if anterior and anterior["status"] in ENVIADAS:
                 raise TypeError("Inscrição submetida não é alterada.")
         return super().save(*args, **kwargs)
+
+
+#: Os estados de quem já enviou: a enviada e a cancelada. É o que o gatilho protege e o que congela
+#: o CPF do cadastro (187, FR-8906, FR-8910). **Não** é o universo de quem participa — esse é só
+#: `SUBMETIDA` (FR-8923).
+ENVIADAS = (Inscricao.Status.SUBMETIDA, Inscricao.Status.CANCELADA)
+
+
+class CancelamentoDaInscricao(models.Model):
+    """O ato da titular que cancela a inscrição enviada (187, FR-8905).
+
+    **Ato, e não coluna.** A Constituição exige que cancelamento preserve responsável, data e hora e
+    motivo, e que não seja exclusão. O estado `CANCELADA` diz *que* foi cancelada; esta linha diz
+    *quem*, *quando*, *sob qual norma* e *com qual autorização*. O gatilho da Inscrição só admite a
+    transição se esta linha existir.
+
+    **Append-only em três camadas**: este modelo, o gatilho da `inscricoes/0010` e o privilégio
+    ausente (`TABELAS_APPEND_ONLY`).
+    """
+
+    class Motivo(models.TextChoices):
+        # Lista fechada e sem texto livre (D-005): o motivo serve à comissão para entender o
+        # movimento, e texto livre atrairia dado pessoal sem necessidade.
+        PERFIL_ERRADO = "PERFIL_ERRADO", "Escolhi o perfil errado"
+        CORRIGIR_DADOS = "CORRIGIR_DADOS", "Preciso corrigir dados"
+        DESISTENCIA = "DESISTENCIA", "Desisti de participar"
+        NAO_INFORMADO = "NAO_INFORMADO", "Prefiro não informar"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    inscricao = models.OneToOneField(
+        Inscricao, on_delete=models.PROTECT, related_name="cancelamento"
+    )
+    identity_subject = models.CharField(max_length=255)
+    cancelada_em = models.DateTimeField()
+    versao_vigente = models.ForeignKey(
+        VersaoConsolidada, on_delete=models.PROTECT, related_name="+"
+    )
+    motivo = models.CharField(max_length=20, choices=Motivo.choices)
+    # O desafio que autorizou, por referência simples: o desafio é descartável por rotina (FR-033
+    # da `010`), e uma chave estrangeira o prenderia — ou se perderia com ele.
+    desafio_id = models.UUIDField()
+
+    def __str__(self):
+        return f"Cancelamento da inscrição {self.inscricao_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("CancelamentoDaInscricao é append-only.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("CancelamentoDaInscricao é append-only.")
 
 
 class ValorDeFato(models.Model):
@@ -398,5 +459,6 @@ class DocumentoSubmetido(models.Model):
         estado = (
             Inscricao.objects.filter(pk=self.inscricao_id).values_list("status", flat=True).first()
         )
-        if estado == Inscricao.Status.SUBMETIDA:
+        # A cancelada também: os documentos ficam como foram enviados (187, FR-8906).
+        if estado in ENVIADAS:
             raise TypeError(f"Documento de inscrição enviada não é {verbo}.")

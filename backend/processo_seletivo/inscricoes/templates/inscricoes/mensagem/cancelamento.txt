@@ -1,0 +1,30 @@
+{% autoescape off %}{% comment %}
+O aviso de cancelamento da inscrição, em texto puro (187, FR-8917; 010, FR-084). A PRIMEIRA LINHA É
+O ASSUNTO.
+
+Vai a toda credencial da conta. Para quem cancelou, é o recibo; para a dona de uma caixa que não
+cancelou nada, é o único sinal — e por isso o texto diz o que fazer nesse caso. Sem CPF, nome e
+documento: não ajudam quem lê e viajam com a mensagem encaminhada.
+{% endcomment %}Sua inscrição foi cancelada{% if edital %} — Edital {{ edital }}{% endif %}
+
+Sua inscrição foi cancelada.
+
+{% for linha in selecao %}{{ linha }}
+{% endfor %}
+    Protocolo: {{ protocolo }}
+
+Perfil de vaga: {{ perfil }}
+Cancelada em {{ quando }}
+
+Esta inscrição deixou de valer para a seleção. Ela continua registrada, com o comprovante do envio e o comprovante do cancelamento, na área do candidato.
+{% if prazo %}
+Se quiser, você pode fazer uma nova inscrição até {{ prazo }}.
+{% endif %}
+Se não foi você que cancelou, procure {{ atendimento }} o quanto antes, informando o protocolo acima.
+
+Para ver suas inscrições, acesse:
+{{ endereco }}
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

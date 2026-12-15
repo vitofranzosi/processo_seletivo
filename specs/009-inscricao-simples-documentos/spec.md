@@ -451,9 +451,16 @@ comprovante; repetir com um rascunho e reencontrar `Continuar inscrição`.
 
 - **FR-027**: A Inscrição DEVE possuir exatamente dois estados: `RASCUNHO` e `SUBMETIDA`. Uma
   Inscrição enviada NÃO DEVE retornar a rascunho. NÃO DEVE ser criada máquina de estados genérica.
+  > **Emendado pela `187` (FR-8904, 15/12/2026):** a Inscrição ganha o terceiro estado,
+  > `CANCELADA`, alcançado só a partir de `SUBMETIDA`, por ato da titular dentro do período de
+  > inscrições, e terminal. A cancelada também não volta a rascunho nem a enviada; continua sem
+  > máquina de estados genérica — a transição é uma só, conferida por gatilho.
 - **FR-028**: DEVE existir no máximo **uma Inscrição por identidade, Edital e Perfil, em qualquer
   estado**, garantida por invariante persistente. *Uma regra e uma restrição para os dois casos:
   rascunho duplicado e envio duplicado são a mesma violação.*
+  > **Emendado pela `187` (FR-8908, 15/12/2026):** a unicidade vale entre as inscrições **não
+  > canceladas**: cancelar e refazer no mesmo Perfil é o motivo da `187`. A cancelada fica como
+  > registro, e a nova é outra Inscrição, com outro protocolo.
 - **FR-029**: Reabrir o mesmo Perfil DEVE levar à inscrição existente, anunciada como `Continuar
   inscrição`.
 - **FR-030**: O Perfil NÃO DEVE ser alterado dentro de uma inscrição. Concorrer a outro Perfil é
@@ -533,6 +540,10 @@ comprovante; repetir com um rascunho e reencontrar `Continuar inscrição`.
 - **FR-054**: Enviada a inscrição, ela e seus arquivos DEVEM ser imutáveis nesta versão, no mesmo
   padrão dos demais registros normativos do sistema. O candidato NÃO DEVE poder substituir, excluir,
   alterar nem cancelar.
+  > **Emendado pela `187` (FR-8900 a FR-8906, 15/12/2026):** o candidato passa a poder **cancelar** a
+  > inscrição enviada, por inteiro, durante o período de inscrições e com código por e-mail. Substituir,
+  > excluir e alterar continuam proibidos, e a cancelada é tão imutável quanto a enviada: o único
+  > efeito é a mudança de estado, acompanhada de um ato append-only.
 
 ### Revisão, declarações e envio (US5)
 

@@ -212,7 +212,9 @@ def _registrar_recusa(bloqueio: Bloqueio, finalidade: str, origem_hash: str) -> 
     )
 
 
-def solicitar(*, email_canonico: str, finalidade: str, origem: str = "") -> tuple[Recibo, str]:
+def solicitar(
+    *, email_canonico: str, finalidade: str, origem: str = "", alvo=None
+) -> tuple[Recibo, str]:
     """Cria o desafio e devolve o recibo — mais o código, para quem vai enviá-lo.
 
     Devolver o código em vez de enviá-lo daqui mantém este módulo sem saber o que é uma mensagem, e
@@ -222,6 +224,9 @@ def solicitar(*, email_canonico: str, finalidade: str, origem: str = "") -> tupl
     tempo (FR-031c). Ele dizia "o mesmo que o caminho feliz", com a espera de sessenta segundos — e
     esconder o teto não protegia nada, porque nenhum contador depende de existir identidade: só
     mandava a pessoa clicar de novo num botão que continuaria recusando por uma hora.
+
+    `alvo` é o objeto do ato que o código autoriza, quando a finalidade tem um — a inscrição do
+    código de cancelamento (187, D-013). O código só valida para o mesmo alvo.
     """
     agora = timezone.now()
     origem_hash = _resumir_origem(origem)
@@ -253,22 +258,29 @@ def solicitar(*, email_canonico: str, finalidade: str, origem: str = "") -> tupl
             codigo_hash=codigo_de_acesso.resumir(codigo),
             origem_hash=origem_hash,
             expira_em=agora + timedelta(minutes=VALIDADE_EM_MINUTOS),
+            alvo_id=alvo,
             criado_em=agora,
         )
     return Recibo(), codigo
 
 
-def validar(*, email_canonico: str, finalidade: str, codigo: str) -> DesafioDeAcesso | None:
+def validar(
+    *, email_canonico: str, finalidade: str, codigo: str, alvo=None
+) -> DesafioDeAcesso | None:
     """Devolve o desafio consumido, ou `None` — e `None` não diz qual dos quatro motivos foi.
 
     Código errado, expirado, já usado e acima do teto respondem igual (FR-031). Distingui-los
     diria a quem está tentando o que ainda vale a pena tentar.
+
+    O alvo entra no filtro (187, D-013): o código de cancelar uma inscrição não cancela outra. Sem
+    alvo, só vale desafio sem alvo — que é o caso de toda finalidade anterior à `187`.
     """
     agora = timezone.now()
     desafio = (
         DesafioDeAcesso.objects.filter(
             email_canonico=email_canonico,
             finalidade=finalidade,
+            alvo_id=alvo,
             consumido_em__isnull=True,
             expira_em__gt=agora,
             tentativas_codigo__lt=TETO_DE_TENTATIVAS,
@@ -331,7 +343,7 @@ class Estado:
     tentativas_restantes: int
 
 
-def estado_atual(*, email_canonico: str, finalidade: str) -> Estado:
+def estado_atual(*, email_canonico: str, finalidade: str, alvo=None) -> Estado:
     """Classifica o desafio pendente depois de uma tentativa recusada.
 
     **Isto não afrouxa a FR-031.** O que aquela regra proíbe é distinguir *código errado de
@@ -350,7 +362,9 @@ def estado_atual(*, email_canonico: str, finalidade: str) -> Estado:
     """
     agora = timezone.now()
     desafio = (
-        DesafioDeAcesso.objects.filter(email_canonico=email_canonico, finalidade=finalidade)
+        DesafioDeAcesso.objects.filter(
+            email_canonico=email_canonico, finalidade=finalidade, alvo_id=alvo
+        )
         .order_by("-criado_em")
         .first()
     )

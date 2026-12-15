@@ -118,6 +118,10 @@ class DesafioDeAcesso(models.Model):
         # A retomada é finalidade própria, e não um `ENTRAR` com outro nome: ela move credenciais e
         # descarta uma identidade. Um código pedido para entrar não pode autorizar isso (FR-028).
         RETOMAR = "RETOMAR"
+        # Cancelar uma inscrição enviada (187, FR-8912). Finalidade própria pela mesma razão da
+        # retomada: o código de entrar não pode autorizar um ato irreversível, e a sessão aberta,
+        # sozinha, não basta (D-002). Vale só para a inscrição de `alvo_id`.
+        CANCELAR_INSCRICAO = "CANCELAR_INSCRICAO"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email_canonico = models.CharField(max_length=254)
@@ -147,6 +151,10 @@ class DesafioDeAcesso(models.Model):
         on_delete=models.SET_NULL,
         related_name="+",
     )
+    # O objeto do ato que o código autoriza, quando a finalidade tem um (187, D-013): a inscrição
+    # que o código de cancelamento cancela, e só ela. Referência simples, e não chave estrangeira:
+    # o desafio é descartável por rotina (FR-033), e não pode prender a Inscrição nem sumir com ela.
+    alvo_id = models.UUIDField(null=True, blank=True)
     criado_em = models.DateTimeField()
 
     class Meta:

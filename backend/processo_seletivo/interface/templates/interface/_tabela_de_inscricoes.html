@@ -42,7 +42,7 @@ significa, e isso a legenda diz.
       <td>{{ inscricao.perfil }}</td>
       <td>{{ inscricao.modalidade|default:"—" }}</td>
       <td>{{ inscricao.recebidos }} de {{ inscricao.esperados }}</td>
-      <td>{% if inscricao.enviada %}Enviada em {{ inscricao.quando|date:"d/m/Y H\hi" }}{% else %}Em preenchimento{% endif %}</td>
+      <td>{% if inscricao.cancelada_em %}Cancelada pela titular em {{ inscricao.cancelada_em|date:"d/m/Y H\hi" }}{% elif inscricao.enviada %}Enviada em {{ inscricao.quando|date:"d/m/Y H\hi" }}{% else %}Em preenchimento{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>

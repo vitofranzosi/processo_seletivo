@@ -6264,6 +6264,7 @@ def inscricoes_recebidas(request, edital_id):
         edital_id=edital_id,
         pagina=request.GET.get("pagina") or 1,
         pagina_rascunhos=request.GET.get("rascunhos") or 1,
+        pagina_canceladas=request.GET.get("canceladas") or 1,
         busca=busca or None,
         perfil=perfil or None,
         modalidade=modalidade or None,
@@ -6286,9 +6287,20 @@ def inscricoes_recebidas(request, edital_id):
                 "filtro": filtro,
                 # Sem o Perfil, para que o cartão possa trocá-lo sem descartar o resto.
                 "filtro_sem_perfil": _querystring(busca=busca, modalidade=modalidade),
-                # A posição da outra seção, para que paginar uma não devolva a outra ao começo.
-                "pagina_da_irma": _querystring(pagina=contexto["pagina_recebidas"].number),
-                "rascunhos_da_irma": _querystring(rascunhos=contexto["pagina_rascunhos"].number),
+                # A posição das outras seções, para que paginar uma não devolva as outras ao
+                # começo. Três desde a 187, com as canceladas pela titular.
+                "pagina_da_irma": _querystring(
+                    pagina=contexto["pagina_recebidas"].number,
+                    canceladas=contexto["pagina_canceladas"].number,
+                ),
+                "rascunhos_da_irma": _querystring(
+                    rascunhos=contexto["pagina_rascunhos"].number,
+                    canceladas=contexto["pagina_canceladas"].number,
+                ),
+                "canceladas_da_irma": _querystring(
+                    pagina=contexto["pagina_recebidas"].number,
+                    rascunhos=contexto["pagina_rascunhos"].number,
+                ),
             },
         )
     )

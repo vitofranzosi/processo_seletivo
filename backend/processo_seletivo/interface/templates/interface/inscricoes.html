@@ -113,4 +113,19 @@ regiões chega aos rascunhos sem atravessar a lista do que chegou.
 {% include "interface/_paginacao_de_inscricoes.html" with pagina=pagina_rascunhos parametro="rascunhos" irma=pagina_da_irma rotulo="Páginas de rascunhos em preenchimento" %}
 </section>
 {% endif %}
+
+{% if canceladas %}
+{% comment %}
+**Canceladas pela titular** (187, FR-8924, FR-8927): enviadas, com protocolo, e canceladas por quem as
+enviou durante o período. Não são recebidas nem rascunho, e "cancelada" é só este ato — a inscrição
+substituída por envio posterior (182) não aparece aqui. Pagina em separado, como as outras duas.
+{% endcomment %}
+<section aria-labelledby="canceladas-pela-titular">
+<h2 id="canceladas-pela-titular">Canceladas pela titular — {{ total_canceladas }}</h2>
+<p class="sub">Inscrições enviadas e depois canceladas por quem as enviou, durante o período de
+  inscrições. Não contam como recebidas e não participam de nenhum ato da seleção.</p>
+{% include "interface/_tabela_de_inscricoes.html" with inscricoes=canceladas legenda="Inscrições canceladas pela titular neste Edital" %}
+{% include "interface/_paginacao_de_inscricoes.html" with pagina=pagina_canceladas parametro="canceladas" irma=canceladas_da_irma rotulo="Páginas de inscrições canceladas pela titular" %}
+</section>
+{% endif %}
 {% endblock %}

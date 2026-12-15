@@ -8,6 +8,7 @@ from django.db import connection
 from django.db.models import F
 from django.utils.dateparse import parse_datetime
 
+from processo_seletivo.coincidencias.application.participacao import caso_dissolvido
 from processo_seletivo.coincidencias.models import (
     CasoDeCpfCoincidente,
     EvidenciaDeIdentificacao,
@@ -34,6 +35,24 @@ class ContextoDaIdentificacao:
     documentos_reaproveitados: tuple
     prazo: object | None
     instrucoes: str
+    #: O caso ficou com uma só identidade (187, FR-8926): não há nada a enviar.
+    dissolvido: bool = False
+
+
+#: O que a candidata lê quando o caso dela se dissolveu. Não diz por quê: o motivo é o cancelamento
+#: de **outra** identidade, e dizer isso contaria a ela que existe outra conta com o mesmo CPF.
+NADA_A_ENVIAR = (
+    "Esta inscrição não precisa mais de identificação. Ela continua enviada, e não é necessário "
+    "enviar documento."
+)
+
+
+def _universo(caso):
+    return Inscricao.objects.filter(
+        edital_id=caso.edital_id,
+        cpf_normalizado=caso.cpf_normalizado,
+        status=Inscricao.Status.SUBMETIDA,
+    ).only("identity_subject")
 
 
 def documentos_reaproveitaveis(
@@ -155,6 +174,7 @@ def contexto_do_titular(*, inscricao_id, identity_subject):
         evidencias=evidencias,
         documentos_reaproveitados=tuple(reaproveitados),
         prazo=prazo_da_solicitacao(solicitacao),
+        dissolvido=caso_dissolvido(_universo(caso)),
         instrucoes=str(
             regra.get("instructions")
             or "Envie um documento oficial de identificação com foto em PDF."
@@ -185,6 +205,8 @@ def enviar(*, solicitacao, identity_subject, tipo, arquivo):
     conteudo_hash = resumo(arquivo)
     with command_context() as agora:
         _travar_envio(solicitacao, tipo)
+        if caso_dissolvido(_universo(solicitacao.caso)):
+            raise DomainError("case_dissolved", NADA_A_ENVIAR, 409)
         fim = prazo_da_solicitacao(solicitacao)
         if fim is not None and agora > fim:
             raise DomainError(
@@ -255,6 +277,14 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
             cpf_normalizado__in={item.cpf_normalizado for item in enviadas},
         )
     )
+    # Quem ainda está no universo de cada par: o caso dissolvido não pede nada a ninguém (187).
+    sujeitos = {}
+    for edital_id, cpf, sujeito in Inscricao.objects.filter(
+        edital_id__in={caso.edital_id for caso in casos},
+        cpf_normalizado__in={caso.cpf_normalizado for caso in casos},
+        status=Inscricao.Status.SUBMETIDA,
+    ).values_list("edital_id", "cpf_normalizado", "identity_subject"):
+        sujeitos.setdefault((edital_id, cpf), set()).add(sujeito)
     solicitacoes = {
         item.caso_id: item
         for item in SolicitacaoDeEvidencia.objects.filter(
@@ -271,7 +301,7 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
             for item in enviadas
             if (item.edital_id, item.cpf_normalizado) == (caso.edital_id, caso.cpf_normalizado)
         ]
-        if not proprias:
+        if not proprias or len(sujeitos.get((caso.edital_id, caso.cpf_normalizado), ())) < 2:
             continue
         ancora = max(
             proprias,

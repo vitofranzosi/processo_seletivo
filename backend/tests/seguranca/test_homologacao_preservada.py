@@ -201,5 +201,8 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_167
         + da_184
     )
-    assert len(TABELAS_APPEND_ONLY) == 83
-    assert len(set(TABELAS_APPEND_ONLY)) == 83
+    # A 187 acrescentou o ato de cancelamento junto das outras tabelas da inscrição, e não no fim:
+    # a contagem sobe, e a fatia acima não muda.
+    assert "inscricoes_cancelamentodainscricao" in TABELAS_APPEND_ONLY
+    assert len(TABELAS_APPEND_ONLY) == 84
+    assert len(set(TABELAS_APPEND_ONLY)) == 84

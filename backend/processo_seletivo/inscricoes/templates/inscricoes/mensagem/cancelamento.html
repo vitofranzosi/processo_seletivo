@@ -1,0 +1,26 @@
+{% extends "correio/base.html" %}
+{% comment %}
+O aviso de cancelamento da inscrição, em HTML (187, FR-8917). O protocolo primeiro, num quadro: é o
+que a pessoa informa ao atendimento se não foi ela que cancelou. O porquê de cada escolha está no texto
+puro, que diz o mesmo.
+{% endcomment %}
+{% block titulo_do_documento %}Sua inscrição foi cancelada{% if edital %} — Edital {{ edital }}{% endif %}{% endblock %}
+{% block preheader %}Protocolo: {{ protocolo }}{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Sua inscrição foi cancelada.</h1>
+<p class="subtitulo">{% for linha in selecao %}{{ linha }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="destaque-informacao">
+<p class="rotulo">Protocolo</p>
+<p class="prazo">{{ protocolo }}</p>
+</td></tr>
+</table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="dados">
+<tr><td class="dado-rotulo">Perfil de vaga</td><td class="dado-valor">{{ perfil }}</td></tr>
+<tr><td class="dado-rotulo">Cancelada em</td><td class="dado-valor">{{ quando }}</td></tr>
+</table>
+<p class="texto">Esta inscrição deixou de valer para a seleção. Ela continua registrada, com o comprovante do envio e o comprovante do cancelamento, na área do candidato.</p>
+{% if prazo %}<p class="texto">Se quiser, você pode fazer uma nova inscrição até {{ prazo }}.</p>{% endif %}
+<p class="texto"><strong>Se não foi você que cancelou</strong>, procure {{ atendimento }} o quanto antes, informando o protocolo acima.</p>
+{% include "correio/_botao.html" with endereco=endereco rotulo="Ver minhas inscrições" %}
+{% endblock %}

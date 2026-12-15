@@ -506,6 +506,8 @@ remover o antigo e corrigir o nome.
 
 - **FR-062**: A restrição existente de uma inscrição por identidade, Edital e Perfil, em qualquer
   estado, DEVE permanecer intacta: é ela que sustenta a idempotência de abertura de rascunho.
+  > **Emendado pela `187` (FR-8908, 15/12/2026):** a restrição passa a valer entre as inscrições
+  > não canceladas, e continua sustentando a idempotência de abertura: a cancelada não é reaberta.
 - **FR-063**: Uma inscrição enviada DEVE ter CPF normalizado não vazio e com onze dígitos,
   garantido por restrição de banco. A conferência dos dígitos verificadores **não** cabe numa
   restrição declarativa: ela permanece no domínio, no momento da captura (FR-006), e na verificação
@@ -540,6 +542,9 @@ remover o antigo e corrigir o nome.
   guarda para provar que enviou a tempo.
 - **FR-075**: Esta feature NÃO PODE permitir editar inscrição enviada, substituir ou excluir
   documento enviado, nem cancelar inscrição.
+  > **Emendado pela `187` (FR-8900 a FR-8916, 15/12/2026):** o cancelamento pela titular passa a
+  > existir, e é da `187`: dentro do período, com consequências mostradas, código por e-mail e
+  > declaração de ciência. Editar a enviada e substituir ou excluir documento continuam proibidos.
 
 ### Acompanhamento (US5)
 
@@ -570,10 +575,10 @@ remover o antigo e corrigir o nome.
 - **FR-083**: Falha de envio DEVE produzir mensagem neutra, idêntica à do caminho feliz, e registro
   técnico no servidor.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
-  pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14 e pela `182` em
-  2026-11-26, com vigência na implementação de cada uma — as redações anteriores estão ao fim desta
-  alínea)*: Além do desafio, o sistema envia mensagem em exatamente **oito** situações, todas
-  nominais: a
+  pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
+  2026-11-26 e pela `187` em 2026-12-15, com vigência na implementação de cada uma — as redações
+  anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
+  **nove** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
   endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
   (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
@@ -582,14 +587,22 @@ remover o antigo e corrigir o nome.
   o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
   enviar, num gesto, às pessoas convocadas que têm documento pendente e prazo em curso; o **aviso
   do desfecho da convocação** (`156`), que quem registra o desfecho pede, de forma explícita, na
-  confirmação do registro; e o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
+  confirmação do registro; o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
   publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
-  inclusão de uma pessoa; e o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
+  inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
   dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
-  institucional publicada. O canal passar a existir não torna comunicação transacional escopo
-  implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso disparado pela
-  publicação, pela conferência ou pelo registro do desfecho sem decisão humana continuam fora, e
-  acrescentar uma nona situação exige revisar esta regra de novo.
+  institucional publicada; e o **aviso de cancelamento da inscrição** (`187`), endereçado a toda
+  credencial da conta da titular que cancelou. O canal passar a existir não torna comunicação
+  transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
+  disparado pela publicação, pela conferência ou pelo registro do desfecho sem decisão humana
+  continuam fora, e acrescentar uma décima situação exige revisar esta regra de novo.
+
+  **A nona é recibo de um ato da própria pessoa**, como a primeira. O código que confirma o
+  cancelamento é o desafio, e não uma situação nova: vai à credencial principal, com finalidade e
+  inscrição próprias (`187`, FR-8912). O aviso vai a **toda** credencial porque é o alarme de quem
+  não cancelou nada: uma conta tomada que cancela a inscrição de alguém precisa ser vista pela dona
+  em qualquer endereço que ela leia (`187`, FR-8917). Falha de entrega não desfaz o cancelamento. A
+  regra de conteúdo é da `187`.
 
   **A oitava não leva dado de candidato e não é intimação.** Ela informa apenas o Edital e que há
   trabalho na área autenticada, não contém CPF, nome, nascimento, e-mail, Perfil, protocolo,
@@ -613,6 +626,27 @@ remover o antigo e corrigir o nome.
   cria aviso de ato anterior. É o único texto que leva o endereço da sala virtual, e o de uma pessoa
   só: a dela. As regras de conteúdo, de quem recebe e de envio são da `167`, e o envio é o mesmo
   despacho da `066`.
+
+  > **Redação anterior, da revisão da `182` em 2026-11-26, preservada porque a regra mandava
+  > revisá-la e não substituí-la em silêncio:**
+  > Além do desafio, o sistema envia mensagem em exatamente **oito** situações, todas
+  > nominais: a
+  > confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
+  > endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
+  > (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
+  > mensagem individual (`019`, `FR-287`); o **aviso complementar vinculado a ato oficial** (`066`),
+  > que a equipe do certame redige e decide enviar aos destinatários que um ato já publicado identifica;
+  > o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
+  > enviar, num gesto, às pessoas convocadas que têm documento pendente e prazo em curso; o **aviso
+  > do desfecho da convocação** (`156`), que quem registra o desfecho pede, de forma explícita, na
+  > confirmação do registro; e o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
+  > publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
+  > inclusão de uma pessoa; e o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
+  > dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
+  > institucional publicada. O canal passar a existir não torna comunicação transacional escopo
+  > implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso disparado pela
+  > publicação, pela conferência ou pelo registro do desfecho sem decisão humana continuam fora, e
+  > acrescentar uma nona situação exige revisar esta regra de novo.
 
   > **Redação anterior, da revisão da `167` em 2026-11-14, preservada porque a regra mandava
   > revisá-la e não substituí-la em silêncio:**
@@ -942,6 +976,8 @@ Desta feature inteira, e sem exceção:
 
 - **Inscrição**: campos novos, regras documentais novas, alteração ou cancelamento de inscrição
   enviada, substituição de documento pelo candidato, lógica nova de protocolo.
+  > **Emendado pela `187` (FR-8900, 15/12/2026):** o cancelamento da inscrição enviada saiu do fora
+  > do escopo do sistema: é da `187`. Continua fora desta feature.
 - **Avaliação**: comissão, banca, notas, documentos para avaliador, resultados, recursos,
   classificação — e a decisão sobre qual de duas inscrições coincidentes vale.
 - **Comunicação**: qualquer mensagem que não seja o desafio de acesso; comprovante por e-mail, aviso

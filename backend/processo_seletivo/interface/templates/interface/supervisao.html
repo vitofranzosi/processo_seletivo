@@ -30,6 +30,8 @@ quem navega por marcos salte de uma para a outra sem varrer a página (UX-006).
   <ul class="resumo" aria-label="Inscrições no Processo">
     <li><strong>{{ pulso.submetidas_no_processo }}</strong>inscriç{{ pulso.submetidas_no_processo|pluralize:"ão,ões" }} recebida{{ pulso.submetidas_no_processo|pluralize:"s" }} no Processo</li>
     <li><strong>{{ pulso.rascunhos_no_processo }}</strong>em preenchimento</li>
+    {% comment %} À parte, e só quando há (187, FR-8924): a cancelada pela titular não é recebida nem rascunho. {% endcomment %}
+    {% if pulso.canceladas_no_processo %}<li><strong>{{ pulso.canceladas_no_processo }}</strong>cancelada{{ pulso.canceladas_no_processo|pluralize:"s" }} pela titular</li>{% endif %}
     {% comment %}
     FR-013: a contagem recente é do **Processo**, e soma os Editais. Ela some quando nenhum período
     está em curso, porque ali ela é sempre zero — e zero apresentado como notícia é ruído.
@@ -59,6 +61,7 @@ quem navega por marcos salte de uma para a outra sem varrer a página (UX-006).
           <th scope="col">Edital</th>
           <th scope="col">Recebidas</th>
           <th scope="col">Em preenchimento</th>
+          {% if pulso.canceladas_no_processo %}<th scope="col">Canceladas pela titular</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -71,6 +74,7 @@ quem navega por marcos salte de uma para a outra sem varrer a página (UX-006).
           </th>
           <td>{{ item.submetidas }}</td>
           <td>{{ item.rascunhos }}</td>
+          {% if pulso.canceladas_no_processo %}<td>{{ item.canceladas }}</td>{% endif %}
         </tr>
         {% empty %}
         <tr><td colspan="3" class="vazio">Este Processo ainda não tem Edital.</td></tr>

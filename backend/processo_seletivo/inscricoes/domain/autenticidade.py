@@ -64,3 +64,21 @@ def _digest(material: str) -> str:
 def _formatar(digest: str) -> str:
     curto = digest[:DIGITOS].upper()
     return "-".join(curto[i : i + GRUPO] for i in range(0, DIGITOS, GRUPO))
+
+
+def codigo_de_verificacao_do_cancelamento(inscricao, cancelamento) -> str:
+    """O código do comprovante de cancelamento (187, FR-8919), no mesmo formato e com a mesma chave.
+
+    O material começa por `cancelamento` e leva o instante do ato: o mesmo protocolo nunca produz,
+    para os dois comprovantes, o mesmo código — quem confere sabe qual papel tem em mãos.
+    """
+    partes = [
+        "cancelamento",
+        inscricao.protocolo,
+        inscricao.identity_subject,
+        cancelamento.cancelada_em.isoformat(),
+        str(inscricao.edital_id),
+        str(inscricao.profile_id),
+        str(cancelamento.pk),
+    ]
+    return _formatar(_digest("|".join(partes)))

@@ -94,3 +94,24 @@ def atualizar_apos_submissao(*, inscricao, versao, agora):
 
         programar_abertura(caso=caso, versao=versao)
     return caso
+
+
+def atualizar_apos_cancelamento(*, inscricao, agora):
+    """O caso que a inscrição cancelada integrava muda de universo (187, FR-8926).
+
+    **Nada se apaga e nenhum estado se grava.** O universo é derivado das inscrições enviadas, e a
+    cancelada sai dele sozinha; o caso que fica com uma só identidade é lido como dissolvido pela
+    aferição (`participacao.py`), sem flag (D-012 da `187`; FR-8422). O que este passo faz é o que
+    a nova inscrição já fazia: avançar a revisão do caso, para que a prévia ainda não confirmada de
+    um ato consumidor deixe de valer (FR-8415).
+
+    Na mesma transação do cancelamento, e com a mesma trava da abertura: uma submissão concorrente
+    com o mesmo CPF espera, e lê o universo já sem a cancelada.
+    """
+    if not inscricao.cpf_normalizado:
+        return None
+    _travar_edital_e_cpf(inscricao.edital_id, inscricao.cpf_normalizado)
+    atualizados = CasoDeCpfCoincidente.objects.filter(
+        edital_id=inscricao.edital_id, cpf_normalizado=inscricao.cpf_normalizado
+    ).update(revisao=F("revisao") + 1, alterado_em=agora)
+    return atualizados or None

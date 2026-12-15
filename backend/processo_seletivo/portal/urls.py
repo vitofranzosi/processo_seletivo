@@ -1,6 +1,12 @@
 from django.urls import path
 
-from processo_seletivo.portal import assistente, resultados_da_etapa, verificacao, views
+from processo_seletivo.portal import (
+    assistente,
+    cancelamento,
+    resultados_da_etapa,
+    verificacao,
+    views,
+)
 
 app_name = "portal"
 
@@ -40,6 +46,28 @@ urlpatterns = [
     # nada sobre a pessoa — nem CPF, nem nome (FR-073).
     path("inscricoes/<uuid:inscricao_id>/", views.inscricao, name="inscricao"),
     path("inscricoes/<uuid:inscricao_id>/revisao", views.revisao, name="revisao"),
+    # O cancelamento pela titular, dentro do período (187): as consequências, a confirmação com
+    # o código, o resultado e o comprovante. Só o `POST` da confirmação produz efeito.
+    path(
+        "inscricoes/<uuid:inscricao_id>/cancelar",
+        cancelamento.cancelar,
+        name="cancelar-inscricao",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/cancelar/confirmar",
+        cancelamento.confirmar,
+        name="confirmar-cancelamento",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/cancelada",
+        cancelamento.cancelada,
+        name="inscricao-cancelada",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/cancelamento.pdf",
+        cancelamento.comprovante_em_pdf,
+        name="comprovante-de-cancelamento",
+    ),
     path(
         "inscricoes/<uuid:inscricao_id>/acompanhamento",
         views.acompanhamento,

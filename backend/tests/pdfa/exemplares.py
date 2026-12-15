@@ -77,6 +77,29 @@ def comprovante():
     return render_comprovante_pdf(_json("comprovante_v1.json"), pdfa=True)
 
 
+def cancelamento():
+    """O comprovante de cancelamento da inscrição (187, FR-8919): sempre PDF/A, como o do envio."""
+    from processo_seletivo.inscricoes.infrastructure.comprovante_pdf import (
+        render_comprovante_de_cancelamento_pdf,
+    )
+
+    envio = _json("comprovante_v1.json")
+    return render_comprovante_de_cancelamento_pdf(
+        {
+            "unidade": envio["unidade"],
+            "protocolo": envio["protocolo"],
+            "codigo_de_verificacao": "C4NC-3L4D-A001",
+            "endereco": envio["endereco"],
+            "campos": [
+                *[(rotulo, valor) for rotulo, valor in envio["campos"]][:4],
+                ("Enviada em", "10/12/2026 às 14h05"),
+                ("Cancelada em", "11/12/2026 às 09h30"),
+                ("Motivo informado", "Escolhi o perfil errado"),
+            ],
+        }
+    )
+
+
 def resultado():
     from processo_seletivo.divulgacao.infrastructure.documento import render_resultado_pdf
 
@@ -179,6 +202,7 @@ EXEMPLARES = (
     Exemplar("edital", pdfa.NIVEL_U, edital),
     Exemplar("retificacao", pdfa.NIVEL_U, retificacao),
     Exemplar("comprovante", pdfa.NIVEL_U, comprovante),
+    Exemplar("cancelamento", pdfa.NIVEL_U, cancelamento),
     Exemplar("resultado", pdfa.NIVEL_U, resultado),
     Exemplar("inscricoes", pdfa.NIVEL_U, inscricoes),
     Exemplar("convocados", pdfa.NIVEL_U, convocados),
