@@ -159,6 +159,16 @@ fora das contas designadas. Retirar o LDAP da homologação preservando o seleto
   `endpoint`, `stage` e `duration_ms`, que a 186 grava nos eventos do LDAP, não chegam ao log; o
   diagnóstico registra a categoria, mas não a etapa nem a posição do endpoint. O tempo de espera
   do limite passou a usar o campo já publicado, `retryAfter`.
+- Achado A-186-03, corrigido em 15/12/2026: na homologação com o seletor e o LDAP juntos, quem
+  entrava pelo LDAP via na lista o aviso "Ambiente de demonstração. A identidade acima foi
+  escolhida manualmente…", e o selo de demonstração em "Sem acesso". O aviso dependia do ambiente,
+  e não da origem da sessão. Agora ele aparece só para sessão de demonstração ou sem sessão
+  (`aviso_de_demonstracao`), como pede a sessão institucional "identificável como origem distinta
+  da demonstração".
+- Achado A-186-04, registrado sem escopo: o `conceder_administracao_institucional` aceita qualquer
+  texto como identificador. Na homologação, uma captura de shell errada gravou a administração para
+  uma pessoa inexistente, corrigida pelo `substituir_administracao_institucional`. Para o provedor
+  `ifes-ad`, o comando poderia recusar o que não tem o formato do identificador opaco.
 - Autorização de implantação: **fora do escopo e inexistente**. Qualquer ação de produção exige
   nova autorização e plano separado, com diagnóstico pré-tráfego, timer diário da limpeza de
   reservas e alerta de falha/crescimento.
