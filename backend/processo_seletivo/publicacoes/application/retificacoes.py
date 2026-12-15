@@ -243,7 +243,7 @@ def _recusar_troca_pelo_objeto_inteiro(base, content):
         raise _recusa_de_caminho(exc) from exc
 
 
-def _recusar_o_que_o_ato_acrescenta(edital, base, content):
+def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     """O que este ato faz nascer ou acrescenta vale o que a composição exigiria (048).
 
     **Mora no ato, e não em `apply_changes`**, que também reproduz atos já publicados em
@@ -264,7 +264,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content):
     _recusar_video_sem_protocolo(base, content)
     _recusar_video_retirado_apos_recebido(edital, base, content)
     _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content)
-    _recusar_mudanca_da_validade(edital, base, content)
+    _recusar_mudanca_da_validade(edital, base, content, vigencia=vigencia)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
 
@@ -673,7 +673,7 @@ def _recusar_video_retirado_apos_recebido(edital, base, content):
             )
 
 
-def _recusar_mudanca_da_validade(edital, base, content):
+def _recusar_mudanca_da_validade(edital, base, content, *, vigencia=None):
     """A Retificação da regra de validade, conforme o que já aconteceu (187, D-009, FR-8936 a 8940).
 
     | Momento                     | Concede            | Encurta, retira ou muda o marco |
@@ -702,11 +702,20 @@ def _recusar_mudanca_da_validade(edital, base, content):
         return
     usadas = validade.ProrrogacaoDaValidade.objects.filter(edital=edital).count()
     termino = conta.termino(registro.data_do_inicio, antes, usadas)
-    if timezone.now() > conta.fim_do_dia(termino):
+    # **O instante é o em que a mudança passa a valer**, e não o da conferência (code review de
+    # 15/12). Uma Retificação publicada antes do término com vigência depois dele deixaria o certame
+    # expirado no intervalo e o faria reviver na vigência — a reativação que a D-009 proíbe. A
+    # elaboração não tem vigência firme e confere com o agora; a publicação passa a dela.
+    agora = timezone.now()
+    instante = vigencia if vigencia is not None and vigencia > agora else agora
+    if instante > conta.fim_do_dia(termino):
         raise DomainError(
             "validade_expirada",
-            f"A validade terminou em {termino:%d/%m/%Y}. A Retificação não reativa um certame "
-            "expirado.",
+            f"A validade termina em {termino:%d/%m/%Y}, antes de esta Retificação passar a valer. "
+            "A Retificação não reativa um certame expirado."
+            if instante is not agora
+            else f"A validade terminou em {termino:%d/%m/%Y}. A Retificação não reativa um "
+            "certame expirado.",
             422,
         )
     if not regra_da_validade.concede(antes, depois):
@@ -1466,7 +1475,7 @@ def publish_retification(
         _assert_effective_change(edital, item, effective_at, edital.next_publication_order)
         content, _ = apply_changes(base_publicacao, changes, publication_id="pending")
         _recusar_troca_pelo_objeto_inteiro(base_publicacao, content)
-        _recusar_o_que_o_ato_acrescenta(edital, base_publicacao, content)
+        _recusar_o_que_o_ato_acrescenta(edital, base_publicacao, content, vigencia=effective_at)
         conferidas = conferencia.conferidas(
             _referencias_introduzidas(edital, base_publicacao, content), situacoes, agora=now
         )

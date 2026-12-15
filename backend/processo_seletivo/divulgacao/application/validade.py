@@ -99,13 +99,17 @@ def _prorrogacoes(edital):
     return tuple(ProrrogacaoDaValidade.objects.filter(edital=edital).order_by("numero"))
 
 
-def _ha_definitiva(edital, *, marco_id=None, lista_id=None, perfil_id=None, recorte=False):
+def _ha_definitiva(
+    edital, *, marco_id=None, lista_id=None, perfil_id=None, recorte=False, ate=None
+):
     """Há publicação definitiva — no Edital, ou no recorte pedido (D-004).
 
     A definitiva não regride a preliminar (`publicabilidade.natureza_regride`), e por isso "existe
     definitiva na cadeia" é o mesmo que "a vigente é definitiva": uma consulta, sem subir cadeia.
     """
     consulta = PublicacaoResultado.objects.filter(edital=edital, natureza="DEFINITIVA")
+    if ate is not None:
+        consulta = consulta.filter(publicado_em__lte=ate)
     if recorte:
         if perfil_id is not None and marco_id is None:
             consulta = consulta.filter(perfil_id=perfil_id)
@@ -167,8 +171,16 @@ def exigir_validade_para_provimento(
         return
     registro = inicio_vigente(edital)
     if registro is None:
+        # **As definitivas que existiam no instante do ato** (code review de 15/12): a chamada
+        # externa feita antes do resultado definitivo, e registrada depois dele, não é julgada por
+        # um fato posterior a ela. Para os atos de agora, `instante` é agora, e nada muda.
         if _ha_definitiva(
-            edital, marco_id=marco_id, lista_id=lista_id, perfil_id=perfil_id, recorte=True
+            edital,
+            marco_id=marco_id,
+            lista_id=lista_id,
+            perfil_id=perfil_id,
+            recorte=True,
+            ate=instante,
         ):
             raise DomainError(
                 INICIO_NAO_REGISTRADO,

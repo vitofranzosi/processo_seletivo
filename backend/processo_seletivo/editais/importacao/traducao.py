@@ -763,7 +763,7 @@ class _Tradutor:
         execução, praticados depois da publicação."""
         declarada = self.documento.get("validade")
         if isinstance(declarada, dict) and "marco" in declarada:
-            return regra_da_validade.montar(
+            regra = regra_da_validade.montar(
                 marco={
                     "resultado_final": regra_da_validade.RESULTADO_FINAL,
                     "homologacao_do_resultado_final": (
@@ -780,6 +780,21 @@ class _Tradutor:
                     "vezes_nao_declaradas": regra_da_validade.VEZES_NAO_DECLARADAS,
                 }[declarada["prorrogacao"]],
             )
+            # **A regra da composição, e não só o esquema** (code review de 15/12). O esquema limita
+            # o prazo a 120 sem olhar a unidade; a regra limita a 10 anos. Gravar o que a composição
+            # recusaria deixaria no rascunho uma validade sem cláusula, acusada só na publicação.
+            achados = regra_da_validade.problemas(regra)
+            if achados:
+                self.nao_importar(
+                    "validade",
+                    "",
+                    "Validade do processo seletivo",
+                    "validade_invalida",
+                    f"A validade do arquivo não foi importada: {achados[0][1]} Declare-a na etapa "
+                    "Conteúdo.",
+                )
+                return None
+            return regra
         if _estado(declarada) == "incerto":
             self.nao_importar(
                 "validade",

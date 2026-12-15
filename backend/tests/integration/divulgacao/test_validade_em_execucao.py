@@ -433,3 +433,83 @@ def test_depois_do_termino_o_acrescimo_de_vaga_tambem_e_recusado(com_regra, gest
         acrescentar(edital, gestor, chave="acrescimo-expirado", leitura="qualquer")
 
     assert recusa.value.code == validade.VALIDADE_EXPIRADA
+
+
+class TestARevisaoDeCodigo:
+    """As três correções da revisão de código de 15/12/2026."""
+
+    def test_a_retificacao_com_vigencia_depois_do_termino_e_recusada(self, com_regra, gestor):
+        from processo_seletivo.publicacoes.application.retificacoes import (
+            _recusar_mudanca_da_validade,
+        )
+
+        edital, _ = com_regra
+        publicacao = _definitiva(edital)
+        _registrar(edital, gestor, publicacao)
+        inicio = conta.data_institucional(publicacao.publicado_em)
+        fim = conta.fim_do_dia(conta.somar_meses(inicio, 24))
+        amplia = {**DOIS_ANOS_UMA_VEZ, "duration": {"amount": 3, "unit": "YEARS"}}
+
+        # Vigente antes do término, a ampliação alcança o certame.
+        _recusar_mudanca_da_validade(
+            edital,
+            {"validity": DOIS_ANOS_UMA_VEZ},
+            {"validity": amplia},
+            vigencia=fim - timedelta(days=1),
+        )
+        # Vigente depois dele, reviveria o certame expirado no intervalo.
+        with pytest.raises(DomainError) as recusa:
+            _recusar_mudanca_da_validade(
+                edital,
+                {"validity": DOIS_ANOS_UMA_VEZ},
+                {"validity": amplia},
+                vigencia=fim + timedelta(days=1),
+            )
+        assert recusa.value.code == "validade_expirada"
+        assert "antes de esta Retificação passar a valer" in recusa.value.detail
+
+    def test_a_chamada_externa_anterior_a_definitiva_nao_exige_o_inicio(self, com_regra, gestor):
+        edital, _ = com_regra
+        publicacao = _definitiva(edital)
+        antes = publicacao.publicado_em - timedelta(days=1)
+
+        # No instante do ato externo não havia definitiva: nada a exigir.
+        validade.exigir_validade_para_provimento(
+            edital, instante=antes, marco_id=MARCO, lista_id=None
+        )
+        # Para um ato de agora, o início é exigido.
+        with pytest.raises(DomainError) as recusa:
+            validade.exigir_validade_para_provimento(
+                edital, instante=timezone.now(), marco_id=MARCO, lista_id=None
+            )
+        assert recusa.value.code == validade.INICIO_NAO_REGISTRADO
+
+
+@pytest.mark.parametrize(
+    ("prazo", "unidade", "importada"),
+    [(2, "anos", True), (24, "meses", True), (24, "anos", False), (121, "meses", False)],
+)
+def test_a_importacao_confere_o_prazo_pela_regra_da_composicao(prazo, unidade, importada):
+    from processo_seletivo.editais.importacao.traducao import _Tradutor
+
+    tradutor = _Tradutor(
+        {
+            "validade": {
+                "marco": "homologacao_do_resultado_final",
+                "prazo": prazo,
+                "unidade": unidade,
+                "prorrogacao": "uma_unica_vez",
+                "origem": {"pagina": 1},
+            }
+        },
+        None,
+        provisorio=False,
+        nova=lambda: "x",
+        destino=None,
+    )
+
+    regra = tradutor.validade()
+
+    assert (regra is not None) is importada
+    motivos = [item["motivo"] for item in tradutor.nao_importados]
+    assert motivos == ([] if importada else ["validade_invalida"])
