@@ -132,7 +132,7 @@ Publicado o resultado definitivo, o Centro do Edital mostra a pendência "Regist
 validade". A comissão abre o registro. O GPS lista as publicações definitivas vigentes de cada
 recorte, com data, e sugere a data do fato que inicia a contagem. A comissão confirma a sugestão, ou
 escolhe outra das publicações listadas, ou informa um ato institucional externo (por exemplo, a
-homologação publicada fora do GPS), com data e documento. A conferência mostra o início, o término
+homologação publicada fora do GPS), com data e referência ao documento. A conferência mostra o início, o término
 que resulta e a regra que o fundamenta. Confirmado, o Centro passa a "Vigente".
 
 **Why this priority**: sem o início não há término. A decisão do usuário exige que a ausência do
@@ -150,7 +150,7 @@ o término calculado no Centro e no portal.
    publicações citadas, o autor, o instante do registro e o motivo.
 3. **Given** três definitivas em dias diferentes, **When** o registro é aberto, **Then** as três
    aparecem com a data de cada uma, e a sugestão é a mais recente, com o motivo da sugestão escrito.
-4. **Given** um ato externo de homologação, **When** a comissão o informa com data e documento,
+4. **Given** um ato externo de homologação, **When** a comissão o informa com data e referência,
    **Then** a data não pode ser futura nem anterior à primeira publicação definitiva do Edital.
 5. **Given** o início registrado, **When** o registro é aberto de novo, **Then** a ação disponível é
    "Corrigir o início da validade", com motivo, e não um segundo registro.
@@ -347,7 +347,9 @@ início.
 - **FR-8910** — A comissão do Processo DEVE poder registrar o **início da validade** de um Edital com
   regra contada, uma vez, depois de existir ao menos uma publicação definitiva vigente no Edital.
 - **FR-8911** — O registro DEVE ter como fundamento uma das publicações definitivas vigentes do
-  Edital, **ou** um ato institucional externo informado com identificação, data e documento PDF.
+  Edital, **ou** um ato institucional externo informado com identificação, data e referência ao
+  documento (número do processo, endereço de publicação), sem envio de arquivo. *(Ajustada no plano,
+  pelo precedente da chamada externa da `184`.)*
 - **FR-8912** — O GPS DEVE apresentar, antes da confirmação, todas as publicações definitivas
   vigentes do Edital, com o recorte e a data de cada uma, e DEVE sugerir a mais recente, dizendo por
   quê. A data do início é a data, na zona institucional, do instante da publicação escolhida ou a data
@@ -395,8 +397,9 @@ início.
   documento, registrar desfecho, recurso, formalização, requerimento de matrícula, exportação, publicar
   convocados de chamada feita antes do término, declarar vaga não preenchida e corrigir uma convocação
   por sucessão da mesma convocação.
-- **FR-8926** — A conferência de validade DEVE ocorrer na mesma transação do ato, com o Edital
-  travado, depois da barreira do Processo, e com o instante do próprio ato.
+- **FR-8926** — A conferência de validade DEVE ocorrer na mesma transação do ato, sob a trava do
+  Processo que serializa todos os atos da comissão, depois da barreira de estado do Processo, e com o
+  instante do próprio ato. *(Ajustada no plano: a trava que serializa é a do Processo.)*
 - **FR-8927** — Num Edital sem regra estruturada, nenhum ato DEVE ser recusado por validade.
 
 ### A prorrogação
