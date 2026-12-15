@@ -7,7 +7,19 @@
 <h1>Análise de coincidência de CPF</h1>
 <p class="sub">Edital {{ edital.number }}/{{ edital.year }} — caso <span class="codigo">{{ caso.id }}</span></p>
 {% if request.GET.feito %}<p class="sucesso" role="status">Registro concluído. A trilha do caso foi atualizada.</p>{% endif %}
-<p><span class="situacao s-{{ estado.value }}">{{ estado.value }}</span> · revisão {{ caso.revisao }}</p>
+<p><span class="situacao s-{{ estado.value }}">{{ estado.rotulo }}</span> · revisão {{ caso.revisao }}</p>
+{% if dissolvido %}{% comment %}
+  190, FR-9226: o caso ficou com uma só identidade. Os registros seguem à vista; nada novo se
+  oferece, e os comandos recusam no servidor. Não há "reabrir": outro envio com o mesmo CPF devolve
+  a coincidência, e o caso volta sozinho.
+{% endcomment %}<div class="aviso" role="status">
+  <p><strong>Caso dissolvido.</strong>{% if canceladas_do_caso %} Cancelada{{ canceladas_do_caso|pluralize }} pela titular: {% for item in canceladas_do_caso %}<span class="codigo">{{ item.protocolo }}</span>, em {{ item.cancelamento.cancelada_em|date:"d/m/Y \à\s H\hi" }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %}
+    Restou uma só identidade com este CPF, e não há coincidência a analisar: o caso não pende para
+    nenhum ato e não recebe novos registros.</p>
+  <p>Se outra inscrição com este CPF for enviada, o caso volta a ser analisado, com tudo o que já foi
+    registrado.</p>
+</div>
+{% endif %}
 
 <section aria-labelledby="inscricoes-do-caso">
 <h2 id="inscricoes-do-caso">Inscrições alcançadas</h2>
@@ -32,7 +44,7 @@
   {% if instrucao.documentos %}<h4>Documentos reaproveitados da inscrição</h4><ul>{% for item in instrucao.documentos %}<li>{{ item.nome }} — recebido em {{ item.documento.uploaded_at|date:"d/m/Y H:i" }} — SHA-256 <span class="codigo">{{ item.documento.content_hash }}</span> — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'inscricao' item.documento.id %}?baixar=1">Baixar arquivo para conferência</a></li>{% endfor %}</ul>{% endif %}
   {% if instrucao.solicitacao %}
     {% if instrucao.evidencias %}<h4>Documentos adicionais</h4><ul>{% for evidencia in instrucao.evidencias %}<li>{{ evidencia.get_tipo_display }} — recebido em {{ evidencia.enviada_em|date:"d/m/Y H:i" }} — SHA-256 <span class="codigo">{{ evidencia.sha256 }}</span> — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'evidencia' evidencia.id %}?baixar=1">Baixar arquivo para conferência</a></li>{% endfor %}</ul>{% elif not instrucao.documentos %}<p>Nenhum arquivo recebido.</p>{% endif %}
-    <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="complemento"><input type="hidden" name="identidade" value="{{ instrucao.inscricao.identity_subject }}"><button class="acao" type="submit">Solicitar complementação</button></form>
+    {% if not dissolvido %}<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="complemento"><input type="hidden" name="identidade" value="{{ instrucao.inscricao.identity_subject }}"><button class="acao" type="submit">Solicitar complementação</button></form>{% endif %}
   {% endif %}
 </article>
 {% endfor %}
@@ -41,7 +53,7 @@
 <section aria-labelledby="avisos-do-caso">
 <h2 id="avisos-do-caso">Comunicações</h2>
 {% if entregas %}<ul>{% for entrega in entregas %}<li>{{ entrega.rotulo_evento }} — {{ entrega.rotulo_identidade }} — {{ entrega.estado }}
-{% if entrega.pode_reenviar %}<form method="post" class="acao-em-linha">
+{% if entrega.pode_reenviar and not dissolvido %}<form method="post" class="acao-em-linha">
   {% csrf_token %}<input type="hidden" name="acao" value="reenviar"><input type="hidden" name="aviso" value="{{ entrega.aviso.id }}"><input type="hidden" name="chave_idempotencia" value="{{ entrega.chave_idempotencia }}">
   <label>Justificativa do reenvio <textarea name="justificativa" rows="3" required></textarea></label>
   <button class="acao" type="submit">Reenviar aviso</button>
@@ -53,26 +65,26 @@
 <h2 id="consulta-cadastral">Consulta cadastral manual</h2>
 <p class="aviso">Situação cadastral não comprova controle do e-mail nem decide que duas identidades são a mesma pessoa.</p>
 {% if caso.consultas.all %}<ul>{% for consulta in caso.consultas.all %}<li>{{ consulta.get_resultado_display }} — {{ consulta.consultada_em|date:"d/m/Y H:i" }}{% if consulta.referencia_de_autenticidade %} — referência {{ consulta.referencia_de_autenticidade }}{% endif %}{% if consulta.comprovante %} — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'consulta' consulta.id %}?baixar=1">Baixar comprovante para conferência</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
-<form method="post" enctype="multipart/form-data">
+{% if not dissolvido %}<form method="post" enctype="multipart/form-data">
   {% csrf_token %}<input type="hidden" name="acao" value="consulta">
   {{ consulta_form.non_field_errors }}
   {% for field in consulta_form %}<p class="campo">{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
   <p class="salvar"><button class="botao" type="submit">Registrar consulta</button></p>
-</form>
+</form>{% elif not caso.consultas.all %}<p>Nenhuma consulta registrada.</p>{% endif %}
 </section>
 
 <section aria-labelledby="manifestacoes-do-caso">
 <h2 id="manifestacoes-do-caso">Manifestações</h2>
 {% if caso.manifestacoes.all %}<ul>{% for item in caso.manifestacoes.all %}<li><strong>{{ item.get_natureza_display }}</strong>, recebida em {{ item.recebida_em|date:"d/m/Y H:i" }}: {{ item.resumo }}</li>{% endfor %}</ul>{% else %}<p>Nenhuma manifestação registrada. A ausência não equivale a concordância.</p>{% endif %}
-<form method="post">
+{% if not dissolvido %}<form method="post">
   {% csrf_token %}<input type="hidden" name="acao" value="manifestacao">
   {{ manifestacao_form.non_field_errors }}
   {% for field in manifestacao_form %}<p class="campo">{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
   <p class="salvar"><button class="botao" type="submit">Registrar manifestação</button></p>
-</form>
+</form>{% endif %}
 </section>
 
-{% if pode_decidir %}<section aria-labelledby="decisao-do-caso">
+{% if pode_decidir and not dissolvido %}<section aria-labelledby="decisao-do-caso">
 <h2 id="decisao-do-caso">{% if em_revisao %}Revisão institucional{% else %}Decisão institucional{% endif %}</h2>
 {% if em_revisao %}<p class="aviso">Esta decisão será sucessora da anterior. A decisão original permanecerá íntegra na trilha.</p>{% endif %}
 <p>Use o mesmo número de grupo para identidades que a análise institucional concluiu pertencerem à mesma pessoa. O sistema calcula os efeitos pela ordem publicada; quem decide não escolhe qual envio prevalece.</p>

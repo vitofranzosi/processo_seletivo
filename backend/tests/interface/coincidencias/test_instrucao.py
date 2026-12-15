@@ -21,13 +21,22 @@ from processo_seletivo.coincidencias.models import (
     ManifestacaoDoCaso,
     SolicitacaoDeEvidencia,
 )
-from tests.builders.coincidencias import acrescentar_inscricao
+from tests.builders.coincidencias import acrescentar_inscricao, conclusao_da_outra
 from tests.conftest import ator_institucional
 from tests.fixtures.candidato import pdf
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 Compatibilidade = ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao
+
+
+def _outra_no_formulario(indice):
+    """A outra pessoa do caso no formulário da decisão: a última, porque enviou depois de todas."""
+    return {
+        f"grupo_{indice}": 99,
+        f"situacao_{indice}": ConclusaoDaIdentidade.SituacaoDoCpf.INFORMADO_INCORRETAMENTE,
+        f"compatibilidade_{indice}": Compatibilidade.INCOMPATIVEL,
+    }
 
 
 @pytest.fixture
@@ -134,6 +143,7 @@ def test_previa_preserva_e_assina_evidencia_marcada_e_apresenta_rotulos(
             "situacao_0": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
             "compatibilidade_0": Compatibilidade.COMPATIVEL,
             "observacao_0": "Identidade conferida.",
+            **_outra_no_formulario(1),
             "documento": str(documento.id),
         },
     )
@@ -177,12 +187,17 @@ def test_previa_preserva_a_identidade_dos_campos_quando_a_consulta_muda_de_ordem
             "situacao_1": ConclusaoDaIdentidade.SituacaoDoCpf.CONTESTADO,
             "compatibilidade_1": Compatibilidade.INCOMPATIVEL,
             "observacao_1": "Segunda identidade.",
+            **_outra_no_formulario(2),
         },
     )
 
     assert resposta.status_code == 200
     formulario = resposta.context["decisao_form"]
-    assert tuple(item.id for item in formulario.identidades) == (primeira.id, segunda.id)
+    assert tuple(item.id for item in formulario.identidades) == (
+        primeira.id,
+        segunda.id,
+        cenario.outra.id,
+    )
     assert formulario["observacao_0"].value() == "Primeira identidade."
     assert formulario["compatibilidade_0"].value() == Compatibilidade.COMPATIVEL
     assert formulario["observacao_1"].value() == "Segunda identidade."
@@ -198,6 +213,7 @@ def test_previa_obsoleta_oferece_reabrir_o_proprio_caso(gestor, caso_de_cpf_da_m
         "situacao_0": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
         "compatibilidade_0": Compatibilidade.COMPATIVEL,
         "observacao_0": "Identidade conferida.",
+        **_outra_no_formulario(1),
     }
     previa = gestor.post(_url(cenario), dados)
 
@@ -232,6 +248,7 @@ def test_previa_atual_pode_ser_confirmada_pela_interface(gestor, caso_de_cpf_da_
         "situacao_0": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
         "compatibilidade_0": Compatibilidade.COMPATIVEL,
         "observacao_0": "Identidade conferida.",
+        **_outra_no_formulario(1),
     }
     previa = gestor.post(_url(cenario), dados)
     formulario = previa.context["decisao_form"]
@@ -261,11 +278,12 @@ def test_revisao_pela_interface_cria_sucessora_e_preserva_a_originaria(
     cenario = caso_de_cpf_da_maria
     ator = ator_institucional("bruno.gestor", "comissao:gerir")
     conclusoes = {
+        **conclusao_da_outra(cenario),
         cenario.inscricao.identity_subject: {
             "grupo_de_pessoa": 1,
             "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
             "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
-        }
+        },
     }
     original = decisao.confirmar(
         ator=ator,
@@ -297,6 +315,7 @@ def test_revisao_pela_interface_cria_sucessora_e_preserva_a_originaria(
         "situacao_0": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
         "compatibilidade_0": Compatibilidade.COMPATIVEL,
         "observacao_0": "Identidade conferida.",
+        **_outra_no_formulario(1),
         "manifestacao": str(pedido.id),
     }
     previa = gestor.post(_url(cenario), dados)

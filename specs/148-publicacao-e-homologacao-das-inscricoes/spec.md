@@ -624,6 +624,9 @@ atos juntos, e não só este.
 ## Fora do escopo
 
 - Cancelamento ou desistência de inscrição — não existe no sistema e não nasce aqui.
+  > **Emendado pela `190` (FR-9202 e FR-9223, 15/12/2026):** o cancelamento pela titular passou a
+  > existir, só durante o período e nunca depois de publicada a relação de inscrições. A cancelada
+  > não entra na relação nem na homologação; desistência continua não existindo.
 - Aviso por e-mail ao publicar (P-5).
 - Tipar Eventos do Cronograma ou fazê-lo governar atos.
 - Publicação coletiva do resultado de Etapa **pontuada** — continua sendo a do marco.

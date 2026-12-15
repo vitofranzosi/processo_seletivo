@@ -31,7 +31,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
 )
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao
 from processo_seletivo.inscricoes.domain.pessoais import formatar_cpf, mascarar_cpf
-from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
+from processo_seletivo.inscricoes.models import ENVIADAS, DocumentoSubmetido, Inscricao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.seguranca.application.authorization import require_permission
@@ -108,7 +108,15 @@ POR_PAGINA = 25
 
 
 def consulta_de_inscricoes(
-    *, actor, edital_id, pagina=1, pagina_rascunhos=1, busca=None, perfil=None, modalidade=None
+    *,
+    actor,
+    edital_id,
+    pagina=1,
+    pagina_rascunhos=1,
+    pagina_canceladas=1,
+    busca=None,
+    perfil=None,
+    modalidade=None,
 ):
     """A consulta administrativa do que chegou (FR-066, FR-067) — e nada de avaliação.
 
@@ -141,6 +149,15 @@ def consulta_de_inscricoes(
     )
     recebidas = _pagina(filtrada.filter(status=Inscricao.Status.SUBMETIDA), pagina)
     rascunhos = _pagina(filtrada.filter(status=Inscricao.Status.RASCUNHO), pagina_rascunhos)
+    # **As canceladas pela titular, em seção própria** (190, FR-9224): nem recebidas, porque não
+    # valem para a seleção, nem rascunho, porque foram enviadas e têm protocolo e comprovante.
+    # A mais recente primeiro pelo **cancelamento**, e não pelo envio: é o fato desta seção, e a
+    # ordem do envio misturava as horas da coluna "Situação".
+    canceladas = _pagina(
+        filtrada.filter(status=Inscricao.Status.CANCELADA).select_related("cancelamento"),
+        pagina_canceladas,
+        ordem=("-cancelamento__cancelada_em",),
+    )
     # Uma vez por requisição, e não uma por seção: a coincidência é do Edital inteiro, e as duas
     # seções perguntam exatamente a mesma coisa.
     coincidentes = _cpfs_coincidentes(edital)
@@ -148,16 +165,18 @@ def consulta_de_inscricoes(
         "edital": edital,
         "pagina_recebidas": recebidas,
         "pagina_rascunhos": rascunhos,
+        "pagina_canceladas": canceladas,
         # As linhas de **cada página**, e não do Edital: é o que torna o custo da tela constante.
         "recebidas": _linhas(edital, list(recebidas), vigente=vigente, coincidentes=coincidentes),
         "em_preenchimento": _linhas(
             edital, list(rascunhos), vigente=vigente, coincidentes=coincidentes
         ),
+        "canceladas": _linhas(edital, list(canceladas), vigente=vigente, coincidentes=coincidentes),
         **contagens,
     }
 
 
-def _pagina(queryset, numero):
+def _pagina(queryset, numero, ordem=()):
     """A página pedida, sobre uma ordem **total**.
 
     `-submitted_at, -created_at` não desempata: inscrições gravadas no mesmo instante — uma
@@ -166,7 +185,7 @@ def _pagina(queryset, numero):
     consultas distintas, então a mesma linha pode aparecer nas duas e outra não aparecer em
     nenhuma. O identificador fecha a ordem, como já fazem os selectors da `012`.
     """
-    ordenado = queryset.order_by("-submitted_at", "-created_at", "-id")
+    ordenado = queryset.order_by(*ordem, "-submitted_at", "-created_at", "-id")
     return Paginator(ordenado, POR_PAGINA).get_page(numero)
 
 
@@ -229,6 +248,7 @@ def _contagens(edital, vigente):
     totais = Inscricao.objects.filter(edital=edital).aggregate(
         recebidas=Count("id", filter=Q(status=Inscricao.Status.SUBMETIDA)),
         rascunhos=Count("id", filter=Q(status=Inscricao.Status.RASCUNHO)),
+        canceladas=Count("id", filter=Q(status=Inscricao.Status.CANCELADA)),
     )
     enviadas = Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA)
 
@@ -258,6 +278,7 @@ def _contagens(edital, vigente):
     return {
         "total": totais["recebidas"],
         "total_rascunhos": totais["rascunhos"],
+        "total_canceladas": totais["canceladas"],
         # O rótulo vem do conteúdo vigente, e a contagem do banco: um Perfil sem inscrição
         # aparece com zero, porque "ninguém se inscreveu para esta vaga" é resposta, não ausência.
         "por_perfil": [
@@ -326,9 +347,8 @@ def _linhas(edital, inscricoes, *, vigente=None, coincidentes=None):
         coincidentes = _cpfs_coincidentes(edital)
     # As listas exigidas das inscrições **enviadas** desta página, numa consulta só (044, FR-719,
     # R-006). O rascunho continua recalculando sobre a vigente: ele ainda não pediu nada a ninguém.
-    enviadas = [
-        inscricao for inscricao in inscricoes if inscricao.status == Inscricao.Status.SUBMETIDA
-    ]
+    # A cancelada também foi enviada, e a lista dela é a gravada no envio (190).
+    enviadas = [inscricao for inscricao in inscricoes if inscricao.status in ENVIADAS]
     listas = listas_exigidas(enviadas, lambda inscricao: _conteudo_da_inscricao(inscricao, vigente))
     linhas = []
     for inscricao in inscricoes:
@@ -361,6 +381,11 @@ def _linhas(edital, inscricoes, *, vigente=None, coincidentes=None):
                 "modalidade": modalidade,
                 "situacao": inscricao.get_status_display(),
                 "enviada": inscricao.status == Inscricao.Status.SUBMETIDA,
+                "cancelada_em": (
+                    inscricao.cancelamento.cancelada_em
+                    if inscricao.status == Inscricao.Status.CANCELADA
+                    else None
+                ),
                 "recebidos": len([item for item in obrigatorios if item in recebidos]),
                 "esperados": len(obrigatorios),
                 "quando": inscricao.submitted_at or inscricao.created_at,
@@ -424,11 +449,7 @@ def inscricao_para_consulta(*, actor, inscricao_id):
     }
     # Enviada, a lista é a gravada no envio, com os três estados e a razão (044, FR-719). Em
     # rascunho, o que a versão vigente pede agora — nada foi pedido ainda.
-    lista = (
-        lista_exigida(inscricao, conteudo)
-        if inscricao.status == Inscricao.Status.SUBMETIDA
-        else None
-    )
+    lista = lista_exigida(inscricao, conteudo) if inscricao.status in ENVIADAS else None
     vereditos = (
         lista.pedidos
         if lista is not None
@@ -472,6 +493,11 @@ def inscricao_para_consulta(*, actor, inscricao_id):
     )
     return {
         "inscricao": inscricao,
+        # O ato da titular, quando houve (190, FR-9224): o dossiê diz quando e por quê, e continua
+        # mostrando o que foi enviado — os documentos ficam guardados.
+        "cancelamento": (
+            inscricao.cancelamento if inscricao.status == Inscricao.Status.CANCELADA else None
+        ),
         "perfil": perfil,
         "modalidade": modalidade,
         # O mesmo código impresso no comprovante do candidato: é comparando os dois que quem

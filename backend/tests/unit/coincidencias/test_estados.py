@@ -105,3 +105,12 @@ def test_caso_decidido_sem_solicitacao_exibe_prazo_de_revisao_da_decisao():
     )
 
     assert prazo_do_caso(caso, estado=EstadoDoCaso.DECIDIDO) == parse_datetime(fim)
+
+
+def test_todo_estado_tem_o_nome_que_a_tela_mostra():
+    # A fila e o detalhe exibiam o valor cru ("AGUARDANDO_EVIDENCIA"); um estado novo sem nome
+    # voltaria a vazar o código para a tela.
+    assert {estado: estado.rotulo for estado in EstadoDoCaso}[EstadoDoCaso.DISSOLVIDO] == (
+        "Dissolvido"
+    )
+    assert all(estado.rotulo and estado.rotulo != estado.value for estado in EstadoDoCaso)

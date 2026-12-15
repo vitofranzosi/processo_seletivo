@@ -593,6 +593,9 @@ que o anterior permanece íntegro e consultável.
   ausência significa **sem limite**.
 - **FR-064**: O teto MUST contar apenas inscrições **submetidas**; rascunho abandonado MUST NOT
   consumir direito.
+  > **Emendado pela `190` (FR-9208, 15/12/2026):** a inscrição cancelada pela titular também
+  > não conta: o estado dela é `CANCELADA`, e não `SUBMETIDA`. Cancelar devolve o direito, e a nova
+  > inscrição passa pela mesma serialização da FR-065.
 - **FR-065**: A verificação do teto MUST serializar pelo par identidade–Edital, e MUST NOT permitir
   que duas submissões concorrentes de Perfis diferentes o ultrapassem.
 - **FR-066**: Retificação que reduza o teto MUST NOT invalidar inscrição já submetida sob a norma

@@ -36,6 +36,33 @@ def _ordenados(valores):
     return tuple(sorted(valores, key=str))
 
 
+def caso_dissolvido(universo) -> bool:
+    """O universo vigente do caso tem menos de duas identidades de acesso (190, FR-9226, D-012).
+
+    Derivado, e não gravado: o estado do caso já é lido dos atos (FR-8422), e o universo já é o das
+    inscrições enviadas — a cancelada sai dele sem que nada precise lembrá-la.
+    """
+    return len({inscricao.identity_subject for inscricao in universo}) < 2
+
+
+def exigir_caso_vigente(universo):
+    """Recusa todo ato novo num caso dissolvido (190, FR-9226).
+
+    Sem coincidência não há o que instruir nem decidir, e a decisão que se gravasse sobre uma
+    identidade só valeria para um caso que não existe. O que já foi registrado fica como está; se
+    outra inscrição com o mesmo CPF for enviada, o universo volta a ter duas identidades e a recusa
+    deixa de valer sozinha, sem ato de reabertura.
+    """
+    if caso_dissolvido(universo):
+        raise DomainError(
+            "case_dissolved",
+            "Este caso foi dissolvido: restou uma só identidade com este CPF, e não há "
+            "coincidência a analisar. Nada mais se registra nele enquanto outra inscrição com o "
+            "mesmo CPF não for enviada.",
+            409,
+        )
+
+
 def assinatura_do_universo(inscricoes) -> str:
     """Assina a composição sem incluir CPF, nome ou e-mail."""
     linhas = sorted(
@@ -144,6 +171,12 @@ def aferir(
             )
             ids_do_caso_no_recorte = {item.id for item in universo} & ids_do_recorte
             if not ids_do_caso_no_recorte:
+                continue
+            if caso_dissolvido(universo):
+                # **O caso dissolvido não pende** (190, FR-9226). Uma das identidades cancelou a
+                # inscrição dentro do prazo, e o que sobrou é uma identidade só: não há mais
+                # coincidência a decidir. Sem isto, o caso ficava pendente para sempre e travava,
+                # por esta porta, todo ato do Edital.
                 continue
             decisao = _decisao_vigente_e_completa(caso, universo, versao, conteudo, instante)
             if decisao is None:

@@ -1,7 +1,7 @@
 import json
 import uuid
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from django.db import connection, transaction
@@ -9,10 +9,16 @@ from django.utils import timezone
 
 from processo_seletivo.coincidencias.models import (
     CasoDeCpfCoincidente,
+    ConclusaoDaIdentidade,
     SolicitacaoDeEvidencia,
 )
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures.candidato import MARIA, PERFIL_DOCENTE, registrar
+
+#: A outra pessoa com o CPF de Maria. Sem ela o caso teria uma identidade só — e desde a `190`
+#: (FR-9226) um caso assim é lido como dissolvido, que não pende nem recebe registro: os testes
+#: deixariam de exercitar o caso que dizem exercitar.
+OUTRA_IDENTIDADE = "cand:outra-pessoa-com-o-cpf"
 
 
 @dataclass(frozen=True)
@@ -20,10 +26,18 @@ class CenarioDeCoincidencia:
     inscricao: Inscricao
     caso: CasoDeCpfCoincidente
     solicitacao: SolicitacaoDeEvidencia
+    outra: Inscricao | None = None
 
 
-def caso_com_solicitacao(selecao, *, identidade=MARIA, cpf="12345678909"):
-    """Monta somente o estado anterior ao upload; a jornada testada cria o restante."""
+def caso_com_solicitacao(
+    selecao, *, identidade=MARIA, cpf="12345678909", outra_identidade=OUTRA_IDENTIDADE
+):
+    """Monta somente o estado anterior ao upload; a jornada testada cria o restante.
+
+    O caso nasce como a detecção o abre: duas identidades com o mesmo CPF. A segunda envia um minuto
+    depois e não tem solicitação — os testes falam da de Maria. `outra_identidade=None` monta o caso
+    com uma identidade só, que é o caso dissolvido (190).
+    """
     registro = registrar(identidade)
     if registro.data_nascimento is None:
         registro.data_nascimento = date(1990, 5, 20)
@@ -63,7 +77,31 @@ def caso_com_solicitacao(selecao, *, identidade=MARIA, cpf="12345678909"):
         solicitada_por="sistema:teste",
         solicitada_em=agora,
     )
-    return CenarioDeCoincidencia(inscricao, caso, solicitacao)
+    cenario = CenarioDeCoincidencia(inscricao, caso, solicitacao)
+    if outra_identidade is None:
+        return cenario
+    return replace(
+        cenario, outra=acrescentar_inscricao(cenario, subject=outra_identidade, segundos=60)
+    )
+
+
+def conclusao_da_outra(cenario):
+    """A conclusão da outra pessoa, para a decisão cobrir o universo inteiro.
+
+    Neutra para o que os testes medem: grupo próprio, CPF informado incorretamente e identificação
+    incompatível — outra pessoa, que não disputa o CPF com o grupo de Maria.
+    """
+    if cenario.outra is None:
+        return {}
+    return {
+        cenario.outra.identity_subject: {
+            "grupo_de_pessoa": 99,
+            "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.INFORMADO_INCORRETAMENTE,
+            "compatibilidade_da_identificacao": (
+                ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao.INCOMPATIVEL
+            ),
+        }
+    }
 
 
 def acrescentar_inscricao(cenario, *, subject="cand:segunda-identidade", segundos=1, perfil=None):

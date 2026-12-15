@@ -11,7 +11,10 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
-from processo_seletivo.coincidencias.application.participacao import assinatura_do_universo
+from processo_seletivo.coincidencias.application.participacao import (
+    assinatura_do_universo,
+    exigir_caso_vigente,
+)
 from processo_seletivo.coincidencias.domain.autorizacao import pode_decidir
 from processo_seletivo.coincidencias.models import (
     ConclusaoDaIdentidade,
@@ -337,6 +340,7 @@ def preparar(
         raise DomainError("not_found", "Recurso não encontrado.", 404)
     agora = agora or timezone.now()
     universo = _universo(caso)
+    exigir_caso_vigente(universo)
     normalizadas = _validar_conclusoes(universo, conclusoes)
     versao = effective_version(edital_id=caso.edital_id, at=agora)
     conteudo = elevar(versao.content)
@@ -382,6 +386,9 @@ def confirmar(
     if not fundamento:
         raise DomainError("decision_reason_required", "Informe a fundamentação da decisão.", 422)
     universo = _universo(caso)
+    # Lido sob a trava do Processo: o cancelamento a toma em `FOR SHARE`, então a decisão e o
+    # cancelamento que dissolveria o caso não se cruzam — um dos dois espera o outro.
+    exigir_caso_vigente(universo)
     existente = DecisaoDeCpfCoincidente.objects.filter(
         caso=caso,
         sucessora__isnull=True,

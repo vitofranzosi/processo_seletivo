@@ -445,6 +445,12 @@ documentos, que é a ordem das perguntas de quem decide.
           e só no envio recebia a recusa. A tela antecipa o comando; a recusa continua sendo dele.
           {% endcomment %}
           <p class="convite"><span class="situacao encerrado">Limite atingido: você já enviou {{ enviadas }} inscriç{{ enviadas|pluralize:"ão,ões" }} neste Edital.</span></p>
+          {% comment %}
+          **O limite não é beco sem saída** (190, FR-9222): até o fim das inscrições, cancelar uma
+          enviada libera a vaga. O caminho leva à tela que explica o que acontece; nada é
+          cancelado sem a confirmação de lá.
+          {% endcomment %}
+          <p class="antes-de-entrar">Para se inscrever nesta vaga, cancele antes {% if enviadas == 1 %}a sua inscrição enviada{% else %}uma das suas inscrições enviadas{% endif %}. <a href="{{ cancelar_para_trocar }}">Ver como cancelar</a></p>
           {% elif recebe_inscricoes %}
           <form class="convite" method="post" action="{% url 'portal:inscrever' edital_id perfil.id %}">
             {% csrf_token %}

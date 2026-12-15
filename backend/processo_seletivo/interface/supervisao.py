@@ -158,6 +158,8 @@ class PulsoDoEdital:
     ausencia: str = ""
     serie: tuple[PontoDaSerie, ...] = ()
     proximos_marcos: tuple[Marco, ...] = ()
+    #: As canceladas pela titular (190, FR-9224): nem recebidas, nem em preenchimento.
+    canceladas: int = 0
 
     @property
     def pico(self) -> int:
@@ -198,6 +200,7 @@ class Pulso:
     ultimas_24h: int | None
     por_edital: tuple[PulsoDoEdital, ...]
     lido_em: datetime
+    canceladas_no_processo: int = 0
 
     @property
     def algum_periodo_em_curso(self) -> bool:
@@ -460,6 +463,7 @@ def pulso(processo, *, agora=None):
                 edital=edital,
                 submetidas=contagens.get(edital.id, {}).get(Inscricao.Status.SUBMETIDA, 0),
                 rascunhos=contagens.get(edital.id, {}).get(Inscricao.Status.RASCUNHO, 0),
+                canceladas=contagens.get(edital.id, {}).get(Inscricao.Status.CANCELADA, 0),
                 periodo=periodo,
                 ausencia=ausencia,
                 serie=serie_do_edital(edital, periodo, agora),
@@ -476,6 +480,7 @@ def pulso(processo, *, agora=None):
         ultimas_24h=submetidas_nas_ultimas_24h(processo, agora) if em_curso else None,
         por_edital=por_edital,
         lido_em=agora,
+        canceladas_no_processo=sum(item.canceladas for item in por_edital),
     )
 
 

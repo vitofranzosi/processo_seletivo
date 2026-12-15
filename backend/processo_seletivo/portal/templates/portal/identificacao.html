@@ -10,6 +10,10 @@
 
   <section class="painel">
     <h2>O que fazer</h2>
+    {% if contexto.dissolvido %}
+    <p class="aviso" role="status">Nada. Esta inscrição não precisa mais de identificação: ela
+      continua enviada, e não é necessário enviar documento.</p>
+    {% else %}
     <p>{{ contexto.instrucoes }}</p>
     {% if contexto.prazo %}<p><strong>Prazo:</strong> {{ contexto.prazo|date:"d/m/Y \u00e0\s H:i" }}</p>{% endif %}
     {% if contexto.documentos_reaproveitados %}
@@ -33,6 +37,7 @@
     {% else %}
     <p class="aviso">O prazo de envio terminou. A comissão ainda pode decidir com os elementos
       legitimamente disponíveis.</p>
+    {% endif %}
     {% endif %}
   </section>
 

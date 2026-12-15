@@ -126,3 +126,61 @@ def enviar_comprovante(*, para: str, dados: dict, inscricao_id=None) -> bool:
         )
         return False
     return True
+
+
+# ---------------------------------------------------------------------------
+# O aviso de cancelamento (190, FR-9217) — a nona situação da FR-084 da `010`.
+
+MODELO_DO_CANCELAMENTO = "inscricoes/mensagem/cancelamento"
+
+#: A data em que a FR-084 da `010` foi revisada para admitir o aviso de cancelamento. A suíte lê a
+#: spec e confere que a revisão está escrita lá (`tests/test_situacoes_de_mensagem.py`).
+REVISAO_DA_FR_084_PELA_187 = "2026-12-15"
+
+
+def compor_aviso_de_cancelamento(dados):
+    """O assunto, o texto e o HTML do aviso — sem enviar.
+
+    **Sem CPF, nome, documento e link que autentica** (FR-9217). Ele vai a toda credencial da conta,
+    e é justamente para quem não cancelou que ele existe: a dona de uma caixa que viu o aviso sem
+    ter cancelado nada precisa saber o que aconteceu e onde reclamar — não receber dado pessoal.
+    """
+    assinatura = dados.get("assinatura") or identificacao.da_implantacao().rotulo
+    return correio.compor(
+        MODELO_DO_CANCELAMENTO,
+        {
+            "assinatura": assinatura,
+            "edital": dados.get("edital", ""),
+            "selecao": [linha for linha in str(dados["selecao"]).split("\n") if linha.strip()],
+            "protocolo": dados["protocolo"],
+            "perfil": dados["perfil"],
+            "quando": dados["quando"],
+            "prazo": dados.get("prazo", ""),
+            "endereco": dados["endereco"],
+            "atendimento": dados.get("atendimento") or "o atendimento institucional",
+        },
+    )
+
+
+def enviar_aviso_de_cancelamento(*, destinatarios, dados, inscricao_id=None) -> int:
+    """Um aviso por credencial da conta, e quantos o servidor aceitou (FR-9217, FR-9218).
+
+    **Depois do commit, e a falha não desfaz nada**: o cancelamento é ato da titular, e um servidor
+    de correio fora do ar não pode devolvê-lo. Cada falha é registrada pelo identificador da
+    inscrição, sem endereço (como a confirmação do envio, 181, FR-8361).
+    """
+    mensagem = compor_aviso_de_cancelamento(dados)
+    aceitas = 0
+    for para in dict.fromkeys(item for item in destinatarios if item):
+        try:
+            aceitas += entregar(para=para, mensagem=mensagem) or 0
+        except Exception:
+            logger.exception(
+                "Falha ao enviar o aviso de cancelamento da inscrição %s.", inscricao_id
+            )
+    if not aceitas:
+        logger.error(
+            "Nenhum aviso de cancelamento da inscrição %s foi aceito pelo servidor de correio.",
+            inscricao_id,
+        )
+    return aceitas

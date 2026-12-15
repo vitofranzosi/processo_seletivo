@@ -29,8 +29,12 @@ def test_preparo_e_repeticao_nao_duplicam_aviso_ou_destinatario(caso_de_cpf_da_m
 
     assert repetido.pk == primeiro.pk
     assert primeiro.origem == nomes.COINCIDENCIA
-    assert primeiro.destinatarios.count() == 1
-    assert primeiro.destinatarios.get().endereco == caso_de_cpf_da_maria.inscricao.email
+    # Um destinatário por identidade do caso, e nenhum repetido.
+    assert set(primeiro.destinatarios.values_list("endereco", flat=True)) == {
+        caso_de_cpf_da_maria.inscricao.email,
+        caso_de_cpf_da_maria.outra.email,
+    }
+    assert primeiro.destinatarios.count() == 2
 
 
 def test_despacho_da_origem_coincidencia_usa_a_rotina_comum(caso_de_cpf_da_maria):
@@ -43,10 +47,10 @@ def test_despacho_da_origem_coincidencia_usa_a_rotina_comum(caso_de_cpf_da_maria
 
     resumo = despachar()
 
-    assert resumo.tentadas == 1
+    assert resumo.tentadas == 2
     assert TentativaDeEnvio.objects.filter(destinatario__aviso=aviso).exists()
-    assert len(mail.outbox) == 1
-    assert caso_de_cpf_da_maria.caso.cpf_normalizado not in mail.outbox[0].body
+    assert len(mail.outbox) == 2
+    assert all(caso_de_cpf_da_maria.caso.cpf_normalizado not in item.body for item in mail.outbox)
 
 
 def test_reenvio_expirado_e_idempotente(caso_de_cpf_da_maria, settings, gestor):

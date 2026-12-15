@@ -7,7 +7,7 @@ from django.db import connection, connections
 from processo_seletivo.coincidencias.application import decisao
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade
 from processo_seletivo.shared.api.problems import DomainError
-from tests.builders.coincidencias import acrescentar_inscricao
+from tests.builders.coincidencias import acrescentar_inscricao, conclusao_da_outra
 from tests.conftest import ator_institucional
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -21,11 +21,12 @@ def test_evidencia_nova_torna_previa_obsoleta(caso_de_cpf_da_maria):
         ator=ator,
         caso=cenario.caso,
         conclusoes={
+            **conclusao_da_outra(cenario),
             cenario.inscricao.identity_subject: {
                 "grupo_de_pessoa": 1,
                 "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
                 "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
-            }
+            },
         },
     )
     type(cenario.caso).objects.filter(pk=cenario.caso.pk).update(revisao=cenario.caso.revisao + 1)
@@ -47,6 +48,7 @@ def test_confirmacao_nao_aceita_conclusoes_trocadas_depois_da_previa(caso_de_cpf
     ator = ator_institucional("presidente", "comissao:gerir")
     fundamento = "Consulta cadastral e documentos conferidos."
     comuns = {
+        **conclusao_da_outra(cenario),
         cenario.inscricao.identity_subject: {
             "grupo_de_pessoa": 1,
             "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
@@ -101,11 +103,12 @@ def test_duas_confirmacoes_concorrentes_produzem_um_unico_ato(caso_de_cpf_da_mar
         ator=ator,
         caso=cenario.caso,
         conclusoes={
+            **conclusao_da_outra(cenario),
             cenario.inscricao.identity_subject: {
                 "grupo_de_pessoa": 1,
                 "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
                 "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
-            }
+            },
         },
     )
     barreira = threading.Barrier(2, timeout=10)

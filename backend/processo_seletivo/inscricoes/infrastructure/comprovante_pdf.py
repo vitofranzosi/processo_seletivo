@@ -221,3 +221,63 @@ def instante(valor) -> str:
     if not valor:
         return "—"
     return humano.instante(timezone.localtime(valor) if timezone.is_aware(valor) else valor)
+
+
+def render_comprovante_de_cancelamento_pdf(dados: dict) -> bytes:
+    """O comprovante de que a titular cancelou a inscrição (190, FR-9219, D-006).
+
+    **Sempre PDF/A**: nasce depois da `178`, e não há resumo antigo a preservar. Determinístico pela
+    mesma razão do comprovante do envio — a data que carrega é a do ato, e nunca a da emissão.
+
+    O comprovante do envio **não** é reescrito: continua o mesmo arquivo, e este é outro papel, que
+    prova outra coisa.
+    """
+    composicao = Composicao(metrica=METRICA_DO_EDITAL)
+    unidade = UnidadeDoAto(cabecalho=tuple(dados["unidade"]["cabecalho"]), local="")
+    composicao.espaco(ALTURA_DO_BRASAO - 10)
+    for indice, linha in enumerate(linhas_do_orgao(unidade)):
+        composicao.escrever(
+            linha, tamanho=CORPO_TEXTO, alinhamento=CENTRO, antes=0.0 if indice else 4.0
+        )
+    composicao.escrever(
+        "COMPROVANTE DE CANCELAMENTO DE INSCRIÇÃO",
+        tamanho=CORPO_ATO,
+        fonte=NEGRITO,
+        antes=16,
+        alinhamento=CENTRO,
+    )
+    _identificacao(composicao, dados)
+    composicao.escrever(
+        "Dados da inscrição cancelada",
+        tamanho=CORPO_SECAO,
+        fonte=NEGRITO,
+        antes=ENTRE_SECOES,
+        junto=True,
+    )
+    for rotulo, valor in dados["campos"]:
+        if valor:
+            _par(composicao, rotulo, valor)
+    composicao.espaco(ENTRE_SECOES)
+    composicao.regua()
+    composicao.escrever(
+        "Este comprovante atesta que a inscrição acima, enviada na data indicada, foi cancelada "
+        "pela própria titular, dentro do período de inscrições, na data e hora indicadas. A "
+        "inscrição cancelada deixou de valer para a seleção e continua registrada no sistema.",
+        tamanho=CORPO_NOTA,
+        antes=ANTES_DE_LINHA + 3,
+        justificar=True,
+    )
+    composicao.escrever(
+        f"Para conferir este comprovante, acesse {dados['endereco']} e entre com o e-mail da "
+        "conta. O código de verificação é calculado sobre o conteúdo deste documento: a comissão o "
+        "compara com o do sistema para confirmar que nada foi alterado.",
+        tamanho=CORPO_NOTA,
+        antes=ANTES_DE_LINHA,
+        justificar=True,
+    )
+    return render_documento(
+        composicao,
+        identificacao=f"{dados['protocolo']} · Cancelamento · Verificação "
+        f"{dados['codigo_de_verificacao']}",
+        pdfa=True,
+    )

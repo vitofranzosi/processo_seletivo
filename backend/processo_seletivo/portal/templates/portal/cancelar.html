@@ -1,0 +1,44 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Cancelar inscrição{% endblock %}
+{% block conteudo %}
+{% comment %}
+**As consequências, antes de qualquer efeito** (190, FR-9211, UX-1150). Esta tela não cancela nada: o
+botão dela pede o código. A ação visualmente principal é voltar — quem chegou aqui por engano sai sem
+ler nada, e quem quer cancelar lê o que vai perder antes.
+{% endcomment %}
+<div class="jornada jornada-da-inscricao cancelamento">
+{% include "portal/_comeco_da_inscricao.html" with titulo="Cancelar esta inscrição?" %}
+{% include "portal/_mensagens.html" %}
+
+<dl class="campos campos-em-grade">
+  <dt>Protocolo</dt><dd>{{ inscricao.protocolo }}</dd>
+  {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
+  <dt>Enviada em</dt><dd>{{ enviada_em|date:"d/m/Y \à\s H\hi" }}</dd>
+</dl>
+
+<div class="aviso consequencias">
+  <h2>O que acontece se você cancelar</h2>
+  <ul>
+    <li>Esta inscrição <strong>deixa de valer</strong> para a seleção.</li>
+    <li>Os documentos enviados ficam guardados como registro, mas <strong>não passam</strong> para uma nova inscrição: se você se inscrever de novo, envie-os outra vez.</li>
+    <li><strong>O cancelamento não pode ser desfeito.</strong></li>
+    {% if fim %}<li>Você pode fazer uma nova inscrição, nesta ou em outra vaga, até <strong>{{ fim|date:"d/m/Y \à\s H\hi" }}</strong>. Depois desse horário, não será possível se inscrever de novo.</li>{% endif %}
+  </ul>
+</div>
+
+<form method="post" action="{% url 'portal:cancelar-inscricao' inscricao.id %}">
+  {% csrf_token %}
+  <fieldset class="motivo-do-cancelamento">
+    <legend>Por que você quer cancelar? <span class="sub">(opcional)</span></legend>
+    {% for valor, rotulo in motivos %}
+    <label class="opcao-grande"><input type="radio" name="motivo" value="{{ valor }}"{% if valor == "NAO_INFORMADO" %} checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <p class="sub">Para continuar, enviaremos um código para o e-mail principal da sua conta. Nada é cancelado antes da sua confirmação.</p>
+  <p class="acoes-da-tela">
+    <a class="principal" href="{% url 'portal:inscricao' inscricao.id %}">Voltar sem cancelar</a>
+    <button type="submit" class="secundario perigo">Continuar para confirmar</button>
+  </p>
+</form>
+</div>
+{% endblock %}

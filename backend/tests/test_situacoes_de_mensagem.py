@@ -23,6 +23,11 @@ dos arquivos. A data da revisão está declarada no despacho, ao lado da da `066
 confirmação de quem publica, remarca ou inclui, e enviado pelo mesmo despacho. A sexta da norma, o
 aviso do desfecho da `156`, está escrita e ainda não tem código: por isso a lista abaixo tem seis
 pares e a norma diz sete. Quando a `156` for implementada, ela acrescenta o par dela aqui.
+
+**A `190` acrescentou a nona, sem módulo novo.** O aviso de cancelamento da inscrição sai do mesmo
+módulo da confirmação do envio: os dois são recibo de um ato da própria pessoa. O código que
+confirma o cancelamento é o desafio, que a norma já excetua. A data da revisão está declarada em
+`inscricoes/application/mensagem.py`.
 """
 
 import io
@@ -38,14 +43,15 @@ from processo_seletivo.avisos.application.despacho import (
 )
 from processo_seletivo.coincidencias.application.notificacoes import REVISAO_DA_FR_084_PELA_182
 from processo_seletivo.convocacao.application.comunicar import REVISAO_DA_FR_084
+from processo_seletivo.inscricoes.application.mensagem import REVISAO_DA_FR_084_PELA_187
 
 RAIZ = Path(__file__).resolve().parents[1] / "processo_seletivo"
 SPEC_DA_010 = Path(__file__).resolve().parents[2] / "specs" / "010-area-do-candidato" / "spec.md"
 
-# As sete situações da `FR-084` revisada, e o módulo onde cada uma vive. **Declaradas, e não
-# descobertas**: é a lista contra a qual a varredura compara, e acrescentar uma linha aqui é o
-# gesto que obriga a revisar a norma antes — não depois. **Pares, e não dicionário** (134): a
-# quarta e a quinta saem do mesmo despacho, e um dicionário por módulo não as contaria.
+# As situações da `FR-084` revisada que já têm código, e o módulo onde cada uma vive.
+# **Declaradas, e não descobertas**: é a lista contra a qual a varredura compara, e acrescentar uma
+# linha aqui é o gesto que obriga a revisar a norma antes — não depois. **Pares, e não dicionário**
+# (134): a quarta e a quinta saem do mesmo despacho, e um dicionário por módulo não as contaria.
 SITUACOES = (
     ("identidade/application/mensagem.py", "o código de acesso e o aviso de mudança de credencial"),
     ("inscricoes/application/mensagem.py", "a confirmação do envio da inscrição"),
@@ -60,6 +66,7 @@ SITUACOES = (
         "coincidencias/application/notificacoes.py",
         "o aviso operacional de abertura de caso de CPF coincidente (182)",
     ),
+    ("inscricoes/application/mensagem.py", "o aviso de cancelamento da inscrição (190)"),
 )
 
 #: Os módulos que podem pôr mensagem na fila: os das situações, sem repetição.
@@ -126,19 +133,23 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_sete_situacoes_no_codigo_e_a_ultima_e_o_aviso_operacional():
-    """Seis no código: as cinco da revisão da `134` e o aviso de agenda da `167` (FR-7230).
+def test_sao_oito_situacoes_no_codigo_e_a_ultima_e_o_aviso_de_cancelamento():
+    """Oito no código: as sete de antes e o aviso de cancelamento da `190` (FR-9217).
 
     A quarta (`066`, `FR-1280`), a quinta (`134`) e a da agenda saem do mesmo despacho: são três
-    situações e um módulo. A sexta da norma, a da `156`, ainda não tem código.
+    situações e um módulo. A sexta da norma, a da `156`, ainda não tem código. A confirmação do
+    envio e o aviso de cancelamento saem do mesmo módulo das inscrições.
     """
-    assert len(SITUACOES) == 7
+    assert len(SITUACOES) == 8
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
     despacho = [s for m, s in SITUACOES if m == "avisos/application/despacho.py"]
     assert len(despacho) == 3
     assert any("pendência documental" in situacao for situacao in despacho)
     assert any("agenda" in situacao for situacao in despacho)
-    assert SITUACOES[-1][0] == "coincidencias/application/notificacoes.py"
+    assert SITUACOES[-2][0] == "coincidencias/application/notificacoes.py"
+    inscricoes = [s for m, s in SITUACOES if m == "inscricoes/application/mensagem.py"]
+    assert len(inscricoes) == 2
+    assert "cancelamento" in SITUACOES[-1][1]
 
 
 @pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
@@ -231,3 +242,19 @@ def test_a_revisao_da_167_esta_na_norma_escrita():
     assert "**seis**" in trecho, "a redação da 156, preservada, dizia quantas admitia"
     assert "Redação anterior, da revisão da `134`" in trecho
     assert "Redação original" in trecho
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_187_esta_na_norma_escrita():
+    """A nona situação só existe porque a FR-084 foi revisada antes da implementação (190, FR-9217).
+
+    **A redação da `182` fica**, como ficaram as anteriores: revisar é acrescentar por cima.
+    """
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `190` em {REVISAO_DA_FR_084_PELA_187}" in trecho
+    assert "**nove**" in trecho, "a regra vigente precisa dizer quantas situações admite"
+    assert "aviso de cancelamento da inscrição" in trecho
+    assert "Redação anterior, da revisão da `182`" in trecho
+    assert "**oito**" in trecho, "a redação da 182, preservada, dizia quantas admitia"
+    assert "Redação anterior, da revisão da `167`" in trecho

@@ -1122,7 +1122,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 9 com a 180**: a `inscricoes/0009` dá à inscrição a data de nascimento do
         # cadastro, escrita só no envio (180, FR-8308). Nula nas que já existiam, sem percorrer
         # linha.
-        "inscricoes": 9,
+        # **Sobe para 10 com a 190**: a `inscricoes/0010` acrescenta o estado `CANCELADA`, o ato
+        # append-only do cancelamento pela titular e o gatilho que só admite a transição quando o
+        # ato existe (FR-9204 a FR-9206). Tabela nova; a enviada não é reescrita.
+        "inscricoes": 10,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o

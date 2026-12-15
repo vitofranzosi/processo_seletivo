@@ -1,0 +1,38 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Inscrição cancelada{% endblock %}
+{% block conteudo %}
+{% comment %}
+**O resultado do cancelamento** (190, FR-9220, FR-9228): quando, os dois comprovantes e, enquanto as
+inscrições estiverem abertas, o caminho para nova inscrição. A inscrição cancelada nunca volta a ser
+editável; esta tela é a única que ela tem.
+{% endcomment %}
+<div class="jornada jornada-da-inscricao cancelamento">
+{% include "portal/_comeco_da_inscricao.html" with titulo="Inscrição cancelada" %}
+{% include "portal/_mensagens.html" %}
+
+<div class="situacao-e-protocolo">
+  <p class="situacao cancelada selo-da-inscricao">Inscrição cancelada</p>
+  <p class="codigo">{{ inscricao.protocolo }}</p>
+</div>
+
+<dl class="campos campos-em-grade">
+  {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
+  <dt>Enviada em</dt><dd>{{ enviada_em|date:"d/m/Y \à\s H\hi" }}</dd>
+  <dt>Cancelada em</dt><dd>{{ cancelamento.cancelada_em|date:"d/m/Y \à\s H\hi" }}</dd>
+</dl>
+
+<p>Esta inscrição deixou de valer para a seleção. Ela continua registrada, com os comprovantes abaixo.</p>
+
+{% if recebe_inscricoes %}
+<p class="acoes-da-tela"><a class="principal" href="{% url 'portal:selecao' inscricao.edital_id %}">Fazer nova inscrição</a></p>
+{% if fim %}<p class="sub">As inscrições ficam abertas até {{ fim|date:"d/m/Y \à\s H\hi" }}.</p>{% endif %}
+{% else %}
+<p class="sub">As inscrições desta seleção estão encerradas.</p>
+{% endif %}
+
+<p class="acoes-da-tela">
+  <a class="secundario" href="{% url 'portal:comprovante-de-cancelamento' inscricao.id %}">Baixar comprovante de cancelamento</a>
+  <a class="secundario" href="{% url 'portal:comprovante' inscricao.id %}">Ver comprovante do envio</a>
+</p>
+</div>
+{% endblock %}

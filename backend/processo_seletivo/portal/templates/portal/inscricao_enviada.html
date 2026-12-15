@@ -10,6 +10,7 @@ coluna estreita deixavam a tela comprida e a metade direita vazia. No celular, r
 {% endcomment %}
 <div class="jornada jornada-da-inscricao">
 {% include "portal/_comeco_da_inscricao.html" with titulo="Minha inscrição" %}
+{% include "portal/_mensagens.html" %}
 
 <div class="situacao-e-protocolo">
   <p class="situacao enviada selo-da-inscricao">✓ Inscrição enviada</p>
@@ -47,6 +48,23 @@ depois dele so era alcancavel pela URL.
 As evidências de integridade existem e continuam disponíveis, mas não são o assunto desta tela: a
 pessoa veio conferir o que enviou, e não auditar o sistema. Ficam recolhidas, a um clique (FR-073).
 {% endcomment %}
+{% comment %}
+**Cancelar, fora do caminho e com o prazo dito** (190, FR-9228, FR-9230). Link, e não botão: abre as
+consequências, que não alteram nada. Fora do prazo, a frase diz até quando era possível; depois de um
+ato que fecha o universo, nada aparece.
+{% endcomment %}
+{% if cancelamento.pode %}
+<p class="cancelar-a-inscricao"><a class="secundario acao-de-cancelar" href="{% url 'portal:cancelar-inscricao' inscricao.id %}">Cancelar esta inscrição</a></p>
+<details class="ajuda-do-cancelamento">
+  <summary>Escolheu o perfil errado ou precisa corrigir algum dado?</summary>
+  <p>Só você pode cancelar esta inscrição, e só enquanto as inscrições estiverem abertas{% if cancelamento.fim %}, até {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}. Para confirmar, enviaremos um código ao e-mail principal da sua conta.</p>
+  <p>Cancelada, a inscrição deixa de valer para a seleção e o cancelamento não pode ser desfeito. Os documentos ficam guardados como registro, mas não passam para outra inscrição.</p>
+  <p>Depois, se quiser, faça uma nova inscrição pela página da seleção, no perfil certo, e envie os documentos de novo antes do fim do prazo.</p>
+</details>
+{% elif cancelamento %}
+<p class="sub">O cancelamento era possível só durante o período de inscrições{% if cancelamento.fim %}, que terminou em {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}.</p>
+{% endif %}
+
 <details class="integridade">
   <summary>Ver dados de integridade</summary>
   <p class="sub">Código de verificação desta inscrição:</p>

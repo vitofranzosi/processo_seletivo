@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.db.models import F
 
+from processo_seletivo.coincidencias.application.participacao import exigir_caso_vigente
 from processo_seletivo.coincidencias.domain.autorizacao import pode_analisar
 from processo_seletivo.coincidencias.models import (
     ConsultaCadastral,
@@ -32,6 +33,7 @@ def _universo(caso):
 
 def registrar_consulta(*, ator, caso, resultado, referencia_de_autenticidade="", comprovante=None):
     exigir_analise(ator, caso)
+    exigir_caso_vigente(_universo(caso))
     if resultado not in ConsultaCadastral.Resultado.values:
         raise DomainError("invalid_registry_result", "Escolha o resultado da consulta.", 422)
     if comprovante is not None:
@@ -72,6 +74,7 @@ def registrar_manifestacao(
     *, ator, caso, identity_subject, natureza, resumo_do_contato, recebida_em
 ):
     exigir_analise(ator, caso)
+    exigir_caso_vigente(_universo(caso))
     sujeitos = set(_universo(caso).values_list("identity_subject", flat=True))
     if identity_subject not in sujeitos:
         raise DomainError("invalid_case_identity", "Escolha uma identidade deste caso.", 422)
@@ -98,6 +101,7 @@ def registrar_manifestacao(
 
 def solicitar_complementacao(*, ator, caso, identity_subject):
     exigir_analise(ator, caso)
+    exigir_caso_vigente(_universo(caso))
     anterior = (
         SolicitacaoDeEvidencia.objects.filter(caso=caso, identity_subject=identity_subject)
         .select_related("versao_consolidada")

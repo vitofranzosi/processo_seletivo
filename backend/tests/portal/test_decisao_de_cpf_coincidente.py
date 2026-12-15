@@ -8,7 +8,7 @@ from processo_seletivo.coincidencias.application import decisao
 from processo_seletivo.coincidencias.application.participacao import efeitos_para_identidade
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
-from tests.builders.coincidencias import acrescentar_inscricao
+from tests.builders.coincidencias import acrescentar_inscricao, conclusao_da_outra
 from tests.conftest import ator_institucional
 from tests.fixtures.candidato import MARIA, identificar
 
@@ -23,11 +23,12 @@ def test_candidato_recebe_somente_o_proprio_efeito(caso_de_cpf_da_maria):
         ator=ator,
         caso=cenario.caso,
         conclusoes={
+            **conclusao_da_outra(cenario),
             cenario.inscricao.identity_subject: {
                 "grupo_de_pessoa": 1,
                 "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
                 "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
-            }
+            },
         },
     )
     decisao.confirmar(
@@ -67,7 +68,7 @@ def test_acompanhamento_mostra_so_o_efeito_da_propria_inscricao(client, caso_de_
             "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
         }
         for inscricao in (cenario.inscricao, segunda)
-    }
+    } | conclusao_da_outra(cenario)
     decisao.confirmar(
         ator=ator,
         caso=cenario.caso,
@@ -114,6 +115,7 @@ def test_acompanhamento_nomeia_sem_efeito_sem_expor_a_identidade_compativel(
             ator=ator,
             caso=cenario.caso,
             conclusoes={
+                **conclusao_da_outra(cenario),
                 cenario.inscricao.identity_subject: {
                     "grupo_de_pessoa": 1,
                     "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,

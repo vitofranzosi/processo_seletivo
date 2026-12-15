@@ -251,6 +251,12 @@ feature de avaliador. Quando alguma feature criar a retirada, é ela que respond
 sobre atribuições e avaliações já registradas, e este edge case é o registro de que a pergunta está
 esperando por ela.
 
+> **Emendado pela `190` (FR-9200 e FR-9202, 15/12/2026):** a `190` criou o cancelamento pela
+> titular, e respondeu a pergunta pela forma: ele só acontece durante o período de inscrições e é
+> recusado para a inscrição que já aparece em qualquer ato de fechamento — sorteio, publicação das
+> inscrições, **atribuição**, situação divulgada, ordenação, resultado, convocação ou recurso. A
+> inscrição retirada depois de distribuída continua inalcançável, e o EC-006 continua sem caso.
+
 ### D-007 — A quantidade declarada é teto que a 012 aplica e piso que a 013 cobra
 
 A primeira redação chamou o número de "meta", e isso o contradizia duas seções antes: uma

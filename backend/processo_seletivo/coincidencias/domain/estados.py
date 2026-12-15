@@ -12,6 +12,31 @@ class EstadoDoCaso(StrEnum):
     DECIDIDO = "DECIDIDO"
     EM_REVISAO = "EM_REVISAO"
     DEFINITIVO = "DEFINITIVO"
+    # Uma das identidades cancelou a inscrição dentro do prazo, e o universo vigente ficou com uma
+    # só (190, FR-9226). Não há coincidência a decidir, e o caso não é trabalho de ninguém.
+    DISSOLVIDO = "DISSOLVIDO"
+
+    @property
+    def rotulo(self) -> str:
+        """O nome que a tela mostra: o valor é para o código, e a fila exibia o valor cru."""
+        return ROTULOS[self]
+
+
+#: Os mesmos nomes do filtro da fila, para que a coluna e o filtro digam a mesma coisa.
+ROTULOS = {
+    EstadoDoCaso.DETECTADO: "Detectado",
+    EstadoDoCaso.AGUARDANDO_EVIDENCIA: "Aguardando evidência",
+    EstadoDoCaso.EM_ANALISE: "Em análise",
+    EstadoDoCaso.AGUARDANDO_MANIFESTACAO: "Aguardando manifestação",
+    EstadoDoCaso.DECIDIDO: "Decidido",
+    EstadoDoCaso.EM_REVISAO: "Em revisão",
+    EstadoDoCaso.DEFINITIVO: "Definitivo",
+    EstadoDoCaso.DISSOLVIDO: "Dissolvido",
+}
+
+
+#: Os estados em que o caso não é trabalho pendente: decidido de vez, ou sem coincidência.
+ENCERRADOS = frozenset({EstadoDoCaso.DEFINITIVO, EstadoDoCaso.DISSOLVIDO})
 
 
 @dataclass(frozen=True)
@@ -24,9 +49,14 @@ class SinaisDoCaso:
     decisao_cobre_universo: bool = True
     tem_revisao_pendente: bool = False
     revisao_encerrada: bool = False
+    # Menos de duas identidades no universo vigente (190, FR-9226): vence todos os outros sinais,
+    # porque não há mais coincidência sobre a qual evidência, decisão ou revisão falariam.
+    dissolvido: bool = False
 
 
 def derivar_estado(sinais: SinaisDoCaso) -> EstadoDoCaso:
+    if sinais.dissolvido:
+        return EstadoDoCaso.DISSOLVIDO
     if sinais.tem_revisao_pendente:
         return EstadoDoCaso.EM_REVISAO
     if sinais.tem_decisao_vigente:

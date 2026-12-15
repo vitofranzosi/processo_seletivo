@@ -35,7 +35,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
     digitos,
     ler_data_de_nascimento,
 )
-from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.inscricoes.models import ENVIADAS, Inscricao
 
 LIMITE_DO_NOME = 255
 
@@ -51,9 +51,12 @@ def cpf_congelado(identidade: CandidateIdentity) -> bool:
 
     Corrigi-lo passa a ser ato institucional, fora desta feature — e não porque o dado virou
     sagrado, mas porque ele já constou de um comprovante que alguém tem em mãos.
+
+    **A cancelada também congela** (190, FR-9210): cancelar não recolhe o comprovante que a pessoa
+    baixou, e o CPF continua impresso nele.
     """
     return Inscricao.objects.filter(
-        identity_subject=identidade.subject, status=Inscricao.Status.SUBMETIDA
+        identity_subject=identidade.subject, status__in=ENVIADAS
     ).exists()
 
 

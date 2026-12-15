@@ -16,6 +16,7 @@ from processo_seletivo.coincidencias.application.avisos import entregas_do_caso
 from processo_seletivo.coincidencias.application.evidencias import (
     documentos_reaproveitaveis_do_universo,
 )
+from processo_seletivo.coincidencias.application.participacao import exigir_caso_vigente
 from processo_seletivo.coincidencias.domain.autorizacao import pode_decidir
 from processo_seletivo.coincidencias.domain.estados import EstadoDoCaso
 from processo_seletivo.coincidencias.interface.arquivos import entregar_a_comissao
@@ -28,6 +29,7 @@ from processo_seletivo.coincidencias.interface.forms import (
 )
 from processo_seletivo.coincidencias.models import ManifestacaoDoCaso
 from processo_seletivo.comissoes.domain.autorizacao import perfis_da_conferencia
+from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import identidade
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -197,6 +199,11 @@ def _contexto(
         ],
         "estado": estado,
         "em_revisao": estado == EstadoDoCaso.EM_REVISAO,
+        # Dissolvido (190, FR-9226): o que foi registrado continua à vista, e nada novo se oferece.
+        "dissolvido": estado == EstadoDoCaso.DISSOLVIDO,
+        "canceladas_do_caso": _canceladas_do_caso(caso)
+        if estado == EstadoDoCaso.DISSOLVIDO
+        else (),
         "consulta_form": consulta_form or ConsultaCadastralForm(),
         "manifestacao_form": manifestacao_form or ManifestacaoForm(identidades=identidades),
         "decisao_form": decisao_form or DecisaoForm(identidades=identidades),
@@ -204,6 +211,19 @@ def _contexto(
         "pode_decidir": pode_decidir(ator, caso.edital) is not None,
         "entregas": entregas,
     }
+
+
+def _canceladas_do_caso(caso):
+    """As inscrições deste CPF canceladas pela titular: o porquê de o caso ter se dissolvido."""
+    return tuple(
+        Inscricao.objects.filter(
+            edital_id=caso.edital_id,
+            cpf_normalizado=caso.cpf_normalizado,
+            status=Inscricao.Status.CANCELADA,
+        )
+        .select_related("cancelamento")
+        .order_by("cancelamento__cancelada_em", "id")
+    )
 
 
 def _manifestacao_de_revisao_pendente(caso, ids=()):
@@ -267,6 +287,9 @@ def detalhe(request, processo_id, edital_id, caso_id):
     if request.method == "GET":
         return render(request, "interface/coincidencias/detalhe.html", _contexto(caso, ator))
 
+    # Toda ação, inclusive o reenvio do aviso de abertura, que no dissolvido cobraria da candidata
+    # uma identificação que já não é pedida. Os comandos recusam de novo, cada um sob sua trava.
+    exigir_caso_vigente(caso.inscricoes_do_universo)
     acao = request.POST.get("acao", "")
     if acao == "consulta":
         formulario = ConsultaCadastralForm(request.POST, request.FILES)

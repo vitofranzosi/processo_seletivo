@@ -58,6 +58,9 @@ TABELAS_APPEND_ONLY = (
     # O valor que a inscrição congelou (015, D-2): nasce na submissão e não muda mais, porque a
     # classificação histórica depende de ele ser o do momento da inscrição.
     "inscricoes_valordefato",
+    # O ato da titular que cancela a inscrição enviada (190, FR-9205): o gatilho da Inscrição só
+    # admite a transição para `CANCELADA` se ele existir, e ele não muda depois.
+    "inscricoes_cancelamentodainscricao",
     # O ato da classificação e as posições que constituem seu snapshot (015): a sucessão cria
     # outra linha, e nem o cabeçalho nem uma posição emitida podem ser reinterpretados depois.
     "classificacao_atodeordenacao",

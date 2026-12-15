@@ -9,6 +9,7 @@ from processo_seletivo.coincidencias.application.instrucao import registrar_mani
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade, ManifestacaoDoCaso
 from processo_seletivo.comissoes.models import Funcao, MembroComissao
 from processo_seletivo.interface import atividades
+from tests.builders.coincidencias import conclusao_da_outra
 from tests.conftest import ator_institucional
 from tests.interface.conftest import identificar
 
@@ -19,11 +20,12 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
 def _decidir(cenario, ator):
     conclusoes = {
+        **conclusao_da_outra(cenario),
         cenario.inscricao.identity_subject: {
             "grupo_de_pessoa": 1,
             "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,
             "compatibilidade_da_identificacao": Compatibilidade.COMPATIVEL,
-        }
+        },
     }
     return decisao.confirmar(
         ator=ator,

@@ -8,7 +8,7 @@ from processo_seletivo.coincidencias.application.instrucao import registrar_mani
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade, ManifestacaoDoCaso
 from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
 from processo_seletivo.shared.api.problems import DomainError
-from tests.builders.coincidencias import acrescentar_inscricao, encerrar_regra
+from tests.builders.coincidencias import acrescentar_inscricao, conclusao_da_outra, encerrar_regra
 from tests.conftest import ator_institucional
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -45,6 +45,7 @@ def test_revisao_preserva_ato_e_exige_sucessor_antes_da_cadeia_seguinte(
     encerrar_regra(cenario)
     ator = ator_institucional("presidente", "comissao:gerir")
     conclusoes = {
+        **conclusao_da_outra(cenario),
         cenario.inscricao.identity_subject: {
             "grupo_de_pessoa": 1,
             "situacao_do_cpf": ConclusaoDaIdentidade.SituacaoDoCpf.CONFIRMADO,

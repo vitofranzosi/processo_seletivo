@@ -28,8 +28,20 @@ Continua sendo página imprimível, e não PDF gerado (FR-063): o comprovante n�
 "Enviada", a palavra da área do candidato e da mensagem (181, FR-8365). "Realizada" era uma terceira,
 e "recebida" é o degrau da relação que a comissão publica depois (148).
 {% endcomment %}
+{% if cancelamento %}
+{% comment %}
+**A cancelada** (190, FR-9220): este papel prova o envio, que aconteceu; a faixa, fora do papel, diz que
+a inscrição deixou de valer e leva ao comprovante do cancelamento.
+{% endcomment %}
+<div class="aviso nao-imprime" role="status">
+  <p><strong>Inscrição cancelada em {{ cancelamento.cancelada_em|date:"d/m/Y \à\s H:i" }}.</strong> Este
+    comprovante prova o envio, mas a inscrição não vale mais para a seleção.</p>
+  <p><a href="{% url 'portal:comprovante-de-cancelamento' inscricao.id %}">Baixar o comprovante de cancelamento</a></p>
+</div>
+{% else %}
 <p class="situacao aberto nao-imprime" role="status">✓ Inscrição enviada</p>
-  {% if identificacao_da_coincidencia.pode_enviar %}
+{% endif %}
+  {% if identificacao_da_coincidencia.pode_enviar and not cancelamento %}
   <p class="aviso nao-imprime" role="status">Há uma ação de identificação para esta inscrição.
     Ela não cancela o envio. Consulte o prazo em
     <a href="{% url 'portal:identificacao' inscricao.id %}">Minhas inscrições</a>.</p>

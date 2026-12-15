@@ -7,7 +7,10 @@ from django.utils import timezone
 from processo_seletivo.coincidencias.application import decisao as aplicacao_da_decisao
 from processo_seletivo.coincidencias.application.avisos import REVISAO
 from processo_seletivo.coincidencias.application.avisos import preparar as preparar_aviso
-from processo_seletivo.coincidencias.application.participacao import _fim_da_revisao
+from processo_seletivo.coincidencias.application.participacao import (
+    _fim_da_revisao,
+    exigir_caso_vigente,
+)
 from processo_seletivo.coincidencias.domain.autorizacao import pode_decidir
 from processo_seletivo.coincidencias.models import (
     ConclusaoDaIdentidade,
@@ -43,6 +46,7 @@ def confirmar(
     caso = type(caso).objects.select_for_update().select_related("edital__processo").get(pk=caso.pk)
     if pode_decidir(ator, caso.edital) is None:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
+    exigir_caso_vigente(aplicacao_da_decisao._universo(caso))
     anterior = (
         DecisaoDeCpfCoincidente.objects.filter(caso=caso, sucessora__isnull=True)
         .select_related("versao_consolidada")

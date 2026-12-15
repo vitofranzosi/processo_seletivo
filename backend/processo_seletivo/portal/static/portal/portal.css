@@ -1750,3 +1750,29 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 @media (max-width:39.99rem){
   .jornada-da-inscricao .acoes-da-tela a.secundario{width:100%;}
 }
+/* **O cancelamento da inscrição** (190, UX-1150, UX-1151). A ação que desfaz é vermelha e nunca é a
+   primeira coisa que o olho encontra: nas consequências, o botão cheio é "Voltar sem cancelar"; na
+   confirmação, o vermelho só aparece ao lado do código e da declaração. O selo da cancelada é neutro,
+   e não vermelho: o cancelamento foi um ato da pessoa, e não um erro. */
+.cancelamento .consequencias ul{margin:.35rem 0 0;padding-left:1.25rem}
+.cancelamento .consequencias h2{margin:0 0 .35rem;font-size:1rem}
+.cancelamento .motivo-do-cancelamento{border:0;padding:0;margin:1.25rem 0;max-width:32rem}
+.cancelamento .motivo-do-cancelamento legend{padding:0;margin:0 0 .25rem;font-weight:600}
+.cancelamento .motivo-do-cancelamento legend .sub{font-weight:400}
+.cancelamento .ciencia label{display:flex;gap:.6rem;align-items:flex-start;max-width:var(--leitura);
+  font-weight:600}
+.cancelamento .ciencia input{flex:none;width:1.15rem;height:1.15rem;margin:.2rem 0 0;
+  accent-color:var(--verde)}
+.cancelamento .secundario.perigo,.acao-de-cancelar{border-color:var(--vermelho);color:var(--vermelho)}
+.cancelamento .secundario.perigo:hover,.acao-de-cancelar:hover{background:var(--vermelho-fundo)}
+.botao-de-cancelar{padding:.75rem 1.25rem;border:0;border-radius:4px;background:var(--vermelho);
+  color:var(--branco);font-weight:600;font-size:1rem;font-family:inherit;cursor:pointer}
+.botao-de-cancelar:hover{filter:brightness(.92)}
+.como-link{padding:0;border:0;background:none;color:var(--verde-texto);font:inherit;
+  text-decoration:underline;cursor:pointer}
+.jornada-da-inscricao .selo-da-inscricao.cancelada{border-color:var(--borda);background:var(--cinza-fundo);
+  color:var(--texto-fraco)}
+.minhas-inscricoes .situacao.cancelada{color:var(--texto-fraco);font-weight:600}
+.cancelar-a-inscricao{margin:1.5rem 0 .25rem}
+.ajuda-do-cancelamento{margin:.5rem 0 1.5rem;max-width:var(--leitura)}
+.ajuda-do-cancelamento summary{cursor:pointer;font-weight:600}

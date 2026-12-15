@@ -474,8 +474,14 @@ def contagens_por_edital(editais):
         .values("edital_id", "profile_id", "status")
         .annotate(quantidade=Count("id"))
     ):
-        por_edital = contagens.setdefault(linha["edital_id"], {"submetidas": {}, "rascunhos": {}})
-        onde = "submetidas" if linha["status"] == Inscricao.Status.SUBMETIDA else "rascunhos"
+        por_edital = contagens.setdefault(
+            linha["edital_id"], {"submetidas": {}, "rascunhos": {}, "canceladas": {}}
+        )
+        # A cancelada pela titular nunca é rascunho (190, FR-9224): foi enviada e deixou de valer.
+        onde = {
+            Inscricao.Status.SUBMETIDA: "submetidas",
+            Inscricao.Status.CANCELADA: "canceladas",
+        }.get(linha["status"], "rascunhos")
         chave = str(linha["profile_id"])
         por_edital[onde][chave] = por_edital[onde].get(chave, 0) + linha["quantidade"]
     return contagens
