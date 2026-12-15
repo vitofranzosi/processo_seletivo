@@ -217,3 +217,13 @@ def test_a_busca_ignora_acento_e_maiusculas():
     assert modelos.corresponde_a_busca("açõe", "Ações afirmativas")
     assert not modelos.corresponde_a_busca("bolsista", "Seleção de tutores")
     assert modelos.corresponde_a_busca("  ", "qualquer coisa")
+
+
+def test_cada_categoria_mostra_ate_tres_e_conta_o_resto():
+    """Revisão de UX do #605: trinta Eventos não viram um parágrafo."""
+    eventos = [{"description": f"Evento {n}"} for n in range(1, 8)]
+    grupos = modelos.itens_por_categoria(modelos.itens_a_revisar(conteudo(schedule=eventos)))
+    datas = next(grupo for grupo in grupos if grupo["chave"] == "datas")
+    assert datas["visiveis"] == ["Evento 1", "Evento 2", "Evento 3"]
+    assert datas["restantes"] == 4
+    assert len(datas["itens"]) == 7

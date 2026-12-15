@@ -347,3 +347,60 @@ def test_o_cartao_nao_aparece_quando_o_processo_nao_aceita_mudanca(
         reverse("interface:compor-etapa", args=[alvo.id, "identificacao"])
     ).content.decode()
     assert "Partir de um modelo da instituição" not in pagina
+
+
+# ---- refinamentos de UX da revisão do #605 -------------------------------------------------
+
+
+def test_o_aviso_abre_so_o_que_e_da_etapa_e_recolhe_o_resto(client, seletor_ligado, modelo, campus):
+    alvo, ator = campus
+    aplicar(modelo, alvo, ator)
+    entrar_no_campus(client)
+
+    cronograma = client.get(
+        reverse("interface:compor-etapa", args=[alvo.id, "cronograma"])
+    ).content.decode()
+    aberto, recolhido = cronograma.split('<details class="revisar-tudo">', 1)
+    recolhido = recolhido.split("</details>", 1)[0]
+
+    assert "Nesta etapa:" in aberto
+    assert "Datas do cronograma" in aberto
+    assert "Datas do cronograma" not in recolhido
+    assert "Vagas" in recolhido
+    # Trocar de origem substitui o rascunho: só na Identificação.
+    assert "Escolher outro modelo" not in cronograma
+    identificacao = client.get(
+        reverse("interface:compor-etapa", args=[alvo.id, "identificacao"])
+    ).content.decode()
+    assert "Escolher outro modelo" in identificacao
+
+
+def test_o_botao_diz_substituir_quando_o_rascunho_tem_conteudo(
+    client, seletor_ligado, modelo, campus
+):
+    alvo, ator = campus
+    entrar_no_campus(client)
+    vazio = client.get(detalhe(modelo, alvo)).content.decode()
+    assert "Usar este modelo" in vazio
+    assert "Substituir pelo modelo" not in vazio
+
+    aplicar(modelo, alvo, ator)
+    cheio = client.get(detalhe(modelo, alvo)).content.decode()
+    assert "Substituir pelo modelo…" in cheio
+    assert "Usar este modelo</button>" not in cheio
+
+
+def test_o_que_vem_nao_lista_o_que_e_zero(client, seletor_ligado, modelo, campus, monkeypatch):
+    from processo_seletivo.editais.domain import modelos as dominio
+
+    original = dominio.resumo_do_conteudo
+
+    def sem_anexos(conteudo):
+        return {**original(conteudo), "anexos": 0}
+
+    monkeypatch.setattr(dominio, "resumo_do_conteudo", sem_anexos)
+    entrar_no_campus(client)
+    pagina = client.get(detalhe(modelo)).content.decode()
+    o_que_vem = pagina.split('<ul class="o-que-vem">', 1)[1].split("</ul>", 1)[0]
+    assert "anexo" not in o_que_vem
+    assert "Perfil de vaga" in o_que_vem

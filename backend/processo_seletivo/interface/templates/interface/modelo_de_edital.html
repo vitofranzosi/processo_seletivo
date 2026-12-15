@@ -32,7 +32,12 @@ A ação principal no topo quando há Edital de destino (UX-1122), com a aplicab
     <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
     <p class="navegacao-etapa">
       <a href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Voltar para a composição</a>
-      <button type="submit" class="botao">Usar este modelo</button>
+      {% comment %}
+      O rótulo diz o que o clique faz (revisão de UX do #605): com o rascunho cheio, usar é
+      substituir, e o aviso logo acima já o disse — o botão não pode dizer outra coisa. A
+      confirmação continua, na página seguinte, com a lista inteira do que se perde.
+      {% endcomment %}
+      <button type="submit" class="botao{% if not vazio %} perigoso{% endif %}">{% if vazio %}Usar este modelo{% else %}Substituir pelo modelo…{% endif %}</button>
     </p>
   </form>
   {% else %}
@@ -51,7 +56,19 @@ A ação principal no topo quando há Edital de destino (UX-1122), com a aplicab
   </section>
   <section aria-labelledby="vem-titulo" class="cartao">
     <h2 id="vem-titulo">O que vem</h2>
-    <p>{{ ficha.resumo.perfis|contagem:"Perfil de vaga,Perfis de vaga" }}, com modalidades e quadro de vagas · {{ ficha.resumo.eventos|contagem:"evento,eventos" }} do cronograma · {{ ficha.resumo.etapas|contagem:"Etapa,Etapas" }} · {{ ficha.resumo.documentos|contagem:"documento exigido,documentos exigidos" }} · {{ ficha.resumo.secoes|contagem:"seção redigida,seções redigidas" }} · {{ ficha.resumo.anexos|contagem:"anexo,anexos" }}. A classificação, o desempate e o corte vêm como foram publicados.</p>
+    {% comment %}
+    Lista, e não frase corrida, e só o que existe (revisão de UX do #605): "0 anexos" no meio da
+    frase era ruído, e a frase escondia a contagem que a pessoa procura.
+    {% endcomment %}
+    <ul class="o-que-vem">
+      {% if ficha.resumo.perfis %}<li>{{ ficha.resumo.perfis|contagem:"Perfil de vaga,Perfis de vaga" }}, com modalidades e quadro de vagas</li>{% endif %}
+      {% if ficha.resumo.eventos %}<li>{{ ficha.resumo.eventos|contagem:"evento do cronograma,eventos do cronograma" }}</li>{% endif %}
+      {% if ficha.resumo.etapas %}<li>{{ ficha.resumo.etapas|contagem:"Etapa de avaliação,Etapas de avaliação" }}</li>{% endif %}
+      {% if ficha.resumo.documentos %}<li>{{ ficha.resumo.documentos|contagem:"documento exigido,documentos exigidos" }}</li>{% endif %}
+      {% if ficha.resumo.secoes %}<li>{{ ficha.resumo.secoes|contagem:"seção redigida,seções redigidas" }}</li>{% endif %}
+      {% if ficha.resumo.anexos %}<li>{{ ficha.resumo.anexos|contagem:"anexo,anexos" }}</li>{% endif %}
+    </ul>
+    <p>A classificação, o desempate e o corte vêm como foram publicados.</p>
     {% if ficha.sintese.etapas or ficha.sintese.classificacao %}
     <h3>Como a seleção acontece</h3>
     <ol class="sintese-das-etapas">

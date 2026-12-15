@@ -20,14 +20,14 @@
 .origem-do-modelo{font-size:.8125rem;color:var(--texto-fraco)}
 section.origem-do-modelo{margin:0 0 1.5rem}
 .ajuda-em-linha{font-size:.8125rem;color:var(--texto-fraco)}
+.o-que-vem{margin:0 0 .75rem;padding-left:1.25rem}
+.o-que-vem li{margin:.15rem 0}
 .sintese-das-etapas{margin:.25rem 0 0;padding-left:1.25rem}
 .sintese-das-etapas li{margin:.2rem 0}
 .usar-o-modelo{margin:0 0 1.5rem}
 .aplicabilidade{border-left:4px solid var(--borda);padding:.5rem .9rem;margin:0 0 .75rem}
 .aplicabilidade.s-aplicavel{border-left-color:var(--sucesso);background:var(--sucesso-fundo)}
 .aplicabilidade.s-inaplicavel{border-left-color:var(--vermelho);background:var(--branco)}
-.itens-a-revisar{margin:.25rem 0 0;padding-left:1.25rem}
-.itens-a-revisar li{margin:.25rem 0;overflow-wrap:anywhere}
 .fora-da-biblioteca{border-top:1px solid var(--borda);padding-top:1rem}
 .curadoria-do-modelo form{margin:0}
 .formulario-do-modelo{max-width:48rem}

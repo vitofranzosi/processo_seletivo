@@ -2138,7 +2138,7 @@ def compor_etapa(request, edital_id, etapa):
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
             # são da oferta anterior até alguém atualizá-las (023, FR-014). Desde a `188`, também
             # quando partiu de um modelo, que é a mesma cópia com a versão fixada.
-            "origem_reaproveitada": _origem_reaproveitada(edital),
+            "origem_reaproveitada": _origem_reaproveitada(edital, etapa=etapa),
             "modelo_aplicado": request.GET.get("salvo") == "modelo",
             # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
             # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
@@ -5653,7 +5653,7 @@ def _versao_por_identificador(identificador):
         return None
 
 
-def _origem_reaproveitada(edital):
+def _origem_reaproveitada(edital, *, etapa=None):
     """De qual Edital e de qual versão este Edital partiu, ou `None` (023, FR-014, FR-014a).
 
     Lido da **trilha**, e não de coluna nova: a origem é ato, e ato mora na auditoria. O registro
@@ -5680,7 +5680,7 @@ def _origem_reaproveitada(edital):
         # Enquanto o Edital não é publicado (FR-9033): depois, o que ele diz é o que publicou.
         if edital.status not in ANTES_DA_PUBLICACAO:
             return None
-        return _origem_por_modelo(edital, registro)
+        return _origem_por_modelo(edital, registro, etapa=etapa)
     # **O texto também veio, e o aviso não o dizia** (estudo de esforço, §12, item 15). O reuso
     # copia as seções de Conteúdo inteiras, e o aviso falava só de "datas, vagas e prazos": no
     # 140/2025, 10.900 caracteres com a função e o curso de outro certame estavam prontos para sair
@@ -5714,7 +5714,7 @@ def _origem_reaproveitada(edital):
     }
 
 
-def _origem_por_modelo(edital, registro):
+def _origem_por_modelo(edital, registro, *, etapa=None):
     """O Edital partiu de um Modelo de Edital (188, FR-9033 a FR-9036).
 
     Tudo vem do `detalhe` do evento, e nada do modelo de agora: renomear, atualizar ou descontinuar
@@ -5726,6 +5726,7 @@ def _origem_por_modelo(edital, registro):
     detalhe = registro.detalhe or {}
     base = detalhe.get("edital_base") or {}
     desde = detalhe.get("versao_base_desde") or ""
+    grupos = itens_por_categoria(detalhe.get("revisar") or [])
     return {
         "modelo": {
             "nome": detalhe.get("nome", ""),
@@ -5734,7 +5735,15 @@ def _origem_por_modelo(edital, registro):
             "ano": base.get("ano", ""),
             "unidade": base.get("unidade", ""),
             "desde": parse_datetime(desde) if desde else None,
-            "grupos": itens_por_categoria(detalhe.get("revisar") or []),
+            "grupos": grupos,
+            # **Aberto só o que é desta etapa** (revisão de UX do #605). O aviso mostrava todas as
+            # categorias em toda etapa e, no celular, empurrava o formulário duas telas para baixo;
+            # o resto fica recolhido, a um clique, e a contagem diz quanto há.
+            "grupos_da_etapa": [grupo for grupo in grupos if grupo["etapa"] == etapa],
+            "demais_grupos": [grupo for grupo in grupos if grupo["etapa"] != etapa],
+            "total": sum(len(grupo["itens"]) for grupo in grupos),
+            # Trocar de origem substitui o rascunho: a ação fica onde se escolhe a origem.
+            "na_identificacao": etapa == "identificacao",
         },
         "quando": registro.occurred_at,
         "ator": registro.actor_subject,

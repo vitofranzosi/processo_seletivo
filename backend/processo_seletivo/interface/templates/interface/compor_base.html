@@ -89,9 +89,18 @@ Edital diz de si. Nenhum link para a gestão do Edital-base, que pode ser de out
 <div class="aviso" role="status">
   <p><strong>Este Edital foi iniciado a partir do modelo “{{ origem.nome }}”</strong> — Edital
     {{ origem.numero }}/{{ origem.ano }} da unidade {{ origem.unidade }}{% if origem.desde %}, versão de {{ origem.desde|date:"d/m/Y" }}{% endif %}.
-    Estas informações são da oferta de origem e não valem para este Edital até alguém conferi-las:</p>
-  {% include "interface/_itens_a_revisar.html" with grupos=origem.grupos edital=edital %}
-  {% if editavel %}<p><a href="{% url 'interface:modelos-de-edital' %}?edital={{ edital.id }}">Escolher outro modelo</a> · <a href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></p>{% endif %}
+    São {{ origem.total|contagem:"informação,informações" }} da oferta de origem, que não valem para este Edital até alguém conferi-las.</p>
+  {% if origem.grupos_da_etapa %}
+  <p><strong>Nesta etapa:</strong></p>
+  {% include "interface/_itens_a_revisar.html" with grupos=origem.grupos_da_etapa edital=None %}
+  {% endif %}
+  {% if origem.demais_grupos %}
+  <details class="revisar-tudo">
+    <summary>{% if origem.grupos_da_etapa %}O que revisar nas outras etapas{% else %}Ver o que revisar{% endif %}</summary>
+    {% include "interface/_itens_a_revisar.html" with grupos=origem.demais_grupos edital=edital %}
+  </details>
+  {% endif %}
+  {% if editavel and origem.na_identificacao %}<p><a href="{% url 'interface:modelos-de-edital' %}?edital={{ edital.id }}">Escolher outro modelo</a> · <a href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></p>{% endif %}
 </div>
 {% endwith %}
 {% with n=origem_reaproveitada.metodos_sem_a_extracao %}{% if n %}

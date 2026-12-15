@@ -145,13 +145,28 @@ def itens_a_revisar(conteudo):
     return itens
 
 
+# Quantos itens de cada categoria aparecem por extenso; o resto vira "e mais N". Um Edital com vinte
+# Perfis ou trinta Eventos transformava a categoria num parágrafo que ninguém lê, e a revisão se faz
+# na etapa, com a lista inteira à vista — aqui basta saber o que é e quanto (revisão de UX do #605).
+ITENS_VISIVEIS = 3
+
+
 def itens_por_categoria(itens):
     """Os itens agrupados na ordem das categorias, com o rótulo e a etapa de cada uma."""
     grupos = []
     for chave, rotulo, etapa in CATEGORIAS_A_REVISAR:
         da_categoria = [item["rotulo"] for item in itens if item.get("categoria") == chave]
         if da_categoria:
-            grupos.append({"chave": chave, "rotulo": rotulo, "etapa": etapa, "itens": da_categoria})
+            grupos.append(
+                {
+                    "chave": chave,
+                    "rotulo": rotulo,
+                    "etapa": etapa,
+                    "itens": da_categoria,
+                    "visiveis": da_categoria[:ITENS_VISIVEIS],
+                    "restantes": max(0, len(da_categoria) - ITENS_VISIVEIS),
+                }
+            )
     return grupos
 
 
