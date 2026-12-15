@@ -12,9 +12,10 @@
 {% if destino %}
 {% comment %}
 Vindo da composição, a página diz para onde o modelo vai (FR-9021). Sem isso, quem abre o detalhe
-não saberia que "Usar este modelo" grava neste Edital.
+não saberia que "Usar este modelo" grava neste Edital. Em tom de informação, e não de advertência:
+o âmbar é da gestão para o que pede cuidado, e aqui nada pede (revisão de UX do #605).
 {% endcomment %}
-<p class="aviso">Escolhendo um modelo, ele será usado no <strong>Edital {{ destino.number }}/{{ destino.year }}</strong>. Antes de gravar, você vê o que vem e o que precisa revisar.</p>
+<p class="destino-do-modelo">Escolhendo um modelo, ele será usado no <strong>Edital {{ destino.number }}/{{ destino.year }}</strong>. Antes de gravar, você vê o que vem e o que precisa revisar.</p>
 {% endif %}
 
 {% if pode_curar %}
@@ -56,7 +57,6 @@ não saberia que "Usar este modelo" grava neste Edital.
     <p>{{ ficha.modelo.finalidade }}</p>
     <p class="ajuda">{{ ficha.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ ficha.resumo.etapas|contagem:"Etapa,Etapas" }} · {{ ficha.resumo.eventos|contagem:"evento,eventos" }} · {{ ficha.resumo.documentos|contagem:"documento,documentos" }}</p>
     <p class="origem-do-modelo">Base: Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.unidade_base }}, versão de {{ ficha.modelo.versao.valid_from|date:"d/m/Y" }}</p>
-    <p><a class="acao" href="{{ item.endereco }}">Conhecer o modelo <span class="oculto">{{ ficha.modelo.nome }}</span></a></p>
   </li>
   {% endwith %}{% endfor %}
 </ul>

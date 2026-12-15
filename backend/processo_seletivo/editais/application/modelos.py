@@ -131,6 +131,7 @@ class Ficha:
     sorteia: bool = False
     oferecido: bool = True
     motivo: str = ""
+    titulo_da_base: str = ""
 
 
 def ficha(modelo, *, unidades=None):
@@ -152,6 +153,7 @@ def ficha(modelo, *, unidades=None):
         sorteia=dominio.declara_sorteio(conteudo),
         oferecido=oferecido(modelo),
         motivo=motivo_de_nao_oferecer(modelo),
+        titulo_da_base=dominio.titulo_sem_o_numero(edital.number, edital.year, edital.title),
     )
 
 

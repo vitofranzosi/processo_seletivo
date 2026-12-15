@@ -176,7 +176,9 @@ def sintese_das_etapas(conteudo):
     linhas = []
     for etapa in etapas:
         criterios = len(etapa.get("criteria") or [])
-        forma = "decisória" if forma_publicada(etapa) == "DECISORIA" else "pontuada"
+        # Em palavras de quem compõe, e não no vocabulário do domínio (revisão de UX do #605):
+        # "pontuada" e "decisória" são os nomes do código, e a pessoa pensa em nota e em apto.
+        forma = "apto ou inapto" if forma_publicada(etapa) == "DECISORIA" else "com nota"
         linhas.append(
             {
                 "nome": etapa.get("name") or "Etapa",
@@ -214,3 +216,18 @@ def corresponde_a_busca(termo, *textos):
     if not procurado:
         return True
     return any(procurado in _sem_acento(texto) for texto in textos)
+
+
+def titulo_sem_o_numero(numero, ano, titulo):
+    """O título do Edital sem o "Edital N/AAAA" que ele às vezes repete no começo.
+
+    A tela já diz "Edital 26/2026"; o título que começa por ele mesmo produzia "Edital 26/2026 —
+    Edital 26/2026 — seleção por sorteio" (revisão de UX do #605). Só o prefixo exato sai, com o
+    separador que vem depois dele; qualquer outro título fica como está.
+    """
+    titulo = titulo or ""
+    prefixo = f"Edital {numero}/{ano}"
+    if not titulo.startswith(prefixo):
+        return titulo
+    resto = titulo[len(prefixo) :].lstrip(" —–-:")
+    return resto or titulo

@@ -196,8 +196,8 @@ def test_a_sintese_lista_as_etapas_pela_ordem_e_a_forma_da_classificacao():
     ]
     sintese = modelos.sintese_das_etapas(conteudo(stages=etapas))
     assert sintese["etapas"] == [
-        {"nome": "Títulos", "forma": "pontuada", "criterios": 1},
-        {"nome": "Entrevista", "forma": "decisória", "criterios": 0},
+        {"nome": "Títulos", "forma": "com nota", "criterios": 1},
+        {"nome": "Entrevista", "forma": "apto ou inapto", "criterios": 0},
     ]
     assert sintese["classificacao"] == "por sorteio"
 
@@ -227,3 +227,16 @@ def test_cada_categoria_mostra_ate_tres_e_conta_o_resto():
     assert datas["visiveis"] == ["Evento 1", "Evento 2", "Evento 3"]
     assert datas["restantes"] == 4
     assert len(datas["itens"]) == 7
+
+
+def test_o_titulo_nao_repete_o_numero_do_edital():
+    """Revisão de UX do #605: "Edital 26/2026 — Edital 26/2026 — …" vira um número só."""
+    assert (
+        modelos.titulo_sem_o_numero("26", 2026, "Edital 26/2026 — seleção por sorteio")
+        == "seleção por sorteio"
+    )
+    assert modelos.titulo_sem_o_numero("26", 2026, "Seleção de tutores") == "Seleção de tutores"
+    assert modelos.titulo_sem_o_numero("26", 2026, "Edital 26/2026") == "Edital 26/2026"
+    # Prefixo de outro número não é o deste Edital: "Edital 2/2026" não é começo de "Edital 26/…".
+    outro = "Edital 26/2026 — outro"
+    assert modelos.titulo_sem_o_numero("2", 2026, outro) == outro

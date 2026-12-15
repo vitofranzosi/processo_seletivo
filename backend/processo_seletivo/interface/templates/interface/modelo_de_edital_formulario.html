@@ -30,7 +30,7 @@
     <ul>
       {% for item in bases %}
       <li><input type="radio" name="edital" id="base-{{ item.edital.id }}" value="{{ item.edital.id }}" required{% if valores.edital == item.edital.id|stringformat:"s" %} checked{% endif %}>
-        <label for="base-{{ item.edital.id }}">Edital {{ item.edital.number }}/{{ item.edital.year }} — {{ item.edital.title }} <span class="ajuda-em-linha">({{ item.unidade }})</span></label></li>
+        <label for="base-{{ item.edital.id }}">Edital {{ item.edital.number }}/{{ item.edital.year }} — {{ item.titulo }} <span class="ajuda-em-linha">({{ item.unidade }})</span></label></li>
       {% endfor %}
     </ul>
     {% else %}

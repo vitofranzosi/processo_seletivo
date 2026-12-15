@@ -25,6 +25,7 @@ from processo_seletivo.editais.application.reaproveitamento import (
     o_que_sera_descartado,
     rascunho_vazio,
 )
+from processo_seletivo.editais.domain.modelos import titulo_sem_o_numero
 from processo_seletivo.editais.models.modelos import (
     FINALIDADE_MAXIMA,
     NOME_MAXIMO,
@@ -281,6 +282,7 @@ def _bases(ator, busca):
     return [
         {
             "edital": edital,
+            "titulo": titulo_sem_o_numero(edital.number, edital.year, edital.title),
             "unidade": siglas.get(edital.institution_scope, edital.institution_scope),
         }
         for edital in servico.bases_elegiveis(ator, busca=busca)[:50]

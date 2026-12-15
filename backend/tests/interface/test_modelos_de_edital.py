@@ -404,3 +404,26 @@ def test_o_que_vem_nao_lista_o_que_e_zero(client, seletor_ligado, modelo, campus
     o_que_vem = pagina.split('<ul class="o-que-vem">', 1)[1].split("</ul>", 1)[0]
     assert "anexo" not in o_que_vem
     assert "Perfil de vaga" in o_que_vem
+
+
+def test_o_cartao_tem_um_alvo_so_e_o_destino_em_tom_de_informacao(
+    client, seletor_ligado, modelo, campus
+):
+    alvo, _ = campus
+    entrar_no_campus(client)
+    pagina = client.get(BIBLIOTECA, {"edital": alvo.id}).content.decode()
+    assert "Conhecer o modelo" not in pagina
+    assert 'class="destino-do-modelo"' in pagina
+    assert pagina.count(f'href="{detalhe(modelo, alvo)}"') == 1
+
+
+def test_o_detalhe_abre_pela_finalidade_e_separa_a_classificacao(
+    client, seletor_ligado, modelo, campus
+):
+    entrar_no_campus(client)
+    pagina = client.get(detalhe(modelo)).content.decode()
+    assert '<p class="finalidade-do-modelo"><strong>Quando usar:</strong>' in pagina
+    sintese = pagina.split('<ol class="sintese-das-etapas">', 1)[1]
+    lista, depois = sintese.split("</ol>", 1)
+    assert "Classificação" not in lista
+    assert "Ao final, a classificação é por sorteio." in depois

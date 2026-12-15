@@ -6,12 +6,14 @@
   border-radius:16px;color:var(--texto);text-decoration:none;font-size:.875rem;background:var(--branco)}
 .categorias-de-modelos a:hover{border-color:var(--verde)}
 .categorias-de-modelos a[aria-current]{background:var(--verde);border-color:var(--verde);color:var(--branco)}
+/* Colunas de largura máxima, à esquerda: com dois modelos, `auto-fill` deixava uma terceira coluna
+   vazia, e `1fr` sem teto esticaria o cartão até a linha de leitura se perder. */
 .biblioteca-de-modelos{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:1rem;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),24rem))}
 .cartao-de-modelo{display:flex;flex-direction:column;gap:.5rem;min-width:0}
 .cartao-de-modelo h2{font-size:1.125rem;margin:0}
 .cartao-de-modelo p{margin:0;overflow-wrap:anywhere}
-.cartao-de-modelo p:last-child{margin-top:auto}
+.cartao-de-modelo .origem-do-modelo{margin-top:auto}
 .etiquetas-do-modelo{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
 .cartao-de-modelo .etiquetas-do-modelo{margin:0}
 .etiquetas-do-modelo li{font-size:.75rem;padding:.15rem .55rem;border-radius:10px;
@@ -20,6 +22,10 @@
 .origem-do-modelo{font-size:.8125rem;color:var(--texto-fraco)}
 section.origem-do-modelo{margin:0 0 1.5rem}
 .ajuda-em-linha{font-size:.8125rem;color:var(--texto-fraco)}
+.destino-do-modelo{background:var(--azul-fundo);border-left:4px solid var(--azul);padding:.75rem 1rem;
+  margin:0 0 1rem}
+.finalidade-do-modelo{font-size:1.0625rem;margin:0 0 1.25rem;max-width:var(--leitura)}
+.nao-vem{margin:0 0 1.5rem}
 .o-que-vem{margin:0 0 .75rem;padding-left:1.25rem}
 .o-que-vem li{margin:.15rem 0}
 .sintese-das-etapas{margin:.25rem 0 0;padding-left:1.25rem}

@@ -451,16 +451,19 @@ da base para o elaborador de outra Unidade e para o curador.
   - a finalidade;
   - a contagem do que vem;
   - a origem em linha discreta;
-  - a ação "Conhecer o modelo".
+  - o nome como o único link para o detalhe (revisão de UX de 15/12: título e botão levavam ao mesmo
+    lugar).
 - **UX-1121**: A listagem não usa termos técnicos: nada de *hash*, *schema*, *snapshot*, versão
   canônica nem identificador. A versão-base se diz "versão de DD/MM/AAAA".
-- **UX-1122**: O detalhe se organiza em quatro blocos, nesta ordem: "Quando usar", "O que vem",
-  "O que você revisa", "O que não vem". A origem vai no rodapé. A ação principal fica no topo,
-  quando há Edital de destino.
+- **UX-1122**: O detalhe se organiza nesta ordem: "Quando usar", como parágrafo de abertura logo
+  abaixo do título; "O que vem" e "O que você revisa", lado a lado; "O que não vem". A origem vai no
+  rodapé. A ação principal fica no topo, quando há Edital de destino.
 - **UX-1123**: A síntese das Etapas é uma lista ordenada:
-  - nome e forma de cada Etapa;
-  - o barema, quando houver, com o número de critérios;
-  - a forma da classificação ao final, por sorteio ou por pontuação.
+  - nome e forma de cada Etapa, em palavras de quem compõe ("com nota", "apto ou inapto");
+  - o barema, quando houver, com o número de critérios.
+
+  A forma da classificação, por sorteio ou por pontuação, vem depois da lista, numa frase própria:
+  ela não é uma Etapa.
 - **UX-1124**: A aplicabilidade aparece como estado. "Pode ser usado neste Edital" quando a
   aplicação desfeita passa. "Não pode ser usado neste Edital", com a mensagem do domínio, quando
   não passa.

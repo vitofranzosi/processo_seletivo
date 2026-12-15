@@ -9,6 +9,12 @@
   {% for caracteristica in ficha.caracteristicas %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
 </ul>
 
+{% comment %}
+A finalidade abre a página, como frase, e não num cartão (UX-1122): é a primeira pergunta de quem
+chega — "serve para o meu caso?" —, e o cartão ao lado de "O que vem" ficava meio vazio.
+{% endcomment %}
+<p class="finalidade-do-modelo"><strong>Quando usar:</strong> {{ modelo.finalidade }}</p>
+
 {% if salvo %}<p class="sucesso" role="status" tabindex="-1" autofocus>{{ salvo }}</p>{% endif %}
 {% if erro %}<p class="aviso" role="alert">{{ erro }}</p>{% endif %}
 {% if not ficha.oferecido %}<p class="aviso">Este modelo está fora da biblioteca: {{ ficha.motivo|lower }}.</p>{% endif %}
@@ -46,14 +52,10 @@ A ação principal no topo quando há Edital de destino (UX-1122), com a aplicab
   {% endif %}
 </section>
 {% elif not destino and ficha.oferecido %}
-<p class="aviso">Para usar este modelo, abra um Edital vazio em elaboração e escolha, na etapa Identificação, <strong>Partir de um modelo da instituição</strong>.</p>
+<p class="destino-do-modelo">Para usar este modelo, abra um Edital vazio em elaboração e escolha, na etapa Identificação, <strong>Partir de um modelo da instituição</strong>.</p>
 {% endif %}
 
 <div class="colunas">
-  <section aria-labelledby="quando-titulo" class="cartao">
-    <h2 id="quando-titulo">Quando usar</h2>
-    <p>{{ modelo.finalidade }}</p>
-  </section>
   <section aria-labelledby="vem-titulo" class="cartao">
     <h2 id="vem-titulo">O que vem</h2>
     {% comment %}
@@ -75,28 +77,26 @@ A ação principal no topo quando há Edital de destino (UX-1122), com a aplicab
       {% for etapa in ficha.sintese.etapas %}
       <li>{{ etapa.nome }} <span class="ajuda-em-linha">— {{ etapa.forma }}{% if etapa.criterios %}, barema de {{ etapa.criterios|contagem:"critério,critérios" }}{% endif %}</span></li>
       {% endfor %}
-      {% if ficha.sintese.classificacao %}<li>Classificação {{ ficha.sintese.classificacao }}</li>{% endif %}
     </ol>
+    {% if ficha.sintese.classificacao %}<p>Ao final, a classificação é {{ ficha.sintese.classificacao }}.</p>{% endif %}
     {% endif %}
   </section>
-</div>
-
-<div class="colunas">
   <section aria-labelledby="revisar-titulo" class="cartao">
     <h2 id="revisar-titulo">O que você revisa</h2>
     <p class="ajuda">Estas informações são da oferta de origem. Vêm prontas, mas não valem para o seu Edital até alguém conferi-las.</p>
     {% include "interface/_itens_a_revisar.html" with grupos=ficha.grupos_a_revisar edital=None %}
   </section>
-  <section aria-labelledby="nao-vem-titulo" class="cartao">
+</div>
+
+<section aria-labelledby="nao-vem-titulo" class="cartao nao-vem">
     <h2 id="nao-vem-titulo">O que não vem</h2>
     <p>Número, ano, título e Processo Seletivo continuam os do seu Edital. Comissão, agenda das etapas, autoridade que assina, inscrições, resultados e recursos da oferta de origem não vêm. As fases do cronograma voltam a "planejado".</p>
     {% if ficha.sorteia %}<p>O método do sorteio vem <strong>sem a extração</strong>: o concurso e a data são declarados para o seu certame, e a publicação os pede.</p>{% endif %}
   </section>
-</div>
 
 <section aria-labelledby="origem-titulo" class="origem-do-modelo">
   <h2 id="origem-titulo">Origem</h2>
-  <p>Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.edital_base.title }}, da unidade {{ ficha.unidade_base }}. Versão de {{ modelo.versao.valid_from|date:"d/m/Y" }}.
+  <p>Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.titulo_da_base }}, da unidade {{ ficha.unidade_base }}. Versão de {{ modelo.versao.valid_from|date:"d/m/Y" }}.
     <a href="{% url 'public-document' modelo.versao.source_publication_id %}" target="_blank" rel="noopener">Ler o documento publicado <span class="oculto">que deu origem a esta versão, em nova aba</span></a></p>
   <p class="ajuda">Disponibilizar um modelo não aprova o Edital que nasce dele: ele passa por submissão, homologação e publicação como qualquer outro.</p>
 </section>
