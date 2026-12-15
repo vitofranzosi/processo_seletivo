@@ -2128,7 +2128,12 @@ def compor_etapa(request, edital_id, etapa):
             # Partir de um modelo da instituição (188, FR-9022): a condição dos outros dois atalhos,
             # porque a mesma regra de rascunho vazio vale para os três.
             "pode_partir_de_modelo": (
-                editavel and etapa == CHAVES_ETAPA[0] and rascunho_vazio(edital)
+                editavel
+                and etapa == CHAVES_ETAPA[0]
+                and rascunho_vazio(edital)
+                # A pergunta do porteiro, como a importação faz: sem ela o cartão seria oferecido
+                # num Processo encerrado, e o detalhe culparia o modelo pela recusa do Processo.
+                and importacao_porta.processo_aceita_mudancas(edital)
             ),
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
             # são da oferta anterior até alguém atualizá-las (023, FR-014). Desde a `188`, também

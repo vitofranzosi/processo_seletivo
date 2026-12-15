@@ -287,3 +287,63 @@ def test_a_trilha_do_derivado_diz_o_modelo_em_palavras(client, seletor_ligado, m
 
     assert "Criação a partir de modelo da instituição" in pagina
     assert "a partir do modelo “Ingresso por sorteio”, Edital 01/2026 da unidade Cefor" in pagina
+
+
+# ---- achados da revisão de código do #605 --------------------------------------------------------
+
+
+@pytest.mark.parametrize("onde", ["biblioteca", "detalhe", "aplicar"])
+def test_edital_malformado_responde_404_e_nao_500(client, seletor_ligado, modelo, campus, onde):
+    entrar_no_campus(client)
+    if onde == "biblioteca":
+        resposta = client.get(BIBLIOTECA, {"edital": "nao-e-uuid"})
+    elif onde == "detalhe":
+        resposta = client.get(
+            reverse("interface:modelo-de-edital", args=[modelo.id]), {"edital": "nao-e-uuid"}
+        )
+    else:
+        resposta = client.post(
+            reverse("interface:modelo-de-edital-aplicar", args=[modelo.id]),
+            {"edital": "nao-e-uuid", "chave_idempotencia": "ui-malformado-0001"},
+        )
+    assert resposta.status_code == 404
+
+
+def test_revisao_obsoleta_nao_substitui_o_que_a_pessoa_nao_viu(
+    client, seletor_ligado, modelo, campus
+):
+    alvo, ator = campus
+    entrar_no_campus(client)
+    vista = alvo.revision
+    aplicar(modelo, alvo, ator)  # alguém compôs o rascunho depois da leitura
+
+    resposta = client.post(
+        reverse("interface:modelo-de-edital-aplicar", args=[modelo.id]),
+        {
+            "edital": alvo.id,
+            "revisao": vista,
+            "confirmar_troca": "1",
+            "chave_idempotencia": "ui-obsoleta-0001",
+        },
+    )
+
+    assert resposta.status_code == 412
+    assert "obsoleta" in resposta.content.decode()
+    assert (
+        RegistroAuditoria.objects.filter(aggregate_id=alvo.id, operation=servico.APLICAR).count()
+        == 1
+    )
+
+
+def test_o_cartao_nao_aparece_quando_o_processo_nao_aceita_mudanca(
+    client, seletor_ligado, campus, monkeypatch
+):
+    from processo_seletivo.interface import importacao
+
+    monkeypatch.setattr(importacao, "processo_aceita_mudancas", lambda edital: False)
+    alvo, _ = campus
+    entrar_no_campus(client)
+    pagina = client.get(
+        reverse("interface:compor-etapa", args=[alvo.id, "identificacao"])
+    ).content.decode()
+    assert "Partir de um modelo da instituição" not in pagina

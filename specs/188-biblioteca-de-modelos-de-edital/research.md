@@ -95,6 +95,14 @@ não está instalada (`auditoria-assistente-de-duvidas-do-edital-2026-10-12.md`,
 Devolve "aplicável" ou a mensagem do `DomainError`. Erros de permissão, escopo, estado e rascunho
 sobem como hoje, porque não são do modelo.
 
+**O custo, aceito e registrado** (revisão de código do #605). A conferência roda a cada abertura do
+detalhe vindo da composição, e copia os bytes dos anexos da base dentro da transação desfeita, com o
+Edital de destino travado. Com dezenas de modelos e anexos de poucos MB, ela fica na faixa medida pela
+`183`. Se uma base com muitos anexos grandes tornar o detalhe lento, o próximo passo é conferir sem
+copiar os anexos — a recusa que importa é a do `replace_draft`, e não a da cópia de bytes. A contagem
+de aplicações do curador lê a trilha por `detalhe__modelo`, sem índice; com a trilha grande, ela
+passa a consulta indexada por operação e agregado.
+
 ## T-007 — O banner de origem
 
 **Decisão**: `_origem_reaproveitada` (`interface/views.py:5643`) passa a ler o evento **mais

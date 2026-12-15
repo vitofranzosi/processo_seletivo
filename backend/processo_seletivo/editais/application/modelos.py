@@ -499,17 +499,20 @@ def aplicar_modelo(
             .filter(institution_scope=actor.institution_scope),
             edital_id,
         )
-        modelo = _modelo_oferecido(modelo_id)
         # Antes das precondições mutáveis, pela razão do `023` (FR-017a de lá): a operação muda
-        # a precondição que seria conferida.
+        # a precondição que seria conferida. **E antes de ler o modelo**, que também muda: a
+        # repetição de uma aplicação concluída devolve o Edital, ainda que o curador tenha, no
+        # intervalo, descontinuado o modelo ou atualizado a versão dele. Pelo mesmo motivo a
+        # versão não entra no payload — ela é do modelo, e a chave identifica o pedido.
         idem = reserve(
             actor=actor,
             operation=f"edital:aplicar-modelo:{edital.pk}",
             key=idempotency_key,
-            payload={"modelo": str(modelo.pk), "versao": str(modelo.versao_id)},
+            payload={"modelo": str(modelo_id)},
         )
         if idem.result_id:
             return Edital.objects.get(pk=idem.result_id)
+        modelo = _modelo_oferecido(modelo_id)
         ensure_processo_accepts_changes(edital.processo)
         if edital.status != Edital.Status.EM_ELABORACAO:
             raise DomainError(

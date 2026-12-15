@@ -28,6 +28,7 @@ A ação principal no topo quando há Edital de destino (UX-1122), com a aplicab
   <form method="post" action="{% url 'interface:modelo-de-edital-aplicar' modelo.id %}">
     {% csrf_token %}
     <input type="hidden" name="edital" value="{{ destino.id }}">
+    <input type="hidden" name="revisao" value="{{ destino.revision }}">
     <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
     <p class="navegacao-etapa">
       <a href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Voltar para a composição</a>

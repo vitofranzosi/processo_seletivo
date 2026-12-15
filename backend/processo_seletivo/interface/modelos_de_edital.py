@@ -13,6 +13,7 @@ o mesmo 404 — oferecer o que o comando recusaria é pior do que não oferecer.
 
 from uuid import uuid4
 
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -61,7 +62,12 @@ def _destino(ator, identificador):
     """O Edital vazio de onde a pessoa veio, ou `None` quando ela não veio de nenhum."""
     if not identificador:
         return None
-    edital = obter_edital(actor=ator, edital_id=identificador)
+    try:
+        edital = obter_edital(actor=ator, edital_id=identificador)
+    except (ValidationError, ValueError, TypeError) as exc:
+        # O identificador chega de endereço ou de formulário, e `UUIDField` levanta
+        # `ValidationError` para texto que não é UUID: sem isto, 500 em vez do 404 indistinguível.
+        raise Http404 from exc
     if (
         edital is None
         or not ator.can(servico.ELABORAR)
@@ -191,12 +197,16 @@ def aplicar(request, modelo_id):
         raise Http404
     confirmada = bool(request.POST.get("confirmar_troca"))
     chave = request.POST.get("chave_idempotencia", "")
+    # **A revisão que a pessoa viu**, e não a do momento do POST: é ela que faz o comando recusar
+    # (412) quando alguém compôs o rascunho entre a leitura e o clique — sem isso, a substituição
+    # apagaria o que a confirmação não chegou a enumerar.
+    revisao = _revisao(request)
     try:
         servico.aplicar_modelo(
             actor=ator,
             edital_id=destino.id,
             modelo_id=modelo_id,
-            expected_revision=destino.revision,
+            expected_revision=revisao if revisao >= 0 else destino.revision,
             idempotency_key=chave,
             correlation_id=getattr(request, "correlation_id", ""),
             substituindo=confirmada,
@@ -216,6 +226,7 @@ def aplicar(request, modelo_id):
                     "destino": destino,
                     "descarte": o_que_sera_descartado(destino),
                     "chave_idempotencia": chave,
+                    "revisao": destino.revision,
                     "voltar": _com_destino("interface:modelo-de-edital", [modelo.id], destino),
                 },
             )

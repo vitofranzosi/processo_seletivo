@@ -401,3 +401,22 @@ def test_o_modelo_nao_se_exclui(curadora, base_rica):
     with pytest.raises(Exception, match="não se exclui"), transaction.atomic():
         ModeloDeEdital.objects.filter(pk=modelo.pk).delete()
     assert ModeloDeEdital.objects.filter(pk=modelo.pk).exists()
+
+
+def test_a_repeticao_depois_de_descontinuar_devolve_o_edital_ja_criado(curadora, base_rica, campus):
+    """Achado da revisão do #605: a chave é consultada antes da elegibilidade do modelo."""
+    modelo = disponibilizar(curadora, base_rica)
+    alvo, ator = campus
+    revisao = alvo.revision
+    aplicado = aplicar(modelo, alvo, ator, chave="repeticao-0001")
+    servico.descontinuar(actor=curadora, modelo_id=modelo.id, expected_revision=1)
+
+    de_novo = servico.aplicar_modelo(
+        actor=ator,
+        edital_id=alvo.id,
+        modelo_id=modelo.id,
+        expected_revision=revisao,
+        idempotency_key="repeticao-0001",
+    )
+
+    assert de_novo.pk == aplicado.pk
