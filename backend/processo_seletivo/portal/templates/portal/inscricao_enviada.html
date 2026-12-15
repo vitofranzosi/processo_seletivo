@@ -30,6 +30,15 @@ coluna estreita deixavam a tela comprida e a metade direita vazia. No celular, r
 <p class="sub">Esta inscrição não exigiu documentos.</p>
 {% endif %}
 
+{% comment %}
+O Requerimento enviado no ato da inscricao, a um clique (189, FR-9110): ele era parte do envio, e
+depois dele so era alcancavel pela URL.
+{% endcomment %}
+{% if requerimento_enviado_na_inscricao %}
+<h2>Requerimento de Matrícula</h2>
+<p><span aria-hidden="true">✓</span> Enviado em {{ requerimento_enviado_na_inscricao.enviado_em|date:"d/m/Y \à\s H:i" }}. <a href="{% url 'portal:requerimento' inscricao.id %}">Conferir o que você enviou</a></p>
+{% endif %}
+
 {% comment %} Um botão cheio por tela (177, FR-8116): baixar o comprovante; acompanhar, ao lado, é secundário. {% endcomment %}
 <p class="acoes-da-tela"><a class="principal" href="{% url 'portal:comprovante' inscricao.id %}">Baixar comprovante</a>
 <a class="secundario" href="{% url 'portal:acompanhamento' inscricao.id %}">Acompanhar esta inscrição</a></p>

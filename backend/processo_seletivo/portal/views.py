@@ -100,7 +100,7 @@ from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.portal import assistente as assistente_do_edital
 from processo_seletivo.portal import desfecho as desfecho_em_frases
 from processo_seletivo.portal import identidade as identidade_do_candidato
-from processo_seletivo.portal import leitura, obrigacoes, passo_da_etapa
+from processo_seletivo.portal import leitura, obrigacoes, passo_da_etapa, requerimento_na_jornada
 from processo_seletivo.portal import requerimento as formulario_do_requerimento
 from processo_seletivo.portal import situacao as situacao_da_inscricao
 from processo_seletivo.portal.arquivos import entregar_ao_titular
@@ -938,6 +938,9 @@ CHAVE_DO_TETO = "portal_acesso_teto"
 # ação é indistinguível de falha.
 CHAVE_DO_AVISO = "portal_aviso"
 CHAVE_DA_RECUSA = "portal_recusa"
+# **Sucesso não é aviso** (189, FR-9112): a confirmação de um ato saía na mesma moldura amarela da
+# pendência, e "enviado" e "ainda falta" tinham o mesmo peso na tela.
+CHAVE_DO_SUCESSO = "portal_sucesso"
 # A mesma frase nos casos que poderiam revelar existência: endereço com identidade, sem identidade e
 # falha de envio (FR-020, FR-021, FR-083). O limite esgotado tem frase própria desde a FR-031c — a
 # mesma para quem existe e para quem não existe, porque nenhum contador depende disso.
@@ -953,6 +956,11 @@ def _recusar(request, texto: str) -> None:
     request.session[CHAVE_DA_RECUSA] = texto
 
 
+def _confirmar_o_ato(request, texto: str) -> None:
+    """Guarda a confirmação de um ato concluído, desenhada como sucesso (189, FR-9112)."""
+    request.session[CHAVE_DO_SUCESSO] = texto
+
+
 def _mensagens(request) -> dict:
     """Lidas uma vez só, e por quem as exibe.
 
@@ -963,6 +971,7 @@ def _mensagens(request) -> dict:
     return {
         "aviso": request.session.pop(CHAVE_DO_AVISO, ""),
         "recusa": request.session.pop(CHAVE_DA_RECUSA, ""),
+        "sucesso": request.session.pop(CHAVE_DO_SUCESSO, ""),
     }
 
 
@@ -2144,7 +2153,7 @@ def inscricao(request, inscricao_id):
             # As duas perguntas vêm da política do domínio: a tela não decide nem uma nem outra, e
             # o comando recusa por si quem chegar sem passar por aqui (Princípio IV).
             "requerimento_exigido": disponibilidade_do_requerimento.exigido_na_inscricao(conteudo),
-            "requerimento_enviado": not exigencia_do_requerimento.falta_requerimento(registro),
+            **_cartao_do_requerimento(request, registro, conteudo),
             "descartes": descartes,
             "etapas": etapas_ate(0),
             **_mensagens(request),
@@ -2197,6 +2206,11 @@ def _conferencia(request, registro, versao):
             "campos": dados["campos"],
             "documentos": documentos,
             "codigo_de_verificacao": dados["codigo_de_verificacao"],
+            # **O Requerimento enviado *na inscrição* continua a um clique** (189, FR-9110): a
+            # auditoria o achou alcançável só pela URL depois da inscrição enviada.
+            "requerimento_enviado_na_inscricao": _requerimento_enviado_na_inscricao(
+                registro, versao.content
+            ),
         },
     )
 
@@ -3611,7 +3625,7 @@ def revisao(request, inscricao_id):
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
             "identidade": identidade,
             "documentos": _documentos(conteudo, registro),
-            "pendencias": pendencias_para_enviar(conteudo, registro),
+            **_pendencias_da_revisao(conteudo, registro),
             "retificado": retificado,
             # O que a Retificação deixou de exigir, listado **antes** de a pessoa confirmar: sem
             # isso, o descarte seria silencioso, e sem descarte nenhum ela ficaria presa numa
@@ -4332,6 +4346,26 @@ def _valor_do_campo(requerimento, campo):
     return valor.isoformat() if hasattr(valor, "isoformat") else valor
 
 
+def _com_o_digitado(vigente, digitado):
+    """O vigente com o que a pessoa acabou de digitar por cima, para a tela de uma recusa.
+
+    **Recusa não apaga o que se digitou** (189, FR-9118). Quando nada foi gravado — a atualização
+    recusada, a revisão obsoleta —, reler o banco mostraria o que estava antes, e a correção que a
+    pessoa escreveu sumiria sem aviso. Um objeto de leitura basta: a tela só lê atributos.
+    """
+    if not digitado:
+        return vigente
+    from types import SimpleNamespace
+
+    campos = {
+        campo.nome: getattr(vigente, campo.nome, "") if vigente is not None else ""
+        for grupo in formulario_do_requerimento.GRUPOS
+        for campo in grupo.campos
+    }
+    campos.update(digitado)
+    return SimpleNamespace(**campos)
+
+
 def _o_que_o_sistema_ja_sabe(registro, identidade, conteudo):
     """O que **não** se pergunta de novo, e de onde cada coisa veio (`FR-378`, `FR-380`, `UX-053`).
 
@@ -4416,7 +4450,7 @@ def _grupos_para_a_tela(requerimento, enviado_por_referencia):
 @require_http_methods(["GET", "POST"])
 @resposta_privada
 def requerimento(request, inscricao_id):
-    """Preencher e enviar o Requerimento de Matrícula (`US1`).
+    """Preencher, guardar, enviar, conferir e atualizar o Requerimento de Matrícula (029, 189).
 
     **`@resposta_privada` não é enfeite.** Esta tela carrega filiação, documento de identidade,
     cor/raça, necessidade de atendimento e endereço — o conjunto mais sensível que o portal exibe.
@@ -4430,6 +4464,9 @@ def requerimento(request, inscricao_id):
     **Nada aqui decide disponibilidade.** A view pergunta à política do domínio e renderiza o que
     ela responder; um `POST` que chegue sem passar por esta tela encontra a mesma recusa dentro do
     comando.
+
+    **E nada aqui é ilha** (189). Para onde a pessoa volta sai de `requerimento_na_jornada`, e o
+    que acontece depois de cada ato é decidido ato a ato, em `_gravar_ou_enviar`.
     """
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     conteudo = versao.content
@@ -4440,29 +4477,17 @@ def requerimento(request, inscricao_id):
         raise Http404
     correlacao = getattr(request, "correlation_id", "")
     # **Conferir e atualizar é um `GET`, e não um `POST`.** Ele não pratica ato: abre o enviado
-    # para conferência, com os campos editáveis. O sucessor nasce quando alguma coisa muda, e não
-    # quando alguém clica — a redação anterior criava a linha no clique, e clicar e sair escondia o
-    # requerimento enviado atrás de um rascunho que ninguém pediu (`FR-406`, `FR-410`).
+    # para conferência, com os campos editáveis. O sucessor nasce no envio da atualização, já
+    # enviado (189, FR-9117) — abrir, alterar e sair não gravam nada (FR-9116).
     atualizando = bool(request.GET.get("atualizando") or request.POST.get("atualizando"))
     if request.method == "POST" and atualizando:
-        try:
-            preencher_requerimento.atualizar(
-                inscricao=registro, dados=_declarado(request), correlation_id=correlacao
-            )
-        except DomainError as recusa:
-            return _tela_do_requerimento(
-                request,
-                registro,
-                identidade,
-                versao,
-                apurado,
-                exigencia_do_requerimento.vigente_de(registro),
-                recusa=recusa,
-                atualizando=True,
-            )
-        _avisar(request, "Requerimento atualizado. Agora confira e envie.")
-        return redirect(reverse("portal:requerimento", args=[registro.id]))
-    if request.method == "POST" and leitura_do_requerimento.leitura(apurado).pode_escrever:
+        return _enviar_atualizacao(request, registro, identidade, versao, correlacao)
+    if request.method == "POST" and apurado.estado_de_leitura in (
+        requerimento_nomes.DISPONIVEL,
+        requerimento_nomes.EM_PREENCHIMENTO,
+    ):
+        # **Também com a escrita fechada**: o comando recusa e a pessoa lê por quê (189,
+        # FR-9129). Antes, o `POST` fora da janela caía em silêncio na tela de leitura.
         return _gravar_ou_enviar(request, registro, identidade, versao, correlacao)
     vigente = exigencia_do_requerimento.vigente_de(registro)
     if atualizando and vigente is not None and vigente.status == requerimento_nomes.ENVIADO:
@@ -4481,20 +4506,121 @@ def requerimento(request, inscricao_id):
         and vigente is None
         and not apurado.fechado_pelo_processo
         and not apurado.prazo_decorrido
+        and not apurado.inscricao_encerrada
     ):
         # Abrir no `GET` é o que faz a cópia-para-a-frente acontecer antes de a pessoa ver a tela:
         # ela encontra o que já sabemos preenchido, em vez de vinte campos vazios (`FR-377`).
         #
-        # **Com o Processo em estado final ou o prazo da chamada decorrido, o `GET` não abre**
-        # (FR-3754 da `118`): o comando recusaria — com 409, e a pessoa caía na recusa genérica —, e
-        # a página diz que o envio está encerrado, ou que o prazo terminou. A regra de
-        # disponibilidade não muda (FR-374 da `029`): só a resposta da leitura, e nenhum rascunho
-        # nasce.
+        # **Com a escrita fechada, o `GET` não abre** (FR-3754 da `118`; 189, FR-9128): o comando
+        # recusaria, e a página diz por quê — o Processo, o prazo ou o fim das inscrições. A regra
+        # de disponibilidade não muda (FR-374 da `029`): só a resposta da leitura, e nenhum
+        # rascunho nasce.
         vigente = preencher_requerimento.abrir_rascunho(
             inscricao=registro, correlation_id=correlacao
         )
         apurado = preencher_requerimento.apurar(registro, conteudo)
     return _tela_do_requerimento(request, registro, identidade, versao, apurado, vigente)
+
+
+def _enviar_atualizacao(request, registro, identidade, versao, correlacao):
+    """*Enviar atualização*: o ato único da 189 (FR-9117), e a recusa com o que foi digitado.
+
+    **A recusa volta à conferência com o que a pessoa digitou** (FR-9118), e não com o que está
+    gravado: nada foi gravado, e reler o banco apagaria a correção que ela acabou de escrever.
+
+    **Depois do envio, a pessoa fica no enviado**, como depois do primeiro envio na convocação
+    (a `118`): é lá que ela vê o que vale agora, o acesso ao anterior e *Voltar à convocação*.
+    """
+    digitado = _declarado(request)
+    try:
+        preencher_requerimento.enviar_atualizacao(
+            identidade=identidade,
+            inscricao=registro,
+            dados=digitado,
+            anterior_exibido_id=request.POST.get("anterior_exibido", ""),
+            versao_exibida_id=request.POST.get("versao_exibida", ""),
+            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
+            aceite=bool(request.POST.get("aceite")),
+            correlation_id=correlacao,
+        )
+    except DomainError as recusa:
+        return _tela_do_requerimento(
+            request,
+            registro,
+            identidade,
+            versao,
+            preencher_requerimento.apurar(registro, versao.content),
+            exigencia_do_requerimento.vigente_de(registro),
+            recusa=recusa,
+            atualizando=True,
+            digitado=digitado,
+        )
+    _confirmar_o_ato(
+        request,
+        "Atualização do Requerimento de Matrícula enviada. O que você enviou antes continua "
+        "registrado.",
+    )
+    return redirect(reverse("portal:requerimento", args=[registro.id]))
+
+
+def _cartao_do_requerimento(request, registro, conteudo):
+    """O cartão do Requerimento na *Sua inscrição*: o estado em palavras e a ação dele (FR-9108).
+
+    **A mesma política da tela do Requerimento** (FR-9127): `apurar` e `leitura`, e não uma
+    releitura do período. O cartão que oferecesse *Preencher* com as inscrições encerradas
+    contradiria o comando logo adiante — e era o que a auditoria viu (RM-07).
+
+    **A mensagem do ato que acabou de acontecer mora aqui** (decisão D-003): guardar e enviar
+    levam a este cartão, e o cartão é seguido de *Revisar inscrição*.
+    """
+    if not disponibilidade_do_requerimento.exigido_na_inscricao(conteudo):
+        return {"requerimento_enviado": False}
+    apurado = preencher_requerimento.apurar(registro, conteudo)
+    lido = leitura_do_requerimento.leitura(apurado, inscricao_em_rascunho=True)
+    if apurado.enviado:
+        estado = "enviado"
+    elif not lido.pode_escrever:
+        estado = "encerrado"
+    elif apurado.estado_de_leitura == requerimento_nomes.EM_PREENCHIMENTO:
+        estado = "em_preenchimento"
+    else:
+        estado = "a_preencher"
+    return {
+        "requerimento_enviado": apurado.enviado,
+        "estado_do_requerimento": estado,
+        "titulo_do_requerimento_encerrado": lido.titulo,
+        "aviso_do_requerimento": requerimento_na_jornada.aviso_do_cartao(request),
+    }
+
+
+def _pendencias_da_revisao(conteudo, registro):
+    """O que impede o envio, dito antes da tentativa — documentos **e** Requerimento (FR-9109).
+
+    **Cada pergunta do seu dono** (decisão D-008): os documentos vêm de `pendencias_para_enviar`,
+    que a submissão também usa; o Requerimento, da `exigencia` da `029`, que tem recusa própria no
+    comando. Juntar os dois aqui, e não no comando, deixa a ordem e o código das recusas da
+    submissão como estão.
+    """
+    pendencias = pendencias_para_enviar(conteudo, registro)
+    exigido = disponibilidade_do_requerimento.exigido_na_inscricao(conteudo)
+    falta = exigido and exigencia_do_requerimento.falta_requerimento(registro)
+    if falta:
+        pendencias = [*pendencias, "Requerimento de Matrícula"]
+    return {
+        "pendencias": pendencias,
+        "requerimento_pendente": falta,
+        "requerimento_enviado_na_revisao": exigido and not falta,
+    }
+
+
+def _requerimento_enviado_na_inscricao(registro, conteudo):
+    """O Requerimento enviado *na inscrição*, para a tela da inscrição enviada (FR-9110)."""
+    if not disponibilidade_do_requerimento.exigido_na_inscricao(conteudo):
+        return None
+    vigente = exigencia_do_requerimento.vigente_de(registro)
+    if vigente is None or vigente.status != requerimento_nomes.ENVIADO:
+        return None
+    return vigente
 
 
 def _convocacao_do_requerimento(registro):
@@ -4586,24 +4712,23 @@ def _revisao_declarada(request):
 
 
 def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
-    """Os dois botões da tela, e a recusa de cada um volta ao lado do que a causou."""
+    """*Guardar* e *Enviar*, e o que acontece depois de cada um (189).
+
+    - **Guardar** grava e volta ao destino (FR-9103): na inscrição, ao cartão; na convocação, a ela.
+    - **Enviar *na inscrição*** volta à *Sua inscrição*, ao cartão, com a mensagem e *Revisar
+      inscrição* juntos (FR-9102, decisão D-003). Sem tela intermediária.
+    - **Enviar *na convocação*** fica no enviado, como a `118` decidiu (FR-9111).
+    - **A recusa que impede gravar** responde ao `POST`, com o que a pessoa digitou: nada dela
+      está no banco. **A recusa do envio**, que acontece depois de gravar, volta por
+      redirecionamento (FR-9104, decisão D-005): a página relida mostra o que foi gravado, e
+      atualizá-la ou voltar não pede reenvio de formulário.
+    """
     dados = _declarado(request)
     try:
         preencher_requerimento.gravar(
             inscricao=registro,
             dados=dados,
             expected_revision=_revisao_declarada(request),
-            correlation_id=correlacao,
-        )
-        if not request.POST.get("enviar"):
-            _avisar(request, "Guardamos o que você preencheu. Você pode continuar depois.")
-            return redirect(reverse("portal:requerimento", args=[registro.id]))
-        preencher_requerimento.enviar(
-            identidade=identidade,
-            inscricao=registro,
-            versao_exibida_id=request.POST.get("versao_exibida", ""),
-            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
-            aceite=bool(request.POST.get("aceite")),
             correlation_id=correlacao,
         )
     except DomainError as recusa:
@@ -4615,22 +4740,71 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
             preencher_requerimento.apurar(registro, versao.content),
             exigencia_do_requerimento.vigente_de(registro),
             recusa=recusa,
+            digitado=dados,
         )
-    _avisar(request, _aviso_do_envio(registro))
-    return redirect(reverse("portal:requerimento", args=[registro.id]))
+    chamada, _ = _convocacao_do_requerimento(registro)
+    alvo = requerimento_na_jornada.destino(registro, chamada)
+    aqui = reverse("portal:requerimento", args=[registro.id])
+    if not request.POST.get("enviar"):
+        texto = "Requerimento de Matrícula guardado. Ele ainda não foi enviado."
+        if alvo.na_inscricao:
+            requerimento_na_jornada.avisar_no_cartao(request, texto)
+            return redirect(alvo.url_do_cartao)
+        _confirmar_o_ato(request, texto)
+        return redirect(alvo.url)
+    try:
+        preencher_requerimento.enviar(
+            identidade=identidade,
+            inscricao=registro,
+            versao_exibida_id=request.POST.get("versao_exibida", ""),
+            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
+            aceite=bool(request.POST.get("aceite")),
+            correlation_id=correlacao,
+        )
+    except DomainError as recusa:
+        _recusar(request, recusa.detail)
+        return redirect(aqui)
+    if alvo.na_inscricao:
+        requerimento_na_jornada.avisar_no_cartao(
+            request,
+            "Requerimento de Matrícula enviado. Agora revise e envie a sua inscrição para "
+            "concluir.",
+        )
+        return redirect(alvo.url_do_cartao)
+    _confirmar_o_ato(request, _aviso_do_envio(registro))
+    return redirect(aqui)
 
 
 def _tela_do_requerimento(
-    request, registro, identidade, versao, apurado, vigente, *, recusa=None, atualizando=False
+    request,
+    registro,
+    identidade,
+    versao,
+    apurado,
+    vigente,
+    *,
+    recusa=None,
+    atualizando=False,
+    digitado=None,
 ):
     conteudo = versao.content
     chamada, desfecho = _convocacao_do_requerimento(registro)
+    destino = requerimento_na_jornada.destino(registro, chamada)
+    atualizacao_iniciada = (
+        vigente is not None
+        and vigente.status == requerimento_nomes.RASCUNHO
+        and vigente.requerimento_anterior_id is not None
+    )
     # **A view não decide estado: ela renderiza o que o tradutor devolver** (T041). Nenhuma leitura
     # de disponibilidade vive aqui nem no template — uma segunda leitura divergiria da do comando, e
     # quem paga é o candidato, que leria na tela um estado que o comando não reconhece. A convocação
     # vigente só muda as frases (FR-3752, FR-3754 da `118`).
     lido = leitura_do_requerimento.leitura(
-        apurado, convocado=chamada is not None, desfechada=desfecho is not None
+        apurado,
+        convocado=chamada is not None,
+        desfechada=desfecho is not None,
+        inscricao_em_rascunho=registro.status == Inscricao.Status.RASCUNHO,
+        atualizacao_iniciada=atualizacao_iniciada,
     )
     enviado = apurado.enviado
     # **Conferir e atualizar só aparece quando as duas coisas coexistem** (`FR-410`): requerimento
@@ -4671,11 +4845,19 @@ def _tela_do_requerimento(
             # **Com convocação vigente, a volta é à convocação**, de onde a pessoa veio (FR-3752,
             # FR-3754 da `118`); sem ela, ao acompanhamento, como antes.
             "convocacao_vigente": chamada is not None,
+            # **Para onde se volta, de qualquer estado** (189, FR-9101, FR-9105).
+            "destino": destino,
+            # *Na inscrição*, a etapa e o contexto do Edital, como a *Sua inscrição* (FR-9106): o
+            # Requerimento é parte da etapa 1, e não etapa própria.
+            "etapas": etapas_ate(0) if destino.na_inscricao else [],
+            "selecao": _selecao(versao),
+            "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
+            "atualizacao_iniciada": atualizacao_iniciada,
             "prazo_do_requerimento": _prazo_do_requerimento(apurado, lido),
             "enviado": enviado,
             "ja_sabemos": _o_que_o_sistema_ja_sabe(registro, identidade, conteudo),
             "grupos": _grupos_para_a_tela(
-                vigente,
+                _com_o_digitado(vigente, digitado),
                 bool(vigente and vigente.endereco_conferido_por_referencia),
             ),
             # **O texto vem do conteúdo publicado, e nunca de literal de código** (`FR-392`).

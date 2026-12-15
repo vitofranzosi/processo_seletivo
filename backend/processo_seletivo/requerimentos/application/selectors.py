@@ -93,9 +93,36 @@ NAO_ENVIADO_COM_RESULTADO = (
     "possível enviá-lo pelo portal.",
 )
 NAO_SE_ENVIA_MAIS = "Não é mais possível enviar o Requerimento de Matrícula pelo portal."
+# **Enviado o Requerimento, a inscrição continua por enviar** (189, FR-9107). Era a falsa conclusão
+# da auditoria: "Enviado", sem mais nada, a quem ainda não tinha se inscrito.
+ENVIADO_COM_A_INSCRICAO_PENDENTE = (
+    "Requerimento enviado. Falta enviar a inscrição.",
+    "Recebemos o seu Requerimento de Matrícula. A sua inscrição ainda não foi enviada: volte a "
+    "ela para revisá-la e enviá-la.",
+)
+# **A janela do Requerimento na inscrição é a da inscrição** (189, FR-9124, FR-9128).
+INSCRICOES_ENCERRADAS = (
+    "As inscrições terminaram",
+    "O período de inscrições terminou, e esta inscrição não pode mais ser enviada. O que você "
+    "guardou continua aqui, só para leitura.",
+)
+# **O legado da atualização em dois atos** (189, FR-9122): um sucessor em rascunho que ninguém
+# enviou. Dito como o que é — e sem prometer que o enviado anterior deixou de valer.
+ATUALIZACAO_NAO_ENVIADA = (
+    "Atualização iniciada e não enviada",
+    "Você começou a atualizar o Requerimento de Matrícula e não enviou a atualização. O que você "
+    "enviou antes continua registrado; para a atualização valer, envie-a com o aceite.",
+)
 
 
-def leitura(apurado, *, convocado=False, desfechada=False) -> LeituraDoRequerimento:
+def leitura(
+    apurado,
+    *,
+    convocado=False,
+    desfechada=False,
+    inscricao_em_rascunho=False,
+    atualizacao_iniciada=False,
+) -> LeituraDoRequerimento:
     """A `Disponibilidade` do domínio, dita em palavras de tela.
 
     `convocado` diz se a Inscrição tem convocação vigente, aberta ou concluída; `desfechada`, se ela
@@ -112,6 +139,13 @@ def leitura(apurado, *, convocado=False, desfechada=False) -> LeituraDoRequerime
             and not getattr(apurado, "fechado_pelo_processo", False)
         )
         explicacao = ENVIADO_COM_ATUALIZACAO if atualizavel else ENVIADO_SEM_ATUALIZACAO
+    elif estado == nomes.ESTADO_ENVIADO and inscricao_em_rascunho:
+        titulo, explicacao = ENVIADO_COM_A_INSCRICAO_PENDENTE
+    elif estado == nomes.ESTADO_ENVIADO:
+        # Inscrição enviada e sem convocação: nada a dizer sobre um futuro que talvez não venha.
+        explicacao = ENVIADO_SEM_ATUALIZACAO
+    elif estado == nomes.EM_PREENCHIMENTO and atualizacao_iniciada:
+        titulo, explicacao = ATUALIZACAO_NAO_ENVIADA
     elif estado == nomes.AINDA_INDISPONIVEL and desfechada:
         titulo, explicacao = NAO_ENVIADO_COM_RESULTADO
     if escrevivel and getattr(apurado, "fechado_pelo_processo", False):
@@ -124,6 +158,9 @@ def leitura(apurado, *, convocado=False, desfechada=False) -> LeituraDoRequerime
             f"Este Processo Seletivo foi {participio}, e não é mais possível enviar o "
             "Requerimento de Matrícula pelo portal."
         )
+        escrevivel = False
+    elif escrevivel and getattr(apurado, "inscricao_encerrada", False):
+        titulo, explicacao = INSCRICOES_ENCERRADAS
         escrevivel = False
     elif escrevivel and getattr(apurado, "prazo_decorrido", False):
         # A mesma frase dos documentos da convocação (115, FR-3612, FR-3622): o prazo é um só.
