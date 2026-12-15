@@ -120,8 +120,9 @@ decisão.
   teste mostra que `_inscricao_recebe_envio` lê o período do conteúdo que recebe, e `apurar` lhe
   passa o conteúdo vigente.
 - **Os 25 pulados não foram comparados lista a lista com a `main`.**
-- **A Visão do Sistema e as Novidades do GPS** não foram atualizadas: pela prática do repositório,
-  isso acontece no merge.
+- **A Visão do Sistema e as Novidades do GPS** entraram no mesmo PR (`#requerimento-na-jornada`
+  e a nota `requerimento-dentro-da-inscricao`). A nota tem a data de 15/12: se o merge for noutro
+  dia, a data muda junto, porque ela é a do merge.
 
 ## 7. Fora do escopo
 
