@@ -221,3 +221,27 @@ A spec 189 está no PR #606, sobre a `main` em `55d2e9de` (com a 187 mergeada): 
 
 - **Não decidido aqui:** a Q-1 (o legado com a escrita fechada). A página a descreve como lacuna.
 - **Não feito nesta atualização:** a Maturidade não foi recontada — a 189 não acrescenta migration, tabela append-only, gatilho nem rota; acrescenta dois arquivos Python de aplicação e cinco de teste.
+
+# Atualização de 15/12/2026 da Visão do Sistema: a biblioteca de Modelos de Edital (188), o cancelamento da inscrição (190) e o merge da 189
+
+As specs 188, 189 e 190 foram mergeadas em 15/12/2026, nesta ordem de integração: a 189 pelo #606 (`main` em `341bfa61`), a 188 pelo #605 (`3f1446c9`) e a 190 pelo #608 (`7730d9a4`). A Visão já descrevia a 189 na branch; esta atualização a registra como mergeada e descreve as outras duas, que ela ainda não tinha.
+
+## O que mudou na documentação
+
+- **Seção nova, *Partir de um modelo da instituição*** (`#modelos-de-edital`), depois da importação por arquivo: a referência curada a uma versão publicada de qualquer unidade; as características derivadas; a biblioteca e o detalhe, com a aplicabilidade; o que acontece ao usar (a versão fixada, pelo mesmo núcleo do reaproveitamento, com evento de trilha próprio); o banner com os itens a revisar em seis categorias; a curadoria e a regra de nunca excluir; a segregação (usar o modelo não abre a unidade de origem); o aviso sobre a permissão `modelo:curar` morar no Administrador institucional; e o que fica de fora, com a SC-3130 registrada como não validada.
+- **Subseção nova, *A titular pode cancelar a inscrição enquanto o período está aberto*** (`#cancelamento-da-inscricao`), na jornada do candidato: quem e quando, o caminho (consequências, código, declaração, botão), o estado terminal e o ato append-only, o aviso e o comprovante em PDF/A, a nova inscrição, a participação, o que a comissão vê, o portal, o caso de CPF coincidente dissolvido, o fora do escopo e as emendas às specs anteriores.
+- **Frases que eram falsas e foram corrigidas:** a do estado da Inscrição (*“não há volta e não há ‘cancelada’”*), a entidade na tabela de entidades (*Rascunho → Submetida*), o *“três pontos de partida”* da Identificação (agora quatro, na composição e na matriz rápida), o *“nove tipos”* do PDF/A (dez, com o comprovante de cancelamento), e *“Branch da spec 189 (PR #606)”*.
+- **Frases que passaram a citar as novas:** a linha do topo; o reaproveitamento, com a pergunta sobre um Edital de outra unidade; a barra (*Modelos de Edital*, no grupo Trabalho) e o papel Administrador institucional; as rotas da gestão e do portal; a tabela de telas do candidato; os e-mails (o aviso de cancelamento) e o PDF/A; o catálogo, com três linhas novas; e o histórico das revisões e o rodapé de método.
+- **A Maturidade foi recontada** sobre `7730d9a4`: 190 pastas, 86 tabelas append-only (eram 85), 120 gatilhos em 46 migrations sobre 96 tabelas (eram 118, 44 e 94), 156 migrations (eram 153), 719 arquivos Python com 205,2 mil linhas, 323 templates, 1 465 arquivos de teste Python e 27 de JavaScript, 213 rotas da gestão (eram 205) e 62 do portal (eram 58). O roteiro reproduziu antes, sobre `55d2e9de`, os números anteriores sem exceção; a contagem de gatilhos por busca de nome é descrita na própria seção.
+- **As Novidades do GPS** ganharam duas notas, uma por PR (#605 e #608), e a frase da página que dizia *“118 notas”* passou a dizer 127. O `README.md` marca as linhas das specs 188, 189 e 190 como mergeadas.
+
+## Como foi conferido
+
+- Leitura das `spec.md`, `data-model.md`, `research.md` e `rastreabilidade.md` da 188 e da 190, e do código da `main` em `7730d9a4`: os rótulos e as frases vêm dos *templates* e da mensagem `cancelamento.txt`; as rotas, de `interface/urls.py` e `portal/urls.py`.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino, e as tags equilibradas. Os guardiões `tests/interface/test_documentacao_do_sistema.py`, `tests/test_readme_acompanha_o_codigo.py`, `tests/test_citacoes_de_requisito.py`, `tests/novidades` e `tests/interface/test_novidades.py` passam (460).
+
+## Limites registrados
+
+- **Não feito nesta atualização:** nenhuma tela foi percorrida, e a suíte inteira não rodou sobre `7730d9a4`. A 188 e a 190 passaram pela CI nas três fatias antes do merge.
+- **Não validado:** a SC-3130 da 188 (um elaborador acha e aplica o modelo certo em até cinco minutos). O README registra que a 190 teve teste manual guiado no ambiente local, que esta atualização não refez.
+- **Correção de código que esta frente fez ao integrar:** a 188 moveu o corpo da cópia para `copiar_versao`, e a regra de validade da 187, que o merge teria deixado para trás, foi religada ali; a 190 elevou o guardião do lote de PDF/A de nove para dez exemplares. As duas estão nos PRs #605 e #608.

@@ -15,6 +15,45 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "cancelar-a-propria-inscricao"
+data = 2026-12-15
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "O candidato cancela a inscrição e refaz no Perfil certo"
+resumo = """
+Quem se inscreveu no Perfil errado pode cancelar enquanto o período está aberto e se inscrever de
+novo, com código no e-mail e confirmação. Você deixa de receber contas duplicadas e vê as canceladas
+à parte.
+"""
+exemplo = """
+Ana escolheu o Perfil errado no Edital 41/2026. Ela cancela com o código do e-mail e se inscreve no
+Perfil certo; na lista do Edital, a inscrição cancelada aparece em "Canceladas pela titular", fora da
+seleção.
+"""
+documentacao = "cancelamento-da-inscricao"
+prs = [608]
+specs = ["190"]
+
+[[nota]]
+id = "modelos-de-edital-da-instituicao"
+data = 2026-12-15
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Comece um Edital a partir de um modelo da instituição"
+resumo = """
+A instituição escolhe Editais publicados, de qualquer unidade, como modelo, e você parte de um deles ao
+começar o seu. O Edital novo já vem montado, com a lista do que revisar para a sua oferta.
+"""
+exemplo = """
+Ao começar o Edital 15/2027, você abre Modelos de Edital, filtra por Bolsistas e usa o modelo de
+seleção com sorteio. Vagas, datas e textos vêm preenchidos, e um aviso em cada etapa lista o que conferir.
+"""
+destino = "interface:modelos-de-edital"
+documentacao = "modelos-de-edital"
+prs = [605]
+specs = ["188"]
+
+[[nota]]
 id = "requerimento-dentro-da-inscricao"
 data = 2026-12-15
 categoria = "melhoria"
