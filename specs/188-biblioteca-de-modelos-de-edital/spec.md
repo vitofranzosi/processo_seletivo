@@ -568,6 +568,9 @@ O Administrador institucional continua sem nenhuma permissão de Processo, Edita
 segregação que o usuário pediu preservar se mantém. O papel próprio fica para quando houver
 designação institucional (§Out of Scope).
 
+**Confirmada pelo usuário em 15/12/2026**, depois da implementação: a curadoria fica no
+Administrador institucional.
+
 ### D-004 — A aplicação é o reaproveitamento com a versão fixada
 
 O núcleo da cópia — a partir da versão lida — é compartilhado entre o reaproveitamento e o modelo.
