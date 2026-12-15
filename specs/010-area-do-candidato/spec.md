@@ -506,7 +506,7 @@ remover o antigo e corrigir o nome.
 
 - **FR-062**: A restrição existente de uma inscrição por identidade, Edital e Perfil, em qualquer
   estado, DEVE permanecer intacta: é ela que sustenta a idempotência de abertura de rascunho.
-  > **Emendado pela `187` (FR-8908, 15/12/2026):** a restrição passa a valer entre as inscrições
+  > **Emendado pela `190` (FR-9208, 15/12/2026):** a restrição passa a valer entre as inscrições
   > não canceladas, e continua sustentando a idempotência de abertura: a cancelada não é reaberta.
 - **FR-063**: Uma inscrição enviada DEVE ter CPF normalizado não vazio e com onze dígitos,
   garantido por restrição de banco. A conferência dos dígitos verificadores **não** cabe numa
@@ -542,8 +542,8 @@ remover o antigo e corrigir o nome.
   guarda para provar que enviou a tempo.
 - **FR-075**: Esta feature NÃO PODE permitir editar inscrição enviada, substituir ou excluir
   documento enviado, nem cancelar inscrição.
-  > **Emendado pela `187` (FR-8900 a FR-8916, 15/12/2026):** o cancelamento pela titular passa a
-  > existir, e é da `187`: dentro do período, com consequências mostradas, código por e-mail e
+  > **Emendado pela `190` (FR-9200 a FR-9216, 15/12/2026):** o cancelamento pela titular passa a
+  > existir, e é da `190`: dentro do período, com consequências mostradas, código por e-mail e
   > declaração de ciência. Editar a enviada e substituir ou excluir documento continuam proibidos.
 
 ### Acompanhamento (US5)
@@ -576,7 +576,7 @@ remover o antigo e corrigir o nome.
   técnico no servidor.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
-  2026-11-26 e pela `187` em 2026-12-15, com vigência na implementação de cada uma — as redações
+  2026-11-26 e pela `190` em 2026-12-15, com vigência na implementação de cada uma — as redações
   anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
   **nove** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
@@ -591,7 +591,7 @@ remover o antigo e corrigir o nome.
   publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
   inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
   dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
-  institucional publicada; e o **aviso de cancelamento da inscrição** (`187`), endereçado a toda
+  institucional publicada; e o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
   credencial da conta da titular que cancelou. O canal passar a existir não torna comunicação
   transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
   disparado pela publicação, pela conferência ou pelo registro do desfecho sem decisão humana
@@ -599,10 +599,10 @@ remover o antigo e corrigir o nome.
 
   **A nona é recibo de um ato da própria pessoa**, como a primeira. O código que confirma o
   cancelamento é o desafio, e não uma situação nova: vai à credencial principal, com finalidade e
-  inscrição próprias (`187`, FR-8912). O aviso vai a **toda** credencial porque é o alarme de quem
+  inscrição próprias (`190`, FR-9212). O aviso vai a **toda** credencial porque é o alarme de quem
   não cancelou nada: uma conta tomada que cancela a inscrição de alguém precisa ser vista pela dona
-  em qualquer endereço que ela leia (`187`, FR-8917). Falha de entrega não desfaz o cancelamento. A
-  regra de conteúdo é da `187`.
+  em qualquer endereço que ela leia (`190`, FR-9217). Falha de entrega não desfaz o cancelamento. A
+  regra de conteúdo é da `190`.
 
   **A oitava não leva dado de candidato e não é intimação.** Ela informa apenas o Edital e que há
   trabalho na área autenticada, não contém CPF, nome, nascimento, e-mail, Perfil, protocolo,
@@ -976,8 +976,8 @@ Desta feature inteira, e sem exceção:
 
 - **Inscrição**: campos novos, regras documentais novas, alteração ou cancelamento de inscrição
   enviada, substituição de documento pelo candidato, lógica nova de protocolo.
-  > **Emendado pela `187` (FR-8900, 15/12/2026):** o cancelamento da inscrição enviada saiu do fora
-  > do escopo do sistema: é da `187`. Continua fora desta feature.
+  > **Emendado pela `190` (FR-9200, 15/12/2026):** o cancelamento da inscrição enviada saiu do fora
+  > do escopo do sistema: é da `190`. Continua fora desta feature.
 - **Avaliação**: comissão, banca, notas, documentos para avaliador, resultados, recursos,
   classificação — e a decisão sobre qual de duas inscrições coincidentes vale.
 - **Comunicação**: qualquer mensagem que não seja o desafio de acesso; comprovante por e-mail, aviso

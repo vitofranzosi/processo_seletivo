@@ -64,7 +64,7 @@ def test_o_perfil_e_um_icc_rgb_de_monitor():
 
 
 def test_sao_os_dez_tipos_da_fr_8150():
-    """Nove da `178` e o comprovante de cancelamento da `187` (FR-8919), que emendou a FR-8150."""
+    """Nove da `178` e o comprovante de cancelamento da `190` (FR-9219), que emendou a FR-8150."""
     assert len(EXEMPLARES) == 10
     assert len(POR_NOME) == 10
 

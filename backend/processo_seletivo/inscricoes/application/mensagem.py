@@ -129,7 +129,7 @@ def enviar_comprovante(*, para: str, dados: dict, inscricao_id=None) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# O aviso de cancelamento (187, FR-8917) — a nona situação da FR-084 da `010`.
+# O aviso de cancelamento (190, FR-9217) — a nona situação da FR-084 da `010`.
 
 MODELO_DO_CANCELAMENTO = "inscricoes/mensagem/cancelamento"
 
@@ -141,7 +141,7 @@ REVISAO_DA_FR_084_PELA_187 = "2026-12-15"
 def compor_aviso_de_cancelamento(dados):
     """O assunto, o texto e o HTML do aviso — sem enviar.
 
-    **Sem CPF, nome, documento e link que autentica** (FR-8917). Ele vai a toda credencial da conta,
+    **Sem CPF, nome, documento e link que autentica** (FR-9217). Ele vai a toda credencial da conta,
     e é justamente para quem não cancelou que ele existe: a dona de uma caixa que viu o aviso sem
     ter cancelado nada precisa saber o que aconteceu e onde reclamar — não receber dado pessoal.
     """
@@ -163,7 +163,7 @@ def compor_aviso_de_cancelamento(dados):
 
 
 def enviar_aviso_de_cancelamento(*, destinatarios, dados, inscricao_id=None) -> int:
-    """Um aviso por credencial da conta, e quantos o servidor aceitou (FR-8917, FR-8918).
+    """Um aviso por credencial da conta, e quantos o servidor aceitou (FR-9217, FR-9218).
 
     **Depois do commit, e a falha não desfaz nada**: o cancelamento é ato da titular, e um servidor
     de correio fora do ar não pode devolvê-lo. Cada falha é registrada pelo identificador da

@@ -46,7 +46,7 @@ urlpatterns = [
     # nada sobre a pessoa — nem CPF, nem nome (FR-073).
     path("inscricoes/<uuid:inscricao_id>/", views.inscricao, name="inscricao"),
     path("inscricoes/<uuid:inscricao_id>/revisao", views.revisao, name="revisao"),
-    # O cancelamento pela titular, dentro do período (187): as consequências, a confirmação com
+    # O cancelamento pela titular, dentro do período (190): as consequências, a confirmação com
     # o código, o resultado e o comprovante. Só o `POST` da confirmação produz efeito.
     path(
         "inscricoes/<uuid:inscricao_id>/cancelar",

@@ -1,4 +1,4 @@
-"""A inscrição enviada de Maria, pronta para cancelar, e o código que a titular recebe (187).
+"""A inscrição enviada de Maria, pronta para cancelar, e o código que a titular recebe (190).
 
 Compartilhado pelos testes do banco, do comando, dos efeitos e do portal: os quatro partem do mesmo
 estado — uma inscrição **enviada**, dentro do período —, e montá-lo de quatro jeitos faria cada
@@ -42,7 +42,7 @@ def preencher(inscricao, identidade=MARIA, documentos=None):
     return inscricao
 
 
-def enviar(inscricao, identidade=MARIA, chave="envio-187"):
+def enviar(inscricao, identidade=MARIA, chave="envio-190"):
     """Preenche e envia: a inscrição que o cancelamento pressupõe."""
     return enviar_inscricao(
         identidade=identidade,

@@ -149,7 +149,7 @@ def consulta_de_inscricoes(
     )
     recebidas = _pagina(filtrada.filter(status=Inscricao.Status.SUBMETIDA), pagina)
     rascunhos = _pagina(filtrada.filter(status=Inscricao.Status.RASCUNHO), pagina_rascunhos)
-    # **As canceladas pela titular, em seção própria** (187, FR-8924): nem recebidas, porque não
+    # **As canceladas pela titular, em seção própria** (190, FR-9224): nem recebidas, porque não
     # valem para a seleção, nem rascunho, porque foram enviadas e têm protocolo e comprovante.
     # A mais recente primeiro pelo **cancelamento**, e não pelo envio: é o fato desta seção, e a
     # ordem do envio misturava as horas da coluna "Situação".
@@ -347,7 +347,7 @@ def _linhas(edital, inscricoes, *, vigente=None, coincidentes=None):
         coincidentes = _cpfs_coincidentes(edital)
     # As listas exigidas das inscrições **enviadas** desta página, numa consulta só (044, FR-719,
     # R-006). O rascunho continua recalculando sobre a vigente: ele ainda não pediu nada a ninguém.
-    # A cancelada também foi enviada, e a lista dela é a gravada no envio (187).
+    # A cancelada também foi enviada, e a lista dela é a gravada no envio (190).
     enviadas = [inscricao for inscricao in inscricoes if inscricao.status in ENVIADAS]
     listas = listas_exigidas(enviadas, lambda inscricao: _conteudo_da_inscricao(inscricao, vigente))
     linhas = []
@@ -493,7 +493,7 @@ def inscricao_para_consulta(*, actor, inscricao_id):
     )
     return {
         "inscricao": inscricao,
-        # O ato da titular, quando houve (187, FR-8924): o dossiê diz quando e por quê, e continua
+        # O ato da titular, quando houve (190, FR-9224): o dossiê diz quando e por quê, e continua
         # mostrando o que foi enviado — os documentos ficam guardados.
         "cancelamento": (
             inscricao.cancelamento if inscricao.status == Inscricao.Status.CANCELADA else None

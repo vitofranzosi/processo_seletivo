@@ -517,7 +517,7 @@ class FatosDoEdital:
     _evento_vigente: dict | None = field(repr=False, default=None)
     _termino_original: datetime | None = field(repr=False, default=None)
     _no_periodo_acrescentado: int = field(repr=False, default=0)
-    #: As canceladas pela titular (187, FR-8925): fora das recebidas, e ditas à parte.
+    #: As canceladas pela titular (190, FR-9225): fora das recebidas, e ditas à parte.
     _canceladas: int = field(repr=False, default=0)
     _por_etapa: dict = field(repr=False, default_factory=dict)
     _prazos_em_curso: list = field(repr=False, default_factory=list)
@@ -1749,7 +1749,7 @@ def _frases(
     else:
         frases.append("Não recebeu inscrição enviada.")
     if canceladas:
-        # À parte, e nunca somadas às recebidas (187, FR-8925): foram enviadas e deixaram de valer
+        # À parte, e nunca somadas às recebidas (190, FR-9225): foram enviadas e deixaram de valer
         # por ato de quem as enviou.
         verbo = _plural(canceladas, "inscrição foi cancelada", "inscrições foram canceladas")
         frases.append(

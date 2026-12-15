@@ -15,8 +15,8 @@ from processo_seletivo.coincidencias.models import (
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures.candidato import MARIA, PERFIL_DOCENTE, registrar
 
-#: A outra pessoa com o CPF de Maria. Sem ela o caso teria uma identidade só — e desde a `187`
-#: (FR-8926) um caso assim é lido como dissolvido, que não pende nem recebe registro: os testes
+#: A outra pessoa com o CPF de Maria. Sem ela o caso teria uma identidade só — e desde a `190`
+#: (FR-9226) um caso assim é lido como dissolvido, que não pende nem recebe registro: os testes
 #: deixariam de exercitar o caso que dizem exercitar.
 OUTRA_IDENTIDADE = "cand:outra-pessoa-com-o-cpf"
 
@@ -36,7 +36,7 @@ def caso_com_solicitacao(
 
     O caso nasce como a detecção o abre: duas identidades com o mesmo CPF. A segunda envia um minuto
     depois e não tem solicitação — os testes falam da de Maria. `outra_identidade=None` monta o caso
-    com uma identidade só, que é o caso dissolvido (187).
+    com uma identidade só, que é o caso dissolvido (190).
     """
     registro = registrar(identidade)
     if registro.data_nascimento is None:

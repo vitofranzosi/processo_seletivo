@@ -68,7 +68,7 @@ O que falta é o que se vê quando algo dá errado, e o que a mensagem diz quand
 **O que o GPS não tem, e por isso não entra**: taxa de inscrição ou pagamento, cancelamento de
 inscrição pelo candidato, e outro caminho que leve uma inscrição a enviada além do envio pelo portal.
 
-> **Emendado pela `187` (FR-8900 e FR-8917, 15/12/2026):** o cancelamento pelo candidato passou a
+> **Emendado pela `190` (FR-9200 e FR-9217, 15/12/2026):** o cancelamento pelo candidato passou a
 > existir, e tem a sua própria mensagem — o aviso de cancelamento, a nona situação da FR-084 da
 > `010`. A confirmação do envio não muda, e não é reenviada de inscrição cancelada.
 As demais comunicações — avisos de resultado, chamada, pendência, agenda e convocação — têm cada uma a

@@ -15,7 +15,7 @@ inscrição depois do envio passa a ter, no sistema, uma regra que o texto não 
 os Editais em curso quando a feature entrar em produção.
 
 **Consequência técnica**: nada no contrato do Edital, no assistente de criação, na importação
-estruturada nem no PDF do Edital. A ajuda do portal explica a regra (FR-8930).
+estruturada nem no PDF do Edital. A ajuda do portal explica a regra (FR-9230).
 
 ### D-002 — Código por e-mail, além das duas confirmações
 
@@ -92,10 +92,10 @@ revalidação recusava.
 **O que ficou:** a ordem é a do envio, e o código entra por último.
 
 1. Reserva de idempotência, com a mesma chave em toda tentativa daquela inscrição. O duplo clique
-   espera a primeira transação e, se ela cancelou, recebe a mesma resposta (FR-8914, SC-3106).
+   espera a primeira transação e, se ela cancelou, recebe a mesma resposta (FR-9214, SC-3166).
 2. As travas do envio — Processo, par identidade–Edital, Edital — e a inscrição `FOR UPDATE`
-   (FR-8915).
-3. A admissão de novo, sob trava: prazo, estado, atos que fecham o universo (FR-8900 a FR-8902).
+   (FR-9215).
+3. A admissão de novo, sob trava: prazo, estado, atos que fecham o universo (FR-9200 a FR-9202).
 4. Ciência e código vazio, que **não gastam tentativa**.
 5. `desafio.validar`, filtrado pela inscrição. Código recusado **não levanta exceção**: o comando
    devolve `Desfecho(recusa=...)` e a transação confirma, para que a tentativa conte. A reserva de
@@ -118,7 +118,7 @@ que o código de uma inscrição não vale para outra.
 
 ### D-014 — O ato que fecha o universo é verificado na transação
 
-A trava defensiva da FR-8902 consulta as tabelas dos atos que fecham o universo: a relação congelada
+A trava defensiva da FR-9202 consulta as tabelas dos atos que fecham o universo: a relação congelada
 do sorteio, a publicação das inscrições, a atribuição a avaliador e a avaliação. A janela normal já
 exclui todas (elas recusam com o período aberto); a consulta só pesa quando uma Retificação reabriu o
 período.

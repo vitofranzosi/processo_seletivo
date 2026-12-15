@@ -45,7 +45,7 @@ MODELO_DO_CODIGO = "identidade/mensagem/codigo"
 # O risco é o oposto do de entrar, e o texto precisa dizer isso (FR-082a).
 MODELO_DO_VINCULO = "identidade/mensagem/vinculo"
 MODELO_DA_MUDANCA = "identidade/mensagem/mudanca"
-# Cancelar uma inscrição (187): o risco é perder a inscrição, sem volta, e o texto diz isso.
+# Cancelar uma inscrição (190): o risco é perder a inscrição, sem volta, e o texto diz isso.
 MODELO_DO_CANCELAMENTO = "identidade/mensagem/cancelamento"
 
 #: O modelo de cada finalidade; a que não está aqui usa o do código de acesso.

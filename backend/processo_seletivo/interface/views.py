@@ -6288,7 +6288,7 @@ def inscricoes_recebidas(request, edital_id):
                 # Sem o Perfil, para que o cartão possa trocá-lo sem descartar o resto.
                 "filtro_sem_perfil": _querystring(busca=busca, modalidade=modalidade),
                 # A posição das outras seções, para que paginar uma não devolva as outras ao
-                # começo. Três desde a 187, com as canceladas pela titular.
+                # começo. Três desde a 190, com as canceladas pela titular.
                 "pagina_da_irma": _querystring(
                     pagina=contexto["pagina_recebidas"].number,
                     canceladas=contexto["pagina_canceladas"].number,

@@ -199,7 +199,7 @@ def _contexto(
         ],
         "estado": estado,
         "em_revisao": estado == EstadoDoCaso.EM_REVISAO,
-        # Dissolvido (187, FR-8926): o que foi registrado continua à vista, e nada novo se oferece.
+        # Dissolvido (190, FR-9226): o que foi registrado continua à vista, e nada novo se oferece.
         "dissolvido": estado == EstadoDoCaso.DISSOLVIDO,
         "canceladas_do_caso": _canceladas_do_caso(caso)
         if estado == EstadoDoCaso.DISSOLVIDO

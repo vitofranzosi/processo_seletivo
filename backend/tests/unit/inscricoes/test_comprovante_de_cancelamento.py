@@ -1,4 +1,4 @@
-"""O comprovante de cancelamento da inscrição (187, FR-8919, SC-3105).
+"""O comprovante de cancelamento da inscrição (190, FR-9219, SC-3165).
 
 Sem banco: o documento é composto dos fatos que o portal lê do ato, e é aqui que se prova o que
 vale para todo comprovante do sistema — sempre PDF/A, os mesmos bytes para os mesmos fatos, e um

@@ -131,7 +131,7 @@ def prazo_do_caso(caso, *, estado=None):
     """Próximo prazo operacional: evidência durante a instrução, revisão depois da decisão."""
     estado = estado or estado_do_caso(caso)
     if estado == EstadoDoCaso.DISSOLVIDO:
-        # O dissolvido não espera nada de ninguém (187): o prazo da solicitação já não cobra.
+        # O dissolvido não espera nada de ninguém (190): o prazo da solicitação já não cobra.
         return None
     if estado in {EstadoDoCaso.DECIDIDO, EstadoDoCaso.EM_REVISAO}:
         return _fim_da_revisao(caso, _decisao_vigente(caso))
@@ -252,7 +252,7 @@ def quantidade_aberta(*, ator, edital, agora=None):
 def casos_na_fila(*, ator, edital, agora=None):
     """`(em aberto, todos)` que o ator alcança, para o caminho do Edital até a fila.
 
-    Os dois números, e não só o primeiro: o caso definitivo ou dissolvido (187) não é trabalho, mas
+    Os dois números, e não só o primeiro: o caso definitivo ou dissolvido (190) não é trabalho, mas
     continua sendo consulta, e sem o total o caminho até ele sumia junto com a pendência.
     """
     casos = _carregar(CasoDeCpfCoincidente.objects.filter(edital=edital).order_by("id"))

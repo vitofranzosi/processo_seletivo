@@ -226,7 +226,7 @@ def solicitar(
     mandava a pessoa clicar de novo num botão que continuaria recusando por uma hora.
 
     `alvo` é o objeto do ato que o código autoriza, quando a finalidade tem um — a inscrição do
-    código de cancelamento (187, D-013). O código só valida para o mesmo alvo.
+    código de cancelamento (190, D-013). O código só valida para o mesmo alvo.
     """
     agora = timezone.now()
     origem_hash = _resumir_origem(origem)
@@ -272,8 +272,8 @@ def validar(
     Código errado, expirado, já usado e acima do teto respondem igual (FR-031). Distingui-los
     diria a quem está tentando o que ainda vale a pena tentar.
 
-    O alvo entra no filtro (187, D-013): o código de cancelar uma inscrição não cancela outra. Sem
-    alvo, só vale desafio sem alvo — que é o caso de toda finalidade anterior à `187`.
+    O alvo entra no filtro (190, D-013): o código de cancelar uma inscrição não cancela outra. Sem
+    alvo, só vale desafio sem alvo — que é o caso de toda finalidade anterior à `190`.
     """
     agora = timezone.now()
     desafio = (

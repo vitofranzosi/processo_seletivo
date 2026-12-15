@@ -67,7 +67,7 @@ def _formatar(digest: str) -> str:
 
 
 def codigo_de_verificacao_do_cancelamento(inscricao, cancelamento) -> str:
-    """O código do comprovante de cancelamento (187, FR-8919), no mesmo formato e com a mesma chave.
+    """O código do comprovante de cancelamento (190, FR-9219), no mesmo formato e com a mesma chave.
 
     O material começa por `cancelamento` e leva o instante do ato: o mesmo protocolo nunca produz,
     para os dois comprovantes, o mesmo código — quem confere sabe qual papel tem em mãos.

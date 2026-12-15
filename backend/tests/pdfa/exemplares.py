@@ -78,7 +78,7 @@ def comprovante():
 
 
 def cancelamento():
-    """O comprovante de cancelamento da inscrição (187, FR-8919): sempre PDF/A, como o do envio."""
+    """O comprovante de cancelamento da inscrição (190, FR-9219): sempre PDF/A, como o do envio."""
     from processo_seletivo.inscricoes.infrastructure.comprovante_pdf import (
         render_comprovante_de_cancelamento_pdf,
     )

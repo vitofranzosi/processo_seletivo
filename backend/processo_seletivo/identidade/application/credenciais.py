@@ -52,7 +52,7 @@ def cpf_congelado(identidade: CandidateIdentity) -> bool:
     Corrigi-lo passa a ser ato institucional, fora desta feature — e não porque o dado virou
     sagrado, mas porque ele já constou de um comprovante que alguém tem em mãos.
 
-    **A cancelada também congela** (187, FR-8910): cancelar não recolhe o comprovante que a pessoa
+    **A cancelada também congela** (190, FR-9210): cancelar não recolhe o comprovante que a pessoa
     baixou, e o CPF continua impresso nele.
     """
     return Inscricao.objects.filter(

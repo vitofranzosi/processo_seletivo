@@ -293,11 +293,11 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   concorrentes, com um caso por CPF normalizado e Edital e todas as inscrições comprometidas.
 - **FR-8415**: Nova Inscrição, evidência, manifestação ou decisão que altere o caso DEVE invalidar
   prévia ainda não confirmada de publicação ou operação consumidora.
-  > **Emendado pela `187` (FR-8926, 15/12/2026):** o **cancelamento** de inscrição do caso pela
+  > **Emendado pela `190` (FR-9226, 15/12/2026):** o **cancelamento** de inscrição do caso pela
   > titular também altera o caso: a revisão sobe, e a prévia ainda não confirmada deixa de valer.
 - **FR-8416**: O caso DEVE ter ciclo de vida explícito, distinguindo detecção, evidência, análise,
   manifestação, decisão, revisão e definitividade sem apagar a história.
-  > **Emendado pela `187` (FR-8926, 15/12/2026):** o ciclo ganha o estado derivado
+  > **Emendado pela `190` (FR-9226, 15/12/2026):** o ciclo ganha o estado derivado
   > **dissolvido**: o caso cujo universo vigente ficou com menos de duas identidades de acesso, por
   > cancelamento. Não é gravado, não gera pendência e não apaga a história do caso.
 

@@ -1,6 +1,6 @@
-"""O comando que cancela a inscrição: quem, quando, com o quê, e uma vez só (187).
+"""O comando que cancela a inscrição: quem, quando, com o quê, e uma vez só (190).
 
-As três barreiras são do servidor (FR-8911 a FR-8913): a tela não decide nada que o comando não
+As três barreiras são do servidor (FR-9211 a FR-9213): a tela não decide nada que o comando não
 confira de novo, sob trava. Estes casos chamam o comando diretamente, sem portal, e por isso provam
 a regra para qualquer caminho que um dia chegue a ele.
 """
@@ -35,13 +35,13 @@ def _estado(inscricao):
 
 
 # ---------------------------------------------------------------------------
-# Quem e o quê (FR-8903, FR-8929)
+# Quem e o quê (FR-9203, FR-9229)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.django_db
 def test_so_a_titular_cancela_e_os_outros_leem_inexistente(enviada):
-    """De outra pessoa, a mesma resposta de inscrição inexistente (FR-8903; 010, FR-071)."""
+    """De outra pessoa, a mesma resposta de inscrição inexistente (FR-9203; 010, FR-071)."""
     with pytest.raises(DomainError) as recusa:
         cancelar(enviada, identidade=JOAO, codigo="123456")
 
@@ -59,7 +59,7 @@ def test_rascunho_nao_se_cancela(inscricao_de_maria):
 
 @pytest.mark.django_db
 def test_a_cancelada_devolve_a_confirmacao_registrada_sem_ato_novo(enviada):
-    """O segundo pedido, com outra chave, não cria ato nem evento (FR-8929)."""
+    """O segundo pedido, com outra chave, não cria ato nem evento (FR-9229)."""
     primeiro = cancelar(enviada, chave="primeira")
     segundo = cancelar(enviada, chave="segunda", codigo="000000")
 
@@ -81,14 +81,14 @@ def test_motivo_fora_da_lista_e_recusado(enviada):
 
 @pytest.mark.django_db
 def test_sem_motivo_fica_o_nao_informado(enviada):
-    """O motivo é opcional (FR-8916): nada escolhido é "Prefiro não informar", e não vazio."""
+    """O motivo é opcional (FR-9216): nada escolhido é "Prefiro não informar", e não vazio."""
     cancelar(enviada)
 
     assert CancelamentoDaInscricao.objects.get(inscricao=enviada).motivo == "NAO_INFORMADO"
 
 
 # ---------------------------------------------------------------------------
-# Quando (FR-8900 a FR-8902)
+# Quando (FR-9200 a FR-9202)
 # ---------------------------------------------------------------------------
 
 
@@ -118,7 +118,7 @@ def test_fora_do_prazo_nem_o_codigo_sai(enviada, monkeypatch, mailoutbox):
 
 @pytest.mark.django_db
 def test_depois_de_ato_que_fecha_o_universo_e_recusado(enviada, monkeypatch):
-    """A Retificação que reabre o período não reabre o cancelamento (FR-8902)."""
+    """A Retificação que reabre o período não reabre o cancelamento (FR-9202)."""
     monkeypatch.setattr(cancelamento, "alcancada_por_ato_posterior", lambda inscricao: True)
 
     with pytest.raises(DomainError) as recusa:
@@ -135,7 +135,7 @@ def test_a_inscricao_recem_enviada_nao_consta_de_ato_algum(enviada):
 
 
 # ---------------------------------------------------------------------------
-# Com o quê: código, ciência (FR-8912, FR-8913, SC-3102)
+# Com o quê: código, ciência (FR-9212, FR-9213, SC-3162)
 # ---------------------------------------------------------------------------
 
 
@@ -182,7 +182,7 @@ def test_o_codigo_de_uma_inscricao_nao_cancela_outra(enviada, selecao):
     """O código é da inscrição-alvo (D-013): pedir para A e usar em B não vale."""
     outra = enviar(
         abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_TECNICO),
-        chave="envio-187-tecnico",
+        chave="envio-190-tecnico",
     )
     codigo_de_a = codigo_para(enviada)
 
@@ -215,7 +215,7 @@ def test_o_codigo_vai_para_a_credencial_principal(enviada, mailoutbox):
 
 
 # ---------------------------------------------------------------------------
-# O ato (FR-8905, FR-8907, FR-8910)
+# O ato (FR-9205, FR-9207, FR-9210)
 # ---------------------------------------------------------------------------
 
 
@@ -229,16 +229,16 @@ def test_o_ato_a_trilha_e_o_cpf_congelado(enviada):
     ato = CancelamentoDaInscricao.objects.get(inscricao=enviada)
     assert ato.cancelada_em >= antes
     evento = RegistroAuditoria.objects.get(aggregate_id=enviada.pk, operation="CANCELAR")
-    # Edital, versão, Perfil e motivo — sem CPF e sem nome (FR-8907).
+    # Edital, versão, Perfil e motivo — sem CPF e sem nome (FR-9207).
     assert "DESISTENCIA" in evento.reason
     assert MARIA.nome not in evento.reason
     assert "".join(c for c in MARIA.cpf if c.isdigit()) not in evento.reason
-    # O comprovante do envio continua em mãos, e o CPF continua impresso nele (FR-8910).
+    # O comprovante do envio continua em mãos, e o CPF continua impresso nele (FR-9210).
     assert cpf_congelado(registrar(MARIA))
 
 
 # ---------------------------------------------------------------------------
-# Uma vez só (FR-8914, SC-3106)
+# Uma vez só (FR-9214, SC-3166)
 # ---------------------------------------------------------------------------
 
 
@@ -258,7 +258,7 @@ def test_a_mesma_chave_repetida_nao_cria_outro_ato(enviada):
 def test_duas_confirmacoes_simultaneas_produzem_um_ato(
     raiz_de_arquivos, api_client, manager_headers, process_payload, candidatos_registrados
 ):
-    """O duplo clique de verdade: duas conexões, a mesma chave, o mesmo código (SC-3106)."""
+    """O duplo clique de verdade: duas conexões, a mesma chave, o mesmo código (SC-3166)."""
     from datetime import timedelta
 
     from tests.fixtures.selecao import publicar_selecao, rascunho_aberto_com_documentos

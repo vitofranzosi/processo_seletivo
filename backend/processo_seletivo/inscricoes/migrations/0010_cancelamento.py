@@ -1,4 +1,4 @@
-"""O cancelamento da inscrição pela titular (187, FR-8904 a FR-8908).
+"""O cancelamento da inscrição pela titular (190, FR-9204 a FR-9208).
 
 Três mudanças de esquema e três de gatilho, e cada uma fecha uma porta que a anterior abriria.
 
@@ -19,7 +19,7 @@ coluna nasceu. Aqui a comparação é **da linha inteira** contra a cópia esper
 acrescentada depois já nasce protegida, sem lembrar deste arquivo.
 
 **O gatilho dos documentos** passa a recusar também na Inscrição-mãe cancelada: os documentos ficam
-como foram enviados (FR-8906).
+como foram enviados (FR-9206).
 
 **Nada aqui importa `processo_seletivo`**: os estados vão copiados (ver `requerimentos/0002`).
 """

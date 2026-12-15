@@ -1,11 +1,11 @@
-"""O cancelamento da inscrição pela titular, dentro do período de inscrições (187).
+"""O cancelamento da inscrição pela titular, dentro do período de inscrições (190).
 
 **O que é cancelar aqui.** A titular desiste de uma inscrição enviada enquanto o Edital ainda recebe
 inscrições — porque errou o Perfil, a modalidade, ou desistiu. A inscrição continua existindo, com
-protocolo, comprovante e documentos; deixa de valer (FR-8904). O remédio para quem se arrependeu é
-nova inscrição dentro do prazo, e não desfazer (FR-8904).
+protocolo, comprovante e documentos; deixa de valer (FR-9204). O remédio para quem se arrependeu é
+nova inscrição dentro do prazo, e não desfazer (FR-9204).
 
-**Três barreiras antes do efeito, e todas do servidor** (FR-8911 a FR-8913). A tela de consequências
+**Três barreiras antes do efeito, e todas do servidor** (FR-9211 a FR-9213). A tela de consequências
 não altera nada; o código vem de um desafio de finalidade própria, vinculado a esta inscrição e
 enviado à credencial principal; e a confirmação exige o código, a declaração de ciência e o botão.
 A sessão sozinha nunca basta (D-002): uma sessão esquecida aberta num computador compartilhado não
@@ -19,7 +19,7 @@ recusas que não gastam tentativa (fora do prazo, sem a declaração) vêm antes
 
 **A reserva de idempotência vem primeiro**, e é ela que serializa o duplo clique: a segunda
 requisição espera a primeira terminar e devolve o mesmo resultado, em vez de ler "código já usado"
-de um cancelamento que deu certo (FR-8914).
+de um cancelamento que deu certo (FR-9214).
 """
 
 from dataclasses import dataclass
@@ -58,7 +58,7 @@ SEM_CODIGO = "sem_codigo"
 SEM_CIENCIA = "sem_ciencia"
 CODIGO_RECUSADO = "codigo_recusado"
 
-#: Os atos que fecham o universo de inscritos e apontam para a inscrição (FR-8902, D-014). Pela
+#: Os atos que fecham o universo de inscritos e apontam para a inscrição (FR-9202, D-014). Pela
 #: relação reversa, para não importar seis apps: o nome é o `related_name` de cada chave.
 ATOS_QUE_FECHAM_O_UNIVERSO = (
     "participacoes_em_sorteio",
@@ -95,7 +95,7 @@ class Desfecho:
 
 
 def alcancada_por_ato_posterior(inscricao) -> bool:
-    """A inscrição já consta de ato que fecha o universo de inscritos (FR-8902).
+    """A inscrição já consta de ato que fecha o universo de inscritos (FR-9202).
 
     No período normal, nenhum desses atos existe — todos recusam com as inscrições abertas. Só uma
     Retificação que reabra o período depois deles torna isto verdadeiro, e cancelar ali deixaria
@@ -105,10 +105,10 @@ def alcancada_por_ato_posterior(inscricao) -> bool:
 
 
 def admissao(inscricao, *, agora, conteudo=None) -> Admissao:
-    """A pergunta inteira, para a tela e para o comando — a mesma regra nos dois (FR-8900).
+    """A pergunta inteira, para a tela e para o comando — a mesma regra nos dois (FR-9200).
 
     A tela pergunta para decidir se oferece o caminho; o comando pergunta de novo sob trava, porque
-    entre uma e outra pode ter acabado o prazo (FR-8901).
+    entre uma e outra pode ter acabado o prazo (FR-9201).
     """
     if conteudo is None:
         conteudo = _versao_vigente(inscricao.edital_id).content
@@ -125,7 +125,7 @@ def admissao(inscricao, *, agora, conteudo=None) -> Admissao:
 
 
 def recusar(admitida: Admissao):
-    """A recusa legível do que `admissao` negou — com o prazo, quando é o prazo (UX-1102)."""
+    """A recusa legível do que `admissao` negou — com o prazo, quando é o prazo (UX-1152)."""
     if admitida.motivo == FORA_DO_PRAZO:
         quando = (
             f" O prazo terminou em {timezone.localtime(admitida.fim):%d/%m/%Y às %Hh%M}."
@@ -158,7 +158,7 @@ def pedir_codigo(*, registro, inscricao, origem="") -> desafio.Recibo:
 
     A admissão é conferida antes: não se manda código para cancelar o que não pode ser cancelado.
     Os limites são os do desafio de acesso — espera entre envios, teto por endereço e por origem —,
-    e o recibo diz qual vale quando nenhum código saiu (FR-8912).
+    e o recibo diz qual vale quando nenhum código saiu (FR-9212).
     """
     from processo_seletivo.identidade.application.mensagem import enviar_codigo
 
@@ -179,7 +179,7 @@ def pedir_codigo(*, registro, inscricao, origem="") -> desafio.Recibo:
 
 
 def _travada(inscricao):
-    """A Inscrição relida sob trava exclusiva, como o envio faz com o rascunho (FR-8915)."""
+    """A Inscrição relida sob trava exclusiva, como o envio faz com o rascunho (FR-9215)."""
     return (
         Inscricao.objects.select_for_update(of=("self",))
         .select_related("edital")
@@ -204,7 +204,7 @@ def cancelar(
     `identidade` é o contrato da sessão (o `subject` decide a titularidade); `registro`, a
     identidade persistida, de onde sai a credencial principal que recebeu o código. `ao_concluir`
     recebe a inscrição cancelada **depois do commit** — é onde o portal põe o aviso por e-mail, que
-    não pode desfazer o ato se falhar (FR-8918).
+    não pode desfazer o ato se falhar (FR-9218).
     """
     if inscricao.identity_subject != identidade.subject:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
@@ -221,7 +221,7 @@ def cancelar(
         )
         if idem.result_id:
             return Desfecho(Inscricao.objects.select_related("edital").get(pk=idem.result_id))
-        # As travas do envio, na mesma ordem (FR-8915): o Processo compartilhado, o par
+        # As travas do envio, na mesma ordem (FR-9215): o Processo compartilhado, o par
         # candidato–Edital, que serializa com o envio de outra inscrição no limite do teto, e o
         # Edital, que impede uma Retificação de mudar a versão entre a leitura e o ato.
         _travar_o_processo(inscricao)
@@ -231,7 +231,7 @@ def cancelar(
         travada = _travada(inscricao)
         if travada.status == Inscricao.Status.CANCELADA:
             # Outra requisição, com outra chave, chegou antes: o que a titular queria já aconteceu,
-            # e a resposta é a confirmação registrada (FR-8929), sem ato novo.
+            # e a resposta é a confirmação registrada (FR-9229), sem ato novo.
             return Desfecho(travada)
         admitida = admissao(travada, agora=agora, conteudo=versao.content)
         if not admitida.admitido:
@@ -281,13 +281,13 @@ def cancelar(
             correlation_id=correlation_id,
             idempotency_key=idempotency_key,
             previous_state=Inscricao.Status.SUBMETIDA,
-            # Edital, versão, Perfil e motivo; sem CPF e sem nome (FR-8907; 010, FR-078).
+            # Edital, versão, Perfil e motivo; sem CPF e sem nome (FR-9207; 010, FR-078).
             reason=(
                 f"edital {travada.edital_id} versao {versao.pk} perfil {travada.profile_id} "
                 f"motivo {motivo}"
             ),
         )
-        # O caso de CPF coincidente que a inscrição integrava muda de universo (FR-8926).
+        # O caso de CPF coincidente que a inscrição integrava muda de universo (FR-9226).
         from processo_seletivo.coincidencias.application.casos import atualizar_apos_cancelamento
 
         atualizar_apos_cancelamento(inscricao=travada, agora=agora)

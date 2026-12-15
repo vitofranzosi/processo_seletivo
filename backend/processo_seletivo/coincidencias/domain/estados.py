@@ -13,7 +13,7 @@ class EstadoDoCaso(StrEnum):
     EM_REVISAO = "EM_REVISAO"
     DEFINITIVO = "DEFINITIVO"
     # Uma das identidades cancelou a inscrição dentro do prazo, e o universo vigente ficou com uma
-    # só (187, FR-8926). Não há coincidência a decidir, e o caso não é trabalho de ninguém.
+    # só (190, FR-9226). Não há coincidência a decidir, e o caso não é trabalho de ninguém.
     DISSOLVIDO = "DISSOLVIDO"
 
     @property
@@ -49,7 +49,7 @@ class SinaisDoCaso:
     decisao_cobre_universo: bool = True
     tem_revisao_pendente: bool = False
     revisao_encerrada: bool = False
-    # Menos de duas identidades no universo vigente (187, FR-8926): vence todos os outros sinais,
+    # Menos de duas identidades no universo vigente (190, FR-9226): vence todos os outros sinais,
     # porque não há mais coincidência sobre a qual evidência, decisão ou revisão falariam.
     dissolvido: bool = False
 

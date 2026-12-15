@@ -158,7 +158,7 @@ class PulsoDoEdital:
     ausencia: str = ""
     serie: tuple[PontoDaSerie, ...] = ()
     proximos_marcos: tuple[Marco, ...] = ()
-    #: As canceladas pela titular (187, FR-8924): nem recebidas, nem em preenchimento.
+    #: As canceladas pela titular (190, FR-9224): nem recebidas, nem em preenchimento.
     canceladas: int = 0
 
     @property

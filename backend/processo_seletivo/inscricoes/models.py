@@ -1,7 +1,7 @@
 """Inscrição: o vínculo entre uma identidade e um Perfil de um Edital.
 
-Dois estados até a `187` (FR-027 da `009`), e três desde ela: a titular pode cancelar a enviada
-enquanto o período estiver aberto (FR-8904). O terceiro estado não é flag ao lado do status porque
+Dois estados até a `190` (FR-027 da `009`), e três desde ela: a titular pode cancelar a enviada
+enquanto o período estiver aberto (FR-9204). O terceiro estado não é flag ao lado do status porque
 os ~31 leitores que filtram `SUBMETIDA` — a porta de participação da `182` entre eles — passam a
 deixar a cancelada de fora sem mudar uma linha (D-009). `status` e `revision` existem porque a
 auditoria e o controle de concorrência do projeto os leem do agregado.
@@ -26,7 +26,7 @@ class Inscricao(models.Model):
     class Status(models.TextChoices):
         RASCUNHO = "RASCUNHO"
         SUBMETIDA = "SUBMETIDA"
-        # Terminal, e só a partir de `SUBMETIDA`, por ato da titular (187, FR-8904). O gatilho da
+        # Terminal, e só a partir de `SUBMETIDA`, por ato da titular (190, FR-9204). O gatilho da
         # `0010` admite a transição em forma exata e nada depois dela.
         CANCELADA = "CANCELADA"
 
@@ -86,9 +86,9 @@ class Inscricao(models.Model):
 
     class Meta:
         constraints = [
-            # Em todo estado **salvo a cancelada** (FR-028; 187, FR-8908). Rascunho duplicado e
+            # Em todo estado **salvo a cancelada** (FR-028; 190, FR-9208). Rascunho duplicado e
             # envio duplicado continuam a mesma violação, e uma restrição só responde pelas duas.
-            # A cancelada sai da conta porque refazer no mesmo Perfil é o motivo da `187`: sem
+            # A cancelada sai da conta porque refazer no mesmo Perfil é o motivo da `190`: sem
             # isso, quem errou a modalidade cancelaria e não poderia se inscrever de novo.
             models.UniqueConstraint(
                 fields=["identity_subject", "edital", "profile_id"],
@@ -102,7 +102,7 @@ class Inscricao(models.Model):
             ),
             # O que "submetida" significa, dito no banco: sem instante, protocolo, versão aceita e
             # aceite das declarações, o estado não é alcançável. A cancelada foi enviada antes, e
-            # guarda tudo isso (187, FR-8906).
+            # guarda tudo isso (190, FR-9206).
             models.CheckConstraint(
                 condition=Q(status="RASCUNHO")
                 | (
@@ -159,13 +159,13 @@ class Inscricao(models.Model):
 
 
 #: Os estados de quem já enviou: a enviada e a cancelada. É o que o gatilho protege e o que congela
-#: o CPF do cadastro (187, FR-8906, FR-8910). **Não** é o universo de quem participa — esse é só
-#: `SUBMETIDA` (FR-8923).
+#: o CPF do cadastro (190, FR-9206, FR-9210). **Não** é o universo de quem participa — esse é só
+#: `SUBMETIDA` (FR-9223).
 ENVIADAS = (Inscricao.Status.SUBMETIDA, Inscricao.Status.CANCELADA)
 
 
 class CancelamentoDaInscricao(models.Model):
-    """O ato da titular que cancela a inscrição enviada (187, FR-8905).
+    """O ato da titular que cancela a inscrição enviada (190, FR-9205).
 
     **Ato, e não coluna.** A Constituição exige que cancelamento preserve responsável, data e hora e
     motivo, e que não seja exclusão. O estado `CANCELADA` diz *que* foi cancelada; esta linha diz
@@ -459,6 +459,6 @@ class DocumentoSubmetido(models.Model):
         estado = (
             Inscricao.objects.filter(pk=self.inscricao_id).values_list("status", flat=True).first()
         )
-        # A cancelada também: os documentos ficam como foram enviados (187, FR-8906).
+        # A cancelada também: os documentos ficam como foram enviados (190, FR-9206).
         if estado in ENVIADAS:
             raise TypeError(f"Documento de inscrição enviada não é {verbo}.")

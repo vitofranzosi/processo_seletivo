@@ -1,9 +1,9 @@
-"""O cancelamento pelo portal: consequências, código, confirmação e o que fica depois (187).
+"""O cancelamento pelo portal: consequências, código, confirmação e o que fica depois (190).
 
 O caminho inteiro, pela sessão da titular: a conferência oferece "Cancelar esta inscrição"; as
 consequências não alteram nada; o código vai para o e-mail principal; a confirmação exige código,
 declaração e o botão; o resultado mostra os dois comprovantes; e o aviso vai a toda credencial
-(FR-8911 a FR-8920, FR-8928).
+(FR-9211 a FR-9220, FR-9228).
 """
 
 import re
@@ -49,7 +49,7 @@ def _estado(inscricao):
 
 
 # ---------------------------------------------------------------------------
-# A oferta e as consequências (FR-8911, FR-8928, FR-8930, UX-1100)
+# A oferta e as consequências (FR-9211, FR-9228, FR-9230, UX-1150)
 # ---------------------------------------------------------------------------
 
 
@@ -58,7 +58,7 @@ def test_a_conferencia_oferece_cancelar_e_explica_a_regra(sessao, enviada):
 
     assert "Cancelar esta inscrição" in corpo
     assert _url("cancelar-inscricao", enviada) in corpo
-    # A regra, onde a pessoa decide (FR-8930): quem, até quando, o que acontece, e depois.
+    # A regra, onde a pessoa decide (FR-9230): quem, até quando, o que acontece, e depois.
     assert "Só você pode cancelar esta inscrição" in corpo
     assert "não pode ser desfeito" in corpo
     assert "faça uma nova inscrição" in corpo
@@ -81,7 +81,7 @@ def test_as_consequencias_nao_alteram_nada(sessao, enviada, mailoutbox):
     assert "deixa de valer" in corpo
     assert "não passam" in corpo
     assert "O cancelamento não pode ser desfeito." in corpo
-    # Voltar é a ação principal; continuar é a secundária (UX-1100).
+    # Voltar é a ação principal; continuar é a secundária (UX-1150).
     assert re.search(r'class="principal"[^>]*>Voltar sem cancelar', corpo)
     assert "Continuar para confirmar" in corpo
     assert _estado(enviada) == Inscricao.Status.SUBMETIDA
@@ -89,7 +89,7 @@ def test_as_consequencias_nao_alteram_nada(sessao, enviada, mailoutbox):
 
 
 def test_outra_pessoa_le_inexistente(client, enviada):
-    """De outra pessoa, a mesma resposta de inscrição inexistente (FR-8903)."""
+    """De outra pessoa, a mesma resposta de inscrição inexistente (FR-9203)."""
     identificar(client, JOAO)
 
     assert client.get(_url("cancelar-inscricao", enviada)).status_code == 404
@@ -107,7 +107,7 @@ def test_fora_do_prazo_as_consequencias_recusam_com_o_prazo(sessao, enviada, mon
 
 
 # ---------------------------------------------------------------------------
-# A confirmação (FR-8912, FR-8913, UX-1101, UX-1102)
+# A confirmação (FR-9212, FR-9213, UX-1151, UX-1152)
 # ---------------------------------------------------------------------------
 
 
@@ -144,7 +144,7 @@ def test_com_codigo_errado_nada_e_cancelado(sessao, enviada, mailoutbox):
 
 
 # ---------------------------------------------------------------------------
-# O caminho inteiro, e o que fica (FR-8917 a FR-8920, FR-8928)
+# O caminho inteiro, e o que fica (FR-9217 a FR-9220, FR-9228)
 # ---------------------------------------------------------------------------
 
 
@@ -154,7 +154,7 @@ def test_o_caminho_inteiro(sessao, enviada, mailoutbox, django_capture_on_commit
     codigo = _pedir_codigo(sessao, enviada, mailoutbox)
     antes = len(mailoutbox)
 
-    # O aviso sai depois do commit (FR-8918): aqui, o commit é o fim do bloco.
+    # O aviso sai depois do commit (FR-9218): aqui, o commit é o fim do bloco.
     with django_capture_on_commit_callbacks(execute=True):
         resposta = sessao.post(
             _url("confirmar-cancelamento", enviada), {"codigo": codigo, "ciente": "sim"}
@@ -164,21 +164,21 @@ def test_o_caminho_inteiro(sessao, enviada, mailoutbox, django_capture_on_commit
     assert resposta["Location"] == _url("inscricao-cancelada", enviada)
     assert _estado(enviada) == Inscricao.Status.CANCELADA
 
-    # O aviso a toda credencial da conta (FR-8917): é o alarme de quem não cancelou nada.
+    # O aviso a toda credencial da conta (FR-9217): é o alarme de quem não cancelou nada.
     avisos = mailoutbox[antes:]
     destinatarios = sorted(endereco for mensagem in avisos for endereco in mensagem.to)
     assert destinatarios == sorted([MARIA.email, "maria.trabalho@exemplo.test"])
     assert all("cancelada" in mensagem.subject.lower() for mensagem in avisos)
     assert enviada.protocolo in avisos[0].body
 
-    # O resultado: quando, os dois comprovantes e o caminho para nova inscrição (FR-8920).
+    # O resultado: quando, os dois comprovantes e o caminho para nova inscrição (FR-9220).
     corpo = sessao.get(_url("inscricao-cancelada", enviada)).content.decode()
     assert "Inscrição cancelada" in corpo
     assert _url("comprovante-de-cancelamento", enviada) in corpo
     assert _url("comprovante", enviada) in corpo
     assert "Fazer nova inscrição" in corpo
 
-    # O comprovante de cancelamento, em PDF (FR-8919).
+    # O comprovante de cancelamento, em PDF (FR-9219).
     pdf = sessao.get(_url("comprovante-de-cancelamento", enviada))
     assert pdf.status_code == 200
     assert pdf["Content-Type"] == "application/pdf"

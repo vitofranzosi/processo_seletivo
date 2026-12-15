@@ -200,7 +200,7 @@ em silêncio (Rec. 13 da Orientação Técnica nº 4).
   resultado divulgado; a publicação das inscrições; a publicação dos convocados; a agenda publicada; o
   comprovante das inscrições a que a FR-8163 atribui o escritor novo; o relatório do Edital; o relatório
   consolidado de gestão.
-  > **Emendado pela `187` (FR-8919, 15/12/2026):** o **comprovante de cancelamento da
+  > **Emendado pela `190` (FR-9219, 15/12/2026):** o **comprovante de cancelamento da
   > inscrição** é o décimo tipo, sempre PDF/A-2 nível U: nasce depois da `178`, e por isso não tem
   > escritor antigo a preservar. O lote do veraPDF ganhou o exemplar `cancelamento`.
 - **FR-8151**: O nível declarado MUST ser o U (texto extraível em Unicode) em todos, salvo nos dois

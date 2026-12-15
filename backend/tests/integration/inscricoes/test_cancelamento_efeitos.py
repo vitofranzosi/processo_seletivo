@@ -1,9 +1,9 @@
-"""O que o cancelamento muda no resto do sistema, e o que ele não muda (187, FR-8923 a FR-8927).
+"""O que o cancelamento muda no resto do sistema, e o que ele não muda (190, FR-9223 a FR-9227).
 
 A cancelada sai de toda participação pela porta única da `182` — que já considera só as enviadas —,
-e não por um filtro novo em cada consumidor (FR-8923). O caso de CPF coincidente que fica com uma
-identidade só se dissolve sem nada gravado (FR-8926). E a gestão vê a cancelada como cancelada:
-nem recebida, nem rascunho (FR-8924, FR-8925).
+e não por um filtro novo em cada consumidor (FR-9223). O caso de CPF coincidente que fica com uma
+identidade só se dissolve sem nada gravado (FR-9226). E a gestão vê a cancelada como cancelada:
+nem recebida, nem rascunho (FR-9224, FR-9225).
 """
 
 import pytest
@@ -58,7 +58,7 @@ def duas_canceladas(enviada, candidatos_registrados):
     da_de_joao = enviar(
         abrir_inscricao(identidade=JOAO, edital_id=enviada.edital_id, profile_id=PERFIL_TECNICO),
         JOAO,
-        chave="envio-187-joao",
+        chave="envio-190-joao",
     )
     cancelar(da_de_joao, identidade=JOAO)
     cancelar(enviada)
@@ -66,7 +66,7 @@ def duas_canceladas(enviada, candidatos_registrados):
 
 
 # ---------------------------------------------------------------------------
-# A porta única de participação (FR-8923, SC-3101)
+# A porta única de participação (FR-9223, SC-3161)
 # ---------------------------------------------------------------------------
 
 
@@ -84,7 +84,7 @@ def test_a_cancelada_sai_do_recorte_de_participacao(enviada):
 
 
 # ---------------------------------------------------------------------------
-# O caso de CPF coincidente (FR-8926, SC-3104)
+# O caso de CPF coincidente (FR-9226, SC-3164)
 # ---------------------------------------------------------------------------
 
 
@@ -116,7 +116,7 @@ def test_o_caso_que_fica_com_uma_identidade_se_dissolve_e_nao_pende(
 
 
 # ---------------------------------------------------------------------------
-# O teto devolvido (015, FR-064; SC-3103)
+# O teto devolvido (015, FR-064; SC-3163)
 # ---------------------------------------------------------------------------
 
 
@@ -151,7 +151,7 @@ def test_cancelar_no_perfil_a_libera_o_envio_no_perfil_b_com_teto_de_uma(
 
 
 # ---------------------------------------------------------------------------
-# A gestão (FR-8924, FR-8925, FR-8927)
+# A gestão (FR-9224, FR-9225, FR-9227)
 # ---------------------------------------------------------------------------
 
 
@@ -204,7 +204,7 @@ def test_a_supervisao_diz_de_qual_edital_sao_as_canceladas(enviada, client, gest
 
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     processo = Edital.objects.get(pk=enviada.edital_id).processo
-    constituir(gestor, processo, [("maria", Funcao.PRESIDENTE)], prefixo="cancelamento-187")
+    constituir(gestor, processo, [("maria", Funcao.PRESIDENTE)], prefixo="cancelamento-190")
     identificar(client, "maria", ["elaborador"])
     url = reverse("interface:supervisao", args=[processo.id])
 
@@ -257,5 +257,5 @@ def test_o_dossie_da_gestao_diz_quando_e_por_que(enviada):
     dossie = inscricao_para_consulta(actor=_gestor(), inscricao_id=enviada.pk)
 
     assert dossie["cancelamento"].motivo == "PERFIL_ERRADO"
-    # Os documentos continuam lá: guardados como registro (FR-8921).
+    # Os documentos continuam lá: guardados como registro (FR-9221).
     assert all(documento["enviado"] for documento in dossie["documentos"])

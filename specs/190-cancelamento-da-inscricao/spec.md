@@ -12,9 +12,15 @@ inscrições estiver aberto — por exemplo, porque se inscreveu no Perfil errad
 inscrição no Perfil certo —, com um fluxo seguro que sempre peça confirmação antes do efeito.
 Avaliar e tratar o impacto em todo o sistema.
 
-> **Identificadores definidos.** Esta spec define **FR-8900 a FR-8930**, **SC-3100 a SC-3106** e
-> **UX-1100 a UX-1103**. Os tetos medidos em 15/12/2026, na `main` em `29278f4c`, eram FR-8835,
-> SC-3050 e UX-1095. As decisões ficam em `research.md` e começam em `D-001`.
+> **Identificadores definidos.** Esta spec define **FR-9200 a FR-9230**, **SC-3160 a SC-3166** e
+> **UX-1150 a UX-1153**. Os tetos medidos em 15/12/2026, na `main` em `9dcb2544` e nas specs 188 e
+> 189 ainda em PR, eram FR-9131, SC-3156 e UX-1145. As decisões ficam em `research.md` e começam
+> em `D-001`.
+>
+> **Renumeração.** A spec nasceu como 187 na branch `feat/187-cancelamento-da-inscricao`, com
+> FR-8900 a FR-8930, SC-3100 a SC-3106 e UX-1100 a UX-1103. A 187 da validade do processo seletivo
+> chegou antes à `main` (#604), com faixas que cobrem essas. Por isso, antes do PR, esta spec
+> passou a ser a 190, com os identificadores acima. A branch manteve o nome.
 >
 > **Como esta spec cita outras.** Um requisito de outra feature é citado pelo identificador e pela
 > feature ("a FR-062 da `010`"). Uma decisão de outra feature é citada pelo assunto e pela feature.
@@ -53,7 +59,7 @@ O estudo completo, com a auditoria consumidor a consumidor, está em
 
 O termo "cancelada" é exclusivo do ato da titular. A "inscrição substituída por envio posterior" e a
 inscrição "sem efeito" da `182` são outra coisa, decidida pela comissão, e os três termos não se
-misturam (FR-8927).
+misturam (FR-9227).
 
 ### Escopo desta entrega
 
@@ -165,116 +171,116 @@ Uma pessoa que criou duas contas cancela a inscrição de uma delas dentro do pr
 
 ### Edge Cases
 
-- **Duplo clique ou duas abas**: um só ato, uma só mensagem (FR-8914).
+- **Duplo clique ou duas abas**: um só ato, uma só mensagem (FR-9214).
 - **Cancelar a A enquanto envia a B no limite do teto**: as duas operações se serializam; nenhuma
-  combinação deixa duas inscrições valendo acima do teto (FR-8915).
+  combinação deixa duas inscrições valendo acima do teto (FR-9215).
 - **Código esgotado ou expirado**: a tela diz qual dos dois e oferece pedir outro, com a espera
   vigente.
-- **Edital ou período cancelado enquanto a tela está aberta**: a confirmação é recusada (FR-8901).
+- **Edital ou período cancelado enquanto a tela está aberta**: a confirmação é recusada (FR-9201).
 - **Inscrição enviada antes da `178`** (comprovante antigo): o comprovante do envio continua o de
   antes, byte a byte; o de cancelamento é sempre PDF/A.
 - **Vídeo de verificação já enviado** (`166`): permanece como registro; a cancelada deixa de ter
   disponibilidade de vídeo.
-- **Aviso por e-mail não entregue**: o cancelamento continua válido; a falha é registrada (FR-8918).
+- **Aviso por e-mail não entregue**: o cancelamento continua válido; a falha é registrada (FR-9218).
 
 ## Requirements *(mandatory)*
 
 ### Regra e janela
 
-- **FR-8900**: A titular de uma Inscrição enviada PODE cancelá-la, em todo Edital, sem declaração no
+- **FR-9200**: A titular de uma Inscrição enviada PODE cancelá-la, em todo Edital, sem declaração no
   conteúdo do Edital, enquanto o Edital recebe inscrições — Edital publicado, período de inscrições
   aberto e não cancelado, pela mesma regra que admite o envio.
-- **FR-8901**: Fora dessa janela o cancelamento DEVE ser recusado, inclusive por requisição montada à
+- **FR-9201**: Fora dessa janela o cancelamento DEVE ser recusado, inclusive por requisição montada à
   mão. O instante que decide é o do servidor, revalidado dentro da transação do ato.
-- **FR-8902**: O cancelamento DEVE ser recusado quando a Inscrição já constar de ato que fecha o
+- **FR-9202**: O cancelamento DEVE ser recusado quando a Inscrição já constar de ato que fecha o
   universo de inscritos — relação de sorteio congelada, publicação das inscrições, atribuição a
   avaliador ou avaliação —, mesmo que uma Retificação tenha reaberto o período.
-- **FR-8903**: Só a titular cancela. Para qualquer outra identidade, as rotas de cancelamento
+- **FR-9203**: Só a titular cancela. Para qualquer outra identidade, as rotas de cancelamento
   respondem como recurso inexistente, sem distinguir a inscrição alheia da que não existe.
 
 ### Estado e ato
 
-- **FR-8904**: A Inscrição DEVE ter o estado `CANCELADA`, alcançável só a partir de `SUBMETIDA`, e
+- **FR-9204**: A Inscrição DEVE ter o estado `CANCELADA`, alcançável só a partir de `SUBMETIDA`, e
   terminal. Não existe desfazer o cancelamento; o remédio é nova inscrição dentro do prazo.
-- **FR-8905**: Todo cancelamento DEVE ser registrado por ato append-only próprio, um por Inscrição,
+- **FR-9205**: Todo cancelamento DEVE ser registrado por ato append-only próprio, um por Inscrição,
   com a titular, o instante, a versão do Edital vigente no ato, o motivo declarado e a referência ao
   desafio que o autorizou. Nada é excluído.
-- **FR-8906**: A transição DEVE alterar só o estado e a revisão da Inscrição. Dados, protocolo,
+- **FR-9206**: A transição DEVE alterar só o estado e a revisão da Inscrição. Dados, protocolo,
   instantes, versão aceita, documentos, valores de fato e lista exigida permanecem como enviados. O
   banco DEVE recusar qualquer outra alteração na Inscrição enviada, qualquer alteração na cancelada,
   e a transição sem o ato correspondente.
-- **FR-8907**: O cancelamento DEVE produzir evento na trilha de auditoria, com a operação, o estado
+- **FR-9207**: O cancelamento DEVE produzir evento na trilha de auditoria, com a operação, o estado
   anterior e o posterior.
-- **FR-8908**: A Inscrição cancelada NÃO DEVE contar para o teto de inscrições por candidato e NÃO
+- **FR-9208**: A Inscrição cancelada NÃO DEVE contar para o teto de inscrições por candidato e NÃO
   DEVE impedir nova inscrição no mesmo Perfil: a unicidade por identidade, Edital e Perfil vale
   entre as inscrições não canceladas.
-- **FR-8909**: O protocolo da cancelada NÃO DEVE ser reutilizado; a nova inscrição recebe outro.
-- **FR-8910**: CPF e data de nascimento do cadastro DEVEM continuar congelados enquanto houver
+- **FR-9209**: O protocolo da cancelada NÃO DEVE ser reutilizado; a nova inscrição recebe outro.
+- **FR-9210**: CPF e data de nascimento do cadastro DEVEM continuar congelados enquanto houver
   Inscrição enviada **ou cancelada** da identidade: os dois constaram de comprovante emitido.
 
 ### Confirmação e segurança
 
-- **FR-8911**: Antes de qualquer efeito, a titular DEVE ver a tela de consequências, que não altera
+- **FR-9211**: Antes de qualquer efeito, a titular DEVE ver a tela de consequências, que não altera
   nada: seleção, Perfil, modalidade, protocolo e data do envio; que a inscrição deixa de valer; que
   os documentos ficam guardados e não passam para nova inscrição; que o cancelamento não pode ser
   desfeito; e até quando é possível se inscrever de novo, no fuso institucional.
-- **FR-8912**: O efeito DEVE exigir código novo, de finalidade própria de cancelamento, vinculado
+- **FR-9212**: O efeito DEVE exigir código novo, de finalidade própria de cancelamento, vinculado
   àquela Inscrição e enviado à credencial principal da conta. Validade, teto de tentativas, espera
   entre envios e limites por endereço e por origem são os do desafio de acesso da `010`. Código de
   outra finalidade ou de outra Inscrição NÃO DEVE valer. A sessão autenticada sozinha nunca basta.
-- **FR-8913**: A confirmação final DEVE exigir, juntos, o código, a declaração de ciência marcada
+- **FR-9213**: A confirmação final DEVE exigir, juntos, o código, a declaração de ciência marcada
   ("Entendo que esta inscrição deixará de valer e que o cancelamento não pode ser desfeito") e o
   acionamento do botão "Cancelar minha inscrição". Faltando qualquer um, nada acontece e a tela diz
   o que falta.
-- **FR-8914**: A confirmação DEVE ser idempotente: requisições repetidas produzem um só ato, um só
+- **FR-9214**: A confirmação DEVE ser idempotente: requisições repetidas produzem um só ato, um só
   evento e um só aviso.
-- **FR-8915**: O cancelamento DEVE se serializar com o envio de inscrição da mesma identidade no
+- **FR-9215**: O cancelamento DEVE se serializar com o envio de inscrição da mesma identidade no
   mesmo Edital e com qualquer escrita na própria Inscrição, na mesma ordem de travas do envio.
-- **FR-8916**: O motivo é opcional e de lista fechada — Perfil errado, dados a corrigir, desistência,
+- **FR-9216**: O motivo é opcional e de lista fechada — Perfil errado, dados a corrigir, desistência,
   prefere não informar. Não há texto livre.
 
 ### Depois do cancelamento
 
-- **FR-8917**: O sistema DEVE enviar aviso de cancelamento a toda credencial da conta. O aviso diz a
+- **FR-9217**: O sistema DEVE enviar aviso de cancelamento a toda credencial da conta. O aviso diz a
   seleção, o protocolo e o instante do cancelamento, que outra inscrição pode ser feita até o fim do
   período e o que fazer se não foi a pessoa. Não contém CPF, nome, documento, nem link que autentica.
   É a nona situação de mensagem da FR-084 da `010`.
-- **FR-8918**: Falha de entrega do aviso NÃO DEVE desfazer o cancelamento e DEVE ser registrada no
+- **FR-9218**: Falha de entrega do aviso NÃO DEVE desfazer o cancelamento e DEVE ser registrada no
   servidor.
-- **FR-8919**: O sistema DEVE oferecer o comprovante de cancelamento: documento PDF/A, nível U,
+- **FR-9219**: O sistema DEVE oferecer o comprovante de cancelamento: documento PDF/A, nível U,
   determinístico, com a unidade, o protocolo, a seleção, o Perfil, o instante do envio, o instante do
   cancelamento e um código de verificação. O comprovante do envio NÃO DEVE ser reescrito; continua
   disponível, e a tela que o oferece diz que a inscrição foi cancelada.
-- **FR-8920**: Concluído o cancelamento, a titular DEVE ver a confirmação com o instante, o
+- **FR-9220**: Concluído o cancelamento, a titular DEVE ver a confirmação com o instante, o
   comprovante de cancelamento e o caminho para fazer nova inscrição, com o prazo.
-- **FR-8921**: A nova inscrição NÃO DEVE reaproveitar documentos da cancelada. Os dados pessoais vêm
+- **FR-9221**: A nova inscrição NÃO DEVE reaproveitar documentos da cancelada. Os dados pessoais vêm
   do cadastro, como em qualquer inscrição.
-- **FR-8922**: Na página da seleção, quando o teto de inscrições impedir outra inscrição, o convite
+- **FR-9222**: Na página da seleção, quando o teto de inscrições impedir outra inscrição, o convite
   DEVE dizer que é possível cancelar a inscrição existente, com caminho para a tela de consequências,
   em vez de só recusar.
 
 ### Efeitos sobre o resto do sistema
 
-- **FR-8923**: A Inscrição cancelada NÃO DEVE participar de nenhum ato posterior: relação de
+- **FR-9223**: A Inscrição cancelada NÃO DEVE participar de nenhum ato posterior: relação de
   inscrições, sorteio, distribuição, avaliação, classificação, resultado, recurso, convocação,
   ocupação, verificação por vídeo e agendamento. A participação é decidida pela porta única de
   participação da `182`, que considera só as enviadas não canceladas.
-- **FR-8924**: Na gestão, a lista de inscrições do Edital DEVE separar recebidas, canceladas pela
+- **FR-9224**: Na gestão, a lista de inscrições do Edital DEVE separar recebidas, canceladas pela
   titular e rascunhos; os painéis que contam inscrições DEVEM contar recebidas e canceladas
   separadamente; a cancelada NUNCA é contada como rascunho.
-- **FR-8925**: O relatório do Edital DEVE contar as recebidas sem as canceladas e informar as
+- **FR-9225**: O relatório do Edital DEVE contar as recebidas sem as canceladas e informar as
   canceladas à parte.
-- **FR-8926**: Um caso de CPF coincidente cujo universo vigente tenha menos de duas identidades de
+- **FR-9226**: Um caso de CPF coincidente cujo universo vigente tenha menos de duas identidades de
   acesso DEVE ser lido como dissolvido e NÃO DEVE gerar pendência para nenhum ato. O cancelamento de
   inscrição de um caso conta como alteração do caso para a FR-8415 da `182`.
-- **FR-8927**: "Cancelada" é termo exclusivo do ato da titular. Tela, relatório e mensagem NÃO DEVEM
+- **FR-9227**: "Cancelada" é termo exclusivo do ato da titular. Tela, relatório e mensagem NÃO DEVEM
   chamar de cancelada a inscrição substituída por envio posterior ou sem efeito (`182`), nem o
   contrário.
-- **FR-8928**: No portal, a cancelada NUNCA volta a ser editável. "Minhas inscrições" a mostra como
+- **FR-9228**: No portal, a cancelada NUNCA volta a ser editável. "Minhas inscrições" a mostra como
   cancelada, com a data e os dois comprovantes; acompanhamento e recurso não a oferecem.
-- **FR-8929**: Requisição de cancelamento para inscrição já cancelada DEVE levar à confirmação já
+- **FR-9229**: Requisição de cancelamento para inscrição já cancelada DEVE levar à confirmação já
   registrada, sem novo ato, e para inscrição em rascunho DEVE ser recusada.
-- **FR-8930**: A ajuda do portal DEVE explicar a regra: quem pode cancelar, até quando, o que
+- **FR-9230**: A ajuda do portal DEVE explicar a regra: quem pode cancelar, até quando, o que
   acontece e como fazer nova inscrição.
 
 ### Key Entities
@@ -287,30 +293,30 @@ Uma pessoa que criou duas contas cancela a inscrição de uma delas dentro do pr
 
 ## Experience Requirements
 
-- **UX-1100**: A ação de cancelar é secundária e tem aparência de perigo; na tela de consequências, a
+- **UX-1150**: A ação de cancelar é secundária e tem aparência de perigo; na tela de consequências, a
   ação visualmente principal é "Voltar sem cancelar".
-- **UX-1101**: O botão final diz "Cancelar minha inscrição"; nunca só "Confirmar" ou "OK".
-- **UX-1102**: Toda recusa diz o motivo e o que fazer: prazo encerrado com a hora; código errado com
+- **UX-1151**: O botão final diz "Cancelar minha inscrição"; nunca só "Confirmar" ou "OK".
+- **UX-1152**: Toda recusa diz o motivo e o que fazer: prazo encerrado com a hora; código errado com
   as tentativas restantes; código esgotado ou expirado com o caminho para pedir outro.
-- **UX-1103**: As telas funcionam a 375 px, com teclado e leitor de tela, e não dependem só de cor
+- **UX-1153**: As telas funcionam a 375 px, com teclado e leitor de tela, e não dependem só de cor
   para indicar perigo ou estado.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-3100**: Nenhum caminho — modelo, queryset ou SQL direto — altera a Inscrição cancelada, ou
+- **SC-3160**: Nenhum caminho — modelo, queryset ou SQL direto — altera a Inscrição cancelada, ou
   leva a enviada a estado diferente de `CANCELADA`, ou faz a transição sem o ato: verificado contra o
   PostgreSQL.
-- **SC-3101**: Nenhum ato posterior ao período conta a Inscrição cancelada: verificado pela porta
+- **SC-3161**: Nenhum ato posterior ao período conta a Inscrição cancelada: verificado pela porta
   única de participação e pela relação de inscrições.
-- **SC-3102**: Nenhum cancelamento acontece sem o código de cancelamento daquela Inscrição: 100% dos
+- **SC-3162**: Nenhum cancelamento acontece sem o código de cancelamento daquela Inscrição: 100% dos
   casos de teste com sessão sem código, código de outra finalidade ou de outra Inscrição são
   recusados.
-- **SC-3103**: Cancelar no Perfil A e enviar no Perfil B dentro do prazo funciona com teto de uma
+- **SC-3163**: Cancelar no Perfil A e enviar no Perfil B dentro do prazo funciona com teto de uma
   inscrição, do começo ao fim, pela interface do portal.
-- **SC-3104**: Um caso de CPF coincidente dissolvido pelo cancelamento não bloqueia nenhum ato.
-- **SC-3105**: O comprovante de cancelamento passa no veraPDF como PDF/A nível U, e o comprovante do
+- **SC-3164**: Um caso de CPF coincidente dissolvido pelo cancelamento não bloqueia nenhum ato.
+- **SC-3165**: O comprovante de cancelamento passa no veraPDF como PDF/A nível U, e o comprovante do
   envio continua idêntico, byte a byte, ao emitido antes do cancelamento.
-- **SC-3106**: Duas confirmações simultâneas da mesma inscrição produzem um só ato, um só evento e
+- **SC-3166**: Duas confirmações simultâneas da mesma inscrição produzem um só ato, um só evento e
   um só aviso.
 
 ## Assumptions

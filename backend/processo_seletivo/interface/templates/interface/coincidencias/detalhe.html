@@ -9,7 +9,7 @@
 {% if request.GET.feito %}<p class="sucesso" role="status">Registro concluído. A trilha do caso foi atualizada.</p>{% endif %}
 <p><span class="situacao s-{{ estado.value }}">{{ estado.rotulo }}</span> · revisão {{ caso.revisao }}</p>
 {% if dissolvido %}{% comment %}
-  187, FR-8926: o caso ficou com uma só identidade. Os registros seguem à vista; nada novo se
+  190, FR-9226: o caso ficou com uma só identidade. Os registros seguem à vista; nada novo se
   oferece, e os comandos recusam no servidor. Não há "reabrir": outro envio com o mesmo CPF devolve
   a coincidência, e o caso volta sozinho.
 {% endcomment %}<div class="aviso" role="status">

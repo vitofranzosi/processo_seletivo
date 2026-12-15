@@ -650,7 +650,7 @@ def selecao(request, edital_id, *, assistente=True):
     contexto["teto_atingido"] = contexto["teto"] is not None and teto_atingido(
         versao.content, enviadas=contexto["enviadas"]
     )
-    # **O teto atingido não é beco sem saída** (187, FR-8922): dentro do período, cancelar uma
+    # **O teto atingido não é beco sem saída** (190, FR-9222): dentro do período, cancelar uma
     # enviada libera a vaga. Com uma só, o caminho leva direto ao cancelamento dela; com mais, à
     # lista, onde a pessoa escolhe qual — o sistema não escolhe por ela.
     enviadas_aqui = [
@@ -895,7 +895,7 @@ def _inscricoes_iniciadas(identidade, edital_id):
     Sem identidade não há o que procurar, e é por isso que a consulta nem acontece: a página
     pública continua sendo pública, e ninguém descobre inscrição de terceiro por ela.
 
-    **Sem as canceladas** (187, FR-8908): uma por Perfil, e a cancelada não é a do Perfil — quem
+    **Sem as canceladas** (190, FR-9208): uma por Perfil, e a cancelada não é a do Perfil — quem
     cancelou vê de novo o convite para se inscrever, e quem já refez vê o rascunho ou a enviada.
     """
     if identidade is None:
@@ -1620,7 +1620,7 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
     Concluída, a convocação vira nota e a ação volta a ser "Acompanhar" (`D-004`).
     """
     enviada = registro.status == Inscricao.Status.SUBMETIDA
-    # **A cancelada continua na lista** (187, FR-8928): é um ato da pessoa, com comprovante, e
+    # **A cancelada continua na lista** (190, FR-9228): é um ato da pessoa, com comprovante, e
     # sumir com ela faria quem cancelou duvidar de que cancelou. Não é rascunho: não tem prazo nem
     # "Continuar".
     cancelada = registro.status == Inscricao.Status.CANCELADA
@@ -2079,7 +2079,7 @@ def inscricao(request, inscricao_id):
     versao = selectors.selecao_publica(edital_id=registro.edital_id)
     if registro.status == Inscricao.Status.CANCELADA:
         # A cancelada não se edita nem se confere como enviada: a tela dela é a do resultado do
-        # cancelamento, com os dois comprovantes (187, FR-8928).
+        # cancelamento, com os dois comprovantes (190, FR-9228).
         return redirect(reverse("portal:inscricao-cancelada", args=[registro.id]))
     if registro.status == Inscricao.Status.SUBMETIDA:
         # Enviada não se edita (FR-075). O que esta tela passa a fazer é o que a `010` prometeu:
@@ -2227,17 +2227,17 @@ def _conferencia(request, registro, versao):
             "documentos": documentos,
             "codigo_de_verificacao": dados["codigo_de_verificacao"],
             "cancelamento": _oferta_de_cancelamento(registro, versao),
-            # A recusa do cancelamento volta para cá (187, UX-1102), e é aqui que ela é dita.
+            # A recusa do cancelamento volta para cá (190, UX-1152), e é aqui que ela é dita.
             **_mensagens(request),
         },
     )
 
 
 def _oferta_de_cancelamento(registro, versao):
-    """O que a conferência diz sobre cancelar: o link, ou até quando era possível (187, FR-8928).
+    """O que a conferência diz sobre cancelar: o link, ou até quando era possível (190, FR-9228).
 
     É cortesia, e não fronteira: o comando confere de novo, sob trava. Depois de um ato que fecha o
-    universo (FR-8902) a tela não oferece nada nem explica nada — o prazo talvez ainda corra, por
+    universo (FR-9202) a tela não oferece nada nem explica nada — o prazo talvez ainda corra, por
     uma Retificação, e "o prazo terminou" seria falso.
     """
     from processo_seletivo.inscricoes.application import cancelamento
@@ -3584,7 +3584,7 @@ def revisao(request, inscricao_id):
     """
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status in ENVIADAS:
-        # A cancelada também: ela nunca volta a ser rascunho (187, FR-8904).
+        # A cancelada também: ela nunca volta a ser rascunho (190, FR-9204).
         return redirect(reverse("portal:comprovante", args=[registro.id]))
     conteudo = versao.content
     retificado = edital_foi_retificado(registro, versao)
@@ -3839,7 +3839,7 @@ def comprovante_em_pdf(request, inscricao_id):
     autoriza (FR-071).
     """
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
-    # O comprovante do envio continua valendo depois do cancelamento (187, FR-8920): é a prova do
+    # O comprovante do envio continua valendo depois do cancelamento (190, FR-9220): é a prova do
     # envio, que aconteceu; o do cancelamento é outro arquivo.
     if registro.status not in ENVIADAS:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
@@ -3924,8 +3924,8 @@ def comprovante(request, inscricao_id):
                 if registro.status == Inscricao.Status.SUBMETIDA
                 else None
             ),
-            # **A cancelada mostra o comprovante do envio com a faixa do cancelamento** (187,
-            # FR-8920): o envio aconteceu e o papel o prova; a tela diz, fora do papel, que a
+            # **A cancelada mostra o comprovante do envio com a faixa do cancelamento** (190,
+            # FR-9220): o envio aconteceu e o papel o prova; a tela diz, fora do papel, que a
             # inscrição deixou de valer. A confirmação não é reenviada de uma inscrição cancelada.
             "cancelamento": getattr(registro, "cancelamento", None)
             if registro.status == Inscricao.Status.CANCELADA

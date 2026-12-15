@@ -97,11 +97,11 @@ def atualizar_apos_submissao(*, inscricao, versao, agora):
 
 
 def atualizar_apos_cancelamento(*, inscricao, agora):
-    """O caso que a inscrição cancelada integrava muda de universo (187, FR-8926).
+    """O caso que a inscrição cancelada integrava muda de universo (190, FR-9226).
 
     **Nada se apaga e nenhum estado se grava.** O universo é derivado das inscrições enviadas, e a
     cancelada sai dele sozinha; o caso que fica com uma só identidade é lido como dissolvido pela
-    aferição (`participacao.py`), sem flag (D-012 da `187`; FR-8422). O que este passo faz é o que
+    aferição (`participacao.py`), sem flag (D-012 da `190`; FR-8422). O que este passo faz é o que
     a nova inscrição já fazia: avançar a revisão do caso, para que a prévia ainda não confirmada de
     um ato consumidor deixe de valer (FR-8415).
 

@@ -37,7 +37,7 @@ def _ordenados(valores):
 
 
 def caso_dissolvido(universo) -> bool:
-    """O universo vigente do caso tem menos de duas identidades de acesso (187, FR-8926, D-012).
+    """O universo vigente do caso tem menos de duas identidades de acesso (190, FR-9226, D-012).
 
     Derivado, e não gravado: o estado do caso já é lido dos atos (FR-8422), e o universo já é o das
     inscrições enviadas — a cancelada sai dele sem que nada precise lembrá-la.
@@ -46,7 +46,7 @@ def caso_dissolvido(universo) -> bool:
 
 
 def exigir_caso_vigente(universo):
-    """Recusa todo ato novo num caso dissolvido (187, FR-8926).
+    """Recusa todo ato novo num caso dissolvido (190, FR-9226).
 
     Sem coincidência não há o que instruir nem decidir, e a decisão que se gravasse sobre uma
     identidade só valeria para um caso que não existe. O que já foi registrado fica como está; se
@@ -173,7 +173,7 @@ def aferir(
             if not ids_do_caso_no_recorte:
                 continue
             if caso_dissolvido(universo):
-                # **O caso dissolvido não pende** (187, FR-8926). Uma das identidades cancelou a
+                # **O caso dissolvido não pende** (190, FR-9226). Uma das identidades cancelou a
                 # inscrição dentro do prazo, e o que sobrou é uma identidade só: não há mais
                 # coincidência a decidir. Sem isto, o caso ficava pendente para sempre e travava,
                 # por esta porta, todo ato do Edital.

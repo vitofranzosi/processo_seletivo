@@ -1,4 +1,4 @@
-"""A cancelada e o ato do cancelamento, imutáveis no banco (187, FR-8904 a FR-8906, SC-3100).
+"""A cancelada e o ato do cancelamento, imutáveis no banco (190, FR-9204 a FR-9206, SC-3160).
 
 O gatilho da `0007` aceitava uma única escrita na enviada: nenhuma. A `0010` acrescenta **uma**
 transição, e só ela: de `SUBMETIDA` para `CANCELADA`, com a revisão mais um, nada além disso, e só
@@ -140,7 +140,7 @@ def test_com_o_ato_a_transicao_exige_a_revisao_mais_um(enviada, como_producao): 
     ids=["nome", "volta-a-enviada", "volta-a-rascunho", "exclusao"],
 )
 def test_a_cancelada_nao_muda_por_sql(cancelada, como_producao, comando):  # noqa: F811
-    """Terminal (FR-8904): nem volta a valer, nem a rascunho, nem some."""
+    """Terminal (FR-9204): nem volta a valer, nem a rascunho, nem some."""
     with como_producao(), pytest.raises(DatabaseError, match=IMUTAVEL), transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute(comando, [cancelada.pk])
@@ -200,7 +200,7 @@ def test_o_ato_e_append_only_mesmo_para_o_dono_da_tabela(cancelada):
 
 
 # ---------------------------------------------------------------------------
-# A unicidade entre as não canceladas (FR-8908)
+# A unicidade entre as não canceladas (FR-9208)
 # ---------------------------------------------------------------------------
 
 

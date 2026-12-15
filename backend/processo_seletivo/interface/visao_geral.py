@@ -477,7 +477,7 @@ def contagens_por_edital(editais):
         por_edital = contagens.setdefault(
             linha["edital_id"], {"submetidas": {}, "rascunhos": {}, "canceladas": {}}
         )
-        # A cancelada pela titular nunca é rascunho (187, FR-8924): foi enviada e deixou de valer.
+        # A cancelada pela titular nunca é rascunho (190, FR-9224): foi enviada e deixou de valer.
         onde = {
             Inscricao.Status.SUBMETIDA: "submetidas",
             Inscricao.Status.CANCELADA: "canceladas",

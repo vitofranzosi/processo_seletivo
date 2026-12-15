@@ -1,4 +1,4 @@
-"""Pessoas e inscrições para testar o cancelamento à mão, no ambiente local (187).
+"""Pessoas e inscrições para testar o cancelamento à mão, no ambiente local (190).
 
 Só desenvolvimento: recusa rodar com `DEBUG` desligado. Usa os comandos da aplicação — abrir,
 gravar, anexar, enviar e cancelar —, e não grava direto no banco: o que aparece nas telas é o que

@@ -1,6 +1,6 @@
-"""As telas do cancelamento da inscrição pela titular (187).
+"""As telas do cancelamento da inscrição pela titular (190).
 
-Quatro rotas, e a ordem delas é a do cuidado que o ato pede (FR-8911 a FR-8913):
+Quatro rotas, e a ordem delas é a do cuidado que o ato pede (FR-9211 a FR-9213):
 
 1. **As consequências** (`cancelar`): o `GET` mostra o que vai acontecer e não altera nada; o `POST`
    guarda o motivo escolhido e pede o código, que vai para a credencial principal da conta.
@@ -38,7 +38,7 @@ from processo_seletivo.unidades.application import identificacao
 #: inscrições não trocam o motivo uma da outra.
 CHAVE_DO_MOTIVO = "portal_cancelamento_motivo:{}"
 
-#: O que a tela diz quando a confirmação não teve efeito, por motivo (UX-1102).
+#: O que a tela diz quando a confirmação não teve efeito, por motivo (UX-1152).
 FALTA = {
     nucleo.SEM_CIENCIA: (
         "Marque a declaração de que você entende o que acontece ao cancelar. Nada foi cancelado."
@@ -69,7 +69,7 @@ def _resumo(request, registro, versao):
 
 
 def _ao_recusado(request, registro, exc: DomainError):
-    """A recusa do comando, dita na tela da inscrição — que é onde a pessoa estava (UX-1102)."""
+    """A recusa do comando, dita na tela da inscrição — que é onde a pessoa estava (UX-1152)."""
     views._recusar(request, exc.detail)
     return redirect(reverse("portal:inscricao", args=[registro.id]))
 
@@ -77,7 +77,7 @@ def _ao_recusado(request, registro, exc: DomainError):
 @require_http_methods(["GET", "POST"])
 @resposta_privada
 def cancelar(request, inscricao_id):
-    """As consequências, antes de qualquer efeito (FR-8911).
+    """As consequências, antes de qualquer efeito (FR-9211).
 
     O `POST` desta tela **não cancela**: guarda o motivo e pede o código. O que ela promete — "nada
     acontece sem a sua confirmação" — é literal.
@@ -143,7 +143,7 @@ def _pedir_codigo(request, registro):
 @require_http_methods(["GET", "POST"])
 @resposta_privada
 def confirmar(request, inscricao_id):
-    """A confirmação: código, declaração e botão — os três, ou nada (FR-8912, FR-8913)."""
+    """A confirmação: código, declaração e botão — os três, ou nada (FR-9212, FR-9213)."""
     if (ao_acesso := views._ao_acesso_sem_sessao(request)) is not None:
         return ao_acesso
     registro, identidade, versao = _da_titular(request, inscricao_id)
@@ -172,7 +172,7 @@ def confirmar(request, inscricao_id):
                 ciente=request.POST.get("ciente") == "sim",
                 motivo=motivo,
                 # A mesma chave em toda tentativa desta inscrição: o duplo clique e a repetição
-                # depois de um código errado caem na mesma reserva (FR-8914).
+                # depois de um código errado caem na mesma reserva (FR-9214).
                 idempotency_key=f"cancelamento-{registro.id}-{registro.revision}",
                 correlation_id=getattr(request, "correlation_id", ""),
                 ao_concluir=lambda cancelada: _avisar_por_email(request, cancelada),
@@ -205,7 +205,7 @@ def confirmar(request, inscricao_id):
 
 
 def _avisar_por_email(request, registro):
-    """O aviso a toda credencial da conta, depois do commit (FR-8917, FR-8918)."""
+    """O aviso a toda credencial da conta, depois do commit (FR-9217, FR-9218)."""
     conta = identidade_do_candidato.identidade_autenticada(request)
     destinatarios = [item.email_como_informado for item in conta.credenciais.all()] if conta else []
     versao = registro.versao_aceita
@@ -238,7 +238,7 @@ def _avisar_por_email(request, registro):
 @require_http_methods(["GET"])
 @resposta_privada
 def cancelada(request, inscricao_id):
-    """O resultado: quando, os comprovantes e o caminho para nova inscrição (FR-8920, FR-8928)."""
+    """O resultado: quando, os comprovantes e o caminho para nova inscrição (FR-9220, FR-9228)."""
     if (ao_acesso := views._ao_acesso_sem_sessao(request)) is not None:
         return ao_acesso
     registro, _identidade, versao = _da_titular(request, inscricao_id)
@@ -264,7 +264,7 @@ def cancelada(request, inscricao_id):
 
 
 def dados_do_comprovante(request, registro):
-    """Os fatos do comprovante de cancelamento — lidos do ato, e nunca do relógio (FR-8919)."""
+    """Os fatos do comprovante de cancelamento — lidos do ato, e nunca do relógio (FR-9219)."""
     cancelamento = registro.cancelamento
     aceita = registro.versao_aceita
     selecao = views._selecao(aceita)
@@ -293,7 +293,7 @@ def dados_do_comprovante(request, registro):
 
 @require_http_methods(["GET"])
 def comprovante_em_pdf(request, inscricao_id):
-    """O comprovante de cancelamento como arquivo, para guardar (FR-8919)."""
+    """O comprovante de cancelamento como arquivo, para guardar (FR-9219)."""
     registro, _identidade, _versao = _da_titular(request, inscricao_id)
     if registro.status != Inscricao.Status.CANCELADA:
         raise DomainError("not_found", "Recurso não encontrado.", 404)

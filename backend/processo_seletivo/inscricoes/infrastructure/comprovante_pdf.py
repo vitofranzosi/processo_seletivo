@@ -224,7 +224,7 @@ def instante(valor) -> str:
 
 
 def render_comprovante_de_cancelamento_pdf(dados: dict) -> bytes:
-    """O comprovante de que a titular cancelou a inscrição (187, FR-8919, D-006).
+    """O comprovante de que a titular cancelou a inscrição (190, FR-9219, D-006).
 
     **Sempre PDF/A**: nasce depois da `178`, e não há resumo antigo a preservar. Determinístico pela
     mesma razão do comprovante do envio — a data que carrega é a do ato, e nunca a da emissão.

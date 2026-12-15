@@ -1,5 +1,5 @@
 {% autoescape off %}{% comment %}
-O aviso de cancelamento da inscrição, em texto puro (187, FR-8917; 010, FR-084). A PRIMEIRA LINHA É
+O aviso de cancelamento da inscrição, em texto puro (190, FR-9217; 010, FR-084). A PRIMEIRA LINHA É
 O ASSUNTO.
 
 Vai a toda credencial da conta. Para quem cancelou, é o recibo; para a dona de uma caixa que não

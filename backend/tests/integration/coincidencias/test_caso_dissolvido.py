@@ -1,4 +1,4 @@
-"""O caso dissolvido pelo cancelamento: os registros ficam, e nada novo se faz nele (187, FR-8926).
+"""O caso dissolvido pelo cancelamento: os registros ficam, e nada novo se faz nele (190, FR-9226).
 
 Maria e João enviam com o mesmo CPF e o caso abre; João cancela, e o caso fica com uma identidade
 só. Daí em diante a comissão não instrui nem decide — na tela e no servidor —, e Maria não é mais

@@ -7,7 +7,7 @@
 <p class="sub">{% if inscricao.protocolo %}Protocolo {{ inscricao.protocolo }} ·
   enviada em {{ inscricao.submitted_at|date:"d/m/Y" }} às {{ inscricao.submitted_at|date:"H\hi" }}{% else %}Ainda não enviada{% endif %}</p>
 {% if cancelamento %}
-{% comment %} O ato da titular (187, FR-8924): quando e o motivo que ela escolheu. Não participa de nenhum ato. {% endcomment %}
+{% comment %} O ato da titular (190, FR-9224): quando e o motivo que ela escolheu. Não participa de nenhum ato. {% endcomment %}
 <p class="aviso" role="status"><strong>Cancelada pela titular</strong> em {{ cancelamento.cancelada_em|date:"d/m/Y" }} às {{ cancelamento.cancelada_em|date:"H\hi" }} · Motivo informado: {{ cancelamento.get_motivo_display }}. Esta inscrição não participa de nenhum ato da seleção.</p>
 {% endif %}
 

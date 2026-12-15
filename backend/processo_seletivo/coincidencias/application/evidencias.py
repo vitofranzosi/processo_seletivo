@@ -35,7 +35,7 @@ class ContextoDaIdentificacao:
     documentos_reaproveitados: tuple
     prazo: object | None
     instrucoes: str
-    #: O caso ficou com uma só identidade (187, FR-8926): não há nada a enviar.
+    #: O caso ficou com uma só identidade (190, FR-9226): não há nada a enviar.
     dissolvido: bool = False
 
 
@@ -277,7 +277,7 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
             cpf_normalizado__in={item.cpf_normalizado for item in enviadas},
         )
     )
-    # Quem ainda está no universo de cada par: o caso dissolvido não pede nada a ninguém (187).
+    # Quem ainda está no universo de cada par: o caso dissolvido não pede nada a ninguém (190).
     sujeitos = {}
     for edital_id, cpf, sujeito in Inscricao.objects.filter(
         edital_id__in={caso.edital_id for caso in casos},

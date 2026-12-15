@@ -1743,7 +1743,7 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 @media (max-width:39.99rem){
   .jornada-da-inscricao .acoes-da-tela a.secundario{width:100%;}
 }
-/* **O cancelamento da inscrição** (187, UX-1100, UX-1101). A ação que desfaz é vermelha e nunca é a
+/* **O cancelamento da inscrição** (190, UX-1150, UX-1151). A ação que desfaz é vermelha e nunca é a
    primeira coisa que o olho encontra: nas consequências, o botão cheio é "Voltar sem cancelar"; na
    confirmação, o vermelho só aparece ao lado do código e da declaração. O selo da cancelada é neutro,
    e não vermelho: o cancelamento foi um ato da pessoa, e não um erro. */
