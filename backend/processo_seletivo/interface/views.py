@@ -14292,7 +14292,7 @@ def validade_do_processo_seletivo(request, edital_id):
                     if regra
                     else ""
                 ),
-                "definitivas": definitivas,
+                "definitivas": validade_app.opcoes_do_inicio(definitivas, regra),
                 "sugerida": sugerida,
                 "pode_agir": pode_agir and not leitura.cancelado,
                 "pode_prorrogar": pode_prorrogar,

@@ -77,12 +77,13 @@ pendente, é o contrário — é o que a página existe para pedir, e fica abert
     {% endcomment %}
     <fieldset class="opcoes">
       <legend>Fundamento</legend>
-      {% for publicacao in definitivas %}
-      <p class="opcao"><input type="radio" id="fundamento-{{ forloop.counter }}" name="fundamento" value="pub:{{ publicacao.id }}"{% if publicacao == sugerida %} checked{% endif %}>
-        <label for="fundamento-{{ forloop.counter }}">Resultado definitivo publicado em {{ publicacao.publicado_em|date:"d/m/Y" }}{% if publicacao == sugerida %} — sugerido{% endif %}</label></p>
+      {% comment %} Cada opção diz o recorte e o que produz — o início e o término —, antes de confirmar (FR-8912, FR-8914). {% endcomment %}
+      {% for opcao in definitivas %}
+      <p class="opcao"><input type="radio" id="fundamento-{{ forloop.counter }}" name="fundamento" value="pub:{{ opcao.publicacao.id }}"{% if opcao.publicacao == sugerida %} checked{% endif %}>
+        <label for="fundamento-{{ forloop.counter }}">Resultado definitivo{% if opcao.perfil %} · {{ opcao.perfil }}{% endif %} · {{ opcao.lista }}, publicado em {{ opcao.publicacao.publicado_em|date:"d/m/Y" }}{% if opcao.publicacao == sugerida %} — sugerido{% endif %}{% if opcao.termino %}<br><span class="nota">Início em {{ opcao.inicio|date:"d/m/Y" }} e término em {{ opcao.termino|date:"d/m/Y" }}{% if opcao.expiraria %} — a validade já estaria encerrada: nenhuma convocação nova seria possível{% endif %}.</span>{% endif %}</label></p>
       {% endfor %}
       <p class="opcao"><input type="radio" id="fundamento-externo" name="fundamento" value="ATO_EXTERNO"{% if digitado.fundamento == "ATO_EXTERNO" %} checked{% endif %}>
-        <label for="fundamento-externo">Um ato institucional publicado fora do GPS</label></p>
+        <label for="fundamento-externo">Um ato institucional publicado fora do GPS<br><span class="nota">O início é a data do ato, e o término conta dela.</span></label></p>
     </fieldset>
     <div class="ato-externo">
       <p class="campo largo"><label for="ato_externo_identificacao">Identificação do ato externo</label>

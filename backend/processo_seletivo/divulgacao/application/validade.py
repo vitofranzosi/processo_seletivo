@@ -215,6 +215,42 @@ def publicacoes_definitivas(edital):
     )
 
 
+def opcoes_do_inicio(publicacoes, regra):
+    """Cada definitiva como a conferência do início a mostra (FR-8912, FR-8914).
+
+    O recorte — Perfil e lista — vem do cabeçalho congelado na própria publicação, que é o que ela
+    disse ao público; o início e o término que resultariam dela vêm da mesma conta que o registro
+    usa. A pessoa vê, antes de confirmar, o que a escolha produz.
+    """
+    import json
+
+    from django.utils import timezone
+
+    from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
+
+    opcoes = []
+    for publicacao in publicacoes:
+        try:
+            cabecalho = json.loads(bytes(publicacao.conteudo_publico)).get("cabecalho") or {}
+        except (TypeError, ValueError):
+            cabecalho = {}
+        inicio = conta.data_institucional(publicacao.publicado_em)
+        termino = conta.termino(inicio, regra, 0) if regra else None
+        opcoes.append(
+            {
+                "publicacao": publicacao,
+                "perfil": cabecalho.get("perfil") or "",
+                "lista": nome_da_lista(cabecalho),
+                "inicio": inicio,
+                "termino": termino,
+                # A consequência quando o término já passou (FR-8914): nasceria expirada.
+                "expiraria": termino is not None
+                and termino < conta.data_institucional(timezone.now()),
+            }
+        )
+    return opcoes
+
+
 def sugestao(publicacoes):
     """A sugestão, e por quê (FR-8912): a mais recente, que completa o resultado final."""
     return publicacoes[0] if publicacoes else None

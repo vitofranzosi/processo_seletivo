@@ -61,6 +61,10 @@ class TestAPaginaDaValidade:
         assert "Registrar início da validade" in corpo
         assert "— sugerido" in corpo
         assert "homologação do resultado final" in corpo  # a cláusula, e não o nome do registro
+        # Cada definitiva diz o recorte e o que produz, antes de confirmar (FR-8912, FR-8914).
+        inicio = timezone.localtime(publicacao.publicado_em).date()
+        assert "· Ampla concorrência, publicado em" in corpo
+        assert f"Início em {inicio:%d/%m/%Y} e término em " in corpo
 
         resposta = conduz.post(
             reverse("interface:validade-do-processo-seletivo", args=[edital.id]),
