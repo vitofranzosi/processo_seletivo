@@ -133,6 +133,7 @@ from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
 from processo_seletivo.editais.application import teto as teto_command
+from processo_seletivo.editais.application import validade as validade_command
 from processo_seletivo.editais.application.aplicacao import gravar_aplicacao
 from processo_seletivo.editais.application.draft import (
     advertencias_do_numero_digitado,
@@ -977,6 +978,9 @@ DESTINO_DA_PENDENCIA = {
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
     "coincidentCpfRule": ("inscricao", "#inscricao-cpf-coincidente", True),
+    # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
+    # Conteúdo, que é onde ela se corrige.
+    "validity": ("conteudo", "#validade-do-processo-seletivo", True),
 }
 
 # Pendência do marco que **não** se resolve no marco. O peso é campo da Etapa, e a Etapa é quem o
@@ -2108,6 +2112,15 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "conteudo" and digitados is not None
                 else forms.secoes_do_edital(edital, snapshot_da_etapa)
             ),
+            # A regra de validade, na seção "Prazo de validade" (187, UX-1100). Na volta com recusa,
+            # o que foi escolhido, e não o gravado — como as seções.
+            "validade": (
+                forms.validade_para_o_formulario(
+                    forms.ler_validade(request.POST) if digitados is not None else edital.validade
+                )
+                if etapa == "conteudo"
+                else None
+            ),
             # Na apresentação por perguntas o número vem do servidor, e o script da etapa não o
             # reconta (069, R-003).
             "numeracao_apresentada": (
@@ -2882,6 +2895,18 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             for perfil in conteudo["profiles"]
         ]
     else:
+        if etapa == "conteudo":
+            # **A regra de validade, antes das seções** (187, T-001): coluna de raiz, por ato
+            # próprio, como o teto na etapa Inscrição — `replace_draft` não a carrega, e a recusa
+            # dela (prazo zero, campo faltando) interrompe a gravação antes de qualquer seção.
+            validade_command.atualizar_validade(
+                actor=ator,
+                edital_id=edital.id,
+                expected_revision=edital.revision,
+                regra=forms.ler_validade(request.POST),
+                correlation_id=request.correlation_id,
+            )
+            _recarregar(edital)
         colecao = COLECAO_DA_ETAPA[etapa]
         # O gravado, lido uma vez: a fusão por Perfil e a da regra normativa comparam com ele.
         persistidos = conteudo[colecao]
@@ -5772,6 +5797,7 @@ OPERACOES = {
     regra_cpf_command.OPERACAO: "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
+    validade_command.OPERACAO: "Alteração da validade do processo seletivo",
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",

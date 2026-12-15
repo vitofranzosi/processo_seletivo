@@ -236,6 +236,9 @@ ETAPAS = "etapas de avaliação"
 RECURSO_DOS_MARCOS = "recurso dos marcos"
 FORMA_DE_CONVOCACAO = "forma de convocação"
 REQUERIMENTO = "Requerimento de Matrícula"
+# A cláusula de validade gerada da regra estruturada (187, FR-8907): abre a seção, antes do
+# complemento que quem redige escreve — a regra é a fonte primária da disposição (D-006).
+VALIDADE = "validade do processo seletivo"
 
 
 @dataclass(frozen=True)
@@ -308,7 +311,9 @@ APRESENTACAO: tuple[SecaoApresentada, ...] = (
         partes=(REQUERIMENTO, "acesso-ao-curso", "homologacao-matricula"),
     ),
     SecaoApresentada("Certificado", "certificado"),
-    SecaoApresentada("Prazo de validade", "prazo-de-validade"),
+    SecaoApresentada(
+        "Prazo de validade", "prazo-de-validade", partes=(VALIDADE, "prazo-de-validade")
+    ),
     SecaoApresentada("Anexos", "anexos"),
     SecaoApresentada("Disposições finais", "disposicoes-finais"),
 )

@@ -76,14 +76,15 @@ que a fazia longa era a caixa-alta espaçada da legenda, que dobrava a largura d
       A norma que o documento acrescenta à seção (054, UX-132) é dita aqui, para quem elabora não a
       transcrever de novo: o teto de inscrições, a declaração do Requerimento de Matrícula.
       {% endcomment %}
+      {% if secao.key == "prazo-de-validade" %}{% include "interface/_validade_na_composicao.html" %}{% endif %}
       <p class="campo largo">
         {% comment %}Vazia nasce com duas linhas; preenchida, com as cinco de antes (FR-1030). A alça de redimensionar continua.{% endcomment %}
         <textarea id="secao-{{ secao.key }}" name="secao-{{ secao.key }}" rows="{% if secao.content %}5{% else %}2{% endif %}"
                   {% if not editavel %}disabled{% endif %}
                   aria-labelledby="titulo-{{ secao.key }}"
-                  {% if secao.norma %}aria-describedby="ajuda-{{ secao.key }}"{% endif %}>{{ secao.content }}</textarea>
+                  {% if secao.key == "prazo-de-validade" %}{% if validade.estruturada %}aria-describedby="complemento-da-validade"{% endif %}{% elif secao.norma %}aria-describedby="ajuda-{{ secao.key }}"{% endif %}>{{ secao.content }}</textarea>
       </p>
-      {% if secao.norma %}
+      {% if secao.norma and secao.key != "prazo-de-validade" %}
       <div class="ajuda" id="ajuda-{{ secao.key }}">
         <p>O documento acrescentará a esta seção, depois do texto, o que o Edital já declara:</p>
         {% for paragrafo in secao.norma %}<p>{{ paragrafo }}</p>{% endfor %}

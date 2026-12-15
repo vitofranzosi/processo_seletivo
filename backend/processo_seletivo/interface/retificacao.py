@@ -24,6 +24,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from processo_seletivo.editais.domain import cadastro_de_reserva, mutabilidade
 from processo_seletivo.editais.domain import secoes as catalogo
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
     PAPEIS_DO_RESULTADO,
     admite_publicacao_propria,
@@ -215,6 +216,28 @@ CAMPOS_DO_METODO_COMUM = [
     ("drawMethod/substitutionRule/rule", "Regra de substituição", REFERENCIA),
     ("drawMethod/substitutionRule/text", "Substituição, como se publica", TEXTO_LONGO),
 ]
+
+# A regra de validade do processo seletivo (187, FR-8936 a FR-8940). **Sempre oferecida**, como o
+# método do marco: no Edital que a declara, os quatro campos a alteram — e o que pode mudar depois
+# do início registrado é a conferência de domínio que decide, e não esta lista (D-009); no Edital
+# legado,
+# `validity` é nula, e os mesmos campos a fazem **nascer** inteira, pelo caminho de `nascendo` — que
+# emite um `REPLACE` do objeto, e não de folha para dentro do nulo (FR-8940). Declarada pela metade,
+# a publicação recusa, com o campo que falta.
+CAMPOS_DA_VALIDADE = [
+    ("validity/anchor", "Validade: de que publicação é contada", REFERENCIA),
+    ("validity/duration/amount", "Validade: prazo", INTEIRO),
+    ("validity/duration/unit", "Validade: unidade do prazo", REFERENCIA),
+    ("validity/extension", "Validade: prorrogação", REFERENCIA),
+]
+OPCOES_DA_VALIDADE = {
+    "validity/anchor": tuple(regra_da_validade.ROTULO_DO_MARCO.items()),
+    "validity/duration/unit": (
+        (regra_da_validade.MESES, "Meses"),
+        (regra_da_validade.ANOS, "Anos"),
+    ),
+    "validity/extension": tuple(regra_da_validade.ROTULO_DA_PRORROGACAO.items()),
+}
 
 # A modalidade sem Regra Normativa não recebe os campos dela: o caminho não existiria no
 # conteúdo, e endereçá-lo seria recusado por caminho inexistente. A tela oferece exatamente o
@@ -556,6 +579,7 @@ CAMPOS_DOCUMENTO = [
 COLECAO_DA_LISTA = {
     "CAMPOS_RAIZ": mutabilidade.RAIZ,
     "CAMPOS_DO_METODO_COMUM": mutabilidade.RAIZ,
+    "CAMPOS_DA_VALIDADE": mutabilidade.RAIZ,
     "CAMPOS_PERFIL": "profiles",
     "CAMPOS_DA_REVERSAO": "profiles",
     "CAMPOS_MODALIDADE": "competitionModalities",
@@ -1445,11 +1469,15 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
             "",
             conteudo,
             CAMPOS_RAIZ
+            + CAMPOS_DA_VALIDADE
             + (CAMPOS_DO_METODO_COMUM if isinstance(conteudo.get("drawMethod"), dict) else []),
             removivel=False,
             tipo="Edital",
-            opcoes=opcoes_do_metodo(),
+            opcoes={**opcoes_do_metodo(), **OPCOES_DA_VALIDADE},
             rotulos_do_vazio={
+                "validity/anchor": "Não estruturada — a validade fica só no texto do Edital",
+                "validity/duration/unit": "Não declarada",
+                "validity/extension": "Não declarada",
                 "drawMethod/algorithm": "Não declarado — o sorteio não terá como ser feito",
                 "drawMethod/source": "Não declarada — a semente não terá origem",
                 "drawMethod/normalization/rule": "Não declarada — a semente não se produz",

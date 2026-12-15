@@ -1,0 +1,46 @@
+{% comment %}
+A regra de validade do processo seletivo, na seção que trata dela (187, UX-1100, UX-1101).
+
+**Antes da caixa de texto**, porque é ela que abre a seção no documento: a regra é a fonte primária
+da disposição, e o texto vira complemento (D-006). Os campos de prazo e prorrogação ficam num bloco
+que a folha da etapa esconde enquanto a forma "não estruturada" estiver marcada — sem suporte ao
+seletor, eles aparecem sempre, e a forma "não estruturada" ignora o que vier deles (`ler_validade`).
+
+**A prévia é a do servidor**, e é a frase do documento por construção (T-003): ela se atualiza ao
+gravar a etapa, como toda norma acrescentada. Não há segunda redação em script.
+{% endcomment %}
+<fieldset class="validade" id="validade-do-processo-seletivo" aria-describedby="validade-ajuda">
+  <legend>Validade do processo seletivo</legend>
+  <p class="ajuda" id="validade-ajuda">Diga como o Edital conta a validade. A regra que você declarar
+    aqui é a que o GPS aplica: depois do término, ele não faz convocação nova.</p>
+  <div class="opcoes">
+    {% for valor, rotulo in validade.formas %}
+    <label class="opcao"><input type="radio" name="validade-forma" value="{{ valor }}"{% if validade.forma == valor %} checked{% endif %}{% if not editavel %} disabled{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </div>
+  <div class="validade-campos">
+    <p class="campo">
+      <label for="validade-quantidade">Prazo</label>
+      <input type="number" id="validade-quantidade" name="validade-quantidade" min="1" max="120" inputmode="numeric" value="{{ validade.quantidade }}"{% if not editavel %} disabled{% endif %}>
+      <select id="validade-unidade" name="validade-unidade" aria-label="Unidade do prazo"{% if not editavel %} disabled{% endif %}>
+        {% for valor, rotulo in validade.unidades %}<option value="{{ valor }}"{% if validade.unidade == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select>
+    </p>
+    <fieldset class="opcoes">
+      <legend>Prorrogação</legend>
+      {% for valor, rotulo in validade.prorrogacoes %}
+      <label class="opcao"><input type="radio" name="validade-prorrogacao" value="{{ valor }}"{% if validade.prorrogacao == valor %} checked{% endif %}{% if not editavel %} disabled{% endif %}> {{ rotulo }}</label>
+      {% endfor %}
+    </fieldset>
+  </div>
+  {% if validade.previa %}
+  <div class="validade-previa">
+    <p>Como sai no Edital, abrindo esta seção:</p>
+    <p>{{ validade.previa }}</p>
+  </div>
+  {% endif %}
+</fieldset>
+{% if validade.estruturada %}
+<p class="ajuda" id="complemento-da-validade">O texto abaixo sai depois da regra, como informações
+  complementares sobre a validade — o fundamento normativo, por exemplo. Não repita o prazo.</p>
+{% endif %}

@@ -5,3 +5,13 @@ fieldset.secao.gerada{border:0;background:none;padding:0;margin-bottom:.9rem}
 fieldset.secao.gerada>legend{float:left;padding:0;margin-right:.6rem;line-height:1.5rem}
 fieldset.secao.gerada .ajuda{margin:0;font-size:.8125rem;line-height:1.5rem}
 fieldset.secao.gerada .acao{margin-left:.35rem}
+/* A regra de validade do processo seletivo (187, UX-1100): antes da caixa de texto da seção. */
+fieldset.validade{border:0;padding:0;margin:0 0 .75rem}
+fieldset.validade>legend{font-weight:600;text-transform:none;letter-spacing:0}
+fieldset.validade .opcoes{margin:.25rem 0 .5rem}
+fieldset.validade fieldset.opcoes{border:0;padding:0}
+.validade-campos input[type=number]{width:5rem}
+/* A divulgação progressiva: com a forma "não estruturada" marcada, o prazo e a prorrogação somem. */
+fieldset.validade:has(input[name=validade-forma][value=""]:checked) .validade-campos{display:none}
+.validade-previa{border-left:3px solid currentcolor;padding-left:.75rem;margin:.5rem 0 0}
+.validade-previa p{margin:.25rem 0}

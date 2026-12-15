@@ -116,6 +116,12 @@ PDF ao lado. O seu trabalho é poupar a digitação dela, **sem nunca enganá-la
   - Dois capítulos da mesma matéria podem usar a mesma chave.
 - **Limite de inscrições** (`limite_de_inscricoes_por_candidato`): "uma única inscrição por
   candidato" é `{"valor": 1, "origem": ...}`.
+- **Validade** (`validade`): a regra que o edital declara, e só ela. "2 anos a contar da
+  homologação do resultado final, prorrogável uma única vez por igual período" é
+  `{"marco": "homologacao_do_resultado_final", "prazo": 2, "unidade": "anos", "prorrogacao":
+  "uma_unica_vez", "origem": ...}`. "Prorrogável por igual período", sem dizer quantas vezes, é
+  `vezes_nao_declaradas`; sem menção a prorrogação, `nao_prevista`. Contada de outro fato, ou até
+  uma data, é `nao_representavel`. Copie também a cláusula para a seção `prazo-de-validade`.
 - **Contagens** (`contagens`): o que o edital anuncia ("6 polos", "280 vagas"), para o GPS comparar.
 
 ## Referências locais

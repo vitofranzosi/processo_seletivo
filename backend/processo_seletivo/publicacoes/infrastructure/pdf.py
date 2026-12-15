@@ -28,6 +28,7 @@ from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.documentos import denominacao_do_codigo
 from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
@@ -4905,7 +4906,11 @@ def _materializaveis(snapshot):
             if corpo is None or not fonte_presente(snapshot, secao.get("source")):
                 continue
             materializaveis.append((secao, corpo))
-        elif _paragrafos(secao.get("content", "")) or _norma_da_secao(secao, snapshot):
+        elif (
+            _paragrafos(secao.get("content", ""))
+            or _abertura_da_secao(secao, snapshot)
+            or _norma_da_secao(secao, snapshot)
+        ):
             materializaveis.append((secao, None))
     return materializaveis
 
@@ -5238,7 +5243,8 @@ def _texto_da_secao(composicao, secao, snapshot, *, antes=ANTES_DE_BLOCO):
     vai com ela: as duas são uma regra, e a paginação não as separa quando cabem numa página
     (FR-1391).
     """
-    paragrafos = [(texto, 0.0) for texto in _paragrafos(secao.get("content", ""))]
+    paragrafos = _abertura_da_secao(secao, snapshot)
+    paragrafos += [(texto, 0.0) for texto in _paragrafos(secao.get("content", ""))]
     paragrafos += _norma_da_secao(secao, snapshot, composicao.redacao)
     declaracao = [texto for texto, recuo in paragrafos if recuo == RECUO_DA_DECLARACAO]
     corrido = [(texto, recuo) for texto, recuo in paragrafos if recuo != RECUO_DA_DECLARACAO]
@@ -5403,6 +5409,32 @@ def requerimento_de_matricula(snapshot, *, redacao=REDACAO_VIGENTE):
     return partes
 
 
+SECAO_DA_VALIDADE = "prazo-de-validade"
+
+
+def clausula_da_validade(regra):
+    """A cláusula de validade que a regra publica, ou `None` (187, FR-8906, T-003).
+
+    A redação mora no domínio (`editais/domain/validade.py`, `clausula`), e não aqui: o assistente
+    de dúvidas a lê também, e o pacote dele não importa o compositor. O documento, a prévia da
+    composição e o assistente leem a mesma função — a prévia é a frase do documento por construção.
+    """
+    return regra_da_validade.clausula(regra)
+
+
+def _abertura_da_secao(secao, snapshot):
+    """Os parágrafos que o sistema põe **antes** do texto de quem redigiu (187, FR-8907, D-006).
+
+    Só a cláusula de validade, por enquanto: a regra estruturada é a fonte primária da disposição, e
+    o texto da seção vira complemento — o fundamento, a observação. Abrindo a seção, a cláusula é a
+    primeira coisa que o candidato lê, e o complemento não pode passar por ela.
+    """
+    if secao.get("key") == SECAO_DA_VALIDADE:
+        frase = clausula_da_validade(snapshot.get("validity"))
+        return [(frase, 0.0)] if frase else []
+    return []
+
+
 def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
     """Os parágrafos que o sistema acrescenta a uma seção textual, depois do texto de quem redigiu.
 
@@ -5423,8 +5455,15 @@ def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
 
 
 def norma_acrescentada(key, snapshot):
-    """O texto que o documento acrescentará à seção `key`, para a tela o mostrar (054, UX-132)."""
-    return [texto for texto, _ in _norma_da_secao({"key": key}, snapshot)]
+    """O texto que o documento acrescentará à seção `key`, para a tela o mostrar (054, UX-132).
+
+    A abertura entra primeiro, na ordem em que o documento a imprime (187): é por aqui que a tela
+    Conteúdo mostra a cláusula de validade gerada, ao lado do complemento.
+    """
+    secao = {"key": key}
+    return [
+        texto for texto, _ in _abertura_da_secao(secao, snapshot) + _norma_da_secao(secao, snapshot)
+    ]
 
 
 def fecho(local, data_do_ato):

@@ -1125,7 +1125,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # de Processo e de Edital depois de criados. Não acrescenta coluna nem percorre linha: é o
         # banco recusando mover um certame de unidade, o que nenhum caminho da aplicação faz
         # (110, FR-3333, `D-013`).
-        "processos": 5,
+        # **Sobe para 6 com a 187**: a `processos/0006` acrescenta `validade` ao Edital — a regra de
+        # validade do processo seletivo, anulável. Não percorre linha: todo Edital existente fica
+        # "não estruturado", que é a verdade sobre ele (187, FR-8903).
+        "processos": 6,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato

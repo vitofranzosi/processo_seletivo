@@ -10,11 +10,11 @@ test-pg DB_NAME=ps_187`).
 
 ## Phase 1: Setup
 
-- [ ] T001 Ambiente isolado. `uv sync --extra dev`; `.env` da worktree com `DB_NAME=ps_187` e `POSTGRES_DB=ps_187`; `make preparar DB_NAME=ps_187`.
+- [X] T001 Ambiente isolado. `uv sync --extra dev`; `.env` da worktree com `DB_NAME=ps_187` e `POSTGRES_DB=ps_187`; `make preparar DB_NAME=ps_187`.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Contas puras em `processo_seletivo/divulgacao/domain/validade.py`:
+- [X] T002 Contas puras em `processo_seletivo/divulgacao/domain/validade.py`:
   - `somar_meses`;
   - `meses_da_regra`;
   - `termino(inicio, regra, n)`;
@@ -26,28 +26,28 @@ test-pg DB_NAME=ps_187`).
   - `concede(antes, depois)`.
 
   Referências: T-013, data-model.
-- [ ] T003 [P] Testes de unidade das contas em `tests/unit/divulgacao/test_validade_calendario.py`: fim de mês, 29/02, prorrogação sobre o início, fuso, condição nos cinco casos e `concede`. SC-3104.
-- [ ] T004 Forma e normalização da regra em `processo_seletivo/editais/domain/validade.py`: constantes, `normalizar(regra)` e `problemas(regra)`. Referência: T-002.
-- [ ] T005 Coluna `Edital.validade` em `processo_seletivo/processos/models.py`, com a migration `processo_seletivo/processos/migrations/0006_validade.py`.
-- [ ] T006 Degrau 29. Em `processo_seletivo/shared/canonical.py`: `SCHEMA_VERSION` e o comentário. Em `processo_seletivo/publicacoes/domain/elevacao.py`: `DEGRAUS_DA_RAIZ[29]`. Em `processo_seletivo/publicacoes/application/publish_edital.py`: a chave `validity` no snapshot.
-- [ ] T007 [P] Contrato da elevação em `tests/contract/test_elevacao_degrau_29.py`: o acervo vira `null`, e um snapshot com regra a preserva. Ajustar o censo em `tests/integration/publicacoes/test_elevacao_de_versao.py`.
+- [X] T003 [P] Testes de unidade das contas em `tests/unit/divulgacao/test_validade_calendario.py`: fim de mês, 29/02, prorrogação sobre o início, fuso, condição nos cinco casos e `concede`. SC-3104.
+- [X] T004 Forma e normalização da regra em `processo_seletivo/editais/domain/validade.py`: constantes, `normalizar(regra)` e `problemas(regra)`. Referência: T-002.
+- [X] T005 Coluna `Edital.validade` em `processo_seletivo/processos/models.py`, com a migration `processo_seletivo/processos/migrations/0006_validade.py`.
+- [X] T006 Degrau 29. Em `processo_seletivo/shared/canonical.py`: `SCHEMA_VERSION` e o comentário. Em `processo_seletivo/publicacoes/domain/elevacao.py`: `DEGRAUS_DA_RAIZ[29]`. Em `processo_seletivo/publicacoes/application/publish_edital.py`: a chave `validity` no snapshot.
+- [X] T007 [P] Contrato da elevação em `tests/contract/test_elevacao_degrau_29.py`: o acervo vira `null`, e um snapshot com regra a preserva. Ajustar o censo em `tests/integration/publicacoes/test_elevacao_de_versao.py`.
 
 ## Phase 3: User Story 1 — declarar e publicar a regra (P1) · incremento A
 
 **Independent Test**: compor, publicar e ler a cláusula no PDF, na Revisão e no portal.
 
-- [ ] T008 [US1] Função de redação `clausula_da_validade(regra)` em `processo_seletivo/publicacoes/infrastructure/pdf.py`, e o encaixe na apresentação plana (`_norma_da_secao`, `norma_acrescentada`). Referência: T-003.
-- [ ] T009 [US1] Lugar `VALIDADE`: em `processo_seletivo/editais/domain/secoes.py`, a constante e a `SecaoApresentada`; em `processo_seletivo/publicacoes/infrastructure/apresentacao.py`, `_lugar_presente`, `COMPOSICAO_DO_LUGAR` e `_SUBSECAO_DO_LUGAR`. Ajustar `tests/unit/editais/test_catalogo_apresentado.py`. Referência: T-004.
-- [ ] T010 [US1] Comando `atualizar_validade` (compare_and_swap e trilha) em `processo_seletivo/editais/application/validade.py`.
-- [ ] T011 [US1] Composição: leitura dos rádios e campos em `processo_seletivo/interface/forms.py`; gravação na etapa Conteúdo em `processo_seletivo/interface/views.py` (`_gravar_etapa`, contexto da etapa); o grupo em `processo_seletivo/interface/templates/interface/compor_conteudo.html`; a divulgação progressiva no JavaScript e na folha da etapa. UX-1100, UX-1101.
-- [ ] T012 [US1] Validação na publicação, em `processo_seletivo/editais/domain/validation.py`: o impeditivo de forma e a advertência `COMPLEMENTO_DA_VALIDADE_REPETE_PRAZO` (T-005). A pendência aponta para a etapa em `DESTINO_DA_PENDENCIA`.
-- [ ] T013 [US1] Revisão: o bloco "Validade do processo seletivo", a partição `_LIDOS_POR_COLECAO[RAIZ]` e `NAO_MOSTRADOS`, em `processo_seletivo/interface/revisao.py`.
-- [ ] T014 [US1] Mutabilidade dos quatro campos e `PODE_PASSAR_A_EXISTIR` em `processo_seletivo/editais/domain/mutabilidade.py`; os campos na tela da Retificação (`CAMPOS_RAIZ`, opções dos `REFERENCIA`) em `processo_seletivo/interface/retificacao.py`; os rótulos em `processo_seletivo/publicacoes/domain/alteracoes.py`. Ajustar a contagem em `tests/interface/test_campos_vem_do_contrato.py` e o Edital máximo em `tests/contract/test_mutabilidade.py`.
-- [ ] T015 [P] [US1] Reaproveitamento (a coluna, sem registros) em `processo_seletivo/editais/application/reaproveitamento.py`.
-- [ ] T016 [P] [US1] Importação em `processo_seletivo/editais/importacao/recursos/esquema.json`, `traducao.py` e `NUCLEO.md`, e a aplicação em `processo_seletivo/editais/application/importacao.py`. FR-8948.
-- [ ] T017 [P] [US1] Assistente: a cobertura de `/validity` (e `VERSAO_DO_ESQUEMA`) em `processo_seletivo/duvidas/domain/cobertura.py`, e a cláusula na fonte da seção em `processo_seletivo/duvidas/domain/fontes.py`. FR-8949.
-- [ ] T018 [P] [US1] Testes da cláusula, das três formas e dos dois marcos em `tests/unit/editais/test_clausula_da_validade.py`: a amostra de seis FIC e seis de bolsista e "uma única vez" só em `ONCE`. SC-3101.
-- [ ] T019 [P] [US1] Testes de interface em `tests/interface/test_compor_validade.py`: composição; prévia idêntica ao PDF; advertência; Revisão; reaproveitamento; importação. SC-3100.
+- [X] T008 [US1] Função de redação `clausula_da_validade(regra)` em `processo_seletivo/publicacoes/infrastructure/pdf.py`, e o encaixe na apresentação plana (`_norma_da_secao`, `norma_acrescentada`). Referência: T-003.
+- [X] T009 [US1] Lugar `VALIDADE`: em `processo_seletivo/editais/domain/secoes.py`, a constante e a `SecaoApresentada`; em `processo_seletivo/publicacoes/infrastructure/apresentacao.py`, `_lugar_presente`, `COMPOSICAO_DO_LUGAR` e `_SUBSECAO_DO_LUGAR`. Ajustar `tests/unit/editais/test_catalogo_apresentado.py`. Referência: T-004.
+- [X] T010 [US1] Comando `atualizar_validade` (compare_and_swap e trilha) em `processo_seletivo/editais/application/validade.py`.
+- [X] T011 [US1] Composição: leitura dos rádios e campos em `processo_seletivo/interface/forms.py`; gravação na etapa Conteúdo em `processo_seletivo/interface/views.py` (`_gravar_etapa`, contexto da etapa); o grupo em `processo_seletivo/interface/templates/interface/compor_conteudo.html`; a divulgação progressiva no JavaScript e na folha da etapa. UX-1100, UX-1101.
+- [X] T012 [US1] Validação na publicação, em `processo_seletivo/editais/domain/validation.py`: o impeditivo de forma e a advertência `COMPLEMENTO_DA_VALIDADE_REPETE_PRAZO` (T-005). A pendência aponta para a etapa em `DESTINO_DA_PENDENCIA`.
+- [X] T013 [US1] Revisão: o bloco "Validade do processo seletivo", a partição `_LIDOS_POR_COLECAO[RAIZ]` e `NAO_MOSTRADOS`, em `processo_seletivo/interface/revisao.py`.
+- [X] T014 [US1] Mutabilidade dos quatro campos e `PODE_PASSAR_A_EXISTIR` em `processo_seletivo/editais/domain/mutabilidade.py`; os campos na tela da Retificação (`CAMPOS_RAIZ`, opções dos `REFERENCIA`) em `processo_seletivo/interface/retificacao.py`; os rótulos em `processo_seletivo/publicacoes/domain/alteracoes.py`. Ajustar a contagem em `tests/interface/test_campos_vem_do_contrato.py` e o Edital máximo em `tests/contract/test_mutabilidade.py`.
+- [X] T015 [P] [US1] Reaproveitamento (a coluna, sem registros) em `processo_seletivo/editais/application/reaproveitamento.py`.
+- [X] T016 [P] [US1] Importação em `processo_seletivo/editais/importacao/recursos/esquema.json`, `traducao.py` e `NUCLEO.md`, e a aplicação em `processo_seletivo/editais/application/importacao.py`. FR-8948.
+- [X] T017 [P] [US1] Assistente: a cobertura de `/validity` (e `VERSAO_DO_ESQUEMA`) em `processo_seletivo/duvidas/domain/cobertura.py`, e a cláusula na fonte da seção em `processo_seletivo/duvidas/domain/fontes.py`. FR-8949.
+- [X] T018 [P] [US1] Testes da cláusula, das três formas e dos dois marcos em `tests/unit/editais/test_clausula_da_validade.py`: a amostra de seis FIC e seis de bolsista e "uma única vez" só em `ONCE`. SC-3101.
+- [X] T019 [P] [US1] Testes de interface em `tests/interface/test_compor_validade.py`: composição; prévia idêntica ao PDF; advertência; Revisão; reaproveitamento; importação. SC-3100.
 
 ## Phase 4: User Story 2 — registrar o início (P1) · incremento B
 
@@ -95,7 +95,7 @@ test-pg DB_NAME=ps_187`).
 
 **Independent Test**: acrescentar a regra por Retificação a um Edital publicado sem ela.
 
-- [ ] T042 [US6] O nascimento de `validity` na raiz da tela da Retificação, em `processo_seletivo/interface/retificacao.py` (T-016).
+- [X] T042 [US6] O nascimento de `validity` na raiz da tela da Retificação, em `processo_seletivo/interface/retificacao.py` (T-016).
 - [ ] T043 [US6] A conferência `_recusar_mudanca_da_validade` em `processo_seletivo/publicacoes/application/retificacoes.py`, com a antecipação em "Ver o que vai mudar" (`interface/views.py`). D-009.
 - [ ] T044 [P] [US6] Testes em `tests/integration/publicacoes/test_retificacao_da_validade.py`: a tabela da D-009; o nascimento em legado; os atos anteriores preservados.
 

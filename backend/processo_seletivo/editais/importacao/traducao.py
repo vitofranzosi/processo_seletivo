@@ -34,6 +34,7 @@ from zoneinfo import ZoneInfo
 # começo do parágrafo, que é Impede na publicação (`typed_numbering_conflict`). A primeira versão
 # tinha regra própria, que aceitava número solto — e "10 vagas são reservadas" perdia o "10",
 # "2027" virava "27". Retirar mais do que o domínio recusa é alterar o texto normativo.
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.numeracao_digitada import numero_de_subitem
 
 # A zona institucional, a mesma de `shared/tempo.py`. Repetida aqui porque este módulo é puro e não
@@ -92,6 +93,8 @@ class Traducao:
     resumo: dict
     provisoria: bool = False
     extensoes: list[str] = field(default_factory=list)
+    # A regra de validade do processo seletivo (187, FR-8948): só a regra, no formato publicado.
+    validade: dict | None = None
 
 
 def resumo_das_decisoes(decisoes: dict) -> str:
@@ -755,6 +758,38 @@ class _Tradutor:
             )
         return None
 
+    def validade(self):
+        """A regra de validade (187, FR-8948). Nunca cria início nem prorrogação: são atos da
+        execução, praticados depois da publicação."""
+        declarada = self.documento.get("validade")
+        if isinstance(declarada, dict) and "marco" in declarada:
+            return regra_da_validade.montar(
+                marco={
+                    "resultado_final": regra_da_validade.RESULTADO_FINAL,
+                    "homologacao_do_resultado_final": (
+                        regra_da_validade.HOMOLOGACAO_DO_RESULTADO_FINAL
+                    ),
+                }[declarada["marco"]],
+                quantidade=declarada["prazo"],
+                unidade={"meses": regra_da_validade.MESES, "anos": regra_da_validade.ANOS}[
+                    declarada["unidade"]
+                ],
+                prorrogacao={
+                    "nao_prevista": regra_da_validade.NAO_PREVISTA,
+                    "uma_unica_vez": regra_da_validade.UMA_UNICA_VEZ,
+                    "vezes_nao_declaradas": regra_da_validade.VEZES_NAO_DECLARADAS,
+                }[declarada["prorrogacao"]],
+            )
+        if _estado(declarada) == "incerto":
+            self.nao_importar(
+                "validade",
+                "",
+                "Validade do processo seletivo",
+                "validade_incerta",
+                f"A validade está incerta no arquivo: {declarada['motivo']}",
+            )
+        return None
+
     def conferir(self, profiles, schedule, requisitos):
         identificacao = self.documento["identificacao"]
         numero, ano = identificacao["numero"], identificacao["ano"]
@@ -842,6 +877,7 @@ def traduzir(documento, decisoes=None, *, provisorio=False, destino=None, nova=u
     stages = t.etapas()
     sections = t.secoes()
     teto = t.teto()
+    validade = t.validade()
     t.conferir(profiles, schedule, requisitos)
     payload = {
         "profiles": profiles,
@@ -870,6 +906,7 @@ def traduzir(documento, decisoes=None, *, provisorio=False, destino=None, nova=u
     return Traducao(
         payload=payload,
         teto=teto,
+        validade=validade,
         pedidas=t.pedidas,
         pendentes=t.pendentes,
         decisoes=t.aplicadas,
