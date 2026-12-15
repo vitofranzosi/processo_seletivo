@@ -49,6 +49,11 @@ def fim_do_dia(dia: date) -> datetime:
     return datetime.combine(dia, time.max, tzinfo=ZONA)
 
 
+def inicio_do_dia(dia: date) -> datetime:
+    """O primeiro instante de `dia` na zona institucional — o de um fato registrado só pela data."""
+    return datetime.combine(dia, time.min, tzinfo=ZONA)
+
+
 def data_institucional(instante: datetime) -> date:
     """A data civil de um instante na zona institucional — nunca a do fuso do servidor."""
     return instante.astimezone(ZONA).date()

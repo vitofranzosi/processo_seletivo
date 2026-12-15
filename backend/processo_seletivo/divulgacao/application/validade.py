@@ -623,9 +623,12 @@ def frase_da_gestao(leitura):
     frase = f"Vigente até {situacao.termino:%d/%m/%Y}"
     if situacao.proxima_do_fim:
         dias = situacao.dias_restantes
-        frase += (
-            " · termina hoje" if dias == 0 else f" · faltam {dias} dia{'s' if dias > 1 else ''}"
-        )
+        if dias == 0:
+            frase += " · termina hoje"
+        elif dias == 1:
+            frase += " · falta 1 dia"
+        else:
+            frase += f" · faltam {dias} dias"
     return frase
 
 

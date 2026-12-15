@@ -24,8 +24,8 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-8909 | `interface/revisao.py` (`_validade_do_processo_seletivo`) | `tests/unit/interface/test_revisao.py` (partição) |
 | FR-8910 a FR-8916 | `divulgacao/application/validade.py` (`registrar_inicio`) | exe `TestOInicio`; op `test_o_inicio_pendente…` |
 | FR-8917 a FR-8920 | `divulgacao/domain/validade.py` | cal `TestACondicao`, calendário |
-| FR-8921 a FR-8924, FR-8926 | `exigir_validade_para_provimento`; `convocar.py`, `externa.py`, `acrescimo*.py` | exe `TestOInicio`, `TestAExpiracao`, `test_depois_do_termino_o_acrescimo…` |
-| FR-8925 | a conferência só na chamada nova (`correcao is None`) | exe (a correção não passa pela conferência); integração da `120` inalterada |
+| FR-8921 a FR-8924, FR-8926 | `exigir_validade_para_provimento`; `convocar.py`, `externa.py`, `acrescimo*.py` | exe `TestOInicio`, `TestAExpiracao`, `TestARevisaoDeCodigo`, `test_depois_do_termino_o_acrescimo…`, `test_o_acrescimo_com_data_do_fato…` |
+| FR-8925 | a conferência só na chamada nova (`correcao is None`) | exe `TestAContinuidade` (documento, conferência e desfecho depois do término; a correção e a vaga não preenchida não param na validade) |
 | FR-8927 | `exigir_validade_para_provimento` sem regra | exe `TestSemRegra` |
 | FR-8928 a FR-8933 | `prorrogar`; `divulgacao/infrastructure/documento_da_validade.py` | exe `TestAProrrogacao`; op `test_a_prorrogacao_pela_tela…` |
 | FR-8934, FR-8935 | `divulgacao/models.py`; `divulgacao/migrations/0009_…`; `seguranca/papeis.py` | exe `test_o_registro_e_append_only`; `test_database_permissions.py` |
@@ -48,7 +48,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | UX-1100 | `_validade_na_composicao.html`; `compor-conteudo.css` (divulgação progressiva) | comp `TestAEtapa` |
 | UX-1101 | a prévia é `norma_acrescentada`; o complemento ganha `complemento-da-validade` | comp `test_a_regra_fica_gravada…` |
 | UX-1102 | a linha "Validade" em `cc-estados` do Centro | op `test_o_edital_encerrado…`; `auditoria-de-ui.md` |
-| UX-1103 | `_caminho_da_validade`; `convocacao.html`, `ocupacao.html` | `auditoria-de-ui.md` (a tela da sequência fica sem o link; ver *Pendências*) |
+| UX-1103 | `_caminho_da_validade`; `convocacao.html`, `ocupacao.html`, `ocupacao_chamada_externa.html` | op `test_a_recusa_na_chamada_externa…` |
 | UX-1104 | "Registrar início da validade", nunca "homologação" | op `test_o_inicio_pendente…` |
 | UX-1105 | o portal expirado mantém os atos | op `test_expirada_o_portal_diz_e_nada_some` |
 | UX-1106 | "Prorrogação da validade nº N"; o Kit continua só com as inscrições | `auditoria-de-ui.md` |
@@ -59,7 +59,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 |---|---|
 | SC-3100 | comp `test_a_regra_fica_gravada…` (a prévia é a cláusula do documento) |
 | SC-3101 | cla (doze Editais da amostra) |
-| SC-3102 | exe `TestAExpiracao`, `test_depois_do_termino_o_acrescimo…` |
+| SC-3102 | exe `TestAExpiracao`, `TestAContinuidade`, `test_depois_do_termino_o_acrescimo…` |
 | SC-3103 | exe `TestOInicio` |
 | SC-3104 | cal |
 | SC-3105 | exe `test_a_mesma_chave…`, `test_motivo_e_obrigatorio…`; a trava do Processo e a constraint `uq_prorrogacao_da_validade_numero` |

@@ -184,3 +184,31 @@ class TestOPortal:
         termino = declarado["termino"].split("-")
         assert f"Validade encerrada em {termino[2]}/{termino[1]}/{termino[0]}" in portal
         assert "Edital" in portal
+
+
+def test_a_recusa_na_chamada_externa_leva_a_pagina_da_validade(conduz, com_definitiva):
+    """UX-1103 também na tela da chamada externa, que mostra a recusa como aviso."""
+    from tests.fixtures.corte import MARCO
+    from tests.integration.divulgacao.test_validade_em_execucao import _proxima
+
+    edital, _ = com_definitiva
+    # Um dia depois da publicação: a data do ato, arredondada ao minuto, não pode cair antes dela.
+    amanha = timezone.now() + timedelta(days=1)
+    with mock.patch("django.utils.timezone.now", return_value=amanha):
+        resposta = conduz.post(
+            reverse("interface:chamada-externa", args=[edital.id, MARCO]),
+            {
+                "lista": "",
+                "inscricao": str(_proxima(edital)),
+                "fundamento": "Desistência da titular, item 8.2.",
+                "ato_em": timezone.localtime(amanha).strftime("%Y-%m-%dT%H:%M"),
+                "documento": "Ofício 12/2026",
+                "vencimento": "",
+                "confirmar": "1",
+                "chave": "externa-187",
+            },
+        )
+
+    corpo = resposta.content.decode()
+    assert "Registre o início da validade" in corpo
+    assert reverse("interface:validade-do-processo-seletivo", args=[edital.id]) in corpo

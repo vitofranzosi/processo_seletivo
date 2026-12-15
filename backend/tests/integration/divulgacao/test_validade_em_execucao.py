@@ -513,3 +513,167 @@ def test_a_importacao_confere_o_prazo_pela_regra_da_composicao(prazo, unidade, i
     assert (regra is not None) is importada
     motivos = [item["motivo"] for item in tradutor.nao_importados]
     assert motivos == ([] if importada else ["validade_invalida"])
+
+
+class TestAContinuidade:
+    """FR-8925 e SC-3102: o que foi convocado durante a validade segue depois do término.
+
+    A convocada é chamada dois dias antes do término, com prazo de dez dias; o relógio passa do
+    término, e ela envia documento, a comissão confere e desfecha. A correção e a vaga não
+    preenchida não são recusadas por validade — elas param na conferência própria de cada uma.
+    """
+
+    @pytest.fixture
+    def com_documentos(
+        self, db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+    ):
+        from tests.fixtures import documentos_da_convocacao as cenarios
+
+        cenario = cenarios.montar(
+            gestor,
+            api_client,
+            manager_headers,
+            process_payload,
+            documentos=cenarios.documentos_do_aluno(),
+            prefixo="continua-187",
+            publicar=_publicar_com(DOIS_ANOS_UMA_VEZ),
+        )
+        publicacao = _definitiva(cenario[0])
+        _registrar(cenario[0], gestor, publicacao)
+        inicio = conta.data_institucional(publicacao.publicado_em)
+        return cenario, conta.fim_do_dia(conta.somar_meses(inicio, 24))
+
+    def test_documento_conferencia_e_desfecho_seguem_depois_do_termino(
+        self, com_documentos, gestor
+    ):
+        from processo_seletivo.convocacao.domain import nomes
+        from tests.fixtures import documentos_da_convocacao as cenarios
+
+        cenario, fim = com_documentos
+        edital = cenario[0]
+        antes = fim - timedelta(days=2)
+        with mock.patch("django.utils.timezone.now", return_value=antes):
+            pessoa, convocacao = cenarios.convocar_primeira(
+                cenario, gestor, chave="continua", vencimento=fim + timedelta(days=10)
+            )
+
+        depois = fim + timedelta(days=3)
+        with mock.patch("django.utils.timezone.now", return_value=depois):
+            cenarios.apresentar(pessoa, convocacao, cenarios.CERTIDAO)
+            conferencia = cenarios.conferir(
+                gestor, convocacao, cenarios.CERTIDAO, "CONFORME", chave="continua-conf"
+            )
+            cenarios.desfechar(
+                edital, gestor, convocacao, nomes.DESISTENCIA_EXPRESSA, "continua-desfecho"
+            )
+            # Uma chamada nova, no mesmo instante, é recusada: a diferença é ser provimento.
+            with pytest.raises(DomainError) as recusa:
+                convocar(edital, gestor, _proxima(edital), idempotency_key="continua-nova")
+
+        assert conferencia.resultado == "CONFORME"
+        assert recusa.value.code == validade.VALIDADE_EXPIRADA
+
+    def test_a_correcao_e_a_vaga_nao_preenchida_nao_param_na_validade(self, com_documentos, gestor):
+        from processo_seletivo.ocupacao.application.destinacao import declarar_nao_preenchida
+        from tests.fixtures import documentos_da_convocacao as cenarios
+        from tests.fixtures.edital import PROFILE_ID
+
+        cenario, fim = com_documentos
+        edital = cenario[0]
+        with mock.patch("django.utils.timezone.now", return_value=fim - timedelta(days=2)):
+            _pessoa, convocacao = cenarios.convocar_primeira(
+                cenario, gestor, chave="corrige", vencimento=fim + timedelta(days=10)
+            )
+
+        with mock.patch("django.utils.timezone.now", return_value=fim + timedelta(days=3)):
+            with pytest.raises(DomainError) as correcao:
+                convocar(
+                    edital,
+                    gestor,
+                    convocacao.inscricao_id,
+                    idempotency_key="corrige-depois",
+                    correcao={"convocacao_id": convocacao.id, "assinatura": "outra"},
+                    motivo="Prazo informado com erro.",
+                    vencimento=fim + timedelta(days=20),
+                )
+            with pytest.raises(DomainError) as nao_preenchida:
+                declarar_nao_preenchida(
+                    actor=gestor,
+                    processo_id=edital.processo_id,
+                    edital_id=edital.id,
+                    perfil_id=PROFILE_ID,
+                    marco_id=MARCO,
+                    lista_id=None,
+                    fundamento="Sem candidato habilitado.",
+                    assinatura="outra",
+                    fatos_externos=lambda *_, **__: {},
+                    idempotency_key="nao-preenchida-depois",
+                    correlation_id="teste-187",
+                )
+
+        assert correcao.value.code != validade.VALIDADE_EXPIRADA
+        assert nao_preenchida.value.code != validade.VALIDADE_EXPIRADA
+
+
+def test_o_acrescimo_com_data_do_fato_e_julgado_por_ela(com_regra, gestor):
+    """O acréscimo da 184 que registra um fato passado segue a data do fato (FR-8922)."""
+    from processo_seletivo.ocupacao.application.acrescimo_do_perfil import (
+        acrescentar_vagas_no_perfil,
+    )
+    from tests.fixtures.edital import PROFILE_ID
+
+    edital, _ = com_regra
+    publicacao = _definitiva(edital)
+    _registrar(edital, gestor, publicacao)
+    inicio = conta.data_institucional(publicacao.publicado_em)
+    termino = conta.somar_meses(inicio, 24)
+
+    def acrescentar(chave, **extra):
+        return acrescentar_vagas_no_perfil(
+            actor=gestor,
+            processo_id=edital.processo_id,
+            edital_id=edital.id,
+            perfil_id=PROFILE_ID,
+            marco_id=MARCO,
+            quantidade=1,
+            origem="Demanda da Administração",
+            fundamento="Bolsa autorizada.",
+            chamadas_do_perfil=lambda **_: [],
+            leitura_confirmada="qualquer",
+            idempotency_key=chave,
+            correlation_id="teste-187",
+            **extra,
+        )
+
+    with _adiantado(365 * 2 + 10):
+        with pytest.raises(DomainError) as sem_data:
+            acrescentar("sem-data")
+        with pytest.raises(DomainError) as com_data:
+            acrescentar("com-data", fato_em=termino - timedelta(days=5))
+
+    assert sem_data.value.code == validade.VALIDADE_EXPIRADA
+    # Com a data do fato dentro da validade, a recusa, se houver, é de outra natureza.
+    assert com_data.value.code != validade.VALIDADE_EXPIRADA
+
+
+@pytest.mark.parametrize(
+    ("dias", "frase"),
+    [(0, "termina hoje"), (1, "falta 1 dia"), (2, "faltam 2 dias")],
+)
+def test_a_linha_do_centro_concorda_com_os_dias(dias, frase):
+    from datetime import datetime
+
+    from processo_seletivo.shared.tempo import ZONA
+
+    inicio = date(2027, 3, 15)
+    termino = conta.somar_meses(inicio, 24)
+    agora = datetime.combine(termino - timedelta(days=dias), datetime.min.time(), tzinfo=ZONA)
+    leitura = validade.Leitura(
+        situacao=conta.condicao(
+            regra=DOIS_ANOS_UMA_VEZ, inicio=inicio, usadas=0, ha_definitiva=True, agora=agora
+        ),
+        registro_do_inicio=None,
+        prorrogacoes=(),
+    )
+
+    assert validade.frase_da_gestao(leitura).endswith(frase)

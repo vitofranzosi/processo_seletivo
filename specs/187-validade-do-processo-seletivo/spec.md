@@ -386,7 +386,8 @@ início.
   registrar chamada externa (`184`).
 - **FR-8922** — Com a validade expirada, todo ato de provimento DEVE ser recusado com
   `validade_expirada`, dizendo a data do término, a regra e o início que a fundamentam. Na chamada
-  externa, o instante considerado é a data do ato externo.
+  externa, o instante considerado é a data do ato externo; no acréscimo que registra um fato passado,
+  o primeiro instante do dia do fato. *(Ajustada na revisão de código de 15/12/2026.)*
 - **FR-8923** — Com a condição **início pendente**, todo ato de provimento cujo recorte tenha
   publicação definitiva vigente DEVE ser recusado com `inicio_da_validade_nao_registrado`, e a recusa
   DEVE oferecer o caminho para o registro. No acréscimo de vagas, o recorte é o do Perfil, e a
