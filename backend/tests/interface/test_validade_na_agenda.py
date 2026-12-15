@@ -187,7 +187,12 @@ def test_o_termino_aparece_no_dia_com_a_natureza_e_o_caminho(
     lido = texto(corpo)
     assert lido.count("Prazo derivado da validade do processo seletivo, e não Evento do") == 1
     caminho = reverse("interface:validade-do-processo-seletivo", args=[com_inicio.id])
-    assert f'href="{caminho}"' in corpo
+    # A página da validade é da gestão da comissão e da auditoria: a pessoa sem papel vê o marco
+    # e o link do Edital, mas não um link que a levaria à recusa (revisão de código).
+    assert f'href="{caminho}"' not in corpo
+    identificar(pessoa, "aline.auditora", ["auditor"])
+    assert f'href="{caminho}"' in principal(pessoa.get(URL, dia))
+    identificar(pessoa, "pessoa.agenda", [])
     filtrado = texto(principal(pessoa.get(URL, {**dia, "especie": agenda.VALIDADE})))
     assert "Prazo derivado da validade" in filtrado
     outra = texto(principal(pessoa.get(URL, {**dia, "especie": agenda.DEMAIS})))

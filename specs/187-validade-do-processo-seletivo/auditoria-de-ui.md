@@ -57,7 +57,7 @@ registrado e o relógio a 30 dias do término, e outro publicado antes da 187, s
 | Tela | O que se viu | Achado e destino |
 |---|---|---|
 | Lista de Processos, 1280 px | "Publicado · Validade termina em 15/12/2028", no destaque; o Edital sem regra sem frase. O seletor *Validade* entre as abas e a busca. Contraste do destaque: 6,3:1 | — |
-| Lista, filtro *termina em até 60 dias* | "1 Processo com validade que termina em até 60 dias, mostrando 1–1. Limpar o filtro de validade"; as abas contam com o filtro (Em andamento 1, Encerrados 0) | — |
+| Lista, filtro *termina em até 60 dias* | "1 Processo com validade que termina em até 60 dias, na aba Em andamento, mostrando 1–1. Limpar o filtro de validade" (a aba entrou na frase depois da revisão de código); as abas contam com o filtro (Em andamento 1, Encerrados 0) | — |
 | Lista, 375 px | Nada rola de lado (`scrollWidth` 375). A opção "termina em até 60 dias" saía cortada no seletor | **Corrigido:** a base do seletor passou a 15rem, e o botão desce de linha quando falta largura |
 | Agenda, dia 15/12/2028 | "Término da validade — Edital 01/2026", com "Prazo derivado da validade do processo seletivo, e não Evento do cronograma" e o link para a página da validade; *Término da validade* entre as espécies do filtro | **Corrigido:** a legenda do rodapé dizia que todo marco é data do cronograma; agora nomeia a exceção |
 | Relatório do Edital | A seção entre *Datas principais* e *Documentos oficiais*, em "rótulo: valor": regra, contagem, "Vigente até 15/12/2028 · faltam 30 dias", início com o fundamento, término original e vigente, prorrogação e limite potencial | — |

@@ -131,9 +131,10 @@ class TestORelatorioDoEdital:
 
         assert rel.FRASE_DO_INICIO_PENDENTE in relatorio.pendencias
         assert relatorio.especie == rel.ACOMPANHAMENTO
-        assert dict(relatorio.validade.pares)["Situação na data dos dados"].startswith(
-            "Início pendente"
-        )
+        # O fato, e não a ordem da gestão: o relatório é de quem não opera (revisão de código).
+        situacao = dict(relatorio.validade.pares)["Situação na data dos dados"]
+        assert situacao.startswith("Início ainda não registrado")
+        assert "registre" not in situacao
 
     def test_um_registro_posterior_a_referencia_nao_aparece(self, com_definitiva, gestor):
         """FR-8957: o relatório de um instante não cita o que veio depois dele."""
@@ -217,7 +218,7 @@ def test_o_consolidado_distribui_os_nao_cancelados_por_condicao():
         f"termina em até {conta.DIAS_DE_ANTECEDENCIA} dias": 1,
         "expirada": 1,
         "início a registrar": 1,
-        "aguardando o resultado final": 1,
+        "aguardando o início da contagem": 1,
         "sem validade estruturada": 1,
     }
     por_numero = {linha.edital.number: linha.validade for linha in c.relacao}
@@ -226,7 +227,7 @@ def test_o_consolidado_distribui_os_nao_cancelados_por_condicao():
         "2": "termina em 20/11/2026",
         "3": "expirada em 15/08/2026",
         "4": "início a registrar",
-        "5": "aguardando o resultado final",
+        "5": "aguardando o início da contagem",
         "6": "sem validade estruturada",
         "7": "não se aplica",
     }

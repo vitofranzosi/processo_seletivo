@@ -660,7 +660,9 @@ FILTROS = (
     (PROXIMA, f"termina em até {conta.DIAS_DE_ANTECEDENCIA} dias"),
     (conta.EXPIRADA, "expirada"),
     (conta.INICIO_PENDENTE, "início a registrar"),
-    (conta.AGUARDANDO_RESULTADO, "aguardando o resultado final"),
+    # "O início da contagem", e não "o resultado final": a contagem pode partir da homologação, e o
+    # filtro reúne as duas formas (FR-8906, revisão de código).
+    (conta.AGUARDANDO_RESULTADO, "aguardando o início da contagem"),
     (conta.NAO_ESTRUTURADA, "sem validade estruturada"),
 )
 ROTULO_DO_FILTRO = dict(FILTROS)
@@ -771,7 +773,13 @@ def frase_da_lista(leitura, filtro=TODAS):
             ("Validade não estruturada", False) if filtro == conta.NAO_ESTRUTURADA else ("", False)
         )
     if situacao.condicao == conta.AGUARDANDO_RESULTADO:
-        return "Validade conta do resultado final", False
+        # O marco com fidelidade (FR-8906): "da homologação do resultado final" quando é ela.
+        marco = (
+            "da homologação do resultado final"
+            if situacao.regra["anchor"] == regra_da_validade.HOMOLOGACAO_DO_RESULTADO_FINAL
+            else "do resultado final"
+        )
+        return f"Validade conta {marco}", False
     if situacao.condicao == conta.INICIO_PENDENTE:
         return "Validade: registrar o início", False
     if situacao.condicao == conta.EXPIRADA:
@@ -817,6 +825,17 @@ def frase_da_gestao(leitura):
         else:
             frase += f" · faltam {dias} dias"
     return frase
+
+
+def frase_do_relatorio(leitura):
+    """A condição dita no relatório do Edital (FR-8954): o fato, e não a ordem da gestão.
+
+    O relatório é de quem não opera o sistema; "registre o início" é frase do Centro. As demais
+    condições se dizem como na gestão.
+    """
+    if leitura.condicao == conta.INICIO_PENDENTE:
+        return "Início ainda não registrado: o resultado definitivo já foi publicado"
+    return frase_da_gestao(leitura)
 
 
 def frase_do_fundamento(registro):

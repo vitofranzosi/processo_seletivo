@@ -72,7 +72,10 @@ class TestAListaDeProcessos:
                 assert _encontra(gestao, edital, filtro) == (filtro in esperados), filtro
 
         so_em(conta.AGUARDANDO_RESULTADO)
-        assert "Validade conta do resultado final" in _lista(gestao, situacao="todos")
+        # O marco com fidelidade (FR-8906): a regra conta da homologação.
+        assert "Validade conta da homologação do resultado final" in _lista(
+            gestao, situacao="todos"
+        )
 
         _registrar(edital, gestor, _definitiva(edital))
         so_em(conta.VIGENTE)
@@ -108,7 +111,7 @@ class TestAListaDeProcessos:
         corpo = _lista(gestao, validade=conta.VIGENTE)
         # A aba padrão (em andamento) continua valendo, e a frase diz o filtro (UX-1108).
         assert numero in corpo
-        assert "1 Processo com validade vigente, mostrando 1–1." in corpo
+        assert "1 Processo com validade vigente, na aba Em andamento, mostrando 1–1." in corpo
         assert "Limpar o filtro de validade" in corpo
         # As contagens das abas contam com o filtro, e os links das abas o levam junto.
         assert 'Encerrados <span class="contagem-da-aba">(0)</span>' in corpo
@@ -118,6 +121,12 @@ class TestAListaDeProcessos:
         assert "Nenhum Processo com validade expirada encontrado" in busca
         assert _encontra(gestao, edital, conta.VIGENTE, situacao="andamento")
         assert not _encontra(gestao, edital, conta.VIGENTE, situacao="encerrados")
+
+    def test_o_filtro_sem_resultado_nao_diz_que_a_unidade_esta_vazia(self, gestao, com_regra):
+        """Revisão de código: zero no filtro não é unidade sem Processo."""
+        corpo = _lista(gestao, validade=conta.EXPIRADA)
+        assert "Nenhum Processo com validade expirada, na aba Em andamento." in corpo
+        assert "Nenhum Processo Seletivo no seu escopo institucional." not in corpo
 
     def test_valor_desconhecido_cai_no_padrao(self, gestao, com_regra):
         corpo = _lista(gestao, validade="ILIMITADA")
@@ -223,9 +232,13 @@ class TestAVitrineEAMesmaData:
         """FR-8961 e SC-3111 (Lista, Centro, vitrine e página da seleção)."""
         edital = com_regra
         _registrar(edital, gestor, _definitiva(edital))
-        with _adiantado(1):
-            _prorrogar(edital, gestor)
+        original = validade.situacao_da_validade(edital).situacao.termino
+        # Sem relógio adiantado: a leitura respeita o instante (FR-8957), e uma prorrogação gravada
+        # "amanhã" ficaria fora de toda superfície lida hoje — e o teste não provaria o "depois".
+        _prorrogar(edital, gestor)
         termino = validade.situacao_da_validade(edital).situacao.termino
+        assert termino == ProrrogacaoDaValidade.objects.get(edital=edital).termino_novo
+        assert termino != original
         data = f"{termino:%d/%m/%Y}"
 
         assert f"Validade até {data}" in _lista(gestao, situacao="todos")

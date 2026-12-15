@@ -542,12 +542,13 @@ encaminhamento de 15/12.
 - **FR-8950** *(aberto: FR-8943 e FR-8946)* — Na Lista de Processos, cada Edital da linha DEVE dizer a
   validade numa frase curta, depois do estado administrativo, sem coluna nova: "Validade até
   dd/mm/aaaa"; "Validade termina em dd/mm/aaaa", com destaque, faltando 60 dias ou menos; "Validade
-  expirada em dd/mm/aaaa"; "Validade: registrar o início"; "Validade conta do resultado final". O
+  expirada em dd/mm/aaaa"; "Validade: registrar o início"; "Validade conta do resultado final" ou "da homologação do
+  resultado final", conforme o marco da regra. O
   Edital cancelado e o não estruturado não têm frase, salvo o não estruturado sob o filtro que o pede
   (D-014).
 - **FR-8951** *(ampliação)* — A Lista de Processos DEVE ter um filtro de validade, independente da
   situação administrativa, com os valores: todas (padrão), vigente, termina em até 60 dias, expirada,
-  início a registrar, aguardando o resultado final e sem validade estruturada. O Processo entra quando
+  início a registrar, aguardando o início da contagem e sem validade estruturada. O Processo entra quando
   ao menos um Edital dele, não cancelado, está na condição. O filtro DEVE combinar com as abas e com a
   busca, DEVE ficar no endereço, e as contagens das abas e a frase do recorte DEVEM contar com ele.
 - **FR-8952** *(aberto: T040)* — A Lista DEVE ler a validade de todos os Editais da unidade num número
@@ -570,7 +571,7 @@ encaminhamento de 15/12.
   referência DEVE ler por ela.
 - **FR-8958** *(ampliação)* — O relatório consolidado (`100`) DEVE dizer quantos Editais do conjunto,
   fora os cancelados, estão em cada condição — vigente, termina em até 60 dias, expirada, início a
-  registrar, aguardando o resultado final, sem validade estruturada —, somando os fatos do relatório
+  registrar, aguardando o início da contagem, sem validade estruturada —, somando os fatos do relatório
   de cada Edital, e a relação de Editais DEVE trazer a condição de cada um. "Sem validade estruturada"
   NÃO DEVE ser dito como "sem prazo".
 - **FR-8959** *(ampliação)* — A Agenda dos Editais (`101`) DEVE mostrar, para cada Edital da Agenda com
@@ -607,8 +608,8 @@ encaminhamento de 15/12.
 - **UX-1107** — **Na Lista, a validade é texto da linha do Edital**, logo depois do estado, e nunca
   coluna: "Encerrado · Validade até 15/03/2028" se lê junto. Só o "termina em" tem destaque.
 - **UX-1108** — **O filtro de validade é um seletor ao lado das abas, e não uma quinta aba.** O
-  padrão diz "Validade: todas". Com o filtro ativo, a frase do recorte o nomeia ("3 Processos com
-  validade vigente, em Encerrados") e oferece "Limpar o filtro de validade".
+  padrão diz "Validade: todas". Com o filtro ativo, a frase do recorte o nomeia, com a aba ("3
+  Processos com validade vigente, na aba Encerrados"), e oferece "Limpar o filtro de validade".
 - **UX-1109** — **Na Agenda, o término da validade se distingue do Evento** pela espécie e pelo texto,
   e não só pela cor.
 - **UX-1110** — **No relatório, a validade é uma seção própria**, em "rótulo: valor", e as

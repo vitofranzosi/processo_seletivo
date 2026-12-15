@@ -51,7 +51,7 @@ DO_FILTRO = {
     ),
     validade_app.conta.EXPIRADA: "com validade expirada",
     validade_app.conta.INICIO_PENDENTE: "com o início da validade a registrar",
-    validade_app.conta.AGUARDANDO_RESULTADO: "com validade aguardando o resultado final",
+    validade_app.conta.AGUARDANDO_RESULTADO: "com validade aguardando o início da contagem",
     validade_app.conta.NAO_ESTRUTURADA: "sem validade estruturada",
 }
 
@@ -194,12 +194,19 @@ def _do_filtro(recorte):
     return f" {DO_FILTRO[recorte.validade]}" if recorte.validade else ""
 
 
+ROTULO_DA_ABA = {valor: rotulo for valor, rotulo, _ in ABAS}
+
+
 def frase_do_recorte(pagina):
     """ "61 Processos, mostrando 1–20" (FR-4312), ou a aba vazia — com o filtro de validade dito,
-    quando há (UX-1108)."""
+    quando há, e a aba junto dele (UX-1108): "3 Processos com validade vigente, na aba Encerrados".
+    Sem filtro a aba não se repete — ela é a que está marcada logo acima."""
     filtro = _do_filtro(pagina.recorte)
+    if filtro and pagina.recorte.situacao != "todos":
+        filtro += f", na aba {ROTULO_DA_ABA[pagina.recorte.situacao]}"
     if not pagina.total:
-        return f"Nenhum Processo{filtro} nesta situação."
+        # Com o filtro, a aba já está dita nele: "nesta situação" repetiria a aba.
+        return f"Nenhum Processo{filtro}." if filtro else "Nenhum Processo nesta situação."
     return f"{_processos(pagina.total)}{filtro}, mostrando {pagina.mostrando}."
 
 

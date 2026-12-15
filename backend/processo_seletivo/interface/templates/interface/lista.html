@@ -168,7 +168,9 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
   {% endif %}
 </article>
 {% empty %}
-{% if not contagem.todos %}
+{% comment %} Com o filtro de validade, a contagem é a filtrada: zero ali não quer dizer unidade vazia, e
+   a frase do recorte já diz que nenhum Processo atende (187, revisão de código). {% endcomment %}
+{% if not contagem.todos and not recorte.validade %}
 <div class="vazio">
   <p>Nenhum Processo Seletivo no seu escopo institucional.</p>
 </div>

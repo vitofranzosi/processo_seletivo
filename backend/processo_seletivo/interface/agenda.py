@@ -189,6 +189,9 @@ class Marco:
     #: O término da validade (187): prazo derivado, e não Evento. O template diz a natureza e leva
     #: à página da validade, e não ao cronograma publicado, onde ele não está.
     derivado: bool = False
+    #: Quem lê pode abrir a página da validade? A Agenda é de toda a unidade, e a página é da gestão
+    #: da comissão e da auditoria: oferecer o link a quem recebe a recusa seria um beco (revisão).
+    abre_validade: bool = False
 
     @property
     def rotulo_da_fase(self):
@@ -544,7 +547,7 @@ def periodos_do_conteudo(edital, conteudo, agora):
     return periodos
 
 
-def marco_da_validade(edital, leitura, agora):
+def marco_da_validade(edital, leitura, agora, *, abre_validade=False):
     """O término vigente da validade de um Edital, como marco — ou `None` (FR-8959, D-017).
 
     Só com término determinável: vigente ou expirada. Um marco por Edital, no dia do término
@@ -577,7 +580,29 @@ def marco_da_validade(edital, leitura, agora):
         cancelado=False,
         edital=edital,
         derivado=True,
+        abre_validade=abre_validade,
     )
+
+
+def _quem_abre_a_validade(ator):
+    """O predicado da página da validade (`_edital_para_classificar`), para a Agenda inteira.
+
+    A permissão sistêmica e a auditoria valem para todo Edital; a presidência, só para o Processo
+    presidido. Uma consulta, aos vínculos, e só para quem não tem as duas primeiras — a Agenda lê em
+    número fixo de consultas (`FR-2646`).
+    """
+    from processo_seletivo.comissoes.application.selectors import comissoes_da_pessoa
+    from processo_seletivo.comissoes.domain.autorizacao import PERMISSAO_SISTEMICA
+    from processo_seletivo.comissoes.models import Funcao
+
+    if ator.can(PERMISSAO_SISTEMICA) or ator.can("auditoria:consultar"):
+        return lambda processo_id: True
+    presididos = {
+        vinculo.processo_id
+        for vinculo in comissoes_da_pessoa(ator)
+        if vinculo.funcao == Funcao.PRESIDENTE
+    }
+    return lambda processo_id: processo_id in presididos
 
 
 # ---------------------------------------------------------------------------
@@ -769,6 +794,7 @@ def ler(ator, parametros, *, agora=None):
     versoes = versoes_vigentes(edital_ids=[edital.pk for edital in editais], at=agora)
     a_vigorar = retificacoes_a_vigorar([edital.pk for edital in editais], agora)
     validades = leituras_em_lote(editais, agora)
+    abre = None
 
     considerados, todos_marcos, todos_periodos, opcoes = [], [], [], []
     for edital in editais:
@@ -779,7 +805,15 @@ def ler(ator, parametros, *, agora=None):
         considerados.append((edital.pk, da_agenda))
         todos_marcos.extend(marcos_do_conteudo(da_agenda, versao.content, agora))
         todos_periodos.extend(periodos_do_conteudo(da_agenda, versao.content, agora))
-        termino = marco_da_validade(da_agenda, validades[edital.pk], agora)
+        leitura = validades[edital.pk]
+        if abre is None and leitura.situacao.termino is not None:
+            abre = _quem_abre_a_validade(ator)
+        termino = marco_da_validade(
+            da_agenda,
+            leitura,
+            agora,
+            abre_validade=bool(abre and abre(edital.processo_id)),
+        )
         if termino is not None:
             todos_marcos.append(termino)
         # Edital sem Evento nem término não é opção de filtro: escolhê-lo só produziria uma página

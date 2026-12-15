@@ -1531,7 +1531,7 @@ def _secao_da_validade(leitura, enderecos):
     pares = [
         ("Regra", regra_da_validade.clausula(regra)),
         ("Contagem", regra_da_validade.ROTULO_DO_MARCO[regra["anchor"]]),
-        ("Situação na data dos dados", validade_do_edital.frase_da_gestao(leitura)),
+        ("Situação na data dos dados", validade_do_edital.frase_do_relatorio(leitura)),
     ]
     if situacao.inicio is not None:
         fundamento = validade_do_edital.frase_do_fundamento(leitura.registro_do_inicio)
