@@ -12,13 +12,23 @@ de um arquivo de configuração. A mesma condição vale para os dois atalhos �
 permissão de elaborar —, porque a mesma regra de rascunho vazio os governa. Nenhuma etapa nova: compor
 do zero é seguir no formulário logo abaixo.
 {% endcomment %}
-{% if pode_reaproveitar or pode_importar %}
+{% comment %}
+Desde a `188`, quatro (FR-9022): o modelo da instituição vem logo depois de compor do zero, porque
+é o ponto de partida preparado de propósito para ser reutilizado — o Edital anterior e o arquivo
+são reaproveitamento do que existe. A mesma condição dos outros dois.
+{% endcomment %}
+{% if pode_reaproveitar or pode_importar or pode_partir_de_modelo %}
 <section aria-labelledby="reaproveitar-titulo" class="cartao pontos-de-partida">
   <h2 id="reaproveitar-titulo">Como começar este Edital</h2>
   <p class="ajuda">Este Edital está vazio. Escolha um ponto de partida; em todos, você confere e
     completa tudo nas etapas antes de submeter.</p>
   <ul class="pontos-de-partida-lista">
     <li><strong>Compor do zero</strong> — preencha as etapas a partir desta, no formulário abaixo.</li>
+    {% if pode_partir_de_modelo %}
+    <li><strong>Partir de um modelo da instituição</strong> — configurações escolhidas como exemplo,
+      com classificação, barema e documentos; você vê o que vem e o que revisar antes de gravar.
+      <a class="botao" href="{% url 'interface:modelos-de-edital' %}?edital={{ edital.id }}">Ver os modelos</a></li>
+    {% endif %}
     {% if pode_reaproveitar %}
     <li><strong>Partir de um Edital anterior</strong> — se a oferta é parecida com uma anterior,
       reaproveite o que já foi elaborado e atualize o que mudou.
