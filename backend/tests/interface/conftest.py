@@ -328,3 +328,13 @@ def tres_perfis(client, seletor_ligado, edital):
     assert resposta.status_code == 302, resposta.content
     edital.refresh_from_db()
     return edital
+
+
+# A biblioteca de Modelos de Edital (188): as fixtures pelo conftest, para que o parâmetro do teste
+# não sombreie um nome importado.
+from tests.fixtures.modelos_de_edital import (  # noqa: E402, F401
+    base_rica,
+    campus,
+    curadora,
+    vazio_do_cefor,
+)

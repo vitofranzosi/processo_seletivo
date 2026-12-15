@@ -278,6 +278,69 @@ def _copiar_anexos(edital, conteudo, mapa, *, actor, now):
         )
 
 
+def copiar_versao(*, actor, edital, versao, expected_revision, correlation_id, area, now):
+    """Grava no rascunho de `edital` a configuração de `versao`: o núcleo da cópia.
+
+    **Compartilhado com o Modelo de Edital** (188, D-004). O reaproveitamento lê a versão vigente da
+    origem; o modelo, a versão que ele fixou. Tudo o que vem depois da leitura é igual, e é aqui que
+    mora — uma segunda cópia deste corpo seria a segunda porta para as invariantes do rascunho que
+    o repositório evita. Trava, origem, reserva da chave, precondições e evento de trilha continuam
+    com cada comando, porque são o que os distingue.
+
+    Chamada dentro da transação e sob a trava do comando. Devolve o conteúdo elevado, que o modelo
+    usa para os itens a revisar.
+    """
+    conteudo = elevar(versao.content)
+    # **O teto e o Requerimento, pelas regras dos comandos deles** (A-10). Pelas regras, e não
+    # pelos comandos: cada um abriria transação, faria `compare_and_swap` e gravaria evento —
+    # três revisões e três registros para uma operação, como `_copiar_anexos` já recusou. A
+    # conferência é a mesma, e um valor que a origem publicou sob regra mais frouxa recusa a
+    # cópia inteira em vez de chegar ao rascunho.
+    inscricao = configuracao_da_inscricao(conteudo)
+    momento, declaracao = requerimento_declarado(
+        inscricao["requerimento_momento"], inscricao["requerimento_declaracao"]
+    )
+    # **Sem tocar na revisão**: quem a avança é o `compare_and_swap` de `replace_draft`, logo
+    # abaixo, sob a mesma trava e na mesma transação. Uma revisão para a operação inteira.
+    Edital.objects.filter(pk=edital.pk).update(
+        max_inscricoes_por_candidato=teto_declarado(inscricao["max_inscricoes_por_candidato"]),
+        requerimento_momento=momento,
+        requerimento_declaracao=declaracao,
+    )
+    mapa = mapa_de_identidades(conteudo)
+    _copiar_anexos(edital, conteudo, mapa, actor=actor, now=now)
+    conteudo_remapeado = converter_valores(remapear(conteudo, mapa))
+    payload = payload_do_conteudo(conteudo_remapeado)
+    replace_draft(
+        actor=actor,
+        edital_id=edital.pk,
+        expected_revision=expected_revision,
+        profiles=payload["profiles"],
+        schedule=payload["schedule"],
+        stages=payload["stages"],
+        sections=payload["sections"],
+        document_requirements=payload["documentRequirements"],
+        # O método comum do Edital de origem (030, FR-429). `{}` quando ele não o declara — e
+        # `{}`, e não `None`: este envio **fala** do método comum, e o que ele diz sobre um
+        # Edital de origem sem sorteio é que não há método comum nenhum.
+        draw_method=payload["drawMethod"],
+        correlation_id=correlation_id,
+        area=area,
+    )
+    RegraDeCpfCoincidente.objects.filter(edital=edital).delete()
+    regra_de_cpf = conteudo_remapeado.get("coincidentCpfRule")
+    if regra_de_cpf:
+        RegraDeCpfCoincidente.objects.create(
+            edital=edital,
+            evento_de_evidencia_id=regra_de_cpf["evidenceEventId"],
+            evento_de_revisao_id=regra_de_cpf["reviewEventId"],
+            email_institucional=regra_de_cpf["institutionalEmail"],
+            instrucoes=regra_de_cpf["instructions"],
+            prazo_de_guarda_dias=regra_de_cpf["retentionDays"],
+        )
+    return conteudo
+
+
 def reaproveitar_edital(
     *,
     actor,
@@ -349,54 +412,15 @@ def reaproveitar_edital(
         # do comando: uma vigência programada que começasse no meio da transação faria o evento
         # afirmar um instante anterior à versão que ele diz ter copiado.
         versao = effective_version(edital_id=origem.pk, at=now)
-        conteudo = elevar(versao.content)
-        # **O teto e o Requerimento, pelas regras dos comandos deles** (A-10). Pelas regras, e não
-        # pelos comandos: cada um abriria transação, faria `compare_and_swap` e gravaria evento —
-        # três revisões e três registros para uma operação, como `_copiar_anexos` já recusou. A
-        # conferência é a mesma, e um valor que a origem publicou sob regra mais frouxa recusa a
-        # cópia inteira em vez de chegar ao rascunho.
-        inscricao = configuracao_da_inscricao(conteudo)
-        momento, declaracao = requerimento_declarado(
-            inscricao["requerimento_momento"], inscricao["requerimento_declaracao"]
-        )
-        # **Sem tocar na revisão**: quem a avança é o `compare_and_swap` de `replace_draft`, logo
-        # abaixo, sob a mesma trava e na mesma transação. Uma revisão para a operação inteira.
-        Edital.objects.filter(pk=edital.pk).update(
-            max_inscricoes_por_candidato=teto_declarado(inscricao["max_inscricoes_por_candidato"]),
-            requerimento_momento=momento,
-            requerimento_declaracao=declaracao,
-        )
-        mapa = mapa_de_identidades(conteudo)
-        _copiar_anexos(edital, conteudo, mapa, actor=actor, now=now)
-        conteudo_remapeado = converter_valores(remapear(conteudo, mapa))
-        payload = payload_do_conteudo(conteudo_remapeado)
-        replace_draft(
+        copiar_versao(
             actor=actor,
-            edital_id=edital.pk,
+            edital=edital,
+            versao=versao,
             expected_revision=expected_revision,
-            profiles=payload["profiles"],
-            schedule=payload["schedule"],
-            stages=payload["stages"],
-            sections=payload["sections"],
-            document_requirements=payload["documentRequirements"],
-            # O método comum do Edital de origem (030, FR-429). `{}` quando ele não o declara — e
-            # `{}`, e não `None`: este envio **fala** do método comum, e o que ele diz sobre um
-            # Edital de origem sem sorteio é que não há método comum nenhum.
-            draw_method=payload["drawMethod"],
             correlation_id=correlation_id,
             area=AREA,
+            now=now,
         )
-        RegraDeCpfCoincidente.objects.filter(edital=edital).delete()
-        regra_de_cpf = conteudo_remapeado.get("coincidentCpfRule")
-        if regra_de_cpf:
-            RegraDeCpfCoincidente.objects.create(
-                edital=edital,
-                evento_de_evidencia_id=regra_de_cpf["evidenceEventId"],
-                evento_de_revisao_id=regra_de_cpf["reviewEventId"],
-                email_institucional=regra_de_cpf["institutionalEmail"],
-                instrucoes=regra_de_cpf["instructions"],
-                prazo_de_guarda_dias=regra_de_cpf["retentionDays"],
-            )
         edital.refresh_from_db()
         record_event(
             actor=actor,

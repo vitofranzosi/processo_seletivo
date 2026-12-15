@@ -23,11 +23,17 @@ pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
 def test_o_papel_institucional_tem_as_duas_permissoes_e_o_rotulo_novo():
-    """FR-3308; e a 170 acrescentou a habilitação do assistente ao mesmo papel (FR-7510)."""
+    """FR-3308; a 170 acrescentou a habilitação do assistente ao mesmo papel (FR-7510), e a 188 a
+    curadoria dos Modelos de Edital (FR-9045)."""
     rotulo, permissoes = PAPEIS_INSTITUCIONAIS[ADMINISTRADOR_INSTITUCIONAL]
 
     assert rotulo == "Administrador institucional"
-    assert set(permissoes) == {"acesso:administrar", "unidade:administrar", "assistente:habilitar"}
+    assert set(permissoes) == {
+        "acesso:administrar",
+        "unidade:administrar",
+        "assistente:habilitar",
+        "modelo:curar",
+    }
     assert list(PAPEIS_INSTITUCIONAIS) == [ADMINISTRADOR_INSTITUCIONAL], "nenhum papel novo"
 
 

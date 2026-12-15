@@ -826,7 +826,10 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # publicação própria do resultado (FR-8700), e a `0036` dá ao Evento a marca da Etapa e do
         # papel (D-001). Nascem `False` e vazias — o que toda Etapa e todo Evento significavam —;
         # elaboração, fora do `M`.
-        "editais": 36,
+        # **Sobe para 37 com a 188**: a `editais/0037` cria o Modelo de Edital — metadados que
+        # apontam uma versão publicada, mutáveis e nunca excluídos (gatilho). Tabela nova, sem
+        # tocar linha existente; fora de `TABELAS_APPEND_ONLY`, como o modelo de aviso.
+        "editais": 37,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1091,7 +1094,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # publicação própria do resultado (FR-8700), e a `0036` dá ao Evento a marca da Etapa e do
         # papel (D-001). Nascem `False` e vazias — o que toda Etapa e todo Evento significavam —;
         # elaboração, fora do `M`.
-        "editais": 36,
+        # **Sobe para 37 com a 188**: a `editais/0037` cria o Modelo de Edital — metadados que
+        # apontam uma versão publicada, mutáveis e nunca excluídos (gatilho). Tabela nova, sem
+        # tocar linha existente; fora de `TABELAS_APPEND_ONLY`, como o modelo de aviso.
+        "editais": 37,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se

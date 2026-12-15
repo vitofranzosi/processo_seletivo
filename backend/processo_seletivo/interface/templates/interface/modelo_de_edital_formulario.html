@@ -1,0 +1,64 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{% if modo == "editar" %}Editar {{ modelo.nome }}{% else %}Disponibilizar modelo{% endif %} — Modelos de Edital{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/modelos-de-edital.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{{ voltar }}">Modelos de Edital</a> › <span aria-current="page">{% if modo == "editar" %}Editar{% else %}Disponibilizar modelo{% endif %}</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>{% if modo == "editar" %}Editar o modelo{% else %}Disponibilizar modelo{% endif %}</h1>
+<p class="sub">{% if modo == "editar" %}Mudar o nome, a finalidade ou a categoria não muda os Editais já criados com o modelo.{% else %}Escolha um Edital publicado ou encerrado, de qualquer unidade, e diga para que ele serve. O modelo usa a versão que vigora hoje no Edital escolhido.{% endif %}</p>
+
+{% if erro %}<p class="aviso" role="alert">{{ erro.mensagem }}</p>{% endif %}
+
+{% if modo == "disponibilizar" %}
+<form method="get" class="filtros" role="search">
+  <p class="campo">
+    <label for="busca">Procurar o Edital</label>
+    <input type="search" id="busca" name="busca" value="{{ busca }}" aria-describedby="ajuda-busca-base">
+    <span class="ajuda" id="ajuda-busca-base">Número, ano, título ou Processo Seletivo.</span>
+  </p>
+  <p class="acoes"><button type="submit" class="botao">Procurar</button></p>
+</form>
+{% endif %}
+
+<form method="post" class="cartao formulario-do-modelo">
+  {% csrf_token %}
+  {% if modo == "editar" %}<input type="hidden" name="revisao" value="{{ modelo.revision }}">{% else %}<input type="hidden" name="chave_idempotencia" value="{{ valores.chave_idempotencia }}">{% endif %}
+
+  {% if modo == "disponibilizar" %}
+  <fieldset class="bases-do-modelo">
+    <legend>Edital-base</legend>
+    {% if bases %}
+    <ul>
+      {% for item in bases %}
+      <li><input type="radio" name="edital" id="base-{{ item.edital.id }}" value="{{ item.edital.id }}" required{% if valores.edital == item.edital.id|stringformat:"s" %} checked{% endif %}>
+        <label for="base-{{ item.edital.id }}">Edital {{ item.edital.number }}/{{ item.edital.year }} — {{ item.edital.title }} <span class="ajuda-em-linha">({{ item.unidade }})</span></label></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="ajuda">Nenhum Edital publicado ou encerrado {% if busca %}corresponde a “{{ busca }}”{% else %}existe ainda{% endif %}.</p>
+    {% endif %}
+  </fieldset>
+  {% endif %}
+
+  <p class="campo largo">
+    <label for="nome">Nome do modelo <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input type="text" id="nome" name="nome" value="{{ valores.nome }}" required maxlength="{{ nome_maximo }}" aria-required="true"{% if erro.campo == "nome" %} aria-invalid="true"{% endif %}>
+  </p>
+  <p class="campo largo">
+    <label for="finalidade">Quando usar <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <textarea id="finalidade" name="finalidade" rows="3" required maxlength="{{ finalidade_maxima }}" aria-required="true" aria-describedby="ajuda-finalidade"{% if erro.campo == "finalidade" %} aria-invalid="true"{% endif %}>{{ valores.finalidade }}</textarea>
+    <span class="ajuda" id="ajuda-finalidade">Para que tipo de seleção o modelo serve, em uma ou duas frases. As características (sorteio, barema, cotas) o GPS mostra sozinho.</span>
+  </p>
+  <p class="campo">
+    <label for="categoria">Categoria <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <select id="categoria" name="categoria" required aria-required="true">
+      <option value="">Escolha</option>
+      {% for valor, rotulo in categorias %}<option value="{{ valor }}"{% if valores.categoria == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </p>
+  <p class="ajuda">Disponibilizar um modelo não aprova Edital nenhum: o Edital que nascer dele passa por submissão, homologação e publicação como qualquer outro.</p>
+  <p class="navegacao-etapa">
+    <a href="{% if modo == 'editar' %}{% url 'interface:modelo-de-edital' modelo.id %}{% else %}{{ voltar }}{% endif %}">Cancelar</a>
+    <button type="submit" class="botao">{% if modo == "editar" %}Salvar{% else %}Disponibilizar{% endif %}</button>
+  </p>
+</form>
+{% endblock %}

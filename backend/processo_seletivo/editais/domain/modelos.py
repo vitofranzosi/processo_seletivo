@@ -1,0 +1,201 @@
+"""O que um Modelo de Edital diz sobre si, derivado do conteúdo da versão-base (188).
+
+Funções puras, sobre o conteúdo **elevado** (`elevar`), como o resumo da origem do `023`. Nenhuma
+delas lê o que o curador escreveu: as características e os itens a revisar saem do que a versão
+publicou, por regra fechada (D-006, D-007). Uma etiqueta escrita poderia afirmar um sorteio que a
+versão não faz; uma derivada não tem como.
+"""
+
+import unicodedata
+from dataclasses import dataclass
+
+from processo_seletivo.avaliacoes.domain.previsao import forma_publicada
+from processo_seletivo.editais.domain import secoes as secoes_do_catalogo
+
+# As etapas da composição onde cada categoria se corrige (research T-008). As chaves são as de
+# `ETAPAS_COMPOSICAO`, da interface; aqui ficam como texto para o domínio não importar a interface.
+CATEGORIAS_A_REVISAR = (
+    # (chave, rótulo, etapa da composição)
+    ("vagas", "Vagas", "perfis"),
+    ("datas", "Datas do cronograma", "cronograma"),
+    ("textos", "Textos das seções", "conteudo"),
+    ("contatos", "Contatos institucionais", "inscricao"),
+    ("anexos", "Anexos", "anexos"),
+    ("fundamentos", "Fundamentos e percentuais das cotas", "perfis"),
+)
+
+
+@dataclass(frozen=True)
+class Caracteristica:
+    chave: str
+    rotulo: str
+
+
+def _marcos(conteudo):
+    for perfil in conteudo.get("profiles") or []:
+        yield from perfil.get("classificationMilestones") or []
+
+
+def _forma_da_ordem(marco):
+    """A forma da ordem do marco, com a leitura do acervo anterior à `030`.
+
+    A chave some quando a forma não foi declarada (`publish_edital`, `orderProduction`), e o
+    comportamento daquele acervo é o de sempre: sorteia se o método está declarado (SC-142).
+    """
+    declarada = marco.get("orderProduction")
+    if declarada:
+        return declarada
+    return "POR_SORTEIO" if marco.get("drawMethod") else ""
+
+
+def caracteristicas(conteudo):
+    """As características da configuração, na ordem em que a biblioteca as mostra (FR-9015)."""
+    perfis = conteudo.get("profiles") or []
+    etapas = conteudo.get("stages") or []
+    formas = {_forma_da_ordem(marco) for marco in _marcos(conteudo)}
+    achadas = []
+    if "POR_SORTEIO" in formas:
+        achadas.append(Caracteristica("sorteio", "Sorteio"))
+    if "POR_PONTUACAO" in formas:
+        achadas.append(Caracteristica("pontuacao", "Classificação por pontuação"))
+    # Ação afirmativa é **lista reservada** — linha do quadro que aponta Modalidade —, e não a
+    # simples existência de Modalidade: a ampla concorrência declarada como Modalidade também é uma.
+    if any(
+        linha.get("modalityId") for perfil in perfis for linha in perfil.get("vacancyTable") or []
+    ):
+        achadas.append(Caracteristica("cotas", "Ações afirmativas"))
+    if any(etapa.get("criteria") for etapa in etapas):
+        achadas.append(Caracteristica("barema", "Barema"))
+    if etapas:
+        quantas = len(etapas)
+        achadas.append(Caracteristica("etapas", "1 Etapa" if quantas == 1 else f"{quantas} Etapas"))
+    if any((perfil.get("reserveType") or "NONE") != "NONE" for perfil in perfis):
+        achadas.append(Caracteristica("reserva", "Cadastro de reserva"))
+    if any((marco.get("appealWindow") or {}).get("admits") for marco in _marcos(conteudo)):
+        achadas.append(Caracteristica("recurso", "Recurso previsto"))
+    if any(
+        documento.get("moment") == "AT_CALL"
+        for documento in conteudo.get("documentRequirements") or []
+    ):
+        achadas.append(Caracteristica("convocacao", "Documentos na convocação"))
+    if (conteudo.get("matriculationRequest") or {}).get("moment"):
+        achadas.append(Caracteristica("requerimento", "Requerimento de Matrícula"))
+    return achadas
+
+
+def resumo_do_conteudo(conteudo):
+    """O que a cópia entrega, contado como o resumo da origem do `023` conta (research T-012)."""
+    return {
+        "perfis": len(conteudo.get("profiles") or []),
+        "eventos": len(conteudo.get("schedule") or []),
+        "etapas": len(conteudo.get("stages") or []),
+        "documentos": len(conteudo.get("documentRequirements") or []),
+        "anexos": len(conteudo.get("attachments") or []),
+        "secoes": len(_secoes_redigidas(conteudo)),
+    }
+
+
+def _secoes_redigidas(conteudo):
+    # As mesmas que a cópia leva (`payload_do_conteudo`): textuais, com texto que alguém escreveu.
+    return [
+        secao
+        for secao in conteudo.get("sections") or []
+        if secoes_do_catalogo.e_textual(secao.get("key") or "")
+        and secoes_do_catalogo.texto_redigido(secao.get("content"))
+    ]
+
+
+def _titulo_da_secao(chave):
+    secao = secoes_do_catalogo.POR_CHAVE.get(chave)
+    return secao.title if secao is not None else chave
+
+
+def itens_a_revisar(conteudo):
+    """O que é da oferta de origem e precisa ser conferido no derivado (FR-9032).
+
+    Só rótulos — o nome do Perfil, a descrição do Evento, o título da seção —, e nenhum valor: os
+    valores estão no rascunho, que é a fonte (Princípio II). A lista vai para o evento de aplicação
+    e é lida de lá, para que mudar o modelo depois não a mude (FR-9035).
+    """
+    itens = []
+    for perfil in conteudo.get("profiles") or []:
+        nome = perfil.get("name") or perfil.get("code") or "Perfil"
+        tem_vaga = (perfil.get("immediateVacancies") or 0) > 0 or any(
+            (linha.get("immediateVacancies") or 0) > 0 for linha in perfil.get("vacancyTable") or []
+        )
+        if tem_vaga:
+            itens.append({"categoria": "vagas", "rotulo": nome})
+        for modalidade in perfil.get("competitionModalities") or []:
+            if modalidade.get("normativeRule"):
+                itens.append(
+                    {
+                        "categoria": "fundamentos",
+                        "rotulo": f"{modalidade.get('name') or modalidade.get('code')} — {nome}",
+                    }
+                )
+    for evento in conteudo.get("schedule") or []:
+        itens.append({"categoria": "datas", "rotulo": evento.get("description") or "Evento"})
+    for secao in _secoes_redigidas(conteudo):
+        itens.append({"categoria": "textos", "rotulo": _titulo_da_secao(secao.get("key"))})
+    regra = conteudo.get("coincidentCpfRule") or {}
+    if regra.get("institutionalEmail"):
+        itens.append({"categoria": "contatos", "rotulo": "E-mail da regra de CPF coincidente"})
+    for anexo in conteudo.get("attachments") or []:
+        itens.append({"categoria": "anexos", "rotulo": anexo.get("label") or "Anexo"})
+    return itens
+
+
+def itens_por_categoria(itens):
+    """Os itens agrupados na ordem das categorias, com o rótulo e a etapa de cada uma."""
+    grupos = []
+    for chave, rotulo, etapa in CATEGORIAS_A_REVISAR:
+        da_categoria = [item["rotulo"] for item in itens if item.get("categoria") == chave]
+        if da_categoria:
+            grupos.append({"chave": chave, "rotulo": rotulo, "etapa": etapa, "itens": da_categoria})
+    return grupos
+
+
+def sintese_das_etapas(conteudo):
+    """As Etapas pela ordem e, ao fim, como a classificação se produz (UX-1123)."""
+    etapas = sorted(conteudo.get("stages") or [], key=lambda etapa: etapa.get("order") or 0)
+    linhas = []
+    for etapa in etapas:
+        criterios = len(etapa.get("criteria") or [])
+        forma = "decisória" if forma_publicada(etapa) == "DECISORIA" else "pontuada"
+        linhas.append(
+            {
+                "nome": etapa.get("name") or "Etapa",
+                "forma": forma,
+                "criterios": criterios,
+            }
+        )
+    formas = {_forma_da_ordem(marco) for marco in _marcos(conteudo)} - {""}
+    if formas == {"POR_SORTEIO"}:
+        classificacao = "por sorteio"
+    elif formas == {"POR_PONTUACAO"}:
+        classificacao = "por pontuação"
+    elif formas:
+        classificacao = "por sorteio ou por pontuação, conforme o Perfil"
+    else:
+        classificacao = ""
+    return {"etapas": linhas, "classificacao": classificacao}
+
+
+def declara_sorteio(conteudo):
+    """A versão-base sorteia: a extração não vem, e a publicação a pedirá (FR-9036)."""
+    return bool(conteudo.get("drawMethod")) or any(
+        _forma_da_ordem(marco) == "POR_SORTEIO" for marco in _marcos(conteudo)
+    )
+
+
+def _sem_acento(texto):
+    decomposto = unicodedata.normalize("NFKD", texto or "")
+    return "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
+
+
+def corresponde_a_busca(termo, *textos):
+    """O termo aparece em algum dos textos, sem distinguir maiúsculas nem acentos (FR-9016)."""
+    procurado = _sem_acento(termo).strip()
+    if not procurado:
+        return True
+    return any(procurado in _sem_acento(texto) for texto in textos)

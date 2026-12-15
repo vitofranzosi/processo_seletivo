@@ -13,6 +13,7 @@ from processo_seletivo.interface import (
     importacao,
     inscricoes_publicadas,
     kit_de_divulgacao,
+    modelos_de_edital,
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
@@ -974,6 +975,40 @@ urlpatterns = [
         name="aviso-interromper",
     ),
     path("avisos/<uuid:aviso_id>/reenviar", avisos.aviso_reenviar, name="aviso-reenviar"),
+    # A biblioteca institucional de Modelos de Edital (188): descoberta para quem elabora, em
+    # qualquer unidade, e curadoria para quem cura. A aplicação é POST, a partir do Edital vazio.
+    path("modelos-de-edital", modelos_de_edital.biblioteca, name="modelos-de-edital"),
+    path(
+        "modelos-de-edital/disponibilizar",
+        modelos_de_edital.disponibilizar,
+        name="modelo-de-edital-disponibilizar",
+    ),
+    path("modelos-de-edital/<uuid:modelo_id>", modelos_de_edital.detalhe, name="modelo-de-edital"),
+    path(
+        "modelos-de-edital/<uuid:modelo_id>/aplicar",
+        modelos_de_edital.aplicar,
+        name="modelo-de-edital-aplicar",
+    ),
+    path(
+        "modelos-de-edital/<uuid:modelo_id>/editar",
+        modelos_de_edital.editar,
+        name="modelo-de-edital-editar",
+    ),
+    path(
+        "modelos-de-edital/<uuid:modelo_id>/atualizar-versao",
+        modelos_de_edital.atualizar_versao,
+        name="modelo-de-edital-atualizar",
+    ),
+    path(
+        "modelos-de-edital/<uuid:modelo_id>/descontinuar",
+        modelos_de_edital.descontinuar,
+        name="modelo-de-edital-descontinuar",
+    ),
+    path(
+        "modelos-de-edital/<uuid:modelo_id>/reativar",
+        modelos_de_edital.reativar,
+        name="modelo-de-edital-reativar",
+    ),
     # Os modelos de aviso, de topo como as autoridades: pertencem à unidade, e não a Processo
     # nenhum (`FR-1260`).
     path("modelos-de-aviso", avisos.modelos_de_aviso, name="modelos-de-aviso"),

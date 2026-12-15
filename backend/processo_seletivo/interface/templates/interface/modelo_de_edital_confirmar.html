@@ -1,0 +1,30 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Substituir pelo modelo — Edital {{ destino.number }}/{{ destino.year }}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{{ voltar }}">{{ modelo.nome }}</a> › <span aria-current="page">Confirmar a substituição</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Substituir o que está no Edital?</h1>
+<p class="sub">Edital {{ destino.number }}/{{ destino.year }} — {{ destino.title }}</p>
+<div class="aviso" role="alert">
+  <p><strong>Usar o modelo “{{ modelo.nome }}” apaga o que este Edital tem hoje</strong> e põe no lugar a configuração do modelo:</p>
+  <ul>
+    {% if descarte.perfis %}<li>{{ descarte.perfis|contagem:"Perfil,Perfis" }}</li>{% endif %}
+    {% if descarte.eventos %}<li>{{ descarte.eventos|contagem:"evento do cronograma,eventos do cronograma" }}</li>{% endif %}
+    {% if descarte.etapas %}<li>{{ descarte.etapas|contagem:"Etapa,Etapas" }}</li>{% endif %}
+    {% if descarte.documentos %}<li>{{ descarte.documentos|contagem:"documento exigido,documentos exigidos" }}</li>{% endif %}
+    {% if descarte.secoes %}<li>{{ descarte.secoes|contagem:"seção redigida,seções redigidas" }}</li>{% endif %}
+    {% if descarte.anexos %}<li>{{ descarte.anexos|contagem:"anexo,anexos" }}</li>{% endif %}
+    {% if descarte.teto %}<li>o teto de {{ descarte.teto }} inscrições por candidato</li>{% endif %}
+    {% if descarte.requerimento %}<li>o Requerimento de Matrícula {{ descarte.requerimento|momento_do_requerimento }}</li>{% endif %}
+  </ul>
+</div>
+<form method="post" action="{% url 'interface:modelo-de-edital-aplicar' modelo.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="edital" value="{{ destino.id }}">
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  <input type="hidden" name="confirmar_troca" value="1">
+  <p class="navegacao-etapa">
+    <a href="{{ voltar }}">Cancelar</a>
+    <button type="submit" class="botao perigoso">Substituir pelo modelo</button>
+  </p>
+</form>
+{% endblock %}

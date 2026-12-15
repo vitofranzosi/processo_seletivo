@@ -1,0 +1,15 @@
+{% load interface_extras %}{% comment %}
+Os itens a revisar por categoria (UX-1126), no detalhe do modelo e no banner do Edital derivado.
+Com `edital`, cada categoria leva à etapa onde se corrige; sem ele — no detalhe, antes de aplicar —,
+a etapa é só nomeada. Rótulos, e nunca valores: o valor está no rascunho (Princípio II).
+{% endcomment %}
+{% if grupos %}
+<ul class="itens-a-revisar">
+  {% for grupo in grupos %}
+  <li><strong>{{ grupo.rotulo }}</strong> ({{ grupo.itens|length }}){% if edital %} — <a href="{% url 'interface:compor-etapa' edital.id grupo.etapa %}">revisar</a>{% endif %}:
+    {{ grupo.itens|join:"; " }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="ajuda">Nada da oferta de origem precisa de revisão além do que a Revisão do Edital já cobra.</p>
+{% endif %}

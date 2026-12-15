@@ -139,6 +139,7 @@ from processo_seletivo.editais.application.draft import (
     replace_draft,
 )
 from processo_seletivo.editais.application.identificacao import update_edital_identification
+from processo_seletivo.editais.application.modelos import APLICAR as OPERACAO_DE_MODELO
 from processo_seletivo.editais.application.reaproveitamento import (
     OPERACAO as OPERACAO_DE_REAPROVEITAMENTO,
 )
@@ -2124,9 +2125,16 @@ def compor_etapa(request, edital_id, etapa):
             # permissão de elaborar (023, FR-001, FR-002). Oferecer o que se vai recusar é pior do
             # que não oferecer — e a conta das seis coleções só é paga na etapa que exibe o cartão.
             "pode_reaproveitar": (editavel and etapa == CHAVES_ETAPA[0] and rascunho_vazio(edital)),
+            # Partir de um modelo da instituição (188, FR-9022): a condição dos outros dois atalhos,
+            # porque a mesma regra de rascunho vazio vale para os três.
+            "pode_partir_de_modelo": (
+                editavel and etapa == CHAVES_ETAPA[0] and rascunho_vazio(edital)
+            ),
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
-            # são da oferta anterior até alguém atualizá-las (023, FR-014).
+            # são da oferta anterior até alguém atualizá-las (023, FR-014). Desde a `188`, também
+            # quando partiu de um modelo, que é a mesma cópia com a versão fixada.
             "origem_reaproveitada": _origem_reaproveitada(edital),
+            "modelo_aplicado": request.GET.get("salvo") == "modelo",
             # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
             # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
             "pode_importar": (
@@ -5654,13 +5662,20 @@ def _origem_reaproveitada(edital):
         RegistroAuditoria.objects.filter(
             aggregate_type="Edital",
             aggregate_id=edital.id,
-            operation=OPERACAO_DE_REAPROVEITAMENTO,
+            # **O mais recente dos dois** (188, research T-007): a substituição vale nos dois
+            # sentidos, e o evento mais recente é o que descreve o rascunho de agora.
+            operation__in=(OPERACAO_DE_REAPROVEITAMENTO, OPERACAO_DE_MODELO),
         )
         .order_by("-occurred_at")
         .first()
     )
     if registro is None:
         return None
+    if registro.operation == OPERACAO_DE_MODELO:
+        # Enquanto o Edital não é publicado (FR-9033): depois, o que ele diz é o que publicou.
+        if edital.status not in ANTES_DA_PUBLICACAO:
+            return None
+        return _origem_por_modelo(edital, registro)
     # **O texto também veio, e o aviso não o dizia** (estudo de esforço, §12, item 15). O reuso
     # copia as seções de Conteúdo inteiras, e o aviso falava só de "datas, vagas e prazos": no
     # 140/2025, 10.900 caracteres com a função e o curso de outro certame estavam prontos para sair
@@ -5694,6 +5709,35 @@ def _origem_reaproveitada(edital):
     }
 
 
+def _origem_por_modelo(edital, registro):
+    """O Edital partiu de um Modelo de Edital (188, FR-9033 a FR-9036).
+
+    Tudo vem do `detalhe` do evento, e nada do modelo de agora: renomear, atualizar ou descontinuar
+    o modelo depois não muda o que o derivado diz de si (FR-9035). E **nenhum link** para a gestão
+    do Edital-base (FR-9034): ele pode ser de outra unidade, e o endereço responderia 404.
+    """
+    from processo_seletivo.editais.domain.modelos import itens_por_categoria
+
+    detalhe = registro.detalhe or {}
+    base = detalhe.get("edital_base") or {}
+    desde = detalhe.get("versao_base_desde") or ""
+    return {
+        "modelo": {
+            "nome": detalhe.get("nome", ""),
+            "id": detalhe.get("modelo", ""),
+            "numero": base.get("numero", ""),
+            "ano": base.get("ano", ""),
+            "unidade": base.get("unidade", ""),
+            "desde": parse_datetime(desde) if desde else None,
+            "grupos": itens_por_categoria(detalhe.get("revisar") or []),
+        },
+        "quando": registro.occurred_at,
+        "ator": registro.actor_subject,
+        "secoes_de_texto": 0,
+        "metodos_sem_a_extracao": _metodos_sem_a_extracao(edital),
+    }
+
+
 def _metodos_sem_a_extracao(edital):
     """Quantos métodos do sorteio do rascunho esperam a extração: o comum e os dos marcos."""
     from processo_seletivo.editais.domain.perfis import espera_a_extracao
@@ -5716,6 +5760,18 @@ def _motivo_legivel(registro):
     **Só a entrada desta operação**, e não a trilha inteira: outras operações gravam identificador
     no motivo — a `020` grava `anexo <uuid>` —, e uniformizá-las é decisão de quem for dono delas.
     """
+    if registro.operation == OPERACAO_DE_MODELO:
+        # A aplicação de um modelo (188, FR-9048): o nome do modelo **no instante**, do `detalhe`,
+        # e a base pelo que o evento gravou — e não pela versão de agora, que pode ser de outra
+        # unidade, cuja gestão o leitor desta trilha não alcança.
+        detalhe = registro.detalhe or {}
+        base = detalhe.get("edital_base") or {}
+        if not detalhe.get("nome"):
+            return registro.reason
+        return (
+            f"a partir do modelo “{detalhe['nome']}”, Edital {base.get('numero')}/"
+            f"{base.get('ano')} da unidade {base.get('unidade')}"
+        )
     if registro.operation != OPERACAO_DE_REAPROVEITAMENTO:
         return registro.reason
     versao = _versao_por_identificador(registro.reason)
@@ -5775,6 +5831,14 @@ OPERACOES = {
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
+    # A biblioteca de Modelos de Edital (188): a aplicação, na trilha do Edital derivado, e os atos
+    # da curadoria, na do modelo.
+    "APLICAR_MODELO_DE_EDITAL": "Criação a partir de modelo da instituição",
+    "DISPONIBILIZAR_MODELO_DE_EDITAL": "Disponibilização de modelo de Edital",
+    "ALTERAR_MODELO_DE_EDITAL": "Alteração de modelo de Edital",
+    "ATUALIZAR_VERSAO_DO_MODELO": "Atualização da versão-base de modelo de Edital",
+    "DESCONTINUAR_MODELO_DE_EDITAL": "Descontinuação de modelo de Edital",
+    "REATIVAR_MODELO_DE_EDITAL": "Reativação de modelo de Edital",
     # A importação por arquivo (183) e a marca de item conferido no painel dela.
     "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
     "CONFERIR_IMPORTACAO": "Item da importação conferido",
