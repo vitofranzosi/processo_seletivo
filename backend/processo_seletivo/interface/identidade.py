@@ -673,6 +673,12 @@ def contexto_identidade(request):
         # Os escopos do seletor de unidade da barra, só no institucional (107, `FR-3104`).
         "escopos_do_ator": SimpleLazyObject(lambda: escopos_da_pessoa(request)),
         "seletor_identidade": seletor_disponivel(),
+        # O aviso de que a identidade foi escolhida à mão vale para a sessão, e não para o ambiente
+        # (186): na homologação o seletor e o LDAP convivem, e quem entrou pelo diretório não pode
+        # ler que se declarou. Sem sessão, ele continua anunciando o ambiente nas páginas de acesso.
+        # A origem vem da sessão, e não de `dados`: em "Sem acesso" a pessoa entrou e não há ator.
+        "aviso_de_demonstracao": seletor_disponivel()
+        and (request.session.get(CHAVE_SESSAO) or {}).get("origem") != ORIGEM_INSTITUCIONAL,
         # **Duas identificações, e nunca uma pela outra** (109). A da gestão é a unidade em que o
         # ator atua — o escopo que a requisição já autorizou, sem consulta a mais além da leitura da
         # sigla. A pública é a da implantação, e não lê sessão nenhuma: o portal, a página de acesso

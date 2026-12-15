@@ -6,13 +6,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.interface import identidade
-from processo_seletivo.seguranca.autenticacao import IdentidadeAutenticada
+from processo_seletivo.seguranca.autenticacao import IdentidadeAutenticada, resolver_pessoa
 from processo_seletivo.seguranca.models import (
     IdentidadeExterna,
     ReservaDeTentativaInstitucional,
 )
 from processo_seletivo.seguranca.provedores.ldap_ifes import CategoriaLDAP, ResultadoLDAP
 from tests.fixtures.provedor_ldap import CAMINHO, ProvedorLDAPControlado
+from tests.seguranca.apoio import vincular
 
 pytestmark = pytest.mark.django_db
 
@@ -246,3 +247,45 @@ def test_remover_o_metodo_em_execucao_encerra_sessao_institucional(client, setti
 
     assert identidade.CHAVE_SESSAO not in client.session
     assert "_auth_user_id" not in client.session
+
+
+def _entrar_pelo_ldap(client, identificador):
+    _, state = _estado(client)
+    autenticada = IdentidadeAutenticada("ifes-ad", identificador, "Ana", "ana@example.test")
+    ProvedorLDAPControlado.resultado = ResultadoLDAP(CategoriaLDAP.AUTENTICADA, autenticada)
+    client.post(
+        reverse("interface:entrar-institucional"),
+        {"state": state, "login": "ana", "senha": "senha-sentinela"},
+    )
+    return autenticada
+
+
+def test_sessao_institucional_nao_e_anunciada_como_demonstracao(client):
+    """Com o seletor e o LDAP juntos (homologação), o aviso é da sessão, e não do ambiente.
+
+    Achado na homologação de 15/12/2026: quem entrava pelo LDAP lia na lista que a identidade
+    "foi escolhida manualmente e não vem do diretório institucional".
+    """
+    autenticada = IdentidadeAutenticada("ifes-ad", "opaco-aviso", "Ana", "ana@example.test")
+    vincular(resolver_pessoa(autenticada)[0], "cefor", "gestor")
+    _entrar_pelo_ldap(client, "opaco-aviso")
+
+    lista = client.get(reverse("interface:lista"))
+
+    assert lista.status_code == 200
+    assert "Ambiente de demonstração" not in lista.content.decode()
+
+
+def test_sem_acesso_da_sessao_institucional_nao_traz_o_selo_de_demonstracao(client):
+    _entrar_pelo_ldap(client, "opaco-sem-vinculo")
+
+    pagina = client.get(reverse("interface:lista"), follow=True)
+
+    assert pagina.redirect_chain, "sem vínculo, a lista leva a Sem acesso"
+    assert "Ambiente de demonstração" not in pagina.content.decode()
+
+
+def test_pagina_de_acesso_sem_sessao_continua_anunciando_a_demonstracao(client):
+    pagina = client.get(reverse("interface:identificar"))
+
+    assert "Ambiente de demonstração" in pagina.content.decode()

@@ -62,7 +62,7 @@ Os ícones vêm de um sprite inline: traço único, `currentColor`, sem bibliote
   <!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco (WCAG 2.4.1). -->
   <main class="lado-do-acesso" id="conteudo" tabindex="-1">
     <div class="topo-do-acesso">
-      {% if seletor_identidade %}<span class="selo-ambiente">Ambiente de demonstração</span>{% endif %}
+      {% if aviso_de_demonstracao %}<span class="selo-ambiente">Ambiente de demonstração</span>{% endif %}
       <a href="{% url 'portal:vitrine' %}">Portal público <svg class="i" aria-hidden="true"><use href="#i-externo"/></svg></a>
     </div>
     <div class="centro-do-acesso">
