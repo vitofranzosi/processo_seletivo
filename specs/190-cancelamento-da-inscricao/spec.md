@@ -13,14 +13,14 @@ inscrição no Perfil certo —, com um fluxo seguro que sempre peça confirmaç
 Avaliar e tratar o impacto em todo o sistema.
 
 > **Identificadores definidos.** Esta spec define **FR-9200 a FR-9230**, **SC-3160 a SC-3166** e
-> **UX-1150 a UX-1153**. Os tetos medidos em 15/12/2026, na `main` em `9dcb2544` e nas specs 188 e
-> 189 ainda em PR, eram FR-9131, SC-3156 e UX-1145. As decisões ficam em `research.md` e começam
-> em `D-001`.
+> **UX-1150 a UX-1153**. Os maiores números em uso em 15/12/2026, na `main` em `9dcb2544` e nas
+> specs 188 e 189 ainda em PR, eram 9131 nos FR, 3156 nos SC e 1145 nos UX. As decisões ficam em
+> `research.md` e começam em `D-001`.
 >
-> **Renumeração.** A spec nasceu como 187 na branch `feat/187-cancelamento-da-inscricao`, com
-> FR-8900 a FR-8930, SC-3100 a SC-3106 e UX-1100 a UX-1103. A 187 da validade do processo seletivo
-> chegou antes à `main` (#604), com faixas que cobrem essas. Por isso, antes do PR, esta spec
-> passou a ser a 190, com os identificadores acima. A branch manteve o nome.
+> **Renumeração.** A spec nasceu como 187, na branch `feat/187-cancelamento-da-inscricao`, com os
+> números 8900 a 8930 nos FR, 3100 a 3106 nos SC e 1100 a 1103 nos UX. A 187 da validade do
+> processo seletivo chegou antes à `main` (#604), com faixas que cobrem essas. Por isso, antes do
+> PR, esta spec passou a ser a 190, com os identificadores acima. A branch manteve o nome.
 >
 > **Como esta spec cita outras.** Um requisito de outra feature é citado pelo identificador e pela
 > feature ("a FR-062 da `010`"). Uma decisão de outra feature é citada pelo assunto e pela feature.
