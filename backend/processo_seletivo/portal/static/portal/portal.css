@@ -281,6 +281,10 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 .documento-publicado .quando{font-weight:400;color:var(--texto-fraco);font-size:.875rem;
   margin-left:.35rem}
 .documento-publicado .vigencia{display:block;color:var(--amarelo);font-size:.875rem}
+/* A validade do processo seletivo (187), logo depois do período: uma linha, e não um cartão. */
+.validade-da-selecao{margin:-.5rem 0 1.25rem;color:var(--texto-fraco)}
+/* A validade no cartão da vitrine (187, FR-8961): uma linha de apoio, como o acompanhamento. */
+.validade-do-cartao{margin:.25rem 0;font-size:.875rem;color:var(--texto-fraco)}
 /* Fechado por padrão: quem quer o arquivo pega o arquivo; quem quer conferir o que mudou abre. */
 .o-que-mudou>summary{cursor:pointer;color:var(--verde-texto);font-size:.875rem;width:fit-content;
   margin-top:.25rem}

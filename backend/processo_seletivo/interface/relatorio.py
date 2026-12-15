@@ -74,6 +74,14 @@ class _Enderecos:
             return ""
         return self.request.build_absolute_uri(reverse("portal:resultado", args=[publicacao_id]))
 
+    def prorrogacao(self, ato_id):
+        """O documento público de uma prorrogação da validade (187, FR-8955)."""
+        if self.vazios:
+            return ""
+        return self.request.build_absolute_uri(
+            reverse("portal:prorrogacao-da-validade", args=[ato_id])
+        )
+
 
 def _edital_para_relatar(request, edital_id):
     """Ator, Edital e base — com 404 só para o que não existe ou é de outra unidade (033)."""
@@ -320,6 +328,8 @@ def relatorio_consolidado(request):
                     )
                     for linha in lido.linhas
                 ],
+                # A nota da distribuição da validade é a do PDF (187, FR-8958).
+                "nota_da_validade": relatorio_consolidado_mod.NOTA_DA_VALIDADE,
                 "campos": _parametros_do_conjunto(conjunto),
                 "voltar": f"{reverse('interface:relatorio-consolidado')}?"
                 + urlencode(_parametros_do_conjunto(conjunto)),

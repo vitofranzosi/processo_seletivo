@@ -124,6 +124,10 @@
   border-radius:3px;padding:0 .35rem;justify-self:start}
 .marco-da-agenda.cancelado .nome-do-marco{text-decoration:line-through}
 .links-do-marco{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.9rem}
+/* O término da validade (187, UX-1109): prazo derivado, e não Evento. O texto diz a natureza; o
+   filete à esquerda só a reforça, sem depender da cor. */
+.marco-da-agenda.prazo-derivado{border-left:3px solid var(--borda);padding-left:.6rem}
+.natureza-do-marco{font-size:.85rem;font-style:italic;color:var(--texto-fraco)}
 
 @media (max-width:40rem){
   .marco-da-agenda{grid-template-columns:minmax(0,1fr)}

@@ -67,6 +67,25 @@
         { "$ref": "#/$defs/incerto" }
       ]
     },
+    "validade": {
+      "description": "A regra de validade do processo seletivo, como o edital a declara. Só a regra: o início e as prorrogações são atos da execução, e o arquivo não os cria.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["marco", "prazo", "unidade", "prorrogacao", "origem"],
+          "properties": {
+            "marco": { "enum": ["resultado_final", "homologacao_do_resultado_final"] },
+            "prazo": { "type": "integer", "minimum": 1, "maximum": 120 },
+            "unidade": { "enum": ["meses", "anos"] },
+            "prorrogacao": { "enum": ["nao_prevista", "uma_unica_vez", "vezes_nao_declaradas"] },
+            "origem": { "$ref": "#/$defs/origem" }
+          }
+        },
+        { "$ref": "#/$defs/ausente" },
+        { "$ref": "#/$defs/incerto" }
+      ]
+    },
     "perfis": { "type": "array", "minItems": 1, "maxItems": 300, "items": { "$ref": "#/$defs/perfil" } },
     "cronograma": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/evento" } },
     "etapas": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/etapa" } },

@@ -432,7 +432,7 @@ def chamada_externa(request, edital_id, marco_id):
         "vencimento": (request.POST.get("vencimento") or "").strip(),
     }
     chave = request.POST.get("chave") or uuid4().hex
-    aviso = ""
+    aviso, codigo = "", ""
     conferencia = False
     if request.method == "POST":
         try:
@@ -458,7 +458,7 @@ def chamada_externa(request, edital_id, marco_id):
             )
             conferencia = True
         except DomainError as erro:
-            aviso = erro.detail
+            aviso, codigo = erro.detail, erro.code
     if conferencia and request.POST.get("confirmar") == "1":
         try:
             request.session["resultado_da_ocupacao"] = externa.registrar_chamada_externa(
@@ -479,7 +479,7 @@ def chamada_externa(request, edital_id, marco_id):
             request.session["acao_da_ocupacao"] = "chamada_externa"
             return redirect(_destino(edital_id, marco_id))
         except DomainError as erro:
-            aviso = erro.detail
+            aviso, codigo = erro.detail, erro.code
             conferencia = False
     escolhida = next((p for p in pessoas if p["id"] == campos["inscricao"]), None)
     return _render(
@@ -498,6 +498,12 @@ def chamada_externa(request, edital_id, marco_id):
             # «2026-12-10T16:22», ao lado da frase que pede para conferi-las.
             "ato_em": _instante(campos["ato_em"]),
             "vencimento": _instante(campos["vencimento"]),
+            # A recusa por validade leva ao lugar que resolve (187, UX-1103).
+            "caminho_da_validade": (
+                reverse("interface:validade-do-processo-seletivo", args=[edital.id])
+                if codigo in ("validade_expirada", "inicio_da_validade_nao_registrado")
+                else ""
+            ),
             "chave_idempotencia": chave,
             "aviso": aviso,
         },

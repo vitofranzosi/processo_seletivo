@@ -118,7 +118,7 @@ def busca_de_processos(termo):
     return condicao
 
 
-def listar_processos(*, actor, grupo=None, busca=""):
+def listar_processos(*, actor, grupo=None, busca="", processo_ids=None):
     """Processos do escopo do ator, anotados com o grupo, na ordem da lista.
 
     Com `busca`, o grupo não filtra e passa a ordenar: em andamento, depois encerrados, depois
@@ -128,6 +128,10 @@ def listar_processos(*, actor, grupo=None, busca=""):
     consulta = ProcessoSeletivo.objects.filter(institution_scope=actor.institution_scope).annotate(
         grupo=grupo_do_processo()
     )
+    # O filtro de validade (187, FR-8951) chega como o conjunto de Processos que o atende: a
+    # condição é derivada em memória, sobre a leitura em lote, e não é coluna.
+    if processo_ids is not None:
+        consulta = consulta.filter(id__in=processo_ids)
     condicao = busca_de_processos(busca)
     if condicao is not None:
         return consulta.filter(condicao).order_by("grupo", *ORDEM)
@@ -156,7 +160,7 @@ class Contagem:
         return self.encontrados[ENCERRADOS] + self.encontrados[CANCELADOS]
 
 
-def contar_por_situacao(*, actor, busca=""):
+def contar_por_situacao(*, actor, busca="", processo_ids=None):
     """Os Processos de cada grupo, e os da busca, numa **só** consulta (R-3).
 
     Sem busca, os dois lados coincidem. A consulta é a mesma nos dois casos, de propósito: a lista
@@ -177,11 +181,13 @@ def contar_por_situacao(*, actor, busca=""):
     for grupo in GRUPOS:
         agregados[f"g{grupo}"] = Count("id", filter=Q(grupo=grupo))
         agregados[f"b{grupo}"] = Count("id", filter=Q(grupo=grupo, casa=True))
-    linha = (
-        ProcessoSeletivo.objects.filter(institution_scope=actor.institution_scope)
-        .annotate(grupo=grupo_do_processo(), casa=ExpressionWrapper(casa, BooleanField()))
-        .aggregate(**agregados)
-    )
+    consulta = ProcessoSeletivo.objects.filter(institution_scope=actor.institution_scope)
+    # Com o filtro de validade, as abas contam só os Processos que o atendem (FR-8951).
+    if processo_ids is not None:
+        consulta = consulta.filter(id__in=processo_ids)
+    linha = consulta.annotate(
+        grupo=grupo_do_processo(), casa=ExpressionWrapper(casa, BooleanField())
+    ).aggregate(**agregados)
     return Contagem(
         {grupo: linha[f"g{grupo}"] for grupo in GRUPOS},
         {grupo: linha[f"b{grupo}"] for grupo in GRUPOS},

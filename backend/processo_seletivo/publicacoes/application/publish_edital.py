@@ -423,6 +423,11 @@ def edital_snapshot(edital: Edital) -> dict:
         # A coincidência de CPF só produz efeitos quando o Edital a declara antes da publicação
         # (182, FR-8400 e FR-8401). `null` preserva integralmente o comportamento anterior.
         "coincidentCpfRule": _regra_de_cpf_coincidente(edital),
+        # A regra de validade do processo seletivo (187, FR-8902). **Sempre presente**, `null`
+        # quando não estruturada — a forma da regra de CPF, e não a do `drawMethod`: com a chave
+        # ausente, a Retificação não teria onde escrever, e o Edital legado não teria como
+        # estruturá-la (FR-8940).
+        "validity": edital.validade,
         # Se este certame exige Requerimento de Matrícula, e com que texto de veracidade (029,
         # `FR-368`). **A chave está sempre presente, e `null` significa que o Edital não exige** —
         # é a forma de `vacancyReversion` e `callForm` logo abaixo, e não a omissão: omitir faria o

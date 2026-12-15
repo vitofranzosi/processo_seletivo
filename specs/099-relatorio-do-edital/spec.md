@@ -490,3 +490,12 @@ teste.
 - **D-006**: o limiar de cinco inscrições pede manifestação do encarregado de dados.
 - **D-007**: conferir pendência antes de encerrar o Edital.
 - **D-003**: leitura pelo auditor e papel de Direção.
+
+## Revisões posteriores
+
+A `187` (validade do processo seletivo), na ampliação de 15/12/2026, acrescentou ao relatório a
+seção da validade, na página e no PDF, pela mesma derivação; o documento de cada prorrogação na
+relação de documentos; o início pendente entre as providências; e os atos da validade, com rótulo
+próprio, entre os registros posteriores ao desfecho (FR-8953 a FR-8957 da `187`). As decisões desta
+spec continuam: um instante só, uma derivação para as duas saídas, e o que não é público só por
+Perfil.

@@ -240,6 +240,9 @@ TABELAS_APPEND_ONLY = (
     # A chamada feita fora do sistema, levada a ele depois (184): a data do ato original e o
     # documento que a prova. Reescrevê-la moveria o instante de onde o prazo correu.
     "convocacao_registrodechamadaexterna",
+    # O início e as prorrogações da validade do processo seletivo (187, FR-8934).
+    "divulgacao_iniciodavalidade",
+    "divulgacao_prorrogacaodavalidade",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

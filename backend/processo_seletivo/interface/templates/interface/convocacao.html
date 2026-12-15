@@ -45,7 +45,7 @@ há outros recortes, nem em qual está. A lista e os endereços vêm da view.
 </nav>
 {% endif %}
 
-{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}{% if caminho_da_validade %} <a class="acao" href="{{ caminho_da_validade }}">Ver a validade do processo seletivo</a>{% endif %}</p>{% endif %}
 {% if recusa_da_correcao_sem_cartao %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>A correção não foi feita:</strong> {{ recusa_da_correcao_sem_cartao.detalhe }}</p>{% endif %}
 {% comment %}
 A mensagem de sucesso nomeia **o ato praticado**, e nao "deu certo". Foi o defeito E2E16-004 da

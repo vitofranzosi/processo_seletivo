@@ -18,7 +18,7 @@ sucedido por outra linha, ou não é (FR-046).
 import uuid
 
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 from processo_seletivo.classificacao.models import AtoDeOrdenacao
 from processo_seletivo.inscricoes.models import Inscricao
@@ -524,3 +524,166 @@ class InscricaoNaPublicacao(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("InscricaoNaPublicacao é append-only")
+
+
+class InicioDaValidade(models.Model):
+    """O registro do início da validade do processo seletivo (187, FR-8910 a FR-8916).
+
+    **Registro, e não ato publicado** (D-011): reconhece um fato que já é público — a publicação
+    definitiva do resultado, ou o ato institucional externo que se cita por referência (T-007) — e
+    não compõe documento. **E nunca se chama homologação** (UX-1104): o GPS não pratica a
+    homologação do resultado, e o registro não a substitui.
+
+    **A data é a do fato, e não a do registro** (FR-8912): `data_do_inicio` é a data, na zona
+    institucional, do instante da publicação escolhida ou a do ato externo; `registrado_em` é quando
+    a comissão a reconheceu.
+
+    **Corrigir é suceder** (D-010), com motivo, enquanto não houver prorrogação nem a validade tiver
+    expirado. O vigente é o que ninguém sucedeu, e o anterior continua legível.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edital = models.ForeignKey(Edital, on_delete=models.PROTECT, related_name="inicios_da_validade")
+    # A versão cuja regra o registro citou.
+    versao = models.ForeignKey(
+        "publicacoes.VersaoConsolidada",
+        on_delete=models.PROTECT,
+        related_name="inicios_da_validade",
+    )
+    fundamento = models.CharField(
+        max_length=20,
+        choices=[("PUBLICACAO", "Resultado definitivo publicado"), ("ATO_EXTERNO", "Ato externo")],
+    )
+    publicacao = models.ForeignKey(
+        PublicacaoResultado,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="inicios_da_validade",
+    )
+    ato_externo_identificacao = models.CharField(max_length=255, blank=True, default="")
+    ato_externo_referencia = models.CharField(max_length=500, blank=True, default="")
+    data_do_inicio = models.DateField()
+    anterior = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="sucessoras",
+    )
+    motivo = models.TextField(blank=True, default="")
+    registrado_por = models.CharField(max_length=255)
+    registrado_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edital"],
+                condition=Q(anterior__isnull=True),
+                name="uq_inicio_da_validade_raiz",
+            ),
+            models.UniqueConstraint(
+                fields=["anterior"],
+                condition=Q(anterior__isnull=False),
+                name="uq_inicio_da_validade_sucessora",
+            ),
+            models.CheckConstraint(
+                condition=(Q(fundamento="PUBLICACAO") & Q(publicacao__isnull=False))
+                | (
+                    Q(fundamento="ATO_EXTERNO")
+                    & Q(publicacao__isnull=True)
+                    & ~Q(ato_externo_identificacao="")
+                    & ~Q(ato_externo_referencia="")
+                ),
+                name="ck_inicio_da_validade_fundamento",
+            ),
+            # A correção diz por quê; o primeiro registro não precisa.
+            models.CheckConstraint(
+                condition=Q(anterior__isnull=True) | ~Q(motivo=""),
+                name="ck_inicio_da_validade_correcao_com_motivo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Início da validade em {self.data_do_inicio}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("InicioDaValidade é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("InicioDaValidade é append-only")
+
+
+class ProrrogacaoDaValidade(models.Model):
+    """A prorrogação da validade, ato publicado (187, FR-8928 a FR-8933, D-008).
+
+    **Exerce a autorização que o Edital publicou, e não a altera**: a versão consolidada continua
+    dizendo "prorrogável uma única vez", e o ato diz o término que produziu. O molde é o da
+    publicação das inscrições (148): o documento mora na linha, porque o ato nasce com ele.
+
+    **O número é sequencial por Edital**, e a constraint é a segunda guarda: a trava do Processo
+    serializa as prorrogações, e duas concorrentes nunca gravam ambas (FR-8933).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edital = models.ForeignKey(
+        Edital, on_delete=models.PROTECT, related_name="prorrogacoes_da_validade"
+    )
+    numero = models.PositiveIntegerField()
+    inicio = models.ForeignKey(
+        InicioDaValidade, on_delete=models.PROTECT, related_name="prorrogacoes"
+    )
+    versao = models.ForeignKey(
+        "publicacoes.VersaoConsolidada",
+        on_delete=models.PROTECT,
+        related_name="prorrogacoes_da_validade",
+    )
+    termino_anterior = models.DateField()
+    termino_novo = models.DateField()
+    motivo = models.TextField()
+    conteudo_publico = models.BinaryField()
+    conteudo_publico_hash = models.CharField(max_length=64)
+    documento = models.BinaryField()
+    documento_hash = models.CharField(max_length=64)
+    publicado_por = models.CharField(max_length=255)
+    publicado_em = models.DateTimeField()
+    signatario_id = models.UUIDField()
+    signatario_nome = models.CharField(max_length=255)
+    signatario_cargo = models.CharField(max_length=255)
+    signatario_ato_de_nomeacao = models.CharField(max_length=255, blank=True, default="")
+    unidade_codigo = models.CharField(max_length=100, blank=True, default="")
+    unidade_sigla = models.CharField(max_length=30, blank=True, default="")
+    unidade_nome = models.CharField(max_length=255, blank=True, default="")
+    unidade_cabecalho = models.JSONField(default=list)
+    unidade_local = models.CharField(max_length=120, blank=True, default="")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edital", "numero"], name="uq_prorrogacao_da_validade_numero"
+            ),
+            models.CheckConstraint(
+                condition=Q(numero__gte=1), name="ck_prorrogacao_da_validade_numero"
+            ),
+            models.CheckConstraint(
+                condition=Q(termino_novo__gt=F("termino_anterior")),
+                name="ck_prorrogacao_da_validade_adia",
+            ),
+            models.CheckConstraint(
+                condition=~Q(motivo=""), name="ck_prorrogacao_da_validade_motivo"
+            ),
+        ]
+        indexes = [models.Index(fields=["edital", "publicado_em"])]
+
+    def __str__(self):
+        return f"Prorrogação da validade nº {self.numero}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("ProrrogacaoDaValidade é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("ProrrogacaoDaValidade é append-only")

@@ -225,6 +225,12 @@ def acrescentar_vagas(
         marco_intermediario.recusar(
             effective_version(edital_id=edital.id, at=ctx.now).content, perfil, marco
         )
+        # A validade do processo seletivo (187, FR-8921): acrescentar vaga é provimento.
+        from processo_seletivo.divulgacao.application.validade import (
+            exigir_validade_para_provimento,
+        )
+
+        exigir_validade_para_provimento(edital, instante=ctx.now, marco_id=marco, lista_id=lista)
         previa = _previa(
             edital=edital,
             perfil_id=perfil,

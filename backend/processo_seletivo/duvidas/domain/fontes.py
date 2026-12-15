@@ -41,6 +41,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import CALCULADA, Fonte
 from processo_seletivo.duvidas.domain.origem import origens
 from processo_seletivo.duvidas.domain.respostas import responder
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.documentos import NAO_SE_APLICA, OBRIGATORIO, aplicabilidade
 from processo_seletivo.editais.domain.fase_do_evento import marcos_pendentes
 from processo_seletivo.inscricoes.domain.periodo import evento_designado, periodo_de_inscricoes
@@ -185,6 +186,17 @@ def _secoes_que_nenhuma_pergunta_mostra(contexto: Contexto, cartoes):
         cartao = leitura.secao(contexto.conteudo, secao.get("key"))
         if cartao is None or cartao.caminho in inteiras:
             continue
+        faltando.append(
+            replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))
+        )
+    # **A cláusula de validade gerada da regra** (187, FR-8949). Ela abre a seção "Prazo de
+    # validade" no documento, e não está no texto da seção: sem este cartão, o modelo leria só o
+    # complemento — o fundamento normativo — e responderia sobre a validade sem o prazo.
+    clausula = regra_da_validade.clausula(contexto.conteudo.get("validity"))
+    if clausula:
+        cartao = leitura.texto(
+            leitura.onde_secao({"title": "Prazo de validade"}), "/validity", clausula
+        )
         faltando.append(
             replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))
         )

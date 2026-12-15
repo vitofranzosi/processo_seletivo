@@ -211,6 +211,12 @@ urlpatterns = [
         views.convocados_em_pdf,
         name="convocados-documento",
     ),
+    # O documento da prorrogação da validade (187, FR-8932): os bytes gravados no ato.
+    path(
+        "validade/prorrogacoes/<uuid:ato_id>/documento.pdf",
+        views.prorrogacao_da_validade_em_pdf,
+        name="prorrogacao-da-validade",
+    ),
     # O sorteio auditável (021). **Endereço estável e histórico pela identidade do artefato**, e
     # não pelo recorte: uma relação sucedida continua respondendo no mesmo lugar, dizendo que foi
     # sucedida — é o precedente que `resultados/<uuid>` estabeleceu, e é o que permite ao manifesto

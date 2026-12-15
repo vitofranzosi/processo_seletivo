@@ -23,6 +23,14 @@ from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
 
 
+def _linha_da_validade(edital):
+    from django.utils import timezone
+
+    from processo_seletivo.divulgacao.application import validade
+
+    return validade.frase_da_gestao(validade.situacao_da_validade(edital, timezone.now()))
+
+
 def desenhar(request, leitura):
     """O Centro, a partir da leitura do Edital. Quem chama garante que há andamento."""
     edital, dados = leitura.edital, leitura.andamento
@@ -42,6 +50,9 @@ def desenhar(request, leitura):
             "fase": centro.fase_consultada(composto, request.GET.get("fase")),
             "andamento": dados,
             "linha_das_inscricoes": andamento.linha_das_inscricoes(dados.inscricoes),
+            # A validade do processo seletivo ao lado da situação administrativa (187, FR-8941,
+            # FR-8946): "Encerrado" não aparece sozinho quando a reserva ainda vale.
+            "linha_da_validade": _linha_da_validade(edital),
             "porque_nada": "" if composto.tem_algo else prov.porque_nada(dados, edital),
             # A "Atenção" das Etapas sem efeito no GPS (127, FR-4087), a mesma frase do detalhe.
             "frase_da_atencao": prov.frase_da_atencao(dados.atencoes),

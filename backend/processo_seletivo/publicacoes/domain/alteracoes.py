@@ -238,6 +238,12 @@ CAMPOS_DO_EDITAL = {
     "matriculationRequest/declarationText": "Declaração do Requerimento de Matrícula",
     "coincidentCpfRule/institutionalEmail": "E-mail institucional para manifestação",
     "coincidentCpfRule/instructions": "Orientações sobre CPF coincidente",
+    # A regra de validade (187): o objeto, quando nasce no Edital legado, e os quatro campos.
+    "validity": "Validade do processo seletivo",
+    "validity/anchor": "Validade: de que publicação é contada",
+    "validity/duration/amount": "Validade: prazo",
+    "validity/duration/unit": "Validade: unidade do prazo",
+    "validity/extension": "Validade: prorrogação",
     # O método comum ao Edital (030, FR-429): nove campos, espelhando os do marco.
     "drawMethod/algorithm": "Algoritmo do sorteio comum",
     "drawMethod/source": "Fonte pública da semente",

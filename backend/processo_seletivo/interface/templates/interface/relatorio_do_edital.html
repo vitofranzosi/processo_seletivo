@@ -139,6 +139,35 @@ dita como traço e motivo, e nunca como zero.
 {% if legenda_das_datas %}<p class="nota">{{ legenda_das_datas }}</p>{% endif %}
 </section>
 
+{% if relatorio.validade %}
+{% comment %} A validade do processo seletivo (187, FR-8954, UX-1110): a mesma seção que o PDF lê. {% endcomment %}
+<section class="secao-do-relatorio" aria-labelledby="titulo-validade">
+<h2 id="titulo-validade">Validade do processo seletivo</h2>
+{% if relatorio.validade.frase %}
+<p>{{ relatorio.validade.frase }}</p>
+{% else %}
+<dl class="validade-do-relatorio">
+  {% for rotulo, valor in relatorio.validade.pares %}
+  <div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>
+  {% endfor %}
+</dl>
+{% if relatorio.validade.prorrogacoes %}
+<div class="tabela-rolavel">
+<table class="tabela">
+  <caption class="oculto">Prorrogações da validade publicadas, com o término de cada uma</caption>
+  <thead><tr><th scope="col">Prorrogação</th><th scope="col">Publicada em</th><th scope="col">Término anterior</th><th scope="col">Término novo</th></tr></thead>
+  <tbody>
+    {% for linha in relatorio.validade.prorrogacoes %}
+    <tr><th scope="row">{% if linha.endereco %}<a href="{{ linha.endereco }}">{{ linha.titulo }}</a>{% else %}{{ linha.titulo }}{% endif %}</th><td>{{ linha.publicada_em }}</td><td>{{ linha.termino_anterior }}</td><td>{{ linha.termino_novo }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endif %}
+</section>
+{% endif %}
+
 <section class="secao-do-relatorio" aria-labelledby="titulo-documentos">
 <h2 id="titulo-documentos">Documentos oficiais</h2>
 <p>O Edital, as retificações e os resultados estão na <a href="{{ relatorio.endereco_da_selecao }}">página pública da seleção</a>. Os nomes dos classificados estão nos resultados publicados, e não neste relatório.</p>

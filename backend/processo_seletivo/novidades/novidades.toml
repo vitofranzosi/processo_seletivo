@@ -12,6 +12,123 @@
 # A regra que não se negocia: uma nota só entra depois de TODOS os PRs que ela cita estarem na main,
 # e descreve só o que eles entregaram. É o que garante que nenhum ambiente anuncie o que não roda.
 
+# ---- dezembro de 2026 ----------------------------------------------------------------------------
+
+[[nota]]
+id = "validade-da-selecao"
+data = 2026-12-15
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Saiba até quando a seleção vale, e prorrogue pela tela"
+resumo = """
+Você declara no Edital o prazo de validade da seleção, e o GPS passa a contar: não deixa chamar
+ninguém depois do fim e mostra até quando cada seleção vale na lista de Processos, com filtro, na
+Agenda e nos relatórios. A prorrogação se registra numa tela, e o documento sai publicado.
+"""
+exemplo = """
+Na lista de Processos, você escolhe "termina em até 60 dias" e vê o Edital 90/2026 com "Validade
+termina em 15/03/2029". Prorroga com a autoridade escolhida, e quem está na reserva vê no site
+"Validade: até 15/03/2031".
+"""
+documentacao = "validade"
+prs = [604]
+specs = ["187"]
+
+[[nota]]
+id = "entrada-com-a-conta-institucional"
+data = 2026-12-15
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Entre na gestão com a sua conta institucional"
+resumo = """
+Onde o GPS está ligado ao diretório do Ifes, você entra na gestão com o mesmo usuário e senha da
+instituição. A conta prova quem você é, e o que você pode fazer continua sendo o que a sua unidade
+concedeu a você no GPS.
+"""
+exemplo = """
+Você digita seu usuário e senha do Ifes na entrada da gestão e chega à lista de Processos. Se a unidade
+ainda não lhe concedeu acesso, a tela diz "Sem acesso", e é só pedir à unidade.
+"""
+requer_configuracao = "LDAP_IFES_URIS"
+prs = [601, 602]
+specs = ['186']
+
+[[nota]]
+id = "resultado-proprio-da-verificacao"
+data = 2026-12-11
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Publique o resultado da verificação sem esperar a classificação"
+resumo = """
+A verificação PPI ou PcD pode ter publicação própria: convocação, resultado preliminar com prazo de
+recurso e resultado definitivo. O candidato sabe cedo se continua na reserva, e o recurso corre no tempo
+certo.
+"""
+exemplo = """
+No Edital 35/2026, você publica a convocação para a entrevista PPI e depois o preliminar, com "Permanece
+na reserva" ou "Segue apenas na ampla concorrência". Vencido o prazo de recurso, sai o definitivo.
+"""
+documentacao = "resultado-da-etapa"
+prs = [598]
+specs = ['185']
+
+[[nota]]
+id = "vaga-da-reserva-com-cotas"
+data = 2026-12-11
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "A vaga que surge na reserva com cotas vai à lista certa"
+resumo = """
+Nos Editais de cadastro de reserva com cotas, você registra a ordem de chamada que o Edital publica e
+cada vaga que surge vai sozinha à lista da vez. Acaba a conta à mão de qual lista chama agora.
+"""
+exemplo = """
+No Edital 98/2026 surgem duas bolsas. Você acrescenta 2 vagas ao Perfil e confere antes de confirmar: a
+1ª posição vai à ampla concorrência, a 2ª à PcD. Confirmado, cada lista já mostra quem convocar.
+"""
+documentacao = "sequencia-de-convocacao"
+prs = [596]
+specs = ['184']
+
+[[nota]]
+id = "edital-a-partir-de-um-arquivo"
+data = 2026-12-10
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Comece um Edital a partir de um arquivo, sem digitar tudo"
+resumo = """
+Ao compor um Edital novo, você pode partir de um arquivo com o que o edital em PDF já diz: vagas,
+cronograma, etapas, documentos e textos. O GPS confere o arquivo, mostra o que entrou e o que ficou de
+fora, e você só revisa e completa.
+"""
+exemplo = """
+Na primeira oferta de um curso, sem Edital anterior para copiar, você envia o arquivo preparado a partir
+do PDF e lê: 12 vagas, 8 eventos e 3 etapas entraram; dois documentos ficaram para você decidir.
+"""
+documentacao = "importar-configuracao"
+prs = [593, 595]
+specs = ['183']
+
+[[nota]]
+id = "cpf-repetido-vira-analise"
+data = 2026-12-07
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "CPF repetido em inscrições diferentes vira análise da comissão"
+resumo = """
+Quando duas pessoas se inscrevem com o mesmo CPF, nenhuma inscrição é recusada: abre-se um caso para a
+comissão conferir os documentos e decidir, com motivo, quem é quem. Você evita que a mesma pessoa ocupe
+duas vagas e protege quem teve o CPF usado por engano.
+"""
+exemplo = """
+No sorteio do Edital 05/2026, duas inscrições trazem o mesmo CPF. A presidência abre o caso em Minhas
+atividades, compara os documentos e registra que são pessoas distintas: as duas seguem no sorteio.
+"""
+documentacao = "cpf-coincidente-finalidade"
+destino = "interface:minhas-etapas"
+prs = [592]
+specs = ['182']
+
 # ---- novembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
