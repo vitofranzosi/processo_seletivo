@@ -139,6 +139,15 @@ def _declarar_requerimento(edital):
         end_at=datetime.fromisoformat("2026-09-13T12:00:00+00:00"),
         order=3,
     )
+    # A `187` acrescentou a regra de validade à raiz. Nula, o percurso veria uma folha, e os quatro
+    # campos que o contrato classifica nunca apareceriam.
+    Edital.objects.filter(pk=edital.pk).update(
+        validade={
+            "anchor": "FINAL_RESULT_HOMOLOGATION",
+            "duration": {"amount": 2, "unit": "YEARS"},
+            "extension": "ONCE",
+        }
+    )
     RegraDeCpfCoincidente.objects.create(
         edital=edital,
         evento_de_evidencia=evidencia,
@@ -524,6 +533,8 @@ def test_todo_objeto_que_pode_nascer_tem_caminho_pela_tela():
         for campo in grupo["campos"]
     ]
     base = {
+        # A raiz é o grupo "Edital", de caminho vazio: a validade nasce em `/validity/…` (187).
+        RAIZ: "",
         "profiles": f"/profiles/id={_PERFIL}",
         "classificationMilestones": f"/profiles/id={_PERFIL}/classificationMilestones/id={_MARCO}",
     }

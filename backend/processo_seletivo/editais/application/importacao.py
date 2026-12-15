@@ -199,7 +199,10 @@ def importar_configuracao(
         # Pela regra do teto, e não pelo comando dele: o comando abriria outra transação e outra
         # revisão, como o reaproveitamento já recusou (A-10).
         Edital.objects.filter(pk=edital.pk).update(
-            max_inscricoes_por_candidato=teto_declarado(preparo.traducao.teto)
+            max_inscricoes_por_candidato=teto_declarado(preparo.traducao.teto),
+            # A regra de validade (187, FR-8948): a forma já foi conferida pelo esquema, e o
+            # comando dela não é chamado pela razão do teto, logo acima.
+            validade=preparo.traducao.validade,
         )
         payload = preparo.traducao.payload
         try:

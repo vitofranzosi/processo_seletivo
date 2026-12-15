@@ -11,15 +11,38 @@ aqui. O cartao diz o que falta e para onde ir.
 **Nada aqui aparece quando o Edital coleta na convocacao**, e a razao e a ordem do certame: exigir
 na inscricao o que so abre depois da chamada tornaria o Edital impossivel de cumprir.
 {% endcomment %}
+{% comment %}
+**Desde a 189 o cartao diz o estado em palavras, e e para ele que guardar e enviar levam** (FR-9108,
+FR-9102, decisao D-003). A mensagem do ato mora aqui, e nao no topo: a pessoa chega ancorada neste
+cartao, e logo abaixo dele esta *Revisar inscricao* — a mensagem e o proximo passo cabem juntos na
+tela, e nenhuma ancora esconde o que acabou de acontecer.
+
+**A acao do cartao e secundaria**: a principal da tela continua sendo *Revisar inscricao*, que
+agora tambem diz o que falta (FR-9109). Dois botoes verdes lado a lado nao diziam qual vinha
+primeiro.
+
+**Com as inscricoes encerradas, nada de "Preencher"** (FR-9128): o cartao que dizia "voce nao
+consegue enviar a inscricao sem ele" ao lado de "a inscricao nao pode mais ser enviada" era a
+contradicao que a auditoria achou.
+{% endcomment %}
 {% if requerimento_exigido %}
 <section class="painel" aria-labelledby="requerimento">
   <h2 id="requerimento">Requerimento de Matrícula</h2>
-  {% if requerimento_enviado %}
-  <p><span aria-hidden="true">✓</span> Enviado. <a href="{% url 'portal:requerimento' inscricao.id %}">Conferir o que você enviou</a>.</p>
+  {% if aviso_do_requerimento %}<p class="situacao aberto" role="status"><span aria-hidden="true">✓</span> {{ aviso_do_requerimento }}</p>{% endif %}
+  {% if estado_do_requerimento == "enviado" %}
+  {% comment %}Logo depois do envio, a mensagem acima já diz "enviado": aqui fica só o caminho.{% endcomment %}
+  {% if aviso_do_requerimento %}<p><a href="{% url 'portal:requerimento' inscricao.id %}">Conferir o que você enviou</a></p>
+  {% else %}<p><span aria-hidden="true">✓</span> Enviado. <a href="{% url 'portal:requerimento' inscricao.id %}">Conferir o que você enviou</a>.</p>{% endif %}
+  {% elif estado_do_requerimento == "encerrado" %}
+  <p class="aviso" role="status">{{ titulo_do_requerimento_encerrado }}. O Requerimento de Matrícula não pode mais ser enviado.</p>
+  <p><a href="{% url 'portal:requerimento' inscricao.id %}">Ver o que você preencheu</a></p>
+  {% elif estado_do_requerimento == "em_preenchimento" %}
+  {% if not aviso_do_requerimento %}<p class="aviso" role="status">O Requerimento de Matrícula está guardado e <strong>ainda não foi enviado</strong>. A inscrição só pode ser enviada depois dele.</p>{% endif %}
+  <p><a href="{% url 'portal:requerimento' inscricao.id %}" class="secundario">Continuar o requerimento</a></p>
   {% else %}
   <p class="aviso" role="status">Este Processo Seletivo pede o Requerimento de Matrícula
   <strong>no ato da inscrição</strong>. Você não consegue enviar a inscrição sem ele.</p>
-  <p><a href="{% url 'portal:requerimento' inscricao.id %}" class="principal">Preencher o requerimento</a></p>
+  <p><a href="{% url 'portal:requerimento' inscricao.id %}" class="secundario">Preencher o requerimento</a></p>
   {% endif %}
 </section>
 {% endif %}

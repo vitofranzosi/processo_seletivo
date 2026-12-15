@@ -24,6 +24,7 @@ from processo_seletivo.requerimentos.domain import nomes
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 from tests.fixtures.candidato import MARIA
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
+from tests.fixtures.requerimento import sucessor_em_rascunho_legado
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -89,6 +90,24 @@ def convocado_com_envio(cenario, gestor, campos_declarados, client):
     enviado = enviar(pessoa)
     entrar_como(client, pessoa)
     return {"edital": edital, "pessoa": pessoa, "chamada": chamada, "requerimento": enviado}
+
+
+def atualizar_pela_tela(client, contexto, campos, *, aceite=True, **mudancas):
+    """O `POST` que a conferência manda: os campos, o enviado exibido, a versão e o aceite (189)."""
+    pessoa = contexto["pessoa"]
+    versao = preencher._conteudo(pessoa)
+    dados = {
+        **campos,
+        **mudancas,
+        "atualizando": "1",
+        "enviar": "1",
+        "anterior_exibido": str(exigencia.vigente_de(pessoa).id),
+        "versao_exibida": str(versao.id),
+        "declaracao_exibida": preencher.declaracao_publicada(versao.content),
+    }
+    if aceite:
+        dados["aceite"] = "1"
+    return client.post(reverse("portal:requerimento", args=[pessoa.id]), dados)
 
 
 def tela(client, inscricao):
@@ -173,25 +192,24 @@ class TestAOfertaDeAtualizar:
         """`FR-410`: sucessor sem mudança não nasce — e a recusa chega antes da gravação."""
         antes = RequerimentoDeMatricula.objects.count()
 
-        corpo = client.post(
-            reverse("portal:requerimento", args=[convocado_com_envio["pessoa"].id]),
-            {**campos_declarados, "atualizando": "1"},
-        ).content.decode()
+        corpo = atualizar_pela_tela(client, convocado_com_envio, campos_declarados).content.decode()
 
         assert "Nada mudou" in corpo
         assert RequerimentoDeMatricula.objects.count() == antes
         assert exigencia.vigente_de(convocado_com_envio["pessoa"]).status == nomes.ENVIADO
 
-    def test_salvar_com_mudanca_cria_o_sucessor(
+    def test_enviar_a_atualizacao_cria_o_sucessor_ja_enviado(
         self, client, convocado_com_envio, campos_declarados
     ):
-        client.post(
-            reverse("portal:requerimento", args=[convocado_com_envio["pessoa"].id]),
-            {**campos_declarados, "atualizando": "1", "bairro": "Praia do Canto"},
+        """189, FR-9117: um ato só. *Redação anterior*: `test_salvar_com_mudanca_cria_o_sucessor`
+        prendia o sucessor em rascunho, que deixava a obrigação pendente de novo."""
+        resposta = atualizar_pela_tela(
+            client, convocado_com_envio, campos_declarados, bairro="Praia do Canto"
         )
 
+        assert resposta.status_code == 302
         vigente = exigencia.vigente_de(convocado_com_envio["pessoa"])
-        assert vigente.status == nomes.RASCUNHO
+        assert vigente.status == nomes.ENVIADO
         assert vigente.requerimento_anterior_id == convocado_com_envio["requerimento"].id
         assert vigente.bairro == "Praia do Canto"
         assert vigente.nome_da_mae == campos_declarados["nome_da_mae"], "o resto veio copiado"
@@ -199,11 +217,8 @@ class TestAOfertaDeAtualizar:
 
 class TestOAnterior:
     def sucessor_enviado(self, client, contexto, campos_declarados):
-        client.post(
-            reverse("portal:requerimento", args=[contexto["pessoa"].id]),
-            {**campos_declarados, "atualizando": "1", "bairro": "Outro Bairro"},
-        )
-        return enviar(contexto["pessoa"])
+        atualizar_pela_tela(client, contexto, campos_declarados, bairro="Outro Bairro")
+        return exigencia.vigente_de(contexto["pessoa"])
 
     def test_o_link_para_o_anterior_aparece_e_a_tela_dele_abre(
         self, client, convocado_com_envio, campos_declarados
@@ -281,11 +296,10 @@ class TestOAnterior:
                 ],
             )
         )
-        client.post(
-            reverse("portal:requerimento", args=[convocado_com_envio["pessoa"].id]),
-            {**campos_declarados, "atualizando": "1", "bairro": "Um Outro"},
+        # O rascunho sucessor só existe como legado desde a 189 (FR-9122).
+        rascunho = sucessor_em_rascunho_legado(
+            convocado_com_envio["requerimento"], convocado_com_envio["chamada"], bairro="Um Outro"
         )
-        rascunho = exigencia.vigente_de(convocado_com_envio["pessoa"])
 
         assert enviado.status_code == 200, "enviado e na cadeia — é legível"
         assert (

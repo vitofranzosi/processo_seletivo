@@ -1,0 +1,36 @@
+[
+  {
+    "toque": 1,
+    "erro": "net::ERR_CACHE_MISS",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento"
+  },
+  {
+    "toque": 1,
+    "url": "chrome-error://chromewebdata/",
+    "h1": [],
+    "erro_de_pagina": true
+  },
+  {
+    "toque": "1b",
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "h1": [
+      "Requerimento de Matrícula"
+    ]
+  },
+  {
+    "toque": 2,
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/requerimento",
+    "h1": [
+      "Requerimento de Matrícula"
+    ],
+    "erro_de_pagina": false
+  },
+  {
+    "toque": 3,
+    "url": "http://localhost:55749/selecoes/inscricoes/25a52a07-d8da-4f54-a5ee-8c22668b9ac3/",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "erro_de_pagina": false
+  }
+]

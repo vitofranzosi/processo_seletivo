@@ -17,6 +17,7 @@ from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.auditoria.selectors import _atos_da_conducao
 from processo_seletivo.classificacao.models import AtoDeOrdenacao, Corte
 from processo_seletivo.convocacao.application import atestar, comunicar
+from processo_seletivo.divulgacao.application import validade
 from processo_seletivo.divulgacao.models import PublicacaoResultado
 from processo_seletivo.ocupacao.application import acrescimo
 from processo_seletivo.publicacoes.models_retificacao import Retificacao
@@ -47,6 +48,11 @@ ROTULOS_DAS_OPERACOES = {
     acrescimo.DESFAZER: "acréscimo de vaga desfeito",
     relacao.PUBLICAR: "relação do sorteio publicada",
     sorteio.CONSTITUIR: "sorteio realizado",
+    # A validade do processo seletivo (187, FR-8953). Depois do encerramento é justamente quando a
+    # prorrogação acontece: contá-la como "outros registros" esconderia o ato que mais importa ali.
+    validade.REGISTRAR_INICIO: "início da validade registrado",
+    validade.CORRIGIR_INICIO: "início da validade corrigido",
+    validade.PRORROGAR: "prorrogação da validade",
 }
 #: A emissão do próprio relatório e o ato de desfecho não são "registro depois do desfecho"; o
 #: acesso à instrução de um recurso é leitura registrada, e não ato.

@@ -281,6 +281,10 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 .documento-publicado .quando{font-weight:400;color:var(--texto-fraco);font-size:.875rem;
   margin-left:.35rem}
 .documento-publicado .vigencia{display:block;color:var(--amarelo);font-size:.875rem}
+/* A validade do processo seletivo (187), logo depois do período: uma linha, e não um cartão. */
+.validade-da-selecao{margin:-.5rem 0 1.25rem;color:var(--texto-fraco)}
+/* A validade no cartão da vitrine (187, FR-8961): uma linha de apoio, como o acompanhamento. */
+.validade-do-cartao{margin:.25rem 0;font-size:.875rem;color:var(--texto-fraco)}
 /* Fechado por padrão: quem quer o arquivo pega o arquivo; quem quer conferir o que mudou abre. */
 .o-que-mudou>summary{cursor:pointer;color:var(--verde-texto);font-size:.875rem;width:fit-content;
   margin-top:.25rem}
@@ -723,6 +727,9 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
   width:100%;max-width:32rem}
 .principal:hover{background:var(--verde-escuro)}
 a.principal{display:inline-block;width:auto;text-align:center;text-decoration:none}
+/* O "Cancelar" da atualização do Requerimento é link, e não botão: cancelar não envia nada (189,
+   FR-9115). Com o desenho da ação secundária, sem o sublinhado de link de texto. */
+a.secundario{display:inline-block;text-align:center;text-decoration:none}
 /* A ação secundária de uma página clara (010). `button.sair` não servia: ela é branca sobre o
    verde do cabeçalho, e no corpo da página ficava branco sobre cinza — visível apenas para quem
    já sabia que estava lá. Contorno e texto verdes, com a mesma altura de alvo do botão

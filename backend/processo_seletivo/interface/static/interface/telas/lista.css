@@ -62,7 +62,17 @@
 .campo-da-busca{display:flex;gap:.5rem;min-width:0}
 .campo-da-busca input{flex:1 1 12rem;min-width:0}
 .dica-da-busca{font-size:.85rem;color:var(--texto-fraco)}
+/* O filtro de validade (187, FR-8951, UX-1108): o mesmo desenho da busca, logo depois das abas —
+   rótulo em cima, seletor e botão lado a lado, que empilham se faltar largura. */
+.filtro-de-validade{display:grid;gap:.25rem;margin:1rem 0 0;max-width:36rem}
+.filtro-de-validade label{font-weight:600}
+.campo-do-filtro{display:flex;gap:.5rem;min-width:0;flex-wrap:wrap}
+.campo-do-filtro select{flex:1 1 15rem;min-width:0}
 .frase-do-recorte{margin:.5rem 0 1rem;}
+/* A validade na linha do Edital (187, FR-8950, UX-1107): texto pequeno depois do estado. O fim
+   próximo é dito pela frase ("termina em"), e a cor de alerta só o reforça. */
+.validade-do-edital{font-size:.8125rem;color:var(--texto-fraco);overflow-wrap:anywhere}
+.validade-do-edital.perto-do-fim{color:var(--amarelo);font-weight:600}
 /* O cartão do Processo, só desta tela: a linha dele em cima, as dos Editais embaixo. **Compacto**
    (129, SC-1310): com 1rem de respiro, o título em 1,15rem e 1,25rem entre cartões, cada Processo
    media 149 px, e 20 deles davam 4,2 telas no computador; a maquete V1 mediu 82. Os dois grupos do

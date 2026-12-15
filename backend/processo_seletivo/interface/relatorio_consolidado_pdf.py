@@ -478,6 +478,18 @@ def _execucao_e_resultados(c):
         *_recursos(c),
         Colunas(resultados, _apuracao(c), antes=12.0),
         *_convocacoes(c),
+        *_validade(c),
+    ]
+
+
+def _validade(c):
+    """Quantos Editais do conjunto estão em cada condição da validade (187, FR-8958, D-016)."""
+    if not c.validade:
+        return []
+    return [
+        Subtitulo("Validade do processo seletivo", antes=12.0),
+        _tabela_simples([(_maiuscula(rotulo), f"{n} de {c.universo}") for rotulo, n in c.validade]),
+        Nota(rc.NOTA_DA_VALIDADE),
     ]
 
 
@@ -566,12 +578,13 @@ def _relacao(c):
                 rc.texto_da_primeira(linha.primeira),
                 linha.situacao,
                 linha.especie,
+                linha.validade,
             ]
         )
     return Tabela(
-        ["Edital", "Seleção", "1ª publicação", "Situação no GPS", "Espécie"],
+        ["Edital", "Seleção", "1ª publicação", "Situação no GPS", "Espécie", "Validade"],
         linhas,
-        larguras=[0.9, 3.4, 1.1, 1.7, 1.3],
+        larguras=[0.9, 2.6, 1.0, 1.4, 1.2, 1.3],
     )
 
 

@@ -437,6 +437,50 @@ def _datas(r):
     ]
 
 
+def _validade(r):
+    """A validade do processo seletivo (187, FR-8954, UX-1110): a mesma seção da página.
+
+    Rótulo e valor por linha, e as prorrogações numa tabela, com o título como link — o endereço
+    não se lê no papel, como o dos resultados logo abaixo.
+    """
+    secao = r.validade
+    if secao is None:
+        return []
+    blocos = [TituloDeSecao("Validade do processo seletivo", antes=14.0)]
+    if secao.frase:
+        return [*blocos, Texto(secao.frase, tamanho=8.8, antes=4.0)]
+    blocos.append(Definicoes(list(secao.pares)))
+    if secao.prorrogacoes:
+        publico = bool(r.endereco_da_selecao)
+        blocos.append(
+            Tabela(
+                ["Prorrogação", "Publicada em", "Término anterior", "Término novo"],
+                [
+                    [
+                        Celula(
+                            [
+                                (
+                                    linha.titulo,
+                                    None,
+                                    REGULAR,
+                                    DESTAQUE if publico and linha.endereco else TINTA,
+                                    linha.endereco if publico and linha.endereco else None,
+                                )
+                            ]
+                        ),
+                        linha.publicada_em,
+                        linha.termino_anterior,
+                        linha.termino_novo,
+                    ]
+                    for linha in secao.prorrogacoes
+                ],
+                larguras=[2.6, 1.3, 1.3, 1.3],
+                tamanho=8.4,
+            )
+        )
+    return blocos
+
+
 def _documentos(r):
     """A página pública e os resultados em vigor, numa tabela só, com os links (FR-2539).
 
@@ -457,7 +501,7 @@ def _documentos(r):
     if publico:
         pagina.append((r.endereco_da_selecao, 7.2, REGULAR, DESTAQUE, r.endereco_da_selecao))
     linhas = [[Celula(pagina), f"desde {data_curta(edital.publicado_em)}" if edital else ""]]
-    for documento in (d for d in r.documentos if d.resultado_vigente):
+    for documento in (d for d in r.documentos if d.resultado_vigente or d.da_validade):
         # O endereço de cada resultado é longo e não se lê no papel: o título é o link, e quem lê
         # impresso chega pela página da seleção, cujo endereço está escrito na linha de cima.
         link = documento.endereco if publico and documento.endereco else None
@@ -752,6 +796,7 @@ def documento(relatorio, *, emissao):
             *_perfis(r),
             *_procura_e_alteracoes(r),
             *_datas(r),
+            *_validade(r),
             *_documentos(r),
             *_anexo(r, emissao),
         ],

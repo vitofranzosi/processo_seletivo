@@ -520,8 +520,14 @@ alheio ao ator de cada passo.**
 
 ### 10.2 Disponibilidade
 
-- **FR-372**: Declarado *na inscrição*, o requerimento MUST ficar disponível a partir da abertura do
-  rascunho da inscrição, e a submissão da inscrição MUST exigi-lo enviado.
+- **FR-372** *(acrescida pela `189` em 2026-12-15)*: Declarado *na inscrição*, o requerimento MUST
+  ficar disponível a partir da abertura do rascunho da inscrição, e a submissão da inscrição MUST
+  exigi-lo enviado.
+
+  **Acréscimo da `189`.** A escrita do requerimento raiz MUST encerrar quando a inscrição deixar de
+  poder ser enviada, pela mesma pergunta que fecha o rascunho dela (FR-9124 da `189`); a leitura e o
+  rascunho permanecem. *A redação anterior é a mesma, sem este acréscimo: ela dizia quando abre e não
+  dizia quando fecha, e o envio era aceito depois do período.*
 - **FR-373** *(revisada em 2026-11-04, por decisão do usuário — a redação anterior está ao fim desta
   alínea)*: Declarado *na convocação*, o requerimento MUST ficar disponível quando existir, para
   aquela Inscrição, convocação vigente **sem desfecho registrado** — qualquer que seja a espécie:
@@ -672,11 +678,20 @@ alheio ao ator de cada passo.**
   "Fora disso, MUST ser recusado."* *Redação
   anterior: "Um requerimento sucessor MUST ser admitido somente quando existir chamada em aberto para
   aquela Inscrição, e MUST citar a convocação que o autorizou. Fora disso, MUST ser recusado."*
+
+  **Acréscimo da `189` (2026-12-15).** A decisão pendente foi tomada pelo usuário: com o Processo em
+  estado final, o sucessor MUST ser recusado também quando o requerimento foi declarado *na
+  inscrição* — e o raiz *na inscrição* também (FR-9125 da `189`).
 - **FR-409**: O sucessor MUST nascer copiando o conteúdo do antecessor, e o antecessor MUST
   permanecer íntegro e legível. A sucessão MUST NOT apagar, sobrescrever ou ocultar o que foi
   declarado antes.
-- **FR-410**: A Área do Candidato MUST oferecer *conferir e atualizar* quando houver, ao mesmo
-  tempo, requerimento enviado e chamada em aberto — e MUST NOT criar sucessor quando nada mudar.
+- **FR-410** *(acrescida pela `189` em 2026-12-15)*: A Área do Candidato MUST oferecer *conferir e
+  atualizar* quando houver, ao mesmo tempo, requerimento enviado e chamada em aberto — e MUST NOT
+  criar sucessor quando nada mudar.
+
+  **Acréscimo da `189`.** A atualização MUST ser um ato único: o sucessor nasce enviado, com o aceite,
+  ou não nasce (FR-9117 da `189`). *A redação anterior é a mesma, sem este acréscimo; o sucessor
+  nascia em rascunho, e quem saía antes do envio voltava a constar como não enviado.*
 - **FR-397**: O envio MUST gravar auditoria com quem enviou, para qual Inscrição, para qual Edital,
   quando, o que foi declarado, qual declaração foi aceita, sob qual versão e — havendo — qual
   requerimento ele sucede e sob autorização de qual convocação.
@@ -728,6 +743,11 @@ alheio ao ator de cada passo.**
   requerimento vigente, a tela MUST mostrar "O prazo terminou", e não a recusa genérica
   (FR-3754 da `118`).
 
+  **Acréscimo da `189` (2026-12-15).** Sem convocação, a explicação do *enviado* MUST depender da
+  inscrição: em rascunho, que falta enviá-la; enviada, que o enviado não é alterado (FR-9107 da
+  `189`). E o sucessor em rascunho anterior à `189` MUST ser dito *atualização iniciada e não
+  enviada* (FR-9122 da `189`).
+
   > **Redação anterior à `118`:** a mesma, sem este acréscimo.
 - **FR-406** *(acrescida pela `118` em 2026-11-04 — a redação anterior está ao fim desta alínea)*:
   Enviado, o requerimento MUST continuar legível pelo candidato, mostrando exatamente o
@@ -735,6 +755,10 @@ alheio ao ator de cada passo.**
 
   **Acréscimo da `118`.** Com convocação vigente, a tela do enviado MUST oferecer o caminho de volta à convocação
   (FR-3752 da `118`).
+
+  **Acréscimo da `189` (2026-12-15).** Sem convocação, a tela do enviado MUST oferecer o caminho de
+  volta à inscrição, e, com a inscrição ainda em rascunho, como ação principal (FR-9105 e FR-9107 da
+  `189`).
 
   > **Redação anterior à `118`:** a mesma, sem este acréscimo.
 
@@ -808,8 +832,10 @@ que a titularidade é conferida.
   tela de preenchimento.
 - **UX-053**: A tela MUST separar visualmente *o que o sistema já sabe* de *o que falta você
   informar*, e MUST dizer de onde veio cada dado já conhecido.
-- **UX-054**: O bloqueio MUST ser anunciado **antes** da tentativa: no momento *na inscrição*, a
-  tela da inscrição diz que o envio dela depende do requerimento — e não descobre isso no clique.
+- **UX-054** *(acrescida pela `189` em 2026-12-15)*: O bloqueio MUST ser anunciado **antes** da
+  tentativa: no momento *na inscrição*, a tela da inscrição diz que o envio dela depende do
+  requerimento — e não descobre isso no clique. **Acréscimo da `189`**: a revisão também, contando o
+  requerimento entre as pendências e sem oferecer o envio (FR-9109 da `189`).
 - **UX-055**: Ao reconhecer o CEP, a tela MUST dizer o que foi preenchido automaticamente e MUST
   permitir corrigir logradouro, número, complemento e bairro; não reconhecendo, MUST dizer que não
   foi possível consultar, sem culpar quem digitou, e abrir todos os campos.

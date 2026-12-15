@@ -145,3 +145,79 @@ O `M` do provisionamento já dizia **83** com as duas tabelas da 185: o próprio
 - **Não decidido aqui:** se toda verificação restrita deve ter publicação própria, sem *Não*, e a avaliação de LGPD da lista com os desfechos negativos (D-007). A página as descreve como abertas.
 - **Não feito pela 185:** o aviso por e-mail da preliminar, da definitiva e da decisão do recurso da Etapa; a correção que não publica resultado novo ainda anuncia prazo (pendência da D-008); a T013 segue aberta na lista de tarefas.
 - **Não feito nesta atualização:** nenhuma tela foi percorrida (o percurso é o do `quickstart.md` e o da revisão pela tela de 11/12, que não foram refeitos), a suíte inteira não rodou, e as Novidades do GPS não ganharam nota.
+
+# Atualização de 15/12/2026 da Visão do Sistema: a validade do processo seletivo (187)
+
+A spec 187 está no PR #604, aberto, sobre a `main` em `29278f4c`: a validade do processo seletivo passa a ser regra do Edital, declarada na composição e publicada como cláusula gerada, com o início registrado pela comissão, a prorrogação como ato publicado e a condição derivada, que recusa ato novo de provimento depois do término. A Visão não a descrevia. Esta atualização a descreve contra o código da branch em `bff5864a` e entra no mesmo PR, de modo que a página chega à `main` junto com a feature.
+
+## O que mudou na documentação
+
+- **Seção nova, *Validade do processo seletivo*** (`#validade`), na página *Convocação e matrícula*, entre os desfechos e o Requerimento de Matrícula, com um aviso das três peças (regra, fatos, condição), um *Não confunda* (validade × vigência normativa; validade prorrogada × prazo de inscrição prorrogado; expiração × encerramento × cancelamento; registro do início × homologação do resultado) e sete subseções:
+  - **a regra** (`#validade-regra`): as três formas, o prazo em meses ou anos, as três formas de prorrogação, a prévia que é a frase do documento, o texto da seção como complemento, a advertência `complemento_da_validade_repete_prazo` e o impeditivo `validade_invalida`, a Revisão, o documento, o degrau 29 (`validity` na raiz, o acervo lido `null`) e “não estruturada não é ilimitada”;
+  - **o início** (`#validade-inicio`): registrado pela comissão a partir de uma definitiva vigente ou de um ato externo por referência textual, com a sugestão da mais recente; a data do fato, e não a do registro; a correção por sucessão e as suas recusas;
+  - **as contas e a condição** (`#validade-condicao`): de data a data, o fim do dia na zona institucional, a prorrogação sobre o início, e as cinco condições com a frase da gestão;
+  - **o que a validade recusa** (`#validade-provimento`): os atos de provimento e os de continuidade, `validade_expirada` e `inicio_da_validade_nao_registrado` por recorte, o instante do ato (a data do ato externo; o dia do fato no acréscimo do Perfil), a trava do Processo, o link da recusa, e a revisão da decisão da 097 (D-002);
+  - **a prorrogação** (`#validade-prorrogacao`): a conferência, o documento PDF/A, as recusas, a ausência de prorrogação depois de expirada, a idempotência;
+  - **a Retificação da regra** (`#validade-retificacao`): a tabela da D-009, a vigência posterior ao término recusada na publicação, e o Edital publicado sem regra que passa a tê-la (FR-8940);
+  - **onde ela aparece** (`#validade-telas`): a página da validade, o Centro, o Andamento e *Minhas atividades*, o encerramento do Processo, o portal e o assistente; o reaproveitamento e a importação, que levam a regra e nunca os fatos;
+  - **as pendências** (`#validade-pendencias`).
+- **Frases e tabelas que passaram a citar a 187:** a linha do topo; o ciclo de vida (fase 4); o cartão *Convocação em fluxo* e a linha *Implementado* de *Onde o GPS está*; a tabela *Resultado, convocação e documento* em *O que eu consigo configurar?*; a matriz rápida; *A validade do Edital terminou*, em *Se eu mudar isso*; a lacuna da faixa da 129, que dizia que a validade era texto do Edital; a tabela dos pontos do Andamento (127); o bloco *Onde estamos* do Centro; a etapa *Conteúdo* e a tabela de achados da composição; o reaproveitamento (copiado, não copiado, rascunho não vazio); a importação (o que o arquivo traz e o que se grava); a Retificação (o que se faz nascer e a raiz na tabela do alcance); o encerramento do Processo (130), com o item novo e a frase *“Sem nada em aberto”*; o cadastro de reserva, que dizia que a validade não era modelada; a vaga acrescida (097), o acréscimo no Perfil e a chamada externa (184); o *O que não posso* da convocação; a página pública (a linha da validade e as prorrogações em *Edital e documentos*); a matriz de permissões; as rotas da gestão e do portal; o catálogo (uma linha Implementado e uma Lacuna); o estado por área; *Conceitos que o domínio não tem* (o estado “expirado”); o glossário (*Validade do processo seletivo*).
+- **Pendências registradas, sem decidir:** a FR-8943 (o sinal na Lista de Processos, não feito), a SC-3105 (os cem pares concorrentes, sem teste), a confirmação jurídica da contagem de data a data e da recusa da prorrogação depois de expirada, a segunda prorrogação quando o Edital não diz quantas vezes (D-007), e a conferência *Ver o que vai mudar* da Retificação, que não antecipa a recusa. Uma linha nova no grupo *Falta código* e outra no grupo *Decisões*; a linha da D-005 da 097 diz que a 187 a revisou para o Edital que estrutura a validade.
+- **Ampliação de 15/12, no mesmo PR** (FR-8950 a FR-8962, decisão do usuário de levar a validade às superfícies de gestão): a *Lista de Processos* (129) ganhou a frase da validade em cada Edital e o seletor *Validade*, e a lacuna do catálogo virou *Implementado*; o *Histórico do Edital* passou a mostrar o início, a correção e a prorrogação, que eram gravados sem tela; o *Relatório do Edital* (099) e o PDF ganharam a seção da validade e os documentos de prorrogação; o *Consolidado* (100), a distribuição por condição; a *Agenda* (101), o marco *Término da validade*, e o filtro passou a se chamar *Espécie*; a vitrine, a frase no cartão. Saíram das pendências a FR-8943, a SC-3105 e a conferência *Ver o que vai mudar*, que agora antecipa a recusa; a linha delas no grupo *Falta código* saiu. A tabela *Onde a validade aparece* ganhou seis linhas.
+- **Depois da revisão de código da ampliação** (`43517e00`): o link da Agenda para a página da validade só para quem a abre; a frase da Lista com o marco da regra (*“conta da homologação do resultado final”*) e o filtro *“aguardando o início da contagem”*; a frase do recorte com a aba (*“…, na aba Em andamento, mostrando 1–1.”*); o relatório dizendo o início pendente como fato. A *Maturidade* foi recontada sobre `43517e00`: 201,9 mil linhas de Python de aplicação (eram 201,2 mil em `bff5864a`), 1 450 arquivos de teste Python (eram 1 446); os demais números não mudaram, e a medição da suíte da branch entrou no método.
+- **Divergência encontrada e corrigida no mesmo PR:** a FR-8912 e a FR-8914 pedem que o registro do início mostre, antes de confirmar, cada definitiva com o recorte e a data, o término e a consequência. A página oferecia cada definitiva só pela data; agora cada opção diz o Perfil, a lista, o início e o término que resulta, e avisa quando a validade já estaria encerrada.
+- **Maturidade recontada** pelo método da seção, sobre a branch em `bff5864a`. Antes, o mesmo roteiro reproduziu sobre `33f60ab1`, sem exceção, os números publicados em 11/12. Agora: 187 pastas (a frase passou a dizer as pastas duplas e as que faltam: 012, 133 e 134 em duas; não há 137, 151 nem 173), 153 migrations (a 186, uma: `seguranca/0003`; a 187, duas: `processos/0006`, `divulgacao/0009`), 28 módulos, 711 arquivos Python (201,2 mil linhas), 313 templates, 1 446 + 27 testes e 205 + 58 rotas. São **85 tabelas append-only**, duas a mais (`divulgacao_iniciodavalidade`, `divulgacao_prorrogacaodavalidade`). São **118 gatilhos**, em 44 migrations, sobre 94 tabelas: a busca por texto deu 107, em 43, sobre 83; somam-se os nove da 182, e os nomes criados por laço sobre duas tabelas — o `publicacao_da_etapa_append_only` da 185 e o `validade_append_only` da 187 — contam uma vez por tabela. A 186 não acrescentou tabela append-only, gatilho nem rota. As citações de 83 e 116 na auditoria (o diagrama e o parágrafo das duas camadas) e no estado por área passaram a 85 e 118; o campo `Status` das specs foi recontado (183 de 187 com a linha, 75 `Draft`).
+- **Revisões, a nota de alcance, a linha do topo e o rodapé** citam esta atualização.
+
+## O `CLAUDE.md`
+
+O `M` do provisionamento já diz **85** com as duas tabelas da 187: o próprio PR da 187 o atualizou. Nada mudou ali.
+
+## Como foi conferido
+
+- Leitura direta da `spec.md` (FR-8900 a FR-8949, D-001 a D-011, *Clarifications*), de `contracts/tela.md`, `contracts/atos.md`, `data-model.md`, `rastreabilidade.md` e `auditoria-de-ui.md` da 187, da auditoria de origem (`doc/auditoria-validade-do-processo-seletivo-2026-12-15.md`) e do diff do código entre `29278f4c` e `bff5864a`, sem leituras paralelas. Onde a spec e o código divergem, a página descreve o código. Os rótulos vêm dos *templates* (`_validade_na_composicao.html`, `validade_do_processo_seletivo.html`, `centro_do_edital.html`, `convocacao.html`, `ocupacao_chamada_externa.html`, `selecao.html`, `_documentos_do_edital.html`); as frases e as recusas, de `divulgacao/application/validade.py`, `editais/domain/validade.py`, `editais/domain/validation.py`, `interface/andamento.py`, `interface/encerramento.py`, `interface/revisao.py`, `publicacoes/application/retificacoes.py`, `editais/importacao/traducao.py` e `editais/application/reaproveitamento.py`.
+- Verificações estruturais da página: nenhum `id` repetido, toda âncora interna com destino, tags fechadas, nenhum `style=`.
+- `tests/interface/test_documentacao_do_sistema.py` rodou contra PostgreSQL, num banco próprio.
+
+## Limites registrados
+
+- **Não decidido aqui:** a FR-8943, a confirmação jurídica e o número de prorrogações quando o Edital não o diz. A página as descreve como abertas.
+- **Não feito pela 187:** o sinal na Lista de Processos (FR-8943), o teste dos cem pares (SC-3105), a antecipação da recusa na conferência da Retificação, e o passo de conferência do registro do início com o recorte de cada definitiva.
+- **Não feito nesta atualização:** nenhuma tela foi percorrida (o percurso é o da `auditoria-de-ui.md` da spec, que não foi refeito), a suíte inteira não rodou, e a nota das Novidades do GPS não é desta atualização. A 186 (autenticação LDAP, #601), que está na `main` desde antes da base, continua sem descrição na página; os números de Maturidade a incluem.
+
+# Atualização de 15/12/2026 da Visão do Sistema: o merge da 187
+
+A spec 187 foi mergeada em 15/12/2026 pelo #604 (`main` em `55d2e9de`), com a ampliação às superfícies de gestão e as correções das duas revisões de código, depois do CI verde nas três fatias. A descrição da página entrou no mesmo PR; esta atualização só registra o merge.
+
+## O que mudou na documentação
+
+- **Onde a página dizia "PR #604" ou "branch da 187"** como estado atual, passou a dizer a `main` em `55d2e9de`: a linha do topo, a abertura da seção *Validade do processo seletivo*, a linha do catálogo, os gatilhos recontados da auditoria, a frase de base da *Maturidade*, a linha de 15/12 do histórico das revisões e a nota de método de *Sobre esta documentação*.
+- **As notas de método** que descrevem o que foi lido em `bff5864a` e em `43517e00` continuam como estão: são o registro de quando a descrição foi feita.
+- **A linha de 15/12 do histórico** passou a nomear a ampliação e a dizer que as pendências que ficaram são só institucionais: a confirmação jurídica e a D-007 da 187.
+
+## Como foi conferido
+
+- **Os números da *Maturidade* não mudaram.** O primeiro pai do merge é `29278f4c`, a base da branch, e a `main` não tinha nada além dela; os números contados em `43517e00` valem para `55d2e9de`.
+- **O guardião da documentação** (`tests/interface/test_documentacao_do_sistema.py`) passou.
+
+# Atualização de 15/12/2026 da Visão do Sistema: o Requerimento de Matrícula dentro da jornada (189)
+
+A spec 189 está no PR #606, sobre a `main` em `55d2e9de` (com a 187 mergeada): o Requerimento de Matrícula passa a ser tarefa da atividade a que pertence. A Visão descrevia a tela como era antes — o envio que ficava na própria página, a atualização em rascunho e a decisão pendente do Processo em estado final no momento *na inscrição*. Esta atualização a descreve contra o código da branch e entra no mesmo PR.
+
+## O que mudou na documentação
+
+- **Subseção nova, *O Requerimento dentro da jornada*** (`#requerimento-na-jornada`), na seção *Requerimento de Matrícula*: uma tabela ato a ato (abrir, guardar, enviar, recusa, revisão, inscrição enviada) nos dois momentos; o destino que sai do estado; a atualização num ato só; a janela da atividade; o que mudou na tela; e um aviso de **Lacuna** para a atualização em rascunho anterior à 189, com o diagnóstico somente leitura e a Q-1.
+- **Frases que eram falsas e foram corrigidas:** *“Sempre, desde o rascunho”* (o *na inscrição* fecha com a inscrição); o *O que não pode*, que restringia o Processo em estado final ao momento *na convocação*; a lacuna *“O Requerimento pedido na inscrição não mudou”* em `#requerimento-processo-encerrado` e a frase *“A exceção que resta … decisão pendente”* nos estados do Processo — as duas viraram a decisão tomada; e o diagrama dos estados, que mostrava o sucessor nascendo em rascunho.
+- **Frases que passaram a citar a 189:** a linha do topo; o *O que o candidato pode fazer*; o versionamento; o passo 12 da jornada do candidato; a tabela de rotas do portal; a linha *Implementado* do catálogo, mais uma linha de *Lacuna* para o legado; a evidência técnica (`portal/requerimento_na_jornada.py` e o comando).
+- **Revisões, o método e o rodapé** citam esta atualização.
+
+## Como foi conferido
+
+- Leitura da `spec.md`, da `research.md` e da `validacao.md` da 189, da auditoria de origem e do código da branch. Os rótulos vêm dos *templates*; as frases, de `requerimentos/application/selectors.py` e `portal/views.py`.
+- As telas foram percorridas pela jornada permanente em navegador da feature, a 375, 768 e 1280 px, e não à mão.
+- `tests/interface/test_documentacao_do_sistema.py` rodou contra PostgreSQL.
+
+## Limites registrados
+
+- **Não decidido aqui:** a Q-1 (o legado com a escrita fechada). A página a descreve como lacuna.
+- **Não feito nesta atualização:** a Maturidade não foi recontada — a 189 não acrescenta migration, tabela append-only, gatilho nem rota; acrescenta dois arquivos Python de aplicação e cinco de teste.

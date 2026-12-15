@@ -357,6 +357,9 @@ Nenhuma entidade nova. A spec lê o que as views já leem: a inscrição, o cont
 - **A-1 — "Recorrer" e o Requerimento de Matrícula continuam fora da jornada.** O `E7` cita "Recorrer"
   com a mesma coluna estreita à esquerda, e o `E12` o Requerimento com cinco campos por linha. São as
   próximas telas da `P2.3` do estudo, cada uma com spec própria.
+  *Atualização de 2026-12-15*: a jornada do Requerimento saiu deste registro pela `189`, que o pôs na
+  etapa 1 da inscrição, com contexto, volta e continuidade. A medida do formulário (`E12`) continua
+  fora, como aqui.
 - **A-2 — A convocação do candidato tem moldura própria de 76rem.** A referência interna desta spec (a
   tela da convocação) usa `.pagina-da-convocacao`, com 76rem e duas colunas a partir de 64rem, e não a
   coluna de 44rem. Quem vem do Acompanhamento para a convocação muda de largura. Alinhar as duas é

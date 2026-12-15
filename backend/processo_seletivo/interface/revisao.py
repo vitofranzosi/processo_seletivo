@@ -28,6 +28,7 @@ from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import cadastro_de_reserva, quadro
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes as catalogo
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.documentos import denominacao_do_codigo
 from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.editais.domain.mutabilidade import RAIZ
@@ -1017,6 +1018,10 @@ _LIDOS_POR_COLECAO = {
         "matriculationRequest/moment",
         "matriculationRequest/declarationText",
         *(f"drawMethod/{campo}" for campo in _METODO_LIDO),
+        "validity/anchor",
+        "validity/duration/amount",
+        "validity/duration/unit",
+        "validity/extension",
     ),
     "profiles": (
         "code",
@@ -1332,6 +1337,65 @@ def _regra_de_cpf_coincidente(snapshot):
     ]
 
 
+def _validade_do_processo_seletivo(snapshot):
+    """A regra que vai produzir efeito operacional, e a cláusula que o documento imprime (187).
+
+    **A regra e o complemento lado a lado** (FR-8908, FR-8909): a regra é a fonte primária da
+    disposição, e o texto da seção é complemento. Pôr os dois juntos é o que deixa a contradição à
+    vista de quem confere antes de publicar — nenhuma regra se extrai do texto (D-006).
+
+    Sem regra, uma linha só, que diz que a validade não está estruturada — e não que ela não existe
+    (FR-8904).
+    """
+    regra = snapshot.get("validity")
+    complemento = next(
+        (
+            (secao.get("content") or "").strip()
+            for secao in snapshot.get("sections") or []
+            if secao.get("key") == pdf.SECAO_DA_VALIDADE
+        ),
+        "",
+    )
+    if not isinstance(regra, dict):
+        return [
+            {
+                "titulo": "Validade do processo seletivo",
+                "etapa": "conteudo",
+                "itens": [
+                    {
+                        "titulo": (
+                            "Não estruturada: o Edital trata da validade só no texto da seção "
+                            "Prazo de validade."
+                        ),
+                        "linhas": [],
+                    }
+                ],
+            }
+        ]
+    duracao = regra.get("duration") or {}
+    unidade = regra_da_validade.ROTULO_DA_UNIDADE.get(duracao.get("unit"), "")
+    linhas = [
+        Rotulada(
+            "Regra",
+            f"{duracao.get('amount')} {unidade}, "
+            + regra_da_validade.ROTULO_DO_MARCO.get(regra.get("anchor"), "—").lower(),
+        ),
+        Rotulada(
+            "Prorrogação",
+            regra_da_validade.ROTULO_DA_PRORROGACAO.get(regra.get("extension"), "—"),
+        ),
+        Rotulada("Como sai no Edital", pdf.clausula_da_validade(regra) or "—"),
+        Rotulada("Informações complementares", complemento or "—"),
+    ]
+    return [
+        {
+            "titulo": "Validade do processo seletivo",
+            "etapa": "conteudo",
+            "itens": [{"titulo": "Regra que produz efeito", "linhas": linhas}],
+        }
+    ]
+
+
 def blocos(snapshot, registros=None):
     """O Edital inteiro, na ordem em que se elabora, com o caminho de volta para cada etapa.
 
@@ -1357,6 +1421,9 @@ def blocos(snapshot, registros=None):
     conferencia.extend(_requerimento_de_matricula(snapshot))
     for compor in BLOCOS:
         conferencia.extend(compor(snapshot))
+    # Depois das seções, na ordem do documento: a regra abre a seção "Prazo de validade", que vem
+    # perto do fim (187).
+    conferencia.extend(_validade_do_processo_seletivo(snapshot))
     return conferencia
 
 

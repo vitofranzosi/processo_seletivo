@@ -11,3 +11,6 @@ interromper o que ela estiver fazendo. A recusa usa `alert`, porque exige atenç
 {% endcomment %}
 {% if recusa %}<p class="aviso recusa-em-destaque" role="alert" tabindex="-1" data-recusa>{{ recusa }}</p>{% endif %}
 {% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% comment %}O sucesso de um ato, com a marca de sucesso, e não com a moldura da pendência (189,
+FR-9112). É o mesmo desenho do "✓ Inscrição enviada" do comprovante.{% endcomment %}
+{% if sucesso %}<p class="situacao aberto" role="status"><span aria-hidden="true">✓</span> {{ sucesso }}</p>{% endif %}

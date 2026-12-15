@@ -200,7 +200,12 @@ from uuid import UUID
 # cada item de `stages`, `true` ou `false`, e `stageResult` em cada item de `schedule`, `null` ou
 # `{"stageId": ..., "role": ...}`. O acervo se lê `false` e `null`: nenhum Edital anterior publicou
 # o resultado de uma Etapa em ato próprio, e nenhum Evento dele pertencia a essa publicação.
-SCHEMA_VERSION = 28
+#
+# **O degrau 29 é a regra de validade do processo seletivo** (187, FR-8900, FR-8903): `validity` na
+# raiz, `null` ou `{"anchor", "duration": {"amount", "unit"}, "extension"}`. O acervo se lê `null` —
+# "não estruturada", e nunca "ilimitada": a validade dele continua no texto da seção, e o sistema
+# não recusa nada por ela.
+SCHEMA_VERSION = 29
 
 
 def _default(value):

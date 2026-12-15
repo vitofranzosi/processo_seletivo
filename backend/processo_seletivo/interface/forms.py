@@ -14,6 +14,7 @@ from uuid import uuid4
 from processo_seletivo.avaliacoes.domain.formas import Forma
 from processo_seletivo.classificacao.domain.faixa import ALVO_FIXO
 from processo_seletivo.editais.domain import cadastro_de_reserva, duplicacao, quadro, secoes
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
     PAPEIS_DO_RESULTADO,
     admite_publicacao_propria,
@@ -1161,6 +1162,48 @@ def ler_secoes(dados):
         if digitado:
             editadas.append({"key": chave, "content": digitado})
     return editadas
+
+
+def ler_validade(dados):
+    """A regra de validade dos quatro campos da seção "Prazo de validade" (187, UX-1100).
+
+    **"Não estruturada" ignora os outros três**, de propósito: sem o script que os esconde, eles
+    aparecem sempre, e o que vier deles com a forma "não estruturada" não é declaração de ninguém.
+    O número que não é número chega como texto, e é o comando que o recusa com o campo — a regra
+    mora no comando, e não aqui (T-002).
+    """
+    forma = _texto(dados, "validade-forma")
+    if forma not in regra_da_validade.MARCOS:
+        return None
+    bruto = _texto(dados, "validade-quantidade")
+    try:
+        quantidade = int(bruto)
+    except ValueError:
+        quantidade = bruto or None
+    return regra_da_validade.montar(
+        marco=forma,
+        quantidade=quantidade,
+        unidade=_texto(dados, "validade-unidade") or None,
+        prorrogacao=_texto(dados, "validade-prorrogacao") or None,
+    )
+
+
+def validade_para_o_formulario(regra):
+    """Os valores que os campos da validade mostram, e as opções de cada um (187, UX-1100)."""
+    regra = regra if isinstance(regra, dict) else None
+    duracao = (regra or {}).get("duration") or {}
+    return {
+        "forma": (regra or {}).get("anchor") or "",
+        "quantidade": "" if duracao.get("amount") is None else str(duracao.get("amount")),
+        "unidade": duracao.get("unit") or regra_da_validade.ANOS,
+        "prorrogacao": (regra or {}).get("extension") or "",
+        "estruturada": regra is not None,
+        "previa": pdf.clausula_da_validade(regra) if regra is not None else None,
+        "formas": (("", "Não estruturada — o Edital trata da validade só no texto abaixo"),)
+        + tuple(regra_da_validade.ROTULO_DO_MARCO.items()),
+        "unidades": ((regra_da_validade.MESES, "meses"), (regra_da_validade.ANOS, "anos")),
+        "prorrogacoes": tuple(regra_da_validade.ROTULO_DA_PRORROGACAO.items()),
+    }
 
 
 def secoes_do_edital(edital, snapshot=None):

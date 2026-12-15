@@ -1,0 +1,186 @@
+[
+  {
+    "titulo": "Sua inscrição — Cefor/Ifes",
+    "h1": [
+      "Sua inscrição"
+    ],
+    "h2": [
+      "Seus dados",
+      "Concorrência",
+      "Documentos necessários"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "2 de 2 documentos obrigatórios enviados."
+    ],
+    "links": [
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 1161
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 1322
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar",
+        "y": 1251,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1349,
+        "principal": false
+      },
+      {
+        "texto": "Enviar",
+        "y": 1412,
+        "principal": false
+      },
+      {
+        "texto": "Remover",
+        "y": 1510,
+        "principal": false
+      },
+      {
+        "texto": "Revisar inscrição",
+        "y": 1456,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Revisar inscrição"
+    ],
+    "altura": 1554,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 1,
+    "rotulo": "inscricao",
+    "url": "http://localhost:54718/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/",
+    "captura": "A-sem-requerimento/01-inscricao.png"
+  },
+  {
+    "titulo": "Revisar e enviar — Cefor/Ifes",
+    "h1": [
+      "Revisar e enviar"
+    ],
+    "h2": [
+      "Oportunidade",
+      "Seus dados",
+      "Documentos",
+      "Declarações"
+    ],
+    "etapas": true,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/",
+        "y": 400
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/",
+        "y": 684
+      },
+      {
+        "texto": "rg.pdf",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/documentos/00000000-0000-0000-0000-000000000408/arquivo",
+        "y": 827
+      },
+      {
+        "texto": "dip.pdf",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/documentos/00000000-0000-0000-0000-000000000409/arquivo",
+        "y": 943
+      },
+      {
+        "texto": "Editar",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/",
+        "y": 1010
+      }
+    ],
+    "botoes": [
+      {
+        "texto": "Enviar inscrição",
+        "y": 1169,
+        "principal": true
+      }
+    ],
+    "principais": [
+      "Enviar inscrição"
+    ],
+    "altura": 1279,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 2,
+    "rotulo": "revisao",
+    "url": "http://localhost:54718/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/revisao",
+    "captura": "A-sem-requerimento/02-revisao.png"
+  },
+  {
+    "titulo": "Comprovante INS-2026-6G73JNTS — Cefor/Ifes",
+    "h1": [
+      "Comprovante de inscrição"
+    ],
+    "h2": [
+      "Documentos apresentados"
+    ],
+    "etapas": true,
+    "mensagens": [
+      "✓ Inscrição enviada"
+    ],
+    "links": [
+      {
+        "texto": "Baixar o comprovante em PDF",
+        "href": "/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/comprovante.pdf",
+        "y": 1322
+      },
+      {
+        "texto": "Voltar à seleção",
+        "href": "/selecoes/b24117c1-958a-4a05-b3ab-50ebb940ec5a/",
+        "y": 1533
+      }
+    ],
+    "botoes": [],
+    "principais": [
+      "Baixar o comprovante em PDF"
+    ],
+    "altura": 1596,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 3,
+    "rotulo": "comprovante",
+    "url": "http://localhost:54718/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/comprovante",
+    "captura": "A-sem-requerimento/03-comprovante.png"
+  },
+  {
+    "titulo": "Página não encontrada — Cefor/Ifes",
+    "h1": [
+      "Página não encontrada"
+    ],
+    "h2": [],
+    "etapas": false,
+    "mensagens": [],
+    "links": [
+      {
+        "texto": "Voltar ao início",
+        "href": "/",
+        "y": 212
+      }
+    ],
+    "botoes": [],
+    "principais": [],
+    "altura": 900,
+    "largura": 1280,
+    "janela": 900,
+    "passo": 4,
+    "rotulo": "requerimento-por-url",
+    "url": "http://localhost:54718/selecoes/inscricoes/7cc8c069-bee0-4b7a-b109-690c984c4c3a/requerimento",
+    "status": 404,
+    "captura": "A-sem-requerimento/04-requerimento-por-url.png"
+  }
+]
