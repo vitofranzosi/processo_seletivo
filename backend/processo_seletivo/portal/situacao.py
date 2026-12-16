@@ -24,7 +24,7 @@ reserva são constantes deste módulo; o template não escreve nenhuma. A prova 
 frase de consequência existe (SC-453) é ler estes dicionários.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from django.urls import reverse
 from django.utils import formats, timezone
@@ -62,6 +62,10 @@ INSCRICAO_NAO_ACEITA = "INSCRICAO_NAO_ACEITA"
 PASSO_PENDENTE = "PASSO_PENDENTE"
 PASSO_AGUARDA_COMISSAO = "PASSO_AGUARDA_COMISSAO"
 PASSO_AGUARDA_RESULTADO = "PASSO_AGUARDA_RESULTADO"
+# **O Edital cancelado, para quem ainda não tinha fato registrado** (achado de 16/12/2026, decisão
+# do usuário). Não é degrau da precedência: sai de `_no_desfecho_do_edital`, depois dela, e só no
+# lugar dos degraus que esperavam resultado.
+EDITAL_CANCELADO = "EDITAL_CANCELADO"
 
 ROTULOS = {
     CONVOCADO: "Convocado",
@@ -80,6 +84,7 @@ ROTULOS = {
     PASSO_PENDENTE: "Falta um passo seu",
     PASSO_AGUARDA_COMISSAO: "Aguardando a comissão",
     PASSO_AGUARDA_RESULTADO: "Aguardando o resultado",
+    EDITAL_CANCELADO: "Edital cancelado",
 }
 
 # **O rótulo de cada desfecho em linguagem simples, e nenhum promovido a matrícula** (FR-1172). O
@@ -166,6 +171,11 @@ VER_O_COMPROVANTE = "Ver o comprovante"
 
 NADA_POR_ENQUANTO = "Nada por enquanto."
 RESULTADO_CONFORME_O_EDITAL = "Nada por enquanto. O resultado será publicado conforme o Edital."
+# **Sem "por enquanto" quando o Edital já terminou** (achado de 16/12/2026): "por enquanto" promete
+# que algo ainda vem, e com o Edital cancelado ou encerrado a tela não o promete mais.
+NADA_A_FAZER = "Nada a fazer."
+SELECAO_NAO_CONTINUA = "Com o Edital cancelado, esta seleção não continua."
+A_SELECAO_CONTINUA = "Isso ainda não é a classificação: a seleção continua conforme o Edital."
 MAIS_DE_UMA_LISTA = "Você concorre em mais de uma lista, e cada lista tem a sua classificação."
 PRELIMINAR_PODE_MUDAR = "Este resultado é preliminar e pode mudar no resultado definitivo."
 SIGA_AS_INSTRUCOES = "Siga as instruções do Edital para esta convocação."
@@ -273,6 +283,156 @@ def situacao_da_inscricao(
     obrigacoes=None,
     inscricao_publicada=None,
     passos=(),
+    desfecho_do_edital=None,
+):
+    """A situação, pela primeira regra da precedência que se aplica (D-002), lida depois à luz do
+    desfecho do Edital (`_no_desfecho_do_edital`).
+
+    `desfecho_do_edital` é o `Desfecho` da `047` que a view já leu para o Cronograma, ou `None`.
+    Sem ele, nada aqui muda.
+    """
+    # **O passo da Etapa restrita não é pendência num Edital que terminou.** "Falta um passo seu" e
+    # "a comissão vai informar o dia" anunciam o que o cancelamento interrompeu, e o encerramento
+    # não deixa por cumprir; a pessoa cai no degrau de baixo, que diz o que de fato existe.
+    if _do_edital(desfecho_do_edital):
+        passos = ()
+    return _no_desfecho_do_edital(
+        _pela_precedencia(
+            inscricao=inscricao,
+            perfil=perfil,
+            cartoes=cartoes,
+            resultados_das_etapas=resultados_das_etapas,
+            convocacao=convocacao,
+            desfecho=desfecho,
+            estado=estado,
+            requerimento=requerimento,
+            recorriveis=recorriveis,
+            recursos=recursos,
+            politica_do_requerimento=politica_do_requerimento,
+            obrigacoes=obrigacoes,
+            inscricao_publicada=inscricao_publicada,
+            passos=passos,
+        ),
+        desfecho_do_edital,
+    )
+
+
+# --- O desfecho do Edital (achado de 16/12/2026) ------------------------------------------------
+# Os degraus que esperam resultado: a inscrição sem resultado, ou só com o ato das inscrições.
+ESPERAM_RESULTADO = frozenset(
+    {INSCRICAO_ENVIADA, INSCRICAO_RECEBIDA, INSCRICAO_ACEITA_PRELIMINAR, INSCRICAO_ACEITA}
+)
+# As linhas do porquê que falam do que ainda vem, e nenhuma outra.
+FRASES_DE_FUTURO = frozenset({PRELIMINAR_PODE_MUDAR, PRELIMINAR_DA_ANALISE_PODE_MUDAR})
+EDITAL_CANCELADO_EM = "O Edital foi cancelado"
+EDITAL_ENCERRADO_EM = "O Edital foi encerrado"
+
+
+def _do_edital(desfecho_do_edital):
+    """Só o desfecho do **próprio** Edital conta (047, `Desfecho.do_edital`).
+
+    O do Processo é dito como fato na página pública, e não muda a situação das inscrições: é a
+    mesma regra do recebimento e do Cronograma.
+    """
+    return desfecho_do_edital is not None and desfecho_do_edital.do_edital
+
+
+def _linha_do_desfecho_do_edital(desfecho_do_edital, cancelado):
+    """A data é a do ato imutável, e sem ela a frase sai sem data (047, `FR-760`, `FR-775`)."""
+    frase = EDITAL_CANCELADO_EM if cancelado else EDITAL_ENCERRADO_EM
+    if desfecho_do_edital.em is None:
+        return Linha(f"{frase}.")
+    return Linha(f"{frase} em {_data(desfecho_do_edital.em)}.")
+
+
+def _sem_futuro(porque):
+    """O porquê sem as frases que anunciam o que ainda vem: o fato continua, a promessa sai."""
+    sufixo = f" {A_SELECAO_CONTINUA}"
+    return tuple(
+        replace(linha, texto=linha.texto.removesuffix(sufixo))
+        for linha in porque
+        if linha.texto not in FRASES_DE_FUTURO
+    )
+
+
+def _acao_sem_futuro(acao):
+    """A ação sem o que viria: "Nada a fazer.", sem consequência, canal nem cadastro reserva.
+
+    O que não é promessa fica: o recurso com prazo aberto (a interposição continua aceita), o
+    caminho ao Requerimento enviado, a frase do aceite e a linha informativa.
+    """
+    principal = acao.principal
+    if principal in (NADA_POR_ENQUANTO, RESULTADO_CONFORME_O_EDITAL):
+        principal = NADA_A_FAZER
+    return replace(acao, principal=principal, consequencia="", canal="", reserva="")
+
+
+def _no_desfecho_do_edital(situacao, desfecho_do_edital):
+    """A situação de um Edital cancelado ou encerrado: o fato da pessoa fica, a promessa sai.
+
+    Decisão do usuário de 16/12/2026, sobre o achado do acompanhamento que dizia *"O resultado será
+    publicado conforme o Edital"* depois do cancelamento:
+
+    - **cancelado, sem fato registrado** (a inscrição enviada, recebida ou aceita): a situação passa
+      a ser *"Edital cancelado"*, registrada, e o envio continua no porquê;
+    - **cancelado, com fato** (classificação, eliminação, desfecho da convocação): o rótulo fica, o
+      porquê ganha a linha do cancelamento, e saem as frases do que viria — novas chamadas, canal,
+      cadastro reserva, "pode mudar no definitivo";
+    - **a convocação aberta fica como está**, com prazo e ação, mais a linha do cancelamento: o
+      sistema ainda aceita o desfecho dela (só o Processo em estado final o recusa), e tirar o
+      prazo de quem foi chamado seria afirmar o que nenhum ato decidiu;
+    - **encerrado** muda só onde se esperava resultado (as inscrições e o preliminar). O
+      encerramento é o fim regular, e as chamadas do cadastro reserva continuam possíveis dentro da
+      validade (`187`): "Aguardando chamada" e a convocação ficam como hoje.
+
+    **Leitura, e sem consulta**: o desfecho chega pronto, o mesmo que a view já passa ao Cronograma.
+    """
+    if not _do_edital(desfecho_do_edital):
+        return situacao
+    from processo_seletivo.processos.application.selectors import CANCELADO
+
+    cancelado = desfecho_do_edital.operacao == CANCELADO
+    linha = _linha_do_desfecho_do_edital(desfecho_do_edital, cancelado)
+    if situacao.codigo == CONVOCADO:
+        if not cancelado:
+            return situacao
+        return replace(situacao, porque=(*situacao.porque, linha))
+    if not cancelado and situacao.codigo not in {*ESPERAM_RESULTADO, AGUARDANDO_DEFINITIVO}:
+        return situacao
+    porque = _sem_futuro(situacao.porque)
+    if cancelado and situacao.codigo in ESPERAM_RESULTADO:
+        return _situacao(
+            EDITAL_CANCELADO,
+            porque=(linha, *porque),
+            acao=Acao(
+                f"{NADA_A_FAZER} {SELECAO_NAO_CONTINUA}",
+                recurso=situacao.o_que_fazer.recurso,
+            ),
+        )
+    return replace(
+        situacao,
+        provisoria=False,
+        porque=(*porque, linha),
+        o_que_fazer=_acao_sem_futuro(situacao.o_que_fazer),
+    )
+
+
+def _pela_precedencia(
+    *,
+    inscricao,
+    perfil,
+    cartoes,
+    resultados_das_etapas,
+    convocacao,
+    desfecho,
+    estado,
+    requerimento,
+    recorriveis,
+    recursos,
+    politica_do_requerimento,
+    obrigacoes,
+    inscricao_publicada,
+    passos,
 ):
     """A situação, pela primeira regra da precedência que se aplica (D-002).
 
@@ -623,8 +783,7 @@ def _publicada(publicada, enviada, em_analise, recurso):
         porque=(
             Linha(
                 f"Sua inscrição está na relação final das inscrições aceitas, publicada em "
-                f"{quando}. Isso ainda não é a classificação: a seleção continua conforme o "
-                "Edital.",
+                f"{quando}. {A_SELECAO_CONTINUA}",
                 link,
                 rotulo,
             ),
