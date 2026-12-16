@@ -245,3 +245,25 @@ As specs 188, 189 e 190 foram mergeadas em 15/12/2026, nesta ordem de integraç�
 - **Não feito nesta atualização:** nenhuma tela foi percorrida, e a suíte inteira não rodou sobre `7730d9a4`. A 188 e a 190 passaram pela CI nas três fatias antes do merge.
 - **Não validado:** a SC-3130 da 188 (um elaborador acha e aplica o modelo certo em até cinco minutos). O README registra que a 190 teve teste manual guiado no ambiente local, que esta atualização não refez.
 - **Correção de código que esta frente fez ao integrar:** a 188 moveu o corpo da cópia para `copiar_versao`, e a regra de validade da 187, que o merge teria deixado para trás, foi religada ali; a 190 elevou o guardião do lote de PDF/A de nove para dez exemplares. As duas estão nos PRs #605 e #608.
+
+# Atualização de 16/12/2026 da Visão do Sistema: os ajustes na Área do Candidato (191) e o Cronograma do Edital cancelado ou encerrado (#612)
+
+A spec 191 foi mergeada pelo #610 e a correção do Cronograma pelo #612, ambos em 16/12/2026 (`main` em `572f3538`, depois do #611 e do #613).
+
+## O que mudou na documentação
+
+- **Subseção nova, *A pendência de identificação diz por quê, e a data de nascimento tem máscara e calendário*** (`#ajustes-na-area-do-candidato`), na jornada do candidato, depois do cancelamento da inscrição: a tela da pendência com o motivo, o que ela não diz, o destaque só do que pede ação, o selo *Confirme sua identidade*, o desvio uma vez por acesso, o link do comprovante, o cancelamento da 190 como saída, a máscara e o calendário da data, o fora do escopo e o que não foi validado com pessoas (SC-3171).
+- **Cronograma interrompido pelo desfecho do Edital** (#612): um parágrafo novo em *Fase do Evento do Cronograma* (`#estados-evento`), a linha *Cronograma* e a de *Agora e próximo* da página pública, e uma linha de *Lacuna* no catálogo para a *Sua situação* do acompanhamento de Edital cancelado, que o #612 deixou de fora.
+- **Frases que estavam desatualizadas e foram corrigidas:** o campo de data de nascimento descrito só como texto (agora aponta para a máscara e o calendário); a *Ação de identificação* do CPF coincidente (agora *Confirme sua identidade*, com a nota de que antes era outro rótulo); e a afirmação de que a Área do Candidato era neutra sobre a existência de outra inscrição, que a 191 emenda parcialmente, por decisão do usuário.
+- **A Maturidade foi recontada** sobre `572f3538`: 192 pastas, 719 arquivos Python com 205,9 mil linhas, 326 templates e 1 470 arquivos de teste Python (eram 190 pastas, 205,2 mil linhas, 323 templates e 1 465 arquivos de teste). Migrations, tabelas append-only, gatilhos e rotas não mudaram, porque a 191 e o #612 não acrescentam migration, tabela nem rota.
+- **As Novidades do GPS** ganharam duas notas (#610 e #612) e a frase da página passou de 127 para 129 notas.
+
+## Como foi conferido
+
+- Leitura da `spec.md` da 191, da descrição do #612 e do código da `main` em `572f3538`: os rótulos e as frases vêm dos *templates* (`identificacao.html`, `inscricoes.html`, `comprovante.html`, `meus_dados.html`, `_cronograma_do_desfecho.html`), de `portal/static/portal/data.js` e de `coincidencias/application/evidencias.py`.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas. Os guardiões `tests/interface/test_documentacao_do_sistema.py`, `tests/test_readme_acompanha_o_codigo.py`, `tests/test_citacoes_de_requisito.py`, `tests/novidades` e `tests/interface/test_novidades.py` passam (466).
+
+## Limites registrados
+
+- **Não descrito aqui:** o #611, que passou a deixar quem elabora escolher o Evento de cada papel da publicação própria da 185. Ele contraria a frase da página de que os Eventos vinculados são criados pelo GPS e de que nenhum canal vincula à Etapa um Evento escolhido à mão; o texto permanece como estava até a revisão própria. A 192, mergeada só como especificação (#613), também não está descrita. Os dois entram na recontagem.
+- **Não feito:** nenhuma tela foi percorrida e a suíte inteira não rodou. A SC-3171 da 191, de validação com pessoas, e o percurso do calendário no celular seguem pendentes.
