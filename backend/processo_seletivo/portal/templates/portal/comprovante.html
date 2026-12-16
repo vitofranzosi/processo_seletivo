@@ -42,9 +42,10 @@ a inscrição deixou de valer e leva ao comprovante do cancelamento.
 <p class="situacao aberto nao-imprime" role="status">✓ Inscrição enviada</p>
 {% endif %}
   {% if identificacao_da_coincidencia.pode_enviar and not cancelamento %}
+  {% comment %} O texto do link diz o destino real (191, FR-9305): dizia "Minhas inscrições" e levava à tela da pendência. {% endcomment %}
   <p class="aviso nao-imprime" role="status">Há uma ação de identificação para esta inscrição.
-    Ela não cancela o envio. Consulte o prazo em
-    <a href="{% url 'portal:identificacao' inscricao.id %}">Minhas inscrições</a>.</p>
+    Ela não cancela o envio.
+    <a href="{% url 'portal:identificacao' inscricao.id %}">Ver a ação de identificação e o prazo</a>.</p>
   {% endif %}
 <h1>Comprovante de inscrição</h1>
 {% if confirmacao %}

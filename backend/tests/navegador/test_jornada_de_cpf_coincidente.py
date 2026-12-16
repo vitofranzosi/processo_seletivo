@@ -52,7 +52,8 @@ def test_candidato_envia_e_comissao_visualiza_sem_vazamento_entre_as_telas(
         }
     )
     candidata.get_by_role("button", name="Enviar documento").click()
-    expect(candidata.get_by_text("Documento recebido")).to_be_visible()
+    # Desde a `191` a situação tem título próprio, além da mensagem do envio (FR-9311).
+    expect(candidata.get_by_role("heading", name="Documento recebido")).to_be_visible()
     expect(candidata.get_by_role("link", name="Ver arquivo")).to_be_visible()
     assert str(cenario.caso.id) not in candidata.content()
     assert candidata.evaluate("window.__violacoes") == []

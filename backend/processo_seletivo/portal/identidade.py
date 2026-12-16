@@ -31,6 +31,9 @@ from processo_seletivo.inscricoes.domain.pessoais import digitos, formatar_cpf
 
 CHAVE_SESSAO = "portal_identidade"
 PREFIXO_DEMONSTRACAO = "demo"
+#: A pessoa já viu, neste acesso, a pendência de identificação (191, D-002). Mora aqui porque é
+#: `abrir_sessao` e `encerrar` que delimitam o acesso.
+CHAVE_IDENTIFICACAO_MOSTRADA = "portal_identificacao_mostrada"
 
 
 @dataclass(frozen=True)
@@ -115,6 +118,9 @@ def abrir_sessao(request, registro: CandidateIdentity) -> IdentidadeDoCandidato:
     """
     request.session.cycle_key()
     request.session[CHAVE_SESSAO] = str(registro.pk)
+    # Acesso novo, redirecionamento novo (191, D-002): `cycle_key` preserva o conteúdo, e a marca
+    # do acesso anterior sobreviveria a ele.
+    request.session.pop(CHAVE_IDENTIFICACAO_MOSTRADA, None)
     return contrato_de(registro)
 
 
@@ -128,6 +134,7 @@ def identidade_autenticada(request) -> CandidateIdentity | None:
 
 def encerrar(request):
     request.session.pop(CHAVE_SESSAO, None)
+    request.session.pop(CHAVE_IDENTIFICACAO_MOSTRADA, None)
 
 
 def provedor_de_demonstracao() -> bool:
