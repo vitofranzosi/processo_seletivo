@@ -87,23 +87,23 @@ antes da revisão, e a investigação do P-2 não encontrou caso que pedisse amp
 
 ### Domínio
 
-- [ ] T037 Dividir a conferência da publicação própria em gravação e publicação, e recusar a marca no período de inscrições e no Evento de execução de uma Etapa, em `editais/domain/etapas.py` (FR-8711, FR-8717, D-015, D-016).
-- [ ] T038 Nomear o par fora de ordem na conferência da ordem, em `editais/domain/validation.py` (FR-8717).
+- [x] T037 Dividir a conferência da publicação própria em gravação e publicação, e recusar a marca no período de inscrições e no Evento de execução de uma Etapa, em `editais/domain/etapas.py` (FR-8711, FR-8717, D-015, D-016).
+- [x] T038 Nomear o par fora de ordem na conferência da ordem, em `editais/domain/validation.py` (FR-8717).
 
 ### Composição
 
-- [ ] T039 Ler a escolha de cada papel e gravar adotando, criando na posição da data e desvinculando, com as recusas ao lado do seletor, em `interface/forms.py` e `interface/views.py` (FR-8711, FR-8712, FR-8719, FR-8721, D-009, D-010, D-014).
-- [ ] T040 Montar as opções de cada papel (ordem cronológica, exclusões) para o cartão gravado, reexibido e acrescentado, e anunciar os Eventos desvinculados depois de gravar (FR-8711, FR-8712, FR-8720, D-016).
-- [ ] T041 Recusar no passo Cronograma a remoção do Evento associado e ajustar a frase do cartão do Evento (FR-8712, D-010).
-- [ ] T042 Redesenhar o bloco do cartão: rótulo, seletores compactos, grupo "Recursos administrativos" com a orientação, "Novo Evento" por `:has()`, avisos ao lado, "Salvar e editar o cronograma", aviso do Não com Eventos associados, folhas e acessibilidade, em `_etapa.html`, `_papel_da_publicacao_propria.html` e nas folhas (FR-8700, FR-8717, FR-8718, D-011).
+- [x] T039 Ler a escolha de cada papel e gravar adotando, criando na posição da data e desvinculando, com as recusas ao lado do seletor, em `interface/forms.py` e `interface/views.py` (FR-8711, FR-8712, FR-8719, FR-8721, D-009, D-010, D-014).
+- [x] T040 Montar as opções de cada papel (ordem cronológica, exclusões) para o cartão gravado, reexibido e acrescentado, e anunciar os Eventos desvinculados depois de gravar (FR-8711, FR-8712, FR-8720, D-016).
+- [x] T041 Recusar no passo Cronograma a remoção do Evento associado e ajustar a frase do cartão do Evento (FR-8712, D-010).
+- [x] T042 Redesenhar o bloco do cartão: rótulo, seletores compactos, grupo "Recursos administrativos" com a orientação, "Novo Evento" por `:has()`, avisos ao lado, "Salvar e editar o cronograma", aviso do Não com Eventos associados, folhas e acessibilidade, em `_etapa.html`, `_papel_da_publicacao_propria.html` e nas folhas (FR-8700, FR-8717, FR-8718, D-011).
 
 ### Retificação
 
-- [ ] T043 Oferecer adotar, criar, trocar e desligar na linha "Publicações próprias da etapa", com o mesmo parcial, e desvincular em vez de remover, em `interface/retificacao.py`, nas views e nos templates (FR-8713, D-013).
-- [ ] T044 Tornar a marca endereçável e conferida em outro lugar, e estender a guarda da FR-8713 ao mapa de papéis, em `publicacoes/domain/colecoes.py` e `publicacoes/application/retificacoes.py` (FR-8713, SC-3031, D-013).
+- [x] T043 Oferecer adotar, criar, trocar e desligar na linha "Publicações próprias da etapa", com o mesmo parcial, e desvincular em vez de remover, em `interface/retificacao.py`, nas views e nos templates (FR-8713, D-013).
+- [x] T044 Tornar a marca endereçável e conferida em outro lugar, e estender a guarda da FR-8713 ao mapa de papéis, em `publicacoes/domain/colecoes.py` e `publicacoes/application/retificacoes.py` (FR-8713, SC-3031, D-013).
 
 ### Verificação
 
-- [ ] T045 Atualizar e acrescentar os testes de domínio, da tela, da Retificação, da regularização de um rascunho duplicado e da jornada das capturas (7 Eventos terminam 7), em `backend/tests/` (FR-8720, SC-3026, SC-3029, SC-3031).
-- [ ] T046 Executar lint, check, o diretório tocado e, no fim, a suíte inteira contra PostgreSQL.
-- [ ] T047 Validar no navegador a jornada principal e as complementares, com capturas antes e depois a 1280 px e a 375 px (SC-3030).
+- [x] T045 Atualizar e acrescentar os testes de domínio, da tela, da Retificação, da regularização de um rascunho duplicado e da jornada das capturas (7 Eventos terminam 7), em `backend/tests/` (FR-8720, SC-3026, SC-3029, SC-3031).
+- [x] T046 Executar lint, check, o diretório tocado e, no fim, a suíte inteira contra PostgreSQL. Em 16/12/2026, 4 workers: 23412 passando, 25 pulados e 5 falhas, todas da mesma causa — a constante `NOVO_EVENTO` da Retificação sobrescrita pela escolha de "Novo Evento" —, corrigida e reverificada nos diretórios `tests/interface`, `tests/unit/interface`, `tests/integration/interface` e `tests/unit/editais` (8592 passando).
+- [x] T047 Validar no navegador a jornada principal e as complementares, com capturas antes e depois a 1280 px e a 375 px (SC-3030). O bloco da publicação própria foi de 661 px a 358 px a 1280 px; o caso de referência termina com 7 Eventos. Achados corrigidos na validação: o aviso da ordem espremido na coluna do Sim/Não e o artigo do resumo da Retificação.
