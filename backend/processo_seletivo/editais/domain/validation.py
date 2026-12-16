@@ -1426,6 +1426,16 @@ def _faixa_do_teto(snapshot: dict) -> list[ValidationFinding]:
     return []
 
 
+def _instante_iso(valor) -> datetime | None:
+    """O instante ISO do Evento, ou `None` — ausente, vazio ou ilegível."""
+    if not isinstance(valor, str) or not valor:
+        return None
+    try:
+        return datetime.fromisoformat(valor)
+    except ValueError:
+        return None
+
+
 def _coerencia_da_regra_de_cpf_coincidente(snapshot: dict) -> list[ValidationFinding]:
     """Confere a regra opcional e a ordem das janelas que sustentam o gate (182, FR-8405)."""
     regra = snapshot.get("coincidentCpfRule")
@@ -1488,6 +1498,30 @@ def _coerencia_da_regra_de_cpf_coincidente(snapshot: dict) -> list[ValidationFin
                 )
             )
     if evidencia is None or revisao is None:
+        return findings
+
+    # **As duas janelas são períodos, e não instantes** (FR-8405). Sem término, o `try` abaixo caía
+    # no `TypeError` e devolvia sem achado: o Edital 101/2026 da homologação publicou a revisão num
+    # Evento pontual, e o caso decidido ficou pendente para sempre — a decisão só vale depois do fim
+    # da revisão, e o fim não existia. As etapas da 127 ficaram travadas sem nada que o dissesse.
+    sem_periodo = [
+        (nome, prazo)
+        for nome, evento, prazo in (
+            ("evidenceEventId", evidencia, "apresentar evidência"),
+            ("reviewEventId", revisao, "manifestação e revisão"),
+        )
+        if not (_instante_iso(evento.get("startAt")) and _instante_iso(evento.get("endAt")))
+    ]
+    for nome, prazo in sem_periodo:
+        findings.append(
+            _impeditivo(
+                RESTRICAO_VIOLADA,
+                f"O prazo para {prazo} deve ser um Evento com início e término: sem o término, "
+                "a decisão sobre o CPF coincidente nunca fica definitiva.",
+                f"/coincidentCpfRule/{nome}",
+            )
+        )
+    if sem_periodo:
         return findings
 
     try:

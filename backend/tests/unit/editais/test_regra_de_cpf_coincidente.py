@@ -129,3 +129,39 @@ def test_evidencia_precisa_terminar_depois_das_inscricoes():
     achados = _achados_da_regra(conteudo)
 
     assert any("depois das inscrições" in achado.message for achado in achados)
+
+
+@pytest.mark.parametrize(
+    ("evento_id", "campo"),
+    [(EVIDENCIA, "evidenceEventId"), (REVISAO, "reviewEventId")],
+)
+@pytest.mark.parametrize("termino", [None, ""])
+def test_janela_sem_termino_e_recusada(evento_id, campo, termino):
+    """FR-8405: o prazo é período. O Edital 101/2026 da homologação publicou a revisão num Evento
+    pontual — o `endAt` nulo escapava pelo `TypeError` — e o caso decidido nunca ficou definitivo.
+    """
+    conteudo = _conteudo()
+    evento = next(item for item in conteudo["schedule"] if item["id"] == evento_id)
+    evento["endAt"] = termino
+
+    achados = _achados_da_regra(conteudo)
+
+    assert [(achado.code, achado.path) for achado in achados] == [
+        (RESTRICAO_VIOLADA, f"/coincidentCpfRule/{campo}")
+    ]
+    assert "início e término" in achados[0].message
+
+
+def test_as_duas_janelas_pontuais_sao_recusadas_as_duas():
+    """O caso da homologação: evidência e revisão em Eventos pontuais, um achado para cada."""
+    conteudo = _conteudo()
+    for evento in conteudo["schedule"]:
+        if evento["id"] in {EVIDENCIA, REVISAO}:
+            evento["endAt"] = None
+
+    achados = _achados_da_regra(conteudo)
+
+    assert sorted(achado.path for achado in achados) == [
+        "/coincidentCpfRule/evidenceEventId",
+        "/coincidentCpfRule/reviewEventId",
+    ]

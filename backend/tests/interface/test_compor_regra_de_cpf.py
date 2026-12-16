@@ -16,8 +16,15 @@ EVIDENCIA = identificador(410, 0)
 REVISAO = identificador(411, 0)
 
 
+PONTUAL = identificador(412, 0)
+
+
 @pytest.fixture
 def edital_para_regra(api_client, manager_headers, process_payload):
+    return _edital(api_client, manager_headers, process_payload)
+
+
+def _edital(api_client, manager_headers, process_payload, *, extras=()):
     criado = api_client.post(
         "/api/v1/admin/processos", process_payload, format="json", **manager_headers
     )
@@ -41,6 +48,7 @@ def edital_para_regra(api_client, manager_headers, process_payload):
                 "endAt": "2026-10-05T18:00:00-03:00",
                 "order": 3,
             },
+            *extras,
         ]
     )
     api_client.put(
@@ -89,6 +97,42 @@ def test_a_etapa_oferece_regra_e_finalidade_do_documento(client, seletor_ligado,
     assert 'id="cpf-instrucoes"' in corpo
     assert 'id="cpf-retencao-dias"' in corpo
     assert "Uso na conferência de identidade" not in corpo, "não há documento nesta fixture"
+
+
+def test_os_prazos_da_regra_so_oferecem_eventos_com_termino(
+    client, seletor_ligado, api_client, manager_headers, process_payload
+):
+    """FR-8405: o prazo é período. O Evento pontual não é oferecido — foi a escolha que travou o
+    Edital 101/2026 da homologação —, e continua oferecido ao período das inscrições, que é outro
+    seletor e outra regra."""
+    edital = _edital(
+        api_client,
+        manager_headers,
+        process_payload,
+        extras=[
+            {
+                "id": PONTUAL,
+                "type": "Análise",
+                "description": "Análise da prova de títulos",
+                "startAt": "2026-10-06T09:00:00-03:00",
+                "endAt": None,
+                "order": 4,
+            }
+        ],
+    )
+    identificar(client, "ana.elaboradora", ["elaborador"])
+
+    corpo = client.get(_url(edital)).content.decode()
+
+    def opcoes(seletor):
+        inicio = corpo.index(f'<select id="{seletor}"')
+        return corpo[inicio : corpo.index("</select>", inicio)]
+
+    for seletor in ("cpf-evento-evidencia", "cpf-evento-revisao"):
+        assert PONTUAL not in opcoes(seletor), seletor
+        assert REVISAO in opcoes(seletor), seletor
+    assert PONTUAL in opcoes("periodo-inscricoes")
+    assert 'id="ajuda-cpf-periodos"' in corpo
 
 
 def test_a_regra_composta_pela_tela_fica_no_snapshot(client, seletor_ligado, edital_para_regra):

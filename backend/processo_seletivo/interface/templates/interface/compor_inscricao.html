@@ -58,18 +58,21 @@
     <div class="campos">
       <p class="campo">
         <label for="cpf-evento-evidencia">Prazo para apresentar evidência</label>
-        <select id="cpf-evento-evidencia" name="cpf-evento-evidencia"{% if somente_leitura %} disabled{% endif %}>
+        <select id="cpf-evento-evidencia" name="cpf-evento-evidencia" aria-describedby="ajuda-cpf-periodos"{% if somente_leitura %} disabled{% endif %}>
           <option value="">Escolha um Evento</option>
-          {% for evento in eventos %}<option value="{{ evento.id }}" {% if regra_cpf.evento_evidencia == evento.id %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>{% endfor %}
+          {% for evento in eventos %}{% if evento.endAt or regra_cpf.evento_evidencia == evento.id %}<option value="{{ evento.id }}" {% if regra_cpf.evento_evidencia == evento.id %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}{% if not evento.endAt %} (sem término){% endif %}</option>{% endif %}{% endfor %}
         </select>
       </p>
       <p class="campo">
         <label for="cpf-evento-revisao">Prazo para manifestação e revisão</label>
-        <select id="cpf-evento-revisao" name="cpf-evento-revisao"{% if somente_leitura %} disabled{% endif %}>
+        <select id="cpf-evento-revisao" name="cpf-evento-revisao" aria-describedby="ajuda-cpf-periodos"{% if somente_leitura %} disabled{% endif %}>
           <option value="">Escolha um Evento</option>
-          {% for evento in eventos %}<option value="{{ evento.id }}" {% if regra_cpf.evento_revisao == evento.id %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>{% endfor %}
+          {% for evento in eventos %}{% if evento.endAt or regra_cpf.evento_revisao == evento.id %}<option value="{{ evento.id }}" {% if regra_cpf.evento_revisao == evento.id %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}{% if not evento.endAt %} (sem término){% endif %}</option>{% endif %}{% endfor %}
         </select>
       </p>
+      <p class="ajuda" id="ajuda-cpf-periodos">Os dois prazos são períodos: aparecem só os Eventos
+        do Cronograma com início e término. A decisão sobre o caso só fica definitiva depois do
+        término da revisão.</p>
     </div>
     <div class="campos">
       <p class="campo">
