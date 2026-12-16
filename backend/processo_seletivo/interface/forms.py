@@ -17,6 +17,7 @@ from processo_seletivo.editais.domain import cadastro_de_reserva, duplicacao, qu
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
     PAPEIS_DO_RESULTADO,
+    PAPEL_COM_ARTIGO,
     admite_publicacao_propria,
     soma_das_maximas,
 )
@@ -1133,6 +1134,17 @@ def com_eventos_da_publicacao_propria(etapas, eventos, *, nomes_anteriores=None)
                 raise _recusa_do_papel(
                     f"O Evento escolhido para «{rotulo}» da Etapa {nome} não está no Cronograma "
                     "deste Edital.",
+                    periodo,
+                    etapa,
+                )
+            # O cancelado sai das opções; o que já cumpria este papel continua aceito, para que o
+            # rascunho anterior ao cancelamento ainda grave (D-016).
+            if por_id[escolha].get("status") == EventoCronograma.Status.CANCELADO and (
+                por_id[escolha].get("stageResult") or {}
+            ) != {"stageId": etapa_id, "role": periodo["papel"]}:
+                raise _recusa_do_papel(
+                    f"O Evento «{por_id[escolha].get('description') or ''}» está cancelado e não "
+                    f"pode ser {PAPEL_COM_ARTIGO[periodo['papel']]} da Etapa {nome}.",
                     periodo,
                     etapa,
                 )

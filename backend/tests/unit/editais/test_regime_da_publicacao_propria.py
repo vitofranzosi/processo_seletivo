@@ -417,8 +417,8 @@ def test_o_mesmo_evento_em_dois_papeis_e_recusado_na_retificacao():
         )
 
 
-def test_a_linha_oferece_a_etapa_admitida_e_os_eventos_livres_em_ordem_cronologica():
-    """D-016: sem Evento já associado, sem inscrições, sem execução; com "Novo Evento"."""
+def test_a_linha_oferece_a_etapa_admitida_e_os_eventos_em_ordem_cronologica():
+    """D-013, D-016: sem inscrições e sem execução; o associado vem com o papel e a Etapa."""
     inscricoes = {**LIVRES[3], "isRegistrationPeriod": True}
     base = {**conteudo(), "schedule": [*quatro(), LIVRES[1], LIVRES[0], inscricoes]}
 
@@ -426,11 +426,90 @@ def test_a_linha_oferece_a_etapa_admitida_e_os_eventos_livres_em_ordem_cronologi
 
     assert opcoes["stageId"] == ((ETAPA, "Verificação PPI"),)
     assert [valor for valor, _ in opcoes["RECURSO/eventId"]] == [
+        *(item["id"] for item in quatro()),
         LIVRES[0]["id"],
         LIVRES[1]["id"],
         "novo",
     ]
-    assert opcoes["RECURSO/eventId"][0][1].startswith("OUTRO · 10/11/2026 09:00")
+    rotulos = dict(opcoes["RECURSO/eventId"])
+    assert rotulos[quatro()[2]["id"]].endswith(
+        "(hoje: período de recurso da Etapa Verificação PPI)"
+    )
+    assert rotulos[LIVRES[0]["id"]].startswith("OUTRO · 10/11/2026 09:00")
+    assert "(hoje:" not in rotulos[LIVRES[0]["id"]]
+
+
+def test_trocar_dois_papeis_da_mesma_etapa_e_um_ato_so():
+    """D-013, SC-3031: a inversão que a composição faz numa gravação, a Retificação também faz."""
+    base = conteudo()
+    preliminar, definitiva = quatro()[1], quatro()[3]
+
+    alteracoes, _ = ui.diferencas(
+        base, enviado(base, **_linha(PRELIMINAR=definitiva["id"], DEFINITIVA=preliminar["id"]))
+    )
+
+    marcas = {
+        a["targetPath"]: a["newValue"]
+        for a in alteracoes
+        if a["targetPath"].endswith("stageResult")
+    }
+    assert marcas == {
+        f"/schedule/id={definitiva['id']}/stageResult": {"stageId": ETAPA, "role": "PRELIMINAR"},
+        f"/schedule/id={preliminar['id']}/stageResult": {"stageId": ETAPA, "role": "DEFINITIVA"},
+    }
+
+
+def _remover(base, evento):
+    grupo = next(
+        g for g in ui.campos_editaveis(base) if g.get("caminho") == f"/schedule/id={evento['id']}"
+    )
+    return {f"remover:{grupo['referencia']}": "1"}
+
+
+def test_escolher_um_evento_que_o_ato_remove_e_recusado_e_nao_quebra():
+    """O Evento removido no mesmo ato saía de `eventos` e ficava nas opções: era KeyError (500)."""
+    base = {**conteudo(declara=False, com_eventos=False), "schedule": LIVRES}
+
+    with pytest.raises(ValueError, match="sai do Edital nesta Retificação"):
+        ui.diferencas(
+            base,
+            enviado(
+                base,
+                publica="1",
+                **_remover(base, LIVRES[0]),
+                **_linha(CONVOCACAO=LIVRES[0]["id"]),
+            ),
+        )
+
+
+def test_o_evento_de_outra_etapa_e_recusado_na_retificacao():
+    """D-012: uma Etapa por Evento; o rótulo já dizia o dono, e a recusa o nomeia."""
+    outra = {**conteudo()["stages"][0], "id": OUTRA, "name": "Verificação PcD", "order": 2}
+    base = {
+        **conteudo(),
+        "stages": [*conteudo()["stages"], {**outra, "ownResultPublication": False}],
+    }
+    prefixo = f"novo-{ui.PREFIXO_DOS_PERIODOS_DO_RESULTADO}-0"
+
+    with pytest.raises(ValueError, match="já é o período de recurso da Etapa Verificação PPI"):
+        ui.diferencas(
+            base,
+            enviado(
+                base,
+                **{f"{prefixo}-stageId": OUTRA, f"{prefixo}-RECURSO/eventId": quatro()[2]["id"]},
+            ),
+        )
+
+
+def test_as_recusas_concordam_o_artigo_com_o_papel():
+    """ "não pode ser a convocação", e não "o convocação"."""
+    inscricoes = {**quatro()[0], "isRegistrationPeriod": True}
+
+    problemas = problemas_da_publicacao_propria(
+        [verificacao()], [inscricoes], exigir_todos_os_papeis=False
+    )
+
+    assert "não pode ser a convocação para a verificação de uma Etapa" in problemas[0][2]
 
 
 # ---- o reaproveitamento ---------------------------------------------------------------------

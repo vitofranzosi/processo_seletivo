@@ -159,6 +159,7 @@ from processo_seletivo.editais.domain import aplicacao as regra_da_aplicacao
 from processo_seletivo.editais.domain import duplicacao, marcos
 from processo_seletivo.editais.domain.calendario import vencido
 from processo_seletivo.editais.domain.duplicacao import duplicar_perfil
+from processo_seletivo.editais.domain.etapas import PAPEL_COM_ARTIGO
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
 from processo_seletivo.editais.domain.recortes import FRASE_DA_MODALIDADE_APONTADA
@@ -2173,7 +2174,9 @@ def compor_etapa(request, edital_id, etapa):
                     if digitados is not None
                     else forms.etapas_do_edital(edital),
                     forms.eventos_do_edital(edital),
-                    pendencias,
+                    # Os avisos são do conteúdo gravado; sobre o que a recusa reexibe, eles
+                    # contradiriam a escolha que está na tela — e quem fala ali é a recusa.
+                    pendencias if digitados is None else [],
                 )
                 if etapa == "etapas"
                 else []
@@ -3086,11 +3089,11 @@ def _recusar_remocao_do_evento_associado(persistidos, digitados):
         marca = evento.get("stageResult")
         if not marca or str(evento.get("id")) in presentes:
             continue
-        papel = forms.PAPEIS_DO_RESULTADO.get(marca.get("role"), "")
+        papel = PAPEL_COM_ARTIGO.get(marca.get("role"), "um papel")
         raise DomainError(
             "invalid_schedule",
-            f"O Evento «{evento.get('description') or evento.get('type') or ''}» é o "
-            f"{papel.lower()} de uma Etapa com publicação própria e não pode ser removido daqui. "
+            f"O Evento «{evento.get('description') or evento.get('type') or ''}» é "
+            f"{papel} de uma Etapa com publicação própria e não pode ser removido daqui. "
             "No cartão da Etapa, escolha outro Evento para esse papel ou declare Não; depois, "
             "remova-o aqui.",
             422,

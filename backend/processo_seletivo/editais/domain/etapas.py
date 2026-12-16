@@ -33,6 +33,15 @@ PAPEIS_DO_RESULTADO = {
     "DEFINITIVA": "Resultado definitivo",
 }
 
+#: O papel dentro de uma frase, com o artigo que concorda com ele: "é a convocação para a
+#: verificação", e não "é o convocação". As recusas e o resumo da Retificação leem daqui.
+PAPEL_COM_ARTIGO = {
+    "CONVOCACAO": "a convocação para a verificação",
+    "PRELIMINAR": "o resultado preliminar",
+    "RECURSO": "o período de recurso",
+    "DEFINITIVA": "o resultado definitivo",
+}
+
 
 def admite_publicacao_propria(etapa) -> bool:
     """A Etapa pode declarar publicação própria? Decisória e restrita por modalidade (FR-8700).
@@ -147,13 +156,13 @@ def problemas_da_publicacao_propria(stages, schedule, *, exigir_todos_os_papeis=
             continue
         etapa_id, papel = vinculo
         etapa = etapas.get(etapa_id)
-        rotulo_do_papel = PAPEIS_DO_RESULTADO[papel].lower()
+        papel_na_frase = PAPEL_COM_ARTIGO[papel]
         if evento.get("isRegistrationPeriod") is True:
             problemas.append(
                 (
                     etapa_id if etapa is not None else "",
                     f"{VINCULO_DO_RESULTADO}/{papel}",
-                    f"O período de inscrições não pode ser o {rotulo_do_papel} de uma Etapa: "
+                    f"O período de inscrições não pode ser {papel_na_frase} de uma Etapa: "
                     "escolha outro Evento do Cronograma.",
                 )
             )
@@ -164,8 +173,8 @@ def problemas_da_publicacao_propria(stages, schedule, *, exigir_todos_os_papeis=
                     etapa_id if etapa is not None else "",
                     f"{VINCULO_DO_RESULTADO}/{papel}",
                     f"O Evento «{evento.get('description') or ''}» é a execução da Etapa "
-                    f"{execucoes[str(evento.get('id'))]} e não pode ser também o "
-                    f"{rotulo_do_papel}: escolha outro Evento do Cronograma.",
+                    f"{execucoes[str(evento.get('id'))]} e não pode ser também "
+                    f"{papel_na_frase}: escolha outro Evento do Cronograma.",
                 )
             )
             continue

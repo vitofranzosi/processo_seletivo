@@ -27,6 +27,7 @@ from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
     PAPEIS_DO_RESULTADO,
+    PAPEL_COM_ARTIGO,
     admite_publicacao_propria,
     eventos_do_resultado,
     vinculo_do_evento,
@@ -826,13 +827,6 @@ PREFIXO_DOS_PERIODOS_DO_RESULTADO = "periodos-do-resultado"
 #: O valor de "Novo Evento neste Cronograma", o mesmo da composição. **Não** `NOVO_EVENTO`, que é o
 #: nome dos campos do Evento acrescentado à mão, mais acima: o mesmo nome sobrescreveria a lista.
 ESCOLHA_DE_NOVO_EVENTO = "novo"
-#: O papel na frase do resumo: "passa a ser a convocação…", e não "o convocação".
-PAPEL_COM_ARTIGO = {
-    "CONVOCACAO": "a convocação para a verificação",
-    "PRELIMINAR": "o resultado preliminar",
-    "RECURSO": "o período de recurso",
-    "DEFINITIVA": "o resultado definitivo",
-}
 NOVOS_PERIODOS_DO_RESULTADO = [
     ("stageId", "Etapa", REFERENCIA),
     *(
@@ -1327,9 +1321,10 @@ def opcoes_dos_periodos_do_resultado(conteudo):
     """As Etapas e os Eventos que a linha "Publicações próprias da etapa" oferece (D-013, D-016).
 
     As Etapas admitidas, ou que já declaram a publicação própria — para trocar o Evento de um papel.
-    Os Eventos, em ordem cronológica, sem os que já cumprem outra função: o período de inscrições, a
-    execução de uma Etapa e o Evento já associado a um papel. A linha não sabe a Etapa antes do
-    envio; a recusa do que não cabe é de `_eventos_da_publicacao_propria` e da publicação.
+    Os Eventos, em ordem cronológica, sem os que já cumprem outra função: o período de inscrições e
+    a execução de uma Etapa. O já associado a um papel fica, com o papel e a Etapa no rótulo, para a
+    troca de papéis dentro da mesma Etapa, que a composição também permite. A linha não sabe a Etapa
+    antes do envio; a recusa do Evento de outra Etapa é de `_eventos_da_publicacao_propria`.
     """
     etapas = [etapa for etapa in conteudo.get("stages") or [] if isinstance(etapa, dict)]
     execucoes = {
@@ -1343,12 +1338,12 @@ def opcoes_dos_periodos_do_resultado(conteudo):
             and not evento.get("isRegistrationPeriod")
             and str(evento.get("id")) not in execucoes
             and evento.get("status") != "CANCELADO"
-            and vinculo_do_evento(evento) is None
         ),
         key=lambda evento: (str(evento.get("startAt") or ""), evento.get("order") or 0),
     )
+    nomes = {str(etapa.get("id")): etapa.get("name") or "" for etapa in etapas}
     escolhas = (
-        *((str(evento["id"]), _rotulo_do_evento(evento)) for evento in eventos),
+        *((str(evento["id"]), _rotulo_do_evento(evento, nomes)) for evento in eventos),
         (ESCOLHA_DE_NOVO_EVENTO, "Novo Evento neste Cronograma"),
     )
     return {
@@ -1362,8 +1357,13 @@ def opcoes_dos_periodos_do_resultado(conteudo):
     }
 
 
-def _rotulo_do_evento(evento):
-    """O rótulo da composição: "tipo · início[ a fim] — descrição" (185, FR-8717)."""
+def _rotulo_do_evento(evento, nomes_das_etapas=None):
+    """O rótulo da composição: "tipo · início[ a fim] — descrição" (185, FR-8717).
+
+    O Evento já associado diz a que papel e a que Etapa (D-013): ele é oferecido para trocar papéis
+    dentro da mesma Etapa — o que a composição também permite —, e quem o escolhe para outra Etapa
+    precisa ver que ele já tem dono antes de ler a recusa.
+    """
     from processo_seletivo.shared.tempo import ZONA
 
     def legivel(texto):
@@ -1375,7 +1375,12 @@ def _rotulo_do_evento(evento):
     inicio, fim = legivel(evento.get("startAt")), legivel(evento.get("endAt"))
     quando = f"{inicio} a {fim}" if inicio and fim else inicio
     descricao = evento.get("description") or ""
-    return f"{evento.get('type') or ''} · {quando}" + (f" — {descricao}" if descricao else "")
+    rotulo = f"{evento.get('type') or ''} · {quando}" + (f" — {descricao}" if descricao else "")
+    vinculo = vinculo_do_evento(evento)
+    if vinculo is not None:
+        etapa = (nomes_das_etapas or {}).get(vinculo[0], "")
+        rotulo += f" (hoje: {PAPEIS_DO_RESULTADO[vinculo[1]].lower()} da Etapa {etapa})"
+    return rotulo
 
 
 def opcoes_do_criterio_de_avaliacao_novo(conteudo):
@@ -2934,15 +2939,35 @@ def _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removido
                     }
                 )
             else:
+                # As opções vêm do conteúdo vigente inteiro, e `eventos` não tem os que este ato
+                # remove: escolher um deles era KeyError, e a tela respondia 500.
+                if escolha not in eventos:
+                    raise ValueError(
+                        f"Publicações próprias da etapa: o Evento escolhido para «{rotulo}» da "
+                        f"Etapa {nome} sai do Edital nesta Retificação. Escolha outro, ou não o "
+                        "remova."
+                    )
                 if escolha in escolhidos:
                     raise ValueError(
                         f"Publicações próprias da etapa: o Evento «"
                         f"{eventos[escolha].get('description') or ''}» foi escolhido para dois "
                         "papéis. Um Evento cumpre um papel só."
                     )
+                # O Evento de outra Etapa só muda de dono se a outra Etapa o solta neste ato
+                # (D-012): uma Etapa por Evento, e a troca entre papéis da mesma Etapa é livre.
+                dono = vinculo_do_evento(eventos[escolha])
+                solto = escolha in marcas and marcas[escolha] is None
+                if dono is not None and dono[0] != etapa_id and not solto:
+                    raise ValueError(
+                        f"Publicações próprias da etapa: o Evento «"
+                        f"{eventos[escolha].get('description') or ''}» já é "
+                        f"{PAPEL_COM_ARTIGO[dono[1]]} da Etapa "
+                        f"{(etapas.get(dono[0]) or {}).get('name') or ''}."
+                    )
                 escolhidos[escolha] = papel
                 marcas[escolha] = {"stageId": etapa_id, "role": papel}
-            if atuais.get(papel) and atuais[papel] not in escolhidos:
+            # O Evento atual do papel perde a marca, salvo se o ato o remove inteiro.
+            if atuais.get(papel) in eventos and atuais[papel] not in escolhidos:
                 marcas.setdefault(atuais[papel], None)
     for identidade, marca in marcas.items():
         evento = eventos[identidade]

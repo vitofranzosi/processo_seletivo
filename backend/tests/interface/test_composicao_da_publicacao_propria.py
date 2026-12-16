@@ -383,6 +383,7 @@ def test_o_cronograma_nao_remove_o_evento_associado(client, elaborando):
     resposta = client.post(etapa(elaborando, "cronograma"), sete_eventos(sem=(4,)))
 
     assert resposta.status_code == 200
+    assert "é o período de recurso de uma Etapa" in resposta.content.decode()
     assert "não pode ser removido daqui" in resposta.content.decode()
     assert EventoCronograma.objects.count() == 7
     assert set(_marcados()) == set(PAPEIS)
@@ -537,3 +538,36 @@ def test_duas_etapas_restritas_na_mesma_modalidade_associam_os_proprios(client, 
     ).group(0)
     assert CONVOCACAO not in seletor
     assert "são recebidos e julgados pelo fluxo de recursos" in corpo
+
+
+def test_o_evento_cancelado_e_recusado_no_servidor(client, elaborando):
+    """D-016: o cancelado sai das opções, e o POST que o traz é recusado ao lado do seletor."""
+    EventoCronograma.objects.filter(pk=ANALISE).update(status=EventoCronograma.Status.CANCELADO)
+
+    resposta = _gravar(
+        client, elaborando, verificacao(escolhas={**ADOTADOS, "DEFINITIVA": ANALISE})
+    )
+
+    corpo = resposta.content.decode()
+    assert resposta.status_code == 200
+    assert "está cancelado e não pode ser o resultado definitivo" in corpo
+    assert 'id="etapa-0-stageResult/DEFINITIVA-nota"' in corpo
+    assert _marcados() == {}
+
+
+def test_a_recusa_reexibida_nao_traz_o_aviso_do_gravado(client, elaborando):
+    """O aviso é do conteúdo gravado; sobre o formulário recusado, ele contradiria a escolha."""
+    _gravar(client, elaborando, verificacao(escolhas={**ADOTADOS, "DEFINITIVA": ""}))
+    assert "Escolha o Evento de «Resultado definitivo»" in (
+        client.get(etapa(elaborando, "etapas")).content.decode()
+    )
+
+    resposta = _gravar(
+        client,
+        elaborando,
+        verificacao(escolhas={**ADOTADOS, "DEFINITIVA": ("novo", "", "")}),
+    )
+
+    corpo = resposta.content.decode()
+    assert "Informe o início do novo Evento de «Resultado definitivo»" in corpo
+    assert "Escolha o Evento de «Resultado definitivo»" not in corpo
