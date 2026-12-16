@@ -1277,6 +1277,53 @@ def _pendencias_por_perfil(pendencias):
     return contagem
 
 
+#: O caminho do achado que o cartão da Etapa mostra ao lado do campo (185, FR-8717): o papel sem
+#: Evento, a ordem e a declaração. Fora do bloco do topo, para não dizer a mesma coisa duas vezes.
+CAMINHO_DA_PUBLICACAO_PROPRIA = re.compile(
+    r"^/stages/id=(?P<etapa>[^/]+)/(?:stageResult/(?P<papel>[A-Z]+)|ownResultPublication)$"
+)
+
+
+def _da_publicacao_propria(item):
+    return bool(CAMINHO_DA_PUBLICACAO_PROPRIA.match(item.get("campo") or ""))
+
+
+def _cartoes_das_etapas(etapas, eventos, pendencias):
+    """As Etapas com as opções de cada papel e os avisos ao lado do campo (185, FR-8717, D-016).
+
+    Os avisos são os achados da conferência da publicação — o mesmo texto que a recusa dará —, e
+    não uma segunda regra da tela: no rascunho, o papel sem Evento e a ordem fora do lugar são
+    aviso; na publicação, impeditivo.
+    """
+    avisos = {}
+    for item in pendencias:
+        if casou := CAMINHO_DA_PUBLICACAO_PROPRIA.match(item.get("campo") or ""):
+            chave = (casou["etapa"], casou["papel"] or "")
+            avisos.setdefault(chave, []).append(item["mensagem"])
+    cartoes = []
+    for etapa in forms.opcoes_dos_papeis(etapas, eventos):
+        identidade = str(etapa.get("id"))
+        periodos = [
+            {**periodo, "avisos": avisos.get((identidade, periodo["papel"]), [])}
+            for periodo in etapa.get(forms.PERIODOS_DO_RESULTADO) or []
+        ]
+        cartoes.append(
+            {
+                **etapa,
+                forms.PERIODOS_DO_RESULTADO: periodos,
+                "avisosDaPublicacaoPropria": avisos.get((identidade, ""), []),
+                # Quantos Eventos estão associados agora: o Não diz, antes de gravar, o que acontece
+                # com eles (D-010).
+                "associados": sum(
+                    1
+                    for periodo in periodos
+                    if periodo.get("evento") and periodo["evento"] != forms.NOVO_EVENTO
+                ),
+            }
+        )
+    return cartoes
+
+
 def _pendencias_da_etapa(pendencias, etapa):
     """As que a pessoa consegue resolver sem sair desta tela."""
     return [item for item in pendencias if item["etapa"] == etapa and item["corrigivel"]]
@@ -1832,6 +1879,10 @@ def compor_etapa(request, edital_id, etapa):
                     _gravar_etapa(request, ator, edital, etapa, digitados)
                     if rederivadas:
                         request.session["quadro_rederivado"] = rederivadas
+                    # Os Eventos que a gravação desvinculou (185, D-010), anunciados na tela
+                    # seguinte. Depois da gravação, e não dentro dela: recusada, não há notícia.
+                    if getattr(request, "eventos_desvinculados", None):
+                        request.session["eventos_desvinculados"] = request.eventos_desvinculados
                     destino = request.POST.get("destino") or etapa
                     # A etapa salva viaja na confirmação porque "Avançar" grava uma e abre outra:
                     # "Rascunho salvo" sozinho, na tela seguinte, dizia respeito à anterior.
@@ -1898,6 +1949,9 @@ def compor_etapa(request, edital_id, etapa):
     # sessão esperando uma visita futura, onde surgiria já obsoleto, falando de uma gravação que
     # ninguém lembra. Notícia do que acabou de acontecer não sobrevive à próxima tela (FR-322).
     rederivadas = request.session.pop("quadro_rederivado", None)
+    # Pela mesma razão, em qualquer etapa: "Salvar e editar o cronograma" grava as Etapas e abre o
+    # Cronograma, que é justamente onde os Eventos desvinculados se removem (185, D-010).
+    desvinculados = request.session.pop("eventos_desvinculados", None)
     # O controle do Edital como o envio o trouxe; depois de um gesto confirmado, a escolha do outro
     # controle, que o redirecionamento perderia (051) — ver `_gesto`.
     controle_do_edital = (
@@ -1934,6 +1988,7 @@ def compor_etapa(request, edital_id, etapa):
             # seria trocar um defeito por outro: quem repartiu 60 na ampla e removeu a última lista
             # reservada precisa ver que a ampla voltou a ser o total.
             "quadro_rederivado": rederivadas,
+            "eventos_desvinculados": desvinculados,
             "progresso": _progresso(
                 edital, etapa, agora=agora, eventos_do_cronograma=eventos_do_cronograma
             ),
@@ -2113,9 +2168,15 @@ def compor_etapa(request, edital_id, etapa):
                 _etapas_e_fatos_do_edital(edital)[1] if etapa == "classificacao" else []
             ),
             "etapas_avaliacao": (
-                _reexibir_etapas(digitados)
-                if etapa == "etapas" and digitados is not None
-                else forms.etapas_do_edital(edital)
+                _cartoes_das_etapas(
+                    _reexibir_etapas(digitados)
+                    if digitados is not None
+                    else forms.etapas_do_edital(edital),
+                    forms.eventos_do_edital(edital),
+                    pendencias,
+                )
+                if etapa == "etapas"
+                else []
             ),
             # Os documentos que comprovam critério do barema (146, FR-5205). Só no passo das
             # Etapas, pela razão das listas da classificação acima.
@@ -2151,7 +2212,11 @@ def compor_etapa(request, edital_id, etapa):
             "pendencias": pendencias,
             # A tela de revisão mostra tudo; as demais, só o que se resolve nelas — pendência
             # exibida onde não há como agir vira ruído que a pessoa aprende a ignorar.
-            "pendencias_aqui": _pendencias_da_etapa(pendencias, etapa),
+            "pendencias_aqui": [
+                item
+                for item in _pendencias_da_etapa(pendencias, etapa)
+                if not (etapa == "etapas" and _da_publicacao_propria(item))
+            ],
             # Partir de um Edital anterior só é oferecido onde é possível: rascunho vazio e
             # permissão de elaborar (023, FR-001, FR-002). Oferecer o que se vai recusar é pior do
             # que não oferecer — e a conta das seis coleções só é paga na etapa que exibe o cartão.
@@ -2946,11 +3011,20 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             conteudo[colecao] = _preservando_a_regra(conteudo[colecao], persistidos)
         if etapa == "etapas":
             # **A segunda etapa que escreve em duas coleções** (185, D-002), como a de Inscrição:
-            # a Etapa com publicação própria leva ao Cronograma os Eventos que o GPS vincula a
-            # ela, e a que deixou de tê-la leva embora os dela (FR-8711, FR-8712).
-            conteudo["stages"], conteudo["schedule"] = forms.com_eventos_da_publicacao_propria(
-                conteudo["stages"], conteudo["schedule"]
+            # a escolha de cada papel marca o Evento adotado ou cria o novo, e o Evento que perdeu
+            # a marca continua no Cronograma, sem vínculo (FR-8711, FR-8712, D-009, D-010).
+            conteudo["stages"], conteudo["schedule"], desvinculados = (
+                forms.com_eventos_da_publicacao_propria(
+                    conteudo["stages"],
+                    conteudo["schedule"],
+                    nomes_anteriores={
+                        str(etapa["id"]): etapa.get("name", "") for etapa in persistidos
+                    },
+                )
             )
+            request.eventos_desvinculados = desvinculados
+        if etapa == "cronograma":
+            _recusar_remocao_do_evento_associado(persistidos, conteudo["schedule"])
     gravar = (
         replace_draft
         if gesto is None
@@ -2998,6 +3072,29 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             correlation_id=request.correlation_id,
         )
     return resultado
+
+
+def _recusar_remocao_do_evento_associado(persistidos, digitados):
+    """O Evento associado a um papel não sai sozinho pelo Cronograma (185, FR-8712, D-010).
+
+    O cartão já não oferece a lixeira; isto é para o POST que a contorna. Com o rascunho incompleto
+    gravável (D-015), a remoção deixaria a Etapa com o papel vazio sem que ninguém a tivesse
+    desvinculado — e a recusa diz onde se troca o Evento, que é o caminho de quem quer removê-lo.
+    """
+    presentes = {str(evento.get("id")) for evento in digitados}
+    for evento in persistidos:
+        marca = evento.get("stageResult")
+        if not marca or str(evento.get("id")) in presentes:
+            continue
+        papel = forms.PAPEIS_DO_RESULTADO.get(marca.get("role"), "")
+        raise DomainError(
+            "invalid_schedule",
+            f"O Evento «{evento.get('description') or evento.get('type') or ''}» é o "
+            f"{papel.lower()} de uma Etapa com publicação própria e não pode ser removido daqui. "
+            "No cartão da Etapa, escolha outro Evento para esse papel ou declare Não; depois, "
+            "remova-o aqui.",
+            422,
+        )
 
 
 def _conferir_pontuacao_por_unidade(etapas):
@@ -3877,11 +3974,17 @@ def fragmento_etapa(request, edital_id):
             # `nova`: a caixa "Eliminatória" da forma decisória nasce marcada (051, FR-931). Os
             # períodos em branco da publicação própria (185, D-002): sem eles, o "Sim" da Etapa
             # recém-acrescentada abria um bloco de períodos sem campo nenhum.
-            "etapa_linha": {
-                "id": str(uuid4()),
-                "nova": True,
-                forms.PERIODOS_DO_RESULTADO: forms.periodos_vazios(),
-            },
+            "etapa_linha": _cartoes_das_etapas(
+                [
+                    {
+                        "id": str(uuid4()),
+                        "nova": True,
+                        forms.PERIODOS_DO_RESULTADO: forms.periodos_vazios(),
+                    }
+                ],
+                forms.eventos_do_edital(edital),
+                [],
+            )[0],
             "indice": _indice_de_linha(request),
             "eventos": forms.eventos_do_edital(edital),
             "documentos_do_barema": forms.documentos_para_o_barema(edital),

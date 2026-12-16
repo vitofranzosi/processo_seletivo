@@ -712,6 +712,38 @@ fieldset.marco:has(input[name$="-appealDeclaration"]:checked:not([value="admite"
 fieldset.perfil:has(input[name$="-reserveType"]:checked:not([value="LIMITED"])) .so-limitada,
 fieldset.marco:has(select[name$="-cutTargetKind"] option[value="FIXED"]:not(:checked)) .so-fixo{
   display:none}
+/* As publicações próprias da Etapa (185, FR-8717, FR-8718). Uma linha por papel — rótulo e seletor
+   —, no lugar de oito campos de data empilhados: o bloco tinha 661 px no cartão a 1280 px. A data do
+   Evento adotado vem no rótulo da opção; só o "Novo Evento" pede datas, e a linha delas aparece pela
+   mesma regra de sempre — esconde **quando** outra opção está marcada. O parcial é o mesmo na
+   composição e na Retificação (D-013), e por isso a regra mora aqui, e não na folha de uma tela. */
+.declaracao-da-publicacao{flex:0 1 15rem;margin:0 0 .9rem}
+.declaracao-da-publicacao>label{display:block;font-size:.8125rem;font-weight:600;margin-bottom:.25rem}
+fieldset.papeis-da-publicacao{flex:1 1 30rem}
+.papel-da-publicacao{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:.2rem 1rem;
+  align-items:baseline;margin:0 0 .55rem}
+.papel-da-publicacao>label{font-size:.8125rem;font-weight:600;margin:0}
+.papel-da-publicacao select{width:100%;max-width:100%;}
+.papel-da-publicacao:has(select option[value="novo"]:not(:checked)) .so-novo-evento,
+fieldset.etapa:has(select[name$="-publicaResultadoProprio"] option[value="1"]:checked) .so-sem-resultado-proprio{
+  display:none;}
+.novo-evento{display:flex;flex-wrap:wrap;gap:0 1rem;margin:.4rem 0 0}
+.novo-evento .campo{flex:0 1 13rem;margin:0}
+/* O recurso é um prazo contra a preliminar, e não uma publicação: grupo próprio, recuado, com a
+   orientação de que quem recebe e julga é o fluxo de recursos (D-011). */
+fieldset.recursos-administrativos{border:none;border-left:3px solid var(--borda);margin:.15rem 0 .55rem;
+  padding:.1rem 0 .1rem .75rem;min-width:0}
+fieldset.recursos-administrativos>legend{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;
+  color:var(--texto-fraco);font-weight:600;padding:0;margin-bottom:.3rem}
+/* A orientação sobre os recursos (D-011) é a única frase visível do cartão da Etapa: a decisão do
+   usuário a quer junto do prazo, e não no "Como preencher" da lista. Aparece só com Sim. */
+.orientacao-do-recurso{margin:0;max-width:62ch;font-size:.8125rem;color:var(--texto-fraco)}
+.aviso-do-campo{display:block;color:var(--amarelo);font-size:.8125rem;margin-top:.25rem}
+.rodape-da-publicacao{margin:.2rem 0 0}
+@media (max-width:40rem){
+  .papel-da-publicacao{grid-template-columns:minmax(0,1fr);}
+  .declaracao-da-publicacao{flex-basis:100%;}
+}
 /* ── Retificação de Edital publicado ───────────────────────────────────────────────────────────
    Um Edital institucional rende sessenta linhas editáveis e vários metros de rolagem. Tudo aqui
    existe para a mesma pergunta: onde eu estou, o que eu já mudei, e como saio daqui. */

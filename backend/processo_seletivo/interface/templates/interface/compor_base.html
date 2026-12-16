@@ -67,6 +67,16 @@ estado do Edital.
 {% for perfil in quadro_rederivado %}<p class="aviso" role="status">O Perfil
   {{ perfil.code }} não declara mais lista reservada: a ampla concorrência volta a ser {{ perfil.total|plural:"a,as" }}
   {{ perfil.total|contagem:"vaga imediata,vagas imediatas" }} do Perfil, e o quadro deixa de repartir.</p>{% endfor %}
+{% comment %}
+Os Eventos que a gravação das Etapas desvinculou (185, FR-8712, D-010): a Etapa voltou a Não, saiu,
+deixou de ser admitida ou trocou o Evento de um papel. Nada foi excluído, e é isso que a frase diz —
+com o caminho até o Cronograma, onde a remoção é ato de quem elabora. Uma vez, na tela seguinte.
+{% endcomment %}
+{% if eventos_desvinculados %}<div class="aviso" role="status">
+  <p>{% if eventos_desvinculados|length == 1 %}Este Evento deixou de ser associado a uma Etapa e continua{% else %}Estes Eventos deixaram de ser associados a uma Etapa e continuam{% endif %} no Cronograma:</p>
+  <ul>{% for descricao in eventos_desvinculados %}<li>{{ descricao }}</li>{% endfor %}</ul>
+  <p>{% if etapa == "cronograma" %}Remova-{% if eventos_desvinculados|length == 1 %}o{% else %}os{% endif %} aqui, se não servir{% if eventos_desvinculados|length != 1 %}em{% endif %} mais.{% else %}<a href="{% url 'interface:compor-etapa' edital.id 'cronograma' %}">Abrir o Cronograma</a> para removê-{% if eventos_desvinculados|length == 1 %}lo{% else %}los{% endif %}, se não servir{% if eventos_desvinculados|length != 1 %}em{% endif %} mais.{% endif %}</p>
+</div>{% endif %}
 
 {% comment %}
 O aviso permanente da 023 (FR-014). Mora **aqui**, e não em `base.html`: todas as etapas do

@@ -949,66 +949,72 @@ def ler_etapas(dados):
     return _renumerar(etapas)
 
 
-#: Os períodos que o cartão da Etapa mostra para a publicação própria (185, D-002). **Não é campo
-#: do contrato**: a gravação das Etapas os transforma em Eventos vinculados e os retira da Etapa
-#: antes do `replace_draft` (`com_eventos_da_publicacao_propria`). Viajam na Etapa só para que a
-#: recusa reexiba o que foi digitado.
+#: A escolha de cada papel da publicação própria, como o cartão da Etapa a envia (185, D-009). **Não
+#: é campo do contrato**: a gravação das Etapas a transforma em marcas nos Eventos e a retira da
+#: Etapa antes do `replace_draft` (`com_eventos_da_publicacao_propria`). Viaja na Etapa só para que
+#: a recusa reexiba o que foi escolhido.
 PERIODOS_DO_RESULTADO = "ownResultPeriods"
+#: O valor da opção "Novo Evento neste Cronograma" no seletor de um papel.
+NOVO_EVENTO = "novo"
+#: O nome curto de cada papel no cartão (185, FR-8718). O do domínio ("Período de recurso") continua
+#: no tipo e na descrição do Evento criado e no documento; no cartão, cada linha já está dentro de
+#: "Publicações próprias da etapa", e o recurso é um prazo, contra a preliminar.
+ROTULO_NA_TELA = {
+    "CONVOCACAO": "Convocação",
+    "PRELIMINAR": "Resultado preliminar",
+    "RECURSO": "Prazo de recurso",
+    "DEFINITIVA": "Resultado definitivo",
+}
 
 
-def _periodo(papel, inicio, fim):
+def _periodo(papel, evento, inicio, fim):
     return {
         "papel": papel,
         "rotulo": PAPEIS_DO_RESULTADO[papel],
-        # O campo com que o domínio ancora a recusa do período que falta (`problemas_da_publicacao
-        # _propria`): a âncora da tela é `etapa-<índice>-<campo>`, o `id` do início.
+        "rotuloNaTela": ROTULO_NA_TELA[papel],
+        # O campo com que o domínio ancora a recusa do papel (`problemas_da_publicacao_propria`): a
+        # âncora da tela é `etapa-<índice>-<campo>`, o `id` do seletor.
         "campo": f"stageResult/{papel}",
+        # Vazio, a identidade de um Evento do Cronograma, ou `NOVO_EVENTO`.
+        "evento": evento,
+        # Só para `NOVO_EVENTO`: as datas do Evento que a gravação cria. As do Evento adotado são as
+        # dele, e se leem no rótulo da opção.
         "inicio": inicio,
         "fim": fim,
     }
 
 
 def _periodos_do_resultado(dados, base):
-    """Os quatro períodos como digitados, na ordem dos papéis. A data inválida é recusada aqui."""
+    """A escolha de cada papel, na ordem dos papéis. A data inválida é recusada aqui."""
     periodos = []
     for papel in PAPEIS_DO_RESULTADO:
+        evento = _texto(dados, f"{base}-resultado-{papel}-evento")
         inicio = _texto(dados, f"{base}-resultado-{papel}-inicio")
         fim = _texto(dados, f"{base}-resultado-{papel}-fim")
         # Lidos só para recusar o que não é data; a gravação converte de novo, com a mesma regra.
         _instante(dados, f"{base}-resultado-{papel}-inicio")
         _instante(dados, f"{base}-resultado-{papel}-fim")
-        periodos.append(_periodo(papel, inicio, fim))
+        periodos.append(_periodo(papel, evento, inicio, fim))
     return periodos
 
 
 def periodos_vazios():
-    """Os quatro períodos em branco, na ordem dos papéis: o cartão da Etapa ainda sem Eventos."""
-    return [_periodo(papel, "", "") for papel in PAPEIS_DO_RESULTADO]
-
-
-def _no_campo_de_data(instante):
-    return instante.astimezone(ZONA).strftime("%Y-%m-%dT%H:%M") if instante else ""
+    """Os quatro papéis sem Evento, na ordem dos papéis: o cartão da Etapa ainda sem escolha."""
+    return [_periodo(papel, "", "", "") for papel in PAPEIS_DO_RESULTADO]
 
 
 def periodos_gravados(edital):
-    """`{identidade da Etapa: períodos}` dos Eventos vinculados já gravados, para o cartão."""
+    """`{identidade da Etapa: papéis}` com os Eventos já associados, para o cartão."""
     cronograma = getattr(edital, "cronograma", None)
     if cronograma is None:
         return {}
     por_etapa = {}
     for evento in cronograma.eventos.filter(etapa_do_resultado__isnull=False):
         por_etapa.setdefault(str(evento.etapa_do_resultado_id), {})[evento.papel_no_resultado] = (
-            evento
+            str(evento.id)
         )
     return {
-        etapa: [
-            _periodo(
-                papel,
-                _no_campo_de_data(getattr(eventos.get(papel), "start_at", None)),
-                _no_campo_de_data(getattr(eventos.get(papel), "end_at", None)),
-            )
-            for papel in PAPEIS_DO_RESULTADO
-        ]
+        etapa: [_periodo(papel, eventos.get(papel, ""), "", "") for papel in PAPEIS_DO_RESULTADO]
         for etapa, eventos in por_etapa.items()
     }
 
@@ -1017,73 +1023,198 @@ def _instante_do_periodo(bruto):
     return datetime.fromisoformat(bruto).replace(tzinfo=ZONA) if bruto else None
 
 
-def com_eventos_da_publicacao_propria(etapas, eventos):
-    """As Etapas sem os períodos, e o Cronograma com os Eventos vinculados a elas (185, D-002).
+def _recusa_do_papel(mensagem, periodo, etapa):
+    return DomainError(
+        "invalid_stages",
+        mensagem,
+        422,
+        campo=periodo["campo"],
+        identidade=str(etapa.get("id") or ""),
+    )
+
+
+def _como_instante(valor):
+    """O início de um Evento do conteúdo — `datetime` do gravado, texto do digitado — ou `None`."""
+    if isinstance(valor, datetime):
+        return valor if valor.tzinfo else valor.replace(tzinfo=ZONA)
+    if isinstance(valor, str) and valor:
+        try:
+            instante = datetime.fromisoformat(valor)
+        except ValueError:
+            return None
+        return instante if instante.tzinfo else instante.replace(tzinfo=ZONA)
+    return None
+
+
+def _na_posicao_da_data(eventos, novo):
+    """O Cronograma com o Evento novo antes do primeiro que começa depois dele (185, D-014).
+
+    A 144 decidiu que nada se reordena sem o gesto (FR-5124): os Eventos que já estavam continuam na
+    ordem em que estavam, inclusive a manual. O que muda é onde o novo entra — no fim, ele publicava
+    a convocação depois do resultado definitivo, porque o documento imprime pela posição.
+    """
+    inicio = _como_instante(novo["startAt"])
+    for posicao, evento in enumerate(eventos):
+        outro = _como_instante(evento.get("startAt"))
+        if outro is not None and inicio is not None and outro > inicio:
+            return [*eventos[:posicao], novo, *eventos[posicao:]]
+    return [*eventos, novo]
+
+
+def com_eventos_da_publicacao_propria(etapas, eventos, *, nomes_anteriores=None):
+    """As Etapas sem as escolhas, o Cronograma com as marcas, e os Eventos desvinculados (185).
 
     É a gravação das Etapas escrevendo em duas coleções, como a de Inscrição já faz com o período de
-    inscrições: para quem elabora, "esta Etapa publica o próprio resultado, nestas datas" é uma
-    decisão só. O vínculo é do GPS (FR-8711):
+    inscrições. **Quem escolhe o Evento é quem elabora** (D-009), e a marca continua morando nele
+    (D-001):
 
-    - o Evento que já tem a marca daquela Etapa e daquele papel é reaproveitado, e só as datas
-      mudam — tipo, descrição, local, visibilidade e posição ajustados no Cronograma ficam;
-    - o que falta nasce com tipo e descrição compostos pelo papel e pelo nome da Etapa;
-    - o período sem início não vira Evento, e o domínio recusa a Etapa ancorando no período;
-    - a Etapa com Não, ou que saiu do formulário, perde os Eventos dela (FR-8712).
+    - o Evento escolhido para um papel recebe a marca da Etapa e do papel; tipo, descrição, datas,
+      local, visibilidade e posição ficam como estão — as datas se editam no Cronograma;
+    - "Novo Evento" cria o Evento com tipo e descrição compostos pelo papel e pelo nome da Etapa, na
+      posição da data dele (D-014);
+    - o papel sem escolha fica sem Evento, e o rascunho grava (D-015);
+    - **todo Evento que perdeu a marca continua no Cronograma** (D-010): a Etapa com Não, a que saiu
+      do formulário, a que deixou de ser admitida e o papel que trocou de Evento só desvinculam. A
+      terceira coleção devolvida os nomeia, para a tela dizer o que ficou sem vínculo.
 
-    Não altera as listas recebidas: a recusa ainda precisa reexibir o que foi digitado.
+    A descrição que o GPS compôs com o nome anterior da Etapa acompanha o nome novo; qualquer outra
+    fica como está — inclusive a do Evento adotado, que é de quem o cadastrou.
+
+    Não altera as listas recebidas: a recusa ainda precisa reexibir o que foi escolhido.
     """
-    vinculados_antes = {}
-    outros = []
-    for evento in eventos:
-        marca = evento.get("stageResult")
-        if marca:
-            vinculados_antes[(str(marca["stageId"]), marca["role"])] = evento
-        else:
-            outros.append(evento)
-    proxima = max((evento.get("order") or 0 for evento in eventos), default=0)
-    limpas, vinculados = [], []
+    nomes_anteriores = nomes_anteriores or {}
+    por_id = {str(evento.get("id")): evento for evento in eventos}
+    escolhidos, novos, limpas = {}, [], []
     for etapa in etapas:
         limpas.append(
             {chave: valor for chave, valor in etapa.items() if chave != PERIODOS_DO_RESULTADO}
         )
         if etapa.get("ownResultPublication") is not True:
             continue
+        etapa_id, nome = str(etapa["id"]), etapa.get("name", "")
         for periodo in etapa.get(PERIODOS_DO_RESULTADO) or []:
-            inicio = _instante_do_periodo(periodo["inicio"])
-            if inicio is None:
+            escolha, rotulo = periodo.get("evento") or "", periodo["rotulo"]
+            if not escolha:
                 continue
-            fim = _instante_do_periodo(periodo["fim"])
-            anterior = vinculados_antes.get((str(etapa["id"]), periodo["papel"]))
-            gerada = f"{periodo['rotulo']} — {etapa.get('name', '')}".strip(" —")
-            if anterior is not None:
-                # A descrição que o GPS compôs acompanha o nome da Etapa; a que alguém reescreveu
-                # no Cronograma fica como está. A composta é reconhecida pelo prefixo do papel.
-                descricao = (
-                    gerada
-                    if (anterior.get("description") or "").startswith(f"{periodo['rotulo']} — ")
-                    else anterior.get("description")
-                )
-                vinculados.append(
-                    {**anterior, "startAt": inicio, "endAt": fim, "description": descricao}
+            if escolha == NOVO_EVENTO:
+                inicio = _instante_do_periodo(periodo["inicio"])
+                fim = _instante_do_periodo(periodo["fim"])
+                if inicio is None:
+                    raise _recusa_do_papel(
+                        f"Informe o início do novo Evento de «{rotulo}» da Etapa {nome}, ou "
+                        "escolha um Evento que já está no Cronograma.",
+                        periodo,
+                        etapa,
+                    )
+                if fim is not None and fim < inicio:
+                    raise _recusa_do_papel(
+                        f"O novo Evento de «{rotulo}» da Etapa {nome} termina antes de começar.",
+                        periodo,
+                        etapa,
+                    )
+                novos.append(
+                    {
+                        "id": str(uuid4()),
+                        "type": rotulo,
+                        "description": f"{rotulo} — {nome}".strip(" —"),
+                        "startAt": inicio,
+                        "endAt": fim,
+                        "order": 0,
+                        "status": EventoCronograma.Status.PLANEJADO,
+                        "isRegistrationPeriod": False,
+                        "location": "",
+                        "shownInPdf": True,
+                        "stageResult": {"stageId": etapa_id, "role": periodo["papel"]},
+                    }
                 )
                 continue
-            proxima += 1
-            vinculados.append(
+            # O seletor não é fronteira: um POST forjado traria qualquer identidade.
+            if escolha not in por_id:
+                raise _recusa_do_papel(
+                    f"O Evento escolhido para «{rotulo}» da Etapa {nome} não está no Cronograma "
+                    "deste Edital.",
+                    periodo,
+                    etapa,
+                )
+            if escolha in escolhidos:
+                outra_etapa, outro_papel = escolhidos[escolha]
+                raise _recusa_do_papel(
+                    f"O Evento «{por_id[escolha].get('description') or ''}» já foi escolhido para "
+                    f"«{PAPEIS_DO_RESULTADO[outro_papel]}»"
+                    + ("" if outra_etapa == etapa_id else " de outra Etapa")
+                    + ". Um Evento cumpre um papel só: escolha outro, ou crie um novo.",
+                    periodo,
+                    etapa,
+                )
+            escolhidos[escolha] = (etapa_id, periodo["papel"])
+    nomes = {str(etapa["id"]): etapa.get("name", "") for etapa in limpas}
+    cronograma, desvinculados = [], []
+    for evento in eventos:
+        antes = evento.get("stageResult") or None
+        marca = escolhidos.get(str(evento.get("id")))
+        depois = {"stageId": marca[0], "role": marca[1]} if marca else None
+        descricao = evento.get("description")
+        if antes and depois and str(antes.get("stageId")) == depois["stageId"]:
+            rotulo = PAPEIS_DO_RESULTADO.get(antes.get("role"), "")
+            anterior = nomes_anteriores.get(depois["stageId"])
+            composta = f"{rotulo} — {anterior}"
+            if anterior is not None and descricao == composta and antes.get("role") == marca[1]:
+                descricao = f"{rotulo} — {nomes.get(depois['stageId'], '')}".strip(" —")
+        if antes and not depois:
+            desvinculados.append(evento.get("description") or evento.get("type") or "")
+        cronograma.append({**evento, "description": descricao, "stageResult": depois})
+    for novo in novos:
+        cronograma = _na_posicao_da_data(cronograma, novo)
+    for ordem, evento in enumerate(cronograma, 1):
+        evento["order"] = ordem
+    return limpas, cronograma, desvinculados
+
+
+def opcoes_dos_papeis(etapas, eventos):
+    """As Etapas com as opções de cada papel da publicação própria (185, FR-8711, D-016).
+
+    Em ordem cronológica, porque escolher um papel é procurar uma data. Saem o período de
+    inscrições, o Evento de execução de qualquer Etapa, o Evento escolhido para outra Etapa e o
+    cancelado — cada um já cumpre outra função, e a gravação os recusa do mesmo jeito. O Evento já
+    escolhido para **este** papel fica sempre, para a tela mostrar o que está gravado. Os escolhidos
+    para outro papel da mesma Etapa também ficam: trocar dois papéis de lugar é uma gravação só, e a
+    repetição é recusada ao lado do seletor.
+    """
+    execucoes = {
+        str(etapa.get("scheduleEventId")) for etapa in etapas if etapa.get("scheduleEventId")
+    }
+    dono = {
+        str(periodo.get("evento")): str(etapa.get("id"))
+        for etapa in etapas
+        if etapa.get("ownResultPublication")
+        for periodo in etapa.get(PERIODOS_DO_RESULTADO) or []
+        if periodo.get("evento") and periodo.get("evento") != NOVO_EVENTO
+    }
+    cronologicos = sorted(eventos, key=lambda evento: (evento["startAt"], evento["order"]))
+    resultado = []
+    for etapa in etapas:
+        etapa_id = str(etapa.get("id"))
+        periodos = []
+        for periodo in etapa.get(PERIODOS_DO_RESULTADO) or periodos_vazios():
+            escolhido = periodo.get("evento") or ""
+            opcoes = [
                 {
-                    "id": str(uuid4()),
-                    "type": periodo["rotulo"],
-                    "description": gerada,
-                    "startAt": inicio,
-                    "endAt": fim,
-                    "order": proxima,
-                    "status": EventoCronograma.Status.PLANEJADO,
-                    "isRegistrationPeriod": False,
-                    "location": "",
-                    "shownInPdf": True,
-                    "stageResult": {"stageId": str(etapa["id"]), "role": periodo["papel"]},
+                    "id": evento["id"],
+                    "rotulo": evento.get("rotuloComPeriodo") or evento["rotulo"],
+                    "descricao": evento.get("description") or "",
                 }
-            )
-    return limpas, _renumerar([*outros, *vinculados])
+                for evento in cronologicos
+                if evento["id"] == escolhido
+                or not (
+                    evento.get("isRegistrationPeriod")
+                    or evento["id"] in execucoes
+                    or evento.get("cancelado")
+                    or dono.get(evento["id"], etapa_id) != etapa_id
+                )
+            ]
+            periodos.append({**periodo, "opcoes": opcoes})
+        resultado.append({**etapa, PERIODOS_DO_RESULTADO: periodos})
+    return resultado
 
 
 def _regra_de_deliberacao(dados, base, etapa):
@@ -1641,9 +1772,29 @@ def eventos_do_edital(edital):
             "rotulo": (
                 f"{evento.type} · {evento.start_at.astimezone(ZONA).strftime('%d/%m/%Y %H:%M')}"
             ),
+            # O que o seletor de cada papel da publicação própria lê (185, D-016): a função que o
+            # Evento já cumpre, o estado e o período inteiro no rótulo — a data só se lê ali.
+            "isRegistrationPeriod": evento.is_registration_period,
+            "cancelado": evento.status == EventoCronograma.Status.CANCELADO,
+            "rotuloComPeriodo": _rotulo_com_periodo(evento.type, evento.start_at, evento.end_at),
         }
         for evento in cronograma.eventos.order_by("order").select_related("etapa_do_resultado")
     ]
+
+
+def _rotulo_com_periodo(tipo, inicio, fim):
+    """ "Recurso · 18/12/2026 08:00 a 19/12/2026 17:00" — o rótulo da opção de um papel.
+
+    O do Evento da Etapa (`rotulo`) mostra só o início, porque a execução se lê pelo começo. O do
+    papel precisa do término: o prazo de recurso é um intervalo, e escolher o Evento dele sem ver
+    quando termina era o que obrigava a voltar ao Cronograma.
+    """
+
+    def legivel(instante):
+        return instante.astimezone(ZONA).strftime("%d/%m/%Y %H:%M")
+
+    quando = f"{legivel(inicio)} a {legivel(fim)}" if fim else legivel(inicio)
+    return f"{tipo} · {quando}"
 
 
 def perfis_persistidos(edital):

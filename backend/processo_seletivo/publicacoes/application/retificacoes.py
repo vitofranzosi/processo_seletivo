@@ -745,20 +745,38 @@ def _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content):
 
     Os atos se procuram no conteúdo **base**, que é onde eles foram praticados.
     """
+    from processo_seletivo.editais.domain.etapas import eventos_do_resultado
+
     depois = _etapas_por_id(content)
     for identidade, anterior in _etapas_por_id(base).items():
         antes_declara = anterior.get("ownResultPublication") is True
         atual = depois.get(identidade)
         depois_declara = (atual or {}).get("ownResultPublication") is True
-        if antes_declara == depois_declara:
+        # Trocar o Evento de um papel também muda o regime (D-013): o prazo de recurso que regeu
+        # quem já foi avaliado sairia de outro Evento. As datas dos Eventos continuam retificáveis.
+        papeis_antes = {
+            papel: evento.get("id")
+            for papel, evento in eventos_do_resultado(base, identidade).items()
+        }
+        papeis_depois = {
+            papel: evento.get("id")
+            for papel, evento in eventos_do_resultado(content, identidade).items()
+        }
+        if antes_declara == depois_declara and (not antes_declara or papeis_antes == papeis_depois):
             continue
         ato = _ato_que_depende_do_regime(edital, base, identidade)
         if ato is None:
             continue
-        sentido = "Ligar" if depois_declara else "Desligar"
+        gesto = (
+            "Trocar o Evento de um papel da publicação própria"
+            if antes_declara == depois_declara
+            else "Ligar a publicação própria"
+            if depois_declara
+            else "Desligar a publicação própria"
+        )
         raise DomainError(
             "regime_da_etapa_com_ato_dependente",
-            f"A Etapa «{anterior.get('name') or ''}» já tem {ato}. {sentido} a publicação própria "
+            f"A Etapa «{anterior.get('name') or ''}» já tem {ato}. {gesto} "
             "agora mudaria de onde sai o prazo de recurso de quem já foi avaliado.",
             422,
         )

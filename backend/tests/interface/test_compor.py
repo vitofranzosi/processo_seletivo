@@ -941,7 +941,9 @@ def test_dois_eventos_de_mesmo_tipo_e_data_se_distinguem_no_seletor(client, sele
     )
 
     corpo = client.get(reverse("interface:fragmento-etapa", args=[edital.id])).content.decode()
-    opcoes = re.findall(r'<option value="[0-9a-f-]{36}"[^>]*>([^<]*)</option>', corpo)
+    # O seletor do Evento de execução; os dos papéis da publicação própria (185) têm os seus.
+    seletor = re.search(r'<select id="etapa-[^"]+-scheduleEventId".*?</select>', corpo, re.S)
+    opcoes = re.findall(r'<option value="[0-9a-f-]{36}"[^>]*>([^<]*)</option>', seletor.group(0))
 
     assert len(opcoes) == len(set(opcoes)) == 2
     assert "Resultado · 26/11/2027 00:00 — Resultado dos recursos" in opcoes

@@ -3,7 +3,7 @@
 Três regras sem banco: quem pode declarar a publicação própria (FR-8700), a coerência entre as
 Etapas e os Eventos marcados (FR-8711, FR-8712) e o degrau 28, que lê o acervo como "Não" e "sem
 vínculo" sem reescrever nada (FR-8714). E a tela de Retificação, que traduz ligar e desligar em
-Eventos acrescentados e removidos (FR-8713, D-002).
+marcas adotadas, Eventos acrescentados e marcas retiradas, sem excluir Evento (FR-8713, D-013).
 """
 
 import pytest
@@ -145,38 +145,62 @@ def test_o_degrau_28_le_o_acervo_como_nao_e_sem_vinculo():
 # ---- a gravação da etapa Etapas -------------------------------------------------------------
 
 
-def periodos(**datas):
-    return [forms._periodo(papel, *datas.get(papel, ("2026-11-10T09:00", ""))) for papel in PAPEIS]
+def periodos(**escolhas):
+    """`{papel: identidade | ("novo", início, fim)}`; o papel omitido fica sem escolha."""
+    resultado = []
+    for papel in PAPEIS:
+        escolha = escolhas.get(papel, "")
+        if isinstance(escolha, tuple):
+            resultado.append(forms._periodo(papel, *escolha))
+        else:
+            resultado.append(forms._periodo(papel, escolha, "", ""))
+    return resultado
 
 
-def test_a_gravacao_cria_os_eventos_com_a_marca_e_tira_os_periodos_da_etapa():
-    """D-002: o GPS vincula; a Etapa vai ao `replace_draft` sem a chave de tela."""
-    livre = evento("aaaaaaaa-0000-4000-8000-000000018501")
-    etapa = {**verificacao(), forms.PERIODOS_DO_RESULTADO: periodos()}
+LIVRES = [
+    evento(
+        f"aaaaaaaa-0000-4000-8000-0000000185{20 + i}", inicio=f"2026-11-{10 + i:02d}T09:00:00-03:00"
+    )
+    for i in range(4)
+]
 
-    etapas, cronograma = forms.com_eventos_da_publicacao_propria([etapa], [livre])
+
+def test_adotar_marca_os_eventos_escolhidos_e_nao_cria_nenhum():
+    """D-009: a escolha de quem elabora vira a marca; a Etapa vai ao `replace_draft` sem a chave."""
+    escolhas = {papel: item["id"] for papel, item in zip(PAPEIS, LIVRES, strict=True)}
+    etapa = {**verificacao(), forms.PERIODOS_DO_RESULTADO: periodos(**escolhas)}
+
+    etapas, cronograma, desvinculados = forms.com_eventos_da_publicacao_propria([etapa], LIVRES)
 
     assert forms.PERIODOS_DO_RESULTADO not in etapas[0]
-    marcados = [item for item in cronograma if item["stageResult"]]
-    assert [item["stageResult"]["role"] for item in marcados] == list(PAPEIS)
-    assert marcados[0]["description"] == "Convocação para a verificação — Verificação PPI"
-    assert [item["order"] for item in cronograma] == [1, 2, 3, 4, 5]
+    assert len(cronograma) == 4 and desvinculados == []
+    assert [item["stageResult"]["role"] for item in cronograma] == list(PAPEIS)
+    assert [item["description"] for item in cronograma] == [i["description"] for i in LIVRES]
+    assert problemas_da_publicacao_propria(etapas, cronograma) == []
     assert etapa[forms.PERIODOS_DO_RESULTADO], "a lista recebida fica intacta, para reexibir"
 
 
-def test_a_gravacao_reaproveita_o_evento_e_so_troca_as_datas():
-    existentes = [{**item, "location": "Sala 3", "description": "Ajustada"} for item in quatro()]
+def test_novo_evento_entra_antes_do_primeiro_que_comeca_depois():
+    """D-014: os demais não mudam de posição entre si, inclusive a ordem manual."""
+    manual = [LIVRES[3], LIVRES[0], LIVRES[2]]
     etapa = {
         **verificacao(),
-        forms.PERIODOS_DO_RESULTADO: periodos(RECURSO=("2026-11-11T09:00", "2026-11-13T18:00")),
+        forms.PERIODOS_DO_RESULTADO: periodos(PRELIMINAR=("novo", "2026-11-11T09:00", "")),
     }
 
-    _, cronograma = forms.com_eventos_da_publicacao_propria([etapa], existentes)
+    _, cronograma, _ = forms.com_eventos_da_publicacao_propria([etapa], manual)
 
-    recurso = next(item for item in cronograma if item["stageResult"]["role"] == "RECURSO")
-    assert recurso["id"] == existentes[2]["id"]
-    assert (recurso["location"], recurso["description"]) == ("Sala 3", "Ajustada")
-    assert recurso["endAt"].isoformat().startswith("2026-11-13T18:00")
+    novo = next(item for item in cronograma if item["stageResult"])
+    # O 13/11 posto à mão no topo é o primeiro que começa depois do 11/11: o novo entra antes
+    # dele, e os três continuam na ordem em que estavam.
+    assert [item["id"] for item in cronograma] == [
+        novo["id"],
+        LIVRES[3]["id"],
+        LIVRES[0]["id"],
+        LIVRES[2]["id"],
+    ]
+    assert [item["order"] for item in cronograma] == [1, 2, 3, 4]
+    assert novo["description"] == "Resultado preliminar — Verificação PPI"
 
 
 @pytest.mark.parametrize(
@@ -184,20 +208,48 @@ def test_a_gravacao_reaproveita_o_evento_e_so_troca_as_datas():
     [[{**verificacao(ownResultPublication=False)}], []],
     ids=["nao", "etapa-removida"],
 )
-def test_nao_ou_etapa_removida_levam_os_eventos_dela(etapas):
+def test_nao_ou_etapa_removida_desvinculam_e_mantem_os_eventos(etapas):
+    """D-010: nenhum Evento sai; a marca sai, e a terceira coleção os nomeia."""
     livre = evento("aaaaaaaa-0000-4000-8000-000000018501")
 
-    _, cronograma = forms.com_eventos_da_publicacao_propria(etapas, [livre, *quatro()])
+    _, cronograma, desvinculados = forms.com_eventos_da_publicacao_propria(
+        etapas, [livre, *quatro()]
+    )
 
-    assert [item["id"] for item in cronograma] == [livre["id"]]
+    assert len(cronograma) == 5
+    assert all(item["stageResult"] is None for item in cronograma)
+    assert desvinculados == [item["description"] for item in quatro()]
 
 
-def test_o_periodo_sem_inicio_nao_vira_evento():
-    etapa = {**verificacao(), forms.PERIODOS_DO_RESULTADO: periodos(RECURSO=("", ""))}
+def test_o_papel_sem_escolha_fica_sem_evento_e_a_gravacao_aceita():
+    """D-015: a gravação não recusa o papel vazio; a publicação, sim."""
+    escolhas = {papel: item["id"] for papel, item in zip(PAPEIS[:3], LIVRES, strict=False)}
+    etapa = {**verificacao(), forms.PERIODOS_DO_RESULTADO: periodos(**escolhas)}
 
-    _, cronograma = forms.com_eventos_da_publicacao_propria([etapa], [])
+    etapas, cronograma, _ = forms.com_eventos_da_publicacao_propria([etapa], LIVRES)
 
-    assert "RECURSO" not in {item["stageResult"]["role"] for item in cronograma}
+    assert "DEFINITIVA" not in {(i["stageResult"] or {}).get("role") for i in cronograma}
+    assert problemas_da_publicacao_propria(etapas, cronograma, exigir_todos_os_papeis=False) == []
+    assert [c for _, c, _ in problemas_da_publicacao_propria(etapas, cronograma)] == [
+        "stageResult/DEFINITIVA"
+    ]
+
+
+def test_a_marca_no_periodo_de_inscricoes_ou_na_execucao_e_recusada_na_gravacao():
+    """D-016: um Evento cumpre uma função estrutural só, por qualquer canal."""
+    inscricoes = {**quatro()[0], "isRegistrationPeriod": True}
+    execucao = verificacao(scheduleEventId=quatro()[1]["id"])
+
+    problemas = problemas_da_publicacao_propria(
+        [execucao], [inscricoes, *quatro()[1:]], exigir_todos_os_papeis=False
+    )
+
+    assert [campo for _, campo, _ in problemas] == [
+        "stageResult/CONVOCACAO",
+        "stageResult/PRELIMINAR",
+    ]
+    assert "período de inscrições" in problemas[0][2]
+    assert "é a execução da Etapa" in problemas[1][2]
 
 
 # ---- a Retificação --------------------------------------------------------------------------
@@ -261,29 +313,67 @@ def test_nada_alterado_nada_emitido():
     assert ui.diferencas(base, enviado(base)) == ([], [])
 
 
-def test_desligar_remove_os_eventos_vinculados_e_o_resumo_os_lista():
+def test_desligar_desvincula_e_o_resumo_diz_que_os_eventos_ficam():
+    """D-010, D-013: na Retificação, desligar também não exclui."""
     base = conteudo()
 
     alteracoes, resumo = ui.diferencas(base, enviado(base, publica=""))
 
-    removidos = [a["targetPath"] for a in alteracoes if a["operation"] == "REMOVE"]
-    assert removidos == [f"/schedule/id={item['id']}" for item in quatro()]
-    assert sum(linha["depois"] == "removido com a publicação própria da Etapa" for linha in resumo)
-    assert len(resumo) >= 5
+    assert not [a for a in alteracoes if a["operation"] == "REMOVE"]
+    marcas = [a for a in alteracoes if a["targetPath"].endswith("/stageResult")]
+    assert [a["targetPath"] for a in marcas] == [
+        f"/schedule/id={item['id']}/stageResult" for item in quatro()
+    ]
+    assert all(a["operation"] == "REPLACE" and a["newValue"] is None for a in marcas)
+    assert (
+        sum(
+            linha["depois"] == "deixa de ser associado a uma Etapa e continua no Cronograma"
+            for linha in resumo
+        )
+        == 4
+    )
 
 
-def test_ligar_com_os_periodos_acrescenta_os_quatro_eventos_vinculados():
-    base = conteudo(declara=False, com_eventos=False)
+def _linha(**escolhas):
     prefixo = f"novo-{ui.PREFIXO_DOS_PERIODOS_DO_RESULTADO}-0"
-    datas = {
-        f"{prefixo}-{papel}/startAt": f"2026-11-{10 + i:02d}T09:00"
-        for i, papel in enumerate(PAPEIS)
+    dados = {f"{prefixo}-stageId": ETAPA}
+    for papel, escolha in escolhas.items():
+        if isinstance(escolha, tuple):
+            escolha, inicio, fim = escolha
+            dados[f"{prefixo}-{papel}/startAt"] = inicio
+            dados[f"{prefixo}-{papel}/endAt"] = fim
+        dados[f"{prefixo}-{papel}/eventId"] = escolha
+    return dados
+
+
+def test_ligar_adotando_marca_os_eventos_e_nao_acrescenta_nenhum():
+    """D-013: as mesmas escolhas da composição; adotar é `REPLACE` da marca."""
+    base = {**conteudo(declara=False, com_eventos=False), "schedule": LIVRES}
+    escolhas = {papel: item["id"] for papel, item in zip(PAPEIS, LIVRES, strict=True)}
+
+    alteracoes, resumo = ui.diferencas(base, enviado(base, publica="1", **_linha(**escolhas)))
+
+    assert not [a for a in alteracoes if a["operation"] == "ADD"]
+    marcas = {
+        a["targetPath"]: a["newValue"]
+        for a in alteracoes
+        if a["targetPath"].endswith("stageResult")
+    }
+    assert marcas == {
+        f"/schedule/id={item['id']}/stageResult": {"stageId": ETAPA, "role": papel}
+        for papel, item in zip(PAPEIS, LIVRES, strict=True)
+    }
+    assert any("passa a ser o resultado preliminar da Etapa" in linha["depois"] for linha in resumo)
+
+
+def test_ligar_criando_acrescenta_no_fim_ja_marcado():
+    """D-013, D-014: o criado entra no fim, porque a posição dos publicados não se retifica."""
+    base = conteudo(declara=False, com_eventos=False)
+    escolhas = {
+        papel: ("novo", f"2026-11-{10 + i:02d}T09:00", "") for i, papel in enumerate(PAPEIS)
     }
 
-    alteracoes, _ = ui.diferencas(
-        base,
-        enviado(base, publica="1", **{f"{prefixo}-stageId": ETAPA, **datas}),
-    )
+    alteracoes, _ = ui.diferencas(base, enviado(base, publica="1", **_linha(**escolhas)))
 
     acrescidos = [a["newValue"] for a in alteracoes if a["operation"] == "ADD"]
     assert [item["stageResult"] for item in acrescidos] == [
@@ -296,11 +386,51 @@ def test_ligar_com_os_periodos_acrescenta_os_quatro_eventos_vinculados():
     )
 
 
-def test_a_linha_dos_periodos_so_oferece_etapa_admitida_e_sem_eventos():
-    assert ui.opcoes_dos_periodos_do_resultado(conteudo())["stageId"] == ()
-    assert ui.opcoes_dos_periodos_do_resultado(conteudo(com_eventos=False))["stageId"] == (
-        (ETAPA, "Verificação PPI"),
-    )
+def test_trocar_o_evento_de_um_papel_desvincula_o_anterior():
+    """D-013: o anterior perde a marca e fica; o escolhido a ganha."""
+    base = {**conteudo(), "schedule": [*quatro(), LIVRES[0]]}
+
+    alteracoes, _ = ui.diferencas(base, enviado(base, **_linha(RECURSO=LIVRES[0]["id"])))
+
+    marcas = {
+        a["targetPath"]: a["newValue"]
+        for a in alteracoes
+        if a["targetPath"].endswith("stageResult")
+    }
+    assert marcas == {
+        f"/schedule/id={LIVRES[0]['id']}/stageResult": {"stageId": ETAPA, "role": "RECURSO"},
+        f"/schedule/id={quatro()[2]['id']}/stageResult": None,
+    }
+
+
+def test_o_mesmo_evento_em_dois_papeis_e_recusado_na_retificacao():
+    base = {**conteudo(declara=False, com_eventos=False), "schedule": LIVRES}
+
+    with pytest.raises(ValueError, match="foi escolhido para dois papéis"):
+        ui.diferencas(
+            base,
+            enviado(
+                base,
+                publica="1",
+                **_linha(CONVOCACAO=LIVRES[0]["id"], PRELIMINAR=LIVRES[0]["id"]),
+            ),
+        )
+
+
+def test_a_linha_oferece_a_etapa_admitida_e_os_eventos_livres_em_ordem_cronologica():
+    """D-016: sem Evento já associado, sem inscrições, sem execução; com "Novo Evento"."""
+    inscricoes = {**LIVRES[3], "isRegistrationPeriod": True}
+    base = {**conteudo(), "schedule": [*quatro(), LIVRES[1], LIVRES[0], inscricoes]}
+
+    opcoes = ui.opcoes_dos_periodos_do_resultado(base)
+
+    assert opcoes["stageId"] == ((ETAPA, "Verificação PPI"),)
+    assert [valor for valor, _ in opcoes["RECURSO/eventId"]] == [
+        LIVRES[0]["id"],
+        LIVRES[1]["id"],
+        "novo",
+    ]
+    assert opcoes["RECURSO/eventId"][0][1].startswith("OUTRO · 10/11/2026 09:00")
 
 
 # ---- o reaproveitamento ---------------------------------------------------------------------
@@ -419,3 +549,22 @@ def test_na_retificacao_o_evento_vinculado_diz_a_etapa_e_nao_se_remove_sozinho()
     vinculado = eventos["/schedule/id=ev-2"]
     assert vinculado["removivel"] is False
     assert vinculado["nome"] == "2 — OUTRO — Heteroidentificação PPI"
+
+
+def test_a_gramatica_da_retificacao_aceita_a_marca_e_continua_derivada():
+    """D-013: a marca se endereça (como o `scheduleEventId` da Etapa) e o contrato não muda."""
+    from processo_seletivo.editais.domain.mutabilidade import CONTRATO, Natureza
+    from processo_seletivo.publicacoes.domain.changes import apply_changes
+
+    base = {**conteudo(declara=False, com_eventos=False), "schedule": LIVRES}
+    alvo = f"/schedule/id={LIVRES[0]['id']}/stageResult"
+    marca = {"stageId": ETAPA, "role": "CONVOCACAO"}
+
+    resultado, _ = apply_changes(
+        base,
+        [{"targetPath": alvo, "operation": "REPLACE", "newValue": marca}],
+        publication_id="retificacao-de-teste",
+    )
+
+    assert resultado["schedule"][0]["stageResult"] == marca
+    assert CONTRATO[("schedule", "stageResult")].natureza is Natureza.DERIVADO
