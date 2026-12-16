@@ -15,6 +15,20 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "centro-do-edital-com-cpf-coincidente-pendente"
+data = 2026-12-16
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: o Edital com CPF repetido em análise mostra o andamento"
+resumo = """
+Quando inscrições com o mesmo CPF esperam a análise da comissão, a página do Edital continua mostrando
+o andamento da seleção. A Etapa diz que aguarda essa análise e leva você à fila onde ela se resolve.
+"""
+documentacao = "cpf-coincidente-gates"
+prs = [617]
+specs = []
+
+[[nota]]
 id = "situacao-de-edital-cancelado-sem-promessa"
 data = 2026-12-16
 categoria = "correcao"
