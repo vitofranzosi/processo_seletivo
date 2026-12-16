@@ -305,7 +305,10 @@ ampliação de domínio, com tabela de associação e consolidação do ato, par
 *Decisão do usuário (P-3).* A composição e a Retificação não podem ter comportamentos
 conceitualmente diferentes. Na Retificação, a linha **Publicações próprias da etapa** escolhe a Etapa
 e, para cada papel, um Evento do Cronograma vigente ou **Novo Evento**, com os mesmos rótulos, as
-mesmas exclusões e a mesma ordem da composição. Adotar emite `REPLACE` da marca no Evento existente;
+mesmas exclusões e a mesma ordem da composição. O Evento já associado aparece com o papel e a
+Etapa no rótulo: escolhê-lo para outro papel da mesma Etapa é a troca que a composição também faz
+numa gravação; escolhê-lo para outra Etapa é recusado, salvo se a dona o solta no mesmo ato. O
+Evento que o próprio ato remove do Edital é recusado na linha. Adotar emite `REPLACE` da marca no Evento existente;
 criar continua emitindo o `ADD` do Evento inteiro, já marcado; desligar, remover a Etapa ou trocar
 o Evento emite `REPLACE` da marca para `null` — o Evento fica, e a conferência diz "deixa de ser
 associado; continua no Cronograma".
@@ -348,7 +351,8 @@ datas provisórias. A mensagem passa a nomear o primeiro par de períodos que a 
 **Um Evento, uma função estrutural.** O seletor de um papel não oferece o período de inscrições, o
 Evento de execução de qualquer Etapa nem o Evento associado a outra Etapa ou a outro papel; o
 Evento cancelado também não, salvo o já escolhido. A gravação confere as três primeiras exclusões
-contra o próprio conteúdo, por qualquer canal, porque cada uma dessas funções é lida por um ato
+contra o próprio conteúdo, por qualquer canal — e a da tela da composição recusa também o cancelado
+que o POST trouxer (revisão de código do PR #611) —, porque cada uma dessas funções é lida por um ato
 diferente — abrir inscrições, distribuir a avaliação, abrir o recurso — e um mesmo Evento com duas
 delas faria um ato ler a data do outro. Os Eventos da regra do CPF coincidente (182) **não** saem
 da lista: a regra é configurada depois, no passo Inscrição, e a escolha dela é de outra feature;
