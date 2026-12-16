@@ -1,0 +1,64 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Comunicados do Edital — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/comunicados.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Comunicados do Edital</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**Os comunicados do Edital** (192, FR-9467, `contracts/telas.md` §2): os rascunhos, de quem os
+escreveu e quando, e os publicados, com a situação. Filha do Edital na trilha, e sem item na barra
+(UX-1200). "Sem efeito" é palavra, nunca só cor; os que valem não levam marca (UX-1205).
+{% endcomment %}
+<h1>Comunicados do Edital</h1>
+<p class="sub">Ficam na página pública do Edital, entre os documentos. Informam; não alteram o Edital.</p>
+
+{% if descartado %}<p class="sucesso" role="status" tabindex="-1" autofocus>Rascunho descartado.</p>{% endif %}
+{% if so_descarte %}<p class="aviso" role="status"><strong>Este Edital foi cancelado.</strong> Os comunicados publicados continuam na página pública; os rascunhos só podem ser descartados.</p>{% endif %}
+
+{% if permissoes.elabora and not indisponivel %}
+<form method="post" action="{% url 'interface:comunicado-novo' edital.id %}" class="acoes-do-comunicado">{% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <button type="submit" class="botao secundario">Novo comunicado</button>
+</form>
+{% endif %}
+
+{% if rascunhos %}
+<section aria-labelledby="rascunhos-titulo">
+  <h2 id="rascunhos-titulo">Rascunhos</h2>
+  <ul class="rascunhos-de-comunicado">
+    {% for rascunho in rascunhos %}
+    <li>
+      <p><strong>{{ rascunho.titulo|default:"(sem título)" }}</strong>{% if rascunho.alvo_id %} <span class="nota">— no lugar do Comunicado nº {{ rascunho.alvo.numero }}</span>{% endif %}</p>
+      <p class="nota">alterado por {{ rascunho.alterado_por }} em {{ rascunho.alterado_em|date:"d/m/Y H:i" }}</p>
+      <p>{% if not so_descarte %}<a href="{% url 'interface:comunicado-rascunho' edital.id rascunho.pk %}">{% if permissoes.elabora %}continuar{% else %}abrir{% endif %}</a>{% endif %}
+        {% if permissoes.elabora %}<form method="post" action="{% url 'interface:comunicado-descartar' edital.id rascunho.pk %}">{% csrf_token %}<input type="hidden" name="chave" value="{{ chave }}-{{ forloop.counter }}"><button type="submit" class="acao">descartar</button></form>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section aria-labelledby="publicados-titulo">
+  <h2 id="publicados-titulo">Publicados</h2>
+  {% if publicados %}
+  <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="publicados-titulo">
+  <table class="comunicados-publicados">
+    <thead><tr><th scope="col">Nº</th><th scope="col">Título</th><th scope="col">Publicado em</th><th scope="col">Autoridade responsável</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+    <tbody>
+      {% for c in publicados %}
+      <tr>
+        <td>{{ c.numero }}</td>
+        <td>{{ c.titulo }}</td>
+        <td>{{ c.publicado_em|date:"d/m/Y" }}</td>
+        <td>{{ c.signatario_cargo }}</td>
+        <td>{% if c.sem_efeito %}<span class="marca-sem-efeito">{{ c.situacao.rotulo }}</span>{% else %}<span aria-label="Publicado">—</span>{% endif %}</td>
+        <td><a href="{% url 'portal:comunicado-documento' edital.id c.numero %}">PDF</a> · <a href="{% url 'interface:comunicado' edital.id c.numero %}">detalhes</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Nenhum comunicado publicado neste Edital. Um comunicado informa os candidatos sobre o que não muda o Edital: aula inaugural, início das aulas, acesso ao ambiente virtual, indisponibilidade de sistema.{% if not permissoes.elabora %} A publicação é feita por quem tem a permissão de publicar comunicados neste Edital, a partir de um rascunho de quem os elabora.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

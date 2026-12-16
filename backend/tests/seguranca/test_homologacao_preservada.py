@@ -190,7 +190,9 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
     )
     # E a 187, o início e as prorrogações da validade do processo seletivo, depois das da 184.
     da_187 = ("divulgacao_iniciodavalidade", "divulgacao_prorrogacaodavalidade")
-    assert TABELAS_APPEND_ONLY[-31:] == (
+    # E a 192, o comunicado do Edital publicado, depois das da 187.
+    da_192 = ("comunicados_comunicado",)
+    assert TABELAS_APPEND_ONLY[-32:] == (
         novas
         + da_107
         + da_115
@@ -203,9 +205,10 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_167
         + da_184
         + da_187
+        + da_192
     )
     # A 190 acrescentou o ato de cancelamento junto das outras tabelas da inscrição, e não no fim:
     # a contagem sobe, e a fatia acima não muda.
     assert "inscricoes_cancelamentodainscricao" in TABELAS_APPEND_ONLY
-    assert len(TABELAS_APPEND_ONLY) == 86
-    assert len(set(TABELAS_APPEND_ONLY)) == 86
+    assert len(TABELAS_APPEND_ONLY) == 87
+    assert len(set(TABELAS_APPEND_ONLY)) == 87

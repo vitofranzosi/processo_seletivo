@@ -1,0 +1,38 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos texto_do_comunicado %}
+{% block titulo %}Comunicado nº {{ comunicado.numero }} — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/comunicados.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> › <span aria-current="page">Comunicado nº {{ comunicado.numero }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**O detalhe de um comunicado publicado** (192, FR-9468, `contracts/telas.md` §6): o ato, a situação, a
+declaração gravada com quem declarou, e as ações do papel. A trilha é o Histórico do Edital filtrado.
+{% endcomment %}
+<h1>Comunicado nº {{ comunicado.numero }} — {{ comunicado.titulo }}</h1>
+{% if comunicado.sem_efeito %}
+<div class="aviso" role="note">
+  <p><strong>Sem efeito</strong> desde {{ comunicado.situacao.publicado_em|date:"d/m/Y" }}, pelo <a href="{% url 'interface:comunicado' edital.id comunicado.situacao.numero %}">Comunicado nº {{ comunicado.situacao.numero }}</a>.</p>
+  <p>Motivo: “{{ comunicado.situacao.motivo }}”</p>
+</div>
+{% endif %}
+{% if comunicado.torna_sem_efeito_numero %}<p>Torna sem efeito o <a href="{% url 'interface:comunicado' edital.id comunicado.torna_sem_efeito_numero %}">Comunicado nº {{ comunicado.torna_sem_efeito_numero }}</a>. Motivo: “{{ ato.motivo_do_sem_efeito }}”</p>{% endif %}
+
+<dl class="dados-da-inscricao">
+  <dt>Publicado em</dt><dd>{{ ato.publicado_em|date:"d/m/Y H:i" }}</dd>
+  <dt>Publicado por</dt><dd>{{ ato.publicado_por }}</dd>
+  <dt>Autoridade responsável</dt><dd>{{ comunicado.autoridade }}</dd>
+  <dt>Documento</dt><dd><a href="{% url 'portal:comunicado-documento' edital.id comunicado.numero %}">PDF</a> · SHA-256 <abbr title="{{ ato.documento_hash }}" tabindex="0">{{ ato.documento_hash|slice:":4" }}…{{ ato.documento_hash|slice:"-3:" }}</abbr></dd>
+  <dt>Declaração registrada</dt><dd>“{{ ato.declaracao }}” — {{ ato.publicado_por }}, {{ ato.publicado_em|date:"d/m/Y H:i" }}</dd>
+  <dt>Página pública</dt><dd><a href="{% url 'portal:comunicado' edital.id comunicado.numero %}">ver</a></dd>
+  {% if comunicado.processo_encerrado %}<dt>Processo</dt><dd>Publicado com o Processo encerrado</dd>{% endif %}
+</dl>
+
+<section aria-labelledby="texto-titulo">
+  <h2 id="texto-titulo">Texto publicado</h2>
+  <div class="folha-da-previa">{{ conteudo.blocos|blocos_do_comunicado }}<p class="nota">{{ conteudo.caraterInformativo }}</p></div>
+</section>
+
+{% if pode_tornar_sem_efeito %}
+<p class="acoes-do-comunicado"><a class="botao secundario" href="{% url 'interface:comunicado-sem-efeito' edital.id comunicado.numero %}">Tornar sem efeito</a></p>
+{% endif %}
+{% if pode_ver_historico %}<p><a href="{% url 'interface:auditoria' edital.id %}">Histórico do Edital</a>, onde este ato aparece como “Publicação de comunicado”.</p>{% endif %}
+{% endblock %}

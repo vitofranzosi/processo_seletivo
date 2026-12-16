@@ -38,6 +38,7 @@ Monólito modular em Python 3.13 / Django 5.2 LTS / DRF, sobre PostgreSQL. Cada 
 | `publicacoes` | Publicação, Retificação, versões consolidadas, documento publicado e consulta pública |
 | `identidade` | Identidade do candidato, acesso sem senha por código enviado ao e-mail e reconciliação com a participação anterior |
 | `inscricoes` | Inscrição, período de inscrições, documentos enviados e fatos declarados pelo candidato |
+| `comunicados` | Os comunicados do Edital (`192`): o rascunho, a publicação informativa append-only com documento PDF/A, o sem efeito derivado e a página pública. Sem efeito nenhum no certame: nenhum app do domínio o importa (`tests/test_dependencia_do_comunicado.py`), e a chave `COMUNICADOS_DO_EDITAL` vem desligada em produção |
 | `coincidencias` | Detecção de CPF coincidente, solicitação e guarda de evidências, manifestação, decisão colegiada e gate institucional antes das etapas que concedem vantagem |
 | `comissoes` | Comissão do Processo e alocação dos membros às Etapas |
 | `avaliacoes` | Distribuição das atribuições, Mesa de avaliação, impedimento e conclusão |

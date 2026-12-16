@@ -553,7 +553,8 @@ documentos, que é a ordem das perguntas de quem decide.
   Anexo, o botão do Edital lá em cima já é a lista inteira, e uma seção chamada "documentos" com uma
   linha só ensinaria que há história onde não há (FR-133).
   {% endcomment %}
-  {% if houve_retificacao or anexos or prorrogacoes_da_validade %}
+  {% comment %} A seção aparece também com um único ato normativo, se houver comunicado (192, FR-9470): a emenda à FR-133 da 024, cujo critério continua valendo sem comunicado. {% endcomment %}
+  {% if houve_retificacao or anexos or prorrogacoes_da_validade or comunicados %}
   <section class="documentos-da-selecao" aria-labelledby="documentos-titulo">
     <h2 id="documentos-titulo">Edital e documentos</h2>
     {% include "portal/_documentos_do_edital.html" %}

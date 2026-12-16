@@ -808,6 +808,12 @@ def selecao(request, edital_id, *, assistente=True):
     )
     contexto["linha_da_validade"] = validade.frase_publica(leitura_da_validade)
     contexto["prorrogacoes_da_validade"] = list(reversed(leitura_da_validade.prorrogacoes))
+    # Os comunicados do Edital (192, FR-9470): na lista única "Edital e documentos", do mais novo
+    # ao mais antigo, pelo seletor público único — uma consulta, constante no número deles. Os sem
+    # efeito ficam no mesmo lugar, marcados (FR-9447).
+    from processo_seletivo.comunicados.application import leitura as leitura_dos_comunicados
+
+    contexto["comunicados"] = leitura_dos_comunicados.publicos_do_edital(versao.edital_id)
     # **A volta, com a consulta preservada** (024, FR-144). Só os cinco parâmetros declarados
     # atravessam: repassar texto arbitrário de volta para dentro de um endereço é como se abre
     # redirecionamento, e aqui o critério é ainda mais estreito que o de `_destino_seguro` — o que
@@ -5182,6 +5188,52 @@ def _linhas_do_requerimento(requerimento):
         }
         for titulo, campos in rotulos_do_requerimento.GRUPOS
     ]
+
+
+@require_http_methods(["GET"])
+def comunicado(request, edital_id, numero):
+    """A página pública de um comunicado do Edital (192, FR-9471, D-007, `contracts/telas.md` §9).
+
+    **A página é composta do conteúdo público gravado no ato**, e não do rascunho: ela e o PDF dizem
+    a mesma coisa. Continua depois do encerramento e do cancelamento (FR-9479), como a página da
+    seleção. Não mostra quem publicou, só a autoridade responsável (FR-9465).
+    """
+    from processo_seletivo.comunicados.application import leitura as leitura_dos_comunicados
+
+    try:
+        versao = selectors.selecao_publica(edital_id=edital_id)
+    except DomainError as exc:
+        raise Http404 from exc
+    achado = leitura_dos_comunicados.publico(edital_id, numero)
+    if versao is None or achado is None:
+        raise Http404
+    linha, conteudo = achado
+    return render(
+        request,
+        "portal/comunicado.html",
+        {
+            "versao": versao,
+            "edital": versao.edital,
+            "titulo_da_selecao": (versao.content or {}).get("title") or str(versao.edital),
+            "comunicado": linha,
+            "conteudo": conteudo,
+        },
+    )
+
+
+@require_http_methods(["GET"])
+def comunicado_em_pdf(request, edital_id, numero):
+    """Os bytes gravados no comunicado, e nada recomposto (192, FR-9471, SC-3204)."""
+    from processo_seletivo.comunicados.application import leitura as leitura_dos_comunicados
+
+    achado = leitura_dos_comunicados.documento_publico(edital_id, numero)
+    if achado is None:
+        raise Http404
+    documento, resumo, numero = achado
+    resposta = HttpResponse(documento, content_type="application/pdf")
+    resposta["ETag"] = f'"{resumo}"'
+    resposta["Content-Disposition"] = f'attachment; filename="Comunicado-{numero}.pdf"'
+    return resposta
 
 
 @require_http_methods(["GET"])
