@@ -81,6 +81,31 @@ def test_a_etapa_governada_sem_corte_e_depois():
     assert providencias == []
 
 
+def test_com_caso_de_cpf_pendente_a_etapa_aguarda_com_o_caminho_da_fila():
+    """182: a recusa da porta da participação vira espera, com o link a quem alcança a fila."""
+    resumo, providencias = etapa(
+        coincidencia_pendente=True, url_da_fila="/fila", minhas=2, url_da_mesa="/mesa"
+    )
+    assert resumo.situacao == a.AGUARDA
+    assert resumo.responsavel == ""
+    assert resumo.url == "/fila"
+    assert resumo.razao == a.RAZAO_DA_COINCIDENCIA_PENDENTE
+    assert [c.natureza for c in providencias] == [a.ETAPA, a.AVALIAR]
+
+
+def test_a_governada_sem_corte_diz_o_corte_e_nao_o_caso_de_cpf():
+    """A causa certa: sem corte ela não andaria nem sem os casos."""
+    resumo, providencias = etapa(governada=True, com_faixa=False, coincidencia_pendente=True)
+    assert resumo.situacao == a.DEPOIS
+    assert providencias == []
+
+
+def test_o_ato_anterior_sem_sucessor_impede_a_etapa_com_a_frase_do_dominio():
+    resumo, _ = etapa(participacao_impedida="Emita a correção sucessora (avaliacao).")
+    assert resumo.situacao == a.IMPEDIDO
+    assert resumo.razao == "Emita a correção sucessora (avaliacao)"
+
+
 def test_o_corte_obsoleto_que_governa_impede_a_etapa():
     resumo, _ = etapa(bloqueio=("corte-obsoleto", "a faixa está para trás"))
     assert resumo.situacao == a.IMPEDIDO

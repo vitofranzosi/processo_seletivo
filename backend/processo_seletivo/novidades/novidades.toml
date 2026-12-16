@@ -15,6 +15,58 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "eventos-da-publicacao-do-resultado-escolhidos"
+data = 2026-12-16
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Escolha os Eventos da publicação do resultado da verificação"
+resumo = """
+Ao dar publicação própria a uma Etapa, você escolhe, para cada fase, um Evento que já está no
+Cronograma, ou cria um ali mesmo. O sistema deixa de acrescentar Eventos repetidos, e trocar ou desligar
+a publicação não apaga nenhum.
+"""
+exemplo = """
+No Edital 35/2026, o cronograma já tem a convocação, a preliminar, o recurso e a definitiva da
+entrevista PPI. Você escolhe esses quatro no cartão da Etapa, e o cronograma continua com 7 Eventos,
+em vez de passar a 11.
+"""
+documentacao = "resultado-proprio-declarar"
+prs = [611]
+specs = ["185"]
+
+[[nota]]
+id = "cronograma-de-edital-cancelado"
+data = 2026-12-16
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: Edital cancelado não marca mais datas em andamento"
+resumo = """
+No Edital cancelado ou encerrado, o cronograma da página pública e do acompanhamento deixa de marcar o
+que estaria em curso e diz o que aconteceu com o Edital. As datas publicadas continuam à vista.
+"""
+documentacao = "estados-evento"
+prs = [612]
+specs = []
+
+[[nota]]
+id = "pendencia-de-identificacao-explicada"
+data = 2026-12-16
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O candidato entende por que tem de enviar o documento"
+resumo = """
+A tela do candidato agora diz por que pede o documento e leva direto a ela ao abrir Minhas inscrições,
+com a opção de cancelar a inscrição que ele não quer. A data de nascimento também ganhou máscara e calendário.
+"""
+exemplo = """
+Marina se inscreveu duas vezes por engano. Ao entrar, vê "Confirme sua identidade", lê que o CPF dela
+aparece em mais de uma inscrição, e cancela a do Perfil errado em vez de enviar o documento.
+"""
+documentacao = "ajustes-na-area-do-candidato"
+prs = [610]
+specs = ["191"]
+
+[[nota]]
 id = "cancelar-a-propria-inscricao"
 data = 2026-12-15
 categoria = "novidade"

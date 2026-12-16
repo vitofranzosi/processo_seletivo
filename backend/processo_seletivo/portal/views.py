@@ -2444,6 +2444,9 @@ def acompanhamento(request, inscricao_id):
                     resultados_visiveis=resultados_das_etapas,
                     agora=agora,
                 ),
+                # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
+                # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
+                desfecho_do_edital=desfecho_do_edital,
             ),
             # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
             # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta

@@ -274,4 +274,48 @@ A spec 192 foi mergeada em 16/12/2026 pelo #613 (`main` em `572f3538`). O PR tro
 - **Não feito nesta atualização:**
   - a Maturidade não foi recontada, porque a 192 não acrescenta migration, tabela, gatilho nem rota;
   - nenhuma nota nas Novidades do GPS: pela FR-9478, a nota entra com a liberação em produção, e não com a especificação.
-- **Fora desta atualização, e ainda não descritos na página:** a 191 (#610), a revisão da 185 (#611) e a correção do Cronograma de Edital cancelado (#612), mergeadas no mesmo dia.
+- **Fora desta atualização:** a 191 (#610), a revisão da 185 (#611) e a correção do Cronograma de Edital cancelado (#612), mergeadas no mesmo dia. Foram descritas nas atualizações seguintes, registradas abaixo.
+
+# Atualização de 16/12/2026 da Visão do Sistema: os ajustes na Área do Candidato (191) e o Cronograma do Edital cancelado ou encerrado (#612)
+
+A spec 191 foi mergeada pelo #610 e a correção do Cronograma pelo #612, ambos em 16/12/2026 (`main` em `572f3538`, depois do #611 e do #613).
+
+## O que mudou na documentação
+
+- **Subseção nova, *A pendência de identificação diz por quê, e a data de nascimento tem máscara e calendário*** (`#ajustes-na-area-do-candidato`), na jornada do candidato, depois do cancelamento da inscrição: a tela da pendência com o motivo, o que ela não diz, o destaque só do que pede ação, o selo *Confirme sua identidade*, o desvio uma vez por acesso, o link do comprovante, o cancelamento da 190 como saída, a máscara e o calendário da data, o fora do escopo e o que não foi validado com pessoas (SC-3171).
+- **Cronograma interrompido pelo desfecho do Edital** (#612): um parágrafo novo em *Fase do Evento do Cronograma* (`#estados-evento`), a linha *Cronograma* e a de *Agora e próximo* da página pública, e uma linha de *Lacuna* no catálogo para a *Sua situação* do acompanhamento de Edital cancelado, que o #612 deixou de fora.
+- **Frases que estavam desatualizadas e foram corrigidas:** o campo de data de nascimento descrito só como texto (agora aponta para a máscara e o calendário); a *Ação de identificação* do CPF coincidente (agora *Confirme sua identidade*, com a nota de que antes era outro rótulo); e a afirmação de que a Área do Candidato era neutra sobre a existência de outra inscrição, que a 191 emenda parcialmente, por decisão do usuário.
+- **A Maturidade foi recontada** sobre `572f3538`: 192 pastas, 719 arquivos Python com 205,9 mil linhas, 326 templates e 1 470 arquivos de teste Python (eram 190 pastas, 205,2 mil linhas, 323 templates e 1 465 arquivos de teste). Migrations, tabelas append-only, gatilhos e rotas não mudaram, porque a 191 e o #612 não acrescentam migration, tabela nem rota.
+- **As Novidades do GPS** ganharam duas notas (#610 e #612) e a frase da página passou de 127 para 129 notas.
+
+## Como foi conferido
+
+- Leitura da `spec.md` da 191, da descrição do #612 e do código da `main` em `572f3538`: os rótulos e as frases vêm dos *templates* (`identificacao.html`, `inscricoes.html`, `comprovante.html`, `meus_dados.html`, `_cronograma_do_desfecho.html`), de `portal/static/portal/data.js` e de `coincidencias/application/evidencias.py`.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas. Os guardiões `tests/interface/test_documentacao_do_sistema.py`, `tests/test_readme_acompanha_o_codigo.py`, `tests/test_citacoes_de_requisito.py`, `tests/novidades` e `tests/interface/test_novidades.py` passam (466).
+
+## Limites registrados
+
+- **Não descrito aqui:** o #611, que passou a deixar quem elabora escolher o Evento de cada papel da publicação própria da 185. Ele contraria a frase da página de que os Eventos vinculados são criados pelo GPS e de que nenhum canal vincula à Etapa um Evento escolhido à mão; o texto permanece como estava até a revisão própria. A 192, mergeada só como especificação (#613), também não está descrita. Os dois entram na recontagem.
+- **Não feito:** nenhuma tela foi percorrida e a suíte inteira não rodou. A SC-3171 da 191, de validação com pessoas, e o percurso do calendário no celular seguem pendentes.
+
+# Atualização de 16/12/2026 (continuação) da Visão do Sistema: a escolha do Evento da publicação própria da 185 (#611)
+
+O #611, mergeado em 16/12/2026 (`af700a2b`, antes do #610), revisou a spec 185: quem elabora passou a escolher o Evento de cada papel da publicação própria, em vez de o GPS criar sempre quatro. A atualização anterior do mesmo dia o deixara de fora e registrara a contradição; esta a resolve.
+
+## O que mudou na documentação
+
+- **Seção *O resultado próprio da Etapa de verificação*** (`#resultado-da-etapa`): reescrita a subseção *Declarar no Edital* (`#resultado-proprio-declarar`) — o rótulo do cartão (*Publicações próprias da etapa*), o seletor de Evento por papel com *Novo Evento neste Cronograma*, as opções que ficam de fora, a posição do Evento criado, o grupo *Recursos administrativos* com a orientação permanente, a recusa da remoção isolada, o desvincular que nunca exclui, o rascunho que grava incompleto e a publicação que não, e o rascunho existente que não muda sozinho. Um aviso conta por que a escolha mudou de mãos.
+- **A Retificação** (`#resultado-proprio-retificacao`): as mesmas escolhas, pelo mesmo parcial; adotar troca a marca, criar acrescenta no fim, trocar ou desligar desvincula, e a guarda passa a comparar também o mapa de papéis.
+- **Decisões** (`#resultado-proprio-decisoes`): um aviso novo com a D-009 a D-016 e três itens novos em *O que ficou pendente* (importação da 183, Eventos da 182 e Evento criado no fim da Retificação).
+- **Frases que estavam desatualizadas e foram corrigidas:** a linha da tabela de configurações (*Publicar resultado próprio desta etapa* virou *Publicações próprias da etapa*, e o GPS não cria mais os Eventos), o glossário, a evidência (D-001 a D-016, T001 a T047) e a frase da Maturidade que dizia que o #611 não estava descrito. O rótulo *Publicar resultado próprio desta etapa* continua na tela de revisão da Retificação (`publicacoes/domain/alteracoes.py`).
+- **As Novidades do GPS** ganharam uma nota (#611), e a frase da página passou de 129 para 130 notas.
+
+## Como foi conferido
+
+- Leitura da descrição do #611, da `spec.md` (FR-8711 a FR-8721, SC-3029 a SC-3031), do contrato da jornada e dos *templates* e mensagens do código na `main` em `572f3538`.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; e os guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou. As medidas de altura do bloco (661 px antes, 358 px depois, a 1280 px) e as jornadas no navegador (adotar, criar, regularizar o rascunho duplicado, Retificação mista) são da descrição do #611, e não foram refeitas.
+- **A 192**, mergeada só como especificação (#613), segue sem descrição.
