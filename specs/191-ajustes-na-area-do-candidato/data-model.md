@@ -13,8 +13,8 @@ identidade, e ordenada por `pendencias_de_identificacao`.
 |---|---|
 | `inscricao_id` | a inscrição própria mais recente do caso (âncora da `182`) |
 | `prazo` | fim da solicitação de evidência, ou nenhum |
-| `pode_enviar` | solicitação existe, sem documento recebido, prazo não vencido, caso não dissolvido |
-| `recebeu` | há documento recebido, ou não há solicitação |
+| `pode_enviar` | `pede_documento`: solicitação existe, sem documento recebido nem reaproveitável, prazo não vencido, caso não dissolvido |
+| `recebeu` | há documento recebido ou reaproveitável, ou não há solicitação |
 | `rotulo` | "Confirme sua identidade", "Documento recebido" ou "Identificação: prazo encerrado" |
 
 Ordem (FR-9322): prazo crescente, sem prazo por último; no empate, `submitted_at` decrescente.
@@ -36,4 +36,4 @@ Calculados na data de Brasília pela regra de `ler_data_de_nascimento`:
 
 | Chave | Valor | Grava | Remove |
 |---|---|---|---|
-| `portal_identificacao_mostrada` | `True` | redirecionamento de "Minhas inscrições"; GET da tela da pendência; `?todas=1` | `abrir_sessao`, `encerrar` |
+| `portal_identificacao_mostrada` | `True` | redirecionamento de "Minhas inscrições"; GET da tela de uma pendência; `?todas=1` | `abrir_sessao`, `encerrar` |

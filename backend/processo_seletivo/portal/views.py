@@ -2292,16 +2292,19 @@ def _conferencia(request, registro, versao):
     )
 
 
-def _oferta_de_cancelamento(registro, versao):
+def _oferta_de_cancelamento(registro, versao=None):
     """O que a conferência diz sobre cancelar: o link, ou até quando era possível (190, FR-9228).
 
     É cortesia, e não fronteira: o comando confere de novo, sob trava. Depois de um ato que fecha o
     universo (FR-9202) a tela não oferece nada nem explica nada — o prazo talvez ainda corra, por
-    uma Retificação, e "o prazo terminou" seria falso.
+    uma Retificação, e "o prazo terminou" seria falso. Sem `versao`, a pergunta lê a vigente, como
+    o comando (191).
     """
     from processo_seletivo.inscricoes.application import cancelamento
 
-    admitida = cancelamento.admissao(registro, agora=timezone.now(), conteudo=versao.content)
+    admitida = cancelamento.admissao(
+        registro, agora=timezone.now(), conteudo=versao.content if versao else None
+    )
     if admitida.admitido:
         return {"pode": True, "fim": admitida.fim}
     if admitida.motivo == cancelamento.FORA_DO_PRAZO:
@@ -2876,18 +2879,25 @@ def identificacao_da_inscricao(request, inscricao_id):
             return redirect(reverse("portal:identificacao", args=[inscricao_id]))
     elif request.method == "POST":
         erro = "Confira o tipo e escolha um arquivo em PDF."
-    # A pessoa viu a pendência neste acesso, por qualquer caminho (191, D-002): sem a marca, quem
-    # chegasse pela ação do cartão seria levado de volta a esta tela ao abrir a lista.
-    request.session[identidade_do_candidato.CHAVE_IDENTIFICACAO_MOSTRADA] = True
     agora = timezone.now()
     pode_enviar = (
         contexto.solicitacao is not None
         and not contexto.dissolvido
         and (contexto.prazo is None or agora <= contexto.prazo)
     )
-    # **Pede ação** só o que pede ação (191, FR-9310, FR-9311): o documento reaproveitado, o já
-    # recebido, o prazo vencido e o caso dissolvido são situação, e não pendência.
-    pendente = pode_enviar and not contexto.evidencias and not contexto.documentos_reaproveitados
+    # **Pede ação** só o que pede ação (191, FR-9310, FR-9311), pela mesma pergunta da lista: o
+    # documento reaproveitado, o já recebido, o prazo vencido e o caso dissolvido são situação.
+    pendente = not contexto.dissolvido and servico.pede_documento(
+        solicitacao=contexto.solicitacao,
+        recebeu=bool(contexto.evidencias or contexto.documentos_reaproveitados),
+        prazo=contexto.prazo,
+        agora=agora,
+    )
+    if pendente:
+        # A pessoa viu uma pendência neste acesso (191, D-002): sem a marca, quem chegasse pela
+        # ação do cartão seria levado de volta a esta tela ao abrir a lista. Só a pendência conta:
+        # ver um caso já resolvido não pode consumir o desvio para outro que pende (FR-9323).
+        request.session[identidade_do_candidato.CHAVE_IDENTIFICACAO_MOSTRADA] = True
     return render(
         request,
         "portal/identificacao.html",
@@ -2897,20 +2907,29 @@ def identificacao_da_inscricao(request, inscricao_id):
             "erro": erro,
             "pode_enviar": pode_enviar,
             "pendente": pendente,
-            # A urgência do prazo é a da vitrine (menos de três dias), e não um limiar novo.
-            "dias_restantes": _dias_ate(contexto.prazo, agora)
+            # Onde o formulário aparece, a recusa aparece junto dele; onde não aparece — o prazo
+            # que venceu entre abrir a tela e enviar —, ela não pode sumir com ele.
+            "formulario_visivel": pendente or (pode_enviar and bool(contexto.evidencias)),
+            # O limiar de urgência é o da vitrine (menos de três dias), mas contado em dias do
+            # calendário: "Último dia." ao lado de uma data de amanhã se contradiria.
+            "dias_restantes": _dias_de_calendario_ate(contexto.prazo, agora)
             if pendente and contexto.prazo
             else None,
-            # O cancelamento como saída, só enquanto a 190 o admite (FR-9330, FR-9332). O caso
-            # dissolvido não pede nada, e oferecer o cancelamento ali seria sugerir que pede.
-            "cancelamento": (
-                _oferta_de_cancelamento(contexto.inscricao, contexto.inscricao.versao_aceita)
-                if pendente
-                else None
-            ),
+            # O cancelamento como saída, só enquanto a 190 o admite (FR-9330, FR-9332), lido na
+            # versão vigente, como o comando a lê: a aceita no envio não vê a Retificação.
+            "cancelamento": _oferta_de_cancelamento(contexto.inscricao) if pendente else None,
             **_mensagens(request),
         },
     )
+
+
+def _dias_de_calendario_ate(quando, agora):
+    """Quantos dias do calendário, na hora de Brasília, separam hoje do dia do prazo.
+
+    `_dias_ate` conta períodos de 24 horas: um prazo amanhã às 17h, visto hoje às 18h, daria 0 e
+    "Último dia." (revisão do PR #610).
+    """
+    return max((timezone.localdate(quando) - timezone.localdate(agora)).days, 0)
 
 
 @require_http_methods(["GET"])

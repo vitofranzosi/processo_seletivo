@@ -6,7 +6,7 @@ mesmo Edital. Os testes medem o que Maria lê e por onde é levada; a regra do c
 
 import json
 from copy import deepcopy
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -146,8 +146,12 @@ def test_prazo_vencido_e_situacao_neutra(client, caso_de_cpf_da_maria):
 
 
 def test_prazo_proximo_leva_a_marca_de_urgencia(client, caso_de_cpf_da_maria):
-    """FR-9312: a urgência é a da vitrine, menos de três dias."""
-    _prazo(caso_de_cpf_da_maria, timezone.now() + timedelta(days=1, hours=2))
+    """FR-9312: a urgência é a da vitrine, menos de três dias, contados no calendário."""
+    amanha = timezone.localdate() + timedelta(days=1)
+    _prazo(
+        caso_de_cpf_da_maria,
+        timezone.make_aware(datetime.combine(amanha, time(23, 0))),
+    )
     identificar(client, MARIA)
 
     corpo = client.get(_identificacao(caso_de_cpf_da_maria)).content.decode()
@@ -429,3 +433,88 @@ def test_depois_do_cancelamento_a_pendencia_some(client, caso_de_cpf_da_maria):
 
     assert resposta.status_code == 200
     assert "pendencias-de-identificacao" not in resposta.content.decode()
+
+
+# ---------------------------------------------------------------------------
+# Revisão do PR #610
+# ---------------------------------------------------------------------------
+
+
+def test_documento_reaproveitado_nao_e_pendencia_na_lista_nem_na_tela(
+    client, caso_de_cpf_da_maria, monkeypatch
+):
+    """D-001: a lista e a tela fazem a mesma pergunta. A lista ignorava o reaproveitado e levava a
+    uma tela que dizia "Documento já recebido", sem formulário."""
+    monkeypatch.setattr(
+        "processo_seletivo.coincidencias.application.evidencias.documentos_reaproveitaveis",
+        lambda **_: [object()],
+    )
+    identificar(client, MARIA)
+
+    lista = _lista(client)
+    tela = client.get(_identificacao(caso_de_cpf_da_maria)).content.decode()
+
+    assert lista.status_code == 200
+    assert "pendencias-de-identificacao" not in lista.content.decode()
+    assert "Documento recebido" in lista.content.decode()
+    assert "Documento já recebido" in tela
+    assert 'class="acao-da-pessoa"' not in tela
+
+
+def test_ver_um_caso_sem_pendencia_nao_consome_o_desvio(client, caso_de_cpf_da_maria):
+    """FR-9323: só a pendência vista conta; o caso já resolvido não apaga o desvio para outro."""
+    _prazo(caso_de_cpf_da_maria, timezone.now() - timedelta(days=1))
+    identificar(client, MARIA)
+
+    client.get(_identificacao(caso_de_cpf_da_maria))
+
+    assert CHAVE_IDENTIFICACAO_MOSTRADA not in client.session
+
+
+def test_a_oferta_de_cancelamento_le_a_versao_vigente(client, caso_de_cpf_da_maria, monkeypatch):
+    """FR-9330: a pergunta é a do comando, sobre a versão vigente, e não a aceita no envio — que
+    não vê a Retificação que estendeu ou encurtou o período."""
+    from processo_seletivo.inscricoes.application import cancelamento
+
+    original = cancelamento.admissao
+    lidas = []
+
+    def espiar(inscricao, *, agora, conteudo=None):
+        lidas.append(conteudo)
+        return original(inscricao, agora=agora, conteudo=conteudo)
+
+    monkeypatch.setattr(cancelamento, "admissao", espiar)
+    identificar(client, MARIA)
+
+    client.get(_identificacao(caso_de_cpf_da_maria))
+
+    assert lidas == [None]
+
+
+def test_envio_depois_do_prazo_diz_a_recusa(client, caso_de_cpf_da_maria):
+    """A recusa não some com o formulário: o prazo venceu entre abrir a tela e enviar."""
+    _prazo(caso_de_cpf_da_maria, timezone.now() - timedelta(minutes=1))
+    identificar(client, MARIA)
+
+    corpo = _enviar_documento(client, caso_de_cpf_da_maria).content.decode()
+
+    assert "O prazo para enviar este documento terminou" in corpo
+    assert not EvidenciaDeIdentificacao.objects.exists()
+
+
+@pytest.mark.parametrize(
+    ("agora", "prazo", "dias"),
+    [
+        # 23 horas antes, mas no dia seguinte: falta 1 dia, e não "Último dia."
+        ((2026, 12, 16, 18), (2026, 12, 17, 17), 1),
+        ((2026, 12, 16, 8), (2026, 12, 16, 23), 0),
+        ((2026, 12, 16, 23), (2026, 12, 19, 1), 3),
+    ],
+)
+def test_os_dias_do_prazo_sao_do_calendario(agora, prazo, dias):
+    from processo_seletivo.portal.views import _dias_de_calendario_ate
+
+    def instante(ano, mes, dia, hora):
+        return timezone.make_aware(datetime(ano, mes, dia, hora))
+
+    assert _dias_de_calendario_ate(instante(*prazo), instante(*agora)) == dias

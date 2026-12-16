@@ -7,7 +7,9 @@ decisões abaixo são de desenho, tomadas no plano.
 
 **Decisão**: pendência de identificação é a ação de `acoes_por_inscricao`
 (`coincidencias/application/evidencias.py`) com `pode_enviar` verdadeiro: há solicitação, não há
-documento recebido, o prazo não venceu e o caso não está dissolvido. Uma função nova,
+documento recebido nem documento reaproveitável (FR-8421 da `182`), o prazo não venceu e o caso não
+está dissolvido. A pergunta mora em `pede_documento`, que a lista e a tela da pendência chamam: na
+primeira versão, a tela descontava o reaproveitado e a lista não (revisão do PR #610). Uma função nova,
 `pendencias_de_identificacao`, ordena essas ações pela FR-9322 (prazo mais próximo; sem prazo, depois
 das que têm; no empate, a inscrição mais recente).
 
@@ -21,8 +23,9 @@ vigente e o caso dissolvido da `190`, que `acoes_por_inscricao` já trata.
 ## D-002 O "uma vez por acesso" é uma marca na sessão, zerada ao entrar e ao sair
 
 **Decisão**: a chave de sessão `portal_identificacao_mostrada` é gravada quando "Minhas inscrições"
-redireciona, quando a pessoa abre a tela da pendência por qualquer caminho e quando escolhe "Ver todas
-as minhas inscrições" (`?todas=1`). `abrir_sessao` e `encerrar` (`portal/identidade.py`) a removem.
+redireciona, quando a pessoa abre a tela de uma pendência por qualquer caminho e quando escolhe "Ver
+todas as minhas inscrições" (`?todas=1`). Abrir a tela de um caso sem pendência não grava: ver um caso
+já resolvido não pode apagar o desvio para outro que pende (revisão do PR #610). `abrir_sessao` e `encerrar` (`portal/identidade.py`) a removem.
 
 **Por quê**: `abrir_sessao` usa `cycle_key`, que preserva o conteúdo da sessão. Sem a remoção ali,
 quem saísse por expiração e entrasse de novo herdaria a marca do acesso anterior, e a US2-3 falharia.
@@ -69,8 +72,9 @@ documento reaproveitado, que não pedem nada, e é justamente essa mistura que a
 
 ## D-006 O cancelamento é um link para a tela de consequências da 190, com a mesma admissão
 
-**Decisão**: a view da pendência chama `_oferta_de_cancelamento` (a mesma do comprovante, sobre
-`cancelamento.admissao`) e, quando `pode`, mostra a seção "Se você não quer esta inscrição" com o
+**Decisão**: a view da pendência chama `_oferta_de_cancelamento` (a mesma da conferência, sobre
+`cancelamento.admissao`), sem versão: a admissão lê a vigente, como o comando. A versão aceita no
+envio não vê a Retificação que muda o período (revisão do PR #610) e, quando `pode`, mostra a seção "Se você não quer esta inscrição" com o
 link `portal:cancelar-inscricao`, na classe `acao-de-cancelar` da `190`. Quando não pode, a seção
 não existe (FR-9332).
 

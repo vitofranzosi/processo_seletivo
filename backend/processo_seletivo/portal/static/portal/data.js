@@ -56,30 +56,42 @@
     return null;
   }
 
-  /* Três partes: dia e mês com até dois dígitos, ano com até quatro. O terceiro dígito seguido abre
-     a parte seguinte — mas só no fim do que já foi digitado: no meio, a parte seguinte já existe, e
-     abrir outra empurraria o mês para o ano. A barra fecha a parte corrente; vazia, só quando há
-     dígito depois dela: é o mês apagado no meio de `07//1998`, que a pessoa vai redigitar, e não a
-     barra repetida no fim. */
+  var MAXIMOS = [2, 2, 4];
+
+  /* Os dígitos distribuídos a partir da parte `fixas.length`: dia, mês e ano, nessa ordem. */
+  function distribuir(fixas, digitos) {
+    var partes = fixas.slice();
+    while (digitos.length && partes.length < 3) {
+      var tamanho = MAXIMOS[partes.length];
+      partes.push(digitos.slice(0, tamanho));
+      digitos = digitos.slice(tamanho);
+    }
+    return partes.join("/");
+  }
+
+  /* Três partes, separadas pelo que a pessoa digitou: dia e mês com até dois dígitos, ano com até
+     quatro. As partes que cabem ficam como estão — é o que aceita `7/3/1998` e o mês apagado no meio
+     de `07//1998`, que a pessoa vai redigitar. A primeira que passa do tamanho redistribui os
+     dígitos dela e das seguintes: é o terceiro dígito seguido, que abre o mês, e é a barra apagada
+     de `0703/1998`, que volta. Descartar o excedente perdia o mês (revisão do PR #610). */
   function mascarar(valor) {
-    var partes = [""];
-    for (var i = 0; i < valor.length; i += 1) {
-      var letra = valor.charAt(i);
-      var resto = valor.slice(i + 1);
-      var atual = partes.length - 1;
-      if (/\d/.test(letra)) {
-        if (partes[atual].length < (atual < 2 ? 2 : 4)) {
-          partes[atual] += letra;
-        } else if (atual < 2 && !/[\/.\-]/.test(resto)) {
-          partes.push(letra);
-        }
-      } else if (
-        /[\/.\-]/.test(letra) &&
-        partes.length < 3 &&
-        (partes[atual].length > 0 || /\d/.test(resto))
-      ) {
-        partes.push("");
+    var partes = valor.split(/[\/.\-]/).map(function (parte) {
+      return parte.replace(/\D/g, "");
+    });
+    for (var i = 0; i < partes.length; i += 1) {
+      if (i > 2 ? partes[i].length > 0 : partes[i].length > MAXIMOS[i]) {
+        var desde = Math.min(i, 2);
+        return distribuir(partes.slice(0, desde), partes.slice(desde).join(""));
       }
+    }
+    if (partes[0] === "") {
+      // A barra digitada antes de qualquer número não abre parte nenhuma.
+      return distribuir([], partes.join(""));
+    }
+    partes = partes.slice(0, 3);
+    // Uma barra no fim é a que a pessoa acabou de digitar; duas são uma a mais.
+    while (partes.length > 1 && partes[partes.length - 1] === "" && partes[partes.length - 2] === "") {
+      partes.pop();
     }
     return partes.join("/");
   }

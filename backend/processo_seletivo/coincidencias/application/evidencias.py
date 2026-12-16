@@ -310,7 +310,19 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
         solicitacao = solicitacoes.get(caso.id)
         prazo = prazo_da_solicitacao(solicitacao)
         recebeu = solicitacao is None or bool(list(solicitacao.evidencias.all()))
-        pode_enviar = bool(solicitacao and not recebeu and (prazo is None or agora <= prazo))
+        # O documento já exigido pelo Edital conta como recebido (FR-8421), como na tela. A
+        # consulta só corre para quem ainda não enviou nada: é o único caso em que ela decide.
+        if not recebeu:
+            recebeu = bool(
+                documentos_reaproveitaveis(
+                    edital_id=caso.edital_id,
+                    cpf_normalizado=caso.cpf_normalizado,
+                    identity_subject=identity_subject,
+                )
+            )
+        pode_enviar = pede_documento(
+            solicitacao=solicitacao, recebeu=recebeu, prazo=prazo, agora=agora
+        )
         acoes[ancora.id] = {
             "prazo": prazo,
             "pode_enviar": pode_enviar,
@@ -318,6 +330,17 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
             "rotulo": _rotulo(recebeu=recebeu, pode_enviar=pode_enviar),
         }
     return acoes
+
+
+def pede_documento(*, solicitacao, recebeu, prazo, agora):
+    """A pendência de identificação, num lugar só (191, D-001).
+
+    A lista, o redirecionamento e a tela perguntam aqui. Antes da revisão do PR #610 a tela
+    descontava o documento reaproveitado e a lista não: o redirecionamento levava a uma tela que
+    dizia "Documento já recebido". `recebeu` inclui o documento reaproveitado; o caso dissolvido
+    fica de fora antes de chegar aqui, porque nos dois lugares ele já não tem ação.
+    """
+    return bool(solicitacao and not recebeu and (prazo is None or agora <= prazo))
 
 
 def _rotulo(*, recebeu, pode_enviar):

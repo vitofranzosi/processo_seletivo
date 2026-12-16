@@ -109,6 +109,16 @@ def test_corrigir_no_meio_nao_joga_o_cursor_para_o_fim(pagina):
     assert _campo(pagina).evaluate("campo => campo.selectionStart") == 5
 
 
+@pytest.mark.parametrize(("cursor", "tecla"), [(3, "Backspace"), (2, "Delete")])
+def test_apagar_a_barra_nao_embaralha_a_data(pagina, cursor, tecla):
+    """FR-9341: a barra apagada volta, e o mês não se perde (no PR #610, virava 07/19/98)."""
+    _campo(pagina).press_sequentially("07031998")
+    _campo(pagina).evaluate(f"campo => campo.setSelectionRange({cursor}, {cursor})")
+    _campo(pagina).press(tecla)
+
+    expect(_campo(pagina)).to_have_value("07/03/1998")
+
+
 # --- Calendário (US5) -------------------------------------------------------------------------
 
 

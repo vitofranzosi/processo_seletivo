@@ -6,6 +6,12 @@
   <h1>Identificação da inscrição</h1>
   {% include "portal/_mensagens.html" %}
   {% comment %}
+  A recusa do envio aparece junto do formulário. Quando ele deixou de existir no mesmo pedido — o
+  prazo venceu entre abrir a tela e enviar, ou o caso se dissolveu —, ela aparece aqui, para que o
+  arquivo recusado não suma sem explicação.
+  {% endcomment %}
+  {% if erro and not formulario_visivel %}<p class="aviso recusa-em-destaque" role="alert">{{ erro }}</p>{% endif %}
+  {% comment %}
   **O motivo, dito** (191, FR-9300; emenda à FR-8461 da `182`). A tela era neutra e a pessoa não
   sabia por que lhe pediam documento. A frase admite a existência de outra inscrição com o mesmo CPF,
   e nada além: nem Perfil, nem protocolo, nem e-mail, nem quantas (FR-9301). O vocabulário é o da
