@@ -393,17 +393,6 @@ def situacoes_da_etapa(f):
             ate=f.get("fim_das_inscricoes"),
         )
         return celula, [celula]
-    if f.get("coincidencia_pendente"):
-        # Sem panorama não há contagem a dizer, e a Etapa espera a comissão concluir os casos: é a
-        # recusa que distribuir e consolidar dariam agora. A Mesa continua aberta a quem já tem
-        # inscrição atribuída — a trava da 182 está em propor a distribuição, e não em avaliar.
-        celula = _c(
-            AGUARDA,
-            natureza=ETAPA,
-            ato=f"Determinar quem participa de {nome}",
-            razao=RAZAO_DA_COINCIDENCIA_PENDENTE,
-        )
-        return celula, [celula, *_avaliar_minhas(f)]
     if f.get("governada") and not f.get("com_faixa"):
         return (
             _c(
@@ -413,6 +402,31 @@ def situacoes_da_etapa(f):
             ),
             [],
         )
+    # **Depois da faixa, e não antes**: a Etapa governada sem corte não andaria nem sem os casos, e
+    # dizer que ela espera o CPF daria a causa errada. Sem panorama não há contagem a dizer; a Mesa
+    # continua aberta a quem já tem inscrição atribuída — a trava da 182 está em propor a
+    # distribuição e em consolidar, e não em avaliar.
+    if f.get("coincidencia_pendente"):
+        # Espera, e não ato de alguém: quem a encerra é a análise dos casos, na fila. O link vai a
+        # quem alcança algum caso, que é quem pode fazer a espera acabar.
+        celula = _c(
+            AGUARDA,
+            natureza=ETAPA,
+            ato=f"Determinar quem participa de {nome}",
+            razao=RAZAO_DA_COINCIDENCIA_PENDENTE,
+            url=f.get("url_da_fila") or "",
+        )
+        return celula, [celula, *_avaliar_minhas(f)]
+    if f.get("participacao_impedida"):
+        # O ato anterior incompatível com a participação vigente (182, FR-8457): a frase do domínio
+        # nomeia as cadeias, e é ela que diz onde se emite a correção sucessora.
+        celula = _c(
+            IMPEDIDO,
+            natureza=ETAPA,
+            ato=f"Determinar quem participa de {nome}",
+            razao=_frase(f["participacao_impedida"]),
+        )
+        return celula, [celula, *_avaliar_minhas(f)]
     if bloqueio:
         celula = _c(
             IMPEDIDO,
@@ -2062,6 +2076,58 @@ class _Leitor:
         self._conferencia = {}
         #: As agendas do Edital (167), lidas na primeira Etapa que as pede, e só então.
         self._agendas = None
+        #: A recusa da porta da participação, `(código, frase)`, quando houve (182). Guardada na
+        #: primeira: a aferição é do Edital inteiro, e repeti-la por Etapa custaria a partição de
+        #: todas as inscrições a cada uma, para ouvir a mesma recusa.
+        self._recusa_da_participacao = None
+        #: O caminho da fila de coincidências, lido só quando um caso pendente o pede.
+        self._url_da_fila = None
+
+    def _ler_participacao(self, ler):
+        """`ler()`, ou `None` quando a porta da participação a recusa (182, sobre 127 e 138).
+
+        **A trava da 182 é das operações, e não da leitura.** O panorama e a agenda perguntam a
+        participação pela porta que distribuir e consolidar usam, e ela recusa enquanto há caso de
+        CPF coincidente pendente ou ato anterior sem sucessor. Deixar a recusa subir perdia o
+        andamento inteiro: a página caía no detalhe de antes da 127, sem caminho para a fila — no
+        Edital em que a comissão mais precisa dele (o 101/2026 da homologação). Só essas recusas;
+        qualquer outra continua sendo defeito, e chega ao log.
+        """
+        from processo_seletivo.coincidencias.application.divergencias import CADEIA_SEM_SUCESSOR
+        from processo_seletivo.coincidencias.application.participacao import CASO_PENDENTE
+        from processo_seletivo.shared.api.problems import DomainError
+
+        if self._recusa_da_participacao is not None:
+            return None
+        try:
+            return ler()
+        except DomainError as recusa:
+            if recusa.code not in (CASO_PENDENTE, CADEIA_SEM_SUCESSOR):
+                raise
+            self._recusa_da_participacao = (recusa.code, recusa.detail)
+            return None
+
+    def _fatos_da_recusa(self):
+        """O que `situacoes_da_etapa` lê da recusa: a espera pelos casos, ou o impedimento."""
+        from processo_seletivo.coincidencias.application.participacao import CASO_PENDENTE
+
+        codigo, frase = self._recusa_da_participacao
+        if codigo != CASO_PENDENTE:
+            return {"participacao_impedida": frase}
+        if self._url_da_fila is None:
+            from processo_seletivo.coincidencias.application.selectors import casos_na_fila
+
+            # O link só para quem alcança algum caso: a fila recusa os demais, e oferecer destino
+            # que a autorização recusa é o `N-03` da 038.
+            _, alcancados = casos_na_fila(ator=self.ator, edital=self.edital, agora=self.agora)
+            self._url_da_fila = (
+                reverse(
+                    "interface:coincidencias-fila", args=[self.edital.processo_id, self.edital.id]
+                )
+                if alcancados
+                else ""
+            )
+        return {"coincidencia_pendente": True, "url_da_fila": self._url_da_fila}
 
     # --- o todo ----------------------------------------------------------------------------
 
@@ -2130,9 +2196,7 @@ class _Leitor:
         from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
         from processo_seletivo.avaliacoes.domain.conjunto import recusa_por_inscricoes_em_curso
         from processo_seletivo.classificacao.domain import faixa
-        from processo_seletivo.coincidencias.application.participacao import CASO_PENDENTE
         from processo_seletivo.resultados.application import prontidao
-        from processo_seletivo.shared.api.problems import DomainError
 
         em_curso = recusa_por_inscricoes_em_curso(self.conteudo, self.agora)
         governadas = {
@@ -2188,31 +2252,28 @@ class _Leitor:
             )
             panorama = {}
             if not em_curso:
-                try:
-                    panorama = prontidao.panorama_da_etapa(
-                        edital=self.edital, etapa=etapa, conteudo=self.conteudo
+                # **A faixa antes do panorama**, porque não depende dele: com a participação
+                # recusada, a Etapa governada sem corte continua dizendo que espera o corte, e não
+                # os casos de CPF — sem eles ela também não andaria.
+                fatos["com_faixa"] = (
+                    prontidao.faixas_que_governam(self.edital, eid, conteudo=self.conteudo).exists()
+                    if eid in governadas
+                    else True
+                )
+                panorama = (
+                    self._ler_participacao(
+                        lambda etapa=etapa: prontidao.panorama_da_etapa(
+                            edital=self.edital, etapa=etapa, conteudo=self.conteudo
+                        )
                     )
-                except DomainError as recusa:
-                    # **A trava da 182 é das operações, e não da leitura.** O panorama pergunta a
-                    # participação pela porta que distribuir e consolidar usam, e ela recusa
-                    # enquanto há caso de CPF coincidente pendente. Deixar a recusa subir perdia
-                    # o andamento inteiro: a página caía no detalhe de antes da 127, sem caminho
-                    # para a fila — no Edital em que a comissão mais precisa dele (o 101/2026 da
-                    # homologação). Só esta recusa; qualquer outra continua sendo defeito.
-                    if recusa.code != CASO_PENDENTE:
-                        raise
-                    fatos["coincidencia_pendente"] = True
+                    or {}
+                )
+                if not panorama:
+                    fatos.update(self._fatos_da_recusa())
             if panorama:
                 resumo_da_tela = resumo_da_etapa(edital=self.edital, etapa=etapa, panorama=panorama)
                 fatos.update(
                     bloqueio=panorama["bloqueio_da_etapa"],
-                    com_faixa=(
-                        prontidao.faixas_que_governam(
-                            self.edital, eid, conteudo=self.conteudo
-                        ).exists()
-                        if eid in governadas
-                        else True
-                    ),
                     participantes=resumo_da_tela.get("participantes", resumo_da_tela["inscricoes"]),
                     carentes=resumo_da_tela["carentes"],
                     sem_conclusao=resumo_da_tela["sem_conclusao"],
@@ -2234,6 +2295,10 @@ class _Leitor:
                 # FR-8715): o ponto do mapa mostra a publicação que falta, e não "feito".
                 if resumo.situacao == FEITO and publicacao.situacao != FEITO:
                     resumo = replace(publicacao, natureza=ETAPA)
+            # **Sem panorama, sem agenda, de propósito.** Com a participação recusada (182), montar
+            # e publicar a agenda leem a mesma participação e são recusados pela mesma porta:
+            # cobrar "Publicar a agenda" mandaria a um ato que não acontece. A espera da Etapa já
+            # diz o que falta, e a agenda volta quando a participação volta a ser lida.
             agenda = (
                 self._agenda(eid, resumo, panorama.get("participantes") or ()) if panorama else None
             )
@@ -2367,7 +2432,13 @@ class _Leitor:
         if estado is None or estado.publicada:
             return None
         if participantes is None:
-            participantes = da_agenda.participacao(self.edital, eid).participantes
+            lida = self._ler_participacao(lambda: da_agenda.participacao(self.edital, eid))
+            if lida is None:
+                # A Etapa sem efeito não tem célula própria que diga a espera: a agenda dela
+                # simplesmente não é cobrada enquanto a participação estiver recusada (182), pela
+                # mesma razão da Etapa com panorama — montar e publicar passam pela mesma porta.
+                return None
+            participantes = lida.participantes
         rotas = {"url_de_montar": "montar", "url_de_conferir": "conferir"}
         return situacao_da_agenda(
             {

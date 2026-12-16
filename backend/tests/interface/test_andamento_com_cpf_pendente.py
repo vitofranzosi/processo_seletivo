@@ -92,6 +92,79 @@ def test_o_andamento_sobrevive_ao_caso_pendente(p1_com_cpf_pendente):
         if celula is not None and celula.situacao == andamento.AGUARDA
     ]
     assert any("CPF coincidente" in celula.razao for celula in celulas), celulas
+    # A presidência alcança o caso, e a espera a leva à fila.
+    edital = p1_com_cpf_pendente["edital"]
+    fila = reverse("interface:coincidencias-fila", args=[edital.processo_id, edital.id])
+    assert {celula.url for celula in celulas} == {fila}
+
+
+def test_a_afericao_do_edital_e_feita_uma_vez_e_nao_por_etapa(p1_com_cpf_pendente, monkeypatch):
+    """A recusa é do Edital inteiro: depois da primeira, as Etapas seguintes não a repetem."""
+    from processo_seletivo.coincidencias.application import participacao
+
+    original, chamadas = participacao.aferir_e_exigir, []
+
+    def contada(**argumentos):
+        chamadas.append(argumentos.get("operacao"))
+        return original(**argumentos)
+
+    monkeypatch.setattr(participacao, "aferir_e_exigir", contada)
+
+    assert andamento.do_edital(p1_com_cpf_pendente["edital"], ator_institucional("maria"))
+    assert chamadas == ["determinar a participação na Etapa"]
+
+
+def test_a_agenda_por_publicar_da_etapa_sem_efeito_nao_derruba_o_andamento(p1_com_cpf_pendente):
+    """A Entrevista do P1 nada consome, mas a agenda dela lê a participação pela mesma porta."""
+    from processo_seletivo.agendamento.models import AgendaDaEtapa
+
+    edital = p1_com_cpf_pendente["edital"]
+    conteudo = effective_version(edital_id=edital.id).content
+    entrevista = next(e for e in conteudo["stages"] if e.get("name") == "Entrevista")
+    agora = timezone.now()
+    AgendaDaEtapa.objects.create(
+        edital=edital,
+        etapa_id=entrevista["id"],
+        forma="REMOTA",
+        duracao_minutos=10,
+        intervalo_minutos=0,
+        criada_por="t",
+        criada_em=agora,
+        atualizada_por="t",
+        atualizada_em=agora,
+    )
+
+    resultado = andamento.do_edital(edital, ator_institucional("maria"))
+
+    assert resultado is not None
+    assert not any(p.natureza == andamento.AGENDA for p in resultado.providencias)
+
+
+def test_o_ato_anterior_sem_sucessor_impede_a_etapa_sem_derrubar_o_andamento(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, monkeypatch
+):
+    """A outra recusa da mesma porta (182, FR-8457) vira o impedimento da Etapa, com a frase."""
+    from processo_seletivo.coincidencias.application.divergencias import CADEIA_SEM_SUCESSOR
+    from processo_seletivo.resultados.application import prontidao
+    from processo_seletivo.shared.api.problems import DomainError
+
+    cenario = certame_p1(gestor, api_client, manager_headers, process_payload)
+
+    def recusa(**_):
+        raise DomainError(
+            CADEIA_SEM_SUCESSOR,
+            "Existe ato anterior incompatível com a participação vigente. "
+            "Emita a correção sucessora antes de prosseguir (avaliacao).",
+            409,
+        )
+
+    monkeypatch.setattr(prontidao, "panorama_da_etapa", recusa)
+
+    resultado = andamento.do_edital(cenario["edital"], ator_institucional("maria"))
+
+    assert resultado is not None
+    impedidas = [p for p in resultado.providencias if p.situacao == andamento.IMPEDIDO]
+    assert any("correção sucessora" in p.razao for p in impedidas), impedidas
 
 
 def test_a_pagina_do_edital_e_o_centro_com_o_caminho_da_fila(client, p1_com_cpf_pendente):

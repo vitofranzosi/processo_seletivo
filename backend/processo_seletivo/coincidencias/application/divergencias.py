@@ -7,6 +7,10 @@ from processo_seletivo.coincidencias.application.participacao import aferir
 from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
 from processo_seletivo.shared.api.problems import DomainError
 
+#: O código da recusa por ato anterior sem sucessor. Nomeado pela mesma razão de `CASO_PENDENTE`:
+#: o andamento do Edital o reconhece, e o converte no impedimento da Etapa.
+CADEIA_SEM_SUCESSOR = "ato_anterior_precisa_de_sucessor"
+
 PUBLICACAO_DAS_INSCRICOES = "publicacao_das_inscricoes"
 RELACAO_E_SORTEIO = "relacao_e_sorteio"
 AVALIACAO = "avaliacao"
@@ -155,7 +159,7 @@ def exigir_cadeias_corrigidas(edital, *, instante, cadeia, corrige_cadeia=False,
     if impeditivas:
         nomes = ", ".join(sorted(impeditivas))
         raise DomainError(
-            "ato_anterior_precisa_de_sucessor",
+            CADEIA_SEM_SUCESSOR,
             "Existe ato anterior incompatível com a participação vigente. "
             f"Emita a correção sucessora antes de prosseguir ({nomes}).",
             409,
