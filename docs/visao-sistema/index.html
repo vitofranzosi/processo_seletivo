@@ -473,7 +473,7 @@
     <tbody>
       <tr><td><span class="selo selo-impl">Implementado</span></td><td>O certame inteiro pela interface, para as famílias do piloto — ampla concorrência com cotas, sorteio, classificação por nota com barema e análise documental: composição, rito, Retificação, inscrição, avaliação, classificação, sorteio verificável, resultado, recurso, convocação com documentos e conferência, publicação de inscrições e de convocações, validade do processo seletivo (187), encerramento; Centro de Controle, Minhas atividades, gestão de acessos e de unidades, trilha.</td></tr>
       <tr><td><span class="selo selo-parc">Parcial</span></td><td>Cadastro de reserva (o limite não é aplicado), Requerimento de Matrícula e exportação ao Registro Acadêmico (sem validação no sistema de destino), entrega à formalização, conferências nos atos irreversíveis (152), a convocação depois do envio (154), a vaga reservada sem ocupante (155, entrega mínima), a comunicação do desfecho (156: frase simples e fundamento no portal; sem pedido de desistência nem aviso por e-mail), consolidado da unidade, Kit de divulgação, assistente de dúvidas (interno), a verificação da autodeclaração por vídeo (166, só em desenvolvimento).</td></tr>
-      <tr><td><span class="selo selo-prev">Previsto</span></td><td>Só especificado, sem código: a passagem da vaga entre cotas (158), “Quem faz o quê neste Edital” (161), a habilitação do vídeo pela interface (169), o MVP de UX da Retificação (123), ordenar o cronograma por data e a prévia compacta (144, B e C), e o que a 112 decide sobre quem lê o que ainda não foi publicado.</td></tr>
+      <tr><td><span class="selo selo-prev">Previsto</span></td><td>Só especificado, sem código: a passagem da vaga entre cotas (158), “Quem faz o quê neste Edital” (161), a habilitação do vídeo pela interface (169), o MVP de UX da Retificação (123), ordenar o cronograma por data e a prévia compacta (144, B e C), o que a 112 decide sobre quem lê o que ainda não foi publicado, e os <a href="#comunicados-do-edital">Comunicados do Edital</a> (192, especificada e planejada em 16/12).</td></tr>
       <tr><td>Esperando pessoas</td><td>Decisões de produto e institucionais, validação com operadores e candidatos, e o que depende do Ifes — listados em <a href="#pg-evolucoes">O que ainda precisa evoluir</a>.</td></tr>
     </tbody>
   </table></div>
@@ -12325,6 +12325,62 @@ Em paralelo, se o Edital pede:
   </section>
 
   <!-- ============================================================= -->
+  <section id="comunicados-do-edital">
+    <h2>Comunicados do Edital (192) <span class="selo selo-prev">Previsto</span></h2>
+    <p class="lead">
+      Hoje o GPS não tem publicação informativa: tudo o que entra em <em>Edital e documentos</em> é Edital,
+      Retificação, Anexo ou ato com efeito. A aula inaugural, o início das aulas, o acesso ao ambiente virtual e a
+      indisponibilidade de sistema ficam fora do acervo, no Drive. A spec 192 desenha o <strong>Comunicado do
+      Edital</strong>: uma publicação do Edital que <strong>informa e não produz efeito nenhum</strong> no GPS.
+      Especificada, planejada e com tarefas em 16/12/2026 (#613, <code>main</code> em <code>572f3538</code>);
+      <strong>nenhuma linha de código ainda</strong>.
+    </p>
+    <p>
+      A auditoria que a originou leu 21 comunicados reais de oito Editais do Cefor: só 6 eram informativos. Oito
+      faziam papel de Retificação, e sete registravam ação que o sistema de origem não executava, como suspender
+      inscrições. Por isso a funcionalidade tem duas metades: a <strong>capacidade</strong> (escrever, conferir e
+      publicar em minutos, num documento composto pelo GPS) e a <strong>fronteira</strong> (o comunicado não muda
+      prazo, data, vaga, requisito, resultado nem situação de candidato, e a tela, o documento e a declaração de
+      quem publica dizem isso antes do ato).
+    </p>
+    <h3 id="comunicados-o-que-esta-desenhado">O que está desenhado</h3>
+    <ul>
+      <li><strong>Ato próprio do Edital</strong>, no molde da <a href="#validade">prorrogação da validade</a>:
+        append-only, numerado por Edital (<em>“Comunicado nº 3”</em>), com documento PDF/A composto pelo GPS, a
+        autoridade responsável e a unidade congeladas. Fora da cadeia normativa de Edital e Retificação.</li>
+      <li><strong>Uma página só</strong> para escrever, conferir a prévia e publicar, no padrão do aviso aos
+        candidatos. O texto é simples, com parágrafos, itens e endereços web e de e-mail clicáveis no PDF e na
+        página.</li>
+      <li><strong>Duas capacidades</strong>: elaborar (papel Elaborador) e publicar (papel Publicador). A
+        presidência da comissão tem as duas pelo vínculo. Não há homologação.</li>
+      <li><strong>Correção por tornar sem efeito</strong>, com ou sem substituto: o anterior continua no mesmo
+        endereço, com os mesmos bytes, marcado <em>“Sem efeito”</em>.</li>
+      <li><strong>Na página pública</strong>, os comunicados entram na lista única <em>Edital e documentos</em>, e
+        cada um tem página própria, legível no celular. Nenhum sinal no topo da página, por decisão de 16/12.</li>
+      <li><strong>Estados</strong>: Edital publicado ou encerrado; também com o Processo encerrado regularmente
+        (a exceção G-1, aprovada em 16/12, só para comunicados). Edital ou Processo cancelado recusa.</li>
+      <li><strong>Proteção</strong>: CPF válido pelos dígitos verificadores recusa a publicação, como proteção
+        complementar. Nada lê o comunicado: nenhuma regra, o reaproveitamento, os modelos, a importação nem o
+        assistente.</li>
+    </ul>
+    <div class="aviso aviso-chave">
+      <span class="titulo">Não sai em produção antes de duas condições</span>
+      <p>
+        <strong>L-1:</strong> um procedimento seguro para uma <em>suspensão real</em> das inscrições. Comunicado,
+        cancelamento e Retificação que simule o fim das inscrições não são suspensão (ver a
+        <a href="#evolucoes-decisoes">frente da suspensão</a>). <strong>L-2:</strong> a decisão G-2, sobre um
+        documento publicado com dado pessoal exposto, que depende da área jurídica e do encarregado de dados. A
+        chave <code>COMUNICADOS_DO_EDITAL</code> vem desligada em produção até lá.
+      </p>
+    </div>
+    <details class="evidencia"><summary>Onde isso está escrito</summary><div class="evidencia-corpo"><dl>
+      <dt>Especificação</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/specs/192-comunicados-do-edital/spec.md"><code>specs/192-comunicados-do-edital/</code></a> — spec (FR-9400 a FR-9481, D-001 a D-010, G-1 e G-2), plano, contratos com os wireframes, 57 tarefas</dd>
+      <dt>Origem</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/auditoria-comunicados-2026-12-16.md"><code>doc/auditoria-comunicados-2026-12-16.md</code></a>, com as decisões de 16/12</dd>
+      <dt>Parecer</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/parecer-prontidao-comunicados-2026-12-16.md"><code>doc/parecer-prontidao-comunicados-2026-12-16.md</code></a></dd>
+    </dl></div></details>
+  </section>
+
+  <!-- ============================================================= -->
   <section id="matricula">
     <h2>Requerimento de Matrícula <span class="selo selo-parc">Parcial</span></h2>
     <div class="aviso aviso-chave"><span class="titulo">Seleção e vínculo acadêmico são momentos distintos</span>
@@ -14962,6 +15018,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#resultados">Resultado preliminar e definitivo, por recorte</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#resultados">Prévia assinada antes de publicar</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#resultados">Publicação sucessora no mesmo endereço</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
+<tr data-marca="prev"><td><a href="#comunicados-do-edital">Comunicado do Edital: publicação informativa, sem efeito</a></td><td><span class="selo selo-prev">Previsto</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Spec 192, especificada e planejada em 16/12, sem código; produção espera a suspensão real e a decisão sobre dado pessoal exposto.</td></tr>
 <tr data-marca="prev"><td><a href="#resultados">Documento único com todas as listas do marco</a></td><td><span class="selo selo-prev">Previsto</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Decisão pendente.</td></tr>
 <tr data-marca="impl"><td><a href="#resultados">Resultado que diz de qual lista é</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>No portal (062, 063) e, desde 13/11, no histórico e na prévia da gestão.</td></tr>
 <tr data-marca="lacun"><td><a href="#resultados">Divulgar o corte (faixa) ao público</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td></td></tr>
@@ -16720,7 +16777,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>Ficha de avaliação por curso</strong> (AX-4) e <strong>polo como eixo próprio</strong> (AX-5, AX-6)</td><td>O que o barema varia por curso; se Polo, Curso, Área e Campus viram entidades</td><td>Pergunta de produto, junto da DP-10; hoje só há <code>locality</code> em texto livre no Perfil</td></tr>
         <tr><td><strong>Avisos de composição fora da Atenção</strong></td><td>Onde passa a fronteira entre o painel de Atenção e os avisos de composição</td><td>Deliberado até decidir (<code>interface/supervisao.py</code>, <code>ESPECIES</code>)</td></tr>
         <tr><td><strong>Superadas por decisão, e mantidas</strong></td><td>O recurso sem anexo de prova (DP-09); a prática do sorteio nos Editais (D-G3); o caminho do topo sem link na lista e em Minhas atividades, e o que sai na impressão (088)</td><td>Executadas como decididas; o que resta de D-G3 é ato do Cefor</td></tr>
-      </tbody>
+              <tr><td><strong>Comunicados do Edital</strong> (192)</td><td>G-2: o que fazer com um comunicado publicado que expôs dado pessoal: restringir a disponibilidade pública, preservando os bytes e a trilha, ou não? E a suspensão real das inscrições (L-1), que nenhum ato do GPS faz hoje?</td><td>A G-2 depende da área jurídica e do encarregado de dados; a suspensão, da auditoria da frente B (<a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/prompt/auditoria-suspensao-retomada-e-cancelamento.md"><code>doc/prompt/auditoria-suspensao-retomada-e-cancelamento.md</code></a>). As duas seguram só a <a href="#comunicados-do-edital">liberação em produção</a>, e não a implementação</td></tr>
+</tbody>
     </table></div>
 
     <h3 id="evolucoes-validacao">Grupo 3 — Validação com pessoas</h3>
@@ -16941,6 +16999,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>16/12/2026</td><td><code>main</code> em <code>572f3538</code>: a spec 192, mergeada pelo #613 (só especificação, plano e tarefas)</td><td><a href="#comunicados-do-edital">Comunicados do Edital</a> como <em>Previsto</em>: a seção, a linha do catálogo, a frase de <a href="#estado-atual">Onde o GPS está</a> e as pendências G-2 e L-1 em <a href="#evolucoes-decisoes">Decisões que só o usuário toma</a></td></tr>
           <tr><td>15/12/2026</td><td><code>main</code> em <code>55d2e9de</code>: a spec 187, mergeada pelo #604 (descrita na branch, em <code>bff5864a</code> e, com a ampliação, em <code>43517e00</code>)</td><td><a href="#validade">Validade do processo seletivo</a>: a regra declarada na seção “Prazo de validade”, publicada como cláusula gerada que abre a seção, no degrau 29; o início registrado pela comissão, com sugestão e sem nunca se chamar homologação; as contas de data a data e a condição derivada; a recusa de ato novo de provimento depois do término e do provimento no recorte com definitiva antes do início; a prorrogação como ato publicado; a Retificação da regra conforme o que já aconteceu; as telas, o portal e o encerramento do Processo; a ampliação às superfícies de gestão — a Lista de Processos com a frase e o filtro de validade, o Histórico, os relatórios do Edital e consolidado, a Agenda e a vitrine —; e as pendências que ficaram, só institucionais (a confirmação jurídica e a D-007). A configuração, a matriz rápida, a composição, a Revisão, o reaproveitamento, a importação, a Retificação, o Andamento, o Centro, o encerramento do Processo, o cadastro de reserva, a vaga acrescida, a chamada externa, a convocação, a página pública, as permissões, as rotas, o catálogo, o estado por área e o glossário passaram a citá-la. Maturidade recontada (187 pastas, 153 migrations, 85 tabelas append-only, 118 gatilhos, 205 rotas da gestão). Esta descrição entrou no mesmo PR da feature, e a revisão seguinte só registrou o merge. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>15/12/2026</td><td><code>main</code> em <code>7730d9a4</code>: as specs 188 (#605) e 190 (#608), e o merge da 189 (#606)</td><td><a href="#modelos-de-edital">A biblioteca de Modelos de Edital</a>: a referência curada a uma versão publicada de qualquer unidade, as características derivadas do conteúdo, a aplicação pelo núcleo do reaproveitamento com a versão fixada, o banner com os itens a revisar, a curadoria em <code>modelo:curar</code> no Administrador institucional e o que fica de fora, com a SC-3130 não validada; e o <a href="#cancelamento-da-inscricao">cancelamento da inscrição pela titular</a>: a janela, a confirmação com código e declaração, o estado terminal e o ato append-only, o aviso, o comprovante em PDF/A, a nova inscrição, a participação e a gestão, e o caso de CPF coincidente dissolvido. O quarto ponto de partida da Identificação, a matriz rápida, o reaproveitamento, o estado da Inscrição, a barra, as permissões, as rotas, os e-mails, o PDF/A, o catálogo e a Maturidade passaram a citá-las; a Maturidade foi recontada (190 pastas, 156 migrations, 86 tabelas append-only, 120 gatilhos, 213 rotas da gestão e 62 do portal). Onde a página dizia “Branch da spec 189” ou “PR #606”, passou a dizer a <code>main</code>. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>15/12/2026</td><td><code>main</code> em <code>341bfa61</code>: a spec 189, mergeada pelo #606 (descrita na branch, sobre <code>55d2e9de</code>)</td><td><a href="#requerimento-na-jornada">O Requerimento dentro da jornada</a>: a página volta à atividade de onde a pessoa veio, o envio na inscrição volta à <em>Sua inscrição</em>, guardar volta ao destino, a revisão conta o Requerimento entre as pendências e a inscrição enviada leva a ele; a atualização do enviado num ato só, com novo aceite; a escrita na inscrição fechada com a inscrição, e o Processo em estado final fechando os dois momentos; o legado da atualização em rascunho e o diagnóstico, com a Q-1 como lacuna. O Requerimento de Matrícula, os estados, o passo 12 da jornada, as rotas, o catálogo e o encerramento do Processo passaram a citá-la. A Maturidade foi recontada na revisão seguinte, com a 188 e a 190. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
@@ -16985,6 +17044,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
+        <li>A atualização de 16/12 (192) foi feita por leitura direta da <code>spec.md</code>, do <code>plan.md</code> e do parecer da 192, na <code>main</code> em <code>572f3538</code>. Não há código a conferir: a seção descreve o que está desenhado, e não o que o sistema faz.</li>
         <li>A atualização de 15/12 (187) foi feita por leitura direta da <code>spec.md</code> (FR-8900 a FR-8949, D-001 a D-011), dos contratos, do <code>data-model.md</code>, da <code>rastreabilidade.md</code> e da <code>auditoria-de-ui.md</code> da 187, da auditoria de origem e do código da branch do PR #604 em <code>bff5864a</code>, sobre a <code>main</code> em <code>29278f4c</code>; onde a spec e o código divergem, vale o código, e a divergência está registrada. Os rótulos vêm dos <em>templates</em> (<code>_validade_na_composicao.html</code>, <code>validade_do_processo_seletivo.html</code>, <code>centro_do_edital.html</code>, <code>selecao.html</code>, <code>_documentos_do_edital.html</code>) e as frases, de <code>divulgacao/application/validade.py</code>, <code>interface/andamento.py</code>, <code>interface/encerramento.py</code> e <code>publicacoes/application/retificacoes.py</code>. Nenhuma tela foi percorrida aqui — o percurso é o da auditoria de UI da spec, que não foi refeito —, e a suíte inteira não rodou. A ampliação de 15/12 foi descrita depois sobre <code>43517e00</code>, com a auditoria de UI das superfícies novas e a suíte inteira da branch; a FR-8943 deixou de ser pendência ali. A confirmação jurídica continua descrita como aberta, sem antecipar resposta. A 186, que está na <code>main</code> desde antes da base, não é descrita por esta página; os números de Maturidade a incluem.</li>
         <li>A atualização de 15/12 (189) foi feita por leitura direta da <code>spec.md</code>, da <code>research.md</code> e da <code>validacao.md</code> da 189, da auditoria de origem e do código da branch do PR #606, sobre a <code>main</code> em <code>55d2e9de</code>. Os rótulos e as frases vêm dos <em>templates</em> (<code>requerimento.html</code>, <code>_cartao_do_requerimento.html</code>, <code>revisao.html</code>, <code>inscricao_enviada.html</code>) e de <code>requerimentos/application/selectors.py</code> e <code>portal/views.py</code>. As telas foram percorridas pela jornada permanente em navegador da feature (<code>tests/navegador/test_jornada_do_requerimento.py</code>, a 375, 768 e 1280 px), e a suíte inteira rodou na branch antes do merge com a 187. A Q-1 está descrita como lacuna, sem antecipar a decisão. A Maturidade não foi recontada: a 189 não acrescenta migration, tabela, gatilho nem rota.</li>
         <li>A atualização de 15/12 (188 e 190) foi feita por leitura direta das <code>spec.md</code>, <code>data-model.md</code>, <code>research.md</code> e <code>rastreabilidade.md</code> das duas, e do código da <code>main</code> em <code>7730d9a4</code>. Os rótulos e as frases vêm dos <em>templates</em> (<code>modelos_de_edital.html</code>, <code>modelo_de_edital.html</code>, <code>modelo_de_edital_formulario.html</code>, <code>modelo_de_edital_confirmar.html</code>, <code>_itens_a_revisar.html</code>, <code>compor_base.html</code>, <code>cancelar.html</code>, <code>cancelar_confirmar.html</code>, <code>inscricao_cancelada.html</code>, <code>inscricoes.html</code>) e da mensagem <code>cancelamento.txt</code>; onde a spec e o código divergem, vale o código. Nenhuma tela foi percorrida aqui e a suíte inteira não rodou: o percurso da 190 é o do <code>roteiro-de-testes-manuais.md</code> da spec, que o README registra como feito no ambiente local e esta revisão não refez, e a SC-3130 da 188, de validação com a equipe, não aconteceu. A única correção de código desta frente foi a conferência feita ao integrar o #605 com a <code>main</code>: a regra de validade da 187 passou a viajar também pela aplicação do modelo, porque a 188 moveu o corpo da cópia para <code>copiar_versao</code>.</li>

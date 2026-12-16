@@ -245,3 +245,33 @@ As specs 188, 189 e 190 foram mergeadas em 15/12/2026, nesta ordem de integraç�
 - **Não feito nesta atualização:** nenhuma tela foi percorrida, e a suíte inteira não rodou sobre `7730d9a4`. A 188 e a 190 passaram pela CI nas três fatias antes do merge.
 - **Não validado:** a SC-3130 da 188 (um elaborador acha e aplica o modelo certo em até cinco minutos). O README registra que a 190 teve teste manual guiado no ambiente local, que esta atualização não refez.
 - **Correção de código que esta frente fez ao integrar:** a 188 moveu o corpo da cópia para `copiar_versao`, e a regra de validade da 187, que o merge teria deixado para trás, foi religada ali; a 190 elevou o guardião do lote de PDF/A de nove para dez exemplares. As duas estão nos PRs #605 e #608.
+
+# Atualização de 16/12/2026 da Visão do Sistema: os Comunicados do Edital (192), como previsto
+
+A spec 192 foi mergeada em 16/12/2026 pelo #613 (`main` em `572f3538`). O PR trouxe a auditoria dos comunicados, com as decisões do mesmo dia, e a spec, o plano, os contratos e as 57 tarefas, **sem código**. A página a descreve como *Previsto*: o que está desenhado, e não o que o sistema faz.
+
+## O que mudou na documentação
+
+- **Seção nova, *Comunicados do Edital (192)*** (`#comunicados-do-edital`), depois da validade do processo seletivo, que é o molde do ato:
+  - a lacuna de hoje e o que a auditoria achou nos 21 comunicados reais;
+  - as duas metades da funcionalidade, a capacidade e a fronteira;
+  - o que está desenhado: ato próprio, página única, duas capacidades, tornar sem efeito, a página pública, os estados com a exceção G-1 e a proteção de CPF;
+  - um aviso com as duas condições de liberação em produção (L-1, a suspensão real; L-2, a decisão G-2) e a chave desligada;
+  - onde está escrito.
+- **Frases que passaram a citar a 192:**
+  - a linha *Previsto* de *Onde o GPS está*;
+  - uma linha *Previsto* no catálogo, no grupo *Publicação e recursos*;
+  - uma linha em *Decisões que só o usuário toma*, com a G-2 e a suspensão;
+  - o histórico das revisões e o rodapé de método.
+
+## Como foi conferido
+
+- Leitura da `spec.md`, do `plan.md`, dos contratos e do parecer da 192 na `main` em `572f3538`. Não há código a conferir.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino, as tags equilibradas, e os links ao repositório apontam para arquivos da `main`.
+
+## Limites registrados
+
+- **Não feito nesta atualização:**
+  - a Maturidade não foi recontada, porque a 192 não acrescenta migration, tabela, gatilho nem rota;
+  - nenhuma nota nas Novidades do GPS: pela FR-9478, a nota entra com a liberação em produção, e não com a especificação.
+- **Fora desta atualização, e ainda não descritos na página:** a 191 (#610), a revisão da 185 (#611) e a correção do Cronograma de Edital cancelado (#612), mergeadas no mesmo dia.
