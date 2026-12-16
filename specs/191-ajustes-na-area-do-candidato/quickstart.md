@@ -42,7 +42,7 @@ ele, o módulo pula.
 1. Entre com uma conta nova e vá se inscrever, até "Seus dados".
 2. Digite `07031998`. **Esperado**: `07/03/1998`.
 3. Apague tudo e cole `1998-03-07`. **Esperado**: `07/03/1998`.
-4. Escolha "Escolher no calendário": década, ano, mês e dia. **Esperado**: a data no campo, o
+4. Toque no ícone de calendário dentro do campo: década, ano, mês e dia. **Esperado**: a data no campo, o
    diálogo fechado e o foco no campo, em no máximo quatro escolhas.
 5. Repita só com teclado (Tab, setas, Enter, Esc) e a 375 px.
 6. Desligue o JavaScript. **Esperado**: o campo de texto da `180`, sem botão.

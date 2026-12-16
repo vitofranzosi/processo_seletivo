@@ -147,6 +147,25 @@
     return novo;
   }
 
+  function iconeDoCalendario() {
+    var svg = "http://www.w3.org/2000/svg";
+    var icone = document.createElementNS(svg, "svg");
+    icone.setAttribute("viewBox", "0 0 24 24");
+    icone.setAttribute("aria-hidden", "true");
+    icone.setAttribute("focusable", "false");
+    var quadro = document.createElementNS(svg, "rect");
+    quadro.setAttribute("x", "3");
+    quadro.setAttribute("y", "5");
+    quadro.setAttribute("width", "18");
+    quadro.setAttribute("height", "16");
+    quadro.setAttribute("rx", "2");
+    var tracos = document.createElementNS(svg, "path");
+    tracos.setAttribute("d", "M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2");
+    icone.appendChild(quadro);
+    icone.appendChild(tracos);
+    return icone;
+  }
+
   function botaoDaGrade(rotulo, nomeAcessivel, desabilitado, aoEscolher) {
     var botao = elemento("button", "", rotulo);
     botao.type = "button";
@@ -175,9 +194,15 @@
     var envolto = elemento("span", "campo-com-calendario");
     campo.parentNode.insertBefore(envolto, campo);
     envolto.appendChild(campo);
-    var abrir = elemento("button", "abrir-calendario", "Escolher no calendário");
+    // O ícone dentro do campo, como o dos campos de data da gestão, e o mesmo desenho
+    // (`i-calendario`): o botão com texto ao lado pesava mais que o próprio campo. O nome vai no
+    // `aria-label` e no `title`, porque o ícone sozinho não diz nada a quem não o vê.
+    var abrir = elemento("button", "abrir-calendario");
     abrir.type = "button";
     abrir.setAttribute("aria-haspopup", "dialog");
+    abrir.setAttribute("aria-label", "Escolher no calendário");
+    abrir.title = "Escolher no calendário";
+    abrir.appendChild(iconeDoCalendario());
     envolto.appendChild(abrir);
     if (focado) {
       campo.focus();

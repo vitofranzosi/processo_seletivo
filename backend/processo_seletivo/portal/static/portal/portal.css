@@ -1806,12 +1806,16 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 /* **O calendário da data de nascimento** (191, FR-9343 a FR-9346, D-007). O script cria o botão e o
    diálogo; sem script, nada disto aparece e o campo é o da 180. A grade tem alvos de 44 px e cabe em
    375 px: décadas e anos em três colunas, meses em três, dias em sete. */
-.campo-com-calendario{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.campo-com-calendario input{flex:0 1 11rem;min-width:0}
-.abrir-calendario{min-height:var(--controle-g);padding:.5rem .9rem;border:1px solid var(--verde);
-  border-radius:4px;background:var(--branco);color:var(--verde-texto);font:inherit;font-weight:600;
-  cursor:pointer}
-.abrir-calendario:hover{background:var(--verde-claro)}
+/* O ícone fica dentro do campo, à direita, como nos campos de data da gestão: o campo reserva o
+   espaço dele, e o alvo tem 40 px de lado, o bastante para o dedo sem pesar na tela. */
+.campo-com-calendario{position:relative;display:block}
+.campo .campo-com-calendario input{padding-right:2.75rem}
+.abrir-calendario{position:absolute;top:50%;right:.2rem;transform:translateY(-50%);display:inline-flex;
+  align-items:center;justify-content:center;width:2.5rem;height:2.5rem;padding:0;border:0;
+  border-radius:4px;background:transparent;color:var(--texto-fraco);cursor:pointer}
+.abrir-calendario svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.abrir-calendario:hover{color:var(--verde-texto);background:var(--verde-claro)}
 .abrir-calendario:focus-visible,.calendario button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
 .calendario{width:min(22rem,calc(100vw - 2rem));max-width:100%;padding:1rem;border:1px solid var(--borda);
   border-radius:var(--raio);background:var(--branco);color:var(--texto)}

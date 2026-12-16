@@ -47,7 +47,8 @@ campo é o da `180`: `type="text"`, `inputmode="numeric"`, `autocomplete="bday"`
 
 - Digitação: `07031998` → `07/03/1998`; `07/03/1998` → `07/03/1998`; `1998-03-07` e `7/3/1998` →
   `07/03/1998`.
-- Botão "Escolher no calendário" depois do campo, criado pelo script.
+- Ícone de calendário dentro do campo, à direita, como nos campos de data da gestão, com o nome
+  acessível "Escolher no calendário"; criado pelo script.
 - `<dialog class="calendario">`: passos década → ano → mês → dia, com o título "Escolha o ano",
   "Escolha o mês" ou "Escolha o dia" e uma região `aria-live` que anuncia a escolha.
 - Datas fora de `[data-minima, data-maxima]` desabilitadas.
