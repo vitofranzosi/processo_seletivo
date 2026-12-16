@@ -231,11 +231,16 @@ def aferir(
     )
 
 
+#: O código da recusa por caso pendente. Nomeado porque a leitura o reconhece: o andamento do
+#: Edital converte esta recusa, e só ela, na espera da Etapa, em vez de perder o Centro inteiro.
+CASO_PENDENTE = "coincidencia_de_cpf_pendente"
+
+
 def exigir_estavel(afericao: AfericaoDaParticipacao, *, operacao: str, ator=None):
     if afericao.casos_pendentes:
         quantidade = len(afericao.casos_pendentes)
         raise DomainError(
-            "coincidencia_de_cpf_pendente",
+            CASO_PENDENTE,
             f"A operação {operacao} aguarda a conclusão institucional de "
             f"{quantidade} pendência(s). "
             "A comissão deve acessar a fila de coincidências de CPF deste Edital.",

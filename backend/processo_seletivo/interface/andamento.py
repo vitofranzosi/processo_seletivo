@@ -116,6 +116,12 @@ PUBLICAR_ETAPA = "publicar_etapa"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
 
+#: A espera da Etapa enquanto há caso de CPF coincidente pendente (182). Diz onde se resolve: o
+#: caminho é a fila de coincidências, que o Centro oferece a quem alcança algum caso.
+RAZAO_DA_COINCIDENCIA_PENDENTE = (
+    "aguarda a conclusão dos casos de CPF coincidente, na fila de coincidências deste Edital"
+)
+
 #: O que a Etapa "sem efeito" diz no nível 1 (D-010). Não manda fazer nada.
 SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
 
@@ -387,6 +393,17 @@ def situacoes_da_etapa(f):
             ate=f.get("fim_das_inscricoes"),
         )
         return celula, [celula]
+    if f.get("coincidencia_pendente"):
+        # Sem panorama não há contagem a dizer, e a Etapa espera a comissão concluir os casos: é a
+        # recusa que distribuir e consolidar dariam agora. A Mesa continua aberta a quem já tem
+        # inscrição atribuída — a trava da 182 está em propor a distribuição, e não em avaliar.
+        celula = _c(
+            AGUARDA,
+            natureza=ETAPA,
+            ato=f"Determinar quem participa de {nome}",
+            razao=RAZAO_DA_COINCIDENCIA_PENDENTE,
+        )
+        return celula, [celula, *_avaliar_minhas(f)]
     if f.get("governada") and not f.get("com_faixa"):
         return (
             _c(
@@ -2113,7 +2130,9 @@ class _Leitor:
         from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
         from processo_seletivo.avaliacoes.domain.conjunto import recusa_por_inscricoes_em_curso
         from processo_seletivo.classificacao.domain import faixa
+        from processo_seletivo.coincidencias.application.participacao import CASO_PENDENTE
         from processo_seletivo.resultados.application import prontidao
+        from processo_seletivo.shared.api.problems import DomainError
 
         em_curso = recusa_por_inscricoes_em_curso(self.conteudo, self.agora)
         governadas = {
@@ -2169,9 +2188,21 @@ class _Leitor:
             )
             panorama = {}
             if not em_curso:
-                panorama = prontidao.panorama_da_etapa(
-                    edital=self.edital, etapa=etapa, conteudo=self.conteudo
-                )
+                try:
+                    panorama = prontidao.panorama_da_etapa(
+                        edital=self.edital, etapa=etapa, conteudo=self.conteudo
+                    )
+                except DomainError as recusa:
+                    # **A trava da 182 é das operações, e não da leitura.** O panorama pergunta a
+                    # participação pela porta que distribuir e consolidar usam, e ela recusa
+                    # enquanto há caso de CPF coincidente pendente. Deixar a recusa subir perdia
+                    # o andamento inteiro: a página caía no detalhe de antes da 127, sem caminho
+                    # para a fila — no Edital em que a comissão mais precisa dele (o 101/2026 da
+                    # homologação). Só esta recusa; qualquer outra continua sendo defeito.
+                    if recusa.code != CASO_PENDENTE:
+                        raise
+                    fatos["coincidencia_pendente"] = True
+            if panorama:
                 resumo_da_tela = resumo_da_etapa(edital=self.edital, etapa=etapa, panorama=panorama)
                 fatos.update(
                     bloqueio=panorama["bloqueio_da_etapa"],
