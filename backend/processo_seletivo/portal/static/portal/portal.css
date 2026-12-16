@@ -817,6 +817,10 @@ details.integridade .resumos{list-style:none;margin:.75rem 0 0;padding:0;display
 .linha-do-tempo .cancelado-texto{display:inline-block;margin-left:.5rem;font-size:.75rem;
   font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-fraco);
   text-decoration:none}
+/* O Evento que o desfecho do Edital interrompeu (achado de 16/12/2026): apagado como o por vir, e
+   sem o risco do cancelado, que é ato sobre o Evento. Quem diz por quê é a frase acima da lista. */
+.linha-do-tempo .marco.interrompido .rotulo{font-weight:400;color:var(--texto-fraco)}
+.cronograma-no-desfecho{margin:0 0 .85rem;font-weight:600;color:var(--texto)}
 /* "Acontecendo agora" no evento em curso (024, UX-019). O peso da fonte e a cor da borda diziam
    qual era o evento corrente, e nenhum dos dois chega a quem lê com leitor de tela — nem a quem
    não distingue a cor. A etiqueta diz em texto o que o desenho dizia sozinho. */
