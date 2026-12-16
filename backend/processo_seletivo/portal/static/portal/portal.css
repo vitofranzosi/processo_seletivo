@@ -1776,3 +1776,61 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .cancelar-a-inscricao{margin:1.5rem 0 .25rem}
 .ajuda-do-cancelamento{margin:.5rem 0 1.5rem;max-width:var(--leitura)}
 .ajuda-do-cancelamento summary{cursor:pointer;font-weight:600}
+/* **A pendência de identificação** (191, FR-9310, FR-9311, D-005). "Pede ação" leva o fundo e a borda
+   de atenção, os mesmos do selo `atencao` e do documento pendente da convocação, e o título começa por
+   ➜: o estado não depende da cor (UX-1160). A situação que não pede nada — documento recebido,
+   reaproveitado, prazo vencido, caso dissolvido — fica em moldura neutra. Antes, `.aviso` amarelo
+   marcava as duas coisas, e "nada a fazer" parecia pendência. */
+.acao-da-pessoa{margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--amarelo-fundo);
+  border:1px solid var(--amarelo);border-left:4px solid var(--amarelo);border-radius:0 var(--raio) var(--raio) 0;
+  max-width:var(--leitura);overflow-wrap:anywhere}
+.acao-da-pessoa>h2{margin:0 0 .5rem;font-size:1.125rem}
+.acao-da-pessoa p:last-child{margin-bottom:0}
+.acao-da-pessoa form{margin-top:1rem}
+.motivo-da-pendencia{font-weight:600}
+.prazo-da-acao .prazo{display:inline-block;margin-left:.35rem;padding:.05rem .45rem;border-radius:999px;
+  background:var(--verde-claro);color:var(--verde-escuro);font-size:.8125rem}
+.prazo-da-acao .prazo.urgente{background:var(--branco);color:var(--texto);border:1px solid var(--amarelo)}
+.situacao-da-identificacao{margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio);max-width:var(--leitura);overflow-wrap:anywhere}
+.situacao-da-identificacao>h2{margin:0 0 .5rem;font-size:1.0625rem}
+.situacao-da-identificacao p:last-child{margin-bottom:0}
+.substituir-o-documento{margin-top:.75rem}
+.substituir-o-documento summary{cursor:pointer;font-weight:600}
+.casos-da-identificacao{margin:.35rem 0 .75rem;padding-left:1.25rem;display:grid;gap:.4rem}
+.sair-pelo-cancelamento p:last-child{margin-bottom:0}
+/* O bloco do topo de "Minhas inscrições" (FR-9321): a mesma moldura, com uma linha por pendência. */
+.pendencias-de-identificacao ul{margin:.5rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem}
+.pendencias-de-identificacao li a{display:inline-block;margin-left:.25rem;font-weight:600}
+
+/* **O calendário da data de nascimento** (191, FR-9343 a FR-9346, D-007). O script cria o botão e o
+   diálogo; sem script, nada disto aparece e o campo é o da 180. A grade tem alvos de 44 px e cabe em
+   375 px: décadas e anos em três colunas, meses em três, dias em sete. */
+.campo-com-calendario{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.campo-com-calendario input{flex:0 1 11rem;min-width:0}
+.abrir-calendario{min-height:var(--controle-g);padding:.5rem .9rem;border:1px solid var(--verde);
+  border-radius:4px;background:var(--branco);color:var(--verde-texto);font:inherit;font-weight:600;
+  cursor:pointer}
+.abrir-calendario:hover{background:var(--verde-claro)}
+.abrir-calendario:focus-visible,.calendario button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.calendario{width:min(22rem,calc(100vw - 2rem));max-width:100%;padding:1rem;border:1px solid var(--borda);
+  border-radius:var(--raio);background:var(--branco);color:var(--texto)}
+.calendario::backdrop{background:rgba(0,0,0,.35)}
+.cabeca-do-calendario{display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem}
+.cabeca-do-calendario h2{margin:0;font-size:1.0625rem;flex:1}
+.voltar-no-calendario,.fechar-calendario{min-height:var(--controle-g);padding:.35rem .75rem;
+  border:1px solid var(--borda);border-radius:4px;background:var(--branco);color:var(--texto);font:inherit;
+  cursor:pointer}
+.voltar-no-calendario[hidden],.dias-da-semana[hidden]{display:none}
+.escolha-feita{margin:0 0 .5rem;min-height:1.5em;color:var(--texto-fraco);font-size:.9375rem}
+.grade-do-calendario{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.grade-do-calendario.de-dias{grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem}
+.grade-do-calendario button{min-height:44px;padding:.25rem;border:1px solid var(--borda);border-radius:4px;
+  background:var(--branco);color:var(--texto);font:inherit;cursor:pointer}
+.grade-do-calendario button:hover:not(:disabled){background:var(--verde-claro);border-color:var(--verde)}
+.grade-do-calendario button[aria-current="date"]{border:2px solid var(--verde);font-weight:700}
+.grade-do-calendario button:disabled{color:var(--texto-fraco);background:var(--cinza-fundo);cursor:not-allowed;
+  text-decoration:line-through}
+.dias-da-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem;margin:0 0 .2rem;
+  font-size:.8125rem;color:var(--texto-fraco);text-align:center}
+.rodape-do-calendario{display:flex;justify-content:flex-end;margin-top:.75rem}

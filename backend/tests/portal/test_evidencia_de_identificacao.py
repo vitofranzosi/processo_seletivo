@@ -95,10 +95,13 @@ def test_hash_divergente_impede_a_entrega(client, caso_de_cpf_da_maria, settings
 
 def test_minhas_inscricoes_oferece_a_acao_sem_expor_o_caso(client, caso_de_cpf_da_maria):
     identificar(client, MARIA)
+    # A primeira abertura do acesso leva à pendência (191, FR-9320); a lista é a segunda.
+    assert client.get(reverse("portal:inscricoes")).status_code == 302
 
     corpo = client.get(reverse("portal:inscricoes")).content.decode()
 
-    assert "Ação de identificação" in corpo
+    # O rótulo diz a ação, e não o assunto (191, FR-9304).
+    assert "Confirme sua identidade" in corpo
     assert reverse("portal:identificacao", args=[caso_de_cpf_da_maria.inscricao.id]) in corpo
     assert str(caso_de_cpf_da_maria.caso.id) not in corpo
 

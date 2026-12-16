@@ -15,6 +15,27 @@ esquerda, com a página vazia à direita (achado E7 do estudo de design system d
   <a class="acesso-a-conta" href="{% url 'portal:conta' %}">Acesso à conta</a>
 </div>
 {% include "portal/_mensagens.html" %}
+{% comment %}
+**A pendência de identificação antes da lista** (191, FR-9321): depois do redirecionamento da
+primeira abertura, é aqui que ela continua visível, com o prazo, na ordem da FR-9322. A moldura é a
+de "pede ação", e a marca ➜ diz o estado sem depender da cor (UX-1160).
+{% endcomment %}
+{% if pendencias_de_identificacao %}
+<section class="acao-da-pessoa pendencias-de-identificacao" aria-labelledby="titulo-das-pendencias">
+  <h2 id="titulo-das-pendencias"><span aria-hidden="true">➜</span> {% if pendencias_de_identificacao|length == 1 %}Confirme sua identidade{% else %}Confirme sua identidade em {{ pendencias_de_identificacao|length }} inscrições{% endif %}</h2>
+  <p>O CPF desta conta aparece em mais de uma inscrição enviada no mesmo Edital, feitas com e-mails
+    diferentes. Envie um documento de identificação para a comissão saber qual inscrição vale.</p>
+  <ul>
+    {% for pendencia in pendencias_de_identificacao %}
+    <li>
+      <strong>{{ pendencia.inscricao.processo|default:"Inscrição" }}</strong>{% if pendencia.inscricao.edital %} · {{ pendencia.inscricao.edital }}{% endif %}{% if pendencia.prazo %} · Prazo: {{ pendencia.prazo|ate_o_prazo }}{% endif %}
+      {% comment %} Com duas pendências, dois links iguais confundiriam o leitor de tela: o nome acessível leva o processo. {% endcomment %}
+      <a href="{% url 'portal:identificacao' pendencia.inscricao.id %}">Enviar documento de identificação<span class="oculto"> — {{ pendencia.inscricao.processo|default:"Inscrição" }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% if inscricoes %}
 {% comment %}
 Mais recente primeiro, e uma ação principal por item. A situação aparece por texto **e** por

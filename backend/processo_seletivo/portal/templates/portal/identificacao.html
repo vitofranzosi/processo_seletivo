@@ -1,45 +1,92 @@
-{% extends "portal/base.html" %}{% load arquivos_do_candidato %}
+{% extends "portal/base.html" %}{% load arquivos_do_candidato prazo_da_convocacao %}
 {% block titulo %}Identificação da inscrição{% endblock %}
 {% block conteudo %}
 <div class="jornada jornada-da-inscricao">
-  <p class="voltar"><a href="{% url 'portal:inscricoes' %}">← Minhas inscrições</a></p>
+  <p class="voltar"><a href="{% url 'portal:inscricoes' %}?todas=1">← Ver todas as minhas inscrições</a></p>
   <h1>Identificação da inscrição</h1>
   {% include "portal/_mensagens.html" %}
-  <p class="sub">Sua inscrição continua enviada. Esta ação fornece elementos para a análise
-    institucional e não confirma, por si só, a identidade de ninguém.</p>
+  {% comment %}
+  **O motivo, dito** (191, FR-9300; emenda à FR-8461 da `182`). A tela era neutra e a pessoa não
+  sabia por que lhe pediam documento. A frase admite a existência de outra inscrição com o mesmo CPF,
+  e nada além: nem Perfil, nem protocolo, nem e-mail, nem quantas (FR-9301). O vocabulário é o da
+  UX-1161 — a outra inscrição pode ser da própria pessoa, e por isso nada de "outra pessoa".
 
-  <section class="painel">
-    <h2>O que fazer</h2>
-    {% if contexto.dissolvido %}
-    <p class="aviso" role="status">Nada. Esta inscrição não precisa mais de identificação: ela
-      continua enviada, e não é necessário enviar documento.</p>
+  **Pede ação só o que pede ação** (FR-9310, FR-9311): o bloco de atenção existe só com a pendência.
+  Documento recebido, reaproveitado, prazo vencido e caso dissolvido são situação, em moldura neutra.
+  {% endcomment %}
+  {% if contexto.dissolvido %}
+  <section class="situacao-da-identificacao" aria-labelledby="titulo-da-situacao">
+    <h2 id="titulo-da-situacao">Nada a fazer</h2>
+    <p>Esta inscrição não precisa mais de identificação: ela continua enviada, e não é necessário
+      enviar documento.</p>
+  </section>
+  {% elif pendente %}
+  <section class="acao-da-pessoa" aria-labelledby="titulo-da-acao">
+    <h2 id="titulo-da-acao"><span aria-hidden="true">➜</span> Confirme sua identidade</h2>
+    <p class="motivo-da-pendencia">O CPF desta conta aparece em mais de uma inscrição enviada neste
+      Edital, feitas com e-mails diferentes. Para a comissão saber qual inscrição vale, envie um
+      documento de identificação.</p>
+    <p><strong>Qual documento:</strong> {{ contexto.instrucoes }}</p>
+    {% if contexto.prazo %}<p class="prazo-da-acao"><strong>Prazo:</strong> {{ contexto.prazo|ate_o_prazo }}{% if dias_restantes is not None %}
+      <span class="prazo{% if dias_restantes < 3 %} urgente{% endif %}">{% if dias_restantes == 0 %}Último dia.{% elif dias_restantes == 1 %}Falta 1 dia.{% else %}Faltam {{ dias_restantes }} dias.{% endif %}</span>{% endif %}</p>{% endif %}
+    {% include "portal/_envio_da_identificacao.html" with rotulo="Enviar documento" %}
+  </section>
+  {% else %}
+  <section class="situacao-da-identificacao" aria-labelledby="titulo-da-situacao">
+    {% if contexto.evidencias %}
+    <h2 id="titulo-da-situacao"><span aria-hidden="true">✓</span> Documento recebido</h2>
+    <p>A comissão vai analisar os documentos e decidir qual inscrição vale. Você não precisa fazer
+      mais nada agora.</p>
+    {% elif contexto.documentos_reaproveitados %}
+    <h2 id="titulo-da-situacao"><span aria-hidden="true">✓</span> Documento já recebido</h2>
+    <p>O Edital já recebeu documento de identificação nesta participação. Não é necessário enviar
+      outra cópia agora.</p>
     {% else %}
-    <p>{{ contexto.instrucoes }}</p>
-    {% if contexto.prazo %}<p><strong>Prazo:</strong> {{ contexto.prazo|date:"d/m/Y \u00e0\s H:i" }}</p>{% endif %}
-    {% if contexto.documentos_reaproveitados %}
-    <p class="aviso" role="status">O Edital já recebeu documento de identificação nesta
-      participação. Não é necessário enviar outra cópia agora.</p>
-    {% elif pode_enviar %}
-    <form method="post" enctype="multipart/form-data" novalidate>
-      {% csrf_token %}
-      <div class="campo">
-        <label for="id_tipo">{{ formulario.tipo.label }}</label>
-        {{ formulario.tipo }}
-      </div>
-      <div class="campo">
-        <label for="id_arquivo">{{ formulario.arquivo.label }}</label>
-        {{ formulario.arquivo }}
-        <span class="dica">Somente PDF, até {% limite_de_arquivo %}.</span>
-      </div>
-      {% if erro %}<p class="recusa" role="alert">{{ erro }}</p>{% endif %}
-      <button class="principal" type="submit">Enviar documento</button>
-    </form>
-    {% else %}
-    <p class="aviso">O prazo de envio terminou. A comissão ainda pode decidir com os elementos
-      legitimamente disponíveis.</p>
+    <h2 id="titulo-da-situacao">Prazo de envio encerrado</h2>
+    <p>O prazo de envio terminou{% if contexto.prazo %} {{ contexto.prazo|date:"d/m/Y \à\s H\hi" }}{% endif %}.
+      A comissão ainda pode decidir com os elementos legitimamente disponíveis.</p>
     {% endif %}
+    {% if pode_enviar and contexto.evidencias %}
+    <details class="substituir-o-documento"{% if erro %} open{% endif %}>
+      <summary>Enviar outro arquivo</summary>
+      {% include "portal/_envio_da_identificacao.html" with rotulo="Enviar outro arquivo" %}
+    </details>
     {% endif %}
   </section>
+  {% endif %}
+
+  {% if not contexto.dissolvido %}
+  <section class="painel">
+    <h2>Por que isso aconteceu</h2>
+    <p>O sistema compara o CPF das inscrições enviadas em cada Edital. Quando o mesmo CPF aparece em
+      inscrições feitas com e-mails diferentes, cada conta recebe este pedido.</p>
+    <ul class="casos-da-identificacao">
+      <li><strong>Se você fez mais de uma inscrição</strong> — por exemplo, criou outra conta para
+        corrigir a primeira —, envie o documento. A comissão confirma que as inscrições são suas e
+        decide qual vale.</li>
+      <li><strong>Se você não reconhece outra inscrição</strong>, envie o documento mesmo assim. A
+        comissão analisa os documentos de cada conta antes de decidir.</li>
+    </ul>
+    <p>Sua inscrição continua enviada. A falta do documento não a cancela nem a invalida, e esta
+      ação não confirma, por si só, a identidade de ninguém.</p>
+  </section>
+  {% endif %}
+
+  {% comment %}
+  **O cancelamento como saída** (191, FR-9330 a FR-9332): só enquanto a `190` o admite, e abaixo da
+  ação principal. O link leva à tela de consequências da `190`, que pede código e ciência como
+  sempre (FR-9333). Fora da janela, nada aparece — nem a explicação de que já não dá.
+  {% endcomment %}
+  {% if cancelamento.pode %}
+  <section class="painel sair-pelo-cancelamento" aria-labelledby="titulo-do-cancelamento">
+    <h2 id="titulo-do-cancelamento">Se você não quer esta inscrição</h2>
+    <p>Se você fez mais de uma inscrição e não quer esta, pode cancelá-la{% if cancelamento.fim %}
+      até {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}. O cancelamento é definitivo, vale
+      só para esta inscrição e não muda a inscrição feita com o outro e-mail. Cancelada, esta
+      inscrição deixa de pedir documento.</p>
+    <p><a class="secundario acao-de-cancelar" href="{% url 'portal:cancelar-inscricao' contexto.inscricao.id %}">Cancelar esta inscrição</a></p>
+  </section>
+  {% endif %}
 
   {% if contexto.evidencias %}
   <section class="painel">
@@ -48,7 +95,7 @@
       {% for evidencia in contexto.evidencias %}
       <li>
         <strong>{{ evidencia.get_tipo_display }}</strong><br>
-        <span class="sub">Recebido em {{ evidencia.enviada_em|date:"d/m/Y \u00e0\s H:i" }} ·
+        <span class="sub">Recebido em {{ evidencia.enviada_em|date:"d/m/Y à\s H:i" }} ·
           {{ evidencia.tamanho|filesizeformat }}</span><br>
         <span class="codigo">SHA-256: {{ evidencia.sha256 }}</span><br>
         <a href="{% url 'portal:evidencia-de-identificacao' contexto.inscricao.id evidencia.id %}">Ver arquivo</a>

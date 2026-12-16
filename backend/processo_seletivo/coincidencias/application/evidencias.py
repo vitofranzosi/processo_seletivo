@@ -315,6 +315,40 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
             "prazo": prazo,
             "pode_enviar": pode_enviar,
             "recebeu": recebeu,
-            "rotulo": "Documento recebido" if recebeu else "Ação de identificação",
+            "rotulo": _rotulo(recebeu=recebeu, pode_enviar=pode_enviar),
         }
     return acoes
+
+
+def _rotulo(*, recebeu, pode_enviar):
+    """O selo diz a ação que se espera da pessoa, e não o assunto (191, FR-9304).
+
+    "Ação de identificação" nomeava o tema e deixava a pessoa sem saber o que fazer. O prazo vencido
+    sem documento tinha o mesmo rótulo da pendência, e por isso parecia que ainda dava tempo.
+    """
+    if recebeu:
+        return "Documento recebido"
+    if pode_enviar:
+        return "Confirme sua identidade"
+    return "Identificação: prazo encerrado"
+
+
+def pendencias_de_identificacao(acoes, inscricoes):
+    """As ações que ainda pedem algo, na ordem em que a pessoa deve atendê-las (191, FR-9322).
+
+    A mesma leitura que decide o selo decide o redirecionamento (D-001): duas definições de
+    "pendente" divergiriam, e a pessoa seria levada a uma tela que a lista não marca. Prazo mais
+    próximo primeiro; sem prazo, depois de todas as que têm; no empate, a inscrição mais recente.
+    """
+    enviadas_em = {item.id: item.submitted_at for item in inscricoes}
+    pendentes = [
+        {"inscricao_id": inscricao_id, **acao}
+        for inscricao_id, acao in acoes.items()
+        if acao["pode_enviar"]
+    ]
+    # Duas passadas estáveis: a segunda decide, e a primeira só desempata. A âncora é sempre uma
+    # inscrição enviada, e por isso tem `submitted_at`.
+    pendentes.sort(key=lambda item: enviadas_em[item["inscricao_id"]], reverse=True)
+    # O `0` nunca se compara com uma data: o primeiro elemento já separa quem não tem prazo.
+    pendentes.sort(key=lambda item: (item["prazo"] is None, item["prazo"] or 0))
+    return pendentes

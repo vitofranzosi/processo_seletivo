@@ -92,6 +92,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
     formatar_cpf,
     formatar_data,
     formatar_telefone,
+    limites_da_data_de_nascimento,
     telefone_valido,
 )
 from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
@@ -1706,7 +1707,8 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
             if cancelada
             else "Ver convocação"
             if aberta
-            else "Enviar identificação"
+            # O verbo e o objeto (191, FR-9304): "Enviar identificação" não dizia o que enviar.
+            else "Enviar documento de identificação"
             if identificacao and identificacao["pode_enviar"]
             else "Acompanhar"
             if enviada
@@ -1786,6 +1788,9 @@ def meus_dados(request):
         # que já está certo (UX-1001).
         "foco_na_data": bool(registro.nome and registro.cpf_normalizado)
         and registro.data_nascimento is None,
+        # O que o calendário deixa escolher (191, FR-9346), na data de Brasília, pela regra que o
+        # servidor aplica ao guardar. O calendário não decide nada: o servidor confere de novo.
+        "limites_da_data": limites_da_data_de_nascimento(timezone.localdate()),
         "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
     }
     if request.method != "POST":
@@ -2003,10 +2008,24 @@ def inscricoes(request):
     conteudos = _conteudos_publicados(minhas)
     agora = timezone.now()
     convocacoes = _convocacoes_da_lista(minhas)
-    from processo_seletivo.coincidencias.application.evidencias import acoes_por_inscricao
+    from processo_seletivo.coincidencias.application.evidencias import (
+        acoes_por_inscricao,
+        pendencias_de_identificacao,
+    )
     from processo_seletivo.coincidencias.application.participacao import efeitos_para_identidade
 
     identificacoes = acoes_por_inscricao(minhas, identity_subject=identidade.subject, agora=agora)
+    pendencias = pendencias_de_identificacao(identificacoes, minhas)
+    # **A pendência de identificação vem antes da lista, uma vez por acesso** (191, FR-9320,
+    # D-003). Ela tem prazo, e um selo entre outros não a fazia ser vista. Só aqui, e não num
+    # middleware: quem entrou indo a uma vaga, a uma convocação ou ao comprovante chega aonde ia
+    # (FR-9323). "Ver todas as minhas inscrições" (`?todas=1`) conta como ter visto (FR-9324).
+    mostrada = identidade_do_candidato.CHAVE_IDENTIFICACAO_MOSTRADA
+    if request.GET.get("todas"):
+        request.session[mostrada] = True
+    elif pendencias and not request.session.get(mostrada):
+        request.session[mostrada] = True
+        return redirect(reverse("portal:identificacao", args=[pendencias[0]["inscricao_id"]]))
     efeitos_de_cpf = efeitos_para_identidade(inscricoes=minhas, identity_subject=identidade.subject)
     itens = []
     for registro in minhas:
@@ -2020,11 +2039,18 @@ def inscricoes(request):
         )
         item["efeito_de_cpf"] = efeitos_de_cpf.get(registro.id)
         itens.append(item)
+    por_id = {item["id"]: item for item in itens}
     return render(
         request,
         "portal/inscricoes.html",
         {
             "inscricoes": itens,
+            # O bloco do topo, na ordem da FR-9322 (FR-9321): o cartão de cada uma, para o nome
+            # do processo e do Edital, e o prazo da própria pendência.
+            "pendencias_de_identificacao": [
+                {"inscricao": por_id[item["inscricao_id"]], "prazo": item["prazo"]}
+                for item in pendencias
+            ],
             # O convite de retomada só aparece para quem pode aceitá-lo: identidade sem inscrição
             # alguma e com um endereço que consta de participação anterior de outra identidade. A
             # lista já foi materializada acima; perguntar de novo ao banco seria consulta a mais.
@@ -2850,6 +2876,18 @@ def identificacao_da_inscricao(request, inscricao_id):
             return redirect(reverse("portal:identificacao", args=[inscricao_id]))
     elif request.method == "POST":
         erro = "Confira o tipo e escolha um arquivo em PDF."
+    # A pessoa viu a pendência neste acesso, por qualquer caminho (191, D-002): sem a marca, quem
+    # chegasse pela ação do cartão seria levado de volta a esta tela ao abrir a lista.
+    request.session[identidade_do_candidato.CHAVE_IDENTIFICACAO_MOSTRADA] = True
+    agora = timezone.now()
+    pode_enviar = (
+        contexto.solicitacao is not None
+        and not contexto.dissolvido
+        and (contexto.prazo is None or agora <= contexto.prazo)
+    )
+    # **Pede ação** só o que pede ação (191, FR-9310, FR-9311): o documento reaproveitado, o já
+    # recebido, o prazo vencido e o caso dissolvido são situação, e não pendência.
+    pendente = pode_enviar and not contexto.evidencias and not contexto.documentos_reaproveitados
     return render(
         request,
         "portal/identificacao.html",
@@ -2857,9 +2895,19 @@ def identificacao_da_inscricao(request, inscricao_id):
             "contexto": contexto,
             "formulario": formulario,
             "erro": erro,
-            "pode_enviar": contexto.solicitacao is not None
-            and not contexto.dissolvido
-            and (contexto.prazo is None or timezone.now() <= contexto.prazo),
+            "pode_enviar": pode_enviar,
+            "pendente": pendente,
+            # A urgência do prazo é a da vitrine (menos de três dias), e não um limiar novo.
+            "dias_restantes": _dias_ate(contexto.prazo, agora)
+            if pendente and contexto.prazo
+            else None,
+            # O cancelamento como saída, só enquanto a 190 o admite (FR-9330, FR-9332). O caso
+            # dissolvido não pede nada, e oferecer o cancelamento ali seria sugerir que pede.
+            "cancelamento": (
+                _oferta_de_cancelamento(contexto.inscricao, contexto.inscricao.versao_aceita)
+                if pendente
+                else None
+            ),
             **_mensagens(request),
         },
     )

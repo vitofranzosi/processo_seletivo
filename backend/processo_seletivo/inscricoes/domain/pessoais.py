@@ -5,7 +5,7 @@ vê numa listagem. Espalhada pelos templates, a mesma pergunta seria respondida 
 em cada tela, e ninguém teria decidido nada (FR-073).
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 MASCARA = "***.{}.{}-**"
 
@@ -136,6 +136,23 @@ def ler_data_de_nascimento(texto: str, hoje):
     if _anos_completos(lida, hoje) > IDADE_MAXIMA:
         raise DataDeNascimentoRecusada(RECUSA_ANTIGA)
     return lida
+
+
+def limites_da_data_de_nascimento(hoje):
+    """A primeira e a última data que `ler_data_de_nascimento` aceita hoje (191, FR-9346).
+
+    O calendário do portal desabilita o que fica fora delas. Vêm daqui, e não do relógio do
+    aparelho, pela mesma razão do `hoje` acima: o aparelho pode estar errado, e em UTC "ontem"
+    mudaria às 21h. A última é ontem (FR-8305 da `180`); a primeira é o dia seguinte a "hoje há
+    `IDADE_MAXIMA + 1` anos", porque nesse dia a pessoa completaria mais de `IDADE_MAXIMA` anos.
+    """
+    ano = hoje.year - IDADE_MAXIMA - 1
+    try:
+        limite = hoje.replace(year=ano)
+    except ValueError:
+        # 29/02 num ano sem ele: o aniversário de quem nasceu em 01/03 é o que conta.
+        limite = date(ano, 3, 1) - timedelta(days=1)
+    return limite + timedelta(days=1), hoje - timedelta(days=1)
 
 
 def _anos_completos(nascimento, hoje) -> int:
