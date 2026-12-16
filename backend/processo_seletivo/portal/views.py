@@ -105,6 +105,7 @@ from processo_seletivo.portal import requerimento as formulario_do_requerimento
 from processo_seletivo.portal import situacao as situacao_da_inscricao
 from processo_seletivo.portal.arquivos import entregar_ao_titular
 from processo_seletivo.processos.application.selectors import desfechos
+from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.publicacoes.infrastructure.pdf import teto_de_inscricoes
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
@@ -761,7 +762,15 @@ def selecao(request, edital_id, *, assistente=True):
     # publicado e já era renderizado — mas só no acompanhamento, isto é, **depois** de a pessoa se
     # inscrever. Quem já se inscreveu via o calendário; quem estava decidindo se valia a pena, não.
     # É a mesma função que serve as duas telas, e não uma segunda leitura do mesmo dado.
-    contexto["cronograma"] = leitura.cronograma(versao.content, agora)
+    #
+    # **E com o desfecho**: o Edital cancelado no meio do período dizia no cabeçalho que não recebe
+    # inscrições e, no Cronograma ao lado, que elas estavam acontecendo (achado de 16/12/2026).
+    contexto["cronograma"] = leitura.cronograma(
+        versao.content, agora, desfecho=contexto["desfecho"]
+    )
+    contexto["desfecho_do_cronograma"] = leitura.desfecho_do_cronograma(
+        contexto["cronograma"], contexto["desfecho"]
+    )
     # **O que acontece agora e o que vem depois** (047, `FR-767`, `FR-768`), no cabeçalho, onde a
     # pessoa decide. Só sem desfecho do Edital: de um Edital que acabou não há próximo a anunciar,
     # e o de Processo encerrado continua correndo pelo próprio cronograma.
@@ -2325,6 +2334,15 @@ def acompanhamento(request, inscricao_id):
     chamada = vigentes_por_inscricao([registro.id]).get(registro.id)
     convocacao = _convocacao_para_a_tela(chamada, agora)
     requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
+    # **O Cronograma com o desfecho do Edital**, a mesma regra da página da seleção (achado de
+    # 16/12/2026). Só o estado final do **próprio** Edital interrompe o Cronograma, e ele já veio
+    # com a inscrição: sem ele, nenhuma consulta; com ele, a do ato que dá a data à frase.
+    desfecho_do_edital = (
+        desfechos([registro.edital])[registro.edital_id]
+        if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
+        else None
+    )
+    cronograma = leitura.cronograma(versao.content, agora, desfecho=desfecho_do_edital)
     # **As obrigações da convocação, e só com convocação** (118, FR-3734): sem ela nada aqui
     # consulta; com ela, a leitura documental é a da tela da convocação, em número fixo de
     # consultas. É ela que impede o Requerimento enviado de esconder os documentos (F1).
@@ -2406,7 +2424,10 @@ def acompanhamento(request, inscricao_id):
             **convocacao,
             "requerimento": requerimento,
             "fatos": _fatos_da_participacao(registro),
-            "cronograma": leitura.cronograma(versao.content, agora),
+            "cronograma": cronograma,
+            "desfecho_do_cronograma": leitura.desfecho_do_cronograma(
+                cronograma, desfecho_do_edital
+            ),
             # **Acréscimo, e não reescrita.** `_fatos_da_participacao` continua descrevendo fatos
             # da própria inscrição — o que a pessoa fez —, e a publicação é ato de terceiro sobre
             # ela. Misturar as duas coisas na mesma lista devolveria à tela justamente a confusão

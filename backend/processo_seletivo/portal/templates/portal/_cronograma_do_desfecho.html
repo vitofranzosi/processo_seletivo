@@ -1,0 +1,24 @@
+{% comment %}
+**A frase do desfecho, acima do Cronograma** (achado de 16/12/2026, o do Cronograma de Edital
+cancelado). Com o Edital cancelado ou encerrado, o que estava em curso ou por vir perde a marca de
+fase — mas ausência de marca não explica nada a quem lê só esta seção, que na página pública fica
+ao lado, longe do cabeçalho. É o precedente do Evento cancelado (047, FR-766): o fato é dito em
+texto, e a data publicada continua à vista, porque é o que o Edital declarou.
+
+Só existe quando alguma linha foi interrompida (`leitura.desfecho_do_cronograma`): o Edital que
+cumpriu o cronograma inteiro e encerrou não tem data que deixou de se realizar.
+
+**"Não se realiza" só para o cancelado** (revisão de 16/12/2026, decisão do usuário). O cancelamento
+interrompe: o que não aconteceu até ali não acontece mais. O encerramento é o fim regular, e um
+Evento com data por vir pode já ter acontecido antes dela — o resultado publicado antes do previsto,
+e o Edital encerrado em seguida. Dizer dele que não se realiza afirmaria o contrário do fato.
+{% endcomment %}
+{% if desfecho_do_cronograma %}
+<p class="cronograma-no-desfecho">
+  {% if desfecho_do_cronograma.operacao == "CANCELADO" %}
+  Edital cancelado{% if desfecho_do_cronograma.em %} em {{ desfecho_do_cronograma.em|date:"d/m/Y" }}{% endif %}. As datas abaixo são as publicadas; o que estava em curso ou por vir não se realiza.
+  {% else %}
+  Edital encerrado{% if desfecho_do_cronograma.em %} em {{ desfecho_do_cronograma.em|date:"d/m/Y" }}{% endif %}. As datas abaixo são as publicadas.
+  {% endif %}
+</p>
+{% endif %}

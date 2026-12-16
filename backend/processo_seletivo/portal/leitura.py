@@ -34,11 +34,20 @@ from processo_seletivo.shared.texto import dobrar
 # ---------------------------------------------------------------------------
 
 
-def cronograma(conteudo, agora):
+def cronograma(conteudo, agora, *, desfecho=None):
     """Os Eventos do processo, na ordem publicada, com a situação **do evento**.
 
     Concluído, em curso ou por vir descrevem o Evento — nunca a pessoa. É a mesma distinção da
     `FR-076`, dita em dado: nada aqui sabe quem está lendo (FR-126).
+
+    **O desfecho do Edital vence a fase** (achado de 16/12/2026, o do Cronograma de Edital
+    cancelado). A régua só conhece as datas e o status do Evento, e o Edital cancelado no meio do
+    período tinha o cabeçalho dizendo *"Não recebe inscrições"* e o Cronograma, na mesma página,
+    *"Acontecendo agora"*. Com o desfecho do **próprio** Edital, o que estava em curso ou por vir
+    sai `interrompido`: sem marca de fase, sem `aria-current`, e com a data publicada à vista,
+    porque ela é o que o Edital declarou (Princípio II). O concluído continua concluído — aquilo
+    aconteceu —, e o Evento cancelado continua dito como tal (`FR-766`). O desfecho **do Processo**
+    não interrompe nada, pela mesma razão por que não fecha o recebimento (`Desfecho.do_edital`).
 
     **O caso vazio não é decidido aqui.** A função devolve lista vazia, e cada tela resolve o que
     fazer com isso: a área do candidato escreve que o Edital não publicou cronograma, porque ali o
@@ -46,11 +55,14 @@ def cronograma(conteudo, agora):
     seção inteira, porque ali o assunto é o Edital e dizer "não publicou" afirmaria uma omissão que
     o Edital pode nunca ter tido o que declarar (FR-128).
     """
+    interrompe = desfecho is not None and desfecho.do_edital
     eventos = []
     for evento in sorted(conteudo.get("schedule") or [], key=lambda item: item.get("order") or 0):
         inicio = parse_datetime(evento.get("startAt") or "")
         fim = parse_datetime(evento.get("endAt") or "") if evento.get("endAt") else None
         situacao = situacao_do_evento(evento, conteudo, agora)
+        if interrompe and situacao in INTERROMPIDAS_PELO_DESFECHO:
+            situacao = INTERROMPIDO
         eventos.append(
             {
                 "nome": evento.get("description") or evento.get("type") or "",
@@ -76,6 +88,26 @@ CLASSE_DA_FASE = {
     calendario.CONCLUIDO: "concluido",
 }
 CANCELADO = "cancelado"
+# A quinta, que não é fase: o Evento que o desfecho do Edital alcançou antes de acontecer, ou no
+# meio. Classe própria, e não a vazia, porque o desenho a diz apagada como a do Evento por vir — mas
+# sem o risco do cancelado, que é ato sobre o Evento, e este não é.
+INTERROMPIDO = "interrompido"
+INTERROMPIDAS_PELO_DESFECHO = (
+    CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
+    CLASSE_DA_FASE[calendario.PLANEJADO],
+)
+
+
+def desfecho_do_cronograma(eventos, desfecho):
+    """O desfecho que a frase acima do Cronograma diz, ou `None`.
+
+    **Só quando alguma linha foi interrompida.** O Edital encerrado depois de cumprir o cronograma
+    inteiro não tem o que explicar ali: o cabeçalho já diz o encerramento, e a frase sobre datas
+    publicadas e o que não se realiza seria ruído sobre uma lista de ✓.
+    """
+    if any(evento["situacao"] == INTERROMPIDO for evento in eventos):
+        return desfecho
+    return None
 
 
 def situacao_do_evento(evento, conteudo, agora):
