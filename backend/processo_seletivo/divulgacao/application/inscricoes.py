@@ -428,7 +428,7 @@ def aferir(*, edital, natureza, etapa_id=None, at):
     if participacao.casos_pendentes:
         impedimentos.append(
             (
-                "coincidencia_de_cpf_pendente",
+                participacao_de_cpf.CASO_PENDENTE,
                 "A publicação aguarda a conclusão institucional de coincidências de CPF.",
             )
         )
