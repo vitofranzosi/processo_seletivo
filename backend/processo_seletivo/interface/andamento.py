@@ -116,6 +116,8 @@ PUBLICAR_ETAPA = "publicar_etapa"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
 
+#: A espera da porta enquanto as inscrições correm (193, FR-9540, UX-1302).
+RAZAO_DAS_INSCRICOES_ABERTAS = "aguarda o fim do período de inscrições"
 #: A espera da Etapa enquanto há caso de CPF coincidente pendente (182). Diz onde se resolve: o
 #: caminho é a fila de coincidências, que o Centro oferece a quem alcança algum caso.
 RAZAO_DA_COINCIDENCIA_PENDENTE = (
@@ -406,6 +408,16 @@ def situacoes_da_etapa(f):
     # dizer que ela espera o CPF daria a causa errada. Sem panorama não há contagem a dizer; a Mesa
     # continua aberta a quem já tem inscrição atribuída — a trava da 182 está em propor a
     # distribuição e em consolidar, e não em avaliar.
+    if f.get("aguarda_inscricoes"):
+        # A porta da participação espera o fim do período de inscrições (193, FR-9540): até lá,
+        # pode chegar a inscrição que abre ou reabre um caso. Espera, e ninguém a encerra antes.
+        celula = _c(
+            AGUARDA,
+            natureza=ETAPA,
+            ato=f"Determinar quem participa de {nome}",
+            razao=RAZAO_DAS_INSCRICOES_ABERTAS,
+        )
+        return celula, [celula, *_avaliar_minhas(f)]
     if f.get("coincidencia_pendente"):
         # Espera, e não ato de alguém: quem a encerra é a análise dos casos, na fila. O link vai a
         # quem alcança algum caso, que é quem pode fazer a espera acabar.
@@ -2094,7 +2106,10 @@ class _Leitor:
         qualquer outra continua sendo defeito, e chega ao log.
         """
         from processo_seletivo.coincidencias.application.divergencias import CADEIA_SEM_SUCESSOR
-        from processo_seletivo.coincidencias.application.participacao import CASO_PENDENTE
+        from processo_seletivo.coincidencias.application.participacao import (
+            CASO_PENDENTE,
+            PERIODO_ABERTO,
+        )
         from processo_seletivo.shared.api.problems import DomainError
 
         if self._recusa_da_participacao is not None:
@@ -2102,16 +2117,23 @@ class _Leitor:
         try:
             return ler()
         except DomainError as recusa:
-            if recusa.code not in (CASO_PENDENTE, CADEIA_SEM_SUCESSOR):
+            # A espera do período (193, FR-9540) é espera como a dos casos, e não defeito.
+            if recusa.code not in (CASO_PENDENTE, CADEIA_SEM_SUCESSOR, PERIODO_ABERTO):
                 raise
             self._recusa_da_participacao = (recusa.code, recusa.detail)
             return None
 
     def _fatos_da_recusa(self):
-        """O que `situacoes_da_etapa` lê da recusa: a espera pelos casos, ou o impedimento."""
-        from processo_seletivo.coincidencias.application.participacao import CASO_PENDENTE
+        """O que `situacoes_da_etapa` lê da recusa: a espera pelos casos ou pelo fim das
+        inscrições, ou o impedimento."""
+        from processo_seletivo.coincidencias.application.participacao import (
+            CASO_PENDENTE,
+            PERIODO_ABERTO,
+        )
 
         codigo, frase = self._recusa_da_participacao
+        if codigo == PERIODO_ABERTO:
+            return {"aguarda_inscricoes": True}
         if codigo != CASO_PENDENTE:
             return {"participacao_impedida": frase}
         if self._url_da_fila is None:

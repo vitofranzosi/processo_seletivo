@@ -53,7 +53,7 @@ def conteudo(**extra):
             {"key": "perfis", "content": "gerada"},
         ],
         "attachments": [{"label": "Anexo I — Autodeclaração"}],
-        "coincidentCpfRule": {"institutionalEmail": "selecao@campus.example"},
+        "coincidentCpfRule": None,
         "matriculationRequest": {"moment": "NA_CONVOCACAO"},
     }
     base.update(extra)
@@ -130,14 +130,13 @@ def test_o_resumo_conta_so_as_secoes_que_a_copia_leva():
 # --- itens a revisar (FR-9032) --------------------------------------------------------------------
 
 
-def test_os_itens_a_revisar_nomeiam_as_seis_categorias():
+def test_os_itens_a_revisar_nomeiam_as_categorias_do_conteudo():
     itens = modelos.itens_a_revisar(conteudo())
     assert {item["categoria"] for item in itens} == {
         "vagas",
         "fundamentos",
         "datas",
         "textos",
-        "contatos",
         "anexos",
     }
     assert {"categoria": "vagas", "rotulo": "Técnico em Informática"} in itens
@@ -159,6 +158,12 @@ def test_os_itens_nao_carregam_valor_normativo():
     assert "Campus Vitória" not in texto
 
 
+def test_a_regra_legada_de_cpf_coincidente_nao_vira_item_de_contato():
+    # 193 (FR-9505): o e-mail da regra saiu; um Edital legado copiado não pede revisão dele.
+    legado = conteudo(coincidentCpfRule={"institutionalEmail": "selecao@campus.example"})
+    assert "contatos" not in {item["categoria"] for item in modelos.itens_a_revisar(legado)}
+
+
 def test_perfil_sem_vaga_e_secao_vazia_nao_viram_item():
     perfil = {**conteudo()["profiles"][0], "immediateVacancies": 0, "vacancyTable": []}
     itens = modelos.itens_a_revisar(conteudo(profiles=[perfil], sections=[], schedule=[]))
@@ -172,7 +177,6 @@ def test_os_grupos_seguem_a_ordem_das_categorias_e_dizem_a_etapa():
         "vagas",
         "datas",
         "textos",
-        "contatos",
         "anexos",
         "fundamentos",
     ]
@@ -180,7 +184,6 @@ def test_os_grupos_seguem_a_ordem_das_categorias_e_dizem_a_etapa():
         "vagas": "perfis",
         "datas": "cronograma",
         "textos": "conteudo",
-        "contatos": "inscricao",
         "anexos": "anexos",
         "fundamentos": "perfis",
     }

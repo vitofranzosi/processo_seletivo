@@ -6,13 +6,17 @@ from datetime import datetime
 from uuid import UUID
 
 from django.db.models import QuerySet
-from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.coincidencias.models import (
     CasoDeCpfCoincidente,
     DecisaoDeCpfCoincidente,
     EfeitoDaInscricao,
     ManifestacaoDoCaso,
+)
+from processo_seletivo.inscricoes.domain.periodo import (
+    ENCERRADO,
+    NAO_DESIGNADO,
+    periodo_de_inscricoes,
 )
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -30,6 +34,10 @@ class AfericaoDaParticipacao:
     decisoes_aplicadas: tuple[UUID, ...]
     casos_pendentes: tuple[UUID, ...]
     assinatura: str
+    # **O período de inscrições terminou?** (193, FR-9540). Fica fora da assinatura: não muda
+    # quais inscrições são efetivas, só se o recorte pode ser consumido. Enquanto o período corre,
+    # pode chegar a inscrição que abre ou reabre um caso, e o universo não está fechado.
+    periodo_encerrado: bool = True
 
 
 def _ordenados(valores):
@@ -78,26 +86,28 @@ def assinatura_do_universo(inscricoes) -> str:
     return canonical_sha256(linhas)
 
 
-def _fim_da_revisao(conteudo):
-    regra = conteudo.get("coincidentCpfRule") or {}
-    evento_id = regra.get("reviewEventId")
-    evento = next(
-        (
-            item
-            for item in conteudo.get("schedule") or []
-            if isinstance(item, dict) and item.get("id") == evento_id
-        ),
-        None,
-    )
-    return parse_datetime(evento.get("endAt")) if evento and evento.get("endAt") else None
-
-
 def _regra_que_afeta_efeitos(conteudo):
-    regra = conteudo.get("coincidentCpfRule") or {}
-    return {
-        "effectiveRegistrationRule": regra.get("effectiveRegistrationRule"),
-        "maxInscricoesPorCandidato": conteudo.get("maxInscricoesPorCandidato"),
-    }
+    """O que, na norma, muda os efeitos da decisão: o teto do Edital (182, FR-8443).
+
+    **Só o teto, desde a `193`.** A `182` comparava também a `effectiveRegistrationRule` da regra
+    do Edital; a regra deixou de existir (FR-9500), e a versão nova a tem nula. Comparada, a
+    decisão tomada sob uma versão antiga seria lida como obsoleta para sempre.
+    """
+    return {"maxInscricoesPorCandidato": conteudo.get("maxInscricoesPorCandidato")}
+
+
+def revisao_pendente(caso, decisao) -> bool:
+    """Há pedido de revisão registrado depois da decisão vigente? (193, FR-9531, D-001)
+
+    Sem prazo de revisão, a data do pedido não o torna tardio: registrado, ele devolve o caso à
+    pendência até a decisão sucessora. A manifestação recebida antes da decisão já foi considerada
+    por ela, e não reabre nada.
+    """
+    return ManifestacaoDoCaso.objects.filter(
+        caso=caso,
+        natureza=ManifestacaoDoCaso.Natureza.REVISAO,
+        recebida_em__gt=decisao.decidida_em,
+    ).exists()
 
 
 def _decisao_vigente_e_completa(caso, universo, versao, conteudo, instante):
@@ -118,15 +128,9 @@ def _decisao_vigente_e_completa(caso, universo, versao, conteudo, instante):
     norma_da_decisao = elevar(decisao.versao_consolidada.content)
     if _regra_que_afeta_efeitos(norma_da_decisao) != _regra_que_afeta_efeitos(conteudo):
         return None
-    fim = _fim_da_revisao(conteudo)
-    if fim is None or instante <= fim:
-        return None
-    if ManifestacaoDoCaso.objects.filter(
-        caso=caso,
-        natureza=ManifestacaoDoCaso.Natureza.REVISAO,
-        recebida_em__gt=decisao.decidida_em,
-        recebida_em__lte=fim,
-    ).exists():
+    # **A decisão vale na confirmação** (193, FR-9530). A `182` só a aplicava depois do fim do
+    # Evento de revisão, e o Evento sem término travou as Etapas do 101/2026 da homologação.
+    if revisao_pendente(caso, decisao):
         return None
     return decisao
 
@@ -152,13 +156,13 @@ def aferir(
     recorte = list(consulta.order_by("id"))
     ids_do_recorte = {inscricao.id for inscricao in recorte}
 
-    regra = conteudo.get("coincidentCpfRule")
     efetivas = set(ids_do_recorte)
     substituidas = set()
     sem_efeito = set()
     decisoes = set()
     pendentes = set()
-    if regra is not None and recorte:
+    # **Todo Edital, com ou sem a regra da `182` no conteúdo** (193, FR-9500, FR-9510).
+    if recorte:
         cpfs = {inscricao.cpf_normalizado for inscricao in recorte}
         casos = CasoDeCpfCoincidente.objects.filter(edital_id=edital_id, cpf_normalizado__in=cpfs)
         for caso in casos:
@@ -228,15 +232,34 @@ def aferir(
         decisoes_ordenadas,
         pendentes_ordenados,
         assinatura,
+        periodo_encerrado=periodo_de_inscricoes(conteudo, instante).estado
+        in (ENCERRADO, NAO_DESIGNADO),
     )
 
 
 #: O código da recusa por caso pendente. Nomeado porque a leitura o reconhece: o andamento do
 #: Edital converte esta recusa, e só ela, na espera da Etapa, em vez de perder o Centro inteiro.
 CASO_PENDENTE = "coincidencia_de_cpf_pendente"
+#: A recusa pelo período de inscrições ainda aberto (193, FR-9540). Nomeada pelo mesmo motivo: o
+#: andamento a lê como espera, e não como defeito.
+PERIODO_ABERTO = "periodo_de_inscricoes_aberto"
 
 
-def exigir_estavel(afericao: AfericaoDaParticipacao, *, operacao: str, ator=None):
+def exigir_estavel(
+    afericao: AfericaoDaParticipacao, *, operacao: str, ator=None, exigir_periodo=True
+):
+    """Recusa o recorte instável: primeiro o período aberto, depois os casos (193, FR-9541).
+
+    `exigir_periodo=False` é para quem já espera o fim do período com recusa própria — a
+    distribuição e o sorteio, que dizem até quando e oferecem o resto da tela. A porta não os
+    antecipa com uma frase mais pobre; a condição é a mesma, e eles a conferem antes.
+    """
+    if exigir_periodo and not afericao.periodo_encerrado:
+        raise DomainError(
+            PERIODO_ABERTO,
+            f"A operação {operacao} aguarda o fim do período de inscrições.",
+            409,
+        )
     if afericao.casos_pendentes:
         quantidade = len(afericao.casos_pendentes)
         raise DomainError(
@@ -274,6 +297,7 @@ def aferir_e_exigir(
     corrige_cadeia=False,
     versao=None,
     conteudo=None,
+    exigir_periodo=True,
 ):
     """Atalho dos consumidores: uma aferição, uma recusa e o queryset efetivo."""
     afericao = aferir(
@@ -285,7 +309,7 @@ def aferir_e_exigir(
         versao=versao,
         conteudo=conteudo,
     )
-    exigir_estavel(afericao, operacao=operacao, ator=ator)
+    exigir_estavel(afericao, operacao=operacao, ator=ator, exigir_periodo=exigir_periodo)
     if cadeia is not None:
         from processo_seletivo.coincidencias.application.divergencias import (
             exigir_cadeias_corrigidas,
@@ -364,7 +388,11 @@ def exigir_inscricoes_efetivas(
 
 
 def efeitos_para_identidade(*, inscricoes, identity_subject):
-    """Efeito próprio e revisão publicada, sem revelar dados de outra identidade (FR-8461)."""
+    """Efeito próprio, sem revelar dados de outra identidade (FR-8461).
+
+    Sem prazo nem canal de revisão desde a `193` (FR-9551): não há prazo, e o atendimento é o que
+    o Edital informa.
+    """
     ids = {item.pk for item in inscricoes if item.identity_subject == identity_subject}
     efeitos = (
         EfeitoDaInscricao.objects.filter(
@@ -372,13 +400,11 @@ def efeitos_para_identidade(*, inscricoes, identity_subject):
             decisao__sucessora__isnull=True,
             decisao__caso__edital_id__in={item.edital_id for item in inscricoes},
         )
-        .select_related("decisao__versao_consolidada")
+        .select_related("decisao")
         .order_by("-decisao__decidida_em")
     )
     resultado = {}
     for efeito in efeitos:
-        conteudo = efeito.decisao.versao_consolidada.content
-        regra = conteudo.get("coincidentCpfRule") or {}
         resultado.setdefault(
             efeito.inscricao_id,
             {
@@ -396,8 +422,6 @@ def efeitos_para_identidade(*, inscricoes, identity_subject):
                 # fundamentação integral da decisão pode mencionar documentos ou outras pessoas.
                 "fundamento": efeito.get_razao_display(),
                 "decidida_em": efeito.decisao.decidida_em,
-                "prazo_de_revisao": _fim_da_revisao(conteudo),
-                "canal_de_revisao": regra.get("institutionalEmail") or "",
             },
         )
     return resultado

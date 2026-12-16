@@ -201,6 +201,9 @@ def _contexto(
         "em_revisao": estado == EstadoDoCaso.EM_REVISAO,
         # Dissolvido (190, FR-9226): o que foi registrado continua à vista, e nada novo se oferece.
         "dissolvido": estado == EstadoDoCaso.DISSOLVIDO,
+        # A complementação só existe com as inscrições abertas (193, FR-9524): depois delas, o
+        # candidato não tem como atendê-la, e o botão não aparece.
+        "envio_aberto": selectors.periodo_do_caso(caso).aberto,
         "canceladas_do_caso": _canceladas_do_caso(caso)
         if estado == EstadoDoCaso.DISSOLVIDO
         else (),
@@ -227,7 +230,7 @@ def _canceladas_do_caso(caso):
 
 
 def _manifestacao_de_revisao_pendente(caso, ids=()):
-    """Pedido tempestivo posterior à decisão vigente; é ele que a sucessora resolve."""
+    """Pedido de revisão posterior à decisão vigente; é ele que a sucessora resolve (193)."""
     anterior = next(
         (item for item in caso.decisoes.all() if not hasattr(item, "sucessora")),
         None,
@@ -240,7 +243,6 @@ def _manifestacao_de_revisao_pendente(caso, ids=()):
         for item in caso.manifestacoes.all()
         if item.natureza == ManifestacaoDoCaso.Natureza.REVISAO
         and item.recebida_em > anterior.decidida_em
-        and revisao_app.tempestiva(item, anterior.versao_consolidada.content)
         and (not escolhidas or str(item.id) in escolhidas)
     ]
     return min(pedidos, key=lambda item: (item.recebida_em, str(item.id)), default=None)

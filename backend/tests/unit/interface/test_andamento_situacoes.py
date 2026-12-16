@@ -93,6 +93,18 @@ def test_com_caso_de_cpf_pendente_a_etapa_aguarda_com_o_caminho_da_fila():
     assert [c.natureza for c in providencias] == [a.ETAPA, a.AVALIAR]
 
 
+def test_com_as_inscricoes_abertas_a_etapa_aguarda_o_fim_do_periodo_sem_link_da_fila():
+    """193 (FR-9540, UX-1302): a porta espera o período; ninguém o encerra antes, e não há fila."""
+    resumo, providencias = etapa(
+        aguarda_inscricoes=True, url_da_fila="/fila", minhas=2, url_da_mesa="/mesa"
+    )
+    assert resumo.situacao == a.AGUARDA
+    assert resumo.responsavel == ""
+    assert resumo.url == ""
+    assert resumo.razao == a.RAZAO_DAS_INSCRICOES_ABERTAS
+    assert [c.natureza for c in providencias] == [a.ETAPA, a.AVALIAR]
+
+
 def test_a_governada_sem_corte_diz_o_corte_e_nao_o_caso_de_cpf():
     """A causa certa: sem corte ela não andaria nem sem os casos."""
     resumo, providencias = etapa(governada=True, com_faixa=False, coincidencia_pendente=True)

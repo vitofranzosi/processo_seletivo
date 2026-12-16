@@ -367,3 +367,32 @@ O #617, mergeado em 16/12/2026 (`869edef8`), corrigiu o Centro do Edital que sum
 ## Limites registrados
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou. A reprodução com o traceback da homologação é a de `tests/interface/test_andamento_com_cpf_pendente.py`, descrita no PR.
+
+# Atualização de 16/12/2026 (continuação) da Visão do Sistema: o CPF coincidente em todo Edital, sem configuração (193)
+
+A spec 193, implementada na branch `feat/193-cpf-coincidente-em-todo-edital` sobre a `main` em `6d9fcb3b`, simplifica o tratamento de CPF coincidente da 182 a pedido da área de negócio.
+
+## O que mudou na documentação
+
+- **Coincidências de CPF:**
+  - em `#cpf-coincidente-abertura`, o fluxo em todo Edital, sem a seção da composição, sem a regra publicada e sem os Eventos de evidência e de revisão, e o envio do documento até o fim do período de inscrições da versão vigente;
+  - em `#cpf-coincidente-fluxo`, a decisão que vale na confirmação e o pedido de revisão que devolve o caso à pendência, qualquer que seja a data;
+  - em `#cpf-coincidente-gates`, as duas condições da porta (período encerrado e nenhum caso pendente) e a Etapa que aguarda o fim do período;
+  - em `#cpf-coincidente-candidato`, o prazo como fim das inscrições, o atendimento informado no Edital e o aviso operacional sem caixa institucional;
+  - em `#cpf-coincidente-auditoria`, a guarda dos arquivos igual à dos documentos da inscrição, sem descarte próprio.
+- **O catálogo de mensagens** deixou de dizer que o aviso de decisão cita prazo e canal de revisão.
+- **A publicação própria da 185:** o item pendente dos Eventos da regra no seletor foi riscado, porque a regra deixou de existir.
+- **Modelos de Edital:** a categoria *contatos* dos itens a revisar deixou de receber item novo.
+- **A trilha do topo e o histórico das revisões** citam a 193.
+- **O guia** `doc/guia-tratamento-de-cpf-coincidente-2026-12-02.md` foi atualizado para o fluxo simplificado.
+
+## Como foi conferido
+
+- Leitura do código da branch: `coincidencias/application/participacao.py`, `evidencias.py`, `instrucao.py`, `revisao.py`, `notificacoes.py`, `interface/andamento.py` e `portal/templates/portal/identificacao.html`. As frases da recusa e da tela vêm do código.
+- Testes da spec contra PostgreSQL, descritos no PR.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou.
+- **As Novidades do GPS ainda não têm a nota da 193**: a nota entra com o número do PR, como pede a curadoria.
+- **A Maturidade não foi recontada.**

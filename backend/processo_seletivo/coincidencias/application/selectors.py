@@ -5,9 +5,8 @@ from dataclasses import dataclass
 from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 
-from processo_seletivo.coincidencias.application.evidencias import prazo_da_solicitacao
+from processo_seletivo.coincidencias.application.evidencias import periodo_do_envio
 from processo_seletivo.coincidencias.domain.autorizacao import pode_analisar
 from processo_seletivo.coincidencias.domain.estados import (
     ENCERRADOS,
@@ -44,7 +43,6 @@ class ResumoDeAtividade:
     quantidade: int
     prazo: object | None
     por_gestao: bool
-    em_espera: bool
 
 
 def _not_found():
@@ -59,28 +57,14 @@ def inscricoes_do_caso(caso):
     )
 
 
-def _fim_da_revisao(caso, decisao=None):
-    solicitacao = next(iter(caso.solicitacoes.all()), None)
-    versao = (
-        solicitacao.versao_consolidada
-        if solicitacao is not None
-        else decisao.versao_consolidada
-        if decisao is not None
-        else None
-    )
-    if versao is None:
-        return None
-    regra = versao.content.get("coincidentCpfRule") or {}
-    evento_id = regra.get("reviewEventId")
-    evento = next(
-        (
-            item
-            for item in versao.content.get("schedule") or []
-            if str(item.get("id")) == str(evento_id)
-        ),
-        None,
-    )
-    return parse_datetime(evento.get("endAt")) if evento and evento.get("endAt") else None
+def periodo_do_caso(caso, agora=None):
+    """O período de inscrições do Edital do caso: é ele o prazo do envio (193, FR-9520).
+
+    `_carregar` o lê uma vez por Edital e o pendura no caso; sem isso, a fila leria a versão
+    vigente uma vez por linha.
+    """
+    periodo = getattr(caso, "periodo_do_envio", None)
+    return periodo if periodo is not None else periodo_do_envio(caso.edital_id, agora)
 
 
 def _decisao_vigente(caso):
@@ -100,43 +84,42 @@ def estado_do_caso(caso, *, agora=None):
     }
     identidades = {item.identity_subject for item in caso.inscricoes_do_universo}
     decisao = _decisao_vigente(caso)
-    fim = _fim_da_revisao(caso, decisao)
+    # Sem prazo de revisão (193, FR-9531): o pedido registrado depois da decisão reabre o caso,
+    # qualquer que seja a data. É a mesma pergunta de `participacao.revisao_pendente`.
     revisao_pendente = any(
         item.natureza == "REVISAO"
         and decisao is not None
         and item.recebida_em > decisao.decidida_em
-        and (fim is None or item.recebida_em <= fim)
         for item in caso.manifestacoes.all()
     )
     assinatura = getattr(caso, "assinatura_atual", "")
     cobre = decisao is None or decisao.assinatura_do_universo == assinatura
-    prazos = [prazo_da_solicitacao(item) for item in solicitacoes]
-    evidencia_aberta = any(prazo is None or agora <= prazo for prazo in prazos)
     return derivar_estado(
         SinaisDoCaso(
             tem_solicitacao=bool(solicitacoes),
-            janela_de_evidencia_aberta=evidencia_aberta,
+            janela_de_evidencia_aberta=bool(solicitacoes) and periodo_do_caso(caso, agora).aberto,
             identidades_sem_evidencia=bool(identidades - identidades_com_evidencia),
             aguarda_manifestacao=False,
             tem_decisao_vigente=decisao is not None,
             decisao_cobre_universo=cobre,
             tem_revisao_pendente=revisao_pendente,
-            revisao_encerrada=bool(fim and agora > fim),
             dissolvido=len(identidades) < 2,
         )
     )
 
 
 def prazo_do_caso(caso, *, estado=None):
-    """Próximo prazo operacional: evidência durante a instrução, revisão depois da decisão."""
+    """O prazo que ainda corre: o do envio do documento, e só durante a instrução (193).
+
+    Decidido, em revisão ou dissolvido, nada espera prazo: não há prazo de revisão desde a `193`
+    (FR-9530), e o dissolvido não espera nada de ninguém (190).
+    """
     estado = estado or estado_do_caso(caso)
-    if estado == EstadoDoCaso.DISSOLVIDO:
-        # O dissolvido não espera nada de ninguém (190): o prazo da solicitação já não cobra.
+    if estado in {EstadoDoCaso.DISSOLVIDO, EstadoDoCaso.DECIDIDO, EstadoDoCaso.EM_REVISAO}:
         return None
-    if estado in {EstadoDoCaso.DECIDIDO, EstadoDoCaso.EM_REVISAO}:
-        return _fim_da_revisao(caso, _decisao_vigente(caso))
-    prazos = [prazo_da_solicitacao(item) for item in caso.solicitacoes.all()]
-    return min((item for item in prazos if item is not None), default=None)
+    if not list(caso.solicitacoes.all()):
+        return None
+    return periodo_do_caso(caso).fim
 
 
 def _carregar(casos, *, com_documentos=False):
@@ -162,7 +145,11 @@ def _carregar(casos, *, com_documentos=False):
     if com_documentos:
         consulta_do_universo = consulta_do_universo.prefetch_related("documentos")
     universo = list(consulta_do_universo)
+    periodos = {}
     for caso in casos:
+        if caso.edital_id not in periodos:
+            periodos[caso.edital_id] = periodo_do_envio(caso.edital_id)
+        caso.periodo_do_envio = periodos[caso.edital_id]
         caso.inscricoes_do_universo = [
             item
             for item in universo
@@ -217,17 +204,11 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
         if pode_analisar(ator, caso.edital, perfis) is None:
             continue
         prazo = prazo_do_caso(caso, estado=estado)
-        # A decisão já praticada não é trabalho pendente enquanto só corre o prazo de revisão.
-        # Uma manifestação posterior deriva EM_REVISAO e devolve o caso a "Para fazer agora".
-        em_espera = estado == EstadoDoCaso.DECIDIDO
+        # Sem "Em espera" desde a `193` (FR-9533): o decidido é encerrado, e o pedido de revisão
+        # registrado o devolve a "Para fazer agora" como EM_REVISAO.
         item = abertos.setdefault(
-            (caso.edital_id, em_espera),
-            {
-                "edital": caso.edital,
-                "quantidade": 0,
-                "prazos": [],
-                "em_espera": em_espera,
-            },
+            caso.edital_id,
+            {"edital": caso.edital, "quantidade": 0, "prazos": []},
         )
         item["quantidade"] += 1
         if prazo is not None:
@@ -238,7 +219,6 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
             quantidade=item["quantidade"],
             prazo=min(item["prazos"], default=None),
             por_gestao=item["edital"].id not in presididos,
-            em_espera=item["em_espera"],
         )
         for item in abertos.values()
     ]
@@ -252,7 +232,7 @@ def quantidade_aberta(*, ator, edital, agora=None):
 def casos_na_fila(*, ator, edital, agora=None):
     """`(em aberto, todos)` que o ator alcança, para o caminho do Edital até a fila.
 
-    Os dois números, e não só o primeiro: o caso definitivo ou dissolvido (190) não é trabalho, mas
+    Os dois números, e não só o primeiro: o caso decidido ou dissolvido (190) não é trabalho, mas
     continua sendo consulta, e sem o total o caminho até ele sumia junto com a pendência.
     """
     casos = _carregar(CasoDeCpfCoincidente.objects.filter(edital=edital).order_by("id"))
@@ -302,7 +282,9 @@ def fila(*, ator, processo_id, edital_id, pagina=1, busca="", estado=""):
         if pode_analisar(ator, caso.edital, set(perfis)) is None:
             continue
         situacao = estado_do_caso(caso)
-        if estado and situacao.value != estado:
+        # O filtro de um estado que não existe mais — `DEFINITIVO`, num endereço guardado de
+        # antes da `193` — não esconde a fila inteira: vale como nenhum filtro.
+        if estado in EstadoDoCaso.__members__ and situacao.value != estado:
             continue
         linhas.append(
             LinhaDaFila(

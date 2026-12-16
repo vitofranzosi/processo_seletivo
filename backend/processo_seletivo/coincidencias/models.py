@@ -29,44 +29,6 @@ class _AppendOnly(models.Model):
         raise TypeError(f"{type(self).__name__} é append-only")
 
 
-class RegraDeCpfCoincidente(models.Model):
-    """A configuração do rascunho; publicado, o snapshot é a fonte normativa."""
-
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    edital = models.OneToOneField(
-        "processos.Edital", on_delete=models.PROTECT, related_name="regra_de_cpf_coincidente"
-    )
-    evento_de_evidencia = models.ForeignKey(
-        "editais.EventoCronograma",
-        on_delete=models.PROTECT,
-        related_name="regras_de_cpf_para_evidencia",
-    )
-    evento_de_revisao = models.ForeignKey(
-        "editais.EventoCronograma",
-        on_delete=models.PROTECT,
-        related_name="regras_de_cpf_para_revisao",
-    )
-    email_institucional = models.EmailField()
-    instrucoes = models.TextField()
-    prazo_de_guarda_dias = models.PositiveIntegerField()
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(condition=~Q(instrucoes=""), name="ck_regra_cpf_com_instrucoes"),
-            models.CheckConstraint(
-                condition=Q(prazo_de_guarda_dias__gt=0),
-                name="ck_regra_cpf_guarda_positiva",
-            ),
-            models.CheckConstraint(
-                condition=~Q(evento_de_evidencia=models.F("evento_de_revisao")),
-                name="ck_regra_cpf_eventos_distintos",
-            ),
-        ]
-
-    def __str__(self):
-        return f"Regra de CPF coincidente do Edital {self.edital_id}"
-
-
 class CasoDeCpfCoincidente(models.Model):
     """Agregado operacional. O estado é derivado dos atos, nunca uma flag gravada."""
 

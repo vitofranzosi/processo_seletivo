@@ -10,6 +10,8 @@ O objetivo da funcionalidade é impedir que a repetição de um CPF produza vant
 
 A funcionalidade foi percorrida localmente em 02/12/2026, nos cenários previstos para a feature 182. Ela ainda não foi publicada em produção.
 
+> **Simplificado pela feature 193 (16/12/2026).** O tratamento vale para **todo Edital**, sem nenhuma configuração na composição: saíram a seção "CPF coincidente" da etapa de inscrição, os Eventos de evidência e de revisão do cronograma e o e-mail institucional da regra. O documento de identificação só pode ser enviado **durante o período de inscrições**; depois dele, o caso segue para análise com o que já foi recebido. A decisão vale na confirmação, sem prazo de revisão. As etapas seguintes só avançam com o período de inscrições encerrado **e** sem caso pendente. Este guia já descreve o fluxo simplificado.
+
 ## O que o sistema faz
 
 Quando uma segunda inscrição é enviada por outra identidade, com o mesmo CPF normalizado, no mesmo Edital, o GPS abre um caso de coincidência de CPF. Rascunhos não entram nessa conferência.
@@ -22,9 +24,11 @@ O sistema:
 - reaproveita documentos de identificação já entregues na inscrição;
 - permite solicitar documento complementar quando necessário;
 - registra consulta cadastral manual, manifestação, evidências e fundamentação;
-- calcula os efeitos conforme os fatos declarados pela análise e as regras publicadas no Edital;
-- impede que etapas que produzam vantagem usem inscrições enquanto houver caso pendente;
+- calcula os efeitos conforme os fatos declarados pela análise, o envio mais recente em cada Perfil e o limite de inscrições publicado no Edital;
+- impede que etapas que produzam vantagem usem inscrições enquanto o período de inscrições estiver aberto ou houver caso pendente;
 - preserva toda a trilha de decisões e revisões.
+
+O tratamento vale para todo Edital publicado pelo GPS. Não há o que configurar na composição: o prazo do envio é o período de inscrições já previsto no cronograma.
 
 O sistema não:
 
@@ -50,7 +54,9 @@ Depois do segundo envio com o mesmo CPF, o GPS abre o caso e notifica as identid
 
 Se o Edital já exigiu documento oficial com foto e CPF durante a inscrição, esse arquivo é reaproveitado no caso. A comissão pode baixá-lo para conferência.
 
-Quando o documento não existe ou é insuficiente, a comissão pode usar **Solicitar complementação**. A Área do Candidato passa a exibir **Ação de identificação**, com prazo e botão para envio.
+Quando o documento não existe ou é insuficiente, a identidade é convidada a enviá-lo pela Área do Candidato, em **Ação de identificação**. **O prazo do envio é o fim do período de inscrições** — o mesmo que vale para enviar a inscrição. Se uma Retificação prorrogar as inscrições, o prazo do envio acompanha; se o período for cancelado, o envio se encerra junto.
+
+Enquanto o período de inscrições estiver aberto, a comissão também pode usar **Solicitar complementação** para pedir outro arquivo. Depois do fim do período, nem o candidato envia nem a complementação pode ser pedida: a comissão segue a análise com o que já recebeu.
 
 A ausência de documento não encerra automaticamente o caso nem torna a inscrição sem efeito. A instituição pode decidir de forma fundamentada com os elementos disponíveis, registrando a limitação encontrada.
 
@@ -69,7 +75,7 @@ A situação cadastral do CPF, isoladamente, não comprova quem controla um e-ma
 
 Respostas recebidas pelo canal institucional podem ser registradas como instrução, manifestação ou pedido de revisão. O registro identifica a inscrição a que a informação foi atribuída, a data de recebimento e um resumo institucional.
 
-A falta de resposta não equivale a concordância, mas também não impede uma decisão motivada no prazo do Edital.
+A falta de resposta não equivale a concordância, mas também não impede uma decisão motivada.
 
 ### 5. Decisão institucional
 
@@ -92,13 +98,13 @@ Antes de gravar, o GPS mostra a prévia dos efeitos por protocolo. A comissão d
 - a razão calculada;
 - a inscrição de referência, quando houver.
 
-A confirmação cria uma decisão imutável. Se aparecer informação nova, a correção é feita por revisão, que sucede a decisão anterior sem apagá-la.
+A confirmação cria uma decisão imutável, que **vale imediatamente**: não há prazo de revisão a esperar para que as etapas seguintes considerem o caso resolvido. Se aparecer informação nova, a correção é feita por revisão, que sucede a decisão anterior sem apagá-la.
 
 ### 7. Comunicação e revisão
 
-As identidades alcançadas recebem aviso para consultar a Área do Candidato. Cada pessoa vê apenas o efeito da própria inscrição, o prazo e o canal institucional; dados de outras identidades não são expostos.
+As identidades alcançadas recebem aviso para consultar a Área do Candidato. Cada pessoa vê apenas o efeito da própria inscrição; dados de outras identidades não são expostos. Quem discordar procura o atendimento informado no Edital — o fluxo não tem canal nem prazo próprios de revisão.
 
-Se houver pedido de revisão, o caso volta para **Minhas atividades**. A nova decisão também passa por prévia e confirmação e preserva integralmente a decisão original na trilha.
+Quando um pedido de revisão é registrado no caso, ele **volta a ficar pendente** e reaparece em **Minhas atividades**, e as etapas que dependem dele voltam a aguardar até a nova decisão. A nova decisão também passa por prévia e confirmação e preserva integralmente a decisão original na trilha.
 
 ## O que significa “grupo de pessoa”
 
@@ -141,7 +147,12 @@ Se os elementos não permitem uma conclusão segura, o caso continua pendente. A
 
 ## Travas e publicações
 
-A publicação do Edital não depende da existência prévia de comissão e não é bloqueada por essa ausência. Depois que houver inscrições e um caso de coincidência, o GPS aplica as travas antes de atos que possam produzir vantagem.
+A publicação do Edital não depende da existência prévia de comissão e não é bloqueada por essa ausência. Antes de atos que possam produzir vantagem, o GPS confere **duas condições**, e a recusa diz qual delas falta:
+
+1. **o período de inscrições terminou** — enquanto ele corre, pode chegar a inscrição que abre ou reabre um caso;
+2. **não há caso pendente** — todos estão decididos ou dissolvidos (por cancelamento de inscrição, por exemplo).
+
+No andamento do Edital, a etapa mostra "aguarda o fim do período de inscrições" na primeira situação e a espera pelos casos de CPF coincidente, com o caminho da fila, na segunda.
 
 Entre os fluxos protegidos estão:
 
@@ -160,11 +171,12 @@ Assim, uma pessoa não recebe duas chances em sorteio nem duas participações n
 Na Área do Candidato, a inscrição pode mostrar:
 
 - **Ação de identificação**, quando há documento ou informação a apresentar;
-- o prazo para envio ou manifestação;
+- o prazo para envio, que é o fim do período de inscrições;
 - a inscrição que permanece efetiva;
 - a informação de que foi substituída por envio posterior;
-- a informação de que ficou sem efeito por incompatibilidade de identificação;
-- o canal institucional para revisão.
+- a informação de que ficou sem efeito por incompatibilidade de identificação.
+
+Depois do fim do período de inscrições, a tela não oferece mais o envio e informa que a comissão seguirá a análise com o que já recebeu.
 
 O candidato não vê o nome, e-mail, documento, protocolo ou a decisão individual de outra identidade envolvida no mesmo caso.
 
@@ -219,7 +231,15 @@ Não. Ela deve ser registrada como limitação, mas não impede uma decisão fun
 
 ### A ausência de resposta do candidato impede a decisão?
 
-Não. A decisão institucional pode ser tomada no prazo publicado, sem tratar o silêncio como concordância.
+Não. A decisão institucional pode ser tomada sem tratar o silêncio como concordância.
+
+### O candidato pode enviar o documento depois do fim das inscrições?
+
+Não. O envio fecha junto com o período de inscrições. O caso não se encerra por isso: a comissão ou o gestor decide com o que já recebeu.
+
+### É preciso configurar alguma coisa no Edital?
+
+Não. Desde a feature 193 todo Edital tem o tratamento, e não há Evento de evidência ou de revisão a criar no cronograma. Os Editais publicados antes dela, com a regra antiga, passam a seguir o fluxo simplificado; o texto que eles publicaram continua no PDF, sem efeito sobre prazos.
 
 ### É preciso ter comissão antes de publicar o Edital?
 
@@ -237,7 +257,7 @@ Não. É uma categoria de suspeita e não substitui apuração institucional pr�
 
 Os documentos de identificação e os comprovantes de consulta contêm dados pessoais e devem ser acessados somente por pessoas autorizadas e para a finalidade do caso. Downloads e decisões precisam seguir as regras institucionais de guarda e acesso.
 
-O GPS preserva decisões, revisões, evidências selecionadas e comunicações como trilha do caso. A política definitiva de retenção dos arquivos, inclusive cópias em backup e repositórios externos, ainda depende de definição institucional antes da publicação em produção.
+O GPS preserva decisões, revisões, evidências selecionadas e comunicações como trilha do caso. Desde a feature 193 o Edital não declara prazo de guarda próprio para as evidências, e a eliminação automática por esse prazo deixou de existir. A política definitiva de retenção dos arquivos, inclusive cópias em backup e repositórios externos, ainda depende de definição institucional antes da publicação em produção.
 
 ## Referências do projeto
 
@@ -246,4 +266,5 @@ O GPS preserva decisões, revisões, evidências selecionadas e comunicações c
 - Tarefas: `specs/182-cpf-coincidente-comissao/tasks.md`
 - Contratos de domínio: `specs/182-cpf-coincidente-comissao/contracts/`
 - Roteiro de validação local: `specs/182-cpf-coincidente-comissao/validacao-guiada.md`
+- Simplificação: `specs/193-cpf-coincidente-em-todo-edital/spec.md`
 - Visão do Sistema: `docs/visao-sistema/index.html`, seção “Coincidências de CPF”

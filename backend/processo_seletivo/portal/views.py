@@ -2905,17 +2905,14 @@ def identificacao_da_inscricao(request, inscricao_id):
         erro = "Confira o tipo e escolha um arquivo em PDF."
     agora = timezone.now()
     pode_enviar = (
-        contexto.solicitacao is not None
-        and not contexto.dissolvido
-        and (contexto.prazo is None or agora <= contexto.prazo)
+        contexto.solicitacao is not None and not contexto.dissolvido and contexto.envio_aberto
     )
     # **Pede ação** só o que pede ação (191, FR-9310, FR-9311), pela mesma pergunta da lista: o
     # documento reaproveitado, o já recebido, o prazo vencido e o caso dissolvido são situação.
     pendente = not contexto.dissolvido and servico.pede_documento(
         solicitacao=contexto.solicitacao,
         recebeu=bool(contexto.evidencias or contexto.documentos_reaproveitados),
-        prazo=contexto.prazo,
-        agora=agora,
+        aberto=contexto.envio_aberto,
     )
     if pendente:
         # A pessoa viu uma pendência neste acesso (191, D-002): sem a marca, quem chegasse pela

@@ -257,19 +257,6 @@ DOCUMENTO_EXIGIDO_PUBLICADO = (
     ),
 )
 
-REGRA_DE_CPF_COINCIDENTE_PUBLICADA = (
-    Campo("evidenceEventId", str, formato="uuid"),
-    Campo("reviewEventId", str, formato="uuid"),
-    Campo("institutionalEmail", str),
-    Campo("instructions", str),
-    Campo("retentionDays", int, minimo=1),
-    Campo(
-        "effectiveRegistrationRule",
-        str,
-        valores=("LATEST_PER_PROFILE_THEN_EDITAL_LIMIT",),
-    ),
-)
-
 # A forma canônica do decimal de `weight` e `minimumScore`, os dois `decimal(7,4)`: no máximo três
 # dígitos inteiros, sempre quatro casas, e **sem zeros à esquerda**, porque é assim que a
 # persistência os materializa. O sinal é admitido de propósito: o padrão descreve **forma**, e a
@@ -1426,165 +1413,6 @@ def _faixa_do_teto(snapshot: dict) -> list[ValidationFinding]:
     return []
 
 
-def _instante_iso(valor) -> datetime | None:
-    """O instante ISO do Evento, ou `None` — ausente, vazio ou ilegível."""
-    if not isinstance(valor, str) or not valor:
-        return None
-    try:
-        return datetime.fromisoformat(valor)
-    except ValueError:
-        return None
-
-
-def _coerencia_da_regra_de_cpf_coincidente(snapshot: dict) -> list[ValidationFinding]:
-    """Confere a regra opcional e a ordem das janelas que sustentam o gate (182, FR-8405)."""
-    regra = snapshot.get("coincidentCpfRule")
-    if regra is None:
-        return []
-    if not isinstance(regra, dict):
-        return [
-            _impeditivo(
-                TIPO_INVALIDO,
-                "A regra de CPF deve ser um objeto.",
-                "/coincidentCpfRule",
-            )
-        ]
-
-    findings = [
-        achado
-        for campo in REGRA_DE_CPF_COINCIDENTE_PUBLICADA
-        if (
-            achado := _violacao(
-                campo,
-                regra,
-                f"/coincidentCpfRule/{campo.nome}",
-            )
-        )
-        is not None
-    ]
-    if findings:
-        return findings
-    if not regra["institutionalEmail"].strip() or "@" not in regra["institutionalEmail"]:
-        findings.append(
-            _impeditivo(
-                RESTRICAO_VIOLADA,
-                "O canal institucional da regra de CPF deve ser um e-mail.",
-                "/coincidentCpfRule/institutionalEmail",
-            )
-        )
-    if not regra["instructions"].strip():
-        findings.append(
-            _impeditivo(
-                RESTRICAO_VIOLADA,
-                "As instruções da regra de CPF são obrigatórias.",
-                "/coincidentCpfRule/instructions",
-            )
-        )
-
-    eventos = {
-        evento.get("id"): evento
-        for evento in snapshot.get("schedule") or []
-        if isinstance(evento, dict) and evento.get("id")
-    }
-    evidencia = eventos.get(regra["evidenceEventId"])
-    revisao = eventos.get(regra["reviewEventId"])
-    for nome, evento in (("evidenceEventId", evidencia), ("reviewEventId", revisao)):
-        if evento is None:
-            findings.append(
-                _impeditivo(
-                    RESTRICAO_VIOLADA,
-                    "A janela da regra de CPF deve apontar para Evento deste Edital.",
-                    f"/coincidentCpfRule/{nome}",
-                )
-            )
-    if evidencia is None or revisao is None:
-        return findings
-
-    # **As duas janelas são períodos, e não instantes** (FR-8405). Sem término, o `try` abaixo caía
-    # no `TypeError` e devolvia sem achado: o Edital 101/2026 da homologação publicou a revisão num
-    # Evento pontual, e o caso decidido ficou pendente para sempre — a decisão só vale depois do fim
-    # da revisão, e o fim não existia. As etapas da 127 ficaram travadas sem nada que o dissesse.
-    sem_periodo = [
-        (nome, prazo)
-        for nome, evento, prazo in (
-            ("evidenceEventId", evidencia, "apresentar evidência"),
-            ("reviewEventId", revisao, "manifestação e revisão"),
-        )
-        if not (_instante_iso(evento.get("startAt")) and _instante_iso(evento.get("endAt")))
-    ]
-    for nome, prazo in sem_periodo:
-        findings.append(
-            _impeditivo(
-                RESTRICAO_VIOLADA,
-                f"O prazo para {prazo} deve ser um Evento com início e término: sem o término, "
-                "a decisão sobre o CPF coincidente nunca fica definitiva.",
-                f"/coincidentCpfRule/{nome}",
-            )
-        )
-    if sem_periodo:
-        return findings
-
-    try:
-        fim_da_evidencia = datetime.fromisoformat(evidencia["endAt"])
-        inicio_da_revisao = datetime.fromisoformat(revisao["startAt"])
-        fim_da_revisao = datetime.fromisoformat(revisao["endAt"])
-    except (KeyError, TypeError, ValueError):
-        return findings
-    if inicio_da_revisao <= fim_da_evidencia:
-        findings.append(
-            _impeditivo(
-                RESTRICAO_VIOLADA,
-                "A revisão de CPF deve começar depois do fim da apresentação de evidências.",
-                "/coincidentCpfRule/reviewEventId",
-            )
-        )
-
-    periodos = [
-        evento
-        for evento in eventos.values()
-        if evento.get("isRegistrationPeriod") and evento.get("endAt")
-    ]
-    try:
-        fim_das_inscricoes = max(datetime.fromisoformat(evento["endAt"]) for evento in periodos)
-    except (ValueError, TypeError):
-        fim_das_inscricoes = None
-    if fim_das_inscricoes is not None and fim_da_evidencia <= fim_das_inscricoes:
-        findings.append(
-            _impeditivo(
-                RESTRICAO_VIOLADA,
-                "A apresentação de evidências deve terminar depois das inscrições.",
-                "/coincidentCpfRule/evidenceEventId",
-            )
-        )
-
-    ids_de_etapas = {
-        str(etapa)
-        for perfil in snapshot.get("profiles") or []
-        if isinstance(perfil, dict)
-        for marco in perfil.get("classificationMilestones") or []
-        if isinstance(marco, dict)
-        for etapa in marco.get("stages") or []
-    }
-    instantes_de_vantagem = []
-    for etapa in snapshot.get("stages") or []:
-        if not isinstance(etapa, dict) or etapa.get("id") not in ids_de_etapas:
-            continue
-        evento = eventos.get(etapa.get("scheduleEventId"))
-        try:
-            instantes_de_vantagem.append(datetime.fromisoformat(evento["startAt"]))
-        except (TypeError, KeyError, ValueError):
-            continue
-    if instantes_de_vantagem and fim_da_revisao >= min(instantes_de_vantagem):
-        findings.append(
-            _impeditivo(
-                RESTRICAO_VIOLADA,
-                "A revisão de CPF deve terminar antes do primeiro marco de vantagem.",
-                "/coincidentCpfRule/reviewEventId",
-            )
-        )
-    return findings
-
-
 # A Etapa que não referencia Evento nenhum (045, `FR-739`, `UX-086`). Código **próprio**, e não o
 # `field_constraint_violated` da referência inexistente: `advertencias_do_ato` descarta aviso cujo
 # código coincida com o de um impeditivo, e o invariante da declaração única prende que os dois
@@ -2451,7 +2279,6 @@ def validate_for_publication(
     findings.extend(_nome_da_restrita_com_termo_tecnico(snapshot, ato=ato))
     findings.extend(_faixa_do_percentual(snapshot))
     findings.extend(_faixa_do_teto(snapshot))
-    findings.extend(_coerencia_da_regra_de_cpf_coincidente(snapshot))
     findings.extend(_coerencia_dos_fatos(snapshot))
     findings.extend(_coerencia_dos_marcos(snapshot))
     findings.extend(_coerencia_da_janela_recursal(snapshot))

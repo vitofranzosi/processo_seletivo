@@ -76,10 +76,10 @@ def test_com_presidencia_o_trabalho_deixa_de_ser_fallback_do_gestor(caso_de_cpf_
     assert len(resumo) == 1
     assert resumo[0].quantidade == 1
     assert resumo[0].por_gestao is False
-    assert resumo[0].em_espera is False
 
 
-def test_caso_decidido_aguardando_revisao_fica_em_espera(client, settings, caso_de_cpf_da_maria):
+def test_caso_decidido_sai_das_atividades_sem_espera(client, settings, caso_de_cpf_da_maria):
+    """193 (FR-9533): a decisão vale na confirmação; não há prazo de revisão a aguardar."""
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     identificar(client, "gustavo.gestor", ["gestor"])
     ator = ator_institucional("gustavo.gestor", "comissao:gerir")
@@ -90,25 +90,23 @@ def test_caso_decidido_aguardando_revisao_fica_em_espera(client, settings, caso_
 
     assert resposta.status_code == 200
     assert "Analisar 1 caso de CPF coincidente" not in corpo
-    assert "Aguardar revisão de 1 caso de CPF coincidente" in corpo
-    assert "Em espera nos seus Editais · 1" in corpo
-    assert "prazo de revisão aberto" in corpo
+    assert "Aguardar revisão" not in corpo
+    assert "prazo de revisão" not in corpo
 
 
-def test_prazo_de_revisao_usa_a_data_institucional_na_razao(caso_de_cpf_da_maria):
+def test_a_linha_do_caso_leva_o_prazo_do_envio(caso_de_cpf_da_maria):
     prazo = datetime(2026, 12, 4, 2, 59, tzinfo=UTC)
     resumo = selectors.ResumoDeAtividade(
         edital=caso_de_cpf_da_maria.caso.edital,
-        quantidade=1,
+        quantidade=2,
         prazo=prazo,
         por_gestao=True,
-        em_espera=True,
     )
 
-    _, linhas_em_espera = atividades.linhas_de_coincidencia([resumo])
+    [linha] = atividades.linhas_de_coincidencia([resumo])
 
-    assert linhas_em_espera[0].providencia.ate == prazo
-    assert linhas_em_espera[0].providencia.razao == ("prazo de revisão aberto até 03/12/2026")
+    assert linha.providencia.ato == "Analisar 2 casos de CPF coincidente"
+    assert linha.providencia.ate == prazo
 
 
 def test_manifestacao_de_revisao_devolve_caso_decidido_para_fazer_agora(

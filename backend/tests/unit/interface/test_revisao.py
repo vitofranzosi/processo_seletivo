@@ -21,6 +21,7 @@ from processo_seletivo.editais.domain.mutabilidade import CONTRATO
 from processo_seletivo.interface import revisao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application.publish_edital import edital_snapshot
+from tests.builders.coincidencias import com_regra_legada
 from tests.contract.test_mutabilidade import _declarar_requerimento, campos_publicados
 from tests.fixtures.publicacao import publish_original
 from tests.fixtures.snapshot import rascunho_com_etapas, rascunho_completo
@@ -68,7 +69,7 @@ def snapshot_maximo(api_client, manager_headers, process_payload):
         anexos=1,
         antes_de_submeter=_declarar_requerimento,
     )
-    return edital_snapshot(Edital.objects.get(pk=edital.pk))
+    return com_regra_legada(edital_snapshot(Edital.objects.get(pk=edital.pk)))
 
 
 @pytest.mark.django_db(transaction=True)
