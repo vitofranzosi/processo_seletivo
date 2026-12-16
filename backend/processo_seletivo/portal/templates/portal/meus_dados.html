@@ -48,12 +48,18 @@ coleta, como a `072` pede para nome e CPF.
     {% comment %}
     Texto, e não `type="date"`: o seletor do celular abre no mês corrente, e chegar ao ano de
     nascimento custa dezenas de toques (UX-1000). `bday` deixa o navegador preencher.
+
+    **Máscara e calendário, desde a `191`** (FR-9340 a FR-9348): `data-data` liga a máscara e
+    `data-calendario` o calendário que começa pela década, os dois em `data.js`. Os limites vêm do
+    servidor. Somente leitura, nada disso: a data congelada não se escolhe. Sem script, o campo é
+    este, com a dica.
     {% endcomment %}
     <label for="data_nascimento">Data de nascimento</label>
     <span class="sub" id="dica-data_nascimento">Dia/mês/ano, por exemplo 07/03/1998.</span>
     <input type="text" id="data_nascimento" name="data_nascimento"
            value="{{ dados.data_nascimento }}" inputmode="numeric" autocomplete="bday"
            maxlength="10" required
+           {% if data_editavel %}data-data data-calendario data-minima="{{ limites_da_data.0|date:'Y-m-d' }}" data-maxima="{{ limites_da_data.1|date:'Y-m-d' }}"{% endif %}
            {% if foco_na_data %}autofocus{% endif %}
            {% if not data_editavel %}readonly{% endif %}
            {% if erros.data_nascimento %}aria-invalid="true" aria-describedby="dica-data_nascimento erro-data_nascimento"{% else %}aria-describedby="dica-data_nascimento"{% endif %}>
@@ -69,4 +75,5 @@ coleta, como a `072` pede para nome e CPF.
   </div>
   <button type="submit" class="principal">Continuar</button>
 </form>
+{% if data_editavel %}{% load static %}<script src="{% static 'portal/data.js' %}" defer></script>{% endif %}
 {% endblock %}

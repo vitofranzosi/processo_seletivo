@@ -420,3 +420,52 @@ def test_a_repeticao_depois_de_descontinuar_devolve_o_edital_ja_criado(curadora,
     )
 
     assert de_novo.pk == aplicado.pk
+
+
+# ---- a publicação própria da Etapa no modelo (185, revisão de 16/12/2026) --------------------
+
+
+def test_aplicar_leva_os_eventos_associados_para_a_etapa_do_destino(
+    curadora, campus, api_client, manager_headers, gestor
+):
+    """FR-8714, D-013: as marcas adotadas viajam, remapeadas, e nenhum Evento nasce nem some.
+
+    A base é um Edital publicado com a verificação PPI em Sim e os quatro Eventos que o Cronograma
+    já tinha associados a ela — o desenho da revisão, em que nada é criado pela Etapa.
+    """
+    from django.utils import timezone
+
+    from processo_seletivo.editais.domain.etapas import problemas_da_publicacao_propria
+    from tests.fixtures.alcance import rascunho_com_alcance
+    from tests.fixtures.publicacao import publish_original
+    from tests.integration.divulgacao.test_resultado_proprio_da_etapa import _prever_atos
+
+    rascunho = rascunho_com_alcance(1880)
+    _prever_atos(rascunho, rascunho["stages"][1], timezone.now())
+    base = publish_original(
+        api_client,
+        {**manager_headers, "HTTP_IDEMPOTENCY_KEY": "modelo-185-base-0001"},
+        {
+            "institutionalCode": "PS-2027-1880",
+            "title": "Processo 1880",
+            "firstEdital": {"number": "1880", "year": 2027, "title": "Edital 1880"},
+        },
+        draft=rascunho,
+    )
+    modelo = disponibilizar(curadora, base, nome="Verificação com publicação própria")
+    alvo, ator = campus
+
+    aplicado = edital_snapshot(aplicar(modelo, alvo, ator))
+
+    origem = effective_version(edital_id=base.id).content
+    assert len(aplicado["schedule"]) == len(origem["schedule"])
+    marcados = [evento for evento in aplicado["schedule"] if evento.get("stageResult")]
+    verificacao = next(etapa for etapa in aplicado["stages"] if etapa["ownResultPublication"])
+    assert {evento["stageResult"]["role"] for evento in marcados} == {
+        "CONVOCACAO",
+        "PRELIMINAR",
+        "RECURSO",
+        "DEFINITIVA",
+    }
+    assert {evento["stageResult"]["stageId"] for evento in marcados} == {str(verificacao["id"])}
+    assert problemas_da_publicacao_propria(aplicado["stages"], aplicado["schedule"]) == []

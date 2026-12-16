@@ -1,0 +1,17 @@
+{% load arquivos_do_candidato %}{% comment %}
+O formulário de envio do documento de identificação (182, FR-8422), num lugar só: no bloco da ação
+quando há pendência, e recolhido em "Enviar outro arquivo" quando já há documento (191, FR-9311).
+{% endcomment %}<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="campo">
+    <label for="id_tipo">{{ formulario.tipo.label }}</label>
+    {{ formulario.tipo }}
+  </div>
+  <div class="campo">
+    <label for="id_arquivo">{{ formulario.arquivo.label }}</label>
+    {{ formulario.arquivo }}
+    <span class="dica">Somente PDF, até {% limite_de_arquivo %}.</span>
+  </div>
+  {% if erro %}<p class="recusa" role="alert">{{ erro }}</p>{% endif %}
+  <button class="principal" type="submit">{{ rotulo }}</button>
+</form>

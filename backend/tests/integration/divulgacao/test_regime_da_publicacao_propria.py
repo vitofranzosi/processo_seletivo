@@ -97,3 +97,71 @@ def test_a_conferencia_da_tela_ja_recusa_a_mudanca_de_regime(com_marco, gestor):
 
     with pytest.raises(DomainError, match="ordem de classificação emitida"):
         _recusar_mudanca_de_regime(com_marco["edital"], base, [ligar])
+
+
+# ---- a troca do Evento de um papel (revisão de 16/12/2026, D-013) -----------------------------
+
+
+def _com_os_quatro(cenario):
+    """O vigente com a Etapa em Sim e quatro Eventos associados, e um quinto livre.
+
+    Montado sobre a cópia do conteúdo vigente: a conferência só lê o conteúdo que recebe e procura
+    os atos no banco pela Etapa, e é isso que se quer exercitar.
+    """
+    base = effective_version(edital_id=cenario["edital"].id).content
+    base = copy.deepcopy(base)
+    etapa = next(item for item in base["stages"] if str(item["id"]) == str(cenario["etapa"]))
+    etapa["ownResultPublication"] = True
+    for numero, papel in enumerate(("CONVOCACAO", "PRELIMINAR", "RECURSO", "DEFINITIVA", None)):
+        base["schedule"].append(
+            {
+                "id": f"dddddddd-0000-4000-8000-0000000185{numero:02d}",
+                "type": "Evento",
+                "description": f"Evento {numero}",
+                "startAt": f"2027-01-{10 + numero:02d}T09:00:00-03:00",
+                "endAt": None,
+                "stageResult": (
+                    {"stageId": str(cenario["etapa"]), "role": papel} if papel else None
+                ),
+            }
+        )
+    return base
+
+
+def test_trocar_o_evento_de_um_papel_depois_da_ordem_e_recusado(com_marco, gestor):
+    """FR-8713, SC-3031: trocar o Evento do recurso mudaria o prazo que regeu quem foi avaliado."""
+    emitir(com_marco, gestor, chave="emitir-185-troca")
+    base = _com_os_quatro(com_marco)
+    retificado = copy.deepcopy(base)
+    retificado["schedule"][-3]["stageResult"] = None
+    retificado["schedule"][-1]["stageResult"] = {
+        "stageId": str(com_marco["etapa"]),
+        "role": "RECURSO",
+    }
+
+    with pytest.raises(DomainError) as recusa:
+        _recusar_mudanca_de_regime_com_ato_dependente(com_marco["edital"], base, retificado)
+
+    assert "Trocar o Evento de um papel da publicação própria" in recusa.value.detail
+
+
+def test_retificar_as_datas_do_evento_associado_continua_admitido(com_marco, gestor):
+    """FR-8713: com ato dependente, as datas dos Eventos associados continuam retificáveis."""
+    emitir(com_marco, gestor, chave="emitir-185-datas")
+    base = _com_os_quatro(com_marco)
+    retificado = copy.deepcopy(base)
+    retificado["schedule"][-3]["endAt"] = "2027-01-15T18:00:00-03:00"
+
+    _recusar_mudanca_de_regime_com_ato_dependente(com_marco["edital"], base, retificado)
+
+
+def test_sem_ato_dependente_trocar_o_evento_passa(com_marco):
+    base = _com_os_quatro(com_marco)
+    retificado = copy.deepcopy(base)
+    retificado["schedule"][-3]["stageResult"] = None
+    retificado["schedule"][-1]["stageResult"] = {
+        "stageId": str(com_marco["etapa"]),
+        "role": "RECURSO",
+    }
+
+    _recusar_mudanca_de_regime_com_ato_dependente(com_marco["edital"], base, retificado)

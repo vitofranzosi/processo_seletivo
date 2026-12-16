@@ -421,6 +421,11 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   alterar prazo, atribuição ou decisão.
 - **FR-8461**: Aviso e tela do candidato DEVEM ser neutros e NÃO DEVEM expor existência, quantidade,
   nome, e-mail, Perfil, protocolo, documento ou manifestação de outra identidade.
+  > **Emendado pela `191` (FR-9300, FR-9301, 16/12/2026), por decisão do usuário:** a **tela** do
+  > candidato passa a dizer que o CPF aparece em mais de uma inscrição enviada no Edital, feitas com
+  > e-mails diferentes. A existência é a única informação admitida; quantidade, nome, e-mail, Perfil,
+  > protocolo, documento, manifestação e situação da outra identidade continuam proibidos. O
+  > **aviso** por e-mail continua neutro.
 - **FR-8462**: O aviso DEVE orientar acesso normal, informar prazo e canal e NÃO DEVE carregar token,
   documento ou CPF completo.
 - **FR-8463**: Manifestação e revisão recebidas no e-mail institucional publicado DEVEM poder ser
@@ -452,6 +457,9 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   para que o documento pendente não pareça falha do envio.
 - **UX-1041**: "Minhas inscrições" deve mostrar ação, prazo, arquivo e comprovante sem mencionar
   coincidência, duplicidade ou outra pessoa.
+  > **Emendado pela `191` (FR-9304, FR-9321, UX-1161, 16/12/2026):** a lista nomeia a ação
+  > ("Confirme sua identidade") e pode dizer o motivo com o vocabulário da UX-1161 — "inscrição
+  > feita com outro e-mail" —, ainda sem "coincidência", "duplicidade" ou "outra pessoa".
 - **UX-1042**: A fila da comissão deve levar do impedimento ao caso em uma ação e ordenar primeiro o
   que se aproxima do próximo marco.
 - **UX-1043**: A confirmação da decisão deve mostrar na mesma página cada Inscrição alcançada, ordem

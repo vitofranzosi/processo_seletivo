@@ -154,6 +154,11 @@ RECUSADOS_EM_OUTRO_LUGAR = frozenset(
         # O vínculo Etapa ↔ Evento é recusado por `_coerencia_das_etapas`, que confere se o Evento
         # existe e nomeia qual não existe. A recusa genérica diria menos.
         ("stages", "scheduleEventId"),
+        # A marca da publicação própria no Evento (185, D-013) é o mesmo caso visto do outro lado:
+        # derivada no contrato — quem a escreve é o ato sobre a Etapa —, e conferida pela coerência
+        # da publicação (`_coerencia_da_publicacao_propria`) e pela guarda dos atos dependentes, que
+        # nomeiam a Etapa e o papel. Adotar e desligar a escrevem sem tirar o Evento do Cronograma.
+        ("schedule", "stageResult"),
     }
 )
 

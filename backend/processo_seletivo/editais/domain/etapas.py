@@ -33,6 +33,15 @@ PAPEIS_DO_RESULTADO = {
     "DEFINITIVA": "Resultado definitivo",
 }
 
+#: O papel dentro de uma frase, com o artigo que concorda com ele: "é a convocação para a
+#: verificação", e não "é o convocação". As recusas e o resumo da Retificação leem daqui.
+PAPEL_COM_ARTIGO = {
+    "CONVOCACAO": "a convocação para a verificação",
+    "PRELIMINAR": "o resultado preliminar",
+    "RECURSO": "o período de recurso",
+    "DEFINITIVA": "o resultado definitivo",
+}
+
 
 def admite_publicacao_propria(etapa) -> bool:
     """A Etapa pode declarar publicação própria? Decisória e restrita por modalidade (FR-8700).
@@ -111,15 +120,25 @@ def vinculos_do_resultado(etapa, conteudo):
     ]
 
 
-def problemas_da_publicacao_propria(stages, schedule):
+def problemas_da_publicacao_propria(stages, schedule, *, exigir_todos_os_papeis=True):
     """`(identidade da Etapa, campo, mensagem)` de cada incoerência entre Etapas e Eventos marcados.
 
-    É a mesma conferência na gravação do rascunho e na publicação (FR-8711, FR-8712): marca de
-    forma inválida, marca que aponta Etapa inexistente ou sem publicação própria, papel repetido, e
-    Etapa com publicação própria a que falte o Evento de algum papel. O campo da recusa é
-    `stageResult/<PAPEL>`, para que a tela a ancore no período que falta.
+    Uma conferência, duas severidades (185, D-015). A gravação do rascunho recusa o que é
+    incoerente — marca de forma inválida, marca que aponta Etapa inexistente ou sem publicação
+    própria, papel repetido, e marca num Evento que já cumpre outra função estrutural (D-016). A
+    publicação recusa também a Etapa com publicação própria a que falte o Evento de algum papel: no
+    rascunho a falta é o caminho para ir ao Cronograma cadastrar o Evento, e o cartão a mostra como
+    aviso, lendo este mesmo achado. O campo da recusa é `stageResult/<PAPEL>`, para que a tela a
+    ancore no seletor daquele papel.
     """
     etapas = {str(etapa.get("id")): etapa for etapa in stages or [] if isinstance(etapa, dict)}
+    # O Evento de execução de cada Etapa (D-016): a distribuição da avaliação lê a data dele, e o
+    # recurso lê a do Evento do papel. Um Evento só com as duas funções faria um ato ler a do outro.
+    execucoes = {
+        str(etapa.get("scheduleEventId")): etapa.get("name") or ""
+        for etapa in etapas.values()
+        if etapa.get("scheduleEventId")
+    }
     problemas, vistos = [], set()
     for evento in schedule or []:
         if not isinstance(evento, dict) or evento.get(VINCULO_DO_RESULTADO) is None:
@@ -137,6 +156,28 @@ def problemas_da_publicacao_propria(stages, schedule):
             continue
         etapa_id, papel = vinculo
         etapa = etapas.get(etapa_id)
+        papel_na_frase = PAPEL_COM_ARTIGO[papel]
+        if evento.get("isRegistrationPeriod") is True:
+            problemas.append(
+                (
+                    etapa_id if etapa is not None else "",
+                    f"{VINCULO_DO_RESULTADO}/{papel}",
+                    f"O período de inscrições não pode ser {papel_na_frase} de uma Etapa: "
+                    "escolha outro Evento do Cronograma.",
+                )
+            )
+            continue
+        if str(evento.get("id")) in execucoes:
+            problemas.append(
+                (
+                    etapa_id if etapa is not None else "",
+                    f"{VINCULO_DO_RESULTADO}/{papel}",
+                    f"O Evento «{evento.get('description') or ''}» é a execução da Etapa "
+                    f"{execucoes[str(evento.get('id'))]} e não pode ser também "
+                    f"{papel_na_frase}: escolha outro Evento do Cronograma.",
+                )
+            )
+            continue
         if etapa is None or not declara_publicacao_propria(etapa):
             problemas.append(
                 (
@@ -157,6 +198,8 @@ def problemas_da_publicacao_propria(stages, schedule):
                 )
             )
         vistos.add((etapa_id, papel))
+    if not exigir_todos_os_papeis:
+        return problemas
     for etapa_id, etapa in etapas.items():
         if not declara_publicacao_propria(etapa):
             continue
@@ -166,8 +209,8 @@ def problemas_da_publicacao_propria(stages, schedule):
                     (
                         etapa_id,
                         f"{VINCULO_DO_RESULTADO}/{papel}",
-                        f"Informe o início de «{rotulo}» da Etapa {etapa.get('name', '')}: o "
-                        "Evento desse papel é criado com ele.",
+                        f"Escolha o Evento de «{rotulo}» da Etapa {etapa.get('name', '')}, ou "
+                        "crie um novo pelo cartão dela.",
                     )
                 )
     return problemas
@@ -367,8 +410,12 @@ def validate_stages(
         for identidade, campo, mensagem in problemas_do_barema(stage, document_requirements or []):
             raise StageValidationError(mensagem, campo=campo, identidade=identidade)
     # Os Eventos da publicação própria, contra as Etapas **desta gravação** (185, FR-8711, FR-8712):
-    # o vínculo é do GPS, e o rascunho que o deixasse torto publicaria um prazo de recurso sem dono.
-    for identidade, campo, mensagem in problemas_da_publicacao_propria(stages, schedule):
+    # o rascunho que deixasse a marca torta publicaria um prazo de recurso sem dono. O papel ainda
+    # sem Evento **não** se recusa aqui (D-015): é o rascunho a caminho do Cronograma, e quem o
+    # recusa é a publicação.
+    for identidade, campo, mensagem in problemas_da_publicacao_propria(
+        stages, schedule, exigir_todos_os_papeis=False
+    ):
         raise StageValidationError(mensagem, campo=campo, identidade=identidade)
 
 

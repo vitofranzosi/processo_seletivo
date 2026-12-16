@@ -334,44 +334,65 @@
   marcado em desenvolvimento continua marcada no rascunho só se a chave voltar.
   {% endcomment %}
   {% comment %}
-  A publicação própria do resultado (185, FR-8700, FR-8711, D-002, D-004). **Só na Etapa decisória
-  restrita por modalidade**: o bloco leva as duas marcas que a folha esconde quando a forma é
-  pontuada ou o alcance é de todas as inscrições — e a leitura do formulário descarta o Sim que
-  chegar de fora do recorte. Com Sim, o cartão pede os quatro períodos; quem cria e vincula os
-  Eventos no Cronograma é o GPS, ao gravar. Os campos de data **não** levam `required`: escondidos
-  pela folha, o navegador recusaria o envio sem conseguir mostrar onde.
+  As publicações próprias da Etapa (185, FR-8700, FR-8711, FR-8717, FR-8718, D-004, D-009). **Só na
+  Etapa decisória restrita por modalidade**: o bloco leva as duas marcas que a folha esconde quando a
+  forma é pontuada ou o alcance é de todas as inscrições — e a leitura do formulário descarta o Sim
+  que chegar de fora do recorte.
+
+  Com Sim, uma linha por papel, na sequência dos atos: convocação, resultado preliminar, o prazo de
+  recurso no grupo "Recursos administrativos" e o resultado definitivo. Cada linha **adota** um
+  Evento do Cronograma — o caminho de quem cadastrou o Cronograma primeiro, que é a ordem do
+  compositor — ou cria um novo, que é a exceção. Eram oito campos de data, e o GPS criava sempre
+  quatro Eventos: o Cronograma de quem já os tinha cadastrado saía com as linhas repetidas (D-009).
+
+  Nada aqui leva `required`: o rascunho grava com papel vazio (D-015), e campo escondido pela folha
+  com `required` faria o navegador recusar o envio sem conseguir mostrar onde.
   {% endcomment %}
   <div class="campos dependentes so-decisoria so-restrita">
-    <p>
-      <label for="etapa-{{ indice }}-publicaResultadoProprio">Publicar resultado próprio desta etapa</label>
+    <p class="declaracao-da-publicacao">
+      <label for="etapa-{{ indice }}-publicaResultadoProprio">Publicações próprias da etapa</label>
       {% recusa_de recusas "etapa" indice "ownResultPublication" as recusado_resultado %}
       <select id="etapa-{{ indice }}-publicaResultadoProprio" name="etapa-{{ indice }}-publicaResultadoProprio"
-              aria-describedby="ajuda-resultado-proprio-{{ indice }}{% if recusado_resultado %} recusa-etapa-{{ indice }}-ownResultPublication{% endif %}"
+              aria-describedby="ajuda-resultado-proprio-{{ indice }}{% if recusado_resultado or etapa_linha.avisosDaPublicacaoPropria %} nota-resultado-proprio-{{ indice }}{% endif %}"
               {% if recusado_resultado %}aria-invalid="true"{% endif %}>
         <option value="0"{% if not etapa_linha.ownResultPublication %} selected{% endif %}>Não</option>
         <option value="1"{% if etapa_linha.ownResultPublication %} selected{% endif %}>Sim</option>
       </select>
-      <span class="oculto" id="ajuda-resultado-proprio-{{ indice }}">Com Sim, o resultado desta etapa sai em ato próprio, com prazo de recurso, e o Cronograma ganha os quatro eventos abaixo.</span>
-      {% if recusado_resultado %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-ownResultPublication">{{ recusado_resultado }}</span>{% endif %}
+      <span class="oculto" id="ajuda-resultado-proprio-{{ indice }}">Com Sim, a convocação, o resultado preliminar, o prazo de recurso e o resultado definitivo desta etapa saem em atos próprios, e cada um usa um Evento do Cronograma.</span>
+      {% if recusado_resultado %}<span class="recusa" role="alert" id="nota-resultado-proprio-{{ indice }}">{{ recusado_resultado }}</span>{% endif %}
+      {% comment %}
+      O que o Não faz com os Eventos associados, **antes** de gravar (D-010): eles ficam no
+      Cronograma, sem vínculo. Aparece só com Não escolhido e só quando há o que dizer.
+      {% endcomment %}
+      {% if etapa_linha.associados %}<span class="aviso-do-campo so-sem-resultado-proprio" role="status">Ao gravar com Não, {% if etapa_linha.associados == 1 %}o Evento associado continua{% else %}os {{ etapa_linha.associados }} Eventos associados continuam{% endif %} no Cronograma, sem vínculo com esta Etapa. Remova-{% if etapa_linha.associados == 1 %}o{% else %}os{% endif %} lá, se não servir{% if etapa_linha.associados != 1 %}em{% endif %} mais.</span>{% endif %}
     </p>
-    <fieldset class="opcoes so-resultado-proprio">
-      <legend>Períodos da publicação própria</legend>
+    {% with indice_texto=indice|stringformat:"s" %}
+    <fieldset class="opcoes papeis-da-publicacao so-resultado-proprio">
+      <legend>Evento do Cronograma de cada publicação</legend>
       {% for periodo in etapa_linha.ownResultPeriods %}
       {% recusa_de recusas "etapa" indice periodo.campo as recusado_periodo %}
-      <p class="campo">
-        <label for="etapa-{{ indice }}-{{ periodo.campo }}">{{ periodo.rotulo }} — início</label>
-        <input type="datetime-local" id="etapa-{{ indice }}-{{ periodo.campo }}"
-               name="etapa-{{ indice }}-resultado-{{ periodo.papel }}-inicio" value="{{ periodo.inicio }}"
-               {% if recusado_periodo %}aria-invalid="true" aria-describedby="recusa-etapa-{{ indice }}-{{ periodo.papel }}"{% endif %}>
-        {% if recusado_periodo %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-{{ periodo.papel }}">{{ recusado_periodo }}</span>{% endif %}
-      </p>
-      <p class="campo">
-        <label for="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim">{{ periodo.rotulo }} — término <span class="opcional">{% if periodo.papel == "RECURSO" %}(obrigatório){% else %}(opcional){% endif %}</span></label>
-        <input type="datetime-local" id="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim"
-               name="etapa-{{ indice }}-resultado-{{ periodo.papel }}-fim" value="{{ periodo.fim }}">
-      </p>
+      {% with id_do_seletor="etapa-"|add:indice_texto|add:"-"|add:periodo.campo base="etapa-"|add:indice_texto|add:"-resultado-"|add:periodo.papel %}
+      {% if periodo.papel == "RECURSO" %}
+      <fieldset class="recursos-administrativos">
+        <legend>Recursos administrativos</legend>
+        {% include "interface/_papel_da_publicacao_propria.html" with recusa=recusado_periodo nome_do_seletor=base|add:"-evento" nome_do_inicio=base|add:"-inicio" nome_do_fim=base|add:"-fim" sem_escolha="— escolha um Evento —" %}
+        <p class="orientacao-do-recurso">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p>
+      </fieldset>
+      {% else %}
+      {% include "interface/_papel_da_publicacao_propria.html" with recusa=recusado_periodo nome_do_seletor=base|add:"-evento" nome_do_inicio=base|add:"-inicio" nome_do_fim=base|add:"-fim" sem_escolha="— escolha um Evento —" %}
+      {% endif %}
+      {% endwith %}
       {% endfor %}
+      {% if not somente_leitura %}<p class="rodape-da-publicacao">
+        <button type="submit" name="destino" value="cronograma" class="acao">Salvar e editar o cronograma</button>
+      </p>{% endif %}
     </fieldset>
+    {% endwith %}
+    {% comment %}
+    O aviso da ordem e os demais achados da declaração, na largura do bloco, e não sob o Sim/Não:
+    ali a coluna é estreita, e o aviso de três frases virava uma faixa de doze linhas.
+    {% endcomment %}
+    {% if not recusado_resultado and etapa_linha.avisosDaPublicacaoPropria %}<p class="aviso-do-campo aviso-da-publicacao so-resultado-proprio" id="nota-resultado-proprio-{{ indice }}">{% for aviso in etapa_linha.avisosDaPublicacaoPropria %}{{ aviso }}{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
   </div>
   {% chave_do_video as video_ligado %}
   <div class="campos dependentes so-decisoria so-colegiada">

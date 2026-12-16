@@ -112,6 +112,9 @@ CAMPOS = {
         "isRegistrationPeriod": "Período de inscrições",
         # O rótulo da tela da Retificação, para quem retifica e quem lê reconhecerem o mesmo campo.
         "shownInPdf": "Sai na tabela do Cronograma do PDF",
+        # A associação a um papel da publicação própria (185, D-013): a Retificação a escreve ao
+        # adotar, trocar ou desligar, sem excluir o Evento.
+        "stageResult": "Publicação própria de Etapa a que o Evento serve",
     },
     "stages": {
         "name": "Denominação",

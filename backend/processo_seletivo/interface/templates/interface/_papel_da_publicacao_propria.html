@@ -1,0 +1,36 @@
+{% comment %}
+Um papel da publicação própria de uma Etapa: o Evento do Cronograma que o cumpre (185, FR-8711,
+D-009). **O mesmo parcial na composição e na Retificação** (D-013): as duas oferecem as mesmas
+escolhas, com os mesmos rótulos, e só os nomes dos campos mudam — cada tela lê os seus.
+
+A data do Evento adotado está no rótulo da opção, e em nenhum outro lugar (FR-8717): ela se edita
+no Cronograma, e repeti-la ao lado do seletor seria a segunda cópia que envelhece. Só o "Novo
+Evento" pede datas, e a linha delas aparece pela regra `:has()` da folha — sem script, e sem estilo
+escrito aqui, que a CSP recusaria.
+{% endcomment %}
+<div class="papel-da-publicacao">
+  <label for="{{ id_do_seletor }}">{{ periodo.rotuloNaTela }}</label>
+  <div>
+    <select id="{{ id_do_seletor }}" name="{{ nome_do_seletor }}"
+            {% if recusa or periodo.avisos %}aria-describedby="{{ id_do_seletor }}-nota"{% endif %}
+            {% if recusa %}aria-invalid="true"{% endif %}>
+      <option value="">{{ sem_escolha }}</option>
+      {% for opcao in periodo.opcoes %}
+      <option value="{{ opcao.id }}"{% if opcao.id == periodo.evento %} selected{% endif %}>{{ opcao.rotulo }}{% if opcao.descricao %} — {{ opcao.descricao }}{% endif %}</option>
+      {% endfor %}
+      <option value="novo"{% if periodo.evento == "novo" %} selected{% endif %}>Novo Evento neste Cronograma</option>
+    </select>
+    <span class="novo-evento so-novo-evento">
+      <span class="campo">
+        <label for="{{ id_do_seletor }}-inicio">Início do novo Evento</label>
+        <input type="datetime-local" id="{{ id_do_seletor }}-inicio" name="{{ nome_do_inicio }}" value="{{ periodo.inicio }}">
+      </span>
+      <span class="campo">
+        <label for="{{ id_do_seletor }}-fim">Término <span class="opcional">{% if periodo.papel == "RECURSO" %}(obrigatório na publicação){% else %}(opcional){% endif %}</span></label>
+        <input type="datetime-local" id="{{ id_do_seletor }}-fim" name="{{ nome_do_fim }}" value="{{ periodo.fim }}">
+      </span>
+    </span>
+    {% if recusa %}<span class="recusa" role="alert" id="{{ id_do_seletor }}-nota">{{ recusa }}</span>
+    {% elif periodo.avisos %}<span class="aviso-do-campo" id="{{ id_do_seletor }}-nota">{% for aviso in periodo.avisos %}{{ aviso }}{% if not forloop.last %} {% endif %}{% endfor %}</span>{% endif %}
+  </div>
+</div>

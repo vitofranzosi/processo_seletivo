@@ -1,30 +1,41 @@
-<fieldset class="linha criterio-novo">
-  <legend><span class="nome">Períodos da publicação própria</span></legend>
+{% load interface_extras %}<fieldset class="linha criterio-novo">
+  <legend><span class="nome">Publicações próprias da etapa</span></legend>
   {% comment %}
-  Os quatro períodos de uma Etapa cuja publicação própria a Retificação liga (185, D-002). A Etapa
-  é escolhida entre as admitidas e ainda sem Eventos vinculados; os papéis não se escolhem: cada
-  par de datas vira o Evento daquele papel, com o vínculo que o GPS estabelece.
+  Os Eventos da publicação própria de uma Etapa na Retificação (185, FR-8713, D-013). A Etapa é
+  escolhida entre as admitidas ou que já a declaram; cada papel usa o parcial do cartão da
+  composição — adotar um Evento vigente, ou criar um novo —, e o papel deixado em branco fica como
+  está. Os nomes dos campos são os da Retificação, que os lê e confere contra o conteúdo vigente.
   {% endcomment %}
+  {% with linha=campos|papeis_da_linha indice_texto=indice|stringformat:"s" %}
   <div class="campos">
-    {% for campo in campos %}
-    <p class="campo{% if campo.tipo == 'instante' %} curto{% else %} largo{% endif %}">
-      <label for="npr-{{ indice }}-{{ forloop.counter }}">{{ campo.rotulo }}</label>
-      {% if campo.tipo == 'referencia' %}
-      <select id="npr-{{ indice }}-{{ forloop.counter }}" name="novo-periodos-do-resultado-{{ indice }}-{{ campo.chave }}">
+    <p class="campo largo">
+      <label for="npr-{{ indice }}-etapa">Etapa</label>
+      <select id="npr-{{ indice }}-etapa" name="novo-periodos-do-resultado-{{ indice }}-stageId">
         <option value="">Escolha</option>
-        {% for identificador, rotulo in campo.opcoes %}
-        <option value="{{ identificador }}"{% if campo.valor == identificador %} selected{% endif %}>{{ rotulo }}</option>
+        {% for identificador, rotulo in linha.etapa.opcoes %}
+        <option value="{{ identificador }}"{% if linha.etapa.valor == identificador %} selected{% endif %}>{{ rotulo }}</option>
         {% endfor %}
       </select>
-      {% else %}
-      <input id="npr-{{ indice }}-{{ forloop.counter }}" name="novo-periodos-do-resultado-{{ indice }}-{{ campo.chave }}"
-             type="datetime-local" value="{{ campo.valor }}">
-      {% endif %}
     </p>
+  </div>
+  <div class="papeis-da-publicacao">
+    {% for periodo in linha.papeis %}
+    {% with id_do_seletor="npr-"|add:indice_texto|add:"-"|add:periodo.papel base="novo-periodos-do-resultado-"|add:indice_texto|add:"-"|add:periodo.papel %}
+    {% if periodo.papel == "RECURSO" %}
+    <fieldset class="recursos-administrativos">
+      <legend>Recursos administrativos</legend>
+      {% include "interface/_papel_da_publicacao_propria.html" with recusa="" nome_do_seletor=base|add:"/eventId" nome_do_inicio=base|add:"/startAt" nome_do_fim=base|add:"/endAt" sem_escolha="Manter o atual" %}
+      <p class="orientacao-do-recurso">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p>
+    </fieldset>
+    {% else %}
+    {% include "interface/_papel_da_publicacao_propria.html" with recusa="" nome_do_seletor=base|add:"/eventId" nome_do_inicio=base|add:"/startAt" nome_do_fim=base|add:"/endAt" sem_escolha="Manter o atual" %}
+    {% endif %}
+    {% endwith %}
     {% endfor %}
   </div>
+  {% endwith %}
   <p class="acoes-linha">
     <button type="button" class="acao" hx-get="{% url 'interface:fragmento-remover' %}"
-            hx-target="closest fieldset" hx-swap="outerHTML">Não informar estes períodos</button>
+            hx-target="closest fieldset" hx-swap="outerHTML">Não escolher estes Eventos</button>
   </p>
 </fieldset>
