@@ -47,7 +47,7 @@ aparecem nesta mesma página, sem rascunho gravado: desistir não deixa nada par
   {% if permissoes.publica %}
   {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade responsável" ajuda="Vale para o “Só tornar sem efeito”. O documento identifica a autoridade responsável; o GPS não assina documentos digitalmente." com_vazio=True escolhida=autoridade_escolhida %}
   {% endif %}
-  <p class="acoes-do-comunicado"><button type="submit" name="acao" value="continuar" class="botao secundario">Continuar</button> <a href="{% url 'interface:comunicado' edital.id comunicado.numero %}">Voltar ao comunicado</a></p>
+  <p class="acoes-do-comunicado"><button type="submit" name="acao" value="continuar" class="botao secundario" formnovalidate>Continuar</button> <a href="{% url 'interface:comunicado' edital.id comunicado.numero %}">Voltar ao comunicado</a></p>
 
   {% if previa %}
   <section aria-labelledby="previa-titulo" id="previa" class="previa-do-comunicado">

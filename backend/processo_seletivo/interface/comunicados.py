@@ -401,9 +401,8 @@ def comunicado_sem_efeito(request, edital_id, numero):
         return redirect("interface:comunicado", edital.id, linha.numero)
     erro, previa_montada = None, None
     motivo = (request.POST.get("motivo") or "").strip()
-    caminho = request.POST.get("caminho") or (
-        "substituto" if permissoes.elabora and not permissoes.publica else "so"
-    )
+    # O padrão é o do wireframe (§7): "Publicar um comunicado novo no lugar", para quem elabora.
+    caminho = request.POST.get("caminho") or ("substituto" if permissoes.elabora else "so")
     if not permissoes.elabora:
         caminho = "so"
     elif not permissoes.publica:

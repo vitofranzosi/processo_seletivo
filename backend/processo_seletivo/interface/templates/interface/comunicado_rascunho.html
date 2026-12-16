@@ -98,7 +98,8 @@ fato (FR-9415).
   {% if not so_descarte %}
   {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade responsável" ajuda="O documento identifica a autoridade responsável. O GPS não assina documentos digitalmente." com_vazio=True escolhida=autoridade_escolhida %}
   <p class="acoes-do-comunicado">
-    <button type="submit" name="acao" value="previa" class="botao secundario">{% if permissoes.elabora %}Guardar e ver a prévia{% else %}Ver a prévia com esta autoridade{% endif %}</button>
+    {% comment %} `formnovalidate`: a declaração obrigatória é da publicação, e não pode barrar a prévia, que está no mesmo formulário. {% endcomment %}
+    <button type="submit" name="acao" value="previa" class="botao secundario" formnovalidate>{% if permissoes.elabora %}Guardar e ver a prévia{% else %}Ver a prévia com esta autoridade{% endif %}</button>
   </p>
   {% endif %}
 

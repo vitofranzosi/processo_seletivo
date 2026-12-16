@@ -20,7 +20,7 @@ Nada de conteúdo se perdeu na compressão: mudou quanto espaço ele ocupa antes
   (FR-9447). Nenhum destaque além disso (FR-9472).
   {% endcomment %}
   {% for comunicado in comunicados %}
-  <li class="documento-publicado comunicado-na-lista">
+  <li class="documento-publicado">
     <a href="{% url 'portal:comunicado' comunicado.edital_id comunicado.numero %}">Comunicado nº {{ comunicado.numero }} — {{ comunicado.titulo }}
       <span class="quando">{{ comunicado.publicado_em|date:"d/m/Y" }}</span></a>
     {% if comunicado.sem_efeito %}<span class="marca-sem-efeito">Sem efeito desde {{ comunicado.situacao.publicado_em|date:"d/m/Y" }} — veja o <a href="{% url 'portal:comunicado' comunicado.edital_id comunicado.situacao.numero %}">Comunicado nº {{ comunicado.situacao.numero }}</a></span>{% endif %}

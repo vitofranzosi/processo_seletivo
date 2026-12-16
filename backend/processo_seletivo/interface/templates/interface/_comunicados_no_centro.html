@@ -7,8 +7,8 @@ os publicados na página pública, e nada lhe oferece destino que a autorizaçã
 A marca "Sem efeito" é texto, em linha própria (UX-1205). Recebe `bloco` (de `bloco_do_centro`).
 {% endcomment %}
 {% if bloco.recentes %}
-<h4 class="cc-comunicados-titulo">Comunicados</h4>
-<ul class="cc-lista-simples">{% for c in bloco.recentes %}<li><a href="{% if bloco.permissoes.alguma %}{% url 'interface:comunicado' edital.id c.numero %}{% else %}{% url 'portal:comunicado' edital.id c.numero %}{% endif %}">Comunicado nº {{ c.numero }} — {{ c.titulo }}</a> <span class="cc-fraco">{{ c.publicado_em|date:"d/m/Y" }}</span>{% if c.sem_efeito %}<span class="cc-sem-efeito">Sem efeito pelo Comunicado nº {{ c.situacao.numero }}</span>{% endif %}</li>{% endfor %}</ul>
+<h4>Comunicados</h4>
+<ul class="cc-lista-simples">{% for c in bloco.recentes %}<li><a href="{% if bloco.permissoes.alguma %}{% url 'interface:comunicado' edital.id c.numero %}{% else %}{% url 'portal:comunicado' edital.id c.numero %}{% endif %}">Comunicado nº {{ c.numero }} — {{ c.titulo }}</a> <span class="cc-fraco">{{ c.publicado_em|date:"d/m/Y" }}</span>{% if c.sem_efeito %}<br><strong>Sem efeito</strong> pelo Comunicado nº {{ c.situacao.numero }}{% endif %}</li>{% endfor %}</ul>
 {% endif %}
 {% if bloco.permissoes.alguma %}
 <p><a href="{% url 'interface:comunicados' edital.id %}">{% if bloco.total %}Todos os comunicados ({{ bloco.total }}){% else %}Comunicados do Edital{% endif %}</a></p>
@@ -17,5 +17,5 @@ A marca "Sem efeito" é texto, em linha própria (UX-1205). Recebe `bloco` (de `
 <p><a href="{% url 'portal:selecao' edital.id %}#documentos-titulo">Todos os comunicados ({{ bloco.total }}), na página pública</a></p>
 {% endif %}
 {% if bloco.pode_criar %}
-<form method="post" action="{% url 'interface:comunicado-novo' edital.id %}" class="cc-novo-comunicado">{% csrf_token %}<input type="hidden" name="chave" value="{{ bloco.chave }}"><button type="submit" class="botao secundario">Novo comunicado</button></form>
+<form method="post" action="{% url 'interface:comunicado-novo' edital.id %}" >{% csrf_token %}<input type="hidden" name="chave" value="{{ bloco.chave }}"><button type="submit" class="botao secundario">Novo comunicado</button></form>
 {% endif %}

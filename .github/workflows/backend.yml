@@ -119,9 +119,9 @@ jobs:
       - run: uv run python -m pytest -n 4 --dist worksteal -p tests.fatias --fatia=${{ matrix.fatia }}/3
 
   # **Os documentos que o GPS compõe são PDF/A, e um validador independente o confere** (178,
-  # FR-8168). Um exemplar de cada um dos nove tipos (`tests/pdfa/exemplares.py`), gravado pela
+  # FR-8168). Um exemplar de cada um dos onze tipos (`tests/pdfa/exemplares.py`), gravado pela
   # suíte sem banco, e o veraPDF sobre o lote inteiro numa execução só: a partida da máquina virtual
-  # dele leva ~10 s, e nove partidas seriam um minuto e meio. O veraPDF valida cada arquivo contra o
+  # dele leva ~10 s, e onze partidas seriam quase dois minutos. O veraPDF valida cada arquivo contra o
   # nível que ele declara; `conferir_o_verapdf.py` exige, além disso, que a declaração seja a
   # esperada (2u, e 2a nos relatórios). Produção não ganha Java: o validador só existe aqui.
   pdfa:

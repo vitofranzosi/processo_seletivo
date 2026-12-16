@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, são **86** com o cancelamento da inscrição da `190` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, são **87** com os comunicados do Edital da `192` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -215,6 +215,20 @@ antes, produção a herdava desligada à espera da validação de LGPD. Ela vale
 resultado, chamada, pendência e agenda —, e quem precisa desligá-la num ambiente sem correio pronto
 põe `AVISOS_AOS_CANDIDATOS=false`.
 
+**Os comunicados do Edital (192) vêm desligados em produção, e ligados nos demais ambientes.** A
+chave `COMUNICADOS_DO_EDITAL` nasce `true` em `base.py` e `false` em `production.py` (FR-9481, D-008),
+ao contrário dos avisos: a liberação em produção espera um procedimento seguro para uma **suspensão
+real** das inscrições (L-1) e a decisão sobre documento publicado com dado pessoal exposto (G-2, L-2),
+registradas em [doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md).
+O porquê é concreto: publicada a funcionalidade sem a L-1, a saída mais rápida para "suspender as
+inscrições" seria escrever um comunicado — e o sistema continuaria recebendo. Desligada, nada de
+comunicado aparece na gestão e as rotas dela respondem 404; os já publicados continuam no portal.
+**A nota das Novidades entra com a liberação, e não com o código** (FR-9478). Duas armadilhas: o
+comunicado **não passa** por `ensure_processo_accepts_changes` — a exceção do Processo encerrado (G-1)
+mora no guardião próprio, `comunicados/domain/estado.py`, e nenhum outro ato a herda —; e **nenhum app
+do domínio pode ler o comunicado** (FR-9402): `tests/test_dependencia_do_comunicado.py` recusa todo
+import de `processo_seletivo.comunicados` fora da lista de apresentação.
+
 **As jornadas da gestão de acessos (107) rodam num navegador de verdade, e pedem o grupo
 `navegador`.** `uv sync --extra dev --extra navegador` traz o Playwright, e `uv run playwright install
 chromium` o navegador. Sem a biblioteca, `tests/navegador/test_jornadas_de_acesso.py` e, desde a `110`,
@@ -243,7 +257,7 @@ migrations da `167`, da `168` e da `170` — não o migre, restaure a cópia com
 roteiro diz como regerar o dump).
 
 **Os documentos que o GPS compõe são PDF/A desde a `178`, e o veraPDF os confere só no CI.** O job
-`pdfa` grava um exemplar de cada um dos dez tipos (`tests/pdfa/exemplares.py`), roda o veraPDF uma vez
+`pdfa` grava um exemplar de cada um dos onze tipos (`tests/pdfa/exemplares.py`), roda o veraPDF uma vez
 sobre o lote e compara o relatório com o nível esperado (`scripts/conferir_o_verapdf.py`). Localmente,
 o módulo do lote **pula** sem `PDFA_EXEMPLARES=<pasta>` — **um pulado a mais em toda configuração**, como
 os dois do piloto da `172` —, e `tests/unit/publicacoes/test_conformidade_pdfa.py` confere os

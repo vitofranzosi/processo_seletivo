@@ -501,13 +501,24 @@ def _documentos(r):
     if publico:
         pagina.append((r.endereco_da_selecao, 7.2, REGULAR, DESTAQUE, r.endereco_da_selecao))
     linhas = [[Celula(pagina), f"desde {data_curta(edital.publicado_em)}" if edital else ""]]
-    for documento in (d for d in r.documentos if d.resultado_vigente or d.da_validade):
+    executivos = (
+        d for d in r.documentos if d.resultado_vigente or d.da_validade or d.do_comunicado
+    )
+    for documento in executivos:
         # O endereço de cada resultado é longo e não se lê no papel: o título é o link, e quem lê
         # impresso chega pela página da seleção, cujo endereço está escrito na linha de cima.
         link = documento.endereco if publico and documento.endereco else None
         linhas.append(
             [
-                Celula([(documento.titulo, None, REGULAR, DESTAQUE if link else TINTA, link)]),
+                Celula(
+                    [(documento.titulo, None, REGULAR, DESTAQUE if link else TINTA, link)]
+                    # A situação do comunicado em texto, na mesma célula (192, FR-9469, UX-1205).
+                    + (
+                        [(documento.sem_efeito, 7.2, REGULAR, TINTA, None)]
+                        if documento.sem_efeito
+                        else []
+                    )
+                ),
                 data_curta(documento.publicado_em),
             ]
         )
