@@ -15,6 +15,21 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "situacao-de-edital-cancelado-sem-promessa"
+data = 2026-12-16
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: Edital cancelado não promete mais resultado ao candidato"
+resumo = """
+No Edital cancelado, o topo do acompanhamento deixa de dizer que o resultado será publicado e passa a
+dizer que o Edital foi cancelado. Quem já tinha classificação ou convocação mantém a situação, sem as
+frases sobre novas chamadas.
+"""
+documentacao = "jornada"
+prs = [616]
+specs = []
+
+[[nota]]
 id = "eventos-da-publicacao-do-resultado-escolhidos"
 data = 2026-12-16
 categoria = "melhoria"

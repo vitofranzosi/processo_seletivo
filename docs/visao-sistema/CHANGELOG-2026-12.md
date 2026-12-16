@@ -319,3 +319,26 @@ O #611, mergeado em 16/12/2026 (`af700a2b`, antes do #610), revisou a spec 185: 
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou. As medidas de altura do bloco (661 px antes, 358 px depois, a 1280 px) e as jornadas no navegador (adotar, criar, regularizar o rascunho duplicado, Retificação mista) são da descrição do #611, e não foram refeitas.
 - **A 192**, mergeada só como especificação (#613), segue sem descrição.
+
+# Atualização de 16/12/2026 (continuação) da Visão do Sistema: a situação do acompanhamento no Edital cancelado ou encerrado (#616)
+
+O #616, mergeado em 16/12/2026 (`17376a5b`), fez a situação do acompanhamento ler o desfecho do Edital. Era o defeito que a atualização do #612 registrou como lacuna.
+
+## O que mudou na documentação
+
+- **Jornada do candidato**, no passo da situação: um parágrafo e uma tabela com os cinco casos — cancelado sem fato, cancelado com fato, cancelado com convocação aberta, encerrado e desfecho só do Processo.
+- **O passo da Etapa restrita** (`#orientacao-do-passo`): um parágrafo dizendo que, com o Edital em estado final, *Falta um passo seu* e *Aguardando a comissão* não aparecem.
+- **Catálogo:** a linha *Sua situação, no acompanhamento de Edital cancelado* deixou de ser **Lacuna** e virou **Implementado**. O parágrafo do #612 em `#estados-evento` aponta para a correção, e o glossário da *Situação da inscrição* cita a leitura do desfecho.
+- **Lacunas novas, dos achados do PR:** a convocação ainda se registra num Edital cancelado, e o rótulo *Edital cancelado* está fora da lista fechada da FR-1168 da 063.
+- **A Maturidade foi recontada** sobre `4c5a4e55`: 206,2 mil linhas de Python de aplicação (eram 205,9 mil) e 1 473 arquivos de teste (eram 1 470). Migrations, tabelas append-only, gatilhos, rotas, módulos e templates não mudaram.
+- **As Novidades do GPS** ganharam uma nota (#616), e a página passou de 130 para 131 notas.
+
+## Como foi conferido
+
+- Leitura da descrição do #616 e de `portal/situacao.py` na `main`; as frases vêm das constantes do módulo.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou. A prova pela interface (Edital 26/2026 cancelado) é a da descrição do #616.
+- **Não descrito:** o #617, correção da 182 mergeada no mesmo dia, que entra na recontagem.
