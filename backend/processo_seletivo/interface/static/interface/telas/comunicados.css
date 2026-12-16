@@ -33,7 +33,11 @@
   padding:.75rem 1rem;margin:0 0 .5rem}
 .rascunhos-de-comunicado form{display:inline}
 .marca-sem-efeito{font-weight:600}
-.caminhos-do-sem-efeito .opcao{margin:0 0 .75rem}
+/* O rádio ao lado do rótulo, e não numa linha própria acima dele (auditoria de UI, achado 1). */
+.caminhos-do-sem-efeito .opcao{margin:0 0 .75rem;display:flex;gap:.5rem;align-items:flex-start}
+.caminhos-do-sem-efeito .opcao input{margin-top:.3rem;flex:none}
+/* A data e o número inteiros: a coluna da autoridade é a que quebra (auditoria de UI, achado 2). */
+.comunicados-publicados .sem-quebra{white-space:nowrap}
 .caminhos-do-sem-efeito label .nota{display:block}
 .acoes-do-comunicado{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
 @media (max-width:40rem){

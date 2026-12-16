@@ -3,7 +3,7 @@
 O que só o navegador mede, e o cliente de teste não vê:
 
 - **a página única** (UX-1206): escrever, guardar e ver a prévia, e o botão de publicar que
-  desabilita quando o texto muda depois da prévia — melhoria do script, sem a qual o servidor recusa;
+  desabilita quando o texto muda depois da prévia (sem o script, é o servidor que recusa);
 - **a jornada inteira dos cenários 1 e 2 do quickstart**: publicar o nº 1, ler na página pública,
   torná-lo sem efeito com um substituto, e ver o nº 1 marcado e o nº 2 no topo;
 - **o celular**: a página pública do comunicado a 375 px, sem rolagem horizontal;
@@ -48,7 +48,11 @@ def publicado(settings, api_client, manager_headers, process_payload):
 def _sessao(live_server):
     cliente = Client()
     identificar(cliente, "carla.publicadora", ["elaborador", "publicador"])
-    return {"name": "sessionid", "value": cliente.cookies["sessionid"].value, "url": live_server.url}
+    return {
+        "name": "sessionid",
+        "value": cliente.cookies["sessionid"].value,
+        "url": live_server.url,
+    }
 
 
 def _pagina(navegador, live_server, largura=1280, altura=900, *, com_sessao=True):
@@ -116,7 +120,9 @@ def test_publicar_ler_e_tornar_sem_efeito(navegador, live_server, publicado):
     gestao.locator("#motivo").fill("O texto citava a hora errada da aula inaugural.")
     gestao.get_by_label("Publicar um comunicado novo no lugar").check()
     gestao.get_by_role("button", name="Continuar").click()
-    expect(gestao.get_by_text("O nº 1 só fica sem efeito quando este for publicado")).to_be_visible()
+    expect(
+        gestao.get_by_text("O nº 1 só fica sem efeito quando este for publicado")
+    ).to_be_visible()
     _publicar_pela_pagina(gestao, texto=TEXTO.replace("19h", "20h"))
     expect(gestao.get_by_text("Comunicado nº 2 publicado.")).to_be_visible()
 

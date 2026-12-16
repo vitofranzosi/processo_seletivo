@@ -63,9 +63,7 @@ def test_o_relatorio_lista_os_comunicados_com_a_situacao(client, seletor_ligado,
 def test_o_pdf_do_relatorio_lista_os_comunicados(client, seletor_ligado, com_comunicados):
     identificar(client, "carlos", ["gestor"])
 
-    resposta = client.post(
-        reverse("interface:relatorio-do-edital-pdf", args=[com_comunicados.id])
-    )
+    resposta = client.post(reverse("interface:relatorio-do-edital-pdf", args=[com_comunicados.id]))
 
     assert resposta.status_code == 200
     texto = b""

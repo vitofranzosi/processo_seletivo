@@ -63,7 +63,7 @@ aparecem nesta mesma página, sem rascunho gravado: desistir não deixa nada par
   </section>
   <section aria-labelledby="publicar-titulo" id="publicar" class="publicar-o-comunicado">
     <h2 id="publicar-titulo">Publicar</h2>
-    {% if previa.impede %}<p class="aviso" role="status">A publicação será recusada enquanto houver: {% if not previa.autoridade %}autoridade responsável sem escolha{% if previa.problemas %}; {% endif %}{% endif %}{% for problema in previa.problemas %}{{ problema.mensagem }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+    {% if previa.impede %}<div class="aviso" role="status"><p>A publicação será recusada enquanto houver:</p><ul>{% if not previa.autoridade %}<li>Autoridade responsável sem escolha.</li>{% endif %}{% for problema in previa.problemas %}<li>{{ problema.mensagem }}</li>{% endfor %}</ul></div>{% endif %}
     <section class="consequencias irreversivel" aria-labelledby="consequencias-titulo">
       <h3 id="consequencias-titulo">O que acontece ao publicar</h3>
       <p><strong>Este ato não pode ser desfeito.</strong> O Comunicado nº {{ previa.numero }} — {{ previa.titulo }} fica na página pública do Edital nº {{ edital.number }}/{{ edital.year }}, com a data de hoje ({{ previa.data|date:"d/m/Y" }}){% if previa.autoridade %} e a autoridade responsável, {{ previa.autoridade.nome|default:previa.autoridade.cargo }}{% if previa.autoridade.nome %}, {{ previa.autoridade.cargo }}{% endif %}{% endif %}. O Comunicado nº {{ comunicado.numero }} passa a aparecer como sem efeito, no mesmo lugar e com o mesmo endereço.</p>

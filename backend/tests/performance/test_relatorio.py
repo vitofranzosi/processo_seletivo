@@ -33,7 +33,10 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 # 126 desde a `155` (FR-6326): a obsolescência da apuração pergunta pelas três portas — efeito,
 # acréscimo e a declaração de vaga não preenchida, que a `155` acrescentou — numa consulta só por
 # recorte, em vez das duas de antes (−1 em cada um dos dois recortes do cenário).
-ORCAMENTO = 126
+#
+# 127 desde a `192` (FR-9469): os comunicados do Edital entre os documentos, pelo seletor público
+# único — uma consulta, que não cresce com os comunicados nem com as inscrições.
+ORCAMENTO = 127
 
 
 @pytest.mark.parametrize("escala", [1, 10])

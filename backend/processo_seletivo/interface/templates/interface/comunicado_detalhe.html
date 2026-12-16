@@ -18,10 +18,10 @@ declaração gravada com quem declarou, e as ações do papel. A trilha é o His
 
 <dl class="dados-da-inscricao">
   <dt>Publicado em</dt><dd>{{ ato.publicado_em|date:"d/m/Y H:i" }}</dd>
-  <dt>Publicado por</dt><dd>{{ ato.publicado_por }}</dd>
+  <dt>Publicado por</dt><dd>{% nome_de_pessoa ato.publicado_por %}</dd>
   <dt>Autoridade responsável</dt><dd>{{ comunicado.autoridade }}</dd>
   <dt>Documento</dt><dd><a href="{% url 'portal:comunicado-documento' edital.id comunicado.numero %}">PDF</a> · SHA-256 <abbr title="{{ ato.documento_hash }}" tabindex="0">{{ ato.documento_hash|slice:":4" }}…{{ ato.documento_hash|slice:"-3:" }}</abbr></dd>
-  <dt>Declaração registrada</dt><dd>“{{ ato.declaracao }}” — {{ ato.publicado_por }}, {{ ato.publicado_em|date:"d/m/Y H:i" }}</dd>
+  <dt>Declaração registrada</dt><dd>“{{ ato.declaracao }}” — {% nome_de_pessoa ato.publicado_por %}, {{ ato.publicado_em|date:"d/m/Y H:i" }}</dd>
   <dt>Página pública</dt><dd><a href="{% url 'portal:comunicado' edital.id comunicado.numero %}">ver</a></dd>
   {% if comunicado.processo_encerrado %}<dt>Processo</dt><dd>Publicado com o Processo encerrado</dd>{% endif %}
 </dl>
