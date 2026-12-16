@@ -269,6 +269,13 @@ da Etapa, e o nome não fundamenta regra. Por isso não há aviso contextual, ne
 repetição na revisão do Edital. A orientação mora dentro do grupo **Recursos administrativos**, que
 aparece só com Sim, e por isso não acompanha Etapa que não tem prazo de recurso próprio.
 
+É a única frase visível do cartão da Etapa. O guardião `test_medida_dos_campos` proíbe ajuda visível
+(`class="ajuda"`) nos cartões do assistente, porque explicação conceitual repetida por cartão disputa
+a leitura com os dados; o conceito da publicação própria — adotar, criar, desvincular — foi para o
+"Como preencher estes campos" da etapa, como ele pede. A orientação sobre recursos fica no cartão
+por decisão do usuário, com classe própria (`orientacao-do-recurso`), e o teste da composição confere
+que ela só existe dentro do grupo do recurso, uma vez por cartão.
+
 ## D-012 — Uma Etapa por Evento
 
 *Decisão do usuário (P-2), depois da investigação.* O pedido era separar duas perguntas: (a) uma

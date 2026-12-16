@@ -823,8 +823,16 @@ PREFIXO_DO_CRITERIO_DE_AVALIACAO = "barema"
 # branco fica como está. Fora de `COLECAO_DA_LISTA`, como as demais linhas a acrescentar: o que
 # nasce aqui é marca em Evento, ou Evento inteiro já marcado, e a marca é derivada (`mutabilidade`).
 PREFIXO_DOS_PERIODOS_DO_RESULTADO = "periodos-do-resultado"
-#: O valor de "Novo Evento neste Cronograma", o mesmo da composição.
-NOVO_EVENTO = "novo"
+#: O valor de "Novo Evento neste Cronograma", o mesmo da composição. **Não** `NOVO_EVENTO`, que é o
+#: nome dos campos do Evento acrescentado à mão, mais acima: o mesmo nome sobrescreveria a lista.
+ESCOLHA_DE_NOVO_EVENTO = "novo"
+#: O papel na frase do resumo: "passa a ser a convocação…", e não "o convocação".
+PAPEL_COM_ARTIGO = {
+    "CONVOCACAO": "a convocação para a verificação",
+    "PRELIMINAR": "o resultado preliminar",
+    "RECURSO": "o período de recurso",
+    "DEFINITIVA": "o resultado definitivo",
+}
 NOVOS_PERIODOS_DO_RESULTADO = [
     ("stageId", "Etapa", REFERENCIA),
     *(
@@ -1341,7 +1349,7 @@ def opcoes_dos_periodos_do_resultado(conteudo):
     )
     escolhas = (
         *((str(evento["id"]), _rotulo_do_evento(evento)) for evento in eventos),
-        (NOVO_EVENTO, "Novo Evento neste Cronograma"),
+        (ESCOLHA_DE_NOVO_EVENTO, "Novo Evento neste Cronograma"),
     )
     return {
         "stageId": tuple(
@@ -2903,7 +2911,7 @@ def _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removido
             escolha = valores.get(f"{papel}/eventId")
             if not escolha or escolha == atuais.get(papel):
                 continue
-            if escolha == NOVO_EVENTO:
+            if escolha == ESCOLHA_DE_NOVO_EVENTO:
                 inicio = valores.get(f"{papel}/startAt")
                 if not inicio:
                     raise ValueError(
@@ -2954,7 +2962,7 @@ def _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removido
                 "rotulo": "Publicação própria",
                 "antes": evento.get("description") or "—",
                 "depois": (
-                    f"passa a ser o {PAPEIS_DO_RESULTADO[marca['role']].lower()} da Etapa {etapa}"
+                    f"passa a ser {PAPEL_COM_ARTIGO[marca['role']]} da Etapa {etapa}"
                     if marca
                     else "deixa de ser associado a uma Etapa e continua no Cronograma"
                 ),

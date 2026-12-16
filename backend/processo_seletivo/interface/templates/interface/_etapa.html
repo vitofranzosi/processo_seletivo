@@ -359,8 +359,7 @@
         <option value="1"{% if etapa_linha.ownResultPublication %} selected{% endif %}>Sim</option>
       </select>
       <span class="oculto" id="ajuda-resultado-proprio-{{ indice }}">Com Sim, a convocação, o resultado preliminar, o prazo de recurso e o resultado definitivo desta etapa saem em atos próprios, e cada um usa um Evento do Cronograma.</span>
-      {% if recusado_resultado %}<span class="recusa" role="alert" id="nota-resultado-proprio-{{ indice }}">{{ recusado_resultado }}</span>
-      {% elif etapa_linha.avisosDaPublicacaoPropria %}<span class="aviso-do-campo so-resultado-proprio" id="nota-resultado-proprio-{{ indice }}">{% for aviso in etapa_linha.avisosDaPublicacaoPropria %}{{ aviso }}{% if not forloop.last %} {% endif %}{% endfor %}</span>{% endif %}
+      {% if recusado_resultado %}<span class="recusa" role="alert" id="nota-resultado-proprio-{{ indice }}">{{ recusado_resultado }}</span>{% endif %}
       {% comment %}
       O que o Não faz com os Eventos associados, **antes** de gravar (D-010): eles ficam no
       Cronograma, sem vínculo. Aparece só com Não escolhido e só quando há o que dizer.
@@ -389,6 +388,11 @@
       </p>{% endif %}
     </fieldset>
     {% endwith %}
+    {% comment %}
+    O aviso da ordem e os demais achados da declaração, na largura do bloco, e não sob o Sim/Não:
+    ali a coluna é estreita, e o aviso de três frases virava uma faixa de doze linhas.
+    {% endcomment %}
+    {% if not recusado_resultado and etapa_linha.avisosDaPublicacaoPropria %}<p class="aviso-do-campo aviso-da-publicacao so-resultado-proprio" id="nota-resultado-proprio-{{ indice }}">{% for aviso in etapa_linha.avisosDaPublicacaoPropria %}{{ aviso }}{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
   </div>
   {% chave_do_video as video_ligado %}
   <div class="campos dependentes so-decisoria so-colegiada">

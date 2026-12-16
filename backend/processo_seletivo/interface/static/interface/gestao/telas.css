@@ -739,6 +739,7 @@ fieldset.recursos-administrativos>legend{font-size:.75rem;text-transform:upperca
    usuário a quer junto do prazo, e não no "Como preencher" da lista. Aparece só com Sim. */
 .orientacao-do-recurso{margin:0;max-width:62ch;font-size:.8125rem;color:var(--texto-fraco)}
 .aviso-do-campo{display:block;color:var(--amarelo);font-size:.8125rem;margin-top:.25rem}
+.aviso-da-publicacao{flex:1 1 100%;margin:0 0 .9rem;max-width:62ch;}
 .rodape-da-publicacao{margin:.2rem 0 0}
 @media (max-width:40rem){
   .papel-da-publicacao{grid-template-columns:minmax(0,1fr);}
