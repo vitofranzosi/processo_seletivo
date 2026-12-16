@@ -240,12 +240,7 @@ class Migration(migrations.Migration):
             model_name="rascunhodecomunicado",
             constraint=models.CheckConstraint(
                 condition=models.Q(
-                    models.Q(("alvo__isnull", True), ("motivo_do_sem_efeito", "")),
-                    models.Q(
-                        ("alvo__isnull", False),
-                        models.Q(("motivo_do_sem_efeito", ""), _negated=True),
-                    ),
-                    _connector="OR",
+                    ("alvo__isnull", False), ("motivo_do_sem_efeito", ""), _connector="OR"
                 ),
                 name="ck_rascunho_motivo",
             ),

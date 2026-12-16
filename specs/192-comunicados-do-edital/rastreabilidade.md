@@ -80,7 +80,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9456 | `publicar._recusa_da_autoridade`; `_escolha_da_autoridade.html` | pub `test_autoridade_inabilitada_recusa_nomeando` |
 | FR-9457 | `estado.so_descarte`; `comando(so_descarte=True)` | ges `test_no_edital_cancelado_so_o_descarte` |
 | FR-9458 | `exigir_alvo_valido`; `rascunhos.desligar_do_alvo` | se `test_rascunho_orfao_e_recusado_e_pode_ser_desligado` |
-| FR-9459 | o rascunho fora de `pending_editais` | pub `test_encerrar_e_cancelar_com_rascunho_aberto_nao_sao_impedidos` |
+| FR-9459 | o rascunho fora de `pending_editais` | pub `test_encerrar_o_edital_e_o_processo_com_rascunho_aberto…`, `test_cancelar_o_edital_com_rascunho_aberto…` |
 | FR-9460 | a orientação de dados pessoais em `comunicado_rascunho.html` | ges `test_a_jornada_da_pagina_unica` |
 | FR-9461 | `texto.cpfs` | cpf `test_mil_validos_sao_todos_apontados`, `test_mil_com_digito_errado…`, `test_nao_aponta_o_que_nao_e_cpf` |
 | FR-9462 | `texto.problemas` (`comunicado_com_cpf`, mascarado) | cpf `test_o_aviso_nunca_contem_o_numero_inteiro` |

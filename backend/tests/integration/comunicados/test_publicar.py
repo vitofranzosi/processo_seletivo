@@ -351,12 +351,55 @@ def _modelos_dos_avisos(modulo):
     ]
 
 
-def test_encerrar_e_cancelar_com_rascunho_aberto_nao_sao_impedidos(edital, ambos):
-    """FR-9459: o rascunho não é pendência do encerramento nem do cancelamento."""
-    from processo_seletivo.processos.domain.finalizacao import pending_editais
+def _gestora(*permissoes):
+    from processo_seletivo.seguranca.domain import Actor
+
+    return Actor("gabi.gestora", "cefor", frozenset(permissoes))
+
+
+def test_encerrar_o_edital_e_o_processo_com_rascunho_aberto_nao_e_impedido(edital, ambos):
+    """FR-9459: o rascunho não é pendência do encerramento do Edital nem do Processo."""
+    from processo_seletivo.processos.application.finalizacao import close_edital, close_process
 
     novo_rascunho(ambos, edital)
+    edital.refresh_from_db()
+    close_edital(
+        actor=_gestora("edital:encerrar"),
+        edital_id=edital.id,
+        expected_revision=edital.revision,
+        reason="Etapas concluídas",
+        idempotency_key=chave("encerrar"),
+        correlation_id="192",
+    )
     processo = ProcessoSeletivo.objects.get(pk=edital.processo_id)
+    close_process(
+        actor=_gestora("processo:encerrar"),
+        processo_id=processo.id,
+        expected_revision=processo.revision,
+        reason="Certame concluído",
+        idempotency_key=chave("encerrar-processo"),
+        correlation_id="192",
+    )
 
-    assert edital not in pending_editais(processo) or edital.status == Edital.Status.PUBLICADO
-    assert RascunhoDeComunicado.objects.filter(edital=edital).count() == 1
+    assert Edital.objects.get(pk=edital.pk).status == Edital.Status.ENCERRADO
+    assert ProcessoSeletivo.objects.get(pk=processo.pk).status == ProcessoSeletivo.Status.ENCERRADO
+    assert RascunhoDeComunicado.objects.get(edital=edital).aberto
+
+
+def test_cancelar_o_edital_com_rascunho_aberto_nao_e_impedido(edital, ambos):
+    """FR-9459: nem o cancelamento; o rascunho fica, e só se descarta (FR-9457)."""
+    from processo_seletivo.processos.application.finalizacao import cancel_edital
+
+    novo_rascunho(ambos, edital)
+    edital.refresh_from_db()
+    cancel_edital(
+        actor=_gestora("edital:cancelar"),
+        edital_id=edital.id,
+        expected_revision=edital.revision,
+        reason="Cancelado por decisão da direção",
+        idempotency_key=chave("cancelar"),
+        correlation_id="192",
+    )
+
+    assert Edital.objects.get(pk=edital.pk).status == Edital.Status.CANCELADO
+    assert RascunhoDeComunicado.objects.get(edital=edital).aberto

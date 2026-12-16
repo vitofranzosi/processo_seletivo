@@ -73,13 +73,12 @@ class RascunhoDeComunicado(models.Model):
 
     class Meta:
         constraints = [
-            # Alvo e motivo andam juntos: o substituto sem motivo publicaria um "sem efeito" que
-            # não diz por quê, e o motivo sem alvo não teria a quem se referir.
+            # O motivo só existe com alvo: sem alvo, não teria a quem se referir. O substituto
+            # **pode** ficar sem motivo enquanto rascunho (FR-9418: o rascunho se guarda
+            # incompleto), e quem apaga o motivo vê o aviso na prévia; a publicação o recusa
+            # (`motivo_invalido`), e o ato publicado continua exigindo os dois juntos.
             models.CheckConstraint(
-                condition=(
-                    Q(alvo__isnull=True, motivo_do_sem_efeito="")
-                    | (Q(alvo__isnull=False) & ~Q(motivo_do_sem_efeito=""))
-                ),
+                condition=Q(alvo__isnull=False) | Q(motivo_do_sem_efeito=""),
                 name="ck_rascunho_motivo",
             ),
             models.CheckConstraint(

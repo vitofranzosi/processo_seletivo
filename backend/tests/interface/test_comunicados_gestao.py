@@ -256,3 +256,61 @@ def test_a_previa_em_pdf_nao_vai_ao_cache(quem_publica, publicado):
     assert resposta.status_code == 200
     assert resposta["Cache-Control"] == "no-store"
     assert resposta.content.startswith(b"%PDF")
+
+
+def test_a_previa_em_pdf_com_caractere_sem_grafia_mostra_o_codigo(quem_publica, publicado):
+    """Revisão de 16/12: o PDF da prévia dava 500; agora mostra `[U+2265]`, como o do Edital."""
+    rascunho = RascunhoDeComunicado.objects.create(
+        edital=publicado,
+        titulo="Nota ≥ 7",
+        texto="Texto.",
+        autoridade_id=AUTORIDADE,
+        criado_por="x",
+        criado_em=publicado.created_at,
+        alterado_por="x",
+        alterado_em=publicado.created_at,
+    )
+
+    resposta = quem_publica.get(
+        reverse("interface:comunicado-previa-pdf", args=[publicado.id, rascunho.pk])
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.content.startswith(b"%PDF")
+
+
+def test_edital_cancelado_no_meio_da_publicacao_volta_a_pagina_do_rascunho(quem_publica, publicado):
+    """Revisão de 16/12: a recusa de estado não toma o lugar da página, que oferece o descarte."""
+    rascunho = RascunhoDeComunicado.objects.create(
+        edital=publicado,
+        titulo="Aula inaugural",
+        texto="Texto.",
+        autoridade_id=AUTORIDADE,
+        criado_por="x",
+        criado_em=publicado.created_at,
+        alterado_por="x",
+        alterado_em=publicado.created_at,
+    )
+    pagina = reverse("interface:comunicado-rascunho", args=[publicado.id, rascunho.pk])
+    html = quem_publica.get(pagina + "?previa=1").content.decode()
+    Edital.objects.filter(pk=publicado.pk).update(status=Edital.Status.CANCELADO)
+
+    resposta = quem_publica.post(
+        pagina,
+        {
+            "acao": "publicar",
+            "revisao": "1",
+            "titulo": "Aula inaugural",
+            "texto": "Texto.",
+            "autoridade": AUTORIDADE,
+            "assinatura": _campo(html, "assinatura"),
+            "declaracao": "1",
+            "chave": "k-cancelado",
+        },
+    )
+
+    corpo = resposta.content.decode()
+    assert resposta.status_code == 409
+    assert "Este Edital foi cancelado" in corpo
+    assert "Descartar o rascunho" in corpo
+    assert "Publicar o comunicado" not in corpo

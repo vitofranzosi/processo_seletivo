@@ -34,6 +34,7 @@ from processo_seletivo.publicacoes.infrastructure.pdf import (
     METRICA_DO_EDITAL,
     NEGRITO,
     Composicao,
+    _grafado,
     _instante,
     _item,
     fecho,
@@ -203,6 +204,11 @@ def render_comunicado_pdf(conteudo: dict, *, previa: bool = False) -> bytes:
     a segunda guarda — nunca vira `?` (FR-9454). Na prévia, a marca PRÉVIA e a linha que diz que ela
     não vale como publicação.
     """
+    if previa:
+        # Na prévia, o caractere sem grafia sai como `[U+2265]`, como na prévia do Edital: quem
+        # revisa vê o que precisa reescrever, em vez de um erro. A publicação continua recusando-o
+        # antes de compor, e o documento publicado, estrito, é a segunda guarda (FR-9454).
+        conteudo = _grafado(conteudo, previa=True)
     cabecalho = conteudo["cabecalho"]
     return render_documento(
         _composicao(conteudo, previa=previa),

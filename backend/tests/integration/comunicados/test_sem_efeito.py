@@ -186,3 +186,27 @@ def test_o_documento_do_substituto_diz_o_que_torna_sem_efeito(edital, ambos):
     assert conteudo["semEfeito"]["numero"] == 1
     assert conteudo["semEfeito"]["motivo"] == MOTIVO
     assert conteudo["semEfeito"]["so"] is False
+
+
+def test_apagar_o_motivo_do_substituto_grava_e_a_publicacao_recusa(edital, ambos):
+    """Revisão de 16/12: o motivo apagado não é mantido em silêncio; o aviso aparece."""
+    publicar_comunicado(ambos, edital)
+    rascunho_id = _substituto(ambos, edital, 1)
+    revisao = RascunhoDeComunicado.objects.get(pk=rascunho_id).revisao
+
+    gravado = rascunhos.gravar_rascunho(
+        actor=ambos,
+        edital_id=edital.id,
+        rascunho_id=rascunho_id,
+        revisao_lida=revisao,
+        titulo="Aula inaugural",
+        texto="Texto corrigido.",
+        autoridade_id=AUTORIDADE,
+        motivo_do_sem_efeito="",
+    )
+
+    assert RascunhoDeComunicado.objects.get(pk=rascunho_id).motivo_do_sem_efeito == ""
+    assert nomes.MOTIVO_INVALIDO in {p.codigo for p in gravado["problemas"]}
+    with pytest.raises(DomainError) as erro:
+        publicar_rascunho(ambos, edital, rascunho_id)
+    assert erro.value.code == nomes.MOTIVO_INVALIDO

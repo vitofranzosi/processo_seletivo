@@ -138,8 +138,11 @@ def documento_publico(edital_id, numero):
         numero = int(numero)
     except (TypeError, ValueError):
         return None
+    # Pelo mesmo seletor da lista e da página (T-019): uma restrição futura da disponibilidade
+    # pública (G-2) entra em `_consulta`, e o PDF a segue sem que alguém precise lembrá-lo.
     linha = (
-        Comunicado.objects.filter(edital_id=edital_id, numero=numero)
+        _consulta(edital_id)
+        .filter(numero=numero)
         .values_list("documento", "documento_hash", "numero")
         .first()
     )
@@ -149,13 +152,19 @@ def documento_publico(edital_id, numero):
 
 
 def rascunhos_abertos(edital_id):
-    """Os rascunhos em escrita do Edital, o mais recente primeiro (FR-9467)."""
+    """Os rascunhos em escrita do Edital, o mais recente primeiro (FR-9467).
+
+    Com o alvo junto: a lista diz o número do comunicado que cada substituto torna sem efeito, e
+    sem a junção seria uma consulta por rascunho.
+    """
     return list(
-        RascunhoDeComunicado.objects.filter(
+        RascunhoDeComunicado.objects.select_related("alvo")
+        .filter(
             edital_id=edital_id,
             situacao=RascunhoDeComunicado.Situacao.RASCUNHO,
             publicado_como__isnull=True,
-        ).order_by("-alterado_em", "-id")
+        )
+        .order_by("-alterado_em", "-id")
     )
 
 

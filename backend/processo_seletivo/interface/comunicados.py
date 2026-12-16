@@ -267,13 +267,24 @@ def comunicado_rascunho(request, edital_id, rascunho_id):
                     "motivo": request.POST.get("motivo", ""),
                 }
             previa_montada = None
-            if not so_descarte and recusa.code != nomes.RASCUNHO_ALTERADO:
-                previa_montada = publicacao.previa(
-                    actor=ator,
-                    edital_id=edital.id,
-                    rascunho_id=rascunho.pk,
-                    autoridade_id=request.POST.get("autoridade") or None,
-                )
+            # O estado pode ter mudado no meio — o Edital cancelado entre a prévia e a publicação: o
+            # Edital é relido, e a prévia de agora, se o estado ainda a admite. A recusa dela não
+            # pode tomar o lugar da página, que é onde a pessoa lê o motivo e descarta.
+            edital.refresh_from_db()
+            edital.processo.refresh_from_db()
+            if (
+                not estado.so_descarte(edital.processo, edital)
+                and recusa.code != nomes.RASCUNHO_ALTERADO
+            ):
+                try:
+                    previa_montada = publicacao.previa(
+                        actor=ator,
+                        edital_id=edital.id,
+                        rascunho_id=rascunho.pk,
+                        autoridade_id=request.POST.get("autoridade") or None,
+                    )
+                except DomainError:
+                    previa_montada = None
             return _desenhar_rascunho(
                 request,
                 ator,

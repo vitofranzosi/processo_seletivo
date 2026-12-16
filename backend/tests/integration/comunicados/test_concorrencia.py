@@ -18,7 +18,7 @@ from processo_seletivo.comunicados.domain import nomes
 from processo_seletivo.comunicados.models import Comunicado
 from processo_seletivo.shared.api.problems import DomainError
 
-from .conftest import AUTORIDADE, chave, novo_rascunho, publicar_comunicado
+from .conftest import AUTORIDADE, novo_rascunho, publicar_comunicado
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -164,4 +164,3 @@ def test_gravacao_concorrente_do_rascunho_recusa_a_segunda_sem_perder_nada(edita
     desfechos = _em_par(gravar)
 
     assert sorted(desfechos.values()) == ["gravou", nomes.RASCUNHO_ALTERADO], desfechos
-    assert chave()  # o contador das chaves segue intacto para os demais casos

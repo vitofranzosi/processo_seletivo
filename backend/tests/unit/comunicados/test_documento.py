@@ -97,3 +97,16 @@ def test_seis_mil_caracteres_em_menos_de_um_segundo():
     render_comunicado_pdf(conteudo(longo))
 
     assert time.perf_counter() - inicio < 1.0
+
+
+def test_a_previa_mostra_o_caractere_sem_grafia_em_vez_de_falhar():
+    """FR-9454: a prévia aponta `[U+2265]`; o documento publicado, estrito, continua recusando."""
+    import pytest
+
+    from processo_seletivo.publicacoes.infrastructure.pdf import CaractereSemGrafia
+
+    previa = _texto_do_pdf(render_comunicado_pdf(conteudo(titulo="Nota ≥ 7"), previa=True))
+
+    assert "[U+2265]" in previa
+    with pytest.raises(CaractereSemGrafia):
+        render_comunicado_pdf(conteudo(titulo="Nota ≥ 7"))

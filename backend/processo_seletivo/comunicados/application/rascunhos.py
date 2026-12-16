@@ -119,8 +119,8 @@ def gravar_rascunho(
     """Grava título, texto, autoridade e o motivo do substituto, se a revisão lida é a atual.
 
     **Não recusa por CPF nem por caractere** (FR-9454, FR-9462): devolve os avisos, e a recusa é da
-    publicação. O motivo vazio de um substituto não apaga o que estava: alvo e motivo andam juntos
-    (`ck_rascunho_motivo`), e desistir da substituição é `desligar_do_alvo`.
+    publicação. O motivo do substituto grava como veio, vazio inclusive: o aviso aparece, e a
+    publicação o recusa — mantê-lo em silêncio mandaria ao documento um motivo que a pessoa apagou.
     """
     with comando_de_comunicado(actor=actor, edital_id=edital_id, capacidade=nomes.ELABORAR) as ctx:
         rascunho = _rascunho(ctx.edital, rascunho_id)
@@ -137,9 +137,8 @@ def gravar_rascunho(
             "alterado_por": actor.subject,
             "alterado_em": ctx.now,
         }
-        motivo = str(motivo_do_sem_efeito or "").strip()
-        if rascunho.alvo_id and motivo:
-            campos["motivo_do_sem_efeito"] = motivo
+        if rascunho.alvo_id and motivo_do_sem_efeito is not None:
+            campos["motivo_do_sem_efeito"] = str(motivo_do_sem_efeito).strip()
         gravadas = RascunhoDeComunicado.objects.filter(
             pk=rascunho.pk,
             revisao=revisao,
