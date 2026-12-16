@@ -78,12 +78,8 @@ def p1_com_cpf_pendente(gestor, api_client, manager_headers, process_payload, se
     return cenario
 
 
-def test_o_andamento_sobrevive_ao_caso_pendente(p1_com_cpf_pendente):
-    """A recusa vira a situação da Etapa, e não a ausência do andamento."""
-    resultado = andamento.do_edital(p1_com_cpf_pendente["edital"], ator_institucional("maria"))
-
-    assert resultado is not None
-    celulas = [
+def _esperas_das_etapas(resultado):
+    return [
         celula
         for perfil in resultado.perfis
         for ponto in perfil.pontos
@@ -91,11 +87,57 @@ def test_o_andamento_sobrevive_ao_caso_pendente(p1_com_cpf_pendente):
         for celula in [ponto.celula(None)]
         if celula is not None and celula.situacao == andamento.AGUARDA
     ]
+
+
+def _fila(edital):
+    return reverse("interface:coincidencias-fila", args=[edital.processo_id, edital.id])
+
+
+def test_o_andamento_sobrevive_ao_caso_pendente(p1_com_cpf_pendente):
+    """A recusa vira a situação da Etapa, e não a ausência do andamento."""
+    edital = p1_com_cpf_pendente["edital"]
+    resultado = andamento.do_edital(edital, ator_institucional("maria"))
+
+    assert resultado is not None
+    celulas = _esperas_das_etapas(resultado)
     assert any("CPF coincidente" in celula.razao for celula in celulas), celulas
     # A presidência alcança o caso, e a espera a leva à fila.
+    assert {celula.url for celula in celulas} == {_fila(edital)}
+
+
+def test_o_gestor_sem_vinculo_na_comissao_tambem_chega_a_fila(client, gestor, p1_com_cpf_pendente):
+    """As duas bases da gestão valem sozinhas (011): haver comissão não tira o Gestor da fila.
+
+    `carlos` tem `comissao:gerir` e não é membro da comissão do P1 — que tem presidência, `maria`.
+    """
     edital = p1_com_cpf_pendente["edital"]
-    fila = reverse("interface:coincidencias-fila", args=[edital.processo_id, edital.id])
-    assert {celula.url for celula in celulas} == {fila}
+    assert "carlos" not in p1_com_cpf_pendente["membros"]
+
+    celulas = _esperas_das_etapas(andamento.do_edital(edital, gestor))
+    assert celulas
+    assert {celula.url for celula in celulas} == {_fila(edital)}
+
+    identificar(client, "carlos", ["gestor"])
+    corpo = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
+    assert "Coincidências de CPF (1 em aberto)" in corpo
+    assert _fila(edital) in corpo
+
+
+def test_o_membro_que_nao_alcanca_o_caso_le_a_espera_sem_o_link(client, p1_com_cpf_pendente):
+    """`joao` avalia a Prova, mas não está alocado à conferência: lê por que espera, e só.
+
+    Oferecer a fila a quem ela recusa seria o `N-03` da 038.
+    """
+    edital = p1_com_cpf_pendente["edital"]
+
+    celulas = _esperas_das_etapas(andamento.do_edital(edital, ator_institucional("joao")))
+    assert celulas
+    assert {celula.url for celula in celulas} == {""}
+
+    identificar(client, "joao", ["avaliador"])
+    corpo = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
+    assert "a conclusão dos casos de CPF coincidente" in corpo
+    assert _fila(edital) not in corpo
 
 
 def test_a_afericao_do_edital_e_feita_uma_vez_e_nao_por_etapa(p1_com_cpf_pendente, monkeypatch):
