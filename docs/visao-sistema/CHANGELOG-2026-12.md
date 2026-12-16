@@ -341,4 +341,29 @@ O #616, mergeado em 16/12/2026 (`17376a5b`), fez a situação do acompanhamento 
 ## Limites registrados
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou. A prova pela interface (Edital 26/2026 cancelado) é a da descrição do #616.
-- **Não descrito:** o #617, correção da 182 mergeada no mesmo dia, que entra na recontagem.
+- **Não descrito aqui:** o #617, correção da 182 mergeada no mesmo dia, que entra na recontagem. Está descrito na continuação seguinte.
+
+# Atualização de 16/12/2026 (continuação) da Visão do Sistema: o Centro do Edital com CPF coincidente pendente (#617)
+
+O #617, mergeado em 16/12/2026 (`869edef8`), corrigiu o Centro do Edital que sumia quando havia caso de CPF coincidente pendente. A atualização do #616 o deixou registrado como não descrito.
+
+## O que mudou na documentação
+
+- **Coincidências de CPF, em `#cpf-coincidente-gates`:** um parágrafo e uma lista com a trava que é das operações, e não da leitura.
+  - A Etapa aparece como *Aguarda — Determinar quem participa de <Etapa>*, com a razão da tela e o link para a fila a quem alcança algum caso.
+  - O ato anterior sem sucessor (FR-8457 da 182) aparece como *Impedido*.
+  - A Etapa governada sem corte continua esperando o corte, e a Mesa continua aberta.
+  - Fica de fora o detalhe de antes, ainda sem link para a fila.
+- **Centro de Controle:** o item do detalhe de antes passou a dizer que caso pendente não torna a derivação indisponível.
+- **A trilha do topo, o histórico das revisões e a nota de conferência** citam o #617. A nota de conferência do #616 deixou de dizer que ele não está descrito.
+- **As Novidades do GPS** ganharam uma nota (#617), e a página passou de 131 para 132 notas.
+- **A Maturidade não foi recontada:** a de `4c5a4e55` já inclui o #617.
+
+## Como foi conferido
+
+- Leitura da descrição do #617 e do código na `main` em `4c5a4e55`: `interface/andamento.py`, `coincidencias/application/participacao.py`, `coincidencias/application/divergencias.py` e `centro_do_edital.html`. A razão e o rótulo vêm do código.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou. A reprodução com o traceback da homologação é a de `tests/interface/test_andamento_com_cpf_pendente.py`, descrita no PR.
