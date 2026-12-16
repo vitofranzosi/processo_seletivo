@@ -322,6 +322,14 @@ def situacao_da_inscricao(
 ESPERAM_RESULTADO = frozenset(
     {INSCRICAO_ENVIADA, INSCRICAO_RECEBIDA, INSCRICAO_ACEITA_PRELIMINAR, INSCRICAO_ACEITA}
 )
+# **O que o encerramento alcança**: os mesmos degraus, e os dois resultados preliminares — o da
+# classificação e o da análise das inscrições, aceita ou não. Uma relação final que não vem mais não
+# "pode mudar" nada (achado do code review do #616: o não aceito no preliminar ficava provisório).
+# O não aceito fica fora de `ESPERAM_RESULTADO` porque já é fato: o cancelado não o troca por
+# "Edital cancelado", e o leva pelo ramo de quem tem fato.
+MUDAM_NO_ENCERRADO = frozenset(
+    {*ESPERAM_RESULTADO, INSCRICAO_NAO_ACEITA_PRELIMINAR, AGUARDANDO_DEFINITIVO}
+)
 # As linhas do porquê que falam do que ainda vem, e nenhuma outra.
 FRASES_DE_FUTURO = frozenset({PRELIMINAR_PODE_MUDAR, PRELIMINAR_DA_ANALISE_PODE_MUDAR})
 EDITAL_CANCELADO_EM = "O Edital foi cancelado"
@@ -381,7 +389,7 @@ def _no_desfecho_do_edital(situacao, desfecho_do_edital):
     - **a convocação aberta fica como está**, com prazo e ação, mais a linha do cancelamento: o
       sistema ainda aceita o desfecho dela (só o Processo em estado final o recusa), e tirar o
       prazo de quem foi chamado seria afirmar o que nenhum ato decidiu;
-    - **encerrado** muda só onde se esperava resultado (as inscrições e o preliminar). O
+    - **encerrado** muda só onde se esperava resultado (as inscrições e os preliminares). O
       encerramento é o fim regular, e as chamadas do cadastro reserva continuam possíveis dentro da
       validade (`187`): "Aguardando chamada" e a convocação ficam como hoje.
 
@@ -397,7 +405,7 @@ def _no_desfecho_do_edital(situacao, desfecho_do_edital):
         if not cancelado:
             return situacao
         return replace(situacao, porque=(*situacao.porque, linha))
-    if not cancelado and situacao.codigo not in {*ESPERAM_RESULTADO, AGUARDANDO_DEFINITIVO}:
+    if not cancelado and situacao.codigo not in MUDAM_NO_ENCERRADO:
         return situacao
     porque = _sem_futuro(situacao.porque)
     if cancelado and situacao.codigo in ESPERAM_RESULTADO:

@@ -258,6 +258,29 @@ class TestEncerrado:
         )
         assert sem_promessa(resultado) == []
 
+    def test_inscricao_nao_aceita_no_preliminar_perde_o_pode_mudar(self):
+        """A relação final das inscrições aceitas não vem mais: o não aceito no preliminar tem o
+        tratamento do aceito no preliminar (achado do code review do #616)."""
+        etapa_id = "etapa-da-analise"
+        resultado = calcular(
+            resultados_das_etapas=[
+                {**eliminada(etapa="Análise das inscrições"), "etapa_id": etapa_id}
+            ],
+            inscricao_publicada={
+                **publicada(situacao.NAO_ACEITA_NO_ATO, "PRELIMINAR"),
+                "etapa_id": etapa_id,
+            },
+            desfecho_do_edital=DO_EDITAL_ENCERRADO,
+        )
+        assert resultado.codigo == situacao.INSCRICAO_NAO_ACEITA_PRELIMINAR
+        assert resultado.rotulo == "Inscrição não aceita (resultado preliminar)"
+        assert not resultado.provisoria
+        assert "não foi aceita na análise das inscrições" in textos(resultado)
+        assert situacao.PRELIMINAR_DA_ANALISE_PODE_MUDAR not in textos(resultado)
+        assert resultado.porque[-1].texto == ENCERRADO_EM
+        assert resultado.o_que_fazer.principal == situacao.NADA_A_FAZER
+        assert sem_promessa(resultado) == []
+
     def test_aguardando_definitivo_perde_o_pode_mudar(self):
         resultado = calcular(
             cartoes=[cartao(natureza="PRELIMINAR")], desfecho_do_edital=DO_EDITAL_ENCERRADO
