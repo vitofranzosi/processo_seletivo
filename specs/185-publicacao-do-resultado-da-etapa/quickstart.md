@@ -199,3 +199,67 @@ Executar de `backend` a suíte de integração afetada em PostgreSQL durante o d
 e `make lint check test-pg` na validação final. Cobrir concorrência da confirmação,
 imutabilidade, escopo institucional, acesso individual, retorno à reserva, ausência e
 preservação das publicações anteriores.
+
+## Revisão de 16/12/2026 — adotar os Eventos do Cronograma
+
+### Caso de referência (o das capturas)
+
+1. Criar o Edital e, no passo Cronograma, cadastrar sete Eventos: período de inscrições,
+   convocação para a verificação, procedimento de verificação, resultado preliminar da verificação,
+   prazo de recurso contra o resultado preliminar, análise de recurso e resultado definitivo.
+2. No passo Etapas, configurar a Etapa de verificação (decisória, restrita à Modalidade PPIQ, com o
+   procedimento como Evento de execução). Em **Publicações próprias da etapa**, escolher **Sim** e
+   adotar os quatro Eventos, sem digitar data. Gravar. O Cronograma continua com **sete** Eventos.
+3. No Cronograma, mudar a data do resultado preliminar e voltar às Etapas: o seletor mostra a data
+   nova. Tentar remover o Evento do prazo de recurso: o cartão não oferece, e o POST forjado é
+   recusado com a Etapa e o papel.
+4. Revisar e publicar. No PDF e na página pública, o Cronograma tem as sete linhas, na ordem dada.
+5. Seguir o roteiro das seções anteriores: convocar, avaliar, publicar a preliminar, interpor e
+   julgar um recurso pelo fluxo nativo, publicar a definitiva.
+
+A segunda Etapa das capturas ("Análise de recurso…", com **Sim**) é configuração que o GPS não
+recusa. Quem a compõe lê, junto do prazo de recurso da Etapa de verificação, que os recursos já
+são recebidos e julgados pelo fluxo de recursos.
+
+### Jornadas complementares
+
+| Jornada | Resultado esperado |
+|---|---|
+| Criar os quatro pelo cartão ("Novo Evento") | Quatro Eventos novos, cada um na posição da data, já associados. |
+| Misturar: adotar três e criar um | Só um Evento nasce. |
+| Trocar o Evento de um papel | O anterior perde a marca e continua no Cronograma; a etapa o nomeia depois de gravar. |
+| Declarar Não com Eventos associados | Antes de gravar, o cartão diz o que acontece; depois, nenhum Evento sai do Cronograma. |
+| Remover a Etapa com Sim | Os Eventos ficam, sem vínculo, nomeados na etapa. |
+| Gravar com um papel sem Evento | Grava; aviso ao lado do seletor; a revisão o lista como impeditivo. |
+| Ordem inválida | Aviso no cartão nomeando o par fora de ordem; a publicação recusa. |
+| Mesmo Evento em dois papéis | Recusa ao lado do segundo seletor; o digitado volta. |
+| "Novo Evento" sem início | Recusa ao lado do papel. |
+| Duas Etapas decisórias restritas na mesma Modalidade | Cada uma associa os seus; o Evento de uma não aparece no seletor da outra. |
+| Retificar: ligar adotando, criar, trocar, desligar | As mesmas marcas da composição; o criado entra no fim; desligar mantém o Evento. Com ato dependente, recusa nomeando o ato. |
+| Reaproveitar e aplicar um modelo da 188 | As marcas chegam apontando as Etapas do destino. |
+| Larguras 1280 px e 375 px | Uma linha por papel; no estreito, rótulo, seletor e datas empilhados. |
+
+### Rascunhos com Eventos duplicados — consulta somente leitura
+
+A regularização é pela tela (FR-8720, D-016). Para medir o alcance antes de decidir, esta consulta
+lista os rascunhos com Eventos associados e, ao lado, os Eventos sem marca que começam no mesmo
+instante. O segundo é **indício**, e não correspondência: nada é gravado.
+
+```bash
+cd backend && set -a && . ./.env && set +a && uv run python manage.py shell
+```
+
+```python
+from processo_seletivo.editais.models.cronograma import EventoCronograma
+from processo_seletivo.processos.models import Edital
+
+rascunhos = Edital.objects.filter(status__in=["EM_ELABORACAO", "EM_REVISAO", "HOMOLOGADO"])
+for evento in EventoCronograma.objects.filter(
+    etapa_do_resultado__isnull=False, cronograma__edital__in=rascunhos
+).select_related("cronograma__edital", "etapa_do_resultado"):
+    indicios = EventoCronograma.objects.filter(
+        cronograma=evento.cronograma, etapa_do_resultado__isnull=True, start_at=evento.start_at
+    ).values_list("description", flat=True)
+    print(evento.cronograma.edital_id, evento.etapa_do_resultado.name, evento.papel_no_resultado,
+          evento.description, "| indício:", list(indicios) or "—")
+```

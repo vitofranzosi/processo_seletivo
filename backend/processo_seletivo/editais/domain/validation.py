@@ -1833,22 +1833,66 @@ def _cronograma_do_resultado_da_etapa(item, snapshot, eventos, caminho):
     ]
     fim_recurso = _instante(vinculados["RECURSO"].get("endAt"))
     fim_da_verificacao = _instante(verificacao.get("endAt")) or inicio[1]
-    if (
-        all(inicio)
-        and fim_recurso
-        and inicio[0] <= inicio[1] <= fim_da_verificacao <= inicio[2] <= inicio[3] < fim_recurso
-        and fim_recurso <= inicio[4]
-    ):
+    violacao = _primeira_fora_de_ordem(
+        [
+            ("a", "convocação", inicio[0]),
+            ("a", "execução da Etapa", inicio[1]),
+            ("o", "fim da execução da Etapa", fim_da_verificacao),
+            ("o", "resultado preliminar", inicio[2]),
+            ("o", "início do prazo de recurso", inicio[3]),
+            ("o", "fim do prazo de recurso", fim_recurso),
+            ("o", "resultado definitivo", inicio[4]),
+        ],
+        estrita={("início do prazo de recurso", "fim do prazo de recurso")},
+    )
+    if violacao is None:
         return []
     return [
         _impeditivo(
             RESTRICAO_VIOLADA,
             "Os períodos da publicação própria precisam seguir esta ordem: convocação, "
-            "verificação, resultado preliminar, período de recurso (com término) e resultado "
-            "definitivo.",
+            f"verificação, resultado preliminar, período de recurso (com término) e resultado "
+            f"definitivo. {violacao}",
             f"{caminho}/ownResultPublication",
         )
     ]
+
+
+def _primeira_fora_de_ordem(marcos, *, estrita=frozenset()):
+    """A frase do primeiro par fora de ordem, ou `None` (185, FR-8717).
+
+    A recusa dizia só a ordem esperada, e quem tinha sete datas no cartão precisava achar sozinho
+    qual delas estava errada. Agora nomeia o par e as datas: o primeiro par vizinho que viola a
+    ordem, já que corrigir um costuma resolver os seguintes. `marcos` é `(artigo, nome, instante)`.
+    """
+    from processo_seletivo.shared.tempo import ZONA
+
+    def legivel(instante):
+        return instante.astimezone(ZONA).strftime("%d/%m/%Y %H:%M")
+
+    for artigo, nome, instante in marcos:
+        if instante is None:
+            return f"Falta a data d{artigo} {nome}."
+    for (artigo_a, antes, quando_antes), (artigo_d, depois, quando_depois) in zip(
+        marcos, marcos[1:], strict=False
+    ):
+        fora = (
+            quando_depois <= quando_antes
+            if (antes, depois) in estrita
+            else quando_depois < quando_antes
+        )
+        if not fora:
+            continue
+        if quando_depois < quando_antes:
+            return (
+                f"{artigo_d.upper()} {depois} ({legivel(quando_depois)}) está antes "
+                f"d{artigo_a} {antes} ({legivel(quando_antes)})."
+            )
+        return (
+            f"{artigo_d.upper()} {depois} precisa vir depois d{artigo_a} {antes} "
+            f"({legivel(quando_antes)})."
+        )
+    return None
 
 
 def _coerencia_da_publicacao_propria(snapshot: dict) -> list[ValidationFinding]:

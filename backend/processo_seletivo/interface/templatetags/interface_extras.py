@@ -705,3 +705,35 @@ def chave_do_video():
     from django.conf import settings
 
     return bool(getattr(settings, "VERIFICACAO_POR_VIDEO", False))
+
+
+@register.filter
+def papeis_da_linha(campos):
+    """A linha "Publicações próprias da etapa" da Retificação, na forma do cartão (185, D-013).
+
+    A Retificação monta as linhas a acrescentar como lista plana de campos — Etapa, e três por
+    papel —, e o parcial do papel é o da composição, que lê um papel por vez. Este filtro só
+    reagrupa: as opções, o valor e a conferência continuam sendo os da Retificação.
+    """
+    from processo_seletivo.interface.forms import ROTULO_NA_TELA
+
+    por_chave = {campo["chave"]: campo for campo in campos or []}
+    papeis = []
+    for papel, rotulo in ROTULO_NA_TELA.items():
+        evento = por_chave.get(f"{papel}/eventId") or {}
+        papeis.append(
+            {
+                "papel": papel,
+                "rotuloNaTela": rotulo,
+                "evento": evento.get("valor") or "",
+                "inicio": (por_chave.get(f"{papel}/startAt") or {}).get("valor") or "",
+                "fim": (por_chave.get(f"{papel}/endAt") or {}).get("valor") or "",
+                "opcoes": [
+                    {"id": valor, "rotulo": rotulo_da_opcao, "descricao": ""}
+                    for valor, rotulo_da_opcao in evento.get("opcoes") or ()
+                    if valor != "novo"
+                ],
+                "avisos": [],
+            }
+        )
+    return {"etapa": por_chave.get("stageId") or {}, "papeis": papeis}
