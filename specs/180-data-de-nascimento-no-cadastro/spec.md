@@ -213,6 +213,9 @@ Entrar com outro papel e não encontrar a ação.
 
 - **UX-1000**: O campo DEVE aceitar a data digitada no formato dia/mês/ano e o preenchimento automático
   do navegador, e DEVE funcionar no celular sem calendário que obrigue a rolar décadas.
+  > **Emendado pela `191` (FR-9340 a FR-9348, 16/12/2026):** o campo ganha máscara e um calendário que
+  > começa pela escolha da década e do ano, e por isso não obriga a rolar décadas. Continua texto,
+  > continua aceitando a data digitada e o preenchimento automático, e sem script é o campo de antes.
 - **UX-1001**: O pedido a quem já tem cadastro (FR-8302) DEVE ser uma tela só, com nome e CPF à vista e
   apenas a data a preencher, e NÃO PODE parecer um recadastro.
 
