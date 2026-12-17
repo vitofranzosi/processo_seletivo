@@ -527,3 +527,32 @@ A spec 194 foi mergeada em 17/12/2026 pelo #629 (`main` em `130a3230`). No mesmo
 - **Nenhuma tela foi percorrida de novo nesta atualização.** As da 194 foram percorridas no banco de demonstração durante a implementação (`specs/194-suspensao-das-inscricoes/auditoria-de-ui.md`).
 - **A 195 (#630)**, o correio real em homologação, entrou na contagem e não está descrita.
 - **A G-2 continua sem decisão.** O aceite escrito cumpre a L-2; um documento publicado com dado pessoal que não seja CPF continua sem caminho para sair da página pública.
+
+# Atualização de 17/12/2026 (continuação) da Visão do Sistema: o achado de que toda Retificação invalida a publicação das inscrições (#632)
+
+O #632, mergeado em 17/12/2026 (`66a08bf5`), registra um defeito confirmado e não corrigido, em documentação só: `doc/achado-retificacao-invalida-a-publicacao-das-inscricoes.md`. Não há código nele, e por isso não há nota nas Novidades.
+
+## O que mudou na documentação
+
+- **Coincidências de CPF, em `#cpf-coincidente-gates`:** um parágrafo, uma lista e um aviso com o achado.
+  - No Edital 101/2026, depois da Retificação nº 4 (só datas), a Prova de Títulos e a Prova de Desempenho Didático ficaram *Impedido*, com a frase *“Existe ato anterior incompatível com a participação vigente…”*.
+  - A causa: a assinatura da participação inclui o identificador da versão vigente, e toda Retificação cria versão nova. A publicação das inscrições sem sucessora passa a divergir, e as cadeias seguintes recusam com `ato_anterior_precisa_de_sucessor`.
+  - Só morde no Edital com CPF coincidente decidido, porque só ali a publicação lista inscrições substituídas ou sem efeito.
+  - O contorno: o Publicador emite a publicação sucessora das inscrições, com motivo. Vale até a próxima Retificação.
+  - As três saídas ficam registradas como decisão do usuário, sem escolha.
+- **O que ainda precisa evoluir:** uma linha nova em *Atrapalha quem opera*, no grupo 1.
+- **A trilha do topo, o histórico das revisões, a evidência da página e a nota de conferência** citam o #632.
+- **As Novidades do GPS não mudaram:** nada foi entregue ao usuário final.
+- **A Maturidade não mudou:** o #632 só acrescenta um arquivo em `doc/`. A recontagem de `e9c017ee` continua a vigente, e a `main` já recebeu o #630 desde então.
+
+## Como foi conferido
+
+- Leitura do documento do achado e da descrição do #632.
+- No código da `main`, por busca, os pontos centrais: o `versao.id` na assinatura de `participacao.aferir`, o filtro de `divergencias.publicacoes_das_inscricoes`, o código `ato_anterior_precisa_de_sucessor` e a gravação da assinatura em `publicar_inscricoes`.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **O defeito não foi reproduzido de novo.** A reprodução é a do documento, num teste descartável de 17/12 sobre `34209c49`, que não foi versionado; nenhum teste do repositório cobre o caso.
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou.
+- **Não verificado:** que o contorno do Publicador destrava as Etapas do 101/2026 na homologação. Vem do documento.
