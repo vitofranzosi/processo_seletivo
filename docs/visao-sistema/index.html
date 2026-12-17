@@ -474,7 +474,7 @@
       <tr><td><span class="selo selo-impl">Implementado</span></td><td>O certame inteiro pela interface, para as famílias do piloto — ampla concorrência com cotas, sorteio, classificação por nota com barema e análise documental: composição, rito, Retificação, inscrição, avaliação, classificação, sorteio verificável, resultado, recurso, convocação com documentos e conferência, publicação de inscrições e de convocações, validade do processo seletivo (187), encerramento; Centro de Controle, Minhas atividades, gestão de acessos e de unidades, trilha.</td></tr>
       <tr><td><span class="selo selo-parc">Parcial</span></td><td>Cadastro de reserva (o limite não é aplicado), Requerimento de Matrícula e exportação ao Registro Acadêmico (sem validação no sistema de destino), entrega à formalização, conferências nos atos irreversíveis (152), a convocação depois do envio (154), a vaga reservada sem ocupante (155, entrega mínima), a comunicação do desfecho (156: frase simples e fundamento no portal; sem pedido de desistência nem aviso por e-mail), consolidado da unidade, Kit de divulgação, assistente de dúvidas (interno), a verificação da autodeclaração por vídeo (166, só em desenvolvimento).</td></tr>
       <tr><td><span class="selo selo-prev">Previsto</span></td><td>Só especificado, sem código: a passagem da vaga entre cotas (158), “Quem faz o quê neste Edital” (161), a habilitação do vídeo pela interface (169), o MVP de UX da Retificação (123), ordenar o cronograma por data e a prévia compacta (144, B e C) e o que a 112 decide sobre quem lê o que ainda não foi publicado.</td></tr>
-      <tr><td><span class="selo selo-nop">Implementado, desligado em produção</span></td><td>Os <a href="#comunicados-do-edital">Comunicados do Edital</a> (192): implementados em 16/12, ligados fora de produção; produção espera a suspensão real (L-1) e a decisão sobre dado pessoal exposto (L-2).</td></tr>
+      <tr><td><span class="selo selo-nop">Implementado, desligado em produção</span></td><td>Os <a href="#comunicados-do-edital">Comunicados do Edital</a> (192): implementados em 16/12, ligados fora de produção; produção espera a suspensão real (L-1); o risco do dado pessoal exposto (L-2) foi aceito por escrito em 17/12.</td></tr>
       <tr><td>Esperando pessoas</td><td>Decisões de produto e institucionais, validação com operadores e candidatos, e o que depende do Ifes — listados em <a href="#pg-evolucoes">O que ainda precisa evoluir</a>.</td></tr>
     </tbody>
   </table></div>
@@ -12463,13 +12463,15 @@ Em paralelo, se o Edital pede:
         assistente.</li>
     </ul>
     <div class="aviso aviso-chave">
-      <span class="titulo">Não sai em produção antes de duas condições</span>
+      <span class="titulo">Não sai em produção antes da suspensão real</span>
       <p>
         <strong>L-1:</strong> um procedimento seguro para uma <em>suspensão real</em> das inscrições. Comunicado,
         cancelamento e Retificação que simule o fim das inscrições não são suspensão (ver a
-        <a href="#evolucoes-decisoes">frente da suspensão</a>). <strong>L-2:</strong> a decisão G-2, sobre um
-        documento publicado com dado pessoal exposto, que depende da área jurídica e do encarregado de dados. A
-        chave <code>COMUNICADOS_DO_EDITAL</code> vem desligada em produção até lá.
+        <a href="#evolucoes-decisoes">frente da suspensão</a>). A suspensão e a retomada são a spec 194, em
+        implementação. <strong>L-2</strong>, sobre um documento publicado com dado pessoal exposto, está
+        <strong>cumprida desde 17/12/2026 pelo aceite escrito do risco</strong>: a G-2 continua sem decisão da área
+        jurídica e do encarregado de dados, e um comunicado com dado pessoal que não seja CPF continua sem caminho
+        para sair da página pública. A chave <code>COMUNICADOS_DO_EDITAL</code> vem desligada em produção até a L-1.
       </p>
     </div>
     <details class="evidencia"><summary>Onde isso está escrito</summary><div class="evidencia-corpo"><dl>
@@ -17037,7 +17039,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>Ficha de avaliação por curso</strong> (AX-4) e <strong>polo como eixo próprio</strong> (AX-5, AX-6)</td><td>O que o barema varia por curso; se Polo, Curso, Área e Campus viram entidades</td><td>Pergunta de produto, junto da DP-10; hoje só há <code>locality</code> em texto livre no Perfil</td></tr>
         <tr><td><strong>Avisos de composição fora da Atenção</strong></td><td>Onde passa a fronteira entre o painel de Atenção e os avisos de composição</td><td>Deliberado até decidir (<code>interface/supervisao.py</code>, <code>ESPECIES</code>)</td></tr>
         <tr><td><strong>Superadas por decisão, e mantidas</strong></td><td>O recurso sem anexo de prova (DP-09); a prática do sorteio nos Editais (D-G3); o caminho do topo sem link na lista e em Minhas atividades, e o que sai na impressão (088)</td><td>Executadas como decididas; o que resta de D-G3 é ato do Cefor</td></tr>
-              <tr><td><strong>Comunicados do Edital</strong> (192)</td><td>G-2: o que fazer com um comunicado publicado que expôs dado pessoal: restringir a disponibilidade pública, preservando os bytes e a trilha, ou não? E a suspensão real das inscrições (L-1), que nenhum ato do GPS faz hoje?</td><td>A G-2 depende da área jurídica e do encarregado de dados; a suspensão, da auditoria da frente B (<a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/prompt/auditoria-suspensao-retomada-e-cancelamento.md"><code>doc/prompt/auditoria-suspensao-retomada-e-cancelamento.md</code></a>). As duas seguram só a <a href="#comunicados-do-edital">liberação em produção</a>, e não a implementação</td></tr>
+              <tr><td><strong>Comunicados do Edital</strong> (192)</td><td>G-2: o que fazer com um comunicado publicado que expôs dado pessoal: restringir a disponibilidade pública, preservando os bytes e a trilha, ou não? E a suspensão real das inscrições (L-1), que nenhum ato do GPS faz hoje?</td><td>A G-2 depende da área jurídica e do encarregado de dados, e o risco dela foi aceito por escrito em 17/12/2026, o que cumpre a L-2 sem decidi-la; a suspensão, da auditoria da frente B (<a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/prompt/auditoria-suspensao-retomada-e-cancelamento.md"><code>doc/prompt/auditoria-suspensao-retomada-e-cancelamento.md</code></a>). As duas seguram só a <a href="#comunicados-do-edital">liberação em produção</a>, e não a implementação</td></tr>
 </tbody>
     </table></div>
 
@@ -17259,6 +17261,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>17/12/2026</td><td><code>main</code> em <code>017a8fa9</code>: o aceite escrito do risco da G-2</td><td>Os <a href="#comunicados-do-edital">Comunicados do Edital</a>: a L-2 cumprida pelo aceite escrito do risco do dado pessoal exposto, sem decidir a G-2; a produção espera só a suspensão real (L-1). A seção, a linha de <em>Onde o GPS está</em> e a pendência em <em>Decisões que só o usuário toma</em> acompanham. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>17/12/2026</td><td><code>main</code> em <code>e3eda72b</code>: a recontagem depois da 192 (#622)</td><td>A <a href="#maturidade">Maturidade</a> recontada com a 192: 29 módulos, 87 tabelas append-only, 121 gatilhos em 47 migrations sobre 97 tabelas, 157 migrations, 737 arquivos Python com 209,3 mil linhas, 332 templates, 1 492 + 27 arquivos de teste, 221 rotas da gestão e 64 do portal; pastas de especificação e espécies de sinal não mudaram. A contagem dos gatilhos na seção das garantias, que estava em 118, acompanhou. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>16/12/2026</td><td>branch da implementação da 192, sobre a <code>main</code> em <code>6d9fcb3b</code></td><td>Os <a href="#comunicados-do-edital">Comunicados do Edital</a> deixam de ser <em>Previsto</em>: <em>Implementado, desligado em produção</em>, com a porta no cartão <em>Documentos publicados</em>, a página única, o sem efeito, a página pública, as rotas e a evidência técnica. O catálogo e <em>Onde o GPS está</em> acompanham. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>16/12/2026</td><td><code>main</code> em <code>572f3538</code>: a spec 192, mergeada pelo #613 (só especificação, plano e tarefas)</td><td><a href="#comunicados-do-edital">Comunicados do Edital</a> como <em>Previsto</em>: a seção, a linha do catálogo, a frase de <a href="#estado-atual">Onde o GPS está</a> e as pendências G-2 e L-1 em <a href="#evolucoes-decisoes">Decisões que só o usuário toma</a></td></tr>
