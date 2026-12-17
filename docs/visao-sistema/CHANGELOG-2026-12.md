@@ -412,7 +412,7 @@ A spec 192 foi implementada em 16/12/2026, na branch da implementação, sobre a
 
 ## Limites registrados
 
-- **Não feito:** a Maturidade não foi recontada. A 192 acrescenta o app `comunicados`, uma migration, uma tabela append-only (a 87ª), um gatilho e dez rotas (oito da gestão e duas do portal).
+- **Não feito aqui:** a Maturidade não foi recontada; foi na atualização de 17/12. A 192 acrescenta o app `comunicados`, uma migration, uma tabela append-only (a 87ª), um gatilho e dez rotas (oito da gestão e duas do portal).
 - **Nenhuma nota nas Novidades do GPS**: pela FR-9478, ela entra com a liberação em produção.
 
 # Atualização de 16/12/2026 (continuação) da Visão do Sistema: o CPF coincidente em todo Edital, sem configuração (193)
@@ -445,3 +445,33 @@ A spec 193, implementada na branch `feat/193-cpf-coincidente-em-todo-edital` sob
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou.
 - **As Novidades do GPS ainda não têm a nota da 193**: a nota entra com o número do PR, como pede a curadoria.
 - **A Maturidade não foi recontada.**
+
+# Atualização de 17/12/2026 da Visão do Sistema: a Maturidade recontada depois da 192 (#622)
+
+A atualização da implementação da 192 deixou a Maturidade sem recontar. Esta a reconta sobre a `main` em `e3eda72b`.
+
+## O que mudou na documentação
+
+- **Maturidade por domínio** (`#maturidade`), agora *Os números de 17/12*:
+  - 29 módulos de domínio (eram 28; entrou `comunicados`);
+  - 87 tabelas append-only (eram 86; o comunicado publicado);
+  - 121 gatilhos, em 47 migrations, sobre 97 tabelas (eram 120, em 46, sobre 96; `comunicado_append_only`);
+  - 157 migrations (eram 156);
+  - 737 arquivos Python de aplicação, 209,3 mil linhas (eram 719 e 206,2 mil);
+  - 332 templates (eram 326);
+  - 1 492 arquivos de teste Python + 27 de JavaScript (eram 1 473 + 27);
+  - 221 rotas da gestão (eram 213) e 64 do portal (eram 62).
+  - Pastas de especificação (192) e espécies de sinal (8) não mudaram.
+- **A camada do banco, na seção das garantias:** a contagem dos gatilhos, que ainda dizia 118 (de 15/12, sobre `55d2e9de`), passou a 121, com 87 append-only.
+- **O histórico das revisões e a nota de conferência** registram a recontagem. A entrada da implementação da 192, acima, passou a dizer onde a Maturidade foi recontada.
+
+## Como foi conferido
+
+- O roteiro de *Como cada número foi medido* reproduziu, sobre `6d9fcb3b` e `4c5a4e55`, os números que a seção publicava, e depois contou `e3eda72b`.
+- Toda a diferença é do #622: os arquivos novos de aplicação, templates, testes e a migration são todos do app `comunicados` e das telas dele; o #621 e o #623 só mudaram documentação.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **A suíte não rodou aqui.** A medição citada é a da branch da 192 (23 846 passando e 25 pulados) e o CI do #622.
+- **Só os números mudaram.** A tabela *Domínio a domínio* não ganhou linha para os comunicados.
