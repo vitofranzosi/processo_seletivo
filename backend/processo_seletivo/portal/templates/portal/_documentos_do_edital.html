@@ -13,6 +13,19 @@ com data, do mais novo para o mais antigo. A justificativa e o que mudou continu
 Nada de conteúdo se perdeu na compressão: mudou quanto espaço ele ocupa antes de alguém pedir.
 {% endcomment %}
 <ul class="documentos-do-edital">
+  {% comment %}
+  **Os comunicados do Edital** (192, FR-9470, `contracts/telas.md` §8): na mesma lista, do mais novo ao
+  mais antigo, e cada item leva à página do comunicado, e não ao PDF — é a página que se lê no
+  celular. O sem efeito fica no mesmo lugar, com a marca em texto e o ato que o tornou sem efeito
+  (FR-9447). Nenhum destaque além disso (FR-9472).
+  {% endcomment %}
+  {% for comunicado in comunicados %}
+  <li class="documento-publicado">
+    <a href="{% url 'portal:comunicado' comunicado.edital_id comunicado.numero %}">Comunicado nº {{ comunicado.numero }} — {{ comunicado.titulo }}
+      <span class="quando">{{ comunicado.publicado_em|date:"d/m/Y" }}</span></a>
+    {% if comunicado.sem_efeito %}<span class="marca-sem-efeito">Sem efeito desde {{ comunicado.situacao.publicado_em|date:"d/m/Y" }} — veja o <a href="{% url 'portal:comunicado' comunicado.edital_id comunicado.situacao.numero %}">Comunicado nº {{ comunicado.situacao.numero }}</a></span>{% endif %}
+  </li>
+  {% endfor %}
   {% for ato in atos_recentes %}
   <li class="documento-publicado {{ ato.natureza }}">
     <a href="{% url 'public-document' ato.documento_id %}">

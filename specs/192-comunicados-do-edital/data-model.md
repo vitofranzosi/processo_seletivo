@@ -24,7 +24,8 @@ App `comunicados`. Nenhuma coluna nova em tabela existente; nenhum estado novo d
 
 **Constraints**
 
-- `ck_rascunho_motivo`: `alvo` não nulo ⇔ `motivo_do_sem_efeito` não vazio.
+- `ck_rascunho_motivo`: `motivo_do_sem_efeito` não vazio ⇒ `alvo` não nulo. O substituto pode ficar sem
+  motivo enquanto rascunho (FR-9418); a publicação o recusa com `motivo_invalido` (revisão de código, 16/12).
 - `ck_rascunho_descarte`: `situacao = DESCARTADO` ⇔ `descartado_em` não nulo.
 
 **Transições**

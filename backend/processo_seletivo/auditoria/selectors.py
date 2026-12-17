@@ -244,6 +244,7 @@ def _atos_da_conducao(edital):
     fora**: trazê-los mudaria o que esta tela mostra por uma razão que não é desta feature.
     """
     from processo_seletivo.comissoes.models import AlocacaoAConferencia
+    from processo_seletivo.comunicados.models import Comunicado, RascunhoDeComunicado
     from processo_seletivo.convocacao.models import (
         ApresentacaoDeDocumento,
         AtestadoDeFatoExterno,
@@ -311,6 +312,11 @@ def _atos_da_conducao(edital):
             # orçamento do relatório continue constante.
             InicioDaValidade.objects.filter(edital=edital).values_list("id", flat=True),
             ProrrogacaoDaValidade.objects.filter(edital=edital).values_list("id", flat=True),
+            # Os comunicados do Edital (192, FR-9469, T-013): a publicação, auditada sob o próprio
+            # ato, e a criação e o descarte do rascunho, sob ele. Na mesma união, para que o
+            # orçamento do relatório continue constante.
+            Comunicado.objects.filter(edital=edital).values_list("id", flat=True),
+            RascunhoDeComunicado.objects.filter(edital=edital).values_list("id", flat=True),
         ),
     ]
 

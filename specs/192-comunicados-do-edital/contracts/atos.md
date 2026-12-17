@@ -73,8 +73,8 @@ alcança.
 
 **Entrada**: `rascunho_id`, `revisao_lida`. **Capacidade**: elaborar.
 
-**Efeito**: zera `alvo` e `motivo_do_sem_efeito` juntos (a `ck_rascunho_motivo` exige os dois ao mesmo
-tempo) e incrementa a revisão. O rascunho segue como comunicado comum, com o texto que já tinha. Sem
+**Efeito**: zera `alvo` e `motivo_do_sem_efeito` juntos (a `ck_rascunho_motivo` não admite motivo sem
+alvo) e incrementa a revisão. O rascunho segue como comunicado comum, com o texto que já tinha. Sem
 trilha, como toda gravação de rascunho.
 
 **Quando**: é a saída da FR-9458, oferecida quando o alvo já foi tornado sem efeito por outro ato. Também

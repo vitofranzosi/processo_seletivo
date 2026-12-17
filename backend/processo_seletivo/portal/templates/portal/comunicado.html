@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}{% load texto_do_comunicado %}
+{% block titulo %}Comunicado nº {{ comunicado.numero }} — {{ conteudo.cabecalho.edital }}{% endblock %}
+{% block conteudo %}
+{% comment %}
+**A página pública de um comunicado** (192, FR-9471, D-007, `contracts/telas.md` §9). O PDF é o
+documento oficial, mas é esta página que se lê no celular: o texto na medida do parágrafo do portal,
+os itens como lista, os links com o endereço visível (UX-1209). Tudo sai do conteúdo gravado no ato.
+
+**O sem efeito vem antes do texto** (FR-9448): quem chega por um link antigo lê primeiro que o
+comunicado não vale mais, e por qual foi substituído. Não mostra quem publicou (FR-9465).
+{% endcomment %}
+<nav class="caminho-do-comunicado" aria-label="Trilha de navegação"><a href="{% url 'portal:selecao' edital.id %}">{{ titulo_da_selecao }}</a> › <span aria-current="page">Comunicado nº {{ comunicado.numero }}</span></nav>
+
+{% if comunicado.sem_efeito %}
+<section class="comunicado-sem-efeito" aria-labelledby="sem-efeito-titulo">
+  <p id="sem-efeito-titulo"><strong>Sem efeito</strong> desde {{ comunicado.situacao.publicado_em|date:"d/m/Y" }}, pelo <a href="{% url 'portal:comunicado' edital.id comunicado.situacao.numero %}">Comunicado nº {{ comunicado.situacao.numero }}</a>.</p>
+  <p>Motivo: “{{ comunicado.situacao.motivo }}”</p>
+</section>
+{% endif %}
+
+<article class="comunicado">
+  <h1>Comunicado nº {{ comunicado.numero }} — {{ conteudo.tituloDado }}</h1>
+  <p class="sub">{{ conteudo.cabecalho.edital }} · publicado em {{ comunicado.publicado_em|date:"d/m/Y" }}</p>
+  <p class="meta">Autoridade responsável: {{ comunicado.autoridade }}</p>
+  {% if conteudo.semEfeito and not conteudo.semEfeito.so %}
+  <p class="torna-sem-efeito"><strong>Este comunicado torna sem efeito o <a href="{% url 'portal:comunicado' edital.id conteudo.semEfeito.numero %}">Comunicado nº {{ conteudo.semEfeito.numero }}</a></strong>. Motivo: {{ conteudo.semEfeito.motivo }}</p>
+  {% endif %}
+  <div class="texto-do-comunicado">{{ conteudo.blocos|blocos_do_comunicado }}</div>
+  <p class="carater-informativo">{{ conteudo.caraterInformativo }}</p>
+  <p class="acoes-do-comunicado"><a class="documento secundaria" href="{% url 'portal:comunicado-documento' edital.id comunicado.numero %}" download>Baixar o PDF do Comunicado nº {{ comunicado.numero }}{% if comunicado.sem_efeito %} (documento original, sem efeito){% endif %}</a></p>
+  <p><a href="{% url 'portal:selecao' edital.id %}">← Voltar à seleção</a></p>
+</article>
+{% endblock %}

@@ -265,6 +265,19 @@ urlpatterns = [
         name="manifesto-do-sorteio",
     ),
     path("<uuid:edital_id>/", views.selecao, name="selecao"),
+    # A página pública de cada comunicado do Edital (192, FR-9471, D-007) e o documento dele: os
+    # bytes gravados no ato, e nada recomposto. Pelo número, que é o que a lista diz; um
+    # identificador de rascunho não casa com `int`, e responde 404 (FR-9416).
+    path(
+        "<uuid:edital_id>/comunicados/<int:numero>/",
+        views.comunicado,
+        name="comunicado",
+    ),
+    path(
+        "<uuid:edital_id>/comunicados/<int:numero>/documento.pdf",
+        views.comunicado_em_pdf,
+        name="comunicado-documento",
+    ),
     # O assistente na página da seleção, só no desenvolvimento local (074): desligada a chave, as
     # três respondem 404, como qualquer endereço que não existe.
     path(

@@ -167,6 +167,10 @@ INSTALLED_APPS = [
     # guarda só o que cada identidade da gestão já viu. **Nenhum app do domínio o conhece**: ele lê
     # a sessão da gestão e nada do certame.
     "processo_seletivo.novidades",
+    # Os comunicados do Edital (192): publicação informativa, append-only, sem efeito. **Nenhum app
+    # do domínio o lê** (FR-9402): só as telas, o portal, o relatório e a trilha, e um guardião de
+    # importações prova isso (`tests/test_dependencia_do_comunicado.py`).
+    "processo_seletivo.comunicados",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -325,6 +329,13 @@ EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "20"))
 # sem correio pronto os desliga com `AVISOS_AOS_CANDIDATOS=false`: desligada, ninguém confirma
 # aviso e o despacho não tenta nada; o histórico e os modelos continuam (`FR-1282`).
 AVISOS_AOS_CANDIDATOS = os.getenv("AVISOS_AOS_CANDIDATOS", "true").lower() == "true"
+# Os comunicados do Edital (192, FR-9481, D-008). **Ligados por padrão, e desligados em produção**
+# (`production.py`): a liberação espera um procedimento seguro de suspensão real (L-1) e a decisão
+# sobre documento com dado pessoal exposto (G-2, L-2). Publicada a funcionalidade sem a L-1, a saída
+# mais rápida para "suspender as inscrições" seria escrever um comunicado — e o sistema continuaria
+# recebendo. Desligada, nenhuma ação de comunicado aparece na gestão e as rotas da gestão recusam;
+# os já publicados continuam na página pública.
+COMUNICADOS_DO_EDITAL = os.getenv("COMUNICADOS_DO_EDITAL", "true").lower() == "true"
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
 # herda o padrão: a marca entrou versionada, mas o template com ela espera a aprovação da
 # comunicação (SC-1054). Desligada, a tela diz que a peça está em

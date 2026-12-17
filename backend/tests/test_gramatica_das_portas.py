@@ -68,6 +68,10 @@ MODULOS_DE_VIEW = (
     # A verificação por vídeo (166): 404 a quem não tem a Atribuição alocada, que é a composição
     # da Mesa, e à abertura que não é da sessão; o encaminhamento usa a porta da consolidação.
     RAIZ / "processo_seletivo/interface/verificacao.py",
+    # Os comunicados do Edital (192): nenhum 404 próprio — como os avisos, as recusas são
+    # `DomainError`, e a falta de capacidade no escopo é a recusa explicada. Entra para que um 404
+    # futuro não escape do inventário.
+    RAIZ / "processo_seletivo/interface/comunicados.py",
     RAIZ / "processo_seletivo/interface/agenda_da_etapa.py",
     # A importação por arquivo (183): o porteiro é a pergunta do cartão da Identificação, e os
     # downloads da skill recusam o nome fora da lista literal.

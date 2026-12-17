@@ -367,3 +367,24 @@ O #617, mergeado em 16/12/2026 (`869edef8`), corrigiu o Centro do Edital que sum
 ## Limites registrados
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou. A reprodução com o traceback da homologação é a de `tests/interface/test_andamento_com_cpf_pendente.py`, descrita no PR.
+
+# Atualização de 16/12/2026 da Visão do Sistema: os Comunicados do Edital (192), implementados
+
+A spec 192 foi implementada em 16/12/2026, na branch da implementação, sobre a `main` em `6d9fcb3b`. A seção deixa de ser *Previsto* e passa a *Implementado, desligado em produção*: a chave `COMUNICADOS_DO_EDITAL` vem ligada fora de produção e desligada nela, até as condições L-1 (suspensão real) e L-2 (a decisão G-2), registradas em `doc/liberacao-dos-comunicados-2026-12-16.md`.
+
+## O que mudou na documentação
+
+- **A seção *Comunicados do Edital (192)*** (`#comunicados-do-edital`): o selo; *O que está desenhado* virou *Como funciona*, com a porta no cartão *Documentos publicados*, o par aviso × comunicado com o canal, a página única com a prévia assinada, o *Tornar sem efeito* com o motivo primeiro, e a exceção G-1 dita como restrita; a evidência ganhou a interface, o código, os guardiões e o registro da liberação.
+- **O catálogo**: a linha do comunicado passou a *Implementado, desligado em produção*, com tela, regra e teste.
+- ***Onde o GPS está***: a 192 saiu da linha *Previsto* e ganhou linha própria.
+- O histórico das revisões e o rodapé de método.
+
+## Como foi conferido
+
+- As telas foram percorridas no banco de demonstração `ps_192_demo`, a 1280 e a 375 px, com três identidades; o relato está em `specs/192-comunicados-do-edital/auditoria-de-ui.md`.
+- A suíte inteira contra PostgreSQL, na branch: `make lint check test-pg`, 23 846 passando e 25 pulados, sem falha.
+
+## Limites registrados
+
+- **Não feito:** a Maturidade não foi recontada. A 192 acrescenta o app `comunicados`, uma migration, uma tabela append-only (a 87ª), um gatilho e dez rotas (oito da gestão e duas do portal).
+- **Nenhuma nota nas Novidades do GPS**: pela FR-9478, ela entra com a liberação em produção.

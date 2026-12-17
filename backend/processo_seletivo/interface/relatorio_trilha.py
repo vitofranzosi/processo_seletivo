@@ -53,12 +53,24 @@ ROTULOS_DAS_OPERACOES = {
     validade.REGISTRAR_INICIO: "início da validade registrado",
     validade.CORRIGIR_INICIO: "início da validade corrigido",
     validade.PRORROGAR: "prorrogação da validade",
+    # Os comunicados do Edital (192, FR-9469): a publicação, com e sem substituto, depois do
+    # encerramento inclusive (G-1). O rascunho não é ato do certame: criá-lo e descartá-lo não
+    # contam como registro depois do desfecho (`OPERACOES_QUE_NAO_CONTAM`).
+    "COMUNICADO_PUBLICAR": "comunicado publicado",
 }
 #: A emissão do próprio relatório e o ato de desfecho não são "registro depois do desfecho"; o
 #: acesso à instrução de um recurso é leitura registrada, e não ato.
 OPERACOES_QUE_NAO_CONTAM = frozenset(
     # A exportação do kit (111) é divulgação, e não registro do certame.
-    {"EMITIR_RELATORIO", "EXPORTAR_MATERIAL", "ENCERRAR", "CANCELAR", instruir.OPERACAO_DE_ACESSO}
+    {
+        "EMITIR_RELATORIO",
+        "EXPORTAR_MATERIAL",
+        "ENCERRAR",
+        "CANCELAR",
+        instruir.OPERACAO_DE_ACESSO,
+        "COMUNICADO_RASCUNHO_CRIAR",
+        "COMUNICADO_RASCUNHO_DESCARTAR",
+    }
 )
 
 

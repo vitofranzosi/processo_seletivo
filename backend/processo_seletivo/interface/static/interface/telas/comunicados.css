@@ -1,0 +1,46 @@
+/* Os comunicados do Edital (192, contracts/telas.md). Os componentes são os da folha comum; aqui,
+   só o que é desta tela. Uma coluna no estreito, e os botões empilham com o principal primeiro,
+   sem largura mínima que estoure os 375 px (UX-1208). */
+.orientacao-do-comunicado p{margin:0 0 .5rem}
+.orientacao-do-comunicado details>summary{cursor:pointer;font-weight:600}
+.orientacao-do-comunicado ul{margin:.4rem 0 0;padding-left:1.25rem}
+.avisos-do-comunicado ul{margin:.25rem 0 .5rem;padding-left:1.25rem}
+.avisos-do-comunicado a{color:inherit}
+.limite{font-weight:400;color:var(--texto-fraco);font-size:.875rem;margin-left:.35rem}
+.contador{display:block;font-size:.875rem;color:var(--texto-fraco);min-height:1.2em}
+#texto{width:100%;font-family:inherit;line-height:1.5}
+.texto-em-leitura dd{overflow-wrap:anywhere}
+.texto-do-rascunho{white-space:normal}
+.nota-do-substituto{margin:0 0 1rem}
+.previa-do-comunicado{margin:1.5rem 0}
+.folha-da-previa{border:1px solid var(--linha);border-radius:var(--raio);padding:1rem 1.25rem;
+  background:var(--branco);max-width:46rem}
+.folha-da-previa p,.folha-da-previa li{overflow-wrap:anywhere}
+.titulo-da-previa{margin:0 0 .75rem}
+.itens-do-comunicado{padding-left:1.25rem;margin:0 0 1rem}
+.endereco{text-decoration:underline}
+.item-da-lista{font-weight:600;margin:.25rem 0 1rem;overflow-wrap:anywhere}
+.item-da-lista .quando{font-weight:400;color:var(--texto-fraco);margin-left:.35rem}
+.enderecos-sem-link{margin:.25rem 0 1rem;padding-left:1.25rem;overflow-wrap:anywhere}
+.publicar-o-comunicado{margin:1.5rem 0}
+.declaracao{display:flex;gap:.5rem;align-items:flex-start;max-width:46rem}
+.declaracao input{margin-top:.3rem;flex:none}
+.mudou-depois-da-previa{color:var(--amarelo)}
+.descartar-o-rascunho{margin:1.5rem 0 0}
+.comunicados-publicados td,.comunicados-publicados th{overflow-wrap:anywhere}
+.rascunhos-de-comunicado{list-style:none;margin:0 0 1.5rem;padding:0}
+.rascunhos-de-comunicado>li{border:1px solid var(--linha);border-radius:var(--raio);
+  padding:.75rem 1rem;margin:0 0 .5rem}
+.rascunhos-de-comunicado form{display:inline}
+.marca-sem-efeito{font-weight:600}
+/* O rádio ao lado do rótulo, e não numa linha própria acima dele (auditoria de UI, achado 1). */
+.caminhos-do-sem-efeito .opcao{margin:0 0 .75rem;display:flex;gap:.5rem;align-items:flex-start}
+.caminhos-do-sem-efeito .opcao input{margin-top:.3rem;flex:none}
+/* A data e o número inteiros: a coluna da autoridade é a que quebra (auditoria de UI, achado 2). */
+.comunicados-publicados .sem-quebra{white-space:nowrap}
+.caminhos-do-sem-efeito label .nota{display:block}
+.acoes-do-comunicado{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+@media (max-width:40rem){
+  .acoes-do-comunicado{flex-direction:column;align-items:stretch}
+  .acoes-do-comunicado .botao{white-space:normal}
+}

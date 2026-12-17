@@ -63,10 +63,10 @@ def test_o_perfil_e_um_icc_rgb_de_monitor():
 # --- Cada exemplar --------------------------------------------------------------------------------
 
 
-def test_sao_os_dez_tipos_da_fr_8150():
-    """Nove da `178` e o comprovante de cancelamento da `190` (FR-9219), que emendou a FR-8150."""
-    assert len(EXEMPLARES) == 10
-    assert len(POR_NOME) == 10
+def test_sao_os_onze_tipos_da_fr_8150():
+    """Nove da `178`, o cancelamento da `190` (FR-9219) e o comunicado da `192` (FR-9476)."""
+    assert len(EXEMPLARES) == 11
+    assert len(POR_NOME) == 11
 
 
 # O que cada exemplar tem de continuar exercitando. Os exemplares saem dos cenários de outros
@@ -77,6 +77,8 @@ EXERCITA = {
     "retificacao": {b"/Subtype /Link": 1, b"/Type /Outlines": 1},
     "relatorio-do-edital": {b"/Subtype /Link": 1, b"/S /Table": 1, b"/S /Figure": 1},
     "relatorio-consolidado": {b"/S /Table": 1, b"/S /Figure": 1, b"/Type /Outlines": 1},
+    # O comunicado (192, FR-9476, SC-3206): o link da família de atos, por `com_links=True`.
+    "comunicado": {b"/Subtype /Link": 1},
 }
 # E a lista que atravessa páginas, com o cabeçalho repetido, na família.
 PAGINAS_NO_MINIMO = {"resultado": 2, "edital": 2, "relatorio-do-edital": 2}

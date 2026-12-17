@@ -1842,3 +1842,25 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .dias-da-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem;margin:0 0 .2rem;
   font-size:.8125rem;color:var(--texto-fraco);text-align:center}
 .rodape-do-calendario{display:flex;justify-content:flex-end;margin-top:.75rem}
+/* Os comunicados do Edital (192). Na lista, a marca de sem efeito é texto, em linha própria, e
+   nunca só cor (UX-1205). Na página, o texto na medida do parágrafo do portal, e o endereço quebra
+   em qualquer ponto em vez de empurrar a página para o lado a 375 px (SC-3209). */
+.documento-publicado .marca-sem-efeito{display:block;font-size:.875rem;color:var(--texto);
+  margin-top:.15rem}
+.caminho-do-comunicado{margin:0 0 1rem;font-size:.9375rem;color:var(--texto-fraco);
+  overflow-wrap:anywhere}
+.comunicado{max-width:var(--leitura)}
+.comunicado h1{overflow-wrap:anywhere}
+.comunicado-sem-efeito{max-width:var(--leitura);background:var(--amarelo-fundo);
+  border-left:4px solid var(--amarelo);padding:.75rem 1rem;margin:0 0 1.25rem}
+.comunicado-sem-efeito p{margin:0 0 .35rem}
+.comunicado-sem-efeito p:last-child{margin:0}
+.torna-sem-efeito{margin:0 0 1rem}
+.texto-do-comunicado p,.texto-do-comunicado li{overflow-wrap:anywhere;line-height:1.6}
+.texto-do-comunicado p{margin:0 0 1rem}
+.itens-do-comunicado{margin:0 0 1rem;padding-left:1.25rem}
+.itens-do-comunicado li{margin:0 0 .35rem}
+.texto-do-comunicado .endereco{text-decoration:underline}
+.carater-informativo{font-size:.9375rem;color:var(--texto-fraco);border-top:1px solid var(--borda);
+  padding-top:.75rem;margin:1.5rem 0 1rem}
+.acoes-do-comunicado .documento{margin-top:0}

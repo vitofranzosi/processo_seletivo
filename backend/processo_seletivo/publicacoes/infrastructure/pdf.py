@@ -6004,6 +6004,7 @@ def _arquivo_do_edital(
     estrito=True,
     com_brasao=True,
     fio_sob_o_titulo=True,
+    com_links=False,
 ):
     """O arquivo do Edital, com a fonte embutida (069, R-005) — e, desde a `178`, de todo documento.
 
@@ -6056,11 +6057,31 @@ def _arquivo_do_edital(
         f"/XObject << /{NOME_DO_BRASAO} 3 0 R >> >> "
     ).encode()
     if navegacao is None:
+        # **Os links da família de atos, opt-in** (192, D-004, T-010): o comunicado os pede; os
+        # demais atos não, e os bytes deles não mudam. As anotações vêm depois dos pares
+        # página/conteúdo, e só os endereços escritos inteiros numa linha viram link.
+        anotacoes = (
+            _anotacoes(
+                paginas,
+                Navegacao(titulo="", autor=""),
+                composicao.metrica,
+                [],
+                getattr(composicao, "enderecos", None),
+            )
+            if com_links
+            else [[] for _ in fluxos]
+        )
+        proxima = primeira_pagina + 2 * len(fluxos)
         for indice, fluxo in enumerate(fluxos):
+            anotadas = ""
+            if anotacoes[indice]:
+                ids = range(proxima, proxima + len(anotacoes[indice]))
+                anotadas = "/Annots [" + " ".join(f"{i} 0 R" for i in ids) + "] "
+                proxima += len(anotacoes[indice])
             objetos.append(
                 f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {LARGURA} {ALTURA}] ".encode()
                 + recursos
-                + f"/Contents {ids_paginas[indice] + 1} 0 R >>".encode()
+                + f"{anotadas}/Contents {ids_paginas[indice] + 1} 0 R >>".encode()
             )
             objetos.append(
                 b"<< /Length "
@@ -6069,6 +6090,7 @@ def _arquivo_do_edital(
                 + fluxo
                 + b"\nendstream"
             )
+        objetos.extend(_objetos_dos_links(anotacoes, pdfa=pdfa))
         if not pdfa:
             return _montar_o_arquivo(objetos)
         return _arquivo_em_pdfa(objetos, nivel=pdfa_.NIVEL_U)
@@ -6160,7 +6182,25 @@ def _arquivo_do_edital(
             )
         partes.append(f"{destino(posicao)} >>")
         objetos.append(" ".join(partes).encode())
+    objetos.extend(_objetos_dos_links(anotacoes, pdfa=pdfa, destino=destino))
+    if not pdfa:
+        return _montar_o_arquivo(objetos, informacao=id_da_informacao)
+    return _arquivo_em_pdfa(
+        objetos,
+        nivel=pdfa_.NIVEL_U,
+        informacao=id_da_informacao,
+        descricao=pdfa_.descricao(navegacao.titulo, navegacao.autor),
+    )
+
+
+def _objetos_dos_links(anotacoes, *, pdfa, destino=None):
+    """Um objeto `/Annot /Link` por anotação, na ordem das páginas (069, R-012; 192, T-010).
+
+    Comum aos dois ramos de `_arquivo_do_edital`: o do Edital, com o sumário, e o da família de
+    atos, só com os endereços. `destino` só existe no primeiro.
+    """
     imprimivel = f"{pdfa_.ANOTACAO_IMPRIMIVEL} " if pdfa else ""
+    objetos = []
     for da_pagina in anotacoes:
         for especie, (x0, y0, x1, y1), alvo in da_pagina:
             retangulo = " ".join(_numero(valor) for valor in (x0, y0, x1, y1))
@@ -6173,14 +6213,7 @@ def _arquivo_do_edital(
                 f"<< /Type /Annot /Subtype /Link /Rect [{retangulo}] /Border [0 0 0] "
                 f"{imprimivel}{acao} >>".encode()
             )
-    if not pdfa:
-        return _montar_o_arquivo(objetos, informacao=id_da_informacao)
-    return _arquivo_em_pdfa(
-        objetos,
-        nivel=pdfa_.NIVEL_U,
-        informacao=id_da_informacao,
-        descricao=pdfa_.descricao(navegacao.titulo, navegacao.autor),
-    )
+    return objetos
 
 
 def _informacao(descricao):
@@ -6251,7 +6284,14 @@ def _montar_o_arquivo(objetos, *, raiz=1, informacao=None, identificado=False):
 
 
 def render_documento(
-    composicao, *, identificacao, marca="", com_brasao=True, estrito=False, pdfa=True
+    composicao,
+    *,
+    identificacao,
+    marca="",
+    com_brasao=True,
+    estrito=False,
+    pdfa=True,
+    com_links=False,
 ) -> bytes:
     """Pagina uma composição e monta o arquivo PDF.
 
@@ -6273,7 +6313,14 @@ def render_documento(
 
     `pdfa=False` é o escritor de antes, congelado (`_documento_com_a_helvetica`), e só o comprovante
     da inscrição enviada antes da `178` o pede (D-002, FR-8164).
+
+    `com_links` (192, D-004, FR-9422) anota como link os endereços da web e de e-mail escritos
+    inteiros numa linha, como o Edital já faz. **Opt-in**: ligá-lo para todos mudaria o resumo dos
+    documentos que os testes e as fixtures recompõem. O endereço maior que a linha se parte e fica
+    sem link, de propósito — o link do primeiro pedaço levaria a outro lugar.
     """
+    if com_links and not pdfa:
+        raise ValueError("Os links são do documento em PDF/A; o escritor congelado não os tem.")
     if not pdfa:
         return _documento_com_a_helvetica(
             composicao,
@@ -6297,6 +6344,7 @@ def render_documento(
         estrito=estrito,
         com_brasao=com_brasao,
         fio_sob_o_titulo=False,
+        com_links=com_links,
     )
 
 

@@ -81,6 +81,8 @@ def desenhar(request, leitura):
             "pode_conversar_com_o_assistente": leitura.pode_conversar_com_o_assistente,
             "assistente_na_pagina_publica": leitura.assistente_na_pagina_publica,
             "conducao_do_imutavel": leitura.conducao_do_imutavel,
+            # Os comunicados do Edital no cartão "Documentos publicados" (192, FR-9466).
+            "comunicados_no_centro": leitura.comunicados_no_centro,
             # O retorno do ato que acabou de acontecer (138, FR-4865): publicar e encerrar chegam
             # aqui.
             "conferencia_do_ato": leitura.conferencia_do_ato,

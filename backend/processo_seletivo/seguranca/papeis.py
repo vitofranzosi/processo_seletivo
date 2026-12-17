@@ -246,6 +246,9 @@ TABELAS_APPEND_ONLY = (
     # O início e as prorrogações da validade do processo seletivo (187, FR-8934).
     "divulgacao_iniciodavalidade",
     "divulgacao_prorrogacaodavalidade",
+    # O comunicado do Edital publicado (192, FR-9435, FR-9477). O rascunho fica fora: não é dado
+    # normativo, e muda.
+    "comunicados_comunicado",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

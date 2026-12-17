@@ -18,6 +18,8 @@ antes fica por um ciclo na página anterior, por um link só, no fim da administ
   {% comment %} O retorno do ato, no lugar e com a aparência do detalhe (138, FR-4865, UX-346): publicar e encerrar chegam aqui, e sem ele o ato ficaria sem resposta. {% endcomment %}
   {% if request.GET.ato %}<p class="sucesso" role="status">Ato registrado: {{ request.GET.ato|rotulo_do_ato }}.</p>{% endif %}
   {% include "interface/_conferencia_do_ato.html" %}
+  {% comment %} O retorno do comunicado publicado (192, `contracts/telas.md` §3, *Sucesso*). {% endcomment %}
+  {% if comunicados_no_centro.publicado_agora %}<p class="sucesso" role="status" tabindex="-1" autofocus>Comunicado nº {{ comunicados_no_centro.publicado_agora.numero }} publicado. <a href="{% url 'portal:comunicado' edital.id comunicados_no_centro.publicado_agora.numero %}">Ver na página pública</a></p>{% endif %}
   <div class="cc-onde" role="status">
     <p class="cc-onde-frase"><span class="cc-onde-rotulo">Onde estamos</span> {{ centro.onde }}</p>
     {% if centro.onde_detalhe %}<p class="cc-onde-detalhe">{{ centro.onde_detalhe }}</p>{% endif %}
@@ -333,6 +335,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
     <div class="cartao">
       <h3>Documentos publicados</h3>
       <ul class="cc-lista-simples">{% for d in documentos %}<li><a href="{{ d.url }}">{{ d.ato }} nº {{ d.ordem }}</a>{% if d.publicada_em %} <span class="cc-fraco">{{ d.publicada_em|date:"d/m/Y" }}</span>{% endif %}{% if d.retificacao_id %} · <a href="{% url 'interface:retificacao-detalhe' d.retificacao_id %}">o que mudou</a>{% endif %}</li>{% endfor %}</ul>
+      {% if comunicados_no_centro %}{% include "interface/_comunicados_no_centro.html" with bloco=comunicados_no_centro %}{% endif %}
       {% if publicacao_das_convocacoes %}<p><a href="{% url 'interface:publicacao-de-convocados' edital.id %}">Publicação das convocações</a> <span class="cc-fraco">— a relação de convocados na página pública</span></p>{% endif %}
       {% if retificacoes_em_curso %}<p>{{ retificacoes_em_curso|length }} {% if retificacoes_em_curso|length == 1 %}Retificação em curso{% else %}Retificações em curso{% endif %}.</p>{% else %}<p class="cc-fraco">Nenhuma Retificação em curso.</p>{% endif %}
     </div>
@@ -347,7 +350,9 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       {% else %}<p class="cc-fraco">Nenhuma consulta disponível para seus papéis.</p>{% endif %}
       <ul class="cc-lista-simples">
         {% if coincidencias_no_edital %}<li><a href="{% url 'interface:coincidencias-fila' edital.processo_id edital.id %}">Coincidências de CPF ({% if coincidencias_abertas %}{{ coincidencias_abertas }} em aberto{% else %}nenhum em aberto{% endif %})</a></li>{% endif %}
-        {% if pode_ver_avisos %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">Avisos aos candidatos</a></li>{% endif %}
+        {% comment %} Aviso e comunicado lado a lado, cada um com o canal (192, R2, UX-1211): é aqui que as duas palavras se encontram, e é aqui que a diferença precisa estar escrita. {% endcomment %}
+        {% if pode_ver_avisos %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">Avisos aos candidatos</a> <span class="cc-fraco">— e-mail sobre um resultado ou chamada</span></li>{% endif %}
+        {% if comunicados_no_centro.permissoes.alguma %}<li><a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> <span class="cc-fraco">— informação na página pública</span></li>{% endif %}
         <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Comissão, alocação e supervisão do Processo</a></li>
         {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}
         <li><a href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></li>

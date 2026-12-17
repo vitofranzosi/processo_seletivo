@@ -11,6 +11,7 @@
 <p class="sucesso" role="status">Ato registrado: {{ request.GET.ato|rotulo_do_ato }}.</p>
 {% endif %}
 {% include "interface/_conferencia_do_ato.html" %}
+{% if comunicados_no_centro.publicado_agora %}<p class="sucesso" role="status" tabindex="-1" autofocus>Comunicado nº {{ comunicados_no_centro.publicado_agora.numero }} publicado. <a href="{% url 'portal:comunicado' edital.id comunicados_no_centro.publicado_agora.numero %}">Ver na página pública</a></p>{% endif %}
 
 {% comment %} Depois da publicação a trilha não aparece (127, D-002): `trilha` chega vazia. {% endcomment %}
 {% if trilha %}
@@ -200,6 +201,8 @@ elaboração seria responder a uma pergunta que ninguém fez.
     </li>
     {% endfor %}
   </ul>
+  {% comment %} Os comunicados do Edital (192): o mesmo bloco do Centro — no Edital cancelado, que o detalhe desenha, os publicados continuam e os rascunhos só se descartam. {% endcomment %}
+  {% if comunicados_no_centro %}{% include "interface/_comunicados_no_centro.html" with bloco=comunicados_no_centro %}{% endif %}
   {% comment %} A validação interna do assistente de dúvidas (070): só com publicação, porque só o
      Edital publicado tem respostas (`FR-1413`), e no alcance desta mesma página (`D-010`). {% endcomment %}
   <p><a class="acao longa" href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></p>
