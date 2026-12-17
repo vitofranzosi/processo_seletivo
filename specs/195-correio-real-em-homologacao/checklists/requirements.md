@@ -29,4 +29,4 @@
 ## Notes
 
 - Spec escrita depois da implementação, por decisão do usuário; o Status da spec diz isso.
-- Pendente só a validação na homologação (T041).
+- Validada na homologação em 17/12 (T041).

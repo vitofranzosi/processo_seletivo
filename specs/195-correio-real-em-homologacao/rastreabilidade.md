@@ -35,7 +35,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 
 | Critério | Como se verifica |
 |---|---|
-| SC-3500 | prova manual de 17/12 no compose local contra o SMTP institucional (T040); na homologação, T041 |
+| SC-3500 | prova manual de 17/12 no compose local contra o SMTP institucional (T040); validado na homologação em 17/12 (T041) |
 | SC-3501 | desp `test_no_correio_de_homologacao_o_real_que_nao_abre_tambem_nao_registra_tentativa` |
 | SC-3502 | uni `test_com_lista_a_conexao_aberta_usa_uma_sessao_so_com_o_servidor_real` |
 | SC-3503 | uni `test_com_a_lista_vazia_nada_sai_do_coletor`, `test_sem_lista_abrir_a_conexao_nao_toca_o_servidor_real`; a suíte troca o mecanismo pelo de memória |

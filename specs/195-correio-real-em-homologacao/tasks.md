@@ -50,5 +50,9 @@ foi feito, na ordem em que foi feito, e a fase 3 traz os achados da revisão de 
 
 - [x] T040 Prova contra o SMTP institucional no compose local: conexão, STARTTLS, conta e
   `sendtestemail` aceitos, cópia no Mailpit, mensagem recebida na caixa (SC-3500)
-- [ ] T041 Atualização da homologação pela ordem do [quickstart](quickstart.md), e a jornada do
-  código de acesso com um endereço da lista e um fora dela no CEF-GPS
+- [x] T041 Atualização da homologação pela ordem do [quickstart](quickstart.md), e a jornada do
+  código de acesso com um endereço da lista e um fora dela no CEF-GPS — feita em 17/12, depois do
+  merge (#630): configuração carregada e conexão aceitas no servidor; o código pedido no portal
+  chegou na caixa de entrada institucional, fora do spam, e no Mailpit; o de um endereço fora da
+  lista, só no Mailpit; o despacho dos avisos roda sem erro, ainda sem aviso pendente que exercite
+  a conexão real

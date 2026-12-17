@@ -6,7 +6,7 @@
 
 **Status**: Especificada em 17/12/2026, **depois** da implementação e da revisão de código do PR
 #630, por decisão do usuário. Formaliza o que a entrega faz, com as decisões tomadas na conversa e
-os achados da revisão; o estudo de origem é
+os achados da revisão. **Validada na homologação em 17/12/2026** (T041). O estudo de origem é
 [doc/estudo-envio-real-de-email-2026-12-17.md](../../doc/estudo-envio-real-de-email-2026-12-17.md).
 
 **Input**: Garantir que o e-mail real funciona pelo SMTP institucional (porta 587) antes da
