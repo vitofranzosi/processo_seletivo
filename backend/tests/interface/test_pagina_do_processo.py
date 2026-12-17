@@ -302,3 +302,17 @@ def test_com_todos_os_editais_finais_o_gestor_le_que_o_processo_pode_ser_encerra
     # A quem não pode encerrar, nada muda: a frase é do ato, e não do estado.
     cartao = regiao(abrir(client, processo, "bruno.homologador", ["homologador"]), "acoes-processo")
     assert "o Processo pode ser encerrado" not in cartao
+
+
+def test_a_cobertura_termina_no_link_de_minhas_atividades(client, seletor_ligado, edital):
+    """A frase da faixa termina em "reunido em", e o link é do modelo — como na Lista (129).
+
+    Até a auditoria de 17/12/2026 a página do Processo imprimia a frase sem o link, e o parágrafo
+    parava em "…o que é da sua comissão está reunido em".
+    """
+    cobertura = regiao(abrir(client, edital.processo), "acoes-processo")
+    cobertura = cobertura[cobertura.index('class="cobertura-no-processo"') :]
+    cobertura = cobertura[: cobertura.index("</p>")]
+
+    assert f'<a href="{reverse("interface:minhas-etapas")}">Minhas atividades</a>.' in cobertura
+    assert not texto(cobertura).rstrip().endswith("reunido em")

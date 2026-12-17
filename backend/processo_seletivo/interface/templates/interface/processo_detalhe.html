@@ -89,8 +89,10 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
       {% if processo.status == 'ATIVO' %}O trabalho do certame está em cada Edital: abra o Edital na lista abaixo para ver o que ele pede.{% elif processo.status == 'EM_ELABORACAO' %}O próximo passo é compor e publicar o Edital.{% else %}O Processo está em situação final; a consulta continua disponível.{% endif %}</p>
     {% endif %}
     {% comment %} A cobertura da faixa, a mesma da Lista (129, FR-4324): sem ela, a lista se passa por
-       fila completa, e quem tem um resultado a divulgar conclui que não há nada. {% endcomment %}
-    <p class="cobertura-no-processo">{{ p.faixa.fora_da_faixa }}</p>
+       fila completa, e quem tem um resultado a divulgar conclui que não há nada. A frase termina em
+       "reunido em" porque o link é do modelo (`trabalho.FORA_DA_FAIXA`): sem ele, como foi até a
+       auditoria de 17/12/2026, o parágrafo parava no meio e não dizia onde. {% endcomment %}
+    <p class="cobertura-no-processo">{{ p.faixa.fora_da_faixa }} <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>
   </section>
 
   {% comment %} Os sinais da Supervisão, lidos da mesma função (038, FR-557), agrupados por Edital
