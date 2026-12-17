@@ -35,7 +35,10 @@ def consultas_da_confirmacao(escala):
 # sem pessoa apta, para aí.
 # 27 desde a `194` (FR-9661): a suspensão das inscrições aberta, uma consulta nas pendências e uma
 # no relatório que a confirmação lê — constantes, e não crescem com as inscrições.
-ORCAMENTO = 27
+# 51 desde a U1 (auditoria de 17/12/2026, C14): a confirmação repete o que o Centro mostra em
+# aberto, e por isso lê o andamento da `127` e a composição do Centro — as mesmas 24 consultas da
+# página do Edital, uma vez por tela, e iguais com 38 e com 362 inscrições.
+ORCAMENTO = 51
 
 
 @pytest.mark.parametrize("escala", [1, 10])

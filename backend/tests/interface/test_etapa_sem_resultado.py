@@ -152,5 +152,6 @@ def test_o_como_preencher_explica_a_dupla_leitura_e_o_cartao_nao(
     # **A regra que falta é só a da pontuada** (auditoria de 17/12/2026, A6): desde a `165` a Etapa
     # com decisão publica como a comissão chega ao resultado. A frase de antes dizia de toda Etapa
     # de várias avaliações que "o sistema ainda não publica essa regra" — falso para metade delas.
-    assert "maioria ou por unanimidade" in como_preencher
-    assert "Na Etapa com pontuação" in como_preencher
+    corrido = " ".join(como_preencher.split())
+    assert "por maioria ou por unanimidade" in corrido
+    assert "Na Etapa com pontuação" in corrido
