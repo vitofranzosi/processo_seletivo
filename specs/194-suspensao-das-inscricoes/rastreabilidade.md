@@ -38,7 +38,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9610 | `RetomadaDasInscricoes` (`OneToOne`); atos `retomar` | ret `test_a_retomada_fecha_a_suspensao_e_devolve_o_periodo_publicado`; ao `test_o_banco_recusa_a_segunda_retomada_da_mesma_suspensao` |
 | FR-9611 | reg (a régua lê a versão vigente) | ret `test_a_retomada_fecha_a_suspensao_e_devolve_o_periodo_publicado`; per `test_retomada_antes_do_inicio_devolve_futuro` |
 | FR-9612 | atos `motivo_para_nao_retomar` (`termino_publicado_passou`); o link para retificar | long `test_com_o_termino_passado_a_retomada_recusa_e_manda_retificar` |
-| FR-9613 | atos `retificacao_citada`; doc `frases_da_retomada` | long `test_a_retificacao_que_estende_volta_a_suspenso_e_a_retomada_a_cita`; tdoc `test_a_retomada_diz_o_termino_e_a_retificacao_quando_houve` |
+| FR-9613 | atos `retificacao_citada` (a Retificação que fixou o período, e não a última); doc `frases_da_retomada` | long `test_a_retificacao_que_estende_volta_a_suspenso_e_a_retomada_a_cita`, `test_a_retomada_cita_a_retificacao_que_fixou_o_periodo_e_nao_a_ultima`; tdoc `test_a_retomada_diz_o_termino_e_a_retificacao_quando_houve` |
 | FR-9614 | atos `previa_da_retomada` (o mesmo `problemas_do_motivo`) | susp `test_o_motivo_e_conferido` (regra comum); ges `test_a_retomada_pela_tela` |
 | FR-9615 | `suspensao_das_inscricoes.html` (término e alcance) | ges `test_a_retomada_pela_tela` |
 | FR-9616 | `unique (edital, numero)`; atos | ret `test_suspender_de_novo_cria_a_numero_dois`; ao `test_depois_da_retomada_o_banco_aceita_nova_suspensao` |
@@ -55,9 +55,9 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9641 | doc `titulo` | tdoc `test_os_titulos_levam_o_mesmo_numero` |
 | FR-9642 | doc `frases_da_suspensao`, `frases_da_retomada` | tdoc `test_a_suspensao_diz_o_instante_os_rascunhos_e_que_nada_muda`, `test_a_suspensao_antes_da_abertura_o_diz` |
 | FR-9643 | doc (o texto montado pelo GPS, sem "prorrogado") | tdoc; voc |
-| FR-9644 | `interface/suspensao.py` (`previa_pdf`); doc `render_pdf(previa=True)` | tdoc `test_a_previa_e_marcada`; ges `test_o_pdf_da_previa_e_marcado`; susp `test_a_previa_desatualizada_recusa` |
+| FR-9644 | `interface/suspensao.py` (`previa_pdf`, por POST: o motivo não vai no endereço); doc `render_pdf(previa=True)` | tdoc `test_a_previa_e_marcada`; ges `test_o_pdf_da_previa_e_marcado`; susp `test_a_previa_desatualizada_recusa` |
 | FR-9645 | `tests/pdfa/exemplares.py` (`suspensao`, `retomada`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_treze_tipos_da_fr_8150` |
-| FR-9646 | atos `criar_avisos` (origem `SUSPENSAO`) | av `test_a_suspensao_avisa_quem_tem_rascunho_e_quem_enviou`, `test_quem_tem_rascunho_e_inscricao_enviada_recebe_um_aviso_so` |
+| FR-9646 | atos `criar_avisos` (origens `SUSPENSAO` e `RETOMADA`) | av `test_a_suspensao_avisa_quem_tem_rascunho_e_quem_enviou`, `test_quem_tem_rascunho_e_inscricao_enviada_recebe_um_aviso_so`, `test_a_retomada_avisa_quem_tem_rascunho_mesmo_com_outra_inscricao_enviada` |
 | FR-9647 | o aviso grava na transação e sai pelo `despachar_avisos` | av `test_com_os_avisos_desligados_o_ato_vale_e_nada_sai` |
 | FR-9648 | `avisos/migrations/0006_origem_suspensao.py`; texto sem o motivo | av `test_o_aviso_nao_leva_o_motivo`, `test_a_retomada_avisa_so_quem_tem_rascunho` |
 | FR-9650 | `portal/leitura.py`; `_periodo.html` | pub `test_o_cabecalho_diz_suspensas_e_nao_conta_dias`; voc |
@@ -76,18 +76,18 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9663 | nenhum app dos demais atos lê a suspensão | efe `test_os_demais_atos_nao_leem_a_suspensao` |
 | FR-9664 | o comunicado não lê nem escreve a suspensão | efe `test_o_comunicado_publicado_na_suspensao_nao_retoma` |
 | FR-9670 | o `FOR UPDATE` do Processo no ato | conc (os três, `SUSPENSAO_PARES_CONCORRENTES`) |
-| FR-9671 | atos (a chave do pedido) | susp `test_a_repeticao_do_pedido_devolve_o_mesmo_ato` |
+| FR-9671 | atos (a chave do pedido); `interface/suspensao.py` (publicar passa pelo ato mesmo com impedimento) | susp `test_a_repeticao_do_pedido_devolve_o_mesmo_ato`; ges `test_o_clique_duplo_em_publicar_volta_ao_ato_publicado` |
 | FR-9672 | reg (`antes_da_abertura`); doc | per `test_a_suspensao_antes_do_inicio_suspende_antes_da_abertura`; long `test_suspender_antes_da_abertura`, `test_retomar_antes_do_inicio_devolve_por_abrir` |
 | FR-9673 | atos `motivo_para_nao_suspender` (sem Evento designado) | susp `test_sem_periodo_designado_nao_ha_o_que_suspender`; ges `test_sem_periodo_a_acao_aparece_sem_link_com_o_motivo` |
 | FR-9674 | reg (`ENCERRADO` com `suspensa_desde`); `_periodo.html`, `_linha_do_edital*.html` | per `test_o_termino_passado_com_a_suspensao_aberta_encerra_com_a_marca`; long `test_a_pagina_diz_suspensas_e_encerradas_sem_retomada` |
 | FR-9675 | a Retificação não retoma | long `test_a_retificacao_no_meio_da_suspensao_muda_a_data_e_nao_retoma` |
-| FR-9676 | atos `motivo_para_nao_retomar` (Edital cancelado) | conj `test_cancelar_passa_e_depois_nao_ha_retomada` |
+| FR-9676 | atos `motivo_para_nao_retomar` (Edital cancelado; período cancelado por Retificação) | conj `test_cancelar_passa_e_depois_nao_ha_retomada`; long `test_com_o_periodo_cancelado_a_retomada_diz_o_cancelamento_e_nao_o_termino` |
 | FR-9677 | atos (zero avisos, o ato vale) | av `test_sem_ninguem_o_ato_sai_sem_aviso` |
 | FR-9678 | a chave `AVISOS_AOS_CANDIDATOS` | av `test_com_os_avisos_desligados_o_ato_vale_e_nada_sai` |
-| FR-9679 | atos (a prévia assinada) | susp `test_a_previa_desatualizada_recusa` |
+| FR-9679 | atos (a prévia assinada, com quantos serão avisados) | susp `test_a_previa_desatualizada_recusa`, `test_rascunho_aberto_depois_da_previa_recusa_a_publicacao` |
 | FR-9680 | `interface/identidade.py` (`inscricoes:suspender`, só Gestor); atos `exigir_capacidade` | pap; susp `test_sem_a_capacidade_no_escopo_e_403_e_fora_dele_404`; ges `test_sem_a_capacidade_nao_ha_acao_e_a_rota_responde_403` |
 | FR-9681 | `interface/suspensao.py` (403 no escopo, 404 fora) | susp `test_sem_a_capacidade_no_escopo_e_403_e_fora_dele_404` |
-| FR-9682 | atos `_auditar` | efe `test_cada_ato_deixa_na_trilha_o_motivo_e_o_alcance` |
+| FR-9682 | atos `_auditar`; `_avisos_previstos` (o alcance gravado na linha) | efe `test_cada_ato_deixa_na_trilha_o_motivo_e_o_alcance`; av `test_a_linha_do_ato_grava_os_avisos_que_sairam` |
 | FR-9683 | modelo, gatilho e privilégio ausente; `seguranca/papeis.py` | ao `test_o_modelo_recusa_save_e_delete`, `test_o_gatilho_recusa_ate_o_superusuario`, `test_as_duas_tabelas_estao_entre_as_append_only` |
 | FR-9684 | atos `problemas_do_motivo` (CPF e nome de candidato) | susp `test_o_motivo_e_conferido` |
 | FR-9685 | atos `documentos_publicos` (um leitor) | ret `test_os_documentos_publicos_sao_lidos_por_um_leitor_so` |

@@ -87,8 +87,11 @@ def _pagina(request, edital_id, ato):
         if ato == SUSPENSAO
         else atos.motivo_para_nao_retomar(edital)
     )
-    if request.method == "POST" and not impedimento:
-        acao = request.POST.get("acao") or ""
+    acao = (request.POST.get("acao") or "") if request.method == "POST" else ""
+    # **Publicar passa pelo ato mesmo com impedimento** (FR-9671): o segundo clique de um clique
+    # duplo chega com a mesma chave quando a suspensão já existe, e o ato devolve o que publicou
+    # antes da recusa. Sem isto, a página respondia "já estão suspensas" a quem acabou de suspender.
+    if request.method == "POST" and (not impedimento or acao == "publicar"):
         try:
             if acao == "publicar":
                 declarado = _publicar(ato, ator=ator, edital=edital, request=request)
@@ -100,8 +103,10 @@ def _pagina(request, edital_id, ato):
         except DomainError as recusa:
             if recusa.status in (403, 404):
                 raise
-            erro = recusa
-            if acao == "publicar":
+            # Com impedimento, é ele que a página diz, acima do formulário: o erro repetiria a
+            # mesma frase.
+            erro = None if impedimento else recusa
+            if acao == "publicar" and not impedimento:
                 try:
                     previa = _montar(
                         ato, ator=ator, edital=edital, motivo=motivo, autoridade_id=autoridade_id
@@ -142,7 +147,11 @@ def _pagina(request, edital_id, ato):
                 "autoridade_escolhida": (previa.autoridade_id if previa else (autoridade_id or "")),
                 "chave": request.POST.get("chave") or f"ui-{uuid4().hex}",
             },
-            status=409 if erro is not None and erro.status == 409 else 200,
+            # O POST recusado pelo impedimento responde 409, como a recusa do ato; o GET, 200.
+            status=409
+            if (erro is not None and erro.status == 409)
+            or (impedimento and request.method == "POST")
+            else 200,
         )
     )
 
@@ -159,9 +168,14 @@ def retomar(request, edital_id):
     return _pagina(request, edital_id, RETOMADA)
 
 
-@require_http_methods(["GET"])
+@require_http_methods(["POST"])
 def previa_pdf(request, edital_id, ato):
-    """O PDF da prévia, com a marca PRÉVIA — composto na hora, nunca guardado (FR-9644)."""
+    """O PDF da prévia, com a marca PRÉVIA — composto na hora, nunca guardado (FR-9644).
+
+    **Por POST, e não por GET**: o motivo ainda não conferido — que pode trazer o CPF que a prévia
+    acabou de apontar — iria no endereço, e o endereço fica no registro de acesso do servidor e no
+    histórico do navegador. O formulário da página o envia, com a autoridade, para uma aba nova.
+    """
     ator, edital = _ator_e_edital(request, edital_id)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -171,8 +185,8 @@ def previa_pdf(request, edital_id, ato):
         ato,
         ator=ator,
         edital=edital,
-        motivo=request.GET.get("motivo") or "",
-        autoridade_id=request.GET.get("autoridade") or None,
+        motivo=request.POST.get("motivo") or "",
+        autoridade_id=request.POST.get("autoridade") or None,
     )
     resposta = HttpResponse(atos.documento_da_previa(previa), content_type="application/pdf")
     resposta["Content-Disposition"] = f'inline; filename="previa-{ato}-{previa.numero}.pdf"'

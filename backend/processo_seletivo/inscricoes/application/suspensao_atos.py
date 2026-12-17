@@ -202,7 +202,11 @@ class Alcance:
     pessoas_com_inscricao_enviada: int
 
     def avisados(self, *, com_enviadas):
-        """Quem tem rascunho **e** inscrição enviada recebe um aviso só, o da enviada."""
+        """Quantas pessoas o ato avisa — o mesmo número que `criar_avisos` alcança.
+
+        Na suspensão, quem tem rascunho **e** inscrição enviada recebe um aviso só, o da enviada.
+        Na retomada não há aviso de enviada, e toda pessoa com rascunho é avisada (FR-9646).
+        """
         if not com_enviadas:
             return self.pessoas_com_rascunho
         return self.pessoas_com_inscricao_enviada + self.pessoas_so_com_rascunho
@@ -210,15 +214,35 @@ class Alcance:
     pessoas_so_com_rascunho: int = 0
 
 
-def alcance(edital):
+def inscricoes_alcancadas(edital):
+    """Os rascunhos e as inscrições enviadas do Edital, lidos **uma vez** por ato.
+
+    O alcance gravado na linha do ato e os avisos saem desta mesma lista: abrir rascunho não trava
+    o Processo, e duas leituras separadas podiam divergir por um rascunho aberto entre elas — a
+    linha diria um número e os avisos, outro.
+    """
     from processo_seletivo.inscricoes.models import Inscricao
 
-    linhas = list(
+    return list(
         Inscricao.objects.filter(
             edital=edital,
             status__in=(Inscricao.Status.RASCUNHO, Inscricao.Status.SUBMETIDA),
-        ).values_list("identity_subject", "status")
+        ).order_by("created_at", "id")
     )
+
+
+def alcance(edital, inscricoes=None):
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    if inscricoes is None:
+        linhas = list(
+            Inscricao.objects.filter(
+                edital=edital,
+                status__in=(Inscricao.Status.RASCUNHO, Inscricao.Status.SUBMETIDA),
+            ).values_list("identity_subject", "status")
+        )
+    else:
+        linhas = [(i.identity_subject, i.status) for i in inscricoes]
     com_rascunho = {sujeito for sujeito, status in linhas if status == Inscricao.Status.RASCUNHO}
     com_enviada = {sujeito for sujeito, status in linhas if status == Inscricao.Status.SUBMETIDA}
     return Alcance(
@@ -367,11 +391,14 @@ class Previa:
         return self.alcance.avisados(com_enviadas=self.ato == SUSPENSAO_ATO)
 
 
-def assinatura(*, ato, edital, motivo, autoridade_id, numero, aberta, versao, data):
+def assinatura(*, ato, edital, motivo, autoridade_id, numero, aberta, versao, data, avisados):
     """O resumo do que a pessoa conferiu: o que mudar entre a prévia e o POST recusa (FR-9679).
 
     A suspensão aberta (ou nenhuma) e a versão vigente entram porque é delas que sai o que o
     documento diz: outra suspensão, uma retomada ou uma Retificação do período no meio mudam o ato.
+    **Quantas pessoas serão avisadas** também, porque a tela o mostra antes da confirmação
+    (FR-9605, FR-9615): um rascunho aberto entre a prévia e o clique faria sair um aviso que a
+    confirmação negava.
     """
     return canonical_sha256(
         {
@@ -383,6 +410,7 @@ def assinatura(*, ato, edital, motivo, autoridade_id, numero, aberta, versao, da
             "aberta": str(aberta.id) if aberta is not None else "",
             "versao": str(versao.id),
             "data": data.isoformat(),
+            "avisados": avisados,
         }
     )
 
@@ -398,7 +426,14 @@ def _recusa_de_nada_a_suspender(periodo):
 
 
 def _recusa_da_suspensao(edital, versao, agora, aberta):
-    """Por que não se pode suspender agora, ou `None` (FR-9602, FR-9604, FR-9673)."""
+    """Por que não se pode suspender agora, ou `None` (FR-9602, FR-9604, FR-9673).
+
+    O período vem antes da suspensão aberta: com o período cancelado ou encerrado, "já estão
+    suspensas" seria verdade sobre um recebimento que não volta mais, e a frase certa é a dele.
+    """
+    periodo = periodo_de_inscricoes(versao.content, agora, suspensao=None)
+    if periodo.estado not in (ABERTO, FUTURO):
+        return _recusa_de_nada_a_suspender(periodo)
     if aberta is not None:
         desde = timezone.localtime(aberta.desde)
         return DomainError(
@@ -406,9 +441,6 @@ def _recusa_da_suspensao(edital, versao, agora, aberta):
             f"As inscrições deste Edital já estão suspensas desde {desde:%d/%m/%Y}.",
             409,
         )
-    periodo = periodo_de_inscricoes(versao.content, agora, suspensao=None)
-    if periodo.estado not in (ABERTO, FUTURO):
-        return _recusa_de_nada_a_suspender(periodo)
     return None
 
 
@@ -439,6 +471,7 @@ def previa_da_suspensao(*, actor, edital_id, motivo, autoridade_id, agora=None):
     numero = proximo_numero(edital)
     autoridade = _autoridade_para_a_previa(edital, autoridade_id, data)
     periodo = periodo_de_inscricoes(versao.content, agora, suspensao=None)
+    lido = alcance(edital)
     conteudo = documento.conteudo_da_suspensao(
         edital=edital,
         versao=versao,
@@ -462,10 +495,11 @@ def previa_da_suspensao(*, actor, edital_id, motivo, autoridade_id, agora=None):
             aberta=None,
             versao=versao,
             data=data,
+            avisados=_avisos_previstos(lido, SUSPENSAO_ATO),
         ),
         autoridade_id=str(autoridade.pk) if autoridade else "",
         autoridade=autoridade,
-        alcance=alcance(edital),
+        alcance=lido,
         avisos_saem=envio_habilitado(),
         periodo=periodo,
         problemas=problemas_do_motivo(motivo),
@@ -533,6 +567,7 @@ def criar_avisos(
     actor,
     agora,
     idempotency_key,
+    inscricoes,
     termino=None,
     correlation_id="",
 ):
@@ -553,20 +588,18 @@ def criar_avisos(
 
     if not envio_habilitado():
         return 0
-    inscricoes = list(
-        Inscricao.objects.filter(
-            edital=edital,
-            status__in=(Inscricao.Status.RASCUNHO, Inscricao.Status.SUBMETIDA),
-        ).order_by("created_at", "id")
-    )
     enviadas, rascunhos = {}, {}
     for inscricao in inscricoes:
         grupo = enviadas if inscricao.status == Inscricao.Status.SUBMETIDA else rascunhos
         grupo.setdefault(inscricao.identity_subject, inscricao)
-    rascunhos = {s: i for s, i in rascunhos.items() if s not in enviadas}
     grupos = [(False, list(rascunhos.values()))]
     if ato == SUSPENSAO_ATO:
-        grupos.append((True, list(enviadas.values())))
+        # Uma pessoa, um aviso: na suspensão, o da enviada cobre também o rascunho. Na retomada não
+        # há aviso de enviada, e quem tem rascunho precisa saber que pode continuar (FR-9646).
+        grupos = [
+            (False, [i for s, i in rascunhos.items() if s not in enviadas]),
+            (True, list(enviadas.values())),
+        ]
     origem = nomes_dos_avisos.SUSPENSAO if ato == SUSPENSAO_ATO else nomes_dos_avisos.RETOMADA
     pagina = reverse("portal:selecao", args=[edital.id])
     citacao = _citacao(documento.titulo(ato, registro_numero(registro)), rotulo_do_edital, agora)
@@ -610,6 +643,18 @@ def criar_avisos(
         )
         alcancados += len(destinos)
     return alcancados
+
+
+def _avisos_previstos(lido, ato):
+    """Quantas pessoas os avisos do ato alcançarão, para a linha do ato (FR-9605, FR-9682).
+
+    **Calculado antes de gravar**, e não contado depois: a linha é append-only, e o número que
+    `criar_avisos` devolve só existe depois dela. Os dois saem da mesma lista de inscrições
+    (`inscricoes_alcancadas`), e por isso dão o mesmo número.
+    """
+    if not envio_habilitado():
+        return 0
+    return lido.avisados(com_enviadas=ato == SUSPENSAO_ATO)
 
 
 def registro_numero(registro):
@@ -656,7 +701,9 @@ def _compor(conteudo):
         ) from erro
 
 
-def _conferir_assinatura(*, ato, edital, motivo, contexto, numero, aberta, versao, agora, dada):
+def _conferir_assinatura(
+    *, ato, edital, motivo, contexto, numero, aberta, versao, agora, dada, avisados
+):
     esperada = assinatura(
         ato=ato,
         edital=edital,
@@ -666,12 +713,13 @@ def _conferir_assinatura(*, ato, edital, motivo, contexto, numero, aberta, versa
         aberta=aberta,
         versao=versao,
         data=agora.astimezone(ZONA).date(),
+        avisados=avisados,
     )
     if esperada != str(dada or ""):
         raise DomainError(
             "previa_desatualizada",
-            "Algo mudou desde a sua prévia — o motivo, a autoridade, a data, outro ato sobre as "
-            "inscrições ou uma Retificação do período. Veja a prévia de novo.",
+            "Algo mudou desde a sua prévia — o motivo, a autoridade, a data, quem será avisado, "
+            "outro ato sobre as inscrições ou uma Retificação do período. Veja a prévia de novo.",
             409,
         )
 
@@ -699,6 +747,8 @@ def suspender(
         motivo = _exigir_motivo(motivo)
         contexto = _contexto_do_ato(edital, autoridade_id, agora)
         numero = proximo_numero(edital)
+        inscricoes = inscricoes_alcancadas(edital)
+        lido = alcance(edital, inscricoes)
         _conferir_assinatura(
             ato=SUSPENSAO_ATO,
             edital=edital,
@@ -709,6 +759,7 @@ def suspender(
             versao=versao,
             agora=agora,
             dada=assinatura,
+            avisados=_avisos_previstos(lido, SUSPENSAO_ATO),
         )
         periodo = periodo_de_inscricoes(versao.content, agora, suspensao=None)
         conteudo = documento.conteudo_da_suspensao(
@@ -722,7 +773,6 @@ def suspender(
             unidade=contexto.unidade,
         )
         arquivo = _compor(conteudo)
-        lido = alcance(edital)
         try:
             with transaction.atomic():
                 ato = SuspensaoDasInscricoes.objects.create(
@@ -739,7 +789,7 @@ def suspender(
                     documento_hash=hashlib.sha256(arquivo).hexdigest(),
                     rascunhos_alcancados=lido.pessoas_com_rascunho,
                     inscricoes_alcancadas=lido.inscricoes_enviadas,
-                    avisos_criados=0,
+                    avisos_criados=_avisos_previstos(lido, SUSPENSAO_ATO),
                     publicado_por=actor.subject,
                     publicado_em=agora,
                     **_colunas_do_ato(contexto),
@@ -759,6 +809,7 @@ def suspender(
             actor=actor,
             agora=agora,
             idempotency_key=idempotency_key,
+            inscricoes=inscricoes,
             correlation_id=correlation_id,
         )
         _auditar(
@@ -823,24 +874,43 @@ def _designado(conteudo):
 
 
 def retificacao_citada(edital, aberta, versao):
-    """A Retificação que mudou o período durante a suspensão, ou `None` (FR-9613, T-014).
+    """A Retificação que fixou o período que vale, se mudou durante a suspensão (FR-9613, T-014).
 
     Compara o Evento designado da versão sob a qual a suspensão foi praticada com o da versão
-    vigente. Mudou, cita a **última** Retificação publicada desde a suspensão: é ela que diz as
-    datas que valem.
-    """
-    from processo_seletivo.publicacoes.models_retificacao import Retificacao
+    vigente. Mudou, cita **a Retificação que produziu o período de agora** — e não a última
+    publicada: uma Retificação posterior que só mexeu numa vaga, ou uma publicada com vigência que
+    ainda não começou, faria o documento dizer que fixou o término quem não o fixou.
 
-    if _designado(aberta.versao_vigente.content) == _designado(versao.content):
+    Para achá-la, anda das versões vigentes para trás, a partir da de agora, enquanto o período
+    for o mesmo; a mais antiga dessa sequência é a que o fixou. A ordem é a de `effective_version`.
+    """
+    from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
+
+    alvo = _designado(versao.content)
+    if _designado(aberta.versao_vigente.content) == alvo:
         return None
+    versoes = list(
+        VersaoConsolidada.objects.filter(
+            edital=edital,
+            valid_from__lte=versao.valid_from,
+            valid_from__gte=aberta.versao_vigente.valid_from,
+        )
+        .only("id", "content", "source_publication_id", "valid_from", "materialized_at")
+        .order_by("-valid_from", "-materialized_at")
+    )
+    inicio = next((i for i, v in enumerate(versoes) if v.id == versao.id), None)
+    if inicio is None:
+        return None
+    fixou = versoes[inicio]
+    for anterior in versoes[inicio + 1 :]:
+        if _designado(anterior.content) != alvo:
+            break
+        fixou = anterior
     return (
         Retificacao.objects.filter(
-            edital=edital,
-            status=Retificacao.Status.PUBLICADA,
-            publication__published_at__gt=aberta.desde,
+            publication_id=fixou.source_publication_id, status=Retificacao.Status.PUBLICADA
         )
         .select_related("publication")
-        .order_by("-publication__published_at")
         .first()
     )
 
@@ -853,6 +923,14 @@ def _recusa_da_retomada(edital, versao, agora, aberta):
     periodo = periodo_de_inscricoes(
         versao.content, agora, suspensao=Suspensao(aberta.desde, aberta.numero)
     )
+    if periodo.cancelado:
+        # Uma Retificação declarou o período cancelado durante a suspensão: não há recebimento a
+        # devolver, e mandar retificar o término seria orientar para o caminho errado.
+        return DomainError(
+            "periodo_cancelado",
+            "O período de inscrições foi cancelado por Retificação: não há recebimento a retomar.",
+            409,
+        )
     if periodo.estado == ENCERRADO and periodo.fim is not None:
         return DomainError(
             "termino_publicado_passou",
@@ -885,6 +963,7 @@ def previa_da_retomada(*, actor, edital_id, motivo, autoridade_id, agora=None):
     autoridade = _autoridade_para_a_previa(edital, autoridade_id, data)
     periodo = periodo_de_inscricoes(versao.content, agora, suspensao=None)
     retificacao = retificacao_citada(edital, aberta, versao)
+    lido = alcance(edital)
     conteudo = documento.conteudo_da_retomada(
         edital=edital,
         versao=versao,
@@ -909,10 +988,11 @@ def previa_da_retomada(*, actor, edital_id, motivo, autoridade_id, agora=None):
             aberta=aberta,
             versao=versao,
             data=data,
+            avisados=_avisos_previstos(lido, RETOMADA_ATO),
         ),
         autoridade_id=str(autoridade.pk) if autoridade else "",
         autoridade=autoridade,
-        alcance=alcance(edital),
+        alcance=lido,
         avisos_saem=envio_habilitado(),
         periodo=periodo,
         problemas=problemas_do_motivo(motivo),
@@ -943,6 +1023,8 @@ def retomar(
             raise recusa
         motivo = _exigir_motivo(motivo)
         contexto = _contexto_do_ato(edital, autoridade_id, agora)
+        inscricoes = inscricoes_alcancadas(edital)
+        lido = alcance(edital, inscricoes)
         _conferir_assinatura(
             ato=RETOMADA_ATO,
             edital=edital,
@@ -953,6 +1035,7 @@ def retomar(
             versao=versao,
             agora=agora,
             dada=assinatura,
+            avisados=_avisos_previstos(lido, RETOMADA_ATO),
         )
         periodo = periodo_de_inscricoes(versao.content, agora, suspensao=None)
         retificacao = retificacao_citada(edital, aberta, versao)
@@ -968,7 +1051,6 @@ def retomar(
             unidade=contexto.unidade,
         )
         arquivo = _compor(conteudo)
-        lido = alcance(edital)
         try:
             with transaction.atomic():
                 ato = RetomadaDasInscricoes.objects.create(
@@ -982,8 +1064,8 @@ def retomar(
                     conteudo_publico_hash=canonical_sha256(conteudo),
                     documento=arquivo,
                     documento_hash=hashlib.sha256(arquivo).hexdigest(),
-                    rascunhos_alcancados=lido.pessoas_so_com_rascunho,
-                    avisos_criados=0,
+                    rascunhos_alcancados=lido.pessoas_com_rascunho,
+                    avisos_criados=_avisos_previstos(lido, RETOMADA_ATO),
                     publicado_por=actor.subject,
                     publicado_em=agora,
                     **_colunas_do_ato(contexto),
@@ -1002,6 +1084,7 @@ def retomar(
             actor=actor,
             agora=agora,
             idempotency_key=idempotency_key,
+            inscricoes=inscricoes,
             termino=periodo.fim,
             correlation_id=correlation_id,
         )
@@ -1023,7 +1106,7 @@ def retomar(
                 "motivo": motivo,
                 "terminoQueVale": periodo.fim.isoformat() if periodo.fim else None,
                 "retificacao": str(retificacao.id) if retificacao else None,
-                "rascunhos": lido.pessoas_so_com_rascunho,
+                "rascunhos": lido.pessoas_com_rascunho,
                 "avisos": avisados,
                 "documentoHash": ato.documento_hash,
             },
@@ -1048,13 +1131,13 @@ class DocumentoPublico:
 
 
 def documentos_publicos(edital):
-    edital = getattr(edital, "id", edital)
     """O **único** leitor público dos documentos (FR-9685): é onde a decisão da G-2 se encaixará.
 
     Suspensões e retomadas, mais recente primeiro. A página e a rota do PDF passam por aqui.
     """
     from django.urls import reverse
 
+    edital = getattr(edital, "id", edital)
     itens = [
         DocumentoPublico(
             SUSPENSAO_ATO,

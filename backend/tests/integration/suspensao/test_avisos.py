@@ -97,3 +97,31 @@ def test_com_os_avisos_desligados_o_ato_vale_e_nada_sai(selecao, candidatos_regi
         suspensao=suspensao_aberta(selecao.id),
     )
     assert periodo.estado == SUSPENSO
+
+
+def test_a_linha_do_ato_grava_os_avisos_que_sairam(selecao, candidatos_registrados):
+    """FR-9682: a linha append-only diz o mesmo número que a trilha e os avisos criados."""
+    from processo_seletivo.inscricoes.models import RetomadaDasInscricoes
+
+    abrir_inscricao(identidade=JOAO, edital_id=selecao.id, profile_id=PERFIL_DOCENTE)
+    enviar(abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_DOCENTE))
+
+    suspensa = suspender(selecao)
+    retomada = retomar(selecao)
+
+    assert suspensa["avisos"] == SuspensaoDasInscricoes.objects.get().avisos_criados == 2
+    assert retomada["avisos"] == RetomadaDasInscricoes.objects.get().avisos_criados == 1
+
+
+def test_a_retomada_avisa_quem_tem_rascunho_mesmo_com_outra_inscricao_enviada(
+    selecao, candidatos_registrados
+):
+    """FR-9646: na retomada não há aviso de enviada, e o rascunho de outro Perfil precisa saber."""
+    enviar(abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_DOCENTE))
+    abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_TECNICO)
+    suspender(selecao)
+
+    declarado = retomar(selecao)
+
+    assert declarado["avisos"] == 1
+    assert {s for s, _ in _destinatarios(nomes.RETOMADA)} == {MARIA.subject}

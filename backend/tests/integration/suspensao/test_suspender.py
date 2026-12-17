@@ -236,3 +236,25 @@ def test_com_a_chave_desligada_as_acoes_somem_e_a_suspensao_continua(selecao, se
 
     assert recusa.status == 404
     assert atos.suspensao_aberta(selecao.id) is not None
+
+
+def test_rascunho_aberto_depois_da_previa_recusa_a_publicacao(selecao, candidatos_registrados):
+    """FR-9679: a prévia disse quantos seriam avisados; mudou, a pessoa confere de novo."""
+    ator = gestor()
+    previa = atos.previa_da_suspensao(
+        actor=ator, edital_id=selecao.id, motivo=MOTIVO, autoridade_id=AUTORIDADE
+    )
+    abrir_inscricao(identidade=JOAO, edital_id=selecao.id, profile_id=PERFIL_DOCENTE)
+
+    with pytest.raises(DomainError) as recusa:
+        atos.suspender(
+            actor=ator,
+            edital_id=selecao.id,
+            motivo=MOTIVO,
+            autoridade_id=AUTORIDADE,
+            assinatura=previa.assinatura,
+            idempotency_key="s-depois-da-previa",
+        )
+
+    assert recusa.value.code == "previa_desatualizada"
+    assert not SuspensaoDasInscricoes.objects.exists()

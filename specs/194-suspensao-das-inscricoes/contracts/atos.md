@@ -71,7 +71,7 @@ período volta ao que a régua diria sem suspensão.
 |---|---|---|---|
 | `/gestao/editais/<uuid>/inscricoes/suspender` | GET, POST | Gestor no escopo; chave ligada | a página de escrever, conferir e publicar a suspensão (UX-1402) |
 | `/gestao/editais/<uuid>/inscricoes/retomar` | GET, POST | idem | a da retomada |
-| `/gestao/editais/<uuid>/inscricoes/previa.pdf` | GET | idem | o PDF da prévia, composto na hora |
+| `/gestao/editais/<uuid>/inscricoes/previa.pdf` | POST | idem | o PDF da prévia, composto na hora; por POST para o motivo não ir no endereço |
 | portal `<uuid:edital_id>/suspensoes/<int:numero>/documento.pdf` | GET | público | os bytes gravados na suspensão nº N, no molde de `comunicado-documento` (`portal/urls.py:276-279`) |
 | portal `<uuid:edital_id>/retomadas/<int:numero>/documento.pdf` | GET | público | os da retomada nº N |
 

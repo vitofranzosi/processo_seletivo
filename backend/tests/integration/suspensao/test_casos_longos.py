@@ -9,6 +9,7 @@ passado, como `encerrar_inscricoes` faz para os outros testes.
 
 import json
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 from django.urls import reverse
@@ -28,7 +29,7 @@ from processo_seletivo.inscricoes.models import RetomadaDasInscricoes
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.publicacoes.models_retificacao import Retificacao
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.publicacao import encerrar_inscricoes
+from tests.fixtures.publicacao import encerrar_inscricoes, retify
 from tests.fixtures.selecao import publicar_selecao, rascunho_aberto_com_documentos
 from tests.fixtures.suspensao import AUTORIDADE, gestor, retomar, suspender
 
@@ -149,3 +150,69 @@ def test_retomar_antes_do_inicio_devolve_por_abrir(por_abrir):
     retomar(por_abrir)
 
     assert _periodo(por_abrir).estado == FUTURO
+
+
+def test_a_retomada_cita_a_retificacao_que_fixou_o_periodo_e_nao_a_ultima(api_client, selecao):
+    """FR-9613: uma Retificação posterior que não mexe no período não é citada como a do término."""
+    suspender(selecao)
+    encerrar_inscricoes(api_client, selecao, timezone.now() + timedelta(days=20), suffix="estende")
+    conteudo = effective_version(edital_id=selecao.id).content
+    designado = next(e for e in conteudo["schedule"] if e.get("isRegistrationPeriod") is True)
+    retify(
+        api_client,
+        selecao,
+        [
+            {
+                "targetPath": f"/schedule/id={designado['id']}/description",
+                "operation": "REPLACE",
+                "newValue": "Período de inscrições, pelo GPS",
+            }
+        ],
+        suffix="descricao",
+    )
+
+    retomar(selecao)
+
+    estende, descricao = Retificacao.objects.filter(
+        edital=selecao, status=Retificacao.Status.PUBLICADA
+    ).order_by("publication__published_at")
+    assert RetomadaDasInscricoes.objects.get().retificacao_citada == estende
+    assert descricao != estende
+
+
+def _com_periodo_cancelado():
+    agora = timezone.now()
+    return SimpleNamespace(
+        content={
+            "schedule": [
+                {
+                    "id": "e1",
+                    "isRegistrationPeriod": True,
+                    "status": "CANCELADO",
+                    "startAt": (agora - timedelta(days=2)).isoformat(),
+                    "endAt": (agora + timedelta(days=20)).isoformat(),
+                }
+            ]
+        }
+    )
+
+
+def test_com_o_periodo_cancelado_a_retomada_diz_o_cancelamento_e_nao_o_termino():
+    """Uma Retificação cancelou o período durante a suspensão: o término não passou."""
+    agora = timezone.now()
+    aberta = SimpleNamespace(desde=agora - timedelta(days=1), numero=1)
+
+    recusa = atos._recusa_da_retomada(None, _com_periodo_cancelado(), agora, aberta)
+
+    assert recusa.code == "periodo_cancelado"
+    assert "já passou" not in recusa.detail
+
+
+def test_com_o_periodo_cancelado_suspender_diz_o_cancelamento_e_nao_ja_suspensas():
+    agora = timezone.now()
+    aberta = SimpleNamespace(desde=agora - timedelta(days=1), numero=1)
+
+    recusa = atos._recusa_da_suspensao(None, _com_periodo_cancelado(), agora, aberta)
+
+    assert recusa.code == "nada_a_suspender"
+    assert "o período foi cancelado" in recusa.detail

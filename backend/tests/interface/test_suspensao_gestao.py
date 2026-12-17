@@ -100,13 +100,50 @@ def test_a_retomada_pela_tela(do_gestor, selecao):
 
 
 def test_o_pdf_da_previa_e_marcado(do_gestor, selecao):
-    resposta = do_gestor.get(
-        reverse("interface:inscricoes-previa-pdf", args=[selecao.id, "suspensao"]),
-        {"motivo": MOTIVO, "autoridade": AUTORIDADE},
-    )
+    endereco = reverse("interface:inscricoes-previa-pdf", args=[selecao.id, "suspensao"])
+    resposta = do_gestor.post(endereco, {"motivo": MOTIVO, "autoridade": AUTORIDADE})
 
     assert resposta.status_code == 200
     assert resposta["Content-Type"] == "application/pdf"
+    # O motivo não vai no endereço: o GET é recusado, e a página não monta link com ele.
+    assert do_gestor.get(endereco, {"motivo": MOTIVO}).status_code == 405
+    pagina = do_gestor.post(
+        reverse("interface:suspender-inscricoes", args=[selecao.id]),
+        {"acao": "previa", "motivo": MOTIVO, "autoridade": AUTORIDADE, "chave": "c-pdf"},
+    ).content.decode()
+    assert "motivo=" not in pagina
+    assert f'formaction="{endereco}"' in pagina
+
+
+def test_o_clique_duplo_em_publicar_volta_ao_ato_publicado(do_gestor, selecao):
+    """FR-9671: o segundo POST com a mesma chave não vira "já estão suspensas"."""
+    endereco = reverse("interface:suspender-inscricoes", args=[selecao.id])
+    chave = _campo(do_gestor.get(endereco).content.decode(), "chave")
+    dados = {"chave": chave, "motivo": MOTIVO, "autoridade": AUTORIDADE}
+    previa = do_gestor.post(endereco, {**dados, "acao": "previa"}).content.decode()
+    publicar = {**dados, "acao": "publicar", "assinatura": _campo(previa, "assinatura")}
+
+    primeira = do_gestor.post(endereco, publicar)
+    segunda = do_gestor.post(endereco, publicar)
+
+    assert primeira.status_code == segunda.status_code == 302
+    assert segunda["Location"] == primeira["Location"]
+    assert SuspensaoDasInscricoes.objects.count() == 1
+
+
+def test_outra_chave_com_as_inscricoes_ja_suspensas_mostra_o_impedimento(do_gestor, selecao):
+    suspender(selecao)
+    endereco = reverse("interface:suspender-inscricoes", args=[selecao.id])
+
+    resposta = do_gestor.post(
+        endereco,
+        {"chave": "c-outra", "motivo": MOTIVO, "autoridade": AUTORIDADE, "acao": "publicar"},
+    )
+
+    html = resposta.content.decode()
+    assert resposta.status_code == 409
+    assert html.count("já estão suspensas") == 1
+    assert SuspensaoDasInscricoes.objects.count() == 1
 
 
 @pytest.mark.parametrize("papeis", [["elaborador"], ["publicador"], ["homologador"]])
