@@ -74,6 +74,14 @@ class _Enderecos:
             return ""
         return self.request.build_absolute_uri(reverse("portal:resultado", args=[publicacao_id]))
 
+    def comunicado(self, numero):
+        """A página pública de um comunicado do Edital (192, FR-9469)."""
+        if self.vazios:
+            return ""
+        return self.request.build_absolute_uri(
+            reverse("portal:comunicado", args=[self.edital.id, numero])
+        )
+
     def prorrogacao(self, ato_id):
         """O documento público de uma prorrogação da validade (187, FR-8955)."""
         if self.vazios:

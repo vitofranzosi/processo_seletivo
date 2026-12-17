@@ -234,6 +234,10 @@ class Documento:
     #: O documento de uma prorrogação da validade (187, FR-8955): ato oficial próprio, que a
     #: camada executiva também aponta — a página da seleção o mostra, mas não pelo título.
     da_validade: bool = False
+    #: Um comunicado do Edital (192, FR-9469): documento publicado, sem efeito nenhum, listado com
+    #: a situação. `sem_efeito` diz o ato que o tornou sem efeito, quando há.
+    do_comunicado: bool = False
+    sem_efeito: str = ""
 
 
 @dataclass(frozen=True)
@@ -304,6 +308,11 @@ class Relatorio:
     @property
     def titulo(self):
         return f"Relatório do Edital {self.edital.number}/{self.edital.year}"
+
+    @property
+    def comunicados(self):
+        """Os comunicados entre os documentos, para a página (192, FR-9469)."""
+        return [documento for documento in self.documentos if documento.do_comunicado]
 
     @property
     def especie_por_extenso(self):
@@ -1074,6 +1083,7 @@ def montar(edital, *, agora, enderecos):
     documentos = _documentos(edital, fatos._perfis_publicados, enderecos)
     validade = _secao_da_validade(fatos.validade, enderecos)
     documentos.extend(_documentos_da_validade(fatos.validade, enderecos))
+    documentos.extend(_documentos_dos_comunicados(edital, agora, enderecos))
     publicados = _resultados_publicados(edital, agora)
     datas = _datas(
         edital,
@@ -1504,6 +1514,33 @@ def _documentos_da_validade(leitura, enderecos):
             da_validade=True,
         )
         for ato in leitura.prorrogacoes
+    ]
+
+
+def _documentos_dos_comunicados(edital, agora, enderecos):
+    """Os comunicados publicados até a referência, com a situação (192, FR-9469, T-022).
+
+    Pelo seletor público único: uma consulta, constante no número deles. O consolidado não muda
+    (D-009): um comunicado não muda número nenhum.
+    """
+    from processo_seletivo.comunicados.application import leitura as leitura_dos_comunicados
+
+    montar = getattr(enderecos, "comunicado", None)
+    return [
+        Documento(
+            titulo=f"Comunicado nº {comunicado.numero} — {comunicado.titulo}",
+            publicado_em=comunicado.publicado_em,
+            sha256=comunicado.documento_hash,
+            endereco=montar(comunicado.numero) if montar else "",
+            do_comunicado=True,
+            sem_efeito=(
+                f"Sem efeito pelo Comunicado nº {comunicado.situacao.numero}"
+                if comunicado.sem_efeito
+                else ""
+            ),
+        )
+        for comunicado in reversed(leitura_dos_comunicados.publicos_do_edital(edital.id))
+        if comunicado.publicado_em <= agora
     ]
 
 

@@ -393,3 +393,24 @@ O #620, mergeado em 16/12/2026 (`144240c3`), corrigiu a validação da regra de 
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou. O diagnóstico da homologação e a contagem de testes são da descrição do PR.
 - **Não verificado:** que retificar o término dos Eventos destrava o caso já decidido do 101/2026. É o caminho que o PR indica.
+
+# Atualização de 16/12/2026 da Visão do Sistema: os Comunicados do Edital (192), implementados
+
+A spec 192 foi implementada em 16/12/2026, na branch da implementação, sobre a `main` em `6d9fcb3b`. A seção deixa de ser *Previsto* e passa a *Implementado, desligado em produção*: a chave `COMUNICADOS_DO_EDITAL` vem ligada fora de produção e desligada nela, até as condições L-1 (suspensão real) e L-2 (a decisão G-2), registradas em `doc/liberacao-dos-comunicados-2026-12-16.md`.
+
+## O que mudou na documentação
+
+- **A seção *Comunicados do Edital (192)*** (`#comunicados-do-edital`): o selo; *O que está desenhado* virou *Como funciona*, com a porta no cartão *Documentos publicados*, o par aviso × comunicado com o canal, a página única com a prévia assinada, o *Tornar sem efeito* com o motivo primeiro, e a exceção G-1 dita como restrita; a evidência ganhou a interface, o código, os guardiões e o registro da liberação.
+- **O catálogo**: a linha do comunicado passou a *Implementado, desligado em produção*, com tela, regra e teste.
+- ***Onde o GPS está***: a 192 saiu da linha *Previsto* e ganhou linha própria.
+- O histórico das revisões e o rodapé de método.
+
+## Como foi conferido
+
+- As telas foram percorridas no banco de demonstração `ps_192_demo`, a 1280 e a 375 px, com três identidades; o relato está em `specs/192-comunicados-do-edital/auditoria-de-ui.md`.
+- A suíte inteira contra PostgreSQL, na branch: `make lint check test-pg`, 23 846 passando e 25 pulados, sem falha.
+
+## Limites registrados
+
+- **Não feito:** a Maturidade não foi recontada. A 192 acrescenta o app `comunicados`, uma migration, uma tabela append-only (a 87ª), um gatilho e dez rotas (oito da gestão e duas do portal).
+- **Nenhuma nota nas Novidades do GPS**: pela FR-9478, ela entra com a liberação em produção.

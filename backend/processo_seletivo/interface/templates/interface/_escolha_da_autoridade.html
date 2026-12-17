@@ -8,7 +8,8 @@ enviado é o identificador: ninguém o digita e a tela não o mostra.
 Sem nenhuma vigente, a frase toma o lugar da lista, e quem inclui este trecho desabilita o botão de
 confirmar. A recusa continua sendo do comando: a tela só a antecipa.
 
-Recebe: `escolha` (opcoes, unidade), `campo` (o nome do campo), `rotulo`, `ajuda`, `com_vazio`.
+Recebe: `escolha` (opcoes, unidade), `campo` (o nome do campo), `rotulo`, `ajuda`, `com_vazio` e,
+opcional, `escolhida` — o valor que vem marcado (192: a autoridade gravada no rascunho do comunicado).
 {% endcomment %}
 {% if escolha.opcoes %}
 <p class="campo largo">
@@ -17,7 +18,7 @@ Recebe: `escolha` (opcoes, unidade), `campo` (o nome do campo), `rotulo`, `ajuda
           aria-describedby="ajuda-{{ campo }}">
     {% if com_vazio %}<option value="">— escolha a autoridade —</option>{% endif %}
     {% for opcao in escolha.opcoes %}
-    <option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option>
+    <option value="{{ opcao.valor }}"{% if escolhida and opcao.valor == escolhida %} selected{% endif %}>{{ opcao.rotulo }}</option>
     {% endfor %}
   </select>
   <span class="ajuda" id="ajuda-{{ campo }}">{{ ajuda }}</span>

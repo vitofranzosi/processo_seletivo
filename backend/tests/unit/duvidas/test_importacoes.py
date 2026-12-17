@@ -61,3 +61,18 @@ def test_o_guardiao_enxerga_a_importacao_proibida():
         "processo_seletivo.publicacoes.domain.vocabulario_da_regra.X",
         "processo_seletivo.publicacoes.infrastructure.pdf",
     ]
+
+
+def test_o_assistente_nao_le_os_comunicados():
+    """Comunicado fora do corpus do assistente (192, FR-9474): nem respostas fixas, nem perguntas.
+
+    O guardião de leitores dos comunicados (`tests/test_dependencia_do_comunicado.py`) já o recusa;
+    este caso deixa a exclusão escrita onde quem mexe no assistente a lê.
+    """
+    achados = {
+        str(modulo.relative_to(PACOTE)): [
+            nome for nome in importados(modulo.read_text()) if "comunicados" in nome
+        ]
+        for modulo in sorted(PACOTE.rglob("*.py"))
+    }
+    assert {modulo: nomes for modulo, nomes in achados.items() if nomes} == {}

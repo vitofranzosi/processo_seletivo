@@ -1,0 +1,80 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos texto_do_comunicado %}
+{% block titulo %}Tornar sem efeito o Comunicado nº {{ comunicado.numero }} — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/comunicados.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> › <a href="{% url 'interface:comunicado' edital.id comunicado.numero %}">Comunicado nº {{ comunicado.numero }}</a> › <span aria-current="page">Tornar sem efeito</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**Tornar sem efeito começa pelo motivo** (192, UX-1207, `contracts/telas.md` §7), e cada caminho diz o
+que publica. Com substituto, o rascunho nasce com o texto do comunicado, e ele só fica sem efeito
+quando o novo for publicado (FR-9441). Sem substituto, a prévia do texto gerado e o bloco de publicar
+aparecem nesta mesma página, sem rascunho gravado: desistir não deixa nada para trás (FR-9442).
+{% endcomment %}
+<h1>Tornar sem efeito o Comunicado nº {{ comunicado.numero }} — {{ comunicado.titulo }}</h1>
+
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro.detail }}</p>{% endif %}
+{% if avisos %}
+<div class="avisos-do-comunicado erro" role="alert" tabindex="-1" id="avisos"{% if not erro %} autofocus{% endif %}>
+  <p><strong>O motivo precisa de ajuste antes de publicar:</strong></p>
+  <ul>{% for aviso in avisos %}<li><a href="#motivo">{{ aviso.mensagem }}</a></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'interface:comunicado-sem-efeito' edital.id comunicado.numero %}" id="form-do-comunicado" data-com-previa="{% if previa %}1{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <p class="campo largo">
+    <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span> <span class="limite">de 10 a 1.000 caracteres</span></label>
+    <textarea id="motivo" name="motivo" rows="3" required aria-required="true" aria-describedby="ajuda-motivo">{{ motivo }}</textarea>
+    <span class="ajuda" id="ajuda-motivo">O motivo sai no documento do comunicado que torna este sem efeito, e fica público.</span>
+  </p>
+
+  <fieldset class="caminhos-do-sem-efeito">
+    <legend>Como corrigir</legend>
+    {% if permissoes.elabora and permissoes.publica %}
+    <p class="opcao"><input type="radio" id="caminho-substituto" name="caminho" value="substituto"{% if caminho == "substituto" %} checked{% endif %}>
+      <label for="caminho-substituto">Publicar um comunicado novo no lugar <span class="nota">Abre um rascunho com o texto do nº {{ comunicado.numero }}, para você corrigir. O nº {{ comunicado.numero }} só fica sem efeito quando o novo for publicado.</span></label></p>
+    <p class="opcao"><input type="radio" id="caminho-so" name="caminho" value="so"{% if caminho == "so" %} checked{% endif %}>
+      <label for="caminho-so">Só tornar sem efeito <span class="nota">Publica um comunicado curto, gerado pelo GPS: “Fica sem efeito o Comunicado nº {{ comunicado.numero }}, «{{ comunicado.titulo }}», publicado em {{ comunicado.publicado_em|date:"d/m/Y" }}. Motivo: …”</span></label></p>
+    {% elif permissoes.elabora %}
+    <input type="hidden" name="caminho" value="substituto">
+    <p>Publicar um comunicado novo no lugar: abre um rascunho com o texto do nº {{ comunicado.numero }}, para você corrigir. O nº {{ comunicado.numero }} só fica sem efeito quando o novo for publicado, por quem tem a permissão de publicar.</p>
+    {% else %}
+    <input type="hidden" name="caminho" value="so">
+    <p>Só tornar sem efeito: publica um comunicado curto, gerado pelo GPS: “Fica sem efeito o Comunicado nº {{ comunicado.numero }}, «{{ comunicado.titulo }}», publicado em {{ comunicado.publicado_em|date:"d/m/Y" }}. Motivo: …”. Um comunicado novo no lugar é escrito por quem elabora comunicados.</p>
+    {% endif %}
+  </fieldset>
+
+  {% if permissoes.publica %}
+  {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade responsável" ajuda="Vale para o “Só tornar sem efeito”. O documento identifica a autoridade responsável; o GPS não assina documentos digitalmente." com_vazio=True escolhida=autoridade_escolhida %}
+  {% endif %}
+  <p class="acoes-do-comunicado"><button type="submit" name="acao" value="continuar" class="botao secundario" formnovalidate>Continuar</button> <a href="{% url 'interface:comunicado' edital.id comunicado.numero %}">Voltar ao comunicado</a></p>
+
+  {% if previa %}
+  <section aria-labelledby="previa-titulo" id="previa" class="previa-do-comunicado">
+    <h2 id="previa-titulo">Prévia</h2>
+    <p>Comunicado nº {{ previa.numero }} — Edital {{ edital.number }}/{{ edital.year }} · <a href="{% url 'interface:comunicado-sem-efeito-previa-pdf' edital.id comunicado.numero %}?{% if previa.autoridade_id %}autoridade={{ previa.autoridade_id }}&amp;{% endif %}motivo={{ motivo|urlencode }}">abrir a prévia em PDF</a></p>
+    <div class="folha-da-previa">
+      <p class="titulo-da-previa"><strong>{{ previa.titulo }}</strong></p>
+      {{ previa.blocos|blocos_do_comunicado }}
+      <p class="nota">{{ previa.conteudo.caraterInformativo }}</p>
+    </div>
+    <p class="nota">Na página pública, em “Edital e documentos”:</p>
+    <p class="item-da-lista">Comunicado nº {{ item_da_lista.numero }} — {{ item_da_lista.titulo }} <span class="quando">{{ item_da_lista.data|date:"d/m/Y" }}</span></p>
+  </section>
+  <section aria-labelledby="publicar-titulo" id="publicar" class="publicar-o-comunicado">
+    <h2 id="publicar-titulo">Publicar</h2>
+    {% if previa.impede %}<div class="aviso" role="status"><p>A publicação será recusada enquanto houver:</p><ul>{% if not previa.autoridade %}<li>Autoridade responsável sem escolha.</li>{% endif %}{% for problema in previa.problemas %}<li>{{ problema.mensagem }}</li>{% endfor %}</ul></div>{% endif %}
+    <section class="consequencias irreversivel" aria-labelledby="consequencias-titulo">
+      <h3 id="consequencias-titulo">O que acontece ao publicar</h3>
+      <p><strong>Este ato não pode ser desfeito.</strong> O Comunicado nº {{ previa.numero }} — {{ previa.titulo }} fica na página pública do Edital nº {{ edital.number }}/{{ edital.year }}, com a data de hoje ({{ previa.data|date:"d/m/Y" }}){% if previa.autoridade %} e a autoridade responsável, {{ previa.autoridade.nome|default:previa.autoridade.cargo }}{% if previa.autoridade.nome %}, {{ previa.autoridade.cargo }}{% endif %}{% endif %}. O Comunicado nº {{ comunicado.numero }} passa a aparecer como sem efeito, no mesmo lugar e com o mesmo endereço.</p>
+    </section>
+    <input type="hidden" name="assinatura" value="{{ previa.assinatura }}">
+    <p class="declaracao"><input type="checkbox" id="declaracao" name="declaracao" value="1" required aria-required="true">
+      <label for="declaracao">{{ declaracao }} <span class="obrigatorio" aria-hidden="true">*</span></label></p>
+    <p class="acoes-do-comunicado"><button type="submit" name="acao" value="publicar" class="botao" data-publicar{% if previa.impede %} disabled{% endif %}>Publicar o comunicado</button></p>
+    <p class="nota mudou-depois-da-previa" id="mudou-depois-da-previa" hidden>O motivo ou a autoridade mudaram depois da prévia: escolha “Continuar” de novo antes de publicar.</p>
+  </section>
+  {% endif %}
+</form>
+<script src="{% estatico 'interface/comunicados.js' %}" defer></script>
+{% endblock %}
