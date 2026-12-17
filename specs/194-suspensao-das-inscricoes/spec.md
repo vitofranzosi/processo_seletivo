@@ -8,8 +8,9 @@
 decisões `Q-SUS-` da auditoria e as questões `QE-` desta spec são do responsável pelo produto, que decidiu
 em 17/12 todas as que mudam requisito desta spec: `Q-SUS-1`, `Q-SUS-2`, `Q-SUS-3`, `Q-SUS-4`, `Q-SUS-6` e
 `QE-1` a `QE-5` (§ *Clarifications*). A `QE-6`, levantada no merge da `193`, segue pendente, com a
-recomendação aplicada provisoriamente (§ *Decisões pendentes*). A outra pendente no escopo, a `Q-SUS-10`, não muda requisito: decide
-se a L-1 se cumpre com esta spec, no registro da liberação (FR-9691). As de fora do escopo seguem
+recomendação aplicada provisoriamente (§ *Decisões pendentes*). A outra pendente no escopo, a `Q-SUS-10`, que não mudava requisito,
+foi decidida na liberação de 17/12: **a L-1 se cumpre com esta spec**, e a suspensão e os comunicados
+foram **liberados em produção** no mesmo dia (FR-9691, FR-9692). As de fora do escopo seguem
 registradas em § *Decisões pendentes*. **Planejada e com tarefas em 17/12** ([plan.md](plan.md),
 [tasks.md](tasks.md)); os três incrementos — **A** (US1, US2 e US6, T001 a T045), **B** (US3 e US5, T046 a
 T056) e **C** (US4, US7 e o acabamento, T057 a T068) — foram implementados em 17/12, com a
@@ -602,6 +603,9 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   decidida ou o risco aceito por escrito pelo responsável pelo produto, como a L-2 da `192` (`QE-4`,
   decidida em 17/12). Indisponíveis, nenhuma ação de suspender ou retomar aparece na gestão e as rotas
   recusam.
+  *Liberada em 17/12/2026*: o usuário estendeu à suspensão o aceite escrito do risco da G-2, e a chave
+  passou a vir disponível também em produção, junto da dos comunicados ([`doc/liberacao-dos-comunicados-2026-12-16.md`](../../doc/liberacao-dos-comunicados-2026-12-16.md)). Continua
+  podendo ficar indisponível num ambiente, sem mudança de código.
 - **FR-9693** — Tornar a funcionalidade indisponível NÃO DEVE desfazer o efeito de uma suspensão já
   publicada: o recebimento continua parado, as superfícies continuam dizendo "suspensas" e os documentos
   continuam publicados. Só as ações somem. Uma chave desligada que retomasse as inscrições seria uma
@@ -746,8 +750,9 @@ FR-9646 e na US3.
   inscrição num certame parado. Nesse caso as titulares de inscrição enviada também recebem aviso.
 - (b) Não: o cancelamento segue o recebimento, como hoje. A suspensão então avisa só os rascunhos.
 
-**Q-SUS-10 — A L-1 se cumpre só com a suspensão das inscrições?** — **pendente**; não muda requisito
-desta spec, e se decide no registro da liberação. Incide no recorte e na FR-9691.
+**Q-SUS-10 — A L-1 se cumpre só com a suspensão das inscrições?** — **decidida pelo usuário em
+17/12/2026, na liberação: (a), sim.** Não mudou requisito desta spec; o registro está em
+[`doc/liberacao-dos-comunicados-2026-12-16.md`](../../doc/liberacao-dos-comunicados-2026-12-16.md). Incide no recorte e na FR-9691.
 
 - (a) **Sim** — recomendação da auditoria. A interrupção definitiva continua pelo cancelamento, que ganha
   documento e aviso no incremento 2.
@@ -807,6 +812,8 @@ espera a G-2, como a `192`**, contra a recomendação. Incide na FR-9685, na FR-
 consequência que a alternativa (c) já apontava fica registrada: a L-1 da `192` só se cumpre em produção
 quando a G-2 for decidida (ou o risco aceito), de modo que L-1 e L-2 passam a esperar a mesma decisão.
 O motivo é texto livre num documento que não se apaga — exatamente a exposição que a G-2 da `192` trata.
+**Em 17/12/2026, na liberação, o usuário estendeu à suspensão o aceite escrito do risco da G-2**, e a
+condição da FR-9692 se cumpriu; a G-2 continua sem decisão.
 
 - (a) **Motivo livre, com a detecção de CPF da `192`, e a decisão da G-2 vale também para este documento**,
   sem bloquear esta funcionalidade — recomendação, porque bloquear a L-1 pela L-2 deixaria os dois
@@ -851,6 +858,7 @@ Com as inscrições suspensas, quem já enviou a inscrição continua podendo ma
   backlog, fora da frente B.
 - **A Retificação imediata sobre outra de vigência futura** (`SUS-11`): achado próprio, de governança.
 - **Suspensão agendada** para instante futuro (FR-9601).
-- **Ligar os Comunicados em produção** e registrar a L-1 como cumprida (FR-9691).
+- **Ligar os Comunicados em produção** e registrar a L-1 como cumprida (FR-9691). Feito depois da
+  implementação, na liberação de 17/12/2026, por decisão do usuário.
 - **"Sua situação" do Edital cancelado**: resolvida no #616, mergeado em 16/12; esta spec só acrescenta
   a frase da suspensão (FR-9655).

@@ -14,6 +14,52 @@
 
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
+# As duas notas abaixo entram com a liberação em produção de 17/12 (FR-9478 da 192, T-021 da 194), e
+# não com o código: a data é a da liberação, e não a do #622, que entrou na main em 16/12.
+
+[[nota]]
+id = "suspensao-das-inscricoes"
+data = 2026-12-17
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Suspenda as inscrições de verdade, e retome quando decidir"
+resumo = """
+Agora você suspende as inscrições de um Edital e o GPS para de recebê-las na hora, publica o documento
+e avisa os candidatos. Ao retomar, o prazo publicado volta a valer e ninguém perde o que já tinha
+preenchido.
+"""
+exemplo = """
+Na segunda, o ambiente virtual sai do ar e ninguém consegue anexar os documentos do Edital 41/2026.
+Você suspende as inscrições com o motivo, e a página da seleção passa a dizer "suspensas". Na quarta,
+resolvido o problema, você retoma, e cada candidato volta à inscrição de onde parou.
+"""
+documentacao = "suspensao-das-inscricoes"
+requer_configuracao = "SUSPENSAO_DAS_INSCRICOES"
+para_capacidade = "inscricoes:suspender"
+prs = [629]
+specs = ["194"]
+
+[[nota]]
+id = "comunicados-do-edital"
+data = 2026-12-17
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Publique os comunicados do Edital sem sair do GPS"
+resumo = """
+Aula inaugural, início das aulas, acesso ao ambiente virtual: você escreve o comunicado, confere a
+prévia e publica em minutos, no documento do GPS e na página da seleção. Ele só informa, e não muda
+prazo, vaga nem resultado.
+"""
+exemplo = """
+No Edital 38/2026, você clica em Novo comunicado, escreve a data e o link da aula inaugural e confere a
+prévia. Publicado, o Comunicado nº 1 aparece na lista de documentos da seleção, e os candidatos o leem
+no celular.
+"""
+documentacao = "comunicados-do-edital"
+requer_configuracao = "COMUNICADOS_DO_EDITAL"
+prs = [622]
+specs = ["192"]
+
 [[nota]]
 id = "cpf-coincidente-em-todo-edital"
 data = 2026-12-17

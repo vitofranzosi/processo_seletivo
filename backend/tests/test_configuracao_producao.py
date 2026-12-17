@@ -144,22 +144,19 @@ def test_os_cenarios_de_treinamento_vem_desligados_por_padrao():
     assert _carregar().CENARIOS_DE_TREINAMENTO is False
 
 
-def test_os_comunicados_do_edital_vem_desligados_em_producao():
-    """A chave dos comunicados (192, FR-9481, D-008): ligada fora de produção, e desligada nela.
+def test_os_comunicados_e_a_suspensao_vem_ligados_em_producao():
+    """As chaves da 192 (FR-9481) e da 194 (FR-9692), ligadas em produção desde 17/12.
 
-    O padrão invertido é a condição de liberação feita verificável: até o registro de L-1 e L-2
-    em `doc/`, produção sobe sem a funcionalidade, e ligá-la é ato explícito de quem implanta.
+    Até ali o padrão de produção era o inverso, e era a condição de liberação feita verificável. O
+    registro de L-1 e L-2 em `doc/liberacao-dos-comunicados-2026-12-16.md` virou o padrão; desligar
+    continua sendo ato explícito de quem implanta.
     """
-    assert _carregar().COMUNICADOS_DO_EDITAL is False
-    assert importlib.import_module("config.settings.base").COMUNICADOS_DO_EDITAL is True
-    assert _carregar(COMUNICADOS_DO_EDITAL="true").COMUNICADOS_DO_EDITAL is True
-
-
-def test_a_suspensao_das_inscricoes_vem_desligada_em_producao():
-    """A chave da suspensão (194, FR-9692): ligada fora de produção, e desligada nela até a G-2."""
-    assert _carregar().SUSPENSAO_DAS_INSCRICOES is False
-    assert importlib.import_module("config.settings.base").SUSPENSAO_DAS_INSCRICOES is True
-    assert _carregar(SUSPENSAO_DAS_INSCRICOES="true").SUSPENSAO_DAS_INSCRICOES is True
+    configuracao = _carregar()
+    assert configuracao.COMUNICADOS_DO_EDITAL is True
+    assert configuracao.SUSPENSAO_DAS_INSCRICOES is True
+    desligada = _carregar(COMUNICADOS_DO_EDITAL="false", SUSPENSAO_DAS_INSCRICOES="false")
+    assert desligada.COMUNICADOS_DO_EDITAL is False
+    assert desligada.SUSPENSAO_DAS_INSCRICOES is False
 
 
 @pytest.mark.parametrize(

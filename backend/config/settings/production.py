@@ -522,13 +522,11 @@ _exigir(
 if os.getenv("DJANGO_TRUST_PROXY_SSL_HEADER", "false").lower() == "true":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-# Os comunicados do Edital (192, FR-9480, FR-9481, D-008): **desligados em produção por padrão**,
-# ao contrário dos demais ambientes. A liberação espera as condições L-1 (procedimento seguro de
-# suspensão real) e L-2 (a G-2 decidida, ou o risco aceito por escrito), registradas em `doc/`. É
-# variável, e não recusa de subir: ligá-la é ato de quem implanta, depois do registro.
-COMUNICADOS_DO_EDITAL = _booleano("COMUNICADOS_DO_EDITAL", "false")
-
-# A suspensão e a retomada das inscrições (194, FR-9692): **desligadas em produção por padrão**, até
-# a G-2 da `192` decidida ou o risco aceito por escrito (`QE-4` da 194). Com isso, a L-1 dos
-# comunicados só se cumpre em produção junto da L-2.
-SUSPENSAO_DAS_INSCRICOES = _booleano("SUSPENSAO_DAS_INSCRICOES", "false")
+# Os comunicados do Edital (192, FR-9480, FR-9481) e a suspensão e a retomada das inscrições (194,
+# FR-9692): **ligados em produção desde 17/12/2026**, por decisão do usuário registrada em
+# `doc/liberacao-dos-comunicados-2026-12-16.md`. Até ali o padrão daqui era `false`, à espera da L-1
+# (a suspensão real, que a 194 trouxe) e da L-2 (o risco da G-2, aceito por escrito, e estendido ao
+# motivo da suspensão). A variável continua: desligar é ato de quem implanta, e desligada a
+# suspensão some só da gestão — a já publicada continua parando o recebimento (FR-9693).
+COMUNICADOS_DO_EDITAL = _booleano("COMUNICADOS_DO_EDITAL", "true")
+SUSPENSAO_DAS_INSCRICOES = _booleano("SUSPENSAO_DAS_INSCRICOES", "true")
