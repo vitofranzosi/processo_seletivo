@@ -321,6 +321,38 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "true").lower() == "true"
 # envios de uma vez: código, comprovante, convocação e aviso (066, `R-006`, `FR-1270`).
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "20"))
 
+# O correio da homologação (`processo_seletivo.shared.correio_de_homologacao`): toda mensagem vai ao
+# coletor, e a de destinatário permitido também ao SMTP real dos `EMAIL_*`, pelo mesmo caminho da
+# produção. A lista aceita endereços inteiros e domínios começados por `@`, separados por vírgula;
+# vazia, nada sai do coletor. **Sem efeito com outro backend**, e recusado em produção (195,
+# FR-9730 e FR-9731).
+CORREIO_DE_HOMOLOGACAO = "processo_seletivo.shared.correio_de_homologacao.EmailBackend"
+CORREIO_COLETOR_HOST = os.getenv("CORREIO_COLETOR_HOST", "").strip()
+# Vazia vale o padrão: a variável só importa ao correio de homologação, e uma linha copiada sem
+# valor não pode derrubar a carga de um ambiente que nem o usa.
+try:
+    CORREIO_COLETOR_PORTA = int(os.getenv("CORREIO_COLETOR_PORTA", "").strip() or "1025")
+except ValueError as erro:
+    raise ImproperlyConfigured("CORREIO_COLETOR_PORTA: deve ser um número válido.") from erro
+CORREIO_REAL_PERMITIDOS = tuple(
+    item.strip().lower()
+    for item in os.getenv("CORREIO_REAL_PERMITIDOS", "").split(",")
+    if item.strip()
+)
+# **Na subida, e não no primeiro envio.** O backend também confere, mas lá a recusa só aparece
+# quando alguém pede um código — e derruba todo envio, inclusive o que iria só ao coletor.
+if EMAIL_BACKEND == CORREIO_DE_HOMOLOGACAO:
+    if not CORREIO_COLETOR_HOST:
+        raise ImproperlyConfigured(
+            "CORREIO_COLETOR_HOST: o correio de homologação precisa do coletor (o Mailpit do "
+            "compose atende em 'correio')."
+        )
+    if CORREIO_REAL_PERMITIDOS and not EMAIL_HOST.strip():
+        raise ImproperlyConfigured(
+            "EMAIL_HOST: há destinatários em CORREIO_REAL_PERMITIDOS, e nenhum servidor real para "
+            "entregar a eles; declare o SMTP institucional ou esvazie a lista."
+        )
+
 # Os avisos complementares aos candidatos (066). **Ligados por padrão desde 15/11/2026**, por
 # decisão do usuário: desligados, a agenda da Etapa (167) era publicada e ninguém era avisado do
 # horário, e o candidato perdia a Etapa por não ter visto a publicação. Até então ficavam
