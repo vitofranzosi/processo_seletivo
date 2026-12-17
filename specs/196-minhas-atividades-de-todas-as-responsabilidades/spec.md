@@ -8,8 +8,10 @@
 plano de evolução da auditoria de experiência operacional, o primeiro incremento da onda "Minhas
 atividades". As cinco decisões que mudavam esta spec (`Q-MA-1` a `Q-MA-5`) foram tomadas pelo usuário
 no mesmo dia, todas na alternativa recomendada (ver *Clarifications*); as três restantes (`Q-MA-6` a
-`Q-MA-8`) são de outros incrementos e ficam registradas. Antes do plano, falta a validação do
-wireframe W1 revisto com pessoas (SC-3609).
+`Q-MA-8`) são de outros incrementos e ficam registradas. Em 17/12 o usuário aprovou o conceito do
+W1 e pediu uma iteração de UI/UX antes de consolidar a interface: ela está em
+[`wireframes.html`](wireframes.html), e as cinco decisões que ela pede são as `Q-MA-9` a `Q-MA-13`,
+abertas. Depois delas, antes do plano, vem a validação do W1 revisto com pessoas (SC-3609).
 
 **Input**: a auditoria de experiência operacional de 17/12/2026
 (`doc/auditoria-experiencia-operacional-2026-12-17.md`, seções 4 e 11) e o seu plano de evolução
@@ -35,7 +37,7 @@ consolidar decisão de interface que dependa de hipótese de comportamento.
 > e #636, só de documentação) e nas worktrees desta máquina, era o requisito nove mil setecentos e
 > quarenta e um, o critério três mil quinhentos e quatro e a diretriz mil quatrocentos e cinco, da
 > `195` e da `194`. Nenhuma worktree tinha pasta acima da `195`. A faixa começa na centena redonda
-> acima do teto. As decisões começam em `D-001`; as perguntas ao usuário são `Q-MA-1` a `Q-MA-8`.
+> acima do teto. As decisões começam em `D-001`; as perguntas ao usuário são `Q-MA-1` a `Q-MA-13`.
 >
 > **Como esta spec cita outras.** Um requisito de outra feature é citado pelo identificador e pela
 > feature ("a FR-6907 da `161`"). Uma decisão de outra feature é citada pelo número por extenso e pela
@@ -176,6 +178,34 @@ plano e não mudam esta spec: ficam registradas, abertas, para não se perderem.
   `018`), e não interface. Esta spec só põe "Instruir o recurso" na lista de quem instrui (FR-9819).
 - **Q-MA-8 — A U1 vai com ou sem spec** (seção 6, item 5)? Não é desta spec; a U1 corre em sessão
   própria, em paralelo, e não toca os mesmos arquivos de especificação.
+
+### Perguntas da segunda iteração do W1 (abertas em 17/12/2026)
+
+O usuário aprovou o conceito do W1 e pediu, antes de consolidar a interface, uma iteração de UI/UX
+que fizesse da página uma central de trabalho, e não uma listagem: hierarquia entre ação, contexto,
+responsabilidade, prazo e situação; linhas menos densas; atividades vencidas onde houver prazo
+efetivamente estabelecido; filtros por Edital, papel e situação; comportamento com 3, 15, 32 e 50
+atividades; e "Aguardando outros responsáveis" no lugar de "Com outra pessoa". A iteração está em
+[`wireframes.html`](wireframes.html). Cinco pontos dela revisitam o que está escrito; os requisitos
+**não** mudam antes da resposta.
+
+- **Q-MA-9 — "Vencida"** (G-1 do wireframe): a linha diz "Vencida" só quando o Edital publicado
+  vincula **por estrutura** uma data àquele ato — o Evento do Cronograma ligado à Etapa e, na Etapa
+  com publicação própria, as datas do preliminar e do definitivo —, com a origem; nunca data
+  calculada nem lida do texto de um Evento. Revê a decisão 007 da `160` e a FR-9837 só nesses atos.
+  Conferido no código: o tipo do Evento é texto livre; recurso, ordem, corte e convocação não têm
+  data por ato.
+- **Q-MA-10 — A espera da própria pessoa** (G-2): "Aguardando prazo" inclui as atividades da pessoa
+  que ainda não podem ser feitas (o definitivo à espera do fim do prazo recursal, para o Publicador),
+  além das esperas de quem conduz. Revê a D-010.
+- **Q-MA-11 — O resumo no alto** (G-3): quatro números numa barra só, que é também o filtro de
+  situação, com os grupos visíveis quando nenhum filtro está ativo. Revê a UX-711 da `160` e a
+  UX-1500.
+- **Q-MA-12 — Filtro por papel e agrupar por Edital** (G-4): o filtro por papel só a quem tem mais de
+  uma base; agrupar por Edital como opção a partir de ~30 atividades; grupo longo mostra 8 linhas e
+  "mais N". Revê a FR-6886 e a decisão 011 da `160`; os limiares saem da validação (SC-3609).
+- **Q-MA-13 — O nome do grupo da MA-2** (G-5): "Aguardando outros responsáveis", só a quem conduz o
+  Edital, sem botão de ação. Revê o nome que a D-005 reserva.
 
 ### Session 2026-12-17 (perguntas `Q-MA-1` a `Q-MA-5`, respondidas pelo usuário)
 
@@ -655,8 +685,9 @@ spec fixa de onde vem cada termo e o que não pode crescer.
   começando na primeira tela, também com três bases por linha.
 - **UX-1504**: A decisão condicional (FR-9825) MUST ter menos destaque que a pendência — sem o botão
   primário — e MUST dizer, em texto, que é "se for preciso".
-- **UX-1505**: O wireframe W1 da auditoria, revisto com os três grupos e a marca de base, MUST ser a
-  referência da validação com pessoas (SC-3609), e a forma final dos grupos MUST sair dela.
+- **UX-1505**: O W1 revisto ([`wireframes.html`](wireframes.html), segunda iteração, depois das
+  respostas às `Q-MA-9` a `Q-MA-13`) MUST ser a referência da validação com pessoas (SC-3609), e a
+  forma final dos grupos, da linha e dos filtros MUST sair dela.
 
 ### Key Entities
 
