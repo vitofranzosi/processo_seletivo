@@ -31,12 +31,12 @@ nenhuma superfície dizendo "abertas" com o recebimento parado — sai da régua
 
 **Três incrementos, cada um demonstrável:**
 
-- **A — parar e voltar** (US1 e US2 no essencial, US6): modelos, migration, régua e todos os chamadores,
-  comando, prévia, documento, as duas telas da gestão, o cartão "Interromper o Edital", a capacidade, a
+- **A — parar e voltar** (US1, US2, US6): modelos, migration, régua e todos os chamadores, comando,
+  prévia, documento, avisos, as duas telas da gestão, o cartão "Interromper o Edital", a capacidade, a
   chave, a frase do cabeçalho público e "Edital e documentos", o conjunto, o encerramento e o
-  cancelamento da titular. Demonstra: suspender, o envio recusado, retomar, o envio aceito.
-- **B — dizer a verdade em toda parte** (US3, US5, e os avisos da US1): as demais superfícies públicas e de
-  gestão, o Assistente, o rascunho e o Requerimento nos três casos, os avisos e o guardião de vocabulário.
+  cancelamento da titular. Demonstra: suspender, o envio recusado, o aviso, retomar, o envio aceito.
+- **B — dizer a verdade em toda parte** (US3, US5): as demais superfícies públicas e de gestão, o
+  Assistente, o rascunho e o Requerimento nos três casos e o guardião de vocabulário.
 - **C — os casos longos e a ponta da `192`** (US4, US7): a retomada com a Retificação citada e o término
   passado, a suspensão antes da abertura, a orientação do comunicado (e os três testes da `192`), o lote
   PDF/A, o caso de navegador e a auditoria de UI.

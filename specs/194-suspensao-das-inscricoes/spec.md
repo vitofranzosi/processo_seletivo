@@ -9,8 +9,8 @@ decisões `Q-SUS-` da auditoria e as questões `QE-` desta spec são do respons�
 em 17/12 todas as que mudam requisito desta spec: `Q-SUS-1`, `Q-SUS-2`, `Q-SUS-3`, `Q-SUS-4`, `Q-SUS-6` e
 `QE-1` a `QE-5` (§ *Clarifications*). A única pendente no escopo, a `Q-SUS-10`, não muda requisito: decide
 se a L-1 se cumpre com esta spec, no registro da liberação (FR-9691). As de fora do escopo seguem
-registradas em § *Decisões pendentes*. **Planejada em 17/12** ([plan.md](plan.md)); o próximo passo é o
-`/speckit-tasks`.
+registradas em § *Decisões pendentes*. **Planejada e com tarefas em 17/12** ([plan.md](plan.md),
+[tasks.md](tasks.md)); o próximo passo é a implementação.
 
 **Input**:
 
