@@ -43,6 +43,7 @@ from processo_seletivo.editais.domain.fase_do_evento import (
     instantes_do_evento,
 )
 from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
+from processo_seletivo.inscricoes.domain.periodo import SUSPENSO, periodo_de_inscricoes
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application.selectors import (
     retificacoes_a_vigorar,
@@ -219,9 +220,14 @@ class Periodo:
     intervalo: str
     especie: str
     fase: str
+    # O período de inscrições suspenso (194, FR-9657): a fase continua "em curso" para a ordem e as
+    # contagens, que é o que ele é — não acabou —, e o rótulo diz desde quando está suspenso.
+    suspenso_desde: datetime | None = None
 
     @property
     def rotulo_da_fase(self):
+        if self.suspenso_desde is not None:
+            return f"inscrições suspensas desde {timezone.localtime(self.suspenso_desde):%d/%m/%Y}"
         return ROTULO_DA_FASE_DO_PERIODO[self.fase]
 
     def toca(self, janela):
@@ -543,9 +549,17 @@ def periodos_do_conteudo(edital, conteudo, agora, *, suspensao):
                 intervalo=_intervalo(inicio, fim),
                 especie=especie_do_evento(evento, ligados),
                 fase=FASE_DA_REGUA[fase],
+                suspenso_desde=_suspenso_desde(evento, conteudo, agora, suspensao),
             )
         )
     return periodos
+
+
+def _suspenso_desde(evento, conteudo, agora, suspensao):
+    if suspensao is None or evento.get("isRegistrationPeriod") is not True:
+        return None
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
+    return periodo.suspensa_desde if periodo.estado == SUSPENSO else None
 
 
 def marco_da_validade(edital, leitura, agora, *, abre_validade=False):

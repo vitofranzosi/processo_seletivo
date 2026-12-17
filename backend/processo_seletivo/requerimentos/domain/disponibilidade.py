@@ -63,6 +63,10 @@ class Disponibilidade:
     # rascunho da inscrição, injetada como o prazo. O sucessor não a recebe: quem o autoriza é a
     # convocação (FR-9126). Como o prazo, fecha a escrita e não a leitura.
     inscricao_encerrada: bool = False
+    # **Por que a inscrição fechou** (194, FR-9632): `(motivo, quando)`, de
+    # `inscricoes.application.suspensao.fechamento_do_rascunho`, para a frase dizer "suspensas" ou
+    # "cancelado", e não sempre "terminaram". Só acompanha `inscricao_encerrada`.
+    fechamento: tuple | None = None
 
     @property
     def enviado(self) -> bool:
@@ -121,6 +125,7 @@ def apurar(
     prazo_decorrido=False,
     estado_final_do_processo="",
     inscricao_encerrada=False,
+    fechamento=None,
 ) -> Disponibilidade:
     """A política inteira: **se é exigível, se está disponível e se já foi enviado**.
 
@@ -167,6 +172,7 @@ def apurar(
             prazo_decorrido=bool(prazo_decorrido and chamada_em_aberto is not None),
             estado_final_do_processo=estado_final_do_processo or "",
             inscricao_encerrada=bool(inscricao_encerrada and not sucessor),
+            fechamento=fechamento if inscricao_encerrada and not sucessor else None,
         )
     return Disponibilidade(
         exigido=True,

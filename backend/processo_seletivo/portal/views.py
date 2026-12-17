@@ -1794,6 +1794,17 @@ def _prazo_do_cartao(*, enviada, fechada, periodo, agora, convocacao, passo, ide
     return fim if fim is not None and fim > agora else None
 
 
+def _fechamento_para_a_tela(registro, conteudo, agora):
+    """O rascunho fechado e o motivo dele, para a frase verdadeira (194, FR-9631, FR-9632)."""
+    from processo_seletivo.inscricoes.application.suspensao import fechamento_do_rascunho
+
+    fechada = _rascunho_fechado(registro, conteudo, agora)
+    return {
+        "fechada": fechada,
+        "fechamento": fechamento_do_rascunho(registro.edital, fechada) if fechada else None,
+    }
+
+
 def _rascunho_fechado(registro, conteudo, agora, *, periodo=None):
     """O período, quando o rascunho já não pode ser enviado; `None` enquanto pode (009, FR-032).
 
@@ -2271,7 +2282,7 @@ def inscricao(request, inscricao_id):
         {
             "inscricao": registro,
             "selecao": _selecao(versao, agora),
-            "fechada": _rascunho_fechado(registro, conteudo, agora),
+            **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(perfil),
             "telefone_no_campo": telefone_no_campo,
             "cpf_do_candidato": formatar_cpf(registro.cpf),
@@ -2366,7 +2377,13 @@ def _oferta_de_cancelamento(registro, versao=None):
         registro, agora=timezone.now(), conteudo=versao.content if versao else None
     )
     if admitida.admitido:
-        return {"pode": True, "fim": admitida.fim}
+        # Suspensas as inscrições, a titular ainda cancela (194, `Q-SUS-6`); a tela diz por quê.
+        suspensao = suspensao_aberta(registro.edital_id)
+        return {
+            "pode": True,
+            "fim": admitida.fim,
+            "suspensa_desde": suspensao.desde if suspensao is not None else None,
+        }
     if admitida.motivo == cancelamento.FORA_DO_PRAZO:
         return {"pode": False, "fim": admitida.fim}
     return None
@@ -2422,10 +2439,11 @@ def acompanhamento(request, inscricao_id):
         if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
         else None
     )
+    suspensao = suspensao_aberta(registro.edital_id)
     cronograma = leitura.cronograma(
         versao.content,
         agora,
-        suspensao=suspensao_aberta(registro.edital_id),
+        suspensao=suspensao,
         desfecho=desfecho_do_edital,
     )
     # **As obrigações da convocação, e só com convocação** (118, FR-3734): sem ela nada aqui
@@ -2503,6 +2521,8 @@ def acompanhamento(request, inscricao_id):
                 # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
                 # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
                 desfecho_do_edital=desfecho_do_edital,
+                # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
+                suspensao_das_inscricoes=suspensao,
             ),
             # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
             # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
@@ -3837,7 +3857,7 @@ def revisao(request, inscricao_id):
             "enviadas": enviadas,
             "teto_atingido": teto is not None and teto_atingido(conteudo, enviadas=enviadas),
             "selecao": _selecao(versao, agora),
-            "fechada": _rascunho_fechado(registro, conteudo, agora),
+            **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
             "identidade": identidade,

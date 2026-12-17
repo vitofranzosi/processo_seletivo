@@ -73,3 +73,38 @@ def recusa_do_recebimento(suspensao: Suspensao | None) -> DomainError:
         f"As inscrições desta seleção estão suspensas desde {desde:%d/%m/%Y}.",
         409,
     )
+
+
+# Os motivos por que um rascunho não pode mais ser enviado (194, FR-9631, FR-9632). Antes da 194 a
+# mesma frase — "não foi enviada e não pode mais ser" — valia para o Edital cancelado e para o
+# período que uma Retificação pode reabrir; com a suspensão, valeria também para o que a retomada
+# devolve. Cada um ganha a sua, e a tela e o Requerimento leem daqui.
+SUSPENSAS = "suspensas"
+EDITAL_CANCELADO = "edital_cancelado"
+PERIODO_CANCELADO = "periodo_cancelado"
+ENCERRADAS = "encerradas"
+SEM_PERIODO = "sem_periodo"
+
+
+def fechamento_do_rascunho(edital, periodo):
+    """`(motivo, quando)` do rascunho que não pode ser enviado agora, ou `None` se pode.
+
+    `quando` é a data que a frase diz: desde quando está suspensa, quando o Edital foi cancelado,
+    quando o período terminou. O período vem de quem chama, já lido com a suspensão (FR-9622).
+    """
+    from processo_seletivo.inscricoes.domain.periodo import SUSPENSO, edital_recebe_inscricoes
+
+    if edital_recebe_inscricoes(edital.status) and periodo.aberto:
+        return None
+    if edital.status == "CANCELADO":
+        from processo_seletivo.processos.application.selectors import desfechos
+
+        desfecho = desfechos([edital]).get(edital.id)
+        return EDITAL_CANCELADO, desfecho.em if desfecho is not None else None
+    if periodo.estado == SUSPENSO:
+        return SUSPENSAS, periodo.suspensa_desde
+    if periodo.cancelado:
+        return PERIODO_CANCELADO, None
+    if periodo.designado and periodo.fim is not None:
+        return ENCERRADAS, periodo.fim
+    return SEM_PERIODO, None

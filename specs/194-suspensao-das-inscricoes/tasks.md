@@ -277,15 +277,15 @@ recusa; cancelar passa.
 **Goal**: os passos 7 e 8 do cenário 1. **Independent Test**: com rascunho e inscrição enviada, suspender
 e abrir as duas pela área do candidato.
 
-- [ ] T046 [US3] Rascunho fechado nos três casos em
+- [X] T046 [US3] Rascunho fechado nos três casos em
   `processo_seletivo/portal/templates/portal/_rascunho_fechado.html:8-19` e `portal/views.py:1760`
   (`_rascunho_fechado`), conforme `contracts/telas.md` §5: suspensas, Edital cancelado, período encerrado;
   o rascunho em leitura, sem gravar, anexar nem enviar. Referências: FR-9630, FR-9631, FR-9632, UX-1404.
-- [ ] T047 [US3] Requerimento em `processo_seletivo/requerimentos/application/selectors.py:104-108`, com a
+- [X] T047 [US3] Requerimento em `processo_seletivo/requerimentos/application/selectors.py:104-108`, com a
   mesma distinção. Referências: FR-9632, UX-1404.
-- [ ] T048 [US3] Inscrição enviada durante a suspensão: a frase em `portal/situacao.py:270, 335-353` e a ação
+- [X] T048 [US3] Inscrição enviada durante a suspensão: a frase em `portal/situacao.py:270, 335-353` e a ação
   de cancelar oferecida pela `admite_cancelamento`. Referências: FR-9633, FR-9634, FR-9655.
-- [ ] T049 [P] [US3] Testes em `tests/portal/test_suspensao_candidato.py`: as três frases do rascunho e do
+- [X] T049 [P] [US3] Testes em `tests/portal/test_suspensao_candidato.py`: as três frases do rascunho e do
   Requerimento, sem "não pode mais ser" fora do terceiro caso; gravar, anexar e enviar recusados; o
   cancelamento da titular aceito durante a suspensão e recusado depois do término (as recusas da `190`
   intactas); a inscrição enviada continua `SUBMETIDA`. Referências: FR-9630 a FR-9634, FR-9655.
@@ -295,25 +295,28 @@ e abrir as duas pela área do candidato.
 **Goal**: o cenário 1, passo 6, e o percurso da SC-3403. **Independent Test**: suspender e percorrer cada
 superfície da FR-9650 à FR-9659.
 
-- [ ] T050 [US5] Cronograma em `processo_seletivo/portal/leitura.py:37-101` e
+- [X] T050 [US5] Cronograma em `processo_seletivo/portal/leitura.py:37-101` e
   `portal/templates/portal/_cronograma.html`: o terceiro ramo, com o período "Suspenso desde …" e os
   Eventos posteriores "a confirmar"; os ramos do cancelado e do encerrado intactos. Referência: FR-9651.
-- [ ] T051 [P] [US5] Kit em `processo_seletivo/portal/ficha.py:298-330`: `SEM_MATERIAL` com a frase da
+- [X] T051 [P] [US5] Kit em `processo_seletivo/portal/ficha.py:298-330`: `SEM_MATERIAL` com a frase da
   suspensão, e a volta na retomada. Referência: FR-9652.
-- [ ] T052 [P] [US5] Assistente em `processo_seletivo/duvidas/domain/{respostas,explicacao,estruturas}.py`:
+- [X] T052 [P] [US5] Assistente em `processo_seletivo/duvidas/domain/{respostas,explicacao,estruturas}.py`:
   `SituacaoDeCalendario` com `suspenso` e a referência ao documento, nas respostas fixas (P-01, P-02) e no
   contexto da pergunta livre. Referência: FR-9653.
-- [ ] T053 [P] [US5] Gestão: `interface/centro.py:560`, `andamento.py:3553-3565`, `visao_geral.py:124,440`
+- [X] T053 [P] [US5] Gestão: `interface/centro.py:560`, `andamento.py:3553-3565`, `visao_geral.py:124,440`
   (`SituacaoDoPeriodo`), `supervisao.py:366`, `relatorio_do_edital.py`, a Agenda pela `fase_do_evento`, e os
   templates `_linha_do_edital*.html`, `visao_geral.html:48-50` e `_consulta.html:66-69` (filtro).
   Referência: FR-9657.
-- [ ] T054 [P] [US5] Área do candidato e vitrine: `portal/views.py` (cartão da inscrição),
+  *Feito também o que a T053 não nomeava: a P-02 e o resumo da situação do Assistente tiravam o
+  período suspenso de "Em andamento", e a Agenda o rotula "inscrições suspensas desde". O relatório
+  do Edital trata o número de inscrições como parcial também com elas suspensas.*
+- [X] T054 [P] [US5] Área do candidato e vitrine: `portal/views.py` (cartão da inscrição),
   `portal/templates/portal/inscricoes.html:75` e `identificacao.html:37`. Referências: FR-9650, FR-9655.
-- [ ] T055 [US5] Guardião de vocabulário em `tests/test_vocabulario_da_suspensao.py`, com lista literal
+- [X] T055 [US5] Guardião de vocabulário em `tests/test_vocabulario_da_suspensao.py`, com lista literal
   das superfícies e o teste de alcance (molde de `tests/test_vocabulario_do_aviso.py:19-27, 53`): com
   Edital suspenso, nenhuma contém "abertas", "encerradas" (fora da frase da `QE-2`), "Faltam",
   "prorrogado" ou "não pode mais ser". Referências: FR-9643, SC-3403, T-017.
-- [ ] T056 [P] [US5] Testes das superfícies em `tests/portal/test_suspensao_publica.py` e
+- [X] T056 [P] [US5] Testes das superfícies em `tests/portal/test_suspensao_publica.py` e
   `tests/interface/test_suspensao_gestao.py`: cada superfície diz "suspensas" com a mesma data; depois da
   retomada, todas voltam ao que diriam sem a suspensão. Referências: FR-9650 a FR-9659, SC-3403.
 

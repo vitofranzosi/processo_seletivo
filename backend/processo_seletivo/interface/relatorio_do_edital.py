@@ -49,7 +49,7 @@ from processo_seletivo.divulgacao.models import (
 from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
-from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
+from processo_seletivo.inscricoes.domain.periodo import ABERTO, SUSPENSO, periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import relatorio_trilha, supervisao, visao_geral
 from processo_seletivo.interface.visao_geral import (
@@ -292,6 +292,7 @@ class Relatorio:
     termino_original: datetime | None
     no_periodo_acrescentado: int
     periodo_aberto: bool
+    periodo_suspenso: bool
     retificacoes: list
     recursos: Recursos
     datas: list
@@ -538,7 +539,9 @@ class FatosDoEdital:
     vagas: int
     inscricoes: int
     rascunhos: int
+    # "Aberto" aqui é "o número ainda pode mudar": o período aberto e, desde a 194, o suspenso.
     periodo_aberto: bool
+    periodo_suspenso: bool
     prorrogado: bool
     envios: tuple
     marcos_declarados: int
@@ -577,6 +580,11 @@ class FatosDoEdital:
     _por_etapa: dict = field(repr=False, default_factory=dict)
     _prazos_em_curso: list = field(repr=False, default_factory=list)
     _retificacoes_lidas: list = field(repr=False, default_factory=list)
+
+
+def _ainda_recebe(periodo):
+    """O conjunto ainda pode crescer: o período aberto, ou suspenso (194, FR-9660)."""
+    return periodo.estado in (ABERTO, SUSPENSO)
 
 
 def fatos_do_edital(edital, *, agora):
@@ -694,7 +702,8 @@ def fatos_do_edital(edital, *, agora):
         )
         # Sem inscrição enviada e com o período fechado, não há o que classificar nem divulgar: o
         # marco não é previsto nem pendente, e nenhum ato o cumpriria (100, FR-2589, D-007).
-        sem_inscricao = inscricoes == 0 and not periodo.aberto
+        # Suspenso também não fechou (194): a retomada pode trazer inscrição.
+        sem_inscricao = inscricoes == 0 and not _ainda_recebe(periodo)
         vagas = visao_geral.vagas_do_conteudo({"profiles": [perfil]}).total
         vagas_total += vagas
 
@@ -837,12 +846,12 @@ def fatos_do_edital(edital, *, agora):
                 vagas=Numero.de(vagas),
                 vagas_por_lista=_vagas_por_lista(perfil),
                 reserva=_reserva(perfil),
-                inscricoes=Numero.de(inscricoes, parcial=periodo.aberto),
+                inscricoes=Numero.de(inscricoes, parcial=_ainda_recebe(periodo)),
                 rascunhos=(
                     Numero(ausencia=Ausencia(OMITIDO, motivo)) if omitido else Numero.de(rascunhos)
                 ),
                 por_vaga=(
-                    Numero.de(visao_geral._razao(inscricoes, vagas), parcial=periodo.aberto)
+                    Numero.de(visao_geral._razao(inscricoes, vagas), parcial=_ainda_recebe(periodo))
                     if vagas
                     else Numero.nao_aplicavel("só cadastro de reserva")
                 ),
@@ -891,7 +900,8 @@ def fatos_do_edital(edital, *, agora):
         vagas=vagas_total,
         inscricoes=sum(contagem["submetidas"].values()),
         rascunhos=sum(contagem["rascunhos"].values()),
-        periodo_aberto=periodo.aberto,
+        periodo_aberto=_ainda_recebe(periodo),
+        periodo_suspenso=periodo.estado == SUSPENSO,
         prorrogado=prorrogado,
         envios=tuple(instantes),
         marcos_declarados=marcos_declarados,
@@ -1132,6 +1142,7 @@ def montar(edital, *, agora, enderecos):
         termino_original=fatos._termino_original,
         no_periodo_acrescentado=fatos._no_periodo_acrescentado,
         periodo_aberto=fatos.periodo_aberto,
+        periodo_suspenso=fatos.periodo_suspenso,
         retificacoes=retificacoes,
         recursos=fatos.recursos,
         datas=datas,
@@ -1856,7 +1867,13 @@ def _indicadores(
             "inscrições enviadas",
             Numero.de(inscricoes, parcial=relatorio.periodo_aberto),
             f"outras {rascunhos} iniciadas e não enviadas"
-            + ("; o período de inscrições segue aberto" if relatorio.periodo_aberto else ""),
+            + (
+                "; as inscrições estão suspensas, e a retomada pode trazer outras"
+                if relatorio.periodo_suspenso
+                else "; o período de inscrições segue aberto"
+                if relatorio.periodo_aberto
+                else ""
+            ),
         ),
         Indicador("inscrições por vaga", por_vaga, base_por_vaga),
         Indicador(

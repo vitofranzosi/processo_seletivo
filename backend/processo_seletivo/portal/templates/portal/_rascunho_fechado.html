@@ -5,11 +5,25 @@ descobria o encerramento pela recusa — depois de preencher (RC-49, achado E2E1
 qualquer convite, inclusive o de reconhecer uma Retificação: é a Retificação que costuma fechar o
 prazo, e reconhecê-la não leva a lugar nenhum.
 {% endcomment %}
+{% comment %}
+**Três casos, três frases** (194, FR-9631, FR-9632, UX-1404). "Não pode mais ser" era dito também do
+Edital cancelado e das inscrições que uma retomada devolve; agora cada motivo diz o que é verdade
+nele. O motivo vem de `fechamento_do_rascunho`, a mesma leitura do Requerimento.
+{% endcomment %}
 {% if fechada %}
 <div class="aviso" role="status">
+  {% if fechamento.0 == "suspensas" %}
+  <p><strong>As inscrições estão suspensas desde {{ fechamento.1|date:"d/m/Y" }}.</strong>
+    Seu rascunho fica guardado; se as inscrições forem retomadas, você poderá continuar.</p>
+  {% elif fechamento.0 == "edital_cancelado" %}
+  <p><strong>O Edital foi cancelado{% if fechamento.1 %} em {{ fechamento.1|date:"d/m/Y" }}{% endif %}.</strong>
+    Esta inscrição não foi enviada. Ela continua disponível só para consulta.</p>
+  {% else %}
   <p><strong>
     {% if fechada.cancelado %}
     O período de inscrições foi cancelado.
+    {% elif fechada.estado == "encerrado" and fechada.suspensa_desde and fechada.fim %}
+    As inscrições foram suspensas em {{ fechada.suspensa_desde|date:"d/m/Y" }} e encerraram no término publicado, {{ fechada.fim|date:"d/m/Y" }}, sem retomada.
     {% elif fechada.estado == "encerrado" and fechada.fim %}
     O período de inscrições terminou em {{ fechada.fim|date:"d/m/Y" }} às {{ fechada.fim|date:"H\hi" }}.
     {% else %}
@@ -17,5 +31,6 @@ prazo, e reconhecê-la não leva a lugar nenhum.
     {% endif %}
   </strong>
     Esta inscrição não foi enviada e não pode mais ser. Ela continua disponível só para consulta.</p>
+  {% endif %}
 </div>
 {% endif %}

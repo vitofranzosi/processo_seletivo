@@ -175,6 +175,7 @@ def _relatorio(
         termino_original=_instante(termino, 23) if dias else None,
         no_periodo_acrescentado=sum(p.quantidade for p in serie if p.dia > termino),
         periodo_aberto=False,
+        periodo_suspenso=False,
         retificacoes=[
             rel.Retificacao_(
                 numero=n + 1,

@@ -103,6 +103,12 @@ class PeriodoDeInscricoes:
     restante: timedelta | None = None
     # O período declarado cancelado não recebe (RC-119); a tela o diz, e não as datas.
     cancelado: bool = False
+    # Desde quando as inscrições estão suspensas (194, FR-9657); `None` sem suspensão.
+    suspensa_desde: datetime | None = None
+
+    @property
+    def suspenso(self) -> bool:
+        return self.situacao == SUSPENSO
 
     @property
     def em_curso(self) -> bool:
@@ -391,6 +397,7 @@ def periodo_do_edital(conteudo, agora, *, suspensao):
             situacao=lido.estado,
             restante=restante,
             cancelado=lido.cancelado,
+            suspensa_desde=lido.suspensa_desde,
         ),
         "",
     )

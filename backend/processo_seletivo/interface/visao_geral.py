@@ -30,6 +30,7 @@ from processo_seletivo.inscricoes.domain.periodo import (
     ENCERRADO,
     FUTURO,
     NAO_DESIGNADO,
+    SUSPENSO,
     periodo_de_inscricoes,
 )
 from processo_seletivo.inscricoes.models import Inscricao
@@ -339,7 +340,7 @@ ORDENS = {
     "razao": "Inscr./vaga",
 }
 SENTIDOS_LEGIVEIS = {"desc": "Decrescente", "asc": "Crescente"}
-SITUACOES_DO_PERIODO = (FUTURO, ABERTO, ENCERRADO, NAO_DESIGNADO)
+SITUACOES_DO_PERIODO = (FUTURO, ABERTO, SUSPENSO, ENCERRADO, NAO_DESIGNADO)
 
 SENTIDO_PADRAO = "desc"
 SENTIDOS = ("asc", "desc")

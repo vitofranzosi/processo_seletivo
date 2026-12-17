@@ -278,6 +278,9 @@ def _situacao(contexto: Contexto) -> str:
     for evento, _inicio, _fim, fase in marcos_pendentes(
         contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
     ):
+        # O período suspenso já foi dito pela frase do período, acima (194, FR-9653).
+        if contexto.suspensao is not None and evento.get("isRegistrationPeriod") is True:
+            continue
         nome = f"“{leitura.nome_do_evento(evento).rstrip('.')}”"
         (em_andamento if fase == "EM_ANDAMENTO" else por_vir).append(nome)
     if em_andamento:

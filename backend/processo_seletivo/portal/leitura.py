@@ -65,7 +65,9 @@ def cronograma(conteudo, agora, *, suspensao, desfecho=None):
     interrompe = desfecho is not None and desfecho.do_edital
     # **O período suspenso não está "acontecendo agora"** (194, FR-9651): a linha dele diz desde
     # quando está suspenso, e não leva a marca de etapa em curso. O desfecho do Edital continua
-    # vencendo. Os Eventos seguintes "a confirmar" são do incremento B.
+    # vencendo. **Os Eventos que vêm depois do período ficam "a confirmar"**, com a data publicada à
+    # vista: ela é o que o Edital declarou (Princípio II), mas uma suspensão longa pode exigir uma
+    # Retificação que a mova, e anunciá-la firme seria prometer o que ninguém decidiu.
     periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
     suspenso_desde = periodo.suspensa_desde if periodo.estado == SUSPENSO else None
     eventos = []
@@ -89,6 +91,7 @@ def cronograma(conteudo, agora, *, suspensao, desfecho=None):
                 # pode nunca ter tido o que declarar.
                 "local": (evento.get("location") or "").strip(),
                 "suspenso_desde": suspenso_desde if situacao == SUSPENSO else None,
+                "a_confirmar": _a_confirmar(suspenso_desde, periodo, inicio, situacao),
             }
         )
     return eventos
@@ -111,6 +114,17 @@ INTERROMPIDAS_PELO_DESFECHO = (
     CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
     CLASSE_DA_FASE[calendario.PLANEJADO],
 )
+
+
+def _a_confirmar(suspenso_desde, periodo, inicio, situacao):
+    """O Evento por vir que começa depois do início do período suspenso (194, FR-9651)."""
+    return bool(
+        suspenso_desde is not None
+        and situacao == CLASSE_DA_FASE[calendario.PLANEJADO]
+        and inicio is not None
+        and periodo.inicio is not None
+        and inicio > periodo.inicio
+    )
 
 
 def desfecho_do_cronograma(eventos, desfecho):
@@ -161,6 +175,11 @@ def agora_e_proximo(conteudo, agora, *, suspensao):
     vêm vazias e a tela omite o bloco. Nunca *"em análise"*: nenhum fato registra essa fase.
     """
     pendentes = marcos_pendentes(conteudo, agora, suspensao=suspensao)
+    # Com as inscrições suspensas, o próximo também fica "a confirmar" (194, FR-9651).
+    a_confirmar = (
+        suspensao is not None
+        and periodo_de_inscricoes(conteudo, agora, suspensao=suspensao).estado == SUSPENSO
+    )
     em_andamento = [
         {"nome": descricao_do_evento(evento), "inicio": inicio, "fim": fim}
         for evento, inicio, fim, fase in pendentes
@@ -178,7 +197,12 @@ def agora_e_proximo(conteudo, agora, *, suspensao):
         )
         if not any(evento.get("isRegistrationPeriod") is True for evento, *_ in empatados):
             proximos = [
-                {"nome": descricao_do_evento(evento), "inicio": inicio, "fim": fim}
+                {
+                    "nome": descricao_do_evento(evento),
+                    "inicio": inicio,
+                    "fim": fim,
+                    "a_confirmar": a_confirmar,
+                }
                 for evento, inicio, fim, _ in empatados
             ]
     return {"em_andamento": em_andamento, "proximos": proximos}

@@ -101,6 +101,7 @@ def fatos(
         inscricoes=sum(p.inscricoes.valor for p in perfis),
         rascunhos=0,
         periodo_aberto=aberto,
+        periodo_suspenso=False,
         prorrogado=prorrogado,
         envios=tuple(envios),
         marcos_declarados=marcos[0],

@@ -57,7 +57,7 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
     <p><span class="rotulo-do-momento">Acontecendo agora{% if evento.fim %}, até {{ evento.fim|date:"d/m/Y" }}{% endif %}:</span> {{ evento.nome }}</p>
     {% endfor %}
     {% for evento in agora_e_proximo.proximos %}
-    <p><span class="rotulo-do-momento">Próximo, em {{ evento.inicio|date:"d/m/Y" }}:</span> {{ evento.nome }}</p>
+    <p><span class="rotulo-do-momento">Próximo, em {{ evento.inicio|date:"d/m/Y" }}{% if evento.a_confirmar %} (a confirmar){% endif %}:</span> {{ evento.nome }}</p>
     {% endfor %}
   </div>
   {% endif %}

@@ -10,8 +10,8 @@ em 17/12 todas as que mudam requisito desta spec: `Q-SUS-1`, `Q-SUS-2`, `Q-SUS-3
 `QE-1` a `QE-5` (§ *Clarifications*). A única pendente no escopo, a `Q-SUS-10`, não muda requisito: decide
 se a L-1 se cumpre com esta spec, no registro da liberação (FR-9691). As de fora do escopo seguem
 registradas em § *Decisões pendentes*. **Planejada e com tarefas em 17/12** ([plan.md](plan.md),
-[tasks.md](tasks.md)); o **incremento A** (US1, US2 e US6, T001 a T045) foi implementado em 17/12, e os
-incrementos B e C continuam por fazer.
+[tasks.md](tasks.md)); os incrementos **A** (US1, US2 e US6, T001 a T045) e **B** (US3 e US5, T046 a T056)
+foram implementados em 17/12; o C (US4, US7 e o acabamento) continua por fazer.
 
 **Input**:
 
