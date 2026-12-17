@@ -4,15 +4,17 @@
 
 **Created**: 2026-12-17
 
-**Status**: Especificada e clarificada em 17/12/2026; nada implementado, sem plano. É a **MA-1** do
+**Status**: Especificada, clarificada e planejada em 17/12/2026 ([plano](plan.md), em quatro
+incrementos); nada implementado, sem tarefas. É a **MA-1** do
 plano de evolução da auditoria de experiência operacional, o primeiro incremento da onda "Minhas
 atividades". As cinco decisões que mudavam esta spec (`Q-MA-1` a `Q-MA-5`) foram tomadas pelo usuário
 no mesmo dia, todas na alternativa recomendada (ver *Clarifications*); as três restantes (`Q-MA-6` a
 `Q-MA-8`) são de outros incrementos e ficam registradas. Em 17/12 o usuário aprovou o conceito do
 W1, pediu uma iteração de UI/UX e, no mesmo dia, **aprovou a segunda iteração
 ([`wireframes.html`](wireframes.html)) como referência para a implementação**, com três ajustes
-pontuais, já aplicados — o que respondeu as `Q-MA-9` a `Q-MA-13` (D-011 a D-015). Resta, antes do
-plano, a validação com pessoas (SC-3609), que confirma os limiares de escala.
+pontuais, já aplicados — o que respondeu as `Q-MA-9` a `Q-MA-13` (D-011 a D-015). O usuário pediu o plano
+em seguida; a validação com pessoas (SC-3609), que confirma os limiares de escala, ficou por decidir,
+e o plano os mantém em constantes.
 
 **Input**: a auditoria de experiência operacional de 17/12/2026
 (`doc/auditoria-experiencia-operacional-2026-12-17.md`, seções 4 e 11) e o seu plano de evolução
