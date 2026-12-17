@@ -15,8 +15,8 @@ fluxo de e-mail real **e** continuar indo ao Mailpit; a qualquer outro destinat�
 Em produção, só o envio real.
 
 > **Faixa de identificadores.** Esta spec abre em **FR-9700** e **SC-3500**, e não tem requisito de
-> experiência: nada muda em tela. O teto foi medido em 17/12/2026: a `194` (PR #629, ainda fora da
-> `main`) abre em nove mil e seiscentos, três mil e quatrocentos e mil e quatrocentos. A faixa
+> experiência: nada muda em tela. O teto foi medido em 17/12/2026: a `194` (PR #629, fora da `main`
+> na hora da medição e mergeada no mesmo dia) abre em nove mil e seiscentos, três mil e quatrocentos e mil e quatrocentos. A faixa
 > começa numa centena redonda acima. As decisões começam em `D-001`.
 
 ## Por que esta feature existe
