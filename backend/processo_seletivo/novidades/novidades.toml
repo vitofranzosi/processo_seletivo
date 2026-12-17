@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "cpf-coincidente-em-todo-edital"
+data = 2026-12-17
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "CPF repetido: nada a configurar no Edital"
+resumo = """
+Todo Edital trata as inscrições com o mesmo CPF, sem seção na composição e sem Eventos no cronograma.
+O candidato envia o documento até o fim das inscrições, e as Etapas seguem assim que as inscrições
+terminam e a comissão decide os casos.
+"""
+exemplo = """
+Você publica o Edital 40/2026 sem passar por nenhuma tela de CPF. Duas inscrições com o mesmo CPF
+chegam, as inscrições terminam na quarta, a comissão decide o caso na quinta, e o sorteio de segunda
+já pode ser preparado.
+"""
+documentacao = "pg-coincidencias-cpf"
+prs = [625]
+specs = ["193"]
+
+[[nota]]
 id = "regra-de-cpf-recusa-prazo-sem-termino"
 data = 2026-12-16
 categoria = "correcao"

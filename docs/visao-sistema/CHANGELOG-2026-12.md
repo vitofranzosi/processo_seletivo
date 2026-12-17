@@ -443,7 +443,7 @@ A spec 193, implementada na branch `feat/193-cpf-coincidente-em-todo-edital` sob
 ## Limites registrados
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou.
-- **As Novidades do GPS ainda não têm a nota da 193**: a nota entra com o número do PR, como pede a curadoria.
+- **As Novidades do GPS** ganharam a nota da 193 depois do merge do #625, em 17/12, e a página passou de 133 para 134 notas.
 - **A Maturidade não foi recontada.**
 
 # Atualização de 17/12/2026 da Visão do Sistema: a Maturidade recontada depois da 192 (#622)
