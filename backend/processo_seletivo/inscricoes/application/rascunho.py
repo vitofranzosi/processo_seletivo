@@ -16,6 +16,10 @@ from django.db import IntegrityError, transaction
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.domain.documentos import aplicaveis
+from processo_seletivo.inscricoes.application.suspensao import (
+    recusa_do_recebimento,
+    suspensao_aberta,
+)
 from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
@@ -178,12 +182,12 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
         existente = _inscricao_existente(identidade, edital_id, profile_id)
         if existente is not None:
             return existente
-        if not recebe_inscricoes(status=versao.edital.status, conteudo=conteudo, agora=agora):
-            raise DomainError(
-                "registration_closed",
-                "Esta seleção não está recebendo inscrições.",
-                409,
-            )
+        # A suspensão é lida aqui, dentro da transação, e não antes dela (194, FR-9623).
+        suspensao = suspensao_aberta(edital_id)
+        if not recebe_inscricoes(
+            status=versao.edital.status, conteudo=conteudo, agora=agora, suspensao=suspensao
+        ):
+            raise recusa_do_recebimento(suspensao)
         try:
             # Savepoint próprio: sem ele, a violação de unicidade envenenaria a transação inteira
             # e nem a leitura seguinte seria possível. Duas requisições simultâneas do mesmo
@@ -457,8 +461,13 @@ def _rascunho_travado(inscricao, conteudo, agora):
         .select_related("edital")
         .get(pk=inscricao.pk)
     )
-    if not recebe_inscricoes(status=travada.edital.status, conteudo=conteudo, agora=agora):
-        raise DomainError("registration_closed", "Esta seleção não está recebendo inscrições.", 409)
+    # Lida depois da trava: uma suspensão publicada antes desta leitura já vale aqui (194, FR-9623).
+    # O envio, que trava também o Processo, fica serializado com o ato (T-006).
+    suspensao = suspensao_aberta(travada.edital_id)
+    if not recebe_inscricoes(
+        status=travada.edital.status, conteudo=conteudo, agora=agora, suspensao=suspensao
+    ):
+        raise recusa_do_recebimento(suspensao)
     if travada.status != Inscricao.Status.RASCUNHO:
         raise DomainError(
             "submission_is_final", "Uma inscrição enviada não aceita alterações.", 409

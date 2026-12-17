@@ -65,6 +65,12 @@ from processo_seletivo.publicacoes.domain import grafia
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.tempo import ZONA
 
+# **As conferências daqui são sobre as datas que o conteúdo declara**, e não sobre o recebimento: o
+# término que já passou, o período declarado cancelado. A suspensão das inscrições (194) não muda
+# data nenhuma, e a régua do período, que a exige (FR-9622), a recebe dita como fora da pergunta, e
+# não esquecida.
+SO_PELAS_DATAS = None
+
 
 class Severity(StrEnum):
     INFO = "INFO"
@@ -3303,7 +3309,7 @@ def _extracao_inviavel(
     )
     if marcados != 1:
         return []
-    periodo = periodo_de_inscricoes(snapshot, agora)
+    periodo = periodo_de_inscricoes(snapshot, agora, suspensao=SO_PELAS_DATAS)
     if periodo.fim is None or periodo.cancelado:
         return []
     na_publicacao = ato == ATO_DE_PUBLICACAO
@@ -3721,7 +3727,7 @@ def _periodo_de_inscricoes_encerrado(
     )
     if marcados != 1:
         return []
-    periodo = periodo_de_inscricoes(snapshot, agora)
+    periodo = periodo_de_inscricoes(snapshot, agora, suspensao=SO_PELAS_DATAS)
     # O período cancelado também está encerrado (RC-119), mas não pela data: dizer que ele
     # "encerrou em" um término futuro seria falso, e este achado é sobre o término (`FR-346`).
     if periodo.estado != ENCERRADO or periodo.fim is None or periodo.cancelado:
@@ -3766,7 +3772,10 @@ def _periodo_de_inscricoes_cancelado(
         for _, evento in _eventos_bem_formados(snapshot)
         if evento.get("isRegistrationPeriod") is True
     )
-    if marcados != 1 or not periodo_de_inscricoes(snapshot, agora).cancelado:
+    if (
+        marcados != 1
+        or not periodo_de_inscricoes(snapshot, agora, suspensao=SO_PELAS_DATAS).cancelado
+    ):
         return []
     designado = evento_designado(snapshot) or {}
     posicao = next(

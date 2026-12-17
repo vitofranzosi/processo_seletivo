@@ -121,7 +121,7 @@ def _cartoes_do_evento(evento):
 def _p01(contexto, parametros, pergunta, canal):
     conteudo = contexto.conteudo
     evento = evento_designado(conteudo)
-    periodo = periodo_de_inscricoes(conteudo, contexto.instante)
+    periodo = periodo_de_inscricoes(conteudo, contexto.instante, suspensao=contexto.suspensao)
     rascunho = _Rascunho()
     rascunho.referencias = _com_links(
         _cartoes_do_evento(evento),
@@ -143,7 +143,7 @@ def _p01(contexto, parametros, pergunta, canal):
 
 def _p02(contexto, parametros, pergunta, canal):
     rascunho = _Rascunho()
-    pendentes = marcos_pendentes(contexto.conteudo, contexto.instante)
+    pendentes = marcos_pendentes(contexto.conteudo, contexto.instante, suspensao=contexto.suspensao)
     links = _link(contexto, "Cronograma na página pública", ANCORA_DO_CRONOGRAMA)
     em_andamento, por_vir = [], []
     for evento, _inicio, _fim, fase in pendentes:
@@ -173,7 +173,9 @@ def _p02(contexto, parametros, pergunta, canal):
         rascunho.explicacao = " ".join(partes) + " As datas estão abaixo, na ordem do cronograma."
     rascunho.situacao = SituacaoDeCalendario(
         contexto.instante,
-        periodo_de_inscricoes(contexto.conteudo, contexto.instante).estado,
+        periodo_de_inscricoes(
+            contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
+        ).estado,
         contexto.desfecho,
     )
     return rascunho

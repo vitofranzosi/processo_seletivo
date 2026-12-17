@@ -44,6 +44,7 @@ from processo_seletivo.divulgacao.models import (
     PublicacaoDasInscricoes,
 )
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.publicacoes.application.contexto_do_ato import (
@@ -400,7 +401,9 @@ def aferir(*, edital, natureza, etapa_id=None, at):
         )
 
     impedimentos = []
-    recusa = recusa_por_inscricoes_em_curso(conteudo, at, consequencia=CONSEQUENCIA)
+    recusa = recusa_por_inscricoes_em_curso(
+        conteudo, at, suspensao=suspensao_aberta(edital.id), consequencia=CONSEQUENCIA
+    )
     if recusa is not None:
         impedimentos.append((recusa.code, recusa.detail))
     if anterior is not None and dominio.regride(anterior.natureza, natureza):

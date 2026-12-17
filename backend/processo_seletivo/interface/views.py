@@ -182,6 +182,7 @@ from processo_seletivo.inscricoes.application.consulta import (
     identidade_para_conferencia,
     inscricao_para_consulta,
 )
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
     acoes,
     agenda_na_distribuicao,
@@ -4424,6 +4425,8 @@ class LeituraDoEdital:
     conferencia_do_ato: list
     # Os comunicados do Edital no cartão "Documentos publicados" (192, FR-9466), ou `None`.
     comunicados_no_centro: object = None
+    # A suspensão das inscrições: o retorno do ato e o histórico (194, FR-9658), ou `None`.
+    suspensao_no_centro: object = None
 
 
 def _assistente_na_pagina_publica(edital):
@@ -4495,7 +4498,15 @@ def _leitura_do_edital(request, ator, edital):
         # Os comunicados do Edital (192, FR-9466, T-023): duas consultas, constantes no número
         # deles. `None` com a chave desligada, e antes da publicação: o cartão é o de hoje.
         comunicados_no_centro=_comunicados_no_centro(request, ator, edital),
+        # A suspensão das inscrições (194, FR-9658): uma consulta, e só no Edital publicado.
+        suspensao_no_centro=_suspensao_no_centro(request, ator, edital),
     )
+
+
+def _suspensao_no_centro(request, ator, edital):
+    from processo_seletivo.interface.suspensao import bloco_do_centro
+
+    return bloco_do_centro(request, ator, edital)
 
 
 def _comunicados_no_centro(request, ator, edital):
@@ -4598,6 +4609,7 @@ def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
             "conducao_do_imutavel": leitura.conducao_do_imutavel,
             # Os comunicados do Edital (192, FR-9466): também no detalhe, que desenha o cancelado.
             "comunicados_no_centro": leitura.comunicados_no_centro,
+            "suspensao_no_centro": leitura.suspensao_no_centro,
             "proximo_passo": acoes.proximo_passo(edital, ator, segregacao=leitura.segregacao),
             # **Quem vê o "Andamento da seleção" é quem via o cartão "Classificação"** (127, D-004,
             # FR-4100): a mesma lista, que é vazia para quem não alcança destino nenhum.
@@ -7781,7 +7793,11 @@ def distribuicao(request, edital_id, etapa_id):
                 # frase só aparecia depois do clique, com a seleção já montada. É a mesma recusa,
                 # lida da mesma função — sem consulta nova, porque o conteúdo já está em mão.
                 "inscricoes_em_curso": (
-                    recusa_por_inscricoes_em_curso(conteudo_publicado, timezone.now())
+                    recusa_por_inscricoes_em_curso(
+                        conteudo_publicado,
+                        timezone.now(),
+                        suspensao=suspensao_aberta(edital.id),
+                    )
                 ),
                 "bloqueio_da_etapa": panorama["bloqueio_da_etapa"],
                 # Quem voltou ao certame por recurso aparece **nomeada** na Mesa: sem isso, ela

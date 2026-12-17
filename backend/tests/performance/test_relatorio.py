@@ -36,7 +36,10 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 #
 # 127 desde a `192` (FR-9469): os comunicados do Edital entre os documentos, pelo seletor público
 # único — uma consulta, que não cresce com os comunicados nem com as inscrições.
-ORCAMENTO = 127
+#
+# 128 desde a `194` (FR-9657): a suspensão das inscrições aberta, uma consulta, para o período dizer
+# "suspensas" e não "abertas".
+ORCAMENTO = 128
 
 
 @pytest.mark.parametrize("escala", [1, 10])

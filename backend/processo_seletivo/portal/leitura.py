@@ -26,7 +26,14 @@ from processo_seletivo.editais.domain.fase_do_evento import (
     fase_publica_do_evento,
     marcos_pendentes,
 )
-from processo_seletivo.inscricoes.domain.periodo import ABERTO, ENCERRADO, FUTURO, NAO_DESIGNADO
+from processo_seletivo.inscricoes.domain.periodo import (
+    ABERTO,
+    ENCERRADO,
+    FUTURO,
+    NAO_DESIGNADO,
+    SUSPENSO,
+    periodo_de_inscricoes,
+)
 from processo_seletivo.shared.texto import dobrar
 
 # ---------------------------------------------------------------------------
@@ -34,7 +41,7 @@ from processo_seletivo.shared.texto import dobrar
 # ---------------------------------------------------------------------------
 
 
-def cronograma(conteudo, agora, *, desfecho=None):
+def cronograma(conteudo, agora, *, suspensao, desfecho=None):
     """Os Eventos do processo, na ordem publicada, com a situação **do evento**.
 
     Concluído, em curso ou por vir descrevem o Evento — nunca a pessoa. É a mesma distinção da
@@ -56,13 +63,20 @@ def cronograma(conteudo, agora, *, desfecho=None):
     o Edital pode nunca ter tido o que declarar (FR-128).
     """
     interrompe = desfecho is not None and desfecho.do_edital
+    # **O período suspenso não está "acontecendo agora"** (194, FR-9651): a linha dele diz desde
+    # quando está suspenso, e não leva a marca de etapa em curso. O desfecho do Edital continua
+    # vencendo. Os Eventos seguintes "a confirmar" são do incremento B.
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
+    suspenso_desde = periodo.suspensa_desde if periodo.estado == SUSPENSO else None
     eventos = []
     for evento in sorted(conteudo.get("schedule") or [], key=lambda item: item.get("order") or 0):
         inicio = parse_datetime(evento.get("startAt") or "")
         fim = parse_datetime(evento.get("endAt") or "") if evento.get("endAt") else None
-        situacao = situacao_do_evento(evento, conteudo, agora)
+        situacao = situacao_do_evento(evento, conteudo, agora, suspensao=suspensao)
         if interrompe and situacao in INTERROMPIDAS_PELO_DESFECHO:
             situacao = INTERROMPIDO
+        elif suspenso_desde is not None and evento.get("isRegistrationPeriod") is True:
+            situacao = SUSPENSO
         eventos.append(
             {
                 "nome": evento.get("description") or evento.get("type") or "",
@@ -74,6 +88,7 @@ def cronograma(conteudo, agora, *, desfecho=None):
                 # linha alguma — dizer "local não informado" afirmaria uma omissão onde o Edital
                 # pode nunca ter tido o que declarar.
                 "local": (evento.get("location") or "").strip(),
+                "suspenso_desde": suspenso_desde if situacao == SUSPENSO else None,
             }
         )
     return eventos
@@ -110,7 +125,7 @@ def desfecho_do_cronograma(eventos, desfecho):
     return None
 
 
-def situacao_do_evento(evento, conteudo, agora):
+def situacao_do_evento(evento, conteudo, agora, *, suspensao):
     """A classe da linha do Evento: a fase da régua única, ou `cancelado`, ou nada.
 
     **O cancelado é dito, e não tem fase** (`FR-766`): anunciar *"acontecendo agora"* ou uma data
@@ -120,7 +135,7 @@ def situacao_do_evento(evento, conteudo, agora):
     **Sem início, nada**: a conferência de forma já acusa o Evento assim, e inventar-lhe uma fase
     seria a tela criando o que as datas não dão.
     """
-    fase = fase_publica_do_evento(evento, conteudo, agora)
+    fase = fase_publica_do_evento(evento, conteudo, agora, suspensao=suspensao)
     if fase is not None:
         return CLASSE_DA_FASE[fase]
     return CANCELADO if esta_cancelado(evento) else ""
@@ -131,7 +146,7 @@ def situacao_do_evento(evento, conteudo, agora):
 # ---------------------------------------------------------------------------
 
 
-def agora_e_proximo(conteudo, agora):
+def agora_e_proximo(conteudo, agora, *, suspensao):
     """O que está em andamento e o que vem depois, lidos da lista de marcos da gestão.
 
     **A lista é a do pulso** (`marcos_pendentes`), e não uma terceira leitura do cronograma: a
@@ -145,7 +160,7 @@ def agora_e_proximo(conteudo, agora):
     **Nada é inventado para preencher o vazio** (`FR-768`): sem Evento pendente, as duas listas
     vêm vazias e a tela omite o bloco. Nunca *"em análise"*: nenhum fato registra essa fase.
     """
-    pendentes = marcos_pendentes(conteudo, agora)
+    pendentes = marcos_pendentes(conteudo, agora, suspensao=suspensao)
     em_andamento = [
         {"nome": descricao_do_evento(evento), "inicio": inicio, "fim": fim}
         for evento, inicio, fim, fase in pendentes
@@ -261,6 +276,8 @@ SITUACAO_DO_CARTAO = {
     # Não é "encerrada", e a diferença é normativa: nenhum Edital declarou fechamento aqui. O que
     # há é um Edital que não recebe inscrição por este sistema, e continua consultável (FR-149).
     NAO_DESIGNADO: "Consulta",
+    # As inscrições suspensas (194, FR-9650, UX-1403): palavra própria, e não "Encerrada".
+    SUSPENSO: "Suspensa",
 }
 MARCA_DO_PERIODO_CANCELADO = "Período cancelado"
 
@@ -313,7 +330,11 @@ def marca_da_selecao(periodo, desfecho):
     período de inscrições e não o andamento do Edital. O período cancelado conserva a marca
     própria: "Período cancelado" informa mais que "Em andamento", e é o que a página diz.
     """
-    if estado_na_vitrine(periodo, desfecho) == EM_ANDAMENTO and not periodo.cancelado:
+    if (
+        estado_na_vitrine(periodo, desfecho) == EM_ANDAMENTO
+        and not periodo.cancelado
+        and periodo.estado != SUSPENSO
+    ):
         return MARCA_EM_ANDAMENTO
     return situacao_publica(periodo, desfecho)
 
@@ -340,6 +361,10 @@ def estado_na_vitrine(periodo, desfecho):
         return ENCERRADO
     if periodo.estado == ENCERRADO:
         return EM_ANDAMENTO if desfecho is None else ENCERRADO
+    # **Suspensa vai para "Em andamento"** (194): não recebe, e não terminou. Sem grupo próprio, o
+    # cartão sumiria da vitrine; em "Inscrições abertas", o grupo diria o contrário da marca.
+    if periodo.estado == SUSPENSO:
+        return EM_ANDAMENTO
     return periodo.estado
 
 

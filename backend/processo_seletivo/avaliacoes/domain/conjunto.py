@@ -33,13 +33,16 @@ from django.utils import timezone
 from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
     FUTURO,
+    SUSPENSO,
     periodo_de_inscricoes,
 )
 from processo_seletivo.shared.api.problems import DomainError
 
-# As duas situações em que ainda pode chegar inscrição. `ENCERRADO` e `NAO_DESIGNADO` não podem
+# As situações em que ainda pode chegar inscrição. `ENCERRADO` e `NAO_DESIGNADO` não podem
 # receber mais nada — a primeira porque o prazo passou, a segunda porque nunca houve prazo aqui.
-EM_CURSO = frozenset({ABERTO, FUTURO})
+# **A suspensa também** (194, FR-9660): ela não recebe agora, mas a retomada a devolve até o
+# término publicado, e quem se inscrevesse depois ficaria fora do que fosse feito durante ela.
+EM_CURSO = frozenset({ABERTO, FUTURO, SUSPENSO})
 
 
 # **A saída, e não só o obstáculo.** A recusa dizia até quando esperar e parava aí: quem precisa
@@ -52,9 +55,9 @@ SAIDA = (
 )
 
 
-def conjunto_fechado(conteudo, agora):
+def conjunto_fechado(conteudo, agora, *, suspensao):
     """O conjunto de inscrições deste Edital ainda pode crescer?"""
-    return periodo_de_inscricoes(conteudo, agora).estado not in EM_CURSO
+    return periodo_de_inscricoes(conteudo, agora, suspensao=suspensao).estado not in EM_CURSO
 
 
 #: O que cada ato deixaria para trás, dito na recusa dele. A distribuição é o caso original.
@@ -65,15 +68,27 @@ CONGELAR_A_RELACAO = (
 )
 
 
-def recusa_por_inscricoes_em_curso(conteudo, agora, *, consequencia=DISTRIBUIR):
+def recusa_por_inscricoes_em_curso(conteudo, agora, *, suspensao, consequencia=DISTRIBUIR):
     """A recusa, ou `None` — e ela diz **quando** o conjunto fecha, não só que está aberto.
 
     Quem distribui está tentando começar o trabalho da comissão. Dizer "não pode" sem dizer até
     quando esperar transformaria a regra em obstáculo sem saída aparente.
     """
-    periodo = periodo_de_inscricoes(conteudo, agora)
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
     if periodo.estado not in EM_CURSO:
         return None
+    if periodo.estado == SUSPENSO:
+        # A suspensão tem saída própria, e o ato de agora não é nenhuma delas (194, FR-9659): a
+        # recusa diz desde quando, e os três caminhos — retomar, esperar o término, ou cancelar se a
+        # interrupção for definitiva.
+        desde = timezone.localtime(periodo.suspensa_desde)
+        return DomainError(
+            "inscricoes_suspensas",
+            f"As inscrições estão suspensas desde {desde:%d/%m/%Y}, e a suspensão pode ser "
+            f"retomada. {consequencia} Retome as inscrições, espere o término publicado ou, se a "
+            "interrupção for definitiva, cancele o Edital.",
+            409,
+        )
     if periodo.estado == FUTURO:
         detalhe = "O período de inscrições ainda não começou"
     elif periodo.fim is not None:

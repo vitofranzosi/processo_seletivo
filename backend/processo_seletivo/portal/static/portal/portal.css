@@ -177,6 +177,8 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
    interrupção, e quem chega pelo endereço precisa vê-lo antes de ler qualquer outra coisa. */
 .marca-situacao.encerrado_edital{background:var(--cinza-fundo);color:var(--texto-fraco)}
 .marca-situacao.cancelado{background:var(--vermelho-fundo);color:var(--vermelho)}
+/* Suspensa (194, UX-1403): nem a cor de Encerrada nem a de Cancelado. */
+.marca-situacao.suspenso{background:var(--azul-fundo);color:var(--azul)}
 .acao-aparente{display:inline-block;padding:.5rem .9rem;border-radius:4px;background:var(--verde);
   color:var(--branco);font-weight:600;font-size:.9375rem}
 .selecao:hover .acao-aparente{background:var(--verde-escuro)}
@@ -424,6 +426,7 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
 .situacao.futuro{color:var(--amarelo)}
 .situacao.encerrado{color:var(--texto-fraco);font-weight:400}
 .situacao.desfecho{color:var(--texto)}
+.situacao.suspenso{color:var(--azul)}
 /* Agora e próximo, logo abaixo da frase do período (047, FR-767). Texto corrido, sem caixa: é
    informação do cabeçalho, e não um aviso que disputa com a situação. */
 .agora-e-proximo p{margin:.25rem 0}
@@ -820,6 +823,9 @@ details.integridade .resumos{list-style:none;margin:.75rem 0 0;padding:0;display
 /* O Evento que o desfecho do Edital interrompeu (achado de 16/12/2026): apagado como o por vir, e
    sem o risco do cancelado, que é ato sobre o Evento. Quem diz por quê é a frase acima da lista. */
 .linha-do-tempo .marco.interrompido .rotulo{font-weight:400;color:var(--texto-fraco)}
+/* O período de inscrições suspenso (194, FR-9651): nem em curso, nem por vir. */
+.linha-do-tempo .marco.suspenso{border-left-color:var(--azul)}
+.linha-do-tempo .marco.suspenso .suspenso-texto{margin-left:.35rem;font-weight:600;color:var(--azul)}
 .cronograma-no-desfecho{margin:0 0 .85rem;font-weight:600;color:var(--texto)}
 /* "Acontecendo agora" no evento em curso (024, UX-019). O peso da fonte e a cor da borda diziam
    qual era o evento corrente, e nenhum dos dois chega a quem lê com leitor de tela — nem a quem

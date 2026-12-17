@@ -382,7 +382,9 @@ def ler(edital, *, agora, base_url):
     conteudo = versao.content
     publicacao = versao.source_publication
     desfecho = desfechos([edital])[edital.id]
-    periodo = periodo_de_inscricoes(conteudo, agora)
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao_aberta(edital.id))
     chave, rotulo = leitura.situacao_publica(periodo, desfecho)
     modo, motivo = _modo(periodo, desfecho)
 

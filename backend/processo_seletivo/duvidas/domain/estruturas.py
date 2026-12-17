@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from processo_seletivo.inscricoes.domain.suspensao import Suspensao
+
 # ---- naturezas, tipos, avisos e pontos ------------------------------------------------------
 
 TEXTO, DADO, EXPLICACAO = "TEXTO", "DADO", "EXPLICACAO"
@@ -150,6 +152,9 @@ class Contexto:
     fonte_da_versao: AtoPublicado | None = None
     futuras: tuple[VersaoFutura, ...] = ()
     desfecho: Desfecho | None = None
+    #: A suspensão das inscrições aberta no instante (194, FR-9653): a régua do período a exige, e
+    #: o Assistente não diz "abertas" com o recebimento parado.
+    suspensao: Suspensao | None = None
     canal_institucional: str = ""
     #: O endereço da página pública da seleção, para os links de conferência (`FR-1438`).
     pagina_publica: str = ""

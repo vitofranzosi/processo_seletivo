@@ -19,8 +19,9 @@ from tests.fixtures.corpus import publicar_do_corpus
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-#: Edital; versão vigente e proveniência (duas); futuras; publicações. Sempre.
-FIXAS = 5
+#: Edital; versão vigente e proveniência (duas); futuras; publicações; e, desde a 194, a suspensão
+#: das inscrições aberta (FR-9653) — uma consulta, que não cresce com nada. Sempre.
+FIXAS = 6
 #: Só quando há o que ler: a proveniência das futuras, a versão anterior informada, o ato do
 #: desfecho. O teto de `R-019` é a soma.
 ORCAMENTO = FIXAS + 3

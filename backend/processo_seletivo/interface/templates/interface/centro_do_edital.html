@@ -20,6 +20,8 @@ antes fica por um ciclo na página anterior, por um link só, no fim da administ
   {% include "interface/_conferencia_do_ato.html" %}
   {% comment %} O retorno do comunicado publicado (192, `contracts/telas.md` §3, *Sucesso*). {% endcomment %}
   {% if comunicados_no_centro.publicado_agora %}<p class="sucesso" role="status" tabindex="-1" autofocus>Comunicado nº {{ comunicados_no_centro.publicado_agora.numero }} publicado. <a href="{% url 'portal:comunicado' edital.id comunicados_no_centro.publicado_agora.numero %}">Ver na página pública</a></p>{% endif %}
+  {% comment %} O retorno da suspensão e da retomada das inscrições (194, `contracts/telas.md` §2). {% endcomment %}
+  {% if suspensao_no_centro.publicado_agora %}<p class="sucesso" role="status" tabindex="-1" autofocus>{% if suspensao_no_centro.publicado_agora.ato == "suspensao" %}Inscrições suspensas. Suspensão das inscrições nº {{ suspensao_no_centro.publicado_agora.numero }} publicada.{% else %}Inscrições retomadas. Retomada das inscrições nº {{ suspensao_no_centro.publicado_agora.numero }} publicada.{% endif %} <a href="{% url 'portal:selecao' edital.id %}">Ver na página pública</a></p>{% endif %}
   <div class="cc-onde" role="status">
     <p class="cc-onde-frase"><span class="cc-onde-rotulo">Onde estamos</span> {{ centro.onde }}</p>
     {% if centro.onde_detalhe %}<p class="cc-onde-detalhe">{{ centro.onde_detalhe }}</p>{% endif %}
@@ -381,10 +383,21 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
     </div>
   </div>
   {% comment %} Encerrar e Cancelar, recolhidos e por último (FR-4741): o gesto excepcional e destrutivo não fica no lugar da próxima ação. Só para quem o conjunto de ações já os oferece. {% endcomment %}
+  {% comment %} O histórico das suspensões e retomadas das inscrições (194, FR-9658): só quando houve alguma. {% endcomment %}
+  {% if suspensao_no_centro.historico %}
+  <section class="cartao" aria-labelledby="suspensoes-titulo">
+    <h3 id="suspensoes-titulo">Suspensões das inscrições</h3>
+    <ul class="cc-lista-simples">
+      {% for ato in suspensao_no_centro.historico %}
+      <li><a href="{% url 'portal:suspensao-documento' edital.id ato.numero %}">Suspensão nº {{ ato.numero }}</a>, em {{ ato.desde|date:"d/m/Y H:i" }}, por {% nome_de_pessoa ato.publicado_por %}{% if ato.retomada %}; <a href="{% url 'portal:retomada-documento' edital.id ato.numero %}">retomada</a> em {{ ato.retomada.desde|date:"d/m/Y H:i" }}, por {% nome_de_pessoa ato.retomada.publicado_por %}{% else %}; <strong>sem retomada</strong>{% endif %}. Motivo: {{ ato.motivo }}{% if ato.retomada %} Motivo da retomada: {{ ato.retomada.motivo }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   {% if grupo.terminais %}
   <details class="cc-terminais">
-    <summary>Encerrar ou cancelar o Edital</summary>
-    <p class="cc-fraco">Atos de fim de ciclo, irreversíveis. A tela de cada um mostra antes o que ainda está em aberto.</p>
+    <summary>Interromper o Edital</summary>
+    <p class="cc-fraco">{% if grupo.tem_reversivel %}A suspensão das inscrições é reversível; encerrar e cancelar{% else %}Encerrar e cancelar{% endif %} são atos de fim de ciclo, irreversíveis. A tela de cada um mostra antes o que ainda está em aberto.</p>
     <ul class="lista-acoes em-linha terminais" aria-label="Encerrar ou interromper o Edital">
       {% for acao in grupo.terminais %}{% include "interface/_acao_do_edital.html" with peso=acao.estilo %}{% endfor %}
     </ul>

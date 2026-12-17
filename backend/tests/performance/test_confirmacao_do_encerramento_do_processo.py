@@ -50,8 +50,11 @@ def consultas(processo):
 # 152 e 149 desde a `187` (FR-8944): a regra de validade da versão vigente, uma consulta por Edital,
 # que só lê o resto da validade quando há regra — o cenário não a declara. Ler a versão inteira de
 # novo custaria duas.
-ORCAMENTO_DE_UM = 152
-POR_EDITAL = 149
+#
+# 154 e 151 desde a `194` (FR-9661): a suspensão das inscrições aberta, lida nas pendências e no
+# relatório de cada Edital — duas consultas por Edital, que não crescem com as inscrições.
+ORCAMENTO_DE_UM = 154
+POR_EDITAL = 151
 
 
 @pytest.mark.parametrize("escala", [1, 10])

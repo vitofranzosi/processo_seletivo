@@ -48,6 +48,7 @@ from processo_seletivo.divulgacao.models import (
 )
 from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain import validade as regra_da_validade
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import relatorio_trilha, supervisao, visao_geral
@@ -605,7 +606,8 @@ def fatos_do_edital(edital, *, agora):
     canceladas = sum(contagem.get("canceladas", {}).values())
     cadastros = enviadas.values("identity_subject").distinct().count()
     instantes = list(enviadas.order_by("submitted_at").values_list("submitted_at", flat=True))
-    periodo = periodo_de_inscricoes(vigente, agora)
+    suspensao = suspensao_aberta(edital.id)
+    periodo = periodo_de_inscricoes(vigente, agora, suspensao=suspensao)
     evento_vigente = _evento_das_inscricoes(vigente)
     lida = prorrogacao(original, vigente)
     termino_original, prorrogado = lida.termino_original, lida.prorrogado
@@ -676,7 +678,7 @@ def fatos_do_edital(edital, *, agora):
     perfis_com_marca = []
     # As marcas de procura são as da Visão Geral, pela regra dela — período encerrado, sem
     # inscrição ou razão abaixo de 1 —, e não uma segunda (040, FR-602).
-    periodo_da_visao = visao_geral.situacao_do_periodo(vigente or None, agora)
+    periodo_da_visao = visao_geral.situacao_do_periodo(vigente or None, agora, suspensao=suspensao)
     for perfil in perfis_publicados:
         perfil_id = str(perfil["id"])
         nome = perfil.get("name") or perfil.get("code") or "Perfil"

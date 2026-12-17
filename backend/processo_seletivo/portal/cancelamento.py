@@ -245,6 +245,7 @@ def cancelada(request, inscricao_id):
     if registro.status != Inscricao.Status.CANCELADA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
     agora = timezone.now()
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
     from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
 
     return render(
@@ -256,7 +257,10 @@ def cancelada(request, inscricao_id):
             "cancelamento": registro.cancelamento,
             "fim": nucleo.admissao(registro, agora=agora, conteudo=versao.content).fim,
             "recebe_inscricoes": recebe_inscricoes(
-                status=registro.edital.status, conteudo=versao.content, agora=agora
+                status=registro.edital.status,
+                conteudo=versao.content,
+                agora=agora,
+                suspensao=suspensao_aberta(registro.edital_id),
             ),
             **views._mensagens(request),
         },

@@ -24,7 +24,10 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 #: vigente por requisição (R-009), e 19, 27 e 117 com ela; ver
 #: `specs/160-minhas-atividades/verificacao.md`. A folga é de ~20%, como os tetos de
 #: `test_andamento_em_escala.py`.
-TETO_POR_EDITAL_NO_SORTEIO = 23
+#: O do sorteio é 24 desde a `194` (FR-9622): a suspensão das inscrições, uma consulta por Edital,
+#: lida uma vez na requisição pela memória da versão vigente; mediu 24 e 24 com 3 e com 30
+#: inscrições, e continua sem crescer com elas.
+TETO_POR_EDITAL_NO_SORTEIO = 24
 TETO_POR_EDITAL_NA_PONTUACAO = 33
 TETO_POR_EDITAL_NA_CONVOCACAO = 141
 

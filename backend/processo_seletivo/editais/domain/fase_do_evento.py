@@ -19,6 +19,7 @@ from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
     ENCERRADO,
     FUTURO,
+    SUSPENSO,
     periodo_de_inscricoes,
 )
 
@@ -27,6 +28,9 @@ from processo_seletivo.inscricoes.domain.periodo import (
 FASE_DO_PERIODO = {
     FUTURO: calendario.PLANEJADO,
     ABERTO: calendario.EM_ANDAMENTO,
+    # Suspenso não concluiu (194): continua entre os marcos pendentes, e quem o mostra diz
+    # "suspenso", e não "acontecendo agora" — a frase é da superfície, a fase é só a ordem.
+    SUSPENSO: calendario.EM_ANDAMENTO,
     ENCERRADO: calendario.CONCLUIDO,
 }
 
@@ -52,7 +56,7 @@ def esta_cancelado(evento):
     return evento.get("status") == CANCELADO
 
 
-def fase_do_evento(evento, conteudo, agora):
+def fase_do_evento(evento, conteudo, agora, *, suspensao):
     """A fase ordinária de um Evento publicado, ou `None` para o cancelado e o sem início.
 
     **O `status` publicado só responde se o Evento foi cancelado** (045, `FR-736`). Qualquer outro
@@ -65,12 +69,14 @@ def fase_do_evento(evento, conteudo, agora):
     if esta_cancelado(evento):
         return None
     if evento.get("isRegistrationPeriod") is True:
-        return FASE_DO_PERIODO.get(periodo_de_inscricoes(conteudo, agora).estado)
+        return FASE_DO_PERIODO.get(
+            periodo_de_inscricoes(conteudo, agora, suspensao=suspensao).estado
+        )
     inicio, fim = instantes_do_evento(evento)
     return calendario.fase(inicio, fim, agora=agora)
 
 
-def fase_publica_do_evento(evento, conteudo, agora):
+def fase_publica_do_evento(evento, conteudo, agora, *, suspensao):
     """A fase que o **portal** diz: a mesma de `fase_do_evento` (047, `FR-765`, `FR-766`).
 
     **Até 28/09 havia uma exceção, e ela saiu com a razão dela.** O período de inscrições marcado
@@ -81,10 +87,10 @@ def fase_publica_do_evento(evento, conteudo, agora):
     de qualquer Evento — a regra geral do `FR-766`, sem a exceção que o caso-limite da `047`
     abria. A função continua existindo porque é o nome que o portal chama.
     """
-    return fase_do_evento(evento, conteudo, agora)
+    return fase_do_evento(evento, conteudo, agora, suspensao=suspensao)
 
 
-def marcos_pendentes(conteudo, agora):
+def marcos_pendentes(conteudo, agora, *, suspensao):
     """Os Eventos que ainda vêm, em ordem cronológica e sem os cancelados (022 `FR-021`, 047).
 
     Devolve `(evento, início, término, fase)`, e cada leitor monta a própria forma: a gestão o seu
@@ -103,7 +109,7 @@ def marcos_pendentes(conteudo, agora):
     """
     pendentes = []
     for evento in eventos_do_conteudo(conteudo):
-        fase = fase_do_evento(evento, conteudo, agora)
+        fase = fase_do_evento(evento, conteudo, agora, suspensao=suspensao)
         if fase is None or fase == calendario.CONCLUIDO:
             continue
         inicio, fim = instantes_do_evento(evento)

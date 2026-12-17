@@ -53,6 +53,9 @@ class Acao:
     url: str
     estilo: str = SECUNDARIA
     irreversivel: bool = False
+    # A marca contrária, dita só onde a diferença decide o gesto: no cartão "Interromper o
+    # Edital", a suspensão se diz reversível ao lado do encerrar e do cancelar (194, UX-1400).
+    reversivel: bool = False
     # Vazio significa disponível. Preenchido, a tela mostra o controle desabilitado com este texto
     # ao lado — nem oferecido, nem escondido (FR-024).
     motivo: str = ""
@@ -261,6 +264,38 @@ def _motivo_previsivel(ato, *, pendencias, segregacao):
     return ""
 
 
+def _da_suspensao(edital, ator):
+    """Suspender ou retomar as inscrições, primeiro no cartão "Interromper o Edital" (194, FR-9656).
+
+    **Uma das duas**: com suspensão aberta, retomar; sem, suspender. Indisponível por motivo que não
+    depende do que se escreve (nada a suspender, término que passou), aparece desabilitada com a
+    frase da recusa (FR-024) — sem botão morto. Só no Edital publicado, só para quem tem a
+    capacidade, e nada com a chave desligada (FR-9692).
+    """
+    from processo_seletivo.inscricoes.application import suspensao_atos
+
+    if edital.status != "PUBLICADO" or not suspensao_atos.habilitado():
+        return
+    if not suspensao_atos.pode_suspender(ator, edital):
+        return
+    if suspensao_atos.suspensao_aberta(edital.id) is not None:
+        yield Acao(
+            "retomar",
+            "Retomar as inscrições",
+            reverse("interface:retomar-inscricoes", args=[edital.id]),
+            reversivel=True,
+            motivo=suspensao_atos.motivo_para_nao_retomar(edital),
+        )
+        return
+    yield Acao(
+        "suspender",
+        "Suspender as inscrições",
+        reverse("interface:suspender-inscricoes", args=[edital.id]),
+        reversivel=True,
+        motivo=suspensao_atos.motivo_para_nao_suspender(edital),
+    )
+
+
 def do_edital(edital, ator, *, pendencias=(), segregacao=False):
     """O conjunto completo: o que se pode fazer, e o que não se pode **e por quê**.
 
@@ -268,6 +303,7 @@ def do_edital(edital, ator, *, pendencias=(), segregacao=False):
     aqui faria a mesma informação vir de dois lugares, que é o defeito que este módulo corrige.
     """
     conjunto = list(_navegacao(edital, ator))
+    conjunto.extend(_da_suspensao(edital, ator))
     for ato in atos.disponiveis(edital, ator):
         conjunto.append(
             Acao(
@@ -284,7 +320,7 @@ def do_edital(edital, ator, *, pendencias=(), segregacao=False):
 
 #: As ações que encerram ou interrompem o Edital (057, FR-1044). Vêm por último, separadas das
 #: demais e contornadas: o gesto excepcional e irreversível não pode ser o mais forte da tela.
-TERMINAIS = ("encerrar", "cancelar")
+TERMINAIS = ("suspender", "retomar", "encerrar", "cancelar")
 
 #: Quem é a ação que o fluxo pede a seguir, em ordem de preferência (057, FR-1043, D-002). Elaborar,
 #: quando existe; depois o ato que **avança** o Edital; e, publicado, o trabalho do dia. Devolver e
@@ -300,6 +336,11 @@ class Hierarquia:
 
     def __bool__(self):
         return bool(self.principal or self.secundarias or self.terminais)
+
+    @property
+    def tem_reversivel(self):
+        """Há suspensão ou retomada das inscrições no cartão (194): a frase dele diz a diferença."""
+        return any(acao.reversivel for acao in self.terminais)
 
 
 def hierarquia(conjunto):

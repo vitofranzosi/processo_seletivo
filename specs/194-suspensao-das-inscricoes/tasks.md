@@ -17,10 +17,10 @@ Polish). Caminhos relativos a `backend/`, salvo os que começam por `../`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Ambiente isolado: `uv sync --extra dev --extra navegador`; `.env` da worktree com
+- [X] T001 Ambiente isolado: `uv sync --extra dev --extra navegador`; `.env` da worktree com
   `DB_NAME=ps_194` e `POSTGRES_DB=ps_194`; `make preparar DB_NAME=ps_194`, conferindo que a linha da
   proteção não começa por zero.
-- [ ] T002 Chave `SUSPENSAO_DAS_INSCRICOES`: `true` em `config/settings/base.py` e
+- [X] T002 Chave `SUSPENSAO_DAS_INSCRICOES`: `true` em `config/settings/base.py` e
   `_booleano("SUSPENSAO_DAS_INSCRICOES", "false")` em `config/settings/production.py`, ao lado da
   `COMUNICADOS_DO_EDITAL`. Acrescentar o caso do padrão desligado em
   `tests/test_configuracao_producao.py`, ao lado do da `192`. Referências: FR-9692, T-011.
@@ -33,7 +33,7 @@ comportamento tem de ser idêntico ao de hoje.
 
 ### A régua
 
-- [ ] T003 Régua em `processo_seletivo/inscricoes/domain/periodo.py`:
+- [X] T003 Régua em `processo_seletivo/inscricoes/domain/periodo.py`:
   - `SUSPENSO = "suspenso"`;
   - `Periodo` com `suspensa_desde: datetime | None = None` e `antes_da_abertura: bool = False`;
   - `periodo_de_inscricoes(conteudo, agora, *, suspensao)`, **sem padrão**, com os quatro passos de T-003;
@@ -42,7 +42,7 @@ comportamento tem de ser idêntico ao de hoje.
 
   O valor `Suspensao(desde, numero)` em `processo_seletivo/inscricoes/domain/suspensao.py`. Referências:
   FR-9620, FR-9621, FR-9622, FR-9634, FR-9672, FR-9674, T-003.
-- [ ] T004 [P] Testes da régua em `tests/unit/inscricoes/test_periodo_suspenso.py`, uma tabela de casos:
+- [X] T004 [P] Testes da régua em `tests/unit/inscricoes/test_periodo_suspenso.py`, uma tabela de casos:
   - sem suspensão: os quatro estados de hoje, idênticos;
   - suspensão com período aberto: `suspenso`, não aberto;
   - suspensão antes do início: `suspenso` com `antes_da_abertura`; retomada antes do início: `futuro`;
@@ -55,11 +55,11 @@ comportamento tem de ser idêntico ao de hoje.
 
 ### Os atos no banco
 
-- [ ] T005 Modelos `SuspensaoDasInscricoes` e `RetomadaDasInscricoes` em
+- [X] T005 Modelos `SuspensaoDasInscricoes` e `RetomadaDasInscricoes` em
   `processo_seletivo/inscricoes/models.py`, com os campos e as constraints de `data-model.md`. Os dois
   são append-only no ORM: `save` e `delete` recusam, como `CancelamentoDaInscricao`. Referências: FR-9600,
   FR-9610, FR-9683, T-002.
-- [ ] T006 Migration `processo_seletivo/inscricoes/migrations/0011_suspensao.py`:
+- [X] T006 Migration `processo_seletivo/inscricoes/migrations/0011_suspensao.py`:
   - as duas tabelas, o `UniqueConstraint(edital, numero)` e o `CHECK` do motivo;
   - os gatilhos append-only, no molde de `processo_seletivo/comunicados/migrations/0001_comunicados.py:18-55`;
   - o gatilho `BEFORE INSERT` que recusa a segunda suspensão aberta do Edital (T-002);
@@ -67,9 +67,9 @@ comportamento tem de ser idêntico ao de hoje.
 
   Ajustar a contagem por app em `tests/migrations/test_migrations.py`. Referências: FR-9602, FR-9610,
   FR-9683.
-- [ ] T007 As duas tabelas em `TABELAS_APPEND_ONLY` (`processo_seletivo/seguranca/papeis.py`). Ajustar as
+- [X] T007 As duas tabelas em `TABELAS_APPEND_ONLY` (`processo_seletivo/seguranca/papeis.py`). Ajustar as
   contagens dos testes de migrations e de permissões. Referências: FR-9683, T-018.
-- [ ] T008 [P] Testes de banco em `tests/integration/suspensao/test_append_only.py`:
+- [X] T008 [P] Testes de banco em `tests/integration/suspensao/test_append_only.py`:
   - `save` recusa nos dois modelos;
   - `UPDATE` e `DELETE` pelo papel de execução falham por privilégio;
   - os gatilhos recusam como superusuário;
@@ -77,7 +77,7 @@ comportamento tem de ser idêntico ao de hoje.
   - a segunda retomada da mesma suspensão é recusada pela unicidade.
 
   Referências: FR-9602, FR-9610, FR-9683.
-- [ ] T009 Leituras em `processo_seletivo/inscricoes/application/suspensao.py`:
+- [X] T009 Leituras em `processo_seletivo/inscricoes/application/suspensao.py`:
   `suspensao_aberta(edital_id)` e `suspensoes_abertas(edital_ids)`, uma consulta cada. Referência: T-004.
 
 ### Os chamadores da régua
@@ -85,43 +85,44 @@ comportamento tem de ser idêntico ao de hoje.
 Cada tarefa passa a suspensão obtida por T009 e não muda comportamento. O mapa completo está no plano,
 § *Leitores da régua*.
 
-- [ ] T010 Recebimento: `processo_seletivo/inscricoes/application/rascunho.py` (`:181`, `:460`),
+- [X] T010 Recebimento: `processo_seletivo/inscricoes/application/rascunho.py` (`:181`, `:460`),
   `submissao.py` (`:145`, `:218`) e `requerimentos/application/preencher.py` (`:207`), com a suspensão lida
   **sob a trava**, depois de reler a versão. Referências: FR-9620, FR-9623.
-- [ ] T011 Cancelamento da titular: `processo_seletivo/inscricoes/application/cancelamento.py:115-120`
+- [X] T011 Cancelamento da titular: `processo_seletivo/inscricoes/application/cancelamento.py:115-120`
   passa a ler `admite_cancelamento`, e não `recebe_inscricoes`; `processo_seletivo/portal/cancelamento.py:258`
   oferece a ação pela mesma função. As recusas da FR-9202 da `190` não mudam. Referências: FR-9634, T-013.
-- [ ] T012 [P] Portal: `processo_seletivo/portal/views.py` (`:160`, `:377` em lote, `:686`, `:1685`,
+- [X] T012 [P] Portal: `processo_seletivo/portal/views.py` (`:160`, `:377` em lote, `:686`, `:1685`,
   `:1769`) e `portal/ficha.py:385`. Referência: T-004.
-- [ ] T013 [P] Gestão: `processo_seletivo/interface/andamento.py` (`:2142`, `:2201`), `visao_geral.py`
+- [X] T013 [P] Gestão: `processo_seletivo/interface/andamento.py` (`:2142`, `:2201`), `visao_geral.py`
   (`:444`, `:609` em lote), `supervisao.py` (`:374`, `:460` em lote), `relatorio_do_edital.py` (`:608`,
   `:679`), `views.py:7784` e `centro.py:560`. Referência: T-004.
-- [ ] T014 [P] Conjunto e sorteio: `processo_seletivo/avaliacoes/application/distribuicao.py:159`,
+- [X] T014 [P] Conjunto e sorteio: `processo_seletivo/avaliacoes/application/distribuicao.py:159`,
   `divulgacao/application/inscricoes.py:403`, `sorteios/application/previa.py` (`:125`, `:277`, `:506`) e
   `sorteios/application/relacao.py:97`. Referência: T-012.
-- [ ] T015 [P] Encerramento: `processo_seletivo/processos/application/pendencias_do_edital.py`
+- [X] T015 [P] Encerramento: `processo_seletivo/processos/application/pendencias_do_edital.py`
   (`:143-159`, `:286-294`). Referência: T-012.
-- [ ] T016 [P] Domínio puro: `processo_seletivo/editais/domain/fase_do_evento.py:68` e quem a chama
+- [X] T016 [P] Domínio puro: `processo_seletivo/editais/domain/fase_do_evento.py:68` e quem a chama
   (`interface/agenda.py:449,532`); o `Contexto` do Assistente ganha `suspensao`
   (`duvidas/domain/estruturas.py:134`), preenchido em `duvidas/application/consultar.py`, e
   `duvidas/domain/{respostas,fontes,explicacao}.py` o repassam. Referência: T-004.
-- [ ] T017 [P] Validação do conteúdo: `processo_seletivo/editais/domain/validation.py` (`:3306`, `:3724`,
+- [X] T017 [P] Validação do conteúdo: `processo_seletivo/editais/domain/validation.py` (`:3306`, `:3724`,
   `:3769`) passa `suspensao=None`, com o comentário de que antes da publicação não há ato possível.
   Referência: T-003.
-- [ ] T018 Exaustividade em `tests/test_exaustividade_do_periodo.py`: para cada mapa de estado do período
+- [X] T018 Exaustividade em `tests/test_exaustividade_do_periodo.py`: para cada mapa de estado do período
   (os cinco de T-005 e os templates de § *medições* do research), o estado `suspenso` tem resposta
   definida e diferente de "não iniciada", "não designado", "não declara período" e "sem impedimento".
   Neste ponto o teste falha de propósito: os ramos entram nas histórias, e ele fica verde no fim da US5.
   Marcá-lo `xfail(strict=True)` com o motivo, e tirar a marca na T058. Referências: FR-9622, T-005.
 
 ### Autorização e comando
-
-- [ ] T019 Capacidade `inscricoes:suspender`, só no `"gestor"`, em
+  *Feita sem o `xfail`: os ramos que ela cobra entraram já no incremento A — o Centro, a vitrine,
+  a fase do Evento, o encerramento e a linha do andamento.*
+- [X] T019 Capacidade `inscricoes:suspender`, só no `"gestor"`, em
   `processo_seletivo/interface/identidade.py:71-90`, com a frase em `DESCRICOES` e o comentário de que ela
   não é a de cancelar. Teste de papel em `tests/authorization/test_papel_da_suspensao.py`, no molde de
   `tests/authorization/test_papel_do_comunicado.py`, e a lista do Gestor em
   `tests/authorization/test_finalizacao.py`. Referências: FR-9680, T-007.
-- [ ] T020 `comando_de_suspensao` em `processo_seletivo/inscricoes/application/suspensao.py`, no molde de
+- [X] T020 `comando_de_suspensao` em `processo_seletivo/inscricoes/application/suspensao.py`, no molde de
   `processo_seletivo/comunicados/application/comando.py:189-209`: chave (404), `command_context()`, trava
   do Processo `FOR UPDATE`, releitura do Edital, autorização (404 fora do escopo, 403 dentro sem a
   capacidade), estado, `reserve`. Referências: FR-9670, FR-9680, FR-9681, FR-9692, T-006.
@@ -135,89 +136,90 @@ recusado; o rascunho legível; a página diz "suspensas"; nenhuma data muda (SC-
 
 ### Documento e prévia
 
-- [ ] T021 [US1] Documento em `processo_seletivo/inscricoes/infrastructure/documento_da_suspensao.py`:
+- [X] T021 [US1] Documento em `processo_seletivo/inscricoes/infrastructure/documento_da_suspensao.py`:
   `render_suspensao_pdf(conteudo, previa=False)`, sobre `Composicao(metrica=METRICA_DO_EDITAL)` e
   `render_documento(..., estrito=True)`, no molde de `divulgacao/infrastructure/documento_da_validade.py:86-114`;
   título "Suspensão das inscrições nº N — Edital nº …"; o texto montado pelo GPS (FR-9642) e o motivo em
   parágrafo próprio, rotulado; a prévia com `marca="PRÉVIA"`. Referências: FR-9640, FR-9641, FR-9642,
   FR-9644, T-009.
-- [ ] T022 [P] [US1] Testes do documento em `tests/unit/inscricoes/test_documento_da_suspensao.py`:
+- [X] T022 [P] [US1] Testes do documento em `tests/unit/inscricoes/test_documento_da_suspensao.py`:
   determinístico; título e número; as frases obrigatórias da FR-9642; nenhuma de "encerradas",
   "prorrogado", "cancelado"; composto em menos de 1 s. Referências: FR-9642, FR-9643.
-- [ ] T023 [US1] Prévia e assinatura em `processo_seletivo/inscricoes/application/suspensao.py`:
+- [X] T023 [US1] Prévia e assinatura em `processo_seletivo/inscricoes/application/suspensao.py`:
   `previa_da_suspensao(...)` com número, alcance e período publicado, e a assinatura de T-008; detecção de
   CPF no motivo, reusando `processo_seletivo/comunicados/domain/texto.py:148` (`cpfs`), e o limite de 10 a
   1.000 caracteres. Referências: FR-9603, FR-9605, FR-9644, FR-9679, FR-9684, T-008.
 
 ### O ato
 
-- [ ] T024 [US1] `suspender(...)` em `processo_seletivo/inscricoes/application/suspensao.py`, conforme
+- [X] T024 [US1] `suspender(...)` em `processo_seletivo/inscricoes/application/suspensao.py`, conforme
   `contracts/atos.md`: recusas `nada_a_suspender` e `ja_suspensas` (a régua relida sob a trava); número
   `max + 1`; autoridade e unidade por `contexto_do_ato` e `colunas_da_unidade`
   (`publicacoes/application/contexto_do_ato.py:51,83`); documento composto; alcance gravado; trilha por
   `auditar` (`avaliacoes/application/trilha.py:28`) com a operação `SUSPENDER_INSCRICOES`; idempotência.
   `IntegrityError` do banco vira 409 `conflict`. Referências: FR-9600, FR-9601, FR-9602, FR-9604, FR-9671,
   FR-9673, FR-9682, T-019.
-- [ ] T025 [P] [US1] Testes do ato em `tests/integration/suspensao/test_suspender.py`: cada recusa do
+- [X] T025 [P] [US1] Testes do ato em `tests/integration/suspensao/test_suspender.py`: cada recusa do
   contrato com o seu código; o ato grava o que o data-model diz; datas do Cronograma e inscrições
   idênticas antes e depois (SC-3404); idempotência sem segundo ato; prévia desatualizada recusa.
   Referências: FR-9600 a FR-9605, FR-9673, FR-9677, FR-9679.
-- [ ] T026 [P] [US1] Concorrência em `tests/integration/suspensao/test_concorrencia.py` (transacional,
+- [X] T026 [P] [US1] Concorrência em `tests/integration/suspensao/test_concorrencia.py` (transacional,
   duas conexões): 100 pares envio × suspensão, nenhum envio aceito depois do instante da suspensão; 100
   pares de suspensões concorrentes, exatamente uma por par. Referências: FR-9670, FR-9671, SC-3401,
   SC-3402.
 
 ### Avisos
-
-- [ ] T027 [US1] Origens `SUSPENSAO` e `RETOMADA` em `processo_seletivo/avisos/domain/nomes.py` (`ORIGENS`,
+  *O padrão do teste é 25 pares (`SUSPENSAO_PARES_CONCORRENTES`); a medição com 100, da SC-3401 e
+  da SC-3402, passou em 17/12, em série, no banco `ps_194_conc`.*
+- [X] T027 [US1] Origens `SUSPENSAO` e `RETOMADA` em `processo_seletivo/avisos/domain/nomes.py` (`ORIGENS`,
   `ORIGEM_POR_EXTENSO`) e coluna `ato_da_suspensao` em `processo_seletivo/avisos/models.py`; migration
   `processo_seletivo/avisos/migrations/0006_origem_suspensao.py` no molde da `0005_origem_coincidencia.py`,
   com os quatro CHECKs recriados e o CHECK novo da coluna. Ajustar a contagem por app. Referências:
   FR-9648, T-010.
-- [ ] T028 [US1] Lote dentro do ato em `processo_seletivo/inscricoes/application/suspensao.py`
+- [X] T028 [US1] Lote dentro do ato em `processo_seletivo/inscricoes/application/suspensao.py`
   (`criar_avisos_da_suspensao`), no molde de `agendamento/application/avisar.py:82-145`: chave de avisos,
   destinatários (rascunhos e `SUBMETIDA`) com `enderecos_das_inscricoes`, dedupe por `identity_subject`,
   idempotência, `bulk_create`. Os textos da suspensão nos dois casos (`contracts/telas.md` §7), em
   `avisos/application/despacho.py:357-372`, sem o motivo. Referências: FR-9646, FR-9647, FR-9648, FR-9677,
   FR-9678.
-- [ ] T029 [P] [US1] Testes dos avisos em `tests/integration/suspensao/test_avisos.py`: um aviso por pessoa
+- [X] T029 [P] [US1] Testes dos avisos em `tests/integration/suspensao/test_avisos.py`: um aviso por pessoa
   (rascunho, enviada, e quem tem os dois recebe um só); nenhum com a chave de avisos desligada, e o ato
   publicado mesmo assim; sem rascunho, sem aviso; o corpo sem o motivo; o despacho não altera nada.
   Referências: FR-9646 a FR-9648, FR-9677, FR-9678, SC-3409.
 
 ### Gestão
 
-- [ ] T030 [US1] Cartão "Interromper o Edital" em `processo_seletivo/interface/acoes.py:287-327` e
+- [X] T030 [US1] Cartão "Interromper o Edital" em `processo_seletivo/interface/acoes.py:287-327` e
   `interface/templates/interface/centro_do_edital.html:383-392`: as três ações, a marca reversível ou
   irreversível, a linha sem link com o motivo quando não há o que suspender, e nada de suspender com a
   chave desligada (`contracts/telas.md` §1). Referências: FR-9656, UX-1400.
-- [ ] T031 [US1] Tela de suspender: views em `processo_seletivo/interface/suspensao.py`, rotas
+- [X] T031 [US1] Tela de suspender: views em `processo_seletivo/interface/suspensao.py`, rotas
   `editais/<uuid>/inscricoes/suspender` e `.../previa.pdf` em `interface/urls.py`, template
   `interface/templates/interface/suspender_inscricoes.html` e `interface/static/interface/telas/suspensao.{css,js}`,
   conforme `contracts/telas.md` §2: o que faz, o alcance, motivo e autoridade
   (`_escolha_da_autoridade.html`), prévia na mesma página, publicação desabilitada depois de mudar o
   motivo. Referências: FR-9605, FR-9644, FR-9659, FR-9678, UX-1401, UX-1402, UX-1405.
-- [ ] T032 [US1] Portas: `interface/suspensao.py` em `MODULOS_DE_VIEW` (`tests/test_gramatica_das_portas.py:30`)
+- [X] T032 [US1] Portas: `interface/suspensao.py` em `MODULOS_DE_VIEW` (`tests/test_gramatica_das_portas.py:30`)
   e a linha da `194` no inventário `../specs/033-navegacao-por-capacidade/inventario-das-negativas.md`
   (tabela "O que mudou"). Referência: FR-9681.
-- [ ] T033 [P] [US1] Testes da gestão em `tests/interface/test_suspensao_gestao.py` e
+- [X] T033 [P] [US1] Testes da gestão em `tests/interface/test_suspensao_gestao.py` e
   `tests/interface/test_suspensao_permissoes.py`: o cartão por papel e por chave; a tela com o alcance; a
   publicação pela interface; 403 e 404; nenhuma ação com a chave desligada (SC-3407). Referências:
   FR-9656, FR-9680, FR-9681, FR-9692, SC-3407.
 
 ### Portal
 
-- [ ] T034 [US1] Frase e marca do período em `processo_seletivo/portal/templates/portal/_periodo.html:16-38`,
+- [X] T034 [US1] Frase e marca do período em `processo_seletivo/portal/templates/portal/_periodo.html:16-38`,
   `_cartao_da_selecao.html` e `portal/leitura.py:285-321` (marca "Suspensa"), com o link para o documento;
   o desfecho do Edital continua vencendo. Referências: FR-9650, UX-1403.
-- [ ] T035 [US1] "Edital e documentos": `documentos_publicos(edital)` em
+- [X] T035 [US1] "Edital e documentos": `documentos_publicos(edital)` em
   `processo_seletivo/inscricoes/application/suspensao.py`, contexto em `portal/views.py:786-816`, laço em
   `portal/templates/portal/_documentos_do_edital.html`, condição de `selecao.html:557`, e a rota
   `<uuid:edital_id>/suspensoes/<int:numero>/documento.pdf` em `portal/urls.py`, servindo os bytes
   gravados. A rota pública **não** passa pela chave. `documentos_publicos` é o **único** leitor público
   dos documentos, e a rota do PDF passa por ele: é o ponto onde a decisão da G-2 da `192` se encaixará,
   como o seletor público dos comunicados. Referências: FR-9640, FR-9685, FR-9693.
-- [ ] T036 [P] [US1] Testes do portal em `tests/portal/test_suspensao_publica.py`: cabeçalho e vitrine com
+- [X] T036 [P] [US1] Testes do portal em `tests/portal/test_suspensao_publica.py`: cabeçalho e vitrine com
   "Inscrições suspensas desde …" e a marca; sem "Faltam N dias" (regressão: a condição já exclui); o
   documento em "Edital e documentos" e o PDF; a página igual com a chave desligada (FR-9693). Referências:
   FR-9650, FR-9640, FR-9693.
@@ -229,29 +231,29 @@ recusado; o rascunho legível; a página diz "suspensas"; nenhuma data muda (SC-
 **Goal**: o cenário 2. **Independent Test**: suspender e retomar; o envio volta; o rascunho guardado é
 enviado; nenhuma superfície diz "prorrogado".
 
-- [ ] T037 [US2] Documento da retomada em
+- [X] T037 [US2] Documento da retomada em
   `processo_seletivo/inscricoes/infrastructure/documento_da_suspensao.py`: `render_retomada_pdf`, com o
   instante, o término que vale e a Retificação citada (nula nesta fase). Testes em
   `tests/unit/inscricoes/test_documento_da_suspensao.py`. Referências: FR-9640, FR-9642, FR-9643.
-- [ ] T038 [US2] `previa_da_retomada` e `retomar(...)` em `processo_seletivo/inscricoes/application/suspensao.py`,
+- [X] T038 [US2] `previa_da_retomada` e `retomar(...)` em `processo_seletivo/inscricoes/application/suspensao.py`,
   conforme `contracts/atos.md`: recusas `nao_ha_suspensao`, `termino_publicado_passou` e as comuns;
   `termino_que_vale`; trilha `RETOMAR_INSCRICOES`; avisos aos rascunhos (texto da retomada em
   `avisos/application/despacho.py`). Referências: FR-9610, FR-9611, FR-9612, FR-9614, FR-9615, FR-9646.
-- [ ] T039 [US2] Tela de retomar: rota `editais/<uuid>/inscricoes/retomar`, template
+- [X] T039 [US2] Tela de retomar: rota `editais/<uuid>/inscricoes/retomar`, template
   `interface/templates/interface/retomar_inscricoes.html`, a linha "Retomar as inscrições" no cartão,
   conforme `contracts/telas.md` §1 e §3. Rota pública `<uuid:edital_id>/retomadas/<int:numero>/documento.pdf`.
   Referências: FR-9615, FR-9656.
-- [ ] T040 [US2] Histórico na página do Edital: `historico(edital)` e a seção com os pares
+- [X] T040 [US2] Histórico na página do Edital: `historico(edital)` e a seção com os pares
   suspensão–retomada, autoria, motivo, alcance, documentos e o link para o Histórico filtrado.
   Referência: FR-9658.
-- [ ] T041 [P] [US2] Testes em `tests/integration/suspensao/test_retomar.py`: o envio volta até o término
+- [X] T041 [P] [US2] Testes em `tests/integration/suspensao/test_retomar.py`: o envio volta até o término
   publicado; o rascunho guardado é enviado sem perda (SC-3404); a segunda retomada recusada; 100 pares de
   retomadas concorrentes (SC-3402); suspender de novo cria a nº 2. Referências: FR-9610, FR-9611, FR-9616,
   SC-3402, SC-3404.
-- [ ] T042 [P] [US2] Regressão da prorrogação em `tests/portal/test_suspensao_publica.py`: depois de
+- [X] T042 [P] [US2] Regressão da prorrogação em `tests/portal/test_suspensao_publica.py`: depois de
   suspender e retomar, o Kit (`interface/kit_textos.py:63-69`, `kit_peca.py`), o relatório do Edital e a
   página não dizem "prorrogado". Referência: FR-9654.
-
+  *A página pública está coberta; o Kit e o relatório entram no percurso da T056 (US5).*
 **Checkpoint**: incremento A completo junto da US6 — parar e voltar pela interface.
 
 ## Phase 5: User Story 6 — a comissão não fecha o conjunto durante a suspensão (P2)
@@ -259,13 +261,13 @@ enviado; nenhuma superfície diz "prorrogado".
 **Goal**: o cenário 5. **Independent Test**: suspenso, distribuir e congelar a relação recusam; encerrar
 recusa; cancelar passa.
 
-- [ ] T043 [US6] `processo_seletivo/avaliacoes/domain/conjunto.py`: `EM_CURSO` com `SUSPENSO` (`:42`) e a
+- [X] T043 [US6] `processo_seletivo/avaliacoes/domain/conjunto.py`: `EM_CURSO` com `SUSPENSO` (`:42`) e a
   redação da suspensão em `recusa_por_inscricoes_em_curso` (`:68-94`), dizendo o que fazer. Referências:
   FR-9659, FR-9660, T-012.
-- [ ] T044 [US6] `processo_seletivo/processos/application/pendencias_do_edital.py`: impedimento
+- [X] T044 [US6] `processo_seletivo/processos/application/pendencias_do_edital.py`: impedimento
   `PERIODO_SUSPENSO` em `_do_periodo` (`:143-159`), com a frase em `frase` (`:320`); `_dos_rascunhos`
   conta os rascunhos do Edital suspenso. Referências: FR-9661, T-012.
-- [ ] T045 [P] [US6] Testes em `tests/integration/suspensao/test_conjunto_e_encerramento.py`: distribuir,
+- [X] T045 [P] [US6] Testes em `tests/integration/suspensao/test_conjunto_e_encerramento.py`: distribuir,
   congelar a relação e aferir recusam com a frase; encerrar recusa com `PERIODO_SUSPENSO`; cancelar
   passa, a retomada é recusada depois, e as superfícies dizem "cancelado"; os demais atos do Edital
   (recurso, resultado, convocação) continuam como antes. Referências: FR-9660, FR-9661, FR-9663, FR-9676.

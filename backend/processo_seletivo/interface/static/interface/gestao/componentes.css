@@ -111,6 +111,10 @@ as duas linhas, em vez de se partir com o texto.
 .marca-irreversivel{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
   color:var(--vermelho);background:var(--vermelho-fundo);padding:.1rem .45rem;border-radius:3px;
   align-self:center}
+/* A suspensão das inscrições, no mesmo cartão (194, UX-1400): a marca contrária, sem o vermelho. */
+.marca-reversivel{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+  color:var(--azul);background:var(--azul-fundo);padding:.1rem .45rem;border-radius:3px;
+  align-self:center}
 .remover-linha{margin:.75rem 0 0;padding-top:.75rem;border-top:1px solid var(--borda);
   display:flex;align-items:center;gap:.4rem;font-size:.875rem}
 .acoes-linha{margin:.5rem 0 0;text-align:right}

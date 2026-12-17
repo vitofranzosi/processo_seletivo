@@ -114,7 +114,7 @@ def test_procura_recursos_e_retificacao(pendente):
 
     vigente = effective_version(edital_id=edital.id, at=REFERENCIA).content
     serie = supervisao.serie_do_edital(
-        edital, periodo_de_inscricoes(vigente, REFERENCIA), REFERENCIA
+        edital, periodo_de_inscricoes(vigente, REFERENCIA, suspensao=None), REFERENCIA
     )
     assert tuple(serie) == relatorio.serie
 

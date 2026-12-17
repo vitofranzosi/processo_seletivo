@@ -72,6 +72,10 @@ MODULOS_DE_VIEW = (
     # `DomainError`, e a falta de capacidade no escopo é a recusa explicada. Entra para que um 404
     # futuro não escape do inventário.
     RAIZ / "processo_seletivo/interface/comunicados.py",
+    # A suspensão e a retomada das inscrições (194): nenhum 404 próprio — as recusas são
+    # `DomainError`, e a falta da capacidade no escopo é a recusa explicada. Entra para que um 404
+    # futuro não escape do inventário.
+    RAIZ / "processo_seletivo/interface/suspensao.py",
     RAIZ / "processo_seletivo/interface/agenda_da_etapa.py",
     # A importação por arquivo (183): o porteiro é a pergunta do cartão da Identificação, e os
     # downloads da skill recusam o nome fora da lista literal.

@@ -36,6 +36,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao, nao_enc
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente, etapas_vigentes
 from processo_seletivo.comissoes.models import AlocacaoEtapa, MembroComissao
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.recursos.application.selectors import reavaliacoes_pendentes
@@ -156,7 +157,9 @@ def _exigir_conjunto_fechado(edital):
     A recusa acontece antes de qualquer leitura de membro ou inscrição, porque o que ela diz não
     depende de quem foi selecionado — depende só do prazo.
     """
-    recusa = recusa_por_inscricoes_em_curso(conteudo_vigente(edital), timezone.now())
+    recusa = recusa_por_inscricoes_em_curso(
+        conteudo_vigente(edital), timezone.now(), suspensao=suspensao_aberta(edital.id)
+    )
     if recusa is not None:
         raise recusa
 

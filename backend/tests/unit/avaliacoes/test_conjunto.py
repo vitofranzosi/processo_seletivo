@@ -36,9 +36,9 @@ def test_periodo_aberto_recusa_e_diz_ate_quando():
     """A recusa precisa dizer quando o conjunto fecha: "não pode" sozinho não tem saída."""
     conteudo = cronograma(inicio=AGORA - timedelta(days=2), fim=AGORA + timedelta(days=3))
 
-    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA)
+    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None)
 
-    assert not conjunto_fechado(conteudo, AGORA)
+    assert not conjunto_fechado(conteudo, AGORA, suspensao=None)
     assert recusa is not None
     assert "07/09/2026" in str(recusa.detail)
     assert "sem avaliador quem se inscrever depois" in str(recusa.detail)
@@ -55,7 +55,7 @@ def test_o_termino_e_dito_no_fuso_institucional_e_nao_em_utc():
     fim = datetime(2026, 9, 7, 2, 59, tzinfo=UTC)
     conteudo = cronograma(inicio=datetime(2026, 9, 1, 12, 0, tzinfo=UTC), fim=fim)
 
-    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA)
+    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None)
 
     assert recusa is not None
     assert "06/09/2026 às 23:59" in str(recusa.detail)
@@ -67,7 +67,7 @@ def test_periodo_aberto_sem_termino_recusa_sem_inventar_prazo():
     """Sem término declarado o Edital não fixou prazo, e o sistema não pode fixá-lo por ele."""
     conteudo = cronograma(inicio=AGORA - timedelta(days=2))
 
-    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA)
+    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None)
 
     assert recusa is not None
     assert "não declarou término" in str(recusa.detail)
@@ -76,7 +76,7 @@ def test_periodo_aberto_sem_termino_recusa_sem_inventar_prazo():
 def test_periodo_futuro_recusa_porque_o_conjunto_sequer_comecou():
     conteudo = cronograma(inicio=AGORA + timedelta(days=1), fim=AGORA + timedelta(days=5))
 
-    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA)
+    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None)
 
     assert recusa is not None
     assert "ainda não começou" in str(recusa.detail)
@@ -85,28 +85,30 @@ def test_periodo_futuro_recusa_porque_o_conjunto_sequer_comecou():
 def test_periodo_encerrado_admite_distribuir():
     conteudo = cronograma(inicio=AGORA - timedelta(days=9), fim=AGORA - timedelta(days=1))
 
-    assert conjunto_fechado(conteudo, AGORA)
-    assert recusa_por_inscricoes_em_curso(conteudo, AGORA) is None
+    assert conjunto_fechado(conteudo, AGORA, suspensao=None)
+    assert recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None) is None
 
 
 def test_sem_evento_designado_a_regra_nao_se_aplica():
     """Ausência de prazo não é prazo aberto: o Edital não recebe inscrição por este sistema."""
     conteudo = cronograma(inicio=AGORA - timedelta(days=2), designado=False)
 
-    assert conjunto_fechado(conteudo, AGORA)
-    assert recusa_por_inscricoes_em_curso(conteudo, AGORA) is None
+    assert conjunto_fechado(conteudo, AGORA, suspensao=None)
+    assert recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None) is None
 
 
 @pytest.mark.parametrize("conteudo", [{}, {"schedule": []}, {"schedule": [{}]}])
 def test_conteudo_sem_cronograma_nao_bloqueia(conteudo):
-    assert recusa_por_inscricoes_em_curso(conteudo, AGORA) is None
+    assert recusa_por_inscricoes_em_curso(conteudo, AGORA, suspensao=None) is None
 
 
 def test_a_relacao_do_sorteio_recebe_a_mesma_recusa_com_a_propria_consequencia():
     """A regra é uma só (021, US1); o que muda é o que o ato deixaria para trás."""
     conteudo = cronograma(inicio=AGORA - timedelta(days=2), fim=AGORA + timedelta(days=3))
 
-    recusa = recusa_por_inscricoes_em_curso(conteudo, AGORA, consequencia=CONGELAR_A_RELACAO)
+    recusa = recusa_por_inscricoes_em_curso(
+        conteudo, AGORA, consequencia=CONGELAR_A_RELACAO, suspensao=None
+    )
 
     assert recusa.code == "inscricoes_em_curso"
     assert "07/09/2026" in str(recusa.detail)

@@ -92,7 +92,7 @@ def test_o_rascunho_aberto_diz_o_prazo_do_envio(client, selecao):
     """FR-8106: no rascunho, o término do período de inscrições, na forma da convocação (118)."""
     registro = inscricao(selecao, MARIA)
     identificar(client, MARIA)
-    periodo = periodo_de_inscricoes(_conteudo(selecao), timezone.now())
+    periodo = periodo_de_inscricoes(_conteudo(selecao), timezone.now(), suspensao=None)
     assert periodo.fim is not None and periodo.estado == "aberto", "a fixture precisa de prazo"
 
     item = _item(client.get(reverse("portal:inscricoes")).content.decode(), registro)
@@ -196,7 +196,7 @@ def test_o_rascunho_fechado_nao_tem_prazo():
             }
         ]
     }
-    fechado = periodo_de_inscricoes(conteudo, AGORA)
+    fechado = periodo_de_inscricoes(conteudo, AGORA, suspensao=None)
 
     assert _prazo(enviada=False, fechada=fechado, periodo=fechado) is None
 
@@ -209,7 +209,10 @@ def test_o_periodo_sem_termino_nao_tem_prazo():
         ]
     }
 
-    assert _prazo(enviada=False, periodo=periodo_de_inscricoes(conteudo, AGORA)) is None
+    assert (
+        _prazo(enviada=False, periodo=periodo_de_inscricoes(conteudo, AGORA, suspensao=None))
+        is None
+    )
 
 
 def test_o_rascunho_aberto_da_o_termino_do_periodo():
@@ -223,7 +226,10 @@ def test_o_rascunho_aberto_da_o_termino_do_periodo():
         ]
     }
 
-    assert _prazo(enviada=False, periodo=periodo_de_inscricoes(conteudo, AGORA)) == FUTURO
+    assert (
+        _prazo(enviada=False, periodo=periodo_de_inscricoes(conteudo, AGORA, suspensao=None))
+        == FUTURO
+    )
 
 
 # --- Minha inscrição e Acompanhar ----------------------------------------------------------------

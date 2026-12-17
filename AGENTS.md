@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, são **87** com os comunicados do Edital da `192` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, são **89** com a suspensão e a retomada das inscrições da `194` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -228,6 +228,15 @@ comunicado **não passa** por `ensure_processo_accepts_changes` — a exceção 
 mora no guardião próprio, `comunicados/domain/estado.py`, e nenhum outro ato a herda —; e **nenhum app
 do domínio pode ler o comunicado** (FR-9402): `tests/test_dependencia_do_comunicado.py` recusa todo
 import de `processo_seletivo.comunicados` fora da lista de apresentação.
+
+**A suspensão e a retomada das inscrições (194) também vêm desligadas em produção.** A chave
+`SUSPENSAO_DAS_INSCRICOES` nasce `true` em `base.py` e `false` em `production.py` (FR-9692), por decisão
+do usuário de 17/12 (`QE-4` da 194): o motivo é texto livre num documento que não se apaga, e cai sob
+a mesma G-2 dos comunicados — de modo que a L-1 dos comunicados só se cumpre em produção junto da
+L-2. **Desligada, só as ações somem** (FR-9693): uma suspensão já publicada continua parando o
+recebimento, e o portal continua dizendo "suspensas". A régua do período, `periodo_de_inscricoes`,
+**exige** a suspensão aberta como parâmetro, sem padrão: um chamador novo que a esqueça é `TypeError`,
+e não uma tela dizendo "abertas" com o recebimento parado.
 
 **As jornadas da gestão de acessos (107) rodam num navegador de verdade, e pedem o grupo
 `navegador`.** `uv sync --extra dev --extra navegador` traz o Playwright, e `uv run playwright install

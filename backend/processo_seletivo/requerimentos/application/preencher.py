@@ -198,13 +198,23 @@ def _inscricao_recebe_envio(inscricao, conteudo):
     """
     from django.utils import timezone
 
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
     from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
     from processo_seletivo.inscricoes.models import Inscricao
 
-    lido = Inscricao.objects.filter(pk=inscricao.pk).values_list("status", "edital__status").first()
+    lido = (
+        Inscricao.objects.filter(pk=inscricao.pk)
+        .values_list("status", "edital__status", "edital_id")
+        .first()
+    )
     if lido is None or lido[0] != Inscricao.Status.RASCUNHO:
         return False
-    return recebe_inscricoes(status=lido[1], conteudo=conteudo, agora=timezone.now())
+    return recebe_inscricoes(
+        status=lido[1],
+        conteudo=conteudo,
+        agora=timezone.now(),
+        suspensao=suspensao_aberta(lido[2]),
+    )
 
 
 def _estado_final_do_processo(inscricao, momento, chamada, status_do_processo):

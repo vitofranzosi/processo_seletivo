@@ -49,7 +49,7 @@ DEPOIS = TERMINO + timedelta(hours=1)
 )
 def test_evento_com_termino(agora, esperada):
     lido = evento("prova", termino=TERMINO)
-    assert fase_do_evento(lido, conteudo(lido), agora) == esperada
+    assert fase_do_evento(lido, conteudo(lido), agora, suspensao=None) == esperada
 
 
 @pytest.mark.parametrize(
@@ -62,7 +62,7 @@ def test_evento_sem_termino_conclui_no_instante_do_inicio(agora, esperada):
     A régua anterior do portal a mantinha *acontecendo agora* até a meia-noite — em UTC.
     """
     lido = evento("resultado")
-    assert fase_do_evento(lido, conteudo(lido), agora) == esperada
+    assert fase_do_evento(lido, conteudo(lido), agora, suspensao=None) == esperada
 
 
 @pytest.mark.parametrize(
@@ -72,20 +72,20 @@ def test_evento_sem_termino_conclui_no_instante_do_inicio(agora, esperada):
 def test_periodo_de_inscricoes_sem_termino_segue_aberto(agora, esperada):
     """A régua do período (FR-347): sem término, o período não conclui pelo início."""
     lido = evento("inscricoes", periodo=True)
-    assert fase_do_evento(lido, conteudo(lido), agora) == esperada
+    assert fase_do_evento(lido, conteudo(lido), agora, suspensao=None) == esperada
 
 
 @pytest.mark.parametrize("agora", [ANTES, DURANTE, DEPOIS])
 def test_cancelado_nao_tem_fase(agora):
     lido = evento("prova", termino=TERMINO, status="CANCELADO")
-    assert fase_do_evento(lido, conteudo(lido), agora) is None
-    assert fase_publica_do_evento(lido, conteudo(lido), agora) is None
+    assert fase_do_evento(lido, conteudo(lido), agora, suspensao=None) is None
+    assert fase_publica_do_evento(lido, conteudo(lido), agora, suspensao=None) is None
 
 
 @pytest.mark.parametrize("agora", [ANTES, DURANTE, DEPOIS])
 def test_sem_inicio_nao_tem_fase(agora):
     lido = evento("sem-inicio", inicio=None)
-    assert fase_do_evento(lido, conteudo(lido), agora) is None
+    assert fase_do_evento(lido, conteudo(lido), agora, suspensao=None) is None
 
 
 def test_periodo_cancelado_a_gestao_e_o_portal_leem_o_cancelamento():
@@ -96,8 +96,8 @@ def test_periodo_cancelado_a_gestao_e_o_portal_leem_o_cancelamento():
     """
     lido = evento("inscricoes", termino=TERMINO, periodo=True, status="CANCELADO")
 
-    assert fase_do_evento(lido, conteudo(lido), DURANTE) is None
-    assert fase_publica_do_evento(lido, conteudo(lido), DURANTE) is None
+    assert fase_do_evento(lido, conteudo(lido), DURANTE, suspensao=None) is None
+    assert fase_publica_do_evento(lido, conteudo(lido), DURANTE, suspensao=None) is None
 
 
 @pytest.mark.parametrize("agora", [ANTES, DURANTE, DEPOIS])
@@ -109,9 +109,9 @@ def test_fora_do_periodo_cancelado_as_duas_leituras_coincidem(agora):
         evento("cancelado", status="CANCELADO"),
     ]
     for lido in eventos:
-        assert fase_publica_do_evento(lido, conteudo(*eventos), agora) == fase_do_evento(
-            lido, conteudo(*eventos), agora
-        )
+        assert fase_publica_do_evento(
+            lido, conteudo(*eventos), agora, suspensao=None
+        ) == fase_do_evento(lido, conteudo(*eventos), agora, suspensao=None)
 
 
 def test_marcos_pendentes_tira_o_concluido_e_o_cancelado_e_mantem_o_em_curso():
@@ -121,7 +121,7 @@ def test_marcos_pendentes_tira_o_concluido_e_o_cancelado_e_mantem_o_em_curso():
     cancelado = evento("cancelado", inicio=INICIO + timedelta(days=1), status="CANCELADO")
     lido = conteudo(futuro, cancelado, concluido, em_curso)
 
-    pendentes = marcos_pendentes(lido, DURANTE)
+    pendentes = marcos_pendentes(lido, DURANTE, suspensao=None)
 
     assert [item[0]["id"] for item in pendentes] == ["em-curso", "futuro"]
     assert [item[3] for item in pendentes] == [EM_ANDAMENTO, PLANEJADO]

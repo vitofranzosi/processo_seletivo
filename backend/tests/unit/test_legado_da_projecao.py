@@ -37,7 +37,7 @@ def test_evento_sem_location_nao_escreve_local():
         ]
     }
 
-    (evento,) = leitura.cronograma(conteudo, AGORA)
+    (evento,) = leitura.cronograma(conteudo, AGORA, suspensao=None)
 
     assert evento["local"] == ""
 
@@ -54,18 +54,27 @@ def test_fase_declarada_pela_api_antiga_e_lida_como_nao_cancelado():
     }
     conteudo = {"schedule": [evento]}
 
-    assert leitura.situacao_do_evento(evento, conteudo, AGORA) == "futuro"
-    assert fase_do_evento(evento, conteudo, AGORA) == "PLANEJADO"
-    assert leitura.agora_e_proximo(conteudo, AGORA)["proximos"][0]["nome"] == "Resultado"
+    assert leitura.situacao_do_evento(evento, conteudo, AGORA, suspensao=None) == "futuro"
+    assert fase_do_evento(evento, conteudo, AGORA, suspensao=None) == "PLANEJADO"
+    assert (
+        leitura.agora_e_proximo(conteudo, AGORA, suspensao=None)["proximos"][0]["nome"]
+        == "Resultado"
+    )
 
 
 def test_evento_sem_inicio_nao_tem_fase_nem_e_proximo():
     evento = {"id": "e1", "description": "Sem data", "order": 0}
     conteudo = {"schedule": [evento]}
 
-    assert leitura.situacao_do_evento(evento, conteudo, AGORA) == ""
-    assert leitura.agora_e_proximo(conteudo, AGORA) == {"em_andamento": [], "proximos": []}
+    assert leitura.situacao_do_evento(evento, conteudo, AGORA, suspensao=None) == ""
+    assert leitura.agora_e_proximo(conteudo, AGORA, suspensao=None) == {
+        "em_andamento": [],
+        "proximos": [],
+    }
 
 
 def test_cronograma_vazio_nao_inventa_agora_nem_proximo():
-    assert leitura.agora_e_proximo({}, AGORA) == {"em_andamento": [], "proximos": []}
+    assert leitura.agora_e_proximo({}, AGORA, suspensao=None) == {
+        "em_andamento": [],
+        "proximos": [],
+    }
