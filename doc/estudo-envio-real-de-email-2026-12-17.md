@@ -60,7 +60,7 @@ dados do setor de correio.
 | # | Achado | Gravidade | Efeito |
 |---|---|---|---|
 | A-1 | **No compose, o `environment:` do `app` sobrescreve o `backend/.env`** para `DJANGO_EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT` e `EMAIL_USE_TLS`. | Alta para homologação | Na homologação (CEF-GPS, que roda o `compose.yaml`), **não dá para apontar ao SMTP real pelo `.env`**: ele é ignorado sem aviso. |
-| A-2 | **Nada roda `despachar_avisos` no compose.** O entrypoint só sobe o `runserver`; o timer `ps-avisos` existe só na receita de produção (§16.4/§21.4). | Alta para homologação | Na homologação, os avisos 066, 134 e 167 ficam pendentes e expiram depois de `AVISOS_JANELA_DE_DESPACHO_HORAS` (24 h), a menos que alguém rode o comando à mão. Testar envio real de aviso exige resolver isso. |
+| A-2 | **Nada roda `despachar_avisos` no compose.** O entrypoint só sobe o `runserver`; o timer `ps-avisos` existe só na receita de produção (§16.4/§21.4). | Baixa (só desenvolvimento) | **Na homologação, o despacho roda por um cron do sistema operacional do CEF-GPS**, fora do repositório (informado pelo usuário em 17/12). **Desde que o cron rode o comando dentro do container `app`** (por `docker compose exec app …`), ele herda o ambiente do compose e usa o mesmo correio de homologação: o aviso a destinatário permitido sai de verdade. Se o cron subir um processo com outro ambiente, ele não verá o backend novo. No compose local, sem o cron, o comando é rodado à mão. |
 | A-3 | **Sem `EMAIL_USE_SSL`** (porta 465, SSL implícito). Gap já conhecido (P-5 da auditoria de configurações, I-4 do guia). | Média | Se o SMTP institucional só oferecer a 465, nem produção nem homologação conectam. O Django suporta isso nativamente: basta ler a variável e recusar `TLS` e `SSL` ligados juntos. |
 | A-4 | **O guia (§10.3) diz que a homologação usa `config.settings.production` e SMTP real só para caixas da equipe**, mas a homologação real (CEF-GPS) roda o compose com settings de desenvolvimento. | Média (documental) | Quem segue o guia espera barreiras que a homologação não tem. Convém registrar o ambiente como ele é. |
 | A-5 | **Remetente de exemplo.** O `.env` de exemplo usa `nao-responda@exemplo.test`. | Alta quando ligar o real | Com envio real, o servidor institucional recusa o remetente, ou a mensagem vai para o spam (SPF, DKIM, DMARC). A homologação precisa de um `DEFAULT_FROM_EMAIL` autorizado pela TI. |
@@ -201,9 +201,8 @@ Cuidados de implementação:
    - fixar a versão do Mailpit (A-8);
    - `DEFAULT_FROM_EMAIL` autorizado no `.env` da homologação (A-5);
    - confirmar o perímetro da porta 8025 (A-7);
-   - resolver o despacho de avisos no compose (A-2), com um serviço `despacho` que rode
-     `python manage.py despachar_avisos` a cada 60 s sobre a mesma imagem. Sem isso, nenhum aviso
-     sai na homologação, com ou sem SMTP real.
+   - o despacho de avisos (A-2) já roda na homologação por cron do sistema operacional; nada a
+     fazer no compose.
 3. **Pequena mudança de código que vale para os dois caminhos**: ler `EMAIL_USE_SSL` (A-3), se a TI
    só oferecer a 465. `production.py` deve recusar `EMAIL_USE_TLS` e `EMAIL_USE_SSL` ligados juntos.
 4. **Caminho 2 só se a homologação precisar provar**, de ponta a ponta, que uma recusa do servidor
@@ -289,7 +288,5 @@ esvazie `CORREIO_REAL_PERMITIDOS` e rode o script de novo.
 
 ### O que continua em aberto
 
-- **A-2**: nada roda `despachar_avisos` no compose. Os avisos (066, 134 e 167) não saem na homologação,
-  nem ao Mailpit, até haver um serviço que rode o comando a cada minuto.
 - **A-4**: o §10.3 do guia descreve uma homologação com settings de produção, diferente do CEF-GPS.
 - **A-7** e **A-8**: o perímetro da porta 8025 e a versão fixa do Mailpit.
