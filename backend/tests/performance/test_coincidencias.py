@@ -62,4 +62,6 @@ def test_dez_mil_inscricoes_quinhentos_casos_e_fila_de_cinquenta_sem_n_mais_um(
         )
 
     assert len(pagina.object_list) == 50
-    assert len(consultas) <= 10
+    # 193 (FR-9520): +2 para ler, uma vez por Edital, a versão vigente que dá o fim do período de
+    # inscrições — o prazo do envio — e o teto que a decisão precisa manter. Fixo, com 500 casos.
+    assert len(consultas) <= 12

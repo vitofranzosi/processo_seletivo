@@ -113,6 +113,17 @@ def solicitar_complementacao(*, ator, caso, identity_subject):
     if hasattr(anterior, "sucessora"):
         return anterior.sucessora
     with command_context() as agora:
+        # **Só com as inscrições abertas** (193, FR-9524). A complementação pede outro arquivo, e
+        # depois do período o candidato não pode mais enviá-lo: o pedido seria uma ação sem saída.
+        from processo_seletivo.coincidencias.application.evidencias import periodo_do_envio
+
+        if not periodo_do_envio(caso.edital_id, agora).aberto:
+            raise DomainError(
+                "evidence_period_closed",
+                "O período de inscrições terminou, e com ele o envio de documentos. A comissão "
+                "decide com o que já recebeu.",
+                409,
+            )
         nova = SolicitacaoDeEvidencia.objects.create(
             caso=caso,
             identity_subject=identity_subject,

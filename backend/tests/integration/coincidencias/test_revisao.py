@@ -1,10 +1,11 @@
-from unittest.mock import patch
+from datetime import timedelta
 
 import pytest
 from django.utils import timezone
 
 from processo_seletivo.coincidencias.application import decisao, revisao
 from processo_seletivo.coincidencias.application.instrucao import registrar_manifestacao
+from processo_seletivo.coincidencias.application.participacao import aferir
 from processo_seletivo.coincidencias.models import (
     ConclusaoDaIdentidade,
     DecisaoDeCpfCoincidente,
@@ -29,7 +30,7 @@ def _conclusoes(cenario):
     }
 
 
-def test_revisao_tempestiva_cria_sucessora_e_preserva_a_decisao(caso_de_cpf_da_maria):
+def test_revisao_cria_sucessora_e_preserva_a_decisao(caso_de_cpf_da_maria):
     cenario = caso_de_cpf_da_maria
     ator = ator_institucional("presidente", "comissao:gerir")
     original = decisao.confirmar(
@@ -48,21 +49,21 @@ def test_revisao_tempestiva_cria_sucessora_e_preserva_a_decisao(caso_de_cpf_da_m
         recebida_em=timezone.now(),
     )
     previa = decisao.preparar(ator=ator, caso=cenario.caso, conclusoes=_conclusoes(cenario))
-    with patch.object(revisao, "tempestiva", return_value=True):
-        sucessora = revisao.confirmar(
-            ator=ator,
-            caso=cenario.caso,
-            manifestacao=pedido,
-            previa=previa,
-            fundamentacao="Revisão motivada.",
-        )
+    sucessora = revisao.confirmar(
+        ator=ator,
+        caso=cenario.caso,
+        manifestacao=pedido,
+        previa=previa,
+        fundamentacao="Revisão motivada.",
+    )
 
     assert sucessora.antecessora_id == original.id
     assert sucessora.natureza == DecisaoDeCpfCoincidente.Natureza.REVISAO
     assert DecisaoDeCpfCoincidente.objects.filter(pk=original.pk).exists()
 
 
-def test_pedido_fora_do_prazo_fica_registrado_sem_efeito_suspensivo(caso_de_cpf_da_maria):
+def test_pedido_muito_depois_da_decisao_ainda_e_processado(caso_de_cpf_da_maria):
+    """193 (FR-9531): não há prazo de revisão; o pedido tardio não é recusado por tempo."""
     cenario = caso_de_cpf_da_maria
     ator = ator_institucional("presidente", "comissao:gerir")
     decisao.confirmar(
@@ -77,19 +78,24 @@ def test_pedido_fora_do_prazo_fica_registrado_sem_efeito_suspensivo(caso_de_cpf_
         caso=cenario.caso,
         identity_subject=cenario.inscricao.identity_subject,
         natureza=ManifestacaoDoCaso.Natureza.REVISAO,
-        resumo_do_contato="Pedido tardio registrado.",
+        resumo_do_contato="Pedido recebido meses depois.",
         recebida_em=timezone.now(),
     )
+    pendente = aferir(
+        edital_id=cenario.caso.edital_id, instante=timezone.now() + timedelta(days=180)
+    )
+    assert cenario.caso.id in pendente.casos_pendentes
+
     previa = decisao.preparar(ator=ator, caso=cenario.caso, conclusoes=_conclusoes(cenario))
-    with (
-        patch.object(revisao, "tempestiva", return_value=False),
-        pytest.raises(Exception, match="não suspende automaticamente"),
-    ):
-        revisao.confirmar(
-            ator=ator,
-            caso=cenario.caso,
-            manifestacao=pedido,
-            previa=previa,
-            fundamentacao="Tentativa tardia.",
-        )
-    assert ManifestacaoDoCaso.objects.filter(pk=pedido.pk).exists()
+    revisao.confirmar(
+        ator=ator,
+        caso=cenario.caso,
+        manifestacao=pedido,
+        previa=previa,
+        fundamentacao="Revisão motivada.",
+    )
+
+    resolvida = aferir(
+        edital_id=cenario.caso.edital_id, instante=timezone.now() + timedelta(days=180)
+    )
+    assert cenario.caso.id not in resolvida.casos_pendentes

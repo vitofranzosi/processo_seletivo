@@ -121,8 +121,13 @@ class Participacao:
         return self.motivos.get(str(inscricao_id), NAO_ENVIADA)
 
 
-def participacao(edital, etapa_id):
+def participacao(edital, etapa_id, *, exigir_periodo=False):
     """A participação da Etapa, de `participacao_detalhada`, e o fato "lista ainda aberta".
+
+    **Sem esperar o fim do período de inscrições** (193, revisão do #625). A agenda não está entre
+    os atos da FR-8451, e as telas dela se montam enquanto as inscrições correm; exigir o período
+    aqui derrubava a distribuição, a configuração e o simulador até o fim das inscrições. O caso de
+    CPF pendente continua recusando, como desde a `182`.
 
     **Lista aberta** é a Etapa anterior sem Resultado — o mesmo fato que faz a prontidão não aplicar
     ainda a exigência de habilitação (`_exige_habilitacao_da_anterior`), perguntado à mesma função
@@ -131,7 +136,11 @@ def participacao(edital, etapa_id):
     conteudo = conteudo_vigente(edital)
     vigentes = {UUID(str(etapa["id"])): etapa for etapa in conteudo.get("stages") or []}
     participantes, eliminadas, aguardando, fora, _corte, alcance = prontidao.participacao_detalhada(
-        edital=edital, etapa_id=etapa_id, vigentes=vigentes, conteudo=conteudo
+        edital=edital,
+        etapa_id=etapa_id,
+        vigentes=vigentes,
+        conteudo=conteudo,
+        exigir_periodo=exigir_periodo,
     )
     motivos = {}
     for conjunto, motivo in (

@@ -74,6 +74,11 @@ def test_a_primeira_etapa_nao_consulta_progressao(cenario, gestor):
     O que este teste protege continua sendo o mesmo, e é a linha de baixo: o custo não cresce com a
     população. Um teto que subisse a cada feature sem justificativa escrita deixaria de proteger
     coisa alguma — e é por isso que ele é número, e não desigualdade folgada.
+
+    **De 6 para 9 na `193` (FR-9500).** A porta de CPF coincidente passou a correr em todo Edital,
+    e não só no que declarava a regra da `182`: a versão vigente (duas consultas, que a memória da
+    requisição lê uma vez só nas telas) e o recorte, que já pergunta se há caso — os casos só são
+    lidos quando há. Constante, como as demais.
     """
     inscrever(cenario["edital"], 2, primeiro=1)
-    assert custo(cenario) <= 6
+    assert custo(cenario) <= 9

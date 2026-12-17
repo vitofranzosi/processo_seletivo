@@ -1,10 +1,10 @@
 from types import SimpleNamespace
 
 import pytest
-from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.coincidencias.application.selectors import prazo_do_caso
 from processo_seletivo.coincidencias.domain.estados import (
+    ENCERRADOS,
     EstadoDoCaso,
     SinaisDoCaso,
     derivar_estado,
@@ -44,22 +44,6 @@ from processo_seletivo.coincidencias.domain.estados import (
             ),
             EstadoDoCaso.EM_REVISAO,
         ),
-        (
-            SinaisDoCaso(
-                tem_solicitacao=True,
-                tem_decisao_vigente=True,
-                revisao_encerrada=True,
-            ),
-            EstadoDoCaso.DEFINITIVO,
-        ),
-        (
-            SinaisDoCaso(
-                tem_solicitacao=False,
-                tem_decisao_vigente=True,
-                revisao_encerrada=True,
-            ),
-            EstadoDoCaso.DEFINITIVO,
-        ),
     ],
 )
 def test_estado_e_derivado_dos_atos_e_janelas(sinais, esperado):
@@ -71,40 +55,33 @@ def test_decisao_que_nao_cobre_o_universo_volta_para_analise():
         tem_solicitacao=True,
         tem_decisao_vigente=True,
         decisao_cobre_universo=False,
-        revisao_encerrada=True,
     )
 
     assert derivar_estado(sinais) is EstadoDoCaso.EM_ANALISE
 
 
-def test_revisao_pendente_prevalece_sobre_prazo_encerrado():
+def test_revisao_pendente_prevalece_sobre_a_decisao():
+    # Desde a `193` (D-001) a decisão vale na confirmação; um pedido de revisão registrado
+    # depois dela devolve o caso à pendência, sem prazo de revisão a consultar.
     sinais = SinaisDoCaso(
         tem_solicitacao=True,
         tem_decisao_vigente=True,
         tem_revisao_pendente=True,
-        revisao_encerrada=True,
     )
 
     assert derivar_estado(sinais) is EstadoDoCaso.EM_REVISAO
 
 
-def test_caso_decidido_sem_solicitacao_exibe_prazo_de_revisao_da_decisao():
-    fim = "2026-12-03T23:59:00-03:00"
-    evento = "00000000-0000-4000-8000-000000000182"
-    versao = SimpleNamespace(
-        content={
-            "coincidentCpfRule": {"reviewEventId": evento},
-            "schedule": [{"id": evento, "endAt": fim}],
-        }
-    )
-    decisao = SimpleNamespace(versao_consolidada=versao)
-    vazio = SimpleNamespace(all=lambda: [])
-    caso = SimpleNamespace(
-        solicitacoes=vazio,
-        decisoes=SimpleNamespace(all=lambda: [decisao]),
-    )
+def test_caso_decidido_nao_exibe_prazo():
+    # A `182` mostrava o fim do evento de revisão; sem esse evento (193), decidido não tem prazo.
+    caso = SimpleNamespace(solicitacoes=SimpleNamespace(all=lambda: []))
 
-    assert prazo_do_caso(caso, estado=EstadoDoCaso.DECIDIDO) == parse_datetime(fim)
+    assert prazo_do_caso(caso, estado=EstadoDoCaso.DECIDIDO) is None
+
+
+def test_decidido_e_terminal():
+    assert "DEFINITIVO" not in EstadoDoCaso.__members__
+    assert ENCERRADOS == {EstadoDoCaso.DECIDIDO, EstadoDoCaso.DISSOLVIDO}
 
 
 def test_todo_estado_tem_o_nome_que_a_tela_mostra():

@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.coincidencias.application.evidencias import (
+    INSTRUCOES,
     acoes_por_inscricao,
     pendencias_de_identificacao,
 )
@@ -53,7 +54,7 @@ def _enviar_documento(client, cenario):
 
 
 def _republicar(versao, conteudo):
-    """O snapshot publicado é append-only: como `encerrar_regra`, só com os gatilhos desligados."""
+    """O snapshot publicado é append-only: como `republicar`, só com os gatilhos desligados."""
     with transaction.atomic(), connection.cursor() as cursor:
         cursor.execute("SET LOCAL session_replication_role = replica")
         cursor.execute(
@@ -63,7 +64,7 @@ def _republicar(versao, conteudo):
 
 
 def _prazo(cenario, quando):
-    """O fim da solicitação de Maria: o evento publicado que ela aponta, com outro `endAt`."""
+    """O fim do envio de Maria: o período de inscrições que a solicitação aponta (193)."""
     versao = cenario.solicitacao.versao_consolidada
     conteudo = deepcopy(versao.content)
     for evento in conteudo["schedule"]:
@@ -103,8 +104,8 @@ def test_a_tela_orienta_quem_fez_e_quem_nao_reconhece(client, caso_de_cpf_da_mar
     assert "Se você não reconhece outra inscrição" in corpo
 
 
-def test_a_instrucao_do_edital_vem_depois_do_motivo(client, caso_de_cpf_da_maria):
-    """FR-9306: a instrução própria diz só qual documento enviar."""
+def test_a_instrucao_vem_depois_do_motivo_e_e_a_do_sistema(client, caso_de_cpf_da_maria):
+    """FR-9306, emendada pela `193` (FR-9552): a instrução é do sistema, não da regra legada."""
     versao = caso_de_cpf_da_maria.solicitacao.versao_consolidada
     conteudo = deepcopy(versao.content)
     conteudo["coincidentCpfRule"] = {
@@ -116,9 +117,8 @@ def test_a_instrucao_do_edital_vem_depois_do_motivo(client, caso_de_cpf_da_maria
 
     corpo = client.get(_identificacao(caso_de_cpf_da_maria)).content.decode()
 
-    assert corpo.index("feitas com e-mails diferentes") < corpo.index(
-        "Envie a carteira de identidade."
-    )
+    assert corpo.index("feitas com e-mails diferentes") < corpo.index(INSTRUCOES)
+    assert "Envie a carteira de identidade." not in corpo
 
 
 def test_documento_recebido_sai_da_moldura_de_acao(client, caso_de_cpf_da_maria):

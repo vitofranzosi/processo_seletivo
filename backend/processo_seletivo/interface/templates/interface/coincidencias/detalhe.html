@@ -44,7 +44,7 @@
   {% if instrucao.documentos %}<h4>Documentos reaproveitados da inscrição</h4><ul>{% for item in instrucao.documentos %}<li>{{ item.nome }} — recebido em {{ item.documento.uploaded_at|date:"d/m/Y H:i" }} — SHA-256 <span class="codigo">{{ item.documento.content_hash }}</span> — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'inscricao' item.documento.id %}?baixar=1">Baixar arquivo para conferência</a></li>{% endfor %}</ul>{% endif %}
   {% if instrucao.solicitacao %}
     {% if instrucao.evidencias %}<h4>Documentos adicionais</h4><ul>{% for evidencia in instrucao.evidencias %}<li>{{ evidencia.get_tipo_display }} — recebido em {{ evidencia.enviada_em|date:"d/m/Y H:i" }} — SHA-256 <span class="codigo">{{ evidencia.sha256 }}</span> — <a href="{% url 'interface:coincidencias-arquivo' processo.id edital.id caso.id 'evidencia' evidencia.id %}?baixar=1">Baixar arquivo para conferência</a></li>{% endfor %}</ul>{% elif not instrucao.documentos %}<p>Nenhum arquivo recebido.</p>{% endif %}
-    {% if not dissolvido %}<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="complemento"><input type="hidden" name="identidade" value="{{ instrucao.inscricao.identity_subject }}"><button class="acao" type="submit">Solicitar complementação</button></form>{% endif %}
+    {% if not dissolvido and envio_aberto %}<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="complemento"><input type="hidden" name="identidade" value="{{ instrucao.inscricao.identity_subject }}"><button class="acao" type="submit">Solicitar complementação</button></form>{% endif %}
   {% endif %}
 </article>
 {% endfor %}

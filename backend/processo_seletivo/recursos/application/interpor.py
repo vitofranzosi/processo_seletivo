@@ -82,12 +82,17 @@ def interpor(
             exigir_inscricao_efetiva,
         )
 
+        # **O recurso não espera o fim do período de inscrições** (193, revisão do #625). Ele
+        # parte de um Resultado já publicado, e o prazo dele corre: uma Retificação que reabrisse
+        # as inscrições depois do Resultado faria o prazo vencer sem que o candidato pudesse
+        # recorrer. O caso de CPF pendente continua recusando.
         exigir_inscricao_efetiva(
             inscricao=inscricao,
             instante=agora,
             operacao="interpor recurso",
             ator=ator,
             cadeia=RECURSO,
+            exigir_periodo=False,
         )
         reserva = reserve(
             actor=ator,

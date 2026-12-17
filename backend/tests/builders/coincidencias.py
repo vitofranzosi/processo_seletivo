@@ -67,7 +67,8 @@ def caso_com_solicitacao(
         detectado_em=agora,
         alterado_em=agora,
     )
-    evento = next(item for item in versao.content["schedule"] if item.get("id"))
+    # O Evento das inscrições, como a detecção grava desde a `193` (FR-9520): é ele o prazo.
+    evento = next(item for item in versao.content["schedule"] if item.get("isRegistrationPeriod"))
     solicitacao = SolicitacaoDeEvidencia.objects.create(
         caso=caso,
         identity_subject=identidade.subject,
@@ -126,28 +127,8 @@ def acrescentar_inscricao(cenario, *, subject="cand:segunda-identidade", segundo
     )
 
 
-def encerrar_regra(cenario):
-    """Publica no snapshot sintético os prazos já encerrados exigidos pelo gate."""
-    versao = cenario.inscricao.versao_aceita
-    evento = str(uuid.uuid4())
-    conteudo = deepcopy(versao.content)
-    conteudo["schedule"] = [
-        {
-            "id": evento,
-            "type": "CPF_REVIEW",
-            "description": "Revisão da coincidência",
-            "startAt": (timezone.now() - timedelta(days=3)).isoformat(),
-            "endAt": (timezone.now() - timedelta(days=1)).isoformat(),
-        }
-    ]
-    conteudo["coincidentCpfRule"] = {
-        "evidenceEventId": evento,
-        "reviewEventId": evento,
-        "institutionalEmail": "selecao@example.test",
-        "instructions": "Envie documento oficial.",
-        "retentionDays": 90,
-        "effectiveRegistrationRule": "LATEST_PER_PROFILE_THEN_TOTAL_LIMIT",
-    }
+def republicar(versao, conteudo):
+    """O snapshot publicado é append-only: a troca só passa com os gatilhos desligados."""
     with transaction.atomic(), connection.cursor() as cursor:
         cursor.execute("SET LOCAL session_replication_role = replica")
         cursor.execute(
@@ -156,3 +137,38 @@ def encerrar_regra(cenario):
         )
     versao.refresh_from_db()
     return versao
+
+
+def encerrar_inscricoes(cenario, *, dias=1):
+    """Encerra o período de inscrições no snapshot sintético: é o que a trava espera (193).
+
+    Desde a `193` a porta só libera o recorte com o período encerrado (FR-9540), e o envio do
+    documento fecha junto (FR-9522). A `182` encerrava aqui o Evento de revisão da regra.
+    """
+    versao = cenario.inscricao.versao_aceita
+    conteudo = deepcopy(versao.content)
+    for evento in conteudo["schedule"]:
+        if evento.get("isRegistrationPeriod"):
+            evento["startAt"] = (timezone.now() - timedelta(days=dias + 2)).isoformat()
+            evento["endAt"] = (timezone.now() - timedelta(days=dias)).isoformat()
+    return republicar(versao, conteudo)
+
+
+def com_regra_legada(conteudo):
+    """O conteúdo com a regra de CPF coincidente que a `182` publicava (193, FR-9503, FR-9504).
+
+    A publicação já não a emite, mas as versões publicadas antes da `193` a carregam, e a Revisão,
+    a Retificação e o PDF delas ainda a leem. Os guardiões do Edital **máximo** a declaram assim,
+    como um Edital legado a publicou, para continuar alcançando os campos dela.
+    """
+    assert conteudo["coincidentCpfRule"] is None
+    evento = conteudo["schedule"][0]["id"]
+    conteudo["coincidentCpfRule"] = {
+        "evidenceEventId": evento,
+        "reviewEventId": evento,
+        "institutionalEmail": "selecao@ifes.edu.br",
+        "instructions": "Envie documento oficial e informe o protocolo da inscrição.",
+        "retentionDays": 90,
+        "effectiveRegistrationRule": "LATEST_PER_PROFILE_THEN_EDITAL_LIMIT",
+    }
+    return conteudo

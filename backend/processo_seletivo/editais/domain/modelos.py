@@ -19,6 +19,8 @@ CATEGORIAS_A_REVISAR = (
     ("vagas", "Vagas", "perfis"),
     ("datas", "Datas do cronograma", "cronograma"),
     ("textos", "Textos das seções", "conteudo"),
+    # Nenhum conteúdo novo gera item de contatos desde a `193` (FR-9501): o único era o e-mail da
+    # regra de CPF coincidente. A categoria fica para as trilhas já gravadas continuarem agrupadas.
     ("contatos", "Contatos institucionais", "inscricao"),
     ("anexos", "Anexos", "anexos"),
     ("fundamentos", "Fundamentos e percentuais das cotas", "perfis"),
@@ -137,9 +139,6 @@ def itens_a_revisar(conteudo):
         itens.append({"categoria": "datas", "rotulo": evento.get("description") or "Evento"})
     for secao in _secoes_redigidas(conteudo):
         itens.append({"categoria": "textos", "rotulo": _titulo_da_secao(secao.get("key"))})
-    regra = conteudo.get("coincidentCpfRule") or {}
-    if regra.get("institutionalEmail"):
-        itens.append({"categoria": "contatos", "rotulo": "E-mail da regra de CPF coincidente"})
     for anexo in conteudo.get("attachments") or []:
         itens.append({"categoria": "anexos", "rotulo": anexo.get("label") or "Anexo"})
     return itens
