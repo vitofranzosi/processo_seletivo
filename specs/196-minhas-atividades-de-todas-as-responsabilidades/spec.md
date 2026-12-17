@@ -9,9 +9,10 @@ plano de evolução da auditoria de experiência operacional, o primeiro increme
 atividades". As cinco decisões que mudavam esta spec (`Q-MA-1` a `Q-MA-5`) foram tomadas pelo usuário
 no mesmo dia, todas na alternativa recomendada (ver *Clarifications*); as três restantes (`Q-MA-6` a
 `Q-MA-8`) são de outros incrementos e ficam registradas. Em 17/12 o usuário aprovou o conceito do
-W1 e pediu uma iteração de UI/UX antes de consolidar a interface: ela está em
-[`wireframes.html`](wireframes.html), e as cinco decisões que ela pede são as `Q-MA-9` a `Q-MA-13`,
-abertas. Depois delas, antes do plano, vem a validação do W1 revisto com pessoas (SC-3609).
+W1, pediu uma iteração de UI/UX e, no mesmo dia, **aprovou a segunda iteração
+([`wireframes.html`](wireframes.html)) como referência para a implementação**, com três ajustes
+pontuais, já aplicados — o que respondeu as `Q-MA-9` a `Q-MA-13` (D-011 a D-015). Resta, antes do
+plano, a validação com pessoas (SC-3609), que confirma os limiares de escala.
 
 **Input**: a auditoria de experiência operacional de 17/12/2026
 (`doc/auditoria-experiencia-operacional-2026-12-17.md`, seções 4 e 11) e o seu plano de evolução
@@ -179,15 +180,15 @@ plano e não mudam esta spec: ficam registradas, abertas, para não se perderem.
 - **Q-MA-8 — A U1 vai com ou sem spec** (seção 6, item 5)? Não é desta spec; a U1 corre em sessão
   própria, em paralelo, e não toca os mesmos arquivos de especificação.
 
-### Perguntas da segunda iteração do W1 (abertas em 17/12/2026)
+### Perguntas da segunda iteração do W1 (abertas e respondidas em 17/12/2026)
 
 O usuário aprovou o conceito do W1 e pediu, antes de consolidar a interface, uma iteração de UI/UX
 que fizesse da página uma central de trabalho, e não uma listagem: hierarquia entre ação, contexto,
 responsabilidade, prazo e situação; linhas menos densas; atividades vencidas onde houver prazo
 efetivamente estabelecido; filtros por Edital, papel e situação; comportamento com 3, 15, 32 e 50
 atividades; e "Aguardando outros responsáveis" no lugar de "Com outra pessoa". A iteração está em
-[`wireframes.html`](wireframes.html). Cinco pontos dela revisitam o que está escrito; os requisitos
-**não** mudam antes da resposta.
+[`wireframes.html`](wireframes.html). Cinco pontos dela revisitavam o que estava escrito; foram
+respondidos na sessão seguinte, pela aprovação do wireframe.
 
 - **Q-MA-9 — "Vencida"** (G-1 do wireframe): a linha diz "Vencida" só quando o Edital publicado
   vincula **por estrutura** uma data àquele ato — o Evento do Cronograma ligado à Etapa e, na Etapa
@@ -222,6 +223,23 @@ atividades; e "Aguardando outros responsáveis" no lugar de "Com outra pessoa". 
   cobertura, até a unidade declarar que exporta para a matrícula como rotina (alternativa (a)).
   FR-9828.
 
+### Session 2026-12-17 (o W1 revisto, aprovado pelo usuário)
+
+- Q: A segunda iteração do W1 vale como referência para a implementação? → A: **Sim.** "Minha
+  recomendação é aprovar esse wireframe como referência para a implementação. Não vejo necessidade de
+  outra rodada extensa de redesign." Isso responde as `Q-MA-9` a `Q-MA-13` na alternativa desenhada:
+  "Vencida" só com data estrutural (D-011), a espera da própria pessoa em "Aguardando prazo" (D-013),
+  o resumo que filtra e os filtros por papel e Edital (D-014), e "Aguardando outros responsáveis" como
+  nome do grupo da MA-2 (D-005). UX-1505.
+- Q: Como se ordena "Requerem sua ação"? → A: **Vencidas primeiro; depois as de prazo mais próximo; a
+  antiguidade do Edital é critério secundário** (ajuste 1 do usuário). D-012, FR-9833.
+- Q: A decisão condicional ("Chamar a próxima da fila", "se for preciso") conta como ação obrigatória?
+  → A: **Não**: "não deveria inflar o contador de atividades que requerem ação obrigatória" (ajuste 2).
+  D-012, FR-9825.
+- Q: A estrutura horizontal serve a notebooks e celulares? → A: **Validar** (ajuste 3). Medida em
+  17/12, em seis larguras de 1440 a 375 px, sem rolagem lateral nem texto transbordando, depois de
+  duas correções (D-015, UX-1503, UX-1507; tabela na seção D do wireframe).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Quem publica vê o que espera publicação, em todos os Editais (Priority: P1)
@@ -248,8 +266,8 @@ com a identidade de quem não tem o papel na unidade, a linha não aparece.
 3. **Given** a Publicadora de outra unidade, **When** ela abre a página, **Then** a linha não
    aparece.
 4. **Given** o resultado definitivo que espera o fim do prazo recursal, **When** a Publicadora abre
-   a página, **Then** ele não está em "Requerem sua ação"; quem conduz o vê em "Em espera", com a
-   data e a origem.
+   a página, **Then** ele não está em "Requerem sua ação": está em "Aguardando prazo", "disponível em
+   ‹data›", com a origem da data; quem conduz o vê no mesmo grupo (D-013).
 5. **Given** a relação de inscrições a publicar (`148`), **When** a Publicadora abre a página,
    **Then** lê "Publicar a relação de inscrições recebidas", e, depois do recurso do preliminar, "Publicar
    a homologação das inscrições".
@@ -273,7 +291,7 @@ com quem resolve, e o Elaborador da unidade a vê em "Requerem sua ação" com o
 
 1. **Given** uma célula *Impedido* cuja saída é uma Retificação (linhas 29, 41, 42, 45, 47, 58, 60,
    77), **When** quem conduz abre a página, **Then** a linha está em "Impedidas", diz o motivo e
-   "resolve quem elabora Retificações", e nunca está em "Em espera".
+   "resolve quem elabora Retificações", e nunca está em "Aguardando prazo".
 2. **Given** a mesma célula, **When** um Elaborador da unidade abre a página, **Then** "Requerem sua
    ação" tem "Retificar o Edital", com o motivo e o link que abre a Retificação daquele Edital.
 3. **Given** "Publicar o resultado" impedido por algo que quem conduz resolve (linha 63), **When**
@@ -552,8 +570,9 @@ requisito só a fixa.
 - **FR-9824**: **Publicar comunicado em rascunho** (linha 87) MUST ser ação de quem publica comunicado
   só onde a chave dos comunicados está ligada no ambiente.
 - **FR-9825**: As **decisões condicionais** — pedir a faixa seguinte (linha 56), chamar a próxima da fila
-  (linha 75) — MUST ficar em "Requerem sua ação" depois das pendências do mesmo Edital, e MUST dizer
-  que dependem de uma decisão ("se for preciso"), com menos destaque (UX-1504).
+  (linha 75) — MUST ficar num bloco **"Se for preciso"**, logo abaixo de "Requerem sua ação", com
+  menos destaque (UX-1504), e MUST NOT entrar na contagem de "Requerem sua ação" nem no número do
+  resumo (D-012): o estado as permite, e não as exige.
 - **FR-9826**: A **avaliação** (linha 23) MUST contar uma vez em "Requerem sua ação", com o número da
   Mesa (a decisão 010 da `160`); o cartão da Etapa MUST continuar na seção das Etapas de avaliação
   como lugar da Etapa, e MUST NOT entrar nas contagens de pendência.
@@ -569,19 +588,27 @@ requisito só a fixa.
 #### D. Os grupos
 
 - **FR-9830**: A página MUST ter três grupos de pendência, nesta ordem: **Requerem sua ação**
-  (pendência e decisão que a pessoa pode praticar agora: *Pendente* e *Obsoleto*), **Impedidas**
-  (célula *Impedido* do ato que a pessoa praticaria, e, para quem conduz, toda célula *Impedido* dos
-  Editais conduzidos) e **Em espera** (célula *Aguarda* dos Editais conduzidos). Depois deles, a seção
-  das Etapas de avaliação e "Comissões que você integra", como na `160` (D-005).
+  (pendência e decisão que a pessoa pode praticar agora: *Pendente* e *Obsoleto*), com o bloco "Se for
+  preciso" (FR-9825); **Impedidas** (célula *Impedido* do ato que a pessoa praticaria, e, para quem
+  conduz, toda célula *Impedido* dos Editais conduzidos); e **Aguardando prazo** (FR-9832). O quarto
+  grupo, **Aguardando outros responsáveis**, é da MA-2: esta spec reserva o lugar, por último, e não o
+  implementa. Depois deles, a seção das Etapas de avaliação e "Comissões que você integra", como na
+  `160` (D-005).
 - **FR-9831**: "Requerem sua ação" MUST NOT ter linha que a pessoa não possa praticar agora.
-  "Impedidas" e "Em espera" MUST NOT ter linha em "Requerem sua ação" ao mesmo tempo para a mesma
-  pessoa.
-- **FR-9832**: "Em espera" MUST ser de quem conduz (D-010), com a frase da derivação, a data e a
-  origem da data (as FR-6868 a FR-6870 da `160` continuam). Uma espera MUST NOT dizer "Ninguém
-  precisa agir" quando é um impedimento: o impedido sai do grupo das esperas (achado 3 da frente C).
-- **FR-9833**: A ordem dentro de "Requerem sua ação" MUST continuar a da FR-6866 da `160` (o
-  *Obsoleto* primeiro, o Edital mais antigo primeiro, a ordem da derivação); as decisões condicionais
-  depois das pendências do mesmo Edital (FR-9825). A data MUST NOT ordenar a lista.
+  "Impedidas" e "Aguardando prazo" MUST NOT ter linha em "Requerem sua ação" ao mesmo tempo para a
+  mesma pessoa.
+- **FR-9832**: "Aguardando prazo" MUST ter as células *Aguarda* dos Editais que a pessoa conduz e as
+  atividades **da própria pessoa**, por qualquer base, que só ficam disponíveis numa data conhecida
+  — o definitivo à espera do fim do prazo recursal, para o Publicador (D-013) —, com a frase da
+  derivação, a data e a origem da data (as FR-6868 a FR-6870 da `160` continuam). A atividade da
+  pessoa diz "disponível em ‹data›". Uma espera MUST NOT dizer "Ninguém precisa agir" quando é um
+  impedimento: o impedido sai do grupo das esperas (achado 3 da frente C). O título de uma linha deste
+  grupo MUST NOT ser link de ação.
+- **FR-9833**: A ordem dentro de "Requerem sua ação" MUST ser (D-012): primeiro as **vencidas**
+  (FR-9849); depois as que têm **prazo**, a mais próxima primeiro; depois as sem prazo, o *Obsoleto*
+  antes do *Pendente*; e, em cada um desses níveis, o **Edital mais antigo** primeiro e a ordem em que
+  a derivação emite as células. Só o prazo da FR-9849 ordena: as datas "desde" e as de espera MUST NOT
+  ordenar. Revê a FR-6866 da `160` nesse ponto.
 - **FR-9834**: O mesmo ato, com o mesmo texto sem contagem, em vários Editais MUST ser uma linha,
   em qualquer grupo (as FR-6865 e FR-6870 da `160` continuam), e o grupo MUST juntar bases iguais e
   dizer, quando as bases diferem entre os Editais, a base de cada um na lista aberta.
@@ -603,7 +630,8 @@ requisito só a fixa.
 - **FR-9837**: Toda data de linha MUST dizer a origem, em qualquer grupo: "em revisão desde ‹data›
   (envio para revisão)", "o período da Etapa, no Cronograma, termina em ‹data›", "o prazo de recurso
   aberto pela publicação corre até ‹data›", "a validade termina em ‹data› (início registrado em …)".
-  Nenhuma linha MUST dizer "atrasado", "seu prazo" nem "prazo da comissão" (a decisão 007 da `160`).
+  Nenhuma linha MUST dizer "atrasado", "seu prazo" nem "prazo da comissão" (a decisão 007 da `160`);
+  a única exceção é "Vencida", nas condições da FR-9849.
 - **FR-9838**: "Nada depende de você agora" MUST aparecer só quando nenhuma base da pessoa tem linha
   em "Requerem sua ação", e nenhum Edital da pessoa falhou na leitura. A ressalva "no que esta página
   cobre" MUST sair quando a nota de cobertura não tiver mais pendência de responsável fora.
@@ -612,7 +640,32 @@ requisito só a fixa.
 - **FR-9840**: Toda linha MUST levar ao **contexto de execução**: a tela que oferece o ato, com o
   Edital, a Etapa, o marco, a lista ou a âncora que a célula já carrega. Nenhum link MUST levar à
   lista de Processos, ao Centro sem âncora, ou a tela em que a pessoa não pode praticar o ato.
-- **FR-9841**: O filtro por Edital da FR-6886 da `160` MUST valer para os três grupos.
+- **FR-9841**: O filtro por Edital da FR-6886 da `160` MUST valer para todos os grupos, e a página MUST
+  ganhar o filtro por **papel** (FR-9851) e o filtro por **situação**, pelo resumo (FR-9850). Todos
+  por GET, sem script, sem nada guardado entre visitas; valor inválido mostra tudo, sem recusa.
+
+#### F′. A central de trabalho (o W1 revisto)
+
+- **FR-9849**: Uma linha de "Requerem sua ação" MUST ser **"Vencida"** só quando o Edital publicado
+  vincula **por estrutura** uma data àquele ato, e essa data passou: o período do Evento do Cronograma
+  ligado à Etapa, para avaliar e para os atos da verificação; e, na Etapa com publicação própria, as
+  datas do preliminar e do definitivo, para publicar. A linha MUST dizer a data e a origem ("período
+  da Etapa terminou em 15/12 · no Cronograma"). Uma data calculada pelo GPS, ou lida do texto de um
+  Evento, MUST NOT tornar uma linha vencida (D-011).
+- **FR-9850**: O alto da página MUST ter um **resumo**: uma barra só, com o número de cada situação
+  ("6 requerem sua ação · 1 vencida", "2 impedidas", "4 aguardando prazo" e, com a MA-2, "3 com outros
+  responsáveis"), em que cada número é o link do filtro daquela situação (D-014). Sem filtro, os grupos
+  continuam visíveis. Com filtro, o resumo continua mostrando os números de todas as situações. O
+  resumo e os filtros MUST NOT aparecer quando todas as atividades cabem na primeira tela sem eles
+  (o caso de 3 atividades).
+- **FR-9851**: O filtro por **papel** ("Como Publicadora", "Pela presidência", "Alocada", "Designada")
+  MUST aparecer só a quem tem mais de uma base na página, e cada opção MUST dizer quantas atividades
+  tem. Com uma base só, ela vai no título do grupo (a FR-6885 da `160`).
+- **FR-9852**: Um grupo com mais linhas do que o limite MUST mostrar as primeiras e um link "mais N",
+  sem script, na mesma ordem (o limite proposto é 8, a confirmar no SC-3609). Acima de um limiar de
+  atividades (proposto: ~30, a confirmar), a página MUST oferecer **agrupar por Edital** como opção,
+  com a mesma linha e a situação na coluna; o padrão continua o agrupamento do mesmo ato entre Editais
+  (a decisão 011 da `160`).
 
 #### G. A Lista de Processos
 
@@ -670,24 +723,37 @@ spec fixa de onde vem cada termo e o que não pode crescer.
 
 ### Requisitos de experiência
 
-- **UX-1500**: Os grupos MUST se chamar **"Requerem sua ação"**, **"Impedidas"** e **"Em espera"**, com
-  a contagem no título ("Requerem sua ação · 9 atos em 5 Editais"), sem contador solto no alto da
-  página e sem abas (a UX-711 da `160` continua). "Impedidas" e "Em espera" MUST ser recolhíveis por
-  elemento nativo, sem script; "Impedidas" MUST abrir sozinha quando tiver linha que a pessoa resolve
-  em outro grupo.
+- **UX-1500**: Os grupos MUST se chamar **"Requerem sua ação"**, **"Impedidas"**, **"Aguardando prazo"**
+  e, com a MA-2, **"Aguardando outros responsáveis"**, com a contagem no título ("Requerem sua ação · 6
+  em 5 Editais"). O único número no alto da página é o resumo da FR-9850, que revê a UX-711 da `160`
+  nesse ponto; abas e cartões de indicador continuam fora. "Aguardando prazo" e "Aguardando outros
+  responsáveis" MUST ser recolhíveis por elemento nativo, sem script, e começar recolhidos quando
+  "Requerem sua ação" tem linha.
 - **UX-1501**: A base MUST ser texto secundário da linha, depois do Edital e do lugar, com a atribuída
   antes da disponível ("pela presidência · como Publicadora"), e MUST usar o nome do papel como a
   tela de acessos o escreve.
 - **UX-1502**: A linha de "Impedidas" MUST ter o ato, o motivo, "resolve ‹quem›" e, quando a pessoa
   pode praticar a saída, o botão com o verbo da saída ("Abrir a Retificação"); o sinal ⊘ MUST vir com
   a palavra (a UX-715 da `160` continua).
-- **UX-1503**: A 375 px, a página MUST caber sem rolagem horizontal, com "Requerem sua ação"
-  começando na primeira tela, também com três bases por linha.
-- **UX-1504**: A decisão condicional (FR-9825) MUST ter menos destaque que a pendência — sem o botão
-  primário — e MUST dizer, em texto, que é "se for preciso".
-- **UX-1505**: O W1 revisto ([`wireframes.html`](wireframes.html), segunda iteração, depois das
-  respostas às `Q-MA-9` a `Q-MA-13`) MUST ser a referência da validação com pessoas (SC-3609), e a
-  forma final dos grupos, da linha e dos filtros MUST sair dela.
+- **UX-1503**: Em 375 px e em 1024 px com a barra lateral aberta, a página MUST caber sem rolagem
+  horizontal e sem texto transbordando, com "Requerem sua ação" começando na primeira tela, também com
+  três bases por linha; o resumo MUST mostrar as quatro situações sem rolagem própria (grade 2 × 2 no
+  celular).
+- **UX-1504**: A decisão condicional (FR-9825) MUST ter menos destaque que a pendência — sinal vazado,
+  sem o botão primário, num bloco à parte e tracejado — e MUST dizer, em texto, que é "se for preciso".
+- **UX-1505**: O W1 revisto ([`wireframes.html`](wireframes.html)), **aprovado pelo usuário em 17/12
+  como referência para a implementação**, MUST ser a referência do plano e da validação com pessoas
+  (SC-3609).
+- **UX-1506**: A linha MUST ter cinco colunas, nesta ordem — **situação** (sinal e palavra: Vencida,
+  Agora, Refazer, Impedida, Se preciso, ou a data), **ação e contexto** (o título é a frase da
+  derivação; o contexto começa pelo Edital e pode ser cortado), **por que é seu** (a pílula do papel:
+  neutra para o disponível ao papel, verde para o atribuído), **quando** (a data e a origem) e o
+  **botão** com o verbo da tela de destino —, em no máximo duas linhas de texto. Só "Requerem sua
+  ação" tem botão primário; a vencida e a impedida ganham um filete na borda.
+- **UX-1507**: A linha MUST responder à largura **da lista**, e não à da janela, em três arranjos:
+  cinco colunas (lista acima de ~760 px), quatro colunas com o papel sob o contexto (de ~480 a ~760 px)
+  e empilhado (abaixo de ~480 px), em que a origem da data sai da linha e fica na tela de destino. O
+  zoom de 125% e 150% e a barra lateral recolhida MUST ser conferidos no plano (não medidos em 17/12).
 
 ### Key Entities
 
@@ -724,7 +790,9 @@ que faltam — dependência da **CEN-1** — estão por linha na [rastreabilidad
 - **SC-3604**: **Contexto de execução** (critério 5): 100% dos links da página, seguidos com a
   identidade que os viu, abrem a tela que oferece o ato, no ponto da âncora, sem recusa.
 - **SC-3605**: **Data com origem** (critério 6): toda data da página vem com a origem; nenhuma tela da
-  página diz "atrasado", "seu prazo" nem "prazo da comissão".
+  página diz "atrasado", "seu prazo" nem "prazo da comissão"; e "Vencida" aparece só nas linhas cuja
+  data o Edital vincula por estrutura ao ato (FR-9849), verificado com um Edital cujo Cronograma tem um
+  Evento de texto parecido com prazo e sem vínculo.
 - **SC-3606**: **Custo preso** (critério 7): o teste de cada base da tabela de orçamento passa com 1 e
   com 30 Editais publicados sem trabalho e dá o mesmo número; a pessoa com todos os papéis paga o
   termo constante mais, no máximo, o teto por Edital vezes os Editais conduzidos ou candidatos.
@@ -745,6 +813,12 @@ que faltam — dependência da **CEN-1** — estão por linha na [rastreabilidad
   é uma Retificação, um Elaborador da unidade tem "Retificar o Edital" em "Requerem sua ação", e quem
   conduz tem a linha em "Impedidas" com "resolve quem elabora Retificações"; nenhuma linha de
   "Impedidas" está sem quem resolve.
+- **SC-3612**: **Ordem e contagem**: em todo cenário com uma linha vencida, uma com prazo e uma sem, a
+  ordem é vencida, prazo mais próximo, sem prazo; o número de "Requerem sua ação", no título e no
+  resumo, não conta as decisões "Se for preciso".
+- **SC-3613**: **Larguras**: a página, com as linhas do cenário de papéis acumulados, não tem rolagem
+  horizontal nem texto transbordando em 1440, 1366, 1280, 1024, 390 e 375 px, e a coluna da data fica
+  alinhada nos arranjos de quatro e de cinco colunas.
 
 ## Assumptions
 
@@ -806,9 +880,11 @@ especificada como está e é implementada depois desta.
 
 ### D-005 — Três grupos, pela relação com o trabalho
 
-"Requerem sua ação", "Impedidas" e "Em espera" são a linguagem que o usuário propôs, e seguem a regra
+"Requerem sua ação", "Impedidas" e "Aguardando prazo" (antes, "Em espera") são a linguagem que o usuário propôs, e seguem a regra
 da FR-6883 da `160`: seções nomeadas pela relação da pessoa com o trabalho, para que a MA-2 acrescente
-"Com outra pessoa" sem mudar as existentes. "Impedidas" sai de "Em espera" porque, ali, a frase
+"Aguardando outros responsáveis" sem mudar as existentes — o nome que o usuário escolheu em 17/12, no
+lugar de "Com outra pessoa", porque a responsabilidade pode ser de um papel, e não de uma pessoa
+designada. "Impedidas" sai das esperas porque, ali, a frase
 "Ninguém precisa agir até a data" era falsa para o impedido (achado 3 da frente C).
 
 ### D-006 — Disponível ao papel × atribuída a você, em texto
@@ -836,6 +912,42 @@ ele acende, uma vez por Edital. A base sem sinal barato volta ao usuário (FR-98
 
 ### D-010 — A espera é de quem conduz
 
-A matriz põe "Em espera" para quem conduz. O Publicador que espera o fim do prazo recursal para
+*Revista pela D-013 em 17/12: vale para as esperas da derivação, e não para as atividades da própria
+pessoa.* A matriz põe "Em espera" para quem conduz. O Publicador que espera o fim do prazo recursal para
 publicar o definitivo não tem o que fazer até lá, e a espera na lista dele seria ruído em toda
 unidade; quem conduz responde pelo calendário do certame, e é quem precisa ver o que espera.
+
+### D-011 — "Vencida" só com data que o Edital vincula ao ato
+
+O usuário pediu atividades vencidas "quando houver prazo efetivamente estabelecido". No GPS, o
+Cronograma só vincula data a ato por estrutura em poucos pontos — o período ligado à Etapa e os papéis
+da publicação própria do resultado; o tipo de um Evento é texto livre, que nada valida. Ler "prazo" do
+texto, ou calcular um, inventaria o atraso que a decisão 007 da `160` existe para evitar. Por isso a
+exceção é estreita, e cresce só se a composição do Edital passar a marcar Eventos.
+
+### D-012 — Ordem pelo que vence; a decisão opcional não conta
+
+A ordem da `160` (o Edital mais antigo primeiro) foi feita para uma lista sem prazo. Com a vencida e o
+prazo estrutural, quem trabalha precisa ver primeiro o que já passou e o que passa antes; a
+antiguidade do Edital fica como desempate (ajuste 1 do usuário). As decisões condicionais saem da
+contagem porque o número de "Requerem sua ação" é lido como obrigação, e o estado só as permite
+(ajuste 2).
+
+### D-013 — A atividade da própria pessoa que espera uma data é dela
+
+Revê a D-010. O definitivo que só pode ser publicado em 22/12 é trabalho do Publicador, conhecido e
+datado; escondê-lo até a data faria a lista dele parecer vazia na véspera. Ele fica em "Aguardando
+prazo", com "disponível em", e nunca em "Requerem sua ação" antes da data.
+
+### D-014 — O resumo é o filtro, e não um painel
+
+Quatro números numa barra só, cada um link do filtro da sua situação: responde "quanto tenho" sem
+cartões nem indicadores, e dá o filtro por situação que o usuário pediu sem acrescentar controle. Revê
+a UX-711 da `160` (sem contador solto no alto) só nisso: o número no alto é também a navegação, e os
+grupos continuam visíveis sem filtro.
+
+### D-015 — A linha responde à largura da lista
+
+A página tem barra lateral, e a mesma lista aparece em telas de larguras diferentes; a largura da
+janela não diz quanto a lista tem. Três arranjos pela largura da própria lista cobrem o notebook
+comum, o pequeno e o celular, e foram medidos em 17/12 (seção D do wireframe).

@@ -5,7 +5,7 @@ requisito que a cobre e ao cenário de treinamento em que se verifica — é a b
 liga **cada requisito** às histórias e aos critérios. Ainda não há plano, tarefas nem testes: as
 colunas de tarefa e de teste nascem no `/speckit-tasks`.
 
-A faixa abre em **FR-9800**, **SC-3600** e **UX-1500**, e gasta até FR-9848, SC-3611 e UX-1505.
+A faixa abre em **FR-9800**, **SC-3600** e **UX-1500**, e gasta até FR-9852, SC-3613 e UX-1507.
 
 ## 1. A matriz, linha a linha
 
@@ -145,7 +145,7 @@ verificação negativa da FR-9803).
 | FR-9822 | 1–4, 6, 7, 10–13 | US5 | SC-3600 |
 | FR-9823 | 17 | — | SC-3600 |
 | FR-9824 | 87 | — | SC-3600 |
-| FR-9825 | 56, 75 | — | SC-3600 |
+| FR-9825 | 56, 75 | — | SC-3600, SC-3612 |
 | FR-9826 | 23 | — | SC-3602 |
 | FR-9827 | 85, 86 | — | SC-3600 |
 | FR-9828 | 81 | — | — |
@@ -153,7 +153,7 @@ verificação negativa da FR-9803).
 | FR-9830 | todas as IMP e ESP | US2 | SC-3611 |
 | FR-9831 | — | US2 | SC-3611 |
 | FR-9832 | 14–16, 22, 39, 44, 52, 65, 76 | US1 | SC-3605 |
-| FR-9833 | — | — | SC-3607 |
+| FR-9833 | — | — | SC-3612 |
 | FR-9834 | — | US1 | SC-3602 |
 | FR-9835 | 5, 24, 33, 36, 66, 69, 78, 88, 89 | — | SC-3607 |
 | FR-9836 | — | — | SC-3603 |
@@ -169,12 +169,18 @@ verificação negativa da FR-9803).
 | FR-9846 | — | — | SC-3606 |
 | FR-9847 | — | — | SC-3606 |
 | FR-9848 | 29, 41, 42, 45, 47, 58, 60, 77 | — | SC-3606 |
+| FR-9849 | 23, 38 | US1 | SC-3605, SC-3612 |
+| FR-9850 | — | — | SC-3612, SC-3613 |
+| FR-9851 | — | US3 | SC-3602 |
+| FR-9852 | — | — | SC-3609 |
 | UX-1500 | — | US2 | SC-3609 |
 | UX-1501 | — | US3 | SC-3602 |
 | UX-1502 | — | US2 | SC-3611 |
 | UX-1503 | — | — | SC-3609 |
 | UX-1504 | 56, 75 | — | SC-3609 |
 | UX-1505 | — | — | SC-3609 |
+| UX-1506 | — | US3 | SC-3613 |
+| UX-1507 | — | — | SC-3613 |
 
 Os critérios: SC-3600, SC-3601, SC-3602, SC-3603, SC-3604, SC-3605, SC-3606, SC-3607, SC-3608,
-SC-3609 (humano, antes do plano), SC-3610 e SC-3611.
+SC-3609 (humano, antes do plano), SC-3610, SC-3611, SC-3612 e SC-3613.
