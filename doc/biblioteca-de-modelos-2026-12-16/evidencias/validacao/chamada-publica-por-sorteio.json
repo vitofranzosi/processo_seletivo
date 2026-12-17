@@ -1,0 +1,110 @@
+{
+ "modelo": "chamada-publica-por-sorteio",
+ "nome": "Chamada pública com cadastro por sorteio e documentos na convocação",
+ "versao_base": {
+  "id": "d29a0f7d-0952-45ce-b35c-e5d291e783e7",
+  "sha256": "bf62c95fecf7a7bf6e51057e734b9bd1fa1c4a28064a75e75b09dde91fcc7a7b"
+ },
+ "edital_derivado": {
+  "numero": "V02",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.012
+ },
+ "contagens": {
+  "base": {
+   "perfis": 1,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 1,
+   "marcos": 1,
+   "desempates": 0,
+   "fatos_declarados": 0,
+   "posicoes_da_sequencia": 0,
+   "eventos": 7,
+   "etapas": 0,
+   "criterios": 0,
+   "documentos": 11,
+   "secoes_redigidas": 8,
+   "vagas_imediatas": 6
+  },
+  "derivado": {
+   "perfis": 1,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 1,
+   "marcos": 1,
+   "desempates": 0,
+   "fatos_declarados": 0,
+   "posicoes_da_sequencia": 0,
+   "eventos": 7,
+   "etapas": 0,
+   "criterios": 0,
+   "documentos": 11,
+   "secoes_redigidas": 8,
+   "vagas_imediatas": 6
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 44,
+  "no_derivado": 44,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 7,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 7
+  },
+  "ligados_a_etapa_como_execucao": 0,
+  "ligados_a_etapa_como_resultado": 0
+ },
+ "convocacoes": {
+  "para_etapas": [],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 1,
+   "cadastro de reserva: UNLIMITED": 1
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [
+   {
+    "gravidade": "BLOCKING_ERROR",
+    "codigo": "common_draw_method_invalid",
+    "mensagem": "Método do sorteio comum a este Edital: O método do sorteio ainda não declara a extração que fixará a semente: o concurso (`occurrence`) e quando ele acontece (`occurrenceAt`). Um Edital reaproveitado não traz a extração do Edital de origem — declare a deste certame na etapa Classificação, conferindo o número e a data no calendário oficial."
+   }
+  ],
+  "advertencias_por_codigo": {
+   "attachment_cited_without_label": 2,
+   "cross_reference_without_target": 1,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "vagas": 1,
+  "datas": 7,
+  "textos": 8
+ },
+ "previa": {
+  "arquivo": "previa-chamada-publica-por-sorteio.pdf",
+  "paginas": 8,
+  "bytes": 99259,
+  "sha256": "64d19202150ae442eb5bc2073c7a42b0a51243d45ad752b808cdae5efe276e0b",
+  "mencoes_ao_edital_de_origem": 1
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

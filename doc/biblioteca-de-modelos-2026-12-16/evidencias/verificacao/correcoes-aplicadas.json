@@ -1,0 +1,128 @@
+[
+ {
+  "edital": "89/2026",
+  "item": "etapas[et-verificacao-pp]",
+  "antes": "(só em pendência fora do escopo)",
+  "depois": "Etapa decisória ligada ao Evento das entrevistas",
+  "motivo": "Mesmo critério das extrações do 28/2026 e do 154/2025: o procedimento tem capítulo e linhas próprias no cronograma. O efeito do desfecho continua em pendência."
+ },
+ {
+  "edital": "89/2026",
+  "item": "perfis[ads-edu].requisitos",
+  "antes": "2 requisitos",
+  "depois": "1 requisitos",
+  "motivo": "O magistério de um ano está no edital só como documento (item 3.7 c), e não no Anexo III nem no item 5.1.1."
+ },
+ {
+  "edital": "89/2026",
+  "item": "perfis[ads-edu].cadastro_de_reserva",
+  "antes": "ilimitado",
+  "depois": "ausente",
+  "motivo": "O item 7.1 diz «cadastro reserva» sem dizer se há limite: quem importa decide."
+ },
+ {
+  "edital": "89/2026",
+  "item": "perfis[ads-cco].requisitos",
+  "antes": "2 requisitos",
+  "depois": "1 requisitos",
+  "motivo": "O magistério de um ano está no edital só como documento (item 3.7 c), e não no Anexo III nem no item 5.1.1."
+ },
+ {
+  "edital": "89/2026",
+  "item": "perfis[ads-cco].cadastro_de_reserva",
+  "antes": "ilimitado",
+  "depois": "ausente",
+  "motivo": "O item 7.1 diz «cadastro reserva» sem dizer se há limite: quem importa decide."
+ },
+ {
+  "edital": "114/2026",
+  "item": "etapas[et-verificacao-pp]",
+  "antes": "(só em pendência fora do escopo)",
+  "depois": "Etapa decisória ligada ao Evento das entrevistas",
+  "motivo": "Mesmo critério das extrações do 28/2026 e do 154/2025: o procedimento tem capítulo e linhas próprias no cronograma. O efeito do desfecho continua em pendência."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-ptp].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-tcm].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-iot].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-dfe].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-sop].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-ext].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-esw].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-pdm].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-dbe].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "perfis[ads-bd2].atribuicoes",
+  "antes": "um item partido em dois na quebra da página 8",
+  "depois": "um item",
+  "motivo": "A frase atravessa a quebra de página; são 15 atribuições, e não 16."
+ },
+ {
+  "edital": "114/2026",
+  "item": "pendencias[quadro]",
+  "antes": "«valendo para cada código de inscrição»",
+  "depois": "(retirado)",
+  "motivo": "A tabela do item 12.2 não diz por código: era inferência do extrator."
+ },
+ {
+  "edital": "154/2025",
+  "item": "nova-venecia-ac.origem.pagina",
+  "antes": 4,
+  "depois": 5,
+  "motivo": "A linha da ampla concorrência do Polo Nova Venécia está na página 5."
+ }
+]

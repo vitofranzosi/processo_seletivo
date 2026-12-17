@@ -1,0 +1,533 @@
+{
+ "edital": "47/2025",
+ "arquivo_verificado": "edital-047-2025.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 1,
+   "arquivo": 1
+  },
+  "eventos": {
+   "edital": 5,
+   "arquivo": 5
+  },
+  "documentos": {
+   "edital": 3,
+   "arquivo": 3
+  },
+  "etapas": {
+   "edital": 1,
+   "arquivo": 1
+  },
+  "criterios": {
+   "edital": 4,
+   "arquivo": 4
+  }
+ },
+ "conferencias": [
+  {
+   "item": "perfis (quantidade)",
+   "no_arquivo": "1",
+   "no_edital": "1 (um quadro, uma bolsa)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].nome",
+   "no_arquivo": "Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace",
+   "no_edital": "I - Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].remuneracao",
+   "no_arquivo": "R$700,00",
+   "no_edital": "Valor: R$700,00 (sem periodicidade)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].carga_horaria",
+   "no_arquivo": "12 horas semanais",
+   "no_edital": "12 horas semanais",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].descricao período de atuação",
+   "no_arquivo": "01/04/2025 a 31/03/2026",
+   "no_edital": "01/04/2025 a 31/03/2026",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].localidade",
+   "no_arquivo": "Alegre, Conceição da Barra, Iúna ou Vargem Alta (atuação presencial) ou turmas remotas",
+   "no_edital": "Alegre, Conceição da Barra, Iúna ou Vargem Alta; turmas remotas se não houver presenciais (observação do quadro)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].requisitos[0]",
+   "no_arquivo": "Ser aluno de graduação do Ifes.",
+   "no_edital": "Ser aluno de graduação do Ifes",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].requisitos[1]",
+   "no_arquivo": "Estar cursando graduação nas áreas das ciências exatas de Informática, Engenharia, Física ou Matemática OU Ter formação em Programação de Computadores.",
+   "no_edital": "Estar cursando graduação em Informática, Engenharia, Física ou Matemática OU ter formação em Programação de Computadores",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].requisitos[2]",
+   "no_arquivo": "Ter disponibilidade para atuar presencialmente em pelo menos um dos municípios a seguir: Alegre, Conceição da Barra, Iúna ou Vargem Alta.",
+   "no_edital": "Disponibilidade presencial em ao menos um dos 4 municípios",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].requisitos[3]",
+   "no_arquivo": "Ter disponibilidade para participar de formações online oferecidas pelo Programa Corte de Lovelace.",
+   "no_edital": "Disponibilidade para formações online do Programa",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].atribuicoes",
+   "no_arquivo": "Formação inicial online para ingresso no projeto; participaç...",
+   "no_edital": "5 atividades de 2.1.2 (formação inicial; tutoria das oficinas/diário de bordo; organização de dados; tutoria online; relatórios)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].modalidades",
+   "no_arquivo": "0",
+   "no_edital": "0 (edital não tem reserva de vagas)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].quadro_de_vagas",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não reparte em quantidades",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[bolsista-tutor].cadastro_de_reserva",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara (7.4 fala só em convocação conforme necessidade e bolsas)",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "soma das vagas / contagens.vagas_imediatas_total",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-chamada] Publicação da chamada pública",
+   "no_arquivo": "2025-03-26",
+   "no_edital": "2025-03-26",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-inscricao] Inscrição com envio dos documentos (23:59 do item 3.4)",
+   "no_arquivo": "2025-03-26 a 2025-04-09 23:59",
+   "no_edital": "2025-03-26 a 2025-04-09 23:59",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-inscritos] Publicação dos candidatos inscritos e convocação para entrevista",
+   "no_arquivo": "2025-04-10",
+   "no_edital": "2025-04-10",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-entrevistas] Realização das entrevistas",
+   "no_arquivo": "2025-04-15",
+   "no_edital": "2025-04-15",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-resultado] Publicação do Resultado Final (18:00 do item 4.3)",
+   "no_arquivo": "2025-04-17 18:00",
+   "no_edital": "2025-04-17 18:00",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: nº de linhas",
+   "no_arquivo": "5",
+   "no_edital": "5 (imagem da pág. 9, igual à pág. 6)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-inscricao].periodo_de_inscricao",
+   "no_arquivo": "True",
+   "no_edital": "linha 2",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: hora 23:59 do fim da inscrição",
+   "no_arquivo": "23:59",
+   "no_edital": "item 3.4 'até as 23h59' (item que fala de e-mail; contradição registrada em pendência)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: hora 18:00 do resultado",
+   "no_arquivo": "18:00",
+   "no_edital": "item 4.3 'até as 18h'",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas (quantidade)",
+   "no_arquivo": "1",
+   "no_edital": "1 (entrevista, 3.6 e Anexo II)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].forma",
+   "no_arquivo": "pontuada",
+   "no_edital": "pontuada (nota até 100)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].nota_maxima",
+   "no_arquivo": "100",
+   "no_edital": "TOTAL DE PONTOS 100",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].peso/nota_minima",
+   "no_arquivo": "ausentes",
+   "no_edital": "edital não diz",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].eliminatoria",
+   "no_arquivo": "{'estado': 'ausente'}",
+   "no_edital": "edital não diz",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].classificatoria",
+   "no_arquivo": "True",
+   "no_edital": "edital não usa a palavra; classifica pela ordem decrescente de pontos (4.1)",
+   "pagina": 4,
+   "veredito": "diverge",
+   "explicacao": "Valor inferido. O NUCLEO só admite true/false se o edital diz; a pendência de etapas confessa a inferência. Imprecisão leve."
+  },
+  {
+   "item": "etapas[et-entrevista].evento",
+   "no_arquivo": "ev-entrevistas",
+   "no_edital": "Realização das entrevistas (linha 4)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-informatica].pontuacao_maxima",
+   "no_arquivo": "30",
+   "no_edital": "30 (A) Conhecimentos em Informática)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-informatica].descricao faixas",
+   "no_arquivo": "Fracos de 0 a 10 pontos; Bons de 10 a 20 pontos; Ótimos de 20 a 30 pontos.",
+   "no_edital": "Fracos 0-10; Bons 10-20; Ótimos 20-30",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-programacao].pontuacao_maxima",
+   "no_arquivo": "30",
+   "no_edital": "30 (B) Conhecimento em programação)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-programacao].descricao faixas",
+   "no_arquivo": "Fracos de 0 a 10 pontos; Bons de 10 a 20 pontos; Ótimos de 20 a 30 pontos.",
+   "no_edital": "Fracos 0-10; Bons 10-20; Ótimos 20-30",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-tutoria].pontuacao_maxima",
+   "no_arquivo": "20",
+   "no_edital": "20 (C) Vivência em tutoria)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-tutoria].descricao faixas",
+   "no_arquivo": "Fracos de 0 a 6 pontos; Bons de 7 a 14 pontos; Ótimos de 15 a 20 pontos.",
+   "no_edital": "Fracos 0-6; Bons 7-14; Ótimos 15-20",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-flexibilidade].pontuacao_maxima",
+   "no_arquivo": "20",
+   "no_edital": "20 (D) Flexibilidade de horário/disponibilidade)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios[cr-flexibilidade].descricao faixas",
+   "no_arquivo": "Fraca de 0 a 6 pontos; Boa de 7 a 14 pontos; Ótima de 15 a 20 pontos.",
+   "no_edital": "Fraca 0-6; Boa 7-14; Ótima 15-20",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios: soma das máximas",
+   "no_arquivo": "100",
+   "no_edital": "100",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios: pontos_por_unidade",
+   "no_arquivo": "ausente",
+   "no_edital": "edital pontua por faixa, não por unidade",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos (quantidade)",
+   "no_arquivo": "3",
+   "no_edital": "3 (carta 3.2, comprovantes 3.3, anuência 1.3)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-carta]",
+   "no_arquivo": "obrigatorio, inscricao",
+   "no_edital": "carta de apresentação até 500 palavras, pdf, 10 MB (3.2)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-comprovantes]",
+   "no_arquivo": "obrigatorio, inscricao, perfil bolsista-tutor",
+   "no_edital": "3.3: documentos que comprovem os requisitos, pdf, 10 MB (sem lista)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-anuencia].condicao",
+   "no_arquivo": "participação de servidor público do Ifes como candidato",
+   "no_edital": "1.3: declaração de anuência da chefia imediata do servidor público do Ifes",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.prazo/unidade",
+   "no_arquivo": "1 anos",
+   "no_edital": "1 (um) ano (6.1)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.marco",
+   "no_arquivo": "homologacao_do_resultado_final",
+   "no_edital": "data de publicação da homologação do resultado final (6.1)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.prorrogacao",
+   "no_arquivo": "nao_prevista",
+   "no_edital": "edital não menciona prorrogação",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "identificacao",
+   "no_arquivo": "47/2025",
+   "no_edital": "Edital 47.2025",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias fora do escopo: desempate (4.2 a,b,c)",
+   "no_arquivo": "maior experiência no Projeto; maior experiência em Programação; mais idoso (Lei 10.741/2003, art. 27)",
+   "no_edital": "idem",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias: classificação (3.6, 4.1)",
+   "no_arquivo": "ordem decrescente de pontos da entrevista, sem nota mínima",
+   "no_edital": "idem",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias: convocação (5.1, 5.2, 7.4)",
+   "no_arquivo": "só diante de necessidade institucional e bolsas",
+   "no_edital": "idem",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias: recursos",
+   "no_arquivo": "edital não prevê",
+   "no_edital": "edital não prevê recurso",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias: contradição 3.1 (internet/formulário) x 3.4 (via e-mail)",
+   "no_arquivo": "registrada como divergencia_na_fonte",
+   "no_edital": "3.1 pág.3 e 3.4 pág.4 se contradizem",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias: período de atuação (01/04/2025) começa antes do fim da inscrição",
+   "no_arquivo": "registrada",
+   "no_edital": "1.4 pág.2",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[apresentacao] origem.pagina e texto",
+   "no_arquivo": "1",
+   "no_edital": "capítulo começa na pág. 1; texto sem palavra fora da fonte",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[disposicoes-preliminares] origem.pagina e texto",
+   "no_arquivo": "1",
+   "no_edital": "capítulo começa na pág. 1; texto sem palavra fora da fonte",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais] origem.pagina e texto",
+   "no_arquivo": "2",
+   "no_edital": "capítulo começa na pág. 2; texto sem palavra fora da fonte",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[inscricao] origem.pagina e texto",
+   "no_arquivo": "3",
+   "no_edital": "capítulo começa na pág. 3; texto sem palavra fora da fonte",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[classificacao] origem.pagina e texto",
+   "no_arquivo": "4",
+   "no_edital": "pág. 4; só os marcadores a) b) c) são novos (lista do 4.2)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[convocacao] origem.pagina e texto",
+   "no_arquivo": "4",
+   "no_edital": "capítulo começa na pág. 4; texto sem palavra fora da fonte",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[prazo-de-validade] origem.pagina e texto",
+   "no_arquivo": "4",
+   "no_edital": "capítulo começa na pág. 4; texto sem palavra fora da fonte",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[disposicoes-finais] origem.pagina e texto",
+   "no_arquivo": "5",
+   "no_edital": "capítulo começa na pág. 5; texto sem palavra fora da fonte",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: trechos conferidos",
+   "no_arquivo": "19 de 41 por busca literal",
+   "no_edital": "os outros 22 são tabelas/imagem (cronograma na pág. 9 é imagem, conferida à vista), trechos com '|' ou '...' que juntam células",
+   "pagina": 9,
+   "veredito": "confere",
+   "explicacao": "Conferidos à vista no PDF: linhas do cronograma (pág. 9) e Anexo II (pág. 10). Nenhuma origem aponta página errada; as únicas que cruzam página são 3.3 (3-4) e 3.1/3.4 (3-4)."
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "etapas[et-entrevista].classificatoria",
+   "no_arquivo": "true",
+   "no_edital": "O edital não chama a Entrevista de classificatória; diz que a classificação segue a ordem decrescente do total de pontos obtidos nela (4.1)",
+   "pagina": 4,
+   "correcao_sugerida": "Deixar {\"estado\":\"ausente\"} (regra do NUCLEO: só se o edital diz) e manter a explicação na pendência, ou aceitar como inferência explícita. Sem erro de fato."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "pendencias[0] (contradição 3.1 x 3.4)",
+   "no_arquivo": "origem.pagina 3, item '3.1 e 3.4'",
+   "no_edital": "3.1 está na pág. 3, mas 3.4 está na pág. 4",
+   "pagina": 4,
+   "correcao_sugerida": "Citar pág. 3 e 4."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "cronograma[ev-inscricao].fim.hora = 23:59",
+   "no_arquivo": "23:59 aplicado ao fim da inscrição",
+   "no_edital": "A hora está no item 3.4, que fala de inscrições 'via e-mail' e contradiz o 3.1 (formulário)",
+   "pagina": 4,
+   "correcao_sugerida": "Sem correção: a hora foi usada e a contradição está registrada em pendência. Citado só como ressalva para quem importar."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "pendencias[assunto=barema] tipo nao_representavel",
+   "no_arquivo": "Pendência 'nao_representavel' para o barema, mas o barema foi estruturado em 4 critérios (30+30+20+20=100)",
+   "no_edital": "Anexo II tem faixas qualitativas (fraco/bom/ótimo) por critério, de modo que só a máxima é representável",
+   "pagina": 10,
+   "correcao_sugerida": "Sem correção de valor: o texto da pendência já explica que as faixas ficaram na descrição."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [
+  "Nenhuma relevante. O edital não dá recurso, comissão nem prazo de convocação, e isso está registrado em pendência."
+ ],
+ "parecer": "fiel",
+ "resumo": "Perfil único (1 bolsa, R$700,00, 12 horas semanais, 01/04/2025 a 31/03/2026), as 5 linhas do cronograma lidas da imagem da pág. 9, os 4 critérios do Anexo II (30+30+20+20=100), os 3 documentos, a validade de 1 ano e as regras fora de escopo (classificação, desempate, convocação) conferem com o edital. Não há invenção. Só há imprecisões leves: 'classificatória: true' é inferência, e uma origem de pendência cita só a página 3 para um item da página 4; as contradições do edital (3.1 x 3.4, vigência da bolsa antes do resultado) estão registradas."
+}

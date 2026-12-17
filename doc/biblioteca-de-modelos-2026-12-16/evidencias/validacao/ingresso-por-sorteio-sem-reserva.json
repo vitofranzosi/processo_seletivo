@@ -1,0 +1,115 @@
+{
+ "modelo": "ingresso-por-sorteio-sem-reserva",
+ "nome": "Ingresso em curso por sorteio, sem reserva de vagas",
+ "versao_base": {
+  "id": "20049c33-4f90-4c7c-bd91-e4fa9fef428e",
+  "sha256": "94b7eeb30e323c156c75088f095bdced9869bcd69dac4577e652905cd34c37ee"
+ },
+ "edital_derivado": {
+  "numero": "V01",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.031
+ },
+ "contagens": {
+  "base": {
+   "perfis": 3,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 3,
+   "marcos": 3,
+   "desempates": 0,
+   "fatos_declarados": 0,
+   "posicoes_da_sequencia": 0,
+   "eventos": 15,
+   "etapas": 1,
+   "criterios": 0,
+   "documentos": 7,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 520
+  },
+  "derivado": {
+   "perfis": 3,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 3,
+   "marcos": 3,
+   "desempates": 0,
+   "fatos_declarados": 0,
+   "posicoes_da_sequencia": 0,
+   "eventos": 15,
+   "etapas": 1,
+   "criterios": 0,
+   "documentos": 7,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 520
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 55,
+  "no_derivado": 55,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 15,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 15
+  },
+  "ligados_a_etapa_como_execucao": 0,
+  "ligados_a_etapa_como_resultado": 0
+ },
+ "convocacoes": {
+  "para_etapas": [
+   "O corte do marco «Sorteio eletrônico» (alvo 200, excedente 30) leva à Etapa «Análise documental dos candidatos sorteados»"
+  ],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 3,
+   "cadastro de reserva: UNLIMITED": 3
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [
+   {
+    "gravidade": "BLOCKING_ERROR",
+    "codigo": "common_draw_method_invalid",
+    "mensagem": "Método do sorteio comum a este Edital: O método do sorteio ainda não declara a extração que fixará a semente: o concurso (`occurrence`) e quando ele acontece (`occurrenceAt`). Um Edital reaproveitado não traz a extração do Edital de origem — declare a deste certame na etapa Classificação, conferindo o número e a data no calendário oficial."
+   }
+  ],
+  "advertencias_por_codigo": {
+   "stage_without_schedule_event": 1,
+   "attachment_cited_without_label": 5,
+   "complemento_da_validade_repete_prazo": 1,
+   "cross_reference_suspected": 3,
+   "cross_reference_without_target": 17,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "vagas": 3,
+  "datas": 15,
+  "textos": 13
+ },
+ "previa": {
+  "arquivo": "previa-ingresso-por-sorteio-sem-reserva.pdf",
+  "paginas": 13,
+  "bytes": 128967,
+  "sha256": "0fae014883ba5ef3acb57f07dbc5daa87e0065ee896e7cf9e74a437d3e4d569c",
+  "mencoes_ao_edital_de_origem": 1
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

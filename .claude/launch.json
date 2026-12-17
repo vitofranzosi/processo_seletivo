@@ -843,6 +843,16 @@
       ],
       "port": 8188,
       "url": "http://localhost:8188"
+    },
+    {
+      "name": "biblioteca-de-modelos",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && LC_ALL=pt_BR.UTF-8 DJANGO_SETTINGS_MODULE=config.settings.development DB_NAME=ps_modelos DB_USER=$USER DB_RUNTIME_USER=$USER INTERFACE_SELETOR_IDENTIDADE=true GESTAO_PROVEDOR_INSTITUCIONAL=tests.homologacao.provedor.ProvedorDeHomologacao uv run python manage.py runserver 8196"
+      ],
+      "port": 8196,
+      "url": "http://localhost:8196"
     }
   ]
 }

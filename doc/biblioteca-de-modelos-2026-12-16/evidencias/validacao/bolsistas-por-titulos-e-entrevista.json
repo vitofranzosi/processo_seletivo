@@ -1,0 +1,109 @@
+{
+ "modelo": "bolsistas-por-titulos-e-entrevista",
+ "nome": "Seleção de bolsistas por títulos e entrevista, com vagas por código",
+ "versao_base": {
+  "id": "c46f74e8-a711-4c49-84ad-7863ce50289b",
+  "sha256": "630bf0d26d1108ff0bac21e58e7476baa5917a3d8bb4749f173505291ef5a134"
+ },
+ "edital_derivado": {
+  "numero": "V05",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.024
+ },
+ "contagens": {
+  "base": {
+   "perfis": 7,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 7,
+   "marcos": 14,
+   "desempates": 21,
+   "fatos_declarados": 14,
+   "posicoes_da_sequencia": 0,
+   "eventos": 13,
+   "etapas": 2,
+   "criterios": 10,
+   "documentos": 6,
+   "secoes_redigidas": 10,
+   "vagas_imediatas": 7
+  },
+  "derivado": {
+   "perfis": 7,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 7,
+   "marcos": 14,
+   "desempates": 21,
+   "fatos_declarados": 14,
+   "posicoes_da_sequencia": 0,
+   "eventos": 13,
+   "etapas": 2,
+   "criterios": 10,
+   "documentos": 6,
+   "secoes_redigidas": 10,
+   "vagas_imediatas": 7
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 117,
+  "no_derivado": 117,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 13,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 13
+  },
+  "ligados_a_etapa_como_execucao": 1,
+  "ligados_a_etapa_como_resultado": 0
+ },
+ "convocacoes": {
+  "para_etapas": [
+   "O corte do marco «Classificação da Prova de Títulos» (alvo 10, excedente 0) leva à Etapa «Entrevista»"
+  ],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 7,
+   "cadastro de reserva: LIMITED": 7
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [],
+  "advertencias_por_codigo": {
+   "stage_without_schedule_event": 1,
+   "attachment_cited_without_label": 10,
+   "complemento_da_validade_repete_prazo": 1,
+   "cross_reference_without_target": 14,
+   "cross_reference_by_section_title": 1,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "vagas": 7,
+  "datas": 13,
+  "textos": 10
+ },
+ "previa": {
+  "arquivo": "previa-bolsistas-por-titulos-e-entrevista.pdf",
+  "paginas": 20,
+  "bytes": 164677,
+  "sha256": "b5af268ca3d5736826b2d2ace37ca6e42d5b04885caf14213c3dc9b17b7970c6",
+  "mencoes_ao_edital_de_origem": 2
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

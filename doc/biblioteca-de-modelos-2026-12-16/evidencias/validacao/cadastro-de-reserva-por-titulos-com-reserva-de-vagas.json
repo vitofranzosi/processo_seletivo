@@ -1,0 +1,111 @@
+{
+ "modelo": "cadastro-de-reserva-por-titulos-com-reserva-de-vagas",
+ "nome": "Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação",
+ "versao_base": {
+  "id": "8d507ac1-c472-4366-9650-212bf2a79076",
+  "sha256": "8b19b34da95afb0c79a645ce170f20e047810216fdc07c2a3648d614fda512b3"
+ },
+ "edital_derivado": {
+  "numero": "V06",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.019
+ },
+ "contagens": {
+  "base": {
+   "perfis": 2,
+   "modalidades": 8,
+   "regras_normativas": 4,
+   "linhas_do_quadro": 8,
+   "marcos": 2,
+   "desempates": 4,
+   "fatos_declarados": 4,
+   "posicoes_da_sequencia": 100,
+   "eventos": 13,
+   "etapas": 3,
+   "criterios": 5,
+   "documentos": 10,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 0
+  },
+  "derivado": {
+   "perfis": 2,
+   "modalidades": 8,
+   "regras_normativas": 4,
+   "linhas_do_quadro": 8,
+   "marcos": 2,
+   "desempates": 4,
+   "fatos_declarados": 4,
+   "posicoes_da_sequencia": 100,
+   "eventos": 13,
+   "etapas": 3,
+   "criterios": 5,
+   "documentos": 10,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 0
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 86,
+  "no_derivado": 86,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 13,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 13
+  },
+  "ligados_a_etapa_como_execucao": 1,
+  "ligados_a_etapa_como_resultado": 4
+ },
+ "convocacoes": {
+  "para_etapas": [
+   "Evento «Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP» convoca para a Etapa «Entrevista de verificação da autodeclaração dos candidatos pretos e pardos»"
+  ],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 2,
+   "sequência de 50 posições, RESTART": 2,
+   "cadastro de reserva: UNLIMITED": 2
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [],
+  "advertencias_por_codigo": {
+   "stage_without_schedule_event": 2,
+   "attachment_cited_without_label": 11,
+   "complemento_da_validade_repete_prazo": 1,
+   "reserve_only_convocation_external": 2,
+   "cross_reference_without_target": 5,
+   "cross_reference_by_section_title": 1,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "fundamentos": 4,
+  "datas": 13,
+  "textos": 13
+ },
+ "previa": {
+  "arquivo": "previa-cadastro-de-reserva-por-titulos-com-reserva-de-vagas.pdf",
+  "paginas": 18,
+  "bytes": 156816,
+  "sha256": "f5f449463cdcf8eef0263a7144fdbe18a573befb1e52fc9e6022d0604c59e94e",
+  "mencoes_ao_edital_de_origem": 0
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

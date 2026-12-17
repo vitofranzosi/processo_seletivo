@@ -1,0 +1,730 @@
+{
+ "edital": "28/2026",
+ "arquivo_verificado": "edital-028-2026.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 7,
+   "arquivo": 7
+  },
+  "eventos": {
+   "edital": 18,
+   "arquivo": 18
+  },
+  "documentos": {
+   "edital": 13,
+   "arquivo": 13
+  },
+  "etapas": {
+   "edital": "3 inferidas (sem barema)",
+   "arquivo": 3
+  },
+  "criterios": {
+   "edital": 0,
+   "arquivo": 0
+  }
+ },
+ "conferencias": [
+  {
+   "item": "perfis[polo-bom-jesus-do-norte].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-bom-jesus-do-norte].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-bom-jesus-do-norte].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-bom-jesus-do-norte].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-iuna].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-iuna].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-iuna].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-iuna].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-montanha].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-montanha].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-montanha].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-montanha].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-piuma].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-piuma].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-piuma].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-piuma].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-santa-leopoldina].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-santa-leopoldina].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-santa-leopoldina].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-santa-leopoldina].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-sao-mateus].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-sao-mateus].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-sao-mateus].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-sao-mateus].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-vargem-alta].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-vargem-alta].quadro_de_vagas.ampla",
+   "no_arquivo": "28",
+   "no_edital": "28",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-vargem-alta].quadro_de_vagas.reservadas PcD",
+   "no_arquivo": "2",
+   "no_edital": "2",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-vargem-alta].quadro_de_vagas.reservadas PPI",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "contagens.perfis",
+   "no_arquivo": "7",
+   "no_edital": "7",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "contagens.vagas_imediatas_total (soma dos perfis = 7x40)",
+   "no_arquivo": "280",
+   "no_edital": "280",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].carga_horaria",
+   "no_arquivo": "480 horas",
+   "no_edital": "480h (1.1 e 1.6.2)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].modalidades[PcD].regra_normativa.percentual",
+   "no_arquivo": "5",
+   "no_edital": "5% (4.2)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].modalidades[PPI].regra_normativa.percentual",
+   "no_arquivo": "25",
+   "no_edital": "25% (4.2)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].modalidades[*].regra_normativa.fundamento",
+   "no_arquivo": "Resolução CS nº 10/2017",
+   "no_edital": "Resolução do Conselho Superior do Ifes, CS nº 10/2017 (4.2)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].modalidades[*].regra_normativa.data_do_fundamento",
+   "no_arquivo": "2017-03-27",
+   "no_edital": "27 de março de 2017 (escrito só no Anexo III)",
+   "pagina": 19,
+   "veredito": "confere",
+   "explicacao": "A data existe no edital, mas a origem da Modalidade aponta a pág. 3; já registrado em pendência."
+  },
+  {
+   "item": "perfis[*].cadastro_de_reserva",
+   "no_arquivo": "ausente",
+   "no_edital": "edital fala em suplentes (8.11) e análise de até 15 suplentes (8.12), sem declarar cadastro de reserva",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].localidade/remuneracao/codigo",
+   "no_arquivo": "ausentes",
+   "no_edital": "edital não dá localidade além do nome do polo, nem remuneração nem código",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01] Publicação do edital",
+   "no_arquivo": "2026-04-07",
+   "no_edital": "2026-04-07",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02] Inscrição (o edital escreve 07/04/2025; hora final 23h59 vem do item 5.2)",
+   "no_arquivo": "2025-04-07 a 2026-05-06 23:59",
+   "no_edital": "2025-04-07 a 2026-05-06 23:59",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03] Situação da inscrição",
+   "no_arquivo": "2026-05-08",
+   "no_edital": "2026-05-08",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04] Habilitados",
+   "no_arquivo": "2026-05-08",
+   "no_edital": "2026-05-08",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05] Link da transmissão",
+   "no_arquivo": "2026-05-08",
+   "no_edital": "2026-05-08",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06] Sorteio",
+   "no_arquivo": "2026-05-11 10:00",
+   "no_edital": "2026-05-11 10:00",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07] Classificação preliminar",
+   "no_arquivo": "2026-05-12",
+   "no_edital": "2026-05-12",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-08] Resultado preliminar documental",
+   "no_arquivo": "2026-06-08",
+   "no_edital": "2026-06-08",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-09] Recurso",
+   "no_arquivo": "2026-06-08 a 2026-06-10",
+   "no_edital": "2026-06-08 a 2026-06-10",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-10] Resultado dos recursos (edital escreve 2025)",
+   "no_arquivo": "2025-06-12",
+   "no_edital": "2025-06-12",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11] Convocação pretos e pardos",
+   "no_arquivo": "2026-06-12",
+   "no_edital": "2026-06-12",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-12] Verificação da autodeclaração",
+   "no_arquivo": "2026-06-15 a 2026-07-02",
+   "no_edital": "2026-06-15 a 2026-07-02",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-13] Resultado preliminar da verificação",
+   "no_arquivo": "2026-07-03",
+   "no_edital": "2026-07-03",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-14] Recursos da verificação",
+   "no_arquivo": "2026-07-03 a 2026-07-06",
+   "no_edital": "2026-07-03 a 2026-07-06",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-15] Resultado após recursos",
+   "no_arquivo": "2026-07-13",
+   "no_edital": "2026-07-13",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-16] Resultado final e homologação",
+   "no_arquivo": "2026-07-13",
+   "no_edital": "2026-07-13",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-17].inicio (Início das aulas)",
+   "no_arquivo": "incerto, com as duas evidências (01/09/2026 e 24/08/2026)",
+   "no_edital": "pág.16: 01/09/2026; pág.24: 24/08/2026",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-18] Aula inaugural (só na pág.16)",
+   "no_arquivo": "2026-09-03",
+   "no_edital": "2026-09-03",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: nº de linhas",
+   "no_arquivo": "18",
+   "no_edital": "18 na pág.16 (17 na pág.24)",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06].hora 10:00",
+   "no_arquivo": "10:00",
+   "no_edital": "às 10h",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: horas só onde o edital dá",
+   "no_arquivo": "apenas ev-02 fim (23:59) e ev-06 (10:00)",
+   "no_edital": "23h59 no item 5.2; 10h na linha 6",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].periodo_de_inscricao",
+   "no_arquivo": "True",
+   "no_edital": "sim (linha 2)",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-documental].forma",
+   "no_arquivo": "decisoria",
+   "no_edital": "decisória (deferido/indeferido; sem nota)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-autodeclaracao-ppi].forma",
+   "no_arquivo": "decisoria",
+   "no_edital": "decisória (deferido/indeferido; sem nota)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-verificacao-pcd].forma",
+   "no_arquivo": "decisoria",
+   "no_edital": "decisória (deferido/indeferido; sem nota)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas: nenhuma tem peso, nota mínima/máxima, critérios",
+   "no_arquivo": "nenhum",
+   "no_edital": "edital não dá barema nem notas (ordem só pelo sorteio)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[*].eliminatoria/classificatoria",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-documental].rotulos",
+   "no_arquivo": "Deferida/Indeferida",
+   "no_edital": "deferimento/indeferimento (8.3)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-documental].evento",
+   "no_arquivo": "ev-08",
+   "no_edital": "Resultado preliminar após análise da documentação",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-autodeclaracao-ppi].evento",
+   "no_arquivo": "ev-12",
+   "no_edital": "verificação da autodeclaração",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-identificacao]",
+   "no_arquivo": "obrigatorio=True, momento=inscricao, sem modalidade",
+   "no_edital": "5.4 a) todos",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-cpf]",
+   "no_arquivo": "obrigatorio=True, momento=inscricao, sem modalidade",
+   "no_edital": "5.4 b) todos",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-eleitoral]",
+   "no_arquivo": "obrigatorio=True, momento=inscricao, sem modalidade",
+   "no_edital": "5.4 c) todos",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-certidao]",
+   "no_arquivo": "obrigatorio=True, momento=inscricao, sem modalidade",
+   "no_edital": "5.4 d) todos",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-diploma]",
+   "no_arquivo": "obrigatorio=True, momento=inscricao, sem modalidade",
+   "no_edital": "5.4 e) todos",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-requerimento]",
+   "no_arquivo": "obrigatorio=True, momento=inscricao, sem modalidade",
+   "no_edital": "5.4 g) todos (Anexo II)",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-militar]",
+   "no_arquivo": "obrigatorio true com condicao (sexo masculino/militar)",
+   "no_edital": "alínea f) diz 'Para todos os candidatos' mas restringe a candidatos do sexo masculino e militares",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-autodeclaracao-etnico-racial].codigo_da_modalidade",
+   "no_arquivo": "PPI",
+   "no_edital": "5.4 h) candidatos às vagas PPI",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-declaracao-comunidade].codigo_da_modalidade+condicao",
+   "no_arquivo": "PPI + 'Para Candidatos às vagas reservadas para Indígenas'",
+   "no_edital": "5.4 i) I indígenas",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-declaracao-funai].codigo_da_modalidade+condicao",
+   "no_arquivo": "PPI + indígenas",
+   "no_edital": "5.4 i) II indígenas",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-laudo-medico].codigo_da_modalidade",
+   "no_arquivo": "PcD",
+   "no_edital": "5.4 j) I",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-autodeclaracao-pcd].codigo_da_modalidade",
+   "no_arquivo": "PcD",
+   "no_edital": "5.4 j) II (Anexo IV)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-comprovacao-graduacao].momento",
+   "no_arquivo": "convocacao, com condicao 5.14",
+   "no_edital": "5.15: 30 dias após o início do curso, só para quem não colou grau; momento é escolha da extração (registrada em pendência)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos: contagem",
+   "no_arquivo": "13",
+   "no_edital": "13 documentos (alíneas a a g = 7; h I; i I e i II; j I e j II; mais a comprovação do 5.15)",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara limite de inscrições (4.2.3 limita a uma modalidade reservada)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não trata de validade",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "identificacao.numero/ano",
+   "no_arquivo": "28/2026",
+   "no_edital": "Edital nº 28/2026",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[apresentacao] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[publico-alvo] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[requisitos-gerais] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[verificacao-autodeclaracao] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[classificacao] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[recursos] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[certificado] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[disposicoes-finais] texto fiel ao edital (palavras sem correspondência na fonte)",
+   "no_arquivo": "0",
+   "no_edital": "0",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais] matriz curricular 1.1",
+   "no_arquivo": "reescrita em lista (palavras novas só de formatação)",
+   "no_edital": "tabela de 7 módulos, 480h",
+   "pagina": 1,
+   "veredito": "confere",
+   "explicacao": "Reescrita da tabela em texto, sem mudar valores; registrado em pendência."
+  },
+  {
+   "item": "origem: trechos conferidos na página indicada",
+   "no_arquivo": "91 de 108 conferem por busca automática; das 17 restantes, 14 são tabelas cujo texto extraído intercala as células (conferidas à vista no PDF) e 1 atravessa a quebra de página; 2 são erro real de página",
+   "no_edital": "—",
+   "pagina": 0,
+   "veredito": "confere",
+   "explicacao": "As 2 falhas reais são pendencias[17] e [18], com pagina 10 e trecho no 8.3 que está na pág.11."
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "pendencias[assunto=documentos, refs doc-declaracao-comunidade/doc-declaracao-funai]",
+   "no_arquivo": "A pendência 'nao_representavel' diz que as declarações do Anexo V e da Funai 'não foram importadas'",
+   "no_edital": "Os dois documentos estão em documentos[] (com codigo_da_modalidade PPI e condição)",
+   "pagina": 5,
+   "correcao_sugerida": "Reescrever a pendência: os documentos foram importados e a pessoa deve confirmar a condição 'só indígenas'; ou remover a afirmação de que não foram importados."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "modalidades[*].origem (data_do_fundamento)",
+   "no_arquivo": "Origem da Modalidade: pág. 3, item 4.2, sem a data da norma",
+   "no_edital": "A data (27 de março de 2017) só está no Anexo III, pág. 19",
+   "pagina": 19,
+   "correcao_sugerida": "Citar a pág. 19 também na origem da data (já há pendência, mas a origem da Modalidade não a cita)."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "pendencias[classificacao 'Não há nota final...'] e pendencias[desempate]",
+   "no_arquivo": "origem.pagina 10, item 8.3",
+   "no_edital": "O item 8.3 está na página 11",
+   "pagina": 11,
+   "correcao_sugerida": "Trocar a página para 11."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "fonte.observacao",
+   "no_arquivo": "'As duas versões do cronograma divergem nas linhas 17 e 18'",
+   "no_edital": "A pág. 24 só tem 17 linhas; diverge a linha 17 (01/09 x 24/08) e a linha 18 só existe na pág. 16",
+   "pagina": 24,
+   "correcao_sugerida": "Dizer que divergem na linha 17 e que a 18 só consta na pág. 16 (a pendência já diz isso)."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [
+  "Nenhuma relevante. Observação: a convocação para a verificação PcD (item 7.2) e a entrevista do Napne (item 14) estão em pendência/seção; a matriz curricular (1.1) só existe reescrita em texto corrido na seção."
+ ],
+ "parecer": "fiel com ressalvas",
+ "resumo": "Os 7 polos (40 vagas cada, 28 ampla + 2 PcD + 10 PPI, total 280), os percentuais 25% e 5%, o fundamento CS 10/2017 e todas as 18 linhas do cronograma conferem com o edital, inclusive as datas erradas (07/04/2025 e 12/06/2025) mantidas como estão e as duas versões da linha 17 tratadas como incerto. Não há invenção de valor. As ressalvas são imprecisões menores: uma pendência que contradiz o conteúdo de documentos[], páginas de origem de duas pendências e a descrição da divergência dos cronogramas."
+}

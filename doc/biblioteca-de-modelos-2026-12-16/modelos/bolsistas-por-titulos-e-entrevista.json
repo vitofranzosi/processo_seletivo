@@ -1,0 +1,1070 @@
+{
+ "contrato": "gps.edital.configuracao/1",
+ "produzido_por": {
+  "ferramenta": "Biblioteca de modelos do GPS: transformar.py sobre a extração da skill",
+  "versao": "1.0.0",
+  "em": "2026-12-16"
+ },
+ "fonte": {
+  "arquivo": "edital-014-2026-com-anexos.pdf",
+  "paginas": 22,
+  "sha256": "3b970a9a48234ece64c67fcc6c88bada82ded48c311498ba4094d9909aa6f5ce",
+  "observacao": "Arquivo-modelo. Fonte: o Edital 14/2026 (o PDF e as páginas das origens são os dele). Composto por: Edital (páginas 1 a 17, já com os Anexos I a VI embutidos nas páginas 11 a 17); Anexo I - Cronograma (página 18, cópia avulsa); Anexo III - Quadro de perfil (páginas 19 e 20, cópia avulsa); Anexo IV - Ficha de avaliação (página 21, cópia avulsa); Anexo V - Ficha de avaliação da entrevista (página 22, cópia avulsa). As cópias avulsas repetem as páginas 11, 13-14, 15 e 16; as origens citam as cópias avulsas."
+ },
+ "identificacao": {
+  "numero": {
+   "estado": "ausente"
+  },
+  "ano": {
+   "estado": "ausente"
+  },
+  "titulo": "Seleção de bolsistas por títulos e entrevista, com vagas por código",
+  "origem": {
+   "pagina": 1,
+   "trecho": "EDITAL 14/2026 – PROCESSO DE SELEÇÃO DE ORIENTADORES DE TFC PARA ATUAREM NOS CURSOS DO PROGRAMA UNIVERSIDADE ABERTA DO BRASIL (UAB), OFERTADOS PELO IFES",
+   "item": "título"
+  }
+ },
+ "limite_de_inscricoes_por_candidato": {
+  "valor": 1,
+  "origem": {
+   "pagina": 6,
+   "trecho": "Será aceita somente 1 (uma) inscrição por candidato para este edital.",
+   "item": "7.8"
+  }
+ },
+ "validade": {
+  "marco": "homologacao_do_resultado_final",
+  "prazo": 2,
+  "unidade": "anos",
+  "prorrogacao": "uma_unica_vez",
+  "origem": {
+   "pagina": 9,
+   "trecho": "validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final na página do certame, podendo ser prorrogado uma única vez, por igual período",
+   "item": "13.1"
+  }
+ },
+ "perfis": [
+  {
+   "ref": "tfc-01",
+   "codigo": "TFC 01",
+   "nome": "Orientador de TFC – TFC 01",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em Pedagogia COM Pós-graduação Lato sensu na área da Educação OU Educação de Jovens e Adultos, E titulação em nível de Pós-graduação Stricto sensu na área de Ensino ou Educação."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 19,
+    "trecho": "1 | Orientação de TFC | Licenciatura em Pedagogia COM Pós-graduação Lato sensu na ár | TFC 01",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "ref": "tfc-02",
+   "codigo": "TFC 02",
+   "nome": "Orientador de TFC – TFC 02",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em Ciências Biológicas COM Pós-graduação Lato sensu na área da Educação, Educação Inclusiva, Educação Especial OU áreas correlatas, E titulação em nível de Pós-graduação Stricto sensu na área de Ensino ou Educação."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 19,
+    "trecho": "1 | Orientação de TFC | Licenciatura em Ciências Biológicas COM Pós-graduação Lato s | TFC 02",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "ref": "tfc-03",
+   "codigo": "TFC 03",
+   "nome": "Orientador de TFC – TFC 03",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em Pedagogia COM Pós-graduação Lato sensu na área da Educação OU Alfabetização OU Letramento OU Educação de Jovens e Adultos, E titulação em nível de Pós-graduação Stricto sensu na área de Ensino ou Educação."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 20,
+    "trecho": "1 | Orientação de TFC | Licenciatura em Pedagogia COM Pós-graduação Lato sensu na ár | TFC 03",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "ref": "tfc-04",
+   "codigo": "TFC 04",
+   "nome": "Orientador de TFC – TFC 04",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em História COM titulação em nível de Pós-graduação Stricto sensu na área de História ou Educação ou Ensino."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 20,
+    "trecho": "1 | Orientação de TFC | Licenciatura em História COM titulação em nível de Pós-gradu | TFC 04",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "ref": "tfc-05",
+   "codigo": "TFC 05",
+   "nome": "Orientador de TFC – TFC 05",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em História COM Pós-graduação Lato sensu na área da Educação OU Gestão Educacional, E titulação em nível de Pós-graduação Stricto sensu na área de Educação ou Ensino."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 20,
+    "trecho": "1 | Orientação de TFC | Licenciatura em História COM Pós-graduação Lato sensu na áre | TFC 05",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "ref": "tfc-06",
+   "codigo": "TFC 06",
+   "nome": "Orientador de TFC – TFC 06",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em Geografia COM titulação em nível de Pós-graduação Stricto sensu na área de Educação ou Ensino."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 20,
+    "trecho": "1 | Orientação de TFC | Licenciatura em Geografia COM titulação em nível de Pós-grad | TFC 06",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "ref": "tfc-07",
+   "codigo": "TFC 07",
+   "nome": "Orientador de TFC – TFC 07",
+   "descricao": "Curso: Pós-Graduação em Gestão na Educação Profissional e Tecnológica – (GEPT). Campus ofertante: Cariacica. Disciplina: Orientação de TFC. Função: ORIENTADOR DE TFC.",
+   "localidade": "Cariacica",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Licenciatura em Letras COM titulação em nível de Pós-graduação Stricto sensu na área de Ensino ou Educação."
+   ],
+   "atribuicoes": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "remuneracao": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "modalidades": [],
+   "origem": {
+    "pagina": 20,
+    "trecho": "1 | Orientação de TFC | Licenciatura em Letras COM titulação em nível de Pós-graduaç | TFC 07",
+    "item": "Anexo III"
+   }
+  }
+ ],
+ "cronograma": [
+  {
+   "ref": "ev-01",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação do Edital",
+   "inicio": {
+    "data": "2027-02-04",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "1 | Publicação do Edital | 05/02/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-02",
+   "tipo": "INSCRICAO",
+   "descricao": "Inscrição com envio de documentos",
+   "inicio": {
+    "data": "2027-02-04",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-02-18",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": true,
+   "origem": {
+    "pagina": 18,
+    "trecho": "2 | Inscrição com envio de documentos | 05/02/2026 a 19/02/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-03",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação da relação dos candidatos que entregaram os documentos",
+   "inicio": {
+    "data": "2027-02-19",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "3 | Publicação da relação dos candidatos que entregaram os documentos | 20/02/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-04",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado preliminar da análise de títulos",
+   "inicio": {
+    "data": "2027-02-26",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "4 | Resultado preliminar da análise de títulos | 27/02/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-05",
+   "tipo": "RECURSO",
+   "descricao": "Período de envio de recursos da análise de títulos",
+   "inicio": {
+    "data": "2027-02-27",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-03-01",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "5 | Período de envio de recursos da análise de títulos | 28/02/2026 a 02/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-06",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado dos Recursos da Análise de Títulos",
+   "inicio": {
+    "data": "2027-03-03",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "6 | Resultado dos Recursos da Análise de Títulos | 04/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-07",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado da análise de títulos – após recursos",
+   "inicio": {
+    "data": "2027-03-03",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "7 | Resultado da análise de títulos – após recursos | 04/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-08",
+   "tipo": "PUBLICACAO",
+   "descricao": "Convocação para Entrevistas de títulos (Divulgação das datas, horários e o endereço da sala virtual)",
+   "inicio": {
+    "data": "2027-03-05",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "8 | Convocação para Entrevistas de títulos (Divulgação das datas, horários e o endereço da sala virtual) | 06/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-09",
+   "tipo": "AVALIACAO",
+   "descricao": "Período das Entrevistas de títulos",
+   "inicio": {
+    "data": "2027-03-08",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-03-12",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "9 | Período das Entrevistas de títulos | 09/03/2026 a 13/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-10",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado preliminar das Entrevistas de títulos",
+   "inicio": {
+    "data": "2027-03-16",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "10 | Resultado preliminar das Entrevistas de títulos | 17/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-11",
+   "tipo": "RECURSO",
+   "descricao": "Período de recursos das Entrevistas de títulos",
+   "inicio": {
+    "data": "2027-03-17",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-03-18",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "11 | Período de recursos das Entrevistas de títulos | 18/03/2026 a 19/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-12",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado da análise dos recursos das Entrevistas de títulos",
+   "inicio": {
+    "data": "2027-03-23",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "12 | Resultado da análise dos recursos das Entrevistas de títulos | 24/03/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-13",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado Final e homologação do processo seletivo",
+   "inicio": {
+    "data": "2027-03-23",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 18,
+    "trecho": "13 | Resultado Final e homologação do processo seletivo | 24/03/2026",
+    "item": "Anexo I"
+   }
+  }
+ ],
+ "etapas": [
+  {
+   "ref": "et-titulos",
+   "nome": "Prova de Títulos",
+   "ordem": 1,
+   "forma": "pontuada",
+   "eliminatoria": false,
+   "classificatoria": true,
+   "nota_maxima": "100",
+   "criterios": [
+    {
+     "ref": "cr-doutorado",
+     "nome": "Diploma de Curso de Doutorado na área da Educação e/ou Ensino",
+     "pontuacao_maxima": "20",
+     "documento": "doc-pontuacao",
+     "origem": {
+      "pagina": 21,
+      "trecho": "1. Diploma de Curso de Doutorado na área da Educação e/ou Ensino.* | 1 | 20 pontos",
+      "item": "Anexo IV"
+     },
+     "descricao": "Até 1 certificado. Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga."
+    },
+    {
+     "ref": "cr-mestrado",
+     "nome": "Diploma de Curso de Mestrado na área da Educação e/ou Ensino",
+     "pontuacao_maxima": "15",
+     "documento": "doc-pontuacao",
+     "origem": {
+      "pagina": 21,
+      "trecho": "2. Diploma de Curso de Mestrado na área da Educação e/ou Ensino.* | 1 | 15 pontos",
+      "item": "Anexo IV"
+     },
+     "descricao": "Até 1 certificado. Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga."
+    },
+    {
+     "ref": "cr-lato-sensu",
+     "nome": "Certificado de Curso de Pós-Graduação Lato sensu na área da Educação e/ou área relacionada à Gestão",
+     "pontuacao_maxima": "10",
+     "documento": "doc-pontuacao",
+     "origem": {
+      "pagina": 21,
+      "trecho": "3. Certificado de Curso de Pós-Graduação Lato sensu na área da Educação e/ou área relacionada à Gestão.* | 2 (5 pontos por certificado) | 10 pontos",
+      "item": "Anexo IV"
+     },
+     "descricao": "Até 2 certificados, 5 pontos por certificado. Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga.",
+     "pontos_por_unidade": "5",
+     "unidade": "certificado"
+    },
+    {
+     "ref": "cr-formacao-orientadores",
+     "nome": "Certificado de conclusão de curso Formação de Orientadores de Trabalho de Conclusão Final em Cursos EaD, ofertado por instituições credenciadas pelo MEC a partir do segundo semestre de 2010",
+     "pontuacao_maxima": "15",
+     "documento": "doc-pontuacao",
+     "origem": {
+      "pagina": 21,
+      "trecho": "4. Certificado de conclusão de curso Formação de Orientadores de Trabalho de Conclusão Final em Cursos EaD ... | 1 | 15 pontos",
+      "item": "Anexo IV"
+     },
+     "descricao": "Até 1 certificado."
+    },
+    {
+     "ref": "cr-docencia",
+     "nome": "Exercício de docência em cursos de Educação ou em Educação a Distância",
+     "pontuacao_maxima": "40",
+     "documento": "doc-pontuacao",
+     "origem": {
+      "pagina": 21,
+      "trecho": "5. Exercício de docência em cursos de Educação ou em Educação a Distância.** | 1 ponto por mês ou fração superior a 15 dias. | 40 pontos",
+      "item": "Anexo IV"
+     },
+     "descricao": "1 ponto por mês ou fração superior a 15 dias. Será aceito como comprovação de Exercício de docência: Declaração de exercício de docência em Educação a Distância, de acordo com a função pleiteada, constando o período/horas de atuação, com carimbo do órgão e assinatura do responsável pelo setor.",
+     "pontos_por_unidade": "1",
+     "unidade": "mês (ou fração superior a 15 dias)"
+    }
+   ],
+   "origem": {
+    "pagina": 3,
+    "trecho": "A prova de títulos será realizada em seleção de primeira etapa (classificatória e eliminatória).",
+    "item": "5.1"
+   }
+  },
+  {
+   "ref": "et-entrevista",
+   "nome": "Entrevista",
+   "ordem": 2,
+   "forma": "pontuada",
+   "eliminatoria": {
+    "estado": "incerto",
+    "motivo": "O item 4.1 diz que as duas etapas são 'eliminatórias e/ou classificatórias' sem decidir para a Entrevista; o item 6.3 só desclassifica quem faltar; não há nota mínima.",
+    "evidencias": [
+     {
+      "pagina": 3,
+      "trecho": "O processo seletivo será realizado em duas etapas, ambas eliminatórias e/ou classificatórias",
+      "item": "4.1"
+     },
+     {
+      "pagina": 4,
+      "trecho": "O candidato que faltar à etapa de Entrevista estará automaticamente desclassificado.",
+      "item": "6.3"
+     }
+    ]
+   },
+   "classificatoria": {
+    "estado": "incerto",
+    "motivo": "O item 4.1 diz 'eliminatórias e/ou classificatórias' sem decidir para a Entrevista; porém o item 9.1 usa a nota da Entrevista na nota final.",
+    "evidencias": [
+     {
+      "pagina": 3,
+      "trecho": "O processo seletivo será realizado em duas etapas, ambas eliminatórias e/ou classificatórias",
+      "item": "4.1"
+     },
+     {
+      "pagina": 7,
+      "trecho": "A nota do candidato será composta pela média aritmética dos pontos obtidos na Prova de Títulos e na Entrevista.",
+      "item": "9.1"
+     }
+    ]
+   },
+   "nota_maxima": "100",
+   "evento": "ev-09",
+   "criterios": [
+    {
+     "ref": "cr-ent-a",
+     "nome": "Conhecimentos de docência nos cursos na modalidade a distância",
+     "pontuacao_maxima": "15",
+     "descricao": "Faixas: fracos de 0 a 5; bons de 6 a 10; ótimos de 11 a 15 pontos.",
+     "origem": {
+      "pagina": 22,
+      "trecho": "A) Conhecimentos de docência nos cursos na modalidade a distância. | Fracos 0 a 5; Bons 6 a 10; Ótimos 11 a 15 | 15",
+      "item": "Anexo V"
+     }
+    },
+    {
+     "ref": "cr-ent-b",
+     "nome": "Conhecimentos de orientação de Trabalho Final de Curso (Graduação ou Pós-graduação) na modalidade a distância",
+     "pontuacao_maxima": "10",
+     "descricao": "O candidato demonstra conhecer a atividade de orientação de TFC de cursos EaD. Faixas: fracos de 0 a 3; bons de 4 a 7; ótimos de 8 a 10 pontos.",
+     "origem": {
+      "pagina": 22,
+      "trecho": "B) Conhecimentos de orientação de Trabalho Final de Curso ... Fracos 0 a 3; Bons 4 a 7; Ótimos 8 a 10 | 10",
+      "item": "Anexo V"
+     }
+    },
+    {
+     "ref": "cr-ent-c",
+     "nome": "Conhecimentos do ambiente Moodle",
+     "pontuacao_maxima": "25",
+     "descricao": "O candidato demonstra conhecer o ambiente Moodle. Faixas: fracos de 0 a 6; bons de 7 a 14; ótimos de 15 a 25 pontos.",
+     "origem": {
+      "pagina": 22,
+      "trecho": "C) Conhecimentos do ambiente Moodle ... Fracos 0 a 6; Bons 7 a 14; Ótimos 15 a 25 | 25",
+      "item": "Anexo V"
+     }
+    },
+    {
+     "ref": "cr-ent-d",
+     "nome": "Vivência em Educação a Distância (EaD)",
+     "pontuacao_maxima": "25",
+     "descricao": "O candidato demonstra ter experiência em metodologias e processos envolvidos na EaD; demonstra capacidade de encontrar soluções inovadoras para EaD; demonstra conhecer a legislação adequada à modalidade. Faixas: fracos de 0 a 6; bons de 7 a 14; ótimos de 15 a 25 pontos.",
+     "origem": {
+      "pagina": 22,
+      "trecho": "D) Vivência em Educação a Distância (EaD) ... Fracos 0 a 6; Bons 7 a 14; Ótimos 15 a 25 | 25",
+      "item": "Anexo V"
+     }
+    },
+    {
+     "ref": "cr-ent-e",
+     "nome": "Disponibilidade de atuação (orientação) remota, semanal, e participação na defesa presencial",
+     "pontuacao_maxima": "25",
+     "descricao": "Faixas: fraca de 0 a 6; boa de 7 a 14; ótima de 15 a 25 pontos.",
+     "origem": {
+      "pagina": 22,
+      "trecho": "E) O candidato tem disponibilidade de atuação (orientação) remota, semanal, e participação na defesa presencial. | Fraca 0 a 6; Boa 7 a 14; Ótima 15 a 25 | 25",
+      "item": "Anexo V"
+     }
+    }
+   ],
+   "origem": {
+    "pagina": 4,
+    "trecho": "Os critérios que serão avaliados na Entrevista e a pontuação a ser atribuída para cada um deles estão descritos no ANEXO V",
+    "item": "6.4"
+   }
+  }
+ ],
+ "documentos": [
+  {
+   "ref": "doc-identificacao",
+   "nome": "Documento de Identificação (frente e verso)",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 5,
+    "trecho": "Documento de Identificação (frente e verso).",
+    "item": "7.4 a"
+   },
+   "instrucoes": "Serão considerados, para efeito de inscrição: Carteira de Identidade, Carteira de Trabalho, Carteira Nacional de Habilitação (modelo novo), carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar, bem como as carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital."
+  },
+  {
+   "ref": "doc-diploma",
+   "nome": "Diploma de Graduação e Pós-graduação",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 5,
+    "trecho": "Diploma de Graduação e Pós-graduação (Diploma de Mestrado OU Diploma de Doutorado OU Certificado de Pós-graduação Lato sensu",
+    "item": "7.4 b"
+   },
+   "instrucoes": "Diploma de Mestrado OU Diploma de Doutorado OU Certificado de Pós-graduação Lato sensu - frente e verso, completo, legível e sem rasuras - OU Declaração de conclusão acompanhada do histórico final, emitidos por Instituição reconhecida pelo MEC de acordo com o perfil do Código de Inscrição escolhido, no Anexo III."
+  },
+  {
+   "ref": "doc-magisterio",
+   "nome": "Documento comprobatório de experiência mínima de magistério de 1 (um) ano",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 6,
+    "trecho": "Documento comprobatório de experiência mínima de magistério de 1 (um) ano, conforme a Portaria Capes nº 309",
+    "item": "7.4 c"
+   },
+   "instrucoes": "Aceitos: página de rosto, identificação e contrato de trabalho da CTPS que comprovem a experiência; OU documento expedido pelo Poder Público Federal, Estadual ou Municipal, em papel timbrado, com carimbo do órgão expedidor, datado e assinado pelo Departamento de Pessoal/RH, especificando período e cargos ou funções; OU declaração expedida pelo Diretor da escola onde atuou, com carimbo da unidade de ensino e número da autorização do diretor; OU documento do Poder Público que declare atuação como Professor Pesquisador/Conteudista/Formador em cursos a distância. É vedada a contagem cumulativa de tempo de serviço prestado concomitantemente em mais de um cargo, emprego ou função. Experiência de Tutoria, em Funções Pedagógicas (Pedagogo) e como Professor Mediador não serão aceitas como magistério. Não será aceito estágio em mestrado e doutorado como experiência em docência no Ensino Superior (item 7.7)."
+  },
+  {
+   "ref": "doc-pontuacao",
+   "nome": "Cópia dos certificados dos cursos e outros documentos passíveis de pontuação (Anexo IV)",
+   "obrigatorio": false,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 6,
+    "trecho": "Cópia dos certificados dos cursos e outros documentos passíveis de pontuação (ANEXO IV – FICHA DE AVALIAÇÃO), quando o candidato considerar pertinente.",
+    "item": "7.4 d"
+   },
+   "instrucoes": "Só serão pontuados os documentos constantes no Anexo IV (item 5.2). O candidato preenche a coluna 'Expectativa de pontuação pelo candidato' do Anexo IV (item 5.3)."
+  },
+  {
+   "ref": "doc-declaracao-docencia-ifes",
+   "nome": "Declaração que comprove a atuação em docência no Ifes, ou contracheque emitido no SOU.GOV",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 6,
+    "trecho": "Para docentes concursados no Ifes declaração que comprove a atuação em docência neste Instituto",
+    "item": "7.4 e"
+   },
+   "instrucoes": "Declaração emitida, assinada e carimbada pela Chefia imediata com no máximo 01 (um) mês, OU contracheque emitido no SOU.GOV com no máximo 01 (um) mês.",
+   "condicao": "Para docentes concursados no Ifes"
+  },
+  {
+   "ref": "doc-requerimento",
+   "nome": "Ficha de Inscrição (Anexo II – Requerimento de Inscrição)",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 6,
+    "trecho": "Ficha de Inscrição, conforme ANEXO II – REQUERIMENTO DE INSCRIÇÃO.",
+    "item": "7.4 f"
+   }
+  },
+  {
+   "ref": "doc-chefia",
+   "nome": "Anexo VI – Declaração da Chefia Imediata",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 6,
+    "trecho": "Para servidores do Ifes preencherem o ANEXO VI – DECLARAÇÃO DA CHEFIA IMEDIATA.",
+    "item": "7.4 g"
+   },
+   "condicao": "Para servidores do Ifes"
+  },
+  {
+   "ref": "doc-curso-orientacao",
+   "nome": "Certificado do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD (ou declaração de atuação como orientador de TFC)",
+   "obrigatorio": false,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 8,
+    "trecho": "Estará dispensado do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD o candidato que enviar, junto com a documentação descrita no item 7.4",
+    "item": "11.1"
+   },
+   "instrucoes": "Certificado de conclusão, com carga horária mínima de 60 horas, ofertado pelo Cefor/Ifes, OU equivalente cursado em Instituição reconhecida pelo MEC a partir do segundo semestre de 2010, OU declaração que comprove atuação como orientador de TFC (para dois ou mais alunos) em cursos a distância ou semipresenciais do Cefor/Ifes. Quem não o enviar e for selecionado deve realizar o curso (item 11.2)."
+  }
+ ],
+ "secoes": [
+  {
+   "chave": "apresentacao",
+   "texto": "A diretora do Centro de Referência em Formação e em Educação a Distância (Cefor), no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, em parceria com a Universidade Aberta do Brasil (UAB), faz saber, pelo presente edital, as normas do processo de seleção de Professor Formador/Conteudista para atuação como Orientador de Trabalho Final de Curso (TFC) para os cursos nos formatos a distância e semipresencial do Cefor/Ifes.\nEm conformidade com a Portaria nº 309, de 27 de setembro de 2024, da Coordenação de Aperfeiçoamento de Pessoal de Nível Superior (CAPES), torna-se público, por meio deste edital, que estão abertas as inscrições para os candidatos a Professor Formador/Conteudista para atuação como Orientador de TFC para os cursos nos formatos a distância e semipresencial do Cefor/Ifes.",
+   "origem": {
+    "pagina": 1,
+    "trecho": "A diretora do Centro de Referência em Formação e em Educação a Distância (Cefor), no uso de suas atribuições legais",
+    "item": "preâmbulo"
+   }
+  },
+  {
+   "chave": "disposicoes-preliminares",
+   "texto": "1.1 O presente edital rege o processo de seleção de Professor Formador/Conteudista para atuação como Orientador de TFC para atuar no Cefor/Ifes, em caráter temporário e na condição de bolsista da CAPES.\n1.2 A atuação como bolsista não originará qualquer vínculo empregatício com o Cefor/Ifes, sendo sua atribuição e remuneração definidas pelas Portarias CAPES nº 33, de 16 de fevereiro de 2023, e nº 309, de 27 de setembro de 2024.\n1.3 Este edital atende às regras estabelecidas na Portaria nº 309/2025, o Decreto nº 12.456/2025 e a Portaria nº 506/2025.",
+   "origem": {
+    "pagina": 1,
+    "trecho": "O presente edital rege o processo de seleção de Professor Formador/Conteudista",
+    "item": "1"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "2.1 Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade;\n2.2 Planejar o desenho instrucional e do percurso de aprendizado da unidade curricular;\n2.3 Participar das atividades de docência da(s) disciplina(s) curricular(es) do curso;\n2.4 Participar de grupo de trabalho para o desenvolvimento de metodologia no formato a distância ou semipresencial;\n2.5 Participar e/ou atuar nas atividades de capacitação desenvolvidas na Instituição de Ensino;\n2.6 Desenvolver o sistema de avaliação de alunos, mediante o uso dos recursos e metodologias previstos no plano de curso;\n2.7 Elaborar os materiais didáticos autorais e selecionar outros materiais didáticos e conteúdos relevantes, em conformidade com as ementas das unidades curriculares e com o Projeto Pedagógico do Curso;\n2.8 Validar os conteúdos e metodologias com o corpo docente, assegurando qualidade, acessibilidade e conformidade com o Projeto Pedagógico do Curso;\n2.9 Coordenar o planejamento da unidade curricular e as avaliações de aprendizagem;\n2.10 Apresentar à equipe gestora do curso, ao final da disciplina ofertada, relatório do desempenho dos estudantes e do desenvolvimento da disciplina;\n2.11 Desenvolver, em colaboração com a equipe gestora do curso, a metodologia de avaliação do aluno;\n2.12 Desenvolver pesquisa de acompanhamento das atividades de ensino desenvolvidas na(s) disciplina(s) sob sua responsabilidade;\n2.13 Coordenar e supervisionar as atividades dos mediadores pedagógicos sob sua responsabilidade, quando solicitado pelo Coordenador do Curso;\n2.14 Realizar mediação direta com os estudantes, por meio de interações síncronas e assíncronas nas plataformas digitais, nas atividades realizadas por meio de educação a distância, nos termos do art. 3º do Decreto nº 12.456, de 19 de maio de 2025;\n2.15 Cumprir e zelar pela execução de todos os prazos estabelecidos no cronograma de atividades elaborado pelo curso ao qual está vinculado;\n2.16 Orientar alunos nos formatos a distância e semipresencial no Trabalho Final de Curso (TFC), que pode ser desenvolvido conjuntamente às disciplinas de Estágio Curricular Supervisionado, Pesquisa e Trabalho de Conclusão Final I e II, de acordo com a orientação do Coordenador de curso;\n2.17 Acessar o ambiente virtual de aprendizagem (AVA) na plataforma Moodle/Ifes, quando orientado pelo coordenador de curso, promovendo a interatividade com os estudantes e com a equipe de professores da disciplina de estágio curricular supervisionado para o desenvolvimento das atividades de orientação com qualidade e segurança;\n2.18 Para 1 (uma) mensalidade de bolsa, no período, concluir grupo de 5 (cinco) orientações de TFC ou outros projetos acadêmicos, resguardado no mínimo 1 (um) professor para esse atendimento, conforme Instrução Normativa nº 1, de 1 de Outubro de 2024;\n2.19 Cumprir o cronograma estabelecido no desenvolvimento do TFC;\n2.20 Atender as demandas da Coordenação do Curso;\n2.21 Conduzir a unidade curricular e se responsabilizar pelos aspectos pedagógicos e administrativos.",
+   "origem": {
+    "pagina": 1,
+    "trecho": "Planejar e gerenciar todo o processo de desenvolvimento da(s) disciplina(s) sob sua responsabilidade",
+    "item": "2"
+   }
+  },
+  {
+   "chave": "requisitos-gerais",
+   "texto": "3.1 Serão selecionados professores que atendam aos seguintes critérios, em caráter eliminatório:\na) Possuir formação em nível de graduação em área correlata à de sua atuação, em atendimento ao art. 2º do Decreto 12.456/25 e art. 4º da Portaria 506/2025, e conforme exigido para o perfil apresentado no ANEXO III – QUADRO DE PERFIL;\nb) Comprovar experiência mínima de 1 (um) ano no magistério superior para Professor Formador/Conteudista para atuação como Orientador de TFC (bolsa de R$1.850,00), de acordo com a Portaria Capes nº 309, de 27 de setembro de 2024.\nc) Ter disponibilidade de deslocamento presencial até o campus e/ou Polo ofertante para reuniões quando convocadas.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "Serão selecionados professores que atendam aos seguintes critérios, em caráter eliminatório",
+    "item": "3"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "O processo seletivo atenderá a Portaria nº 309, de 27 de setembro de 2024, conforme artigo 20:\nPara as modalidades de Professor Formador e Professor Conteudista, os processos seletivos deverão priorizar a participação dos docentes efetivos do quadro da instituição, sendo admitida a ocupação de vagas não preenchidas por professores externos.\nDesta forma, este processo seletivo apresenta três grupos: Grupo 1: Professores Concursados do Ifes que estejam lotados no campus ofertante do curso; Grupo 2: Professores Concursados do Ifes que estejam lotados em outros campi; e Grupo 3: Professores Externos. No ato da inscrição o candidato deverá optar pelo grupo a que deseja concorrer (Grupo 1 - Professores Concursados do Ifes (Lotados no campus ofertante do curso); Grupo 2 - Professores Concursados do Ifes (Lotados em outros campi); Grupo 3 - Professores Externos e o código correspondente, conforme especificado no ANEXO III - QUADRO DE PERFIL, na coluna “Código de Inscrição”.\nAssim, serão publicadas três listas de inscritos, uma para cada grupo. Seguindo o que já foi citado acima, serão convocados para Entrevista os 10 (dez) Professores Concursados do Ifes do Grupo 1 mais bem classificados na Prova de Títulos, por código de inscrição e, após os resultados de ambas as etapas, caso o número de classificados deste grupo seja menor que 10 (dez) candidatos por código de inscrição, serão convocados Professores Concursados do Grupo 2 e Professores Externos do Grupo 3, conforme classificação na Prova de Títulos.\n4.1 O processo seletivo será realizado em duas etapas, ambas eliminatórias e/ou classificatórias:\na) Prova de Títulos.\nb) Entrevista.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "O processo seletivo atenderá a Portaria nº 309",
+    "item": "4"
+   }
+  },
+  {
+   "chave": "classificacao",
+   "texto": "5.1 A prova de títulos será realizada em seleção de primeira etapa (classificatória e eliminatória).\n5.2 Para a Prova de Títulos, o candidato deverá verificar o ANEXO IV – FICHA DE AVALIAÇÃO e anexar a documentação. Só serão pontuados os documentos constantes no ANEXO IV – FICHA DE AVALIAÇÃO.\n5.3 Os títulos, suas pontuações e o limite máximo de pontos estão discriminados no ANEXO IV – FICHA DE AVALIAÇÃO. O candidato deverá preencher seus respectivos pontos na coluna “EXPECTATIVA DE PONTUAÇÃO PELO CANDIDATO” do ANEXO IV – FICHA DE AVALIAÇÃO, que serão verificados, e validados ou não, pela banca responsável pelo processo seletivo.\n5.4 A classificação será apresentada em ordem decrescente de pontuação de acordo com o código de inscrição.\n5.5 Em caso de empate na pontuação da prova de títulos entre os candidatos, o desempate se dará da seguinte forma:\na) Candidato mais idoso, conforme Art. 27 do Estatuto do Idoso (Lei Federal nº 10.741/2003).\n5.6 O resultado da etapa da Prova de Títulos seguirá o cronograma contido no ANEXO I – CRONOGRAMA deste edital e estará disponível na página do Ifes (http://www.ifes.edu.br) e na página do Cefor (http://www.cefor.ifes.edu.br), no link correspondente a este edital.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "A prova de títulos será realizada em seleção de primeira etapa (classificatória e eliminatória).",
+    "item": "5"
+   }
+  },
+  {
+   "chave": "classificacao",
+   "texto": "6.1 Serão convocados prioritariamente Professores Concursados do Ifes do Grupo 1 mais bem classificados na Prova de Títulos, até o limite máximo de 10 (dez) candidatos por código de inscrição. Os candidatos não convocados para a Entrevista, não serão classificados no resultado final.\n6.2 As Entrevistas serão realizadas por webconferência. As datas, horários e o endereço da sala virtual serão divulgados conforme o ANEXO I - CRONOGRAMA deste edital. Cabe ao candidato acompanhar as publicações na página do processo seletivo.\n6.3 O candidato que faltar à etapa de Entrevista estará automaticamente desclassificado.\n6.4 Os critérios que serão avaliados na Entrevista e a pontuação a ser atribuída para cada um deles estão descritos no ANEXO V – FICHA DE AVALIAÇÃO DA ENTREVISTA.\n6.5 O resultado da etapa da Entrevista seguirá o cronograma contido no ANEXO I – CRONOGRAMA deste edital e estará disponível na página do Cefor (http://cefor.ifes.edu.br) e na página do Ifes (http://www.ifes.edu.br), na área correspondente a este edital.\n6.6 Serão convocados prioritariamente Professores Concursados do Ifes do Grupo 1 e, após os resultados de ambas as etapas, caso o número de classificados deste grupo seja menor que 10 (dez), serão convocados Professores Concursados do Ifes do Grupo 2 e Professores Externos do Grupo 3, conforme classificação na Prova de Títulos.",
+   "origem": {
+    "pagina": 4,
+    "trecho": "Serão convocados prioritariamente Professores Concursados do Ifes do Grupo 1",
+    "item": "6"
+   }
+  },
+  {
+   "chave": "inscricao",
+   "texto": "7.1 Não será aceita inscrição realizada por e-mail.\n7.2 O candidato deverá realizar a inscrição preenchendo os dados solicitados no formulário online, disponível no link Inscreva-se AQUI.\n7.3 Somente serão admitidas inscrições via formulário online enviados no período previsto no Cronograma (ANEXO I – CRONOGRAMA).\nLogo após preenchimento dos dados solicitados no formulário online, os documentos exigidos para a função pleiteada devem ser anexados em arquivo único, no formato PDF, tamanho máximo de 10MB, quantidade máxima de 50 páginas, no total, com o nome [EDITAL 14/2026 – GRUPO – CÓDIGO DE INSCRIÇÃO – NOME DO CANDIDATO].\nO candidato deverá substituir a palavra GRUPO por Grupo 1 - Professor Concursado do Ifes (Lotado no campus ofertante do curso) OU Grupo 2 - Professor Concursado do Ifes (Lotado em outros campi) OU Grupo 3 - Professor Externo; a palavra CÓDIGO DE INSCRIÇÃO, pelo código que deseja concorrer, conforme ANEXO III – QUADRO DE PERFIL; e substituir, por fim, a palavra NOME CANDIDATO pelo nome completo. Exemplo: [EDITAL 14/2026 – GRUPO 1 – ALE01MAT_LI – José da Conceição Souza].\n7.3.1 Em hipótese alguma será aceita inscrição via Correios, e-mail ou qualquer outra forma de entrega que não seja a descrita no item 7.2.\n7.3.2 Todos os documentos solicitados devem estar em um único arquivo, não sendo aceitos entregas particionadas em mais de um formulário online.\n7.3.3 Não haverá conferência de documentação no momento da inscrição e a responsabilidade em relação à juntada dos documentos é exclusiva do candidato.\n7.3.4 A documentação enviada pelo candidato deverá possuir no máximo 50 páginas, somando-se os documentos obrigatórios exigidos no item 7.4 e os documentos passíveis de pontuação descritos no ANEXO IV – FICHA DE AVALIAÇÃO. O candidato que enviar documentação com quantidade de páginas superior a 50 páginas será indeferido, sem possibilidade de interposição de recursos.\n7.5 O período de inscrição está definido no cronograma contido no ANEXO I – CRONOGRAMA. Todos os eventos contidos neste cronograma serão publicados na página do Cefor (http://www.cefor.ifes.edu.br) e na página do Ifes (http:// www.ifes.edu.br).\n7.6 A inscrição do candidato será indeferida se for constatada alguma irregularidade em sua documentação, tornando o candidato eliminado deste processo seletivo. Exemplo: arquivos corrompidos, ilegíveis, incompletos.\n7.7 Não será aceito estágio em mestrado e doutorado como experiência em docência no Ensino Superior.\n7.8 Será aceita somente 1 (uma) inscrição por candidato para este edital. Ou seja, cada candidato poderá se inscrever somente para 1 (um) único código de inscrição. Em caso de haver duplicidade no envio do formulário online, será considerado apenas o último envio.\n7.9 O candidato que participar desta seleção automaticamente certifica serem verdadeiras as informações contidas na inscrição, bem como o reconhecimento e o cumprimento dos requisitos de autenticidade dos documentos.\n7.10 A inscrição implica reconhecimento e aceitação, pelo candidato, das condições totais previstas neste Edital e seus ANEXOS.\n7.11 O Cefor/Ifes não se responsabilizará por eventuais prejuízos causados pelo envio de dados incorretos, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados.\n7.12 De acordo com a Resolução nº 12/2011 do Conselho Superior do Ifes, é vedada a participação de alunos matriculados em cursos de Educação a Distância (EaD) do Ifes como integrantes da equipe multidisciplinar do mesmo curso, haja vista que ambas as vinculações são incompatíveis com as rotinas operacionais do processo de cursos EaD.\n7.13 Diplomas, declarações e certificados deverão estar revalidados, quando oriundos de países estrangeiros, e devidamente acompanhados da respectiva tradução juramentada. Todos os documentos que não foram emitidos no Brasil precisam ser traduzidos por um tradutor juramentado.",
+   "origem": {
+    "pagina": 5,
+    "trecho": "Não será aceita inscrição realizada por e-mail.",
+    "item": "7"
+   }
+  },
+  {
+   "chave": "recursos",
+   "texto": "8.1 Os recursos deverão ser realizados exclusivamente por meio do “formulário online de recursos”, que terá seu link disponibilizado na página do processo seletivo, respeitando os prazos previstos no ANEXO I – CRONOGRAMA deste edital.\n8.2 O resultado dos recursos estará disponível no link destinado a este edital, nas páginas do Cefor (http:// www.cefor.ifes.edu.br) e do Ifes (http://www.ifes.edu.br), conforme ANEXO I – CRONOGRAMA, deste edital.\n8.3 Em nenhuma etapa do recurso será aceito o envio de documentos. A análise dos recursos será feita com base nos documentos enviados no ato da inscrição.\n8.4 Em hipótese alguma será aceito recursos via Correios, e-mail ou qualquer outra forma de entrega que não seja a descrita no item 8.1.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "Os recursos deverão ser realizados exclusivamente por meio do “formulário online de recursos”",
+    "item": "8"
+   }
+  },
+  {
+   "chave": "classificacao",
+   "texto": "9.1 A nota do candidato será composta pela média aritmética dos pontos obtidos na Prova de Títulos e na Entrevista.\n9.2 Em caso de empate na pontuação final entre os candidatos, o desempate se dará da seguinte forma:\na) Candidato mais idoso, conforme Art. 27 do Estatuto do Idoso (Lei Federal nº 10.741/2003);\nb) Candidato com mais experiência na docência em EaD (em mês);\nc) Candidato que tenha realizado o curso “Moodle 3.9 para Educadores” OU “Moodle 4 para Educadores”, ambos ofertados pelo Cefor/Ifes, com carga horária de 60 horas.\n9.3 A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente das pontuações obtidas na Prova de Títulos e Entrevista, conforme o código de vagas, e de acordo com os grupos definidos no item 4 (Grupo 1 - Professor Concursado do Ifes (Lotado no campus ofertante do curso); Grupo 2 - Professor Concursado do Ifes (Lotado em outros campi); Grupo 3 - Professor Externo), ainda, segundo o ANEXO I – CRONOGRAMA, no link destinado a este edital, nas páginas do Cefor (http://www.cefor.ifes.edu.br) e do Ifes (http://www.ifes.edu.br ).\n9.4 O resultado final será divulgado conforme ANEXO I – CRONOGRAMA após as 16 h.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "A nota do candidato será composta pela média aritmética dos pontos obtidos na Prova de Títulos e na Entrevista.",
+    "item": "9"
+   }
+  },
+  {
+   "chave": "convocacao",
+   "texto": "A Mobilidade entre perfis é a movimentação na convocação de candidatos classificados de um perfil para outro perfil contemplado neste Edital, conforme interesse da Administração.\nPoderão participar da mobilidade entre perfis, no interesse da Administração, os candidatos que se enquadrem em qualquer das seguintes situações:\na) Aderência de curso, área e perfil. Na ausência de aderência de perfil, cabe a Administração optar por perfis afins;\nb) Serão convocados nos casos de mobilidade entre perfis prioritariamente os Professores Concursados do Ifes do Grupo 1, e posteriormente Professores Concursados do Ifes do Grupo 2 e Professores Externos do Grupo 3, nesta ordem.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "A Mobilidade entre perfis é a movimentação na convocação de candidatos classificados de um perfil para outro",
+    "item": "10"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "11.1 Estará dispensado do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD o candidato que enviar, junto com a documentação descrita no item 7.4, o certificado de conclusão do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD ou correspondente, com carga horária mínima de 60 horas, ofertado pelo Cefor/Ifes, OU equivalente, cursado em Instituição reconhecida pelo MEC, a partir do segundo semestre de 2010 OU Declaração que comprove atuação como orientador de TFC (para dois ou mais alunos), em cursos nos formatos a distância ou semipresencial do Cefor/Ifes.\n11.2 Aos candidatos selecionados que não apresentaram o certificado de conclusão do curso OU Declaração que comprove atuação como orientador de TFC (para dois ou mais alunos), em cursos nos formatos a distância ou semipresencial do Cefor/Ifes, é obrigatório realizar o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD, que será oferecido, a distância, pelo Cefor/Ifes, assim que houver disponibilidade de oferta e vaga.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "Estará dispensado do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+    "item": "11"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "12.1 Os Professores Formadores/Conteudistas aprovados no processo seletivo deverão participar de todas as formações e reuniões, presenciais ou a distância, assim que convocado, sob pena de desvinculação da UAB.\n12.2 Atendidos os itens anteriores, caberá aos Professores Formadores/Conteudistas aprovados no processo seletivo comprovar os demais requisitos previstos na Lei nº 11.273, de 06/02/2006 e da Lei nº 11.502, de 11/07/2007, para que haja sua efetiva vinculação.\n12.3 Os Professores Formadores/Conteudistas aprovados no processo seletivo a serem vinculados à UAB deverão preencher e assinar a Ficha de Cadastramento/Termo de Compromisso do Bolsista, a ser disponibilizada no momento oportuno. É dever do candidato preencher e entregar toda documentação necessária para registro e cadastro, bem como assinatura de formulários, no Cefor/Ifes no endereço rua Barão de Mauá, n° 30, Jucutuquara, Vitória – ES, 29040-860.\n12.4 Os Professores Formadores/Conteudistas aprovados no processo seletivo, vinculados, receberão bolsa da CAPES, no valor atual mensal de R$ 1.850,00 (hum mil, oitocentos e cinquenta reais), conforme a alínea “b” do item 3.1, de acordo com as Portarias CAPES nº 33, de 16 de fevereiro de 2023 e nº 309, de 27 de setembro de 2024.\n12.5 As bolsas do Sistema UAB não poderão ser acumuladas com outras bolsas pagas pela Capes, Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq) ou Fundo Nacional de Desenvolvimento da Educação (FNDE), exceto quando expressamente admitido em regulamentação própria da Capes, conforme artigo 8 da Portaria Capes nº 309, de 27 de setembro de 2024.\n12.6 Em caso de descumprimento das leis, os próprios bolsistas deverão responder pelos seus atos, inclusive no que se refere à devolução total de bolsas recebidas durante o período de acúmulo e à desvinculação de todas as instituições às quais estejam associados, se assim for decidido pela instância julgadora.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "Os Professores Formadores/Conteudistas aprovados no processo seletivo deverão participar de todas as formações e reuniões",
+    "item": "12"
+   }
+  },
+  {
+   "chave": "prazo-de-validade",
+   "texto": "13.1 Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final na página do certame, podendo ser prorrogado uma única vez, por igual período, conforme artigo 14 da Portaria Capes nº 309, de 27 de setembro de 2024.",
+   "origem": {
+    "pagina": 9,
+    "trecho": "Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final",
+    "item": "13.1"
+   }
+  },
+  {
+   "chave": "disposicoes-finais",
+   "texto": "14.1 Este edital é regido conforme o ANEXO I – CRONOGRAMA, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação.\n14.2 O Cefor/Ifes, por meio da Coordenação da UAB, poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.\n14.3 A convocação dos candidatos aprovados apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento.\n14.4 A Coordenação do UAB/Cefor reserva-se o direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas.\n14.5 Incorporar-se-ão a este Edital, para todos os efeitos quaisquer editais complementares que vierem a ser publicados posteriormente.\n14.6 Contatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaouabcefor@gmail.com\n14.7 Os casos omissos serão resolvidos pela comissão de avaliação deste Edital.\n14.8 O candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.",
+   "origem": {
+    "pagina": 9,
+    "trecho": "Este edital é regido conforme o ANEXO I – CRONOGRAMA, devendo o candidato atender aos prazos e exigências",
+    "item": "14"
+   }
+  }
+ ],
+ "pendencias": [
+  {
+   "tipo": "ambiguidade",
+   "assunto": "outro",
+   "texto": "ARQUIVO-MODELO «Seleção de bolsistas por títulos e entrevista, com vagas por código», derivado do Edital 14/2026 do Cefor/Ifes. As datas são de referência: as do edital de origem, deslocadas 52 semanas. Vagas, cursos, polos, funções, valores, contatos, normas citadas e o texto das seções são os do edital de origem. Reveja todos antes de submeter.",
+   "origem": {
+    "pagina": 1,
+    "trecho": "EDITAL 14/2026 – PROCESSO DE SELEÇÃO DE ORIENTADORES DE TFC PARA ATUAREM NOS CURSOS DO PROGRAMA UNIVERSIDADE ABERTA DO BRASIL (UAB), OFERTADOS PELO IFES",
+    "item": "título"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "classificacao",
+   "texto": "Item 9.1: a nota do candidato é a média aritmética dos pontos obtidos na Prova de Títulos (máx. 100) e na Entrevista (máx. 100). Item 9.3: a classificação final é em ordem decrescente, por código de vaga e conforme os grupos do item 4. Configure na Classificação.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "A nota do candidato será composta pela média aritmética dos pontos obtidos na Prova de Títulos e na Entrevista.",
+    "item": "9.1"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "desempate",
+   "texto": "Desempate. Na Prova de Títulos (5.5): candidato mais idoso (Art. 27 do Estatuto do Idoso, Lei 10.741/2003). Na nota final (9.2), em ordem: a) o mais idoso; b) mais experiência na docência em EaD (em meses); c) quem fez o curso 'Moodle 3.9 para Educadores' ou 'Moodle 4 para Educadores', do Cefor/Ifes, de 60 horas. Configure no desempate.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "Em caso de empate na pontuação final entre os candidatos, o desempate se dará da seguinte forma",
+    "item": "9.2"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "convocacao",
+   "texto": "Itens 4, 6.1 e 6.6: para a Entrevista são convocados, por código de inscrição, até 10 candidatos mais bem classificados na Prova de Títulos, prioritariamente do Grupo 1; se o Grupo 1 tiver menos de 10, completam-se com Grupo 2 e Grupo 3, conforme a classificação na Prova de Títulos. Quem não for convocado para a Entrevista não será classificado no resultado final. Quem faltar à Entrevista é desclassificado (6.3).",
+   "origem": {
+    "pagina": 4,
+    "trecho": "até o limite máximo de 10 (dez) candidatos por código de inscrição",
+    "item": "6.1"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "convocacao",
+   "texto": "Item 10: mobilidade entre perfis, isto é, convocar classificado de um perfil para outro, conforme interesse da Administração, por aderência de curso, área e perfil (ou perfis afins), com prioridade ao Grupo 1, depois Grupo 2 e Grupo 3. Item 14.3: a convocação só ocorre diante de necessidade institucional e existência de bolsas. Não há cadastro de reserva declarado.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "Mobilidade entre perfis é a movimentação na convocação de candidatos classificados de um perfil para outro",
+    "item": "10"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "recursos",
+   "texto": "Item 8: recursos só pelo formulário online de recursos, nos prazos do Anexo I (análise de títulos e entrevistas); não se aceita envio de documentos em nenhuma etapa do recurso, e a análise usa os documentos enviados na inscrição. Configure nos Recursos.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "Em nenhuma etapa do recurso será aceito o envio de documentos.",
+    "item": "8.3"
+   }
+  },
+  {
+   "tipo": "nao_representavel",
+   "assunto": "perfis",
+   "texto": "Item 4: o candidato escolhe, na inscrição, o Grupo (1 Professor concursado do Ifes lotado no campus ofertante; 2 concursado lotado em outros campi; 3 Professor externo) e o código de inscrição; são publicadas três listas de inscritos. O edital não reparte as vagas entre os grupos (cada código tem 1 vaga), só dá prioridade ao Grupo 1; por isso os grupos não foram representados como Modalidades nem como quadro de vagas.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "serão publicadas três listas de inscritos, uma para cada grupo",
+    "item": "4"
+   }
+  },
+  {
+   "tipo": "nao_representavel",
+   "assunto": "barema",
+   "texto": "Anexo V (Entrevista): cada critério A a E tem faixas qualitativas (fracos/bons/ótimos; E: fraca/boa/ótima) com intervalos de nota: A 0-5, 6-10, 11-15; B 0-3, 4-7, 8-10; C 0-6, 7-14, 15-25; D 0-6, 7-14, 15-25; E 0-6, 7-14, 15-25. Foi estruturada só a pontuação máxima de cada critério (15, 10, 25, 25, 25 = 100); as faixas estão na descrição de cada critério.",
+   "origem": {
+    "pagina": 22,
+    "trecho": "Fracos De 0 (zero) a 5 (cinco) pontos | Bons De 6 (seis) a 10 (dez) pontos | Ótimos De 11 (onze) a 15 (quinze) pontos",
+    "item": "Anexo V"
+   },
+   "refs": [
+    "et-entrevista"
+   ]
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "etapas",
+   "texto": "O item 4.1 diz que as duas etapas são 'ambas eliminatórias e/ou classificatórias'. O item 5.1 diz que a Prova de Títulos é 'classificatória e eliminatória' (extraído como as duas verdadeiras), mas o edital não fixa nota mínima nem diz o que elimina. Para a Entrevista, caráter marcado como incerto. Decidir o caráter e a eventual nota mínima.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "ambas eliminatórias e/ou classificatórias",
+    "item": "4.1"
+   },
+   "refs": [
+    "et-titulos",
+    "et-entrevista"
+   ]
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "barema",
+   "texto": "Anexo IV: a nota de rodapé diz que só são pontuados os títulos que excederem aos exigidos no perfil da vaga; o edital não diz como aplicar isso por código (cada TFC exige mestrado/doutorado ou lato sensu de forma diferente). Os critérios 1 a 5 somam 100 (20+15+10+15+40) e não se excluem expressamente.",
+   "origem": {
+    "pagina": 21,
+    "trecho": "* Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga.",
+    "item": "Anexo IV"
+   },
+   "refs": [
+    "et-titulos"
+   ]
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "cronograma",
+   "texto": "Item 9.4: o resultado final é divulgado 'após as 16 h'; o Anexo I dá só a data (24/03/2026). Hora deixada ausente em todos os eventos: definir. As entrevistas (evento 9) têm horários divulgados no evento 8 (item 6.2).",
+   "origem": {
+    "pagina": 8,
+    "trecho": "O resultado final será divulgado conforme ANEXO I – CRONOGRAMA após as 16 h.",
+    "item": "9.4"
+   },
+   "refs": [
+    "ev-13"
+   ]
+  },
+  {
+   "tipo": "divergencia_na_fonte",
+   "assunto": "perfis",
+   "texto": "Os códigos de inscrição aparecem como 'TFC 01' e 'TFC 02' no Anexo III embutido no edital (página 13) e como 'TFC - 01' e 'TFC - 02' na cópia avulsa do Anexo III (página 19); TFC 03 a TFC 07 não variam. Usada a grafia 'TFC 0N'. O exemplo do item 7.3 ('ALE01MAT_LI') não segue o formato dos códigos deste edital.",
+   "origem": {
+    "pagina": 19,
+    "trecho": "TFC - 01",
+    "item": "Anexo III"
+   },
+   "refs": [
+    "tfc-01",
+    "tfc-02"
+   ]
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "perfis",
+   "texto": "O Anexo III dá um quadro com curso (Pós-Graduação em Gestão na Educação Profissional e Tecnológica – GEPT) e campus (Cariacica) em células mescladas; foram atribuídos aos 7 códigos. Vagas: 1 por código, total 7 (o edital não anuncia total). Não há carga horária semanal no edital; a bolsa de R$ 1.850,00 é o 'valor atual mensal' (12.4).",
+   "origem": {
+    "pagina": 20,
+    "trecho": "Orientação de TFC | 1 | TFC 07",
+    "item": "Anexo III"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "documentos",
+   "texto": "Item 7.3: os documentos devem ir em arquivo único em PDF, até 10 MB e 50 páginas, nomeado '[EDITAL 14/2026 – GRUPO – CÓDIGO DE INSCRIÇÃO – NOME DO CANDIDATO]'; passar de 50 páginas leva ao indeferimento sem recurso (7.3.4). Não representável como estrutura; está na seção Inscrição. O item 7.4 e (docentes do Ifes) e g (servidores do Ifes) usam as condições 'docentes concursados' e 'servidores', sem dizer se o Grupo 3 está fora.",
+   "origem": {
+    "pagina": 5,
+    "trecho": "tamanho máximo de 10MB, quantidade máxima de 50 páginas",
+    "item": "7.3"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "outro",
+   "texto": "Item 11: candidatos selecionados que não enviarem o certificado do curso de Formação para Orientação de Trabalhos Acadêmicos Finais na EaD (ou declaração de atuação) são obrigados a cursá-lo, quando houver oferta do Cefor/Ifes. Item 12: vinculação à UAB, bolsa de R$ 1.850,00, vedação de acúmulo de bolsas.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "é obrigatório realizar o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+    "item": "11.2"
+   }
+  }
+ ],
+ "extensoes": {
+  "biblioteca_de_modelos": {
+   "modelo": "bolsistas-por-titulos-e-entrevista",
+   "nome": "Seleção de bolsistas por títulos e entrevista, com vagas por código",
+   "versao": "1.0.0",
+   "familia": "B1",
+   "edital_de_referencia": "14/2026",
+   "extracao": "extracoes/edital-014-2026.json",
+   "sha256_da_extracao": "9aca81517c9fdf6ec75942b4afc1a60fb12d32493b8a97979e0acbcc24de0875",
+   "semanas_de_deslocamento": 52,
+   "datas_corrigidas": [],
+   "eventos_retirados": [],
+   "etapas_ajustadas": [
+    {
+     "etapa": "et-titulos",
+     "campo": "eliminatoria",
+     "de": true,
+     "para": false
+    }
+   ],
+   "titulos_de_capitulo_retirados": []
+  }
+ }
+}

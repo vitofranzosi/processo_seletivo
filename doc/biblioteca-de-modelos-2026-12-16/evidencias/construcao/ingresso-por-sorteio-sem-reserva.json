@@ -1,0 +1,638 @@
+{
+ "modelo": "ingresso-por-sorteio-sem-reserva",
+ "nome": "Ingresso em curso por sorteio, sem reserva de vagas",
+ "categoria": "ESTUDANTES",
+ "arquivo_importado": {
+  "nome": "ingresso-por-sorteio-sem-reserva.json",
+  "sha256": "c23778372a49899d1d2a83b46b36ab4bd05144d3cf90994d44dcbe075a7936d5",
+  "bytes": 53382
+ },
+ "edital_base": {
+  "numero": "M01",
+  "ano": 2027,
+  "titulo": "Base do modelo «Ingresso em curso por sorteio, sem reserva de vagas»",
+  "situacao": "PUBLICADO"
+ },
+ "importacao": {
+  "resumo": {
+   "perfis": 3,
+   "vagas": 520,
+   "modalidades": 0,
+   "linhas_do_quadro": 0,
+   "eventos": 15,
+   "etapas": 1,
+   "criterios": 0,
+   "documentos": 7,
+   "secoes": 13,
+   "teto": 1
+  },
+  "decisoes_respondidas": 20,
+  "decisoes": [
+   {
+    "tipo": "reserva",
+    "ref": "curso-010",
+    "rotulo": "Formação de Mediadores Pedagógicos para EaD – Público em geral",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 7,
+     "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+     "item": "6.10"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "curso-011",
+    "rotulo": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD – Público em geral",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 7,
+     "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+     "item": "6.10"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "curso-012",
+    "rotulo": "Acessibilização Pedagógica e Metodológica – Público em geral",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 7,
+     "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+     "item": "6.10"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-01",
+    "rotulo": "Publicação do Edital.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "1 | Publicação do Edital. | 12/06/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Inscrição com envio de documentos.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "2 | Inscrição com envio de documentos. | 12/06/2026 a 28/06/2026 (hora final: item 5.2, até as 23h59 do horário de Brasília)",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-03",
+    "rotulo": "Publicação da situação de inscrição e habilitados para o sorteio.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "3 | Publicação da situação de inscrição e habilitados para o sorteio. | 29/06/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-04",
+    "rotulo": "Link da gravação do Sorteio Eletrônico – Disponível no canal do Ifes/Cefor no Youtube.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "4 | Link da gravação do Sorteio Eletrônico – Disponível no canal do Ifes/Cefor no Youtube. | 29/06/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-06",
+    "rotulo": "Classificação Preliminar (resultado do sorteio).",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "6 | Classificação Preliminar (resultado do sorteio). | 01/07/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-07",
+    "rotulo": "Resultado Preliminar (após análise documentação dos candidatos classificados via sorteio).",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "7 | Resultado Preliminar (após análise documentação dos candidatos classificados via sorteio). | 23/07/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-08",
+    "rotulo": "Período de recursos do resultado preliminar.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "8 | Período de recursos do resultado preliminar. | 23/07/2026 a 26/07/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-08",
+    "rotulo": "Período de recursos do resultado preliminar.",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 11,
+     "trecho": "8 | Período de recursos do resultado preliminar. | 23/07/2026 a 26/07/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-09",
+    "rotulo": "Resultado dos recursos do resultado preliminar.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "9 | Resultado dos recursos do resultado preliminar. | 29/07/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-10",
+    "rotulo": "Resultado Final e homologação das matrículas.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "10 | Resultado Final e homologação das matrículas. | 29/07/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11a",
+    "rotulo": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "11 | Início dos cursos: Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas) | 11/08/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11b",
+    "rotulo": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (2ª Turma – 80 vagas)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "11 | Início dos cursos: Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (2ª Turma – 80 vagas) | 06/10/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11c",
+    "rotulo": "Início do curso Formação de Mediadores Pedagógicos para EaD - (1ª Turma – 80 vagas)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "11 | Início dos cursos: Formação de Mediadores Pedagógicos para EaD - (1ª Turma – 80 vagas) | 11/08/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11d",
+    "rotulo": "Início do curso Formação de Mediadores Pedagógicos para EaD - (2ª Turma – 120 vagas)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "11 | Início dos cursos: Formação de Mediadores Pedagógicos para EaD - (2ª Turma – 120 vagas) | 06/10/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11e",
+    "rotulo": "Início do curso Acessibilização Pedagógica e Metodológica - 120 vagas",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 11,
+     "trecho": "11 | Início dos cursos: Acessibilização Pedagógica e Metodológica - 120 vagas | 06/10/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-analise-documental",
+    "rotulo": "Análise documental dos candidatos sorteados",
+    "campo": "eliminatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 6,
+     "trecho": "O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital.",
+     "item": "6.3"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-analise-documental",
+    "rotulo": "Análise documental dos candidatos sorteados",
+    "campo": "classificatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 6,
+     "trecho": "O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital.",
+     "item": "6.3"
+    }
+   }
+  ],
+  "nao_importados": [
+   {
+    "tipo": "documento",
+    "ref": "doc-militar",
+    "rotulo": "Certificado de Alistamento Militar, de Reservista, Dispensa ou Isenção, ou documento de militar da ativa",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Certificado de Alistamento Militar, de Reservista, Dispensa ou Isenção, ou documento de militar da ativa» é exigido só «Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos e que estão nos primeiros seis meses do ano em que completam 18 (dezoito) anos de idade OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos, OU, no caso de candidato militar, documento que comprove ser militar da ativa», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 5,
+     "trecho": "g) Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos e que estão nos primeiros seis meses do ano em que completam 18 (dezoito) anos de idade OU Certificado de Reservista",
+     "item": "5.4 g)"
+    }
+   }
+  ],
+  "derivados": [
+   {
+    "tipo": "secao",
+    "ref": "",
+    "campo": "texto",
+    "valor": "63",
+    "motivo": "numeração digitada retirada do começo dos parágrafos; o GPS numera as seções"
+   }
+  ],
+  "avisos": [
+   {
+    "codigo": "identificacao_divergente",
+    "texto": "O título no arquivo é «Ingresso em curso por sorteio, sem reserva de vagas»; o deste Edital é «Base do modelo «Ingresso em curso por sorteio, sem reserva de vagas»». O título deste Edital não muda."
+   },
+   {
+    "codigo": "extensoes_ignoradas",
+    "texto": "O arquivo traz informações próprias do produtor, que o GPS ignora: biblioteca_de_modelos."
+   }
+  ],
+  "validade": {
+   "anchor": "FINAL_RESULT",
+   "duration": {
+    "amount": 6,
+    "unit": "MONTHS"
+   },
+   "extension": "UNSPECIFIED_TIMES"
+  }
+ },
+ "advertencias_na_publicacao": [
+  {
+   "gravidade": "WARNING",
+   "codigo": "stage_without_schedule_event",
+   "mensagem": "A Etapa «Análise documental dos candidatos sorteados» não está vinculada a nenhum Evento do Cronograma.",
+   "caminho": "/stages/id=bbecd859-3288-4d48-9fbb-f931fdee840a/scheduleEventId"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Informações gerais» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=3d6f804f-14c4-5020-862a-3d5bbeb12f97/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=f87fafcb-6490-5476-8a5a-b168cbcb1ab4/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=f87fafcb-6490-5476-8a5a-b168cbcb1ab4/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=5c9ba251-7014-5046-a68d-f9526947e3fe/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a convocação?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=59373523-a6b9-529a-8646-fe077372634d/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "complemento_da_validade_repete_prazo",
+   "mensagem": "O texto da seção «Prazo de validade» parece repetir o prazo. A regra declarada na seção já abre o texto no documento, e é ela que o GPS aplica: confira se o texto não diz outro prazo e, se repetir o mesmo, deixe só o complemento.",
+   "caminho": "/sections/id=c82e52f0-30f1-516c-975d-202b5597f00b/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_suspected",
+   "mensagem": "Remissão a conferir — suspeita. No texto da seção «Informações gerais» (1), no parágrafo 2, há a remissão «Quadro 1». As tabelas deste documento se chamam «Tabela N», e nenhuma se chama «Quadro». Se o quadro está num Anexo, cite o Anexo (por exemplo, «Quadro 1 do Anexo III»); se é uma tabela deste documento, use o nome com que ela sai.",
+   "caminho": "/sections/id=3d6f804f-14c4-5020-862a-3d5bbeb12f97/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_suspected",
+   "mensagem": "Remissão a conferir — suspeita. No texto da seção «Informações gerais» (1), no parágrafo 4, há a remissão «Quadro 2». As tabelas deste documento se chamam «Tabela N», e nenhuma se chama «Quadro». Se o quadro está num Anexo, cite o Anexo (por exemplo, «Quadro 2 do Anexo III»); se é uma tabela deste documento, use o nome com que ela sai.",
+   "caminho": "/sections/id=3d6f804f-14c4-5020-862a-3d5bbeb12f97/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_suspected",
+   "mensagem": "Remissão a conferir — suspeita. No texto da seção «Como se inscrever?» (5), no parágrafo 1, há a remissão «quadro 3». As tabelas deste documento se chamam «Tabela N», e nenhuma se chama «Quadro». Se o quadro está num Anexo, cite o Anexo (por exemplo, «quadro 3 do Anexo III»); se é uma tabela deste documento, use o nome com que ela sai.",
+   "caminho": "/sections/id=f87fafcb-6490-5476-8a5a-b168cbcb1ab4/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (5), no parágrafo 1, há a remissão «item 4.1», e este documento não tem item 4.1. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.1 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=f87fafcb-6490-5476-8a5a-b168cbcb1ab4/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (5), no parágrafo 4, há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=f87fafcb-6490-5476-8a5a-b168cbcb1ab4/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (5), no parágrafo 16, há a remissão «item 5.14», e este documento não tem item 5.14. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.14 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=f87fafcb-6490-5476-8a5a-b168cbcb1ab4/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como será a seleção?» (7), no parágrafo 4, há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=5c9ba251-7014-5046-a68d-f9526947e3fe/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como será a seleção?» (7), no parágrafo 8, há a remissão «item 6.3», e este documento não tem item 6.3. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 6.3 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=5c9ba251-7014-5046-a68d-f9526947e3fe/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como será a convocação?» (9), no parágrafo 4, há a remissão «item 8.2», e este documento não tem item 8.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 8.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=59373523-a6b9-529a-8646-fe077372634d/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Certificado» (11), no parágrafo 2, há a remissão «item 9.3», e este documento não tem item 9.3. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 9.3 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=e96dd41a-0f6d-53d6-a52a-d495b8a14bbf/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Documento de Identificação (frente e verso)», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=3bdbdc6f-e19d-475c-9113-721c87cbb2c1/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=07747260-08fb-414b-8a08-44c61660f8ca/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Comprovante de votação das eleições de 2024 ou certidão de quitação eleitoral», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=5f40e3a6-876a-482c-b2c9-18a5abbd6fe3/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Certidão de Nascimento ou Casamento ou Certidão de Averbação», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=a960055f-8456-43c7-bb8f-8a448e1bd04d/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Diploma de Graduação ou Declaração de Conclusão da Graduação», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=7ca9a57d-eaac-431f-a52d-62443974147f/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Diploma de Graduação ou Declaração de Conclusão da Graduação», há a remissão «item 5.13», e este documento não tem item 5.13. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.13 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=7ca9a57d-eaac-431f-a52d-62443974147f/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Diploma de Graduação ou Declaração de Conclusão da Graduação», há a remissão «item 5.5», e este documento não tem item 5.5. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.5 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=7ca9a57d-eaac-431f-a52d-62443974147f/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Certificado de Pós-Graduação ou Declaração de conclusão da Pós-Graduação», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=e894b9e2-50fd-45c6-b64b-ebd95ead6bd7/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Certificado de Pós-Graduação ou Declaração de conclusão da Pós-Graduação», há a remissão «item 5.5», e este documento não tem item 5.5. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.5 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=e894b9e2-50fd-45c6-b64b-ebd95ead6bd7/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Requerimento de Matrícula – Anexo II», há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=a47c795a-13e5-4edf-9375-e764d9f917a2/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "appeal_schedule_review",
+   "mensagem": "Prazos de recurso a conferir. Os marcos publicam recurso: “Sorteio eletrônico” (010, 011, 012) — 3 (três) dias corridos, contados da divulgação desse resultado. O Cronograma tem 2 Eventos de recurso: Período de recursos do resultado preliminar. — de 22/07/2027, às 00h, a 25/07/2027, às 23h59; Resultado dos recursos do resultado preliminar. — em 28/07/2027, às 00h. O sistema não relaciona o Cronograma aos marcos: confira se há período de recurso para o resultado de cada marco e se os demais períodos são contra outros atos, ditos assim no texto do Edital.",
+   "caminho": "schedule"
+  }
+ ],
+ "versao_base": {
+  "id": "20049c33-4f90-4c7c-bd91-e4fa9fef428e",
+  "sha256": "94b7eeb30e323c156c75088f095bdced9869bcd69dac4577e652905cd34c37ee"
+ },
+ "caracteristicas": [
+  "Sorteio",
+  "1 Etapa",
+  "Cadastro de reserva",
+  "Recurso previsto"
+ ],
+ "resumo_do_que_vem": {
+  "perfis": 3,
+  "eventos": 15,
+  "etapas": 1,
+  "documentos": 7,
+  "anexos": 0,
+  "secoes": 13
+ },
+ "sintese_das_etapas": {
+  "etapas": [
+   {
+    "nome": "Análise documental dos candidatos sorteados",
+    "forma": "apto ou inapto",
+    "criterios": 0
+   }
+  ],
+  "classificacao": "por sorteio"
+ },
+ "itens_a_revisar": [
+  {
+   "categoria": "vagas",
+   "rotulo": "Formação de Mediadores Pedagógicos para EaD – Público em geral"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD – Público em geral"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Acessibilização Pedagógica e Metodológica – Público em geral"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do Edital."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Inscrição com envio de documentos."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da situação de inscrição e habilitados para o sorteio."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Link da gravação do Sorteio Eletrônico – Disponível no canal do Ifes/Cefor no Youtube."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Realização do Sorteio das vagas – Transmissão no canal do Ifes/Cefor no Youtube às 10h."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Classificação Preliminar (resultado do sorteio)."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado Preliminar (após análise documentação dos candidatos classificados via sorteio)."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de recursos do resultado preliminar."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado dos recursos do resultado preliminar."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado Final e homologação das matrículas."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (2ª Turma – 80 vagas)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Início do curso Formação de Mediadores Pedagógicos para EaD - (1ª Turma – 80 vagas)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Início do curso Formação de Mediadores Pedagógicos para EaD - (2ª Turma – 120 vagas)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Início do curso Acessibilização Pedagógica e Metodológica - 120 vagas"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Apresentação"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Informações gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Público-alvo"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Requisitos gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como se inscrever?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a seleção?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como recorrer?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a convocação?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a matrícula?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Acesso ao curso"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Certificado"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Prazo de validade"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições finais"
+  }
+ ]
+}

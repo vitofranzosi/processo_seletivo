@@ -1,0 +1,872 @@
+{
+ "contrato": "gps.edital.configuracao/1",
+ "produzido_por": {
+  "ferramenta": "Biblioteca de modelos do GPS: transformar.py sobre a extração da skill",
+  "versao": "1.0.0",
+  "em": "2026-12-16"
+ },
+ "fonte": {
+  "arquivo": "edital-058-2026-com-anexos.pdf",
+  "paginas": 11,
+  "sha256": "8eae8cc1b9e5896f8af7bcab771e752e4d7fea3b4bf2be47193a3b531e221f22",
+  "observacao": "Arquivo-modelo. Fonte: o Edital 58/2026 (o PDF e as páginas das origens são os dele). PDF unido: Edital (páginas 1 a 10; a página 10 repete o Anexo I) e Anexo I – Cronograma (página 11). O nome do arquivo de origem do edital indica \"RETIFICADO EM 06-07-2026\", mas o texto não traz nota de retificação. Os Anexos II e III citados no texto não estão no PDF."
+ },
+ "identificacao": {
+  "numero": {
+   "estado": "ausente"
+  },
+  "ano": {
+   "estado": "ausente"
+  },
+  "titulo": "Ingresso em curso por sorteio, sem reserva de vagas",
+  "origem": {
+   "pagina": 1,
+   "trecho": "EDITAL UNIFICADO Nº 58/2026 – CURSOS DE FORMAÇÃO INICIAL E CONTINUADA",
+   "item": "título"
+  }
+ },
+ "limite_de_inscricoes_por_candidato": {
+  "valor": 1,
+  "origem": {
+   "pagina": 4,
+   "trecho": "O candidato fará sua opção no ato da inscrição indicando apenas um dos cursos a que pretende concorrer",
+   "item": "4.2"
+  }
+ },
+ "validade": {
+  "marco": "resultado_final",
+  "prazo": 6,
+  "unidade": "meses",
+  "prorrogacao": "vezes_nao_declaradas",
+  "origem": {
+   "pagina": 7,
+   "trecho": "A validade deste processo seletivo será de 06 (seis) meses, contado a partir da data de publicação do resultado final, prorrogável por igual período.",
+   "item": "6.11"
+  }
+ },
+ "perfis": [
+  {
+   "ref": "curso-010",
+   "codigo": "010",
+   "nome": "Formação de Mediadores Pedagógicos para EaD – Público em geral",
+   "vagas_imediatas": 200,
+   "cadastro_de_reserva": {
+    "estado": "incerto",
+    "motivo": "O edital prevê chamada de suplentes (itens 6.9 e 6.10) e análise documental de até 30 suplentes por código de vaga, mas não declara se há cadastro de reserva, nem seu tamanho: os demais habilitados seguem a ordem do sorteio.",
+    "evidencias": [
+     {
+      "pagina": 7,
+      "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+      "item": "6.10"
+     },
+     {
+      "pagina": 7,
+      "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados",
+      "item": "6.9"
+     }
+    ]
+   },
+   "requisitos": [
+    "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+    "Ter acesso a computador com internet.",
+    "Ter habilidade no uso do computador."
+   ],
+   "carga_horaria": "60h",
+   "modalidades": [],
+   "origem": {
+    "pagina": 3,
+    "trecho": "010 Público em geral 200",
+    "item": "Quadro 3"
+   }
+  },
+  {
+   "ref": "curso-011",
+   "codigo": "011",
+   "nome": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD – Público em geral",
+   "vagas_imediatas": 200,
+   "cadastro_de_reserva": {
+    "estado": "incerto",
+    "motivo": "O edital prevê chamada de suplentes (itens 6.9 e 6.10) e análise documental de até 30 suplentes por código de vaga, mas não declara se há cadastro de reserva, nem seu tamanho: os demais habilitados seguem a ordem do sorteio.",
+    "evidencias": [
+     {
+      "pagina": 7,
+      "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+      "item": "6.10"
+     },
+     {
+      "pagina": 7,
+      "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados",
+      "item": "6.9"
+     }
+    ]
+   },
+   "requisitos": [
+    "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+    "Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD) (item 3, alínea c).",
+    "Ter acesso a computador com internet.",
+    "Ter habilidade no uso do computador."
+   ],
+   "carga_horaria": "60 (sessenta) horas, com duração de 8 (oito) semanas",
+   "modalidades": [],
+   "origem": {
+    "pagina": 3,
+    "trecho": "011 Público em geral 200",
+    "item": "Quadro 3"
+   }
+  },
+  {
+   "ref": "curso-012",
+   "codigo": "012",
+   "nome": "Acessibilização Pedagógica e Metodológica – Público em geral",
+   "vagas_imediatas": 120,
+   "cadastro_de_reserva": {
+    "estado": "incerto",
+    "motivo": "O edital prevê chamada de suplentes (itens 6.9 e 6.10) e análise documental de até 30 suplentes por código de vaga, mas não declara se há cadastro de reserva, nem seu tamanho: os demais habilitados seguem a ordem do sorteio.",
+    "evidencias": [
+     {
+      "pagina": 7,
+      "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados.",
+      "item": "6.10"
+     },
+     {
+      "pagina": 7,
+      "trecho": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados",
+      "item": "6.9"
+     }
+    ]
+   },
+   "requisitos": [
+    "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+    "Ter acesso a computador com internet.",
+    "Ter habilidade no uso do computador."
+   ],
+   "carga_horaria": "60h",
+   "modalidades": [],
+   "origem": {
+    "pagina": 3,
+    "trecho": "012 Público em geral 120",
+    "item": "Quadro 3"
+   }
+  }
+ ],
+ "cronograma": [
+  {
+   "ref": "ev-01",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação do Edital.",
+   "inicio": {
+    "data": "2027-06-11",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "1 | Publicação do Edital. | 12/06/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-02",
+   "tipo": "INSCRICAO",
+   "descricao": "Inscrição com envio de documentos.",
+   "inicio": {
+    "data": "2027-06-11",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-06-27",
+    "hora": "23:59"
+   },
+   "periodo_de_inscricao": true,
+   "origem": {
+    "pagina": 11,
+    "trecho": "2 | Inscrição com envio de documentos. | 12/06/2026 a 28/06/2026 (hora final: item 5.2, até as 23h59 do horário de Brasília)",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-03",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação da situação de inscrição e habilitados para o sorteio.",
+   "inicio": {
+    "data": "2027-06-28",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "3 | Publicação da situação de inscrição e habilitados para o sorteio. | 29/06/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-04",
+   "tipo": "PUBLICACAO",
+   "descricao": "Link da gravação do Sorteio Eletrônico – Disponível no canal do Ifes/Cefor no Youtube.",
+   "inicio": {
+    "data": "2027-06-28",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "4 | Link da gravação do Sorteio Eletrônico – Disponível no canal do Ifes/Cefor no Youtube. | 29/06/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-05",
+   "tipo": "SORTEIO",
+   "descricao": "Realização do Sorteio das vagas – Transmissão no canal do Ifes/Cefor no Youtube às 10h.",
+   "inicio": {
+    "data": "2027-06-30",
+    "hora": "10:00"
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "5 | Realização do Sorteio das vagas – Transmissão no canal do Ifes/Cefor no Youtube às 10h. | 01/07/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-06",
+   "tipo": "RESULTADO",
+   "descricao": "Classificação Preliminar (resultado do sorteio).",
+   "inicio": {
+    "data": "2027-06-30",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "6 | Classificação Preliminar (resultado do sorteio). | 01/07/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-07",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado Preliminar (após análise documentação dos candidatos classificados via sorteio).",
+   "inicio": {
+    "data": "2027-07-22",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "7 | Resultado Preliminar (após análise documentação dos candidatos classificados via sorteio). | 23/07/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-08",
+   "tipo": "RECURSO",
+   "descricao": "Período de recursos do resultado preliminar.",
+   "inicio": {
+    "data": "2027-07-22",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-07-25",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "8 | Período de recursos do resultado preliminar. | 23/07/2026 a 26/07/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-09",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado dos recursos do resultado preliminar.",
+   "inicio": {
+    "data": "2027-07-28",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "9 | Resultado dos recursos do resultado preliminar. | 29/07/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-10",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado Final e homologação das matrículas.",
+   "inicio": {
+    "data": "2027-07-28",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "10 | Resultado Final e homologação das matrículas. | 29/07/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-11a",
+   "tipo": "OUTRO",
+   "descricao": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas)",
+   "inicio": {
+    "data": "2027-08-10",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "11 | Início dos cursos: Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas) | 11/08/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-11b",
+   "tipo": "OUTRO",
+   "descricao": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (2ª Turma – 80 vagas)",
+   "inicio": {
+    "data": "2027-10-05",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "11 | Início dos cursos: Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (2ª Turma – 80 vagas) | 06/10/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-11c",
+   "tipo": "OUTRO",
+   "descricao": "Início do curso Formação de Mediadores Pedagógicos para EaD - (1ª Turma – 80 vagas)",
+   "inicio": {
+    "data": "2027-08-10",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "11 | Início dos cursos: Formação de Mediadores Pedagógicos para EaD - (1ª Turma – 80 vagas) | 11/08/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-11d",
+   "tipo": "OUTRO",
+   "descricao": "Início do curso Formação de Mediadores Pedagógicos para EaD - (2ª Turma – 120 vagas)",
+   "inicio": {
+    "data": "2027-10-05",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "11 | Início dos cursos: Formação de Mediadores Pedagógicos para EaD - (2ª Turma – 120 vagas) | 06/10/2026",
+    "item": "Anexo I"
+   }
+  },
+  {
+   "ref": "ev-11e",
+   "tipo": "OUTRO",
+   "descricao": "Início do curso Acessibilização Pedagógica e Metodológica - 120 vagas",
+   "inicio": {
+    "data": "2027-10-05",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 11,
+    "trecho": "11 | Início dos cursos: Acessibilização Pedagógica e Metodológica - 120 vagas | 06/10/2026",
+    "item": "Anexo I"
+   }
+  }
+ ],
+ "etapas": [
+  {
+   "ref": "et-analise-documental",
+   "nome": "Análise documental dos candidatos sorteados",
+   "ordem": 1,
+   "forma": "decisoria",
+   "eliminatoria": {
+    "estado": "ausente"
+   },
+   "classificatoria": {
+    "estado": "ausente"
+   },
+   "rotulos": {
+    "favoravel": "Deferida",
+    "desfavoravel": "Indeferida"
+   },
+   "origem": {
+    "pagina": 6,
+    "trecho": "O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital.",
+    "item": "6.3"
+   }
+  }
+ ],
+ "documentos": [
+  {
+   "ref": "doc-identificacao",
+   "nome": "Documento de Identificação (frente e verso)",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Aceitos: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; carteiras de ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "trecho": "a) Documento de Identificação (frente e verso). Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade;",
+    "item": "5.4 a)"
+   }
+  },
+  {
+   "ref": "doc-cpf",
+   "nome": "Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "trecho": "b) Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral, obtido no site da receita federal",
+    "item": "5.4 b)"
+   }
+  },
+  {
+   "ref": "doc-quitacao-eleitoral",
+   "nome": "Comprovante de votação das eleições de 2024 ou certidão de quitação eleitoral",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). A certidão de quitação eleitoral pode ser emitida no site do TSE.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "trecho": "c) Comprovante de votação das eleições de 2024 (1º e 2º turno, quando for o caso) ou certidão de quitação com as obrigações eleitorais",
+    "item": "5.4 c)"
+   }
+  },
+  {
+   "ref": "doc-certidao",
+   "nome": "Certidão de Nascimento ou Casamento ou Certidão de Averbação",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Se o candidato enviar declaração de União Estável, fica obrigatória a apresentação da Certidão de Nascimento para efeito de matrícula.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "trecho": "d) Certidão de Nascimento ou Casamento ou Certidão de Averbação.",
+    "item": "5.4 d)"
+   }
+  },
+  {
+   "ref": "doc-diploma",
+   "nome": "Diploma de Graduação ou Declaração de Conclusão da Graduação",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Alternativa: Declaração de Conclusão da Graduação acompanhada do histórico final, ou declaração constando a data da colação de grau acompanhada do histórico final, conforme o item 5.13, emitidos por Instituição reconhecida pelo MEC. Documento estrangeiro: revalidado e com tradução juramentada (item 5.5).",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "trecho": "e) Diploma de Graduação (frente e verso, completo, legível e sem rasuras) ou Declaração de Conclusão da Graduação acompanhada do histórico final",
+    "item": "5.4 e)"
+   }
+  },
+  {
+   "ref": "doc-pos-graduacao",
+   "nome": "Certificado de Pós-Graduação ou Declaração de conclusão da Pós-Graduação",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Emitidos por Instituição reconhecida pelo MEC. Documento estrangeiro: revalidado e com tradução juramentada (item 5.5).",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "perfil": "curso-011",
+   "origem": {
+    "pagina": 4,
+    "trecho": "f) Certificado de Pós-Graduação (frente e verso, completo, legível e sem rasuras) ou Declaração de conclusão da Pós-Graduação acompanhada do histórico final",
+    "item": "5.4 f)"
+   }
+  },
+  {
+   "ref": "doc-militar",
+   "nome": "Certificado de Alistamento Militar, de Reservista, Dispensa ou Isenção, ou documento de militar da ativa",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "condicao": "Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos e que estão nos primeiros seis meses do ano em que completam 18 (dezoito) anos de idade OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 (dezoito) anos, OU, no caso de candidato militar, documento que comprove ser militar da ativa",
+   "origem": {
+    "pagina": 5,
+    "trecho": "g) Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos e que estão nos primeiros seis meses do ano em que completam 18 (dezoito) anos de idade OU Certificado de Reservista",
+    "item": "5.4 g)"
+   }
+  },
+  {
+   "ref": "doc-requerimento-matricula",
+   "nome": "Requerimento de Matrícula – Anexo II",
+   "instrucoes": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Deve incluir a marcação do termo de veracidade ao final do anexo; o preenchimento incompleto e/ou incorreto implica indeferimento, não cabendo recurso.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 5,
+    "trecho": "h) Requerimento de Matrícula – Anexo II (devidamente preenchido), incluindo a marcação do termo de veracidade ao final do anexo",
+    "item": "5.4 h)"
+   }
+  }
+ ],
+ "secoes": [
+  {
+   "chave": "apresentacao",
+   "texto": "A Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor) do Instituto Federal de Educação do Espírito Santo (Ifes), por meio da Coordenadoria Geral de Ensino, no uso de suas atribuições estatutárias e regimentais, torna público que estão abertas as inscrições para os cursos de formação inicial e continuada (FIC) “Formação de Mediadores Pedagógicos em EaD”, “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” e “Acessibilização Pedagógica e Metodológica”, na modalidade a distância no Cefor.",
+   "origem": {
+    "pagina": 1,
+    "trecho": "torna público que estão abertas as inscrições para os cursos de formação inicial e continuada (FIC)",
+    "item": "preâmbulo"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "1.1. Curso FIC “Formação de Mediadores Pedagógicos em EaD” O curso “Formação de Mediadores Pedagógicos em EaD” será realizado totalmente na modalidade a distância, utilizando o Ambiente Virtual de Aprendizagem (AVA. O curso tem por objetivo oportunizar aos participantes uma formação continuada a fim de que possam atuar como professores mediadores em cursos da EaD, proporcionando-lhes o desenvolvimento das habilidades associadas à função de mediar o processo de ensino e aprendizagem, por meio do Ambiente Virtual de Aprendizagem Moodle, conhecendo seus recursos e atividades, bem como as formas de interagir, acompanhar e avaliar os alunos durante a realização de um curso na modalidade a distância, levando em conta tanto os aspectos pedagógicos quanto tecnológicos pertinentes a essa função.\nQuadro 1: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Ambiente Virtual de Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; 60h competências do professor mediador; avaliação, acompanhamento e feedback em EaD.\n1.2. Curso FIC “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” O Curso de Formação para Orientação de Trabalhos Acadêmicos Finais na EaD é ofertado na modalidade a distância pelo Ambiente Virtual de Aprendizagem. Está organizado em uma única disciplina. Objetiva a formação continuada para a atuação como orientador de Trabalhos Acadêmicos Finais, no acompanhamento efetivo de pesquisadores iniciantes nas etapas de produção de um trabalho científico em um curso realizado na modalidade a distância. A carga horária do curso é de 60 (sessenta) horas, com duração de 8 (oito) semanas, com início previsto conforme o Anexo I – CRONOGRAMA.\nQuadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA\n1. Aspectos gerais da EaD/ Orientação na EaD e competências interpessoais;\n2. Considerações acerca da Pesquisa Científica: características, estrutura, tipos, classificação e métodos;\n3. Etapas de desenvolvimento de orientação do Trabalho Acadêmico Final: processos pedagógicos e administrativos da orientação até o depósito institucional;\n4. Pesquisa de fontes e referências. Bibliotecas virtuais. Periódicos da Capes. Licenças de uso; 60\n5. Redação técnica e normalização ABNT;\n6. Mediação na Orientação: planejamento, controle e cronograma; recursos de interação e comunicação; ferramentas de escrita colaborativa;\n7. Ferramentas de identificação de similaridade. Ética na pesquisa. Autoria. Pesquisa com seres humanos. CEP/Conep. Plataforma Brasil;\n8. Revisão e avaliação do trabalho científico\n1.3 Curso FIC Acessibilização Pedagógica e Metodológica O Curso de Acessibilização Pedagógica e Metodológica é ofertado modalidade a distância e tem o objetivo de formar professores da educação básica, professores do Atendimento Educacional Especializado, gestores, coordenadores pedagógicos e outros interessados na área para o desenvolvimento de práticas de acessibilização curricular e metodológica, a partir da compreensão das políticas públicas de inclusão, dos princípios do Desenho Universal para a Aprendizagem e das abordagens colaborativas e policêntricas de apoio à aprendizagem.\nQuadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Adequações curriculares e metodológicas para o público da Educação Especial 60 Desenho Universal para a Aprendizagem: por onde começar Acessibilização curricular e metodológica\n1.4 Para os cursos presentes neste edital não haverá encontros presenciais, mas sim encontros síncronos, via webconferência (alguns avaliativos). O calendário desses momentos será divulgado após o início do curso.\n1.5 Os cursos deste edital exigem interação com professores mediadores, envio de atividades discursivas e objetivas, participação em fóruns, trabalhos em grupo on-line, etc. Não são cursos do tipo MOOC, contando com acompanhamento docente e entrega de atividades para aprovação.\n1.6 Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis nos endereços eletrônicos https://www.ifes.edu.br/processosseletivos/alunos e www.cefor.ifes.edu.br",
+   "origem": {
+    "pagina": 1,
+    "trecho": "1. INFORMAÇÕES GERAIS SOBRE OS CURSOS",
+    "item": "1"
+   }
+  },
+  {
+   "chave": "publico-alvo",
+   "texto": "2.1 Poderão participar deste Processo Seletivo candidatos que possuam, no mínimo, graduação em qualquer área do conhecimento devidamente reconhecida pelo MEC.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "2.1 Poderão participar deste Processo Seletivo candidatos que possuam, no mínimo, graduação em qualquer área",
+    "item": "2"
+   }
+  },
+  {
+   "chave": "requisitos-gerais",
+   "texto": "Para participar deste edital, o candidato deverá atender aos seguintes requisitos:\na) Ler atentamente o edital.\nb) Possuir graduação completa;\nc) Possuir Pós-graduação Lato ou Stricto Sensu completa; (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD)\nd) Ter acesso a computador com internet;\ne) Ter habilidade no uso do computador.",
+   "origem": {
+    "pagina": 3,
+    "trecho": "Para participar deste edital, o candidato deverá atender aos seguintes requisitos",
+    "item": "3"
+   }
+  },
+  {
+   "chave": "inscricao",
+   "texto": "4.2 O candidato fará sua opção no ato da inscrição indicando apenas um dos cursos a que pretende concorrer, conforme o quadro 3 do item 4.1.\n5.1 Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender às exigências e aos requisitos preconizados por ele.\n5.2 O candidato fará sua inscrição pelo link disponibilizado na página do Cefor ou página do Ifes no link correspondente ao presente curso. Somente serão admitidas inscrições via Internet, solicitadas no período previsto no Cronograma (Anexo I), até as 23h59 do horário de Brasília. Após esse período, o sistema, automaticamente, não aceitará novas inscrições.\n5.3 É de inteira responsabilidade do candidato o preenchimento correto das informações solicitadas no formulário de inscrição online, bem como o envio dos documentos solicitados no item 5.4.\n5.4 Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf, com tamanho máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com imagem nítida e sem cortes (a digitalização deve ser a partir do documento original):\n5.5 Os documentos que constam nas alíneas “e” e “f”, bem como outros diplomas e certificados, deverão estar revalidados quando oriundos de países estrangeiros e devidamente acompanhados da respectiva tradução juramentada.\n5.6 Todos os documentos que não foram emitidos no Brasil precisam ser traduzidos por um tradutor juramentado.\n5.7 No ato de inscrição, após realizar o preenchimento e anexado os documentos (no campo específico de cada documento no formulário de inscrição), o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n5.8 Após clicar em “confirmar inscrição”, o candidato deverá clicar em “imprimir comprovante de inscrição”, depois clicar em imprimir e salvar o comprovante em seu computador.\n5.9 O Cefor/Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados.\n5.10 As inscrições com dados incompletos e/ou arquivos anexados incorretamente ou com qualquer problema técnico (externo ao Cefor) que impeça sua visualização ou download serão indeferidas, sem possibilidade de recursos.\n5.11 A documentação do candidato será indeferida se os documentos solicitados no item 5.4 estiverem em outro formato que não o pdf., “cortados”, incompletos, ilegíveis, com digitalização inadequada, rasurados e/ou fora da data de validade.\n5.12 As informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições previstas em lei.\n5.13 O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do início dos cursos de que trata este edital. (Somente para os candidatos inscritos no “Formação de Mediadores Pedagógicos para EaD”).\n5.14 O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração constando a data da colação de grau acompanhada do histórico final, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do início dos cursos de que trata este edital.\n5.15 O candidato inscrito na condição do item 5.14, deverá enviar o documento de comprovação do término da graduação no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria Acadêmica do Cefor via e-mail do endereço: sa.cefor@ifes.edu.br\n5.16 Em hipótese alguma serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.\n5.17 O candidato deverá ler atentamente o Anexo III – Termo de Consentimento para Tratamento de Dados Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.",
+   "origem": {
+    "pagina": 4,
+    "trecho": "4.2 O candidato fará sua opção no ato da inscrição indicando apenas um dos cursos",
+    "item": "4.2 e 5"
+   }
+  },
+  {
+   "chave": "classificacao",
+   "texto": "O Processo Seletivo se dará por sorteio da seguinte forma:\n6.1 Na hipótese de haver número de inscritos superior ao número de vagas, o preenchimento das vagas se dará mediante sorteio eletrônico. A participação do candidato durante a realização do sorteio não é obrigatória.\n6.2 O Software usado pelo Cefor já é utilizado por outros institutos federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.\n6.3 Será realizado sorteio a fim de determinar a ordem de classificação dos candidatos. Após o sorteio, serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas ofertadas por este edital. O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital. Caso o candidato não tenha enviado a documentação completa e correta, o mesmo terá sua inscrição indeferida, sendo que, neste caso, haverá a análise da documentação do próximo candidato classificado, respeitando-se a ordem do sorteio, até que se preencha o número total de vagas ofertadas para o curso.\n6.4 Dois dias antes da realização do sorteio, será publicada nos sítios do Ifes e do Cefor, conforme cronograma (Anexo I) deste edital, a lista de candidatos habilitados a participarem do sorteio eletrônico. Estarão habilitados a participar do sorteio todos os candidatos que enviaram inscrição com os dados completos e documentação anexada conforme previsto no item 5. 4 deste edital. Cada candidato receberá um número para o sorteio, a ser publicado na referente listagem.\n6.5 O sorteio será realizado por dois servidores e conforme data e horário previsto no cronograma referente a este edital (Horário de Brasília). O sorteio será realizado no salão de Reuniões, terceiro piso, no prédio do Cefor e será gravado e disponibilizado nos sítios do Cefor e do Ifes no link correspondente ao presente processo seletivo conforme previsto no Anexo I – Cronograma deste edital. A presença do candidato não é obrigatória.\n6.6 O sorteio será realizado de forma on-line, sendo transmitido no canal do Cefor no YouTube e disponibilizado nos sítios do Cefor e do Ifes no link correspondente ao presente processo seletivo.\n6.7 Após a realização do sorteio, a homologação da classificação ocorrerá somente se, após a análise da documentação enviada pelo candidato, verificar-se que essa atente ao disposto no item 5.4. Caso o conteúdo dos documentos do candidato esteja incompleto, incorreto ou ilegível, o candidato terá sua inscrição indeferida, conforme item 6.3 deste edital, ficando a vaga disponível para o próximo candidato habilitado.",
+   "origem": {
+    "pagina": 6,
+    "trecho": "O Processo Seletivo se dará por sorteio da seguinte forma",
+    "item": "6"
+   }
+  },
+  {
+   "chave": "disposicoes-finais",
+   "texto": "6.8 Ao se inscrever no processo seletivo, o candidato autoriza o Centro de Referência em Formação e em Educação a Distância – Cefor a utilizar sua imagem e voz para fins educacionais nas redes de ensino público, estando de acordo com a utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.",
+   "origem": {
+    "pagina": 6,
+    "trecho": "6.8 Ao se inscrever no processo seletivo, o candidato autoriza o Centro de Referência",
+    "item": "6.8"
+   }
+  },
+  {
+   "chave": "convocacao",
+   "texto": "6.9 Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio, de acordo com o Anexo I – Cronograma.\n6.10 Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados. Caso o suplente tenha a documentação indeferida poderá entrar com recurso no prazo previsto no cronograma.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "6.9 Caso haja candidatos desistentes antes ou após a publicação do Resultado Final",
+    "item": "6.9 e 6.10"
+   }
+  },
+  {
+   "chave": "prazo-de-validade",
+   "texto": "6.11 A validade deste processo seletivo será de 06 (seis) meses, contado a partir da data de publicação do resultado final, prorrogável por igual período. Caso haja uma nova oferta para este curso dentro desse prazo, os candidatos suplentes poderão ser convocados para compor a nova turma. Essa convocação, se houver, será publicada no sítio do processo seletivo, cabe ao candidato acompanhar as publicações nos sites do Ifes e do Cefor.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "6.11 A validade deste processo seletivo será de 06 (seis) meses",
+    "item": "6.11"
+   }
+  },
+  {
+   "chave": "recursos",
+   "texto": "7.1 Caberá recurso somente quanto ao resultado preliminar.\n7.2 Os recursos deverão ser realizados por meio do formulário de recurso online, disponível nas páginas do Cefor e na página do Ifes, no link correspondente a este edital, respeitando os prazos previstos no cronograma deste edital.\n7.3 O recurso não garante a alteração do resultado, entretanto, se verificados equívocos, estes serão retificados em tempo.\n7.4 Serão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou embasamento.\n7.5 Não serão aceitos recursos fora do prazo previsto.\n7.6 O resultado do recurso estará disponível nos sítios do Ifes e do Cefor, conforme cronograma deste edital.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "7.1 Caberá recurso somente quanto ao resultado preliminar.",
+    "item": "7"
+   }
+  },
+  {
+   "chave": "matricula",
+   "texto": "8.1 Considerações sobre a matrícula:\na) Toda documentação anexada no ato da inscrição é necessária e será utilizada para realizar a matrícula do aluno pelo Sistema Acadêmico do Cefor/Ifes. Não sendo necessário o comparecimento do selecionado no Cefor para efetivação da matrícula;\nb) Só será efetivada a matrícula dos candidatos com situação de “matrícula homologada” conforme a listagem divulgada.\nc) Será cancelada a matrícula do candidato que utilizar documentação falsa e/ou adulterada para inscrição/matrícula, tendo ainda que responder legalmente;\nd) As matrículas não aceitas pelo Ifes estarão automaticamente e definitivamente canceladas.",
+   "origem": {
+    "pagina": 7,
+    "trecho": "8.1 Considerações sobre a matrícula",
+    "item": "8.1"
+   }
+  },
+  {
+   "chave": "convocacao",
+   "texto": "8.2 No interesse da Administração, o Setor de Seleção do Cefor poderá, caso o número total de solicitações de matrículas deferidas seja inferior ao número total de vagas ofertadas no processo seletivo, convocar os candidatos que tiveram a solicitação de matrícula indeferida, respeitando-se a ordem de classificação no sorteio eletrônico, para regularizar a sua situação de indeferimento. Caso o candidato regularize sua situação, poderá ter a matrícula efetivada.\n8.3 O candidato convocado, conforme o item 8.2, receberá um e-mail do Setor de Seleção do Cefor informando-o da convocação. O candidato terá o prazo de 2 dias úteis, contado a partir da data do recebimento do e-mail, para regularizar sua situação. Caso não regularize dentro do prazo, o próximo suplente será convocado, seguindo a ordem de classificação.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "8.2 No interesse da Administração, o Setor de Seleção do Cefor poderá",
+    "item": "8.2 e 8.3"
+   }
+  },
+  {
+   "chave": "acesso-ao-curso",
+   "texto": "9.1 Será enviado e-mail pelo AVA do Ifes com os dados de acesso ao curso (login e senha) até 1 (um) dia antes do início do curso.\n9.2 O candidato que não acessar a sala virtual do curso no Ambiente Virtual de Aprendizagem (AVA) no prazo de 6 (seis) dias corridos a partir do início do curso será considerado desistente e terá sua matrícula cancelada, sendo convocado o próximo suplente.\n9.2.1 É necessário o acesso efetivo à sala virtual do curso, e não apenas ao Painel inicial do AVA Moodle.\n9.3 É de total responsabilidade do aluno acompanhar seu e-mail (informado no requerimento de matrícula) e verificar também sua caixa de Spam. Caso não identifique o e-mail com as informações de acesso, primeiro dia de aula e sobre o material introdutório do curso, ou ainda, tenha algum problema para acessar o ambiente virtual, o candidato deverá entrar, imediatamente, em contato com a coordenadoria do curso, por meio do endereço de e-mail: coordenacaofic.cefor@ifes.edu.br",
+   "origem": {
+    "pagina": 8,
+    "trecho": "9.1 Será enviado e-mail pelo AVA do Ifes com os dados de acesso ao curso",
+    "item": "9"
+   }
+  },
+  {
+   "chave": "certificado",
+   "texto": "10.1 Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes curriculares do curso, com nota final igual ou superior a 60 (sessenta) pontos na realização das atividades.\n10.2 O certificado do curso será enviado por e-mail no prazo de até 60 (sessenta) dias após a conclusão do curso, caso não identifique o recebimento após o prazo, deverá entrar em contato com a coordenadoria do curso no e-mail indicado no item 9.3.\n10.3 Em caso de reprovação não haverá oferta de dependência ou recuperação. O aluno será desligado (matrícula cancelada) da instituição e somente terá direito de retorno ao curso por meio de novo processo seletivo.",
+   "origem": {
+    "pagina": 8,
+    "trecho": "10.1 Somente terão direito ao certificado os alunos que forem aprovados",
+    "item": "10"
+   }
+  },
+  {
+   "chave": "disposicoes-finais",
+   "texto": "11.1 A inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o candidato do processo seletivo, declarando-se nulos todos os atos decorrentes de sua inscrição.\n11.2 Em casos de denúncia ou suspeita de fraude, em procedimento que assegure o contraditório e a ampla defesa, o candidato poderá ser convocado, a qualquer tempo, por comissões especiais do Instituto Federal do Espírito Santo (Ifes), para verificação das afirmações apresentadas.\n11.3 A constatação de qualquer tipo de fraude na realização do processo sujeita o candidato à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a realização da matrícula.\n11.4 A inscrição neste Processo Seletivo implica automaticamente o conhecimento e a aceitação das condições estabelecidas neste Edital, das quais o candidato não poderá alegar desconhecimento.\n11.5 Não haverá encargos financeiros para os alunos no que se refere a mensalidades.\n11.6 Os casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção em conjunto com a Coordenadoria Geral de Ensino – CGE do Cefor-Ifes e o Colegiado do Curso.\n11.7 Este Edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo Seletivo, revogadas as disposições em contrário.\n11.8 Antes de se inscrever no Edital Nº 58/2026 – Cursos de Formação Inicial e Continuada, o candidato deverá tomar conhecimento das normas e condições estabelecidas neste edital, incluindo seus anexos, partes integrantes das normas que regem o presente edital, das quais não poderá alegar desconhecimento em nenhuma hipótese.\n11.9 Este edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo Seletivo, revogadas as disposições em contrário.\n11.10 Este edital é regido conforme o cronograma, devendo o candidato atender aos prazos, sob pena de desclassificação.\n11.11 Informações a respeito das inscrições e seleção serão fornecidas exclusivamente por e- mail, no endereço: selecaoextensao.cefor@ifes.edu.br",
+   "origem": {
+    "pagina": 8,
+    "trecho": "11.1 A inexatidão ou irregularidade de informações",
+    "item": "11"
+   }
+  }
+ ],
+ "pendencias": [
+  {
+   "tipo": "ambiguidade",
+   "assunto": "outro",
+   "texto": "ARQUIVO-MODELO «Ingresso em curso por sorteio, sem reserva de vagas», derivado do Edital 58/2026 do Cefor/Ifes. As datas são de referência: as do edital de origem, deslocadas 52 semanas. Vagas, cursos, polos, funções, valores, contatos, normas citadas e o texto das seções são os do edital de origem. Reveja todos antes de submeter.",
+   "origem": {
+    "pagina": 1,
+    "trecho": "EDITAL UNIFICADO Nº 58/2026 – CURSOS DE FORMAÇÃO INICIAL E CONTINUADA",
+    "item": "título"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "classificacao",
+   "texto": "Itens 6.1 a 6.7: a seleção é por sorteio eletrônico, só se houver mais inscritos que vagas (6.1). Sorteia-se a ordem de classificação dos candidatos (6.3), com software que registra a semente para auditoria (6.2). Dois dias antes do sorteio publica-se a lista dos habilitados (inscrição com dados completos e documentação anexada conforme o 5.4), e cada habilitado recebe um número (6.4). O sorteio é feito por dois servidores, na sala de reuniões do Cefor, transmitido no YouTube e gravado, e a presença do candidato não é obrigatória (6.5 e 6.6). Configure o método do sorteio na Classificação.",
+   "refs": [
+    "curso-010",
+    "curso-011",
+    "curso-012"
+   ],
+   "origem": {
+    "pagina": 6,
+    "trecho": "Na hipótese de haver número de inscritos superior ao número de vagas, o preenchimento das vagas se dará mediante sorteio eletrônico.",
+    "item": "6.1 a 6.6"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "classificacao",
+   "texto": "Itens 6.3 e 6.7: depois do sorteio, analisa-se a documentação dos primeiros sorteados até o número de vagas do curso; se a documentação estiver incompleta, incorreta ou ilegível, a inscrição é indeferida e analisa-se o próximo da ordem do sorteio, até preencher as vagas do curso. A homologação da classificação só ocorre se a documentação atender ao item 5.4. Não há nota, nota de corte nem desempate: a ordem é a do sorteio. O candidato escolhe um só curso (4.2), de modo que cada código de vaga tem a sua lista. Configure na Classificação.",
+   "refs": [
+    "curso-010",
+    "curso-011",
+    "curso-012"
+   ],
+   "origem": {
+    "pagina": 6,
+    "trecho": "Após o sorteio, serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas ofertadas por este edital.",
+    "item": "6.3 e 6.7"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "convocacao",
+   "texto": "Itens 6.9 e 6.10: havendo desistentes antes ou depois do Resultado Final, chamam-se suplentes pela ordem do sorteio. Para cada código de vaga analisam-se os documentos de até 30 suplentes para chamada imediata. Itens 8.2 e 8.3: se as matrículas deferidas forem menos que as vagas, o Setor de Seleção pode convocar, na ordem do sorteio, os candidatos indeferidos para regularizar a situação, por e-mail, em 2 dias úteis contados do recebimento; senão, convoca-se o próximo suplente. Item 9.2: quem não acessar a sala virtual em 6 dias corridos do início do curso é desistente, e o próximo suplente é convocado. Configure a convocação.",
+   "refs": [
+    "curso-010",
+    "curso-011",
+    "curso-012"
+   ],
+   "origem": {
+    "pagina": 7,
+    "trecho": "Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata",
+    "item": "6.9, 6.10, 8.2, 8.3 e 9.2"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "recursos",
+   "texto": "Item 7: cabe recurso somente quanto ao resultado preliminar (7.1), pelo formulário online, no prazo do cronograma (7.2; ev-08). Indeferem-se recursos por via postal, fax, e-mail ou outros meios, sem fundamentação ou fora do prazo (7.4 e 7.5). O resultado dos recursos é publicado conforme o cronograma (7.6; ev-09). Configure os recursos.",
+   "refs": [
+    "ev-08",
+    "ev-09"
+   ],
+   "origem": {
+    "pagina": 7,
+    "trecho": "7.1 Caberá recurso somente quanto ao resultado preliminar.",
+    "item": "7"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "outro",
+   "texto": "Comissões e atos de pessoas: o sorteio é realizado por dois servidores (6.5); os casos omissos são avaliados pela Comissão de Seleção em conjunto com a Coordenadoria Geral de Ensino (CGE) do Cefor-Ifes e o Colegiado do Curso (11.6); denúncias ou suspeitas de fraude podem levar à convocação do candidato por comissões especiais do Ifes (11.2). Configure o que couber.",
+   "origem": {
+    "pagina": 9,
+    "trecho": "Os casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção em conjunto com a Coordenadoria Geral de Ensino",
+    "item": "6.5, 11.2 e 11.6"
+   }
+  },
+  {
+   "tipo": "nao_representavel",
+   "assunto": "perfis",
+   "texto": "Cada curso tem uma só linha de vagas (010: 200; 011: 200; 012: 120), mas o cronograma reparte o início em turmas: Orientação de Trabalhos Acadêmicos Finais, 1ª Turma 120 vagas (11/08/2026) e 2ª Turma 80 vagas (06/10/2026); Mediadores Pedagógicos, 1ª Turma 80 vagas (11/08/2026) e 2ª Turma 120 vagas (06/10/2026); Acessibilização, 120 vagas (06/10/2026). Os Perfis registram o total de cada curso; o edital não diz como as vagas por turma se ligam à ordem do sorteio. As turmas viraram Eventos de início.",
+   "refs": [
+    "curso-010",
+    "curso-011",
+    "curso-012",
+    "ev-11a",
+    "ev-11b",
+    "ev-11c",
+    "ev-11d",
+    "ev-11e"
+   ],
+   "origem": {
+    "pagina": 11,
+    "trecho": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas)",
+    "item": "Anexo I, linha 11"
+   }
+  },
+  {
+   "tipo": "divergencia_na_fonte",
+   "assunto": "documentos",
+   "texto": "O Requerimento de Matrícula (Anexo II, item 5.4 h) e o Termo de Consentimento para Tratamento de Dados Pessoais (Anexo III, item 5.17) são citados, mas o PDF traz só o Anexo I – Cronograma. Os formulários não foram extraídos; o cronograma (Anexo I) aparece nas páginas 10 e 11.",
+   "refs": [
+    "doc-requerimento-matricula"
+   ],
+   "origem": {
+    "pagina": 5,
+    "trecho": "h) Requerimento de Matrícula – Anexo II (devidamente preenchido)",
+    "item": "5.4 h) e 5.17"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "documentos",
+   "texto": "Diploma de graduação: o item 3 b exige graduação completa e o 5.4 e aceita declaração de conclusão ou de data de colação de grau (5.13). O 5.13 restringe a declaração de colação aos inscritos em Mediadores Pedagógicos (010), mas o 5.14 repete a regra sem restrição, e o 5.15 dá 30 dias após o início do curso para enviar a comprovação do término da graduação, por e-mail. Registrado como documento único para os três cursos.",
+   "refs": [
+    "doc-diploma"
+   ],
+   "origem": {
+    "pagina": 5,
+    "trecho": "5.13 O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração",
+    "item": "3 b, 5.4 e, 5.13 a 5.15"
+   }
+  },
+  {
+   "tipo": "nao_representavel",
+   "assunto": "documentos",
+   "texto": "Alistamento militar (5.4 g): o texto diz \"Para todos os candidatos\", mas as alternativas só se aplicam a candidatos do sexo masculino nas faixas de idade indicadas, ou a militares da ativa. O documento foi registrado com a condição nas palavras do edital; o validador o deixa fora da importação (condição não representável). Configure à mão.",
+   "refs": [
+    "doc-militar"
+   ],
+   "origem": {
+    "pagina": 5,
+    "trecho": "Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos",
+    "item": "5.4 g)"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "etapas",
+   "texto": "Análise documental dos sorteados: é a única avaliação, mas o edital não diz se é eliminatória ou classificatória nem lhe dá linha própria no cronograma (o resultado vem em 23/07/2026, linha 7). Não há recurso para inscrição indeferida por documentação (5.10 e 5.4 h), embora o 6.10 admita recurso do suplente indeferido e o 7.1 limite o recurso ao resultado preliminar. A Etapa não leva Evento.",
+   "refs": [
+    "et-analise-documental"
+   ],
+   "origem": {
+    "pagina": 7,
+    "trecho": "Caso o suplente tenha a documentação indeferida poderá entrar com recurso no prazo previsto no cronograma.",
+    "item": "6.3, 6.10 e 7.1"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "cronograma",
+   "texto": "A inscrição vai até 28/06/2026 e o item 5.2 diz \"até as 23h59 do horário de Brasília\"; a hora de início não é dita. Todas as demais linhas do Anexo I, exceto o sorteio (10h), vêm sem hora. O 6.4 manda publicar a lista de habilitados dois dias antes do sorteio (29/06 e 01/07: confere).",
+   "refs": [
+    "ev-02"
+   ],
+   "origem": {
+    "pagina": 4,
+    "trecho": "solicitadas no período previsto no Cronograma (Anexo I), até as 23h59 do horário de Brasília",
+    "item": "5.2 e Anexo I"
+   }
+  }
+ ],
+ "extensoes": {
+  "biblioteca_de_modelos": {
+   "modelo": "ingresso-por-sorteio-sem-reserva",
+   "nome": "Ingresso em curso por sorteio, sem reserva de vagas",
+   "versao": "1.0.0",
+   "familia": "E1",
+   "edital_de_referencia": "58/2026",
+   "extracao": "extracoes/edital-058-2026.json",
+   "sha256_da_extracao": "39d7ef6a88a48d04e900417c040d485c789121676f3df3d32c548e810dcdb506",
+   "semanas_de_deslocamento": 52,
+   "datas_corrigidas": [],
+   "eventos_retirados": [],
+   "etapas_ajustadas": [],
+   "titulos_de_capitulo_retirados": []
+  }
+ }
+}

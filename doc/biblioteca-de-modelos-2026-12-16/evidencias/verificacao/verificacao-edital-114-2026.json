@@ -1,0 +1,1003 @@
+{
+ "edital": "114/2026",
+ "arquivo_verificado": "edital-114-2026.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 10,
+   "arquivo": 10
+  },
+  "eventos": {
+   "edital": 18,
+   "arquivo": 18
+  },
+  "documentos": {
+   "edital": 17,
+   "arquivo": 17
+  },
+  "etapas": {
+   "edital": 3,
+   "arquivo": 3
+  },
+  "criterios": {
+   "edital": 16,
+   "arquivo": 16
+  },
+  "modalidades_por_perfil": {
+   "edital": 4,
+   "arquivo": 4
+  }
+ },
+ "conferencias": [
+  {
+   "item": "perfis[ads-ptp].codigo e disciplina",
+   "no_arquivo": "ADS - PTP / Produção de Texto e Pesquisa em Computação",
+   "no_edital": "ADS - PTP / Produção de Texto e Pesquisa em Computação",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-ptp].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-tcm].codigo e disciplina",
+   "no_arquivo": "ADS - TCM / Trabalhos Colaborativos e Mídias Digitais",
+   "no_edital": "ADS - TCM / Trabalhos Colaborativos e Mídias Digitais",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-tcm].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-iot].codigo e disciplina",
+   "no_arquivo": "ADS - IOT / Programação Aplicada - Iot",
+   "no_edital": "ADS - IOT / Programação Aplicada - Iot",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-iot].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-dfe].codigo e disciplina",
+   "no_arquivo": "ADS - DFE / Desenvolvimento Front End LI",
+   "no_edital": "ADS - DFE / Desenvolvimento Front End LI",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-dfe].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-sop].codigo e disciplina",
+   "no_arquivo": "ADS - SOP / Sistemas Operacionais",
+   "no_edital": "ADS - SOP / Sistemas Operacionais",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-sop].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-ext].codigo e disciplina",
+   "no_arquivo": "ADS - EXT / Projeto de Extensão I",
+   "no_edital": "ADS - EXT / Projeto de Extensão I",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-ext].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-esw].codigo e disciplina",
+   "no_arquivo": "ADS – ESW / Engenharia de Software",
+   "no_edital": "ADS – ESW / Engenharia de Software",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-esw].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-pdm].codigo e disciplina",
+   "no_arquivo": "ADS – PDM / Programação para Dispositivos Móveis",
+   "no_edital": "ADS – PDM / Programação para Dispositivos Móveis",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-pdm].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-dbe].codigo e disciplina",
+   "no_arquivo": "ADS – DBE / Desenvolvimento Back End",
+   "no_edital": "ADS – DBE / Desenvolvimento Back End",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-dbe].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-bd2].codigo e disciplina",
+   "no_arquivo": "ADS – BD2 / Banco de Dados LI",
+   "no_edital": "ADS – BD2 / Banco de Dados LI",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-bd2].vagas_imediatas",
+   "no_arquivo": "0",
+   "no_edital": "sem quantidade de vagas por código (cadastro de reserva, item 7.1)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis (contagem)",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].localidade",
+   "no_arquivo": "Campus de Alegre",
+   "no_edital": "Campus ofertante: Campus de Alegre",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].remuneracao",
+   "no_arquivo": "Bolsa CAPES R$ 1.850,00 mensais",
+   "no_edital": "R$ 1.850,00 (item 13.4)",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].carga_horaria",
+   "no_arquivo": "ausente",
+   "no_edital": "o edital não declara carga horária semanal",
+   "pagina": 0,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-ptp].requisitos[0]",
+   "no_arquivo": "Graduação em Letras OU Língua Portuguesa OU em Pedagogia; E Mestrado OU Doutorado",
+   "no_edital": "idem",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[ads-tcm..bd2].requisitos[0]",
+   "no_arquivo": "Bacharelado OU Tecnologia em: Informática OU Ciência da Computação OU Sistemas de Informação OU ADS OU Sistemas para Internet; E Mestrado OU Doutorado",
+   "no_edital": "idem",
+   "pagina": 34,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].requisitos[1] e [2] (5.1.1 b, c)",
+   "no_arquivo": "experiência mínima de 1 ano no magistério superior; disponibilidade para atividades síncronas e presenciais",
+   "no_edital": "idem",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].atribuicoes",
+   "no_arquivo": "15 atribuições do 5.2.1, uma linha quebrada em duas",
+   "no_edital": "15 marcadores do item 5.2.1",
+   "pagina": 8,
+   "veredito": "diverge",
+   "explicacao": "O marcador 'Cumprir e zelar pelo cumprimento dos prazos estabelecidos no cronograma de atividades do curso...' atravessa a quebra da página 8 para a 9 e virou dois itens de lista ('- ... cronograma de' e '- atividades do curso ao qual estiver vinculado;'), nos 10 Perfis."
+  },
+  {
+   "item": "modalidades AC",
+   "no_arquivo": "Ampla Concorrência",
+   "no_edital": "Ampla Concorrência",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades PcD",
+   "no_arquivo": "Pessoa com Deficiência",
+   "no_edital": "Pessoa com Deficiência",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades PPIQ",
+   "no_arquivo": "Pretos, Pardos, Indígenas e Quilombolas",
+   "no_edital": "Pretos, Pardos, Indígenas e Quilombolas",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades PTT",
+   "no_arquivo": "Pessoa Transgênero e Travesti",
+   "no_edital": "Pessoa Transgênero e Travesti",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PcD].percentual",
+   "no_arquivo": "5",
+   "no_edital": "reserva mínima de 5% (item 7.3 I)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PcD].fundamento e data",
+   "no_arquivo": "Decreto nº 9.508, de 24 de setembro de 2018; 2018-09-24",
+   "no_edital": "Decreto nº 9.508, de 24 de setembro de 2018",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PPIQ].percentual",
+   "no_arquivo": "30",
+   "no_edital": "reserva mínima de 30% (item 7.3 II)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PPIQ].fundamento",
+   "no_arquivo": "Lei nº 15.142, de 3 de junho de 2025, e Decreto nº 12.536, de 27 de junho de 2025",
+   "no_edital": "idem",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PPIQ].data_do_fundamento",
+   "no_arquivo": "2025-06-03 (data da Lei)",
+   "no_edital": "duas normas, 3/06/2025 e 27/06/2025",
+   "pagina": 12,
+   "veredito": "confere",
+   "explicacao": "Escolha da primeira data sinalizada em pendência; o edital escreve as duas datas."
+  },
+  {
+   "item": "modalidades[PTT].fundamento",
+   "no_arquivo": "Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES nº 83, de 4 de março de 2026",
+   "no_edital": "idem (item 7.3 III)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PTT].data_do_fundamento",
+   "no_arquivo": "2024-09-27",
+   "no_edital": "27 de setembro de 2024",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PTT].percentual",
+   "no_arquivo": "incerto (25% é do conjunto PPI+PcD+trans)",
+   "no_edital": "25% para o conjunto, sem subdivisão (7.3 III e §1º)",
+   "pagina": 12,
+   "veredito": "confere"
+  },
+  {
+   "item": "quadro_de_vagas",
+   "no_arquivo": "ausente; pendência nao_representavel",
+   "no_edital": "o edital não reparte vagas em quantidades; usa ordem de convocação (12.2)",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "1",
+   "no_edital": "apenas 1 inscrição por candidato (3.11)",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade",
+   "no_arquivo": "2 anos, homologacao_do_resultado_final, uma_unica_vez",
+   "no_edital": "2 anos da publicação da homologação do resultado final, prorrogável uma única vez por igual período (14.1)",
+   "pagina": 17,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01] datas",
+   "no_arquivo": "2026-12-16",
+   "no_edital": "16/12/2026",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02] datas",
+   "no_arquivo": "2026-12-16 a 2027-01-03",
+   "no_edital": "16/12/2026 a 03/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03] datas",
+   "no_arquivo": "2027-01-05",
+   "no_edital": "05/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04] datas",
+   "no_arquivo": "2027-01-19",
+   "no_edital": "19/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05] datas",
+   "no_arquivo": "2027-01-20",
+   "no_edital": "20/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06] datas",
+   "no_arquivo": "2027-01-22",
+   "no_edital": "22/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07] datas",
+   "no_arquivo": "2027-01-22",
+   "no_edital": "22/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-08] datas",
+   "no_arquivo": "2027-01-25",
+   "no_edital": "25/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-09] datas",
+   "no_arquivo": "2027-01-27 a 2027-01-28",
+   "no_edital": "27/01/2027 a 28/01/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-10] datas",
+   "no_arquivo": "2027-02-04",
+   "no_edital": "04/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11] datas",
+   "no_arquivo": "2027-02-05 a 2027-02-07",
+   "no_edital": "05/02/2027 a 07/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-12] datas",
+   "no_arquivo": "2027-02-12",
+   "no_edital": "12/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-13] datas",
+   "no_arquivo": "2027-02-12",
+   "no_edital": "12/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-14] datas",
+   "no_arquivo": "2027-02-15 a 2027-02-17",
+   "no_edital": "15/02/2027 a 17/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-15] datas",
+   "no_arquivo": "2027-02-19",
+   "no_edital": "19/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-16] datas",
+   "no_arquivo": "2027-02-20 a 2027-02-21",
+   "no_edital": "20/02/2027 a 21/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-17] datas",
+   "no_arquivo": "2027-02-25",
+   "no_edital": "25/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-18] datas",
+   "no_arquivo": "2027-02-25",
+   "no_edital": "25/02/2027",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[*].hora",
+   "no_arquivo": "ausente em todos",
+   "no_edital": "tabela sem horas; só 10.4 'após as 16 h' no resultado final (ev-18), registrado em pendência",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma (contagem)",
+   "no_arquivo": "18",
+   "no_edital": "18",
+   "pagina": 33,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas (contagem)",
+   "no_arquivo": "3",
+   "no_edital": "3 etapas (6.1.9)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[analise-documental]",
+   "no_arquivo": "decisoria, eliminatoria true, Deferido/Indeferido",
+   "no_edital": "Análise documental (Eliminatória)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-titulos].peso",
+   "no_arquivo": "4",
+   "no_edital": "peso 4 (quatro) (Classificatória)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-titulos].nota_maxima",
+   "no_arquivo": "100",
+   "no_edital": "TOTAL 100 pontos (Anexo IV)",
+   "pagina": 36,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-titulos].caracter",
+   "no_arquivo": "classificatoria true; eliminatoria ausente",
+   "no_edital": "Classificatória (6.1.9 b e 6.2.1)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-desempenho-didatico].peso",
+   "no_arquivo": "6",
+   "no_edital": "peso 6 (seis)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-desempenho-didatico].nota_minima",
+   "no_arquivo": "60",
+   "no_edital": "mínimo de 60 (sessenta) pontos (6.3.4)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-desempenho-didatico].nota_maxima",
+   "no_arquivo": "100",
+   "no_edital": "valor máximo de 100 pontos (6.3.3)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[prova-de-desempenho-didatico].caracter",
+   "no_arquivo": "eliminatoria true, classificatoria true",
+   "no_edital": "Classificatória e eliminatória (6.1.9 c)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 1 (doutorado)",
+   "no_arquivo": "25",
+   "no_edital": "Doutorado 25 pontos",
+   "pagina": 35,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 2 (mestrado)",
+   "no_arquivo": "15",
+   "no_edital": "Mestrado 15 pontos",
+   "pagina": 35,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 3 (lato-sensu)",
+   "no_arquivo": "10; 5 por certificado; certificado",
+   "no_edital": "2 certificados, 5 pontos por certificado, máx. 10",
+   "pagina": 35,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 4 (moodle)",
+   "no_arquivo": "20",
+   "no_edital": "Moodle 4 para Educadores 20 pontos",
+   "pagina": 35,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 5 (docencia-ead)",
+   "no_arquivo": "10; 1 por mês",
+   "no_edital": "1 ponto por mês ou fração superior a 15 dias, máx. 10",
+   "pagina": 35,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 6 (docencia-tads)",
+   "no_arquivo": "10; 1 por mês",
+   "no_edital": "1 ponto por mês ou fração superior a 15 dias, máx. 10",
+   "pagina": 35,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 7 (nde)",
+   "no_arquivo": "5",
+   "no_edital": "5 pontos",
+   "pagina": 36,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV critério 8 (colegiado)",
+   "no_arquivo": "5",
+   "no_edital": "5 pontos",
+   "pagina": 36,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV total",
+   "no_arquivo": "25+15+10+20+10+10+5+5 = 100",
+   "no_edital": "TOTAL 100 pontos",
+   "pagina": 36,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV nota ** (rodapé)",
+   "no_arquivo": "registrada na descrição do critério 5 e em pendência como não marcada em nenhum item",
+   "no_edital": "nota ** presente no rodapé, sem asterisco duplo em nenhuma linha",
+   "pagina": 36,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério I Ativar o modo de edição",
+   "no_arquivo": "5",
+   "no_edital": "5",
+   "pagina": 37,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério II Área de Texto e Mídia",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 37,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério III Tarefa com código HTML",
+   "no_arquivo": "15",
+   "no_edital": "15",
+   "pagina": 37,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério IV Rubrica",
+   "no_arquivo": "15",
+   "no_edital": "15",
+   "pagina": 37,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério V Configurar nota ou atividade",
+   "no_arquivo": "15",
+   "no_edital": "15",
+   "pagina": 37,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério VI Questionário",
+   "no_arquivo": "15",
+   "no_edital": "15",
+   "pagina": 38,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério VII Inserir arquivo",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 38,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V critério VIII Livro de Notas",
+   "no_arquivo": "15",
+   "no_edital": "15",
+   "pagina": 38,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V total",
+   "no_arquivo": "5+10+15+15+15+15+10+15 = 100",
+   "no_edital": "TOTAL 100",
+   "pagina": 38,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V faixas qualitativas",
+   "no_arquivo": "pendência nao_representavel com as faixas",
+   "no_edital": "0 / faixa baixa / faixa alta por critério",
+   "pagina": 37,
+   "veredito": "confere"
+  },
+  {
+   "item": "prova didática: quantos convocados",
+   "no_arquivo": "pendência: 4 mais bem classificados na Prova de Títulos do Grupo 1 por código; completa com Grupo 2 e 3 se menos de 4",
+   "no_edital": "6.1.5, 6.1.6, 6.1.7 e 6.3.1: até 4 por código de inscrição, Grupo 1 prioritário",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "desempate",
+   "no_arquivo": "pendência: idoso, maior experiência em docência EaD (meses), curso Moodle 4",
+   "no_edital": "6.2.5 e 10.2: a) mais idoso, b) maior experiência EaD (mês), c) curso Moodle 4",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendência da tabela 12.2: contagem",
+   "no_arquivo": "50 posições; AC 28, PPIQ 16 (PP 13, I 2, Q 1), PcD 5, PTT 1",
+   "no_edital": "50 posições: AC 28, PPIQ 16, PcD 5, PTT 1 (conferido linha a linha na imagem do PDF)",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos (contagem)",
+   "no_arquivo": "17",
+   "no_edital": "3.7 a-l (15 documentos, contando i e k em seus subitens) mais 2 de convocação",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-pontuacao].obrigatorio",
+   "no_arquivo": "false",
+   "no_edital": "quando o candidato considerar pertinente (3.7 d)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-declaracao-docencia-ifes].condicao",
+   "no_arquivo": "Para docentes concursados no Ifes",
+   "no_edital": "3.7 e",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-declaracao-chefia].condicao",
+   "no_arquivo": "Para servidores do Ifes",
+   "no_edital": "3.7 g",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-laudo-medico] e [doc-autodeclaracao-pcd]",
+   "no_arquivo": "modalidade PcD",
+   "no_edital": "3.7 k",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-autodeclaracao-trans]",
+   "no_arquivo": "modalidade PTT",
+   "no_edital": "3.7 l",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-certificado-moodle]",
+   "no_arquivo": "convocacao, obrigatorio, condicao do 11.1",
+   "no_edital": "11.1",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-termo-de-compromisso]",
+   "no_arquivo": "convocacao, obrigatorio",
+   "no_edital": "13.3",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: 167 objetos com página e trecho",
+   "no_arquivo": "todos os 167 trechos existem na página citada",
+   "no_edital": "verificação programática página a página sobre fonte.txt",
+   "pagina": 0,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: cobertura do corpo (itens 1 a 15)",
+   "no_arquivo": "todo item numerado presente, exceto 3.7 (vai para documentos)",
+   "no_edital": "corpo do edital p.1-17",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: cobertura de texto (amostra de 350 janelas de 8 palavras)",
+   "no_arquivo": "presentes, salvo títulos de capítulo e cabeçalho",
+   "no_edital": "idem",
+   "pagina": 1,
+   "veredito": "confere"
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "perfis[*].atribuicoes (os 10 Perfis)",
+   "no_arquivo": "'- Cumprir e zelar pelo cumprimento dos prazos estabelecidos no cronograma de\\n- atividades do curso ao qual estiver vinculado;'",
+   "no_edital": "Um único marcador: 'Cumprir e zelar pelo cumprimento dos prazos estabelecidos no cronograma de atividades do curso ao qual estiver vinculado;' (quebra de página 8/9)",
+   "pagina": 8,
+   "correcao_sugerida": "Juntar as duas linhas num item só; a lista fica com 15 itens, e não 16."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "pendencias[quadro, 12.2]",
+   "no_arquivo": "'50 posições, valendo para cada código de inscrição'; a tabela usa siglas PPIQ-PP, PPIQ-I, PPIQ-Q, 'PcD' em todas as posições",
+   "no_edital": "A tabela do 12.2 não diz 'para cada código de inscrição' (é inferência); a grafia do edital é 'PCD' nas posições 2, 12, 32 e 42 e 'PcD' na 22ª, e 'PPIQ (Pretos/Pardos)', 'PPIQ (Indígenas)', 'PPIQ (Quilombolas)'",
+   "pagina": 15,
+   "correcao_sugerida": "Retirar 'valendo para cada código de inscrição' ou marcá-lo como interpretação; as contagens estão certas."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [
+  "Nenhuma omissão relevante. Observações menores: a duração máxima da Prova de Desempenho Didático (20 minutos, 6.3.6 f) e a tolerância de 5 minutos estão só no texto da seção, sem pendência; o Anexo II e os Anexos VI a XII (formulários) foram tratados como documentos e declarados fora das seções, como diz a pendência."
+ ],
+ "tabela_de_convocacao_do_edital": [
+  {
+   "posicao": "1ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "2ª",
+   "lista": "PCD"
+  },
+  {
+   "posicao": "3ª",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "4ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "5ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "6ª",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "7ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "8ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "9ª",
+   "lista": "PPIQ (Indígenas)"
+  },
+  {
+   "posicao": "10ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "11ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "12ª",
+   "lista": "PCD"
+  },
+  {
+   "posicao": "13ª",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "14ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "15ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "16ª",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "17ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "18ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "19ª",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "20ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "21ª",
+   "lista": "AC"
+  },
+  {
+   "posicao": "22º",
+   "lista": "PcD"
+  },
+  {
+   "posicao": "23º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "24º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "25º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "26º",
+   "lista": "PPIQ (Quilombolas)"
+  },
+  {
+   "posicao": "27º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "28º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "29º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "30º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "31º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "32º",
+   "lista": "PCD"
+  },
+  {
+   "posicao": "33º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "34º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "35º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "36º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "37º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "38º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "39º",
+   "lista": "PPIQ (Indígenas)"
+  },
+  {
+   "posicao": "40º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "41º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "42º",
+   "lista": "PCD"
+  },
+  {
+   "posicao": "43º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "44º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "45º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "46º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "47º",
+   "lista": "AC"
+  },
+  {
+   "posicao": "48º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "49º",
+   "lista": "PPIQ (Pretos/Pardos)"
+  },
+  {
+   "posicao": "50º",
+   "lista": "PTT"
+  }
+ ],
+ "parecer": "fiel",
+ "resumo": "Os 10 Perfis, os 18 eventos do cronograma, as 3 Etapas, os dois baremas (100 pontos cada), os pesos 4 e 6, a nota mínima 60, os percentuais e fundamentos de 7.3 e os 17 documentos conferem com o edital. A tabela de convocação do item 12.2 tem de fato 50 posições (AC 28, PPIQ 16, PcD 5, PTT 1) e a pendência a descreve corretamente. As 167 origens citam a página certa e o trecho existe nela. Há só duas imprecisões menores: uma lista de atribuições partida na quebra de página, em todos os Perfis, e a expressão 'para cada código de inscrição' na pendência da tabela, que é inferência."
+}
