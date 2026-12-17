@@ -158,7 +158,7 @@ def presidencia_e_membro(request):
     "L-11",
     tela="lista",
     papel="quem elabora, sem Edital a elaborar",
-    prova="Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora.",
+    prova="Esta faixa não tem ato de Edital ou de Retificação, recurso ou avaliação para você",
 )
 def sem_faixa_e_sem_criar(request):
     processo("Seleção de bolsistas", editais=[("2", 2026, "PUBLICADO")])

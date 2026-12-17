@@ -4,6 +4,8 @@ A tela é lida como a pessoa a lê: impedimento antes das consequências, sem "C
 quem a tela de destino aceita; advertências à parte; e nenhuma pessoa nomeada.
 """
 
+import re
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -134,6 +136,8 @@ def test_sem_impedimento_as_advertencias_vem_a_parte_e_o_confirmar_aparece(
     assert "Abrir a Retificação" in continuam
     assert "Antes de encerrar" not in corpo
     assert CONFIRMAR in corpo
+    # Com o bloco acima, a consequência que aponta para ele (auditoria de 17/12/2026, C14).
+    assert "O que aparece acima como continuando segue possível" in corpo
 
 
 def test_as_consequencias_nao_afirmam_conclusao(api_client, manager_headers, process_payload):
@@ -145,7 +149,10 @@ def test_as_consequencias_nao_afirmam_conclusao(api_client, manager_headers, pro
     assert "conclusão regular" not in corpo
     assert "concluída" not in corpo
     assert "deixa de receber inscrição e Retificação" in corpo
-    assert "consta do Relatório do Edital" in corpo
+    # **Sem nada acima, a frase não aponta para nada** (auditoria de 17/12/2026, C14): ela dizia "o
+    # que aparece acima como continuando" numa tela em que nada aparecia acima.
+    assert "Continuam depois do encerramento" not in corpo
+    assert "O que aparece acima" not in corpo
 
 
 def test_sem_nada_a_dizer_a_frase_e_a_do_gps(api_client, manager_headers, process_payload):
@@ -158,6 +165,37 @@ def test_sem_nada_a_dizer_a_frase_e_a_do_gps(api_client, manager_headers, proces
 
     assert "Nenhuma pendência registrada no GPS impede o encerramento." in corpo
     assert "Continuam depois do encerramento" not in corpo
+    assert CONFIRMAR in corpo
+
+
+def test_o_que_o_centro_mostra_em_aberto_a_tela_de_encerrar_repete(peca):
+    """Auditoria de 17/12/2026, C14: "Nenhuma pendência" ao lado de "2 ações são suas" no Centro.
+
+    O recurso julgado deixa o Edital sem impedimento e com o que fazer depois dele. A confirmação
+    lista o que o Centro mostra — a mesma derivação, e por isso os mesmos títulos —, diz que nada
+    disso impede, e não diz mais "Nenhuma pendência registrada".
+    """
+    julgar(
+        actor=julgador(),
+        recurso_id=peca["recurso"].id,
+        especie=DecisaoRecurso.Especie.INDEFERIDO,
+        motivacao="Sem razão.",
+        idempotency_key="indeferir-u1-161c",
+    )
+    edital = peca["cenario"]["edital"]
+    cliente = sessao("gabi.gestora", ["gestor"])
+
+    corpo = tela(cliente, edital)
+    centro = cliente.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
+
+    aberto = bloco(corpo, "Em aberto no Centro deste Edital")
+    assert "<strong>Atenção:</strong> <strong>Em aberto no Centro deste Edital:" in corpo
+    assert "Nenhuma delas impede o encerramento" in aberto
+    titulos = re.findall(r"<li>(?:<a href=\"[^\"]*\">)?([^<—]+?)(?:</a>)? —", aberto)
+    assert titulos, "o cenário precisa de ao menos uma providência no Centro"
+    for titulo in titulos:
+        assert titulo in centro, titulo
+    assert "Nenhuma pendência registrada no GPS" not in corpo
     assert CONFIRMAR in corpo
 
 

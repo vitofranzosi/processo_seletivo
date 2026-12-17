@@ -201,6 +201,18 @@ class Atividades:
     def quantas_esperas(self):
         return len(self.em_espera)
 
+    # **O impedido não é espera** (auditoria de 17/12/2026, achado 3 da frente C). As duas saem da
+    # mesma derivação e ficam juntas em `em_espera`; a página as separa, porque "ninguém precisa
+    # agir até a data" é falso para o impedido — alguém precisa resolver o que o impede, e a linha
+    # leva à saída.
+    @property
+    def impedidas(self):
+        return [grupo for grupo in self.em_espera if grupo.situacao == a.IMPEDIDO]
+
+    @property
+    def aguardando(self):
+        return [grupo for grupo in self.em_espera if grupo.situacao != a.IMPEDIDO]
+
     @property
     def base_unica(self):
         """A base de todas as linhas, quando é uma só; vazia quando a página mistura bases.

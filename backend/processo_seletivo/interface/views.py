@@ -4857,10 +4857,20 @@ def _situacoes_do_desfecho(contexto, edital, ator, ato):
     POST aceito redireciona — a conferência que vale é a do comando, sob as travas.
     """
     if contexto.get("impedimento"):
-        contexto["desfecho"] = encerramento.Confirmacao()
-        return
-    confirmacao = encerramento.da_confirmacao(edital, ator, acao=ato.chave, agora=timezone.now())
+        confirmacao = encerramento.Confirmacao()
+    else:
+        confirmacao = encerramento.da_confirmacao(
+            edital, ator, acao=ato.chave, agora=timezone.now()
+        )
     contexto["desfecho"] = confirmacao
+    # "O que aparece acima como continuando" só quando há o bloco acima (auditoria de 17/12/2026).
+    contexto["consequencias"] = [
+        consequencia
+        for consequencia in ato.consequencias
+        if consequencia != atos.O_QUE_CONTINUA or confirmacao.advertencias
+    ]
+    if contexto.get("impedimento"):
+        return
     if confirmacao.impedimentos:
         contexto["recusa_certa"] = True
 
@@ -13226,6 +13236,9 @@ def recurso_recebido(request, recurso_id):
                 "impedimento": RAZOES.get(razao, ""),
                 "pode_decidir": razao is None,
                 "assinatura": recursos_selectors.assinatura_do_estado_da_peca(peca),
+                "retorno": _retorno_do_julgamento(
+                    request, ator, peca, next(iter(peca.decisoes.all()), None)
+                ),
                 **_alvo_da_correcao(peca),
                 **_para_conferir_o_objeto(ator, peca, base=base),
                 **_instrucao_da_peca(request, ator, peca, base=base),
@@ -13677,7 +13690,58 @@ def admitir_recurso(request, recurso_id):
         if recusa.status == 403 and recusa.code == "forbidden":
             raise
         return _recurso_com_recusa(request, ator, peca, recusa)
-    return redirect(reverse("interface:recurso", args=[peca.id]))
+    # **O retorno diz o que foi gravado e quem age em seguida** (auditoria de 17/12/2026, C08). A
+    # tela recarregava com "Julgado", sem mensagem e sem dizer a quem a decisão passava o Edital.
+    return redirect(f"{reverse('interface:recurso', args=[peca.id])}?julgado=1")
+
+
+#: O que cada espécie grava, dito no retorno do julgamento. É o que `recursos.application.julgar`
+#: faz na mesma transação — e só isso: quem cumpre o que a decisão determina diz a derivação do
+#: Centro, no bloco "Em seguida".
+EFEITO_DA_DECISAO = {
+    "INDEFERIDO": "O resultado contestado continua como estava.",
+    "CORRECAO_FIXADA": (
+        "O resultado corrigido substituiu o contestado, que continua registrado no histórico."
+    ),
+    "REAVALIACAO_DETERMINADA": (
+        "Nenhum resultado mudou ainda: a decisão determina que a Etapa seja reavaliada."
+    ),
+    "PROVIDENCIA_A_JUSANTE": (
+        "A decisão nomeia a providência, e não a executa: ela se cumpre pelo ato que alcança."
+    ),
+}
+
+
+def _retorno_do_julgamento(request, ator, peca, decisao):
+    """O bloco que segue o julgamento: o gravado, o que vem depois e a volta (padrão da `139`).
+
+    **O que vem depois é o do Centro**, e não uma frase por espécie: as providências do Edital nas
+    naturezas que uma decisão de recurso move — o próprio recurso, a reavaliação, a publicação do
+    resultado —, pela mesma derivação (`em_aberto`). A espécie diz o que o ato gravou; quem age em
+    seguida depende do resto do Edital, que só a derivação conhece.
+
+    Só no retorno do ato (`?julgado=1`), e não em toda abertura da peça: a tela tem orçamento de
+    consultas preso por teste, e a derivação do Edital não cabe nele.
+    """
+    from processo_seletivo.interface import em_aberto
+
+    if decisao is None or not request.GET.get("julgado"):
+        return None
+    edital = peca.inscricao.edital
+    return {
+        "efeito": EFEITO_DA_DECISAO.get(decisao.especie, ""),
+        "em_seguida": em_aberto.do_edital(
+            edital,
+            ator,
+            naturezas=(
+                andamento.RECURSO,
+                andamento.REAVALIAR,
+                andamento.RESULTADO,
+                andamento.PUBLICAR_ETAPA,
+            ),
+        ),
+        "centro": reverse("interface:detalhe", args=[edital.id]),
+    }
 
 
 def _recurso_com_recusa(request, ator, peca, recusa):
@@ -13796,7 +13860,58 @@ def julgar_recurso(request, recurso_id):
             # o código e o `409` continuam os do domínio, que outros comandos compartilham.
             recusa = DomainError(recusa.code, JULGAMENTO_JA_REGISTRADO, recusa.status)
         return _recurso_com_recusa(request, ator, peca, recusa)
-    return redirect(reverse("interface:recurso", args=[peca.id]))
+    # **O retorno diz o que foi gravado e quem age em seguida** (auditoria de 17/12/2026, C08). A
+    # tela recarregava com "Julgado", sem mensagem e sem dizer a quem a decisão passava o Edital.
+    return redirect(f"{reverse('interface:recurso', args=[peca.id])}?julgado=1")
+
+
+#: O que cada espécie grava, dito no retorno do julgamento. É o que `recursos.application.julgar`
+#: faz na mesma transação — e só isso: quem cumpre o que a decisão determina diz a derivação do
+#: Centro, no bloco "Em seguida".
+EFEITO_DA_DECISAO = {
+    "INDEFERIDO": "O resultado contestado continua como estava.",
+    "CORRECAO_FIXADA": (
+        "O resultado corrigido substituiu o contestado, que continua registrado no histórico."
+    ),
+    "REAVALIACAO_DETERMINADA": (
+        "Nenhum resultado mudou ainda: a decisão determina que a Etapa seja reavaliada."
+    ),
+    "PROVIDENCIA_A_JUSANTE": (
+        "A decisão nomeia a providência, e não a executa: ela se cumpre pelo ato que alcança."
+    ),
+}
+
+
+def _retorno_do_julgamento(request, ator, peca, decisao):
+    """O bloco que segue o julgamento: o gravado, o que vem depois e a volta (padrão da `139`).
+
+    **O que vem depois é o do Centro**, e não uma frase por espécie: as providências do Edital nas
+    naturezas que uma decisão de recurso move — o próprio recurso, a reavaliação, a publicação do
+    resultado —, pela mesma derivação (`em_aberto`). A espécie diz o que o ato gravou; quem age em
+    seguida depende do resto do Edital, que só a derivação conhece.
+
+    Só no retorno do ato (`?julgado=1`), e não em toda abertura da peça: a tela tem orçamento de
+    consultas preso por teste, e a derivação do Edital não cabe nele.
+    """
+    from processo_seletivo.interface import em_aberto
+
+    if decisao is None or not request.GET.get("julgado"):
+        return None
+    edital = peca.inscricao.edital
+    return {
+        "efeito": EFEITO_DA_DECISAO.get(decisao.especie, ""),
+        "em_seguida": em_aberto.do_edital(
+            edital,
+            ator,
+            naturezas=(
+                andamento.RECURSO,
+                andamento.REAVALIAR,
+                andamento.RESULTADO,
+                andamento.PUBLICAR_ETAPA,
+            ),
+        ),
+        "centro": reverse("interface:detalhe", args=[edital.id]),
+    }
 
 
 # ---------------------------------------------------------------------------

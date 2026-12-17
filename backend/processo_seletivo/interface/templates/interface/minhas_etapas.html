@@ -55,15 +55,28 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
   </details>
 </section>
 
-{% if atividades.em_espera %}
+{% if atividades.impedidas %}
+{% comment %} **O impedido fora das esperas, e aberto** (auditoria de 17/12/2026, achado 3 da frente C).
+   Estava dentro de "Em espera", sob "Ninguém precisa agir até a data" — falso para ele: alguém precisa
+   resolver o que o impede, e não há data que resolva. A linha diz quem resolve e leva à saída. {% endcomment %}
+<section aria-labelledby="impedidas-titulo" class="secao-de-atividades">
+  <h2 id="impedidas-titulo">Impedidas <span class="contagem-da-secao">· {{ atividades.impedidas|length }}</span></h2>
+  <p class="explicacao-da-espera">O ato não pode ser feito até que alguém resolva o que o impede; cada uma diz quem resolve.</p>
+  <ul class="providencias em-espera">
+    {% for grupo in atividades.impedidas %}{% include "interface/_atividade.html" with espera=True %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if atividades.aguardando %}
 {% comment %} Recolhida: a espera explica por que algo não está em "Para fazer", mas não é ação, e
    aberta pesaria como trabalho (UX-712). A data é dita pela razão da derivação, com a origem, e nunca
    como prazo da pessoa (D-007). {% endcomment %}
 <details class="em-espera-da-pagina">
-  <summary>Em espera nos seus Editais · {{ atividades.quantas_esperas }}</summary>
+  <summary>Em espera nos seus Editais · {{ atividades.aguardando|length }}</summary>
   <p class="explicacao-da-espera">Ninguém precisa agir até a data; cada uma diz de onde ela vem.</p>
   <ul class="providencias em-espera">
-    {% for grupo in atividades.em_espera %}{% include "interface/_atividade.html" with espera=True %}{% endfor %}
+    {% for grupo in atividades.aguardando %}{% include "interface/_atividade.html" with espera=True %}{% endfor %}
   </ul>
 </details>
 {% endif %}

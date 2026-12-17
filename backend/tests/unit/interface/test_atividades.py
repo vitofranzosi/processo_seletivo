@@ -245,3 +245,19 @@ def test_o_edital_mais_antigo_vem_primeiro_em_ordem_natural():
     nove, dez, sim5, sim12 = edital("9"), edital("10"), edital("SIM05"), edital("SIM12")
     linhas = [linha(prov(f"Ato {e.number}"), e) for e in (sim12, dez, sim5, nove)]
     assert [li.edital.number for li in at.ordenar(linhas)] == ["9", "10", "SIM05", "SIM12"]
+
+
+# --- o impedido fora das esperas (auditoria de 17/12/2026) --------------------------------------
+
+
+def test_o_impedido_sai_das_esperas_e_a_espera_fica_so_com_o_que_aguarda():
+    """ "Ninguém precisa agir até a data" é falso para o impedido: a página o separa."""
+    um = edital(1)
+    aguarda = prov("Publicar o resultado definitivo", situacao=a.AGUARDA, sua=False)
+    impedido = prov("Congelar a relação", situacao=a.IMPEDIDO, sua=False, quem_resolve=a.RETIFICA)
+    atividades = at.Atividades(
+        em_espera=[at.Grupo([linha(aguarda, um)]), at.Grupo([linha(impedido, um, indice=1)])]
+    )
+
+    assert [g.ato for g in atividades.impedidas] == ["Congelar a relação"]
+    assert [g.ato for g in atividades.aguardando] == ["Publicar o resultado definitivo"]

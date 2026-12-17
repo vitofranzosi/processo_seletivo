@@ -493,3 +493,72 @@ def test_a_espera_da_convocacao_nao_tem_base_e_o_prazo_e_do_candidato(
     espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
     assert "base-da-atividade" not in espera
     assert "o prazo do candidato" in espera
+
+
+def test_o_impedido_fica_fora_da_espera_com_quem_resolve_e_a_saida(client, base, monkeypatch):
+    """Auditoria de 17/12/2026, achado 3 da frente C: o impedido ficava entre as esperas, sob
+    "Ninguém precisa agir até a data", e sem link. Agora tem seção própria, aberta, com quem resolve
+    e a saída — a Retificação, quando a derivação a oferece; o Edital, quando não.
+
+    O impedimento é acrescentado à derivação real: nenhum cenário de treinamento o produz na
+    presidência, e o que se prova aqui é a página, e não a regra que o emite.
+    """
+    from dataclasses import replace
+
+    from tests.fixtures.sorteio import certame_de_sorteio
+
+    certame_de_sorteio(*base, periodo_aberto=True)
+    original = a.do_edital
+
+    def com_impedimentos(edital, ator, **kwargs):
+        andamento = original(edital, ator, **kwargs)
+        if andamento is not None and andamento.providencias:
+            modelo = andamento.providencias[0]
+            andamento.providencias.append(
+                replace(
+                    modelo,
+                    chave=("impedido", "retifica"),
+                    ato="Ato impedido com saída",
+                    situacao=a.IMPEDIDO,
+                    sua=False,
+                    url="",
+                    razao="o método do sorteio não foi declarado",
+                    quem_resolve=a.RETIFICA,
+                    url_da_saida="/gestao/retificar-de-teste",
+                )
+            )
+            andamento.providencias.append(
+                replace(
+                    modelo,
+                    chave=("impedido", "sem-saida"),
+                    ato="Ato impedido sem saída",
+                    situacao=a.IMPEDIDO,
+                    sua=False,
+                    url="",
+                    razao="falta a regra de desempate",
+                    quem_resolve=a.RETIFICA,
+                    url_da_saida="",
+                )
+            )
+        return andamento
+
+    monkeypatch.setattr(a, "do_edital", com_impedimentos)
+    identificar(client, "maria", [])
+    atividades, html = abrir(client)
+
+    assert [g.ato for g in atividades.impedidas] == [
+        "Ato impedido com saída",
+        "Ato impedido sem saída",
+    ]
+    assert atividades.aguardando, "a espera do período continua na espera"
+    impedidas = html.split('id="impedidas-titulo"', 1)[1].split("</section>", 1)[0]
+    assert "Impedidas <span" in html
+    assert "Quem resolve: quem elabora retificações." in impedidas
+    assert '<a href="/gestao/retificar-de-teste">Retificar</a>' in impedidas
+    edital = atividades.impedidas[1].primeira.edital
+    assert (
+        f'href="{reverse("interface:detalhe", args=[edital.id])}">Abrir o Edital</a>' in impedidas
+    )
+    espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
+    assert "Ato impedido" not in espera
+    assert "Ninguém precisa agir até a data" in espera

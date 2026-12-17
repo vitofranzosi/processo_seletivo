@@ -64,6 +64,16 @@ COBERTURA = (
     "Esta faixa reúne atos de Edital e de Retificação, recursos e avaliações. " + FORA_DA_FAIXA
 )
 
+#: A frase da faixa vazia. **O alcance primeiro, e a negação só dele** (auditoria de 17/12/2026,
+#: B11): "Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora" era lida
+#: como "nada", e foi dita a quem tinha 32 atividades em "Minhas atividades". A faixa não sabe o que
+#: a outra página tem — contar seria derivar o andamento de todos os Editais a cada abertura da
+#: lista —, e por isso não afirma nada sobre ela: diz que olhou pouco, e onde está o resto.
+VAZIA = (
+    "Esta faixa não tem ato de Edital ou de Retificação, recurso ou avaliação para você agora — o "
+    "que não quer dizer que nada aguarde você."
+)
+
 
 @dataclass(frozen=True)
 class ObjetoDeTrabalho:
@@ -282,4 +292,5 @@ class Faixa:
         return bool(self.objetos)
 
     cobertura = COBERTURA
+    vazia = VAZIA
     fora_da_faixa = FORA_DA_FAIXA

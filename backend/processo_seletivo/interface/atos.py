@@ -44,6 +44,12 @@ class Ato:
     campos: list[str] = field(default_factory=list)
 
 
+# **Só quando há algo acima** (auditoria de 17/12/2026, C14): sem o bloco "Continuam depois do
+# encerramento", a frase apontava para nada. A confirmação a tira quando o bloco não existe.
+O_QUE_CONTINUA = (
+    "O que aparece acima como continuando segue possível, e consta do Relatório do Edital."
+)
+
 # Situações a partir das quais cancelar é admitido; o domínio confirma.
 CANCELAVEL = frozenset({"EM_ELABORACAO", "EM_REVISAO", "HOMOLOGADO", "PUBLICADO"})
 
@@ -129,7 +135,7 @@ ATOS = {
         # nenhuma; desde a `113` ele confere o que impede, e o que continua aparece acima delas.
         consequencias=[
             "O Edital passa a Encerrado e deixa de receber inscrição e Retificação.",
-            "O que aparece acima como continuando segue possível, e consta do Relatório do Edital.",
+            O_QUE_CONTINUA,
             "Publicações, documentos e histórico permanecem disponíveis na consulta pública.",
         ],
     ),

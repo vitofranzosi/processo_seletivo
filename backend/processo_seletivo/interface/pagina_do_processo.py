@@ -109,6 +109,8 @@ class Pagina:
     #: Os atos que se desfazem — hoje só Ativar —, na ordem do catálogo; cada um com a ajuda dele.
     comuns: list
     terminais: list
+    #: Todos os Editais em situação final, o Processo ativo, e a pessoa pode encerrá-lo.
+    encerravel: bool = False
 
     @property
     def algum_impedido(self):
@@ -210,6 +212,11 @@ def compor(*, processo, ator, editais, pulso, sinais, atos, pendentes, elaborave
     abertas = [linha for linha in linhas if linha.inscricoes_abertas]
     marcos = marcos_consolidados(pulso) if pulso else []
     impedidos = bool(pendentes)
+    terminais = [
+        AtoDaAdministracao(ato, impedido=ato.depende_dos_editais and impedidos)
+        for ato in atos
+        if ato.irreversivel
+    ]
     return Pagina(
         onde=onde_estamos(processo, contagem, abertas=len(abertas), com_sinal=len(com_sinal)),
         situacoes=situacoes_por_extenso(contagem),
@@ -224,9 +231,13 @@ def compor(*, processo, ator, editais, pulso, sinais, atos, pendentes, elaborave
         # Pela marca do próprio ato, e não "o primeiro que não é irreversível": um ato comum novo
         # não herda a ajuda da ativação, nem some da página (revisão do PR #466).
         comuns=[ato for ato in atos if not ato.irreversivel],
-        terminais=[
-            AtoDaAdministracao(ato, impedido=ato.depende_dos_editais and impedidos)
-            for ato in atos
-            if ato.irreversivel
-        ],
+        terminais=terminais,
+        # **O fim do ciclo dito como próximo passo** (auditoria de 17/12/2026, C14). Com o único
+        # Edital encerrado, a página dizia ao Gestor "Nenhuma ação sua no nível do Processo", e o
+        # encerramento ficava recolhido no fim, entre os atos irreversíveis. A condição é a que o
+        # comando confere (`ensure_processo_can_be_closed`): Processo ativo, nenhum Edital pendente
+        # — e ao menos um Edital, para que "todos" não seja dito de nenhum.
+        encerravel=bool(editais)
+        and not impedidos
+        and any(item.ato.chave == "encerrar" and not item.impedido for item in terminais),
     )

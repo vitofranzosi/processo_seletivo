@@ -87,8 +87,9 @@ def test_a_faixa_em_escala_continua_vazia_para_quem_nao_tem_acao(settings):
     resposta = cliente.get(reverse("interface:lista"))
 
     assert not resposta.context["faixa"]
-    assert "Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora." in (
-        resposta.content.decode()
+    assert (
+        "Esta faixa não tem ato de Edital ou de Retificação, recurso ou avaliação para você agora"
+        in (resposta.content.decode())
     )
 
 

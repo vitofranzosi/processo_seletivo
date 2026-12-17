@@ -277,3 +277,28 @@ def test_ato_registrado_continua_no_topo(client, seletor_ligado, edital):
         reverse("interface:processo-detalhe", args=[edital.processo.id]) + "?ato=ativar"
     ).content.decode()
     assert '<p class="sucesso" role="status">Ato registrado.</p>' in topo(corpo)
+
+
+# ---- o fim do ciclo (auditoria de 17/12/2026, C14) ---------------------------------------------
+
+
+def test_com_todos_os_editais_finais_o_gestor_le_que_o_processo_pode_ser_encerrado(
+    client, seletor_ligado, edital_a
+):
+    """Com o único Edital final, a página dizia "Nenhuma ação sua no nível do Processo"."""
+    processo = edital_a.processo
+    cartao = regiao(abrir(client, processo), "acoes-processo")
+    assert "o Processo pode ser encerrado" not in cartao, "com Edital publicado, ainda não"
+
+    cancelar(edital_a)
+    processo.refresh_from_db()
+    assert processo.status == "ATIVO"
+
+    cartao = regiao(abrir(client, processo), "acoes-processo")
+    assert "Todos os Editais deste Processo estão encerrados ou cancelados" in texto(cartao)
+    assert reverse("interface:processo-ato", args=[processo.id, "encerrar"]) in cartao
+    assert "Nenhuma ação sua no nível do Processo" not in cartao
+
+    # A quem não pode encerrar, nada muda: a frase é do ato, e não do estado.
+    cartao = regiao(abrir(client, processo, "bruno.homologador", ["homologador"]), "acoes-processo")
+    assert "o Processo pode ser encerrado" not in cartao

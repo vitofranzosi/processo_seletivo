@@ -399,9 +399,11 @@ def test_a_frase_vazia_nomeia_as_mesmas_familias_da_mesma_fonte():
     html = corpo(sessao("ana", ["elaborador"]))
 
     vazia = html.split('class="sem-acoes">')[1].split("</p>")[0]
-    assert vazia.startswith(
-        "Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora."
-    )
+    assert vazia.startswith(trabalho.VAZIA)
+    # **A frase não nega o que "Minhas atividades" mostra** (auditoria de 17/12/2026, B11): ela diz
+    # o alcance da faixa, e não que nada aguarda a pessoa.
+    assert "aguarda você agora" not in vazia
+    assert "o que não quer dizer que nada aguarde você" in vazia
     assert trabalho.FORA_DA_FAIXA in vazia
     assert trabalho.FORA_DA_FAIXA in trabalho.COBERTURA
     assert 'class="para-minhas-atividades" href="/gestao/minhas-etapas"' in vazia

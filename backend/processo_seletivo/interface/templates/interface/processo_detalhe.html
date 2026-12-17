@@ -70,12 +70,19 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
     {% elif aguardando_elaboracao %}
     <p class="proximo-passo"><strong>Aguardando quem elabora</strong> para compor o Edital <a href="{% url 'interface:detalhe' aguardando_elaboracao.id %}">{{ aguardando_elaboracao.number }}/{{ aguardando_elaboracao.year }}</a>.</p>
     {% endif %}
+    {% comment %} Todos os Editais em situação final: o próximo passo de quem pode encerrar é o
+       Processo (auditoria de 17/12/2026, C14). A tela do ato diz, antes de confirmar, o que ainda
+       corre nos Editais (130); aqui só se diz que o ato cabe. {% endcomment %}
+    {% if p.encerravel %}
+    <p class="proximo-passo"><strong>Todos os Editais deste Processo estão encerrados ou cancelados: o Processo pode ser encerrado.</strong>
+      <a class="botao" href="{% url 'interface:processo-ato' processo.id 'encerrar' %}">Encerrar o Processo</a></p>
+    {% endif %}
     {% if p.faixa %}
     <ul class="itens-de-trabalho">
       {% for objeto in p.faixa.mostrados %}{% include "interface/_item_de_trabalho.html" with prefixo="processo-mostrado" %}{% endfor %}
     </ul>
     {% if p.faixa.demais %}<details class="demais-acoes"><summary>Mostrar as outras {{ p.faixa.demais|length }}</summary><ul class="itens-de-trabalho">{% for objeto in p.faixa.demais %}{% include "interface/_item_de_trabalho.html" with prefixo="processo-demais" %}{% endfor %}</ul></details>{% endif %}
-    {% elif not elaboravel and not aguardando_elaboracao %}
+    {% elif not elaboravel and not aguardando_elaboracao and not p.encerravel %}
     {% comment %} Sem nada da pessoa, a frase diz onde o trabalho está (FR-5305), e não "nenhum ato":
        no Processo ativo, o certame anda em cada Edital. {% endcomment %}
     <p class="nada-no-processo"><strong>Nenhuma ação sua no nível do Processo.</strong>

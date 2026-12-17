@@ -36,7 +36,7 @@ BEATRIZ = ("beatriz.homologadora", ["homologador"])
 CARLA = ("carla.publicadora", ["publicador"])
 GABI = ("gabi.gestora", ["gestor"])
 TODOS = ["elaborador", "homologador", "publicador", "gestor"]
-NADA = "Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora."
+NADA = "Esta faixa não tem ato de Edital ou de Retificação, recurso ou avaliação para você agora"
 
 
 @pytest.fixture

@@ -8,6 +8,18 @@
 
 {% if erro %}<p class="erro" role="alert" tabindex="-1">{{ erro }}</p>{% endif %}
 
+{% comment %}
+**O retorno do julgamento** (auditoria de 17/12/2026, C08), no padrão da `139`: o que foi gravado, o
+que vem depois e a volta. A tela recarregava com "Julgado", sem mensagem e sem dizer a quem a decisão
+passava o Edital — e era justamente a pergunta de quem acabava de decidir. "Em seguida" é a derivação
+do Centro, recortada no que uma decisão de recurso move: link no que é da pessoa, o papel no que não é.
+{% endcomment %}
+{% if retorno %}
+<p class="sucesso" role="status" tabindex="-1"><strong>Decisão registrada:</strong> {{ proveniencia.especie_rotulo }}. {{ retorno.efeito }}</p>
+<p class="proximo-nesta-lista">{% if retorno.em_seguida %}<strong>Em seguida, neste Edital:</strong> {% for item in retorno.em_seguida %}{% if not forloop.first %}; {% endif %}{% if item.url %}<a href="{{ item.url }}">{{ item.titulo }}</a>{% else %}{{ item.titulo }}{% endif %} — {{ item.onde }} ({{ item.quem }}){% endfor %}.{% else %}Nada mais em aberto sobre recursos e resultados neste Edital.{% endif %}</p>
+<p class="retorno-ao-centro"><a href="{{ retorno.centro }}">Voltar ao Centro de Controle do Edital</a> · <a href="{% url 'interface:recursos' edital.id %}">Voltar aos recursos do Edital</a></p>
+{% endif %}
+
 {% if impedimento %}
 {% comment %}
 **Antes de qualquer botão** (FR-042). Oferecer o julgamento e recusá-lo no clique faria a pessoa

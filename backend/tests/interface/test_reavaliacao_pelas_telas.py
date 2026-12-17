@@ -132,3 +132,47 @@ def test_a_reavaliacao_determinada_se_cumpre_pelas_telas(
     assert vigente.resultado_anterior_id == peca["superado"].id
     assert vigente.decisao_id == decisao.id
     assert vigente.consequencia == ResultadoEtapa.Consequencia.HABILITADA
+
+
+def test_o_julgamento_volta_com_o_gravado_o_que_vem_depois_e_a_volta(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload
+):
+    """Auditoria de 17/12/2026, C08: a decisão recarregava a peça sem dizer o que fez nem a quem.
+
+    O retorno segue o padrão da `139`: o que foi gravado, o que vem depois pela derivação do
+    Centro — aqui, a reavaliação, que é de quem conduz a seleção e não de quem julga —, e a volta
+    ao Centro.
+    Abrir a peça sem ter acabado de julgar não repete o bloco.
+    """
+    peca = cenario_julgavel(
+        gestor, api_client, manager_headers, process_payload, seed=171, codigo="1712"
+    )
+    edital, etapa = peca["cenario"]["edital"], peca["cenario"]["etapa"]
+    identificar(client, JULGADORA, ["julgador"])
+
+    julgado = client.post(
+        reverse("interface:recurso-julgar", args=[peca["recurso"].id]),
+        {
+            "especie": "REAVALIACAO_DETERMINADA",
+            "motivacao": "Reavalie-se a prova didática por avaliador diverso.",
+            "etapa": f"{etapa}|{peca['superado'].id}",
+        },
+    )
+    assert julgado.status_code == 302
+    assert julgado.url.endswith("?julgado=1")
+
+    corpo = " ".join(client.get(julgado.url).content.decode().split())
+    assert (
+        "<strong>Decisão registrada:</strong> Recurso deferido — a etapa será reavaliada." in corpo
+    )
+    assert "a decisão determina que a Etapa seja reavaliada" in corpo
+    em_seguida = corpo[corpo.index("Em seguida, neste Edital:") :]
+    em_seguida = em_seguida[: em_seguida.index("</p>")]
+    assert "reavaliação" in em_seguida
+    assert "(quem conduz a seleção)" in em_seguida, "o papel de quem age, e não um link"
+    assert "<a " not in em_seguida, "a reavaliação não é de quem julga"
+    assert f'href="{reverse("interface:detalhe", args=[edital.id])}"' in corpo
+    assert "Voltar ao Centro de Controle do Edital" in corpo
+
+    sem_retorno = client.get(reverse("interface:recurso", args=[peca["recurso"].id]))
+    assert "Decisão registrada" not in sem_retorno.content.decode()

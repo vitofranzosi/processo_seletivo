@@ -14,7 +14,10 @@
   <span class="onde-da-atividade">{% if grupo.unico %}Edital {{ grupo.primeira.edital.number }}/{{ grupo.primeira.edital.year }}{% else %}{{ grupo.quantos_editais }} Editais{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}{% if grupo.unico and grupo.providencia.ate %} · até {{ grupo.providencia.ate|date:"d/m/Y" }}{% endif %}</span>
   {% if espera %}
   {% if grupo.providencia.razao %}<span class="razao">{{ grupo.providencia.razao }}.</span>{% endif %}
-  {% if grupo.situacao == "impedido" and grupo.providencia.texto_de_quem_resolve %}<span class="razao">Quem resolve: {{ grupo.providencia.texto_de_quem_resolve|lower }}.</span>{% endif %}
+  {% comment %} A saída do impedido (auditoria de 17/12/2026): a Retificação, a quem pode retificar —
+     o mesmo caminho do Centro —; aos demais, o Edital, onde o Centro diz o impedimento inteiro. Num
+     grupo de vários Editais não há uma saída só, e a linha lista os Editais. {% endcomment %}
+  {% if grupo.situacao == "impedido" %}<span class="razao">{% if grupo.providencia.texto_de_quem_resolve %}Quem resolve: {{ grupo.providencia.texto_de_quem_resolve|lower }}.{% endif %}{% if grupo.unico %} {% if grupo.providencia.url_da_saida %}<a href="{{ grupo.providencia.url_da_saida }}">Retificar</a>{% else %}<a href="{% url 'interface:detalhe' grupo.primeira.edital.id %}">Abrir o Edital</a>{% endif %}{% endif %}</span>{% endif %}
   {% if not grupo.unico %}<span class="razao">{% for edital in grupo.editais %}Edital {{ edital.number }}/{{ edital.year }}{% if not forloop.last %}, {% endif %}{% endfor %}.</span>{% endif %}
   {% elif not grupo.unico %}
   <details class="editais-do-grupo">
