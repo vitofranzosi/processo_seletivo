@@ -43,6 +43,13 @@ def _ator_e_edital(request, edital_id):
     return ator, edital
 
 
+def _por_abrir(edital):
+    from processo_seletivo.inscricoes.domain.periodo import FUTURO
+
+    periodo = atos.periodo_publicado(edital)
+    return periodo if periodo is not None and periodo.estado == FUTURO else None
+
+
 def _pode_retificar(edital, ator):
     from processo_seletivo.interface.acoes import pode_retificar
 
@@ -133,6 +140,9 @@ def _pagina(request, edital_id, ato):
                 "avisados": alcance.avisados(com_enviadas=ato == SUSPENSAO),
                 "avisos_saem": atos.envio_habilitado(),
                 "termino": atos.termino_vigente(edital),
+                # O período ainda não abriu: suspender e retomar não param nem devolvem recebimento
+                # agora, e as frases da tela o dizem (FR-9672).
+                "por_abrir": _por_abrir(edital),
                 # A Retificação que mudou o período durante a suspensão, que o documento citará
                 # (FR-9613); e o caminho para retificar quando o término já passou (FR-9612).
                 "retificacao": None if ato == SUSPENSAO else atos.retificacao_da_retomada(edital),

@@ -77,7 +77,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9664 | o comunicado não lê nem escreve a suspensão | efe `test_o_comunicado_publicado_na_suspensao_nao_retoma` |
 | FR-9670 | o `FOR UPDATE` do Processo no ato | conc (os três, `SUSPENSAO_PARES_CONCORRENTES`) |
 | FR-9671 | atos (a chave do pedido); `interface/suspensao.py` (publicar passa pelo ato mesmo com impedimento) | susp `test_a_repeticao_do_pedido_devolve_o_mesmo_ato`; ges `test_o_clique_duplo_em_publicar_volta_ao_ato_publicado` |
-| FR-9672 | reg (`antes_da_abertura`); doc | per `test_a_suspensao_antes_do_inicio_suspende_antes_da_abertura`; long `test_suspender_antes_da_abertura`, `test_retomar_antes_do_inicio_devolve_por_abrir` |
+| FR-9672 | reg (`antes_da_abertura`); doc | per `test_a_suspensao_antes_do_inicio_suspende_antes_da_abertura`; long `test_suspender_antes_da_abertura`, `test_retomar_antes_do_inicio_devolve_por_abrir` (o documento diz quando o recebimento começa), `test_as_telas_dizem_que_o_periodo_ainda_nao_abriu` |
 | FR-9673 | atos `motivo_para_nao_suspender` (sem Evento designado) | susp `test_sem_periodo_designado_nao_ha_o_que_suspender`; ges `test_sem_periodo_a_acao_aparece_sem_link_com_o_motivo` |
 | FR-9674 | reg (`ENCERRADO` com `suspensa_desde`); `_periodo.html`, `_linha_do_edital*.html` | per `test_o_termino_passado_com_a_suspensao_aberta_encerra_com_a_marca`; long `test_a_pagina_diz_suspensas_e_encerradas_sem_retomada` |
 | FR-9675 | a Retificação não retoma | long `test_a_retificacao_no_meio_da_suspensao_muda_a_data_e_nao_retoma` |

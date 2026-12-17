@@ -976,6 +976,8 @@ def previa_da_retomada(*, actor, edital_id, motivo, autoridade_id, agora=None):
         agora=agora,
         termino=periodo.fim,
         retificacao_em=retificacao.publication.published_at if retificacao else None,
+        inicio=periodo.inicio,
+        antes_da_abertura=periodo.estado == FUTURO,
         motivo=normalizar_motivo(motivo),
         assinante=autoridade or _SEM_AUTORIDADE,
         unidade=_unidade_para_a_previa(edital),
@@ -1051,6 +1053,8 @@ def retomar(
             agora=agora,
             termino=periodo.fim,
             retificacao_em=retificacao.publication.published_at if retificacao else None,
+            inicio=periodo.inicio,
+            antes_da_abertura=periodo.estado == FUTURO,
             motivo=motivo,
             assinante=contexto.autoridade,
             unidade=contexto.unidade,
@@ -1188,6 +1192,17 @@ def historico(edital):
         .select_related("retomada")
         .order_by("-numero")
     )
+
+
+def periodo_publicado(edital, agora=None):
+    """O período da versão vigente, sem a suspensão, ou `None` sem versão: para as telas dizerem
+    o que a retomada devolve — o término, e o início quando o período ainda não abriu."""
+    agora = agora or timezone.now()
+    try:
+        conteudo = _versao(edital, agora).content
+    except DomainError:
+        return None
+    return periodo_de_inscricoes(conteudo, agora, suspensao=None)
 
 
 def termino_vigente(edital, agora=None):

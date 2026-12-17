@@ -22,11 +22,19 @@ publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm a
   <h2 id="o-que-faz">O que a {% if suspender %}suspensão{% else %}retomada{% endif %} faz</h2>
   <ul>
     {% if suspender %}
+    {% if por_abrir %}
+    <li>O período ainda não abriu: enquanto durar a suspensão, ele não abre no início publicado, {{ por_abrir.inicio|date:"d/m/Y" }} às {{ por_abrir.inicio|date:"H\hi" }}.</li>
+    {% else %}
     <li>O recebimento de inscrições para assim que você publicar.</li>
+    {% endif %}
     <li>Os rascunhos ficam guardados, só para leitura. As inscrições enviadas continuam enviadas, e quem as enviou pode desistir delas.</li>
     <li>Nenhuma data do Cronograma muda. As inscrições voltam pela retomada.</li>
     {% else %}
-    <li>O recebimento volta assim que você publicar{% if termino %}, até o término publicado: {{ termino|date:"d/m/Y" }}, às {{ termino|date:"H:i" }}{% endif %}.</li>
+    {% if por_abrir %}
+    <li>O período ainda não abriu: o recebimento começa no início publicado, {{ por_abrir.inicio|date:"d/m/Y" }} às {{ por_abrir.inicio|date:"H\hi" }}{% if termino %}, e vai até o término, {{ termino|date:"d/m/Y" }} às {{ termino|date:"H\hi" }}{% endif %}.</li>
+    {% else %}
+    <li>O recebimento volta assim que você publicar{% if termino %}, até o término publicado: {{ termino|date:"d/m/Y" }} às {{ termino|date:"H\hi" }}{% endif %}.</li>
+    {% endif %}
     <li>Nenhuma data muda pela retomada: o período é o que o Edital publicou.{% if retificacao %} O término vale pela Retificação publicada em {{ retificacao.publication.published_at|date:"d/m/Y" }}, que o documento cita.{% endif %}</li>
     {% endif %}
   </ul>

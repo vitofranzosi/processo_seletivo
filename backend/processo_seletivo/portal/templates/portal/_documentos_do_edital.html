@@ -29,8 +29,9 @@ Nada de conteúdo se perdeu na compressão: mudou quanto espaço ele ocupa antes
   {% comment %} A suspensão e a retomada das inscrições (194, FR-9640, FR-9641): atos com efeito, com documento e número; não são comunicados. {% endcomment %}
   {% for documento in documentos_da_suspensao %}
   <li class="documento-publicado">
-    <a href="{{ documento.endereco }}" download>{{ documento.titulo }}
-      <span class="quando">{{ documento.publicado_em|date:"d/m/Y" }} (PDF, baixar)</span></a>
+    {% comment %} Abre, como o Edital e as Retificações: "Veja o documento", no cabeçalho, leva ao mesmo arquivo, e dois links ao mesmo documento não podem se comportar diferente (FR-039). {% endcomment %}
+    <a href="{{ documento.endereco }}">{{ documento.titulo }}
+      <span class="quando">{{ documento.publicado_em|date:"d/m/Y" }} (PDF)</span></a>
   </li>
   {% endfor %}
   {% for ato in atos_recentes %}

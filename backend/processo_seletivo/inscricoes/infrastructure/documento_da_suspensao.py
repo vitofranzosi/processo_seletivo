@@ -98,9 +98,25 @@ def conteudo_da_suspensao(*, edital, versao, numero, agora, periodo, motivo, ass
 
 
 def conteudo_da_retomada(
-    *, edital, versao, numero, agora, termino, retificacao_em, motivo, assinante, unidade
+    *,
+    edital,
+    versao,
+    numero,
+    agora,
+    termino,
+    retificacao_em,
+    motivo,
+    assinante,
+    unidade,
+    inicio=None,
+    antes_da_abertura=False,
 ):
-    """O conteúdo canônico da retomada: o término que vale e a Retificação que o fixou, se houve."""
+    """O conteúdo canônico da retomada: o término que vale e a Retificação que o fixou, se houve.
+
+    **Antes da abertura, o início também** (194, FR-9672): retomar um período que ainda não começou
+    não devolve recebimento nenhum agora, e o documento que dissesse "fica retomado o recebimento a
+    partir de agora" mandaria a candidata a uma recusa até o início publicado.
+    """
     return {
         "cabecalho": _cabecalho(
             edital=edital,
@@ -114,6 +130,8 @@ def conteudo_da_retomada(
         "desde": agora.isoformat(),
         "terminoQueVale": _iso(termino),
         "retificacaoPublicadaEm": _iso(retificacao_em),
+        "inicioPublicado": _iso(inicio),
+        "antesDaAbertura": bool(antes_da_abertura),
         "motivo": motivo,
     }
 
@@ -155,10 +173,19 @@ def frases_da_retomada(conteudo):
     numero = conteudo["cabecalho"]["numero"]
     # O instante vem primeiro: no fim, depois de "suspenso pela Suspensão nº N", ele se lia como a
     # data da suspensão, e não como a da retomada (revisão de UI de 17/12).
-    frases = [
-        f"A partir de {_quando(conteudo['desde'])}, fica retomado o recebimento de inscrições do "
-        f"{edital}, suspenso pela Suspensão das inscrições nº {numero}.",
-    ]
+    # `.get`: a retomada publicada antes destas chaves não as tem, e o texto dela é o de sempre.
+    inicio = conteudo.get("inicioPublicado")
+    if conteudo.get("antesDaAbertura") and inicio:
+        frases = [
+            f"A partir de {_quando(conteudo['desde'])}, fica retomado o período de inscrições do "
+            f"{edital}, suspenso antes da abertura pela Suspensão das inscrições nº {numero}.",
+            f"O recebimento de inscrições começa em {_quando(inicio)}, início publicado no Edital.",
+        ]
+    else:
+        frases = [
+            f"A partir de {_quando(conteudo['desde'])}, fica retomado o recebimento de inscrições "
+            f"do {edital}, suspenso pela Suspensão das inscrições nº {numero}.",
+        ]
     termino = conteudo["terminoQueVale"]
     retificacao = conteudo["retificacaoPublicadaEm"]
     if termino and retificacao:

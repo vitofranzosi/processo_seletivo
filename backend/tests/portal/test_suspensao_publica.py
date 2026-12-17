@@ -97,3 +97,14 @@ def test_o_cabecalho_e_a_vitrine_dizem_a_hora(client, selecao):
     frase = r"Inscrições suspensas desde \d\d/\d\d/\d{4} às \d\dh\d\d\."
     assert re.search(frase, pagina)
     assert re.search(frase, vitrine)
+
+
+def test_na_lista_o_documento_abre_como_os_vizinhos(client, selecao):
+    """O item da lista leva ao mesmo arquivo que "Veja o documento", e abre (FR-039)."""
+    suspender(selecao)
+    endereco = reverse("portal:suspensao-documento", args=[selecao.id, 1])
+
+    html = _pagina(client, selecao)
+
+    assert f'<a href="{endereco}">Suspensão das inscrições nº 1' in html
+    assert f'<a href="{endereco}" download' not in html

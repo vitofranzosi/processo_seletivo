@@ -267,6 +267,9 @@ def test_com_as_inscricoes_suspensas_retomar_fica_a_vista_e_fora_do_cartao(do_ge
     linha = html.split("<dt>Inscrições</dt>", 1)[1].split("</dd>", 1)[0]
     assert retomar not in cartao
     assert f'<a class="acao" href="{retomar}">Retomar as inscrições</a>' in linha
+    # Fora do cartão, sem a marca "reversível", que só contrasta com encerrar e cancelar.
+    acao = html.split(f'href="{retomar}">Retomar as inscrições</a>')[-1].split("</li>", 1)[0]
+    assert "marca-reversivel" not in acao
 
 
 def test_quem_sera_avisado_diz_o_total_e_quem_tem_os_dois(

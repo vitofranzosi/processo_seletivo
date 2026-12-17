@@ -150,6 +150,32 @@ def test_retomar_antes_do_inicio_devolve_por_abrir(por_abrir):
     retomar(por_abrir)
 
     assert _periodo(por_abrir).estado == FUTURO
+    # O documento não promete recebimento agora: diz quando ele começa (FR-9672).
+    conteudo = json.loads(bytes(RetomadaDasInscricoes.objects.get().conteudo_publico))
+    frases = " ".join(documento.frases_da_retomada(conteudo))
+    assert "fica retomado o período de inscrições" in frases
+    assert "O recebimento de inscrições começa em" in frases
+    assert "fica retomado o recebimento" not in frases
+
+
+def test_as_telas_dizem_que_o_periodo_ainda_nao_abriu(client, settings, por_abrir):
+    """Suspender e retomar antes da abertura não param nem devolvem recebimento agora."""
+    from tests.interface.conftest import identificar
+
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    identificar(client, "gustavo.gestor", ["gestor"])
+
+    suspender_ = client.get(reverse("interface:suspender-inscricoes", args=[por_abrir.id]))
+    suspender(por_abrir)
+    retomar_ = client.get(reverse("interface:retomar-inscricoes", args=[por_abrir.id]))
+
+    assert (
+        "enquanto durar a suspensão, ele não abre no início publicado"
+        in suspender_.content.decode()
+    )
+    assert "para assim que você publicar" not in suspender_.content.decode()
+    assert "o recebimento começa no início publicado" in retomar_.content.decode()
+    assert "volta assim que você publicar" not in retomar_.content.decode()
 
 
 def test_a_retomada_cita_a_retificacao_que_fixou_o_periodo_e_nao_a_ultima(api_client, selecao):

@@ -63,6 +63,9 @@ Feitas depois da auditoria, por decisão do usuário, e conferidas no mesmo banc
 | 7 | Quem será avisado, na suspensão | O total primeiro ("1 pessoa receberá um e-mail: 1 com rascunho e 1 com inscrição enviada."), e "Quem tem os dois recebe um só" quando há sobreposição: a soma dos grupos contava duas vezes |
 | 8 | Prévia em PDF | "Prévia em PDF (abre em nova aba)" |
 | 9 | Documento da retomada | O instante da retomada passou para o começo da frase ("A partir de …, fica retomado…"): no fim, depois de "suspenso pela Suspensão nº N", ele se lia como a data da suspensão — achado nesta passada, com a suspensão nº 3 às 10h38 e a retomada às 11h22 |
+| 10 | Documento e tela da retomada, e tela da suspensão, antes da abertura | Diziam "fica retomado o recebimento" e "o recebimento para/volta assim que você publicar" sobre um período que não abriu: a candidata seria recusada até o início publicado. Agora dizem que o período ainda não abriu e quando o recebimento começa (achado na revisão de código dos commits de UI) |
+| 11 | Lista "Edital e documentos" | A suspensão e a retomada abrem, como o Edital e as Retificações; antes baixavam pela lista e abriam pelo cabeçalho |
+| 12 | Ações do Edital | "Retomar as inscrições" sem a marca "reversível", que só contrasta no cartão "Interromper o Edital" |
 
 ## O que continua bom
 

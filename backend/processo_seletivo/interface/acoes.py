@@ -283,7 +283,8 @@ def _da_suspensao(edital, ator):
             "retomar",
             "Retomar as inscrições",
             reverse("interface:retomar-inscricoes", args=[edital.id]),
-            reversivel=True,
+            # Sem a marca "reversível": ela contrasta suspender com encerrar e cancelar no cartão
+            # "Interromper o Edital", e retomar fica fora dele, entre as ações comuns.
             motivo=suspensao_atos.motivo_para_nao_retomar(edital),
         )
         return
