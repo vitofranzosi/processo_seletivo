@@ -1,0 +1,102 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}{% if suspender %}Suspender{% else %}Retomar{% endif %} as inscrições — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/suspensao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{% if suspender %}Suspender{% else %}Retomar{% endif %} as inscrições</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+A suspensão e a retomada das inscrições (194, `contracts/telas.md` §2 e §3). Escrever, conferir e
+publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm antes do primeiro campo
+(UX-1401, Princípio IV): o alcance é dito em número, e não em lista de pessoas.
+{% endcomment %}
+<h1>{% if suspender %}Suspender{% else %}Retomar{% endif %} as inscrições — Edital nº {{ edital.number }}/{{ edital.year }}</h1>
+
+{% if impedimento %}
+<p class="aviso" role="status">{{ impedimento }}</p>
+{% comment %} O término passou com as inscrições suspensas (FR-9612): o caminho é a Retificação do período, e só para quem a alcança. {% endcomment %}
+{% if not suspender and pode_retificar %}<p><a href="{% url 'interface:retificar' edital.id %}">Elaborar uma Retificação do período</a></p>{% endif %}
+<p><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Edital</a></p>
+{% else %}
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro.detail }}</p>{% endif %}
+
+<section class="o-que-o-ato-faz" aria-labelledby="o-que-faz">
+  <h2 id="o-que-faz">O que a {% if suspender %}suspensão{% else %}retomada{% endif %} faz</h2>
+  <ul>
+    {% if suspender %}
+    {% if por_abrir %}
+    <li>O período ainda não abriu: enquanto durar a suspensão, ele não abre no início publicado, {{ por_abrir.inicio|date:"d/m/Y" }} às {{ por_abrir.inicio|date:"H\hi" }}.</li>
+    {% else %}
+    <li>O recebimento de inscrições para assim que você publicar.</li>
+    {% endif %}
+    <li>Os rascunhos ficam guardados, só para leitura. As inscrições enviadas continuam enviadas, e quem as enviou pode desistir delas.</li>
+    <li>Nenhuma data do Cronograma muda. As inscrições voltam pela retomada.</li>
+    {% else %}
+    {% if por_abrir %}
+    <li>O período ainda não abriu: o recebimento começa no início publicado, {{ por_abrir.inicio|date:"d/m/Y" }} às {{ por_abrir.inicio|date:"H\hi" }}{% if termino %}, e vai até o término, {{ termino|date:"d/m/Y" }} às {{ termino|date:"H\hi" }}{% endif %}.</li>
+    {% else %}
+    <li>O recebimento volta assim que você publicar{% if termino %}, até o término publicado: {{ termino|date:"d/m/Y" }} às {{ termino|date:"H\hi" }}{% endif %}.</li>
+    {% endif %}
+    <li>Nenhuma data muda pela retomada: o período é o que o Edital publicou.{% if retificacao %} O término vale pela Retificação publicada em {{ retificacao.publication.published_at|date:"d/m/Y" }}, que o documento cita.{% endif %}</li>
+    {% endif %}
+  </ul>
+</section>
+
+<section class="alcance-do-ato" aria-labelledby="quem-sera-avisado">
+  <h2 id="quem-sera-avisado">Quem será avisado</h2>
+  {% if not avisos_saem %}
+  <p>Neste ambiente, nenhum aviso será enviado.</p>
+  {% elif avisados %}
+  {% comment %} O total primeiro, e o detalhe por grupo depois: a soma dos grupos contaria duas vezes quem tem os dois, que recebe um e-mail só. {% endcomment %}
+  <p>{% if suspender %}{{ avisados }} pessoa{{ avisados|pluralize:"s" }} receber{{ avisados|pluralize:"á,ão" }} um e-mail: {{ alcance.pessoas_com_rascunho }} com rascunho e {{ alcance.pessoas_com_inscricao_enviada }} com inscrição enviada.{% if alcance.com_os_dois %} Quem tem os dois recebe um só, o da inscrição enviada.{% endif %}{% else %}{{ avisados }} pessoa{{ avisados|pluralize:"s" }} com rascunho receber{{ avisados|pluralize:"á,ão" }} um e-mail.{% endif %}</p>
+  {% else %}
+  <p>Ninguém tem rascunho{% if suspender %} nem inscrição enviada{% endif %} neste Edital; nenhum aviso será enviado.</p>
+  {% endif %}
+</section>
+
+<form method="post" action="{% if suspender %}{% url 'interface:suspender-inscricoes' edital.id %}{% else %}{% url 'interface:retomar-inscricoes' edital.id %}{% endif %}" id="form-da-suspensao" data-com-previa="{% if previa %}1{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <p class="campo largo">
+    <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span> <span class="limite">de {{ motivo_minimo }} a 1.000 caracteres</span></label>
+    <textarea id="motivo" name="motivo" rows="3" required aria-required="true" aria-describedby="ajuda-motivo{% if problemas %} problemas{% endif %}"{% if problemas %} aria-invalid="true"{% endif %}>{{ motivo }}</textarea>
+    <span class="ajuda" id="ajuda-motivo">O motivo aparece no documento público, que não se apaga. Não escreva nome nem CPF de ninguém.</span>
+  </p>
+  {% if problemas %}
+  <div class="problemas-do-motivo" role="alert" tabindex="-1" id="problemas">
+    <ul>{% for codigo, frase in problemas %}<li><a href="#motivo">{{ frase }}</a></li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade responsável" ajuda="O documento identifica a autoridade responsável; o GPS não assina documentos digitalmente." com_vazio=True escolhida=autoridade_escolhida %}
+  <p class="acoes-da-suspensao"><button type="submit" name="acao" value="previa" class="botao secundario" formnovalidate>Ver a prévia</button> <a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Edital</a></p>
+
+  {% if previa %}
+  <section aria-labelledby="previa-titulo" id="previa" class="previa-da-suspensao">
+    <h2 id="previa-titulo">Prévia</h2>
+    <p>{{ previa.conteudo.cabecalho.titulo }} — {{ previa.conteudo.cabecalho.edital }} · <button type="submit" class="botao secundario" formaction="{% url 'interface:inscricoes-previa-pdf' edital.id ato %}" formtarget="_blank" formnovalidate>Prévia em PDF (abre em nova aba)</button></p>
+    <div class="folha-da-previa">
+      {% for frase in frases %}<p>{{ frase }}</p>{% endfor %}
+      <p><strong>Motivo:</strong> {{ previa.conteudo.motivo }}</p>
+    </div>
+  </section>
+  <section aria-labelledby="publicar-titulo" id="publicar" class="publicar-a-suspensao">
+    <h2 id="publicar-titulo">Publicar</h2>
+    <section class="consequencias" aria-labelledby="consequencias-titulo">
+      <h3 id="consequencias-titulo">Ao publicar</h3>
+      <ul>
+        {% if suspender %}
+        <li>as inscrições param agora, no instante da publicação;</li>
+        {% else %}
+        <li>as inscrições voltam agora, no instante da publicação;</li>
+        {% endif %}
+        <li>a {{ previa.conteudo.cabecalho.titulo }} fica em “Edital e documentos”, e não pode ser apagada;</li>
+        <li>{% if avisos_saem and avisados %}os avisos saem para {{ avisados }} pessoa{{ avisados|pluralize:"s" }}{% else %}nenhum aviso sai{% endif %}.</li>
+      </ul>
+    </section>
+    <input type="hidden" name="assinatura" value="{{ previa.assinatura }}">
+    <p class="acoes-da-suspensao"><button type="submit" name="acao" value="publicar" class="botao" data-publicar{% if previa.problemas or not previa.autoridade %} disabled{% endif %}>{% if suspender %}Publicar a suspensão{% else %}Publicar a retomada{% endif %}</button></p>
+    <p class="nota" id="mudou-depois-da-previa" hidden>O motivo ou a autoridade mudaram depois da prévia: escolha “Ver a prévia” de novo antes de publicar.</p>
+  </section>
+  {% endif %}
+</form>
+<script src="{% estatico 'interface/suspensao.js' %}" defer></script>
+{% endif %}
+{% endblock %}

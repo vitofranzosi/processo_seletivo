@@ -26,6 +26,14 @@ Nada de conteúdo se perdeu na compressão: mudou quanto espaço ele ocupa antes
     {% if comunicado.sem_efeito %}<span class="marca-sem-efeito">Sem efeito desde {{ comunicado.situacao.publicado_em|date:"d/m/Y" }} — veja o <a href="{% url 'portal:comunicado' comunicado.edital_id comunicado.situacao.numero %}">Comunicado nº {{ comunicado.situacao.numero }}</a></span>{% endif %}
   </li>
   {% endfor %}
+  {% comment %} A suspensão e a retomada das inscrições (194, FR-9640, FR-9641): atos com efeito, com documento e número; não são comunicados. {% endcomment %}
+  {% for documento in documentos_da_suspensao %}
+  <li class="documento-publicado">
+    {% comment %} Abre, como o Edital e as Retificações: "Veja o documento", no cabeçalho, leva ao mesmo arquivo, e dois links ao mesmo documento não podem se comportar diferente (FR-039). {% endcomment %}
+    <a href="{{ documento.endereco }}">{{ documento.titulo }}
+      <span class="quando">{{ documento.publicado_em|date:"d/m/Y" }} (PDF)</span></a>
+  </li>
+  {% endfor %}
   {% for ato in atos_recentes %}
   <li class="documento-publicado {{ ato.natureza }}">
     <a href="{% url 'public-document' ato.documento_id %}">

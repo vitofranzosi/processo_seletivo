@@ -26,6 +26,7 @@ processo; nada aqui afirma nada sobre a pessoa.
   <span class="rotulo">
     {% if evento.situacao == "concluido" %}✓ {% endif %}{{ evento.nome }}
     {% if evento.situacao == "em_curso" %}<span class="agora">Acontecendo agora</span>{% endif %}
+    {% if evento.situacao == "suspenso" %}<span class="suspenso-texto">Suspenso desde {{ evento.suspenso_desde|date:"d/m/Y" }}</span>{% endif %}
   </span>
   {% comment %}
   **O cancelado é dito em texto, fora do nome riscado** (047, FR-766). A data publicada continua
@@ -41,6 +42,7 @@ processo; nada aqui afirma nada sobre a pessoa.
   <span class="quando">
     {% if evento.inicio %}{{ evento.inicio|date:"d/m/Y" }}{% endif %}
     {% if evento.fim %}– {{ evento.fim|date:"d/m/Y" }}{% endif %}
+    {% if evento.a_confirmar %}<span class="a-confirmar">a confirmar</span>{% endif %}
   </span>
   {% comment %}
   Onde o evento acontece, quando o Edital o declarou (021, FR-057; 024, FR-127). Sem declaração não

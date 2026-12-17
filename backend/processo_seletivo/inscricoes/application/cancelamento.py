@@ -36,7 +36,8 @@ from processo_seletivo.inscricoes.application.submissao import (
     _travar_o_par,
     _travar_o_processo,
 )
-from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes, recebe_inscricoes
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+from processo_seletivo.inscricoes.domain.periodo import admite_cancelamento, periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import CancelamentoDaInscricao, Inscricao
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import after_commit, command_context
@@ -112,12 +113,17 @@ def admissao(inscricao, *, agora, conteudo=None) -> Admissao:
     """
     if conteudo is None:
         conteudo = _versao_vigente(inscricao.edital_id).content
-    fim = periodo_de_inscricoes(conteudo, agora).fim
+    periodo = periodo_de_inscricoes(
+        conteudo, agora, suspensao=suspensao_aberta(inscricao.edital_id)
+    )
+    fim = periodo.fim
     if inscricao.status == Inscricao.Status.RASCUNHO:
         return Admissao(False, NAO_ENVIADA, fim)
     if inscricao.status == Inscricao.Status.CANCELADA:
         return Admissao(False, JA_CANCELADA, fim)
-    if not recebe_inscricoes(status=inscricao.edital.status, conteudo=conteudo, agora=agora):
+    # **Não é mais a régua do envio** (194, `Q-SUS-6`, FR-9634): com as inscrições suspensas a
+    # titular ainda pode desistir. Fora disso, a janela é a de sempre.
+    if not admite_cancelamento(status=inscricao.edital.status, periodo=periodo):
         return Admissao(False, FORA_DO_PRAZO, fim)
     if alcancada_por_ato_posterior(inscricao):
         return Admissao(False, ATO_POSTERIOR, fim)

@@ -83,9 +83,11 @@ def fechar_o_prazo(monkeypatch):
     """O período de inscrições encerrado, só para o cancelamento.
 
     O relógio do domínio é o conteúdo publicado, e publicar o fim no passado é outra feature; aqui
-    basta a pergunta que o cancelamento faz responder "não".
+    basta a pergunta que o cancelamento faz responder "não". Desde a 194 a pergunta não é mais a
+    do envio, `recebe_inscricoes`, e sim `admite_cancelamento`, que também admite as inscrições
+    suspensas (`Q-SUS-6` da 194).
     """
     monkeypatch.setattr(
-        "processo_seletivo.inscricoes.application.cancelamento.recebe_inscricoes",
+        "processo_seletivo.inscricoes.application.cancelamento.admite_cancelamento",
         lambda **_: False,
     )

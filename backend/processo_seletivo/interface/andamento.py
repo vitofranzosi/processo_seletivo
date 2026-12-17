@@ -28,6 +28,7 @@ ausência de ato nunca é pendência: sem ato vigente, a célula é *Depois*, *A
 se aplica* ou *Pendente*, pela regra do ato.
 """
 
+import functools
 import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -2153,6 +2154,13 @@ class _Leitor:
 
     # --- o todo ----------------------------------------------------------------------------
 
+    @functools.cached_property
+    def suspensao_das_inscricoes(self):
+        """A suspensão aberta deste Edital (194, FR-9622): uma consulta, uma vez por leitura."""
+        from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+
+        return suspensao_aberta(self.edital.id)
+
     def andamento(self, *, em_curso=None, perfis=None, trabalho=None):
         """O andamento; `perfis` restringe a leitura dos marcos a esses Perfis.
 
@@ -2161,7 +2169,9 @@ class _Leitor:
         """
         from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 
-        self.periodo = periodo_de_inscricoes(self.conteudo, self.agora)
+        self.periodo = periodo_de_inscricoes(
+            self.conteudo, self.agora, suspensao=self.suspensao_das_inscricoes
+        )
         self.perfil_de, self.inscritos_por_perfil = self._perfis_das_inscricoes()
         # `trabalho` chega de quem leu a `104` uma vez para vários Editais (160): sem ele, cada
         # Edital relia as alocações da pessoa (revisão do #511).
@@ -2196,6 +2206,7 @@ class _Leitor:
                 "estado": self.periodo.estado,
                 "fim": self.periodo.fim,
                 "cancelado": self.periodo.cancelado,
+                "suspensa_desde": self.periodo.suspensa_desde,
                 "enviadas": sum(self.inscritos_por_perfil.values()),
             },
         )
@@ -2220,7 +2231,9 @@ class _Leitor:
         from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.resultados.application import prontidao
 
-        em_curso = recusa_por_inscricoes_em_curso(self.conteudo, self.agora)
+        em_curso = recusa_por_inscricoes_em_curso(
+            self.conteudo, self.agora, suspensao=self.suspensao_das_inscricoes
+        )
         governadas = {
             faixa.etapa_governada(m.get("cutRule"))
             for p in self.conteudo.get("profiles") or []
@@ -3572,6 +3585,17 @@ def linha_das_inscricoes(inscricoes):
         # O período cancelado é encerrado sem ter terminado (`periodo.Periodo`, item 2 da revisão
         # do B2): "encerradas em" com o término publicado poria uma data que não aconteceu.
         return f"Período de inscrições cancelado · {quantas}"
+    suspensa = inscricoes.get("suspensa_desde")
+    if estado == periodo.SUSPENSO:
+        # Suspensas, e não "não designado" (194, T-005, FR-9657): é o ramo que um estado novo
+        # pegaria por omissão, e o pior que poderia pegar.
+        return f"Inscrições suspensas desde {_data(suspensa)} · {quantas}"
+    if estado == periodo.ENCERRADO and suspensa:
+        # O término passou com a suspensão aberta (194, `QE-2`, FR-9674).
+        return (
+            f"Inscrições suspensas em {_data(suspensa)} e encerradas no término publicado, "
+            f"{_data(fim)}, sem retomada · {quantas}"
+        )
     if estado == periodo.ENCERRADO:
         quando = f" em {_data(fim)}" if fim else ""
         return f"Inscrições encerradas{quando} · {quantas}"

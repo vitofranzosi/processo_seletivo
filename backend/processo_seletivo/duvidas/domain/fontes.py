@@ -268,12 +268,19 @@ def _situacao(contexto: Contexto) -> str:
     partes = []
     evento = evento_designado(contexto.conteudo)
     if evento is not None:
-        periodo = periodo_de_inscricoes(contexto.conteudo, contexto.instante)
+        periodo = periodo_de_inscricoes(
+            contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
+        )
         inicio = leitura.instante_legivel(evento.get("startAt"))
         fim = leitura.instante_legivel(evento.get("endAt")) if evento.get("endAt") else ""
         partes.append(explicacao.inscricoes(periodo, inicio, fim))
     em_andamento, por_vir = [], []
-    for evento, _inicio, _fim, fase in marcos_pendentes(contexto.conteudo, contexto.instante):
+    for evento, _inicio, _fim, fase in marcos_pendentes(
+        contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
+    ):
+        # O período suspenso já foi dito pela frase do período, acima (194, FR-9653).
+        if contexto.suspensao is not None and evento.get("isRegistrationPeriod") is True:
+            continue
         nome = f"“{leitura.nome_do_evento(evento).rstrip('.')}”"
         (em_andamento if fase == "EM_ANDAMENTO" else por_vir).append(nome)
     if em_andamento:

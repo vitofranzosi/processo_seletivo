@@ -206,6 +206,22 @@ def comunicado():
     return render_comunicado_pdf(conteudo())
 
 
+def suspensao():
+    """A suspensão das inscrições (194, FR-9645): o texto montado pelo GPS e o motivo."""
+    from processo_seletivo.inscricoes.infrastructure.documento_da_suspensao import render_pdf
+    from tests.unit.inscricoes import conteudos_da_suspensao
+
+    return render_pdf(conteudos_da_suspensao.suspensao())
+
+
+def retomada():
+    """A retomada das inscrições (194, FR-9645), com a Retificação citada."""
+    from processo_seletivo.inscricoes.infrastructure.documento_da_suspensao import render_pdf
+    from tests.unit.inscricoes import conteudos_da_suspensao
+
+    return render_pdf(conteudos_da_suspensao.retomada())
+
+
 EXEMPLARES = (
     Exemplar("edital", pdfa.NIVEL_U, edital),
     Exemplar("retificacao", pdfa.NIVEL_U, retificacao),
@@ -218,4 +234,6 @@ EXEMPLARES = (
     Exemplar("relatorio-do-edital", pdfa.NIVEL_A, relatorio_do_edital),
     Exemplar("relatorio-consolidado", pdfa.NIVEL_A, relatorio_consolidado),
     Exemplar("comunicado", pdfa.NIVEL_U, comunicado),
+    Exemplar("suspensao", pdfa.NIVEL_U, suspensao),
+    Exemplar("retomada", pdfa.NIVEL_U, retomada),
 )

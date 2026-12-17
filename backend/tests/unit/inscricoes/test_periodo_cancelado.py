@@ -39,7 +39,7 @@ def _conteudo(status="PLANEJADO"):
 
 
 def test_o_periodo_cancelado_esta_encerrado_dentro_das_datas():
-    periodo = periodo_de_inscricoes(_conteudo("CANCELADO"), AGORA)
+    periodo = periodo_de_inscricoes(_conteudo("CANCELADO"), AGORA, suspensao=None)
 
     assert periodo.estado == ENCERRADO
     assert periodo.cancelado
@@ -49,20 +49,22 @@ def test_o_periodo_cancelado_esta_encerrado_dentro_das_datas():
 
 
 def test_o_periodo_cancelado_nao_recebe_inscricao():
-    assert recebe_inscricoes(status="PUBLICADO", conteudo=_conteudo(), agora=AGORA)
-    assert not recebe_inscricoes(status="PUBLICADO", conteudo=_conteudo("CANCELADO"), agora=AGORA)
+    assert recebe_inscricoes(status="PUBLICADO", conteudo=_conteudo(), agora=AGORA, suspensao=None)
+    assert not recebe_inscricoes(
+        status="PUBLICADO", conteudo=_conteudo("CANCELADO"), agora=AGORA, suspensao=None
+    )
 
 
 def test_o_periodo_nao_cancelado_continua_pela_regua_das_datas():
-    periodo = periodo_de_inscricoes(_conteudo(), AGORA)
+    periodo = periodo_de_inscricoes(_conteudo(), AGORA, suspensao=None)
     assert periodo.estado == ABERTO
     assert not periodo.cancelado
 
 
 def test_com_o_periodo_cancelado_o_conjunto_de_inscricoes_esta_fechado():
     """A distribuição e a relação do sorteio esperam o conjunto fechar, e ele fechou."""
-    assert not conjunto_fechado(_conteudo(), AGORA)
-    assert conjunto_fechado(_conteudo("CANCELADO"), AGORA)
+    assert not conjunto_fechado(_conteudo(), AGORA, suspensao=None)
+    assert conjunto_fechado(_conteudo("CANCELADO"), AGORA, suspensao=None)
 
 
 def test_a_publicacao_nao_diz_que_o_periodo_cancelado_encerrou_em_data_futura():

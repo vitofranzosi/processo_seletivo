@@ -283,7 +283,9 @@ def aferir(
         decisoes_ordenadas,
         pendentes_ordenados,
         assinatura,
-        periodo_encerrado=periodo_de_inscricoes(conteudo, instante).estado
+        # Sem a suspensão (194), e sem custo: suspenso, como aberto, não está encerrado, e o término
+        # que passa com a suspensão aberta encerra igual (`QE-2` da 194). A resposta é a mesma.
+        periodo_encerrado=periodo_de_inscricoes(conteudo, instante, suspensao=None).estado
         in (ENCERRADO, NAO_DESIGNADO),
     )
 

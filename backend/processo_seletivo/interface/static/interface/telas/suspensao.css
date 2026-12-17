@@ -1,0 +1,17 @@
+/* A suspensão e a retomada das inscrições (194, contracts/telas.md §2 e §3). Os componentes são os
+   da folha comum; aqui, só o que é desta tela. Uma coluna no estreito, e os botões empilham com o
+   principal primeiro, sem largura mínima que estoure os 375 px (UX-1405). */
+.o-que-o-ato-faz ul{margin:.25rem 0 1rem;padding-left:1.25rem;max-width:46rem}
+.alcance-do-ato p{margin:.25rem 0 1rem;max-width:46rem}
+.limite{font-weight:400;color:var(--texto-fraco);font-size:.875rem;margin-left:.35rem}
+#motivo{width:100%;font-family:inherit;line-height:1.5}
+.problemas-do-motivo ul{margin:.25rem 0 .75rem;padding-left:1.25rem;color:var(--vermelho)}
+.problemas-do-motivo a{color:inherit}
+.acoes-da-suspensao{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.previa-da-suspensao{margin:1.5rem 0}
+.folha-da-previa{border:1px solid var(--linha);border-radius:var(--raio);padding:1rem 1.25rem;
+  background:var(--branco);max-width:46rem}
+.folha-da-previa p{overflow-wrap:anywhere}
+.publicar-a-suspensao{margin:1.5rem 0}
+.publicar-a-suspensao .consequencias ul{margin:.25rem 0 1rem;padding-left:1.25rem}
+#mudou-depois-da-previa{color:var(--amarelo)}

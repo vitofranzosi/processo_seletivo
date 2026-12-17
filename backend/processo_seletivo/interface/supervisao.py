@@ -39,10 +39,12 @@ from processo_seletivo.editais.domain.fase_do_evento import (
     instantes_do_evento,
     marcos_pendentes,
 )
+from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
 from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
     ENCERRADO,
     FUTURO,
+    SUSPENSO,
     periodo_de_inscricoes,
 )
 from processo_seletivo.inscricoes.models import Inscricao
@@ -101,6 +103,12 @@ class PeriodoDeInscricoes:
     restante: timedelta | None = None
     # O período declarado cancelado não recebe (RC-119); a tela o diz, e não as datas.
     cancelado: bool = False
+    # Desde quando as inscrições estão suspensas (194, FR-9657); `None` sem suspensão.
+    suspensa_desde: datetime | None = None
+
+    @property
+    def suspenso(self) -> bool:
+        return self.situacao == SUSPENSO
 
     @property
     def em_curso(self) -> bool:
@@ -363,7 +371,7 @@ def submetidas_nas_ultimas_24h(processo, agora):
 # ---------------------------------------------------------------------------
 
 
-def periodo_do_edital(conteudo, agora):
+def periodo_do_edital(conteudo, agora, *, suspensao):
     """`(PeriodoDeInscricoes | None, ausência)` — o prazo daquele Edital, ou o que falta dele.
 
     A leitura é a da `009`, e não uma segunda: o Evento **marcado** é quem diz qual é o período, e
@@ -371,12 +379,17 @@ def periodo_do_edital(conteudo, agora):
     """
     if conteudo is None:
         return None, SEM_CRONOGRAMA
-    lido = periodo_de_inscricoes(conteudo, agora)
+    lido = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
     if not lido.designado:
         return None, SEM_PERIODO
     # Sem término declarado não há contagem regressiva: inventar um fechamento seria o sistema
-    # fixando prazo que o Edital não fixou.
-    restante = lido.fim - agora if lido.fim is not None and lido.estado != ENCERRADO else None
+    # fixando prazo que o Edital não fixou. Nem com as inscrições suspensas (194): não se sabe se a
+    # suspensão será retomada antes do término, e a contagem diria que o prazo está correndo.
+    restante = (
+        lido.fim - agora
+        if lido.fim is not None and lido.estado not in (ENCERRADO, SUSPENSO)
+        else None
+    )
     return (
         PeriodoDeInscricoes(
             inicio=lido.inicio,
@@ -384,12 +397,13 @@ def periodo_do_edital(conteudo, agora):
             situacao=lido.estado,
             restante=restante,
             cancelado=lido.cancelado,
+            suspensa_desde=lido.suspensa_desde,
         ),
         "",
     )
 
 
-def marcos_do_edital(edital, conteudo, agora):
+def marcos_do_edital(edital, conteudo, agora, *, suspensao):
     """Os marcos que ainda vêm, em ordem cronológica e sem os cancelados (`FR-021`).
 
     A lista é a de `fase_do_evento.marcos_pendentes`, que desceu para o domínio com a régua (047,
@@ -404,7 +418,7 @@ def marcos_do_edital(edital, conteudo, agora):
             fim=fim,
             fase=fase,
         )
-        for evento, inicio, fim, fase in marcos_pendentes(conteudo, agora)
+        for evento, inicio, fim, fase in marcos_pendentes(conteudo, agora, suspensao=suspensao)
     )
 
 
@@ -456,8 +470,11 @@ def pulso(processo, *, agora=None):
     agora = agora or timezone.now()
     contagens = contagens_por_edital(processo)
     por_edital = []
-    for edital, conteudo in leitura_dos_editais(processo):
-        periodo, ausencia = periodo_do_edital(conteudo, agora)
+    lidos = list(leitura_dos_editais(processo))
+    # As suspensões das inscrições de todos os Editais, numa consulta (194, T-004).
+    suspensoes = suspensoes_abertas([edital.id for edital, _conteudo in lidos])
+    for edital, conteudo in lidos:
+        periodo, ausencia = periodo_do_edital(conteudo, agora, suspensao=suspensoes.get(edital.id))
         por_edital.append(
             PulsoDoEdital(
                 edital=edital,
@@ -467,7 +484,9 @@ def pulso(processo, *, agora=None):
                 periodo=periodo,
                 ausencia=ausencia,
                 serie=serie_do_edital(edital, periodo, agora),
-                proximos_marcos=marcos_do_edital(edital, conteudo, agora),
+                proximos_marcos=marcos_do_edital(
+                    edital, conteudo, agora, suspensao=suspensoes.get(edital.id)
+                ),
             )
         )
     por_edital = tuple(por_edital)

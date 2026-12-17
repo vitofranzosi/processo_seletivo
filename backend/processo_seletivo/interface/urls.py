@@ -19,6 +19,7 @@ from processo_seletivo.interface import (
     prototipo_do_assistente,
     relatorio,
     resultados_da_etapa,
+    suspensao,
     trilha_da_unidade,
     unidades,
     verificacao,
@@ -980,6 +981,23 @@ urlpatterns = [
     # comunicado é do Edital inteiro (FR-9405). O publicado é endereçado pelo número, que é o que a
     # tela e o documento dizem; o rascunho, pelo identificador, porque não tem número (FR-9417).
     path("editais/<uuid:edital_id>/comunicados/", comunicados.comunicados, name="comunicados"),
+    # A suspensão e a retomada das inscrições (194, `contracts/atos.md` § Rotas): duas páginas de
+    # escrever, conferir e publicar, e o PDF da prévia, composto na hora.
+    path(
+        "editais/<uuid:edital_id>/inscricoes/suspender",
+        suspensao.suspender,
+        name="suspender-inscricoes",
+    ),
+    path(
+        "editais/<uuid:edital_id>/inscricoes/retomar",
+        suspensao.retomar,
+        name="retomar-inscricoes",
+    ),
+    path(
+        "editais/<uuid:edital_id>/inscricoes/previa/<slug:ato>.pdf",
+        suspensao.previa_pdf,
+        name="inscricoes-previa-pdf",
+    ),
     path(
         "editais/<uuid:edital_id>/comunicados/novo",
         comunicados.comunicado_novo,

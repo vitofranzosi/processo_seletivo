@@ -28,6 +28,18 @@ convite. O motivo registrado no ato não é dito (FR-764).
   </span>
   {% endif %}
 </p>
+{% elif periodo.estado == "suspenso" %}
+{% comment %}
+**Suspensas, e não encerradas** (194, FR-9650, FR-9672). Nenhum "Faltam N dias": não se sabe se a
+suspensão será retomada antes do término. O documento é o da suspensão aberta.
+{% endcomment %}
+<p class="situacao suspenso">
+  {% if periodo.antes_da_abertura %}Inscrições suspensas antes da abertura, prevista para {{ periodo.inicio|date:"d/m/Y" }}.{% else %}Inscrições suspensas desde {{ periodo.suspensa_desde|date:"d/m/Y" }} às {{ periodo.suspensa_desde|date:"H\hi" }}.{% endif %}
+  {% if suspensao %}<a href="{% url 'portal:suspensao-documento' edital_id suspensao.numero %}">Veja o documento.</a>{% endif %}
+</p>
+{% elif periodo.estado == "encerrado" and periodo.suspensa_desde and not periodo.cancelado %}
+{% comment %}O término passou com as inscrições suspensas (194, `QE-2`, FR-9674): as duas coisas, e não só "encerradas".{% endcomment %}
+<p class="situacao encerrado">Inscrições suspensas em {{ periodo.suspensa_desde|date:"d/m/Y" }} e encerradas no término publicado, {{ periodo.fim|date:"d/m/Y" }}, sem retomada.</p>
 {% elif periodo.estado == "futuro" %}
 <p class="situacao futuro">Inscrições começam em {{ periodo.inicio|date:"d/m/Y" }}{% if periodo.inicio %} às {{ periodo.inicio|date:"H\hi" }}{% endif %}{% if periodo.fim %} e vão até {{ periodo.fim|date:"d/m/Y" }}{% endif %}.</p>
 {% elif periodo.cancelado %}

@@ -55,7 +55,7 @@ def conteudo(*eventos, etapas=()):
 
 
 def marcos(*eventos, edital=EDITAL_A, agora=AGORA, etapas=()):
-    return ag.marcos_do_conteudo(edital, conteudo(*eventos, etapas=etapas), agora)
+    return ag.marcos_do_conteudo(edital, conteudo(*eventos, etapas=etapas), agora, suspensao=None)
 
 
 # ---- marco pontual × período (FR-2618 a FR-2620, D-002) --------------------------------------
@@ -179,6 +179,7 @@ def test_periodos_ditos_uma_vez_sem_os_cancelados():
             evento("p", quando(12, 9)),
         ),
         AGORA,
+        suspensao=None,
     )
     assert [(p.evento_id, p.intervalo, p.fase) for p in periodos] == [
         ("i", "03/11 a 15/11", ag.EM_CURSO)
@@ -187,7 +188,10 @@ def test_periodos_ditos_uma_vez_sem_os_cancelados():
 
 def test_periodo_de_inscricoes_sem_termino_segue_em_curso_pela_regua_do_periodo():
     (periodo,) = ag.periodos_do_conteudo(
-        EDITAL_A, conteudo(evento("i", quando(3, 9), isRegistrationPeriod=True)), AGORA
+        EDITAL_A,
+        conteudo(evento("i", quando(3, 9), isRegistrationPeriod=True)),
+        AGORA,
+        suspensao=None,
     )
     assert periodo.fase == ag.EM_CURSO
     assert periodo.restante(HOJE) == "sem término declarado"
@@ -199,14 +203,14 @@ def test_periodo_de_inscricoes_sem_termino_segue_em_curso_pela_regua_do_periodo(
 )
 def test_o_tempo_que_falta_e_em_dias_corridos(fim, esperado):
     (periodo,) = ag.periodos_do_conteudo(
-        EDITAL_A, conteudo(evento("i", quando(3, 9), quando(fim, 23))), AGORA
+        EDITAL_A, conteudo(evento("i", quando(3, 9), quando(fim, 23))), AGORA, suspensao=None
     )
     assert periodo.restante(HOJE) == esperado
 
 
 def test_periodo_toca_e_abrange_um_dia_com_as_bordas():
     (periodo,) = ag.periodos_do_conteudo(
-        EDITAL_A, conteudo(evento("i", quando(3, 9), quando(15, 18))), AGORA
+        EDITAL_A, conteudo(evento("i", quando(3, 9), quando(15, 18))), AGORA, suspensao=None
     )
     assert periodo.abrange(date(2026, 11, 10))
     assert periodo.abrange(date(2026, 11, 3)) and periodo.abrange(date(2026, 11, 15))
@@ -217,7 +221,10 @@ def test_periodo_toca_e_abrange_um_dia_com_as_bordas():
 
 def test_periodo_aberto_sem_termino_toca_todo_mes_depois_do_inicio():
     (periodo,) = ag.periodos_do_conteudo(
-        EDITAL_A, conteudo(evento("i", quando(3, 9), isRegistrationPeriod=True)), AGORA
+        EDITAL_A,
+        conteudo(evento("i", quando(3, 9), isRegistrationPeriod=True)),
+        AGORA,
+        suspensao=None,
     )
     assert periodo.toca(ag.janela_do_mes(2027, 3))
     assert not periodo.toca(ag.janela_do_mes(2026, 10))
@@ -358,8 +365,10 @@ def test_o_dia_conta_os_cancelados_a_parte():
 def grade_com(*eventos, ano=2026, mes=11, edital=EDITAL_A, agora=AGORA):
     dados = conteudo(*eventos)
     janela = ag.janela_do_mes(ano, mes)
-    marcos_do_mes = ag.na_janela(ag.marcos_do_conteudo(edital, dados, agora), janela)
-    periodos = ag.periodos_do_conteudo(edital, dados, agora)
+    marcos_do_mes = ag.na_janela(
+        ag.marcos_do_conteudo(edital, dados, agora, suspensao=None), janela
+    )
+    periodos = ag.periodos_do_conteudo(edital, dados, agora, suspensao=None)
     grade = ag.semanas_do_mes(ano, mes, marcos_do_mes, HOJE, periodos=periodos)
     return {dia.data: dia for semana in grade for dia in semana if dia.data}, marcos_do_mes
 
@@ -427,6 +436,7 @@ def test_a_fase_do_periodo_nao_diz_em_curso_de_outro_dia():
             evento("f", quando(21, 9), quando(25, 18)),
         ),
         AGORA,
+        suspensao=None,
     )
     assert [passado.rotulo_da_fase, hoje.rotulo_da_fase, futuro.rotulo_da_fase] == [
         "já passou",

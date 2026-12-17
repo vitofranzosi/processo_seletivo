@@ -33,7 +33,9 @@ def consultas_da_confirmacao(escala):
 # Medido em 01/11/2026: 23 consultas com 38 e com 362 inscrições, no Edital com o período correndo.
 # 25 desde a `153` (FR-6124): a passagem ao setor procura a definição e as convocações com desfecho;
 # sem pessoa apta, para aí.
-ORCAMENTO = 25
+# 27 desde a `194` (FR-9661): a suspensão das inscrições aberta, uma consulta nas pendências e uma
+# no relatório que a confirmação lê — constantes, e não crescem com as inscrições.
+ORCAMENTO = 27
 
 
 @pytest.mark.parametrize("escala", [1, 10])

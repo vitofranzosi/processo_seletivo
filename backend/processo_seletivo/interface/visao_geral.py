@@ -24,11 +24,13 @@ from django.utils import timezone
 # chamadores de sempre (relatório do Edital, testes da 041).
 from processo_seletivo.editais.domain import cadastro_de_reserva
 from processo_seletivo.editais.domain.quadro import QuadroDoEdital, vagas_do_conteudo  # noqa: F401
+from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
 from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
     ENCERRADO,
     FUTURO,
     NAO_DESIGNADO,
+    SUSPENSO,
     periodo_de_inscricoes,
 )
 from processo_seletivo.inscricoes.models import Inscricao
@@ -134,6 +136,9 @@ class SituacaoDoPeriodo:
     fim: datetime | None = None
     # O período declarado cancelado é `ENCERRADO` para o filtro, e dito cancelado na linha (RC-119).
     cancelado: bool = False
+    # A suspensão das inscrições (194): desde quando, no estado `suspenso` e no `encerrado` em que o
+    # término passou com ela aberta (FR-9674).
+    suspensa_desde: datetime | None = None
 
     @property
     def aberto(self) -> bool:
@@ -335,7 +340,7 @@ ORDENS = {
     "razao": "Inscr./vaga",
 }
 SENTIDOS_LEGIVEIS = {"desc": "Decrescente", "asc": "Crescente"}
-SITUACOES_DO_PERIODO = (FUTURO, ABERTO, ENCERRADO, NAO_DESIGNADO)
+SITUACOES_DO_PERIODO = (FUTURO, ABERTO, SUSPENSO, ENCERRADO, NAO_DESIGNADO)
 
 SENTIDO_PADRAO = "desc"
 SENTIDOS = ("asc", "desc")
@@ -437,15 +442,19 @@ def _editais_do_recorte(actor, recorte):
 # ---------------------------------------------------------------------------
 
 
-def situacao_do_periodo(conteudo, agora):
+def situacao_do_periodo(conteudo, agora, *, suspensao):
     """`SituacaoDoPeriodo` ou `Ausencia` — pela leitura da `009`, e não por uma segunda."""
     if conteudo is None:
         return Ausencia(NAO_PUBLICADO, "sem conteúdo publicado")
-    lido = periodo_de_inscricoes(conteudo, agora)
+    lido = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
     if not lido.designado:
         return Ausencia(NAO_DISPONIVEL, "o cronograma não designou período de inscrições")
     return SituacaoDoPeriodo(
-        estado=lido.estado, inicio=lido.inicio, fim=lido.fim, cancelado=lido.cancelado
+        estado=lido.estado,
+        inicio=lido.inicio,
+        fim=lido.fim,
+        cancelado=lido.cancelado,
+        suspensa_desde=lido.suspensa_desde,
     )
 
 
@@ -604,9 +613,9 @@ def perfis_do_edital(conteudo, contagem, periodo):
     return tuple(perfis), quadro
 
 
-def linha_do_edital(edital, conteudo, contagem, agora):
+def linha_do_edital(edital, conteudo, contagem, agora, *, suspensao):
     """Uma linha da tabela, com as quatro grafias de ausência no lugar delas (`FR-594`)."""
-    periodo = situacao_do_periodo(conteudo, agora)
+    periodo = situacao_do_periodo(conteudo, agora, suspensao=suspensao)
     submetidas_por_perfil = (contagem or {}).get("submetidas", {})
     rascunhos_por_perfil = (contagem or {}).get("rascunhos", {})
     total_submetidas = sum(submetidas_por_perfil.values())
@@ -768,7 +777,7 @@ def _ordenar(linhas, recorte):
 def ler(actor, parametros, *, agora=None, hoje=None):
     """A página inteira, num número **fixo** de consultas (`SC-209`).
 
-    Cinco leituras, e nenhuma cresce com o número de Editais: os anos do seletor, os Editais do
+    Seis leituras, e nenhuma cresce com o número de Editais: os anos do seletor, os Editais do
     recorte, o par que resolve a versão vigente de cada um, e a agregação de inscrições. A
     materialização acontece **depois** dos filtros relacionais, e por isso o custo acompanha o
     recorte e não o acervo (`FR-598`, `FR-599`).
@@ -782,9 +791,17 @@ def ler(actor, parametros, *, agora=None, hoje=None):
         for edital in editais
     }
     contagens = contagens_por_edital(editais)
+    # A sexta leitura, e também não cresce com o recorte: as suspensões abertas (194, T-004).
+    suspensoes = suspensoes_abertas([edital.pk for edital in editais])
 
     linhas = [
-        linha_do_edital(edital, conteudos[edital.pk], contagens.get(edital.pk), agora)
+        linha_do_edital(
+            edital,
+            conteudos[edital.pk],
+            contagens.get(edital.pk),
+            agora,
+            suspensao=suspensoes.get(edital.pk),
+        )
         for edital in editais
     ]
     # **A situação do período entra aqui, e não no filtro relacional**: ela mora no snapshot, e

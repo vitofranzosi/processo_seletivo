@@ -65,4 +65,5 @@ def test_a_lista_com_inscricoes_cabe_no_orcamento(client, selecao):
     rascunho(selecao, PERFIL_DOCENTE)
     rascunho(selecao, PERFIL_TECNICO)
 
-    assert consultas_da_lista(client) <= 12
+    # 13 desde a `194` (T-004): as suspensões das inscrições dos Editais da lista, numa consulta só.
+    assert consultas_da_lista(client) <= 13

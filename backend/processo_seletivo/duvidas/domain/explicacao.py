@@ -54,10 +54,26 @@ def nao_informa(assunto: str, canal_em_palavras: str) -> str:
 
 
 def inscricoes(periodo, inicio, fim) -> str:
-    from processo_seletivo.inscricoes.domain.periodo import ABERTO, ENCERRADO, FUTURO
+    from django.utils import timezone
+
+    from processo_seletivo.inscricoes.domain.periodo import ABERTO, ENCERRADO, FUTURO, SUSPENSO
 
     if periodo.cancelado:
         return "O período de inscrições foi declarado cancelado no cronograma."
+    # **Suspensas, e não "abertas"** (194, FR-9653): a pergunta livre e as respostas fixas leem
+    # daqui, e o documento da suspensão está na lista de documentos da página da seleção.
+    if periodo.estado == SUSPENSO:
+        desde = f"{timezone.localtime(periodo.suspensa_desde):%d/%m/%Y}"
+        return (
+            f"As inscrições estão suspensas desde {desde}: o sistema não recebe inscrição agora. "
+            "O documento da suspensão está em “Edital e documentos”, na página da seleção."
+        )
+    if periodo.estado == ENCERRADO and periodo.suspensa_desde is not None:
+        desde = f"{timezone.localtime(periodo.suspensa_desde):%d/%m/%Y}"
+        return (
+            f"As inscrições foram suspensas em {desde} e encerraram no término publicado, {fim}, "
+            "sem retomada."
+        )
     if periodo.estado == ABERTO:
         return (
             f"As inscrições estão abertas até {fim}."

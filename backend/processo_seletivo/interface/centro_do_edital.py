@@ -83,6 +83,8 @@ def desenhar(request, leitura):
             "conducao_do_imutavel": leitura.conducao_do_imutavel,
             # Os comunicados do Edital no cartão "Documentos publicados" (192, FR-9466).
             "comunicados_no_centro": leitura.comunicados_no_centro,
+            # A suspensão das inscrições: o retorno do ato e o histórico (194, FR-9658).
+            "suspensao_no_centro": leitura.suspensao_no_centro,
             # O retorno do ato que acabou de acontecer (138, FR-4865): publicar e encerrar chegam
             # aqui.
             "conferencia_do_ato": leitura.conferencia_do_ato,

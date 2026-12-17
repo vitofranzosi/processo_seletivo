@@ -20,6 +20,7 @@ from processo_seletivo.avaliacoes.domain.conjunto import (
 from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.editais.domain.recortes import exigir_recorte_operacional
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -94,8 +95,13 @@ def publicar_relacao(
         # de fora quem se inscrevesse depois, e a saída era um segundo ato público para corrigir o
         # primeiro. A regra é a da distribuição, e é a mesma função: as duas partem do mesmo fato.
         # Vale também para a sucessora — uma relação nova com o período aberto repete o defeito.
+        # A suspensão lida sob a trava do comando (194): congelar com as inscrições suspensas é
+        # recusado pela mesma regra do período aberto (FR-9660).
         recusa = recusa_por_inscricoes_em_curso(
-            versao.content, ctx.now, consequencia=CONGELAR_A_RELACAO
+            versao.content,
+            ctx.now,
+            suspensao=suspensao_aberta(edital.id),
+            consequencia=CONGELAR_A_RELACAO,
         )
         if recusa is not None:
             raise recusa

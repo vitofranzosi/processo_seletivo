@@ -147,7 +147,7 @@ def test_portal_e_gestao_dizem_a_mesma_fase_para_cada_evento(client, publicado):
     corpo = client.get(reverse("portal:selecao", args=[publicado.id])).content.decode()
 
     for evento in conteudo["schedule"]:
-        fase = fase_do_evento(evento, conteudo, agora)
+        fase = fase_do_evento(evento, conteudo, agora, suspensao=None)
         esperada = CLASSE[fase] if fase else "cancelado"
         trecho = linha(corpo, evento["description"])
         assert f'class="marco {esperada}"' in trecho, (evento["description"], fase, trecho)
@@ -173,9 +173,9 @@ def test_o_periodo_marcado_como_cancelado_e_dito_cancelado():
     }
     conteudo = {"schedule": [periodo]}
 
-    assert leitura.situacao_do_evento(periodo, conteudo, agora) == "cancelado"
-    assert leitura.cronograma(conteudo, agora)[0]["situacao"] == "cancelado"
-    assert not recebe_inscricoes(status="PUBLICADO", conteudo=conteudo, agora=agora)
+    assert leitura.situacao_do_evento(periodo, conteudo, agora, suspensao=None) == "cancelado"
+    assert leitura.cronograma(conteudo, agora, suspensao=None)[0]["situacao"] == "cancelado"
+    assert not recebe_inscricoes(status="PUBLICADO", conteudo=conteudo, agora=agora, suspensao=None)
 
 
 def test_o_acompanhamento_le_a_mesma_regua(client, enviada, selecao):
@@ -191,8 +191,9 @@ def test_o_acompanhamento_le_a_mesma_regua(client, enviada, selecao):
 
     for evento in conteudo["schedule"]:
         nome = evento.get("description") or evento.get("type")
-        assert f'class="marco {leitura.situacao_do_evento(evento, conteudo, agora)}"' in linha(
-            bloco, nome
+        assert (
+            f'class="marco {leitura.situacao_do_evento(evento, conteudo, agora, suspensao=None)}"'
+            in linha(bloco, nome)
         )
 
 

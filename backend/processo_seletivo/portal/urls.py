@@ -278,6 +278,18 @@ urlpatterns = [
         views.comunicado_em_pdf,
         name="comunicado-documento",
     ),
+    # Os documentos da suspensão e da retomada das inscrições (194, FR-9640): os bytes gravados no
+    # ato, pelo número, que é o que a lista diz. Não passam pela chave (FR-9693).
+    path(
+        "<uuid:edital_id>/suspensoes/<int:numero>/documento.pdf",
+        views.suspensao_em_pdf,
+        name="suspensao-documento",
+    ),
+    path(
+        "<uuid:edital_id>/retomadas/<int:numero>/documento.pdf",
+        views.retomada_em_pdf,
+        name="retomada-documento",
+    ),
     # O assistente na página da seleção, só no desenvolvimento local (074): desligada a chave, as
     # três respondem 404, como qualquer endereço que não existe.
     path(

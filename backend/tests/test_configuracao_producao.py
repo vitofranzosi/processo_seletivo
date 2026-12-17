@@ -155,6 +155,13 @@ def test_os_comunicados_do_edital_vem_desligados_em_producao():
     assert _carregar(COMUNICADOS_DO_EDITAL="true").COMUNICADOS_DO_EDITAL is True
 
 
+def test_a_suspensao_das_inscricoes_vem_desligada_em_producao():
+    """A chave da suspensão (194, FR-9692): ligada fora de produção, e desligada nela até a G-2."""
+    assert _carregar().SUSPENSAO_DAS_INSCRICOES is False
+    assert importlib.import_module("config.settings.base").SUSPENSAO_DAS_INSCRICOES is True
+    assert _carregar(SUSPENSAO_DAS_INSCRICOES="true").SUSPENSAO_DAS_INSCRICOES is True
+
+
 @pytest.mark.parametrize(
     ("alteracoes", "variavel"),
     [

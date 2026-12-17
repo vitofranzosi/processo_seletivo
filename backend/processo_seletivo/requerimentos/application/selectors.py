@@ -115,6 +115,29 @@ ATUALIZACAO_NAO_ENVIADA = (
 )
 
 
+def _frase_do_fechamento(fechamento):
+    """O título e a explicação do Requerimento cuja inscrição não pode ser enviada agora."""
+    from django.utils import timezone
+
+    from processo_seletivo.inscricoes.application import suspensao
+
+    motivo, quando = fechamento or ("", None)
+    dia = f"{timezone.localtime(quando):%d/%m/%Y}" if quando is not None else ""
+    if motivo == suspensao.SUSPENSAS:
+        return (
+            "As inscrições estão suspensas",
+            f"As inscrições estão suspensas desde {dia}. O que você guardou continua aqui, só "
+            "para leitura; se as inscrições forem retomadas, você poderá continuar.",
+        )
+    if motivo == suspensao.EDITAL_CANCELADO:
+        return (
+            "O Edital foi cancelado",
+            f"O Edital foi cancelado{f' em {dia}' if dia else ''}. Esta inscrição não foi enviada; "
+            "o que você guardou continua aqui, só para leitura.",
+        )
+    return INSCRICOES_ENCERRADAS
+
+
 def leitura(
     apurado,
     *,
@@ -160,7 +183,9 @@ def leitura(
         )
         escrevivel = False
     elif escrevivel and getattr(apurado, "inscricao_encerrada", False):
-        titulo, explicacao = INSCRICOES_ENCERRADAS
+        # **O motivo do fechamento, e não sempre "terminaram"** (194, FR-9632, UX-1404): as
+        # inscrições suspensas voltam, e o Edital cancelado não "terminou".
+        titulo, explicacao = _frase_do_fechamento(getattr(apurado, "fechamento", None))
         escrevivel = False
     elif escrevivel and getattr(apurado, "prazo_decorrido", False):
         # A mesma frase dos documentos da convocação (115, FR-3612, FR-3622): o prazo é um só.

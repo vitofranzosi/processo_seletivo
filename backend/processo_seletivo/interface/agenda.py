@@ -42,6 +42,8 @@ from processo_seletivo.editais.domain.fase_do_evento import (
     fase_do_evento,
     instantes_do_evento,
 )
+from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
+from processo_seletivo.inscricoes.domain.periodo import SUSPENSO, periodo_de_inscricoes
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application.selectors import (
     retificacoes_a_vigorar,
@@ -218,9 +220,14 @@ class Periodo:
     intervalo: str
     especie: str
     fase: str
+    # O período de inscrições suspenso (194, FR-9657): a fase continua "em curso" para a ordem e as
+    # contagens, que é o que ele é — não acabou —, e o rótulo diz desde quando está suspenso.
+    suspenso_desde: datetime | None = None
 
     @property
     def rotulo_da_fase(self):
+        if self.suspenso_desde is not None:
+            return f"inscrições suspensas desde {timezone.localtime(self.suspenso_desde):%d/%m/%Y}"
         return ROTULO_DA_FASE_DO_PERIODO[self.fase]
 
     def toca(self, janela):
@@ -442,11 +449,11 @@ def _fase_do_ponto(instante, agora):
     return FASE_DA_REGUA[calendario.fase(instante, None, agora=agora)]
 
 
-def _considerado(edital, evento, conteudo, agora):
+def _considerado(edital, evento, conteudo, agora, *, suspensao):
     """O Edital encerrado só mostra o Evento que já passou inteiro (`D-009`)."""
     if not edital.encerrado:
         return True
-    return fase_do_evento(evento, conteudo, agora) == calendario.CONCLUIDO
+    return fase_do_evento(evento, conteudo, agora, suspensao=suspensao) == calendario.CONCLUIDO
 
 
 def _intervalo(inicio, fim):
@@ -455,7 +462,7 @@ def _intervalo(inicio, fim):
     return f"{dia_e_mes(no_dia(inicio))} a {dia_e_mes(no_dia(fim))}"
 
 
-def marcos_do_conteudo(edital, conteudo, agora):
+def marcos_do_conteudo(edital, conteudo, agora, *, suspensao):
     """Os marcos que o cronograma vigente de um Edital produz (`FR-2618` a `FR-2622`).
 
     O Evento pontual é um marco; o período, dois — e nenhum nos dias do meio (`D-002`). Os
@@ -465,7 +472,7 @@ def marcos_do_conteudo(edital, conteudo, agora):
     marcos = []
     for evento in eventos_do_conteudo(conteudo):
         inicio, fim = instantes_do_evento(evento)
-        if inicio is None or not _considerado(edital, evento, conteudo, agora):
+        if inicio is None or not _considerado(edital, evento, conteudo, agora, suspensao=suspensao):
             continue
         comum = {
             "evento_id": str(evento.get("id")),
@@ -515,7 +522,7 @@ def marcos_do_conteudo(edital, conteudo, agora):
     return marcos
 
 
-def periodos_do_conteudo(edital, conteudo, agora):
+def periodos_do_conteudo(edital, conteudo, agora, *, suspensao):
     """Os períodos do cronograma vigente, ditos uma vez (`FR-2627`, `FR-2633`).
 
     A fase é a do **Evento**, pela régua com o período de inscrições (`fase_do_evento`). O período
@@ -527,9 +534,9 @@ def periodos_do_conteudo(edital, conteudo, agora):
         inicio, fim = instantes_do_evento(evento)
         if inicio is None or esta_cancelado(evento) or not _e_periodo(evento, inicio, fim):
             continue
-        if not _considerado(edital, evento, conteudo, agora):
+        if not _considerado(edital, evento, conteudo, agora, suspensao=suspensao):
             continue
-        fase = fase_do_evento(evento, conteudo, agora)
+        fase = fase_do_evento(evento, conteudo, agora, suspensao=suspensao)
         if fase is None:
             continue
         periodos.append(
@@ -542,9 +549,17 @@ def periodos_do_conteudo(edital, conteudo, agora):
                 intervalo=_intervalo(inicio, fim),
                 especie=especie_do_evento(evento, ligados),
                 fase=FASE_DA_REGUA[fase],
+                suspenso_desde=_suspenso_desde(evento, conteudo, agora, suspensao),
             )
         )
     return periodos
+
+
+def _suspenso_desde(evento, conteudo, agora, suspensao):
+    if suspensao is None or evento.get("isRegistrationPeriod") is not True:
+        return None
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
+    return periodo.suspensa_desde if periodo.estado == SUSPENSO else None
 
 
 def marco_da_validade(edital, leitura, agora, *, abre_validade=False):
@@ -794,6 +809,8 @@ def ler(ator, parametros, *, agora=None):
     versoes = versoes_vigentes(edital_ids=[edital.pk for edital in editais], at=agora)
     a_vigorar = retificacoes_a_vigorar([edital.pk for edital in editais], agora)
     validades = leituras_em_lote(editais, agora)
+    # As suspensões das inscrições, numa consulta (194, T-004).
+    suspensoes = suspensoes_abertas([edital.pk for edital in editais])
     abre = None
 
     considerados, todos_marcos, todos_periodos, opcoes = [], [], [], []
@@ -803,8 +820,13 @@ def ler(ator, parametros, *, agora=None):
             continue
         da_agenda = EditalDaAgenda.de(edital)
         considerados.append((edital.pk, da_agenda))
-        todos_marcos.extend(marcos_do_conteudo(da_agenda, versao.content, agora))
-        todos_periodos.extend(periodos_do_conteudo(da_agenda, versao.content, agora))
+        suspensao = suspensoes.get(edital.pk)
+        todos_marcos.extend(
+            marcos_do_conteudo(da_agenda, versao.content, agora, suspensao=suspensao)
+        )
+        todos_periodos.extend(
+            periodos_do_conteudo(da_agenda, versao.content, agora, suspensao=suspensao)
+        )
         leitura = validades[edital.pk]
         if abre is None and leitura.situacao.termino is not None:
             abre = _quem_abre_a_validade(ator)

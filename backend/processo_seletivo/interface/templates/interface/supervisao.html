@@ -97,6 +97,8 @@ quem navega por marcos salte de uma para a outra sem varrer a página (UX-006).
     <p class="nenhuma">O cronograma deste Edital não marca nenhum Evento como período de inscrições.</p>
     {% elif item.periodo.cancelado %}
     <p>Período de inscrições cancelado: o Edital não recebe inscrição.</p>
+    {% elif item.periodo.suspenso %}
+    <p>Inscrições suspensas desde {{ item.periodo.suspensa_desde|date:"d/m/Y, H\hi" }}: o Edital não recebe inscrição até a retomada. Término publicado: {% if item.periodo.fim %}{{ item.periodo.fim|date:"d/m/Y, H\hi" }}{% else %}não declarado{% endif %}.</p>
     {% else %}
     <p>
       Inscrições de {{ item.periodo.inicio|date:"d/m/Y, H\hi" }}

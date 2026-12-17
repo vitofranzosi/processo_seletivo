@@ -184,7 +184,11 @@ def _carregar(casos, *, com_documentos=False):
             por_edital[caso.edital_id] = (
                 (Periodo(NAO_DESIGNADO), None)
                 if conteudo is None
-                else (periodo_de_inscricoes(conteudo, agora), _regra_que_afeta_efeitos(conteudo))
+                # Sem a suspensão, como `evidencias.periodo_do_envio` (`QE-6` da 194, provisória).
+                else (
+                    periodo_de_inscricoes(conteudo, agora, suspensao=None),
+                    _regra_que_afeta_efeitos(conteudo),
+                )
             )
         caso.periodo_do_envio, caso.norma_vigente = por_edital[caso.edital_id]
         caso.inscricoes_do_universo = [

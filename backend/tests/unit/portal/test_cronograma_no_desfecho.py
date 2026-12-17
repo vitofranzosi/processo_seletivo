@@ -40,7 +40,10 @@ CONTEUDO = {
 
 
 def situacoes(conteudo, desfecho):
-    return [item["situacao"] for item in leitura.cronograma(conteudo, AGORA, desfecho=desfecho)]
+    return [
+        item["situacao"]
+        for item in leitura.cronograma(conteudo, AGORA, desfecho=desfecho, suspensao=None)
+    ]
 
 
 def test_sem_desfecho_as_tres_fases_continuam():
@@ -69,9 +72,12 @@ def test_a_frase_so_existe_quando_alguma_linha_foi_interrompida():
     desfecho = Desfecho(alcance=EDITAL, operacao=ENCERRADO, em=AGORA)
     cumprido = {"schedule": [evento(0, timedelta(days=-20), timedelta(days=-19))]}
 
-    interrompido = leitura.cronograma(CONTEUDO, AGORA, desfecho=desfecho)
-    inteiro = leitura.cronograma(cumprido, AGORA, desfecho=desfecho)
+    interrompido = leitura.cronograma(CONTEUDO, AGORA, desfecho=desfecho, suspensao=None)
+    inteiro = leitura.cronograma(cumprido, AGORA, desfecho=desfecho, suspensao=None)
 
     assert leitura.desfecho_do_cronograma(interrompido, desfecho) is desfecho
     assert leitura.desfecho_do_cronograma(inteiro, desfecho) is None
-    assert leitura.desfecho_do_cronograma(leitura.cronograma(CONTEUDO, AGORA), None) is None
+    assert (
+        leitura.desfecho_do_cronograma(leitura.cronograma(CONTEUDO, AGORA, suspensao=None), None)
+        is None
+    )

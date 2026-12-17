@@ -84,6 +84,11 @@ PAPEIS = {
             "edital:criar",
             "edital:encerrar",
             "edital:cancelar",
+            # Suspender e retomar as inscrições (194, FR-9680, `QE-1`). **Capacidade própria, e
+            # não a de cancelar**: uma interrompe de modo reversível e a outra não, e a matriz não
+            # deve misturá-las. Só do Gestor: nem a presidência a ganha pelo vínculo. A grafia é
+            # conferida por `tests/authorization/test_papel_da_suspensao.py`.
+            "inscricoes:suspender",
             # Cancelar Retificação é do Gestor pelo mesmo espelho: quem detém `edital:cancelar`
             # abandona o ato em preparação. Quem elabora não ganha, por elaborar, o poder de
             # eliminar o ato (E2E-021).
@@ -181,8 +186,8 @@ DESCRICOES = {
         "Publica Editais, Retificações, resultados e comunicados do Edital, e avisa os candidatos."
     ),
     "gestor": (
-        "Conduz os Processos da unidade: abre e encerra, constitui comissões, consulta inscrições "
-        "e mantém as autoridades."
+        "Conduz os Processos da unidade: abre e encerra, constitui comissões, consulta inscrições, "
+        "suspende e retoma as inscrições de um Edital e mantém as autoridades."
     ),
     "julgador": "Julga os recursos interpostos pelos candidatos.",
     "auditor": "Consulta a trilha de auditoria dos atos praticados.",

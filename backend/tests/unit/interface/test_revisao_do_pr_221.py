@@ -82,18 +82,18 @@ def _conteudo(status):
 def test_o_cartao_da_vitrine_diz_periodo_cancelado_e_o_grupo_e_o_das_em_andamento():
     """O grupo era o das encerradas até a vitrine separar o Edital que segue do que acabou: o
     período cancelado não recebe inscrição, mas o Edital continua publicado e sem desfecho."""
-    periodo = periodo_de_inscricoes(_conteudo("CANCELADO"), AGORA)
+    periodo = periodo_de_inscricoes(_conteudo("CANCELADO"), AGORA, suspensao=None)
 
     assert leitura.situacao_publica(periodo, None) == (ENCERRADO, "Período cancelado")
     assert leitura.marca_da_selecao(periodo, None) == (ENCERRADO, "Período cancelado")
     assert leitura.estado_na_vitrine(periodo, None) == leitura.EM_ANDAMENTO
     # O que não foi cancelado continua com a etiqueta de sempre.
-    aberto = periodo_de_inscricoes(_conteudo("PLANEJADO"), AGORA)
+    aberto = periodo_de_inscricoes(_conteudo("PLANEJADO"), AGORA, suspensao=None)
     assert leitura.situacao_publica(aberto, None) == ("aberto", "Aberta")
 
 
 def test_a_linha_da_visao_geral_diz_periodo_cancelado():
-    situacao = situacao_do_periodo(_conteudo("CANCELADO"), AGORA)
+    situacao = situacao_do_periodo(_conteudo("CANCELADO"), AGORA, suspensao=None)
     assert situacao.encerrado and situacao.cancelado
 
     edital = SimpleNamespace(
@@ -110,5 +110,5 @@ def test_a_linha_da_visao_geral_diz_periodo_cancelado():
 def test_o_pulso_do_processo_diz_periodo_cancelado_e_nao_inscricoes_ate():
     from processo_seletivo.interface.supervisao import periodo_do_edital
 
-    periodo, ausencia = periodo_do_edital(_conteudo("CANCELADO"), AGORA)
+    periodo, ausencia = periodo_do_edital(_conteudo("CANCELADO"), AGORA, suspensao=None)
     assert ausencia == "" and periodo.cancelado and periodo.restante is None

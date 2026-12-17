@@ -284,6 +284,7 @@ def situacao_da_inscricao(
     inscricao_publicada=None,
     passos=(),
     desfecho_do_edital=None,
+    suspensao_das_inscricoes=None,
 ):
     """A situação, pela primeira regra da precedência que se aplica (D-002), lida depois à luz do
     desfecho do Edital (`_no_desfecho_do_edital`).
@@ -296,7 +297,7 @@ def situacao_da_inscricao(
     # não deixa por cumprir; a pessoa cai no degrau de baixo, que diz o que de fato existe.
     if _do_edital(desfecho_do_edital):
         passos = ()
-    return _no_desfecho_do_edital(
+    situacao = _no_desfecho_do_edital(
         _pela_precedencia(
             inscricao=inscricao,
             perfil=perfil,
@@ -315,6 +316,31 @@ def situacao_da_inscricao(
         ),
         desfecho_do_edital,
     )
+    return _nas_inscricoes_suspensas(
+        situacao, inscricao, suspensao_das_inscricoes, desfecho_do_edital
+    )
+
+
+def _nas_inscricoes_suspensas(situacao, inscricao, suspensao, desfecho_do_edital):
+    """A inscrição enviada num Edital com as inscrições suspensas (194, FR-9634, FR-9655).
+
+    **O fato da pessoa não muda** — a inscrição continua enviada —, e o porquê ganha a linha da
+    suspensão, com o caminho para desistir: a titular pode cancelar durante a suspensão (`Q-SUS-6`
+    da 194). Só onde se espera resultado, e nunca por cima do desfecho do Edital, que vence.
+    """
+    if suspensao is None or _do_edital(desfecho_do_edital):
+        return situacao
+    if situacao.codigo not in ESPERAM_RESULTADO:
+        return situacao
+    from django.urls import reverse
+
+    linha = Linha(
+        f"As inscrições estão suspensas desde {_data(suspensao.desde)}. A sua continua enviada; "
+        "se quiser desistir, você pode cancelá-la.",
+        link=reverse("portal:cancelar-inscricao", args=[inscricao.id]),
+        link_rotulo="Cancelar esta inscrição",
+    )
+    return replace(situacao, porque=(*situacao.porque, linha))
 
 
 # --- O desfecho do Edital (achado de 16/12/2026) ------------------------------------------------

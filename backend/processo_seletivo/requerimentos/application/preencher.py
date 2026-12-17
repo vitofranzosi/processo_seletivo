@@ -167,6 +167,12 @@ def apurar(inscricao, conteudo=None, *, status_do_processo=None):
     sucessor = vigente is not None and vigente.requerimento_anterior_id is not None
     precisa_da_chamada = momento == nomes.NA_CONVOCACAO or ja_enviado or sucessor
     chamada = chamada_em_aberto(inscricao) if precisa_da_chamada else None
+    encerrada = (
+        momento == nomes.NA_INSCRICAO
+        and not ja_enviado
+        and not sucessor
+        and not _inscricao_recebe_envio(inscricao, conteudo)
+    )
     return disponibilidade.apurar(
         conteudo,
         chamada_em_aberto=chamada,
@@ -175,13 +181,25 @@ def apurar(inscricao, conteudo=None, *, status_do_processo=None):
         estado_final_do_processo=_estado_final_do_processo(
             inscricao, momento, chamada, status_do_processo
         ),
-        inscricao_encerrada=(
-            momento == nomes.NA_INSCRICAO
-            and not ja_enviado
-            and not sucessor
-            and not _inscricao_recebe_envio(inscricao, conteudo)
-        ),
+        inscricao_encerrada=encerrada,
+        fechamento=_fechamento(inscricao, conteudo) if encerrada else None,
     )
+
+
+def _fechamento(inscricao, conteudo):
+    """Por que a inscrição não pode ser enviada: a mesma leitura do rascunho fechado (194)."""
+    from django.utils import timezone
+
+    from processo_seletivo.inscricoes.application.suspensao import (
+        fechamento_do_rascunho,
+        suspensao_aberta,
+    )
+    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
+
+    periodo = periodo_de_inscricoes(
+        conteudo, timezone.now(), suspensao=suspensao_aberta(inscricao.edital_id)
+    )
+    return fechamento_do_rascunho(inscricao.edital, periodo)
 
 
 def _inscricao_recebe_envio(inscricao, conteudo):
@@ -198,13 +216,23 @@ def _inscricao_recebe_envio(inscricao, conteudo):
     """
     from django.utils import timezone
 
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
     from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
     from processo_seletivo.inscricoes.models import Inscricao
 
-    lido = Inscricao.objects.filter(pk=inscricao.pk).values_list("status", "edital__status").first()
+    lido = (
+        Inscricao.objects.filter(pk=inscricao.pk)
+        .values_list("status", "edital__status", "edital_id")
+        .first()
+    )
     if lido is None or lido[0] != Inscricao.Status.RASCUNHO:
         return False
-    return recebe_inscricoes(status=lido[1], conteudo=conteudo, agora=timezone.now())
+    return recebe_inscricoes(
+        status=lido[1],
+        conteudo=conteudo,
+        agora=timezone.now(),
+        suspensao=suspensao_aberta(lido[2]),
+    )
 
 
 def _estado_final_do_processo(inscricao, momento, chamada, status_do_processo):

@@ -314,7 +314,9 @@ def _marcos(*eventos):
     """
     from django.utils import timezone
 
-    return supervisao.marcos_do_edital(None, {"schedule": list(eventos)}, timezone.now())
+    return supervisao.marcos_do_edital(
+        None, {"schedule": list(eventos)}, timezone.now(), suspensao=None
+    )
 
 
 def test_o_periodo_sem_termino_continua_nos_marcos_em_andamento():
@@ -380,6 +382,8 @@ def test_fase_declarada_em_conteudo_ja_publicado_e_lida_como_nao_cancelado():
 
     from django.utils import timezone
 
-    assert supervisao.fase_do_evento(evento, conteudo, timezone.now()) == "PLANEJADO"
+    assert (
+        supervisao.fase_do_evento(evento, conteudo, timezone.now(), suspensao=None) == "PLANEJADO"
+    )
     assert [marco.descricao for marco in _marcos(evento)] == ["Prova"]
     assert evento["status"] == "EM_ANDAMENTO", "a leitura não reescreve o conteúdo"
