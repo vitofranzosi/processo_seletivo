@@ -41,7 +41,7 @@ def periodo(agora, **ajuste):
             evento.pop(campo, None)
         else:
             evento[campo] = valor
-    return p._do_periodo(conteudo, agora, com_advertencias=True)
+    return p._do_periodo(conteudo, agora, com_advertencias=True, suspensao=None)
 
 
 def test_periodo_em_curso_com_termino_impede_e_diz_ate_quando():
@@ -63,7 +63,10 @@ def test_periodo_sem_termino_so_adverte():
     """D-008: sem término o período recebe para sempre; impedir tornaria encerrar impossível."""
     agora = timezone.now()
     assert tipos(periodo(agora, endAt=None)) == [(p.ADVERTENCIA, p.PERIODO_SEM_TERMINO)]
-    assert p._do_periodo(rascunho_sem_termino(agora), agora, com_advertencias=False) == []
+    assert (
+        p._do_periodo(rascunho_sem_termino(agora), agora, com_advertencias=False, suspensao=None)
+        == []
+    )
 
 
 def rascunho_sem_termino(agora):
@@ -86,7 +89,7 @@ def test_sem_periodo_designado_nao_impede():
     agora = timezone.now()
     conteudo = rascunho_com_periodo(agora)
     conteudo["schedule"] = conteudo["schedule"][1:]
-    assert p._do_periodo(conteudo, agora, com_advertencias=True) == []
+    assert p._do_periodo(conteudo, agora, com_advertencias=True, suspensao=None) == []
 
 
 # ---------------------------------------------------------------------------------------------

@@ -70,11 +70,20 @@ def test_nenhuma_tela_do_comunicado_o_diz_norma_nem_assinado(caminho):
 
 
 @pytest.mark.parametrize("caminho", DA_192, ids=lambda item: f"{item.parent.name}/{item.name}")
-def test_nenhum_botao_nem_link_de_suspensao(caminho):
-    """FR-9415: a suspensão aparece como fato, e nunca como ação a oferecer."""
+def test_nenhum_botao_nem_link_de_suspensao_alem_do_que_leva_ao_ato(caminho):
+    """FR-9415, revista pela FR-9690 da `194`: a suspensão não é ação do comunicado.
+
+    Desde a `194` o GPS tem o ato, e a orientação leva a ele — um link só, para a tela de suspender.
+    Qualquer outro botão ou link com "suspen" numa tela do comunicado seria oferecer como ação do
+    comunicado o que ele não faz.
+    """
     corpo = _texto(caminho)
-    acoes = re.findall(r"<(?:button|a)\b[^>]*>(.*?)</(?:button|a)>", corpo, re.S | re.I)
-    assert not [acao for acao in acoes if re.search(r"suspen", acao, re.I)]
+    acoes = re.findall(r"<(?:button|a)\b([^>]*)>(.*?)</(?:button|a)>", corpo, re.S | re.I)
+    assert not [
+        rotulo
+        for atributos, rotulo in acoes
+        if re.search(r"suspen", rotulo, re.I) and "interface:suspender-inscricoes" not in atributos
+    ]
 
 
 def test_a_frase_do_carater_informativo_e_a_da_spec():
@@ -91,5 +100,8 @@ def test_a_pagina_e_o_documento_trazem_a_frase(caminho):
     assert "caraterInformativo" in visivel(caminho)
 
 
-def test_a_orientacao_diz_que_o_gps_nao_tem_suspensao():
-    assert "O GPS não tem ato de suspensão" in visivel(TEMPLATES / "comunicado_rascunho.html")
+def test_a_orientacao_diz_que_o_comunicado_nao_interrompe_e_aponta_o_ato():
+    """FR-9690 da `194`: o fato continua, e o caminho é o ato de suspensão."""
+    texto = visivel(TEMPLATES / "comunicado_rascunho.html")
+    assert "Um comunicado não interrompe as inscrições." in texto
+    assert "O GPS não tem ato de suspensão" not in texto

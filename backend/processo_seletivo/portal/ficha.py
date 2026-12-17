@@ -37,6 +37,7 @@ from processo_seletivo.editais.domain.quadro import vagas_do_conteudo
 from processo_seletivo.inscricoes.domain.periodo import (
     ENCERRADO,
     NAO_DESIGNADO,
+    SUSPENSO,
     evento_designado,
     periodo_de_inscricoes,
 )
@@ -314,6 +315,14 @@ def _modo(periodo, desfecho):
             SEM_MATERIAL,
             f"O Processo foi {verbo}{quando}. Até decisão (P-8), não há material.",
         )
+    if periodo.estado == SUSPENSO:
+        # **Suspensas, o material sai de circulação** (194, FR-9652): ele convida a se inscrever
+        # num prazo que não corre agora. Volta sozinho na retomada, porque a régua volta.
+        return (
+            SEM_MATERIAL,
+            f"Inscrições suspensas desde {_data(periodo.suspensa_desde)}. O material exportado "
+            "antes desta data não deve circular.",
+        )
     if periodo.estado == ENCERRADO:
         if periodo.cancelado:
             return SEM_MATERIAL, "Período de inscrições cancelado. Não há material."
@@ -382,7 +391,9 @@ def ler(edital, *, agora, base_url):
     conteudo = versao.content
     publicacao = versao.source_publication
     desfecho = desfechos([edital])[edital.id]
-    periodo = periodo_de_inscricoes(conteudo, agora)
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao_aberta(edital.id))
     chave, rotulo = leitura.situacao_publica(periodo, desfecho)
     modo, motivo = _modo(periodo, desfecho)
 

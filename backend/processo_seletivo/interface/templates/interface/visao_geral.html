@@ -47,6 +47,7 @@ O relatório consolidado parte daqui (100): a mesma porta, e o documento que est
       <option value="">Qualquer situação</option>
       <option value="futuro" {% if recorte.situacao_periodo == "futuro" %}selected{% endif %}>Ainda não abriram</option>
       <option value="aberto" {% if recorte.situacao_periodo == "aberto" %}selected{% endif %}>Abertas</option>
+      <option value="suspenso" {% if recorte.situacao_periodo == "suspenso" %}selected{% endif %}>Suspensas</option>
       <option value="encerrado" {% if recorte.situacao_periodo == "encerrado" %}selected{% endif %}>Encerradas</option>
       <option value="nao-designado" {% if recorte.situacao_periodo == "nao-designado" %}selected{% endif %}>Sem período designado</option>
     </select>

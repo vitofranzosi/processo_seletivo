@@ -13,6 +13,7 @@ from processo_seletivo.avaliacoes.domain.conjunto import (
     recusa_por_inscricoes_em_curso,
 )
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
@@ -88,8 +89,9 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
         )
         for lista_id, nome in listas
     ]
+    suspensao = suspensao_aberta(edital.id)
     congelar_agora_inviavel = _congelar_agora_inviavel(
-        versao.content, metodo, proxima_referencia, agora
+        versao.content, metodo, proxima_referencia, agora, suspensao=suspensao
     )
     for recorte in recortes:
         diagnostico = recorte["diagnostico_da_relacao"]
@@ -126,7 +128,7 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
         # publicação da relação é recusada com o período correndo, e a tela oferecia o botão sem
         # dizer nada. É a mesma recusa, da mesma versão e da mesma função — `None` quando não há.
         "inscricoes_em_curso": recusa_por_inscricoes_em_curso(
-            versao.content, agora, consequencia=CONGELAR_A_RELACAO
+            versao.content, agora, suspensao=suspensao, consequencia=CONGELAR_A_RELACAO
         ),
         "recortes": recortes,
         # **O acervo do recorte excedente, para consulta** (122, FR-3902, FR-3903): o que o sorteio
@@ -258,7 +260,7 @@ def _causa_da_recusa(recusa, metodo):
     }
 
 
-def _congelar_agora_inviavel(conteudo, metodo, proxima_referencia, agora):
+def _congelar_agora_inviavel(conteudo, metodo, proxima_referencia, agora, *, suspensao):
     """Fonte e dia da extração quando congelar a partir de agora a condena — ou `None` (102).
 
     **O congelamento mais cedo não é agora quando as inscrições correm** (FR-2651): o congelamento é
@@ -277,7 +279,7 @@ def _congelar_agora_inviavel(conteudo, metodo, proxima_referencia, agora):
     limite = viabilidade.limite_previsto(
         metodo.get("occurrenceAt"), so_a_data=publica_so_a_data(fonte)
     )
-    periodo = periodo_de_inscricoes(conteudo, agora)
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
     fim = None if periodo.cancelado else periodo.fim
     mais_cedo = viabilidade.congelamento_mais_cedo(agora=agora, fim_das_inscricoes=fim)
     if not viabilidade.inviavel(limite, mais_cedo):
@@ -506,7 +508,9 @@ def recortes_sem_inscrito(*, edital, conteudo, perfil_id, marco_id, agora=None):
 
     if not marcos.marco_ordena_por_sorteio(conteudo, perfil_id=perfil_id, marco_id=marco_id):
         return set()
-    estado = periodo_de_inscricoes(conteudo, agora or timezone.now()).estado
+    estado = periodo_de_inscricoes(
+        conteudo, agora or timezone.now(), suspensao=suspensao_aberta(edital.id)
+    ).estado
     if estado not in (ENCERRADO, NAO_DESIGNADO):
         return set()
     declaradas = {

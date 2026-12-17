@@ -61,6 +61,11 @@ TABELAS_APPEND_ONLY = (
     # O ato da titular que cancela a inscrição enviada (190, FR-9205): o gatilho da Inscrição só
     # admite a transição para `CANCELADA` se ele existir, e ele não muda depois.
     "inscricoes_cancelamentodainscricao",
+    # A suspensão e a retomada das inscrições (194, FR-9683): o ato que para o recebimento e o que
+    # o devolve. Uma suspensão "corrigida" no lugar mudaria, sem rastro, o instante em que um envio
+    # foi recusado.
+    "inscricoes_suspensaodasinscricoes",
+    "inscricoes_retomadadasinscricoes",
     # O ato da classificação e as posições que constituem seu snapshot (015): a sucessão cria
     # outra linha, e nem o cabeçalho nem uma posição emitida podem ser reinterpretados depois.
     "classificacao_atodeordenacao",

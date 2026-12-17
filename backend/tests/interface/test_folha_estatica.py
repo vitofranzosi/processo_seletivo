@@ -375,6 +375,8 @@ QUEM_CARREGA = {
     # A validade do processo seletivo (187): a divulgação progressiva do ato externo e a correção.
     "interface/telas/validade.css": {"validade_do_processo_seletivo.html"},
     # Os comunicados do Edital (192): a listagem, a página do rascunho, o detalhe e o sem efeito.
+    # A suspensão e a retomada das inscrições (194): uma página só, para os dois atos.
+    "interface/telas/suspensao.css": {"suspensao_das_inscricoes.html"},
     "interface/telas/comunicados.css": {
         "comunicados.html",
         "comunicado_rascunho.html",

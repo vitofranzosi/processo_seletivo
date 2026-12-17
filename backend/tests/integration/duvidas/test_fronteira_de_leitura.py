@@ -35,6 +35,11 @@ PROIBIDAS = (
     # contém (`R-005`).
     "publicacoes_alteracaonormativa",
 )
+# **Os atos públicos que moram em `inscricoes_`** (194, FR-9653): a suspensão e a retomada das
+# inscrições são publicadas, com documento em "Edital e documentos", e o Assistente as lê para não
+# dizer "abertas" com o recebimento parado — como já lê o desfecho do Edital. São as duas, e só
+# elas: nenhum dado de candidato.
+ATOS_PUBLICOS = ('"inscricoes_suspensaodasinscricoes"', '"inscricoes_retomadadasinscricoes"')
 
 
 def test_toda_pergunta_le_so_o_publicado(api_client):
@@ -51,6 +56,8 @@ def test_toda_pergunta_le_so_o_publicado(api_client):
                 modalidade="PPI" if catalogo.MODALIDADE in pergunta.parametros else None,
             )
     sql = "\n".join(consulta["sql"] for consulta in capturadas.captured_queries)
+    for ato in ATOS_PUBLICOS:
+        sql = sql.replace(ato, '"ato_publico"')
     # Pelo nome entre aspas, que é como o Django escreve tabela: `max_inscricoes_por_candidato` é
     # coluna do Edital, e não tabela de inscrição.
     tocadas = [tabela for tabela in PROIBIDAS if f'"{tabela}' in sql]

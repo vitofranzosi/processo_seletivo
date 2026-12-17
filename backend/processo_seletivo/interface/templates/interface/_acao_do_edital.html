@@ -13,6 +13,7 @@ A marca "irreversível" descreve a ação que acompanha (090, `FR-2060`), como n
   {% if acao.disponivel %}
   <a class="botao{% if peso %} {{ peso }}{% endif %}" href="{{ acao.url }}"{% if acao.irreversivel %} aria-describedby="irreversivel-{{ acao.chave }}"{% endif %}>{{ acao.rotulo }}</a>
   {% if acao.irreversivel %}<span class="marca-irreversivel" id="irreversivel-{{ acao.chave }}">irreversível</span>{% endif %}
+  {% if acao.reversivel %}<span class="marca-reversivel">reversível</span>{% endif %}
   {% else %}
   <span class="botao desabilitado" aria-disabled="true"
         aria-describedby="motivo-{{ acao.chave }}">{{ acao.rotulo }}</span>

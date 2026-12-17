@@ -176,6 +176,11 @@ TRIGGERS_POR_APP = {
         # A-03: condicionais ao envio — o rascunho e os documentos dele continuam mudando.
         "inscricao_enviada_imutavel",
         "documento_da_enviada_imutavel",
+        # A suspensão e a retomada das inscrições (194): append-only, e a suspensão aberta única
+        # por Edital, que depende da tabela da retomada e por isso é gatilho (FR-9602).
+        "suspensao_append_only",
+        "retomada_append_only",
+        "suspensao_aberta_unica",
     ),
     # O registro da 060. **Não são append-only** — desativar a unidade e encerrar a autoridade são
     # `UPDATE` —, e por isso as tabelas ficam fora de `TABELAS_APPEND_ONLY`: os gatilhos recusam a
@@ -1131,7 +1136,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 10 com a 190**: a `inscricoes/0010` acrescenta o estado `CANCELADA`, o ato
         # append-only do cancelamento pela titular e o gatilho que só admite a transição quando o
         # ato existe (FR-9204 a FR-9206). Tabela nova; a enviada não é reescrita.
-        "inscricoes": 10,
+        # **Sobe para 11 com a 194**: a `inscricoes/0011` cria as duas tabelas append-only da
+        # suspensão e da retomada das inscrições, os gatilhos delas e o que recusa a segunda
+        # suspensão aberta (FR-9602, FR-9683). Só cria: nenhuma coluna em tabela existente.
+        "inscricoes": 11,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o

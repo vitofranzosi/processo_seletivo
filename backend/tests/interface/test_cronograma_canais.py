@@ -44,10 +44,12 @@ def conteudo():
 
 
 def test_pagina_publica_da_selecao_mostra_o_oculto(conteudo):
-    assert leitura.cronograma(com_todos_ocultos(conteudo), AGORA) == leitura.cronograma(
-        conteudo, AGORA
+    assert leitura.cronograma(
+        com_todos_ocultos(conteudo), AGORA, suspensao=None
+    ) == leitura.cronograma(conteudo, AGORA, suspensao=None)
+    assert len(leitura.cronograma(com_todos_ocultos(conteudo), AGORA, suspensao=None)) == len(
+        conteudo["schedule"]
     )
-    assert len(leitura.cronograma(com_todos_ocultos(conteudo), AGORA)) == len(conteudo["schedule"])
 
 
 def test_assistente_ve_o_oculto():
@@ -65,9 +67,9 @@ def test_agenda_mostra_o_oculto(conteudo):
     edital = SimpleNamespace(encerrado=False)
 
     assert agenda.marcos_do_conteudo(
-        edital, com_todos_ocultos(conteudo), AGORA
-    ) == agenda.marcos_do_conteudo(edital, conteudo, AGORA)
-    assert agenda.marcos_do_conteudo(edital, com_todos_ocultos(conteudo), AGORA)
+        edital, com_todos_ocultos(conteudo), AGORA, suspensao=None
+    ) == agenda.marcos_do_conteudo(edital, conteudo, AGORA, suspensao=None)
+    assert agenda.marcos_do_conteudo(edital, com_todos_ocultos(conteudo), AGORA, suspensao=None)
 
 
 def test_relatorio_do_edital_mostra_o_oculto(conteudo):

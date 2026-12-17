@@ -206,6 +206,9 @@ em silêncio (Rec. 13 da Orientação Técnica nº 4).
   > **Emendado pela `192` (FR-9476, 16/12/2026):** o **comunicado do Edital** é o décimo primeiro
   > tipo, sempre PDF/A-2 nível U, com os endereços da web e de e-mail como links clicáveis. O lote do
   > veraPDF ganhou o exemplar `comunicado`, que cobra a presença do link.
+  > **Emendado pela `194` (FR-9645, 17/12/2026):** a **suspensão** e a **retomada das inscrições**
+  > são o décimo segundo e o décimo terceiro tipos, sempre PDF/A-2 nível U. O lote do veraPDF ganhou
+  > os exemplares `suspensao` e `retomada`.
 - **FR-8151**: O nível declarado MUST ser o U (texto extraível em Unicode) em todos, salvo nos dois
   relatórios, que MUST declarar o nível A, porque já são marcados.
 - **FR-8152**: O arquivo MUST declarar, nos metadados XMP, a parte e o nível, e MUST cumprir o que

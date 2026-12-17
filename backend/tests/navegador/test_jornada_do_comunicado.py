@@ -84,7 +84,7 @@ def test_publicar_ler_e_tornar_sem_efeito(navegador, live_server, publicado):
 
     # Cenário 1: escrever, conferir e publicar numa página só.
     gestao.get_by_role("button", name="Novo comunicado").click()
-    expect(gestao.get_by_text("O GPS não tem ato de suspensão")).to_be_visible()
+    expect(gestao.get_by_text("Um comunicado não interrompe as inscrições.")).to_be_visible()
     gestao.get_by_label("Título").fill("Aula inaugural")
     gestao.locator("#texto").fill(TEXTO)
     gestao.locator("#autoridade").select_option(str(AUTORIDADE_DA_SUITE))

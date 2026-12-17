@@ -557,9 +557,12 @@ def _fase_inscricoes(inscricoes):
     """
     from processo_seletivo.inscricoes.domain import periodo
 
-    andamento = {periodo.ENCERRADO: c.CONCLUIDA, periodo.ABERTO: c.EM_CURSO}.get(
-        inscricoes.get("estado"), c.NAO_INICIADA
-    )
+    # Suspensas estão em curso: a fase não terminou nem deixou de começar (194, T-005).
+    andamento = {
+        periodo.ENCERRADO: c.CONCLUIDA,
+        periodo.ABERTO: c.EM_CURSO,
+        periodo.SUSPENSO: c.EM_CURSO,
+    }.get(inscricoes.get("estado"), c.NAO_INICIADA)
     if inscricoes.get("cancelado"):
         andamento = c.CONCLUIDA
     return Macrofase(c.INSCRICOES, andamento, a.linha_das_inscricoes(inscricoes))

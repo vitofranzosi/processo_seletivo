@@ -40,6 +40,9 @@ APTAS_SEM_DISPONIBILIZACAO = "APTAS_SEM_DISPONIBILIZACAO"
 # Os que a `113` acrescenta.
 PERIODO_EM_CURSO = "PERIODO_EM_CURSO"
 PERIODO_POR_ABRIR = "PERIODO_POR_ABRIR"
+# A da `194` (FR-9661): suspensas, as inscrições podem ser retomadas, e encerrar seria fechar o
+# certame sobre um conjunto que ainda pode crescer — como com o período aberto.
+PERIODO_SUSPENSO = "PERIODO_SUSPENSO"
 PERIODO_SEM_TERMINO = "PERIODO_SEM_TERMINO"
 PRAZO_RECURSAL_EM_CURSO = "PRAZO_RECURSAL_EM_CURSO"
 PRAZO_RECURSAL_NAO_DECLARADO = "PRAZO_RECURSAL_NAO_DECLARADO"
@@ -108,13 +111,18 @@ def situacoes(edital, *, agora, ato="encerrar", com_advertencias=False):
     conteudo = effective_version(edital_id=edital.id, at=agora).content
     marcos = _marcos_do_conteudo(conteudo)
     achadas = []
-    achadas.extend(_do_periodo(conteudo, agora, com_advertencias=com_advertencias))
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+
+    suspensao = suspensao_aberta(edital.id)
+    achadas.extend(
+        _do_periodo(conteudo, agora, suspensao=suspensao, com_advertencias=com_advertencias)
+    )
     achadas.extend(_dos_prazos_recursais(edital, marcos, agora, com_advertencias=com_advertencias))
     achadas.extend(_dos_recursos(edital, marcos))
     achadas.extend(_das_retificacoes(edital, com_advertencias=com_advertencias))
     if ato == "cancelar":
         if com_advertencias:
-            achadas.extend(_dos_rascunhos(edital, conteudo, agora))
+            achadas.extend(_dos_rascunhos(edital, conteudo, agora, suspensao=suspensao))
         return [_como_advertencia(situacao) for situacao in achadas]
     return achadas if com_advertencias else [s for s in achadas if s.especie == IMPEDIMENTO]
 
@@ -140,7 +148,7 @@ def _marcos_do_conteudo(conteudo):
     }
 
 
-def _do_periodo(conteudo, agora, *, com_advertencias):
+def _do_periodo(conteudo, agora, *, suspensao, com_advertencias):
     """FR-3529. Por abrir e em curso com término impedem; sem término só adverte (D-008 da `113`).
 
     **Sem término declarado o período recebe para sempre** — a régua do recebimento não inventa
@@ -149,7 +157,9 @@ def _do_periodo(conteudo, agora, *, com_advertencias):
     """
     from processo_seletivo.inscricoes.domain import periodo as periodo_do_edital
 
-    periodo = periodo_do_edital.periodo_de_inscricoes(conteudo, agora)
+    periodo = periodo_do_edital.periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
+    if periodo.estado == periodo_do_edital.SUSPENSO:
+        return [Situacao(IMPEDIMENTO, PERIODO_SUSPENSO, ate=periodo.suspensa_desde)]
     if periodo.estado == periodo_do_edital.FUTURO:
         return [Situacao(IMPEDIMENTO, PERIODO_POR_ABRIR, ate=periodo.inicio)]
     if periodo.estado != periodo_do_edital.ABERTO:
@@ -283,12 +293,16 @@ def _das_retificacoes(edital, *, com_advertencias):
     return achadas
 
 
-def _dos_rascunhos(edital, conteudo, agora):
-    """FR-3536 — as inscrições em preenchimento que o cancelamento impede de enviar."""
-    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
+def _dos_rascunhos(edital, conteudo, agora, *, suspensao):
+    """FR-3536 — as inscrições em preenchimento que o cancelamento impede de enviar.
+
+    Também com as inscrições suspensas (194, T-012): a retomada as devolveria, e o cancelamento não.
+    """
+    from processo_seletivo.inscricoes.domain.periodo import ABERTO, SUSPENSO, periodo_de_inscricoes
     from processo_seletivo.inscricoes.models import Inscricao
 
-    if not periodo_de_inscricoes(conteudo, agora).aberto:
+    estado = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao).estado
+    if estado not in (ABERTO, SUSPENSO):
         return []
     quantos = Inscricao.objects.filter(edital=edital, status=Inscricao.Status.RASCUNHO).count()
     return [Situacao(ADVERTENCIA, RASCUNHOS_NAO_ENVIAVEIS, quantidade=quantos)] if quantos else []
@@ -340,6 +354,12 @@ def frase(situacao, ato="encerrar"):
             f"O período de inscrições ainda não começou (abre em {_instante(situacao.ate)}). Para "
             "desistir do Edital, cancele-o"
         )
+    if tipo == PERIODO_SUSPENSO:
+        return (
+            f"As inscrições estão suspensas desde {_dia(situacao.ate)}, e a suspensão pode ser "
+            "retomada. Encerrar não é conclusão regular: retome as inscrições, espere o término "
+            "publicado ou, se a interrupção for definitiva, cancele o Edital"
+        )
     if tipo == PERIODO_SEM_TERMINO:
         return (
             "O Edital não declarou o término das inscrições: o encerramento põe fim ao recebimento"
@@ -385,6 +405,11 @@ def _frase_no_cancelamento(situacao):
         )
     if tipo == PERIODO_POR_ABRIR:
         return f"O período de inscrições abriria em {_instante(situacao.ate)}, e não abrirá"
+    if tipo == PERIODO_SUSPENSO:
+        return (
+            f"As inscrições estão suspensas desde {_dia(situacao.ate)}: o cancelamento põe fim ao "
+            "certame, e a suspensão não poderá mais ser retomada"
+        )
     if tipo == RETIFICACAO_HOMOLOGADA:
         return (
             f"A Retificação de {_dia(situacao.criada_em)} foi homologada e não poderá ser publicada"

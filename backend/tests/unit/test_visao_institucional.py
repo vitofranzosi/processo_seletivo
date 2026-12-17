@@ -76,7 +76,7 @@ FECHA_AMANHA = AGORA + timedelta(days=1)
 
 
 def test_t01_edital_em_elaboracao_tem_vagas_e_razao_ausentes_e_nunca_zero():
-    linha = visao.linha_do_edital(edital(), None, submetidas(), AGORA)
+    linha = visao.linha_do_edital(edital(), None, submetidas(), AGORA, suspensao=None)
 
     assert not linha.vagas.existe and linha.vagas.valor is None
     assert linha.vagas.ausencia.especie == visao.NAO_PUBLICADO
@@ -88,7 +88,7 @@ def test_t01_edital_em_elaboracao_tem_vagas_e_razao_ausentes_e_nunca_zero():
 def test_t02_perfil_so_de_cadastro_reserva_tem_vagas_zero_e_razao_nao_aplicavel():
     publicado = conteudo([perfil("p1", 0, reserva="UNLIMITED")], fim=ENCERRADO_ONTEM)
 
-    linha = visao.linha_do_edital(edital(), publicado, submetidas(p1=200), AGORA)
+    linha = visao.linha_do_edital(edital(), publicado, submetidas(p1=200), AGORA, suspensao=None)
 
     # **Zero legítimo**: a fonte publicou `0`, e apagá-lo esconderia a oferta que existe.
     assert linha.vagas.existe and linha.vagas.valor == 0
@@ -103,7 +103,9 @@ def test_t02_perfil_so_de_cadastro_reserva_tem_vagas_zero_e_razao_nao_aplicavel(
 def test_t03_dois_perfis_com_vaga_somam_vagas_e_demanda():
     publicado = conteudo([perfil("p1", 30), perfil("p2", 10)], fim=ENCERRADO_ONTEM)
 
-    linha = visao.linha_do_edital(edital(), publicado, submetidas(p1=60, p2=20), AGORA)
+    linha = visao.linha_do_edital(
+        edital(), publicado, submetidas(p1=60, p2=20), AGORA, suspensao=None
+    )
 
     assert linha.vagas.valor == 40
     assert linha.submetidas.valor == 80
@@ -123,7 +125,11 @@ def test_t03b_edital_misto_usa_so_a_demanda_do_perfil_com_vaga():
     )
 
     linha = visao.linha_do_edital(
-        edital(), publicado, submetidas(**{"com-vaga": 80, "so-reserva": 200}), AGORA
+        edital(),
+        publicado,
+        submetidas(**{"com-vaga": 80, "so-reserva": 200}),
+        AGORA,
+        suspensao=None,
     )
 
     # A demanda total continua sendo a do Edital inteiro.
@@ -141,7 +147,7 @@ def test_t03c_o_consolidado_concorda_com_a_linha_no_edital_misto():
         fim=ENCERRADO_ONTEM,
     )
     contagens = {1: submetidas(**{"com-vaga": 80, "so-reserva": 200})}
-    linha = visao.linha_do_edital(um, publicado, contagens[1], AGORA)
+    linha = visao.linha_do_edital(um, publicado, contagens[1], AGORA, suspensao=None)
 
     consolidado = visao._consolidar([linha], {1: publicado}, contagens)
 
@@ -160,7 +166,7 @@ def test_t04_periodo_aberto_marca_submetidas_como_parcial_e_nao_soma_rascunhos()
     publicado = conteudo([perfil("p1", 10)], fim=FECHA_AMANHA)
     contagem = {"submetidas": {"p1": 40}, "rascunhos": {"p1": 12}}
 
-    linha = visao.linha_do_edital(edital(), publicado, contagem, AGORA)
+    linha = visao.linha_do_edital(edital(), publicado, contagem, AGORA, suspensao=None)
 
     assert linha.submetidas.valor == 40 and linha.submetidas.parcial
     assert linha.submetidas.porque
@@ -180,7 +186,7 @@ def test_fr595_a_razao_do_edital_e_do_perfil_tambem_nascem_parciais():
     publicado = conteudo([perfil("p1", 20)], fim=FECHA_AMANHA)
     contagem = {"submetidas": {"p1": 40}, "rascunhos": {}}
 
-    linha = visao.linha_do_edital(edital(), publicado, contagem, AGORA)
+    linha = visao.linha_do_edital(edital(), publicado, contagem, AGORA, suspensao=None)
 
     assert linha.razao.parcial
     assert linha.perfis[0].razao.parcial
@@ -189,7 +195,7 @@ def test_fr595_a_razao_do_edital_e_do_perfil_tambem_nascem_parciais():
 def test_t05_periodo_encerrado_sem_ninguem_produz_zero_e_marca_de_atencao():
     publicado = conteudo([perfil("p1", 10)], fim=ENCERRADO_ONTEM)
 
-    linha = visao.linha_do_edital(edital(), publicado, submetidas(), AGORA)
+    linha = visao.linha_do_edital(edital(), publicado, submetidas(), AGORA, suspensao=None)
 
     assert linha.submetidas.existe and linha.submetidas.valor == 0
     especies = {marca.especie for marca in linha.marcas}
@@ -200,7 +206,7 @@ def test_t05_periodo_encerrado_sem_ninguem_produz_zero_e_marca_de_atencao():
 def test_t05b_periodo_aberto_sem_ninguem_nao_produz_marca():
     publicado = conteudo([perfil("p1", 10)], fim=FECHA_AMANHA)
 
-    linha = visao.linha_do_edital(edital(), publicado, submetidas(), AGORA)
+    linha = visao.linha_do_edital(edital(), publicado, submetidas(), AGORA, suspensao=None)
 
     assert linha.submetidas.valor == 0
     assert linha.marcas == ()
@@ -214,7 +220,9 @@ def test_t06_duas_inscricoes_da_mesma_pessoa_contam_duas():
     """
     publicado = conteudo([perfil("p1", 5), perfil("p2", 5)], fim=ENCERRADO_ONTEM)
 
-    linha = visao.linha_do_edital(edital(), publicado, submetidas(p1=1, p2=1), AGORA)
+    linha = visao.linha_do_edital(
+        edital(), publicado, submetidas(p1=1, p2=1), AGORA, suspensao=None
+    )
 
     assert linha.submetidas.valor == 2
 
@@ -251,7 +259,7 @@ def test_t08_o_consolidado_declara_publicados_parciais_e_fora_da_razao():
     }
     contagens = {1: submetidas(a=5), 2: submetidas(b=60), 3: submetidas(c=90), 4: submetidas()}
     linhas = [
-        visao.linha_do_edital(e, conteudos[e.pk], contagens[e.pk], AGORA)
+        visao.linha_do_edital(e, conteudos[e.pk], contagens[e.pk], AGORA, suspensao=None)
         for e in (aberto, encerrado, so_reserva, elaboracao)
     ]
 
@@ -274,7 +282,7 @@ def test_t08b_recorte_inteiro_sem_denominador_nao_inventa_razao():
     um = edital(pk=1)
     publicado = conteudo([perfil("p1", 0, reserva="UNLIMITED")], fim=ENCERRADO_ONTEM)
     contagens = {1: submetidas(p1=10)}
-    linha = visao.linha_do_edital(um, publicado, contagens[1], AGORA)
+    linha = visao.linha_do_edital(um, publicado, contagens[1], AGORA, suspensao=None)
 
     consolidado = visao._consolidar([linha], {1: publicado}, contagens)
 
@@ -298,9 +306,13 @@ def _linha_com_razao(pk, valor):
     vagas = 10 * pk
     if valor is None:
         publicado = conteudo([perfil("p", 0, reserva="UNLIMITED")], fim=ENCERRADO_ONTEM)
-        return visao.linha_do_edital(edital(pk=pk), publicado, submetidas(p=1), AGORA)
+        return visao.linha_do_edital(
+            edital(pk=pk), publicado, submetidas(p=1), AGORA, suspensao=None
+        )
     publicado = conteudo([perfil("p", vagas)], fim=ENCERRADO_ONTEM)
-    return visao.linha_do_edital(edital(pk=pk), publicado, submetidas(p=valor * vagas), AGORA)
+    return visao.linha_do_edital(
+        edital(pk=pk), publicado, submetidas(p=valor * vagas), AGORA, suspensao=None
+    )
 
 
 def test_t09_a_ausencia_fica_ao_fim_nos_dois_sentidos():
@@ -425,7 +437,7 @@ def perfil_nomeado(identidade, vagas, *, reserva="NONE", limite=None, nome="", c
 def linha_com(perfis, submetidas_por_perfil, *, fim=None, rascunhos=None):
     publicado = conteudo(perfis, fim=fim or ENCERRADO_ONTEM)
     contagem = {"submetidas": dict(submetidas_por_perfil), "rascunhos": dict(rascunhos or {})}
-    return visao.linha_do_edital(edital(), publicado, contagem, AGORA)
+    return visao.linha_do_edital(edital(), publicado, contagem, AGORA, suspensao=None)
 
 
 # ---------------------------------------------------------------------------

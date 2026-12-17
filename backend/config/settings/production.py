@@ -527,3 +527,8 @@ if os.getenv("DJANGO_TRUST_PROXY_SSL_HEADER", "false").lower() == "true":
 # suspensão real) e L-2 (a G-2 decidida, ou o risco aceito por escrito), registradas em `doc/`. É
 # variável, e não recusa de subir: ligá-la é ato de quem implanta, depois do registro.
 COMUNICADOS_DO_EDITAL = _booleano("COMUNICADOS_DO_EDITAL", "false")
+
+# A suspensão e a retomada das inscrições (194, FR-9692): **desligadas em produção por padrão**, até
+# a G-2 da `192` decidida ou o risco aceito por escrito (`QE-4` da 194). Com isso, a L-1 dos
+# comunicados só se cumpre em produção junto da L-2.
+SUSPENSAO_DAS_INSCRICOES = _booleano("SUSPENSAO_DAS_INSCRICOES", "false")

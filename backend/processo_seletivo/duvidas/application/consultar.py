@@ -65,6 +65,17 @@ class SemVersaoVigente(Exception):
     """O Edital não tinha versão publicada vigente no instante (`FR-1413`)."""
 
 
+def _suspensao(edital, instante):
+    """A suspensão aberta no instante da consulta, ou `None` (194, FR-9653).
+
+    A régua ignora a suspensão posterior ao instante (FR-9601), e por isso basta a aberta de agora;
+    a que já foi retomada não muda o período de instante nenhum que o Assistente consulte.
+    """
+    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+
+    return suspensao_aberta(edital.id)
+
+
 def _atos(publicacoes_por_id, identificadores, original):
     """A original e os atos aplicados, na ordem de aplicação — `(effective_at, publication_order)`.
 
@@ -263,6 +274,7 @@ def contexto(*, edital_id, instante, versao_anterior=None) -> Contexto:
             for linha in futuras_linhas
         ),
         desfecho=_desfecho(edital, instante),
+        suspensao=_suspensao(edital, instante),
         # O da unidade do Edital, e o da instituição na falta (109, FR-3213). O do próprio Edital
         # continua primeiro: é o domínio que o acha no texto, e este é só o que vem depois dele.
         canal_institucional=edital.canal_da_unidade or identificacao.canal_institucional(),

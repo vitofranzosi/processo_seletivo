@@ -40,7 +40,10 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 # 129 desde a `193` (FR-9500): a porta de CPF coincidente corre em todo Edital, e não só no que
 # declarava a regra da `182` — uma consulta por recorte da classificação, que já pergunta se há
 # caso; os casos só são lidos quando há. O cenário tem dois recortes.
-ORCAMENTO = 129
+#
+# 130 desde a `194` (FR-9657): a suspensão das inscrições aberta, uma consulta, para o período dizer
+# "suspensas" e não "abertas".
+ORCAMENTO = 130
 
 
 @pytest.mark.parametrize("escala", [1, 10])

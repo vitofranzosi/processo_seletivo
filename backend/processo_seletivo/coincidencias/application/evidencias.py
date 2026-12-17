@@ -142,7 +142,12 @@ def periodo_do_envio(edital_id, agora=None) -> Periodo:
     conteudo = conteudo_vigente_do_edital(edital_id, agora)
     if conteudo is None:
         return Periodo(NAO_DESIGNADO)
-    return periodo_de_inscricoes(conteudo, agora)
+    # **A suspensão das inscrições (194) não fecha esta janela** — provisoriamente, pela `QE-6` da
+    # 194, pendente do usuário. A suspensão para inscrições novas; o documento é de uma inscrição já
+    # enviada, como o cancelamento pela titular (`Q-SUS-6`). Lida com a suspensão, a janela fecharia
+    # com as frases "o prazo terminou" e "a comissão seguirá com o que já recebeu", falsas enquanto
+    # a retomada pode devolver o período.
+    return periodo_de_inscricoes(conteudo, agora, suspensao=None)
 
 
 def conteudo_vigente_do_edital(edital_id, agora=None):

@@ -79,8 +79,8 @@ dependência de tarefa aberta.
 - [x] T054 [P] `doc/guia-tratamento-de-cpf-coincidente-2026-12-02.md` (FR-9570)
 - [x] T055 [P] `README.md`: linhas da `182` e da `193` (FR-9570)
 - [x] T056 [P] `docs/visao-sistema/index.html` e `CHANGELOG-2026-12.md` (FR-9570)
-- [ ] T057 [P] `novidades/novidades.toml`: nota pela curadoria (FR-9570). **Espera o número do
-  PR**: a curadoria só admite nota com o PR citado e mergeado. Rascunho, a entrar com `prs = [N]`:
+- [x] T057 [P] `novidades/novidades.toml`: nota pela curadoria (FR-9570), com `prs = [625]`, depois
+  do merge do #625 em 17/12. O exemplo ganhou o fim das inscrições antes da decisão. Rascunho:
   - `id = "cpf-coincidente-em-todo-edital"`, `categoria = "melhoria"`, `relevancia = "relevante"`,
     `documentacao = "pg-coincidencias-cpf"`, `specs = ["193"]`;
   - título: "CPF repetido: nada a configurar no Edital";

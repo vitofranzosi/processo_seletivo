@@ -51,7 +51,11 @@ from processo_seletivo.editais.domain.documentos import (
     aplicabilidade,
 )
 from processo_seletivo.editais.domain.fase_do_evento import marcos_pendentes
-from processo_seletivo.inscricoes.domain.periodo import evento_designado, periodo_de_inscricoes
+from processo_seletivo.inscricoes.domain.periodo import (
+    SUSPENSO,
+    evento_designado,
+    periodo_de_inscricoes,
+)
 from processo_seletivo.publicacoes.domain.changes import ABSENT
 from processo_seletivo.shared.texto import dobrar
 
@@ -121,7 +125,7 @@ def _cartoes_do_evento(evento):
 def _p01(contexto, parametros, pergunta, canal):
     conteudo = contexto.conteudo
     evento = evento_designado(conteudo)
-    periodo = periodo_de_inscricoes(conteudo, contexto.instante)
+    periodo = periodo_de_inscricoes(conteudo, contexto.instante, suspensao=contexto.suspensao)
     rascunho = _Rascunho()
     rascunho.referencias = _com_links(
         _cartoes_do_evento(evento),
@@ -143,13 +147,20 @@ def _p01(contexto, parametros, pergunta, canal):
 
 def _p02(contexto, parametros, pergunta, canal):
     rascunho = _Rascunho()
-    pendentes = marcos_pendentes(contexto.conteudo, contexto.instante)
+    pendentes = marcos_pendentes(contexto.conteudo, contexto.instante, suspensao=contexto.suspensao)
     links = _link(contexto, "Cronograma na página pública", ANCORA_DO_CRONOGRAMA)
-    em_andamento, por_vir = [], []
+    periodo = periodo_de_inscricoes(
+        contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
+    )
+    em_andamento, por_vir, suspensos = [], [], []
     for evento, _inicio, _fim, fase in pendentes:
         rascunho.referencias.extend(_com_links(_cartoes_do_evento(evento), links))
         # Sem o ponto final da descrição: dentro da frase, "“…dia.”." punha ponto duplo.
         nome = f"“{leitura.nome_do_evento(evento).rstrip('.')}”"
+        # O período suspenso não está "em andamento" (194, FR-9653).
+        if periodo.estado == SUSPENSO and evento.get("isRegistrationPeriod") is True:
+            suspensos.append(nome)
+            continue
         (em_andamento if fase == "EM_ANDAMENTO" else por_vir).append(nome)
     if contexto.desfecho is not None and contexto.desfecho.do_edital:
         # O desfecho prevalece sobre o cronograma (`FR-1429`), como na `P-01`: o Edital cancelado
@@ -166,16 +177,16 @@ def _p02(contexto, parametros, pergunta, canal):
         rascunho.explicacao = "Nenhuma data deste cronograma está por vir."
     else:
         partes = []
+        if suspensos:
+            partes.append(
+                f"Suspenso: {', '.join(suspensos)}; as datas que vêm depois dele ficam a confirmar."
+            )
         if em_andamento:
             partes.append(f"Em andamento: {', '.join(em_andamento)}.")
         if por_vir:
             partes.append(f"Por vir: {', '.join(por_vir)}.")
         rascunho.explicacao = " ".join(partes) + " As datas estão abaixo, na ordem do cronograma."
-    rascunho.situacao = SituacaoDeCalendario(
-        contexto.instante,
-        periodo_de_inscricoes(contexto.conteudo, contexto.instante).estado,
-        contexto.desfecho,
-    )
+    rascunho.situacao = SituacaoDeCalendario(contexto.instante, periodo.estado, contexto.desfecho)
     return rascunho
 
 

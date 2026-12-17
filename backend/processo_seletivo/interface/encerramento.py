@@ -102,6 +102,16 @@ def _item_sem_tipo(situacao, edital, ator, acao):
         if tipo == p.PERIODO_EM_CURSO:
             return Item(mensagem, a_quem_pedir="Peça a quem elabora Retificações.")
         return Item(mensagem)
+    if tipo == p.PERIODO_SUSPENSO:
+        from processo_seletivo.inscricoes.application import suspensao_atos
+
+        if suspensao_atos.habilitado() and suspensao_atos.pode_suspender(ator, edital):
+            return Item(
+                mensagem,
+                reverse("interface:retomar-inscricoes", args=[edital.id]),
+                "Retomar as inscrições",
+            )
+        return Item(mensagem, a_quem_pedir="Peça ao Gestor do Edital.")
     if tipo == p.PERIODO_POR_ABRIR:
         if ator.can("edital:cancelar"):
             return Item(
@@ -274,6 +284,7 @@ TIPOS_FORA_DO_PROCESSO = frozenset(
     {
         p.PERIODO_EM_CURSO,
         p.PERIODO_POR_ABRIR,
+        p.PERIODO_SUSPENSO,
         p.PERIODO_SEM_TERMINO,
         p.RETIFICACAO_HOMOLOGADA,
         p.RETIFICACAO_EM_CURSO,

@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, são **87** com os comunicados do Edital da `192` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, são **89** com a suspensão e a retomada das inscrições da `194` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -106,7 +106,7 @@ classificação daquela medição, e não mudança de código.
 
 O CI não vê nada disso, porque só roda contra PostgreSQL.
 
-Contra PostgreSQL a suíte fecha em **14638 passando e 14 pulados, sem falha** (medido em 2026-11-02, sobre a `main` em `4dbc5872`, com o grupo `assistente` instalado e **sem** o `navegador`, 4 workers, em 569s). Os 14 são os doze descritos abaixo para quem tem o grupo `assistente` — 10 do vocabulário, a recusa por vendor e o E2E da Caixa —, mais os **dois** arquivos de jornada no navegador — `tests/navegador/test_jornadas_de_acesso.py` (107) e `test_jornada_de_unidades.py` (110) —, que pulam sem o grupo `navegador` (a `192` acrescentou um terceiro, `test_jornada_do_comunicado.py`, que também pula sem ele e que esta medição, de 02/11, não conta); com os dois grupos, como no CI, são 12. A medição anterior, de 21/10 em `e869d7a2`, dava 12775 e 12, e teve **uma falha, que não é defeito**: o teste de tempo da ocupação, que oscila com 4 workers e passa isolado — ver *Um teste de tempo oscila sob carga*, adiante. Sem o grupo há um pulado a mais, o da `071`: a contagem real de tokens, que pula sem a biblioteca `tokenizers` — ela é do grupo opcional `assistente`, e não de desenvolvimento; com o grupo instalado, ela roda, e o CI o instala desde 14/10 (`uv sync --extra dev --extra assistente`), de modo que lá são doze pulados. **A `097` acrescentou um** — a conferência da vaga acrescida entrou na varredura de vocabulário e não usa «geração» —, e na worktree dela, sem o grupo, a suíte fechou em 12677 passando e 13 pulados (21/10, 4 workers, 437s). Os
+Contra PostgreSQL a suíte fecha em **14638 passando e 14 pulados, sem falha** (medido em 2026-11-02, sobre a `main` em `4dbc5872`, com o grupo `assistente` instalado e **sem** o `navegador`, 4 workers, em 569s). Os 14 são os doze descritos abaixo para quem tem o grupo `assistente` — 10 do vocabulário, a recusa por vendor e o E2E da Caixa —, mais os **dois** arquivos de jornada no navegador — `tests/navegador/test_jornadas_de_acesso.py` (107) e `test_jornada_de_unidades.py` (110) —, que pulam sem o grupo `navegador` (a `192` acrescentou um terceiro, `test_jornada_do_comunicado.py`, e a `194` um quarto, `test_jornada_da_suspensao.py`, que também pulam sem ele e que esta medição, de 02/11, não conta); com os dois grupos, como no CI, são 12. A medição anterior, de 21/10 em `e869d7a2`, dava 12775 e 12, e teve **uma falha, que não é defeito**: o teste de tempo da ocupação, que oscila com 4 workers e passa isolado — ver *Um teste de tempo oscila sob carga*, adiante. Sem o grupo há um pulado a mais, o da `071`: a contagem real de tokens, que pula sem a biblioteca `tokenizers` — ela é do grupo opcional `assistente`, e não de desenvolvimento; com o grupo instalado, ela roda, e o CI o instala desde 14/10 (`uv sync --extra dev --extra assistente`), de modo que lá são doze pulados. **A `097` acrescentou um** — a conferência da vaga acrescida entrou na varredura de vocabulário e não usa «geração» —, e na worktree dela, sem o grupo, a suíte fechou em 12677 passando e 13 pulados (21/10, 4 workers, 437s). Os
 treze — doze com o grupo — são deliberados, e se repartem em quatro: **10** são pares *termo × template* que
 `test_vocabulario_da_composicao.py` pula quando a tela não usa aquele termo em texto visível; **1**
 é a recusa por vendor, que só aparece fora do PostgreSQL; **1** é o E2E contra o serviço real da
@@ -218,8 +218,9 @@ põe `AVISOS_AOS_CANDIDATOS=false`.
 **Os comunicados do Edital (192) vêm desligados em produção, e ligados nos demais ambientes.** A
 chave `COMUNICADOS_DO_EDITAL` nasce `true` em `base.py` e `false` em `production.py` (FR-9481, D-008),
 ao contrário dos avisos: a liberação em produção espera um procedimento seguro para uma **suspensão
-real** das inscrições (L-1) e a decisão sobre documento publicado com dado pessoal exposto (G-2, L-2),
-registradas em [doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md).
+real** das inscrições (L-1, a spec `194`). A outra condição, sobre documento publicado com dado pessoal
+exposto (G-2, L-2), está cumprida desde 17/12 pelo aceite escrito do risco, e não por decisão da G-2;
+as duas estão registradas em [doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md).
 O porquê é concreto: publicada a funcionalidade sem a L-1, a saída mais rápida para "suspender as
 inscrições" seria escrever um comunicado — e o sistema continuaria recebendo. Desligada, nada de
 comunicado aparece na gestão e as rotas dela respondem 404; os já publicados continuam no portal.
@@ -228,6 +229,15 @@ comunicado **não passa** por `ensure_processo_accepts_changes` — a exceção 
 mora no guardião próprio, `comunicados/domain/estado.py`, e nenhum outro ato a herda —; e **nenhum app
 do domínio pode ler o comunicado** (FR-9402): `tests/test_dependencia_do_comunicado.py` recusa todo
 import de `processo_seletivo.comunicados` fora da lista de apresentação.
+
+**A suspensão e a retomada das inscrições (194) também vêm desligadas em produção.** A chave
+`SUSPENSAO_DAS_INSCRICOES` nasce `true` em `base.py` e `false` em `production.py` (FR-9692), por decisão
+do usuário de 17/12 (`QE-4` da 194): o motivo é texto livre num documento que não se apaga, e cai sob
+a mesma G-2 dos comunicados — de modo que a L-1 dos comunicados só se cumpre em produção junto da
+L-2. **Desligada, só as ações somem** (FR-9693): uma suspensão já publicada continua parando o
+recebimento, e o portal continua dizendo "suspensas". A régua do período, `periodo_de_inscricoes`,
+**exige** a suspensão aberta como parâmetro, sem padrão: um chamador novo que a esqueça é `TypeError`,
+e não uma tela dizendo "abertas" com o recebimento parado.
 
 **As jornadas da gestão de acessos (107) rodam num navegador de verdade, e pedem o grupo
 `navegador`.** `uv sync --extra dev --extra navegador` traz o Playwright, e `uv run playwright install
@@ -257,7 +267,7 @@ migrations da `167`, da `168` e da `170` — não o migre, restaure a cópia com
 roteiro diz como regerar o dump).
 
 **Os documentos que o GPS compõe são PDF/A desde a `178`, e o veraPDF os confere só no CI.** O job
-`pdfa` grava um exemplar de cada um dos onze tipos (`tests/pdfa/exemplares.py`), roda o veraPDF uma vez
+`pdfa` grava um exemplar de cada um dos treze tipos (`tests/pdfa/exemplares.py`; a `194` acrescentou a suspensão e a retomada das inscrições), roda o veraPDF uma vez
 sobre o lote e compara o relatório com o nível esperado (`scripts/conferir_o_verapdf.py`). Localmente,
 o módulo do lote **pula** sem `PDFA_EXEMPLARES=<pasta>` — **um pulado a mais em toda configuração**, como
 os dois do piloto da `172` —, e `tests/unit/publicacoes/test_conformidade_pdfa.py` confere os

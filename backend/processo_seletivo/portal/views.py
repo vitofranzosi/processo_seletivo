@@ -81,6 +81,10 @@ from processo_seletivo.inscricoes.application.submissao import (
     reconhecer_versao,
     teto_atingido,
 )
+from processo_seletivo.inscricoes.application.suspensao import (
+    suspensao_aberta,
+    suspensoes_abertas,
+)
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao
 from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
@@ -144,7 +148,11 @@ RESERVA = {
 }
 
 
-def _selecao(versao, agora=None):
+#: "A suspensão não foi lida ainda": `_selecao` a lê. `None` quer dizer "lida, e não há".
+_LER = object()
+
+
+def _selecao(versao, agora=None, *, suspensao=_LER):
     """O que a página precisa saber, tirado do conteúdo publicado e de mais nada.
 
     `agora` é o instante da leitura inteira, quando quem chama já o fixou (047): o período dito
@@ -155,9 +163,14 @@ def _selecao(versao, agora=None):
     normativo — não está no snapshot e não deveria estar.
     """
     conteudo = versao.content
+    # **A suspensão das inscrições** (194, FR-9622): lida aqui quando quem chama não a trouxe — a
+    # vitrine a traz em lote, para não pagar uma consulta por cartão.
+    if suspensao is _LER:
+        suspensao = suspensao_aberta(versao.edital_id)
     return {
         "edital_id": versao.edital_id,
-        "periodo": periodo_de_inscricoes(conteudo, agora or timezone.now()),
+        "suspensao": suspensao,
+        "periodo": periodo_de_inscricoes(conteudo, agora or timezone.now(), suspensao=suspensao),
         "processo_codigo": conteudo.get("processoCode", ""),
         "processo_titulo": conteudo.get("processoTitle", ""),
         "unidade": versao.edital.institution_scope.upper(),
@@ -393,6 +406,8 @@ def vitrine(request):
     from processo_seletivo.divulgacao.application import validade as validade_app
 
     validades = validade_app.leituras_em_lote([versao.edital for versao in versoes], agora)
+    # As suspensões das inscrições de todos os cartões, numa consulta (194, T-004).
+    suspensoes = suspensoes_abertas([versao.edital_id for versao in versoes])
     selecoes = [
         _selecao_da_vitrine(
             versao,
@@ -401,6 +416,7 @@ def vitrine(request):
             siglas,
             leitura.resumo_do_acompanhamento(resultados.get(versao.edital_id, [])),
             validade=validade_app.frase_do_cartao(validades[versao.edital_id]),
+            suspensao=suspensoes.get(versao.edital_id),
         )
         for versao in versoes
     ]
@@ -513,14 +529,14 @@ def _recortar_para_o_cartao(selecao, busca):
 
 
 def _selecao_da_vitrine(
-    versao, agora, desfecho=None, siglas=None, acompanhamento=None, validade=""
+    versao, agora, desfecho=None, siglas=None, acompanhamento=None, validade="", *, suspensao=_LER
 ):
     """O cartão da vitrine: o da página da seleção, mais o que decide clicar.
 
     Perfis e vagas vêm do conteúdo publicado, e não de uma contagem própria: é o mesmo número que
     a página da seleção mostra, lido do mesmo lugar.
     """
-    dados = _selecao(versao, agora)
+    dados = _selecao(versao, agora, suspensao=suspensao)
     perfis = versao.content.get("profiles") or []
     periodo = dados["periodo"]
     chave, rotulo = leitura.marca_da_selecao(periodo, desfecho)
@@ -684,7 +700,10 @@ def selecao(request, edital_id, *, assistente=True):
         else None
     )
     contexto["recebe_inscricoes"] = recebe_inscricoes(
-        status=versao.edital.status, conteudo=versao.content, agora=agora
+        status=versao.edital.status,
+        conteudo=versao.content,
+        agora=agora,
+        suspensao=contexto["suspensao"],
     )
     # **A descobribilidade do resultado** (FR-050, SC-018). Esta é a página que alguém já abre para
     # conhecer a seleção, e é onde procura o resultado: sem isto, só chegaria à divulgação quem já
@@ -767,7 +786,7 @@ def selecao(request, edital_id, *, assistente=True):
     # **E com o desfecho**: o Edital cancelado no meio do período dizia no cabeçalho que não recebe
     # inscrições e, no Cronograma ao lado, que elas estavam acontecendo (achado de 16/12/2026).
     contexto["cronograma"] = leitura.cronograma(
-        versao.content, agora, desfecho=contexto["desfecho"]
+        versao.content, agora, suspensao=contexto["suspensao"], desfecho=contexto["desfecho"]
     )
     contexto["desfecho_do_cronograma"] = leitura.desfecho_do_cronograma(
         contexto["cronograma"], contexto["desfecho"]
@@ -776,7 +795,9 @@ def selecao(request, edital_id, *, assistente=True):
     # pessoa decide. Só sem desfecho do Edital: de um Edital que acabou não há próximo a anunciar,
     # e o de Processo encerrado continua correndo pelo próprio cronograma.
     contexto["agora_e_proximo"] = (
-        leitura.agora_e_proximo(versao.content, agora) if not contexto["encerra_o_edital"] else None
+        leitura.agora_e_proximo(versao.content, agora, suspensao=contexto["suspensao"])
+        if not contexto["encerra_o_edital"]
+        else None
     )
     # **O histórico normativo** (024, FR-129 a FR-133). Pela Constituição, Edital publicado só muda
     # por Retificação — e o portal mostrava o conteúdo vigente sem nenhum sinal de que ele tivesse
@@ -788,6 +809,10 @@ def selecao(request, edital_id, *, assistente=True):
     # Do mais novo para o mais antigo: numa lista de documentos, a primeira pergunta é "qual é o
     # mais recente?". A ordem cronológica direta responde primeiro à pergunta de quem audita.
     contexto["atos_recentes"] = list(reversed(contexto["atos"]))
+    # A suspensão e a retomada das inscrições (194, FR-9640): na mesma lista, pelo leitor único.
+    from processo_seletivo.inscricoes.application import suspensao_atos
+
+    contexto["documentos_da_suspensao"] = suspensao_atos.documentos_publicos(edital_id)
     # A marca de situação também aqui, e não só no cartão da vitrine: quem chega pelo endereço
     # direto — de um e-mail, de um compartilhamento — nunca passou pela vitrine (FR-145).
     contexto["situacao_chave"], contexto["situacao_rotulo"] = leitura.marca_da_selecao(
@@ -1648,7 +1673,16 @@ def _passo_pendente_na_lista(registro, conteudo, agora):
     return next((x for x in passos if x.estado == passo_da_etapa.FALTA), None)
 
 
-def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, identificacao=None):
+def _item_da_lista(
+    registro,
+    conteudo,
+    agora,
+    convocacao=None,
+    passo=None,
+    identificacao=None,
+    *,
+    suspensao=_LER,
+):
     """O que decide a próxima ação de uma inscrição, e nada além disso.
 
     Perfil e Edital vêm do **conteúdo publicado**, como em toda tela do candidato: é o que foi
@@ -1682,7 +1716,10 @@ def _item_da_lista(registro, conteudo, agora, convocacao=None, passo=None, ident
         processo = conteudo.get("processoTitle", "")
         if not enviada and not cancelada:
             # O período uma vez só: o rascunho fechado e o prazo do cartão leem o mesmo (177).
-            periodo = periodo_de_inscricoes(conteudo, agora)
+            # A suspensão vem da lista, lida uma vez para todos os Editais (194, T-004).
+            if suspensao is _LER:
+                suspensao = suspensao_aberta(registro.edital_id)
+            periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
             fechada = _rascunho_fechado(registro, conteudo, agora, periodo=periodo)
     prazo = _prazo_do_cartao(
         enviada=enviada,
@@ -1757,6 +1794,17 @@ def _prazo_do_cartao(*, enviada, fechada, periodo, agora, convocacao, passo, ide
     return fim if fim is not None and fim > agora else None
 
 
+def _fechamento_para_a_tela(registro, conteudo, agora):
+    """O rascunho fechado e o motivo dele, para a frase verdadeira (194, FR-9631, FR-9632)."""
+    from processo_seletivo.inscricoes.application.suspensao import fechamento_do_rascunho
+
+    fechada = _rascunho_fechado(registro, conteudo, agora)
+    return {
+        "fechada": fechada,
+        "fechamento": fechamento_do_rascunho(registro.edital, fechada) if fechada else None,
+    }
+
+
 def _rascunho_fechado(registro, conteudo, agora, *, periodo=None):
     """O período, quando o rascunho já não pode ser enviado; `None` enquanto pode (009, FR-032).
 
@@ -1766,7 +1814,12 @@ def _rascunho_fechado(registro, conteudo, agora, *, periodo=None):
     """
     if periodo is None:
         return _rascunho_fechado(
-            registro, conteudo, agora, periodo=periodo_de_inscricoes(conteudo, agora)
+            registro,
+            conteudo,
+            agora,
+            periodo=periodo_de_inscricoes(
+                conteudo, agora, suspensao=suspensao_aberta(registro.edital_id)
+            ),
         )
     # É `recebe_inscricoes` com o período já lido: a lista o lê uma vez e o reusa no prazo (177).
     if edital_recebe_inscricoes(registro.edital.status) and periodo.aberto:
@@ -2042,6 +2095,8 @@ def inscricoes(request):
         request.session[mostrada] = True
         return redirect(reverse("portal:identificacao", args=[pendencias[0]["inscricao_id"]]))
     efeitos_de_cpf = efeitos_para_identidade(inscricoes=minhas, identity_subject=identidade.subject)
+    # As suspensões das inscrições de todos os Editais da lista, numa consulta (194, T-004).
+    suspensoes = suspensoes_abertas({registro.edital_id for registro in minhas})
     itens = []
     for registro in minhas:
         item = _item_da_lista(
@@ -2051,6 +2106,7 @@ def inscricoes(request):
             convocacoes.get(registro.id),
             passo=_passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora),
             identificacao=identificacoes.get(registro.id),
+            suspensao=suspensoes.get(registro.edital_id),
         )
         item["efeito_de_cpf"] = efeitos_de_cpf.get(registro.id)
         itens.append(item)
@@ -2226,7 +2282,7 @@ def inscricao(request, inscricao_id):
         {
             "inscricao": registro,
             "selecao": _selecao(versao, agora),
-            "fechada": _rascunho_fechado(registro, conteudo, agora),
+            **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(perfil),
             "telefone_no_campo": telefone_no_campo,
             "cpf_do_candidato": formatar_cpf(registro.cpf),
@@ -2321,7 +2377,13 @@ def _oferta_de_cancelamento(registro, versao=None):
         registro, agora=timezone.now(), conteudo=versao.content if versao else None
     )
     if admitida.admitido:
-        return {"pode": True, "fim": admitida.fim}
+        # Suspensas as inscrições, a titular ainda cancela (194, `Q-SUS-6`); a tela diz por quê.
+        suspensao = suspensao_aberta(registro.edital_id)
+        return {
+            "pode": True,
+            "fim": admitida.fim,
+            "suspensa_desde": suspensao.desde if suspensao is not None else None,
+        }
     if admitida.motivo == cancelamento.FORA_DO_PRAZO:
         return {"pode": False, "fim": admitida.fim}
     return None
@@ -2377,7 +2439,13 @@ def acompanhamento(request, inscricao_id):
         if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
         else None
     )
-    cronograma = leitura.cronograma(versao.content, agora, desfecho=desfecho_do_edital)
+    suspensao = suspensao_aberta(registro.edital_id)
+    cronograma = leitura.cronograma(
+        versao.content,
+        agora,
+        suspensao=suspensao,
+        desfecho=desfecho_do_edital,
+    )
     # **As obrigações da convocação, e só com convocação** (118, FR-3734): sem ela nada aqui
     # consulta; com ela, a leitura documental é a da tela da convocação, em número fixo de
     # consultas. É ela que impede o Requerimento enviado de esconder os documentos (F1).
@@ -2453,6 +2521,8 @@ def acompanhamento(request, inscricao_id):
                 # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
                 # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
                 desfecho_do_edital=desfecho_do_edital,
+                # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
+                suspensao_das_inscricoes=suspensao,
             ),
             # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
             # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
@@ -3784,7 +3854,7 @@ def revisao(request, inscricao_id):
             "enviadas": enviadas,
             "teto_atingido": teto is not None and teto_atingido(conteudo, enviadas=enviadas),
             "selecao": _selecao(versao, agora),
-            "fechada": _rascunho_fechado(registro, conteudo, agora),
+            **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
             "identidade": identidade,
@@ -5231,6 +5301,35 @@ def comunicado_em_pdf(request, edital_id, numero):
     resposta["ETag"] = f'"{resumo}"'
     resposta["Content-Disposition"] = f'attachment; filename="Comunicado-{numero}.pdf"'
     return resposta
+
+
+def _documento_da_suspensao(edital_id, ato, numero):
+    """Os bytes gravados no ato, pelo leitor único dos documentos (194, FR-9640, FR-9685)."""
+    from processo_seletivo.inscricoes.application import suspensao_atos
+
+    achado = suspensao_atos.documento_publico(edital_id, ato, numero)
+    if achado is None:
+        raise Http404
+    documento, _titulo = achado
+    resposta = HttpResponse(documento, content_type="application/pdf")
+    # Sem acento, como os vizinhos ("Prorrogacao-da-validade-N"): o nome com "ã" e "ç" ia cru no
+    # cabeçalho, que não é UTF-8, e cada navegador o decifrava de um jeito.
+    nome = "Suspensao" if ato == "suspensao" else "Retomada"
+    # `inline`, como o Edital e as Retificações da mesma lista: "Veja o documento" abre, não baixa.
+    resposta["Content-Disposition"] = f'inline; filename="{nome}-das-inscricoes-{numero}.pdf"'
+    return resposta
+
+
+@require_http_methods(["GET"])
+def suspensao_em_pdf(request, edital_id, numero):
+    """A suspensão das inscrições nº N, como foi publicada (194)."""
+    return _documento_da_suspensao(edital_id, "suspensao", numero)
+
+
+@require_http_methods(["GET"])
+def retomada_em_pdf(request, edital_id, numero):
+    """A retomada das inscrições nº N, como foi publicada (194)."""
+    return _documento_da_suspensao(edital_id, "retomada", numero)
 
 
 @require_http_methods(["GET"])

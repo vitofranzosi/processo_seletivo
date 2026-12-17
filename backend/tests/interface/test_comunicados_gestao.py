@@ -57,7 +57,8 @@ def test_a_jornada_da_pagina_unica(quem_publica, publicado):
     assert resposta.status_code == 302
     pagina = resposta["Location"]
     html = client.get(pagina).content.decode()
-    assert "O GPS não tem ato de suspensão" in html
+    # A orientação, revista pela 194 (FR-9690): o comunicado não interrompe; a suspensão é ato.
+    assert "Um comunicado não interrompe as inscrições." in html
     assert "Qual é o caminho de cada alteração" in html
 
     texto = (

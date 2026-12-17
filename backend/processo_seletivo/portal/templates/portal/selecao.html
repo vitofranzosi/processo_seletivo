@@ -57,7 +57,7 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
     <p><span class="rotulo-do-momento">Acontecendo agora{% if evento.fim %}, até {{ evento.fim|date:"d/m/Y" }}{% endif %}:</span> {{ evento.nome }}</p>
     {% endfor %}
     {% for evento in agora_e_proximo.proximos %}
-    <p><span class="rotulo-do-momento">Próximo, em {{ evento.inicio|date:"d/m/Y" }}:</span> {{ evento.nome }}</p>
+    <p><span class="rotulo-do-momento">Próximo, em {{ evento.inicio|date:"d/m/Y" }}{% if evento.a_confirmar %} (a confirmar){% endif %}:</span> {{ evento.nome }}</p>
     {% endfor %}
   </div>
   {% endif %}
@@ -554,7 +554,7 @@ documentos, que é a ordem das perguntas de quem decide.
   linha só ensinaria que há história onde não há (FR-133).
   {% endcomment %}
   {% comment %} A seção aparece também com um único ato normativo, se houver comunicado (192, FR-9470): a emenda à FR-133 da 024, cujo critério continua valendo sem comunicado. {% endcomment %}
-  {% if houve_retificacao or anexos or prorrogacoes_da_validade or comunicados %}
+  {% if houve_retificacao or anexos or prorrogacoes_da_validade or comunicados or documentos_da_suspensao %}
   <section class="documentos-da-selecao" aria-labelledby="documentos-titulo">
     <h2 id="documentos-titulo">Edital e documentos</h2>
     {% include "portal/_documentos_do_edital.html" %}

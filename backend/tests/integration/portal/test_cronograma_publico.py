@@ -344,7 +344,7 @@ def test_o_periodo_em_curso_e_acontecendo_agora_dos_dois_lados(
         "a gestão continua chamando de vencido o Evento que a página pública diz estar em curso"
     )
     periodo = next(e for e in conteudo["schedule"] if e.get("isRegistrationPeriod") is True)
-    assert fase_do_evento(periodo, conteudo, agora) == "EM_ANDAMENTO", (
+    assert fase_do_evento(periodo, conteudo, agora, suspensao=None) == "EM_ANDAMENTO", (
         "o pulso da gestão não diz em curso o período que o candidato vê em curso"
     )
 

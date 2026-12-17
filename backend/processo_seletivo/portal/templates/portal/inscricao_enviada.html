@@ -54,10 +54,11 @@ consequências, que não alteram nada. Fora do prazo, a frase diz até quando er
 ato que fecha o universo, nada aparece.
 {% endcomment %}
 {% if cancelamento.pode %}
+{% if cancelamento.suspensa_desde %}<p class="sub">As inscrições estão suspensas desde {{ cancelamento.suspensa_desde|date:"d/m/Y" }} às {{ cancelamento.suspensa_desde|date:"H\hi" }}. A sua continua enviada; se quiser desistir, você pode cancelá-la.</p>{% endif %}
 <p class="cancelar-a-inscricao"><a class="secundario acao-de-cancelar" href="{% url 'portal:cancelar-inscricao' inscricao.id %}">Cancelar esta inscrição</a></p>
 <details class="ajuda-do-cancelamento">
   <summary>Escolheu o perfil errado ou precisa corrigir algum dado?</summary>
-  <p>Só você pode cancelar esta inscrição, e só enquanto as inscrições estiverem abertas{% if cancelamento.fim %}, até {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}. Para confirmar, enviaremos um código ao e-mail principal da sua conta.</p>
+  <p>Só você pode cancelar esta inscrição, e só enquanto as inscrições estiverem abertas ou suspensas{% if cancelamento.fim %}, até {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}. Para confirmar, enviaremos um código ao e-mail principal da sua conta.</p>
   <p>Cancelada, a inscrição deixa de valer para a seleção e o cancelamento não pode ser desfeito. Os documentos ficam guardados como registro, mas não passam para outra inscrição.</p>
   <p>Depois, se quiser, faça uma nova inscrição pela página da seleção, no perfil certo, e envie os documentos de novo antes do fim do prazo.</p>
 </details>

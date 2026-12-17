@@ -48,7 +48,9 @@ def test_vagas_inscricoes_e_razao_sao_as_da_visao_geral(tres_editais):
     conteudos = {e.pk: versoes[e.pk].content for e in editais}
     contagens = visao_geral.contagens_por_edital(editais)
     linhas = [
-        visao_geral.linha_do_edital(e, conteudos[e.pk], contagens.get(e.pk), REFERENCIA)
+        visao_geral.linha_do_edital(
+            e, conteudos[e.pk], contagens.get(e.pk), REFERENCIA, suspensao=None
+        )
         for e in editais
     ]
     da_visao = visao_geral._consolidar(linhas, conteudos, contagens)

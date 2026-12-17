@@ -97,7 +97,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9473 | estrutural: o comunicado fora do conteúdo da versão | nv |
 | FR-9474 | `duvidas` não importa os comunicados | `tests/unit/duvidas/test_importacoes.py::test_o_assistente_nao_le_os_comunicados`; dep |
 | FR-9475 | `rascunhos.py` e `publicar.py` (`auditar`) | pub `test_a_trilha_grava…`; hist |
-| FR-9476 | `tests/pdfa/exemplares.py` (`comunicado`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_onze_tipos_da_fr_8150`, `EXERCITA` |
+| FR-9476 | `tests/pdfa/exemplares.py` (`comunicado`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_treze_tipos_da_fr_8150`, `EXERCITA` |
 | FR-9477 | `seguranca/papeis.py`; `AGENTS.md` (87) | `tests/seguranca/test_homologacao_preservada.py` |
 | FR-9478 | a nota das Novidades entra com a liberação, e não agora | `doc/liberacao-dos-comunicados-2026-12-16.md` (registro) |
 | FR-9479 | `leitura.publicos_do_edital` sem filtro de estado | por `test_a_pagina_continua_com_o_edital_cancelado` |

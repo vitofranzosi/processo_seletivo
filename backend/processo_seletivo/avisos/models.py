@@ -122,6 +122,9 @@ class Aviso(_AppendOnly):
         related_name="avisos",
     )
     evento_da_coincidencia = models.CharField(max_length=24, blank=True, default="")
+    # O ato de suspensão ou de retomada que o aviso cita (194, T-010), por referência simples, como
+    # o desafio do cancelamento: preenchido se, e só se, a origem é uma das duas.
+    ato_da_suspensao = models.UUIDField(null=True, blank=True)
     lista_id = models.UUIDField(null=True, blank=True)
     natureza = models.CharField(
         max_length=16, choices=_escolhas(nomes.NATUREZAS), blank=True, default=""
@@ -163,12 +166,24 @@ class Aviso(_AppendOnly):
                     | (Q(origem=nomes.AGENDA, natureza="") & ~Q(referencia_da_publicacao=""))
                     | Q(origem=nomes.PASSO, natureza="", referencia_da_publicacao="")
                     | Q(origem=nomes.COINCIDENCIA, natureza="", referencia_da_publicacao="")
+                    | (
+                        Q(origem__in=(nomes.SUSPENSAO, nomes.RETOMADA), natureza="")
+                        & ~Q(referencia_da_publicacao="")
+                    )
                 ),
                 name="ck_aviso_ato_da_origem",
             ),
             models.CheckConstraint(
                 condition=Q(marco_id__isnull=False)
-                | Q(origem__in=(nomes.AGENDA, nomes.PASSO, nomes.COINCIDENCIA)),
+                | Q(
+                    origem__in=(
+                        nomes.AGENDA,
+                        nomes.PASSO,
+                        nomes.COINCIDENCIA,
+                        nomes.SUSPENSAO,
+                        nomes.RETOMADA,
+                    )
+                ),
                 name="ck_aviso_marco_da_origem",
             ),
             # **A Etapa é obrigatória no passo, e o Perfil falta só nele** (171, T-004). O passo não
@@ -188,8 +203,23 @@ class Aviso(_AppendOnly):
                         "REVISAO",
                     ),
                 )
+                | Q(
+                    origem__in=(nomes.SUSPENSAO, nomes.RETOMADA),
+                    etapa_id__isnull=True,
+                    perfil_id__isnull=True,
+                    marco_id__isnull=True,
+                    caso_de_cpf__isnull=True,
+                    evento_da_coincidencia="",
+                )
                 | (
-                    ~Q(origem__in=(nomes.PASSO, nomes.COINCIDENCIA))
+                    ~Q(
+                        origem__in=(
+                            nomes.PASSO,
+                            nomes.COINCIDENCIA,
+                            nomes.SUSPENSAO,
+                            nomes.RETOMADA,
+                        )
+                    )
                     & Q(perfil_id__isnull=False)
                     & (Q(etapa_id__isnull=True) | Q(origem=nomes.AGENDA))
                     & Q(caso_de_cpf__isnull=True, evento_da_coincidencia="")
@@ -211,6 +241,17 @@ class Aviso(_AppendOnly):
                     & Q(caso_de_cpf__isnull=True, evento_da_coincidencia="")
                 ),
                 name="ck_aviso_vinculo_da_coincidencia",
+            ),
+            # O ato da suspensão é citado só pelos avisos dela, e por todos eles (194, T-010).
+            models.CheckConstraint(
+                condition=Q(
+                    origem__in=(nomes.SUSPENSAO, nomes.RETOMADA), ato_da_suspensao__isnull=False
+                )
+                | (
+                    ~Q(origem__in=(nomes.SUSPENSAO, nomes.RETOMADA))
+                    & Q(ato_da_suspensao__isnull=True)
+                ),
+                name="ck_aviso_ato_da_suspensao",
             ),
             # Reenvio sem o aviso de que ele é reenvio perderia a história (`R-011`).
             models.CheckConstraint(

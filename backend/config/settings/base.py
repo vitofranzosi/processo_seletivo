@@ -368,6 +368,12 @@ AVISOS_AOS_CANDIDATOS = os.getenv("AVISOS_AOS_CANDIDATOS", "true").lower() == "t
 # recebendo. Desligada, nenhuma ação de comunicado aparece na gestão e as rotas da gestão recusam;
 # os já publicados continuam na página pública.
 COMUNICADOS_DO_EDITAL = os.getenv("COMUNICADOS_DO_EDITAL", "true").lower() == "true"
+# A suspensão e a retomada das inscrições (194, FR-9692). **Ligadas por padrão, e desligadas em
+# produção** (`production.py`), pela decisão do usuário de 17/12 (`QE-4` da 194): o motivo é texto
+# livre num documento que não se apaga, e cai sob a mesma G-2 dos comunicados. Desligada, só as
+# ações da gestão somem: uma suspensão já publicada continua valendo (FR-9693), porque uma chave
+# que retomasse as inscrições seria uma retomada sem ato.
+SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower() == "true"
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
 # herda o padrão: a marca entrou versionada, mas o template com ela espera a aprovação da
 # comunicação (SC-1054). Desligada, a tela diz que a peça está em

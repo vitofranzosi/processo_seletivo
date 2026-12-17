@@ -62,6 +62,20 @@ def _contexto_comum(edital, permissoes):
     }
 
 
+def _suspensao_na_orientacao(ator, edital):
+    """O que a orientação diz da suspensão das inscrições (194, FR-9690, `contracts/telas.md` §6).
+
+    Desde a `194` o GPS tem o ato: a orientação aponta para ele, com link para quem o pratica, e
+    diz quem o pratica a quem não o alcança. Com a chave da suspensão desligada no ambiente, o ato
+    não existe aqui, e a orientação diz só que um comunicado não interrompe as inscrições.
+    """
+    from processo_seletivo.inscricoes.application import suspensao_atos
+
+    if not suspensao_atos.habilitado():
+        return {"existe": False, "pode": False}
+    return {"existe": True, "pode": suspensao_atos.pode_suspender(ator, edital)}
+
+
 def _pode_retificar(ator):
     return ator.can("retificacao:elaborar")
 
@@ -166,6 +180,7 @@ def _desenhar_rascunho(
         "autoridade_escolhida": autoridade_escolhida,
         "alvo_sem_efeito_por": alvo_sem_efeito_por,
         "pode_retificar": _pode_retificar(ator),
+        "suspensao": _suspensao_na_orientacao(ator, edital),
         "chave": f"ui-{uuid4().hex}",
     }
     return marcar_como_privada(

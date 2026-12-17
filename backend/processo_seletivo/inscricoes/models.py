@@ -19,7 +19,7 @@ from django.db.models import Q
 
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado, caminho_do_documento
 from processo_seletivo.processos.models import Edital
-from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
+from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
 
 
 class Inscricao(models.Model):
@@ -462,3 +462,110 @@ class DocumentoSubmetido(models.Model):
         # A cancelada também: os documentos ficam como foram enviados (190, FR-9206).
         if estado in ENVIADAS:
             raise TypeError(f"Documento de inscrição enviada não é {verbo}.")
+
+
+class _AtoDaSuspensao(models.Model):
+    """O que a suspensão e a retomada têm em comum (194): o ato publicado, no molde da prorrogação.
+
+    **Append-only nas três camadas**: o modelo (`save` e `delete` recusam), o gatilho da
+    `inscricoes/0011` e o privilégio ausente (`TABELAS_APPEND_ONLY`) (FR-9683). Autoridade e unidade
+    são congeladas no ato, como em todo documento publicado: mudar o cadastro depois não muda o que
+    foi publicado. O documento mora na linha, porque o ato nasce com ele (FR-9640).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    # O instante em que o recebimento parou, ou voltou: o da publicação (FR-9601).
+    desde = models.DateTimeField()
+    motivo = models.TextField()
+    versao_vigente = models.ForeignKey(
+        VersaoConsolidada, on_delete=models.PROTECT, related_name="+"
+    )
+    conteudo_publico = models.BinaryField()
+    conteudo_publico_hash = models.CharField(max_length=64)
+    documento = models.BinaryField()
+    documento_hash = models.CharField(max_length=64)
+    # O alcance gravado (FR-9605, FR-9682): quantos o ato alcançou, e quantos avisos nasceram dele.
+    rascunhos_alcancados = models.PositiveIntegerField()
+    avisos_criados = models.PositiveIntegerField()
+    publicado_por = models.CharField(max_length=255)
+    publicado_em = models.DateTimeField()
+    signatario_id = models.UUIDField()
+    signatario_nome = models.CharField(max_length=255)
+    signatario_cargo = models.CharField(max_length=255)
+    signatario_ato_de_nomeacao = models.CharField(max_length=255, blank=True, default="")
+    unidade_codigo = models.CharField(max_length=100, blank=True, default="")
+    unidade_sigla = models.CharField(max_length=30, blank=True, default="")
+    unidade_nome = models.CharField(max_length=255, blank=True, default="")
+    unidade_cabecalho = models.JSONField(default=list)
+    unidade_local = models.CharField(max_length=120, blank=True, default="")
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError(f"{type(self).__name__} é append-only.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError(f"{type(self).__name__} é append-only.")
+
+
+class SuspensaoDasInscricoes(_AtoDaSuspensao):
+    """O ato que para o recebimento de inscrições de um Edital (194, FR-9600).
+
+    **Ato sobre o período, e não estado do Edital** (`Q-SUS-1` da 194): o Edital continua
+    `PUBLICADO`, e o período ganha a situação derivada `suspenso` enquanto não houver retomada. O
+    molde é a suspensão de pessoa da `107` — aberta enquanto não houver o ato que a fecha.
+
+    **No máximo uma aberta por Edital** (FR-9602): a trava do Processo no comando, e um gatilho
+    `BEFORE INSERT` na migration, que recusa a linha quando o Edital já tem suspensão sem retomada.
+    A invariante não cabe em constraint declarativa, porque depende da outra tabela.
+    """
+
+    edital = models.ForeignKey(
+        Edital, on_delete=models.PROTECT, related_name="suspensoes_das_inscricoes"
+    )
+    numero = models.PositiveIntegerField()
+    # O período da versão vigente no instante do ato, para o documento e para a retomada saber se
+    # uma Retificação o mudou no meio (T-014).
+    inicio_publicado = models.DateTimeField(null=True, blank=True)
+    termino_publicado = models.DateTimeField(null=True, blank=True)
+    inscricoes_alcancadas = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edital", "numero"], name="uq_suspensao_das_inscricoes_numero"
+            ),
+            models.CheckConstraint(
+                condition=Q(numero__gte=1), name="ck_suspensao_das_inscricoes_numero"
+            ),
+        ]
+        indexes = [models.Index(fields=["edital", "desde"])]
+
+    def __str__(self):
+        return f"Suspensão das inscrições nº {self.numero}"
+
+
+class RetomadaDasInscricoes(_AtoDaSuspensao):
+    """O ato que devolve o recebimento, fechando **uma** suspensão (194, FR-9610).
+
+    **Uma retomada por suspensão, pelo banco**: o `OneToOne`. O número do documento é o da
+    suspensão que ela fecha (`QE-5` da 194), e não há coluna para ele: seriam duas fontes. O Edital
+    também é o da suspensão, pelo mesmo motivo.
+
+    **A retomada não fixa data** (`Q-SUS-3` da 194, FR-9611): o término que vale é o da versão
+    vigente, e quando uma Retificação o mudou durante a suspensão, o ato a cita.
+    """
+
+    suspensao = models.OneToOneField(
+        SuspensaoDasInscricoes, on_delete=models.PROTECT, related_name="retomada"
+    )
+    termino_que_vale = models.DateTimeField(null=True, blank=True)
+    retificacao_citada = models.ForeignKey(
+        Retificacao, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    def __str__(self):
+        return f"Retomada das inscrições nº {self.suspensao.numero}"

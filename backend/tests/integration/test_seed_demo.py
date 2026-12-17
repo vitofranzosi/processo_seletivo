@@ -265,7 +265,7 @@ def test_o_segundo_edital_encerra_as_inscricoes_por_retificacao_publicada():
     concluido = Edital.objects.get(processo=processo, number=_numero_do_segundo_edital("62"))
     versao = VersaoConsolidada.objects.filter(edital=concluido).latest("materialized_at")
 
-    assert periodo_de_inscricoes(versao.content, timezone.now()).estado == ENCERRADO
+    assert periodo_de_inscricoes(versao.content, timezone.now(), suspensao=None).estado == ENCERRADO
     assert Retificacao.objects.filter(
         edital=concluido, status=Retificacao.Status.PUBLICADA
     ).exists(), "o prazo fechou por um ato, e o ato tem de estar no acervo"
