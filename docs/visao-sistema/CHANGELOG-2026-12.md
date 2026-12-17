@@ -491,3 +491,39 @@ Esta atualização registra, sobre a `main` em `017a8fa9`, que o usuário aceito
 
 - **A chave continua desligada em produção.** Falta a L-1, e as Novidades continuam sem nota (FR-9478).
 - **A Maturidade não muda.** Só documentação.
+
+# Atualização de 17/12/2026 da Visão do Sistema: a suspensão e a retomada das inscrições (194) e a liberação em produção
+
+A spec 194 foi mergeada em 17/12/2026 pelo #629 (`main` em `130a3230`). No mesmo dia, o usuário liberou em produção os Comunicados do Edital (192) e a suspensão: decidiu que a suspensão das inscrições cumpre a L-1 (Q-SUS-10) e estendeu ao motivo da suspensão o aceite escrito do risco da G-2 (QE-4 da 194). As duas chaves, `COMUNICADOS_DO_EDITAL` e `SUSPENSAO_DAS_INSCRICOES`, passam a nascer ligadas em `production.py`, e as notas das Novidades entram na mesma entrega. A página é atualizada sobre a `main` em `e9c017ee`.
+
+## O que mudou na documentação
+
+- **Seção nova, *Suspensão e retomada das inscrições (194)*** (`#suspensao-das-inscricoes`), depois dos comunicados:
+  - o porquê (os três caminhos que não serviam e o caso do Edital 116/2025);
+  - como funciona: o ato sobre o período, só o Gestor, a página única com a prévia assinada, documento e aviso obrigatórios, a retomada que não estica o prazo e cita a Retificação, o término publicado que encerra sem retomada e a suspensão antes da abertura;
+  - a tabela do que acontece durante a suspensão (envio, rascunho, inscrição enviada, páginas públicas, gestão, atos que fecham o conjunto e comunicados);
+  - o quadro da liberação, o fora do escopo, as pendências (QE-6 e SC-3405) e a evidência técnica.
+- **Comunicados do Edital** (`#comunicados-do-edital`): de *Implementado, desligado em produção* para *Implementado*; o quadro de liberação diz como L-1 e L-2 foram cumpridas e que a G-2 continua sem decisão.
+- **Frases que passaram a citar a 194 ou a liberação:**
+  - *Onde o GPS está*: os comunicados e a suspensão na linha *Implementado*; a linha *Implementado, desligado em produção* saiu;
+  - o catálogo: a linha dos comunicados e uma linha nova da suspensão;
+  - *Os e-mails que o sistema envia*: os avisos da suspensão e da retomada;
+  - o cancelamento pela titular, que vale também com as inscrições suspensas;
+  - o Cronograma (*O que não posso*) e a linha *Inscrição* de *Domínio a domínio*;
+  - as rotas da gestão e do portal;
+  - *Decisões que só o usuário toma*: a G-2 com o aceite estendido, e a QE-6 da 194;
+  - a contagem das Novidades: 136 notas (54 funcionalidades, 21 transformadoras, 111 com exemplo).
+- **A Maturidade foi recontada** sobre `e9c017ee`: 195 pastas, 89 tabelas append-only (eram 87), 124 gatilhos em 48 migrations sobre 99 tabelas (eram 121, 47 e 97), 160 migrations (eram 157), 742 arquivos Python com 211,8 mil linhas (eram 737 e 209,3 mil), 333 templates (eram 332), 1 511 arquivos de teste Python + 27 de JavaScript (eram 1 492 + 27), 224 rotas da gestão (eram 221) e 66 do portal (eram 64). Módulos de domínio (29) e espécies de sinal (8) não mudaram.
+
+## Como foi conferido
+
+- O roteiro de *Como cada número foi medido* reproduziu, sobre `e3eda72b`, os números que a seção publicava, e depois contou `e9c017ee`; a diferença foi atribuída merge a merge, contando também `8501a3aa` (a 193), `130a3230` (a 194) e `5b151fa1` (a 195).
+- Os rótulos e as frases vêm dos *templates* e de `suspensao_atos.py` na `main`; as decisões, da `spec.md` da 194 e do registro da liberação.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **A suíte inteira não rodou sobre `e9c017ee`.** A medição citada é a da branch da 194, sobre o commit mergeado: 24 040 passando e 25 pulados.
+- **Nenhuma tela foi percorrida de novo nesta atualização.** As da 194 foram percorridas no banco de demonstração durante a implementação (`specs/194-suspensao-das-inscricoes/auditoria-de-ui.md`).
+- **A 195 (#630)**, o correio real em homologação, entrou na contagem e não está descrita.
+- **A G-2 continua sem decisão.** O aceite escrito cumpre a L-2; um documento publicado com dado pessoal que não seja CPF continua sem caminho para sair da página pública.

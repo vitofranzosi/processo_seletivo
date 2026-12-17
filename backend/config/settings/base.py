@@ -361,18 +361,15 @@ if EMAIL_BACKEND == CORREIO_DE_HOMOLOGACAO:
 # sem correio pronto os desliga com `AVISOS_AOS_CANDIDATOS=false`: desligada, ninguém confirma
 # aviso e o despacho não tenta nada; o histórico e os modelos continuam (`FR-1282`).
 AVISOS_AOS_CANDIDATOS = os.getenv("AVISOS_AOS_CANDIDATOS", "true").lower() == "true"
-# Os comunicados do Edital (192, FR-9481, D-008). **Ligados por padrão, e desligados em produção**
-# (`production.py`): a liberação espera um procedimento seguro de suspensão real (L-1) e a decisão
-# sobre documento com dado pessoal exposto (G-2, L-2). Publicada a funcionalidade sem a L-1, a saída
-# mais rápida para "suspender as inscrições" seria escrever um comunicado — e o sistema continuaria
-# recebendo. Desligada, nenhuma ação de comunicado aparece na gestão e as rotas da gestão recusam;
-# os já publicados continuam na página pública.
+# Os comunicados do Edital (192, FR-9481, D-008). **Ligados em todo ambiente**, produção
+# inclusive desde a liberação de 17/12/2026 (`doc/liberacao-dos-comunicados-2026-12-16.md`).
+# Desligada, nenhuma ação de comunicado aparece na gestão e as rotas da gestão recusam; os já
+# publicados continuam na página pública.
 COMUNICADOS_DO_EDITAL = os.getenv("COMUNICADOS_DO_EDITAL", "true").lower() == "true"
-# A suspensão e a retomada das inscrições (194, FR-9692). **Ligadas por padrão, e desligadas em
-# produção** (`production.py`), pela decisão do usuário de 17/12 (`QE-4` da 194): o motivo é texto
-# livre num documento que não se apaga, e cai sob a mesma G-2 dos comunicados. Desligada, só as
-# ações da gestão somem: uma suspensão já publicada continua valendo (FR-9693), porque uma chave
-# que retomasse as inscrições seria uma retomada sem ato.
+# A suspensão e a retomada das inscrições (194, FR-9692). **Ligadas em todo ambiente**, produção
+# inclusive desde a mesma liberação. Desligada, só as ações da gestão somem: uma suspensão já
+# publicada continua valendo (FR-9693), porque uma chave que retomasse as inscrições seria uma
+# retomada sem ato.
 SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower() == "true"
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
 # herda o padrão: a marca entrou versionada, mas o template com ela espera a aprovação da

@@ -215,29 +215,24 @@ antes, produção a herdava desligada à espera da validação de LGPD. Ela vale
 resultado, chamada, pendência e agenda —, e quem precisa desligá-la num ambiente sem correio pronto
 põe `AVISOS_AOS_CANDIDATOS=false`.
 
-**Os comunicados do Edital (192) vêm desligados em produção, e ligados nos demais ambientes.** A
-chave `COMUNICADOS_DO_EDITAL` nasce `true` em `base.py` e `false` em `production.py` (FR-9481, D-008),
-ao contrário dos avisos: a liberação em produção espera um procedimento seguro para uma **suspensão
-real** das inscrições (L-1, a spec `194`). A outra condição, sobre documento publicado com dado pessoal
-exposto (G-2, L-2), está cumprida desde 17/12 pelo aceite escrito do risco, e não por decisão da G-2;
-as duas estão registradas em [doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md).
-O porquê é concreto: publicada a funcionalidade sem a L-1, a saída mais rápida para "suspender as
-inscrições" seria escrever um comunicado — e o sistema continuaria recebendo. Desligada, nada de
-comunicado aparece na gestão e as rotas dela respondem 404; os já publicados continuam no portal.
-**A nota das Novidades entra com a liberação, e não com o código** (FR-9478). Duas armadilhas: o
-comunicado **não passa** por `ensure_processo_accepts_changes` — a exceção do Processo encerrado (G-1)
-mora no guardião próprio, `comunicados/domain/estado.py`, e nenhum outro ato a herda —; e **nenhum app
-do domínio pode ler o comunicado** (FR-9402): `tests/test_dependencia_do_comunicado.py` recusa todo
-import de `processo_seletivo.comunicados` fora da lista de apresentação.
-
-**A suspensão e a retomada das inscrições (194) também vêm desligadas em produção.** A chave
-`SUSPENSAO_DAS_INSCRICOES` nasce `true` em `base.py` e `false` em `production.py` (FR-9692), por decisão
-do usuário de 17/12 (`QE-4` da 194): o motivo é texto livre num documento que não se apaga, e cai sob
-a mesma G-2 dos comunicados — de modo que a L-1 dos comunicados só se cumpre em produção junto da
-L-2. **Desligada, só as ações somem** (FR-9693): uma suspensão já publicada continua parando o
-recebimento, e o portal continua dizendo "suspensas". A régua do período, `periodo_de_inscricoes`,
-**exige** a suspensão aberta como parâmetro, sem padrão: um chamador novo que a esqueça é `TypeError`,
-e não uma tela dizendo "abertas" com o recebimento parado.
+**Os comunicados do Edital (192) e a suspensão e a retomada das inscrições (194) estão ligados em
+todo ambiente, produção inclusive, desde a liberação de 17/12/2026.** As chaves
+`COMUNICADOS_DO_EDITAL` e `SUSPENSAO_DAS_INSCRICOES` nascem `true` em `base.py` **e** em
+`production.py`; até ali produção as herdava desligadas, à espera da L-1 (uma **suspensão real**: sem
+ela, a saída mais rápida para "suspender as inscrições" seria escrever um comunicado — e o sistema
+continuaria recebendo) e da L-2 (o documento publicado com dado pessoal exposto, a G-2). A L-1 se
+cumpriu com a `194` (`Q-SUS-10`, decidida na liberação) e a L-2 pelo aceite escrito do risco, que o
+usuário estendeu ao motivo da suspensão (`QE-4` da 194); **a G-2 continua sem decisão** — ver
+[doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md). Desligada
+num ambiente, a chave dos comunicados tira as ações da gestão (as rotas respondem 404) e deixa os
+publicados no portal; a da suspensão **só tira as ações** (FR-9693): uma suspensão já publicada continua
+parando o recebimento, e o portal continua dizendo "suspensas". Três armadilhas: o comunicado **não
+passa** por `ensure_processo_accepts_changes` — a exceção do Processo encerrado (G-1) mora no guardião
+próprio, `comunicados/domain/estado.py`, e nenhum outro ato a herda —; **nenhum app do domínio pode ler
+o comunicado** (FR-9402): `tests/test_dependencia_do_comunicado.py` recusa todo import de
+`processo_seletivo.comunicados` fora da lista de apresentação; e a régua do período,
+`periodo_de_inscricoes`, **exige** a suspensão aberta como parâmetro, sem padrão: um chamador novo que a
+esqueça é `TypeError`, e não uma tela dizendo "abertas" com o recebimento parado.
 
 **As jornadas da gestão de acessos (107) rodam num navegador de verdade, e pedem o grupo
 `navegador`.** `uv sync --extra dev --extra navegador` traz o Playwright, e `uv run playwright install

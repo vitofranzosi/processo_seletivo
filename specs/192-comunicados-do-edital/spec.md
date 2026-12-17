@@ -8,7 +8,8 @@ que está sobre a `main` em `c10ce4bb`
 **Status**: Especificada a partir da auditoria de 16/12 e das decisões do responsável pelo produto
 registradas nela. Das duas decisões de governança (§ *Decisões de governança*), a G-1 foi **aprovada
 pelo usuário em 16/12/2026**; a G-2 continua aberta, e o risco dela foi **aceito por escrito pelo
-usuário em 17/12/2026**, o que cumpre a L-2 sem decidi-la. A liberação em produção espera só a L-1.
+usuário em 17/12/2026**, o que cumpre a L-2 sem decidi-la. A L-1 se cumpriu com a spec 194, e a
+funcionalidade foi **liberada em produção em 17/12/2026** ([`doc/liberacao-dos-comunicados-2026-12-16.md`](../../doc/liberacao-dos-comunicados-2026-12-16.md)).
 
 **Input**: a auditoria
 [`doc/auditoria-comunicados-2026-12-16.md`](../../doc/auditoria-comunicados-2026-12-16.md), cuja
@@ -550,7 +551,8 @@ seção. A lista abaixo é o índice deles.*
   na mesma entrega, medida na hora.
 - **FR-9478** — A funcionalidade DEVE ter nota nas Novidades do GPS, escrita segundo a curadoria (anúncio, e
   não relatório), publicada **junto com a liberação em produção** (FR-9480), e não com a entrega do código:
-  com a chave desligada, a nota anunciaria o que não existe em produção.
+  com a chave desligada, a nota anunciaria o que não existe em produção. *Nota publicada com a liberação,
+  em 17/12/2026.*
 - **FR-9479** — A página pública da seleção e a página do comunicado DEVEM continuar exibindo os
   comunicados depois do encerramento ou do cancelamento do Edital e do Processo.
 
@@ -561,7 +563,8 @@ seção. A lista abaixo é o índice deles.*
 - **FR-9481** — A funcionalidade DEVE poder ficar indisponível num ambiente sem mudança de código, e DEVE
   vir indisponível em produção e disponível nos demais ambientes. Indisponível, nenhuma ação de comunicado
   aparece na gestão e as rotas da gestão recusam; os comunicados já publicados continuam na página
-  pública.
+  pública. *Liberada em 17/12/2026 (FR-9480 cumprida): desde então a chave vem disponível também em
+  produção, e continua podendo ficar indisponível num ambiente sem mudança de código.*
 
 ---
 
