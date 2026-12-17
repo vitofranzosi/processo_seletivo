@@ -11,7 +11,8 @@ servidor; este backend prova que a aplicação o alcança.
   ao SMTP real. **O resultado é o do servidor real**: o número de aceitas e a exceção do `smtplib`
   sobem intactos, e por isso o despacho dos avisos (`avisos/domain/resposta.py`) e a convocação
   continuam registrando a recusa real, como registrariam em produção. A cópia ao coletor é melhor
-  esforço: falhar nela não muda o resultado.
+  esforço: falhar nela não muda o resultado. Com lista, o `open()` abre também o real, e a falha
+  dele sobe ali — onde o despacho a trata como "a conexão não abriu", igual à produção.
 - Qualquer outro destinatário → só o coletor, como era antes deste backend.
 
 Com a lista vazia, nada sai do coletor. Uma mensagem com mais de um destinatário só vai ao servidor
@@ -85,9 +86,8 @@ class EmailBackend(BaseEmailBackend):
             use_tls=False,
             use_ssl=False,
         )
-        # O real lê os `EMAIL_*`, exatamente como em produção. Não abre aqui: abre no primeiro
-        # envio permitido, e a falha de abertura sobe pelo `send_messages`, onde o despacho a
-        # classifica.
+        # O real lê os `EMAIL_*`, exatamente como em produção. Construir não conecta: quem abre é o
+        # `open()`, como o backend SMTP sozinho faria.
         self.real = get_connection(self.mecanismo_real, fail_silently=fail_silently, **kwargs)
 
     def _vai_ao_real(self, mensagem):
@@ -107,8 +107,28 @@ class EmailBackend(BaseEmailBackend):
             )
 
     def open(self):
-        # O coletor abre como abria antes deste backend: fora do ar, o despacho para do mesmo jeito.
-        return self.coletor.open()
+        """Abre o coletor e, havendo lista, o servidor real — com a falha de um ou de outro subindo.
+
+        **O real abre aqui, e não no primeiro envio permitido**, por dois motivos que são o mesmo:
+        ser fiel à produção. O despacho dos avisos abre a conexão uma vez, antes de qualquer
+        tentativa; se ela não abre, nenhuma tentativa é registrada (`ConexaoNaoAbriu`) e o minuto
+        seguinte tenta de novo. Aberta só no envio, a mesma recusa viraria tentativa registrada — a
+        conexão recusada, "indeterminada", que não se reenvia sozinha; a conta errada, "temporária",
+        que gasta uma das tentativas. E aberta aqui, a sessão é **uma só** para o despacho inteiro,
+        como em produção, e não um login por mensagem permitida.
+        """
+        aberta = self.coletor.open()
+        if not self.permitidos:
+            return aberta
+        try:
+            self.real.open()
+        except Exception:
+            try:
+                self.coletor.close()
+            except Exception:  # noqa: BLE001 — a falha que importa é a do real, que sobe abaixo
+                logger.warning("O coletor não fechou com limpeza depois da falha do real.")
+            raise
+        return aberta
 
     def close(self):
         try:

@@ -18,6 +18,7 @@ from processo_seletivo.avisos.application import selectors
 from processo_seletivo.avisos.application.despacho import ConexaoNaoAbriu, despachar
 from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.models import Aviso, ResultadoDaTentativa, TentativaDeEnvio
+from processo_seletivo.shared.correio_de_homologacao import EmailBackend
 from tests.fixtures import correio
 from tests.fixtures.avisos import avisar_resultado, engordar
 from tests.fixtures.divulgacao import montar_ato_publicavel, publicar_o_ato
@@ -63,6 +64,32 @@ def test_conexao_que_nao_abre_nao_registra_tentativa(avisado, settings):
         despachar()
     with pytest.raises(CommandError):
         call_command("despachar_avisos")
+
+    assert TentativaDeEnvio.objects.count() == 0
+    assert mail.outbox == []
+
+
+def test_no_correio_de_homologacao_o_real_que_nao_abre_tambem_nao_registra_tentativa(
+    avisado, settings, monkeypatch
+):
+    """O servidor real fora do ar, com o coletor no ar: a mesma resposta da produção.
+
+    Sem isto, o coletor abria, o real só falhava no envio, e a conexão recusada virava tentativa
+    "indeterminada" — que não se reenvia sozinha —, onde a produção não registra nada e tenta de
+    novo no minuto seguinte.
+    """
+    monkeypatch.setattr(EmailBackend, "mecanismo_real", f"{correio.CAMINHO}.Simulado")
+    monkeypatch.setattr(
+        EmailBackend, "mecanismo_coletor", "django.core.mail.backends.locmem.EmailBackend"
+    )
+    correio.usar(settings, abertura=ConnectionRefusedError())
+    settings.EMAIL_BACKEND = "processo_seletivo.shared.correio_de_homologacao.EmailBackend"
+    settings.CORREIO_COLETOR_HOST = "correio"
+    settings.EMAIL_HOST = "smtp.institucional.test"
+    settings.CORREIO_REAL_PERMITIDOS = ("@ifes.edu.br",)
+
+    with pytest.raises(ConexaoNaoAbriu):
+        despachar()
 
     assert TentativaDeEnvio.objects.count() == 0
     assert mail.outbox == []

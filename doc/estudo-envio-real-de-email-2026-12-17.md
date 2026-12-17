@@ -240,6 +240,13 @@ Cuidados de implementação:
 | `backend/tests/unit/test_correio_de_homologacao.py` (novo) | a regra, o resultado, as falhas e a configuração, sem rede |
 | `backend/tests/test_configuracao_producao.py` | o caso da recusa em produção |
 
+**Com lista, a conexão real abre junto com a do coletor** (revisão de 17/12). O despacho abre a
+conexão uma vez por execução: o servidor real fora do ar ou a conta recusada viram
+`ConexaoNaoAbriu`, sem tentativa registrada e com nova tentativa no minuto seguinte, e a sessão
+é uma só para a execução inteira, sem um login por mensagem — como em produção. A lista sem
+`EMAIL_HOST`, o correio de homologação sem coletor e a porta do coletor inválida são recusados
+**na subida**, com o nome da variável.
+
 **Com a lista vazia, o comportamento é o de antes**: tudo vai ao Mailpit. Desenvolvimento e CI não
 mudam.
 
