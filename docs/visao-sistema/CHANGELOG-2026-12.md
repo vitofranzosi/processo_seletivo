@@ -368,6 +368,32 @@ O #617, mergeado em 16/12/2026 (`869edef8`), corrigiu o Centro do Edital que sum
 
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou. A reprodução com o traceback da homologação é a de `tests/interface/test_andamento_com_cpf_pendente.py`, descrita no PR.
 
+# Atualização de 16/12/2026 (continuação) da Visão do Sistema: a regra de CPF coincidente que recusa prazo sem término (#620)
+
+O #620, mergeado em 16/12/2026 (`144240c3`), corrigiu a validação da regra de CPF coincidente da 182. A atualização do #617 o deixou de fora, e o #619 o mencionou como não descrito.
+
+## O que mudou na documentação
+
+- **Coincidências de CPF, nova seção `#cpf-coincidente-prazos`:** o defeito do Edital 101/2026 da homologação e a correção.
+  - Os dois prazos da regra (evidência; manifestação e revisão) eram Eventos pontuais: sem término, a decisão da comissão nunca passava a valer e as Etapas continuaram impedidas.
+  - A validação agora recusa, na submissão, na publicação e na Retificação, o Evento sem início e término, com um achado por janela e a mensagem que diz o efeito (FR-8405).
+  - Na composição da Inscrição, os seletores só oferecem Eventos com término; o pontual já escolhido continua listado, marcado *(sem término)*.
+  - Enquanto uma janela não tem início e término, as checagens de ordem entre as janelas não rodam.
+  - Pendente: o Edital já publicado com janela pontual não muda sozinho.
+- **A trilha do topo, o histórico das revisões, a evidência da página, a nota de conferência e a Maturidade** citam o #620.
+- **As Novidades do GPS** ganharam uma nota (#620), e a página passou de 132 para 133 notas.
+- **A Maturidade foi recontada sobre `6d9fcb3b` e não mudou:** o #620 só alterou arquivos existentes (719 arquivos Python, 326 templates, 1 473 arquivos de teste).
+
+## Como foi conferido
+
+- Leitura da descrição do #620, do diff de `editais/domain/validation.py` e `compor_inscricao.html`, de `coincidencias/application/participacao.py` e da FR-8405 da `spec.md` da 182.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou. O diagnóstico da homologação e a contagem de testes são da descrição do PR.
+- **Não verificado:** que retificar o término dos Eventos destrava o caso já decidido do 101/2026. É o caminho que o PR indica.
+
 # Atualização de 16/12/2026 da Visão do Sistema: os Comunicados do Edital (192), implementados
 
 A spec 192 foi implementada em 16/12/2026, na branch da implementação, sobre a `main` em `6d9fcb3b`. A seção deixa de ser *Previsto* e passa a *Implementado, desligado em produção*: a chave `COMUNICADOS_DO_EDITAL` vem ligada fora de produção e desligada nela, até as condições L-1 (suspensão real) e L-2 (a decisão G-2), registradas em `doc/liberacao-dos-comunicados-2026-12-16.md`.
