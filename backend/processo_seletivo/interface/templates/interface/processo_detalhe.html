@@ -72,7 +72,11 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
     {% endif %}
     {% comment %} Todos os Editais em situação final: o próximo passo de quem pode encerrar é o
        Processo (auditoria de 17/12/2026, C14). A tela do ato diz, antes de confirmar, o que ainda
-       corre nos Editais (130); aqui só se diz que o ato cabe. {% endcomment %}
+       corre nos Editais (130); aqui só se diz que o ato cabe.
+       **O botão fica aqui, e não só na Administração** — decisão do usuário de 17/12/2026, ao
+       revisar a U1. É a única exceção à regra de que os atos do Processo moram na Administração
+       (FR-5306 da `147`): com todos os Editais finais, encerrar deixa de ser excepcional e passa a
+       ser o próximo passo. {% endcomment %}
     {% if p.encerravel %}
     <p class="proximo-passo"><strong>Todos os Editais deste Processo estão encerrados ou cancelados: o Processo pode ser encerrado.</strong>
       <a class="botao" href="{% url 'interface:processo-ato' processo.id 'encerrar' %}">Encerrar o Processo</a></p>
