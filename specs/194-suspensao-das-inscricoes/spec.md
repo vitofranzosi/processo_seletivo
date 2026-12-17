@@ -4,11 +4,11 @@
 
 **Created**: 2026-12-17
 
-**Status**: Especificada a partir da auditoria de 16/12, **com decisões pendentes**. As decisões `Q-SUS-1`
-a `Q-SUS-11` da auditoria são do responsável pelo produto, e esta spec **não as toma**: cada uma está em
-§ *Decisões pendentes*, com as alternativas, a recomendação e os requisitos que dependem dela. As
-questões que a própria spec levantou estão na mesma seção, como `QE-`. O próximo passo é o
-`/speckit-clarify`, e não o plano.
+**Status**: Especificada a partir da auditoria de 16/12 e **clarificada em parte** em 17/12. As decisões
+`Q-SUS-1` a `Q-SUS-11` da auditoria e as questões `QE-` desta spec são do responsável pelo produto. Em
+17/12 ele decidiu a `Q-SUS-1`, a `Q-SUS-3`, a `Q-SUS-6`, a `QE-2` e a `QE-4` (§ *Clarifications*); as
+demais continuam em § *Decisões pendentes*, com as alternativas, a recomendação e os requisitos que
+dependem delas. O próximo passo é uma segunda rodada do `/speckit-clarify`, e não o plano.
 
 **Input**:
 
@@ -81,9 +81,9 @@ validação jurídica.
   tenha modelo e efeito próprios (decisão de 16/12 registrada na auditoria dos comunicados). O documento
   da suspensão é **outro tipo**, e não um Comunicado com outro título.
 
-### Session 2026-12-17 — esta spec
+### Session 2026-12-17 — `/speckit-specify`
 
-Nenhuma pergunta foi feita ao usuário nesta sessão, por instrução: as decisões ficaram registradas em
+Nenhuma pergunta foi feita ao usuário na escrita da spec, por instrução: as decisões ficaram registradas em
 § *Decisões pendentes*, e nenhuma delas impede escrever a spec. A conferência foi esta:
 
 - a `Q-SUS-10` (a L-1 se cumpre só com a suspensão das inscrições?) muda o **tamanho** do que falta para
@@ -91,6 +91,28 @@ Nenhuma pergunta foi feita ao usuário nesta sessão, por instrução: as decis�
 - a `Q-SUS-1` (estado do Edital ou ato sobre o período?) muda o alcance sobre os demais atos do Edital, e
   a spec a isola nos requisitos marcados;
 - as demais mudam frases, alcance de aviso ou uma regra de recusa, e cada uma está marcada onde incide.
+
+### Session 2026-12-17 — `/speckit-clarify` com o usuário
+
+- Q: A suspensão das inscrições é ato sobre o período (o Edital continua `PUBLICADO` e só o recebimento
+  para) ou um estado `SUSPENSO` do Edital inteiro (`Q-SUS-1`)? → A: **Ato sobre o período**, com a
+  situação "suspenso" derivada dos atos (alternativa B da auditoria). Encodada na FR-9600 e na FR-9663.
+- Q: Quando a retomada precisa de término novo, de onde vem a data (`Q-SUS-3`)? → A: **Por Retificação,
+  citada pelo ato de retomada.** Sem data nova, a retomada devolve o período publicado; com o término
+  vigente passado, ela é recusada até haver Retificação publicada. Encodada na FR-9611 a FR-9613 e na US4.
+- Q: Se o término publicado passa durante a suspensão e ninguém retoma, o que o GPS faz (`QE-2`)? → A:
+  **O período fica encerrado no término publicado**, que continua a fonte única do fim; a página diz que
+  as inscrições foram suspensas e encerraram sem retomada, e o conjunto se fecha como hoje. Encodada na
+  FR-9621, na FR-9674 e na US4.
+- Q: Durante a suspensão, a titular de inscrição enviada pode cancelá-la, e as inscritas recebem aviso
+  (`Q-SUS-6`)? → A: **Sim, nos dois.** A janela do cancelamento da `190` passa a incluir a suspensão,
+  mantidas as recusas de hoje, e as titulares de inscrição enviada recebem o aviso da suspensão. Encodada
+  na FR-9634, na FR-9646, na US1 e na US3.
+- Q: O motivo da suspensão é texto livre publicado, a exposição que a G-2 da `192` trata. Como tratá-lo
+  (`QE-4`)? → A: **A suspensão espera a G-2, como a `192`.** Motivo livre, com a orientação e a detecção
+  de CPF da `192`; a funcionalidade vem indisponível em produção e disponível nos demais ambientes até a
+  G-2 decidida ou o risco aceito por escrito. Consequência registrada: a L-1 da `192` passa a depender
+  da mesma decisão que a L-2. Encodada na FR-9685, na FR-9692 e na FR-9693.
 
 ---
 
@@ -104,7 +126,8 @@ por alguns dias, porque o polo de uma das ofertas pode não ser mantido. Quem te
 **Suspender as inscrições**. A tela diz, antes do primeiro campo, o que a suspensão faz e o que não faz:
 para o recebimento a partir da publicação do ato, guarda os rascunhos, não muda nenhuma data do
 Cronograma, e volta pela retomada. Mostra também o alcance: "12 pessoas têm rascunho neste Edital e
-receberão aviso; 85 inscrições enviadas continuam como estão". A pessoa escreve o motivo, escolhe a
+receberão aviso; 85 inscrições enviadas continuam enviadas, e as titulares receberão aviso de que podem
+cancelá-las, se quiserem". A pessoa escreve o motivo, escolhe a
 Autoridade Signatária, confere a prévia do documento e publica.
 
 Na página da seleção, o cabeçalho passa a dizer "Inscrições suspensas desde 08/01/2027." com a marca
@@ -133,8 +156,9 @@ não "encerradas", e que nenhuma data do Cronograma mudou.
 4. **Given** a suspensão publicada, **When** um visitante abre a página pública, **Then** lê "Inscrições
    suspensas desde dd/mm/aaaa." e a marca "Suspensa", e não lê "encerradas", "Faltam N dias" nem
    "não pode mais ser".
-5. **Given** a suspensão publicada, **When** os avisos são despachados, **Then** cada pessoa com rascunho
-   naquele Edital recebe um aviso, e o aviso não altera nada (efeito nulo, como a FR-1242 da `066`).
+5. **Given** a suspensão publicada, **When** os avisos são despachados, **Then** cada pessoa com rascunho e cada
+   titular de inscrição enviada naquele Edital recebe um aviso, e o aviso não altera nada (efeito nulo,
+   como a FR-1242 da `066`).
 6. **Given** a tela de suspender aberta, **When** a pessoa ainda não confirmou, **Then** a tela mostra
    quantos rascunhos e quantas inscrições enviadas o ato alcança e o que acontece com cada grupo.
 
@@ -178,7 +202,7 @@ Rita tinha começado o rascunho. Com as inscrições suspensas, ela entra na ár
 rascunho em leitura, com a frase verdadeira: as inscrições estão suspensas desde tal data, o rascunho fica
 guardado, e, se forem retomadas, ela poderá continuar. O Requerimento do rascunho não diz "As inscrições
 terminaram". Bruno já tinha enviado a inscrição; ele vê que as inscrições estão suspensas e que a dele
-continua enviada. Se Bruno quiser desistir, a resposta depende da `Q-SUS-6`.
+continua enviada, e que pode cancelá-la, se quiser desistir (`Q-SUS-6`, decidida em 17/12).
 
 **Why this priority**: é o lado de quem é afetado. Uma suspensão que diz ao candidato "não pode mais ser"
 produz desistência por engano.
@@ -195,15 +219,15 @@ candidato, conferindo as frases e as ações oferecidas.
    a frase é a da suspensão, e não "As inscrições terminaram".
 3. **Given** uma inscrição enviada e as inscrições suspensas, **When** a titular a abre, **Then** a
    inscrição aparece como enviada, com a frase de que as inscrições estão suspensas, e o cancelamento pela
-   titular segue a `Q-SUS-6`.
+   titular continua disponível, com as mesmas confirmações da `190`.
 
 ---
 
 ### User Story 4 - Retomar quando o término publicado já passou, ou quando o tempo suspenso precisa ser devolvido (Priority: P2)
 
 A suspensão durou mais do que o previsto, e o término publicado, 20/01, passou com as inscrições
-suspensas. A direção quer reabrir até 31/01. **[pendente: Q-SUS-3, QE-2]** Na alternativa recomendada, a
-tela de retomada recusa, com a frase "O término publicado (20/01/2027) já passou. Para retomar com novo
+suspensas. A direção quer reabrir até 31/01. A tela de retomada recusa (`Q-SUS-3`,
+decidida em 17/12), com a frase "O término publicado (20/01/2027) já passou. Para retomar com novo
 término, publique antes uma Retificação do período de inscrições", e o link para a Retificação, quando
 quem lê a alcança. Publicada a Retificação, a retomada é aceita, e o documento da retomada **cita** a
 Retificação que fixou o término.
@@ -218,7 +242,7 @@ término, retomar (aceita, citando a Retificação).
 
 1. **Given** uma suspensão aberta e o término publicado no passado, sem Retificação que o estenda, **When**
    a pessoa tenta retomar, **Then** a retomada é recusada com a frase que manda retificar o término
-   primeiro **[pendente: Q-SUS-3]**.
+   primeiro.
 2. **Given** a mesma suspensão e uma Retificação publicada que estende o término, **When** a pessoa
    retoma, **Then** a retomada é aceita, o período volta até o término retificado, e o documento da
    retomada cita a Retificação.
@@ -226,7 +250,9 @@ término, retomar (aceita, citando a Retificação).
    Retificação vale como hoje (muda a data publicada) e **não** encerra a suspensão: o recebimento só
    volta pela retomada.
 4. **Given** o término publicado passou durante a suspensão, sem retomada, **When** se abre a página
-   pública, **Then** ela diz o que a `QE-2` decidir, e nunca "Inscrições abertas".
+   pública, **Then** ela diz "Inscrições suspensas em dd/mm/aaaa e encerradas no término publicado,
+   dd/mm/aaaa, sem retomada.", e a comissão pode distribuir e congelar a relação como em qualquer período
+   encerrado (`QE-2`, decidida em 17/12).
 
 ---
 
@@ -326,17 +352,16 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 
 - **FR-9600** — O GPS DEVE ter um ato de **suspensão das inscrições** de um Edital: ato próprio do Edital,
   append-only, com quem publicou, quando, motivo, Autoridade Signatária e unidade congeladas e documento.
-  O ato NÃO DEVE alterar o conteúdo publicado do Edital, nenhuma Retificação, nem o Cronograma.
-  **[pendente: Q-SUS-1]** — na alternativa recomendada, a suspensão é ato sobre o período, e o estado do
-  Edital continua `PUBLICADO`; na alternativa do estado, o Edital passa a um estado de suspensão, e a
-  FR-9640 se revê.
+  O ato NÃO DEVE alterar o conteúdo publicado do Edital, nenhuma Retificação, nem o Cronograma. A
+  suspensão é ato sobre o **período de inscrições**: o estado do Edital continua `PUBLICADO`, e nenhum
+  estado novo do Edital é criado (`Q-SUS-1`, decidida em 17/12).
 - **FR-9601** — A suspensão DEVE produzir efeito **a partir do instante da publicação do ato**, e não
   antes nem depois. Suspensão agendada para instante futuro NÃO DEVE existir neste incremento.
 - **FR-9602** — Um Edital NÃO DEVE ter mais de uma suspensão sem retomada. A segunda DEVE ser recusada
   pela aplicação, com a frase "As inscrições deste Edital já estão suspensas desde dd/mm/aaaa.", e pelo
   banco.
 - **FR-9603** — A suspensão DEVE exigir motivo, de 10 a 1.000 caracteres, sem contar espaços nas pontas.
-  **[pendente: Q-SUS-4, QE-4]** — o motivo vai ao documento publicado na alternativa recomendada.
+  **[pendente: Q-SUS-4]** — o motivo vai ao documento publicado na alternativa recomendada.
 - **FR-9604** — A suspensão DEVE ser aceita só com o Edital `PUBLICADO` e o período de inscrições
   **aberto** **[pendente: QE-3]** — na alternativa recomendada, também com o período **por abrir**. Com o
   período encerrado, não designado ou declarado cancelado, DEVE ser recusada com a frase do motivo
@@ -352,11 +377,12 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   Uma suspensão NÃO DEVE ter mais de uma retomada: a segunda DEVE ser recusada pela aplicação e pelo banco.
 - **FR-9611** — A retomada DEVE devolver o período **como publicado**: o mesmo início e o mesmo término
   da versão vigente do Edital no instante da retomada, inclusive o que uma Retificação publicada durante a
-  suspensão fixou. A retomada NÃO DEVE fixar data **[pendente: Q-SUS-3]** — na alternativa (b) da
-  `Q-SUS-3`, o próprio ato fixaria o novo término, e este requisito se revê.
+  suspensão fixou. A retomada NÃO DEVE fixar data: data nova é por Retificação, que o
+  ato cita (`Q-SUS-3`, decidida em 17/12).
 - **FR-9612** — Com o término vigente já passado no instante da retomada, a retomada DEVE ser recusada com
   a frase "O término publicado (dd/mm/aaaa) já passou. Para retomar com novo término, publique antes uma
-  Retificação do período de inscrições." **[pendente: Q-SUS-3, QE-2]**.
+  Retificação do período de inscrições."
+  Enquanto ninguém age, vale a FR-9674.
 - **FR-9613** — Quando uma Retificação publicada durante a suspensão tiver mudado o período, o documento
   da retomada DEVE citá-la (número e data) e dizer o término que vale.
 - **FR-9614** — A retomada DEVE exigir motivo, com as mesmas regras do da suspensão (FR-9603).
@@ -370,9 +396,12 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 - **FR-9620** — Com uma suspensão sem retomada, o Edital NÃO DEVE receber inscrição: abrir rascunho,
   gravar, anexar e enviar DEVEM ser recusados, inclusive por requisição montada à mão, pela mesma regra
   única que hoje decide o recebimento. Nenhuma superfície DEVE ter regra própria.
-- **FR-9621** — A situação do período DEVE ganhar o valor **suspenso**, derivado dos atos (suspensão sem
-  retomada) e nunca gravado à parte. Suspenso NÃO É aberto (não recebe) e NÃO É encerrado (o conjunto
-  ainda pode crescer).
+- **FR-9621** — A situação do período DEVE ganhar o valor **suspenso**, derivado dos atos e nunca gravado
+  à parte: há suspensão sem retomada **e** o término vigente ainda não passou. Suspenso NÃO É aberto (não
+  recebe) e NÃO É encerrado (o conjunto ainda pode crescer). Passado o término vigente com a suspensão
+  sem retomada, a situação é **encerrado**, como a de qualquer período vencido (`QE-2`, decidida em
+  17/12); se uma Retificação estender depois o término, a situação volta a **suspenso**, e não a aberto,
+  até a retomada.
 - **FR-9622** — A situação "suspenso" DEVE ser lida pela mesma função que hoje deriva o período, de modo
   que toda leitura do período a enxergue. Uma leitura que veja "aberto" com uma suspensão sem retomada é
   defeito.
@@ -392,10 +421,10 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   inscrição não foi enviada."); período encerrado (a frase de hoje). O Requerimento ligado ao rascunho
   DEVE seguir a mesma distinção, e não dizer "As inscrições terminaram" fora do terceiro caso.
 - **FR-9633** — As inscrições enviadas NÃO DEVEM mudar de estado pela suspensão nem pela retomada.
-- **FR-9634** — **[pendente: Q-SUS-6]** — o cancelamento pela titular (`190`) durante a suspensão. Na
-  alternativa recomendada, a titular PODE cancelar a inscrição enviada durante a suspensão, e a janela da
+- **FR-9634** — A titular PODE cancelar a inscrição enviada durante a suspensão (`190`). A janela da
   FR-9200 da `190` passa a ser "enquanto o Edital recebe inscrições ou as tem suspensas", mantidas as
-  recusas da FR-9202 da `190`. Na outra, o cancelamento é recusado durante a suspensão, com frase própria.
+  confirmações da `190` e as recusas da FR-9202 da `190`. Passado o término vigente (FR-9621), a janela se
+  fecha como hoje (`Q-SUS-6`, decidida em 17/12).
 
 ### O documento
 
@@ -407,7 +436,7 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   da suspensão nº N.
 - **FR-9642** — O documento da suspensão DEVE dizer: o Edital, a data e a hora em que o recebimento parou,
   que os rascunhos ficam guardados, que nenhuma data do Cronograma mudou, que as inscrições voltam pela
-  retomada, e o motivo **[pendente: Q-SUS-4, QE-4]**. O da retomada DEVE dizer a data e a hora em que o
+  retomada, e o motivo **[pendente: Q-SUS-4]**. O da retomada DEVE dizer a data e a hora em que o
   recebimento voltou, o término que vale e, se houver, a Retificação que o fixou.
 - **FR-9643** — O documento NÃO DEVE dizer "encerradas", "prorrogado" nem "cancelado".
 - **FR-9644** — A prévia do documento DEVE ser mostrada antes da publicação, marcada "PRÉVIA", e a
@@ -416,9 +445,11 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 
 ### Aviso
 
-- **FR-9646** — A suspensão e a retomada DEVEM gerar aviso, pelo despacho da `066`, a **toda pessoa com
-  rascunho** no Edital no instante do ato. **[pendente: Q-SUS-4, Q-SUS-6]** — na alternativa recomendada,
-  também às titulares de inscrição enviada, se a `Q-SUS-6` abrir o cancelamento durante a suspensão.
+- **FR-9646** — A suspensão DEVE gerar aviso, pelo despacho da `066`, a **toda pessoa com rascunho** e a
+  **toda titular de inscrição enviada** no Edital no instante do ato; o aviso às titulares diz que a
+  inscrição continua enviada e que o cancelamento está disponível (`Q-SUS-6`, decidida em 17/12). A
+  retomada DEVE avisar quem tem rascunho, que precisa agir até o término. **[pendente: Q-SUS-4]** — a
+  obrigatoriedade do aviso e do documento.
 - **FR-9647** — O aviso DEVE ter efeito nulo, como a FR-1242 da `066`: o aviso não suspende; o ato
   suspende. Falha ou atraso do aviso NÃO DEVE desfazer nem atrasar o ato.
 - **FR-9648** — O aviso DEVE ter origem própria entre as origens da `066`, e o texto DEVE citar o
@@ -463,10 +494,9 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   (`113`). Cancelar DEVE continuar aceito.
 - **FR-9662** — Durante a suspensão, a Retificação DEVE continuar disponível, inclusive a do período. Ela
   NÃO DEVE encerrar a suspensão.
-- **FR-9663** — **[pendente: Q-SUS-1]** — na alternativa recomendada, os demais atos do Edital que hoje
-  não dependem do período (recurso, avaliação, convocação, publicação de resultado, agenda, avisos,
-  validade) NÃO DEVEM mudar com a suspensão das inscrições. Na alternativa do estado do Edital, cada um
-  precisa de regra explícita, e este requisito se reescreve.
+- **FR-9663** — Os demais atos do Edital que hoje não dependem do período (recurso, avaliação,
+  convocação, publicação de resultado, agenda, avisos, validade, formalização) NÃO DEVEM mudar com a
+  suspensão das inscrições (`Q-SUS-1`, decidida em 17/12).
 - **FR-9664** — Comunicados (`192`) DEVEM continuar com efeito nulo durante a suspensão: publicá-los não
   suspende nem retoma.
 
@@ -484,8 +514,10 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 - **FR-9673** — Com o período encerrado, não designado ou declarado cancelado, a suspensão DEVE ser
   recusada: "Não há inscrições a suspender: [o período terminou em dd/mm/aaaa | o Edital não recebe
   inscrições pelo GPS | o período foi cancelado]."
-- **FR-9674** — **[pendente: QE-2]** — o término publicado passa durante a suspensão. Em qualquer
-  alternativa, nenhuma superfície DEVE dizer "abertas" depois do término publicado sem retomada.
+- **FR-9674** — Passado o término vigente durante a suspensão, sem retomada, o período DEVE ficar
+  encerrado no término publicado (FR-9621), e as superfícies DEVEM dizer "Inscrições suspensas em
+  dd/mm/aaaa e encerradas no término publicado, dd/mm/aaaa, sem retomada." Nenhuma DEVE dizer "abertas"
+  nem só "encerradas", e a suspensão continua no histórico (`QE-2`, decidida em 17/12).
 - **FR-9675** — Uma Retificação do período publicada durante a suspensão DEVE mudar a data publicada como
   hoje, e as superfícies DEVEM continuar dizendo "suspensas" até a retomada.
 - **FR-9676** — Cancelado o Edital durante a suspensão, a retomada DEVE ser recusada, e as superfícies
@@ -513,8 +545,9 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 
 - **FR-9684** — A tela DEVE orientar a não incluir dado pessoal no motivo, e DEVE aplicar ao motivo a
   detecção de CPF válido da FR-9461 da `192`, com a mesma recusa.
-- **FR-9685** — **[pendente: QE-4]** — documento publicado com dado pessoal exposto. O motivo é texto livre
-  publicado, como o comunicado, e cai sob a mesma questão de governança da `192` (a G-2 dela).
+- **FR-9685** — O motivo é texto livre publicado, como o comunicado, e cai sob a mesma questão de
+  governança da `192` (a G-2 dela, documento publicado com dado pessoal exposto). A decisão que a G-2
+  tomar DEVE valer também para os documentos da suspensão e da retomada (`QE-4`, decidida em 17/12).
 
 ### Integração com a `192` e liberação
 
@@ -523,10 +556,16 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   quando quem lê alcança o ato (US7).
 - **FR-9691** — Esta spec NÃO DEVE ligar a chave dos Comunicados em produção, nem registrar a L-1 como
   cumprida. O registro em `doc/liberacao-dos-comunicados-2026-12-16.md` é do responsável pelo produto,
-  depois da implementação e da `Q-SUS-10`.
-- **FR-9692** — A suspensão e a retomada DEVEM estar disponíveis em todos os ambientes, sem chave
-  própria. **[pendente: QE-4]** — salvo se a decisão sobre o motivo publicado exigir a mesma condição de
-  liberação da `192`.
+  depois da implementação, da `Q-SUS-10` e — porque a suspensão espera a G-2 (FR-9692) — da G-2 da `192`.
+- **FR-9692** — A suspensão e a retomada DEVEM poder ficar indisponíveis num ambiente sem mudança de
+  código, e DEVEM vir **indisponíveis em produção** e disponíveis nos demais ambientes, até a G-2 da `192`
+  decidida ou o risco aceito por escrito pelo responsável pelo produto, como a L-2 da `192` (`QE-4`,
+  decidida em 17/12). Indisponíveis, nenhuma ação de suspender ou retomar aparece na gestão e as rotas
+  recusam.
+- **FR-9693** — Tornar a funcionalidade indisponível NÃO DEVE desfazer o efeito de uma suspensão já
+  publicada: o recebimento continua parado, as superfícies continuam dizendo "suspensas" e os documentos
+  continuam publicados. Só as ações somem. Uma chave desligada que retomasse as inscrições seria uma
+  retomada sem ato.
 
 ### Diretrizes de interface
 
@@ -555,7 +594,8 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   instante em que o recebimento voltou, término que vale, Retificação citada quando houver, publicado por
   e em, motivo, Autoridade, unidade, documento e resumo, alcance gravado.
 - **Situação do período** — Derivada, nunca gravada: por abrir, aberto, **suspenso**, encerrado, ou não
-  designado. Suspenso é o valor quando há suspensão sem retomada.
+  designado. Suspenso é o valor quando há suspensão sem retomada e o término vigente não passou;
+  passado o término, é encerrado, com a menção da suspensão (FR-9674).
 
 ---
 
@@ -583,8 +623,9 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   exatamente as ações da FR-9680 e da FR-9681, na interface e no servidor.
 - **SC-3408** — As telas novas passam nos guardiões de acessibilidade, de vocabulário, de classe com regra
   e de política de conteúdo, e nenhuma tem rolagem horizontal a 375 px.
-- **SC-3409** — 100% das pessoas com rascunho no instante do ato recebem um, e só um, aviso por ato, com
-  os avisos ligados.
+- **SC-3409** — 100% das pessoas com rascunho e das titulares de inscrição enviada no instante da
+  suspensão, e 100% das pessoas com rascunho no instante da retomada, recebem um, e só um, aviso por ato,
+  com os avisos ligados.
 
 ---
 
@@ -598,8 +639,8 @@ Premissas que não são decisão do produto: são consequência de regra existen
 - **Suspenso não fecha o conjunto** (FR-9660, FR-9661): é a regra existente do conjunto de inscrições
   ("o conjunto ainda pode crescer?") aplicada a um período que pode voltar. Não é decisão nova.
 - **A Constituição governa a retomada**: "Alterações após Publicação DEVEM ocorrer por Retificação"
-  (*Restrições e Invariantes do Domínio*). Por isso a FR-9611 não deixa a retomada fixar data, salvo
-  decisão contrária na `Q-SUS-3`.
+  (*Restrições e Invariantes do Domínio*). Por isso a FR-9611 não deixa a retomada fixar data, como a
+  `Q-SUS-3` decidiu.
 - **O molde é o dos atos de execução publicados** — a Prorrogação da validade da `187`, as publicações da
   `148` e da `149` — e o da única suspensão reversível do GPS, a de pessoa (`107`): ato aberto enquanto
   não houver o ato que o encerra, um por um, com quem, quando e por quê.
@@ -612,14 +653,15 @@ Premissas que não são decisão do produto: são consequência de regra existen
 
 ## Decisões pendentes
 
-Nenhuma destas foi tomada. Cada uma diz as alternativas, a recomendação (da auditoria, quando é `Q-SUS-`;
-desta spec, quando é `QE-`) e onde incide. A recomendação **não** está encodada como regra: os requisitos
-marcados dizem as duas alternativas.
+Cada uma diz as alternativas, a recomendação (da auditoria, quando é `Q-SUS-`; desta spec, quando é `QE-`)
+e onde incide. As **decididas** em 17/12 dizem a escolha no título e estão encodadas nos requisitos; as
+demais continuam pendentes, e a recomendação delas **não** está encodada como regra: os requisitos
+marcados **[pendente: …]** dizem as alternativas.
 
 ### Da auditoria, no escopo desta spec
 
-**Q-SUS-1 — A suspensão das inscrições é estado do Edital ou ato sobre o período?** Incide na FR-9600 e na
-FR-9663.
+**Q-SUS-1 — A suspensão das inscrições é estado do Edital ou ato sobre o período?** — **decidida.** Incide
+na FR-9600 e na FR-9663.
 
 | Alternativa | Efeito | A favor | Contra |
 |---|---|---|---|
@@ -627,7 +669,7 @@ FR-9663.
 | (B) Ato sobre o período, situação derivada | A suspensão é ato; o período ganha "suspenso" | Molde da `107` e da `187`; uma função muda o recebimento; documento e motivo nascem com o ato | O "estado" não é coluna e precisa ser derivado sempre pela mesma função |
 | (C) Flag no Edital | Booleano | Barato | Recusado pelo Princípio IV: sem autor, motivo, histórico nem documento |
 
-**Recomendação da auditoria: (B).**
+**Recomendação da auditoria: (B).** **Decidida pelo usuário em 17/12/2026: (B)**, ato sobre o período.
 
 **Q-SUS-2 — O que acontece com os rascunhos durante a suspensão?** Incide na FR-9630 e na US3.
 
@@ -635,7 +677,8 @@ FR-9663.
 - (b) Guardados e **editáveis**, sem envio. A favor: a pessoa adianta o preenchimento. Contra: convida a
   trabalhar num certame que pode não voltar, e o anexo enviado durante a suspensão é recebimento de fato.
 
-**Q-SUS-3 — A retomada redefine datas pelo próprio ato ou por Retificação?** Incide na FR-9611, na FR-9612
+**Q-SUS-3 — A retomada redefine datas pelo próprio ato ou por Retificação?** — **decidida pelo usuário em
+17/12/2026: (a), por Retificação citada.** Incide na FR-9611, na FR-9612
 e na US4.
 
 - (a) **Por Retificação, citada pelo ato.** Sem data nova, a retomada devolve o período publicado; com o
@@ -652,7 +695,8 @@ cancelamento está fora desta spec.
 - Alternativa: documento sem o motivo, que fica só na trilha. Contra: a página pública diria "suspensas"
   sem dizer por quê.
 
-**Q-SUS-6 — A titular pode cancelar a inscrição (`190`) durante a suspensão?** Incide na FR-9634, na
+**Q-SUS-6 — A titular pode cancelar a inscrição (`190`) durante a suspensão?** — **decidida pelo usuário em
+17/12/2026: (a), sim, e as inscritas são avisadas.** Incide na FR-9634, na
 FR-9646 e na US3.
 
 - (a) **Sim** — recomendação da auditoria. A FR-9200 da `190` passa a valer "enquanto o Edital recebe
@@ -675,14 +719,15 @@ FR-9646 e na US3.
   decisão jurídica. Só incide se vier a suspensão do Edital inteiro.
 - **Q-SUS-8 — A retomada do Edital devolve os prazos que corriam?** Recomendação: decidir junto com a
   suspensão do Edital, que fica para depois. A suspensão das **inscrições** não toca prazo de recurso,
-  de convocação nem de entrega documental (FR-9663, na alternativa (B) da `Q-SUS-1`).
+  de convocação nem de entrega documental (FR-9663).
 - **Q-SUS-9 — O que o cancelamento recusa (pendente desde a `113`)?** Recomendação: a tabela da pergunta 8
   da auditoria, no incremento 2, junto desta spec ou depois, a critério do produto. Esta spec só toca o
   cancelamento na FR-9632 (a frase do rascunho) e na FR-9676 (cancelar durante a suspensão).
 - **Q-SUS-11 — Base para compor uma Retificação quando há outra de vigência futura.** Registrada no achado
   `doc/achado-retificacao-imediata-sobre-vigencia-futura.md` (PR #627), para decisão de governança.
-  Incide aqui indiretamente: enquanto não for resolvida, a alternativa (a) da `Q-SUS-3` pode ficar
-  bloqueada no mesmo caso em que a Retificação que simula a suspensão fica.
+  Incide aqui indiretamente: enquanto não for resolvida, a retomada com término novo, que a `Q-SUS-3`
+  pôs na Retificação, pode ficar bloqueada no mesmo caso em que a Retificação que simula a suspensão
+  fica.
 
 ### Levantadas por esta spec
 
@@ -695,8 +740,8 @@ FR-9646 e na US3.
   recebimento passa a ter dois donos.
 - (c) A mesma permissão de cancelar. Contra: mistura ato reversível com irreversível na matriz.
 
-**QE-2 — O término publicado passa durante a suspensão, sem retomada. E aí?** Incide na FR-9612, na
-FR-9674 e na US4.
+**QE-2 — O término publicado passa durante a suspensão, sem retomada. E aí?** — **decidida pelo usuário em
+17/12/2026: (a), encerra no término publicado.** Incide na FR-9612, na FR-9621, na FR-9674 e na US4.
 
 - (a) **O período fica encerrado no término publicado**, e a frase diz as duas coisas: "Inscrições
   suspensas em dd/mm e encerradas no término publicado, dd/mm, sem retomada." A suspensão fica no
@@ -712,7 +757,10 @@ FR-9674 e na US4.
   inscrições, que abririam em tal dia, estão suspensas" enquanto o GPS abre no dia.
 - (b) Não: antes da abertura, o caminho é a Retificação do início.
 
-**QE-4 — O motivo publicado e a G-2 da `192`.** Incide na FR-9603, na FR-9642, na FR-9685 e na FR-9692.
+**QE-4 — O motivo publicado e a G-2 da `192`.** — **decidida pelo usuário em 17/12/2026: (c), a suspensão
+espera a G-2, como a `192`**, contra a recomendação. Incide na FR-9685, na FR-9692 e na FR-9693. A
+consequência que a alternativa (c) já apontava fica registrada: a L-1 da `192` só se cumpre em produção
+quando a G-2 for decidida (ou o risco aceito), de modo que L-1 e L-2 passam a esperar a mesma decisão.
 O motivo é texto livre num documento que não se apaga — exatamente a exposição que a G-2 da `192` trata.
 
 - (a) **Motivo livre, com a detecção de CPF da `192`, e a decisão da G-2 vale também para este documento**,

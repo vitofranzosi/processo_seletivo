@@ -13,9 +13,10 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — **não cumprido, por instrução**: as decisões ficaram
-  marcadas **[pendente: …]** e reunidas em § *Decisões pendentes* (seis `Q-SUS-` no escopo, cinco
-  `QE-`). A instrução da sessão foi não tomar as decisões `Q-SUS-1` a `Q-SUS-11`.
+- [ ] No [NEEDS CLARIFICATION] markers remain — **não cumprido**: das onze decisões no escopo (seis
+  `Q-SUS-`, cinco `QE-`), o usuário decidiu cinco no `/speckit-clarify` de 17/12 (`Q-SUS-1`, `Q-SUS-3`,
+  `Q-SUS-6`, `QE-2`, `QE-4`). Continuam marcadas **[pendente: …]** a `Q-SUS-2`, a `Q-SUS-4`, a
+  `Q-SUS-10`, a `QE-1`, a `QE-3` e a `QE-5`.
 - [x] Requirements are testable and unambiguous — os não marcados, já; os marcados ficam testáveis
   quando a decisão nomeada for tomada, porque cada alternativa está escrita.
 - [x] Success criteria are measurable
@@ -34,10 +35,14 @@
 
 ## Notes
 
-- **Não está pronta para o `/speckit-plan`.** O próximo passo é o `/speckit-clarify`, com o usuário,
-  sobre as decisões pendentes. As que mais mudam a spec, por ordem: `Q-SUS-1` (alcance sobre os demais
-  atos), `Q-SUS-3` com a `QE-2` (retomada e término passado), `Q-SUS-6` (cancelamento pela titular e
-  aviso às inscritas) e `QE-4` (motivo publicado × G-2 da `192`, que pode amarrar a L-1 à L-2).
+- **Não está pronta para o `/speckit-plan`.** O próximo passo é uma segunda rodada do
+  `/speckit-clarify`, sobre as seis pendentes. As que mais mudam a spec: `QE-1` (quem suspende),
+  `Q-SUS-2` (rascunho em leitura ou editável) e `Q-SUS-4` (documento e aviso obrigatórios, motivo no
+  documento).
+- **Decisão contra a recomendação, em 17/12:** a `QE-4` ficou com a alternativa (c). A suspensão vem
+  indisponível em produção até a G-2 da `192`, e por isso a L-1 e a L-2 passam a esperar a mesma
+  decisão. A FR-9693 foi acrescentada como consequência: desligar a funcionalidade não pode retomar as
+  inscrições.
 - **Nenhuma decisão bloqueia a spec inteira** (conferido em § *Clarifications*, sessão de 17/12): a
   suspensão das inscrições é necessária em qualquer resposta à `Q-SUS-10`.
 - **Detalhe técnico deliberado, e não vazamento:** a FR-9678 nomeia a chave `AVISOS_AOS_CANDIDATOS`,
