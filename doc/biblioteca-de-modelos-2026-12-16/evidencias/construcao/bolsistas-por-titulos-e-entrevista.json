@@ -1,0 +1,724 @@
+{
+ "modelo": "bolsistas-por-titulos-e-entrevista",
+ "nome": "Seleção de bolsistas por títulos e entrevista, com vagas por código",
+ "categoria": "BOLSISTAS",
+ "arquivo_importado": {
+  "nome": "bolsistas-por-titulos-e-entrevista.json",
+  "sha256": "6719c38e98cc4409756680b9897cc5ef28d1a197ad3f44bb61ebed2d3d725c58",
+  "bytes": 83603
+ },
+ "edital_base": {
+  "numero": "M05",
+  "ano": 2027,
+  "titulo": "Base do modelo «Seleção de bolsistas por títulos e entrevista, com vagas por código»",
+  "situacao": "PUBLICADO"
+ },
+ "importacao": {
+  "resumo": {
+   "perfis": 7,
+   "vagas": 7,
+   "modalidades": 0,
+   "linhas_do_quadro": 0,
+   "eventos": 13,
+   "etapas": 2,
+   "criterios": 10,
+   "documentos": 6,
+   "secoes": 10,
+   "teto": 1
+  },
+  "decisoes_respondidas": 26,
+  "decisoes": [
+   {
+    "tipo": "reserva",
+    "ref": "tfc-01",
+    "rotulo": "Orientador de TFC – TFC 01",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 19,
+     "trecho": "1 | Orientação de TFC | Licenciatura em Pedagogia COM Pós-graduação Lato sensu na ár | TFC 01",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "tfc-02",
+    "rotulo": "Orientador de TFC – TFC 02",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 19,
+     "trecho": "1 | Orientação de TFC | Licenciatura em Ciências Biológicas COM Pós-graduação Lato s | TFC 02",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "tfc-03",
+    "rotulo": "Orientador de TFC – TFC 03",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 20,
+     "trecho": "1 | Orientação de TFC | Licenciatura em Pedagogia COM Pós-graduação Lato sensu na ár | TFC 03",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "tfc-04",
+    "rotulo": "Orientador de TFC – TFC 04",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 20,
+     "trecho": "1 | Orientação de TFC | Licenciatura em História COM titulação em nível de Pós-gradu | TFC 04",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "tfc-05",
+    "rotulo": "Orientador de TFC – TFC 05",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 20,
+     "trecho": "1 | Orientação de TFC | Licenciatura em História COM Pós-graduação Lato sensu na áre | TFC 05",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "tfc-06",
+    "rotulo": "Orientador de TFC – TFC 06",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 20,
+     "trecho": "1 | Orientação de TFC | Licenciatura em Geografia COM titulação em nível de Pós-grad | TFC 06",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "tfc-07",
+    "rotulo": "Orientador de TFC – TFC 07",
+    "campo": "reserva",
+    "valor": "limitado",
+    "origem": {
+     "pagina": 20,
+     "trecho": "1 | Orientação de TFC | Licenciatura em Letras COM titulação em nível de Pós-graduaç | TFC 07",
+     "item": "Anexo III"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-01",
+    "rotulo": "Publicação do Edital",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "1 | Publicação do Edital | 05/02/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Inscrição com envio de documentos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "2 | Inscrição com envio de documentos | 05/02/2026 a 19/02/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Inscrição com envio de documentos",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "2 | Inscrição com envio de documentos | 05/02/2026 a 19/02/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-03",
+    "rotulo": "Publicação da relação dos candidatos que entregaram os documentos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "3 | Publicação da relação dos candidatos que entregaram os documentos | 20/02/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-04",
+    "rotulo": "Resultado preliminar da análise de títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "4 | Resultado preliminar da análise de títulos | 27/02/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Período de envio de recursos da análise de títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "5 | Período de envio de recursos da análise de títulos | 28/02/2026 a 02/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Período de envio de recursos da análise de títulos",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "5 | Período de envio de recursos da análise de títulos | 28/02/2026 a 02/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-06",
+    "rotulo": "Resultado dos Recursos da Análise de Títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "6 | Resultado dos Recursos da Análise de Títulos | 04/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-07",
+    "rotulo": "Resultado da análise de títulos – após recursos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "7 | Resultado da análise de títulos – após recursos | 04/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-08",
+    "rotulo": "Convocação para Entrevistas de títulos (Divulgação das datas, horários e o endereço da sala virtual)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "8 | Convocação para Entrevistas de títulos (Divulgação das datas, horários e o endereço da sala virtual) | 06/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-09",
+    "rotulo": "Período das Entrevistas de títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "9 | Período das Entrevistas de títulos | 09/03/2026 a 13/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-09",
+    "rotulo": "Período das Entrevistas de títulos",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "9 | Período das Entrevistas de títulos | 09/03/2026 a 13/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-10",
+    "rotulo": "Resultado preliminar das Entrevistas de títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "10 | Resultado preliminar das Entrevistas de títulos | 17/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11",
+    "rotulo": "Período de recursos das Entrevistas de títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "11 | Período de recursos das Entrevistas de títulos | 18/03/2026 a 19/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11",
+    "rotulo": "Período de recursos das Entrevistas de títulos",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "11 | Período de recursos das Entrevistas de títulos | 18/03/2026 a 19/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-12",
+    "rotulo": "Resultado da análise dos recursos das Entrevistas de títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "12 | Resultado da análise dos recursos das Entrevistas de títulos | 24/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-13",
+    "rotulo": "Resultado Final e homologação do processo seletivo",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "13 | Resultado Final e homologação do processo seletivo | 24/03/2026",
+     "item": "Anexo I"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-entrevista",
+    "rotulo": "Entrevista",
+    "campo": "eliminatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 4,
+     "trecho": "Os critérios que serão avaliados na Entrevista e a pontuação a ser atribuída para cada um deles estão descritos no ANEXO V",
+     "item": "6.4"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-entrevista",
+    "rotulo": "Entrevista",
+    "campo": "classificatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 4,
+     "trecho": "Os critérios que serão avaliados na Entrevista e a pontuação a ser atribuída para cada um deles estão descritos no ANEXO V",
+     "item": "6.4"
+    }
+   }
+  ],
+  "nao_importados": [
+   {
+    "tipo": "documento",
+    "ref": "doc-declaracao-docencia-ifes",
+    "rotulo": "Declaração que comprove a atuação em docência no Ifes, ou contracheque emitido no SOU.GOV",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração que comprove a atuação em docência no Ifes, ou contracheque emitido no SOU.GOV» é exigido só «Para docentes concursados no Ifes», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 6,
+     "trecho": "Para docentes concursados no Ifes declaração que comprove a atuação em docência neste Instituto",
+     "item": "7.4 e"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-chefia",
+    "rotulo": "Anexo VI – Declaração da Chefia Imediata",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Anexo VI – Declaração da Chefia Imediata» é exigido só «Para servidores do Ifes», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 6,
+     "trecho": "Para servidores do Ifes preencherem o ANEXO VI – DECLARAÇÃO DA CHEFIA IMEDIATA.",
+     "item": "7.4 g"
+    }
+   }
+  ],
+  "derivados": [
+   {
+    "tipo": "secao",
+    "ref": "",
+    "campo": "texto",
+    "valor": "79",
+    "motivo": "numeração digitada retirada do começo dos parágrafos; o GPS numera as seções"
+   }
+  ],
+  "avisos": [
+   {
+    "codigo": "identificacao_divergente",
+    "texto": "O título no arquivo é «Seleção de bolsistas por títulos e entrevista, com vagas por código»; o deste Edital é «Base do modelo «Seleção de bolsistas por títulos e entrevista, com vagas por código»». O título deste Edital não muda."
+   },
+   {
+    "codigo": "extensoes_ignoradas",
+    "texto": "O arquivo traz informações próprias do produtor, que o GPS ignora: biblioteca_de_modelos."
+   }
+  ],
+  "validade": {
+   "anchor": "FINAL_RESULT_HOMOLOGATION",
+   "duration": {
+    "amount": 2,
+    "unit": "YEARS"
+   },
+   "extension": "ONCE"
+  }
+ },
+ "advertencias_na_publicacao": [
+  {
+   "gravidade": "WARNING",
+   "codigo": "stage_without_schedule_event",
+   "mensagem": "A Etapa «Prova de Títulos» não está vinculada a nenhum Evento do Cronograma.",
+   "caminho": "/stages/id=ca7eaa97-234a-4588-9958-fa324e80043a/scheduleEventId"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Informações gerais» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=1f5d3b8f-521b-5e09-a8a1-6315f37e6327/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Requisitos gerais» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=1c9ad21a-f529-50c5-805e-ac0a1e28f426/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=c9bc7101-7095-56e2-99e1-b64b31674cdc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=c9bc7101-7095-56e2-99e1-b64b31674cdc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO IV, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=c9bc7101-7095-56e2-99e1-b64b31674cdc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO IV, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=137cf55c-76b2-54b2-abfc-192ebdfe8dec/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=137cf55c-76b2-54b2-abfc-192ebdfe8dec/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO V, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=137cf55c-76b2-54b2-abfc-192ebdfe8dec/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como recorrer?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=888d59ed-b7c2-5639-b4bf-a2f6f944aba1/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Disposições finais» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=1bc979eb-9333-5469-a6e3-9590d2451dda/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "complemento_da_validade_repete_prazo",
+   "mensagem": "O texto da seção «Prazo de validade» parece repetir o prazo. A regra declarada na seção já abre o texto no documento, e é ela que o GPS aplica: confira se o texto não diz outro prazo e, se repetir o mesmo, deixe só o complemento.",
+   "caminho": "/sections/id=cd80694a-d651-551f-b227-d03ccf6b8591/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Informações gerais» (2), no parágrafo 29, há a remissão «item 7.4», e este documento não tem item 7.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=1f5d3b8f-521b-5e09-a8a1-6315f37e6327/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (6), no parágrafo 6, há a remissão «item 7.2», e este documento não tem item 7.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=c9bc7101-7095-56e2-99e1-b64b31674cdc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (6), no parágrafo 9, há a remissão «item 7.4», e este documento não tem item 7.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=c9bc7101-7095-56e2-99e1-b64b31674cdc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_by_section_title",
+   "mensagem": "Remissão a conferir. No texto da seção «Como se inscrever?» (6), no parágrafo 15, há a remissão «ANEXOS», e este documento não tem seção com esse título. Confira o destino da remissão. O sistema não altera o texto.",
+   "caminho": "/sections/id=c9bc7101-7095-56e2-99e1-b64b31674cdc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 01», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=f206de5d-26db-48f6-8f01-8bc5383cc471/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 02», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=5ff63595-87a0-4131-8036-74c758e89b3e/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 03», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=40545586-7a1c-4d78-90e8-dc44f69e8090/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 04», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=a71d93a9-4e0d-4774-bb19-de164fb52744/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 05», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=57799efe-5ef6-40fa-aaf3-efb7bce3aae1/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 06», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=5a7bfdce-3b3d-437d-b1ca-6ffe56b45dc8/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Na remuneração do Perfil «Orientador de TFC – TFC 07», há a remissão «item 12.4», e este documento não tem item 12.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/profiles/id=b807caa9-af8a-4c06-bb6f-f339e6681107/compensation"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Documento comprobatório de experiência mínima de magistério de 1 (um) ano», há a remissão «item 7.7», e este documento não tem item 7.7. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.7 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=e1974b0e-87d9-4dbb-96a8-f38e9a4e8aa5/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Cópia dos certificados dos cursos e outros documentos passíveis de pontuação (Anexo IV)», há a remissão «item 5.2», e este documento não tem item 5.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=5feef3ef-6fff-478e-a76a-0a34bfbdd695/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Cópia dos certificados dos cursos e outros documentos passíveis de pontuação (Anexo IV)», há a remissão «item 5.3», e este documento não tem item 5.3. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.3 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=5feef3ef-6fff-478e-a76a-0a34bfbdd695/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Certificado do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD (ou declaração de atuação como orientador de TFC)», há a remissão «item 11.2», e este documento não tem item 11.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 11.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=cc7fb92c-fca7-4c94-a37e-c275e1d8f48f/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "appeal_schedule_review",
+   "mensagem": "Prazos de recurso a conferir. Os marcos publicam recurso: “Classificação final” (7 Perfis) — 2 (dois) dias corridos, contados da divulgação desse resultado; “Classificação da Prova de Títulos” (7 Perfis) — 3 (três) dias corridos, contados da divulgação desse resultado. O Cronograma tem 5 Eventos de recurso: Período de envio de recursos da análise de títulos — de 27/02/2027, às 00h, a 01/03/2027, às 23h59; Resultado dos Recursos da Análise de Títulos — em 03/03/2027, às 00h; Resultado da análise de títulos – após recursos — em 03/03/2027, às 00h; Período de recursos das Entrevistas de títulos — de 17/03/2027, às 00h, a 18/03/2027, às 23h59; Resultado da análise dos recursos das Entrevistas de títulos — em 23/03/2027, às 00h. O sistema não relaciona o Cronograma aos marcos: confira se há período de recurso para o resultado de cada marco e se os demais períodos são contra outros atos, ditos assim no texto do Edital.",
+   "caminho": "schedule"
+  }
+ ],
+ "versao_base": {
+  "id": "c46f74e8-a711-4c49-84ad-7863ce50289b",
+  "sha256": "630bf0d26d1108ff0bac21e58e7476baa5917a3d8bb4749f173505291ef5a134"
+ },
+ "caracteristicas": [
+  "Classificação por pontuação",
+  "Barema",
+  "2 Etapas",
+  "Cadastro de reserva",
+  "Recurso previsto"
+ ],
+ "resumo_do_que_vem": {
+  "perfis": 7,
+  "eventos": 13,
+  "etapas": 2,
+  "documentos": 6,
+  "anexos": 0,
+  "secoes": 10
+ },
+ "sintese_das_etapas": {
+  "etapas": [
+   {
+    "nome": "Prova de Títulos",
+    "forma": "com nota",
+    "criterios": 5
+   },
+   {
+    "nome": "Entrevista",
+    "forma": "com nota",
+    "criterios": 5
+   }
+  ],
+  "classificacao": "por pontuação"
+ },
+ "itens_a_revisar": [
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 01"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 02"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 03"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 04"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 05"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 06"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Orientador de TFC – TFC 07"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do Edital"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Inscrição com envio de documentos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da relação dos candidatos que entregaram os documentos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado preliminar da análise de títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de envio de recursos da análise de títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado dos Recursos da Análise de Títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado da análise de títulos – após recursos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Convocação para Entrevistas de títulos (Divulgação das datas, horários e o endereço da sala virtual)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período das Entrevistas de títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado preliminar das Entrevistas de títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de recursos das Entrevistas de títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado da análise dos recursos das Entrevistas de títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado Final e homologação do processo seletivo"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Apresentação"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições preliminares"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Informações gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Requisitos gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como se inscrever?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a seleção?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como recorrer?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a convocação?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Prazo de validade"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições finais"
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "modelo": "chamada-publica-por-sorteio",
+ "nome": "Chamada pública com cadastro por sorteio e documentos na convocação",
+ "categoria": "ESTUDANTES",
+ "arquivo_importado": {
+  "nome": "chamada-publica-por-sorteio.json",
+  "sha256": "916354102eba8ae26f1ad4e7fa7cc638347cb6e753b9c194ba7482d9edee3472",
+  "bytes": 32795
+ },
+ "edital_base": {
+  "numero": "M02",
+  "ano": 2027,
+  "titulo": "Base do modelo «Chamada pública com cadastro por sorteio e documentos na convocação»",
+  "situacao": "PUBLICADO"
+ },
+ "importacao": {
+  "resumo": {
+   "perfis": 1,
+   "vagas": 6,
+   "modalidades": 0,
+   "linhas_do_quadro": 0,
+   "eventos": 7,
+   "etapas": 0,
+   "criterios": 0,
+   "documentos": 11,
+   "secoes": 8,
+   "teto": null
+  },
+  "decisoes_respondidas": 7,
+  "decisoes": [
+   {
+    "tipo": "reserva",
+    "ref": "multimeios-didaticos",
+    "rotulo": "Curso Técnico Subsequente em Multimeios Didáticos",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 3,
+     "item": "preâmbulo",
+     "trecho": "chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-01",
+    "rotulo": "Publicação do edital",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 2,
+     "item": "Cronograma",
+     "trecho": "1 Publicação do edital 03/07/2026 www.cefor.ifes.edu.br"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Período de Inscrição",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 2,
+     "item": "Cronograma",
+     "trecho": "2 Período de Inscrição 03/07/2026 à 20/07/2026 Link disponibilizado na página do processo seletivo"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Período de Inscrição",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 2,
+     "item": "Cronograma",
+     "trecho": "2 Período de Inscrição 03/07/2026 à 20/07/2026 Link disponibilizado na página do processo seletivo"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-03",
+    "rotulo": "Publicação da relação dos inscritos e habilitados para o sorteio",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 2,
+     "item": "Cronograma",
+     "trecho": "3 Publicação da relação dos inscritos e habilitados para o sorteio 21/07/2026 Página da chamada pública."
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Publicação do Resultado do Sorteio",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 2,
+     "item": "Cronograma",
+     "trecho": "5 Publicação do Resultado do Sorteio 23/07/2026 Sorteio online no canal do Cefor no Youtube."
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-06",
+    "rotulo": "Publicação da convocação para entrega de documentos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 2,
+     "item": "Cronograma",
+     "trecho": "6 Publicação da convocação para entrega de documentos 23/07/2026 Página da chamada pública."
+    }
+   }
+  ],
+  "nao_importados": [],
+  "derivados": [
+   {
+    "tipo": "perfil",
+    "ref": "multimeios-didaticos",
+    "campo": "codigo",
+    "valor": "P01",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "secao",
+    "ref": "",
+    "campo": "texto",
+    "valor": "24",
+    "motivo": "numeração digitada retirada do começo dos parágrafos; o GPS numera as seções"
+   }
+  ],
+  "avisos": [
+   {
+    "codigo": "identificacao_divergente",
+    "texto": "O título no arquivo é «Chamada pública com cadastro por sorteio e documentos na convocação»; o deste Edital é «Base do modelo «Chamada pública com cadastro por sorteio e documentos na convocação»». O título deste Edital não muda."
+   },
+   {
+    "codigo": "extensoes_ignoradas",
+    "texto": "O arquivo traz informações próprias do produtor, que o GPS ignora: biblioteca_de_modelos."
+   }
+  ],
+  "validade": null
+ },
+ "advertencias_na_publicacao": [
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a matrícula?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=5532b2f7-86f4-51a2-97eb-44be8585c7b5/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a matrícula?» cita o ANEXO II, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=5532b2f7-86f4-51a2-97eb-44be8585c7b5/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como será a convocação?» (9), no parágrafo 1, há a remissão «item 4.1», e este documento não tem item 4.1. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.1 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=222af64c-a488-556c-be06-2e4c785259bd/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "appeal_schedule_review",
+   "mensagem": "Prazos de recurso a conferir. Os marcos publicam recurso: “Sorteio para classificação do cadastro” (P01) — não cabe recurso. O Cronograma não tem Evento de recurso. O sistema não relaciona o Cronograma aos marcos: confira se há período de recurso para o resultado de cada marco e se os demais períodos são contra outros atos, ditos assim no texto do Edital.",
+   "caminho": "schedule"
+  }
+ ],
+ "versao_base": {
+  "id": "d29a0f7d-0952-45ce-b35c-e5d291e783e7",
+  "sha256": "bf62c95fecf7a7bf6e51057e734b9bd1fa1c4a28064a75e75b09dde91fcc7a7b"
+ },
+ "caracteristicas": [
+  "Sorteio",
+  "Cadastro de reserva",
+  "Documentos na convocação"
+ ],
+ "resumo_do_que_vem": {
+  "perfis": 1,
+  "eventos": 7,
+  "etapas": 0,
+  "documentos": 11,
+  "anexos": 0,
+  "secoes": 8
+ },
+ "sintese_das_etapas": {
+  "etapas": [],
+  "classificacao": "por sorteio"
+ },
+ "itens_a_revisar": [
+  {
+   "categoria": "vagas",
+   "rotulo": "Curso Técnico Subsequente em Multimeios Didáticos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do edital"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de Inscrição"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da relação dos inscritos e habilitados para o sorteio"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Sorteio para classificação do cadastro de reserva"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do Resultado do Sorteio"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da convocação para entrega de documentos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período para entrega de documentos"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Apresentação"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Informações gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Requisitos gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como se inscrever?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a seleção?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a convocação?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a matrícula?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições finais"
+  }
+ ]
+}

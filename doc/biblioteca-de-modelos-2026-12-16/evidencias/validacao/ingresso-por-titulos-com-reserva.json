@@ -1,0 +1,114 @@
+{
+ "modelo": "ingresso-por-titulos-com-reserva",
+ "nome": "Ingresso em curso por análise de títulos, com reserva de vagas",
+ "versao_base": {
+  "id": "ed6ff124-850d-43f1-a186-87b8c32c41be",
+  "sha256": "2b9f5269a42f862ec6919a60088f99175ffe063b7ac74377a7b9f944fff1c704"
+ },
+ "edital_derivado": {
+  "numero": "V04",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.025
+ },
+ "contagens": {
+  "base": {
+   "perfis": 5,
+   "modalidades": 15,
+   "regras_normativas": 10,
+   "linhas_do_quadro": 15,
+   "marcos": 5,
+   "desempates": 10,
+   "fatos_declarados": 10,
+   "posicoes_da_sequencia": 0,
+   "eventos": 13,
+   "etapas": 4,
+   "criterios": 5,
+   "documentos": 12,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 200
+  },
+  "derivado": {
+   "perfis": 5,
+   "modalidades": 15,
+   "regras_normativas": 10,
+   "linhas_do_quadro": 15,
+   "marcos": 5,
+   "desempates": 10,
+   "fatos_declarados": 10,
+   "posicoes_da_sequencia": 0,
+   "eventos": 13,
+   "etapas": 4,
+   "criterios": 5,
+   "documentos": 12,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 200
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 127,
+  "no_derivado": 127,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 13,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 13
+  },
+  "ligados_a_etapa_como_execucao": 2,
+  "ligados_a_etapa_como_resultado": 4
+ },
+ "convocacoes": {
+  "para_etapas": [
+   "Evento «Convocação para entrevistas de verificação da autodeclaração dos candidatos PPI» convoca para a Etapa «Verificação da veracidade da autodeclaração dos candidatos PPI»",
+   "O corte do marco «Classificação pela Prova de Títulos» (alvo quadro, excedente 0) leva à Etapa «Análise da documentação para matrícula e dos documentos específicos das vagas reservadas»"
+  ],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 5,
+   "reversão: ON_BALANCE": 5,
+   "cadastro de reserva: UNLIMITED": 5
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [],
+  "advertencias_por_codigo": {
+   "stage_without_schedule_event": 2,
+   "schedule_event_year_mismatch": 11,
+   "attachment_cited_without_label": 7,
+   "convocation_sequence_absent": 5,
+   "vacancy_row_percentage_divergence": 5,
+   "cross_reference_without_target": 16,
+   "cross_reference_suspected": 2,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "vagas": 5,
+  "fundamentos": 10,
+  "datas": 13,
+  "textos": 13
+ },
+ "previa": {
+  "arquivo": "previa-ingresso-por-titulos-com-reserva.pdf",
+  "paginas": 18,
+  "bytes": 157848,
+  "sha256": "6bd129a4a3373be507f9bcde9ebfa2162123dfc6202314c985f1f2bc164b449c",
+  "mencoes_ao_edital_de_origem": 0
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

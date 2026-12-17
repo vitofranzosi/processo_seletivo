@@ -1,0 +1,295 @@
+{
+ "modelo": "bolsista-por-carta-e-entrevista",
+ "nome": "Seleção de bolsista de pesquisa ou extensão por carta e entrevista",
+ "categoria": "BOLSISTAS",
+ "arquivo_importado": {
+  "nome": "bolsista-por-carta-e-entrevista.json",
+  "sha256": "1132db49aecdeb216d94a48f33a575be4ebf9be76af1c57bdfb9ac1fb075fd9a",
+  "bytes": 32442
+ },
+ "edital_base": {
+  "numero": "M08",
+  "ano": 2027,
+  "titulo": "Base do modelo «Seleção de bolsista de pesquisa ou extensão por carta e entrevista»",
+  "situacao": "PUBLICADO"
+ },
+ "importacao": {
+  "resumo": {
+   "perfis": 1,
+   "vagas": 1,
+   "modalidades": 0,
+   "linhas_do_quadro": 0,
+   "eventos": 5,
+   "etapas": 1,
+   "criterios": 4,
+   "documentos": 2,
+   "secoes": 8,
+   "teto": null
+  },
+  "decisoes_respondidas": 6,
+  "decisoes": [
+   {
+    "tipo": "reserva",
+    "ref": "bolsista-tutor",
+    "rotulo": "Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 2,
+     "item": "1.4",
+     "trecho": "I - Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace - Valor: R$700,00 | 1 | 01/04/2025 a 31/03/2026 - 12 horas semanais"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-chamada",
+    "rotulo": "Publicação da chamada pública",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 9,
+     "item": "Anexo I",
+     "trecho": "1 | Publicação da chamada pública | 26/03/2025"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-inscricao",
+    "rotulo": "Inscrição com envio dos documentos conforme item 3.",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 9,
+     "item": "Anexo I; hora no item 3.4",
+     "trecho": "2 | Inscrição com envio dos documentos conforme item 3. | 26/03/2025 a 09/04/2025; item 3.4: até as 23h59 do horário de Brasília"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-inscritos",
+    "rotulo": "Publicação dos candidatos inscritos e convocação para entrevista",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 9,
+     "item": "Anexo I",
+     "trecho": "3 | Publicação dos candidatos inscritos e convocação para entrevista | 10/04/2025"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-entrevistas",
+    "rotulo": "Realização das entrevistas",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 9,
+     "item": "Anexo I",
+     "trecho": "4 | Realização das entrevistas | 15/04/2025"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-entrevista",
+    "rotulo": "Entrevista",
+    "campo": "eliminatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 4,
+     "item": "3.6",
+     "trecho": "Os candidatos inscritos serão entrevistados e classificados em ordem decrescente. A nota será atribuída de acordo com os critérios descritos no Anexo II - Critérios de avaliação da entrevista."
+    }
+   }
+  ],
+  "nao_importados": [
+   {
+    "tipo": "documento",
+    "ref": "doc-anuencia",
+    "rotulo": "Declaração de anuência da chefia imediata (Anexo III)",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração de anuência da chefia imediata (Anexo III)» é exigido só «participação de servidor público do Ifes como candidato», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 1,
+     "item": "1.3",
+     "trecho": "Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO III – DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital."
+    }
+   }
+  ],
+  "derivados": [
+   {
+    "tipo": "perfil",
+    "ref": "bolsista-tutor",
+    "campo": "codigo",
+    "valor": "P01",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "secao",
+    "ref": "",
+    "campo": "texto",
+    "valor": "26",
+    "motivo": "numeração digitada retirada do começo dos parágrafos; o GPS numera as seções"
+   }
+  ],
+  "avisos": [
+   {
+    "codigo": "identificacao_divergente",
+    "texto": "O título no arquivo é «Seleção de bolsista de pesquisa ou extensão por carta e entrevista»; o deste Edital é «Base do modelo «Seleção de bolsista de pesquisa ou extensão por carta e entrevista»». O título deste Edital não muda."
+   },
+   {
+    "codigo": "extensoes_ignoradas",
+    "texto": "O arquivo traz informações próprias do produtor, que o GPS ignora: biblioteca_de_modelos."
+   }
+  ],
+  "validade": {
+   "anchor": "FINAL_RESULT_HOMOLOGATION",
+   "duration": {
+    "amount": 1,
+    "unit": "YEARS"
+   },
+   "extension": "NONE"
+  }
+ },
+ "advertencias_na_publicacao": [
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Disposições preliminares» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=c31347e4-b1f0-5fc3-b26c-23e365f9a051/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=38b5cece-573b-5d41-aa3a-87fcc7dd1520/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO II, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=38b5cece-573b-5d41-aa3a-87fcc7dd1520/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=a3f456bc-33fb-5faf-9afd-8d3dee2a6902/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Prazo de validade» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=170f97a8-b3d6-5169-8ab6-bde94041276b/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Disposições finais» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=30b5321d-9630-55e3-bc1a-9414ac74a58c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "complemento_da_validade_repete_prazo",
+   "mensagem": "O texto da seção «Prazo de validade» parece repetir o prazo. A regra declarada na seção já abre o texto no documento, e é ela que o GPS aplica: confira se o texto não diz outro prazo e, se repetir o mesmo, deixe só o complemento.",
+   "caminho": "/sections/id=170f97a8-b3d6-5169-8ab6-bde94041276b/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (6), no parágrafo 3, há a remissão «item 1.4», e este documento não tem item 1.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 1.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=38b5cece-573b-5d41-aa3a-87fcc7dd1520/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Documentos escaneados que comprovem as exigências do REQUISITO DO BOLSISTA», há a remissão «item 1.4», e este documento não tem item 1.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 1.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=93a6dab0-cd05-4f33-913d-b8b3783b6b57/instructions"
+  }
+ ],
+ "versao_base": {
+  "id": "07da2e9d-74bd-4292-904b-985a2ca2a2af",
+  "sha256": "0565cd14963df305a2b19f32b5c975ba3118c59e12b37b795c20bf21dd50f20b"
+ },
+ "caracteristicas": [
+  "Classificação por pontuação",
+  "Barema",
+  "1 Etapa",
+  "Cadastro de reserva"
+ ],
+ "resumo_do_que_vem": {
+  "perfis": 1,
+  "eventos": 5,
+  "etapas": 1,
+  "documentos": 2,
+  "anexos": 0,
+  "secoes": 8
+ },
+ "sintese_das_etapas": {
+  "etapas": [
+   {
+    "nome": "Entrevista",
+    "forma": "com nota",
+    "criterios": 4
+   }
+  ],
+  "classificacao": "por pontuação"
+ },
+ "itens_a_revisar": [
+  {
+   "categoria": "vagas",
+   "rotulo": "Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da chamada pública"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Inscrição com envio dos documentos conforme item 3."
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação dos candidatos inscritos e convocação para entrevista"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Realização das entrevistas"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do Resultado Final"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Apresentação"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições preliminares"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Informações gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como se inscrever?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a seleção?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a convocação?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Prazo de validade"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições finais"
+  }
+ ]
+}

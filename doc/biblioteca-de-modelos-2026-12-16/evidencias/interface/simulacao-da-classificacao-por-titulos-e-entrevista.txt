@@ -1,0 +1,35 @@
+Simulação da classificação na própria tela de composição do GPS (etapa Classificação, "Simular
+classificação"), sobre o Edital de demonstração D02/2027, do Cefor, iniciado pela tela "Partir de um
+modelo da instituição" com o modelo «Seleção de bolsistas por títulos e entrevista, com vagas por
+código». Banco local ps_modelos, servidor local, 16/12/2026. Texto copiado do painel da simulação.
+
+A tabela "Classificação dos Perfis deste Edital (7)" mostra, em cada código (TFC 01 a TFC 07), dois
+marcos, "sem pendência":
+- TITULOS-<código>: pela pontuação; corte de quantidade fixa de 10; desempate: 1º menor data de
+  nascimento; recurso: admite, prazo de 3 dias.
+- FINAL-<código>: pela pontuação; corte de quantidade fixa de 1; desempate: 1º menor data de
+  nascimento, 2º maior experiência na docência em EaD, em meses; recurso: admite, prazo de 2 dias.
+
+Simulação do processo seletivo — Exemplo fictício
+TFC 01 — Orientador de TFC – TFC 01 · simulando a Classificação final
+20 candidatos fixos enquanto o painel estiver aberto.
+
+1. Prova de Títulos — simulado. 20 candidatos fictícios, com notas fictícias nesta Etapa,
+   considerados na Classificação final.
+   Classificação da Prova de Títulos — não calculado aqui. Decide quem chega à Entrevista.
+2. Entrevista — não calculado aqui. Participam os que avançarem na Classificação da Prova de Títulos.
+   Classificação final — simulado. A faixa é o trecho da ordem que esta regra seleciona: alvo de 1 + 9
+   posições adicionais (suplentes); com empate na última posição, a lista não sai até o desempate.
+   Ninguém avançaria por enquanto. Há empate na 10ª posição, a última da faixa, e a regra não deixa
+   todos os empatados entrarem: a lista de quem avança não pode ser emitida até o desempate ser
+   julgado ou a regra ser retificada.
+   Fim da jornada: este marco não alimenta outra Etapa.
+
+O que a simulação confirma do modelo: a jornada em dois marcos (a Prova de Títulos decide quem chega
+à Entrevista; a classificação final combina as duas), a faixa final de uma vaga mais nove suplentes
+(dez entrevistados por código, itens 6.1 e 6.6 do edital de referência) e o desempate declarado.
+
+O que ela mostra a quem vai usar o modelo: com o desfecho de empate "estrito" e só dois critérios de
+desempate, um empate residual na última posição da faixa impede o corte. O edital de referência tem
+um terceiro critério (ter feito o curso Moodle, item 9.2 c), que o GPS não representa como fato
+declarado (só data e número inteiro). É a limitação registrada no catálogo.

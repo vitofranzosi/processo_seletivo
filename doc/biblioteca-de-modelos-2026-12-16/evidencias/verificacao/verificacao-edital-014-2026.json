@@ -1,0 +1,721 @@
+{
+ "edital": "14/2026",
+ "arquivo_verificado": "edital-014-2026.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 7,
+   "arquivo": 7
+  },
+  "eventos": {
+   "edital": 13,
+   "arquivo": 13
+  },
+  "documentos": {
+   "edital": 8,
+   "arquivo": 8
+  },
+  "etapas": {
+   "edital": 2,
+   "arquivo": 2
+  },
+  "criterios": {
+   "edital": "5 (Anexo IV) + 5 (Anexo V)",
+   "arquivo": "5 + 5"
+  },
+  "vagas_total": {
+   "edital": "7 (soma; o edital não anuncia total)",
+   "arquivo": 7
+  }
+ },
+ "conferencias": [
+  {
+   "item": "perfis[tfc-01].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-01].codigo",
+   "no_arquivo": "TFC 01",
+   "no_edital": "TFC 01",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-01].requisitos",
+   "no_arquivo": "Licenciatura em Pedagogia COM Pós-graduação Lato sensu na área da Educ…",
+   "no_edital": "Licenciatura em Pedagogia COM Pós-graduação Lato sensu na área da Educ…",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-01].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-02].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-02].codigo",
+   "no_arquivo": "TFC 02",
+   "no_edital": "TFC 02",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-02].requisitos",
+   "no_arquivo": "Licenciatura em Ciências Biológicas COM Pós-graduação Lato sensu na ár…",
+   "no_edital": "Licenciatura em Ciências Biológicas COM Pós-graduação Lato sensu na ár…",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-02].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-03].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-03].codigo",
+   "no_arquivo": "TFC 03",
+   "no_edital": "TFC 03",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-03].requisitos",
+   "no_arquivo": "Licenciatura em Pedagogia COM Pós-graduação Lato sensu na área da Educ…",
+   "no_edital": "Licenciatura em Pedagogia COM Pós-graduação Lato sensu na área da Educ…",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-03].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-04].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-04].codigo",
+   "no_arquivo": "TFC 04",
+   "no_edital": "TFC 04",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-04].requisitos",
+   "no_arquivo": "Licenciatura em História COM titulação em nível de Pós-graduação Stric…",
+   "no_edital": "Licenciatura em História COM titulação em nível de Pós-graduação Stric…",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-04].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-05].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-05].codigo",
+   "no_arquivo": "TFC 05",
+   "no_edital": "TFC 05",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-05].requisitos",
+   "no_arquivo": "Licenciatura em História COM Pós-graduação Lato sensu na área da Educa…",
+   "no_edital": "Licenciatura em História COM Pós-graduação Lato sensu na área da Educa…",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-05].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-06].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-06].codigo",
+   "no_arquivo": "TFC 06",
+   "no_edital": "TFC 06",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-06].requisitos",
+   "no_arquivo": "Licenciatura em Geografia COM titulação em nível de Pós-graduação Stri…",
+   "no_edital": "Licenciatura em Geografia COM titulação em nível de Pós-graduação Stri…",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-06].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-07].vagas_imediatas",
+   "no_arquivo": "1",
+   "no_edital": "1",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-07].codigo",
+   "no_arquivo": "TFC 07",
+   "no_edital": "TFC 07",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-07].requisitos",
+   "no_arquivo": "Licenciatura em Letras COM titulação em nível de Pós-graduação Stricto…",
+   "no_edital": "Licenciatura em Letras COM titulação em nível de Pós-graduação Stricto…",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-07].localidade",
+   "no_arquivo": "Cariacica",
+   "no_edital": "Cariacica (célula mesclada do Campus ofertante, estende-se a TFC 01 a 07)",
+   "pagina": 14,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis (contagem e soma das vagas)",
+   "no_arquivo": "7 Perfis / 7 vagas",
+   "no_edital": "7 linhas de código, 1 vaga cada; o edital não anuncia total",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].remuneracao",
+   "no_arquivo": "Bolsa da CAPES, valor atual mensal de R$ 1.850,00 (item 12.4)",
+   "no_edital": "bolsa CAPES, valor atual mensal de R$ 1.850,00 (12.4; também 3.1 b)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].carga_horaria",
+   "no_arquivo": "ausente (campo não preenchido)",
+   "no_edital": "o edital não informa carga horária semanal",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].cadastro_de_reserva",
+   "no_arquivo": "ausente",
+   "no_edital": "o edital não fala de cadastro de reserva",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].modalidades",
+   "no_arquivo": "[] (nenhuma)",
+   "no_edital": "sem listas de reserva (PcD/PPI) no edital; apenas 3 Grupos de candidatos (item 4)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01] Publicação do Edital",
+   "no_arquivo": "2026-02-05 (sem hora)",
+   "no_edital": "2026-02-05 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02] Inscrição com envio de documentos",
+   "no_arquivo": "2026-02-05 a 2026-02-19 (sem hora)",
+   "no_edital": "2026-02-05 a 2026-02-19 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03] Publicação da relação dos candidatos que entregara",
+   "no_arquivo": "2026-02-20 (sem hora)",
+   "no_edital": "2026-02-20 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04] Resultado preliminar da análise de títulos",
+   "no_arquivo": "2026-02-27 (sem hora)",
+   "no_edital": "2026-02-27 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05] Período de envio de recursos da análise de títulos",
+   "no_arquivo": "2026-02-28 a 2026-03-02 (sem hora)",
+   "no_edital": "2026-02-28 a 2026-03-02 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06] Resultado dos Recursos da Análise de Títulos",
+   "no_arquivo": "2026-03-04 (sem hora)",
+   "no_edital": "2026-03-04 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07] Resultado da análise de títulos – após recursos",
+   "no_arquivo": "2026-03-04 (sem hora)",
+   "no_edital": "2026-03-04 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-08] Convocação para Entrevistas de títulos (Divulgação",
+   "no_arquivo": "2026-03-06 (sem hora)",
+   "no_edital": "2026-03-06 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-09] Período das Entrevistas de títulos",
+   "no_arquivo": "2026-03-09 a 2026-03-13 (sem hora)",
+   "no_edital": "2026-03-09 a 2026-03-13 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-10] Resultado preliminar das Entrevistas de títulos",
+   "no_arquivo": "2026-03-17 (sem hora)",
+   "no_edital": "2026-03-17 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11] Período de recursos das Entrevistas de títulos",
+   "no_arquivo": "2026-03-18 a 2026-03-19 (sem hora)",
+   "no_edital": "2026-03-18 a 2026-03-19 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-12] Resultado da análise dos recursos das Entrevistas ",
+   "no_arquivo": "2026-03-24 (sem hora)",
+   "no_edital": "2026-03-24 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-13] Resultado Final e homologação do processo seletivo",
+   "no_arquivo": "2026-03-24 (sem hora)",
+   "no_edital": "2026-03-24 (Anexo I não traz hora)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma (contagem)",
+   "no_arquivo": "13",
+   "no_edital": "13",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].periodo_de_inscricao",
+   "no_arquivo": "True",
+   "no_edital": "Evento 2: Inscrição com envio de documentos",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos].forma/nota_maxima",
+   "no_arquivo": "pontuada / 100",
+   "no_edital": "Prova de Títulos, total 100 pontos (Anexo IV)",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos].eliminatoria/classificatoria",
+   "no_arquivo": "true / true",
+   "no_edital": "5.1: 'classificatória e eliminatória' (4.1 diz 'e/ou')",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos].nota_minima",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não fixa nota mínima",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].forma/nota_maxima",
+   "no_arquivo": "pontuada / 100",
+   "no_edital": "Anexo V total 100",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].eliminatoria/classificatoria",
+   "no_arquivo": "incerto / incerto",
+   "no_edital": "4.1 'eliminatórias e/ou classificatórias' sem decidir; 6.3 desclassifica quem faltar",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].evento",
+   "no_arquivo": "ev-09",
+   "no_edital": "Período das Entrevistas (9 a 13/03/2026)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV [cr-doutorado]",
+   "no_arquivo": "20",
+   "no_edital": "20 pontos",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV [cr-mestrado]",
+   "no_arquivo": "15",
+   "no_edital": "15 pontos",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV [cr-lato-sensu]",
+   "no_arquivo": "10; 5/certificado",
+   "no_edital": "10 pontos; 5/certificado",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV [cr-formacao-orientadores]",
+   "no_arquivo": "15",
+   "no_edital": "15 pontos",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV [cr-docencia]",
+   "no_arquivo": "40; 1/mês (ou fração superior a 15 dias)",
+   "no_edital": "40 pontos; 1/mês ou fração superior a 15 dias",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo IV (soma)",
+   "no_arquivo": "100",
+   "no_edital": "TOTAL 100 pontos (20+15+10+15+40)",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V [cr-ent-a]",
+   "no_arquivo": "15",
+   "no_edital": "15",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V [cr-ent-b]",
+   "no_arquivo": "10",
+   "no_edital": "10",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V [cr-ent-c]",
+   "no_arquivo": "25",
+   "no_edital": "25",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V [cr-ent-d]",
+   "no_arquivo": "25",
+   "no_edital": "25",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V [cr-ent-e]",
+   "no_arquivo": "25",
+   "no_edital": "25",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V (soma)",
+   "no_arquivo": "100",
+   "no_edital": "TOTAL DE PONTOS 100 (15+10+25+25+25)",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema Anexo V faixas (A: 0-5/6-10/11-15; B: 0-3/4-7/8-10; C, D, E: 0-6/7-14/15-25)",
+   "no_arquivo": "descrição de cada critério + pendência nao_representavel",
+   "no_edital": "idem",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-identificacao] (7.4 a)",
+   "no_arquivo": "obrigatorio=True; momento=inscricao",
+   "no_edital": "7.4 a",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-diploma] (7.4 b)",
+   "no_arquivo": "obrigatorio=True; momento=inscricao",
+   "no_edital": "7.4 b",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-magisterio] (7.4 c)",
+   "no_arquivo": "obrigatorio=True; momento=inscricao",
+   "no_edital": "7.4 c",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-pontuacao] (7.4 d)",
+   "no_arquivo": "obrigatorio=False; momento=inscricao",
+   "no_edital": "7.4 d 'quando o candidato considerar pertinente' (facultativo)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-declaracao-docencia-ifes] (7.4 e)",
+   "no_arquivo": "obrigatorio=True; momento=inscricao; condicao=Para docentes concursados no Ifes",
+   "no_edital": "7.4 e",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-requerimento] (7.4 f)",
+   "no_arquivo": "obrigatorio=True; momento=inscricao",
+   "no_edital": "7.4 f",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-chefia] (7.4 g)",
+   "no_arquivo": "obrigatorio=True; momento=inscricao; condicao=Para servidores do Ifes",
+   "no_edital": "7.4 g",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-curso-orientacao] (11.1)",
+   "no_arquivo": "obrigatorio=false; momento=inscricao",
+   "no_edital": "11.1: dispensa do curso para quem enviar o certificado junto com 7.4",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos (contagem)",
+   "no_arquivo": "8",
+   "no_edital": "7.4 a-g (7) + certificado do curso de orientação (11.1) = 8",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "1",
+   "no_edital": "7.8: somente 1 inscrição por candidato",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade",
+   "no_arquivo": "homologacao_do_resultado_final 2 anos uma_unica_vez",
+   "no_edital": "13.1: 2 anos a contar da publicação da homologação do resultado final, prorrogável uma única vez por igual período",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "identificacao",
+   "no_arquivo": "14/2026",
+   "no_edital": "EDITAL 14/2026",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "fonte.paginas",
+   "no_arquivo": "22",
+   "no_edital": "22",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-01].origem.pagina",
+   "no_arquivo": "19",
+   "no_edital": "TFC 01 na cópia avulsa do Anexo III (p.19; também p.13)",
+   "pagina": 19,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[tfc-07].origem.pagina",
+   "no_arquivo": "20",
+   "no_edital": "TFC 07 (p.20; também p.14)",
+   "pagina": 20,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-13].origem.pagina",
+   "no_arquivo": "18",
+   "no_edital": "Evento 13 (p.18; também p.11)",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos].criterios[cr-docencia].origem.pagina",
+   "no_arquivo": "21",
+   "no_edital": "Anexo IV (p.21; também p.15)",
+   "pagina": 21,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-entrevista].criterios[cr-ent-c].origem.pagina",
+   "no_arquivo": "22",
+   "no_edital": "Anexo V (p.22; também p.16)",
+   "pagina": 22,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.origem.pagina",
+   "no_arquivo": "9",
+   "no_edital": "13.1 na p.9",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite.origem.pagina",
+   "no_arquivo": "6",
+   "no_edital": "7.8 na p.6",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-diploma].origem.pagina",
+   "no_arquivo": "5",
+   "no_edital": "7.4 b na p.5",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-magisterio].origem.pagina",
+   "no_arquivo": "6",
+   "no_edital": "7.4 c na p.6",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-curso-orientacao].origem.pagina",
+   "no_arquivo": "8",
+   "no_edital": "11.1 na p.8",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencias[desempate].origem.pagina",
+   "no_arquivo": "7",
+   "no_edital": "9.2 na p.7",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[prazo-de-validade] 13.1",
+   "no_arquivo": "texto fiel ao edital (conferido linha a linha por busca no texto-fonte)",
+   "no_edital": "idem",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[requisitos-gerais] 3.1",
+   "no_arquivo": "texto fiel ao edital (conferido linha a linha por busca no texto-fonte)",
+   "no_edital": "idem",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[inscricao] 7.1-7.13",
+   "no_arquivo": "texto fiel ao edital (conferido linha a linha por busca no texto-fonte)",
+   "no_edital": "idem",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais] 2.1-2.21 (atribuições)",
+   "no_arquivo": "texto fiel ao edital (conferido linha a linha por busca no texto-fonte)",
+   "no_edital": "idem",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[disposicoes-finais] 14.1-14.8",
+   "no_arquivo": "texto fiel ao edital (conferido linha a linha por busca no texto-fonte)",
+   "no_edital": "idem",
+   "pagina": 9,
+   "veredito": "confere"
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "cronograma[ev-13].inicio.hora",
+   "no_arquivo": "hora ausente (com pendência de ambiguidade)",
+   "no_edital": "9.4: 'O resultado final será divulgado conforme ANEXO I – CRONOGRAMA após as 16 h.'",
+   "pagina": 8,
+   "correcao_sugerida": "Aceitável como está (\"após as 16 h\" é limite inferior, não hora exata, e a pendência registra). Opcional: citar a restrição na descrição do ev-13."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [
+  "Nenhuma omissão relevante. Itens periféricos (7.12 vedação a alunos EaD, 7.13 tradução juramentada, 14.8 cessão de imagem) estão nas seções; o prazo de 10 MB/50 páginas está na seção Inscrição e numa pendência."
+ ],
+ "parecer": "fiel",
+ "resumo": "Os 7 Perfis (TFC 01 a TFC 07, 1 vaga cada, campus Cariacica herdado da célula mesclada, bolsa de R$ 1.850,00), as 13 datas do Anexo I, os dois baremas (Anexo IV: 20+15+10+15+40=100; Anexo V: 15+10+25+25+25=100), os 8 documentos, o teto de 1 inscrição e a validade de 2 anos prorrogável uma vez conferem com o edital. Nenhum valor inventado; o caráter incerto da Entrevista e as divergências da fonte (Portaria 309/2025 vs 2024; 'TFC - 01' vs 'TFC 01') estão corretamente registrados. Única observação: a hora 'após as 16 h' do resultado final (9.4) ficou como pendência, o que é aceitável."
+}

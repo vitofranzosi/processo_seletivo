@@ -1,0 +1,11 @@
+# Os roteiros desta pasta seguem as regras do backend, com três folgas:
+#
+# - linhas de até 112 colunas: as frases do catálogo são dados, e parti-las só piora a leitura;
+# - nomes de uma letra nas compreensões e nas siglas das áreas do portal (E741);
+# - a ordem dos imports não é reordenada (I001): `import gps` tem de vir antes de qualquer import
+#   do produto, porque é ele que põe o backend no caminho e inicia o Django.
+extend = "../../../backend/pyproject.toml"
+line-length = 112
+
+[lint]
+extend-ignore = ["E741", "I001"]

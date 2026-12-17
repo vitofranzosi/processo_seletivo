@@ -1,0 +1,739 @@
+{
+ "edital": "154/2025",
+ "arquivo_verificado": "edital-154-2025.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 5,
+   "arquivo": 5
+  },
+  "vagas_imediatas": {
+   "edital": 200,
+   "arquivo": 200
+  },
+  "eventos": {
+   "edital": 13,
+   "arquivo": 13
+  },
+  "documentos": {
+   "edital": 17,
+   "arquivo": 17
+  },
+  "etapas": {
+   "edital": 4,
+   "arquivo": 4
+  },
+  "criterios": {
+   "edital": 5,
+   "arquivo": 5
+  }
+ },
+ "conferencias": [
+  {
+   "item": "perfis[polo-alegre].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40 (reservadas SECTI 4 + público geral 36)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-castelo].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40 (reservadas SECTI 4 + público geral 36)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-ecoporanga].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40 (reservadas SECTI 4 + público geral 36)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-nova-venecia].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40 (reservadas SECTI 4 + público geral 36)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[polo-santa-leopoldina].vagas_imediatas",
+   "no_arquivo": "40",
+   "no_edital": "40 (reservadas SECTI 4 + público geral 36)",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis: quantidade",
+   "no_arquivo": "5",
+   "no_edital": "5 polos",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "vagas_imediatas_total (soma)",
+   "no_arquivo": "200",
+   "no_edital": "200 = 5 x 40",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].carga_horaria",
+   "no_arquivo": "450h",
+   "no_edital": "Total 450h (Quadro 1)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].requisitos",
+   "no_arquivo": "5 requisitos",
+   "no_edital": "alíneas a-e do item 3",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].cadastro_de_reserva",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara cadastro de reserva (só 'próximo suplente' em 11.2)",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PcD].percentual",
+   "no_arquivo": "5",
+   "no_edital": "5% das vagas para PcD",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[PPI].percentual",
+   "no_arquivo": "25",
+   "no_edital": "25% das vagas para PPI",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[*].fundamento",
+   "no_arquivo": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+   "no_edital": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "modalidades[*].data_do_fundamento",
+   "no_arquivo": "2017-03-27",
+   "no_edital": "'Resolução do Conselho Superior do Ifes no10 de 27 de marco de 2017' (Anexo III)",
+   "pagina": 21,
+   "veredito": "confere",
+   "explicacao": "A data existe no edital, mas só no Anexo III (p. 21); a origem do arquivo cita o item 4.2 (p. 3), onde a data não aparece (ver divergência)."
+  },
+  {
+   "item": "modalidades[nova-venecia-ac].origem.pagina",
+   "no_arquivo": "4",
+   "no_edital": "Linha 'Ampla Concorrência (AC)' do Polo Nova Venécia está na p. 5",
+   "pagina": 5,
+   "veredito": "diverge",
+   "explicacao": "Cabeçalho do polo na p. 4; as linhas AC/PcD/PPI e o total estão na p. 5."
+  },
+  {
+   "item": "perfis[polo-nova-venecia].origem.pagina",
+   "no_arquivo": "4",
+   "no_edital": "cabeçalho p. 4, total p. 5",
+   "pagina": 4,
+   "veredito": "confere",
+   "explicacao": "Aceitável: o trecho inicia na p. 4."
+  },
+  {
+   "item": "modalidades: AC como Modalidade",
+   "no_arquivo": "ampla_concorrencia true",
+   "no_edital": "Quadro 2 trata AC como lista nomeada ao lado de PcD e PPI",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "quadro_de_vagas (estrutura)",
+   "no_arquivo": "ausente; pendência nao_representavel descreve AC 2/PcD 1/PPI 1 e AC 25/PcD 2/PPI 9 por polo",
+   "no_edital": "Cada polo tem 2 listas: reserva SECTI (2+1+1=4) e público geral (25+2+9=36)",
+   "pagina": 3,
+   "veredito": "confere",
+   "explicacao": "Decisão defensável (a reserva SECTI não é Modalidade); números da pendência conferem com o edital."
+  },
+  {
+   "item": "pendencia quadro: reserva SECTI por polo",
+   "no_arquivo": "AC 2, PcD 1, PPI 1 (=4) em 5 polos",
+   "no_edital": "idem",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencia quadro: público geral por polo",
+   "no_arquivo": "AC 25, PcD 2, PPI 9 (=36) em 5 polos",
+   "no_edital": "idem",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencia: PcD 1+2=3 (7,5%) vs 5% do item 4.2",
+   "no_arquivo": "registrada como divergencia_na_fonte",
+   "no_edital": "3/40=7,5% vs 5%",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendencia: total 40 duplicado em Santa Leopoldina",
+   "no_arquivo": "registrada",
+   "no_edital": "1º 'Total 40' após lista SECTI e 2º ao fim",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01] datas",
+   "no_arquivo": "2025-12-01",
+   "no_edital": "01/12/2025",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02] datas",
+   "no_arquivo": "2025-12-01 a 2026-01-11",
+   "no_edital": "01/12/2025 a 11/01/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03] datas",
+   "no_arquivo": "2026-01-12",
+   "no_edital": "12/01/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04] datas",
+   "no_arquivo": "2026-01-19",
+   "no_edital": "19/01/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05] datas",
+   "no_arquivo": "2026-01-19 a 2026-01-21",
+   "no_edital": "19/01/2026 a 21/01/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06] datas",
+   "no_arquivo": "2026-01-23",
+   "no_edital": "23/01/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07] datas",
+   "no_arquivo": "2026-01-23",
+   "no_edital": "23/01/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-08] datas",
+   "no_arquivo": "2026-01-26 a 2026-02-03",
+   "no_edital": "26/01/2026 a 03/02/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-09] datas",
+   "no_arquivo": "2026-02-04",
+   "no_edital": "04/02/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-10] datas",
+   "no_arquivo": "2026-02-04 a 2026-02-06",
+   "no_edital": "04/02/2026 a 06/02/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11] datas",
+   "no_arquivo": "2026-02-18",
+   "no_edital": "18/02/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-12] datas",
+   "no_arquivo": "2026-02-18",
+   "no_edital": "18/02/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-13] datas",
+   "no_arquivo": "2026-02-24",
+   "no_edital": "24/02/2026",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].fim.hora",
+   "no_arquivo": "23:59",
+   "no_edital": "'até as 23h59 do horário de Brasília' (item 5.2)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: demais horas",
+   "no_arquivo": "ausente",
+   "no_edital": "Anexo I só dá datas",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: periodo_de_inscricao",
+   "no_arquivo": "true só em ev-02",
+   "no_edital": "linha 2",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "contagens.eventos_do_cronograma",
+   "no_arquivo": "13",
+   "no_edital": "13 linhas",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema[Residir no Município do Polo]",
+   "no_arquivo": "10 / 10",
+   "no_edital": "10 / 10 (Quadro 3 e Anexo VI idênticos)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema[Vínculo funcional ativo]",
+   "no_arquivo": "10 / 10",
+   "no_edital": "10 / 10 (Quadro 3 e Anexo VI idênticos)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema[Docente: 1 ponto/mês, máx 36]",
+   "no_arquivo": "36",
+   "no_edital": "36 (Quadro 3 e Anexo VI idênticos)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema[Gestor: 1 ponto/mês, máx 36]",
+   "no_arquivo": "36",
+   "no_edital": "36 (Quadro 3 e Anexo VI idênticos)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema[Outros profissionais: 0,5 ponto/mês, máx 8 (16 meses)]",
+   "no_arquivo": "8",
+   "no_edital": "8 (Quadro 3 e Anexo VI idênticos)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema: total",
+   "no_arquivo": "100 (10+10+36+36+8)",
+   "no_edital": "TOTAL 100 pontos; 90 profissional + 10 UnAC",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "barema: Anexo VI idêntico ao Quadro 3",
+   "no_arquivo": "—",
+   "no_edital": "idêntico",
+   "pagina": 24,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos].nota_maxima",
+   "no_arquivo": "100",
+   "no_edital": "0 a 100 pontos",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos] caráter",
+   "no_arquivo": "ausente/ausente",
+   "no_edital": "edital não diz eliminatória nem classificatória",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-titulos] nota_minima/peso",
+   "no_arquivo": "ausentes",
+   "no_edital": "não há",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-documental] rótulos",
+   "no_arquivo": "Deferido/Indeferido",
+   "no_edital": "'indeferidas' (5.9), 'DEFERIDOS e INDEFERIDOS' (7.3)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-heteroidentificacao].evento",
+   "no_arquivo": "ev-08",
+   "no_edital": "entrevistas 26/01 a 03/02",
+   "pagina": 18,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-pcd]",
+   "no_arquivo": "sem evento, pendência registrada",
+   "no_edital": "8.2 sem linha no cronograma",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas: quantidade",
+   "no_arquivo": "4",
+   "no_edital": "Prova de Títulos, análise documental, verificação PPI, elegibilidade PcD",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "desempate (pendência)",
+   "no_arquivo": "(a) maior experiência profissional no perfil, em meses; (b) mais idoso (Lei 10.741/2003)",
+   "no_edital": "6.4 a) e b)",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos: quantidade",
+   "no_arquivo": "17",
+   "no_edital": "5.4 a-h (8) + i (3) + j (2) + k (2) + l (1) + m (1) = 17",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "doc-militar.condicao",
+   "no_arquivo": "sexo masculino; >17 e >18 anos; militar da ativa",
+   "no_edital": "5.4 f",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "doc-comunidade/doc-funai",
+   "no_arquivo": "PPI + condição 'apenas indígena'",
+   "no_edital": "5.4 i II e III",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "doc-laudo / doc-autodeclaracao-pcd",
+   "no_arquivo": "PcD",
+   "no_edital": "5.4 j I e II",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "doc-declaracao-residencia.condicao",
+   "no_arquivo": "comprovante não está em nome do candidato",
+   "no_edital": "5.4 k",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "doc-secti.condicao",
+   "no_arquivo": "vagas reservadas a professores SECTI",
+   "no_edital": "5.4 l",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "doc-anexo-ix",
+   "no_arquivo": "obrigatório, todos, inscrição",
+   "no_edital": "5.4 m",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "documento Anexo VIII fora de documentos",
+   "no_arquivo": "pendência 5.16",
+   "no_edital": "é leitura+opção no formulário",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara (13.7 só diz 'válido apenas para este Processo Seletivo')",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: 'recursos' (9.1-9.6)",
+   "no_arquivo": "texto fiel",
+   "no_edital": "9.1-9.6",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: 'certificado' (12)",
+   "no_arquivo": "texto fiel",
+   "no_edital": "12.1-12.3",
+   "pagina": 16,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: 'classificacao' (6.1-6.4)",
+   "no_arquivo": "texto fiel",
+   "no_edital": "6.1-6.4",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: 'acesso-ao-curso' (11)",
+   "no_arquivo": "texto fiel, inclui '04 (cinco)' sem correção",
+   "no_edital": "11.1-11.5",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: 'verificacao-autodeclaracao' (7)",
+   "no_arquivo": "texto fiel",
+   "no_edital": "7.1-7.10.4",
+   "pagina": 10,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: 1.1 Quadro 1 estrutura curricular",
+   "no_arquivo": "não incluída",
+   "no_edital": "1.1 Quadro 1 (módulos, 390h + TFC 60h = 450h)",
+   "pagina": 1,
+   "veredito": "diverge",
+   "explicacao": "Capítulo 1.1 omitido das seções, sem pendência; a carga horária 450h está nos Perfis."
+  },
+  {
+   "item": "5.15 comprovação do término da graduação",
+   "no_arquivo": "só no texto de 'inscricao'",
+   "no_edital": "prazo de 30 dias após o início do curso, e-mail sa.cefor@ifes.edu.br",
+   "pagina": 8,
+   "veredito": "diverge",
+   "explicacao": "Obrigação posterior à inscrição que não virou documento (momento convocacao) nem pendência; só consta no texto da seção."
+  },
+  {
+   "item": "pendência Anexo X ausente",
+   "no_arquivo": "registrada",
+   "no_edital": "4.5 cita Anexo X; PDF termina no IX",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendência 11.2 '04 (cinco)'",
+   "no_arquivo": "registrada",
+   "no_edital": "04 (cinco) dias corridos",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendência 7.10.2 itens 5.2 e 6",
+   "no_arquivo": "registrada",
+   "no_edital": "7.10.2",
+   "pagina": 13,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendência 9.1 vs Anexo I",
+   "no_arquivo": "registrada",
+   "no_edital": "recurso 'somente' vs linhas 5-6",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendência reversão 4.3 / 7.9.16",
+   "no_arquivo": "registrada",
+   "no_edital": "4.3 e 7.9.16",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "pendência convocação 11.2 'próximo suplente'",
+   "no_arquivo": "registrada",
+   "no_edital": "11.2",
+   "pagina": 15,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem amostra: 5.4 g Requerimento",
+   "no_arquivo": "p6",
+   "no_edital": "p6",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem amostra: 6.5 residência (seção inscricao)",
+   "no_arquivo": "p5 (início da seção)",
+   "no_edital": "6.5 está na p10",
+   "pagina": 10,
+   "veredito": "confere",
+   "explicacao": "Origem da seção aponta o início (p5); trecho 6.5 no meio do texto está na p10: aceitável por ser seção composta."
+  },
+  {
+   "item": "cr-residencia→doc-residencia",
+   "no_arquivo": "ligação",
+   "no_edital": "edital não liga explicitamente o critério ao documento",
+   "pagina": 9,
+   "veredito": "confere",
+   "explicacao": "Inferência razoável (comprovante de residência); não é afirmação do edital."
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "perfis[polo-nova-venecia].modalidades[nova-venecia-ac].origem.pagina",
+   "no_arquivo": "4",
+   "no_edital": "A linha 'Ampla Concorrência (AC)' do Polo Nova Venécia está na página 5 (na p. 4 só há o cabeçalho do polo e do quadro)",
+   "pagina": 5,
+   "correcao_sugerida": "Trocar a página para 5."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "perfis[*].modalidades[PcD|PPI].regra_normativa.data_do_fundamento (origem)",
+   "no_arquivo": "2017-03-27, com origem no item 4.2 (p. 3)",
+   "no_edital": "O item 4.2 cita a Resolução CS nº 10/2017 sem data; a data 'de 27 de marco de 2017' só aparece no Anexo III (p. 21)",
+   "pagina": 21,
+   "correcao_sugerida": "Citar a p. 21 (Anexo III) como origem da data, ou acrescentar essa segunda origem."
+  },
+  {
+   "gravidade": "omissao",
+   "item": "documentos / pendencias (item 5.15)",
+   "no_arquivo": "Só no texto da seção 'inscricao'",
+   "no_edital": "Quem se inscreve com declaração de colação de grau deve enviar o comprovante de término em até 30 dias após o início do curso, a sa.cefor@ifes.edu.br",
+   "pagina": 8,
+   "correcao_sugerida": "Registrar pendência (ambiguidade/documentos) ou documento condicional com momento posterior à inscrição."
+  },
+  {
+   "gravidade": "omissao",
+   "item": "secoes (item 1.1, Quadro 1)",
+   "no_arquivo": "não consta",
+   "no_edital": "Estrutura curricular: módulos 2026/1 e 2026/2, 390h + TFC 60h = 450h",
+   "pagina": 1,
+   "correcao_sugerida": "Incluir o item 1.1 na seção informacoes-gerais (a carga horária 450h já está nos Perfis)."
+  },
+  {
+   "gravidade": "omissao",
+   "item": "perfis[*].quadro_de_vagas",
+   "no_arquivo": "Sem quadro; só pendência nao_representavel",
+   "no_edital": "Quadro por polo: SECTI AC 2/PcD 1/PPI 1; geral AC 25/PcD 2/PPI 9",
+   "pagina": 3,
+   "correcao_sugerida": "Nenhuma obrigatória: a decisão está registrada e os números da pendência conferem. Opcional: quadro agregado (ampla 27, PcD 3, PPI 10), perdendo a separação SECTI."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [
+  "Item 5.15 (comprovação do término da graduação em 30 dias após o início do curso) sem documento nem pendência.",
+  "Item 1.1, Quadro 1 (estrutura curricular), fora das seções.",
+  "Quadro de vagas por polo não estruturado (decisão registrada em pendência; números conferem)."
+ ],
+ "quadro_de_vagas_do_edital": {
+  "Alegre": {
+   "reservadas_aos_professores_da_SECTI": {
+    "AC": 2,
+    "PcD": 1,
+    "PPI": 1,
+    "subtotal": 4
+   },
+   "publico_geral": {
+    "AC": 25,
+    "PcD": 2,
+    "PPI": 9,
+    "subtotal": 36
+   },
+   "total_do_polo": 40,
+   "pagina": 3
+  },
+  "Castelo": {
+   "reservadas_aos_professores_da_SECTI": {
+    "AC": 2,
+    "PcD": 1,
+    "PPI": 1,
+    "subtotal": 4
+   },
+   "publico_geral": {
+    "AC": 25,
+    "PcD": 2,
+    "PPI": 9,
+    "subtotal": 36
+   },
+   "total_do_polo": 40,
+   "pagina": 4
+  },
+  "Ecoporanga": {
+   "reservadas_aos_professores_da_SECTI": {
+    "AC": 2,
+    "PcD": 1,
+    "PPI": 1,
+    "subtotal": 4
+   },
+   "publico_geral": {
+    "AC": 25,
+    "PcD": 2,
+    "PPI": 9,
+    "subtotal": 36
+   },
+   "total_do_polo": 40,
+   "pagina": 4
+  },
+  "Nova Venécia": {
+   "reservadas_aos_professores_da_SECTI": {
+    "AC": 2,
+    "PcD": 1,
+    "PPI": 1,
+    "subtotal": 4
+   },
+   "publico_geral": {
+    "AC": 25,
+    "PcD": 2,
+    "PPI": 9,
+    "subtotal": 36
+   },
+   "total_do_polo": 40,
+   "pagina": 5
+  },
+  "Santa Leopoldina": {
+   "reservadas_aos_professores_da_SECTI": {
+    "AC": 2,
+    "PcD": 1,
+    "PPI": 1,
+    "subtotal": 4
+   },
+   "publico_geral": {
+    "AC": 25,
+    "PcD": 2,
+    "PPI": 9,
+    "subtotal": 36
+   },
+   "total_do_polo": 40,
+   "pagina": 5
+  },
+  "total_de_vagas_ofertadas": 200,
+  "observacoes": [
+   "Em Santa Leopoldina 'Total de vagas para o Polo 40' aparece duas vezes (após a lista SECTI e ao fim do público geral).",
+   "PcD = 1+2 = 3 por polo (7,5%), contra os 5% do item 4.2; PPI = 1+9 = 10 (25%); AC = 2+25 = 27.",
+   "Soma dos polos: 5 x 40 = 200, igual ao item 4.1."
+  ]
+ },
+ "parecer": "fiel com ressalvas",
+ "resumo": "Perfis, vagas (200 = 5 x 40), cronograma (13 datas), barema (10+10+36+36+8 = 100), documentos (17), desempate e pendências conferem com o edital; nenhuma invenção e nenhuma data corrigida. Ressalvas menores: uma página de origem errada (AC de Nova Venécia, p. 5), a data da Resolução CS 10/2017 com origem imprecisa (está no Anexo III), e duas omissões leves (item 5.15 e Quadro 1 da estrutura curricular)."
+}
