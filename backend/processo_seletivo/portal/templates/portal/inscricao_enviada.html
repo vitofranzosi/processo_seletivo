@@ -54,7 +54,7 @@ consequências, que não alteram nada. Fora do prazo, a frase diz até quando er
 ato que fecha o universo, nada aparece.
 {% endcomment %}
 {% if cancelamento.pode %}
-{% if cancelamento.suspensa_desde %}<p class="sub">As inscrições estão suspensas desde {{ cancelamento.suspensa_desde|date:"d/m/Y" }}. A sua continua enviada; se quiser desistir, você pode cancelá-la.</p>{% endif %}
+{% if cancelamento.suspensa_desde %}<p class="sub">As inscrições estão suspensas desde {{ cancelamento.suspensa_desde|date:"d/m/Y" }} às {{ cancelamento.suspensa_desde|date:"H\hi" }}. A sua continua enviada; se quiser desistir, você pode cancelá-la.</p>{% endif %}
 <p class="cancelar-a-inscricao"><a class="secundario acao-de-cancelar" href="{% url 'portal:cancelar-inscricao' inscricao.id %}">Cancelar esta inscrição</a></p>
 <details class="ajuda-do-cancelamento">
   <summary>Escolheu o perfil errado ou precisa corrigir algum dado?</summary>

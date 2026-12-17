@@ -60,7 +60,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9646 | atos `criar_avisos` (origens `SUSPENSAO` e `RETOMADA`) | av `test_a_suspensao_avisa_quem_tem_rascunho_e_quem_enviou`, `test_quem_tem_rascunho_e_inscricao_enviada_recebe_um_aviso_so`, `test_a_retomada_avisa_quem_tem_rascunho_mesmo_com_outra_inscricao_enviada` |
 | FR-9647 | o aviso grava na transação e sai pelo `despachar_avisos` | av `test_com_os_avisos_desligados_o_ato_vale_e_nada_sai` |
 | FR-9648 | `avisos/migrations/0006_origem_suspensao.py`; texto sem o motivo | av `test_o_aviso_nao_leva_o_motivo`, `test_a_retomada_avisa_so_quem_tem_rascunho` |
-| FR-9650 | `portal/leitura.py`; `_periodo.html` | pub `test_o_cabecalho_diz_suspensas_e_nao_conta_dias`; voc |
+| FR-9650 | `portal/leitura.py`; `_periodo.html` (com a hora) | pub `test_o_cabecalho_diz_suspensas_e_nao_conta_dias`, `test_o_cabecalho_e_a_vitrine_dizem_a_hora`; voc |
 | FR-9651 | `portal/leitura.py` (`_a_confirmar`); `_cronograma.html` | sup `test_o_cronograma_marca_o_periodo_e_poe_a_prova_a_confirmar`; pub `test_o_cronograma_nao_diz_acontecendo_agora_no_periodo_suspenso` |
 | FR-9652 | `divulgacao/application/inscricoes.py` | sup `test_o_kit_sai_de_circulacao_com_frase_propria` |
 | FR-9653 | `duvidas/application/consultar.py` (`_suspensao`); `duvidas/domain/respostas.py` | sup `test_o_assistente_diz_suspensas_e_aponta_o_documento`; `tests/integration/duvidas/test_fronteira_de_leitura.py` |
@@ -100,7 +100,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 
 | Requisito | Onde | Teste |
 |---|---|---|
-| UX-1400 | `interface/acoes.py` (`Acao.reversivel`, `TERMINAIS`); `_acao_do_edital.html` | ges `test_o_cartao_oferece_suspender_como_reversivel`; nav |
+| UX-1400 | `interface/acoes.py` (`Acao.reversivel`, `TERMINAIS` sem retomar); `_acao_do_edital.html`; `centro_do_edital.html` (retomar ao lado da linha) | ges `test_o_cartao_oferece_suspender_como_reversivel`, `test_com_as_inscricoes_suspensas_retomar_fica_a_vista_e_fora_do_cartao`; nav |
 | UX-1401 | `suspensao_das_inscricoes.html` (o alcance antes do motivo, sem lista de pessoas) | ges `test_a_jornada_da_pagina_unica` |
 | UX-1402 | `suspensao_das_inscricoes.html`; `static/interface/suspensao.js` | ges `test_a_jornada_da_pagina_unica`; nav (o botão desabilita quando o motivo muda) |
 | UX-1403 | `portal.css` (`.marca-situacao.suspenso`, cor própria); a palavra "Suspensa" | pub `test_a_vitrine_mostra_o_cartao_suspenso`; nav |

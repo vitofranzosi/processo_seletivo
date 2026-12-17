@@ -153,9 +153,11 @@ def frases_da_suspensao(conteudo):
 def frases_da_retomada(conteudo):
     edital = conteudo["cabecalho"]["edital"]
     numero = conteudo["cabecalho"]["numero"]
+    # O instante vem primeiro: no fim, depois de "suspenso pela Suspensão nº N", ele se lia como a
+    # data da suspensão, e não como a da retomada (revisão de UI de 17/12).
     frases = [
-        f"Fica retomado o recebimento de inscrições do {edital}, suspenso pela Suspensão das "
-        f"inscrições nº {numero}, a partir de {_quando(conteudo['desde'])}.",
+        f"A partir de {_quando(conteudo['desde'])}, fica retomado o recebimento de inscrições do "
+        f"{edital}, suspenso pela Suspensão das inscrições nº {numero}.",
     ]
     termino = conteudo["terminoQueVale"]
     retificacao = conteudo["retificacaoPublicadaEm"]

@@ -37,7 +37,8 @@ publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm a
   {% if not avisos_saem %}
   <p>Neste ambiente, nenhum aviso será enviado.</p>
   {% elif avisados %}
-  <p>{% if suspender %}{{ alcance.pessoas_com_rascunho }} pessoa{{ alcance.pessoas_com_rascunho|pluralize:"s" }} com rascunho e {{ alcance.pessoas_com_inscricao_enviada }} com inscrição enviada receberão um e-mail.{% else %}{{ avisados }} pessoa{{ avisados|pluralize:"s" }} com rascunho receber{{ avisados|pluralize:"á,ão" }} um e-mail.{% endif %}</p>
+  {% comment %} O total primeiro, e o detalhe por grupo depois: a soma dos grupos contaria duas vezes quem tem os dois, que recebe um e-mail só. {% endcomment %}
+  <p>{% if suspender %}{{ avisados }} pessoa{{ avisados|pluralize:"s" }} receber{{ avisados|pluralize:"á,ão" }} um e-mail: {{ alcance.pessoas_com_rascunho }} com rascunho e {{ alcance.pessoas_com_inscricao_enviada }} com inscrição enviada.{% if alcance.com_os_dois %} Quem tem os dois recebe um só, o da inscrição enviada.{% endif %}{% else %}{{ avisados }} pessoa{{ avisados|pluralize:"s" }} com rascunho receber{{ avisados|pluralize:"á,ão" }} um e-mail.{% endif %}</p>
   {% else %}
   <p>Ninguém tem rascunho{% if suspender %} nem inscrição enviada{% endif %} neste Edital; nenhum aviso será enviado.</p>
   {% endif %}
@@ -62,7 +63,7 @@ publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm a
   {% if previa %}
   <section aria-labelledby="previa-titulo" id="previa" class="previa-da-suspensao">
     <h2 id="previa-titulo">Prévia</h2>
-    <p>{{ previa.conteudo.cabecalho.titulo }} — {{ previa.conteudo.cabecalho.edital }} · <button type="submit" class="botao secundario" formaction="{% url 'interface:inscricoes-previa-pdf' edital.id ato %}" formtarget="_blank" formnovalidate>Abrir a prévia em PDF</button></p>
+    <p>{{ previa.conteudo.cabecalho.titulo }} — {{ previa.conteudo.cabecalho.edital }} · <button type="submit" class="botao secundario" formaction="{% url 'interface:inscricoes-previa-pdf' edital.id ato %}" formtarget="_blank" formnovalidate>Prévia em PDF (abre em nova aba)</button></p>
     <div class="folha-da-previa">
       {% for frase in frases %}<p>{{ frase }}</p>{% endfor %}
       <p><strong>Motivo:</strong> {{ previa.conteudo.motivo }}</p>

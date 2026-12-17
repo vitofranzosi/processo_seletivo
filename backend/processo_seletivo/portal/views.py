@@ -5318,7 +5318,8 @@ def _documento_da_suspensao(edital_id, ato, numero):
     # Sem acento, como os vizinhos ("Prorrogacao-da-validade-N"): o nome com "ã" e "ç" ia cru no
     # cabeçalho, que não é UTF-8, e cada navegador o decifrava de um jeito.
     nome = "Suspensao" if ato == "suspensao" else "Retomada"
-    resposta["Content-Disposition"] = f'attachment; filename="{nome}-das-inscricoes-{numero}.pdf"'
+    # `inline`, como o Edital e as Retificações da mesma lista: "Veja o documento" abre, não baixa.
+    resposta["Content-Disposition"] = f'inline; filename="{nome}-das-inscricoes-{numero}.pdf"'
     return resposta
 
 

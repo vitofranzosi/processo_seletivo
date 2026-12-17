@@ -34,7 +34,7 @@ convite. O motivo registrado no ato não é dito (FR-764).
 suspensão será retomada antes do término. O documento é o da suspensão aberta.
 {% endcomment %}
 <p class="situacao suspenso">
-  {% if periodo.antes_da_abertura %}Inscrições suspensas antes da abertura, prevista para {{ periodo.inicio|date:"d/m/Y" }}.{% else %}Inscrições suspensas desde {{ periodo.suspensa_desde|date:"d/m/Y" }}.{% endif %}
+  {% if periodo.antes_da_abertura %}Inscrições suspensas antes da abertura, prevista para {{ periodo.inicio|date:"d/m/Y" }}.{% else %}Inscrições suspensas desde {{ periodo.suspensa_desde|date:"d/m/Y" }} às {{ periodo.suspensa_desde|date:"H\hi" }}.{% endif %}
   {% if suspensao %}<a href="{% url 'portal:suspensao-documento' edital_id suspensao.numero %}">Veja o documento.</a>{% endif %}
 </p>
 {% elif periodo.estado == "encerrado" and periodo.suspensa_desde and not periodo.cancelado %}

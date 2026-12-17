@@ -38,9 +38,8 @@ def test_o_documento_e_servido_pelos_bytes_gravados(client, selecao):
     assert resposta.status_code == 200
     assert resposta.content == bytes(SuspensaoDasInscricoes.objects.get().documento)
     # O nome do arquivo vai cru no cabeçalho: sem acento, como os vizinhos.
-    assert resposta["Content-Disposition"] == (
-        'attachment; filename="Suspensao-das-inscricoes-1.pdf"'
-    )
+    # Abre no navegador, como o Edital e as Retificações da mesma lista; o nome, sem acento.
+    assert resposta["Content-Disposition"] == 'inline; filename="Suspensao-das-inscricoes-1.pdf"'
     assert (
         client.get(reverse("portal:suspensao-documento", args=[selecao.id, 2])).status_code == 404
     )
@@ -84,3 +83,17 @@ def test_o_cronograma_nao_diz_acontecendo_agora_no_periodo_suspenso(client, sele
     assert "Suspenso desde" in html
     linha_do_periodo = html.split('class="marco suspenso"')[1].split("</li>")[0]
     assert "Acontecendo agora" not in linha_do_periodo
+
+
+def test_o_cabecalho_e_a_vitrine_dizem_a_hora(client, selecao):
+    """FR-9650: quem tentou enviar no dia precisa saber se chegou antes da suspensão."""
+    import re
+
+    suspender(selecao)
+
+    pagina = _pagina(client, selecao)
+    vitrine = client.get(reverse("portal:vitrine")).content.decode()
+
+    frase = r"Inscrições suspensas desde \d\d/\d\d/\d{4} às \d\dh\d\d\."
+    assert re.search(frase, pagina)
+    assert re.search(frase, vitrine)

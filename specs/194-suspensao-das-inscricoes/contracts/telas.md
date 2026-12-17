@@ -17,8 +17,10 @@ itens de `interface/acoes.py:287` (`TERMINAIS`).
   Cancelar o Edital                irreversível
 ```
 
-- Com suspensão aberta, a primeira linha é **"Retomar as inscrições"**, com "Suspensas desde dd/mm/aaaa.
-  Suspensão nº N." (FR-9656).
+- Com suspensão aberta, **"Retomar as inscrições" sai do cartão** (FR-9656, revista em 17/12): fica
+  entre as ações do Edital e como link ao lado da linha "Inscrições suspensas desde…" do Centro, e o
+  cartão fica com encerrar e cancelar. O link ao lado da linha só aparece quando retomar é possível; com
+  o término passado, a ação na lista diz o porquê, desabilitada.
 - Só o Gestor vê o cartão (como hoje). Com a chave desligada, as linhas de suspender e retomar não
   aparecem; as outras ficam (FR-9692).
 - Sem período a suspender (FR-9673), a linha aparece **sem** link, com o motivo em texto: "Não há
@@ -82,7 +84,7 @@ Quem será avisado
 
 | Situação | Cabeçalho e cartão da vitrine | Marca | "Faltam N dias" |
 |---|---|---|---|
-| Suspensa | "Inscrições suspensas desde dd/mm/aaaa. Veja o documento." (link para a suspensão nº N) | Suspensa | não |
+| Suspensa | "Inscrições suspensas desde dd/mm/aaaa às hhhmm. Veja o documento." (link para a suspensão nº N) | Suspensa | não |
 | Suspensa antes da abertura | "Inscrições suspensas antes da abertura, prevista para dd/mm/aaaa. Veja o documento." | Suspensa | não |
 | Término passou com a suspensão aberta (`QE-2`) | "Inscrições suspensas em dd/mm/aaaa e encerradas no término publicado, dd/mm/aaaa, sem retomada." | Encerrada | não |
 | Retomada | a frase de hoje ("Inscrições abertas até …") | a de hoje | sim, se aberto |
@@ -99,11 +101,11 @@ inscrições nº 1 — dd/mm/aaaa", entre os demais atos, mais recente primeiro,
 
 | Onde | Frase |
 |---|---|
-| Rascunho, suspensas | "As inscrições estão suspensas desde dd/mm/aaaa. Seu rascunho fica guardado; se as inscrições forem retomadas, você poderá continuar." (FR-9631) |
+| Rascunho, suspensas | "As inscrições estão suspensas desde dd/mm/aaaa às hhhmm. Seu rascunho fica guardado; se as inscrições forem retomadas, você poderá continuar." (FR-9631) |
 | Rascunho, Edital cancelado | "O Edital foi cancelado em dd/mm/aaaa. Esta inscrição não foi enviada." (FR-9632) |
 | Rascunho, período encerrado | a frase de hoje (FR-9632) |
 | Requerimento do rascunho | as mesmas três; "As inscrições terminaram" só no terceiro caso |
-| Inscrição enviada, suspensas | "As inscrições estão suspensas desde dd/mm/aaaa. Sua inscrição continua enviada. Se quiser desistir, você pode cancelá-la." com a ação de cancelar da `190` (FR-9634, FR-9655) |
+| Inscrição enviada, suspensas | "As inscrições estão suspensas desde dd/mm/aaaa às hhhmm. Sua inscrição continua enviada. Se quiser desistir, você pode cancelá-la." com a ação de cancelar da `190` (FR-9634, FR-9655) |
 
 ## 6. Elaboração de comunicado (`192`)
 

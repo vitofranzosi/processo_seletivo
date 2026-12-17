@@ -113,6 +113,7 @@ def test_o_pdf_da_previa_e_marcado(do_gestor, selecao):
     ).content.decode()
     assert "motivo=" not in pagina
     assert f'formaction="{endereco}"' in pagina
+    assert "Prévia em PDF (abre em nova aba)" in pagina
 
 
 def test_o_clique_duplo_em_publicar_volta_ao_ato_publicado(do_gestor, selecao):
@@ -253,3 +254,34 @@ def test_o_motivo_com_problema_fica_marcado_para_o_leitor_de_tela(do_gestor, sel
 
     assert 'aria-describedby="ajuda-motivo problemas" aria-invalid="true"' in html
     assert re.search(r'value="publicar"[^>]*disabled', html)
+
+
+def test_com_as_inscricoes_suspensas_retomar_fica_a_vista_e_fora_do_cartao(do_gestor, selecao):
+    """FR-9656, revista em 17/12: retomar à vista, e não dentro de "Interromper o Edital"."""
+    suspender(selecao)
+
+    html = _centro(do_gestor, selecao)
+
+    retomar = reverse("interface:retomar-inscricoes", args=[selecao.id])
+    cartao = html.split('<details class="cc-terminais">', 1)[1].split("</details>", 1)[0]
+    linha = html.split("<dt>Inscrições</dt>", 1)[1].split("</dd>", 1)[0]
+    assert retomar not in cartao
+    assert f'<a class="acao" href="{retomar}">Retomar as inscrições</a>' in linha
+
+
+def test_quem_sera_avisado_diz_o_total_e_quem_tem_os_dois(
+    do_gestor, selecao, candidatos_registrados
+):
+    """Quem tem rascunho e inscrição enviada recebe um e-mail só, e a frase o conta uma vez."""
+    from processo_seletivo.inscricoes.application.rascunho import abrir_inscricao
+    from tests.fixtures.cancelamento import enviar
+    from tests.fixtures.candidato import MARIA, PERFIL_DOCENTE, PERFIL_TECNICO
+
+    enviar(abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_DOCENTE))
+    abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_TECNICO)
+
+    html = do_gestor.get(reverse("interface:suspender-inscricoes", args=[selecao.id]))
+    texto = html.content.decode()
+
+    assert "1 pessoa receberá um e-mail: 1 com rascunho e 1 com inscrição enviada." in texto
+    assert "Quem tem os dois recebe um só, o da inscrição enviada." in texto

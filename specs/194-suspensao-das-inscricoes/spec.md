@@ -442,8 +442,9 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   ser editáveis e enviáveis na retomada. Durante a suspensão, ficam **só em leitura**: gravar, anexar e
   enviar são recusados, e nenhum arquivo é recebido (`Q-SUS-2`, decidida em 17/12).
 - **FR-9631** — O rascunho fechado pela suspensão DEVE dizer: "As inscrições estão suspensas desde
-  dd/mm/aaaa. Seu rascunho fica guardado; se as inscrições forem retomadas, você poderá continuar." NÃO
-  DEVE dizer "não pode mais ser".
+  dd/mm/aaaa às hhhmm. Seu rascunho fica guardado; se as inscrições forem retomadas, você poderá
+  continuar." NÃO DEVE dizer "não pode mais ser". *(A hora, revista em 17/12, na revisão de UI antes
+  do PR, como na FR-9650.)*
 - **FR-9632** — A frase do rascunho fechado DEVE ser verdadeira nos três casos que hoje compartilham a
   mesma (`SUS-3`): suspensas (FR-9631); Edital cancelado ("O Edital foi cancelado em dd/mm/aaaa. Esta
   inscrição não foi enviada."); período encerrado (a frase de hoje). O Requerimento ligado ao rascunho
@@ -488,7 +489,10 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 ### Superfícies públicas
 
 - **FR-9650** — O cabeçalho e o cartão da vitrine DEVEM dizer "Inscrições suspensas desde dd/mm/aaaa." com
-  a marca "Suspensa" e o link para o documento da suspensão. "Faltam N dias" NÃO DEVE aparecer.
+  a marca "Suspensa" e o link para o documento da suspensão. "Faltam N dias" NÃO DEVE aparecer. Os dois
+  DEVEM dizer também a hora — "desde dd/mm/aaaa às hhhmm." —, porque quem tentou enviar no dia precisa
+  saber se chegou antes, e porque o período aberto já diz a hora do término no mesmo lugar. *(Revisto em
+  17/12, na revisão de UI antes do PR.)*
 - **FR-9651** — O Cronograma DEVE marcar o período como suspenso e os Eventos posteriores ao período com a
   data publicada e a marca "a confirmar". A frase do Edital cancelado NÃO DEVE aparecer. O ramo do Edital
   cancelado e o do Edital encerrado ficam como estão.
@@ -505,8 +509,11 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
 ### Superfícies da gestão
 
 - **FR-9656** — O cartão "Encerrar ou cancelar o Edital" do Centro do Edital DEVE passar a "Interromper o
-  Edital", com três ações: "Suspender as inscrições" (ou "Retomar as inscrições", quando houver suspensão
-  sem retomada), "Encerrar" e "Cancelar". Cada uma DEVE dizer se é reversível.
+  Edital", com as ações "Suspender as inscrições", "Encerrar" e "Cancelar". Cada uma DEVE dizer se é
+  reversível. Com suspensão sem retomada, "Retomar as inscrições" NÃO DEVE ficar no cartão: DEVE estar à
+  vista, entre as ações do Edital e ao lado da linha "Inscrições suspensas desde…" do Centro, porque é o
+  passo mais provável, e um cartão recolhido com o nome do contrário o escondia. *(Revisto em 17/12, na
+  revisão de UI antes do PR.)*
 - **FR-9657** — A Agenda dos Editais, a supervisão, o painel do Edital, o andamento e o relatório do Edital
   DEVEM mostrar o período como suspenso, com a data.
 - **FR-9658** — A página do Edital na gestão DEVE listar o histórico de suspensões e retomadas, com quem,

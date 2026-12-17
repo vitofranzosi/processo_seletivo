@@ -320,7 +320,10 @@ def do_edital(edital, ator, *, pendencias=(), segregacao=False):
 
 #: As ações que encerram ou interrompem o Edital (057, FR-1044). Vêm por último, separadas das
 #: demais e contornadas: o gesto excepcional e irreversível não pode ser o mais forte da tela.
-TERMINAIS = ("suspender", "retomar", "encerrar", "cancelar")
+# **Retomar não é terminal** (194): com as inscrições suspensas, é o passo mais provável do Gestor,
+# e um cartão recolhido chamado "Interromper o Edital" o escondia atrás do nome do contrário.
+# Fica entre as secundárias, à vista, e ao lado da linha das inscrições no Centro.
+TERMINAIS = ("suspender", "encerrar", "cancelar")
 
 #: Quem é a ação que o fluxo pede a seguir, em ordem de preferência (057, FR-1043, D-002). Elaborar,
 #: quando existe; depois o ato que **avança** o Edital; e, publicado, o trabalho do dia. Devolver e

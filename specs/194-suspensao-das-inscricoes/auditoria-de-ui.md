@@ -51,6 +51,19 @@ que sobe um Chromium de verdade. Os incrementos A e B tiveram, cada um, a sua pa
 
 Nenhum de gravidade alta.
 
+## Melhorias da revisão antes do PR (17/12)
+
+Feitas depois da auditoria, por decisão do usuário, e conferidas no mesmo banco de demonstração:
+
+| # | Onde | O que mudou |
+|---|---|---|
+| 4 | Centro do Edital | Com a suspensão aberta, "Retomar as inscrições" saiu do cartão recolhido "Interromper o Edital" — cujo nome dizia o contrário — e ficou entre as ações do Edital e como link ao lado da linha "Inscrições suspensas desde…". O cartão ficou com encerrar e cancelar (FR-9656, revista) |
+| 5 | PDF público da suspensão e da retomada | `inline`, como o Edital e as Retificações da mesma lista: "Veja o documento" abre, e não baixa |
+| 6 | Cabeçalho da seleção, vitrine, rascunho fechado e inscrição enviada | A hora da suspensão: "desde 17/12/2026 às 10h38." — quem tentou enviar no dia sabe se chegou antes (FR-9650 e FR-9631, revistas) |
+| 7 | Quem será avisado, na suspensão | O total primeiro ("1 pessoa receberá um e-mail: 1 com rascunho e 1 com inscrição enviada."), e "Quem tem os dois recebe um só" quando há sobreposição: a soma dos grupos contava duas vezes |
+| 8 | Prévia em PDF | "Prévia em PDF (abre em nova aba)" |
+| 9 | Documento da retomada | O instante da retomada passou para o começo da frase ("A partir de …, fica retomado…"): no fim, depois de "suspenso pela Suspensão nº N", ele se lia como a data da suspensão — achado nesta passada, com a suspensão nº 3 às 10h38 e a retomada às 11h22 |
+
 ## O que continua bom
 
 - A página única, com o alcance antes do primeiro campo e o retorno no Centro, nas duas larguras.

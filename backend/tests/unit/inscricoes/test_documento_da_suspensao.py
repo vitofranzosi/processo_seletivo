@@ -106,3 +106,15 @@ def test_a_previa_e_marcada():
     previa = documento.render_pdf(_retomada(), previa=True)
 
     assert previa != documento.render_pdf(_retomada())
+
+
+def test_a_retomada_diz_o_instante_dela_antes_de_citar_a_suspensao():
+    """O instante no fim, depois de "suspenso pela Suspensão nº N", se lia como o da suspensão."""
+    from tests.unit.inscricoes import conteudos_da_suspensao
+
+    primeira = documento.frases_da_retomada(conteudos_da_suspensao.retomada())[0]
+
+    assert primeira == (
+        "A partir de 10/01/2027, às 10:00, fica retomado o recebimento de inscrições do Edital "
+        "nº 28/2026, suspenso pela Suspensão das inscrições nº 1."
+    )

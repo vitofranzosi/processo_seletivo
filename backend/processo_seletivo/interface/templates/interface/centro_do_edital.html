@@ -30,7 +30,7 @@ antes fica por um ciclo na página anterior, por um link só, no fim da administ
   <dl class="cc-estados">
     <div><dt>Situação administrativa</dt><dd><span class="situacao s-{{ edital.status }}">{{ edital.status|situacao }}</span> <span class="cc-fraco">Processo {{ edital.processo.status|situacao|lower }}</span></dd></div>
     {% if linha_da_validade %}<div><dt>Validade</dt><dd>{{ linha_da_validade }} <a class="acao" href="{% url 'interface:validade-do-processo-seletivo' edital.id %}">Ver a validade</a></dd></div>{% endif %}
-    <div><dt>Inscrições</dt><dd>{{ linha_das_inscricoes }}</dd></div>
+    <div><dt>Inscrições</dt><dd>{{ linha_das_inscricoes }}{% if suspensao_no_centro.retomar %} <a class="acao" href="{{ suspensao_no_centro.retomar }}">Retomar as inscrições</a>{% endif %}</dd></div>
     <div><dt>Seu papel aqui</dt><dd>{{ centro.papel }}</dd></div>
   </dl>
 </header>

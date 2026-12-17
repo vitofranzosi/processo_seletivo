@@ -213,6 +213,11 @@ class Alcance:
 
     pessoas_so_com_rascunho: int = 0
 
+    @property
+    def com_os_dois(self):
+        """Pessoas com rascunho **e** inscrição enviada: na suspensão, recebem um e-mail só."""
+        return self.pessoas_com_rascunho - self.pessoas_so_com_rascunho
+
 
 def inscricoes_alcancadas(edital):
     """Os rascunhos e as inscrições enviadas do Edital, lidos **uma vez** por ato.

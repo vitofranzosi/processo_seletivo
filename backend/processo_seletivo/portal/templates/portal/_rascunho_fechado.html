@@ -13,7 +13,7 @@ nele. O motivo vem de `fechamento_do_rascunho`, a mesma leitura do Requerimento.
 {% if fechada %}
 <div class="aviso" role="status">
   {% if fechamento.0 == "suspensas" %}
-  <p><strong>As inscrições estão suspensas desde {{ fechamento.1|date:"d/m/Y" }}.</strong>
+  <p><strong>As inscrições estão suspensas desde {{ fechamento.1|date:"d/m/Y" }} às {{ fechamento.1|date:"H\hi" }}.</strong>
     Seu rascunho fica guardado; se as inscrições forem retomadas, você poderá continuar.</p>
   {% elif fechamento.0 == "edital_cancelado" %}
   <p><strong>O Edital foi cancelado{% if fechamento.1 %} em {{ fechamento.1|date:"d/m/Y" }}{% endif %}.</strong>

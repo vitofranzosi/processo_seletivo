@@ -204,4 +204,22 @@ def bloco_do_centro(request, ator, edital):
     return {
         "publicado_agora": request.session.pop(CHAVE_DO_SUCESSO, None),
         "historico": atos.historico(edital),
+        "retomar": _retomar_ao_lado_da_linha(ator, edital),
     }
+
+
+def _retomar_ao_lado_da_linha(ator, edital):
+    """O endereço de retomar, para o link ao lado de "Inscrições suspensas desde…", ou `None`.
+
+    Só com a suspensão aberta, para quem a pratica, com a chave ligada e sem motivo de recusa: o
+    término que passou não dá link — a ação, na lista, diz o porquê desabilitada.
+    """
+    from django.urls import reverse
+
+    if edital.status != "PUBLICADO" or atos.suspensao_aberta(edital.id) is None:
+        return None
+    if not atos.habilitado() or not atos.pode_suspender(ator, edital):
+        return None
+    if atos.motivo_para_nao_retomar(edital):
+        return None
+    return reverse("interface:retomar-inscricoes", args=[edital.id])
