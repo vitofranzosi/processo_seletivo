@@ -31,7 +31,18 @@ ESCOPO_PADRAO = "cefor"
 PAPEIS = {
     "elaborador": (
         "Elaborador",
-        ["edital:elaborar", "edital:submeter", "retificacao:elaborar", "retificacao:submeter"],
+        [
+            "edital:elaborar",
+            "edital:submeter",
+            "retificacao:elaborar",
+            "retificacao:submeter",
+            # Escrever comunicado do Edital (192, FR-9410, FR-9411, D-006). **Capacidade própria, e
+            # não efeito de `edital:elaborar`**: o comunicado não é ato normativo, e quem o escreve
+            # não ganha, por escrevê-lo, nada da cadeia do Edital. A presidência da comissão a tem
+            # pelo vínculo, e não por papel. A grafia é conferida por
+            # `tests/authorization/test_papel_do_comunicado.py`.
+            "comunicado:elaborar",
+        ],
     ),
     "homologador": ("Homologador", ["edital:homologar", "retificacao:homologar"]),
     "publicador": (
@@ -51,6 +62,10 @@ PAPEIS = {
             # entra pelo vínculo, como em `comissao:gerir`. A grafia é conferida por
             # `tests/authorization/test_papel_do_aviso.py`.
             "aviso:enviar",
+            # Publicar comunicado do Edital, inclusive tornar sem efeito (192, FR-9410, D-006).
+            # Capacidade própria: publicar o Edital não a concede, e ela não concede publicar o
+            # Edital. **O Gestor não a ganha** (FR-9411): conduzir o Processo não é publicar.
+            "comunicado:publicar",
         ],
     ),
     "gestor": (
@@ -157,9 +172,14 @@ PAPEIS = {
 # Mapa à parte, e não terceiro elemento da tupla: cinco testes de autorização leem o papel como par
 # (`T-004` da 075). O guardião de `FR-1701` cobra que as chaves dos dois mapas sejam as mesmas.
 DESCRICOES = {
-    "elaborador": "Redige Editais e Retificações e os envia para homologação.",
+    "elaborador": (
+        "Redige Editais e Retificações e os envia para homologação, e escreve os comunicados do "
+        "Edital."
+    ),
     "homologador": "Confere e homologa Editais e Retificações antes da publicação.",
-    "publicador": "Publica Editais, Retificações e resultados, e avisa os candidatos.",
+    "publicador": (
+        "Publica Editais, Retificações, resultados e comunicados do Edital, e avisa os candidatos."
+    ),
     "gestor": (
         "Conduz os Processos da unidade: abre e encerra, constitui comissões, consulta inscrições "
         "e mantém as autoridades."

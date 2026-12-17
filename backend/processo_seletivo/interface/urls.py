@@ -6,6 +6,7 @@ from processo_seletivo.interface import (
     assistente,
     avisos,
     centro_do_edital,
+    comunicados,
     documentacao,
     duvidas,
     entrada_institucional,
@@ -975,6 +976,45 @@ urlpatterns = [
         name="aviso-do-passo",
     ),
     path("editais/<uuid:edital_id>/avisos", avisos.avisos_do_edital, name="avisos-do-edital"),
+    # Os comunicados do Edital (192, contracts/atos.md, *Rotas*). Pendem do **Edital**: o
+    # comunicado é do Edital inteiro (FR-9405). O publicado é endereçado pelo número, que é o que a
+    # tela e o documento dizem; o rascunho, pelo identificador, porque não tem número (FR-9417).
+    path("editais/<uuid:edital_id>/comunicados/", comunicados.comunicados, name="comunicados"),
+    path(
+        "editais/<uuid:edital_id>/comunicados/novo",
+        comunicados.comunicado_novo,
+        name="comunicado-novo",
+    ),
+    path(
+        "editais/<uuid:edital_id>/comunicados/rascunhos/<uuid:rascunho_id>/",
+        comunicados.comunicado_rascunho,
+        name="comunicado-rascunho",
+    ),
+    path(
+        "editais/<uuid:edital_id>/comunicados/rascunhos/<uuid:rascunho_id>/previa.pdf",
+        comunicados.comunicado_previa_pdf,
+        name="comunicado-previa-pdf",
+    ),
+    path(
+        "editais/<uuid:edital_id>/comunicados/rascunhos/<uuid:rascunho_id>/descartar",
+        comunicados.comunicado_descartar,
+        name="comunicado-descartar",
+    ),
+    path(
+        "editais/<uuid:edital_id>/comunicados/<int:numero>/",
+        comunicados.comunicado,
+        name="comunicado",
+    ),
+    path(
+        "editais/<uuid:edital_id>/comunicados/<int:numero>/sem-efeito",
+        comunicados.comunicado_sem_efeito,
+        name="comunicado-sem-efeito",
+    ),
+    path(
+        "editais/<uuid:edital_id>/comunicados/<int:numero>/sem-efeito/previa.pdf",
+        comunicados.comunicado_sem_efeito_previa_pdf,
+        name="comunicado-sem-efeito-previa-pdf",
+    ),
     path("avisos/<uuid:aviso_id>", avisos.aviso, name="aviso"),
     path(
         "avisos/<uuid:aviso_id>/interromper",

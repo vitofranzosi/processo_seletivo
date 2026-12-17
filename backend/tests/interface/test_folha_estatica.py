@@ -374,6 +374,13 @@ QUEM_CARREGA = {
     "interface/telas/publicacao-de-convocados.css": {"publicacao_de_convocados.html"},
     # A validade do processo seletivo (187): a divulgação progressiva do ato externo e a correção.
     "interface/telas/validade.css": {"validade_do_processo_seletivo.html"},
+    # Os comunicados do Edital (192): a listagem, a página do rascunho, o detalhe e o sem efeito.
+    "interface/telas/comunicados.css": {
+        "comunicados.html",
+        "comunicado_rascunho.html",
+        "comunicado_detalhe.html",
+        "comunicado_sem_efeito.html",
+    },
     **{
         f"interface/telas/{tela}.css": {f"{tela.replace('-', '_')}.html"}
         for tela in (

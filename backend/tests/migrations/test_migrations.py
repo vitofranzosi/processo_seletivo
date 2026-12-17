@@ -52,6 +52,9 @@ APPS = (
     "duvidas",
     # O tratamento institucional de CPF coincidente (182): nove atos append-only.
     "coincidencias",
+    # Os comunicados do Edital (192): o comunicado append-only, com o alvo do sem efeito preso ao
+    # mesmo Edital por FK composta, e o rascunho, que muda.
+    "comunicados",
 )
 # Agrupadas pelo app que as cria, porque o teste de upgrade incremental exercita **um** app por vez:
 # voltar `publicacoes` uma migration desaplica também o que depende dela, e exigir ali o conjunto
@@ -238,6 +241,9 @@ TRIGGERS_POR_APP = {
         "documento_do_ato_da_agenda_append_only",
         "horario_publicado_coerente",
     ),
+    # O comunicado do Edital (192, FR-9435): imutabilidade absoluta. O sem efeito é ato novo, que
+    # aponta o alvo; o alvo não muda (FR-9444).
+    "comunicados": ("comunicado_append_only",),
 }
 TRIGGERS = tuple(nome for grupo in TRIGGERS_POR_APP.values() for nome in grupo)
 

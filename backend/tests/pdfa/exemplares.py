@@ -198,6 +198,14 @@ def relatorio_consolidado():
     return relatorio_consolidado_pdf.compor(_conjunto_de(3), emissao=1)
 
 
+def comunicado():
+    """O comunicado do Edital (192, FR-9476): parágrafo, item, endereço web e e-mail, com links."""
+    from processo_seletivo.comunicados.infrastructure.documento import render_comunicado_pdf
+    from tests.unit.comunicados.conteudos import conteudo
+
+    return render_comunicado_pdf(conteudo())
+
+
 EXEMPLARES = (
     Exemplar("edital", pdfa.NIVEL_U, edital),
     Exemplar("retificacao", pdfa.NIVEL_U, retificacao),
@@ -209,4 +217,5 @@ EXEMPLARES = (
     Exemplar("agenda", pdfa.NIVEL_U, agenda),
     Exemplar("relatorio-do-edital", pdfa.NIVEL_A, relatorio_do_edital),
     Exemplar("relatorio-consolidado", pdfa.NIVEL_A, relatorio_consolidado),
+    Exemplar("comunicado", pdfa.NIVEL_U, comunicado),
 )

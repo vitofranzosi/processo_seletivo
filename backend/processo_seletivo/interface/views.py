@@ -4395,6 +4395,8 @@ class LeituraDoEdital:
     assistente_na_pagina_publica: object
     conducao_do_imutavel: str
     conferencia_do_ato: list
+    # Os comunicados do Edital no cartão "Documentos publicados" (192, FR-9466), ou `None`.
+    comunicados_no_centro: object = None
 
 
 def _assistente_na_pagina_publica(edital):
@@ -4463,7 +4465,16 @@ def _leitura_do_edital(request, ator, edital):
         conferencia_do_ato=_conferencia_do_ato(
             edital, OPERACAO_DO_ATO_COM_CONFERENCIA.get(request.GET.get("ato", ""))
         ),
+        # Os comunicados do Edital (192, FR-9466, T-023): duas consultas, constantes no número
+        # deles. `None` com a chave desligada, e antes da publicação: o cartão é o de hoje.
+        comunicados_no_centro=_comunicados_no_centro(request, ator, edital),
     )
+
+
+def _comunicados_no_centro(request, ator, edital):
+    from processo_seletivo.interface.comunicados import bloco_do_centro
+
+    return bloco_do_centro(request, ator, edital)
 
 
 @require_http_methods(["GET"])
@@ -4558,6 +4569,8 @@ def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
             "pode_conversar_com_o_assistente": leitura.pode_conversar_com_o_assistente,
             "assistente_na_pagina_publica": leitura.assistente_na_pagina_publica,
             "conducao_do_imutavel": leitura.conducao_do_imutavel,
+            # Os comunicados do Edital (192, FR-9466): também no detalhe, que desenha o cancelado.
+            "comunicados_no_centro": leitura.comunicados_no_centro,
             "proximo_passo": acoes.proximo_passo(edital, ator, segregacao=leitura.segregacao),
             # **Quem vê o "Andamento da seleção" é quem via o cartão "Classificação"** (127, D-004,
             # FR-4100): a mesma lista, que é vazia para quem não alcança destino nenhum.
@@ -5979,6 +5992,11 @@ OPERACOES = {
     validade_app.REGISTRAR_INICIO: "Registro do início da validade",
     validade_app.CORRIGIR_INICIO: "Correção do início da validade",
     validade_app.PRORROGAR: "Prorrogação da validade",
+    # Os comunicados do Edital (192, FR-9469, FR-9475, T-013). O sem efeito é a publicação, e a
+    # razão do evento diz qual comunicado ele torna sem efeito. Nenhum leva o texto (FR-9464).
+    "COMUNICADO_RASCUNHO_CRIAR": "Rascunho de comunicado criado",
+    "COMUNICADO_RASCUNHO_DESCARTAR": "Rascunho de comunicado descartado",
+    "COMUNICADO_PUBLICAR": "Publicação de comunicado",
     # A cópia de configuração de outro Edital (023). Sem esta entrada a trilha exibiria o
     # código cru, e `US3` ficaria atendida no banco e não no canal do ator.
     "REAPROVEITAR_EDITAL": "Criação a partir de Edital anterior",
@@ -6153,6 +6171,9 @@ AGREGADOS = {
     "AlocacaoAConferencia": "Alocação à conferência dos documentos",
     "AtoDeInstrucao": "Ato de instrução do recurso",
     "Recurso": "Recurso",
+    # Os comunicados do Edital (192, T-013).
+    "Comunicado": "Comunicado do Edital",
+    "RascunhoDeComunicado": "Rascunho de comunicado",
 }
 
 # Os sete atos de FR-052, na ordem do percurso. É esta lista que a tela oferece como filtro.

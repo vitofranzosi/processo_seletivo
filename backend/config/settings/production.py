@@ -512,3 +512,9 @@ _exigir(
 # Atrás de proxy institucional, o cabeçalho é a única evidência de que a origem foi HTTPS.
 if os.getenv("DJANGO_TRUST_PROXY_SSL_HEADER", "false").lower() == "true":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Os comunicados do Edital (192, FR-9480, FR-9481, D-008): **desligados em produção por padrão**,
+# ao contrário dos demais ambientes. A liberação espera as condições L-1 (procedimento seguro de
+# suspensão real) e L-2 (a G-2 decidida, ou o risco aceito por escrito), registradas em `doc/`. É
+# variável, e não recusa de subir: ligá-la é ato de quem implanta, depois do registro.
+COMUNICADOS_DO_EDITAL = _booleano("COMUNICADOS_DO_EDITAL", "false")
