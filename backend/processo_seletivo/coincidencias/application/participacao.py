@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from django.db.models import QuerySet
+from django.db.models import Exists, OuterRef, QuerySet
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.coincidencias.models import (
@@ -194,10 +194,18 @@ def aferir(
         consulta = consulta.filter(profile_id__in=perfil_ids)
     if modalidade_ids is not None:
         consulta = consulta.filter(modality_id__in=modalidade_ids)
-    # **Só o id e o CPF** (revisão do #625): a porta corre em todo Edital desde a `193`, e o
-    # objeto inteiro de cada inscrição do recorte era custo sem leitor.
-    recorte = list(consulta.order_by("id").values_list("id", "cpf_normalizado"))
-    ids_do_recorte = {identidade for identidade, _ in recorte}
+    # **Só o id, o CPF e se há caso, numa consulta** (revisão do #625). A porta corre em todo
+    # Edital desde a `193`: o objeto inteiro de cada inscrição era custo sem leitor, e a busca dos
+    # casos, uma consulta a mais por recorte mesmo no Edital sem coincidência nenhuma — o comum.
+    com_caso = CasoDeCpfCoincidente.objects.filter(
+        edital_id=OuterRef("edital_id"), cpf_normalizado=OuterRef("cpf_normalizado")
+    )
+    recorte = list(
+        consulta.order_by("id")
+        .annotate(_tem_caso_de_cpf=Exists(com_caso))
+        .values_list("id", "cpf_normalizado", "_tem_caso_de_cpf")
+    )
+    ids_do_recorte = {identidade for identidade, _, _ in recorte}
 
     efetivas = set(ids_do_recorte)
     substituidas = set()
@@ -205,8 +213,8 @@ def aferir(
     decisoes = set()
     pendentes = set()
     # **Todo Edital, com ou sem a regra da `182` no conteúdo** (193, FR-9500, FR-9510).
-    if recorte:
-        cpfs = {cpf for _, cpf in recorte}
+    cpfs = {cpf for _, cpf, tem_caso in recorte if tem_caso}
+    if cpfs:
         casos = CasoDeCpfCoincidente.objects.filter(edital_id=edital_id, cpf_normalizado__in=cpfs)
         for caso in casos:
             universo = list(
