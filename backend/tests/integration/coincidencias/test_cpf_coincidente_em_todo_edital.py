@@ -358,3 +358,161 @@ def test_o_comando_nao_avisa_o_candidato_com_as_inscricoes_encerradas(selecao):
 def test_o_comando_recusa_o_banco_que_nao_e_o_conectado():
     with pytest.raises(Exception, match="não é o conectado"):
         call_command("abrir_casos_de_cpf_coincidente", banco="outro_banco", stdout=StringIO())
+
+
+# ---------------------------------------------------------------------------
+# Revisão de código do #625
+# ---------------------------------------------------------------------------
+
+
+def _vigente(cenario):
+    return VersaoConsolidada.objects.filter(edital_id=cenario.inscricao.edital_id).latest(
+        "materialized_at"
+    )
+
+
+def _estado_na_fila(caso):
+    from processo_seletivo.coincidencias.application import selectors
+
+    (carregado,) = selectors._carregar(CasoDeCpfCoincidente.objects.filter(pk=caso.pk))
+    return selectors.estado_do_caso(carregado)
+
+
+def test_o_periodo_cancelado_nao_anuncia_prazo_futuro(caso_de_cpf_da_maria):
+    """O cancelado encerra o envio com o término ainda no futuro: não há prazo a mostrar."""
+    cenario = caso_de_cpf_da_maria
+    _com_periodo(
+        cenario.inscricao.versao_aceita,
+        status="CANCELADO",
+        endAt=(timezone.now() + timedelta(days=10)).isoformat(),
+    )
+
+    contexto = evidencias.contexto_do_titular(
+        inscricao_id=cenario.inscricao.id,
+        identity_subject=cenario.inscricao.identity_subject,
+    )
+
+    assert contexto.envio_aberto is False
+    assert contexto.prazo is None
+    assert evidencias.prazo_da_solicitacao(cenario.solicitacao) is None
+
+
+def _com_regra_legada_e_revisao_ate(cenario, fim):
+    versao = cenario.inscricao.versao_aceita
+    conteudo = deepcopy(_vigente(cenario).content)
+    revisao = str(uuid.uuid4())
+    conteudo["schedule"].append(
+        {
+            "id": revisao,
+            "type": "CPF_REVIEW",
+            "description": "Revisão da decisão sobre identidade",
+            "startAt": (fim - timedelta(days=3)).isoformat(),
+            "endAt": fim.isoformat(),
+        }
+    )
+    conteudo["coincidentCpfRule"] = {
+        "evidenceEventId": revisao,
+        "reviewEventId": revisao,
+        "institutionalEmail": "selecao@example.test",
+        "instructions": "Envie documento oficial.",
+        "retentionDays": 90,
+        "effectiveRegistrationRule": "LATEST_PER_PROFILE_THEN_TOTAL_LIMIT",
+    }
+    republicar(versao, conteudo)
+
+
+def _pedido_de_revisao(cenario, recebida_em):
+    from processo_seletivo.coincidencias.models import ManifestacaoDoCaso
+
+    return ManifestacaoDoCaso.objects.create(
+        caso=cenario.caso,
+        identity_subject=cenario.inscricao.identity_subject,
+        natureza=ManifestacaoDoCaso.Natureza.REVISAO,
+        resumo="Peço revisão.",
+        recebida_em=recebida_em,
+        registrada_por="presidente",
+        registrada_em=timezone.now(),
+    )
+
+
+def test_o_pedido_tardio_sob_a_regra_da_182_nao_reabre_o_caso(caso_de_cpf_da_maria):
+    """O prazo de revisão que o Edital publicou vale para a decisão tomada sob ele.
+
+    A `182` registrava o pedido tardio sem efeito suspensivo; contá-lo no deploy reabriria casos que
+    já liberavam o Edital.
+    """
+    cenario = caso_de_cpf_da_maria
+    encerrar_inscricoes(cenario)
+    fim_da_revisao = timezone.now() + timedelta(days=1)
+    _com_regra_legada_e_revisao_ate(cenario, fim_da_revisao)
+    _decidir(cenario)
+
+    _pedido_de_revisao(cenario, fim_da_revisao + timedelta(days=1))
+
+    assert _aferir(cenario).casos_pendentes == ()
+    assert _estado_na_fila(cenario.caso).value == "DECIDIDO"
+
+    _pedido_de_revisao(cenario, fim_da_revisao - timedelta(hours=1))
+
+    assert _aferir(cenario).casos_pendentes == (cenario.caso.id,)
+    assert _estado_na_fila(cenario.caso).value == "EM_REVISAO"
+
+
+def test_a_retificacao_do_teto_tira_o_caso_de_decidido_na_fila(caso_de_cpf_da_maria):
+    """A fila e a porta conferem o mesmo: universo e teto da norma."""
+    cenario = caso_de_cpf_da_maria
+    encerrar_inscricoes(cenario)
+    _decidir(cenario)
+    assert _estado_na_fila(cenario.caso).value == "DECIDIDO"
+
+    conteudo = deepcopy(_vigente(cenario).content)
+    conteudo["maxInscricoesPorCandidato"] = (conteudo.get("maxInscricoesPorCandidato") or 1) + 1
+    _retificar(cenario.inscricao.edital, conteudo)
+
+    assert _aferir(cenario).casos_pendentes == (cenario.caso.id,)
+    assert _estado_na_fila(cenario.caso).value == "EM_ANALISE"
+
+
+def test_a_agenda_le_a_participacao_com_as_inscricoes_abertas(caso_de_cpf_da_maria):
+    """A agenda não é ato da FR-8451: as telas dela não esperam o fim do período."""
+    from processo_seletivo.agendamento.application import leitura
+    from processo_seletivo.resultados.application import prontidao
+
+    cenario = caso_de_cpf_da_maria
+    _decidir(cenario)
+    edital = cenario.inscricao.edital
+    # A porta corre antes de olhar a Etapa: a seleção sintética não tem nenhuma.
+    etapa_id = uuid.uuid4()
+
+    assert leitura.participacao(edital, etapa_id) is not None
+    with pytest.raises(DomainError) as recusa:
+        prontidao.participacao_detalhada(edital=edital, etapa_id=etapa_id)
+    assert recusa.value.code == participacao.PERIODO_ABERTO
+
+
+def test_o_recurso_nao_espera_o_fim_do_periodo(caso_de_cpf_da_maria):
+    """O recurso parte de Resultado publicado e tem prazo correndo; o caso pendente ainda recusa."""
+    cenario = caso_de_cpf_da_maria
+
+    with pytest.raises(DomainError) as recusa:
+        participacao.exigir_inscricao_efetiva(
+            inscricao=cenario.inscricao,
+            instante=timezone.now(),
+            operacao="interpor recurso",
+            exigir_periodo=False,
+        )
+    assert recusa.value.code == participacao.CASO_PENDENTE
+
+    _decidir(cenario)
+
+    participacao.exigir_inscricao_efetiva(
+        inscricao=cenario.inscricao,
+        instante=timezone.now(),
+        operacao="interpor recurso",
+        exigir_periodo=False,
+    )
+    with pytest.raises(DomainError) as recusa:
+        participacao.exigir_inscricao_efetiva(
+            inscricao=cenario.inscricao, instante=timezone.now(), operacao="sortear"
+        )
+    assert recusa.value.code == participacao.PERIODO_ABERTO

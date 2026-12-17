@@ -155,8 +155,9 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, ex
     faixas = faixas_que_governam(edital, etapa_id, conteudo=conteudo)
     casos, proprio = _casos_da_progressao(edital, etapa_id, vigentes, conteudo)
     # A porta em todo Edital (193, FR-9500): a `182` a pulava no Edital sem a regra.
-    # `exigir_periodo=False` só para a tela da distribuição, que espera o fim do período com aviso
-    # próprio, dizendo até quando, e mostra a listagem junto; o ato de distribuir recusa sozinho.
+    # `exigir_periodo=False` para as leituras que não são ato da FR-8451 — a tela da distribuição,
+    # que espera o fim do período com aviso próprio, a agenda e o aviso da Etapa. Os atos recusam
+    # sozinhos, pela própria porta (`exigir_inscricoes_efetivas`, `aferir_e_exigir`).
     from django.utils import timezone
 
     from processo_seletivo.coincidencias.application.divergencias import RESULTADO

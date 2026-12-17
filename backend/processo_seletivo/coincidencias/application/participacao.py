@@ -6,6 +6,7 @@ from datetime import datetime
 from uuid import UUID
 
 from django.db.models import QuerySet
+from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.coincidencias.models import (
     CasoDeCpfCoincidente,
@@ -96,18 +97,58 @@ def _regra_que_afeta_efeitos(conteudo):
     return {"maxInscricoesPorCandidato": conteudo.get("maxInscricoesPorCandidato")}
 
 
+def _fim_legado_da_revisao(conteudo):
+    """O fim do Evento de revisão da regra da `182`, no conteúdo que o trouxer; senão `None`."""
+    regra = conteudo.get("coincidentCpfRule") or {}
+    evento_id = regra.get("reviewEventId")
+    if not evento_id:
+        return None
+    evento = next(
+        (
+            item
+            for item in conteudo.get("schedule") or []
+            if isinstance(item, dict) and item.get("id") == evento_id
+        ),
+        None,
+    )
+    return parse_datetime(evento["endAt"]) if evento and evento.get("endAt") else None
+
+
+def limite_do_pedido_de_revisao(decisao):
+    """Até quando um pedido de revisão reabre esta decisão: `None` é sem limite (193, FR-9531).
+
+    **A decisão tomada sob a regra da `182` guarda o prazo de revisão que o Edital publicou**
+    (revisão do #625). Ali, o pedido registrado depois do fim do Evento de revisão era tardio e não
+    suspendia a decisão — a comissão o registrava sabendo disso. Contá-lo agora reabriria, no
+    deploy, casos que já liberavam o Edital, e as Etapas em curso parariam. A decisão sob a versão
+    sem a regra (toda decisão nova de Edital publicado depois da `193`) não tem limite. O Evento de
+    revisão sem término também não: é o defeito do #620, e não um prazo.
+    """
+    return _fim_legado_da_revisao(elevar(decisao.versao_consolidada.content))
+
+
+def pedido_reabre(recebida_em, decisao, limite) -> bool:
+    """O pedido de revisão recebido em `recebida_em` devolve o caso à pendência?"""
+    return recebida_em > decisao.decidida_em and (limite is None or recebida_em <= limite)
+
+
 def revisao_pendente(caso, decisao) -> bool:
     """Há pedido de revisão registrado depois da decisão vigente? (193, FR-9531, D-001)
 
     Sem prazo de revisão, a data do pedido não o torna tardio: registrado, ele devolve o caso à
     pendência até a decisão sucessora. A manifestação recebida antes da decisão já foi considerada
-    por ela, e não reabre nada.
+    por ela, e não reabre nada. A exceção é a decisão sob a regra da `182`, que guarda o prazo
+    publicado (`limite_do_pedido_de_revisao`).
     """
-    return ManifestacaoDoCaso.objects.filter(
-        caso=caso,
-        natureza=ManifestacaoDoCaso.Natureza.REVISAO,
-        recebida_em__gt=decisao.decidida_em,
-    ).exists()
+    filtro = {
+        "caso": caso,
+        "natureza": ManifestacaoDoCaso.Natureza.REVISAO,
+        "recebida_em__gt": decisao.decidida_em,
+    }
+    limite = limite_do_pedido_de_revisao(decisao)
+    if limite is not None:
+        filtro["recebida_em__lte"] = limite
+    return ManifestacaoDoCaso.objects.filter(**filtro).exists()
 
 
 def _decisao_vigente_e_completa(caso, universo, versao, conteudo, instante):
@@ -153,8 +194,10 @@ def aferir(
         consulta = consulta.filter(profile_id__in=perfil_ids)
     if modalidade_ids is not None:
         consulta = consulta.filter(modality_id__in=modalidade_ids)
-    recorte = list(consulta.order_by("id"))
-    ids_do_recorte = {inscricao.id for inscricao in recorte}
+    # **Só o id e o CPF** (revisão do #625): a porta corre em todo Edital desde a `193`, e o
+    # objeto inteiro de cada inscrição do recorte era custo sem leitor.
+    recorte = list(consulta.order_by("id").values_list("id", "cpf_normalizado"))
+    ids_do_recorte = {identidade for identidade, _ in recorte}
 
     efetivas = set(ids_do_recorte)
     substituidas = set()
@@ -163,7 +206,7 @@ def aferir(
     pendentes = set()
     # **Todo Edital, com ou sem a regra da `182` no conteúdo** (193, FR-9500, FR-9510).
     if recorte:
-        cpfs = {inscricao.cpf_normalizado for inscricao in recorte}
+        cpfs = {cpf for _, cpf in recorte}
         casos = CasoDeCpfCoincidente.objects.filter(edital_id=edital_id, cpf_normalizado__in=cpfs)
         for caso in casos:
             universo = list(
@@ -330,7 +373,14 @@ def aferir_e_exigir(
 
 
 def exigir_inscricao_efetiva(
-    *, inscricao, instante, operacao, ator=None, cadeia=None, corrige_cadeia=False
+    *,
+    inscricao,
+    instante,
+    operacao,
+    ator=None,
+    cadeia=None,
+    corrige_cadeia=False,
+    exigir_periodo=True,
 ):
     afericao, _ = aferir_e_exigir(
         edital=inscricao.edital,
@@ -340,6 +390,7 @@ def exigir_inscricao_efetiva(
         ator=ator,
         cadeia=cadeia,
         corrige_cadeia=corrige_cadeia,
+        exigir_periodo=exigir_periodo,
     )
     if inscricao.pk not in afericao.inscricoes_efetivas:
         if inscricao.pk in afericao.inscricoes_sem_efeito:

@@ -139,18 +139,36 @@ def periodo_do_envio(edital_id, agora=None) -> Periodo:
     de ser lido.
     """
     agora = agora or timezone.now()
-    try:
-        versao = effective_version(edital_id=edital_id, at=agora)
-    except DomainError:
+    conteudo = conteudo_vigente_do_edital(edital_id, agora)
+    if conteudo is None:
         return Periodo(NAO_DESIGNADO)
-    return periodo_de_inscricoes(elevar(versao.content), agora)
+    return periodo_de_inscricoes(conteudo, agora)
+
+
+def conteudo_vigente_do_edital(edital_id, agora=None):
+    """O conteúdo vigente, elevado, ou `None` no Edital sem versão vigente."""
+    try:
+        versao = effective_version(edital_id=edital_id, at=agora or timezone.now())
+    except DomainError:
+        return None
+    return elevar(versao.content)
+
+
+def prazo_do_envio(periodo):
+    """O fim do período como prazo do envio — e nenhum, no período cancelado (revisão do #625).
+
+    O período cancelado está encerrado com o término publicado ainda no futuro (RC-119): mostrá-lo
+    diria ao candidato que o prazo "terminou em" uma data que não chegou, e à fila, um prazo que não
+    corre.
+    """
+    return None if periodo.cancelado else periodo.fim
 
 
 def prazo_da_solicitacao(solicitacao, agora=None):
-    """O fim do período de inscrições, ou `None` sem solicitação ou sem término declarado."""
+    """O fim do período de inscrições, ou `None` sem solicitação, sem término ou cancelado."""
     if solicitacao is None:
         return None
-    return periodo_do_envio(solicitacao.caso.edital_id, agora).fim
+    return prazo_do_envio(periodo_do_envio(solicitacao.caso.edital_id, agora))
 
 
 def contexto_do_titular(*, inscricao_id, identity_subject):
@@ -191,7 +209,7 @@ def contexto_do_titular(*, inscricao_id, identity_subject):
         solicitacao=solicitacao,
         evidencias=evidencias,
         documentos_reaproveitados=tuple(reaproveitados),
-        prazo=periodo.fim if solicitacao is not None else None,
+        prazo=prazo_do_envio(periodo) if solicitacao is not None else None,
         dissolvido=caso_dissolvido(_universo(caso)),
         instrucoes=INSTRUCOES,
         envio_aberto=periodo.aberto,
@@ -327,7 +345,7 @@ def acoes_por_inscricao(inscricoes, *, identity_subject, agora):
         if caso.edital_id not in periodos:
             periodos[caso.edital_id] = periodo_do_envio(caso.edital_id, agora)
         periodo = periodos[caso.edital_id]
-        prazo = periodo.fim if solicitacao is not None else None
+        prazo = prazo_do_envio(periodo) if solicitacao is not None else None
         recebeu = solicitacao is None or bool(list(solicitacao.evidencias.all()))
         # O documento já exigido pelo Edital conta como recebido (FR-8421), como na tela. A
         # consulta só corre para quem ainda não enviou nada: é o único caso em que ela decide.

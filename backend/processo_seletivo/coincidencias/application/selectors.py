@@ -6,7 +6,11 @@ from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
-from processo_seletivo.coincidencias.application.evidencias import periodo_do_envio
+from processo_seletivo.coincidencias.application.evidencias import (
+    conteudo_vigente_do_edital,
+    periodo_do_envio,
+    prazo_do_envio,
+)
 from processo_seletivo.coincidencias.domain.autorizacao import pode_analisar
 from processo_seletivo.coincidencias.domain.estados import (
     ENCERRADOS,
@@ -16,9 +20,15 @@ from processo_seletivo.coincidencias.domain.estados import (
 )
 from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente, DecisaoDeCpfCoincidente
 from processo_seletivo.comissoes.domain.autorizacao import perfis_da_conferencia
+from processo_seletivo.inscricoes.domain.periodo import (
+    NAO_DESIGNADO,
+    Periodo,
+    periodo_de_inscricoes,
+)
 from processo_seletivo.inscricoes.domain.pessoais import mascarar_cpf
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.domain.elevacao import elevar
 from processo_seletivo.shared.api.problems import DomainError
 
 POR_PAGINA = 50
@@ -84,16 +94,33 @@ def estado_do_caso(caso, *, agora=None):
     }
     identidades = {item.identity_subject for item in caso.inscricoes_do_universo}
     decisao = _decisao_vigente(caso)
+    from processo_seletivo.coincidencias.application.participacao import (
+        _regra_que_afeta_efeitos,
+        limite_do_pedido_de_revisao,
+        pedido_reabre,
+    )
+
     # Sem prazo de revisão (193, FR-9531): o pedido registrado depois da decisão reabre o caso,
-    # qualquer que seja a data. É a mesma pergunta de `participacao.revisao_pendente`.
-    revisao_pendente = any(
-        item.natureza == "REVISAO"
-        and decisao is not None
-        and item.recebida_em > decisao.decidida_em
+    # qualquer que seja a data — salvo a decisão sob a regra da `182`, que guarda o prazo
+    # publicado. É a mesma pergunta de `participacao.revisao_pendente`.
+    limite = limite_do_pedido_de_revisao(decisao) if decisao is not None else None
+    revisao_pendente = decisao is not None and any(
+        item.natureza == "REVISAO" and pedido_reabre(item.recebida_em, decisao, limite)
         for item in caso.manifestacoes.all()
     )
     assinatura = getattr(caso, "assinatura_atual", "")
-    cobre = decisao is None or decisao.assinatura_do_universo == assinatura
+    # **A mesma conferência da porta** (`_decisao_vigente_e_completa`; revisão do #625): o
+    # universo e o teto da norma. A Retificação que muda o teto deixa a decisão obsoleta para a
+    # porta, e a fila precisa dizê-lo — senão o caso aparecia "Decidido", fora de "Minhas
+    # atividades", com o Edital recusando por ele.
+    norma_vigente = getattr(caso, "norma_vigente", None)
+    cobre = decisao is None or (
+        decisao.assinatura_do_universo == assinatura
+        and (
+            norma_vigente is None
+            or _regra_que_afeta_efeitos(elevar(decisao.versao_consolidada.content)) == norma_vigente
+        )
+    )
     return derivar_estado(
         SinaisDoCaso(
             tem_solicitacao=bool(solicitacoes),
@@ -119,7 +146,7 @@ def prazo_do_caso(caso, *, estado=None):
         return None
     if not list(caso.solicitacoes.all()):
         return None
-    return periodo_do_caso(caso).fim
+    return prazo_do_envio(periodo_do_caso(caso))
 
 
 def _carregar(casos, *, com_documentos=False):
@@ -145,11 +172,21 @@ def _carregar(casos, *, com_documentos=False):
     if com_documentos:
         consulta_do_universo = consulta_do_universo.prefetch_related("documentos")
     universo = list(consulta_do_universo)
-    periodos = {}
+    from processo_seletivo.coincidencias.application.participacao import _regra_que_afeta_efeitos
+
+    # **Uma leitura do conteúdo vigente por Edital** dá o período do envio e o teto que a decisão
+    # precisa manter (revisão do #625): o custo é o mesmo de quando só o período era lido.
+    agora = timezone.now()
+    por_edital = {}
     for caso in casos:
-        if caso.edital_id not in periodos:
-            periodos[caso.edital_id] = periodo_do_envio(caso.edital_id)
-        caso.periodo_do_envio = periodos[caso.edital_id]
+        if caso.edital_id not in por_edital:
+            conteudo = conteudo_vigente_do_edital(caso.edital_id, agora)
+            por_edital[caso.edital_id] = (
+                (Periodo(NAO_DESIGNADO), None)
+                if conteudo is None
+                else (periodo_de_inscricoes(conteudo, agora), _regra_que_afeta_efeitos(conteudo))
+            )
+        caso.periodo_do_envio, caso.norma_vigente = por_edital[caso.edital_id]
         caso.inscricoes_do_universo = [
             item
             for item in universo

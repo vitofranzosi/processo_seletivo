@@ -67,7 +67,7 @@ vive no snapshot, intacto (T-002). As eliminações de evidência já feitas fic
   dela; `modelos.py` deixa de listar o e-mail da regra entre os contatos; `alteracoes.py` fica com os
   rótulos (versões antigas ainda podem ser comparadas).
 - `finalidade_de_identificacao` dos documentos exigidos fica (FR-9506).
-- Migration `coincidencias/0003_remover_regra_de_cpf_coincidente`.
+- Migration `coincidencias/0003_regra_de_cpf_coincidente_sem_leitor` (T-002, emendada na revisão do #625).
 
 ### 2. Detecção e caso (FR-9510, FR-9511)
 
@@ -146,7 +146,7 @@ backend/processo_seletivo/
 │   ├── management/commands/abrir_casos_de_cpf_coincidente.py      # novo
 │   ├── management/commands/eliminar_evidencias_de_cpf_coincidente.py  # sai
 │   ├── management/commands/preparar_validacao_cpf_coincidente.py
-│   ├── migrations/0003_remover_regra_de_cpf_coincidente.py        # novo
+│   ├── migrations/0003_regra_de_cpf_coincidente_sem_leitor.py   # novo
 │   └── models.py
 ├── editais/{application/draft.py,application/reaproveitamento.py,domain/reaproveitamento.py,domain/validation.py,domain/modelos.py}
 ├── inscricoes/application/submissao.py

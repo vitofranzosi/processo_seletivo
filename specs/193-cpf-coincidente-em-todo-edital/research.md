@@ -18,9 +18,14 @@ continuaria nas versões antigas, que não se reescrevem.
 **Alternativas**: retirar a chave num degrau 27 — mais trabalho, nenhum ganho de comportamento;
 manter a regra no snapshot e ignorá-la — deixaria a composição gravando dado sem efeito.
 
-## T-002 — A tabela `RegraDeCpfCoincidente` sai por migration
+## T-002 — A tabela `RegraDeCpfCoincidente` fica sem leitor
 
-**Decisão**: `coincidencias/0003` remove o modelo (`DeleteModel`). Saem junto o comando
+> **Emendada na revisão de código do #625.** A primeira redação removia o modelo (`DeleteModel`);
+> a revisão apontou o "nada é excluído" do AGENTS.md. A tabela fica, sem leitor, e as duas chaves
+> para `EventoCronograma` passam de `PROTECT` a `SET_NULL` — o que resolve o efeito ruim abaixo sem
+> apagar as linhas.
+
+**Decisão original**: `coincidencias/0003` remove o modelo (`DeleteModel`). Saem junto o comando
 `regra.atualizar_regra`, a seção da composição, o formulário, a validação e a cópia no
 reaproveitamento e na troca do rascunho (`draft.py`).
 

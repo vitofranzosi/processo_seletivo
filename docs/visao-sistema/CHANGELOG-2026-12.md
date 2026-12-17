@@ -433,6 +433,7 @@ A spec 193, implementada na branch `feat/193-cpf-coincidente-em-todo-edital` sob
 - **Os dois prazos do Edital** (`#cpf-coincidente-prazos`, do #620): a seção ganhou um aviso de que a 193 a superou — a regra, os dois Eventos e a validação deles saíram; ela fica como registro do defeito do 101/2026.
 - **A trilha do topo e o histórico das revisões** citam a 193.
 - **O guia** `doc/guia-tratamento-de-cpf-coincidente-2026-12-02.md` foi atualizado para o fluxo simplificado.
+- **Depois da revisão de código do #625:** em `#cpf-coincidente-fluxo`, a decisão tomada sob a regra da 182 guarda o prazo de revisão publicado, e o pedido posterior a ele não a reabre.
 
 ## Como foi conferido
 

@@ -104,7 +104,7 @@ A confirmação cria uma decisão imutável, que **vale imediatamente**: não h�
 
 As identidades alcançadas recebem aviso para consultar a Área do Candidato. Cada pessoa vê apenas o efeito da própria inscrição; dados de outras identidades não são expostos. Quem discordar procura o atendimento informado no Edital — o fluxo não tem canal nem prazo próprios de revisão.
 
-Quando um pedido de revisão é registrado no caso, ele **volta a ficar pendente** e reaparece em **Minhas atividades**, e as etapas que dependem dele voltam a aguardar até a nova decisão. A nova decisão também passa por prévia e confirmação e preserva integralmente a decisão original na trilha.
+Quando um pedido de revisão é registrado no caso, ele **volta a ficar pendente** e reaparece em **Minhas atividades**, e as etapas que dependem dele voltam a aguardar até a nova decisão. A exceção é a decisão tomada num Edital publicado com a regra antiga, antes da feature 193: para ela vale o prazo de revisão que o Edital publicou, e o pedido recebido depois dele não reabre o caso sozinho — a comissão ainda pode revisar a decisão, se entender cabível. A nova decisão também passa por prévia e confirmação e preserva integralmente a decisão original na trilha.
 
 ## O que significa “grupo de pessoa”
 
@@ -239,7 +239,7 @@ Não. O envio fecha junto com o período de inscrições. O caso não se encerra
 
 ### É preciso configurar alguma coisa no Edital?
 
-Não. Desde a feature 193 todo Edital tem o tratamento, e não há Evento de evidência ou de revisão a criar no cronograma. Os Editais publicados antes dela, com a regra antiga, passam a seguir o fluxo simplificado; o texto que eles publicaram continua no PDF, sem efeito sobre prazos.
+Não. Desde a feature 193 todo Edital tem o tratamento, e não há Evento de evidência ou de revisão a criar no cronograma. Os Editais publicados antes dela, com a regra antiga, passam a seguir o fluxo simplificado; o texto que eles publicaram continua no PDF. O único efeito que sobra é o prazo de revisão publicado, para as decisões tomadas sob ele: o pedido recebido depois desse prazo não reabre o caso.
 
 ### É preciso ter comissão antes de publicar o Edital?
 

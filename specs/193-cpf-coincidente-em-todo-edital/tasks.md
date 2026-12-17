@@ -22,8 +22,8 @@ dependência de tarefa aberta.
 
 ## Phase 2: US1 — Edital sem configuração (P1)
 
-- [x] T010 [US1] Remover `coincidencias/application/regra.py`, o modelo `RegraDeCpfCoincidente` e
-  criar `coincidencias/migrations/0003_remover_regra_de_cpf_coincidente.py` (T-002)
+- [x] T010 [US1] Remover `coincidencias/application/regra.py`, deixar o modelo `RegraDeCpfCoincidente`
+  sem leitor e criar `coincidencias/migrations/0003_regra_de_cpf_coincidente_sem_leitor.py` (T-002)
 - [x] T011 [US1] `interface/templates/interface/compor_inscricao.html`, `interface/forms.py`,
   `interface/views.py`: sai a seção, o formulário, o comando e a âncora; fica o rótulo da trilha
   (FR-9501)
@@ -120,3 +120,26 @@ T058) depois do código, para descrever o que foi feito.
   porta inteira; o andamento converte a recusa do período em espera.
 - **Retificáveis:** o contrato passa de 104 para 102 campos retificáveis
   (`tests/interface/test_campos_vem_do_contrato.py`).
+
+### Revisão de código do #625
+
+- **Leitores não esperam o período.** A agenda da Etapa (configurar, simular, montar, conferir, a
+  agenda na distribuição e o cancelamento individual) e o universo do aviso da Etapa leem a
+  participação com `exigir_periodo=False`: não são atos da FR-8451, e caíam na página de erro enquanto
+  as inscrições corriam. O caso pendente continua recusando.
+- **O recurso não espera o período.** `interpor` passa `exigir_periodo=False`: o recurso parte de
+  Resultado publicado e tem prazo correndo; uma Retificação que reabrisse as inscrições o faria
+  vencer. O caso pendente continua recusando.
+- **Período cancelado sem prazo.** `prazo_do_envio` devolve `None` no cancelado: o término publicado
+  ainda está no futuro, e a tela dizia que o prazo "terminou em" uma data que não chegou.
+- **Pedido de revisão sob a regra da `182`.** A decisão tomada sob uma versão com a regra guarda o
+  prazo de revisão publicado: o pedido recebido depois do fim do Evento de revisão não reabre o caso,
+  como já não suspendia na `182`. Sem isso, o deploy reabriria casos que liberavam Editais em curso.
+  O Evento de revisão sem término (o defeito do #620) não é prazo, e a decisão sem a regra não tem
+  limite (FR-9531).
+- **Fila e porta conferem o mesmo.** O estado do caso compara também o teto da norma, como a porta:
+  a Retificação do teto deixa o caso *Em análise*, em vez de *Decidido* fora de "Minhas atividades".
+- **A porta lê só id e CPF** do recorte, e não o objeto inteiro de cada inscrição.
+- **A tabela da regra fica (T-002 emendada).** Pelo "nada é excluído" do AGENTS.md, a migration
+  deixou de apagar as linhas; as duas chaves para `EventoCronograma` passam a `SET_NULL`, e o Evento
+  que um rascunho apontou pode sair do Cronograma.

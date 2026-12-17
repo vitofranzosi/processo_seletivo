@@ -1,13 +1,15 @@
 # Data Model: CPF coincidente em todo Edital, sem configuração
 
-Nenhuma entidade nova. Uma sai, e o estado derivado do caso fica mais curto.
+Nenhuma entidade nova. Uma fica sem leitor, e o estado derivado do caso fica mais curto.
 
-## Sai
+## Fica sem leitor
 
 ### RegraDeCpfCoincidente
 
-Removida por `coincidencias/0003` (T-002). Era a configuração do rascunho; nas versões publicadas a
-regra está no snapshot, que não muda.
+Nada a lê desde a `193` (T-002). As linhas ficam, pelo "nada é excluído" do AGENTS.md; as duas
+chaves para `EventoCronograma` passam a `SET_NULL` (`coincidencias/0003`), para o Evento que um
+rascunho apontou poder sair do Cronograma. Nas versões publicadas a regra está no snapshot, que
+não muda.
 
 ## Muda de significado, sem mudar de esquema
 
