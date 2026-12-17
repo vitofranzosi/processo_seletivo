@@ -230,6 +230,10 @@ Cuidados de implementação:
 
 ## 5. O que foi implementado (Caminho 2)
 
+Formalizado na spec [`195`](../specs/195-correio-real-em-homologacao/spec.md), com os
+requisitos, as decisões, a matriz de rastreabilidade e a ordem segura de atualização da homologação
+([quickstart](../specs/195-correio-real-em-homologacao/quickstart.md)).
+
 | Arquivo | Mudança |
 |---|---|
 | `backend/processo_seletivo/shared/correio_de_homologacao.py` (novo) | o backend: coletor sempre; SMTP real para o destinatário permitido, com o resultado e a exceção do servidor real |

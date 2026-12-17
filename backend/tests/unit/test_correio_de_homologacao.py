@@ -1,5 +1,7 @@
 """O correio da homologação: o coletor recebe tudo, e o destinatário permitido recebe de verdade.
 
+A `195`: FR-9700 a FR-9723, FR-9730, FR-9731; SC-3502 e SC-3503.
+
 **Nenhum caso alcança a rede.** Os dois mecanismos do backend — o real e o coletor — são trocados
 por backends de registro deste arquivo, que guardam a mensagem numa lista e respondem o que o caso
 pede.

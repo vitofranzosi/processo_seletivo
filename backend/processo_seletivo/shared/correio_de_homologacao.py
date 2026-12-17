@@ -1,5 +1,7 @@
 """O correio da homologação: o coletor recebe tudo, e o destinatário permitido recebe de verdade.
 
+A `195` (`specs/195-correio-real-em-homologacao/`): FR-9700 a FR-9723.
+
 **Para que serve.** Garantir, antes da produção, que o e-mail real funciona pelo **mesmo caminho**
 que a produção usa: o backend SMTP do Django, com os `EMAIL_*` do ambiente (servidor institucional,
 porta 587, STARTTLS, conta). Um relay feito pelo coletor provaria só que o coletor alcança o
@@ -108,6 +110,8 @@ class EmailBackend(BaseEmailBackend):
 
     def open(self):
         """Abre o coletor e, havendo lista, o servidor real — com a falha de um ou de outro subindo.
+
+        FR-9720 a FR-9722; a D-004 da `195`.
 
         **O real abre aqui, e não no primeiro envio permitido**, por dois motivos que são o mesmo:
         ser fiel à produção. O despacho dos avisos abre a conexão uma vez, antes de qualquer

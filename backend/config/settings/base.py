@@ -324,7 +324,8 @@ EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "20"))
 # O correio da homologação (`processo_seletivo.shared.correio_de_homologacao`): toda mensagem vai ao
 # coletor, e a de destinatário permitido também ao SMTP real dos `EMAIL_*`, pelo mesmo caminho da
 # produção. A lista aceita endereços inteiros e domínios começados por `@`, separados por vírgula;
-# vazia, nada sai do coletor. **Sem efeito com outro backend**, e recusado em produção.
+# vazia, nada sai do coletor. **Sem efeito com outro backend**, e recusado em produção (195,
+# FR-9730 e FR-9731).
 CORREIO_DE_HOMOLOGACAO = "processo_seletivo.shared.correio_de_homologacao.EmailBackend"
 CORREIO_COLETOR_HOST = os.getenv("CORREIO_COLETOR_HOST", "").strip()
 # Vazia vale o padrão: a variável só importa ao correio de homologação, e uma linha copiada sem

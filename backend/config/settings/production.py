@@ -189,7 +189,8 @@ _exigir(
     "o serviço sobe e o primeiro código de acesso não sai.",
 )
 # O correio da homologação entrega de verdade só a uma lista, e o resto fica no coletor. Em
-# produção isso seria candidato sem código de acesso: lá todo e-mail vai ao SMTP institucional.
+# produção isso seria candidato sem código de acesso: lá todo e-mail vai ao SMTP institucional
+# (195, FR-9733).
 _exigir(
     EMAIL_BACKEND != "processo_seletivo.shared.correio_de_homologacao.EmailBackend",
     "DJANGO_EMAIL_BACKEND",
