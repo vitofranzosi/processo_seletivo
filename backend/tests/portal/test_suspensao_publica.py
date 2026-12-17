@@ -37,6 +37,10 @@ def test_o_documento_e_servido_pelos_bytes_gravados(client, selecao):
 
     assert resposta.status_code == 200
     assert resposta.content == bytes(SuspensaoDasInscricoes.objects.get().documento)
+    # O nome do arquivo vai cru no cabeçalho: sem acento, como os vizinhos.
+    assert resposta["Content-Disposition"] == (
+        'attachment; filename="Suspensao-das-inscricoes-1.pdf"'
+    )
     assert (
         client.get(reverse("portal:suspensao-documento", args=[selecao.id, 2])).status_code == 404
     )
@@ -52,6 +56,8 @@ def test_retomadas_a_pagina_volta_e_nada_diz_prorrogado(client, selecao):
     assert "Faltam" in html
     assert "prorrogad" not in html.lower()
     assert "Retomada das inscrições nº 1" in html
+    retomada = client.get(reverse("portal:retomada-documento", args=[selecao.id, 1]))
+    assert retomada["Content-Disposition"].endswith('filename="Retomada-das-inscricoes-1.pdf"')
 
 
 def test_a_vitrine_mostra_o_cartao_suspenso(client, selecao):

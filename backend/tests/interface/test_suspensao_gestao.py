@@ -152,3 +152,67 @@ def test_o_centro_da_o_retorno_e_guarda_o_historico(do_gestor, selecao):
     assert "Suspensão nº 1" in html
     assert MOTIVO in html
     assert "Motivo da retomada" in html
+
+
+@pytest.mark.parametrize(
+    ("papeis", "com_link"), [(["gestor", "elaborador"], True), (["elaborador"], False)]
+)
+def test_a_orientacao_do_comunicado_aponta_a_suspensao(
+    client, seletor_ligado, selecao, papeis, com_link
+):
+    """US7, FR-9690: link para quem suspende; para os demais, quem suspende."""
+    identificar(client, "pessoa.que.elabora", papeis)
+    centro = _centro(client, selecao)
+    chave = _campo(centro.split("comunicados/novo")[1], "chave")
+    resposta = client.post(
+        reverse("interface:comunicado-novo", args=[selecao.id]), {"chave": chave}
+    )
+    html = client.get(resposta["Location"]).content.decode()
+
+    assert "Um comunicado não interrompe as inscrições." in html
+    link = reverse("interface:suspender-inscricoes", args=[selecao.id])
+    assert (link in html) is com_link
+    if not com_link:
+        assert "Quem as suspende é o Gestor do Edital." in html
+
+
+@pytest.mark.parametrize(
+    ("papeis", "com_link"), [(["gestor", "elaborador"], True), (["gestor"], False)]
+)
+def test_com_o_termino_passado_a_tela_manda_retificar(
+    client, seletor_ligado, api_client, selecao, papeis, com_link
+):
+    """FR-9612: a recusa diz o caminho, e o link para retificar só a quem elabora."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tests.fixtures.publicacao import encerrar_inscricoes
+
+    suspender(selecao)
+    encerrar_inscricoes(api_client, selecao, timezone.now() - timedelta(minutes=1))
+    identificar(client, "gustavo.gestor", papeis)
+
+    html = client.get(reverse("interface:retomar-inscricoes", args=[selecao.id])).content.decode()
+
+    assert "publique antes uma Retificação" in html
+    link = reverse("interface:retificar", args=[selecao.id])
+    assert (link in html) is com_link
+
+
+def test_o_motivo_com_problema_fica_marcado_para_o_leitor_de_tela(do_gestor, selecao):
+    """O campo aponta a lista dos problemas, e o botão de publicar fica desabilitado (FR-9684)."""
+    url = reverse("interface:suspender-inscricoes", args=[selecao.id])
+    pagina = do_gestor.get(url).content.decode()
+    html = do_gestor.post(
+        url,
+        {
+            "acao": "previa",
+            "motivo": "Pedido da candidata de CPF 529.982.247-25 sobre o polo.",
+            "autoridade": str(AUTORIDADE),
+            "chave": _campo(pagina, "chave"),
+        },
+    ).content.decode()
+
+    assert 'aria-describedby="ajuda-motivo problemas" aria-invalid="true"' in html
+    assert re.search(r'value="publicar"[^>]*disabled', html)

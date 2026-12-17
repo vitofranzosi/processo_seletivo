@@ -1110,3 +1110,15 @@ def termino_vigente(edital, agora=None):
     except DomainError:
         return None
     return periodo_de_inscricoes(conteudo, agora, suspensao=None).fim
+
+
+def retificacao_da_retomada(edital, agora=None):
+    """A Retificação que a retomada citaria agora, ou `None` — para a tela dizer antes (FR-9613)."""
+    agora = agora or timezone.now()
+    aberta = _aberta_do_edital(edital)
+    if aberta is None:
+        return None
+    try:
+        return retificacao_citada(edital, aberta, _versao(edital, agora))
+    except DomainError:
+        return None

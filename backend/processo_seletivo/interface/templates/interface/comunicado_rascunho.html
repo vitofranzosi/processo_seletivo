@@ -49,7 +49,7 @@ fato (FR-9415).
 
 {% if permissoes.elabora and not so_descarte %}
 <div class="aviso orientacao-do-comunicado">
-  <p>Um comunicado informa: não muda prazo, data, vaga, requisito, resultado nem situação de candidato. O GPS não tem ato de suspensão: um comunicado não interrompe as inscrições. Não escreva nome nem CPF de candidato; o publicado não se apaga.</p>
+  <p>Um comunicado informa: não muda prazo, data, vaga, requisito, resultado nem situação de candidato. Um comunicado não interrompe as inscrições.{% if suspensao.pode %} Para interrompê-las, use <a href="{% url 'interface:suspender-inscricoes' edital.id %}">Suspender as inscrições</a>.{% elif suspensao.existe %} Quem as suspende é o Gestor do Edital.{% endif %} Não escreva nome nem CPF de candidato; o publicado não se apaga.</p>
   <details>
     <summary>Qual é o caminho de cada alteração</summary>
     <ul>

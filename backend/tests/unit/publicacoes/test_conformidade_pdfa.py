@@ -63,10 +63,11 @@ def test_o_perfil_e_um_icc_rgb_de_monitor():
 # --- Cada exemplar --------------------------------------------------------------------------------
 
 
-def test_sao_os_onze_tipos_da_fr_8150():
-    """Nove da `178`, o cancelamento da `190` (FR-9219) e o comunicado da `192` (FR-9476)."""
-    assert len(EXEMPLARES) == 11
-    assert len(POR_NOME) == 11
+def test_sao_os_treze_tipos_da_fr_8150():
+    """Nove da `178`, o cancelamento da `190` (FR-9219), o comunicado da `192` (FR-9476) e a
+    suspensão e a retomada das inscrições da `194` (FR-9645)."""
+    assert len(EXEMPLARES) == 13
+    assert len(POR_NOME) == 13
 
 
 # O que cada exemplar tem de continuar exercitando. Os exemplares saem dos cenários de outros

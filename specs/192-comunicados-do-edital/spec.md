@@ -374,7 +374,8 @@ seção. A lista abaixo é o índice deles.*
   caminho formal de cada alteração que ele não faz: data, prazo, vaga, requisito ou critério, por
   Retificação; resultado, por nova publicação do resultado com motivo; entrevista ou prova, pela Agenda da
   Etapa; fim do Edital, por encerramento ou cancelamento. A orientação DEVE dizer que o GPS não tem ato
-  de suspensão e que um comunicado não interrompe o recebimento de inscrições. Ela NÃO DEVE oferecer ação
+  de suspensão e que um comunicado não interrompe o recebimento de inscrições. *(Emendada pela FR-9690
+  da `194`: desde ela o GPS tem o ato, e a orientação aponta a suspensão das inscrições.)* Ela NÃO DEVE oferecer ação
   inexistente, e o atalho a um ato existente só é link quando quem lê o alcança.
 - **FR-9416** — O rascunho DEVE ser invisível fora da gestão: nenhuma rota pública o lê, e um
   identificador de rascunho em rota pública DEVE responder 404.
@@ -571,7 +572,7 @@ seção. A lista abaixo é o índice deles.*
   Edital na trilha de navegação.
 - **UX-1201** — **A orientação cabe em quatro linhas à vista, e o resto recolhe.** À vista: o que um
   comunicado não muda; que o GPS não tem ato de suspensão e que um comunicado não interrompe as
-  inscrições (como fato, sem botão); e que nome e CPF de candidato não entram, porque o publicado não se
+  inscrições (como fato, sem botão; emendada pela FR-9690 da `194`, que aponta o ato); e que nome e CPF de candidato não entram, porque o publicado não se
   apaga. Recolhidos em "Qual é o caminho de cada alteração", os caminhos formais, um por linha, cada um
   com link quando quem lê alcança o ato. Uma orientação de dez linhas seria pulada inteira.
 - **UX-1202** — **A diferença entre comunicado e aviso cabe numa frase**, no subtítulo da elaboração:

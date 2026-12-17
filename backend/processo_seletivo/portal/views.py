@@ -5313,10 +5313,12 @@ def _documento_da_suspensao(edital_id, ato, numero):
     achado = suspensao_atos.documento_publico(edital_id, ato, numero)
     if achado is None:
         raise Http404
-    documento, titulo = achado
+    documento, _titulo = achado
     resposta = HttpResponse(documento, content_type="application/pdf")
-    nome = titulo.replace(" nº ", "-").replace(" ", "-")
-    resposta["Content-Disposition"] = f'attachment; filename="{nome}.pdf"'
+    # Sem acento, como os vizinhos ("Prorrogacao-da-validade-N"): o nome com "ã" e "ç" ia cru no
+    # cabeçalho, que não é UTF-8, e cada navegador o decifrava de um jeito.
+    nome = "Suspensao" if ato == "suspensao" else "Retomada"
+    resposta["Content-Disposition"] = f'attachment; filename="{nome}-das-inscricoes-{numero}.pdf"'
     return resposta
 
 

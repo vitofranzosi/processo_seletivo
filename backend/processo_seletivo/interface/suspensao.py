@@ -43,6 +43,12 @@ def _ator_e_edital(request, edital_id):
     return ator, edital
 
 
+def _pode_retificar(edital, ator):
+    from processo_seletivo.interface.acoes import pode_retificar
+
+    return pode_retificar(edital, ator)
+
+
 def _escolha_da_autoridade(edital):
     from processo_seletivo.interface.views import _escolha_da_autoridade as escolha
 
@@ -122,6 +128,10 @@ def _pagina(request, edital_id, ato):
                 "avisados": alcance.avisados(com_enviadas=ato == SUSPENSAO),
                 "avisos_saem": atos.envio_habilitado(),
                 "termino": atos.termino_vigente(edital),
+                # A Retificação que mudou o período durante a suspensão, que o documento citará
+                # (FR-9613); e o caminho para retificar quando o término já passou (FR-9612).
+                "retificacao": None if ato == SUSPENSAO else atos.retificacao_da_retomada(edital),
+                "pode_retificar": _pode_retificar(edital, ator),
                 "motivo": motivo,
                 "motivo_minimo": MOTIVO_MINIMO,
                 "previa": previa,

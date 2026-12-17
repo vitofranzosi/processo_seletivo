@@ -12,6 +12,8 @@ publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm a
 
 {% if impedimento %}
 <p class="aviso" role="status">{{ impedimento }}</p>
+{% comment %} O término passou com as inscrições suspensas (FR-9612): o caminho é a Retificação do período, e só para quem a alcança. {% endcomment %}
+{% if not suspender and pode_retificar %}<p><a href="{% url 'interface:retificar' edital.id %}">Elaborar uma Retificação do período</a></p>{% endif %}
 <p><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Edital</a></p>
 {% else %}
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro.detail }}</p>{% endif %}
@@ -25,7 +27,7 @@ publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm a
     <li>Nenhuma data do Cronograma muda. As inscrições voltam pela retomada.</li>
     {% else %}
     <li>O recebimento volta assim que você publicar{% if termino %}, até o término publicado: {{ termino|date:"d/m/Y" }}, às {{ termino|date:"H:i" }}{% endif %}.</li>
-    <li>Nenhuma data muda pela retomada: o período é o que o Edital publicou.</li>
+    <li>Nenhuma data muda pela retomada: o período é o que o Edital publicou.{% if retificacao %} O término vale pela Retificação publicada em {{ retificacao.publication.published_at|date:"d/m/Y" }}, que o documento cita.{% endif %}</li>
     {% endif %}
   </ul>
 </section>
@@ -46,7 +48,7 @@ publicar numa página só (UX-1402). O que o ato faz e quem será avisado vêm a
   <input type="hidden" name="chave" value="{{ chave }}">
   <p class="campo largo">
     <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span> <span class="limite">de {{ motivo_minimo }} a 1.000 caracteres</span></label>
-    <textarea id="motivo" name="motivo" rows="3" required aria-required="true" aria-describedby="ajuda-motivo">{{ motivo }}</textarea>
+    <textarea id="motivo" name="motivo" rows="3" required aria-required="true" aria-describedby="ajuda-motivo{% if problemas %} problemas{% endif %}"{% if problemas %} aria-invalid="true"{% endif %}>{{ motivo }}</textarea>
     <span class="ajuda" id="ajuda-motivo">O motivo aparece no documento público, que não se apaga. Não escreva nome nem CPF de ninguém.</span>
   </p>
   {% if problemas %}

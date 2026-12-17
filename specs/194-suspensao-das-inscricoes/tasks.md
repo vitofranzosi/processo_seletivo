@@ -325,17 +325,17 @@ superfície da FR-9650 à FR-9659.
 **Goal**: os cenários 3 e 4. **Independent Test**: suspender, deixar passar o término, recusar a retomada,
 retificar, retomar citando a Retificação; e suspender antes da abertura.
 
-- [ ] T057 [US4] Retificação citada em `processo_seletivo/inscricoes/application/suspensao.py`: comparar o
+- [X] T057 [US4] Retificação citada em `processo_seletivo/inscricoes/application/suspensao.py`: comparar o
   Evento designado da versão da suspensão com o da versão vigente e citar a última Retificação que tocou o
   período (T-014); o documento e a tela da retomada a dizem. Referências: FR-9613, FR-9675.
-- [ ] T058 [US4] Término passado durante a suspensão: a frase da `QE-2` em `_periodo.html`, na vitrine, no
+- [X] T058 [US4] Término passado durante a suspensão: a frase da `QE-2` em `_periodo.html`, na vitrine, no
   Cronograma e nas superfícies da gestão; a tela da retomada sem formulário, com a frase e o link para a
   Retificação a quem a alcança (`contracts/telas.md` §3). Tirar o `xfail` da T018. Referências: FR-9612,
   FR-9621, FR-9674.
-- [ ] T059 [US4] Suspensão antes da abertura: a frase "Inscrições suspensas antes da abertura, prevista
+- [X] T059 [US4] Suspensão antes da abertura: a frase "Inscrições suspensas antes da abertura, prevista
   para …" nas mesmas superfícies; a retomada antes e depois do início publicado. Referências: FR-9604,
   FR-9672.
-- [ ] T060 [P] [US4] Testes em `tests/integration/suspensao/test_casos_longos.py`: os cenários 3 e 4 do
+- [X] T060 [P] [US4] Testes em `tests/integration/suspensao/test_casos_longos.py`: os cenários 3 e 4 do
   quickstart; uma Retificação do período publicada durante a suspensão muda a data e não retoma; o
   conjunto se fecha no término com a suspensão aberta (a distribuição passa). Referências: FR-9612,
   FR-9613, FR-9662, FR-9672, FR-9674, FR-9675.
@@ -344,37 +344,39 @@ retificar, retomar citando a Retificação; e suspender antes da abertura.
 
 **Goal**: o cenário 7. **Independent Test**: a elaboração de comunicado com e sem a capacidade.
 
-- [ ] T061 [US7] `processo_seletivo/interface/templates/interface/comunicado_rascunho.html:52`: as duas
+- [X] T061 [US7] `processo_seletivo/interface/templates/interface/comunicado_rascunho.html:52`: as duas
   frases de `contracts/telas.md` §6, com o link só para quem tem `inscricoes:suspender`. Referências:
   FR-9690, FR-9664, T-016.
-- [ ] T062 [US7] Os três testes da `192` revistos na mesma tarefa: `tests/test_vocabulario_do_comunicado.py`
+- [X] T062 [US7] Os três testes da `192` revistos na mesma tarefa: `tests/test_vocabulario_do_comunicado.py`
   (`:94-95`, a frase; `:73-77`, que passa a admitir exatamente o link para a suspensão),
   `tests/interface/test_comunicados_gestao.py:60` e `tests/navegador/test_jornada_do_comunicado.py:87`.
   Referências: FR-9690, T-016.
 
 ## Phase 10: Polish & Cross-Cutting
 
-- [ ] T063 PDF/A, no lote que estiver na `main` no rebase: `Exemplar("suspensao", …)` e
+- [X] T063 PDF/A, no lote que estiver na `main` no rebase: `Exemplar("suspensao", …)` e
   `Exemplar("retomada", …)` em `tests/pdfa/exemplares.py`, `EXERCITA` em
   `tests/unit/publicacoes/test_conformidade_pdfa.py`, as contagens, `tests/pdfa/test_exemplares.py` e o
   comentário do job `pdfa` em `../.github/workflows/backend.yml`. Referências: FR-9645, SC-3406, T-009.
-- [ ] T064 [P] Jornada no navegador em `tests/navegador/test_jornada_da_suspensao.py`: os cenários 1 e 2
+- [X] T064 [P] Jornada no navegador em `tests/navegador/test_jornada_da_suspensao.py`: os cenários 1 e 2
   inteiros, com o celular a 375 px sem rolagem horizontal. Referências: SC-3400, SC-3408.
-- [ ] T065 Documentação: em `../CLAUDE.md`, o `M` medido (T-018) na frase das contagens, o lote PDF/A
+- [X] T065 Documentação: em `../CLAUDE.md`, o `M` medido (T-018) na frase das contagens, o lote PDF/A
   medido e a chave `SUSPENSAO_DAS_INSCRICOES` desligada em produção, com o porquê (`QE-4`); em
   `../README.md`, a linha da `194`. A nota das Novidades **não** entra aqui, e
   `../doc/liberacao-dos-comunicados-2026-12-16.md` **não** é tocado. Referências: FR-9691, T-021.
-- [ ] T066 Matriz `../specs/194-suspensao-das-inscricoes/rastreabilidade.md`, com cada FR, SC e UX e o
+- [X] T066 Matriz `../specs/194-suspensao-das-inscricoes/rastreabilidade.md`, com cada FR, SC e UX e o
   teste correspondente. Rodar `tests/test_citacoes_de_requisito.py`.
-- [ ] T067 Auditoria de UI/UX no navegador, em `../specs/194-suspensao-das-inscricoes/auditoria-de-ui.md`,
+- [X] T067 Auditoria de UI/UX no navegador, em `../specs/194-suspensao-das-inscricoes/auditoria-de-ui.md`,
   no molde da da `192`: o quickstart a 1280 × 900 e a 375 × 812, com o Gestor, a Elaboradora e a
   candidata; achados com gravidade e correção; o que não foi verificado. Conferir em especial a prévia
   desabilitada depois de mudar o motivo, a marca "Suspensa" sem a cor de "Encerrada", e o console sem
   violação de CSP. Corrigir antes do PR o que for de gravidade alta. Referências: SC-3405, SC-3408,
   UX-1400 a UX-1405.
-- [ ] T068 Verificação final: `make lint check` (os dois passos do lint) e `make test-pg DB_NAME=ps_194`,
+- [X] T068 Verificação final: `make lint check` (os dois passos do lint) e `make test-pg DB_NAME=ps_194`,
   sozinho no cluster. Percorrer o quickstart pela interface, com cronômetro nos cenários 1 e 2
   (SC-3405).
+  *Feito em 17/12: `make lint check` limpo e `make test-pg DB_NAME=ps_194` com 24027 passando e 25
+  pulados, sozinho no cluster (860 s). O cronômetro da SC-3405 fica para a validação humana.*
 
 ## Dependencies & Execution Order
 
