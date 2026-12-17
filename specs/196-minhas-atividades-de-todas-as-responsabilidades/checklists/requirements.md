@@ -31,9 +31,9 @@
 
 ## Notes
 
-- **Sem marcadores `[NEEDS CLARIFICATION]`, mas com cinco perguntas abertas** (`Q-MA-1` a `Q-MA-5`),
-  escritas como requisito com a alternativa recomendada e a menção "pende da `Q-MA-n`". São decisões
-  de produto que o plano de evolução deixou ao usuário; o `/speckit-clarify` as leva a ele.
+- **Sem marcadores `[NEEDS CLARIFICATION]`.** As cinco perguntas que mudavam a spec (`Q-MA-1` a
+  `Q-MA-5`) foram respondidas pelo usuário no `/speckit-clarify` de 17/12, todas na alternativa
+  recomendada; as `Q-MA-6` a `Q-MA-8` são de outros incrementos e ficam registradas, abertas.
 - **Detalhe de implementação, conscientemente**: a seção *Orçamento de consultas por papel* e as
   FR-9844 a FR-9848 falam de consultas e de pré-filtro, e a FR-9846 nomeia as constantes de teto da
   `160`. É exigência do pedido (o orçamento por papel declarado) e da Constituição (custo verificado

@@ -4,12 +4,12 @@
 
 **Created**: 2026-12-17
 
-**Status**: Especificada em 17/12/2026; nada implementado, sem plano. É a **MA-1** do plano de
-evolução da auditoria de experiência operacional, o primeiro incremento da onda "Minhas atividades".
-As decisões que a auditoria deixou ao usuário estão em *Clarifications*, como perguntas `Q-MA-`;
-os requisitos que dependem delas estão escritos com a alternativa recomendada e dizem de qual
-pergunta pendem. Antes do plano, falta também a validação do wireframe W1 revisto com pessoas
-(SC-3609).
+**Status**: Especificada e clarificada em 17/12/2026; nada implementado, sem plano. É a **MA-1** do
+plano de evolução da auditoria de experiência operacional, o primeiro incremento da onda "Minhas
+atividades". As cinco decisões que mudavam esta spec (`Q-MA-1` a `Q-MA-5`) foram tomadas pelo usuário
+no mesmo dia, todas na alternativa recomendada (ver *Clarifications*); as três restantes (`Q-MA-6` a
+`Q-MA-8`) são de outros incrementos e ficam registradas. Antes do plano, falta a validação do
+wireframe W1 revisto com pessoas (SC-3609).
 
 **Input**: a auditoria de experiência operacional de 17/12/2026
 (`doc/auditoria-experiencia-operacional-2026-12-17.md`, seções 4 e 11) e o seu plano de evolução
@@ -79,8 +79,8 @@ alguém**, uma vez, com a base, o lugar e a saída.
 **Cobre:**
 - as bases de vínculo — presidência, alocação à Etapa, alocação à conferência, designação para a
   formalização — e os papéis da unidade — Gestor, Elaborador, Homologador, Publicador, Julgador de
-  recursos, quem administra acessos, quem publica comunicado e, se a `Q-MA-5` o decidir, o
-  Exportador de matrículas;
+  recursos, quem administra acessos e quem publica comunicado; o Exportador de matrículas fica fora
+  nesta entrega (`Q-MA-5`);
 - três grupos, na linguagem que o usuário propôs: **Requerem sua ação**, **Impedidas** e **Em
   espera**;
 - a distinção, em texto, entre o que está **disponível ao papel** ("como Publicador") e o que está
@@ -88,8 +88,9 @@ alguém**, uma vez, com a base, o lugar e a saída.
 - uma linha por ato sobre um objeto, com as bases juntas, quando a pessoa acumula papéis;
 - as derivações novas que a matriz pede: publicar o resultado e as inscrições, retificar como saída
   de impedimento, instruir o recurso, a formalização, os pré-requisitos da comissão, os atos de
-  antes da publicação e, conforme a `Q-MA-4`, o fim de ciclo;
-- a absorção da faixa da Lista de Processos (`104`), na forma que a `Q-MA-2` decidir;
+  antes da publicação e o encerramento do Processo cujos Editais são todos finais (`Q-MA-4`);
+- a absorção da faixa da Lista de Processos (`104`), que vira uma linha que aponta a página
+  (`Q-MA-2`);
 - o orçamento de consultas por papel, preso em teste;
 - a matriz como artefato conferido: natureza nova da derivação sem linha na matriz reprova a suíte.
 
@@ -129,9 +130,9 @@ Registradas no plano de evolução, depois da leitura do relatório da auditoria
 
 ### Perguntas ao usuário (abertas em 17/12/2026)
 
-As cinco primeiras mudam esta spec; os requisitos estão escritos com a alternativa **recomendada** e
-citam a pergunta. As três últimas são da seção 6 do plano e não mudam esta spec: ficam registradas
-aqui para não se perderem.
+As cinco primeiras mudavam esta spec, e foram respondidas na sessão seguinte; ficam aqui com as
+alternativas que foram postas, para que se saiba o que se descartou. As três últimas são da seção 6 do
+plano e não mudam esta spec: ficam registradas, abertas, para não se perderem.
 
 - **Q-MA-1 — O Gestor recebe a condução sempre, ou só onde não há presidência ativa?** (seção 6, item
   3 do plano.) Hoje o Centro trata o Gestor como quem conduz em todo Edital da unidade ("2 ações são
@@ -140,18 +141,18 @@ aqui para não se perderem.
   Centro passa a dizer o mesmo — a regra de "sua" é uma só nas duas telas; é a regra que o CPF
   coincidente já segue (linha 17) e não transforma a lista do Gestor no inventário da unidade
   (22 atos em 12 Editais, medido pela `160`); **(b)** sempre, em todo Processo da unidade, com a base
-  "por gestão"; **(c)** nunca, como hoje, e o Centro deixa de marcar SUA para o Gestor. Pendem dela:
+  "por gestão"; **(c)** nunca, como hoje, e o Centro deixa de marcar SUA para o Gestor. **Respondida: (a).** Requisitos:
   FR-9806, FR-9807, SC-3601 (terceiro caso).
 - **Q-MA-2 — A faixa da Lista de Processos, depois desta spec.** (Seção 6, item 2.) Alternativas:
   **(a, recomendada)** a faixa some, e no lugar fica **uma linha** que aponta Minhas atividades, sem
   número (a decisão 008 da `160` continua); **(b)** a faixa continua com os itens de hoje, como resumo
-  que aponta a página; **(c)** a faixa continua igual. Pendem dela: FR-9842, FR-9843, SC-3608.
+  que aponta a página; **(c)** a faixa continua igual. **Respondida: (a).** Requisitos: FR-9842, FR-9843, SC-3608.
 - **Q-MA-3 — "Continuar a elaboração" e a Retificação em curso: todo Elaborador da unidade, ou só
   quem as iniciou?** (Linhas 1, 10 e 11 da matriz.) Alternativas: **(a, recomendada)** todo
   Elaborador da unidade, porque a tela aceita qualquer um (a base é a que a tela aceita, como a
   FR-6916 da `161`) e a equipe inicial é de duas ou três pessoas; a linha diz quem iniciou; **(b)** só
   quem iniciou, e os demais Elaboradores não a veem; **(c)** quem iniciou em "Requerem sua ação", e os
-  demais não. Pende dela: FR-9822.
+  demais não. **Respondida: (a).** Requisito: FR-9822.
 - **Q-MA-4 — Encerrar o Edital e o Processo entram como atividade?** (Linhas 85 e 86.) O plano põe
   "encerrar sem pendência" entre as ações opcionais, e a matriz propõe AÇÃO "quando todas as listas
   concluíram" e "quando todos os Editais são finais". Alternativas: **(a, recomendada)** entra só o
@@ -159,14 +160,13 @@ aqui para não se perderem.
   resta outra coisa a fazer e o Processo fica aberto para sempre se ninguém o encerrar; o do Edital
   fica fora, porque a validade do processo seletivo (`187`) mantém a convocação possível depois de
   todas as listas concluídas, e "pode encerrar" seria um convite errado; **(b)** entram os dois, nas
-  condições da matriz; **(c)** nenhum, e a `160` continua ("o encerramento nunca é linha"). Pende
-  dela: FR-9827.
+  condições da matriz; **(c)** nenhum, e a `160` continua ("o encerramento nunca é linha"). **Respondida: (a).** Requisito: FR-9827.
 - **Q-MA-5 — A exportação para a matrícula entra?** (Linha 81.) O GPS observa a exportação (ela
   registra a geração do arquivo), mas a matriz pergunta se a unidade a trata como rotina, e a
   formalização da `117` é hoje o caminho ao setor. Alternativas: **(a, recomendada)** fica fora
   nesta entrega, dita na nota de cobertura, até a unidade declarar que exporta para a matrícula
   como rotina; **(b)** entra como AÇÃO do Exportador de matrículas quando há população convocada que
-  nenhuma geração alcançou. Pende dela: FR-9828.
+  nenhuma geração alcançou. **Respondida: (a).** Requisito: FR-9828.
 - **Q-MA-6 — Os nomes dos atos** (seção 6, item 1; é a **U2**): o nome simples do Centro, o termo do
   GPS, ou os dois na mesma linha? Esta spec não depende da resposta: a página diz o que a derivação
   diz, e a U2 muda na fonte. Recomendação do plano: implementar a U2 antes ou junto, porque as duas
@@ -176,6 +176,21 @@ aqui para não se perderem.
   `018`), e não interface. Esta spec só põe "Instruir o recurso" na lista de quem instrui (FR-9819).
 - **Q-MA-8 — A U1 vai com ou sem spec** (seção 6, item 5)? Não é desta spec; a U1 corre em sessão
   própria, em paralelo, e não toca os mesmos arquivos de especificação.
+
+### Session 2026-12-17 (perguntas `Q-MA-1` a `Q-MA-5`, respondidas pelo usuário)
+
+- Q: O Gestor recebe em Minhas atividades os atos de condução de quais Processos (`Q-MA-1`)? → A: **Só
+  dos Processos sem presidência ativa, e o Centro passa a dizer o mesmo** (alternativa (a)). FR-9806,
+  FR-9807.
+- Q: O que acontece com a faixa "Ações disponíveis para você" da Lista de Processos (`Q-MA-2`)? → A:
+  **Vira uma linha que aponta Minhas atividades, sem número** (alternativa (a)). FR-9842, FR-9843.
+- Q: "Continuar a elaboração" e a Retificação em curso ou devolvida aparecem para quem (`Q-MA-3`)? →
+  A: **Para todo Elaborador da unidade, com quem iniciou dito na linha** (alternativa (a)). FR-9822.
+- Q: Encerrar o Edital e o Processo entram como atividade (`Q-MA-4`)? → A: **Só o Processo cujos
+  Editais são todos finais**; o do Edital fica fora (alternativa (a)). FR-9827.
+- Q: A exportação para a matrícula entra (`Q-MA-5`)? → A: **Fica fora por ora**, dita na nota de
+  cobertura, até a unidade declarar que exporta para a matrícula como rotina (alternativa (a)).
+  FR-9828.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -318,7 +333,7 @@ da homologação, a Publicadora que não homologou vê "Conferir e publicar o Ed
 1. **Given** um Edital em revisão, **When** o Homologador abre a página, **Then** lê "Homologar o
    Edital", com "desde" e a origem da data.
 2. **Given** uma Retificação devolvida (linha 11), **When** um Elaborador abre a página, **Then** lê
-   "Corrigir a Retificação devolvida", com o motivo (pela `Q-MA-3`, todo Elaborador da unidade).
+   "Corrigir a Retificação devolvida", com o motivo (todo Elaborador da unidade, pela `Q-MA-3`).
 3. **Given** um Processo sem comissão (linha 8), **When** o Gestor abre a página, **Then** lê
    "Constituir a comissão e designar a presidência".
 4. **Given** uma Etapa sem membro alocado e com inscrição a avaliar (linha 9), **When** quem conduz
@@ -328,7 +343,7 @@ da homologação, a Publicadora que não homologou vê "Conferir e publicar o Ed
 
 ### User Story 6 — O Gestor vê a condução onde ninguém preside (Priority: P2)
 
-*Pende da `Q-MA-1`; escrita com a alternativa recomendada.* O Gestor abre a página e lê os atos de
+*Decidida na `Q-MA-1`.* O Gestor abre a página e lê os atos de
 condução dos Processos **sem presidência ativa** da unidade, com a base "por gestão, sem presidência
 ativa". Nos Processos com presidência, não lê condução nenhuma, e o Centro diz o mesmo.
 
@@ -351,7 +366,7 @@ vínculo vê a condução só do segundo, e o Centro do primeiro não lhe marca 
 
 ### User Story 7 — Uma lista só (Priority: P3)
 
-*Pende da `Q-MA-2`; escrita com a alternativa recomendada.* Na Lista de Processos, a faixa "Ações
+*Decidida na `Q-MA-2`.* Na Lista de Processos, a faixa "Ações
 disponíveis para você" dá lugar a uma linha: "O que depende de você está em Minhas atividades", com o
 link e sem número. Ninguém precisa conferir duas listas.
 
@@ -381,8 +396,8 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
   não conta. A página lê esses predicados de onde as telas os leem.
 - **Papel noutra unidade.** Só os Processos das unidades em que a pessoa tem o papel; a presidência e
   as alocações, como hoje.
-- **Processo encerrado ou cancelado.** Não é lido, salvo o encerramento do Processo pela `Q-MA-4`, que
-  só existe com o Processo aberto.
+- **Processo encerrado ou cancelado.** Não é lido. O encerramento do Processo (`Q-MA-4`) só é linha
+  com o Processo ainda aberto.
 - **Edital cancelado.** Não é lido.
 - **Edital não publicado num Processo presidido.** A presidência não ganha linha por presidir: os
   atos do documento são de quem elabora, homologa e publica (FR-9822).
@@ -395,9 +410,8 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
 - **Ninguém da unidade tem o papel** que um ato pede (nenhum Publicador): o ato não é de ninguém nesta
   página; quem conduz o vê como pendente com outro papel na MA-2, e o "sem ninguém" é da `161`.
 - **Pessoa sem papel, vínculo, alocação nem designação.** A orientação de hoje (a FR-028 da `002`).
-- **O mesmo ato por papel e por designação nominal** (a exportação pelo setor designado e, se a
-  `Q-MA-5` a incluir, pelo Exportador): são atos diferentes, sobre objetos diferentes, e não se
-  juntam.
+- **A exportação pelo setor designado e a exportação para a matrícula** são atos diferentes; só a
+  primeira é linha (`Q-MA-5`).
 
 ## Requirements *(mandatory)*
 
@@ -408,9 +422,9 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
 - **FR-9800**: Minhas atividades MUST reunir as pendências da pessoa por **todas** as bases que dão
   um ato no GPS: as de vínculo — presidência de comissão, alocação à Etapa com inscrição atribuída,
   alocação à conferência, designação vigente para a formalização — e as de papel na unidade —
-  Gestor, Elaborador, Homologador, Publicador, Julgador de recursos, quem administra acessos, quem
-  publica comunicado e, se a `Q-MA-5` decidir, o Exportador de matrículas. Revê a decisão 004 da
-  `160` (D-001).
+  Gestor, Elaborador, Homologador, Publicador, Julgador de recursos, quem administra acessos e quem
+  publica comunicado. O Exportador de matrículas fica fora nesta entrega (FR-9828). Revê a decisão
+  004 da `160` (D-001).
 - **FR-9801**: Uma base MUST contar só se a tela do ato a aceitaria agora: papel vigente na unidade
   do Processo, vínculo de comissão ativo, alocação ativa, designação sem revogação, pessoa não
   suspensa. A página MUST ler esses predicados de onde as telas os leem, e MUST NOT copiá-los (como a
@@ -427,11 +441,11 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
   ato, que verifica pela porta de sempre.
 - **FR-9805**: Uma base de papel MUST alcançar todo Processo da unidade em que o papel vale; uma base
   de vínculo, só o Processo, a Etapa, o Perfil ou o Edital que o vínculo alcança.
-- **FR-9806** *(pende da `Q-MA-1`; escrita com a alternativa (a))*: A permissão de gerir comissões
+- **FR-9806** *(decidida na `Q-MA-1`)*: A permissão de gerir comissões
   MUST dar ao Gestor os atos de condução **só nos Processos sem presidência ativa**, com a base "por
   gestão". Nos Processos com presidência ativa, ela MUST NOT pôr condução na lista do Gestor que não
   preside.
-- **FR-9807** *(pende da `Q-MA-1`)*: A regra de "sua" MUST ser a mesma no Centro de Controle e na
+- **FR-9807** *(decidida na `Q-MA-1`)*: A regra de "sua" MUST ser a mesma no Centro de Controle e na
   página: o Centro MUST marcar SUA ao Gestor exatamente o que a página lhe mostra. A divergência
   observada no C14 ("2 ações são suas" e a lista vazia) MUST NOT se repetir em cenário nenhum.
 
@@ -496,7 +510,7 @@ requisito só a fixa.
   presidência ativa; **alocar membros à Etapa** (linha 9), ação de quem conduz quando a Etapa tem
   inscrição a avaliar e nenhum membro alocado; **incluir na agenda publicada quem passou a participar**
   (linha 37), ação de quem conduz.
-- **FR-9822** *(pende da `Q-MA-3`; escrita com a alternativa (a))*: Os **atos do documento** — continuar
+- **FR-9822** *(decidida na `Q-MA-3`)*: Os **atos do documento** — continuar
   a elaboração (linhas 1, 2, 7), homologar o Edital (linha 3), conferir e publicar o Edital (linha 4),
   concluir e submeter a Retificação (linha 10), corrigir a Retificação devolvida (linha 11), com o
   motivo da devolução, analisar a Retificação (linha 12) e publicá-la (linha 13) — MUST ser ação de
@@ -513,10 +527,10 @@ requisito só a fixa.
 - **FR-9826**: A **avaliação** (linha 23) MUST contar uma vez em "Requerem sua ação", com o número da
   Mesa (a decisão 010 da `160`); o cartão da Etapa MUST continuar na seção das Etapas de avaliação
   como lugar da Etapa, e MUST NOT entrar nas contagens de pendência.
-- **FR-9827** *(pende da `Q-MA-4`; escrita com a alternativa (a))*: **Encerrar o Processo** (linha 86)
+- **FR-9827** *(decidida na `Q-MA-4`)*: **Encerrar o Processo** (linha 86)
   MUST ser ação do Gestor quando todos os Editais do Processo são finais. **Encerrar o Edital** (linha
   85) MUST NOT ser linha: continua ação por intenção, e o Centro continua dizendo o que falta.
-- **FR-9828** *(pende da `Q-MA-5`; escrita com a alternativa (a))*: A **exportação para a matrícula**
+- **FR-9828** *(decidida na `Q-MA-5`)*: A **exportação para a matrícula**
   (linha 81) MUST NOT ser linha nesta entrega, e a nota de cobertura MUST dizê-lo.
 - **FR-9829**: Os atos de condução que a `160` já mostra (linhas 25–32, 34, 35, 40, 43, 46, 48, 49,
   51, 53–57, 70–75, 79, 80) MUST continuar como estão, para toda base de condução (presidência e,
@@ -572,10 +586,10 @@ requisito só a fixa.
 
 #### G. A Lista de Processos
 
-- **FR-9842** *(pende da `Q-MA-2`; escrita com a alternativa (a))*: A faixa "Ações disponíveis para
+- **FR-9842** *(decidida na `Q-MA-2`)*: A faixa "Ações disponíveis para
   você" da Lista MUST dar lugar a uma linha que aponta Minhas atividades, com o link e **sem
   número** (a decisão 008 da `160` continua). A frase "Nenhum ato… aguarda você" MUST NOT existir.
-- **FR-9843** *(pende da `Q-MA-2`)*: A Lista MUST NOT rodar a derivação do andamento, e o custo dela
+- **FR-9843** *(decidida na `Q-MA-2`)*: A Lista MUST NOT rodar a derivação do andamento, e o custo dela
   MUST NOT crescer (a FR-2806 da `104`).
 
 #### H. O custo
@@ -613,7 +627,7 @@ spec fixa de onde vem cada termo e o que não pode crescer.
 | Membro, avaliação | o de hoje (a FR-6877 da `160`) | nenhum |
 | Alocação à conferência | o de hoje | o da conferência, nos Editais alocados |
 | Presidência | o de hoje | teto da `160` por Edital presidido |
-| Gestor (`Q-MA-1`) | a leitura das presidências ativas da unidade, em lote | teto da `160` por Edital conduzido sem presidência; a comissão a constituir sai do termo constante |
+| Gestor, sem presidência ativa (`Q-MA-1`) | a leitura das presidências ativas da unidade, em lote | teto da `160` por Edital conduzido sem presidência; a comissão a constituir sai do termo constante |
 | Elaborador, Homologador, Publicador do Edital e da Retificação | a leitura por estado da `104`, em lote | nenhum |
 | Elaborador, a Retificação como saída | pré-filtro a definir no plano (FR-9848) | o teto da fase, por Edital candidato |
 | Publicador, resultados | pré-filtro em lote: ato vigente sem publicação | teto da fase, por Edital candidato |
@@ -651,8 +665,8 @@ Nenhuma entidade nova, nenhuma tabela, nenhuma migration. A página lê:
 - **Vínculo de comissão** (`MembroComissao`), **alocação à Etapa**, **alocação à conferência** (`115`) e
   **designação para a formalização** (`117`): as bases atribuídas.
 - **Providência** (`127`): a célula do andamento, que ganha as naturezas novas (instruir o recurso,
-  publicar as inscrições, retificar como saída, pré-requisitos, formalização onde faltar, fim de
-  ciclo pela `Q-MA-4`) e quem resolve o impedimento onde faltar.
+  publicar as inscrições, retificar como saída, pré-requisitos, formalização onde faltar, encerrar o
+  Processo) e quem resolve o impedimento onde faltar.
 - **Item da leitura por estado** (`104`): os atos do documento antes da publicação e da Retificação.
 - **Matriz de cobertura**: artefato versionado desta pasta, conferido pela suíte (FR-9810).
 
@@ -669,7 +683,8 @@ que faltam — dependência da **CEN-1** — estão por linha na [rastreabilidad
   linhas AÇÃO têm cenário; as que hoje não têm estão listadas como dependência da CEN-1.
 - **SC-3601**: **Os três casos da auditoria** (critério 2): a Publicadora do SIM04, com a ordem
   emitida, vê "Publicar o resultado"; a presidência do SIM17 vê "Designar quem recebe os documentos";
-  o Gestor de um Processo sem presidência ativa vê a condução (pela `Q-MA-1`).
+  o Gestor de um Processo sem presidência ativa vê a condução, e o de um Processo com presidência
+  ativa não a vê, nem no Centro (`Q-MA-1`).
 - **SC-3602**: **Sem duplicidade** (critério 3): uma pessoa com papel de unidade e presidência no mesmo
   Edital vê cada ato uma vez, com as duas bases; vale para os pares presidência + Publicador,
   presidência + Julgador, presidência + conferência, presidência + acessos e presidência + avaliação.
@@ -686,7 +701,7 @@ que faltam — dependência da **CEN-1** — estão por linha na [rastreabilidad
   identidade (presidência, avaliação, conferência, Gestor, Elaborador, Homologador, Publicador,
   Julgador, acessos, formalização), 100% das linhas da derivação são células SUA do Centro, e 100% das
   células SUA têm linha, salvo as de FR-9835.
-- **SC-3608**: **Uma lista só** (pela `Q-MA-2`): a Lista não tem itens de trabalho nem contagem, tem o
+- **SC-3608**: **Uma lista só** (`Q-MA-2`): a Lista não tem itens de trabalho nem contagem, tem o
   link para a página, e o teste de custo da Lista passa sem mudar o orçamento.
 - **SC-3609**: **Validação com pessoas**, humana, **antes do plano**: o W1 revisto (UX-1505) é
   percorrido com duas ou três pessoas da equipe pelo protocolo de
@@ -740,7 +755,8 @@ mesmo endereço, com o mesmo nome.
 Uma linha existe porque o estado do certame tem algo que só aquela base resolve; quando o ato é
 praticado, a linha some na leitura seguinte, sem ação na página. Por isso ficam fora as ações
 opcionais, que nenhum estado exige (a OP-2), e o encerramento do Edital, que a validade do processo
-seletivo mantém em aberto (pela `Q-MA-4`). Nenhuma tarefa é gravada: uma tarefa gravada seria uma
+seletivo mantém em aberto (`Q-MA-4`); entra o do Processo cujos Editais são todos finais, porque ali
+o estado não admite outra coisa. Nenhuma tarefa é gravada: uma tarefa gravada seria uma
 segunda fonte de verdade, que divergiria do estado na primeira Retificação.
 
 ### D-003 — A linha é a célula, também para as naturezas novas
