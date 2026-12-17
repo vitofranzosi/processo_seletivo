@@ -1,5 +1,11 @@
 # Quickstart de validação: CPF coincidente
 
+> **Atualizado pela `193` (FR-9572, 16/12/2026).** Todo Edital tem o tratamento, sem configuração:
+> não há regra a declarar, Eventos de evidência e de revisão a criar nem caixa institucional. O
+> envio do documento vai até o fim do período de inscrições, a decisão vale na confirmação e as
+> etapas só avançam com o período encerrado e sem caso pendente. O roteiro próprio da simplificação
+> está em [`specs/193-cpf-coincidente-em-todo-edital/quickstart.md`](../193-cpf-coincidente-em-todo-edital/quickstart.md).
+
 Este roteiro valida localmente a jornada sem publicar em produção. Use somente dados sintéticos.
 
 ## Preparação
@@ -17,9 +23,9 @@ protegidas. O primeiro número igual a zero indica que faltou a segunda passagem
 Portal: <http://localhost:8000/selecoes/>. Gestão: <http://localhost:8000/gestao/>. E-mails:
 <http://localhost:8025>.
 
-O Edital de ensaio deve estar em elaboração, ter a regra de CPF coincidente, janela de evidência e
-revisão, canal institucional, retenção e ao menos dois Perfis. Publique-o pelo fluxo normal. Não
-manipule o banco para demonstrar a feature.
+O Edital de ensaio deve estar em elaboração, com o período de inscrições aberto e ao menos dois
+Perfis; desde a `193` não há nada a configurar para o CPF coincidente. Publique-o pelo fluxo normal.
+Não manipule o banco para demonstrar a feature.
 
 ## Cenário 1 — fluxo sem coincidência
 
@@ -43,8 +49,9 @@ Resultado: um caso, duas integrantes, solicitações idempotentes e envio nunca 
 
 Antes de constituir a comissão, entre como Gestor e confirme que o caso aparece em **Minhas
 atividades** e que o link abre a fila. A publicação do Edital não deve ter exigido comissão ou
-presidência. No Mailpit, confira também o aviso operacional dirigido à caixa institucional: ele deve
-citar somente o Edital e “Minhas atividades”, sem CPF, nome, e-mail de candidato ou protocolo.
+presidência. No Mailpit, confira também o aviso operacional dirigido ao Gestor (ou à presidência,
+quando houver): ele deve citar somente o Edital e “Minhas atividades”, sem CPF, nome, e-mail de
+candidato ou protocolo. Desde a `193` não há cópia a caixa institucional.
 
 ## Cenário 3 — decisão da comissão
 
@@ -92,7 +99,8 @@ mesmo conjunto. A relação de recebidas continua contendo todos os envios.
 
 ## Cenário 7 — revisão e história
 
-Registre manifestação tempestiva pelo canal institucional, abra revisão e confirme decisão
+Registre o pedido de revisão recebido pelo atendimento informado no Edital — desde a `193` não há
+prazo de revisão, e o pedido devolve o caso à pendência —, abra revisão e confirme decisão
 sucessora. Verifique que o recorte volta a ficar bloqueado, que atos anteriores continuam
 consultáveis e que o próximo ato exige sucessão/correção quando a assinatura mudou.
 

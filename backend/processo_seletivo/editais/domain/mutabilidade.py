@@ -202,8 +202,16 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     (RAIZ, "coincidentCpfRule/reviewEventId"): nao_retificavel(
         "Mudar a janela depois da publicação alteraria o prazo de revisão já concedido."
     ),
-    (RAIZ, "coincidentCpfRule/institutionalEmail"): retificavel(),
-    (RAIZ, "coincidentCpfRule/instructions"): retificavel(),
+    # **Os dois textos não se corrigem mais** (193, FR-9504). A regra deixou de governar caso,
+    # prazo e aviso; corrigi-la por Retificação publicaria um texto sem efeito nenhum.
+    (RAIZ, "coincidentCpfRule/institutionalEmail"): nao_retificavel(
+        "Desde a 193 o tratamento de CPF coincidente não usa canal próprio; o e-mail publicado "
+        "não governa nada, e corrigi-lo não teria efeito."
+    ),
+    (RAIZ, "coincidentCpfRule/instructions"): nao_retificavel(
+        "Desde a 193 a orientação ao candidato é uma só, do sistema; o texto publicado não "
+        "governa nada, e corrigi-lo não teria efeito."
+    ),
     (RAIZ, "coincidentCpfRule/retentionDays"): nao_retificavel(
         "O prazo publicado governa a guarda de evidência sensível e não pode mudar retroativamente."
     ),

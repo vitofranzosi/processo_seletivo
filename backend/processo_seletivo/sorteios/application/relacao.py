@@ -311,6 +311,9 @@ def _projetar(edital, versao, perfil_id, marco_id, lista_id, *, at):
         perfil_ids=[perfil_id],
         cadeia=RELACAO_E_SORTEIO,
         corrige_cadeia=True,
+        # O período de inscrições, esta leitura já o espera com recusa própria, que diz até quando
+        # (193, `exigir_periodo`); a porta não a antecipa com uma frase mais pobre.
+        exigir_periodo=False,
     )
     inscricoes = list(efetivas)
     return projecao.numerar(

@@ -34,8 +34,9 @@ def test_o_degrau_26_preserva_a_ausencia_da_regra_e_da_finalidade():
     [
         ("coincidentCpfRule/evidenceEventId", Natureza.NAO_RETIFICAVEL),
         ("coincidentCpfRule/reviewEventId", Natureza.NAO_RETIFICAVEL),
-        ("coincidentCpfRule/institutionalEmail", Natureza.RETIFICAVEL),
-        ("coincidentCpfRule/instructions", Natureza.RETIFICAVEL),
+        # 193 (FR-9504): os dois textos deixaram de governar algo e não se corrigem mais.
+        ("coincidentCpfRule/institutionalEmail", Natureza.NAO_RETIFICAVEL),
+        ("coincidentCpfRule/instructions", Natureza.NAO_RETIFICAVEL),
         ("coincidentCpfRule/retentionDays", Natureza.NAO_RETIFICAVEL),
         ("coincidentCpfRule/effectiveRegistrationRule", Natureza.NAO_RETIFICAVEL),
     ],

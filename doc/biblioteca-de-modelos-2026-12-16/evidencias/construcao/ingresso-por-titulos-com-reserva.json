@@ -1,0 +1,1005 @@
+{
+ "modelo": "ingresso-por-titulos-com-reserva",
+ "nome": "Ingresso em curso por análise de títulos, com reserva de vagas",
+ "categoria": "ESTUDANTES",
+ "arquivo_importado": {
+  "nome": "ingresso-por-titulos-com-reserva.json",
+  "sha256": "992656c04e217bdaf3023359f552014b0008e1b0d97ca4c45a10f8e232af9a11",
+  "bytes": 78119
+ },
+ "edital_base": {
+  "numero": "M04",
+  "ano": 2027,
+  "titulo": "Base do modelo «Ingresso em curso por análise de títulos, com reserva de vagas»",
+  "situacao": "PUBLICADO"
+ },
+ "importacao": {
+  "resumo": {
+   "perfis": 5,
+   "vagas": 200,
+   "modalidades": 15,
+   "linhas_do_quadro": 0,
+   "eventos": 13,
+   "etapas": 4,
+   "criterios": 5,
+   "documentos": 12,
+   "secoes": 13,
+   "teto": null
+  },
+  "decisoes_respondidas": 29,
+  "decisoes": [
+   {
+    "tipo": "reserva",
+    "ref": "polo-alegre",
+    "rotulo": "Polo Alegre",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 3,
+     "trecho": "POLO ALEGRE ... Total de vagas para o Polo 40",
+     "item": "Quadro 2"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "polo-castelo",
+    "rotulo": "Polo Castelo",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 4,
+     "trecho": "POLO CASTELO ... Total de vagas para o Polo 40",
+     "item": "Quadro 2"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "polo-ecoporanga",
+    "rotulo": "Polo Ecoporanga",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 4,
+     "trecho": "POLO ECOPORANGA ... Total de vagas para o Polo 40",
+     "item": "Quadro 2"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "polo-nova-venecia",
+    "rotulo": "Polo Nova Venécia",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 4,
+     "trecho": "POLO NOVA VENÉCIA ... Total de vagas para o Polo 40",
+     "item": "Quadro 2"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "polo-santa-leopoldina",
+    "rotulo": "Polo Santa Leopoldina",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 5,
+     "trecho": "POLO SANTA LEOPOLDINA ... Total de vagas para o Polo 40",
+     "item": "Quadro 2"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-01",
+    "rotulo": "Publicação do Edital",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "1 Publicação do Edital 01/12/2025",
+     "item": "Anexo I, linha 1"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Inscrição com envio de documentos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "2 Inscrição com envio de documentos 01/12/2025 a 11/01/2026 (hora final 23h59: item 5.2, p. 6)",
+     "item": "Anexo I, linha 2"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-03",
+    "rotulo": "Publicação da relação de inscritos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "3 Publicação da relação de inscritos 12/01/2026",
+     "item": "Anexo I, linha 3"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-04",
+    "rotulo": "Resultado Preliminar da Prova de Títulos, da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "4 Resultado Preliminar da Prova de Títulos, da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD) 19/01/2026",
+     "item": "Anexo I, linha 4"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "5 Período de envio de recursos da análise de títulos ... 19/01/2026 a 21/01/2026",
+     "item": "Anexo I, linha 5"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "5 Período de envio de recursos da análise de títulos ... 19/01/2026 a 21/01/2026",
+     "item": "Anexo I, linha 5"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-06",
+    "rotulo": "Resultado dos Recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "6 Resultado dos Recursos da análise de títulos ... 23/01/2026",
+     "item": "Anexo I, linha 6"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-07",
+    "rotulo": "Convocação para entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "7 Convocação para entrevistas de verificação da autodeclaração dos candidatos PPI 23/01/2026",
+     "item": "Anexo I, linha 7"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-08",
+    "rotulo": "Período de entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "8 Período de entrevistas de verificação da autodeclaração dos candidatos PPI 26/01/2026 a 03/02/2026",
+     "item": "Anexo I, linha 8"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-08",
+    "rotulo": "Período de entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "8 Período de entrevistas de verificação da autodeclaração dos candidatos PPI 26/01/2026 a 03/02/2026",
+     "item": "Anexo I, linha 8"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-09",
+    "rotulo": "Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "9 Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPI 04/02/2026",
+     "item": "Anexo I, linha 9"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-10",
+    "rotulo": "Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "10 Período de recursos contra o resultado das entrevistas ... 04/02/2026 a 06/02/2026",
+     "item": "Anexo I, linha 10"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-10",
+    "rotulo": "Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 18,
+     "trecho": "10 Período de recursos contra o resultado das entrevistas ... 04/02/2026 a 06/02/2026",
+     "item": "Anexo I, linha 10"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11",
+    "rotulo": "Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "11 Resultado dos recursos contra o resultado das entrevistas ... 18/02/2026",
+     "item": "Anexo I, linha 11"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-12",
+    "rotulo": "Resultado Final e matrículas homologadas",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "12 Resultado Final e matrículas homologadas 18/02/2026",
+     "item": "Anexo I, linha 12"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-13",
+    "rotulo": "Início do curso",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 18,
+     "trecho": "13 Início do curso 24/02/2026",
+     "item": "Anexo I, linha 13"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-titulos",
+    "rotulo": "Prova de Títulos (Histórico Profissional e Acadêmico)",
+    "campo": "eliminatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 9,
+     "trecho": "O modelo de avaliação considerará a pontuação de 0 a 100 pontos, conforme o quadro 3",
+     "item": "6.2"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-titulos",
+    "rotulo": "Prova de Títulos (Histórico Profissional e Acadêmico)",
+    "campo": "classificatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 9,
+     "trecho": "O modelo de avaliação considerará a pontuação de 0 a 100 pontos, conforme o quadro 3",
+     "item": "6.2"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-documental",
+    "rotulo": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+    "campo": "eliminatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 8,
+     "trecho": "As inscrições com dados incompletos e/ou com arquivo anexado incorretamente ... serão indeferidas, sem possibilidade de recursos.",
+     "item": "5.9 e Anexo I, linha 4"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-documental",
+    "rotulo": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+    "campo": "classificatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 8,
+     "trecho": "As inscrições com dados incompletos e/ou com arquivo anexado incorretamente ... serão indeferidas, sem possibilidade de recursos.",
+     "item": "5.9 e Anexo I, linha 4"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-heteroidentificacao",
+    "rotulo": "Verificação da veracidade da autodeclaração dos candidatos PPI",
+    "campo": "eliminatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 10,
+     "trecho": "O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa obrigatória no processo de seleção de candidatos às vagas de ações afirmativas direcionadas para o público preto, pardo ou indígena (PPI).",
+     "item": "7.1"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-heteroidentificacao",
+    "rotulo": "Verificação da veracidade da autodeclaração dos candidatos PPI",
+    "campo": "classificatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 10,
+     "trecho": "O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa obrigatória no processo de seleção de candidatos às vagas de ações afirmativas direcionadas para o público preto, pardo ou indígena (PPI).",
+     "item": "7.1"
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-pcd",
+    "rotulo": "Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência",
+    "campo": "eliminatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 13,
+     "trecho": "O procedimento complementar de verificação da autodeclaração para candidatos às vagas reservadas para pessoas com deficiência será realizado por equipe multiprofissional e interdisciplinar",
+     "item": "8.2"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-pcd",
+    "rotulo": "Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência",
+    "campo": "classificatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 13,
+     "trecho": "O procedimento complementar de verificação da autodeclaração para candidatos às vagas reservadas para pessoas com deficiência será realizado por equipe multiprofissional e interdisciplinar",
+     "item": "8.2"
+    }
+   }
+  ],
+  "nao_importados": [
+   {
+    "tipo": "documento",
+    "ref": "doc-militar",
+    "rotulo": "Certificado de Alistamento Militar, de Reservista, Dispensa ou Isenção, ou documento de militar da ativa",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Certificado de Alistamento Militar, de Reservista, Dispensa ou Isenção, ou documento de militar da ativa» é exigido só «No caso de candidatos do sexo masculino: maiores de 17 anos nos primeiros seis meses do ano em que completam 18 anos (Certificado de Alistamento Militar); maiores de 18 anos (Certificado de Reservista, Dispensa ou Isenção); no caso de candidato militar, documento que comprove ser militar da ativa.», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 6,
+     "trecho": "f) Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos",
+     "item": "5.4 f"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-comunidade",
+    "rotulo": "Declaração da comunidade sobre pertencimento étnico (ANEXO IV)",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração da comunidade sobre pertencimento étnico (ANEXO IV)» é exigido só «Apenas para candidato autodeclarado indígena.», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 7,
+     "trecho": "II) Declaração de sua respectiva comunidade ... (ANEXO IV); (Apenas para candidato autodeclarado indígena);",
+     "item": "5.4 i, II"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-funai",
+    "rotulo": "Declaração da Funai de residência em comunidade indígena, ou comprovante de residência em comunidade indígena",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração da Funai de residência em comunidade indígena, ou comprovante de residência em comunidade indígena» é exigido só «Apenas para candidato autodeclarado indígena.», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 7,
+     "trecho": "III) Declaração da Fundação Nacional do Índio (Funai) que o estudante indígena reside em comunidade indígena ou comprovante de residência em comunidade indígena. (Apenas para candidato autodeclarado indígena).",
+     "item": "5.4 i, III"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-declaracao-residencia",
+    "rotulo": "ANEXO VII - Declaração de residência assinada pelo proprietário do imóvel ou titular do comprovante",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«ANEXO VII - Declaração de residência assinada pelo proprietário do imóvel ou titular do comprovante» é exigido só «Caso o comprovante de residência não esteja no nome do candidato; enviada juntamente com o comprovante de residência.», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 7,
+     "trecho": "Caso o comprovante não esteja no nome do candidato, deverá ser enviado o ANEXO VII - Declaração de residência",
+     "item": "5.4 k"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-secti",
+    "rotulo": "Declaração expedida pela SECTI, ou documento oficial, comprovando atuação como professor dos Centros Técnicos ou do Programa Qualificar ES",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração expedida pela SECTI, ou documento oficial, comprovando atuação como professor dos Centros Técnicos ou do Programa Qualificar ES» é exigido só «Para candidatos às vagas reservadas para Professores de Educação Profissional dos Centros Técnicos e do Programa Qualificar ES da Secretaria da Ciência, Tecnologia, Inovação e Educação Profissional (SECTI).», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 7,
+     "trecho": "I) Declaração expedida pela Secretaria da Ciência, Tecnologia, Inovação e Educação Profissional (SECTI) comprovando que o candidato atua como professor",
+     "item": "5.4 l"
+    }
+   }
+  ],
+  "derivados": [
+   {
+    "tipo": "perfil",
+    "ref": "polo-alegre",
+    "campo": "codigo",
+    "valor": "P01",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "perfil",
+    "ref": "polo-castelo",
+    "campo": "codigo",
+    "valor": "P02",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "perfil",
+    "ref": "polo-ecoporanga",
+    "campo": "codigo",
+    "valor": "P03",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "perfil",
+    "ref": "polo-nova-venecia",
+    "campo": "codigo",
+    "valor": "P04",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "perfil",
+    "ref": "polo-santa-leopoldina",
+    "campo": "codigo",
+    "valor": "P05",
+    "motivo": "o edital não dá código ao Perfil; derivado da posição"
+   },
+   {
+    "tipo": "secao",
+    "ref": "",
+    "campo": "texto",
+    "valor": "97",
+    "motivo": "numeração digitada retirada do começo dos parágrafos; o GPS numera as seções"
+   }
+  ],
+  "avisos": [
+   {
+    "codigo": "identificacao_divergente",
+    "texto": "O título no arquivo é «Ingresso em curso por análise de títulos, com reserva de vagas»; o deste Edital é «Base do modelo «Ingresso em curso por análise de títulos, com reserva de vagas»». O título deste Edital não muda."
+   },
+   {
+    "codigo": "extensoes_ignoradas",
+    "texto": "O arquivo traz informações próprias do produtor, que o GPS ignora: biblioteca_de_modelos."
+   }
+  ],
+  "validade": null
+ },
+ "advertencias_na_publicacao": [
+  {
+   "gravidade": "WARNING",
+   "codigo": "stage_without_schedule_event",
+   "mensagem": "A Etapa «Prova de Títulos (Histórico Profissional e Acadêmico)» não está vinculada a nenhum Evento do Cronograma.",
+   "caminho": "/stages/id=d23abfcf-97cf-4bc0-ae3b-235795578e3d/scheduleEventId"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "stage_without_schedule_event",
+   "mensagem": "A Etapa «Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência» não está vinculada a nenhum Evento do Cronograma.",
+   "caminho": "/stages/id=0facb903-1be3-4c6c-892a-5db5b054a278/scheduleEventId"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Publicação da relação de inscritos' começa em 10/01/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=0544d74a-20c7-42bd-b9d8-165e4647398a/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Resultado Preliminar da Prova de Títulos, da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)' começa em 17/01/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=b5890876-6404-4043-b894-f6a95efc9bda/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)' começa em 17/01/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=9eb6521e-804a-4b59-8345-61e61aeb891e/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Resultado dos Recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)' começa em 21/01/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=b2fbc684-bf75-456d-b1bc-4dbd81cd91f4/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Convocação para entrevistas de verificação da autodeclaração dos candidatos PPI' começa em 21/01/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=9bff372f-a350-452e-8558-5555955f36a9/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Período de entrevistas de verificação da autodeclaração dos candidatos PPI' começa em 24/01/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=1e9879ff-5f69-497f-8405-81a5c11188c7/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPI' começa em 02/02/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=9c78a125-842a-4478-98af-f258e5e55d29/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI' começa em 02/02/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=3891b77f-9be8-4186-9052-13352779ce5c/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI' começa em 16/02/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=fa81ceec-8575-4fce-938d-ea4fa3b59b84/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Resultado Final e matrículas homologadas' começa em 16/02/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=df8763e4-9b7a-44c4-8e85-1c9e8e2e1a9a/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "schedule_event_year_mismatch",
+   "mensagem": "O Evento 'Início do curso' começa em 22/02/2028 às 00:00, que é de 2028, e o Edital é de 2027. Confira se a data é a desta oferta.",
+   "caminho": "/schedule/id=ad75c2c7-2f3a-4e9d-8268-117f6705ef12/startAt"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Informações gerais» cita o ANEXO X, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=811f762e-3178-5ef8-b0de-719f99d0dade/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Requisitos gerais» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=698a9e83-e5e4-5e9b-8c44-3c83adda6ad6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO VIII, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO VII, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Verificação da autodeclaração» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=4d0bd04e-6d67-5952-92ac-56056e3760e6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como recorrer?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=95efdb88-4dbd-518e-8094-4b5d945c2bc2/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "convocation_sequence_absent",
+   "mensagem": "O Perfil 'P01' oferta cadastro de reserva e reparte vagas entre modalidades, e não declara a sequência de convocação: as vagas que surgirem depois da publicação só serão destinadas às listas pela sequência que a comissão transcrever na ocupação.",
+   "caminho": "/profiles/id=0d205178-e181-4663-b892-f04cbae698f5/convocationSequence"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "vacancy_row_percentage_divergence",
+   "mensagem": "A linha da modalidade 'PcD' declara 3 vaga(s), e o percentual publicado na Regra Normativa (5%) sobre 40 vagas daria 2. A quantidade declarada é a que vale.",
+   "caminho": "/profiles/id=0d205178-e181-4663-b892-f04cbae698f5/vacancyTable/id=ca17daad-6377-4771-a337-dcaf34e8168d"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "convocation_sequence_absent",
+   "mensagem": "O Perfil 'P02' oferta cadastro de reserva e reparte vagas entre modalidades, e não declara a sequência de convocação: as vagas que surgirem depois da publicação só serão destinadas às listas pela sequência que a comissão transcrever na ocupação.",
+   "caminho": "/profiles/id=099d72ab-9a1e-4937-8b35-8c2df382fc9c/convocationSequence"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "vacancy_row_percentage_divergence",
+   "mensagem": "A linha da modalidade 'PcD' declara 3 vaga(s), e o percentual publicado na Regra Normativa (5%) sobre 40 vagas daria 2. A quantidade declarada é a que vale.",
+   "caminho": "/profiles/id=099d72ab-9a1e-4937-8b35-8c2df382fc9c/vacancyTable/id=0e1a31c6-bcac-4408-8576-3c32434d3e61"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "convocation_sequence_absent",
+   "mensagem": "O Perfil 'P03' oferta cadastro de reserva e reparte vagas entre modalidades, e não declara a sequência de convocação: as vagas que surgirem depois da publicação só serão destinadas às listas pela sequência que a comissão transcrever na ocupação.",
+   "caminho": "/profiles/id=2ab09183-f3a5-4a4f-9199-d249b3c4a184/convocationSequence"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "vacancy_row_percentage_divergence",
+   "mensagem": "A linha da modalidade 'PcD' declara 3 vaga(s), e o percentual publicado na Regra Normativa (5%) sobre 40 vagas daria 2. A quantidade declarada é a que vale.",
+   "caminho": "/profiles/id=2ab09183-f3a5-4a4f-9199-d249b3c4a184/vacancyTable/id=78ec2498-604f-4493-9ef7-5e8a05437df4"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "convocation_sequence_absent",
+   "mensagem": "O Perfil 'P04' oferta cadastro de reserva e reparte vagas entre modalidades, e não declara a sequência de convocação: as vagas que surgirem depois da publicação só serão destinadas às listas pela sequência que a comissão transcrever na ocupação.",
+   "caminho": "/profiles/id=8b0746cc-94eb-49c7-82e8-8c08768b86dd/convocationSequence"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "vacancy_row_percentage_divergence",
+   "mensagem": "A linha da modalidade 'PcD' declara 3 vaga(s), e o percentual publicado na Regra Normativa (5%) sobre 40 vagas daria 2. A quantidade declarada é a que vale.",
+   "caminho": "/profiles/id=8b0746cc-94eb-49c7-82e8-8c08768b86dd/vacancyTable/id=617e1aa4-13c2-4e35-95af-792e3defcc7c"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "convocation_sequence_absent",
+   "mensagem": "O Perfil 'P05' oferta cadastro de reserva e reparte vagas entre modalidades, e não declara a sequência de convocação: as vagas que surgirem depois da publicação só serão destinadas às listas pela sequência que a comissão transcrever na ocupação.",
+   "caminho": "/profiles/id=2832ac13-7362-46ac-83d2-f0b976bd1b98/convocationSequence"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "vacancy_row_percentage_divergence",
+   "mensagem": "A linha da modalidade 'PcD' declara 3 vaga(s), e o percentual publicado na Regra Normativa (5%) sobre 40 vagas daria 2. A quantidade declarada é a que vale.",
+   "caminho": "/profiles/id=2832ac13-7362-46ac-83d2-f0b976bd1b98/vacancyTable/id=3d10823c-678e-4a29-a9db-63c1d1a263dc"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No preâmbulo, no parágrafo 1, há a remissão «item 4.1», e este documento não tem item 4.1. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.1 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=2aa6c9a0-0c4c-5f3a-845d-563a498d0d3d/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Informações gerais» (1), no parágrafo 11, há a remissão «subitem 4.2», e este documento não tem item 4.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=811f762e-3178-5ef8-b0de-719f99d0dade/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Informações gerais» (1), no parágrafo 11, há a remissão «item 4.4», e este documento não tem item 4.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=811f762e-3178-5ef8-b0de-719f99d0dade/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_suspected",
+   "mensagem": "Remissão a conferir — suspeita. No texto da seção «Como se inscrever?» (5), no parágrafo 3, há a remissão «quadro 2». As tabelas deste documento se chamam «Tabela N», e nenhuma se chama «Quadro». Se o quadro está num Anexo, cite o Anexo (por exemplo, «quadro 2 do Anexo III»); se é uma tabela deste documento, use o nome com que ela sai.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (5), no parágrafo 3, há a remissão «item 4.4», e este documento não tem item 4.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (5), no parágrafo 5, há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como se inscrever?» (5), no parágrafo 15, há a remissão «item 5.14», e este documento não tem item 5.14. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.14 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=3dd9a536-fcb7-5ead-8084-b2579383f41c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como será a seleção?» (7), no parágrafo 1, há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=21863500-d652-5c05-978b-ab5b8363e2ed/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_suspected",
+   "mensagem": "Remissão a conferir — suspeita. No texto da seção «Como será a seleção?» (7), no parágrafo 2, há a remissão «quadro 3». As tabelas deste documento se chamam «Tabela N», e nenhuma se chama «Quadro». Se o quadro está num Anexo, cite o Anexo (por exemplo, «quadro 3 do Anexo III»); se é uma tabela deste documento, use o nome com que ela sai.",
+   "caminho": "/sections/id=21863500-d652-5c05-978b-ab5b8363e2ed/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (7.6), no parágrafo 25, há a remissão «item 7.9.9», e este documento não tem item 7.9.9. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.9.9 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=4d0bd04e-6d67-5952-92ac-56056e3760e6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (7.6), no parágrafo 25, há a remissão «item 7.9.8», e este documento não tem item 7.9.8. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.9.8 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=4d0bd04e-6d67-5952-92ac-56056e3760e6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (7.6), no parágrafo 26, há a remissão «item 7.9.10», e este documento não tem item 7.9.10. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.9.10 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=4d0bd04e-6d67-5952-92ac-56056e3760e6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (7.6), no parágrafo 39, há a remissão «itens 5.2 e 6», e este documento não tem item 5.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=4d0bd04e-6d67-5952-92ac-56056e3760e6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (7.6), no parágrafo 43, há a remissão «item 5.4», e este documento não tem item 5.4. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.4 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=4d0bd04e-6d67-5952-92ac-56056e3760e6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Acesso ao curso» (10.1), no parágrafo 4, há a remissão «item 11.1», e este documento não tem item 11.1. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 11.1 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=d2e8c0db-fcf3-5dbd-8eca-2fda7f930302/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Diploma de Graduação (ou declaração de conclusão com histórico final, ou declaração da data de colação de grau com histórico final)», há a remissão «item 5.14», e este documento não tem item 5.14. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 5.14 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=06512ddd-6a4e-409d-86c3-d3a0e850e2a0/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «ANEXO VI - Ficha de Avaliação, com a documentação comprobatória dos títulos», há a remissão «item 6.3», e este documento não tem item 6.3. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 6.3 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=f935175d-137d-4f3e-afe8-3a1f9712549c/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. Nas instruções do documento exigido «Comprovante de residência no estado do Espírito Santo em nome do candidato», há a remissão «item 6.5», e este documento não tem item 6.5. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 6.5 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/documentRequirements/id=9d24f83a-de8a-47b3-894f-cf0a00a7edc6/instructions"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "appeal_schedule_review",
+   "mensagem": "Prazos de recurso a conferir. Os marcos publicam recurso: “Classificação pela Prova de Títulos” (P01, P02, P03, P04, P05) — 2 (dois) dias corridos, contados da divulgação desse resultado. O Cronograma tem 4 Eventos de recurso: Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD) — de 17/01/2028, às 00h, a 19/01/2028, às 23h59; Resultado dos Recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD) — em 21/01/2028, às 00h; Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI — de 02/02/2028, às 00h, a 04/02/2028, às 23h59; Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI — em 16/02/2028, às 00h. O sistema não relaciona o Cronograma aos marcos: confira se há período de recurso para o resultado de cada marco e se os demais períodos são contra outros atos, ditos assim no texto do Edital.",
+   "caminho": "schedule"
+  }
+ ],
+ "versao_base": {
+  "id": "ed6ff124-850d-43f1-a186-87b8c32c41be",
+  "sha256": "2b9f5269a42f862ec6919a60088f99175ffe063b7ac74377a7b9f944fff1c704"
+ },
+ "caracteristicas": [
+  "Classificação por pontuação",
+  "Ações afirmativas",
+  "Barema",
+  "4 Etapas",
+  "Cadastro de reserva",
+  "Recurso previsto"
+ ],
+ "resumo_do_que_vem": {
+  "perfis": 5,
+  "eventos": 13,
+  "etapas": 4,
+  "documentos": 12,
+  "anexos": 0,
+  "secoes": 13
+ },
+ "sintese_das_etapas": {
+  "etapas": [
+   {
+    "nome": "Prova de Títulos (Histórico Profissional e Acadêmico)",
+    "forma": "com nota",
+    "criterios": 5
+   },
+   {
+    "nome": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+    "forma": "apto ou inapto",
+    "criterios": 0
+   },
+   {
+    "nome": "Verificação da veracidade da autodeclaração dos candidatos PPI",
+    "forma": "apto ou inapto",
+    "criterios": 0
+   },
+   {
+    "nome": "Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência",
+    "forma": "apto ou inapto",
+    "criterios": 0
+   }
+  ],
+  "classificacao": "por pontuação"
+ },
+ "itens_a_revisar": [
+  {
+   "categoria": "vagas",
+   "rotulo": "Polo Alegre"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Polo Alegre"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Preto, Pardo e Indígena — Polo Alegre"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Polo Castelo"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Polo Castelo"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Preto, Pardo e Indígena — Polo Castelo"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Polo Ecoporanga"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Polo Ecoporanga"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Preto, Pardo e Indígena — Polo Ecoporanga"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Polo Nova Venécia"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Polo Nova Venécia"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Preto, Pardo e Indígena — Polo Nova Venécia"
+  },
+  {
+   "categoria": "vagas",
+   "rotulo": "Polo Santa Leopoldina"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Polo Santa Leopoldina"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Preto, Pardo e Indígena — Polo Santa Leopoldina"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do Edital"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Inscrição com envio de documentos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da relação de inscritos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado Preliminar da Prova de Títulos, da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado dos Recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Convocação para entrevistas de verificação da autodeclaração dos candidatos PPI"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de entrevistas de verificação da autodeclaração dos candidatos PPI"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPI"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado Final e matrículas homologadas"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Início do curso"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Apresentação"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Informações gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Público-alvo"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Requisitos gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como se inscrever?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Atendimento à pessoa com deficiência"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a seleção?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Verificação da autodeclaração"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como recorrer?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a matrícula?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Acesso ao curso"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Certificado"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições finais"
+  }
+ ]
+}

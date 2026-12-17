@@ -51,10 +51,14 @@ def consultas(processo):
 # que só lê o resto da validade quando há regra — o cenário não a declara. Ler a versão inteira de
 # novo custaria duas.
 #
-# 154 e 151 desde a `194` (FR-9661): a suspensão das inscrições aberta, lida nas pendências e no
+# 154 e 151 desde a `193` (FR-9500): a porta de CPF coincidente corre em todo Edital, e não só no
+# que declarava a regra da `182`. Uma consulta por recorte apurado — o recorte já pergunta se há
+# caso, e os casos só são lidos quando há —, e o cenário apura dois.
+#
+# 156 e 153 desde a `194` (FR-9661): a suspensão das inscrições aberta, lida nas pendências e no
 # relatório de cada Edital — duas consultas por Edital, que não crescem com as inscrições.
-ORCAMENTO_DE_UM = 154
-POR_EDITAL = 151
+ORCAMENTO_DE_UM = 156
+POR_EDITAL = 153
 
 
 @pytest.mark.parametrize("escala", [1, 10])

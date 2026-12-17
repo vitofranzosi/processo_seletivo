@@ -1,0 +1,737 @@
+{
+ "modelo": "cadastro-de-reserva-por-titulos-com-reserva-de-vagas",
+ "nome": "Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação",
+ "categoria": "TUTORES",
+ "arquivo_importado": {
+  "nome": "cadastro-de-reserva-por-titulos-com-reserva-de-vagas.json",
+  "sha256": "8e96f6630d086bc70adfc28a261f02dcf37e06f91553eab6358148ffe318763a",
+  "bytes": 77711
+ },
+ "edital_base": {
+  "numero": "M06",
+  "ano": 2027,
+  "titulo": "Base do modelo «Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação»",
+  "situacao": "PUBLICADO"
+ },
+ "importacao": {
+  "resumo": {
+   "perfis": 2,
+   "vagas": 0,
+   "modalidades": 8,
+   "linhas_do_quadro": 0,
+   "eventos": 13,
+   "etapas": 3,
+   "criterios": 5,
+   "documentos": 10,
+   "secoes": 13,
+   "teto": 1
+  },
+  "decisoes_respondidas": 23,
+  "decisoes": [
+   {
+    "tipo": "reserva",
+    "ref": "ads-edu",
+    "rotulo": "Mediador Pedagógico – TADS – Educação",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 17,
+     "item": "Anexo III",
+     "trecho": "Educação ... Graduação em Letras OU Língua Portuguesa OU em Pedagogia; E Pós-graduação Lato sensu OU Mestrado OU Doutorado em qualquer área do conhecimento. ADS - EDU"
+    }
+   },
+   {
+    "tipo": "reserva",
+    "ref": "ads-cco",
+    "rotulo": "Mediador Pedagógico – TADS – Ciência da Computação",
+    "campo": "reserva",
+    "valor": "ilimitado",
+    "origem": {
+     "pagina": 17,
+     "item": "Anexo III",
+     "trecho": "Ciência da Computação ... Bacharelado OU Tecnologia em: Informática OU Ciência da Computação OU Sistemas de Informação OU Análise e Desenvolvimento de Sistemas OU Sistemas para Internet; E Pós-graduação ... ADS - CCO"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-01",
+    "rotulo": "Publicação do Edital",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "1 Publicação do Edital 24/09/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Inscrição com envio de documentos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "2 Inscrição com envio de documentos 24/09/2026 a 12/10/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-02",
+    "rotulo": "Inscrição com envio de documentos",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "2 Inscrição com envio de documentos 24/09/2026 a 12/10/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-03",
+    "rotulo": "Publicação da relação dos candidatos que entregaram os documentos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "3 Publicação da relação dos candidatos que entregaram os documentos 20/10/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-04",
+    "rotulo": "Resultado preliminar da Prova de Títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "4 Resultado preliminar da Prova de Títulos 26/11/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Período de envio de recursos da Prova de Títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "5 Período de envio de recursos da Prova de Títulos 27/11/2026 a 29/11/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-05",
+    "rotulo": "Período de envio de recursos da Prova de Títulos",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "5 Período de envio de recursos da Prova de Títulos 27/11/2026 a 29/11/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-06",
+    "rotulo": "Resultado dos Recursos da Prova de Títulos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "6 Resultado dos Recursos da Prova de Títulos 03/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-07",
+    "rotulo": "Resultado da Prova de Títulos – após recursos",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "7 Resultado da Prova de Títulos – após recursos 03/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-08",
+    "rotulo": "Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "8 Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP 04/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-09",
+    "rotulo": "Período de Entrevistas para verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "9 Período de Entrevistas para verificação da autodeclaração dos candidatos PP 14/12/2026 a 16/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-09",
+    "rotulo": "Período de Entrevistas para verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "9 Período de Entrevistas para verificação da autodeclaração dos candidatos PP 14/12/2026 a 16/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-10",
+    "rotulo": "Resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "10 Resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 18/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11",
+    "rotulo": "Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "11 Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 19/12/2026 a 20/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-11",
+    "rotulo": "Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_fim",
+    "valor": "23:59",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "11 Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 19/12/2026 a 20/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-12",
+    "rotulo": "Resultado da análise dos recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "12 Resultado da análise dos recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 22/12/2026"
+    }
+   },
+   {
+    "tipo": "hora",
+    "ref": "ev-13",
+    "rotulo": "Resultado Final e homologação do processo seletivo",
+    "campo": "hora_inicio",
+    "valor": "00:00",
+    "origem": {
+     "pagina": 15,
+     "item": "Anexo I",
+     "trecho": "13 Resultado Final e homologação do processo seletivo 22/12/2026"
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-analise-documental",
+    "rotulo": "Análise documental",
+    "campo": "classificatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 8,
+     "item": "6.1.2",
+     "trecho": "O processo seletivo será realizado em duas etapas: a) Análise documental (Eliminatória); b) Prova de Títulos (Classificatória)."
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-prova-de-titulos",
+    "rotulo": "Prova de Títulos",
+    "campo": "eliminatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 8,
+     "item": "6.2.1",
+     "trecho": "A Prova de Títulos será realizada em seleção de segunda etapa (classificatória)."
+    }
+   },
+   {
+    "tipo": "eliminatoria",
+    "ref": "et-verificacao-pp",
+    "rotulo": "Entrevista de verificação da autodeclaração dos candidatos pretos e pardos",
+    "campo": "eliminatoria",
+    "valor": "sim",
+    "origem": {
+     "pagina": 7,
+     "item": "4.12",
+     "trecho": "Serão convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração, até 3 (três) candidatos por código de inscrição."
+    }
+   },
+   {
+    "tipo": "classificatoria",
+    "ref": "et-verificacao-pp",
+    "rotulo": "Entrevista de verificação da autodeclaração dos candidatos pretos e pardos",
+    "campo": "classificatoria",
+    "valor": "nao",
+    "origem": {
+     "pagina": 7,
+     "item": "4.12",
+     "trecho": "Serão convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração, até 3 (três) candidatos por código de inscrição."
+    }
+   }
+  ],
+  "nao_importados": [
+   {
+    "tipo": "regra_normativa",
+    "ref": "ads-edu-ptt",
+    "rotulo": "Pessoa Transgênero e Travesti (Mediador Pedagógico – TADS – Educação)",
+    "motivo": "percentual_nao_declarado",
+    "texto": "O percentual da reserva de «Pessoa Transgênero e Travesti (Mediador Pedagógico – TADS – Educação)» não está declarado com segurança no arquivo; fundamento «Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES nº 83 (item 7.3, III)». Informe a Regra Normativa na etapa Perfis.",
+    "origem": {
+     "pagina": 9,
+     "item": "7.3",
+     "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+    }
+   },
+   {
+    "tipo": "regra_normativa",
+    "ref": "ads-cco-ptt",
+    "rotulo": "Pessoa Transgênero e Travesti (Mediador Pedagógico – TADS – Ciência da Computação)",
+    "motivo": "percentual_nao_declarado",
+    "texto": "O percentual da reserva de «Pessoa Transgênero e Travesti (Mediador Pedagógico – TADS – Ciência da Computação)» não está declarado com segurança no arquivo; fundamento «Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES nº 83 (item 7.3, III)». Informe a Regra Normativa na etapa Perfis.",
+    "origem": {
+     "pagina": 9,
+     "item": "7.3",
+     "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-docente-ifes",
+    "rotulo": "Declaração de atuação em docência no Ifes ou contracheque do SOU.GOV",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração de atuação em docência no Ifes ou contracheque do SOU.GOV» é exigido só «Para docentes concursados no Ifes», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 4,
+     "item": "3.7 e",
+     "trecho": "e) Para docentes concursados no Ifes declaração que comprove a atuação em docência neste Instituto emitida, assinada e carimbada pela Chefia imediata com no máximo 01 (um) mês ou contracheque emitido no SOU.GOV com no máximo 01 (um) mês."
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-chefia",
+    "rotulo": "Anexo V – Declaração da Chefia Imediata",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Anexo V – Declaração da Chefia Imediata» é exigido só «Para servidores do Ifes», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 4,
+     "item": "3.7 g",
+     "trecho": "g) Para servidores do Ifes preencherem o ANEXO V – DECLARAÇÃO DA CHEFIA IMEDIATA."
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-autodeclaracao-racial",
+    "rotulo": "Anexo VII – Autodeclaração Étnico-racial",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Anexo VII – Autodeclaração Étnico-racial» é exigido só «Candidatos que se inscreverem como Pretos, Pardos ou Indígenas», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 4,
+     "item": "3.7 i, I",
+     "trecho": "Para Candidatos que se inscreverem como Pretos, Pardos ou Indígenas ... I) Autodeclaração Étnico-racial devidamente assinada (ANEXO VII)"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-declaracao-comunidade-indigena",
+    "rotulo": "Anexo VIII – Declaração da comunidade sobre pertencimento étnico",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Anexo VIII – Declaração da comunidade sobre pertencimento étnico» é exigido só «Apenas para candidato autodeclarado indígena», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 4,
+     "item": "3.7 i, II",
+     "trecho": "II) Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças ... (ANEXO VIII). (Apenas para candidato autodeclarado indígena);"
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-funai",
+    "rotulo": "Declaração da Funai de residência em comunidade indígena ou comprovante de residência em comunidade indígena",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Declaração da Funai de residência em comunidade indígena ou comprovante de residência em comunidade indígena» é exigido só «Apenas para candidato autodeclarado indígena», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 4,
+     "item": "3.7 i, III",
+     "trecho": "III) Declaração da Fundação Nacional do Índio (Funai) que o estudante indígena reside em comunidade indígena ou comprovante de residência em comunidade indígena. (Apenas para candidato autodeclarado indígena)."
+    }
+   },
+   {
+    "tipo": "documento",
+    "ref": "doc-quilombola",
+    "rotulo": "Anexo IX – Declaração de Pertencimento Quilombola",
+    "motivo": "condicao_nao_representavel",
+    "texto": "«Anexo IX – Declaração de Pertencimento Quilombola» é exigido só «Candidatos que se inscreverem como Quilombola», e o GPS só admite condição no documento obrigatório da convocação. Configure-o à mão na etapa Inscrição.",
+    "origem": {
+     "pagina": 4,
+     "item": "3.7 j",
+     "trecho": "j) Os candidatos que se inscreverem como Quilombola deverão apresentar preenchido e assinado o ANEXO IX – DECLARAÇÃO DE PERTENCIMENTO QUILOMBOLA."
+    }
+   }
+  ],
+  "derivados": [
+   {
+    "tipo": "secao",
+    "ref": "",
+    "campo": "texto",
+    "valor": "101",
+    "motivo": "numeração digitada retirada do começo dos parágrafos; o GPS numera as seções"
+   }
+  ],
+  "avisos": [
+   {
+    "codigo": "identificacao_divergente",
+    "texto": "O título no arquivo é «Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação»; o deste Edital é «Base do modelo «Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação»». O título deste Edital não muda."
+   },
+   {
+    "codigo": "extensoes_ignoradas",
+    "texto": "O arquivo traz informações próprias do produtor, que o GPS ignora: biblioteca_de_modelos."
+   }
+  ],
+  "validade": {
+   "anchor": "FINAL_RESULT_HOMOLOGATION",
+   "duration": {
+    "amount": 2,
+    "unit": "YEARS"
+   },
+   "extension": "ONCE"
+  }
+ },
+ "advertencias_na_publicacao": [
+  {
+   "gravidade": "WARNING",
+   "codigo": "stage_without_schedule_event",
+   "mensagem": "A Etapa «Análise documental» não está vinculada a nenhum Evento do Cronograma.",
+   "caminho": "/stages/id=e528d375-d372-440c-95a9-c767fd7db3f6/scheduleEventId"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "stage_without_schedule_event",
+   "mensagem": "A Etapa «Prova de Títulos» não está vinculada a nenhum Evento do Cronograma.",
+   "caminho": "/stages/id=54612a0b-c645-4bc8-beb9-04fb4c571b5d/scheduleEventId"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Informações gerais» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=5e6ae6a4-659f-5150-8cf1-6b3a93bdc34b/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Público-alvo» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=63255e5f-4da0-5a7b-a1c4-703ff9469be6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Público-alvo» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=63255e5f-4da0-5a7b-a1c4-703ff9469be6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO III, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=15be62de-db5c-5501-a5fa-3e17e265b6cc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO IV, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=15be62de-db5c-5501-a5fa-3e17e265b6cc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como se inscrever?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=15be62de-db5c-5501-a5fa-3e17e265b6cc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO IV, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=ae90c6c7-4f28-5911-bb37-95a73a6f8570/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como será a seleção?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=ae90c6c7-4f28-5911-bb37-95a73a6f8570/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Verificação da autodeclaração» cita o ANEXO VII, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=880fc857-548f-51b0-9632-5fff8fe46b8c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Como recorrer?» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=047d285e-02db-56bc-a140-6f59d2d9cd2b/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "attachment_cited_without_label",
+   "mensagem": "A seção «Disposições finais» cita o ANEXO I, e nenhum Anexo deste Edital tem esse rótulo: o documento mandaria o candidato a um anexo que não publica. Se a remissão é a este Edital, inclua o Anexo na etapa Anexos ou corrija o texto na etapa Conteúdo; se é a anexo de outro ato, o aviso não impede a publicação.",
+   "caminho": "/sections/id=c4f395d1-dd38-56b4-a6ea-575c92e4c353/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "complemento_da_validade_repete_prazo",
+   "mensagem": "O texto da seção «Prazo de validade» parece repetir o prazo. A regra declarada na seção já abre o texto no documento, e é ela que o GPS aplica: confira se o texto não diz outro prazo e, se repetir o mesmo, deixe só o complemento.",
+   "caminho": "/sections/id=9bae5fd4-58b7-521b-9488-205efaeb5175/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "reserve_only_convocation_external",
+   "mensagem": "O Perfil 'ADS - CCO' oferta só cadastro de reserva, com 0 vaga imediata. A classificação e o resultado são conduzidos no sistema, e a convocação depende de vagas acrescidas depois da publicação, registradas na ocupação.",
+   "caminho": "/profiles/id=a2fc286a-ac93-42db-974e-e3fc790cb06b/immediateVacancies"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "reserve_only_convocation_external",
+   "mensagem": "O Perfil 'ADS - EDU' oferta só cadastro de reserva, com 0 vaga imediata. A classificação e o resultado são conduzidos no sistema, e a convocação depende de vagas acrescidas depois da publicação, registradas na ocupação.",
+   "caminho": "/profiles/id=05f33e78-4dd5-4ed9-b228-ab5aa429a75b/immediateVacancies"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Público-alvo» (3.1), no parágrafo 10, há a remissão «item 7.3», e este documento não tem item 7.3. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 7.3 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=63255e5f-4da0-5a7b-a1c4-703ff9469be6/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_by_section_title",
+   "mensagem": "Remissão a conferir. No texto da seção «Como se inscrever?» (6), no parágrafo 30, há a remissão «ANEXOS», e este documento não tem seção com esse título. Confira o destino da remissão. O sistema não altera o texto.",
+   "caminho": "/sections/id=15be62de-db5c-5501-a5fa-3e17e265b6cc/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (8.5), no parágrafo 15, há a remissão «item 4.6», e este documento não tem item 4.6. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.6 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=880fc857-548f-51b0-9632-5fff8fe46b8c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Verificação da autodeclaração» (8.5), no parágrafo 23, há a remissão «item 4.10», e este documento não tem item 4.10. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 4.10 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=880fc857-548f-51b0-9632-5fff8fe46b8c/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como recorrer?» (9), no parágrafo 4, há a remissão «item 9.1», e este documento não tem item 9.1. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 9.1 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=047d285e-02db-56bc-a140-6f59d2d9cd2b/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "cross_reference_without_target",
+   "mensagem": "Remissão sem destino neste documento. No texto da seção «Como será a convocação?» (10), no parágrafo 1, há a remissão «item 12.2», e este documento não tem item 12.2. Se a remissão é a outro ato, deixe isso explícito no texto (por exemplo, «item 12.2 do Edital nº …»); se é a este Edital, corrija o número.",
+   "caminho": "/sections/id=844ae94c-6b4e-52c0-8aec-5d7bee657230/content"
+  },
+  {
+   "gravidade": "WARNING",
+   "codigo": "appeal_schedule_review",
+   "mensagem": "Prazos de recurso a conferir. Os marcos publicam recurso: “Classificação da Prova de Títulos” (ADS - CCO, ADS - EDU) — 3 (três) dias corridos, contados da divulgação desse resultado. O Cronograma tem 5 Eventos de recurso: Período de envio de recursos da Prova de Títulos — de 26/11/2027, às 00h, a 28/11/2027, às 23h59; Resultado dos Recursos da Prova de Títulos — em 02/12/2027, às 00h; Resultado da Prova de Títulos – após recursos — em 02/12/2027, às 00h; Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP — de 18/12/2027, às 00h, a 19/12/2027, às 23h59; Resultado da análise dos recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP — em 21/12/2027, às 00h. O sistema não relaciona o Cronograma aos marcos: confira se há período de recurso para o resultado de cada marco e se os demais períodos são contra outros atos, ditos assim no texto do Edital.",
+   "caminho": "schedule"
+  }
+ ],
+ "versao_base": {
+  "id": "8d507ac1-c472-4366-9650-212bf2a79076",
+  "sha256": "8b19b34da95afb0c79a645ce170f20e047810216fdc07c2a3648d614fda512b3"
+ },
+ "caracteristicas": [
+  "Classificação por pontuação",
+  "Ações afirmativas",
+  "Barema",
+  "3 Etapas",
+  "Cadastro de reserva",
+  "Recurso previsto",
+  "Documentos na convocação"
+ ],
+ "resumo_do_que_vem": {
+  "perfis": 2,
+  "eventos": 13,
+  "etapas": 3,
+  "documentos": 10,
+  "anexos": 0,
+  "secoes": 13
+ },
+ "sintese_das_etapas": {
+  "etapas": [
+   {
+    "nome": "Análise documental",
+    "forma": "apto ou inapto",
+    "criterios": 0
+   },
+   {
+    "nome": "Prova de Títulos",
+    "forma": "com nota",
+    "criterios": 5
+   },
+   {
+    "nome": "Entrevista de verificação da autodeclaração dos candidatos pretos e pardos",
+    "forma": "apto ou inapto",
+    "criterios": 0
+   }
+  ],
+  "classificacao": "por pontuação"
+ },
+ "itens_a_revisar": [
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Mediador Pedagógico – TADS – Ciência da Computação"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pretos, Pardos, Indígenas e Quilombolas — Mediador Pedagógico – TADS – Ciência da Computação"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pessoa com Deficiência — Mediador Pedagógico – TADS – Educação"
+  },
+  {
+   "categoria": "fundamentos",
+   "rotulo": "Pretos, Pardos, Indígenas e Quilombolas — Mediador Pedagógico – TADS – Educação"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação do Edital"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Inscrição com envio de documentos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Publicação da relação dos candidatos que entregaram os documentos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado preliminar da Prova de Títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de envio de recursos da Prova de Títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado dos Recursos da Prova de Títulos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado da Prova de Títulos – após recursos"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de Entrevistas para verificação da autodeclaração dos candidatos PP"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado da análise dos recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP"
+  },
+  {
+   "categoria": "datas",
+   "rotulo": "Resultado Final e homologação do processo seletivo"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Apresentação"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições preliminares"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Informações gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Público-alvo"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Requisitos gerais"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como se inscrever?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a seleção?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Verificação da autodeclaração"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como recorrer?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a convocação?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Como será a matrícula?"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Prazo de validade"
+  },
+  {
+   "categoria": "textos",
+   "rotulo": "Disposições finais"
+  }
+ ]
+}

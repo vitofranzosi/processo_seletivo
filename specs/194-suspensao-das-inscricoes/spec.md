@@ -7,7 +7,8 @@
 **Status**: Especificada a partir da auditoria de 16/12 e **clarificada** em 17/12, em duas rodadas. As
 decisões `Q-SUS-` da auditoria e as questões `QE-` desta spec são do responsável pelo produto, que decidiu
 em 17/12 todas as que mudam requisito desta spec: `Q-SUS-1`, `Q-SUS-2`, `Q-SUS-3`, `Q-SUS-4`, `Q-SUS-6` e
-`QE-1` a `QE-5` (§ *Clarifications*). A única pendente no escopo, a `Q-SUS-10`, não muda requisito: decide
+`QE-1` a `QE-5` (§ *Clarifications*). A `QE-6`, levantada no merge da `193`, segue pendente, com a
+recomendação aplicada provisoriamente (§ *Decisões pendentes*). A outra pendente no escopo, a `Q-SUS-10`, não muda requisito: decide
 se a L-1 se cumpre com esta spec, no registro da liberação (FR-9691). As de fora do escopo seguem
 registradas em § *Decisões pendentes*. **Planejada e com tarefas em 17/12** ([plan.md](plan.md),
 [tasks.md](tasks.md)); os três incrementos — **A** (US1, US2 e US6, T001 a T045), **B** (US3 e US5, T046 a
@@ -824,6 +825,19 @@ por Edital.** Incide na FR-9641.
   efeito nulo.
 - (c) Uma série única dos atos de interrupção do Edital (suspensão, retomada e, no incremento 2,
   cancelamento).
+
+**QE-6 — O documento de identificação do CPF coincidente durante a suspensão.** — **pendente**, levantada
+em 17/12 ao trazer a `193` (#625) para esta branch. A `193` fecha o envio do documento de identificação
+com o período de inscrições, lido pela mesma régua do recebimento; a régua agora conhece a suspensão.
+Com as inscrições suspensas, quem já enviou a inscrição continua podendo mandar o documento?
+
+- (a) **Sim: a janela do documento segue o período publicado, e a suspensão não a fecha** — recomendação,
+  e o que o código faz desde o merge, provisoriamente. É a lógica do cancelamento pela titular durante a
+  suspensão (`Q-SUS-6`): a suspensão para inscrições novas, e não o que a pessoa faz com a enviada. E é o
+  comportamento da `193` sem mudança nenhuma.
+- (b) Não: suspensas as inscrições, o envio do documento também para, até a retomada. Contra: as frases
+  da `193` para a janela fechada dizem "o prazo terminou" e "a comissão seguirá a análise com o que já
+  recebeu", falsas durante a suspensão — escolher (b) pede frases novas na `193`.
 
 ---
 

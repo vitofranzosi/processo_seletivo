@@ -1,0 +1,532 @@
+{
+ "contrato": "gps.edital.configuracao/1",
+ "produzido_por": {
+  "ferramenta": "Biblioteca de modelos do GPS: transformar.py sobre a extração da skill",
+  "versao": "1.0.0",
+  "em": "2026-12-16"
+ },
+ "fonte": {
+  "arquivo": "edital-047-2025-com-anexos.pdf",
+  "paginas": 10,
+  "sha256": "83e8bced96d8972457c64a21a8bc841f6354468afa7e1d0a90261775f7d0434d",
+  "observacao": "Arquivo-modelo. Fonte: o Edital 47/2025 (o PDF e as páginas das origens são os dele). PDF de 10 páginas: Edital (páginas 1 a 8, que já trazem ao final cópias do Anexo I na 6, do Anexo II na 7 e o Anexo III na 8), Anexo I - Cronograma (página 9, em imagem) e Anexo II - Critérios de avaliação da entrevista (página 10). O cronograma foi lido da imagem da página 9; o barema foi citado pela página 10."
+ },
+ "identificacao": {
+  "numero": {
+   "estado": "ausente"
+  },
+  "ano": {
+   "estado": "ausente"
+  },
+  "titulo": "Seleção de bolsista de pesquisa ou extensão por carta e entrevista",
+  "origem": {
+   "pagina": 1,
+   "item": "título",
+   "trecho": "EDITAL 47.2025 – SELEÇÃO DE BOLSISTA DE INICIAÇÃO À EXTENSÃO PARA ATUAREM NO PROGRAMA CORTE DE LOVELACE – PROEXT-PG"
+  }
+ },
+ "limite_de_inscricoes_por_candidato": {
+  "estado": "ausente"
+ },
+ "validade": {
+  "marco": "homologacao_do_resultado_final",
+  "prazo": 1,
+  "unidade": "anos",
+  "prorrogacao": "nao_prevista",
+  "origem": {
+   "pagina": 4,
+   "item": "6.1",
+   "trecho": "Este edital terá validade de 1 (um) ano, a contar da data de publicação da homologação do resultado final na página do Cefor"
+  }
+ },
+ "perfis": [
+  {
+   "ref": "bolsista-tutor",
+   "nome": "Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace",
+   "descricao": "Bolsa de iniciação à extensão no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0. Período de atuação: 01/04/2025 a 31/03/2026, 12 horas semanais. Observação do edital: não havendo turmas presenciais para atuação do bolsista, este deverá atuar em turmas remotas de ensino de Pensamento Computacional e Programação.",
+   "vagas_imediatas": 1,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Ser aluno de graduação do Ifes.",
+    "Estar cursando graduação nas áreas das ciências exatas de Informática, Engenharia, Física ou Matemática OU Ter formação em Programação de Computadores.",
+    "Ter disponibilidade para atuar presencialmente em pelo menos um dos municípios a seguir: Alegre, Conceição da Barra, Iúna ou Vargem Alta.",
+    "Ter disponibilidade para participar de formações online oferecidas pelo Programa Corte de Lovelace."
+   ],
+   "atribuicoes": "Formação inicial online para ingresso no projeto; participação em tutoria das oficinas de Pensamento Computacional, Programação e Robótica para coleta de dados nas oficinas de iniciação tecnológica (produto: diário de bordo das oficinas); organização de dados de avaliação das oficinas para fins de pesquisa e certificação de alunos; participação em tutoria online; entrega pontual de relatórios de bolsista.",
+   "carga_horaria": "12 horas semanais",
+   "remuneracao": "R$700,00",
+   "localidade": "Alegre, Conceição da Barra, Iúna ou Vargem Alta (atuação presencial) ou turmas remotas",
+   "modalidades": [],
+   "origem": {
+    "pagina": 2,
+    "item": "1.4",
+    "trecho": "I - Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace - Valor: R$700,00 | 1 | 01/04/2025 a 31/03/2026 - 12 horas semanais"
+   }
+  }
+ ],
+ "cronograma": [
+  {
+   "ref": "ev-chamada",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação da chamada pública",
+   "inicio": {
+    "data": "2027-03-24",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 9,
+    "item": "Anexo I",
+    "trecho": "1 | Publicação da chamada pública | 26/03/2025"
+   }
+  },
+  {
+   "ref": "ev-inscricao",
+   "tipo": "INSCRICAO",
+   "descricao": "Inscrição com envio dos documentos conforme item 3.",
+   "inicio": {
+    "data": "2027-03-24",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2027-04-07",
+    "hora": "23:59"
+   },
+   "periodo_de_inscricao": true,
+   "origem": {
+    "pagina": 9,
+    "item": "Anexo I; hora no item 3.4",
+    "trecho": "2 | Inscrição com envio dos documentos conforme item 3. | 26/03/2025 a 09/04/2025; item 3.4: até as 23h59 do horário de Brasília"
+   }
+  },
+  {
+   "ref": "ev-inscritos",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação dos candidatos inscritos e convocação para entrevista",
+   "inicio": {
+    "data": "2027-04-08",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 9,
+    "item": "Anexo I",
+    "trecho": "3 | Publicação dos candidatos inscritos e convocação para entrevista | 10/04/2025"
+   }
+  },
+  {
+   "ref": "ev-entrevistas",
+   "tipo": "AVALIACAO",
+   "descricao": "Realização das entrevistas",
+   "inicio": {
+    "data": "2027-04-13",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 9,
+    "item": "Anexo I",
+    "trecho": "4 | Realização das entrevistas | 15/04/2025"
+   }
+  },
+  {
+   "ref": "ev-resultado",
+   "tipo": "RESULTADO",
+   "descricao": "Publicação do Resultado Final",
+   "inicio": {
+    "data": "2027-04-15",
+    "hora": "18:00"
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 9,
+    "item": "Anexo I; hora no item 4.3",
+    "trecho": "5 | Publicação do Resultado Final | 17/04/2025; item 4.3: O resultado final será divulgado conforme ANEXO I – CRONOGRAMA até as 18h"
+   }
+  }
+ ],
+ "etapas": [
+  {
+   "ref": "et-entrevista",
+   "nome": "Entrevista",
+   "ordem": 1,
+   "forma": "pontuada",
+   "eliminatoria": {
+    "estado": "ausente"
+   },
+   "classificatoria": true,
+   "nota_maxima": "100",
+   "evento": "ev-entrevistas",
+   "criterios": [
+    {
+     "ref": "cr-informatica",
+     "nome": "Conhecimentos em Informática",
+     "descricao": "O candidato conhece conceitos básicos de informática; demonstra ter conhecimentos básicos em como aplicar esses conceitos ao ensino/educação? Faixas: Fracos de 0 a 10 pontos; Bons de 10 a 20 pontos; Ótimos de 20 a 30 pontos.",
+     "pontuacao_maxima": "30",
+     "origem": {
+      "pagina": 10,
+      "item": "Anexo II, A",
+      "trecho": "A) Conhecimentos em Informática: Fracos De 0 (zero) a 10 (dez) pontos; Bons De 10 (dez) a 20 (vinte) pontos; Ótimos De 20 (vinte) a 30 (trinta) pontos | 30"
+     }
+    },
+    {
+     "ref": "cr-programacao",
+     "nome": "Conhecimento em programação",
+     "descricao": "O candidato apresenta conhecimento em programação? Faixas: Fracos de 0 a 10 pontos; Bons de 10 a 20 pontos; Ótimos de 20 a 30 pontos.",
+     "pontuacao_maxima": "30",
+     "origem": {
+      "pagina": 10,
+      "item": "Anexo II, B",
+      "trecho": "B) O candidato apresenta conhecimento em programação? Fracos De 0 (zero) a 10 (dez) pontos; Bons De 10 a 20; Ótimos De 20 a 30 | 30"
+     }
+    },
+    {
+     "ref": "cr-tutoria",
+     "nome": "Vivência em tutoria na área de ensino ou dentro do Projeto Corte de Lovelace",
+     "descricao": "O candidato demonstra ter experiência em metodologias e processos envolvidos nas Tecnologias da Informação e da Comunicação na área da educação/ensino? Faixas: Fracos de 0 a 6 pontos; Bons de 7 a 14 pontos; Ótimos de 15 a 20 pontos.",
+     "pontuacao_maxima": "20",
+     "origem": {
+      "pagina": 10,
+      "item": "Anexo II, C",
+      "trecho": "C) Vivência em tutoria na área de ensino ou dentro do Projeto Corte de Lovelace: Fracos De 0 (zero) a 6 (seis) pontos; Bons De 7 a 14; Ótimos De 15 a 20 | 20"
+     }
+    },
+    {
+     "ref": "cr-flexibilidade",
+     "nome": "Flexibilidade de horário e disponibilidade para viajar",
+     "descricao": "O candidato tem flexibilidade de horário para atuação presencial ou remota e/ou disponibilidade para viajar? Faixas: Fraca de 0 a 6 pontos; Boa de 7 a 14 pontos; Ótima de 15 a 20 pontos.",
+     "pontuacao_maxima": "20",
+     "origem": {
+      "pagina": 10,
+      "item": "Anexo II, D",
+      "trecho": "D) O candidato tem flexibilidade de horário para atuação presencial ou remota e/ou disponibilidade para viajar? Fraca De 0 a 6; Boa De 7 a 14; Ótima De 15 a 20 | 20"
+     }
+    }
+   ],
+   "origem": {
+    "pagina": 4,
+    "item": "3.6",
+    "trecho": "Os candidatos inscritos serão entrevistados e classificados em ordem decrescente. A nota será atribuída de acordo com os critérios descritos no Anexo II - Critérios de avaliação da entrevista."
+   }
+  }
+ ],
+ "documentos": [
+  {
+   "ref": "doc-carta",
+   "nome": "Carta de apresentação",
+   "instrucoes": "Máximo de 500 palavras, informando formação, experiência e por que tem interesse em participar do projeto. Anexada em campo específico do formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB. O nome do arquivo deve conter a descrição “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 3,
+    "item": "3.2",
+    "trecho": "Os candidatos deverão escrever uma carta de apresentação (máximo 500 palavras) informando sua formação, experiência e porquê tem interesse em participar do projeto."
+   }
+  },
+  {
+   "ref": "doc-comprovantes",
+   "nome": "Documentos escaneados que comprovem as exigências do REQUISITO DO BOLSISTA",
+   "instrucoes": "Enviados em campo específico do formulário, em formato .pdf, tamanho máximo de 10 MB, conforme o item 1.4 Quadro de especificações. O edital não lista quais documentos comprovam cada requisito.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "perfil": "bolsista-tutor",
+   "origem": {
+    "pagina": 3,
+    "item": "3.3",
+    "trecho": "Os candidatos às vagas devem enviar, em um campo específico do formulário, os documentos escaneados que comprovem as exigências da coluna de “REQUISITO DO BOLSISTA”, em formato .pdf, tamanho máximo de 10 MB"
+   }
+  },
+  {
+   "ref": "doc-anuencia",
+   "nome": "Declaração de anuência da chefia imediata (Anexo III)",
+   "instrucoes": "Conforme modelo do Anexo III, com carimbo e assinatura da chefia imediata.",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "condicao": "participação de servidor público do Ifes como candidato",
+   "origem": {
+    "pagina": 1,
+    "item": "1.3",
+    "trecho": "Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO III – DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital."
+   }
+  }
+ ],
+ "secoes": [
+  {
+   "chave": "apresentacao",
+   "texto": "A Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abrem processo seletivo para bolsista de iniciação à extensão para atuarem no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, coordenado pela professora Dra. Márcia Gonçalves de Oliveira (Siape: 1018213), professora do Cefor. Para este projeto é oferecida bolsa com período de vigência conforme as especificações e os planos de trabalho a seguir.",
+   "origem": {
+    "pagina": 1,
+    "item": "preâmbulo",
+    "trecho": "A Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abrem processo seletivo"
+   }
+  },
+  {
+   "chave": "disposicoes-preliminares",
+   "texto": "1.1 O presente Edital rege o processo de seleção para bolsista de iniciação à extensão para atuarem no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, em caráter temporário e na condição de bolsista do PROEXT-PG.\n\n1.2 A atuação como bolsista não originará qualquer vínculo empregatício com o Ifes.\n\n1.3 A participação de servidor público do Ifes como candidato no presente edital não implicará na redução da carga horária e/ou das atividades normalmente desempenhadas em seu campus de atuação. Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO III – DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital.",
+   "origem": {
+    "pagina": 1,
+    "item": "1",
+    "trecho": "1.1 O presente Edital rege o processo de seleção para bolsista de iniciação à extensão"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "2.1 O projeto reúne as ações de extensão de dois programas de Pós-graduação do Ifes que visam levar o conhecimento multidisciplinar em tecnologias digitais e empreendedorismo inovador até os alunos da educação pública básica e infantil por meio de oficinas presenciais, explorando a metodologia baseada em projetos aplicados na solução de problemas do mundo real, e de cursos híbridos baseados em Moocs na perspectiva da Educação 5.0.\n\n2.1.1 O objetivo do projeto é de oferecer uma bolsa de iniciação à extensão para atuação como tutor no Programa de Extensão Corte de Lovelace do Ifes.\n\n2.1.2 Das atividades do bolsista:\n- Formação inicial online para ingresso no projeto;\n- Participação em tutoria das oficinas de Pensamento Computacional, Programação e Robótica para coleta de dados nas oficinas de iniciação tecnológica. Produto: Diário de bordo das oficinas;\n- Organização de dados de avaliação das oficinas para fins de pesquisa e certificação de alunos;\n- Participação em tutoria online;\n- Entrega pontual de relatórios de bolsista.\n\n2.1.3 Das obrigações dos bolsistas de graduação:\nOs bolsistas de graduação deverão seguir as obrigações listadas no art. 13 da Portaria Conjunta CAPES/SESu nº 1, de 2023 e cumprir as obrigações descritas pela Portaria CAPES nº 76, de 7 de março de 2024:\n- Os bolsistas deverão dedicar-se às atividades de extensão definidas no projeto em consonância com a pós-graduação, observando a carga horária mínima de 12 horas semanais;\n- Atuar no apoio às ações de extensão apresentadas na proposta, promovendo a interlocução entre a pós-graduação e os diferentes atores envolvidos no processo, tanto de setores públicos como privados, como também organizações e movimentos sociais;\n- Realizar a prestação de contas referente à bolsa do PROEXT-PG nos termos do art. 29;\n- Participar das atividades definidas no âmbito do projeto;\n- Dedicar-se no período de vinculação ao projeto sem prejuízo do cumprimento de seus compromissos regulares como discente, observando a carga horária definida em edital;\n- Informar imediatamente ao coordenador de área qualquer irregularidade no recebimento de sua bolsa;\n- Registrar e sistematizar as ações desenvolvidas durante sua participação no projeto;\n- Apresentar formalmente os resultados parciais e finais de seu trabalho, divulgando-os em eventos acadêmico-científicos;\n- Possuir bom desempenho acadêmico, evidenciado pelo histórico escolar, consoante às normas da IES;\n- Participar das atividades de acompanhamento e avaliação definidas pela Capes; e\n- Firmar termo de compromisso por meio de sistema eletrônico próprio da Capes, atestando o atendimento aos requisitos de participação e o aceite das condições para o recebimento da bolsa.\n\nParágrafo único: Seguindo a Portaria CAPES nº 76, de 7 de março de 2024, no artigo 17, o bolsista não poderá alegar desconhecimento das normas do edital para justificar a realização de atividades não autorizadas e não condizentes com os objetivos do programa estratégico.",
+   "origem": {
+    "pagina": 2,
+    "item": "2",
+    "trecho": "2.1 O projeto reúne as ações de extensão de dois programas de Pós-graduação do Ifes"
+   }
+  },
+  {
+   "chave": "inscricao",
+   "texto": "3.1 Somente serão admitidas inscrições pela internet via formulário eletrônico pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma (Anexo I).\n\n3.2 Os candidatos deverão escrever uma carta de apresentação (máximo 500 palavras) informando sua formação, experiência e porquê tem interesse em participar do projeto. A carta deverá ser anexada em um campo específico do Formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB. O nome do arquivo deverá conter a seguinte descrição “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.\n\n3.3 Os candidatos às vagas devem enviar, em um campo específico do formulário, os documentos escaneados que comprovem as exigências da coluna de “REQUISITO DO BOLSISTA”, em formato .pdf, tamanho máximo de 10 MB, conforme o item 1.4 Quadro de especificações.\n\n3.4 Somente serão admitidas inscrições via e-mail, solicitadas no período previsto no cronograma (Anexo I), até as 23h59 do horário de Brasília.\n\n3.5 Os prazos para a execução da chamada estão previstos no cronograma (Anexo I) deste processo seletivo.\n\n3.6 Os candidatos inscritos serão entrevistados e classificados em ordem decrescente. A nota será atribuída de acordo com os critérios descritos no Anexo II - Critérios de avaliação da entrevista.",
+   "origem": {
+    "pagina": 3,
+    "item": "3",
+    "trecho": "3.1 Somente serão admitidas inscrições pela internet via formulário eletrônico"
+   }
+  },
+  {
+   "chave": "classificacao",
+   "texto": "4.1 A classificação do Processo Seletivo obedecerá à ordem decrescente do total de pontos obtidos na entrevista.\n\n4.2 Critérios de desempate:\na) Candidato com maior experiência no Projeto Corte de Lovelace;\nb) Candidato com maior experiência em Programação;\nc) Candidato mais idoso, conforme Art. 27 do Estatuto do Idoso (Lei Federal nº 10.741/2003).\n\n4.3 O resultado final será divulgado conforme ANEXO I – CRONOGRAMA até as 18h no link destinado a este edital, nas páginas do Cefor (http://www.cefor.ifes.edu.br) e do Ifes (http://www.ifes.edu.br).",
+   "origem": {
+    "pagina": 4,
+    "item": "4",
+    "trecho": "4.1 A classificação do Processo Seletivo obedecerá à ordem decrescente do total de pontos obtidos na entrevista."
+   }
+  },
+  {
+   "chave": "convocacao",
+   "texto": "5.1 O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões, presenciais ou a distância, assim que convocado, sob pena de desvinculação do projeto.\n\n5.2 Após a divulgação do resultado final e posterior convocação de atuação, o bolsista receberá as orientações para envio de documentação e recebimento da bolsa.",
+   "origem": {
+    "pagina": 4,
+    "item": "5",
+    "trecho": "5.1 O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões"
+   }
+  },
+  {
+   "chave": "prazo-de-validade",
+   "texto": "6.1 Este edital terá validade de 1 (um) ano, a contar da data de publicação da homologação do resultado final na página do Cefor (http://www.cefor.ifes.edu.br) e na página do Ifes (http://www.ifes.edu.br), na área correspondente a este edital, conforme ANEXO I – CRONOGRAMA.",
+   "origem": {
+    "pagina": 4,
+    "item": "6.1",
+    "trecho": "Este edital terá validade de 1 (um) ano, a contar da data de publicação da homologação do resultado final"
+   }
+  },
+  {
+   "chave": "disposicoes-finais",
+   "texto": "7.1 Este edital é regido conforme o ANEXO I – CRONOGRAMA, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação.\n\n7.2 O candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não – exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n\n7.3 O Cefor/Ifes, por meio da Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE), poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.\n\n7.4 A convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento.\n\n7.5 A Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE) reserva-se ao direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas.\n\n7.6 Contatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaoextensao.cefor@ifes.edu.br\n\n7.7 Os casos omissos serão resolvidos pela comissão de avaliação deste Edital.",
+   "origem": {
+    "pagina": 5,
+    "item": "7",
+    "trecho": "7.1 Este edital é regido conforme o ANEXO I – CRONOGRAMA, devendo o candidato atender aos prazos e exigências"
+   }
+  }
+ ],
+ "pendencias": [
+  {
+   "tipo": "ambiguidade",
+   "assunto": "outro",
+   "texto": "ARQUIVO-MODELO «Seleção de bolsista de pesquisa ou extensão por carta e entrevista», derivado do Edital 47/2025 do Cefor/Ifes. As datas são de referência: as do edital de origem, deslocadas 104 semanas. Vagas, cursos, polos, funções, valores, contatos, normas citadas e o texto das seções são os do edital de origem. Reveja todos antes de submeter.",
+   "origem": {
+    "pagina": 1,
+    "item": "título",
+    "trecho": "EDITAL 47.2025 – SELEÇÃO DE BOLSISTA DE INICIAÇÃO À EXTENSÃO PARA ATUAREM NO PROGRAMA CORTE DE LOVELACE – PROEXT-PG"
+   }
+  },
+  {
+   "tipo": "divergencia_na_fonte",
+   "assunto": "outro",
+   "texto": "O edital se contradiz sobre o canal de inscrição: o item 3.1 admite somente inscrições pela internet, via formulário eletrônico, e o item 3.4 admite somente inscrições via e-mail, até as 23h59 de Brasília. Nenhum dos dois diz o endereço do formulário (só 'link disponível na página do processo seletivo'), e o único e-mail citado (item 7.6) é de contato. A hora 23:59 foi aplicada ao fim do período de inscrição porque o item 3.4 a liga ao período do cronograma, mas ela está no item do e-mail. Decida o canal e a hora do término.",
+   "refs": [
+    "ev-inscricao"
+   ],
+   "origem": {
+    "pagina": 3,
+    "item": "3.1 e 3.4",
+    "trecho": "3.1 Somente serão admitidas inscrições pela internet via formulário eletrônico ... 3.4 Somente serão admitidas inscrições via e-mail"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "perfis",
+   "texto": "O quadro 1.4 diz 'Valor: R$700,00' sem informar a periodicidade (a bolsa é mensal?) nem o número de parcelas; o período de atuação é de 01/04/2025 a 31/03/2026. O campo remuneração copia só o que está escrito. Confirme se o valor é mensal.",
+   "refs": [
+    "bolsista-tutor"
+   ],
+   "origem": {
+    "pagina": 2,
+    "item": "1.4",
+    "trecho": "Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace - Valor: R$700,00"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "perfis",
+   "texto": "O requisito 2 do quadro 1.4 tem a forma 'estar cursando graduação nas áreas ... de Informática, Engenharia, Física ou Matemática OU ter formação em Programação de Computadores'. O requisito 1 exige ser aluno de graduação do Ifes, de modo que não fica claro se 'formação em Programação de Computadores' dispensa o curso de graduação nessas áreas, mas não a condição de aluno. O texto foi copiado como está. O requisito 3 exige disponibilidade presencial em pelo menos um de quatro municípios, e a observação do quadro manda atuar em turmas remotas se não houver turmas presenciais.",
+   "refs": [
+    "bolsista-tutor"
+   ],
+   "origem": {
+    "pagina": 2,
+    "item": "1.4",
+    "trecho": "Estar cursando graduação nas áreas das ciências exatas de Informática, Engenharia, Física ou Matemática OU Ter formação em Programação de Computadores"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "perfis",
+   "texto": "O edital não fala de cadastro de reserva, por isso ficou ausente. O item 7.4 diz que a convocação do aprovado ocorre apenas diante de necessidade institucional e da existência de bolsas para pagamento, e o item 6.1 dá validade de 1 ano, o que sugere convocação posterior de classificados, sem número definido. Defina se há cadastro de reserva e de que tipo.",
+   "refs": [
+    "bolsista-tutor"
+   ],
+   "origem": {
+    "pagina": 5,
+    "item": "7.4",
+    "trecho": "A convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento."
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "documentos",
+   "texto": "O item 3.3 pede 'documentos escaneados que comprovem as exigências' do quadro 1.4, sem listar quais (por exemplo, comprovante de matrícula no Ifes, histórico escolar, diploma ou certificado de programação). Registrou-se um único documento genérico, obrigatório; quem configura deve desdobrá-lo. Além disso, o item 1.3 exige a declaração de anuência da chefia imediata (Anexo III) do 'servidor público do Ifes' que se candidata, embora o requisito 1 do quadro 1.4 exija ser aluno de graduação do Ifes; a declaração foi registrada como obrigatória com essa condição. O título do Anexo III é 'Declaração da chefia imediata', e o item 1.3 o chama de 'Declaração de anuência da chefia imediata'.",
+   "refs": [
+    "doc-comprovantes",
+    "doc-anuencia"
+   ],
+   "origem": {
+    "pagina": 3,
+    "item": "3.3",
+    "trecho": "documentos escaneados que comprovem as exigências da coluna de “REQUISITO DO BOLSISTA”"
+   }
+  },
+  {
+   "tipo": "nao_representavel",
+   "assunto": "barema",
+   "texto": "Cada critério do Anexo II tem faixas qualitativas com intervalos de pontos: A e B (Fracos 0 a 10, Bons 10 a 20, Ótimos 20 a 30; as faixas se tocam em 10 e 20), C (Fracos 0 a 6, Bons 7 a 14, Ótimos 15 a 20) e D (Fraca 0 a 6, Boa 7 a 14, Ótima 15 a 20). Foram estruturados só os quatro critérios com a nota máxima (30, 30, 20, 20 = 100); as faixas estão na descrição de cada critério. Em A e B os limites 10 e 20 pertencem a duas faixas. O edital não diz qual nota cabe a quem está no limite.",
+   "refs": [
+    "et-entrevista",
+    "cr-informatica",
+    "cr-programacao",
+    "cr-tutoria",
+    "cr-flexibilidade"
+   ],
+   "origem": {
+    "pagina": 10,
+    "item": "Anexo II",
+    "trecho": "Fracos De 0 (zero) a 10 (dez) pontos; Bons De 10 (dez) a 20 (vinte) pontos; Ótimos De 20 (vinte) a 30 (trinta) pontos"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "etapas",
+   "texto": "A Entrevista foi marcada como classificatória, porque o item 4.1 classifica pelo total de pontos obtidos nela. O edital não diz se é eliminatória nem fixa nota mínima de aprovação, por isso eliminatória ficou ausente. O item 3.6 diz que 'os candidatos inscritos serão entrevistados', sem dizer se todos são convocados ou se há verificação prévia dos documentos. A forma da entrevista (presencial ou online) e o local não são ditos.",
+   "refs": [
+    "et-entrevista"
+   ],
+   "origem": {
+    "pagina": 4,
+    "item": "4.1",
+    "trecho": "A classificação do Processo Seletivo obedecerá à ordem decrescente do total de pontos obtidos na entrevista."
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "classificacao",
+   "texto": "Itens 3.6 e 4.1: os candidatos inscritos são entrevistados e classificados em ordem decrescente do total de pontos da entrevista (máximo 100, Anexo II). Não há nota de corte nem nota mínima. Não há fórmula combinada: a nota final é a da entrevista. O resultado final é divulgado até as 18h do dia 17/04/2025, nas páginas do Cefor e do Ifes. Configure na Classificação.",
+   "refs": [
+    "et-entrevista"
+   ],
+   "origem": {
+    "pagina": 4,
+    "item": "3.6 e 4.1",
+    "trecho": "Os candidatos inscritos serão entrevistados e classificados em ordem decrescente."
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "desempate",
+   "texto": "Item 4.2, critérios de desempate, nesta ordem: a) candidato com maior experiência no Projeto Corte de Lovelace; b) candidato com maior experiência em Programação; c) candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº 10.741/2003). O edital não diz como se mede 'maior experiência' nem o que fazer se o empate persistir. Configure na Classificação.",
+   "origem": {
+    "pagina": 4,
+    "item": "4.2",
+    "trecho": "a) Candidato com maior experiência no Projeto Corte de Lovelace; b) Candidato com maior experiência em Programação; c) Candidato mais idoso"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "convocacao",
+   "texto": "Itens 5.1, 5.2 e 7.4: depois do resultado final, a convocação para atuar ocorre só se houver necessidade institucional e bolsas para pagamento; o aprovado convocado participa de todas as formações e reuniões, sob pena de desvinculação, e recebe orientações para envio de documentação e recebimento da bolsa. O edital não define prazo para a convocação, o número de convocados nem a ordem de chamada dos demais. Configure na Convocação.",
+   "origem": {
+    "pagina": 5,
+    "item": "7.4",
+    "trecho": "A convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento."
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "recursos",
+   "texto": "O edital não prevê fase de recursos nem prazo para recurso contra o resultado, nem comissão nomeada (o item 7.7 cita apenas a 'comissão de avaliação deste Edital' para os casos omissos, sem composição). Não há evento de recurso no cronograma. Decida se o Edital de destino terá recurso.",
+   "origem": {
+    "pagina": 5,
+    "item": "7.7",
+    "trecho": "Os casos omissos serão resolvidos pela comissão de avaliação deste Edital."
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "outro",
+   "texto": "Validade: o item 6.1 conta 1 ano da publicação da homologação do resultado final 'conforme ANEXO I – CRONOGRAMA', mas o cronograma tem só a 'Publicação do Resultado Final' (17/04/2025) e não um evento de homologação. Foi registrado o marco homologação do resultado final, com prazo de 1 ano e prorrogação não prevista (o edital não fala de prorrogação). O início da validade fica para quem executa.",
+   "origem": {
+    "pagina": 4,
+    "item": "6.1",
+    "trecho": "a contar da data de publicação da homologação do resultado final ... conforme ANEXO I – CRONOGRAMA."
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "cronograma",
+   "texto": "As datas e horas do cronograma foram lidas da imagem da página 9. As linhas 1, 3 e 4 não têm hora; a hora de término da inscrição (23:59) vem do item 3.4 e a do resultado final (18:00, 'até as 18h') do item 4.3. A linha 5 aparece em negrito no anexo. O período de inscrição (26/03 a 09/04/2025) é de 15 dias corridos; o edital não diz horário de início. O edital não traz data para homologação, convocação para atuar nem prazo de documentação do bolsista.",
+   "refs": [
+    "ev-inscricao",
+    "ev-resultado"
+   ],
+   "origem": {
+    "pagina": 9,
+    "item": "Anexo I",
+    "trecho": "2 | Inscrição com envio dos documentos conforme item 3. | 26/03/2025 a 09/04/2025"
+   }
+  }
+ ],
+ "extensoes": {
+  "biblioteca_de_modelos": {
+   "modelo": "bolsista-por-carta-e-entrevista",
+   "nome": "Seleção de bolsista de pesquisa ou extensão por carta e entrevista",
+   "versao": "1.0.0",
+   "familia": "B4",
+   "edital_de_referencia": "47/2025",
+   "extracao": "extracoes/edital-047-2025.json",
+   "sha256_da_extracao": "7c2a8f294a9894e7df5a4d34ab231d3f906383560041ef5ff4be8ba5db087af0",
+   "semanas_de_deslocamento": 104,
+   "datas_corrigidas": [],
+   "eventos_retirados": [],
+   "etapas_ajustadas": [],
+   "titulos_de_capitulo_retirados": []
+  }
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "modelo": "cadastro-de-reserva-com-prova-didatica",
+ "nome": "Cadastro de reserva de professores por títulos e prova de desempenho didático",
+ "versao_base": {
+  "id": "6377fb61-454c-4064-8c9a-f7731f75cb52",
+  "sha256": "f45f7c261b08286029025d4aad8907d54f85028d2f0d238cb67e6b685059c556"
+ },
+ "edital_derivado": {
+  "numero": "V07",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.043
+ },
+ "contagens": {
+  "base": {
+   "perfis": 10,
+   "modalidades": 40,
+   "regras_normativas": 20,
+   "linhas_do_quadro": 40,
+   "marcos": 20,
+   "desempates": 40,
+   "fatos_declarados": 20,
+   "posicoes_da_sequencia": 500,
+   "eventos": 18,
+   "etapas": 4,
+   "criterios": 16,
+   "documentos": 11,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 0
+  },
+  "derivado": {
+   "perfis": 10,
+   "modalidades": 40,
+   "regras_normativas": 20,
+   "linhas_do_quadro": 40,
+   "marcos": 20,
+   "desempates": 40,
+   "fatos_declarados": 20,
+   "posicoes_da_sequencia": 500,
+   "eventos": 18,
+   "etapas": 4,
+   "criterios": 16,
+   "documentos": 11,
+   "secoes_redigidas": 13,
+   "vagas_imediatas": 0
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 262,
+  "no_derivado": 262,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 18,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 18
+  },
+  "ligados_a_etapa_como_execucao": 2,
+  "ligados_a_etapa_como_resultado": 4
+ },
+ "convocacoes": {
+  "para_etapas": [
+   "Evento «Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP» convoca para a Etapa «Entrevista de verificação da autodeclaração dos candidatos pretos e pardos»",
+   "O corte do marco «Classificação da Prova de Títulos» (alvo 4, excedente 0) leva à Etapa «Prova de Desempenho Didático»"
+  ],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 10,
+   "sequência de 50 posições, RESTART": 10,
+   "cadastro de reserva: UNLIMITED": 10
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [],
+  "advertencias_por_codigo": {
+   "stage_without_schedule_event": 2,
+   "schedule_event_year_mismatch": 16,
+   "attachment_cited_without_label": 14,
+   "complemento_da_validade_repete_prazo": 1,
+   "reserve_only_convocation_external": 10,
+   "cross_reference_without_target": 9,
+   "cross_reference_by_section_title": 1,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "fundamentos": 20,
+  "datas": 18,
+  "textos": 13
+ },
+ "previa": {
+  "arquivo": "previa-cadastro-de-reserva-com-prova-didatica.pdf",
+  "paginas": 30,
+  "bytes": 218938,
+  "sha256": "7485da67794b9499378271f88f5768d6692bb122adbbf36229a0a5d1d75592dd",
+  "mencoes_ao_edital_de_origem": 0
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

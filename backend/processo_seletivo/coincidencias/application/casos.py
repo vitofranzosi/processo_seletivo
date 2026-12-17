@@ -11,7 +11,9 @@ from processo_seletivo.coincidencias.models import (
     CasoDeCpfCoincidente,
     SolicitacaoDeEvidencia,
 )
+from processo_seletivo.inscricoes.domain.periodo import evento_designado
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.publicacoes.domain.elevacao import elevar
 
 ATOR_DA_DETECCAO = "sistema:coincidencia-cpf"
 
@@ -26,16 +28,20 @@ def _travar_edital_e_cpf(edital_id, cpf_normalizado):
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [chave])
 
 
-def atualizar_apos_submissao(*, inscricao, versao, agora):
+def atualizar_apos_submissao(*, inscricao, versao, agora, avisar_candidatos=True):
     """Abre/atualiza o caso sem transformar CPF em reserva ou causa de recusa.
 
     Deve ser chamado na mesma transação do envio e somente depois da mudança para SUBMETIDA.
     O universo continua derivado das inscrições: nenhuma tabela paralela pode esquecer uma linha.
-    """
-    regra = versao.content.get("coincidentCpfRule")
-    if not isinstance(regra, dict):
-        return None
 
+    **Todo Edital, sem regra declarada** (193, FR-9500, FR-9510). A `182` só detectava no Edital
+    cuja versão publicada trazia a regra; o Edital sem ela ficava fora do fluxo, sem caso e sem
+    trava — o contrário do que a proteção pede.
+
+    `avisar_candidatos=False` é do comando que abre os casos das coincidências antigas
+    (`abrir_casos_de_cpf_coincidente`): com o período de inscrições encerrado, o aviso pediria um
+    documento que já não se pode enviar (FR-9511).
+    """
     _travar_edital_e_cpf(inscricao.edital_id, inscricao.cpf_normalizado)
     universo = list(
         Inscricao.objects.filter(
@@ -60,7 +66,12 @@ def atualizar_apos_submissao(*, inscricao, versao, agora):
         )
         caso.refresh_from_db()
 
-    evento_id = UUID(str(regra["evidenceEventId"]))
+    # O Evento das inscrições, que é o prazo do envio desde a `193` (FR-9520). O prazo é lido da
+    # versão vigente (`evidencias.periodo_do_envio`), e não daqui; a coluna guarda a referência
+    # porque é obrigatória. Sem Evento designado o Edital não recebe inscrição pelo sistema, e
+    # nenhum envio chega a este ponto — o zero é só para a coluna não recusar o envio.
+    designado = evento_designado(elevar(versao.content))
+    evento_id = UUID(str(designado["id"])) if designado and designado.get("id") else UUID(int=0)
     for sujeito in sorted(sujeitos):
         if documentos_reaproveitaveis(
             edital_id=inscricao.edital_id,
@@ -81,18 +92,19 @@ def atualizar_apos_submissao(*, inscricao, versao, agora):
                 "solicitada_em": agora,
             },
         )
-    from processo_seletivo.coincidencias.application.avisos import SOLICITACAO, preparar
+    if avisar_candidatos:
+        from processo_seletivo.coincidencias.application.avisos import SOLICITACAO, preparar
 
-    preparar(
-        caso=caso,
-        evento=SOLICITACAO,
-        solicitado_por=ATOR_DA_DETECCAO,
-        solicitado_em=agora,
-    )
+        preparar(
+            caso=caso,
+            evento=SOLICITACAO,
+            solicitado_por=ATOR_DA_DETECCAO,
+            solicitado_em=agora,
+        )
     if criado:
         from processo_seletivo.coincidencias.application.notificacoes import programar_abertura
 
-        programar_abertura(caso=caso, versao=versao)
+        programar_abertura(caso=caso)
     return caso
 
 

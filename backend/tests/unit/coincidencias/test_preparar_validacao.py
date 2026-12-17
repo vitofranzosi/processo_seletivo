@@ -32,10 +32,11 @@ def test_o_cronograma_pode_manter_as_inscricoes_abertas_por_varios_dias(monkeypa
     )
 
     assert cronograma[0]["endAt"] == datetime(2026, 12, 8, 23, 59, tzinfo=ZONA)
-    assert cronograma[1]["endAt"] == datetime(2026, 12, 9, 23, 59, tzinfo=ZONA)
-    assert cronograma[2]["startAt"] == datetime(2026, 12, 10, tzinfo=ZONA)
-    assert cronograma[2]["endAt"] == datetime(2026, 12, 11, 23, 59, tzinfo=ZONA)
-    assert cronograma[3]["startAt"] == datetime(2026, 12, 12, 9, tzinfo=ZONA)
+    assert cronograma[1]["startAt"] == datetime(2026, 12, 12, 9, tzinfo=ZONA)
+    # Sem os eventos de evidência e de revisão desde a `193` (FR-9572): o envio vai até o fim
+    # das inscrições, e a revisão não tem prazo próprio.
+    assert len(cronograma) == 3
+    assert not any("evid" in item["description"].lower() for item in cronograma)
 
 
 @pytest.mark.parametrize(

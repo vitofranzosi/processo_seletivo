@@ -90,7 +90,6 @@ from processo_seletivo.classificacao.application.selectors import (
     historico as historico_da_ordenacao,
 )
 from processo_seletivo.classificacao.domain import faixa
-from processo_seletivo.coincidencias.application import regra as regra_cpf_command
 from processo_seletivo.comissoes.application import alocacao as alocacao_app
 from processo_seletivo.comissoes.application import comissao as comissao_app
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
@@ -998,7 +997,6 @@ DESTINO_DA_PENDENCIA = {
     # defeito e informaria que não há caminho, que é exatamente o que a `FR-007` proíbe e o que a
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
-    "coincidentCpfRule": ("inscricao", "#inscricao-cpf-coincidente", True),
     # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
     # Conteúdo, que é onde ela se corrige.
     "validity": ("conteudo", "#validade-do-processo-seletivo", True),
@@ -2138,13 +2136,6 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "inscricao" and digitados is not None
                 else edital.requerimento_declaracao
             ),
-            "regra_cpf": (
-                digitados["regra_cpf"]
-                if etapa == "inscricao" and digitados is not None
-                else forms.regra_cpf_para_exibicao(edital)
-                if etapa == "inscricao"
-                else {}
-            ),
             "momentos_do_requerimento": MOMENTOS_DO_REQUERIMENTO,
             # A mesma regra, para o teto (RC-12): recusado, volta o texto digitado — um "0" que
             # sumisse do campo deixaria a pessoa sem saber o que a mensagem recusou.
@@ -3057,24 +3048,6 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         # O rótulo da etapa, como quem elabora a vê no assistente (FR-042).
         area=dict((chave, rotulo) for chave, rotulo, _ in ETAPAS_COMPOSICAO).get(etapa, ""),
     )
-    if etapa == "inscricao":
-        # Depois da recriação do Cronograma, porque a regra referencia os Eventos com `PROTECT`.
-        # A transação desta função torna a etapa um ato só: se a regra for recusada, teto,
-        # requerimento, documentos e Cronograma também voltam ao estado anterior.
-        _recarregar(edital)
-        regra = digitados["regra_cpf"]
-        resultado = regra_cpf_command.atualizar_regra(
-            actor=ator,
-            edital_id=edital.id,
-            expected_revision=edital.revision,
-            ativa=regra["ativa"],
-            evento_de_evidencia_id=regra["evento_evidencia"],
-            evento_de_revisao_id=regra["evento_revisao"],
-            email_institucional=regra["email"],
-            instrucoes=regra["instrucoes"],
-            prazo_de_guarda_dias=regra["retencao_dias"],
-            correlation_id=request.correlation_id,
-        )
     return resultado
 
 
@@ -6021,7 +5994,9 @@ OPERACOES = {
     # A declaração do Requerimento de Matrícula (029). Sem rótulo, a trilha exibiria o código cru
     # a quem responde *"quando o Edital passou a pedir isto?"*.
     "ALTERAR_REQUERIMENTO": "Alteração do Requerimento de Matrícula",
-    regra_cpf_command.OPERACAO: "Alteração da regra de CPF coincidente",
+    # A regra de CPF coincidente do Edital (182) saiu na `193`, e o comando com ela; os eventos
+    # que ele gravou continuam na trilha, e continuam precisando do rótulo.
+    "ALTERAR_REGRA_DE_CPF_COINCIDENTE": "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
     validade_command.OPERACAO: "Alteração da validade do processo seletivo",
@@ -7748,8 +7723,10 @@ def distribuicao(request, edital_id, etapa_id):
     # O conteúdo publicado é lido **uma vez** e entregue: `effective_version` custa duas consultas,
     # e a condição do corte da 014 precisa dos marcos que governam esta Etapa (014, R-005).
     conteudo_publicado = conteudo_vigente(edital)
+    # Sem a espera do período na leitura (193): a tela já a anuncia com aviso próprio, e sem
+    # panorama ela cairia na página de erro em vez de dizer até quando esperar.
     panorama = prontidao_013.panorama_da_etapa(
-        edital=edital, etapa=etapa, conteudo=conteudo_publicado
+        edital=edital, etapa=etapa, conteudo=conteudo_publicado, exigir_periodo=False
     )
     # **A agenda dentro da Distribuição** (179): o horário de cada inscrição, o filtro por sessão e
     # a coerência — lidos uma vez e entregues à listagem, que não consulta de novo (FR-8204).

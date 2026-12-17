@@ -1,0 +1,732 @@
+{
+ "edital": "58/2026",
+ "arquivo_verificado": "edital-058-2026.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 3,
+   "arquivo": 3
+  },
+  "eventos": {
+   "edital": 15,
+   "arquivo": 15
+  },
+  "documentos": {
+   "edital": 8,
+   "arquivo": 8
+  },
+  "etapas": {
+   "edital": 1,
+   "arquivo": 1
+  },
+  "criterios": {
+   "edital": 0,
+   "arquivo": 0
+  },
+  "vagas_total": {
+   "edital": 520,
+   "arquivo": 520
+  }
+ },
+ "conferencias": [
+  {
+   "item": "perfis[curso-010].codigo",
+   "no_arquivo": "010",
+   "no_edital": "010",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-010].vagas_imediatas",
+   "no_arquivo": "200",
+   "no_edital": "200",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-011].codigo",
+   "no_arquivo": "011",
+   "no_edital": "011",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-011].vagas_imediatas",
+   "no_arquivo": "200",
+   "no_edital": "200",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-012].codigo",
+   "no_arquivo": "012",
+   "no_edital": "012",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-012].vagas_imediatas",
+   "no_arquivo": "120",
+   "no_edital": "120",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-010].nome",
+   "no_arquivo": "Formação de Mediadores Pedagógicos para EaD – Público em geral",
+   "no_edital": "Curso Formação de Mediadores Pedagógicos para EaD / Perfil: Público em geral",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-011].nome",
+   "no_arquivo": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD – Público em geral",
+   "no_edital": "Curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD / Público em geral",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-012].nome",
+   "no_arquivo": "Acessibilização Pedagógica e Metodológica – Público em geral",
+   "no_edital": "Curso de Acessibilização Pedagógica e Metodológica / Público em geral",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "contagens.vagas_imediatas_total",
+   "no_arquivo": "520",
+   "no_edital": "520 (200+200+120)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "soma das vagas dos perfis",
+   "no_arquivo": "520",
+   "no_edital": "520 (quadro 3, linha Total de Vagas)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "quantidade de perfis",
+   "no_arquivo": "3",
+   "no_edital": "3 códigos (010, 011, 012)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-010].carga_horaria",
+   "no_arquivo": "60h",
+   "no_edital": "60h (Quadro 1)",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-011].carga_horaria",
+   "no_arquivo": "60 (sessenta) horas, com duração de 8 (oito) semanas",
+   "no_edital": "60 (sessenta) horas, 8 semanas (item 1.2)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-012].carga_horaria",
+   "no_arquivo": "60h",
+   "no_edital": "60 (Quadro da matriz do item 1.3)",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-011].requisitos (pós-graduação)",
+   "no_arquivo": "Possuir Pós-graduação Lato ou Stricto Sensu completa",
+   "no_edital": "3 c) só para o curso de Orientação",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[curso-010/012].requisitos (sem pós)",
+   "no_arquivo": "ausente",
+   "no_edital": "3 c) restrito ao curso de Orientação",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].modalidades",
+   "no_arquivo": "[]",
+   "no_edital": "edital não tem reserva de vagas nem ampla concorrência nomeada (Quadro 3 só 'Público em geral')",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].quadro_de_vagas",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não reparte vagas por modalidade",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].remuneracao/localidade",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não diz (cursos EaD, sem remuneração)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[*].cadastro_de_reserva",
+   "no_arquivo": "incerto (suplentes 6.9/6.10)",
+   "no_edital": "6.10: análise de até 30 suplentes por código de vaga para chamada imediata; não fala em cadastro de reserva",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01] Publicação do Edital",
+   "no_arquivo": "2026-06-12",
+   "no_edital": "12/06/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02] Inscrição",
+   "no_arquivo": "2026-06-12 a 2026-06-28 23:59",
+   "no_edital": "12/06/2026 a 28/06/2026; 23h59 no item 5.2",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03] Publicação da situação de inscrição e habilitados",
+   "no_arquivo": "2026-06-29",
+   "no_edital": "29/06/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04] Link da gravação do sorteio",
+   "no_arquivo": "2026-06-29",
+   "no_edital": "29/06/2026 (como no edital)",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05] Sorteio",
+   "no_arquivo": "2026-07-01 10:00",
+   "no_edital": "01/07/2026 às 10h",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06] Classificação preliminar",
+   "no_arquivo": "2026-07-01",
+   "no_edital": "01/07/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07] Resultado preliminar",
+   "no_arquivo": "2026-07-23",
+   "no_edital": "23/07/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-08] Recursos",
+   "no_arquivo": "2026-07-23 a 2026-07-26",
+   "no_edital": "23/07/2026 a 26/07/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-09] Resultado dos recursos",
+   "no_arquivo": "2026-07-29",
+   "no_edital": "29/07/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-10] Resultado final e homologação das matrículas",
+   "no_arquivo": "2026-07-29",
+   "no_edital": "29/07/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11a] Início Orientação 1ª turma (120 vagas)",
+   "no_arquivo": "2026-08-11",
+   "no_edital": "11/08/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11b] Início Orientação 2ª turma (80 vagas)",
+   "no_arquivo": "2026-10-06",
+   "no_edital": "06/10/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11c] Início Mediadores 1ª turma (80 vagas)",
+   "no_arquivo": "2026-08-11",
+   "no_edital": "11/08/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11d] Início Mediadores 2ª turma (120 vagas)",
+   "no_arquivo": "2026-10-06",
+   "no_edital": "06/10/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-11e] Início Acessibilização (120 vagas)",
+   "no_arquivo": "2026-10-06",
+   "no_edital": "06/10/2026",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma: quantidade de linhas",
+   "no_arquivo": "15 eventos (11 linhas, a 11 desdobrada em 5)",
+   "no_edital": "11 linhas numeradas; a 11 tem 5 sublinhas",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01,03,04,06,07,09,10].hora",
+   "no_arquivo": "ausente",
+   "no_edital": "a tabela não traz hora",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-08].fim.hora",
+   "no_arquivo": "ausente",
+   "no_edital": "a tabela e o texto não dão hora para o fim dos recursos",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].periodo_de_inscricao",
+   "no_arquivo": "true (só ele)",
+   "no_edital": "linha 2 é o período de inscrição",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas: quantidade",
+   "no_arquivo": "1 (análise documental, decisória)",
+   "no_edital": "edital não tem prova, nota, barema: sorteio + análise documental (6.3)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-analise-documental].forma",
+   "no_arquivo": "decisoria",
+   "no_edital": "deferimento/indeferimento após análise da documentação (6.3)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-analise-documental].eliminatoria/classificatoria",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não classifica a análise como eliminatória ou classificatória",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas[et-analise-documental].peso/nota_minima/nota_maxima",
+   "no_arquivo": "ausentes",
+   "no_edital": "edital não dá",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios (barema)",
+   "no_arquivo": "nenhum",
+   "no_edital": "edital não tem barema; o único número é a nota 60 do certificado (item 10.1), que não é critério de seleção",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-identificacao] (Documento de Identificação)",
+   "no_arquivo": "obrigatorio true, momento inscricao, sem perfil",
+   "no_edital": "Para todos os candidatos; item 5.4 a",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-cpf] (CPF)",
+   "no_arquivo": "obrigatorio true, momento inscricao, sem perfil",
+   "no_edital": "Para todos os candidatos; item 5.4 b",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-quitacao-eleitoral] (Comprovante de votação 2024 / quitação eleitoral)",
+   "no_arquivo": "obrigatorio true, momento inscricao, sem perfil",
+   "no_edital": "Para todos os candidatos; item 5.4 c",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-certidao] (Certidão de nascimento/casamento/averbação)",
+   "no_arquivo": "obrigatorio true, momento inscricao, sem perfil",
+   "no_edital": "Para todos os candidatos; item 5.4 d",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-diploma] (Diploma/Declaração de graduação)",
+   "no_arquivo": "obrigatorio true, momento inscricao, sem perfil",
+   "no_edital": "Para todos os candidatos; item 5.4 e",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-requerimento-matricula] (Requerimento de Matrícula – Anexo II)",
+   "no_arquivo": "obrigatorio true, momento inscricao, sem perfil",
+   "no_edital": "Para todos os candidatos; item 5.4 h",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-pos-graduacao].perfil",
+   "no_arquivo": "curso-011",
+   "no_edital": "Somente para candidatos inscritos no curso Orientação (5.4 f)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-pos-graduacao].momento/obrigatorio",
+   "no_arquivo": "inscricao / true",
+   "no_edital": "5.4 f, enviado na inscrição",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-militar].condicao",
+   "no_arquivo": "palavras do edital (sexo masculino, faixas de idade, militar da ativa)",
+   "no_edital": "5.4 g: restrito a homens nas faixas indicadas ou militar da ativa, embora rotulado 'para todos'",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos: quantidade",
+   "no_arquivo": "8",
+   "no_edital": "8 alíneas (a a h) em 5.4",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-diploma] vs item 5.13",
+   "no_arquivo": "documento único para os 3 cursos + pendência de ambiguidade",
+   "no_edital": "5.13 restringe declaração de colação ao curso Mediadores; 5.14 repete sem restrição",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[*].momento convocacao",
+   "no_arquivo": "nenhum",
+   "no_edital": "edital não pede documentos na matrícula (8.1 a: usa os da inscrição)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "1",
+   "no_edital": "4.2: apenas um dos cursos",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.prazo/unidade",
+   "no_arquivo": "6 meses",
+   "no_edital": "06 (seis) meses",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.marco",
+   "no_arquivo": "resultado_final",
+   "no_edital": "contado a partir da data de publicação do resultado final",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade.prorrogacao",
+   "no_arquivo": "vezes_nao_declaradas",
+   "no_edital": "prorrogável por igual período (sem dizer quantas vezes)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "identificacao.numero/ano",
+   "no_arquivo": "58 / 2026",
+   "no_edital": "EDITAL UNIFICADO Nº 58/2026",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "identificacao.titulo",
+   "no_arquivo": "Edital Unificado nº 58/2026 – Cursos de Formação Inicial e Continuada",
+   "no_edital": "idem",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: perfis[curso-010].origem",
+   "no_arquivo": "pagina 3",
+   "no_edital": "trecho existe na página 3: «010 Público em geral 200»",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: perfis[curso-012].origem",
+   "no_arquivo": "pagina 3",
+   "no_edital": "trecho existe na página 3: «012 Público em geral 120»",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: documentos[doc-cpf].origem",
+   "no_arquivo": "pagina 4",
+   "no_edital": "trecho existe na página 4: «b) Cadastro de Pessoas Físicas – CPF ou comprovante»",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: documentos[doc-militar].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «g) Certificado de Alistamento Militar»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: documentos[doc-requerimento-matricula].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «h) Requerimento de Matrícula – Anexo II»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: validade.origem",
+   "no_arquivo": "pagina 7",
+   "no_edital": "trecho existe na página 7: «6.11 A validade deste processo seletivo»",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: limite.origem",
+   "no_arquivo": "pagina 4",
+   "no_edital": "trecho existe na página 4: «4.2 O candidato fará sua opção»",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: etapas[0].origem",
+   "no_arquivo": "pagina 6",
+   "no_edital": "trecho existe na página 6: «6.3 ... O deferimento da inscrição»",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[classificacao].origem",
+   "no_arquivo": "pagina 6",
+   "no_edital": "trecho existe na página 6: «6.1 Na hipótese de haver número de inscritos superior»",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[convocacao].origem",
+   "no_arquivo": "pagina 7",
+   "no_edital": "trecho existe na página 7: «6.10 Para cada código de vaga»",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[recursos].origem",
+   "no_arquivo": "pagina 7",
+   "no_edital": "trecho existe na página 7: «7.1 Caberá recurso somente»",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[comissoes].origem",
+   "no_arquivo": "pagina 9",
+   "no_edital": "trecho existe na página 9: «11.6 Os casos omissos»",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: cadastro_de_reserva.evidencias[6.9]",
+   "no_arquivo": "pagina 7",
+   "no_edital": "trecho existe na página 7: «6.9 Caso haja candidatos desistentes»",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: cronograma[ev-05].origem",
+   "no_arquivo": "pagina 11",
+   "no_edital": "trecho existe na página 11: «Realização do Sorteio das vagas ... às 10h»",
+   "pagina": 11,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: identificacao.origem",
+   "no_arquivo": "pagina 1",
+   "no_edital": "trecho existe na página 1: «título na capa»",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: contagens.origem",
+   "no_arquivo": "pagina 3",
+   "no_edital": "trecho existe na página 3: «4.1 ... total de 520»",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].origem.trecho",
+   "no_arquivo": "'… 12/06/2026 a 28/06/2026 (hora final: item 5.2, até as 23h59 do horário de Brasília)'",
+   "no_edital": "a tabela traz só '12/06/2026 a 28/06/2026'; o parêntese é acréscimo do extrator",
+   "pagina": 11,
+   "veredito": "diverge",
+   "explicacao": "O trecho não é cópia literal: mistura o texto da tabela com um comentário do extrator. O valor 23:59 é legítimo (item 5.2, página 4)."
+  },
+  {
+   "item": "secoes[apresentacao] (preâmbulo)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais] (1.1 a 1.6)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[publico-alvo] (2.1)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[requisitos-gerais] (3 a-e)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[inscricao] (4.2, 5.1 a 5.17)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[classificacao] (6.1 a 6.7)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 6,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[convocacao] (6.9, 6.10, 8.2, 8.3)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[prazo-de-validade] (6.11)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[recursos] (7.1 a 7.6)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[matricula] (8.1)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 7,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[acesso-ao-curso] (9.1 a 9.3)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[certificado] (10.1 a 10.3)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[disposicoes-finais] (11.1 a 11.11 e 6.8)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido (amostra/leitura integral)",
+   "pagina": 8,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: texto inventado",
+   "no_arquivo": "nenhum",
+   "no_edital": "comparação com o fonte.txt: sem acréscimo",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: capítulo omitido",
+   "no_arquivo": "nenhum",
+   "no_edital": "capítulos 1 a 11 todos presentes (4.1 e quadro 3 vão para Perfis; 5.4 para documentos)",
+   "pagina": 1,
+   "veredito": "confere"
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "cronograma[ev-02].origem.trecho",
+   "no_arquivo": "'2 | Inscrição com envio de documentos. | 12/06/2026 a 28/06/2026 (hora final: item 5.2, até as 23h59 do horário de Brasília)'",
+   "no_edital": "A tabela do Anexo I diz só '12/06/2026 a 28/06/2026'; as 23h59 estão no item 5.2 (página 4)",
+   "pagina": 11,
+   "correcao_sugerida": "Usar trecho literal da tabela e citar o item 5.2 (página 4) como evidência separada da hora final; o valor 23:59 está correto."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "pendencias[ambiguidade/etapas].texto",
+   "no_arquivo": "'Não há recurso para inscrição indeferida por documentação (5.10 e 5.4 h)'",
+   "no_edital": "5.10 veda recurso só para inscrição com dados incompletos / anexos incorretos / problema técnico, e 5.4 h só para o Requerimento incompleto ou incorreto; 5.11 indefere a documentação defeituosa sem dizer se cabe recurso, e 6.10 admite recurso do suplente com documentação indeferida",
+   "pagina": 5,
+   "correcao_sugerida": "Reescrever: 5.10 e 5.4 h vedam recurso em casos específicos; para os demais indeferimentos documentais o edital é omisso ou contraditório (6.10)."
+  },
+  {
+   "gravidade": "omissao",
+   "item": "pendencias (classificacao, itens 6.5 e 6.6)",
+   "no_arquivo": "descreve o sorteio como feito 'na sala de reuniões do Cefor, transmitido no YouTube' sem sinalizar a contradição",
+   "no_edital": "6.5: realizado no salão de Reuniões, terceiro piso do prédio do Cefor; 6.6: realizado de forma on-line, transmitido no YouTube",
+   "pagina": 6,
+   "correcao_sugerida": "Registrar pendência de ambiguidade/divergência na fonte: sorteio presencial (6.5) versus on-line (6.6)."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [
+  "Contradição entre 6.5 (sorteio no salão de Reuniões do Cefor) e 6.6 (sorteio on-line) não registrada como divergência/ambiguidade (só descrita de forma harmonizada na pendência de classificação).",
+  "Item 5.15 (comprovação do término da graduação até 30 dias após o início do curso, por e-mail) aparece só na pendência de ambiguidade do diploma e nas seções; não há documento de momento posterior ao início — aceitável, mas não estruturado."
+ ],
+ "parecer": "fiel com ressalvas",
+ "resumo": "Perfis, vagas (200/200/120 = 520), cronograma (15 eventos com as datas exatas, inclusive a gravação do sorteio dois dias antes dele), documentos (8, com a restrição de pós-graduação ao Perfil 011 e a condição do alistamento militar), limite de uma inscrição e validade de 6 meses conferem com o edital, sem valor inventado. Há três ressalvas pequenas: um trecho de origem do evento de inscrição que não é literal, uma generalização na pendência sobre recurso de indeferimento documental e a contradição 6.5 x 6.6 (sorteio presencial versus on-line) não sinalizada."
+}

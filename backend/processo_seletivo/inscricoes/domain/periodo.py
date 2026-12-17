@@ -82,9 +82,10 @@ def periodo_de_inscricoes(
     **A suspensão é obrigatória, e sem padrão** (194, FR-9622, T-003). Ela é a suspensão *aberta*
     do Edital, ou `None`. Um parâmetro opcional deixaria cada chamador esquecido lendo "aberto"
     com o recebimento parado — exatamente o defeito que a suspensão existe para evitar —;
-    obrigatório, o esquecimento é `TypeError`, e a suíte o acusa. O único `None` sem consulta é o
-    da validação do conteúdo, cujas conferências são sobre as datas declaradas, e não sobre o
-    recebimento.
+    obrigatório, o esquecimento é `TypeError`, e a suíte o acusa. Os `None` sem consulta são
+    declarados, cada um com o porquê: o da validação do conteúdo, cujas conferências são sobre as
+    datas declaradas, e não sobre o recebimento; e os da janela do documento de identificação do
+    CPF coincidente (`coincidencias/`), pela `QE-6` da 194, provisória.
     """
     base = _pelas_datas(conteudo, agora)
     # A suspensão vale a partir do instante do ato (FR-9601): quem pergunta pelo período num

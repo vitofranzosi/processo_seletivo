@@ -46,8 +46,9 @@ def test_candidato_recebe_somente_o_proprio_efeito(caso_de_cpf_da_maria):
     assert "CPF" not in efeitos[cenario.inscricao.id]["rotulo"]
     assert cenario.inscricao.email not in efeitos[cenario.inscricao.id]["rotulo"]
     assert efeitos[cenario.inscricao.id]["fundamento"] == "Única no Perfil"
-    assert "prazo_de_revisao" in efeitos[cenario.inscricao.id]
-    assert "canal_de_revisao" in efeitos[cenario.inscricao.id]
+    # 193 (FR-9530, FR-9550): sem prazo de revisão e sem canal próprio da regra.
+    assert "prazo_de_revisao" not in efeitos[cenario.inscricao.id]
+    assert "canal_de_revisao" not in efeitos[cenario.inscricao.id]
 
 
 def test_acompanhamento_mostra_so_o_efeito_da_propria_inscricao(client, caso_de_cpf_da_maria):

@@ -35,18 +35,18 @@ def _conteudo():
     }
 
 
-def test_reaproveitamento_remapeia_as_duas_janelas_da_regra():
+def test_reaproveitamento_nao_leva_a_regra_legada():
+    # 193 (FR-9505): a cópia de um Edital com a regra da `182` não a traz ao rascunho.
     conteudo = _conteudo()
     mapa = mapa_de_identidades(conteudo)
 
     copiado = remapear(conteudo, mapa)
 
-    assert copiado["coincidentCpfRule"]["evidenceEventId"] == mapa[EVIDENCIA]
-    assert copiado["coincidentCpfRule"]["reviewEventId"] == mapa[REVISAO]
-    assert copiado["coincidentCpfRule"]["institutionalEmail"] == "selecao@ifes.edu.br"
+    assert copiado["coincidentCpfRule"] is None
 
 
-def test_pdf_diz_janelas_canal_regra_de_ordem_e_limite():
+def test_pdf_de_versao_legada_ainda_diz_a_regra_publicada():
+    """O PDF de uma versão publicada pela `182` continua a imprimir o que ela publicou."""
     texto = " ".join(regra_de_cpf_coincidente(_conteudo()))
 
     assert "todas permanecem recebidas" in texto

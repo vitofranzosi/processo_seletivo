@@ -11,7 +11,6 @@ from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives
 
 from processo_seletivo.comissoes.models import Funcao, MembroComissao
-from processo_seletivo.publicacoes.models import VersaoConsolidada
 from processo_seletivo.seguranca.models import Vinculo
 from processo_seletivo.shared import correio
 from processo_seletivo.shared.application.commands import after_commit
@@ -35,8 +34,11 @@ def _emails_das_pessoas(subjects):
     }
 
 
-def destinatarios(*, caso, email_institucional):
-    """Presidência ativa; sem ela, Gestores vigentes do escopo; sempre a caixa publicada."""
+def destinatarios(*, caso):
+    """Presidência ativa; sem ela, Gestores vigentes do escopo (182, FR-8460a).
+
+    Sem a caixa institucional desde a `193` (FR-9550): ela vinha da regra do Edital, que saiu.
+    """
     presidentes = set(
         MembroComissao.objects.filter(
             processo=caso.edital.processo,
@@ -57,8 +59,6 @@ def destinatarios(*, caso, email_institucional):
             .exclude(pessoa__email="")
             .values_list("pessoa__email", flat=True)
         )
-    if email_institucional:
-        emails.add(email_institucional.strip())
     return tuple(sorted(email for email in emails if email))
 
 
@@ -80,17 +80,13 @@ def _entregar(*, para, caso):
     mensagem.send(fail_silently=False)
 
 
-def notificar(caso_id, versao_id):
+def notificar(caso_id):
     """Entrega após o commit; uma falha técnica nunca volta à transação da inscrição."""
     from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
 
     try:
         caso = CasoDeCpfCoincidente.objects.select_related("edital__processo").get(pk=caso_id)
-        versao = VersaoConsolidada.objects.only("content").get(pk=versao_id)
-        regra = versao.content.get("coincidentCpfRule") or {}
-        enderecos = destinatarios(
-            caso=caso, email_institucional=regra.get("institutionalEmail", "")
-        )
+        enderecos = destinatarios(caso=caso)
     except Exception:
         logger.exception(
             "Falha ao preparar aviso operacional de CPF coincidente.",
@@ -115,6 +111,6 @@ def notificar(caso_id, versao_id):
             )
 
 
-def programar_abertura(*, caso, versao):
+def programar_abertura(*, caso):
     """Agenda uma vez, apenas quando o agregado acaba de nascer."""
-    after_commit(lambda: notificar(caso.id, versao.id))
+    after_commit(lambda: notificar(caso.id))

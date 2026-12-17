@@ -1,0 +1,616 @@
+{
+  "contrato": "gps.edital.configuracao/1",
+  "produzido_por": {
+    "ferramenta": "Skill do GPS gps-arquivo-de-configuracao, executada por Claude",
+    "versao": "1.0.0",
+    "em": "2026-12-16"
+  },
+  "fonte": {
+    "arquivo": "edital-069-2026-com-anexos.pdf",
+    "paginas": 9,
+    "sha256": "fb566722a4f54badb4160cf754c8716ca2e5d2689aa4d20cdeac6ddb114a37ef",
+    "observacao": "PDF de 9 páginas: Edital (páginas 1 a 8, incluindo Anexo I na p. 7 e Anexo II – Procuração na p. 8) e Anexo I – Documentos para matrícula, anexo avulso (página 9). As duas versões do Anexo I divergem; ver pendências."
+  },
+  "contagens": {
+    "perfis": {
+      "valor": 1,
+      "origem": {
+        "pagina": 3,
+        "item": "preâmbulo",
+        "trecho": "preenchimento de 06 (seis) vagas remanescentes do curso Técnico Subsequente em Multimeios Didáticos"
+      }
+    },
+    "vagas_imediatas_total": {
+      "valor": 6,
+      "origem": {
+        "pagina": 3,
+        "item": "preâmbulo",
+        "trecho": "preenchimento de 06 (seis) vagas remanescentes"
+      }
+    },
+    "eventos_do_cronograma": {
+      "valor": 7,
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "CRONOGRAMA DA CHAMADA PÚBLICA"
+      }
+    },
+    "documentos": {
+      "valor": 11,
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I",
+        "trecho": "ANEXO I – DOCUMENTOS PARA MATRÍCULA"
+      }
+    }
+  },
+  "identificacao": {
+    "numero": "69",
+    "ano": 2026,
+    "titulo": "Edital Nº 69/2026 – Chamada Pública para Cadastro de Reserva de Vagas Remanescentes do Curso Técnico Subsequente em Multimeios Didáticos",
+    "origem": {
+      "pagina": 1,
+      "item": "capa",
+      "trecho": "EDITAL Nº 69/2026 – CHAMADA PÚBLICA PARA CADASTRO DE RESERVA DE VAGAS REMANESCENTES DO CURSO TÉCNICO SUBSEQUENTE EM MULTIMEIOS DIDÁTICOS"
+    }
+  },
+  "limite_de_inscricoes_por_candidato": {
+    "estado": "ausente"
+  },
+  "validade": {
+    "estado": "ausente"
+  },
+  "perfis": [
+    {
+      "ref": "multimeios-didaticos",
+      "nome": "Curso Técnico Subsequente em Multimeios Didáticos",
+      "descricao": "Vagas remanescentes do Edital Multicampi Nº 20/2026, para ingresso no segundo semestre do ano letivo de 2026.",
+      "localidade": "Cefor, Vitória/ES",
+      "vagas_imediatas": 6,
+      "cadastro_de_reserva": {
+        "estado": "incerto",
+        "motivo": "O edital forma um cadastro de reserva por sorteio e fala em “lista de suplentes”, mas não declara se é limitado ou ilimitado nem seu tamanho.",
+        "evidencias": [
+          {
+            "pagina": 3,
+            "item": "preâmbulo",
+            "trecho": "chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes"
+          },
+          {
+            "pagina": 5,
+            "item": "7.2",
+            "trecho": "Em caso de vagas não ocupadas, os candidatos suplentes serão convocados"
+          }
+        ]
+      },
+      "requisitos": [
+        "Ler atentamente este edital.",
+        "Acesso a computador com internet.",
+        "Ter concluído o Ensino Médio.",
+        "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais."
+      ],
+      "carga_horaria": "1200 horas",
+      "modalidades": [],
+      "origem": {
+        "pagina": 3,
+        "item": "preâmbulo",
+        "trecho": "chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes do curso Técnico Subsequente em Multimeios Didáticos"
+      }
+    }
+  ],
+  "cronograma": [
+    {
+      "ref": "ev-01",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação do edital",
+      "inicio": {
+        "data": "2026-07-03",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "www.cefor.ifes.edu.br",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "1 Publicação do edital 03/07/2026 www.cefor.ifes.edu.br"
+      }
+    },
+    {
+      "ref": "ev-02",
+      "tipo": "INSCRICAO",
+      "descricao": "Período de Inscrição",
+      "inicio": {
+        "data": "2026-07-03",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": {
+        "data": "2026-07-20",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "periodo_de_inscricao": true,
+      "local": "Link disponibilizado na página do processo seletivo",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "2 Período de Inscrição 03/07/2026 à 20/07/2026 Link disponibilizado na página do processo seletivo"
+      }
+    },
+    {
+      "ref": "ev-03",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação da relação dos inscritos e habilitados para o sorteio",
+      "inicio": {
+        "data": "2026-07-21",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Página da chamada pública.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "3 Publicação da relação dos inscritos e habilitados para o sorteio 21/07/2026 Página da chamada pública."
+      }
+    },
+    {
+      "ref": "ev-04",
+      "tipo": "SORTEIO",
+      "descricao": "Sorteio para classificação do cadastro de reserva",
+      "inicio": {
+        "data": "2026-07-22",
+        "hora": "10:00"
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Canal do Ifes/Cefor no Youtube.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "4 Sorteio para classificação do cadastro de reserva 22/07/2026 às 10h Canal do Ifes/Cefor no Youtube."
+      }
+    },
+    {
+      "ref": "ev-05",
+      "tipo": "RESULTADO",
+      "descricao": "Publicação do Resultado do Sorteio",
+      "inicio": {
+        "data": "2026-07-23",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Sorteio online no canal do Cefor no Youtube.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "5 Publicação do Resultado do Sorteio 23/07/2026 Sorteio online no canal do Cefor no Youtube."
+      }
+    },
+    {
+      "ref": "ev-06",
+      "tipo": "PUBLICACAO",
+      "descricao": "Publicação da convocação para entrega de documentos",
+      "inicio": {
+        "data": "2026-07-23",
+        "hora": {
+          "estado": "ausente"
+        }
+      },
+      "fim": null,
+      "periodo_de_inscricao": false,
+      "local": "Página da chamada pública.",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "6 Publicação da convocação para entrega de documentos 23/07/2026 Página da chamada pública."
+      }
+    },
+    {
+      "ref": "ev-07",
+      "tipo": "MATRICULA",
+      "descricao": "Período para entrega de documentos",
+      "inicio": {
+        "data": "2026-07-27",
+        "hora": "07:00"
+      },
+      "fim": {
+        "data": "2026-07-31",
+        "hora": "18:00"
+      },
+      "periodo_de_inscricao": false,
+      "local": "Secretaria Acadêmica do Cefor. R. Barão de Mauá, 30 – Jucutuquara, Vitória – ES, Cep. 29.040-860. Tel.: (27) 3198-0903",
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "7 Período para entrega de documentos. 27/07/2026 à 31/07/2026 07h as 18h Secretaria Acadêmica do Cefor."
+      }
+    }
+  ],
+  "documentos": [
+    {
+      "ref": "doc-identificacao",
+      "nome": "Documento de Identificação (frente e verso)",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; bem como as carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, a",
+        "trecho": "a) Documento de Identificação (frente e verso). (Para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-cpf",
+      "nome": "Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Comprovante obtido no site da Receita Federal pelo link https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, b",
+        "trecho": "b) Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral, obtido no site da receita federal (Para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-titulo-eleitor",
+      "nome": "Título de eleitor e comprovante da última votação ou certidão de quitação eleitoral",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Título de eleitor (frente e verso) e comprovante da última votação (1º e 2º turno, se houver) OU Título de eleitor (frente e verso) e certidão de quitação com as obrigações eleitorais (pode ser emitida no site do TSE). Poderá ser enviado o “print” da tela do e-Título do candidato, para fins de comprovação do Título de eleitor.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, c",
+        "trecho": "c) Título de eleitor (frente e verso) e comprovante da última votação (1º e 2º turno, se houver) OU Título de eleitor (frente e verso)e certidão de quitação com as obrigações eleitorais"
+      }
+    },
+    {
+      "ref": "doc-certidao-civil",
+      "nome": "Certidão de Nascimento ou Casamento ou Certidão de Averbação ou Declaração de União Estável",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Declaração de União Estável registrada em cartório.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, d",
+        "trecho": "d) Certidão de Nascimento ou Casamento ou Certidão de Averbação ou Declaração de União Estável (registrada em cartório); (Para todos os candidatos);"
+      }
+    },
+    {
+      "ref": "doc-alistamento-militar",
+      "nome": "Certificado de Alistamento Militar, Certificado de Reservista, Dispensa ou Isenção, ou documento de militar da ativa",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 anos e que estão nos últimos seis meses do ano em que completam 18 anos de idade OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 anos, OU, no caso de candidato militar, documento que comprove ser militar da ativa.",
+      "condicao": "candidatos do sexo masculino maiores de 17 anos, nos últimos seis meses do ano em que completam 18 (alistamento); do sexo masculino maiores de 18 anos (reservista, dispensa ou isenção); ou candidato militar (militar da ativa)",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, e",
+        "trecho": "e) Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 (dezessete) anos ... (Para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-historico-medio",
+      "nome": "Histórico Escolar do Ensino Médio ou Certificação do Ensino Médio (Enem ou Encceja)",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Original e cópia.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, f",
+        "trecho": "f) Histórico Escolar do Ensino Médio ou Certificação do Ensino Médio obtida através da realização do Enem ou Encceja (original e cópia); (Para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-equivalencia-exterior",
+      "nome": "Declaração de equivalência de estudos feitos no exterior",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Com tradução feita por tradutor juramentado.",
+      "condicao": "quando for o caso",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, g",
+        "trecho": "g) Declaração de equivalência de estudos feitos no exterior, com tradução feita por tradutor juramentado, quando for o caso; (Para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-residencia",
+      "nome": "Comprovação de residência atualizado",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, h",
+        "trecho": "h) Comprovação de residência atualizado; (Para todos os candidatos)"
+      }
+    },
+    {
+      "ref": "doc-vacinal",
+      "nome": "Declaração de Atualização Vacinal",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Emitida pelas Salas de Vacinação das unidades de saúde municipais. Caso o aluno não esteja de posse da referida declaração até a data da matrícula, a situação deverá ser regularizada em até 30 (trinta) dias, sob pena de comunicação imediata ao Conselho Tutelar para adoção das ações cabíveis, no caso de alunos menores de 18 anos.",
+      "condicao": "Para todos os candidatos menores de 18 anos",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, i",
+        "trecho": "i) Declaração de Atualização Vacinal emitida pelas Salas de Vacinação ... (Para todos os candidatos menores de 18 anos)."
+      }
+    },
+    {
+      "ref": "doc-requerimento-matricula",
+      "nome": "Requerimento de matrícula",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Preenchimento do Requerimento de matrícula, que será fornecido no ato da matrícula presencial.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, j",
+        "trecho": "j) Preenchimento do Requerimento de matrícula, que será fornecido no ato da matrícula presencial."
+      }
+    },
+    {
+      "ref": "doc-termo-dados",
+      "nome": "Termo de Consentimento de Tratamento de Dados",
+      "obrigatorio": true,
+      "momento": "convocacao",
+      "perfil": "multimeios-didaticos",
+      "instrucoes": "Preenchimento do Termo de Consentimento de Tratamento de Dados, que será fornecido no ato da matrícula presencial.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, k",
+        "trecho": "k) Preenchimento do Termo de Consentimento de Tratamento de Dados, que será fornecido no ato da matrícula presencial."
+      }
+    }
+  ],
+  "secoes": [
+    {
+      "chave": "apresentacao",
+      "texto": "A Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor) do Instituto Federal de Educação do Espírito Santo (Ifes) no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, faz saber que estarão abertas as inscrições para chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes do curso Técnico Subsequente em Multimeios Didáticos, para ingresso no segundo semestre do ano letivo de 2026.\nO processo seletivo visa o preenchimento das vagas não preenchidas pelo Edital Multicampi Nº 20/2026, seguindo as condições apresentadas neste edital.",
+      "origem": {
+        "pagina": 3,
+        "item": "preâmbulo",
+        "trecho": "A Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor) do Instituto Federal de Educação do Espírito Santo (Ifes) no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, faz saber que estarão abertas as inscrições para chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes do curso Técnico Subsequente "
+      }
+    },
+    {
+      "chave": "informacoes-gerais",
+      "texto": "1. SOBRE O CURSO\n1.1 O curso tem como principal objetivo:\nO objetivo deste curso é formar Técnicos em Multimeios Didáticos, que possam atuar em atividades relacionadas ao planejamento, execução, controle e avaliação de funções de apoio tecnológico e educacional, junto à comunidade escolar e a espaços educativos não formais, quanto à utilização de multimeios didáticos e tecnologias.\n1.2 O curso tem duração de 18 (dezoito) meses, acontece na modalidade a distância, com atividades letivas presenciais previamente agendadas. As atividades letivas presenciais acontecerão no Cefor, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais.\n1.3 Matriz Curricular: Curso Técnico em Multimeios Didáticos, regime semestral, 19 componentes curriculares em 3 períodos, total de 1200 horas (quadro no edital, páginas 3 e 4).\n1.4 O curso terá carga horária de 1200 horas, na modalidade a distância, com momentos presenciais previamente agendados. As atividades pedagógicas a distância serão realizadas utilizando o ambiente virtual de aprendizagem – Moodle.",
+      "origem": {
+        "pagina": 3,
+        "item": "1",
+        "trecho": "1. SOBRE O CURSO"
+      }
+    },
+    {
+      "chave": "requisitos-gerais",
+      "texto": "2. REQUISITOS PARA INSCRIÇÃO\nPara participar deste Edital o candidato deverá atender aos seguintes requisitos:\na) Ler atentamente este edital;\nb) Acesso a computador com internet;\nc) Ter concluído o Ensino Médio;\nd) Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais.",
+      "origem": {
+        "pagina": 4,
+        "item": "2",
+        "trecho": "2. REQUISITOS PARA INSCRIÇÃO"
+      }
+    },
+    {
+      "chave": "inscricao",
+      "texto": "3. INSCRIÇÃO\n3.1 A inscrição implica a aceitação das condições estabelecidas pelo Ifes neste Edital, das quais o candidato ou seu representante legal não poderá, em hipótese alguma, alegar desconhecimento.",
+      "origem": {
+        "pagina": 4,
+        "item": "3",
+        "trecho": "3. INSCRIÇÃO"
+      }
+    },
+    {
+      "chave": "classificacao",
+      "texto": "4. DA CLASSIFICAÇÃO\n4.1 Para efeito de classificação será realizado sorteio eletrônico.\n4.2 O Software usado pelo CEFOR já é utilizado por outros Institutos Federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.",
+      "origem": {
+        "pagina": 4,
+        "item": "4",
+        "trecho": "4. DA CLASSIFICAÇÃO"
+      }
+    },
+    {
+      "chave": "informacoes-gerais",
+      "texto": "5. DA ELIMINAÇÃO DO CANDIDATO\n5.1. Será ELIMINADO, sem prejuízo das sanções penais cabíveis, o candidato que, a qualquer tempo:\nI. Não atender aos pré-requisitos estabelecidos para o curso de interesse.\nII. Cometer falsidade ideológica com prova documental, conforme previsto no Art. 299 do Código Penal.\nIII. Utilizar ou tentar utilizar meios fraudulentos ou ilegais para obter classificação própria ou de terceiros.\nIV. Burlar ou tentar burlar quaisquer normas definidas neste Edital e/ou em outros instrumentos normativos relativos desta Chamada Pública.\nV. Comprovada existência de dolo, irregularidade, má-fé ou fraude, apurada em procedimento que lhe assegure o contraditório e a ampla defesa.",
+      "origem": {
+        "pagina": 4,
+        "item": "5",
+        "trecho": "5. DA ELIMINAÇÃO DO CANDIDATO"
+      }
+    },
+    {
+      "chave": "matricula",
+      "texto": "6. DA ENTREGA DE DOCUMENTOS\n6.1. Os candidatos convocados para realização da entrega de documentos deverão comparecer pessoalmente ao CEFOR, na data indicada no ato da convocação, para apresentação dos documentos de matrícula (ANEXO I).\n6.2 A entrega de documentos dos candidatos classificados poderá ser realizada pelo próprio candidato, caso seja maior de idade, ou pelo responsável legal, se menor de idade. Também será aceita a entrega por terceiro, desde que apresente uma procuração simples (ANEXO II), acompanhada de toda a documentação exigida e cópia da carteira de identidade do procurador.\n6.3. O candidato classificado que não realizar a entrega de documentos na data estabelecida no cronograma (ANEXO I) será RECLASSIFICADO e poderá ser convocado novamente após o esgotamento da lista de suplentes.",
+      "origem": {
+        "pagina": 4,
+        "item": "6",
+        "trecho": "6. DA ENTREGA DE DOCUMENTOS"
+      }
+    },
+    {
+      "chave": "convocacao",
+      "texto": "7. DO PREENCHIMENTO DAS VAGAS\n7.1 O critério de preenchimento das vagas seguirá rigorosamente a ordem de classificação do candidato, conforme o critério descrito no item 4.1.\n7.2 Em caso de vagas não ocupadas, os candidatos suplentes serão convocados por meio de publicação no site do Cefor, respeitando o prazo máximo permitido no calendário acadêmico do campus.\n7.3 O Cefor reserva-se o direito de estabelecer contato individual com cada candidato convocado em chamada de suplentes. No entanto, o Cefor não se responsabilizará pelo não contato devido a problemas técnicos com o telefone ou e-mail informado, à falta do número ou endereço de contato, ou ainda, a erros sobre essas informações.",
+      "origem": {
+        "pagina": 5,
+        "item": "7",
+        "trecho": "7. DO PREENCHIMENTO DAS VAGAS"
+      }
+    },
+    {
+      "chave": "disposicoes-finais",
+      "texto": "8. DAS DISPOSIÇÕES FINAIS\n8.1 A constatação de qualquer tipo de fraude na realização do processo sujeita a pessoa envolvida à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a matrícula.\n8.2 Qualquer cidadão é parte legítima para impugnar este Edital por irregularidade na aplicação da legislação pertinente, devendo protocolar o pedido nos campi onde estão sendo oferecidos os cursos, até 05 (cinco) dias úteis após sua publicação.\n8.3 Sempre que necessário, serão divulgadas normas complementares e avisos oficiais no site do Cefor.\n8.4 A inscrição nesta chamada pública implicará conhecimento e tácita aceitação das condições estabelecidas no presente Edital.\n8.5 Os candidatos que tiverem a matrícula confirmada estarão sujeitos ao Regimento Interno do campus.\n8.6 É de responsabilidade exclusiva do candidato e seu responsável legal, quando menor de idade, informar-se acerca de Editais e Normas Complementares, avisos e chamadas oficiais da chamada pública edital 69/2026 para o 2º semestre/2026 e de todas as etapas de confirmação de vaga e matrícula.\n8.7 O transporte dos alunos para os campi do Cefor, para fins de estudo, será de responsabilidade dos pais/responsáveis legais ou do próprio aluno.\n8.8 Em observância à Portaria Normativa nº 18, de 11 de outubro de 2012 - MEC, os documentos relativos a esta Chamada Pública NÃO SERÃO DEVOLVIDOS aos candidatos que não forem classificados ou aprovados nas vagas disponíveis, ou que tiverem sua matrícula cancelada durante o período de vigência deste processo. Esses documentos passarão a compor o acervo da Instituição e permanecerão arquivados por um período de 05 (cinco) anos. Transcorrido este prazo o Ifes adotará procedimentos de eliminação da documentação.\n8.9 Os casos omissos serão resolvidos pelo Setor de Seleção do Cefor em conjunto com a Coordenadoria Geral de Ensino.\n8.10 O candidato que já se encontre matriculado em um dos cursos de técnico de nível médio de quaisquer Campi do Ifes será automaticamente desligado do curso que esteja frequentando caso opte pela matrícula do novo curso (Portaria nº 1.466 de 15/12/2011 e Resolução CS 59/2011).",
+      "origem": {
+        "pagina": 5,
+        "item": "8",
+        "trecho": "8. DAS DISPOSIÇÕES FINAIS"
+      }
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "classificacao",
+      "texto": "Item 4.1 e 4.2: a classificação é por sorteio eletrônico, sem notas nem critérios; o software já é usado por outros Institutos Federais e sorteia a ordem dos números. Para auditoria, o campo “Semente utilizada” fica ao fim da página do sorteio. O edital não diz como a ordem sorteada se desdobra em lista de classificados e lista de suplentes. Configure na Classificação (sorteio, em 22/07/2026 às 10h).",
+      "origem": {
+        "pagina": 4,
+        "item": "4.1 e 4.2",
+        "trecho": "4.1 Para efeito de classificação será realizado sorteio eletrônico."
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "desempate",
+      "texto": "O edital não prevê desempate (a classificação é por sorteio) nem nota de corte.",
+      "origem": {
+        "pagina": 4,
+        "item": "4",
+        "trecho": "4.1 Para efeito de classificação será realizado sorteio eletrônico."
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "convocacao",
+      "texto": "Itens 6.1, 7.1 a 7.3: o preenchimento segue rigorosamente a ordem de classificação do sorteio; os convocados comparecem pessoalmente ao Cefor, na data indicada no ato da convocação, com os documentos do Anexo I; vagas não ocupadas são preenchidas por convocação de suplentes por publicação no site do Cefor, respeitado o prazo máximo do calendário acadêmico do campus; o Cefor pode contatar individualmente, sem responsabilidade por falha de contato. O edital não diz quantos suplentes se convocam por chamada nem quantas chamadas há. Configure na Convocação.",
+      "origem": {
+        "pagina": 5,
+        "item": "7.1 a 7.3",
+        "trecho": "7.2 Em caso de vagas não ocupadas, os candidatos suplentes serão convocados por meio de publicação no site do Cefor"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "convocacao",
+      "texto": "Item 6.3: o candidato classificado que não entregar os documentos na data do cronograma será RECLASSIFICADO e poderá ser convocado novamente após o esgotamento da lista de suplentes. O edital não diz em que posição ele volta nem como se ordenam os reclassificados entre si. Configure na Convocação.",
+      "origem": {
+        "pagina": 5,
+        "item": "6.3",
+        "trecho": "será RECLASSIFICADO e poderá ser convocado novamente após o esgotamento da lista de suplentes"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "convocacao",
+      "texto": "Item 6.2: a entrega de documentos pode ser feita pelo candidato (maior de idade), pelo responsável legal (menor de idade) ou por terceiro com procuração simples (Anexo II), toda a documentação exigida e cópia da identidade do procurador. O Anexo II é formulário e não foi estruturado como documento nem como seção.",
+      "origem": {
+        "pagina": 5,
+        "item": "6.2",
+        "trecho": "Também será aceita a entrega por terceiro, desde que apresente uma procuração simples (ANEXO II)"
+      }
+    },
+    {
+      "tipo": "fora_do_escopo",
+      "assunto": "recursos",
+      "texto": "O edital não prevê recurso contra o resultado do sorteio nem etapa recursal no cronograma. O único instrumento é a impugnação do edital (item 8.2): qualquer cidadão, por irregularidade na aplicação da legislação pertinente, protocolando o pedido nos campi onde os cursos são oferecidos, até 05 dias úteis após a publicação do edital.",
+      "origem": {
+        "pagina": 5,
+        "item": "8.2",
+        "trecho": "Qualquer cidadão é parte legítima para impugnar este Edital por irregularidade na aplicação da legislação pertinente"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "perfis",
+      "texto": "O edital abre um cadastro de reserva para 06 vagas remanescentes e fala em “lista de suplentes”, mas não diz o tamanho do cadastro (todos os inscritos habilitados ou um limite). Por isso o cadastro de reserva do Perfil ficou como incerto. As 06 vagas são as não preenchidas pelo Edital Multicampi Nº 20/2026; o edital não diz se as reservas de vagas daquele edital se aplicam a esta chamada e não traz modalidades nem quadro de vagas.",
+      "refs": [
+        "multimeios-didaticos"
+      ],
+      "origem": {
+        "pagina": 3,
+        "item": "preâmbulo",
+        "trecho": "chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "cronograma",
+      "texto": "Evento 7: a tabela diz “27/07/2026 à 31/07/2026, 07h as 18h”. Lido como horário diário, não como início às 07h do primeiro dia e fim às 18h do último. O arquivo grava início 27/07 07:00 e fim 31/07 18:00; confira. Os eventos 1, 3, 5 e 6 não têm hora, e o evento 2 (inscrição) não diz hora de início nem de término: decida na importação.",
+      "refs": [
+        "ev-07",
+        "ev-02"
+      ],
+      "origem": {
+        "pagina": 2,
+        "item": "Cronograma",
+        "trecho": "27/07/2026 à 31/07/2026 07h as 18h"
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "documentos",
+      "texto": "O PDF traz duas versões do Anexo I – Documentos para matrícula: a da página 7 (parte do edital) e a da página 9 (anexo avulso, que no portal tem “edital_99” no nome do arquivo). Diferenças: (c) p.7 pede comprovante da última votação das eleições de 2024 ou certidão de quitação, p.9 pede título de eleitor (frente e verso) com comprovante ou certidão e aceita print do e-Título; (d) p.7 aceita Declaração de União Estável mas exige a Certidão de Nascimento, p.9 aceita a declaração registrada em cartório; (i) p.7 não tem a Declaração de Atualização Vacinal de menores de 18 anos, p.9 tem. Requerimento de matrícula e Termo de Consentimento são (i) e (j) na p.7 e (j) e (k) na p.9. Este arquivo estruturou a versão da página 9; decida qual vale.",
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I (p. 7 e p. 9)",
+        "trecho": "i) Declaração de Atualização Vacinal emitida pelas Salas de Vacinação das unidades de saúde municipais."
+      }
+    },
+    {
+      "tipo": "divergencia_na_fonte",
+      "assunto": "documentos",
+      "texto": "Itens 6.1 e 6.3 citam o ANEXO I; o 6.3 o cita como “cronograma (ANEXO I)”, mas o cronograma está na página 2 e o Anexo I é a lista de documentos. Entendido como remissão ao cronograma da página 2.",
+      "origem": {
+        "pagina": 5,
+        "item": "6.3",
+        "trecho": "na data estabelecida no cronograma (ANEXO I)"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "documentos",
+      "texto": "Anexo I, e): o edital escreve “(Para todos os candidatos)”, mas o texto restringe a candidatos do sexo masculino e a militares; a restrição foi posta em condicao. No item g) “quando for o caso” e no i) “menores de 18 anos” também viraram condicao. O item a) fala em documentos aceitos “para efeito de inscrição”, embora a inscrição não peça documentos: tudo foi marcado como momento convocacao.",
+      "refs": [
+        "doc-alistamento-militar",
+        "doc-equivalencia-exterior",
+        "doc-vacinal",
+        "doc-identificacao"
+      ],
+      "origem": {
+        "pagina": 9,
+        "item": "Anexo I, a e e",
+        "trecho": "e) Certificado de Alistamento Militar, no caso de candidatos do sexo masculino ... (Para todos os candidatos)"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "outro",
+      "texto": "O edital não declara prazo de validade do processo seletivo; só cita “período de vigência deste processo” (item 8.8) sem defini-lo, e a convocação de suplentes respeita “o prazo máximo permitido no calendário acadêmico do campus” (7.2). A validade ficou ausente.",
+      "origem": {
+        "pagina": 5,
+        "item": "8.8 e 7.2",
+        "trecho": "durante o período de vigência deste processo"
+      }
+    },
+    {
+      "tipo": "ambiguidade",
+      "assunto": "identificacao",
+      "texto": "A capa traz o título “Chamada Pública para Cadastro de Reserva de Vagas Remanescentes”; a publicação no portal chama o edital de “Chamada Pública para preenchimento de Vagas Remanescentes”. Usado o título da capa. O edital não diz o limite de inscrições por candidato, e a inscrição não pede documentos nem formulário descrito.",
+      "origem": {
+        "pagina": 1,
+        "item": "capa",
+        "trecho": "EDITAL Nº 69/2026 – CHAMADA PÚBLICA PARA CADASTRO DE RESERVA DE VAGAS REMANESCENTES DO CURSO TÉCNICO SUBSEQUENTE EM MULTIMEIOS DIDÁTICOS"
+      }
+    }
+  ]
+}

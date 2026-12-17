@@ -1,7 +1,6 @@
 import re
 from datetime import timedelta
 from types import SimpleNamespace
-from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
@@ -268,12 +267,8 @@ def test_previa_atual_pode_ser_confirmada_pela_interface(gestor, caso_de_cpf_da_
     assert DecisaoDeCpfCoincidente.objects.filter(caso=cenario.caso).count() == 1
 
 
-@patch(
-    "processo_seletivo.coincidencias.interface.views.revisao_app.tempestiva",
-    return_value=True,
-)
 def test_revisao_pela_interface_cria_sucessora_e_preserva_a_originaria(
-    _tempestiva, gestor, caso_de_cpf_da_maria
+    gestor, caso_de_cpf_da_maria
 ):
     cenario = caso_de_cpf_da_maria
     ator = ator_institucional("bruno.gestor", "comissao:gerir")
@@ -297,7 +292,7 @@ def test_revisao_pela_interface_cria_sucessora_e_preserva_a_originaria(
         caso=cenario.caso,
         identity_subject=cenario.inscricao.identity_subject,
         natureza=ManifestacaoDoCaso.Natureza.REVISAO,
-        resumo_do_contato="Pedido tempestivo de revisão.",
+        resumo_do_contato="Pedido de revisão.",
         recebida_em=timezone.now(),
     )
 

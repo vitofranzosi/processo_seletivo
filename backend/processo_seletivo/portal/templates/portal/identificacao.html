@@ -49,8 +49,8 @@
       outra cópia agora.</p>
     {% else %}
     <h2 id="titulo-da-situacao">Prazo de envio encerrado</h2>
-    <p>O prazo de envio terminou{% if contexto.prazo %} {{ contexto.prazo|date:"d/m/Y \à\s H\hi" }}{% endif %}.
-      A comissão ainda pode decidir com os elementos legitimamente disponíveis.</p>
+    <p>O prazo de envio terminou com o período de inscrições{% if contexto.prazo %}, em {{ contexto.prazo|date:"d/m/Y \à\s H\hi" }}{% endif %}.
+      A comissão seguirá a análise com o que já recebeu.</p>
     {% endif %}
     {% if pode_enviar and contexto.evidencias %}
     <details class="substituir-o-documento"{% if erro %} open{% endif %}>

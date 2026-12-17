@@ -337,7 +337,10 @@ def sem_resultado_que_participam(edital, etapa, conteudo):
     """
     from processo_seletivo.resultados.application.prontidao import panorama_da_etapa
 
-    panorama = panorama_da_etapa(edital=edital, etapa=etapa, conteudo=conteudo)
+    # O aviso não concede vantagem (FR-8451) e não espera o fim do período (193, revisão do #625).
+    panorama = panorama_da_etapa(
+        edital=edital, etapa=etapa, conteudo=conteudo, exigir_periodo=False
+    )
     return [i for i in panorama["participantes"] if i not in panorama["resultados"]]
 
 

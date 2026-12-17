@@ -348,11 +348,12 @@ def _conferir_o_teto(inscricao, conteudo):
     **Conta apenas submetidas.** Rascunho não é ato: abandonar um não pode custar um direito, e a
     `009` já o trata assim em toda parte.
     """
-    # Com coincidência ativa, o envio nunca é recusado por outra identidade ter declarado o
-    # CPF. O teto passa a ser efeito institucional posterior à conclusão de mesma pessoa
-    # (182, FR-8412 e FR-8443); a porta central filtra as inscrições efetivas.
-    if _regra_de_cpf_coincidente(conteudo):
-        return
+    # **O teto é por identidade de acesso, e vale em todo Edital** (193, T-004). A `182` o
+    # desligava no envio do Edital com a regra, e o aplicava só como efeito da decisão de mesma
+    # pessoa (FR-8443). Com a regra em todo Edital, o atalho desligaria o teto de todos: uma
+    # identidade sozinha, sem coincidência, passaria dele, e nenhum caso a corrigiria. Contado
+    # por identidade, ele nunca recusa por causa de CPF alheio (FR-8412), e a FR-8443 continua
+    # valendo sobre o conjunto que a comissão reconhecer como a mesma pessoa.
     teto = conteudo.get("maxInscricoesPorCandidato")
     if teto is None:
         return
@@ -378,14 +379,8 @@ def teto_atingido(conteudo, *, enviadas):
     `conteudo` é o da versão **vigente**, como no envio: uma Retificação pode subir ou baixar o teto
     (FR-066), e é o teto de agora que decide o próximo envio.
     """
-    if _regra_de_cpf_coincidente(conteudo):
-        return False
     teto = conteudo.get("maxInscricoesPorCandidato")
     return teto is not None and enviadas >= teto
-
-
-def _regra_de_cpf_coincidente(conteudo) -> bool:
-    return isinstance(conteudo.get("coincidentCpfRule"), dict)
 
 
 def outras_enviadas_no_edital(inscricao):
