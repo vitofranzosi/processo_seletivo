@@ -475,3 +475,19 @@ A atualização da implementação da 192 deixou a Maturidade sem recontar. Esta
 
 - **A suíte não rodou aqui.** A medição citada é a da branch da 192 (23 846 passando e 25 pulados) e o CI do #622.
 - **Só os números mudaram.** A tabela *Domínio a domínio* não ganhou linha para os comunicados.
+
+# Atualização de 17/12/2026 (continuação) da Visão do Sistema: o aceite escrito do risco da G-2 (192)
+
+Esta atualização registra, sobre a `main` em `017a8fa9`, que o usuário aceitou por escrito o risco da G-2 dos Comunicados do Edital. O aceite cumpre a condição de liberação L-2 sem decidir a G-2.
+
+## O que mudou na documentação
+
+- **Comunicados do Edital** (`#comunicados-do-edital`): o quadro de liberação passa a dizer que a produção espera só a suspensão real (L-1, spec 194), e que a L-2 está cumprida pelo aceite. Diz também o que continua valendo: um comunicado com dado pessoal que não seja CPF não tem caminho para sair da página pública.
+- **Onde o GPS está**: a linha dos comunicados acompanha.
+- **Decisões que só o usuário toma**: a pendência da G-2 registra o aceite, que não a decide.
+- **O histórico das revisões** ganha a linha desta atualização.
+
+## Limites registrados
+
+- **A chave continua desligada em produção.** Falta a L-1, e as Novidades continuam sem nota (FR-9478).
+- **A Maturidade não muda.** Só documentação.

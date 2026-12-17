@@ -7,8 +7,8 @@ que está sobre a `main` em `c10ce4bb`
 
 **Status**: Especificada a partir da auditoria de 16/12 e das decisões do responsável pelo produto
 registradas nela. Das duas decisões de governança (§ *Decisões de governança*), a G-1 foi **aprovada
-pelo usuário em 16/12/2026**; a G-2 continua aberta e bloqueia a liberação em produção, e não a
-implementação.
+pelo usuário em 16/12/2026**; a G-2 continua aberta, e o risco dela foi **aceito por escrito pelo
+usuário em 17/12/2026**, o que cumpre a L-2 sem decidi-la. A liberação em produção espera só a L-1.
 
 **Input**: a auditoria
 [`doc/auditoria-comunicados-2026-12-16.md`](../../doc/auditoria-comunicados-2026-12-16.md), cuja
@@ -771,7 +771,7 @@ abertos, sem necessidade, os atos de provimento que o encerramento existe para f
 `001` para outro ato, nem revê a FR-1244 da `066`: o aviso aos candidatos continua recusado com o Processo
 em estado final.
 
-### G-2 — Documento publicado com dado pessoal exposto (Q-COM-11) — **pendente; antes de liberar em produção**
+### G-2 — Documento publicado com dado pessoal exposto (Q-COM-11) — **pendente; risco aceito por escrito em 17/12/2026**
 
 **O que se investigou.** Não há, no GPS, nenhum precedente de tirar da página pública um documento
 publicado: a `017` diz que a publicação "não é editada, não é excluída e não é despublicada"; a `148`, que
@@ -808,6 +808,11 @@ o plano).
 **Até a decisão**, a funcionalidade não sai em produção (L-2), salvo aceite explícito e escrito do risco
 pelo responsável pelo produto.
 
+**Aceite escrito do risco, em 17/12/2026.** O usuário escreveu: *"aceito o risco da G-2 por escrito."* O
+aceite cumpre a L-2 e não decide a G-2: as cinco perguntas continuam abertas, e o ato de restrição
+continua só desenhado. O registro, com o risco aceito e o que o reduz, está em
+[`doc/liberacao-dos-comunicados-2026-12-16.md`](../../doc/liberacao-dos-comunicados-2026-12-16.md).
+
 ---
 
 ## Condições de liberação em produção
@@ -818,6 +823,7 @@ pelo responsável pelo produto.
   não interrompe nada; o segundo não volta; o terceiro diz "encerradas" onde se quis "suspensas" e faz a
   retomada parecer prorrogação. O procedimento é tema da auditoria de suspensão e retomada (frente B).
 - **L-2 (Q-COM-11)** — G-2 decidida, ou o risco aceito por escrito pelo responsável pelo produto.
+  **Cumprida em 17/12/2026, pelo aceite escrito.**
 
 Cumpridas as duas, o registro em `doc/` e a chave ligada em produção (D-008) liberam a funcionalidade.
 

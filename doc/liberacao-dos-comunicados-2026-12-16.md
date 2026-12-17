@@ -4,6 +4,10 @@
 registro que a FR-9480 pede: enquanto ele não disser que L-1 e L-2 estão cumpridas, a chave
 `COMUNICADOS_DO_EDITAL` **continua desligada em produção**.*
 
+*Estado em 17/12/2026: **L-2 cumprida** pelo aceite escrito do risco; **L-1 não cumprida** — a suspensão
+e a retomada das inscrições estão na spec 194, em implementação no PR #629, ainda sem merge. A chave
+continua desligada.*
+
 ## Onde a condição mora no código
 
 - `backend/config/settings/base.py`: `COMUNICADOS_DO_EDITAL` nasce **ligada** (`true`) fora de produção.
@@ -29,12 +33,27 @@ pendentes, e a spec da frente B ainda não existe.
 
 ## L-2 — a G-2 decidida, ou o risco aceito por escrito (Q-COM-11)
 
-**Não cumprida.** A G-2 (documento publicado com dado pessoal exposto) está pendente: as cinco perguntas
-à área jurídica e ao encarregado de dados estão na spec (§ *Decisões de governança*, G-2). A detecção
-de CPF válido (FR-9461) recusa a publicação com CPF, mas não alcança nome, endereço, telefone nem
-condição de saúde; e não há, no GPS, caminho para restringir a disponibilidade pública de um documento
-publicado. O ato de restrição está só desenhado. A alternativa à decisão é o aceite explícito e escrito
-do risco pelo responsável pelo produto.
+**Cumprida em 17/12/2026, pelo aceite escrito do risco**, e não pela decisão da G-2. O responsável pelo
+produto escreveu, na sessão de desenvolvimento de 17/12/2026: *"aceito o risco da G-2 por escrito."*
+
+**O risco aceito.** Um comunicado publicado com dado pessoal que não seja CPF — nome ligado a uma
+condição, endereço, telefone, condição de saúde, lista de pessoas — fica na página pública **para
+sempre**: não há, no GPS, caminho para restringir a disponibilidade pública de um documento publicado, e
+o ato de restrição continua só desenhado (spec, § *Decisões de governança*, G-2). O que reduz o risco, e
+continua valendo:
+
+- a detecção de CPF válido (FR-9461), que **recusa** a publicação com CPF;
+- a frase, na tela do rascunho, de que a detecção é só de CPF e de que os outros dados pessoais são
+  responsabilidade de quem escreve e de quem publica;
+- a prévia assinada: quem publica lê o documento exato antes de publicar, e qualquer mudança exige
+  prévia nova;
+- o tornar sem efeito, com substituto, que corrige o texto vigente — e não tira o anterior do ar.
+
+**O que o aceite não faz.** Não decide a G-2: as cinco perguntas à área jurídica e ao encarregado de
+dados continuam abertas, e o ato de restrição continua por especificar. Se um dia forem respondidas, a
+restrição entra como feature própria, e este aceite deixa de ser a base da L-2.
+
+Antes do aceite, esta seção dizia **"Não cumprida"**: a G-2 pendente e a alternativa do aceite escrito.
 
 ## Para liberar
 

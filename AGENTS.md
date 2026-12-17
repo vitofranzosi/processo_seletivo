@@ -218,8 +218,9 @@ põe `AVISOS_AOS_CANDIDATOS=false`.
 **Os comunicados do Edital (192) vêm desligados em produção, e ligados nos demais ambientes.** A
 chave `COMUNICADOS_DO_EDITAL` nasce `true` em `base.py` e `false` em `production.py` (FR-9481, D-008),
 ao contrário dos avisos: a liberação em produção espera um procedimento seguro para uma **suspensão
-real** das inscrições (L-1) e a decisão sobre documento publicado com dado pessoal exposto (G-2, L-2),
-registradas em [doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md).
+real** das inscrições (L-1, a spec `194`). A outra condição, sobre documento publicado com dado pessoal
+exposto (G-2, L-2), está cumprida desde 17/12 pelo aceite escrito do risco, e não por decisão da G-2;
+as duas estão registradas em [doc/liberacao-dos-comunicados-2026-12-16.md](doc/liberacao-dos-comunicados-2026-12-16.md).
 O porquê é concreto: publicada a funcionalidade sem a L-1, a saída mais rápida para "suspender as
 inscrições" seria escrever um comunicado — e o sistema continuaria recebendo. Desligada, nada de
 comunicado aparece na gestão e as rotas dela respondem 404; os já publicados continuam no portal.
