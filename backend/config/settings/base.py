@@ -321,6 +321,18 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "true").lower() == "true"
 # envios de uma vez: código, comprovante, convocação e aviso (066, `R-006`, `FR-1270`).
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "20"))
 
+# O correio da homologação (`processo_seletivo.shared.correio_de_homologacao`): toda mensagem vai ao
+# coletor, e a de destinatário permitido também ao SMTP real dos `EMAIL_*`, pelo mesmo caminho da
+# produção. A lista aceita endereços inteiros e domínios começados por `@`, separados por vírgula;
+# vazia, nada sai do coletor. **Sem efeito com outro backend**, e recusado em produção.
+CORREIO_COLETOR_HOST = os.getenv("CORREIO_COLETOR_HOST", "").strip()
+CORREIO_COLETOR_PORTA = int(os.getenv("CORREIO_COLETOR_PORTA", "1025"))
+CORREIO_REAL_PERMITIDOS = tuple(
+    item.strip().lower()
+    for item in os.getenv("CORREIO_REAL_PERMITIDOS", "").split(",")
+    if item.strip()
+)
+
 # Os avisos complementares aos candidatos (066). **Ligados por padrão desde 15/11/2026**, por
 # decisão do usuário: desligados, a agenda da Etapa (167) era publicada e ninguém era avisado do
 # horário, e o candidato perdia a Etapa por não ter visto a publicação. Até então ficavam

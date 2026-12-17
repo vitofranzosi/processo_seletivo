@@ -215,6 +215,17 @@ def test_os_comunicados_do_edital_vem_desligados_em_producao():
             {"DJANGO_EMAIL_BACKEND": "django.core.mail.backends.filebased.EmailBackend"},
             "DJANGO_EMAIL_BACKEND",
         ),
+        # O correio de homologação entrega de verdade só a uma lista: em produção, candidato fora
+        # dela ficaria sem código de acesso.
+        (
+            {
+                "DJANGO_EMAIL_BACKEND": (
+                    "processo_seletivo.shared.correio_de_homologacao.EmailBackend"
+                ),
+                "CORREIO_COLETOR_HOST": "correio",
+            },
+            "DJANGO_EMAIL_BACKEND",
+        ),
         ({"DEFAULT_FROM_EMAIL": None}, "DEFAULT_FROM_EMAIL"),
         ({"DEFAULT_FROM_EMAIL": "   "}, "DEFAULT_FROM_EMAIL"),
         # A 073: o backend SMTP sem servidor. O primeiro envio falhava com "please run connect()

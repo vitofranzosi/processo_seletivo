@@ -62,12 +62,14 @@ services:
       # Diz ao `backend/Makefile` para não carregar o `.env` — ele chega aqui pela montagem de
       # `./backend`, e as três variáveis acima seriam desfeitas por ele.
       EM_CONTAINER: "true"
-      # O correio do compose no lugar do backend de console: com ele a mensagem vai para a caixa
-      # de entrada em vez do log, e o código de acesso deixa de exigir garimpo no terminal.
-      DJANGO_EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
-      EMAIL_HOST: correio
-      EMAIL_PORT: "1025"
-      EMAIL_USE_TLS: "false"
+      # O correio do compose no lugar do backend de console: toda mensagem vai para a caixa de
+      # entrada do coletor em vez do log, e o código de acesso deixa de exigir garimpo no terminal.
+      # Com `CORREIO_REAL_PERMITIDOS` no `backend/.env` (homologação), a mensagem a um destinatário
+      # da lista também sai pelo SMTP real dos `EMAIL_*` do mesmo arquivo — que, por isso, não são
+      # sobrescritos aqui. Vazia, nada sai do coletor.
+      DJANGO_EMAIL_BACKEND: processo_seletivo.shared.correio_de_homologacao.EmailBackend
+      CORREIO_COLETOR_HOST: correio
+      CORREIO_COLETOR_PORTA: "1025"
     depends_on:
       db:
         condition: service_healthy
