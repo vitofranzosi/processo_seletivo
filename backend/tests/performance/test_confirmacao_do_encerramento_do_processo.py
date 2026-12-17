@@ -50,8 +50,12 @@ def consultas(processo):
 # 152 e 149 desde a `187` (FR-8944): a regra de validade da versão vigente, uma consulta por Edital,
 # que só lê o resto da validade quando há regra — o cenário não a declara. Ler a versão inteira de
 # novo custaria duas.
-ORCAMENTO_DE_UM = 152
-POR_EDITAL = 149
+#
+# 154 e 151 desde a `193` (FR-9500): a porta de CPF coincidente corre em todo Edital, e não só no
+# que declarava a regra da `182`. Uma consulta por recorte apurado — o recorte já pergunta se há
+# caso, e os casos só são lidos quando há —, e o cenário apura dois.
+ORCAMENTO_DE_UM = 154
+POR_EDITAL = 151
 
 
 @pytest.mark.parametrize("escala", [1, 10])

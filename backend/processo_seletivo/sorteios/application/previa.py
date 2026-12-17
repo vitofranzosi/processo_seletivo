@@ -47,6 +47,9 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
         perfil_ids=[perfil_id],
         cadeia=RELACAO_E_SORTEIO,
         corrige_cadeia=True,
+        # O período de inscrições, esta leitura já o espera com recusa própria, que diz até quando
+        # (193, `exigir_periodo`); a porta não a antecipa com uma frase mais pobre.
+        exigir_periodo=False,
     )
     submetidas = list(efetivas)
     # **A mesma regra de quem entra que a publicação aplica** (FR-002, R-012). A prévia projetava

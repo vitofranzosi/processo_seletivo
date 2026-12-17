@@ -171,19 +171,6 @@ CAMPOS_RAIZ = [
     # quem já se inscreveu — "publicação anterior não se reescreve: quem entrou sob a norma que a
     # admitia permanece".
     ("maxInscricoesPorCandidato", "Teto de inscrições por candidato", INTEIRO),
-    # Os dois textos operacionais da regra de CPF coincidente continuam corrigíveis por
-    # Retificação (182, FR-8465). Os prazos, a retenção e a regra que escolhe a inscrição
-    # efetiva são estruturais e permanecem fora daqui, como declara o contrato de mutabilidade.
-    (
-        "coincidentCpfRule/institutionalEmail",
-        "E-mail institucional para CPF coincidente",
-        TEXTO,
-    ),
-    (
-        "coincidentCpfRule/instructions",
-        "Orientações para CPF coincidente",
-        TEXTO_LONGO,
-    ),
     # O texto da declaração de veracidade do Requerimento de Matrícula (029, `D-011`). **Retificável
     # como todo texto normativo**, e sem risco para quem já aceitou: o aceite guarda o **resumo do
     # texto exibido**, de modo que corrigi-lo aqui não reescreve o que ninguém leu.
@@ -2022,6 +2009,13 @@ ROTULO_DO_EXCLUIDO = {
     (mutabilidade.RAIZ, "coincidentCpfRule/evidenceEventId"): "Prazo para enviar evidência",
     (mutabilidade.RAIZ, "coincidentCpfRule/reviewEventId"): "Prazo para manifestação e revisão",
     (mutabilidade.RAIZ, "coincidentCpfRule/retentionDays"): "Prazo de guarda da evidência",
+    # Os dois textos que a `182` deixava corrigir. Desde a `193` a regra não governa nada, e
+    # corrigi-los não mudaria coisa alguma: saem do formulário e entram aqui, com a razão.
+    (
+        mutabilidade.RAIZ,
+        "coincidentCpfRule/institutionalEmail",
+    ): "E-mail institucional para CPF coincidente",
+    (mutabilidade.RAIZ, "coincidentCpfRule/instructions"): "Orientações para CPF coincidente",
     ("profiles", "convocationSequence/positions"): "Sequência de convocação",
     ("profiles", "convocationSequence/endRule"): "O que a sequência de convocação faz no fim",
     ("profiles", "reserveType"): "Espécie do Cadastro Reserva",

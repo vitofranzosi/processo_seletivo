@@ -558,6 +558,9 @@ def _carentes(edital, etapa_id, previstas, *, instante, ator):
         inscricoes=consulta,
         ator=ator,
         cadeia=AVALIACAO,
+        # O período de inscrições, esta leitura já o espera com recusa própria, que diz até quando
+        # (193, `exigir_periodo`); a porta não a antecipa com uma frase mais pobre.
+        exigir_periodo=False,
     )
     inscricoes = list(consulta)
     ocupacao = {}

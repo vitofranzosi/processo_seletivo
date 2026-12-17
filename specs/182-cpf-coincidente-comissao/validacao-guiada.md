@@ -3,6 +3,13 @@
 Este roteiro é o aceite manual da feature `182`. Ele acontece somente no ambiente local, com
 dados sintéticos, depois da verificação automatizada e antes de qualquer publicação em produção.
 
+> **Atualizado pela `193` (FR-9572, 16/12/2026).** A preparação da seção 2 não se repete: desde a
+> `193` não há regra a marcar nem Eventos de evidência e de revisão a criar — o Cronograma precisa
+> só do período de inscrições e da primeira Etapa que gere vantagem, e o comando
+> `preparar_validacao_cpf_coincidente` já monta assim. O envio do documento vai até o fim das
+> inscrições, a decisão vale na confirmação e não há prazo nem canal de revisão. Os resultados
+> registrados abaixo são do aceite da `182`, feito sob a regra antiga, e ficam como foram.
+
 ## 1. Ambiente e critério de parada
 
 Serviços usados:

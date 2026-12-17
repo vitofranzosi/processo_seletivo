@@ -1,4 +1,8 @@
-"""Comunicação individual e neutra dos casos de CPF coincidente (182, FR-8460 a FR-8464)."""
+"""Comunicação individual e neutra dos casos de CPF coincidente (182, FR-8460 a FR-8464).
+
+Sem canal próprio nem prazo de revisão desde a `193` (FR-9550, FR-9551): o candidato é orientado
+ao atendimento que o Edital já informa.
+"""
 
 from uuid import uuid4
 
@@ -26,19 +30,20 @@ def _texto(evento):
             "Acompanhamento da sua inscrição",
             "Há uma atualização relacionada à sua inscrição. Acesse normalmente a Área do "
             "Candidato com o código enviado ao seu e-mail e consulte se há alguma ação, o prazo "
-            "e as orientações. Esta mensagem não substitui o Edital. Em caso de dúvida, use o "
-            "canal institucional nele publicado.",
+            "e as orientações. Esta mensagem não substitui o Edital. Em caso de dúvida, procure "
+            "o atendimento informado no Edital.",
         )
     if evento == REVISAO:
         return (
             "Revisão da sua inscrição",
             "A revisão relacionada à sua inscrição foi analisada. Acesse normalmente a Área do "
-            "Candidato para consultar somente o efeito aplicável a você e o canal institucional.",
+            "Candidato para consultar somente o efeito aplicável a você.",
         )
     return (
         "Decisão sobre sua inscrição",
         "Há uma decisão relacionada à sua inscrição. Acesse normalmente a Área do Candidato para "
-        "consultar somente o efeito aplicável a você, o prazo e o canal institucional de revisão.",
+        "consultar somente o efeito aplicável a você. Para pedir revisão, procure o atendimento "
+        "informado no Edital.",
     )
 
 

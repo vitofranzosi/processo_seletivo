@@ -70,4 +70,6 @@ def test_custo_da_fila_nao_cresce_com_a_quantidade_de_casos(caso_de_cpf_da_maria
         )
 
     assert len(pagina.object_list) == 11
-    assert len(consultas) <= 10, [item["sql"] for item in consultas]
+    # 193 (FR-9520): +2 para ler, uma vez por Edital, a versão vigente que dá o fim do período
+    # de inscrições — o prazo do envio. O custo segue fixo, qualquer que seja o número de casos.
+    assert len(consultas) <= 12, [item["sql"] for item in consultas]

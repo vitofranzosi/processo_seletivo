@@ -1,0 +1,49 @@
+Simulação do sorteio na própria tela de composição do GPS (etapa Classificação, "Simular sorteio"),
+sobre o Edital de demonstração D01/2027, do Cefor, iniciado pela tela "Partir de um modelo da
+instituição" com o modelo «Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação».
+Banco local ps_modelos, servidor local, 16/12/2026. Texto copiado do painel da simulação.
+
+Simulação do sorteio — Exemplo fictício
+P01 — Polo Bom Jesus do Norte · simulando o marco Sorteio eletrônico
+Semente fictícia: 005054 930265 704815 273569 795407
+Gerada agora pelo sistema, só para esta prévia. No dia do certame, a semente sairá do concurso que o
+Edital declarar, e a ordem será outra.
+
+Inscritos fictícios por lista: só na ampla concorrência; autodeclarados Pessoa com Deficiência (PcD);
+autodeclarados Pretos, Pardos e Indígenas (PPI). A ampla será sorteada com os 80: quem se declara
+numa reservada também concorre nela.
+
+A ordem sorteada de cada lista
+A faixa de cada lista: as vagas do quadro de cada lista + 15 posições adicionais (suplentes). O
+sorteio não empata.
+- Ampla concorrência (linha geral do quadro): todos os 80 inscritos, autodeclarados inclusive; 43
+  avançariam.
+- Pessoa com Deficiência (PcD): 4 autodeclarados; 4 avançariam.
+- Pretos, Pardos e Indígenas (PPI): 20 autodeclarados; 20 avançariam.
+Quem se declara numa reservada concorre também na ampla, e cada lista é sorteada à parte, com a mesma
+semente: a mesma pessoa tem uma posição em cada uma.
+
+A ocupação das vagas, por recorte (hipótese)
+- Ampla concorrência (linha geral do quadro): 28 publicadas, 28 ocupadas, nenhuma sem ocupante.
+- Pessoa com Deficiência (PcD): 2 publicadas, 2 ocupadas, nenhuma sem ocupante. Íris ocupa pela ampla:
+  não conta aqui, e a vaga reservada continua de Pessoa com Deficiência (PcD).
+- Pretos, Pardos e Indígenas (PPI): 10 publicadas, 10 ocupadas, nenhuma sem ocupante. Gabriela 3, João,
+  Lucas 2, Paulo 4, Sofia 2 e Wanda 4 ocupam pela ampla: não contam aqui, e a vaga reservada continua
+  de Pretos, Pardos e Indígenas (PPI).
+Não há o que reverter: nenhuma vaga ficaria sem ocupante.
+
+Em 1.000 rodadas com esta população (hipótese)
+- PcD: sobraria ao menos uma vaga sem ocupante em 13% das rodadas; em média, 1,4 autodeclarados
+  ocupariam pela ampla.
+- PPI: sobraria ao menos uma vaga sem ocupante em 3% das rodadas; em média, 7,0 autodeclarados
+  ocupariam pela ampla.
+- Em média, 8,5 das 28 vagas da ampla seriam ocupadas por autodeclarados.
+
+O que a simulação confirma do modelo: três listas por polo (ampla, PcD, PPI), sorteadas com a mesma
+semente; faixa igual às vagas do quadro mais 15 suplentes (item 8.12 do edital de referência);
+concorrência concomitante (item 4.3.1 e 8.7 a 8.9); reversão só quando a lista se esgota (item 4.3).
+
+Na mesma tela, a tabela "Classificação dos Perfis deste Edital (7)" mostra, para P01 a P07: ordem por
+sorteio, método comum; corte "o que o quadro de vagas publicar"; nenhum critério de desempate; recurso
+"admite, prazo de 2 dias"; situação "sem pendência". A etapa acusa um único impeditivo: o método do
+sorteio ainda não declara a extração, que não vem do modelo.

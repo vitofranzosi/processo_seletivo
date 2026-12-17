@@ -264,8 +264,15 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
 - **FR-8400**: A feature DEVE alcançar somente Edital novo cuja versão ainda não publicada declare,
   de forma estruturada, o tratamento de CPF coincidente, a coleta condicional de evidência, a regra
   da última Inscrição, o efeito da ausência de manifestação, os prazos e o canal de revisão.
+  > **Emendado pela `193` (FR-9500, FR-9510, 16/12/2026):** todo Edital segue o tratamento, sem
+  > declaração, opção ou campo; a regra deixa de ser declarada e publicada, e o Edital publicado
+  > antes, com ou sem ela, entra no fluxo.
 - **FR-8401**: Edital já publicado sem essa regra NÃO DEVE recebê-la automaticamente. Eventual adoção
   futura exige Retificação expressa e fica fora desta entrega.
+  > **Emendado pela `193` (FR-9500, FR-9510, FR-9511, 16/12/2026):** o Edital já publicado entra no
+  > tratamento sem Retificação; as coincidências enviadas antes viram casos pelo comando
+  > `abrir_casos_de_cpf_coincidente`, sem aviso retroativo ao candidato cujo período de inscrições
+  > terminou.
 - **FR-8402**: A feature DEVE usar nome, CPF e data de nascimento congelados na Inscrição conforme a
   `180`; NÃO DEVE criar segunda captura, duplicar os campos ou preencher retroativamente Inscrição
   anterior.
@@ -273,8 +280,14 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   titularidade; as proibições das FR-8310 e FR-8311 da `180` permanecem integrais.
 - **FR-8404**: O Edital DEVE publicar quais documentos instruem a coincidência, inclusive documento
   oficial com foto e comprovante separado de CPF quando necessário.
+  > **Emendado pela `193` (FR-9503, FR-9506, 16/12/2026):** o Edital deixa de publicar a regra; a
+  > finalidade de identificação dos documentos exigidos (FR-8421) continua dizendo o que instrui o
+  > caso.
 - **FR-8405**: O prazo de apresentação e revisão DEVE ter término explícito na zona institucional e
   constar da versão publicada. Nenhum prazo fixo em código pode substituí-lo.
+  > **Emendado pela `193` (FR-9520, FR-9530, 16/12/2026):** o prazo de apresentação é o fim do
+  > período de inscrições da versão vigente, e não há prazo de revisão. Os Eventos de evidência e de
+  > revisão saem do Cronograma.
 - **FR-8406**: A ausência de comissão constituída ou de presidência ativa NÃO DEVE impedir elaboração,
   homologação ou publicação do Edital. Caso que surja nesse estado DEVE ser atribuído ao Gestor do
   escopo até que exista presidência, sem afrouxar nenhum gate sobre vantagem posterior.
@@ -300,6 +313,9 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   > **Emendado pela `190` (FR-9226, 15/12/2026):** o ciclo ganha o estado derivado
   > **dissolvido**: o caso cujo universo vigente ficou com menos de duas identidades de acesso, por
   > cancelamento. Não é gravado, não gera pendência e não apaga a história do caso.
+  > **Emendado pela `193` (FR-9530, 16/12/2026):** a definitividade por fim de prazo sai: a decisão
+  > que cobre o universo vale na confirmação, e o estado *definitivo* deixa de existir — decidido é
+  > terminal até nova integrante, cancelamento ou pedido de revisão registrado.
 
 #### Solicitação e evidências
 
@@ -309,6 +325,9 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   quando estiver classificado como evidência adequada de identificação.
 - **FR-8422**: Sem documento aproveitável, a identidade DEVE poder enviá-lo pela própria Área do
   Candidato, durante o fluxo da Inscrição ou depois do protocolo, sempre após autenticação normal.
+  > **Emendado pela `193` (FR-9520, FR-9522, 16/12/2026):** o envio depois do protocolo fica
+  > limitado ao período de inscrições; encerrado o período, por término ou cancelamento, o servidor
+  > o recusa por qualquer caminho.
 - **FR-8423**: A ausência do arquivo NÃO DEVE invalidar a Inscrição nem impedir a comissão de decidir
   com as evidências disponíveis.
 - **FR-8424**: O envio posterior DEVE instruir o caso sem alterar Inscrição, versão aceita,
@@ -321,6 +340,9 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   conferir capacidade e escopo e registrar finalidade, sem copiar conteúdo para auditoria.
 - **FR-8428**: O descarte autorizado dos bytes DEVE seguir a política institucional aplicável e
   preservar metadados, hash, decisão e trilha suficientes para provar o ato.
+  > **Emendado pela `193` (FR-9560, FR-9561, 16/12/2026):** os arquivos seguem a mesma guarda dos
+  > demais documentos da inscrição, sem prazo próprio, e o descarte próprio do tratamento deixa de
+  > existir; as eliminações já feitas permanecem registradas.
 
 #### Análise e decisão institucional
 
@@ -330,6 +352,8 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   direta. Caso já decidido que apenas aguarda o prazo de revisão DEVE aparecer em “Em espera”, sem
   ser contado como ação imediata; manifestação de revisão posterior DEVE devolvê-lo a “Para fazer
   agora”.
+  > **Emendado pela `193` (FR-9533, 16/12/2026):** o "Em espera" do prazo de revisão sai: o caso
+  > decidido é resolvido, e o pedido de revisão registrado o devolve a "Para fazer agora".
 - **FR-8431**: Analisar evidências, decidir e revisar DEVEM exigir capacidades explícitas, negadas por
   padrão e verificadas no escopo do Processo e Edital. Permissão de publicar, sozinha, não concede
   acesso. O Gestor com capacidade de gerir comissões PODE praticar esses atos e, sem presidência ativa,
@@ -396,6 +420,8 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
 - **FR-8451**: Independentemente de publicação das inscrições, o mesmo gate DEVE anteceder
   habilitação, congelamento de relação, distribuição, avaliação, resultado, classificação, sorteio,
   recurso dependente de resultado, ocupação e convocação.
+  > **Emendado pela `193` (FR-9540, FR-9541, 16/12/2026):** o gate passa a exigir também o período
+  > de inscrições encerrado, e a recusa diz qual das duas condições falta.
 - **FR-8452**: Toda leitura que produza vantagem DEVE consumir uma única definição vigente de
   Inscrição efetiva. Nenhum módulo pode reinterpretar CPF, decisão ou ordem.
 - **FR-8453**: A recusa DEVE identificar recorte e quantidade de casos. Recorte separável sem caso
@@ -419,6 +445,8 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   caixa institucional. O aviso NÃO DEVE conter CPF, nome, nascimento, e-mail de candidato, Perfil,
   protocolo, documento ou endereço direto do caso; falha de correio NÃO PODE desfazer o envio nem
   alterar prazo, atribuição ou decisão.
+  > **Emendado pela `193` (FR-9550, 16/12/2026):** sem caixa institucional: o aviso operacional vai
+  > à presidência ativa ou, sem ela, aos Gestores vigentes do escopo.
 - **FR-8461**: Aviso e tela do candidato DEVEM ser neutros e NÃO DEVEM expor existência, quantidade,
   nome, e-mail, Perfil, protocolo, documento ou manifestação de outra identidade.
   > **Emendado pela `191` (FR-9300, FR-9301, 16/12/2026), por decisão do usuário:** a **tela** do
@@ -428,12 +456,20 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   > **aviso** por e-mail continua neutro.
 - **FR-8462**: O aviso DEVE orientar acesso normal, informar prazo e canal e NÃO DEVE carregar token,
   documento ou CPF completo.
+  > **Emendado pela `193` (FR-9551, 16/12/2026):** o aviso orienta o contato pelo atendimento
+  > informado no Edital e não cita prazo de revisão.
 - **FR-8463**: Manifestação e revisão recebidas no e-mail institucional publicado DEVEM poder ser
   registradas com remetente, instante, resumo, anexos admitidos e responsável.
+  > **Emendado pela `193` (FR-9550, FR-9551, 16/12/2026):** não há e-mail institucional publicado
+  > pelo tratamento; a manifestação e o pedido de revisão chegam pelo atendimento informado no
+  > Edital e continuam registráveis.
 - **FR-8464**: Falha de entrega DEVE ficar visível e permitir reenvio idempotente. Ela NÃO DEVE
   prorrogar prazo, anular decisão ou bloquear todo o Edital automaticamente.
 - **FR-8465**: Pedido tempestivo DEVE levar a revisão e impedir novo ato dependente no recorte até a
   decisão; pedido tardio DEVE ser registrado sem efeito suspensivo automático.
+  > **Emendado pela `193` (FR-9531, 16/12/2026):** sem distinção entre pedido tempestivo e tardio:
+  > todo pedido de revisão registrado depois da decisão vigente devolve o caso à pendência até a
+  > decisão sucessora.
 - **FR-8466**: Revisão DEVE produzir decisão sucessora que confirma ou altera a anterior, com motivo
   e efeitos explícitos; a anterior permanece íntegra.
 

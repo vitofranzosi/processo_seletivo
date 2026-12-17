@@ -415,6 +415,37 @@ A spec 192 foi implementada em 16/12/2026, na branch da implementação, sobre a
 - **Não feito aqui:** a Maturidade não foi recontada; foi na atualização de 17/12. A 192 acrescenta o app `comunicados`, uma migration, uma tabela append-only (a 87ª), um gatilho e dez rotas (oito da gestão e duas do portal).
 - **Nenhuma nota nas Novidades do GPS**: pela FR-9478, ela entra com a liberação em produção.
 
+# Atualização de 16/12/2026 (continuação) da Visão do Sistema: o CPF coincidente em todo Edital, sem configuração (193)
+
+A spec 193, implementada na branch `feat/193-cpf-coincidente-em-todo-edital` sobre a `main` em `6d9fcb3b` e depois integrada à `main` em `e3eda72b` (a 192 implementada e o #620 descrito), simplifica o tratamento de CPF coincidente da 182 a pedido da área de negócio.
+
+## O que mudou na documentação
+
+- **Coincidências de CPF:**
+  - em `#cpf-coincidente-abertura`, o fluxo em todo Edital, sem a seção da composição, sem a regra publicada e sem os Eventos de evidência e de revisão, e o envio do documento até o fim do período de inscrições da versão vigente;
+  - em `#cpf-coincidente-fluxo`, a decisão que vale na confirmação e o pedido de revisão que devolve o caso à pendência, qualquer que seja a data;
+  - em `#cpf-coincidente-gates`, as duas condições da porta (período encerrado e nenhum caso pendente) e a Etapa que aguarda o fim do período;
+  - em `#cpf-coincidente-candidato`, o prazo como fim das inscrições, o atendimento informado no Edital e o aviso operacional sem caixa institucional;
+  - em `#cpf-coincidente-auditoria`, a guarda dos arquivos igual à dos documentos da inscrição, sem descarte próprio.
+- **O catálogo de mensagens** deixou de dizer que o aviso de decisão cita prazo e canal de revisão.
+- **A publicação própria da 185:** o item pendente dos Eventos da regra no seletor foi riscado, porque a regra deixou de existir.
+- **Modelos de Edital:** a categoria *contatos* dos itens a revisar deixou de receber item novo.
+- **Os dois prazos do Edital** (`#cpf-coincidente-prazos`, do #620): a seção ganhou um aviso de que a 193 a superou — a regra, os dois Eventos e a validação deles saíram; ela fica como registro do defeito do 101/2026.
+- **A trilha do topo e o histórico das revisões** citam a 193.
+- **O guia** `doc/guia-tratamento-de-cpf-coincidente-2026-12-02.md` foi atualizado para o fluxo simplificado.
+- **Depois da revisão de código do #625:** em `#cpf-coincidente-fluxo`, a decisão tomada sob a regra da 182 guarda o prazo de revisão publicado, e o pedido posterior a ele não a reabre.
+
+## Como foi conferido
+
+- Leitura do código da branch: `coincidencias/application/participacao.py`, `evidencias.py`, `instrucao.py`, `revisao.py`, `notificacoes.py`, `interface/andamento.py` e `portal/templates/portal/identificacao.html`. As frases da recusa e da tela vêm do código.
+- Testes da spec contra PostgreSQL, descritos no PR.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou.
+- **As Novidades do GPS ainda não têm a nota da 193**: a nota entra com o número do PR, como pede a curadoria.
+- **A Maturidade não foi recontada.**
+
 # Atualização de 17/12/2026 da Visão do Sistema: a Maturidade recontada depois da 192 (#622)
 
 A atualização da implementação da 192 deixou a Maturidade sem recontar. Esta a reconta sobre a `main` em `e3eda72b`.
@@ -444,4 +475,3 @@ A atualização da implementação da 192 deixou a Maturidade sem recontar. Esta
 
 - **A suíte não rodou aqui.** A medição citada é a da branch da 192 (23 846 passando e 25 pulados) e o CI do #622.
 - **Só os números mudaram.** A tabela *Domínio a domínio* não ganhou linha para os comunicados.
-

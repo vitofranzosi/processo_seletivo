@@ -131,7 +131,7 @@ CONCLUSOES_DEMAIS = (
 )
 
 
-def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None):
+def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, exigir_periodo=True):
     """`(participantes, eliminadas, aguardando)` — as duas regras de D-003, nesta ordem.
 
     **É a única fonte da participação**, e é por isso que ela vive aqui e não em cada superfície.
@@ -154,21 +154,24 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None):
     # Etapa não tem — foi o que a primeira redação fazia, e o teste de orçamento a reprovou.
     faixas = faixas_que_governam(edital, etapa_id, conteudo=conteudo)
     casos, proprio = _casos_da_progressao(edital, etapa_id, vigentes, conteudo)
-    efetivas_de_cpf = None
-    if conteudo.get("coincidentCpfRule") is not None:
-        from django.utils import timezone
+    # A porta em todo Edital (193, FR-9500): a `182` a pulava no Edital sem a regra.
+    # `exigir_periodo=False` para as leituras que não são ato da FR-8451 — a tela da distribuição,
+    # que espera o fim do período com aviso próprio, a agenda e o aviso da Etapa. Os atos recusam
+    # sozinhos, pela própria porta (`exigir_inscricoes_efetivas`, `aferir_e_exigir`).
+    from django.utils import timezone
 
-        from processo_seletivo.coincidencias.application.divergencias import RESULTADO
-        from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+    from processo_seletivo.coincidencias.application.divergencias import RESULTADO
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
 
-        afericao_de_cpf, _ = aferir_e_exigir(
-            edital=edital,
-            instante=timezone.now(),
-            operacao="determinar a participação na Etapa",
-            cadeia=RESULTADO,
-            corrige_cadeia=True,
-        )
-        efetivas_de_cpf = set(afericao_de_cpf.inscricoes_efetivas)
+    afericao_de_cpf, _ = aferir_e_exigir(
+        edital=edital,
+        instante=timezone.now(),
+        operacao="determinar a participação na Etapa",
+        cadeia=RESULTADO,
+        corrige_cadeia=True,
+        exigir_periodo=exigir_periodo,
+    )
+    efetivas_de_cpf = set(afericao_de_cpf.inscricoes_efetivas)
     linhas = [
         linha
         for linha in (
@@ -194,7 +197,7 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None):
             )
             .values_list("id", "na_faixa", "ha_corte", "modality_id")
         )
-        if efetivas_de_cpf is None or linha[0] in efetivas_de_cpf
+        if linha[0] in efetivas_de_cpf
     ]
     submetidas = {identidade for identidade, _, _, _ in linhas}
     modalidades = {identidade: modalidade for identidade, _, _, modalidade in linhas}
@@ -788,7 +791,7 @@ def participa_da_etapa(
     ).exists()
 
 
-def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None):
+def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exigir_periodo=True):
     """Participação e prontidão da Etapa inteira, em consultas de número constante.
 
     Devolve `estados` como `{inscricao_id: (estado, motivo)}` cobrindo **toda** inscrição
@@ -801,7 +804,11 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None):
     # quem chamou já o tinha, é o que reprovou três orçamentos. Quem ainda passa só as Etapas
     # continua funcionando — e pagando a leitura.
     participantes, eliminadas, aguardando, fora, ha_corte, fora_do_alcance = participacao_detalhada(
-        edital=edital, etapa_id=etapa["id"], vigentes=etapas_vigentes, conteudo=conteudo
+        edital=edital,
+        etapa_id=etapa["id"],
+        vigentes=etapas_vigentes,
+        conteudo=conteudo,
+        exigir_periodo=exigir_periodo,
     )
     resultados = inscricoes_com_resultado(edital=edital, etapa_id=etapa["id"])
     bloqueio = impedimento_da_regra(etapa)

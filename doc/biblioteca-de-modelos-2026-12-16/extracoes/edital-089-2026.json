@@ -1,0 +1,1162 @@
+{
+ "contrato": "gps.edital.configuracao/1",
+ "produzido_por": {
+  "ferramenta": "Skill do GPS gps-arquivo-de-configuracao, executada por Claude",
+  "versao": "1.0.0",
+  "em": "2026-12-16"
+ },
+ "fonte": {
+  "arquivo": "edital-089-2026-com-anexos.pdf",
+  "paginas": 29,
+  "sha256": "70630bbbbe4011b5fc501baa0e03dc95c24d1f25953165efd853e98e2aa05851",
+  "observacao": "PDF de 29 páginas: Edital (páginas 1 a 26, que incluem os anexos I a XI) e, em seguida, os anexos avulsos Anexo I – Cronograma (página 27), Anexo III – Quadro do perfil (página 28) e Anexo IV – Ficha de avaliação (página 29), repetidos. Cronograma Retificado em 04.12.2026."
+ },
+ "contagens": {
+  "eventos_do_cronograma": {
+   "valor": 13,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "13 Resultado Final e homologação do processo seletivo 22/12/2026"
+   }
+  }
+ },
+ "identificacao": {
+  "numero": "89",
+  "ano": 2026,
+  "titulo": "Processo de seleção de cadastro de reserva de mediadores pedagógicos para atuarem nos cursos do Programa Universidade Aberta do Brasil (UAB), ofertados pelo Ifes",
+  "origem": {
+   "pagina": 1,
+   "item": "título",
+   "trecho": "EDITAL 89/2026 – PROCESSO DE SELEÇÃO DE CADASTRO DE RESERVA DE MEDIADORES PEDAGÓGICOS PARA ATUAREM NOS CURSOS DO PROGRAMA UNIVERSIDADE ABERTA DO BRASIL (UAB), OFERTADOS PELO IFES"
+  }
+ },
+ "limite_de_inscricoes_por_candidato": {
+  "valor": 1,
+  "origem": {
+   "pagina": 5,
+   "item": "3.11",
+   "trecho": "Será admitida apenas 1 (uma) inscrição por candidato neste edital, limitada a um único código de inscrição."
+  }
+ },
+ "validade": {
+  "marco": "homologacao_do_resultado_final",
+  "prazo": 2,
+  "unidade": "anos",
+  "prorrogacao": "uma_unica_vez",
+  "origem": {
+   "pagina": 13,
+   "item": "14.1",
+   "trecho": "Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado final na página do certame, podendo ser prorrogado uma única vez, por igual período"
+  }
+ },
+ "perfis": [
+  {
+   "ref": "ads-edu",
+   "codigo": "ADS - EDU",
+   "nome": "Mediador Pedagógico – TADS – Educação",
+   "descricao": "Curso: Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (TADS). Campus ofertante: Campus de Alegre. Área: Educação. Função: Mediador Pedagógico.",
+   "localidade": "Campus de Alegre",
+   "vagas_imediatas": 0,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Graduação em Letras OU Língua Portuguesa OU em Pedagogia; E Pós-graduação Lato sensu OU Mestrado OU Doutorado em qualquer área do conhecimento."
+   ],
+   "atribuicoes": "Contribuir com as ações relacionadas ao planejamento e avaliação de aprendizagem das unidades curriculares; contribuir e atuar na interação entre corpo docente e discente nas atividades síncronas e assíncronas mediadas por plataformas digitais e outros recursos tecnológicos; esclarecer dúvidas dos estudantes sobre o Projeto Pedagógico do Curso, a ementa, as metodologias e os conteúdos das unidades curriculares, sob supervisão do professor regente; orientar e acompanhar até 50 alunos por disciplina, via ambiente virtual de aprendizagem, salvo no interesse da administração e para atendimento de demanda social; realizar atendimentos presenciais aos estudantes na IPES e nos Polos UAB; acompanhar atividades presenciais e de educação a distância dos estudantes, inclusive práticas profissionais, de pesquisa e de extensão, quando aplicável; corrigir todas as atividades enviadas pelo AVA, exercícios, trabalhos e provas escritas, acompanhando o desempenho dos alunos; esclarecer dúvidas dos alunos em até 24 horas após serem postadas, exceto aos sábados a partir das 13h, aos domingos e feriados nacionais.",
+   "remuneracao": "Bolsa CAPES, valor atual mensal de R$ 1.100,00",
+   "modalidades": [
+    {
+     "ref": "ads-edu-ac",
+     "codigo": "AC",
+     "nome": "Ampla Concorrência",
+     "ampla_concorrencia": true,
+     "origem": {
+      "pagina": 2,
+      "item": "3.3 §2 II",
+      "trecho": "MODALIDADE ... a) AC – Ampla Concorrência; b) PcD – Pessoa com Deficiência; c) PPIQ – Pretos, Pardos, Indígenas e Quilombolas; d) PTT – Pessoa Transgênero e Travesti."
+     }
+    },
+    {
+     "ref": "ads-edu-pcd",
+     "codigo": "PcD",
+     "nome": "Pessoa com Deficiência",
+     "regra_normativa": {
+      "fundamento": "Decreto nº 9.508, de 24 de setembro de 2018",
+      "data_do_fundamento": "2018-09-24",
+      "percentual": "5"
+     },
+     "origem": {
+      "pagina": 9,
+      "item": "7.3",
+      "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+     }
+    },
+    {
+     "ref": "ads-edu-ppiq",
+     "codigo": "PPIQ",
+     "nome": "Pretos, Pardos, Indígenas e Quilombolas",
+     "regra_normativa": {
+      "fundamento": "Lei nº 15.142, de 3 de junho de 2025, e Decreto nº 12.536, de 27 de junho de 2025",
+      "data_do_fundamento": "2025-06-03",
+      "percentual": "30"
+     },
+     "origem": {
+      "pagina": 9,
+      "item": "7.3",
+      "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+     }
+    },
+    {
+     "ref": "ads-edu-ptt",
+     "codigo": "PTT",
+     "nome": "Pessoa Transgênero e Travesti",
+     "regra_normativa": {
+      "fundamento": "Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES nº 83 (item 7.3, III)",
+      "data_do_fundamento": "2024-09-27",
+      "percentual": {
+       "estado": "incerto",
+       "motivo": "O item 7.3, III prevê reserva mínima de 25% para o conjunto de pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e travestis, sem percentual próprio para PTT e sem subdivisão interna (7.3 §1º).",
+       "evidencias": [
+        {
+         "pagina": 9,
+         "item": "7.3 III",
+         "trecho": "será assegurada a reserva mínima de 25% (vinte e cinco por cento) das vagas para candidatos pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e travestis"
+        }
+       ]
+      }
+     },
+     "origem": {
+      "pagina": 9,
+      "item": "7.3",
+      "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+     }
+    }
+   ],
+   "origem": {
+    "pagina": 17,
+    "item": "Anexo III",
+    "trecho": "Educação ... Graduação em Letras OU Língua Portuguesa OU em Pedagogia; E Pós-graduação Lato sensu OU Mestrado OU Doutorado em qualquer área do conhecimento. ADS - EDU"
+   }
+  },
+  {
+   "ref": "ads-cco",
+   "codigo": "ADS - CCO",
+   "nome": "Mediador Pedagógico – TADS – Ciência da Computação",
+   "descricao": "Curso: Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (TADS). Campus ofertante: Campus de Alegre. Área: Ciência da Computação. Função: Mediador Pedagógico.",
+   "localidade": "Campus de Alegre",
+   "vagas_imediatas": 0,
+   "cadastro_de_reserva": {
+    "estado": "ausente"
+   },
+   "requisitos": [
+    "Bacharelado OU Tecnologia em: Informática OU Ciência da Computação OU Sistemas de Informação OU Análise e Desenvolvimento de Sistemas OU Sistemas para Internet; E Pós-graduação Lato sensu OU Mestrado OU Doutorado em qualquer área do conhecimento."
+   ],
+   "atribuicoes": "Contribuir com as ações relacionadas ao planejamento e avaliação de aprendizagem das unidades curriculares; contribuir e atuar na interação entre corpo docente e discente nas atividades síncronas e assíncronas mediadas por plataformas digitais e outros recursos tecnológicos; esclarecer dúvidas dos estudantes sobre o Projeto Pedagógico do Curso, a ementa, as metodologias e os conteúdos das unidades curriculares, sob supervisão do professor regente; orientar e acompanhar até 50 alunos por disciplina, via ambiente virtual de aprendizagem, salvo no interesse da administração e para atendimento de demanda social; realizar atendimentos presenciais aos estudantes na IPES e nos Polos UAB; acompanhar atividades presenciais e de educação a distância dos estudantes, inclusive práticas profissionais, de pesquisa e de extensão, quando aplicável; corrigir todas as atividades enviadas pelo AVA, exercícios, trabalhos e provas escritas, acompanhando o desempenho dos alunos; esclarecer dúvidas dos alunos em até 24 horas após serem postadas, exceto aos sábados a partir das 13h, aos domingos e feriados nacionais.",
+   "remuneracao": "Bolsa CAPES, valor atual mensal de R$ 1.100,00",
+   "modalidades": [
+    {
+     "ref": "ads-cco-ac",
+     "codigo": "AC",
+     "nome": "Ampla Concorrência",
+     "ampla_concorrencia": true,
+     "origem": {
+      "pagina": 2,
+      "item": "3.3 §2 II",
+      "trecho": "MODALIDADE ... a) AC – Ampla Concorrência; b) PcD – Pessoa com Deficiência; c) PPIQ – Pretos, Pardos, Indígenas e Quilombolas; d) PTT – Pessoa Transgênero e Travesti."
+     }
+    },
+    {
+     "ref": "ads-cco-pcd",
+     "codigo": "PcD",
+     "nome": "Pessoa com Deficiência",
+     "regra_normativa": {
+      "fundamento": "Decreto nº 9.508, de 24 de setembro de 2018",
+      "data_do_fundamento": "2018-09-24",
+      "percentual": "5"
+     },
+     "origem": {
+      "pagina": 9,
+      "item": "7.3",
+      "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+     }
+    },
+    {
+     "ref": "ads-cco-ppiq",
+     "codigo": "PPIQ",
+     "nome": "Pretos, Pardos, Indígenas e Quilombolas",
+     "regra_normativa": {
+      "fundamento": "Lei nº 15.142, de 3 de junho de 2025, e Decreto nº 12.536, de 27 de junho de 2025",
+      "data_do_fundamento": "2025-06-03",
+      "percentual": "30"
+     },
+     "origem": {
+      "pagina": 9,
+      "item": "7.3",
+      "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+     }
+    },
+    {
+     "ref": "ads-cco-ptt",
+     "codigo": "PTT",
+     "nome": "Pessoa Transgênero e Travesti",
+     "regra_normativa": {
+      "fundamento": "Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES nº 83 (item 7.3, III)",
+      "data_do_fundamento": "2024-09-27",
+      "percentual": {
+       "estado": "incerto",
+       "motivo": "O item 7.3, III prevê reserva mínima de 25% para o conjunto de pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e travestis, sem percentual próprio para PTT e sem subdivisão interna (7.3 §1º).",
+       "evidencias": [
+        {
+         "pagina": 9,
+         "item": "7.3 III",
+         "trecho": "será assegurada a reserva mínima de 25% (vinte e cinco por cento) das vagas para candidatos pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e travestis"
+        }
+       ]
+      }
+     },
+     "origem": {
+      "pagina": 9,
+      "item": "7.3",
+      "trecho": "7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente ... conforme os critérios abaixo: I – Decreto nº 9.508 ... 5% PcD; II – Lei nº 15.142 ... 30% PPIQ; III – Portaria CAPES nº 309 ... 25%"
+     }
+    }
+   ],
+   "origem": {
+    "pagina": 17,
+    "item": "Anexo III",
+    "trecho": "Ciência da Computação ... Bacharelado OU Tecnologia em: Informática OU Ciência da Computação OU Sistemas de Informação OU Análise e Desenvolvimento de Sistemas OU Sistemas para Internet; E Pós-graduação ... ADS - CCO"
+   }
+  }
+ ],
+ "cronograma": [
+  {
+   "ref": "ev-01",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação do Edital",
+   "inicio": {
+    "data": "2026-09-24",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "1 Publicação do Edital 24/09/2026"
+   }
+  },
+  {
+   "ref": "ev-02",
+   "tipo": "INSCRICAO",
+   "descricao": "Inscrição com envio de documentos",
+   "inicio": {
+    "data": "2026-09-24",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2026-10-12",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": true,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "2 Inscrição com envio de documentos 24/09/2026 a 12/10/2026"
+   }
+  },
+  {
+   "ref": "ev-03",
+   "tipo": "PUBLICACAO",
+   "descricao": "Publicação da relação dos candidatos que entregaram os documentos",
+   "inicio": {
+    "data": "2026-10-20",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "3 Publicação da relação dos candidatos que entregaram os documentos 20/10/2026"
+   }
+  },
+  {
+   "ref": "ev-04",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado preliminar da Prova de Títulos",
+   "inicio": {
+    "data": "2026-11-26",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "4 Resultado preliminar da Prova de Títulos 26/11/2026"
+   }
+  },
+  {
+   "ref": "ev-05",
+   "tipo": "RECURSO",
+   "descricao": "Período de envio de recursos da Prova de Títulos",
+   "inicio": {
+    "data": "2026-11-27",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2026-11-29",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "5 Período de envio de recursos da Prova de Títulos 27/11/2026 a 29/11/2026"
+   }
+  },
+  {
+   "ref": "ev-06",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado dos Recursos da Prova de Títulos",
+   "inicio": {
+    "data": "2026-12-03",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "6 Resultado dos Recursos da Prova de Títulos 03/12/2026"
+   }
+  },
+  {
+   "ref": "ev-07",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado da Prova de Títulos – após recursos",
+   "inicio": {
+    "data": "2026-12-03",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "7 Resultado da Prova de Títulos – após recursos 03/12/2026"
+   }
+  },
+  {
+   "ref": "ev-08",
+   "tipo": "PUBLICACAO",
+   "descricao": "Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP",
+   "inicio": {
+    "data": "2026-12-04",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "8 Convocação para Entrevistas de verificação da autodeclaração dos candidatos PP 04/12/2026"
+   }
+  },
+  {
+   "ref": "ev-09",
+   "tipo": "AVALIACAO",
+   "descricao": "Período de Entrevistas para verificação da autodeclaração dos candidatos PP",
+   "inicio": {
+    "data": "2026-12-14",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2026-12-16",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "9 Período de Entrevistas para verificação da autodeclaração dos candidatos PP 14/12/2026 a 16/12/2026"
+   }
+  },
+  {
+   "ref": "ev-10",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+   "inicio": {
+    "data": "2026-12-18",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "10 Resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 18/12/2026"
+   }
+  },
+  {
+   "ref": "ev-11",
+   "tipo": "RECURSO",
+   "descricao": "Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+   "inicio": {
+    "data": "2026-12-19",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": {
+    "data": "2026-12-20",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "11 Período de recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 19/12/2026 a 20/12/2026"
+   }
+  },
+  {
+   "ref": "ev-12",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado da análise dos recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP",
+   "inicio": {
+    "data": "2026-12-22",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "12 Resultado da análise dos recursos contra o resultado preliminar das Entrevistas de verificação da autodeclaração dos candidatos PP 22/12/2026"
+   }
+  },
+  {
+   "ref": "ev-13",
+   "tipo": "RESULTADO",
+   "descricao": "Resultado Final e homologação do processo seletivo",
+   "inicio": {
+    "data": "2026-12-22",
+    "hora": {
+     "estado": "ausente"
+    }
+   },
+   "fim": null,
+   "periodo_de_inscricao": false,
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "13 Resultado Final e homologação do processo seletivo 22/12/2026"
+   }
+  }
+ ],
+ "etapas": [
+  {
+   "ref": "et-analise-documental",
+   "nome": "Análise documental",
+   "ordem": 1,
+   "forma": "decisoria",
+   "eliminatoria": true,
+   "classificatoria": {
+    "estado": "ausente"
+   },
+   "rotulos": {
+    "favoravel": "Deferido",
+    "desfavoravel": "Indeferido"
+   },
+   "origem": {
+    "pagina": 8,
+    "item": "6.1.2",
+    "trecho": "O processo seletivo será realizado em duas etapas: a) Análise documental (Eliminatória); b) Prova de Títulos (Classificatória)."
+   }
+  },
+  {
+   "ref": "et-prova-de-titulos",
+   "nome": "Prova de Títulos",
+   "ordem": 2,
+   "forma": "pontuada",
+   "eliminatoria": {
+    "estado": "ausente"
+   },
+   "classificatoria": true,
+   "nota_maxima": "100",
+   "criterios": [
+    {
+     "ref": "cr-doutorado",
+     "nome": "Diploma de Curso de Doutorado na área relacionada ao perfil",
+     "descricao": "Quantidade de certificados/pontuação: 1. Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga.",
+     "pontuacao_maxima": "25",
+     "documento": "doc-certificados",
+     "origem": {
+      "pagina": 18,
+      "item": "Anexo IV",
+      "trecho": "1. Diploma de Curso de Doutorado na área relacionada ao perfil.* 1 25 pontos"
+     }
+    },
+    {
+     "ref": "cr-mestrado",
+     "nome": "Diploma de Curso de Mestrado na área relacionada ao perfil",
+     "descricao": "Quantidade de certificados/pontuação: 1. Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga.",
+     "pontuacao_maxima": "15",
+     "documento": "doc-certificados",
+     "origem": {
+      "pagina": 18,
+      "item": "Anexo IV",
+      "trecho": "2. Diploma de Curso de Mestrado na área relacionada ao perfil.* 1 15 pontos"
+     }
+    },
+    {
+     "ref": "cr-lato-sensu",
+     "nome": "Certificado de Curso de Pós-graduação Lato sensu na área da Educação e/ou área relacionada ao perfil",
+     "descricao": "Até 2 certificados, 5 pontos por certificado. Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga.",
+     "pontuacao_maxima": "10",
+     "pontos_por_unidade": "5",
+     "unidade": "certificado",
+     "documento": "doc-certificados",
+     "origem": {
+      "pagina": 18,
+      "item": "Anexo IV",
+      "trecho": "3. Certificado de Curso de Pós-graduação Lato sensu na área da Educação e/ou área relacionada ao perfil.* 2 (5 pontos por certificado) 10 pontos"
+     }
+    },
+    {
+     "ref": "cr-curso-cefor",
+     "nome": "Curso Moodle 4 para Educadores OU Formação Inicial e Continuada Formação de Mediadores Pedagógicos em EaD OU MOOC Mediação pedagógica no Moodle",
+     "descricao": "Cursos ofertados pelo Cefor/Ifes, com carga horária de 60 horas. Quantidade de certificados/pontuação: 1.",
+     "pontuacao_maxima": "20",
+     "documento": "doc-certificados",
+     "origem": {
+      "pagina": 18,
+      "item": "Anexo IV",
+      "trecho": "4. Curso Moodle 4 para Educadores, ofertado pelo Cefor/Ifes, com carga horária de 60 horas OU Curso de Formação Inicial e Continuada Formação de Mediadores Pedagógicos em EaD OU Curso MOOC Mediação pedagógica no Moodle ... 1 20 pontos"
+     }
+    },
+    {
+     "ref": "cr-mediacao-ead",
+     "nome": "Exercício de mediação/tutoria em cursos de Educação a Distância",
+     "descricao": "1 ponto por mês ou fração superior a 15 dias. Comprovação: declaração de exercício de tutoria em Educação a Distância, de acordo com a função pleiteada, constando o período/horas de atuação, com carimbo do órgão e assinatura do responsável pelo setor.",
+     "pontuacao_maxima": "30",
+     "pontos_por_unidade": "1",
+     "unidade": "mês ou fração superior a 15 dias",
+     "origem": {
+      "pagina": 18,
+      "item": "Anexo IV",
+      "trecho": "5. Exercício de mediação/tutoria em cursos de Educação a Distância** 1 ponto por mês ou fração superior a 15 dias 30 pontos"
+     }
+    }
+   ],
+   "origem": {
+    "pagina": 8,
+    "item": "6.2.1",
+    "trecho": "A Prova de Títulos será realizada em seleção de segunda etapa (classificatória)."
+   }
+  },
+  {
+   "ref": "et-verificacao-pp",
+   "nome": "Entrevista de verificação da autodeclaração dos candidatos pretos e pardos",
+   "ordem": 3,
+   "forma": "decisoria",
+   "eliminatoria": {
+    "estado": "ausente"
+   },
+   "classificatoria": {
+    "estado": "ausente"
+   },
+   "rotulos": {
+    "favoravel": "Deferido",
+    "desfavoravel": "Indeferido"
+   },
+   "evento": "ev-09",
+   "origem": {
+    "pagina": 7,
+    "item": "4.12",
+    "trecho": "Serão convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração, até 3 (três) candidatos por código de inscrição."
+   }
+  }
+ ],
+ "documentos": [
+  {
+   "ref": "doc-identificacao",
+   "nome": "Documento de Identificação (frente e verso)",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "instrucoes": "Carteira de Identidade, Carteira de Trabalho, Carteira Nacional de Habilitação (modelo novo), carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar, ou por ordens ou conselhos que, por lei federal, sejam documentos de identidade e contenham foto e impressão digital.",
+   "origem": {
+    "pagina": 3,
+    "item": "3.7 a",
+    "trecho": "a) Documento de Identificação (frente e verso)"
+   }
+  },
+  {
+   "ref": "doc-diploma",
+   "nome": "Diploma de Graduação e Pós-graduação, ou declaração de conclusão com histórico final",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "instrucoes": "Frente e verso, completo, legível e sem rasuras, emitido por instituição reconhecida pelo MEC, de acordo com o perfil do código de inscrição escolhido (Anexo III).",
+   "origem": {
+    "pagina": 3,
+    "item": "3.7 b",
+    "trecho": "b) Diploma de Graduação e Pós-graduação (Diploma de Mestrado OU Diploma de Doutorado OU Certificado de Pós-graduação Lato sensu ...) OU Declaração de conclusão acompanhada do histórico final"
+   }
+  },
+  {
+   "ref": "doc-magisterio",
+   "nome": "Documento comprobatório de experiência mínima de magistério de 1 (um) ano",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "instrucoes": "Aceitos: página de rosto, identificação e contrato de trabalho da CTPS; ou documento do Poder Público em papel timbrado, com carimbo, datado e assinado pelo Departamento de Pessoal/RH; ou declaração do diretor da escola; ou documento do Poder Público que declare atuação como Professor Pesquisador/Conteudista/Formador em cursos a distância. É vedada a contagem cumulativa de tempo concomitante; experiência de Tutoria, em Funções Pedagógicas (Pedagogo) e como Professor Mediador não será aceita como magistério.",
+   "origem": {
+    "pagina": 3,
+    "item": "3.7 c",
+    "trecho": "c) Documento comprobatório de experiência mínima de magistério de 1 (um) ano, conforme a Portaria Capes nº 309/2024"
+   }
+  },
+  {
+   "ref": "doc-certificados",
+   "nome": "Cópia dos certificados dos cursos e outros documentos passíveis de pontuação (Anexo IV)",
+   "obrigatorio": false,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 d",
+    "trecho": "d) Cópia dos certificados dos cursos e outros documentos passíveis de pontuação (ANEXO IV – FICHA DE AVALIAÇÃO), quando o candidato considerar pertinente."
+   }
+  },
+  {
+   "ref": "doc-docente-ifes",
+   "nome": "Declaração de atuação em docência no Ifes ou contracheque do SOU.GOV",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "condicao": "Para docentes concursados no Ifes",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 e",
+    "trecho": "e) Para docentes concursados no Ifes declaração que comprove a atuação em docência neste Instituto emitida, assinada e carimbada pela Chefia imediata com no máximo 01 (um) mês ou contracheque emitido no SOU.GOV com no máximo 01 (um) mês."
+   }
+  },
+  {
+   "ref": "doc-ficha-inscricao",
+   "nome": "Ficha de Inscrição (Anexo II – Requerimento de Inscrição)",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 f",
+    "trecho": "f) Ficha de Inscrição, conforme ANEXO II – REQUERIMENTO DE INSCRIÇÃO."
+   }
+  },
+  {
+   "ref": "doc-chefia",
+   "nome": "Anexo V – Declaração da Chefia Imediata",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "condicao": "Para servidores do Ifes",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 g",
+    "trecho": "g) Para servidores do Ifes preencherem o ANEXO V – DECLARAÇÃO DA CHEFIA IMEDIATA."
+   }
+  },
+  {
+   "ref": "doc-atuacao",
+   "nome": "Anexo VI – Declaração de Atuação Profissional e Disponibilidade",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 h",
+    "trecho": "h) Para todos os candidatos, o ANEXO VI – DECLARAÇÃO DE ATUAÇÃO PROFISSIONAL E DISPONIBILIDADE, devidamente preenchida e assinada."
+   }
+  },
+  {
+   "ref": "doc-autodeclaracao-racial",
+   "nome": "Anexo VII – Autodeclaração Étnico-racial",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PPIQ",
+   "condicao": "Candidatos que se inscreverem como Pretos, Pardos ou Indígenas",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 i, I",
+    "trecho": "Para Candidatos que se inscreverem como Pretos, Pardos ou Indígenas ... I) Autodeclaração Étnico-racial devidamente assinada (ANEXO VII)"
+   }
+  },
+  {
+   "ref": "doc-declaracao-comunidade-indigena",
+   "nome": "Anexo VIII – Declaração da comunidade sobre pertencimento étnico",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PPIQ",
+   "condicao": "Apenas para candidato autodeclarado indígena",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 i, II",
+    "trecho": "II) Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças ... (ANEXO VIII). (Apenas para candidato autodeclarado indígena);"
+   }
+  },
+  {
+   "ref": "doc-funai",
+   "nome": "Declaração da Funai de residência em comunidade indígena ou comprovante de residência em comunidade indígena",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PPIQ",
+   "condicao": "Apenas para candidato autodeclarado indígena",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 i, III",
+    "trecho": "III) Declaração da Fundação Nacional do Índio (Funai) que o estudante indígena reside em comunidade indígena ou comprovante de residência em comunidade indígena. (Apenas para candidato autodeclarado indígena)."
+   }
+  },
+  {
+   "ref": "doc-quilombola",
+   "nome": "Anexo IX – Declaração de Pertencimento Quilombola",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PPIQ",
+   "condicao": "Candidatos que se inscreverem como Quilombola",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 j",
+    "trecho": "j) Os candidatos que se inscreverem como Quilombola deverão apresentar preenchido e assinado o ANEXO IX – DECLARAÇÃO DE PERTENCIMENTO QUILOMBOLA."
+   }
+  },
+  {
+   "ref": "doc-laudo-pcd",
+   "nome": "Laudo Médico de Especialista (com CID)",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PcD",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 k, I",
+    "trecho": "I) Laudo Médico de Especialista, que ateste a espécie e o grau ou nível de deficiência, com expressa referência ao código correspondente da Classificação Internacional de Doença – CID"
+   }
+  },
+  {
+   "ref": "doc-autodeclaracao-pcd",
+   "nome": "Anexo X – Autodeclaração para Pessoa com Deficiência",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PcD",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 k, II",
+    "trecho": "II) Autodeclaração para Pessoa com Deficiência (ANEXO X)."
+   }
+  },
+  {
+   "ref": "doc-autodeclaracao-ptt",
+   "nome": "Anexo XI – Autodeclaração de Identidade – Transgênero e Travesti",
+   "obrigatorio": true,
+   "momento": "inscricao",
+   "codigo_da_modalidade": "PTT",
+   "origem": {
+    "pagina": 4,
+    "item": "3.7 l",
+    "trecho": "l) Para candidatos que se inscreverem como Pessoas Transgênero e Travesti, apresentar preenchido e assinado o ANEXO XI"
+   }
+  },
+  {
+   "ref": "doc-certificado-curso-formacao",
+   "nome": "Certificado do curso de Formação de Mediadores Pedagógicos em EaD ou do MOOC Mediação pedagógica no Moodle",
+   "obrigatorio": true,
+   "momento": "convocacao",
+   "condicao": "Aos candidatos selecionados que não apresentarem o certificado no momento da inscrição",
+   "origem": {
+    "pagina": 11,
+    "item": "11.1",
+    "trecho": "11.1 Aos candidatos selecionados que não apresentarem certificado de conclusão do curso Formação Inicial e Continuada Formação de Mediadores Pedagógicos em EaD OU curso MOOC Mediação pedagógica no Moodle ... no momento da inscrição, é obrigatório apresentá-lo quando convocados"
+   }
+  }
+ ],
+ "secoes": [
+  {
+   "chave": "apresentacao",
+   "texto": "A diretora do Centro de Referência em Formação e em Educação a Distância (Cefor), no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, em parceria com a Universidade Aberta do Brasil (UAB), faz saber, pelo presente edital, as normas do processo de seleção de cadastro reserva de Mediadores Pedagógicos para os cursos nos formatos a distância e semipresencial do Cefor/Ifes.\nEm conformidade com a Portaria nº 309, de 27 de setembro de 2024, alterada pela Portaria nº 83, de 4 de março de 2026; e a Portaria nº 124, de 20 de março de 2026 da Coordenação de Aperfeiçoamento de Pessoal de Nível Superior (CAPES), torna-se público, por meio deste edital, que estão abertas as inscrições para os candidatos a Mediador Pedagógico para cursos nos formatos a distância e semipresencial do Cefor/Ifes.",
+   "origem": {
+    "pagina": 1,
+    "item": "preâmbulo",
+    "trecho": "A diretora do Centro de Referência em Formação e em Educação a Distância (Cefor), no uso de"
+   }
+  },
+  {
+   "chave": "disposicoes-preliminares",
+   "texto": "1.   DAS DISPOSIÇÕES PRELIMINARES\n1.1 O presente edital rege o processo de seleção de Mediador Pedagógico para atuar no Cefor/ Ifes, em caráter temporário e na condição de bolsista da CAPES.\n1.2 A atuação como bolsista não originará qualquer vínculo empregatício com o Cefor/Ifes, sendo sua atribuição e remuneração definidas pelas Portarias CAPES nº 33/2023, nº 309/2024, alterada pela Portaria nº 83/2026 e nº 124/2026.\n1.3 O edital atende aos requisitos do sistema UAB, conforme Decreto nº 12.456/2025; Referenciais de Qualidade de Cursos de Graduação com oferta a distância; Portaria nº 506/2025; Portaria nº 309/2024, alterada pela Portaria nº 83/2026 e Portaria nº 124/2026.",
+   "origem": {
+    "pagina": 1,
+    "item": "1",
+    "trecho": "1.​ DAS DISPOSIÇÕES PRELIMINARES"
+   }
+  },
+  {
+   "chave": "requisitos-gerais",
+   "texto": "2. DOS REQUISITOS BÁSICOS\n2.1 Ser brasileiro nato ou naturalizado;\n2.2 Ter 18 anos completos na data da vinculação;\n2.3 Estar em pleno gozo dos direitos políticos;\n2.4 Estar em dia com as obrigações militares (para candidatos do sexo masculino);\n2.5 Estar em dia com as obrigações eleitorais;\n2.6 Possuir o nível de escolaridade, titulação ou registro profissional exigido para o exercício da função;\n2.7 Ter disponibilidade para atividades síncronas e presenciais de formação, reuniões, seminários, defesas, e outras atividades afins e que se coadunam com as atribuições previstas neste edital, quando convocadas;\n2.8 Ter habilidade para utilizar computadores com sistema operacional Windows ou Linux e Internet, além de possuir computador com acesso à Internet banda larga;\n2.9 O candidato com deficiência deverá enquadrar-se, de forma comprovada, nas disposições do Decreto Federal nº 3.298/1999, com as alterações introduzidas pelo Decreto nº 5.296/2004, bem como no § 1º do art. 1º da Lei nº 12.764/2012;\n2.10 Atender os requisitos do sistema UAB (Portaria nº 309/2024, alterada pela Portaria nº 83/2026 e Portaria nº 124/2026 da CAPES);\n2.11 Ler atentamente, ter ciência e concordar com as informações contidas neste Edital.",
+   "origem": {
+    "pagina": 1,
+    "item": "2",
+    "trecho": "2.​ DOS REQUISITOS BÁSICOS"
+   }
+  },
+  {
+   "chave": "inscricao",
+   "texto": "3. DA INSCRIÇÃO\n3.1 Não serão aceitas inscrições realizadas por e-mail, via Correios ou por qualquer outra forma de envio distinta daquela prevista neste edital.\n3.2 O candidato deverá realizar a inscrição preenchendo os dados solicitados no formulário online, disponível na página do Processo Seletivo.\n3.3 Após o preenchimento do formulário eletrônico, o candidato deverá anexar, em arquivo único, todos os documentos exigidos para a função pleiteada, observando os seguintes requisitos:\nI – formato PDF;\nII – tamanho máximo de 10 MB;\nIII – limite de até 50 (cinquenta) páginas no total.\n§1º O arquivo deverá ser nomeado conforme o seguinte padrão:\nEDITAL 89.2026_CÓDIGO DE INSCRIÇÃO_MODALIDADE_NOME DO CANDIDATO.\n§2º Para fins de indicação do nome do arquivo, o candidato deverá observar as seguintes orientações:\nI – Substituir a expressão “CÓDIGO DE INSCRIÇÃO” pelo código correspondente à vaga pretendida, conforme ANEXO III – QUADRO DE PERFIL;\nII – Substituir a expressão “MODALIDADE” por uma das seguintes opções:\na) AC – Ampla Concorrência;\nb) PcD – Pessoa com Deficiência;\nc) PPIQ – Pretos, Pardos, Indígenas e Quilombolas;\nd) PTT – Pessoa Transgênero e Travesti.\nIII – Substituir a expressão “NOME DO CANDIDATO” pelo nome completo do candidato.\n§3º O candidato deverá indicar, no formulário de inscrição, o código de inscrição\ncorrespondente à área em que deseja atuar, bem como a modalidade de vaga à qual concorrerá.\n§4º Exemplo de nomeação do arquivo:\nEDITAL 89.2026_ALE01MAT_AC_José da Conceição Souza.\n3.4 Todos os documentos solicitados devem estar em um único arquivo, não sendo aceitas entregas particionadas em mais de um formulário online.\n3.5 Não haverá conferência de documentação no momento da inscrição e a responsabilidade em relação à juntada dos documentos é exclusiva do candidato.\n3.6 A documentação enviada pelo candidato deverá possuir no máximo 50 páginas, somando- se os documentos obrigatórios e os documentos passíveis de pontuação descritos no ANEXO IV – FICHA DE AVALIAÇÃO. O candidato que enviar documentação com quantidade de páginas superior terá a inscrição indeferida, sem possibilidade de interposição de recursos.\n3.8 O período de inscrição está definido no cronograma contido no ANEXO I – CRONOGRAMA.\nTodos os eventos contidos no cronograma serão publicados na página do Cefor (http:// www.cefor.ifes.edu.br) e na página do Ifes (http://www.ifes.edu.br).\n3.9 A inscrição do candidato será indeferida se for constatada alguma irregularidade em sua documentação, tornando o candidato eliminado deste processo seletivo. Exemplo: arquivos corrompidos, ilegíveis, incompletos.\n3.10 Não será aceito estágio em mestrado e doutorado como experiência em docência no Ensino Superior.\n3.11 Será admitida apenas 1 (uma) inscrição por candidato neste edital, limitada a um único código de inscrição. Na hipótese de envio de mais de um formulário, será considerada válida apenas a última inscrição realizada.\n3.12 A inscrição do candidato implicará a declaração de veracidade das informações prestadas, bem como o reconhecimento e o cumprimento dos requisitos de autenticidade dos documentos apresentados.\n3.13 A inscrição implica reconhecimento e aceitação, pelo candidato, das condições totais previstas neste Edital e seus ANEXOS.\n3.14 O Cefor/Ifes não se responsabilizará por eventuais prejuízos causados pelo envio de dados incorretos, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados.\n3.15 Nos termos da Resolução nº 12/2011 do Conselho Superior do Ifes, é vedada a participação de alunos regularmente matriculados em cursos de Educação a Distância (EaD) do Ifes como integrantes da equipe multidisciplinar do respectivo curso, em razão da incompatibilidade entre as atribuições decorrentes dessas vinculações.\n3.16 Diplomas, declarações e certificados expedidos no exterior deverão estar devidamente revalidados, quando aplicável, e acompanhados da respectiva tradução juramentada.",
+   "origem": {
+    "pagina": 2,
+    "item": "3",
+    "trecho": "3.​ DA INSCRIÇÃO"
+   }
+  },
+  {
+   "chave": "verificacao-autodeclaracao",
+   "texto": "4. DA VERIFICAÇÃO DA VERACIDADE DA AUTODECLARAÇÃO DOS CANDIDATOS QUE CONCORREM À MODALIDADE DE RESERVA DE VAGAS PARA PP\n4.1 Os candidatos deferidos para as vagas de ação afirmativa – autodeclarados negros (Pretos e Pardos), poderão ser convocados para entrevista via videoconferência por meio de listagem divulgada no endereço eletrônico: https://www.ifes.edu.br/processosseletivos/ no link correspondente a este edital.\n4.2 Para participar, o candidato deverá apresentar documento de identificação oficial original, com foto, que contenha o número do documento de identificação.\n4.3 Os candidatos convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração por meio de videoconferência deverão observar as orientações seguintes:\na) O candidato deverá possuir computador desktop ou notebook com: sistema operacional Windows 7 ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de\nsom ou fone de ouvido; conexão com velocidade mínima de 512 Kbps; software Adobe Flash Player (disponível em https://get.adobe.com/br/flashplayer/); em suas últimas versões navegadores Google Chrome, Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso prefira, também poderá utilizar aparelho Smartphone;\nb) O candidato deverá estar em ambiente com uma boa iluminação, a fim de não comprometer a visualização do candidato na gravação;\nc) O candidato deverá usar roupas sem estampas, bem como não poderá usar boné, chapéu ou qualquer outro acessório que dificulte a verificação fenotípica, prejudicando o procedimento de heteroidentificação do candidato;\nd) O candidato não deverá estar maquiado para não causar à comissão algum tipo de dúvida, podendo inclusive levar ao indeferimento da verificação.\n4.4 Os candidatos deverão acessar a sala de videoconferência com antecedência de até 10 (dez) minutos antes do respectivo horário de início da sessão on-line de verificação onde estarão presentes os membros da Comissão Local de Verificação da Autodeclaração – CLVA que realizarão o procedimento de verificação complementar à autodeclaração.\n4.5 Os candidatos deverão certificar-se do dia e horário estabelecido para apresentação no procedimento de Verificação da Veracidade da Autodeclaração e seguir os seguintes passos:\na) Verificar se os dispositivos webcam, microfone e fones de ouvido ou caixa de som, estão em perfeito funcionamento; Acessar o link, que será disponibilizado no ato da convocação, no seu computador desktop, notebook ou Smartphone; Verificar se o estado atual da conferência está indicado como “em andamento!”, com fundo na cor verde. Na coluna “Não tenho uma conta”, preencher o campo “seu nome completo” com o número de documento de identificação e clicar no botão entrar;\nb) Uma vez dentro da sala de reunião, são necessárias algumas configurações para iniciar sua participação: será exibida uma tela para selecionar o compartilhamento do microfone, clicando no ícone e legenda de “microfone”; é necessário habilitar/ativar o compartilhamento de microfone pelo navegador; na barra inferior da tela, há três ícones juntos, clicar no ícone do meio com figura de câmera em um círculo com barra para habilitá-la; selecionar a câmera, clicar no botão iniciar compartilhamento e habilitar no navegador.\n4.6 Fica estabelecido que, havendo impossibilidade de conexão ao início da entrevista, decorrente de falha oriunda do equipamento ou da conexão de internet do candidato, a entrevista será cancelada após 03 (três) tentativas de contato. O candidato deverá registrar a ocorrência por meio de “printscreen” da tela do computador ou smartphone, para fins de comprovação da falha.\n4.7 Fica estabelecido que, havendo descontinuidade da conexão ao início da entrevista, ou durante sua realização, por período superior a 10 (dez) minutos, a entrevista será cancelada. O setor de informática será acionado para diagnosticar os motivos da ocorrência. Caso seja constatado que a falha decorreu dos sistemas institucionais utilizados para a realização da entrevista, será realizado o reagendamento, com comunicação ao candidato por e-mail.\n4.8 Na hipótese prevista no item 4.6, o candidato poderá solicitar apenas um reagendamento da entrevista, devendo encaminhar, no mesmo dia da tentativa de realização da entrevista, e- mail para selecaouab@ifes.edu.br, contendo em anexo imagem do tipo “printscreen” que comprove a falha ocorrida.\n4.9 A entrevista será gravada em áudio e vídeo. Para a análise, serão considerados, tão somente, os aspectos fenotípicos do candidato e não a ascendência.\n4.10 O candidato Preto ou Pardo terá sua autodeclaração INDEFERIDA quando:\na) Não preencher corretamente o formulário de autodeclaração (ANEXO VII);\nb) Não comparecer à entrevista em dia, horário e local determinados, conforme convocação, munido de documento oficial de identificação civil com foto;\nc) Recusar-se a seguir as orientações da CLVA;\nd) Não for constatada, de maneira unânime pela CLVA, a presença das características fenotípicas;\ne) Quando convocado para entrevista e na ocasião desta, recusar-se a ser filmado.\n4.11 O candidato indeferido conforme alínea \"d\" do item 4.10, concorrerá apenas às vagas destinadas a Ampla Concorrência.\n4.12 Serão convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração, até 3 (três) candidatos por código de inscrição.\n4.13 O não cumprimento da etapa de verificação Étnico-Racial para o candidato PP ou o não comparecimento nas datas estipuladas pelo Edital, implicará em desclassificação do certame.",
+   "origem": {
+    "pagina": 5,
+    "item": "4",
+    "trecho": "4. DA VERIFICAÇÃO DA VERACIDADE DA AUTODECLARAÇÃO DOS CANDIDATOS QUE"
+   }
+  },
+  {
+   "chave": "informacoes-gerais",
+   "texto": "5. DAS ESPECIFICIDADES PARA A FUNÇÃO DE MEDIADOR PEDAGÓGICO\n5.1 REQUISITOS EXIGIDOS\n5.1.1 Serão selecionados professores que atendam aos seguintes critérios, em caráter eliminatório:\na) Possuir formação de nível superior na área do curso ou área correlata e, preferencialmente, título de Especialista, Mestre ou Doutor, em atendimento ao art. 2º do Decreto nº 12.456/2025, art. 3º da Portaria nº 506/2025, Portaria nº 124/2026 e conforme exigido para o perfil apresentado no ANEXO III – QUADRO DE PERFIL;\nb) Ter disponibilidade para participar de atividades síncronas e presenciais de formação continuada em tecnologias educacionais e práticas pedagógicas, reuniões, seminários, defesas, e outras atividades afins e que se coadunam com as atribuições previstas neste edital, quando convocadas.\n5.2 ATIVIDADES DA FUNÇÃO\n5.2.1 São funções do Mediador Pedagógico:\n● Contribuir com as ações relacionadas ao planejamento e avaliação de aprendizagem das unidades curriculares;\n● Contribuir e atuar na interação entre corpo docente e discente nas atividades síncronas e assíncronas mediadas por meio das plataformas digitais e outros recursos tecnológicos;\n● Esclarecer dúvidas dos estudantes a respeito do Projeto Pedagógico do Curso, da ementa, das metodologias e dos conteúdos das unidades curriculares, sob supervisão do professor regente;\n● Contribuir com as ações relacionadas ao planejamento e avaliação de aprendizagem das unidades curriculares;\n● Orientar e o acompanhar de até 50 (cinquenta) alunos por disciplina, via ambiente\nvirtual de aprendizagem, salvo no interesse da administração e para atendimento de demanda social;\n● Realizar atendimentos presenciais aos estudantes na IPES e nos Polos UAB, conforme organização e planejamento da IPES e do professor regente;\n● Acompanhar atividades presenciais e de educação a distância dos estudantes, inclusive em atividades de natureza prático-profissionais, de pesquisa e de extensão, quando aplicável;\n● Corrigir todas as atividades enviadas pelo Ambiente Virtual de Aprendizagem (AVA); corrigir exercícios, trabalhos e provas escritas; acompanhar o desempenho dos alunos, buscando incentivá-los no desenvolvimento das tarefas, interagindo pelo Ambiente Virtual de Aprendizagem (AVA);\n● Ser responsável por esclarecer dúvidas dos alunos em até, no máximo, 24 horas após estas serem postadas, exceto aos sábados a partir das 13h, aos domingos e feriados nacionais.\n8. DA MOBILIDADE ENTRE PERFIS\n8.1 A Mobilidade entre perfis é a movimentação na convocação de candidatos classificados de um perfil para outro perfil contemplado neste Edital, conforme interesse da Administração.\n8.2 Só será permitida mobilidade no caso de perfil deserto ou sem candidatos classificados, tomando como base o princípio da economicidade e instrumentalidade.\n8.3 Poderão participar da mobilidade entre perfis, no interesse da Administração, os candidatos que se enquadrem em qualquer das seguintes situações:\na) Aderência de curso, área e perfil. Na ausência de aderência de perfil, cabe à Administração optar por perfis afins.\n11. DO CURSO DE FORMAÇÃO – MEDIAÇÃO PEDAGÓGICA\n11.1 Aos candidatos selecionados que não apresentarem certificado de conclusão do curso Formação Inicial e Continuada “Formação de Mediadores Pedagógicos em EaD\" OU curso MOOC “Mediação pedagógica no Moodle”, ambos ofertados pelo Cefor/Ifes e com carga horária de 60 horas, no momento da inscrição, é obrigatório apresentá-lo quando convocados (Link do curso: https://mooc.cefor.ifes.edu.br/moodle/enrol/index.php?id=548).\n11.2 O candidato que não apresentar o certificado de um dos cursos mencionados no item\n11.1 no momento da convocação, será desclassificado do processo seletivo.",
+   "origem": {
+    "pagina": 7,
+    "item": "5",
+    "trecho": "5. DAS ESPECIFICIDADES PARA A FUNÇÃO DE MEDIADOR PEDAGÓGICO"
+   }
+  },
+  {
+   "chave": "classificacao",
+   "texto": "6. DO PROCESSO DE SELEÇÃO E SUAS ETAPAS\n6.1 PROCESSO DE SELEÇÃO\n6.1.1 O presente processo seletivo observará o disposto na Portaria nº 309/2024, alterada pela Portaria nº 83/2026 e a Portaria nº 124/2026, da CAPES.\n6.1.2 O processo seletivo será realizado em duas etapas:\na) Análise documental (Eliminatória);\nb) Prova de Títulos (Classificatória).\n6.2 ETAPA – PROVA DE TÍTULOS\n6.2.1 A Prova de Títulos será realizada em seleção de segunda etapa (classificatória).\n6.2.2 Para a Prova de Títulos, o candidato deverá consultar o ANEXO IV – FICHA DE AVALIAÇÃO e anexar a documentação comprobatória correspondente aos itens previstos. Serão pontuados apenas os documentos indicados no ANEXO IV – FICHA DE AVALIAÇÃO, não sendo considerados, para fins de pontuação, os documentos referentes aos requisitos mínimos exigidos.\n6.2.3 Os títulos, suas pontuações e o limite máximo de pontos estão discriminados no ANEXO IV – FICHA DE AVALIAÇÃO. O candidato deverá preencher seus respectivos pontos na coluna “EXPECTATIVA DE PONTUAÇÃO PELO CANDIDATO” do ANEXO IV – FICHA DE AVALIAÇÃO, que será verificado, e validado ou não, pela banca responsável pelo processo seletivo.\n6.2.4 A classificação será apresentada em ordem decrescente de pontuação de acordo com o código de inscrição.\n6.2.5 Em caso de empate na pontuação da Prova de Títulos entre os candidatos, o desempate se dará da seguinte forma:\na) Candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº\n10.741/2003);\nb) Maior experiência na mediação pedagógica (Tutoria) em EaD (em mês);\nc) Candidato que tenha realizado curso de Formação Inicial e Continuada “Formação de Mediadores Pedagógicos em EaD\" OU curso MOOC “Mediação pedagógica no Moodle”, ambos ofertados pelo Cefor/Ifes e com carga horária de 60 horas.\n6.2.6 O resultado da etapa da Prova de Títulos seguirá o cronograma contido no ANEXO I – CRONOGRAMA deste edital e estará disponível na página do Ifes (http://www.ifes.edu.br) e na página do Cefor (http://www.cefor.ifes.edu.br), no link correspondente a este edital.\n10. DA CLASSIFICAÇÃO FINAL\n10.1 A nota final do candidato, após a fase de recurso, será apresentada em ordem decrescente da pontuação obtida na Prova de Títulos.\n10.2 Em caso de empate na pontuação final entre os candidatos, o desempate se dará da seguinte forma:\na) Candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº\n10.741/2003);\nb)Maior experiência na docência em EaD (em mês);\nc) Candidato que tenha realizado o curso “Moodle 4 para Educadores”, ofertado pelo Cefor/Ifes, com carga horária de 60 horas.\n10.3 A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente da pontuação obtida na Prova de títulos, conforme o código de inscrição, ainda, segundo o ANEXO I – CRONOGRAMA, no link destinado a este edital, nas páginas do Cefor (http://www.cefor.ifes.edu.br) e do Ifes (http://www.ifes.edu.br).\n10.4 O resultado final será divulgado conforme ANEXO I – CRONOGRAMA após as 16 h.",
+   "origem": {
+    "pagina": 8,
+    "item": "6",
+    "trecho": "6. DO PROCESSO DE SELEÇÃO E SUAS ETAPAS"
+   }
+  },
+  {
+   "chave": "publico-alvo",
+   "texto": "7. DO PERFIL PARA AS VAGAS\n7.1 O presente Edital destina-se à seleção de cadastro reserva de Mediador Pedagógico para atuarem nos cursos do programa UAB, ofertados pelo Ifes e serão convocados, no caso de demandas de vagas, conforme interesse da Administração, no decorrer do prazo de validade deste Edital, para atuação junto aos cursos nos formatos a distância e semipresencial do Cefor/ Ifes.\n7.2 Cabe ao candidato escolher o código de inscrição conforme o ANEXO III – QUADRO DE PERFIL.\n7.3 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente, os normativos institucionais aplicáveis e as normas da CAPES relacionadas ao Sistema Universidade Aberta do Brasil (UAB), sendo implementada de forma articulada e não cumulativa, conforme os critérios abaixo:\nI – Nos termos do Decreto nº 9.508, de 24 de setembro de 2018, será assegurada a reserva mínima de 5% (cinco por cento) das vagas para Pessoas com Deficiência (PcD), observada a compatibilidade entre as atribuições relacionadas ao curso e a deficiência declarada pelo candidato;\nII – Em conformidade com a Lei nº 15.142, de 3 de junho de 2025, e com o Decreto nº 12.536, de 27 de junho de 2025, será assegurada a reserva mínima de 30% (trinta por cento) das vagas para candidatos autodeclarados pretos, pardos, indígenas e quilombolas (PPIQ);\nIII – Nos termos da Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES nº 83, de 6 de fevereiro de 2026, será assegurada a reserva mínima de 25% (vinte e cinco por cento) das vagas para candidatos pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e travestis, observados os critérios de autodeclaração, heteroidentificação e demais procedimentos de aferição previstos neste edital e na regulamentação aplicável.\nParágrafo único. As reservas de vagas previstas nos incisos deste item não serão aplicadas de forma cumulativa sobre a mesma vaga, devendo o candidato optar, no ato da inscrição, pela modalidade de concorrência à qual deseja concorrer, observadas as regras deste edital.\n§1º A reserva de que trata o caput possui natureza conjunta, sendo destinada ao conjunto dos grupos nele elencados, não havendo subdivisão interna obrigatória de vagas entre eles.\n§2º A ocupação das vagas reservadas ocorrerá de acordo com a ordem de classificação dos candidatos optantes por essa modalidade.\n7.4 A convocação para atuação dos candidatos classificados atenderá ao disposto no item 7.3 e\n12.2.\n7.5 O candidato deverá indicar, no formulário de inscrição, qual modalidade de vaga deseja concorrer: Ampla Concorrência (AC), Pretos, Pardos, Indígenas e Quilombola (PPIQ), Pessoas com Deficiência (PcD) ou Pessoa Transgênero e Travesti (PTT).\n7.6 Na falta de candidatos PcD, PPIQ e PTT serão convocados os candidatos de Ampla Concorrência, conforme classificação.\n7.7 Os candidatos à reserva de vagas previstas no item 7.3 farão sua opção no ato da inscrição indicando apenas uma das modalidades de reserva de vagas sendo que concorrerão, ao mesmo tempo, às vagas reservadas e àquelas destinadas à ampla concorrência conforme o ANEXO III – QUADRO DE PERFIL.\n7.8 O processo de verificação dos candidatos que concorrem à modalidade de reserva de vagas para Pretos e Pardos (PP) é ato obrigatório, pessoal e intransferível, e será realizado por Comissão de Avaliação, conforme ANEXO I – CRONOGRAMA.\n7.9 A avaliação realizada pela Comissão considerará exclusivamente as características fenotípicas do candidato, sendo vedada a utilização de critérios relacionados à ascendência.\n7.10 O não cumprimento da etapa de verificação Étnico-Racial para o candidato PP ou o não comparecimento nas datas estipuladas pelo Edital, implicará em desclassificação do certame.",
+   "origem": {
+    "pagina": 9,
+    "item": "7",
+    "trecho": "7. DO PERFIL PARA AS VAGAS"
+   }
+  },
+  {
+   "chave": "recursos",
+   "texto": "9. DOS RECURSOS\n9.1 Os recursos deverão ser interpostos exclusivamente por meio do formulário eletrônico de recursos, cujo link será disponibilizado na página do processo seletivo, observados os prazos estabelecidos no Anexo I – Cronograma deste edital.\n9.2 O resultado dos recursos estará disponível no link destinado a este edital, nas páginas do Cefor (http:// www.cefor.ifes.edu.br) e do Ifes (http://www.ifes.edu.br), conforme ANEXO I – CRONOGRAMA, deste edital.\n9.3 Não será admitido o envio de documentos na etapa recursal, sendo a análise dos recursos realizada exclusivamente com base na documentação apresentada no ato da inscrição.\n9.4 Não serão aceitos recursos encaminhados por Correios, e-mail ou por qualquer outra forma distinta daquela prevista no item 9.1 deste edital.",
+   "origem": {
+    "pagina": 10,
+    "item": "9",
+    "trecho": "9. DOS RECURSOS"
+   }
+  },
+  {
+   "chave": "convocacao",
+   "texto": "12. DA CONVOCAÇÃO\n12.1 A convocação dar-se-á em atendimento à Lei nº 15.142/2025, ao Decreto nº 12.536/2025, ao Decreto nº 9.508/2018 e a Portaria Capes nº 309/2024, alterada pela Portaria nº 83/2026 em ato único ou por etapas, respeitando a ordem conforme tabela apresentada no item 12.2.\n12.2 Serão convocados, na ordem abaixo listada, os candidatos inscritos conforme a disposição em Ampla Concorrência (AC), Pessoa Preta, Parda, Indígena e Quilombola (PPIQ), Pessoa com Deficiência (PcD) e Pessoa Transgênero e Travesti (PTT), de acordo com interesse da Administração, a saber:\nOrdem de convocação – cadastro utilizado: 1ª AC; 2ª PCD; 3ª PPIQ (Pretos/Pardos); 4ª AC; 5ª AC; 6ª PPIQ (Pretos/Pardos); 7ª AC; 8ª AC; 9ª PPIQ (Indígenas); 10ª AC; 11ª AC; 12ª PCD; 13ª PPIQ (Pretos/Pardos); 14ª AC; 15ª AC; 16ª PPIQ (Pretos/Pardos); 17ª AC; 18ª AC; 19ª PPIQ (Pretos/Pardos); 20ª AC; 21ª AC; 22º PCD; 23º PPIQ (Pretos/Pardos); 24º AC; 25º AC; 26º PPIQ (Quilombolas); 27º AC; 28º AC; 29º PPIQ (Pretos/Pardos); 30º AC; 31º AC; 32º PCD; 33º PPIQ (Pretos/Pardos); 34º AC; 35º AC; 36º PPIQ (Pretos/Pardos); 37º AC; 38º AC; 39º PPIQ (Indígenas); 40º AC; 41º AC; 42º PCD; 43º PPIQ (Pretos/Pardos); 44º AC; 45º AC; 46º PPIQ (Pretos/Pardos); 47º AC; 48º PPIQ (Pretos/Pardos); 49º PPIQ (Pretos/Pardos); 50º PTT.\n12.3 Na hipótese de inexistência de candidatos habilitados em determinada submodalidade (Preto/Pardo, Indígena ou Quilombola), as vagas serão revertidas às demais submodalidades de PPIQ e, persistindo a ausência, à Ampla Concorrência, conforme previsto no Decreto nº\n12.536/2025.\n12.4 O candidato que concorrer às vagas reservadas de PPIQ, PcD e PTT participará, simultaneamente, da classificação geral de Ampla Concorrência, sem prejuízo da reserva legal.\n12.5 A convocação será publicada na página do Cefor (http://cefor.ifes.edu.br) e na página do Ifes (http://www.ifes.edu.br), na área correspondente a este edital.\n12.6 É responsabilidade do candidato acompanhar as publicações na página do Cefor (http:// www.cefor.ifes.edu.br) e na página do Ifes (http://www.ifes.edu.br), na área correspondente a este edital.",
+   "origem": {
+    "pagina": 11,
+    "item": "12",
+    "trecho": "12. DA CONVOCAÇÃO"
+   }
+  },
+  {
+   "chave": "matricula",
+   "texto": "13. DA VINCULAÇÃO À UNIVERSIDADE ABERTA DO BRASIL\n13.1 O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões, presenciais ou a distância, assim que convocado, sob pena de desvinculação da UAB.\n13.2 Atendidos os itens anteriores, caberá ao candidato aprovado no processo seletivo comprovar os demais requisitos previstos na Lei nº 11.273, de 06/02/2006 e da Lei nº 11.502, de 11/07/2007, para que haja sua efetiva vinculação.\n13.3 O candidato aprovado no processo seletivo, a ser vinculado à Universidade Aberta do Brasil (UAB), deverá preencher e assinar a Ficha de Cadastramento/Termo de Compromisso do Bolsista, a qual será disponibilizada no momento da convocação.\n13.4 O candidato aprovado no processo seletivo, vinculado, receberá bolsa da CAPES, no valor atual mensal de R$ 1.100,00 (hum mil e cem reais), de acordo com as Portarias CAPES nº 33/2023, nº 309/2024, alterada pela Portaria nº 83/2026 e Portaria nº 124/2026.\n13.5 As bolsas do Sistema UAB não poderão ser acumuladas com outras bolsas pagas pela Capes, Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq) ou Fundo Nacional de Desenvolvimento da Educação (FNDE), exceto quando expressamente admitido em regulamentação própria da Capes, conforme art. 8 da Portaria Capes nº 309/2024, alterada pela Portaria nº 83/2026.\n13.6 Em caso de descumprimento das leis, os próprios bolsistas deverão responder pelos seus atos, inclusive no que se refere à devolução total de bolsas recebidas durante o período de acúmulo e desvinculação de todas as instituições às quais estejam associados, se assim for decidido pela instância julgadora.",
+   "origem": {
+    "pagina": 13,
+    "item": "13",
+    "trecho": "13. DA VINCULAÇÃO À UNIVERSIDADE ABERTA DO BRASIL"
+   }
+  },
+  {
+   "chave": "prazo-de-validade",
+   "texto": "14. DO PRAZO DE VALIDADE DO EDITAL\n14.1 Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação\ndo resultado final na página do certame, podendo ser prorrogado uma única vez, por igual período, conforme art. 14 da Portaria Capes nº 309/2024, alterada pela Portaria nº 83/2026.",
+   "origem": {
+    "pagina": 13,
+    "item": "14",
+    "trecho": "14. DO PRAZO DE VALIDADE DO EDITAL"
+   }
+  },
+  {
+   "chave": "disposicoes-finais",
+   "texto": "15. DAS DISPOSIÇÕES FINAIS\n15.1 Este edital é regido conforme o ANEXO I – CRONOGRAMA, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação.\n15.2 O Cefor/Ifes, por meio da Coordenação da UAB, poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.\n15.3 A convocação dos candidatos aprovados em cadastro de reserva apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento.\n15.4 A Coordenação do UAB/Cefor reserva-se ao direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas.\n15.5 Incorporar-se-ão a este Edital, para todos os efeitos quaisquer editais complementares que vierem a ser publicados posteriormente.\n15.6 Contatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaouab@ifes.edu.br\n15.7 Os casos omissos serão resolvidos pela comissão de avaliação deste Edital.",
+   "origem": {
+    "pagina": 14,
+    "item": "15",
+    "trecho": "15. DAS DISPOSIÇÕES FINAIS"
+   }
+  }
+ ],
+ "pendencias": [
+  {
+   "tipo": "nao_representavel",
+   "assunto": "quadro",
+   "texto": "O edital não reparte as vagas em quantidades: a reserva se aplica por ORDEM de convocação (item 12.2, tabela de 50 posições: 1ª AC, 2ª PCD, 3ª PPIQ Pretos/Pardos, ... 50º PTT) e por percentuais mínimos (7.3). Não há quadro de vagas; as Modalidades ficam com fundamento e percentual, sem quadro. Configure a ordem de convocação na Convocação.",
+   "refs": [
+    "ads-edu",
+    "ads-cco"
+   ],
+   "origem": {
+    "pagina": 11,
+    "item": "12.2",
+    "trecho": "12.2 Serão convocados, na ordem abaixo listada, os candidatos inscritos conforme a disposição em Ampla Concorrência (AC), ... PPIQ, PcD e PTT"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "convocacao",
+   "texto": "Item 12.2: tabela de ordem de convocação com 50 posições. Contagem feita na extração: AC 28 posições (1ª, 4ª, 5ª, 7ª, 8ª, 10ª, 11ª, 14ª, 15ª, 17ª, 18ª, 20ª, 21ª, 24ª, 25ª, 27ª, 28ª, 30ª, 31ª, 34ª, 35ª, 37ª, 38ª, 40ª, 41ª, 44ª, 45ª, 47ª); PCD 5 (2ª, 12ª, 22ª, 32ª, 42ª); PPIQ 16, sendo Pretos/Pardos 13, Indígenas 2 (9ª e 39ª) e Quilombolas 1 (26ª); PTT 1 (50ª). A convocação é em ato único ou por etapas, conforme interesse da Administração (12.1). Configure na Convocação.",
+   "origem": {
+    "pagina": 12,
+    "item": "12.2",
+    "trecho": "ORDEM DE CONVOCAÇÃO CADASTRO UTILIZADO 1ª AC 2ª PCD 3ª PPIQ (Pretos/Pardos) 4ª AC ... 49º PPIQ (Pretos/Pardos) 50º PTT"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "convocacao",
+   "texto": "Itens 7.6, 12.3 e 12.4: na falta de candidatos PcD, PPIQ e PTT, convocam-se candidatos de Ampla Concorrência pela classificação; na falta de habilitados em uma submodalidade (Preto/Pardo, Indígena ou Quilombola) as vagas revertem às demais submodalidades de PPIQ e, persistindo a ausência, à Ampla Concorrência (Decreto nº 12.536/2025); o candidato de reserva participa também da classificação geral de AC, sem prejuízo da reserva. Configure a reversão na Convocação.",
+   "origem": {
+    "pagina": 13,
+    "item": "12.3",
+    "trecho": "Na hipótese de inexistência de candidatos habilitados em determinada submodalidade (Preto/Pardo, Indígena ou Quilombola), as vagas serão revertidas às demais submodalidades de PPIQ e, persistindo a ausência, à Ampla Concorrência"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "classificacao",
+   "texto": "Itens 6.2.4, 10.1 e 10.3: a classificação é apresentada em ordem decrescente da pontuação da Prova de Títulos (total máximo de 100 pontos, Anexo IV), por código de inscrição, após a fase de recurso. Não há fórmula de nota final nem nota de corte no edital. Configure na Classificação.",
+   "origem": {
+    "pagina": 11,
+    "item": "10.1",
+    "trecho": "A nota final do candidato, após a fase de recurso, será apresentada em ordem decrescente da pontuação obtida na Prova de Títulos."
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "desempate",
+   "texto": "Desempate (6.2.5 e 10.2), nesta ordem: a) candidato mais idoso (art. 27 do Estatuto do Idoso, Lei nº 10.741/2003); b) maior experiência em mediação pedagógica (Tutoria) em EaD, em meses (6.2.5) ou na docência em EaD, em meses (10.2); c) ter realizado curso de FIC Formação de Mediadores Pedagógicos em EaD ou MOOC Mediação pedagógica no Moodle, de 60 horas (6.2.5) ou o curso Moodle 4 para Educadores, de 60 horas (10.2). Configure na Classificação.",
+   "origem": {
+    "pagina": 11,
+    "item": "10.2",
+    "trecho": "Em caso de empate na pontuação final entre os candidatos, o desempate se dará da seguinte forma: a) Candidato mais idoso"
+   }
+  },
+  {
+   "tipo": "divergencia_na_fonte",
+   "assunto": "desempate",
+   "texto": "Os dois itens de desempate não coincidem: o 6.2.5 (Prova de Títulos) fala em experiência na mediação pedagógica (Tutoria) em EaD e, no critério c, no curso FIC Formação de Mediadores ou MOOC Mediação pedagógica no Moodle; o 10.2 (classificação final) fala em experiência na docência em EaD e, no critério c, no curso Moodle 4 para Educadores. Não foi escolhido um; decida qual vale.",
+   "origem": {
+    "pagina": 9,
+    "item": "6.2.5",
+    "trecho": "b) Maior experiência na mediação pedagógica (Tutoria) em EaD (em mês); c) Candidato que tenha realizado curso de Formação Inicial e Continuada"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "recursos",
+   "texto": "Item 9: recursos só pelo formulário eletrônico (link na página do processo), nos prazos do Anexo I (eventos ev-05 e ev-11); não se aceita envio de documentos na etapa recursal (análise só pela documentação da inscrição) nem recursos por Correios, e-mail ou outra forma. Configure em Recursos.",
+   "refs": [
+    "ev-05",
+    "ev-11"
+   ],
+   "origem": {
+    "pagina": 10,
+    "item": "9.1",
+    "trecho": "Os recursos deverão ser interpostos exclusivamente por meio do formulário eletrônico de recursos"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "outro",
+   "texto": "Comissões: a verificação dos candidatos PP é feita por Comissão de Avaliação (7.8) e, na entrevista, pela Comissão Local de Verificação da Autodeclaração – CLVA (4.4); os casos omissos são resolvidos pela comissão de avaliação do edital (15.7). O edital não nomeia membros.",
+   "origem": {
+    "pagina": 10,
+    "item": "7.8",
+    "trecho": "O processo de verificação dos candidatos que concorrem à modalidade de reserva de vagas para Pretos e Pardos (PP) é ato obrigatório, pessoal e intransferível, e será realizado por Comissão de Avaliação"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "outro",
+   "texto": "Heteroidentificação (item 4 e 7.8 a 7.10): candidatos deferidos autodeclarados Pretos e Pardos podem ser convocados para entrevista por videoconferência, gravada em áudio e vídeo, considerando apenas aspectos fenotípicos; são convocados até 3 candidatos por código de inscrição (4.12); indeferido pela alínea d do item 4.10 concorre só à Ampla Concorrência (4.11); o não cumprimento ou não comparecimento implica desclassificação (4.13 e 7.10). O edital só trata a verificação dos PP; indígenas e quilombolas se comprovam por declaração (Anexos VIII e IX).",
+   "origem": {
+    "pagina": 7,
+    "item": "4.12",
+    "trecho": "Serão convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração, até 3 (três) candidatos por código de inscrição."
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "outro",
+   "texto": "Item 8: mobilidade entre perfis, só no caso de perfil deserto ou sem candidatos classificados, no interesse da Administração, por aderência de curso, área e perfil (ou perfis afins).",
+   "origem": {
+    "pagina": 10,
+    "item": "8.2",
+    "trecho": "Só será permitida mobilidade no caso de perfil deserto ou sem candidatos classificados"
+   }
+  },
+  {
+   "tipo": "fora_do_escopo",
+   "assunto": "outro",
+   "texto": "Item 3.6: a documentação enviada deve ter no máximo 50 páginas (arquivo único PDF de até 10 MB); acima disso a inscrição é indeferida sem recurso. Item 3.11: a última inscrição válida substitui as anteriores. Item 15.3: a convocação depende de necessidade institucional e da existência de bolsas.",
+   "origem": {
+    "pagina": 3,
+    "item": "3.6",
+    "trecho": "O candidato que enviar documentação com quantidade de páginas superior terá a inscrição indeferida, sem possibilidade de interposição de recursos."
+   }
+  },
+  {
+   "tipo": "divergencia_na_fonte",
+   "assunto": "modalidades",
+   "texto": "A data da Portaria CAPES nº 83/2026 diverge: o preâmbulo dá a data de 4 de março de 2026, e o item 7.3, III dá a data de 6 de fevereiro de 2026. A data de 83/2026 não foi usada como data de fundamento; confira com a norma.",
+   "refs": [
+    "ads-edu-ptt",
+    "ads-cco-ptt"
+   ],
+   "origem": {
+    "pagina": 1,
+    "item": "preâmbulo",
+    "trecho": "Portaria nº 309, de 27 de setembro de 2024, alterada pela Portaria nº 83, de 4 de março de 2026"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "modalidades",
+   "texto": "Os percentuais das reservas se sobrepõem: 5% PcD (Decreto nº 9.508/2018), 30% PPIQ (Lei nº 15.142/2025 e Decreto nº 12.536/2025) e 25% para o conjunto de pretos, pardos, indígenas, PcD e pessoas trans (Portaria CAPES nº 309/2024), todos como mínimo e sem cumulação sobre a mesma vaga. PTT não tem percentual próprio (7.3 §1º: sem subdivisão interna) e ficou como incerto. PcD e PPIQ levam 5 e 30; o 25% conjunto não é representável por Modalidade. Decida os percentuais na configuração.",
+   "refs": [
+    "ads-edu-pcd",
+    "ads-edu-ppiq",
+    "ads-edu-ptt",
+    "ads-cco-pcd",
+    "ads-cco-ppiq",
+    "ads-cco-ptt"
+   ],
+   "origem": {
+    "pagina": 9,
+    "item": "7.3",
+    "trecho": "Parágrafo único. As reservas de vagas previstas nos incisos deste item não serão aplicadas de forma cumulativa sobre a mesma vaga"
+   }
+  },
+  {
+   "tipo": "nao_representavel",
+   "assunto": "modalidades",
+   "texto": "PPIQ tem submodalidades (Pretos/Pardos, Indígenas, Quilombolas) que a tabela de convocação (12.2) usa separadamente, e a verificação por entrevista vale só para Pretos e Pardos (PP). O contrato tem uma Modalidade só (PPIQ); as submodalidades ficam para a configuração da convocação.",
+   "refs": [
+    "ads-edu-ppiq",
+    "ads-cco-ppiq"
+   ],
+   "origem": {
+    "pagina": 11,
+    "item": "12.2",
+    "trecho": "PPIQ (Pretos/Pardos) ... PPIQ (Indígenas) ... PPIQ (Quilombolas)"
+   }
+  },
+  {
+   "tipo": "divergencia_na_fonte",
+   "assunto": "documentos",
+   "texto": "O exemplo de nomeação do arquivo do item 3.3 §4º usa o código ALE01MAT, que não existe no Anexo III (códigos ADS - EDU e ADS - CCO). Mantido o código como o Anexo III o escreve, 'ADS - EDU' e 'ADS - CCO'; confirme se o exemplo é erro do edital.",
+   "refs": [
+    "ads-edu",
+    "ads-cco"
+   ],
+   "origem": {
+    "pagina": 3,
+    "item": "3.3 §4º",
+    "trecho": "Exemplo de nomeação do arquivo: EDITAL 89.2026_ALE01MAT_AC_José da Conceição Souza."
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "perfis",
+   "texto": "O edital é só cadastro de reserva (7.1) e não declara número de vagas nem limite de suplentes: vagas_imediatas = 0 e cadastro de reserva ilimitado (sem limite declarado). Confirme na configuração. Os dois Perfis (ADS - EDU e ADS - CCO) são do Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas, Campus de Alegre; o edital também não dá carga horária.",
+   "refs": [
+    "ads-edu",
+    "ads-cco"
+   ],
+   "origem": {
+    "pagina": 9,
+    "item": "7.1",
+    "trecho": "O presente Edital destina-se à seleção de cadastro reserva de Mediador Pedagógico"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "cronograma",
+   "texto": "Nenhum evento do Anexo I traz hora. O item 10.4 diz que o resultado final é divulgado após as 16 h, mas isso não é uma hora exata, então o evento ev-13 ficou sem hora. O Anexo I está 'Retificado em 04.12.2026' e não há data para o resultado da Análise documental (só a relação dos que entregaram documentos, ev-03) nem para o curso de formação (item 11).",
+   "refs": [
+    "ev-03",
+    "ev-13"
+   ],
+   "origem": {
+    "pagina": 15,
+    "item": "Anexo I",
+    "trecho": "ANEXO I – CRONOGRAMA - Retificado em 04.12.2026"
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "etapas",
+   "texto": "Etapa 'Análise documental': eliminatória (6.1.2); o edital não diz se é classificatória e não dá rótulos próprios (usa 'deferido' e 'indeferido', itens 3.9 e 4.1). Prova de Títulos: classificatória; o edital não diz se é eliminatória (5.1.1 trata de critérios eliminatórios dos requisitos). Não há nota mínima.",
+   "refs": [
+    "et-analise-documental",
+    "et-prova-de-titulos"
+   ],
+   "origem": {
+    "pagina": 8,
+    "item": "6.1.2",
+    "trecho": "a) Análise documental (Eliminatória); b) Prova de Títulos (Classificatória)."
+   }
+  },
+  {
+   "tipo": "ambiguidade",
+   "assunto": "barema",
+   "texto": "Barema (Anexo IV): soma 25+15+10+20+30 = 100. Notas: só se pontuam os títulos que excederem os exigidos no perfil; no item 4 vale um dos cursos alternativos (1 certificado, 20 pontos); no item 5, 1 ponto por mês ou fração superior a 15 dias, até 30. O edital não diz se doutorado, mestrado e lato sensu se acumulam, ou se vale só a maior titulação. A coluna 'Nº de certificados' dos itens 1, 2 e 4 é 1.",
+   "refs": [
+    "et-prova-de-titulos"
+   ],
+   "origem": {
+    "pagina": 18,
+    "item": "Anexo IV",
+    "trecho": "TOTAL 100 pontos * Só serão pontuados os títulos que excederem aos exigidos no perfil da vaga."
+   }
+  }
+ ]
+}

@@ -1,8 +1,6 @@
 import hashlib
 from decimal import Decimal
 
-from django.core.exceptions import ObjectDoesNotExist
-
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.editais.domain import alcance, secoes
@@ -164,22 +162,6 @@ def _metodo_publicado(marco):
     if marco.forma_da_ordem == MarcoClassificatorio.FormaDaOrdem.POR_PONTUACAO:
         return None
     return marco.metodo_de_sorteio or None
-
-
-def _regra_de_cpf_coincidente(edital):
-    """A regra opcional sai inteira ou nula; publicação não admite ativação implícita."""
-    try:
-        regra = edital.regra_de_cpf_coincidente
-    except ObjectDoesNotExist:
-        return None
-    return {
-        "evidenceEventId": str(regra.evento_de_evidencia_id),
-        "reviewEventId": str(regra.evento_de_revisao_id),
-        "institutionalEmail": regra.email_institucional,
-        "instructions": regra.instrucoes,
-        "retentionDays": regra.prazo_de_guarda_dias,
-        "effectiveRegistrationRule": "LATEST_PER_PROFILE_THEN_EDITAL_LIMIT",
-    }
 
 
 def _sequencia_publicada(declarada):
@@ -422,7 +404,10 @@ def edital_snapshot(edital: Edital) -> dict:
         "maxInscricoesPorCandidato": edital.max_inscricoes_por_candidato,
         # A coincidência de CPF só produz efeitos quando o Edital a declara antes da publicação
         # (182, FR-8400 e FR-8401). `null` preserva integralmente o comportamento anterior.
-        "coincidentCpfRule": _regra_de_cpf_coincidente(edital),
+        # **Sempre nula desde a `193`** (FR-9503, T-001): todo Edital segue o tratamento de CPF
+        # coincidente, sem regra declarada. A chave fica porque é a forma do degrau 26, e as
+        # versões anteriores que a têm continuam se reproduzindo como foram.
+        "coincidentCpfRule": None,
         # A regra de validade do processo seletivo (187, FR-8902). **Sempre presente**, `null`
         # quando não estruturada — a forma da regra de CPF, e não a do `drawMethod`: com a chave
         # ausente, a Retificação não teria onde escrever, e o Edital legado não teria como

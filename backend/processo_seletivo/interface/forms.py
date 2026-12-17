@@ -2465,14 +2465,6 @@ def ler_inscricao(dados):
         # a ausência é o que mantém essa recusa real.
         "requerimento_momento": _texto(dados, "requerimento-momento"),
         "requerimento_declaracao": _texto(dados, "requerimento-declaracao"),
-        "regra_cpf": {
-            "ativa": _marcado(dados, "cpf-coincidente-ativo"),
-            "evento_evidencia": _texto(dados, "cpf-evento-evidencia"),
-            "evento_revisao": _texto(dados, "cpf-evento-revisao"),
-            "email": _texto(dados, "cpf-email-institucional"),
-            "instrucoes": _texto(dados, "cpf-instrucoes"),
-            "retencao_dias": _texto(dados, "cpf-retencao-dias"),
-        },
     }
 
 
@@ -2507,31 +2499,6 @@ def documentos_do_edital(edital):
         }
         for documento in edital.documentos_exigidos.order_by("order")
     ]
-
-
-def regra_cpf_para_exibicao(edital):
-    """A configuração ainda editável, na grafia do formulário de Inscrição."""
-    from processo_seletivo.coincidencias.models import RegraDeCpfCoincidente
-
-    try:
-        regra = edital.regra_de_cpf_coincidente
-    except RegraDeCpfCoincidente.DoesNotExist:
-        return {
-            "ativa": False,
-            "evento_evidencia": "",
-            "evento_revisao": "",
-            "email": "",
-            "instrucoes": "",
-            "retencao_dias": "",
-        }
-    return {
-        "ativa": True,
-        "evento_evidencia": str(regra.evento_de_evidencia_id),
-        "evento_revisao": str(regra.evento_de_revisao_id),
-        "email": regra.email_institucional,
-        "instrucoes": regra.instrucoes,
-        "retencao_dias": str(regra.prazo_de_guarda_dias),
-    }
 
 
 def anexos_do_edital(edital):

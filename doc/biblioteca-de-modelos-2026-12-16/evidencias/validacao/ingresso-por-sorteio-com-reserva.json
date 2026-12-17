@@ -1,0 +1,120 @@
+{
+ "modelo": "ingresso-por-sorteio-com-reserva",
+ "nome": "Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação",
+ "versao_base": {
+  "id": "95525f71-8ff0-4460-92f8-224fa78821c9",
+  "sha256": "0ace081bd3ca4813857bcc394dbce54efb9073391210d958c438965814339771"
+ },
+ "edital_derivado": {
+  "numero": "V03",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.03
+ },
+ "contagens": {
+  "base": {
+   "perfis": 7,
+   "modalidades": 14,
+   "regras_normativas": 14,
+   "linhas_do_quadro": 21,
+   "marcos": 7,
+   "desempates": 0,
+   "fatos_declarados": 0,
+   "posicoes_da_sequencia": 0,
+   "eventos": 17,
+   "etapas": 3,
+   "criterios": 0,
+   "documentos": 10,
+   "secoes_redigidas": 14,
+   "vagas_imediatas": 280
+  },
+  "derivado": {
+   "perfis": 7,
+   "modalidades": 14,
+   "regras_normativas": 14,
+   "linhas_do_quadro": 21,
+   "marcos": 7,
+   "desempates": 0,
+   "fatos_declarados": 0,
+   "posicoes_da_sequencia": 0,
+   "eventos": 17,
+   "etapas": 3,
+   "criterios": 0,
+   "documentos": 10,
+   "secoes_redigidas": 14,
+   "vagas_imediatas": 280
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 116,
+  "no_derivado": 116,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 17,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 17
+  },
+  "ligados_a_etapa_como_execucao": 2,
+  "ligados_a_etapa_como_resultado": 4
+ },
+ "convocacoes": {
+  "para_etapas": [
+   "Evento «Publicação da convocação dos candidatos inscritos como autodeclarados pretos e pardos para o procedimento complementar de verificação da autodeclaração» convoca para a Etapa «Verificação da veracidade da autodeclaração (PPI): heteroidentificação e análise documental»",
+   "O corte do marco «Sorteio eletrônico» (alvo quadro, excedente 15) leva à Etapa «Análise da documentação dos candidatos sorteados»"
+  ],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 7,
+   "reversão: ON_EXHAUSTION": 7,
+   "cadastro de reserva: UNLIMITED": 7
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [
+   {
+    "gravidade": "BLOCKING_ERROR",
+    "codigo": "common_draw_method_invalid",
+    "mensagem": "Método do sorteio comum a este Edital: O método do sorteio ainda não declara a extração que fixará a semente: o concurso (`occurrence`) e quando ele acontece (`occurrenceAt`). Um Edital reaproveitado não traz a extração do Edital de origem — declare a deste certame na etapa Classificação, conferindo o número e a data no calendário oficial."
+   }
+  ],
+  "advertencias_por_codigo": {
+   "stage_without_schedule_event": 1,
+   "restricted_stage_name_with_technical_term": 1,
+   "general_competition_modality_undeclared": 7,
+   "attachment_cited_without_label": 6,
+   "convocation_sequence_absent": 7,
+   "cross_reference_without_target": 15,
+   "cross_reference_suspected": 3,
+   "appeal_schedule_review": 1
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "vagas": 7,
+  "fundamentos": 14,
+  "datas": 17,
+  "textos": 14
+ },
+ "previa": {
+  "arquivo": "previa-ingresso-por-sorteio-com-reserva.pdf",
+  "paginas": 20,
+  "bytes": 167980,
+  "sha256": "65b187394a0c6086b11baeb0dc2a4cd6b869f0b5ede3fc6f7e7011a419c5b14b",
+  "mencoes_ao_edital_de_origem": 0
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

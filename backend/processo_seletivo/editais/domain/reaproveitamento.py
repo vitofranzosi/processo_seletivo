@@ -222,25 +222,11 @@ def remapear(conteudo, mapa):
         novo_perfil["classificationMilestones"] = marcos
         perfis.append(novo_perfil)
 
-    regra_de_cpf = conteudo.get("coincidentCpfRule")
-    regra_de_cpf_remapeada = (
-        {
-            **regra_de_cpf,
-            "evidenceEventId": trocar(
-                regra_de_cpf.get("evidenceEventId"),
-                "coincidentCpfRule.evidenceEventId",
-            ),
-            "reviewEventId": trocar(
-                regra_de_cpf.get("reviewEventId"),
-                "coincidentCpfRule.reviewEventId",
-            ),
-        }
-        if regra_de_cpf
-        else None
-    )
     return {
         **conteudo,
-        "coincidentCpfRule": regra_de_cpf_remapeada,
+        # A regra de CPF coincidente não vai adiante (193, FR-9505): todo Edital segue o
+        # tratamento, sem regra declarada. A origem anterior à `193` ainda a tem; o destino, não.
+        "coincidentCpfRule": None,
         "profiles": perfis,
         "schedule": [
             {

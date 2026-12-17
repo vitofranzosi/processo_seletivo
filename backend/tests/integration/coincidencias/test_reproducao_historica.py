@@ -8,7 +8,11 @@ from processo_seletivo.coincidencias.application.instrucao import registrar_mani
 from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade, ManifestacaoDoCaso
 from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
 from processo_seletivo.shared.api.problems import DomainError
-from tests.builders.coincidencias import acrescentar_inscricao, conclusao_da_outra, encerrar_regra
+from tests.builders.coincidencias import (
+    acrescentar_inscricao,
+    conclusao_da_outra,
+    encerrar_inscricoes,
+)
 from tests.conftest import ator_institucional
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -21,7 +25,7 @@ def _publicar(cenario, assinatura, decisoes, *, anterior=None, bytes_do_ato=b"or
         natureza="RECEBIDAS",
         versao=cenario.inscricao.versao_aceita,
         publicacao_anterior=anterior,
-        motivo_da_sucessao="Correção por revisão tardia." if anterior else "",
+        motivo_da_sucessao="Correção por revisão da decisão." if anterior else "",
         assinatura_da_participacao=assinatura,
         decisoes_de_cpf=[str(item) for item in decisoes],
         quantidade=2,
@@ -42,7 +46,7 @@ def test_revisao_preserva_ato_e_exige_sucessor_antes_da_cadeia_seguinte(
 ):
     cenario = caso_de_cpf_da_maria
     segunda = acrescentar_inscricao(cenario)
-    encerrar_regra(cenario)
+    encerrar_inscricoes(cenario)
     ator = ator_institucional("presidente", "comissao:gerir")
     conclusoes = {
         **conclusao_da_outra(cenario),
@@ -90,8 +94,7 @@ def test_revisao_preserva_ato_e_exige_sucessor_antes_da_cadeia_seguinte(
         caso=cenario.caso,
         manifestacao=pedido,
         previa=decisao.preparar(ator=ator, caso=cenario.caso, conclusoes=mesmas),
-        fundamentacao="Admissão tardia excepcional baseada no documento oficial.",
-        admitir_tardia=True,
+        fundamentacao="Revisão baseada no documento oficial recebido depois da decisão.",
     )
     depois = participacao.aferir(edital_id=cenario.inscricao.edital_id, instante=timezone.now())
 

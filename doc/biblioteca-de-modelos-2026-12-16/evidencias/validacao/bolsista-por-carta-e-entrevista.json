@@ -1,0 +1,104 @@
+{
+ "modelo": "bolsista-por-carta-e-entrevista",
+ "nome": "Seleção de bolsista de pesquisa ou extensão por carta e entrevista",
+ "versao_base": {
+  "id": "07da2e9d-74bd-4292-904b-985a2ca2a2af",
+  "sha256": "0565cd14963df305a2b19f32b5c975ba3118c59e12b37b795c20bf21dd50f20b"
+ },
+ "edital_derivado": {
+  "numero": "V08",
+  "ano": 2027,
+  "unidade": "unidade-de-teste"
+ },
+ "aplicabilidade": {
+  "aplicavel": true,
+  "segundos": 0.01
+ },
+ "contagens": {
+  "base": {
+   "perfis": 1,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 1,
+   "marcos": 1,
+   "desempates": 3,
+   "fatos_declarados": 3,
+   "posicoes_da_sequencia": 0,
+   "eventos": 5,
+   "etapas": 1,
+   "criterios": 4,
+   "documentos": 2,
+   "secoes_redigidas": 8,
+   "vagas_imediatas": 1
+  },
+  "derivado": {
+   "perfis": 1,
+   "modalidades": 0,
+   "regras_normativas": 0,
+   "linhas_do_quadro": 1,
+   "marcos": 1,
+   "desempates": 3,
+   "fatos_declarados": 3,
+   "posicoes_da_sequencia": 0,
+   "eventos": 5,
+   "etapas": 1,
+   "criterios": 4,
+   "documentos": 2,
+   "secoes_redigidas": 8,
+   "vagas_imediatas": 1
+  },
+  "iguais": true
+ },
+ "identidades": {
+  "na_base": 44,
+  "no_derivado": 44,
+  "em_comum": 0
+ },
+ "referencias_quebradas": [],
+ "cronograma": {
+  "eventos": 5,
+  "periodos_de_inscricao": 1,
+  "eventos_repetidos": [],
+  "papeis_repetidos_na_publicacao_propria": [],
+  "situacoes": {
+   "PLANEJADO": 5
+  },
+  "ligados_a_etapa_como_execucao": 1,
+  "ligados_a_etapa_como_resultado": 0
+ },
+ "convocacoes": {
+  "para_etapas": [],
+  "para_vagas_por_perfil": {
+   "forma: PUBLICATION": 1,
+   "cadastro de reserva: UNLIMITED": 1
+  }
+ },
+ "dado_operacional": {},
+ "extracao_do_sorteio_no_derivado": null,
+ "pendencias_do_derivado": {
+  "impeditivos": [],
+  "advertencias_por_codigo": {
+   "attachment_cited_without_label": 6,
+   "complemento_da_validade_repete_prazo": 1,
+   "cross_reference_without_target": 2
+  }
+ },
+ "itens_a_revisar_no_banner": {
+  "vagas": 1,
+  "datas": 5,
+  "textos": 8
+ },
+ "previa": {
+  "arquivo": "previa-bolsista-por-carta-e-entrevista.pdf",
+  "paginas": 7,
+  "bytes": 99858,
+  "sha256": "405edb4b1f0ada9626243ed8386b80072d6c6f2f0b37a179602f012a2cef6ee0",
+  "mencoes_ao_edital_de_origem": 2
+ },
+ "independencia": {
+  "versao_base_inalterada": true,
+  "segunda_aplicacao_traz_a_base": true
+ },
+ "falhas": [],
+ "veredito": "aprovado"
+}

@@ -1,0 +1,643 @@
+{
+ "edital": "69/2026",
+ "arquivo_verificado": "edital-069-2026.json",
+ "verificado_em": "2026-12-16",
+ "contagens": {
+  "perfis": {
+   "edital": 1,
+   "arquivo": 1
+  },
+  "eventos": {
+   "edital": 7,
+   "arquivo": 7
+  },
+  "documentos": {
+   "edital": 11,
+   "arquivo": 11,
+   "observacao": "11 na p. 9; 10 na p. 7"
+  },
+  "etapas": {
+   "edital": 0,
+   "arquivo": 0
+  },
+  "criterios": {
+   "edital": 0,
+   "arquivo": 0
+  },
+  "vagas_total": {
+   "edital": 6,
+   "arquivo": 6
+  }
+ },
+ "conferencias": [
+  {
+   "item": "identificacao.numero/ano",
+   "no_arquivo": "69 / 2026",
+   "no_edital": "EDITAL Nº 69/2026",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "identificacao.titulo",
+   "no_arquivo": "Edital Nº 69/2026 – Chamada Pública para Cadastro de Reserva de Vagas Remanescentes do Curso Técnico Subsequente em Multimeios Didáticos",
+   "no_edital": "idem (capa)",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis: quantidade",
+   "no_arquivo": "1",
+   "no_edital": "1 curso, sem quadro por código/polo/modalidade",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[multimeios-didaticos].vagas_imediatas",
+   "no_arquivo": "6",
+   "no_edital": "06 (seis) vagas remanescentes",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "contagens.vagas_imediatas_total",
+   "no_arquivo": "6",
+   "no_edital": "06 (seis)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].nome",
+   "no_arquivo": "Curso Técnico Subsequente em Multimeios Didáticos",
+   "no_edital": "curso Técnico Subsequente em Multimeios Didáticos",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].descricao",
+   "no_arquivo": "Vagas remanescentes do Edital Multicampi Nº 20/2026, ingresso no 2º semestre de 2026",
+   "no_edital": "vagas não preenchidas pelo Edital Multicampi Nº 20/2026; ingresso no segundo semestre de 2026",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].localidade",
+   "no_arquivo": "Cefor, Vitória/ES",
+   "no_edital": "atividades presenciais no Cefor (1.2); sede/endereço em Vitória-ES (cronograma, assinatura)",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].carga_horaria",
+   "no_arquivo": "1200 horas",
+   "no_edital": "1200 horas (1.4 e total da matriz)",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "matriz curricular: soma dos componentes",
+   "no_arquivo": "1200",
+   "no_edital": "60x6 + (60+90+60+60+90+60) + (60+60+90+30+60+60+60) = 360+420+420 = 1200",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].requisitos (4 itens a-d)",
+   "no_arquivo": "4 linhas",
+   "no_edital": "a) ler edital; b) computador com internet; c) Ensino Médio concluído; d) disponibilidade incl. momentos presenciais",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].cadastro_de_reserva",
+   "no_arquivo": "incerto (sem tamanho)",
+   "no_edital": "'cadastro de reserva' no título/preâmbulo; 'lista de suplentes' (6.3) sem declarar limite",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].modalidades",
+   "no_arquivo": "[]",
+   "no_edital": "sem listas de reserva (PcD, PPI etc.) neste edital",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].quadro_de_vagas",
+   "no_arquivo": "ausente",
+   "no_edital": "sem quadro",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "perfis[...].remuneracao",
+   "no_arquivo": "ausente",
+   "no_edital": "curso, sem remuneração",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01] Publicação do edital",
+   "no_arquivo": "2026-07-03",
+   "no_edital": "03/07/2026",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02] Período de Inscrição",
+   "no_arquivo": "2026-07-03 a 2026-07-20",
+   "no_edital": "03/07/2026 à 20/07/2026",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03] Publicação da relação dos inscritos e habilitados",
+   "no_arquivo": "2026-07-21",
+   "no_edital": "21/07/2026",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04] Sorteio (22/07 às 10h)",
+   "no_arquivo": "2026-07-22 10:00",
+   "no_edital": "22/07/2026 às 10h",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05] Publicação do Resultado do Sorteio",
+   "no_arquivo": "2026-07-23",
+   "no_edital": "23/07/2026",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06] Publicação da convocação para entrega de documentos",
+   "no_arquivo": "2026-07-23",
+   "no_edital": "23/07/2026",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07] Período para entrega de documentos",
+   "no_arquivo": "2026-07-27 07:00 a 2026-07-31 18:00",
+   "no_edital": "27/07/2026 à 31/07/2026, 07h as 18h",
+   "pagina": 2,
+   "veredito": "confere com ressalva",
+   "explicacao": "As datas conferem. As horas 07:00/18:00 foram gravadas como início do primeiro dia e fim do último, mas a tabela pode estar dizendo um horário diário de atendimento (07h às 18h em cada dia). O arquivo registra a dúvida em pendência."
+  },
+  {
+   "item": "cronograma: quantidade de linhas",
+   "no_arquivo": "7",
+   "no_edital": "7 linhas",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01,02,03,05,06].hora",
+   "no_arquivo": "ausente",
+   "no_edital": "sem hora na tabela",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].periodo_de_inscricao",
+   "no_arquivo": "true",
+   "no_edital": "linha 2",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-01].local",
+   "no_arquivo": "www.cefor.ifes.edu.br",
+   "no_edital": "www.cefor.ifes.edu.br",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-02].local",
+   "no_arquivo": "Link disponibilizado na página do processo seletivo",
+   "no_edital": "Link disponibilizado na página do processo seletivo",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-03].local",
+   "no_arquivo": "Página da chamada pública.",
+   "no_edital": "Página da chamada pública.",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-04].local",
+   "no_arquivo": "Canal do Ifes/Cefor no Youtube.",
+   "no_edital": "Canal do Ifes/Cefor no Youtube.",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-05].local",
+   "no_arquivo": "Sorteio online no canal do Cefor no Youtube.",
+   "no_edital": "Sorteio online no canal do Cefor no Youtube.",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-06].local",
+   "no_arquivo": "Página da chamada pública.",
+   "no_edital": "Página da chamada pública.",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "cronograma[ev-07].local",
+   "no_arquivo": "Secretaria Acadêmica do Cefor, R. Barão de Mauá, 30, Jucutuquara, Vitória-ES, CEP 29.040-860, tel. (27) 3198-0903",
+   "no_edital": "Secretaria Acadêmica do Cefor, R. Barão de Mauá, 30, Jucutuquara, Vitória-ES, CEP 29.040-860, tel. (27) 3198-0903",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "etapas",
+   "no_arquivo": "ausente (sem etapa de avaliação)",
+   "no_edital": "só sorteio eletrônico (4.1) e entrega de documentos; nenhuma avaliação pontuada nem análise documental com nome de etapa",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "criterios (barema)",
+   "no_arquivo": "nenhum",
+   "no_edital": "sem barema",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos: quantidade",
+   "no_arquivo": "11 (versão da p. 9)",
+   "no_edital": "p. 9: a) a k) = 11; p. 7: 10 (sem vacinal)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-identificacao] (a) Documento de Identificação)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-cpf] (b) CPF)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-titulo-eleitor] (c) Título de eleitor + comprovante de votação ou certidão de quitação (+ e-Título))",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-certidao-civil] (d) Certidão de Nascimento/Casamento/Averbação ou União Estável registrada)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-alistamento-militar] (e) Alistamento/Reservista/militar)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-historico-medio] (f) Histórico escolar do Ensino Médio ou Enem/Encceja (original e cópia))",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-equivalencia-exterior] (g) Equivalência de estudos no exterior, quando for o caso)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-residencia] (h) Comprovação de residência atualizado)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-vacinal] (i) Declaração de Atualização Vacinal (menores de 18))",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-requerimento-matricula] (j) Requerimento de matrícula)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-termo-dados] (k) Termo de Consentimento de Tratamento de Dados)",
+   "no_arquivo": "momento convocacao, obrigatorio true, perfil multimeios-didaticos",
+   "no_edital": "Anexo I, documentos para matrícula (convocados entregam presencialmente, 6.1)",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-alistamento-militar].condicao",
+   "no_arquivo": "sexo masculino >17 nos últimos 6 meses do ano dos 18 / >18 / militar da ativa",
+   "no_edital": "idem, 'Para todos os candidatos' no rótulo",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-vacinal].condicao",
+   "no_arquivo": "menores de 18 anos",
+   "no_edital": "Para todos os candidatos menores de 18 anos",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-equivalencia-exterior].condicao",
+   "no_arquivo": "quando for o caso",
+   "no_edital": "quando for o caso",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "documentos[doc-titulo-eleitor] versão adotada",
+   "no_arquivo": "p. 9 (título de eleitor)",
+   "no_edital": "p. 7 pede comprovante da última votação 2024 ou certidão (sem título); p. 9 pede título + comprovante/certidão",
+   "pagina": 9,
+   "veredito": "confere com ressalva",
+   "explicacao": "O arquivo escolheu a versão da p. 9 e registrou a divergência em pendência, em vez de marcar incerto com as duas passagens (regra 2 do NUCLEO)."
+  },
+  {
+   "item": "documentos[doc-vacinal] versão adotada",
+   "no_arquivo": "obrigatório (menores de 18)",
+   "no_edital": "só existe na versão da p. 9; a p. 7 (anexo dentro do edital) não o pede",
+   "pagina": 9,
+   "veredito": "confere com ressalva",
+   "explicacao": "Documento que o corpo do edital (p. 7) não exige foi estruturado como obrigatório; sinalizado em pendência."
+  },
+  {
+   "item": "documentos[*].momento",
+   "no_arquivo": "convocacao",
+   "no_edital": "documentos entregues na convocação/matrícula; a inscrição não pede documentos",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "limite_de_inscricoes_por_candidato",
+   "no_arquivo": "ausente",
+   "no_edital": "edital não declara",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "validade",
+   "no_arquivo": "ausente",
+   "no_edital": "8.8 fala em 'período de vigência' sem defini-lo; sem prazo",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: identificacao.origem",
+   "no_arquivo": "página 1",
+   "no_edital": "título na capa",
+   "pagina": 1,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: perfis[0].origem",
+   "no_arquivo": "pagina 3",
+   "no_edital": "trecho existe na página 3: «chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes»",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: cronograma[ev-04].origem",
+   "no_arquivo": "pagina 2",
+   "no_edital": "trecho existe na página 2: «Sorteio para classificação do cadastro de reserva 22/07/2026 às 10h»",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: cronograma[ev-07].origem",
+   "no_arquivo": "pagina 2",
+   "no_edital": "trecho existe na página 2: «Período para entrega de documentos. 27/07/2026 à 31/07/2026 07h as 18h»",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: documentos[doc-vacinal].origem",
+   "no_arquivo": "pagina 9",
+   "no_edital": "trecho existe na página 9: «i) Declaração de Atualização Vacinal»",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: documentos[doc-titulo-eleitor].origem",
+   "no_arquivo": "pagina 9",
+   "no_edital": "trecho existe na página 9: «c) Título de eleitor (frente e verso)»",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: documentos[doc-termo-dados].origem",
+   "no_arquivo": "pagina 9",
+   "no_edital": "trecho existe na página 9: «k) Termo de Consentimento»",
+   "pagina": 9,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[classificacao].origem",
+   "no_arquivo": "pagina 4",
+   "no_edital": "trecho existe na página 4: «4.1 Para efeito de classificação será realizado sorteio eletrônico»",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[convocacao 6.3].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «6.3 ... RECLASSIFICADO»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[convocacao 7.2].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «7.2 Em caso de vagas não ocupadas»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[recursos].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «8.2 Qualquer cidadão é parte legítima para impugnar»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[validade].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «8.8 período de vigência deste processo»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: pendencias[divergencia 6.3].origem",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «6.3 ... cronograma (ANEXO I)»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: cadastro_de_reserva.evidencias[7.2]",
+   "no_arquivo": "pagina 5",
+   "no_edital": "trecho existe na página 5: «7.2 Em caso de vagas não ocupadas»",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "origem: contagens.eventos.origem",
+   "no_arquivo": "pagina 2",
+   "no_edital": "trecho existe na página 2: «CRONOGRAMA DA CHAMADA PÚBLICA»",
+   "pagina": 2,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[apresentacao] (preâmbulo)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais (1.1, 1.2, 1.4)] (1.1 a 1.4)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 3,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[requisitos-gerais] (2 a-d)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[inscricao] (3.1)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[classificacao] (4.1, 4.2)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais (5 eliminação)] (5.1 I-V)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[matricula (6.1 a 6.3)] (6)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 4,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[convocacao (7.1 a 7.3)] (7)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[disposicoes-finais (8.1 a 8.10)] (8)",
+   "no_arquivo": "texto presente",
+   "no_edital": "texto do edital, sem reescrita de sentido",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes[informacoes-gerais].1.3 Matriz Curricular",
+   "no_arquivo": "resumo do extrator: 'regime semestral, 19 componentes em 3 períodos, total de 1200 horas'",
+   "no_edital": "tabela com 19 componentes e cargas horárias, p. 3 e 4",
+   "pagina": 3,
+   "veredito": "confere com ressalva",
+   "explicacao": "O resumo está correto (19 componentes, 3 períodos, 1200 h), mas não é texto do edital: a tabela foi substituída por frase do extrator."
+  },
+  {
+   "item": "secoes: texto inventado",
+   "no_arquivo": "nenhum",
+   "no_edital": "comparação das seções 4.1, 5.1, 7.3, 8.8 com o fonte.txt",
+   "pagina": 5,
+   "veredito": "confere"
+  },
+  {
+   "item": "secoes: Anexo II (procuração)",
+   "no_arquivo": "fora das seções, descrito em pendência",
+   "no_edital": "formulário",
+   "pagina": 8,
+   "veredito": "confere"
+  }
+ ],
+ "divergencias": [
+  {
+   "gravidade": "imprecisao",
+   "item": "documentos[doc-titulo-eleitor, doc-certidao-civil, doc-vacinal] (escolha da versão do Anexo I)",
+   "no_arquivo": "Estruturou só a versão da p. 9 do Anexo I (título de eleitor; união estável registrada; declaração vacinal obrigatória para menores), com a divergência em pendência",
+   "no_edital": "O Anexo I da p. 7, dentro do corpo do edital, pede comprovante de votação 2024/quitação (sem título), exige a Certidão de Nascimento se houver declaração de união estável e não pede declaração vacinal; a p. 9 é anexo avulso (arquivo 'edital_99' no portal)",
+   "pagina": 9,
+   "correcao_sugerida": "Pela regra 2 do NUCLEO, marcar os três pontos em conflito como incertos com as duas evidências (p. 7 e p. 9), ou ao menos tornar o doc-vacinal não obrigatório até decidir qual versão vale. A pendência já descreve as diferenças corretamente."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "cronograma[ev-07].inicio.hora / fim.hora",
+   "no_arquivo": "início 2026-07-27 07:00 e fim 2026-07-31 18:00",
+   "no_edital": "'27/07/2026 à 31/07/2026, 07h as 18h' (pode ser horário diário de atendimento)",
+   "pagina": 2,
+   "correcao_sugerida": "Deixar as horas ausentes ou manter só com a pendência (já existe, explicando a leitura). Não é invenção, mas é interpretação."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "secoes[informacoes-gerais].1.3 Matriz Curricular",
+   "no_arquivo": "frase resumindo a tabela: regime semestral, 19 componentes, 3 períodos, 1200 horas",
+   "no_edital": "Tabela com 19 componentes e cargas horárias (p. 3 e 4)",
+   "pagina": 3,
+   "correcao_sugerida": "Reproduzir a tabela como lista ou sinalizar em pendência que a matriz foi resumida."
+  },
+  {
+   "gravidade": "imprecisao",
+   "item": "origem.trecho (cronograma e alguns documentos)",
+   "no_arquivo": "Trechos de linhas de tabela linearizados e alguns com elisão sem marcador (por exemplo 'a) Documento de Identificação (frente e verso). (Para todos os candidatos)')",
+   "no_edital": "Texto do edital tem a lista de documentos aceitos entre as duas partes; tabelas têm colunas, não frase corrida",
+   "pagina": 9,
+   "correcao_sugerida": "Marcar a elisão com '...' (como já foi feito nos itens e e i) ou copiar trecho contíguo. Sem efeito no valor."
+  }
+ ],
+ "invencoes": [],
+ "omissoes": [],
+ "parecer": "fiel com ressalvas",
+ "resumo": "Perfil único de 6 vagas, 1200 horas, sete eventos do cronograma com datas, horas e locais exatos, ausência de etapas, de limite de inscrições e de validade, 11 documentos do Anexo I e as pendências (classificação por sorteio, convocação, reclassificação, impugnação em vez de recurso) conferem com o edital, sem valor inventado. As ressalvas são de julgamento: estruturou a versão do Anexo I da p. 9 (e não a da p. 7) em vez de marcar os três pontos conflitantes como incertos, leu '07h as 18h' como início e fim do período, e resumiu a matriz curricular em uma frase."
+}

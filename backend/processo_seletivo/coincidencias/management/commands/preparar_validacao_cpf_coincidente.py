@@ -14,7 +14,6 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from processo_seletivo.coincidencias.application.regra import atualizar_regra
 from processo_seletivo.editais.application.draft import replace_draft
 from processo_seletivo.editais.application.teto import atualizar_teto_de_inscricoes
 from processo_seletivo.processos.application.commands import (
@@ -59,9 +58,6 @@ def _cronograma(numero, *, sorteio, dias_inscricoes=0):
     inicio = _instante(hoje - timedelta(days=6), time.min)
     fim_das_inscricoes = hoje + timedelta(days=dias_inscricoes)
     fim_inscricoes = _instante(fim_das_inscricoes, time(23, 59))
-    fim_evidencia = _instante(fim_das_inscricoes + timedelta(days=1), time(23, 59))
-    inicio_revisao = _instante(fim_das_inscricoes + timedelta(days=2), time.min)
-    fim_revisao = _instante(fim_das_inscricoes + timedelta(days=3), time(23, 59))
     vantagem = _instante(fim_das_inscricoes + timedelta(days=4), time(9))
     resultado = _instante(fim_das_inscricoes + timedelta(days=10), time(9))
     prefixo = f"00000000-0000-0000-00{numero}-0000000000c"
@@ -76,24 +72,6 @@ def _cronograma(numero, *, sorteio, dias_inscricoes=0):
             "isRegistrationPeriod": True,
         },
         {
-            "id": f"{prefixo}4",
-            "type": "Evidência de identidade",
-            "description": "Prazo para apresentar identificação em caso de CPF coincidente.",
-            "startAt": inicio,
-            "endAt": fim_evidencia,
-            "order": 2,
-            "isRegistrationPeriod": False,
-        },
-        {
-            "id": f"{prefixo}5",
-            "type": "Manifestação e revisão",
-            "description": "Prazo para manifestação e revisão da decisão institucional.",
-            "startAt": inicio_revisao,
-            "endAt": fim_revisao,
-            "order": 3,
-            "isRegistrationPeriod": False,
-        },
-        {
             "id": f"{prefixo}2",
             "type": "Sorteio público" if sorteio else "Prova objetiva",
             "description": (
@@ -103,7 +81,7 @@ def _cronograma(numero, *, sorteio, dias_inscricoes=0):
             ),
             "startAt": vantagem,
             "endAt": None,
-            "order": 4,
+            "order": 2,
             "isRegistrationPeriod": False,
         },
         {
@@ -112,7 +90,7 @@ def _cronograma(numero, *, sorteio, dias_inscricoes=0):
             "description": "Resultado final da validação local.",
             "startAt": resultado,
             "endAt": None,
-            "order": 5,
+            "order": 3,
             "isRegistrationPeriod": False,
         },
     ]
@@ -173,25 +151,6 @@ def _documento_de_identidade_do_edital_b(numero):
             "identityEvidenceKind": "PHOTO_ID_WITH_CPF",
         }
     ]
-
-
-def _declarar_regra(elaborador, edital, numero, *, correlation_id):
-    atualizar_regra(
-        actor=elaborador,
-        edital_id=edital.id,
-        expected_revision=edital.revision,
-        ativa=True,
-        evento_de_evidencia_id=f"00000000-0000-0000-00{numero}-0000000000c4",
-        evento_de_revisao_id=f"00000000-0000-0000-00{numero}-0000000000c5",
-        email_institucional="comissao@example.test",
-        instrucoes=(
-            "Em caso de coincidência de CPF, acompanhe a Área do Candidato e use o canal "
-            "institucional para manifestação ou revisão."
-        ),
-        prazo_de_guarda_dias=90,
-        correlation_id=correlation_id,
-    )
-    edital.refresh_from_db()
 
 
 class Command(BaseCommand):
@@ -295,12 +254,8 @@ class Command(BaseCommand):
                 correlation_id=correlation_id,
             )
             edital_a.refresh_from_db()
-            _declarar_regra(
-                elaborador,
-                edital_a,
-                numero_a,
-                correlation_id=correlation_id,
-            )
+            # Sem regra a declarar desde a `193` (FR-9500): todo Edital segue o tratamento, e o
+            # prazo do envio do documento é o próprio período de inscrições.
             demonstracao._publicar(elaborador, homologador, publicador, edital_a)
 
             edital_b, _ = add_edital(
@@ -331,12 +286,6 @@ class Command(BaseCommand):
                 correlation_id=correlation_id,
             )
             edital_b.refresh_from_db()
-            _declarar_regra(
-                elaborador,
-                edital_b,
-                numero_b,
-                correlation_id=correlation_id,
-            )
             demonstracao._publicar(elaborador, homologador, publicador, edital_b)
 
         processo.refresh_from_db()
