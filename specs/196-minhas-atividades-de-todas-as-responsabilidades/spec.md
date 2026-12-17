@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-17
 
-**Status**: Especificada, clarificada e planejada em 17/12/2026 ([plano](plan.md), em quatro
-incrementos); nada implementado, sem tarefas. É a **MA-1** do
+**Status**: Especificada, clarificada, planejada e com tarefas em 17/12/2026 ([plano](plan.md), em
+quatro incrementos; [tarefas](tasks.md), T001 a T059); nada implementado. É a **MA-1** do
 plano de evolução da auditoria de experiência operacional, o primeiro incremento da onda "Minhas
 atividades". As cinco decisões que mudavam esta spec (`Q-MA-1` a `Q-MA-5`) foram tomadas pelo usuário
 no mesmo dia, todas na alternativa recomendada (ver *Clarifications*); as três restantes (`Q-MA-6` a

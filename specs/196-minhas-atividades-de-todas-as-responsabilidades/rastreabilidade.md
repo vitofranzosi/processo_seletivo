@@ -2,8 +2,8 @@
 
 Duas tabelas. A primeira liga **cada linha da [matriz de cobertura](matriz-de-cobertura.md)** ao
 requisito que a cobre e ao cenário de treinamento em que se verifica — é a base do SC-3600. A segunda
-liga **cada requisito** às histórias e aos critérios. Ainda não há plano, tarefas nem testes: as
-colunas de tarefa e de teste nascem no `/speckit-tasks`.
+liga **cada requisito** às histórias e aos critérios. A coluna de tarefas é a de [tasks.md](tasks.md); a de
+testes nasce na implementação.
 
 A faixa abre em **FR-9800**, **SC-3600** e **UX-1500**, e gasta até FR-9852, SC-3613 e UX-1507.
 
@@ -118,69 +118,87 @@ verificação negativa da FR-9803).
 
 ## 2. Os requisitos
 
-| Requisito | Linhas da matriz | História | Critério |
-|---|---|---|---|
-| FR-9800 | todas | US1–US6 | SC-3600, SC-3607 |
-| FR-9801 | — | US3 | SC-3600 |
-| FR-9802 | 4, 67, 68 | US3, US4 | SC-3600 |
-| FR-9803 | — | Edge Cases | SC-3600 |
-| FR-9804 | — | — | SC-3604 |
-| FR-9805 | — | US1 | SC-3600 |
-| FR-9806 | condução | US6 | SC-3601 |
-| FR-9807 | condução | US6 | SC-3607 |
-| FR-9808 | todas | — | SC-3607 |
-| FR-9809 | todas | US1 | SC-3607 |
-| FR-9810 | todas | — | SC-3610 |
-| FR-9811 | 38, 61, 67, 74, 83 | US3 | SC-3602 |
-| FR-9812 | — | US3 | SC-3602 |
-| FR-9813 | — | US3 | SC-3602 |
-| FR-9814 | 38, 61, 62, 64 | US1 | SC-3600, SC-3601 |
-| FR-9815 | 20, 21, 22 | US1 | SC-3600 |
-| FR-9816 | 29, 41, 42, 45, 47, 58, 60, 77 | US2 | SC-3611 |
-| FR-9817 | 63 | US2 | SC-3600 |
-| FR-9818 | 18, 19, 50 | US2 | SC-3611 |
-| FR-9819 | 67, 67a | US4 | SC-3600 |
-| FR-9820 | 82, 83, 84 | US4 | SC-3601 |
-| FR-9821 | 8, 9, 37 | US5 | SC-3600 |
-| FR-9822 | 1–4, 6, 7, 10–13 | US5 | SC-3600 |
-| FR-9823 | 17 | — | SC-3600 |
-| FR-9824 | 87 | — | SC-3600 |
-| FR-9825 | 56, 75 | — | SC-3600, SC-3612 |
-| FR-9826 | 23 | — | SC-3602 |
-| FR-9827 | 85, 86 | — | SC-3600 |
-| FR-9828 | 81 | — | — |
-| FR-9829 | 25–32, 34, 35, 40, 43, 46, 48, 49, 51, 53–57, 70–75, 79, 80 | — | SC-3600, SC-3607 |
-| FR-9830 | todas as IMP e ESP | US2 | SC-3611 |
-| FR-9831 | — | US2 | SC-3611 |
-| FR-9832 | 14–16, 22, 39, 44, 52, 65, 76 | US1 | SC-3605 |
-| FR-9833 | — | — | SC-3612 |
-| FR-9834 | — | US1 | SC-3602 |
-| FR-9835 | 5, 24, 33, 36, 66, 69, 78, 88, 89 | — | SC-3607 |
-| FR-9836 | — | — | SC-3603 |
-| FR-9837 | 3, 4, 12, 13, 17, 23, 30, 80 | US5 | SC-3605 |
-| FR-9838 | — | US1 | SC-3603 |
-| FR-9839 | — | Edge Cases | SC-3603 |
-| FR-9840 | todas | US1 | SC-3604 |
-| FR-9841 | — | — | SC-3607 |
-| FR-9842 | — | US7 | SC-3608 |
-| FR-9843 | — | US7 | SC-3608 |
-| FR-9844 | — | — | SC-3606 |
-| FR-9845 | — | — | SC-3606 |
-| FR-9846 | — | — | SC-3606 |
-| FR-9847 | — | — | SC-3606 |
-| FR-9848 | 29, 41, 42, 45, 47, 58, 60, 77 | — | SC-3606 |
-| FR-9849 | 23, 38 | US1 | SC-3605, SC-3612 |
-| FR-9850 | — | — | SC-3612, SC-3613 |
-| FR-9851 | — | US3 | SC-3602 |
-| FR-9852 | — | — | SC-3609 |
-| UX-1500 | — | US2 | SC-3609 |
-| UX-1501 | — | US3 | SC-3602 |
-| UX-1502 | — | US2 | SC-3611 |
-| UX-1503 | — | — | SC-3609 |
-| UX-1504 | 56, 75 | — | SC-3609 |
-| UX-1505 | — | — | SC-3609 |
-| UX-1506 | — | US3 | SC-3613 |
-| UX-1507 | — | — | SC-3613 |
+| Requisito | Linhas da matriz | História | Critério | Tarefas |
+|---|---|---|---|---|
+| FR-9800 | todas | US1–US6 | SC-3600, SC-3607 | T026 |
+| FR-9801 | — | US3 | SC-3600 | T026 |
+| FR-9802 | 4, 67, 68 | US3, US4 | SC-3600 | T024, T025 |
+| FR-9803 | — | Edge Cases | SC-3600 | T026 |
+| FR-9804 | — | — | SC-3604 | T056 |
+| FR-9805 | — | US1 | SC-3600 | T026 |
+| FR-9806 | condução | US6 | SC-3601 | T032 |
+| FR-9807 | condução | US6 | SC-3607 | T028 |
+| FR-9808 | todas | — | SC-3607 | T012 |
+| FR-9809 | todas | US1 | SC-3607 | T017, T056 |
+| FR-9810 | todas | — | SC-3610 | T053 |
+| FR-9811 | 38, 61, 67, 74, 83 | US3 | SC-3602 | T004, T023 |
+| FR-9812 | — | US3 | SC-3602 | T023 |
+| FR-9813 | — | US3 | SC-3602 | T004, T023 |
+| FR-9814 | 38, 61, 62, 64 | US1 | SC-3600, SC-3601 | T016 |
+| FR-9815 | 20, 21, 22 | US1 | SC-3600 | T021 |
+| FR-9816 | 29, 41, 42, 45, 47, 58, 60, 77 | US2 | SC-3611 | T050 |
+| FR-9817 | 63 | US2 | SC-3600 | T047 |
+| FR-9818 | 18, 19, 50 | US2 | SC-3611 | T047, T048 |
+| FR-9819 | 67, 67a | US4 | SC-3600 | T025, T043 |
+| FR-9820 | 82, 83, 84 | US4 | SC-3601 | T040 |
+| FR-9821 | 8, 9, 37 | US5 | SC-3600 | T033, T038 |
+| FR-9822 | 1–4, 6, 7, 10–13 | US5 | SC-3600 | T033, T035 |
+| FR-9823 | 17 | — | SC-3600 | T039 |
+| FR-9824 | 87 | — | SC-3600 | T054 |
+| FR-9825 | 56, 75 | — | SC-3600, SC-3612 | T004 |
+| FR-9826 | 23 | — | SC-3602 | T011 |
+| FR-9827 | 85, 86 | — | SC-3600 | T033 |
+| FR-9828 | 81 | — | — | T055 |
+| FR-9829 | 25–32, 34, 35, 40, 43, 46, 48, 49, 51, 53–57, 70–75, 79, 80 | — | SC-3600, SC-3607 | T032 |
+| FR-9830 | todas as IMP e ESP | US2 | SC-3611 | T004, T008 |
+| FR-9831 | — | US2 | SC-3611 | T004, T047 |
+| FR-9832 | 14–16, 22, 39, 44, 52, 65, 76 | US1 | SC-3605 | T004, T016, T020 |
+| FR-9833 | — | — | SC-3612 | T004, T008 |
+| FR-9834 | — | US1 | SC-3602 | T004 |
+| FR-9835 | 5, 24, 33, 36, 66, 69, 78, 88, 89 | — | SC-3607 | T055, T056 |
+| FR-9836 | — | — | SC-3603 | T055 |
+| FR-9837 | 3, 4, 12, 13, 17, 23, 30, 80 | US5 | SC-3605 | T003, T035 |
+| FR-9838 | — | US1 | SC-3603 | T055 |
+| FR-9839 | — | Edge Cases | SC-3603 | T056 |
+| FR-9840 | todas | US1 | SC-3604 | T056 |
+| FR-9841 | — | — | SC-3607 | T004 |
+| FR-9842 | — | US7 | SC-3608 | T045 |
+| FR-9843 | — | US7 | SC-3608 | T044 |
+| FR-9844 | — | — | SC-3606 | T022, T034 |
+| FR-9845 | — | — | SC-3606 | T019, T027 |
+| FR-9846 | — | — | SC-3606 | T022, T027, T034 |
+| FR-9847 | — | — | SC-3606 | T022, T027 |
+| FR-9848 | 29, 41, 42, 45, 47, 58, 60, 77 | — | SC-3606 | T051 |
+| FR-9849 | 23, 38 | US1 | SC-3605, SC-3612 | T004 |
+| FR-9850 | — | — | SC-3612, SC-3613 | T008, T011 |
+| FR-9851 | — | US3 | SC-3602 | T004 |
+| FR-9852 | — | — | SC-3609 | T004, T009 |
+| UX-1500 | — | US2 | SC-3609 | T011 |
+| UX-1501 | — | US3 | SC-3602 | T012 |
+| UX-1502 | — | US2 | SC-3611 | T012 |
+| UX-1503 | — | — | SC-3609 | T014 |
+| UX-1504 | 56, 75 | — | SC-3609 | T012 |
+| UX-1505 | — | — | SC-3609 | T012 |
+| UX-1506 | — | US3 | SC-3613 | T012 |
+| UX-1507 | — | — | SC-3613 | T013 |
 
-Os critérios: SC-3600, SC-3601, SC-3602, SC-3603, SC-3604, SC-3605, SC-3606, SC-3607, SC-3608,
-SC-3609 (humano, antes do plano), SC-3610, SC-3611, SC-3612 e SC-3613.
+## 3. Os critérios e as tarefas que os verificam
+
+| Critério | Tarefas |
+|---|---|
+| SC-3600 | T058 |
+| SC-3601 | T058 |
+| SC-3602 | T023 |
+| SC-3603 | T056 |
+| SC-3604 | T056 |
+| SC-3605 | T011 |
+| SC-3606 | T022, T027, T034 |
+| SC-3607 | T017, T056 |
+| SC-3608 | T044 |
+| SC-3609 | T059 |
+| SC-3610 | T053 |
+| SC-3611 | T052 |
+| SC-3612 | T011 |
+| SC-3613 | T014 |
+
+O SC-3609 é humano, e depende da decisão do usuário sobre a validação com pessoas.
