@@ -182,7 +182,9 @@ def test_a_criar_retomar_editar_submeter_homologar_e_publicar(edital, vigente):
     lista = ana.get(reverse("interface:lista")).content.decode()
     # O ato vai para a faixa; a marca diz a situação e de quem é a vez (129, R-9).
     assert "Retificação em elaboração · aguarda quem elabora</a>" in lista
-    assert "Concluir e submeter a Retificação" in lista
+    # O ato está em Minhas atividades desde a `196` (FR-9822): a faixa da Lista saiu.
+    atividades = ana.get(reverse("interface:minhas-etapas")).content.decode()
+    assert "Concluir e submeter a Retificação" in atividades
     editar(ana, retificacao, "7")
     assert vagas_propostas(retificacao) == 7
 
@@ -194,14 +196,16 @@ def test_a_criar_retomar_editar_submeter_homologar_e_publicar(edital, vigente):
     bruno = sessao(*BRUNO)
     lista = bruno.get(reverse("interface:lista")).content.decode()
     assert "Retificação em revisão · aguarda quem homologa</a>" in lista
-    assert "Analisar a Retificação" in lista
+    atividades = bruno.get(reverse("interface:minhas-etapas")).content.decode()
+    assert "Analisar a Retificação" in atividades
     assert "O próximo ato é seu" in detalhe(bruno, retificacao)
     praticar(bruno, retificacao, "homologar", motivo="Conferido")
 
     carla = sessao(*CARLA)
     lista = carla.get(reverse("interface:lista")).content.decode()
     assert "Retificação homologada · aguarda quem publica</a>" in lista
-    assert "Publicar a Retificação" in lista
+    atividades = carla.get(reverse("interface:minhas-etapas")).content.decode()
+    assert "Publicar a Retificação" in atividades
     praticar(carla, retificacao, "publicar", **SIGNATARIO)
 
     assert retificacao.status == Retificacao.Status.PUBLICADA

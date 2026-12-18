@@ -206,7 +206,6 @@ from processo_seletivo.interface import (
     providencias,
     relatorio_do_edital,
     revisao,
-    trabalho,
 )
 from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
@@ -394,9 +393,6 @@ def lista(request):
         request,
         "interface/lista.html",
         {
-            # A faixa "Ações disponíveis para você" (104, FR-2807): os objetos em que a pessoa pode
-            # atuar agora, derivados das mesmas regras dos detalhes, sobre a unidade inteira.
-            "faixa": trabalho.Faixa(trabalho.do_ator(ator, editais, em_curso=em_curso)),
             "processos": processos,
             "vinculos": list(vinculos.values()),
             "recorte": recorte,
@@ -12920,10 +12916,20 @@ def minhas_etapas(request):
             "opcoes_de_edital": opcoes_de_edital,
             "opcoes_de_papel": opcoes_de_papel,
             "edital_escolhido": filtro.edital,
-            "onde_encontrar": atividades.ONDE_ENCONTRAR,
+            # A exportação para a matrícula fica fora (Q-MA-5): dita, e com a ressalva no vazio,
+            # só a quem exporta (FR-9828, FR-9838).
+            "onde_encontrar": (
+                (*atividades.ONDE_ENCONTRAR, atividades.FORA_DO_EXPORTADOR)
+                if ator.can("matricula:exportar")
+                else atividades.ONDE_ENCONTRAR
+            ),
             "cobertura": atividades.COBERTURA,
             "cobertura_do_gestor": atividades.COBERTURA_DO_GESTOR,
-            "nada_para_fazer": atividades.NADA_PARA_FAZER,
+            "nada_para_fazer": (
+                atividades.NADA_PARA_FAZER_NO_QUE_COBRE
+                if ator.can("matricula:exportar")
+                else atividades.NADA_PARA_FAZER
+            ),
             "atribuicoes": atribuicoes,
             # As Etapas com avaliação pendente ficam abertas; as concluídas e as sem inscrição
             # distribuída, recolhidas (160, revisão visual de 12/11): eram 27 cartões abertos

@@ -47,7 +47,8 @@ def linha(item, ed, *, base=at.PRESIDENCIA, indice=0, vencida=False):
 # --- o filtro da base (R-003) ---------------------------------------------------------------
 
 
-def test_a_presidencia_fica_com_a_conducao_e_a_conferencia_e_nada_mais():
+def test_a_presidencia_fica_com_a_conducao_a_conferencia_e_a_formalizacao():
+    """A formalização entrou na `196` (FR-9820), revendo a 7ª decisão do estudo."""
     itens = [
         prov("Emitir a ordem"),
         prov("Conferir os documentos de 1 convocação", natureza=a.CONFERIR, responsavel=a.CONFERE),
@@ -58,7 +59,11 @@ def test_a_presidencia_fica_com_a_conducao_e_a_conferencia_e_nada_mais():
         prov("Emitir o corte", sua=False),
     ]
     atos = [item.ato for item in at.da_presidencia(itens)]
-    assert atos == ["Emitir a ordem", "Conferir os documentos de 1 convocação"]
+    assert atos == [
+        "Emitir a ordem",
+        "Conferir os documentos de 1 convocação",
+        "Definir os documentos",
+    ]
 
 
 def test_a_conferencia_por_alocacao_fica_so_com_o_perfil_alocado():

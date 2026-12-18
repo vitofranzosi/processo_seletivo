@@ -139,3 +139,51 @@ def test_a_versao_por_requisicao_nao_muda_o_que_a_derivacao_diz(client, base):
         com = itens()
     assert sem == com
     assert sem
+
+
+# --- 196: o termo constante de cada base (T027, FR-9844, FR-9847, SC-3606) ---------------------
+
+
+def _carga_sem_trabalho(primeiro, quantos):
+    from tests.performance.test_visao_institucional import publicar_direto
+
+    publicar_direto(quantos, ano=2026, primeiro=primeiro)
+
+
+@pytest.mark.parametrize(
+    "papeis",
+    [["publicador"], ["julgador"], ["elaborador"], ["homologador"], ["publicador", "julgador"]],
+    ids=["publicador", "julgador", "elaborador", "homologador", "acumula"],
+)
+def test_o_papel_da_unidade_custa_o_mesmo_com_1_e_com_30_editais_sem_trabalho(
+    client, settings, papeis
+):
+    """Cada base tem termo constante: sem trabalho dela, o número de consultas não cresce com os
+    Editais da unidade, e a derivação não roda (D-009)."""
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    identificar(client, "pessoa.da.unidade", papeis)
+    _carga_sem_trabalho(0, 1)
+    com_um = consultas_da_pagina(client)
+    _carga_sem_trabalho(1, 29)
+    com_trinta = consultas_da_pagina(client)
+    assert com_um == com_trinta, (com_um, com_trinta)
+
+
+def test_acessos_e_formalizacao_custam_o_mesmo_com_1_e_com_30_editais_sem_trabalho():
+    """As duas bases que o seletor de demonstração não concede, pela leitura direta."""
+    from processo_seletivo.formalizacao.domain import nomes
+    from processo_seletivo.interface import atividades as at
+    from processo_seletivo.seguranca.acessos import GERIR
+    from processo_seletivo.seguranca.domain import Actor
+
+    pessoa = Actor("pessoa.da.unidade", "cefor", frozenset({GERIR, nomes.CAPACIDADE}))
+
+    def medir():
+        with CaptureQueriesContext(connection) as capturadas:
+            at.ler(pessoa, vinculos=[], atribuicoes=[], carga={})
+        return len(capturadas)
+
+    _carga_sem_trabalho(0, 1)
+    com_um = medir()
+    _carga_sem_trabalho(1, 29)
+    assert medir() == com_um

@@ -86,3 +86,36 @@ def editais_designados(ator):
         return []
     ids = designacoes_vigentes(pessoa=ator.subject).values("edital_id")
     return list(_editais_com_andamento(ator.institution_scope).filter(id__in=ids))
+
+
+def editais_sem_presidencia(escopo):
+    """Os Editais de Processos sem presidência ativa: onde a condução é do Gestor (Q-MA-1)."""
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    presidencia = MembroComissao.objects.filter(
+        processo=OuterRef("processo"), ativo=True, funcao=Funcao.PRESIDENTE
+    )
+    return list(_editais_com_andamento(escopo).exclude(Exists(presidencia)))
+
+
+def editais_do_documento(escopo):
+    """Os Editais da unidade em que um ato do documento pode estar pendente: os de antes da
+    publicação, e os publicados, pela Retificação em curso e pelos recursos (R-006). É a leitura da
+    `104` na Lista, que não cresce com o número de Editais (a FR-2806 da `104`).
+
+    **O Processo encerrado fica**, e só o cancelado sai: o recurso que espera decisão continua
+    julgável depois do encerramento, e o Edital encerrado continua retificável (A-09). Sem isto, a
+    página esconderia um ato que o domínio aceita — o defeito que a `196` existe para corrigir.
+    """
+    from processo_seletivo.processos.models import Edital
+
+    return list(
+        Edital.objects.filter(
+            processo__institution_scope=escopo,
+            status__in=("EM_ELABORACAO", "EM_REVISAO", "HOMOLOGADO", "PUBLICADO", "ENCERRADO"),
+        )
+        .exclude(processo__status="CANCELADO")
+        .select_related("processo")
+        .order_by("year", "number", "id")
+    )

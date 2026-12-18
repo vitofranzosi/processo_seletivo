@@ -16,11 +16,11 @@ prende o que é estrutura — a faixa vem antes do inventário e não é tabela.
 import pytest
 from django.urls import reverse
 
-from processo_seletivo.interface import trabalho
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.fixtures.publicacao import publish_original
+from tests.interface.faixa_da_104 import faixa_de
 from tests.interface.test_auditoria_passagem_da_retificacao import SIGNATARIO, compor, sessao
 from tests.interface.test_jornada_da_retificacao import editar, praticar
 
@@ -56,7 +56,7 @@ def lista(cliente):
 
 
 def faixa(cliente):
-    return lista(cliente).context["faixa"]
+    return faixa_de(lista(cliente))
 
 
 def atos_da_faixa(cliente):
@@ -110,13 +110,12 @@ def test_a_o_homologador_ve_a_retificacao_na_primeira_tela_e_ela_some_para_todos
 
     resposta = lista(bruno)
     corpo = resposta.content.decode()
-    objetos = resposta.context["faixa"].objetos
+    objetos = faixa_de(resposta).objetos
 
     assert [(o.natureza, o.ato) for o in objetos] == [("retificacao", "Analisar a Retificação")]
     assert objetos[0].url == reverse("interface:retificacao-detalhe", args=[retificacao.id])
     assert objetos[0].desde == Retificacao.objects.get(pk=retificacao.pk).submitted_at
-    assert "Ações disponíveis para você" in corpo
-    assert corpo.index("acoes-disponiveis-titulo") < corpo.index('<article class="processo">')
+    assert "para-minhas-atividades" in corpo
     assert [o.ato for o in faixa(beatriz).objetos] == ["Analisar a Retificação"]
 
     # Quem homologa vê o que homologa, na tela da decisão.
@@ -129,8 +128,7 @@ def test_a_o_homologador_ve_a_retificacao_na_primeira_tela_e_ela_some_para_todos
 
     for cliente in (bruno, beatriz):
         resposta = lista(cliente)
-        assert not resposta.context["faixa"]
-        assert NADA in resposta.content.decode()
+        assert not faixa_de(resposta)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -162,7 +160,7 @@ def test_c_a_devolvida_se_reconhece_e_a_reenviada_tambem(edital, vigente):
 
     resposta = lista(ana)
     corpo = resposta.content.decode()
-    [objeto] = resposta.context["faixa"].objetos
+    [objeto] = faixa_de(resposta).objetos
     assert objeto.ato == "Corrigir a Retificação devolvida"
     assert objeto.detalhe == "Motivo da devolução: Falta a linha da ampla"
     # A marca diz de quem é a vez também a quem é a vez (129, R-9): sem a coluna, o ato fica na
@@ -218,7 +216,7 @@ def test_d_a_lista_nao_oferece_submeter_que_a_validacao_pode_recusar(
     corpo = resposta.content.decode()
     assert "Submeter para revisão" not in corpo and "Conferir e submeter" not in corpo
     # Na faixa, o Edital em elaboração conta como continuar a elaboração, que nunca é recusado.
-    assert [o.ato for o in resposta.context["faixa"].objetos] == ["Continuar a elaboração"]
+    assert [o.ato for o in faixa_de(resposta).objetos] == ["Continuar a elaboração"]
 
 
 def test_d_quem_submeteu_e_homologou_nao_ve_publicar_como_acao(
@@ -231,7 +229,7 @@ def test_d_quem_submeteu_e_homologou_nao_ve_publicar_como_acao(
     detalhe = dora.get(reverse("interface:detalhe", args=[edital.id]))
     publicar = next(a for a in detalhe.context["acoes"] if a.chave == "publicar")
 
-    assert not resposta.context["faixa"]
+    assert not faixa_de(resposta)
     # O ato que a segregação recusaria continua desabilitado com o motivo, mas no detalhe (129,
     # FR-4319): a lista não o apresenta.
     assert not publicar.disponivel and "outra pessoa" in publicar.motivo
@@ -268,7 +266,7 @@ def test_e_a_publicacao_que_a_segregacao_recusa_nao_entra(edital, vigente):
 
     resposta = lista(dora)
 
-    assert not resposta.context["faixa"]
+    assert not faixa_de(resposta)
     assert "Retificação homologada · aguarda quem publica</a>" in resposta.content.decode()
     assert [o.ato for o in faixa(sessao(*CARLA)).objetos] == ["Publicar a Retificação"]
 
@@ -285,9 +283,9 @@ def test_f_sem_acao_nao_ha_faixa_nem_zero(edital, vigente):
     resposta = lista(gabi)
     corpo = resposta.content.decode()
 
-    assert not resposta.context["faixa"]
-    assert NADA in corpo
-    assert "acoes-disponiveis-titulo" not in corpo
+    assert not faixa_de(resposta)
+    # Desde a `196`, a Lista não tem faixa nem frase vazia: aponta Minhas atividades (FR-9842).
+    assert "para-minhas-atividades" in corpo
     assert "0 procedimento" not in corpo
     assert reverse("interface:detalhe", args=[edital.id]) in corpo
     assert "Retificação em revisão · aguarda quem homologa</a>" in corpo
@@ -306,21 +304,20 @@ def test_g_varios_procedimentos_ordenados_e_sem_duplicidade(
     dora = sessao("dora.acumula", TODOS)
 
     resposta = lista(dora)
-    objetos = resposta.context["faixa"].objetos
+    objetos = faixa_de(resposta).objetos
 
     assert [o.chave for o in objetos] == [
         ("retificacao", primeira.id),
         ("retificacao", segunda.id),
     ], "a que espera há mais tempo vem primeiro"
     assert len({o.chave for o in objetos}) == len(objetos)
-    assert "2 procedimentos" in resposta.content.decode()
     for objeto in objetos:
         assert dora.get(objeto.url).status_code == 200
-
-    # Acima de cinco, os demais ficam no "Mostrar os outros", sem página nova.
-    monkeypatch.setattr(trabalho, "MOSTRADOS", 1)
-    corpo = lista(dora).content.decode()
-    assert "Mostrar os outros 1" in corpo
+    # Em Minhas atividades, desde a `196`: as duas, cada uma uma vez (FR-9811, FR-9822).
+    pagina = dora.get(reverse("interface:minhas-etapas")).context["atividades"]
+    retificacoes = [g for g in pagina.para_fazer if g.providencia.natureza == "retificacao"]
+    # Dois objetos do mesmo Edital são duas linhas, e não um grupo "entre Editais".
+    assert len(retificacoes) == 2 and all(g.unico for g in retificacoes)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -337,7 +334,7 @@ def test_a_linha_tem_a_marca_e_o_ato_fica_na_faixa(edital, vigente):
 
     # A linha diz a situação e de quem é a vez; o ato da pessoa é um item da faixa (FR-4318).
     assert f'<a class="marca-da-retificacao" href="{url}">Retificação em revisão · aguarda' in corpo
-    assert [o.chave for o in resposta.context["faixa"].objetos] == [("retificacao", retificacao.id)]
+    assert [o.chave for o in faixa_de(resposta).objetos] == [("retificacao", retificacao.id)]
     assert "principal-da-linha" not in corpo
     assert "Nenhuma ação disponível para seus papéis" not in corpo
 
@@ -388,24 +385,19 @@ def test_i_outra_unidade_nao_ve_item_nem_marca(edital, vigente):
 
     resposta = lista(alheia)
 
-    assert not resposta.context["faixa"]
+    assert not faixa_de(resposta)
     assert str(retificacao.id) not in resposta.content.decode()
 
 
-def test_i_minhas_etapas_diz_o_que_cobre_e_a_agenda_e_a_visao_seguem_de_pe(edital, vigente):
+def test_i_minhas_atividades_mostra_o_ato_e_a_agenda_e_a_visao_seguem_de_pe(edital, vigente):
     submetida(edital, vigente)
     bruno = sessao(*BRUNO)
 
     etapas = bruno.get(reverse("interface:minhas-etapas")).content.decode()
 
-    # Revisto pela `160` (FR-6876, FR-6887): a seção da avaliação diz "nenhuma", e o caminho para
-    # os atos de Edital e de Retificação está em "Onde encontro as outras operações?".
+    # Revisto pela `196` (FR-9822): o ato de Retificação está na própria página, com a base.
     assert "Suas Etapas de avaliação" in etapas and "· nenhuma</span>" in etapas
-    assert (
-        "Os atos de Edital e de Retificação e os recursos a julgar: em "
-        f'<a href="{reverse("interface:lista")}">Processos Seletivos</a>'
-    ) in etapas
-    assert reverse("interface:lista") in etapas
+    assert "Analisar a Retificação" in etapas
     assert bruno.get(reverse("interface:agenda")).status_code == 200
     gestor = sessao("gabi.visao", ["gestor"])
     assert gestor.get(reverse("interface:visao-geral")).status_code == 200
@@ -507,21 +499,11 @@ def test_o_edital_em_revisao_e_homologar_o_edital_e_some_depois(
     assert [o.ato for o in faixa(sessao(*CARLA)).objetos] == ["Conferir e publicar o Edital"]
 
 
-def test_cada_item_da_faixa_e_um_link_so_com_o_ato_no_nome(edital, vigente):
-    """D-011: o ato parecia botão e não respondia; agora o item inteiro é um link, e um só."""
-    import re
-
+def test_cada_ato_em_minhas_atividades_tem_um_link_so_para_a_tela_dele(edital, vigente):
+    """D-011 da `104`, em Minhas atividades desde a `196`: o ato leva à tela, e uma vez."""
     retificacao = submetida(edital, vigente)
-    corpo = lista(sessao(*BRUNO)).content.decode()
-    inicio = corpo.index('class="acoes-disponiveis"')
-    faixa_html = corpo[inicio : corpo.index("</section>", inicio)]
+    corpo = sessao(*BRUNO).get(reverse("interface:minhas-etapas")).content.decode()
+    secao = corpo.split('id="requerem"', 1)[1].split("</section>", 1)[0]
     url = reverse("interface:retificacao-detalhe", args=[retificacao.id])
-
-    assert faixa_html.count(f'href="{url}"') == 1
-    assert re.search(
-        rf'<a class="item-de-trabalho" href="{re.escape(url)}"\s+'
-        r'aria-label="Analisar a Retificação: Retificação do Edital \d+/\d+"\s+'
-        r'aria-describedby="contexto-mostrado-1">',
-        faixa_html,
-    )
-    assert 'id="contexto-mostrado-1"' in faixa_html
+    assert f'class="ato-da-atividade" href="{url}">Analisar a Retificação</a>' in secao
+    assert f'class="botao" href="{url}">Analisar</a>' in secao

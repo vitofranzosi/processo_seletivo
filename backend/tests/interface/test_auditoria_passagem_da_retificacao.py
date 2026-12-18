@@ -230,9 +230,11 @@ def test_a_lista_e_o_edital_citam_a_retificacao_pendente(edital, vigente):
     # antes é a página anterior, alcançada pelo link único do Centro. A página do Processo é a
     # quarta porta desde a 147: a linha do Edital traz a marca da Retificação em curso, a mesma da
     # Lista (FR-5312).
+    # E Minhas atividades, desde a `196`: o ato de quem homologa está lá (FR-9822).
     assert sorted(alcancada(paginas, retificacao)) == sorted(
         [
             reverse("interface:lista"),
+            reverse("interface:minhas-etapas"),
             reverse("interface:processo-detalhe", args=[edital.processo_id]),
             reverse("interface:detalhe", args=[edital.id]),
             reverse("interface:pagina-anterior", args=[edital.id]),
