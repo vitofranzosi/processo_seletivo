@@ -32,7 +32,7 @@ procurar o Edital na lista.
 """
 documentacao = "minhas-atividades"
 destino = "interface:minhas-etapas"
-prs = [639, 640, 641]
+prs = [639, 640, 641, 643]
 specs = ["196"]
 
 # A #637 tem sete correções da auditoria de 17/12, e um PR só cabe numa nota: fica a da Retificação,

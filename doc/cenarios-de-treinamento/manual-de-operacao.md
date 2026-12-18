@@ -64,9 +64,11 @@ gerada com a versão 1: continua válida, mas sem essas frentes; restaure o C08 
 A chave só precisa estar no ambiente **do comando**, e não no do servidor web. Ligue-a na linha de
 comando, e não no `.env` permanente.
 
-**Para os cenários de sorteio (C06 e C07)**, o servidor web e o comando precisam também de
+**Para os cenários de sorteio (C06, C07 e C21)**, o servidor web e o comando precisam também de
 `SORTEIO_FONTE_DE_DEMONSTRACAO=true`. As configurações de desenvolvimento, que a VM de testes usa,
-já a ligam. Sem ela, a pré-visualização mostra C06 e C07 como `RECUSAR`, e os outros treze seguem.
+já a ligam. Sem ela, a pré-visualização mostra os três como `RECUSAR`, e os outros seguem. O C21
+usa a **Fonte de demonstração (só a data)**, que se comporta como a Loteria Federal: devolve o
+início do dia, e por isso uma relação congelada no dia da extração é recusada, como na Caixa.
 
 **Para o cenário do vídeo (C19)**, o servidor web e o comando precisam de
 `VERIFICACAO_POR_VIDEO=true`. As configurações de desenvolvimento **não** a ligam: ponha-a no
@@ -214,6 +216,8 @@ As datas de cada cenário contam do dia da carga. Os que têm prazo correndo val
 | C08 | 5 dias | janela recursal do resultado preliminar |
 | C11, C12 | 30 dias | prazo da convocação |
 | C20 | 27 dias | o período da Entrevista começa na primeira segunda-feira depois de 27 dias da carga |
+| C22 | 1 dia | o resultado preliminar da Etapa está previsto no Cronograma para o dia seguinte ao da carga |
+| C23 | 4 dias | o prazo de recurso do resultado preliminar da Etapa termina no quarto dia |
 
 Os demais não dependem do calendário. Antes de uma sessão de treinamento, rode a verificação e
 restaure o que ela apontar.

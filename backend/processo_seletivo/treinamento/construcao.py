@@ -211,6 +211,44 @@ def evento_da_verificacao(inicio, fim):
     }
 
 
+# Os Eventos da publicação própria do resultado da Etapa (185, D-001), do C22 e do C23 (196, CEN-1):
+# a convocação, a preliminar, o recurso e a definitiva, cada um marcado com a Etapa. Posições
+# próprias, na faixa `7x`, que nenhuma peça do molde nem de outro cenário usa.
+EVENTOS_DO_RESULTADO_DA_VERIFICACAO = {
+    "CONVOCACAO": (do_molde("71"), "Convocação para a verificação da autodeclaração"),
+    "PRELIMINAR": (do_molde("72"), "Resultado preliminar da verificação da autodeclaração"),
+    "RECURSO": (do_molde("73"), "Recurso contra o resultado preliminar da verificação"),
+    "DEFINITIVA": (do_molde("74"), "Resultado definitivo da verificação da autodeclaração"),
+}
+
+
+def etapa_da_verificacao_com_resultado_proprio():
+    """A Etapa restrita do C18, com o resultado publicado em ato próprio (185).
+
+    É o desenho de um Edital do Ifes para a heteroidentificação: o desfecho da verificação sai num
+    documento próprio, com prazo de recurso, antes da classificação.
+    """
+    return {**etapa_da_verificacao(), "ownResultPublication": True}
+
+
+def eventos_do_resultado_da_verificacao(periodos):
+    """`periodos` é `{papel: (início, fim)}`; devolve os quatro Eventos marcados com a Etapa."""
+    return [
+        {
+            "id": identidade,
+            "type": "OUTRO",
+            "description": descricao,
+            "startAt": periodos[papel][0],
+            "endAt": periodos[papel][1],
+            # Provisório: `elaborar(ordem_cronologica=True)` renumera o cronograma pela data.
+            "order": 9,
+            "isRegistrationPeriod": False,
+            "stageResult": {"stageId": ETAPA_VERIFICACAO, "role": papel},
+        }
+        for papel, (identidade, descricao) in EVENTOS_DO_RESULTADO_DA_VERIFICACAO.items()
+    ]
+
+
 # A Etapa de Entrevista do C20 (167): só neste cenário, e fora do molde, como a do C18. Posições
 # próprias — `d5` e `c5` —, que nenhuma peça do molde nem do C18 usa.
 ETAPA_ENTREVISTA = do_molde("d5")
@@ -890,6 +928,112 @@ class Montagem:
                 idempotency_key=self.chave(f"consolidar-{etapa[-2:]}"),
                 correlation_id=self.correlacao,
             )
+
+    def deliberar(self, etapa, sentidos):
+        """A Etapa colegiada, de ponta a ponta: dois pareceres por inscrição e a consolidação.
+
+        `sentidos` é `{inscrição: "FAVORAVEL" ou "DESFAVORAVEL"}`, e os dois avaliadores dão o mesmo
+        sentido — a unanimidade da regra decide sem empate a desfazer (165).
+        """
+        from processo_seletivo.avaliacoes.application.avaliacao import concluir
+        from processo_seletivo.publicacoes.application.selectors import effective_version
+        from processo_seletivo.resultados.application.consolidacao import consolidar
+
+        inscricoes = list(sentidos)
+        self.distribuir(etapa, inscricoes, avaliadores=(AVALIACAO_1, AVALIACAO_2))
+        versao = effective_version(edital_id=self.edital.id)
+        for inscricao, sentido in sentidos.items():
+            for avaliador in (AVALIACAO_1, AVALIACAO_2):
+                concluir(
+                    ator=self.ator(avaliador),
+                    edital=self.edital,
+                    etapa_id=self.id(etapa),
+                    inscricao_id=inscricao.id,
+                    pontuacao=None,
+                    sentido=sentido,
+                    parecer=f"Parecer de treinamento. {MARCA}.",
+                    expected_revision=1,
+                    versao_reconhecida=versao.id,
+                    correlation_id=self.correlacao,
+                )
+        consolidar(
+            actor=self.ator(PRESIDENCIA),
+            processo_id=self.processo.id,
+            edital_id=self.edital.id,
+            etapa_id=self.id(etapa),
+            inscricao_ids=[item.id for item in inscricoes],
+            idempotency_key=self.chave(f"consolidar-{etapa[-2:]}"),
+            correlation_id=self.correlacao,
+        )
+
+    def publicar_agenda(self, etapa, dia, janelas):
+        """Configura, preenche pelo automático, confere e publica a agenda da Etapa (167).
+
+        Pela presidência, pelas mesmas funções das telas, e com a autoridade da carga — já usada
+        pela publicação do Edital, de modo que nenhum cadastro se congela por causa dela (FR-1121).
+        A agenda publicada é a convocação que a publicação própria do resultado cita (185).
+        """
+        from processo_seletivo.agendamento.application import conferir, configurar, montar, publicar
+        from processo_seletivo.agendamento.domain.horarios import Banca, Configuracao
+        from processo_seletivo.agendamento.domain.nomes import PRESENCIAL
+
+        self.dizer("Configurando, montando e publicando a agenda da Etapa…")
+        quem, etapa_id = self.ator(PRESIDENCIA), self.id(etapa)
+        configurar.salvar(
+            actor=quem,
+            edital=self.edital,
+            etapa_id=etapa_id,
+            configuracao=Configuracao(
+                PRESENCIAL,
+                20,
+                10,
+                ((dia, tuple(janelas)),),
+                (Banca("banca-1", "Banca 1", "Sala de reuniões do campus (treinamento)", 1),),
+                f"Traga um documento com foto. {MARCA}.",
+            ),
+            correlation_id=self.correlacao,
+        )
+        previa = montar.previa_do_preenchimento(actor=quem, edital=self.edital, etapa_id=etapa_id)
+        montar.aplicar_preenchimento(
+            actor=quem,
+            edital=self.edital,
+            etapa_id=etapa_id,
+            assinatura=previa.assinatura,
+            correlation_id=self.correlacao,
+        )
+        conferencia = conferir.conferencia(actor=quem, edital=self.edital, etapa_id=etapa_id)
+        ato = publicar.publicar(
+            actor=quem,
+            edital=self.edital,
+            etapa_id=etapa_id,
+            assinatura=conferencia.assinatura,
+            autoridade_id=self.autoridade_id,
+            veiculo="GPS",
+            declaracao="item do Edital que prevê a verificação (treinamento)",
+            idempotency_key=self.chave(f"agenda-{etapa[-2:]}"),
+            correlation_id=self.correlacao,
+        )
+        self.anotar("ato_da_agenda", ato.id)
+        return ato
+
+    def publicar_resultado_da_etapa(self, etapa, natureza="PRELIMINAR"):
+        """A publicação própria do resultado da Etapa, pelo Publicador (185, FR-8703)."""
+        from processo_seletivo.divulgacao.application import etapas as publicacao_da_etapa
+
+        self.dizer(f"Publicando o resultado {natureza.lower()} da Etapa…")
+        etapa_id = self.id(etapa)
+        previa = publicacao_da_etapa.preparar(self.edital, etapa_id, natureza, agora=timezone.now())
+        ato = publicacao_da_etapa.publicar(
+            actor=self.ator(PUBLICACAO),
+            edital_id=self.edital.id,
+            etapa_id=etapa_id,
+            natureza=natureza,
+            autoridade=self.autoridade_id,
+            assinatura=previa.assinatura,
+            chave=self.chave(f"etapa-{etapa[-2:]}-{natureza.lower()}"),
+        )
+        self.anotar("publicacao_da_etapa", ato.id)
+        return ato
 
     # -- Ordem, resultado, corte, apuração e convocação ------------------------------------
 

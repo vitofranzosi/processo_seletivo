@@ -284,7 +284,6 @@ from processo_seletivo.seguranca.application.authorization import (
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import aceitar, tamanho_legivel
-from processo_seletivo.shared.canonical import canonical_sha256
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.shared.tempo import ZONA as ZONA_INSTITUCIONAL
 from processo_seletivo.unidades.application import selectors as unidades_selectors
@@ -6122,6 +6121,8 @@ OPERACOES = {
     # função, como as quatro da `019`.
     "RECURSO_INSTRUIR": "Instrução do recurso praticada",
     "RECURSO_INSTRUCAO_ACESSAR": "Acesso ao que foi instruído no recurso",
+    # A leitura do recurso por quem instrui, na tela própria da instrução (197, FR-9958).
+    "RECURSO_INSTRUCAO_LER": "Leitura do recurso para instruir",
     # **A interposição passou a ter rótulo porque passou a ser exibida** (036). Ela sempre foi
     # registrada, sob o identificador da peça; o que mudou é que a trilha do Edital agora reúne os
     # recursos **instruídos**, para que o acesso concedido por instrução tenha onde ser lido — e a
@@ -13487,15 +13488,12 @@ def _instrucao_da_peca(request, ator, peca, *, base):
         "instrucao_a_quem_pedir": frase_do_aviso(
             BASES_DA_GESTAO_DA_COMISSAO, acao="A instrução", que="a pratique"
         ),
-        # **Instruir peça encerrada é recusado pelo comando**, e por isso a tela não o oferece: um
-        # botão que sempre recusa ensina a pessoa a desconfiar da tela (`FR-013` da `018`).
+        # **O link para a tela de instrução**, e não mais o formulário (197, FR-9960): a instrução
+        # tem tela própria, aberta pela base da gestão da comissão, e esta é a tela de quem julga.
+        # Peça encerrada não o oferece: o comando recusaria, e um caminho que sempre recusa ensina a
+        # pessoa a desconfiar da tela (`FR-013` da `018`).
         "pode_instruir": base is not None and not desfecho,
         "parecer_instruido": "",
-        "parecer_instruivel": False,
-        # Os documentos que a autoridade pode escolher anexar. Lidos **só para quem pode instruir e
-        # alcança os documentos**: oferecer a escolha a quem não abre o original seria oferecer
-        # caminho que aquele ator não alcança, que é a garantia da `033` desfeita (`FR-532`).
-        "documentos_instruiveis": (),
     }
     if alcance.aberto and alcance.pareceres:
         contexto["parecer_instruido"] = _parecer_atacado(peca)
@@ -13515,22 +13513,6 @@ def _instrucao_da_peca(request, ator, peca, *, base):
                 new_state="",
                 new_revision=None,
             )
-    if contexto["pode_instruir"]:
-        # Só o que ainda não foi anexado, e só o que existe: instruir de novo o mesmo parecer
-        # acrescentaria uma linha sem acrescentar alcance, e oferecer isso seria oferecer ruído.
-        contexto["parecer_instruivel"] = (
-            not alcance.pareceres
-            and peca.resultado_atacado_id is not None
-            and bool(_parecer_atacado(peca))
-        )
-        # Espelho da recusa do comando: a autoridade não anexa o que ela própria não abre.
-        if ator.can(CONSULTAR):
-            instruidos = {ato.documento_id for ato in alcance.documentos}
-            contexto["documentos_instruiveis"] = [
-                documento
-                for documento in peca.inscricao.documentos.all()
-                if documento.pk not in instruidos
-            ]
     return contexto
 
 
@@ -13569,60 +13551,6 @@ def encerrado_o_recurso(peca):
     from processo_seletivo.recursos.application.instruir import encerrado
 
     return encerrado(peca)
-
-
-@require_http_methods(["POST"])
-def instruir_recurso(request, recurso_id):
-    """O ato de instrução: a autoridade anexa a prova **àquele** recurso (036, `FR-527`).
-
-    A porta é a da peça — `recurso:julgar` e escopo institucional —, e a autoridade é a **base
-    composta** que a `033` já sabe exigir e explicar quando falta. **Nenhuma capacidade nova**
-    (`FR-530`): quem instrui é quem já podia gerir a comissão ou presidir o Processo.
-
-    A recusa volta na própria tela da peça, como a da admissibilidade, e pela mesma razão: mandá-la
-    para uma página de erro faria a autoridade refazer o caminho para descobrir o que faltava.
-    """
-    from processo_seletivo.recursos.application import instruir as recursos_instruir
-
-    ator, peca = _peca_para_julgar(request, recurso_id)
-    if ator is None:
-        return identidade.pedir_identificacao(request)
-    try:
-        recursos_instruir.instruir(
-            actor=ator,
-            recurso_id=peca.id,
-            parecer=request.POST.get("parecer") == "sim",
-            documento_ids=request.POST.getlist("documento"),
-            razao=request.POST.get("razao", ""),
-            # **A chave vem do que se pede, e não do estado da peça.** A assinatura cobre juízo e
-            # decisão, e instrução nenhuma a move: anexar o parecer e depois o documento reusaria a
-            # mesma chave com conteúdo diferente, e o segundo ato morreria em `409` — o oposto
-            # exato de *"instruir de novo acrescenta"*. Derivada do pedido, ela continua fazendo o
-            # que a idempotência existe para fazer: o duplo clique devolve os mesmos atos, e um
-            # pedido diferente é um ato diferente.
-            idempotency_key=f"instruir-{peca.id}-{_chave_do_pedido(request)}",
-            correlation_id=str(peca.id),
-        )
-    except DomainError as recusa:
-        if recusa.status == 403 and recusa.code == "forbidden":
-            raise
-        return _recurso_com_recusa(request, ator, peca, recusa)
-    return redirect(f"{reverse('interface:recurso', args=[peca.id])}#instrucao")
-
-
-def _chave_do_pedido(request):
-    """O resumo do que este `POST` pede — parecer, documentos e razão.
-
-    Canônico e ordenado, como toda chave de idempotência do projeto: dois envios iguais produzem a
-    mesma chave, e a repetição devolve os atos do primeiro em vez de gravar de novo.
-    """
-    return canonical_sha256(
-        {
-            "parecer": request.POST.get("parecer") == "sim",
-            "documentos": sorted(request.POST.getlist("documento")),
-            "razao": request.POST.get("razao", ""),
-        }
-    )
 
 
 @require_http_methods(["GET"])

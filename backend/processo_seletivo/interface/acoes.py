@@ -173,6 +173,17 @@ def _navegacao(edital, ator):
     # presidência deste Processo (D-003) —, e indisponível, com o motivo, antes da publicação: antes
     # dela não há fato público a relatar, e esconder a ação faria a pessoa procurá-la.
     if pode_gerir_comissao(ator, edital.processo) is not None:
+        # A tela de instrução do recurso (197). **A porta da iniciativa**: Minhas atividades só
+        # cobra o que o GPS sabe que falta — o parecer atacado ainda não anexado (FR-9964) —, e
+        # anexar documento por iniciativa, num recurso contra a publicação por exemplo, precisa de
+        # um caminho que não dependa da pendência. Sem número no rótulo, e de propósito: contá-los
+        # custaria uma consulta a cada abertura do Edital, e a lista diz quantos são.
+        if edital.status in ESTADOS_COM_INSCRICOES:
+            yield Acao(
+                "recursos-a-instruir",
+                "Recursos a instruir",
+                reverse("interface:recursos-a-instruir", args=[edital.id]),
+            )
         # Import tardio: a derivação do relatório lê a Supervisão e a Visão Geral, que este módulo
         # não deve carregar só para montar a lista de ações.
         from processo_seletivo.interface.relatorio import INDISPONIVEL
