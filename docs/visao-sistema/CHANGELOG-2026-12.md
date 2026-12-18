@@ -556,3 +556,65 @@ O #632, mergeado em 17/12/2026 (`66a08bf5`), registra um defeito confirmado e n�
 - **O defeito não foi reproduzido de novo.** A reprodução é a do documento, num teste descartável de 17/12 sobre `34209c49`, que não foi versionado; nenhum teste do repositório cobre o caso.
 - **Nenhuma tela foi percorrida** e a suíte inteira não rodou.
 - **Não verificado:** que o contorno do Publicador destrava as Etapas do 101/2026 na homologação. Vem do documento.
+
+# Atualização de 18/12/2026 da Visão do Sistema: Minhas atividades de todas as responsabilidades (196) e as correções da auditoria operacional (#637)
+
+A `main` recebeu, em 18/12/2026, a spec 196 (#638, só a spec; #639, #640 e #641, os incrementos A, B e C) e a U1 da auditoria de experiência operacional de 17/12 (#637). O merge do #637 deixou a `main` em `039f37f8`. Nenhum dos PRs mexia na Visão nem nas Novidades; esta atualização os descreve contra esse commit. Nenhum deles tem migration.
+
+## O que mudou na documentação
+
+- **Minhas atividades, em `#minhas-atividades`, reescrita para a 196:**
+  - as bases e o texto de cada uma na linha: presidência, alocação à Etapa, alocação à conferência, designação, Publicador, Julgador de recursos, Elaborador e Homologador, administração de acessos e gestão;
+  - o que é atribuído e o que é disponível ao papel, e a fusão de um ato sobre um objeto numa linha (as Retificações do mesmo Edital ficam separadas);
+  - os grupos *Requerem sua ação*, *Se for preciso*, *Impedidas* e *Aguardando prazo*, o resumo e os filtros;
+  - a origem de toda data e a regra de *Vencida*;
+  - o custo por papel, a exceção dos Processos encerrados e a matriz conferida por teste;
+  - um aviso novo, `#minhas-atividades-instruir`, com o achado abaixo;
+  - a lista do que fica fora por decisão, e do que espera o usuário.
+- **Ações disponíveis, em `#acoes-disponiveis`:** um aviso diz que a faixa saiu da Lista em 18/12, e o resto passa a descrever como ela foi de 30/10 a 18/12. Acompanham a Lista recortada, a matriz de capacidades e o glossário.
+- **O Centro de Controle:**
+  - a regra do Gestor: num Processo com presidência ativa, a condução não é "sua" para ele, que a lê em *Com outros papéis* e com o link do ato;
+  - as duas providências novas, *Instruir N recursos admitidos* e *Incluir N pessoas na agenda publicada*.
+- **Do #637:**
+  - na Retificação (`#retificacao-contrato`), a opção vazia única e o contador que abre em *"Nenhum campo alterado ainda"*;
+  - em encerrar o Edital, a lista do que o Centro mostra em aberto;
+  - no recurso, o retorno da decisão;
+  - na página do Processo, o botão *Encerrar o Processo* quando todos os Editais são finais, que é a exceção decidida pelo usuário.
+- **O membro sem alocação e o Gestor**, na tabela das negativas: a frase sem a ressalva e o que o Gestor passa a ver.
+- **O que ainda precisa evoluir:**
+  - o achado entra em *Atrapalha quem opera*;
+  - a validação da 196 com pessoas (SC-3609) entra na lista de validações;
+  - entra uma linha de problemas resolvidos para a 196 e uma para o #637.
+- **As Novidades:**
+  - duas notas: *Tudo o que depende de você, numa página só* (#639–#641, melhoria transformadora) e *Resolvido: a Retificação só conta o que você realmente mudou* (#637, correção relevante);
+  - o #637 tem sete correções e um PR só cabe numa nota; a nota é a da Retificação, que gravava valor diferente do que a opção dizia;
+  - o registro de curadoria ganhou três grupos `[[sem_nota]]`: os PRs de documentação que traziam notas (#609, #615, #618, #619, #621, #623, #628), o correio de homologação (#630) e a liberação dos comunicados e da suspensão (#634);
+  - o roteiro voltou a dizer *"Nada pendente"*, e a contagem da página passou a 138 notas.
+- **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
+
+## O achado
+
+A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de quem conduz.
+
+- **O link:** leva à peça do recurso, ou à lista de recursos quando há mais de um.
+- **A recusa:** as duas telas chamam `require_permission(ator, recursos_admitir.PERMISSAO)` (`_peca_para_julgar` e `recursos_do_edital`, em `interface/views.py`). Quem preside sem o papel de Julgador vê a linha e é recusado ao segui-la, o que contraria a FR-9840.
+- **O teste:** `test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador` confere a linha para a presidente sem papel, mas não abre o destino.
+- **A Visão já descrevia a limitação:** "Na tela, instruir pede também o papel de julgador", em `#recursos`.
+- **Registrado, e não corrigido:** a correção é decisão do usuário.
+
+## Como foi conferido
+
+- **Leitura:** as descrições dos PRs #637 a #641, a `spec.md` e o `cobertura.py` da 196.
+- **Os rótulos citados** vêm dos templates na `main` em `039f37f8`:
+  - `minhas_etapas.html`, `lista.html`, `confirmar.html`, `processo_detalhe.html` e `recurso.html`;
+  - as frases de cobertura, de `interface/atividades.py`.
+- **Novidades:** o roteiro `scripts/rascunhar_novidades.py` antes e depois da curadoria, e `tests/novidades`.
+- **A página, depois de editada:** nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas.
+- **Guardiões:** os de documentação e de citações.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** nesta atualização; as sessões que implementaram as percorreram.
+- **A suíte inteira não rodou aqui.**
+- **O achado não foi reproduzido na tela:** vem da leitura do código.
+- **A Maturidade não foi recontada.** A 196 acrescenta `interface/prefiltros.py` e `interface/cobertura.py`, e o #637, `interface/em_aberto.py`, sem migration nem tabela.

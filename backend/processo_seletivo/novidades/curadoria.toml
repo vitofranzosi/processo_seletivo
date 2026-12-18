@@ -118,3 +118,15 @@ prs = [581]
 [[sem_nota]]
 motivo = "Só documentação — estudos, achados e a Visão do Sistema: nada muda para quem usa."
 prs = [569, 576, 580, 582, 584, 585, 587, 589]
+
+[[sem_nota]]
+motivo = "A Visão do Sistema e as notas das próprias Novidades: a nota de cada capacidade cita o PR do código, e a página já diz o que mudou."
+prs = [609, 615, 618, 619, 621, 623, 628]
+
+[[sem_nota]]
+motivo = "Só no ambiente de homologação: o envio real de e-mail, com cópia no coletor de teste, é infraestrutura da validação, e não chega a quem opera em produção."
+prs = [630]
+
+[[sem_nota]]
+motivo = "A liberação em produção dos comunicados e da suspensão das inscrições: as notas da 192 e da 194 já a anunciam, com a data da liberação."
+prs = [634]
