@@ -376,6 +376,14 @@ presidência, e o Centro, que também deriva, pagaria a leitura à parte.
 **O que o resumo ganha.** A chave `sem_alocacao` aparece também para a tela da distribuição e para a
 Supervisão, que chamam o mesmo resumo; nenhuma das duas a lê.
 
+**Sem presidência ativa, alocar é Impedido** (code review do #647). A tela das alocações recusa alocar
+sem presidente (`comissao_sem_presidente`, "Designe a presidência antes de alocar."), e o Gestor, que
+conduz onde ninguém preside (Q-MA-1), recebia "Alocar membros à Etapa" como ação sua, com um link para
+a recusa (FR-9840). Agora a célula é *Impedida*, com "a comissão não tem presidência ativa, e alocar
+exige presidente", resolve quem conduz, e leva à tela da comissão. Saber se há presidência não custa
+consulta para quem conduz: a presidência sabe que preside, e o Gestor já lia as presidências para a
+Q-MA-1 (`Alcance.presidencia_ativa`); para quem só lê, uma consulta, só na Etapa que pede alocação.
+
 ## R-022 — O comunicado em rascunho, e a revisão da FR-9402 da `192` (linha 87; 18/12)
 
 **Decisão do usuário (18/12):** *"Mostre a atividade para quem tem responsabilidade e permissão para

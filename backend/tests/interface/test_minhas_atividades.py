@@ -260,6 +260,28 @@ def test_sem_ninguem_alocado_a_presidencia_ve_alocar_e_nao_distribuir(client, ba
     assert _alocar(atividades) == []
 
 
+def test_sem_presidencia_o_gestor_ve_alocar_impedido_e_nao_como_acao(client, base):
+    """Code review do #647: sem presidente, a tela das alocações recusa alocar; o Gestor, que
+    conduz onde ninguém preside (Q-MA-1), lê a alocação em "Impedidas", e não em "Requerem"."""
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    certame = certame_p1(*base)
+    MembroComissao.objects.filter(processo=certame["processo"]).update(
+        ativo=False, inativado_em=timezone.now()
+    )
+    identificar(client, "carlos", ["gestor"])
+    atividades, _ = abrir(client)
+    assert _alocar(atividades) == []
+    impedidas = [
+        linha.providencia
+        for grupo in atividades.impedidas
+        for linha in grupo.linhas
+        if linha.providencia.natureza == a.ALOCAR
+    ]
+    assert [p.onde for p in impedidas] == ["Análise documental"]
+    assert "presidência" in impedidas[0].razao
+
+
 # --- US4: as esperas -----------------------------------------------------------------------------
 
 
