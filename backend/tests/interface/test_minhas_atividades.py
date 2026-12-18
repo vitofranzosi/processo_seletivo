@@ -355,7 +355,7 @@ def test_para_fazer_so_diz_a_situacao_quando_nao_e_pendente_e_sem_destaque(clien
     assert atividades.para_fazer and all(g.situacao == a.PENDENTE for g in atividades.para_fazer)
     # A situação é coluna fixa da linha, em palavra (196, UX-1506): "Agora" para o pendente.
     assert '<span aria-hidden="true">●</span> Agora' in secao
-    assert '<ul class="atividades">' in secao
+    assert '<ul class="atividades uma-base">' in secao
     assert "providencias suas" not in secao
 
 

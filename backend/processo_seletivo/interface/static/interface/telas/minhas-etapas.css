@@ -18,6 +18,16 @@
 /* "Minhas atividades" como central de trabalho (196, UX-1500 a UX-1507; wireframe aprovado em
    `specs/196-…/wireframes.html`). Os tokens são os de `shared/tokens.css`, os da direção do piloto do
    design system incluídos; nenhum token novo. */
+/* A seção das Etapas de avaliação, depois dos grupos. */
+.secao-de-atividades {
+  margin: 0 0 1.25rem;
+}
+
+/* "Aguardando prazo", recolhido por `details` nativo (UX-1500). */
+.aguardando-prazo summary {
+  list-style-position: inside;
+}
+
 .contagem-da-secao {
   font-weight: 400;
   color: var(--texto-fraco);
