@@ -63,7 +63,7 @@ da Constituição: pelo canal do ator, sem shell para praticar ato). A suíte au
 | # | Quem | Onde | Esperado |
 |---|---|---|---|
 | D1 | `treino.presidencia`, Edital com a extração sem data | Minhas atividades | "Congelar a relação" em **Impedidas**, "resolve quem elabora Retificações" — **CEN-1** |
-| D2 | Elaborador, mesmo Edital | Minhas atividades | "Retificar o Edital", com o motivo e o link que abre a Retificação (SC-3611) |
+| D2 | Elaborador, mesmo Edital | Centro de Controle do Edital | a saída por Retificação está no Centro; Minhas atividades dele não a traz (decisão de 18/12) |
 
 ## Sempre
 

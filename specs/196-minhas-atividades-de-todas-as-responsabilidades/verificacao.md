@@ -18,8 +18,8 @@ O que se conferiu fora da suíte, e o que não se conferiu.
 
 - Na cópia do banco da auditoria (`ps_196_visual`), com um Elaborador da unidade: 21 Editais publicados,
   **2181 consultas** para derivar todos (≈104 por Edital), nenhum com saída por Retificação naquele
-  momento. A classificação e as alternativas estão no R-012 do [research](research.md). **Volta ao
-  usuário.**
+  momento. A classificação e as alternativas estão no R-012 do [research](research.md). **Decidido
+  pelo usuário em 18/12: manter no Centro** — o Elaborador não recebe a saída em Minhas atividades.
 
 ## Não conferido
 

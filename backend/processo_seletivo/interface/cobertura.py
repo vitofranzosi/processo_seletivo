@@ -84,7 +84,7 @@ PENDENTES = {
     "20": "a publicação das inscrições não é declarada pelo Edital: cobrá-la seria inventar regra",
     "21": "idem",
     "22": "idem",
-    "60": "acervo sem quadro: depende do incremento D (retificar como saída)",
+    "60": "acervo sem quadro: é da Supervisão, e a saída por Retificação fica no Centro (18/12)",
     "68": "todos os Julgadores impedidos: a leitura é da Supervisão, por recurso",
     "87": "comunicado em rascunho: a página não pode ler o app de comunicados (FR-9402 da `192`)",
 }

@@ -242,6 +242,15 @@ respondidos na sessão seguinte, pela aprovação do wireframe.
   17/12, em seis larguras de 1440 a 375 px, sem rolagem lateral nem texto transbordando, depois de
   duas correções (D-015, UX-1503, UX-1507; tabela na seção D do wireframe).
 
+### Session 2026-12-18 (a Retificação como saída, decidida pelo usuário)
+
+- Q: Medida a Retificação como saída (FR-9848: nenhuma das oito linhas é só de conteúdo, e derivar
+  os 21 Editais publicados da cópia da auditoria custou 2181 consultas ao Elaborador), qual caminho?
+  → A: **Manter no Centro.** A saída continua no Centro de Controle do Edital e em "Impedidas" de
+  quem conduz, com "resolve quem elabora Retificações"; o Elaborador **não** recebe "Retificar o
+  Edital" em Minhas atividades. A parte do Elaborador na FR-9816 e na SC-3611 fica fora desta
+  entrega (R-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Quem publica vê o que espera publicação, em todos os Editais (Priority: P1)
@@ -280,22 +289,22 @@ com a identidade de quem não tem o papel na unidade, a linha não aparece.
 
 A presidência lê em **Impedidas**: "Congelar a relação — a data da extração não está no Edital ·
 resolve quem elabora Retificações". A linha não diz "ninguém precisa agir": diz quem resolve e leva
-à saída. O Elaborador da unidade, por sua vez, lê em **Requerem sua ação**: "Retificar o Edital
-SIM06/2026 — falta a data da extração para congelar a relação", com o link que abre a Retificação.
+à saída. O Elaborador da unidade encontra a mesma saída no Centro de Controle do Edital (decisão de
+18/12: a Retificação como saída não entra em Minhas atividades dele).
 
 **Why this priority**: hoje o impedimento fica com quem não pode resolvê-lo, e quem pode não sabe
 dele. O certame para sem que ninguém seja chamado.
 
 **Independent Test**: num Edital com a extração sem data, a presidência vê a linha em "Impedidas"
-com quem resolve, e o Elaborador da unidade a vê em "Requerem sua ação" com o link da Retificação.
+com quem resolve.
 
 **Acceptance Scenarios**:
 
 1. **Given** uma célula *Impedido* cuja saída é uma Retificação (linhas 29, 41, 42, 45, 47, 58, 60,
    77), **When** quem conduz abre a página, **Then** a linha está em "Impedidas", diz o motivo e
    "resolve quem elabora Retificações", e nunca está em "Aguardando prazo".
-2. **Given** a mesma célula, **When** um Elaborador da unidade abre a página, **Then** "Requerem sua
-   ação" tem "Retificar o Edital", com o motivo e o link que abre a Retificação daquele Edital.
+2. *(Fora desta entrega, pela decisão de 18/12: o Elaborador recebendo "Retificar o Edital" em
+   Minhas atividades. A saída fica no Centro de Controle do Edital.)*
 3. **Given** "Publicar o resultado" impedido por algo que quem conduz resolve (linha 63), **When**
    quem conduz abre a página, **Then** vê o ato de saída em "Requerem sua ação"; **and when** a
    Publicadora abre a sua, **Then** vê "Publicar o resultado" em "Impedidas", com quem resolve.
@@ -545,9 +554,10 @@ requisito só a fixa.
   da cadeia das inscrições a admite. A homologação, antes do fim do recurso do preliminar, MUST estar
   em "Aguardando prazo", para quem conduz e para o Publicador, com a data e a origem (FR-9832).
 - **FR-9816**: Toda célula *Impedido* cuja saída é **uma Retificação** (linhas 29, 41, 42, 45, 47,
-  58, 60, 77) MUST ser ação de todo Elaborador da unidade — "Retificar o Edital", com o motivo do
-  impedimento e o link que abre a Retificação daquele Edital — e MUST ser linha de "Impedidas" para
-  quem conduz (D-008).
+  58, 60, 77) MUST ser linha de "Impedidas" para quem conduz, com "resolve quem elabora
+  Retificações" (D-008). **Fora desta entrega, por decisão do usuário de 18/12** (FR-9848, R-012): a
+  ação "Retificar o Edital" para todo Elaborador da unidade em Minhas atividades. A saída continua
+  no Centro de Controle do Edital.
 - **FR-9817**: Toda célula *Impedido* cuja saída é **um ato de quem conduz** (linha 63, e o
   equivalente das outras publicações) MUST ser ação de quem conduz, e "Impedidas" para quem tem a base
   do ato impedido (o Publicador).
@@ -826,9 +836,9 @@ que faltam — dependência da **CEN-1** — estão por linha na [rastreabilidad
 - **SC-3610**: **Matriz conferida**: com uma natureza de providência acrescentada à derivação sem linha
   na matriz, a suíte reprova; com a linha, passa.
 - **SC-3611**: **O impedimento chega a quem resolve**: em todo cenário com célula *Impedido* cuja saída
-  é uma Retificação, um Elaborador da unidade tem "Retificar o Edital" em "Requerem sua ação", e quem
-  conduz tem a linha em "Impedidas" com "resolve quem elabora Retificações"; nenhuma linha de
-  "Impedidas" está sem quem resolve.
+  é uma Retificação, quem conduz tem a linha em "Impedidas" com "resolve quem elabora Retificações";
+  nenhuma linha de "Impedidas" está sem quem resolve. (A parte do Elaborador ficou fora pela decisão
+  de 18/12; ver a FR-9816.)
 - **SC-3612**: **Ordem e contagem**: em todo cenário com uma linha vencida, uma com prazo e uma sem, a
   ordem é vencida, prazo mais próximo, sem prazo; o número de "Requerem sua ação", no título e no
   resumo, não conta as decisões "Se for preciso".

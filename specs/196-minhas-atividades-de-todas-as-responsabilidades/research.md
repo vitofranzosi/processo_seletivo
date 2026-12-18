@@ -243,7 +243,7 @@ cenários e o `seed_demo`), com um Elaborador da unidade: **21 Editais publicado
 para derivar todos (≈104 por Edital)**, e **nenhum** com saída por Retificação naquele momento. É o
 custo que a D-009 existe para evitar.
 
-**Pela FR-9848, volta ao usuário.** As alternativas, para a decisão dele:
+**Decidido pelo usuário em 18/12: (b), manter no Centro.** As alternativas apresentadas:
 - **(a)** aceitar o custo para quem tem `edital:retificar`, com teto por Edital publicado — a página do
   Elaborador passaria de dezenas a milhares de consultas numa unidade com 20 a 30 Editais;
 - **(b)** manter a saída onde ela é barata: no Centro de Controle do Edital, para o Elaborador, e em
