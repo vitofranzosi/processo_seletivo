@@ -631,3 +631,112 @@ A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de q
 - **A tela da peça não foi aberta a quem só conduz:** isso daria a fundamentação do candidato a quem não tem papel que a conceda.
 - **O teste:** `test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador` passou a seguir o link de quem julga (200) e a exigir a linha impedida de quem não julga. Ele reprova o código anterior e passa com o novo.
 - **Na Visão:** o aviso `#minhas-atividades-instruir` passa a descrever a correção. A linha do link para a recusa sai de *Atrapalha quem opera* e entra nos problemas resolvidos, e a evolução que falta entra em *Atrapalha quem opera*.
+
+## A tela própria de instrução do recurso (18/12/2026, spec 197)
+
+A implementação da spec 197 (#646) resolve o achado do #643: a instrução ganha tela própria, aberta a quem tem a responsabilidade, sem o papel de julgar.
+
+- **As telas:**
+  - *Instruir o recurso …*, a tela de um recurso;
+  - *Recursos a instruir*, a lista dos recursos em curso de um Edital.
+
+  As duas abrem pela base da gestão da comissão (gerir a comissão ou presidir o Processo). A permissão de julgar não é exigida e não basta.
+- **O que a tela mostra:**
+  - o protocolo do recurso, o objeto, a situação, o que já foi anexado e se há parecer a anexar;
+  - a fundamentação e os documentos, só a quem pode anexar documento (a base e a permissão de consultar inscrições).
+
+  Ela nunca mostra quem recorreu, o protocolo da inscrição, o texto do parecer, a admissibilidade nem a decisão além da situação. As duas decisões de acesso são do usuário, de 18/12 (Q-INS-1 e Q-INS-2 da spec).
+- **A trilha:** cada abertura de recurso em curso registra *"Leitura do recurso para instruir"*, com a base e o escopo, sem conteúdo.
+- **A peça de quem julga:** perdeu o formulário e ganhou o link *Instruir este recurso*.
+- **Minhas atividades e o Centro:** *"Instruir N recursos admitidos"* volta a ser ação para quem conduz, com ou sem o papel de julgar, e leva à tela nova. A linha impedida do #643 e a razão dela saem.
+- **Na Visão:**
+  - `#recursos`: o aviso *"Na tela, instruir pede também o papel de julgador"* dá lugar à tela de instrução;
+  - `#minhas-atividades-instruir` e o catálogo das providências: descrevem a 197;
+  - *Atrapalha quem opera*: a linha sai e entra nos problemas resolvidos;
+  - *Revisões* e *Onde esta documentação não alcança*: uma linha cada.
+- **Sem migration:** a Maturidade não muda.
+
+**Como foi conferido:** pelos testes de `tests/interface/test_tela_de_instrucao.py` e pelos afetados de recursos, interface, treinamento e performance, contra PostgreSQL.
+
+### A pendência de instruir, pelo que o GPS sabe que falta (18/12/2026, 197)
+
+No C08, o navegador mostrou um recurso contra a publicação: não tem parecer, e a presidência sem a permissão de consultar inscrições não anexa documento. Mesmo assim, a linha lhe pedia ação. O usuário decidiu que não ter anexo não é, por si só, pendência.
+
+- **A linha** passa a existir só para o recurso com o parecer atacado a anexar (FR-9964). O recurso contra a publicação e o recurso com o parecer já anexado não geram linha para ninguém.
+- **A página do Edital** ganhou *Recursos a instruir*, a porta para anexar por iniciativa (FR-9965).
+- **A saída B do usuário** (impedimento à presidência quando só o Gestor pode anexar um documento necessário) não dispara: o GPS não tem sinal de "documento necessário", porque a fundamentação é texto livre.
+- **Na Visão:** o catálogo das providências e os avisos `#minhas-atividades-instruir` e da instrução em `#recursos`.
+
+# Atualização de 18/12/2026 da Visão do Sistema: as linhas 9 e 87 de Minhas atividades (196)
+
+A 196 deixara três linhas da matriz de cobertura pendentes à decisão do usuário. Em 18/12 ele autorizou duas: alocar membros à Etapa (linha 9) e o comunicado em rascunho (linha 87). A terceira, a publicação das inscrições (linhas 20 a 22), continua pendente. Esta atualização foi escrita na branch `claude/196-linhas-9-e-87`, sobre a `main` em `13b96316`, junto com o código.
+
+## O que mudou na documentação
+
+- **No Centro de Controle**, a tabela dos verbos ganhou a linha *Etapa (196)*: *“Alocar membros à Etapa”*, quando há inscrição sem avaliador e ninguém da comissão está alocado à Etapa. A linha substitui *“Distribuir”* e leva às alocações do Processo.
+- **Em Minhas atividades**, a tabela das bases:
+  - na **Presidência**, entram a alocação e o comunicado em rascunho dos Processos que a pessoa preside;
+  - em **Elaborador · Homologador**, entra *“Continuar o comunicado em rascunho”* para quem elabora comunicado, com o título e quem o alterou por último, onde a chave dos comunicados está ligada.
+- **A nota de pendências** passou a listar só as linhas que continuam à espera. Uma lista nova registra o que saiu delas em 18/12 e por quê:
+  - o custo da alocação, que não ganhou consulta nova;
+  - a revisão da FR-9402 da 192, que passou a admitir Minhas atividades entre as leituras de apresentação.
+- **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
+
+## Como foi conferido
+
+- **Rótulos:** vêm do código da mesma branch (`interface/andamento.py`, `interface/atividades.py`).
+- **Testes da página:**
+  - `tests/interface/test_minhas_atividades.py` (a alocação);
+  - `tests/interface/test_minhas_atividades_comunicado.py` (o comunicado, com a chave ligada e desligada, o escopo e cada base).
+- **Custo:** medido em `tests/performance/test_minhas_atividades_em_escala.py`. A pontuação continua em 33 consultas por Edital presidido, o teto; uma leitura à parte das alocações dava 34.
+
+## Limites registrados
+
+- **As telas não foram percorridas no navegador**, nem o C03, em que a rastreabilidade da 196 situa a linha 9 (depois de constituir a comissão).
+- **Nenhum cenário de treinamento traz comunicado em rascunho** na carga: a linha 87 continua na coluna *Falta (CEN-1)* da rastreabilidade.
+
+# Atualização de 18/12/2026 da Visão do Sistema: a publicação das inscrições devida (196, linhas 20 a 22)
+
+O usuário decidiu cobrar em Minhas atividades a publicação das inscrições, a última linha pendente da matriz da 196 que dependia dele. A atualização foi escrita na branch `claude/196-publicacao-das-inscricoes`, empilhada sobre a `claude/196-linhas-9-e-87`, junto com o código.
+
+## O que mudou na documentação
+
+- **Em *Publicar as inscrições* (148):**
+  - as três naturezas deixam de ser chamadas de "opcionais": são "que nenhum passo do certame exige";
+  - um parágrafo e uma tabela novos, `#publicacao-das-inscricoes-devida`, dizem quando cada publicação aparece como devida, inclusive a exceção do Edital cuja análise vem depois da classificação, em que só a relação de recebidas é cobrada.
+- **Em Minhas atividades:**
+  - a base do Publicador ganha a publicação das inscrições;
+  - as pendentes perdem as linhas 20 a 22;
+  - a lista do que saiu delas em 18/12 ganha um item.
+- **No Centro de Controle:**
+  - a tabela dos verbos ganha a linha *Inscrições (196)*;
+  - fica dito que, para quem não tem ação própria, o Centro abre na fase Inscrições enquanto a publicação estiver devida.
+- **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
+
+## Como foi conferido
+
+- **Rótulos:** vêm do código da mesma branch (`interface/andamento.py`).
+- **Testes:**
+  - `tests/unit/interface/test_andamento_situacoes.py`, para a regra;
+  - `tests/interface/test_minhas_atividades_inscricoes.py`, para a página.
+- **Custo:** em `tests/performance/test_minhas_atividades_em_escala.py`, 24, 33 e 128 consultas por Edital presidido, os mesmos de antes.
+
+## Limites registrados
+
+- **As telas não foram percorridas no navegador.**
+- **O Centro muda a fase em que abre** para quem não tem ação própria, enquanto a publicação estiver devida. Os testes dos cenários C06 e C08 e o do encerramento foram ajustados a isso.
+
+# Atualização de 18/12/2026 da Visão do Sistema: as Novidades dos PRs #645, #647, #648, #649 e #650
+
+Os cinco entraram na `main` em 18/12. A curadoria deu destino a cada um:
+
+- **#647 e #648** (Minhas atividades: Etapa sem avaliador, comunicado em rascunho e a publicação das inscrições devida) juntam-se à nota *Tudo o que depende de você, numa página só*, que já citava a 196.
+- **#649** (a tela própria de instrução do recurso, spec 197) ganha a nota *Instrua o recurso numa tela própria, sem precisar julgá-lo*: melhoria, relevante, com exemplo.
+- **#645** (os cenários C21, C22 e C23) ganha uma nota incremental, presa a `CENARIOS_DE_TREINAMENTO`, como a dos cenários da 134.
+- **#650** (a espera do teste da jornada do Requerimento) vai para o `[[sem_nota]]` dos testes: nada muda para quem usa.
+
+O roteiro voltou a dizer *"Nada pendente"*. Na Visão:
+- a contagem das Novidades foi atualizada;
+- a seção dos cenários de treinamento passa a dizer *vinte e três* e ganha as linhas do C21, do C22 e do C23.
+
+**Conferido:** `tests/novidades` e as citações passaram, e a página não tem `id` repetido nem âncora sem destino. Nenhuma tela foi percorrida.

@@ -44,7 +44,10 @@ def test_depois_do_corte_o_proximo_e_a_etapa_governada_e_nao_outro_corte(
 
     assert PROXIMO in corpo
     proximo = corpo.split(PROXIMO, 1)[1].split("</p>", 1)[0]
-    assert "Distribuir" in proximo and "/distribuicao/" in proximo, proximo
+    # Ninguém da comissão está alocado à Etapa governada neste cenário: desde a `196` (FR-9821,
+    # linha 9), o ato dela é alocar, e não distribuir, que não teria a quem atribuir. O que o caso
+    # prende continua: o próximo é a Etapa, e não outro corte.
+    assert "Alocar membros à Etapa" in proximo and "/alocacoes" in proximo, proximo
 
 
 def test_abrir_a_tela_nao_mostra_o_proximo(

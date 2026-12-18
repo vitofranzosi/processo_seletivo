@@ -13,6 +13,7 @@ from processo_seletivo.interface import (
     habilitacao_do_assistente,
     importacao,
     inscricoes_publicadas,
+    instrucao_do_recurso,
     kit_de_divulgacao,
     modelos_de_edital,
     novidades_do_gps,
@@ -1115,7 +1116,25 @@ urlpatterns = [
     # O documento tem rota própria em vez de link para `inscricao-recebida` porque a autorização é
     # outra: ali a porta é `inscricao:consultar`, que quem julga não tem e que esta feature **não**
     # amplia; aqui é o ato de instrução daquela peça (`FR-530`, `FR-531`).
-    path("recursos/<uuid:recurso_id>/instruir", views.instruir_recurso, name="recurso-instruir"),
+    #
+    # **A instrução tem tela própria desde a `197`**, aberta pela base da gestão da comissão, e não
+    # pela permissão de julgar: a lista dos recursos a instruir, a tela de um recurso e o envio, que
+    # manteve o endereço e o nome e mudou de porta (R-001, R-003).
+    path(
+        "editais/<uuid:edital_id>/recursos/instrucao",
+        instrucao_do_recurso.recursos_a_instruir,
+        name="recursos-a-instruir",
+    ),
+    path(
+        "recursos/<uuid:recurso_id>/instrucao",
+        instrucao_do_recurso.instrucao_do_recurso,
+        name="recurso-instrucao",
+    ),
+    path(
+        "recursos/<uuid:recurso_id>/instruir",
+        instrucao_do_recurso.instruir_recurso,
+        name="recurso-instruir",
+    ),
     path(
         "recursos/<uuid:recurso_id>/instrucao/<uuid:documento_id>",
         views.documento_instruido,

@@ -72,6 +72,30 @@ perguntas de outra spec):
   anexa só o parecer, pela regra da `036`, e ninguém ganha acesso novo (`Q-INS-2`, alternativa A;
   FR-9956).
 
+### Session 2026-12-18 (a pendência de instruir, depois da implementação)
+
+A implementação mostrou, no cenário de treinamento C08, um recurso admitido contra a **publicação**:
+ele não tem parecer a anexar, e a presidência sem a permissão de consultar inscrições não anexa
+documento. Mesmo assim, a linha de Minhas atividades lhe pedia ação. O usuário decidiu:
+
+> Use a saída B quando houver documento necessário à instrução que somente o Gestor possa anexar.
+> [...] Se o recurso já estiver suficientemente instruído, não crie pendência apenas pela ausência
+> de anexo.
+
+E: "não ter anexo não significa, por si só, que exista uma pendência".
+
+- **O que o GPS sabe que falta** é o parecer atacado ainda não anexado: ele existe, tem texto e está
+  ligado ao resultado que o recurso contesta. O documento citado não: a fundamentação é texto livre,
+  e o GPS não sabe se ela pede um documento, nem qual.
+- **Por isso a saída B nunca dispara com o que o sistema sabe hoje.** Não há sinal verdadeiro de
+  "documento necessário que só o Gestor pode anexar", e esta spec não inventa um. A pendência passa
+  a ser só o parecer a anexar (FR-9964). O recurso contra a publicação e o recurso com o parecer já
+  anexado não geram linha para ninguém, nem impedida.
+- **Anexar documento por iniciativa** continua na tela de instrução, para quem pode. A porta dela é
+  a ação *Recursos a instruir* do Edital, que não depende da pendência (FR-9965).
+- **A Q-INS-2 fica como está:** a presidência sem a permissão de consultar inscrições não anexa
+  documento.
+
 ### Perguntas ao usuário (abertas e respondidas em 18/12/2026)
 
 As duas tocam acesso a dado pessoal, e por isso foram ao usuário em vez de serem decididas aqui. As
@@ -287,12 +311,21 @@ parecer ou o nome de arquivo.
 
 #### Minhas atividades e o Centro
 
-- **FR-9961**: A linha "Instruir N recursos admitidos" MUST levar à tela de instrução do recurso,
+- **FR-9961**: A linha "Instruir N recursos admitidos" (quando existe, FR-9964) MUST levar à tela de instrução do recurso,
   quando N é 1, e à lista dos recursos a instruir do Edital, quando N é maior. Essa é a forma da
   FR-9840 da `196` para esta natureza.
 - **FR-9962**: Para quem conduz, a linha MUST ser **pendente**, e não impedida, tenha a pessoa o papel
   de julgar ou não. A razão da linha impedida trazida pelo #643 MUST sair. Para quem não conduz, nada
   muda.
+- **FR-9964**: A linha MUST existir só para o recurso admitido, sem decisão, **com o parecer atacado
+  a anexar**: o recurso contesta um Resultado individual, o parecer que fundamenta esse Resultado
+  tem texto (a mesma pergunta que o ato faz) e nenhum ato de instrução anexou o parecer. O recurso
+  contra a publicação, e o que já tem o parecer anexado, MUST NOT gerar linha para ninguém, nem
+  impedida: não ter anexo não é, por si só, pendência (sessão de 18/12, depois da implementação). Um
+  documento anexado sem o parecer MUST NOT resolver a linha.
+- **FR-9965**: A página do Edital MUST oferecer a ação *Recursos a instruir* a quem tem a base da
+  gestão da comissão, desde a publicação, sem depender de haver linha em Minhas atividades. É a
+  porta para anexar por iniciativa.
 - **FR-9963**: A **lista dos recursos a instruir** de um Edital MUST mostrar os recursos em curso,
   cada um com o protocolo do recurso, o objeto atacado, a situação e quantos atos de instrução já
   houve. Ela MUST NOT mostrar a fundamentação, o nome de quem recorreu nem o protocolo da inscrição.
@@ -331,8 +364,11 @@ gestão da comissão** (`011`, `033`), sem mudar nenhum deles.
   e zero registros contêm o texto da fundamentação, do parecer, da razão ou nome de arquivo.
 - **SC-3754**: Zero exibições da fundamentação a quem não pode anexar documento, ou em recurso com
   desfecho.
-- **SC-3755**: No cenário de treinamento do recurso (C08), a linha "Instruir" aparece pendente para a
-  presidência sem o papel de julgar, e o link dela abre a tela de instrução, sem recusa.
+- **SC-3755**: No cenário de treinamento do recurso (C08), cujo recurso contesta a publicação,
+  nenhuma linha "Instruir" aparece para ninguém, nem impedida. Onde o recurso contesta um Resultado
+  com parecer, a linha aparece pendente para a presidência sem o papel de julgar, e o link dela abre
+  a tela de instrução, sem recusa. *Revisto em 18/12, depois da implementação: a primeira redação
+  esperava a linha no C08 (FR-9964).*
 
 ---
 

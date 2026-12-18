@@ -124,6 +124,11 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
     expect(pagina.get_by_role("heading", name="Sua inscrição", exact=True)).to_be_visible()
     tela.capturar(pagina, "inscricao")
 
+    # O título visível não diz que a página está pronta: quem guarda a escolha na hora é o
+    # `modalidade.js`, carregado com `defer`, e escolher antes de ele rodar não dispara nada — a
+    # opção fica marcada e a página não recarrega. No CI de 18/12 isso derrubou três PRs que não
+    # tocavam o portal. Os scripts com `defer` rodam antes do DOMContentLoaded: é esse o sinal.
+    pagina.wait_for_load_state("domcontentloaded")
     modalidade = pagina.locator("select#modalidade")
     if modalidade.count() and modalidade.input_value() == "":
         modalidade.select_option(index=1)

@@ -486,6 +486,12 @@ def _etapa_escolhida(natureza, etapas, etapa_id, da_cadeia):
     return None, "inscricoes_etapa_a_escolher"
 
 
+def disputa_em_aberto(edital, etapa_id, atos, at):
+    """Os impedimentos da homologação com análise, para quem lê de fora da tela (196, FR-9815): a
+    cobrança em Minhas atividades espera o mesmo que esta tela recusa, e não uma regra própria."""
+    return _disputa_em_aberto(edital, etapa_id, atos, at)
+
+
 def _disputa_em_aberto(edital, etapa_id, atos, at):
     """Os três fatos que só a homologação enfrenta — os da definitiva de um marco (D-004)."""
     from processo_seletivo.recursos.application import selectors as recursos

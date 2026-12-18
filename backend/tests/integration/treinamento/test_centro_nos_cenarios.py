@@ -97,8 +97,11 @@ def conferir_papel(resposta, papel):
     ve = papel in VEEM_A_MATRIZ
     assert centro.ve_a_matriz == ve, papel
     assert ('aria-labelledby="listas-titulo"' in texto) == ve, papel
-    assert ('class="cc-tabela-da-fase"' in texto) == ve, papel
-    assert ('class="cc-roteiro"' in texto) == ve, papel
+    # A tabela é das fases por lista. Quem não tem ação própria abre na primeira fase com algo em
+    # aberto, e desde 18/12 (196, FR-9815) ela pode ser a das inscrições, que não tem tabela.
+    por_lista = resposta.context["fase"].chave in c.POR_LISTA
+    assert ('class="cc-tabela-da-fase"' in texto) == (ve and por_lista), papel
+    assert ('class="cc-roteiro"' in texto) == (ve and por_lista), papel
     assert ('class="cc-tabela-das-listas"' in texto) == ve, papel
     if centro.total and not centro.suas:
         assert "Nenhuma ação é sua agora." in texto, papel
@@ -173,11 +176,11 @@ def test_c08(client, cenario):
 def c08_destaca_classificar_a_lista(client, edital):
     """SC-1471: a única ação da presidência. A menção à lista sem inscritos é da `135`.
 
-    O recurso admitido do C08 dá à presidência uma segunda providência desde a `196` (FR-9819):
-    instruí-lo. A presidência do cenário não tem o papel de julgar, e a tela do recurso o exige; por
-    isso a instrução é **impedida** para ela, dizendo onde a instrução está, e não ação com link
-    para a recusa (FR-9840, FR-9818; o achado de 18/12). A linha não recomenda conceder o papel de
-    Julgador à presidência (decisão do usuário, 18/12). A ação disponível continua uma só."""
+    O recurso admitido do C08 contesta a **publicação**, e não um Resultado individual: não há
+    parecer atacado a anexar, e o GPS não sabe se a fundamentação pede algum documento. Por isso não
+    há linha de instruir para ninguém, nem impedida (197, FR-9964; decisão do usuário de 18/12: "não
+    ter anexo não significa, por si só, que exista uma pendência"). Até a `197` a linha aparecia —
+    pedindo ação desde a `196`, e impedida desde o #643."""
     resposta = abrir(client, edital, "presidência")
     centro = resposta.context["centro"]
 
@@ -185,11 +188,9 @@ def c08_destaca_classificar_a_lista(client, edital):
     assert centro.destaque.item.titulo == "Classificar a lista"
     assert centro.destaque.porque == c.PORQUE_UNICA
     assert "É a única ação sua disponível agora." in html(resposta)
-    instruir = [i for i in centro.impedidas if i.titulo == "Instruir 1 recurso admitido"]
-    assert instruir and not instruir[0].p.url
-    assert instruir[0].p.razao == a.RAZAO_DA_INSTRUCAO_SEM_JULGAR
-    assert not instruir[0].p.texto_de_quem_resolve
-    assert "Hoje a instrução fica na tela de julgamento do recurso" in html(resposta)
+    for grupo in (centro.suas, centro.impedidas):
+        assert not any(i.titulo.startswith("Instruir") for i in grupo)
+    assert "Instruir 1 recurso admitido" not in html(resposta)
     # O corte espera o prazo de recurso: a marca de espera diz até quando.
     assert centro.aguardando
 

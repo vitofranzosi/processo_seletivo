@@ -11,7 +11,7 @@ pré-filtro (`tests/interface/test_minhas_atividades_coerencia.py`), que deriva 
 unidade e confere que as células SUA estão na página. Nenhuma regra de "sua" mora aqui.
 """
 
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Subquery
 
 
 def _editais_com_andamento(escopo):
@@ -34,14 +34,26 @@ def resultados_a_publicar(escopo):
     Duas fontes, e cada uma superconjunto: um ato de ordenação sem publicação definitiva — o
     preliminar, o definitivo e o vigente depois de uma sucessora partem dele —; e uma Etapa com
     publicação própria, pelo vínculo do Evento, sem a publicação definitiva dela.
+
+    **E, desde 18/12, a publicação das inscrições** (linhas 20 a 22, FR-9815): Edital com inscrição
+    enviada e sem homologação vigente. Na mesma consulta, e não numa à parte: a base do Publicador
+    continua com o termo constante de antes. O período encerrado não se pergunta aqui — está no
+    conteúdo publicado —, e o Edital com inscrições abertas paga a derivação à toa (R-004).
+
+    **O Edital que já publicou a relação e cuja análise vem só depois da classificação sai** (code
+    review do #648): ali nada mais é devido (opção A), e sem esta saída ele ficaria candidato para
+    sempre, pagando a derivação inteira a cada abertura da página. A pergunta é do conteúdo; as
+    versões vigentes se leem em lote, e só quando há candidato nesse estado.
     """
     from processo_seletivo.classificacao.models import AtoDeOrdenacao
     from processo_seletivo.divulgacao.models import (
         Natureza,
         PublicacaoDaEtapa,
+        PublicacaoDasInscricoes,
         PublicacaoResultado,
     )
     from processo_seletivo.editais.models.cronograma import EventoCronograma
+    from processo_seletivo.inscricoes.models import Inscricao
 
     ordem_sem_definitivo = AtoDeOrdenacao.objects.filter(edital=OuterRef("pk")).exclude(
         Exists(PublicacaoResultado.objects.filter(ato=OuterRef("pk"), natureza=Natureza.DEFINITIVA))
@@ -57,11 +69,48 @@ def resultados_a_publicar(escopo):
             )
         )
     )
-    return list(
-        _editais_com_andamento(escopo).filter(
-            Exists(ordem_sem_definitivo) | Exists(etapa_sem_definitivo)
+    inscricoes_sem_homologacao = Exists(
+        Inscricao.objects.filter(edital=OuterRef("pk"), status=Inscricao.Status.SUBMETIDA)
+    ) & ~Exists(
+        PublicacaoDasInscricoes.objects.filter(
+            edital=OuterRef("pk"), sucessoras__isnull=True, natureza="HOMOLOGACAO"
         )
     )
+    candidatos = list(
+        _editais_com_andamento(escopo)
+        .filter(
+            Exists(ordem_sem_definitivo) | Exists(etapa_sem_definitivo) | inscricoes_sem_homologacao
+        )
+        .annotate(
+            _resultado=Exists(ordem_sem_definitivo),
+            _etapa=Exists(etapa_sem_definitivo),
+            _inscricoes=Subquery(
+                PublicacaoDasInscricoes.objects.filter(
+                    edital=OuterRef("pk"), sucessoras__isnull=True
+                ).values("natureza")[:1]
+            ),
+        )
+    )
+    return _sem_a_relacao_ja_cumprida(candidatos)
+
+
+def _sem_a_relacao_ja_cumprida(candidatos):
+    """Tira o candidato só pelas inscrições que já publicou a relação e tem a análise só depois da
+    classificação: nada mais lhe é devido (196, FR-9815, opção A de 18/12)."""
+    from processo_seletivo.interface.andamento import ANALISE_DEPOIS, analise_das_inscricoes
+    from processo_seletivo.publicacoes.application.selectors import versoes_vigentes
+
+    so_a_relacao = [
+        e.id for e in candidatos if not (e._resultado or e._etapa) and e._inscricoes == "RECEBIDAS"
+    ]
+    if not so_a_relacao:
+        return candidatos
+    cumpridos = {
+        edital_id
+        for edital_id, versao in versoes_vigentes(edital_ids=so_a_relacao).items()
+        if analise_das_inscricoes(versao.content)[0] == ANALISE_DEPOIS
+    }
+    return [e for e in candidatos if e.id not in cumpridos]
 
 
 def editais_com_definicao(escopo):

@@ -36,6 +36,8 @@ DA_DERIVACAO = {
     "conferir": Cobertura(("74",), ENTRA),
     "validade": Cobertura(("79", "80"), ENTRA),
     "formalizacao": Cobertura(("82", "83", "84"), ENTRA),
+    # Antes de distribuir, quando ninguém está alocado à Etapa com inscrição sem avaliador (18/12).
+    "alocar": Cobertura(("9",), ENTRA),
     "distribuir": Cobertura(("14", "25"), ENTRA),
     "avaliar": Cobertura(
         ("23",), "entra pela carga da Mesa, e não pela derivação (D-003 da `160`)"
@@ -46,6 +48,8 @@ DA_DERIVACAO = {
     "avisar": Cobertura(("30", "31", "32"), ENTRA),
     "agenda": Cobertura(("34", "35", "37"), ENTRA),
     "publicar_etapa": Cobertura(("38", "39"), ENTRA),
+    # A publicação das inscrições devida, decidida pelo usuário em 18/12 (D-007 da `148`, revista).
+    "publicar_inscricoes": Cobertura(("20", "21", "22"), ENTRA),
     "recurso": Cobertura(
         ("67",), "entra pela leitura da `104`, com o número que o Centro mostra (R-020)"
     ),
@@ -60,6 +64,11 @@ DA_PAGINA = {
     "recursos": Cobertura(("67",), "entra pela leitura da `104` (R-006)"),
     "processo_comissao": Cobertura(("8",), ENTRA),
     "processo_encerrar": Cobertura(("86",), ENTRA),
+    "comunicado": Cobertura(
+        ("87",),
+        "entra pela leitura dos rascunhos da unidade, onde a chave dos comunicados está ligada "
+        "(FR-9402 da `192`, revista em 18/12)",
+    ),
 }
 
 #: As linhas da matriz que ficam fora da página, de propósito, e por quê (FR-9835).
@@ -80,11 +89,6 @@ FORA = {
 
 #: As linhas que a `196` ainda não cobre, e por quê — para a decisão do usuário.
 PENDENTES = {
-    "9": "alocar membros à Etapa pede uma leitura de alocações por Etapa na derivação (custo)",
-    "20": "a publicação das inscrições não é declarada pelo Edital: cobrá-la seria inventar regra",
-    "21": "idem",
-    "22": "idem",
     "60": "acervo sem quadro: é da Supervisão, e a saída por Retificação fica no Centro (18/12)",
     "68": "todos os Julgadores impedidos: a leitura é da Supervisão, por recurso",
-    "87": "comunicado em rascunho: a página não pode ler o app de comunicados (FR-9402 da `192`)",
 }

@@ -86,14 +86,6 @@ JULGA, RETIFICA, CONFERE, RETIFICACAO = "julga", "retifica", "confere", "retific
 #: Os dois papéis da passagem ao setor (153, FR-6108): nenhum é da comissão, e por isso a frase
 #: nomeia quem os exerce na unidade.
 ACESSOS, SETOR = "acessos", "setor"
-#: A razão da instrução impedida (196, FR-9818), sem ponto final: a linha o acrescenta. Diz onde a
-#: instrução está, e **não** recomenda conceder o papel de Julgador a quem conduz: o Julgador fica
-#: fora da cadeia de quem avaliou e divulgou, e acumular os dois só para abrir a tela desfaria a
-#: separação de funções (decisão do usuário, 18/12). A saída é a evolução registrada em
-#: `doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md`.
-RAZAO_DA_INSTRUCAO_SEM_JULGAR = (
-    "Hoje a instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos"
-)
 PAPEIS = {
     CONDUZ: "Quem conduz a seleção",
     PUBLICA: "Quem publica resultado",
@@ -119,6 +111,9 @@ CONFERIR, RECURSO = "conferir", "recurso"
 #: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
 INSTRUIR = "instruir"
 ETAPA = "etapa"
+#: Alocar membros à Etapa (196, FR-9821, linha 9 da matriz): há inscrição sem avaliador e ninguém
+#: da comissão está alocado à Etapa — a distribuição não teria a quem atribuir.
+ALOCAR = "alocar"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
 AVISAR = "avisar"
@@ -128,6 +123,10 @@ AGENDA = "agenda"
 FORMALIZACAO = "formalizacao"
 #: A publicação própria do resultado da Etapa (185, FR-8715): a preliminar e a definitiva.
 PUBLICAR_ETAPA = "publicar_etapa"
+#: A publicação das inscrições devida (196, FR-9815, linhas 20 a 22): a relação de recebidas, o
+#: preliminar da análise e a homologação. Opcional para o fluxo (FR-5401 da `148`), devida para quem
+#: publica (D-007 da `148`, revista em 18/12).
+PUBLICAR_INSCRICOES = "publicar_inscricoes"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
 
@@ -409,7 +408,8 @@ def situacoes_da_etapa(f):
     `None`), `inscricoes_em_curso` (a frase da recusa, ou ""), `governada`, `com_faixa`, o resumo
     (`participantes`, `carentes`, `sem_conclusao`, `prontas`, `consolidadas`, `reavaliacoes`), `url`
     (a distribuição, para quem a abre), `minhas` (as pendentes da própria pessoa, pela carga de
-    Minhas Etapas) e `url_da_mesa`.
+    Minhas Etapas) e `url_da_mesa`; e, desde a `196` (FR-9821), `sem_alocacao`, quando ninguém está
+    alocado à Etapa, com `url_das_alocacoes`.
 
     **Uma Etapa pode pedir três coisas ao mesmo tempo** (FR-4062): distribuir quem está sem
     avaliador, avaliar o que já foi distribuído e consolidar o que ficou pronto. São três
@@ -529,7 +529,42 @@ def situacoes_da_etapa(f):
     # por regularização; cobrar distribuí-la mandaria trabalhar no que já está decidido.
     abertas = max(participantes - consolidadas, 0)
     carentes = min(f.get("carentes") or 0, abertas)
-    if carentes:
+    if carentes and f.get("sem_alocacao") and f.get("sem_presidencia"):
+        # **Alocar exige presidente** (`comissao_sem_presidente`): sem presidência ativa, a tela das
+        # alocações recusa, e a linha levaria a uma recusa (FR-9840; code review do #647). A saída é
+        # designar a presidência, na tela da comissão.
+        providencias.append(
+            _c(
+                IMPEDIDO,
+                natureza=ALOCAR,
+                ato="Alocar membros à Etapa",
+                responsavel=CONDUZ,
+                razao="a comissão não tem presidência ativa, e alocar exige presidente",
+                url=f.get("url_da_comissao") or "",
+                quem_resolve=CONDUZ,
+                contagem=carentes,
+                nota=nota,
+            )
+        )
+    elif carentes and f.get("sem_alocacao"):
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=ALOCAR,
+                ato="Alocar membros à Etapa",
+                responsavel=CONDUZ,
+                razao=_n(
+                    carentes,
+                    "inscrição espera avaliador",
+                    "inscrições esperam avaliador",
+                )
+                + ", e ninguém da comissão está alocado à Etapa",
+                url=f.get("url_das_alocacoes") or "",
+                contagem=carentes,
+                nota=nota,
+            )
+        )
+    elif carentes:
         providencias.append(
             _c(
                 PENDENTE,
@@ -631,6 +666,119 @@ _PUBLICACAO_DEPOIS = {
     "etapa_sem_convocados": "a convocação da Etapa não chamou ninguém",
     "etapa_com_resultado_pendente": "há convocados ainda sem resultado consolidado",
 }
+
+
+#: As três publicações das inscrições, na ordem de sentido único da FR-5405 da `148`.
+_PUBLICACAO_DAS_INSCRICOES = {
+    "RECEBIDAS": "Publicar a relação de inscrições recebidas",
+    "PRELIMINAR": "Publicar o resultado preliminar da análise das inscrições",
+    "HOMOLOGACAO": "Publicar a homologação das inscrições",
+}
+#: Que análise das inscrições o Edital tem, para a cobrança (18/12): nenhuma Etapa decisória e
+#: eliminatória que alcance todas; uma antes da classificação; ou só depois dela, governada pelo
+#: corte (a forma do 77/2026).
+SEM_ANALISE, ANALISE_ANTES, ANALISE_DEPOIS = "sem", "antes", "depois"
+#: A frase da tela da `148` quando há caso de CPF coincidente pendente (`aferir`).
+RAZAO_DO_CPF_NA_PUBLICACAO = (
+    "a publicação aguarda a conclusão institucional de coincidências de CPF"
+)
+
+
+def etapas_governadas(conteudo):
+    """As Etapas que um corte alimenta: só a faixa participa, e elas vêm depois da classificação."""
+    from processo_seletivo.classificacao.domain import faixa
+
+    return {
+        str(faixa.etapa_governada(m.get("cutRule")))
+        for p in (conteudo or {}).get("profiles") or []
+        for m in p.get("classificationMilestones") or []
+        if faixa.etapa_governada(m.get("cutRule"))
+    }
+
+
+def analise_das_inscricoes(conteudo):
+    """`(tipo, ids)` da análise das inscrições, para a cobrança da publicação (196, FR-9815).
+
+    As candidatas são as da tela da `148` (`etapas_de_analise`: decisórias, eliminatórias e que
+    alcançam todas). **"Antes da classificação" é não ser governada por corte**: a Etapa governada
+    só recebe a faixa, e por isso vem depois da ordem. Quando todas as candidatas são governadas, a
+    tela exige resultado de toda inscrição numa Etapa de que só a faixa participa, e recusa o
+    preliminar e a homologação — com e sem análise. O usuário decidiu (opção A, 18/12): nesse Edital
+    só a relação de recebidas é cobrada.
+    """
+    from processo_seletivo.divulgacao.domain.inscricoes import etapas_de_analise
+
+    candidatas = [str(etapa.get("id")) for etapa in etapas_de_analise(conteudo)]
+    if not candidatas:
+        return SEM_ANALISE, ()
+    antes = tuple(e for e in candidatas if e not in etapas_governadas(conteudo))
+    return (ANALISE_ANTES, antes) if antes else (ANALISE_DEPOIS, ())
+
+
+def situacoes_da_publicacao_das_inscricoes(f):
+    """As publicações das inscrições devidas agora (196, FR-9815; D-007 da `148`, revista) — pura.
+
+    `f` traz `encerradas` (o período terminou), `enviadas`, `vigente` (a natureza do ato vigente, ou
+    `None`), `analise` (`SEM_ANALISE`, `ANALISE_ANTES` ou `ANALISE_DEPOIS`), `analise_concluida`,
+    `prazo_ate` (o fim do prazo de recurso do preliminar, ainda correndo), `disputa` (a frase da
+    tela que impede a homologação: recurso ou reavaliação por concluir), `cpf_pendente` e a `url`
+    da tela.
+
+    **Com caso de CPF coincidente pendente, toda publicação espera** (182): a tela recusa todas as
+    naturezas enquanto a conclusão institucional falta, e cobrá-las como pendentes levaria a uma
+    recusa (FR-9840). Esperam, com a frase da tela.
+
+    **Devida, e não exigida**: nada trava o certame por falta dela (FR-5401 da `148`). **A natureza
+    posterior dispensa as anteriores** (FR-5405): com o preliminar vigente, a relação de recebidas
+    não é mais cobrada.
+    """
+    if not f.get("encerradas") or not f.get("enviadas"):
+        return []
+    vigente = f.get("vigente")
+    if vigente == "HOMOLOGACAO":
+        return []
+    url = f.get("url") or ""
+
+    def celula(situacao, natureza, **campos):
+        return _c(
+            situacao,
+            natureza=PUBLICAR_INSCRICOES,
+            ato=_PUBLICACAO_DAS_INSCRICOES[natureza],
+            responsavel=PUBLICA,
+            url=f"{url}?natureza={natureza}" if url else "",
+            **campos,
+        )
+
+    celulas = []
+    if vigente is None:
+        celulas.append(celula(PENDENTE, "RECEBIDAS"))
+    analise = f.get("analise")
+    if analise == SEM_ANALISE:
+        celulas.append(celula(PENDENTE, "HOMOLOGACAO"))
+    elif analise == ANALISE_ANTES:
+        if vigente != "PRELIMINAR":
+            if f.get("analise_concluida"):
+                celulas.append(celula(PENDENTE, "PRELIMINAR"))
+        elif f.get("prazo_ate"):
+            celulas.append(
+                celula(
+                    AGUARDA,
+                    "HOMOLOGACAO",
+                    razao="o prazo de recurso do resultado preliminar está correndo",
+                    ate=f["prazo_ate"],
+                    origem=ORIGEM_PRAZO_RECURSAL,
+                )
+            )
+        elif f.get("disputa"):
+            celulas.append(celula(AGUARDA, "HOMOLOGACAO", razao=f["disputa"]))
+        else:
+            celulas.append(celula(PENDENTE, "HOMOLOGACAO"))
+    if f.get("cpf_pendente"):
+        celulas = [
+            replace(c, situacao=AGUARDA, razao=RAZAO_DO_CPF_NA_PUBLICACAO, ate=None, origem="")
+            for c in celulas
+        ]
+    return celulas
 
 
 def situacao_da_publicacao_propria(f):
@@ -2039,6 +2187,10 @@ class Alcance:
     #: presidência ativa do Processo, ou do Gestor quando o Processo não tem presidência ativa.
     #: `None` é `conduz`, para quem constrói o alcance à mão.
     responde_pela_conducao: bool | None = None
+    #: **O Processo tem presidência ativa?** (code review do #647). Já sabido sem consulta quando a
+    #: pessoa preside, ou quando é Gestor (que lê as presidências para `responde`); `None` é "não
+    #: lido", e a derivação pergunta só se precisar.
+    presidencia_ativa: bool | None = None
 
     @classmethod
     def de(cls, ator, edital):
@@ -2050,11 +2202,13 @@ class Alcance:
         base = pode_gerir_comissao(ator, edital.processo)
         conduz = base is not None
         responde = conduz
+        presidencia_ativa = True if conduz else None
         if base is not None and base.e_sistemica:
             # O Gestor que também preside responde pela condução; o que não preside, só onde o
             # Processo não tem presidência ativa (Q-MA-1). Uma consulta, e só para o Gestor.
             presidentes = _presidentes_ativos(edital.processo)
             responde = not presidentes or getattr(ator, "subject", "") in presidentes
+            presidencia_ativa = bool(presidentes)
         return cls(
             conduz=conduz,
             consulta=conduz or ator.can("auditoria:consultar"),
@@ -2063,6 +2217,7 @@ class Alcance:
             retifica=acoes.pode_retificar(edital, ator),
             ativo=edital.processo.status not in PROCESSO_FINAL,
             responde_pela_conducao=responde,
+            presidencia_ativa=presidencia_ativa,
         )
 
     @property
@@ -2312,6 +2467,7 @@ class _Leitor:
         formalizacao = self._providencias_da_formalizacao() if pedidos is None else None
         if pedidos is None:
             self._providencias_da_validade()
+            self._providencias_da_publicacao_das_inscricoes()
             self._providencias_da_instrucao()
         return Andamento(
             perfis=perfis,
@@ -2331,15 +2487,38 @@ class _Leitor:
         )
 
     def _perfis_das_inscricoes(self):
-        """O Perfil de cada inscrição e quantas por Perfil, numa consulta para o Edital (D-013)."""
+        """O Perfil de cada inscrição e quantas por Perfil, numa consulta para o Edital (D-013).
+
+        **E a natureza da publicação das inscrições vigente** (196, FR-9815), na mesma consulta: a
+        cobrança da publicação precisa dela em todo Edital com inscrição enviada, e uma leitura à
+        parte custaria uma consulta por Edital presidido, acima dos tetos da `160` (sorteio 25 e
+        pontuação 34, medidos em 18/12). A subconsulta não depende da linha: o PostgreSQL a avalia
+        uma vez. Sem inscrição enviada não há linha, e não há o que cobrar.
+        """
+        from django.db.models import Exists, OuterRef, Subquery
+
+        from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
+        from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
         from processo_seletivo.inscricoes.models import Inscricao
 
+        vigente = PublicacaoDasInscricoes.objects.filter(
+            edital=OuterRef("edital"), sucessoras__isnull=True
+        ).values("natureza")[:1]
+        # Se o Edital tem algum caso de CPF coincidente: sem caso, nenhum pende, e a publicação não
+        # precisa aferir a participação (a mesma razão de custo).
+        caso = CasoDeCpfCoincidente.objects.filter(edital_id=OuterRef("edital"))
         perfil_de, quantas = {}, {}
-        for inscricao, perfil in Inscricao.objects.filter(
-            edital=self.edital, status=Inscricao.Status.SUBMETIDA
-        ).values_list("id", "profile_id"):
+        self.publicacao_das_inscricoes = None
+        self.ha_caso_de_cpf = False
+        for inscricao, perfil, publicada, ha_caso in (
+            Inscricao.objects.filter(edital=self.edital, status=Inscricao.Status.SUBMETIDA)
+            .annotate(_publicada=Subquery(vigente), _caso=Exists(caso))
+            .values_list("id", "profile_id", "_publicada", "_caso")
+        ):
             perfil_de[str(inscricao)] = str(perfil)
             quantas[str(perfil)] = quantas.get(str(perfil), 0) + 1
+            self.publicacao_das_inscricoes = publicada
+            self.ha_caso_de_cpf = ha_caso
         return perfil_de, quantas
 
     # --- as Etapas (no Edital inteiro, como a distribuição as lê) -------------------------
@@ -2347,18 +2526,12 @@ class _Leitor:
     def _etapas_no_edital(self, expectativa):
         from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
         from processo_seletivo.avaliacoes.domain.conjunto import recusa_por_inscricoes_em_curso
-        from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.resultados.application import prontidao
 
         em_curso = recusa_por_inscricoes_em_curso(
             self.conteudo, self.agora, suspensao=self.suspensao_das_inscricoes
         )
-        governadas = {
-            faixa.etapa_governada(m.get("cutRule"))
-            for p in self.conteudo.get("profiles") or []
-            for m in p.get("classificationMilestones") or []
-            if faixa.etapa_governada(m.get("cutRule"))
-        }
+        governadas = etapas_governadas(self.conteudo)
         minhas = {
             str(objeto.chave[2]): objeto
             for objeto in self.trabalho
@@ -2437,6 +2610,22 @@ class _Leitor:
                 )
                 if alcance_da_etapa.restrita(etapa):
                     fatos.update(self._fatos_da_restrita(etapa, panorama, resumo_da_tela))
+                if resumo_da_tela.get("sem_alocacao"):
+                    processo_id = self.edital.processo_id
+                    fatos.update(
+                        sem_alocacao=True,
+                        sem_presidencia=not self._presidencia_ativa(),
+                        url_das_alocacoes=(
+                            reverse("interface:alocacoes", args=[processo_id])
+                            if self.alcance.conduz
+                            else ""
+                        ),
+                        url_da_comissao=(
+                            reverse("interface:comissao", args=[processo_id])
+                            if self.alcance.conduz
+                            else ""
+                        ),
+                    )
             fatos["fim"] = periodo_da_etapa(self.conteudo, etapa)[1]
             resumo, providencias = situacoes_da_etapa(fatos)
             for celula in providencias:
@@ -2502,6 +2691,17 @@ class _Leitor:
                 "url": url,
             }
         )
+
+    def _presidencia_ativa(self):
+        """Se o Processo tem presidência ativa: do alcance, quando ele já sabe; senão, uma consulta,
+        só na Etapa que pede alocação."""
+        if self.alcance.presidencia_ativa is None:
+            from processo_seletivo.comissoes.domain import funcoes
+
+            self.alcance = replace(
+                self.alcance, presidencia_ativa=funcoes.tem_presidente(self.edital.processo)
+            )
+        return self.alcance.presidencia_ativa
 
     def _fatos_da_restrita(self, etapa, panorama, resumo_da_tela):
         """Os fatos da Etapa restrita (171, T-006). Só para quem conduz: é a pendência dela.
@@ -3275,14 +3475,27 @@ class _Leitor:
         # aqui faria o mesmo trabalho aparecer duas vezes no mesmo cartão.
 
     def _providencias_da_instrucao(self):
-        """Os recursos admitidos, sem instrução e sem decisão (196, FR-9819, R-011).
+        """Os recursos admitidos e sem decisão, **com o parecer atacado a anexar** (FR-9819, 197).
 
         A instrução é de quem conduz (a permissão de gerir a comissão ou a presidência, como a tela
-        da peça diz), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
+        de instrução exige), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
         validade: uma consulta por Edital.
-        """
-        from django.db.models import Exists, OuterRef
 
+        **A pendência é o que o GPS sabe que falta, e não a ausência de anexo** (decisão do usuário
+        de 18/12, FR-9964). O parecer atacado é concreto: existe, tem texto e ainda não foi anexado.
+        O documento citado não é: a fundamentação é texto livre, e o GPS não sabe se ela pede um
+        documento, nem qual. Por isso o recurso contra a publicação — que não tem parecer — e o
+        recurso cujo parecer já foi anexado não geram linha para ninguém, nem impedida. Anexar
+        documento por iniciativa continua na tela de instrução, para quem pode, sem virar pendência.
+
+        "Tem texto" é a mesma pergunta do ato (`razao_sem_parecer`): o parecer da Avaliação que
+        produziu o Resultado, ou, no Resultado deliberado, o de alguma das Avaliações da
+        deliberação. Uma linha que pedisse o que o ato recusaria levaria a pessoa a uma tela sem o
+        que fazer, que é o que a FR-9840 proíbe.
+        """
+        from django.db.models import Exists, OuterRef, Q
+
+        from processo_seletivo.avaliacoes.models import Avaliacao
         from processo_seletivo.interface.providencias import Providencia
         from processo_seletivo.recursos.models import (
             AtoDeInstrucao,
@@ -3294,6 +3507,19 @@ class _Leitor:
         if not getattr(self, "_ha_recurso_esperando", False):
             return
 
+        com_texto = r"\S"
+        parecer_a_anexar = Q(
+            ~Q(resultado_atacado__origem="DELIBERACAO"),
+            resultado_atacado__avaliacao__parecer__regex=com_texto,
+        ) | Q(
+            Exists(
+                Avaliacao.objects.filter(
+                    deliberacao__resultado_id=OuterRef("resultado_atacado_id"),
+                    parecer__regex=com_texto,
+                )
+            ),
+            resultado_atacado__origem="DELIBERACAO",
+        )
         pecas = list(
             Recurso.objects.filter(inscricao__edital_id=self.edital.id)
             .filter(
@@ -3302,43 +3528,145 @@ class _Leitor:
                 )
             )
             .exclude(Exists(DecisaoRecurso.objects.filter(recurso_id=OuterRef("pk"))))
-            .exclude(Exists(AtoDeInstrucao.objects.filter(recurso_id=OuterRef("pk"))))
+            .exclude(
+                Exists(
+                    AtoDeInstrucao.objects.filter(
+                        recurso_id=OuterRef("pk"), especie=AtoDeInstrucao.Especie.PARECER
+                    )
+                )
+            )
+            .filter(resultado_atacado__isnull=False)
+            .filter(parecer_a_anexar)
             .order_by("id")
             .values_list("id", flat=True)
         )
         if not pecas:
             return
-        # **A instrução é de quem conduz, e a tela dela é de quem julga.** A peça e a lista de
-        # recursos exigem `recursos_admitir.PERMISSAO` na entrada, antes do bloco da instrução:
-        # quem preside sem o papel de julgar seguia o link e era recusado (FR-9840; o achado de
-        # 18/12, na Visão do Sistema). Abrir a peça a quem só conduz daria a ele a fundamentação do
-        # candidato sem papel que a conceda; por isso a tela fica como está, e a linha diz a
-        # verdade: para quem responde pela condução e não julga, o ato está **impedido**. Ninguém o
-        # resolve hoje pela interface — é limitação da tela, e não falta de papel —, e a linha diz
-        # que o GPS não identifica quem resolve (FR-9818). A quem não conduz, nada muda.
-        abre = self.alcance.julga
+        # **A instrução é de quem conduz, e tem tela própria** (197, FR-9961, FR-9962). Até ali a
+        # única tela era a peça de quem julga, que exige a permissão de julgar, e o #643 tornou a
+        # linha impedida para quem conduzia sem julgar. A tela de instrução abre pela base da gestão
+        # da comissão, que é a pergunta do próprio ato: a linha volta a ser pendente para quem
+        # conduz, com ou sem o papel de julgar, e leva à tela, e não à peça.
         sua = self.alcance.pratica(CONDUZ)
-        impedida = sua and not abre
+        pode = self.alcance.pode(CONDUZ)
         url = (
-            reverse("interface:recurso", args=[pecas[0]])
+            reverse("interface:recurso-instrucao", args=[pecas[0]])
             if len(pecas) == 1
-            else reverse("interface:recursos", args=[self.edital.id])
+            else reverse("interface:recursos-a-instruir", args=[self.edital.id])
         )
         self.providencias.append(
             Providencia(
                 natureza=INSTRUIR,
                 chave=(INSTRUIR, str(self.edital.id)),
                 onde="Recursos",
-                lugar="Recursos admitidos, ainda sem instrução",
+                lugar="Recursos admitidos, com o parecer atacado a anexar",
                 ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
-                situacao=IMPEDIDO if impedida else PENDENTE,
+                situacao=PENDENTE,
                 responsavel=CONDUZ,
                 sua=sua,
-                url=url if abre and (sua or self.alcance.pode(CONDUZ)) else "",
-                razao=RAZAO_DA_INSTRUCAO_SEM_JULGAR if impedida else "",
+                url=url if (sua or pode) else "",
                 contagem=len(pecas),
             )
         )
+
+    def _providencias_da_publicacao_das_inscricoes(self):
+        """As publicações das inscrições devidas (196, FR-9815, linhas 20 a 22).
+
+        **Só na leitura do Edital inteiro**, como a validade: a publicação é do Edital. A natureza
+        vigente vem com as inscrições enviadas (`_perfis_das_inscricoes`); a cadeia se lê só com o
+        preliminar vigente, e os recursos e as reavaliações só com o prazo dele terminado, pelas
+        perguntas da própria tela da `148`.
+        """
+        from processo_seletivo.avaliacoes.domain.conjunto import recusa_por_inscricoes_em_curso
+        from processo_seletivo.divulgacao.application import inscricoes as publicacao
+
+        enviadas = sum(self.inscritos_por_perfil.values())
+        em_curso = recusa_por_inscricoes_em_curso(
+            self.conteudo, self.agora, suspensao=self.suspensao_das_inscricoes
+        )
+        if not enviadas or em_curso is not None:
+            return
+        analise, ids = analise_das_inscricoes(self.conteudo)
+        vigente = self.publicacao_das_inscricoes
+        fatos = {
+            "encerradas": True,
+            "enviadas": enviadas,
+            "vigente": vigente,
+            "analise": analise,
+            "analise_concluida": (
+                analise == ANALISE_ANTES
+                and vigente in (None, "RECEBIDAS")
+                and self._analise_concluida(ids, enviadas)
+            ),
+            "url": (
+                reverse("interface:publicacoes-das-inscricoes", args=[self.edital.id])
+                if self.alcance.publica
+                else ""
+            ),
+        }
+        if analise == ANALISE_ANTES and vigente == "PRELIMINAR":
+            # Só aqui a cadeia se lê: o prazo e a Etapa do preliminar, e as perguntas da tela.
+            atos = publicacao.cadeia(self.edital)
+            preliminar = publicacao.recurso_ate_do_preliminar(atos)
+            if (
+                preliminar is not None
+                and preliminar.recurso_ate
+                and self.agora <= (preliminar.recurso_ate)
+            ):
+                fatos["prazo_ate"] = preliminar.recurso_ate
+            else:
+                etapa_id = publicacao.etapa_da_cadeia(atos)
+                disputa = (
+                    publicacao.disputa_em_aberto(self.edital, etapa_id, atos, self.agora)
+                    if etapa_id
+                    else []
+                )
+                fatos["disputa"] = disputa[0][1] if disputa else ""
+        fatos["cpf_pendente"] = self.ha_caso_de_cpf and self._caso_de_cpf_pendente()
+        onde = "A publicação das inscrições"
+        for celula in situacoes_da_publicacao_das_inscricoes(fatos):
+            self._acrescentar(
+                celula, onde=onde, chave=(PUBLICAR_INSCRICOES, celula.ato, celula.situacao)
+            )
+
+    def _caso_de_cpf_pendente(self):
+        """Há caso de CPF coincidente pendente? A porta que a tela da `148` pergunta (`aferir`).
+
+        Só no Edital que tem caso: a recusa já lida pelo panorama responde sem consulta; sem ela, a
+        participação se afere como a tela afere.
+        """
+        from processo_seletivo.coincidencias.application import participacao
+
+        recusa = self._recusa_da_participacao
+        if recusa is not None and recusa[0] == participacao.CASO_PENDENTE:
+            return True
+        return bool(
+            participacao.aferir(edital_id=self.edital.id, instante=self.agora).casos_pendentes
+        )
+
+    def _analise_concluida(self, ids, enviadas):
+        """Toda inscrição enviada tem resultado vigente numa Etapa de análise? (FR-5411 da `148`).
+
+        A pergunta da tela, e não a situação da Etapa no Centro: a análise das inscrições muitas
+        vezes não alimenta marco nenhum, e ali o Centro a diz "sem efeito no GPS", sem nunca a dar
+        por concluída. Uma consulta, só no Edital com análise e sem o preliminar.
+        """
+        from django.db.models import Count
+
+        from processo_seletivo.inscricoes.models import Inscricao
+        from processo_seletivo.resultados.models import ResultadoEtapa
+
+        analisadas = (
+            ResultadoEtapa.vigentes.filter(
+                inscricao__edital=self.edital,
+                inscricao__status=Inscricao.Status.SUBMETIDA,
+                etapa_id__in=ids,
+            )
+            .values("etapa_id")
+            .annotate(quantas=Count("inscricao", distinct=True))
+            .values_list("quantas", flat=True)
+        )
+        return any(quantas >= enviadas for quantas in analisadas)
 
     def _providencias_da_validade(self):
         """O início da validade pendente, e o término a 60 dias ou menos (187, FR-8942, FR-8943).

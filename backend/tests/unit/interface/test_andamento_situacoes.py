@@ -140,6 +140,45 @@ def test_distribuir_avaliar_e_consolidar_sao_tres_providencias():
     ]
 
 
+def test_sem_ninguem_alocado_a_etapa_pede_alocar_e_nao_distribuir():
+    """196, FR-9821, linha 9: com inscrição sem avaliador e ninguém alocado à Etapa, distribuir
+    não teria a quem atribuir; o ato de quem conduz é alocar, pela tela das alocações."""
+    _, providencias = etapa(
+        carentes=4, sem_conclusao=4, sem_alocacao=True, url_das_alocacoes="/alocacoes"
+    )
+    [alocar] = providencias
+    assert alocar.natureza == a.ALOCAR
+    assert alocar.situacao == a.PENDENTE
+    assert alocar.responsavel == a.CONDUZ
+    assert alocar.ato == "Alocar membros à Etapa"
+    assert alocar.url == "/alocacoes"
+    assert alocar.contagem == 4
+    assert (
+        alocar.razao == "4 inscrições esperam avaliador, e ninguém da comissão está alocado à Etapa"
+    )
+
+
+def test_sem_presidencia_alocar_e_impedido_e_leva_a_comissao():
+    """Code review do #647: a tela das alocações recusa sem presidente (FR-9840)."""
+    _, providencias = etapa(
+        carentes=2,
+        sem_conclusao=2,
+        sem_alocacao=True,
+        sem_presidencia=True,
+        url_das_alocacoes="/alocacoes",
+        url_da_comissao="/comissao",
+    )
+    [alocar] = providencias
+    assert (alocar.natureza, alocar.situacao, alocar.url) == (a.ALOCAR, a.IMPEDIDO, "/comissao")
+    assert alocar.razao == "a comissão não tem presidência ativa, e alocar exige presidente"
+    assert alocar.quem_resolve == a.CONDUZ
+
+
+def test_com_alguem_alocado_continua_distribuir():
+    _, providencias = etapa(carentes=1, sem_conclusao=1)
+    assert [c.natureza for c in providencias] == [a.DISTRIBUIR]
+
+
 def test_a_avaliacao_da_pessoa_e_separada_da_dos_outros_avaliadores():
     """FR-4063: "avaliar" é da pessoa só quando ela tem inscrição pendente na mesa."""
     _, providencias = etapa(sem_conclusao=12, minhas=8, url_da_mesa="/mesa")
@@ -716,3 +755,120 @@ def test_o_sorteio_com_recurso_declarado_tambem_espera():
         },
     )
     assert espera["ate"] == FECHA
+
+
+# --- a publicação das inscrições (196, FR-9815; D-007 da `148`, revista em 18/12) -------------
+
+
+def publicacao_das_inscricoes(**fatos):
+    base = {"encerradas": True, "enviadas": 3, "vigente": None, "url": "/pub"}
+    base.update(fatos)
+    return [(c.situacao, c.ato, c.url) for c in a.situacoes_da_publicacao_das_inscricoes(base)]
+
+
+RECEBIDAS = "Publicar a relação de inscrições recebidas"
+PRELIMINAR = "Publicar o resultado preliminar da análise das inscrições"
+HOMOLOGACAO = "Publicar a homologação das inscrições"
+
+
+def test_a_publicacao_das_inscricoes_so_e_devida_com_o_periodo_encerrado_e_alguem_inscrito():
+    assert publicacao_das_inscricoes(encerradas=False, analise=a.SEM_ANALISE) == []
+    assert publicacao_das_inscricoes(enviadas=0, analise=a.SEM_ANALISE) == []
+
+
+def test_sem_analise_a_relacao_e_a_homologacao_direta_sao_devidas():
+    assert publicacao_das_inscricoes(analise=a.SEM_ANALISE) == [
+        (a.PENDENTE, RECEBIDAS, "/pub?natureza=RECEBIDAS"),
+        (a.PENDENTE, HOMOLOGACAO, "/pub?natureza=HOMOLOGACAO"),
+    ]
+    # A natureza posterior dispensa as anteriores (FR-5405 da `148`).
+    assert publicacao_das_inscricoes(analise=a.SEM_ANALISE, vigente="RECEBIDAS") == [
+        (a.PENDENTE, HOMOLOGACAO, "/pub?natureza=HOMOLOGACAO")
+    ]
+    assert publicacao_das_inscricoes(analise=a.SEM_ANALISE, vigente="HOMOLOGACAO") == []
+
+
+def test_com_analise_o_preliminar_so_aparece_quando_a_analise_termina():
+    assert [ato for _, ato, _ in publicacao_das_inscricoes(analise=a.ANALISE_ANTES)] == [RECEBIDAS]
+    assert [
+        ato
+        for _, ato, _ in publicacao_das_inscricoes(analise=a.ANALISE_ANTES, analise_concluida=True)
+    ] == [RECEBIDAS, PRELIMINAR]
+
+
+def test_a_homologacao_com_analise_espera_o_prazo_e_os_recursos_do_preliminar():
+    fim = AGORA + timedelta(days=2)
+    [celula] = a.situacoes_da_publicacao_das_inscricoes(
+        {
+            "encerradas": True,
+            "enviadas": 3,
+            "vigente": "PRELIMINAR",
+            "analise": a.ANALISE_ANTES,
+            "prazo_ate": fim,
+            "url": "/pub",
+        }
+    )
+    assert (celula.situacao, celula.ato, celula.responsavel) == (a.AGUARDA, HOMOLOGACAO, a.PUBLICA)
+    assert (celula.ate, celula.origem) == (fim, a.ORIGEM_PRAZO_RECURSAL)
+
+    disputa = "Há 1 recurso contra a análise por decidir."
+    assert publicacao_das_inscricoes(
+        vigente="PRELIMINAR", analise=a.ANALISE_ANTES, disputa=disputa
+    ) == [(a.AGUARDA, HOMOLOGACAO, "/pub?natureza=HOMOLOGACAO")]
+    assert publicacao_das_inscricoes(vigente="PRELIMINAR", analise=a.ANALISE_ANTES) == [
+        (a.PENDENTE, HOMOLOGACAO, "/pub?natureza=HOMOLOGACAO")
+    ]
+
+
+def test_com_a_analise_so_depois_da_classificacao_so_a_relacao_e_devida():
+    """Opção A do usuário (18/12): a tela da `148` recusa o preliminar e a homologação ali."""
+    assert publicacao_das_inscricoes(analise=a.ANALISE_DEPOIS, analise_concluida=True) == [
+        (a.PENDENTE, RECEBIDAS, "/pub?natureza=RECEBIDAS")
+    ]
+    assert publicacao_das_inscricoes(analise=a.ANALISE_DEPOIS, vigente="RECEBIDAS") == []
+
+
+def _etapa_de_analise(eid, **campos):
+    return {"id": eid, "order": 1, "forma": "DECISORIA", "eliminatory": True, **campos}
+
+
+def _governada_por(eid):
+    return {
+        "profiles": [
+            {"classificationMilestones": [{"cutRule": {"governedStage": eid}}]},
+        ]
+    }
+
+
+def test_a_analise_antes_da_classificacao_e_a_que_nenhum_corte_governa():
+    assert a.analise_das_inscricoes({"stages": []}) == (a.SEM_ANALISE, ())
+    so_nota = {"stages": [{"id": "e1", "forma": "PONTUADA", "eliminatory": True}]}
+    assert a.analise_das_inscricoes(so_nota) == (a.SEM_ANALISE, ())
+    assert a.analise_das_inscricoes({"stages": [_etapa_de_analise("e1")]}) == (
+        a.ANALISE_ANTES,
+        ("e1",),
+    )
+    governada = {"stages": [_etapa_de_analise("e1")], **_governada_por("e1")}
+    assert a.analise_das_inscricoes(governada) == (a.ANALISE_DEPOIS, ())
+    as_duas = {
+        "stages": [_etapa_de_analise("e1"), _etapa_de_analise("e2", order=2)],
+        **_governada_por("e2"),
+    }
+    assert a.analise_das_inscricoes(as_duas) == (a.ANALISE_ANTES, ("e1",))
+
+
+def test_com_caso_de_cpf_pendente_toda_publicacao_das_inscricoes_aguarda():
+    celulas = a.situacoes_da_publicacao_das_inscricoes(
+        {
+            "encerradas": True,
+            "enviadas": 3,
+            "vigente": None,
+            "analise": a.SEM_ANALISE,
+            "cpf_pendente": True,
+            "url": "/pub",
+        }
+    )
+    assert [(c.situacao, c.ato, c.razao) for c in celulas] == [
+        (a.AGUARDA, RECEBIDAS, a.RAZAO_DO_CPF_NA_PUBLICACAO),
+        (a.AGUARDA, HOMOLOGACAO, a.RAZAO_DO_CPF_NA_PUBLICACAO),
+    ]

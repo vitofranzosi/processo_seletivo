@@ -158,37 +158,14 @@ quebra, e a busca por substring não encontra o que a pessoa lê inteiro na tela
   {{ instrucao_a_quem_pedir }}</p>
 {% endif %}
 
-{% if pode_instruir %}{% if parecer_instruivel or documentos_instruiveis %}
+{% if pode_instruir %}
 {% comment %}
-O formulário aparece **só para quem tem a base composta** que a 033 já sabe exigir — a permissão de
-gerir a comissão, ou a presidência deste Processo. Nenhuma capacidade nova (FR-530).
-
-E oferece só o que ainda não foi anexado: instruir de novo o mesmo item acrescentaria linha sem
-acrescentar alcance. O documento só é oferecido a quem alcança o original — oferecer a escolha de
-anexar o que a própria autoridade não abre seria oferecer caminho que ela não alcança.
+**A instrução tem tela própria desde a 197** (FR-9960). O formulário morava aqui, e esta é a tela de
+quem julga: ela só abria a quem tinha a permissão de julgar, e quem presidia sem julgar não instruía.
+Aqui fica só o caminho, e só para quem tem a base da gestão da comissão, com o recurso em curso.
 {% endcomment %}
-<form method="post" action="{% url 'interface:recurso-instruir' peca.id %}">
-  {% csrf_token %}
-  <input type="hidden" name="assinatura" value="{{ assinatura }}">
-  {% if parecer_instruivel %}
-  <p class="campo escolha"><label><input type="checkbox" name="parecer" value="sim"> Anexar o parecer
-    atacado</label></p>
-  {% endif %}
-  {% for documento in documentos_instruiveis %}
-  <p class="campo escolha"><label><input type="checkbox" name="documento"
-    value="{{ documento.id }}"> Anexar o documento — {{ documento.nome_original }}</label></p>
-  {% endfor %}
-  <div class="campo">
-    <label for="razao">Razão da instrução</label>
-    {% comment %}
-    Opcional, e é a única coisa opcional deste ato: o que o torna defensável é o autor, o instante e
-    o que foi anexado — e os três são gravados sem depender de ninguém escrever nada.
-    {% endcomment %}
-    <textarea id="razao" name="razao" rows="3">{{ razao }}</textarea>
-  </div>
-  <p class="salvar"><button type="submit" class="botao">Instruir o recurso</button></p>
-</form>
-{% endif %}{% endif %}
+<p class="acoes-do-painel"><a class="acao" href="{% url 'interface:recurso-instrucao' peca.id %}">Instruir este recurso</a></p>
+{% endif %}
 
 <h2>Fundamentação</h2>
 {% comment %}

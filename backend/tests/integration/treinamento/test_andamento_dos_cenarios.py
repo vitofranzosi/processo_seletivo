@@ -230,7 +230,9 @@ def test_c08_a_previa_de_publicacao_mostra_a_mensagem_de_antes(cenario, client, 
 def test_c06_o_resumo_do_perfil_diz_o_escopo_e_os_numeros_sao_os_de_antes(cenario):
     m = cenario("C06")
     andamento, nivel = _nivel(m, c.PRESIDENCIA)
-    assert pr.contagem(nivel) == "2 providências em aberto · 2 são suas"
+    # As duas a mais, desde 18/12, são do Publicador: a relação de recebidas e a homologação
+    # (196, FR-9815). As da presidência continuam as de antes.
+    assert pr.contagem(nivel) == "4 providências em aberto · 2 são suas"
     [perfil] = andamento.perfis
     resumo = a.resumo_do_perfil(perfil)
     assert resumo.endswith("· 1 providência em aberto nos marcos")

@@ -553,6 +553,16 @@ requisito só a fixa.
   das inscrições** (`148`; linhas 20, 21, 22) MUST ser ação do Publicador, cada uma quando o estado
   da cadeia das inscrições a admite. A homologação, antes do fim do recurso do preliminar, MUST estar
   em "Aguardando prazo", para quem conduz e para o Publicador, com a data e a origem (FR-9832).
+  - *Decidida pelo usuário em 18/12/2026*, depois de pendente desde o plano (a publicação não é
+    declarada pelo Edital, e cobrá-la parecia inventar regra). A regra, sem campo novo e sem
+    bloqueio, está na decisão 007 da `148`, revista: a relação de recebidas em todo Edital com o período
+    encerrado e inscrição enviada; o preliminar só com Etapa de análise antes da classificação
+    (decisória, eliminatória, que alcança todas e que nenhum corte governa), quando ela termina; a
+    homologação em todo Edital — com análise, depois do preliminar, do prazo e dos recursos; sem
+    análise, direta —; a natureza posterior dispensa as anteriores; os Editais já em andamento
+    também. **Exceção (opção A):** com a análise só depois da classificação, governada pelo corte
+    (a forma do 77/2026), só a relação de recebidas, porque a tela da `148` recusa as outras duas.
+    Ver o R-023 do research.
 - **FR-9816**: Toda célula *Impedido* cuja saída é **uma Retificação** (linhas 29, 41, 42, 45, 47,
   58, 60, 77) MUST ser linha de "Impedidas" para quem conduz, com "resolve quem elabora
   Retificações" (D-008). **Fora desta entrega, por decisão do usuário de 18/12** (FR-9848, R-012): a
@@ -591,6 +601,13 @@ requisito só a fixa.
   e-mail que existe.
 - **FR-9824**: **Publicar comunicado em rascunho** (linha 87) MUST ser ação de quem publica comunicado
   só onde a chave dos comunicados está ligada no ambiente.
+  - *Revista pelo usuário em 18/12/2026*, ao autorizar a linha: *"Mostre a atividade para quem tem
+    responsabilidade e permissão para continuar o comunicado, respeitando o escopo da unidade. A
+    autorização é para exibir a atividade; o comunicado continua sem determinar regras do processo."*
+    A ação passa a ser **continuar o comunicado em rascunho**, de quem pode gravá-lo — a capacidade de
+    elaborar comunicado na unidade, ou a presidência da comissão do Processo, pelo vínculo (FR-9411 da
+    `192`) —, e não de quem só publica. A chave continua valendo. A leitura exigiu acrescentar Minhas
+    atividades às leituras de apresentação da FR-9402 da `192` (ver o R-022 do research).
 - **FR-9825**: As **decisões condicionais** — pedir a faixa seguinte (linha 56), chamar a próxima da fila
   (linha 75) — MUST ficar num bloco **"Se for preciso"**, logo abaixo de "Requerem sua ação", com
   menos destaque (UX-1504), e MUST NOT entrar na contagem de "Requerem sua ação" nem no número do
@@ -743,7 +760,7 @@ spec fixa de onde vem cada termo e o que não pode crescer.
 | Julgador de recursos | os recursos pendentes por Edital, em lote | nenhum |
 | Administração de acessos, designar | as designações e as definições, em lote | nenhum |
 | Formalização designada | as designações vigentes da pessoa | a passagem ao setor (`153`), por Edital designado |
-| Quem publica comunicado | os rascunhos da unidade, em lote, onde a chave está ligada | nenhum |
+| Quem continua comunicado (FR-9824, revista em 18/12) | os rascunhos da unidade, em lote, onde a chave está ligada | nenhum |
 | Todas as bases juntas | a soma dos constantes | um termo por Edital, por mais bases que o tragam (FR-9845) |
 
 ### Requisitos de experiência

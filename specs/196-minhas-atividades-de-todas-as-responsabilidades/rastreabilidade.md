@@ -29,7 +29,7 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 6 | AÇÃO, Gestor | FR-9822 | — | Processo não ativado |
 | 7 | dentro do 1 | FR-9822 | — | Processo ativo sem Edital |
 | 8 | AÇÃO, Gestor | FR-9821 | C03 | — |
-| 9 | AÇÃO, quem conduz | FR-9821 | C03 (depois de constituir a comissão) | — |
+| 9 | AÇÃO, quem conduz (entrou em 18/12) | FR-9821 | C03 (depois de constituir a comissão) | — |
 | 10 | AÇÃO, Elaborador | FR-9822 | C13 (depois de criar a Retificação) | — |
 | 11 | AÇÃO, Elaborador, com o motivo | FR-9822 | C13 (devolvendo no exercício) | Retificação já devolvida na carga |
 | 12 | AÇÃO, Homologador | FR-9822 | C13 (depois do envio) | — |
@@ -40,9 +40,9 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 17 | AÇÃO, inclusive o conferente | FR-9823 | — | CPF coincidente pendente, com alocação à conferência de todos os Perfis |
 | 18 | IMP | FR-9830, FR-9818 | — | idem, com a participação aguardando o CPF |
 | 19 | IMP, dizendo quem resolve | FR-9818 | — | participação impedida |
-| 20 | AÇÃO, Publicador | FR-9815 | — | inscrições encerradas, relação não publicada |
-| 21 | AÇÃO, Publicador | FR-9815 | — | análise das inscrições concluída, preliminar não publicado |
-| 22 | AÇÃO / ESP | FR-9815 | — | preliminar publicado, com e sem o recurso encerrado |
+| 20 | AÇÃO, Publicador (decidida em 18/12) | FR-9815 | — | inscrições encerradas, relação não publicada |
+| 21 | AÇÃO, Publicador, só com análise antes da classificação (decidida em 18/12) | FR-9815 | — | análise das inscrições concluída, preliminar não publicado |
+| 22 | AÇÃO / ESP, salvo com a análise só depois da classificação (decidida em 18/12) | FR-9815 | — | preliminar publicado, com e sem o recurso encerrado |
 | 23 | AÇÃO, avaliação, uma vez | FR-9826 | C05, C18, C19 | — |
 | 24 | fora (MA-2) | FR-9835 | — | — |
 | 25 | AÇÃO, quem conduz | FR-9829 | C20 | — |
@@ -108,7 +108,7 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 84 | AÇÃO, setor designado | FR-9820 | C16 | — |
 | 85 | fora (pela `Q-MA-4`) | FR-9827 | C14 | — |
 | 86 | AÇÃO, Gestor (pela `Q-MA-4`) | FR-9827 | C14 (depois de encerrar o Edital) | — |
-| 87 | AÇÃO, quem publica comunicado | FR-9824 | — | comunicado em rascunho |
+| 87 | AÇÃO, quem continua o rascunho: elabora comunicado ou preside (revista em 18/12) | FR-9824 | — | comunicado em rascunho |
 | 88 | fora (OP-2) | FR-9835 | — | — |
 | 89 | fora (alerta técnico) | FR-9835 | — | — |
 

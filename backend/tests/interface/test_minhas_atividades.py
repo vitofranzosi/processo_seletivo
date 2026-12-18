@@ -9,6 +9,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import atividades as at
@@ -216,6 +217,69 @@ def test_o_gestor_que_preside_ve_os_atos_do_processo_dele(client, base):
     assert atividades.para_fazer
     assert {grupo.base for grupo in atividades.para_fazer} == {at.PRESIDENCIA}
     assert at.COBERTURA_DO_GESTOR in html
+
+
+def _alocar(atividades):
+    """As Etapas em que a página pede "Alocar membros à Etapa"."""
+    return sorted(
+        linha.providencia.onde
+        for grupo in atividades.para_fazer
+        for linha in grupo.linhas
+        if linha.providencia.natureza == a.ALOCAR
+    )
+
+
+def test_sem_ninguem_alocado_a_presidencia_ve_alocar_e_nao_distribuir(client, base):
+    """196, FR-9821, linha 9 (autorizada em 18/12): há inscrição a avaliar e ninguém alocado à
+    Etapa — a distribuição não teria a quem atribuir, e o aviso vai a quem preside, com o caminho
+    da tela das alocações. O avaliador, que não conduz, não o vê.
+
+    O P1 já tem a Análise documental sem ninguém alocado; inativar a alocação de `joao` à Prova
+    didática a põe junto, e a Prova deixa de pedir "Distribuir"."""
+    from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
+    from processo_seletivo.comissoes.models import AlocacaoEtapa
+
+    certame = certame_p1(*base, distribuidas=0)
+    identificar(client, "maria", [])
+    atividades, _ = abrir(client)
+    assert _alocar(atividades) == ["Análise documental"]
+    assert "Distribuir 3 inscrições sem avaliador suficiente" in atos(atividades)
+
+    AlocacaoEtapa.objects.filter(edital=certame["edital"]).update(
+        ativo=False, inativado_em=timezone.now(), inativado_por="carlos"
+    )
+    assert resumo_da_etapa(edital=certame["edital"], etapa=certame["pontuada"])["sem_alocacao"]
+    atividades, html = abrir(client)
+    assert _alocar(atividades) == ["Análise documental", "Prova didática"]
+    assert not [ato for ato in atos(atividades) if ato.startswith("Distribuir")]
+    url = reverse("interface:alocacoes", args=[certame["processo"].id])
+    assert f'href="{url}"' in secao_para_fazer(html)
+
+    identificar(client, "joao", [])
+    atividades, _ = abrir(client)
+    assert _alocar(atividades) == []
+
+
+def test_sem_presidencia_o_gestor_ve_alocar_impedido_e_nao_como_acao(client, base):
+    """Code review do #647: sem presidente, a tela das alocações recusa alocar; o Gestor, que
+    conduz onde ninguém preside (Q-MA-1), lê a alocação em "Impedidas", e não em "Requerem"."""
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    certame = certame_p1(*base)
+    MembroComissao.objects.filter(processo=certame["processo"]).update(
+        ativo=False, inativado_em=timezone.now()
+    )
+    identificar(client, "carlos", ["gestor"])
+    atividades, _ = abrir(client)
+    assert _alocar(atividades) == []
+    impedidas = [
+        linha.providencia
+        for grupo in atividades.impedidas
+        for linha in grupo.linhas
+        if linha.providencia.natureza == a.ALOCAR
+    ]
+    assert [p.onde for p in impedidas] == ["Análise documental"]
+    assert "presidência" in impedidas[0].razao
 
 
 # --- US4: as esperas -----------------------------------------------------------------------------
