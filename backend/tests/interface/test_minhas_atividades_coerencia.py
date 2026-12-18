@@ -106,10 +106,14 @@ def test_a_convocacao_da_presidencia(client, base):
 
 
 def test_o_gestor_que_nao_preside_nao_tem_linha_de_conducao(client, base):
-    """O Centro diz "sua" toda a condução ao Gestor; a página não a lê (D-002 da `160`)."""
+    """Com presidência ativa, a condução não é do Gestor — nem no Centro, nem na página (196,
+    Q-MA-1). Ele continua podendo agir: o Centro lhe dá o link na providência de outro papel."""
     certame = certame_s1(*base)
     identificar(client, "carlos", ["gestor"])
-    assert suas_no_centro(client, certame["edital"]), "o Centro deveria dizer sua ao Gestor"
+    assert suas_no_centro(client, certame["edital"]) == [], "a condução é da presidência"
+    resposta = client.get(reverse("interface:pagina-anterior", args=[certame["edital"].id]))
+    de_outro = [i for i in resposta.context["nivel_1"].itens if not i.sua and i.url]
+    assert de_outro, "o Gestor continua com o caminho para agir"
     atividades = conferir(client, [certame["edital"]], presididos=[], alguma=False)
     assert atividades.para_fazer == []
     assert atividades.gestor

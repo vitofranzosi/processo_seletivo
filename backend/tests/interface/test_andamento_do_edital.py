@@ -54,7 +54,7 @@ def p1(gestor, api_client, manager_headers, process_payload, seletor_ligado):
 
 def test_s1_quem_conduz_le_a_sua_providencia_primeiro_com_link(client, s1):
     """SC-1231, FR-4080, FR-4084: a contagem, "Sua" em texto, e o verbo como link."""
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     bloco, corpo, _ = cartao(client, s1["edital"])
 
     assert "1 providência em aberto · 1 é sua" in bloco
@@ -86,7 +86,7 @@ def test_depois_da_publicacao_a_trilha_de_situacao_sai(client, s1):
 
 def test_s1_com_providencia_da_pessoa_nenhuma_acao_vem_cheia(client, s1):
     """FR-4088: a ação principal passa a ser a providência."""
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     bloco, _, _ = cartao(client, s1["edital"])
 
     acoes = bloco.split('class="lista-acoes', 1)[1]
@@ -210,7 +210,7 @@ def test_p2_depois_da_apuracao_convocar_os_titulares_e_de_quem_conduz(
     edital, _, _ = montar_cenario_da_convocacao(
         gestor, api_client, manager_headers, process_payload
     )
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     bloco, _, _ = cartao(client, edital)
 
     suas = itens(bloco, "suas")

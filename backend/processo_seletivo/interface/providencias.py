@@ -63,6 +63,7 @@ class Providencia:
         onde,
         sua,
         chave,
+        pode=None,
         marco_id="",
         perfil_id="",
         lista=None,
@@ -83,7 +84,9 @@ class Providencia:
             situacao=celula.situacao,
             responsavel=celula.responsavel,
             sua=sua,
-            url=celula.url if sua else "",
+            # **O link é de quem a tela aceita, e a marca, de quem responde** (196, R-002): o
+            # Gestor num Processo com presidência ativa pode agir, e o ato não é dele.
+            url=celula.url if (sua if pode is None else pode) else "",
             razao=celula.razao,
             nota=celula.nota,
             condicional=celula.condicional,

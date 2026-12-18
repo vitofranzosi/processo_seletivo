@@ -133,8 +133,10 @@ def test_processo_encerrado_nao_e_lido(client, base, espiao):
     assert atividades.para_fazer == []
 
 
-def test_a_presidente_que_publica_nao_ve_publicar_o_resultado(client, base):
-    """D-004 da `160`: o papel da unidade fica fora, mesmo nos Editais que ela preside."""
+def test_a_presidente_que_publica_ve_publicar_o_resultado_uma_vez_com_as_duas_bases(client, base):
+    """196, D-001, FR-9814, FR-9811: revê a decisão 004 da `160`. O caso que motivou a revisão: a
+    Publicadora lia "Nada depende de você" com o resultado pendente. Quem preside e publica vê o
+    ato uma vez, com as duas bases."""
     from processo_seletivo.interface import identidade
     from tests.fixtures.convocacao import montar_cenario_da_convocacao
 
@@ -145,11 +147,12 @@ def test_a_presidente_que_publica_nao_ve_publicar_o_resultado(client, base):
     resposta = client.get(reverse("interface:minhas-etapas"))
     ator = identidade.ator_da_sessao(resposta.wsgi_request)
     andamento = a.do_edital(edital, ator)
-    suas = [item for item in andamento.nivel_1.itens if item.sua]
-    assert any(item.responsavel == a.PUBLICA for item in suas), "o Centro diria sua a publicação"
-    assert not any(grupo.providencia.responsavel == a.PUBLICA for grupo in atividades.para_fazer)
-    onde = html.split('<details class="onde-encontrar">', 1)[1].split("</details>", 1)[0]
-    assert "Publicar o resultado" in onde
+    suas = [item for item in andamento.nivel_1.itens if item.sua and item.responsavel == a.PUBLICA]
+    assert suas, "o Centro diz sua a publicação"
+    publicar = [g for g in atividades.para_fazer if g.providencia.responsavel == a.PUBLICA]
+    assert publicar, "a página também"
+    assert all(at.PUBLICADOR in g.bases for g in publicar)
+    assert len({g.providencia.chave for g in publicar}) == len(publicar), "uma vez cada"
     assert at.COBERTURA in html
 
 

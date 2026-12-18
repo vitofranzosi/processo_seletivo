@@ -2007,6 +2007,11 @@ class Alcance:
     #: O Processo aceita atos? Encerrado ou cancelado, todo comando da comissão é recusado
     #: (`ensure_processo_accepts_changes`), e nada do andamento é "seu" — ainda que se leia.
     ativo: bool = True
+    #: **A condução é sua?** (196, Q-MA-1, R-002). `conduz` é a porta do domínio — o Gestor pode
+    #: intervir em toda comissão da unidade —, e decide o link. Ser **seu** é outra pergunta: da
+    #: presidência ativa do Processo, ou do Gestor quando o Processo não tem presidência ativa.
+    #: `None` é `conduz`, para quem constrói o alcance à mão.
+    responde_pela_conducao: bool | None = None
 
     @classmethod
     def de(cls, ator, edital):
@@ -2015,7 +2020,14 @@ class Alcance:
         from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
         from processo_seletivo.recursos.application import admitir
 
-        conduz = pode_gerir_comissao(ator, edital.processo) is not None
+        base = pode_gerir_comissao(ator, edital.processo)
+        conduz = base is not None
+        responde = conduz
+        if base is not None and base.e_sistemica:
+            # O Gestor que também preside responde pela condução; o que não preside, só onde o
+            # Processo não tem presidência ativa (Q-MA-1). Uma consulta, e só para o Gestor.
+            presidentes = _presidentes_ativos(edital.processo)
+            responde = not presidentes or getattr(ator, "subject", "") in presidentes
         return cls(
             conduz=conduz,
             consulta=conduz or ator.can("auditoria:consultar"),
@@ -2023,17 +2035,43 @@ class Alcance:
             julga=ator.can(admitir.PERMISSAO),
             retifica=acoes.pode_retificar(edital, ator),
             ativo=edital.processo.status not in PROCESSO_FINAL,
+            responde_pela_conducao=responde,
         )
 
+    @property
+    def responde(self):
+        return self.conduz if self.responde_pela_conducao is None else self.responde_pela_conducao
+
     def pratica(self, responsavel):
+        """O ato é **seu** — a marca SUA do Centro e a linha de Minhas atividades (R-002)."""
         if not self.ativo:
             return False
         return {
-            CONDUZ: self.conduz,
+            CONDUZ: self.responde,
             PUBLICA: self.publica,
             JULGA: self.julga,
             RETIFICA: self.retifica,
         }.get(responsavel, False)
+
+    def pode(self, responsavel):
+        """A tela do ato aceitaria a pessoa — decide o link, e não a marca (R-002)."""
+        if not self.ativo:
+            return False
+        if responsavel == CONDUZ:
+            return self.conduz
+        return self.pratica(responsavel)
+
+
+def _presidentes_ativos(processo):
+    """Quem preside o Processo agora: vínculo ativo, função presidente (Q-MA-1)."""
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    return set(
+        MembroComissao.objects.filter(
+            processo=processo, ativo=True, funcao=Funcao.PRESIDENTE
+        ).values_list("identity_subject", flat=True)
+    )
 
 
 def do_edital(edital, ator, *, agora=None, em_curso=None, perfis=None, trabalho=None):
@@ -3212,9 +3250,12 @@ class _Leitor:
         situacao = leitura.situacao
         if leitura.cancelado:
             return
-        sua = self.alcance.conduz
+        # Seu é de quem responde pela condução; o link, de quem a tela aceita (R-002).
+        sua = self.alcance.responde
         url = (
-            reverse("interface:validade-do-processo-seletivo", args=[self.edital.id]) if sua else ""
+            reverse("interface:validade-do-processo-seletivo", args=[self.edital.id])
+            if self.alcance.conduz
+            else ""
         )
         onde = "A validade do processo seletivo"
         if situacao.condicao == conta.INICIO_PENDENTE:
@@ -3279,9 +3320,12 @@ class _Leitor:
             return None
         edital_id = self.edital.id
         for causa, quantas in passagem.causas:
+            pode = None
             if causa == pa.SEM_DEFINICAO:
                 responsavel = CONDUZ
-                sua = self.alcance.conduz
+                # Seu é de quem responde pela condução; o link, de quem a tela aceita (R-002).
+                sua = self.alcance.responde
+                pode = self.alcance.conduz
                 url = reverse("interface:formalizacao-definicao", args=[edital_id])
                 url += "#documentos-definidos"
             elif causa == pa.SEM_QUEM_RECEBA:
@@ -3304,7 +3348,7 @@ class _Leitor:
                     situacao=PENDENTE,
                     responsavel=responsavel,
                     sua=sua,
-                    url=url if sua else "",
+                    url=url if (pode if pode is not None else sua) else "",
                     contagem=quantas,
                 )
             )
@@ -3318,6 +3362,7 @@ class _Leitor:
         if not celula.em_aberto:
             return
         sua = self.e_sua(celula, perfil)
+        pode = self.pode_praticar(celula, perfil)
         if celula.quem_resolve == RETIFICA and self.edital.status != "PUBLICADO":
             # Só o Edital publicado se retifica (item 4 da revisão).
             celula = replace(celula, quem_resolve="")
@@ -3326,12 +3371,13 @@ class _Leitor:
                 celula,
                 onde=onde,
                 sua=sua,
+                pode=pode,
                 url_do_marco=(
                     reverse("interface:marco", args=[self.edital.id, marco.get("id")])
                     if marco and (self.alcance.consulta or self.alcance.publica)
                     else ""
                 ),
-                pode_resolver=self.alcance.pratica(celula.quem_resolve),
+                pode_resolver=self.alcance.pode(celula.quem_resolve),
                 url_da_saida=(
                     reverse("interface:retificar", args=[self.edital.id])
                     if celula.quem_resolve == RETIFICA and self.alcance.retifica
@@ -3368,8 +3414,22 @@ class _Leitor:
             return self._pode_conferir(perfil)
         return self.alcance.pratica(celula.responsavel)
 
+    def pode_praticar(self, celula, perfil=None):
+        """Se a tela do ato aceitaria a pessoa agora — o link, e não a marca (196, R-002).
+
+        Difere de `e_sua` só para o Gestor num Processo com presidência ativa: ele pode, e não é
+        dele.
+        """
+        if celula.situacao not in A_PRATICAR:
+            return False
+        if celula.natureza == AVALIAR:
+            return bool(celula.url)
+        if celula.responsavel == CONFERE:
+            return self.alcance.conduz or (perfil is not None and self._confere(perfil))
+        return self.alcance.pode(celula.responsavel)
+
     def _pode_conferir(self, perfil):
-        return self.alcance.conduz or (perfil is not None and self._confere(perfil))
+        return self.alcance.responde or (perfil is not None and self._confere(perfil))
 
 
 # ---------------------------------------------------------------------------------------------

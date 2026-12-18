@@ -24,6 +24,7 @@ from processo_seletivo.treinamento.models import CenarioDeTreinamento
 from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
 from tests.fixtures.treinamento import carregar, retomar
 from tests.interface.conftest import identificar
+from tests.interface.faixa_da_104 import faixa_de
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
@@ -185,7 +186,7 @@ def test_c08_o_julgador_ve_o_recurso_na_faixa_da_lista(cenario, client):
     identificar(client, "julgadora.c08", ["julgador"])
     resposta = client.get(reverse("interface:lista"))
     assert resposta.status_code == 200
-    itens = [(objeto.chave, objeto.ato) for objeto in resposta.context["faixa"].objetos]
+    itens = [(objeto.chave, objeto.ato) for objeto in faixa_de(resposta).objetos]
     assert (("recursos", m.edital.id), "Decidir recursos (1)") in itens
 
 

@@ -17,6 +17,7 @@ from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from tests.fixtures.autoridades import CEFOR
 from tests.fixtures.lista_de_processos import muitos, processo
 from tests.interface.conftest import identificar
+from tests.interface.faixa_da_104 import faixa_de
 
 pytestmark = [
     pytest.mark.django_db,
@@ -152,8 +153,9 @@ def test_o_subtitulo_nomeia_a_unidade_e_a_ordem_de_leitura():
     html = corpo(sessao())
 
     assert f"Processos e Editais da unidade <strong>{CEFOR['nome']}</strong>." in html
+    # Desde a `196`, a faixa deu lugar à frase que aponta Minhas atividades (FR-9842).
     marcas = [
-        'class="sem-acoes"',
+        'class="para-minhas-atividades"',
         "Novo Processo Seletivo",
         'class="abas-da-lista"',
         'class="busca-da-lista"',
@@ -175,8 +177,7 @@ RECORTES = ("", "?situacao=encerrados", "?situacao=cancelados", "?situacao=todos
 def faixas(cliente, recortes=RECORTES + ("?busca=Processo", "?busca=nada-casa")):
     return {
         recorte: [
-            (objeto.chave, objeto.ato)
-            for objeto in abrir(cliente, recorte).context["faixa"].objetos
+            (objeto.chave, objeto.ato) for objeto in faixa_de(abrir(cliente, recorte)).objetos
         ]
         for recorte in recortes
     }
@@ -202,7 +203,9 @@ def test_o_recurso_de_processo_encerrado_aparece_na_faixa_em_toda_aba(
     por_recorte = faixas(marta)
     esperado = [(("recursos", edital.id), "Decidir recursos (1)")]
     assert all(itens == esperado for itens in por_recorte.values()), por_recorte
-    assert "Decidir recursos (1)" in padrao.content.decode()
+    # E em Minhas atividades, que é onde a pessoa o vê desde a `196` (FR-9803, a exceção).
+    pagina = marta.get(reverse("interface:minhas-etapas")).content.decode()
+    assert "Decidir recursos (1)" in pagina
 
 
 def test_o_edital_em_elaboracao_da_pagina_dois_esta_na_faixa_da_pagina_um():
@@ -215,7 +218,7 @@ def test_o_edital_em_elaboracao_da_pagina_dois_esta_na_faixa_da_pagina_um():
     primeira = abrir(ana)
     assert escondido.title not in mostrados(primeira)
     assert escondido.title in mostrados(abrir(ana, "?pagina=2"))
-    [objeto] = primeira.context["faixa"].objetos
+    [objeto] = faixa_de(primeira).objetos
     assert (objeto.ato, objeto.edital.processo_id) == ("Continuar a elaboração", escondido.id)
 
 
@@ -379,32 +382,25 @@ FAMILIAS = (
 )
 
 
-def test_a_nota_vem_antes_do_primeiro_item_e_nomeia_as_familias():
+def test_a_lista_aponta_minhas_atividades_sem_numero_e_sem_itens():
+    """196, Q-MA-2, FR-9842, FR-9843, SC-3608: uma lista pessoal só."""
     processo("Em elaboração", editais=[("1", 2026, "EM_ELABORACAO")])
     html = corpo(sessao("ana", ["elaborador"]))
 
-    faixa = html[html.index('class="acoes-disponiveis"') : html.index("</section>")]
-    assert faixa.index("</h2>") < faixa.index('class="cobertura-da-faixa"')
-    assert faixa.index('class="cobertura-da-faixa"') < faixa.index('class="item-de-trabalho"')
-    nota = faixa.split('class="cobertura-da-faixa">')[1].split("</p>")[0]
-    assert nota.startswith(trabalho.COBERTURA)
-    # Desde a `160`, a nota leva à página pessoal, sem número (FR-6880, FR-6881).
-    assert 'class="para-minhas-atividades" href="/gestao/minhas-etapas"' in nota
-    for familia in FAMILIAS:
-        assert familia in nota, familia
+    frase = html.split('class="para-minhas-atividades">')[1].split("</p>")[0]
+    assert frase == (
+        'O que depende de você está em <a href="/gestao/minhas-etapas">Minhas atividades</a>.'
+    )
+    assert "item-de-trabalho" not in html
+    assert "Ações disponíveis para você" not in html
 
 
-def test_a_frase_vazia_nomeia_as_mesmas_familias_da_mesma_fonte():
+def test_a_lista_nao_nega_o_que_minhas_atividades_mostra():
+    """196, FR-9842: a frase "Nenhum ato… aguarda você" deixa de existir."""
     processo("Publicado", editais=[("1", 2026, "PUBLICADO")])
     html = corpo(sessao("ana", ["elaborador"]))
-
-    vazia = html.split('class="sem-acoes">')[1].split("</p>")[0]
-    assert vazia.startswith(
-        "Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora."
-    )
-    assert trabalho.FORA_DA_FAIXA in vazia
-    assert trabalho.FORA_DA_FAIXA in trabalho.COBERTURA
-    assert 'class="para-minhas-atividades" href="/gestao/minhas-etapas"' in vazia
+    assert "aguarda você agora" not in html
+    assert 'class="para-minhas-atividades"' in html
 
 
 def test_a_nota_diz_onde_esta_cada_familia_e_nao_conta_atividades():

@@ -82,7 +82,7 @@ def sem_marcacao(html):
 
 def test_sem_definicao_a_providencia_e_de_quem_conduz_com_o_link(client, cenario):
     """US1, cenário 1: a ação é da presidência, e leva à tela da definição."""
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     agora = cartao(pagina(client, cenario.edital))
     definicao = reverse("interface:formalizacao-definicao", args=[cenario.edital.id])
     assert f'href="{definicao}#documentos-definidos"' in agora
@@ -307,7 +307,7 @@ def test_o_encerramento_do_processo_adverte_pela_mesma_regra(cenario, gestor):
 def test_no_edital_encerrado_a_providencia_continua(client, cenario):
     """P-3; FR-6117: a exportação não fecha, e o Centro não diz "Nada em aberto"."""
     Edital.objects.filter(pk=cenario.edital.pk).update(status=Edital.Status.ENCERRADO)
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     texto = pagina(client, cenario.edital)
     assert DEFINIR in texto
     assert "Seleção concluída. Nada em aberto." not in texto

@@ -59,9 +59,37 @@ class Base:
 PRESIDENCIA = Base("presidencia", "Presidência", "pela presidência", True)
 ALOCACAO = Base("alocacao_etapa", "Alocação à Etapa", "pela alocação", True)
 CONFERENCIA = Base("alocacao_conferencia", "Alocação à conferência", "pela alocação", True)
-GESTAO = Base("gestao", "Gestão", "pela gestão", False)
-#: O registro das bases (R-001): o filtro por papel lê a chave daqui.
-BASES = {base.chave: base for base in (PRESIDENCIA, ALOCACAO, CONFERENCIA, GESTAO)}
+DESIGNACAO = Base("designacao", "Designação", "pela designação", True)
+GESTAO = Base("gestao", "Gestão", "por gestão", False)
+# Os papéis da unidade (196, FR-9800): o nome como a tela de acessos o escreve (UX-1501).
+ELABORADOR = Base("elaborador", "Elaborador", "como Elaborador", False)
+HOMOLOGADOR = Base("homologador", "Homologador", "como Homologador", False)
+PUBLICADOR = Base("publicador", "Publicador", "como Publicador", False)
+JULGADOR = Base("julgador", "Julgador de recursos", "como Julgador de recursos", False)
+ACESSOS = Base("acessos", "Administração de acessos", "pela administração de acessos", False)
+#: O registro das bases (R-001), na ordem da linha: o filtro por papel lê a chave daqui.
+BASES = {
+    base.chave: base
+    for base in (
+        PRESIDENCIA,
+        ALOCACAO,
+        CONFERENCIA,
+        DESIGNACAO,
+        GESTAO,
+        ELABORADOR,
+        HOMOLOGADOR,
+        PUBLICADOR,
+        JULGADOR,
+        ACESSOS,
+    )
+}
+#: O papel do objeto da `104` e a base dele (R-006).
+_BASE_DO_PAPEL = {
+    "elaborador": ELABORADOR,
+    "homologador": HOMOLOGADOR,
+    "publicador": PUBLICADOR,
+    "julgador": JULGADOR,
+}
 #: A linha que espera por outro papel: não é ato da pessoa, e não diz por que seria dela.
 SEM_BASE = ()
 
@@ -79,43 +107,53 @@ SITUACOES_DO_FILTRO = (REQUEREM, IMPEDIDAS, AGUARDANDO)
 #: julgar são papéis da unidade (D-004); a formalização fica fora (7ª decisão do estudo); a
 #: avaliação sai da carga, para aparecer uma vez só, pelo mesmo caminho para quem preside e para
 #: quem não (R-005).
-RESPONSAVEIS_DA_PRESIDENCIA = frozenset({a.CONDUZ, a.CONFERE})
-FORA_DA_PAGINA = frozenset({a.FORMALIZACAO, a.AVALIAR, a.RECURSO})
+RESPONSAVEIS_DA_PRESIDENCIA = frozenset({a.CONDUZ, a.CONFERE, a.ACESSOS})
+#: A avaliação sai da carga, e o recurso da `104` (R-006); a formalização entrou na `196` (FR-9820).
+FORA_DA_PAGINA = frozenset({a.AVALIAR, a.RECURSO})
 
-#: A nota de cobertura (FR-6871, FR-6872): uma frase sempre à vista, e o resto num `details`
-#: (revisão de UX de 12/11). O conteúdo é o mesmo de antes; a forma deixou de ser um parágrafo de
-#: seis linhas que ninguém lia. "Nada para fazer agora" não pode virar "nada no GPS".
+#: A nota de cobertura (FR-6871 da `160`; FR-9836 da `196`): diz só o que fica de fora depois da
+#: `196` — as ações por intenção e o que está com outra pessoa —, e não o que a página passou a
+#: cobrir. Uma frase sempre à vista, e o resto num `details`.
 COBERTURA = (
-    "Aqui estão os atos da sua presidência e das suas alocações. Nenhuma linha aqui não quer dizer "
-    "que o Edital não tenha outras pendências."
+    "Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação "
+    "ou pelo seu papel na unidade. As ações que você decide fazer, sem que o certame as exija, "
+    "ficam no Centro de Controle de cada Edital."
 )
-#: "Onde encontro as outras operações?": o quê, e onde — `(o quê, preposição, destino, complemento,
-#: rota)`. Só Processos Seletivos tem link: a Formalização é do setor, e quem preside pode não a
-#: abrir; o Centro de Controle é de cada Edital, e não tem rota única.
+#: "Onde encontro as outras operações?": `(o quê, preposição, destino, complemento, rota)`.
 ONDE_ENCONTRAR = (
-    ("A formalização", "em", "Formalização", ", na barra", ""),
     (
-        "Os atos de Edital e de Retificação e os recursos a julgar",
-        "em",
-        "Processos Seletivos",
-        "",
-        "interface:lista",
-    ),
-    (
-        "Publicar o resultado, a publicação das inscrições e das convocações, os avisos aos "
-        "candidatos, o Requerimento de Matrícula e o encerramento",
+        "Retificar por iniciativa, avisar os candidatos, encerrar o Edital e as outras ações que "
+        "o certame permite sem exigir",
         "no",
         "Centro de Controle",
         " de cada Edital",
         "",
     ),
+    (
+        "O que está com outra pessoa nos Editais que você conduz",
+        "no",
+        "Centro de Controle",
+        " de cada Edital, em “Com outros papéis”",
+        "",
+    ),
 )
-#: Para o Gestor, que pode intervir em toda comissão e não vê a condução alheia como sua (D-002).
+#: A exportação para a matrícula fica fora nesta entrega (Q-MA-5, FR-9828): dita só a quem exporta.
+FORA_DO_EXPORTADOR = (
+    "A exportação para a matrícula",
+    "no",
+    "detalhe",
+    " de cada Edital",
+    "",
+)
+#: Para o Gestor, onde há presidência ativa (Q-MA-1).
 COBERTURA_DO_GESTOR = (
-    "O que você pode fazer por permissão de gestão fica no Centro de Controle de cada Edital."
+    "Onde há presidência ativa, a condução é dela; você pode agir pelo Centro de Controle de cada "
+    "Edital."
 )
-#: Sem linha em "Para fazer agora" (FR-6873): o que a página cobre, e não o GPS inteiro.
-NADA_PARA_FAZER = "Nada depende de você agora no que esta página cobre."
+#: Sem linha em "Requerem sua ação" (FR-9838). A ressalva só a quem tem uma base cujo trabalho a
+#: página deixa de fora — nesta entrega, o Exportador de matrículas.
+NADA_PARA_FAZER = "Nada depende de você agora."
+NADA_PARA_FAZER_NO_QUE_COBRE = "Nada depende de você agora no que esta página cobre."
 
 _COM_NUMERO = re.compile(r"\d")
 _PARTES_DO_NUMERO = re.compile(r"(\d+)")
@@ -630,10 +668,74 @@ def esperas(itens):
     return [item for item in itens if item.grupo == p.EM_ESPERA and item.natureza != a.FORMALIZACAO]
 
 
-def bases_da_espera(item):
-    """A espera é da presidência quando o ato depois dela é de quem conduz (D-013); senão, de
-    ninguém (a decisão de base da espera da `160`): o Publicador ou o candidato agem depois."""
-    return (PRESIDENCIA,) if item.responsavel in RESPONSAVEIS_DA_PRESIDENCIA else SEM_BASE
+def bases_da_espera(item, base=None):
+    """A espera é de quem conduz quando o ato depois dela é de quem conduz (D-013); senão, de
+    ninguém (a decisão de base da espera da `160`): o Publicador ou o candidato agem depois, e a
+    base dele vem pela própria leitura dele."""
+    if item.responsavel in RESPONSAVEIS_DA_PRESIDENCIA:
+        return (base or PRESIDENCIA,)
+    return SEM_BASE
+
+
+def da_base(itens, responsavel):
+    """O que é da pessoa, num Edital, pelo papel `responsavel`: a célula SUA dele (196)."""
+    return [
+        item
+        for item in itens
+        if item.grupo == p.SUA
+        and item.responsavel == responsavel
+        and item.natureza not in FORA_DA_PAGINA
+    ]
+
+
+def esperas_da_base(itens, responsavel):
+    """A espera e o impedimento do ato da própria pessoa (D-013, FR-9817): o definitivo que espera
+    o prazo recursal, para o Publicador; a publicação impedida, com quem resolve."""
+    return [item for item in itens if item.grupo == p.EM_ESPERA and item.responsavel == responsavel]
+
+
+def providencia_do_objeto(objeto):
+    """Um objeto da `104` como providência da página (R-006): o ato e o link são os da `104`."""
+    lugar = objeto.situacao
+    if objeto.detalhe.startswith("Motivo da devolução"):
+        lugar = f"{lugar} · {objeto.detalhe}"
+    if objeto.iniciado_por:
+        lugar = f"{lugar} · iniciado por {objeto.iniciado_por}"
+    return p.Providencia(
+        natureza=objeto.natureza,
+        chave=objeto.chave,
+        onde=lugar,
+        lugar=lugar,
+        ato=objeto.ato,
+        situacao=a.PENDENTE,
+        responsavel=a.JULGA if objeto.papel == "julgador" else "",
+        sua=True,
+        url=objeto.url,
+        desde=objeto.desde,
+    )
+
+
+#: A fase do objeto da `104`, para a linha: o Edital antes da publicação não tem fase do Centro.
+_FASE_DO_OBJETO = {"edital": "Edital", "retificacao": "Retificação", "recursos": "Recursos"}
+
+
+def linhas_da_104(objetos):
+    """As linhas dos atos do documento e dos recursos (R-006, FR-9822, FR-9819)."""
+    linhas = []
+    for n, objeto in enumerate(objetos):
+        base = _BASE_DO_PAPEL.get(objeto.papel)
+        if base is None:
+            continue
+        linhas.append(
+            Linha(
+                providencia_do_objeto(objeto),
+                objeto.edital,
+                (base,),
+                _FASE_DO_OBJETO.get(objeto.natureza, ""),
+                -500 + n,
+            )
+        )
+    return linhas
 
 
 def _proxima_entrevista(proxima):
@@ -808,7 +910,13 @@ def agrupar_entre_editais(linhas, *, espera=False):
     grupos, por_chave = [], {}
     for linha in linhas:
         chave = _chave_do_grupo(linha, espera=espera)
-        if chave is not None and chave in por_chave:
+        # **Entre Editais, e não dentro de um**: dois objetos do mesmo Edital com o mesmo ato — duas
+        # Retificações em curso — são duas linhas, cada uma com o seu link (196).
+        if (
+            chave is not None
+            and chave in por_chave
+            and linha.edital.id not in {li.edital.id for li in por_chave[chave].linhas}
+        ):
             por_chave[chave].linhas.append(linha)
             continue
         grupo = Grupo([linha])
@@ -900,33 +1008,59 @@ def editais_da_conferencia(ator, presididos):
 
 
 def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
-    """As atividades da pessoa: o que fazer, o que espera e o que não pôde ser lido.
+    """As atividades da pessoa, por todas as bases: o que fazer, o que espera e o que não foi lido.
 
     `vinculos`, `atribuicoes` e `carga` são os que a página já lê para os cartões e as comissões:
     passá-los adiante mantém o custo de quem não preside igual ao de hoje (FR-6877).
+
+    **Cada base traz os seus Editais por uma leitura em lote** (196, R-003), e a derivação roda
+    **uma vez por Edital**, qualquer que seja o número de bases que o trouxeram (R-005, FR-9845).
+    Cada base filtra o mesmo andamento pela célula SUA do seu papel: nenhuma regra de "sua" mora
+    aqui (D-003).
     """
     from processo_seletivo.comissoes.domain.autorizacao import PERMISSAO_SISTEMICA
     from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
+    from processo_seletivo.interface import prefiltros
+    from processo_seletivo.interface import trabalho as da_104
+    from processo_seletivo.seguranca.acessos import GERIR
 
+    escopo = getattr(ator, "institution_scope", None)
     presididos = editais_presididos(vinculos)
     conferencia = editais_da_conferencia(ator, presididos)
     fazer, espera, nao_lidos = [], [], []
 
-    lidos = [(edital, PRESIDENCIA, None) for edital in presididos] + [
-        (edital, CONFERENCIA, perfis) for edital, perfis in conferencia.values()
-    ]
-    # A `104` uma vez para todos os Editais lidos, e não uma por Edital (revisão do #511): cada
-    # `do_edital` relia as alocações e a carga da pessoa.
-    from processo_seletivo.interface import trabalho as da_104
+    # **Os Editais a derivar, com as bases que os trouxeram** (R-005).
+    a_derivar = {}
 
+    def incluir(edital, base, perfis=None):
+        a_derivar.setdefault(edital.id, (edital, []))[1].append((base, perfis))
+
+    for edital in presididos:
+        incluir(edital, PRESIDENCIA)
+    for edital, perfis in conferencia.values():
+        incluir(edital, CONFERENCIA, perfis)
+    if escopo and ator.can(PERMISSAO_SISTEMICA):
+        # O Gestor conduz onde ninguém preside (Q-MA-1, FR-9806).
+        for edital in prefiltros.editais_sem_presidencia(escopo):
+            incluir(edital, GESTAO)
+    if escopo and ator.can("resultado:publicar"):
+        for edital in prefiltros.resultados_a_publicar(escopo):
+            incluir(edital, PUBLICADOR)
+    if escopo and ator.can(GERIR):
+        for edital in prefiltros.editais_com_definicao(escopo):
+            incluir(edital, ACESSOS)
+    if ator is not None and ator.can(nomes_da_formalizacao.CAPACIDADE):
+        for edital in prefiltros.editais_designados(ator):
+            incluir(edital, DESIGNACAO)
+
+    # A `104` uma vez para todos os Editais derivados, e não uma por Edital (revisão do #511):
+    # cada `do_edital` relia as alocações e a carga da pessoa.
+    derivados = [edital for edital, _ in a_derivar.values()]
     trabalho = (
-        da_104.do_ator(
-            ator, [edital for edital, _, _ in lidos], em_curso={e.id: [] for e, _, _ in lidos}
-        )
-        if lidos
-        else []
+        da_104.do_ator(ator, derivados, em_curso={e.id: [] for e in derivados}) if derivados else []
     )
-    for edital, base, perfis in sorted(lidos, key=lambda t: ordem_do_edital(t[0])):
+    for edital, bases in sorted(a_derivar.values(), key=lambda par: ordem_do_edital(par[0])):
         andamento = a.do_edital(edital, ator, agora=agora, trabalho=trabalho)
         if andamento is None:
             # O filtro de estado já deixou só Editais com andamento: `None` aqui é a leitura que
@@ -935,14 +1069,48 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
             continue
         itens = p.agrupar(andamento.providencias)
         governadas = centro.etapas_governadas(andamento.perfis)
-        if base == PRESIDENCIA:
-            fazer += linhas_do_edital(da_presidencia(itens), edital, (base,), governadas)
-            # **A espera é de quem age depois dela** (196, D-013): da presidência quando o ato
-            # seguinte é de quem conduz; de ninguém quando é do Publicador ou do candidato — a marca
-            # ali atribuía à pessoa o que não é dela (a decisão de base da espera da `160`).
-            espera += linhas_do_edital(esperas(itens), edital, bases_da_espera, governadas)
-        else:
-            fazer += linhas_do_edital(da_conferencia(itens, perfis), edital, (base,), governadas)
+        for base, perfis in bases:
+            if base in (PRESIDENCIA, GESTAO):
+                fazer += linhas_do_edital(da_presidencia(itens), edital, (base,), governadas)
+                # **A espera é de quem age depois dela** (D-013): de quem conduz quando o ato
+                # seguinte é dele; de ninguém quando é do Publicador ou do candidato.
+                espera += linhas_do_edital(
+                    esperas(itens),
+                    edital,
+                    lambda item, base=base: bases_da_espera(item, base),
+                    governadas,
+                )
+            elif base == CONFERENCIA:
+                fazer += linhas_do_edital(
+                    da_conferencia(itens, perfis), edital, (base,), governadas
+                )
+            elif base == PUBLICADOR:
+                fazer += linhas_do_edital(da_base(itens, a.PUBLICA), edital, (base,), governadas)
+                espera += linhas_do_edital(
+                    esperas_da_base(itens, a.PUBLICA), edital, (base,), governadas
+                )
+            elif base == ACESSOS:
+                fazer += linhas_do_edital(da_base(itens, a.ACESSOS), edital, (base,), governadas)
+            elif base == DESIGNACAO:
+                fazer += linhas_do_edital(da_base(itens, a.SETOR), edital, (base,), governadas)
+
+    # **Os atos do documento e os recursos**, pela leitura da `104` (R-006): constante no número de
+    # Editais, como na Lista. A avaliação não vem daqui: sai da carga, logo abaixo.
+    if escopo and any(
+        ator.can(permissao)
+        for permissao in (
+            "edital:elaborar",
+            "edital:homologar",
+            "edital:publicar",
+            "retificacao:elaborar",
+            "retificacao:homologar",
+            "retificacao:publicar",
+            "recurso:julgar",
+        )
+    ):
+        fazer += linhas_da_104(
+            da_104.do_ator(ator, prefiltros.editais_do_documento(escopo), avaliacoes=False)
+        )
 
     proximas = {}
     if any(

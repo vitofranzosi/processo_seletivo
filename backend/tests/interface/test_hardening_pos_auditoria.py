@@ -1150,7 +1150,8 @@ def test_a_acao_de_recursos_conta_so_as_pecas_que_aguardam_decisao(
     identificar(client, "marta.julgadora", ["julgador"])
 
     def rotulos():
-        lista = client.get(reverse("interface:lista")).content.decode()
+        # O número da pessoa está em Minhas atividades desde a `196` (FR-9819): a faixa saiu.
+        lista = client.get(reverse("interface:minhas-etapas")).content.decode()
         cartao = client.get(
             reverse("interface:detalhe", args=[cenario["edital"].id])
         ).content.decode()

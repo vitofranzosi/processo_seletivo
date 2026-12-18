@@ -66,13 +66,13 @@ Etapa, alocação à conferência, CPF coincidente). Ninguém passa a ver o que 
 **Teste independente**: com o Publicador num banco em que um Edital tem a ordem emitida e o resultado
 não publicado, a página lista "Publicar o resultado" com o link da tela; outra unidade não a vê.
 
-- [ ] T016 [P] [US1] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: o Publicador vê "Publicar o resultado" com a base "como Publicador" e o link com âncora da célula do Centro; o de outra unidade não; o definitivo à espera do prazo recursal está em "Aguardando prazo", "disponível em ‹data›", e não em "Requerem sua ação" (FR-9814, FR-9832, D-013)
-- [ ] T017 [P] [US1] (B) Teste de coerência **sem pré-filtro** em `T/interface/test_minhas_atividades_coerencia.py`: para o Publicador, a derivação roda em todos os Editais da unidade, e toda célula SUA de `PUBLICA` está na página (R-004, FR-9809, SC-3607)
-- [ ] T018 [US1] (B) Criar `M/interface/prefiltros.py` com `resultados_a_publicar(escopo)`: os Editais publicados não finais da unidade com `AtoDeOrdenacao` ou `ResultadoEtapa` de publicação própria mais recente que a última `PublicacaoResultado` ou `PublicacaoDaEtapa` daquele marco ou Etapa — em consultas de número fixo, com `ORDER BY` completo (R-003)
-- [ ] T019 [US1] (B) Em `M/interface/atividades.py`, `ler`: reunir os Editais de todas as bases num dicionário por id e chamar `andamento.do_edital` uma vez por Edital, dentro de `versao_vigente_da_requisicao()` (R-005, FR-9845); a base `publicador` filtra as providências de `responsavel == PUBLICA`
-- [ ] T020 [US1] (B) Em `M/interface/atividades.py`: a atividade da própria pessoa que espera uma data — *Aguarda* cujo `responsavel` é de uma base dela — entra em `aguardando_prazo` com "disponível em" (FR-9832, D-013)
+- [X] T016 [P] [US1] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: o Publicador vê "Publicar o resultado" com a base "como Publicador" e o link com âncora da célula do Centro; o de outra unidade não; o definitivo à espera do prazo recursal está em "Aguardando prazo", "disponível em ‹data›", e não em "Requerem sua ação" (FR-9814, FR-9832, D-013)
+- [X] T017 [P] [US1] (B) Teste de coerência **sem pré-filtro** em `T/interface/test_minhas_atividades_coerencia.py`: para o Publicador, a derivação roda em todos os Editais da unidade, e toda célula SUA de `PUBLICA` está na página (R-004, FR-9809, SC-3607)
+- [X] T018 [US1] (B) Criar `M/interface/prefiltros.py` com `resultados_a_publicar(escopo)`: os Editais publicados não finais da unidade com `AtoDeOrdenacao` ou `ResultadoEtapa` de publicação própria mais recente que a última `PublicacaoResultado` ou `PublicacaoDaEtapa` daquele marco ou Etapa — em consultas de número fixo, com `ORDER BY` completo (R-003)
+- [X] T019 [US1] (B) Em `M/interface/atividades.py`, `ler`: reunir os Editais de todas as bases num dicionário por id e chamar `andamento.do_edital` uma vez por Edital, dentro de `versao_vigente_da_requisicao()` (R-005, FR-9845); a base `publicador` filtra as providências de `responsavel == PUBLICA`
+- [X] T020 [US1] (B) Em `M/interface/atividades.py`: a atividade da própria pessoa que espera uma data — *Aguarda* cujo `responsavel` é de uma base dela — entra em `aguardando_prazo` com "disponível em" (FR-9832, D-013)
 - [ ] T021 [US1] (C) Em `M/interface/andamento.py`: a natureza `publicar_inscricoes` (linhas 20, 21, 22), de `M/divulgacao/application/inscricoes.py` (`cadeia`, `vigente`, `recurso_ate_do_preliminar`), com `responsavel = PUBLICA`; a homologação antes do fim do recurso do preliminar é *Aguarda* com `origem = PRAZO_RECURSAL`; e `inscricoes_a_publicar(escopo)` em `M/interface/prefiltros.py` (FR-9815, R-011). Teste em `T/unit/interface/test_andamento_situacoes.py`
-- [ ] T022 [P] [US1] (B) Custo em `T/performance/test_minhas_atividades_em_escala.py`: o Publicador com 1 e com 30 Editais publicados sem resultado a publicar tem o mesmo número de consultas; com resultado a publicar, no máximo o teto por Edital da `160` (FR-9844, FR-9846, FR-9847, SC-3606)
+- [X] T022 [P] [US1] (B) Custo em `T/performance/test_minhas_atividades_em_escala.py`: o Publicador com 1 e com 30 Editais publicados sem resultado a publicar tem o mesmo número de consultas; com resultado a publicar, no máximo o teto por Edital da `160` (FR-9844, FR-9846, FR-9847, SC-3606)
 
 **Checkpoint US1**: o achado da auditoria resolvido; quickstart B1, B2, C2.
 
@@ -84,11 +84,11 @@ FR-9813, FR-9802).
 **Teste independente**: com presidência e papel de Publicador no mesmo Edital, "Publicar o resultado"
 é uma linha com as duas bases.
 
-- [ ] T023 [P] [US3] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: presidência + Publicador, presidência + Julgador, presidência + alocação à conferência e presidência + acessos dão uma linha por ato, com as bases em texto, atribuídas primeiro; com uma base só, ela vai no título (FR-9811 a FR-9813, SC-3602)
-- [ ] T024 [P] [US3] (B) Teste de segregação em `T/interface/test_minhas_atividades.py`: quem submeteu ou homologou a versão não vê "Conferir e publicar o Edital" dela; o Julgador impedido num recurso continua vendo "Decidir recursos (N)" com o número do Centro, e a tela da peça nomeia o impedimento (FR-9802, R-020)
-- [ ] T025 [US3] (B) Em `M/interface/atividades.py`: a base `julgador`, a partir de `trabalho._dos_recursos` (já em lote), com a contagem que o Centro mostra, sem perguntar impedimento por recurso (FR-9802, FR-9819, R-020)
-- [ ] T026 [US3] (B) Em `M/interface/atividades.py`: as bases da unidade leem só os Processos do escopo da identidade, não finais, e só Editais não cancelados; e cada base conta só com papel vigente, vínculo ativo, designação sem revogação e pessoa não suspensa, lidos de onde as telas os leem (FR-9800, FR-9801, FR-9803, FR-9805)
-- [ ] T027 [P] [US3] (B) Custo em `T/performance/test_minhas_atividades_em_escala.py`, **parametrizado por base** da tabela de orçamento da spec — presidência, Gestor, alocação à conferência, designação, Elaborador, Homologador, Publicador do documento, Publicador de resultados e de inscrições, Julgador, acessos e comunicado: cada uma, com 1 e com 30 Editais publicados sem trabalho para ela, tem o mesmo número de consultas; e a pessoa com **todas** as bases também; e o mesmo Edital trazido por três bases é derivado uma vez (FR-9844, FR-9845, FR-9847, SC-3606)
+- [X] T023 [P] [US3] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: presidência + Publicador, presidência + Julgador, presidência + alocação à conferência e presidência + acessos dão uma linha por ato, com as bases em texto, atribuídas primeiro; com uma base só, ela vai no título (FR-9811 a FR-9813, SC-3602)
+- [X] T024 [P] [US3] (B) Teste de segregação em `T/interface/test_minhas_atividades.py`: quem submeteu ou homologou a versão não vê "Conferir e publicar o Edital" dela; o Julgador impedido num recurso continua vendo "Decidir recursos (N)" com o número do Centro, e a tela da peça nomeia o impedimento (FR-9802, R-020)
+- [X] T025 [US3] (B) Em `M/interface/atividades.py`: a base `julgador`, a partir de `trabalho._dos_recursos` (já em lote), com a contagem que o Centro mostra, sem perguntar impedimento por recurso (FR-9802, FR-9819, R-020)
+- [X] T026 [US3] (B) Em `M/interface/atividades.py`: as bases da unidade leem só os Processos do escopo da identidade, não finais, e só Editais não cancelados; e cada base conta só com papel vigente, vínculo ativo, designação sem revogação e pessoa não suspensa, lidos de onde as telas os leem (FR-9800, FR-9801, FR-9803, FR-9805)
+- [X] T027 [P] [US3] (B) Custo em `T/performance/test_minhas_atividades_em_escala.py`, **parametrizado por base** da tabela de orçamento da spec — presidência, Gestor, alocação à conferência, designação, Elaborador, Homologador, Publicador do documento, Publicador de resultados e de inscrições, Julgador, acessos e comunicado: cada uma, com 1 e com 30 Editais publicados sem trabalho para ela, tem o mesmo número de consultas; e a pessoa com **todas** as bases também; e o mesmo Edital trazido por três bases é derivado uma vez (FR-9844, FR-9845, FR-9847, SC-3606)
 
 **Checkpoint US3**: quickstart B11.
 
@@ -100,13 +100,13 @@ agir (FR-9806, FR-9807, R-002).
 **Teste independente**: dois Processos, um com presidência ativa e outro sem; o Gestor sem vínculo
 vê a condução só do segundo, e o Centro do primeiro a mostra "com outro papel", com o link.
 
-- [ ] T028 [P] [US6] (B) Teste em `T/interface/test_andamento_coerencia.py`, **antes** da mudança: o Gestor sem vínculo num Processo com presidência ativa vê a condução em "Com outros papéis — Quem conduz a seleção", com o link; num Processo sem presidência ativa, como sua; a presidência continua vendo como sua (FR-9807)
-- [ ] T029 [US6] (B) Em `M/comissoes/application/selectors.py`: `processos_com_presidencia_ativa(processo_ids)`, uma consulta para todos (R-002)
-- [ ] T030 [US6] (B) Em `M/interface/andamento.py`: `Alcance.responde_pela_conducao`, lido em lote; `pratica(CONDUZ)` passa a usá-lo; `Alcance.conduz` continua a porta do domínio (R-002)
-- [ ] T031 [US6] (B) Em `M/interface/providencias.py` e `M/interface/andamento.py`: `pode` em `Providencia`, separado de `sua`; `url = celula.url if pode else ""`; e em `M/interface/templates/interface/centro_do_edital.html`, a providência de outro papel com `pode` ganha o link do ato (contrato das telas, Centro)
-- [ ] T032 [US6] (B) Em `M/interface/atividades.py`: a base `gestao` — os Editais publicados ou encerrados dos Processos não finais sem presidência ativa —, com a base "por gestão" (FR-9806, FR-9829)
+- [X] T028 [P] [US6] (B) Teste em `T/interface/test_andamento_coerencia.py`, **antes** da mudança: o Gestor sem vínculo num Processo com presidência ativa vê a condução em "Com outros papéis — Quem conduz a seleção", com o link; num Processo sem presidência ativa, como sua; a presidência continua vendo como sua (FR-9807)
+- [X] T029 [US6] (B) Em `M/comissoes/application/selectors.py`: `processos_com_presidencia_ativa(processo_ids)`, uma consulta para todos (R-002)
+- [X] T030 [US6] (B) Em `M/interface/andamento.py`: `Alcance.responde_pela_conducao`, lido em lote; `pratica(CONDUZ)` passa a usá-lo; `Alcance.conduz` continua a porta do domínio (R-002)
+- [X] T031 [US6] (B) Em `M/interface/providencias.py` e `M/interface/andamento.py`: `pode` em `Providencia`, separado de `sua`; `url = celula.url if pode else ""`; e em `M/interface/templates/interface/centro_do_edital.html`, a providência de outro papel com `pode` ganha o link do ato (contrato das telas, Centro)
+- [X] T032 [US6] (B) Em `M/interface/atividades.py`: a base `gestao` — os Editais publicados ou encerrados dos Processos não finais sem presidência ativa —, com a base "por gestão" (FR-9806, FR-9829)
 - [ ] T033 [US6] (C) Em `M/interface/atividades.py`, as providências de Processo, lidas em lote para os Processos da unidade, para o Gestor: "Constituir a comissão e designar a presidência" (linha 8, Processo ativo sem comissão ou sem presidência ativa), "Ativar o Processo" (linha 6) e "Encerrar o Processo" (linha 86, todos os Editais finais, pela `Q-MA-4`); encerrar o Edital continua fora (FR-9821, FR-9822, FR-9827). Teste em `T/interface/test_minhas_atividades.py`
-- [ ] T034 [P] [US6] (B) Custo em `T/performance/test_minhas_atividades_em_escala.py`: o Gestor sem vínculo numa unidade com 1 e com 30 Processos **com** presidência ativa tem o mesmo número de consultas, e a derivação não roda (FR-9844, SC-3606)
+- [X] T034 [P] [US6] (B) Custo em `T/performance/test_minhas_atividades_em_escala.py`: o Gestor sem vínculo numa unidade com 1 e com 30 Processos **com** presidência ativa tem o mesmo número de consultas, e a derivação não roda (FR-9844, SC-3606)
 
 **Checkpoint US6**: quickstart B7 a B10; a divergência do C14 não se repete.
 
@@ -117,9 +117,9 @@ vê a condução só do segundo, e o Centro do primeiro a mostra "com outro pape
 **Teste independente**: no C01, depois do envio, o Homologador vê "Homologar o Edital"; depois da
 homologação, a Publicadora que não homologou vê "Conferir e publicar o Edital".
 
-- [ ] T035 [P] [US5] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: a sequência do C01 por três identidades; "Corrigir a Retificação devolvida" com o motivo, para todo Elaborador da unidade, dizendo quem iniciou; "desde" com a origem (FR-9822, FR-9837)
-- [ ] T036 [US5] (B) Em `M/interface/trabalho.py`: `iniciado_por` em `ObjetoDeTrabalho`, a partir de `participantes_em_lote`, sem consulta por Edital; teste em `T/unit/interface/test_trabalho_do_ator.py` (Q-MA-3)
-- [ ] T037 [US5] (B) Em `M/interface/atividades.py`: as bases `elaborador`, `homologador` e `publicador` do documento, por `trabalho.do_ator` sobre os Editais da unidade em elaboração, em revisão e homologados e sobre as Retificações em curso, convertidos por `Providencia.do_objeto` (R-006)
+- [X] T035 [P] [US5] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: a sequência do C01 por três identidades; "Corrigir a Retificação devolvida" com o motivo, para todo Elaborador da unidade, dizendo quem iniciou; "desde" com a origem (FR-9822, FR-9837)
+- [X] T036 [US5] (B) Em `M/interface/trabalho.py`: `iniciado_por` em `ObjetoDeTrabalho`, a partir de `participantes_em_lote`, sem consulta por Edital; teste em `T/unit/interface/test_trabalho_do_ator.py` (Q-MA-3)
+- [X] T037 [US5] (B) Em `M/interface/atividades.py`: as bases `elaborador`, `homologador` e `publicador` do documento, por `trabalho.do_ator` sobre os Editais da unidade em elaboração, em revisão e homologados e sobre as Retificações em curso, convertidos por `Providencia.do_objeto` (R-006)
 - [ ] T038 [US5] (C) Em `M/interface/andamento.py`: a natureza `alocar` ("Alocar membros à Etapa", linha 9) e a célula da agenda "incluir na agenda publicada quem passou a participar" (linha 37), as duas de `CONDUZ` (FR-9821, R-011). Teste em `T/unit/interface/test_andamento_situacoes.py`
 - [ ] T039 [US5] (C) Em `M/coincidencias/application/selectors.py`, `resumos_para_atividades`: o membro alocado à conferência de todos os Perfis também analisa, sem novo e-mail (FR-9823); teste em `T/interface/test_minhas_atividades.py`
 
@@ -133,9 +133,9 @@ FR-9820).
 **Teste independente**: no C08, quem conduz vê "Instruir o recurso" e o Julgador vê "Decidir
 recursos"; no C17, a presidência vê "Designar quem recebe os documentos".
 
-- [ ] T040 [P] [US4] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: "Definir os documentos que vão ao setor" para quem conduz; "Designar quem recebe os documentos" para a presidência e para quem administra acessos, uma linha só para quem tem as duas; "Exportar os documentos de N pessoas aptas", "designada a você" (FR-9820)
-- [ ] T041 [US4] (B) Em `M/interface/andamento.py`: `Alcance` com `acessos` e `setor`, e `pratica` cobrindo `ACESSOS` e `SETOR`, pelos predicados que as telas da formalização leem (R-003, data-model)
-- [ ] T042 [US4] (B) Em `M/interface/prefiltros.py` e `M/interface/atividades.py`: a base `acessos` (Editais com pessoa apta sem designação vigente que a alcance) e a base `designacao` (as designações vigentes da pessoa), as duas lendo só a passagem ao setor, e não a derivação inteira (R-003)
+- [X] T040 [P] [US4] (B) Teste de jornada em `T/interface/test_minhas_atividades.py`: "Definir os documentos que vão ao setor" para quem conduz; "Designar quem recebe os documentos" para a presidência e para quem administra acessos, uma linha só para quem tem as duas; "Exportar os documentos de N pessoas aptas", "designada a você" (FR-9820)
+- [X] T041 [US4] (B) Em `M/interface/andamento.py`: `Alcance` com `acessos` e `setor`, e `pratica` cobrindo `ACESSOS` e `SETOR`, pelos predicados que as telas da formalização leem (R-003, data-model)
+- [X] T042 [US4] (B) Em `M/interface/prefiltros.py` e `M/interface/atividades.py`: a base `acessos` (Editais com pessoa apta sem designação vigente que a alcance) e a base `designacao` (as designações vigentes da pessoa), as duas lendo só a passagem ao setor, e não a derivação inteira (R-003)
 - [ ] T043 [US4] (C) Em `M/interface/andamento.py`: a natureza `instruir` (linha 67a) — `Recurso` com `JuizoDeAdmissibilidade` que o admitiu, sem `AtoDeInstrucao` nem `DecisaoRecurso` —, de `CONDUZ`, com o link da peça (FR-9819, R-011). Testes em `T/unit/interface/test_andamento_situacoes.py` e, de jornada, em `T/interface/test_minhas_atividades.py`
 
 **Checkpoint US4**: quickstart B5, B6, C1.
@@ -147,9 +147,9 @@ recursos"; no C17, a presidência vê "Designar quem recebe os documentos".
 **Teste independente**: a Lista de qualquer identidade não tem itens de trabalho nem número, tem o
 link, e não custa mais.
 
-- [ ] T044 [P] [US7] (B) Testes em `T/interface/test_organizacao_da_lista.py` (reescrito no que era da faixa) e em `T/performance/test_trabalho_em_escala.py`: a frase com o link, sem número; nenhuma frase "Nenhum ato… aguarda você"; o custo da Lista igual ou menor (FR-9843, SC-3608)
-- [ ] T045 [US7] (B) Em `M/interface/views.py` (`lista`) e `M/interface/templates/interface/lista.html`: tirar a faixa e pôr a frase, sem número (FR-9842); `trabalho.Faixa` continua para `M/interface/pagina_do_processo.py` (R-014)
-- [ ] T046 [P] [US7] (B) Em `doc/cenarios-de-treinamento/guia-da-equipe.md` e `doc/cenarios-de-treinamento/manual-de-operacao.md`: todos os papéis começam em "Minhas atividades"; o Julgador deixa de ser mandado à faixa (R-018)
+- [X] T044 [P] [US7] (B) Testes em `T/interface/test_organizacao_da_lista.py` (reescrito no que era da faixa) e em `T/performance/test_trabalho_em_escala.py`: a frase com o link, sem número; nenhuma frase "Nenhum ato… aguarda você"; o custo da Lista igual ou menor (FR-9843, SC-3608)
+- [X] T045 [US7] (B) Em `M/interface/views.py` (`lista`) e `M/interface/templates/interface/lista.html`: tirar a faixa e pôr a frase, sem número (FR-9842); `trabalho.Faixa` continua para `M/interface/pagina_do_processo.py` (R-014)
+- [X] T046 [P] [US7] (B) Em `doc/cenarios-de-treinamento/guia-da-equipe.md` e `doc/cenarios-de-treinamento/manual-de-operacao.md`: todos os papéis começam em "Minhas atividades"; o Julgador deixa de ser mandado à faixa (R-018)
 
 **Checkpoint US7**: quickstart B3.
 
@@ -174,7 +174,7 @@ com quem resolve, e o Elaborador vê "Retificar o Edital" com o link da Retifica
 
 - [ ] T053 (C) Criar `M/interface/cobertura.py`, o registro natureza → linhas da matriz e decisão, e `T/interface/test_cobertura_operacional.py`: toda natureza emitida pela derivação nos testes do andamento e nos cenários de treinamento está no registro, e toda natureza do registro existe na derivação (FR-9810, R-013, SC-3610)
 - [ ] T054 (B) Em `M/interface/atividades.py`: a base `comunicado` — os `RascunhoDeComunicado` da unidade, só onde a chave `COMUNICADOS_DO_EDITAL` está ligada (FR-9824); teste com a chave desligada e ligada
-- [ ] T055 (B) Em `M/interface/atividades.py` e no modelo: a nota de cobertura diz só o que fica fora — as ações por intenção, o que está com outra pessoa, a exportação para a matrícula (`Q-MA-5`) e o encerramento do Edital —; e "Nada depende de você agora" perde "no que esta página cobre" quando a nota não tiver mais pendência de responsável fora (FR-9828, FR-9835, FR-9836, FR-9838)
+- [X] T055 (B) Em `M/interface/atividades.py` e no modelo: a nota de cobertura diz só o que fica fora — as ações por intenção, o que está com outra pessoa, a exportação para a matrícula (`Q-MA-5`) e o encerramento do Edital —; e "Nada depende de você agora" perde "no que esta página cobre" quando a nota não tiver mais pendência de responsável fora (FR-9828, FR-9835, FR-9836, FR-9838)
 - [ ] T056 Testes de coerência finais em `T/interface/test_minhas_atividades_coerencia.py`, para cada identidade dos cenários (presidência, avaliação, conferência, Gestor, Elaborador, Homologador, Publicador, Julgador, acessos, formalização), sem pré-filtro: 100% das linhas da derivação são células SUA do Centro, e 100% das células SUA estão na página, salvo as da FR-9835; e o Edital que não pôde ser lido é nomeado, qualquer que seja a base; e a página não grava nada nem concede permissão — o número de escritas de uma requisição é zero (FR-9804, FR-9809, FR-9839, FR-9840, SC-3603, SC-3604, SC-3607)
 - [ ] T057 [P] Nota das Novidades em `M/novidades/novidades.toml`, pela curadoria (`doc/curadoria-das-novidades.md`): título que promete o ganho, duas frases em "você", um exemplo concreto
 - [ ] T058 `cd backend && make lint check test-pg`; o quickstart do incremento percorrido, que é a verificação do SC-3600 e do SC-3601 pela interface — com os cenários da CEN-1 onde estiverem marcados e, sem eles, o SC-3600 registrado como parcial (ver Dependencies); capturas "depois" em `specs/196-minhas-atividades-de-todas-as-responsabilidades/capturas/depois/`; `specs/196-minhas-atividades-de-todas-as-responsabilidades/verificacao.md` com o que foi conferido e o que não
