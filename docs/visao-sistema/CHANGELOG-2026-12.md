@@ -725,3 +725,18 @@ O usuário decidiu cobrar em Minhas atividades a publicação das inscrições, 
 
 - **As telas não foram percorridas no navegador.**
 - **O Centro muda a fase em que abre** para quem não tem ação própria, enquanto a publicação estiver devida. Os testes dos cenários C06 e C08 e o do encerramento foram ajustados a isso.
+
+# Atualização de 18/12/2026 da Visão do Sistema: as Novidades dos PRs #645, #647, #648, #649 e #650
+
+Os cinco entraram na `main` em 18/12. A curadoria deu destino a cada um:
+
+- **#647 e #648** (Minhas atividades: Etapa sem avaliador, comunicado em rascunho e a publicação das inscrições devida) juntam-se à nota *Tudo o que depende de você, numa página só*, que já citava a 196.
+- **#649** (a tela própria de instrução do recurso, spec 197) ganha a nota *Instrua o recurso numa tela própria, sem precisar julgá-lo*: melhoria, relevante, com exemplo.
+- **#645** (os cenários C21, C22 e C23) ganha uma nota incremental, presa a `CENARIOS_DE_TREINAMENTO`, como a dos cenários da 134.
+- **#650** (a espera do teste da jornada do Requerimento) vai para o `[[sem_nota]]` dos testes: nada muda para quem usa.
+
+O roteiro voltou a dizer *"Nada pendente"*. Na Visão:
+- a contagem das Novidades foi atualizada;
+- a seção dos cenários de treinamento passa a dizer *vinte e três* e ganha as linhas do C21, do C22 e do C23.
+
+**Conferido:** `tests/novidades` e as citações passaram, e a página não tem `id` repetido nem âncora sem destino. Nenhuma tela foi percorrida.
