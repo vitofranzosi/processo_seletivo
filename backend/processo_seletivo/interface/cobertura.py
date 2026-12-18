@@ -48,6 +48,8 @@ DA_DERIVACAO = {
     "avisar": Cobertura(("30", "31", "32"), ENTRA),
     "agenda": Cobertura(("34", "35", "37"), ENTRA),
     "publicar_etapa": Cobertura(("38", "39"), ENTRA),
+    # A publicação das inscrições devida, decidida pelo usuário em 18/12 (D-007 da `148`, revista).
+    "publicar_inscricoes": Cobertura(("20", "21", "22"), ENTRA),
     "recurso": Cobertura(
         ("67",), "entra pela leitura da `104`, com o número que o Centro mostra (R-020)"
     ),
@@ -87,9 +89,6 @@ FORA = {
 
 #: As linhas que a `196` ainda não cobre, e por quê — para a decisão do usuário.
 PENDENTES = {
-    "20": "a publicação das inscrições não é declarada pelo Edital: cobrá-la seria inventar regra",
-    "21": "idem",
-    "22": "idem",
     "60": "acervo sem quadro: é da Supervisão, e a saída por Retificação fica no Centro (18/12)",
     "68": "todos os Julgadores impedidos: a leitura é da Supervisão, por recurso",
 }

@@ -40,9 +40,9 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 17 | AÇÃO, inclusive o conferente | FR-9823 | — | CPF coincidente pendente, com alocação à conferência de todos os Perfis |
 | 18 | IMP | FR-9830, FR-9818 | — | idem, com a participação aguardando o CPF |
 | 19 | IMP, dizendo quem resolve | FR-9818 | — | participação impedida |
-| 20 | AÇÃO, Publicador | FR-9815 | — | inscrições encerradas, relação não publicada |
-| 21 | AÇÃO, Publicador | FR-9815 | — | análise das inscrições concluída, preliminar não publicado |
-| 22 | AÇÃO / ESP | FR-9815 | — | preliminar publicado, com e sem o recurso encerrado |
+| 20 | AÇÃO, Publicador (decidida em 18/12) | FR-9815 | — | inscrições encerradas, relação não publicada |
+| 21 | AÇÃO, Publicador, só com análise antes da classificação (decidida em 18/12) | FR-9815 | — | análise das inscrições concluída, preliminar não publicado |
+| 22 | AÇÃO / ESP, salvo com a análise só depois da classificação (decidida em 18/12) | FR-9815 | — | preliminar publicado, com e sem o recurso encerrado |
 | 23 | AÇÃO, avaliação, uma vez | FR-9826 | C05, C18, C19 | — |
 | 24 | fora (MA-2) | FR-9835 | — | — |
 | 25 | AÇÃO, quem conduz | FR-9829 | C20 | — |

@@ -123,6 +123,10 @@ AGENDA = "agenda"
 FORMALIZACAO = "formalizacao"
 #: A publicação própria do resultado da Etapa (185, FR-8715): a preliminar e a definitiva.
 PUBLICAR_ETAPA = "publicar_etapa"
+#: A publicação das inscrições devida (196, FR-9815, linhas 20 a 22): a relação de recebidas, o
+#: preliminar da análise e a homologação. Opcional para o fluxo (FR-5401 da `148`), devida para quem
+#: publica (D-007 da `148`, revista em 18/12).
+PUBLICAR_INSCRICOES = "publicar_inscricoes"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
 
@@ -662,6 +666,119 @@ _PUBLICACAO_DEPOIS = {
     "etapa_sem_convocados": "a convocação da Etapa não chamou ninguém",
     "etapa_com_resultado_pendente": "há convocados ainda sem resultado consolidado",
 }
+
+
+#: As três publicações das inscrições, na ordem de sentido único da FR-5405 da `148`.
+_PUBLICACAO_DAS_INSCRICOES = {
+    "RECEBIDAS": "Publicar a relação de inscrições recebidas",
+    "PRELIMINAR": "Publicar o resultado preliminar da análise das inscrições",
+    "HOMOLOGACAO": "Publicar a homologação das inscrições",
+}
+#: Que análise das inscrições o Edital tem, para a cobrança (18/12): nenhuma Etapa decisória e
+#: eliminatória que alcance todas; uma antes da classificação; ou só depois dela, governada pelo
+#: corte (a forma do 77/2026).
+SEM_ANALISE, ANALISE_ANTES, ANALISE_DEPOIS = "sem", "antes", "depois"
+#: A frase da tela da `148` quando há caso de CPF coincidente pendente (`aferir`).
+RAZAO_DO_CPF_NA_PUBLICACAO = (
+    "a publicação aguarda a conclusão institucional de coincidências de CPF"
+)
+
+
+def etapas_governadas(conteudo):
+    """As Etapas que um corte alimenta: só a faixa participa, e elas vêm depois da classificação."""
+    from processo_seletivo.classificacao.domain import faixa
+
+    return {
+        str(faixa.etapa_governada(m.get("cutRule")))
+        for p in (conteudo or {}).get("profiles") or []
+        for m in p.get("classificationMilestones") or []
+        if faixa.etapa_governada(m.get("cutRule"))
+    }
+
+
+def analise_das_inscricoes(conteudo):
+    """`(tipo, ids)` da análise das inscrições, para a cobrança da publicação (196, FR-9815).
+
+    As candidatas são as da tela da `148` (`etapas_de_analise`: decisórias, eliminatórias e que
+    alcançam todas). **"Antes da classificação" é não ser governada por corte**: a Etapa governada
+    só recebe a faixa, e por isso vem depois da ordem. Quando todas as candidatas são governadas, a
+    tela exige resultado de toda inscrição numa Etapa de que só a faixa participa, e recusa o
+    preliminar e a homologação — com e sem análise. O usuário decidiu (opção A, 18/12): nesse Edital
+    só a relação de recebidas é cobrada.
+    """
+    from processo_seletivo.divulgacao.domain.inscricoes import etapas_de_analise
+
+    candidatas = [str(etapa.get("id")) for etapa in etapas_de_analise(conteudo)]
+    if not candidatas:
+        return SEM_ANALISE, ()
+    antes = tuple(e for e in candidatas if e not in etapas_governadas(conteudo))
+    return (ANALISE_ANTES, antes) if antes else (ANALISE_DEPOIS, ())
+
+
+def situacoes_da_publicacao_das_inscricoes(f):
+    """As publicações das inscrições devidas agora (196, FR-9815; D-007 da `148`, revista) — pura.
+
+    `f` traz `encerradas` (o período terminou), `enviadas`, `vigente` (a natureza do ato vigente, ou
+    `None`), `analise` (`SEM_ANALISE`, `ANALISE_ANTES` ou `ANALISE_DEPOIS`), `analise_concluida`,
+    `prazo_ate` (o fim do prazo de recurso do preliminar, ainda correndo), `disputa` (a frase da
+    tela que impede a homologação: recurso ou reavaliação por concluir), `cpf_pendente` e a `url`
+    da tela.
+
+    **Com caso de CPF coincidente pendente, toda publicação espera** (182): a tela recusa todas as
+    naturezas enquanto a conclusão institucional falta, e cobrá-las como pendentes levaria a uma
+    recusa (FR-9840). Esperam, com a frase da tela.
+
+    **Devida, e não exigida**: nada trava o certame por falta dela (FR-5401 da `148`). **A natureza
+    posterior dispensa as anteriores** (FR-5405): com o preliminar vigente, a relação de recebidas
+    não é mais cobrada.
+    """
+    if not f.get("encerradas") or not f.get("enviadas"):
+        return []
+    vigente = f.get("vigente")
+    if vigente == "HOMOLOGACAO":
+        return []
+    url = f.get("url") or ""
+
+    def celula(situacao, natureza, **campos):
+        return _c(
+            situacao,
+            natureza=PUBLICAR_INSCRICOES,
+            ato=_PUBLICACAO_DAS_INSCRICOES[natureza],
+            responsavel=PUBLICA,
+            url=f"{url}?natureza={natureza}" if url else "",
+            **campos,
+        )
+
+    celulas = []
+    if vigente is None:
+        celulas.append(celula(PENDENTE, "RECEBIDAS"))
+    analise = f.get("analise")
+    if analise == SEM_ANALISE:
+        celulas.append(celula(PENDENTE, "HOMOLOGACAO"))
+    elif analise == ANALISE_ANTES:
+        if vigente != "PRELIMINAR":
+            if f.get("analise_concluida"):
+                celulas.append(celula(PENDENTE, "PRELIMINAR"))
+        elif f.get("prazo_ate"):
+            celulas.append(
+                celula(
+                    AGUARDA,
+                    "HOMOLOGACAO",
+                    razao="o prazo de recurso do resultado preliminar está correndo",
+                    ate=f["prazo_ate"],
+                    origem=ORIGEM_PRAZO_RECURSAL,
+                )
+            )
+        elif f.get("disputa"):
+            celulas.append(celula(AGUARDA, "HOMOLOGACAO", razao=f["disputa"]))
+        else:
+            celulas.append(celula(PENDENTE, "HOMOLOGACAO"))
+    if f.get("cpf_pendente"):
+        celulas = [
+            replace(c, situacao=AGUARDA, razao=RAZAO_DO_CPF_NA_PUBLICACAO, ate=None, origem="")
+            for c in celulas
+        ]
+    return celulas
 
 
 def situacao_da_publicacao_propria(f):
@@ -2350,6 +2467,7 @@ class _Leitor:
         formalizacao = self._providencias_da_formalizacao() if pedidos is None else None
         if pedidos is None:
             self._providencias_da_validade()
+            self._providencias_da_publicacao_das_inscricoes()
             self._providencias_da_instrucao()
         return Andamento(
             perfis=perfis,
@@ -2369,15 +2487,38 @@ class _Leitor:
         )
 
     def _perfis_das_inscricoes(self):
-        """O Perfil de cada inscrição e quantas por Perfil, numa consulta para o Edital (D-013)."""
+        """O Perfil de cada inscrição e quantas por Perfil, numa consulta para o Edital (D-013).
+
+        **E a natureza da publicação das inscrições vigente** (196, FR-9815), na mesma consulta: a
+        cobrança da publicação precisa dela em todo Edital com inscrição enviada, e uma leitura à
+        parte custaria uma consulta por Edital presidido, acima dos tetos da `160` (sorteio 25 e
+        pontuação 34, medidos em 18/12). A subconsulta não depende da linha: o PostgreSQL a avalia
+        uma vez. Sem inscrição enviada não há linha, e não há o que cobrar.
+        """
+        from django.db.models import Exists, OuterRef, Subquery
+
+        from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
+        from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
         from processo_seletivo.inscricoes.models import Inscricao
 
+        vigente = PublicacaoDasInscricoes.objects.filter(
+            edital=OuterRef("edital"), sucessoras__isnull=True
+        ).values("natureza")[:1]
+        # Se o Edital tem algum caso de CPF coincidente: sem caso, nenhum pende, e a publicação não
+        # precisa aferir a participação (a mesma razão de custo).
+        caso = CasoDeCpfCoincidente.objects.filter(edital_id=OuterRef("edital"))
         perfil_de, quantas = {}, {}
-        for inscricao, perfil in Inscricao.objects.filter(
-            edital=self.edital, status=Inscricao.Status.SUBMETIDA
-        ).values_list("id", "profile_id"):
+        self.publicacao_das_inscricoes = None
+        self.ha_caso_de_cpf = False
+        for inscricao, perfil, publicada, ha_caso in (
+            Inscricao.objects.filter(edital=self.edital, status=Inscricao.Status.SUBMETIDA)
+            .annotate(_publicada=Subquery(vigente), _caso=Exists(caso))
+            .values_list("id", "profile_id", "_publicada", "_caso")
+        ):
             perfil_de[str(inscricao)] = str(perfil)
             quantas[str(perfil)] = quantas.get(str(perfil), 0) + 1
+            self.publicacao_das_inscricoes = publicada
+            self.ha_caso_de_cpf = ha_caso
         return perfil_de, quantas
 
     # --- as Etapas (no Edital inteiro, como a distribuição as lê) -------------------------
@@ -2385,18 +2526,12 @@ class _Leitor:
     def _etapas_no_edital(self, expectativa):
         from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
         from processo_seletivo.avaliacoes.domain.conjunto import recusa_por_inscricoes_em_curso
-        from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.resultados.application import prontidao
 
         em_curso = recusa_por_inscricoes_em_curso(
             self.conteudo, self.agora, suspensao=self.suspensao_das_inscricoes
         )
-        governadas = {
-            faixa.etapa_governada(m.get("cutRule"))
-            for p in self.conteudo.get("profiles") or []
-            for m in p.get("classificationMilestones") or []
-            if faixa.etapa_governada(m.get("cutRule"))
-        }
+        governadas = etapas_governadas(self.conteudo)
         minhas = {
             str(objeto.chave[2]): objeto
             for objeto in self.trabalho
@@ -3433,6 +3568,105 @@ class _Leitor:
                 contagem=len(pecas),
             )
         )
+
+    def _providencias_da_publicacao_das_inscricoes(self):
+        """As publicações das inscrições devidas (196, FR-9815, linhas 20 a 22).
+
+        **Só na leitura do Edital inteiro**, como a validade: a publicação é do Edital. A natureza
+        vigente vem com as inscrições enviadas (`_perfis_das_inscricoes`); a cadeia se lê só com o
+        preliminar vigente, e os recursos e as reavaliações só com o prazo dele terminado, pelas
+        perguntas da própria tela da `148`.
+        """
+        from processo_seletivo.avaliacoes.domain.conjunto import recusa_por_inscricoes_em_curso
+        from processo_seletivo.divulgacao.application import inscricoes as publicacao
+
+        enviadas = sum(self.inscritos_por_perfil.values())
+        em_curso = recusa_por_inscricoes_em_curso(
+            self.conteudo, self.agora, suspensao=self.suspensao_das_inscricoes
+        )
+        if not enviadas or em_curso is not None:
+            return
+        analise, ids = analise_das_inscricoes(self.conteudo)
+        vigente = self.publicacao_das_inscricoes
+        fatos = {
+            "encerradas": True,
+            "enviadas": enviadas,
+            "vigente": vigente,
+            "analise": analise,
+            "analise_concluida": (
+                analise == ANALISE_ANTES
+                and vigente in (None, "RECEBIDAS")
+                and self._analise_concluida(ids, enviadas)
+            ),
+            "url": (
+                reverse("interface:publicacoes-das-inscricoes", args=[self.edital.id])
+                if self.alcance.publica
+                else ""
+            ),
+        }
+        if analise == ANALISE_ANTES and vigente == "PRELIMINAR":
+            # Só aqui a cadeia se lê: o prazo e a Etapa do preliminar, e as perguntas da tela.
+            atos = publicacao.cadeia(self.edital)
+            preliminar = publicacao.recurso_ate_do_preliminar(atos)
+            if (
+                preliminar is not None
+                and preliminar.recurso_ate
+                and self.agora <= (preliminar.recurso_ate)
+            ):
+                fatos["prazo_ate"] = preliminar.recurso_ate
+            else:
+                etapa_id = publicacao.etapa_da_cadeia(atos)
+                disputa = (
+                    publicacao.disputa_em_aberto(self.edital, etapa_id, atos, self.agora)
+                    if etapa_id
+                    else []
+                )
+                fatos["disputa"] = disputa[0][1] if disputa else ""
+        fatos["cpf_pendente"] = self.ha_caso_de_cpf and self._caso_de_cpf_pendente()
+        onde = "A publicação das inscrições"
+        for celula in situacoes_da_publicacao_das_inscricoes(fatos):
+            self._acrescentar(
+                celula, onde=onde, chave=(PUBLICAR_INSCRICOES, celula.ato, celula.situacao)
+            )
+
+    def _caso_de_cpf_pendente(self):
+        """Há caso de CPF coincidente pendente? A porta que a tela da `148` pergunta (`aferir`).
+
+        Só no Edital que tem caso: a recusa já lida pelo panorama responde sem consulta; sem ela, a
+        participação se afere como a tela afere.
+        """
+        from processo_seletivo.coincidencias.application import participacao
+
+        recusa = self._recusa_da_participacao
+        if recusa is not None and recusa[0] == participacao.CASO_PENDENTE:
+            return True
+        return bool(
+            participacao.aferir(edital_id=self.edital.id, instante=self.agora).casos_pendentes
+        )
+
+    def _analise_concluida(self, ids, enviadas):
+        """Toda inscrição enviada tem resultado vigente numa Etapa de análise? (FR-5411 da `148`).
+
+        A pergunta da tela, e não a situação da Etapa no Centro: a análise das inscrições muitas
+        vezes não alimenta marco nenhum, e ali o Centro a diz "sem efeito no GPS", sem nunca a dar
+        por concluída. Uma consulta, só no Edital com análise e sem o preliminar.
+        """
+        from django.db.models import Count
+
+        from processo_seletivo.inscricoes.models import Inscricao
+        from processo_seletivo.resultados.models import ResultadoEtapa
+
+        analisadas = (
+            ResultadoEtapa.vigentes.filter(
+                inscricao__edital=self.edital,
+                inscricao__status=Inscricao.Status.SUBMETIDA,
+                etapa_id__in=ids,
+            )
+            .values("etapa_id")
+            .annotate(quantas=Count("inscricao", distinct=True))
+            .values_list("quantas", flat=True)
+        )
+        return any(quantas >= enviadas for quantas in analisadas)
 
     def _providencias_da_validade(self):
         """O início da validade pendente, e o término a 60 dias ou menos (187, FR-8942, FR-8943).

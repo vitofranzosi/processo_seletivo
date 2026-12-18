@@ -85,8 +85,14 @@ def test_a_publicadora_de_outra_unidade_nao_ve_nada_e_a_derivacao_nao_roda(clien
 
 
 def test_sem_resultado_a_publicar_o_publicador_nao_paga_a_derivacao(client, base, espiao):
-    """D-009, FR-9844, FR-9845: o pré-filtro decide onde a derivação roda."""
-    certame_s1(*base)
+    """D-009, FR-9844, FR-9845: o pré-filtro decide onde a derivação roda.
+
+    Desde 18/12 (FR-9815), as inscrições enviadas sem homologação também são trabalho do
+    Publicador: o S1 homologa as dele antes, para que não reste nada a publicar."""
+    from tests.fixtures.inscricoes_publicadas import publicar
+
+    certame = certame_s1(*base)
+    publicar(certame, "HOMOLOGACAO", chave="s1-homologacao")
     identificar(client, "paula.publicadora", ["publicador"])
     abrir(client)
     assert espiao == []

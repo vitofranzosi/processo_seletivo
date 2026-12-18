@@ -81,9 +81,9 @@ com o motivo · **?** decisão da spec.
 | 17 | "Analisar N casos de CPF coincidente" | presidência A; Gestor só sem presidência; conferente de todos os Perfis A | P / DEC | envio do documento = fim das inscrições | MA (+ e-mail), CC | AÇÃO, **incluindo o conferente** | `atividades.py:362`; `coincidencias/application/selectors.py:201` |
 | 18 | "Determinar quem participa" (aguarda o CPF) | quem analisa | IMP | — | MA-esp, CC | IMP | `andamento.py:424` |
 | 19 | "Determinar quem participa" (impedido) | não dito | IMP | — | MA-esp, CC | IMP, **dizendo quem resolve** | `andamento.py:435` |
-| 20 | [Publicar a relação de inscrições recebidas] | PUB D | P | — | **NAV** | AÇÃO — **derivação nova** | `divulgacao/application/inscricoes.py:383`; `acoes.py:131` |
-| 21 | [Publicar o preliminar da análise das inscrições] | PUB D | P | o ato abre o prazo recursal | **NAV** | AÇÃO — **derivação nova** | idem |
-| 22 | [Publicar a homologação das inscrições] | PUB D | P (antes: ESP) | fim do recurso do preliminar | **NAV** | AÇÃO / ESP — **derivação nova** | idem:368 |
+| 20 | [Publicar a relação de inscrições recebidas] | PUB D | P | — | **NAV** | AÇÃO — **derivação nova** (entrou em 18/12, natureza `publicar_inscricoes`) | `divulgacao/application/inscricoes.py:383`; `acoes.py:131` |
+| 21 | [Publicar o preliminar da análise das inscrições] | PUB D | P | o ato abre o prazo recursal | **NAV** | AÇÃO — **derivação nova**; desde 18/12, só com análise antes da classificação | idem |
+| 22 | [Publicar a homologação das inscrições] | PUB D | P (antes: ESP) | fim do recurso do preliminar | **NAV** | AÇÃO / ESP — **derivação nova**; desde 18/12, direta sem análise, e não cobrada com a análise só depois da classificação | idem:368 |
 
 ### Avaliação
 

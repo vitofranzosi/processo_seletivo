@@ -70,6 +70,9 @@ _DA_NATUREZA = {
     a.FORMALIZACAO: c.CONCLUSAO,
     # A validade governa quem ainda pode ser convocado (187): mora na fase da convocação.
     a.VALIDADE: c.CONVOCACAO,
+    # A publicação das inscrições é da fase delas (196, FR-9815): quem se inscreveu, e o período
+    # acabou.
+    a.PUBLICAR_INSCRICOES: c.INSCRICOES,
 }
 #: Toda natureza que a `127` emite tem fase. O teste prende que nenhuma cai no padrão.
 NATUREZAS_CONHECIDAS = frozenset(_DA_NATUREZA)

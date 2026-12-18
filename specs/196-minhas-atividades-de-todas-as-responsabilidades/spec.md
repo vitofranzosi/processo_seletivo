@@ -553,6 +553,16 @@ requisito só a fixa.
   das inscrições** (`148`; linhas 20, 21, 22) MUST ser ação do Publicador, cada uma quando o estado
   da cadeia das inscrições a admite. A homologação, antes do fim do recurso do preliminar, MUST estar
   em "Aguardando prazo", para quem conduz e para o Publicador, com a data e a origem (FR-9832).
+  - *Decidida pelo usuário em 18/12/2026*, depois de pendente desde o plano (a publicação não é
+    declarada pelo Edital, e cobrá-la parecia inventar regra). A regra, sem campo novo e sem
+    bloqueio, está na decisão 007 da `148`, revista: a relação de recebidas em todo Edital com o período
+    encerrado e inscrição enviada; o preliminar só com Etapa de análise antes da classificação
+    (decisória, eliminatória, que alcança todas e que nenhum corte governa), quando ela termina; a
+    homologação em todo Edital — com análise, depois do preliminar, do prazo e dos recursos; sem
+    análise, direta —; a natureza posterior dispensa as anteriores; os Editais já em andamento
+    também. **Exceção (opção A):** com a análise só depois da classificação, governada pelo corte
+    (a forma do 77/2026), só a relação de recebidas, porque a tela da `148` recusa as outras duas.
+    Ver o R-023 do research.
 - **FR-9816**: Toda célula *Impedido* cuja saída é **uma Retificação** (linhas 29, 41, 42, 45, 47,
   58, 60, 77) MUST ser linha de "Impedidas" para quem conduz, com "resolve quem elabora
   Retificações" (D-008). **Fora desta entrega, por decisão do usuário de 18/12** (FR-9848, R-012): a

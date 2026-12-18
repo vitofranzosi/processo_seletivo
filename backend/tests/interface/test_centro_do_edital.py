@@ -178,7 +178,8 @@ def test_a_retificacao_em_homologacao_e_a_acao_de_quem_homologa(client, s1, api_
     cartao = mapa(texto).split('data-fase="publicacao"', 1)[1].split("</li>", 1)[0]
     assert not edital.parada and "nada a fazer agora" not in cartao
     assert '<span class="cc-marca sua">1 sua</span>' in cartao
-    assert composto.onde == "Há algo em aberto em Edital e classificação."
+    # As inscrições, desde 18/12: a relação de recebidas e a homologação devidas (196, FR-9815).
+    assert composto.onde == "Há algo em aberto em Edital, inscrições e classificação."
     assert composto.onde_detalhe.startswith("1 ação é sua e ")
     # A fase consultada por padrão é a do ato da pessoa.
     assert resposta.context["fase"].chave == c.PUBLICACAO

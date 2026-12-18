@@ -186,7 +186,12 @@ def test_o_que_o_centro_mostra_em_aberto_a_tela_de_encerrar_repete(peca):
     cliente = sessao("gabi.gestora", ["gestor"])
 
     corpo = tela(cliente, edital)
-    centro = cliente.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
+    # Todas as fases: o detalhe mostra a fase consultada, e desde 18/12 a publicação das
+    # inscrições devida (196, FR-9815) mora na fase delas.
+    from processo_seletivo.interface import conceitos as c
+
+    detalhe = reverse("interface:detalhe", args=[edital.id])
+    centro = "".join(cliente.get(f"{detalhe}?fase={chave}").content.decode() for chave in c.CHAVES)
 
     aberto = bloco(corpo, "Em aberto no Centro deste Edital")
     assert "<strong>Atenção:</strong> <strong>Em aberto no Centro deste Edital:" in corpo
@@ -194,7 +199,9 @@ def test_o_que_o_centro_mostra_em_aberto_a_tela_de_encerrar_repete(peca):
     titulos = re.findall(r"<li>(?:<a href=\"[^\"]*\">)?([^<—]+?)(?:</a>)? —", aberto)
     assert titulos, "o cenário precisa de ao menos uma providência no Centro"
     for titulo in titulos:
-        assert titulo in centro, titulo
+        # O Centro escreve a de outro papel depois do nome dele, em minúscula ("Quem publica…:
+        # publicar a relação…"): é o caso da publicação das inscrições (196, FR-9815).
+        assert titulo in centro or titulo[:1].lower() + titulo[1:] in centro, titulo
     assert "Nenhuma pendência registrada no GPS" not in corpo
     assert CONFIRMAR in corpo
 

@@ -694,3 +694,34 @@ A 196 deixara três linhas da matriz de cobertura pendentes à decisão do usuá
 
 - **As telas não foram percorridas no navegador**, nem o C03, em que a rastreabilidade da 196 situa a linha 9 (depois de constituir a comissão).
 - **Nenhum cenário de treinamento traz comunicado em rascunho** na carga: a linha 87 continua na coluna *Falta (CEN-1)* da rastreabilidade.
+
+# Atualização de 18/12/2026 da Visão do Sistema: a publicação das inscrições devida (196, linhas 20 a 22)
+
+O usuário decidiu cobrar em Minhas atividades a publicação das inscrições, a última linha pendente da matriz da 196 que dependia dele. A atualização foi escrita na branch `claude/196-publicacao-das-inscricoes`, empilhada sobre a `claude/196-linhas-9-e-87`, junto com o código.
+
+## O que mudou na documentação
+
+- **Em *Publicar as inscrições* (148):**
+  - as três naturezas deixam de ser chamadas de "opcionais": são "que nenhum passo do certame exige";
+  - um parágrafo e uma tabela novos, `#publicacao-das-inscricoes-devida`, dizem quando cada publicação aparece como devida, inclusive a exceção do Edital cuja análise vem depois da classificação, em que só a relação de recebidas é cobrada.
+- **Em Minhas atividades:**
+  - a base do Publicador ganha a publicação das inscrições;
+  - as pendentes perdem as linhas 20 a 22;
+  - a lista do que saiu delas em 18/12 ganha um item.
+- **No Centro de Controle:**
+  - a tabela dos verbos ganha a linha *Inscrições (196)*;
+  - fica dito que, para quem não tem ação própria, o Centro abre na fase Inscrições enquanto a publicação estiver devida.
+- **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
+
+## Como foi conferido
+
+- **Rótulos:** vêm do código da mesma branch (`interface/andamento.py`).
+- **Testes:**
+  - `tests/unit/interface/test_andamento_situacoes.py`, para a regra;
+  - `tests/interface/test_minhas_atividades_inscricoes.py`, para a página.
+- **Custo:** em `tests/performance/test_minhas_atividades_em_escala.py`, 24, 33 e 128 consultas por Edital presidido, os mesmos de antes.
+
+## Limites registrados
+
+- **As telas não foram percorridas no navegador.**
+- **O Centro muda a fase em que abre** para quem não tem ação própria, enquanto a publicação estiver devida. Os testes dos cenários C06 e C08 e o do encerramento foram ajustados a isso.
