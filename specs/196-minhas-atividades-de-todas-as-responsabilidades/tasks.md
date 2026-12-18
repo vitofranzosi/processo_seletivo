@@ -7,8 +7,8 @@
 Os caminhos são relativos à raiz do repositório. "M" é `backend/processo_seletivo/`, e "T" é
 `backend/tests/`.
 
-**Implementação não autorizada.** As tarefas foram geradas a pedido do usuário em 17/12/2026; a
-implementação espera a decisão dele, e a validação com pessoas (SC-3609) também.
+**Implementação autorizada pelo usuário em 17/12/2026** ("pode implementar"). A validação com
+pessoas (SC-3609) continua por decidir; o T002 e o T059 ficam com ela.
 
 **Os testes são pedidos pela spec**, do SC-3600 ao SC-3613. Em cada fase, o teste vem antes da
 implementação e deve falhar primeiro.
@@ -21,7 +21,7 @@ incremento D, que depende da medição (FR-9848).
 
 ## Phase 1: Setup
 
-- [ ] T001 Cortar a branch da implementação a partir da `main` com `specs/196-minhas-atividades-de-todas-as-responsabilidades/` mergeada; exportar `SPECIFY_FEATURE_DIRECTORY=specs/196-minhas-atividades-de-todas-as-responsabilidades`; conferir `manage.py migrate --check` (lendo `echo $?`) e passar um `DB_NAME` próprio como variável do `make`
+- [X] T001 Cortar a branch da implementação a partir da `main` com `specs/196-minhas-atividades-de-todas-as-responsabilidades/` mergeada; exportar `SPECIFY_FEATURE_DIRECTORY=specs/196-minhas-atividades-de-todas-as-responsabilidades`; conferir `manage.py migrate --check` (lendo `echo $?`) e passar um `DB_NAME` próprio como variável do `make`
 - [ ] T002 [P] Capturas "antes" de `/gestao/minhas-etapas` e da Lista para a presidência, a Publicadora, o Julgador e o Gestor dos cenários de treinamento, a 1280 px e a 375 px, em `specs/196-minhas-atividades-de-todas-as-responsabilidades/capturas/antes/`
 
 ## Phase 2: Foundational — a central sobre as bases de hoje (incremento A)
@@ -30,21 +30,21 @@ incremento D, que depende da medição (FR-9848).
 Etapa, alocação à conferência, CPF coincidente). Ninguém passa a ver o que não via; muda como vê.
 **Bloqueia todas as histórias.**
 
-- [ ] T003 [P] (A) Teste em `T/unit/interface/test_andamento_origem_das_datas.py` (novo): pelas fixtures de `T/fixtures/andamento`, toda `Celula` e toda `Providencia` com `ate` têm `origem` não vazia, de um conjunto fechado (R-008, FR-9837)
-- [ ] T004 [P] (A) Teste unitário, sem banco, em `T/unit/interface/test_atividades.py`, com `Providencia` montadas à mão:
+- [X] T003 [P] (A) Teste em `T/unit/interface/test_andamento_origem_das_datas.py` (novo): pelas fixtures de `T/fixtures/andamento`, toda `Celula` e toda `Providencia` com `ate` têm `origem` não vazia, de um conjunto fechado (R-008, FR-9837)
+- [X] T004 [P] (A) Teste unitário, sem banco, em `T/unit/interface/test_atividades.py`, com `Providencia` montadas à mão:
   - vencida só com `origem` `PERIODO_DA_ETAPA` ou `PUBLICACAO_PROPRIA`, data passada e situação a praticar; um `ate` de outra origem nunca vence (FR-9849, D-011);
   - a ordem vencida → prazo mais próximo → sem prazo (*Obsoleto* antes de *Pendente*) → Edital mais antigo → emissão; `desde` e datas de espera não ordenam (FR-9833, D-012);
   - a providência `condicional` vai para `se_preciso` e não entra em `Resumo.requerem` (FR-9825);
   - a fusão: a mesma `chave` em duas bases é uma `Linha` com as duas, atribuídas primeiro (R-007, FR-9811, FR-9813); e o grupo entre Editais junta bases iguais e diz a base de cada Edital quando elas diferem (FR-9834);
   - os grupos `requerem`, `impedidas`, `aguardando_prazo`; o *Impedido* nunca em `aguardando_prazo` (FR-9830 a FR-9832);
   - `filtrar` com `edital`, `papel`, `situacao`, `mostrar`, `agrupar`, inclusive valores inválidos, que mostram tudo (FR-9841, FR-9851, FR-9852)
-- [ ] T005 (A) Em `M/interface/andamento.py`: as constantes de origem e o dicionário `FRASES_DA_ORIGEM` (a frase única que a página e o Centro leem); o campo `origem` em `Celula`; e `origem=` em toda emissão com `ate=` (hoje treze ocorrências, em `situacoes_da_etapa`, `situacao_da_publicacao_propria`, `situacao_da_relacao`, `situacao_da_semente`, `situacao_do_corte`, `_situacao_do_resultado`, `situacoes_da_convocacao` e a validade). Até aqui o T003 passa (R-008)
-- [ ] T006 (A) Em `M/interface/providencias.py`: `origem` em `Providencia`, em `da_celula` e em `_juntar` (a junção só junta a mesma origem) (R-008)
-- [ ] T007 (A) Em `M/interface/atividades.py`: a estrutura `Base` (data-model) e o registro com as bases de hoje — `presidencia`, `alocacao_etapa`, `alocacao_conferencia`, e a do CPF coincidente; `Linha` passa a ter `bases`, `processo`, `vencida` e `prazo`; a função pura `fundir(linhas)` pela chave `(edital ou processo, providencia.chave)` (R-001, R-007); e `origem` nas duas linhas que a página monta fora da derivação — `PERIODO_DA_ETAPA` em `linhas_de_avaliacao` (o fim do período da Etapa, que pode vencer) e `PRAZO_DA_ANALISE` em `linhas_de_coincidencia` (que não vence) (R-008, FR-9849)
-- [ ] T008 (A) Em `M/interface/atividades.py`: `ordenar` com a chave da FR-9833; `Atividades` com `requerem`, `se_preciso`, `impedidas`, `aguardando_prazo`, `outros_responsaveis` (vazio), `nao_lidos`, `bases`; e `Resumo` (FR-9830, FR-9850). `esperas()` passa a separar *Aguarda* de *Impedido*
-- [ ] T009 (A) Em `M/interface/atividades.py`: `filtrar(atividades, *, edital, papel, situacao, mostrar, agrupar)` e as constantes `LINHAS_POR_GRUPO = 8`, `AGRUPAR_POR_EDITAL_A_PARTIR_DE = 30` e `LIMIAR_DO_RESUMO = 5` — resumo e filtros só com mais de 5 linhas ou mais de uma base (R-010, FR-9850, FR-9852). Até aqui o T004 passa
-- [ ] T010 (A) Em `M/interface/views.py`, `minhas_etapas`: ler `edital`, `papel`, `situacao`, `mostrar` e `agrupar` de `request.GET` e passá-los a `filtrar`; nenhum valor responde 404 ou 403 (contrato das telas)
-- [ ] T011 (A) Teste de jornada em `T/interface/test_minhas_atividades.py`, reescrevendo o que fixava "Para fazer agora" e "Em espera nos seus Editais":
+- [X] T005 (A) Em `M/interface/andamento.py`: as constantes de origem e o dicionário `FRASES_DA_ORIGEM` (a frase única que a página e o Centro leem); o campo `origem` em `Celula`; e `origem=` em toda emissão com `ate=` (hoje treze ocorrências, em `situacoes_da_etapa`, `situacao_da_publicacao_propria`, `situacao_da_relacao`, `situacao_da_semente`, `situacao_do_corte`, `_situacao_do_resultado`, `situacoes_da_convocacao` e a validade). Até aqui o T003 passa (R-008)
+- [X] T006 (A) Em `M/interface/providencias.py`: `origem` em `Providencia`, em `da_celula` e em `_juntar` (a junção só junta a mesma origem) (R-008)
+- [X] T007 (A) Em `M/interface/atividades.py`: a estrutura `Base` (data-model) e o registro com as bases de hoje — `presidencia`, `alocacao_etapa`, `alocacao_conferencia`, e a do CPF coincidente; `Linha` passa a ter `bases`, `processo`, `vencida` e `prazo`; a função pura `fundir(linhas)` pela chave `(edital ou processo, providencia.chave)` (R-001, R-007); e `origem` nas duas linhas que a página monta fora da derivação — `PERIODO_DA_ETAPA` em `linhas_de_avaliacao` (o fim do período da Etapa, que pode vencer) e `PRAZO_DA_ANALISE` em `linhas_de_coincidencia` (que não vence) (R-008, FR-9849)
+- [X] T008 (A) Em `M/interface/atividades.py`: `ordenar` com a chave da FR-9833; `Atividades` com `requerem`, `se_preciso`, `impedidas`, `aguardando_prazo`, `outros_responsaveis` (vazio), `nao_lidos`, `bases`; e `Resumo` (FR-9830, FR-9850). `esperas()` passa a separar *Aguarda* de *Impedido*
+- [X] T009 (A) Em `M/interface/atividades.py`: `filtrar(atividades, *, edital, papel, situacao, mostrar, agrupar)` e as constantes `LINHAS_POR_GRUPO = 8`, `AGRUPAR_POR_EDITAL_A_PARTIR_DE = 30` e `LIMIAR_DO_RESUMO = 5` — resumo e filtros só com mais de 5 linhas ou mais de uma base (R-010, FR-9850, FR-9852). Até aqui o T004 passa
+- [X] T010 (A) Em `M/interface/views.py`, `minhas_etapas`: ler `edital`, `papel`, `situacao`, `mostrar` e `agrupar` de `request.GET` e passá-los a `filtrar`; nenhum valor responde 404 ou 403 (contrato das telas)
+- [X] T011 (A) Teste de jornada em `T/interface/test_minhas_atividades.py`, reescrevendo o que fixava "Para fazer agora" e "Em espera nos seus Editais":
   - os grupos e os títulos com contagem (UX-1500);
   - o resumo como links de filtro, que continua com os quatro números sob filtro, e não aparece com três atividades (FR-9850);
   - "Se for preciso" fora do número;
@@ -52,10 +52,10 @@ Etapa, alocação à conferência, CPF coincidente). Ninguém passa a ver o que 
   - o vazio filtrado com "Mostrar tudo";
   - a avaliação conta uma vez, com o número da Mesa, e o cartão da Etapa não entra nas contagens (FR-9826);
   - nenhuma tela diz "atrasado" nem "seu prazo" (SC-3605, SC-3612)
-- [ ] T012 (A) Em `M/interface/templates/interface/minhas_etapas.html` e `M/interface/templates/interface/_atividade.html`: os blocos na ordem do contrato das telas, com o wireframe aprovado como referência (UX-1505); a linha de cinco colunas (UX-1506), com o ato na frase da derivação, sem frase própria (FR-9808), e a base com o nome do papel como a tela de acessos o escreve (UX-1501); o resumo; o bloco "Se for preciso" (UX-1504); "Impedidas" com "resolve ‹quem›" (UX-1502); `details` nativos; sem estilo nem script em linha (CSP)
-- [ ] T013 [P] (A) Em `M/interface/static/interface/telas/minhas-etapas.css`: os grupos, a linha, as pílulas (neutra e atribuída), os filetes da vencida e da impedida, e os três arranjos por `@container` (UX-1507, R-015). Toda classe do modelo com regra; nenhum `}}` no fim de bloco aninhado (feche com `;`)
-- [ ] T014 [P] (A) Teste de larguras em `T/navegador/test_larguras_de_minhas_atividades.py` (pula sem o grupo `navegador`): em 1440, 1366, 1280, 1024, 390 e 375 px, sem rolagem horizontal, sem texto transbordando além do contexto cortado, e a coluna da data alinhada nos arranjos de quatro e cinco colunas (SC-3613, UX-1503)
-- [ ] T015 (A) Rodar `T/interface/`, `T/unit/interface/` e os guardiões que a página acorda (vocabulário, acessibilidade, estáticos, citações, inventário de negativas) e corrigir o que reprovar (R-019)
+- [X] T012 (A) Em `M/interface/templates/interface/minhas_etapas.html` e `M/interface/templates/interface/_atividade.html`: os blocos na ordem do contrato das telas, com o wireframe aprovado como referência (UX-1505); a linha de cinco colunas (UX-1506), com o ato na frase da derivação, sem frase própria (FR-9808), e a base com o nome do papel como a tela de acessos o escreve (UX-1501); o resumo; o bloco "Se for preciso" (UX-1504); "Impedidas" com "resolve ‹quem›" (UX-1502); `details` nativos; sem estilo nem script em linha (CSP)
+- [X] T013 [P] (A) Em `M/interface/static/interface/telas/minhas-etapas.css`: os grupos, a linha, as pílulas (neutra e atribuída), os filetes da vencida e da impedida, e os três arranjos por `@container` (UX-1507, R-015). Toda classe do modelo com regra; nenhum `}}` no fim de bloco aninhado (feche com `;`)
+- [X] T014 [P] (A) Teste de larguras em `T/navegador/test_larguras_de_minhas_atividades.py` (pula sem o grupo `navegador`): em 1440, 1366, 1280, 1024, 390 e 375 px, sem rolagem horizontal, sem texto transbordando além do contexto cortado, e a coluna da data alinhada nos arranjos de quatro e cinco colunas (SC-3613, UX-1503)
+- [X] T015 (A) Rodar `T/interface/`, `T/unit/interface/` e os guardiões que a página acorda (vocabulário, acessibilidade, estáticos, citações, inventário de negativas) e corrigir o que reprovar (R-019)
 
 **Checkpoint A**: a página nova com as bases de hoje; quickstart A1 a A5.
 

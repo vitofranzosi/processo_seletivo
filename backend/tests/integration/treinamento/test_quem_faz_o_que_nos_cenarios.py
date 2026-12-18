@@ -67,7 +67,7 @@ def test_c12_o_membro_alocado_ve_conferir_com_a_marca_alocacao(cenario, client):
     atividades, html = _minhas_atividades(client, c.AVALIACAO_2)
 
     assert atividades.para_fazer, "três convocados com documentos a conferir"
-    assert {grupo.base for grupo in atividades.para_fazer} == {at.ALOCACAO}
+    assert {grupo.base for grupo in atividades.para_fazer} == {at.CONFERENCIA}
     assert {grupo.providencia.responsavel for grupo in atividades.para_fazer} == {a.CONFERE}
     assert all(grupo.ato.startswith("Conferir") for grupo in atividades.para_fazer)
     assert f"Edital {m.edital.number}/{m.edital.year}" in html
