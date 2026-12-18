@@ -21,6 +21,7 @@ from processo_seletivo.interface.identidade import permissoes_de
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.seguranca.domain import Actor
 from tests.interface.conftest import identificar
+from tests.interface.faixa_da_104 import faixa_de
 from tests.performance.test_visao_institucional import publicar_direto
 
 pytestmark = [pytest.mark.django_db, pytest.mark.performance]
@@ -86,11 +87,8 @@ def test_a_faixa_em_escala_continua_vazia_para_quem_nao_tem_acao(settings):
 
     resposta = cliente.get(reverse("interface:lista"))
 
-    assert not resposta.context["faixa"]
-    assert (
-        "Esta faixa não tem ato de Edital ou de Retificação, recurso ou avaliação para você agora"
-        in (resposta.content.decode())
-    )
+    assert not faixa_de(resposta)
+    assert "para-minhas-atividades" in resposta.content.decode()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -144,13 +142,11 @@ def test_a_faixa_com_1_5_25_e_100_objetos_mostra_cinco_e_nao_cresce_em_consultas
         criados = quantos
         with CaptureQueriesContext(connection) as capturadas:
             resposta = cliente.get(reverse("interface:lista"))
-        faixa = resposta.context["faixa"]
+        faixa = faixa_de(resposta)
         medidas[quantos] = len(capturadas)
         assert faixa.total == quantos
         assert len(faixa.mostrados) == min(quantos, trabalho.MOSTRADOS)
         assert len(faixa.demais) == max(quantos - trabalho.MOSTRADOS, 0)
-        corpo = resposta.content.decode()
-        assert (f"Mostrar os outros {quantos - trabalho.MOSTRADOS}" in corpo) is (quantos > 5)
 
     # Medido em 30/10/2026: 6 consultas com 1, 5, 25 e 100 objetos na faixa.
     assert len(set(medidas.values())) == 1, medidas

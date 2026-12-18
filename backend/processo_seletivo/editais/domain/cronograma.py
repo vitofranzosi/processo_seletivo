@@ -78,6 +78,24 @@ def periodo_da_etapa(conteudo, etapa) -> tuple:
     return inicio, fim
 
 
+def data_da_publicacao_propria(conteudo, etapa_id, papel):
+    """O instante previsto para a publicação própria da Etapa no papel dado, ou `None` (196, R-008).
+
+    É uma das duas datas que o Edital publicado vincula ao ato **por estrutura** (D-011 da `196`): o
+    Evento leva `stageResult` com a Etapa e o papel (`PRELIMINAR`, `DEFINITIVA`), que o GPS
+    estabelece ao gravar a Etapa (185, D-001). O fim do Evento, quando há; senão, o início. Do
+    conteúdo que quem chama já leu, sem consulta, como `periodo_da_etapa`.
+    """
+    alvo = str(etapa_id or "")
+    for item in (conteudo or {}).get("schedule") or []:
+        if not isinstance(item, dict) or item.get("status") == CANCELADO:
+            continue
+        vinculo = item.get("stageResult") or {}
+        if alvo and str(vinculo.get("stageId") or "") == alvo and vinculo.get("role") == papel:
+            return _instante(item.get("endAt")) or _instante(item.get("startAt"))
+    return None
+
+
 def _instante(valor):
     """O instante do conteúdo publicado (texto) ou do rascunho (`datetime`)."""
     if not valor:

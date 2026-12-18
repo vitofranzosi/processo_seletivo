@@ -1,30 +1,25 @@
-{% comment %} Uma linha de "Minhas atividades" (160, contrato das telas): um ato num Edital, ou o
-   mesmo ato em vários (D-006). O ato é o texto da derivação, e o link é o da célula do Centro
-   (D-005); a situação é palavra, e não só sinal (UX-715); a base diz por que a linha é da pessoa
-   (FR-6861). Na espera não há link de ato: ninguém age até a data. {% endcomment %}
-{% comment %} Em "Para fazer agora" tudo é *Pendente* ou *Obsoleto*, e repetir "Pendente" em cada linha
-   era ruído: a situação só aparece quando não é a de todas — o *Obsoleto* precisa ser visto. Na
-   espera ela aparece sempre, porque *Aguarda* e *Impedido* são diferentes (revisão visual de
-   12/11). A base só onde o ato é da pessoa — a espera não tem — e só quando distingue: com uma
-   base só na página, ela é dita uma vez, no título da seção (FR-6885). {% endcomment %}
-<li class="atividade">
-  {% if espera or grupo.situacao != "pendente" %}<span class="situacao-do-andamento s-{{ grupo.situacao }}"><span aria-hidden="true">{{ grupo.sinal }}</span> {{ grupo.rotulo }}</span>{% endif %}
-  {% if not espera and grupo.unico and grupo.providencia.url %}<a class="ato-da-atividade" href="{{ grupo.providencia.url }}">{{ grupo.ato }}</a>{% else %}<strong class="ato-da-atividade">{{ grupo.ato }}</strong>{% endif %}
-  {% if grupo.base and not atividades.base_unica %}<span class="base-da-atividade">{{ grupo.base }}</span>{% endif %}
-  <span class="onde-da-atividade">{% if grupo.unico %}Edital {{ grupo.primeira.edital.number }}/{{ grupo.primeira.edital.year }}{% else %}{{ grupo.quantos_editais }} Editais{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}{% if grupo.unico and grupo.providencia.ate %} · até {{ grupo.providencia.ate|date:"d/m/Y" }}{% endif %}</span>
-  {% if espera %}
-  {% if grupo.providencia.razao %}<span class="razao">{{ grupo.providencia.razao }}.</span>{% endif %}
-  {% comment %} A saída do impedido (auditoria de 17/12/2026): a Retificação, a quem pode retificar —
-     o mesmo caminho do Centro —; aos demais, o Edital, onde o Centro diz o impedimento inteiro. Num
-     grupo de vários Editais não há uma saída só, e a linha lista os Editais. {% endcomment %}
-  {% if grupo.situacao == "impedido" %}<span class="razao">{% if grupo.providencia.texto_de_quem_resolve %}Quem resolve: {{ grupo.providencia.texto_de_quem_resolve|lower }}.{% endif %}{% if grupo.unico %} {% if grupo.providencia.url_da_saida %}<a href="{{ grupo.providencia.url_da_saida }}">Retificar</a>{% else %}<a href="{% url 'interface:detalhe' grupo.primeira.edital.id %}">Abrir o Edital</a>{% endif %}{% endif %}</span>{% endif %}
-  {% if not grupo.unico %}<span class="razao">{% for edital in grupo.editais %}Edital {{ edital.number }}/{{ edital.year }}{% if not forloop.last %}, {% endif %}{% endfor %}.</span>{% endif %}
-  {% elif not grupo.unico %}
-  <details class="editais-do-grupo">
-    <summary>Ver os {{ grupo.quantos_editais }}</summary>
-    <ul>{% for linha in grupo.linhas %}
-      <li><a href="{{ linha.providencia.url }}">Edital {{ linha.edital.number }}/{{ linha.edital.year }}</a>{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}</li>{% endfor %}
-    </ul>
-  </details>
-  {% endif %}
+{% comment %} Uma linha de "Minhas atividades" (196, UX-1506, contrato das telas): cinco colunas, na
+   ordem da pergunta de quem trabalha — em que pé está, o que é, por que é seu, quando, onde faço.
+   O ato é a frase da derivação, e o link é o da célula do Centro (D-003): a página não escreve
+   frase própria. A situação é palavra, e não só sinal. A base é texto, em pílula: neutra para o
+   disponível ao papel, verde para o atribuído (D-006); some quando a página tem uma base só, que
+   vai no título (FR-9813). Botão primário só em "Requerem sua ação". {% endcomment %}
+<li class="atividade{% if grupo.vencida %} vencida{% endif %}{% if secao == 'impedidas' %} impedida{% endif %}{% if secao == 'se_preciso' %} condicional{% endif %}">
+  <span class="situacao-da-atividade s-{{ grupo.situacao }}">{% if grupo.vencida %}<span aria-hidden="true">!</span> Vencida{% elif secao == 'se_preciso' %}<span aria-hidden="true">○</span> Se preciso{% elif secao == 'impedidas' or grupo.situacao == 'impedido' %}<span aria-hidden="true">⊘</span> Impedida{% elif secao == 'aguardando' or grupo.situacao == 'aguarda' %}<span aria-hidden="true">◷</span> {% if grupo.data %}{{ grupo.data.ate|date:"d/m" }}{% else %}Sem data{% endif %}{% elif grupo.situacao == 'obsoleto' %}<span aria-hidden="true">↺</span> Refazer{% else %}<span aria-hidden="true">●</span> Agora{% endif %}</span>
+  <span class="o-que-da-atividade">
+    {% if secao != 'aguardando' and secao != 'impedidas' and grupo.unico and grupo.providencia.url %}<a class="ato-da-atividade" href="{{ grupo.providencia.url }}">{{ grupo.ato }}</a>{% else %}<strong class="ato-da-atividade">{{ grupo.ato }}</strong>{% endif %}
+    <span class="contexto-da-atividade">{% if grupo.unico %}<strong>{{ grupo.primeira.contexto }}</strong>{% else %}<strong>{{ grupo.quantos_editais }} Editais</strong>{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}</span>
+    {% if secao == 'aguardando' or secao == 'impedidas' %}{% if grupo.providencia.razao %}<span class="razao-da-atividade">{{ grupo.providencia.razao }}.</span>{% endif %}{% endif %}
+    {% if not grupo.unico %}
+    <details class="editais-do-grupo">
+      <summary>Ver os {{ grupo.quantos_editais }}</summary>
+      <ul>{% for linha in grupo.linhas %}
+        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">{{ linha.contexto }}</a>{% else %}{{ linha.contexto }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </span>
+  <span class="bases-da-atividade">{% if not atividades.base_unica %}{% for base in grupo.bases %}<span class="base-da-atividade{% if base.atribuida %} atribuida{% endif %}">{{ base.rotulo }}</span>{% endfor %}{% endif %}</span>
+  <span class="quando-da-atividade">{% if secao == 'impedidas' %}{% if grupo.providencia.texto_de_quem_resolve %}resolve <strong>{{ grupo.providencia.texto_de_quem_resolve|lower }}</strong>{% else %}o GPS não identifica quem resolve{% endif %}{% elif grupo.data %}<strong>{% if grupo.vencida %}venceu em{% elif secao == 'aguardando' and grupo.bases %}disponível em{% else %}até{% endif %} {{ grupo.data.ate|date:"d/m" }}</strong> <span class="origem-da-data">{{ grupo.origem_da_data }}</span>{% elif grupo.providencia.desde %}<strong>desde {{ grupo.providencia.desde|date:"d/m" }}</strong>{% else %}<span class="sem-data" aria-label="sem data">—</span>{% endif %}</span>
+  <span class="acao-da-atividade">{% if secao == 'impedidas' %}{% if grupo.providencia.pode_resolver and grupo.providencia.url_da_saida %}<a class="botao secundario" href="{{ grupo.providencia.url_da_saida }}">Resolver</a>{% endif %}{% elif secao != 'aguardando' and grupo.unico and grupo.providencia.url %}<a class="botao{% if secao == 'se_preciso' %} secundario{% endif %}" href="{{ grupo.providencia.url }}">{{ grupo.verbo }}</a>{% endif %}</span>
 </li>

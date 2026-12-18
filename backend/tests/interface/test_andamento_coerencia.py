@@ -108,9 +108,26 @@ def base(gestor, api_client, manager_headers, process_payload, seletor_ligado):
     ("subject", "papeis"), [("carlos", ["gestor"]), ("maria", [])], ids=["gestor", "presidencia"]
 )
 def test_s1_quem_conduz(client, base, subject, papeis):
+    """Com presidência ativa, a condução é da presidência; ao Gestor, nada é seu (196, Q-MA-1)."""
     certame = certame_s1(*base)
     identificar(client, subject, papeis)
-    conferir_coerencia(client, certame["edital"])
+    conferir_coerencia(client, certame["edital"], espera_alguma_sua=subject != "carlos")
+
+
+def test_sem_presidencia_ativa_a_conducao_e_do_gestor(client, base):
+    """196, Q-MA-1, FR-9806, FR-9807: onde ninguém preside, a condução é de quem gere comissões, e o
+    Centro o diz; com presidência ativa (o caso acima), não."""
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    certame = certame_s1(*base)
+    from django.utils import timezone
+
+    MembroComissao.objects.filter(processo=certame["edital"].processo).update(
+        ativo=False, inativado_em=timezone.now()
+    )
+    identificar(client, "carlos", ["gestor"])
+    nivel = conferir_coerencia(client, certame["edital"])
+    assert any(item.sua and item.responsavel == a.CONDUZ for item in nivel.itens)
 
 
 def test_s1_com_as_inscricoes_abertas_a_tela_diz_a_mesma_espera(client, base):
@@ -131,7 +148,7 @@ def test_p1_a_presidencia_e_o_avaliador(client, base, subject, papeis):
 
 def test_p2_o_corte_depois_da_ordem(client, base):
     edital, _, _ = montar_cenario_7_1_2(*base, prefixo="coerencia-127")
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     nivel = conferir_coerencia(client, edital)
     assert any(item.natureza == a.CORTE and item.sua for item in nivel.itens)
 
@@ -144,7 +161,8 @@ def test_p2_o_corte_depois_da_ordem(client, base):
 def test_p2_a_convocacao_e_a_publicacao(client, base, subject, papeis):
     edital, _, _ = montar_cenario_da_convocacao(*base, prefixo="coerencia-127-conv")
     identificar(client, subject, papeis)
-    conferir_coerencia(client, edital)
+    # O Gestor num Processo com presidência ativa não tem providência sua (196, Q-MA-1).
+    conferir_coerencia(client, edital, espera_alguma_sua=subject != "carlos")
 
 
 # --- as transições: a orientação anda quando o ato acontece (SC-1236) --------------------------

@@ -73,4 +73,5 @@ def test_minhas_atividades_de_quem_avalia(c18, client):
     identificar(client, k.AVALIACAO_2, [])
     corpo = client.get(reverse("interface:minhas-etapas")).content.decode()
     assert "Avaliar 2 inscrições" in corpo
-    assert " · até " in corpo
+    # A data na coluna "quando", com a origem (196, UX-1506, FR-9837).
+    assert "até " in corpo and "período da Etapa, no Cronograma" in corpo

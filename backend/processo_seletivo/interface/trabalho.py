@@ -64,16 +64,6 @@ COBERTURA = (
     "Esta faixa reúne atos de Edital e de Retificação, recursos e avaliações. " + FORA_DA_FAIXA
 )
 
-#: A frase da faixa vazia. **O alcance primeiro, e a negação só dele** (auditoria de 17/12/2026,
-#: B11): "Nenhum ato de Edital ou de Retificação, recurso ou avaliação aguarda você agora" era lida
-#: como "nada", e foi dita a quem tinha 32 atividades em "Minhas atividades". A faixa não sabe o que
-#: a outra página tem — contar seria derivar o andamento de todos os Editais a cada abertura da
-#: lista —, e por isso não afirma nada sobre ela: diz que olhou pouco, e onde está o resto.
-VAZIA = (
-    "Esta faixa não tem ato de Edital ou de Retificação, recurso ou avaliação para você agora — o "
-    "que não quer dizer que nada aguarde você."
-)
-
 
 @dataclass(frozen=True)
 class ObjetoDeTrabalho:
@@ -89,6 +79,12 @@ class ObjetoDeTrabalho:
     #: Quantos itens o ato alcança, quando ele conta (as pendentes da avaliação). Lido pelo
     #: andamento da seleção (127), que não deve extrair o número do rótulo.
     quantidade: int | None = None
+    #: O papel pelo qual o ato é da pessoa (196, FR-9812): "elaborador", "homologador",
+    #: "publicador", "julgador" ou "avaliador". Minhas atividades o lê para a base da linha.
+    papel: str = ""
+    #: Quem iniciou o documento (196, Q-MA-3, FR-9822): a linha o diz, porque todo Elaborador da
+    #: unidade a vê. Vem do próprio registro, sem consulta.
+    iniciado_por: str = ""
 
 
 def _nome(edital):
@@ -119,6 +115,8 @@ def _do_edital(editais, ator):
                 edital.title,
                 reverse("interface:compor", args=[edital.id]),
                 edital,
+                papel="elaborador",
+                iniciado_por=edital.created_by,
             )
             continue
         meus = {ato.chave for ato in atos.disponiveis(edital, ator)}
@@ -133,6 +131,8 @@ def _do_edital(editais, ator):
                 detalhe,
                 edital,
                 participantes[edital.id]["elaborou_em"],
+                papel="homologador",
+                iniciado_por=edital.created_by,
             )
         elif (
             edital.status == Edital.Status.HOMOLOGADO
@@ -152,7 +152,17 @@ def _do_edital(editais, ator):
                 detalhe,
                 edital,
                 participantes[edital.id]["homologou_em"],
+                papel="publicador",
+                iniciado_por=edital.created_by,
             )
+
+
+#: O papel de quem pratica o passo seguinte da Retificação (196): o mesmo de `ato_na_lista`.
+_PAPEL_DA_RETIFICACAO = {
+    "EM_ELABORACAO": "elaborador",
+    "EM_REVISAO": "homologador",
+    "HOMOLOGADA": "publicador",
+}
 
 
 def _da_retificacao(em_curso, editais):
@@ -177,6 +187,10 @@ def _da_retificacao(em_curso, editais):
                 resumo["url"],
                 por_id[edital_id],
                 resumo["desde"],
+                papel=_PAPEL_DA_RETIFICACAO.get(
+                    "EM_ELABORACAO" if resumo["devolvida"] else retificacao.status, ""
+                ),
+                iniciado_por=retificacao.created_by,
             )
 
 
@@ -197,6 +211,7 @@ def _dos_recursos(editais, ator):
                 edital.title,
                 reverse("interface:recursos", args=[edital.id]),
                 edital,
+                papel="julgador",
             )
 
 
@@ -226,6 +241,7 @@ def _das_avaliacoes(ator, processo=None):
                 reverse("interface:minha-etapa", args=[item["edital"].id, item["etapa_id"]]),
                 item["edital"],
                 quantidade=pendentes,
+                papel="avaliador",
             )
 
 
@@ -246,7 +262,7 @@ def _ordem(objeto):
     )
 
 
-def do_ator(ator, editais, *, em_curso=None, processo=None):
+def do_ator(ator, editais, *, em_curso=None, processo=None, avaliacoes=True):
     """Os objetos de trabalho do ator, um por objeto, na ordem da faixa (FR-2801 a FR-2806).
 
     `editais` são os que a tela já carregou, no escopo do ator — na Lista, **todos** os da unidade,
@@ -262,7 +278,8 @@ def do_ator(ator, editais, *, em_curso=None, processo=None):
         *_do_edital(editais, ator),
         *_da_retificacao(em_curso, editais),
         *_dos_recursos(editais, ator),
-        *_das_avaliacoes(ator, processo),
+        # Minhas atividades lê a avaliação pela carga (a decisão 003 da `160`), e não a pede aqui.
+        *(_das_avaliacoes(ator, processo) if avaliacoes else ()),
     ]
     vistos, unicos = set(), []
     for objeto in sorted(objetos, key=_ordem):
@@ -292,5 +309,4 @@ class Faixa:
         return bool(self.objetos)
 
     cobertura = COBERTURA
-    vazia = VAZIA
     fora_da_faixa = FORA_DA_FAIXA

@@ -100,3 +100,9 @@
 @media (max-width:40rem){
   .titulo-do-edital{display:none}
 }
+
+/* A frase que aponta Minhas atividades, no lugar da faixa da `104` (196, FR-9842). */
+.para-minhas-atividades {
+  margin: 0 0 1rem;
+}
+

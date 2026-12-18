@@ -29,9 +29,10 @@ vez que a pessoa abria a lista de Processos. É orientação, e o que ela carreg
 responsabilidade. Peça acesso a quem administra o sistema no {{ identificacao_da_gestao.nome_curto }}.</p>
 {% endif %}
 
-{% comment %} O trabalho de quem abre a Lista, antes de qualquer número e do inventário, e depois dos
-   avisos que a tela é obrigada a dar (104, FR-2807). {% endcomment %}
-{% include "interface/_acoes_disponiveis.html" %}
+{% comment %} **Uma lista pessoal só** (196, Q-MA-2, FR-9842): a faixa "Ações disponíveis para você" da
+   `104` saiu, porque Minhas atividades passou a reunir tudo o que ela reunia, e mais. Uma frase com o
+   link, **sem número** (a decisão 008 da `160`): contar custaria a derivação na página de todos. {% endcomment %}
+<p class="para-minhas-atividades">O que depende de você está em <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>
 
 {% comment %}
 A faixa tem só a ação da lista (077, `FR-1740`, `FR-1741`). Visão Geral, Autoridades da unidade e
@@ -133,8 +134,8 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
   **Uma linha por Edital, e só fatos** (variante V1, D-003, FR-4318 a FR-4320). A coluna "O que
   posso fazer" saiu: ela dizia "Nenhuma ação disponível" a quem elabora 181 vezes numa unidade de
   211 Processos, e um Edital publicado sem ato na linha parecia não pedir nada, quando pode ter
-  convocação vencida ou resultado a divulgar, que a faixa não cobre. O trabalho tem um lugar só, a
-  faixa; os atos continuam no detalhe do Edital.
+  convocação vencida ou resultado a divulgar, que a faixa não cobria. O trabalho tem um lugar só,
+  Minhas atividades (196); os atos continuam no detalhe do Edital.
 
   Lista, e não tabela: sem cabeçalho de colunas, nada rola de lado a 375 px, e o título do Edital,
   que na maioria repete o do Processo, só aparece quando difere — e some no estreito.

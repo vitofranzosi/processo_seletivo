@@ -14,72 +14,126 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 
 {% if atividades.nao_lidos %}
 {% comment %} `do_edital` engole a falha para não derrubar o detalhe; numa lista pessoal, calá-la
-   seria um falso "nada a fazer" (FR-6874). {% endcomment %}
+   seria um falso "nada a fazer" (FR-6874 da `160`, FR-9839). {% endcomment %}
 <p class="aviso nao-lidos" role="status">{% if atividades.nao_lidos|length == 1 %}1 Edital não pôde ser lido agora:{% else %}{{ atividades.nao_lidos|length }} Editais não puderam ser lidos agora:{% endif %}
   {% for edital in atividades.nao_lidos %}<a href="{% url 'interface:detalhe' edital.id %}">Edital {{ edital.number }}/{{ edital.year }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
 {% endif %}
 
-<section aria-labelledby="para-fazer-titulo" class="secao-de-atividades">
-  <h2 id="para-fazer-titulo">Para fazer agora{% if atividades.para_fazer %} <span class="contagem-da-secao">· {{ atividades.quantos_atos }} ato{{ atividades.quantos_atos|pluralize }} em {{ atividades.quantos_editais }} Edita{{ atividades.quantos_editais|pluralize:"l,is" }}{% if atividades.base_no_titulo %} · {{ atividades.base_no_titulo }}{% endif %}</span>{% endif %}</h2>
+{% if completa.mostra_resumo %}
+{% comment %} O resumo é o filtro de situação (196, FR-9850, D-014): uma barra só, de links, e não
+   cartões. Os números são os de antes do filtro: filtrar não esconde que há trabalho noutra
+   situação. "Se for preciso" não entra no primeiro número, que é lido como obrigação (FR-9825). {% endcomment %}
+<nav class="resumo-de-situacoes" aria-label="Situação">
+  <a href="{% if filtro.situacao == 'requerem' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_requerem }}{% endif %}"{% if filtro.situacao == 'requerem' %} aria-current="page"{% endif %}><strong>{{ resumo.requerem }}</strong> requerem sua ação{% if resumo.vencidas %} <span class="vencidas-no-resumo">{{ resumo.vencidas }} vencida{{ resumo.vencidas|pluralize }}</span>{% endif %}</a>
+  <a href="{% if filtro.situacao == 'impedidas' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_impedidas }}{% endif %}"{% if filtro.situacao == 'impedidas' %} aria-current="page"{% endif %}><strong>{{ resumo.impedidas }}</strong> impedida{{ resumo.impedidas|pluralize }}</a>
+  <a href="{% if filtro.situacao == 'aguardando' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_aguardando }}{% endif %}"{% if filtro.situacao == 'aguardando' %} aria-current="page"{% endif %}><strong>{{ resumo.aguardando }}</strong> aguardando prazo</a>
+</nav>
+{% if opcoes_de_edital|length > 1 or opcoes_de_papel|length > 1 %}
+{% comment %} Formulário GET, sem script: a política de conteúdo recusaria o automático. O papel só
+   a quem tem mais de uma base (FR-9851); cada opção diz quantos atos tem. {% endcomment %}
+<form method="get" action="{% url 'interface:minhas-etapas' %}" class="filtros-da-pagina">
+  {% if filtro.situacao %}<input type="hidden" name="situacao" value="{{ filtro.situacao }}">{% endif %}
+  {% if filtro.agrupar %}<input type="hidden" name="agrupar" value="{{ filtro.agrupar }}">{% endif %}
   {% if opcoes_de_edital|length > 1 %}
-  {% comment %} Filtrar, e não agrupar por Edital (D-011): o agrupamento por Edital desfaria o mesmo
-     ato entre Editais (as sete ordens de lista vazia voltariam a ser sete linhas) e poria onze
-     cabeçalhos para menos de dois atos cada. Formulário GET, sem script: a política de conteúdo
-     recusaria o automático. Só apresentação: valor inválido mostra tudo (FR-6886). {% endcomment %}
-  <form method="get" action="{% url 'interface:minhas-etapas' %}" class="filtro-de-edital">
-    <label for="filtro-edital">Edital</label>
-    <select id="filtro-edital" name="edital">
-      <option value="">Todos os Editais ({{ opcoes_de_edital|length }})</option>
-      {% for opcao in opcoes_de_edital %}<option value="{{ opcao.edital.id }}"{% if edital_escolhido == opcao.edital.id|stringformat:"s" %} selected{% endif %}>Edital {{ opcao.edital.number }}/{{ opcao.edital.year }} · {% if opcao.atos %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% else %}só em espera{% endif %}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="botao secundario">Filtrar</button>
-  </form>
+  <label for="filtro-edital">Edital</label>
+  <select id="filtro-edital" name="edital">
+    <option value="">Todos os Editais ({{ opcoes_de_edital|length }})</option>
+    {% for opcao in opcoes_de_edital %}<option value="{{ opcao.valor }}"{% if filtro.edital == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {% if opcao.atos %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% else %}só em espera{% endif %}</option>
+    {% endfor %}
+  </select>
   {% endif %}
-  {% if atividades.para_fazer %}
-  <ul class="providencias">
-    {% for grupo in atividades.para_fazer %}{% include "interface/_atividade.html" %}{% endfor %}
+  {% if opcoes_de_papel|length > 1 %}
+  <label for="filtro-papel">Papel</label>
+  <select id="filtro-papel" name="papel">
+    <option value="">Todos os papéis</option>
+    {% for opcao in opcoes_de_papel %}<option value="{{ opcao.valor }}"{% if filtro.papel == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {{ opcao.atos }} ato{{ opcao.atos|pluralize }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <button type="submit" class="botao secundario">Filtrar</button>
+  {% if filtro.ativo %}<a class="mostrar-tudo" href="{% url 'interface:minhas-etapas' %}">Mostrar tudo</a>{% endif %}
+</form>
+{% endif %}
+{% endif %}
+
+{% if pode_agrupar %}
+{% comment %} Agrupar por Edital é opção, e não padrão (FR-9852): desfaz o mesmo ato entre Editais
+   (a decisão 011 da `160`), e só ajuda a quem acumula dezenas de atividades. {% endcomment %}
+<p class="agrupar-por-edital">{% if filtro.agrupar %}<a href="{{ filtro.url_sem_agrupar }}">Agrupar pelo ato</a>{% else %}<a href="{{ filtro.url_agrupar }}">Agrupar por Edital</a>{% endif %}</p>
+{% endif %}
+
+{% if por_edital %}
+{% for bloco in por_edital %}
+<section class="grupo-de-atividades" aria-labelledby="edital-{{ bloco.edital.id }}">
+  <h2 id="edital-{{ bloco.edital.id }}" class="titulo-do-grupo">{{ bloco.titulo }} <span class="contagem-da-secao">· {{ bloco.grupos|length }}</span></h2>
+  <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
+    {% for grupo in bloco.grupos %}{% include "interface/_atividade.html" with secao="edital" %}{% endfor %}
   </ul>
-  {% elif not atividades.nao_lidos %}
+</section>
+{% endfor %}
+{% else %}
+{% if filtro.ativo and not atividades.para_fazer and not atividades.em_espera %}
+<p class="vazio" role="status">Nenhuma atividade neste filtro. <a href="{% url 'interface:minhas-etapas' %}">Mostrar tudo</a></p>
+{% endif %}
+{% if not filtro.situacao or filtro.situacao == "requerem" %}
+<section aria-labelledby="requerem" class="grupo-de-atividades">
+  <h2 id="requerem" class="titulo-do-grupo">Requerem sua ação{% if atividades.requerem %} <span class="contagem-da-secao">· {{ atividades.quantos_atos }} em {{ atividades.quantos_editais }} Edita{{ atividades.quantos_editais|pluralize:"l,is" }}{% if atividades.base_no_titulo %} · {{ atividades.base_no_titulo }}{% endif %}</span>{% endif %}</h2>
+  {% if secoes.requerem.grupos %}
+  <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
+    {% for grupo in secoes.requerem.grupos %}{% include "interface/_atividade.html" with secao="requerem" %}{% endfor %}
+  </ul>
+  {% if secoes.requerem.mais %}<p class="mais-do-grupo"><a href="{{ secoes.requerem.url_do_mais }}">Mostrar mais {{ secoes.requerem.mais }}</a></p>{% endif %}
+  {% elif not filtro.ativo and not atividades.nao_lidos and not atividades.se_preciso %}
   <p class="vazio" role="status">{{ nada_para_fazer }}</p>
   {% endif %}
-  {% comment %} Uma frase à vista e o resto recolhido (FR-6871, FR-6872): o mesmo conteúdo, que
-     num parágrafo de seis linhas ninguém lia (revisão de UX de 12/11). {% endcomment %}
-  <p class="cobertura-da-pagina">{{ cobertura }}</p>
-  <details class="onde-encontrar">
-    <summary>Onde encontro as outras operações?</summary>
-    <ul>
-      {% for oque, preposicao, destino, complemento, rota in onde_encontrar %}<li>{{ oque }}: {{ preposicao }} {% if rota %}<a href="{% url rota %}">{{ destino }}</a>{% else %}{{ destino }}{% endif %}{{ complemento }}.</li>
-      {% endfor %}{% if atividades.gestor %}<li>{{ cobertura_do_gestor }}</li>{% endif %}
+  {% if secoes.se_preciso.grupos %}
+  {% comment %} A decisão que o estado permite, e não exige (FR-9825, UX-1504): à parte, sem botão
+     primário, e fora do número acima. {% endcomment %}
+  <div class="se-preciso" id="se_preciso">
+    <h3 class="titulo-do-grupo">Se for preciso <span class="contagem-da-secao">· {{ atividades.quantas_se_preciso }} · decisões que o estado permite, e não exige</span></h3>
+    <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
+      {% for grupo in secoes.se_preciso.grupos %}{% include "interface/_atividade.html" with secao="se_preciso" %}{% endfor %}
     </ul>
-  </details>
-</section>
-
-{% if atividades.impedidas %}
-{% comment %} **O impedido fora das esperas, e aberto** (auditoria de 17/12/2026, achado 3 da frente C).
-   Estava dentro de "Em espera", sob "Ninguém precisa agir até a data" — falso para ele: alguém precisa
-   resolver o que o impede, e não há data que resolva. A linha diz quem resolve e leva à saída. {% endcomment %}
-<section aria-labelledby="impedidas-titulo" class="secao-de-atividades">
-  <h2 id="impedidas-titulo">Impedidas <span class="contagem-da-secao">· {{ atividades.impedidas|length }}</span></h2>
-  <p class="explicacao-da-espera">O ato não pode ser feito até que alguém resolva o que o impede; cada uma diz quem resolve.</p>
-  <ul class="providencias em-espera">
-    {% for grupo in atividades.impedidas %}{% include "interface/_atividade.html" with espera=True %}{% endfor %}
-  </ul>
+  </div>
+  {% endif %}
 </section>
 {% endif %}
 
-{% if atividades.aguardando %}
-{% comment %} Recolhida: a espera explica por que algo não está em "Para fazer", mas não é ação, e
-   aberta pesaria como trabalho (UX-712). A data é dita pela razão da derivação, com a origem, e nunca
-   como prazo da pessoa (D-007). {% endcomment %}
-<details class="em-espera-da-pagina">
-  <summary>Em espera nos seus Editais · {{ atividades.aguardando|length }}</summary>
-  <p class="explicacao-da-espera">Ninguém precisa agir até a data; cada uma diz de onde ela vem.</p>
-  <ul class="providencias em-espera">
-    {% for grupo in atividades.aguardando %}{% include "interface/_atividade.html" with espera=True %}{% endfor %}
+{% if secoes.impedidas.grupos %}
+{% comment %} O impedido sai das esperas (FR-9832): ali, "ninguém precisa agir até a data" era falso
+   para ele. Cada linha diz quem resolve (FR-9818, UX-1502). {% endcomment %}
+<section aria-labelledby="impedidas" class="grupo-de-atividades">
+  <h2 id="impedidas" class="titulo-do-grupo">Impedidas <span class="contagem-da-secao">· {{ atividades.quantas_impedidas }} · cada uma diz quem resolve</span></h2>
+  <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
+    {% for grupo in secoes.impedidas.grupos %}{% include "interface/_atividade.html" with secao="impedidas" %}{% endfor %}
   </ul>
+  {% if secoes.impedidas.mais %}<p class="mais-do-grupo"><a href="{{ secoes.impedidas.url_do_mais }}">Mostrar mais {{ secoes.impedidas.mais }}</a></p>{% endif %}
+</section>
+{% endif %}
+
+{% if secoes.aguardando.grupos %}
+{% comment %} Recolhida quando há o que fazer (UX-1500): a espera explica por que algo não está acima,
+   mas não é ação. A data é dita pela origem, e nunca como prazo da pessoa (D-007 da `160`). {% endcomment %}
+<details class="grupo-de-atividades aguardando-prazo" id="aguardando"{% if not atividades.requerem or filtro.situacao == "aguardando" or filtro.mostrar == "aguardando" %} open{% endif %}>
+  <summary class="titulo-do-grupo">Aguardando prazo <span class="contagem-da-secao">· {{ atividades.quantas_esperas }} · nada a fazer até a data</span></summary>
+  <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
+    {% for grupo in secoes.aguardando.grupos %}{% include "interface/_atividade.html" with secao="aguardando" %}{% endfor %}
+  </ul>
+  {% if secoes.aguardando.mais %}<p class="mais-do-grupo"><a href="{{ secoes.aguardando.url_do_mais }}">Mostrar mais {{ secoes.aguardando.mais }}</a></p>{% endif %}
 </details>
 {% endif %}
+{% endif %}
+
+{% comment %} Uma frase à vista e o resto recolhido (FR-6871, FR-6872 da `160`), depois dos grupos:
+   vale para a página inteira, e não só para "Requerem sua ação". {% endcomment %}
+<p class="cobertura-da-pagina">{{ cobertura }}</p>
+<details class="onde-encontrar">
+  <summary>Onde encontro as outras operações?</summary>
+  <ul>
+    {% for oque, preposicao, destino, complemento, rota in onde_encontrar %}<li>{{ oque }}: {{ preposicao }} {% if rota %}<a href="{% url rota %}">{{ destino }}</a>{% else %}{{ destino }}{% endif %}{{ complemento }}.</li>
+    {% endfor %}{% if atividades.gestor %}<li>{{ cobertura_do_gestor }}</li>{% endif %}
+  </ul>
+</details>
 
 <section aria-labelledby="avaliacao-titulo" class="secao-de-atividades">
 <h2 id="avaliacao-titulo">Suas Etapas de avaliação <span class="contagem-da-secao">· {% if atribuicoes %}{{ atribuicoes|length }}{% else %}nenhuma{% endif %}</span></h2>

@@ -13,6 +13,7 @@ from processo_seletivo.processos.models import Edital
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.fixtures.publicacao import publish_original
 from tests.interface.conftest import identificar
+from tests.interface.faixa_da_104 import faixa_de
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -269,7 +270,7 @@ def test_a_lista_nao_apresenta_acao_de_edital(client, seletor_ligado, papeis):
 
 
 def _atos_da_faixa_estao_no_detalhe(client):
-    faixa = client.get(reverse("interface:lista")).context["faixa"]
+    faixa = faixa_de(client.get(reverse("interface:lista")))
     do_edital = [objeto for objeto in faixa.objetos if objeto.natureza == "edital"]
     for objeto in do_edital:
         chaves = {

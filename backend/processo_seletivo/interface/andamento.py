@@ -37,7 +37,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
-from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
+from processo_seletivo.editais.domain.cronograma import (
+    data_da_publicacao_propria,
+    periodo_da_etapa,
+)
 from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
 
 logger = logging.getLogger(__name__)
@@ -104,6 +107,9 @@ RELACAO, SEMENTE, SORTEIO, ORDEM = "relacao", "semente", "sorteio", "ordem"
 CORTE, APURACAO, RESULTADO, CONVOCACAO = "corte", "apuracao", "resultado", "convocacao"
 DISTRIBUIR, AVALIAR, CONSOLIDAR, REAVALIAR = "distribuir", "avaliar", "consolidar", "reavaliar"
 CONFERIR, RECURSO = "conferir", "recurso"
+#: A instrução do recurso admitido (196, FR-9819, linha 67a da matriz): só quem conduz instrui, e
+#: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
+INSTRUIR = "instruir"
 ETAPA = "etapa"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
@@ -116,6 +122,38 @@ FORMALIZACAO = "formalizacao"
 PUBLICAR_ETAPA = "publicar_etapa"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
+
+#: **De onde vem a data de uma célula** (196, R-008, FR-9837). `ate` misturava sete significados —
+#: o fim das inscrições, o período da Etapa, a publicação própria, a extração, o prazo recursal, o
+#: prazo do candidato e a validade —, e quem a mostrava tinha de adivinhar pela natureza, que é a
+#: regra própria que a `196` recusa (D-003). Toda célula com `ate` diz a sua, e a frase sai daqui,
+#: para a página e para o Centro.
+ORIGEM_FIM_DAS_INSCRICOES = "fim_das_inscricoes"
+ORIGEM_PERIODO_DA_ETAPA = "periodo_da_etapa"
+ORIGEM_PUBLICACAO_PROPRIA = "publicacao_propria"
+ORIGEM_EXTRACAO = "extracao"
+ORIGEM_PRAZO_RECURSAL = "prazo_recursal"
+ORIGEM_PRAZO_DO_CANDIDATO = "prazo_do_candidato"
+ORIGEM_VALIDADE = "validade"
+ORIGEM_IMPEDIMENTO_DA_VAGA = "impedimento_da_vaga"
+ORIGEM_PRAZO_DA_ANALISE = "prazo_da_analise"
+FRASES_DA_ORIGEM = {
+    ORIGEM_FIM_DAS_INSCRICOES: "fim das inscrições",
+    ORIGEM_PERIODO_DA_ETAPA: "período da Etapa, no Cronograma",
+    ORIGEM_PUBLICACAO_PROPRIA: "data da publicação, no Cronograma",
+    ORIGEM_EXTRACAO: "extração da Loteria Federal",
+    ORIGEM_PRAZO_RECURSAL: "prazo de recurso aberto pela publicação",
+    ORIGEM_PRAZO_DO_CANDIDATO: "prazo do candidato",
+    ORIGEM_VALIDADE: "validade do processo seletivo",
+    ORIGEM_IMPEDIMENTO_DA_VAGA: "o que mantém a vaga impedida",
+    ORIGEM_PRAZO_DA_ANALISE: "prazo da análise",
+}
+#: **Só duas origens vencem** (196, D-011, FR-9849): as datas que o Edital publicado vincula ao
+#: ato por estrutura — o Evento ligado à Etapa e os papéis da publicação própria. O `type` de um
+#: Evento é texto livre, e nenhuma outra data do Cronograma diz a que ato pertence; o prazo do
+#: candidato, a extração e o prazo recursal são fim de espera, e não prazo de quem age (a decisão
+#: 007 da `160`).
+ORIGENS_QUE_VENCEM = frozenset({ORIGEM_PERIODO_DA_ETAPA, ORIGEM_PUBLICACAO_PROPRIA})
 
 #: A espera da porta enquanto as inscrições correm (193, FR-9540, UX-1302).
 RAZAO_DAS_INSCRICOES_ABERTAS = "aguarda o fim do período de inscrições"
@@ -167,6 +205,8 @@ class Celula:
     url: str = ""
     condicional: bool = False
     ate: datetime | None = None
+    #: De onde vem `ate` (196, R-008): uma de `FRASES_DA_ORIGEM`. Toda célula com data diz a sua.
+    origem: str = ""
     contagem: int | None = None
     #: Quem resolve o impedimento, quando não é quem pratica o ato (quase sempre a Retificação).
     quem_resolve: str = ""
@@ -394,6 +434,7 @@ def situacoes_da_etapa(f):
             razao=f["inscricoes_em_curso"],
             url=url,
             ate=f.get("fim_das_inscricoes"),
+            origem=ORIGEM_FIM_DAS_INSCRICOES,
         )
         return celula, [celula]
     if f.get("governada") and not f.get("com_faixa"):
@@ -438,6 +479,8 @@ def situacoes_da_etapa(f):
             natureza=ETAPA,
             ato=f"Determinar quem participa de {nome}",
             razao=_frase(f["participacao_impedida"]),
+            # A saída é a correção sucessora, que é ato de quem conduz (196, FR-9818, linha 19).
+            quem_resolve=CONDUZ,
         )
         return celula, [celula, *_avaliar_minhas(f)]
     if bloqueio:
@@ -510,6 +553,7 @@ def situacoes_da_etapa(f):
                 contagem=minhas,
                 nota=nota,
                 ate=f.get("fim"),
+                origem=ORIGEM_PERIODO_DA_ETAPA,
             )
         )
     if a_avaliar - minhas > 0:
@@ -535,6 +579,7 @@ def situacoes_da_etapa(f):
                 contagem=a_avaliar - minhas,
                 nota=nota,
                 ate=f.get("fim"),
+                origem=ORIGEM_PERIODO_DA_ETAPA,
             )
         )
     a_encaminhar = f.get("a_encaminhar") or 0
@@ -603,6 +648,11 @@ def situacao_da_publicacao_propria(f):
     }
     recusa = f.get("recusa")
     if recusa is None:
+        # **A data que o Edital marcou para esta publicação** (196, D-011): a única, ao lado do
+        # período da Etapa, que pode vencer — o Cronograma a vincula ao ato por estrutura.
+        prevista = f.get("prevista")
+        if prevista:
+            return _c(PENDENTE, ate=prevista, origem=ORIGEM_PUBLICACAO_PROPRIA, **campos)
         return _c(PENDENTE, **campos)
     codigo, frase = recusa
     if codigo in _PUBLICACAO_DEPOIS:
@@ -612,7 +662,7 @@ def situacao_da_publicacao_propria(f):
         razao = "o prazo de recurso da preliminar ainda corre"
         if ate:
             razao += f", até {_data_e_hora(ate)}"
-        return _c(AGUARDA, razao=razao, ate=ate, **campos)
+        return _c(AGUARDA, razao=razao, ate=ate, origem=ORIGEM_PRAZO_RECURSAL, **campos)
     if codigo == "recurso_da_etapa_pendente":
         return _c(AGUARDA, razao="há recurso ou reavaliação da Etapa por concluir", **campos)
     return _c(IMPEDIDO, razao=_frase(frase), **campos)
@@ -641,6 +691,7 @@ def _pendencias_da_restrita(f, nome, url, nota):
                 contagem=nao_avisadas,
                 nota=nota,
                 ate=fim,
+                origem=ORIGEM_PERIODO_DA_ETAPA,
             )
         )
     vencidas = f.get("sem_desfecho_vencido") or 0
@@ -728,8 +779,22 @@ def situacao_da_agenda(f):
     """
     agenda = f.get("agenda")
     participantes = set(f.get("participantes") or ())
-    if agenda is None or agenda.publicada or not participantes:
+    if agenda is None or not participantes:
         return None
+    if agenda.publicada:
+        # **Quem passou a participar depois da publicação** (196, FR-9821, linha 37): entra por ato
+        # individual, no painel da agenda publicada, e nenhuma lista o cobrava.
+        sem_horario = len(participantes - set(agenda.agendados))
+        if not sem_horario:
+            return None
+        return _c(
+            PENDENTE,
+            natureza=AGENDA,
+            ato=f"Incluir {_n(sem_horario, 'pessoa', 'pessoas')} na agenda publicada",
+            responsavel=CONDUZ,
+            url=f.get("url_da_publicada") or "",
+            contagem=sem_horario,
+        )
     agendados = set(agenda.agendados)
     sem_horario = len(participantes - agendados)
     sem_participar = len(agendados - participantes)
@@ -832,6 +897,7 @@ def situacao_da_relacao(f):
             razao=f["inscricoes_em_curso"],
             url=url,
             ate=f.get("fim_das_inscricoes"),
+            origem=ORIGEM_FIM_DAS_INSCRICOES,
         )
     inviavel = f.get("congelar_inviavel")
     if inviavel:
@@ -903,6 +969,7 @@ def situacao_da_semente(f):
             razao=f"a extração {f.get('referencia') or ''} está prevista para {_data(ocorre_em)}",
             url=url,
             ate=ocorre_em,
+            origem=ORIGEM_EXTRACAO,
         )
     return _c(
         PENDENTE,
@@ -1223,6 +1290,7 @@ def situacao_do_corte(f):
             razao=espera["razao"],
             url=url,
             ate=espera.get("ate"),
+            origem=ORIGEM_PRAZO_RECURSAL,
             recomendacao=True,
         )
     return _c(PENDENTE, natureza=CORTE, ato="Emitir o corte", responsavel=CONDUZ, url=url)
@@ -1376,6 +1444,7 @@ def _situacao_do_resultado(f, divulgado):
             razao=_frase(_sem_marcacao(mensagem)),
             url=previa,
             ate=definitiva.get("ate"),
+            origem=ORIGEM_PRAZO_RECURSAL,
         )
     if ordem is not None and ordem.situacao == NAO_SE_APLICA:
         return _c(NAO_SE_APLICA, natureza=RESULTADO, nota="nenhuma inscrição nesta lista")
@@ -1580,6 +1649,7 @@ def situacoes_da_convocacao(f):
                 ),
                 url=com_ancora(url, "chamadas"),
                 ate=f.get("ate"),
+                origem=ORIGEM_PRAZO_DO_CANDIDATO,
                 contagem=em_curso,
             )
         )
@@ -1628,6 +1698,7 @@ def situacoes_da_convocacao(f):
                 razao=_frase(vaga["frase"]),
                 url=f.get("url_da_ocupacao") or url,
                 ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
+                origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
             )
         )
     elif not providencias and sem_chamada and not titulares and vaga.get("impedimentos"):
@@ -1642,6 +1713,7 @@ def situacoes_da_convocacao(f):
                 razao="; ".join(i["frase"] for i in vaga["impedimentos"]),
                 url=f.get("url_da_ocupacao") or url,
                 ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
+                origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
             )
         )
     if not providencias and sem_chamada and not titulares:
@@ -1954,6 +2026,11 @@ class Alcance:
     #: O Processo aceita atos? Encerrado ou cancelado, todo comando da comissão é recusado
     #: (`ensure_processo_accepts_changes`), e nada do andamento é "seu" — ainda que se leia.
     ativo: bool = True
+    #: **A condução é sua?** (196, Q-MA-1, R-002). `conduz` é a porta do domínio — o Gestor pode
+    #: intervir em toda comissão da unidade —, e decide o link. Ser **seu** é outra pergunta: da
+    #: presidência ativa do Processo, ou do Gestor quando o Processo não tem presidência ativa.
+    #: `None` é `conduz`, para quem constrói o alcance à mão.
+    responde_pela_conducao: bool | None = None
 
     @classmethod
     def de(cls, ator, edital):
@@ -1962,7 +2039,14 @@ class Alcance:
         from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
         from processo_seletivo.recursos.application import admitir
 
-        conduz = pode_gerir_comissao(ator, edital.processo) is not None
+        base = pode_gerir_comissao(ator, edital.processo)
+        conduz = base is not None
+        responde = conduz
+        if base is not None and base.e_sistemica:
+            # O Gestor que também preside responde pela condução; o que não preside, só onde o
+            # Processo não tem presidência ativa (Q-MA-1). Uma consulta, e só para o Gestor.
+            presidentes = _presidentes_ativos(edital.processo)
+            responde = not presidentes or getattr(ator, "subject", "") in presidentes
         return cls(
             conduz=conduz,
             consulta=conduz or ator.can("auditoria:consultar"),
@@ -1970,17 +2054,43 @@ class Alcance:
             julga=ator.can(admitir.PERMISSAO),
             retifica=acoes.pode_retificar(edital, ator),
             ativo=edital.processo.status not in PROCESSO_FINAL,
+            responde_pela_conducao=responde,
         )
 
+    @property
+    def responde(self):
+        return self.conduz if self.responde_pela_conducao is None else self.responde_pela_conducao
+
     def pratica(self, responsavel):
+        """O ato é **seu** — a marca SUA do Centro e a linha de Minhas atividades (R-002)."""
         if not self.ativo:
             return False
         return {
-            CONDUZ: self.conduz,
+            CONDUZ: self.responde,
             PUBLICA: self.publica,
             JULGA: self.julga,
             RETIFICA: self.retifica,
         }.get(responsavel, False)
+
+    def pode(self, responsavel):
+        """A tela do ato aceitaria a pessoa — decide o link, e não a marca (R-002)."""
+        if not self.ativo:
+            return False
+        if responsavel == CONDUZ:
+            return self.conduz
+        return self.pratica(responsavel)
+
+
+def _presidentes_ativos(processo):
+    """Quem preside o Processo agora: vínculo ativo, função presidente (Q-MA-1)."""
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    return set(
+        MembroComissao.objects.filter(
+            processo=processo, ativo=True, funcao=Funcao.PRESIDENTE
+        ).values_list("identity_subject", flat=True)
+    )
 
 
 def do_edital(edital, ator, *, agora=None, em_curso=None, perfis=None, trabalho=None):
@@ -2194,6 +2304,7 @@ class _Leitor:
         formalizacao = self._providencias_da_formalizacao() if pedidos is None else None
         if pedidos is None:
             self._providencias_da_validade()
+            self._providencias_da_instrucao()
         return Andamento(
             perfis=perfis,
             providencias=self.providencias,
@@ -2265,7 +2376,7 @@ class _Leitor:
                     self._acrescentar(celula, onde=nome, chave=("etapa", eid, AVALIAR))
                 # A agenda também: a Etapa sem efeito no GPS ainda pede comparecimento, e a agenda
                 # é operacional, e não norma (D-001 da `167`). Sem panorama, a participação só é
-                # lida se a Etapa tiver agenda por publicar.
+                # lida se a Etapa tiver agenda (196: publicada também).
                 agenda = None if em_curso else self._agenda(eid, resumo)
                 if agenda is not None:
                     self._acrescentar(agenda, onde=nome, chave=("etapa", eid, AGENDA))
@@ -2377,6 +2488,9 @@ class _Leitor:
                 "vigente": str(natureza) if natureza else None,
                 "recusa": recusa,
                 "recurso_ate": getattr(vigente, "recurso_ate", None),
+                "prevista": data_da_publicacao_propria(self.conteudo, eid, str(proxima))
+                if natureza != publicacao_da_etapa.DEFINITIVA
+                else None,
                 "url": url,
             }
         )
@@ -2449,7 +2563,8 @@ class _Leitor:
         """A providência da agenda desta Etapa, ou `None` (167, T-023).
 
         `participantes` é o do panorama, quando a Etapa o tem; `None` é a Etapa sem efeito no GPS,
-        que não o lê, e então a participação é lida aqui — **só** se ela tiver agenda por publicar.
+        que não o lê, e então a participação é lida aqui — **só** se ela tiver agenda (por publicar
+        ou publicada, desde a `196`).
 
         **O Edital sem inscrição enviada não paga nada**, e o que tem paga uma consulta: as agendas
         do Edital são lidas uma vez, na primeira Etapa que as pede. O Centro e Minhas atividades têm
@@ -2464,7 +2579,9 @@ class _Leitor:
         if self._agendas is None:
             self._agendas = da_agenda.estado_das_agendas(self.edital)
         estado = self._agendas.get(eid)
-        if estado is None or estado.publicada:
+        # **A publicada também** (196, linha 37): quem passou a participar depois dela fica sem
+        # horário, e a inclusão é ato de quem conduz. A guarda antiga a calava antes da regra.
+        if estado is None:
             return None
         if participantes is None:
             lida = self._ler_participacao(lambda: da_agenda.participacao(self.edital, eid))
@@ -2474,7 +2591,13 @@ class _Leitor:
                 # mesma razão da Etapa com panorama — montar e publicar passam pela mesma porta.
                 return None
             participantes = lida.participantes
-        rotas = {"url_de_montar": "montar", "url_de_conferir": "conferir"}
+        rotas = {
+            "url_de_montar": "montar",
+            "url_de_conferir": "conferir",
+            # A tela da agenda publicada lista quem passou a participar depois e leva à inclusão
+            # de cada um (FR-7240 da `167`); o `painel` é fragmento htmx da montagem.
+            "url_da_publicada": "publicada",
+        }
         return situacao_da_agenda(
             {
                 "participantes": {str(i) for i in participantes},
@@ -2593,6 +2716,8 @@ class _Leitor:
         except DomainError as recusa:
             # **A recusa da condução não vira recomendação** (item 6 da revisão): sem células, a
             # ordem cairia em *Pendente*. Cada ponto do marco fica *Impedido*, com a frase dela.
+            # Quem resolve não é dito (196, FR-9818, linha 50): a recusa tem causas variadas, e a
+            # derivação não sabe qual papel a remove; a página diz que o GPS não o identifica.
             impedida = _c(
                 IMPEDIDO, natureza=ORDEM, ato="Conduzir o marco", razao=_frase(recusa.detail)
             )
@@ -3114,6 +3239,9 @@ class _Leitor:
         from processo_seletivo.interface.providencias import Providencia
 
         recursos = [o for o in self.trabalho if o.natureza == "recursos"]
+        # A instrução só procura peça onde há recurso esperando decisão (196): a contagem já está
+        # aqui, e sem ela a consulta da instrução custaria uma a mais em todo Edital.
+        self._ha_recurso_esperando = bool(recursos)
         if recursos:
             objeto = recursos[0]
             self.providencias.append(
@@ -3121,6 +3249,7 @@ class _Leitor:
             )
         else:
             quantos = acoes.recursos_aguardando_decisao(self.edital)
+            self._ha_recurso_esperando = bool(quantos)
             if quantos:
                 self.providencias.append(
                     Providencia(
@@ -3136,6 +3265,62 @@ class _Leitor:
         # **A Retificação não entra aqui** (D-017): ela é trabalho sobre o documento, e o cartão já
         # a diz pelas frases da `104` (FR-2819, FR-2820), logo abaixo das providências. Repeti-la
         # aqui faria o mesmo trabalho aparecer duas vezes no mesmo cartão.
+
+    def _providencias_da_instrucao(self):
+        """Os recursos admitidos, sem instrução e sem decisão (196, FR-9819, R-011).
+
+        A instrução é de quem conduz (a permissão de gerir a comissão ou a presidência, como a tela
+        da peça diz), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
+        validade: uma consulta por Edital.
+        """
+        from django.db.models import Exists, OuterRef
+
+        from processo_seletivo.interface.providencias import Providencia
+        from processo_seletivo.recursos.models import (
+            AtoDeInstrucao,
+            DecisaoRecurso,
+            JuizoDeAdmissibilidade,
+            Recurso,
+        )
+
+        if not getattr(self, "_ha_recurso_esperando", False):
+            return
+
+        pecas = list(
+            Recurso.objects.filter(inscricao__edital_id=self.edital.id)
+            .filter(
+                Exists(
+                    JuizoDeAdmissibilidade.objects.filter(recurso_id=OuterRef("pk"), admitido=True)
+                )
+            )
+            .exclude(Exists(DecisaoRecurso.objects.filter(recurso_id=OuterRef("pk"))))
+            .exclude(Exists(AtoDeInstrucao.objects.filter(recurso_id=OuterRef("pk"))))
+            .order_by("id")
+            .values_list("id", flat=True)
+        )
+        if not pecas:
+            return
+        sua = self.alcance.pratica(CONDUZ)
+        pode = self.alcance.pode(CONDUZ)
+        url = (
+            reverse("interface:recurso", args=[pecas[0]])
+            if len(pecas) == 1
+            else reverse("interface:recursos", args=[self.edital.id])
+        )
+        self.providencias.append(
+            Providencia(
+                natureza=INSTRUIR,
+                chave=(INSTRUIR, str(self.edital.id)),
+                onde="Recursos",
+                lugar="Recursos admitidos, ainda sem instrução",
+                ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
+                situacao=PENDENTE,
+                responsavel=CONDUZ,
+                sua=sua,
+                url=url if (sua or pode) else "",
+                contagem=len(pecas),
+            )
+        )
 
     def _providencias_da_validade(self):
         """O início da validade pendente, e o término a 60 dias ou menos (187, FR-8942, FR-8943).
@@ -3156,9 +3341,12 @@ class _Leitor:
         situacao = leitura.situacao
         if leitura.cancelado:
             return
-        sua = self.alcance.conduz
+        # Seu é de quem responde pela condução; o link, de quem a tela aceita (R-002).
+        sua = self.alcance.responde
         url = (
-            reverse("interface:validade-do-processo-seletivo", args=[self.edital.id]) if sua else ""
+            reverse("interface:validade-do-processo-seletivo", args=[self.edital.id])
+            if self.alcance.conduz
+            else ""
         )
         onde = "A validade do processo seletivo"
         if situacao.condicao == conta.INICIO_PENDENTE:
@@ -3194,6 +3382,7 @@ class _Leitor:
                     sua=sua,
                     url=url,
                     ate=situacao.fim,
+                    origem=ORIGEM_VALIDADE,
                 )
             )
 
@@ -3222,9 +3411,12 @@ class _Leitor:
             return None
         edital_id = self.edital.id
         for causa, quantas in passagem.causas:
+            pode = None
             if causa == pa.SEM_DEFINICAO:
                 responsavel = CONDUZ
-                sua = self.alcance.conduz
+                # Seu é de quem responde pela condução; o link, de quem a tela aceita (R-002).
+                sua = self.alcance.responde
+                pode = self.alcance.conduz
                 url = reverse("interface:formalizacao-definicao", args=[edital_id])
                 url += "#documentos-definidos"
             elif causa == pa.SEM_QUEM_RECEBA:
@@ -3247,7 +3439,7 @@ class _Leitor:
                     situacao=PENDENTE,
                     responsavel=responsavel,
                     sua=sua,
-                    url=url if sua else "",
+                    url=url if (pode if pode is not None else sua) else "",
                     contagem=quantas,
                 )
             )
@@ -3261,6 +3453,7 @@ class _Leitor:
         if not celula.em_aberto:
             return
         sua = self.e_sua(celula, perfil)
+        pode = self.pode_praticar(celula, perfil)
         if celula.quem_resolve == RETIFICA and self.edital.status != "PUBLICADO":
             # Só o Edital publicado se retifica (item 4 da revisão).
             celula = replace(celula, quem_resolve="")
@@ -3269,12 +3462,13 @@ class _Leitor:
                 celula,
                 onde=onde,
                 sua=sua,
+                pode=pode,
                 url_do_marco=(
                     reverse("interface:marco", args=[self.edital.id, marco.get("id")])
                     if marco and (self.alcance.consulta or self.alcance.publica)
                     else ""
                 ),
-                pode_resolver=self.alcance.pratica(celula.quem_resolve),
+                pode_resolver=self.alcance.pode(celula.quem_resolve),
                 url_da_saida=(
                     reverse("interface:retificar", args=[self.edital.id])
                     if celula.quem_resolve == RETIFICA and self.alcance.retifica
@@ -3311,8 +3505,22 @@ class _Leitor:
             return self._pode_conferir(perfil)
         return self.alcance.pratica(celula.responsavel)
 
+    def pode_praticar(self, celula, perfil=None):
+        """Se a tela do ato aceitaria a pessoa agora — o link, e não a marca (196, R-002).
+
+        Difere de `e_sua` só para o Gestor num Processo com presidência ativa: ele pode, e não é
+        dele.
+        """
+        if celula.situacao not in A_PRATICAR:
+            return False
+        if celula.natureza == AVALIAR:
+            return bool(celula.url)
+        if celula.responsavel == CONFERE:
+            return self.alcance.conduz or (perfil is not None and self._confere(perfil))
+        return self.alcance.pode(celula.responsavel)
+
     def _pode_conferir(self, perfil):
-        return self.alcance.conduz or (perfil is not None and self._confere(perfil))
+        return self.alcance.responde or (perfil is not None and self._confere(perfil))
 
 
 # ---------------------------------------------------------------------------------------------

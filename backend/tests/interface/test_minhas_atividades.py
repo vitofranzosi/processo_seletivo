@@ -36,7 +36,12 @@ def atos(atividades):
 
 
 def secao_para_fazer(html):
-    return html.split('id="para-fazer-titulo"', 1)[1].split("</section>", 1)[0]
+    """O grupo "Requerem sua ação" (196, UX-1500), que era "Para fazer agora" na `160`."""
+    return html.split('id="requerem"', 1)[1].split("</section>", 1)[0]
+
+
+def secao_aguardando(html):
+    return html.split('id="aguardando"', 1)[1].split("</details>", 1)[0]
 
 
 @pytest.fixture
@@ -128,8 +133,10 @@ def test_processo_encerrado_nao_e_lido(client, base, espiao):
     assert atividades.para_fazer == []
 
 
-def test_a_presidente_que_publica_nao_ve_publicar_o_resultado(client, base):
-    """D-004 da `160`: o papel da unidade fica fora, mesmo nos Editais que ela preside."""
+def test_a_presidente_que_publica_ve_publicar_o_resultado_uma_vez_com_as_duas_bases(client, base):
+    """196, D-001, FR-9814, FR-9811: revê a decisão 004 da `160`. O caso que motivou a revisão: a
+    Publicadora lia "Nada depende de você" com o resultado pendente. Quem preside e publica vê o
+    ato uma vez, com as duas bases."""
     from processo_seletivo.interface import identidade
     from tests.fixtures.convocacao import montar_cenario_da_convocacao
 
@@ -140,11 +147,12 @@ def test_a_presidente_que_publica_nao_ve_publicar_o_resultado(client, base):
     resposta = client.get(reverse("interface:minhas-etapas"))
     ator = identidade.ator_da_sessao(resposta.wsgi_request)
     andamento = a.do_edital(edital, ator)
-    suas = [item for item in andamento.nivel_1.itens if item.sua]
-    assert any(item.responsavel == a.PUBLICA for item in suas), "o Centro diria sua a publicação"
-    assert not any(grupo.providencia.responsavel == a.PUBLICA for grupo in atividades.para_fazer)
-    onde = html.split('<details class="onde-encontrar">', 1)[1].split("</details>", 1)[0]
-    assert "Publicar o resultado" in onde
+    suas = [item for item in andamento.nivel_1.itens if item.sua and item.responsavel == a.PUBLICA]
+    assert suas, "o Centro diz sua a publicação"
+    publicar = [g for g in atividades.para_fazer if g.providencia.responsavel == a.PUBLICA]
+    assert publicar, "a página também"
+    assert all(at.PUBLICADOR in g.bases for g in publicar)
+    assert len({g.providencia.chave for g in publicar}) == len(publicar), "uma vez cada"
     assert at.COBERTURA in html
 
 
@@ -223,14 +231,17 @@ def test_a_espera_fica_recolhida_com_a_origem_da_data_e_sem_atraso(client, base)
     assert atividades.em_espera, "com as inscrições abertas, a relação espera o fim delas"
     assert all(grupo.situacao in (a.AGUARDA, a.IMPEDIDO) for grupo in atividades.em_espera)
     assert not any(grupo.situacao == a.AGUARDA for grupo in atividades.para_fazer)
-    espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
-    assert "<summary>Em espera nos seus Editais · " in espera
-    assert '<details class="em-espera-da-pagina" open' not in html
+    espera = html.split('id="impedidas"', 1)[-1] + secao_aguardando(html)
+    assert "Aguardando prazo <span" in html
     for grupo in atividades.em_espera:
         assert grupo.providencia.razao in espera
-    # A espera não é ato da pessoa: sem marca de base (revisão visual de 12/11).
-    assert all(grupo.base == at.SEM_BASE for grupo in atividades.em_espera)
-    assert "base-da-atividade" not in espera
+    # A espera é de quem age depois dela (196, D-013): da presidência só quando o ato seguinte é de
+    # quem conduz; e o impedido não está entre as esperas (FR-9832).
+    assert all(
+        grupo.bases in ((at.PRESIDENCIA,), at.SEM_BASE) for grupo in atividades.aguardando_prazo
+    )
+    assert all(grupo.situacao == a.IMPEDIDO for grupo in atividades.impedidas)
+    assert all(grupo.situacao == a.AGUARDA for grupo in atividades.aguardando_prazo)
     texto = re.sub(r"<[^>]+>", " ", html).lower()
     assert "atrasad" not in texto
     assert "seu prazo" not in texto
@@ -320,7 +331,7 @@ def test_o_gestor_alocado_a_um_perfil_ve_so_a_conferencia_dele(chamada, client, 
     identificar(client, "gina", ["gestor"])
     atividades, html = abrir(client)
 
-    assert [g.base for g in atividades.para_fazer] == [at.ALOCACAO]
+    assert [g.base for g in atividades.para_fazer] == [at.CONFERENCIA]
     assert conferencias(atividades) == atividades.para_fazer
     assert at.COBERTURA_DO_GESTOR in html
 
@@ -345,8 +356,9 @@ def test_para_fazer_so_diz_a_situacao_quando_nao_e_pendente_e_sem_destaque(clien
 
     secao = secao_para_fazer(html)
     assert atividades.para_fazer and all(g.situacao == a.PENDENTE for g in atividades.para_fazer)
-    assert "situacao-do-andamento" not in secao
-    assert '<ul class="providencias">' in secao
+    # A situação é coluna fixa da linha, em palavra (196, UX-1506): "Agora" para o pendente.
+    assert '<span aria-hidden="true">●</span> Agora' in secao
+    assert '<ul class="atividades uma-base">' in secao
     assert "providencias suas" not in secao
 
 
@@ -388,8 +400,47 @@ def test_com_bases_misturadas_cada_linha_diz_a_sua(client, base):
     assert {g.base for g in atividades.para_fazer} == {at.PRESIDENCIA, at.ALOCACAO}
     assert atividades.base_no_titulo == ""
     secao = secao_para_fazer(html)
-    assert 'class="base-da-atividade">Presidência<' in secao
-    assert 'class="base-da-atividade">Alocação<' in secao
+    # As bases em pílula (196, FR-9812): verde para o atribuído, como as duas aqui.
+    assert 'class="base-da-atividade atribuida">Presidência<' in secao
+    assert 'class="base-da-atividade atribuida">Alocação à Etapa<' in secao
+
+
+def test_com_duas_bases_o_resumo_e_os_filtros_recortam_por_papel_e_situacao(client, base):
+    """196, FR-9841, FR-9850, FR-9851: o resumo é o filtro de situação, e o papel aparece a quem
+    tem mais de uma base. Nenhum valor recusa."""
+    from tests.fixtures.comissao import alocar_em
+    from tests.fixtures.mesa import distribuir_para
+
+    gestor = base[0]
+    certame = certame_p1(*base, distribuidas=0)
+    alocar_em(
+        gestor,
+        certame["processo"],
+        certame["membros"]["maria"],
+        certame["edital"],
+        certame["etapa"],
+    )
+    distribuir_para(certame, gestor, ["maria"], certame["inscricoes"][:1], chave="196-filtros")
+    identificar(client, "maria", [])
+    _, html = abrir(client)
+    assert 'class="resumo-de-situacoes"' in html
+    assert 'name="papel"' in html
+
+    resposta = client.get(PAGINA, {"papel": at.ALOCACAO.chave})
+    assert resposta.status_code == 200
+    filtradas = resposta.context["atividades"]
+    assert filtradas.para_fazer and {g.base for g in filtradas.para_fazer} == {at.ALOCACAO}
+    assert resposta.context["resumo"].requerem > len(filtradas.requerem)
+    assert "Mostrar tudo" in resposta.content.decode()
+
+    for consulta in (
+        {"situacao": "tudo"},
+        {"papel": "inexistente"},
+        {"mostrar": "x"},
+        {"agrupar": "y"},
+        {"situacao": "impedidas"},
+    ):
+        assert client.get(PAGINA, consulta).status_code == 200, consulta
 
 
 def test_o_filtro_com_valor_invalido_mostra_tudo_e_nao_recusa(client, base):
@@ -488,77 +539,9 @@ def test_a_espera_da_convocacao_nao_tem_base_e_o_prazo_e_do_candidato(
 
     resposta = [g for g in atividades.em_espera if g.ato.startswith("Resposta de")]
     assert resposta, [g.ato for g in atividades.em_espera]
-    assert resposta[0].base == at.SEM_BASE
+    assert resposta[0].bases == at.SEM_BASE
     assert "o prazo do candidato" in resposta[0].providencia.razao
-    espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
-    assert "base-da-atividade" not in espera
+    # A origem da data, na coluna "quando" (196, FR-9837).
+    assert resposta[0].providencia.origem == a.ORIGEM_PRAZO_DO_CANDIDATO
+    espera = secao_aguardando(html)
     assert "o prazo do candidato" in espera
-
-
-def test_o_impedido_fica_fora_da_espera_com_quem_resolve_e_a_saida(client, base, monkeypatch):
-    """Auditoria de 17/12/2026, achado 3 da frente C: o impedido ficava entre as esperas, sob
-    "Ninguém precisa agir até a data", e sem link. Agora tem seção própria, aberta, com quem resolve
-    e a saída — a Retificação, quando a derivação a oferece; o Edital, quando não.
-
-    O impedimento é acrescentado à derivação real: nenhum cenário de treinamento o produz na
-    presidência, e o que se prova aqui é a página, e não a regra que o emite.
-    """
-    from dataclasses import replace
-
-    from tests.fixtures.sorteio import certame_de_sorteio
-
-    certame_de_sorteio(*base, periodo_aberto=True)
-    original = a.do_edital
-
-    def com_impedimentos(edital, ator, **kwargs):
-        andamento = original(edital, ator, **kwargs)
-        if andamento is not None and andamento.providencias:
-            modelo = andamento.providencias[0]
-            andamento.providencias.append(
-                replace(
-                    modelo,
-                    chave=("impedido", "retifica"),
-                    ato="Ato impedido com saída",
-                    situacao=a.IMPEDIDO,
-                    sua=False,
-                    url="",
-                    razao="o método do sorteio não foi declarado",
-                    quem_resolve=a.RETIFICA,
-                    url_da_saida="/gestao/retificar-de-teste",
-                )
-            )
-            andamento.providencias.append(
-                replace(
-                    modelo,
-                    chave=("impedido", "sem-saida"),
-                    ato="Ato impedido sem saída",
-                    situacao=a.IMPEDIDO,
-                    sua=False,
-                    url="",
-                    razao="falta a regra de desempate",
-                    quem_resolve=a.RETIFICA,
-                    url_da_saida="",
-                )
-            )
-        return andamento
-
-    monkeypatch.setattr(a, "do_edital", com_impedimentos)
-    identificar(client, "maria", [])
-    atividades, html = abrir(client)
-
-    assert [g.ato for g in atividades.impedidas] == [
-        "Ato impedido com saída",
-        "Ato impedido sem saída",
-    ]
-    assert atividades.aguardando, "a espera do período continua na espera"
-    impedidas = html.split('id="impedidas-titulo"', 1)[1].split("</section>", 1)[0]
-    assert "Impedidas <span" in html
-    assert "Quem resolve: quem elabora retificações." in impedidas
-    assert '<a href="/gestao/retificar-de-teste">Retificar</a>' in impedidas
-    edital = atividades.impedidas[1].primeira.edital
-    assert (
-        f'href="{reverse("interface:detalhe", args=[edital.id])}">Abrir o Edital</a>' in impedidas
-    )
-    espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
-    assert "Ato impedido" not in espera
-    assert "Ninguém precisa agir até a data" in espera

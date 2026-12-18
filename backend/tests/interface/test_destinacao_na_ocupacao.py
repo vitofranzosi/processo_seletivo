@@ -219,7 +219,7 @@ class TestOEditalSilente:
     def test_o_centro_tem_um_ato_por_caminho(
         self, client, seletor_ligado, silente, prazo_encerrado
     ):
-        identificar(client, "carlos", ["gestor", "elaborador"])
+        identificar(client, "maria", ["elaborador"])
 
         corpo = centro(client, silente)
 

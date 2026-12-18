@@ -44,13 +44,14 @@ Se um cenário já foi restaurado, a versão nova termina em `-R2`, `-R3`… e a
      de sugestões, de propósito: é a pessoa fictícia do setor, que o cenário já traz com o papel
      concedido na unidade.
 
-**Para chegar ao lugar do exercício**, a presidência começa em **Minhas atividades**. Em **Para fazer
-agora** estão os atos que são dela em todos os Editais que preside, cada um com o Edital, o Perfil e o
-link direto para a tela do ato: não é preciso abrir Edital por Edital. A seção **Em espera nos seus
-Editais**, recolhida, diz o que aguarda uma data, e de onde a data vem. Quem avalia encontra ali a
-avaliação pendente e as Etapas, e quem foi alocado à conferência encontra **Conferir os documentos**,
-marcado **pela alocação**. Os demais papéis começam em **Processos Seletivos**: o Julgador de recursos
-encontra os recursos a decidir no quadro **Ações disponíveis para você**, no alto da lista. Para ver tudo o
+**Para chegar ao lugar do exercício**, todo papel começa em **Minhas atividades**. Em **Requerem sua
+ação** estão os atos que dependem de você em todos os Editais da unidade, cada um com o Edital, o
+Perfil, o papel pelo qual é seu e o botão que leva direto à tela do ato: não é preciso abrir Edital
+por Edital. **Impedidas** diz o que está travado e quem resolve; **Aguardando prazo**, recolhida, diz
+o que espera uma data, e de onde a data vem. Quem avalia encontra ali a avaliação pendente; quem foi
+alocado à conferência, **Conferir os documentos**; quem publica, **Publicar o resultado**; quem julga
+recursos, **Decidir recursos**; quem elabora, homologa ou publica Editais, os atos do Edital e da
+Retificação. Na lista de Processos, uma frase aponta para Minhas atividades. Para ver tudo o
 que está em aberto num Edital, de todos os papéis, abra o Processo e, nele, o Edital (`SIM07/2026`,
 por exemplo): no alto da página, o quadro **O que fazer agora** mostra as providências e marca com
 **SUA** as que cabem a você.
@@ -278,8 +279,8 @@ da decisão.
 
 **Seu desafio:**
 
-1. Como **Julgador de recursos**, veja no alto da lista de Processos, em **Ações disponíveis para
-   você**, *Recursos do Edital SIM08/2026 — Decidir recursos (1)*. Abra e decida o recurso da 03.
+1. Como **Julgador de recursos**, abra **Minhas atividades**: em **Requerem sua ação**, *Decidir
+   recursos (1)*, Edital SIM08/2026, **como Julgador de recursos**. Abra e decida o recurso da 03.
 2. Como candidato 08 (código no mailpit), recorra do resultado com uma fundamentação.
 3. Como **Julgador de recursos**, aprecie a admissibilidade do recurso do 08 e decida-o.
 4. Como `treino.presidencia`, cumpra a decisão, se algum recurso for deferido.
@@ -369,8 +370,8 @@ conferência dos documentos deste Edital.
 
 **Seu desafio:**
 
-1. Entre como `treino.avaliacao2` (grupo **Comissões**). Em **Minhas atividades**, *Para fazer
-   agora* diz **Conferir os documentos de 3 convocações**, Edital SIM12/2026, **pela alocação**.
+1. Entre como `treino.avaliacao2` (grupo **Comissões**). Em **Minhas atividades**, *Requerem sua
+   ação* diz **Conferir os documentos de 3 convocações**, Edital SIM12/2026, **pela alocação**.
    Siga o link.
 2. Abra os documentos do primeiro convocado e **abra cada arquivo** — o GPS só aceita "conforme"
    de quem abriu o documento.
