@@ -205,20 +205,21 @@ def test_propriedade_que_nao_se_comprova_bloqueia_a_restauracao(treinamento):
     assert "INCONSISTENTE" in verificar("C03")
 
 
-def test_a_carga_dos_vinte_cria_cenarios_independentes(treinamento):
+def test_a_carga_do_catalogo_cria_cenarios_independentes(treinamento):
     """O catálogo inteiro coexiste, cada um no seu Processo, sem identificador partilhado (SC-1455).
 
     Eram quinze; o C16 e o C17 da formalização entraram com a revisão de 12/11/2026 (FR-4650), o
-    C18 e o C19 da verificação da autodeclaração com a `171` (FR-7333, FR-7337), e o C20 do
-    agendamento da Etapa com a `167`.
+    C18 e o C19 da verificação da autodeclaração com a `171` (FR-7333, FR-7337), o C20 do
+    agendamento da Etapa com a `167`, e o C21, o C22 e o C23 com os grupos de Minhas atividades
+    que a validação da `196` pede (CEN-1).
     """
     saida = carregar(autoridade=str(AUTORIDADE_DA_SUITE))
-    assert saida.count("CRIADO") == 20, saida
+    assert saida.count("CRIADO") == 23, saida
     processos = ProcessoSeletivo.objects.filter(institutional_code__startswith="SIM-TREINAMENTO-")
-    assert processos.count() == 20
-    assert CenarioDeTreinamento.objects.filter(situacao="PRONTO").count() == 20
-    assert Edital.objects.filter(number__startswith="SIM").count() == 20
-    assert verificar().count("INTACTO") == 20
+    assert processos.count() == 23
+    assert CenarioDeTreinamento.objects.filter(situacao="PRONTO").count() == 23
+    assert Edital.objects.filter(number__startswith="SIM").count() == 23
+    assert verificar().count("INTACTO") == 23
 
 
 def test_autoridade_nunca_usada_so_com_escolha_expressa(treinamento):

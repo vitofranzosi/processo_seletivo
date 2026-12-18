@@ -365,6 +365,160 @@ def concurso_da_rodada(unidade, codigo, rodada):
     return f"8{int(codigo[1:]):02d}{rodada:03d}{resumo:03d}"
 
 
+#: A fonte do C21: a de demonstração que publica **só a data**, como a Caixa (102, D-007). Com a
+#: outra, que responde "agora", nenhum congelamento é condenado, e o impedimento não existiria.
+FONTE_SO_A_DATA = "Fonte de demonstração (só a data)"
+#: Às 20h05, a hora da extração da Loteria Federal: a do Edital 72/2026, que motivou a `102`.
+HORA_DA_EXTRACAO = (20, 5)
+
+
+def extracao_do_c21(agora, dias):
+    """`occurrenceAt` às 20h05 do dia `dias` depois de `agora`, no fuso institucional."""
+    from processo_seletivo.shared.tempo import ZONA
+
+    dia = timezone.localtime(agora, ZONA) + timedelta(days=dias)
+    hora, minuto = HORA_DA_EXTRACAO
+    return dia.replace(hour=hora, minute=minuto, second=0, microsecond=0).isoformat()
+
+
+def montar_c21(m):
+    """O sorteio condenado pela data da extração: o Edital 72/2026, em treinamento (102; 196).
+
+    **Publicado viável**, com a extração no dia seguinte ao fim das inscrições — a publicação recusa
+    o outro caso (`_extracao_inviavel`). **Uma Retificação** encerra as inscrições agora e, na mesma
+    peça, antecipa a extração para hoje às 20h05: na Retificação o achado é só advertência (D-005 da
+    `102`), porque ela é a saída do Edital condenado e recusá-la tiraria dele também a saída. Com a
+    fonte que publica só a data, a extração vale desde 00h00 de hoje, e nenhum congelamento possível
+    vem antes dela.
+
+    É o que faltava aos C01–C20 (CEN-1; linha 41 da matriz da `196`): uma providência **impedida**
+    de quem conduz, com quem resolve — a presidência lê "Congelar a relação" em "Impedidas", e a
+    saída é de quem elabora Retificações.
+    """
+    metodo = c.metodo_do_sorteio(concurso_da_rodada(m.unidade, m.codigo, m.rodada))
+    metodo["source"] = FONTE_SO_A_DATA
+    # O dia seguinte ao fim das inscrições (`inicio` + 40 dias = agora + 30).
+    metodo["occurrenceAt"] = extracao_do_c21(m.agora, 31)
+    metodo["derivation"] = (
+        f"Concurso {metodo['occurrence']} da fonte de demonstração que publica só a data, como a "
+        "Loteria Federal (cenário de treinamento, sem valor legal)."
+    )
+    m.criar()
+    m.elaborar(
+        perfis=c.perfil_de_sorteio(),
+        inicio=m.agora - timedelta(days=10),
+        duracao_dias=40,
+        documentos=c.documentos_de_sorteio(),
+        metodo=metodo,
+        etapas=(ETAPA_TITULOS,),
+    )
+    m.publicar()
+    m.inscrever(10, reservada=COTISTAS_DO_SORTEIO)
+    m.dizer("Encerrando as inscrições e antecipando a extração, numa Retificação…")
+    m.retificar(
+        [
+            {
+                "targetPath": f"/schedule/id={m.id(c.EVENTO_INSCRICOES)}/endAt",
+                "operation": "REPLACE",
+                "newValue": timezone.now().isoformat(),
+            },
+            {
+                "targetPath": "/drawMethod/occurrenceAt",
+                "operation": "REPLACE",
+                "newValue": extracao_do_c21(m.agora, 0),
+            },
+        ],
+        "Encerramento do prazo de inscrições e antecipação da extração do sorteio.",
+        "encerrar",
+    )
+    m.constituir_comissao()
+
+
+# Os estados do C22 e do C23 (185; 196, CEN-1), pela ordem dos candidatos: quatro na cota, três
+# confirmados e um não, e o 05, só na ampla, que a Etapa não alcança.
+NAO_CONFIRMADO_DO_C22 = 4
+NA_AMPLA_DO_C22 = 5
+
+
+def periodos_da_verificacao_publicada(agora):
+    """Os períodos do C22 e do C23, em dias locais contados da carga.
+
+    A convocação três dias antes; a verificação de anteontem até hoje, com a agenda de ontem; a
+    preliminar amanhã, o recurso de depois de amanhã a quatro dias, e a definitiva no quinto. **O
+    recurso no futuro é o que o C23 precisa**: a definitiva espera o fim dele, e é essa espera, com
+    a data, que o Publicador lê em "Aguardando prazo".
+    """
+    from datetime import datetime, time
+
+    from processo_seletivo.shared.tempo import ZONA
+
+    hoje = timezone.localtime(agora, ZONA).date()
+
+    def dia(deslocamento, inicio=8, fim=18, dias=0):
+        primeiro = hoje + timedelta(days=deslocamento)
+        return (
+            datetime.combine(primeiro, time(inicio), tzinfo=ZONA),
+            datetime.combine(primeiro + timedelta(days=dias), time(fim), tzinfo=ZONA),
+        )
+
+    return {
+        "CONVOCACAO": dia(-3),
+        "VERIFICACAO": dia(-2, dias=2),
+        "AGENDA": hoje - timedelta(days=1),
+        "PRELIMINAR": dia(1),
+        "RECURSO": dia(2, dias=2),
+        "DEFINITIVA": dia(5),
+    }
+
+
+def _verificacao_deliberada(m):
+    """A Etapa restrita com resultado próprio, convocada pela agenda e consolidada (185, FR-8715).
+
+    **Pronta para a preliminar**: todos os convocados têm desfecho, e a recusa da publicação —
+    a régua do Centro (D-006 da `185`) — não acusa nada. O 04 não foi confirmado, e o documento
+    mostra os dois desfechos: "Permanece na reserva" e "Segue apenas na ampla concorrência".
+    """
+    from datetime import time
+
+    periodos = periodos_da_verificacao_publicada(m.agora)
+    m.criar()
+    m.elaborar(
+        perfis=c.perfil_de_notas(),
+        inicio=m.agora - timedelta(days=10),
+        duracao_dias=40,
+        documentos=c.documentos_de_notas(),
+        etapas_a_mais=[c.etapa_da_verificacao_com_resultado_proprio()],
+        eventos_a_mais=[
+            c.evento_da_verificacao(*periodos["VERIFICACAO"]),
+            *c.eventos_do_resultado_da_verificacao(periodos),
+        ],
+        ordem_cronologica=True,
+    )
+    m.publicar()
+    inscricoes = m.inscrever(NA_AMPLA_DO_C22, reservada=tuple(range(1, NA_AMPLA_DO_C22)))
+    m.encerrar_inscricoes(timezone.now())
+    m.constituir_comissao(alocar_em=(c.ETAPA_VERIFICACAO,))
+    m.publicar_agenda(c.ETAPA_VERIFICACAO, periodos["AGENDA"], ((time(8), time(12)),))
+    m.deliberar(
+        c.ETAPA_VERIFICACAO,
+        {
+            inscricao: ("DESFAVORAVEL" if posicao == NAO_CONFIRMADO_DO_C22 else "FAVORAVEL")
+            for posicao, inscricao in enumerate(inscricoes[: NA_AMPLA_DO_C22 - 1], 1)
+        },
+    )
+
+
+def montar_c22(m):
+    """O resultado da verificação pronto para a preliminar: a linha 38 da matriz da `196`."""
+    _verificacao_deliberada(m)
+
+
+def montar_c23(m):
+    """A preliminar publicada, e o prazo de recurso correndo: a linha 39 da matriz da `196`."""
+    _verificacao_deliberada(m)
+    m.publicar_resultado_da_etapa(c.ETAPA_VERIFICACAO, "PRELIMINAR")
+
+
 def montar_c06(m):
     _edital_de_sorteio(m)
 
@@ -1139,6 +1293,118 @@ CENARIOS = (
         limitacoes=(
             "A inclusão e o cancelamento depois da publicação pedem alguém que passe a participar "
             "ou deixe de participar, e todos os vinte já participam: ficam na suíte (167, US5).",
+        ),
+    ),
+    Cenario(
+        codigo="C21",
+        nome="Sorteio impedido pela data da extração",
+        objetivo=(
+            "Reconhecer uma providência impedida, saber quem a resolve e desfazer o impedimento "
+            "por Retificação."
+        ),
+        tipo_de_selecao=_CURSO,
+        metodo="Sorteio (Fonte de demonstração que publica só a data, como a Loteria Federal)",
+        estado_inicial=(
+            "Edital de sorteio PUBLICADO, 10 inscrições (3 na cota PPP); uma Retificação encerrou "
+            "as inscrições hoje e antecipou a extração para hoje às 20h05; nenhuma relação "
+            "congelada."
+        ),
+        precondicoes=(
+            "A fonte publica só a data: a extração vale desde 00h00 do dia, e a relação só se "
+            "congela depois do fim das inscrições — o caso do Edital 72/2026.",
+            "Comissão constituída.",
+        ),
+        papeis=(
+            f"Presidência ({PRESIDENCIA})",
+            *_EQUIPE_DA_PUBLICACAO,
+        ),
+        proxima_acao=(
+            "Presidência: ler em Impedidas quem resolve; Elaborador: retificar a extração para um "
+            "dia posterior; Homologador e Publicador: concluir; Presidência: congelar as duas "
+            "relações."
+        ),
+        resultado_esperado=(
+            'Retificação publicada; a linha sai de Impedidas e "Congelar a relação" passa a '
+            "Requerem sua ação; relações congeladas, e a extração em Aguardando prazo."
+        ),
+        dependencias=("SORTEIO_FONTE_DE_DEMONSTRACAO=true no ambiente.",),
+        montar=montar_c21,
+        exige_fonte_de_demonstracao=True,
+        limitacoes=(
+            "Observar a extração retificada e sortear só a partir do dia dela: a fonte que "
+            "publica só a data devolve o início do dia, e uma relação congelada no mesmo dia é "
+            "recusada, como na Caixa.",
+            "A Retificação de saída não aparece em Minhas atividades do Elaborador (decisão de "
+            "18/12 da 196): ele a encontra no Centro de Controle do Edital.",
+        ),
+    ),
+    Cenario(
+        codigo="C22",
+        nome="Resultado da verificação a publicar",
+        objetivo=(
+            "Encontrar, como Publicador, a publicação própria do resultado de uma Etapa e publicar "
+            "o resultado preliminar."
+        ),
+        tipo_de_selecao=_SELECAO,
+        metodo=(
+            "A Etapa restrita do C18, com o resultado publicado em ato próprio: convocação, "
+            "preliminar, recurso e definitivo no Cronograma"
+        ),
+        estado_inicial=(
+            "4 inscritos na cota convocados pela agenda publicada e com desfecho: 3 confirmados, "
+            "1 não confirmado; 1 inscrito só na ampla; nenhum resultado da Etapa publicado."
+        ),
+        precondicoes=(
+            "A preliminar está prevista no Cronograma para o dia seguinte ao da carga.",
+            "Uma autoridade vigente e já usada, para assinar o resultado.",
+        ),
+        papeis=(f"Publicador ({PUBLICACAO})", f"Presidência ({PRESIDENCIA})"),
+        proxima_acao=(
+            'Publicador: abrir Minhas atividades, seguir "Publicar o resultado preliminar", '
+            "conferir a prévia e publicar."
+        ),
+        resultado_esperado=(
+            "Resultado preliminar publicado, com documento e prazo de recurso; a linha do "
+            'Publicador passa a "Aguardando prazo", com a data em que o definitivo fica '
+            "disponível."
+        ),
+        dependencias=(),
+        montar=montar_c22,
+        validade_dias=1,
+        limitacoes=(
+            "A agenda aparece publicada no dia da carga, com a verificação marcada para a "
+            "véspera: o gerador não volta no tempo, e o exercício é a publicação, não a agenda.",
+        ),
+    ),
+    Cenario(
+        codigo="C23",
+        nome="Resultado da verificação no prazo de recurso",
+        objetivo=(
+            "Ler, como Publicador, uma publicação que ainda não pode ser feita, e até quando ela "
+            "espera."
+        ),
+        tipo_de_selecao=_SELECAO,
+        metodo="O mesmo do C22",
+        estado_inicial=(
+            "O C22 com o resultado preliminar da Etapa já publicado; o prazo de recurso começa "
+            "dois dias depois da carga e termina no quarto dia."
+        ),
+        precondicoes=("Nenhum recurso interposto.",),
+        papeis=(f"Publicador ({PUBLICACAO})", f"Presidência ({PRESIDENCIA})", "Candidato (portal)"),
+        proxima_acao=(
+            'Publicador: ler em "Aguardando prazo" a data em que o definitivo fica disponível; '
+            "candidato: ler o resultado preliminar no portal."
+        ),
+        resultado_esperado=(
+            'Nada a publicar até o fim do prazo; depois dele, "Publicar o resultado definitivo" '
+            'passa a "Requerem sua ação" do Publicador.'
+        ),
+        dependencias=("Correio do ambiente para o código de acesso do candidato.",),
+        montar=montar_c23,
+        validade_dias=4,
+        limitacoes=(
+            "A agenda aparece publicada no dia da carga, com a verificação marcada para a "
+            "véspera, como no C22.",
         ),
     ),
 )
