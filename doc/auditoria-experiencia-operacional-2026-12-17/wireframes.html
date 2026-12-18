@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes — auditoria de experiência operacional do GPS (17/12/2026)</title>
+<style>
+  :root {
+    --tinta: #1c1f1d; --tinta-2: #4a504c; --tinta-3: #747a76;
+    --papel: #f6f6f4; --cartao: #ffffff; --linha: #dcdfdb;
+    --verde: #2f6f3e; --verde-fundo: #e8f2ea; --ambar: #8a5a00; --ambar-fundo: #fbf1dc;
+    --novo: #1f5fa8; --novo-fundo: #e6eff9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta); background: var(--papel); }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 56px 0 4px; }
+  .sub { color: var(--tinta-2); margin: 0 0 16px; max-width: 70ch; }
+  .legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--tinta-2); margin: 12px 0 0; }
+  .legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legenda .l-novo::before { background: var(--novo-fundo); border: 1.5px dashed var(--novo); }
+  .legenda .l-hoje::before { background: var(--cartao); border: 1px solid var(--linha); }
+  .indice { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .indice a { color: var(--verde); }
+
+  /* moldura de tela */
+  .tela { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; margin-top: 14px; display: grid; grid-template-columns: 180px 1fr; }
+  .barra { background: #fbfbfa; border-right: 1px solid var(--linha); padding: 14px 10px; font-size: 13px; }
+  .barra .marca { font-weight: 700; font-size: 13px; margin: 0 6px 14px; }
+  .barra .grupo { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); margin: 14px 6px 4px; }
+  .barra .item { padding: 6px 8px; border-radius: 6px; color: var(--tinta); }
+  .barra .item.atual { background: var(--verde-fundo); font-weight: 600; box-shadow: inset 3px 0 0 var(--verde); }
+  .barra .item.novo { background: var(--novo-fundo); outline: 1.5px dashed var(--novo); }
+  .corpo { padding: 20px 24px 26px; min-width: 0; }
+  .trilha { font-size: 12px; color: var(--tinta-3); margin-bottom: 10px; }
+  .corpo h3 { font-size: 19px; margin: 0 0 2px; }
+  .corpo .lide { color: var(--tinta-2); margin: 0 0 14px; font-size: 13.5px; }
+  .corpo h4 { font-size: 14.5px; margin: 18px 0 6px; }
+  .cx { border: 1px solid var(--linha); border-radius: 8px; padding: 12px 14px; background: var(--cartao); }
+  .novo { background: var(--novo-fundo); border: 1.5px dashed var(--novo); border-radius: 8px; }
+  .nota-novo { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--novo); }
+  .linha-at { padding: 8px 0; border-bottom: 1px solid var(--linha); }
+  .linha-at:last-child { border-bottom: 0; }
+  .linha-at b { color: var(--verde); text-decoration: underline; }
+  .linha-at small { display: block; color: var(--tinta-2); font-size: 12.5px; }
+  .selo { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; color: var(--tinta-2); }
+  .selo.prazo { border-color: #e0c48a; background: var(--ambar-fundo); color: var(--ambar); }
+  .selo.papel { border-color: #b8d3bd; background: var(--verde-fundo); color: var(--verde); }
+  .botao { display: inline-block; border: 1px solid var(--verde); color: var(--verde); border-radius: 6px; padding: 5px 11px; font-size: 13px; font-weight: 600; background: #fff; }
+  .botao.cheio { background: var(--verde); color: #fff; }
+  .botao.discreto { border-color: var(--linha); color: var(--tinta-2); font-weight: 500; }
+  .grade { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); }
+  .campo { height: 30px; border: 1px solid var(--linha); border-radius: 6px; background: #fff; padding: 5px 9px; color: var(--tinta-3); font-size: 13px; }
+  .mini { font-size: 12.5px; color: var(--tinta-2); }
+  .passos { counter-reset: p; list-style: none; margin: 0; padding: 0; }
+  .passos li { counter-increment: p; position: relative; padding: 6px 0 6px 34px; }
+  .passos li::before { content: counter(p); position: absolute; left: 0; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--verde-fundo); color: var(--verde); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+  .rotulo { font-weight: 600; background: #f0f1ef; border-radius: 4px; padding: 0 5px; }
+  .porque { border-left: 3px solid var(--novo); padding: 2px 0 2px 12px; margin: 14px 0 0; color: var(--tinta-2); font-size: 13.5px; max-width: 78ch; }
+  .porque b { color: var(--tinta); }
+  .trilho { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+  .trilho .no { border: 1px solid var(--linha); border-radius: 8px; padding: 8px; font-size: 12px; background: #fff; min-height: 96px; }
+  .trilho .no b { display: block; font-size: 12.5px; }
+  .trilho .no .q { color: var(--tinta-3); display: block; margin-top: 4px; }
+  .trilho .no.alerta { border-color: #e0c48a; background: var(--ambar-fundo); }
+  .cand { margin-top: 6px; font-size: 11.5px; color: var(--novo); }
+  @media (max-width: 760px) { .tela { grid-template-columns: 1fr; } .barra { display: none; } .g2, .g3, .trilho { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Wireframes das principais evoluções</h1>
+  <p class="sub">Acompanham o relatório <a href="../auditoria-experiencia-operacional-2026-12-17.md">Auditoria de experiência do usuário, operação e orientação contextual</a>. São esboços de baixa fidelidade: mostram <em>o que</em> muda e <em>onde</em>, sobre as telas que existem hoje. Os rótulos em uso são os reais; nada aqui foi implementado.</p>
+  <div class="legenda"><span class="l-hoje">existe hoje</span><span class="l-novo">proposto</span></div>
+  <ul class="indice">
+    <li><a href="#w1">W1 · Minhas atividades com os papéis da unidade e com o que está parado noutra mão</a></li>
+    <li><a href="#w2">W2 · “Outras ações neste Edital”, por intenção, no alto do Centro de Controle</a></li>
+    <li><a href="#w3">W3 · Guia do GPS — a entrada por tarefa</a></li>
+    <li><a href="#w4">W4 · Página de um tutorial</a></li>
+    <li><a href="#w5">W5 · Ajuda contextual: da tela para o tutorial</a></li>
+    <li><a href="#w6">W6 · Mapa do certame na Revisão</a></li>
+    <li><a href="#w7">W7 · Receitas de Etapa na composição</a></li>
+  </ul>
+
+  <!-- W1 -->
+  <h2 id="w1">W1 · Minhas atividades com os papéis da unidade</h2>
+  <p class="sub">Hoje a página cobre a presidência e as alocações. Quem publica, julga, homologa ou elabora lê “Nada depende de você agora no que esta página cobre”, mesmo com ato pendente (capturas 13 e 14). A proposta acrescenta uma seção por papel e outra para o que espera outra pessoa.</p>
+  <div class="tela">
+    <div class="barra">
+      <div class="marca">GPS · Cefor/Ifes</div>
+      <div class="grupo">Trabalho</div>
+      <div class="item">Processos Seletivos</div>
+      <div class="item atual">Minhas atividades</div>
+      <div class="item">Agenda</div>
+      <div class="grupo">Ajuda</div>
+      <div class="item">Guia do GPS</div>
+      <div class="item">Novidades</div>
+    </div>
+    <div class="corpo">
+      <div class="trilha">GPS › Minhas atividades</div>
+      <h3>Minhas atividades</h3>
+      <p class="lide">O que depende de você, em todos os Editais da unidade.</p>
+
+      <h4>Requerem sua ação · 3 atos em 3 Editais</h4>
+      <div class="cx novo">
+        <span class="nota-novo">novo · as linhas dizem a base: como Publicador, pela presidência, designada a você</span>
+        <div class="linha-at"><b>Publicar o resultado</b> <span class="selo papel">Publicador</span>
+          <small>Edital SIM04/2026 · Professor de Informática · Ampla concorrência · Resultado e recursos · ordem emitida hoje por treino.presidencia</small></div>
+        <div class="linha-at"><b>Publicar o resultado definitivo</b> <span class="selo papel">Publicador</span> <span class="selo prazo">liberado em 22/12 — fim do prazo de recurso</span>
+          <small>Edital SIM10/2026 · Professor de Informática · Ampla concorrência</small></div>
+        <div class="linha-at"><b>Publicar a relação de inscrições</b> <span class="selo papel">Publicador</span>
+          <small>Edital SIM03/2026 · inscrições encerradas em 17/12</small></div>
+      </div>
+
+      <h4>Com outra pessoa · 2 <span class="mini">(MA-2, com a leitura de bases da spec 161)</span></h4>
+      <div class="cx novo">
+        <span class="nota-novo">novo · o que você conduz e espera outra mão</span>
+        <div class="linha-at">Decidir 1 recurso <span class="selo">com quem julga recursos</span>
+          <small>Edital SIM08/2026 · segura o resultado definitivo · <u>ver no Centro de Controle</u></small></div>
+        <div class="linha-at">Avaliar 5 inscrições <span class="selo">com treino.avaliacao1</span> <span class="selo prazo">período termina em 24/12</span>
+          <small>Edital SIM05/2026 · Prova objetiva</small></div>
+      </div>
+
+      <h4>Em espera nos seus Editais · 5 <span class="mini">(como hoje, recolhido)</span></h4>
+      <p class="mini">Cada linha continua dizendo de onde a data vem. O que está <em>impedido</em> sai deste grupo e ganha o link para a saída.</p>
+    </div>
+  </div>
+  <p class="porque"><b>Por que assim.</b> A decisão D-004 da 160 deixou o papel da unidade de fora para não ensinar a confiar numa lista incompleta. A lista incompleta já existe: são duas (a faixa “Ações disponíveis para você”, na lista de Processos, e esta página), e uma remete à outra por nota. Numa equipe de duas ou três pessoas que acumulam papéis, a mesma pessoa lê “nada” numa e tem ato pendente na outra. A alternativa mais barata — manter as duas e pôr na página vazia o número de atos que a esperam na outra — está no relatório.</p>
+
+  <!-- W2 -->
+  <h2 id="w2">W2 · “Outras ações neste Edital”, por intenção</h2>
+  <p class="sub">O Centro de Controle conduz o que o sistema sabe que está pendente. O que nasce de uma decisão de alguém — retificar, mudar uma data, comunicar, encerrar — fica em “Administração e histórico”, cerca de 2.000 px abaixo (captura 11). A proposta traz essas entradas para o alto, formuladas pela intenção e dizendo quem pode.</p>
+  <div class="tela">
+    <div class="barra">
+      <div class="marca">GPS · Cefor/Ifes</div>
+      <div class="grupo">Trabalho</div>
+      <div class="item atual">Processos Seletivos</div>
+      <div class="item">Minhas atividades</div>
+      <div class="item">Agenda</div>
+    </div>
+    <div class="corpo">
+      <div class="trilha">GPS › Processos Seletivos › SIM-TREINAMENTO-002 › Edital SIM02/2026</div>
+      <h3>Edital SIM02/2026</h3>
+      <div class="cx"><b>Onde estamos</b> · Há algo em aberto em avaliação. <span class="mini">1 aguarda prazo ou resposta (a primeira até 16/01).</span></div>
+      <div class="grade g2" style="margin-top:12px">
+        <div class="cx"><b>O que fazer agora</b><p class="mini" style="margin:6px 0 0">Nenhuma ação é sua agora. <br>◷ Aguarda até 16/01/2027 · Avaliação…</p></div>
+        <div class="cx novo">
+          <span class="nota-novo">novo · precisa fazer outra coisa?</span>
+          <div class="linha-at"><b>Corrigir o Edital ou mudar uma data</b> <span class="selo papel">Elaborador propõe</span><small>por Retificação: homologada e publicada antes de valer · <u>como fazer</u></small></div>
+          <div class="linha-at"><b>Informar os candidatos sem mudar a regra</b> <span class="selo papel">Elaborador escreve · Publicador publica</span><small>comunicado na página pública do Edital · <u>como fazer</u></small></div>
+          <div class="linha-at"><b>Ver as inscrições recebidas (3)</b> <span class="selo papel">Gestor</span></div>
+          <div class="linha-at"><b>Encerrar ou cancelar o Edital</b> <span class="selo papel">Gestor</span></div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="porque"><b>Por que assim.</b> Não é função nova: são os mesmos links, noutra altura da página e com outro texto. A linha que a pessoa não pode executar aparece mesmo assim, com o papel que pode — hoje ela lê “Peça a alguém com a permissão de retificar”, que nomeia uma permissão e não uma pessoa nem um papel. Pela decisão de 17/12, nenhuma ação inexistente, desligada ou incompatível com o estado do Edital aparece aqui: a suspensão das inscrições só entra quando existir.</p>
+
+  <!-- W3 -->
+  <h2 id="w3">W3 · Guia do GPS — a entrada por tarefa</h2>
+  <p class="sub">A “Documentação do Sistema” já existe e é boa para entender o modelo; é organizada por conceito e abre fora da moldura da gestão (captura 02). O Guia é a entrada que faltava: por intenção, dentro da moldura, e começando pelo papel de quem entrou.</p>
+  <div class="tela">
+    <div class="barra">
+      <div class="marca">GPS · Cefor/Ifes</div>
+      <div class="grupo">Trabalho</div>
+      <div class="item">Processos Seletivos</div>
+      <div class="item">Minhas atividades</div>
+      <div class="item">Agenda</div>
+      <div class="grupo">Ajuda</div>
+      <div class="item atual novo">Guia do GPS</div>
+      <div class="item">Novidades</div>
+      <div class="item">Entender o GPS <span class="mini">(a Documentação)</span></div>
+    </div>
+    <div class="corpo">
+      <div class="trilha">GPS › Guia do GPS</div>
+      <h3>O que você quer fazer?</h3>
+      <div class="campo" style="margin:8px 0 14px">Procurar: “mudar a data da prova”, “publicar resultado”, “entrevista”…</div>
+      <div class="cx novo" style="margin-bottom:14px">
+        <span class="nota-novo">para o seu papel · Publicador</span>
+        <div class="linha-at"><b>Publicar um resultado</b><small>preliminar, definitivo e o resultado de uma Etapa</small></div>
+        <div class="linha-at"><b>Publicar uma Retificação homologada</b></div>
+        <div class="linha-at"><b>Avisar os candidatos por e-mail</b></div>
+      </div>
+      <div class="grade g3">
+        <div class="cx"><b>Elaborar o Edital</b><p class="mini">Perfis, vagas e cotas · cronograma · documentos exigidos · usar um modelo</p><span class="mini">7 tutoriais</span></div>
+        <div class="cx"><b>Configurar a seleção</b><p class="mini">Etapa com nota · entrevista com agenda · heteroidentificação · barema · classificação e corte · sorteio</p><span class="mini">8 tutoriais</span></div>
+        <div class="cx"><b>Inscrições</b><p class="mini">Acompanhar · publicar a relação · CPF repetido · cancelar uma inscrição</p><span class="mini">4 tutoriais</span></div>
+        <div class="cx"><b>Avaliar e classificar</b><p class="mini">Distribuir · avaliar · consolidar · classificar a lista · sortear</p><span class="mini">7 tutoriais</span></div>
+        <div class="cx"><b>Publicar, corrigir e comunicar</b><p class="mini">Resultado · recurso · Retificação · mudar uma data · comunicado</p><span class="mini">7 tutoriais</span></div>
+        <div class="cx"><b>Convocar e concluir</b><p class="mini">Convocar · conferir documentos · vaga que sobrou · validade · encerrar</p><span class="mini">8 tutoriais</span></div>
+      </div>
+      <p class="mini" style="margin-top:12px">Quer entender por que o GPS funciona assim? <u>Entender o GPS</u> · Acabou de chegar? <u>Comece por aqui</u></p>
+    </div>
+  </div>
+  <p class="porque"><b>Por que assim.</b> O nome “Guia do GPS” e a ideia de “uma entrada por tarefas” já estão registrados como proposta para spec própria na D-014 da 168. O filtro “para o seu papel” usa o mesmo mecanismo de público que as Novidades já têm. O Guia não substitui a Documentação: cada tutorial aponta para a seção dela que explica o porquê, como as notas das Novidades fazem.</p>
+
+  <!-- W4 -->
+  <h2 id="w4">W4 · Página de um tutorial</h2>
+  <p class="sub">Sete blocos fixos e curtos. O passo cita o rótulo como ele está na tela; o botão leva à tela quando o tutorial foi aberto a partir de um Edital.</p>
+  <div class="tela">
+    <div class="barra">
+      <div class="marca">GPS · Cefor/Ifes</div>
+      <div class="grupo">Ajuda</div>
+      <div class="item atual">Guia do GPS</div>
+      <div class="item">Novidades</div>
+    </div>
+    <div class="corpo">
+      <div class="trilha">GPS › Guia do GPS › Publicar, corrigir e comunicar</div>
+      <h3>Como mudar uma data do cronograma de um Edital publicado</h3>
+      <p class="lide">A data publicada não se edita: muda-se por Retificação, que passa por homologação e publicação antes de valer.</p>
+      <div class="grade g2">
+        <div class="cx"><b>Quando usar</b><p class="mini">A prova, o resultado ou o fim das inscrições vai acontecer noutro dia. Para só informar, sem mudar a regra, use um <u>comunicado</u>.</p></div>
+        <div class="cx"><b>Quem faz</b><p class="mini"><span class="selo papel">Elaborador</span> propõe → <span class="selo papel">Homologador</span> homologa → <span class="selo papel">Publicador</span> publica. Pessoas diferentes.</p></div>
+      </div>
+      <h4>Antes de começar</h4>
+      <p class="mini">O Edital está <span class="rotulo">Publicado</span> e não há outra Retificação em curso.</p>
+      <h4>Passo a passo</h4>
+      <ol class="passos">
+        <li>Abra o Edital e vá a <span class="rotulo">Administração e histórico</span> › <span class="rotulo">Retificar</span>. <span class="botao discreto">Abrir esta tela no SIM02/2026</span></li>
+        <li>Em <span class="rotulo">Ir para</span>, escolha <span class="rotulo">Cronograma</span> e altere só a data do Evento.</li>
+        <li>Escreva a <span class="rotulo">Justificativa</span> e use <span class="rotulo">Ver o que vai mudar</span>.</li>
+        <li>Confira a lista de alterações e envie para homologação.</li>
+      </ol>
+      <div class="grade g2" style="margin-top:8px">
+        <div class="cx"><b>O que acontece depois</b><p class="mini"><b>Para o candidato:</b> nada muda até a publicação; depois, a página pública mostra a data nova e a Retificação entre os documentos.<br><b>No GPS:</b> as Etapas ligadas ao Evento passam a usar a data nova.</p></div>
+        <div class="cx"><b>Se algo impedir</b><p class="mini">“Nenhum campo foi alterado” — a Retificação precisa mudar algum conteúdo.<br>“O que não se corrige por Retificação” — número, ano e prazos já concedidos.</p></div>
+      </div>
+      <p class="mini" style="margin-top:12px"><b>Relacionados:</b> <u>Retificar um Edital publicado</u> · <u>Publicar um comunicado</u> · <u>Por que o publicado não se reescreve</u> (Entender o GPS)</p>
+      <p class="mini" style="color:var(--tinta-3)">Conferido em 17/12/2026 contra o cenário de treinamento C13 · telas: retificar, retificacao-detalhe</p>
+    </div>
+  </div>
+  <p class="porque"><b>Por que sete blocos, e não dez.</b> “Finalidade” e “Situações de utilização” viram um só (“Quando usar”); “Consequências” e “Resultado esperado” viram “O que acontece depois”, sempre com a linha do candidato; “Alternativas de configuração” só aparece nos tutoriais de composição. O rodapé é a rastreabilidade: o cenário em que o passo a passo é conferido e as telas que ele cita.</p>
+
+  <!-- W5 -->
+  <h2 id="w5">W5 · Ajuda contextual: da tela para o tutorial</h2>
+  <p class="sub">O GPS já tem quatro pontos de ajuda sob demanda — “Como preencher estes campos”, “Termos desta tela”, “Entenda o ato” e “Como ler o mapa”. A proposta não cria um quinto: acrescenta a cada um, no fim, a linha que leva ao passo a passo.</p>
+  <div class="grade g2">
+    <div class="tela" style="grid-template-columns:1fr">
+      <div class="corpo">
+        <div class="trilha">Compor › Etapas de Avaliação</div>
+        <h3 style="font-size:16px">Etapas de Avaliação</h3>
+        <span class="botao discreto">▾ Como preencher estes campos</span>
+        <div class="cx" style="margin-top:8px">
+          <p class="mini" style="margin:0"><b>Como esta Etapa é concluída</b> — A pontuada publica nota e não publica rótulos…<br><b>Barema</b> — É a ficha com que a comissão pontua…</p>
+          <div class="novo" style="margin-top:10px;padding:8px 10px">
+            <span class="nota-novo">novo</span>
+            <p class="mini" style="margin:4px 0 0"><b>Como fazer:</b> <u>uma entrevista com agenda</u> · <u>a heteroidentificação</u> · <u>análise de títulos com barema</u> · <u>uma etapa só eliminatória</u></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tela" style="grid-template-columns:1fr">
+      <div class="corpo">
+        <div class="trilha">Edital SIM04/2026 › O que fazer agora</div>
+        <div class="cx" style="background:var(--verde-fundo)">
+          <span class="mini">SUA PRÓXIMA AÇÃO · RESULTADO E RECURSOS</span><br><b>Publicar o resultado</b>
+          <p class="mini">Torna a ordem pública: o preliminar abre o prazo de recurso…</p>
+          <span class="botao cheio">Abrir a tela</span>
+          <p class="mini" style="margin:10px 0 0">▾ Entenda o ato<br><b>Por quê.</b> O definitivo não é pré-requisito do corte… <b>Ao confirmar.</b> Ato de quem publica resultados, com documento próprio.</p>
+          <div class="novo" style="margin-top:8px;padding:6px 10px"><span class="nota-novo">novo</span> <span class="mini"><u>Ver o passo a passo no Guia</u></span></div>
+        </div>
+        <div class="cx" style="margin-top:10px;border-color:#e3b3b0;background:#fbeceb">
+          <b class="mini">Não foi possível prosseguir:</b>
+          <p class="mini" style="margin:4px 0 0">A relação de participantes ainda não foi congelada.</p>
+          <div class="novo" style="margin-top:6px;padding:6px 10px"><span class="nota-novo">novo</span> <span class="mini"><u>Como congelar a relação</u></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="porque"><b>Por que assim.</b> A regra que proíbe texto de ajuda visível nos cartões da composição continua valendo: o link mora dentro do bloco que já é recolhido. Na recusa, o link só existe para os códigos de recusa que têm tutorial; os demais continuam como estão. Em todos os casos o tutorial abre já sabendo de que Edital a pessoa veio, para que o “Abrir esta tela” funcione.</p>
+
+  <!-- W6 -->
+  <h2 id="w6">W6 · Mapa do certame na Revisão</h2>
+  <p class="sub">A Revisão já traduz a configuração em frases — é o que o Edital vai dizer. Falta mostrar o que ele vai <em>fazer</em>: a ordem dos acontecimentos, o que liga cada peça à outra e o que o candidato enxerga em cada momento.</p>
+  <div class="tela" style="grid-template-columns:1fr">
+    <div class="corpo">
+      <div class="trilha">Compor › Revisão</div>
+      <h3 style="font-size:16px">Como este Edital vai andar <span class="nota-novo">novo</span></h3>
+      <p class="mini">Perfil DOC-INFO — Professor de Informática · lido da configuração atual; nada é gravado aqui.</p>
+      <div class="trilho novo" style="padding:10px">
+        <div class="no"><b>Inscrições</b>24/12 a 23/01<span class="q">teto: sem limite</span><div class="cand">candidato: inscreve-se no portal</div></div>
+        <div class="no"><b>Prova objetiva</b>28/01 · peso 2 · mínima 6<span class="q">eliminatória e classificatória</span><div class="cand">candidato: vê a data; a nota sai no resultado</div></div>
+        <div class="no alerta"><b>Análise de títulos</b>sem data · peso 1<span class="q">⚠ sem Evento do Cronograma: o Edital não publica quando</span><div class="cand">candidato: não vê data</div></div>
+        <div class="no"><b>Classificação final</b>soma ponderada · 2 casas<span class="q">passam 4 por lista + 2 suplentes</span><div class="cand">candidato: posição e nota</div></div>
+        <div class="no alerta"><b>Resultado e recurso</b>5 dias corridos<span class="q">⚠ o Cronograma tem 1 Evento de recurso; confira se é o deste resultado</span><div class="cand">candidato: recorre pelo portal</div></div>
+        <div class="no"><b>Análise documental</b>Deferido / Indeferido<span class="q">só quem passou no corte</span><div class="cand">candidato: envia documentos se convocado</div></div>
+      </div>
+      <p class="mini" style="margin-top:10px">Depois: apuração das vagas → convocação <b>por mensagem individual</b> → documentos → formalização.</p>
+    </div>
+  </div>
+  <p class="porque"><b>Por que assim.</b> Os dois avisos em âmbar já existem hoje como texto solto em “O que falta para submeter”; aqui eles aparecem no lugar do certame em que vão doer. O segundo é o caso em que o próprio sistema declara “O sistema não relaciona o Cronograma aos marcos” e pede conferência manual. É a evolução de maior esforço desta lista e a que mais depende de validação com quem elabora.</p>
+
+  <!-- W7 -->
+  <h2 id="w7">W7 · Receitas de Etapa na composição</h2>
+  <p class="sub">No GPS não existe “etapa de entrevista” nem “etapa de heteroidentificação”: existe uma Etapa com seis ou sete escolhas genéricas. Quem elabora pensa no nome; o formulário pergunta pelas propriedades. A receita preenche as propriedades a partir do nome, e tudo continua editável.</p>
+  <div class="tela" style="grid-template-columns:1fr">
+    <div class="corpo">
+      <div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+      <div class="cx novo">
+        <span class="nota-novo">novo · começar de uma receita</span>
+        <div class="grade g3" style="margin-top:8px">
+          <div class="cx"><b>Prova com nota</b><p class="mini">Com pontuação · eliminatória e classificatória · nota mínima</p></div>
+          <div class="cx"><b>Entrevista</b><p class="mini">Com pontuação · classificatória · barema · pede Evento com início e fim, para a agenda</p></div>
+          <div class="cx"><b>Análise de títulos</b><p class="mini">Com pontuação · classificatória · barema por unidade, com documento que comprova</p></div>
+          <div class="cx"><b>Análise documental</b><p class="mini">Com decisão, sem nota · Deferido / Indeferido · eliminatória</p></div>
+          <div class="cx"><b>Heteroidentificação</b><p class="mini">Com decisão · só as Modalidades escolhidas · regra de deliberação · publicações próprias</p></div>
+          <div class="cx"><b>Em branco</b><p class="mini">Como hoje.</p></div>
+        </div>
+      </div>
+      <p class="mini" style="margin-top:10px">Escolhida a receita, o cartão abre preenchido e diz, numa linha, o que ela implica adiante: <em>“Na condução, a comissão poderá montar a agenda desta Etapa.”</em></p>
+    </div>
+  </div>
+  <p class="porque"><b>Por que assim.</b> É a alternativa de interface ao tutorial “Como configurar uma etapa de entrevista”: se a receita existir, o tutorial encolhe para o que a receita não decide. Não cria tipo novo de Etapa nem muda a norma — só o ponto de partida do formulário. Fica como alternativa a avaliar; o relatório registra o custo.</p>
+</main>
+</body>
+</html>
