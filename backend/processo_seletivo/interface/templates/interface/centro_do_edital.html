@@ -171,7 +171,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   <h3 class="cc-subtitulo">Com outros papéis</h3>
   <ul class="cc-providencias compactas">
     {% for item in centro.de_outros %}
-    <li class="cc-providencia de-outro"><strong>{{ item.p.texto_do_papel }}:</strong> {{ item.titulo_no_meio_da_frase }} <span class="cc-onde-da-acao">— {{ item.p.onde_por_extenso }}</span> <span class="cc-fraco">({{ item.fase }})</span></li>
+    <li class="cc-providencia de-outro"><strong>{{ item.p.texto_do_papel }}:</strong> {{ item.titulo_no_meio_da_frase }} <span class="cc-onde-da-acao">— {{ item.p.onde_por_extenso }}</span> <span class="cc-fraco">({{ item.fase }})</span>{% if item.p.url %} {% comment %} O Gestor pode agir onde a condução é da presidência (196, Q-MA-1): o ato não é dele, e o caminho continua. {% endcomment %}<a href="{{ item.p.url }}">Abrir a tela do ato</a>{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}

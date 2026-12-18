@@ -37,7 +37,7 @@ def test_depois_do_corte_o_proximo_e_a_etapa_governada_e_nao_outro_corte(
         gestor, api_client, manager_headers, process_payload, prefixo="transicao-127-corte"
     )
     resultado = emitir(edital, gestor, chave="transicao-127-corte")
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     com_resultado(client, "resultado_do_corte", {"emitido": True, **(resultado or {})})
 
     corpo = client.get(reverse("interface:corte", args=[edital.id, MARCO])).content.decode()
@@ -67,7 +67,7 @@ def test_depois_de_convocar_o_proximo_e_da_mesma_lista(
         gestor, api_client, manager_headers, process_payload, prefixo="transicao-127-conv"
     )
     convocar(edital, gestor, inscricoes[0], idempotency_key="transicao-127-conv")
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     com_resultado(
         client, "resultado_da_convocacao", {"protocolo": "x"}, acao_da_convocacao="convocacao"
     )
@@ -100,7 +100,7 @@ def test_depois_da_apuracao_o_proximo_aparece_na_ocupacao(
     edital, _, _ = montar_cenario_da_convocacao(
         gestor, api_client, manager_headers, process_payload, prefixo="transicao-127-ocup"
     )
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     com_resultado(client, "resultado_da_ocupacao", {"listaId": None, "efetivas": 2})
     corpo = client.get(reverse("interface:ocupacao", args=[edital.id, MARCO])).content.decode()
     proximo = corpo.split(PROXIMO, 1)[1].split("</p>", 1)[0]
@@ -175,7 +175,7 @@ def test_depois_de_convocar_o_proximo_leva_a_secao_das_pendentes(
         gestor, api_client, manager_headers, process_payload, prefixo="transicao-139-conv"
     )
     convocar(edital, gestor, inscricoes[0], idempotency_key="transicao-139-conv")
-    identificar(client, "carlos", ["gestor"])
+    identificar(client, "maria", [])
     com_resultado(
         client, "resultado_da_convocacao", {"protocolo": "x"}, acao_da_convocacao="convocacao"
     )
