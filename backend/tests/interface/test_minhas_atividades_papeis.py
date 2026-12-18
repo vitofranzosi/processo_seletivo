@@ -229,29 +229,19 @@ def test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador(
     peca = cenario_julgavel(
         gestor, api_client, manager_headers, process_payload, seed=196, codigo="1960"
     )
-    # Quem preside **e** julga: a linha pede ação, e o link abre a peça (FR-9840).
-    identificar(client, "maria", ["julgador"])
-    atividades, html = abrir(client)
-    instruir_ = [g for g in atividades.para_fazer if g.ato == "Instruir 1 recurso admitido"]
-    assert instruir_, [g.ato for g in atividades.para_fazer]
-    url = instruir_[0].providencia.url
-    assert url and client.get(url).status_code == 200
-
-    # Quem preside **sem** o papel de julgar: a peça a recusaria, e a linha seguia para lá (o achado
-    # de 18/12). Agora é impedida, sem link, e diz onde a instrução está — sem recomendar conceder o
-    # papel de Julgador a quem conduz (decisão do usuário, 18/12): ninguém a resolve hoje pela
-    # interface, e a linha diz que o GPS não identifica quem resolve (FR-9818).
-    identificar(client, "maria", [])
-    atividades, html = abrir(client)
-    assert not any(g.ato.startswith("Instruir") for g in atividades.para_fazer)
-    impedida = [g for g in atividades.impedidas if g.ato == "Instruir 1 recurso admitido"]
-    assert impedida, [g.ato for g in atividades.impedidas]
-    providencia = impedida[0].providencia
-    assert providencia.url == "" and providencia.quem_resolve == ""
-    assert providencia.razao == a.RAZAO_DA_INSTRUCAO_SEM_JULGAR
-    assert "Hoje a instrução fica na tela de julgamento do recurso" in html
-    assert "o GPS não identifica quem resolve" in html
-    assert "administra os acessos" not in html and "papel de Julgador" not in html
+    # Quem preside, com ou sem o papel de julgar: a linha pede ação, e o link abre a tela de
+    # instrução (197, FR-9961, FR-9962). Até a `197` a única tela era a peça de quem julga, e o #643
+    # tornara a linha impedida para quem presidia sem julgar.
+    for papeis in (["julgador"], []):
+        identificar(client, "maria", papeis)
+        atividades, html = abrir(client)
+        instruir_ = [g for g in atividades.para_fazer if g.ato == "Instruir 1 recurso admitido"]
+        assert instruir_, (papeis, [g.ato for g in atividades.para_fazer])
+        assert not any(g.ato.startswith("Instruir") for g in atividades.impedidas)
+        url = instruir_[0].providencia.url
+        assert url == reverse("interface:recurso-instrucao", args=[peca["recurso"].id])
+        assert client.get(url).status_code == 200
+        assert "Hoje a instrução fica na tela de julgamento do recurso" not in html
 
     identificar(client, "marta.julgadora", ["julgador"])
     atividades, _ = abrir(client)

@@ -210,6 +210,48 @@ def recursos_do_edital(edital, *, situacao=""):
     return [linha for linha in linhas if not situacao or linha["situacao"] == situacao]
 
 
+def recursos_a_instruir(edital):
+    """Os recursos **em curso** deste Edital, para quem instrui escolher qual abrir (197, FR-9963).
+
+    Em curso é o que a instrução ainda alcança: sem decisão e sem juízo negativo — o predicado
+    `encerrado` da `036`, dito em consulta. Os dois desfechos ficam fora, porque não se instrui
+    mais.
+
+    **Não reaproveita `_linha`**, e a diferença é o ponto: a lista de quem julga mostra quem
+    recorreu e o protocolo da inscrição; esta existe para escolher o que instruir, e nenhuma
+    escolha dela depende disso. A fundamentação também não vem.
+
+    Uma consulta para as peças (com a contagem de atos de instrução anotada) e uma para os juízos,
+    qualquer que seja o número de recursos.
+    """
+    from django.db.models import Count
+
+    pecas = (
+        Recurso.objects.filter(inscricao__edital=edital)
+        .exclude(Exists(DecisaoRecurso.objects.filter(recurso_id=OuterRef("pk"))))
+        .exclude(
+            Exists(JuizoDeAdmissibilidade.objects.filter(recurso_id=OuterRef("pk"), admitido=False))
+        )
+        .select_related("versao", "resultado_atacado", "publicacao_atacada")
+        .prefetch_related("juizos")
+        .annotate(atos_de_instrucao=Count("instrucoes"))
+        .order_by("interposto_em", "id")
+    )
+    linhas = []
+    for peca in pecas:
+        situacao = _situacao(next(iter(peca.juizos.all()), None), None)
+        linhas.append(
+            {
+                "recurso": peca,
+                "protocolo": peca.protocolo,
+                "objeto": _objeto(peca),
+                "situacao_rotulo": SITUACOES[situacao],
+                "atos_de_instrucao": peca.atos_de_instrucao,
+            }
+        )
+    return linhas
+
+
 def _linha(peca):
     juizo = next(iter(peca.juizos.all()), None)
     decisao = next(iter(peca.decisoes.all()), None)

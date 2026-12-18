@@ -1,0 +1,66 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Instruir o recurso {{ protocolo }}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' edital.processo_id %}">{{ edital.processo.institutional_code }}</a> › <a href="{% url 'interface:detalhe' edital.id %}">Edital {{ edital.number }}/{{ edital.year }}</a> › <a href="{% url 'interface:recursos-a-instruir' edital.id %}">Recursos a instruir</a> › <span aria-current="page">{{ protocolo }}</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Instruir o recurso {{ protocolo }}</h1>
+<p class="sub">{{ situacao_rotulo }} · {{ objeto }}</p>
+
+{% comment %}
+**A tela de quem instrui, e não a de quem decide** (197). Ela mostra só o que serve para escolher o
+que anexar (FR-9953): a peça pelo protocolo, pelo objeto e pela situação; o que já foi anexado; se há
+parecer a anexar. A fundamentação e os documentos, só a quem pode anexar documento. Nunca quem
+recorreu, o protocolo da inscrição, o texto do parecer, nem a admissibilidade e a decisão além da
+situação (FR-9954, FR-9955). Cada bloco novo que alguém acrescentar aqui começa fora, e só entra se
+servir à escolha do que anexar — é a razão de esta tela existir em vez de a peça esconder blocos.
+{% endcomment %}
+{% if instruido %}
+<p class="sucesso" role="status" tabindex="-1"><strong>Instrução registrada.</strong> O que foi anexado está na lista abaixo.</p>
+{% endif %}
+{% if erro %}<p class="erro" role="alert" tabindex="-1">{{ erro }}</p>{% endif %}
+
+<h2>O que já foi anexado</h2>
+{% if atos %}
+<ul>
+  {% for ato in atos %}
+  <li>{% if ato.documento_id %}O documento — {{ ato.documento.nome_original }}{% else %}O parecer atacado{% endif %}, em {{ ato.instruido_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa ato.instruido_por %}.{% if ato.razao %} Razão: {{ ato.razao }}{% endif %}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="ajuda">Nada foi anexado a este recurso.</p>
+{% endif %}
+
+{% if em_curso %}
+{% if fundamentacao %}
+<h2>Fundamentação de quem recorreu</h2>
+<p class="ajuda">É ela que diz qual documento a pessoa cita.</p>
+<p class="fundamentacao">{{ fundamentacao|linebreaksbr }}</p>
+{% endif %}
+
+<h2 id="instrucao">Anexar</h2>
+{% comment %}
+O que não se pode anexar vem **antes** do formulário, junto do título: embaixo do botão, a razão de
+não haver parecer ficava longe da escolha que ela explica.
+{% endcomment %}
+{% if razao_sem_parecer %}<p class="ajuda">{{ razao_sem_parecer }}</p>{% elif not parecer_anexavel %}<p class="ajuda">O parecer atacado já foi anexado.</p>{% endif %}
+{% if sem_alcance_do_documento %}<p class="ajuda">{{ sem_alcance_do_documento }}</p>{% endif %}
+{% if nada_mais_a_anexar %}<p class="ajuda">{{ nada_mais_a_anexar }}</p>{% endif %}
+{% if ha_o_que_anexar %}
+<form method="post" action="{% url 'interface:recurso-instruir' peca.id %}">
+  {% csrf_token %}
+  {% if parecer_anexavel %}
+  <p class="campo escolha"><label><input type="checkbox" name="parecer" value="sim"{% if parecer_marcado %} checked{% endif %}> Anexar o parecer atacado</label></p>
+  {% endif %}
+  {% for documento in documentos_anexaveis %}
+  <p class="campo escolha"><label><input type="checkbox" name="documento" value="{{ documento.id }}"{% if documento.id|stringformat:"s" in marcados %} checked{% endif %}> Anexar o documento — {{ documento.nome_original }}</label></p>
+  {% endfor %}
+  <div class="campo">
+    <label for="razao">Razão da instrução</label>
+    <textarea id="razao" name="razao" rows="3">{{ razao }}</textarea>
+  </div>
+  <p class="salvar"><button type="submit" class="botao">Instruir o recurso</button></p>
+</form>
+{% endif %}
+{% else %}
+<p class="ajuda">Este recurso já teve desfecho ({{ razao_do_fim }}). Não se instrui mais.</p>
+{% endif %}
+{% endblock %}

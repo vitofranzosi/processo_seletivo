@@ -177,45 +177,39 @@ def test_depois_de_decidido_a_tela_diz_que_houve_e_que_o_alcance_terminou(
 # --- A tela não oferece o que aquele ator não alcança (a garantia da 033) ------------------------
 
 
-def test_quem_so_julga_nao_recebe_o_formulario_de_instrucao(client, seletor_ligado, instruivel):
+def test_quem_so_julga_nao_recebe_o_caminho_da_instrucao(client, seletor_ligado, instruivel):
     corpo = abrir_a_peca(client, instruivel["recurso"])
 
     assert reverse("interface:recurso-instruir", args=[instruivel["recurso"].id]) not in corpo
+    assert reverse("interface:recurso-instrucao", args=[instruivel["recurso"].id]) not in corpo
 
 
-def test_a_autoridade_recebe_o_formulario_e_ele_oferece_as_duas_especies(
+def test_a_autoridade_recebe_o_link_da_tela_de_instrucao_e_nao_o_formulario(
     client, seletor_ligado, instruivel
 ):
+    """A instrução tem tela própria desde a `197` (FR-9960): aqui fica só o caminho até ela.
+
+    O que o formulário oferecia — as duas espécies, e só o que ainda não foi anexado — está em
+    `test_tela_de_instrucao.py`, onde o formulário mora agora.
+    """
     corpo = abrir_a_peca(
         client, instruivel["recurso"], papeis=("julgador", "gestor"), quem=INSTRUTORA
     )
 
-    assert reverse("interface:recurso-instruir", args=[instruivel["recurso"].id]) in corpo
-    assert "Anexar o parecer" in corpo
-    assert "Anexar o documento" in corpo
-
-
-def test_o_que_ja_foi_anexado_nao_e_oferecido_de_novo(client, seletor_ligado, instruivel):
-    """Instruir o mesmo item de novo acrescentaria linha sem alcance, e oferecer isso é ruído."""
-    instruir_pela_tela(client, instruivel)
-
-    corpo = abrir_a_peca(
-        client, instruivel["recurso"], papeis=("julgador", "gestor"), quem=INSTRUTORA
-    )
-
+    assert reverse("interface:recurso-instrucao", args=[instruivel["recurso"].id]) in corpo
+    assert reverse("interface:recurso-instruir", args=[instruivel["recurso"].id]) not in corpo
     assert "Anexar o parecer" not in corpo
-    assert "Anexar o documento" not in corpo
 
 
 def test_depois_de_decidido_a_instrucao_nao_e_oferecida(client, seletor_ligado, instruivel):
-    """Um botão que sempre recusa ensina a pessoa a desconfiar da tela."""
+    """Um caminho que sempre recusa ensina a pessoa a desconfiar da tela."""
     decidir_a_peca(instruivel)
 
     corpo = abrir_a_peca(
         client, instruivel["recurso"], papeis=("julgador", "gestor"), quem=INSTRUTORA
     )
 
-    assert reverse("interface:recurso-instruir", args=[instruivel["recurso"].id]) not in corpo
+    assert reverse("interface:recurso-instrucao", args=[instruivel["recurso"].id]) not in corpo
 
 
 # --- O documento é referência, e nada foi duplicado (FR-531, FR-531a) ---------------------------

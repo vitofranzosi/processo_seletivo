@@ -86,14 +86,6 @@ JULGA, RETIFICA, CONFERE, RETIFICACAO = "julga", "retifica", "confere", "retific
 #: Os dois papéis da passagem ao setor (153, FR-6108): nenhum é da comissão, e por isso a frase
 #: nomeia quem os exerce na unidade.
 ACESSOS, SETOR = "acessos", "setor"
-#: A razão da instrução impedida (196, FR-9818), sem ponto final: a linha o acrescenta. Diz onde a
-#: instrução está, e **não** recomenda conceder o papel de Julgador a quem conduz: o Julgador fica
-#: fora da cadeia de quem avaliou e divulgou, e acumular os dois só para abrir a tela desfaria a
-#: separação de funções (decisão do usuário, 18/12). A saída é a evolução registrada em
-#: `doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md`.
-RAZAO_DA_INSTRUCAO_SEM_JULGAR = (
-    "Hoje a instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos"
-)
 PAPEIS = {
     CONDUZ: "Quem conduz a seleção",
     PUBLICA: "Quem publica resultado",
@@ -3308,21 +3300,17 @@ class _Leitor:
         )
         if not pecas:
             return
-        # **A instrução é de quem conduz, e a tela dela é de quem julga.** A peça e a lista de
-        # recursos exigem `recursos_admitir.PERMISSAO` na entrada, antes do bloco da instrução:
-        # quem preside sem o papel de julgar seguia o link e era recusado (FR-9840; o achado de
-        # 18/12, na Visão do Sistema). Abrir a peça a quem só conduz daria a ele a fundamentação do
-        # candidato sem papel que a conceda; por isso a tela fica como está, e a linha diz a
-        # verdade: para quem responde pela condução e não julga, o ato está **impedido**. Ninguém o
-        # resolve hoje pela interface — é limitação da tela, e não falta de papel —, e a linha diz
-        # que o GPS não identifica quem resolve (FR-9818). A quem não conduz, nada muda.
-        abre = self.alcance.julga
+        # **A instrução é de quem conduz, e tem tela própria** (197, FR-9961, FR-9962). Até ali a
+        # única tela era a peça de quem julga, que exige a permissão de julgar, e o #643 tornou a
+        # linha impedida para quem conduzia sem julgar. A tela de instrução abre pela base da gestão
+        # da comissão, que é a pergunta do próprio ato: a linha volta a ser pendente para quem
+        # conduz, com ou sem o papel de julgar, e leva à tela, e não à peça.
         sua = self.alcance.pratica(CONDUZ)
-        impedida = sua and not abre
+        pode = self.alcance.pode(CONDUZ)
         url = (
-            reverse("interface:recurso", args=[pecas[0]])
+            reverse("interface:recurso-instrucao", args=[pecas[0]])
             if len(pecas) == 1
-            else reverse("interface:recursos", args=[self.edital.id])
+            else reverse("interface:recursos-a-instruir", args=[self.edital.id])
         )
         self.providencias.append(
             Providencia(
@@ -3331,11 +3319,10 @@ class _Leitor:
                 onde="Recursos",
                 lugar="Recursos admitidos, ainda sem instrução",
                 ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
-                situacao=IMPEDIDO if impedida else PENDENTE,
+                situacao=PENDENTE,
                 responsavel=CONDUZ,
                 sua=sua,
-                url=url if abre and (sua or self.alcance.pode(CONDUZ)) else "",
-                razao=RAZAO_DA_INSTRUCAO_SEM_JULGAR if impedida else "",
+                url=url if (sua or pode) else "",
                 contagem=len(pecas),
             )
         )

@@ -38,6 +38,9 @@ MODULOS_DE_VIEW = (
     # O relatório do Edital (099): 404 só para o Edital inexistente ou de outra unidade; a falta de
     # base é a recusa explicada, por `require_authorization_base`.
     RAIZ / "processo_seletivo/interface/relatorio.py",
+    # A tela de instrução do recurso (197): 404 só para o recurso ou o Edital inexistente ou de
+    # outra unidade; a falta de base é a recusa explicada, por `require_authorization_base`.
+    RAIZ / "processo_seletivo/interface/instrucao_do_recurso.py",
     # A Visão do Sistema (105): 404 só para o arquivo fora da lista do manual.
     RAIZ / "processo_seletivo/interface/documentacao.py",
     # A gestão de acessos (107): 404 só para o vínculo inexistente ou de outro escopo.

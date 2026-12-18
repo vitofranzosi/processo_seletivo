@@ -1,0 +1,41 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Recursos a instruir{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' edital.processo_id %}">{{ edital.processo.institutional_code }}</a> › <a href="{% url 'interface:detalhe' edital.id %}">Edital {{ edital.number }}/{{ edital.year }}</a> › <span aria-current="page">Recursos a instruir</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Recursos a instruir</h1>
+<p class="sub">Os recursos em curso neste Edital. Instruir é anexar ao recurso o parecer atacado ou o documento citado, para que ele siga com a prova à vista.</p>
+
+{% comment %}
+**Sem quem recorreu, e de propósito** (197, FR-9963). A lista de recursos de quem os decide mostra o
+nome e o protocolo da inscrição, porque escolhe o que abrir para decidir. Esta escolhe o que
+instruir, e nenhuma escolha dela depende disso. Sem a fundamentação também: ela fica na tela de
+instrução, e só para quem pode anexar documento.
+{% endcomment %}
+{% if recursos %}
+<div class="tabela-rolavel">
+<table>
+  <caption class="oculto">Recursos em curso neste Edital</caption>
+  <thead>
+    <tr>
+      <th scope="col">Protocolo</th>
+      <th scope="col">Objeto atacado</th>
+      <th scope="col">Situação</th>
+      <th scope="col">Instrução</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for linha in recursos %}
+    <tr>
+      <td><a href="{% url 'interface:recurso-instrucao' linha.recurso.id %}">{{ linha.protocolo }}</a></td>
+      <td>{{ linha.objeto }}</td>
+      <td>{{ linha.situacao_rotulo }}</td>
+      <td>{% if linha.atos_de_instrucao %}{{ linha.atos_de_instrucao|contagem:"ato,atos" }}{% else %}nenhum ato{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="ajuda">Nenhum recurso em curso neste Edital.</p>
+{% endif %}
+{% endblock %}

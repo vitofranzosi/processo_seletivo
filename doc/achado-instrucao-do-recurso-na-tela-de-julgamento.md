@@ -63,3 +63,35 @@ Até lá, a linha impedida fica como está, e quem conduz e também julga contin
 - **Os testes:** `tests/interface/test_minhas_atividades_papeis.py`
   (`test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador`) e
   `tests/integration/treinamento/test_centro_nos_cenarios.py` (C08).
+
+## Desfecho (18/12/2026)
+
+O usuário escolheu a tela própria e pediu a spec. A [spec 197](../specs/197-tela-de-instrucao-do-recurso/spec.md) a especificou (#646), e a implementação a entregou:
+
+- **As telas:** a tela de instrução de um recurso e a lista dos recursos a instruir, em `interface/instrucao_do_recurso.py`.
+- **A porta:** a base da gestão da comissão (`pode_gerir_comissao`), a mesma do ato. A permissão de julgar não é exigida e não basta.
+- **O que quem instrui vê:** a fundamentação e os documentos, só se pode anexar documento (a base e a permissão de consultar inscrições). A presidência sem essa permissão anexa só o parecer. Decisões do usuário de 18/12.
+- **O que não alcança:** a admissibilidade e a decisão, em nenhum estado.
+- **A trilha:** a leitura por quem instrui entra, como `RECURSO_INSTRUCAO_LER`, com a base e o escopo, sem conteúdo.
+- **A linha de Minhas atividades e do Centro:** volta a ser ação para quem conduz, e leva à tela nova. A linha impedida e `RAZAO_DA_INSTRUCAO_SEM_JULGAR` saem.
+
+## O que a implementação encontrou, e não decidiu
+
+*18/12/2026. Registro, e não escopo: espera decisão do usuário.*
+
+**O caso:** no cenário de treinamento C08, o recurso admitido ataca a **publicação**, e não um Resultado individual. Ele não tem parecer a anexar; só documento. A presidência sem a permissão de consultar inscrições não anexa documento (Q-INS-2).
+
+**O efeito:** para ela, a linha *"Instruir 1 recurso admitido"* de Minhas atividades pede ação e leva a uma tela honesta, que diz:
+
+- que não há parecer a anexar;
+- que anexar documento exige a permissão de consultar inscrições.
+
+A tela não mente, mas a linha pede uma ação que a presidência não pode praticar naquele recurso. É o que a FR-9840 da 196 proíbe: nenhum link deve levar a uma tela em que a pessoa não pode praticar o ato.
+
+**As saídas possíveis:**
+
+- **A. Manter:** a tela explica o que falta.
+- **B. Contar à parte:** para quem conduz sem a permissão de consultar inscrições, a providência conta só os recursos contra Resultado individual. Os recursos contra a publicação ficam *Impedidas* para essa pessoa, dizendo que quem anexa é quem consulta inscrições (o Gestor).
+- **C. Rever a Q-INS-2:** deixar a presidência anexar documento. É decisão de acesso, e pede spec.
+
+O padrão já testado (Resultado eliminado com parecer) não é afetado: ali a presidência anexa o parecer.
