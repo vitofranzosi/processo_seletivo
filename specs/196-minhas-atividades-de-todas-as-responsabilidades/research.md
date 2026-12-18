@@ -340,3 +340,81 @@ desconto; o `/speckit-analyze` de 17/12 apontou a divergência, e a leitura do m
 função `impedimento` faz até cinco consultas por recurso, e não tem versão em lote; escrevê-la seria
 reabrir a decisão da `012`, que é do usuário.
 
+
+## R-021 — Alocar membros à Etapa, sem consulta nova (linha 9; 18/12)
+
+**Decisão do usuário (18/12):** *"Quando houver trabalho de avaliação e faltar alocação, avise quem
+preside. Meça o custo e confira o orçamento de consultas. Se ultrapassar o limite, apresente a medição
+e as alternativas."*
+
+**A regra.** Na Etapa com inscrição sem avaliador suficiente (`carentes`) e **nenhum** membro com
+alocação ativa, a derivação emite `alocar` — *"Alocar membros à Etapa"*, de `CONDUZ`, com o link da tela
+das alocações do Processo — **no lugar de** *"Distribuir"*, que não teria a quem atribuir
+(`_membros_alocados` recusa `avaliador_sem_alocacao`). A Etapa com alguém alocado continua pedindo
+distribuir; alocar a mais, quando há alguém, é decisão de quem conduz, e não falta.
+
+**A medição** (`tests/performance/test_minhas_atividades_em_escala.py`, consultas por Edital presidido,
+18/12, sobre a `main` em `13b96316`):
+
+| Cenário | Antes | Leitura à parte, preguiçosa | Dobrada no resumo |
+|---|---|---|---|
+| Sorteio (teto 24) | 24 | 24 | 24 |
+| Pontuação (teto 33) | 33 | **34** | 33 |
+| Convocação (teto 141) | 128 | 129 | 128 |
+
+A primeira versão lia as Etapas com alocação ativa numa consulta por Edital, só quando alguma Etapa
+tinha carência: passou o teto da pontuação, que já estava no limite. **A adotada** pergunta na própria
+agregação de `resumo_da_etapa`, que a derivação já faz por Etapa: uma contagem filtrada por um `EXISTS`
+que não depende da linha (o PostgreSQL o avalia uma vez). Custo zero em número de consultas, nos três
+cenários.
+
+**Descartado.** Subir o teto da pontuação para 34, que a FR-9846 admite para natureza nova "medida e
+declarada": a instrução do usuário era parar se passasse do limite, e havia caminho dentro dele. E ler as
+alocações de todos os Editais derivados uma vez na página: seria termo constante novo na base da
+presidência, e o Centro, que também deriva, pagaria a leitura à parte.
+
+**O que o resumo ganha.** A chave `sem_alocacao` aparece também para a tela da distribuição e para a
+Supervisão, que chamam o mesmo resumo; nenhuma das duas a lê.
+
+**Sem presidência ativa, alocar é Impedido** (code review do #647). A tela das alocações recusa alocar
+sem presidente (`comissao_sem_presidente`, "Designe a presidência antes de alocar."), e o Gestor, que
+conduz onde ninguém preside (Q-MA-1), recebia "Alocar membros à Etapa" como ação sua, com um link para
+a recusa (FR-9840). Agora a célula é *Impedida*, com "a comissão não tem presidência ativa, e alocar
+exige presidente", resolve quem conduz, e leva à tela da comissão. Saber se há presidência não custa
+consulta para quem conduz: a presidência sabe que preside, e o Gestor já lia as presidências para a
+Q-MA-1 (`Alcance.presidencia_ativa`); para quem só lê, uma consulta, só na Etapa que pede alocação.
+
+## R-022 — O comunicado em rascunho, e a revisão da FR-9402 da `192` (linha 87; 18/12)
+
+**Decisão do usuário (18/12):** *"Mostre a atividade para quem tem responsabilidade e permissão para
+continuar o comunicado, respeitando o escopo da unidade. A autorização é para exibir a atividade; o
+comunicado continua sem determinar regras do processo. Registre nos artefatos o ajuste necessário na
+restrição da spec 192."*
+
+**Quem vê.** Quem pode **gravar** o rascunho, pela mesma porta de `base_do_comunicado`: a capacidade
+`comunicado:elaborar` (o papel Elaborador), com base *como Elaborador*, para todo rascunho aberto da
+unidade; ou a presidência da comissão do Processo, pelo vínculo (FR-9411 da `192`), com base *pela
+presidência*, para os rascunhos dos Processos que preside. As duas bases se juntam numa linha. Quem só
+publica não vê: a tela do rascunho lhe diz *"Só quem elabora comunicados altera o texto."*, e publicar
+sem escrever não é continuar — a FR-9824 original, que dizia "quem publica comunicado", foi revista nesse
+ponto. O Gestor não vê, como não elabora (FR-9411 da `192`).
+
+**O que não entra.** O rascunho descartado ou já publicado; o do Edital cancelado, que só se descarta
+(FR-9457 da `192`); e tudo, com a chave `COMUNICADOS_DO_EDITAL` desligada — nem a linha, nem a consulta.
+
+**Custo.** Para quem elabora, uma consulta para a unidade inteira, com o Edital e o Processo juntos; não
+cresce com os rascunhos nem com os Editais (o termo constante da tabela de orçamento). Para a
+presidência, a primeira versão pagava a mesma consulta em toda página, e os tetos da `160` por Edital
+presidido acusaram: o sorteio foi a 25 (teto 24) e a pontuação a 34 (teto 33). A adotada pergunta
+`com_rascunho` na consulta dos Editais presididos, que já existe, por um `EXISTS`: sem rascunho, nenhuma
+consulta a mais (24, 33 e 128, como antes); com rascunho, a leitura dele.
+
+**O que a presidência não vê.** Como no resto da página, a base da presidência não lê o Processo
+encerrado: o rascunho de um Edital de Processo encerrado, que a G-1 da `192` admite, aparece a quem
+elabora comunicado, e não à presidência sem o papel.
+
+**A restrição da `192`.** A FR-9402 diz que só as leituras de apresentação leem o comunicado, e
+`tests/test_dependencia_do_comunicado.py` recusa qualquer outro import. Minhas atividades é
+apresentação — mostra o rascunho e leva à tela dele —, e o guardião passou a listá-la, com o porquê. A
+derivação do andamento, que é regra de "sua", continua sem ler o comunicado: a linha nasce fora dela,
+como as do Processo (R-011). O ajuste está registrado na `192`, como nota à FR-9402, sem reescrevê-la.

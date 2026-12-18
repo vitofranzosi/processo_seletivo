@@ -140,6 +140,45 @@ def test_distribuir_avaliar_e_consolidar_sao_tres_providencias():
     ]
 
 
+def test_sem_ninguem_alocado_a_etapa_pede_alocar_e_nao_distribuir():
+    """196, FR-9821, linha 9: com inscrição sem avaliador e ninguém alocado à Etapa, distribuir
+    não teria a quem atribuir; o ato de quem conduz é alocar, pela tela das alocações."""
+    _, providencias = etapa(
+        carentes=4, sem_conclusao=4, sem_alocacao=True, url_das_alocacoes="/alocacoes"
+    )
+    [alocar] = providencias
+    assert alocar.natureza == a.ALOCAR
+    assert alocar.situacao == a.PENDENTE
+    assert alocar.responsavel == a.CONDUZ
+    assert alocar.ato == "Alocar membros à Etapa"
+    assert alocar.url == "/alocacoes"
+    assert alocar.contagem == 4
+    assert (
+        alocar.razao == "4 inscrições esperam avaliador, e ninguém da comissão está alocado à Etapa"
+    )
+
+
+def test_sem_presidencia_alocar_e_impedido_e_leva_a_comissao():
+    """Code review do #647: a tela das alocações recusa sem presidente (FR-9840)."""
+    _, providencias = etapa(
+        carentes=2,
+        sem_conclusao=2,
+        sem_alocacao=True,
+        sem_presidencia=True,
+        url_das_alocacoes="/alocacoes",
+        url_da_comissao="/comissao",
+    )
+    [alocar] = providencias
+    assert (alocar.natureza, alocar.situacao, alocar.url) == (a.ALOCAR, a.IMPEDIDO, "/comissao")
+    assert alocar.razao == "a comissão não tem presidência ativa, e alocar exige presidente"
+    assert alocar.quem_resolve == a.CONDUZ
+
+
+def test_com_alguem_alocado_continua_distribuir():
+    _, providencias = etapa(carentes=1, sem_conclusao=1)
+    assert [c.natureza for c in providencias] == [a.DISTRIBUIR]
+
+
 def test_a_avaliacao_da_pessoa_e_separada_da_dos_outros_avaliadores():
     """FR-4063: "avaliar" é da pessoa só quando ela tem inscrição pendente na mesa."""
     _, providencias = etapa(sem_conclusao=12, minhas=8, url_da_mesa="/mesa")

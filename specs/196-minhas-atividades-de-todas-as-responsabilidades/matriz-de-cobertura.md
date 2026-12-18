@@ -60,7 +60,7 @@ com o motivo · **?** decisão da spec.
 | 6 | [Ativar o Processo] | GES | P | — | PROC | AÇÃO | `atos_processo.py:31` |
 | 7 | [Criar o Edital do Processo] | GES / ELA | P | — | PROC | dentro do 1 | `pagina_do_processo.py:185` |
 | 8 | [Constituir a comissão; designar a presidência] | GES | P | — | **NENHUM** | AÇÃO — **derivação nova** | rota `comissao`; FR-6912 da `161` |
-| 9 | [Alocar membros à Etapa] | CND | P | — | **NENHUM** | AÇÃO — **derivação nova** | rota `alocacoes`; FR-6913 da `161` |
+| 9 | [Alocar membros à Etapa] | CND | P | — | **NENHUM** | AÇÃO — **derivação nova** (entrou em 18/12, natureza `alocar`) | rota `alocacoes`; FR-6913 da `161` |
 
 ### Retificação
 
@@ -184,7 +184,7 @@ com o motivo · **?** decisão da spec.
 
 | # | Atividade | Quem | Cl | Prazo | Hoje | Proposta | Fonte |
 |---|---|---|---|---|---|---|---|
-| 87 | [Publicar comunicado em rascunho] | CP D | P | — | CC (contagem) | AÇÃO **só onde a chave está ligada** | `comunicados.py:521` |
+| 87 | [Publicar comunicado em rascunho] | CP D | P | — | CC (contagem) | AÇÃO **só onde a chave está ligada**; desde 18/12, "Continuar o comunicado em rascunho", de quem elabora comunicado ou preside (FR-9824 revista) | `comunicados.py:521` |
 | 88 | Kit, relatório, conferir identidade, impedimentos, reabrir, ocorrência, acrescentar vagas, sequência e chamada externa, revogar homologação, cancelar | vários | OPC | — | NAV | FORA — é a OP-2 (ações por intenção) | `urls.py` |
 | 89 | [Despacho de avisos parado] | técnico | AUT / IMP | — | NENHUM | FORA desta página; alerta técnico **?** | `avisos/selectors` |
 

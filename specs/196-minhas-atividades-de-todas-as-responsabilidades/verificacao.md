@@ -21,6 +21,19 @@ O que se conferiu fora da suíte, e o que não se conferiu.
   momento. A classificação e as alternativas estão no R-012 do [research](research.md). **Decidido
   pelo usuário em 18/12: manter no Centro** — o Elaborador não recebe a saída em Minhas atividades.
 
+## As linhas 9 e 87 (18/12, autorizadas pelo usuário)
+
+- **Custo da linha 9**, em `tests/performance/test_minhas_atividades_em_escala.py`, consultas por Edital
+  presidido: sorteio 24, pontuação 33, convocação 128 — os mesmos de antes. A leitura à parte das
+  alocações dava 34 na pontuação, acima do teto; a medição e a alternativa adotada estão no R-021.
+- **Custo da linha 87**: para quem elabora, uma consulta para a unidade, com 1 e com 6 rascunhos
+  (`test_os_rascunhos_da_unidade_custam_uma_consulta_qualquer_que_seja_o_numero`); para a presidência
+  sem rascunho, nenhuma (`test_a_presidencia_sem_rascunho_nao_paga_a_leitura`), e os tetos por Edital
+  presidido ficam em 24, 33 e 128; nenhuma com a chave desligada. A primeira versão levava o sorteio a 25
+  e a pontuação a 34 (R-022).
+- **Não percorridas no navegador.** O C03, em que a rastreabilidade situa a linha 9, não foi carregado;
+  nenhum cenário traz comunicado em rascunho.
+
 ## Não conferido
 
 - Zoom de 125% e 150% e a barra lateral recolhida (UX-1507).

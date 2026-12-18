@@ -343,6 +343,14 @@ seção. A lista abaixo é o índice deles.*
 - **FR-9402** — Nenhuma regra, leitura de estado ou ato de domínio fora da própria funcionalidade DEVE
   ler comunicado. Só as leituras de apresentação (página pública, telas da gestão, relatório, histórico)
   e a trilha DEVEM fazê-lo, e um guardião automatizado DEVE recusar qualquer outra importação.
+  - *Nota de 18/12/2026 (ajuste autorizado pelo usuário, spec `196`, FR-9824, linha 87 da matriz de
+    cobertura):* **Minhas atividades** passou a contar entre as leituras de apresentação. Ela mostra o
+    rascunho aberto a quem pode continuá-lo — quem elabora comunicado na unidade, ou a presidência do
+    Processo, pelo vínculo (FR-9411) — e leva à tela dele; desligada a chave (FR-9481), não lê nada. A
+    linha não entra em regra nenhuma do certame, e a derivação do andamento continua sem ler o
+    comunicado. O guardião (`tests/test_dependencia_do_comunicado.py`) lista
+    `interface/atividades.py`, com o porquê. O texto da FR-9402 não muda: é a lista das leituras de
+    apresentação que cresce. O registro está no R-022 do research da `196`.
 - **FR-9403** — Publicar ou tornar sem efeito um comunicado NÃO DEVE disparar aviso aos candidatos, nem
   e-mail de qualquer espécie.
 - **FR-9404** — A fronteira de **conteúdo** (um comunicado não deve anunciar como vigente o que só um ato

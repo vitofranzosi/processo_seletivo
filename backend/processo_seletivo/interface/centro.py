@@ -49,6 +49,8 @@ _DO_TIPO = {
 # A publicação própria do resultado (185, D-006) também: o resultado é da Etapa, e não de um marco.
 _DA_ETAPA = (
     a.ETAPA,
+    # Alocar à Etapa vem antes de distribuir, na mesma fase (196, FR-9821).
+    a.ALOCAR,
     a.DISTRIBUIR,
     a.AVALIAR,
     a.CONSOLIDAR,

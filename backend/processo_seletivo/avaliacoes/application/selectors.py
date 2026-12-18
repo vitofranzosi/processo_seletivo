@@ -12,7 +12,7 @@ cumprir o que a Etapa declarou (FR-014).
 from uuid import UUID
 
 from django.core.paginator import Paginator
-from django.db.models import Count, Max, Prefetch, Q
+from django.db.models import Count, Exists, Max, Prefetch, Q
 
 from processo_seletivo.avaliacoes.domain.previsao import (
     avaliacoes_previstas,
@@ -351,6 +351,17 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
         sem_nenhum=Count("id", filter=Q(atribuidas=0)),
         completas=Count("id", filter=Q(atribuidas__gte=previstas)),
         avaliadas=Count("id", filter=Q(concluidas__gte=previstas)),
+        # **Há alguém alocado à Etapa?** (196, FR-9821, linha 9 da matriz). Dobrada nesta mesma
+        # agregação, e não lida à parte: a derivação do andamento chama este resumo por Etapa, e
+        # uma consulta própria custaria uma por Edital presidido, acima do teto da `160` na
+        # pontuação (33 → 34, medido em 18/12). O `EXISTS` não depende da linha, e o PostgreSQL o
+        # avalia uma vez; a contagem só é zero sem participante ou sem alocação.
+        com_alocacao=Count(
+            "id",
+            filter=Exists(
+                AlocacaoEtapa.objects.filter(edital=edital, etapa_id=etapa["id"], ativo=True)
+            ),
+        ),
     )
     total = por_inscricao["total"]
     completas = por_inscricao["completas"]
@@ -362,6 +373,9 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
         # "Sem avaliador suficiente" é a pergunta da véspera do prazo (EC-001), e ela não é a
         # mesma que "sem nenhum": uma inscrição com uma das duas avaliações também está carente.
         "carentes": total - completas,
+        # Sem participante a pergunta não se faz; com participante e ninguém alocado, a
+        # distribuição não tem a quem atribuir, e o que falta é alocar (196, FR-9821).
+        "sem_alocacao": bool(total) and not por_inscricao["com_alocacao"],
         # Cobertura e progresso são perguntas diferentes: ter avaliador não é ter avaliação, e é
         # esta que a presidência faz na véspera do resultado.
         "sem_conclusao": total - por_inscricao["avaliadas"],

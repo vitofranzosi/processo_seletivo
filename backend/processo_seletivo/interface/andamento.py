@@ -111,6 +111,9 @@ CONFERIR, RECURSO = "conferir", "recurso"
 #: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
 INSTRUIR = "instruir"
 ETAPA = "etapa"
+#: Alocar membros à Etapa (196, FR-9821, linha 9 da matriz): há inscrição sem avaliador e ninguém
+#: da comissão está alocado à Etapa — a distribuição não teria a quem atribuir.
+ALOCAR = "alocar"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
 AVISAR = "avisar"
@@ -401,7 +404,8 @@ def situacoes_da_etapa(f):
     `None`), `inscricoes_em_curso` (a frase da recusa, ou ""), `governada`, `com_faixa`, o resumo
     (`participantes`, `carentes`, `sem_conclusao`, `prontas`, `consolidadas`, `reavaliacoes`), `url`
     (a distribuição, para quem a abre), `minhas` (as pendentes da própria pessoa, pela carga de
-    Minhas Etapas) e `url_da_mesa`.
+    Minhas Etapas) e `url_da_mesa`; e, desde a `196` (FR-9821), `sem_alocacao`, quando ninguém está
+    alocado à Etapa, com `url_das_alocacoes`.
 
     **Uma Etapa pode pedir três coisas ao mesmo tempo** (FR-4062): distribuir quem está sem
     avaliador, avaliar o que já foi distribuído e consolidar o que ficou pronto. São três
@@ -521,7 +525,42 @@ def situacoes_da_etapa(f):
     # por regularização; cobrar distribuí-la mandaria trabalhar no que já está decidido.
     abertas = max(participantes - consolidadas, 0)
     carentes = min(f.get("carentes") or 0, abertas)
-    if carentes:
+    if carentes and f.get("sem_alocacao") and f.get("sem_presidencia"):
+        # **Alocar exige presidente** (`comissao_sem_presidente`): sem presidência ativa, a tela das
+        # alocações recusa, e a linha levaria a uma recusa (FR-9840; code review do #647). A saída é
+        # designar a presidência, na tela da comissão.
+        providencias.append(
+            _c(
+                IMPEDIDO,
+                natureza=ALOCAR,
+                ato="Alocar membros à Etapa",
+                responsavel=CONDUZ,
+                razao="a comissão não tem presidência ativa, e alocar exige presidente",
+                url=f.get("url_da_comissao") or "",
+                quem_resolve=CONDUZ,
+                contagem=carentes,
+                nota=nota,
+            )
+        )
+    elif carentes and f.get("sem_alocacao"):
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=ALOCAR,
+                ato="Alocar membros à Etapa",
+                responsavel=CONDUZ,
+                razao=_n(
+                    carentes,
+                    "inscrição espera avaliador",
+                    "inscrições esperam avaliador",
+                )
+                + ", e ninguém da comissão está alocado à Etapa",
+                url=f.get("url_das_alocacoes") or "",
+                contagem=carentes,
+                nota=nota,
+            )
+        )
+    elif carentes:
         providencias.append(
             _c(
                 PENDENTE,
@@ -2031,6 +2070,10 @@ class Alcance:
     #: presidência ativa do Processo, ou do Gestor quando o Processo não tem presidência ativa.
     #: `None` é `conduz`, para quem constrói o alcance à mão.
     responde_pela_conducao: bool | None = None
+    #: **O Processo tem presidência ativa?** (code review do #647). Já sabido sem consulta quando a
+    #: pessoa preside, ou quando é Gestor (que lê as presidências para `responde`); `None` é "não
+    #: lido", e a derivação pergunta só se precisar.
+    presidencia_ativa: bool | None = None
 
     @classmethod
     def de(cls, ator, edital):
@@ -2042,11 +2085,13 @@ class Alcance:
         base = pode_gerir_comissao(ator, edital.processo)
         conduz = base is not None
         responde = conduz
+        presidencia_ativa = True if conduz else None
         if base is not None and base.e_sistemica:
             # O Gestor que também preside responde pela condução; o que não preside, só onde o
             # Processo não tem presidência ativa (Q-MA-1). Uma consulta, e só para o Gestor.
             presidentes = _presidentes_ativos(edital.processo)
             responde = not presidentes or getattr(ator, "subject", "") in presidentes
+            presidencia_ativa = bool(presidentes)
         return cls(
             conduz=conduz,
             consulta=conduz or ator.can("auditoria:consultar"),
@@ -2055,6 +2100,7 @@ class Alcance:
             retifica=acoes.pode_retificar(edital, ator),
             ativo=edital.processo.status not in PROCESSO_FINAL,
             responde_pela_conducao=responde,
+            presidencia_ativa=presidencia_ativa,
         )
 
     @property
@@ -2429,6 +2475,22 @@ class _Leitor:
                 )
                 if alcance_da_etapa.restrita(etapa):
                     fatos.update(self._fatos_da_restrita(etapa, panorama, resumo_da_tela))
+                if resumo_da_tela.get("sem_alocacao"):
+                    processo_id = self.edital.processo_id
+                    fatos.update(
+                        sem_alocacao=True,
+                        sem_presidencia=not self._presidencia_ativa(),
+                        url_das_alocacoes=(
+                            reverse("interface:alocacoes", args=[processo_id])
+                            if self.alcance.conduz
+                            else ""
+                        ),
+                        url_da_comissao=(
+                            reverse("interface:comissao", args=[processo_id])
+                            if self.alcance.conduz
+                            else ""
+                        ),
+                    )
             fatos["fim"] = periodo_da_etapa(self.conteudo, etapa)[1]
             resumo, providencias = situacoes_da_etapa(fatos)
             for celula in providencias:
@@ -2494,6 +2556,17 @@ class _Leitor:
                 "url": url,
             }
         )
+
+    def _presidencia_ativa(self):
+        """Se o Processo tem presidência ativa: do alcance, quando ele já sabe; senão, uma consulta,
+        só na Etapa que pede alocação."""
+        if self.alcance.presidencia_ativa is None:
+            from processo_seletivo.comissoes.domain import funcoes
+
+            self.alcance = replace(
+                self.alcance, presidencia_ativa=funcoes.tem_presidente(self.edital.processo)
+            )
+        return self.alcance.presidencia_ativa
 
     def _fatos_da_restrita(self, etapa, panorama, resumo_da_tela):
         """Os fatos da Etapa restrita (171, T-006). Só para quem conduz: é a pendência dela.

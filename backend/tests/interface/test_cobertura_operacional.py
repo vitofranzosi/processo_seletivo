@@ -29,14 +29,22 @@ def test_toda_linha_da_matriz_esta_coberta_fora_ou_pendente_com_motivo():
     assert LINHAS_DA_MATRIZ - decididas == set(), sorted(LINHAS_DA_MATRIZ - decididas, key=str)
     assert decididas - LINHAS_DA_MATRIZ == set()
     assert not (set(cobertura.FORA) & cobertas), "linha dita fora e coberta ao mesmo tempo"
+    assert not (set(cobertura.PENDENTES) & cobertas), "linha pendente e coberta ao mesmo tempo"
     assert all(motivo for motivo in [*cobertura.FORA.values(), *cobertura.PENDENTES.values()])
 
 
 def test_as_naturezas_da_pagina_sao_as_que_ela_emite():
     from processo_seletivo.interface import atividades
 
-    emitidas = {"coincidencia_cpf", "edital", "retificacao", "recursos"} | {
+    emitidas = {"coincidencia_cpf", "edital", "retificacao", "recursos", "comunicado"} | {
         f"processo_{chave}" for chave in ("comissao", "encerrar")
     }
     assert set(cobertura.DA_PAGINA) == emitidas
     assert atividades.linhas_do_processo is not None
+
+
+def test_as_linhas_autorizadas_em_18_12_sairam_das_pendentes():
+    """Alocar membros à Etapa (9) e o comunicado em rascunho (87), autorizadas em 18/12."""
+    assert "9" in cobertura.DA_DERIVACAO["alocar"].linhas
+    assert "87" in cobertura.DA_PAGINA["comunicado"].linhas
+    assert not {"9", "87"} & set(cobertura.PENDENTES)
