@@ -740,3 +740,27 @@ O roteiro voltou a dizer *"Nada pendente"*. Na Visão:
 - a seção dos cenários de treinamento passa a dizer *vinte e três* e ganha as linhas do C21, do C22 e do C23.
 
 **Conferido:** `tests/novidades` e as citações passaram, e a página não tem `id` repetido nem âncora sem destino. Nenhuma tela foi percorrida.
+
+# Atualização de 18/12/2026 da Visão do Sistema: o que vem depois de cada ato (198, incremento A)
+
+Esta atualização documenta o incremento A da spec 198, a continuidade depois do ato (OP-1 do plano da auditoria de 17/12). O incremento B, as ações por intenção, espera a validação com a equipe.
+
+## O que mudou na documentação
+
+- **Seção nova, `#continuidade-depois-do-ato`**, logo depois da 139. Ela descreve:
+  - o bloco "Em seguida", tirado da composição do Centro e recortado pela frente que o ato move;
+  - as seis formas de retorno do inventário: Centro, marco, bloco, bastão, série e fora;
+  - a publicação do resultado da Etapa, que agora fica na gestão;
+  - a trilha das telas da Etapa, que passa pelo Edital;
+  - o que fica aberto.
+
+## Como foi conferido
+
+- O guardião `tests/interface/test_continuidade_dos_atos.py` confere as 129 rotas que aceitam `POST` na gestão.
+- `tests/interface/test_em_seguida.py` confere o bloco nas telas da Etapa.
+- No C22, `test_minhas_atividades_nos_cenarios.py` passou a seguir a publicação até a resposta.
+- Os diretórios afetados foram rodados contra PostgreSQL.
+
+## Limites registrados
+
+- Ninguém da equipe percorreu o retorno ainda. O roteiro da Parte 2 da validação (C05 e C22) está em `specs/198-*/validacao-com-a-equipe.md`.

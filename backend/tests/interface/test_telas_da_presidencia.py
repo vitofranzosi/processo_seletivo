@@ -120,17 +120,24 @@ def test_na_alocacao_a_trilha_sobe_e_a_barra_continua_no_topo(client, seletor_li
     assert "Trilha de navegação" not in corpo.split('<div class="distribuicao-moldura">')[1]
 
 
-def test_na_distribuicao_a_trilha_continua_pela_alocacao(client, seletor_ligado, cenario):
-    """`FR-1780`, `FR-1781`: a mesma trilha da Etapa aberta pela gestão (`FR-1752` da 077)."""
+def test_na_distribuicao_a_trilha_passa_pelo_edital(client, seletor_ligado, cenario):
+    """`FR-1780`, `FR-1781`: a trilha no cabeçalho, uma vez só. Desde a `198` (D-007, FR-10012) ela
+    passa pelo Edital, e não pela Alocação por Etapa: a Distribuição morava fora do Edital, e quem
+    chegava pelo Centro não voltava por onde veio (B5 da auditoria de 17/12)."""
     identificar(client, "maria", [])
     edital, etapa, processo = cenario["edital"], cenario["etapa"], cenario["processo"]
     corpo = abrir(client, "interface:distribuicao", edital.id, etapa)
 
     trilha = trilha_unica_no_cabecalho(corpo)
-    alocacoes = reverse("interface:alocacoes", args=[processo.id])
+    detalhe = reverse("interface:detalhe", args=[edital.id])
     niveis_em_ordem(
-        trilha, [*ate_o_processo(processo), f'<a href="{alocacoes}">Alocação por Etapa</a> ›']
+        trilha,
+        [
+            *ate_o_processo(processo),
+            f'<a href="{detalhe}">Edital {edital.number}/{edital.year}</a> ›',
+        ],
     )
+    assert "Alocação por Etapa" not in trilha
     nome = re.search(r"<h1>(.*?)</h1>", corpo).group(1)
     assert trilha.rstrip().endswith(f'<span aria-current="page">{nome}</span>')
     assert comeca_pelo_titulo(corpo)

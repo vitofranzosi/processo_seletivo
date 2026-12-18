@@ -342,6 +342,9 @@ def test_um_gesto_emite_uma_ordem_por_recorte_com_autor_e_rastro(client, cenario
     assert len(correlacoes) == 1 and next(iter(correlacoes)).startswith("gesto-")
     desfecho = tela(client, edital).content.decode()
     assert "Ordenar o marco: 3 feitos, 0 recusados" in desfecho
+    # O retorno do ato tem a volta ao Edital (198, FR-10027 / FR-10002).
+    assert '<p class="retorno-ao-centro">' in desfecho
+    assert "Voltar ao Centro de Controle do Edital" in desfecho
 
 
 def test_recorte_com_ordem_fica_de_fora_com_a_razao(client, cenario, gestor):

@@ -1,8 +1,18 @@
 {% extends "interface/base.html" %}
 {% block titulo %}Resultado da Etapa — {{ edital }}{% endblock %}
+{% comment %} A trilha do Edital (198, FR-10011): a tela não tinha nenhuma, e a confirmação levava ao portal. {% endcomment %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Resultado da Etapa{% if nome_da_etapa %} — {{ nome_da_etapa }}{% endif %}</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Resultado da Etapa{% if nome_da_etapa %} — {{ nome_da_etapa }}{% endif %}</h1>
 <p>{{ edital }}</p>
+{% if publicada %}
+<p class="sucesso" role="status" tabindex="-1">Resultado {% if publicada.natureza == "PRELIMINAR" %}preliminar{% else %}definitivo{% endif %}{% if nome_da_etapa %} de {{ nome_da_etapa }}{% endif %} publicado. <a href="{% url 'portal:resultado-da-etapa' publicada.pk %}">Ver na página pública</a></p>
+{% include "interface/_em_seguida.html" %}
+{% else %}
+<details><summary>Entenda o ato</summary>
+  <p><strong>Por quê.</strong> {{ entenda.porque }}</p>
+  <p><strong>Ao confirmar.</strong> {{ entenda.ao_confirmar }}</p>
+</details>
 <form method="get">
   <label for="natureza">Publicação</label>
   <select name="natureza" id="natureza">
@@ -48,6 +58,7 @@
 </form>
 {% else %}
 <p>Cadastre uma autoridade signatária vigente para publicar.</p>
+{% endif %}
 {% endif %}
 {% endif %}
 {% endblock %}

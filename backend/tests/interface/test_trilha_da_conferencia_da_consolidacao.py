@@ -67,8 +67,8 @@ def _so_as_pendentes(client, etapa):
 @pytest.mark.parametrize("abrir", [_pela_selecao, _por_todas_as_prontas, _so_as_pendentes])
 def test_a_trilha_e_a_da_distribuicao_com_conferir(client, seletor_ligado, etapa, abrir):
     """`FR-1840`, `FR-1841`, `FR-1842`, `FR-1843`, `SC-720`, `SC-721`: GPS › Processos Seletivos ›
-    código › Alocação por Etapa › Etapa › Conferir, uma vez só, pelos dois caminhos — e também sem
-    nada a consolidar, o ramo sem o botão."""
+    código › Edital › Etapa › Conferir (198, FR-10012), uma vez só, pelos dois caminhos — e também
+    sem nada a consolidar, o ramo sem o botão."""
     identificar(client, "maria", [])
     corpo = abrir(client, etapa)
 

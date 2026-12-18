@@ -7,8 +7,13 @@
 <p class="sub">{{ retificacao.justification }}
   <span class="situacao s-{{ retificacao.status }}">{% if retificacao.status == "EM_ELABORACAO" and retificacao.return_reason %}Devolvida{% elif retificacao.status == "EM_REVISAO" and retificacao.return_reason %}Reenviada, em revisão{% else %}{{ retificacao.status|situacao }}{% endif %}</span></p>
 
+{% comment %} O ato pelo nome, e a volta ao Edital (198, FR-10001, FR-10014). Quem age em seguida é o
+   bastão de "O que fazer agora", logo abaixo: é o passo seguinte **da Retificação**, que o andamento do
+   Edital não conhece (R-006 da 198). {% endcomment %}
 {% if request.GET.ato == "editar" %}<p class="sucesso" role="status">Alterações gravadas nesta mesma Retificação.</p>
-{% elif request.GET.ato %}<p class="sucesso" role="status">Ato registrado.</p>{% endif %}
+{% elif request.GET.ato == "criar" %}<p class="sucesso" role="status">Retificação criada, em elaboração. Ela só vale depois de homologada e publicada.</p>
+{% elif request.GET.ato %}<p class="sucesso" role="status">Ato registrado: {{ request.GET.ato|rotulo_do_ato }}.</p>{% endif %}
+{% if request.GET.ato %}<p class="retorno-ao-centro"><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Centro de Controle do Edital</a></p>{% endif %}
 {% include "interface/_conferencia_do_ato.html" %}
 
 {% comment %} O que fazer antes do que já se sabe, como no detalhe do Processo e no do Edital (078,

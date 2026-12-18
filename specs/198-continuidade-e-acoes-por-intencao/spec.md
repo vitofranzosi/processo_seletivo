@@ -6,8 +6,9 @@
 
 **Status**: Especificada, clarificada, planejada e com tarefas em 18/12/2026 ([plano](plan.md),
 [pesquisa](research.md), [tarefas](tasks.md)). As três perguntas `Q-OP-` foram respondidas pelo
-usuário no mesmo dia, todas na recomendada. O **incremento A** segue para a implementação; o **B**
-espera a validação com a equipe ([validação](validacao-com-a-equipe.md)).
+usuário no mesmo dia, todas na recomendada. O **incremento A** foi implementado em 18/12, na branch
+`claude/198-implementacao-continuidade` (T001 a T029 do [tasks](tasks.md)); o **B** espera a validação
+com a equipe ([validação](validacao-com-a-equipe.md)).
 
 **Input**: o bloco **Operação** do
 [plano de evolução da auditoria de experiência operacional de 17/12/2026](../../doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md)
@@ -275,9 +276,10 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   acessos, unidades): fora do inventário desta spec, que trata do Edital; listados no inventário como
   fora, com o porquê, para que a suíte não os confunda com esquecimento.
 - **O ato do candidato no portal**: fora — não é gestão.
-- **O ato que se repete na mesma tela** (avaliar inscrição a inscrição, conferir documento por
-  documento): fica na tela, com o "próximo" dela; a volta ao Centro aparece, e a pessoa não é tirada
-  do trabalho em série.
+- **O ato que se repete na mesma tela** (conferir documento por documento, preencher horário a
+  horário): fica na tela, com o "próximo" dela; a volta ao Centro aparece, e a pessoa não é tirada do
+  trabalho em série. A Mesa do avaliador fica fora: o trabalho dele é inscrição a inscrição, o retorno
+  é a próxima inscrição ou a Mesa, e o Edital não é a unidade do trabalho dele.
 - **A pessoa sem leitura do Edital** depois do ato (encerrou e perdeu o acesso? não ocorre hoje): o
   link da volta leva à porta do Edital, que responde como responde hoje.
 - **Duas abas.** Outra pessoa agiu no meio: "Em seguida" é lido no momento da resposta, e pode já não
@@ -319,8 +321,8 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   suspensão e retomada) MUST continuar voltando, com a frase do ato no alto; o Centro responde ao resto.
   Ato que hoje volta a uma tela intermediária sem bloco MUST ganhar o bloco **ou** voltar ao Centro, o
   que o inventário decidir pela regra da FR-10009. O inventário de 18/12
-  ([contracts/inventario-dos-atos.md](contracts/inventario-dos-atos.md)) classifica 71 rotas: 31 já
-  respondem como a regra pede, e 40 mudam.
+  ([contracts/inventario-dos-atos.md](contracts/inventario-dos-atos.md)) classifica as 129 rotas que
+  aceitam `POST`: das 69 que são atos sobre um Edital, 31 já respondiam como a regra pede, e 38 mudam.
 - **FR-10008**: MUST existir um **inventário dos atos da gestão**, versionado com o código, com uma
   linha por rota que grava ato sobre um Edital, dizendo a forma de retorno: *Centro* (volta ao Centro
   com a frase do ato), *bloco* (fica na tela, com o "Em seguida"), *marco* (o bloco da `127`/`139`) ou
@@ -344,7 +346,8 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   resposta, quem age no passo seguinte **da Retificação**, com o papel, e MUST levar de volta ao
   Edital.
 - **FR-10028**: Na resposta parcial de um ato em série (conferir documento sem recarregar a página),
-  a volta ao Centro MUST aparecer junto do "próximo" da própria tela.
+  a volta ao Centro MUST aparecer quando a série termina (não há outro documento a conferir), ao lado
+  da volta à convocação; enquanto houver próximo, o "próximo" da própria tela basta.
 - **FR-10015**: O bloco MUST ser um só componente, usado pela decisão de recurso (que hoje o escreve no
   próprio modelo) e pelas telas novas, e MUST NOT ser usado onde o bloco do marco já está.
 
@@ -421,7 +424,7 @@ Nenhuma entidade nova, nenhuma migration. O que se lê:
   Retificação), 100% das respostas de ato dizem o que foi gravado, o que vem em seguida com o papel, e
   têm a volta ao Centro.
 - **SC-3801**: Zero rotas de ato da gestão sobre um Edital redirecionam para fora da gestão (hoje,
-  uma), e as 71 do inventário respondem na forma que ele diz (hoje, 31).
+  uma), e as 69 do inventário respondem na forma que ele diz (antes, 31).
 - **SC-3802**: 100% das rotas que gravam ato na gestão estão no inventário, e a suíte reprova a
   primeira que entrar sem classificação.
 - **SC-3803**: Na validação, com o Centro de hoje, a pessoa leva N cliques/segundos para achar como

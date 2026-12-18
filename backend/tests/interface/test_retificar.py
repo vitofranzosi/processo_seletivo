@@ -162,7 +162,7 @@ def test_detalhe_mostra_antes_e_depois_de_cada_alteracao(client, seletor_ligado,
 @pytest.mark.integration
 def test_fluxo_da_retificacao_ate_a_publicacao(client, seletor_ligado, edital, vigente):
     identificar(client, "ana.elaboradora", ["elaborador"])
-    client.post(
+    criada = client.post(
         reverse("interface:retificar", args=[edital.id]),
         {
             **campos(vigente, **{VAGAS: "9", LINHA_GERAL: "9"}),
@@ -171,6 +171,12 @@ def test_fluxo_da_retificacao_ate_a_publicacao(client, seletor_ligado, edital, v
         },
     )
     retificacao = Retificacao.objects.get()
+    # Cada passo diz o que foi feito, quem age em seguida (o bastão da Retificação) e volta ao
+    # Edital (198, FR-10001, FR-10014). Criar abria a tela sem dizer nada.
+    corpo = client.get(criada.url).content.decode()
+    assert "Retificação criada, em elaboração." in corpo
+    assert "O próximo ato é seu" in corpo
+    assert '<p class="retorno-ao-centro">' in corpo
     antes = client.get(f"/api/v1/public/editais/{edital.id}/versao-vigente").json()["content"][
         "profiles"
     ][0]["immediateVacancies"]
@@ -181,7 +187,12 @@ def test_fluxo_da_retificacao_ate_a_publicacao(client, seletor_ligado, edital, v
         chave = client.get(url).context["chave_idempotencia"]
         return client.post(url, {"chave_idempotencia": chave, **campos_extra})
 
-    assert ato("submeter").status_code == 302
+    submetida = ato("submeter")
+    assert submetida.status_code == 302
+    corpo = client.get(submetida.url).content.decode()
+    assert "Ato registrado: Submeter para revisão." in corpo
+    assert "Aguardando" in corpo, "quem age em seguida é o Homologador"
+    assert '<p class="retorno-ao-centro">' in corpo
     identificar(client, "bruno.homologador", ["homologador"])
     retificacao.refresh_from_db()
     assert ato("homologar", motivo="Conferido").status_code == 302

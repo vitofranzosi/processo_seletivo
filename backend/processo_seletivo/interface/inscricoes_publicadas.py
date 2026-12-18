@@ -25,7 +25,7 @@ from processo_seletivo.divulgacao.domain import inscricoes as dominio
 from processo_seletivo.divulgacao.infrastructure.documento_das_inscricoes import (
     frase_da_natureza,
 )
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import continuidade, identidade
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 
@@ -129,6 +129,8 @@ def _renderizar(request, ator, edital, pode_publicar, *, natureza, etapa_id, err
                 if vigente is not None
                 else None,
                 "publicada_agora": publicada_agora,
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10002).
+                "em_seguida": continuidade.depois_do_ato(publicada_agora, edital, ator),
                 "opcoes": opcoes,
                 "escolhida": escolhida,
                 "rotulo_escolhida": dominio.ROTULOS[escolhida],

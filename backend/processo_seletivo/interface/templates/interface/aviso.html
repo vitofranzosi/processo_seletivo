@@ -10,6 +10,7 @@
 {% if modelo_salvo %}<p class="sucesso" role="status">O texto foi salvo como o modelo “{{ modelo_salvo }}”.</p>{% endif %}
 {% if modelo_nao_salvo %}<p class="aviso" role="status">O aviso foi confirmado, mas o modelo não foi salvo: {{ modelo_nao_salvo }}</p>{% endif %}
 {% if interrompido_agora %}<p class="sucesso" role="status">Aviso interrompido. O que ainda não tinha saído não sai mais.</p>{% endif %}
+{% include "interface/_em_seguida.html" %}
 
 {% if despacho_parado %}
 {% comment %} FR-1272: pendente há mais que o limite. Um timer desligado não dispara alerta nenhum, e é esta frase que o revela. {% endcomment %}

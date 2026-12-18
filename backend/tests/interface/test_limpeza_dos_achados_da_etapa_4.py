@@ -212,9 +212,11 @@ LEITORES = {
 
 
 def os_dois_niveis(cenario):
-    alocacao = reverse("interface:alocacoes", args=[cenario["processo"].id])
+    """O Edital e a Etapa: desde a `198` (D-007, FR-10012) a trilha passa pelo Edital, e não pela
+    Alocação por Etapa, que continua na página do Processo."""
+    detalhe = reverse("interface:detalhe", args=[cenario["edital"].id])
     distribuicao = reverse("interface:distribuicao", args=[cenario["edital"].id, cenario["etapa"]])
-    return alocacao, distribuicao
+    return detalhe, distribuicao
 
 
 @pytest.mark.parametrize("rota", CONSULTAS_DA_ETAPA)
@@ -227,25 +229,25 @@ def test_a_alocacao_e_a_etapa_sao_link_so_para_quem_as_abre(client, cenario, rot
     trilha = trilha_unica_no_cabecalho(
         abrir(client, reverse(rota, args=[cenario["edital"].id, cenario["etapa"]]))
     )
-    alocacao, distribuicao = os_dois_niveis(cenario)
+    detalhe, distribuicao = os_dois_niveis(cenario)
 
-    rotulos = [rotulo for _, rotulo in links(trilha)]
-    assert ("Alocação por Etapa" in rotulos) is gere, trilha
-    assert (f'href="{alocacao}"' in trilha) is gere
+    # O Edital é link para todos: a página dele abre a quem lê a Etapa. A Etapa, só para quem gere.
+    assert f'href="{detalhe}"' in trilha
     assert (f'href="{distribuicao}"' in trilha) is gere
     # O nível continua lá, como texto, para quem não o abre.
     texto = re.sub(r"<[^>]+>", "", trilha)
     niveis = [nivel.strip() for nivel in texto.split("›")]
     assert niveis[2] == cenario["processo"].institutional_code
-    assert niveis[3] == "Alocação por Etapa"
+    edital = cenario["edital"]
+    assert niveis[3] == f"Edital {edital.number}/{edital.year}"
     assert niveis[4]
     assert len(niveis) == 6
 
 
 @pytest.mark.parametrize("rota", CONSULTAS_DA_ETAPA)
 def test_quem_audita_le_os_mesmos_niveis_de_quem_preside(client, cenario, rota):
-    """`FR-2062`: o texto da trilha é o mesmo para os dois — nada aparece nem some —, e só os dois
-    níveis que quem audita não abre deixam de ser link."""
+    """`FR-2062`: o texto da trilha é o mesmo para os dois — nada aparece nem some —, e só o nível
+    que quem audita não abre, a Etapa, deixa de ser link (o Edital, desde a `198`, abre a todos)."""
     url = reverse(rota, args=[cenario["edital"].id, cenario["etapa"]])
     identificar(client, "maria", [])
     da_presidencia = trilha_unica_no_cabecalho(abrir(client, url))
@@ -257,7 +259,7 @@ def test_quem_audita_le_os_mesmos_niveis_de_quem_preside(client, cenario, rota):
 
     assert texto(da_auditoria) == texto(da_presidencia)
     so_da_presidencia = set(links(da_presidencia)) - set(links(da_auditoria))
-    assert {destino for destino, _ in so_da_presidencia} == set(os_dois_niveis(cenario))
+    assert {destino for destino, _ in so_da_presidencia} == {os_dois_niveis(cenario)[1]}
     assert set(links(da_auditoria)) < set(links(da_presidencia))
 
 

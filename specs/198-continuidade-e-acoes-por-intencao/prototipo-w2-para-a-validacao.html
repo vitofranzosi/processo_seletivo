@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo do cartão "Precisa fazer outra coisa?" — validação da 198 (incremento B)</title>
+<style>
+  :root { --tinta:#1c1f1d; --tinta-2:#4a504c; --tinta-3:#747a76; --papel:#f6f6f4; --cartao:#fff; --linha:#dcdfdb;
+          --verde:#2f6f3e; --verde-fundo:#e8f2ea; --novo:#1f5fa8; --novo-fundo:#e6eff9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--tinta); background:var(--papel); }
+  main { max-width:1080px; margin:0 auto; padding:32px 24px 80px; }
+  h1 { font-size:24px; margin:0 0 6px; } h2 { font-size:19px; margin:48px 0 4px; }
+  .sub { color:var(--tinta-2); max-width:75ch; }
+  .tela { background:var(--cartao); border:1px solid var(--linha); border-radius:10px; padding:20px 24px; margin-top:12px; }
+  .trilha { font-size:12px; color:var(--tinta-3); margin-bottom:8px; }
+  .tela h3 { margin:0 0 10px; font-size:19px; }
+  .onde { border:1px solid var(--linha); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:14px; }
+  .grade { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cx { border:1px solid var(--linha); border-radius:8px; padding:12px 14px; }
+  .cx h4 { margin:0 0 6px; font-size:15px; }
+  .intencao { border:1.5px dashed var(--novo); background:var(--novo-fundo); border-radius:8px; padding:12px 14px; margin-top:12px; }
+  .intencao h4 { margin:0 0 6px; font-size:15px; color:var(--novo); }
+  .linha { padding:7px 0; border-bottom:1px solid #cfdcec; }
+  .linha:last-child { border-bottom:0; }
+  .linha a { color:var(--verde); font-weight:600; }
+  .linha .texto { font-weight:600; }
+  .linha small { display:block; color:var(--tinta-2); font-size:12.5px; }
+  .fraca { margin-top:10px; padding-top:8px; border-top:1px solid #cfdcec; font-size:13.5px; }
+  .fraca a { color:var(--tinta-2); font-weight:500; }
+  .mini { font-size:12.5px; color:var(--tinta-2); }
+  .nota { border-left:3px solid var(--novo); padding:2px 0 2px 12px; margin:10px 0 0; color:var(--tinta-2); font-size:13.5px; max-width:78ch; }
+  @media (max-width:760px) { .grade { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O cartão "Precisa fazer outra coisa?" nos cenários da validação</h1>
+  <p class="sub">Protótipo estático para a <a href="validacao-com-a-equipe.md">Parte 1 da validação</a> do incremento B da
+    198, feito em 18/12/2026. É o W2 da auditoria de 17/12 com os textos dos cenários C13, C02 e C14 e as decisões de
+    18/12: a linha que a pessoa não pode praticar aparece só a quem conduz, sem link e com o papel (Q-OP-1); as ações
+    saem de "Administração e histórico" (Q-OP-2). <strong>Nada aqui está implementado.</strong> Mostre primeiro o
+    Centro de hoje, no sistema, e só depois esta página.</p>
+
+  <!-- ===================================================== C13 · Elaborador -->
+  <h2>1 · C13, como Elaborador</h2>
+  <p class="sub">Tarefa B1/B2: "As inscrições do SIM13 precisam de mais uma semana."</p>
+  <div class="tela">
+    <div class="trilha">GPS › Processos Seletivos › SIM-TREINAMENTO-013 › Edital SIM13/2026</div>
+    <h3>Edital SIM13/2026</h3>
+    <div class="onde"><b>Onde estamos</b> · Inscrições abertas: 2 enviadas.</div>
+    <div class="grade">
+      <div>
+        <div class="cx"><h4>O que fazer agora</h4><p class="mini">Nenhuma ação é sua agora.</p></div>
+        <div class="intencao">
+          <h4>Precisa fazer outra coisa?</h4>
+          <div class="linha"><a href="#">Corrigir o Edital ou mudar uma data</a>
+            <small>por Retificação: homologada e publicada antes de valer</small></div>
+          <div class="linha"><a href="#">Informar os candidatos</a>
+            <small>Comunicado do Edital — na página pública</small></div>
+        </div>
+      </div>
+      <div class="cx"><h4>Fase consultada · Inscrições</h4><p class="mini">O detalhe da fase, como hoje.</p></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== C13 · presidência -->
+  <h2>2 · C13, como presidência, sem papel na unidade</h2>
+  <p class="sub">A mesma tarefa. Hoje ela lê, no fim da página, <em>"Peça a alguém com a permissão de retificar"</em>.</p>
+  <div class="tela">
+    <div class="trilha">GPS › Processos Seletivos › SIM-TREINAMENTO-013 › Edital SIM13/2026</div>
+    <h3>Edital SIM13/2026</h3>
+    <div class="onde"><b>Onde estamos</b> · Inscrições abertas: 2 enviadas.</div>
+    <div class="grade">
+      <div>
+        <div class="cx"><h4>O que fazer agora</h4><p class="mini">Nenhuma ação é sua agora.</p></div>
+        <div class="intencao">
+          <h4>Precisa fazer outra coisa?</h4>
+          <div class="linha"><span class="texto">Corrigir o Edital ou mudar uma data</span>
+            <small>Quem elabora Retificações propõe; depois, homologação e publicação.</small></div>
+          <div class="linha"><span class="texto">Informar os candidatos</span>
+            <small>Quem elabora escreve o comunicado; quem publica o publica.</small></div>
+        </div>
+      </div>
+      <div class="cx"><h4>Fase consultada · Inscrições</h4><p class="mini">O detalhe da fase, como hoje.</p></div>
+    </div>
+    <p class="nota">Sem link: ela não pratica nenhuma das duas. A linha diz <b>o papel</b>, e não a permissão.</p>
+  </div>
+
+  <!-- ===================================================== C02 · Gestor -->
+  <h2>3 · C02, como Gestor</h2>
+  <p class="sub">Tarefa B4: "Quantas inscrições o SIM02 recebeu?" E, de passagem, B3 (informar os inscritos).</p>
+  <div class="tela">
+    <div class="trilha">GPS › Processos Seletivos › SIM-TREINAMENTO-002 › Edital SIM02/2026</div>
+    <h3>Edital SIM02/2026</h3>
+    <div class="onde"><b>Onde estamos</b> · Inscrições abertas: 3 enviadas.</div>
+    <div class="grade">
+      <div>
+        <div class="cx"><h4>O que fazer agora</h4><p class="mini">Nenhuma ação é sua agora.</p></div>
+        <div class="intencao">
+          <h4>Precisa fazer outra coisa?</h4>
+          <div class="linha"><span class="texto">Corrigir o Edital ou mudar uma data</span>
+            <small>Quem elabora Retificações propõe; depois, homologação e publicação.</small></div>
+          <div class="linha"><a href="#">Informar os candidatos</a>
+            <small>Aviso aos candidatos — e-mail sobre um resultado ou chamada</small>
+            <small>Comunicado do Edital: quem elabora escreve; quem publica o publica.</small></div>
+          <div class="linha"><a href="#">Ver as inscrições recebidas (3)</a></div>
+          <div class="linha"><a href="#">Suspender as inscrições</a>
+            <small>reversível: a retomada é publicada como a suspensão</small></div>
+          <div class="fraca"><a href="#">Encerrar ou cancelar o Edital</a>
+            <span class="mini"> — a tela de cada um mostra antes o que ainda está em aberto</span></div>
+        </div>
+      </div>
+      <div class="cx"><h4>Fase consultada · Inscrições</h4><p class="mini">O detalhe da fase, como hoje.</p></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== C14 · Gestor -->
+  <h2>4 · C14, como Gestor</h2>
+  <p class="sub">Tarefa B5: "O SIM14 terminou. Encerre-o." (não confirmar)</p>
+  <div class="tela">
+    <div class="trilha">GPS › Processos Seletivos › SIM-TREINAMENTO-014 › Edital SIM14/2026</div>
+    <h3>Edital SIM14/2026</h3>
+    <div class="onde"><b>Onde estamos</b> · Resultado definitivo divulgado; a convocação não começou.</div>
+    <div class="grade">
+      <div>
+        <div class="cx"><h4>O que fazer agora</h4><p class="mini">As providências da convocação, como hoje.</p></div>
+        <div class="intencao">
+          <h4>Precisa fazer outra coisa?</h4>
+          <div class="linha"><span class="texto">Corrigir o Edital ou mudar uma data</span>
+            <small>Quem elabora Retificações propõe; depois, homologação e publicação.</small></div>
+          <div class="linha"><a href="#">Informar os candidatos</a>
+            <small>Aviso aos candidatos — e-mail sobre um resultado ou chamada</small></div>
+          <div class="linha"><a href="#">Ver as inscrições recebidas</a></div>
+          <div class="fraca"><a href="#">Encerrar ou cancelar o Edital</a>
+            <span class="mini"> — a tela de cada um mostra antes o que ainda está em aberto</span></div>
+        </div>
+      </div>
+      <div class="cx"><h4>Fase consultada · Convocação</h4><p class="mini">O detalhe da fase, como hoje.</p></div>
+    </div>
+    <p class="nota">Sem "Suspender as inscrições": o período acabou, e a ação não existe para este Edital agora.</p>
+  </div>
+
+  <h2>O que conferir antes de mostrar</h2>
+  <p class="sub">Os números (3 inscrições no C02, 2 no C13) são os da carga do cenário: confira no sistema no dia, e
+    corrija aqui se a rodada for outra. Os textos das linhas são os de <code>contracts/telas.md</code> §4; a
+    implementação pode ajustá-los ao que a validação mostrar.</p>
+</main>
+</body>
+</html>

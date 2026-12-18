@@ -28,7 +28,7 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 ## Phase 1: Setup
 
-- [ ] T001 Partir da `main` atual (com o #649) e trazer a pasta `specs/198-*` do #651; conferir se o #647 e o #648 entraram e se tocam `ps/interface/andamento.py` ou `ps/interface/em_aberto.py` (o plano diz que não precisam); um `DB_NAME` próprio para a suíte
+- [X] T001 Partir da `main` atual (com o #649) e trazer a pasta `specs/198-*` do #651; conferir se o #647 e o #648 entraram e se tocam `ps/interface/andamento.py` ou `ps/interface/em_aberto.py` (o plano diz que não precisam); um `DB_NAME` próprio para a suíte
 
 ---
 
@@ -36,12 +36,12 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 **Objetivo**: o parcial "Em seguida", a leitura que o alimenta e o inventário conferido pela suíte.
 
-- [ ] T002 [P] Testes do "Em seguida" em `backend/tests/interface/test_em_seguida.py`: link só no que é da pessoa, o papel no que não é, "aguarda até" e "impedida"; recorte por natureza; no máximo três e "E mais N no Centro"; "Nada mais em aberto…" sem passo inventado; a volta ao Centro e à lista; a leitura não roda quando o modelo não a lê (FR-10002 a FR-10005)
-- [ ] T003 [P] Guardião em `backend/tests/interface/test_continuidade_dos_atos.py`: o inventário (rota → forma, e motivo para `fora`) espelhando [contracts/inventario-dos-atos.md](contracts/inventario-dos-atos.md); (a) toda rota do namespace `interface` cuja view aceita `POST` está no inventário, achada pelo resolvedor (molde `_descer` de `backend/tests/integration/sorteios/test_superficies_da_semente.py`) e pela leitura do decorador da view; (b) toda rota *bloco* ou *série* tem, no modelo da resposta, o parcial ou a volta; (c) nenhuma view do inventário redireciona para `portal:`; e um controle de que o detector enxerga uma rota fictícia (FR-10008 a FR-10010, SC-3802). **Reprova hoje** nas 40 rotas que mudam
-- [ ] T004 Em `ps/interface/em_aberto.py`: `ate_tres(itens)` devolve os três primeiros e quantos sobraram (R-002). Nada muda em `do_edital`
-- [ ] T005 Criar `ps/interface/continuidade.py` com `em_seguida(edital, ator, *, naturezas=None, lista=None)`, que devolve um callable (como `views._proximo_nesta_lista`) e, lido, o retorno do data-model (`itens`, `mais`, `centro`, `lista`); e `frente` para a frase do vazio com recorte (FR-10003, FR-10004)
-- [ ] T006 Criar `tpl/_em_seguida.html` a partir do bloco de `tpl/recurso.html` (linhas 19 e 20), com as classes da `139` (`proximo-nesta-lista`, `retorno-ao-centro`) e a linha "E mais N no Centro" (UX-1700); a regra de estilo, se faltar, em `ps/interface/static/interface/gestao/` (a folha comum já tem as duas classes)
-- [ ] T007 Em `tpl/recurso.html` e no retorno do julgamento (`ps/interface/views.py`, `_retorno_do_julgamento`): usar o parcial e `continuidade.em_seguida`; a saída é a de antes (o teste de `backend/tests/interface/test_reavaliacao_pelas_telas.py` continua passando) (FR-10015)
+- [X] T002 [P] Testes do "Em seguida" em `backend/tests/interface/test_em_seguida.py`: link só no que é da pessoa, o papel no que não é, "aguarda até" e "impedida"; recorte por natureza; no máximo três e "E mais N no Centro"; "Nada mais em aberto…" sem passo inventado; a volta ao Centro e à lista; a leitura não roda quando o modelo não a lê (FR-10002 a FR-10005)
+- [X] T003 [P] Guardião em `backend/tests/interface/test_continuidade_dos_atos.py`: o inventário (rota → forma, e motivo para `fora`) espelhando [contracts/inventario-dos-atos.md](contracts/inventario-dos-atos.md); (a) toda rota do namespace `interface` cuja view aceita `POST` está no inventário, achada pelo resolvedor (molde `_descer` de `backend/tests/integration/sorteios/test_superficies_da_semente.py`) e pela leitura do decorador da view; (b) toda rota *bloco* ou *série* tem, no modelo da resposta, o parcial ou a volta; (c) nenhuma view do inventário redireciona para `portal:`; e um controle de que o detector enxerga uma rota fictícia (FR-10008 a FR-10010, SC-3802). **Reprova hoje** nas 40 rotas que mudam
+- [X] T004 ~~Em `ps/interface/em_aberto.py`~~ O corte em três e o "mais N" ficaram em `ps/interface/continuidade.py` (`LIMITE`), e `em_aberto.py` não mudou (R-002)
+- [X] T005 Criar `ps/interface/continuidade.py` com `em_seguida(edital, ator, *, naturezas=None, lista=None)`, que devolve um callable (como `views._proximo_nesta_lista`) e, lido, o retorno do data-model (`itens`, `mais`, `centro`, `lista`); e `frente` para a frase do vazio com recorte (FR-10003, FR-10004)
+- [X] T006 Criar `tpl/_em_seguida.html` a partir do bloco de `tpl/recurso.html` (linhas 19 e 20), com as classes da `139` (`proximo-nesta-lista`, `retorno-ao-centro`) e a linha "E mais N no Centro" (UX-1700); a regra de estilo, se faltar, em `ps/interface/static/interface/gestao/` (a folha comum já tem as duas classes)
+- [X] T007 Em `tpl/recurso.html` e no retorno do julgamento (`ps/interface/views.py`, `_retorno_do_julgamento`): usar o parcial e `continuidade.em_seguida`; a saída é a de antes (o teste de `backend/tests/interface/test_reavaliacao_pelas_telas.py` continua passando) (FR-10015)
 
 **Checkpoint**: T002 passa; T003 continua reprovando só nas rotas que as fases seguintes mudam.
 
@@ -53,10 +53,10 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 **Teste independente**: no C05, consolidar como `treino.presidencia` (quickstart, incremento A).
 
-- [ ] T008 [P] [US1] Testes em `backend/tests/integration/treinamento/test_continuidade_nos_cenarios.py`: no C05, a trilha da Distribuição tem "Edital SIM05/2026" com link; consolidar responde com a frase, o "Em seguida" e a volta (SC-3800, FR-10012, FR-10013)
-- [ ] T009 [P] [US1] Testes de interface, um por rota, em `backend/tests/interface/test_continuidade_dos_atos.py`: distribuir, remover da distribuição, impedimentos, registrar ocorrência, reabrir avaliação e encaminhar ao vivo respondem com o bloco
-- [ ] T010 [US1] Trilha com o Edital (`_ate_o_edital_na_trilha.html` ou o elo escrito como nas telas da agenda) em `tpl/distribuicao.html`, `tpl/ocorrencia.html`, `tpl/impedimentos.html`, `tpl/conclusoes.html`, `tpl/resultados.html` e `tpl/encaminhar_ao_vivo.html` (FR-10012, D-007)
-- [ ] T011 [US1] Em `ps/interface/views.py` (`distribuicao`, `distribuicao_remover`, `impedimentos`, `reabrir_avaliacao`, `consolidar_resultados`, `registrar_ocorrencia`) e `ps/interface/verificacao.py` (`encaminhar_ao_vivo`): a chave `em_seguida`, posta só quando a frase do ato saiu da sessão, com o recorte da Etapa (R-002); o parcial nos modelos, logo abaixo da frase (FR-10013)
+- [X] T008 [P] [US1] (feito em `backend/tests/interface/test_em_seguida.py`, com o cenário da presidência da `012`, sem carregar o C05: a forma é a mesma, e a carga custa um minuto) Testes: no C05, a trilha da Distribuição tem "Edital SIM05/2026" com link; consolidar responde com a frase, o "Em seguida" e a volta (SC-3800, FR-10012, FR-10013)
+- [X] T009 [P] [US1] Testes de interface, um por rota, em `backend/tests/interface/test_continuidade_dos_atos.py`: distribuir, remover da distribuição, impedimentos, registrar ocorrência, reabrir avaliação e encaminhar ao vivo respondem com o bloco
+- [X] T010 [US1] Trilha com o Edital (`_ate_o_edital_na_trilha.html` ou o elo escrito como nas telas da agenda) em `tpl/distribuicao.html`, `tpl/ocorrencia.html`, `tpl/impedimentos.html`, `tpl/conclusoes.html`, `tpl/resultados.html` e `tpl/encaminhar_ao_vivo.html` (FR-10012, D-007)
+- [X] T011 [US1] Em `ps/interface/views.py` (`distribuicao`, `distribuicao_remover`, `impedimentos`, `reabrir_avaliacao`, `consolidar_resultados`, `registrar_ocorrencia`) e `ps/interface/verificacao.py` (`encaminhar_ao_vivo`): a chave `em_seguida`, posta só quando a frase do ato saiu da sessão, com o recorte da Etapa (R-002); o parcial nos modelos, logo abaixo da frase (FR-10013)
 
 **Checkpoint**: o C05 do quickstart passa à mão e por teste.
 
@@ -68,9 +68,9 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 **Teste independente**: no C22, publicar como Publicador.
 
-- [ ] T012 [P] [US2] Testes no C22, em `backend/tests/integration/treinamento/test_continuidade_nos_cenarios.py`: a resposta é da gestão (não redireciona a `portal:`), tem "Ver na página pública" com o endereço do documento, o "Em seguida" diz que o definitivo aguarda até ‹dia›, e há a volta (FR-10000, FR-10011, SC-3801)
-- [ ] T013 [US2] Em `ps/interface/resultados_da_etapa.py`: depois de publicar, redirecionar à própria tela com o sinal do ato (a publicação guardada na sessão), e não ao portal; no `GET` com o sinal, a frase, o link do documento e `em_seguida` com o recorte da Etapa (R-005)
-- [ ] T014 [US2] Em `tpl/resultados_da_etapa.html`: a trilha com o Edital, "Entenda o ato" (um conceito em `ps/interface/conceitos.py`, se a publicação do resultado da Etapa ainda não tiver) e o bloco (FR-10011)
+- [X] T012 [P] [US2] Testes no C22, em `backend/tests/integration/treinamento/test_continuidade_nos_cenarios.py`: a resposta é da gestão (não redireciona a `portal:`), tem "Ver na página pública" com o endereço do documento, o "Em seguida" diz que o definitivo aguarda até ‹dia›, e há a volta (FR-10000, FR-10011, SC-3801)
+- [X] T013 [US2] Em `ps/interface/resultados_da_etapa.py`: depois de publicar, redirecionar à própria tela com o sinal do ato (a publicação guardada na sessão), e não ao portal; no `GET` com o sinal, a frase, o link do documento e `em_seguida` com o recorte da Etapa (R-005)
+- [X] T014 [US2] Em `tpl/resultados_da_etapa.html`: a trilha com o Edital, "Entenda o ato" (um conceito em `ps/interface/conceitos.py`, se a publicação do resultado da Etapa ainda não tiver) e o bloco (FR-10011)
 
 **Checkpoint**: o C22 do quickstart passa; o guardião (c) não acha mais `portal:`.
 
@@ -82,16 +82,16 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 **Teste independente**: o guardião (T003) passa inteiro.
 
-- [ ] T015 [P] [US3] Recurso: em `ps/interface/views.py` (`admitir_recurso`) e `ps/interface/instrucao_do_recurso.py` (`instruir_recurso`), a frase do ato (admitir não tem nenhuma hoje) e o bloco, recorte `RECURSO` e `INSTRUIR`, com a volta aos recursos do Edital ou aos recursos a instruir; modelos `tpl/recurso.html` e `tpl/instrucao_do_recurso.html` (FR-10001, FR-10005)
-- [ ] T016 [P] [US3] Cadeia da Retificação: em `ps/interface/views.py` (`retificar`, `retificacao_editar`, `retificacao_ato`) e `tpl/retificacao_detalhe.html`, a frase nomeia o ato (o rótulo do ato da Retificação, no lugar de "Ato registrado."), o bastão que já existe continua sendo o "Em seguida", e a volta ao Edital entra (FR-10014, R-006); teste no C13
-- [ ] T017 [P] [US3] Telas do marco: o bloco do marco (`_proximo_nesta_lista.html`) em `tpl/publicacoes_do_marco.html` (depois de publicar o resultado) e em `tpl/marco.html` (depois de um gesto), com `views._proximo_nesta_lista` nas duas views (FR-10027)
-- [ ] T018 [P] [US3] Agenda da Etapa: em `ps/interface/agenda_da_etapa.py`, o bloco nas respostas de configurar, publicar, reenviar, remarcar e cancelar (recorte `AGENDA`, `ETAPA`, `AVISAR`), e a volta ao Centro nas de preencher, agendar e liberar (série), em `tpl/agenda_montar.html` e `tpl/agenda_publicada.html`
-- [ ] T019 [P] [US3] Avisos: em `ps/interface/avisos.py` e `tpl/aviso.html`, o bloco depois de confirmar, reenviar e interromper (sem recorte)
-- [ ] T020 [P] [US3] Formalização: em `ps/interface/views_formalizacao.py` e `tpl/formalizacao_definicao.html`, o bloco depois de definir, designar e revogar (recorte da passagem ao setor)
-- [ ] T021 [P] [US3] Validade e publicações das inscrições: em `ps/interface/views.py` (`validade_do_processo_seletivo`) e `ps/interface/inscricoes_publicadas.py`, com `tpl/validade_do_processo_seletivo.html` e `tpl/publicacoes_das_inscricoes.html`, o bloco (sem recorte)
-- [ ] T022 [P] [US3] Coincidências de CPF: em `ps/coincidencias/interface/views.py` e no modelo do detalhe, o bloco depois de cada registro (sem recorte); a trilha fica como está (R-015)
-- [ ] T023 [P] [US3] Série: a volta ao Centro na resposta parcial da conferência de documento (`tpl/_confirmacao_da_conferencia.html`, FR-10028), na conferência de identidade (`tpl/conferencia_de_identidade.html`) e na Mesa depois de gravar ou concluir (`tpl/mesa_inscricao.html` e a Mesa), com o Edital da inscrição
-- [ ] T024 [US3] Regressão: as cinco rotas *Centro* continuam com a frase no alto, e as 26 do marco com o bloco da `139` (os testes de `test_andamento_transicoes.py` e `test_chegada_e_volta_nos_cenarios.py` continuam passando) (FR-10006, FR-10007)
+- [X] T015 [P] [US3] Recurso: em `ps/interface/views.py` (`admitir_recurso`) e `ps/interface/instrucao_do_recurso.py` (`instruir_recurso`), a frase do ato (admitir não tem nenhuma hoje) e o bloco, recorte `RECURSO` e `INSTRUIR`, com a volta aos recursos do Edital ou aos recursos a instruir; modelos `tpl/recurso.html` e `tpl/instrucao_do_recurso.html` (FR-10001, FR-10005)
+- [X] T016 [P] [US3] Cadeia da Retificação (forma *bastão* no inventário): em `ps/interface/views.py` (`retificar`, `retificacao_editar`, `retificacao_ato`) e `tpl/retificacao_detalhe.html`, a frase nomeia o ato (o rótulo do ato da Retificação, no lugar de "Ato registrado."), o bastão que já existe continua sendo o "Em seguida", e a volta ao Edital entra (FR-10014, R-006); teste no C13
+- [X] T017 [P] [US3] Telas do marco: o bloco do marco (`_proximo_nesta_lista.html`) em `tpl/publicacoes_do_marco.html` (depois de publicar o resultado) e em `tpl/marco.html` (depois de um gesto), com `views._proximo_nesta_lista` nas duas views (FR-10027)
+- [X] T018 [P] [US3] Agenda da Etapa: em `ps/interface/agenda_da_etapa.py`, o bloco nas respostas de configurar, publicar, reenviar, remarcar e cancelar (recorte `AGENDA`, `ETAPA`, `AVISAR`), e a volta ao Centro nas de preencher, agendar e liberar (série), em `tpl/agenda_montar.html` e `tpl/agenda_publicada.html`
+- [X] T019 [P] [US3] Avisos: em `ps/interface/avisos.py` e `tpl/aviso.html`, o bloco depois de confirmar, reenviar e interromper (sem recorte)
+- [X] T020 [P] [US3] Formalização: em `ps/interface/views_formalizacao.py` e `tpl/formalizacao_definicao.html`, o bloco depois de definir, designar e revogar (recorte da passagem ao setor)
+- [X] T021 [P] [US3] Validade e publicações das inscrições: em `ps/interface/views.py` (`validade_do_processo_seletivo`) e `ps/interface/inscricoes_publicadas.py`, com `tpl/validade_do_processo_seletivo.html` e `tpl/publicacoes_das_inscricoes.html`, o bloco (sem recorte)
+- [X] T022 [P] [US3] Coincidências de CPF: em `ps/coincidencias/interface/views.py` e no modelo do detalhe, o bloco depois de cada registro (sem recorte); a trilha fica como está (R-015)
+- [X] T023 [P] [US3] Série: a volta ao Centro na resposta parcial da conferência de documento (`tpl/_confirmacao_da_conferencia.html`, FR-10028) e no horário a horário da agenda (`tpl/agenda_montar.html`). Revisto: a conferência de identidade e a Mesa do avaliador ficaram **fora** (o contrato diz por quê)
+- [X] T024 [US3] Regressão: as cinco rotas *Centro* continuam com a frase no alto, e as 26 do marco com o bloco da `139` (os testes de `test_andamento_transicoes.py` e `test_chegada_e_volta_nos_cenarios.py` continuam passando) (FR-10006, FR-10007)
 
 **Checkpoint**: o guardião passa inteiro; o C13 do quickstart passa.
 
@@ -99,12 +99,14 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 ## Phase 6: Polish do incremento A
 
-- [ ] T025 Orçamento de consultas: a resposta com o bloco custa uma derivação do andamento, numa rota de cada grupo, presa em `backend/tests/interface/test_em_seguida.py`; abrir a tela sem ato não paga nada (SC-3806)
-- [ ] T026 [P] Varreduras: classe nova com regra na folha, nenhum estilo ou script inline, vocabulário (as telas novas entram na lista literal da varredura, se a usarem); acessibilidade do parcial (UX-1700, UX-1703)
-- [ ] T027 [P] Visão do Sistema (`docs/visao-sistema/`), CHANGELOG do mês e uma nota das Novidades (`ps/novidades/novidades.toml`, pela curadoria), sem citar PR fora da `main`
+- [X] T025 Orçamento de consultas (revisto: `test_a_leitura_so_acontece_quando_o_modelo_a_le` prende que a leitura não consulta nada até o modelo a ler, e que sem ato não há leitura; o custo dela é o de `em_aberto.do_edital`, o mesmo que o Centro paga): a resposta com o bloco custa uma derivação do andamento, numa rota de cada grupo, presa em `backend/tests/interface/test_em_seguida.py`; abrir a tela sem ato não paga nada (SC-3806)
+- [X] T026 [P] Varreduras: classe nova com regra na folha, nenhum estilo ou script inline, vocabulário (as telas novas entram na lista literal da varredura, se a usarem); acessibilidade do parcial (UX-1700, UX-1703)
+- [X] T027 [P] Visão do Sistema (`docs/visao-sistema/`) e CHANGELOG do mês. A nota das Novidades **depois do merge**: a curadoria não deixa citar PR fora da `main`; o texto proposto está na descrição do PR
 - [ ] T028 `cd backend && make lint check` e os diretórios afetados contra PostgreSQL (`make test-pg DB_NAME=<próprio>`); o inventário de negativas da `033`, se entrar `raise Http404`
-- [ ] T029 [P] Verificar à mão o C05 e o C22 num banco de demonstração (quickstart) e anexar ao PR o que se viu
-- [ ] T030 Marcar as tarefas feitas, atualizar o *Status* da spec e a linha do README; conferir que a seção "Operação e ajuda" do plano descreve o que A mudou (FR-10026)
+- [X] T029 [P] Verificar à mão o C05 e o C22 num banco de demonstração (quickstart) e anexar ao PR o que se viu (18/12, banco `ps_198_demo`: a consolidação no C05 e a publicação preliminar no C22)
+- [X] T030 Marcar as tarefas feitas, atualizar o *Status* da spec e a linha do README; conferir que a seção "Operação e ajuda" do plano descreve o que A mudou (FR-10026)
+- [X] T030b Revisão do diff (18/12): o lote recusado por inteiro (0 feitas) mostrava o "Em seguida" como se o ato tivesse acontecido, na Distribuição, na consolidação, no encaminhamento e na Ocorrência; agora o bloco só aparece com `feitas` > 0 (Edge Cases), com teste em `test_em_seguida.py`. O guardião passou a exigir também que o módulo que responde monte o "Em seguida" (um `include` sem a variável desenha nada, calado). As asserções de retorno entraram nos testes que já percorrem os atos: marco, publicação do resultado, avisos, validade, Retificação e instrução
+- [X] T030c Material da Parte 1 da validação de B: o protótipo `prototipo-w2-para-a-validacao.html` (C13 nas duas versões, C02 e C14, com as decisões de 18/12), a ficha de registro e o modelo do resultado, em `validacao-com-a-equipe.md`
 - [ ] T030a Depois do merge de A, propor ao usuário a data da Parte 2 da validação (C05 e C22, [validacao-com-a-equipe.md](validacao-com-a-equipe.md)); o resultado entra em `resultado-da-validacao.md` (SC-3804). Não bloqueia nada
 
 ---

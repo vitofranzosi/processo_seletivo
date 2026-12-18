@@ -159,6 +159,11 @@ def test_publicar_pela_tela_cria_a_publicacao_e_leva_ao_historico(client, seleto
     )
     publicacao = PublicacaoResultado.objects.get()
     assert publicacao.publicado_por == "paula.publicadora"
+    retorno = client.get(resposta.url).content.decode()
+    assert "Resultado publicado." in retorno
+    # O retorno do ato tem a volta ao Edital (198, FR-10027 / FR-10002).
+    assert '<p class="retorno-ao-centro">' in retorno
+    assert "Voltar ao Centro de Controle do Edital" in retorno
 
 
 def test_a_previa_de_ato_impedido_mostra_a_recusa_e_nao_oferece_o_botao(

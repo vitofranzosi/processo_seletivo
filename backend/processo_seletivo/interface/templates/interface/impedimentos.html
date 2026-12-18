@@ -1,6 +1,6 @@
 {% extends "interface/base.html" %}{% load interface_extras %}
 {% block titulo %}Impedimentos — {{ etapa.name }}{% endblock %}
-{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' processo.id %}">{{ processo.institutional_code }}</a> › <a href="{% url 'interface:alocacoes' processo.id %}">Alocação por Etapa</a> › <a href="{% url 'interface:distribuicao' edital.id etapa.id %}">{{ etapa.name }}</a> › <span aria-current="page">Impedimentos</span></nav>{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:distribuicao' edital.id etapa.id %}">{{ etapa.name }}</a> › <span aria-current="page">Impedimentos</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Impedimentos</h1>
 <p class="sub">{{ etapa.name }} — Edital {{ edital.number }}/{{ edital.year }}</p>
@@ -8,6 +8,7 @@
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível registrar:</strong> {{ erro }}</p>{% endif %}
 {% if resultado %}
 <p class="sucesso" role="status" tabindex="-1">Impedimento registrado{% if resultado.inativadas %}, e {{ resultado.inativadas }} atribuiç{{ resultado.inativadas|pluralize:"ão,ões" }} inativada{{ resultado.inativadas|pluralize:"s" }}{% if resultado.concluidas_inelegiveis %} — {{ resultado.concluidas_inelegiveis }} com avaliação concluída, preservada e agora inelegível{% endif %}{% endif %}.</p>
+{% include "interface/_em_seguida.html" %}
 {% endif %}
 
 {% comment %}

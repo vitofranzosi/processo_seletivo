@@ -10,7 +10,8 @@ As marcas **[cód]** dizem arquivo e linha; o que vem da auditoria de 17/12 est�
 **Achado.** A tabela completa está em [contracts/inventario-dos-atos.md](contracts/inventario-dos-atos.md),
 uma linha por rota, com a resposta de hoje e a forma de retorno proposta. O resumo:
 
-- **71 rotas** gravam ato sobre um Edital (mais as do Processo, da elaboração, dos downloads e da
+- **71 rotas** gravam ato sobre um Edital (69, na revisão da implementação: a Mesa do avaliador e a
+  conferência de identidade saíram, e a publicação das convocações entrou; ver o contrato) (mais as do Processo, da elaboração, dos downloads e da
   administração, listadas como fora). Contando os atos multiplexados (`ato` são sete; `retificacao-ato`,
   cinco; `gesto-do-marco`, quatro; `coincidencias-detalhe`, cinco), são mais de noventa gestos.
 - **31 já respondem como a regra pede**: 5 voltam ao Edital, onde o Centro responde (publicar,
@@ -51,13 +52,11 @@ ato move (D-002 da spec). Nada novo na derivação: o recorte por natureza já e
 
 | Ato | Naturezas do recorte (`andamento.*`) |
 |---|---|
-| consolidar, registrar ocorrência, distribuir | `DISTRIBUIR`, `AVALIAR`, `CONSOLIDAR`, `REAVALIAR`, `ETAPA`, `AVISAR`, `AGENDA`, e as do marco que a Etapa destrava (`ORDEM`, `RELACAO`) |
-| publicar o resultado da Etapa | `ETAPA`, `RESULTADO`, `RECURSO` |
+| consolidar, registrar ocorrência, distribuir, impedir, reabrir, encaminhar | **sem recorte** (revisto na implementação): o próximo passo depois da Etapa é muitas vezes de outra frente — a ordem da lista —, e o recorte o esconderia |
+| publicar o resultado da Etapa | `PUBLICAR_ETAPA`, `RECURSO`, `RESULTADO`: sem recorte, o definitivo, que espera, caía no "e mais N" atrás de providências de outras frentes (C22) |
 | decidir recurso | `RECURSO`, `REAVALIAR`, `RESULTADO`, `PUBLICAR_ETAPA` (o recorte de hoje, mantido) |
 | admitir e instruir recurso | `RECURSO`, `INSTRUIR` |
-| agenda da Etapa | `AGENDA`, `ETAPA`, `AVISAR` |
-| formalização | as da passagem ao setor (`153`) |
-| avisos, validade, publicações das inscrições, coincidências | sem recorte: as três primeiras do Centro |
+| agenda, avisos, formalização, validade, publicações, coincidências | sem recorte: as três primeiras do Centro |
 | cadeia da Retificação | nenhum: o "Em seguida" é o passo seguinte **da Retificação** (R-006) |
 
 **Alternativas recusadas.** Um "próximo" escolhido por prioridade (o estudo de continuidade de 10/11,
@@ -218,7 +217,7 @@ com banco é uma rota por forma e as rotas que esta spec muda.
 |---|---|
 | Cria responsabilidade operacional? | Não. Nenhum ato, papel ou pendência novos |
 | Gera pendência para Minhas atividades? | Não. A nota de cobertura passa a nomear o cartão (FR-10024) |
-| Altera um fluxo existente? | Sim: o retorno de 40 rotas de ato (R-001) e o lugar de cinco ações no Centro |
+| Altera um fluxo existente? | Sim: o retorno de 38 rotas de ato (R-001) e o lugar de cinco ações no Centro |
 | Muda tutorial ou ajuda contextual? | "Entenda o ato" entra na publicação do resultado da Etapa; nenhum tutorial existe ainda (onda 5) |
 | Pede procedimento novo? | Não. Os tutoriais da operação ("mudar uma data", "publicar o resultado", "decidir recurso") ficam mais curtos: o último passo de cada um passa a ser "leia o Em seguida" |
 

@@ -30,7 +30,7 @@ from processo_seletivo.coincidencias.interface.forms import (
 from processo_seletivo.coincidencias.models import ManifestacaoDoCaso
 from processo_seletivo.comissoes.domain.autorizacao import perfis_da_conferencia
 from processo_seletivo.inscricoes.models import Inscricao
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import continuidade, identidade
 from processo_seletivo.shared.api.problems import DomainError
 
 
@@ -287,7 +287,13 @@ def detalhe(request, processo_id, edital_id, caso_id):
         ator=ator, processo_id=processo_id, edital_id=edital_id, caso_id=caso_id
     )
     if request.method == "GET":
-        return render(request, "interface/coincidencias/detalhe.html", _contexto(caso, ator))
+        contexto = _contexto(caso, ator)
+        # O que vem depois do registro, e a volta ao Edital (198, FR-10002). A trilha da fila não
+        # passa pelo Edital (R-015 da `198`), e por isso a volta é o único caminho até ele.
+        contexto["em_seguida"] = continuidade.depois_do_ato(
+            request.GET.get("feito"), contexto["edital"], ator
+        )
+        return render(request, "interface/coincidencias/detalhe.html", contexto)
 
     # Toda ação, inclusive o reenvio do aviso de abertura, que no dissolvido cobraria da candidata
     # uma identificação que já não é pedida. Os comandos recusam de novo, cada um sob sua trava.

@@ -195,6 +195,7 @@ from processo_seletivo.interface import (
     conducao_do_marco,
     conferencia_da_ordem,
     conferencia_do_texto,
+    continuidade,
     demonstracao,
     encerramento,
     forms,
@@ -5109,7 +5110,9 @@ def retificar(request, edital_id):
             idempotency_key=request.POST.get("chave_idempotencia", ""),
             correlation_id=request.correlation_id,
         )
-        return redirect(reverse("interface:retificacao-detalhe", args=[nova.id]))
+        # O sinal do ato, como editar e os atos da cadeia: a tela abria sem dizer que a
+        # Retificação existia agora (198, FR-10001, FR-10014).
+        return redirect(f"{reverse('interface:retificacao-detalhe', args=[nova.id])}?ato=criar")
 
     return _compor_retificacao(request, ator, edital, base, projecao, dados, gravar)
 
@@ -7319,7 +7322,9 @@ def impedimentos(request, edital_id, etapa_id):
                 "erro": erro,
                 "confirmacao": confirmacao,
                 "digitado": digitado,
-                "resultado": request.session.pop("resultado_do_impedimento", None),
+                "resultado": (resultado := request.session.pop("resultado_do_impedimento", None)),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10013).
+                "em_seguida": continuidade.depois_do_ato(resultado, edital, ator),
                 "chave_idempotencia": uuid4().hex,
             },
         )
@@ -7554,7 +7559,12 @@ def registrar_ocorrencia(request, edital_id, etapa_id):
                 "confirmacao": confirmacao,
                 "motivo": motivo,
                 "marcadas": set(marcadas),
-                "resultado": request.session.pop("resultado_da_ocorrencia", None),
+                "resultado": (resultado := request.session.pop("resultado_da_ocorrencia", None)),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10013); só quando algo
+                # foi registrado.
+                "em_seguida": continuidade.depois_do_ato(
+                    (resultado or {}).get("feitas"), edital, ator
+                ),
                 "chave_idempotencia": uuid4().hex,
             },
         )
@@ -7803,8 +7813,19 @@ def distribuicao(request, edital_id, etapa_id):
                 ),
                 "erro": erro,
                 "proposta": proposta,
-                "resultado": request.session.pop("resultado_da_distribuicao", None),
-                "consolidacao": request.session.pop("resultado_da_consolidacao", None),
+                "resultado": (resultado := request.session.pop("resultado_da_distribuicao", None)),
+                "consolidacao": (
+                    consolidacao := request.session.pop("resultado_da_consolidacao", None)
+                ),
+                # O que vem depois de distribuir, remover, consolidar ou encaminhar, e a volta ao
+                # Edital: a Distribuição morava fora dele (198, FR-10013, B5 da auditoria).
+                # Só quando algo foi gravado: o lote recusado por inteiro é recusa, e não ato
+                # (Edge Cases da `198`).
+                "em_seguida": continuidade.depois_do_ato(
+                    (resultado or {}).get("feitas") or (consolidacao or {}).get("feitas"),
+                    edital,
+                    ator,
+                ),
                 "erro_da_consolidacao": request.session.pop("erro_da_consolidacao", None),
                 "chave_consolidacao": uuid4().hex,
                 "chave_consolidacao_das_prontas": uuid4().hex,
@@ -11517,7 +11538,11 @@ def publicacao_de_convocados(request, edital_id):
                 "previa": previa,
                 "grupos_da_previa": grupos_da_previa,
                 "feitas": [*feitas["recentes"], *feitas["anteriores"]] if feitas else [],
-                "feita_agora": request.session.pop("publicacao_de_convocados_feita", None),
+                "feita_agora": (
+                    feita := request.session.pop("publicacao_de_convocados_feita", None)
+                ),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10002).
+                "em_seguida": continuidade.depois_do_ato(feita, edital, ator),
                 "pode_emitir": pode_emitir,
                 "erro": erro,
                 "declaracao": declaracao,
@@ -12349,7 +12374,16 @@ def publicacoes_do_marco(request, edital_id, marco_id):
                 # A ação de publicar não vive nesta página: ela é do ato, e a porta dela continua
                 # sendo `resultado:publicar`.
                 "pode_ver_o_ato": _pode_ver_a_classificacao(ator, edital),
-                "publicada_agora": request.session.pop("resultado_da_publicacao", None),
+                "publicada_agora": (
+                    publicada_agora := request.session.pop("resultado_da_publicacao", None)
+                ),
+                # O bloco do marco depois de publicar (198, FR-10027): o resultado vale para o
+                # marco, e o próximo passo é do marco, como depois de observar a semente.
+                "proximo_nesta_lista": (
+                    _proximo_nesta_lista(edital, ator, marco_id, None, todas_as_listas=True)
+                    if publicada_agora
+                    else None
+                ),
                 # "Avisar candidatos" ao lado da publicação vigente, e a linha do último aviso
                 # (066, `UX-174`, `UX-175`). O aviso é gesto posterior, de outra capacidade.
                 "avisos": avisos_da_interface.contexto_do_marco(ator, edital, marco_id),
@@ -12527,8 +12561,15 @@ def marco(request, edital_id, marco_id):
                         que="o publique",
                     )
                 ),
-                "desfecho": request.session.pop(_chave_do_desfecho(marco_id), None),
+                "desfecho": (desfecho := request.session.pop(_chave_do_desfecho(marco_id), None)),
                 "erro": request.session.pop(f"erro_do_gesto_{marco_id}", None),
+                # O bloco do marco depois de um gesto (198, FR-10027): o gesto vale para todas as
+                # listas do marco, e o próximo passo também.
+                "proximo_nesta_lista": (
+                    _proximo_nesta_lista(edital, ator, marco_id, None, todas_as_listas=True)
+                    if desfecho
+                    else None
+                ),
             },
         )
     )
@@ -12722,7 +12763,9 @@ def conclusoes_preservadas(request, edital_id, etapa_id):
                 "pode_reabrir": pode_gerir_a_comissao,
                 "pode_gerir_a_comissao": pode_gerir_a_comissao,
                 "erro": request.session.pop("erro_da_reabertura", None),
-                "resultado": request.session.pop("resultado_da_reabertura", None),
+                "resultado": (resultado := request.session.pop("resultado_da_reabertura", None)),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10013).
+                "em_seguida": continuidade.depois_do_ato(resultado, edital, ator),
                 "chave_reabertura": uuid4().hex,
             },
         )
@@ -13263,6 +13306,7 @@ def recurso_recebido(request, recurso_id):
                 "retorno": _retorno_do_julgamento(
                     request, ator, peca, next(iter(peca.decisoes.all()), None)
                 ),
+                "admissao": _retorno_da_admissao(request, ator, peca),
                 **_alvo_da_correcao(peca),
                 **_para_conferir_o_objeto(ator, peca, base=base),
                 **_instrucao_da_peca(request, ator, peca, base=base),
@@ -13641,7 +13685,9 @@ def admitir_recurso(request, recurso_id):
         if recusa.status == 403 and recusa.code == "forbidden":
             raise
         return _recurso_com_recusa(request, ator, peca, recusa)
-    return redirect(reverse("interface:recurso", args=[peca.id]))
+    # O sinal do ato no endereço, como o julgamento (`?julgado=1`): a tela recarregava sem dizer que
+    # o juízo foi gravado, nem o que vinha depois (198, FR-10001).
+    return redirect(f"{reverse('interface:recurso', args=[peca.id])}?admitido=1")
 
 
 def _recurso_com_recusa(request, ator, peca, recusa):
@@ -13782,6 +13828,20 @@ EFEITO_DA_DECISAO = {
 }
 
 
+def _retorno_da_admissao(request, ator, peca):
+    """O "Em seguida" depois do juízo de admissibilidade (198, FR-10002): instruir e decidir."""
+    if not request.GET.get("admitido"):
+        return None
+    edital = peca.inscricao.edital
+    return continuidade.em_seguida(
+        edital,
+        ator,
+        naturezas=(andamento.RECURSO, andamento.INSTRUIR),
+        frente="sobre recursos",
+        lista=("aos recursos do Edital", reverse("interface:recursos", args=[edital.id])),
+    )
+
+
 def _retorno_do_julgamento(request, ator, peca, decisao):
     """O bloco que segue o julgamento: o gravado, o que vem depois e a volta (padrão da `139`).
 
@@ -13793,14 +13853,13 @@ def _retorno_do_julgamento(request, ator, peca, decisao):
     Só no retorno do ato (`?julgado=1`), e não em toda abertura da peça: a tela tem orçamento de
     consultas preso por teste, e a derivação do Edital não cabe nele.
     """
-    from processo_seletivo.interface import em_aberto
-
     if decisao is None or not request.GET.get("julgado"):
         return None
     edital = peca.inscricao.edital
     return {
         "efeito": EFEITO_DA_DECISAO.get(decisao.especie, ""),
-        "em_seguida": em_aberto.do_edital(
+        # O bloco comum das telas de ato (198, FR-10015): o mesmo recorte e a mesma volta de antes.
+        "em_seguida": continuidade.em_seguida(
             edital,
             ator,
             naturezas=(
@@ -13809,8 +13868,9 @@ def _retorno_do_julgamento(request, ator, peca, decisao):
                 andamento.RESULTADO,
                 andamento.PUBLICAR_ETAPA,
             ),
+            frente="sobre recursos e resultados",
+            lista=("aos recursos do Edital", reverse("interface:recursos", args=[edital.id])),
         ),
-        "centro": reverse("interface:detalhe", args=[edital.id]),
     }
 
 
@@ -14559,7 +14619,9 @@ def validade_do_processo_seletivo(request, edital_id):
                     if regra and situacao.condicao == conta.VIGENTE
                     else ""
                 ),
-                "feita_agora": request.session.pop("validade_feita", None),
+                "feita_agora": (feita := request.session.pop("validade_feita", None)),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10002).
+                "em_seguida": continuidade.depois_do_ato(feita, edital, ator),
                 "erro": erro,
                 "digitado": digitado,
                 "escolha_da_autoridade": _escolha_da_autoridade(edital) if pode_prorrogar else None,

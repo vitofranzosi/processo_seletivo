@@ -1,7 +1,7 @@
 # Contrato: o inventário dos atos da gestão (198, FR-10008 a FR-10010)
 
-*Levantado em 18/12/2026 na `main` `ef90d7f6`, rota a rota (R-001). A fonte que a suíte confere será o
-inventário em `tests/interface/test_continuidade_dos_atos.py`; este documento é a leitura para gente,
+*Levantado em 18/12/2026 na `main` `ef90d7f6`, rota a rota (R-001). A fonte que a suíte confere é o
+inventário em `backend/tests/interface/test_continuidade_dos_atos.py`; este documento é a leitura para gente,
 e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 
 ## A regra (FR-10009, D-003 da spec)
@@ -12,6 +12,7 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 | **marco** | o ato é de uma tela do marco (`127`, `139`) | o bloco "Próximo nesta lista", "Ainda neste marco" e a volta |
 | **bloco** | o ato deixa trabalho na mesma tela | a frase do gravado, "Em seguida, neste Edital" (≤ 3, recortado) e a volta |
 | **série** | o ato se repete por item na mesma tela | a frase do gravado, o "próximo" da própria tela e a volta |
+| **bastão** | a cadeia da Retificação | a frase com o nome do ato, o bastão "Aguardando ‹papel›" da `103` (o passo seguinte **da Retificação**, R-006) e a volta |
 | **fora** | não é ato sobre um Edital, ou não grava ato | nada desta spec |
 
 **"Hoje"**: ✓ já tem a forma; **parcial** tem parte; ✗ não tem.
@@ -28,7 +29,7 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 | `publicar-relacao-do-sorteio`, `observar-ocorrencia-do-sorteio`, `realizar-sorteio`, `anular-sorteio` | `views.py:14209` a `:14339` | ✓ | marco | nada |
 | As 11 rotas da ocupação (`emitir-apuracao`, `causar-faixa`, `acrescentar-vagas`, `desfazer-acrescimo`, `sequencia-de-convocacao`, `historia-externa`, `acrescimo-no-perfil`, `desfazer-lote`, `chamada-externa`, `declarar-nao-preenchida`, `desfazer-nao-preenchida`) | `views.py`, `views_da_sequencia.py`, `views_da_nao_preenchida.py` | ✓ | marco | nada |
 | `convocar`, `convocar-titulares`, `nao-atendimento-dos-vencidos`, `emitir-pendentes`, `avisar-pendencias`, `desfechar`, `comunicar-convocacao` | `views.py:10797` a `:11670` | ✓ | marco | nada |
-| `conferir-documento`, `pedir-aviso-de-pendencia` | `views.py:10518`, `:10717` | ✓ na página inteira; com htmx, "Próximo a conferir" | série | a resposta parcial ganha a volta ao Centro |
+| `conferir-documento`, `pedir-aviso-de-pendencia` | `views.py:10518`, `:10717` | ✓ na página inteira; com htmx, "Próximo a conferir" | série | a confirmação sem recarga ganha a volta ao Centro quando não há mais documento a conferir |
 | `gesto-do-marco` (ordenar, cortar, apurar, publicar) | `views.py:12565` | parcial: desfecho, sem próximo nem volta | marco | o bloco do marco (FR-10027) |
 | `publicar-resultado` | `views.py:12245` | parcial: frase, sem próximo nem volta | marco | o bloco do marco (FR-10027) |
 | `recurso-julgar` | `views.py:13791` | ✓ "Em seguida" escrito no modelo | bloco | passa a usar o parcial comum (FR-10015) |
@@ -47,10 +48,9 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 | `agenda-preencher`, `agenda-agendar`, `agenda-liberar` | `agenda_da_etapa.py:768` a `:860` | parcial: frase; volta ao dia | série | a volta ao Centro |
 | `aviso-do-resultado`, `aviso-do-passo`, `aviso-da-chamada`, `aviso-reenviar`, `aviso-interromper` | `avisos.py:190` a `:615` | parcial: frase; trilha com Edital | bloco | "Em seguida" e volta |
 | `formalizacao-definicao`, `formalizacao-designar`, `formalizacao-designacao-revogar` | `views_formalizacao.py:511` a `:629` | parcial: frase | bloco | "Em seguida" e volta |
-| `retificar`, `retificacao-editar`, `retificacao-ato` (submeter, homologar, publicar, devolver, cancelar) | `views.py:5060`, `:5354`, `:5743` | parcial: bastão "aguardando ‹papel›"; frase genérica "Ato registrado." | bloco (da Retificação) | a frase nomeia o ato; o bastão continua sendo o "Em seguida"; volta ao Edital (FR-10014, R-006) |
+| `retificar`, `retificacao-editar`, `retificacao-ato` (submeter, homologar, publicar, devolver, cancelar) | `views.py:5060`, `:5354`, `:5743` | parcial: bastão "aguardando ‹papel›"; frase genérica "Ato registrado." | bastão | a frase nomeia o ato; o bastão continua sendo o "Em seguida"; volta ao Edital (FR-10014, R-006) |
 | `coincidencias-detalhe` (consulta, manifestação, complemento, reenvio, decisão) | `coincidencias/interface/views.py:282` | parcial: frase; trilha sem Edital | bloco | "Em seguida" e volta. A trilha fica como está (R-015) |
-| `conferir-identidade` | `views.py:6719` | parcial: frase (render, sem redirect) | série | a volta ao Centro |
-| `mesa-avaliacao-gravar`, `mesa-avaliacao-concluir` | `views.py:7983`, `:7991` | parcial: aviso e próxima inscrição | série | a volta ao Centro do Edital da inscrição |
+| `publicacao-de-convocados` | `views.py:11442` | parcial: frase, links do portal | bloco | "Em seguida" e volta |
 
 ## Rotas fora, por grupo
 
@@ -61,6 +61,9 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 | Rascunho de comunicado | `comunicado-novo`, `comunicado-descartar` | grava rascunho, e não ato publicado |
 | Downloads | `relatorio-do-edital-pdf`, `relatorio-consolidado-pdf`, `kit-de-divulgacao-exportar`, `exportar-matriculas`, `formalizacao-verificar`, `formalizacao-baixar`, `formalizacao-exportar-pessoa`, `mesa-video-abrir` | a resposta é um arquivo |
 | Fragmentos | `agenda-capacidade` | devolve um pedaço de tela, e não é ato |
+| Mesa do avaliador | `mesa-avaliacao-gravar`, `mesa-avaliacao-concluir`, `mesa-video-abrir` | trabalho do avaliador, inscrição a inscrição: o retorno é a próxima inscrição ou a Mesa (`012`), e o Edital não é a unidade do trabalho dele |
+| Consulta registrada | `conferir-identidade` | revela o CPF com motivo (`180`); não muda o andamento do Edital |
+| Sessão e assistente | `identificar`, `sair`, `unidade-ativa`, `entrar-institucional`, `assistente*` | não são atos do certame |
 | Administração | acessos, unidades, assistente, modelos de Edital e de aviso, autoridades | não são sobre um Edital |
 
 ## As contas
@@ -69,9 +72,18 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 |---|---|
 | Já com a forma, sem mudança | 31 (5 Centro, 26 marco) |
 | Ganham o bloco do marco | 2 |
-| Ganham o "Em seguida" (bloco) | 29, mais `recurso-julgar`, que já o tem e passa ao parcial comum |
-| Ganham ou completam a volta (série) | 8 |
-| Sobre um Edital, no total | 71 |
+| Ganham o "Em seguida" (bloco) | 27, mais `recurso-julgar`, que já o tem e passa ao parcial comum |
+| Ganham a frase com o nome e a volta (bastão) | 3 |
+| Ganham ou completam a volta (série) | 5 |
+| Sobre um Edital, no total | 69 |
+| Fora, com o motivo | 60 |
+| Aceitam `POST` na gestão (o que o guardião confere) | 129 |
 | Saíam da gestão | 1 (a publicação do resultado da Etapa, contada no bloco) |
+
+**Revisto na implementação (18/12).** Contra o levantamento de antes: a Mesa do avaliador e a
+conferência de identidade saíram para *fora* (não são atos sobre o Edital, e a volta ao Centro não
+serve a quem avalia); a cadeia da Retificação ganhou forma própria, *bastão*; a publicação das
+convocações, que faltava, entrou como *bloco*. O guardião é o resolvedor de URLs, e por isso o
+inventário do teste lista as 129 rotas que aceitam `POST`, as de fora inclusive.
 
 As contagens são de rota, e não de ato multiplexado: `ato` são sete atos numa rota.

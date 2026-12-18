@@ -52,10 +52,10 @@ uv run python manage.py verificar_cenarios_de_treinamento --cenario C02 --cenari
 
 ## Parte 1 — Intenção, antes da implementação (incremento B)
 
-**Material:** o Centro de hoje, no sistema, e o wireframe W2
-([`wireframes.html`](../../doc/auditoria-experiencia-operacional-2026-12-17/wireframes.html#w2)),
-impresso ou em outra aba, **com os textos do C13** (o conductor ajusta o W2 antes da sessão: Edital
-SIM13/2026, as linhas que o cenário permite).
+**Material:** o Centro de hoje, no sistema, e o protótipo
+[`prototipo-w2-para-a-validacao.html`](prototipo-w2-para-a-validacao.html), impresso ou em outra aba.
+É o W2 da auditoria já com os textos do C13, do C02 e do C14, e com as decisões de 18/12 (`Q-OP-1`,
+`Q-OP-2`): uma tela por tarefa, e a do C13 em duas versões, a de quem elabora e a da presidência.
 
 Ordem: **primeiro o sistema, depois o wireframe**, para que o W2 não ensine o caminho.
 
@@ -93,3 +93,40 @@ tarefas depois disso.**
   ajuda, e a `Q-OP-1` tende à opção C.
 - **Encerrar no mesmo cartão assusta** (B5): encerrar e cancelar voltam ao recolhido do fim, e o cartão
   fica com quatro intenções.
+
+## Ficha de registro, por pessoa
+
+Uma cópia por pessoa. Anote o que ela faz e diz, sem corrigir nem explicar durante a tarefa.
+
+| Tarefa | Onde procurou primeiro | Achou? Em quanto tempo | Ajuda usada (nível da escada) | O que disse sobre "quem pode" |
+|---|---|---|---|---|
+| B1 — prorrogar, no sistema | | | | |
+| B2 — prorrogar, no protótipo | | | | |
+| B3 — informar os inscritos | | | | |
+| B4 — quantas inscrições | | | | |
+| B5 — encerrar (sem confirmar) | | | | |
+| A1 — consolidar e dizer o próximo (depois do merge de A) | | | | |
+| A2 — publicar e dizer quando sai o definitivo (depois do merge de A) | | | | |
+
+Na conversa final, pergunte também se a pessoa estranhou "Encerrar ou cancelar" no mesmo cartão de
+"mudar uma data" (D-006), e se a linha sem link, com o papel, ajudou ou atrapalhou (`Q-OP-1`).
+
+## Modelo do `resultado-da-validacao.md`
+
+```markdown
+# Resultado da validação da 198 — ‹data›
+
+Pessoas: ‹P1 papel›, ‹P2 papel›, ‹P3 papel›. Cenários carregados em ‹data›, `INTACTO` antes de cada pessoa.
+
+## Parte 1 — intenção (incremento B)
+- B1/B2: ‹quem achou no sistema e no protótipo, tempos, ajuda›
+- B3, B4, B5: ‹idem›
+- O que mudaria o desenho (seção acima): ‹nada | qual dos três sinais apareceu, e com quem›
+
+## Parte 2 — continuidade (incremento A)
+- A1, A2: ‹disseram o próximo ato e o papel sem ajuda? voltaram ao Edital por onde?›
+
+## Decisões que ficam com o usuário
+- ‹a lista do que a validação pede decidir, sem decidir›
+```
+
