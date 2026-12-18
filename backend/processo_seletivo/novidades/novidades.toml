@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "continuidade-depois-do-ato"
+data = 2026-12-18
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Depois de agir, você sabe o que vem e volta ao Edital"
+resumo = """
+Depois de publicar, consolidar, admitir um recurso ou registrar uma ocorrência, a tela agora diz o
+que vem em seguida no Edital e quem faz. Um clique leva de volta ao Centro de Controle, sem
+procurar o Edital na lista.
+"""
+exemplo = """
+O Publicador publica o resultado preliminar da verificação do Edital 12/2026 e lê, na mesma tela,
+que o definitivo fica disponível no fim do prazo de recurso. O documento público continua a um
+clique.
+"""
+documentacao = "continuidade-depois-do-ato"
+prs = [653]
+specs = ["198"]
+
+[[nota]]
 id = "minhas-atividades-de-todas-as-responsabilidades"
 data = 2026-12-18
 categoria = "melhoria"
