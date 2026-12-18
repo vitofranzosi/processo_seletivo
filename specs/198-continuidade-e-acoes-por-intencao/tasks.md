@@ -105,6 +105,8 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 - [ ] T028 `cd backend && make lint check` e os diretórios afetados contra PostgreSQL (`make test-pg DB_NAME=<próprio>`); o inventário de negativas da `033`, se entrar `raise Http404`
 - [X] T029 [P] Verificar à mão o C05 e o C22 num banco de demonstração (quickstart) e anexar ao PR o que se viu (18/12, banco `ps_198_demo`: a consolidação no C05 e a publicação preliminar no C22)
 - [X] T030 Marcar as tarefas feitas, atualizar o *Status* da spec e a linha do README; conferir que a seção "Operação e ajuda" do plano descreve o que A mudou (FR-10026)
+- [X] T030b Revisão do diff (18/12): o lote recusado por inteiro (0 feitas) mostrava o "Em seguida" como se o ato tivesse acontecido, na Distribuição, na consolidação, no encaminhamento e na Ocorrência; agora o bloco só aparece com `feitas` > 0 (Edge Cases), com teste em `test_em_seguida.py`. O guardião passou a exigir também que o módulo que responde monte o "Em seguida" (um `include` sem a variável desenha nada, calado). As asserções de retorno entraram nos testes que já percorrem os atos: marco, publicação do resultado, avisos, validade, Retificação e instrução
+- [X] T030c Material da Parte 1 da validação de B: o protótipo `prototipo-w2-para-a-validacao.html` (C13 nas duas versões, C02 e C14, com as decisões de 18/12), a ficha de registro e o modelo do resultado, em `validacao-com-a-equipe.md`
 - [ ] T030a Depois do merge de A, propor ao usuário a data da Parte 2 da validação (C05 e C22, [validacao-com-a-equipe.md](validacao-com-a-equipe.md)); o resultado entra em `resultado-da-validacao.md` (SC-3804). Não bloqueia nada
 
 ---

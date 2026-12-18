@@ -79,6 +79,8 @@ class TestAPaginaDaValidade:
 
         corpo = conduz.get(resposta["Location"]).content.decode()
         assert "Início da validade registrado." in corpo
+        # O que vem depois do ato, e a volta ao Edital (198, FR-10002).
+        assert '<p class="retorno-ao-centro">' in corpo
         assert "Vigente" in corpo
         assert "Registrar prorrogação" in corpo
         assert "Este ato é publicado entre os documentos do Edital e não se desfaz." in corpo

@@ -7560,8 +7560,11 @@ def registrar_ocorrencia(request, edital_id, etapa_id):
                 "motivo": motivo,
                 "marcadas": set(marcadas),
                 "resultado": (resultado := request.session.pop("resultado_da_ocorrencia", None)),
-                # O que vem depois do ato, e a volta ao Edital (198, FR-10013).
-                "em_seguida": continuidade.depois_do_ato(resultado, edital, ator),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10013); só quando algo
+                # foi registrado.
+                "em_seguida": continuidade.depois_do_ato(
+                    (resultado or {}).get("feitas"), edital, ator
+                ),
                 "chave_idempotencia": uuid4().hex,
             },
         )
@@ -7816,7 +7819,13 @@ def distribuicao(request, edital_id, etapa_id):
                 ),
                 # O que vem depois de distribuir, remover, consolidar ou encaminhar, e a volta ao
                 # Edital: a Distribuição morava fora dele (198, FR-10013, B5 da auditoria).
-                "em_seguida": continuidade.depois_do_ato(resultado or consolidacao, edital, ator),
+                # Só quando algo foi gravado: o lote recusado por inteiro é recusa, e não ato
+                # (Edge Cases da `198`).
+                "em_seguida": continuidade.depois_do_ato(
+                    (resultado or {}).get("feitas") or (consolidacao or {}).get("feitas"),
+                    edital,
+                    ator,
+                ),
                 "erro_da_consolidacao": request.session.pop("erro_da_consolidacao", None),
                 "chave_consolidacao": uuid4().hex,
                 "chave_consolidacao_das_prontas": uuid4().hex,

@@ -114,6 +114,9 @@ def test_confirmar_pela_tela_leva_ao_historico(client, publicado):
     assert resposta["Location"] == reverse("interface:aviso", args=[aviso.id])
     historico = client.get(resposta["Location"]).content.decode()
     assert "Aviso confirmado para 2 pessoas" in historico
+    # O retorno do ato tem a volta ao Edital (198, FR-10027 / FR-10002).
+    assert '<p class="retorno-ao-centro">' in historico
+    assert "Voltar ao Centro de Controle do Edital" in historico
     assert "pendente" in historico
     visivel = re.sub(r"<style.*?</style>", " ", historico, flags=re.S).lower()
     for proibido in (r"\bentregue\b", r"\brecebida\b", r"\blida\b", "notificação oficial"):

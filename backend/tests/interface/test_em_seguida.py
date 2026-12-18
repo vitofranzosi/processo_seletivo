@@ -145,3 +145,19 @@ def test_a_leitura_so_acontece_quando_o_modelo_a_le(cenario):
     assert len(consultas) == 0
     assert callable(leitura)
     assert continuidade.depois_do_ato(None, cenario["edital"], None) is None
+
+
+def test_o_lote_recusado_por_inteiro_nao_tem_o_bloco(client, cenario):
+    """Edge Cases da `198`: o ato que falha não tem "Em seguida" — o lote todo recusado é recusa."""
+    identificar(client, "maria", [])
+    _com_resultado(
+        client,
+        "resultado_da_distribuicao",
+        {"feitas": 0, "recusadas": 2, "verbo": "atribuída", "agrupados": []},
+    )
+    corpo = client.get(
+        reverse("interface:distribuicao", args=[cenario["edital"].id, cenario["etapa"]])
+    ).content.decode()
+    assert "recusada" in corpo
+    assert EM_SEGUIDA not in corpo
+    assert RETORNO not in corpo

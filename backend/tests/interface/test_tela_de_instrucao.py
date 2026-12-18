@@ -105,6 +105,9 @@ def test_a_presidencia_sem_papel_anexa_o_parecer_e_le_o_retorno(client, seletor_
     assert ato.especie == AtoDeInstrucao.Especie.PARECER and ato.instruido_por == PRESIDENCIA
     corpo = principal(client.get(resposta["Location"]))
     assert "Instrução registrada." in corpo
+    # O que vem depois de instruir, e as voltas (198, FR-10002, FR-10005).
+    assert "Voltar ao Centro de Controle do Edital" in corpo
+    assert "Voltar aos recursos a instruir" in corpo
     assert "O parecer atacado, em" in corpo and "O que se contesta." in corpo
     # O que já foi anexado não é oferecido de novo, e a tela diz por quê.
     assert "Anexar o parecer atacado" not in corpo

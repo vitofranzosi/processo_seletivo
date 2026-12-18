@@ -15,6 +15,7 @@ regra fica no inventário, a forma é conferida no código da view e no modelo d
 com banco ficam numa rota por forma (`test_em_seguida.py` e os cenários).
 """
 
+import importlib
 import inspect
 from pathlib import Path
 
@@ -194,6 +195,13 @@ INVENTARIO = {
 }
 
 
+#: A rota que grava num módulo e responde pela tela de outro: o "Em seguida" é montado onde a
+#: resposta é desenhada.
+RESPONDE_EM = {
+    "encaminhar-ao-vivo": importlib.import_module("processo_seletivo.interface.views"),
+}
+
+
 def _descer(padrao, namespace):
     if hasattr(padrao, "url_patterns"):
         for filho in padrao.url_patterns:
@@ -296,6 +304,17 @@ def test_a_resposta_tem_a_forma_do_inventario(rota):
                 or PARCIAL_DO_EDITAL in texto
                 or PARCIAL_DO_MARCO in texto
             ), f"{rota}: {nome} sem a volta ao Centro"
+
+
+@pytest.mark.parametrize(
+    "rota", sorted(nome for nome, (forma, _) in INVENTARIO.items() if forma == BLOCO)
+)
+def test_o_modulo_da_view_entrega_o_em_seguida(rota):
+    """O parcial sem a variável não desenha nada, e calado: o modelo incluiria o bloco e a tela
+    continuaria sem ele. O módulo que responde precisa montá-lo (FR-10002)."""
+    modulo = RESPONDE_EM.get(rota) or inspect.getmodule(rotas_com_post()[rota])
+    fonte = inspect.getsource(modulo)
+    assert "continuidade.em_seguida" in fonte or "continuidade.depois_do_ato" in fonte, rota
 
 
 @pytest.mark.parametrize(
