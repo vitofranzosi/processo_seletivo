@@ -158,6 +158,22 @@ def test_sem_ninguem_alocado_a_etapa_pede_alocar_e_nao_distribuir():
     )
 
 
+def test_sem_presidencia_alocar_e_impedido_e_leva_a_comissao():
+    """Code review do #647: a tela das alocações recusa sem presidente (FR-9840)."""
+    _, providencias = etapa(
+        carentes=2,
+        sem_conclusao=2,
+        sem_alocacao=True,
+        sem_presidencia=True,
+        url_das_alocacoes="/alocacoes",
+        url_da_comissao="/comissao",
+    )
+    [alocar] = providencias
+    assert (alocar.natureza, alocar.situacao, alocar.url) == (a.ALOCAR, a.IMPEDIDO, "/comissao")
+    assert alocar.razao == "a comissão não tem presidência ativa, e alocar exige presidente"
+    assert alocar.quem_resolve == a.CONDUZ
+
+
 def test_com_alguem_alocado_continua_distribuir():
     _, providencias = etapa(carentes=1, sem_conclusao=1)
     assert [c.natureza for c in providencias] == [a.DISTRIBUIR]
