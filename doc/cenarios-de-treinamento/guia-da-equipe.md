@@ -80,16 +80,32 @@ quem cobre o quê:
 
 | Frente | Por que a pessoa está nela | Cenário | Identidade |
 |---|---|---|---|
-| Conduzir o certame | preside a comissão do Processo | C04 a C12, C14 a C20 | `treino.presidencia` |
+| Conduzir o certame | preside a comissão do Processo | C04 a C12, C14 a C23 | `treino.presidencia` |
 | Avaliar uma Etapa | membro alocado à Etapa | C05, C18, C19 | `treino.avaliacao1`, `treino.avaliacao2` (C18, C19) |
 | Conferir os documentos da convocação | membro **alocado à conferência** — sem presidir | C12 | `treino.avaliacao2` |
 | Receber os documentos para formalizar | **designada** para o Edital, sem integrar a comissão | C16 (designada), C17 (a designar) | `treino.formalizacao` |
 | Decidir recursos | papel Julgador de recursos da unidade | C08 (um recurso admitido) | Julgador de recursos |
-| Publicar resultado, elaborar, homologar | papel da unidade | C01, C04, C13 | Publicador, Elaborador, Homologador |
+| Publicar resultado, elaborar, homologar | papel da unidade | C01, C04, C13, C21 a C23 | Publicador, Elaborador, Homologador |
 
 Quem foi alocado à conferência **só confere**: a decisão de cada convocação (o desfecho) continua
 com a presidência. A pessoa designada para a formalização não vê nada da comissão: só os documentos
 das pessoas aptas do Edital em que foi designada.
+
+## Minhas atividades nos cenários
+
+Cada grupo de **Minhas atividades** tem pelo menos um cenário que o produz já na carga. Para ver a
+página de uma pessoa com mais de um grupo, carregue os cenários juntos: ela reúne os atos de todos os
+Editais da unidade.
+
+| Grupo | Quem vê | Cenário | A linha |
+|---|---|---|---|
+| Requerem sua ação | presidência | C04 a C07, C10, C12, C15 a C20 | o ato de condução da vez — emitir a ordem, congelar, convocar… |
+| Requerem sua ação | Publicador | C22 | *Publicar o resultado preliminar de Verificação da autodeclaração*, com a data prevista no Cronograma |
+| Requerem sua ação | Julgador de recursos | C08 | *Decidir recursos (1)* |
+| Impedidas, com quem resolve | presidência | C21 | *Congelar a relação* — resolve **quem elabora Retificações** |
+| Impedidas, sem quem resolve | presidência | C08 | *Instruir 1 recurso admitido* — **o GPS não identifica quem resolve** |
+| Aguardando prazo, do próprio ato | Publicador | C23 | *Publicar o resultado definitivo de Verificação da autodeclaração* — **disponível em ‹data›**, fim do prazo de recurso |
+| Aguardando prazo, do ato de outro papel | presidência | C08, C23 | o resultado definitivo que espera o recurso — **até ‹data›**, sem papel na linha |
 
 ## O que observar em todo exercício
 
@@ -292,6 +308,30 @@ pelo fim do prazo. Abra o Edital como `treino.presidencia` antes e depois de dec
 e compare o que o quadro **O que fazer agora** diz sobre o definitivo.
 
 **Validade:** 5 dias (a janela de recurso).
+
+**Minhas atividades no C08: quem instrui e quem decide.** Faça antes do desafio acima, com o recurso
+da 03 ainda sem decisão.
+
+- **Quem acessa:** `treino.presidencia`, sem marcar nenhum papel da unidade; depois, o **Julgador de
+  recursos**.
+- **O que deve aparecer:**
+  - para a presidência, em **Impedidas**: *Instruir 1 recurso admitido*, Edital SIM08/2026, **sem
+    botão**, com a razão *"Hoje a instrução fica na tela de julgamento do recurso, que só abre para
+    quem julga recursos"* e, no lugar de quem resolve, **o GPS não identifica quem resolve**. Em
+    **Aguardando prazo**, o resultado definitivo e o corte, que esperam o recurso;
+  - para o Julgador, em **Requerem sua ação**: *Decidir recursos (1)*, **como Julgador de recursos**,
+    com o botão que abre o recurso.
+- **O que a pessoa precisa compreender:**
+  - instruir o recurso — levar ao julgamento o que já está na inscrição, como o parecer atacado — é
+    da **condução**; decidir é do **Julgador**, que não integra a comissão. Quem avaliou ou emitiu a
+    ordem atacada não pode apreciar o recurso contra ela. São funções separadas, e o cenário as traz
+    separadas: a presidência não julga, e o Julgador não preside;
+  - a linha está em **Impedidas** porque a tela da instrução, hoje, é a de quem julga. **Não é para
+    pedir o papel de Julgador para a presidência**: isso desfaria a separação que o recurso exige. A
+    limitação é do GPS, e já está registrada para ser corrigida: a instrução deve ficar com quem
+    conduz, sem lhe dar a admissibilidade nem a decisão;
+  - "o GPS não identifica quem resolve" é uma resposta honesta: hoje ninguém, na unidade, desfaz esse
+    impedimento pela tela. Anote se a frase ficou clara.
 
 ## C09 — Resultado definitivo
 
@@ -623,6 +663,148 @@ faixa "TREINAMENTO — VÍDEO FICTÍCIO". Não há rosto a avaliar; o exercício
 
 **Atenção:** abrir o vídeo é ato registrado na trilha, uma vez por abertura. Depois que alguém da
 comissão abre o vídeo, o candidato não pode mais trocá-lo.
+
+## C21 — Sorteio impedido pela data da extração
+
+**Objetivo:** reconhecer uma providência **impedida**, saber quem a resolve e desfazer o impedimento
+por Retificação.
+
+**Você começa com:** o Edital `SIM21`, de curso técnico, com 10 inscrições para 4 vagas (3 declararam
+a cota PPP). O sorteio usa a **Fonte de demonstração (só a data)**, que se comporta como a Loteria
+Federal: publica só a data da extração, e a data vale a partir de 00h00. Uma Retificação encerrou as
+inscrições **hoje** e, na mesma peça, antecipou a extração para **hoje às 20h05**. Nenhuma relação
+foi congelada. É o caso real do Edital 72/2026: a relação só pode ser congelada depois do fim das
+inscrições, e nenhum congelamento possível vem antes da extração. O sorteio está condenado.
+
+**Quem acessa:** a presidência (`treino.presidencia`); o Elaborador, o Homologador e o Publicador.
+
+**O que deve aparecer:**
+
+- para a presidência, em **Minhas atividades → Impedidas**: *Congelar a relação*, Edital SIM21/2026,
+  **pela presidência**, com *"congelar hoje condenaria o sorteio: a extração declarada é de ‹hoje›, e
+  o caminho é retificá-la"* e **resolve quem elabora Retificações**. A linha não tem o botão de ação;
+- no Centro de Controle do Edital, a mesma providência entre as impedidas, com **Quem resolve: quem
+  elabora Retificações**. Para o Elaborador, ela termina com o link **Retificar**;
+- para o Elaborador, **nada** em Minhas atividades sobre este Edital: a saída por Retificação fica no
+  Centro de Controle, por decisão de 18/12;
+- *Distribuir 10 inscrições … — Análise de títulos* também aparece para a presidência. É a Etapa que o
+  marco deste modelo enumera, e o sorteio não depende dela, como no C07.
+
+**O que a pessoa precisa compreender:**
+
+- **impedida não é atrasada nem esquecida**: a presidência não pode fazer nada pela tela do sorteio,
+  porque o defeito está no Edital publicado. Quem resolve é quem elabora Retificações;
+- o GPS diz o impedimento **antes** do congelamento: congelar agora gravaria, para sempre, uma
+  relação que o sorteio recusaria;
+- a Retificação que antecipou a extração só recebeu advertência. A publicação teria sido recusada,
+  mas a Retificação não pode ser: ela é a saída de um Edital que já está condenado.
+
+**Seu desafio:**
+
+1. Como `treino.presidencia`, abra **Minhas atividades** e encontre a linha em **Impedidas**. Diga, sem
+   abrir o Edital, por que ela está ali e quem resolve.
+2. Abra o Edital `SIM21/2026` e leia o mesmo impedimento no quadro **O que fazer agora**.
+3. Como **Elaborador**, abra o Edital, siga **Retificar** e mude **Quando a ocorrência acontece**
+   (o método do sorteio) para um dia **posterior a hoje**, às 20h05. Submeta.
+4. Como **Homologador**, homologue; como **Publicador**, publique a Retificação.
+5. Como `treino.presidencia`, abra **Minhas atividades** de novo: *Congelar a relação* saiu de
+   **Impedidas** e está em **Requerem sua ação**. Congele as duas relações (ampla e cota).
+6. Em **Aguardando prazo** aparece *Observar a extração*, **até** o dia que a Retificação declarou.
+
+**Resultado esperado:** Retificação publicada; a linha passa de **Impedidas** a **Requerem sua ação**;
+as duas relações congeladas, e a extração esperando a data.
+
+**Atenção:** observar a extração e sortear só a partir do dia declarado na Retificação. Como a fonte
+publica só a data, uma relação congelada no mesmo dia da extração é recusada, exatamente como na
+Caixa. O cenário não perde a validade: o impedimento continua até alguém retificar.
+
+## C22 — Resultado da verificação a publicar
+
+**Objetivo:** encontrar, como Publicador, a publicação própria do resultado de uma Etapa e publicar o
+resultado preliminar.
+
+**Você começa com:** o Edital `SIM22`, com a Etapa **Verificação da autodeclaração** só para a cota
+PPP, como a do C18, mas com o resultado **publicado em ato próprio**: o Cronograma tem a convocação,
+o resultado preliminar (amanhã), o prazo de recurso (de depois de amanhã ao quarto dia) e o
+resultado definitivo (no quinto dia). A agenda da verificação foi publicada, e os quatro inscritos na
+cota já têm desfecho: o 01, o 02 e o 03 foram confirmados; o 04 não foi. O 05 está só na ampla.
+
+**Quem acessa:** o **Publicador**; para comparar, a presidência (`treino.presidencia`).
+
+**O que deve aparecer:**
+
+- para o Publicador, em **Minhas atividades → Requerem sua ação**: *Publicar o resultado preliminar
+  de Verificação da autodeclaração*, Edital SIM22/2026, **como Publicador**, **até ‹amanhã›**, com a
+  origem *data marcada pelo Edital para esta publicação*, e o botão que abre a publicação;
+- para a presidência, **nada** sobre essa publicação em **Requerem sua ação**: publicar não é ato
+  dela. Ela vê os atos de condução, como *Distribuir 5 inscrições* das outras Etapas do modelo.
+
+**O que a pessoa precisa compreender:**
+
+- algumas Etapas têm **resultado publicado em ato próprio**, antes da classificação, como a
+  heteroidentificação de um Edital do Ifes. Quem o publica é o **Publicador**, e não a comissão;
+- a data na linha é a que o **Edital** marcou para a publicação: ela vence, e por isso ordena a lista;
+- o documento mostra os desfechos por inscrição: *Permanece na reserva* para os confirmados e *Segue
+  apenas na ampla concorrência* para o 04.
+
+**Seu desafio:**
+
+1. Como **Publicador**, abra **Minhas atividades** e siga *Publicar o resultado preliminar…*.
+2. Confira a prévia: as quatro inscrições convocadas e o desfecho de cada uma. Escolha a autoridade
+   signatária e publique.
+3. Volte a **Minhas atividades**: a linha saiu de **Requerem sua ação**. Abra **Aguardando prazo**:
+   *Publicar o resultado definitivo…* espera o fim do prazo de recurso, com a data. É o estado em que
+   o C23 já começa.
+
+**Resultado esperado:** resultado preliminar publicado, com documento e prazo de recurso; a linha do
+Publicador em **Aguardando prazo**.
+
+**Atenção:** a agenda aparece publicada no dia da carga, com a verificação marcada para a véspera: o
+gerador não volta no tempo, e o exercício é a publicação, não a agenda. **Validade:** 1 dia — depois
+de amanhã, a linha diz que a data **venceu**.
+
+## C23 — Resultado da verificação no prazo de recurso
+
+**Objetivo:** ler, como Publicador, uma publicação que ainda não pode ser feita, e saber até quando
+ela espera.
+
+**Você começa com:** o Edital `SIM23`, igual ao C22, mas com o **resultado preliminar da Etapa já
+publicado**. O prazo de recurso começa amanhã e termina no quarto dia depois da carga, às 18h.
+Ninguém recorreu.
+
+**Quem acessa:** o **Publicador**; a presidência (`treino.presidencia`); o candidato, pelo portal.
+
+**O que deve aparecer:**
+
+- para o Publicador, em **Minhas atividades → Aguardando prazo**: *Publicar o resultado definitivo de
+  Verificação da autodeclaração*, Edital SIM23/2026, **como Publicador**, **disponível em ‹dia›**, com
+  a origem *prazo de recurso aberto pela publicação*. Nada sobre o Edital em **Requerem sua ação**;
+- para a presidência, a mesma linha em **Aguardando prazo**, **sem papel** e com **até ‹dia›**, e não
+  "disponível em": o ato que espera não é dela, e ela só acompanha;
+- no Centro de Controle, para o Publicador, a publicação entre as que **aguardam**, e não entre as
+  suas.
+
+**O que a pessoa precisa compreender:**
+
+- **"disponível em"** é a data a partir da qual o ato passa a ser possível, e não um prazo para
+  cumprir: até lá, nada depende do Publicador;
+- a data vem do **prazo de recurso** que a publicação do preliminar abriu, e não de uma estimativa do
+  GPS. Se alguém recorrer, o definitivo espera também o julgamento;
+- a presidência vê a espera porque conduz o Edital, mas a linha não diz que o ato é dela.
+
+**Seu desafio:**
+
+1. Como **Publicador**, abra **Minhas atividades**. Diga, sem abrir o Edital, o que espera, desde
+   quando pode ser feito e por quê.
+2. Como `treino.presidencia`, compare: a mesma linha, sem papel e com "até".
+3. Como o candidato 04 (`cefor-c23r1p04@treinamento.exemplo.test`, código no mailpit), leia no portal o
+   resultado preliminar da verificação e o prazo de recurso.
+
+**Resultado esperado:** nada a publicar até o fim do prazo; depois dele, *Publicar o resultado
+definitivo…* passa a **Requerem sua ação** do Publicador.
+
+**Atenção:** a mesma da agenda do C22. **Validade:** 4 dias — no fim do prazo de recurso, o definitivo
+deixa de esperar.
 
 ---
 
