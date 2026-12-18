@@ -111,6 +111,9 @@ CONFERIR, RECURSO = "conferir", "recurso"
 #: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
 INSTRUIR = "instruir"
 ETAPA = "etapa"
+#: Alocar membros à Etapa (196, FR-9821, linha 9 da matriz): há inscrição sem avaliador e ninguém
+#: da comissão está alocado à Etapa — a distribuição não teria a quem atribuir.
+ALOCAR = "alocar"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
 AVISAR = "avisar"
@@ -401,7 +404,8 @@ def situacoes_da_etapa(f):
     `None`), `inscricoes_em_curso` (a frase da recusa, ou ""), `governada`, `com_faixa`, o resumo
     (`participantes`, `carentes`, `sem_conclusao`, `prontas`, `consolidadas`, `reavaliacoes`), `url`
     (a distribuição, para quem a abre), `minhas` (as pendentes da própria pessoa, pela carga de
-    Minhas Etapas) e `url_da_mesa`.
+    Minhas Etapas) e `url_da_mesa`; e, desde a `196` (FR-9821), `sem_alocacao`, quando ninguém está
+    alocado à Etapa, com `url_das_alocacoes`.
 
     **Uma Etapa pode pedir três coisas ao mesmo tempo** (FR-4062): distribuir quem está sem
     avaliador, avaliar o que já foi distribuído e consolidar o que ficou pronto. São três
@@ -521,7 +525,25 @@ def situacoes_da_etapa(f):
     # por regularização; cobrar distribuí-la mandaria trabalhar no que já está decidido.
     abertas = max(participantes - consolidadas, 0)
     carentes = min(f.get("carentes") or 0, abertas)
-    if carentes:
+    if carentes and f.get("sem_alocacao"):
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=ALOCAR,
+                ato="Alocar membros à Etapa",
+                responsavel=CONDUZ,
+                razao=_n(
+                    carentes,
+                    "inscrição espera avaliador",
+                    "inscrições esperam avaliador",
+                )
+                + ", e ninguém da comissão está alocado à Etapa",
+                url=f.get("url_das_alocacoes") or "",
+                contagem=carentes,
+                nota=nota,
+            )
+        )
+    elif carentes:
         providencias.append(
             _c(
                 PENDENTE,
@@ -2429,6 +2451,15 @@ class _Leitor:
                 )
                 if alcance_da_etapa.restrita(etapa):
                     fatos.update(self._fatos_da_restrita(etapa, panorama, resumo_da_tela))
+                if resumo_da_tela.get("sem_alocacao"):
+                    fatos.update(
+                        sem_alocacao=True,
+                        url_das_alocacoes=(
+                            reverse("interface:alocacoes", args=[self.edital.processo_id])
+                            if self.alcance.conduz
+                            else ""
+                        ),
+                    )
             fatos["fim"] = periodo_da_etapa(self.conteudo, etapa)[1]
             resumo, providencias = situacoes_da_etapa(fatos)
             for celula in providencias:

@@ -851,6 +851,75 @@ def linhas_da_104(objetos):
     return linhas
 
 
+def linhas_de_comunicado(ator, escopo, presididos):
+    """Os comunicados em rascunho que a pessoa pode continuar (196, FR-9824, linha 87).
+
+    **Quem continua o rascunho é quem o pode gravar** (decisão do usuário de 18/12): o rascunho é
+    do Edital, e não de quem o criou (FR-9412 da `192`), e o continua quem tem a capacidade de
+    elaborar comunicado na unidade, ou a presidência da comissão daquele Processo, pelo vínculo — a
+    mesma porta de `base_do_comunicado`, com o mesmo escopo. Publicar sem escrever não é continuar:
+    o Publicador vê o rascunho na página dos comunicados, e não aqui.
+
+    **Leitura de apresentação, e não regra** (FR-9402 da `192`, revista em 18/12): a linha mostra o
+    rascunho e leva à tela dele; nada do certame lê esta função, e nenhuma regra do processo muda
+    por haver rascunho. Desligada a chave `COMUNICADOS_DO_EDITAL`, não há linha — as rotas da gestão
+    também não existem, e a linha levaria a um 404.
+
+    Uma consulta para a unidade inteira, e só para quem pode continuar algum: o termo constante do
+    orçamento ("os rascunhos da unidade, em lote"), que não cresce com os Editais. A presidência sem
+    o papel paga a consulta só quando um Edital presidido tem rascunho (`com_rascunho`, lido junto
+    com os Editais presididos); e, como no resto da página, não lê o Processo encerrado — quem
+    elabora comunicado lê, e é a base que o encerramento não fecha (G-1 da `192`).
+    """
+    from processo_seletivo.comunicados.application.comando import habilitado
+    from processo_seletivo.comunicados.domain import estado, nomes
+    from processo_seletivo.comunicados.models import RascunhoDeComunicado
+
+    if not escopo or not habilitado():
+        return []
+    elabora = ator.can(nomes.ELABORAR)
+    presidida = {edital.id for edital in presididos}
+    com_rascunho = [e.id for e in presididos if getattr(e, "com_rascunho", True)]
+    if not (elabora or com_rascunho):
+        return []
+    rascunhos = RascunhoDeComunicado.objects.filter(
+        edital__processo__institution_scope=escopo,
+        situacao=RascunhoDeComunicado.Situacao.RASCUNHO,
+        publicado_como__isnull=True,
+    )
+    if not elabora:
+        rascunhos = rascunhos.filter(edital_id__in=com_rascunho)
+    linhas = []
+    for n, rascunho in enumerate(
+        rascunhos.select_related("edital__processo", "alvo").order_by("alterado_em", "id")
+    ):
+        edital = rascunho.edital
+        # O rascunho do Edital cancelado só se descarta (FR-9457 da `192`): não há o que continuar.
+        if estado.recusa(edital.processo, edital) is not None:
+            continue
+        bases = (PRESIDENCIA,) if edital.id in presidida else ()
+        if elabora:
+            bases += (ELABORADOR,)
+        titulo = rascunho.titulo.strip()
+        lugar = f"“{titulo}”" if titulo else "sem título"
+        if rascunho.alvo_id:
+            lugar = f"{lugar} · torna sem efeito o {nomes.titulo(rascunho.alvo.numero)}"
+        lugar = f"{lugar} · alterado por {rascunho.alterado_por}"
+        providencia = p.Providencia(
+            natureza="comunicado",
+            chave=("comunicado", str(rascunho.id)),
+            onde=lugar,
+            lugar=lugar,
+            ato="Continuar o comunicado em rascunho",
+            situacao=a.PENDENTE,
+            sua=True,
+            url=reverse("interface:comunicado-rascunho", args=[edital.id, rascunho.id]),
+            desde=rascunho.alterado_em,
+        )
+        linhas.append(Linha(providencia, edital, bases, "Comunicados", -400 + n))
+    return linhas
+
+
 def _proxima_entrevista(proxima):
     """`próxima entrevista 25/11 às 08:00, Banca 01` — o trecho da linha (179, FR-8214)."""
     from processo_seletivo.agendamento.domain.horarios import zona
@@ -1084,11 +1153,38 @@ def editais_presididos(vinculos):
     processos = [v.processo_id for v in vinculos if v.funcao == Funcao.PRESIDENTE]
     if not processos:
         return []
-    return list(
+    editais = (
         Edital.objects.filter(processo_id__in=processos, status__in=a.ESTADOS_COM_ANDAMENTO)
         .exclude(processo__status__in=PROCESSO_FINAL)
         .select_related("processo")
         .order_by("year", "number", "id")
+    )
+    return list(_com_rascunho_de_comunicado(editais))
+
+
+def _com_rascunho_de_comunicado(editais):
+    """Cada Edital presidido diz se tem comunicado em rascunho (196, FR-9824, linha 87).
+
+    **Na mesma consulta, e não à parte**: a presidência já paga o teto da `160` por Edital, e o do
+    sorteio está no limite (24). Uma leitura dos rascunhos para toda presidência custaria uma
+    consulta a mais em toda página, com rascunho ou sem; aqui, só quem tem rascunho paga a leitura
+    dele, em `linhas_de_comunicado`. Desligada a chave, nada se pergunta.
+    """
+    from django.db.models import Exists, OuterRef
+
+    from processo_seletivo.comunicados.application.comando import habilitado
+    from processo_seletivo.comunicados.models import RascunhoDeComunicado
+
+    if not habilitado():
+        return editais
+    return editais.annotate(
+        com_rascunho=Exists(
+            RascunhoDeComunicado.objects.filter(
+                edital=OuterRef("pk"),
+                situacao=RascunhoDeComunicado.Situacao.RASCUNHO,
+                publicado_como__isnull=True,
+            )
+        )
     )
 
 
@@ -1214,6 +1310,9 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     # **As atividades do Processo inteiro** (FR-9821, FR-9827): em lote, só para quem as pratica.
     if escopo:
         fazer += linhas_do_processo(ator, escopo)
+
+    # **Os comunicados em rascunho** (FR-9824, linha 87): leitura de apresentação, em lote.
+    fazer += linhas_de_comunicado(ator, escopo, presididos)
 
     # **Os atos do documento e os recursos**, pela leitura da `104` (R-006): constante no número de
     # Editais, como na Lista. A avaliação não vem daqui: sai da carga, logo abaixo.

@@ -591,6 +591,13 @@ requisito só a fixa.
   e-mail que existe.
 - **FR-9824**: **Publicar comunicado em rascunho** (linha 87) MUST ser ação de quem publica comunicado
   só onde a chave dos comunicados está ligada no ambiente.
+  - *Revista pelo usuário em 18/12/2026*, ao autorizar a linha: *"Mostre a atividade para quem tem
+    responsabilidade e permissão para continuar o comunicado, respeitando o escopo da unidade. A
+    autorização é para exibir a atividade; o comunicado continua sem determinar regras do processo."*
+    A ação passa a ser **continuar o comunicado em rascunho**, de quem pode gravá-lo — a capacidade de
+    elaborar comunicado na unidade, ou a presidência da comissão do Processo, pelo vínculo (FR-9411 da
+    `192`) —, e não de quem só publica. A chave continua valendo. A leitura exigiu acrescentar Minhas
+    atividades às leituras de apresentação da FR-9402 da `192` (ver o R-022 do research).
 - **FR-9825**: As **decisões condicionais** — pedir a faixa seguinte (linha 56), chamar a próxima da fila
   (linha 75) — MUST ficar num bloco **"Se for preciso"**, logo abaixo de "Requerem sua ação", com
   menos destaque (UX-1504), e MUST NOT entrar na contagem de "Requerem sua ação" nem no número do
@@ -743,7 +750,7 @@ spec fixa de onde vem cada termo e o que não pode crescer.
 | Julgador de recursos | os recursos pendentes por Edital, em lote | nenhum |
 | Administração de acessos, designar | as designações e as definições, em lote | nenhum |
 | Formalização designada | as designações vigentes da pessoa | a passagem ao setor (`153`), por Edital designado |
-| Quem publica comunicado | os rascunhos da unidade, em lote, onde a chave está ligada | nenhum |
+| Quem continua comunicado (FR-9824, revista em 18/12) | os rascunhos da unidade, em lote, onde a chave está ligada | nenhum |
 | Todas as bases juntas | a soma dos constantes | um termo por Edital, por mais bases que o tragam (FR-9845) |
 
 ### Requisitos de experiência

@@ -29,7 +29,7 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 6 | AÇÃO, Gestor | FR-9822 | — | Processo não ativado |
 | 7 | dentro do 1 | FR-9822 | — | Processo ativo sem Edital |
 | 8 | AÇÃO, Gestor | FR-9821 | C03 | — |
-| 9 | AÇÃO, quem conduz | FR-9821 | C03 (depois de constituir a comissão) | — |
+| 9 | AÇÃO, quem conduz (entrou em 18/12) | FR-9821 | C03 (depois de constituir a comissão) | — |
 | 10 | AÇÃO, Elaborador | FR-9822 | C13 (depois de criar a Retificação) | — |
 | 11 | AÇÃO, Elaborador, com o motivo | FR-9822 | C13 (devolvendo no exercício) | Retificação já devolvida na carga |
 | 12 | AÇÃO, Homologador | FR-9822 | C13 (depois do envio) | — |
@@ -108,7 +108,7 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 84 | AÇÃO, setor designado | FR-9820 | C16 | — |
 | 85 | fora (pela `Q-MA-4`) | FR-9827 | C14 | — |
 | 86 | AÇÃO, Gestor (pela `Q-MA-4`) | FR-9827 | C14 (depois de encerrar o Edital) | — |
-| 87 | AÇÃO, quem publica comunicado | FR-9824 | — | comunicado em rascunho |
+| 87 | AÇÃO, quem continua o rascunho: elabora comunicado ou preside (revista em 18/12) | FR-9824 | — | comunicado em rascunho |
 | 88 | fora (OP-2) | FR-9835 | — | — |
 | 89 | fora (alerta técnico) | FR-9835 | — | — |
 

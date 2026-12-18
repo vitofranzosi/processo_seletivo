@@ -618,3 +618,31 @@ A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de q
 - **A suíte inteira não rodou aqui.**
 - **O achado não foi reproduzido na tela:** vem da leitura do código.
 - **A Maturidade não foi recontada.** A 196 acrescenta `interface/prefiltros.py` e `interface/cobertura.py`, e o #637, `interface/em_aberto.py`, sem migration nem tabela.
+
+# Atualização de 18/12/2026 da Visão do Sistema: as linhas 9 e 87 de Minhas atividades (196)
+
+A 196 deixara três linhas da matriz de cobertura pendentes à decisão do usuário. Em 18/12 ele autorizou duas: alocar membros à Etapa (linha 9) e o comunicado em rascunho (linha 87). A terceira, a publicação das inscrições (linhas 20 a 22), continua pendente. Esta atualização foi escrita na branch `claude/196-linhas-9-e-87`, sobre a `main` em `13b96316`, junto com o código.
+
+## O que mudou na documentação
+
+- **No Centro de Controle**, a tabela dos verbos ganhou a linha *Etapa (196)*: *“Alocar membros à Etapa”*, quando há inscrição sem avaliador e ninguém da comissão está alocado à Etapa. A linha substitui *“Distribuir”* e leva às alocações do Processo.
+- **Em Minhas atividades**, a tabela das bases:
+  - na **Presidência**, entram a alocação e o comunicado em rascunho dos Processos que a pessoa preside;
+  - em **Elaborador · Homologador**, entra *“Continuar o comunicado em rascunho”* para quem elabora comunicado, com o título e quem o alterou por último, onde a chave dos comunicados está ligada.
+- **A nota de pendências** passou a listar só as linhas que continuam à espera. Uma lista nova registra o que saiu delas em 18/12 e por quê:
+  - o custo da alocação, que não ganhou consulta nova;
+  - a revisão da FR-9402 da 192, que passou a admitir Minhas atividades entre as leituras de apresentação.
+- **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
+
+## Como foi conferido
+
+- **Rótulos:** vêm do código da mesma branch (`interface/andamento.py`, `interface/atividades.py`).
+- **Testes da página:**
+  - `tests/interface/test_minhas_atividades.py` (a alocação);
+  - `tests/interface/test_minhas_atividades_comunicado.py` (o comunicado, com a chave ligada e desligada, o escopo e cada base).
+- **Custo:** medido em `tests/performance/test_minhas_atividades_em_escala.py`. A pontuação continua em 33 consultas por Edital presidido, o teto; uma leitura à parte das alocações dava 34.
+
+## Limites registrados
+
+- **As telas não foram percorridas no navegador**, nem o C03, em que a rastreabilidade da 196 situa a linha 9 (depois de constituir a comissão).
+- **Nenhum cenário de treinamento traz comunicado em rascunho** na carga: a linha 87 continua na coluna *Falta (CEN-1)* da rastreabilidade.

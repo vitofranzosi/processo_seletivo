@@ -33,6 +33,11 @@ PERMITIDOS = (
     "processo_seletivo/portal/views.py",
     # A união dos agregados do Edital, que leva os eventos ao Histórico.
     "processo_seletivo/auditoria/selectors.py",
+    # Minhas atividades (196, FR-9824, linha 87; autorizado pelo usuário em 18/12/2026): mostra o
+    # rascunho a quem pode continuá-lo e leva à tela dele. É apresentação, como o Centro: a linha
+    # não entra em regra nenhuma do certame, e a derivação do andamento continua sem ler o
+    # comunicado.
+    "processo_seletivo/interface/atividades.py",
 )
 
 

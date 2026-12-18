@@ -213,9 +213,9 @@ CONCEITOS[a.AGENDA] = {
     "ao_confirmar": "Montar não publica nada, e até a publicação os horários se ajustam à mão. "
     "Publicada, a agenda só muda por remarcação, uma pessoa de cada vez.",
 }
-#: Os atos da Etapa leem o mesmo conceito: distribuir, avaliar, consolidar e reavaliar são partes
-#: de "avaliar a Etapa", e a frase vale para todos.
-for _natureza in (a.DISTRIBUIR, a.AVALIAR, a.CONSOLIDAR, a.REAVALIAR):
+#: Os atos da Etapa leem o mesmo conceito: alocar, distribuir, avaliar, consolidar e reavaliar são
+#: partes de "avaliar a Etapa", e a frase vale para todos.
+for _natureza in (a.ALOCAR, a.DISTRIBUIR, a.AVALIAR, a.CONSOLIDAR, a.REAVALIAR):
     CONCEITOS[_natureza] = CONCEITOS[a.ETAPA]
 
 #: Os atos cujo nome no GPS é jargão: a providência mostra primeiro o nome simples, e o do GPS
