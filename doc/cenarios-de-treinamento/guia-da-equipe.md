@@ -103,7 +103,6 @@ Editais da unidade.
 | Requerem sua ação | Publicador | C22 | *Publicar o resultado preliminar de Verificação da autodeclaração*, com a data prevista no Cronograma |
 | Requerem sua ação | Julgador de recursos | C08 | *Decidir recursos (1)* |
 | Impedidas, com quem resolve | presidência | C21 | *Congelar a relação* — resolve **quem elabora Retificações** |
-| Impedidas, sem quem resolve | presidência | C08 | *Instruir 1 recurso admitido* — **o GPS não identifica quem resolve** |
 | Aguardando prazo, do próprio ato | Publicador | C23 | *Publicar o resultado definitivo de Verificação da autodeclaração* — **disponível em ‹data›**, fim do prazo de recurso |
 | Aguardando prazo, do ato de outro papel | presidência | C08, C23 | o resultado definitivo que espera o recurso — **até ‹data›**, sem papel na linha |
 
@@ -314,11 +313,11 @@ da 03 ainda sem decisão.
 
 - **Quem acessa:** `treino.presidencia`, sem marcar nenhum papel da unidade; depois, o **Julgador de
   recursos**.
-- **O que deve aparecer:**
-  - para a presidência, em **Impedidas**: *Instruir 1 recurso admitido*, Edital SIM08/2026, **sem
-    botão**, com a razão *"Hoje a instrução fica na tela de julgamento do recurso, que só abre para
-    quem julga recursos"* e, no lugar de quem resolve, **o GPS não identifica quem resolve**. Em
-    **Aguardando prazo**, o resultado definitivo e o corte, que esperam o recurso;
+- **O que deve aparecer** (depois do #649):
+  - para a presidência, **nenhuma** linha *Instruir*: o recurso da 03 contesta a publicação, e não há
+    parecer atacado a anexar. Em **Aguardando prazo**, o resultado definitivo e o corte, que esperam
+    o recurso. Na página do Edital, a ação *Recursos a instruir* abre a tela de instrução, que diz que
+    não há parecer a instruir e que anexar documento exige a permissão de consultar inscrições;
   - para o Julgador, em **Requerem sua ação**: *Decidir recursos (1)*, **como Julgador de recursos**,
     com o botão que abre o recurso.
 - **O que a pessoa precisa compreender:**
@@ -326,12 +325,12 @@ da 03 ainda sem decisão.
     da **condução**; decidir é do **Julgador**, que não integra a comissão. Quem avaliou ou emitiu a
     ordem atacada não pode apreciar o recurso contra ela. São funções separadas, e o cenário as traz
     separadas: a presidência não julga, e o Julgador não preside;
-  - a linha está em **Impedidas** porque a tela da instrução, hoje, é a de quem julga. **Não é para
-    pedir o papel de Julgador para a presidência**: isso desfaria a separação que o recurso exige. A
-    limitação é do GPS, e já está registrada para ser corrigida: a instrução deve ficar com quem
-    conduz, sem lhe dar a admissibilidade nem a decisão;
-  - "o GPS não identifica quem resolve" é uma resposta honesta: hoje ninguém, na unidade, desfaz esse
-    impedimento pela tela. Anote se a frase ficou clara.
+  - **não ter anexo não é pendência**: Minhas atividades só cobra o que o GPS sabe que falta, o
+    parecer atacado ainda não anexado. Num recurso contra a publicação não há parecer, e o GPS não
+    sabe se a fundamentação pede algum documento. Quem quiser anexar um por iniciativa usa *Recursos
+    a instruir*; para isso é preciso a permissão de consultar inscrições, que é do Gestor;
+  - **não é para pedir o papel de Julgador para a presidência**: isso desfaria a separação que o
+    recurso exige. Anote se a pessoa entendeu por que não há nada a fazer pela linha.
 
 ## C09 — Resultado definitivo
 

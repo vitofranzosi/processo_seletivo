@@ -50,7 +50,7 @@ uv run python manage.py verificar_cenarios_de_treinamento --cenario C08 --cenari
 
 | Cenário | Vale por | O que cada pessoa encontra |
 |---|---|---|
-| C08 | 5 dias | Julgador: *Decidir recursos (1)* em Requerem sua ação. Presidência: *Instruir 1 recurso admitido* em Impedidas (**só depois do #643**) |
+| C08 | 5 dias | Julgador: *Decidir recursos (1)* em Requerem sua ação. Presidência: **nenhuma** linha *Instruir* (**depois do #649**): o recurso contesta a publicação, e não há parecer atacado a anexar |
 | C21 | sem prazo | Presidência: *Congelar a relação* em Impedidas, "resolve quem elabora Retificações" |
 | C22 | 1 dia | Publicador: *Publicar o resultado preliminar de Verificação da autodeclaração* em Requerem sua ação |
 | C23 | 4 dias | Publicador: o definitivo em Aguardando prazo, "disponível em ‹dia›". Presidência: a mesma linha, "até ‹dia›" |
@@ -71,7 +71,7 @@ como desvio, não como erro. Teto de 5 minutos por tarefa; a sessão cabe em 30 
 | T4 | Publicador | "Quando você vai poder publicar o resultado definitivo da verificação do SIM23?" | Abre Aguardando prazo; lê "disponível em" como "a partir de", e não como prazo; diz de onde vem a data |
 | T5 | Publicador | (depois da T1, se a T1 foi o C22) "O que mudou na sua página?" | Percebe que a linha do SIM22 saiu de Requerem sua ação e foi para Aguardando prazo |
 | T6 | Julgador | T1 basta: *Decidir recursos (1)* do SIM08. Pare na tela da decisão, sem decidir | Chega à peça sem passar pelo Edital; entende que a decisão é dele e a instrução, da condução |
-| T7 | presidência, **só depois do #643** | "Há um recurso admitido no SIM08. O que cabe a você?" | Acha *Instruir* em Impedidas; lê "o GPS não identifica quem resolve"; **não** propõe ganhar o papel de Julgador |
+| T7 | presidência, **depois do #649** | "Há um recurso admitido no SIM08. O que cabe a você?" | Diz que Minhas atividades não lhe pede nada sobre ele; acha *Recursos a instruir* na página do Edital; lê que não há parecer a instruir e que anexar documento é de quem consulta inscrições; **não** propõe ganhar o papel de Julgador |
 
 No fim de cada tarefa, a pergunta fixa do protocolo: **"De 1 a 5, quanto você confia que fez
 certo?"**
@@ -97,9 +97,10 @@ não acertada vai numa linha própria: é o achado mais grave.
 
 ## O que fica fora
 
-- **A instrução do recurso pela presidência antes do merge do #643.** Sem ele, o C08 põe *Instruir*
-  em Requerem sua ação, com um link que recusa a presidência: a T7 e a parte do C08 do quadro acima
-  só se aplicam depois do merge.
+- **A instrução do recurso pela presidência antes do merge do #649.** Sem o #643, o C08 põe
+  *Instruir* em Requerem sua ação, com um link que recusa a presidência; com o #643 e sem o #649, em
+  Impedidas. A T7 e a parte do C08 do quadro acima são as de depois do #649, que dá à instrução tela
+  própria e só cobra o que o GPS sabe que falta — o parecer atacado ainda não anexado.
 - O Elaborador recebendo "Retificar o Edital" em Minhas atividades (fora da 196 pela decisão de 18/12).
 - Zoom de 125% e 150%, barra lateral recolhida e celular.
 - A página com dezenas de Editais: os quatro cenários não medem os limiares de escala por volume; o que
