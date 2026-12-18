@@ -661,6 +661,10 @@ _PUBLICACAO_DAS_INSCRICOES = {
 #: eliminatória que alcance todas; uma antes da classificação; ou só depois dela, governada pelo
 #: corte (a forma do 77/2026).
 SEM_ANALISE, ANALISE_ANTES, ANALISE_DEPOIS = "sem", "antes", "depois"
+#: A frase da tela da `148` quando há caso de CPF coincidente pendente (`aferir`).
+RAZAO_DO_CPF_NA_PUBLICACAO = (
+    "a publicação aguarda a conclusão institucional de coincidências de CPF"
+)
 
 
 def etapas_governadas(conteudo):
@@ -700,7 +704,12 @@ def situacoes_da_publicacao_das_inscricoes(f):
     `f` traz `encerradas` (o período terminou), `enviadas`, `vigente` (a natureza do ato vigente, ou
     `None`), `analise` (`SEM_ANALISE`, `ANALISE_ANTES` ou `ANALISE_DEPOIS`), `analise_concluida`,
     `prazo_ate` (o fim do prazo de recurso do preliminar, ainda correndo), `disputa` (a frase da
-    tela que impede a homologação: recurso ou reavaliação por concluir) e a `url` da tela.
+    tela que impede a homologação: recurso ou reavaliação por concluir), `cpf_pendente` e a `url`
+    da tela.
+
+    **Com caso de CPF coincidente pendente, toda publicação espera** (182): a tela recusa todas as
+    naturezas enquanto a conclusão institucional falta, e cobrá-las como pendentes levaria a uma
+    recusa (FR-9840). Esperam, com a frase da tela.
 
     **Devida, e não exigida**: nada trava o certame por falta dela (FR-5401 da `148`). **A natureza
     posterior dispensa as anteriores** (FR-5405): com o preliminar vigente, a relação de recebidas
@@ -747,6 +756,11 @@ def situacoes_da_publicacao_das_inscricoes(f):
             celulas.append(celula(AGUARDA, "HOMOLOGACAO", razao=f["disputa"]))
         else:
             celulas.append(celula(PENDENTE, "HOMOLOGACAO"))
+    if f.get("cpf_pendente"):
+        celulas = [
+            replace(c, situacao=AGUARDA, razao=RAZAO_DO_CPF_NA_PUBLICACAO, ate=None, origem="")
+            for c in celulas
+        ]
     return celulas
 
 
@@ -2457,24 +2471,30 @@ class _Leitor:
         pontuação 34, medidos em 18/12). A subconsulta não depende da linha: o PostgreSQL a avalia
         uma vez. Sem inscrição enviada não há linha, e não há o que cobrar.
         """
-        from django.db.models import OuterRef, Subquery
+        from django.db.models import Exists, OuterRef, Subquery
 
+        from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
         from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
         from processo_seletivo.inscricoes.models import Inscricao
 
         vigente = PublicacaoDasInscricoes.objects.filter(
             edital=OuterRef("edital"), sucessoras__isnull=True
         ).values("natureza")[:1]
+        # Se o Edital tem algum caso de CPF coincidente: sem caso, nenhum pende, e a publicação não
+        # precisa aferir a participação (a mesma razão de custo).
+        caso = CasoDeCpfCoincidente.objects.filter(edital_id=OuterRef("edital"))
         perfil_de, quantas = {}, {}
         self.publicacao_das_inscricoes = None
-        for inscricao, perfil, publicada in (
+        self.ha_caso_de_cpf = False
+        for inscricao, perfil, publicada, ha_caso in (
             Inscricao.objects.filter(edital=self.edital, status=Inscricao.Status.SUBMETIDA)
-            .annotate(_publicada=Subquery(vigente))
-            .values_list("id", "profile_id", "_publicada")
+            .annotate(_publicada=Subquery(vigente), _caso=Exists(caso))
+            .values_list("id", "profile_id", "_publicada", "_caso")
         ):
             perfil_de[str(inscricao)] = str(perfil)
             quantas[str(perfil)] = quantas.get(str(perfil), 0) + 1
             self.publicacao_das_inscricoes = publicada
+            self.ha_caso_de_cpf = ha_caso
         return perfil_de, quantas
 
     # --- as Etapas (no Edital inteiro, como a distribuição as lê) -------------------------
@@ -3521,11 +3541,27 @@ class _Leitor:
                     else []
                 )
                 fatos["disputa"] = disputa[0][1] if disputa else ""
+        fatos["cpf_pendente"] = self.ha_caso_de_cpf and self._caso_de_cpf_pendente()
         onde = "A publicação das inscrições"
         for celula in situacoes_da_publicacao_das_inscricoes(fatos):
             self._acrescentar(
                 celula, onde=onde, chave=(PUBLICAR_INSCRICOES, celula.ato, celula.situacao)
             )
+
+    def _caso_de_cpf_pendente(self):
+        """Há caso de CPF coincidente pendente? A porta que a tela da `148` pergunta (`aferir`).
+
+        Só no Edital que tem caso: a recusa já lida pelo panorama responde sem consulta; sem ela, a
+        participação se afere como a tela afere.
+        """
+        from processo_seletivo.coincidencias.application import participacao
+
+        recusa = self._recusa_da_participacao
+        if recusa is not None and recusa[0] == participacao.CASO_PENDENTE:
+            return True
+        return bool(
+            participacao.aferir(edital_id=self.edital.id, instante=self.agora).casos_pendentes
+        )
 
     def _analise_concluida(self, ids, enviadas):
         """Toda inscrição enviada tem resultado vigente numa Etapa de análise? (FR-5411 da `148`).

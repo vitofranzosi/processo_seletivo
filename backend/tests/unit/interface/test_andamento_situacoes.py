@@ -839,3 +839,20 @@ def test_a_analise_antes_da_classificacao_e_a_que_nenhum_corte_governa():
         **_governada_por("e2"),
     }
     assert a.analise_das_inscricoes(as_duas) == (a.ANALISE_ANTES, ("e1",))
+
+
+def test_com_caso_de_cpf_pendente_toda_publicacao_das_inscricoes_aguarda():
+    celulas = a.situacoes_da_publicacao_das_inscricoes(
+        {
+            "encerradas": True,
+            "enviadas": 3,
+            "vigente": None,
+            "analise": a.SEM_ANALISE,
+            "cpf_pendente": True,
+            "url": "/pub",
+        }
+    )
+    assert [(c.situacao, c.ato, c.razao) for c in celulas] == [
+        (a.AGUARDA, RECEBIDAS, a.RAZAO_DO_CPF_NA_PUBLICACAO),
+        (a.AGUARDA, HOMOLOGACAO, a.RAZAO_DO_CPF_NA_PUBLICACAO),
+    ]

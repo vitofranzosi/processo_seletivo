@@ -98,3 +98,52 @@ def test_quem_nao_publica_nao_ve_a_publicacao_das_inscricoes(
     atividades = _abrir(client)
     assert _das_inscricoes(atividades.para_fazer) == []
     assert _das_inscricoes(atividades.aguardando_prazo) == []
+
+
+def test_com_caso_de_cpf_pendente_toda_publicacao_aguarda(
+    client, seletor_ligado, gestor, api_client, manager_headers
+):
+    """A tela da `148` recusa toda natureza com caso pendente: a cobrança espera, e não manda à
+    recusa (code review do #648; FR-9840)."""
+    from django.utils import timezone
+
+    from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
+    from processo_seletivo.interface import andamento as a
+
+    cenario = montar(gestor, api_client, manager_headers, seed=1963, codigo="1963", decisoria=False)
+    # `inscrever` dá o mesmo CPF às inscrições: um caso as alcança, e sem decisão ele pende.
+    [inscricao, _] = inscrever_no(cenario, 2, primeiro=1963)
+    agora = timezone.now()
+    CasoDeCpfCoincidente.objects.create(
+        edital=cenario["edital"],
+        cpf_normalizado=inscricao.cpf_normalizado,
+        detectado_em=agora,
+        alterado_em=agora,
+    )
+    identificar(client, PUBLICADORA, ["publicador"])
+    atividades = _abrir(client)
+    assert _das_inscricoes(atividades.para_fazer) == []
+    # As duas esperam pela mesma razão, e o agrupamento do Centro as junta numa linha.
+    [espera] = _das_inscricoes(atividades.aguardando_prazo)
+    assert espera.providencia.ato == f"{RECEBIDAS}; {HOMOLOGACAO}"
+    assert espera.providencia.razao == a.RAZAO_DO_CPF_NA_PUBLICACAO
+
+
+def test_o_pre_filtro_larga_o_edital_que_ja_cumpriu_a_relacao_e_analisa_depois(
+    gestor, api_client, manager_headers, monkeypatch
+):
+    """Com a análise só depois da classificação e a relação publicada, nada mais é devido: o
+    Edital sai do pré-filtro do Publicador, e a derivação não roda nele (code review do #648)."""
+    from processo_seletivo.interface import andamento as a
+    from processo_seletivo.interface import prefiltros
+
+    cenario = montar(gestor, api_client, manager_headers, seed=1964, codigo="1964")
+    inscrever_no(cenario, 1, primeiro=1964)
+    escopo = cenario["edital"].processo.institution_scope
+    assert cenario["edital"].id in {e.id for e in prefiltros.resultados_a_publicar(escopo)}
+
+    publicar(cenario, "RECEBIDAS", chave="1964-r")
+    # A análise deste Edital vem antes da classificação: ainda cabe o preliminar.
+    assert cenario["edital"].id in {e.id for e in prefiltros.resultados_a_publicar(escopo)}
+    monkeypatch.setattr(a, "analise_das_inscricoes", lambda conteudo: (a.ANALISE_DEPOIS, ()))
+    assert cenario["edital"].id not in {e.id for e in prefiltros.resultados_a_publicar(escopo)}
