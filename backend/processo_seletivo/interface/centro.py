@@ -62,6 +62,8 @@ _DA_NATUREZA = {
     **dict.fromkeys(_DA_ETAPA, c.AVALIACAO),
     a.CONFERIR: c.CONVOCACAO,
     a.RECURSO: c.RESULTADO,
+    # A instrução do recurso admitido é da fase do recurso (196, FR-9819).
+    a.INSTRUIR: c.RESULTADO,
     # A passagem ao setor vem depois do desfecho, e é a pergunta da Conclusão (153, D-002).
     a.FORMALIZACAO: c.CONCLUSAO,
     # A validade governa quem ainda pode ser convocado (187): mora na fase da convocação.

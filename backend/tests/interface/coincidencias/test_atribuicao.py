@@ -150,3 +150,92 @@ def test_gestor_encontra_a_fila_pela_pagina_normal_do_edital(
         in corpo
     )
     assert caso.cpf_normalizado not in corpo
+
+
+def test_quem_confere_todos_os_perfis_tambem_analisa_o_caso(caso_de_cpf_da_maria):
+    """196, FR-9823, linha 17: `pode_analisar` aceitava o conferente de todos os Perfis, e a lista
+    pessoal não o cobrava."""
+    from processo_seletivo.comissoes.models import AlocacaoAConferencia
+
+    caso = caso_de_cpf_da_maria.caso
+    agora = timezone.now()
+    membro = MembroComissao.objects.create(
+        processo=caso.edital.processo,
+        identity_subject="clara.conferente",
+        display_label="Clara Conferente",
+        funcao=Funcao.MEMBRO,
+        ativo=True,
+        criado_em=agora,
+        criado_por="teste",
+    )
+    AlocacaoAConferencia.objects.create(
+        membro=membro, edital=caso.edital, perfil_id=None, criado_em=agora, criado_por="teste"
+    )
+    clara = ator_institucional("clara.conferente")
+    [resumo] = selectors.resumos_para_atividades(
+        ator=clara,
+        editais_presididos=[],
+        agora=agora,
+        editais_da_conferencia={caso.edital.id: None},
+    )
+    assert resumo.por_conferencia and not resumo.por_gestao
+    [linha] = atividades.linhas_de_coincidencia([resumo])
+    assert linha.bases == (atividades.CONFERENCIA,)
+
+
+def test_o_gestor_conferente_de_um_perfil_nao_recebe_os_casos_da_presidencia(
+    caso_de_cpf_da_maria,
+):
+    """196, FR-9823 (code review de 18/12): onde há presidência, o Gestor alocado à conferência
+    recebe só os casos que a alocação cobre. Pela porta da gestão, `pode_analisar` aceitava o Edital
+    inteiro, e a lista pessoal repetia o trabalho da presidência."""
+    import uuid
+
+    from processo_seletivo.comissoes.models import AlocacaoAConferencia
+
+    caso = caso_de_cpf_da_maria.caso
+    agora = timezone.now()
+    for subject, funcao in (("paulo.presidente", Funcao.PRESIDENTE), ("gustavo.gestor", None)):
+        membro = MembroComissao.objects.create(
+            processo=caso.edital.processo,
+            identity_subject=subject,
+            display_label=subject,
+            funcao=funcao or Funcao.MEMBRO,
+            ativo=True,
+            criado_em=agora,
+            criado_por="teste",
+        )
+    outro_perfil = str(uuid.uuid4())
+    AlocacaoAConferencia.objects.create(
+        membro=membro,
+        edital=caso.edital,
+        perfil_id=outro_perfil,
+        criado_em=agora,
+        criado_por="teste",
+    )
+    gestor = ator_institucional("gustavo.gestor", "comissao:gerir")
+
+    assert (
+        selectors.resumos_para_atividades(
+            ator=gestor,
+            editais_presididos=[],
+            agora=agora,
+            editais_da_conferencia={caso.edital.id: {outro_perfil}},
+        )
+        == []
+    )
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    perfis_do_caso = {
+        str(perfil)
+        for perfil in Inscricao.objects.filter(
+            edital=caso.edital, cpf_normalizado=caso.cpf_normalizado
+        ).values_list("profile_id", flat=True)
+    }
+    [resumo] = selectors.resumos_para_atividades(
+        ator=gestor,
+        editais_presididos=[],
+        agora=agora,
+        editais_da_conferencia={caso.edital.id: perfis_do_caso},
+    )
+    assert resumo.por_conferencia and not resumo.por_gestao

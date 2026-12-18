@@ -171,14 +171,17 @@ def test_c08(client, cenario):
 
 
 def c08_destaca_classificar_a_lista(client, edital):
-    """SC-1471: a única ação da presidência. A menção à lista sem inscritos é da `135`."""
+    """SC-1471. Desde a `196` (FR-9819), o recurso admitido do C08 dá à presidência uma segunda
+    ação: instruí-lo, que nenhuma lista cobrava. A menção à lista sem inscritos é da `135`."""
     resposta = abrir(client, edital, "presidência")
     centro = resposta.context["centro"]
 
-    assert len(centro.suas) == 1
-    assert centro.destaque.item.titulo == "Classificar a lista"
-    assert centro.destaque.porque == c.PORQUE_UNICA
-    assert "É a única ação sua disponível agora." in html(resposta)
+    assert {item.titulo for item in centro.suas} == {
+        "Classificar a lista",
+        "Instruir 1 recurso admitido",
+    }
+    # Duas ações em fases diferentes: o Centro não elege uma em destaque, e as duas ficam à vista.
+    assert "Instruir 1 recurso admitido" in html(resposta)
     # O corte espera o prazo de recurso: a marca de espera diz até quando.
     assert centro.aguardando
 

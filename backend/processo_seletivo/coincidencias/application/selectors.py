@@ -53,6 +53,8 @@ class ResumoDeAtividade:
     quantidade: int
     prazo: object | None
     por_gestao: bool
+    #: O caso é da pessoa pela alocação à conferência de todos os Perfis (196, FR-9823).
+    por_conferencia: bool = False
 
 
 def _not_found():
@@ -202,7 +204,7 @@ def _carregar(casos, *, com_documentos=False):
     return casos
 
 
-def resumos_para_atividades(*, ator, editais_presididos, agora=None):
+def resumos_para_atividades(*, ator, editais_presididos, agora=None, editais_da_conferencia=()):
     """Casos não definitivos que são trabalho do ator, sem transformar ausência de comissão em gate.
 
     A presidência recebe os casos dos Processos que preside. O Gestor recebe somente o fallback dos
@@ -217,7 +219,16 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
     if ator is None:
         return []
     presididos = {edital.id: edital for edital in editais_presididos}
-    consulta = Q(edital_id__in=presididos)
+    # **E quem confere** (196, FR-9823): a lista pessoal não o cobrava. `editais_da_conferencia` é
+    # `{edital_id: perfis}` (`None` é todos), e o caso entra só se a alocação cobre os Perfis dele,
+    # logo abaixo — **e não pela porta da gestão**: ao Gestor alocado a um Perfil, `pode_analisar`
+    # aceitaria o Edital inteiro, e ele receberia os casos da presidência (code review de 18/12).
+    conferidos = {
+        edital_id: perfis
+        for edital_id, perfis in dict(editais_da_conferencia).items()
+        if edital_id not in presididos
+    }
+    consulta = Q(edital_id__in=presididos) | Q(edital_id__in=conferidos)
     gestor = ator.can(PERMISSAO_SISTEMICA)
     if gestor:
         presidente = MembroComissao.objects.filter(
@@ -242,14 +253,25 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
         if estado in ENCERRADOS:
             continue
         perfis = {item.profile_id for item in caso.inscricoes_do_universo}
-        if pode_analisar(ator, caso.edital, perfis) is None:
+        # O Gestor responde pelo Edital sem presidência (o fallback); onde há presidência, o que
+        # vale para ele é só a alocação, como para qualquer conferente.
+        pela_gestao = gestor and not getattr(caso, "_tem_presidente", True)
+        if caso.edital_id in conferidos and not pela_gestao:
+            alocados = conferidos[caso.edital_id]
+            necessarios = {str(perfil) for perfil in perfis}
+            if alocados is not None and not (necessarios and necessarios <= alocados):
+                continue
+            via = "conferencia"
+        elif pode_analisar(ator, caso.edital, perfis) is None:
             continue
+        else:
+            via = "presidencia" if caso.edital_id in presididos else "gestao"
         prazo = prazo_do_caso(caso, estado=estado)
         # Sem "Em espera" desde a `193` (FR-9533): o decidido é encerrado, e o pedido de revisão
         # registrado o devolve a "Para fazer agora" como EM_REVISAO.
         item = abertos.setdefault(
             caso.edital_id,
-            {"edital": caso.edital, "quantidade": 0, "prazos": []},
+            {"edital": caso.edital, "quantidade": 0, "prazos": [], "via": via},
         )
         item["quantidade"] += 1
         if prazo is not None:
@@ -259,7 +281,8 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
             edital=item["edital"],
             quantidade=item["quantidade"],
             prazo=min(item["prazos"], default=None),
-            por_gestao=item["edital"].id not in presididos,
+            por_gestao=item["via"] == "gestao",
+            por_conferencia=item["via"] == "conferencia",
         )
         for item in abertos.values()
     ]

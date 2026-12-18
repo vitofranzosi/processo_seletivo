@@ -52,8 +52,13 @@ def test_sem_agenda_nao_ha_providencia():
     assert a.situacao_da_agenda(fatos({"i1"}, None)) is None
 
 
-def test_publicada_nao_ha_providencia():
-    assert a.situacao_da_agenda(fatos({"i1"}, EstadoDaAgenda(publicada=True))) is None
+def test_publicada_so_pede_incluir_quem_passou_a_participar():
+    """196, FR-9821, linha 37: publicada, a agenda só pede a inclusão de quem ficou sem horário."""
+    completa = EstadoDaAgenda(publicada=True, agendados=frozenset({"i1"}))
+    assert a.situacao_da_agenda(fatos({"i1"}, completa)) is None
+    celula = a.situacao_da_agenda(fatos({"i1", "i2"}, completa))
+    assert celula.ato == "Incluir 1 pessoa na agenda publicada"
+    assert celula.responsavel == a.CONDUZ
 
 
 def test_sem_participante_nao_ha_providencia():
