@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W1 revisto — Minhas atividades como central de trabalho (spec 196)</title>
+<style>
+  /* Tokens copiados de backend/processo_seletivo/shared/static/shared/tokens.css (a base e a direção
+     do piloto do design system). Nada aqui é token novo. */
+  :root{
+    --verde:#15803d; --verde-texto:#146c37; --verde-escuro:#0b5a2a; --verde-claro:#e7f5ec;
+    --texto:#1c1c1c; --texto-fraco:#555; --borda:#d4d4d4; --fundo:#f8f8f8; --branco:#fff;
+    --amarelo:#8a5300; --amarelo-fundo:#fdf5e5; --vermelho:#a91b1b; --vermelho-fundo:#fbe9e9;
+    --tinta:#0f1a14; --tinta-2:#36433b; --tinta-3:#5f6b64; --linha:#e3e7e4; --linha-forte:#cfd6d1;
+    --fundo-p:#f6f7f6; --verde-50:#eef7f1; --azul:#1d4f91; --azul-fundo:#e8f0fb;
+    --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px;
+    --raio-p:6px; --raio:10px; --raio-pilula:999px; --controle-p:32px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 "Open Sans","Segoe UI",system-ui,sans-serif;color:var(--tinta);background:#eceeed}
+  .doc{max-width:1400px;margin:0 auto;padding:32px 16px 96px}
+  .doc>h1{font-size:26px;margin:0 0 4px}
+  .doc>h2{font-size:20px;margin:64px 0 4px;padding-top:8px;border-top:1px solid var(--linha-forte)}
+  .sub{color:var(--tinta-2);max-width:78ch;margin:4px 0 14px}
+  .indice{columns:2;font-size:14px;padding-left:18px}
+  .indice a,.doc a{color:var(--verde-texto)}
+  .nota{border-left:3px solid var(--azul);background:var(--azul-fundo);padding:10px 14px;border-radius:0 var(--raio-p) var(--raio-p) 0;max-width:86ch;font-size:14px;color:var(--tinta-2);margin:14px 0}
+  .nota b{color:var(--tinta)}
+  .decide{border-left-color:var(--amarelo);background:var(--amarelo-fundo)}
+  table.ref{border-collapse:collapse;font-size:13.5px;margin:10px 0;background:#fff;width:100%}
+  table.ref th,table.ref td{border:1px solid var(--linha);padding:6px 9px;text-align:left;vertical-align:top}
+  table.ref th{background:var(--fundo-p);font-weight:600}
+
+  /* ——— moldura da gestão ——— */
+  .tela{background:var(--fundo);border:1px solid var(--linha-forte);border-radius:var(--raio);overflow:hidden;display:grid;grid-template-columns:16rem 1fr;margin-top:16px}
+  .barra{background:#fff;border-right:1px solid var(--linha);padding:14px 10px;font-size:13.5px}
+  .barra .marca{display:flex;gap:8px;align-items:center;font-weight:700;font-size:12.5px;margin:0 6px 16px;line-height:1.2}
+  .barra .marca i{font-style:normal;background:var(--verde-escuro);color:#fff;border-radius:6px;padding:4px 5px;font-size:10px}
+  .barra .grupo{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-3);margin:14px 6px 4px}
+  .barra .item{padding:6px 8px;border-radius:6px}
+  .barra .item.atual{background:var(--verde-claro);font-weight:600;color:var(--verde-escuro)}
+  .corpo{padding:18px 24px 28px;min-width:0}
+  .trilha{font-size:12px;color:var(--tinta-3);margin-bottom:10px}
+  .corpo h3{font-size:1.6rem;font-weight:600;margin:0}
+  .lide{color:var(--tinta-2);margin:2px 0 16px;font-size:14px}
+
+  /* ——— o resumo que é filtro de situação ——— */
+  .situacoes{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;border:1px solid var(--linha-forte);border-radius:var(--raio-p);background:#fff;width:max-content;max-width:100%;overflow:hidden}
+  .situacoes a{display:flex;gap:8px;align-items:baseline;padding:7px 14px;white-space:nowrap;text-decoration:none;color:var(--tinta-2);font-size:13.5px;border-right:1px solid var(--linha)}
+  .situacoes a:last-child{border-right:0}
+  .situacoes a b{font-size:17px;color:var(--tinta);font-variant-numeric:tabular-nums}
+  .situacoes a.ativa{background:var(--verde-claro);color:var(--verde-escuro);box-shadow:inset 0 -2px 0 var(--verde)}
+  .situacoes a.ativa b{color:var(--verde-escuro)}
+  .situacoes a .verm{color:var(--vermelho);font-weight:600;font-size:12.5px}
+  .situacoes a.acomp{color:var(--tinta-3)}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px;font-size:13.5px}
+  .sel{height:var(--controle-p);border:1px solid var(--linha-forte);border-radius:var(--raio-p);background:#fff;padding:5px 30px 5px 10px;color:var(--tinta);position:relative;white-space:nowrap}
+  .sel::after{content:"▾";position:absolute;right:10px;color:var(--tinta-3)}
+  .btn{display:inline-flex;align-items:center;height:var(--controle-p);border:1px solid var(--verde);color:var(--verde-texto);border-radius:var(--raio-p);padding:0 12px;font-size:13.5px;font-weight:600;background:#fff;white-space:nowrap;text-decoration:none}
+  .btn.cheio{background:var(--verde);color:#fff}
+  .btn.leve{border-color:transparent;color:var(--verde-texto);padding:0 4px;text-decoration:underline;font-weight:600}
+  .limpar{color:var(--tinta-3);text-decoration:underline;font-size:13px}
+
+  /* ——— grupo e linha ——— */
+  .grupo-at{margin-top:22px}
+  .grupo-at>header{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--tinta);padding-bottom:4px}
+  .grupo-at>header h4{margin:0;font-size:1.05rem;font-weight:600}
+  .grupo-at>header .cont{color:var(--tinta-3);font-size:13.5px}
+  .grupo-at>header .dica{margin-left:auto;color:var(--tinta-3);font-size:12.5px}
+  .grupo-at.acomp>header{border-bottom-color:var(--linha-forte)}
+  .grupo-at.acomp>header h4{color:var(--tinta-2)}
+  .lista{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--linha);border-top:0;border-radius:0 0 var(--raio-p) var(--raio-p)}
+  .at{display:grid;grid-template-columns:96px minmax(0,1fr) 136px 168px 112px;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--linha)}
+  .at:first-child{border-top:0}
+  .at .sit{font-size:12.5px;font-weight:600;color:var(--tinta-2);white-space:nowrap}
+  .at .sit.agora{color:var(--verde-escuro)}
+  .at .sit.refazer{color:var(--verde-escuro)}
+  .at .sit.vencida{color:var(--vermelho)}
+  .at .sit.imp{color:var(--amarelo)}
+  .at .sit.espera{color:var(--tinta-3)}
+  .at .o-que{min-width:0}
+  .at .o-que a{font-weight:600;color:var(--verde-texto)}
+  .at .o-que .ctx{display:block;color:var(--tinta-3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .at .o-que .ctx b{color:var(--tinta-2);font-weight:600}
+  .at .quem{font-size:12.5px;color:var(--tinta-2)}
+  .papel{display:inline-block;border:1px solid var(--linha-forte);border-radius:var(--raio-pilula);padding:0 8px;font-size:12px;white-space:nowrap;background:var(--fundo-p);margin:1px 0}
+  .papel.atrib{border-color:#b7d9c2;background:var(--verde-50);color:var(--verde-escuro)}
+  .at .quando{font-size:12.5px;color:var(--tinta-2);line-height:1.35}
+  .at .quando b{display:block;color:var(--tinta);font-weight:600;font-variant-numeric:tabular-nums}
+  .at .quando .verm{color:var(--vermelho)}
+  .at .ir{text-align:right}
+  .at.vencida{box-shadow:inset 3px 0 0 var(--vermelho)}
+  .at.imp{box-shadow:inset 3px 0 0 var(--amarelo)}
+  .at.cond .o-que a{font-weight:500}
+  .at.acomp .o-que{color:var(--tinta-2)}
+  .at.acomp .o-que strong,.at .o-que strong{font-weight:600}
+  .abre{color:var(--verde-texto);font-size:12.5px;font-weight:600;margin-top:2px;display:inline-block}
+  .mais{padding:9px 14px;border-top:1px solid var(--linha);font-size:13.5px;background:var(--fundo-p);border-radius:0 0 var(--raio-p) var(--raio-p)}
+  .mais a{font-weight:600}
+  .se-preciso{margin:10px 0 0;padding:6px 14px;font-size:12.5px;color:var(--tinta-3);border:1px dashed var(--linha-forte);border-bottom:0;border-radius:var(--raio-p) var(--raio-p) 0 0;background:#fff}
+  .se-preciso span{font-weight:600;color:var(--tinta-2);margin-right:6px}
+  .se-preciso+.lista{border:1px dashed var(--linha-forte);border-top:1px solid var(--linha)}
+  .recolhido>header::before{content:"▸";margin-right:2px;color:var(--tinta-3)}
+  .vazio-g{padding:12px 14px;color:var(--tinta-3);font-size:13.5px;background:#fff;border:1px solid var(--linha);border-top:0}
+  .rodape-pg{margin-top:26px;display:grid;gap:6px;font-size:13.5px;color:var(--tinta-2)}
+  .rodape-pg details{border-top:1px solid var(--linha);padding-top:6px}
+
+  /* explodir uma linha: a anatomia */
+  .anat{display:grid;grid-template-columns:96px minmax(0,1fr) 136px 168px 112px;gap:12px;font-size:11.5px;color:var(--azul);font-weight:600;padding:4px 14px;text-transform:uppercase;letter-spacing:.05em}
+
+  /* escala */
+  .escala{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+  .escala .q{background:#fff;border:1px solid var(--linha-forte);border-radius:var(--raio);padding:12px;font-size:13px}
+  .escala .q h5{margin:0 0 6px;font-size:15px}
+  .mini-l{border-top:1px solid var(--linha);padding:4px 0;display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--tinta-2)}
+  .mini-l b{color:var(--tinta);font-weight:600}
+  .mini-h{font-size:11px;font-weight:700;color:var(--tinta-3);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 2px}
+  .mini-f{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+  .mini-f span{border:1px solid var(--linha-forte);border-radius:4px;padding:0 5px;font-size:11px;background:var(--fundo-p)}
+
+  /* celular */
+  .lado{display:grid;grid-template-columns:375px 1fr;gap:28px;align-items:start;margin-top:16px}
+  .cel{width:375px;background:var(--fundo);border:1px solid var(--linha-forte);border-radius:22px;overflow:hidden}
+  .cel .topo{background:#fff;border-bottom:1px solid var(--linha);padding:10px 14px;font-size:13px;display:flex;justify-content:space-between}
+  .cel .corpo{padding:14px}
+  .cel .corpo h3{font-size:1.35rem}
+  .cel .situacoes{display:grid;grid-template-columns:1fr 1fr;width:100%;overflow:visible}
+  .cel .situacoes a{padding:6px 10px;font-size:12.5px;border-bottom:1px solid var(--linha);white-space:normal;flex-wrap:wrap;gap:2px 6px}
+  .cel .situacoes a:nth-child(2n){border-right:0}
+  .cel .situacoes a:nth-child(n+3){border-bottom:0}
+  /* A linha responde à largura da lista, e não à da janela: a mesma lista serve a página com a barra
+     lateral, o notebook e o celular. Três arranjos. */
+  .lista{container-type:inline-size}
+  @container (max-width:760px){
+    .at{grid-template-columns:92px minmax(0,1fr) 150px 112px;grid-template-areas:"sit o quando ir" "sit quem quando ir";row-gap:3px}
+    .at .sit{grid-area:sit}.at .o-que{grid-area:o}.at .quem{grid-area:quem}.at .quando{grid-area:quando}.at .ir{grid-area:ir}
+  }
+  @container (max-width:480px){
+    .at{grid-template-columns:1fr auto;grid-template-areas:"sit quando" "o o" "quem ir";row-gap:4px;padding:10px 12px}
+    .at .quando{text-align:right}
+    .at .quando b{display:inline}
+    .at .quando{font-size:12px}
+    .at .quando:has(b){font-size:0}
+    .at .quando:has(b) b{font-size:12.5px}
+    .at .o-que .ctx{white-space:normal}
+  }
+  .cel .filtros .sel{flex:1}
+
+  @media (max-width:1100px){.anat{display:none}.situacoes a{padding:7px 10px;gap:6px}}
+  @media (max-width:900px){.tela{grid-template-columns:1fr}.barra{display:none}.escala{grid-template-columns:1fr 1fr}.lado{grid-template-columns:1fr}.indice{columns:1}}
+  @media (max-width:560px){.doc{padding:20px 12px 64px}.corpo{padding:14px}.situacoes{display:grid;grid-template-columns:1fr 1fr;width:100%;overflow:visible}.situacoes a{padding:6px 10px;font-size:12.5px;border-bottom:1px solid var(--linha);white-space:normal;flex-wrap:wrap;gap:2px 6px}.situacoes a:nth-child(2n){border-right:0}.situacoes a:nth-child(n+3){border-bottom:0}.escala{grid-template-columns:1fr}.cel{width:100%}table.ref{display:block;overflow-x:auto}.grupo-at>header{flex-wrap:wrap}.grupo-at>header .dica{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>W1 revisto — Minhas atividades como central de trabalho</h1>
+  <p class="sub">Spec <code>196</code>, segunda iteração do wireframe W1 da auditoria de 17/12/2026, a pedido do usuário depois de aprovar o conceito: <em>“uma verdadeira central de trabalho do operador, e não apenas uma listagem de pendências”</em>. Baixa fidelidade, sobre o design system do GPS (os tokens de <code>shared/tokens.css</code>, Open Sans, os sinais do Centro). Dados ilustrativos dos cenários de treinamento. Nada aqui foi implementado, e nada aqui é decisão: as decisões que esta iteração pede estão na <a href="#decisoes">última seção</a>.</p>
+
+  <ul class="indice">
+    <li><a href="#principios">1 · O que mudou em relação ao W1</a></li>
+    <li><a href="#anatomia">2 · A linha: cinco colunas, duas linhas de texto</a></li>
+    <li><a href="#a">A · A central, com papéis acumulados (16 atividades)</a></li>
+    <li><a href="#b">B · Filtrada: uma situação, um papel</a></li>
+    <li><a href="#c">C · Escala: 3, 15, 32 e 50 atividades</a></li>
+    <li><a href="#d">D · Notebook e celular</a></li>
+    <li><a href="#e">E · Estados vazios, falha e impedimento</a></li>
+    <li><a href="#f">F · A lista de Processos, sem a segunda lista</a></li>
+    <li><a href="#decisoes">G · O que esta iteração pediu ao usuário, e a resposta</a></li>
+  </ul>
+
+  <!-- 1 -->
+  <h2 id="principios">1 · O que mudou em relação ao W1</h2>
+  <table class="ref">
+    <tr><th>Observação do usuário</th><th>Resposta nesta iteração</th></tr>
+    <tr><td>Todas as atividades têm o mesmo peso visual</td><td>Uma coluna fixa de <b>situação</b>, à esquerda, com sinal e palavra (Agora, Refazer, Vencida, Impedida, data). A vencida e a impedida ganham um filete na borda. O botão primário só existe onde a pessoa age <em>agora</em>; a espera e o acompanhamento não têm botão.</td></tr>
+    <tr><td>O que só fica disponível em 22/12 não é ação imediata</td><td>Vai para <b>Aguardando prazo</b>, com a data na coluna “quando” e a origem embaixo: <em>“disponível em 22/12 · fim do prazo de recurso”</em>. Nunca em “Requerem sua ação” antes da data.</td></tr>
+    <tr><td>“Com outra pessoa” é impreciso</td><td><b>Aguardando outros responsáveis</b>, dizendo o papel (“com quem julga recursos”) e, só quando a base é nominal, a pessoa. Separado das suas responsabilidades por posição (último), por cor (sem verde) e por forma (sem botão de ação; “ver no Centro”). Só aparece a quem conduz o Edital. É a MA-2.</td></tr>
+    <tr><td>Seis informações concatenadas na linha</td><td>Duas linhas de texto, cinco colunas. A ação é o título; o contexto é <b>um</b> trecho (Edital, e depois Perfil ou Etapa, cortado com reticências); papel, data e botão vão para colunas próprias, alinhadas, que o olho percorre na vertical.</td></tr>
+    <tr><td>Três atividades no wireframe, 32 na auditoria</td><td>A <a href="#c">seção C</a> mostra 3, 15, 32 e 50: o resumo vira filtro de situação, o mesmo ato entre Editais vira uma linha, os grupos longos mostram 8 e “mais N”, e a partir de 32 a página oferece agrupar por Edital.</td></tr>
+    <tr><td>Filtros por Edital, papel e situação</td><td>Situação no próprio resumo (cada número é um link); Edital e papel em dois seletores. Todos por GET, sem script, como o filtro de Edital da <code>160</code>. O seletor de papel só aparece a quem tem mais de uma base.</td></tr>
+    <tr><td>Redundância com a lista de Processos</td><td>A faixa some e vira uma linha (<a href="#f">seção F</a>), como a Q-MA-2 decidiu.</td></tr>
+  </table>
+
+  <!-- 2 -->
+  <h2 id="anatomia">2 · A linha: cinco colunas, duas linhas de texto</h2>
+  <p class="sub">A ordem das colunas é a ordem da pergunta de quem trabalha: <em>em que pé está → o que é → por que é meu → quando → onde faço</em>. Na versão atual, tudo isso está numa frase só, em cinza.</p>
+  <div class="anat"><span>Situação</span><span>Ação · contexto</span><span>Por que é seu</span><span>Quando · origem</span><span></span></div>
+  <ul class="lista" style="border-top:1px solid var(--linha);border-radius:var(--raio-p)">
+    <li class="at"><span class="sit agora">● Agora</span>
+      <span class="o-que"><a href="#">Publicar o resultado</a><span class="ctx"><b>SIM04/2026</b> · Professor de Informática · Ampla concorrência</span></span>
+      <span class="quem"><span class="papel">Publicador</span></span>
+      <span class="quando"><b>desde 17/12</b>ordem emitida</span>
+      <span class="ir"><a class="btn cheio" href="#">Publicar</a></span></li>
+  </ul>
+  <div class="nota"><b>Regras da linha.</b> (1) O título é a frase da derivação, sem acréscimo (a linha é a célula). (2) O contexto começa sempre pelo Edital, que é o que a pessoa reconhece; Perfil, lista ou Etapa vêm depois e podem ser cortados — o texto inteiro fica no título do elemento e na tela de destino. (3) “Por que é seu” é o papel em pílula: cinza para o que está <b>disponível ao papel</b> (qualquer Publicador da unidade pode), verde para o que está <b>atribuído a você</b> (presidência, alocação, designação). (4) “Quando” só tem data se a derivação tiver uma, e sempre com a origem em uma palavra ou duas. (5) O botão usa o verbo da tela de destino; só “Requerem sua ação” tem botão cheio.</div>
+
+  <!-- A -->
+  <h2 id="a">A · A central, com papéis acumulados (16 atividades)</h2>
+  <p class="sub">Clara preside a comissão de dois Processos e tem, na unidade, os papéis de Publicadora e Julgadora — o caso normal de uma equipe de três pessoas. Dezesseis atividades: seis que ela precisa fazer agora, e uma decisão que o estado permite. Nada está aberto além do que ela age: “Aguardando prazo” e “Aguardando outros responsáveis” começam recolhidos, com o número no título.</p>
+  <div class="tela">
+    <div class="barra">
+      <div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div>
+      <div class="grupo">Trabalho</div>
+      <div class="item">Processos Seletivos</div>
+      <div class="item atual">Minhas atividades</div>
+      <div class="item">Agenda</div>
+      <div class="grupo">Ajuda</div>
+      <div class="item">Novidades</div>
+      <div class="item">Documentação do Sistema</div>
+    </div>
+    <div class="corpo">
+      <div class="trilha">GPS › Minhas atividades</div>
+      <h3>Minhas atividades</h3>
+      <p class="lide">O que depende de você nos Editais do Cefor, e o que você acompanha nos que conduz.</p>
+
+      <nav class="situacoes" aria-label="Situação">
+        <a href="#" class="ativa"><b>6</b> requerem sua ação <span class="verm">1 vencida</span></a>
+        <a href="#"><b>2</b> impedidas</a>
+        <a href="#"><b>4</b> aguardando prazo</a>
+        <a href="#" class="acomp"><b>3</b> com outros responsáveis</a>
+      </nav>
+      <div class="filtros">
+        <span class="sel">Todos os Editais (7)</span>
+        <span class="sel">Todos os papéis</span>
+        <span class="btn">Filtrar</span>
+      </div>
+
+      <section class="grupo-at">
+        <header><h4>Requerem sua ação</h4><span class="cont">6 em 5 Editais</span><span class="dica">vencidas; depois o prazo mais próximo; depois o Edital mais antigo</span></header>
+        <ul class="lista">
+          <li class="at vencida"><span class="sit vencida">! Vencida</span>
+            <span class="o-que"><a href="#">Avaliar 3 inscrições</a><span class="ctx"><b>SIM18/2026</b> · Verificação da autodeclaração</span></span>
+            <span class="quem"><span class="papel atrib">Alocada à Etapa</span></span>
+            <span class="quando"><b class="verm">período terminou em 15/12</b>período da Etapa, no Cronograma</span>
+            <span class="ir"><a class="btn cheio" href="#">Abrir a Mesa</a></span></li>
+          <li class="at"><span class="sit agora">● Agora</span>
+            <span class="o-que"><a href="#">Avaliar 5 inscrições</a><span class="ctx"><b>SIM05/2026</b> · Prova objetiva</span></span>
+            <span class="quem"><span class="papel atrib">Alocada à Etapa</span></span>
+            <span class="quando"><b>até 24/12</b>período da Etapa, no Cronograma</span>
+            <span class="ir"><a class="btn cheio" href="#">Abrir a Mesa</a></span></li>
+          <li class="at"><span class="sit refazer">↺ Refazer</span>
+            <span class="o-que"><a href="#">Cumprir 1 reavaliação determinada</a><span class="ctx"><b>SIM08/2026</b> · Análise de títulos</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span></span>
+            <span class="quando">sem prazo no Edital</span>
+            <span class="ir"><a class="btn cheio" href="#">Reavaliar</a></span></li>
+          <li class="at"><span class="sit agora">● Agora</span>
+            <span class="o-que"><a href="#">Publicar a relação de inscrições recebidas</a><span class="ctx"><b>SIM03/2026</b> · todos os Perfis</span></span>
+            <span class="quem"><span class="papel">Publicadora</span></span>
+            <span class="quando"><b>desde 17/12</b>fim das inscrições</span>
+            <span class="ir"><a class="btn cheio" href="#">Publicar</a></span></li>
+          <li class="at"><span class="sit agora">● Agora</span>
+            <span class="o-que"><a href="#">Publicar o resultado</a><span class="ctx"><b>SIM04/2026</b> · Professor de Informática · Ampla concorrência</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span> <span class="papel">Publicadora</span></span>
+            <span class="quando"><b>desde 17/12</b>ordem emitida</span>
+            <span class="ir"><a class="btn cheio" href="#">Publicar</a></span></li>
+          <li class="at"><span class="sit agora">● Agora</span>
+            <span class="o-que"><a href="#">Decidir recursos (2)</a><span class="ctx"><b>SIM08/2026</b> · Resultado preliminar · Professor de Informática</span></span>
+            <span class="quem"><span class="papel">Julgadora</span></span>
+            <span class="quando"><b>desde 16/12</b>recurso admitido</span>
+            <span class="ir"><a class="btn cheio" href="#">Decidir</a></span></li>
+        </ul>
+        <div class="se-preciso"><span>Se for preciso · 1</span> decisões que o estado permite, e não exige; fora da contagem acima</div>
+        <ul class="lista">
+          <li class="at cond"><span class="sit agora">○ Se preciso</span>
+            <span class="o-que"><a href="#">Chamar a próxima da fila</a><span class="ctx"><b>SIM12/2026</b> · Professor de Informática · PPP · uma vaga segue sem titular</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span></span>
+            <span class="quando">—</span>
+            <span class="ir"><a class="btn" href="#">Ver a fila</a></span></li>
+        </ul>
+      </section>
+
+      <section class="grupo-at">
+        <header><h4>Impedidas</h4><span class="cont">2 · cada uma diz quem resolve</span></header>
+        <ul class="lista">
+          <li class="at imp"><span class="sit imp">⊘ Impedida</span>
+            <span class="o-que"><a href="#">Congelar a relação</a><span class="ctx"><b>SIM06/2026</b> · falta a data da extração no Edital</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span></span>
+            <span class="quando">resolve <b>quem elabora Retificações</b></span>
+            <span class="ir"><a class="btn leve" href="#">Por quê</a></span></li>
+          <li class="at imp"><span class="sit imp">⊘ Impedida</span>
+            <span class="o-que"><a href="#">Publicar o resultado</a><span class="ctx"><b>SIM09/2026</b> · a ordem ficou obsoleta com a Retificação nº 1</span></span>
+            <span class="quem"><span class="papel">Publicadora</span></span>
+            <span class="quando">resolve <b>você, pela presidência</b> <span class="abre">↳ Emitir a ordem sucessora</span></span>
+            <span class="ir"><a class="btn" href="#">Resolver</a></span></li>
+        </ul>
+      </section>
+
+      <section class="grupo-at recolhido">
+        <header><h4>Aguardando prazo</h4><span class="cont">4 · a mais próxima em 22/12</span><span class="dica">recolhido</span></header>
+      </section>
+      <section class="grupo-at acomp recolhido">
+        <header><h4>Aguardando outros responsáveis</h4><span class="cont">3 · nos Editais que você conduz · não dependem de você</span><span class="dica">recolhido</span></header>
+      </section>
+
+      <div class="rodape-pg">
+        <details><summary>Suas Etapas de avaliação · 2</summary></details>
+        <details><summary>Comissões que você integra · 3</summary></details>
+        <details><summary>O que esta página não mostra</summary></details>
+      </div>
+    </div>
+  </div>
+  <div class="nota"><b>Por que assim.</b> A presidência e a Publicadora no mesmo ato são <b>uma linha</b> com as duas pílulas (SIM04). O impedimento que ela mesma resolve por outra base (SIM09) diz isso e leva à saída: é a única linha de “Impedidas” com botão. <b>A ordem</b>: vencidas; depois as que têm prazo, a mais próxima primeiro (SIM05, até 24/12); depois as sem prazo — refazer antes de agora —, o Edital mais antigo primeiro. <b>“Se for preciso”</b> fica num bloco à parte, tracejado e fora do número “6 requerem sua ação”: o estado permite a decisão, e não a exige. A avaliação do SIM18 é <b>vencida</b> porque o Cronograma publicado vincula o período à Etapa, e ele terminou em 15/12 (G-1). “Decidir recursos” não tem data: nenhum evento do Cronograma é, por estrutura, o prazo do julgamento.</div>
+
+  <h3 style="margin:28px 0 6px;font-size:16px">Os dois grupos recolhidos, abertos</h3>
+  <div class="tela" style="grid-template-columns:1fr">
+    <div class="corpo">
+      <section class="grupo-at" style="margin-top:0">
+        <header><h4>Aguardando prazo</h4><span class="cont">4 · nada a fazer até a data</span></header>
+        <ul class="lista">
+          <li class="at"><span class="sit espera">◷ 22/12</span>
+            <span class="o-que"><strong>Publicar o resultado definitivo</strong><span class="ctx"><b>SIM10/2026</b> · Professor de Informática · Ampla concorrência</span></span>
+            <span class="quem"><span class="papel">Publicadora</span></span>
+            <span class="quando"><b>disponível em 22/12</b>fim do prazo de recurso aberto pela publicação</span>
+            <span class="ir"></span></li>
+          <li class="at"><span class="sit espera">◷ 23/12</span>
+            <span class="o-que"><strong>Observar a extração</strong><span class="ctx"><b>SIM07/2026</b> · Técnico em Informática (EaD)</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span></span>
+            <span class="quando"><b>em 23/12</b>extração da Loteria Federal</span>
+            <span class="ir"></span></li>
+          <li class="at"><span class="sit espera">◷ 12/01</span>
+            <span class="o-que">Resposta de 3 convocações<span class="ctx"><b>SIM11/2026</b> · Professor de Informática</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span></span>
+            <span class="quando"><b>até 12/01</b>prazo do candidato</span>
+            <span class="ir"></span></li>
+          <li class="at"><span class="sit espera">◷ sem data</span>
+            <span class="o-que">Determinar quem participa<span class="ctx"><b>SIM02/2026</b> · aguarda o fim das inscrições</span></span>
+            <span class="quem"><span class="papel atrib">Presidência</span></span>
+            <span class="quando">—</span>
+            <span class="ir"></span></li>
+        </ul>
+      </section>
+      <section class="grupo-at acomp">
+        <header><h4>Aguardando outros responsáveis</h4><span class="cont">3 · você acompanha porque conduz o Edital</span></header>
+        <ul class="lista">
+          <li class="at acomp"><span class="sit espera">→ outro papel</span>
+            <span class="o-que"><strong>Publicar a homologação das inscrições</strong><span class="ctx"><b>SIM13/2026</b> · segura a distribuição</span></span>
+            <span class="quem">com <b>quem publica resultado</b></span>
+            <span class="quando"><b>desde 16/12</b>recurso do preliminar encerrado</span>
+            <span class="ir"><a class="btn leve" href="#">Ver no Centro</a></span></li>
+          <li class="at acomp"><span class="sit espera">→ alocados</span>
+            <span class="o-que"><strong>Avaliar 12 inscrições</strong><span class="ctx"><b>SIM05/2026</b> · Análise de títulos</span></span>
+            <span class="quem">com <b>treino.avaliacao1</b> (8) e <b>treino.avaliacao2</b> (4)</span>
+            <span class="quando"><b>até 24/12</b>período da Etapa</span>
+            <span class="ir"><a class="btn leve" href="#">Ver no Centro</a></span></li>
+          <li class="at acomp"><span class="sit espera">→ alocada</span>
+            <span class="o-que"><strong>Conferir os documentos de 2 convocações</strong><span class="ctx"><b>SIM12/2026</b> · Professor de Informática · Ampla concorrência</span></span>
+            <span class="quem">com <b>treino.avaliacao2</b>, alocada à conferência</span>
+            <span class="quando">—</span>
+            <span class="ir"><a class="btn leve" href="#">Ver no Centro</a></span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <div class="nota"><b>A fronteira com o que é seu.</b> Em “Aguardando prazo” ficam as suas atividades que ainda não podem ser feitas (SIM10, para a Publicadora) e as esperas dos Editais que você conduz (SIM07, SIM11, SIM02). Na espera, o título não é link: nada ali se faz agora. Em “Aguardando outros responsáveis”, nenhuma linha é sua — designar quem recebe, que é da presidência, estaria em “Requerem sua ação”, e não aqui: o título diz por que você a vê, e a ação é ver no Centro. O nome de pessoa só aparece quando a base é nominal (alocação, designação), pelo resolvedor da <code>161</code>; o papel da unidade aparece pelo papel. Este grupo é a MA-2 — a spec <code>196</code> reserva o lugar, e não o implementa.</div>
+
+  <!-- B -->
+  <h2 id="b">B · Filtrada: uma situação, um papel</h2>
+  <p class="sub">Clara clica em “4 aguardando prazo” e escolhe o papel Publicadora. O resumo continua mostrando os quatro números — o filtro não esconde que há trabalho noutra situação —, e a linha do filtro diz o que está escondido.</p>
+  <div class="tela" style="grid-template-columns:1fr">
+    <div class="corpo">
+      <nav class="situacoes" aria-label="Situação">
+        <a href="#"><b>6</b> requerem sua ação <span class="verm">1 vencida</span></a>
+        <a href="#"><b>2</b> impedidas</a>
+        <a href="#" class="ativa"><b>4</b> aguardando prazo</a>
+        <a href="#" class="acomp"><b>3</b> com outros responsáveis</a>
+      </nav>
+      <div class="filtros">
+        <span class="sel">Todos os Editais (7)</span>
+        <span class="sel">Como Publicadora (4)</span>
+        <span class="btn">Filtrar</span>
+        <a class="limpar" href="#">Mostrar tudo</a>
+      </div>
+      <section class="grupo-at">
+        <header><h4>Aguardando prazo · como Publicadora</h4><span class="cont">1 de 4 · 3 escondidas pelo filtro de papel</span></header>
+        <ul class="lista">
+          <li class="at"><span class="sit espera">◷ 22/12</span>
+            <span class="o-que"><strong>Publicar o resultado definitivo</strong><span class="ctx"><b>SIM10/2026</b> · Professor de Informática · Ampla concorrência</span></span>
+            <span class="quem"><span class="papel">Publicadora</span></span>
+            <span class="quando"><b>disponível em 22/12</b>fim do prazo de recurso</span>
+            <span class="ir"></span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <div class="nota"><b>Os filtros.</b> Situação: um dos quatro números, ou nenhum (mostra os grupos). Edital: cada opção diz quantas atividades tem, como hoje. Papel: “Como Publicadora”, “Pela presidência”, “Alocada”, “Designada” — <b>só aparece a quem tem mais de uma base</b>; com uma só, a base vai no título, como a FR-6885 da <code>160</code>. Valor inválido mostra tudo, sem recusa. Nada é guardado entre visitas: o endereço carrega o filtro, e pode ir para os favoritos.</div>
+
+  <!-- C -->
+  <h2 id="c">C · Escala: 3, 15, 32 e 50 atividades</h2>
+  <p class="sub">A mesma página, quatro volumes. O que muda é só o que aparece por padrão; a linha é a mesma. O caso de 32 é o da presidência nos cenários de treinamento (captura 01 da auditoria: 32 atos em 16 Editais).</p>
+  <div class="escala">
+    <div class="q"><h5>3</h5>
+      <div class="mini-h">Requerem sua ação · 2</div>
+      <div class="mini-l"><b>Publicar o resultado</b><span>SIM04</span></div>
+      <div class="mini-l"><b>Publicar a relação</b><span>SIM03</span></div>
+      <div class="mini-h">Aguardando prazo · 1</div>
+      <div class="mini-l"><span>Resultado definitivo</span><span>22/12</span></div>
+      <p class="mini">Sem resumo nem filtros: tudo cabe na primeira tela. Grupos abertos.</p></div>
+    <div class="q"><h5>15</h5>
+      <div class="mini-f"><span>6 ação</span><span>2 imp.</span><span>4 prazo</span><span>3 outros</span></div>
+      <div class="mini-f"><span>Edital ▾</span><span>Papel ▾</span></div>
+      <div class="mini-h">Requerem sua ação · 6</div>
+      <div class="mini-l"><b>Avaliar 3 inscrições</b><span>! 15/12</span></div>
+      <div class="mini-l"><b>Publicar o resultado</b><span>SIM04</span></div>
+      <div class="mini-l"><span>…4 linhas</span><span></span></div>
+      <div class="mini-h">▸ Aguardando prazo · 4</div>
+      <p class="mini">Resumo e filtros aparecem. As esperas e o acompanhamento começam recolhidos (tela A).</p></div>
+    <div class="q"><h5>32</h5>
+      <div class="mini-f"><span>20 ação</span><span>3 imp.</span><span>7 prazo</span><span>2 outros</span></div>
+      <div class="mini-h">Requerem sua ação · 20 em 16 Editais</div>
+      <div class="mini-l"><b>Emitir a ordem vazia</b><span>9 Editais ▸</span></div>
+      <div class="mini-l"><b>Emitir o corte</b><span>2 Editais ▸</span></div>
+      <div class="mini-l"><span>…6 linhas</span><span></span></div>
+      <div class="mini-l"><b>Mostrar mais 3</b><span></span></div>
+      <p class="mini">O mesmo ato entre Editais é uma linha (a decisão 006 da <code>160</code>): 20 atos viram 11 linhas. Grupo com mais de 8 linhas mostra 8 e “mais N”, por link, sem script.</p></div>
+    <div class="q"><h5>50</h5>
+      <div class="mini-f"><span>Agrupar: situação ●</span><span>Edital ○</span></div>
+      <div class="mini-h">SIM04/2026 · 5</div>
+      <div class="mini-l"><b>Publicar o resultado</b><span>Agora</span></div>
+      <div class="mini-l"><span>Emitir o corte</span><span>Agora</span></div>
+      <div class="mini-h">SIM05/2026 · 4</div>
+      <div class="mini-l"><span>…</span><span></span></div>
+      <p class="mini">A partir de 30, a página oferece <b>agrupar por Edital</b>: a mesma linha, sob o Edital, com a situação na coluna. Desfaz o agrupamento do mesmo ato, e por isso é opção, não padrão (a decisão 011 da <code>160</code>).</p></div>
+  </div>
+  <div class="nota"><b>O que não muda com o volume:</b> a ordem dentro do grupo (vencidas; o prazo mais próximo; sem prazo, refazer antes de agora, o Edital mais antigo; o “se for preciso” à parte e fora da contagem), a linha de duas alturas, e a primeira tela começando em “Requerem sua ação”. <b>O que precisa de medição antes do plano:</b> se o corte em 8 e o limiar de 30 servem para a comissão real — são números da validação (SC-3609), e não desta página.</div>
+
+  <!-- D -->
+  <h2 id="d">D · Notebook e celular</h2>
+  <p class="sub">A linha responde à largura da <em>lista</em>, e não à da janela, em três arranjos: <b>cinco colunas</b> (lista com mais de 760 px), <b>quatro colunas</b>, com o papel sob o contexto (de 480 a 760 px, o notebook pequeno com a barra lateral aberta), e <b>empilhado</b> (abaixo de 480 px). Medido na tela A deste documento, com a barra lateral da gestão em 16rem, em 17/12:</p>
+  <table class="ref">
+    <tr><th>Janela</th><th>Lista</th><th>Arranjo</th><th>Rolagem lateral da página</th><th>Texto transbordando</th><th>Coluna da data alinhada</th><th>Resumo cabe numa faixa</th></tr>
+    <tr><td>1440 × 900</td><td>1062 px</td><td>5 colunas</td><td>não</td><td>nenhum</td><td>sim</td><td>sim</td></tr>
+    <tr><td>1366 × 768 (notebook comum)</td><td>1028 px</td><td>5 colunas</td><td>não</td><td>nenhum</td><td>sim</td><td>sim</td></tr>
+    <tr><td>1280 × 800</td><td>942 px</td><td>5 colunas</td><td>não</td><td>nenhum</td><td>sim</td><td>sim</td></tr>
+    <tr><td>1024 × 768 (notebook pequeno)</td><td>686 px</td><td>4 colunas</td><td>não</td><td>nenhum</td><td>sim</td><td>sim (668 px)</td></tr>
+    <tr><td>390 × 844</td><td>336 px</td><td>empilhado</td><td>não</td><td>nenhum</td><td>—</td><td>grade 2 × 2</td></tr>
+    <tr><td>375 × 812</td><td>321 px</td><td>empilhado</td><td>não</td><td>nenhum</td><td>—</td><td>grade 2 × 2</td></tr>
+  </table>
+  <p class="sub">Duas falhas apareceram e foram corrigidas na medição: a 1024 px o resumo quebrava em duas linhas e a coluna da data desalinhava. O contexto cortado com reticências é proposital nas duas primeiras larguras. <b>Não medido:</b> a barra lateral recolhida (4,25rem), o zoom do navegador a 125% e 150% — comum em notebook —, e leitor de tela; ficam para a validação e para o plano.</p>
+  <div class="lado">
+    <div class="cel">
+      <div class="topo"><span>☰ GPS</span><span>Clara</span></div>
+      <div class="corpo">
+        <h3>Minhas atividades</h3>
+        <nav class="situacoes" aria-label="Situação" style="margin-top:10px">
+          <a href="#" class="ativa"><b>6</b> requerem ação</a>
+          <a href="#"><b>2</b> impedidas</a>
+          <a href="#"><b>4</b> aguardando prazo</a>
+          <a href="#" class="acomp"><b>3</b> com outros</a>
+        </nav>
+        <div class="filtros"><span class="sel">Todos os Editais</span><span class="sel">Papéis</span></div>
+        <section class="grupo-at">
+          <header><h4>Requerem sua ação</h4><span class="cont">6</span></header>
+          <ul class="lista">
+            <li class="at vencida"><span class="sit vencida">! Vencida</span>
+              <span class="o-que"><a href="#">Avaliar 3 inscrições</a><span class="ctx"><b>SIM18/2026</b> · Verificação da autodeclaração</span></span>
+              <span class="quem"><span class="papel atrib">Alocada à Etapa</span></span>
+              <span class="quando"><b class="verm">terminou em 15/12</b></span>
+              <span class="ir"><a class="btn cheio" href="#">Abrir a Mesa</a></span></li>
+            <li class="at"><span class="sit agora">● Agora</span>
+              <span class="o-que"><a href="#">Publicar o resultado</a><span class="ctx"><b>SIM04/2026</b> · Professor de Informática · Ampla concorrência</span></span>
+              <span class="quem"><span class="papel atrib">Presidência</span> <span class="papel">Publicadora</span></span>
+              <span class="quando"><b>desde 17/12</b></span>
+              <span class="ir"><a class="btn cheio" href="#">Publicar</a></span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <div class="nota" style="margin-top:0"><b>No celular,</b> a linha vira um bloco de três faixas: situação e data no alto (o que decide a ordem de leitura), a ação com o contexto inteiro no meio (sem corte), papel e botão embaixo. O resumo vira uma grade de 2 × 2, sem rolagem que esconda uma situação. A origem da data some da linha e fica no título do elemento e na tela de destino — é a única informação que o celular perde, e é a proposta mais discutível desta tela. Nada exige rolagem horizontal da página (UX-1503).</div>
+  </div>
+
+  <!-- E -->
+  <h2 id="e">E · Estados vazios, falha e impedimento</h2>
+  <table class="ref">
+    <tr><th>Estado</th><th>O que a página diz</th><th>Por quê</th></tr>
+    <tr><td>Nada agora, mas há o que esperar</td><td><b>Nada depende de você agora.</b> O próximo: <em>Publicar o resultado definitivo do SIM10/2026, disponível em 22/12.</em> Os grupos de espera aparecem abertos.</td><td>“Nada” sozinho foi o defeito que abriu a auditoria; dizer o próximo evita que a pessoa volte à lista de Processos para conferir.</td></tr>
+    <tr><td>Nada em situação nenhuma</td><td><b>Nada depende de você agora</b>, e nada aguarda prazo. Abaixo, recolhido, “Comissões que você integra” e o que a página não mostra.</td><td>Só aparece quando nenhuma base tem linha (FR-9838).</td></tr>
+    <tr><td>Filtro sem resultado</td><td><em>Nenhuma atividade como Julgadora no SIM04/2026.</em> <u>Mostrar tudo</u> · e o resumo continua com os números de todas as situações.</td><td>O vazio filtrado não pode parecer o vazio verdadeiro.</td></tr>
+    <tr><td>Edital que não pôde ser lido</td><td>No alto, antes dos grupos: <em>1 Edital não pôde ser lido agora: SIM09/2026.</em> <u>Abrir o Edital</u>. Com ele, “Nada depende de você” <b>não</b> aparece.</td><td>FR-9839.</td></tr>
+    <tr><td>Impedida que ninguém da unidade resolve</td><td>Na linha: <em>resolve: <b>ninguém com o papel</b> de quem elabora Retificações na unidade</em>, e a pílula fica âmbar.</td><td>Dizer “sem ninguém” é da <code>161</code>; aqui só se diz que o papel falta, para não esconder o impedimento.</td></tr>
+    <tr><td>Pessoa sem papel, vínculo nem designação</td><td>A orientação de hoje (a FR-028 da <code>002</code>): o que pedir, e a quem.</td><td>Não muda.</td></tr>
+  </table>
+
+  <!-- F -->
+  <h2 id="f">F · A lista de Processos, sem a segunda lista</h2>
+  <div class="tela">
+    <div class="barra">
+      <div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div>
+      <div class="grupo">Trabalho</div>
+      <div class="item atual">Processos Seletivos</div>
+      <div class="item">Minhas atividades</div>
+    </div>
+    <div class="corpo">
+      <div class="trilha">GPS › Processos Seletivos</div>
+      <h3>Processos Seletivos</h3>
+      <p class="lide" style="margin-bottom:10px">O que depende de você está em <a href="#">Minhas atividades</a>.</p>
+      <div class="filtros"><span class="sel">Em andamento (22)</span><span class="sel">Buscar</span></div>
+      <p class="mini" style="color:var(--tinta-3);font-size:13px">…a lista de hoje, sem a faixa “Ações disponíveis para você”.</p>
+    </div>
+  </div>
+  <div class="nota"><b>Sem número, de propósito</b> (a decisão 008 da <code>160</code>, mantida pela Q-MA-2): um “Você tem 12 atividades” aqui custaria a derivação inteira na página de todos. A frase “Nenhum ato… aguarda você” deixa de existir.</div>
+
+  <!-- G -->
+  <h2 id="decisoes">G · O que esta iteração pediu ao usuário, e a resposta</h2>
+  <div class="nota decide"><b>Respondido em 17/12/2026.</b> O grupo e o número “com outros responsáveis” são da MA-2: lugar reservado, que a <code>196</code> não renderiza. O usuário aprovou este wireframe como referência para a implementação (“Não vejo necessidade de outra rodada extensa de redesign”), o que responde G-1 a G-5 na alternativa desenhada, com três ajustes, já aplicados acima: (1) <b>ordenação</b> por vencidas, depois o prazo mais próximo, e só então a antiguidade do Edital; (2) o <b>“se for preciso”</b> fora da contagem do que requer ação; (3) a estrutura <b>validada em notebook e celular</b> (<a href="#d">seção D</a>).</div>
+  <p class="sub">Quatro pontos do pedido revisitam decisões escritas — da <code>160</code>, que a <code>196</code> manteve, ou da própria <code>196</code>. Os wireframes acima já os desenham na alternativa proposta; a spec só muda depois da resposta. Na spec, G-1 a G-5 são as perguntas <code>Q-MA-9</code> a <code>Q-MA-13</code>.</p>
+  <table class="ref">
+    <tr><th>#</th><th>O que esta iteração propõe</th><th>O que está escrito hoje</th><th>A conferir</th></tr>
+    <tr><td>G-1</td><td><b>“Vencida”</b>, só quando o Edital publicado <em>vincula por estrutura</em> uma data àquele ato: o período do Evento ligado à Etapa, para avaliar e para os atos da verificação; e, na Etapa com publicação própria, as datas do preliminar e do definitivo, para publicar. Dita com a origem. Nunca uma data calculada pelo GPS, e nunca lida do texto de um Evento.</td><td>A decisão 007 da <code>160</code> e a FR-9837: nenhuma linha diz “atrasado”; a data é o fim de uma espera, e não um prazo da comissão.</td><td>Conferido no código: os Eventos do Cronograma têm tipo em texto livre, que nada valida; só o período de inscrições, o vínculo com a Etapa e os papéis da publicação própria são estrutura. A lista é curta, e não alcança recurso, ordem, corte nem convocação. Ampliá-la exige marcar Eventos, o que é decisão de composição do Edital, e não desta página.</td></tr>
+    <tr><td>G-2</td><td><b>Aguardando prazo inclui as atividades da própria pessoa</b> que ainda não podem ser feitas (o definitivo do SIM10 para a Publicadora), além das esperas de quem conduz.</td><td>A D-010 da <code>196</code>: a espera é só de quem conduz.</td><td>O ruído numa unidade com muitos Editais em prazo recursal.</td></tr>
+    <tr><td>G-3</td><td><b>O resumo com quatro números no alto, que é também o filtro de situação.</b> Não são cartões nem indicadores: uma barra só, com links.</td><td>A UX-711 da <code>160</code> e a UX-1500 da <code>196</code>: contagem no título de cada seção, sem contadores soltos no alto e sem abas.</td><td>Se a barra lida como aba esconde os outros grupos; a proposta mantém os grupos visíveis quando nenhum filtro está ativo.</td></tr>
+    <tr><td>G-4</td><td><b>Filtro por papel</b>, só a quem tem mais de uma base; e <b>agrupar por Edital</b> como opção a partir de 30 atividades.</td><td>A FR-6886 da <code>160</code> (filtro só por Edital) e a decisão 011 da <code>160</code> (filtrar por Edital, e não agrupar).</td><td>O limiar de 30 e o corte de 8 linhas por grupo, na validação.</td></tr>
+    <tr><td>G-5</td><td><b>“Aguardando outros responsáveis”</b> como nome do grupo da MA-2, só a quem conduz o Edital, sem botão de ação.</td><td>A D-005 da <code>196</code> reserva “Com outra pessoa”.</td><td>— (só nome)</td></tr>
+  </table>
+  <div class="nota"><b>Na spec.</b> As respostas e os três ajustes entraram na <code>196</code> como as decisões D-011 a D-015 e os requisitos que elas pedem; os limiares (8 linhas por grupo, agrupar por Edital a partir de ~30) continuam números a confirmar na validação com a equipe (SC-3609).</div>
+</div>
+</body>
+</html>
