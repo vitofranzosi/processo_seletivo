@@ -592,7 +592,7 @@ A `main` recebeu, em 18/12/2026, a spec 196 (#638, só a spec; #639, #640 e #641
   - o roteiro voltou a dizer *"Nada pendente"*, e a contagem da página passou a 138 notas.
 - **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
 
-## O achado
+## O achado, e a correção do mesmo dia
 
 A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de quem conduz.
 
@@ -618,6 +618,54 @@ A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de q
 - **A suíte inteira não rodou aqui.**
 - **O achado não foi reproduzido na tela:** vem da leitura do código.
 - **A Maturidade não foi recontada.** A 196 acrescenta `interface/prefiltros.py` e `interface/cobertura.py`, e o #637, `interface/em_aberto.py`, sem migration nem tabela.
+
+## A correção do achado (18/12/2026, #643)
+
+- **O que mudou:** em `_providencias_da_instrucao` (`interface/andamento.py`), a providência passa a ser *Impedida* para quem responde pela condução sem o papel de julgar:
+  - sem link;
+  - com a razão *"Hoje a instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos"*;
+  - com *"o GPS não identifica quem resolve"*, a forma que a FR-9818 dá a quem não tem a quem pedir.
+- **Sem recomendar a concessão do papel de Julgador.** A primeira versão do #643 dizia *"resolve quem administra os acessos da unidade"*. A revisão apontou que isso empurrava a presidência a acumular o papel de Julgador, que fica fora da cadeia de quem avaliou. Por decisão do usuário de 18/12, a linha passou a dizer só onde a instrução está.
+- **A evolução fica registrada** em `doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md` e em *Atrapalha quem opera*: permitir a instrução a quem tem a responsabilidade, preservando a separação de funções.
+- **Quem conduz e julga** continua com a linha em *Requerem sua ação* e com o link.
+- **A tela da peça não foi aberta a quem só conduz:** isso daria a fundamentação do candidato a quem não tem papel que a conceda.
+- **O teste:** `test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador` passou a seguir o link de quem julga (200) e a exigir a linha impedida de quem não julga. Ele reprova o código anterior e passa com o novo.
+- **Na Visão:** o aviso `#minhas-atividades-instruir` passa a descrever a correção. A linha do link para a recusa sai de *Atrapalha quem opera* e entra nos problemas resolvidos, e a evolução que falta entra em *Atrapalha quem opera*.
+
+## A tela própria de instrução do recurso (18/12/2026, spec 197)
+
+A implementação da spec 197 (#646) resolve o achado do #643: a instrução ganha tela própria, aberta a quem tem a responsabilidade, sem o papel de julgar.
+
+- **As telas:**
+  - *Instruir o recurso …*, a tela de um recurso;
+  - *Recursos a instruir*, a lista dos recursos em curso de um Edital.
+
+  As duas abrem pela base da gestão da comissão (gerir a comissão ou presidir o Processo). A permissão de julgar não é exigida e não basta.
+- **O que a tela mostra:**
+  - o protocolo do recurso, o objeto, a situação, o que já foi anexado e se há parecer a anexar;
+  - a fundamentação e os documentos, só a quem pode anexar documento (a base e a permissão de consultar inscrições).
+
+  Ela nunca mostra quem recorreu, o protocolo da inscrição, o texto do parecer, a admissibilidade nem a decisão além da situação. As duas decisões de acesso são do usuário, de 18/12 (Q-INS-1 e Q-INS-2 da spec).
+- **A trilha:** cada abertura de recurso em curso registra *"Leitura do recurso para instruir"*, com a base e o escopo, sem conteúdo.
+- **A peça de quem julga:** perdeu o formulário e ganhou o link *Instruir este recurso*.
+- **Minhas atividades e o Centro:** *"Instruir N recursos admitidos"* volta a ser ação para quem conduz, com ou sem o papel de julgar, e leva à tela nova. A linha impedida do #643 e a razão dela saem.
+- **Na Visão:**
+  - `#recursos`: o aviso *"Na tela, instruir pede também o papel de julgador"* dá lugar à tela de instrução;
+  - `#minhas-atividades-instruir` e o catálogo das providências: descrevem a 197;
+  - *Atrapalha quem opera*: a linha sai e entra nos problemas resolvidos;
+  - *Revisões* e *Onde esta documentação não alcança*: uma linha cada.
+- **Sem migration:** a Maturidade não muda.
+
+**Como foi conferido:** pelos testes de `tests/interface/test_tela_de_instrucao.py` e pelos afetados de recursos, interface, treinamento e performance, contra PostgreSQL.
+
+### A pendência de instruir, pelo que o GPS sabe que falta (18/12/2026, 197)
+
+No C08, o navegador mostrou um recurso contra a publicação: não tem parecer, e a presidência sem a permissão de consultar inscrições não anexa documento. Mesmo assim, a linha lhe pedia ação. O usuário decidiu que não ter anexo não é, por si só, pendência.
+
+- **A linha** passa a existir só para o recurso com o parecer atacado a anexar (FR-9964). O recurso contra a publicação e o recurso com o parecer já anexado não geram linha para ninguém.
+- **A página do Edital** ganhou *Recursos a instruir*, a porta para anexar por iniciativa (FR-9965).
+- **A saída B do usuário** (impedimento à presidência quando só o Gestor pode anexar um documento necessário) não dispara: o GPS não tem sinal de "documento necessário", porque a fundamentação é texto livre.
+- **Na Visão:** o catálogo das providências e os avisos `#minhas-atividades-instruir` e da instrução em `#recursos`.
 
 # Atualização de 18/12/2026 da Visão do Sistema: as linhas 9 e 87 de Minhas atividades (196)
 

@@ -50,6 +50,9 @@ O que se conferiu fora da suíte, e o que não se conferiu.
 ## Não conferido
 
 - Zoom de 125% e 150% e a barra lateral recolhida (UX-1507).
-- Validação com pessoas (SC-3609): depende da decisão do usuário.
-- Os cenários da CEN-1 não existem: o SC-3600 fica parcial, com as linhas da coluna "Falta (CEN-1)" da
-  [rastreabilidade](rastreabilidade.md).
+- Validação com pessoas (SC-3609): pedida pelo usuário em 18/12, com o roteiro em
+  [validacao-com-a-equipe.md](validacao-com-a-equipe.md). **Aberta até o retorno das pessoas**.
+- Os cenários da CEN-1 existem em parte: o C21 (linha 41, "Impedidas" com quem resolve), o C22
+  (linha 38) e o C23 (linha 39, "Aguardando prazo" do Publicador) entraram em 18/12, com
+  `tests/integration/treinamento/test_minhas_atividades_nos_cenarios.py`. O SC-3600 continua parcial,
+  com as demais linhas da coluna "Falta (CEN-1)" da [rastreabilidade](rastreabilidade.md).

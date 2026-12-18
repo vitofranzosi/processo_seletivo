@@ -99,10 +99,15 @@ def test_a_restauracao_recusada_pelo_atraso_nao_cancela_a_rodada_em_uso(treiname
 
 
 def test_o_catalogo_inteiro_monta_atrasado_menos_o_que_venceria(treinamento):
-    """Seis dias: tudo menos o C08, recusado sozinho — os demais não dependem dele (FR-4612)."""
+    """Seis dias: tudo menos o C08, o C22 e o C23, cada um recusado sozinho — os demais não
+    dependem deles (FR-4612)."""
     saida = carregar(autoridade=AUTORIDADE, dias_atras=6)
     # Dezenove desde o C20 (167): o C18 e o C19 (171, FR-7337) nascem com o período da Etapa
     # restrita em curso e cabem nos seis dias, e a Entrevista do C20 começa depois de 27 dias.
-    assert saida.count("CRIADO") == 19, saida
-    assert saida.count("FALHOU") == 1 and "C08" in saida, saida
-    assert verificar().count("INTACTO") == 19
+    # Vinte desde a CEN-1 (196): o C21 não tem prazo que corra — o impedimento dura até alguém
+    # retificar —, e o C22 e o C23 valem 1 e 4 dias, e nasceriam vencidos.
+    assert saida.count("CRIADO") == 20, saida
+    assert saida.count("FALHOU") == 3, saida
+    for codigo in ("C08", "C22", "C23"):
+        assert f"{codigo}  FALHOU" in saida, saida
+    assert verificar().count("INTACTO") == 20

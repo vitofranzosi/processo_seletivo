@@ -235,11 +235,19 @@ def test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador(
     peca = cenario_julgavel(
         gestor, api_client, manager_headers, process_payload, seed=196, codigo="1960"
     )
-    identificar(client, "maria", [])
-    atividades, html = abrir(client)
-    assert any(g.ato == "Instruir 1 recurso admitido" for g in atividades.para_fazer), [
-        g.ato for g in atividades.para_fazer
-    ]
+    # Quem preside, com ou sem o papel de julgar: a linha pede ação, e o link abre a tela de
+    # instrução (197, FR-9961, FR-9962). Até a `197` a única tela era a peça de quem julga, e o #643
+    # tornara a linha impedida para quem presidia sem julgar.
+    for papeis in (["julgador"], []):
+        identificar(client, "maria", papeis)
+        atividades, html = abrir(client)
+        instruir_ = [g for g in atividades.para_fazer if g.ato == "Instruir 1 recurso admitido"]
+        assert instruir_, (papeis, [g.ato for g in atividades.para_fazer])
+        assert not any(g.ato.startswith("Instruir") for g in atividades.impedidas)
+        url = instruir_[0].providencia.url
+        assert url == reverse("interface:recurso-instrucao", args=[peca["recurso"].id])
+        assert client.get(url).status_code == 200
+        assert "Hoje a instrução fica na tela de julgamento do recurso" not in html
 
     identificar(client, "marta.julgadora", ["julgador"])
     atividades, _ = abrir(client)
@@ -256,6 +264,43 @@ def test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador(
     identificar(client, "maria", [])
     atividades, _ = abrir(client)
     assert not any(g.ato.startswith("Instruir") for g in atividades.para_fazer)
+    assert not any(g.ato.startswith("Instruir") for g in atividades.impedidas)
+
+
+def test_a_pendencia_de_instruir_e_o_parecer_a_anexar_e_nao_a_falta_de_anexo(
+    client, raiz_de_arquivos, gestor, api_client, manager_headers, process_payload, seletor_ligado
+):
+    """197, FR-9964: a linha existe enquanto o parecer atacado, com texto, não foi anexado.
+
+    Um documento anexado por iniciativa não a resolve, porque o parecer continua faltando. O
+    parecer anexado a resolve, ainda que nenhum documento tenha sido. O recurso contra a
+    publicação, que não tem parecer, não gera linha (é o C08, em `test_centro_nos_cenarios.py`).
+    """
+    from processo_seletivo.recursos.application.instruir import instruir
+    from tests.fixtures.instrucao import autoridade, cenario_instruivel
+
+    montado = cenario_instruivel(
+        gestor, api_client, manager_headers, process_payload, seed=198, codigo="1980"
+    )
+    instruir(
+        actor=autoridade(),
+        recurso_id=montado["recurso"].id,
+        documento_ids=[str(montado["documento"].id)],
+        idempotency_key="197-documento",
+    )
+    identificar(client, "maria", [])
+    atividades, _ = abrir(client)
+    assert any(g.ato == "Instruir 1 recurso admitido" for g in atividades.para_fazer)
+
+    instruir(
+        actor=autoridade(),
+        recurso_id=montado["recurso"].id,
+        parecer=True,
+        idempotency_key="197-parecer",
+    )
+    atividades, _ = abrir(client)
+    for grupo in (atividades.para_fazer, atividades.impedidas):
+        assert not any(g.ato.startswith("Instruir") for g in grupo)
 
 
 # --- US5 e US6: as atividades do Processo inteiro -------------------------------------------------

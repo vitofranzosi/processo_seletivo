@@ -58,10 +58,10 @@ para a condução e para os atos do documento; a presidência para os papéis da
 | 35 | AÇÃO, quem conduz | FR-9829 | C20 (depois de montar) | — |
 | 36 | fora | FR-9835 | C20 (a ausência) | — |
 | 37 | AÇÃO, quem conduz | FR-9821 | — | agenda publicada e participante novo |
-| 38 | AÇÃO, Publicador; MA-2 para quem conduz | FR-9814 | — | publicação própria do resultado da Etapa |
-| 39 | ESP | FR-9832 | — | idem, no prazo recursal do preliminar |
+| 38 | AÇÃO, Publicador; MA-2 para quem conduz | FR-9814 | C22 | — |
+| 39 | ESP | FR-9832 | C23 (e C22, depois de publicar) | — |
 | 40 | AÇÃO, quem conduz | FR-9829 | C06 | — |
-| 41 | IMP; AÇÃO para o Elaborador | FR-9816 | — | extração sem data no Edital |
+| 41 | IMP; AÇÃO para o Elaborador | FR-9816 | C21 | — |
 | 42 | AÇÃO / IMP | FR-9829, FR-9816 | — | relação sucessora |
 | 43 | AÇÃO, quem conduz | FR-9829 | C07 | — |
 | 44 | ESP | FR-9832 | C06 | — |

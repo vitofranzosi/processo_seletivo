@@ -51,6 +51,11 @@ OPERACAO = "RECURSO_INSTRUIR"
 # — `APP_ATO`, em maiúsculas —, e com rótulo em `interface/views.py::OPERACOES`: sem o rótulo, a
 # trilha exibiria o código cru a quem pergunta quem leu o quê (FR-534).
 OPERACAO_DE_ACESSO = "RECURSO_INSTRUCAO_ACESSAR"
+# A leitura do recurso **por quem instrui**, na tela própria da instrução (197, FR-9958). Operação
+# distinta da de cima, e de propósito: aquela responde "quem viu a prova anexada", e é de quem
+# julga; esta responde "quem leu a peça para instruir". Juntá-las faria a trilha responder pior às
+# duas.
+OPERACAO_DE_LEITURA = "RECURSO_INSTRUCAO_LER"
 
 NADA_A_INSTRUIR = (
     "Escolha o que anexar a este recurso: o parecer atacado, o documento citado, ou os dois."
@@ -72,10 +77,14 @@ JA_ENCERRADO = (
 # dos documentos do candidato, e deixar a autoridade anexar o que ela própria não abre seria
 # conceder a si mesma, por um POST, o acesso que a porta lhe nega — bastaria instruir e depois abrir
 # pela rota da peça. É a `FR-105` da `018` contornada pelo ato que existe para respeitá-la.
-SEM_ALCANCE_DO_DOCUMENTO = (
+SEM_ALCANCE_DO_DOCUMENTO_SO = (
     "Instruir um documento do candidato exige a permissão de consultar inscrições: não se anexa a "
-    "um recurso o que quem instrui não pode abrir. O parecer atacado continua instruível."
+    "um recurso o que quem instrui não pode abrir."
 )
+# A frase inteira só vale quando o parecer de fato continua instruível. A tela de instrução (197) a
+# diz sem a segunda oração quando não há parecer a anexar — recurso contra a publicação, ou parecer
+# já anexado —, porque ali "continua instruível" desmentiria a linha de cima.
+SEM_ALCANCE_DO_DOCUMENTO = f"{SEM_ALCANCE_DO_DOCUMENTO_SO} O parecer atacado continua instruível."
 ALCANCE_ENCERRADO = (
     "O alcance da instrução terminou {} deste recurso. O registro de que ela houve "
     "permanece — nada foi apagado; o que se encerrou foi o acesso."
@@ -328,28 +337,54 @@ def motivo_do_acesso(peca, ato):
     )
 
 
-def _exigir_parecer_instruivel(peca):
-    """Não se instrui o que não existe, e as duas ausências são diferentes (casos de borda da spec).
+def motivo_da_leitura_para_instruir(peca, *, fundamentacao, documentos):
+    """A frase da leitura **por quem instrui** — o escopo do que a tela exibiu (197, FR-9958).
 
+    Diz se a fundamentação foi exibida e quantos documentos foram listados, e nada do que eles
+    dizem: é a regra da trilha desde a `018`, e o texto de quem recorreu é exatamente o dado que
+    ela não pode copiar.
+    """
+    if not fundamentacao:
+        return f"Leitura do recurso {peca.protocolo} para instruir: sem a fundamentação."
+    return (
+        f"Leitura do recurso {peca.protocolo} para instruir: com a fundamentação; "
+        f"{documentos} documento(s) listado(s)."
+    )
+
+
+def razao_sem_parecer(peca):
+    """Por que **não** há parecer a instruir nesta peça, ou `""` quando há (197, R-004).
+
+    Não se instrui o que não existe, e as duas ausências são diferentes (casos de borda da `036`).
     **Recurso contra a publicação não ataca resultado individual nenhum**, e ali não há parecer a
     instruir. **Resultado desfavorável sem parecer também existe** — a obrigatoriedade depende do
     caráter da Etapa e da forma da avaliação. Recusar as duas com a mesma frase mandaria quem
     recebeu a recusa procurar a causa errada.
+
+    Devolve a frase, e não levanta: a tela de instrução diz por que não oferece o parecer com a
+    mesma frase que o ato usaria para recusá-lo, e duas cópias divergiriam.
     """
     resultado = peca.resultado_atacado
     if resultado is None:
-        raise DomainError("no_opinion_to_instruct", SEM_PARECER_A_INSTRUIR, 422)
+        return SEM_PARECER_A_INSTRUIR
     if resultado.origem == "DELIBERACAO":
         # O Resultado deliberado tem N pareceres (165): basta um com texto para haver o que
         # instruir.
         from processo_seletivo.recursos.application.selectors import textos_da_deliberacao
 
         if not any(texto for _avaliacao, texto in textos_da_deliberacao(resultado)):
-            raise DomainError("no_opinion_to_instruct", PARECER_INEXISTENTE, 422)
-        return
+            return PARECER_INEXISTENTE
+        return ""
     avaliacao = resultado.avaliacao
     if avaliacao is None or not (avaliacao.parecer or "").strip():
-        raise DomainError("no_opinion_to_instruct", PARECER_INEXISTENTE, 422)
+        return PARECER_INEXISTENTE
+    return ""
+
+
+def _exigir_parecer_instruivel(peca):
+    razao = razao_sem_parecer(peca)
+    if razao:
+        raise DomainError("no_opinion_to_instruct", razao, 422)
 
 
 def _documentos_da_peca(peca, pedidos):
