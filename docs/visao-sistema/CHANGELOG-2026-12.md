@@ -619,7 +619,7 @@ A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de q
 - **O achado não foi reproduzido na tela:** vem da leitura do código.
 - **A Maturidade não foi recontada.** A 196 acrescenta `interface/prefiltros.py` e `interface/cobertura.py`, e o #637, `interface/em_aberto.py`, sem migration nem tabela.
 
-## A correção do achado (18/12/2026, PR empilhado sobre este)
+## A correção do achado (18/12/2026, #643)
 
 - **O que mudou:** em `_providencias_da_instrucao` (`interface/andamento.py`), a providência passa a ser *Impedida* para quem responde pela condução sem o papel de julgar:
   - sem link;
