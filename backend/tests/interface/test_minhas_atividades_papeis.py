@@ -238,16 +238,20 @@ def test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador(
     assert url and client.get(url).status_code == 200
 
     # Quem preside **sem** o papel de julgar: a peça a recusaria, e a linha seguia para lá (o achado
-    # de 18/12). Agora é impedida, sem link, e diz quem resolve (FR-9818).
+    # de 18/12). Agora é impedida, sem link, e diz onde a instrução está — sem recomendar conceder o
+    # papel de Julgador a quem conduz (decisão do usuário, 18/12): ninguém a resolve hoje pela
+    # interface, e a linha diz que o GPS não identifica quem resolve (FR-9818).
     identificar(client, "maria", [])
     atividades, html = abrir(client)
     assert not any(g.ato.startswith("Instruir") for g in atividades.para_fazer)
     impedida = [g for g in atividades.impedidas if g.ato == "Instruir 1 recurso admitido"]
     assert impedida, [g.ato for g in atividades.impedidas]
     providencia = impedida[0].providencia
-    assert providencia.url == "" and providencia.quem_resolve == a.CONCEDE_PAPEIS
+    assert providencia.url == "" and providencia.quem_resolve == ""
     assert providencia.razao == a.RAZAO_DA_INSTRUCAO_SEM_JULGAR
-    assert "resolve <strong>quem administra os acessos da unidade</strong>" in html
+    assert "Hoje a instrução fica na tela de julgamento do recurso" in html
+    assert "o GPS não identifica quem resolve" in html
+    assert "administra os acessos" not in html and "papel de Julgador" not in html
 
     identificar(client, "marta.julgadora", ["julgador"])
     atividades, _ = abrir(client)

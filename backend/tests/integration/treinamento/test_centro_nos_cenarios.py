@@ -175,8 +175,9 @@ def c08_destaca_classificar_a_lista(client, edital):
 
     O recurso admitido do C08 dá à presidência uma segunda providência desde a `196` (FR-9819):
     instruí-lo. A presidência do cenário não tem o papel de julgar, e a tela do recurso o exige; por
-    isso a instrução é **impedida** para ela, com quem resolve, e não ação com link para a recusa
-    (FR-9840, FR-9818; o achado de 18/12). A ação disponível continua uma só."""
+    isso a instrução é **impedida** para ela, dizendo onde a instrução está, e não ação com link
+    para a recusa (FR-9840, FR-9818; o achado de 18/12). A linha não recomenda conceder o papel de
+    Julgador à presidência (decisão do usuário, 18/12). A ação disponível continua uma só."""
     resposta = abrir(client, edital, "presidência")
     centro = resposta.context["centro"]
 
@@ -186,7 +187,9 @@ def c08_destaca_classificar_a_lista(client, edital):
     assert "É a única ação sua disponível agora." in html(resposta)
     instruir = [i for i in centro.impedidas if i.titulo == "Instruir 1 recurso admitido"]
     assert instruir and not instruir[0].p.url
-    assert instruir[0].p.texto_de_quem_resolve == "Quem administra os acessos da unidade"
+    assert instruir[0].p.razao == a.RAZAO_DA_INSTRUCAO_SEM_JULGAR
+    assert not instruir[0].p.texto_de_quem_resolve
+    assert "Hoje a instrução fica na tela de julgamento do recurso" in html(resposta)
     # O corte espera o prazo de recurso: a marca de espera diz até quando.
     assert centro.aguardando
 

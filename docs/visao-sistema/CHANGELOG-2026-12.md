@@ -623,9 +623,11 @@ A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de q
 
 - **O que mudou:** em `_providencias_da_instrucao` (`interface/andamento.py`), a providência passa a ser *Impedida* para quem responde pela condução sem o papel de julgar:
   - sem link;
-  - com a razão *"A tela do recurso pede também o papel de Julgador de recursos, que você não tem"*;
-  - com *"resolve quem administra os acessos da unidade"*, um responsável novo, `CONCEDE_PAPEIS`, distinto de `ACESSOS`, que inclui a presidência.
+  - com a razão *"Hoje a instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos"*;
+  - com *"o GPS não identifica quem resolve"*, a forma que a FR-9818 dá a quem não tem a quem pedir.
+- **Sem recomendar a concessão do papel de Julgador.** A primeira versão do #643 dizia *"resolve quem administra os acessos da unidade"*. A revisão apontou que isso empurrava a presidência a acumular o papel de Julgador, que fica fora da cadeia de quem avaliou. Por decisão do usuário de 18/12, a linha passou a dizer só onde a instrução está.
+- **A evolução fica registrada** em `doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md` e em *Atrapalha quem opera*: permitir a instrução a quem tem a responsabilidade, preservando a separação de funções.
 - **Quem conduz e julga** continua com a linha em *Requerem sua ação* e com o link.
 - **A tela da peça não foi aberta a quem só conduz:** isso daria a fundamentação do candidato a quem não tem papel que a conceda.
 - **O teste:** `test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador` passou a seguir o link de quem julga (200) e a exigir a linha impedida de quem não julga. Ele reprova o código anterior e passa com o novo.
-- **Na Visão:** o aviso `#minhas-atividades-instruir` passa a descrever a correção, a linha sai de *Atrapalha quem opera* e entra nos problemas resolvidos.
+- **Na Visão:** o aviso `#minhas-atividades-instruir` passa a descrever a correção. A linha do link para a recusa sai de *Atrapalha quem opera* e entra nos problemas resolvidos, e a evolução que falta entra em *Atrapalha quem opera*.
