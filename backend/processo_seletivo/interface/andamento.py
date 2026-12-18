@@ -37,7 +37,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
-from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
+from processo_seletivo.editais.domain.cronograma import (
+    data_da_publicacao_propria,
+    periodo_da_etapa,
+)
 from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
 
 logger = logging.getLogger(__name__)
@@ -117,6 +120,38 @@ PUBLICAR_ETAPA = "publicar_etapa"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
 
+#: **De onde vem a data de uma célula** (196, R-008, FR-9837). `ate` misturava sete significados —
+#: o fim das inscrições, o período da Etapa, a publicação própria, a extração, o prazo recursal, o
+#: prazo do candidato e a validade —, e quem a mostrava tinha de adivinhar pela natureza, que é a
+#: regra própria que a `196` recusa (D-003). Toda célula com `ate` diz a sua, e a frase sai daqui,
+#: para a página e para o Centro.
+ORIGEM_FIM_DAS_INSCRICOES = "fim_das_inscricoes"
+ORIGEM_PERIODO_DA_ETAPA = "periodo_da_etapa"
+ORIGEM_PUBLICACAO_PROPRIA = "publicacao_propria"
+ORIGEM_EXTRACAO = "extracao"
+ORIGEM_PRAZO_RECURSAL = "prazo_recursal"
+ORIGEM_PRAZO_DO_CANDIDATO = "prazo_do_candidato"
+ORIGEM_VALIDADE = "validade"
+ORIGEM_IMPEDIMENTO_DA_VAGA = "impedimento_da_vaga"
+ORIGEM_PRAZO_DA_ANALISE = "prazo_da_analise"
+FRASES_DA_ORIGEM = {
+    ORIGEM_FIM_DAS_INSCRICOES: "fim das inscrições",
+    ORIGEM_PERIODO_DA_ETAPA: "período da Etapa, no Cronograma",
+    ORIGEM_PUBLICACAO_PROPRIA: "data da publicação, no Cronograma",
+    ORIGEM_EXTRACAO: "extração da Loteria Federal",
+    ORIGEM_PRAZO_RECURSAL: "prazo de recurso aberto pela publicação",
+    ORIGEM_PRAZO_DO_CANDIDATO: "prazo do candidato",
+    ORIGEM_VALIDADE: "validade do processo seletivo",
+    ORIGEM_IMPEDIMENTO_DA_VAGA: "o que mantém a vaga impedida",
+    ORIGEM_PRAZO_DA_ANALISE: "prazo da análise",
+}
+#: **Só duas origens vencem** (196, D-011, FR-9849): as datas que o Edital publicado vincula ao
+#: ato por estrutura — o Evento ligado à Etapa e os papéis da publicação própria. O `type` de um
+#: Evento é texto livre, e nenhuma outra data do Cronograma diz a que ato pertence; o prazo do
+#: candidato, a extração e o prazo recursal são fim de espera, e não prazo de quem age (a decisão
+#: 007 da `160`).
+ORIGENS_QUE_VENCEM = frozenset({ORIGEM_PERIODO_DA_ETAPA, ORIGEM_PUBLICACAO_PROPRIA})
+
 #: A espera da porta enquanto as inscrições correm (193, FR-9540, UX-1302).
 RAZAO_DAS_INSCRICOES_ABERTAS = "aguarda o fim do período de inscrições"
 #: A espera da Etapa enquanto há caso de CPF coincidente pendente (182). Diz onde se resolve: o
@@ -167,6 +202,8 @@ class Celula:
     url: str = ""
     condicional: bool = False
     ate: datetime | None = None
+    #: De onde vem `ate` (196, R-008): uma de `FRASES_DA_ORIGEM`. Toda célula com data diz a sua.
+    origem: str = ""
     contagem: int | None = None
     #: Quem resolve o impedimento, quando não é quem pratica o ato (quase sempre a Retificação).
     quem_resolve: str = ""
@@ -394,6 +431,7 @@ def situacoes_da_etapa(f):
             razao=f["inscricoes_em_curso"],
             url=url,
             ate=f.get("fim_das_inscricoes"),
+            origem=ORIGEM_FIM_DAS_INSCRICOES,
         )
         return celula, [celula]
     if f.get("governada") and not f.get("com_faixa"):
@@ -510,6 +548,7 @@ def situacoes_da_etapa(f):
                 contagem=minhas,
                 nota=nota,
                 ate=f.get("fim"),
+                origem=ORIGEM_PERIODO_DA_ETAPA,
             )
         )
     if a_avaliar - minhas > 0:
@@ -535,6 +574,7 @@ def situacoes_da_etapa(f):
                 contagem=a_avaliar - minhas,
                 nota=nota,
                 ate=f.get("fim"),
+                origem=ORIGEM_PERIODO_DA_ETAPA,
             )
         )
     a_encaminhar = f.get("a_encaminhar") or 0
@@ -603,6 +643,11 @@ def situacao_da_publicacao_propria(f):
     }
     recusa = f.get("recusa")
     if recusa is None:
+        # **A data que o Edital marcou para esta publicação** (196, D-011): a única, ao lado do
+        # período da Etapa, que pode vencer — o Cronograma a vincula ao ato por estrutura.
+        prevista = f.get("prevista")
+        if prevista:
+            return _c(PENDENTE, ate=prevista, origem=ORIGEM_PUBLICACAO_PROPRIA, **campos)
         return _c(PENDENTE, **campos)
     codigo, frase = recusa
     if codigo in _PUBLICACAO_DEPOIS:
@@ -612,7 +657,7 @@ def situacao_da_publicacao_propria(f):
         razao = "o prazo de recurso da preliminar ainda corre"
         if ate:
             razao += f", até {_data_e_hora(ate)}"
-        return _c(AGUARDA, razao=razao, ate=ate, **campos)
+        return _c(AGUARDA, razao=razao, ate=ate, origem=ORIGEM_PRAZO_RECURSAL, **campos)
     if codigo == "recurso_da_etapa_pendente":
         return _c(AGUARDA, razao="há recurso ou reavaliação da Etapa por concluir", **campos)
     return _c(IMPEDIDO, razao=_frase(frase), **campos)
@@ -641,6 +686,7 @@ def _pendencias_da_restrita(f, nome, url, nota):
                 contagem=nao_avisadas,
                 nota=nota,
                 ate=fim,
+                origem=ORIGEM_PERIODO_DA_ETAPA,
             )
         )
     vencidas = f.get("sem_desfecho_vencido") or 0
@@ -832,6 +878,7 @@ def situacao_da_relacao(f):
             razao=f["inscricoes_em_curso"],
             url=url,
             ate=f.get("fim_das_inscricoes"),
+            origem=ORIGEM_FIM_DAS_INSCRICOES,
         )
     inviavel = f.get("congelar_inviavel")
     if inviavel:
@@ -903,6 +950,7 @@ def situacao_da_semente(f):
             razao=f"a extração {f.get('referencia') or ''} está prevista para {_data(ocorre_em)}",
             url=url,
             ate=ocorre_em,
+            origem=ORIGEM_EXTRACAO,
         )
     return _c(
         PENDENTE,
@@ -1223,6 +1271,7 @@ def situacao_do_corte(f):
             razao=espera["razao"],
             url=url,
             ate=espera.get("ate"),
+            origem=ORIGEM_PRAZO_RECURSAL,
             recomendacao=True,
         )
     return _c(PENDENTE, natureza=CORTE, ato="Emitir o corte", responsavel=CONDUZ, url=url)
@@ -1376,6 +1425,7 @@ def _situacao_do_resultado(f, divulgado):
             razao=_frase(_sem_marcacao(mensagem)),
             url=previa,
             ate=definitiva.get("ate"),
+            origem=ORIGEM_PRAZO_RECURSAL,
         )
     if ordem is not None and ordem.situacao == NAO_SE_APLICA:
         return _c(NAO_SE_APLICA, natureza=RESULTADO, nota="nenhuma inscrição nesta lista")
@@ -1580,6 +1630,7 @@ def situacoes_da_convocacao(f):
                 ),
                 url=com_ancora(url, "chamadas"),
                 ate=f.get("ate"),
+                origem=ORIGEM_PRAZO_DO_CANDIDATO,
                 contagem=em_curso,
             )
         )
@@ -1628,6 +1679,7 @@ def situacoes_da_convocacao(f):
                 razao=_frase(vaga["frase"]),
                 url=f.get("url_da_ocupacao") or url,
                 ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
+                origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
             )
         )
     elif not providencias and sem_chamada and not titulares and vaga.get("impedimentos"):
@@ -1642,6 +1694,7 @@ def situacoes_da_convocacao(f):
                 razao="; ".join(i["frase"] for i in vaga["impedimentos"]),
                 url=f.get("url_da_ocupacao") or url,
                 ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
+                origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
             )
         )
     if not providencias and sem_chamada and not titulares:
@@ -2377,6 +2430,9 @@ class _Leitor:
                 "vigente": str(natureza) if natureza else None,
                 "recusa": recusa,
                 "recurso_ate": getattr(vigente, "recurso_ate", None),
+                "prevista": data_da_publicacao_propria(self.conteudo, eid, str(proxima))
+                if natureza != publicacao_da_etapa.DEFINITIVA
+                else None,
                 "url": url,
             }
         )
@@ -3194,6 +3250,7 @@ class _Leitor:
                     sua=sua,
                     url=url,
                     ate=situacao.fim,
+                    origem=ORIGEM_VALIDADE,
                 )
             )
 

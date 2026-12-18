@@ -151,7 +151,9 @@ def test_a_linha_de_avaliar_traz_o_prazo(no_periodo, gestor, client, seletor_lig
     corpo = client.get(reverse("interface:minhas-etapas")).content.decode()
     fim = timezone.localtime(timezone.now() + timedelta(days=3))
     assert "Avaliar 2 inscrições" in corpo
-    assert f"até {fim:%d/%m/%Y}" in corpo
+    # Na coluna "quando", com a origem (196, UX-1506, FR-9837).
+    assert f"até {fim:%d/%m}" in corpo
+    assert "período da Etapa, no Cronograma" in corpo
 
 
 def test_o_centro_mostra_a_etapa_e_o_aviso(no_periodo, client, seletor_ligado):

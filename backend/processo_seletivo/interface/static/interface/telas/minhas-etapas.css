@@ -15,12 +15,17 @@
 .largura-90{width:90%;} .largura-91{width:91%;} .largura-92{width:92%;} .largura-93{width:93%;} .largura-94{width:94%;} .largura-95{width:95%;} .largura-96{width:96%;} .largura-97{width:97%;} .largura-98{width:98%;} .largura-99{width:99%;}
 .largura-100{width:100%;}
 
-/* "Minhas atividades" (160). As linhas reaproveitam o nível 1 do Centro (`andamento.css`): a mesma
-   lista, o mesmo sinal com palavra e a mesma razão, para que a página se leia como o "O que fazer
-   agora" de cada Edital, junto. O que é só daqui: a base, o lugar em linha própria, o grupo entre
-   Editais e a nota de cobertura. */
+/* "Minhas atividades" como central de trabalho (196, UX-1500 a UX-1507; wireframe aprovado em
+   `specs/196-…/wireframes.html`). Os tokens são os de `shared/tokens.css`, os da direção do piloto do
+   design system incluídos; nenhum token novo. */
+/* A seção das Etapas de avaliação, depois dos grupos. */
 .secao-de-atividades {
   margin: 0 0 1.25rem;
+}
+
+/* "Aguardando prazo", recolhido por `details` nativo (UX-1500). */
+.aguardando-prazo summary {
+  list-style-position: inside;
 }
 
 .contagem-da-secao {
@@ -28,58 +33,359 @@
   color: var(--texto-fraco);
 }
 
-.atividade .ato-da-atividade {
+/* O resumo é o filtro de situação (FR-9850, D-014): uma barra só, de links, e não cartões. */
+.resumo-de-situacoes {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 .75rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-p);
+  background: var(--branco);
+}
+
+.resumo-de-situacoes a {
+  display: flex;
+  gap: .4rem;
+  align-items: baseline;
+  padding: .45rem .85rem;
+  border-right: 1px solid var(--linha);
+  color: var(--tinta-2);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: .875rem;
+}
+
+.resumo-de-situacoes a:last-child {
+  border-right: 0;
+}
+
+.resumo-de-situacoes a strong {
+  font-size: 1.05rem;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo-de-situacoes a[aria-current="page"] {
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+  box-shadow: inset 0 -2px 0 var(--verde);
+}
+
+.vencidas-no-resumo {
+  color: var(--vermelho);
+  font-weight: 600;
+  font-size: .8rem;
+}
+
+/* No celular, as situações numa grade de dois por dois (UX-1503): a rolagem lateral escondia a
+   quarta. */
+@media (max-width: 35rem) {
+  .resumo-de-situacoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .resumo-de-situacoes a {
+    flex-wrap: wrap;
+    white-space: normal;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .resumo-de-situacoes a:nth-child(2n) {
+    border-right: 0;
+  }
+}
+
+.filtros-da-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .75rem;
+}
+
+.filtros-da-pagina label {
+  margin: 0;
   font-weight: 600;
 }
 
-/* A base é texto, e não cor (FR-6861): contornada, para não se confundir com a marca "Sua". */
+.filtros-da-pagina select {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.mostrar-tudo,
+.agrupar-por-edital {
+  font-size: .875rem;
+}
+
+.agrupar-por-edital {
+  margin: 0 0 .5rem;
+}
+
+/* Os grupos: título com traço forte, a lista logo abaixo, num quadro só (UX-1500). */
+.grupo-de-atividades {
+  margin: 0 0 1.25rem;
+}
+
+.titulo-do-grupo {
+  margin: 0;
+  padding: 0 0 .25rem;
+  border-bottom: 2px solid var(--tinta);
+}
+
+summary.titulo-do-grupo {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.atividades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-top: 0;
+  border-radius: 0 0 var(--raio-p) var(--raio-p);
+  container-type: inline-size;
+}
+
+/* A linha de cinco colunas (UX-1506): situação, ação e contexto, por que é seu, quando, botão. */
+.atividade {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 9rem 11rem 7.5rem;
+  gap: .75rem;
+  align-items: center;
+  padding: .6rem .85rem;
+  border-top: 1px solid var(--linha);
+}
+
+.atividade:first-child {
+  border-top: 0;
+}
+
+/* Com uma base só, ela vai no título do grupo (FR-9813), e a coluna sai: vazia, ela só afastava a
+   data da ação. */
+.uma-base .atividade {
+  grid-template-columns: 6rem minmax(0, 1fr) 11rem 7.5rem;
+}
+
+.uma-base .bases-da-atividade {
+  display: none;
+}
+
+.atividade.vencida {
+  box-shadow: inset 3px 0 0 var(--vermelho);
+}
+
+.atividade.impedida {
+  box-shadow: inset 3px 0 0 var(--amarelo);
+}
+
+.situacao-da-atividade {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--verde-escuro);
+  white-space: nowrap;
+}
+
+.atividade.vencida .situacao-da-atividade {
+  color: var(--vermelho);
+}
+
+.atividade.impedida .situacao-da-atividade {
+  color: var(--amarelo);
+}
+
+.situacao-da-atividade.s-aguarda {
+  color: var(--tinta-3);
+}
+
+.o-que-da-atividade {
+  min-width: 0;
+}
+
+.ato-da-atividade {
+  font-weight: 600;
+}
+
+.atividade.condicional .ato-da-atividade {
+  font-weight: 500;
+}
+
+/* O contexto começa pelo Edital e pode ser cortado: o texto inteiro está na tela de destino. */
+.contexto-da-atividade {
+  display: block;
+  overflow: hidden;
+  color: var(--tinta-3);
+  font-size: .8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contexto-da-atividade strong {
+  color: var(--tinta-2);
+}
+
+.razao-da-atividade {
+  display: block;
+  color: var(--tinta-2);
+  font-size: .8rem;
+}
+
+.bases-da-atividade {
+  font-size: .75rem;
+}
+
+/* A base é texto, e não cor (FR-9812): neutra para o disponível ao papel, verde para o atribuído. */
 .base-da-atividade {
   display: inline-block;
-  margin-left: .35rem;
-  padding: 0 .4rem;
-  border: 1px solid var(--borda);
-  border-radius: 4px;
-  font-size: .75rem;
-  color: var(--texto);
+  margin: 1px 2px 1px 0;
+  padding: 0 .5rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-pilula);
+  background: var(--fundo-p);
+  color: var(--tinta-2);
+  white-space: nowrap;
 }
 
-/* O lugar quebra para a linha de baixo: no celular, Edital, Perfil e fase não cabem ao lado do ato,
-   e uma linha só com `nowrap` alargaria o cartão (UX-714). */
-.onde-da-atividade {
-  display: block;
-  color: var(--texto-fraco);
-  font-size: .875rem;
-  overflow-wrap: anywhere;
+.base-da-atividade.atribuida {
+  border-color: var(--verde-100);
+  background: var(--verde-50);
+  color: var(--verde-escuro);
 }
 
-.atividade .razao {
+.quando-da-atividade {
+  color: var(--tinta-2);
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+.quando-da-atividade strong {
   display: block;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.atividade.vencida .quando-da-atividade strong {
+  color: var(--vermelho);
+}
+
+.origem-da-data,
+.sem-data {
+  color: var(--tinta-3);
+}
+
+.acao-da-atividade {
+  text-align: right;
+}
+
+.acao-da-atividade .botao {
+  white-space: nowrap;
+}
+
+/* Quatro colunas, com o papel sob o contexto: o notebook pequeno com a barra lateral aberta
+   (UX-1507). A linha responde à largura da lista, e não à da janela. */
+@container (max-width: 47.5rem) {
+  .atividade,
+  .uma-base .atividade {
+    grid-template-columns: 5.75rem minmax(0, 1fr) 9.5rem 7rem;
+    grid-template-areas: "situacao oque quando acao" "situacao bases quando acao";
+    row-gap: .2rem;
+  }
+
+  .situacao-da-atividade {
+    grid-area: situacao;
+  }
+
+  .o-que-da-atividade {
+    grid-area: oque;
+  }
+
+  .bases-da-atividade {
+    grid-area: bases;
+  }
+
+  .quando-da-atividade {
+    grid-area: quando;
+  }
+
+  .acao-da-atividade {
+    grid-area: acao;
+  }
+}
+
+/* Empilhado, no celular: situação e data no alto, a ação no meio, papel e botão embaixo. A origem
+   da data sai da linha e fica na tela de destino. */
+@container (max-width: 30rem) {
+  .atividade,
+  .uma-base .atividade {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "situacao quando" "oque oque" "bases acao";
+  }
+
+  .quando-da-atividade {
+    text-align: right;
+  }
+
+  .quando-da-atividade strong {
+    display: inline;
+  }
+
+  .origem-da-data {
+    display: none;
+  }
+
+  .contexto-da-atividade {
+    white-space: normal;
+  }
+}
+
+.se-preciso {
+  margin: .75rem 0 0;
+}
+
+.se-preciso .titulo-do-grupo {
+  font-size: .95rem;
+  border-bottom: 1px dashed var(--linha-forte);
+}
+
+.se-preciso .atividades {
+  border-style: dashed;
+}
+
+.mais-do-grupo {
+  margin: 0;
+  padding: .5rem .85rem;
+  border: 1px solid var(--linha);
+  border-top: 0;
+  background: var(--fundo-p);
   font-size: .875rem;
 }
 
 .editais-do-grupo summary {
   cursor: pointer;
   color: var(--verde-texto);
+  font-size: .8rem;
 }
 
 .editais-do-grupo ul {
   margin: .25rem 0 0;
   padding-left: 1.1rem;
+  font-size: .8rem;
 }
 
-.cobertura-da-pagina,
-.explicacao-da-espera {
+.cobertura-da-pagina {
+  margin: .75rem 0 .25rem;
   color: var(--texto-fraco);
   font-size: .875rem;
-}
-
-.em-espera-da-pagina {
-  margin: 0 0 1.25rem;
-}
-
-.em-espera-da-pagina summary {
-  cursor: pointer;
-  font-weight: 600;
 }
 
 .nao-lidos a {
@@ -98,41 +404,7 @@
   color: var(--verde-texto);
 }
 
-/* A revisão de UX de 12/11 (160): o filtro por Edital, a nota com o "onde encontro", a avaliação
-   vazia numa linha e as comissões recolhidas, com os caminhos da presidência como links de texto. */
-.filtro-de-edital {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem;
-  margin: 0 0 .75rem;
-}
-
-.filtro-de-edital label {
-  margin: 0;
-  font-weight: 600;
-}
-
-.filtro-de-edital select {
-  max-width: 100%;
-  min-width: 0;
-}
-
-/* A partir de 48rem (~768 px), uma linha só: rótulo, `select` de até 22rem e o botão ao lado. A
-   regra geral dá ao `select` a largura inteira, e a 1280 px eram três linhas pesadas acima da
-   primeira atividade (revisão das capturas de 12/11). Abaixo disso, quebra como antes. */
-@media (min-width: 48rem) {
-  .filtro-de-edital {
-    flex-wrap: nowrap;
-  }
-
-  .filtro-de-edital select {
-    width: auto;
-    flex: 0 1 22rem;
-    max-width: 22rem;
-  }
-}
-
+/* A nota com o "onde encontro", a avaliação vazia numa linha e as comissões recolhidas (160). */
 .onde-encontrar {
   margin: 0 0 .5rem;
   font-size: .875rem;

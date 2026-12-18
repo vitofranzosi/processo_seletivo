@@ -36,7 +36,12 @@ def atos(atividades):
 
 
 def secao_para_fazer(html):
-    return html.split('id="para-fazer-titulo"', 1)[1].split("</section>", 1)[0]
+    """O grupo "Requerem sua ação" (196, UX-1500), que era "Para fazer agora" na `160`."""
+    return html.split('id="requerem"', 1)[1].split("</section>", 1)[0]
+
+
+def secao_aguardando(html):
+    return html.split('id="aguardando"', 1)[1].split("</details>", 1)[0]
 
 
 @pytest.fixture
@@ -223,14 +228,17 @@ def test_a_espera_fica_recolhida_com_a_origem_da_data_e_sem_atraso(client, base)
     assert atividades.em_espera, "com as inscrições abertas, a relação espera o fim delas"
     assert all(grupo.situacao in (a.AGUARDA, a.IMPEDIDO) for grupo in atividades.em_espera)
     assert not any(grupo.situacao == a.AGUARDA for grupo in atividades.para_fazer)
-    espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
-    assert "<summary>Em espera nos seus Editais · " in espera
-    assert '<details class="em-espera-da-pagina" open' not in html
+    espera = html.split('id="impedidas"', 1)[-1] + secao_aguardando(html)
+    assert "Aguardando prazo <span" in html
     for grupo in atividades.em_espera:
         assert grupo.providencia.razao in espera
-    # A espera não é ato da pessoa: sem marca de base (revisão visual de 12/11).
-    assert all(grupo.base == at.SEM_BASE for grupo in atividades.em_espera)
-    assert "base-da-atividade" not in espera
+    # A espera é de quem age depois dela (196, D-013): da presidência só quando o ato seguinte é de
+    # quem conduz; e o impedido não está entre as esperas (FR-9832).
+    assert all(
+        grupo.bases in ((at.PRESIDENCIA,), at.SEM_BASE) for grupo in atividades.aguardando_prazo
+    )
+    assert all(grupo.situacao == a.IMPEDIDO for grupo in atividades.impedidas)
+    assert all(grupo.situacao == a.AGUARDA for grupo in atividades.aguardando_prazo)
     texto = re.sub(r"<[^>]+>", " ", html).lower()
     assert "atrasad" not in texto
     assert "seu prazo" not in texto
@@ -320,7 +328,7 @@ def test_o_gestor_alocado_a_um_perfil_ve_so_a_conferencia_dele(chamada, client, 
     identificar(client, "gina", ["gestor"])
     atividades, html = abrir(client)
 
-    assert [g.base for g in atividades.para_fazer] == [at.ALOCACAO]
+    assert [g.base for g in atividades.para_fazer] == [at.CONFERENCIA]
     assert conferencias(atividades) == atividades.para_fazer
     assert at.COBERTURA_DO_GESTOR in html
 
@@ -345,8 +353,9 @@ def test_para_fazer_so_diz_a_situacao_quando_nao_e_pendente_e_sem_destaque(clien
 
     secao = secao_para_fazer(html)
     assert atividades.para_fazer and all(g.situacao == a.PENDENTE for g in atividades.para_fazer)
-    assert "situacao-do-andamento" not in secao
-    assert '<ul class="providencias">' in secao
+    # A situação é coluna fixa da linha, em palavra (196, UX-1506): "Agora" para o pendente.
+    assert '<span aria-hidden="true">●</span> Agora' in secao
+    assert '<ul class="atividades uma-base">' in secao
     assert "providencias suas" not in secao
 
 
@@ -388,8 +397,47 @@ def test_com_bases_misturadas_cada_linha_diz_a_sua(client, base):
     assert {g.base for g in atividades.para_fazer} == {at.PRESIDENCIA, at.ALOCACAO}
     assert atividades.base_no_titulo == ""
     secao = secao_para_fazer(html)
-    assert 'class="base-da-atividade">Presidência<' in secao
-    assert 'class="base-da-atividade">Alocação<' in secao
+    # As bases em pílula (196, FR-9812): verde para o atribuído, como as duas aqui.
+    assert 'class="base-da-atividade atribuida">Presidência<' in secao
+    assert 'class="base-da-atividade atribuida">Alocação à Etapa<' in secao
+
+
+def test_com_duas_bases_o_resumo_e_os_filtros_recortam_por_papel_e_situacao(client, base):
+    """196, FR-9841, FR-9850, FR-9851: o resumo é o filtro de situação, e o papel aparece a quem
+    tem mais de uma base. Nenhum valor recusa."""
+    from tests.fixtures.comissao import alocar_em
+    from tests.fixtures.mesa import distribuir_para
+
+    gestor = base[0]
+    certame = certame_p1(*base, distribuidas=0)
+    alocar_em(
+        gestor,
+        certame["processo"],
+        certame["membros"]["maria"],
+        certame["edital"],
+        certame["etapa"],
+    )
+    distribuir_para(certame, gestor, ["maria"], certame["inscricoes"][:1], chave="196-filtros")
+    identificar(client, "maria", [])
+    _, html = abrir(client)
+    assert 'class="resumo-de-situacoes"' in html
+    assert 'name="papel"' in html
+
+    resposta = client.get(PAGINA, {"papel": at.ALOCACAO.chave})
+    assert resposta.status_code == 200
+    filtradas = resposta.context["atividades"]
+    assert filtradas.para_fazer and {g.base for g in filtradas.para_fazer} == {at.ALOCACAO}
+    assert resposta.context["resumo"].requerem > len(filtradas.requerem)
+    assert "Mostrar tudo" in resposta.content.decode()
+
+    for consulta in (
+        {"situacao": "tudo"},
+        {"papel": "inexistente"},
+        {"mostrar": "x"},
+        {"agrupar": "y"},
+        {"situacao": "impedidas"},
+    ):
+        assert client.get(PAGINA, consulta).status_code == 200, consulta
 
 
 def test_o_filtro_com_valor_invalido_mostra_tudo_e_nao_recusa(client, base):
@@ -488,8 +536,9 @@ def test_a_espera_da_convocacao_nao_tem_base_e_o_prazo_e_do_candidato(
 
     resposta = [g for g in atividades.em_espera if g.ato.startswith("Resposta de")]
     assert resposta, [g.ato for g in atividades.em_espera]
-    assert resposta[0].base == at.SEM_BASE
+    assert resposta[0].bases == at.SEM_BASE
     assert "o prazo do candidato" in resposta[0].providencia.razao
-    espera = html.split('<details class="em-espera-da-pagina">', 1)[1].split("</details>", 1)[0]
-    assert "base-da-atividade" not in espera
+    # A origem da data, na coluna "quando" (196, FR-9837).
+    assert resposta[0].providencia.origem == a.ORIGEM_PRAZO_DO_CANDIDATO
+    espera = secao_aguardando(html)
     assert "o prazo do candidato" in espera

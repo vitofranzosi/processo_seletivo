@@ -34,6 +34,8 @@ class Providencia:
     nota: str = ""
     condicional: bool = False
     ate: datetime | None = None
+    #: De onde vem `ate` (196, R-008): a da célula, uma de `andamento.FRASES_DA_ORIGEM`.
+    origem: str = ""
     desde: datetime | None = None
     contagem: int | None = None
     #: O texto do papel quando ele não é um dos de `andamento.PAPEIS` (a Retificação diz o dela).
@@ -86,6 +88,7 @@ class Providencia:
             nota=celula.nota,
             condicional=celula.condicional,
             ate=celula.ate,
+            origem=celula.origem,
             contagem=celula.contagem,
             quem_resolve=celula.quem_resolve,
             pode_resolver=pode_resolver,
@@ -203,6 +206,11 @@ _PLURAL_DA_LISTA_VAZIA = {
 
 def _juntar(primeira, outra):
     if primeira.grupo == EM_ESPERA and (primeira.ato != outra.ato or primeira.lugar != outra.lugar):
+        mais_cedo = min(
+            (item for item in (primeira, outra) if item.ate),
+            key=lambda item: item.ate,
+            default=primeira,
+        )
         atos = _unicos([*primeira.ato.split("; "), outra.ato])
         lugares = _unicos([*primeira.lugar.split("; "), outra.lugar])
         return replace(
@@ -212,7 +220,10 @@ def _juntar(primeira, outra):
             onde="; ".join(lugares),
             listas=(),
             razao=_primeira_frase(primeira.razao),
-            ate=min((d for d in (primeira.ate, outra.ate) if d), default=None),
+            # A data mais cedo, **com a origem dela** (196, R-008): a junção não pode dar a uma data
+            # a origem da outra.
+            ate=mais_cedo.ate,
+            origem=mais_cedo.origem,
         )
     # **Telas diferentes, um caminho comum** (item 15 da revisão): "Publicar o resultado — Ampla e
     # PPI" levava só à prévia da Ampla. Com destinos diferentes, vai para a condução do marco, onde

@@ -12892,17 +12892,34 @@ def minhas_etapas(request):
     # A versão vigente uma vez por Edital presidido, nesta requisição (R-009 da `160`).
     with versao_vigente_da_requisicao():
         leitura = atividades.ler(ator, vinculos=vinculos, atribuicoes=atribuicoes, carga=carga)
-    # O filtro por Edital é só apresentação (FR-6886, D-011): valor inválido mostra tudo.
-    leitura, opcoes_de_edital, edital_escolhido = atividades.filtrar(
-        leitura, request.GET.get("edital")
+    # Os filtros são só apresentação (FR-6886 da `160`, FR-9841 da `196`): valor inválido mostra
+    # tudo, e nenhum responde 404. O resumo é o de antes do filtro (FR-9850).
+    completa = leitura
+    leitura, filtro, opcoes_de_edital, opcoes_de_papel, resumo = atividades.filtrar(
+        leitura,
+        request.GET.get("edital"),
+        papel=request.GET.get("papel"),
+        situacao=request.GET.get("situacao"),
+        mostrar=request.GET.get("mostrar"),
+        agrupar=request.GET.get("agrupar"),
     )
+    pode_agrupar = atividades.pode_agrupar_por_edital(completa)
     return render(
         request,
         "interface/minhas_etapas.html",
         {
             "atividades": leitura,
+            "completa": completa,
+            "filtro": filtro,
+            "resumo": resumo,
+            "secoes": atividades.secoes(leitura, filtro),
+            "pode_agrupar": pode_agrupar,
+            "por_edital": (
+                atividades.por_edital(leitura) if pode_agrupar and filtro.agrupar else None
+            ),
             "opcoes_de_edital": opcoes_de_edital,
-            "edital_escolhido": edital_escolhido,
+            "opcoes_de_papel": opcoes_de_papel,
+            "edital_escolhido": filtro.edital,
             "onde_encontrar": atividades.ONDE_ENCONTRAR,
             "cobertura": atividades.COBERTURA,
             "cobertura_do_gestor": atividades.COBERTURA_DO_GESTOR,
