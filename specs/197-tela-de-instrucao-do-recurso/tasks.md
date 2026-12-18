@@ -111,6 +111,15 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 ---
 
+## Phase 8: A pendência pelo que o GPS sabe que falta (decisão de 18/12, depois da implementação)
+
+- [X] T025 [US1] Em `_providencias_da_instrucao` de `ps/interface/andamento.py`: a linha só para o recurso admitido, sem decisão, contra Resultado com parecer de texto e sem o parecer anexado; documento anexado sem parecer não a resolve (FR-9964)
+- [X] T026 [P] [US1] Testes: `test_a_pendencia_de_instruir_e_o_parecer_a_anexar_e_nao_a_falta_de_anexo` em `backend/tests/interface/test_minhas_atividades_papeis.py`, e o C08 sem linha nenhuma em `backend/tests/integration/treinamento/test_centro_nos_cenarios.py`
+- [X] T027 [US1] A ação *Recursos a instruir* na página do Edital, em `ps/interface/acoes.py`, dentro do bloco que já lê a base, sem contagem; teste em `backend/tests/interface/test_tela_de_instrucao.py` (FR-9965)
+- [X] T028 Spec (sessão de 18/12, FR-9964, FR-9965, SC-3755 revista), plano, quickstart, Visão e o achado
+
+---
+
 ## Dependencies & Execution Order
 
 - **Setup (T001)** → **Foundational (T002–T008)** → histórias.

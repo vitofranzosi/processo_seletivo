@@ -657,3 +657,12 @@ A implementação da spec 197 (#646) resolve o achado do #643: a instrução gan
 - **Sem migration:** a Maturidade não muda.
 
 **Como foi conferido:** pelos testes de `tests/interface/test_tela_de_instrucao.py` e pelos afetados de recursos, interface, treinamento e performance, contra PostgreSQL.
+
+### A pendência de instruir, pelo que o GPS sabe que falta (18/12/2026, 197)
+
+No C08, o navegador mostrou um recurso contra a publicação: não tem parecer, e a presidência sem a permissão de consultar inscrições não anexa documento. Mesmo assim, a linha lhe pedia ação. O usuário decidiu que não ter anexo não é, por si só, pendência.
+
+- **A linha** passa a existir só para o recurso com o parecer atacado a anexar (FR-9964). O recurso contra a publicação e o recurso com o parecer já anexado não geram linha para ninguém.
+- **A página do Edital** ganhou *Recursos a instruir*, a porta para anexar por iniciativa (FR-9965).
+- **A saída B do usuário** (impedimento à presidência quando só o Gestor pode anexar um documento necessário) não dispara: o GPS não tem sinal de "documento necessário", porque a fundamentação é texto livre.
+- **Na Visão:** o catálogo das providências e os avisos `#minhas-atividades-instruir` e da instrução em `#recursos`.

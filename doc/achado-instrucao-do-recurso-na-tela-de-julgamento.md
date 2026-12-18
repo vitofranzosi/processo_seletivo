@@ -95,3 +95,14 @@ A tela não mente, mas a linha pede uma ação que a presidência não pode prat
 - **C. Rever a Q-INS-2:** deixar a presidência anexar documento. É decisão de acesso, e pede spec.
 
 O padrão já testado (Resultado eliminado com parecer) não é afetado: ali a presidência anexa o parecer.
+
+### Decidido (18/12/2026)
+
+O usuário escolheu a saída B, com uma condição:
+
+> Use a saída B quando houver documento necessário à instrução que somente o Gestor possa anexar.
+> [...] Se o recurso já estiver suficientemente instruído, não crie pendência apenas pela ausência
+> de anexo.
+
+- **O que foi feito:** a pendência passou a ser o que o GPS sabe que falta, o parecer atacado ainda não anexado (FR-9964 da 197). O C08 não gera linha para ninguém. A página do Edital ganhou *Recursos a instruir* para anexar por iniciativa (FR-9965).
+- **O que não dispara:** a saída B. O GPS não sabe quando um documento é necessário, porque a fundamentação é texto livre, e nenhum sinal foi inventado. Se um dia o recurso declarar o documento que cita, a saída B passa a ter onde se apoiar.

@@ -3267,14 +3267,27 @@ class _Leitor:
         # aqui faria o mesmo trabalho aparecer duas vezes no mesmo cartão.
 
     def _providencias_da_instrucao(self):
-        """Os recursos admitidos, sem instrução e sem decisão (196, FR-9819, R-011).
+        """Os recursos admitidos e sem decisão, **com o parecer atacado a anexar** (FR-9819, 197).
 
         A instrução é de quem conduz (a permissão de gerir a comissão ou a presidência, como a tela
-        da peça diz), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
+        de instrução exige), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
         validade: uma consulta por Edital.
-        """
-        from django.db.models import Exists, OuterRef
 
+        **A pendência é o que o GPS sabe que falta, e não a ausência de anexo** (decisão do usuário
+        de 18/12, FR-9964). O parecer atacado é concreto: existe, tem texto e ainda não foi anexado.
+        O documento citado não é: a fundamentação é texto livre, e o GPS não sabe se ela pede um
+        documento, nem qual. Por isso o recurso contra a publicação — que não tem parecer — e o
+        recurso cujo parecer já foi anexado não geram linha para ninguém, nem impedida. Anexar
+        documento por iniciativa continua na tela de instrução, para quem pode, sem virar pendência.
+
+        "Tem texto" é a mesma pergunta do ato (`razao_sem_parecer`): o parecer da Avaliação que
+        produziu o Resultado, ou, no Resultado deliberado, o de alguma das Avaliações da
+        deliberação. Uma linha que pedisse o que o ato recusaria levaria a pessoa a uma tela sem o
+        que fazer, que é o que a FR-9840 proíbe.
+        """
+        from django.db.models import Exists, OuterRef, Q
+
+        from processo_seletivo.avaliacoes.models import Avaliacao
         from processo_seletivo.interface.providencias import Providencia
         from processo_seletivo.recursos.models import (
             AtoDeInstrucao,
@@ -3286,6 +3299,19 @@ class _Leitor:
         if not getattr(self, "_ha_recurso_esperando", False):
             return
 
+        com_texto = r"\S"
+        parecer_a_anexar = Q(
+            ~Q(resultado_atacado__origem="DELIBERACAO"),
+            resultado_atacado__avaliacao__parecer__regex=com_texto,
+        ) | Q(
+            Exists(
+                Avaliacao.objects.filter(
+                    deliberacao__resultado_id=OuterRef("resultado_atacado_id"),
+                    parecer__regex=com_texto,
+                )
+            ),
+            resultado_atacado__origem="DELIBERACAO",
+        )
         pecas = list(
             Recurso.objects.filter(inscricao__edital_id=self.edital.id)
             .filter(
@@ -3294,7 +3320,15 @@ class _Leitor:
                 )
             )
             .exclude(Exists(DecisaoRecurso.objects.filter(recurso_id=OuterRef("pk"))))
-            .exclude(Exists(AtoDeInstrucao.objects.filter(recurso_id=OuterRef("pk"))))
+            .exclude(
+                Exists(
+                    AtoDeInstrucao.objects.filter(
+                        recurso_id=OuterRef("pk"), especie=AtoDeInstrucao.Especie.PARECER
+                    )
+                )
+            )
+            .filter(resultado_atacado__isnull=False)
+            .filter(parecer_a_anexar)
             .order_by("id")
             .values_list("id", flat=True)
         )
@@ -3317,7 +3351,7 @@ class _Leitor:
                 natureza=INSTRUIR,
                 chave=(INSTRUIR, str(self.edital.id)),
                 onde="Recursos",
-                lugar="Recursos admitidos, ainda sem instrução",
+                lugar="Recursos admitidos, com o parecer atacado a anexar",
                 ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
                 situacao=PENDENTE,
                 responsavel=CONDUZ,

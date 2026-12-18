@@ -417,3 +417,23 @@ def test_o_orcamento_da_tela_nao_cresce_com_os_atos(
     client.get(tela(instruivel))
     with django_assert_num_queries(com_um):
         client.get(tela(instruivel))
+
+
+def test_a_pagina_do_edital_oferece_a_lista_a_quem_instrui_e_so_a_ele(
+    client, seletor_ligado, instruivel
+):
+    """A porta da iniciativa (197, FR-9964): sem depender da pendência de Minhas atividades.
+
+    Minhas atividades só cobra o parecer a anexar; anexar documento por iniciativa precisa de um
+    caminho que exista mesmo sem linha nenhuma, e ele é a ação do Edital.
+    """
+    centro = reverse("interface:detalhe", args=[instruivel["inscricao"].edital_id])
+    anterior = reverse("interface:pagina-anterior", args=[instruivel["inscricao"].edital_id])
+
+    identificar(client, PRESIDENCIA, [])
+    assert "recursos-a-instruir" in {a.chave for a in client.get(anterior).context["acoes"]}
+    assert lista(instruivel) in principal(client.get(centro))
+
+    identificar(client, JULGADORA, ["julgador"])
+    assert "recursos-a-instruir" not in {a.chave for a in client.get(anterior).context["acoes"]}
+    assert lista(instruivel) not in principal(client.get(centro))

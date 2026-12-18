@@ -171,26 +171,23 @@ def test_c08(client, cenario):
 
 
 def c08_destaca_classificar_a_lista(client, edital):
-    """SC-1471 e a instrução do recurso. A menção à lista sem inscritos é da `135`.
+    """SC-1471: a única ação da presidência. A menção à lista sem inscritos é da `135`.
 
-    O recurso admitido do C08 dá à presidência uma segunda ação desde a `196` (FR-9819): instruí-lo.
-    A presidência do cenário não tem o papel de julgar, e o #643 tornara a linha impedida, porque a
-    única tela de instrução era a de quem julga. Desde a `197` a instrução tem tela própria, aberta
-    pela base da gestão da comissão: a linha volta a ser ação, e o link abre a tela de instrução, e
-    não uma recusa (FR-9961, FR-9962, SC-3755)."""
+    O recurso admitido do C08 contesta a **publicação**, e não um Resultado individual: não há
+    parecer atacado a anexar, e o GPS não sabe se a fundamentação pede algum documento. Por isso não
+    há linha de instruir para ninguém, nem impedida (197, FR-9964; decisão do usuário de 18/12: "não
+    ter anexo não significa, por si só, que exista uma pendência"). Até a `197` a linha aparecia —
+    pedindo ação desde a `196`, e impedida desde o #643."""
     resposta = abrir(client, edital, "presidência")
     centro = resposta.context["centro"]
 
-    assert {item.titulo for item in centro.suas} == {
-        "Classificar a lista",
-        "Instruir 1 recurso admitido",
-    }
-    # Duas ações em fases diferentes: o Centro não elege uma em destaque, e as duas ficam à vista.
-    assert "Instruir 1 recurso admitido" in html(resposta)
-    assert not any(i.titulo.startswith("Instruir") for i in centro.impedidas)
-    [instruir] = [i for i in centro.suas if i.titulo == "Instruir 1 recurso admitido"]
-    assert "/instrucao" in instruir.p.url
-    assert client.get(instruir.p.url).status_code == 200
+    assert len(centro.suas) == 1
+    assert centro.destaque.item.titulo == "Classificar a lista"
+    assert centro.destaque.porque == c.PORQUE_UNICA
+    assert "É a única ação sua disponível agora." in html(resposta)
+    for grupo in (centro.suas, centro.impedidas):
+        assert not any(i.titulo.startswith("Instruir") for i in grupo)
+    assert "Instruir 1 recurso admitido" not in html(resposta)
     # O corte espera o prazo de recurso: a marca de espera diz até quando.
     assert centro.aguardando
 

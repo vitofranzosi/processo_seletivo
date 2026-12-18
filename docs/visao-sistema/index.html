@@ -2484,7 +2484,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Convocação</td><td><em>“Emitir N comunicações”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar o não atendimento de N convocações vencidas”</em> · <em>“Registrar o desfecho de N convocações prontas”</em> · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Documentos da convocação</td><td><em>“Conferir os documentos de N convocações”</em></td><td>Quem conduz ou confere documentos</td></tr>
           <tr><td>Recurso</td><td><em>“Decidir N recursos”</em> (o objeto de trabalho da 104)</td><td>Quem julga recursos</td></tr>
-          <tr><td>Recurso (196)</td><td><em>“Instruir N recursos admitidos”</em>: recurso admitido, ainda sem instrução nem decisão. Leva à tela de instrução do recurso, ou à lista dos recursos a instruir quando são vários. As duas abrem pela base da gestão da comissão, com ou sem o papel de julgar, desde a 197 (<a href="#minhas-atividades-instruir">ver</a>)</td><td>Quem conduz a seleção</td></tr>
+          <tr><td>Recurso (196)</td><td><em>“Instruir N recursos admitidos”</em>: recurso admitido, sem decisão, com o parecer atacado a anexar — contesta um Resultado com parecer, e o parecer ainda não foi anexado. Recurso contra a publicação, ou com o parecer já anexado, não gera linha (197). Leva à tela de instrução do recurso, ou à lista dos recursos a instruir quando são vários. As duas abrem pela base da gestão da comissão, com ou sem o papel de julgar, desde a 197 (<a href="#minhas-atividades-instruir">ver</a>)</td><td>Quem conduz a seleção</td></tr>
           <tr><td>Agenda publicada (196)</td><td><em>“Incluir N pessoas na agenda publicada”</em>: quem passou a participar depois da publicação e ficou sem horário vigente. Leva à agenda publicada, que oferece <span class="rotulo-ui">Agendar esta pessoa</span></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Validade (187)</td><td><em>“Registrar início da validade: o resultado definitivo foi publicado, e convocar depende do registro”</em> · <em>“A validade termina em dd/mm/aaaa. Prorrogue, se o Edital permitir e for o caso”</em>, a 60 dias ou menos do término, com <em>“até”</em> o término. Só na leitura do Edital inteiro, e só com a regra estruturada; no Centro, na fase Convocação, e em <span class="rotulo-ui">Minhas atividades</span> (<a href="#validade-telas">ver</a>)</td><td>Quem conduz a seleção</td></tr>
         </tbody>
@@ -7561,6 +7561,11 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         conduz, com ou sem o papel de julgar, com o link para a tela de instrução (um recurso) ou para <span class="rotulo-ui">Recursos a
         instruir</span> (vários). A presidência <strong>não</strong> recebe o papel de Julgador para isso (decisão do usuário de 18/12): o
         Julgador fica fora da cadeia de quem avaliou, e acumular os papéis desfaria a separação de funções.</p>
+      <p><strong>A linha só existe onde o GPS sabe o que falta</strong> (decisão do usuário de 18/12): o parecer atacado, com texto,
+        ainda não anexado. Não ter anexo não é, por si só, pendência. O recurso contra a publicação — o do C08 — não tem parecer, e
+        o GPS não sabe se a fundamentação pede algum documento: não gera linha para ninguém, nem impedida. Anexar documento por
+        iniciativa continua possível pela ação <span class="rotulo-ui">Recursos a instruir</span>, na página do Edital, para quem
+        gere a comissão ou preside o Processo.</p>
     </div>
     <div class="aviso aviso-lacuna">
       <span class="titulo">O que Minhas atividades não cobre, por decisão</span>
@@ -11217,7 +11222,8 @@ não é    a posição na ordem cai porque OUTRA pessoa foi corrigida</pre>
         <span class="rotulo-ui">Recursos a instruir</span>, abertas pela <strong>base da gestão da comissão</strong> — gerir a comissão
         ou presidir o Processo, a mesma pergunta que o ato já fazia. A permissão de julgar não é exigida e não basta: quem só julga
         recebe a recusa que diz o que bastaria. A peça de quem julga perdeu o formulário e ganhou o link
-        <span class="rotulo-ui">Instruir este recurso</span>, para quem tem a base.
+        <span class="rotulo-ui">Instruir este recurso</span>, para quem tem a base. A página do Edital oferece
+        <span class="rotulo-ui">Recursos a instruir</span> a quem tem a base, desde a publicação, sem depender de pendência.
       </p>
       <p>
         <strong>A tela mostra só o que serve para escolher o que anexar:</strong> o protocolo do recurso, o objeto atacado, a situação,
