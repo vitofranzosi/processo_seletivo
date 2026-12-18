@@ -223,6 +223,35 @@ O difícil é **onde** rodar a derivação para o Elaborador. As oito linhas (29
 **Por quê.** Rodar a derivação em todo Edital publicado da unidade para quem tem `edital:retificar`
 custaria o que a D-009 existe para evitar.
 
+**A classificação e a medição (T049, T051, 17/12).** Lidas as sete emissões com
+`quem_resolve=RETIFICA` em `interface/andamento.py`, e a célula de `responsavel=RETIFICA` da reversão:
+
+| Linha | Célula | De conteúdo ou de estado |
+|---|---|---|
+| 29 | "Consolidar ‹Etapa›" impedido pelo bloqueio da regra | estado: o bloqueio sai dos resultados da Etapa |
+| 41 | "Congelar a relação" inviável pela data da extração | conteúdo **e** estado: a data é do conteúdo, mas só pesa com a relação ainda não congelada |
+| 42 | "Congelar a relação sucessora" | estado: a relação congelada e a extração anterior |
+| 45 | "Observar a extração" recusada | estado: a recusa é do app do sorteio |
+| 47 | "Anular e sortear de novo"; "Realizar o sorteio" obsoleto | estado: a relação sucedida |
+| 58 | "Retificar o Edital para declarar a reversão" | estado: a ocupação apurada |
+| 60 | acervo sem quadro | estado: a Supervisão |
+| 77 | "Convocar" sem forma de comunicação | conteúdo **e** estado: a forma é do conteúdo, mas só pesa na convocação |
+
+**Nenhuma é só de conteúdo**: todas pedem o estado que a derivação calcula, e não há sinal barato
+para o pré-filtro. Medido em 17/12 na cópia do banco da auditoria (`ps_196_visual`, os vinte
+cenários e o `seed_demo`), com um Elaborador da unidade: **21 Editais publicados, 2181 consultas
+para derivar todos (≈104 por Edital)**, e **nenhum** com saída por Retificação naquele momento. É o
+custo que a D-009 existe para evitar.
+
+**Pela FR-9848, volta ao usuário.** As alternativas, para a decisão dele:
+- **(a)** aceitar o custo para quem tem `edital:retificar`, com teto por Edital publicado — a página do
+  Elaborador passaria de dezenas a milhares de consultas numa unidade com 20 a 30 Editais;
+- **(b)** manter a saída onde ela é barata: no Centro de Controle do Edital, para o Elaborador, e em
+  "Impedidas" de quem conduz, com "resolve quem elabora Retificações" (o que já existe desde o
+  incremento A). Quem conduz chama quem elabora; o Elaborador não é chamado pela página;
+- **(c)** um sinal gravado no momento em que o impedimento nasce. Contraria a D-002 (nada gravado):
+  seria a segunda fonte de verdade que a `160` e a `196` recusaram.
+
 **Descartado.** Mostrar a saída só ao Elaborador que também preside. Seria a cobertura parcial de um
 papel, o argumento da decisão 004 da `160` que a D-001 reviu.
 

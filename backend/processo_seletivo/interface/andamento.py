@@ -3234,6 +3234,9 @@ class _Leitor:
         from processo_seletivo.interface.providencias import Providencia
 
         recursos = [o for o in self.trabalho if o.natureza == "recursos"]
+        # A instrução só procura peça onde há recurso esperando decisão (196): a contagem já está
+        # aqui, e sem ela a consulta da instrução custaria uma a mais em todo Edital.
+        self._ha_recurso_esperando = bool(recursos)
         if recursos:
             objeto = recursos[0]
             self.providencias.append(
@@ -3241,6 +3244,7 @@ class _Leitor:
             )
         else:
             quantos = acoes.recursos_aguardando_decisao(self.edital)
+            self._ha_recurso_esperando = bool(quantos)
             if quantos:
                 self.providencias.append(
                     Providencia(
@@ -3273,6 +3277,9 @@ class _Leitor:
             JuizoDeAdmissibilidade,
             Recurso,
         )
+
+        if not getattr(self, "_ha_recurso_esperando", False):
+            return
 
         pecas = list(
             Recurso.objects.filter(inscricao__edital_id=self.edital.id)

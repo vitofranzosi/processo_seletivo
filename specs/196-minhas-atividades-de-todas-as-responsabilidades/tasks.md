@@ -165,10 +165,12 @@ com quem resolve, e o Elaborador vê "Retificar o Edital" com o link da Retifica
 
 - [X] T047 [P] [US2] (C) Teste em `T/interface/test_minhas_atividades.py`: toda linha de "Impedidas" diz quem resolve; o impedimento que a própria pessoa resolve por outra base leva à saída (linha 63); nenhuma impedida aparece em "Aguardando prazo" (FR-9817, FR-9818, FR-9831)
 - [X] T048 [US2] (C) Em `M/interface/andamento.py`: `quem_resolve` nas células das linhas 19 e 50; onde a derivação não souber, a frase "o GPS não identifica quem resolve" (FR-9818). Teste em `T/unit/interface/test_andamento_situacoes.py`
-- [ ] T049 [US2] (D) Classificar as linhas 29, 41, 42, 45, 47, 58, 60 e 77 em **de conteúdo** e **de estado**, lendo cada emissão em `M/interface/andamento.py`, e registrar a tabela em `specs/196-minhas-atividades-de-todas-as-responsabilidades/research.md`, no R-012
+- [X] T049 [US2] (D) Classificar as linhas 29, 41, 42, 45, 47, 58, 60 e 77 em **de conteúdo** e **de estado**, lendo cada emissão em `M/interface/andamento.py`, e registrar a tabela em `specs/196-minhas-atividades-de-todas-as-responsabilidades/research.md`, no R-012
 - [ ] T050 [US2] (D) Para as de conteúdo: a condição vira função pura sobre o conteúdo da versão vigente, lida pela derivação e por `retificacoes_como_saida(escopo)` em `M/interface/prefiltros.py`; a constante `ATO_DA_SAIDA_POR_RETIFICACAO`; e a linha de "Requerem sua ação" para todo Elaborador da unidade, com o motivo e `url_da_saida` (FR-9816, R-012)
-- [ ] T051 [US2] (D) Medir, com 1 e com 30 Editais, o custo das de estado sem sinal barato; registrar em `specs/196-minhas-atividades-de-todas-as-responsabilidades/verificacao.md` e **levar ao usuário** as que não couberem, sem implementá-las (FR-9848)
+  - **Não feita (17/12):** a classificação do T049 achou só linhas que dependem de estado; nenhuma condição é só de conteúdo. Espera a decisão do usuário sobre o R-012.
+- [X] T051 [US2] (D) Medir, com 1 e com 30 Editais, o custo das de estado sem sinal barato; registrar em `specs/196-minhas-atividades-de-todas-as-responsabilidades/verificacao.md` e **levar ao usuário** as que não couberem, sem implementá-las (FR-9848)
 - [ ] T052 [P] [US2] (D) Teste em `T/interface/test_minhas_atividades.py`: em todo estado com célula *Impedido* de saída por Retificação de conteúdo, um Elaborador da unidade tem "Retificar o Edital" e quem conduz tem a linha em "Impedidas" com "resolve quem elabora Retificações" (SC-3611)
+  - **Não feita (17/12):** depende do T050.
 
 **Checkpoint US2**: quickstart D1, D2.
 
