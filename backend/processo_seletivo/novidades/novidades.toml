@@ -32,8 +32,43 @@ procurar o Edital na lista.
 """
 documentacao = "minhas-atividades"
 destino = "interface:minhas-etapas"
-prs = [639, 640, 641, 643]
+prs = [639, 640, 641, 643, 647, 648]
 specs = ["196"]
+
+[[nota]]
+id = "tela-de-instrucao-do-recurso"
+data = 2026-12-18
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Instrua o recurso numa tela própria, sem precisar julgá-lo"
+resumo = """
+Quem conduz a seleção agora anexa o parecer contestado numa tela só de instrução, sem precisar do
+papel de quem julga. A tela mostra só o necessário para instruir, e a decisão continua com quem
+julga.
+"""
+exemplo = """
+Um candidato recorre da nota da Prova de Títulos do Edital 12/2026. A presidente abre Minhas
+atividades, lê "Instruir 1 recurso admitido", anexa o parecer, e quem julga passa a vê-lo na hora.
+"""
+documentacao = "recursos"
+destino = "interface:minhas-etapas"
+prs = [649]
+specs = ["197"]
+
+[[nota]]
+id = "cenarios-para-minhas-atividades"
+data = 2026-12-18
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Três seleções fictícias novas para treinar Minhas atividades"
+resumo = """
+Três Processos fictícios novos mostram, no ambiente de treinamento, uma atividade impedida, um
+resultado a publicar e outro esperando o fim do prazo de recurso.
+"""
+documentacao = "cenarios-de-treinamento"
+requer_configuracao = "CENARIOS_DE_TREINAMENTO"
+prs = [645]
+specs = []
 
 # A #637 tem sete correções da auditoria de 17/12, e um PR só cabe numa nota: fica a da Retificação,
 # que era um defeito de valor gravado. As outras — o retorno da decisão de recurso, o que está em
