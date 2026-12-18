@@ -33,7 +33,7 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 | `publicar-resultado` | `views.py:12245` | parcial: frase, sem próximo nem volta | marco | o bloco do marco (FR-10027) |
 | `recurso-julgar` | `views.py:13791` | ✓ "Em seguida" escrito no modelo | bloco | passa a usar o parcial comum (FR-10015) |
 | `recurso-admitir` | `views.py:13697` | ✗ nem a frase | bloco | frase, "Em seguida" (recurso, instruir), volta |
-| `recurso-instruir` | `views.py:13575` | ✗ nem a frase | bloco | idem; **muda de rota no #649** (tela própria da `197`): o inventário segue a rota que estiver na `main` |
+| `recurso-instruir` | `instrucao_do_recurso.py:131` (desde o #649, a tela própria da `197`) | parcial: "Instrução registrada." | bloco | "Em seguida" (recurso, instruir) e a volta ao Centro e aos recursos a instruir |
 | `publicar-resultado-da-etapa` | `resultados_da_etapa.py:22` | ✗ **sai para o portal** | bloco | responde na gestão, com o link do documento (FR-10011) |
 | `publicacoes-das-inscricoes` | `inscricoes_publicadas.py:45` | parcial: frase e "Voltar ao Edital" | bloco | "Em seguida" (a natureza da publicação das inscrições vem com o #648) |
 | `validade-do-processo-seletivo` | `views.py:14510` | parcial: frase | bloco | "Em seguida" e volta |

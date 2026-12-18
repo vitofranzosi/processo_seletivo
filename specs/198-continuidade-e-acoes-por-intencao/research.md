@@ -19,8 +19,8 @@ uma linha por rota, com a resposta de hoje e a forma de retorno proposta. O resu
   seguida" escrito no próprio modelo, desde a U1.
 - **1 sai da gestão**: a publicação do resultado da Etapa (`resultados_da_etapa.py:45`).
 - **As demais têm a frase do gravado e param aí**: sem próximo passo, sem quem age, sem volta. A
-  Distribuição e as telas dela (7 rotas) têm ainda a trilha sem o Edital. Duas rotas do recurso
-  (admitir, instruir) não têm nem a frase.
+  Distribuição e as telas dela (7 rotas) têm ainda a trilha sem o Edital. A admissão do recurso não
+  tem nem a frase.
 - Não se usa `django.contrib.messages`: a frase vem da sessão (gravada no `POST`, lida com `pop` no
   `GET`) ou de `?ato=`, `?feito=`, `?julgado=`. O "Em seguida" das telas novas se lê no mesmo sinal,
   como o bloco do marco já faz (só depois de um ato, e uma vez).
@@ -157,7 +157,7 @@ FR-543c e FR-543d da `037`): *"Peça a alguém com a permissão de retificar …
 tem os nomes de papel que o Centro usa (`andamento.PAPEIS`: "Quem elabora Retificações", "Quem publica
 resultado") **[cód]**.
 
-**Decisão.** A linha que a pessoa não pode praticar (se a `Q-OP-1` a mantiver) usa o nome do papel do
+**Decisão.** A linha que a pessoa não pode praticar (`Q-OP-1`: só a quem conduz) usa o nome do papel do
 andamento, e não a frase da permissão. A frase da `037`, nas recusas, **não muda**: ela responde a um
 ato tentado, e é a que a FR-486 da `033` prende. A pergunta "a pessoa pode?" é a mesma que o conjunto
 de ações já responde; "quem pode?" é uma tabela fixa por intenção (retificar → quem elabora
@@ -168,7 +168,7 @@ encerramento → o Gestor), escrita uma vez ao lado da repartição.
 vigente, e ainda não existe. O cartão nomeia **papéis**, que não dependem de quem está na unidade. Se a
 `161` entrar, o cartão pode passar a nomear pessoas — fora desta spec.
 
-**Quem conduz** (a opção A da `Q-OP-1`): `pode_gerir_comissao(ator, edital.processo)`, a mesma
+**Quem conduz** (`Q-OP-1`): `pode_gerir_comissao(ator, edital.processo)`, a mesma
 pergunta que o conjunto de ações já faz para o relatório e a formalização.
 
 ## R-010 — Encerrar e cancelar no alto da página

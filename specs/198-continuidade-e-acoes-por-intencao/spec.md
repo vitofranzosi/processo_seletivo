@@ -4,10 +4,10 @@
 
 **Created**: 2026-12-18
 
-**Status**: Especificada, clarificada e planejada em 18/12/2026 ([plano](plan.md),
-[pesquisa](research.md)). Nada implementado e **sem `tasks.md`**: as tarefas esperam as respostas do
-usuário às perguntas `Q-OP-` e, no incremento B, a validação com a equipe
-([validação](validacao-com-a-equipe.md)).
+**Status**: Especificada, clarificada, planejada e com tarefas em 18/12/2026 ([plano](plan.md),
+[pesquisa](research.md), [tarefas](tasks.md)). As três perguntas `Q-OP-` foram respondidas pelo
+usuário no mesmo dia, todas na recomendada. O **incremento A** segue para a implementação; o **B**
+espera a validação com a equipe ([validação](validacao-com-a-equipe.md)).
 
 **Input**: o bloco **Operação** do
 [plano de evolução da auditoria de experiência operacional de 17/12/2026](../../doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md)
@@ -82,6 +82,18 @@ da validação do protótipo dele.
 
 ## Clarifications
 
+### Session 2026-12-18 (respostas do usuário)
+
+O usuário aceitou as três recomendações ("Aceito as três"):
+
+- Q: Quem vê a linha de uma ação que a pessoa não pode praticar? → A: **Só quem conduz o Edital**
+  (presidência ativa ou gestão da comissão), em texto, sem link, com o papel que pode (`Q-OP-1`,
+  alternativa A; FR-10020).
+- Q: As ações que vão para o cartão saem de "Administração e histórico"? → A: **Saem**: cada ação
+  aparece num lugar só (`Q-OP-2`, alternativa A; FR-10023).
+- Q: O cartão por intenção espera a validação? → A: **Sim.** O incremento B espera a validação com a
+  equipe; o A segue já (`Q-OP-3`, alternativa A; FR-10025).
+
 ### Session 2026-12-18 (`/speckit-clarify`)
 
 A clarificação não achou ambiguidade que o material lido não resolvesse; as três perguntas que
@@ -98,7 +110,9 @@ restam são de **produto** e vão ao usuário (abaixo), sem decisão aqui. Resol
 - Q: O Centro de um Edital cancelado entra? → A: **Não.** O cancelado cai na página anterior, sem
   andamento (achado da auditoria); a OP-2 vale onde o Centro existe.
 
-### Perguntas ao usuário (abertas em 18/12/2026)
+### Perguntas ao usuário (abertas e respondidas em 18/12/2026)
+
+As respostas estão na primeira sessão acima; as tabelas ficam como registro das alternativas.
 
 #### Q-OP-1 — A linha da intenção que a pessoa não pode praticar aparece?
 
@@ -222,13 +236,13 @@ No C13, a presidência precisa prorrogar as inscrições. Hoje ela procura no al
 é "Retificar", no fim da página; se ela não é Elaboradora, lê *"Peça a alguém com a permissão de
 retificar"*. Depois, ao lado de "O que fazer agora", o cartão **"Precisa fazer outra coisa?"** tem
 "Corrigir o Edital ou mudar uma data", que leva à Retificação a quem pode, e diz "quem elabora
-Retificações propõe; depois, homologação e publicação" a quem não pode (conforme `Q-OP-1`).
+Retificações propõe; depois, homologação e publicação" a quem conduz e não pode (`Q-OP-1`).
 
-**Why this priority**: é o achado B1/B2, mas depende de validação (`Q-OP-3`): a hipótese de que a
-pessoa procura pela intenção, no alto, ainda não foi vista com gente.
+**Why this priority**: é o achado B1/B2, mas depende de validação (`Q-OP-3`, decidida: B espera a
+validação): a hipótese de que a pessoa procura pela intenção, no alto, ainda não foi vista com gente.
 
 **Independent Test**: no C13, como Elaborador, o cartão tem a linha com link para a Retificação; como
-presidência sem o papel, a linha está em texto, com o papel (opção A da `Q-OP-1`).
+presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
 
 **Acceptance Scenarios**:
 
@@ -241,8 +255,8 @@ presidência sem o papel, a linha está em texto, com o papel (opção A da `Q-O
    intenção oferece "Retomar as inscrições", e não "Suspender".
 4. **Given** uma ação que não existe, cuja chave está desligada ou que o estado do Edital não permite,
    **When** qualquer pessoa abre o Centro, **Then** a linha **não aparece** — nem em texto.
-5. **Given** um avaliador alocado, **When** ele abre o Centro, **Then** o cartão não aparece, ou só com
-   o que ele pode fazer (conforme `Q-OP-1`).
+5. **Given** um avaliador alocado, **When** ele abre o Centro, **Then** o cartão traz só o que ele pode fazer,
+   e não aparece se não houver nada (`Q-OP-1`).
 
 ---
 
@@ -355,22 +369,23 @@ presidência sem o papel, a linha está em texto, com o papel (opção A da `Q-O
 - **FR-10019**: A linha que a pessoa pode praticar MUST levar à tela do ato, onde a autorização e a
   confirmação continuam sendo as de hoje. Nenhuma linha MUST praticar ato.
 - **FR-10020**: A linha de uma ação que existe, está ligada e é compatível com o estado, mas não é da
-  pessoa, MUST seguir a `Q-OP-1`: na recomendada, aparece **só a quem conduz o Edital**, em texto, sem
-  link, com **o papel** que pode ("quem elabora Retificações propõe"), e MUST NOT nomear permissão.
+  pessoa, MUST aparecer **só a quem conduz o Edital** (presidência ativa ou gestão da comissão), em
+  texto, sem link, com **o papel** que pode ("quem elabora Retificações propõe"), e MUST NOT nomear
+  permissão (`Q-OP-1`). A quem não conduz, MUST NOT aparecer.
 - **FR-10021**: O nome da linha MUST ser o da intenção, e o nome do GPS MUST aparecer junto, em tom
   menor ("por Retificação: homologada e publicada antes de valer"), para que a pessoa reconheça a tela
   ao chegar.
 - **FR-10022**: Sem nenhuma linha para a pessoa, o cartão MUST NOT aparecer.
-- **FR-10023**: As ações que vão para o cartão MUST seguir a `Q-OP-2`: na recomendada, saem de "Ações
-  e consultas do Edital" e de "Interromper o Edital", e cada ação aparece num lugar só.
+- **FR-10023**: As ações que vão para o cartão MUST sair de "Ações e consultas do Edital" e de
+  "Interromper o Edital", e cada ação MUST aparecer num lugar só (`Q-OP-2`).
 - **FR-10024**: A nota de cobertura de Minhas atividades, que hoje manda as ações por intenção "ao
   Centro de Controle de cada Edital", MUST passar a nomear o cartão ("Precisa fazer outra coisa?, no
   Centro de cada Edital").
 
 #### C. Validação e governança
 
-- **FR-10025**: O incremento B MUST ser validado com a equipe **antes** da implementação (salvo
-  resposta B da `Q-OP-3`), com o roteiro de [validacao-com-a-equipe.md](validacao-com-a-equipe.md). O
+- **FR-10025**: O incremento B MUST ser validado com a equipe **antes** da implementação (`Q-OP-3`),
+  com o roteiro de [validacao-com-a-equipe.md](validacao-com-a-equipe.md). O
   incremento A MUST NOT esperar a validação.
 - **FR-10026**: A seção "Operação e ajuda" (a governança aprovada em 17/12) MUST constar do plano: o
   que esta spec muda em fluxo existente e em ajuda contextual, e o que os tutoriais da operação (onda

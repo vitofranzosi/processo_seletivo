@@ -20,8 +20,8 @@ de retorno de cada uma: 31 já respondem como a regra pede, 40 mudam.
 **B — intenção (OP-2).** No Centro, abaixo de "O que fazer agora", o cartão "Precisa fazer outra
 coisa?" reparte o conjunto de ações que a página já calcula (a `104`) em cinco intenções, com o nome da
 intenção e o do GPS. O que não existe, está desligado, é incompatível com o estado ou está desabilitado
-não aparece. A linha que a pessoa não pode praticar segue a `Q-OP-1`. **B só entra em tarefas depois
-da validação** (`Q-OP-3`) e do merge de A.
+não aparece. A linha que a pessoa não pode praticar aparece só a quem conduz, com o papel (`Q-OP-1`). **B só
+entra em implementação depois da validação** (`Q-OP-3`) e do merge de A.
 
 ## Technical Context
 
@@ -60,7 +60,7 @@ regra de estilo, uma frase da nota de cobertura
 |---|---|---|
 | I. Linguagem ubíqua | a intenção com o nome do GPS ao lado (FR-10021); nomes de papel do andamento, e não de permissão (R-009); código em português | passa |
 | II. Imutabilidade | nada é gravado nem alterado; a Retificação continua sendo o único caminho de mudar o publicado, e o cartão o diz | passa |
-| III. Negar por padrão | link só ao que a `104` oferece à pessoa; a tela do ato continua autorizando; a linha de quem não pode é texto, sem link, e (na `Q-OP-1` recomendada) só a quem conduz | passa |
+| III. Negar por padrão | link só ao que a `104` oferece à pessoa; a tela do ato continua autorizando; a linha de quem não pode é texto, sem link, e só a quem conduz (`Q-OP-1`) | passa |
 | III. LGPD | nenhum dado pessoal novo na tela: o "Em seguida" é o que o Centro já mostra à mesma pessoa | passa |
 | IV. Regras explícitas | uma regra de retorno escrita (D-003) e um inventário conferido; a disponibilidade tem uma fonte só (D-005) | passa |
 | V. Rastreabilidade | cada FR/SC com o teste previsto abaixo; o guardião do inventário pega a rota nova | passa |
@@ -159,18 +159,18 @@ mais uma função em `views.py`, que passa de catorze mil linhas; o resto são m
    `redirect("portal:…")` no código da view. As provas com banco ficam em uma rota por forma, nos
    cenários (quickstart).
 
-**Dependências de A.** O #649 (tela própria de instrução, `197`) muda as rotas do recurso; o #648 traz
-a natureza da publicação das inscrições. A pode começar antes deles, mas o inventário segue a `main`:
-quem mergear depois ajusta as linhas dessas rotas. Recomendado: começar A depois do #649.
+**Dependências de A.** O #649 (tela própria de instrução, `197`) entrou na `main` em 18/12: a rota
+`recurso-instruir` é a da tela própria. O #647 e o #648 não tocam o que A usa (a publicação das
+inscrições recebe o "Em seguida" sem recorte, R-002).
 
 ## Como o incremento B se faz (depois da validação)
 
 1. `acoes.por_intencao(conjunto, *, comunicados, avisos, conduz)` devolve as cinco intenções, cada
-   uma com as linhas praticáveis (a `Acao` da `104`, sem motivo) e, se `conduz` e a `Q-OP-1` A, as
+   uma com as linhas praticáveis (a `Acao` da `104`, sem motivo) e, se `conduz` (`Q-OP-1`), as
    não praticáveis com o papel (tabela fixa, R-009). A ação com `motivo` não entra (FR-10018).
 2. `_por_intencao.html` no Centro, dentro da coluna de "O que fazer agora", depois dela (R-011).
    Encerrar e cancelar por último, em peso fraco (UX-1702).
-3. Se a `Q-OP-2` for A: as ações que foram para o cartão saem de "Ações e consultas do Edital" e de
+3. As ações (`Q-OP-2`) que foram para o cartão saem de "Ações e consultas do Edital" e de
    "Interromper o Edital"; o cartão recolhido deixa de existir se ficar vazio.
 4. A nota de cobertura de Minhas atividades nomeia o cartão (FR-10024).
 
@@ -201,7 +201,7 @@ Nenhuma violação a justificar. O que foi recusado por excesso está no researc
 tabela de transições (R-002), parâmetro de origem (R-004), bloco único com dois modos (R-003), prova
 com banco de todas as rotas (R-012), resolvedor de pessoas (R-009).
 
-## Perguntas que ficam com o usuário
+## Perguntas ao usuário
 
-`Q-OP-1` (quem vê a linha que não pode praticar), `Q-OP-2` (as ações saem ou ficam em "Administração e
-histórico") e `Q-OP-3` (B espera a validação), na spec. Nenhuma bloqueia o incremento A.
+Nenhuma. As três (`Q-OP-1` a `Q-OP-3`) foram respondidas em 18/12, todas na recomendada, e o plano já
+as seguia. O que resta ao usuário é o resultado da validação de B.

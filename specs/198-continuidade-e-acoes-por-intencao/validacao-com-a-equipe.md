@@ -19,7 +19,7 @@ mesma rodada da validação de Minhas atividades (`196`), depois dela, com as me
 |---|---|---|
 | A: o bloco "Em seguida" depois do ato, a volta ao Centro, a trilha com o Edital | **Não**: estende o padrão da convocação e da `139`, que a equipe já usa e que a auditoria achou exemplar | **Depois** da implementação, para confirmar (SC-3804). Não bloqueia |
 | A: a publicação do resultado da Etapa ficar na gestão | Não: é defeito (B4) | Não se valida |
-| B: o cartão no alto, os nomes da intenção, a linha "quem pode" | **Sim**: supõe que a pessoa procura pela intenção, no alto, e não pelo nome do instrumento, no fim da página | **Antes** da implementação (`Q-OP-3`, opção A) |
+| B: o cartão no alto, os nomes da intenção, a linha "quem pode" | **Sim**: supõe que a pessoa procura pela intenção, no alto, e não pelo nome do instrumento, no fim da página | **Antes** da implementação (`Q-OP-3`, decidido em 18/12) |
 
 ## Participantes
 
@@ -80,7 +80,7 @@ usado, e a frase literal da pessoa sobre "quem pode".
 ## Quando a validação termina
 
 Com todas as sessões feitas e um `resultado-da-validacao.md` nesta pasta, com o que cada pessoa fez e
-disse. Nenhum achado vira mudança por conta própria: as decisões de interface (`Q-OP-1`, `Q-OP-2` e o
+disse. Nenhum achado vira mudança por conta própria: as decisões de interface (rever a `Q-OP-1` ou a `Q-OP-2`, e o
 que a Parte 1 mostrar sobre o lugar e os nomes do cartão) são do usuário. **O incremento B só entra em
 tarefas depois disso.**
 

@@ -37,7 +37,7 @@ make test-pg DB_NAME=ps_198 PYTEST_ADDOPTS="tests/interface/test_continuidade_do
 | Cenário | Entrar como | Conferir |
 |---|---|---|
 | C13 | Elaborador | "Corrigir o Edital ou mudar uma data" na primeira dobra, com link |
-| C13 | `treino.presidencia`, sem papel | a mesma linha em texto, com o papel (`Q-OP-1` A) |
+| C13 | `treino.presidencia`, sem papel | a mesma linha em texto, com o papel (`Q-OP-1`) |
 | C02 | Gestor | "Ver as inscrições recebidas (3)"; "Suspender as inscrições" |
 | C02 | `treino.avaliacao1` | o cartão não aparece |
 | C14 | Gestor | "Encerrar ou cancelar o Edital", por último, levando à tela que mostra o que falta |

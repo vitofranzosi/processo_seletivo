@@ -58,7 +58,7 @@ Precisa fazer outra coisa?
     a tela de cada um mostra antes o que ainda está em aberto
 ```
 
-**Quem não pode** (`Q-OP-1`, opção A — só a quem conduz): a linha em texto, sem link:
+**Quem não pode** (`Q-OP-1` — só a quem conduz): a linha em texto, sem link:
 *"Corrigir o Edital ou mudar uma data — quem elabora Retificações propõe; depois, homologação e
 publicação."* Nenhuma linha nomeia permissão (FR-10020).
 
