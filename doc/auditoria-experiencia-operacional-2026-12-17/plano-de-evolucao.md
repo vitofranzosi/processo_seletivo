@@ -178,6 +178,10 @@ Critério: cada exemplo se resolve sem campo novo, **ou** o estudo demonstra o c
 decisão sobre tipo de Etapa sai daqui, com evidência. Validação: duas ou três pessoas que elaboram,
 com os protótipos. Dep.: nenhuma — pode começar em paralelo com a onda 2, por ser estudo.
 
+*18/12: os protótipos estão em [`prototipos-composicao.html`](prototipos-composicao.html), e o bloco de
+15 minutos da validação, com os achados da construção, em
+[`roteiro-validacao-composicao.md`](roteiro-validacao-composicao.md).*
+
 **COMP-2 · Implementação** do que a COMP-1 validar, mais a ajuda da composição que a auditoria
 apontou (Caráter, Peso, alcance e efeito sem explicação; Cronograma sem bloco de ajuda; o documento
 do barema que vem de passo posterior). Dep.: COMP-1 e decisão do usuário.
