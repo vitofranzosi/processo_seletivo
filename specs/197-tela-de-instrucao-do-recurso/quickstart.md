@@ -8,27 +8,31 @@ Roteiro de validação para depois da implementação. Ele não descreve como im
 
 - O ambiente da gestão de pé, com `INTERFACE_SELETOR_IDENTIDADE=true` (sem ele, `/gestao/` devolve 503).
 - Um banco com o cenário de treinamento do recurso, **C08**, carregado
-  (`CENARIOS_DE_TREINAMENTO=true`, `carregar_cenario_de_treinamento`, roteiro em
-  `doc/cenarios-de-treinamento/`). Ele tem um recurso admitido, sem instrução, e uma presidência
-  **sem** o papel de julgar.
+  (`CENARIOS_DE_TREINAMENTO=true`, `carregar_cenarios_de_treinamento --cenario C08`, roteiro em
+  `doc/cenarios-de-treinamento/`). Ele tem um recurso admitido **contra a publicação**, sem
+  instrução, e uma presidência **sem** o papel de julgar.
+- **Nenhum cenário de treinamento tem recurso admitido contra um Resultado eliminado com parecer.**
+  O caminho da presidência que anexa o parecer (SC-3750) é conferido pelos testes
+  (`test_tela_de_instrucao.py`, `test_minhas_atividades_papeis.py`), e não por este roteiro.
 
-## 1. A presidência instrui sem julgar (SC-3750, SC-3755)
+## 1. Sem o que o GPS saiba que falta, não há pendência (SC-3755, FR-9964, FR-9965)
 
-1. Entre como a presidência do C08, sem marcar papel nenhum.
-2. Abra Minhas atividades. **Esperado:** "Instruir 1 recurso admitido" entre as pendentes, e não
-   entre as impedidas.
-3. Siga o link. **Esperado:** a tela de instrução daquele recurso, com protocolo, objeto e situação;
-   *"Anexar o parecer atacado"*; no lugar dos documentos, a frase do que falta; **sem** a
-   fundamentação; **sem** nada de admissibilidade ou decisão.
-4. Marque o parecer, escreva uma razão e envie. **Esperado:** *"Instrução registrada."*, o parecer
-   listado como anexado, com quando e por quem, e o parecer não oferecido de novo.
-5. Abra o Centro do Edital. **Esperado:** a linha "Instruir" sumiu (o recurso já tem instrução).
+1. Entre como a presidência do C08 (`treino.presidencia`), sem marcar papel nenhum.
+2. Abra Minhas atividades. **Esperado:** nenhuma linha "Instruir", nem pendente nem impedida. O
+   recurso contesta a publicação e não tem parecer a anexar.
+3. Abra o Edital SIM08/2026. **Esperado:** a ação *Recursos a instruir*. Siga-a e abra o recurso.
+   **Esperado:** a tela de instrução, com protocolo, objeto e situação; a frase de que não há parecer
+   a instruir; a frase do que falta para anexar documento, **sem** dizer que o parecer continua
+   instruível; **sem** a fundamentação; **sem** formulário; **sem** nada de admissibilidade ou
+   decisão.
 
 ## 2. O Gestor vê a fundamentação e os documentos (US2, `Q-INS-1` A)
 
-1. Entre como alguém com o papel Gestor e abra a tela de instrução do mesmo recurso, pela lista
+1. Entre como alguém com o papel Gestor e abra a tela de instrução do mesmo recurso, pela ação
    *Recursos a instruir* do Edital.
 2. **Esperado:** a fundamentação e os documentos da inscrição ainda não anexados.
+3. Anexe um documento, com uma razão. **Esperado:** *"Instrução registrada."*, o documento listado
+   como anexado, e *"Não há mais o que anexar a este recurso."*.
 
 ## 3. A separação (SC-3751, SC-3752)
 

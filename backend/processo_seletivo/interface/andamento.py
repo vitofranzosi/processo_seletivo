@@ -86,14 +86,6 @@ JULGA, RETIFICA, CONFERE, RETIFICACAO = "julga", "retifica", "confere", "retific
 #: Os dois papéis da passagem ao setor (153, FR-6108): nenhum é da comissão, e por isso a frase
 #: nomeia quem os exerce na unidade.
 ACESSOS, SETOR = "acessos", "setor"
-#: A razão da instrução impedida (196, FR-9818), sem ponto final: a linha o acrescenta. Diz onde a
-#: instrução está, e **não** recomenda conceder o papel de Julgador a quem conduz: o Julgador fica
-#: fora da cadeia de quem avaliou e divulgou, e acumular os dois só para abrir a tela desfaria a
-#: separação de funções (decisão do usuário, 18/12). A saída é a evolução registrada em
-#: `doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md`.
-RAZAO_DA_INSTRUCAO_SEM_JULGAR = (
-    "Hoje a instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos"
-)
 PAPEIS = {
     CONDUZ: "Quem conduz a seleção",
     PUBLICA: "Quem publica resultado",
@@ -3275,14 +3267,27 @@ class _Leitor:
         # aqui faria o mesmo trabalho aparecer duas vezes no mesmo cartão.
 
     def _providencias_da_instrucao(self):
-        """Os recursos admitidos, sem instrução e sem decisão (196, FR-9819, R-011).
+        """Os recursos admitidos e sem decisão, **com o parecer atacado a anexar** (FR-9819, 197).
 
         A instrução é de quem conduz (a permissão de gerir a comissão ou a presidência, como a tela
-        da peça diz), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
+        de instrução exige), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
         validade: uma consulta por Edital.
-        """
-        from django.db.models import Exists, OuterRef
 
+        **A pendência é o que o GPS sabe que falta, e não a ausência de anexo** (decisão do usuário
+        de 18/12, FR-9964). O parecer atacado é concreto: existe, tem texto e ainda não foi anexado.
+        O documento citado não é: a fundamentação é texto livre, e o GPS não sabe se ela pede um
+        documento, nem qual. Por isso o recurso contra a publicação — que não tem parecer — e o
+        recurso cujo parecer já foi anexado não geram linha para ninguém, nem impedida. Anexar
+        documento por iniciativa continua na tela de instrução, para quem pode, sem virar pendência.
+
+        "Tem texto" é a mesma pergunta do ato (`razao_sem_parecer`): o parecer da Avaliação que
+        produziu o Resultado, ou, no Resultado deliberado, o de alguma das Avaliações da
+        deliberação. Uma linha que pedisse o que o ato recusaria levaria a pessoa a uma tela sem o
+        que fazer, que é o que a FR-9840 proíbe.
+        """
+        from django.db.models import Exists, OuterRef, Q
+
+        from processo_seletivo.avaliacoes.models import Avaliacao
         from processo_seletivo.interface.providencias import Providencia
         from processo_seletivo.recursos.models import (
             AtoDeInstrucao,
@@ -3294,6 +3299,19 @@ class _Leitor:
         if not getattr(self, "_ha_recurso_esperando", False):
             return
 
+        com_texto = r"\S"
+        parecer_a_anexar = Q(
+            ~Q(resultado_atacado__origem="DELIBERACAO"),
+            resultado_atacado__avaliacao__parecer__regex=com_texto,
+        ) | Q(
+            Exists(
+                Avaliacao.objects.filter(
+                    deliberacao__resultado_id=OuterRef("resultado_atacado_id"),
+                    parecer__regex=com_texto,
+                )
+            ),
+            resultado_atacado__origem="DELIBERACAO",
+        )
         pecas = list(
             Recurso.objects.filter(inscricao__edital_id=self.edital.id)
             .filter(
@@ -3302,40 +3320,43 @@ class _Leitor:
                 )
             )
             .exclude(Exists(DecisaoRecurso.objects.filter(recurso_id=OuterRef("pk"))))
-            .exclude(Exists(AtoDeInstrucao.objects.filter(recurso_id=OuterRef("pk"))))
+            .exclude(
+                Exists(
+                    AtoDeInstrucao.objects.filter(
+                        recurso_id=OuterRef("pk"), especie=AtoDeInstrucao.Especie.PARECER
+                    )
+                )
+            )
+            .filter(resultado_atacado__isnull=False)
+            .filter(parecer_a_anexar)
             .order_by("id")
             .values_list("id", flat=True)
         )
         if not pecas:
             return
-        # **A instrução é de quem conduz, e a tela dela é de quem julga.** A peça e a lista de
-        # recursos exigem `recursos_admitir.PERMISSAO` na entrada, antes do bloco da instrução:
-        # quem preside sem o papel de julgar seguia o link e era recusado (FR-9840; o achado de
-        # 18/12, na Visão do Sistema). Abrir a peça a quem só conduz daria a ele a fundamentação do
-        # candidato sem papel que a conceda; por isso a tela fica como está, e a linha diz a
-        # verdade: para quem responde pela condução e não julga, o ato está **impedido**. Ninguém o
-        # resolve hoje pela interface — é limitação da tela, e não falta de papel —, e a linha diz
-        # que o GPS não identifica quem resolve (FR-9818). A quem não conduz, nada muda.
-        abre = self.alcance.julga
+        # **A instrução é de quem conduz, e tem tela própria** (197, FR-9961, FR-9962). Até ali a
+        # única tela era a peça de quem julga, que exige a permissão de julgar, e o #643 tornou a
+        # linha impedida para quem conduzia sem julgar. A tela de instrução abre pela base da gestão
+        # da comissão, que é a pergunta do próprio ato: a linha volta a ser pendente para quem
+        # conduz, com ou sem o papel de julgar, e leva à tela, e não à peça.
         sua = self.alcance.pratica(CONDUZ)
-        impedida = sua and not abre
+        pode = self.alcance.pode(CONDUZ)
         url = (
-            reverse("interface:recurso", args=[pecas[0]])
+            reverse("interface:recurso-instrucao", args=[pecas[0]])
             if len(pecas) == 1
-            else reverse("interface:recursos", args=[self.edital.id])
+            else reverse("interface:recursos-a-instruir", args=[self.edital.id])
         )
         self.providencias.append(
             Providencia(
                 natureza=INSTRUIR,
                 chave=(INSTRUIR, str(self.edital.id)),
                 onde="Recursos",
-                lugar="Recursos admitidos, ainda sem instrução",
+                lugar="Recursos admitidos, com o parecer atacado a anexar",
                 ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
-                situacao=IMPEDIDO if impedida else PENDENTE,
+                situacao=PENDENTE,
                 responsavel=CONDUZ,
                 sua=sua,
-                url=url if abre and (sua or self.alcance.pode(CONDUZ)) else "",
-                razao=RAZAO_DA_INSTRUCAO_SEM_JULGAR if impedida else "",
+                url=url if (sua or pode) else "",
                 contagem=len(pecas),
             )
         )

@@ -120,6 +120,21 @@ doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md   # o desfecho (R-013)
 interface, ao lado dos outros módulos de tela (`avisos.py`, `relatorio.py`), e o domínio continua em
 `recursos/application/`.
 
+## Nota de 18/12, depois da implementação
+
+O C08 mostrou um recurso contra a publicação sem nada que a presidência pudesse anexar, e a linha
+pedia ação. Pela decisão do usuário (spec, *Clarifications*), a pendência passou a ser só o parecer
+atacado a anexar (FR-9964), e a página do Edital ganhou a ação *Recursos a instruir* (FR-9965), a
+porta para anexar por iniciativa.
+
+- **A derivação** (`_providencias_da_instrucao`) continua numa consulta por Edital. O filtro do
+  parecer com texto entra na mesma consulta: por junção, no Resultado comum; por `EXISTS`, no
+  deliberado.
+- **A ação do Edital** fica dentro do bloco de `acoes.py` que já lê a base da gestão. Não tem
+  contagem no rótulo, e por isso não acrescenta consulta.
+- **"Documento necessário" não tem sinal no GPS**, e não se inventou um. Por isso a saída B do
+  usuário não dispara hoje.
+
 ## Ordem de implementação
 
 Um incremento só, um PR. A ordem abaixo é a de dependência, e cada passo tem o seu teste antes do
@@ -157,6 +172,8 @@ código. As [tarefas](tasks.md) agrupam os mesmos passos por história, e a tril
 | FR-9961, FR-9962 | `test_minhas_atividades_papeis.py` |
 | FR-9963 | `test_tela_de_instrucao.py` e o teste do seletor |
 | SC-3750, SC-3755 | `test_centro_nos_cenarios.py` (C08) e o quickstart |
+| FR-9964 | `test_minhas_atividades_papeis.py` (documento sem parecer mantém a linha; parecer anexado a tira) e o C08 (contra a publicação, sem linha) |
+| FR-9965 | `test_tela_de_instrucao.py` (a ação na página do Edital, só a quem tem a base) |
 | UX-1650 a UX-1652 | `test_tela_de_instrucao.py`: vocabulário, retorno, recusa na própria tela, trilha de navegação |
 
 ## Riscos

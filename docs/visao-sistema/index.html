@@ -2484,7 +2484,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Convocação</td><td><em>“Emitir N comunicações”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar o não atendimento de N convocações vencidas”</em> · <em>“Registrar o desfecho de N convocações prontas”</em> · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Documentos da convocação</td><td><em>“Conferir os documentos de N convocações”</em></td><td>Quem conduz ou confere documentos</td></tr>
           <tr><td>Recurso</td><td><em>“Decidir N recursos”</em> (o objeto de trabalho da 104)</td><td>Quem julga recursos</td></tr>
-          <tr><td>Recurso (196)</td><td><em>“Instruir N recursos admitidos”</em>: recurso admitido, ainda sem instrução nem decisão. Leva à peça, ou à lista de recursos quando são vários. As duas telas exigem a permissão de julgar: para quem conduz sem esse papel, a providência é <em>Impedida</em>, sem link, e diz que hoje a instrução fica na tela de julgamento (<a href="#minhas-atividades-instruir">ver</a>)</td><td>Quem conduz a seleção</td></tr>
+          <tr><td>Recurso (196)</td><td><em>“Instruir N recursos admitidos”</em>: recurso admitido, sem decisão, com o parecer atacado a anexar — contesta um Resultado com parecer, e o parecer ainda não foi anexado. Recurso contra a publicação, ou com o parecer já anexado, não gera linha (197). Leva à tela de instrução do recurso, ou à lista dos recursos a instruir quando são vários. As duas abrem pela base da gestão da comissão, com ou sem o papel de julgar, desde a 197 (<a href="#minhas-atividades-instruir">ver</a>)</td><td>Quem conduz a seleção</td></tr>
           <tr><td>Agenda publicada (196)</td><td><em>“Incluir N pessoas na agenda publicada”</em>: quem passou a participar depois da publicação e ficou sem horário vigente. Leva à agenda publicada, que oferece <span class="rotulo-ui">Agendar esta pessoa</span></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Validade (187)</td><td><em>“Registrar início da validade: o resultado definitivo foi publicado, e convocar depende do registro”</em> · <em>“A validade termina em dd/mm/aaaa. Prorrogue, se o Edital permitir e for o caso”</em>, a 60 dias ou menos do término, com <em>“até”</em> o término. Só na leitura do Edital inteiro, e só com a regra estruturada; no Centro, na fase Convocação, e em <span class="rotulo-ui">Minhas atividades</span> (<a href="#validade-telas">ver</a>)</td><td>Quem conduz a seleção</td></tr>
         </tbody>
@@ -7554,17 +7554,18 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <div class="aviso aviso-nota" id="minhas-atividades-instruir">
       <span class="titulo">“Instruir o recurso”, para quem preside sem o papel de julgar</span>
-      <p>A instrução é de quem conduz, mas a peça e a lista de recursos exigem a permissão de julgar (<code>_peca_para_julgar</code> e
-        <code>recursos_do_edital</code>, em <code>interface/views.py</code>), a mesma limitação descrita em <a href="#recursos">Instrução</a>.
-        Até a correção de 18/12, a linha <em>“Instruir N recursos admitidos”</em> pedia ação e levava à recusa, contra a FR-9840. Agora,
-        para quem responde pela condução e não tem o papel de Julgador, ela fica em <em>Impedidas</em>, sem link, com <em>“Hoje a
-        instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos.”</em> e <em>“o GPS não identifica quem
-        resolve”</em>; no Centro, ela vai para as esperas. Quem conduz e julga continua com a linha em <em>Requerem sua ação</em> e o link.
-        A linha <strong>não recomenda conceder o papel de Julgador à presidência</strong> (decisão do usuário de 18/12): o Julgador fica
-        fora da cadeia de quem avaliou, e acumular os papéis só para abrir a tela desfaria a separação de funções. A tela da peça também
-        não foi aberta a quem só conduz, porque isso lhe daria a fundamentação do candidato sem papel que a conceda. A saída —
-        permitir a instrução a quem tem a responsabilidade, sem lhe dar o que é de quem julga — está registrada em
-        <code>doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md</code> e em <a href="#evolucoes-codigo">Falta código</a>.</p>
+      <p>A instrução é de quem conduz. Até a 197, a única tela onde ela se praticava era a peça de quem julga, que exige a permissão de
+        julgar (<code>_peca_para_julgar</code>, em <code>interface/views.py</code>): a linha <em>“Instruir N recursos admitidos”</em>
+        levava à recusa e, depois da correção de 18/12 (#643), ficava em <em>Impedidas</em>, sem link. Desde a 197 a instrução tem
+        <a href="#recursos">tela própria</a>, aberta pela base da gestão da comissão, e a linha volta a <em>Requerem sua ação</em> para quem
+        conduz, com ou sem o papel de julgar, com o link para a tela de instrução (um recurso) ou para <span class="rotulo-ui">Recursos a
+        instruir</span> (vários). A presidência <strong>não</strong> recebe o papel de Julgador para isso (decisão do usuário de 18/12): o
+        Julgador fica fora da cadeia de quem avaliou, e acumular os papéis desfaria a separação de funções.</p>
+      <p><strong>A linha só existe onde o GPS sabe o que falta</strong> (decisão do usuário de 18/12): o parecer atacado, com texto,
+        ainda não anexado. Não ter anexo não é, por si só, pendência. O recurso contra a publicação — o do C08 — não tem parecer, e
+        o GPS não sabe se a fundamentação pede algum documento: não gera linha para ninguém, nem impedida. Anexar documento por
+        iniciativa continua possível pela ação <span class="rotulo-ui">Recursos a instruir</span>, na página do Edital, para quem
+        gere a comissão ou preside o Processo.</p>
     </div>
     <div class="aviso aviso-lacuna">
       <span class="titulo">O que Minhas atividades não cobre, por decisão</span>
@@ -11210,17 +11211,33 @@ não é    a posição na ordem cai porque OUTRA pessoa foi corrigida</pre>
       O caminho é o inverso: quem gere a comissão ou preside o Processo pratica um <strong>ato de
       instrução</strong> (<span class="rotulo-ui">Anexar o parecer atacado</span>, <span class="rotulo-ui">Anexar
       o documento — …</span>, <span class="rotulo-ui">Razão da instrução</span>, <span class="rotulo-ui">Instruir o
-      recurso</span>). Quem julga aquele recurso passa a alcançar aquela prova, enquanto ele não for
+      recurso</span>), numa tela própria. Quem julga aquele recurso passa a alcançar aquela prova, enquanto ele não for
       decidido; decidido ou inadmitido, o acesso termina e o registro de que houve instrução permanece.
       A trilha registra espécie e escopo, nunca conteúdo.
     </p>
-    <div class="aviso aviso-nota"><span class="titulo">Na tela, instruir pede também o papel de julgador</span>
+    <div class="aviso aviso-nota"><span class="titulo">A tela de instrução é de quem instrui, e não de quem julga (197)</span>
       <p>
-        O ato de instrução é da gestão da comissão, mas a tela da peça só abre para quem tem a permissão
-        de julgar. Na prática, quem instrui pela interface acumula os dois papéis — comum numa equipe de
-        duas ou três pessoas.
-        Desde 18/12, o Centro e <a href="#minhas-atividades">Minhas atividades</a> dizem isso a quem conduz sem o papel de julgar:
-        <em>“Instruir N recursos admitidos”</em> lhe aparece impedida, e não como ação com link.
+        Até a 197, a instrução morava na peça de quem julga, que só abre com a permissão de julgar: quem presidia sem julgar não
+        instruía pela interface. Agora ela tem tela própria, <span class="rotulo-ui">Instruir o recurso …</span>, e uma lista,
+        <span class="rotulo-ui">Recursos a instruir</span>, abertas pela <strong>base da gestão da comissão</strong> — gerir a comissão
+        ou presidir o Processo, a mesma pergunta que o ato já fazia. A permissão de julgar não é exigida e não basta: quem só julga
+        recebe a recusa que diz o que bastaria. A peça de quem julga perdeu o formulário e ganhou o link
+        <span class="rotulo-ui">Instruir este recurso</span>, para quem tem a base. A página do Edital oferece
+        <span class="rotulo-ui">Recursos a instruir</span> a quem tem a base, desde a publicação, sem depender de pendência.
+      </p>
+      <p>
+        <strong>A tela mostra só o que serve para escolher o que anexar:</strong> o protocolo do recurso, o objeto atacado, a situação,
+        o que já foi anexado (quando, por quem e a razão) e se há parecer a anexar, ou por que não há. A
+        <strong>fundamentação</strong> e os <strong>documentos</strong> da inscrição aparecem só a quem pode anexar documento — a base
+        e a permissão de consultar inscrições, que é do Gestor —, porque é a fundamentação que diz qual documento a pessoa cita. A
+        presidência sem essa permissão anexa só o parecer, e lê o que falta para anexar documento (decisões do usuário de 18/12). A
+        tela <strong>nunca</strong> mostra quem recorreu, o protocolo da inscrição, o texto do parecer, a admissibilidade nem a decisão
+        além da situação, e não oferece ato nenhum além da instrução. Com desfecho, diz que não se instrui mais.
+      </p>
+      <p>
+        <strong>A leitura fica na trilha:</strong> cada abertura da tela de um recurso em curso registra
+        <em>“Leitura do recurso para instruir”</em>, com a base que autorizou e o escopo — <em>com</em> ou <em>sem a fundamentação</em>,
+        e quantos documentos foram listados —, nunca o conteúdo. A lista não registra, porque não mostra conteúdo de peça.
       </p>
     </div>
 
@@ -11246,6 +11263,7 @@ não é    a posição na ordem cai porque OUTRA pessoa foi corrigida</pre>
       <dt>Admissibilidade e julgamento</dt><dd><code>recursos/application/admitir.py</code> · <code>julgar.py</code></dd>
       <dt>Consequência e vedação de piora</dt><dd><code>recursos/domain/consequencia.py</code> · <code>pejus.py</code></dd>
       <dt>Instrução</dt><dd><code>recursos/application/instruir.py</code></dd>
+      <dt>A tela de instrução</dt><dd><code>interface/instrucao_do_recurso.py</code> · <code>recursos/application/selectors.py</code> (<code>recursos_a_instruir</code>)</dd>
       <dt>Sinal no painel</dt><dd><code>interface/supervisao.py</code> · <code>sinais_do_recurso</code></dd>
       <dt>Telas</dt><dd><code>portal/templates/portal/recorrer.html</code> · <code>recurso.html</code> · <code>interface/templates/interface/recurso.html</code> · <code>recursos.html</code></dd>
     </dl></div></details>
@@ -17160,7 +17178,6 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="rolagem"><table>
       <thead><tr><th>O quê</th><th>O que acontece</th><th>Evidência</th></tr></thead>
       <tbody>
-        <tr><td><strong>A instrução do recurso só se faz na tela de quem julga</strong></td><td>A instrução é de quem conduz, mas a peça e a lista de recursos exigem a permissão de julgar. Quem preside sem esse papel vê a instrução <em>Impedida</em>, e ninguém a resolve hoje pela interface. Conceder o papel de Julgador à presidência não é a saída, porque desfaz a separação de funções. Falta permitir a instrução a quem tem a responsabilidade, sem lhe dar a admissibilidade nem a decisão. Ver <a href="#minhas-atividades-instruir">Minhas atividades</a></td><td><code>doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md</code>; <code>interface/views.py</code> (<code>_peca_para_julgar</code>, <code>recursos_do_edital</code>)</td></tr>
         <tr><td><strong>Toda Retificação invalida a publicação das inscrições</strong>, no Edital com CPF coincidente decidido</td><td>As Etapas seguintes ficam <em>Impedido</em> até o Publicador emitir a publicação sucessora, com motivo, e o bloqueio volta a cada Retificação, mesmo só de datas. Confirmado no 101/2026; <strong>não corrigido</strong>, e a saída é decisão do usuário. Ver <a href="#cpf-coincidente-gates">o que fica bloqueado</a></td><td><code>doc/achado-retificacao-invalida-a-publicacao-das-inscricoes.md</code>; <code>coincidencias/application/divergencias.py</code></td></tr>
         <tr><td><strong>A apuração da ocupação não fica obsoleta com a Retificação da reversão</strong></td><td>Ela continua <em>vigente</em>, com um número calculado sob outra norma, num ato que decide vaga. Raro: exige retificar a reversão depois de apurar</td><td><code>ocupacao/application/selectors.py</code> (<code>causas_de_obsolescencia</code>: <strong>sete</strong> causas — ordem sucedida, corte, quadro retificado, movimento, efeito, acréscimo e declaração —, nenhuma de reversão; <code>_quadro_retificado</code> compara só a linha do quadro)</td></tr>
         <tr><td><strong>O desfecho da convocação não tem sucessão pela tela</strong></td><td>A convocação já se corrige com motivo (120). O desfecho não: <span class="rotulo-ui">Registrar desfecho</span> só aparece enquanto não há desfecho, e a inércia de quem já aceitou, ou um desfecho errado, não se registra pela interface</td><td><code>convocacao/models.py</code> (a sucessão existe no modelo); <code>convocacao.html</code></td></tr>
@@ -17371,6 +17388,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       
         <tr><td>A Publicadora não via <em>“Publicar o resultado”</em> em lista pessoal nenhuma, e o Gestor a quem o Centro dizia <em>“2 ações são suas”</em> abria Minhas atividades vazia</td><td>196 (#638 a #641, 18/12): Minhas atividades reúne os papéis da unidade, a formalização e o Gestor onde ninguém preside, e a faixa saiu da Lista</td><td><code>interface/atividades.py</code>; <code>specs/196-*/</code></td></tr>
         <tr><td><em>“Instruir o recurso”</em> pedia ação a quem preside sem o papel de julgar, e o link levava à recusa</td><td>Correção de 18/12: para essa pessoa a providência é <em>Impedida</em>, sem link, e diz que a instrução fica na tela de julgamento, sem recomendar conceder o papel de Julgador. A evolução que falta continua em <em>Atrapalha quem opera</em></td><td><code>interface/andamento.py</code> (<code>_providencias_da_instrucao</code>); <code>tests/interface/test_minhas_atividades_papeis.py</code></td></tr>
+        <tr><td>A instrução do recurso só se fazia na tela de quem julga</td><td>197 (18/12): tela própria de instrução e lista dos recursos a instruir, abertas pela base da gestão da comissão, sem o papel de julgar. A tela mostra só o que serve para escolher o que anexar, e a leitura entra na trilha. A linha de Minhas atividades voltou a ser ação, com o link para a tela</td><td><code>interface/instrucao_do_recurso.py</code>; <code>tests/interface/test_tela_de_instrucao.py</code></td></tr>
         <tr><td>A Retificação abria dizendo que nove campos tinham sido alterados, e <em>“Sem restrição”</em> gravava o mesmo que <em>“Não declarado”</em>; encerrar o Edital dizia <em>“Nenhuma pendência”</em> com ações abertas no Centro; a decisão de recurso não dizia o que vinha depois</td><td>#637 (18/12), as correções da auditoria operacional de 17/12</td><td><code>tests/interface/test_retificar_opcao_vazia.py</code>; <code>interface/em_aberto.py</code>; <code>recurso.html</code></td></tr></tbody>
     </table></div>
 
@@ -17509,6 +17527,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>18/12/2026</td><td>A implementação da spec 197, empilhada sobre o PR da spec (#646) e com o #643</td><td><a href="#recursos">Instrução</a>: a tela própria de instrução, a lista dos recursos a instruir, o que a tela mostra e a quem, e a leitura na trilha. <a href="#minhas-atividades-instruir">Minhas atividades</a>: a linha de instruir volta a ser ação, com o link para a tela. A linha da instrução sai de <em>Atrapalha quem opera</em> e entra nos problemas resolvidos. Sem migration: a Maturidade não muda. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>18/12/2026</td><td><code>main</code> em <code>039f37f8</code>: a spec 196 (#638 a #641) e as correções da auditoria operacional de 17/12 (#637)</td><td><a href="#minhas-atividades">Minhas atividades</a> reescrita para a 196: as bases da presidência, das alocações, da designação e dos papéis da unidade, os grupos <em>Requerem sua ação</em>, <em>Impedidas</em> e <em>Aguardando prazo</em>, o resumo e os filtros, a data com a origem, o custo por papel, a matriz conferida e o que fica fora. A faixa de <a href="#acoes-disponiveis">Ações disponíveis</a> saiu da Lista; o Gestor deixa de conduzir onde há presidência ativa, no <a href="#centro-de-controle">Centro</a> e na página; duas providências novas (instruir o recurso e incluir na agenda publicada). Do #637: a Retificação com uma opção por valor, o que está em aberto na tela de encerrar o Edital, o retorno da decisão de recurso e o botão de encerrar na página do Processo. Um achado, corrigido no mesmo dia: <a href="#minhas-atividades-instruir">“Instruir o recurso” levava a uma tela que recusa quem só preside</a>, e agora é <em>Impedida</em> para essa pessoa. Duas notas nas Novidades (138) e o registro de curadoria sem pendência. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>17/12/2026</td><td><code>main</code> em <code>66a08bf5</code>, #632 (o achado de que toda Retificação invalida a publicação das inscrições)</td><td>Em <a href="#cpf-coincidente-gates">o que fica bloqueado</a>, o defeito confirmado no 101/2026 — a Retificação só de datas deixa as Etapas <em>Impedido</em> —, a causa na assinatura da participação, por que só morde com caso decidido, o contorno pelo Publicador e as três saídas que esperam decisão do usuário. Entrou também em <a href="#evolucoes-codigo">Falta código</a>, em <em>Atrapalha quem opera</em>. O #632 é só documentação: a Maturidade não muda. Sem nota nas Novidades, porque nada foi entregue. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>17/12/2026</td><td><code>main</code> em <code>e9c017ee</code>: a spec 194, mergeada pelo #629, e a liberação em produção dos comunicados e da suspensão</td><td>Seção nova, <a href="#suspensao-das-inscricoes">Suspensão e retomada das inscrições</a>. Os <a href="#comunicados-do-edital">Comunicados do Edital</a> passam a <em>Implementado</em>: L-1 cumprida pela 194 e L-2 pelo aceite, estendido ao motivo da suspensão. Acompanham <em>Onde o GPS está</em>, o catálogo, os e-mails ao candidato, o cancelamento pela titular, o Cronograma, as rotas, as decisões do usuário, a contagem das Novidades (136 notas) e a <a href="#maturidade">Maturidade</a>, recontada sobre <code>e9c017ee</code>. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
@@ -17566,6 +17585,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="aviso aviso-risco">
       <span class="titulo">Onde esta documentação não alcança</span>
       <ul>
+        <li>A atualização da 197 (18/12) foi escrita junto da implementação, na branch dela, e descreve o código como ele está nessa branch. A tela foi conferida pelos testes de <code>tests/interface/test_tela_de_instrucao.py</code>, contra PostgreSQL.</li>
         <li>A atualização de 18/12 (196 e #637) foi feita sobre a <code>main</code> em <code>039f37f8</code>, pela leitura das descrições dos PRs, da <code>spec.md</code> da 196 e do código mergeado: os rótulos vêm de <code>minhas_etapas.html</code>, <code>lista.html</code>, <code>confirmar.html</code>, <code>processo_detalhe.html</code> e <code>recurso.html</code>, e as bases e as frases de cobertura, de <code>interface/atividades.py</code> e <code>interface/cobertura.py</code>. <strong>Nenhuma tela foi percorrida</strong> nesta atualização e a suíte não rodou aqui; as telas foram vistas pelas sessões que implementaram. O achado da instrução do recurso veio da leitura de <code>andamento.py</code> e de <code>_peca_para_julgar</code>; o teste da correção o reproduz — reprova o código anterior e passa com o novo —, e nenhuma tela foi percorrida. A Maturidade não foi recontada: a 196 acrescenta módulos à interface, sem migration nem tabela.</li>
         <li>A atualização de 17/12 (#632) foi feita por leitura direta do documento <code>doc/achado-retificacao-invalida-a-publicacao-das-inscricoes.md</code> e da descrição do #632, na <code>main</code> em <code>66a08bf5</code>. No código da <code>main</code> conferi só os pontos centrais, por busca: o <code>versao.id</code> dentro da assinatura de <code>aferir</code>, o filtro da divergência (<code>sucessoras__isnull</code> e assinatura diferente da atual) em <code>publicacoes_das_inscricoes</code>, o código <code>ato_anterior_precisa_de_sucessor</code> e a gravação da assinatura em <code>publicar_inscricoes</code>; o resto não foi relido, e o defeito <strong>não foi reproduzido de novo</strong>: a reprodução é a do documento, num teste descartável de 17/12 sobre <code>34209c49</code>, não versionado. Nenhuma tela foi percorrida e a suíte inteira não rodou.</li>
         <li>A atualização de 17/12 da 194 e da liberação foi feita sobre a <code>main</code> em <code>e9c017ee</code>, por leitura da <code>spec.md</code>, dos contratos e da <code>auditoria-de-ui.md</code> da 194 e do código mergeado: os rótulos vêm de <code>suspensao_das_inscricoes.html</code>, <code>centro_do_edital.html</code>, <code>_periodo.html</code> e <code>_rascunho_fechado.html</code>, e os assuntos dos e-mails, de <code>suspensao_atos.py</code>. As telas foram percorridas no banco de demonstração durante a implementação, e não de novo nesta atualização. A 195 (#630) entrou na contagem e não está descrita.</li>
