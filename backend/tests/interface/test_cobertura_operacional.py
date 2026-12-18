@@ -36,7 +36,7 @@ def test_as_naturezas_da_pagina_sao_as_que_ela_emite():
     from processo_seletivo.interface import atividades
 
     emitidas = {"coincidencia_cpf", "edital", "retificacao", "recursos"} | {
-        f"processo_{chave}" for chave in ("comissao", "ativar", "encerrar")
+        f"processo_{chave}" for chave in ("comissao", "encerrar")
     }
     assert set(cobertura.DA_PAGINA) == emitidas
     assert atividades.linhas_do_processo is not None

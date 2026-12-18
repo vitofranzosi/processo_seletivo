@@ -759,11 +759,12 @@ def providencia_do_objeto(objeto):
 def linhas_do_processo(ator, escopo):
     """As atividades do Processo inteiro, para o Gestor (196, FR-9821, FR-9822, FR-9827).
 
-    Três leituras em lote para a unidade, cada uma pelo estado gravado:
+    Duas leituras em lote para a unidade, cada uma pelo estado gravado:
     - **constituir a comissão** (linha 8): Processo ativo sem presidência ativa;
-    - **ativar o Processo** (linha 6): Processo em elaboração que já tem Edital publicado — o
-      certame foi aberto, e a ativação é o registro formal da abertura (`atos_processo`);
     - **encerrar o Processo** (linha 86, `Q-MA-4`): Processo ativo cujos Editais são todos finais.
+    **Ativar o Processo (linha 6) não entra**: a publicação do primeiro Edital já o ativa
+    (`publish_edital`, a ativação derivada), e o Processo em elaboração não tem Edital publicado. A
+    versão anterior cobrava justamente esse estado, que não acontece (code review de 18/12).
     O encerramento do **Edital** continua fora: a validade mantém a convocação possível depois das
     listas concluídas, e "pode encerrar" seria convite errado (D-002).
     """
@@ -795,18 +796,6 @@ def linhas_do_processo(ator, escopo):
                     "comissao",
                     "Constituir a comissão e designar a presidência",
                     reverse("interface:comissao", args=[processo.id]),
-                )
-            )
-    if ator.can("processo:ativar"):
-        for processo in processos.filter(status=ProcessoSeletivo.Status.EM_ELABORACAO).filter(
-            Exists(editais.filter(status=Edital.Status.PUBLICADO))
-        ):
-            pedidos.append(
-                (
-                    processo,
-                    "ativar",
-                    "Ativar o Processo",
-                    reverse("interface:processo-ato", args=[processo.id, "ativar"]),
                 )
             )
     if ator.can("processo:encerrar"):
@@ -1260,7 +1249,9 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
             ator=ator,
             editais_presididos=presididos,
             agora=agora,
-            editais_da_conferencia=[edital.id for edital, _ in conferencia.values()],
+            editais_da_conferencia={
+                edital_id: perfis for edital_id, (_, perfis) in conferencia.items()
+            },
         )
     )
     agora = agora or timezone.now()

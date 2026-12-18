@@ -195,7 +195,9 @@ própria, e por isso aparece também no Centro:
 
 Fora da derivação por Edital, porque não são de um Edital: **Constituir a comissão** (linha 8) e
 **Encerrar o Processo** (linha 86), lidas em lote pelos Processos da unidade, para o Gestor, como
-providências de Processo; **Ativar o Processo** (linha 6), pela mesma leitura.
+providências de Processo. **Ativar o Processo** (linha 6) fica fora: a publicação do primeiro
+Edital já ativa o Processo (a ativação derivada de `publish_edital`), e o estado "em elaboração com
+Edital publicado", que a primeira versão cobrava, não acontece (code review de 18/12).
 
 "Quem resolve" onde falta (linhas 19 e 50) é preenchido na própria célula, na fonte.
 

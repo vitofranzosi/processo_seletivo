@@ -210,3 +210,21 @@ def test_a_porta_nega_fora_do_escopo(client, seletor_ligado, edital_a, etapa_a2,
     for nome in ("agenda-remarcar", "agenda-cancelar"):
         assert client.get(url(nome, edital_a, etapa_a2, pessoa)).status_code in (403, 404)
     assert client.post(url("agenda-reenviar", edital_a, etapa_a2), {}).status_code in (403, 404)
+
+
+def test_a_derivacao_pede_incluir_quem_entrou_depois_da_publicacao(
+    gestor, edital_a, etapa_a2, inscritas, publicada
+):
+    """196, FR-9821, linha 37 (code review de 18/12): a regra existia, e a leitura da agenda a
+    calava antes dela, para toda agenda publicada. Aqui, pela derivação inteira."""
+    from processo_seletivo.interface import andamento as a
+
+    def incluir():
+        andamento = a.do_edital(edital_a, gestor)
+        return [p for p in andamento.providencias if p.natureza == a.AGENDA]
+
+    assert incluir() == []
+    inscrever(edital_a, 1, primeiro=90)
+    [celula] = incluir()
+    assert celula.ato == "Incluir 1 pessoa na agenda publicada"
+    assert celula.url == url("agenda-publicada", edital_a, etapa_a2)

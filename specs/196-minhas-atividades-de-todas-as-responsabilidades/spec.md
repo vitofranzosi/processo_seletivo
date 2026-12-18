@@ -584,7 +584,8 @@ requisito só a fixa.
   concluir e submeter a Retificação (linha 10), corrigir a Retificação devolvida (linha 11), com o
   motivo da devolução, analisar a Retificação (linha 12) e publicá-la (linha 13) — MUST ser ação de
   todo portador do papel na unidade, e a linha MUST dizer quem iniciou o documento. **Ativar o
-  Processo** (linha 6) MUST ser ação do Gestor.
+  Processo** (linha 6) fica fora: a publicação do primeiro Edital já ativa o Processo, e não há
+  ativação pendente a cobrar (code review de 18/12).
 - **FR-9823**: **Analisar os casos de CPF coincidente** (linha 17) MUST alcançar também o membro
   alocado à conferência de todos os Perfis, como a regra de quem analisa já prevê, sem duplicar o
   e-mail que existe.

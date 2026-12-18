@@ -59,13 +59,13 @@ DA_PAGINA = {
     "retificacao": Cobertura(("10", "11", "12", "13"), "entra pela leitura da `104` (R-006)"),
     "recursos": Cobertura(("67",), "entra pela leitura da `104` (R-006)"),
     "processo_comissao": Cobertura(("8",), ENTRA),
-    "processo_ativar": Cobertura(("6",), ENTRA),
     "processo_encerrar": Cobertura(("86",), ENTRA),
 }
 
 #: As linhas da matriz que ficam fora da página, de propósito, e por quê (FR-9835).
 FORA = {
     "5": "está com outra pessoa (MA-2)",
+    "6": "a publicação do primeiro Edital já ativa o Processo: não há ativação pendente a cobrar",
     "24": "está com outra pessoa (MA-2)",
     "33": "repete a 24",
     "36": "nada no Edital diz que a Etapa exige horário (a decisão de horário da `167`)",

@@ -792,7 +792,7 @@ def situacao_da_agenda(f):
             natureza=AGENDA,
             ato=f"Incluir {_n(sem_horario, 'pessoa', 'pessoas')} na agenda publicada",
             responsavel=CONDUZ,
-            url=f.get("url_do_painel") or "",
+            url=f.get("url_da_publicada") or "",
             contagem=sem_horario,
         )
     agendados = set(agenda.agendados)
@@ -2376,7 +2376,7 @@ class _Leitor:
                     self._acrescentar(celula, onde=nome, chave=("etapa", eid, AVALIAR))
                 # A agenda também: a Etapa sem efeito no GPS ainda pede comparecimento, e a agenda
                 # é operacional, e não norma (D-001 da `167`). Sem panorama, a participação só é
-                # lida se a Etapa tiver agenda por publicar.
+                # lida se a Etapa tiver agenda (196: publicada também).
                 agenda = None if em_curso else self._agenda(eid, resumo)
                 if agenda is not None:
                     self._acrescentar(agenda, onde=nome, chave=("etapa", eid, AGENDA))
@@ -2563,7 +2563,8 @@ class _Leitor:
         """A providência da agenda desta Etapa, ou `None` (167, T-023).
 
         `participantes` é o do panorama, quando a Etapa o tem; `None` é a Etapa sem efeito no GPS,
-        que não o lê, e então a participação é lida aqui — **só** se ela tiver agenda por publicar.
+        que não o lê, e então a participação é lida aqui — **só** se ela tiver agenda (por publicar
+        ou publicada, desde a `196`).
 
         **O Edital sem inscrição enviada não paga nada**, e o que tem paga uma consulta: as agendas
         do Edital são lidas uma vez, na primeira Etapa que as pede. O Centro e Minhas atividades têm
@@ -2578,7 +2579,9 @@ class _Leitor:
         if self._agendas is None:
             self._agendas = da_agenda.estado_das_agendas(self.edital)
         estado = self._agendas.get(eid)
-        if estado is None or estado.publicada:
+        # **A publicada também** (196, linha 37): quem passou a participar depois dela fica sem
+        # horário, e a inclusão é ato de quem conduz. A guarda antiga a calava antes da regra.
+        if estado is None:
             return None
         if participantes is None:
             lida = self._ler_participacao(lambda: da_agenda.participacao(self.edital, eid))
@@ -2591,7 +2594,9 @@ class _Leitor:
         rotas = {
             "url_de_montar": "montar",
             "url_de_conferir": "conferir",
-            "url_do_painel": "painel",
+            # A tela da agenda publicada lista quem passou a participar depois e leva à inclusão
+            # de cada um (FR-7240 da `167`); o `painel` é fragmento htmx da montagem.
+            "url_da_publicada": "publicada",
         }
         return situacao_da_agenda(
             {
