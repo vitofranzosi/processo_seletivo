@@ -130,7 +130,7 @@ specs/196-minhas-atividades-de-todas-as-responsabilidades/
 ├── rastreabilidade.md
 ├── wireframes.html          # o W1 aprovado (UX-1505)
 ├── plan.md                  # este arquivo
-├── research.md              # R-001 a R-019
+├── research.md              # R-001 a R-020
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/telas.md

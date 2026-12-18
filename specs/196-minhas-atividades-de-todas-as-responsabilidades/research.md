@@ -12,7 +12,7 @@ R-001 a R-019, cada uma com a alternativa descartada. Os caminhos são relativos
 | A regra de "sua" | `interface/andamento.py`, `_Leitor.e_sua` e `Alcance` | `Alcance.pratica` cobre `CONDUZ`, `PUBLICA`, `JULGA`, `RETIFICA`; `conduz = pode_gerir_comissao(...)`, que devolve a permissão sistêmica antes da presidência | separa "é sua" de "pode praticar" para o Gestor (R-002); ganha `ACESSOS` e `SETOR` |
 | A providência | `interface/providencias.py`, `Providencia.da_celula` | `url = celula.url if sua else ""` | o link passa a seguir "pode praticar" (R-002); ganha a origem da data (R-008) |
 | Os atos do documento | `interface/trabalho.py`, `do_ator` | a faixa da Lista: Edital, Retificação, recursos, avaliação; custo constante (a FR-2806 da `104`) | vira fonte da página (R-006); a faixa some da Lista (R-014) |
-| A data de uma célula | `Celula.ate` | doze emissões, com quatro significados (fim das inscrições, período da Etapa, extração, prazo recursal, prazo do candidato, validade) | ganha `origem`, e só duas origens vencem (R-008) |
+| A data de uma célula | `Celula.ate` | treze emissões em `andamento.py`, e mais duas fora dele (a avaliação pela carga e o CPF coincidente), com sete significados (fim das inscrições, período da Etapa, publicação própria, extração, prazo recursal, prazo do candidato, validade) | ganha `origem`, e só duas origens vencem (R-008) |
 | A decisão condicional | `Celula.condicional` | já existe, e o Centro a lê | vira o bloco "Se for preciso", fora da contagem (R-009) |
 | A saída de um impedimento | `Providencia.quem_resolve`, `pode_resolver`, `url_da_saida` | o Centro mostra a saída a quem pode resolver | vira linha de ação na página para quem resolve (R-012) |
 
@@ -142,12 +142,14 @@ dizer por que cada Edital é da pessoa.
 
 **Decisão.** `Celula` e `Providencia` ganham `origem` (texto curto, de um conjunto fechado):
 `FIM_DAS_INSCRICOES`, `PERIODO_DA_ETAPA`, `PUBLICACAO_PROPRIA`, `EXTRACAO`, `PRAZO_RECURSAL`,
-`PRAZO_DO_CANDIDATO`, `VALIDADE`, `DESDE`. As doze emissões de `ate` em `andamento.py` passam a dizer a
-sua. Uma linha é **vencida** quando `origem in {PERIODO_DA_ETAPA, PUBLICACAO_PROPRIA}`, a data passou e
+`PRAZO_DO_CANDIDATO`, `VALIDADE`, `PRAZO_DA_ANALISE`, `DESDE`. As treze emissões de `ate` em
+`andamento.py` passam a dizer a sua, e também as duas linhas que a página monta fora da derivação: a
+avaliação, em `atividades.linhas_de_avaliacao` (o fim do período da Etapa, `PERIODO_DA_ETAPA`), e o CPF
+coincidente, em `atividades.linhas_de_coincidencia` (`PRAZO_DA_ANALISE`, que não vence). Uma linha é **vencida** quando `origem in {PERIODO_DA_ETAPA, PUBLICACAO_PROPRIA}`, a data passou e
 a situação é *Pendente* ou *Obsoleto* (FR-9849, D-011). A frase da origem sai de um dicionário único,
 lido pela página e pelo Centro.
 
-**Por quê.** Hoje `ate` mistura seis significados, e a página teria de adivinhar a origem pela
+**Por quê.** Hoje `ate` mistura sete significados, e a página teria de adivinhar a origem pela
 natureza — que é a regra própria que a D-003 recusa. Conferido no código: o período ligado à Etapa e os
 papéis da publicação própria (`EventoCronograma.etapa_do_resultado`) são as únicas datas que o Edital
 vincula ao ato por estrutura; o `type` do Evento é texto livre.
@@ -290,3 +292,20 @@ frases mudam com o incremento B, que é o que as torna falsas; o manual de opera
 - o inventário de negativas da `033`: nenhum 404 novo — filtro inválido mostra tudo;
 - a CSP: nenhum estilo em linha, nenhum script;
 - a ordem física das linhas: toda consulta nova com `ORDER BY` completo (a limpeza por `DELETE`).
+
+## R-020 — O recurso impedido continua contado
+
+**Decisão.** "Decidir recursos (N)" conta todo recurso que espera decisão no Edital, pela mesma
+contagem em lote que a `104` e o Centro já leem (`acoes.recursos_por_edital`). O impedimento do
+Julgador num recurso não é perguntado na página; a tela da peça o nomeia antes do botão (FR-9802).
+
+**Por quê.** É decisão anterior, registrada no módulo `recursos/domain/elegibilidade.py`: "cinco
+perguntas por ato de julgamento, e nenhuma por linha de listagem", porque perguntar na listagem custaria
+a consulta por linha que a `012` já recusou. E descontar só na página a faria divergir do Centro, que é
+o que o teste de coerência (FR-9809) existe para impedir. A primeira versão das tarefas (T025) previa o
+desconto; o `/speckit-analyze` de 17/12 apontou a divergência, e a leitura do módulo decidiu.
+
+**Descartado.** Descontar na fonte, em `trabalho._dos_recursos`, para as três telas de uma vez. A
+função `impedimento` faz até cinco consultas por recurso, e não tem versão em lote; escrevê-la seria
+reabrir a decisão da `012`, que é do usuário.
+

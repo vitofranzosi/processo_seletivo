@@ -86,8 +86,8 @@ alguém**, uma vez, com a base, o lugar e a saída.
   formalização — e os papéis da unidade — Gestor, Elaborador, Homologador, Publicador, Julgador de
   recursos, quem administra acessos e quem publica comunicado; o Exportador de matrículas fica fora
   nesta entrega (`Q-MA-5`);
-- três grupos, na linguagem que o usuário propôs: **Requerem sua ação**, **Impedidas** e **Em
-  espera**;
+- três grupos, na linguagem que o usuário propôs — **Requerem sua ação**, **Impedidas** e **Aguardando
+  prazo** —, com o bloco **Se for preciso** fora da contagem;
 - a distinção, em texto, entre o que está **disponível ao papel** ("como Publicador") e o que está
   **atribuído à pessoa** ("pela presidência", "designada a você");
 - uma linha por ato sobre um objeto, com as bases juntas, quando a pessoa acumula papéis;
@@ -353,8 +353,9 @@ a exportação com a contagem.
 
 1. **Given** um recurso admitido e não instruído, **When** quem conduz abre a página, **Then** lê
    "Instruir o recurso", com o link da peça do recurso; o Julgador não a lê.
-2. **Given** o mesmo recurso, **When** o Julgador desimpedido abre a página, **Then** lê "Decidir
-   recursos (1)"; o Julgador impedido naquele recurso não o lê.
+2. **Given** o mesmo recurso, **When** um Julgador de recursos da unidade abre a página, **Then** lê
+   "Decidir recursos (1)", com o mesmo número do Centro; se estiver impedido naquele recurso, a tela da
+   peça o diz antes do botão (FR-9802).
 3. **Given** pessoas aptas sem definição dos documentos (linha 82), **When** quem conduz abre a
    página, **Then** lê "Definir os documentos que vão ao setor".
 4. **Given** a definição gravada e ninguém designado (linha 83), **When** a presidência ou quem
@@ -440,8 +441,9 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
 - **Segregação de funções.** Quem submeteu ou homologou a versão não vê "Conferir e publicar"
   daquela versão (linha 4); a Retificação segue a mesma regra que a tela aplica a ela. A linha não
   aparece, e não aparece "impedida": a pessoa não é quem resolve.
-- **Julgador impedido num recurso** (a FR-039 da `018`): não vê "Decidir" daquele recurso. Se todos
-  os Julgadores estão impedidos (linha 68), quem conduz vê a linha em "Impedidas", com quem resolve.
+- **Julgador impedido num recurso** (a FR-039 da `018`): o recurso continua na contagem de "Decidir
+  recursos", e a tela da peça diz o impedimento antes do botão (FR-9802). Se todos os Julgadores estão
+  impedidos (linha 68), quem conduz vê a linha em "Impedidas", com quem resolve.
 - **Pessoa suspensa** (`107`), **papel revogado**, **vínculo inativo**, **designação revogada**: a base
   não conta. A página lê esses predicados de onde as telas os leem.
 - **Papel noutra unidade.** Só os Processos das unidades em que a pessoa tem o papel; a presidência e
@@ -479,9 +481,13 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
   do Processo, vínculo de comissão ativo, alocação ativa, designação sem revogação, pessoa não
   suspensa. A página MUST ler esses predicados de onde as telas os leem, e MUST NOT copiá-los (como a
   FR-6916 da `161`).
-- **FR-9802**: Um ato que a tela recusaria à pessoa por **segregação de funções** ou por
-  **impedimento declarado** MUST NOT ser linha dela, ainda que ela tenha a base: publicar a versão
-  que ela submeteu ou homologou (linha 4); decidir o recurso em que está impedida.
+- **FR-9802**: Um ato que a tela recusaria à pessoa por **segregação de funções** MUST NOT ser linha
+  dela, ainda que ela tenha a base: publicar a versão que ela submeteu ou homologou (linha 4). **O
+  impedimento do Julgador num recurso não se aplica à contagem**: "Decidir recursos (N)" conta todo
+  recurso que espera decisão no Edital, como o Centro e a lista de Processos contam, e é a tela da
+  peça que nomeia o impedimento antes de qualquer botão. É a decisão da `012` que o módulo de
+  elegibilidade do recurso registra — nenhuma pergunta de impedimento por linha de listagem —, e
+  perguntar na página divergiria do Centro (FR-9809).
 - **FR-9803**: A página MUST ler só Processos das unidades em que a pessoa tem a base, não encerrados
   nem cancelados, e, neles, só Editais não cancelados. Os atos de antes da publicação MUST vir da
   leitura por estado do documento que a faixa da `104` já faz; os de depois, da derivação do
@@ -533,8 +539,8 @@ requisito só a fixa.
   Publicador da unidade. Hoje só o Centro a mostra.
 - **FR-9815**: **Publicar a relação de inscrições recebidas, o preliminar da análise e a homologação
   das inscrições** (`148`; linhas 20, 21, 22) MUST ser ação do Publicador, cada uma quando o estado
-  da cadeia das inscrições a admite. A homologação, antes do fim do recurso do preliminar, MUST ser
-  espera para quem conduz, com a data e a origem.
+  da cadeia das inscrições a admite. A homologação, antes do fim do recurso do preliminar, MUST estar
+  em "Aguardando prazo", para quem conduz e para o Publicador, com a data e a origem (FR-9832).
 - **FR-9816**: Toda célula *Impedido* cuja saída é **uma Retificação** (linhas 29, 41, 42, 45, 47,
   58, 60, 77) MUST ser ação de todo Elaborador da unidade — "Retificar o Edital", com o motivo do
   impedimento e o link que abre a Retificação daquele Edital — e MUST ser linha de "Impedidas" para
@@ -549,7 +555,7 @@ requisito só a fixa.
 - **FR-9819**: **Instruir o recurso** (linha 67a) MUST ser ação de quem conduz, para todo recurso
   admitido e não instruído, com o link da peça do recurso. A derivação MUST ganhar essa natureza na
   fonte. **Decidir recursos** (linha 67) MUST ser ação do Julgador de recursos da unidade,
-  desimpedido naquele recurso (FR-9802).
+  com a contagem que o Centro mostra; o impedimento num recurso é dito na tela da peça (FR-9802).
 - **FR-9820**: A **formalização** MUST entrar, revendo a 7ª decisão do estudo: **definir os
   documentos que vão ao setor** (linha 82), ação de quem conduz; **designar quem recebe os
   documentos** (linha 83), ação da presidência e de quem administra acessos; **exportar os documentos
@@ -636,7 +642,9 @@ requisito só a fixa.
   a única exceção é "Vencida", nas condições da FR-9849.
 - **FR-9838**: "Nada depende de você agora" MUST aparecer só quando nenhuma base da pessoa tem linha
   em "Requerem sua ação", e nenhum Edital da pessoa falhou na leitura. A ressalva "no que esta página
-  cobre" MUST sair quando a nota de cobertura não tiver mais pendência de responsável fora.
+  cobre" MUST aparecer só a quem tem uma base cujo trabalho a página deixa de fora — nesta entrega, o
+  Exportador de matrículas (FR-9828) —, e MUST NOT aparecer aos demais. O que está com outra pessoa
+  e as ações por intenção não são trabalho pendente da pessoa, e não mantêm a ressalva.
 - **FR-9839**: O Edital cuja leitura falhou MUST ser nomeado, com o link, qualquer que seja a base
   que o trouxe (a FR-6874 da `160`, estendida).
 - **FR-9840**: Toda linha MUST levar ao **contexto de execução**: a tela que oferece o ato, com o
@@ -658,8 +666,9 @@ requisito só a fixa.
   ("6 requerem sua ação · 1 vencida", "2 impedidas", "4 aguardando prazo" e, com a MA-2, "3 com outros
   responsáveis"), em que cada número é o link do filtro daquela situação (D-014). Sem filtro, os grupos
   continuam visíveis. Com filtro, o resumo continua mostrando os números de todas as situações. O
-  resumo e os filtros MUST NOT aparecer quando todas as atividades cabem na primeira tela sem eles
-  (o caso de 3 atividades).
+  resumo e os filtros MUST NOT aparecer quando a página tem **até 5 linhas** somados todos os grupos
+  **e** uma base só (o caso de 3 atividades do wireframe); o número fica numa constante, que a
+  validação com pessoas pode trocar.
 - **FR-9851**: O filtro por **papel** ("Como Publicadora", "Pela presidência", "Alocada", "Designada")
   MUST aparecer só a quem tem mais de uma base na página, e cada opção MUST dizer quantas atividades
   tem. Com uma base só, ela vai no título do grupo (a FR-6885 da `160`).
@@ -745,7 +754,8 @@ spec fixa de onde vem cada termo e o que não pode crescer.
   sem o botão primário, num bloco à parte e tracejado — e MUST dizer, em texto, que é "se for preciso".
 - **UX-1505**: O W1 revisto ([`wireframes.html`](wireframes.html)), **aprovado pelo usuário em 17/12
   como referência para a implementação**, MUST ser a referência do plano e da validação com pessoas
-  (SC-3609).
+  (SC-3609). O que o wireframe desenha da MA-2 — o grupo e o número "com outros responsáveis" — é
+  lugar reservado, e MUST NOT ser renderizado nesta spec.
 - **UX-1506**: A linha MUST ter cinco colunas, nesta ordem — **situação** (sinal e palavra: Vencida,
   Agora, Refazer, Impedida, Se preciso, ou a data), **ação e contexto** (o título é a frase da
   derivação; o contexto começa pelo Edital e pode ser cortado), **por que é seu** (a pílula do papel:
@@ -804,11 +814,12 @@ que faltam — dependência da **CEN-1** — estão por linha na [rastreabilidad
   células SUA têm linha, salvo as de FR-9835.
 - **SC-3608**: **Uma lista só** (`Q-MA-2`): a Lista não tem itens de trabalho nem contagem, tem o
   link para a página, e o teste de custo da Lista passa sem mudar o orçamento.
-- **SC-3609**: **Validação com pessoas**, humana, **antes do plano**: o W1 revisto (UX-1505) é
+- **SC-3609**: **Validação com pessoas**, humana, **se o usuário a decidir** (o plano foi pedido antes
+  dela, em 17/12, e não depende dela): o W1 revisto (UX-1505) — e, depois do incremento A, a página — é
   percorrido com duas ou três pessoas da equipe pelo protocolo de
   `doc/teste-com-a-equipe-2026-11-13/`, com a tarefa "sem abrir nenhum Edital, diga o que depende de
-  você e faça o primeiro", em três papéis (presidência, Publicador, Elaborador); o achado vira decisão
-  de interface antes do plano.
+  você e faça o primeiro", em três papéis (presidência, Publicador, Elaborador); o achado confirma ou
+  troca os limiares de escala (FR-9850, FR-9852) e vira decisão de interface antes do incremento B.
 - **SC-3610**: **Matriz conferida**: com uma natureza de providência acrescentada à derivação sem linha
   na matriz, a suíte reprova; com a linha, passa.
 - **SC-3611**: **O impedimento chega a quem resolve**: em todo cenário com célula *Impedido* cuja saída
