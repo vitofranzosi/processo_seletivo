@@ -15,7 +15,7 @@ inicio = 2026-09-15
 
 [[sem_nota]]
 motivo = "Só testes, CI, desempenho da suíte ou o filme de lançamento: nada muda para quem usa."
-prs = [295, 296, 313, 379, 444, 460, 474, 478, 517, 523]
+prs = [295, 296, 313, 379, 444, 460, 474, 478, 517, 523, 650]
 
 [[sem_nota]]
 motivo = "Estrutura interna sem efeito visível: o estilo em arquivo e a política de conteúdo."
