@@ -14,6 +14,50 @@
 
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
+[[nota]]
+id = "minhas-atividades-de-todas-as-responsabilidades"
+data = 2026-12-18
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Tudo o que depende de você, numa página só"
+resumo = """
+Minhas atividades agora reúne o que é seu em todos os Editais: o que a comissão lhe atribui e o que o
+seu papel na unidade pede, como publicar resultados ou julgar recursos. Cada linha diz por que é sua,
+até quando, e leva direto à tela certa.
+"""
+exemplo = """
+Na segunda de manhã, a Publicadora abre Minhas atividades e lê "Publicar o resultado definitivo",
+do Edital 12/2026, com a data e de onde ela vem. Um clique, e ela está na tela da publicação, sem
+procurar o Edital na lista.
+"""
+documentacao = "minhas-atividades"
+destino = "interface:minhas-etapas"
+prs = [639, 640, 641]
+specs = ["196"]
+
+# A #637 tem sete correções da auditoria de 17/12, e um PR só cabe numa nota: fica a da Retificação,
+# que era um defeito de valor gravado. As outras — o retorno da decisão de recurso, o que está em
+# aberto na tela de encerrar e o encerramento sugerido na página do Processo — estão na Documentação.
+
+[[nota]]
+id = "retificacao-conta-so-o-que-mudou"
+data = 2026-12-18
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: a Retificação só conta o que você realmente mudou"
+resumo = """
+Ao abrir uma Retificação, a tela dizia que nove campos tinham mudado sem que você mexesse em nada, e
+duas opções de nomes diferentes gravavam a mesma coisa. Agora o contador começa do zero, e cada
+escolha aparece uma vez, dizendo o que quer dizer.
+"""
+exemplo = """
+Você abre a Retificação do Edital 08/2026 só para mudar uma data e lê "Nenhum campo alterado ainda".
+No efeito da ausência, a opção vazia avisa que, naquela Etapa, ela é lida como eliminação.
+"""
+documentacao = "retificacao-contrato"
+prs = [637]
+specs = []
+
 # As duas notas abaixo entram com a liberação em produção de 17/12 (FR-9478 da 192, T-021 da 194), e
 # não com o código: a data é a da liberação, e não a do #622, que entrou na main em 16/12.
 
