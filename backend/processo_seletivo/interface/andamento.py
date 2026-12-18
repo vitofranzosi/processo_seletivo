@@ -107,6 +107,9 @@ RELACAO, SEMENTE, SORTEIO, ORDEM = "relacao", "semente", "sorteio", "ordem"
 CORTE, APURACAO, RESULTADO, CONVOCACAO = "corte", "apuracao", "resultado", "convocacao"
 DISTRIBUIR, AVALIAR, CONSOLIDAR, REAVALIAR = "distribuir", "avaliar", "consolidar", "reavaliar"
 CONFERIR, RECURSO = "conferir", "recurso"
+#: A instrução do recurso admitido (196, FR-9819, linha 67a da matriz): só quem conduz instrui, e
+#: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
+INSTRUIR = "instruir"
 ETAPA = "etapa"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
@@ -476,6 +479,8 @@ def situacoes_da_etapa(f):
             natureza=ETAPA,
             ato=f"Determinar quem participa de {nome}",
             razao=_frase(f["participacao_impedida"]),
+            # A saída é a correção sucessora, que é ato de quem conduz (196, FR-9818, linha 19).
+            quem_resolve=CONDUZ,
         )
         return celula, [celula, *_avaliar_minhas(f)]
     if bloqueio:
@@ -774,8 +779,22 @@ def situacao_da_agenda(f):
     """
     agenda = f.get("agenda")
     participantes = set(f.get("participantes") or ())
-    if agenda is None or agenda.publicada or not participantes:
+    if agenda is None or not participantes:
         return None
+    if agenda.publicada:
+        # **Quem passou a participar depois da publicação** (196, FR-9821, linha 37): entra por ato
+        # individual, no painel da agenda publicada, e nenhuma lista o cobrava.
+        sem_horario = len(participantes - set(agenda.agendados))
+        if not sem_horario:
+            return None
+        return _c(
+            PENDENTE,
+            natureza=AGENDA,
+            ato=f"Incluir {_n(sem_horario, 'pessoa', 'pessoas')} na agenda publicada",
+            responsavel=CONDUZ,
+            url=f.get("url_do_painel") or "",
+            contagem=sem_horario,
+        )
     agendados = set(agenda.agendados)
     sem_horario = len(participantes - agendados)
     sem_participar = len(agendados - participantes)
@@ -2285,6 +2304,7 @@ class _Leitor:
         formalizacao = self._providencias_da_formalizacao() if pedidos is None else None
         if pedidos is None:
             self._providencias_da_validade()
+            self._providencias_da_instrucao()
         return Andamento(
             perfis=perfis,
             providencias=self.providencias,
@@ -2568,7 +2588,11 @@ class _Leitor:
                 # mesma razão da Etapa com panorama — montar e publicar passam pela mesma porta.
                 return None
             participantes = lida.participantes
-        rotas = {"url_de_montar": "montar", "url_de_conferir": "conferir"}
+        rotas = {
+            "url_de_montar": "montar",
+            "url_de_conferir": "conferir",
+            "url_do_painel": "painel",
+        }
         return situacao_da_agenda(
             {
                 "participantes": {str(i) for i in participantes},
@@ -2687,6 +2711,8 @@ class _Leitor:
         except DomainError as recusa:
             # **A recusa da condução não vira recomendação** (item 6 da revisão): sem células, a
             # ordem cairia em *Pendente*. Cada ponto do marco fica *Impedido*, com a frase dela.
+            # Quem resolve não é dito (196, FR-9818, linha 50): a recusa tem causas variadas, e a
+            # derivação não sabe qual papel a remove; a página diz que o GPS não o identifica.
             impedida = _c(
                 IMPEDIDO, natureza=ORDEM, ato="Conduzir o marco", razao=_frase(recusa.detail)
             )
@@ -3230,6 +3256,59 @@ class _Leitor:
         # **A Retificação não entra aqui** (D-017): ela é trabalho sobre o documento, e o cartão já
         # a diz pelas frases da `104` (FR-2819, FR-2820), logo abaixo das providências. Repeti-la
         # aqui faria o mesmo trabalho aparecer duas vezes no mesmo cartão.
+
+    def _providencias_da_instrucao(self):
+        """Os recursos admitidos, sem instrução e sem decisão (196, FR-9819, R-011).
+
+        A instrução é de quem conduz (a permissão de gerir a comissão ou a presidência, como a tela
+        da peça diz), e nenhuma lista a cobrava. **Só na leitura do Edital inteiro**, como a
+        validade: uma consulta por Edital.
+        """
+        from django.db.models import Exists, OuterRef
+
+        from processo_seletivo.interface.providencias import Providencia
+        from processo_seletivo.recursos.models import (
+            AtoDeInstrucao,
+            DecisaoRecurso,
+            JuizoDeAdmissibilidade,
+            Recurso,
+        )
+
+        pecas = list(
+            Recurso.objects.filter(inscricao__edital_id=self.edital.id)
+            .filter(
+                Exists(
+                    JuizoDeAdmissibilidade.objects.filter(recurso_id=OuterRef("pk"), admitido=True)
+                )
+            )
+            .exclude(Exists(DecisaoRecurso.objects.filter(recurso_id=OuterRef("pk"))))
+            .exclude(Exists(AtoDeInstrucao.objects.filter(recurso_id=OuterRef("pk"))))
+            .order_by("id")
+            .values_list("id", flat=True)
+        )
+        if not pecas:
+            return
+        sua = self.alcance.pratica(CONDUZ)
+        pode = self.alcance.pode(CONDUZ)
+        url = (
+            reverse("interface:recurso", args=[pecas[0]])
+            if len(pecas) == 1
+            else reverse("interface:recursos", args=[self.edital.id])
+        )
+        self.providencias.append(
+            Providencia(
+                natureza=INSTRUIR,
+                chave=(INSTRUIR, str(self.edital.id)),
+                onde="Recursos",
+                lugar="Recursos admitidos, ainda sem instrução",
+                ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
+                situacao=PENDENTE,
+                responsavel=CONDUZ,
+                sua=sua,
+                url=url if (sua or pode) else "",
+                contagem=len(pecas),
+            )
+        )
 
     def _providencias_da_validade(self):
         """O início da validade pendente, e o término a 60 dias ou menos (187, FR-8942, FR-8943).

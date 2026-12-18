@@ -65,7 +65,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 {% if por_edital %}
 {% for bloco in por_edital %}
 <section class="grupo-de-atividades" aria-labelledby="edital-{{ bloco.edital.id }}">
-  <h2 id="edital-{{ bloco.edital.id }}" class="titulo-do-grupo">Edital {{ bloco.edital.number }}/{{ bloco.edital.year }} <span class="contagem-da-secao">· {{ bloco.grupos|length }}</span></h2>
+  <h2 id="edital-{{ bloco.edital.id }}" class="titulo-do-grupo">{{ bloco.titulo }} <span class="contagem-da-secao">· {{ bloco.grupos|length }}</span></h2>
   <ul class="atividades{% if atividades.base_unica %} uma-base{% endif %}">
     {% for grupo in bloco.grupos %}{% include "interface/_atividade.html" with secao="edital" %}{% endfor %}
   </ul>

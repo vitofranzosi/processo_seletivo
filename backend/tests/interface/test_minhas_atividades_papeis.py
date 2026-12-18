@@ -108,7 +108,12 @@ def test_o_gestor_ve_a_conducao_so_onde_ninguem_preside(client, base):
         ativo=False, inativado_em=timezone.now()
     )
     sem_presidencia, html = abrir(client)
-    conducao = [g for g in sem_presidencia.para_fazer if at.GESTAO in g.bases]
+    # As do Processo inteiro (constituir a comissão) não são de Edital, e não estão no Centro.
+    conducao = [
+        g
+        for g in sem_presidencia.para_fazer
+        if at.GESTAO in g.bases and not g.providencia.natureza.startswith("processo_")
+    ]
     assert conducao, "sem presidência ativa, a condução é do Gestor"
     centro = suas_no_centro(client, certame["edital"])
     for grupo in conducao:
@@ -209,3 +214,67 @@ def test_os_atos_do_edital_vao_a_todo_portador_do_papel_com_quem_iniciou(
     assert homologar.bases == (at.HOMOLOGADOR,)
     assert homologar.providencia.desde is not None
     assert "desde " in html
+
+
+# --- US4: o recurso -------------------------------------------------------------------------------
+
+
+def test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador(
+    client, gestor, api_client, manager_headers, process_payload, seletor_ligado
+):
+    """FR-9819, linha 67a: a instrução ganha dono; o Julgador continua com a decisão."""
+    from processo_seletivo.recursos.application.instruir import instruir
+    from tests.fixtures.recursos_us4 import cenario_julgavel
+
+    peca = cenario_julgavel(
+        gestor, api_client, manager_headers, process_payload, seed=196, codigo="1960"
+    )
+    identificar(client, "maria", [])
+    atividades, html = abrir(client)
+    assert any(g.ato == "Instruir 1 recurso admitido" for g in atividades.para_fazer), [
+        g.ato for g in atividades.para_fazer
+    ]
+
+    identificar(client, "marta.julgadora", ["julgador"])
+    atividades, _ = abrir(client)
+    atos = [g.ato for g in atividades.para_fazer]
+    assert "Decidir recursos (1)" in atos and not any(a.startswith("Instruir") for a in atos)
+
+    instruir(
+        actor=gestor,
+        recurso_id=peca["recurso"].id,
+        parecer=True,
+        razao="O parecer atacado, para o julgamento.",
+        idempotency_key="196-instruir",
+    )
+    identificar(client, "maria", [])
+    atividades, _ = abrir(client)
+    assert not any(g.ato.startswith("Instruir") for g in atividades.para_fazer)
+
+
+# --- US5 e US6: as atividades do Processo inteiro -------------------------------------------------
+
+
+def test_o_gestor_ve_constituir_a_comissao_e_encerrar_o_processo(client, base):
+    """FR-9821 (linha 8), FR-9827 (linha 86, Q-MA-4): pelo estado do Processo, em lote."""
+    from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.processos.models import Edital
+
+    certame = certame_s1(*base)
+    processo = certame["edital"].processo
+    identificar(client, "carlos", ["gestor"])
+    atividades, _ = abrir(client)
+    assert not any(g.ato.startswith("Constituir") for g in atividades.para_fazer)
+
+    MembroComissao.objects.filter(processo=processo).update(
+        ativo=False, inativado_em=timezone.now()
+    )
+    atividades, html = abrir(client)
+    [constituir] = [g for g in atividades.para_fazer if g.ato.startswith("Constituir")]
+    assert constituir.primeira.contexto == f"Processo {processo.institutional_code}"
+    assert reverse("interface:comissao", args=[processo.id]) in html
+
+    Edital.objects.filter(processo=processo).update(status=Edital.Status.ENCERRADO)
+    atividades, html = abrir(client)
+    assert any(g.ato == "Encerrar o Processo" for g in atividades.para_fazer)
+    assert reverse("interface:processo-ato", args=[processo.id, "encerrar"]) in html

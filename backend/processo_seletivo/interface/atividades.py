@@ -207,6 +207,39 @@ class Linha:
     def chave_de_fusao(self):
         return (self.edital.id, self.providencia.chave)
 
+    @property
+    def contexto(self):
+        """Onde a atividade mora: "Edital 01/2026", ou "Processo PS-…" para a do Processo."""
+        rotulo = getattr(self.edital, "rotulo_na_atividade", "")
+        return rotulo or f"Edital {self.edital.number}/{self.edital.year}"
+
+
+@dataclass(frozen=True)
+class NoProcesso:
+    """O lugar de uma atividade do Processo inteiro, no lugar do Edital (196, FR-9821, FR-9827).
+
+    Constituir a comissão e encerrar o Processo não são de Edital nenhum. Ter a forma de um Edital
+    — id, número, ano — deixa a linha passar pela fusão, pela ordem e pelo filtro sem regra nova.
+    """
+
+    processo: object
+
+    @property
+    def id(self):
+        return self.processo.id
+
+    @property
+    def number(self):
+        return self.processo.institutional_code
+
+    @property
+    def year(self):
+        return self.processo.created_at.year if self.processo.created_at else 0
+
+    @property
+    def rotulo_na_atividade(self):
+        return f"Processo {self.processo.institutional_code}"
+
 
 @dataclass
 class Grupo:
@@ -498,7 +531,11 @@ def _opcoes_de_edital(atividades):
             chave = str(linha.edital.id)
             atos[chave] = atos.get(chave, 0) + 1
     return [
-        Opcao(chave, f"Edital {edital.number}/{edital.year}", atos.get(chave, 0))
+        Opcao(
+            chave,
+            getattr(edital, "rotulo_na_atividade", "") or f"Edital {edital.number}/{edital.year}",
+            atos.get(chave, 0),
+        )
         for chave, edital in sorted(editais.items(), key=lambda par: ordem_do_edital(par[1]))
     ]
 
@@ -590,6 +627,10 @@ class DoEdital:
 
     edital: object
     grupos: list
+
+    @property
+    def titulo(self):
+        return self.grupos[0].primeira.contexto
 
 
 def por_edital(atividades):
@@ -715,6 +756,89 @@ def providencia_do_objeto(objeto):
     )
 
 
+def linhas_do_processo(ator, escopo):
+    """As atividades do Processo inteiro, para o Gestor (196, FR-9821, FR-9822, FR-9827).
+
+    Três leituras em lote para a unidade, cada uma pelo estado gravado:
+    - **constituir a comissão** (linha 8): Processo ativo sem presidência ativa;
+    - **ativar o Processo** (linha 6): Processo em elaboração que já tem Edital publicado — o
+      certame foi aberto, e a ativação é o registro formal da abertura (`atos_processo`);
+    - **encerrar o Processo** (linha 86, `Q-MA-4`): Processo ativo cujos Editais são todos finais.
+    O encerramento do **Edital** continua fora: a validade mantém a convocação possível depois das
+    listas concluídas, e "pode encerrar" seria convite errado (D-002).
+    """
+    from django.db.models import Exists, OuterRef
+
+    from processo_seletivo.comissoes.domain.autorizacao import PERMISSAO_SISTEMICA
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.processos.domain.finalizacao import EDITAL_FINAL
+    from processo_seletivo.processos.models import Edital, ProcessoSeletivo
+
+    if not escopo:
+        return []
+    processos = ProcessoSeletivo.objects.filter(institution_scope=escopo).order_by(
+        "created_at", "id"
+    )
+    presidencia = MembroComissao.objects.filter(
+        processo=OuterRef("pk"), ativo=True, funcao=Funcao.PRESIDENTE
+    )
+    editais = Edital.objects.filter(processo=OuterRef("pk"))
+    pedidos = []
+    if ator.can(PERMISSAO_SISTEMICA):
+        for processo in processos.filter(status=ProcessoSeletivo.Status.ATIVO).exclude(
+            Exists(presidencia)
+        ):
+            pedidos.append(
+                (
+                    processo,
+                    "comissao",
+                    "Constituir a comissão e designar a presidência",
+                    reverse("interface:comissao", args=[processo.id]),
+                )
+            )
+    if ator.can("processo:ativar"):
+        for processo in processos.filter(status=ProcessoSeletivo.Status.EM_ELABORACAO).filter(
+            Exists(editais.filter(status=Edital.Status.PUBLICADO))
+        ):
+            pedidos.append(
+                (
+                    processo,
+                    "ativar",
+                    "Ativar o Processo",
+                    reverse("interface:processo-ato", args=[processo.id, "ativar"]),
+                )
+            )
+    if ator.can("processo:encerrar"):
+        for processo in (
+            processos.filter(status=ProcessoSeletivo.Status.ATIVO)
+            .filter(Exists(editais))
+            .exclude(Exists(editais.exclude(status__in=EDITAL_FINAL)))
+        ):
+            pedidos.append(
+                (
+                    processo,
+                    "encerrar",
+                    "Encerrar o Processo",
+                    reverse("interface:processo-ato", args=[processo.id, "encerrar"]),
+                )
+            )
+    linhas = []
+    for n, (processo, ato_chave, ato, url) in enumerate(pedidos):
+        providencia = p.Providencia(
+            natureza=f"processo_{ato_chave}",
+            chave=("processo", str(processo.id), ato_chave),
+            onde=processo.title,
+            lugar=processo.title,
+            ato=ato,
+            situacao=a.PENDENTE,
+            sua=True,
+            url=url,
+        )
+        linhas.append(Linha(providencia, NoProcesso(processo), (GESTAO,), "Processo", -900 + n))
+    return linhas
+
+
 #: A fase do objeto da `104`, para a linha: o Edital antes da publicação não tem fase do Centro.
 _FASE_DO_OBJETO = {"edital": "Edital", "retificacao": "Retificação", "recursos": "Recursos"}
 
@@ -823,7 +947,11 @@ def linhas_de_coincidencia(resumos):
         linha = Linha(
             providencia,
             resumo.edital,
-            (GESTAO,) if resumo.por_gestao else (PRESIDENCIA,),
+            (GESTAO,)
+            if resumo.por_gestao
+            else (CONFERENCIA,)
+            if getattr(resumo, "por_conferencia", False)
+            else (PRESIDENCIA,),
             c.NOMES[c.INSCRICOES],
             -1000 + n,
         )
@@ -1094,6 +1222,10 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
             elif base == DESIGNACAO:
                 fazer += linhas_do_edital(da_base(itens, a.SETOR), edital, (base,), governadas)
 
+    # **As atividades do Processo inteiro** (FR-9821, FR-9827): em lote, só para quem as pratica.
+    if escopo:
+        fazer += linhas_do_processo(ator, escopo)
+
     # **Os atos do documento e os recursos**, pela leitura da `104` (R-006): constante no número de
     # Editais, como na Lista. A avaliação não vem daqui: sai da carga, logo abaixo.
     if escopo and any(
@@ -1124,7 +1256,12 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     from processo_seletivo.coincidencias.application.selectors import resumos_para_atividades
 
     fazer += linhas_de_coincidencia(
-        resumos_para_atividades(ator=ator, editais_presididos=presididos, agora=agora)
+        resumos_para_atividades(
+            ator=ator,
+            editais_presididos=presididos,
+            agora=agora,
+            editais_da_conferencia=[edital.id for edital, _ in conferencia.values()],
+        )
     )
     agora = agora or timezone.now()
     fazer = ordenar(marcar_vencidas(fundir(fazer), agora))

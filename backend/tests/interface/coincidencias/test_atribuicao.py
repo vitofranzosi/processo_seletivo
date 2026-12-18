@@ -150,3 +150,34 @@ def test_gestor_encontra_a_fila_pela_pagina_normal_do_edital(
         in corpo
     )
     assert caso.cpf_normalizado not in corpo
+
+
+def test_quem_confere_todos_os_perfis_tambem_analisa_o_caso(caso_de_cpf_da_maria):
+    """196, FR-9823, linha 17: `pode_analisar` aceitava o conferente de todos os Perfis, e a lista
+    pessoal não o cobrava."""
+    from processo_seletivo.comissoes.models import AlocacaoAConferencia
+
+    caso = caso_de_cpf_da_maria.caso
+    agora = timezone.now()
+    membro = MembroComissao.objects.create(
+        processo=caso.edital.processo,
+        identity_subject="clara.conferente",
+        display_label="Clara Conferente",
+        funcao=Funcao.MEMBRO,
+        ativo=True,
+        criado_em=agora,
+        criado_por="teste",
+    )
+    AlocacaoAConferencia.objects.create(
+        membro=membro, edital=caso.edital, perfil_id=None, criado_em=agora, criado_por="teste"
+    )
+    clara = ator_institucional("clara.conferente")
+    [resumo] = selectors.resumos_para_atividades(
+        ator=clara,
+        editais_presididos=[],
+        agora=agora,
+        editais_da_conferencia=[caso.edital.id],
+    )
+    assert resumo.por_conferencia and not resumo.por_gestao
+    [linha] = atividades.linhas_de_coincidencia([resumo])
+    assert linha.bases == (atividades.CONFERENCIA,)

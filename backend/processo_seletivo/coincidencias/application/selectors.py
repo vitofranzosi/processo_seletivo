@@ -53,6 +53,8 @@ class ResumoDeAtividade:
     quantidade: int
     prazo: object | None
     por_gestao: bool
+    #: O caso é da pessoa pela alocação à conferência de todos os Perfis (196, FR-9823).
+    por_conferencia: bool = False
 
 
 def _not_found():
@@ -202,7 +204,7 @@ def _carregar(casos, *, com_documentos=False):
     return casos
 
 
-def resumos_para_atividades(*, ator, editais_presididos, agora=None):
+def resumos_para_atividades(*, ator, editais_presididos, agora=None, editais_da_conferencia=()):
     """Casos não definitivos que são trabalho do ator, sem transformar ausência de comissão em gate.
 
     A presidência recebe os casos dos Processos que preside. O Gestor recebe somente o fallback dos
@@ -217,7 +219,10 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
     if ator is None:
         return []
     presididos = {edital.id: edital for edital in editais_presididos}
-    consulta = Q(edital_id__in=presididos)
+    # **E quem confere todos os Perfis** (196, FR-9823): `pode_analisar` já o aceita, e a lista
+    # pessoal não o cobrava. O caso entra só se a alocação cobre os Perfis dele, logo abaixo.
+    conferidos = {edital_id for edital_id in editais_da_conferencia if edital_id not in presididos}
+    consulta = Q(edital_id__in=presididos) | Q(edital_id__in=conferidos)
     gestor = ator.can(PERMISSAO_SISTEMICA)
     if gestor:
         presidente = MembroComissao.objects.filter(
@@ -259,7 +264,10 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None):
             edital=item["edital"],
             quantidade=item["quantidade"],
             prazo=min(item["prazos"], default=None),
-            por_gestao=item["edital"].id not in presididos,
+            por_gestao=(
+                item["edital"].id not in presididos and item["edital"].id not in conferidos
+            ),
+            por_conferencia=item["edital"].id in conferidos,
         )
         for item in abertos.values()
     ]

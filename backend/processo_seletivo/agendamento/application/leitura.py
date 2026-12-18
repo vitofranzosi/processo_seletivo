@@ -646,8 +646,9 @@ class EstadoDaAgenda:
     """O que a orientação precisa saber de uma agenda: publicada, e quem já tem horário nela."""
 
     publicada: bool
-    #: As inscrições com `Agendamento`, só enquanto a agenda não está publicada; depois, vazio — o
-    #: que vale é o publicado, e a orientação não o lê.
+    #: As inscrições com horário: com `Agendamento`, enquanto a agenda não está publicada; com
+    #: horário publicado **vigente** (agendado e não substituído), depois — desde a `196`, a
+    #: orientação o lê para dizer quem passou a participar e ficou sem horário (FR-9821).
     agendados: frozenset = frozenset()
 
 
@@ -660,7 +661,8 @@ def estado_das_agendas(edital):
     por Etapa, num Centro que tem orçamento de consultas por Edital.
 
     Uma consulta para as agendas, com "publicada" ao lado; a segunda, só se alguma não estiver
-    publicada, para os agendamentos dela.
+    publicada, para os agendamentos dela; a terceira, só se alguma estiver, para os horários
+    vigentes (196).
     """
     from django.db.models import Exists, OuterRef
 
@@ -673,7 +675,18 @@ def estado_das_agendas(edital):
         .values_list("id", "etapa_id", "publicada")
     )
     abertas = [identidade for identidade, _etapa, publicada in agendas if not publicada]
+    publicadas = [identidade for identidade, _etapa, publicada in agendas if publicada]
     agendados = {}
+    if publicadas:
+        # Uma consulta, só se há agenda publicada: os horários vigentes (196, linha 37).
+        for agenda_id, inscricao_id in (
+            HorarioPublicado.objects.filter(
+                ato__agenda_id__in=publicadas, situacao=AGENDADO, substituicoes__isnull=True
+            )
+            .order_by("ato__agenda_id", "inscricao_id", "id")
+            .values_list("ato__agenda_id", "inscricao_id")
+        ):
+            agendados.setdefault(agenda_id, set()).add(str(inscricao_id))
     if abertas:
         for agenda_id, inscricao_id in (
             Agendamento.objects.filter(agenda_id__in=abertas)

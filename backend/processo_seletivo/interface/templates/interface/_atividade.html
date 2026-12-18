@@ -8,13 +8,13 @@
   <span class="situacao-da-atividade s-{{ grupo.situacao }}">{% if grupo.vencida %}<span aria-hidden="true">!</span> Vencida{% elif secao == 'se_preciso' %}<span aria-hidden="true">○</span> Se preciso{% elif secao == 'impedidas' or grupo.situacao == 'impedido' %}<span aria-hidden="true">⊘</span> Impedida{% elif secao == 'aguardando' or grupo.situacao == 'aguarda' %}<span aria-hidden="true">◷</span> {% if grupo.data %}{{ grupo.data.ate|date:"d/m" }}{% else %}Sem data{% endif %}{% elif grupo.situacao == 'obsoleto' %}<span aria-hidden="true">↺</span> Refazer{% else %}<span aria-hidden="true">●</span> Agora{% endif %}</span>
   <span class="o-que-da-atividade">
     {% if secao != 'aguardando' and secao != 'impedidas' and grupo.unico and grupo.providencia.url %}<a class="ato-da-atividade" href="{{ grupo.providencia.url }}">{{ grupo.ato }}</a>{% else %}<strong class="ato-da-atividade">{{ grupo.ato }}</strong>{% endif %}
-    <span class="contexto-da-atividade">{% if grupo.unico %}<strong>Edital {{ grupo.primeira.edital.number }}/{{ grupo.primeira.edital.year }}</strong>{% else %}<strong>{{ grupo.quantos_editais }} Editais</strong>{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}</span>
+    <span class="contexto-da-atividade">{% if grupo.unico %}<strong>{{ grupo.primeira.contexto }}</strong>{% else %}<strong>{{ grupo.quantos_editais }} Editais</strong>{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}</span>
     {% if secao == 'aguardando' or secao == 'impedidas' %}{% if grupo.providencia.razao %}<span class="razao-da-atividade">{{ grupo.providencia.razao }}.</span>{% endif %}{% endif %}
     {% if not grupo.unico %}
     <details class="editais-do-grupo">
       <summary>Ver os {{ grupo.quantos_editais }}</summary>
       <ul>{% for linha in grupo.linhas %}
-        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">Edital {{ linha.edital.number }}/{{ linha.edital.year }}</a>{% else %}Edital {{ linha.edital.number }}/{{ linha.edital.year }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}</li>{% endfor %}
+        <li>{% if linha.providencia.url and secao != 'aguardando' and secao != 'impedidas' %}<a href="{{ linha.providencia.url }}">{{ linha.contexto }}</a>{% else %}{{ linha.contexto }}{% endif %}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}</li>{% endfor %}
       </ul>
     </details>
     {% endif %}
