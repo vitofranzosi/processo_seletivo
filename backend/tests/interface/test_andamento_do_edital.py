@@ -57,7 +57,9 @@ def test_s1_quem_conduz_le_a_sua_providencia_primeiro_com_link(client, s1):
     identificar(client, "maria", [])
     bloco, corpo, _ = cartao(client, s1["edital"])
 
-    assert "1 providência em aberto · 1 é sua" in bloco
+    # As outras duas são do Publicador desde 18/12: a relação de recebidas e a homologação das
+    # inscrições do S1, que não tem análise (196, FR-9815).
+    assert "3 providências em aberto · 1 é sua" in bloco
     [sua] = itens(bloco, "suas")
     assert '<span class="marca-sua">Sua</span>' in sua
     assert "Congelar a relação</a>" in sua
@@ -109,12 +111,15 @@ def test_s1_quem_nao_conduz_le_o_papel_e_nao_recebe_link(client, s1, papel):
     identificar(client, "pessoa", [papel])
     bloco, _, _ = cartao(client, s1["edital"])
 
-    assert "1 providência em aberto · nenhuma é sua" in bloco
-    [de_outro] = itens(bloco, "de-outros")
+    # A publicação das inscrições, desde 18/12, é do Publicador (196, FR-9815).
+    suas = "2 são suas" if papel == "publicador" else "nenhuma é sua"
+    assert f"3 providências em aberto · {suas}" in bloco
+    [de_outro] = [i for i in itens(bloco, "de-outros") if "Quem conduz a seleção" in i]
     assert "<strong>Quem conduz a seleção:</strong> congelar a relação" in de_outro
     assert "<a " not in de_outro
-    # Sem providência sua, a frase de sempre continua (FR-1070 da `057`, FR-4086).
-    assert NENHUM_ATO in bloco or "lista-acoes" in bloco
+    if papel != "publicador":
+        # Sem providência sua, a frase de sempre continua (FR-1070 da `057`, FR-4086).
+        assert NENHUM_ATO in bloco or "lista-acoes" in bloco
 
 
 def test_s1_o_auditor_le_as_telas_mas_nada_e_dele(client, s1):

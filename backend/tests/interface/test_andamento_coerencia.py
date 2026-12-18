@@ -38,6 +38,8 @@ MARCADORES = {
     a.DISTRIBUIR: 'name="acao" value="propor"',
     # Alocar membros à Etapa (196, FR-9821): a tela das alocações do Processo.
     a.ALOCAR: "Salvar alocação",
+    # A publicação das inscrições (196, FR-9815): o botão da tela da `148`.
+    a.PUBLICAR_INSCRICOES: '<button type="submit" class="botao perigoso"',
     a.CONSOLIDAR: "/consolidar",
     a.AVALIAR: "/inscricoes/",
     a.RESULTADO: "/publicar",

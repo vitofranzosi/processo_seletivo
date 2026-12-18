@@ -237,6 +237,9 @@ def test_nada_nomeia_pessoa_nem_diz_que_o_setor_recebeu(client, cenario, gestor,
     for inscricao in cenario.inscricoes_aptas:
         assert inscricao.nome not in trechos
         assert (inscricao.protocolo or "@@") not in trechos
+    # "A relação de inscrições recebidas" é a publicação das inscrições (196, FR-9815), que o bloco
+    # "O que fazer agora" também lista, e não diz nada do setor.
+    trechos = trechos.replace("inscrições recebidas", "")
     assert not re.search(r"encaminhad|entregue|recebid|obtid", trechos, re.I)
 
 

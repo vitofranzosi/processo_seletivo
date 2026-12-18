@@ -526,12 +526,38 @@ endereço, dizendo por qual foi sucedido. A **divergência** entre o ato vigente
 derivada pela comparação das linhas com a projeção de agora (FR-5427), e nunca gravada. Publicação
 equivocada se trata assim; não há despublicar.
 
-### D-007 — Editais sem deferimento individual
+### D-007 — Editais sem deferimento individual *(revista em 2026-12-18 — a redação anterior está ao fim)*
 
-**Pergunta 7.** Três caminhos, nenhum obrigatório: não publicar nada; publicar só a relação de
-recebidas; ou publicar a homologação sem análise, que contempla todas as recebidas — permitida só
-sem Etapa decisória eliminatória no Edital, para que o ato coletivo não contradiga decisão
-individual (FR-5412).
+**Pergunta 7.** Três caminhos, e o fluxo do certame continua sem exigir nenhum (FR-5401): publicar
+só a relação de recebidas; publicar a homologação sem análise, que contempla todas as recebidas —
+permitida só sem Etapa decisória eliminatória no Edital, para que o ato coletivo não contradiga
+decisão individual (FR-5412); ou não publicar. **Não publicar deixou de ser silencioso**: a
+publicação devida aparece como atividade do Publicador em Minhas atividades (FR-9815 da `196`), e
+some quando é feita. Nada trava por falta dela.
+
+*Revisão de 18/12/2026, decisão do usuário* — "Na nossa rotina, acredito que todos os Editais
+demandam publicação das inscrições. [...] A ausência de um campo no sistema não basta para excluir
+uma responsabilidade real." A regra da cobrança, aceita por ele, sem campo novo e sem bloqueio:
+
+- a **relação de recebidas** é devida em todo Edital, com o período encerrado, ao menos uma
+  inscrição enviada e nada publicado;
+- o **preliminar da análise** só no Edital com Etapa de análise **antes da classificação** —
+  decisória, eliminatória, que alcança todas e que nenhum corte governa —, quando a análise termina;
+- a **homologação** em todo Edital: com análise, depois do preliminar, do fim do prazo e dos
+  recursos decididos (antes disso, em "Aguardando prazo"); sem análise, direta;
+- a natureza posterior dispensa as anteriores (FR-5405), e os Editais já em andamento também
+  recebem a cobrança.
+
+**A exceção, decidida na mesma data (opção A):** no Edital cuja única análise vem **depois** da
+classificação — governada pelo corte, como a análise documental do 77/2026 —, esta tela exige
+resultado de toda inscrição numa Etapa de que só a faixa participa, e recusa o preliminar e a
+homologação, com e sem análise. Nesse Edital só a relação de recebidas é cobrada. A FR-5408 e a
+FR-5412 não mudam.
+
+> **Redação anterior à revisão de 18/12, preservada:** Três caminhos, nenhum obrigatório: não
+> publicar nada; publicar só a relação de recebidas; ou publicar a homologação sem análise, que
+> contempla todas as recebidas — permitida só sem Etapa decisória eliminatória no Edital, para que o
+> ato coletivo não contradiga decisão individual (FR-5412).
 
 ### D-008 — Escopo e compatibilidade
 

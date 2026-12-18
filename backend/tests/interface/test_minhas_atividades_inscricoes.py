@@ -1,0 +1,100 @@
+"""A publicação das inscrições devida em "Minhas atividades" (196, FR-9815, linhas 20 a 22).
+
+Decidida pelo usuário em 18/12: a relação de recebidas em todo Edital com o período encerrado e
+inscrição enviada; o preliminar só com análise antes da classificação, quando ela termina; a
+homologação em todo Edital, depois do preliminar, do prazo e dos recursos quando há análise. A
+natureza posterior dispensa as anteriores, e nada trava por falta dela (FR-5401 da `148`). É
+atividade do Publicador.
+"""
+
+import pytest
+from django.urls import reverse
+
+from processo_seletivo.interface import atividades as at
+from tests.fixtures.inscricoes_publicadas import (
+    PUBLICADORA,
+    analisar,
+    evento_de_recurso,
+    inscrever_no,
+    montar,
+    publicar,
+)
+from tests.interface.conftest import identificar
+
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
+
+RECEBIDAS = "Publicar a relação de inscrições recebidas"
+PRELIMINAR = "Publicar o resultado preliminar da análise das inscrições"
+HOMOLOGACAO = "Publicar a homologação das inscrições"
+
+
+def _abrir(client):
+    resposta = client.get(reverse("interface:minhas-etapas"))
+    assert resposta.status_code == 200
+    return resposta.context["atividades"]
+
+
+def _das_inscricoes(grupos):
+    return [
+        linha
+        for grupo in grupos
+        for linha in grupo.linhas
+        if linha.providencia.natureza == "publicar_inscricoes"
+    ]
+
+
+def _atos(grupos):
+    return [linha.providencia.ato for linha in _das_inscricoes(grupos)]
+
+
+def test_com_analise_a_publicadora_ve_cada_publicacao_quando_ela_e_devida(
+    client, seletor_ligado, gestor, api_client, manager_headers
+):
+    cenario = montar(gestor, api_client, manager_headers, seed=1960, codigo="1960")
+    inscricoes = inscrever_no(cenario, 2, primeiro=1960)
+    identificar(client, PUBLICADORA, ["publicador"])
+
+    # Período encerrado, inscrições enviadas, análise por fazer: só a relação de recebidas.
+    atividades = _abrir(client)
+    [linha] = _das_inscricoes(atividades.para_fazer)
+    assert linha.providencia.ato == RECEBIDAS
+    assert linha.bases == (at.PUBLICADOR,)
+    destino = reverse("interface:publicacoes-das-inscricoes", args=[cenario["edital"].id])
+    assert linha.providencia.url == f"{destino}?natureza=RECEBIDAS"
+    assert client.get(linha.providencia.url).status_code == 200
+
+    # A análise terminou: o preliminar entra, e a relação continua devida.
+    analisar(cenario, gestor, [(i, "FAVORAVEL") for i in inscricoes], sufixo="1960")
+    assert _atos(_abrir(client).para_fazer) == [RECEBIDAS, PRELIMINAR]
+
+    # O preliminar dispensa a relação; a homologação espera o prazo de recurso, com a data.
+    publicar(cenario, "PRELIMINAR", prazo=evento_de_recurso(cenario["seed"]), chave="1960-p")
+    atividades = _abrir(client)
+    assert _das_inscricoes(atividades.para_fazer) == []
+    [espera] = _das_inscricoes(atividades.aguardando_prazo)
+    assert espera.providencia.ato == HOMOLOGACAO
+    assert espera.providencia.ate is not None
+
+
+def test_sem_analise_a_homologacao_e_direta_e_some_quando_publicada(
+    client, seletor_ligado, gestor, api_client, manager_headers
+):
+    cenario = montar(gestor, api_client, manager_headers, seed=1961, codigo="1961", decisoria=False)
+    inscrever_no(cenario, 2, primeiro=1961)
+    identificar(client, PUBLICADORA, ["publicador"])
+    assert _atos(_abrir(client).para_fazer) == [RECEBIDAS, HOMOLOGACAO]
+
+    publicar(cenario, "HOMOLOGACAO", chave="1961-h")
+    assert _atos(_abrir(client).para_fazer) == []
+
+
+def test_quem_nao_publica_nao_ve_a_publicacao_das_inscricoes(
+    client, seletor_ligado, gestor, api_client, manager_headers
+):
+    """A presidência vê o ato no Centro, em "Com outros papéis"; em Minhas atividades, não."""
+    cenario = montar(gestor, api_client, manager_headers, seed=1962, codigo="1962")
+    inscrever_no(cenario, 1, primeiro=1962)
+    identificar(client, "maria", [])
+    atividades = _abrir(client)
+    assert _das_inscricoes(atividades.para_fazer) == []
+    assert _das_inscricoes(atividades.aguardando_prazo) == []

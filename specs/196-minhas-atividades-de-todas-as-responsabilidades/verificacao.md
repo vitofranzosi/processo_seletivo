@@ -34,6 +34,19 @@ O que se conferiu fora da suíte, e o que não se conferiu.
 - **Não percorridas no navegador.** O C03, em que a rastreabilidade situa a linha 9, não foi carregado;
   nenhum cenário traz comunicado em rascunho.
 
+## As linhas 20 a 22 (18/12, decididas pelo usuário)
+
+- **Custo**, consultas por Edital presidido: 24, 33 e 128, os mesmos de antes; a `cadeia` lida à parte
+  dava 25 e 34, acima dos tetos (R-023). O Publicador continua com o mesmo termo constante com 1 e com
+  30 Editais sem trabalho.
+- **Pela página**, em `tests/interface/test_minhas_atividades_inscricoes.py`: a sequência com análise
+  (recebidas; recebidas e preliminar; a homologação em "Aguardando prazo"), a homologação direta sem
+  análise que some quando publicada, e quem não publica sem a linha.
+- **Contra PostgreSQL**, nos diretórios afetados (interface, unit/interface, performance, treinamento,
+  divulgação, avaliações, resultados, supervisão, comunicados, Novidades, citações): 8834 passaram, 1
+  pulado, nenhuma falha.
+- **Não percorridas no navegador**; nenhum cenário de treinamento foi carregado.
+
 ## Não conferido
 
 - Zoom de 125% e 150% e a barra lateral recolhida (UX-1507).

@@ -97,8 +97,11 @@ def conferir_papel(resposta, papel):
     ve = papel in VEEM_A_MATRIZ
     assert centro.ve_a_matriz == ve, papel
     assert ('aria-labelledby="listas-titulo"' in texto) == ve, papel
-    assert ('class="cc-tabela-da-fase"' in texto) == ve, papel
-    assert ('class="cc-roteiro"' in texto) == ve, papel
+    # A tabela é das fases por lista. Quem não tem ação própria abre na primeira fase com algo em
+    # aberto, e desde 18/12 (196, FR-9815) ela pode ser a das inscrições, que não tem tabela.
+    por_lista = resposta.context["fase"].chave in c.POR_LISTA
+    assert ('class="cc-tabela-da-fase"' in texto) == (ve and por_lista), papel
+    assert ('class="cc-roteiro"' in texto) == (ve and por_lista), papel
     assert ('class="cc-tabela-das-listas"' in texto) == ve, papel
     if centro.total and not centro.suas:
         assert "Nenhuma ação é sua agora." in texto, papel

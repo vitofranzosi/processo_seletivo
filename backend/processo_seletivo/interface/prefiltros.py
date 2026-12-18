@@ -34,14 +34,21 @@ def resultados_a_publicar(escopo):
     Duas fontes, e cada uma superconjunto: um ato de ordenação sem publicação definitiva — o
     preliminar, o definitivo e o vigente depois de uma sucessora partem dele —; e uma Etapa com
     publicação própria, pelo vínculo do Evento, sem a publicação definitiva dela.
+
+    **E, desde 18/12, a publicação das inscrições** (linhas 20 a 22, FR-9815): Edital com inscrição
+    enviada e sem homologação vigente. Na mesma consulta, e não numa à parte: a base do Publicador
+    continua com o termo constante de antes. O período encerrado não se pergunta aqui — está no
+    conteúdo publicado —, e o Edital com inscrições abertas paga a derivação à toa (R-004).
     """
     from processo_seletivo.classificacao.models import AtoDeOrdenacao
     from processo_seletivo.divulgacao.models import (
         Natureza,
         PublicacaoDaEtapa,
+        PublicacaoDasInscricoes,
         PublicacaoResultado,
     )
     from processo_seletivo.editais.models.cronograma import EventoCronograma
+    from processo_seletivo.inscricoes.models import Inscricao
 
     ordem_sem_definitivo = AtoDeOrdenacao.objects.filter(edital=OuterRef("pk")).exclude(
         Exists(PublicacaoResultado.objects.filter(ato=OuterRef("pk"), natureza=Natureza.DEFINITIVA))
@@ -57,9 +64,16 @@ def resultados_a_publicar(escopo):
             )
         )
     )
+    inscricoes_sem_homologacao = Exists(
+        Inscricao.objects.filter(edital=OuterRef("pk"), status=Inscricao.Status.SUBMETIDA)
+    ) & ~Exists(
+        PublicacaoDasInscricoes.objects.filter(
+            edital=OuterRef("pk"), sucessoras__isnull=True, natureza="HOMOLOGACAO"
+        )
+    )
     return list(
         _editais_com_andamento(escopo).filter(
-            Exists(ordem_sem_definitivo) | Exists(etapa_sem_definitivo)
+            Exists(ordem_sem_definitivo) | Exists(etapa_sem_definitivo) | inscricoes_sem_homologacao
         )
     )
 

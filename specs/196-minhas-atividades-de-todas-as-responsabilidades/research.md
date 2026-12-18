@@ -410,3 +410,70 @@ elabora comunicado, e não à presidência sem o papel.
 apresentação — mostra o rascunho e leva à tela dele —, e o guardião passou a listá-la, com o porquê. A
 derivação do andamento, que é regra de "sua", continua sem ler o comunicado: a linha nasce fora dela,
 como as do Processo (R-011). O ajuste está registrado na `192`, como nota à FR-9402, sem reescrevê-la.
+
+## R-023 — A publicação das inscrições devida (linhas 20 a 22; 18/12)
+
+**Decisão do usuário (18/12):** *"Na nossa rotina, acredito que todos os Editais demandam publicação
+das inscrições. [...] O objetivo é mostrar em Minhas atividades as publicações devidas em cada caso. A
+ausência de um campo no sistema não basta para excluir uma responsabilidade real."* A regra, aceita por
+ele, está na decisão 007 da `148`, revista na mesma data; o FR-5401 da `148` continua — nada trava por
+falta de publicação.
+
+**A regra, pura** (`situacoes_da_publicacao_das_inscricoes`), sobre o período encerrado, as inscrições
+enviadas, a natureza vigente, o tipo de análise e, com o preliminar vigente, o prazo e a disputa:
+
+| Análise | Nada publicado | Recebidas vigente | Preliminar vigente |
+|---|---|---|---|
+| Sem análise | recebidas e homologação | homologação | — |
+| Antes da classificação | recebidas; e o preliminar, quando a análise termina | o preliminar, quando a análise termina | homologação: aguarda o prazo; aguarda recurso ou reavaliação; ou pendente |
+| Só depois da classificação | recebidas | — | — |
+
+**"Antes da classificação" sai do que a derivação já sabe**: das candidatas da tela
+(`etapas_de_analise` — decisória, eliminatória, que alcança todas), as que **nenhum corte governa**. A
+Etapa governada só recebe a faixa do corte, e por isso vem depois da ordem; a heteroidentificação,
+restrita, já não é candidata. A análise "termina" com a pergunta da própria tela (FR-5411 da `148`):
+toda inscrição enviada com resultado vigente numa Etapa de análise. A primeira versão lia a situação
+da Etapa no Centro, e o teste de página reprovou: a análise das inscrições muitas vezes não alimenta
+marco nenhum, o Centro a diz "sem efeito no GPS" e nunca a dá por concluída. A disputa da homologação é a da própria tela (`disputa_em_aberto`, que expõe o
+`_disputa_em_aberto` da `148`): o que a tela recusa, a página espera.
+
+**A exceção, opção A do usuário (18/12).** No Edital cuja única análise é governada pelo corte — a
+análise documental do 77/2026, depois do sorteio —, a tela da `148` exige resultado de toda inscrição
+numa Etapa de que só a faixa participa: recusa o preliminar, a homologação com análise e, porque o
+Edital tem Etapa decisória eliminatória, a sem análise (FR-5412). Cobrar a homologação levaria a uma
+tela que recusa (FR-9840). Só a relação de recebidas é cobrada; a FR-5408 e a FR-5412 não mudam.
+Descartadas: mudar a tela para tratar a governada como não análise (a homologação "todas deferidas"
+seria contradita pela análise que elimina depois) e cobrar a homologação como *Impedida* (ficaria lá
+para sempre).
+
+**A medição** (`tests/performance/test_minhas_atividades_em_escala.py`, consultas por Edital presidido,
+18/12):
+
+| Cenário | Antes | `cadeia` lida à parte | Dobrada nas inscrições enviadas |
+|---|---|---|---|
+| Sorteio (teto 24) | 24 | **25** | 24 |
+| Pontuação (teto 33) | 33 | **34** | 33 |
+| Convocação (teto 141) | 128 | 129 | 128 |
+
+A natureza vigente vem numa subconsulta que não depende da linha, na consulta das inscrições enviadas
+que a derivação já fazia (`_perfis_das_inscricoes`); sem inscrição enviada não há linha, e não há o que
+cobrar. A cadeia só se lê com o preliminar vigente (o prazo e a Etapa dele), e os recursos e as
+reavaliações só com o prazo terminado. **A análise concluída custa uma consulta por Edital**, só no
+Edital com análise antes da classificação e sem o preliminar; nenhum dos três cenários dos tetos está
+nesse estado, e a medição deles não a vê. Dobrá-la na consulta das inscrições enviadas, como a natureza
+vigente, pediria uma subconsulta por linha e por Etapa: ficou de fora, como complexidade que o
+orçamento ainda não pede. O pré-filtro do
+Publicador ganhou a terceira fonte na mesma consulta de `resultados_a_publicar` (Edital com inscrição
+enviada e sem homologação vigente), e o termo constante dele não mudou.
+
+**O Centro muda a fase em que abre** para quem não tem ação própria no Edital (o Gestor onde há
+presidência, quem só consulta): `fase_consultada` escolhe a primeira com algo em aberto, e a fase
+Inscrições, com a publicação devida, vem antes das outras. É a regra de sempre aplicada a uma
+providência nova; os testes dos cenários C06 e C08 e o da confirmação do encerramento foram ajustados a
+ela.
+
+**Limites.** Uma Etapa decisória e eliminatória que alcança todas, vem depois da classificação e nenhum
+corte governa conta como análise antes dela: a derivação não tem como distingui-la, e a tela da `148`
+também a trata como análise. E a Etapa de análise que não recebe toda inscrição enviada (uma eliminada
+antes) nunca fica "concluída" pela pergunta da tela: o preliminar não aparece, como a tela também o
+recusa.
