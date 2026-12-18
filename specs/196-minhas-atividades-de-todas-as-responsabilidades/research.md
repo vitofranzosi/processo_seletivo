@@ -474,6 +474,15 @@ orçamento ainda não pede. O pré-filtro do
 Publicador ganhou a terceira fonte na mesma consulta de `resultados_a_publicar` (Edital com inscrição
 enviada e sem homologação vigente), e o termo constante dele não mudou.
 
+**Dois achados do code review do #648, corrigidos.** Com caso de CPF coincidente pendente, a tela da
+`148` recusa toda natureza (`aferir`), e a cobrança passava como *Pendente*: agora toda publicação
+espera, com a frase da tela ("a publicação aguarda a conclusão institucional de coincidências de
+CPF"). A existência de caso vem na mesma consulta das inscrições enviadas, e a participação só se
+afere no Edital que tem caso, como a tela afere. E o pré-filtro do Publicador mantinha para sempre o
+Edital que já publicou a relação e tem a análise só depois da classificação, em que nada mais é devido:
+ele sai, pela análise lida das versões vigentes em lote (`versoes_vigentes`, duas consultas), só quando
+há candidato com a relação vigente e sem outra fonte.
+
 **O Centro muda a fase em que abre** para quem não tem ação própria no Edital (o Gestor onde há
 presidência, quem só consulta): `fase_consultada` escolhe a primeira com algo em aberto, e a fase
 Inscrições, com a publicação devida, vem antes das outras. É a regra de sempre aplicada a uma
