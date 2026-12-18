@@ -36,7 +36,7 @@ from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.domain.mensagem import RODAPE
 from processo_seletivo.avisos.domain.variaveis import SIGNIFICADO, VARIAVEIS
 from processo_seletivo.avisos.models import ModeloDeAviso
-from processo_seletivo.interface import acoes, identidade
+from processo_seletivo.interface import acoes, continuidade, identidade
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.unidades.application import identificacao
@@ -435,10 +435,16 @@ def aviso(request, aviso_id):
                 "edital": aviso_.edital,
                 "pode_agir": pode_agir,
                 "habilitado": envio_habilitado(),
-                "confirmado": request.session.pop("aviso_confirmado", None),
+                "confirmado": (confirmado := request.session.pop("aviso_confirmado", None)),
                 "modelo_salvo": request.session.pop("modelo_salvo", None),
                 "modelo_nao_salvo": request.session.pop("modelo_nao_salvo", None),
-                "interrompido_agora": request.session.pop("aviso_interrompido", None),
+                "interrompido_agora": (
+                    interrompido := request.session.pop("aviso_interrompido", None)
+                ),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10002).
+                "em_seguida": continuidade.depois_do_ato(
+                    confirmado is not None or interrompido, aviso_.edital, ator
+                ),
                 "alerta_minutos": settings.AVISOS_ALERTA_DE_PENDENTE_MIN,
             },
         )

@@ -14,8 +14,9 @@ gravado, o que vem em seguida, quem age e como voltar. O "Em seguida" é o Centr
 (`em_aberto.do_edital`, da U1), num parcial só (`_em_seguida.html`) extraído do retorno da decisão de
 recurso; as telas do marco mantêm o bloco da `127`/`139`, e duas que ainda não o têm o ganham. A
 publicação do resultado da Etapa deixa de levar ao portal. A trilha das telas da Etapa passa pelo
-Edital. Um inventário de 71 rotas, conferido pela suíte a partir do resolvedor de URLs, prende a forma
-de retorno de cada uma: 31 já respondem como a regra pede, 40 mudam.
+Edital. Um inventário das 129 rotas que aceitam `POST` na gestão, conferido pela suíte a partir do
+resolvedor de URLs, prende a forma de retorno de cada uma: das 69 que são atos sobre um Edital, 31 já
+respondiam como a regra pede, e 38 mudam.
 
 **B — intenção (OP-2).** No Centro, abaixo de "O que fazer agora", o cartão "Precisa fazer outra
 coisa?" reparte o conjunto de ações que a página já calcula (a `104`) em cinco intenções, com o nome da
@@ -48,7 +49,7 @@ custo é preso por teste numa rota de cada grupo (SC-3806)
 **Constraints**: CSP sem `unsafe-inline` (UX-1703); negar por padrão — nenhum link a ato que a pessoa
 não alcança; a regra do usuário (nada inexistente, desligado ou incompatível); nenhum estado gravado
 
-**Scale/Scope**: A — um parcial, um auxiliar de leitura, 40 rotas de ato (a maior parte, um `include`
+**Scale/Scope**: A — um parcial, um auxiliar de leitura, 38 rotas de ato (a maior parte, um `include`
 e uma chave de contexto), três trilhas, um guardião. B — uma função de repartição, um parcial, uma
 regra de estilo, uma frase da nota de cobertura
 
@@ -76,7 +77,7 @@ prova na validação; (2) o custo de A é uma derivação por resposta de ato, a
 A seção que a governança de 17/12 pede (FR-10026), em detalhe no R-013:
 
 - **Responsabilidade nova:** nenhuma. **Pendência nova em Minhas atividades:** nenhuma.
-- **Fluxo alterado:** o retorno de 40 rotas de ato; o lugar de cinco ações no Centro (B).
+- **Fluxo alterado:** o retorno de 38 rotas de ato; o lugar de cinco ações no Centro (B).
 - **Ajuda contextual:** "Entenda o ato" na publicação do resultado da Etapa; a nota de cobertura de
   Minhas atividades nomeia o cartão (FR-10024).
 - **Tutoriais (onda 5):** os da operação ficam mais curtos — o último passo vira "leia o Em seguida".
@@ -93,7 +94,7 @@ specs/198-continuidade-e-acoes-por-intencao/
 ├── research.md                    # R-001 a R-015
 ├── data-model.md                  # nada novo; o que se lê
 ├── contracts/
-│   ├── inventario-dos-atos.md     # as 71 rotas e a forma de retorno de cada uma
+│   ├── inventario-dos-atos.md     # as rotas de ato e a forma de retorno de cada uma
 │   └── telas.md                   # o bloco "Em seguida", o cartão por intenção, as trilhas
 ├── quickstart.md                  # roteiro de verificação nos cenários
 ├── validacao-com-a-equipe.md      # o que validar, com quem e com qual cenário

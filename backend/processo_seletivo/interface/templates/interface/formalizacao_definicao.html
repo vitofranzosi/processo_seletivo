@@ -19,7 +19,8 @@ não impedem a gravação. O auditor lê a tela e o histórico; o setor não a a
   disponíveis ao setor, e só das pessoas aptas para formalização. A definição não muda o Edital
   publicado nem o que o candidato precisa apresentar.</p>
 
-{% if aviso %}<p class="sucesso" role="status">{{ aviso }}</p>{% endif %}
+{% if aviso %}<p class="sucesso" role="status">{{ aviso }}</p>
+{% include "interface/_em_seguida.html" %}{% endif %}
 {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
 
 {% if not requisitos %}
@@ -57,7 +58,8 @@ não impedem a gravação. O auditor lê a tela e o histórico; o setor não a a
   entre quem a gestão de acessos já fez do setor. Para os demais, a seção continua só de leitura.
   {% endcomment %}
   <h2 id="quem-acessa">Quem acessa os documentos</h2>
-  {% if designacao_feita %}<p class="sucesso" role="status">{{ designacao_feita }}</p>{% endif %}
+  {% if designacao_feita %}<p class="sucesso" role="status">{{ designacao_feita }}</p>
+  {% include "interface/_em_seguida.html" %}{% endif %}
   {% if erro_da_designacao %}<p class="erro" role="alert">{{ erro_da_designacao }}</p>{% endif %}
   {% if quem_designa %}
   <p class="nota">Escolha quem do setor acessa os documentos deste Edital, entre as pessoas com o papel {{ quem_designa.papel }} nesta unidade. Designar não dá a você acesso aos documentos.</p>

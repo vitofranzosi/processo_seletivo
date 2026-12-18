@@ -30,7 +30,7 @@ from processo_seletivo.comissoes.domain.autorizacao import (
     BASES_DA_GESTAO_DA_COMISSAO,
     pode_gerir_comissao,
 )
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import andamento, continuidade, identidade
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.recursos.application import instruir as recursos_instruir
 from processo_seletivo.recursos.application import selectors as recursos_selectors
@@ -124,6 +124,19 @@ def instrucao_do_recurso(request, recurso_id):
     if contexto["em_curso"]:
         _registrar_a_leitura(request, ator, peca, base, contexto)
     contexto["instruido"] = bool(request.GET.get("instruido"))
+    # O que vem depois de instruir, e a volta (198, FR-10002, FR-10005).
+    edital = contexto["edital"]
+    contexto["em_seguida"] = continuidade.depois_do_ato(
+        contexto["instruido"],
+        edital,
+        ator,
+        naturezas=(andamento.RECURSO, andamento.INSTRUIR),
+        frente="sobre recursos",
+        lista=(
+            "aos recursos a instruir",
+            reverse("interface:recursos-a-instruir", args=[edital.id]),
+        ),
+    )
     return _tela(request, contexto)
 
 

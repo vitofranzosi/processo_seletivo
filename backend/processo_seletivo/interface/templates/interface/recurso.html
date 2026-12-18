@@ -16,8 +16,12 @@ do Centro, recortada no que uma decisão de recurso move: link no que é da pess
 {% endcomment %}
 {% if retorno %}
 <p class="sucesso" role="status" tabindex="-1"><strong>Decisão registrada:</strong> {{ proveniencia.especie_rotulo }}. {{ retorno.efeito }}</p>
-<p class="proximo-nesta-lista">{% if retorno.em_seguida %}<strong>Em seguida, neste Edital:</strong> {% for item in retorno.em_seguida %}{% if not forloop.first %}; {% endif %}{% if item.url %}<a href="{{ item.url }}">{{ item.titulo }}</a>{% else %}{{ item.titulo }}{% endif %} — {{ item.onde }} ({{ item.quem }}){% endfor %}.{% else %}Nada mais em aberto sobre recursos e resultados neste Edital.{% endif %}</p>
-<p class="retorno-ao-centro"><a href="{{ retorno.centro }}">Voltar ao Centro de Controle do Edital</a> · <a href="{% url 'interface:recursos' edital.id %}">Voltar aos recursos do Edital</a></p>
+{% include "interface/_em_seguida.html" with em_seguida=retorno.em_seguida %}
+{% endif %}
+{% comment %} O retorno do juízo de admissibilidade (198, FR-10001): a tela recarregava sem dizer nada. {% endcomment %}
+{% if admissao %}
+<p class="sucesso" role="status" tabindex="-1"><strong>Admissibilidade registrada:</strong> {{ resumo.situacao_rotulo }}.</p>
+{% include "interface/_em_seguida.html" with em_seguida=admissao %}
 {% endif %}
 
 {% if impedimento %}

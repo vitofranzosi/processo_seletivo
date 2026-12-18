@@ -6,7 +6,8 @@
 <div class="coincidencias-de-cpf">
 <h1>Análise de coincidência de CPF</h1>
 <p class="sub">Edital {{ edital.number }}/{{ edital.year }} — caso <span class="codigo">{{ caso.id }}</span></p>
-{% if request.GET.feito %}<p class="sucesso" role="status">Registro concluído. A trilha do caso foi atualizada.</p>{% endif %}
+{% if request.GET.feito %}<p class="sucesso" role="status">Registro concluído. A trilha do caso foi atualizada.</p>
+{% include "interface/_em_seguida.html" %}{% endif %}
 <p><span class="situacao s-{{ estado.value }}">{{ estado.rotulo }}</span> · revisão {{ caso.revisao }}</p>
 {% if dissolvido %}{% comment %}
   190, FR-9226: o caso ficou com uma só identidade. Os registros seguem à vista; nada novo se

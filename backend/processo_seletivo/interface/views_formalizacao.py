@@ -37,7 +37,7 @@ from processo_seletivo.formalizacao.domain.autorizacao import (
     pode_designar,
 )
 from processo_seletivo.inscricoes.models import Inscricao
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import continuidade, identidade
 from processo_seletivo.portal.arquivos import ArquivoIndisponivel, copia_verificada
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.seguranca.application.authorization import (
@@ -560,12 +560,16 @@ def definicao(request, edital_id):
                     edital_da_tela, ator, pode=quem_designa is not None
                 ),
                 "quem_designa": quem_designa,
-                "designacao_feita": request.session.pop("aviso_da_designacao", None),
+                "designacao_feita": (
+                    designacao := request.session.pop("aviso_da_designacao", None)
+                ),
                 "erro_da_designacao": request.session.pop("erro_da_designacao_na_definicao", ""),
                 "exportacoes": _historico_de_exportacoes(edital_da_tela),
                 "erro": erro,
                 "motivo": motivo,
-                "aviso": request.session.pop("aviso_da_definicao", None),
+                "aviso": (aviso := request.session.pop("aviso_da_definicao", None)),
+                # O que vem depois do ato, e a volta ao Edital (198, FR-10002).
+                "em_seguida": continuidade.depois_do_ato(aviso or designacao, edital_da_tela, ator),
             },
             status=422 if erro else 200,
         )

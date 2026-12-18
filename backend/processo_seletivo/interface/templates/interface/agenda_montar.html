@@ -33,7 +33,9 @@ decisões 4 a 8). A ação principal é a que falta fazer, e nenhuma aparece dua
 </header>
 
 <div id="mensagem" aria-live="polite">
-  {% if mensagem %}<p class="{{ mensagem.tipo }}" role="status" tabindex="-1">{{ mensagem.texto }}</p>{% endif %}
+  {% if mensagem %}<p class="{{ mensagem.tipo }}" role="status" tabindex="-1">{{ mensagem.texto }}</p>
+  {% comment %} Depois de configurar, o "Em seguida"; depois de um horário, só a volta, porque o trabalho continua aqui (198, D-003, FR-10028). {% endcomment %}
+  {% if mensagem.continuidade %}{% include "interface/_em_seguida.html" %}{% elif mensagem.tipo == "sucesso" %}<p class="retorno-ao-centro"><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Centro de Controle do Edital</a></p>{% endif %}{% endif %}
   {% if devolvidos %}<p class="aviso">{{ devolvidos }}</p>{% endif %}
 </div>
 

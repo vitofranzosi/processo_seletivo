@@ -16,6 +16,7 @@ por pessoa, com motivo (FR-7240).
 <p class="sub">{{ etapa.name }} · Edital {{ edital.number }}/{{ edital.year }}. <a href="{% url 'portal:agenda-da-etapa' agenda.id %}">Ver como o público vê</a></p>
 <div id="mensagem" aria-live="polite">
   {% if mensagem %}<p class="{{ mensagem.tipo }}" role="status" tabindex="-1">{{ mensagem.texto }}</p>{% endif %}
+  {% include "interface/_em_seguida.html" %}
   {% if fora_do_periodo %}<p class="aviso">{{ fora_do_periodo }}</p>{% endif %}
 </div>
 

@@ -11,7 +11,8 @@ mesma condição (D-003 da 083).
 <h1>Resultados divulgados</h1>
 <p class="sub">O que foi divulgado neste marco, quando, por quem — e o que vale hoje.</p>
 
-{% if publicada_agora %}<p class="sucesso" role="status" tabindex="-1">Resultado publicado. Ele já pode ser consultado publicamente.</p>{% endif %}
+{% if publicada_agora %}<p class="sucesso" role="status" tabindex="-1">Resultado publicado. Ele já pode ser consultado publicamente.</p>
+{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
 {% if historico %}
 <div class="tabela-rolavel">

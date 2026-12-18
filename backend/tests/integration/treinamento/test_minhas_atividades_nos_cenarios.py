@@ -209,9 +209,27 @@ def c22_publicada_a_preliminar_o_definitivo_aguarda(client, edital):
         },
     )
     assert resposta.status_code == 302, resposta.content.decode()[:500]
+    c22_a_resposta_fica_na_gestao(client, edital, resposta)
     atividades, _ = minhas(client, "Publicador")
     achado = onde(atividades, DEFINITIVO, edital)
     assert set(achado) == {"aguardando_prazo"}, achado
+
+
+def c22_a_resposta_fica_na_gestao(client, edital, resposta):
+    """198, FR-10000, FR-10011, SC-3800, SC-3801: a confirmação levava ao portal (B4 da auditoria
+    de 17/12). Agora fica na gestão, com o documento público como link, o que vem em seguida — o
+    definitivo, que espera o prazo de recurso — e a volta ao Edital."""
+    assert resposta.url.startswith("/gestao/"), resposta.url
+    corpo = client.get(resposta.url).content.decode()
+    assert "Resultado preliminar de Verificação da autodeclaração publicado." in corpo
+    assert "Ver na página pública" in corpo
+    assert "Em seguida, neste Edital:" in corpo
+    assert "Publicar o resultado definitivo de Verificação da autodeclaração" in corpo
+    centro = reverse("interface:detalhe", args=[edital.id])
+    assert f'<a href="{centro}">Voltar ao Centro de Controle do Edital</a>' in corpo
+    assert f'<a href="{centro}">Edital {edital.number}/{edital.year}</a>' in corpo
+    # Publicado, a tela não oferece a mesma publicação de novo.
+    assert "Confirmar publicação" not in corpo
 
 
 # ---------------------------------------------------------------------------------------------

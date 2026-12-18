@@ -1,0 +1,11 @@
+{% comment %}
+O "Em seguida" depois de um ato (198, FR-10002 a FR-10005, UX-1700): o que o Centro mostra em aberto
+neste Edital, recortado e no máximo três — link no que é da pessoa, o papel no que não é —, e a volta.
+Vem logo abaixo da frase do que foi gravado, que é de cada tela. As classes são as do bloco do marco
+(`_proximo_nesta_lista.html`, `139`), para que os dois se leiam igual. `em_seguida` é um callable
+(`continuidade.em_seguida`): o `with` o lê uma vez, e só depois de um ato.
+{% endcomment %}
+{% with retorno=em_seguida %}{% if retorno %}
+<p class="proximo-nesta-lista">{% if retorno.itens %}<strong>Em seguida, neste Edital:</strong> {% for item in retorno.itens %}{% if not forloop.first %}; {% endif %}{% if item.url %}<a href="{{ item.url }}">{{ item.titulo }}</a>{% else %}{{ item.titulo }}{% endif %} — {{ item.onde }} ({{ item.quem }}){% endfor %}.{% if retorno.mais %} E mais {{ retorno.mais }} no Centro.{% endif %}{% else %}Nada mais em aberto {% if retorno.frente %}{{ retorno.frente }} {% endif %}neste Edital.{% endif %}</p>
+<p class="retorno-ao-centro"><a href="{{ retorno.centro }}">Voltar ao Centro de Controle do Edital</a>{% if retorno.lista %} · <a href="{{ retorno.lista.1 }}">Voltar {{ retorno.lista.0 }}</a>{% endif %}</p>
+{% endif %}{% endwith %}

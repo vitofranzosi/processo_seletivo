@@ -61,7 +61,7 @@ from processo_seletivo.agendamento.domain.recusas import (
 from processo_seletivo.avaliacoes.application import programacao as programacao_app
 from processo_seletivo.avaliacoes.domain.previsao import avaliacoes_previstas
 from processo_seletivo.avisos.application.comando import envio_habilitado
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import continuidade, identidade
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.unidades.domain.rotulos import rotulo_da_autoridade
@@ -371,7 +371,13 @@ def configurar(request, edital_id, etapa_id):
                 erro = recusa
                 status = recusa.status
             else:
-                request.session[MENSAGEM] = {"tipo": "sucesso", "texto": salva.frase}
+                # Configurar encerra um passo e abre a montagem: o "Em seguida" vem só depois dele,
+                # e não a cada horário preenchido, que é trabalho em série (198, D-003).
+                request.session[MENSAGEM] = {
+                    "tipo": "sucesso",
+                    "texto": salva.frase,
+                    "continuidade": True,
+                }
                 return redirect("interface:agenda-montar", edital.id, etapa_id)
     elif agenda is not None:
         formulario = Formulario.da_agenda(agenda)
@@ -685,7 +691,13 @@ def _contexto_da_montagem(request, edital, etapa, etapa_id, montagem, *, painel=
         # UX-764: a ação principal é a que falta fazer, e nenhuma aparece duas vezes.
         "pode_preencher": bool(montagem.sem_horario) and bool(montagem.livres),
         "devolvidos": leitura.devolvidos_pela_ultima_configuracao(montagem.agenda, montagem),
-        "mensagem": request.session.pop(MENSAGEM, None),
+        "mensagem": (mensagem := request.session.pop(MENSAGEM, None)),
+        # O que vem depois de configurar, e a volta ao Edital (198, FR-10002).
+        "em_seguida": (
+            continuidade.em_seguida(edital, identidade.ator_da_sessao(request))
+            if (mensagem or {}).get("continuidade")
+            else None
+        ),
     }
 
 
@@ -1161,7 +1173,11 @@ def publicada(request, edital_id, etapa_id):
         "entrantes": entrantes,
         "saintes": saintes,
         "fora_do_periodo": fora_do_periodo_vigente(fora) if fora else "",
-        "mensagem": request.session.pop(MENSAGEM, None),
+        "mensagem": (mensagem := request.session.pop(MENSAGEM, None)),
+        # O que vem depois de publicar, reenviar, remarcar ou cancelar (198, FR-10002).
+        "em_seguida": continuidade.depois_do_ato(
+            (mensagem or {}).get("tipo") == "sucesso", edital, ator
+        ),
     }
     return marcar_como_privada(render(request, "interface/agenda_publicada.html", contexto))
 

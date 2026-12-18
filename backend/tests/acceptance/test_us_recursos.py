@@ -153,8 +153,13 @@ def test_o_roteiro_do_quickstart_de_ponta_a_ponta(client, seletor_ligado, certam
         },
     )
     assert resposta.status_code == 302
-    # Admitir não é julgar: o retorno do julgamento (auditoria de 17/12/2026) é só da decisão.
-    assert resposta.url == tela_da_peca
+    # Admitir não é julgar: o retorno do julgamento (auditoria de 17/12/2026) é só da decisão. O
+    # juízo de admissibilidade tem o seu, que diz o que foi gravado e o que vem (198, FR-10001).
+    assert resposta.url == f"{tela_da_peca}?admitido=1"
+    retorno = conteudo(client.get(resposta.url))
+    assert "Admissibilidade registrada:" in retorno
+    assert "Decisão registrada" not in retorno
+    assert "Voltar ao Centro de Controle do Edital" in retorno
 
     entrar_como_titular(client, helena)
     corpo = conteudo(client.get(reverse("portal:recurso", args=[peca.id])))

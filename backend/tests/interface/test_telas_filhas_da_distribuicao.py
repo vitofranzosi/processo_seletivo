@@ -43,12 +43,14 @@ FILHAS = {
 
 
 def ate_a_etapa(contexto):
+    """Desde a `198` (D-007, FR-10012), a trilha passa pelo Edital, e não pela Alocação: o elo do
+    Edital é o Centro, de onde a pessoa partiu, e a Alocação continua na página do Processo."""
     edital, etapa, processo = contexto["edital"], contexto["etapa"], contexto["processo"]
-    alocacoes = reverse("interface:alocacoes", args=[processo.id])
+    detalhe = reverse("interface:detalhe", args=[edital.id])
     distribuicao = reverse("interface:distribuicao", args=[edital.id, etapa])
     return [
         *ate_o_processo(processo),
-        f'<a href="{alocacoes}">Alocação por Etapa</a> ›',
+        f'<a href="{detalhe}">Edital {edital.number}/{edital.year}</a> ›',
         f'<a href="{distribuicao}">',
     ]
 
@@ -69,7 +71,7 @@ def test_nas_filhas_a_trilha_e_a_da_distribuicao_com_a_tela(
     atual,
 ):
     """`FR-1800`, `FR-1801`, `FR-1802`, `SC-702`, `SC-703`: GPS › Processos Seletivos › código ›
-    Alocação por Etapa › Etapa › tela, uma vez só, e o conteúdo começa pelo título."""
+    Edital › Etapa › tela (198, FR-10012), uma vez só, e o conteúdo começa pelo título."""
     identificar(client, "maria", [])
     corpo = abrir(client, rota, cenario["edital"].id, cenario["etapa"])
 

@@ -20,6 +20,7 @@ público, e não pratica o ato de homologar o resultado.
   {% if feita_agora.acao == "prorrogar" %}<strong>Prorrogação da validade nº {{ feita_agora.numero }} registrada e publicada.</strong> O término passou para {{ feita_agora.termino }}.
   {% else %}<strong>Início da validade {% if feita_agora.acao == "corrigir" %}corrigido{% else %}registrado{% endif %}.</strong> A validade vai até {{ feita_agora.termino }}.{% endif %}
 </p>
+{% include "interface/_em_seguida.html" %}
 {% endif %}
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
 

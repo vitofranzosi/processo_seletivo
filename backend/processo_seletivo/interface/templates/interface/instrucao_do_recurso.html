@@ -15,6 +15,7 @@ servir à escolha do que anexar — é a razão de esta tela existir em vez de a
 {% endcomment %}
 {% if instruido %}
 <p class="sucesso" role="status" tabindex="-1"><strong>Instrução registrada.</strong> O que foi anexado está na lista abaixo.</p>
+{% include "interface/_em_seguida.html" %}
 {% endif %}
 {% if erro %}<p class="erro" role="alert" tabindex="-1">{{ erro }}</p>{% endif %}
 
