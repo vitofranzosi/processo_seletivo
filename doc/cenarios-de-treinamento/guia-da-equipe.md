@@ -769,8 +769,8 @@ de amanhã, a linha diz que a data **venceu**.
 ela espera.
 
 **Você começa com:** o Edital `SIM23`, igual ao C22, mas com o **resultado preliminar da Etapa já
-publicado**. O prazo de recurso começa amanhã e termina no quarto dia depois da carga, às 18h.
-Ninguém recorreu.
+publicado**. O prazo de recurso começa depois de amanhã, às 8h, e termina no quarto dia depois da
+carga, às 18h. Ninguém recorreu.
 
 **Quem acessa:** o **Publicador**; a presidência (`treino.presidencia`); o candidato, pelo portal.
 

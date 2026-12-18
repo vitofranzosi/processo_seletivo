@@ -1386,8 +1386,8 @@ CENARIOS = (
         tipo_de_selecao=_SELECAO,
         metodo="O mesmo do C22",
         estado_inicial=(
-            "O C22 com o resultado preliminar da Etapa já publicado; o prazo de recurso começa no "
-            "dia seguinte ao da carga e termina no quarto dia."
+            "O C22 com o resultado preliminar da Etapa já publicado; o prazo de recurso começa "
+            "dois dias depois da carga e termina no quarto dia."
         ),
         precondicoes=("Nenhum recurso interposto.",),
         papeis=(f"Publicador ({PUBLICACAO})", f"Presidência ({PRESIDENCIA})", "Candidato (portal)"),
