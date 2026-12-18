@@ -149,3 +149,9 @@ def test_o_como_preencher_explica_a_dupla_leitura_e_o_cartao_nao(
     assert "Avaliações por inscrição" in como_preencher
     assert "como combiná-las" in como_preencher
     assert pagina.count("como combiná-las") == 1, "e só ali"
+    # **A regra que falta é só a da pontuada** (auditoria de 17/12/2026, A6): desde a `165` a Etapa
+    # com decisão publica como a comissão chega ao resultado. A frase de antes dizia de toda Etapa
+    # de várias avaliações que "o sistema ainda não publica essa regra" — falso para metade delas.
+    corrido = " ".join(como_preencher.split())
+    assert "por maioria ou por unanimidade" in corrido
+    assert "Na Etapa com pontuação" in corrido

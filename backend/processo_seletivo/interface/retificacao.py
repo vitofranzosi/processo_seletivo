@@ -481,27 +481,37 @@ CAMPOS_ETAPA = [
     # próprias da etapa" (`NOVOS_PERIODOS_DO_RESULTADO`), como a composição (D-013).
     ("ownResultPublication", "Publicações próprias da etapa", BOOLEANO),
 ]
+# **O vazio não é opção da lista, é rótulo do campo** (auditoria de 17/12/2026, B10). As três
+# listas traziam a própria opção `""`, e a linha da Retificação acrescenta sempre a sua — com o
+# rótulo padrão "Sem restrição". Saíam duas opções de valor vazio, as duas marcadas: o contador
+# abria dizendo "9 campos alterados" sem nada tocado, e "Sem restrição" prometia, na Etapa restrita
+# e eliminatória, o contrário do que o vazio grava. O que o vazio significa vai em
+# `ROTULOS_DO_VAZIO_DA_ETAPA`, que a linha usa como a sua opção vazia — uma só.
 REGRAS_DE_DELIBERACAO = (
-    # **O vazio é "não declarada", e não um padrão** (165, D-002): na Etapa decisória com várias
-    # avaliações, ela continua impedida na consolidação até que uma das três seja escolhida.
-    ("", "Não declarada"),
     ("MAJORITY", "Favorável quando a maioria dos pareceres é favorável"),
     ("UNANIMOUS_FOR_FAVORABLE", "Favorável só quando todos os pareceres são favoráveis"),
     ("UNANIMOUS_FOR_UNFAVORABLE", "Desfavorável só quando todos os pareceres são desfavoráveis"),
 )
 EFEITOS_DO_DESFAVORAVEL = (
-    # **O vazio publicado não é o padrão da composição** (164, D-002): na Etapa restrita e
-    # eliminatória, `null` é o acervo de antes do degrau 23, lido "elimina". Dizê-lo "Não declarado"
-    # faria quem retifica escolher a eliminação achando que escolhia nada.
-    ("", "Não declarado (na Etapa restrita e eliminatória, lido como eliminação)"),
     ("RESERVE_REMOVAL", "Deixa de concorrer pela reserva e continua na ampla concorrência"),
     ("ELIMINATION", "É eliminado do processo seletivo"),
 )
 EFEITOS_DA_AUSENCIA = (
-    ("", "O mesmo efeito do desfecho desfavorável"),
     ("RESERVE_REMOVAL", "Deixa de concorrer pela reserva e continua na ampla concorrência"),
     ("ELIMINATION", "É eliminado do processo seletivo"),
 )
+ROTULOS_DO_VAZIO_DA_ETAPA = {
+    # **O vazio é "não declarada", e não um padrão** (165, D-002): na Etapa decisória com várias
+    # avaliações, ela continua impedida na consolidação até que uma das três seja escolhida.
+    "deliberationRule": "Não declarada",
+    # **O vazio publicado não é o padrão da composição** (164, D-002): na Etapa restrita e
+    # eliminatória, `null` é o acervo de antes do degrau 23, lido "elimina". Dizê-lo "Não declarado"
+    # sem mais faria quem retifica escolher a eliminação achando que escolhia nada.
+    "unfavorableOutcomeEffect": (
+        "Não declarado (na Etapa restrita e eliminatória, lido como eliminação)"
+    ),
+    "absenceEffect": "O mesmo efeito do desfecho desfavorável",
+}
 # O barema da Etapa (146, FR-5210): todo campo do critério, com os rótulos da seção Barema da
 # composição. A igualdade da soma com a máxima da Etapa não é campo — é a conferência do conteúdo
 # consolidado que a cobra, e por isso acrescentar um critério pede alterar a máxima no mesmo ato.
@@ -1819,6 +1829,7 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     "absenceEffect": EFEITOS_DA_AUSENCIA,
                     "deliberationRule": REGRAS_DE_DELIBERACAO,
                 },
+                rotulos_do_vazio=ROTULOS_DO_VAZIO_DA_ETAPA,
             )
         )
         # O barema da Etapa, um cartão por critério, logo abaixo dela (146, FR-5210). Removível:
@@ -2211,9 +2222,12 @@ def _exibir(valor, campo):
         return _para_formulario(valor, campo["tipo"])
     if valor is None:
         # O critério do barema sem documento não é "sem restrição" (146): é sem comprovação ligada.
-        return (
-            "nenhum documento" if campo.get("chave") == "documentRequirementId" else "sem restrição"
-        )
+        if campo.get("chave") == "documentRequirementId":
+            return "nenhum documento"
+        # O resumo diz do vazio o mesmo que a opção vazia do campo disse: "Eliminação → sem
+        # restrição" no efeito da Etapa contaria, na conferência, a promessa que a auditoria de
+        # 17/12 tirou do formulário (B10).
+        return campo.get("rotulo_do_vazio") or "sem restrição"
     for identificador, rotulo in campo.get("opcoes", ()):
         if identificador == valor:
             return rotulo

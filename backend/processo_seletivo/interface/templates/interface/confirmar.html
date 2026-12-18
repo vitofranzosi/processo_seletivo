@@ -86,6 +86,21 @@ pedir: o caminho só é oferecido a quem a tela de destino aceita.
   {% endfor %}</ul>
 </div>
 {% endif %}
+{% comment %}
+**O que o Centro mostra em aberto, repetido onde se decide encerrar** (auditoria de 17/12/2026, C14).
+Sem esta lista a tela dizia "Nenhuma pendência" ao Gestor a quem o Centro dizia "2 ações são suas".
+A lista não impede nada — quem impede é a regra da `113`, acima —; ela diz o que ainda está em
+aberto, para que encerrar seja escolha, e não descuido.
+{% endcomment %}
+{% if desfecho.providencias %}
+<div class="aviso" role="status">
+  <p><strong>Atenção:</strong> <strong>Em aberto no Centro deste Edital: {{ desfecho.providencias|length }} providência{{ desfecho.providencias|length|pluralize:"s" }}.</strong>
+  {% if not desfecho.impedimentos %}Nenhuma delas impede o encerramento; confira se alguma precisa ser feita antes.{% endif %}</p>
+  <ul>{% for item in desfecho.providencias %}
+    <li>{% if item.url %}<a href="{{ item.url }}">{{ item.titulo }}</a>{% else %}{{ item.titulo }}{% endif %} — {{ item.onde }} ({{ item.quem }})</li>
+  {% endfor %}</ul>
+</div>
+{% endif %}
 {% if desfecho.nada_impede %}
 <p class="aviso" role="status">Nenhuma pendência registrada no GPS impede o encerramento.</p>
 {% endif %}
@@ -95,7 +110,7 @@ pedir: o caminho só é oferecido a quem a tela de destino aceita.
   <h2 id="consequencias-titulo">
     {% if ato.irreversivel %}Este ato não pode ser desfeito{% else %}O que este ato provoca{% endif %}
   </h2>
-  <ul>{% for consequencia in ato.consequencias %}<li>{{ consequencia }}</li>{% endfor %}</ul>
+  <ul>{% for consequencia in consequencias|default:ato.consequencias %}<li>{{ consequencia }}</li>{% endfor %}</ul>
   {% if entrega_para %}
   {% comment %}
   FR-028: quem pratica este ato está entregando o Edital a outra pessoa. Dizer a quem, aqui,

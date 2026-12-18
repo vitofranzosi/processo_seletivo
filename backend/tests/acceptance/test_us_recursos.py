@@ -153,6 +153,8 @@ def test_o_roteiro_do_quickstart_de_ponta_a_ponta(client, seletor_ligado, certam
         },
     )
     assert resposta.status_code == 302
+    # Admitir não é julgar: o retorno do julgamento (auditoria de 17/12/2026) é só da decisão.
+    assert resposta.url == tela_da_peca
 
     entrar_como_titular(client, helena)
     corpo = conteudo(client.get(reverse("portal:recurso", args=[peca.id])))

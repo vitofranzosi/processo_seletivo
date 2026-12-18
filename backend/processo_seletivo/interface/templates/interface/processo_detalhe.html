@@ -70,20 +70,33 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
     {% elif aguardando_elaboracao %}
     <p class="proximo-passo"><strong>Aguardando quem elabora</strong> para compor o Edital <a href="{% url 'interface:detalhe' aguardando_elaboracao.id %}">{{ aguardando_elaboracao.number }}/{{ aguardando_elaboracao.year }}</a>.</p>
     {% endif %}
+    {% comment %} Todos os Editais em situação final: o próximo passo de quem pode encerrar é o
+       Processo (auditoria de 17/12/2026, C14). A tela do ato diz, antes de confirmar, o que ainda
+       corre nos Editais (130); aqui só se diz que o ato cabe.
+       **O botão fica aqui, e não só na Administração** — decisão do usuário de 17/12/2026, ao
+       revisar a U1. É a única exceção à regra de que os atos do Processo moram na Administração
+       (FR-5306 da `147`): com todos os Editais finais, encerrar deixa de ser excepcional e passa a
+       ser o próximo passo. {% endcomment %}
+    {% if p.encerravel %}
+    <p class="proximo-passo"><strong>Todos os Editais deste Processo estão encerrados ou cancelados: o Processo pode ser encerrado.</strong>
+      <a class="botao" href="{% url 'interface:processo-ato' processo.id 'encerrar' %}">Encerrar o Processo</a></p>
+    {% endif %}
     {% if p.faixa %}
     <ul class="itens-de-trabalho">
       {% for objeto in p.faixa.mostrados %}{% include "interface/_item_de_trabalho.html" with prefixo="processo-mostrado" %}{% endfor %}
     </ul>
     {% if p.faixa.demais %}<details class="demais-acoes"><summary>Mostrar as outras {{ p.faixa.demais|length }}</summary><ul class="itens-de-trabalho">{% for objeto in p.faixa.demais %}{% include "interface/_item_de_trabalho.html" with prefixo="processo-demais" %}{% endfor %}</ul></details>{% endif %}
-    {% elif not elaboravel and not aguardando_elaboracao %}
+    {% elif not elaboravel and not aguardando_elaboracao and not p.encerravel %}
     {% comment %} Sem nada da pessoa, a frase diz onde o trabalho está (FR-5305), e não "nenhum ato":
        no Processo ativo, o certame anda em cada Edital. {% endcomment %}
     <p class="nada-no-processo"><strong>Nenhuma ação sua no nível do Processo.</strong>
       {% if processo.status == 'ATIVO' %}O trabalho do certame está em cada Edital: abra o Edital na lista abaixo para ver o que ele pede.{% elif processo.status == 'EM_ELABORACAO' %}O próximo passo é compor e publicar o Edital.{% else %}O Processo está em situação final; a consulta continua disponível.{% endif %}</p>
     {% endif %}
     {% comment %} A cobertura da faixa, a mesma da Lista (129, FR-4324): sem ela, a lista se passa por
-       fila completa, e quem tem um resultado a divulgar conclui que não há nada. {% endcomment %}
-    <p class="cobertura-no-processo">{{ p.faixa.fora_da_faixa }}</p>
+       fila completa, e quem tem um resultado a divulgar conclui que não há nada. A frase termina em
+       "reunido em" porque o link é do modelo (`trabalho.FORA_DA_FAIXA`): sem ele, como foi até a
+       auditoria de 17/12/2026, o parágrafo parava no meio e não dizia onde. {% endcomment %}
+    <p class="cobertura-no-processo">{{ p.faixa.fora_da_faixa }} <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>
   </section>
 
   {% comment %} Os sinais da Supervisão, lidos da mesma função (038, FR-557), agrupados por Edital

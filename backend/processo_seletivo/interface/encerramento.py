@@ -25,6 +25,7 @@ from django.db.models import Exists, OuterRef
 from django.urls import reverse
 
 from processo_seletivo.comissoes.domain.autorizacao import pode_gerir_comissao
+from processo_seletivo.interface import em_aberto
 from processo_seletivo.processos.application import pendencias_do_edital as p
 from processo_seletivo.processos.models import Edital
 
@@ -50,6 +51,11 @@ class Confirmacao:
     titulo_das_advertencias: str = ""
     #: Só no encerrar sem situação nenhuma: a frase da FR-3541.
     nada_impede: bool = False
+    #: O que o Centro do Edital mostra em aberto (`em_aberto.ProvidenciaAberta`), só no encerrar.
+    #: Não decide nada — o que impede continua sendo a regra da `113` —: sem a lista, a tela dizia
+    #: "Nenhuma pendência" ao Gestor a quem o Centro dizia "2 ações são suas" (auditoria de
+    #: 17/12/2026).
+    providencias: tuple = ()
 
 
 TITULOS = {
@@ -76,11 +82,15 @@ def da_confirmacao(edital, ator, *, acao, agora):
         if situacao.especie == p.ADVERTENCIA
     ]
     advertencias.extend(_providencias_da_099(edital, agora, ator))
+    providencias = em_aberto.do_edital(edital, ator, agora=agora) if acao == "encerrar" else ()
     return Confirmacao(
         impedimentos=impedimentos,
         advertencias=tuple(advertencias),
         titulo_das_advertencias=TITULOS[acao],
-        nada_impede=acao == "encerrar" and not impedimentos and not advertencias,
+        nada_impede=(
+            acao == "encerrar" and not impedimentos and not advertencias and not providencias
+        ),
+        providencias=providencias,
     )
 
 
