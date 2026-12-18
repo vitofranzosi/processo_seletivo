@@ -171,17 +171,25 @@ def test_c08(client, cenario):
 
 
 def c08_destaca_classificar_a_lista(client, edital):
-    """SC-1471. Desde a `196` (FR-9819), o recurso admitido do C08 dá à presidência uma segunda
-    ação: instruí-lo, que nenhuma lista cobrava. A menção à lista sem inscritos é da `135`."""
+    """SC-1471: a única ação da presidência. A menção à lista sem inscritos é da `135`.
+
+    O recurso admitido do C08 dá à presidência uma segunda providência desde a `196` (FR-9819):
+    instruí-lo. A presidência do cenário não tem o papel de julgar, e a tela do recurso o exige; por
+    isso a instrução é **impedida** para ela, dizendo onde a instrução está, e não ação com link
+    para a recusa (FR-9840, FR-9818; o achado de 18/12). A linha não recomenda conceder o papel de
+    Julgador à presidência (decisão do usuário, 18/12). A ação disponível continua uma só."""
     resposta = abrir(client, edital, "presidência")
     centro = resposta.context["centro"]
 
-    assert {item.titulo for item in centro.suas} == {
-        "Classificar a lista",
-        "Instruir 1 recurso admitido",
-    }
-    # Duas ações em fases diferentes: o Centro não elege uma em destaque, e as duas ficam à vista.
-    assert "Instruir 1 recurso admitido" in html(resposta)
+    assert len(centro.suas) == 1
+    assert centro.destaque.item.titulo == "Classificar a lista"
+    assert centro.destaque.porque == c.PORQUE_UNICA
+    assert "É a única ação sua disponível agora." in html(resposta)
+    instruir = [i for i in centro.impedidas if i.titulo == "Instruir 1 recurso admitido"]
+    assert instruir and not instruir[0].p.url
+    assert instruir[0].p.razao == a.RAZAO_DA_INSTRUCAO_SEM_JULGAR
+    assert not instruir[0].p.texto_de_quem_resolve
+    assert "Hoje a instrução fica na tela de julgamento do recurso" in html(resposta)
     # O corte espera o prazo de recurso: a marca de espera diz até quando.
     assert centro.aguardando
 

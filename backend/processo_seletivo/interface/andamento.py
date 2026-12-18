@@ -86,6 +86,14 @@ JULGA, RETIFICA, CONFERE, RETIFICACAO = "julga", "retifica", "confere", "retific
 #: Os dois papéis da passagem ao setor (153, FR-6108): nenhum é da comissão, e por isso a frase
 #: nomeia quem os exerce na unidade.
 ACESSOS, SETOR = "acessos", "setor"
+#: A razão da instrução impedida (196, FR-9818), sem ponto final: a linha o acrescenta. Diz onde a
+#: instrução está, e **não** recomenda conceder o papel de Julgador a quem conduz: o Julgador fica
+#: fora da cadeia de quem avaliou e divulgou, e acumular os dois só para abrir a tela desfaria a
+#: separação de funções (decisão do usuário, 18/12). A saída é a evolução registrada em
+#: `doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md`.
+RAZAO_DA_INSTRUCAO_SEM_JULGAR = (
+    "Hoje a instrução fica na tela de julgamento do recurso, que só abre para quem julga recursos"
+)
 PAPEIS = {
     CONDUZ: "Quem conduz a seleção",
     PUBLICA: "Quem publica resultado",
@@ -3300,8 +3308,17 @@ class _Leitor:
         )
         if not pecas:
             return
+        # **A instrução é de quem conduz, e a tela dela é de quem julga.** A peça e a lista de
+        # recursos exigem `recursos_admitir.PERMISSAO` na entrada, antes do bloco da instrução:
+        # quem preside sem o papel de julgar seguia o link e era recusado (FR-9840; o achado de
+        # 18/12, na Visão do Sistema). Abrir a peça a quem só conduz daria a ele a fundamentação do
+        # candidato sem papel que a conceda; por isso a tela fica como está, e a linha diz a
+        # verdade: para quem responde pela condução e não julga, o ato está **impedido**. Ninguém o
+        # resolve hoje pela interface — é limitação da tela, e não falta de papel —, e a linha diz
+        # que o GPS não identifica quem resolve (FR-9818). A quem não conduz, nada muda.
+        abre = self.alcance.julga
         sua = self.alcance.pratica(CONDUZ)
-        pode = self.alcance.pode(CONDUZ)
+        impedida = sua and not abre
         url = (
             reverse("interface:recurso", args=[pecas[0]])
             if len(pecas) == 1
@@ -3314,10 +3331,11 @@ class _Leitor:
                 onde="Recursos",
                 lugar="Recursos admitidos, ainda sem instrução",
                 ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
-                situacao=PENDENTE,
+                situacao=IMPEDIDO if impedida else PENDENTE,
                 responsavel=CONDUZ,
                 sua=sua,
-                url=url if (sua or pode) else "",
+                url=url if abre and (sua or self.alcance.pode(CONDUZ)) else "",
+                razao=RAZAO_DA_INSTRUCAO_SEM_JULGAR if impedida else "",
                 contagem=len(pecas),
             )
         )
