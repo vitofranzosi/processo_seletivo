@@ -86,6 +86,13 @@ JULGA, RETIFICA, CONFERE, RETIFICACAO = "julga", "retifica", "confere", "retific
 #: Os dois papéis da passagem ao setor (153, FR-6108): nenhum é da comissão, e por isso a frase
 #: nomeia quem os exerce na unidade.
 ACESSOS, SETOR = "acessos", "setor"
+#: Só quem resolve, e nunca quem pratica: conceder um papel da unidade. É distinto de `ACESSOS`,
+#: que inclui a presidência (ela designa para a formalização, mas não concede papel).
+CONCEDE_PAPEIS = "concede_papeis"
+#: A razão da instrução impedida (196, FR-9818), sem ponto final: a linha o acrescenta.
+RAZAO_DA_INSTRUCAO_SEM_JULGAR = (
+    "A tela do recurso pede também o papel de Julgador de recursos, que você não tem"
+)
 PAPEIS = {
     CONDUZ: "Quem conduz a seleção",
     PUBLICA: "Quem publica resultado",
@@ -97,6 +104,7 @@ PAPEIS = {
     # Desde a revisão de 12/11 da `117` (D-025, FR-6708), a presidência também designa.
     ACESSOS: "A presidência ou quem administra os acessos da unidade",
     SETOR: "O setor da formalização",
+    CONCEDE_PAPEIS: "Quem administra os acessos da unidade",
 }
 #: A ordem dos grupos de outros papéis no nível 1 (FR-4082). Os da passagem ao setor vêm por último
 #: (153, FR-6114): o que eles fazem vem depois de tudo o que a comissão faz.
@@ -3300,8 +3308,16 @@ class _Leitor:
         )
         if not pecas:
             return
+        # **A instrução é de quem conduz, e a tela dela é de quem julga.** A peça e a lista de
+        # recursos exigem `recursos_admitir.PERMISSAO` na entrada, antes do bloco da instrução:
+        # quem preside sem o papel de julgar seguia o link e era recusado (FR-9840; o achado de
+        # 18/12, na Visão do Sistema). Abrir a peça a quem só conduz daria a ele a fundamentação do
+        # candidato sem papel que a conceda; por isso a tela fica como está, e a linha diz a
+        # verdade: para quem responde pela condução e não julga, o ato está **impedido**, e quem
+        # resolve é quem concede papéis na unidade (FR-9818). A quem não conduz, nada muda.
+        abre = self.alcance.julga
         sua = self.alcance.pratica(CONDUZ)
-        pode = self.alcance.pode(CONDUZ)
+        impedida = sua and not abre
         url = (
             reverse("interface:recurso", args=[pecas[0]])
             if len(pecas) == 1
@@ -3314,10 +3330,12 @@ class _Leitor:
                 onde="Recursos",
                 lugar="Recursos admitidos, ainda sem instrução",
                 ato=f"Instruir {_n(len(pecas), 'recurso admitido', 'recursos admitidos')}",
-                situacao=PENDENTE,
+                situacao=IMPEDIDO if impedida else PENDENTE,
                 responsavel=CONDUZ,
                 sua=sua,
-                url=url if (sua or pode) else "",
+                url=url if abre and (sua or self.alcance.pode(CONDUZ)) else "",
+                razao=RAZAO_DA_INSTRUCAO_SEM_JULGAR if impedida else "",
+                quem_resolve=CONCEDE_PAPEIS if impedida else "",
                 contagem=len(pecas),
             )
         )

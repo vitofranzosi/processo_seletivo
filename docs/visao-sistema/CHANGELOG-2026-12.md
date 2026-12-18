@@ -592,7 +592,7 @@ A `main` recebeu, em 18/12/2026, a spec 196 (#638, só a spec; #639, #640 e #641
   - o roteiro voltou a dizer *"Nada pendente"*, e a contagem da página passou a 138 notas.
 - **A trilha do topo, o histórico das revisões e a nota de conferência** citam a atualização.
 
-## O achado
+## O achado, e a correção do mesmo dia
 
 A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de quem conduz.
 
@@ -618,3 +618,14 @@ A providência *"Instruir N recursos admitidos"*, nova na 196 (FR-9819), é de q
 - **A suíte inteira não rodou aqui.**
 - **O achado não foi reproduzido na tela:** vem da leitura do código.
 - **A Maturidade não foi recontada.** A 196 acrescenta `interface/prefiltros.py` e `interface/cobertura.py`, e o #637, `interface/em_aberto.py`, sem migration nem tabela.
+
+## A correção do achado (18/12/2026, PR empilhado sobre este)
+
+- **O que mudou:** em `_providencias_da_instrucao` (`interface/andamento.py`), a providência passa a ser *Impedida* para quem responde pela condução sem o papel de julgar:
+  - sem link;
+  - com a razão *"A tela do recurso pede também o papel de Julgador de recursos, que você não tem"*;
+  - com *"resolve quem administra os acessos da unidade"*, um responsável novo, `CONCEDE_PAPEIS`, distinto de `ACESSOS`, que inclui a presidência.
+- **Quem conduz e julga** continua com a linha em *Requerem sua ação* e com o link.
+- **A tela da peça não foi aberta a quem só conduz:** isso daria a fundamentação do candidato a quem não tem papel que a conceda.
+- **O teste:** `test_instruir_o_recurso_e_de_quem_conduz_e_decidir_e_do_julgador` passou a seguir o link de quem julga (200) e a exigir a linha impedida de quem não julga. Ele reprova o código anterior e passa com o novo.
+- **Na Visão:** o aviso `#minhas-atividades-instruir` passa a descrever a correção, a linha sai de *Atrapalha quem opera* e entra nos problemas resolvidos.
