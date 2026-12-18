@@ -44,7 +44,8 @@ tempestividade, recurso com desfecho.
 
 Blocos, nesta ordem:
 
-1. **Retorno** (só com `?instruido=1`): *"Instrução registrada."*
+1. **Retorno** (só com `?instruido=1`): *"Instrução registrada."* O que foi anexado está no bloco 3,
+   logo abaixo (UX-1651).
 2. **A peça**: protocolo do recurso, objeto atacado, situação.
 3. **O que já foi anexado**: por ato, a espécie ("O parecer atacado" ou "O documento — {nome}"),
    quando, por quem e a razão. Sem atos: *"Nada foi anexado a este recurso."*
@@ -60,7 +61,11 @@ Blocos, nesta ordem:
        instruível;
      - *Razão da instrução*, opcional;
      - o botão **Instruir o recurso**.
-   - Sem nada anexável: *"Não há mais o que anexar a este recurso."*, sem formulário.
+   - A frase do que falta para anexar documento vale **sempre** para quem não pode anexar documento,
+     também depois de o parecer ter sido anexado.
+   - *"Não há mais o que anexar a este recurso."*, sem formulário, só quando o parecer não é anexável
+     **e** quem lê pode anexar documento e já anexou todos. Para quem não pode anexar documento, com o
+     parecer já anexado, a tela mostra a frase do que falta, e não o formulário.
 5. **Se a peça teve desfecho:** *"Este recurso já teve desfecho ({com a decisão | com a inadmissão}).
    Não se instrui mais."* Sem formulário e sem fundamentação.
 

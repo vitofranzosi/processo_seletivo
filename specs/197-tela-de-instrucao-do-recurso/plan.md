@@ -51,7 +51,7 @@ mudança na derivação de Minhas atividades
 | I. Linguagem ubíqua | *instruir*, *anexar*, *parecer atacado*, *documento citado*; módulo e funções em português (UX-1650) | passa |
 | II. Imutabilidade | o ato continua append-only; nada se exclui; a tela só acrescenta | passa |
 | III. Negar por padrão | a porta é a base que o ato já exige (R-002); escopo antes da base, com 404 uniforme; nenhuma permissão nova | passa |
-| III. Minimização e LGPD | a tela mostra a tabela da FR-9953; a fundamentação só a quem anexa documento; as duas decisões de acesso ficam com o usuário (`Q-INS-1`, `Q-INS-2`) | passa, com as perguntas abertas |
+| III. Minimização e LGPD | a tela mostra a tabela da FR-9953; a fundamentação só a quem anexa documento; as duas decisões de acesso foram do usuário, que aceitou as recomendadas em 18/12 (`Q-INS-1`, `Q-INS-2`) | passa |
 | III. Auditoria | leitura registrada com autor, instante, recurso, base e escopo, sem conteúdo (R-005) | passa |
 | III. Segregação | instruir e julgar em telas e portas separadas; nenhuma abre a outra | passa |
 | IV. Regras explícitas | as frases de recusa são as constantes do ato; nenhuma é reescrita (R-004) | passa |
@@ -59,8 +59,9 @@ mudança na derivação de Minhas atividades
 | V. Simplicidade | sem entidade, sem estado persistido, sem permissão nova | passa |
 | VI. Jornada | a presidência instrui partindo de Minhas atividades, pela interface (SC-3750) | passa |
 
-**Reavaliação depois do desenho (Phase 1):** nenhuma violação. As duas perguntas ao usuário não
-bloqueiam o desenho: a resposta recomendada está no plano, e o R-009 diz o que muda com as outras.
+**Reavaliação depois do desenho (Phase 1):** nenhuma violação. As duas perguntas foram respondidas
+pelo usuário em 18/12, nas recomendadas, que são as que o plano já seguia: nada no desenho mudou.
+O R-009 registra o que mudaria se a decisão fosse revista.
 
 ## Project Structure
 
@@ -75,12 +76,12 @@ specs/197-tela-de-instrucao-do-recurso/
 ├── contracts/
 │   └── telas.md         # rotas, porta por ator, blocos das telas, envio
 ├── quickstart.md        # roteiro de validação pelo C08
+├── tasks.md             # /speckit-tasks
 └── checklists/
     └── requirements.md
 ```
 
-Sem `tasks.md`: o `/speckit-tasks` espera as respostas às perguntas, ou a confirmação das
-recomendadas.
+O `tasks.md` veio depois das respostas de 18/12.
 
 ### Source Code (repository root)
 
@@ -122,7 +123,8 @@ interface, ao lado dos outros módulos de tela (`avisos.py`, `relatorio.py`), e 
 ## Ordem de implementação
 
 Um incremento só, um PR. A ordem abaixo é a de dependência, e cada passo tem o seu teste antes do
-código.
+código. As [tarefas](tasks.md) agrupam os mesmos passos por história, e a trilha (passo 5) fica na
+última delas: quando as duas ordens divergirem, vale a das tarefas.
 
 1. **Domínio** (R-004, R-005): `razao_sem_parecer` e a frase da leitura. Teste de unidade: as duas
    frases de ausência de parecer, e a frase da leitura sem conteúdo.

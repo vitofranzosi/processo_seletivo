@@ -157,9 +157,9 @@ existe para escolher o que instruir, e não precisa disso.
 
 **Decisão.** A tela calcula `pode_anexar_documento = ator.can(CONSULTAR) and em_curso`, e a
 fundamentação e a lista de documentos pendem dessa variável. É a resposta A da `Q-INS-1` e da
-`Q-INS-2`.
+`Q-INS-2`, que o usuário escolheu em 18/12.
 
-**Se o usuário responder de outro modo:**
+**Se um dia a decisão for revista** (as respostas de 18/12 foram as recomendadas):
 
 | Resposta | O que muda |
 |---|---|

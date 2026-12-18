@@ -33,7 +33,8 @@
 
 - Sem marcador `[NEEDS CLARIFICATION]`: as duas dúvidas reais são de acesso e de LGPD, e por pedido
   explícito ficam registradas como perguntas ao usuário (`Q-INS-1`, `Q-INS-2`), com a alternativa
-  recomendada, e não decididas. O plano segue a recomendada e diz o que muda com a outra.
+  recomendada, e não decididas. O usuário respondeu as duas em 18/12, na recomendada, e a spec as
+  registra em *Clarifications*.
 - `/speckit-clarify` não rodou: as únicas perguntas que ele faria são essas duas, e elas são do
   usuário, e não da sessão.
 - A spec cita nomes de papel e de permissão do domínio ("base da gestão da comissão", "permissão de

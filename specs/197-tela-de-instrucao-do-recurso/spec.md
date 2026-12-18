@@ -4,9 +4,10 @@
 
 **Created**: 2026-12-18
 
-**Status**: Especificada e planejada em 18/12/2026 ([plano](plan.md), [pesquisa](research.md)). Nada
-implementado, e sem tarefas: a implementação espera as respostas às perguntas `Q-INS-1` e `Q-INS-2`,
-ou a confirmação de que o plano segue as recomendadas.
+**Status**: Especificada, clarificada, planejada e com tarefas em 18/12/2026 ([plano](plan.md),
+[pesquisa](research.md), [tarefas](tasks.md)). Nada implementado: a implementação espera o aval do
+usuário. As duas perguntas (`Q-INS-1`, `Q-INS-2`) foram respondidas pelo usuário no mesmo dia, as duas
+na alternativa recomendada (ver *Clarifications*).
 
 **Input**: o achado de 18/12/2026,
 [`doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md`](../../doc/achado-instrucao-do-recurso-na-tela-de-julgamento.md)
@@ -59,10 +60,22 @@ que mostra só o que se precisa para escolher o que anexar.
 
 ## Clarifications
 
-### Perguntas ao usuário (abertas em 18/12/2026)
+### Session 2026-12-18 (respostas do usuário)
 
-As duas tocam acesso a dado pessoal. Esta spec **não as decide**. O plano segue a alternativa
-recomendada, e cada uma diz o que muda se a resposta for outra.
+O usuário aceitou as duas recomendações ("Aceito as quatro", numa resposta que cobria também
+perguntas de outra spec):
+
+- Q: Quem instrui lê a fundamentação de quem recorreu? → A: **Só quem pode anexar documento** (a
+  base da gestão e a permissão de consultar inscrições), e só enquanto o recurso estiver em curso.
+  Para anexar o parecer, a fundamentação não é necessária (`Q-INS-1`, alternativa A; FR-9953).
+- Q: A presidência sem a permissão de consultar inscrições pode anexar documento? → A: **Não.** Ela
+  anexa só o parecer, pela regra da `036`, e ninguém ganha acesso novo (`Q-INS-2`, alternativa A;
+  FR-9956).
+
+### Perguntas ao usuário (abertas e respondidas em 18/12/2026)
+
+As duas tocam acesso a dado pessoal, e por isso foram ao usuário em vez de serem decididas aqui. As
+respostas estão na sessão acima; as tabelas ficam como registro das alternativas.
 
 #### Q-INS-1 — Quem instrui lê a fundamentação de quem recorreu?
 
@@ -238,7 +251,7 @@ parecer ou o nome de arquivo.
   | Mostra | A quem | Por quê |
   |---|---|---|
   | protocolo do recurso, objeto atacado (o Resultado de qual Etapa, ou a publicação) | a quem entra | identifica a peça e o que se contesta |
-  | situação da peça: em curso, aguardando juízo, admitida, ou com desfecho | a quem entra | decide se ainda se instrui |
+  | situação da peça, pelos rótulos que a lista de recursos já usa (aguardando análise de admissibilidade; admitido, aguardando julgamento; não admitido; julgado) | a quem entra | decide se ainda se instrui |
   | o que já foi anexado: espécie, quando, por quem e a razão escrita | a quem entra | evita anexar de novo, e diz o que quem julga já vê |
   | se há parecer a anexar, ou por que não há | a quem entra | é a escolha do parecer |
   | a fundamentação de quem recorreu | só a quem pode anexar documento, e só em curso (`Q-INS-1`, A) | é ela que diz qual documento a pessoa cita |
@@ -289,8 +302,9 @@ parecer ou o nome de arquivo.
 - **UX-1650**: A tela de instrução MUST usar o vocabulário do ato: *instruir*, *anexar*, *parecer
   atacado*, *documento citado*. MUST NOT dizer *julgar*, *decidir* ou *admitir*, salvo na situação
   da peça.
-- **UX-1651**: Depois do envio, a tela MUST mostrar, no topo, o que foi anexado. A recusa MUST voltar
-  na própria tela de instrução, com o que foi digitado, e não numa página de erro.
+- **UX-1651**: Depois do envio, a tela MUST anunciar no topo que a instrução foi registrada, e o que foi
+  anexado MUST aparecer na lista do que já foi anexado, logo abaixo. A recusa MUST voltar na própria
+  tela de instrução, com o que foi digitado, e não numa página de erro.
 - **UX-1652**: A tela de instrução MUST ter a trilha de navegação até o Edital e a lista dos recursos
   a instruir, e MUST NOT ter link para a lista de recursos de quem julga.
 
@@ -353,8 +367,7 @@ julgava sem a base já era recusado pelo ato.
 
 ### D-003 — A fundamentação só para quem anexa documento
 
-Ver `Q-INS-1`. É a recomendação desta spec, e não decisão tomada: o plano a segue até a resposta. A
-razão é a finalidade. O parecer anexável é determinado pelo resultado atacado, e a tela o identifica
+Ver `Q-INS-1`, que o usuário respondeu em 18/12 nesta alternativa. A razão é a finalidade. O parecer anexável é determinado pelo resultado atacado, e a tela o identifica
 sem ler a peça. O documento citado, não: só a fundamentação diz qual é. E quem pode anexar documento
 já lê os documentos do candidato pela permissão de consultar inscrições, de modo que a fundamentação
 não lhe abre uma categoria nova de dado.
@@ -380,7 +393,7 @@ regra é uma só, e o registro diz o que foi exibido.
 
 ## Out of Scope
 
-- **A presidência anexar documento**, que é a `Q-INS-2`.
+- **A presidência anexar documento**: o usuário respondeu não (`Q-INS-2`), e mudar isso é spec nova.
 - **Mudar o que quem julga vê** da instrução, ou quando o alcance termina.
 - **Instruir pela lista**, em lote: cada instrução é uma escolha sobre uma peça.
 - **Aviso a quem julga** de que houve instrução nova.
@@ -393,7 +406,7 @@ regra é uma só, e o registro diz o que foi exibido.
 o ato já exige, sem permissão nova (FR-9951), e quem não a tem é recusado com o que bastaria
 (FR-9952). Minimização: a tela mostra a tabela da FR-9953 e nada além (FR-9954), e a fundamentação só
 chega a quem precisa dela para o ato (D-003, `Q-INS-1`). Auditoria: a leitura entra na trilha, sem
-conteúdo (FR-9958). A avaliação de LGPD está nas duas perguntas, que ficam com o usuário.
+conteúdo (FR-9958). A avaliação de LGPD está nas duas perguntas, que o usuário respondeu.
 
 **Segregação de responsabilidades.** Instruir e julgar ficam em telas separadas (FR-9955, FR-9960), e
 nenhuma das duas abre a outra.
