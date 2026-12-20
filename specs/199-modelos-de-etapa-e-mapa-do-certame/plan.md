@@ -137,7 +137,7 @@ backend/processo_seletivo/
 │   │   ├── compor_etapas.html       # painel dos modelos; Como preencher
 │   │   ├── _etapa.html              # aviso, marcas, Elimina?, efeitos, Novo Evento
 │   │   ├── _painel_dos_modelos.html # novo
-│   │   ├── _aviso_do_modelo.html    # novo
+│   │   ├── _estado_do_modelo.html    # novo
 │   │   ├── compor_cronograma.html   # Como preencher
 │   │   ├── compor_revisao.html      # inclui o mapa
 │   │   └── _mapa_do_certame.html    # novo

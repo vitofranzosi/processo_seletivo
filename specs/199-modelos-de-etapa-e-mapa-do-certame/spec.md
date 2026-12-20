@@ -9,7 +9,8 @@
 fluxo inteiro — plano, tarefas, análise e implementação — sem nova aprovação por fase. As decisões de
 interface que a validação com os elaboradores pode mudar continuam **abertas até a sessão**
 (`Q-VAL-1` a `Q-VAL-8`): a implementação segue em branch própria, e a validação humana precede a
-integração definitiva.
+integração definitiva. **Implementada em 20/12/2026** na branch `claude/199-implementacao-modelos-e-mapa`
+([revisão da implementação](revisao-da-implementacao.md)); a sessão com os elaboradores não aconteceu.
 
 **Input**: a **COMP-2** do
 [plano de evolução da auditoria de experiência operacional de 17/12/2026](../../doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md),

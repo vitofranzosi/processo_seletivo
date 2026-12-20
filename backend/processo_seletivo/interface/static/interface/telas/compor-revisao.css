@@ -17,7 +17,9 @@
 .quando-do-ponto{font-weight:400;font-size:.875rem;color:var(--texto-fraco);margin-left:.35rem}
 .resumo-do-ponto{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco)}
 .colunas-do-ponto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem 1rem;margin:.4rem 0}
-.colunas-do-ponto>div{min-width:0}
+/* Bloco, e não a linha flexível que a regra comum dá ao `div` dentro de `dl`: o rótulo em cima e o
+   valor embaixo, alinhados pelo topo nas três colunas. */
+.colunas-do-ponto>div{display:block;min-width:0}
 .colunas-do-ponto dt{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
   color:var(--texto-fraco)}
 .colunas-do-ponto dd{margin:0;font-size:.9375rem}

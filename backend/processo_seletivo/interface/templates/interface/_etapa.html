@@ -15,7 +15,7 @@
   confirmar e completar, com o caminho até cada campo, e não explica campo nenhum (FR-428 da 030).
   {% endcomment %}
   {% if modelo %}<input type="hidden" name="etapa-{{ indice }}-modelo" value="{{ modelo.chave }}">
-  {% include "interface/_aviso_do_modelo.html" %}{% endif %}
+  {% include "interface/_estado_do_modelo.html" %}{% endif %}
   <div class="campos">
     {% comment %}Sem `largo`: com `flex 2` ela pedia 862 px, o teto de leitura cortava em 685, e os 151 px que sobravam ficavam entre o campo e o rótulo do Evento.{% endcomment %}
     <p class="campo{{ modelo|classe_do_modelo:"name" }}">
