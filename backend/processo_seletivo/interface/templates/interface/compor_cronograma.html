@@ -30,6 +30,32 @@
     {% endif %}
     <p class="ajuda">Eventos pontuais e períodos deste Edital. A ordem segue a sequência em tela;
       as datas usam o horário de Brasília.</p>
+    {% comment %}
+    O bloco que o passo Etapas já tinha, agora aqui (199, FR-10147): a auditoria de 17/12 achou o
+    Cronograma sem ajuda nenhuma. Recolhido e fora dos cartões, como lá (FR-428 da 030).
+    {% endcomment %}
+    <details class="como-preencher">
+      <summary>Como preencher estes campos</summary>
+      <dl>
+        <dt>Evento</dt>
+        <dd>Um acontecimento do Edital com data: um dia (só o início) ou um período (início e
+          término). O tipo diz o que é — Inscrições, Avaliação, Resultado —, e a descrição, o que o
+          candidato lê no documento.</dd>
+        <dt>Período de inscrições</dt>
+        <dd>O Evento em que as inscrições ficam abertas. Ele se marca no passo Inscrição, e é dele
+          que o portal tira quando receber.</dd>
+        <dt>Evento sem término</dt>
+        <dd>É um dia só. Prazos — de recurso, de entrega — precisam de término, e a publicação o
+          cobra onde ele falta.</dd>
+        <dt>Eventos criados pelas Etapas</dt>
+        <dd>O cartão de uma Etapa pode criar o Evento dela e os das publicações próprias, com
+          "Novo Evento neste Cronograma". Eles aparecem aqui na posição da data, e se editam aqui
+          como os demais.</dd>
+        <dt>Evento associado a uma Etapa</dt>
+        <dd>O Evento que cumpre um papel de uma publicação própria não se remove aqui: no cartão da
+          Etapa, escolha outro Evento para o papel, ou declare Não; depois, remova-o aqui.</dd>
+      </dl>
+    </details>
     <p class="contadores" data-contador="#eventos" data-item=".evento" data-singular="Evento" data-plural="Eventos">
       <span><strong>{{ eventos|length }}</strong> Evento{{ eventos|length|pluralize:"s" }}</span>
     </p>

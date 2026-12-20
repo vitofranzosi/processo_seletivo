@@ -708,6 +708,7 @@ fieldset.etapa:has(input[name$="-evaluationsPerRegistration"]:placeholder-shown)
 fieldset.etapa:has(select[name$="-publicaResultadoProprio"] option[value="0"]:checked) .so-resultado-proprio,
 fieldset.etapa:has(input[name$="-forma"][value="PONTUADA"]:checked):has(input[name$="-eliminatory"]:not(:checked)) .so-eliminatoria,
 fieldset.etapa:has(input[name$="-forma"][value="DECISORIA"]:checked):has(input[name$="-eliminatoryDecisoria"]:not(:checked)) .so-eliminatoria,
+fieldset.etapa:has(input[name$="-forma"][value="PONTUADA"]:checked):has(input[name$="-eliminaResposta"]):not(:has(input[name$="-eliminaResposta"][value="SIM"]:checked)) .so-eliminatoria,
 fieldset.marco:has(input[name$="-appealDeclaration"]:checked:not([value="admite"])) .so-admite,
 fieldset.perfil:has(input[name$="-reserveType"]:checked:not([value="LIMITED"])) .so-limitada,
 fieldset.marco:has(select[name$="-cutTargetKind"] option[value="FIXED"]:not(:checked)) .so-fixo{
@@ -725,6 +726,7 @@ fieldset.papeis-da-publicacao{flex:1 1 30rem}
 .papel-da-publicacao>label{font-size:.8125rem;font-weight:600;margin:0}
 .papel-da-publicacao select{width:100%;max-width:100%;}
 .papel-da-publicacao:has(select option[value="novo"]:not(:checked)) .so-novo-evento,
+.evento-da-etapa:has(select option[value="novo"]:not(:checked)) .so-novo-evento,
 fieldset.etapa:has(select[name$="-publicaResultadoProprio"] option[value="1"]:checked) .so-sem-resultado-proprio{
   display:none;}
 .novo-evento{display:flex;flex-wrap:wrap;gap:0 1rem;margin:.4rem 0 0}

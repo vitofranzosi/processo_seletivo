@@ -1,0 +1,38 @@
+{% load interface_extras %}{% comment %}
+O aviso do modelo de etapa (199, FR-10108, contrato §2). **Um só, acima dos campos**: o que confirmar
+e o que completar, cada item com o caminho até o campo (UX-1801). Todos os itens possíveis vêm
+desenhados, e o que não se aplica vem `hidden`: a configuração muda na tela, e o script
+(`modelos-de-etapa.js`) mostra o item que aparece e esconde o resolvido, sem segunda cópia do texto.
+
+As ações de trocar o modelo só existem antes da primeira gravação: depois, a Etapa já tem
+identidade no rascunho, e trocá-la seria remover uma Etapa e criar outra.
+{% endcomment %}
+<div class="aviso-do-modelo" role="status" data-aviso-do-modelo{% if not modelo.pendentes and not modelo.a_completar and not etapa_linha.nova %} hidden{% endif %}>
+  <p class="titulo-do-aviso">Configuração do modelo «{{ modelo.nome }}» aplicada.{% if etapa_linha.nova %} Nada foi gravado.{% endif %} Os valores marcados como sugestão são um ponto de partida: mude o que não servir.</p>
+  <div class="grupo-do-aviso" data-grupo="confirmar"{% if not modelo.pendentes %} hidden{% endif %}>
+    <p><span class="marcador-confirme">Confirme</span> decide quem é eliminado ou perde a reserva; o modelo não responde por você:</p>
+    <ul>
+      <li data-item="eliminatory"{% if "eliminatory" not in modelo.pendentes %} hidden{% endif %}>Se a Etapa elimina quem ficar abaixo da nota mínima — e, se elimina, a nota mínima. <a href="#etapa-{{ indice }}-eliminaResposta-sim" class="ir-ao-campo">Ir ao campo</a></li>
+      <li data-item="unfavorableOutcomeEffect"{% if "unfavorableOutcomeEffect" not in modelo.pendentes %} hidden{% endif %}>O que acontece com quem tem desfecho desfavorável. <a href="#etapa-{{ indice }}-efeitoDesfavoravel-retira" class="ir-ao-campo">Ir ao campo</a></li>
+      <li data-item="absenceEffect"{% if "absenceEffect" not in modelo.pendentes %} hidden{% endif %}>O que acontece com quem não comparece. <a href="#etapa-{{ indice }}-efeitoDaAusencia-mesmo" class="ir-ao-campo">Ir ao campo</a></li>
+    </ul>
+  </div>
+  <div class="grupo-do-aviso" data-grupo="completar"{% if not modelo.a_completar %} hidden{% endif %}>
+    <p><span class="marcador-complete">Complete</span> o modelo não tem como saber:</p>
+    <ul>
+      <li data-item="scheduleEventId"{% if "scheduleEventId" not in modelo.a_completar %} hidden{% endif %}>O Evento do Cronograma — escolha um ou crie aqui. <a href="#etapa-{{ indice }}-scheduleEventId" class="ir-ao-campo">Ir ao campo</a></li>
+      <li data-item="modalityCodes"{% if "modalityCodes" not in modelo.a_completar %} hidden{% endif %}>Quais Modalidades a Etapa alcança. <a href="#etapa-{{ indice }}-alcance-restrita" class="ir-ao-campo">Ir ao campo</a></li>
+      <li data-item="ownResultPeriods"{% if "ownResultPeriods" not in modelo.a_completar %} hidden{% endif %}>O Evento de cada publicação própria. <a href="#etapa-{{ indice }}-publicaResultadoProprio" class="ir-ao-campo">Ir ao campo</a></li>
+    </ul>
+  </div>
+  {% if etapa_linha.nova and edital %}
+  <p class="acoes-do-aviso">
+    {% for opcao in opcoes_dos_modelos %}{% if opcao.chave != modelo.chave %}
+    <button type="button" class="acao trocar-modelo" data-trocar-modelo
+            hx-get="{% url 'interface:fragmento-etapa' edital.id %}?modelo={{ opcao.chave }}&amp;indice={{ indice }}"
+            hx-target="closest fieldset.etapa" hx-swap="outerHTML">{% if opcao.chave %}Trocar por «{{ opcao.nome }}»{% else %}Começar em branco{% endif %}</button>
+    {% endif %}{% endfor %}
+  </p>
+  <p class="aviso-da-troca" data-aviso-da-troca hidden>O que você digitou neste cartão se perde. Clique de novo para trocar.</p>
+  {% endif %}
+</div>

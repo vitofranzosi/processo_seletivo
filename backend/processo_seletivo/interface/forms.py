@@ -13,7 +13,13 @@ from uuid import uuid4
 
 from processo_seletivo.avaliacoes.domain.formas import Forma
 from processo_seletivo.classificacao.domain.faixa import ALVO_FIXO
-from processo_seletivo.editais.domain import cadastro_de_reserva, duplicacao, quadro, secoes
+from processo_seletivo.editais.domain import (
+    cadastro_de_reserva,
+    duplicacao,
+    modelos_de_etapa,
+    quadro,
+    secoes,
+)
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
     PAPEIS_DO_RESULTADO,
@@ -904,11 +910,18 @@ def ler_etapas(dados):
                 "weight": _decimal(dados, f"{base}-weight"),
                 # A caixa da forma escolhida (051, FR-931): a da decisória nasce marcada na Etapa
                 # nova, e a da pontuada não. Sem o marcador, o envio é de antes das duas caixas.
-                "eliminatory": _marcado(
-                    dados,
-                    f"{base}-eliminatoryDecisoria"
-                    if decisoria and _texto(dados, f"{base}-caraterPorForma")
-                    else f"{base}-eliminatory",
+                "eliminatory": (
+                    # Na pontuada de modelo, "Elimina quem ficar abaixo da nota mínima?" (199,
+                    # FR-10112): "Não" e "sem resposta" gravam o mesmo `False` da caixa
+                    # desmarcada, e a diferença fica no contexto da confirmação.
+                    _texto(dados, f"{base}-eliminaResposta") == "SIM"
+                    if not decisoria and _texto(dados, f"{base}-{MODELO_DA_ETAPA}")
+                    else _marcado(
+                        dados,
+                        f"{base}-eliminatoryDecisoria"
+                        if decisoria and _texto(dados, f"{base}-caraterPorForma")
+                        else f"{base}-eliminatory",
+                    )
                 ),
                 "classificatory": _marcado(dados, f"{base}-classificatory"),
                 "minimumScore": (None if decisoria else _decimal(dados, f"{base}-minimumScore")),
@@ -947,7 +960,80 @@ def ler_etapas(dados):
             dados, f"{base}-publicaResultadoProprio"
         ) == "1" and admite_publicacao_propria(etapas[-1])
         etapas[-1][PERIODOS_DO_RESULTADO] = _periodos_do_resultado(dados, base)
+        etapas[-1].update(_do_modelo(dados, base))
+        etapas[-1][NOVO_EVENTO_DA_ETAPA] = _novo_evento_da_etapa(dados, base, etapas[-1])
     return _renumerar(etapas)
+
+
+#: As chaves da tela que viajam na Etapa só para a gravação e a reexibição, e saem antes do
+#: `replace_draft` (`com_eventos_da_publicacao_propria`), como os períodos da publicação própria.
+MODELO_DA_ETAPA = "modelo"
+RESPOSTAS_DO_MODELO = "respostasDoModelo"
+OCULTOS_DO_MODELO = "contextosDoModelo"
+NOVO_EVENTO_DA_ETAPA = "novoEventoDaEtapa"
+CHAVES_DA_TELA = (
+    "ownResultPeriods",
+    MODELO_DA_ETAPA,
+    RESPOSTAS_DO_MODELO,
+    OCULTOS_DO_MODELO,
+    NOVO_EVENTO_DA_ETAPA,
+    "nova",
+)
+
+
+def _do_modelo(dados, base):
+    """O modelo do cartão e o que o envio diz das decisões críticas (199, R-005, R-007).
+
+    **Resposta é presença, e não valor.** "O mesmo efeito" vale `""`, como "sem resposta" valeria
+    para `_texto`; o que distingue os dois é o campo estar no envio — o rádio desmarcado não envia
+    nada. Fora do cartão de modelo nada disto é lido, e a Etapa se lê exatamente como antes.
+    """
+    chave = _texto(dados, f"{base}-{MODELO_DA_ETAPA}")
+    if not modelos_de_etapa.modelo_da_chave(chave):
+        return {MODELO_DA_ETAPA: "", RESPOSTAS_DO_MODELO: [], OCULTOS_DO_MODELO: {}}
+    enviados = {
+        modelos_de_etapa.ELIMINATORIA: f"{base}-eliminaResposta",
+        modelos_de_etapa.EFEITO_DESFAVORAVEL: f"{base}-efeitoDesfavoravel",
+        modelos_de_etapa.EFEITO_DA_AUSENCIA: f"{base}-efeitoDaAusencia",
+    }
+    return {
+        MODELO_DA_ETAPA: chave,
+        RESPOSTAS_DO_MODELO: [campo for campo, nome in enviados.items() if nome in dados],
+        OCULTOS_DO_MODELO: {
+            campo: _texto(dados, f"{base}-contexto-{campo}")
+            for campo in modelos_de_etapa.DECISOES_CRITICAS
+        },
+    }
+
+
+def contextos_a_gravar(etapas):
+    """`{id: {"modelo", "confirmadas"}}` das Etapas de modelo deste envio (FR-10141)."""
+    return {
+        str(etapa["id"]): {
+            "modelo": etapa[MODELO_DA_ETAPA],
+            "confirmadas": modelos_de_etapa.confirmadas_na_gravacao(
+                etapa, set(etapa.get(RESPOSTAS_DO_MODELO) or []), etapa.get(OCULTOS_DO_MODELO) or {}
+            ),
+        }
+        for etapa in etapas
+        if etapa.get(MODELO_DA_ETAPA)
+    }
+
+
+def _novo_evento_da_etapa(dados, base, etapa):
+    """O "Novo Evento neste Cronograma" do Evento da Etapa (199, FR-10120, R-009).
+
+    O seletor envia `novo`, e o Evento só nasce na gravação que dá certo
+    (`com_eventos_da_publicacao_propria`). As datas inválidas se recusam aqui, como as dos papéis.
+    """
+    if etapa.get("scheduleEventId") != NOVO_EVENTO:
+        return None
+    _instante(dados, f"{base}-evento-inicio")
+    _instante(dados, f"{base}-evento-fim")
+    return {
+        "inicio": _texto(dados, f"{base}-evento-inicio"),
+        "fim": _texto(dados, f"{base}-evento-fim"),
+    }
 
 
 #: A escolha de cada papel da publicação própria, como o cartão da Etapa a envia (185, D-009). **Não
@@ -1062,6 +1148,45 @@ def _na_posicao_da_data(eventos, novo):
     return [*eventos, novo]
 
 
+#: O tipo do Evento que o cartão da Etapa cria para a execução dela (199, FR-10121).
+TIPO_DO_EVENTO_DA_ETAPA = "Avaliação"
+
+
+def _evento_novo_da_etapa(novo, etapa):
+    nome = etapa.get("name", "")
+    inicio = _instante_do_periodo(novo.get("inicio") or "")
+    fim = _instante_do_periodo(novo.get("fim") or "")
+    recusa = None
+    if inicio is None:
+        recusa = (
+            f"Informe o início do novo Evento da Etapa {nome}, ou escolha um Evento que já está "
+            "no Cronograma."
+        )
+    elif fim is not None and fim < inicio:
+        recusa = f"O novo Evento da Etapa {nome} termina antes de começar."
+    if recusa:
+        raise DomainError(
+            "invalid_stages",
+            recusa,
+            422,
+            campo="scheduleEventId",
+            identidade=str(etapa.get("id") or ""),
+        )
+    return {
+        "id": str(uuid4()),
+        "type": TIPO_DO_EVENTO_DA_ETAPA,
+        "description": f"{TIPO_DO_EVENTO_DA_ETAPA} — {nome}".strip(" —"),
+        "startAt": inicio,
+        "endAt": fim,
+        "order": 0,
+        "status": EventoCronograma.Status.PLANEJADO,
+        "isRegistrationPeriod": False,
+        "location": "",
+        "shownInPdf": True,
+        "stageResult": None,
+    }
+
+
 def com_eventos_da_publicacao_propria(etapas, eventos, *, nomes_anteriores=None):
     """As Etapas sem as escolhas, o Cronograma com as marcas, e os Eventos desvinculados (185).
 
@@ -1087,9 +1212,16 @@ def com_eventos_da_publicacao_propria(etapas, eventos, *, nomes_anteriores=None)
     por_id = {str(evento.get("id")): evento for evento in eventos}
     escolhidos, novos, limpas = {}, [], []
     for etapa in etapas:
-        limpas.append(
-            {chave: valor for chave, valor in etapa.items() if chave != PERIODOS_DO_RESULTADO}
-        )
+        limpa = {chave: valor for chave, valor in etapa.items() if chave not in CHAVES_DA_TELA}
+        limpas.append(limpa)
+        novo_da_etapa = etapa.get(NOVO_EVENTO_DA_ETAPA)
+        if etapa.get("scheduleEventId") == NOVO_EVENTO:
+            # O Evento da execução (199, R-009): o mesmo mecanismo dos papéis, com o tipo da
+            # avaliação. A identidade nova vai para a Etapa, e é ela que a tela seguinte mostra
+            # selecionada — o que impede a segunda criação (FR-10145).
+            evento = _evento_novo_da_etapa(novo_da_etapa or {}, etapa)
+            novos.append(evento)
+            limpa["scheduleEventId"] = evento["id"]
         if etapa.get("ownResultPublication") is not True:
             continue
         etapa_id, nome = str(etapa["id"]), etapa.get("name", "")
@@ -1160,8 +1292,24 @@ def com_eventos_da_publicacao_propria(etapas, eventos, *, nomes_anteriores=None)
                 )
             escolhidos[escolha] = (etapa_id, periodo["papel"])
     nomes = {str(etapa["id"]): etapa.get("name", "") for etapa in limpas}
+    # O Evento da execução que o GPS compôs acompanha o nome da Etapa (199, FR-10124), pela regra
+    # dos papéis: só a descrição que é exatamente a composta com o nome anterior.
+    execucao = {
+        str(etapa["scheduleEventId"]): str(etapa["id"])
+        for etapa in limpas
+        if etapa.get("scheduleEventId")
+    }
     cronograma, desvinculados = [], []
     for evento in eventos:
+        dono = execucao.get(str(evento.get("id")))
+        anterior = nomes_anteriores.get(dono) if dono else None
+        if anterior is not None and evento.get("description") == (
+            f"{TIPO_DO_EVENTO_DA_ETAPA} — {anterior}"
+        ):
+            evento = {
+                **evento,
+                "description": f"{TIPO_DO_EVENTO_DA_ETAPA} — {nomes.get(dono, '')}".strip(" —"),
+            }
         antes = evento.get("stageResult") or None
         marca = escolhidos.get(str(evento.get("id")))
         depois = {"stageId": marca[0], "role": marca[1]} if marca else None

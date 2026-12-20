@@ -64,3 +64,57 @@ fieldset.criterio-de-avaliacao:has(input[name$="-modo"][value="DIRETA"]:checked)
   .tabela-do-barema tfoot tr{display:flex;justify-content:space-between}
   .tabela-do-barema tfoot td:empty{display:none}
 }
+
+/* Os modelos de etapa (199, contrato §1 e §2).
+
+   O painel de "Acrescentar Etapa" fica fora dos cartões: uma linha por modelo, o nome em negrito e a
+   descrição ao lado, na largura da lista. */
+.acrescentar-etapa{margin:.4rem 0 0}
+.acrescentar-etapa>summary{display:inline-block;cursor:pointer;list-style:none}
+.acrescentar-etapa>summary::-webkit-details-marker{display:none}
+.escolha-do-modelo{margin:.6rem 0 0;padding:.8rem 1rem;border:1px solid var(--borda);
+  border-radius:var(--raio-p);background:var(--branco)}
+.pergunta-do-modelo{margin:0 0 .6rem;font-size:.9375rem}
+.opcoes-do-modelo{list-style:none;margin:0;padding:0}
+.opcoes-do-modelo li{margin:0 0 .35rem}
+.opcao-do-modelo{display:block;width:100%;text-align:left;background:var(--fundo);border:1px solid var(--borda);
+  border-radius:var(--raio-p);padding:.5rem .75rem;font:inherit;color:var(--texto);cursor:pointer}
+.opcao-do-modelo:hover,.opcao-do-modelo:focus-visible{border-color:var(--azul);background:var(--azul-fundo)}
+.descricao-do-modelo{color:var(--texto-fraco);font-size:.875rem;margin-left:.35rem}
+
+/* O aviso do modelo, acima dos campos do cartão: o que confirmar, em vermelho, e o que completar, em
+   amarelo, cada item com o caminho até o campo. */
+.aviso-do-modelo{margin:0 0 .9rem;padding:.7rem 1rem;border-left:4px solid var(--azul);
+  background:var(--azul-fundo);border-radius:var(--raio-p);font-size:.9375rem}
+.aviso-do-modelo p{margin:0 0 .35rem}
+.titulo-do-aviso{font-weight:600}
+.grupo-do-aviso ul{margin:0 0 .5rem;padding-left:1.2rem}
+.grupo-do-aviso li{margin:0 0 .15rem}
+.marcador-confirme,.marcador-complete{display:inline-block;font-size:.75rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--branco);border-radius:var(--raio-p);
+  padding:0 .4rem;margin-right:.3rem}
+.marcador-confirme{background:var(--vermelho)}
+.marcador-complete{background:var(--amarelo)}
+.ir-ao-campo{margin-left:.35rem;font-size:.875rem}
+.acoes-do-aviso{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+.trocar-modelo{font-size:.8125rem}
+.aviso-da-troca{color:var(--vermelho);font-weight:600}
+
+/* As marcas de estado dos campos que o modelo tocou (FR-10110, UX-1800). A cor nunca vem sozinha: o
+   rótulo leva a marca em texto ("sugestão", "a completar", "a confirmar"). */
+.marca-do-modelo{display:inline-block;margin-left:.4rem;font-size:.6875rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;border-radius:var(--raio-p);padding:0 .35rem;
+  vertical-align:middle}
+.sugerido-pelo-modelo .marca-do-modelo{color:var(--azul);background:var(--azul-fundo)}
+.a-completar-do-modelo .marca-do-modelo{color:var(--tinta);background:var(--amarelo-fundo)}
+.a-confirmar-do-modelo .marca-do-modelo{color:var(--vermelho);background:var(--vermelho-fundo)}
+.sugerido-pelo-modelo input[type=text],.sugerido-pelo-modelo input[type=number],
+.sugerido-pelo-modelo select{color:var(--azul);border-color:var(--azul)}
+fieldset.a-confirmar-do-modelo,.pergunta-elimina.a-confirmar-do-modelo{outline:2px solid var(--vermelho);
+  outline-offset:2px;border-radius:var(--raio-p)}
+.a-completar-do-modelo select{border-color:var(--amarelo)}
+.campo-marcavel{display:inline-flex;align-items:center;gap:.25rem}
+
+/* "Elimina quem ficar abaixo da nota mínima?" no lugar da caixa, só no cartão de modelo (FR-10112). */
+.pergunta-elimina{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;padding:.2rem .3rem}
+.pergunta-elimina .pergunta{flex:1 0 100%;font-weight:600;font-size:.875rem}

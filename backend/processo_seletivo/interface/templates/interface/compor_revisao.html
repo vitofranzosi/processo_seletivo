@@ -14,6 +14,7 @@ cartão.
 {% endcomment %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/compor-revisao.css' %}">{% endblock %}
 {% block etapa %}
+{% if mapa_do_certame %}{% include "interface/_mapa_do_certame.html" %}{% endif %}
 <section aria-labelledby="revisao-titulo" class="pendencias">
   <h2 id="revisao-titulo">O que falta para submeter</h2>
   {% if pendencias %}
