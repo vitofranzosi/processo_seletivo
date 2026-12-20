@@ -128,6 +128,12 @@ assim, e cada uma pode ser revista:
   eliminatória — o mesmo valor da caixa desmarcada —, e a pendência impede a submissão; o mapa e o
   cartão o mostram *a confirmar*, nunca como "não elimina".
 
+- Q: A agenda da Etapa precisa do término do Evento, como o protótipo dizia? → A: **Não**, e foi
+  corrigido no plano (R-011 da pesquisa): a composição não declara agenda, e a agenda lê o Evento sem
+  término como um dia só. A FR-10125 e o caso-limite dizem isso; o mapa não traz o aviso do protótipo.
+  A relação das inscrições, o resultado do marco e a convocação para as vagas também não têm data no
+  rascunho, e o mapa diz "no ato" em vez de inventá-la (FR-10132).
+
 ## Perguntas ao usuário (respondidas em 20/12/2026)
 
 As duas perguntas de produto ficam aqui como foram postas, com as opções que se ofereciam; a resposta
@@ -362,8 +368,9 @@ continua verde.
   obrigatório e a recusa dele já existe.
 - **Nome da Etapa mudado depois de criado o Evento.** A descrição composta pelo GPS acompanha o nome
   novo, como nas publicações próprias da `185`; a escrita à mão no Cronograma fica.
-- **Etapa com agenda e Evento sem término.** A agenda da `167` precisa do término; a pendência que já
-  existe continua, e o mapa a mostra no ponto da Etapa.
+- **Etapa com agenda e Evento sem término.** A composição não declara agenda, e a agenda da `167` lê o
+  Evento sem término como um dia só. O protótipo avisava "a agenda desta Etapa não poderá ser
+  montada": não há essa verificação no GPS, e o mapa não a inventa (D-009).
 - **Sorteio com Etapa de habilitação.** O marco vem depois da Etapa, como no andamento da `127`, e não
   no começo, onde a `jornada()` o põe.
 - **Etapa decisória que não entra em marco nenhum, marco que não corta, marco que não alimenta Etapa.**
@@ -476,8 +483,8 @@ continua verde.
 - **FR-10120**: O seletor "Evento do Cronograma" de toda Etapa, de modelo ou em branco, MUST oferecer
   "Novo Evento neste Cronograma", com início obrigatório e término opcional, como o das publicações
   próprias da `185` (FR-8700 da `185`).
-- **FR-10121**: Ao gravar o passo, o GPS MUST criar o Evento no Cronograma — tipo e descrição compostos
-  do nome da Etapa, na posição da data, planejado e no documento como os demais — e vincular a Etapa a
+- **FR-10121**: Ao gravar o passo, o GPS MUST criar o Evento no Cronograma — de tipo «Avaliação», com a
+  descrição composta do nome da Etapa ("Avaliação — <Etapa>"), na posição da data, planejado e no documento como os demais — e vincular a Etapa a
   ele, pela mesma regra de posição e de composição das publicações próprias da `185`. Criado, é um
   Evento como outro qualquer, e se edita no Cronograma.
 - **FR-10122**: O GPS MUST recusar o novo Evento sem início ou com término antes do início, nomeando a
@@ -486,8 +493,9 @@ continua verde.
   ele continua no Cronograma, como os das publicações próprias da `185`.
 - **FR-10124**: A descrição que o GPS compôs com o nome da Etapa MUST acompanhar o nome novo; a
   descrição escrita por alguém fica como está.
-- **FR-10125**: O rótulo do término MUST dizer quando a agenda da Etapa precisa dele; a pendência da
-  agenda da `167` continua a mesma.
+- **FR-10125**: O término do novo Evento MUST ser opcional, como nas publicações próprias da `185`. A
+  composição não declara agenda (a `167` a cria depois da publicação), e a agenda aceita Evento sem
+  término como um dia só: o rótulo MUST NOT prometer o contrário.
 - **FR-10145**: Uma gravação MUST criar no máximo um Evento por "Novo Evento" escolhido: regravar o passo,
   voltar depois de uma recusa ou gravar outro passo MUST NOT duplicar o Evento no Cronograma nem no
   documento.
@@ -520,14 +528,17 @@ continua verde.
   | Tipo | Fonte |
   |---|---|
   | Relação das inscrições | a publicação e homologação das inscrições (`148`) |
-  | Convocação para a Etapa | a agenda publicada (`167`) ou a convocação própria da Etapa (`185`) |
+  | Convocação para a Etapa | a convocação própria da Etapa (`185`); sem ela, a agenda ou a convocação que se decidem depois da publicação (`167`) |
   | Resultado da Etapa | as publicações próprias da Etapa, preliminar e definitivo (`185`) |
   | Prazo de recurso | o papel de recurso da publicação própria (`185`), ou a declaração de recurso do marco |
   | Resultado classificatório | o marco |
   | Convocação para as vagas | a publicação das convocações (`149`) |
 
-  Cada publicação MUST trazer o nome do tipo, a data do Evento ou a falta dele, e a mesma marca
-  visual de seu tipo em todo o mapa, com uma legenda.
+  Cada publicação MUST trazer o nome do tipo, a mesma marca visual de seu tipo em todo o mapa, com
+  uma legenda, e **quando ela acontece, como a configuração o diz**: a data do Evento, quando há
+  Evento; o prazo relativo, no recurso do marco ("N dias contados da divulgação"); e "no ato, depois
+  da publicação", quando o rascunho não tem data — a relação das inscrições, o resultado do marco, a
+  convocação para as vagas e a agenda da Etapa. O mapa MUST NOT inventar data.
 - **FR-10133**: Os avisos do mapa MUST ser só as pendências e advertências que a composição e a
   publicação já têm, postas no ponto em que pesam, cada uma com o caminho para corrigir (D-009). O mapa
   MUST NOT acrescentar regra de validação, e "O que falta para submeter" MUST continuar completo:
