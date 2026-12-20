@@ -4,10 +4,12 @@
 
 **Created**: 2026-12-20
 
-**Status**: Especificada em 20/12/2026. Plano e implementação vêm depois, em sessões próprias. Duas
-perguntas de produto ficam **abertas ao usuário** (`Q-COMP-1` e `Q-COMP-2`), e as decisões de
-interface que a validação com os elaboradores pode mudar ficam **abertas até a sessão** (`Q-VAL-1` a
-`Q-VAL-8`). Nenhuma delas foi fechada aqui.
+**Status**: Especificada e clarificada em 20/12/2026. O usuário respondeu as duas perguntas de produto
+(`Q-COMP-1` e `Q-COMP-2`, ver *Clarifications*) e aprovou a D-005 e a FR-10137, e mandou seguir o
+fluxo inteiro — plano, tarefas, análise e implementação — sem nova aprovação por fase. As decisões de
+interface que a validação com os elaboradores pode mudar continuam **abertas até a sessão**
+(`Q-VAL-1` a `Q-VAL-8`): a implementação segue em branch própria, e a validação humana precede a
+integração definitiva.
 
 **Input**: a **COMP-2** do
 [plano de evolução da auditoria de experiência operacional de 17/12/2026](../../doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md),
@@ -65,7 +67,9 @@ Esta spec fixa o que a v3 mostrou, e o que a construção dela exige (C-12, C-14
    próprias da `185`;
 4. o **mapa do certame** na Revisão, com quem prossegue lido só da `jornada()` da `094` (C-14) e as
    publicações lidas de cada fonte (C-16);
-5. a **ajuda contextual** que os modelos pedem, fora do cartão (FR-428 da `030`).
+5. a **ajuda contextual** que os modelos pedem, fora do cartão (FR-428 da `030`), e a que o plano de
+   evolução previa para a composição: os campos sem explicação, o passo Cronograma e o documento do
+   barema.
 
 **Fica fora, como registro e não como escopo** (governança é do usuário; nada daqui vira escopo da
 próxima feature sem decisão dele):
@@ -79,43 +83,74 @@ próxima feature sem decisão dele):
 | C-6 | O documento do barema vem de passo posterior (achado A7 da auditoria) | Continua aberto; o modelo de títulos o deixa vazio |
 | — | Mapa no Edital publicado, na Retificação ou no portal | O mapa nasce na Revisão da composição; levá-lo adiante é outra decisão |
 | — | Modelos criados ou editados por usuário, ou por unidade | O conjunto é do GPS (D-002); curadoria seria outra feature |
-| — | Bloco de ajuda no passo Cronograma | A auditoria o apontou; vai para o Guia do GPS (onda 5) ou para spec própria |
 
-## Perguntas abertas ao usuário
+## Clarifications
 
-Duas decisões que a construção pede e que **não são desta sessão**. As opções vêm com o que cada uma
-implica; nenhuma está marcada como escolhida.
+### Session 2026-12-20 (decisões do usuário, depois da spec)
+
+- Q: Onde a falta de resposta a uma decisão crítica impede — ao gravar a Etapa ou ao submeter o
+  Edital? (`Q-COMP-1`) → A: **Ao submeter o Edital.** O rascunho continua gravando incompleto, para
+  que se possa interromper a elaboração e retomá-la; nenhum valor implícito substitui uma decisão
+  ainda não confirmada.
+- Q: A Etapa guarda que partiu de um modelo? (`Q-COMP-2`) → A: **Sim, só no rascunho, e só o mínimo**
+  para preservar o contexto e as confirmações pendentes. Sem taxonomia de Etapas, e sem levar a origem
+  ao domínio da Etapa publicada.
+- Q: O campo crítico que some e volta volta sem resposta? (D-005) → A: **Aprovada, quando decorre de
+  uma alteração relevante da configuração.** A confirmação se renova quando uma alteração muda o
+  contexto da decisão; recarregar a página, ou mudar um campo não relacionado, não a invalida.
+- Q: A ajuda contextual da FR-10137 entra? → A: **Aprovada, com as melhorias de ajuda contextual que o
+  plano de evolução previa para a COMP-2**: Caráter, Peso, alcance e efeito sem explicação; o passo
+  Cronograma sem bloco de ajuda; o documento do barema, que vem de passo posterior.
+- Q: O aviso "o sistema não relaciona o Cronograma aos marcos" entra no mapa? → A: **Só se
+  corresponder a uma advertência real do GPS.** Corresponde: é a conferência dos prazos de recurso da
+  publicação (advertência, e não impedimento), e o mapa a põe nos pontos dos marcos que publicam
+  recurso.
+
+### Session 2026-12-20 (`/speckit-clarify`, por decisão informada)
+
+O usuário pediu que o fluxo não parasse para perguntas. As ambiguidades que restavam foram resolvidas
+assim, e cada uma pode ser revista:
+
+- Q: O que é "alteração relevante" para cada decisão crítica? → A: a que muda o **contexto** dela
+  (FR-10142). Para "Elimina quem ficar abaixo da nota mínima?", a forma de conclusão. Para os dois
+  efeitos na reserva, a forma, o alcance, as Modalidades marcadas e o caráter eliminatório. Nome, peso,
+  pontuação máxima, Evento, barema e publicações próprias não são relevantes.
+- Q: O que o rascunho guarda, exatamente? → A: por Etapa vinda de modelo, **qual modelo** e, para cada
+  decisão crítica confirmada, **o contexto em que foi confirmada** (FR-10141). O que está pendente não se
+  grava: deriva-se do que a configuração mostra e não foi confirmado no contexto atual.
+- Q: Onde a pendência aparece? → A: no aviso acima do cartão, em "O que falta para submeter", como
+  impedimento com o caminho até o campo, e no mapa, como *a confirmar* no ponto da Etapa (FR-10143,
+  FR-10144).
+- Q: A pendência vale para a publicação também? → A: não precisa: o Edital só chega à homologação e
+  à publicação depois de submetido, e a submissão já a recusa. A conferência da publicação (`028`)
+  continua a mesma.
+- Q: O que acontece com o "Elimina?" sem resposta quando o rascunho grava? → A: a Etapa grava como não
+  eliminatória — o mesmo valor da caixa desmarcada —, e a pendência impede a submissão; o mapa e o
+  cartão o mostram *a confirmar*, nunca como "não elimina".
+
+## Perguntas ao usuário (respondidas em 20/12/2026)
+
+As duas perguntas de produto ficam aqui como foram postas, com as opções que se ofereciam; a resposta
+está em *Clarifications*.
 
 ### Q-COMP-1 — Onde a falta de resposta impede: ao gravar a Etapa ou ao submeter o Edital?
 
-O C-12 diz o que a confirmação explícita pede ao GPS: um estado *não respondido*, um lugar onde a
-falta de resposta impede, e uma exceção ao padrão de "nada de regra nova" que a FR-9037 da `188`
-fixou para os itens a revisar.
+**Respondida: B, ao submeter o Edital.**
 
 | Opção | O que acontece | O que implica |
 |---|---|---|
-| **A — Ao gravar a Etapa** | O passo Etapas recusa gravar enquanto houver campo *a confirmar* sem resposta, e reexibe o cartão com o campo apontado | O *não respondido* só existe na tela: nada novo no rascunho. Mas contraria o padrão do rascunho que grava incompleto (a `185` grava o papel sem Evento), e trava também "Salvar e editar o cronograma", que grava o passo antes de sair para o Cronograma |
-| **B — Ao submeter o Edital** | O rascunho grava com a pergunta sem resposta; ela aparece em "O que falta para submeter", com o caminho até o campo, e impede a submissão | Preserva o rascunho que grava incompleto. Exige gravar o *não respondido* no rascunho — registro novo, que não entra no conteúdo publicado —, e uma pendência nova de submissão, que é a exceção do C-12, item 3 |
-
-Em qualquer das duas, vale o que esta spec já exige: **o GPS nunca preenche sozinho uma resposta a
-confirmar** (FR-10117), e o Edital não chega à publicação com valor que ninguém escolheu.
-
-**O que a validação informa.** Se a pessoa deixar "Elimina?" ou os efeitos sem resposta e disser que
-terminou, o aviso não basta (linha da tabela "O que mudaria a ideia" do roteiro). Isso confirma que é
-preciso impedir, mas não escolhe entre A e B.
+| A — Ao gravar a Etapa | O passo Etapas recusa gravar enquanto houver campo *a confirmar* sem resposta | Nada novo no rascunho, mas o rascunho deixa de gravar incompleto, e "Salvar e editar o cronograma" trava |
+| **B — Ao submeter o Edital** | O rascunho grava com a pergunta sem resposta; ela aparece em "O que falta para submeter" e impede a submissão | Preserva o rascunho incompleto. Exige guardar no rascunho o contexto das confirmações (FR-10141) e uma pendência nova da submissão — a exceção do C-12, item 3, que o usuário aprovou |
 
 ### Q-COMP-2 — A Etapa guarda que partiu de um modelo?
 
-O C-15 e o C-17 se encontram aqui. A confirmação acompanha a configuração enquanto o cartão é composto
-a partir do modelo. Mas e depois da gravação? Se a pessoa reabre a Etapa e troca o alcance para
-"Só as inscrições destas Modalidades", os efeitos que aparecem pedem confirmação, ou nascem com o
-padrão da FR-7001 e da FR-7004 da `164`?
+**Respondida: B, guarda no rascunho, só o mínimo.**
 
 | Opção | O que acontece | O que implica |
 |---|---|---|
-| **A — Não guarda** | Os estados e a confirmação valem até a primeira gravação do passo. Reaberto, o cartão é o de hoje, e um campo crítico revelado depois nasce com o padrão da `164` | Nenhum registro novo. O C-17 vale só na primeira composição — uma brecha, pequena mas real |
-| **B — Guarda no rascunho** | A Etapa guarda, **só no rascunho**, a marca de que partiu de um modelo. A confirmação acompanha a configuração também depois de gravada | Registro novo, que não cria tipo de Etapa e não entra no conteúdo publicado. Se a Q-COMP-1 for B, a marca do *não respondido* já é desse mesmo lugar |
-| **C — A confirmação não depende de origem** | Todo campo crítico revelado por uma mudança nasce sem resposta, em **qualquer** Etapa, inclusive a criada em branco e a já gravada | Nenhuma marca de origem. Mas muda o padrão da FR-7001 e da FR-7004 da `164` para todo Edital, e "Em branco" deixa de ser o cartão de hoje |
+| A — Não guarda | Estados e confirmação valem até a primeira gravação | O C-17 vale só na primeira composição |
+| **B — Guarda no rascunho** | A Etapa guarda, só no rascunho, o modelo de que partiu e o contexto das confirmações | Registro novo, fora do conteúdo publicado, sem tipo de Etapa |
+| C — A confirmação não depende de origem | Todo campo crítico revelado nasce sem resposta em qualquer Etapa | Mudaria os padrões da `164` para todo Edital |
 
 ## Perguntas que a validação com a equipe responde
 
@@ -130,7 +165,7 @@ comportamento e de domínio; a forma visual de cada um é provisória.
 | Q-VAL-1 | O modelo paga o que custa? | T2 (com modelo) não sai mais rápida nem mais certa que T1 (em branco) | A User Story 1 perde a prioridade, e o investimento vai para o "Como preencher" e o Guia (achados A1 e A5 da auditoria) |
 | Q-VAL-2 | Os nomes dos modelos falam a língua de quem elabora? | A pessoa escolhe "Em branco" em T2 ou T3 com o modelo no painel; ou, no fechamento, cita uma fase que aparece em dois ou mais Editais reais | Os nomes e as descrições da Tabela dos modelos; um modelo novo entra por revisão desta spec |
 | Q-VAL-3 | Quanto o modelo sugere, e com que realce? | A pessoa sai de T2 com o peso 1 sugerido, e não com o 2 da tarefa | Quais números a Tabela dos modelos sugere, e a forma visual do estado *sugerido* (UX-1800) |
-| Q-VAL-4 | As perguntas a confirmar são lidas? | A pessoa responde pela primeira opção, sem ler; ou as deixa sem resposta e diz que terminou | O texto das perguntas da FR-10111; a segunda observação alimenta a Q-COMP-1 |
+| Q-VAL-4 | As perguntas a confirmar são lidas? | A pessoa responde pela primeira opção, sem ler; ou as deixa sem resposta e diz que terminou | O texto das perguntas da FR-10111; a segunda observação já não muda o ponto do impedimento, que a Q-COMP-1 fixou na submissão |
 | Q-VAL-5 | Qual nome a Etapa da verificação leva? | A pessoa troca "Verificação da autodeclaração" por "Heteroidentificação" | É decisão do usuário (C-3): a linguagem de quem elabora conflita com a advertência da FR-7336 da `171` |
 | Q-VAL-6 | "Novo Evento neste Cronograma" é visto onde está? | Em T1, a pessoa sai do cartão para criar o Evento, com a opção à mão | Onde a opção aparece (FR-10120) |
 | Q-VAL-7 | O mapa responde às perguntas dele? | A pessoa responde T4a e T4b sem procurar noutra aba; confunde as duas convocações; vê o aviso só depois da pergunta; ou diz que a Simulação do passo Classificação já resolve | Se responde, a User Story 4 segue como está. Se confunde, mudam os nomes das publicações (FR-10132). Se a Simulação basta, avaliar abrir a jornada que já existe a partir da Revisão, em vez de construir o mapa |
@@ -191,7 +226,7 @@ que elimina candidato, ou a deixa para o padrão de um cartão que ninguém leu.
 
 **Independent Test**: para cada modelo, percorrer as mudanças de forma, de alcance e de caráter que
 fazem aparecer um campo crítico, e verificar que cada um aparece sem resposta e entra no aviso; e que
-a falta de resposta impede no ponto que a Q-COMP-1 decidir.
+a falta de resposta impede a submissão do Edital, e não a gravação do rascunho.
 
 **Acceptance Scenarios**:
 
@@ -208,12 +243,16 @@ a falta de resposta impede no ponto que a Q-COMP-1 decidir.
    no aviso.
 5. **Given** uma Etapa decisória vinda de modelo, **When** a pessoa a troca para "Com pontuação",
    **Then** a pergunta da eliminação aparece sem resposta.
-6. **Given** um campo crítico respondido, **When** uma mudança o esconde e outra o faz voltar,
-   **Then** ele volta sem resposta (D-005).
-7. **Given** um campo crítico sem resposta, **When** a pessoa tenta seguir pelo ponto que a Q-COMP-1
-   decidir, **Then** o GPS impede e aponta o campo; em nenhum caso grava a resposta por ela.
+6. **Given** um campo crítico respondido, **When** uma mudança relevante o esconde e outra o faz
+   voltar, **Then** ele volta sem resposta (D-005).
+7. **Given** um campo crítico sem resposta, **When** a pessoa grava o passo, **Then** o rascunho
+   grava; **When** ela tenta submeter o Edital, **Then** o GPS recusa, e "O que falta para submeter"
+   aponta o campo. Em nenhum caso o GPS grava a resposta por ela.
 8. **Given** o modelo de análise documental, **When** o cartão abre, **Then** a Etapa vem eliminatória
    sem pedir confirmação, porque a Etapa decisória que não elimina não tem Resultado.
+9. **Given** uma Etapa vinda de modelo, com os efeitos confirmados, gravada, **When** a pessoa recarrega
+   a página, ou muda o nome, o peso ou o Evento, **Then** as respostas continuam confirmadas; **When**
+   ela muda as Modalidades do alcance, **Then** os efeitos voltam sem resposta.
 
 ---
 
@@ -351,8 +390,8 @@ continua verde.
   sugerido novo, entra por revisão desta spec.
 - **FR-10102**: O modelo MUST NOT criar tipo de Etapa, categoria, campo ou valor no conteúdo normativo.
   A Etapa gravada a partir de um modelo MUST ser idêntica — no rascunho, no documento, na publicação e
-  no resumo canônico — à Etapa composta em branco com os mesmos valores (D-001). A marca de origem, se
-  a Q-COMP-2 a decidir, MUST ficar só no rascunho e fora de tudo o que se publica.
+  no resumo canônico — à Etapa composta em branco com os mesmos valores (D-001). O contexto que o
+  rascunho guarda (FR-10141) MUST ficar fora de tudo o que se submete, homologa e publica.
 - **FR-10103**: **O pré-preenchimento é requisito.** O modelo MUST preencher todo campo para o qual a
   Tabela dos modelos traz valor sugerido, e todo valor sugerido MUST ser editável como qualquer campo.
 - **FR-10104**: O modelo MUST usar só os campos que o cartão da Etapa já tem. A COMP-1 montou os sete
@@ -362,7 +401,7 @@ continua verde.
   já mudou algum campo, MUST dizer antes que o digitado se perde.
 - **FR-10106**: "Em branco" MUST abrir o cartão de hoje, com os padrões de hoje — a decisória nasce
   eliminatória (FR-931 da `051`), e a restrita nasce com os efeitos da FR-7001 e da FR-7004 da `164` —,
-  sem nenhum dos três estados. Esta regra se revê se a Q-COMP-2 for decidida em C.
+  sem nenhum dos três estados, e sem contexto guardado.
 - **FR-10107**: O modelo de heteroidentificação MUST abrir a Etapa com o nome "Verificação da
   autodeclaração", e não com o nome do modelo, para não entrar na advertência da FR-7336 da `171`. O nome
   do modelo é de quem elabora, e o candidato não o lê.
@@ -375,7 +414,9 @@ continua verde.
 
 #### B. Os três estados e a confirmação
 
-- **FR-10110**: Cada campo que o modelo toca MUST estar num de três estados, e só durante a composição:
+- **FR-10110**: Cada campo que o modelo toca MUST estar num de três estados enquanto o Edital está em
+  elaboração, e o estado MUST se derivar da configuração e do contexto guardado (FR-10141), de modo que
+  recarregar a página não o mude:
   - **sugerido** — valor preenchido pelo modelo, editável;
   - **a completar** — o que o modelo não tem como saber: o Evento da Etapa, as Modalidades do alcance
     restrito e os Eventos das publicações próprias;
@@ -391,24 +432,44 @@ continua verde.
 - **FR-10113**: **A confirmação acompanha a configuração** (C-17, D-004). Enquanto o cartão de uma Etapa
   vinda de modelo é composto, todo campo da FR-10111 que uma mudança de forma, de alcance ou de caráter
   faz aparecer MUST aparecer sem resposta e entrar no aviso — nunca com o padrão da FR-7001 ou da
-  FR-7004 da `164`. Vale também depois da gravação se a Q-COMP-2 for decidida em B, e para toda Etapa
-  se em C.
-- **FR-10114**: Um campo crítico que uma mudança esconde e outra faz voltar MUST voltar sem resposta
-  (D-005).
+  FR-7004 da `164`. Vale também depois da gravação, enquanto o Edital estiver em elaboração.
+- **FR-10114**: Uma decisão crítica confirmada MUST voltar a pedir confirmação quando uma alteração
+  relevante muda o contexto dela (FR-10142), inclusive a que a esconde e a que a faz voltar (D-005).
+  Recarregar a página, ou mudar campo não relevante, MUST NOT invalidá-la.
 - **FR-10115**: O campo crítico escondido pela configuração MUST NOT se gravar; vale a regra que já
   existe (a FR-7002 da `164`: Etapa que alcança todas as inscrições, ou não eliminatória, não declara
   efeito).
 - **FR-10116**: A Etapa decisória vinda de modelo MUST nascer eliminatória **sem** pedir confirmação:
   a decisória que não elimina não tem Resultado, e não há alternativa a confirmar.
 - **FR-10117**: O GPS MUST NOT preencher sozinho nenhuma resposta *a confirmar* — nem ao gravar, nem
-  ao submeter, nem ao publicar. A falta de resposta MUST impedir no ponto que a **Q-COMP-1** decidir, e
-  apontar o campo.
+  ao submeter, nem ao publicar. O rascunho MUST gravar com a decisão sem resposta, e a falta de
+  resposta MUST impedir a **submissão do Edital**, apontando o campo (Q-COMP-1).
 - **FR-10118**: Os estados *sugerido* e *a completar* MUST NOT acrescentar impedimento nenhum: o que
   falta num campo *a completar* é cobrado pelas regras que já existem, onde já existem (por exemplo, o
   papel da publicação própria sem Evento grava, como a `185` decidiu).
-- **FR-10119**: A pendência que a Q-COMP-1 criar MUST ser a única regra nova desta spec, e MUST ficar
-  na composição. As advertências e os impedimentos da publicação (`028`) continuam os mesmos, como a
+- **FR-10119**: A pendência da FR-10143 MUST ser a única regra nova desta spec, e MUST valer só na
+  submissão. As advertências e os impedimentos da publicação (`028`) continuam os mesmos, como a
   FR-9037 da `188` exige para os itens a revisar.
+
+- **FR-10141**: O rascunho MUST guardar, por Etapa vinda de modelo, só duas coisas: **qual modelo** e,
+  para cada decisão crítica confirmada, **o contexto em que foi confirmada**. O que está pendente MUST
+  NOT se gravar: deriva-se da configuração. O registro MUST NOT entrar no conteúdo que se submete,
+  homologa ou publica, nem no resumo canônico, nem na versão do Edital, e MUST NOT criar tipo de Etapa.
+  Ao remover a Etapa, ele sai com ela.
+- **FR-10142**: O **contexto** de cada decisão crítica é o conjunto de campos que, mudado, faz dela
+  outra decisão:
+  - "Elimina quem ficar abaixo da nota mínima?": a forma de conclusão;
+  - os efeitos do desfecho desfavorável e do não comparecimento: a forma, o alcance, as Modalidades
+    marcadas e o caráter eliminatório.
+
+  A confirmação vale enquanto o contexto atual for o contexto em que foi dada.
+- **FR-10143**: A submissão do Edital MUST ser recusada enquanto alguma Etapa vinda de modelo tiver
+  decisão crítica visível sem confirmação no contexto atual — e "Elimina?" com "Sim" e sem nota mínima
+  conta como sem confirmação. Cada uma MUST aparecer em "O que falta para submeter", no passo Etapas,
+  como impedimento que nomeia a Etapa e a decisão, com o caminho até o campo.
+- **FR-10144**: Enquanto uma decisão crítica estiver pendente, o cartão, o aviso e o mapa MUST mostrá-la
+  como *a confirmar* — nunca pelo valor que o rascunho guarda por falta de resposta (não eliminatória,
+  ou o efeito padrão da `164`).
 
 #### C. O Evento da Etapa no cartão
 
@@ -427,6 +488,9 @@ continua verde.
   descrição escrita por alguém fica como está.
 - **FR-10125**: O rótulo do término MUST dizer quando a agenda da Etapa precisa dele; a pendência da
   agenda da `167` continua a mesma.
+- **FR-10145**: Uma gravação MUST criar no máximo um Evento por "Novo Evento" escolhido: regravar o passo,
+  voltar depois de uma recusa ou gravar outro passo MUST NOT duplicar o Evento no Cronograma nem no
+  documento.
 
 #### D. O mapa do certame na Revisão
 
@@ -471,6 +535,10 @@ continua verde.
 - **FR-10134**: Com a configuração incompleta, o mapa MUST mostrar o que existe e dizer no ponto o que
   ainda não foi declarado (Perfil sem marco, Etapa sem Evento, publicação sem Evento), sem omitir o
   Perfil nem deixar de abrir.
+- **FR-10146**: O mapa MUST distinguir três coisas que o certame mistura no tempo: as **publicações**
+  (atos documentais, da FR-10132), o que o **candidato vê na área dele** (informação individual, na
+  terceira coluna) e as **datas do Cronograma** (o período de cada ponto). Uma não se apresenta como a
+  outra.
 - **FR-10135**: O mapa MUST ser visível a quem pode ver a Revisão da composição, sem permissão nova, e
   MUST ler só o conteúdo do rascunho, nunca dado de candidato.
 
@@ -480,7 +548,13 @@ continua verde.
   perguntas *a confirmar* são rótulos de campo, e não ajuda.
 - **FR-10137**: O bloco "Como preencher estes campos" do passo Etapas MUST ganhar as entradas "Modelos
   de etapa" (os três estados, e que a Etapa gravada é igual a qualquer outra), "Caráter", "Peso", "A
-  quem a Etapa se aplica" e "Efeito na reserva".
+  quem a Etapa se aplica" e "Efeito na reserva"; e a entrada "Documento que comprova" MUST dizer que os
+  documentos se cadastram no passo Inscrição, que vem depois, e que o critério pode ficar sem documento
+  até lá.
+- **FR-10147**: O passo Cronograma MUST ganhar um bloco "Como preencher estes campos", recolhido e fora
+  dos cartões, no padrão do passo Etapas: o que é um Evento, o período de inscrições, o Evento sem
+  término, os Eventos criados pelos cartões das Etapas, e por que remover o Evento associado se faz no
+  cartão da Etapa.
 - **FR-10138**: Os tutoriais da composição MUST ficar para o Guia do GPS (onda 5), escritos depois que
   a interface desta spec estabilizar.
 
@@ -527,9 +601,10 @@ O "Documento que comprova" dos critérios da análise de títulos vem vazio (C-6
   do Modelo de Edital da `188`, que é versão publicada, curada e lembrada pelo derivado (C-15).
 - **Campo crítico**: campo do cartão cuja resposta elimina o candidato ou o tira da reserva; a lista é
   fechada (FR-10111).
-- **Estado do campo na composição**: sugerido, a completar ou a confirmar. Vive na composição; se a
-  Q-COMP-1 ou a Q-COMP-2 forem decididas em B, o *não respondido* ou a origem passam a ter registro no
-  rascunho, fora do conteúdo publicado.
+- **Estado do campo na composição**: sugerido, a completar ou a confirmar, derivado da configuração e
+  do contexto guardado.
+- **Contexto do modelo da Etapa**: registro só do rascunho (FR-10141) — a Etapa, o modelo e, por decisão
+  crítica confirmada, o contexto da confirmação. Não é tipo de Etapa e não se publica.
 - **Mapa do certame**: projeção de leitura da configuração de um Perfil, sem estado próprio — pontos
   da `jornada()`, colunas, publicações e avisos.
 - **Publicação do mapa**: um dos seis tipos da FR-10132, com a fonte de que é lida.
@@ -544,8 +619,10 @@ O "Documento que comprova" dos critérios da análise de títulos vem vazio (C-6
 - **SC-3901**: Em todas as combinações de forma, alcance e caráter alcançáveis a partir de um modelo,
   todo campo crítico visível nasce sem resposta e está no aviso — nenhum nasce com padrão, verificado
   por teste que percorre as transições.
-- **SC-3902**: Nenhuma Etapa vinda de modelo passa do ponto que a Q-COMP-1 decidir com campo crítico
-  sem resposta, e nenhuma resposta a confirmar é preenchida pelo GPS.
+- **SC-3902**: Nenhum Edital com Etapa vinda de modelo é submetido com decisão crítica sem confirmação,
+  e nenhuma resposta a confirmar é preenchida pelo GPS; o rascunho com a pendência continua gravando.
+- **SC-3910**: Criar o Evento da Etapa pelo cartão e gravar o passo três vezes, voltar de uma recusa e
+  gravar outro passo deixa exatamente um Evento novo no Cronograma e uma linha no documento.
 - **SC-3903**: Na sessão com os elaboradores, a Etapa da tarefa T2 (com modelo) sai completa e certa em
   tempo menor ou igual ao da T1 (em branco), com menos campos errados.
 - **SC-3904**: Na mesma sessão, nenhuma pessoa sai do cartão para criar o Evento da Etapa.
@@ -586,12 +663,15 @@ Exigência do usuário em 20/12 (C-17). No protótipo, só os campos críticos q
 resposta; uma mudança de alcance fazia aparecer os efeitos com o padrão do cartão. Um padrão que
 ninguém escolheu num campo que elimina é o que a confirmação existe para impedir.
 
-### D-005 — O campo crítico que some e volta, volta sem resposta
+### D-005 — A confirmação se renova quando o contexto muda
 
-A resposta valia para a configuração em que foi dada. O efeito escolhido para a reserva PP não é,
-necessariamente, o que a pessoa quer quando o alcance volta com outra Modalidade. Perguntar de novo
-custa um clique; herdar em silêncio pode eliminar quem não devia. Se a validação mostrar que a
-pergunta repetida irrita, a decisão se revê.
+Aprovada pelo usuário em 20/12, com a ressalva de que a renovação decorre de alteração **relevante**.
+A resposta valia para a configuração em que foi dada: o efeito escolhido para a reserva PP não é,
+necessariamente, o que a pessoa quer quando o alcance passa a PcD. Perguntar de novo custa um clique;
+herdar em silêncio pode eliminar quem não devia. Por isso o rascunho guarda o contexto de cada
+confirmação (FR-10141), e não um "foi respondido": recarregar a página não muda o contexto, e mudar o
+nome ou o peso também não. Quem esconde a decisão e a faz voltar mudou o contexto duas vezes, e
+responde de novo.
 
 ### D-006 — "Novo Evento" reaproveita as publicações próprias
 
@@ -633,7 +713,11 @@ comissão lança a nota —, sem gabarito, leitura óptica ou recurso contra o g
   os «Deferido» na análise documental, e que o «Indeferido» aparece na classificação da ampla, se
   conferem contra o motor na construção (SC-3905).
 - O aviso do protótipo "o sistema não relaciona o Cronograma aos marcos: confira se há período de
-  recurso" precisa ser conferido contra as advertências existentes; se não houver, sai do mapa (D-009).
+  recurso" é a advertência da conferência dos prazos de recurso que a publicação já faz; o mapa o põe
+  nos marcos que publicam recurso (D-009).
+- A API do rascunho (`PUT /draft`) não carrega o contexto dos modelos. Uma mudança por ela que altere o
+  contexto de uma decisão a deixa pendente, e a pendência só se resolve pela interface — o que é
+  coerente com "nenhum valor implícito".
 - O custo de leitura do mapa cabe no orçamento de consultas da Revisão; o plano o mede.
 - A equipe que elabora tem 2 ou 3 pessoas, que acumulam papéis; a validação terá uma ou duas pessoas
   que elaboram, com T1 e T2 trocadas na segunda.

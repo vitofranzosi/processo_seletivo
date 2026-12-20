@@ -40,4 +40,4 @@
   vocabulário que fixa a fronteira "sem regra nova" (C-14) e "Etapa igual a qualquer outra"; não são
   escolha de implementação.
 - SC-3903, SC-3904 e SC-3908 se medem na sessão com a equipe; os demais, por teste.
-- Os links para `doc/auditoria-experiencia-operacional-2026-12-17/` valem depois do merge do PR #655.
+- Q-COMP-1 e Q-COMP-2 respondidas pelo usuário em 20/12 (Clarifications). Os links para `doc/auditoria-experiencia-operacional-2026-12-17/` valem depois do merge do PR #655.
