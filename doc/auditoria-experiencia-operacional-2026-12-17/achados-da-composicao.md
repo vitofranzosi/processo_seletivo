@@ -1,6 +1,6 @@
 # Achados da composição — COMP-1
 
-*18/12/2026, revistos em 20/12/2026 com a v2 dos [protótipos](prototipos-composicao.html). Encontrados
+*18/12/2026, revistos em 20/12/2026 com a v3 dos [protótipos](prototipos-composicao.html). Encontrados
 ao montar os modelos de etapa e os mapas com os campos reais do GPS.*
 
 **São registro, e não escopo.** Nenhum deles entra na COMP-2 sem decisão do usuário. Ficam separados
@@ -16,8 +16,8 @@ que a construção vai exigir.
 | # | Achado | Evidência | Modelos |
 |---|---|---|---|
 | C-1 | **A nota da banca não pode ser a média dos examinadores.** Uma Etapa com pontuação e mais de uma avaliação por inscrição não tem Resultado, porque o GPS não combina notas. Na entrevista e na prova didática, a banca precisa lançar uma nota só. Se os Editais publicam a média, falta uma regra de combinação. É questão de norma, e não de campo | `resultados/domain/regra.py`, `REGRA_DE_COMBINACAO_AUSENTE`; o "Como preencher" da Etapa | entrevista, prova didática, prova objetiva |
-| C-4 | **Na verificação, quem falta: o padrão do cartão diverge da leitura do 90/2026.** O cartão nasce em "O mesmo efeito", isto é, deixa de concorrer pela reserva. No 90/2026, a falta indefere, e só o indeferido pelo fenótipo segue na ampla (itens 4.10 e 4.11). Uma leitura possível é que quem falta é eliminado | Edital 90/2026; FR-7004 da `164` | heteroidentificação |
-| C-5 | **Os Editais não dizem o número de pareceres da verificação** no trecho lido: dizem "de maneira unânime pela CLVA". Por isso a v2 deixou de sugerir 3 | Editais 90/2026 e 173/2025 | heteroidentificação |
+| C-4 | **Na verificação, quem falta: o padrão do cartão diverge da leitura do 90/2026.** O cartão nasce em "O mesmo efeito", isto é, deixa de concorrer pela reserva. No 90/2026, a falta indefere, e só o indeferido pelo fenótipo segue na ampla (itens 4.10 e 4.11). Uma leitura possível é que quem falta é eliminado. **Na v3, o modelo não usa o padrão**: os dois efeitos vêm sem resposta, para confirmar. A divergência continua valendo para a Etapa criada em branco | Edital 90/2026; FR-7004 da `164` | heteroidentificação |
+| C-5 | **Os Editais não dizem o número de pareceres da verificação** no trecho lido: dizem "de maneira unânime pela CLVA". Por isso o 3 da v3 é sugestão em azul, e não valor fixo | Editais 90/2026 e 173/2025 | heteroidentificação |
 
 ## Lacunas funcionais — o que os Editais fazem e o GPS não oferece
 
@@ -31,7 +31,7 @@ que a construção vai exigir.
 
 | # | Achado | Evidência |
 |---|---|---|
-| C-12 | **"Confirmar" de verdade pede duas coisas que o GPS não tem.** A primeira é um estado de "não respondido" em campos que hoje nascem com valor: o efeito do desfecho (FR-7001 da `164`), o efeito da ausência (FR-7004), o caráter (caixas desmarcadas não distinguem "não elimina" de "não respondi") e as avaliações por inscrição (vazio vale 1). A segunda é uma regra nova de publicação. Só que a revisão contextual dos Modelos de Edital é proibida de acrescentar regra à publicação (FR-9037 da `188`). **A v2 segue a `188`**: lista o que revisar e não bloqueia. Bloquear é decisão do usuário, e reabriria a FR-7001 e a FR-9037 | `_etapa.html`; spec `164`; spec `188` |
+| C-12 | **A confirmação explícita pede ao GPS o que ele não tem.** A decisão de 20/12, depois da v2, foi esta: o modelo sugere o que tem valor inicial razoável, e só exige confirmação explícita das decisões que eliminam o candidato ou o tiram da reserva. Na v3, essas decisões são "Elimina quem ficar abaixo da nota mínima?" e os dois efeitos da Etapa restrita. Para construir, faltam três coisas. **(1) Um estado "não respondido".** A caixa "Eliminatória" não distingue "não elimina" de "não respondi"; o protótipo a troca por uma pergunta Sim/Não, só quando a Etapa vem de um modelo. Os efeitos nascem com o padrão da FR-7001 e da FR-7004 da `164`, que a Etapa vinda de modelo deixaria de usar. **(2) Um lugar onde a falta de resposta impede.** Pode impedir gravar a Etapa ou submeter o Edital, e a spec decide. **(3) Uma exceção à FR-9037 da `188`**, que proíbe a revisão contextual dos Modelos de Edital de acrescentar regra à publicação. Esta é outra funcionalidade, mas o padrão seria o mesmo | `_etapa.html`; spec `164`; spec `188` |
 | C-14 | **O mapa usa a jornada fora do lugar dela.** A `jornada()` da `094` calcula a partir de um marco selecionado, dentro da prévia da classificação. O mapa precisa dela sem seleção, com todos os pontos como contexto, e para todos os Perfis. É requisito de construção, e não regra nova | `classificacao/domain/jornada.py`; `interface/previa_da_classificacao.py` |
 | C-15 | **"Modelo de etapa" e "Modelo de Edital" querem dizer coisas diferentes.** O Modelo de Edital (`188`) é uma versão publicada, curada por alguém, e o Edital derivado guarda de qual partiu. O modelo de etapa é um ponto de partida fixo, sem curador, e não fica gravado. Se a lista "Revise nesta Etapa" precisar sobreviver à gravação, como o banner da `188` sobrevive, a Etapa terá de guardar que partiu de um modelo. Isso não cria tipo de Etapa, mas é registro novo | spec `188`, FR-9033 e FR-9035 |
 | C-16 | **Não existe uma fonte única de "publicações do Edital".** O mapa lê seis atos de cinco lugares: a relação das inscrições (`148`), a agenda (`167`), as publicações próprias da Etapa (`185`), o marco e a declaração de recurso dele, e a publicação das convocações (`149`). Cada um tem fonte própria, e o mapa precisa ler todas | specs `148`, `149`, `167`, `185` |

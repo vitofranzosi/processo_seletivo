@@ -1,6 +1,6 @@
 # Bloco da composição — roteiro de 15 minutos
 
-*18/12/2026, revisto em 20/12/2026 para a v2 dos [protótipos](prototipos-composicao.html) · incremento
+*18/12/2026, revisto em 20/12/2026 para a v3 dos [protótipos](prototipos-composicao.html) · incremento
 COMP-1 do [plano de evolução](plano-de-evolucao.md) · nada implementado, nenhuma spec aberta. Os
 achados da construção estão em [`achados-da-composicao.md`](achados-da-composicao.md).*
 
@@ -12,7 +12,8 @@ mesmas pessoas, depois das tarefas dela. O roteiro principal fica fora do reposi
 Duas perguntas, uma para cada ideia:
 
 1. **Modelos de etapa.** Começar de um modelo leva a um cartão certo mais depressa do que começar em
-   branco? E a pessoa revisa o que o modelo deixa para ela, ou aceita o cartão como veio?
+   branco? A pessoa muda a sugestão que não serve, e responde o que o modelo deixa para ela
+   confirmar?
 2. **Mapa do certame.** Olhando o Edital montado de cima, a pessoa diz o que acontece com um
    candidato, distingue as publicações e vê o que está mal configurado?
 
@@ -73,14 +74,17 @@ títulos.
 **Cartão:**
 
 > Agora o Edital terá uma **prova didática**: cada candidato dá uma aula de 20 minutos diante da
-> banca, **de 8 a 10 de fevereiro**. **Nota de 0 a 100, mínimo de 70, peso 1.** Ela também elimina e
+> banca, **de 8 a 10 de fevereiro**. **Nota de 0 a 100, mínimo de 70, peso 2.** Ela também elimina e
 > classifica. Acrescente essa fase.
 
 **Observe:**
 - Escolhe o modelo ou "Em branco"? Lê o painel, ou clica no primeiro nome que reconhece?
-- Lê o aviso **"Revise nesta Etapa"**? Usa os links "Ir ao campo"?
-- Sai com tudo o que a tarefa pedia: nota mínima 70, máxima 100, peso 1, eliminatória e
-  classificatória, Evento de 8 a 10/02?
+- Responde **"Elimina quem ficar abaixo da nota mínima?"**, que vem sem resposta, e informa o 70?
+- **Troca o peso sugerido (1) pelo da tarefa (2)?** É a prova de que a sugestão em azul é lida, e
+  não aceita como veio.
+- Usa os links "Ir ao campo" do aviso?
+- Sai com tudo o que a tarefa pedia: mínimo 70, máxima 100, peso 2, eliminatória e classificatória,
+  Evento de 8 a 10/02?
 - **Compare com T1:** tempo, hesitações e erros.
 
 ### T3 · Verificação da autodeclaração, com os modelos — 4 min
@@ -100,13 +104,12 @@ O cartão não diz "heteroidentificação", de propósito.
 - Acha o modelo pelo trabalho que ele descreve?
 - **O nome da Etapa.** O modelo se chama "Heteroidentificação", e a Etapa abre como "Verificação da
   autodeclaração". A pessoa aceita, troca, ou pergunta?
-- Faz as cinco revisões que o aviso lista?
-  - marca a Modalidade PP;
-  - põe 3 pareceres;
-  - escolhe a unanimidade para «Deferido», a regra que só aparece depois de pôr 3;
-  - escolhe "É eliminado" para quem não comparece, já que o cartão vem com "O mesmo efeito";
-  - escolhe os Eventos das publicações.
-- Qual das cinco ela pula?
+- O modelo já traz 3 pareceres e a unanimidade, que coincidem com a tarefa. **A pessoa confere, ou
+  passa direto?**
+- Responde as duas perguntas **a confirmar**, que vêm sem resposta: "Deixa de concorrer pela
+  reserva…" para o «Indeferido», e "É eliminado" para quem não comparece?
+- Faz o que o aviso manda completar: marca a Modalidade PP e escolhe os Eventos das publicações?
+- O que ela pula?
 
 ### T4 · O mapa — 4 min
 
@@ -154,8 +157,9 @@ Anote **o nome exato** e **o Edital** em que a fase aparece.
 |---|---|
 | T2 não sai mais rápida nem mais certa do que T1 | O modelo não paga o que custa. Investir no "Como preencher estes campos" e no Guia (achados A1 e A5 da auditoria) |
 | A pessoa escolhe **Em branco** em T2 ou T3, mesmo com o modelo no painel | O modelo não fala a língua dela. Rever os nomes com ela antes de especificar |
-| Ignora **"Revise nesta Etapa"** e sai com campo da tarefa sem preencher | Revisar sem bloquear não basta. Isso pesa a favor de exigir confirmação, o achado C-12, que é decisão do usuário |
-| Pula **"E com quem não comparecer?"** porque o cartão já vem com "O mesmo efeito" | O padrão do cartão induz. Isso pesa na mesma decisão (C-12) e na FR-7004 da `164` |
+| Sai de T2 **com o peso 1 sugerido**, e não com o 2 da tarefa | A sugestão em azul é aceita sem leitura. Sugerir menos números, ou realçá-los mais, antes da spec |
+| Deixa **"Elimina?"** ou os efeitos **sem resposta**, e diz que terminou | O aviso não basta: a confirmação precisa impedir a gravação ou a submissão (C-12) |
+| Responde as perguntas a confirmar **pela primeira opção**, sem ler | A confirmação vira um clique a mais. Rever o texto das perguntas antes da spec |
 | Troca "Verificação da autodeclaração" por **"Heteroidentificação"** | A linguagem de quem elabora conflita com a advertência do GPS (C-3). É decisão do usuário |
 | Em T1, sai do cartão para criar o Evento, mesmo com "Novo Evento" à mão | A criação no contexto não é vista. Rever onde a opção aparece antes da spec |
 | Pergunta se a Etapa **"continua sendo entrevista"** depois | É expectativa de taxonomia. Registrar e não construir, pela decisão 4 |
@@ -184,4 +188,4 @@ Leve ao usuário, para decidir:
 2. A comparação entre T1 e T2: tempo, erros e hesitações.
 3. As fases que a equipe citou no fechamento, com os Editais.
 4. Se a COMP-2 especifica os modelos, o mapa, as duas coisas ou só a ajuda da composição.
-   Junto vão os achados que pedem decisão (C-12, C-15 e C-4).
+   Junto vão os achados que pedem decisão (C-12 e C-15).

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protótipos da composição — modelos de etapa e mapa do certame (COMP-1, v2)</title>
+<title>Protótipos da composição — modelos de etapa e mapa do certame (COMP-1, v3)</title>
 <style>
 :root {
   --tinta: #1c1f1d; --tinta-2: #4a504c; --tinta-3: #747a76;
   --papel: #f6f6f4; --cartao: #ffffff; --linha: #dcdfdb;
   --verde: #2f6f3e; --verde-fundo: #e8f2ea; --ambar: #8a5a00; --ambar-fundo: #fbf1dc;
   --novo: #1f5fa8; --novo-fundo: #e6eff9; --modelo: #eef4fc; --modelo-borda: #8fb3df;
-  --revisar: #b7791f; --revisar-fundo: #fff8ea;
+  --revisar: #b7791f; --revisar-fundo: #fff8ea; --confirmar: #b23b2a; --confirmar-fundo: #fdf0ee;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta); background: var(--papel); }
@@ -54,7 +54,8 @@ table.mudancas td:first-child { white-space: nowrap; font-weight: 600; }
 .legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .legenda .l-novo::before { background: var(--novo-fundo); border: 1.5px dashed var(--novo); }
 .legenda .l-modelo::before { background: var(--modelo); border: 1px solid var(--modelo-borda); }
-.legenda .l-revisar::before { background: var(--revisar-fundo); border: 1.5px dashed var(--revisar); }
+.legenda .l-completar::before { background: var(--revisar-fundo); border: 1.5px dashed var(--revisar); }
+.legenda .l-confirmar::before { background: var(--confirmar-fundo); border: 2px solid var(--confirmar); }
 .legenda .l-alerta::before { background: var(--ambar-fundo); border: 1px solid #e0c48a; }
 
 /* moldura da gestão */
@@ -135,7 +136,16 @@ input[readonly] { background: #f3f4f2; }
 .recursos legend { font-size: 12.5px; color: var(--tinta-3); }
 .orientacao { font-size: 12.5px; color: var(--tinta-2); margin: 4px 0; }
 .do-modelo { background: var(--modelo); outline: 1px solid var(--modelo-borda); border-radius: 6px; padding: 4px 6px; }
-.a-revisar { background: var(--revisar-fundo); outline: 1.5px dashed var(--revisar); border-radius: 6px; padding: 4px 6px; }
+.a-completar { background: var(--revisar-fundo); outline: 1.5px dashed var(--revisar); border-radius: 6px; padding: 4px 6px; }
+.a-confirmar { background: var(--confirmar-fundo); outline: 2px solid var(--confirmar); border-radius: 6px; padding: 4px 6px; }
+.pergunta-elimina { display: block; margin: 2px 0 4px; }
+.pergunta-elimina .pergunta { display: block; font-size: 13px; font-weight: 600; }
+.pergunta-elimina label { display: inline-block; margin-right: 12px; }
+.etapa:has(.elim-sim:checked) .nota-minima { outline: 2px solid var(--confirmar); background: var(--confirmar-fundo); }
+.amostra { display: inline-block; font-size: 12.5px; white-space: nowrap; }
+.marcador { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--confirmar); border-radius: 4px; padding: 0 6px; margin-right: 4px; }
+.marcador-completar { background: var(--revisar); }
+.lista-confirmar li { font-weight: 600; }
 .destacado { box-shadow: 0 0 0 4px rgba(183, 121, 31, .45); transition: box-shadow .3s; }
 .novo-evento { display: none; gap: 10px; margin-top: 6px; padding: 6px 8px; border: 1.5px dashed var(--novo); border-radius: 6px; background: var(--novo-fundo); }
 .novo-evento .campo { flex: 1 1 160px; }
@@ -213,26 +223,26 @@ input[readonly] { background: #f3f4f2; }
 </head>
 <body>
 <header class="topo">
-  <p class="marca">COMP-1 · protótipos da composição <span>v2 · 20/12/2026 · nada implementado</span></p>
+  <p class="marca">COMP-1 · protótipos da composição <span>v3 · 20/12/2026 · nada implementado</span></p>
   <nav class="abas" aria-label="Telas do protótipo"><a href="#inicio">Início</a><span class="grupo-de-abas">Modelos de etapa</span><a href="#modelos">Escolher</a><a href="#r-branco">Em branco</a><a href="#r-entrevista">Entrevista</a><a href="#r-verificacao">Heteroidentificação</a><a href="#r-documental">Análise documental</a><a href="#r-titulos">Análise de títulos</a><a href="#r-objetiva">Prova objetiva</a><a href="#r-didatica">Prova didática</a><span class="grupo-de-abas">Mapa do certame</span><a href="#mapa-c">Heteroidentificação</a><a href="#mapa-a">Corte e entrevista</a><a href="#mapa-b">Sorteio</a></nav>
   <button type="button" id="alternar-notas" aria-pressed="false">Notas para quem conduz</button>
 </header>
 <main>
 
 <section class="tela-prototipo" id="inicio" aria-labelledby="t-inicio">
-  <h2 class="titulo-da-tela" id="t-inicio">COMP-1 · Modelos de etapa e mapa do certame — v2</h2>
+  <h2 class="titulo-da-tela" id="t-inicio">COMP-1 · Modelos de etapa e mapa do certame — v3</h2>
   <p class="sub">Protótipo estático para aprovação e para a validação com a equipe. <b>Nada disto existe no GPS</b>: os campos
     e os textos são os da tela real, mas nada grava, e o que se digita se perde ao recarregar.</p>
   <div class="grade g2">
     <div class="cx">
       <h3>As duas ideias</h3>
       <ol>
-        <li><a href="#modelos"><b>Modelos de etapa.</b></a> Quem elabora escolhe o tipo que conhece. O cartão abre com o que não muda de um
-          Edital para outro, e lista o que precisa revisar. O modelo não fica gravado e não cria tipo de Etapa.</li>
+        <li><a href="#modelos"><b>Modelos de etapa.</b></a> Quem elabora escolhe o tipo que conhece. O cartão abre preenchido com valores comuns
+          para aquele tipo de fase, todos editáveis; só o que elimina ou tira alguém da reserva pede confirmação. O modelo não fica gravado e não cria tipo de Etapa.</li>
         <li><a href="#mapa-c"><b>Mapa do certame.</b></a> Na Revisão, o Edital inteiro numa página: quem participa e quem prossegue em cada
           ponto, o que se publica, onde cabe recurso e o que o candidato vê. Responde <em>«do jeito que montei, o certame anda como imagino?»</em></li>
       </ol>
-      <p class="legenda"><span class="l-modelo">trazido pelo modelo</span><span class="l-revisar">a revisar</span><span class="l-novo">proposto</span><span class="l-alerta">aviso do mapa</span></p>
+      <p class="legenda"><span class="l-modelo">sugerido pelo modelo</span><span class="l-completar">a completar</span><span class="l-confirmar">a confirmar</span><span class="l-novo">proposto</span><span class="l-alerta">aviso do mapa</span></p>
     </div>
     <div class="cx">
       <h3>Como usar na sessão</h3>
@@ -245,20 +255,30 @@ input[readonly] { background: #f3f4f2; }
       </ul>
     </div>
   </div>
-  <h3 class="secao">O que mudou da v1</h3>
+  <h3 class="secao">O que mudou</h3>
+  <p class="mini"><b>v3, 20/12.</b> A v2 separou demais sugestão de decisão e esvaziou os modelos. A v3 volta ao preenchimento da v1, com três estados em vez de dois:</p>
   <table class="mudancas">
-    <thead><tr><th>Direcionamento</th><th>Na v2</th></tr></thead>
+    <thead><tr><th>Estado no cartão</th><th>O que é</th><th>Exemplos</th></tr></thead>
     <tbody>
-      <tr><td>1 · «Modelos de etapa»</td><td>O nome em toda a tela. Nenhum tipo de Etapa no domínio: aberta, a Etapa é igual a qualquer outra.</td></tr>
-      <tr><td>2 · Sugerir × confirmar</td><td>O modelo traz <b>nome, forma de concluir, rótulos, alcance e estrutura</b> (publicações próprias, critérios do barema). <b>Notas, peso, caráter, pareceres, regra e efeitos</b> ficam no padrão do cartão em branco, marcados «a revisar» e listados em «Revise nesta Etapa», no padrão dos itens a revisar dos Modelos de Edital (<code>188</code>). Como lá, a revisão não acrescenta regra à publicação (FR-9037 da <code>188</code>); exigir resposta explícita é decisão sua (C-12).</td></tr>
-      <tr><td>3 · Painel enxuto</td><td>Uma linha por modelo, sem etiquetas; depois da escolha, um aviso só, com a lista do que revisar e o caminho até cada campo. Saiu o quadro «preencheu / fica com você», que repetia o cartão.</td></tr>
-      <tr><td>4 · Prova objetiva; didática fica</td><td>Modelo novo «Prova objetiva ou escrita» (Editais 46/2026 e 33/2026). A prova didática fica, sem os números de exemplo.</td></tr>
-      <tr><td>5 · Cronograma no contexto</td><td>O Evento da Etapa ganha «Novo Evento neste Cronograma», com início e término, o mecanismo que as publicações próprias já usam (<code>185</code>). A entrevista e a prova didática dizem, no rótulo do término, que a agenda precisa dele.</td></tr>
-      <tr><td>6 · Mapa sobre a jornada</td><td>Cada coluna do mapa vem de uma fonte que já existe; quem prossegue vem só da <code>jornada()</code> da <code>094</code> (notas de cada mapa).</td></tr>
-      <tr><td>7 · Participa, prossegue, publica</td><td>Três colunas — o que acontece, quem participa e prossegue, o que o candidato vê — e seis tipos de publicação com cor própria. Os avisos ficam no ponto em que pesam, com o caminho para corrigir.</td></tr>
-      <tr><td>8 · Cenário de heteroidentificação</td><td>Mapa novo, o primeiro da lista: três listas, verificação só para PP, publicações e recurso próprios, efeitos distintos.</td></tr>
-      <tr><td>9 · Ajuda contextual</td><td>Nenhum texto de ajuda dentro do cartão (FR-428 da <code>030</code>). O modelo ganha uma entrada no «Como preencher estes campos», recolhido. Os tutoriais ficam para o Guia do GPS.</td></tr>
-      <tr><td>«Em branco» sem interação</td><td>Abre o cartão de hoje, editável, e é a base de comparação da T1.</td></tr>
+      <tr><td><span class="amostra do-modelo">sugerido</span></td><td>Valor comum para aquele tipo de fase. Já vem preenchido, em azul, e se muda como qualquer campo.</td><td>nome, forma de concluir, rótulos, máxima 100, peso 1, classificatória, 3 pareceres com unanimidade, publicações próprias, os critérios e os pontos do barema</td></tr>
+      <tr><td><span class="amostra a-completar">a completar</span></td><td>O que o modelo não tem como saber.</td><td>o Evento do Cronograma, as Modalidades da verificação, os Eventos das publicações</td></tr>
+      <tr><td><span class="amostra a-confirmar">a confirmar</span></td><td>Decisão que elimina alguém ou o tira da reserva. Vem <b>sem resposta</b>, e o aviso a cobra.</td><td>«Elimina quem ficar abaixo da nota mínima?»; o que acontece com quem tem «Indeferido» e com quem não comparece</td></tr>
+    </tbody>
+  </table>
+  <p class="mini"><b>v2, 20/12</b>, sobre os nove direcionamentos — mantido na v3, exceto o item 2:</p>
+  <table class="mudancas">
+    <thead><tr><th>Direcionamento</th><th>No protótipo</th></tr></thead>
+    <tbody>
+      <tr><td>1 · «Modelos de etapa»</td><td>O nome em toda a tela. Nenhum tipo de Etapa no domínio: gravada, a Etapa é igual a qualquer outra.</td></tr>
+      <tr><td>2 · Sugerir × confirmar</td><td><b>Revisto na v3</b>, acima. A confirmação explícita fica só para eliminação e reserva; o que ela pede ao GPS está no achado C-12.</td></tr>
+      <tr><td>3 · Painel enxuto</td><td>Uma linha por modelo. Depois da escolha, um aviso só: o que confirmar, o que completar, e o caminho até cada campo.</td></tr>
+      <tr><td>4 · Prova objetiva; didática fica</td><td>Modelo novo «Prova objetiva ou escrita» (Editais 46/2026 e 33/2026). A prova didática fica.</td></tr>
+      <tr><td>5 · Cronograma no contexto</td><td>O Evento da Etapa ganha «Novo Evento neste Cronograma», com início e término, o mecanismo das publicações próprias (<code>185</code>).</td></tr>
+      <tr><td>6 · Mapa sobre a jornada</td><td>Quem prossegue vem só da <code>jornada()</code> da <code>094</code>; as notas de cada mapa dizem a fonte de cada coluna.</td></tr>
+      <tr><td>7 · Participa, prossegue, publica</td><td>Três colunas e seis tipos de publicação com cor própria; avisos no ponto em que pesam, com o caminho para corrigir.</td></tr>
+      <tr><td>8 · Cenário de heteroidentificação</td><td>O primeiro mapa: três listas, verificação só para PP, publicações e recurso próprios, efeitos distintos.</td></tr>
+      <tr><td>9 · Ajuda contextual</td><td>Nenhum texto de ajuda dentro do cartão (FR-428 da <code>030</code>); uma entrada no «Como preencher», recolhido.</td></tr>
+      <tr><td>«Em branco»</td><td>Abre o cartão de hoje, editável: é a base de comparação da T1.</td></tr>
     </tbody>
   </table>
 </section>
@@ -284,7 +304,7 @@ input[readonly] { background: #f3f4f2; }
     <span class="botao secundario pressionado">Acrescentar Etapa</span>
     <div class="painel-de-modelos proposto" role="group" aria-labelledby="pergunta-modelo">
       <h3 id="pergunta-modelo">Começar de um modelo?</h3>
-      <p class="mini">O modelo preenche o nome, a forma de concluir e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam para você.</p>
+      <p class="mini">O modelo preenche o cartão com um ponto de partida, e tudo continua editável. Só o que elimina alguém ou o tira da reserva fica para você confirmar.</p>
       <div class="modelos">
         <a class="modelo" href="#r-entrevista"><b>Entrevista</b><span>com nota; a banca atende cada pessoa num horário</span></a>
         <a class="modelo" href="#r-verificacao"><b>Heteroidentificação</b><span>verificação da autodeclaração, só nas Modalidades escolhidas</span></a>
@@ -300,7 +320,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <ul><li>Uma linha por modelo, sem as etiquetas da v1: elas repetiam o cartão que se abre em seguida (direcionamento 3).</li><li>«Em branco» agora abre o cartão de hoje, para a comparação da T1.</li><li>O nome é «modelo», como os Modelos de Edital da <code>188</code>; a diferença está no achado C-15.</li></ul>
+  <ul><li>Uma linha por modelo, sem as etiquetas da v1: elas repetiam o cartão que se abre em seguida (direcionamento 3).</li><li>«Em branco» abre o cartão de hoje, para a comparação da T1.</li><li>O nome é «modelo», como os Modelos de Edital da <code>188</code>; a diferença está no achado C-15.</li></ul>
 </aside>
 </section>
 
@@ -320,10 +340,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -354,9 +374,9 @@ input[readonly] { background: #f3f4f2; }
         <p class="opcao"><label><input type="radio" name="branco-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
           <p class="campo curto" id="branco-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
           <p class="campo curto" id="branco-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem limite"></p>
+            <input type="number" value="" placeholder="Sem limite"></p>
         </div>
         <p class="opcao"><label><input type="radio" name="branco-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -367,14 +387,14 @@ input[readonly] { background: #f3f4f2; }
         </div>
       </fieldset>
       <p class="campo curto" id="branco-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
+        <input type="number" value="" placeholder="Sem ponderação"></p>
       <p class="campo curto" id="branco-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
       <fieldset class="campo caracter" id="branco-carater">
         <legend>Caráter</legend>
         <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class=""><input type="checkbox"> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
@@ -463,7 +483,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <p class='mini'>Padrões do cartão real: «Com pontuação» marcada; na decisória, «Eliminatória» já marcada; «Todas as inscrições»; e, na restrita, «Deixa de concorrer pela reserva» (FR-7001 da <code>164</code>) e «O mesmo efeito» (FR-7004). A única diferença deste cartão para o de hoje é a opção «Novo Evento neste Cronograma» no Evento da Etapa, que está em todos os cartões da v2.</p>
+  <p class='mini'>Padrões do cartão real: «Com pontuação» marcada; na decisória, «Eliminatória» já marcada; «Todas as inscrições»; e, na restrita, «Deixa de concorrer pela reserva» (FR-7001 da <code>164</code>) e «O mesmo efeito» (FR-7004). A única diferença para o cartão de hoje é a opção «Novo Evento neste Cronograma» no Evento da Etapa, que está em todos os cartões do protótipo.</p>
 </aside>
 </section>
 <section class="tela-prototipo" id="r-entrevista" aria-labelledby="t-entrevista">
@@ -481,10 +501,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -492,10 +512,9 @@ input[readonly] { background: #f3f4f2; }
       <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
     </ol>
     
-    <p class="sucesso" role="status">Configuração do modelo «Entrevista» aplicada. Nada foi gravado.</p>
+    <p class="sucesso" role="status">Configuração do modelo «Entrevista» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
     <div class="aviso itens-do-modelo" role="status">
-      <p><strong>Revise nesta Etapa</strong> — o modelo não decide o que muda de um Edital para outro:</p>
-      <ul><li>O Evento do Cronograma, com início e término — escolha um ou crie aqui <a href="#entrevista-evento" class="acao-texto">Ir ao campo</a></li><li>Se a entrevista elimina, classifica, ou as duas coisas <a href="#entrevista-carater" class="acao-texto">Ir ao campo</a></li><li>A nota mínima e a pontuação máxima <a href="#entrevista-minima" class="acao-texto">Ir ao campo</a></li><li>O peso <a href="#entrevista-peso" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a entrevista elimina — e, se elimina, a nota mínima <a href="#entrevista-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma — escolha um ou crie aqui <a href="#entrevista-evento" class="acao-texto">Ir ao campo</a></li></ul>
       <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
     </div>
     
@@ -506,7 +525,7 @@ input[readonly] { background: #f3f4f2; }
       <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
         <input type="text" value="Entrevista" placeholder="ex.: Prova didática"></p>
       
-      <div class="campo largo evento a-revisar" id="entrevista-evento">
+      <div class="campo largo evento a-completar" id="entrevista-evento">
         <label>Evento do Cronograma</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -520,10 +539,10 @@ input[readonly] { background: #f3f4f2; }
         <legend>Como esta Etapa é concluída</legend>
         <p class="opcao"><label><input type="radio" name="entrevista-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
-          <p class="campo curto a-revisar" id="entrevista-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
-          <p class="campo curto a-revisar" id="entrevista-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem limite"></p>
+          <p class="campo curto" id="entrevista-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="entrevista-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="100" placeholder="Sem limite"></p>
         </div>
         <p class="opcao"><label><input type="radio" name="entrevista-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -533,15 +552,18 @@ input[readonly] { background: #f3f4f2; }
             <input type="text" value="" placeholder="ex.: Indeferido"></p>
         </div>
       </fieldset>
-      <p class="campo curto a-revisar" id="entrevista-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
+      <p class="campo curto do-modelo" id="entrevista-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
       <p class="campo curto" id="entrevista-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
-      <fieldset class="campo caracter a-revisar" id="entrevista-carater">
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="entrevista-carater">
         <legend>Caráter</legend>
-        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="entrevista-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="entrevista-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="entrevista-elimina"> Não</label></span>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
@@ -630,7 +652,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>«Entrevista» · Com pontuação</td><td>do modelo: nome dos Editais 14/2026 e 146/2025</td></tr><tr><th scope='row'>Evento</th><td>a revisar; pode criar aqui</td><td>a agenda da <code>167</code> pede Evento com início e término. A opção «Novo Evento» é a mesma das publicações próprias (<code>185</code>), trazida para o Evento da Etapa</td></tr><tr><th scope='row'>Caráter · notas · peso</th><td>a revisar, como no cartão em branco</td><td>decidem quem passa; o modelo não os preenche</td></tr><tr><th scope='row'>Avaliações por inscrição</th><td>padrão (1), sem marca</td><td>com pontuação, mais de uma avaliação não tem Resultado (achado C-1): não há o que revisar</td></tr><tr><th scope='row'>Barema</th><td>vazio</td><td>a ficha da entrevista muda de Edital para Edital</td></tr></tbody></table>
+  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>«Entrevista» · Com pontuação</td><td>nome dos Editais 14/2026 e 146/2025</td></tr><tr><th scope='row'>Máxima · peso · caráter</th><td>100 · 1 · Classificatória — sugeridos</td><td>146/2025, Anexo IV: «Total de pontos — 100 pontos»; «eliminatórias e/ou classificatórias»</td></tr><tr><th scope='row'>Elimina?</th><td>pergunta sem resposta, a confirmar</td><td>eliminar é decisão crítica; marcar «Sim» sem nota mínima deixa a Etapa sem Resultado (<code>regra.py</code>)</td></tr><tr><th scope='row'>Evento</th><td>a completar; pode criar aqui</td><td>a agenda da <code>167</code> pede início e término</td></tr><tr><th scope='row'>Avaliações por inscrição</th><td>padrão (1)</td><td>com pontuação, mais de uma avaliação não tem Resultado (C-1)</td></tr></tbody></table>
 </aside>
 </section>
 <section class="tela-prototipo" id="r-verificacao" aria-labelledby="t-verificacao">
@@ -648,10 +670,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -659,10 +681,9 @@ input[readonly] { background: #f3f4f2; }
       <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
     </ol>
     
-    <p class="sucesso" role="status">Configuração do modelo «Heteroidentificação» aplicada. Nada foi gravado.</p>
+    <p class="sucesso" role="status">Configuração do modelo «Heteroidentificação» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
     <div class="aviso itens-do-modelo" role="status">
-      <p><strong>Revise nesta Etapa</strong> — o modelo não decide o que muda de um Edital para outro:</p>
-      <ul><li>Quais Modalidades a verificação alcança <a href="#verificacao-mods" class="acao-texto">Ir ao campo</a></li><li>Quantos pareceres por inscrição; com mais de um, como a comissão chega ao resultado <a href="#verificacao-avaliacoes" class="acao-texto">Ir ao campo</a></li><li>O que acontece com quem tem «Indeferido» e com quem não comparece <a href="#verificacao-efeitos" class="acao-texto">Ir ao campo</a></li><li>O Evento de cada publicação própria <a href="#verificacao-publicacoes" class="acao-texto">Ir ao campo</a></li><li>O Evento da Etapa, se houver entrevista com dia e horário <a href="#verificacao-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>O que acontece com quem tem «Indeferido» e com quem não comparece <a href="#verificacao-efeitos" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>Quais Modalidades a verificação alcança <a href="#verificacao-mods" class="acao-texto">Ir ao campo</a></li><li>O Evento de cada publicação própria <a href="#verificacao-publicacoes" class="acao-texto">Ir ao campo</a></li><li>O Evento da Etapa, se houver entrevista com dia e horário <a href="#verificacao-evento" class="acao-texto">Ir ao campo</a></li></ul>
       <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
     </div>
     
@@ -673,7 +694,7 @@ input[readonly] { background: #f3f4f2; }
       <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
         <input type="text" value="Verificação da autodeclaração" placeholder="ex.: Prova didática"></p>
       
-      <div class="campo largo evento a-revisar" id="verificacao-evento">
+      <div class="campo largo evento a-completar" id="verificacao-evento">
         <label>Evento do Cronograma</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -688,9 +709,9 @@ input[readonly] { background: #f3f4f2; }
         <p class="opcao"><label><input type="radio" name="verificacao-forma" value="P" class="forma-p"> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
           <p class="campo curto" id="verificacao-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
           <p class="campo curto" id="verificacao-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem limite"></p>
+            <input type="number" value="" placeholder="Sem limite"></p>
         </div>
         <p class="opcao"><label><input type="radio" name="verificacao-forma" value="D" class="forma-d" checked> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -701,14 +722,14 @@ input[readonly] { background: #f3f4f2; }
         </div>
       </fieldset>
       <p class="campo curto" id="verificacao-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
-      <p class="campo curto a-revisar" id="verificacao-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
+        <input type="number" value="" placeholder="Sem ponderação"></p>
+      <p class="campo curto do-modelo" id="verificacao-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="3" placeholder="Padrão: 1"></p>
       <fieldset class="campo caracter" id="verificacao-carater">
         <legend>Caráter</legend>
         <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class=""><input type="checkbox"> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
@@ -716,27 +737,27 @@ input[readonly] { background: #f3f4f2; }
         <legend>A quem a Etapa se aplica</legend>
         <p class="opcao"><label><input type="radio" name="verificacao-alcance" value="T" class="alc-t"> Todas as inscrições</label></p>
         <p class="opcao"><label><input type="radio" name="verificacao-alcance" value="R" class="alc-r" checked> Só as inscrições destas Modalidades</label></p>
-        <div class="campos dependentes so-restrita marcas a-revisar" id="verificacao-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+        <div class="campos dependentes so-restrita marcas a-completar" id="verificacao-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
       </fieldset>
     </div>
     <div class="campos dependentes so-restrita so-elim" id="verificacao-efeitos">
-      <fieldset class="opcoes a-revisar">
+      <fieldset class="opcoes a-confirmar">
         <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
-        <p class="opcao"><label><input type="radio" name="verificacao-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-efeito" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
         <p class="opcao"><label><input type="radio" name="verificacao-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
       </fieldset>
-      <fieldset class="opcoes a-revisar">
+      <fieldset class="opcoes a-confirmar">
         <legend>E com quem não comparecer?</legend>
-        <p class="opcao"><label><input type="radio" name="verificacao-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-aus" value="" class=""> O mesmo efeito</label></p>
         <p class="opcao"><label><input type="radio" name="verificacao-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
         <p class="opcao"><label><input type="radio" name="verificacao-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
       </fieldset>
     </div>
     <div class="campos dependentes so-decisoria so-colegiada">
-      <fieldset class="opcoes a-revisar">
+      <fieldset class="opcoes do-modelo">
         <legend>Como a comissão chega ao resultado?</legend>
         <p class="opcao"><label><input type="radio" name="verificacao-regra" value="MAJ" class=""> Resultado «Deferido» quando a maioria dos pareceres for «Deferido»</label></p>
-        <p class="opcao"><label><input type="radio" name="verificacao-regra" value="UNF" class=""> Resultado «Deferido» só quando todos os pareceres forem «Deferido»</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-regra" value="UNF" class="" checked> Resultado «Deferido» só quando todos os pareceres forem «Deferido»</label></p>
         <p class="opcao"><label><input type="radio" name="verificacao-regra" value="UND" class=""> Resultado «Indeferido» só quando todos os pareceres forem «Indeferido»</label></p>
       </fieldset>
     </div>
@@ -745,7 +766,7 @@ input[readonly] { background: #f3f4f2; }
         <select class="pub"><option value="0">Não</option><option value="1" selected>Sim</option></select></p>
       <fieldset class="opcoes papeis so-resultado-proprio" id="verificacao-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
         
-      <div class="campo largo evento a-revisar" id="verificacao-pub-0">
+      <div class="campo largo evento a-completar" id="verificacao-pub-0">
         <label>Convocação</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -753,7 +774,7 @@ input[readonly] { background: #f3f4f2; }
           <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
         </span>
       </div>
-      <div class="campo largo evento a-revisar" id="verificacao-pub-1">
+      <div class="campo largo evento a-completar" id="verificacao-pub-1">
         <label>Resultado preliminar</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -761,7 +782,7 @@ input[readonly] { background: #f3f4f2; }
           <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
         </span>
       </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
-      <div class="campo largo evento a-revisar" id="verificacao-pub-r">
+      <div class="campo largo evento a-completar" id="verificacao-pub-r">
         <label>Prazo de recurso</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -769,7 +790,7 @@ input[readonly] { background: #f3f4f2; }
           <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
         </span>
       </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
-      <div class="campo largo evento a-revisar" id="verificacao-pub-d">
+      <div class="campo largo evento a-completar" id="verificacao-pub-d">
         <label>Resultado definitivo</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -797,7 +818,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <p class='mini'><b>O nome da Etapa não é o do modelo, de propósito.</b> O GPS adverte, na publicação, a Etapa restrita cujo nome usa «heteroidentificação» (FR-7336 da <code>171</code>). O modelo leva a palavra de quem elabora; a Etapa leva a dos Editais 90/2026 e 173/2025.</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma · rótulos</th><td>do modelo</td><td>90/2026: «autodeclaração INDEFERIDA»</td></tr><tr><th scope='row'>Alcance</th><td>«Só as inscrições destas Modalidades», nenhuma marcada</td><td>estrutura do modelo; os códigos são do Edital (<code>163</code>)</td></tr><tr><th scope='row'>Publicações próprias</th><td>Sim (do modelo)</td><td>90/2026 publica convocação e resultado da verificação à parte; o Sim não decide quem passa</td></tr><tr><th scope='row'>Pareceres e regra</th><td>a revisar: padrão 1, regra escondida</td><td>na v1 o modelo trazia 3 e unanimidade; nenhum dos dois está fundamentado na amostra (C-5)</td></tr><tr><th scope='row'>Efeitos</th><td>a revisar: padrão do cartão (FR-7001, FR-7004)</td><td>na v1 eram «sugestão»; o padrão é do cartão, e o modelo não o confirma. Exigir resposta explícita é decisão (C-12)</td></tr></tbody></table>
+  <p class='mini'><b>O nome da Etapa não é o do modelo, de propósito.</b> O GPS adverte, na publicação, a Etapa restrita cujo nome usa «heteroidentificação» (FR-7336 da <code>171</code>). O modelo leva a palavra de quem elabora; a Etapa leva a dos Editais 90/2026 e 173/2025.</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma · rótulos</th><td>sugeridos</td><td>90/2026: «autodeclaração INDEFERIDA»</td></tr><tr><th scope='row'>Pareceres · regra</th><td>3 · «Deferido» só com todos — sugeridos</td><td>90/2026, 4.10 d: «de maneira unânime pela CLVA». O número 3 não está no trecho lido (C-5): por isso é sugestão em azul, e não valor fixo</td></tr><tr><th scope='row'>Efeitos</th><td>sem resposta, a confirmar</td><td>perda da reserva e eliminação. Os Editais divergem do padrão do cartão (C-4); com o modelo, o padrão não vale</td></tr><tr><th scope='row'>Modalidades</th><td>a completar</td><td>os códigos são do Edital (<code>163</code>)</td></tr><tr><th scope='row'>Publicações próprias</th><td>Sim — sugerido</td><td>90/2026 publica convocação e resultado da verificação à parte</td></tr></tbody></table>
 </aside>
 </section>
 <section class="tela-prototipo" id="r-documental" aria-labelledby="t-documental">
@@ -815,10 +836,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -826,10 +847,9 @@ input[readonly] { background: #f3f4f2; }
       <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
     </ol>
     
-    <p class="sucesso" role="status">Configuração do modelo «Análise documental» aplicada. Nada foi gravado.</p>
+    <p class="sucesso" role="status">Configuração do modelo «Análise documental» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
     <div class="aviso itens-do-modelo" role="status">
-      <p><strong>Revise nesta Etapa</strong> — o modelo não decide o que muda de um Edital para outro:</p>
-      <ul><li>O Evento do Cronograma do período de análise <a href="#documental-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma do período de análise <a href="#documental-evento" class="acao-texto">Ir ao campo</a></li></ul>
       <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
     </div>
     
@@ -840,7 +860,7 @@ input[readonly] { background: #f3f4f2; }
       <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
         <input type="text" value="Análise documental" placeholder="ex.: Prova didática"></p>
       
-      <div class="campo largo evento a-revisar" id="documental-evento">
+      <div class="campo largo evento a-completar" id="documental-evento">
         <label>Evento do Cronograma</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -855,9 +875,9 @@ input[readonly] { background: #f3f4f2; }
         <p class="opcao"><label><input type="radio" name="documental-forma" value="P" class="forma-p"> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
           <p class="campo curto" id="documental-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
           <p class="campo curto" id="documental-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem limite"></p>
+            <input type="number" value="" placeholder="Sem limite"></p>
         </div>
         <p class="opcao"><label><input type="radio" name="documental-forma" value="D" class="forma-d" checked> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -868,18 +888,18 @@ input[readonly] { background: #f3f4f2; }
         </div>
       </fieldset>
       <p class="campo curto" id="documental-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
+        <input type="number" value="" placeholder="Sem ponderação"></p>
       <p class="campo curto" id="documental-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
       <fieldset class="campo caracter" id="documental-carater">
         <legend>Caráter</legend>
         <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class=""><input type="checkbox"> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
-      <fieldset class="opcoes" id="documental-alcance">
+      <fieldset class="opcoes do-modelo" id="documental-alcance">
         <legend>A quem a Etapa se aplica</legend>
         <p class="opcao"><label><input type="radio" name="documental-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
         <p class="opcao"><label><input type="radio" name="documental-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
@@ -964,7 +984,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma · rótulos</th><td>do modelo</td><td>90/2026, 6.1: «a) Análise documental (Eliminatória)»</td></tr><tr><th scope='row'>Caráter</th><td>Eliminatória, como nasce toda decisória</td><td>decisória que não elimina não tem Resultado (<code>regra.py</code>)</td></tr><tr><th scope='row'>Documentos</th><td>—</td><td>o que se analisa são os Documentos Exigidos, no passo Inscrição</td></tr></tbody></table>
+  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma · rótulos</th><td>sugeridos</td><td>90/2026, 6.1: «a) Análise documental (Eliminatória)»</td></tr><tr><th scope='row'>Caráter</th><td>Eliminatória, como nasce toda decisória — <b>sem confirmação</b></td><td>na decisória que alcança todas as inscrições, eliminar é condição de ter Resultado (<code>regra.py</code>): não há alternativa a confirmar</td></tr><tr><th scope='row'>Documentos</th><td>—</td><td>o que se analisa são os Documentos Exigidos, no passo Inscrição</td></tr></tbody></table>
 </aside>
 </section>
 <section class="tela-prototipo" id="r-titulos" aria-labelledby="t-titulos">
@@ -982,10 +1002,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -993,10 +1013,9 @@ input[readonly] { background: #f3f4f2; }
       <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
     </ol>
     
-    <p class="sucesso" role="status">Configuração do modelo «Análise de títulos» aplicada. Nada foi gravado.</p>
+    <p class="sucesso" role="status">Configuração do modelo «Análise de títulos» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
     <div class="aviso itens-do-modelo" role="status">
-      <p><strong>Revise nesta Etapa</strong> — o modelo não decide o que muda de um Edital para outro:</p>
-      <ul><li>Os pontos e a máxima de cada critério do barema <a href="#titulos-barema" class="acao-texto">Ir ao campo</a></li><li>Se a prova elimina, classifica, ou as duas coisas <a href="#titulos-carater" class="acao-texto">Ir ao campo</a></li><li>O peso <a href="#titulos-peso" class="acao-texto">Ir ao campo</a></li><li>O Evento do Cronograma do período de análise <a href="#titulos-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a prova de títulos elimina — e, se elimina, a nota mínima <a href="#titulos-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma do período de análise <a href="#titulos-evento" class="acao-texto">Ir ao campo</a></li></ul>
       <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
     </div>
     
@@ -1007,7 +1026,7 @@ input[readonly] { background: #f3f4f2; }
       <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
         <input type="text" value="Prova de Títulos" placeholder="ex.: Prova didática"></p>
       
-      <div class="campo largo evento a-revisar" id="titulos-evento">
+      <div class="campo largo evento a-completar" id="titulos-evento">
         <label>Evento do Cronograma</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -1022,9 +1041,9 @@ input[readonly] { background: #f3f4f2; }
         <p class="opcao"><label><input type="radio" name="titulos-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
           <p class="campo curto" id="titulos-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
-          <p class="campo curto" id="titulos-maxima"><label>Pontuação máxima <span class="soma">soma dos critérios</span></label>
-            <input type="number" placeholder="Sem limite" readonly></p>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="titulos-maxima"><label>Pontuação máxima <span class="soma">soma dos critérios</span></label>
+            <input type="number" value="58" placeholder="Sem limite" readonly></p>
         </div>
         <p class="opcao"><label><input type="radio" name="titulos-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -1034,15 +1053,18 @@ input[readonly] { background: #f3f4f2; }
             <input type="text" value="" placeholder="ex.: Indeferido"></p>
         </div>
       </fieldset>
-      <p class="campo curto a-revisar" id="titulos-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
+      <p class="campo curto do-modelo" id="titulos-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
       <p class="campo curto" id="titulos-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
-      <fieldset class="campo caracter a-revisar" id="titulos-carater">
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="titulos-carater">
         <legend>Caráter</legend>
-        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="titulos-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="titulos-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="titulos-elimina"> Não</label></span>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
@@ -1127,15 +1149,15 @@ input[readonly] { background: #f3f4f2; }
         <div class="campos">
           <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
             <input type="text" value="Especialização" placeholder="ex.: Diploma de Doutorado"></p>
-          <p class="campo curto a-revisar"><label>Pontuação máxima <span class="obrig">*</span></label>
-            <input type="number" value=""></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="4"></p>
         </div>
         <fieldset class="opcoes do-modelo">
           <legend>Como a comissão pontua</legend>
           <p class="opcao"><label><input type="radio" name="titulos-c0-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
           <div class="campos dependentes so-unidade">
-            <p class="campo curto a-revisar"><label>Pontos por unidade <span class="obrig">*</span></label>
-              <input type="number" value=""></p>
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="4"></p>
             <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
               <input type="text" value="diploma" placeholder="ex.: certificado, mês"></p>
           </div>
@@ -1145,7 +1167,7 @@ input[readonly] { background: #f3f4f2; }
           <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
             <select><option>Nenhum documento</option></select></p>
           <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
-            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos"></textarea></p>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">na área da Educação</textarea></p>
         </div>
       </fieldset>
       <fieldset class="linha criterio">
@@ -1153,15 +1175,15 @@ input[readonly] { background: #f3f4f2; }
         <div class="campos">
           <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
             <input type="text" value="Mestrado" placeholder="ex.: Diploma de Doutorado"></p>
-          <p class="campo curto a-revisar"><label>Pontuação máxima <span class="obrig">*</span></label>
-            <input type="number" value=""></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="6"></p>
         </div>
         <fieldset class="opcoes do-modelo">
           <legend>Como a comissão pontua</legend>
           <p class="opcao"><label><input type="radio" name="titulos-c1-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
           <div class="campos dependentes so-unidade">
-            <p class="campo curto a-revisar"><label>Pontos por unidade <span class="obrig">*</span></label>
-              <input type="number" value=""></p>
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="6"></p>
             <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
               <input type="text" value="diploma" placeholder="ex.: certificado, mês"></p>
           </div>
@@ -1171,7 +1193,7 @@ input[readonly] { background: #f3f4f2; }
           <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
             <select><option>Nenhum documento</option></select></p>
           <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
-            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos"></textarea></p>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">na área da Educação</textarea></p>
         </div>
       </fieldset>
       <fieldset class="linha criterio">
@@ -1179,15 +1201,15 @@ input[readonly] { background: #f3f4f2; }
         <div class="campos">
           <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
             <input type="text" value="Doutorado" placeholder="ex.: Diploma de Doutorado"></p>
-          <p class="campo curto a-revisar"><label>Pontuação máxima <span class="obrig">*</span></label>
-            <input type="number" value=""></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="8"></p>
         </div>
         <fieldset class="opcoes do-modelo">
           <legend>Como a comissão pontua</legend>
           <p class="opcao"><label><input type="radio" name="titulos-c2-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
           <div class="campos dependentes so-unidade">
-            <p class="campo curto a-revisar"><label>Pontos por unidade <span class="obrig">*</span></label>
-              <input type="number" value=""></p>
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="8"></p>
             <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
               <input type="text" value="diploma" placeholder="ex.: certificado, mês"></p>
           </div>
@@ -1197,7 +1219,7 @@ input[readonly] { background: #f3f4f2; }
           <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
             <select><option>Nenhum documento</option></select></p>
           <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
-            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos"></textarea></p>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">na área da Educação</textarea></p>
         </div>
       </fieldset>
       <fieldset class="linha criterio">
@@ -1205,15 +1227,15 @@ input[readonly] { background: #f3f4f2; }
         <div class="campos">
           <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
             <input type="text" value="Experiência na função" placeholder="ex.: Diploma de Doutorado"></p>
-          <p class="campo curto a-revisar"><label>Pontuação máxima <span class="obrig">*</span></label>
-            <input type="number" value=""></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="40"></p>
         </div>
         <fieldset class="opcoes do-modelo">
           <legend>Como a comissão pontua</legend>
           <p class="opcao"><label><input type="radio" name="titulos-c3-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
           <div class="campos dependentes so-unidade">
-            <p class="campo curto a-revisar"><label>Pontos por unidade <span class="obrig">*</span></label>
-              <input type="number" value=""></p>
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="2"></p>
             <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
               <input type="text" value="mês" placeholder="ex.: certificado, mês"></p>
           </div>
@@ -1223,7 +1245,7 @@ input[readonly] { background: #f3f4f2; }
           <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
             <select><option>Nenhum documento</option></select></p>
           <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
-            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos"></textarea></p>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">em cursos a distância</textarea></p>
         </div>
       </fieldset>
       <button type="button" class="botao secundario">Acrescentar critério</button>
@@ -1235,7 +1257,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome</th><td>«Prova de Títulos»</td><td>o nome dos Editais 14/2026, 90/2026, 146/2025 e 173/2025</td></tr><tr><th scope='row'>Barema</th><td>4 critérios: nome, «por unidade» e unidade do modelo; pontos a revisar</td><td>estrutura do 146/2025, Anexo II; na v1 os pontos vinham preenchidos</td></tr><tr><th scope='row'>Documento que comprova</th><td>vazio</td><td>os documentos se cadastram no passo Inscrição, depois deste (C-6)</td></tr></tbody></table>
+  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome</th><td>«Prova de Títulos»</td><td>o nome dos Editais 14/2026, 90/2026, 146/2025 e 173/2025</td></tr><tr><th scope='row'>Barema</th><td>4 critérios com pontos, sugeridos</td><td>146/2025, Anexo II, resumido. Volta da v1: a estrutura sem os pontos obrigava a pessoa a montar a ficha do zero</td></tr><tr><th scope='row'>Elimina?</th><td>a confirmar</td><td>o 90/2026 a faz só classificatória; o 14/2026, também eliminatória</td></tr><tr><th scope='row'>Documento que comprova</th><td>vazio</td><td>os documentos se cadastram no passo Inscrição, depois deste (C-6)</td></tr></tbody></table>
 </aside>
 </section>
 <section class="tela-prototipo" id="r-objetiva" aria-labelledby="t-objetiva">
@@ -1253,10 +1275,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -1264,10 +1286,9 @@ input[readonly] { background: #f3f4f2; }
       <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
     </ol>
     
-    <p class="sucesso" role="status">Configuração do modelo «Prova objetiva ou escrita» aplicada. Nada foi gravado.</p>
+    <p class="sucesso" role="status">Configuração do modelo «Prova objetiva ou escrita» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
     <div class="aviso itens-do-modelo" role="status">
-      <p><strong>Revise nesta Etapa</strong> — o modelo não decide o que muda de um Edital para outro:</p>
-      <ul><li>O Evento do Cronograma, com a data da prova <a href="#objetiva-evento" class="acao-texto">Ir ao campo</a></li><li>Se a prova elimina, classifica, ou as duas coisas <a href="#objetiva-carater" class="acao-texto">Ir ao campo</a></li><li>A nota mínima e a pontuação máxima <a href="#objetiva-minima" class="acao-texto">Ir ao campo</a></li><li>O peso <a href="#objetiva-peso" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a prova elimina — e, se elimina, a nota mínima <a href="#objetiva-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma — escolha um ou crie aqui <a href="#objetiva-evento" class="acao-texto">Ir ao campo</a></li></ul>
       <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
     </div>
     
@@ -1278,7 +1299,7 @@ input[readonly] { background: #f3f4f2; }
       <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
         <input type="text" value="Prova objetiva" placeholder="ex.: Prova didática"></p>
       
-      <div class="campo largo evento a-revisar" id="objetiva-evento">
+      <div class="campo largo evento a-completar" id="objetiva-evento">
         <label>Evento do Cronograma</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -1292,10 +1313,10 @@ input[readonly] { background: #f3f4f2; }
         <legend>Como esta Etapa é concluída</legend>
         <p class="opcao"><label><input type="radio" name="objetiva-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
-          <p class="campo curto a-revisar" id="objetiva-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
-          <p class="campo curto a-revisar" id="objetiva-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem limite"></p>
+          <p class="campo curto" id="objetiva-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="objetiva-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="100" placeholder="Sem limite"></p>
         </div>
         <p class="opcao"><label><input type="radio" name="objetiva-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -1305,15 +1326,18 @@ input[readonly] { background: #f3f4f2; }
             <input type="text" value="" placeholder="ex.: Indeferido"></p>
         </div>
       </fieldset>
-      <p class="campo curto a-revisar" id="objetiva-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
+      <p class="campo curto do-modelo" id="objetiva-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
       <p class="campo curto" id="objetiva-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
-      <fieldset class="campo caracter a-revisar" id="objetiva-carater">
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="objetiva-carater">
         <legend>Caráter</legend>
-        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="objetiva-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="objetiva-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="objetiva-elimina"> Não</label></span>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
@@ -1402,7 +1426,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <p class='mini'><b>Novo na v2.</b> Os Editais 46/2026 (cursos técnicos integrados) e 33/2026 (IFFluminense) a trazem: «questões de múltipla escolha», cartão-resposta lido por leitora óptica, recurso contra o gabarito. Nada disso existe no GPS (C-13).</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>«Prova objetiva» · Com pontuação</td><td>33/2026: «pontuação obtida na prova objetiva»</td></tr><tr><th scope='row'>Caráter · notas · peso</th><td>a revisar</td><td>decidem quem passa</td></tr></tbody></table>
+  <p class='mini'>Os Editais 46/2026 (cursos técnicos integrados) e 33/2026 (IFFluminense) a trazem: «questões de múltipla escolha», cartão-resposta lido por leitora óptica, recurso contra o gabarito. Nada disso existe no GPS (C-13).</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>«Prova objetiva» · Com pontuação</td><td>33/2026: «pontuação obtida na prova objetiva»</td></tr><tr><th scope='row'>Máxima · peso · caráter</th><td>100 · 1 · Classificatória — sugeridos</td><td>ponto de partida; o 33/2026 classifica pela nota</td></tr><tr><th scope='row'>Elimina?</th><td>a confirmar</td><td>eliminar é decisão crítica</td></tr></tbody></table>
 </aside>
 </section>
 <section class="tela-prototipo" id="r-didatica" aria-labelledby="t-didatica">
@@ -1420,10 +1444,10 @@ input[readonly] { background: #f3f4f2; }
     
     <details class="como-preencher"><summary>Como preencher estes campos</summary>
       <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
-        <dd>Um modelo preenche o que não muda de um Edital para outro: o nome, a forma de concluir, os
-          rótulos e a estrutura. Notas, peso, pareceres e o que acontece com o candidato ficam como no
-          cartão em branco, e aparecem em «Revise nesta Etapa». Depois de aberta, a Etapa é igual a
-          qualquer outra.</dd></dl>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
       <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
     
     <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
@@ -1431,10 +1455,9 @@ input[readonly] { background: #f3f4f2; }
       <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
     </ol>
     
-    <p class="sucesso" role="status">Configuração do modelo «Prova de desempenho didático» aplicada. Nada foi gravado.</p>
+    <p class="sucesso" role="status">Configuração do modelo «Prova de desempenho didático» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
     <div class="aviso itens-do-modelo" role="status">
-      <p><strong>Revise nesta Etapa</strong> — o modelo não decide o que muda de um Edital para outro:</p>
-      <ul><li>O Evento do Cronograma, com início e término — escolha um ou crie aqui <a href="#didatica-evento" class="acao-texto">Ir ao campo</a></li><li>Se a prova elimina, classifica, ou as duas coisas <a href="#didatica-carater" class="acao-texto">Ir ao campo</a></li><li>A nota mínima e a pontuação máxima <a href="#didatica-minima" class="acao-texto">Ir ao campo</a></li><li>O peso <a href="#didatica-peso" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a prova elimina — e, se elimina, a nota mínima <a href="#didatica-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma — escolha um ou crie aqui <a href="#didatica-evento" class="acao-texto">Ir ao campo</a></li></ul>
       <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
     </div>
     
@@ -1445,7 +1468,7 @@ input[readonly] { background: #f3f4f2; }
       <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
         <input type="text" value="Prova de desempenho didático" placeholder="ex.: Prova didática"></p>
       
-      <div class="campo largo evento a-revisar" id="didatica-evento">
+      <div class="campo largo evento a-completar" id="didatica-evento">
         <label>Evento do Cronograma</label>
         <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
         <span class="novo-evento so-novo-evento proposto-leve">
@@ -1459,10 +1482,10 @@ input[readonly] { background: #f3f4f2; }
         <legend>Como esta Etapa é concluída</legend>
         <p class="opcao"><label><input type="radio" name="didatica-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
         <div class="campos dependentes so-pontuada">
-          <p class="campo curto a-revisar" id="didatica-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem mínimo"></p>
-          <p class="campo curto a-revisar" id="didatica-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
-            <input type="number" placeholder="Sem limite"></p>
+          <p class="campo curto" id="didatica-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="didatica-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="100" placeholder="Sem limite"></p>
         </div>
         <p class="opcao"><label><input type="radio" name="didatica-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
         <div class="campos dependentes so-decisoria">
@@ -1472,15 +1495,18 @@ input[readonly] { background: #f3f4f2; }
             <input type="text" value="" placeholder="ex.: Indeferido"></p>
         </div>
       </fieldset>
-      <p class="campo curto a-revisar" id="didatica-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
-        <input type="number" placeholder="Sem ponderação"></p>
+      <p class="campo curto do-modelo" id="didatica-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
       <p class="campo curto" id="didatica-avaliacoes"><label>Avaliações por inscrição</label>
-        <input type="number" class="avaliacoes" placeholder="Padrão: 1"></p>
-      <fieldset class="campo caracter a-revisar" id="didatica-carater">
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="didatica-carater">
         <legend>Caráter</legend>
-        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="didatica-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="didatica-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="didatica-elimina"> Não</label></span>
         <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
-        <label><input type="checkbox"> Classificatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
       </fieldset>
     </div>
     <div class="campos">
@@ -1569,7 +1595,7 @@ input[readonly] { background: #f3f4f2; }
   
 <aside class="nota-de-construcao" aria-label="Notas de construção">
   <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
-  <p class='mini'><b>Fica, embora a amostra não a traga.</b> A amostra é quase toda do Cefor, e o GPS pode servir a outras unidades; o usuário já relatou uma necessidade de convocação para provas didáticas. Os achados C-1 (média da banca) e C-2 (sorteio do tema) continuam valendo.</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>do modelo</td><td>placeholder do próprio cartão: «ex.: Prova didática»</td></tr><tr><th scope='row'>Notas e caráter</th><td>a revisar</td><td>na v1 vinham 60/100, eliminatória e classificatória: exemplo sem Edital de origem</td></tr></tbody></table>
+  <p class='mini'><b>Fica, embora a amostra não a traga.</b> A amostra é quase toda do Cefor, e o GPS pode servir a outras unidades; o usuário já relatou uma necessidade de convocação para provas didáticas. Os achados C-1 (média da banca) e C-2 (sorteio do tema) continuam valendo.</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>sugeridos</td><td>placeholder do próprio cartão: «ex.: Prova didática»</td></tr><tr><th scope='row'>Máxima · peso · caráter</th><td>100 · 1 · Classificatória — sugeridos</td><td>ponto de partida, sem Edital de origem</td></tr><tr><th scope='row'>Elimina?</th><td>a confirmar</td><td>na v1 vinha eliminatória com mínima 60; eliminar é decisão crítica, e o número não tinha fonte</td></tr></tbody></table>
 </aside>
 </section>
 
