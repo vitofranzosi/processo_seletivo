@@ -61,6 +61,7 @@ class Ponto:
     passagem: str = ""
     publicacoes: list = field(default_factory=list)
     a_confirmar: list = field(default_factory=list)
+    frases_do_documento: list = field(default_factory=list)
     avisos: list = field(default_factory=list)
     identidade: str = ""
 
@@ -240,7 +241,21 @@ def _publicacoes_da_etapa(snapshot, etapa):
 # --- o marco -----------------------------------------------------------------------------------
 
 
-def _resumo_do_marco(snapshot, perfil, marco, etapas):
+def _resumo_do_marco(marco, etapas):
+    """A linha do marco (FR-10128): como ordena, se corta, a que Etapa leva."""
+    partes = ["ordem por sorteio" if marco.get("drawMethod") else "ordem pela nota final"]
+    regra = marco.get("cutRule")
+    if isinstance(regra, dict):
+        partes.append("corta")
+        governada = pdf.por_identificador(etapas).get(str(regra.get("governedStage") or ""))
+        partes.append(
+            f"alimenta {_aspas(governada.get('name') or '')}" if governada else "não alimenta Etapa"
+        )
+    return [" · ".join(partes)]
+
+
+def _frases_do_marco(snapshot, perfil, marco, etapas):
+    """O que o documento do Edital diz do marco, frase a frase — o mapa não redige de novo."""
     frases = list(pdf.frases_da_ordem(snapshot, perfil, marco))
     frases += pdf.frases_do_corte(
         marco, pdf.por_identificador(etapas), sem_cadastro=True, perfil=perfil
@@ -298,6 +313,10 @@ def _avisos_por_ponto(pendencias, url_da_etapa):
             "rotulo": f"Corrigir em {item.get('rotulo_etapa')}" if item.get("rotulo_etapa") else "",
         }
         campo = item.get("campo") or ""
+        if item.get("codigo") == modelos_de_etapa.DECISAO_A_CONFIRMAR:
+            # A decisão pendente já está no ponto como *a confirmar* (FR-10144); repeti-la como
+            # aviso diria a mesma coisa duas vezes no mesmo lugar.
+            continue
         if item.get("codigo") == CONFERENCIA_DO_RECURSO:
             do_recurso.append(aviso)
         elif casou := do_marco.search(campo):
@@ -428,7 +447,8 @@ def mapa(snapshot, pendencias, registros, url_da_etapa):
                     categoria=f"Marco {numero_do_marco}",
                     titulo=marco.get("name") or marco.get("code") or "Marco",
                     quando="",
-                    resumo=_resumo_do_marco(snapshot, perfil, marco, etapas),
+                    resumo=_resumo_do_marco(marco, etapas),
+                    frases_do_documento=_frases_do_marco(snapshot, perfil, marco, etapas),
                     participa=(
                         "quem chegou até aqui, cada um na lista em que ainda concorre."
                         if listas

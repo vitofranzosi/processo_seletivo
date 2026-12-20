@@ -14,7 +14,6 @@ from processo_seletivo.editais.domain import modelos_de_etapa as m
 from processo_seletivo.editais.domain.validation import Severity
 
 
-
 def test_o_catalogo_tem_os_seis_modelos_na_ordem_da_escolha():
     """FR-10100, FR-10101: seis modelos; "Em branco" é a ausência de modelo."""
     assert list(m.MODELOS) == [
@@ -39,7 +38,7 @@ def test_o_catalogo_tem_os_seis_modelos_na_ordem_da_escolha():
     ],
 )
 def test_os_valores_sugeridos_sao_os_da_tabela(chave, nome, forma):
-    """FR-10103, FR-10107: o nome da Etapa, e não o do modelo; a forma; as pontuadas em 100 e peso 1."""
+    """FR-10103, FR-10107: o nome da Etapa (não o do modelo); a forma; a pontuada em 100, peso 1."""
     valores = m.MODELOS[chave].valores
     assert valores["name"] == nome
     assert valores["forma"] == forma
@@ -165,7 +164,7 @@ def test_toda_decisao_visivel_de_um_modelo_nasce_pendente(chave):
 @pytest.mark.parametrize("chave", list(m.MODELOS))
 def test_a_confirmacao_vale_no_contexto_e_se_renova_quando_ele_muda(chave):
     """FR-10114, D-005: confirmada num contexto, a decisão não vale noutro; voltar ao contexto em
-    que foi dada não a ressuscita na gravação, porque a gravação que a viu escondida não a guarda."""
+    que foi dada não a ressuscita: a gravação que a viu escondida não a guarda."""
     base = {**m.MODELOS[chave].valores, "id": "e", "minimumScore": Decimal("1")}
     for forma, codigos in product(FORMAS, ALCANCES):
         antes = {**base, "forma": forma, "modalityCodes": codigos, "eliminatory": True}

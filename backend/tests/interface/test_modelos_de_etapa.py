@@ -368,7 +368,13 @@ def test_as_entradas_novas_do_como_preencher(client, elaborando):
     etapas = client.get(etapa(elaborando, "etapas")).content.decode()
     bloco = etapas[etapas.index('class="como-preencher"') :]
     bloco = bloco[: bloco.index("</details>")]
-    for termo in ("Modelos de etapa", "Caráter", "Peso", "A quem a Etapa se aplica", "Efeito na reserva"):
+    for termo in (
+        "Modelos de etapa",
+        "Caráter",
+        "Peso",
+        "A quem a Etapa se aplica",
+        "Efeito na reserva",
+    ):
         assert f"<dt>{termo}</dt>" in bloco, termo
     assert "passo Inscrição, que vem depois deste" in bloco
     cronograma = client.get(etapa(elaborando, "cronograma")).content.decode()

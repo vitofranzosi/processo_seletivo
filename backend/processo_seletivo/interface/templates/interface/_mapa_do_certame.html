@@ -21,6 +21,12 @@ Cronograma, ao lado do título.
       <li class="ponto-do-mapa ponto-{{ ponto.tipo }}">
         <h4><span class="categoria-do-ponto">{{ ponto.categoria }}</span> {{ ponto.titulo }}{% if ponto.quando %} <span class="quando-do-ponto">{{ ponto.quando }}</span>{% endif %}</h4>
         {% for frase in ponto.resumo %}<p class="resumo-do-ponto">{{ frase }}</p>{% endfor %}
+        {% if ponto.frases_do_documento %}
+        <details class="frases-do-documento">
+          <summary>O que o Edital diz deste marco</summary>
+          {% for frase in ponto.frases_do_documento %}<p>{{ frase }}</p>{% endfor %}
+        </details>
+        {% endif %}
         <dl class="colunas-do-ponto">
           <div><dt>Quem participa</dt><dd>{{ ponto.participa }}</dd></div>
           <div><dt>Quem prossegue</dt><dd>{% for frase in ponto.prossegue %}{{ frase }}{% if not forloop.last %} {% endif %}{% endfor %}</dd></div>

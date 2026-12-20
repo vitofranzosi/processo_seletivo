@@ -96,7 +96,9 @@ fieldset.criterio-de-avaliacao:has(input[name$="-modo"][value="DIRETA"]:checked)
 .marcador-confirme{background:var(--vermelho)}
 .marcador-complete{background:var(--amarelo)}
 .ir-ao-campo{margin-left:.35rem;font-size:.875rem}
-.acoes-do-aviso{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+.acoes-do-aviso{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.4rem .9rem;margin:.5rem 0 0}
+.trocar-de-modelo>summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--verde-texto)}
+.opcoes-da-troca{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0 0}
 .trocar-modelo{font-size:.8125rem}
 .aviso-da-troca{color:var(--vermelho);font-weight:600}
 

@@ -26,13 +26,21 @@ identidade no rascunho, e trocá-la seria remover uma Etapa e criar outra.
     </ul>
   </div>
   {% if etapa_linha.nova and edital %}
-  <p class="acoes-do-aviso">
-    {% for opcao in opcoes_dos_modelos %}{% if opcao.chave != modelo.chave %}
+  <div class="acoes-do-aviso">
+    <details class="trocar-de-modelo">
+      <summary>Escolher outro modelo</summary>
+      <p class="opcoes-da-troca">
+        {% for opcao in opcoes_dos_modelos %}{% if opcao.chave and opcao.chave != modelo.chave %}
+        <button type="button" class="acao trocar-modelo" data-trocar-modelo
+                hx-get="{% url 'interface:fragmento-etapa' edital.id %}?modelo={{ opcao.chave }}&amp;indice={{ indice }}"
+                hx-target="closest fieldset.etapa" hx-swap="outerHTML">{{ opcao.nome }}</button>
+        {% endif %}{% endfor %}
+      </p>
+    </details>
     <button type="button" class="acao trocar-modelo" data-trocar-modelo
-            hx-get="{% url 'interface:fragmento-etapa' edital.id %}?modelo={{ opcao.chave }}&amp;indice={{ indice }}"
-            hx-target="closest fieldset.etapa" hx-swap="outerHTML">{% if opcao.chave %}Trocar por «{{ opcao.nome }}»{% else %}Começar em branco{% endif %}</button>
-    {% endif %}{% endfor %}
-  </p>
+            hx-get="{% url 'interface:fragmento-etapa' edital.id %}?indice={{ indice }}"
+            hx-target="closest fieldset.etapa" hx-swap="outerHTML">Começar em branco</button>
+  </div>
   <p class="aviso-da-troca" data-aviso-da-troca hidden>O que você digitou neste cartão se perde. Clique de novo para trocar.</p>
   {% endif %}
 </div>

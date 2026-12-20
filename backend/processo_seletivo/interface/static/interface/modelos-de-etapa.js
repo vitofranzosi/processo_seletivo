@@ -143,6 +143,26 @@
     });
     mostrar(aviso, algum || Boolean(aviso.querySelector("[data-trocar-modelo]")));
     marcarConfirmacoes(cartao, falta);
+    marcarCompletar(cartao, completar);
+  }
+
+  /* A marca "a completar" sai do campo que a pessoa completou. */
+  function marcarCompletar(cartao, completar) {
+    var caixas = {
+      scheduleEventId: cartao.querySelector(".evento-da-etapa"),
+      modalityCodes: (function () {
+        var radio = cartao.querySelector('[name$="-alcance"]');
+        return radio && radio.closest("fieldset.opcoes");
+      })(),
+      ownResultPeriods: cartao.querySelector("fieldset.papeis-da-publicacao"),
+    };
+    Object.keys(caixas).forEach(function (campo) {
+      var caixa = caixas[campo];
+      if (!caixa || completar[campo] || !caixa.classList.contains("a-completar-do-modelo")) return;
+      caixa.classList.remove("a-completar-do-modelo");
+      var marca = caixa.querySelector(".marca-do-modelo");
+      if (marca) marca.remove();
+    });
   }
 
   /* A marca "a confirmar" acompanha o aviso: some quando a decisão foi respondida. */
@@ -174,6 +194,10 @@
     var nome = alvo.name || "";
     // A sugestão editada deixa de ser sugestão (FR-10110).
     var sugerido = alvo.closest(".sugerido-pelo-modelo");
+    // O campo que mora dentro do grupo sugerido (a nota mínima, dentro de "Como esta Etapa é
+    // concluída") não é o grupo: editá-lo não tira a sugestão da forma.
+    var dependente = alvo.closest(".dependentes");
+    if (sugerido && dependente && sugerido.contains(dependente)) sugerido = null;
     if (sugerido) {
       sugerido.classList.remove("sugerido-pelo-modelo");
       var marca = sugerido.querySelector(".marca-do-modelo");

@@ -106,7 +106,10 @@ def test_o_marco_sem_corte_num_perfil_que_corta_continua_publicavel(
 
     revisao = _revisao(client, edital)
     assert RECUSA not in revisao
-    assert revisao.count(AVISO_DO_MARCO) == 1, "um aviso, e só para o marco preliminar"
+    # Contado em "O que falta para submeter": desde a 199 o mapa do certame repete, no ponto do
+    # marco, o aviso que já existe (FR-10133), e a página inteira o tem duas vezes por construção.
+    pendencias = revisao[revisao.index('id="revisao-titulo"') :]
+    assert pendencias.count(AVISO_DO_MARCO) == 1, "um aviso, e só para o marco preliminar"
     assert "PRELIM" in revisao
 
     publicado = levar_a_publicacao(api_client, edital, draft=_com_preliminar_sem_corte())

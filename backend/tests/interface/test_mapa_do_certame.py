@@ -1,8 +1,9 @@
 """O mapa do certame na Revisão (199, US4, FR-10126 a FR-10135, FR-10144, FR-10146).
 
-Os três cenários do protótipo da COMP-1 (corte para a entrevista, verificação com três listas, sorteio
-com reserva), montados como conteúdo, e o mapa lido deles. **O protótipo não foi gerado pelo GPS**: onde
-o mapa difere dele, quem manda é a `jornada()` (SC-3905), e a divergência está dita no teste.
+Os três cenários do protótipo da COMP-1 (corte para a entrevista, verificação com três listas,
+sorteio com reserva), montados como conteúdo, e o mapa lido deles. **O protótipo não foi gerado pelo
+GPS**: onde o mapa difere dele, quem manda é a `jornada()` (SC-3905), e a divergência está dita no
+teste.
 """
 
 import pytest
@@ -194,13 +195,16 @@ def test_as_colunas_dizem_a_configuracao():
     assert titulos.prossegue == ["todos — a Etapa não elimina"]
     assert titulos.passagem == ""
     entrevista = pontos["Entrevista"]
-    assert entrevista.participa.startswith("só quem está na faixa de “Classificação para a entrevista”")
+    assert entrevista.participa.startswith(
+        "só quem está na faixa de “Classificação para a entrevista”"
+    )
     assert entrevista.prossegue[0] == "quem tirar 60 ou mais."
     assert entrevista.passagem == ELIMINA
     corte = pontos["Classificação para a entrevista"]
     assert corte.passagem == CORTE
     assert "seguem para «Entrevista»" in corte.prossegue[0]
-    assert corte.resumo, "as frases do marco são as do documento"
+    assert corte.resumo == ["ordem pela nota final · corta · alimenta «Entrevista»"]
+    assert corte.frases_do_documento, "as frases do marco são as do documento, recolhidas"
 
 
 def test_as_publicacoes_dizem_quando_sem_inventar_data():
@@ -296,7 +300,10 @@ def test_a_verificacao_move_entre_listas_e_traz_as_quatro_publicacoes_proprias()
     verificação, que ele não enumera, depois dele. O mapa segue a `jornada()`.
     """
     pontos = _ler(_verificacao())["perfis"][0]["pontos"]
-    assert [p.titulo for p in pontos][3:5] == ["Classificação final", "Verificação da autodeclaração"]
+    assert [p.titulo for p in pontos][3:5] == [
+        "Classificação final",
+        "Verificação da autodeclaração",
+    ]
     verificacao = pontos[4]
     assert verificacao.passagem == MOVE
     assert "só quem concorre por PP" in verificacao.participa
@@ -323,6 +330,25 @@ def test_o_efeito_pendente_aparece_a_confirmar_e_nunca_como_o_padrao():
     ]
     assert not any("deixa de concorrer" in frase for frase in verificacao.prossegue)
     assert verificacao.passagem == ""
+
+
+def test_a_pendencia_da_decisao_nao_se_repete_como_aviso_no_ponto():
+    """FR-10144: no ponto, ela já é *a confirmar*; em "O que falta para submeter" ela continua."""
+    pendencia = {
+        "mensagem": "Confirme.",
+        "campo": f"/stages/id={E3}/unfavorableOutcomeEffect",
+        "codigo": modelos_de_etapa.DECISAO_A_CONFIRMAR,
+        "severidade": "erro",
+        "corrigivel": True,
+    }
+    pontos = _ler(
+        _verificacao(efeito=None, ausencia=None),
+        [pendencia],
+        {E3: {"modelo": "heteroidentificacao", "confirmadas": {}}},
+    )["perfis"][0]["pontos"]
+    verificacao = next(p for p in pontos if p.titulo == "Verificação da autodeclaração")
+    assert verificacao.avisos == []
+    assert verificacao.a_confirmar
 
 
 # --- sorteio, e Perfil sem marco ------------------------------------------------------------

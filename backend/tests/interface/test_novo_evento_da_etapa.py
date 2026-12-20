@@ -85,15 +85,18 @@ def test_regravar_voltar_de_recusa_e_gravar_outro_passo_nao_duplicam(client, ela
     recusa = _gravar(client, elaborando, entrevista(**{"etapa-0-name": ""}))
     assert recusa.status_code == 200
     elaborando.refresh_from_db()
-    client.post(etapa(elaborando, "cronograma"), {
-        **eventos(),
-        "evento-1-id": str(criado.id),
-        "evento-1-type": criado.type,
-        "evento-1-description": criado.description,
-        "evento-1-startAt": "2027-02-02T08:00",
-        "evento-1-endAt": "2027-02-04T18:00",
-        "evento-1-order": "2",
-    })
+    client.post(
+        etapa(elaborando, "cronograma"),
+        {
+            **eventos(),
+            "evento-1-id": str(criado.id),
+            "evento-1-type": criado.type,
+            "evento-1-description": criado.description,
+            "evento-1-startAt": "2027-02-02T08:00",
+            "evento-1-endAt": "2027-02-04T18:00",
+            "evento-1-order": "2",
+        },
+    )
     assert len(_criados()) == 1
     agenda = [e for e in edital_snapshot(elaborando)["schedule"] if e["type"] == "Avaliação"]
     assert len(agenda) == 1 and agenda[0]["shownInPdf"] is True
