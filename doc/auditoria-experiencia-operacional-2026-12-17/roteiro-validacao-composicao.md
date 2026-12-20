@@ -1,167 +1,169 @@
 # Bloco da composição — roteiro de 15 minutos
 
-*18/12/2026 · incremento COMP-1 do [plano de evolução](plano-de-evolucao.md) · acompanha os
-[protótipos](prototipos-composicao.html). Nada aqui foi implementado, e nenhuma spec foi aberta.*
+*18/12/2026, revisto em 20/12/2026 para a v2 dos [protótipos](prototipos-composicao.html) · incremento
+COMP-1 do [plano de evolução](plano-de-evolucao.md) · nada implementado, nenhuma spec aberta. Os
+achados da construção estão em [`achados-da-composicao.md`](achados-da-composicao.md).*
 
-Este bloco se **anexa** à sessão de validação que já está marcada (Minhas atividades e Operação),
-com as mesmas pessoas, depois das tarefas dela. O roteiro principal fica fora do repositório. Este
-arquivo traz só o que o bloco acrescenta.
+Este bloco se **anexa** à sessão de validação já marcada (Minhas atividades e Operação), com as
+mesmas pessoas, depois das tarefas dela. O roteiro principal fica fora do repositório.
 
 ## Para que serve
 
-Duas perguntas, uma para cada ideia da decisão 4 do usuário:
+Duas perguntas, uma para cada ideia:
 
-1. **Receitas de Etapa.** Quem elabora chega mais depressa a um cartão certo quando começa do tipo
-   que conhece, ou a receita só troca um trabalho por outro, o de desfazer o que veio pronto?
-2. **Mapa do certame.** Olhando o Edital montado de cima, a pessoa diz o que acontece com uma
-   candidata, e vê o que está mal configurado, sem ler as frases da Revisão?
+1. **Modelos de etapa.** Começar de um modelo leva a um cartão certo mais depressa do que começar em
+   branco? E a pessoa revisa o que o modelo deixa para ela, ou aceita o cartão como veio?
+2. **Mapa do certame.** Olhando o Edital montado de cima, a pessoa diz o que acontece com um
+   candidato, distingue as publicações e vê o que está mal configurado?
 
 **O que o bloco não mede:** a composição de verdade (nada grava), o portal do candidato, o celular,
 o tempo de montar um Edital inteiro.
 
 ## Quem e como
 
-- **P2 entra como Elaboradora** (`treino.elaboracao`), como no roteiro principal. O bloco não usa
-  o GPS: o protótipo é um arquivo HTML que abre sem rede. Se houver outra pessoa que também elabora
-  Editais, ela faz o mesmo bloco **separadamente**, sem ter assistido ao de P2.
+- **P2 entra como Elaboradora** (`treino.elaboracao`), como no roteiro principal. O bloco não usa o
+  GPS: o protótipo é um arquivo HTML que abre sem rede.
+- **Se houver uma segunda pessoa que elabora**, ela faz o mesmo bloco separadamente, sem ter
+  assistido ao de P2, e **com T1 e T2 trocadas**: a prova didática em branco, e a entrevista com o
+  modelo. Assim a diferença entre as duas não fica por conta da Etapa.
 - **Quem conduz** lê o cartão da tarefa e não explica a tela. Diante de uma pergunta, devolve:
   *"O que você faria se estivesse sozinha?"*
-- **Quem anota** registra, para cada tarefa: o que a pessoa escolheu, quanto tempo levou, quais
-  campos mudou, onde hesitou e as falas literais.
+- **Quem anota** registra, em cada tarefa: o que a pessoa escolheu, quanto tempo levou, quais campos
+  mudou, onde hesitou e as falas literais.
 
 ### Preparação (5 minutos, antes da sessão)
 
 1. Copie `prototipos-composicao.html` para o computador da sessão e abra-o num navegador, numa
    janela com pelo menos 1280 px de largura.
 2. Confira que o botão **Notas para quem conduz**, no alto à direita, está **desligado** (sem cor).
-   As notas dizem de onde veio cada valor e as respostas das tarefas.
-3. Deixe aberta a aba **Acrescentar Etapa**.
-4. Entre uma tarefa e outra, **recarregue a página**: o que foi digitado se perde, e é o que se quer.
+3. **Recarregue a página entre uma tarefa e outra**: o que foi digitado se perde, e é o que se quer.
 
 ### Abertura (falar, não ler)
 
 > "Agora são uns quinze minutos sobre a montagem do Edital. Isto aqui é um desenho, não é o GPS:
-> nada grava, e alguns botões não fazem nada. Eu vou pedir quatro coisas. Pense em voz alta: o
-> que você procura, o que estranha. Não existe resposta errada. Quem está sendo testado é o
-> desenho, não você."
+> nada grava, e alguns botões não fazem nada. Eu vou pedir quatro coisas. Pense em voz alta: o que
+> você procura, o que estranha. Quem está sendo testado é o desenho, não você."
 
 ## As tarefas
 
-Os cartões falam do trabalho, e não da tela: nenhum diz "receita", "marco" ou "corte". Entregue
-um de cada vez.
+Os cartões falam do trabalho, e não da tela: nenhum diz "modelo", "marco" ou "corte". Entregue um de
+cada vez. O Edital é o 7/2027, a seleção de tutores, que já tem a análise documental e a prova de
+títulos.
 
-### T1 · A entrevista — 4 min
+### T1 · Entrevista, começando em branco — 3 min
 
-**Cartão:**
-
-> Você está montando o Edital de seleção de Assistente Pedagógico. Já existem a análise
-> documental e a prova de títulos. **Agora o Edital terá uma entrevista online, com nota de 0 a
-> 100, e quem tirar menos de 60 sai do processo.** Acrescente essa fase. Diga quando achar que
-> terminou.
-
-**Começa em:** aba *Acrescentar Etapa*.
-
-**Observe:**
-- Escolhe **Entrevista** ou **Em branco**? Quanto tempo leva até escolher? Lê o painel, ou clica
-  no primeiro nome que reconhece?
-- No cartão: **marca Eliminatória e informa a nota mínima 60**? A receita não as traz, e o cartão
-  sim pede as duas.
-- Percebe o aviso acima do cartão ("Fica com você") e o **Evento do Cronograma**, que ficou
-  "Sem vínculo"?
-- Como reage ao realce azul? Pergunta o que ele é?
-
-**Terminou bem quando:** Com pontuação, máxima 100, Eliminatória marcada com nota mínima 60,
-Classificatória, e um Evento escolhido ou a dúvida sobre ele dita em voz alta.
-
-### T2 · A verificação da autodeclaração — 4 min
-
-**Recarregue a página e volte à aba *Acrescentar Etapa*.**
+**Abra a aba *Em branco*.** É o cartão de hoje.
 
 **Cartão:**
 
-> No mesmo Edital, **quem se declarar preto ou pardo passa por uma entrevista com uma comissão,
-> que confirma ou não a autodeclaração.** Quem não for confirmado continua concorrendo, mas só
-> pelas vagas de ampla concorrência. Acrescente essa fase.
+> O Edital terá uma **entrevista online, de 2 a 4 de fevereiro, com nota de 0 a 100**. Quem tirar
+> menos de 60 sai do processo. A nota entra na classificação com **peso 2**. Configure essa fase.
+> Diga quando achar que terminou.
 
 **Observe:**
-- Acha a receita sem ler o nome dela no cartão? O cartão não diz "heteroidentificação", de
-  propósito.
-- **O nome da Etapa.** A receita se chama "Heteroidentificação", e a Etapa abre como
-  "Verificação da autodeclaração". A pessoa aceita, troca, ou pergunta?
-- **Marca a Modalidade** "Pessoas pretas e pardas"? A receita deixa as caixas vazias.
-- Lê **"E com quem não comparecer?"** e decide, ou passa direto?
-- Confere os **3 pareceres** e a regra de unanimidade, ou aceita sem olhar?
+- Quanto tempo leva, e em que ordem preenche?
+- Acha onde dizer que a entrevista elimina **e** classifica? Informa a nota mínima?
+- **O período de 2 a 4 de fevereiro não existe no Cronograma.** A pessoa procura sair do cartão, ou
+  usa "Novo Evento neste Cronograma"?
 
-**Terminou bem quando:** a Modalidade PP está marcada, o efeito desfavorável é "Deixa de
-concorrer pela reserva…", e a pessoa disse alguma coisa sobre quem falta e sobre o número de
-pareceres.
+### T2 · Prova didática, com os modelos — 3 min
 
-### T3 · As que faltam — 2 min
+**Recarregue e abra a aba *Escolher*.**
 
-**Na aba *Acrescentar Etapa*, sem cartão. Pergunte:**
+**Cartão:**
 
-> "Pense no próximo Edital que você vai montar. Destas opções, quais você usaria? Tem alguma
-> fase desse Edital que não está aqui?"
+> Agora o Edital terá uma **prova didática**: cada candidato dá uma aula de 20 minutos diante da
+> banca, **de 8 a 10 de fevereiro**. **Nota de 0 a 100, mínimo de 70, peso 1.** Ela também elimina e
+> classifica. Acrescente essa fase.
 
 **Observe:**
-- A **prova de desempenho didático** seria usada por alguém? Nenhum Edital da amostra a traz.
-- Que fases a pessoa cita que não estão no painel? Anote **o nome exato** e **o Edital** em que
-  ela aparece.
-- Esperava que a receita trouxesse a **ficha de avaliação** (os critérios) pronta, ou prefere
-  montar a sua?
+- Escolhe o modelo ou "Em branco"? Lê o painel, ou clica no primeiro nome que reconhece?
+- Lê o aviso **"Revise nesta Etapa"**? Usa os links "Ir ao campo"?
+- Sai com tudo o que a tarefa pedia: nota mínima 70, máxima 100, peso 1, eliminatória e
+  classificatória, Evento de 8 a 10/02?
+- **Compare com T1:** tempo, hesitações e erros.
+
+### T3 · Verificação da autodeclaração, com os modelos — 4 min
+
+**Recarregue e abra a aba *Escolher*.**
+
+**Cartão:**
+
+> Quem se declara **preto ou pardo** passa por uma entrevista com uma **comissão de três pessoas**,
+> que confirma a autodeclaração **só se as três concordarem**. Quem não for confirmado continua
+> concorrendo, mas só pelas vagas de ampla concorrência. **Quem faltar sai do processo.** A
+> convocação e o resultado dessa fase são publicados à parte. Acrescente essa fase.
+
+O cartão não diz "heteroidentificação", de propósito.
+
+**Observe:**
+- Acha o modelo pelo trabalho que ele descreve?
+- **O nome da Etapa.** O modelo se chama "Heteroidentificação", e a Etapa abre como "Verificação da
+  autodeclaração". A pessoa aceita, troca, ou pergunta?
+- Faz as cinco revisões que o aviso lista?
+  - marca a Modalidade PP;
+  - põe 3 pareceres;
+  - escolhe a unanimidade para «Deferido», a regra que só aparece depois de pôr 3;
+  - escolhe "É eliminado" para quem não comparece, já que o cartão vem com "O mesmo efeito";
+  - escolhe os Eventos das publicações.
+- Qual das cinco ela pula?
 
 ### T4 · O mapa — 4 min
 
-**Abra a aba *Mapa do certame*. Deixe a pessoa olhar por uns 20 segundos, sem dizer nada.**
+**Abra a aba *Mapa do certame › Heteroidentificação*.** Deixe a pessoa olhar por uns 20 segundos,
+sem dizer nada. Faça as perguntas uma de cada vez.
 
-**Perguntas, uma de cada vez:**
+a. > "Um candidato que concorre pelas vagas de pretos e pardos teve a autodeclaração indeferida. O
+   > que acontece com ele daqui em diante?"
 
-a. > "Uma candidata ficou em **8º lugar** na prova de títulos. O que acontece com ela daqui em
-   > diante?"
+   *Gabarito:* ele passa a concorrer só na ampla concorrência e aparece na classificação dela.
 
-   *Gabarito:* ela para na "Classificação para a entrevista". Não faz entrevista e não aparece
-   no resultado final. Só seguiria se empatasse com o 6º.
+b. > "Este Edital publica duas convocações: uma no dia 1º e outra no dia 22 de fevereiro. Qual a
+   > diferença entre elas?"
 
-b. > "Tem alguma coisa neste Edital que você corrigiria antes de enviar? O quê, e onde?"
+   *Gabarito:* a de 01/02 convoca para a verificação, que é uma Etapa. A de 22/02 convoca para as
+   vagas.
 
-   *Gabarito:* os dois avisos. O Evento "Entrevistas" não tem término, e a agenda precisa de
-   início e término. O recurso da classificação para a entrevista não tem relação conferida com
-   o Cronograma.
+c. > "Tem alguma coisa neste Edital que você corrigiria antes de enviar? O quê, e onde?"
 
-c. *(Se sobrar tempo.)* Abra *Mapa com sorteio*:
-   > "Neste curso, em que momento são conferidos os documentos de quem concorre pela reserva?"
+   *Gabarito:* o Evento do prazo de recurso da verificação não tem término, e o término é
+   obrigatório na publicação.
 
-   *Gabarito:* na convocação, depois do sorteio, e não antes dele.
+*(Se sobrar tempo, na aba Corte e entrevista: "Uma candidata ficou em 8º lugar na prova de
+títulos. O que acontece com ela?" Gabarito: ela para na classificação para a entrevista. Não faz
+entrevista e não aparece no resultado final, salvo empate com o 6º.)*
 
 **Observe:**
 - Responde pelo mapa, ou procura em outra aba?
-- Lê a coluna **"O candidato"**? Ela ajuda ou atrapalha?
-- Vê os avisos em âmbar sozinha, ou só depois da pergunta b?
-- Diz que já faz isso de outro jeito? Por exemplo, pela "Simulação do processo seletivo" do passo
-  Classificação, ou por uma planilha.
+- Usa as três colunas? Qual delas lê primeiro?
+- As cores das publicações ajudam, ou passam despercebidas?
+- Vê o aviso sozinha, e clica em "Corrigir o Evento"?
+- Diz que já faz isso de outro jeito, como pela "Simulação do processo seletivo" do passo
+  Classificação ou por uma planilha?
 
 ### Fechamento — 1 min
 
-> "Em que momento da montagem de um Edital você abriria essa página do mapa?"
+> "Pense no próximo Edital que você vai montar. Tem alguma fase dele que não está entre essas
+> opções do começo?"
+
+Anote **o nome exato** e **o Edital** em que a fase aparece.
 
 ## O que mudaria a ideia
 
-O protótipo é de propósito pequeno. Cada observação abaixo diz para que lado ele se move. Nada
-disso vira escopo sem decisão do usuário.
-
 | Se a gente observar… | …a ideia muda assim |
 |---|---|
-| A pessoa escolhe **Em branco** em T1 ou T2, mesmo com a receita no painel | A receita não fala a língua dela. Rever os nomes com ela, ou desistir da receita e investir no "Como preencher estes campos" (achados A1 e A5 da auditoria) |
-| Aceita a receita e **sai sem ajustar o que a tarefa pedia** (sem nota mínima 60 em T1, sem marcar a Modalidade em T2) | A receita induz a aceitar. Ela passa a preencher só a **forma** (forma, caráter, rótulos, alcance) e deixa vazios os **números** (peso, nota mínima, número de pareceres) |
-| Troca "Verificação da autodeclaração" por **"Heteroidentificação"** | Há conflito entre a linguagem de quem elabora e a regra do GPS que adverte o termo técnico no nome visto pelo candidato. É decisão do usuário, e não da receita |
-| Não lê o aviso **"Fica com você"** | Aviso fora do cartão não é lido. O que falta precisa aparecer onde o GPS já cobra, que é "O que falta para submeter", e não num aviso novo |
-| Pergunta se a Etapa **"continua sendo entrevista"** depois, ou espera que o GPS saiba o tipo | É expectativa de taxonomia. Registrar e não construir, pela decisão 4 |
-| Ninguém usaria a **prova didática** | A receita sai. Um tipo que falta só entra se aparecer em **pelo menos dois Editais reais** da equipe |
-| Responde **T4a pelo mapa em menos de um minuto** | O mapa responde à pergunta dele, e a COMP-2 pode especificá-lo |
-| Erra T4a, ou vai procurar nas frases da Revisão | As passagens entre os nós não comunicam o corte. Revisar o desenho antes de qualquer spec |
-| Só vê os avisos âmbar depois da pergunta b | Aviso no mapa não substitui "O que falta para submeter", que continua sendo onde ele mora |
-| Diz que a **Simulação do passo Classificação** já resolve | Avaliar abrir a jornada que já existe (`094`) a partir da Revisão, em vez de construir um mapa novo |
-| Nenhuma das duas ideias ajuda | A COMP-2 se reduz à ajuda da composição: Caráter, Peso, alcance e efeito explicados, e o Cronograma com bloco de ajuda (A5 e A8) |
+| T2 não sai mais rápida nem mais certa do que T1 | O modelo não paga o que custa. Investir no "Como preencher estes campos" e no Guia (achados A1 e A5 da auditoria) |
+| A pessoa escolhe **Em branco** em T2 ou T3, mesmo com o modelo no painel | O modelo não fala a língua dela. Rever os nomes com ela antes de especificar |
+| Ignora **"Revise nesta Etapa"** e sai com campo da tarefa sem preencher | Revisar sem bloquear não basta. Isso pesa a favor de exigir confirmação, o achado C-12, que é decisão do usuário |
+| Pula **"E com quem não comparecer?"** porque o cartão já vem com "O mesmo efeito" | O padrão do cartão induz. Isso pesa na mesma decisão (C-12) e na FR-7004 da `164` |
+| Troca "Verificação da autodeclaração" por **"Heteroidentificação"** | A linguagem de quem elabora conflita com a advertência do GPS (C-3). É decisão do usuário |
+| Em T1, sai do cartão para criar o Evento, mesmo com "Novo Evento" à mão | A criação no contexto não é vista. Rever onde a opção aparece antes da spec |
+| Pergunta se a Etapa **"continua sendo entrevista"** depois | É expectativa de taxonomia. Registrar e não construir, pela decisão 4 |
+| No fechamento, cita uma fase que aparece em **dois ou mais Editais reais** da equipe | É candidata a modelo novo. Com um Edital só, fica registrada |
+| Responde **T4a e T4b pelo mapa**, sem procurar noutra aba | O mapa responde às perguntas dele. A COMP-2 pode especificá-lo sobre a jornada da `094` |
+| Confunde as duas convocações em T4b | As seis cores não bastam. Rever os nomes das publicações antes da spec |
+| Só vê o aviso depois da pergunta c | O aviso no mapa não substitui "O que falta para submeter", e o de lá continua |
+| Diz que a **Simulação do passo Classificação** já resolve | Avaliar abrir a jornada que já existe a partir da Revisão, em vez de construir o mapa |
 
 ## Perguntas que não induzem
 
@@ -172,35 +174,14 @@ disso vira escopo sem decisão do usuário.
 - "Teve alguma coisa que você procurou e não achou?"
 - "O que você faria agora, se estivesse sozinha?"
 
-**Evite:** "Isso ajudou?", "Ficou claro?", "Você gostou das receitas?", "Seria útil ter…?". Evite
-também dizer o nome da tela ou do conceito ("marco", "corte", "receita") antes de a pessoa dizê-lo.
-
-## Achados da construção
-
-Encontrados ao montar as receitas com os campos reais. São **registro, e não escopo**: a decisão é
-do usuário.
-
-| # | Achado | Evidência | Pesa em |
-|---|---|---|---|
-| C-1 | **A nota da banca não é a média dos examinadores.** Uma Etapa com pontuação e mais de uma avaliação por inscrição não tem Resultado, porque o GPS não combina notas. Na entrevista e na prova didática, a banca precisa lançar uma nota só. Se os Editais publicam a média, falta uma regra de combinação. É questão de norma, e não de campo | `resultados/domain/regra.py`, `REGRA_DE_COMBINACAO_AUSENTE`; o próprio "Como preencher" da Etapa | prova didática, entrevista |
-| C-2 | **O sorteio do tema da aula não tem campo**, e "sorteio" já nomeia, no GPS, a ordem por sorteio do marco. Na prova didática, as duas palavras se confundem | `_marco.html`: "Por sorteio" | prova didática |
-| C-3 | **O GPS adverte o nome que a receita levaria.** Na publicação, a Etapa restrita cujo nome usa "heteroidentificação", "fenótipo" ou "aferição" recebe advertência, porque o candidato lê o nome no acompanhamento. A receita sugere "Verificação da autodeclaração", como os Editais 90/2026 e 173/2025 chamam a entrevista | `validation.py`, `TERMOS_TECNICOS_DO_CANDIDATO`; `171`, FR-7336 | heteroidentificação |
-| C-4 | **Quem falta à verificação: os Editais divergem do padrão do cartão.** O cartão nasce em "O mesmo efeito" (deixa de concorrer pela reserva). No 90/2026, a falta indefere, e só o indeferido pelo fenótipo vai para a ampla. Uma leitura possível é que quem falta é eliminado. A receita mantém o padrão, e a T2 observa | Edital 90/2026, itens 4.10 e 4.11 | heteroidentificação |
-| C-5 | **O número de pareceres da verificação não está no trecho lido dos Editais**, que dizem "de maneira unânime pela CLVA". A receita sugere 3, e o valor é a conferir | Editais 90/2026 e 173/2025 | heteroidentificação |
-| C-6 | **A receita não pode preencher "Documento que comprova"** quando os documentos ainda não existem: eles se cadastram no passo Inscrição, depois do passo Etapas. É o achado A7 da auditoria, visto do lado da receita | `_criterio_de_avaliacao.html` | análise curricular |
-| C-7 | **As faixas qualitativas da ficha de entrevista não têm campo.** O 146/2025 pontua cada critério como "Fraca / Boa / Ótima", com intervalos de pontos. No barema, isso cabe como texto em "Exigências e observações", e a comissão atribui os pontos. Não bloqueia | Edital 146/2025, Anexo IV | entrevista |
-| C-8 | **A receita não cria o Evento do Cronograma.** A entrevista e a prova didática precisam de Evento com início e término para a agenda. Sem ele, a pessoa sai do passo para criá-lo. As publicações próprias já oferecem "Novo Evento neste Cronograma" no próprio cartão; a Etapa não oferece | `_etapa.html`; `_papel_da_publicacao_propria.html` | entrevista, prova didática |
-| C-9 | **O W7 da auditoria contrariava a FR-428 da `030`** ao pôr no cartão uma linha sobre o que a receita implica adiante. No protótipo, essa linha foi para o painel de escolha e para o aviso acima da lista | `030`, FR-428 | as cinco |
-| C-10 | **O mapa já tem um parente no GPS.** A "Simulação do processo seletivo", no passo Classificação, desenha a jornada de um Perfil (Etapas, marcos, corte, Etapa alimentada), mas a partir de um marco e com candidatos fictícios. O mapa acrescenta o Edital inteiro, as datas, o que o candidato vê e os avisos no lugar em que pesam | `classificacao/domain/jornada.py`; `_previa_da_classificacao.html` | mapa |
-| C-11 | **Nenhum Edital da amostra traz prova de desempenho didático** nem diz "análise curricular", que nos Editais é "Prova de Títulos". Duas das cinco receitas usam um nome que a amostra não usa | 27 PDFs em `~/Downloads`, a maioria do Cefor | análise curricular, prova didática |
-
-**Nenhuma receita pediu campo que não existe.** As cinco se montam com os campos de hoje. Os
-achados C-1, C-2 e C-7 são o que os Editais dizem e o GPS não representa, e nenhum deles se resolve
-com campo novo no cartão: C-1 é regra de norma, e C-2 e C-7 são texto ou condução.
+**Evite:** "Isso ajudou?", "Ficou claro?", "Você gostou dos modelos?", "Seria útil ter…?". Evite
+também dizer o nome da tela ou do conceito ("modelo", "marco", "corte") antes de a pessoa dizê-lo.
 
 ## Depois da sessão
 
 Leve ao usuário, para decidir:
-1. O que as observações dizem sobre cada linha da tabela *O que mudaria a ideia*.
-2. Os nomes e as fases que a equipe citou em T3, com os Editais.
-3. Se a COMP-2 especifica as receitas, o mapa, as duas coisas ou só a ajuda da composição.
+1. O que as observações dizem sobre cada linha de *O que mudaria a ideia*.
+2. A comparação entre T1 e T2: tempo, erros e hesitações.
+3. As fases que a equipe citou no fechamento, com os Editais.
+4. Se a COMP-2 especifica os modelos, o mapa, as duas coisas ou só a ajuda da composição.
+   Junto vão os achados que pedem decisão (C-12, C-15 e C-4).
