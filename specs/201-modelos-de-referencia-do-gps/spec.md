@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Rascunho, à espera da clarificação com o usuário
+**Status**: Clarificada com o usuário em 21/12/2026 (Q-MR-1 a Q-MR-4)
 
 **Input**: "Uma unidade iniciando a operação poderia ter a possibilidade de importar um modelo de
 edital ao invés de iniciar do zero." (usuário, 21/12/2026). Modelos de Edital versionados com o
@@ -90,19 +90,27 @@ fora (§Out of Scope).
 
 ## Clarifications
 
-*Pendente. As quatro decisões abaixo são do usuário, e vão à clarificação com a recomendação, sem
-serem tomadas aqui.*
+### Session 2026-12-21
 
-- **Q-MR-1 — Datas.** [NEEDS CLARIFICATION: como o modelo de referência traz o Cronograma? Ver o
-  conflito com o domínio em §Datas e Cronograma.]
-- **Q-MR-2 — Texto.** [NEEDS CLARIFICATION: o que o modelo traz de texto nas seções, e como
-  identifica a origem e os trechos próprios do Cefor?]
-- **Q-MR-3 — Quais modelos.** Hipótese de trabalho, a confirmar: os cinco "validados com limitações
-  documentadas" do catálogo de 16/12 (1, 2, 3, 5 e 8), **cada um condicionado à conferência das
-  limitações na versão atual do GPS**; os três que aguardam revisão de domínio (4, 6 e 7) ficam fora
-  até ela.
-- **Q-MR-4 — Convivência na tela.** [NEEDS CLARIFICATION: como os modelos do GPS aparecem ao lado
-  dos da instituição, e se a instalação pode ocultar um deles?]
+*As quatro decisões são do usuário. Foram levadas com as opções, o custo de cada uma e a
+recomendação, e o usuário escolheu a recomendada nas quatro.*
+
+- Q: Como o modelo de referência traz o Cronograma, dado que todo Evento exige data e hora e a
+  estrutura se liga a Eventos? (Q-MR-1) → A: **datas relativas a uma data-âncora informada na
+  aplicação** (opção C de §Datas e Cronograma). Ver FR-10442 a FR-10447.
+- Q: O que o modelo traz nas seções de texto, e como identifica o que é próprio do Cefor? (Q-MR-2)
+  → A: **texto de referência revisado**, reescrito onde o original só valia para o Cefor, com a
+  origem de cada seção e os trechos próprios do Cefor listados **fora do texto**, no detalhe e no
+  banner, sem regra nova de publicação. Ver FR-10448 a FR-10452.
+- Q: Quais modelos entram na primeira leva? (Q-MR-3) → A: **os cinco "validados com limitações
+  documentadas"** do catálogo de 16/12 (1, 2, 3, 5 e 8), cada um só depois de as limitações serem
+  conferidas na versão atual do GPS; o 4, o 6 e o 7 ficam fora até a revisão de domínio. O público é
+  a Unidade da mesma instituição, e por isso o 2 e o 8 — que o catálogo de 16/12 deixava só na
+  biblioteca do Cefor — entram. Ver FR-10440 e FR-10441.
+- Q: Como os modelos do GPS convivem com os da instituição na tela? (Q-MR-4) → A: **uma biblioteca,
+  duas seções** ("Modelos da instituição" e "Modelos do GPS"), etiqueta de origem nos cartões, busca
+  e filtro sobre as duas, um só ponto de partida "Partir de um modelo"; **o curador não edita nem
+  oculta modelo do GPS** — retirá-lo é entrega de código. Ver FR-10409, FR-10436 e FR-10438.
 
 ### Datas e Cronograma: o conflito com o domínio
 
@@ -122,7 +130,8 @@ dela (`stageResult`); o período de inscrições, a mesa, a agenda e a convocaç
 | **C. Datas relativas a uma data informada na aplicação** | O modelo guarda cada Evento como distância de uma âncora (por exemplo, "o início das inscrições"), com a hora do dia; ao aplicar, a pessoa informa a data da âncora, e os instantes se calculam | Sem mudança de domínio: o que chega ao rascunho são instantes comuns, pela porta única. Preserva a estrutura. Custa um campo na aplicação e uma conversão. **Toca o fora de escopo da `188`** ("deslocamento do cronograma por data de referência"), mas só para esta origem: estendê-lo ao reaproveitamento e aos modelos da instituição continua sendo spec própria |
 | D. Datas fixas | O modelo traz datas absolutas, como os arquivos de 16/12 (deslocadas 52 ou 104 semanas) | Revisão recorrente: as datas passam, e cada entrega precisaria deslocá-las. Contra a preferência do usuário; listada para completar a comparação |
 
-**Recomendação: C.** É a única que preserva as ligações sem mudar o domínio. Ela não contraria a
+**Recomendação: C. Decidida pelo usuário em 21/12/2026.** É a única que preserva as ligações sem
+mudar o domínio. Ela não contraria a
 preferência do usuário no que a motiva: toda data continua sendo item a revisar, e a âncora é a
 orientação clara — "informe quando abrem as inscrições; as outras datas vêm na mesma distância do
 edital de referência, e você revê cada uma". A necessidade concreta das datas relativas é a
@@ -246,7 +255,8 @@ instituição.
 **Acceptance Scenarios**:
 
 1. **Given** um modelo da instituição e os do GPS, **When** o Elaborador abre a biblioteca, **Then**
-   cada cartão diz a origem, na forma que Q-MR-4 decidir.
+   os modelos aparecem em duas seções, "Modelos da instituição" e "Modelos do GPS", cada cartão
+   com a etiqueta da origem, e a busca alcança as duas.
 2. **Given** o curador, **When** ele abre um modelo do GPS, **Then** não há "Editar", "Atualizar
    versão", "Descontinuar" nem "Reativar".
 3. **Given** um derivado de um modelo da instituição, **When** a feature entra, **Then** o banner, a
@@ -269,10 +279,14 @@ instituição.
   o rascunho continua como estava.
 - **Modelo de sorteio.** A extração do sorteio não vem; a publicação do derivado a pede, como na
   `188`.
-- **Data da âncora no passado** (se Q-MR-1 for C). A aplicação aceita, porque é rascunho; as datas
+- **Data-âncora no passado.** A aplicação aceita, porque é rascunho; as datas
   continuam itens a revisar, e a publicação cobra o que já cobra.
 - **Unidade de destino diferente do Cefor.** O conteúdo não carrega Unidade: o cabeçalho vem da
   Unidade do Edital no ato de publicar, como na `188`.
+- **Mesma chave, data-âncora diferente.** A repetição com a mesma chave de idempotência e outra
+  data é conflito de chave, e não aplicação nova: a data é parte do que se pediu.
+- **Seção sem trecho próprio do Cefor.** A lista vazia é declaração, e não ausência: a seção diz que
+  foi revista e que nada nela é próprio do Cefor.
 - **Nome igual ao de um modelo da instituição.** Os dois aparecem, cada um com a sua origem; a
   origem desfaz a ambiguidade no cartão, no banner e na trilha.
 
@@ -311,13 +325,15 @@ instituição.
 
 #### A biblioteca
 
-- **FR-10409**: A biblioteca da `188` MUST listar os modelos de referência oferecidos ao lado dos
-  modelos da instituição, na forma que Q-MR-4 decidir.
+- **FR-10409**: A biblioteca da `188` MUST mostrar duas seções, nesta ordem: "Modelos da
+  instituição", com os modelos curados oferecidos, e "Modelos do GPS", com os de referência. Cada
+  cartão MUST levar a etiqueta da sua origem. A seção sem modelo MUST dizer isso em uma linha, sem
+  esconder a outra.
 - **FR-10410**: Cada modelo de referência MUST aparecer com nome, finalidade, categoria,
   características, o resumo do que vem e a origem, pelas mesmas regras fechadas da `188` (FR-9014,
   FR-9015), lidas do conteúdo da versão atual.
-- **FR-10411**: A busca e o filtro por categoria da `188` (FR-9016) MUST alcançar os modelos de
-  referência.
+- **FR-10411**: A busca e o filtro por categoria da `188` (FR-9016) MUST valer para as duas seções
+  ao mesmo tempo, e a seção que o filtro esvazia MUST dizer que nada dela corresponde.
 - **FR-10412**: O detalhe de um modelo de referência MUST dizer o que o da `188` diz (FR-9019),
   menos a consulta pública da versão-base, que não existe, e MUST acrescentar:
   - a versão do modelo e a data em que foi lançada;
@@ -325,9 +341,9 @@ instituição.
   - as limitações conhecidas;
   - que o GPS confere a compatibilidade do modelo a cada entrega, e que a adequação ao certame é de
     quem compõe e de quem homologa.
-- **FR-10413**: O detalhe MUST oferecer o conteúdo inteiro do modelo para leitura antes de aplicar,
-  na forma de prévia do documento que o derivado geraria. [A forma depende de Q-MR-1 e é do
-  planejamento.]
+- **FR-10413**: O detalhe MUST oferecer a leitura do conteúdo inteiro do modelo antes de aplicar:
+  o texto de cada seção e o Cronograma em distâncias da data-âncora ("3 dias depois do início das
+  inscrições"). Ele MUST NOT ter uma segunda renderização do documento do Edital.
 - **FR-10414**: Aberto a partir da composição de um Edital vazio, o detalhe MUST mostrar a
   aplicabilidade a esse Edital, pela aplicação desfeita da `188` (FR-9029).
 - **FR-10415**: A biblioteca MUST NOT mostrar estado vazio enquanto houver modelo de referência
@@ -350,8 +366,8 @@ instituição.
 - **FR-10421**: A aplicação MUST aplicar a versão atual do modelo no instante da aplicação.
 - **FR-10422**: Uma recusa da aplicação MUST trazer a mensagem do domínio e deixar o rascunho como
   estava.
-- **FR-10423**: O Cronograma do derivado MUST resultar da decisão Q-MR-1. [Os requisitos da âncora,
-  se a decisão for C, entram depois da clarificação.]
+- **FR-10423**: O Cronograma do derivado MUST resultar da data-âncora informada na aplicação
+  (FR-10442 a FR-10447).
 
 #### A rastreabilidade da versão aplicada
 
@@ -362,7 +378,7 @@ instituição.
   - o resumo SHA-256 do conteúdo aplicado;
   - o edital de referência de que o modelo foi adaptado;
   - os itens a revisar;
-  - o que a pessoa informou na aplicação, se Q-MR-1 pedir algo.
+  - a data-âncora informada.
 - **FR-10425**: O banner e a trilha do derivado MUST ser lidos do evento, e MUST NOT depender do
   catálogo atual: uma versão nova, um nome novo ou a retirada do modelo não mudam o que o derivado
   diz de si.
@@ -374,8 +390,8 @@ instituição.
 #### A revisão contextual
 
 - **FR-10428**: Os itens a revisar de um modelo de referência MUST seguir a regra fechada da `188`
-  (FR-9032), e MUST acrescentar, por seção, os trechos próprios do edital de referência que Q-MR-2
-  decidir identificar.
+  (FR-9032), e MUST acrescentar uma categoria, "trechos do edital de referência", com cada trecho
+  próprio do Cefor declarado em cada seção (FR-10450).
 - **FR-10429**: O banner do derivado MUST mostrar, em toda etapa e enquanto o Edital estiver em
   elaboração, o nome do modelo, a origem "modelo do GPS", a versão e os itens a revisar com o
   caminho para cada etapa, pelo molde da `188` (FR-9033), e MUST NOT conter link para página de
@@ -405,23 +421,58 @@ instituição.
   (FR-9038): `edital:elaborar` ou `modelo:curar`, em qualquer escopo.
 - **FR-10435**: Modelo de referência inexistente ou retirado MUST responder 404, como o modelo da
   instituição não oferecido (FR-9039).
-- **FR-10436**: O curador MUST NOT editar, atualizar, descontinuar nem reativar um modelo de
-  referência. [Se a instalação pode ocultá-lo é parte de Q-MR-4.]
+- **FR-10436**: O curador MUST NOT editar, atualizar, descontinuar, reativar nem ocultar um modelo
+  de referência. Deixar de oferecê-lo é retirá-lo do catálogo numa entrega (FR-10408).
 - **FR-10437**: A biblioteca curada, a aplicação de modelo da instituição, o reaproveitamento e a
   importação MUST continuar com o mesmo comportamento observável.
-- **FR-10438**: A composição MUST oferecer os modelos do GPS a partir dos pontos de partida da etapa
-  Identificação, nas mesmas condições dos outros: Edital em elaboração, rascunho vazio e permissão
-  de elaborar.
+- **FR-10438**: O ponto de partida "Partir de um modelo da instituição" da etapa Identificação
+  MUST passar a se chamar "Partir de um modelo" e levar às duas seções, nas mesmas condições de
+  hoje: Edital em elaboração, rascunho vazio e permissão de elaborar. O número de pontos de partida
+  não muda.
 - **FR-10439**: Nenhuma parte desta feature MUST criar, publicar ou exigir Edital publicado, em
   ambiente nenhum.
 
 #### A primeira leva
 
-- **FR-10440**: A primeira leva MUST incluir só os modelos que Q-MR-3 decidir, e cada um só depois de
-  as limitações documentadas em 16/12 serem conferidas na versão do GPS da entrega. A conferência
+- **FR-10440**: A primeira leva MUST incluir só os modelos 1, 2, 3, 5 e 8 do catálogo de 16/12, e
+  cada um só depois de as limitações documentadas em 16/12 serem conferidas na versão do GPS da
+  entrega. A conferência
   MUST ficar registrada junto do modelo: cada limitação, confirmada, resolvida ou mudada.
 - **FR-10441**: Um modelo cuja conferência mostre limitação nova que muda quem é selecionado MUST
   ficar fora da leva, como registro, até a revisão de domínio.
+
+#### A data-âncora (Q-MR-1)
+
+- **FR-10442**: Cada modelo de referência MUST declarar uma data-âncora, que é um dos Eventos dele —
+  o início do período de inscrições, salvo razão escrita no modelo —, e o nome dela como a tela o
+  diz.
+- **FR-10443**: Aplicar MUST exigir a data da âncora, só a data, sem hora. Sem ela a aplicação MUST
+  ser recusada com a mensagem de que falta a data.
+- **FR-10444**: Todos os Eventos do modelo MUST se deslocar pelo mesmo número de dias corridos,
+  preservando a hora local de início e de término, a ordem e os intervalos entre eles. A âncora
+  MUST cair na data informada.
+- **FR-10445**: As datas que não são do Cronograma — a vigência de uma Regra Normativa, por exemplo —
+  MUST NOT se deslocar: são da norma citada, e não do certame.
+- **FR-10446**: A data-âncora MUST entrar na chave de idempotência da aplicação e no evento de
+  trilha (FR-10424).
+- **FR-10447**: A aplicabilidade (FR-10414) MUST ser conferida com a data informada, e, sem ela, com
+  a data do dia. Toda data do derivado MUST continuar sendo item a revisar.
+
+#### O texto de referência (Q-MR-2)
+
+- **FR-10448**: As seções do modelo MUST trazer texto de referência revisado: o texto do edital de
+  referência, reescrito de forma genérica onde só valia para o Cefor, e não a cópia integral do
+  edital.
+- **FR-10449**: Cada seção MUST declarar de que edital de referência foi adaptada.
+- **FR-10450**: Cada seção MUST declarar a lista dos trechos próprios do Cefor que permaneceram no
+  texto — contatos, nomes de curso, polos, resoluções, endereços —, cada um com o motivo de ter
+  ficado. A lista vazia MUST ser declarada como tal.
+- **FR-10451**: A origem e os trechos próprios MUST ficar **fora** do texto da seção: aparecem no
+  detalhe e no banner, e nunca no documento do Edital.
+- **FR-10452**: A suíte MUST falhar quando uma seção não declara a origem ou a lista de trechos
+  próprios. O texto em si, e se a lista está completa, são da revisão de domínio (FR-10433).
+- **FR-10453**: Nada desta feature MUST acrescentar regra de validação à submissão ou à publicação:
+  as advertências e os impedimentos de hoje continuam sendo os únicos.
 
 ### Requisitos de experiência
 
@@ -433,8 +484,13 @@ instituição.
 - **UX-2102**: A frase sobre a verificação (FR-10433) fica no detalhe, perto da ação de aplicar, em
   uma linha: o GPS confere que o modelo funciona nesta versão; conferir se serve ao seu certame é
   seu.
-- **UX-2103**: O que a aplicação pedir (Q-MR-1) fica no próprio detalhe, junto da ação de aplicar,
-  com a orientação do que fazer depois.
+- **UX-2103**: A data-âncora é um campo de data no próprio detalhe, junto da ação de aplicar,
+  rotulado pelo nome da âncora ("Quando abrem as inscrições?"), com uma linha de orientação: as
+  outras datas vêm na mesma distância do edital de referência, e você revê cada uma no Cronograma.
+- **UX-2106**: No banner e no detalhe, os trechos do edital de referência se agrupam por seção, com
+  o caminho para a etapa Conteúdo, como as demais categorias da `188` (UX-1126).
+- **UX-2107**: As duas seções da biblioteca usam os cartões da `188` (UX-1120), com a etiqueta de
+  origem como primeira etiqueta.
 - **UX-2104**: Todas as telas seguem o design system da gestão, sem estilo ou script inline (CSP), e
   são legíveis a 375 px sem rolagem horizontal.
 - **UX-2105**: Confirmações e recusas usam o padrão da gestão: mensagem de sucesso no topo depois do
@@ -496,9 +552,10 @@ instituição.
 
 - Curadoria de modelos de referência pela tela, e editor de modelo.
 - Exportação, importação de biblioteca e portabilidade entre instituições.
-- Evento sem data ou sem hora (o achado A-1), a não ser que Q-MR-1 escolha A.
+- Evento sem data ou sem hora (o achado A-1).
 - Deslocamento do cronograma por data de referência no reaproveitamento e nos modelos da
-  instituição: se Q-MR-1 escolher C, ele vale só para esta origem.
+  instituição: o desta feature vale só para os modelos de referência.
+- Ocultar um modelo de referência numa instalação (Q-MR-4).
 - Anexos em modelo de referência (D-004).
 - Condição de exigência em documento da inscrição (achado A-2) e as demais lacunas de domínio de
   16/12: os modelos as levam como limitações conhecidas.
@@ -512,8 +569,9 @@ instituição.
   continua valendo para os modelos da instituição; os de referência não são registro da instalação.
 - O estado vazio da biblioteca (UX-1125 da `188`) deixa de aparecer enquanto houver modelo de
   referência oferecido (FR-10415).
-- O ponto de partida "Partir de um modelo da instituição" (FR-9022 da `188`) passa a alcançar os
-  modelos do GPS, na forma que Q-MR-4 decidir.
+- O ponto de partida "Partir de um modelo da instituição" (FR-9022 da `188`) passa a se chamar
+  "Partir de um modelo" e a alcançar as duas seções (FR-10438). O detalhe aberto da biblioteca, que
+  hoje cita o nome antigo, acompanha.
 - A trilha ganha a aplicação de modelo de referência. Nenhuma regra de trilha muda.
 
 ## Decisões incorporadas
@@ -541,7 +599,9 @@ Antes de escolher, as duas formas:
 
 O conteúdo canônico leva a Classificação, que é a parte mais valiosa e a que mais erra, e entra pelo
 mesmo núcleo da `188`. A auditoria de 15/12 já indicava esta forma para modelos portáteis (§7, C).
-O preço é que o conteúdo canônico exige instante absoluto, e é por isso que Q-MR-1 existe.
+O preço é que o conteúdo canônico exige instante absoluto. A data-âncora (Q-MR-1) o resolve sem
+sair do formato: o conteúdo guarda instantes absolutos em torno de uma âncora nominal, e a aplicação
+os desloca em dias inteiros (FR-10444) antes do núcleo da cópia.
 
 ### D-003 — A aplicação é o núcleo da cópia, com outra fonte
 
@@ -552,7 +612,7 @@ volta do núcleo, e como cada uma se resolve:
 
 | Dependência | Na `188` | No modelo de referência |
 |---|---|---|
-| O conteúdo | `versao.content` da versão publicada | o conteúdo da versão do catálogo, elevado na leitura |
+| O conteúdo | `versao.content` da versão publicada | o conteúdo da versão do catálogo, elevado na leitura e deslocado pela data-âncora |
 | Os anexos | `_copiar_anexos` busca cada `artifactId` no banco | não há anexos (D-004); a lista vazia não busca nada |
 | A identificação da versão no evento | o identificador da versão publicada, no motivo | a chave, a versão e o resumo, no detalhe |
 | A origem no banner | o Edital-base, a Unidade e a data da versão, lidos do evento | o modelo do GPS, a versão e o edital de referência, lidos do evento |
@@ -578,3 +638,25 @@ Alternativa B. Ele não lê o texto como um jurista, não sabe se a Resolução 
 e não sabe se a ordem de convocação é a que o certame quer. Dizer isso em todo lugar onde o teste
 aparece (FR-10433) é o que evita que um teste verde vire, na leitura de alguém, aprovação de
 conteúdo.
+
+### D-007 — A âncora desloca em dias inteiros, e só o Cronograma
+
+Escolhida a opção C de Q-MR-1 pelo usuário em 21/12. Deslocar em dias, e não em horas, preserva a
+hora local que o edital de referência dá a cada Evento (o "dia inteiro", 00h00 a 23h59, dos modelos
+de 16/12) e os dias da semana relativos. A vigência de Regra Normativa fica onde está porque é data
+da norma citada: deslocá-la inventaria uma vigência que a Resolução não tem. Um campo só, e não uma
+data por Evento: a pessoa ancora o certame, e depois revê cada data na tela de sempre.
+
+### D-008 — A origem do texto fica fora do texto
+
+Escolhida a opção de Q-MR-2 pelo usuário em 21/12. Um marcador dentro da seção iria ao PDF se
+esquecido, e travar a submissão por ele seria regra nova de publicação — o que a `188` evitou para os
+itens a revisar. A lista ao lado do texto orienta sem mudar o que se publica; a homologação continua
+sendo o portão humano.
+
+### D-009 — Uma biblioteca, duas seções, e a instituição primeiro
+
+Escolhida a opção de Q-MR-4 pelo usuário em 21/12. A seção da instituição vem primeiro porque os
+modelos dela nasceram de Editais que a própria instalação publicou; a do GPS é o ponto de partida de
+quem ainda não tem nenhum. Ocultar um modelo do GPS pediria tabela, tela e trilha para um caso que
+não existe numa instalação de uma instituição só; retirá-lo é entrega de código, revista por spec.

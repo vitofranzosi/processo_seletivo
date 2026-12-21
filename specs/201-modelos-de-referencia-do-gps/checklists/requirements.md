@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — três (Q-MR-1, Q-MR-2, Q-MR-4), levadas à clarificação
+- [x] No [NEEDS CLARIFICATION] markers remain — três (Q-MR-1, Q-MR-2, Q-MR-4), levadas à clarificação
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -36,4 +36,5 @@
   exige que o desenho diga como cada dependência se resolve e compare os dois formatos antes de
   escolher; dizê-lo na spec é o que torna a escolha revisável pelo usuário. Os requisitos funcionais
   continuam falando do comportamento.
-- As três marcas e a hipótese de Q-MR-3 vão ao usuário em `/speckit-clarify`.
+- As três marcas e a hipótese de Q-MR-3 foram ao usuário em `/speckit-clarify` (21/12) e estão
+  resolvidas na seção Clarifications.
