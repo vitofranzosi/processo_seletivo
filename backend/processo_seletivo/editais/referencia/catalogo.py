@@ -296,11 +296,64 @@ BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
     ),
 )
 
+INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
+    chave="ingresso-por-titulos-com-reserva",
+    nome="Ingresso em curso por análise de títulos, com reserva de vagas",
+    finalidade=(
+        "Oferta de vagas em especialização, por polo, em que os candidatos são classificados pela "
+        "pontuação de um barema de títulos e experiência, com reserva para pessoas com deficiência "
+        "e para pretos, pardos e indígenas, análise documental e heteroidentificação."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 154/2025 do Cefor/Ifes",
+    limitacoes=(
+        "O quadro de cada polo é o do público geral do edital de referência. Reservar vagas de um "
+        "polo a um público específico — como o Cefor reservou a professores da SECTI, por convênio "
+        "— pede um Perfil para cada público.",
+        "Cinco documentos com condição (o alistamento, dois de candidatos indígenas e a declaração "
+        "de residência em nome de terceiro, além do da SECTI) não vêm: o GPS só admite condição em "
+        "documento obrigatório da convocação.",
+        "O comprovante de colação de grau, entregue até 30 dias depois do início do curso, fica só "
+        "no texto.",
+    ),
+    ancora="97c04eb0-9bcb-470a-b367-0ef5f68f5460",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="8d16247a5216d19974a3580f902c7d7236441a2eebcd76f20007ba2fcebabbb8",
+            resumo_do_arquivo="6d390c2b6b493000bc85216acbf6fa965a12cbe5676218bca79170e6f81d8de4",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/ingresso-por-titulos-com-reserva.md (C-1 a C-5, M4-1 a M4-8)",
+            ),
+            conferencia=(
+                (
+                    "reserva a professores da SECTI dentro de cada polo",
+                    "mudou: decisão do usuário de 21/12 — o quadro é o do público geral",
+                ),
+                (
+                    "quadro PcD acima do percentual publicado",
+                    "resolvida pela mesma decisão: 2 PcD em 36 vagas batem com os 5%",
+                ),
+                ("documentos com condição", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
 MODELOS: tuple = (
     INGRESSO_POR_SORTEIO_SEM_RESERVA,
     CHAMADA_PUBLICA_POR_SORTEIO,
     INGRESSO_POR_SORTEIO_COM_RESERVA,
     BOLSISTA_POR_CARTA_E_ENTREVISTA,
+    INGRESSO_POR_TITULOS_COM_RESERVA,
 )
 
 
