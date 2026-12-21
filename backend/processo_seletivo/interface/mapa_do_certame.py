@@ -147,10 +147,17 @@ def _resumo_da_etapa(etapa):
     return [" · ".join(partes)]
 
 
-def _efeito_em_palavras(valor):
-    if valor == efeitos.PUBLICADO[efeitos.ELIMINA]:
-        return "sai do processo seletivo"
-    return "deixa de concorrer pela reserva e passa a concorrer só na ampla concorrência"
+def _efeito_em_palavras(efeito):
+    """O efeito **lido pelo domínio** (`efeito_desfavoravel`, `efeito_da_ausencia`), em palavras.
+
+    Nunca o valor cru do conteúdo: o nulo de uma Etapa restrita e eliminatória — a da API do
+    rascunho, ou a do acervo reaproveitado — é *elimina* para o motor (a decisão da `164` de que o
+    nulo não é o padrão), e lê-lo aqui como retirada faria o mapa dizer o contrário do que o GPS
+    faz.
+    """
+    if efeito == efeitos.RETIRA_DA_RESERVA:
+        return "deixa de concorrer pela reserva e passa a concorrer só na ampla concorrência"
+    return "sai do processo seletivo"
 
 
 def _destino_da_etapa(etapa, pendentes):
@@ -183,18 +190,18 @@ def _destino_da_etapa(etapa, pendentes):
             f"{_desfavoravel(etapa) if decisoria else 'Abaixo da nota mínima'}: a confirmar."
         )
     else:
-        desfavoravel = etapa.get("unfavorableOutcomeEffect")
+        desfavoravel = efeitos.efeito_desfavoravel(etapa)
         frases.append(
             f"{_desfavoravel(etapa) if decisoria else 'Abaixo da nota mínima'}: "
             f"{_efeito_em_palavras(desfavoravel)}."
         )
-        passagem = ELIMINA if desfavoravel == efeitos.PUBLICADO[efeitos.ELIMINA] else MOVE
+        passagem = MOVE if desfavoravel == efeitos.RETIRA_DA_RESERVA else ELIMINA
     if modelos_de_etapa.EFEITO_DA_AUSENCIA in pendentes:
         frases.append("Quem não comparece: a confirmar.")
     else:
-        ausencia = etapa.get("absenceEffect") or etapa.get("unfavorableOutcomeEffect")
+        ausencia = efeitos.efeito_da_ausencia(etapa)
         frases.append(f"Quem não comparece: {_efeito_em_palavras(ausencia)}.")
-        if ausencia == efeitos.PUBLICADO[efeitos.ELIMINA] and not passagem:
+        if ausencia == efeitos.ELIMINA and not passagem:
             passagem = ELIMINA
     return frases, passagem
 

@@ -380,3 +380,99 @@ def test_as_entradas_novas_do_como_preencher(client, elaborando):
     cronograma = client.get(etapa(elaborando, "cronograma")).content.decode()
     assert 'class="como-preencher"' in cronograma
     assert "<dt>Eventos criados pelas Etapas</dt>" in cronograma
+
+
+# --- a decisão escondida não pode aparecer respondida (code review do #657) ---------------------
+
+
+def _radios(corpo, nome):
+    return re.findall(rf'<input type="radio" id="etapa-0-{nome}-[^"]+"[^>]*>', corpo)
+
+
+def entrevista(**extras):
+    dados = {
+        **didatica(),
+        "etapa-0-id": ETAPA.format(5),
+        "etapa-0-modelo": "entrevista",
+        "etapa-0-name": "Entrevista",
+        "etapa-0-contexto-unfavorableOutcomeEffect": "",
+        "etapa-0-contexto-absenceEffect": "",
+    }
+    return {**dados, **extras}
+
+
+def test_a_decisao_escondida_se_desenha_sem_resposta(client, elaborando):
+    """FR-10113, C-17: com "Sim" confirmado e todas as inscrições, os efeitos estão escondidos; o
+    cartão os desenha sem opção marcada, e não pelo padrão "deixa de concorrer pela reserva" — senão
+    a troca do alcance na tela os mostraria respondidos, e a gravação os confirmaria sem escolha."""
+    _gravar(
+        client,
+        elaborando,
+        entrevista(**{"etapa-0-eliminaResposta": "SIM", "etapa-0-minimumScore": "60"}),
+    )
+    assert _pendentes(elaborando) == []
+    corpo = client.get(etapa(elaborando, "etapas")).content.decode()
+    for nome in ("efeitoDesfavoravel", "efeitoDaAusencia"):
+        radios = _radios(corpo, nome)
+        assert radios and not any("checked" in radio for radio in radios), nome
+
+
+def test_trocar_o_alcance_faz_os_efeitos_aparecerem_pendentes(client, elaborando):
+    """O caminho do code review: "Sim" e depois "Só as inscrições destas Modalidades". O formulário
+    como o cartão o desenha não traz resposta aos efeitos, e a gravação os deixa pendentes."""
+    respondida = {"etapa-0-eliminaResposta": "SIM", "etapa-0-minimumScore": "60"}
+    _gravar(client, elaborando, entrevista(**respondida))
+    _gravar(
+        client,
+        elaborando,
+        entrevista(
+            **respondida,
+            **{
+                "etapa-0-contexto-eliminatory": "PONTUADA",
+                "etapa-0-alcance": "RESTRITA",
+                "etapa-0-modalityCodes": ["PCD"],
+            },
+        ),
+    )
+    assert sorted(_pendentes(elaborando)) == [
+        f"/stages/id={ETAPA.format(5)}/absenceEffect",
+        f"/stages/id={ETAPA.format(5)}/unfavorableOutcomeEffect",
+    ]
+
+
+def test_a_decisoria_de_modelo_traz_o_elimina_sem_resposta_para_a_troca_de_forma(
+    client, elaborando
+):
+    """O caminho do code review: a análise documental é eliminatória, e o "Sim" escondido viria
+    marcado; trocada para "Com pontuação", a pergunta apareceria respondida."""
+    corpo = client.get(
+        reverse("interface:fragmento-etapa", args=[elaborando.id])
+        + "?modelo=analise_documental&indice=0"
+    ).content.decode()
+    radios = _radios(corpo, "eliminaResposta")
+    assert radios and not any("checked" in radio for radio in radios)
+
+
+def test_o_cartao_em_branco_nao_muda(client, elaborando):
+    """A correção vale só para o cartão de modelo: o em branco desenha o padrão da 164."""
+    _gravar(
+        client,
+        elaborando,
+        {
+            "etapa-0-id": ETAPA.format(6),
+            "etapa-0-order": "1",
+            "etapa-0-name": "Verificação",
+            "etapa-0-forma": "DECISORIA",
+            "etapa-0-rotuloFavoravel": "Deferido",
+            "etapa-0-rotuloDesfavoravel": "Indeferido",
+            "etapa-0-eliminatoryDecisoria": "on",
+            "etapa-0-caraterPorForma": "1",
+            "etapa-0-alcance": "RESTRITA",
+            "etapa-0-modalityCodes": ["PCD"],
+            "etapa-0-scheduleEventId": "",
+        },
+    )
+    corpo = client.get(etapa(elaborando, "etapas")).content.decode()
+    retira = re.search(r'<input type="radio" id="etapa-0-efeitoDesfavoravel-retira"[^>]*>', corpo)
+    assert "checked" in retira.group(0)
+    assert "data-modelo" not in corpo

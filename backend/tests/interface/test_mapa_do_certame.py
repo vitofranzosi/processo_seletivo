@@ -351,6 +351,28 @@ def test_a_pendencia_da_decisao_nao_se_repete_como_aviso_no_ponto():
     assert verificacao.a_confirmar
 
 
+def test_o_efeito_nulo_e_lido_como_o_gps_o_le_elimina():
+    """Code review do #657: o nulo da Etapa restrita e eliminatória é *elimina* para o motor (164),
+    e não retirada da reserva. É a Etapa que vem da API do rascunho ou do acervo reaproveitado."""
+    pontos = _ler(_verificacao(efeito=None, ausencia=None))["perfis"][0]["pontos"]
+    verificacao = next(p for p in pontos if p.titulo == "Verificação da autodeclaração")
+    assert verificacao.passagem == ELIMINA
+    assert "«Indeferido»: sai do processo seletivo." in verificacao.prossegue
+    assert "Quem não comparece: sai do processo seletivo." in verificacao.prossegue
+    assert not any("deixa de concorrer" in frase for frase in verificacao.prossegue)
+
+
+def test_a_ausencia_sem_declaracao_segue_o_desfavoravel():
+    """FR-7004 da 164, pela função do domínio: sem o explícito, o mesmo efeito do desfavorável."""
+    pontos = _ler(_verificacao(efeito="RESERVE_REMOVAL", ausencia=None))["perfis"][0]["pontos"]
+    verificacao = next(p for p in pontos if p.titulo == "Verificação da autodeclaração")
+    assert verificacao.passagem == MOVE
+    assert any(
+        frase.startswith("Quem não comparece: deixa de concorrer")
+        for frase in verificacao.prossegue
+    )
+
+
 # --- sorteio, e Perfil sem marco ------------------------------------------------------------
 
 

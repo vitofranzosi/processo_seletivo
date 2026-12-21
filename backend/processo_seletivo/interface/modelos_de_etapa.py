@@ -79,8 +79,15 @@ def estado(etapa, registro):
     registro = registro or {"modelo": modelo.chave, "confirmadas": {}}
     confirmadas = registro.get("confirmadas") or {}
     visiveis = dominio.visiveis(etapa)
+    # **Toda decisão crítica não confirmada no contexto atual, visível ou não.** A escondida também
+    # se desenha sem opção marcada: a folha a esconde, mas a mudança de forma ou de alcance a faz
+    # aparecer na mesma tela, e ela não pode aparecer respondida pelo valor gravado ou pelo padrão
+    # do cartão — chegaria assim à gravação, com o oculto vazio, e seria confirmada sem escolha
+    # (FR-10113, C-17). Confirmada só existe a visível (`confirmadas_na_gravacao`).
     sem_resposta = [
-        campo for campo in visiveis if confirmadas.get(campo) != dominio.contexto(etapa, campo)
+        campo
+        for campo in dominio.DECISOES_CRITICAS
+        if campo not in visiveis or confirmadas.get(campo) != dominio.contexto(etapa, campo)
     ]
     return {
         "chave": modelo.chave,
