@@ -1,7 +1,7 @@
 # 7. Como disponibilizar a biblioteca em outra instalação do GPS
 
 *16/12/2026. Três caminhos, do que funciona hoje em qualquer instalação ao que só serve a um banco
-local. Nenhum altera o produto.*
+local. Nenhum altera o produto. Em 21/12, um quarto caminho, que altera: o modelo do GPS (spec 201).*
 
 ## O que é possível hoje, e o que não é
 
@@ -15,6 +15,24 @@ instalações é o **arquivo de configuração** da `183`.
 | A. Importar o arquivo-modelo num Edital novo | Qualquer instalação, inclusive produção | Perfis, listas, quadro, cronograma, Etapas, barema, documentos, seções, teto e validade | A Classificação, que se compõe com a ficha do modelo |
 | B. Publicar o Edital e pedir a curadoria | A instalação em que o Edital for ofertado | O modelo nativo, com a Classificação, para todas as Unidades | Um certame de verdade: o Edital é publicado e recebe inscrições |
 | C. Reconstruir a biblioteca por roteiro | Banco local ou de testes | Os oito modelos nativos, como neste trabalho | Não serve a produção: publica Editais-base |
+| D. O modelo do GPS, em toda instalação *(acrescentado em 21/12, spec 201)* | Toda instalação, logo depois do deploy, produção inclusive | O modelo inteiro, com a Classificação, na seção "Modelos do GPS" da biblioteca, sem Edital publicado e sem gravação no banco | Cada modelo entra no código só depois da conferência das limitações e da revisão de domínio dele, num PR próprio |
+
+## Caminho D — o modelo do GPS, versionado com o código (spec 201, 21/12)
+
+*Acrescentado em 21/12/2026; o restante deste documento é o trabalho de 16/12, como estava.*
+
+A spec [201](../../specs/201-modelos-de-referencia-do-gps/spec.md) responde ao achado B-1
+([06-lacunas-do-gps.md](06-lacunas-do-gps.md), seção 4) por outro caminho: o modelo de referência
+mora no código, é igual em toda instalação e aparece na biblioteca logo depois do deploy, sem publicar
+Edital nenhum. Ele traz o conteúdo canônico — com a Classificação, que o arquivo do caminho A não
+leva —, e o Cronograma se calcula a partir da data em que as inscrições abrem, informada ao aplicar.
+
+Os modelos 1, 2, 3, 5 e 8 deste catálogo são a primeira leva (Q-MR-3 da 201). **Nenhum entrou
+ainda**: cada um entra num PR próprio, depois de as limitações serem conferidas na versão atual do GPS
+e de a revisão de domínio dele se encerrar — o roteiro guiado do modelo 1 está em
+[doc/revisao-de-dominio-dos-modelos-de-referencia/](../revisao-de-dominio-dos-modelos-de-referencia/ingresso-por-sorteio-sem-reserva.md).
+Os formulários que os editais anexam não vêm com o modelo (Q-MR-5, decidida em 21/12): aparecem como
+anexos que a Unidade acrescenta.
 
 ## Caminho A — o arquivo-modelo, pela importação
 

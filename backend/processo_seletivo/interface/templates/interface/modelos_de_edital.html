@@ -4,8 +4,9 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% if destino %}{% include "interface/_ate_o_edital_na_trilha.html" with edital=destino %} <a href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Compor</a> › {% endif %}<span aria-current="page">Modelos de Edital</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Modelos de Edital</h1>
-<p class="sub">Configurações de processos seletivos escolhidas pela instituição como exemplo. Cada
-  modelo é um Edital já publicado: use-o como ponto de partida e revise o que é da oferta de origem.</p>
+<p class="sub">Configurações de processos seletivos prontas para servir de ponto de partida: as que a
+  instituição escolheu entre os seus Editais publicados e as que vêm com o GPS. Use uma e revise o
+  que é da oferta de origem.</p>
 
 {% if salvo %}<p class="sucesso" role="status" tabindex="-1" autofocus>{{ salvo }}</p>{% endif %}
 
@@ -44,31 +45,69 @@ o âmbar é da gestão para o que pede cuidado, e aqui nada pede (revisão de UX
   </p>
 </form>
 
-{% if fichas %}
-<p class="contadores"><span><strong>{{ fichas|length }}</strong> {{ fichas|length|plural:"modelo,modelos" }}{% if filtrado %} {{ fichas|length|plural:"encontrado,encontrados" }}{% endif %}</span></p>
-<ul class="biblioteca-de-modelos">
-  {% for item in fichas %}{% with ficha=item.ficha %}
-  <li class="cartao cartao-de-modelo">
-    <h2><a href="{{ item.endereco }}">{{ ficha.modelo.nome }}</a></h2>
-    <ul class="etiquetas-do-modelo" aria-label="Características">
-      <li class="etiqueta-categoria">{{ ficha.modelo.get_categoria_display }}</li>
-      {% for caracteristica in ficha.caracteristicas|slice:":4" %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
-    </ul>
-    <p>{{ ficha.modelo.finalidade }}</p>
-    <p class="ajuda">{{ ficha.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ ficha.resumo.etapas|contagem:"Etapa,Etapas" }} · {{ ficha.resumo.eventos|contagem:"evento,eventos" }} · {{ ficha.resumo.documentos|contagem:"documento,documentos" }}</p>
-    <p class="origem-do-modelo">Base: Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.unidade_base }}, versão de {{ ficha.modelo.versao.valid_from|date:"d/m/Y" }}</p>
-  </li>
-  {% endwith %}{% endfor %}
-</ul>
-{% else %}
 {% comment %}
-O vazio diz o que fazer em vez disso (UX-1125), e a razão muda conforme a pessoa procurou ou não.
+Duas seções, a da instituição primeiro (201, FR-10409, D-009): os modelos dela nasceram de Editais
+que esta instalação publicou, e os do GPS são o ponto de partida de quem ainda não tem nenhum. Cada
+seção diz em uma linha que está vazia, ou que nada dela corresponde à busca, sem esconder a outra
+(FR-10411). O vazio que diz o que fazer em vez disso (UX-1125) só aparece quando nenhuma das duas
+tem modelo a mostrar (FR-10415).
 {% endcomment %}
+<section aria-labelledby="da-instituicao-titulo" class="secao-de-modelos">
+  <h2 id="da-instituicao-titulo">Modelos da instituição</h2>
+  {% if fichas %}
+  <p class="contadores"><span><strong>{{ fichas|length }}</strong> {{ fichas|length|plural:"modelo,modelos" }}{% if filtrado %} {{ fichas|length|plural:"encontrado,encontrados" }}{% endif %}</span></p>
+  <ul class="biblioteca-de-modelos">
+    {% for item in fichas %}{% with ficha=item.ficha %}
+    <li class="cartao cartao-de-modelo">
+      <h3><a href="{{ item.endereco }}">{{ ficha.modelo.nome }}</a></h3>
+      <ul class="etiquetas-do-modelo" aria-label="Características">
+        <li class="etiqueta-origem">Modelo da instituição</li>
+        <li class="etiqueta-categoria">{{ ficha.modelo.get_categoria_display }}</li>
+        {% for caracteristica in ficha.caracteristicas|slice:":4" %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
+      </ul>
+      <p>{{ ficha.modelo.finalidade }}</p>
+      <p class="ajuda">{{ ficha.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ ficha.resumo.etapas|contagem:"Etapa,Etapas" }} · {{ ficha.resumo.eventos|contagem:"evento,eventos" }} · {{ ficha.resumo.documentos|contagem:"documento,documentos" }}</p>
+      <p class="origem-do-modelo">Base: Edital {{ ficha.edital_base.number }}/{{ ficha.edital_base.year }} — {{ ficha.unidade_base }}, versão de {{ ficha.modelo.versao.valid_from|date:"d/m/Y" }}</p>
+    </li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% elif filtrado %}
+  <p class="secao-sem-modelo">Nada desta seção corresponde ao que você procurou.</p>
+  {% else %}
+  <p class="secao-sem-modelo">A instituição ainda não disponibilizou modelos de Edital.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="do-gps-titulo" class="secao-de-modelos">
+  <h2 id="do-gps-titulo">Modelos do GPS</h2>
+  {% if do_gps %}
+  <p class="contadores"><span><strong>{{ do_gps|length }}</strong> {{ do_gps|length|plural:"modelo,modelos" }}{% if filtrado %} {{ do_gps|length|plural:"encontrado,encontrados" }}{% endif %}</span></p>
+  <ul class="biblioteca-de-modelos">
+    {% for item in do_gps %}{% with ficha=item.ficha %}
+    <li class="cartao cartao-de-modelo">
+      <h3><a href="{{ item.endereco }}">{{ ficha.modelo.nome }}</a></h3>
+      <ul class="etiquetas-do-modelo" aria-label="Características">
+        <li class="etiqueta-origem">Modelo do GPS</li>
+        <li class="etiqueta-categoria">{{ ficha.modelo.rotulo_da_categoria }}</li>
+        {% for caracteristica in ficha.caracteristicas|slice:":4" %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
+      </ul>
+      <p>{{ ficha.modelo.finalidade }}</p>
+      <p class="ajuda">{{ ficha.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ ficha.resumo.etapas|contagem:"Etapa,Etapas" }} · {{ ficha.resumo.eventos|contagem:"evento,eventos" }} · {{ ficha.resumo.documentos|contagem:"documento,documentos" }}</p>
+      <p class="origem-do-modelo">{{ ficha.origem }}</p>
+    </li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% elif filtrado and ha_modelo_do_gps %}
+  <p class="secao-sem-modelo">Nada desta seção corresponde ao que você procurou.</p>
+  {% else %}
+  <p class="secao-sem-modelo">Esta versão do GPS ainda não traz modelos.</p>
+  {% endif %}
+</section>
+
+{% if not fichas and not do_gps %}
 <div class="vazio">
   {% if filtrado %}
   <p>Nenhum modelo corresponde ao que você procurou.</p>
-  {% else %}
-  <p>A instituição ainda não disponibilizou modelos de Edital.</p>
   {% endif %}
   <p>Você pode compor do zero, partir de um Edital anterior da sua unidade ou partir de um arquivo de configuração — os três ficam na etapa Identificação de um Edital vazio.</p>
   {% if destino %}<p><a class="acao" href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Voltar para a composição</a></p>{% endif %}

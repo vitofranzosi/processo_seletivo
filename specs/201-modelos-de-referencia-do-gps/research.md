@@ -111,7 +111,7 @@ e um segundo salto de revisão (FR-10417, FR-10418).
 **Decisão.** Uma função pura em `editais/domain/referencia.py`:
 `deslocar(conteudo, *, ancora_id, data) -> conteudo`.
 
-1. Lê o Evento `ancora_id` em `schedule.events`; a data local dele (fuso `America/Sao_Paulo`) é a
+1. Lê o Evento `ancora_id` em `schedule`; a data local dele (fuso `America/Sao_Paulo`) é a
    data nominal da âncora.
 2. `dias = data - data_nominal`.
 3. Para cada Evento, `startAt` e `endAt` são convertidos à hora local, somados de `dias` dias como
@@ -124,7 +124,7 @@ e um segundo salto de revisão (FR-10417, FR-10418).
 cronograma, Evento sem término, virada de ano, data no passado.
 
 **A conferência antes de aplicar (FR-10454) é a mesma função.** O detalhe com `ancora=` chama
-`deslocar` sobre o conteúdo elevado e mostra `schedule.events` deslocados — nome, início, término,
+`deslocar` sobre o conteúdo elevado e mostra `schedule` deslocados — nome, início, término,
 dia da semana e as marcas "antes de hoje" e "sábado"/"domingo" —, sem transação. A aplicação chama a
 mesma função com a mesma data, e por isso aplica exatamente o que foi mostrado. Nada guarda as datas
 entre os dois pedidos: a data viaja no formulário.

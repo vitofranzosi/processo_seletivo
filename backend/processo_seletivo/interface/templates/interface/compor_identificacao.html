@@ -16,6 +16,10 @@ do zero é seguir no formulário logo abaixo.
 Desde a `188`, quatro (FR-9022): o modelo da instituição vem logo depois de compor do zero, porque
 é o ponto de partida preparado de propósito para ser reutilizado — o Edital anterior e o arquivo
 são reaproveitamento do que existe. A mesma condição dos outros dois.
+
+Desde a `201` ele se chama "Partir de um modelo" (FR-10438): a biblioteca tem duas seções, os modelos
+da instituição e os do GPS, e o nome antigo prometia só a primeira. O número de pontos de partida e a
+condição não mudam.
 {% endcomment %}
 {% if pode_reaproveitar or pode_importar or pode_partir_de_modelo %}
 <section aria-labelledby="reaproveitar-titulo" class="cartao pontos-de-partida">
@@ -25,8 +29,8 @@ são reaproveitamento do que existe. A mesma condição dos outros dois.
   <ul class="pontos-de-partida-lista">
     <li><strong>Compor do zero</strong> — preencha as etapas a partir desta, no formulário abaixo.</li>
     {% if pode_partir_de_modelo %}
-    <li><strong>Partir de um modelo da instituição</strong> — configurações escolhidas como exemplo,
-      com classificação, barema e documentos; você vê o que vem e o que revisar antes de gravar.
+    <li><strong>Partir de um modelo</strong> — os da instituição e os que vêm com o GPS, com
+      classificação, barema e documentos; você vê o que vem e o que revisar antes de gravar.
       <a class="botao" href="{% url 'interface:modelos-de-edital' %}?edital={{ edital.id }}">Ver os modelos</a></li>
     {% endif %}
     {% if pode_reaproveitar %}

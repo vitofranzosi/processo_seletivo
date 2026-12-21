@@ -333,6 +333,35 @@ def _rotulos_esperados(anexos_esperados):
     return rotulos
 
 
+def textos_livres(conteudo):
+    """`(onde, texto)` de todo texto livre do modelo que vai ao documento (FR-10448, FR-10457).
+
+    As seções, e também os nomes e as descrições de Perfis, Modalidades, Eventos, Etapas e
+    documentos exigidos — o "Requerimento de Matrícula – Anexo II" do 58/2026 cita o anexo no nome
+    do documento, e não numa seção. **O fundamento da Regra Normativa fica de fora**: ele cita outro
+    ato por natureza ("Anexo III da Resolução…"), e a regra não tem como distinguir a remissão.
+    """
+    for secao in secoes_redigidas(conteudo):
+        yield f"a seção «{secao.get('key')}»", secao.get("content")
+    for perfil in conteudo.get("profiles") or []:
+        rotulo = f"o Perfil {perfil.get('code')}"
+        for campo in ("name", "description", "duties"):
+            yield rotulo, perfil.get(campo)
+        for requisito in perfil.get("requirements") or []:
+            yield rotulo, requisito
+        for modalidade in perfil.get("competitionModalities") or []:
+            for campo in ("name", "description"):
+                yield f"a Modalidade {modalidade.get('code')} de {rotulo}", modalidade.get(campo)
+    for evento in eventos(conteudo):
+        yield f"o Evento «{evento.get('description')}»", evento.get("description")
+    for etapa in conteudo.get("stages") or []:
+        yield f"a Etapa «{etapa.get('name')}»", etapa.get("name")
+    for documento in conteudo.get("documentRequirements") or []:
+        rotulo = f"o documento exigido «{documento.get('name')}»"
+        for campo in ("name", "instructions"):
+            yield rotulo, documento.get(campo)
+
+
 def _metodos(conteudo):
     if isinstance(conteudo.get("drawMethod"), dict):
         yield conteudo["drawMethod"]
@@ -416,12 +445,9 @@ def conferir_arquivo(arquivo, *, ancora_id):
 
     # 9 — todo anexo citado é esperado (FR-10457).
     esperados = _rotulos_esperados(arquivo.get("anexos_esperados"))
-    for secao in secoes_redigidas(conteudo):
-        for rotulo in sorted(rotulos_de_anexo(secao.get("content")) - esperados):
-            problemas.append(
-                f"regra 9: a seção «{secao.get('key')}» cita o ANEXO {rotulo}, que não é anexo "
-                "esperado"
-            )
+    for onde, texto in textos_livres(conteudo):
+        for rotulo in sorted(rotulos_de_anexo(texto) - esperados):
+            problemas.append(f"regra 9: {onde} cita o ANEXO {rotulo}, que não é anexo esperado")
 
     # 10 — todo Perfil com marco tem efeito esperado, com a cláusula (FR-10459).
     verificacao = arquivo.get("verificacao")

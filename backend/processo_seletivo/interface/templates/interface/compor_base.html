@@ -88,7 +88,39 @@ que responde *de qual configuração partimos* depois de a origem ser retificada
 **duas** datas porque uma Retificação rematerializa uma versão por fronteira temporal: só a data de
 vigência não distingue duas linhas diferentes.
 {% endcomment %}
-{% if origem_reaproveitada.modelo %}
+{% if origem_reaproveitada.referencia %}
+{% comment %}
+O Edital que partiu de um modelo do GPS (201, FR-10425, FR-10429, UX-2106). Tudo vem do evento da
+aplicação, e nada do catálogo de agora: uma versão nova, um nome novo ou a retirada do modelo não
+mudam o que este Edital diz de si. Os trechos do edital de referência se agrupam pela etapa onde se
+corrigem, como as demais categorias. Nenhum link para página de gestão.
+{% endcomment %}
+{% with origem=origem_reaproveitada.referencia %}
+{% if modelo_aplicado %}<p class="sucesso" role="status">Configuração do modelo do GPS “{{ origem.nome }}” aplicada. Revise o que é do edital de referência antes de submeter.</p>{% endif %}
+<div class="aviso" role="status">
+  <p><strong>Este Edital partiu do modelo do GPS “{{ origem.nome }}”, versão {{ origem.versao }}</strong>{% if origem.lancada_em %}, de {{ origem.lancada_em|date:"d/m/Y" }}{% endif %} — adaptado do {{ origem.edital_de_referencia }}.
+    {% if origem.ancora_data %}As datas do Cronograma foram calculadas a partir de {{ origem.ancora_data|date:"d/m/Y" }}{% if origem.ancora_evento %} ({{ origem.ancora_evento|lower }}){% endif %}, e você pode mudar qualquer uma.{% endif %}
+    São {{ origem.total|contagem:"informação,informações" }} do edital de referência, que não valem para este Edital até alguém conferi-las.</p>
+  {% if origem.grupos_da_etapa %}
+  <p><strong>Nesta etapa:</strong></p>
+  {% include "interface/_itens_a_revisar.html" with grupos=origem.grupos_da_etapa edital=None %}
+  {% endif %}
+  {% if origem.demais_grupos %}
+  <details class="revisar-tudo">
+    <summary>{% if origem.grupos_da_etapa %}O que revisar nas outras etapas{% else %}Ver o que revisar{% endif %}</summary>
+    {% include "interface/_itens_a_revisar.html" with grupos=origem.demais_grupos edital=edital %}
+  </details>
+  {% endif %}
+  {% if editavel and origem.na_identificacao %}<p><a href="{% url 'interface:modelos-de-edital' %}?edital={{ edital.id }}">Escolher outro modelo</a> · <a href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></p>{% endif %}
+</div>
+{% endwith %}
+{% with n=origem_reaproveitada.metodos_sem_a_extracao %}{% if n %}
+<p class="aviso" role="status"><strong>A extração do sorteio não veio do modelo.</strong>
+  Declare, na etapa <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Classificação</a>,
+  o concurso e quando ele acontece — {% if n == 1 %}1 método do sorteio espera{% else %}{{ n }} métodos do sorteio esperam{% endif %}
+  a extração deste certame. Sem a extração, o Edital não é submetido.</p>
+{% endif %}{% endwith %}
+{% elif origem_reaproveitada.modelo %}
 {% comment %}
 O Edital que partiu de um modelo da instituição (188, FR-9033 a FR-9036). Tudo vem do evento da
 aplicação, e nada do modelo de agora: renomear ou descontinuar o modelo depois não muda o que este

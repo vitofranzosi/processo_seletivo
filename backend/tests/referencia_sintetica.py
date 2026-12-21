@@ -388,3 +388,10 @@ def catalogo_alterado(pasta, alterar, *, numero=1, modelo=MODELO):
         resumo_do_conteudo=canonical_sha256(dados["conteudo"]),
     )
     return Catalogo((replace(modelo, versoes=(versao,), atual=numero),), pasta)
+
+
+def textos_fora_do_documento():
+    """A origem, os motivos e as limitações do sintético: nada disso pode ir ao documento."""
+    from processo_seletivo.editais.domain.referencia import textos_fora_do_documento as fora
+
+    return fora(arquivo(), MODELO.limitacoes)

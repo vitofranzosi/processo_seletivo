@@ -250,6 +250,25 @@ def test_regra_9_anexo_citado_que_nao_e_esperado():
     assert "ANEXO IV" in problemas[0]
 
 
+def test_regra_9_o_nome_do_documento_tambem_e_texto_do_modelo():
+    """O 58/2026 cita o Anexo II no nome do documento exigido, e não numa seção (FR-10448)."""
+
+    def alterar(arquivo):
+        arquivo["conteudo"]["documentRequirements"][0]["name"] = "Requerimento – Anexo V"
+
+    problemas = _conferir(alterar)
+    assert _regras(problemas) == {"regra 9"}
+    assert "o documento exigido «Requerimento – Anexo V» cita o ANEXO V" in problemas[0]
+
+
+def test_regra_9_o_fundamento_da_norma_cita_outro_ato_e_fica_de_fora():
+    def alterar(arquivo):
+        modalidade = arquivo["conteudo"]["profiles"][0]["competitionModalities"][0]
+        modalidade["normativeRule"] = {"foundation": "Anexo III da Resolução CS nº 1/2020"}
+
+    assert _conferir(alterar) == []
+
+
 def test_regra_10_perfil_que_classifica_sem_efeito_esperado():
     def alterar(arquivo):
         del arquivo["verificacao"]["perfis"]["PON"]["clausula"]

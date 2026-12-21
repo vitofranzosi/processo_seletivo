@@ -11,7 +11,7 @@
 .biblioteca-de-modelos{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:1rem;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),24rem))}
 .cartao-de-modelo{display:flex;flex-direction:column;gap:.5rem;min-width:0}
-.cartao-de-modelo h2{font-size:1.125rem;margin:0}
+.cartao-de-modelo h3{font-size:1.125rem;margin:0}
 .cartao-de-modelo p{margin:0;overflow-wrap:anywhere}
 .cartao-de-modelo .origem-do-modelo{margin-top:auto}
 .etiquetas-do-modelo{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
@@ -41,3 +41,30 @@ section.origem-do-modelo{margin:0 0 1.5rem}
 .bases-do-modelo ul{list-style:none;margin:0;padding:0}
 .bases-do-modelo li{display:flex;gap:.5rem;align-items:flex-start;padding:.35rem 0;border-top:1px solid var(--fundo)}
 .bases-do-modelo label{overflow-wrap:anywhere}
+/* Os modelos do GPS (201). A biblioteca em duas seções, cada uma com a sua linha de vazio; a
+   etiqueta de origem é a primeira de cada cartão (UX-2107), e se distingue da categoria pela borda,
+   e não só pela cor. A tabela das datas calculadas tem duas colunas, e a marca vai escrita (UX-2108):
+   cabe a 375 px sem rolagem horizontal. */
+.secao-de-modelos{margin:0 0 1.75rem}
+.secao-de-modelos>h2{margin:0 0 .5rem}
+.secao-sem-modelo{color:var(--texto-fraco);margin:0 0 1rem}
+.etiquetas-do-modelo .etiqueta-origem{background:var(--branco);color:var(--texto);
+  border:1px solid var(--texto-fraco)}
+.formulario-da-ancora{margin:0 0 1rem}
+.formulario-da-ancora .campo{max-width:var(--leitura)}
+.datas-calculadas{width:100%;border-collapse:collapse;margin:0 0 1rem}
+.datas-calculadas caption{text-align:left;font-weight:600;margin:0 0 .4rem}
+/* `break-word`, e não `anywhere`: o segundo encolhe a largura mínima da coluna e partia "Publicação"
+   no meio da palavra a 375 px. O nome do Evento fica com ~40% e quebra só entre palavras. */
+.datas-calculadas th,.datas-calculadas td{text-align:left;vertical-align:top;padding:.4rem .5rem;
+  border-bottom:1px solid var(--borda);overflow-wrap:break-word}
+.datas-calculadas tbody th{width:40%}
+.datas-calculadas thead th{font-size:.8125rem;color:var(--texto-fraco)}
+.marca-da-data{display:inline-block;margin:.2rem .35rem 0 0;padding:.05rem .45rem;font-size:.75rem;
+  border:1px solid var(--vermelho);border-radius:10px;color:var(--texto)}
+.verificacao-do-modelo{margin:0 0 .75rem}
+.modelo-inteiro{margin:0 0 1.5rem;border:1px solid var(--borda);border-radius:6px;padding:.5rem 1rem}
+.modelo-inteiro summary{cursor:pointer;font-weight:600}
+.modelo-inteiro h3{font-size:1rem;margin:1rem 0 .35rem}
+.texto-da-secao{max-width:var(--leitura);overflow-wrap:anywhere}
+.limitacoes-do-modelo{margin:0 0 .75rem;padding-left:1.25rem}

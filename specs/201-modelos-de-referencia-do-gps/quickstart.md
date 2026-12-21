@@ -25,6 +25,13 @@ Esperado: um caso por modelo do catálogo em cada verificação de `test_modelos
 
 ## 2. A instalação recém-preparada (SC-4200, SC-4201)
 
+**Enquanto o catálogo da entrega estiver vazio** — até o primeiro modelo real passar pela revisão de
+domínio —, a seção "Modelos do GPS" diz "Esta versão do GPS ainda não traz modelos", e os passos 3 a 7
+não têm o que abrir. A implementação de 21/12 os percorreu num `ps_201_demo` recém-preparado com o
+servidor rodando por um roteiro descartável, fora do repositório, que punha o catálogo do modelo
+sintético (`tests/referencia_sintetica.py`) no lugar do da entrega; a submissão (passo 7) ficou com o
+teste de interface, que a faz com a Caixa simulada da suíte, para não consultar a Caixa de verdade.
+
 ```bash
 createdb ps_201_demo
 ```
@@ -73,7 +80,7 @@ arquivo `editais/referencia/modelos/<chave>/vN.json` continua no repositório. A
 shell, devolve o resumo aplicado do evento:
 
 ```bash
-cd backend && uv run python manage.py shell -c "from processo_seletivo.auditoria.models import RegistroAuditoria as R; from processo_seletivo.editais.application.modelos_de_referencia import reconstruir; e=R.objects.filter(operation='APLICAR_MODELO_DE_REFERENCIA').latest('occurred_at'); print(reconstruir(e).resumo == e.detalhe['resumo_aplicado'])"
+cd backend && uv run python manage.py shell -c "from processo_seletivo.auditoria.models import RegistroAuditoria as R; from processo_seletivo.editais.application.modelos_de_referencia import reconstruir; e=R.objects.filter(operation='APLICAR_MODELO_DE_REFERENCIA').latest('occurred_at'); print(reconstruir(e)[1] == e.detalhe['resumo_aplicado'])"
 ```
 
 Esperado: `True`.

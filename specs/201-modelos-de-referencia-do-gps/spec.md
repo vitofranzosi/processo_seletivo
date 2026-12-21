@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Clarificada com o usuário em 21/12/2026 (Q-MR-1 a Q-MR-4); revista em 21/12 contra as
-quatro decisões (§Revisão de 21/12)
+**Status**: Clarificada com o usuário em 21/12/2026 (Q-MR-1 a Q-MR-5); revista em 21/12 contra as
+quatro primeiras decisões (§Revisão de 21/12)
 
 **Input**: "Uma unidade iniciando a operação poderia ter a possibilidade de importar um modelo de
 edital ao invés de iniciar do zero." (usuário, 21/12/2026). Modelos de Edital versionados com o
@@ -93,8 +93,9 @@ fora (§Out of Scope).
 
 ### Session 2026-12-21
 
-*As quatro decisões são do usuário. Foram levadas com as opções, o custo de cada uma e a
-recomendação, e o usuário escolheu a recomendada nas quatro.*
+*As cinco decisões são do usuário. Foram levadas com as opções, o custo de cada uma e a
+recomendação, e o usuário escolheu a recomendada nas cinco. A quinta veio depois da revisão de
+21/12, que a tinha deixado como pergunta que não bloqueia a implementação.*
 
 - Q: Como o modelo de referência traz o Cronograma, dado que todo Evento exige data e hora e a
   estrutura se liga a Eventos? (Q-MR-1) → A: **datas relativas a uma data-âncora informada na
@@ -112,6 +113,12 @@ recomendação, e o usuário escolheu a recomendada nas quatro.*
   duas seções** ("Modelos da instituição" e "Modelos do GPS"), etiqueta de origem nos cartões, busca
   e filtro sobre as duas, um só ponto de partida "Partir de um modelo"; **o curador não edita nem
   oculta modelo do GPS** — retirá-lo é entrega de código. Ver FR-10409, FR-10436 e FR-10438.
+- Q: O GPS deveria distribuir com o modelo os formulários que os editais de referência anexam —
+  procuração, autodeclaração, termo de consentimento para tratamento de dados pessoais, declaração
+  da chefia —, como arquivos versionados com o código? (Q-MR-5) → A: **não distribuir
+  formulários-modelo nesta entrega**. Os anexos esperados continuam visíveis no detalhe e no banner,
+  como anexos a acrescentar na etapa Anexos (FR-10456, D-004). Distribuí-los, se um dia for o caso, é
+  incremento próprio, com resumo, conferência e PDF/A dos arquivos.
 
 ### Revisão de 21/12
 
@@ -135,12 +142,6 @@ usuário mudou; o que mudou é o que a spec deixava implícito ou errado:
 
 ### Perguntas ao usuário que não bloqueiam a implementação
 
-- **Q-MR-5 — Formulários-modelo.** Os editais de referência anexam formulários — procuração,
-  autodeclaração, termo de consentimento para tratamento de dados pessoais, declaração da chefia.
-  O GPS deveria distribuí-los com o modelo, como arquivos versionados com o código? *Recomendação:
-  não nesta entrega.* O termo de dados pessoais nomeia o controlador, que é da Unidade, e distribuir
-  arquivos pede resumo, conferência e PDF/A próprios. O modelo os declara como anexos esperados
-  (D-004). Se a resposta for sim, é incremento próprio, depois desta entrega.
 - **Q-MR-6 — Quem faz a revisão de domínio.** Cada versão precisa do registro de quem a revisou, e em
   que papel (FR-10401). Quem o usuário designa para os modelos 1, 2, 3, 5 e 8? A resposta bloqueia
   a **inclusão** de cada modelo, e não a implementação: o código avança com um modelo sintético de
@@ -689,7 +690,7 @@ instituição.
   instituição: o desta feature vale só para os modelos de referência.
 - Ocultar um modelo de referência numa instalação (Q-MR-4).
 - Arquivo anexo em modelo de referência, inclusive formulários-modelo distribuídos com o GPS
-  (D-004); a pergunta Q-MR-5 ao usuário decide se uma entrega futura os distribui.
+  (D-004); decidido pelo usuário em 21/12 (Q-MR-5): não nesta entrega.
 - Condição de exigência em documento da inscrição (achado A-2) e as demais lacunas de domínio de
   16/12: os modelos as levam como limitações conhecidas.
 - Os modelos 4, 6 e 7 do catálogo de 16/12, até a revisão de domínio deles.
@@ -765,8 +766,8 @@ e um formulário que é da Unidade — o termo de dados pessoais nomeia o contro
 entrega: nenhum arquivo; a remissão ao que o GPS publica estruturado se reescreve; e cada formulário
 vira anexo esperado, listado no detalhe e no banner, que a Unidade acrescenta na etapa Anexos com o
 rótulo que o texto cita (FR-10456, FR-10457). A suíte recusa o arquivo anexo (FR-10406), para que o
-núcleo nunca procure no banco um artefato que não existe. Se a instituição preferir distribuir os
-formulários, é Q-MR-5.
+núcleo nunca procure no banco um artefato que não existe. Em 21/12 o usuário decidiu não
+distribuí-los nesta entrega (Q-MR-5).
 
 ### D-005 — Versão lançada é imutável, e fica no repositório
 
