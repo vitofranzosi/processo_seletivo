@@ -105,6 +105,15 @@ def test_deslocar_nao_altera_o_conteudo_recebido():
     assert base == guardado
 
 
+def test_a_janela_da_ancora_cobre_o_que_o_cronograma_alcanca():
+    """Nas bordas da janela, o deslocamento não estoura o que `datetime` representa."""
+    for data in (referencia.ANCORA_MINIMA, referencia.ANCORA_MAXIMA):
+        assert referencia.ancora_aceitavel(data)
+        referencia.deslocar(conteudo(), ancora_id=sintetico.ANCORA, data=data)
+    assert not referencia.ancora_aceitavel(date(9999, 12, 31))
+    assert not referencia.ancora_aceitavel(date(1, 1, 1))
+
+
 # ---- a conferência antes de aplicar (FR-10454) --------------------------------------------------
 
 

@@ -63,8 +63,8 @@ VERSAO_DO_DETALHE = 1
 
 FALTA_A_ANCORA = (
     "ancora_obrigatoria",
-    "Informe a data para calcular o Cronograma: sem ela o modelo não tem como dar data aos "
-    "Eventos.",
+    "Informe a data para calcular o Cronograma, entre 2000 e 2100: sem ela o modelo não tem como "
+    "dar data aos Eventos.",
     422,
 )
 
@@ -229,12 +229,13 @@ def aplicacoes_do_modelo_de_referencia(chave, versao=None):
 
 
 def _data(valor):
-    if isinstance(valor, date):
-        return valor
-    try:
-        return date.fromisoformat(str(valor or "").strip())
-    except ValueError:
-        return None
+    """A data informada, ou `None` quando falta, não é data ou cai fora da janela aceita."""
+    if not isinstance(valor, date):
+        try:
+            valor = date.fromisoformat(str(valor or "").strip())
+        except ValueError:
+            return None
+    return valor if referencia.ancora_aceitavel(valor) else None
 
 
 def aplicar_modelo_de_referencia(

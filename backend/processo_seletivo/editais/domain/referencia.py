@@ -72,6 +72,19 @@ DIAS_DA_SEMANA = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "
 # ---- o deslocamento -----------------------------------------------------------------------------
 
 
+# A janela em que a data-âncora se aceita. O Cronograma de um modelo se estende por meses em volta
+# dela, e uma data no ano 9999 ou no ano 1 levaria um Evento para fora do que `datetime` representa:
+# `OverflowError`, e a gestão respondia 500 em vez da recusa junto do campo. A janela é larga de
+# propósito — a âncora no passado é aceita, porque é rascunho (spec, casos-limite) —, e só existe
+# para que nenhuma data digitada derrube a página.
+ANCORA_MINIMA = date(2000, 1, 1)
+ANCORA_MAXIMA = date(2100, 12, 31)
+
+
+def ancora_aceitavel(data: date) -> bool:
+    return ANCORA_MINIMA <= data <= ANCORA_MAXIMA
+
+
 def eventos(conteudo):
     return [evento for evento in conteudo.get("schedule") or [] if isinstance(evento, dict)]
 

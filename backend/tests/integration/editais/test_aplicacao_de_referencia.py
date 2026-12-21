@@ -209,7 +209,7 @@ def test_rascunho_cheio_so_e_substituido_com_confirmacao(destino, ator):
     assert referencia._local(inscricoes.start_at.isoformat()).date() == date(2027, 8, 2)
 
 
-@pytest.mark.parametrize("ancora", [None, "", "amanhã", "2027-02-30"])
+@pytest.mark.parametrize("ancora", [None, "", "amanhã", "2027-02-30", "9999-12-31", "0001-01-01"])
 def test_sem_data_valida_a_aplicacao_e_recusada_e_nada_e_gravado(destino, ator, ancora):
     """FR-10443."""
     antes = contagens()

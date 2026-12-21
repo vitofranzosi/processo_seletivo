@@ -332,13 +332,31 @@ def test_as_datas_calculadas_nao_gravam_nada_e_marcam_o_que_ficou_para_tras(
     assert vazio_sem_publicado.revision == revisao
 
 
+@pytest.mark.parametrize("ancora", ["31-02-2027", "9999-12-31", "0001-01-01"])
 def test_a_data_invalida_volta_junto_do_campo(
+    client, seletor_ligado, catalogo_sintetico, vazio_sem_publicado, ancora
+):
+    """A data fora da janela não derruba a página: antes, o ano 9999 levava um Evento além do que
+    `datetime` representa, e a gestão respondia 500."""
+    entrar(client)
+    resposta = client.get(detalhe(edital=vazio_sem_publicado, ancora=ancora))
+    assert resposta.status_code == 200
+    pagina = resposta.content.decode()
+    assert 'id="erro-ancora"' in pagina
+    assert "datas-calculadas" not in pagina
+
+
+def test_aplicar_com_data_fora_da_janela_volta_com_a_recusa_no_campo(
     client, seletor_ligado, catalogo_sintetico, vazio_sem_publicado
 ):
     entrar(client)
-    pagina = client.get(detalhe(edital=vazio_sem_publicado, ancora="31-02-2027")).content.decode()
-    assert 'id="erro-ancora"' in pagina
-    assert "datas-calculadas" not in pagina
+    resposta = client.post(
+        reverse("interface:modelo-de-referencia-aplicar", args=[sintetico.CHAVE]),
+        {"edital": vazio_sem_publicado.id, "ancora": "9999-12-31", "chave_idempotencia": "ui-9999"},
+    )
+    assert resposta.status_code == 422
+    assert 'id="erro-ancora"' in resposta.content.decode()
+    assert not vazio_sem_publicado.perfis.exists()
 
 
 def test_aplicar_sem_data_volta_ao_detalhe_com_a_recusa_no_campo(

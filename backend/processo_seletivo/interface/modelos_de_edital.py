@@ -32,6 +32,7 @@ from processo_seletivo.editais.application.reaproveitamento import (
     rascunho_vazio,
 )
 from processo_seletivo.editais.domain.modelos import titulo_sem_o_numero
+from processo_seletivo.editais.domain.referencia import ancora_aceitavel
 from processo_seletivo.editais.models.modelos import (
     FINALIDADE_MAXIMA,
     NOME_MAXIMO,
@@ -461,7 +462,10 @@ def _data_da_ancora(valor):
     valor = (valor or "").strip()
     if not valor:
         return None
-    return date.fromisoformat(valor)
+    data = date.fromisoformat(valor)
+    if not ancora_aceitavel(data):
+        raise ValueError(valor)
+    return data
 
 
 def _contexto_da_referencia(
@@ -511,7 +515,7 @@ def detalhe_de_referencia(request, chave):
         try:
             ancora = _data_da_ancora(request.GET.get("ancora"))
         except ValueError:
-            erro_da_ancora = "Informe uma data válida, como 02/03/2027."
+            erro_da_ancora = "Informe uma data válida entre 2000 e 2100, como 02/03/2027."
     return render(
         request,
         "interface/modelo_de_referencia.html",
