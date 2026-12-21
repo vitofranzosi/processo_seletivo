@@ -121,7 +121,7 @@ prs = [569, 576, 580, 582, 584, 585, 587, 589]
 
 [[sem_nota]]
 motivo = "A Visão do Sistema e as notas das próprias Novidades: a nota de cada capacidade cita o PR do código, e a página já diz o que mudou."
-prs = [609, 615, 618, 619, 621, 623, 628, 642, 652]
+prs = [609, 615, 618, 619, 621, 623, 628, 642, 652, 654]
 
 [[sem_nota]]
 motivo = "Só no ambiente de homologação: o envio real de e-mail, com cópia no coletor de teste, é infraestrutura da validação, e não chega a quem opera em produção."
