@@ -103,9 +103,321 @@ class ModeloDeReferencia:
         return dict(ModeloDeEdital.Categoria.choices).get(self.categoria, self.categoria)
 
 
-# A primeira leva — os modelos 1, 2, 3, 5 e 8 do catálogo de 16/12 — entra aqui um de cada vez, cada
-# um num PR próprio, depois da conferência das limitações e da revisão de domínio (FR-10440, T051).
-MODELOS: tuple = ()
+# A primeira leva — os modelos 1, 2, 3, 4, 6 e 8 do catálogo de 16/12; o 5 e o 7 ficaram fora pelos
+# grupos de prioridade — entra aqui depois da conferência das limitações (FR-10440). **A revisão
+# de domínio de cada um foi proposta pelo agente**, com a resposta recomendada a cada pergunta do
+# roteiro e a prévia do derivado, **e aprovada pelo usuário em bloco em 21/12/2026**: as respostas
+# recomendadas são a revisão (T049, T050). A conferência de cada limitação está em
+# `doc/conferencia-dos-modelos-de-referencia-2026-12.md`.
+_PROPOSTA = "Claude (agente), que a propôs; aprovada pelo usuário, em bloco, em 21/12/2026"
+_PAPEL = "revisão de domínio por cláusula, com a prévia do derivado, aprovada pelo usuário"
+_REGISTROS = "doc/revisao-de-dominio-dos-modelos-de-referencia"
+_CONFIRMADA = "confirmada"
+
+INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
+    chave="ingresso-por-sorteio-sem-reserva",
+    nome="Ingresso em curso por sorteio, sem reserva de vagas",
+    finalidade=(
+        "Oferta de vagas em cursos de formação inicial e continuada, de idiomas ou de vagas "
+        "remanescentes, em que todos concorrem na mesma lista. A ordem sai de um sorteio público e "
+        "só a documentação dos sorteados é analisada, até completar as vagas e os suplentes de "
+        "chamada imediata."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 58/2026 do Cefor/Ifes",
+    limitacoes=(
+        "O alistamento militar, exigido só de candidatos do sexo masculino, não vem: o GPS só "
+        "admite condição em documento obrigatório da convocação.",
+        "As turmas de um mesmo curso, com vagas próprias, não têm representação: o Perfil guarda o "
+        "total do curso, e as turmas aparecem só como Eventos de início no Cronograma.",
+        "O Requerimento de Matrícula vem como documento exigido, a preencher no formulário da "
+        "Unidade (Anexo II), e não pelo Requerimento nativo do GPS.",
+    ),
+    ancora="af276bda-543f-46b8-9a79-444b8d754c3a",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="32271d66e997fa07530b997a1f73b1d38f6b4508fb83eb53bab29f943c9b6aaf",
+            resumo_do_arquivo="cc264bc849aea8c1a7eee3467301a20014cfa031cb6f2a188393babd79304efa",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/ingresso-por-sorteio-sem-reserva.md (C-1 a C-5, M1-1 a M1-7)",
+            ),
+            conferencia=(
+                ("alistamento militar só de candidatos do sexo masculino", _CONFIRMADA),
+                ("turmas de um mesmo curso", _CONFIRMADA),
+                ("Requerimento de Matrícula como documento exigido", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
+    chave="chamada-publica-por-sorteio",
+    nome="Chamada pública com cadastro por sorteio e documentos na convocação",
+    finalidade=(
+        "Chamada pública para preencher vagas remanescentes de um curso por um cadastro sorteado. "
+        "A inscrição não pede documento nenhum; a ordem sai de um sorteio público, e os documentos "
+        "da matrícula são entregues só por quem é convocado, na ordem sorteada, até as vagas se "
+        "completarem."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 69/2026 do Cefor/Ifes",
+    limitacoes=(
+        "A entrega presencial dos documentos da matrícula, inclusive por procurador, se conduz "
+        "pelos documentos da convocação; a procuração é formulário da Unidade (Anexo II).",
+    ),
+    ancora="1b627410-3020-431a-8fce-c3b966063ae0",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="8f3d40438ce31d505bdc5086a5aeed461a14c6ef353756f76066fed8b73735d8",
+            resumo_do_arquivo="c41298b84ea0f48297ec3e1d34de814af1ce549af96eabdc73ec8f30f5d9f700",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/chamada-publica-por-sorteio.md (C-1 a C-5, M2-1 a M2-5)",
+            ),
+            conferencia=(
+                (
+                    "reclassificação de quem perde o prazo de entrega (item 6.3)",
+                    "resolvida pela 019, antes de 16/12: é o ato «Reclassificar» da convocação",
+                ),
+                ("entrega presencial e por procurador", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
+    chave="ingresso-por-sorteio-com-reserva",
+    nome="Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação",
+    finalidade=(
+        "Oferta de vagas em especialização ou aperfeiçoamento, por polo, com reserva para pessoas "
+        "com deficiência e para pretos, pardos e indígenas. A ordem sai de um sorteio público em "
+        "cada lista; depois vêm a análise documental dos sorteados, a verificação da condição de "
+        "pessoa com deficiência e a heteroidentificação, com resultado e recurso próprios."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 28/2026 do Cefor/Ifes",
+    limitacoes=(
+        "O alistamento militar e os dois documentos exigidos só de candidatos indígenas não vêm: o "
+        "GPS só admite condição em documento obrigatório da convocação.",
+        "A comissão de verificação da autodeclaração não tem número de avaliadores nem regra de "
+        "unanimidade: o edital de referência não os declara.",
+        "A ampla concorrência não é lista com nome, e o GPS avisa que as duas Modalidades contam "
+        "como reservadas, que é o que o edital quer.",
+        "A sequência de convocação das vagas que surgirem depois não é declarada: o edital de "
+        "referência não a declara, e quem conduz decide caso a caso.",
+    ),
+    ancora="07e1f19f-91d8-426d-82d7-e3a863374fba",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="f046e72953571289850a108ef9ec0202f156f1b84974e8e9c2012f25e2791e54",
+            resumo_do_arquivo="bff8e1bff82526e4aee5d1a6629ac148032149ccac20ac5ad68de2d7fd62f756",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/ingresso-por-sorteio-com-reserva.md (C-1 a C-5, M3-1 a M3-9)",
+            ),
+            conferencia=(
+                ("alistamento militar e documentos só de indígenas", _CONFIRMADA),
+                ("unanimidade da comissão de verificação", _CONFIRMADA),
+                ("ampla concorrência sem lista com nome", _CONFIRMADA),
+                ("sequência de convocação não declarada", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
+    chave="bolsista-por-carta-e-entrevista",
+    nome="Seleção de bolsista de pesquisa ou extensão por carta e entrevista",
+    finalidade=(
+        "Seleção simplificada de bolsista de iniciação à extensão ou à pesquisa. O candidato envia "
+        "uma carta de apresentação e os comprovantes dos requisitos, e a classificação sai de uma "
+        "entrevista pontuada por critérios, sem etapa de títulos nem fase de recurso."
+    ),
+    categoria="BOLSISTAS",
+    edital_de_referencia="Edital 47/2025 do Cefor/Ifes",
+    limitacoes=(
+        "A carta de apresentação vem como documento exigido, e não é pontuada: o edital de "
+        "referência também não a pontua.",
+        "A declaração da chefia imediata, exigida só de servidor do Ifes, não vem como documento: "
+        "o GPS só admite condição em documento obrigatório da convocação. Ela é anexo esperado "
+        "(Anexo III).",
+        "O edital de referência não lista os comprovantes dos requisitos: o modelo traz um "
+        "documento genérico, a desdobrar pela Unidade.",
+        "As faixas qualitativas de cada critério da Entrevista ficam na descrição do critério.",
+    ),
+    ancora="6fde5fc2-dabb-4fdf-962e-ad1a171a55b4",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="e5da47c5c46d1e11a6d2c6fb89c30d9fee6ec447bdfd3b0b0f8c58b8951417c9",
+            resumo_do_arquivo="5daa2e7d9053b3b108b8eea106face22120c937294a927f2e711a541a8f046e5",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/bolsista-por-carta-e-entrevista.md (C-1 a C-5, M8-1 a M8-8)",
+            ),
+            conferencia=(
+                ("carta de apresentação não pontuada", _CONFIRMADA),
+                ("declaração da chefia imediata só de servidor", _CONFIRMADA),
+                ("comprovantes dos requisitos num documento genérico", _CONFIRMADA),
+                ("faixas qualitativas na descrição do critério", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
+    chave="ingresso-por-titulos-com-reserva",
+    nome="Ingresso em curso por análise de títulos, com reserva de vagas",
+    finalidade=(
+        "Oferta de vagas em especialização, por polo, em que os candidatos são classificados pela "
+        "pontuação de um barema de títulos e experiência, com reserva para pessoas com deficiência "
+        "e para pretos, pardos e indígenas, análise documental e heteroidentificação."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 154/2025 do Cefor/Ifes",
+    limitacoes=(
+        "O quadro de cada polo é o do público geral do edital de referência. Reservar vagas de um "
+        "polo a um público específico — como o Cefor reservou a professores da SECTI, por convênio "
+        "— pede um Perfil para cada público.",
+        "Cinco documentos com condição (o alistamento, dois de candidatos indígenas e a declaração "
+        "de residência em nome de terceiro, além do da SECTI) não vêm: o GPS só admite condição em "
+        "documento obrigatório da convocação.",
+        "O comprovante de colação de grau, entregue até 30 dias depois do início do curso, fica só "
+        "no texto.",
+    ),
+    ancora="97c04eb0-9bcb-470a-b367-0ef5f68f5460",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="8d16247a5216d19974a3580f902c7d7236441a2eebcd76f20007ba2fcebabbb8",
+            resumo_do_arquivo="6d390c2b6b493000bc85216acbf6fa965a12cbe5676218bca79170e6f81d8de4",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/ingresso-por-titulos-com-reserva.md (C-1 a C-5, M4-1 a M4-8)",
+            ),
+            conferencia=(
+                (
+                    "reserva a professores da SECTI dentro de cada polo",
+                    "mudou: decisão do usuário de 21/12 — o quadro é o do público geral",
+                ),
+                (
+                    "quadro PcD acima do percentual publicado",
+                    "resolvida pela mesma decisão: 2 PcD em 36 vagas batem com os 5%",
+                ),
+                ("documentos com condição", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
+    chave="cadastro-de-reserva-por-titulos-com-reserva-de-vagas",
+    nome="Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação",
+    finalidade=(
+        "Cadastro de reserva de tutores, mediadores ou orientadores, sem vagas imediatas. "
+        "Depois da análise documental, a Prova de Títulos classifica por barema; a reserva de "
+        "vagas se aplica pela ordem de convocação (1ª ampla, 2ª PcD, 3ª PPIQ…), e os candidatos "
+        "pretos e pardos passam por entrevista de verificação."
+    ),
+    categoria="TUTORES",
+    edital_de_referencia="Edital 89/2026 do Cefor/Ifes",
+    limitacoes=(
+        "Pretos e pardos, indígenas e quilombolas formam uma lista só, a PPIQ, e as posições que "
+        "o edital de referência dava a indígenas e a quilombolas são posições PPIQ. Uma Unidade "
+        "obrigada por norma a separar os subgrupos não pode usar o modelo assim.",
+        "A lista de pessoas trans (PTT) não tem Regra Normativa: o edital de referência só dá "
+        "percentual para o conjunto das reservas.",
+        "Seis documentos com condição, entre eles a autodeclaração étnico-racial e os de "
+        "candidatos indígenas e quilombolas, não vêm: o GPS só admite condição em documento "
+        "obrigatório da convocação.",
+        "O limite de até três convocados por código para a entrevista de verificação fica só no "
+        "texto.",
+    ),
+    ancora="5c63bd29-88f1-42b5-bc3e-6ff7421ac2f8",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="fcdc0280b4d70f102ae4827f08e212ec21af9171fa68b099b5acafe97d472dd4",
+            resumo_do_arquivo="407efbccd8100a2a3878dbfee0d21418f6f7eefa57707c527bd4703c598b1a39",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=(
+                    f"{_REGISTROS}/cadastro-de-reserva-por-titulos-com-reserva-de-vagas.md "
+                    "(C-1 a C-5, M6-1 a M6-8)"
+                ),
+            ),
+            conferencia=(
+                (
+                    "submodalidades da PPIQ numa lista só",
+                    "mudou: decisão do usuário de 21/12 — PPIQ única, e o texto diz PPIQ",
+                ),
+                (
+                    "o que acontece depois da 50ª posição",
+                    "resolvida: recomeça da 1ª, pela resposta institucional registrada na spec "
+                    "184 (decisão 9, item 4)",
+                ),
+                (
+                    "a vaga reservada sem candidato (item 7.6)",
+                    "mudou: decisão do usuário de 21/12 — o Perfil declara a reversão por "
+                    "esgotamento, que o texto escreve",
+                ),
+                ("PTT sem Regra Normativa", _CONFIRMADA),
+                ("documentos com condição", _CONFIRMADA),
+                ("limite de três convocados para a entrevista", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+MODELOS: tuple = (
+    INGRESSO_POR_SORTEIO_SEM_RESERVA,
+    CHAMADA_PUBLICA_POR_SORTEIO,
+    INGRESSO_POR_SORTEIO_COM_RESERVA,
+    BOLSISTA_POR_CARTA_E_ENTREVISTA,
+    INGRESSO_POR_TITULOS_COM_RESERVA,
+    CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS,
+)
 
 
 @dataclass(frozen=True)

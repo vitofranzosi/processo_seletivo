@@ -1,4 +1,4 @@
-{% extends "interface/compor_base.html" %}{% load estaticos %}
+{% extends "interface/compor_base.html" %}{% load interface_extras %}{% load estaticos %}
 {% block etapa_titulo %}Anexos{% endblock %}
 {% comment %} A lista vazia na largura da lista cheia — e do formulário de acrescentar logo abaixo —, e não na
    medida de leitura: eram três larguras na mesma etapa (056, FR-1037). {% endcomment %}
@@ -29,7 +29,7 @@
       <dd>Cada anexo é um PDF. Escolher um arquivo num anexo que já existe substitui o atual — não
         há uma segunda versão guardada enquanto o Edital está em elaboração.</dd>
     </dl>
-  </details>
+  {% passo_a_passo %}</details>
 
   {% comment %}
   A recusa vem da sessão, e não do endereço: mensagem de erro não é conteúdo de URL, e pela sessão

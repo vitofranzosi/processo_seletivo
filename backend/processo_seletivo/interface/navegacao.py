@@ -85,6 +85,14 @@ def pode_ver_formalizacao(ator):
     return ator.can("formalizacao:acessar")
 
 
+def _ha_tutorial_disponivel(ator):
+    # Não depende do ator (`Q-GUIA-2`): todos veem todos os tutoriais. Nem do banco: o catálogo é um
+    # arquivo da release, lido uma vez.
+    from processo_seletivo.guia import catalogo
+
+    return bool(catalogo.disponiveis())
+
+
 def _toda_identidade(ator):
     # A lista e Minhas Etapas não dependem de papel: a primeira diz a quem não tem papel o que
     # falta, e a segunda é o caminho de quem só tem vínculo (UX-008).
@@ -161,6 +169,10 @@ SECOES = (
         _toda_identidade,
         "i-documento",
     ),
+    # O Guia do GPS (203, FR-10720): "como faço", tarefa a tarefa. Antes das Novidades, que ficam
+    # coladas ao manual (FR-7413). Só com tutorial disponível no ambiente (`D-005`): uma entrada que
+    # leva a uma página vazia seria oferecer o que não existe.
+    Secao("Guia do GPS", "interface:guia", AJUDA, _ha_tutorial_disponivel, "i-guia"),
     # O que mudou no produto (168, FR-7413): na ajuda, antes do manual, porque é o que muda toda
     # semana e o manual descreve o todo. Toda identidade, pela razão da Agenda.
     Secao("Novidades", ROTA_DAS_NOVIDADES, AJUDA, _toda_identidade, "i-novidades"),

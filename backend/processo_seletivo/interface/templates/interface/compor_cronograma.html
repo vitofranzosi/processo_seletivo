@@ -1,4 +1,4 @@
-{% extends "interface/compor_base.html" %}{% load estaticos %}
+{% extends "interface/compor_base.html" %}{% load interface_extras %}{% load estaticos %}
 {% block etapa_titulo %}Cronograma{% endblock %}
 {% comment %} "Onde acontece" no fim da faixa do Evento, com coluna curta que não cresce: quem cresce é a
    Descrição, que é obrigatória e saía cortada (056, FR-1028, D-006). Só esta etapa desenha Evento. {% endcomment %}
@@ -55,7 +55,7 @@
         <dd>O Evento que cumpre um papel de uma publicação própria não se remove aqui: no cartão da
           Etapa, escolha outro Evento para o papel, ou declare Não; depois, remova-o aqui.</dd>
       </dl>
-    </details>
+    {% passo_a_passo %}</details>
     <p class="contadores" data-contador="#eventos" data-item=".evento" data-singular="Evento" data-plural="Eventos">
       <span><strong>{{ eventos|length }}</strong> Evento{{ eventos|length|pluralize:"s" }}</span>
     </p>

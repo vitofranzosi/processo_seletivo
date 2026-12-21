@@ -140,14 +140,16 @@ backend/processo_seletivo/
         └── telas/guia-do-gps.css
 
 backend/tests/
-├── fixtures/producao.py               # AMBIENTE_MINIMO e a carga, movidos (R-005)
-├── test_configuracao_producao.py      # passa a importá-los
-├── interface/test_shell_da_gestao.py  # injeta um tutorial (R-010)
+├── fixtures/guia.py                   # usar_o_demonstrativo (R-012)
+├── test_configuracao_producao.py      # intocado: o Guia importa o AMBIENTE_MINIMO dele (R-005)
+├── interface/conftest.py             # + catalogo_de_teste
+├── interface/test_shell_da_gestao.py  # dois testes injetam um tutorial (R-010)
 ├── interface/test_novidades.py        # a barra sem consulta, com o Guia
 └── guia/
     ├── conftest.py                    # catalogo_de_teste (R-012)
     ├── atores.py                      # papel → ator do cenário (R-004)
     ├── producao.py                    # valores de produção, exceções com motivo (R-005)
+    ├── conferencia.py                 # os guardiões: referências, produção, nas telas
     ├── tutoriais_de_teste.toml        # o demonstrativo (R-011)
     ├── test_catalogo.py               # forma, limites, vocabulário, referências
     ├── test_producao.py               # configuração declarada x produção

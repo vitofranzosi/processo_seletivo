@@ -1,0 +1,90 @@
+[
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "A Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor) do Instituto Federal de Educação do Espírito Santo (Ifes) no uso",
+    "para": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), no uso"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "As atividades letivas presenciais acontecerão no Cefor, podendo",
+    "para": "As atividades letivas presenciais acontecerão na Unidade, podendo"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "O Software usado pelo CEFOR já é utilizado por outros Institutos Federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.",
+    "para": "O sorteio segue o método publicado neste Edital: a semente é a extração da Loteria Federal nele indicada, posterior ao encerramento das inscrições, e qualquer pessoa pode refazer o sorteio a partir dela e conferir o resultado. O sorteio será realizado na data e no horário previstos no Cronograma, e o resultado será publicado na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "serão convocados por meio de publicação no site do Cefor,",
+    "para": "serão convocados por meio de publicação na página deste processo seletivo,"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "O Cefor reserva-se o direito de estabelecer contato individual com cada candidato convocado em chamada de suplentes. No entanto, o Cefor não se responsabilizará",
+    "para": "A Unidade reserva-se o direito de estabelecer contato individual com cada candidato convocado em chamada de suplentes. No entanto, a Unidade não se responsabilizará"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "deverão comparecer pessoalmente ao CEFOR, na data indicada no ato da convocação, para apresentação dos documentos de matrícula (ANEXO I).",
+    "para": "deverão comparecer pessoalmente ao local indicado no Cronograma, na data indicada no ato da convocação, para apresentação dos documentos de matrícula exigidos na convocação."
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "na data estabelecida no cronograma (ANEXO I) será RECLASSIFICADO",
+    "para": "na data estabelecida no Cronograma será RECLASSIFICADO"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "serão divulgadas normas complementares e avisos oficiais no site do Cefor.",
+    "para": "serão divulgadas normas complementares e avisos oficiais na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "avisos e chamadas oficiais da chamada pública edital 69/2026 para o 2º semestre/2026 e de todas",
+    "para": "avisos e chamadas oficiais desta chamada pública e de todas"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "O transporte dos alunos para os campi do Cefor, para fins de estudo,",
+    "para": "O transporte dos alunos para a Unidade, para fins de estudo,"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "Os casos omissos serão resolvidos pelo Setor de Seleção do Cefor em conjunto com a Coordenadoria Geral de Ensino.",
+    "para": "Os casos omissos serão resolvidos pelo setor responsável pela seleção, em conjunto com o setor responsável pelo ensino da Unidade."
+  },
+  {
+    "elemento": "schedule/order=1/location",
+    "de": "www.cefor.ifes.edu.br",
+    "para": "Página deste processo seletivo."
+  },
+  {
+    "elemento": "schedule/order=4/location",
+    "de": "Canal do Ifes/Cefor no Youtube.",
+    "para": "Página deste processo seletivo."
+  },
+  {
+    "elemento": "schedule/order=5/location",
+    "de": "Sorteio online no canal do Cefor no Youtube.",
+    "para": "Página deste processo seletivo."
+  },
+  {
+    "elemento": "schedule/order=4/startAt",
+    "de": "2027-07-21T13:00:00+00:00",
+    "dias": 3,
+    "motivo": "C-2: o sorteio do GPS usa a primeira extração da Loteria Federal (quarta ou sábado, à noite) posterior ao fim das inscrições; no pior caso — fim num sábado — ela sai quatro dias depois, e o sorteio só pode acontecer no quinto dia. O resultado e a convocação seguem o sorteio, com o mesmo dia de distância do 69/2026. Exigência do GPS, e não do edital."
+  },
+  {
+    "elemento": "schedule/order=5/startAt",
+    "de": "2027-07-22T03:00:00+00:00",
+    "dias": 3,
+    "motivo": "C-2: o sorteio do GPS usa a primeira extração da Loteria Federal (quarta ou sábado, à noite) posterior ao fim das inscrições; no pior caso — fim num sábado — ela sai quatro dias depois, e o sorteio só pode acontecer no quinto dia. O resultado e a convocação seguem o sorteio, com o mesmo dia de distância do 69/2026. Exigência do GPS, e não do edital."
+  },
+  {
+    "elemento": "schedule/order=6/startAt",
+    "de": "2027-07-22T03:00:00+00:00",
+    "dias": 3,
+    "motivo": "C-2: o sorteio do GPS usa a primeira extração da Loteria Federal (quarta ou sábado, à noite) posterior ao fim das inscrições; no pior caso — fim num sábado — ela sai quatro dias depois, e o sorteio só pode acontecer no quinto dia. O resultado e a convocação seguem o sorteio, com o mesmo dia de distância do 69/2026. Exigência do GPS, e não do edital."
+  }
+]

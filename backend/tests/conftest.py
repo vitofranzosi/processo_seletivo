@@ -372,6 +372,21 @@ def catalogo_sintetico(monkeypatch):
 
 
 @pytest.fixture
+def catalogo_vazio(monkeypatch):
+    """O catálogo do GPS sem modelo nenhum: o estado da biblioteca antes da primeira leva (201).
+
+    Os casos que afirmam a seção "Modelos do GPS" vazia, ou a biblioteca inteira vazia, eram sobre
+    o catálogo da entrega enquanto ele estava vazio; com a primeira leva nele, o estado vazio só
+    existe numa instalação que retire todos os modelos, e é este catálogo que o reproduz.
+    """
+    from processo_seletivo.editais.referencia import catalogo
+
+    vazio = catalogo.Catalogo((), catalogo.do_pacote().raiz)
+    monkeypatch.setattr(catalogo, "atual", lambda: vazio)
+    return vazio
+
+
+@pytest.fixture
 def seletor_ligado(settings):
     """O seletor de identidade institucional, que só existe fora de produção.
 

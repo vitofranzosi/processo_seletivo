@@ -248,8 +248,11 @@ def test_sem_modelo_da_instituicao_a_biblioteca_mostra_o_do_gps_e_nenhum_vazio(
         assert termo not in pagina.lower()
 
 
-def test_com_o_catalogo_vazio_a_secao_do_gps_diz_que_nao_ha_modelo(client, seletor_ligado):
-    """T041: o catálogo da entrega, vazio até a revisão de domínio do primeiro modelo."""
+def test_com_o_catalogo_vazio_a_secao_do_gps_diz_que_nao_ha_modelo(
+    client, seletor_ligado, catalogo_vazio
+):
+    """T041: a seção do GPS sem modelo — o estado antes da primeira leva, que o catálogo vazio
+    reproduz."""
     entrar(client)
     pagina = client.get(BIBLIOTECA).content.decode()
     assert "Esta versão do GPS ainda não traz modelos." in pagina

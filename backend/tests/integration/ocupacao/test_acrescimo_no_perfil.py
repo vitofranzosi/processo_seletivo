@@ -539,6 +539,37 @@ class TestAFaltaDeCandidato:
         )
         assert leitura["consumidas"] == 2, "a reversão não devolve nem consome posição"
 
+    def test_com_reversao_publicada_por_esgotamento_a_vaga_sai_pela_apuracao(
+        self, db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+    ):
+        """A reversão **publicada** no Perfil, por esgotamento: o modelo 6 da `201` (89/2026, 7.6).
+
+        O caso de cima transcreve a reversão; o modelo do GPS a publica, e a publicada vence sempre
+        (`emissao.py`). A pergunta é a mesma: a vaga sem candidato sai pela apuração, e a posição
+        que a destinou continua consumida — nem devolvida, nem outra tomada (FR-8611).
+        """
+        certame = montar_bolsista(
+            gestor,
+            api_client,
+            manager_headers,
+            process_payload,
+            reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
+        )
+        transcrever(certame, gestor, "PCD", "PCD", "AC")
+
+        conferencia = previa(certame, 2)
+        acrescentar(certame, gestor, 2, chave="184-pcd")
+
+        assert [v["falta"] for v in conferencia["vagas"]] == [False, True]
+        assert conferencia["vagas"][1]["reversao"] == nomes.REVERSAO_POR_ESGOTAMENTO
+        assert conferencia["vagas"][1]["reversaoTranscrita"] is False
+        apurar(certame, gestor, LISTA_PCD, chave="184-cede", motivo="Reversão publicada")
+        assert MovimentoDeVaga.objects.count() == 1
+        leitura = sequencia.leitura_da_sequencia(
+            edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
+        )
+        assert leitura["consumidas"] == 2, "a reversão não devolve nem consome posição"
+
 
 class TestODesfazimento:
     def test_desfazer_o_anterior_preserva_o_posterior_e_a_posicao_volta(self, bolsista, gestor):

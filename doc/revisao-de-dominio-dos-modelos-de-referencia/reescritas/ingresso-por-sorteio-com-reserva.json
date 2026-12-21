@@ -1,0 +1,118 @@
+[
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "A Diretora do Centro de Referência em Formação e em Educação à Distância – Ifes, no uso",
+    "para": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), no uso"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "conduzido por uma Comissão de Seleção designada pela Diretora do Cefor – Ifes.",
+    "para": "conduzido por uma Comissão de Seleção designada pela Direção-Geral da Unidade."
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "estarão disponíveis nos endereços eletrônicos https://www.ifes.edu.br/processosseletivos/alunos e www.cefor.ifes.edu.br",
+    "para": "estarão disponíveis na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Mais informações sobre o curso poderão ser acessadas em: https://cefor.ifes.edu.br/index.php/component/content/article/167-cursos/pos graduacao/16308-pos-graduacao-em-informatica-na-educacao.",
+    "para": "Mais informações sobre o curso poderão ser acessadas na página do curso, na Unidade."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato fará sua inscrição pelo link disponibilizado na página do Cefor ou página do Ifes no link correspondente ao presente Curso. Somente serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma (Anexo I), até as 23h59 do horário de Brasília.",
+    "para": "O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília)."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O Cefor/Ifes não se responsabilizará",
+    "para": "O Ifes não se responsabilizará"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "contemplando as áreas da saúde, educacional e psicossocial do Cefor a qual deverá",
+    "para": "contemplando as áreas da saúde, educacional e psicossocial da Unidade, a qual deverá"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "Núcleo de Atendimento às Pessoas com Necessidades Específicas (Napne) do Centro de Referência em Formação e em Educação a Distância (Cefor),",
+    "para": "Núcleo de Atendimento às Pessoas com Necessidades Específicas (Napne) da Unidade,"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "O Software usado pelo Cefor já é utilizado por outros institutos federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.",
+    "para": "O sorteio é eletrônico e segue o método publicado neste Edital: a semente é a extração da Loteria Federal nele indicada, posterior ao encerramento das inscrições, e qualquer pessoa pode refazer o sorteio a partir dela e conferir o resultado."
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "Dois dias antes da realização do sorteio, será publicada nos sítios do Ifes e do Cefor, conforme cronograma (ANEXO I) deste edital, a lista",
+    "para": "Antes da realização do sorteio, será publicada na página deste processo seletivo, conforme o Cronograma, a lista"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "O sorteio será realizado por dois servidores e conforme data e horário previsto no cronograma referente a este edital (Horário de Brasília). O sorteio será realizado de forma online e será transmitido no canal do Cefor no Youtube, gravado e disponibilizado no link correspondente ao presente processo seletivo conforme previsto no ANEXO I – Cronograma deste edital.",
+    "para": "O sorteio será realizado na data e no horário previstos no Cronograma (horário de Brasília), e o resultado será publicado na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "conforme a ordem de classificação do sorteio, de acordo com o Anexo I – Cronograma.",
+    "para": "conforme a ordem de classificação do sorteio, de acordo com o Cronograma."
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "por meio de listagem divulgada nos endereços eletrônicos na Página o IFES e na Página do CEFOR/IFES, correspondente a este edital.",
+    "para": "por meio de listagem divulgada na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "conexão com velocidade mínima de 512 Kbps; software Adobe Flash Player (disponível em https://get.adobe.com/br/flashplayer/); em suas últimas versões navegadores",
+    "para": "conexão com velocidade mínima de 512 Kbps; em suas últimas versões, navegadores"
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "disponível na página do Cefor, no link correspondente a este edital,",
+    "para": "disponível na página deste processo seletivo,"
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "O resultado do recurso estará disponível na página do Cefor, conforme cronograma deste edital.",
+    "para": "O resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma."
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "pelo Sistema Acadêmico do Cefor/Ifes. Não sendo necessário o comparecimento do selecionado no Cefor para efetivação da matrícula;",
+    "para": "pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do selecionado à Unidade para efetivação da matrícula;"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "e) As matrículas não aceitas pelo Cefor/Ifes estarão",
+    "para": "e) As matrículas não aceitas pelo Ifes estarão"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "No interesse da Administração, o Setor de Seleção do Cefor poderá,",
+    "para": "No interesse da Administração, o setor responsável pela seleção poderá,"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "receberá um e-mail do Setor de Seleção do Cefor informando-o",
+    "para": "receberá um e-mail do setor responsável pela seleção informando-o"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "em conjunto com a Coordenadoria Geral de Ensino – CGE do Cefor-Ifes e o Colegiado do Curso.",
+    "para": "em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso."
+  },
+  {
+    "elemento": "documentRequirements/key=comprovante-de-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral/name",
+    "de": "Comprovante de votação das eleições de 2024 ou certidão de quitação eleitoral",
+    "para": "Comprovante de votação da última eleição ou certidão de quitação eleitoral"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "Não preencher corretamente o formulário de autodeclaração (ANEXO IV);",
+    "para": "Não preencher corretamente o formulário de autodeclaração (ANEXO III);",
+    "motivo": "erro do 28/2026, item 6.10.4: o Anexo IV é a autodeclaração PcD, e a do candidato indígena é o Anexo III (pendência da extração de 16/12, conferida pelo segundo leitor)"
+  }
+]

@@ -1,0 +1,445 @@
+{
+  "ancora": "07e1f19f-91d8-426d-82d7-e3a863374fba",
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "texto": "Polo Bom Jesus do Norte",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P01/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P01/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P02/name",
+      "texto": "Polo Iúna",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P02/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P02/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P03/name",
+      "texto": "Polo Montanha",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P03/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P03/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P04/name",
+      "texto": "Polo Piúma",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P04/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P04/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P05/name",
+      "texto": "Polo Santa Leopoldina",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P05/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P05/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P06/name",
+      "texto": "Polo São Mateus",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P06/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P06/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P07/name",
+      "texto": "Polo Vargem Alta",
+      "especie": "substituir",
+      "motivo": "polo de apoio presencial do Cefor no edital de referência; a Unidade põe os dela"
+    },
+    {
+      "elemento": "profiles/code=P07/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P07/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes, e alcança toda Unidade; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Pós-graduação Lato Sensu em Informática na Educação",
+      "especie": "substituir",
+      "motivo": "curso do Cefor no edital de referência"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "segundo semestre de 2026",
+      "especie": "substituir",
+      "motivo": "semestre de ingresso do edital de referência"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Pós-graduação Lato Sensu em Informática na Educação",
+      "especie": "substituir",
+      "motivo": "curso, matriz curricular e carga horária do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "selecaoextensao.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "(27) 3198-0925",
+      "especie": "substituir",
+      "motivo": "WhatsApp do setor de seleção do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Política de Ações Afirmativas da Pós-Graduação",
+      "especie": "instituicao",
+      "motivo": "política do Ifes, que fixa 25% PPI e 5% PcD na pós-graduação de toda Unidade"
+    },
+    {
+      "elemento": "sections/key=classificacao/content",
+      "texto": "Resolução CS Nº10/2017 do Ifes",
+      "especie": "instituicao",
+      "motivo": "a resolução do Conselho Superior que fundamenta a reserva, e alcança toda Unidade"
+    },
+    {
+      "elemento": "sections/key=atendimento-pcd/content",
+      "texto": "napne.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail do Napne do Cefor"
+    },
+    {
+      "elemento": "sections/key=acesso-ao-curso/content",
+      "texto": "selecaoextensao.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor"
+    },
+    {
+      "elemento": "sections/key=matricula/content",
+      "texto": "Sistema Acadêmico do Ifes",
+      "especie": "instituicao",
+      "motivo": "o sistema acadêmico é do Ifes, e serve a toda Unidade"
+    },
+    {
+      "elemento": "sections/key=matricula/content",
+      "texto": "resolução CS 59/2011",
+      "especie": "instituicao",
+      "motivo": "resolução do Conselho Superior do Ifes sobre matrícula simultânea"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "texto": "Resolução CS 59/2011",
+      "especie": "instituicao",
+      "motivo": "resolução do Conselho Superior do Ifes sobre matrícula simultânea"
+    }
+  ],
+  "anexos_esperados": [
+    {
+      "rotulo": "ANEXO II",
+      "conteudo": "Requerimento de Matrícula, com o e-mail do candidato e os dados que o sistema acadêmico da Unidade pede",
+      "por_que_nao_vem": "é formulário da Unidade, com os campos do sistema acadêmico dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO III",
+      "conteudo": "Autodeclaração étnico-racial, para quem concorre à reserva PPI",
+      "por_que_nao_vem": "é formulário da Unidade, com a comissão local que o recebe; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO IV",
+      "conteudo": "Autodeclaração para pessoa com deficiência, para quem concorre à reserva PcD",
+      "por_que_nao_vem": "é formulário da Unidade, com a equipe multiprofissional que o recebe; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO VI",
+      "conteudo": "Termo de consentimento para tratamento de dados pessoais, com a opção que o candidato marca no formulário de inscrição",
+      "por_que_nao_vem": "nomeia o controlador dos dados, que é a Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [
+      "common_draw_method_invalid"
+    ],
+    "perfis": {
+      "P01": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      },
+      "P02": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      },
+      "P03": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      },
+      "P04": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      },
+      "P05": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      },
+      "P06": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      },
+      "P07": {
+        "forma": "SORTEIO",
+        "alvo": 28,
+        "excedente": 15,
+        "listas": {
+          "PcD": {
+            "alvo": 2
+          },
+          "PPI": {
+            "alvo": 10
+          }
+        },
+        "efeito": "sorteio em cada lista do polo — a ampla com todos, depois a PcD e a PPI só com os delas —; o corte de cada lista leva as vagas dela no quadro e 15 suplentes, e governa a análise documental; a vaga reservada sem aprovado vai à ampla do mesmo polo",
+        "clausula": "itens 4.3, 4.3.1, 8.3, 8.6 a 8.9 e 8.12 do Edital 28/2026",
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_EXHAUSTION"
+      }
+    },
+    "etapas": {
+      "Análise da documentação dos candidatos sorteados": {
+        "eliminatoria": true,
+        "classificatoria": false
+      },
+      "Verificação da veracidade da autodeclaração (PPI): heteroidentificação e análise documental": {
+        "modalidades": [
+          "PPI"
+        ],
+        "desfavoravel": "RESERVE_REMOVAL",
+        "ausencia": "RESERVE_REMOVAL",
+        "eliminatoria": true,
+        "classificatoria": false
+      },
+      "Verificação da elegibilidade às vagas reservadas para Pessoas com Deficiência": {
+        "modalidades": [
+          "PcD"
+        ],
+        "desfavoravel": "RESERVE_REMOVAL",
+        "ausencia": "RESERVE_REMOVAL",
+        "eliminatoria": true,
+        "classificatoria": false
+      }
+    }
+  }
+}

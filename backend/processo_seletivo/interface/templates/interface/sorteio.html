@@ -167,7 +167,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
       <dt>Volta atrás?</dt><dd>{{ passo.irreversivel }}</dd>
       <dt>Por quê</dt><dd>{{ passo.porque }}</dd>
     </dl>
-  </details>
+  {% passo_a_passo %}</details>
   {% if frase_da_modalidade_apontada %}<p class="ajuda">{{ frase_da_modalidade_apontada }}</p>{% endif %}
   {% comment %}
   **Uma vez, e não por recorte**: o período é do Edital, e vale para as três listas. É a frase da

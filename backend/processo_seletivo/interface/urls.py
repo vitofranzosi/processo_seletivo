@@ -10,6 +10,7 @@ from processo_seletivo.interface import (
     documentacao,
     duvidas,
     entrada_institucional,
+    guia_do_gps,
     habilitacao_do_assistente,
     importacao,
     inscricoes_publicadas,
@@ -183,6 +184,8 @@ urlpatterns = [
     path("agenda", views.agenda, name="agenda"),
     # As Novidades do GPS (168): o que mudou no produto, e o que a identidade ainda não viu.
     path("novidades", novidades_do_gps.novidades, name="novidades"),
+    # O Guia do GPS (203): "como faço", tarefa a tarefa. Lê o arquivo da release, e nada grava.
+    path("guia", guia_do_gps.guia, name="guia"),
     # A Visão do Sistema (105). **Com barra no fim**, ao contrário das vizinhas: o manual pede os
     # arquivos dele por endereço relativo (`assets/style.css`), e sem a barra o navegador os
     # procuraria em `/gestao/assets/`.

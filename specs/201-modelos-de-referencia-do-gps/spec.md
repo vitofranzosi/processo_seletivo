@@ -119,6 +119,37 @@ recomendação, e o usuário escolheu a recomendada nas cinco. A quinta veio dep
   formulários-modelo nesta entrega**. Os anexos esperados continuam visíveis no detalhe e no banner,
   como anexos a acrescentar na etapa Anexos (FR-10456, D-004). Distribuí-los, se um dia for o caso, é
   incremento próprio, com resumo, conferência e PDF/A dos arquivos.
+- Q: Quem faz a revisão de domínio da primeira leva, enquanto Q-MR-6 não tem pessoa designada?
+  (decidido em 21/12, depois da implementação) → A: **o agente a prepara como proposta**, com a
+  resposta recomendada a cada pergunta do [roteiro](revisao-de-dominio.md), a cláusula que a sustenta
+  e a prévia do derivado; **a aprovação é do usuário**. Ele aprovou em bloco as revisões propostas
+  dos seis modelos da leva em 21/12/2026, e as respostas recomendadas são a revisão. Q-MR-6 continua
+  aberta para as versões seguintes.
+- Q: A primeira leva continua sendo a de Q-MR-3? (decidido em 21/12) → A: **não: entram os modelos
+  1, 2, 3, 4, 6 e 8**. **O 5 e o 7 saem**: o 14/2026 e o 114/2026 seguem o art. 20 da Portaria CAPES
+  nº 309/2024, que põe os docentes efetivos do campus à frente na convocação para a Etapa, e o GPS não
+  representa grupos de prioridade (a lacuna "grupos de prioridade na convocação para a Etapa" do
+  estudo de 16/12, em `06-lacunas-do-gps.md`); um modelo
+  sem eles levaria a um Edital UAB em desacordo com a portaria — um externo com 80 pontos seria
+  entrevistado no lugar de um efetivo do campus com 60. Os dois esperam uma spec dos grupos de
+  prioridade (FR-10441).
+- Q: No modelo 4 (154/2025), o que fazer com a reserva de vagas a professores da SECTI dentro de cada
+  polo? (decidido em 21/12) → A: **tirá-la**: é convênio do Cefor, e não regra que outra Unidade
+  herde. O modelo traz o quadro do público geral (25 de ampla, 2 PcD e 9 PPI por polo), sem a parte da
+  SECTI no quadro nem no texto, e diz, no detalhe e na revisão, que reservar vagas a um público
+  específico pede Perfis separados.
+- Q: No modelo 6 (89/2026), como ficam as posições que o edital dá a indígenas e quilombolas, e o que
+  acontece depois da 50ª posição? (decidido em 21/12) → A: **PPIQ única, com o texto ajustado**: a 9ª,
+  a 26ª e a 39ª posições viram PPIQ, e o texto do modelo diz PPIQ nelas, para que o Edital publicado e
+  o sistema digam o mesmo; uma Unidade obrigada por norma a separar os subgrupos não pode usar o
+  modelo assim (a separação depende da `158`, ainda em rascunho). **Depois da 50ª, a tabela recomeça
+  da 1ª**, a resposta institucional que a spec `184` registrou na sua nona decisão (item 4); o texto
+  do modelo passa a dizê-lo, e deixa de ser interpretação.
+- Q: No modelo 6, o texto (item 7.6 do 89/2026) manda à ampla a vaga reservada sem candidato, e o
+  Perfil não declara reversão: o que vale? (M6-5, decidido em 21/12) → A: **o Perfil declara a
+  reversão por esgotamento**, a espécie que a redação "na falta de candidatos" descreve (016,
+  FR-251). Sem ela, a vaga ficaria parada no recorte (FR-8611), e o Edital publicado prometeria o que
+  o sistema não faz. A reversão não devolve nem consome posição da sequência.
 
 ### Revisão de 21/12
 

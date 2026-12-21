@@ -1,0 +1,152 @@
+{
+  "ancora": "6fde5fc2-dabb-4fdf-962e-ad1a171a55b4",
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "texto": "Programa Corte de Lovelace",
+      "especie": "substituir",
+      "motivo": "o programa de extensão do Cefor em que o bolsista atua"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "texto": "Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0",
+      "especie": "substituir",
+      "motivo": "o projeto PROEXT-PG do Cefor"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "texto": "01/04/2025 a 31/03/2026",
+      "especie": "substituir",
+      "motivo": "período de atuação do edital de referência, escrito no texto"
+    },
+    {
+      "elemento": "profiles/code=P01/locality",
+      "texto": "Alegre, Conceição da Barra, Iúna ou Vargem Alta",
+      "especie": "substituir",
+      "motivo": "os municípios em que o projeto do Cefor atua"
+    },
+    {
+      "elemento": "profiles/code=P01/compensation",
+      "texto": "R$700,00",
+      "especie": "substituir",
+      "motivo": "o valor da bolsa do PROEXT-PG no edital de referência"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0",
+      "especie": "substituir",
+      "motivo": "o projeto PROEXT-PG do Cefor"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Programa Corte de Lovelace",
+      "especie": "substituir",
+      "motivo": "o programa de extensão do Cefor"
+    },
+    {
+      "elemento": "sections/key=disposicoes-preliminares/content",
+      "texto": "Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0",
+      "especie": "substituir",
+      "motivo": "o projeto PROEXT-PG do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Programa de Extensão Corte de Lovelace",
+      "especie": "substituir",
+      "motivo": "objetivo, atividades e obrigações do bolsista no projeto do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Portaria CAPES nº 76, de 7 de março de 2024",
+      "especie": "instituicao",
+      "motivo": "norma da CAPES para as bolsas do PROEXT-PG, que vale para toda Unidade que receba o programa"
+    },
+    {
+      "elemento": "sections/key=classificacao/content",
+      "texto": "Projeto Corte de Lovelace",
+      "especie": "substituir",
+      "motivo": "o primeiro critério de desempate nomeia o projeto do Cefor"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "texto": "selecaoextensao.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor"
+    }
+  ],
+  "anexos_esperados": [
+    {
+      "rotulo": "ANEXO III",
+      "conteudo": "Declaração de anuência da chefia imediata, para o candidato que é servidor do Ifes",
+      "por_que_nao_vem": "é formulário da Unidade, assinado pela chefia do servidor; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [],
+    "perfis": {
+      "P01": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da nota da Entrevista; no empate, 1º a maior experiência no projeto, 2º a maior experiência em programação, 3º o mais idoso; dentro do corte, a 1 vaga; a convocação continua pela ordem, sem cadastro limitado",
+        "clausula": "itens 4.1, 4.2 e 7.4 do Edital 47/2025",
+        "notas": {
+          "ana": "85.00",
+          "bia": "85.00",
+          "caio": "85.00",
+          "duda": "85.00",
+          "eva": "70.00"
+        },
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA_NO_PROJETO": 6,
+            "EXPERIENCIA_NA_AREA": 10,
+            "NASCIMENTO": "1999-01-01"
+          },
+          "bia": {
+            "EXPERIENCIA_NO_PROJETO": 6,
+            "EXPERIENCIA_NA_AREA": 12,
+            "NASCIMENTO": "2001-01-01"
+          },
+          "caio": {
+            "EXPERIENCIA_NO_PROJETO": 6,
+            "EXPERIENCIA_NA_AREA": 12,
+            "NASCIMENTO": "1995-05-05"
+          },
+          "duda": {
+            "EXPERIENCIA_NO_PROJETO": 8,
+            "EXPERIENCIA_NA_AREA": 0,
+            "NASCIMENTO": "2003-01-01"
+          },
+          "eva": {
+            "EXPERIENCIA_NO_PROJETO": 24,
+            "EXPERIENCIA_NA_AREA": 24,
+            "NASCIMENTO": "1960-01-01"
+          }
+        },
+        "ordem_esperada": [
+          "duda",
+          "caio",
+          "bia",
+          "ana",
+          "eva"
+        ],
+        "dentro_do_corte": [
+          "duda"
+        ],
+        "corte": {
+          "tipo": "FIXED",
+          "governa": "NONE",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": null
+      }
+    },
+    "etapas": {
+      "Entrevista": {
+        "classificatoria": true,
+        "eliminatoria": false
+      }
+    }
+  }
+}

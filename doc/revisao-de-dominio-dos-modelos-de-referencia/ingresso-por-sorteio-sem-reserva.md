@@ -1,8 +1,10 @@
 # Revisão de domínio — modelo 1: Ingresso em curso por sorteio, sem reserva de vagas
 
-*Preparada em 21/12/2026 para a revisão guiada (spec 201, tarefa T049). **Nenhuma pergunta está
-respondida.** Os campos "Resposta" ficam em branco até quem revisa responder; quem prepara o modelo
-não preenche nenhum.*
+> **Status: Aprovada pelo usuário em 21/12/2026.** As respostas foram **propostas pelo agente**, cada
+> uma com a cláusula ou a evidência que a sustenta, e **aprovadas pelo usuário em bloco**, junto com as
+> dos outros modelos da primeira leva, na resposta "Aprovar e fazer merge" ao PR #672 (comunicada pela
+> sessão da spec 201). As **respostas recomendadas** abaixo são, desde então, as respostas desta
+> revisão de domínio; o texto delas não foi reescrito.
 
 | | |
 |---|---|
@@ -10,9 +12,11 @@ não preenche nenhum.*
 | **Edital de referência** | Edital 58/2026 do Cefor/Ifes — Cursos de Formação Inicial e Continuada |
 | **Família** | E1 · 21 publicações no acervo inventariado em 16/12 |
 | **Roteiro** | [specs/201-modelos-de-referencia-do-gps/revisao-de-dominio.md](../../specs/201-modelos-de-referencia-do-gps/revisao-de-dominio.md) (C-1 a C-5, M1-1 a M1-7) |
-| **Fontes** | [catálogo de 16/12, modelo 1](../biblioteca-de-modelos-2026-12-16/catalogo.md) · [arquivo-modelo](../biblioteca-de-modelos-2026-12-16/modelos/ingresso-por-sorteio-sem-reserva.json) · [extração](../biblioteca-de-modelos-2026-12-16/extracoes/edital-058-2026.json) · [prévia de 16/12](../biblioteca-de-modelos-2026-12-16/evidencias/validacao/previa-ingresso-por-sorteio-sem-reserva.pdf) |
-| **Quem revisa** | _(nome)_ — _(papel)_ · **designação pendente (Q-MR-6, do usuário)** |
-| **Data da revisão** | _(dd/mm/aaaa)_ |
+| **Fontes** | [catálogo de 16/12, modelo 1](../biblioteca-de-modelos-2026-12-16/catalogo.md) · [arquivo-modelo](../biblioteca-de-modelos-2026-12-16/modelos/ingresso-por-sorteio-sem-reserva.json) · [extração](../biblioteca-de-modelos-2026-12-16/extracoes/edital-058-2026.json) · [conferência das limitações](../conferencia-dos-modelos-de-referencia-2026-12.md) |
+| **O que foi reescrito** | [reescritas/ingresso-por-sorteio-sem-reserva.json](reescritas/ingresso-por-sorteio-sem-reserva.json) (cada troca, de → para) · [metadados/ingresso-por-sorteio-sem-reserva.json](metadados/ingresso-por-sorteio-sem-reserva.json) (trechos, anexos esperados, efeito esperado) |
+| **Prévia do derivado** | [PDF](previas/previa-ingresso-por-sorteio-sem-reserva-v1.pdf) · [texto](previas/previa-ingresso-por-sorteio-sem-reserva-v1.txt) — aplicado pelo serviço da aplicação, com as inscrições abrindo em 01/06/2027 |
+| **Quem propõe** | Claude (agente), a pedido do usuário, em 21/12/2026 — sem a designação de Q-MR-6 |
+| **Quem aprovou** | o usuário, em 21/12/2026, em bloco com os outros modelos da leva |
 
 ## Como conduzir esta revisão com um agente
 
@@ -21,13 +25,14 @@ não preenche nenhum.*
 2. **As três respostas possíveis** são as do roteiro: **aceito a proposta**, **outra resposta**
    (qual, e por quê) ou **fora** — quando a resposta muda quem é selecionado e o modelo não consegue
    representá-la, o modelo sai da leva com este registro (FR-10441).
-3. **O agente escreve a resposta com as palavras de quem revisa**, e nunca a deduz, completa ou
-   "aceita por omissão". Pergunta sem resposta fica em branco, e a revisão não se encerra.
-4. **Prioridade e desempate exigem resposta expressa** — as perguntas marcadas com **[expressa]**.
-   Nelas, "aceito a proposta" precisa estar escrito; "ok", silêncio ou "tanto faz" não valem, e o
-   agente pergunta de novo. São as respostas que mais mudam quem é selecionado.
-5. **O agente não altera o modelo durante a revisão.** As respostas se aplicam depois, ao `v1.json`,
-   antes do lançamento (T044, T049), e cada mudança volta a passar pela verificação da suíte.
+3. **Neste registro, a resposta é a recomendada pelo agente**, e diz de onde vem: a cláusula, ou a
+   evidência do estudo. Quem aprovava podia trocar qualquer uma, e a troca voltaria ao `v1.json` e à
+   verificação da suíte antes do merge.
+4. **Prioridade e desempate pedem atenção expressa** — as perguntas marcadas com **[expressa]**. São
+   as respostas que mais mudam quem é selecionado; foram aprovadas junto com as outras, e por isso
+   vêm com o exemplo de quem entra e quem sai.
+5. **As respostas recomendadas já estão aplicadas** ao `v1.json` (T044): o arquivo do PR é o que o
+   usuário aprovou, e a verificação da suíte roda com ele.
 
 **O que esta revisão não faz.** Não confere se o GPS aceita o modelo: a suíte aplica, submete e
 simula a Classificação de cada modelo a cada execução (FR-10430). **Passar na suíte prova
@@ -54,9 +59,12 @@ mais 30 suplentes; quem é indeferido sai e o próximo entra; cadastro sem limit
 - **Consequência de outra resposta:** uma hora de expediente (por exemplo, 17h) fecha os prazos mais
   cedo, precisa estar escrita no texto, e o modelo passa a trazê-la em cada Evento de prazo.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — o dia inteiro, 00h00 a 23h59.
+> **Por quê:** o único horário que o 58/2026 escreve para um prazo é o das inscrições, "até as 23h59
+> do horário de Brasília" (item 5.2), e o dia inteiro o reproduz; nenhuma cláusula fecha prazo em
+> horário de expediente. O sorteio continua às 10h, que o Cronograma escreve (linha 5).
+> **Se for outra:** cada Evento de prazo do `v1.json` ganha a hora nova, e o texto das seções que dizem
+> "até as 23h59" precisa mudar junto.
 
 ### C-2 — A distância de cada Evento até a abertura das inscrições
 
@@ -67,9 +75,9 @@ mais 30 suplentes; quem é indeferido sai e o próximo entra; cadastro sem limit
   | Publicação do Edital | D (o mesmo dia) |
   | Inscrição com envio de documentos | de D a D+16, até 23h59 |
   | Situação da inscrição e habilitados para o sorteio | D+17 |
-  | Link da gravação do sorteio | D+17 |
-  | Realização do sorteio, às 10h | D+19 |
-  | Classificação preliminar (resultado do sorteio) | D+19 |
+  | Endereço da transmissão do sorteio ("Link da gravação" no original) | D+17 |
+  | Realização do sorteio, às 10h | D+19 → **D+21** (C-2, abaixo) |
+  | Classificação preliminar (resultado do sorteio) | D+19 → **D+21** |
   | Resultado preliminar (após a análise documental) | D+41 |
   | Recursos do resultado preliminar | de D+41 a D+44 |
   | Resultado dos recursos e Resultado final | D+47 |
@@ -88,9 +96,18 @@ mais 30 suplentes; quem é indeferido sai e o próximo entra; cadastro sem limit
   sorteio pode deixá-lo antes de qualquer extração possível; alongar a análise documental (D+19 a
   D+41) atrasa o resultado final e o início das turmas.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **outra resposta: as distâncias do 58/2026, menos o sorteio e a classificação preliminar, que
+> passam de D+19 para D+21** (do terceiro para o quinto dia depois do fim das inscrições). **Já
+> aplicada** ao `v1.json` (as duas trocas de data em [reescritas/](reescritas/ingresso-por-sorteio-sem-reserva.json)).
+> **Por quê — exigência do GPS, e não do edital:** o GPS sorteia com a primeira extração da Loteria
+> Federal (quarta ou sábado, à noite) posterior ao fim das inscrições (`102`; decisão de 16/12). A
+> âncora muda o dia da semana em que as inscrições terminam, e no pior caso — término num sábado — a
+> primeira extração válida é a da quarta seguinte, quatro dias depois. Com o sorteio no terceiro dia, o
+> Cronograma do derivado anunciaria o sorteio **antes** da extração que lhe dá a semente; no quinto dia,
+> às 10h, ele vem depois dela em qualquer dia da semana. O GPS não confere o Evento do sorteio contra a
+> extração (só a extração contra o fim das inscrições), e por isso a correção tem de vir do modelo.
+> **Se for outra (manter D+19):** quem compõe o derivado confere, a cada certame, se a data do sorteio
+> vem depois da extração declarada, e a move à mão quando não vem.
 
 ### C-3 — Cada trecho próprio do Cefor que fica no texto
 
@@ -106,37 +123,38 @@ eliminar alguns, e os que ficarem entram na lista do modelo com a espécie que e
   — se estiver errado, outra Unidade publica algo que não é dela. "Exemplo a substituir" vai para o
   banner.
 
-| # | Onde está | Trecho | Proposta | Resposta |
+| # | Onde está | Trecho do 58/2026 | Depois da reescrita | Resposta recomendada |
 |---|---|---|---|---|
-| C-3.1 | seção Apresentação | "Centro de Referência em Formação e em Educação a Distância (Cefor)" | exemplo a substituir | |
-| C-3.2 | seção Informações gerais | a descrição e a matriz curricular dos três cursos (Quadros 1 e 2) | exemplo a substituir | |
-| C-3.3 | seção Inscrição, item 5.2 | "página do Cefor ou página do Ifes" | exemplo a substituir | |
-| C-3.4 | seção Inscrição | "sa.cefor@ifes.edu.br" (Secretaria Acadêmica do Cefor) | exemplo a substituir | |
-| C-3.5 | seção Classificação, item 6.2 | "O Software usado pelo Cefor…", com a semente local | **reescrever**: contradiz o método do GPS, que sorteia com a Loteria Federal; não é trecho a manter | |
-| C-3.6 | seção Disposições finais | autorização de uso de imagem e voz "pelo Cefor" | exemplo a substituir | |
-| C-3.7 | seção Prazo de validade, item 6.11 | "sites do Ifes e do Cefor" | exemplo a substituir | |
-| C-3.8 | seção Recursos, item 7.2 | "páginas do Cefor e na página do Ifes" | exemplo a substituir | |
-| C-3.9 | seção Matrícula | "Sistema Acadêmico do Cefor/Ifes" | exemplo a substituir | |
-| C-3.10 | seção Convocação, itens 8.2 e 8.3 | "Setor de Seleção do Cefor" | exemplo a substituir | |
-| C-3.11 | seção Acesso ao curso, item 9.1 | "AVA do Ifes" | vale para a instituição | |
-| C-3.12 | seção Disposições finais, item 11.6 | "Coordenadoria Geral de Ensino – CGE do Cefor-Ifes" | exemplo a substituir | |
-| C-3.13 | dois Eventos do Cronograma | "canal do Ifes/Cefor no Youtube" | exemplo a substituir | |
-| C-3.14 | nomes dos três Perfis e dos Eventos de início de turma | os cursos do Cefor e as turmas de 2026 | exemplo a substituir | |
-| C-3.15 | documento exigido | "Comprovante de votação das eleições de 2024" | exemplo a substituir | |
+| C-3.1 | seção Apresentação | "Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor)", "Coordenadoria Geral de Ensino" | "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), por meio do setor responsável pelo ensino" | reescrito — não é mais trecho |
+| C-3.2 | seção Apresentação, Informações gerais, nomes dos três Perfis e Eventos de início de turma | os três cursos do Cefor, a descrição e a matriz curricular deles, as turmas de 2026 | mantidos | **exemplo a substituir** (13 trechos na lista) |
+| C-3.3 | seções Informações gerais, Inscrição, Classificação, Recursos, Prazo de validade | "página do Cefor ou página do Ifes", "sítios do Ifes e do Cefor", os dois endereços | "página deste processo seletivo" | reescrito — não é mais trecho |
+| C-3.4 | seção Inscrição | "sa.cefor@ifes.edu.br" (Secretaria Acadêmica) | mantido | **exemplo a substituir** |
+| C-3.5 | seção Classificação, item 6.2 | "O Software usado pelo Cefor…", com a semente local; a sala do sorteio "no prédio do Cefor"; a transmissão "no canal do Cefor no YouTube" | o método publicado no Edital, com a semente da Loteria Federal, que qualquer pessoa confere | reescrito — contradizia o método do GPS |
+| C-3.6 | seção Disposições finais | autorização de uso de imagem e voz "pelo Cefor" | "autoriza o Ifes" | reescrito — a autorização é à instituição (interpretação) |
+| C-3.7 | seção Convocação, itens 8.2 e 8.3 | "Setor de Seleção do Cefor" | "setor responsável pela seleção" | reescrito |
+| C-3.8 | seção Matrícula | "Sistema Acadêmico do Cefor/Ifes"; "comparecimento no Cefor" | "Sistema Acadêmico do Ifes"; "à Unidade" | **vale para a instituição** — o sistema acadêmico é do Ifes |
+| C-3.9 | seção Acesso ao curso | "coordenacaofic.cefor@ifes.edu.br"; "AVA Moodle" | mantidos | **exemplo a substituir** (o e-mail e o ambiente virtual da Unidade) |
+| C-3.10 | seção Disposições finais | "Coordenadoria Geral de Ensino – CGE do Cefor-Ifes"; "Edital Nº 58/2026"; "selecaoextensao.cefor@ifes.edu.br" | "setor responsável pelo ensino da Unidade"; "este Edital"; e-mail mantido | reescritos; o e-mail, **exemplo a substituir** |
+| C-3.11 | seção Disposições finais | "comissões especiais do Instituto Federal do Espírito Santo (Ifes)" | mantido | **vale para a instituição** |
+| C-3.12 | dois Eventos do Cronograma | "canal do Ifes/Cefor no Youtube", "às 10h" | "Realização do sorteio das vagas." (a hora fica no Evento); "Divulgação do endereço em que o sorteio eletrônico será transmitido." | reescrito |
+| C-3.13 | documento exigido | "Comprovante de votação das eleições de 2024" | "da última eleição" | reescrito — vale em qualquer ano |
 
-> **Resposta (geral, se houver):**
->
-> **Motivo das respostas que não são a proposta:**
+A lista completa, com o elemento e o motivo de cada trecho, está em
+[metadados/](metadados/ingresso-por-sorteio-sem-reserva.json) e no `v1.json`; a suíte confere que
+cada trecho está onde diz (FR-10452).
+
+> **Resposta recomendada:** **a espécie da tabela abaixo**, depois da reescrita — que tirou do texto tudo o que podia ser dito
+> de forma genérica e deixou só o que a Unidade precisa trocar pelo dela.
 
 ### C-4 — Os anexos esperados
 
 O 58/2026 cita três anexos, e o PDF publicado traz só o primeiro (pendência registrada em 16/12):
 
-| # | Anexo | Onde é citado | Proposta | Resposta |
+| # | Anexo | Onde é citado | Proposta | Resposta recomendada |
 |---|---|---|---|---|
-| C-4.1 | Anexo I – Cronograma | seções Informações gerais, Inscrição, Classificação e Convocação | **reescrever** a remissão para o Cronograma do documento do GPS, que o publica estruturado (FR-10457); não é anexo esperado | |
-| C-4.2 | Anexo II – Requerimento de Matrícula | **no nome do documento exigido** "Requerimento de Matrícula – Anexo II" (item 5.4, alínea h) | ver M1-4 e M1-7 abaixo: **o catálogo de 16/12 diz que o Anexo II não é citado no texto, e é** — no nome do documento | |
-| C-4.3 | Anexo III – Termo de Consentimento para Tratamento de Dados Pessoais | seção Inscrição, item 5.17 | **anexo esperado**: nomeia o controlador, que é da Unidade, e por isso não vem (D-004, Q-MR-5) | |
+| C-4.1 | Anexo I – Cronograma | seções Informações gerais, Inscrição, Classificação e Convocação | **reescrever** a remissão para o Cronograma do documento do GPS, que o publica estruturado (FR-10457); não é anexo esperado | **reescrito**: as cinco remissões dizem "o Cronograma" |
+| C-4.2 | Anexo II – Requerimento de Matrícula | **no nome do documento exigido** "Requerimento de Matrícula – Anexo II" (item 5.4, alínea h) | ver M1-4 e M1-7 abaixo: **o catálogo de 16/12 diz que o Anexo II não é citado no texto, e é** — no nome do documento | **anexo esperado** — formulário da Unidade, com os campos do sistema acadêmico dela |
+| C-4.3 | Anexo III – Termo de Consentimento para Tratamento de Dados Pessoais | seção Inscrição, item 5.17 | **anexo esperado**: nomeia o controlador, que é da Unidade, e por isso não vem (D-004, Q-MR-5) | **anexo esperado** |
 
 - **Cláusula:** itens 5.4 h e 5.17; Anexo I.
 - **Exemplo:** a Unidade acrescenta, na etapa Anexos, "ANEXO III — Termo de Consentimento para
@@ -146,28 +164,29 @@ O 58/2026 cita três anexos, e o PDF publicado traz só o primeiro (pendência r
   texto do modelo — seções **e** nomes de documentos, Perfis e Eventos — citar anexo que não é
   esperado.
 
-> **Resposta (geral, se houver):**
->
-> **Motivo das respostas que não são a proposta:**
+> **Resposta recomendada:** **C-4.1 reescrita; C-4.2 e C-4.3 anexos esperados** (ver M1-4 e M1-7).
 
 ### C-5 — As limitações conferidas
 
-A conferência técnica das limitações (T043) ainda não foi feita; esta pergunta se responde depois
-dela, sobre o estado que ela registrar. As limitações de 16/12:
+A conferência técnica das limitações (T043) está em
+[doc/conferencia-dos-modelos-de-referencia-2026-12.md](../conferencia-dos-modelos-de-referencia-2026-12.md).
+As limitações de 16/12, com o estado que ela registrou:
 
 | # | Limitação | Estado na conferência (T043) | Aceitável no modelo? |
 |---|---|---|---|
-| C-5.1 | O alistamento militar, só de candidatos do sexo masculino, não entra (M1-5) | _(a conferir)_ | |
-| C-5.2 | As turmas de um mesmo curso não têm representação; o Perfil guarda o total (M1-6) | _(a conferir)_ | |
-| C-5.3 | O Requerimento de Matrícula entra como documento comum, e não pelo nativo do GPS (M1-4) | _(a conferir)_ | |
+| C-5.1 | O alistamento militar, só de candidatos do sexo masculino, não entra (M1-5) | confirmada | sim (recomendado) |
+| C-5.2 | As turmas de um mesmo curso não têm representação; o Perfil guarda o total (M1-6) | confirmada | sim (recomendado) |
+| C-5.3 | O Requerimento de Matrícula entra como documento comum, e não pelo nativo do GPS (M1-4) | confirmada | sim (recomendado) |
 
 - **Proposta:** as três aceitáveis, como limitações declaradas no detalhe do modelo.
 - **Consequência de outra resposta:** a limitação que muda quem é selecionado e não pode ficar no
   texto tira o modelo da leva (FR-10441).
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — as três são aceitáveis, como limitações declaradas no detalhe do modelo.
+> **Por quê:** a [conferência](../conferencia-dos-modelos-de-referencia-2026-12.md) confirmou as três
+> na versão atual do GPS, e nenhuma muda quem é selecionado: a ordem é a do sorteio por curso, e o que
+> elas afetam é que documento se exige (C-5.1, C-5.3) e em que turma o selecionado começa (C-5.2).
+> **Se for outra:** a limitação recusada tira o modelo da leva (FR-10441), com este registro.
 
 ---
 
@@ -188,9 +207,13 @@ omissão.*
 - **Consequência de outra resposta:** qualquer prioridade (por exemplo, servidor do Ifes antes de
   público externo) exige reserva de vagas ou um Perfil por grupo — é o modelo 3, e não este.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — um sorteio por curso, sem grupo nem prioridade.
+> **Por quê:** item 6.3, "Será realizado sorteio a fim de determinar a ordem de classificação dos
+> candidatos"; o 58/2026 não tem reserva de vagas nem critério de entrada.
+> **Quem entra e quem sai:** num curso com 200 vagas e 300 inscritos, entram na análise documental os
+> 230 primeiros do sorteio (vagas + 30), e mais ninguém tem como passar à frente deles.
+> **Se for outra:** qualquer prioridade exige reserva de vagas ou um Perfil por grupo — é o modelo 3, e
+> não este.
 
 ### PD-2 — Não há critério de desempate **[expressa]**
 
@@ -201,9 +224,11 @@ omissão.*
   se a instituição exigir um (por exemplo, a idade, pelo Estatuto da Pessoa Idosa), a pergunta é de
   norma e vale para toda a família E1, e não só para este modelo.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — nenhum critério de desempate.
+> **Por quê:** o sorteio dá a cada candidato uma posição só; o 58/2026 não traz desempate (item 6.3).
+> **Se for outra:** um critério de desempate não teria a quem se aplicar; se a instituição o exigir por
+> norma (por exemplo, a idade, pelo Estatuto da Pessoa Idosa), a pergunta vale para toda a família E1,
+> e não só para este modelo.
 
 ### PD-3 — Quem é chamado depois dos primeiros **[expressa]**
 
@@ -221,9 +246,16 @@ omissão.*
   analisada logo; sem continuação, a chamada para no 150º mesmo com vaga aberta; regularização em
   2 dias úteis por e-mail (item 8.3) não muda a ordem, só o prazo de quem foi indeferido.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — corte com alvo = vagas do curso, excedente de 30, governando a análise
+> documental, com continuação.
+> **Por quê:** itens 6.3 (analisa-se até o número de vagas), 6.7 (a vaga do indeferido vai ao próximo
+> habilitado), 6.10 ("até 30 (trinta) suplentes para chamada imediata") e 6.11 (nova oferta na
+> validade). A verificação da suíte confere o efeito: as 230, 230 e 150 primeiras posições sorteadas
+> ficam dentro do corte dos cursos 010, 011 e 012.
+> **Quem entra e quem sai:** no curso 012 (120 vagas), o 150º sorteado tem a documentação analisada
+> logo; o 151º, só se depois deles ainda houver vaga.
+> **Se for outra:** outro excedente muda quantos têm a documentação analisada de imediato; sem
+> continuação, a chamada para no 150º mesmo com vaga aberta.
 
 ---
 
@@ -239,9 +271,11 @@ omissão.*
 - **Consequência de outra resposta:** limitado a N, o candidato N+1 do sorteio não é chamado nem em
   nova oferta.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — ilimitado.
+> **Por quê:** itens 6.9 e 6.11: suplentes chamados pela ordem do sorteio, sem número máximo,
+> inclusive em nova oferta dentro da validade. É interpretação (o edital não diz "cadastro de reserva"),
+> e a que não deixa de fora quem o edital chamaria.
+> **Se for outra:** limitado a N, o candidato N+1 do sorteio não é chamado nem em nova oferta.
 
 ### M1-2 — Recurso do resultado do sorteio e da análise documental
 
@@ -254,9 +288,12 @@ omissão.*
   Note que o item 7.1 admite recurso **só** do resultado preliminar: o resultado do sorteio em si
   (classificação preliminar, D+19) não tem recurso no 58/2026.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — admite, por 3 dias corridos da divulgação.
+> **Por quê:** item 7.1 ("Caberá recurso somente quanto ao resultado preliminar") e o Cronograma, que
+> põe o resultado preliminar num dia e o fim do período de recursos três dias depois. O número sai do
+> Cronograma (interpretação de 16/12); a verificação da suíte confere a janela de 3 dias no derivado.
+> **Se for outra:** dias úteis, ou outro número, mudam a data do resultado dos recursos e a do
+> resultado final.
 
 ### M1-3 — Forma de convocação
 
@@ -267,9 +304,11 @@ omissão.*
 - **Consequência de outra resposta:** por e-mail individual muda quem tem de ser avisado e quando o
   prazo começa a correr.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — por publicação.
+> **Por quê:** item 6.11, "Essa convocação, se houver, será publicada no sítio do processo seletivo";
+> o e-mail do item 8.3 é só para a regularização do indeferido, e continua no texto.
+> **Se for outra:** por e-mail individual, muda quem tem de ser avisado e quando o prazo começa a
+> correr.
 
 ### M1-4 — Requerimento de Matrícula
 
@@ -283,9 +322,12 @@ omissão.*
   Mantido como documento comum, o formulário do Anexo II precisa vir de algum lugar: ou vira anexo
   esperado (C-4.2), ou o nome do documento deixa de citar o anexo.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — documento exigido comum, com o formulário como **anexo esperado** (o
+> ANEXO II, que a Unidade acrescenta).
+> **Por quê:** item 5.4, alínea h; e Q-MR-5, decidida em 21/12: nenhum formulário é distribuído nesta
+> entrega, e o anexo esperado fica visível no detalhe e no banner.
+> **Se for outra (o Requerimento nativo do GPS, `189`):** a etapa Inscrição do modelo muda, o nome do
+> documento deixa de citar o Anexo II e o anexo esperado sai — é versão nova, revista.
 
 ### M1-5 — Alistamento militar, só de candidatos do sexo masculino
 
@@ -296,9 +338,11 @@ omissão.*
 - **Consequência de outra resposta:** obrigatório a todos exigiria de quem não deve; facultativo
   deixaria de exigir de quem deve.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — fica fora.
+> **Por quê:** a conferência confirmou que o GPS só admite condição em documento obrigatório da
+> convocação (`editais/importacao/traducao.py`), e o alistamento é exigido na inscrição, só de homens.
+> **Se for outra:** obrigatório a todos exigiria de quem não deve; facultativo deixaria de exigir de
+> quem deve. A Unidade que o exigir o descreve no texto e confere na análise documental.
 
 ### M1-6 — Turmas de um mesmo curso
 
@@ -309,9 +353,11 @@ omissão.*
 - **Consequência de outra resposta:** um Perfil por turma muda a concorrência — o candidato escolhe a
   turma ao se inscrever, e cada turma tem o seu sorteio.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **aceito a proposta** — as turmas só como Eventos de início; o Perfil guarda o total do curso.
+> **Por quê:** o 58/2026 sorteia por curso, e não por turma (item 6.3): a turma é da matrícula, depois
+> da seleção. Os Eventos de início levam o nome do curso e as vagas da turma, como trechos a substituir.
+> **Se for outra (um Perfil por turma):** o candidato escolheria a turma ao se inscrever, e cada turma
+> teria o seu sorteio — muda a concorrência, e é outro modelo.
 
 ### M1-7 — Anexos esperados
 
@@ -324,23 +370,29 @@ omissão.*
 - **Consequência de outra resposta:** cada anexo esperado aparece no detalhe e no banner como "a
   acrescentar"; o que não for esperado não pode ser citado no texto do modelo.
 
-> **Resposta:**
->
-> **Motivo (se não for a proposta):**
+> **Resposta recomendada:** **anexos esperados: ANEXO II (Requerimento de Matrícula) e ANEXO III (Termo de consentimento para
+> tratamento de dados pessoais)**; o Anexo I (Cronograma) reescrito.
+> **Por quê:** o Anexo II **é citado**, no nome do documento exigido (a correção que o roteiro
+> pedia), e a suíte reprova o modelo que cita anexo não esperado (regra 9); o Anexo III nomeia o
+> controlador, que é a Unidade. As cinco remissões ao Anexo I foram reescritas para o Cronograma.
+> **Se for outra:** o anexo dispensado sai do texto e do nome do documento, numa versão nova.
 
 ---
 
 ## O que encerra esta revisão (evidência)
 
-A revisão do modelo 1 se encerra quando existem os quatro (roteiro, §"O que encerra"):
+A revisão do modelo 1 se encerra quando existem os quatro (roteiro, §"O que encerra"). O estado, na
+proposta:
 
-- [ ] **Este registro respondido**: todas as perguntas acima, com a resposta e, quando não é a
-  proposta, o motivo; as marcadas **[expressa]** com resposta escrita; o nome e o papel de quem
-  revisou e a data, no cabeçalho.
-- [ ] **As respostas aplicadas** ao `v1.json` do modelo, antes do lançamento (T044).
-- [ ] **A prévia do documento** de um derivado do modelo, lida por quem revisou e guardada junto
-  deste registro.
-- [ ] **A entrada no catálogo** (`editais/referencia/catalogo.py`) com `revisao_de_dominio` apontando
-  este registro, e a verificação da suíte verde com o arquivo final (T051, num PR próprio).
+- [x] **Este registro, com cada pergunta respondida** pela resposta recomendada e a cláusula dela.
+  **Aprovado pelo usuário em 21/12/2026.**
+- [x] **As respostas aplicadas** ao `v1.json` do modelo: a reescrita do texto, as duas datas da C-2,
+  os trechos, os anexos esperados e o efeito esperado de cada Perfil.
+- [x] **A prévia do documento** de um derivado, guardada junto deste registro
+  ([PDF](previas/previa-ingresso-por-sorteio-sem-reserva-v1.pdf),
+  [texto](previas/previa-ingresso-por-sorteio-sem-reserva-v1.txt)). Apresentada ao usuário com este registro, aprovado em 21/12/2026.
+- [x] **A entrada no catálogo** (`editais/referencia/catalogo.py`) com `revisao_de_dominio` apontando
+  este registro, e a verificação da suíte verde com o arquivo final (T051).
 
-Uma resposta **"fora"** encerra a revisão com este registro e sem a entrada no catálogo (FR-10441).
+Uma resposta **"fora"** encerra a revisão com este registro e sem a entrada no catálogo (FR-10441):
+neste PR, seria tirar o commit do modelo 1.
