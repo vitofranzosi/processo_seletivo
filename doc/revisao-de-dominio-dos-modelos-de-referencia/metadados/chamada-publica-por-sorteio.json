@@ -1,0 +1,115 @@
+{
+  "ancora": "1b627410-3020-431a-8fce-c3b966063ae0",
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "texto": "Curso Técnico Subsequente em Multimeios Didáticos",
+      "especie": "substituir",
+      "motivo": "curso do Cefor com vagas remanescentes no edital de referência"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "texto": "Edital Multicampi Nº 20/2026",
+      "especie": "substituir",
+      "motivo": "o edital de onde vieram as vagas remanescentes no Cefor"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "texto": "segundo semestre do ano letivo de 2026",
+      "especie": "substituir",
+      "motivo": "semestre de ingresso do edital de referência"
+    },
+    {
+      "elemento": "profiles/code=P01/locality",
+      "texto": "Cefor, Vitória/ES",
+      "especie": "substituir",
+      "motivo": "local do curso no Cefor"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Técnico Subsequente em Multimeios Didáticos",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "06 (seis) vagas remanescentes",
+      "especie": "substituir",
+      "motivo": "o número de vagas do edital de referência, escrito no texto"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "segundo semestre do ano letivo de 2026",
+      "especie": "substituir",
+      "motivo": "semestre de ingresso do edital de referência"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Edital Multicampi Nº 20/2026",
+      "especie": "substituir",
+      "motivo": "o edital de onde vieram as vagas remanescentes"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Técnicos em Multimeios Didáticos",
+      "especie": "substituir",
+      "motivo": "objetivo, duração e matriz do curso do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Moodle",
+      "especie": "substituir",
+      "motivo": "o ambiente virtual que o Cefor usa"
+    },
+    {
+      "elemento": "schedule/order=7/location",
+      "texto": "Secretaria Acadêmica do Cefor. R. Barão de Mauá, 30 – Jucutuquara, Vitória – ES, Cep. 29.040-860. Tel.: (27) 3198-0903",
+      "especie": "substituir",
+      "motivo": "endereço e telefone da Secretaria Acadêmica do Cefor, onde os documentos são entregues"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "texto": "Portaria Normativa nº 18, de 11 de outubro de 2012 - MEC",
+      "especie": "instituicao",
+      "motivo": "norma do MEC sobre a guarda dos documentos, que alcança toda Unidade"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "texto": "Resolução CS 59/2011",
+      "especie": "instituicao",
+      "motivo": "resolução do Conselho Superior do Ifes sobre matrícula simultânea, que alcança toda Unidade"
+    }
+  ],
+  "anexos_esperados": [
+    {
+      "rotulo": "ANEXO II",
+      "conteudo": "Procuração simples, para a entrega dos documentos por terceiro",
+      "por_que_nao_vem": "é formulário da Unidade, que nomeia o local e quem recebe; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [
+      "common_draw_method_invalid"
+    ],
+    "perfis": {
+      "P01": {
+        "forma": "SORTEIO",
+        "alvo": 6,
+        "excedente": 0,
+        "efeito": "ordem pelo sorteio; dentro do corte as 6 vagas, sem excedente; nenhuma Etapa; as vagas não ocupadas vão aos suplentes, pela mesma ordem e sem número máximo",
+        "clausula": "itens 4.1 e 7.1 a 7.3 do Edital 69/2026",
+        "corte": {
+          "tipo": "FIXED",
+          "governa": "NONE",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": false,
+          "dias": null
+        }
+      }
+    }
+  }
+}

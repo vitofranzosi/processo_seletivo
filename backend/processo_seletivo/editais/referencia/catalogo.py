@@ -161,7 +161,52 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
     ),
 )
 
-MODELOS: tuple = (INGRESSO_POR_SORTEIO_SEM_RESERVA,)
+CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
+    chave="chamada-publica-por-sorteio",
+    nome="Chamada pública com cadastro por sorteio e documentos na convocação",
+    finalidade=(
+        "Chamada pública para preencher vagas remanescentes de um curso por um cadastro sorteado. "
+        "A inscrição não pede documento nenhum; a ordem sai de um sorteio público, e os documentos "
+        "da matrícula são entregues só por quem é convocado, na ordem sorteada, até as vagas se "
+        "completarem."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 69/2026 do Cefor/Ifes",
+    limitacoes=(
+        "A entrega presencial dos documentos da matrícula, inclusive por procurador, se conduz "
+        "pelos documentos da convocação; a procuração é formulário da Unidade (Anexo II).",
+    ),
+    ancora="1b627410-3020-431a-8fce-c3b966063ae0",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="8f3d40438ce31d505bdc5086a5aeed461a14c6ef353756f76066fed8b73735d8",
+            resumo_do_arquivo="c41298b84ea0f48297ec3e1d34de814af1ce549af96eabdc73ec8f30f5d9f700",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/chamada-publica-por-sorteio.md (C-1 a C-5, M2-1 a M2-5)",
+            ),
+            conferencia=(
+                (
+                    "reclassificação de quem perde o prazo de entrega (item 6.3)",
+                    "resolvida pela 019, antes de 16/12: é o ato «Reclassificar» da convocação",
+                ),
+                ("entrega presencial e por procurador", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+MODELOS: tuple = (
+    INGRESSO_POR_SORTEIO_SEM_RESERVA,
+    CHAMADA_PUBLICA_POR_SORTEIO,
+)
 
 
 @dataclass(frozen=True)
