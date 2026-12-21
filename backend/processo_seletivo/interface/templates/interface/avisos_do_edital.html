@@ -34,7 +34,7 @@
   <h2 id="titulo-chamadas">Chamadas publicadas</h2>
   <ul>
   {% for chamada in chamadas %}
-    <li>{{ chamada.marco|default:"Marco" }}{% if chamada.lista %} · lista «{{ chamada.lista }}»{% endif %}: <a class="acao" href="{{ chamada.url }}">avisar pela convocação do marco</a></li>
+    <li>{% if chamada.perfil %}{{ chamada.perfil }} · {% endif %}{{ chamada.marco|default:"Marco" }}{% if chamada.lista %} · lista «{{ chamada.lista }}»{% endif %}: {% if habilitado %}<a class="acao" href="{{ chamada.url }}">avisar pela convocação do marco</a>{% else %}<span class="nenhuma">envio de avisos desabilitado nesta instalação</span>{% endif %}</li>
   {% endfor %}
   </ul>
   <p class="ajuda">A prévia do aviso, e a lista das publicações já avisadas, ficam na convocação.</p>

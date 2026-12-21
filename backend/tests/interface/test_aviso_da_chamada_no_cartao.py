@@ -113,3 +113,69 @@ def test_o_custo_da_lista_das_chamadas_na_pagina_dos_avisos(client, sem_resultad
 #: Três consultas, medidas em 21/12/2026: o agrupamento das chamadas por recorte e a leitura da
 #: versão vigente, para os nomes. Sem chamada, só o agrupamento, que não acha nada.
 CUSTO_DA_LISTA = 3
+
+
+# ---------------------------------------------------------------------------------------------
+# Dois Perfis com o mesmo nome de marco (revisão do #661): a repartição, sem banco
+# ---------------------------------------------------------------------------------------------
+
+PERFIL_A, PERFIL_B = "00000000-0000-0000-0000-00000000aa01", "00000000-0000-0000-0000-00000000bb01"
+MARCO_A, MARCO_B = "00000000-0000-0000-0000-00000000aa02", "00000000-0000-0000-0000-00000000bb02"
+
+
+def _dois_perfis(recortes):
+    """Os itens de dois Perfis, cada um com a sua "Classificação final", sem banco."""
+    from types import SimpleNamespace
+    from uuid import UUID, uuid4
+
+    from processo_seletivo.interface import avisos
+
+    conteudo = {
+        "profiles": [
+            {
+                "id": perfil,
+                "name": nome,
+                "classificationMilestones": [{"id": marco, "name": "Classificação final"}],
+            }
+            for perfil, nome, marco in (
+                (PERFIL_A, "Professor de Informática", MARCO_A),
+                (PERFIL_B, "Professor de Matemática", MARCO_B),
+            )
+        ]
+    }
+    edital = SimpleNamespace(id=uuid4())
+    linhas = [(UUID(perfil), UUID(marco), None) for perfil, marco in recortes]
+    return edital, avisos._itens_das_chamadas(edital, linhas, conteudo)
+
+
+def test_dois_perfis_com_o_mesmo_marco_dao_duas_linhas_distintas():
+    edital, itens = _dois_perfis([(PERFIL_A, MARCO_A), (PERFIL_B, MARCO_B)])
+
+    assert [(i["perfil"], i["marco"]) for i in itens] == [
+        ("Professor de Informática", "Classificação final"),
+        ("Professor de Matemática", "Classificação final"),
+    ]
+    assert [i["url"].split("#")[0] for i in itens] == [
+        reverse("interface:convocacao", args=[edital.id, MARCO_A]),
+        reverse("interface:convocacao", args=[edital.id, MARCO_B]),
+    ]
+
+
+def test_a_ordem_nao_depende_da_ordem_das_linhas_no_banco():
+    _, na_ordem = _dois_perfis([(PERFIL_A, MARCO_A), (PERFIL_B, MARCO_B)])
+    _, invertida = _dois_perfis([(PERFIL_B, MARCO_B), (PERFIL_A, MARCO_A)])
+
+    assert [i["chave"] for i in na_ordem] == [i["chave"] for i in invertida]
+
+
+def test_com_o_envio_desligado_a_chamada_nao_e_link(client, sem_resultado, settings):
+    """O padrão da seção dos resultados, ao lado: sem envio, o texto, e não o caminho."""
+    edital, _ = sem_resultado
+    settings.AVISOS_AOS_CANDIDATOS = False
+    identificar(client, "gestora", ["gestor"])
+
+    pagina = _abrir(client, reverse("interface:avisos-do-edital", args=[edital.id]))
+
+    chamadas = pagina.split('id="titulo-chamadas"', 1)[1].split("</section>", 1)[0]
+    assert "envio de avisos desabilitado nesta instalação" in chamadas
+    assert reverse("interface:convocacao", args=[edital.id, MARCO]) not in chamadas

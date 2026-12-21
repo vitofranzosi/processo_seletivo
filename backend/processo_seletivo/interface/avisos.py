@@ -503,13 +503,20 @@ def _chamadas_a_avisar(ator, edital):
     )
     if not recortes:
         return []
-    from processo_seletivo.interface.destinacao_da_vaga import rotulo_do_recorte
     from processo_seletivo.publicacoes.application.selectors import effective_version
 
-    conteudo = effective_version(edital_id=edital.id).content
+    return _itens_das_chamadas(edital, recortes, effective_version(edital_id=edital.id).content)
+
+
+def _itens_das_chamadas(edital, recortes, conteudo):
+    """Um item por recorte `(perfil_id, marco_id, lista_id)`, com os nomes do conteúdo vigente."""
+    from processo_seletivo.interface.destinacao_da_vaga import rotulo_do_recorte
+
+    perfis = conteudo.get("profiles") or []
+    nomes_dos_perfis = {str(perfil.get("id")): perfil.get("name") or "" for perfil in perfis}
     nomes_dos_marcos = {
         str(marco.get("id")): marco.get("name") or ""
-        for perfil in conteudo.get("profiles") or []
+        for perfil in perfis
         for marco in perfil.get("classificationMilestones") or []
     }
     itens = []
@@ -517,12 +524,20 @@ def _chamadas_a_avisar(ator, edital):
         url = reverse("interface:convocacao", args=[edital.id, marco_id])
         itens.append(
             {
+                # O Perfil distingue dois marcos de mesmo nome, como "Classificação final" em
+                # cada cargo: sem ele, duas linhas iguais levariam a lugares diferentes.
+                "perfil": nomes_dos_perfis.get(str(perfil_id), ""),
                 "marco": nomes_dos_marcos.get(str(marco_id), ""),
                 "lista": rotulo_do_recorte(conteudo, perfil_id, lista_id),
                 "url": f"{url}{f'?lista={lista_id}' if lista_id else ''}#avisos-das-chamadas",
+                "chave": (str(marco_id), str(lista_id or "")),
             }
         )
-    return sorted(itens, key=lambda item: (item["marco"], item["lista"]))
+    # **Ordem total**: a consulta não ordena (o `distinct` pede `order_by()` vazio), e a ordem
+    # física das linhas muda com a limpeza dos casos transacionais. Os identificadores desempatam.
+    return sorted(
+        itens, key=lambda item: (item["perfil"], item["marco"], item["lista"], item["chave"])
+    )
 
 
 def avisos_do_edital(request, edital_id):
