@@ -89,7 +89,14 @@ pela Mesa da `160` pede. Uma condição por Etapa mantém uma consulta só, como
 conduz ou tem `auditoria:consultar`, FR-6901). As consultas acrescentadas são sete, fixas: membros da
 comissão; alocações à Etapa; alocações à conferência; designações vigentes; vínculos vigentes da
 unidade com os papéis que interessam; as pessoas institucionais citadas (nome e suspensão); as
-pendências da Mesa. O teste do orçamento conta com 1 e com 10 alocados, e com 1 e com 5 designações.
+pendências da Mesa — as duas últimas só quando há o que pedir (membro institucional; alocado em Etapa
+com panorama). Quem designa (`_onde_designar`) só é lido quando a derivação cobra a designação. O
+teste do orçamento conta com 1 e com 10 alocados, e com 1 e com 5 designações.
+
+**Medido em 21/12/2026**: 5 consultas a mais no certame S1 e 6 no P1. A `main` media 55 e 67 no
+orçamento do detalhe (`tests/performance/test_andamento_em_escala.py`), o sorteio já no teto de 55;
+os tetos sobem para 72 e 88, a medição com a folga de ~20% que o arquivo usa, e o comentário diz de
+onde vieram as consultas.
 
 **Rationale**: FR-6923, FR-6924, SC-2294.
 

@@ -337,8 +337,9 @@ def ler(edital, centro, andamento, ator):
     urls = {}
     if alcance is not None and alcance.conduz:
         urls["alocacoes"] = reverse("interface:alocacoes", args=[edital.processo_id])
-    if not bases.designacoes:
-        # Só quando a designação falta: quem designa, e a tela em que o faz (FR-6708 da `117`).
+    if not bases.designacoes and any(i.p.responsavel == a.ACESSOS for i in centro.itens):
+        # Só quando a derivação cobra a designação, que é quando o link aparece: quem designa, e a
+        # tela em que o faz (FR-6708 da `117`). Sem a providência, a consulta seria paga à toa.
         designa, url = a._onde_designar(ator, edital)
         if designa:
             urls["designacao"] = url
