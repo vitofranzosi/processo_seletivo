@@ -42,12 +42,18 @@ COBERTURA = (
 )
 FORA = (
     ("A Retificação em curso", "na Lista de Processos e em “O que fazer agora”"),
-    ("Os avisos aos candidatos", "em Administração e histórico, neste Centro"),
+    # Desde a `198`, o aviso e o encerramento moram em "Precisa fazer outra coisa?" (FR-10023), e a
+    # nota precisa apontar para onde eles estão, e não para onde estavam.
+    (
+        "Os avisos aos candidatos",
+        "em «Precisa fazer outra coisa?», neste Centro, quando há o que avisar; o histórico, em "
+        "Administração e histórico",
+    ),
     (
         "O Requerimento de Matrícula",
         "em Administração e histórico, neste Centro, para quem exporta",
     ),
-    ("O encerramento do Edital", "em Administração e histórico, neste Centro"),
+    ("O encerramento do Edital", "em «Precisa fazer outra coisa?», neste Centro"),
     (
         "O trabalho feito fora do GPS — a sessão pública do sorteio, o contato com o convocado, a "
         "conferência em papel",
