@@ -418,3 +418,9 @@ def test_a_revisao_abre_com_o_mapa_acima_do_que_falta(client, seletor_ligado, ed
     assert corpo.index("Como este Edital vai andar") < corpo.index("O que falta para submeter")
     assert "Perfil TEC-ADM" in corpo
     assert "Relação das inscrições" in corpo
+    # Oportunidade 1: a contagem do que impede, no alto, com o caminho até a lista; e o Perfil num
+    # bloco recolhível, aberto o primeiro.
+    mapa = corpo[corpo.index('id="mapa-titulo"') : corpo.index('id="revisao-titulo"')]
+    assert 'class="resumo-das-pendencias"' in mapa
+    assert 'href="#revisao-titulo"' in mapa
+    assert '<details class="perfil-do-mapa" open>' in mapa

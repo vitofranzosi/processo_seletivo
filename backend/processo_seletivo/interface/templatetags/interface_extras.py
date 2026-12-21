@@ -784,3 +784,9 @@ def sem_resposta(estado, campo):
 def contexto_confirmado(estado, campo):
     """O oculto de contexto da decisão: o contexto confirmado, ou vazio (199, R-005)."""
     return ((estado or {}).get("contextos") or {}).get(campo, "")
+
+
+@register.filter
+def contar_impedimentos(pendencias):
+    """Quantas pendências impedem a submissão: o resumo no alto da Revisão (199)."""
+    return sum(1 for item in pendencias or [] if item.get("severidade") == "erro")

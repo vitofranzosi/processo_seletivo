@@ -146,3 +146,13 @@ def test_remover_a_etapa_deixa_o_evento_no_cronograma(client, elaborando):
         },
     )
     assert len(_criados()) == 1
+
+
+def test_o_seletor_mostra_o_periodo_e_nao_repete_o_tipo(client, elaborando):
+    """Oportunidade 6 do teste visual: quem criou "de 2 a 4 de fevereiro" confere o que criou."""
+    _gravar(client, elaborando, entrevista())
+    [criado] = _criados()
+    corpo = client.get(etapa(elaborando, "etapas")).content.decode()
+    opcao = next(linha for linha in corpo.split("<option") if f'value="{criado.id}"' in linha)
+    assert "Avaliação · 02/02/2027 08:00 a 04/02/2027 18:00 — Entrevista" in opcao
+    assert "Avaliação — Entrevista" not in opcao

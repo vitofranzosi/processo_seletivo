@@ -161,6 +161,9 @@ from processo_seletivo.editais.domain import modelos_de_etapa as modelos_de_etap
 from processo_seletivo.editais.domain.calendario import vencido
 from processo_seletivo.editais.domain.duplicacao import duplicar_perfil
 from processo_seletivo.editais.domain.etapas import PAPEL_COM_ARTIGO
+from processo_seletivo.editais.domain.modelos_de_etapa import (
+    DECISAO_A_CONFIRMAR as DECISAO_DO_MODELO,
+)
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
 from processo_seletivo.editais.domain.recortes import FRASE_DA_MODALIDADE_APONTADA
@@ -2247,6 +2250,10 @@ def compor_etapa(request, edital_id, etapa):
                 item
                 for item in _pendencias_da_etapa(pendencias, etapa)
                 if not (etapa == "etapas" and _da_publicacao_propria(item))
+                # A decisão do modelo a confirmar já está no aviso do cartão, com o caminho até o
+                # campo (199, oportunidade 8): no alto do passo, ela se lia duas vezes. A Revisão
+                # continua com todas (FR-10143).
+                and not (etapa == "etapas" and item["codigo"] == DECISAO_DO_MODELO)
             ],
             # Partir de um Edital anterior só é oferecido onde é possível: rascunho vazio e
             # permissão de elaborar (023, FR-001, FR-002). Oferecer o que se vai recusar é pior do

@@ -1,4 +1,4 @@
-{% comment %}
+{% load interface_extras %}{% comment %}
 O mapa do certame (199, FR-10126 a FR-10135, contrato §5). **Lido da configuração**: a sequência é
 a da `jornada()` da 094 como o andamento a lê, as frases do marco são as do documento, e os avisos
 são as pendências de "O que falta para submeter", postas no ponto em que pesam — que continua logo
@@ -8,14 +8,20 @@ Cronograma, ao lado do título.
 {% endcomment %}
 <section class="mapa-do-certame" aria-labelledby="mapa-titulo">
   <h2 id="mapa-titulo">Como este Edital vai andar</h2>
+  {% comment %}
+  O que impede a submissão fica abaixo do mapa, e num Edital de dois Perfis ele está a seis telas do
+  alto (199, oportunidade 1). A contagem vem aqui, com o caminho até a lista; o mapa de cada Perfil
+  vem recolhido, menos o primeiro.
+  {% endcomment %}
+  {% if pendencias %}<p class="resumo-das-pendencias">{% with impedimentos=pendencias|contar_impedimentos %}{% if impedimentos %}<strong>{{ impedimentos }} impedimento{{ impedimentos|pluralize }}</strong> para submeter{% else %}Nenhum impedimento para submeter{% endif %}{% endwith %} — <a href="#revisao-titulo">ver o que falta</a>.</p>{% endif %}
   <p class="ajuda">Lido da configuração; nada é gravado aqui. Para simular números, use a
     <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Simulação do processo seletivo, no passo Classificação</a>.</p>
   <ul class="legenda-das-publicacoes" aria-label="Tipos de publicação">
     {% for chave, nome in mapa_do_certame.tipos %}<li><span class="publicacao-do-mapa tipo-{{ chave }}">{{ nome }}</span></li>{% endfor %}
   </ul>
   {% for perfil in mapa_do_certame.perfis %}
-  <section class="perfil-do-mapa" aria-labelledby="mapa-perfil-{{ forloop.counter }}">
-    <h3 id="mapa-perfil-{{ forloop.counter }}">Perfil {{ perfil.codigo }}{% if perfil.nome %} — {{ perfil.nome }}{% endif %}</h3>
+  <details class="perfil-do-mapa"{% if forloop.first %} open{% endif %}>
+    <summary><h3 id="mapa-perfil-{{ forloop.counter }}">Perfil {{ perfil.codigo }}{% if perfil.nome %} — {{ perfil.nome }}{% endif %}</h3></summary>
     <ol class="pontos-do-mapa">
       {% for ponto in perfil.pontos %}
       <li class="ponto-do-mapa ponto-{{ ponto.tipo }}">
@@ -49,6 +55,6 @@ Cronograma, ao lado do título.
       </li>
       {% endfor %}
     </ol>
-  </section>
+  </details>
   {% endfor %}
 </section>

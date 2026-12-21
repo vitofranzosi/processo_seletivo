@@ -94,6 +94,9 @@ fieldset.criterio-de-avaliacao:has(input[name$="-modo"][value="DIRETA"]:checked)
   text-transform:uppercase;letter-spacing:.04em;color:var(--branco);border-radius:var(--raio-p);
   padding:0 .4rem;margin-right:.3rem}
 .marcador-confirme{background:var(--vermelho)}
+.marcador-ajuste{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--branco);border-radius:var(--raio-p);padding:0 .4rem;
+  margin-right:.3rem;background:var(--tinta-2)}
 .marcador-complete{background:var(--amarelo)}
 .ir-ao-campo{margin-left:.35rem;font-size:.875rem}
 .acoes-do-aviso{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.4rem .9rem;margin:.5rem 0 0}
@@ -120,3 +123,10 @@ fieldset.a-confirmar-do-modelo,.pergunta-elimina.a-confirmar-do-modelo{outline:2
 /* "Elimina quem ficar abaixo da nota mínima?" no lugar da caixa, só no cartão de modelo (FR-10112). */
 .pergunta-elimina{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;padding:.2rem .3rem}
 .pergunta-elimina .pergunta{flex:1 0 100%;font-weight:600;font-size:.875rem}
+
+/* Respondido "Sim", a nota mínima vazia é o que falta (199, oportunidade 5): o campo ganha o mesmo
+   contorno da decisão a confirmar, longe dela no cartão. O aviso diz em texto, e o "Ir ao campo" leva
+   a ele; o contorno só aponta onde. */
+fieldset.etapa[data-modelo]:has(input[name$="-forma"][value="PONTUADA"]:checked):has(input[name$="-eliminaResposta"][value="SIM"]:checked)
+  input[name$="-minimumScore"]:placeholder-shown{outline:2px solid var(--vermelho);outline-offset:1px;
+  background:var(--vermelho-fundo);}

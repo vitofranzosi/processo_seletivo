@@ -34,7 +34,7 @@
         <option value="">Sem vínculo</option>
         {% for evento in eventos %}{% if not evento.vinculoDoResultado or evento.id == etapa_linha.scheduleEventId %}
         <option value="{{ evento.id }}"
-                {% if evento.id == etapa_linha.scheduleEventId %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>
+                {% if evento.id == etapa_linha.scheduleEventId %}selected{% endif %}>{{ evento.rotuloNaEtapa|default:evento.rotulo }}</option>
         {% endif %}{% endfor %}
         {% comment %}O Evento criado no cartão (199, FR-10120), pelo mecanismo das publicações próprias da 185: as datas só aparecem com esta opção marcada, pela regra `:has()` da folha.{% endcomment %}
         <option value="novo"{% if etapa_linha.scheduleEventId == "novo" %} selected{% endif %}>Novo Evento neste Cronograma</option>

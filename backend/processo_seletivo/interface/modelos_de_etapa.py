@@ -15,6 +15,11 @@ from processo_seletivo.editais.domain import modelos_de_etapa as dominio
 EM_BRANCO = {"chave": "", "nome": "Em branco", "descricao": "o cartão de hoje, sem nada preenchido"}
 
 
+#: O que a Etapa restrita não pode ter: decide por todas as listas (a conferência
+#: `alcance_em_papel_de_todos`, em `editais/domain/validation.py`).
+CAMPOS_DE_TODAS_AS_LISTAS = ("classificatory", "weight")
+
+
 def opcoes_da_escolha():
     return [
         {"chave": modelo.chave, "nome": modelo.nome, "descricao": modelo.descricao}
@@ -79,6 +84,7 @@ def estado(etapa, registro):
     registro = registro or {"modelo": modelo.chave, "confirmadas": {}}
     confirmadas = registro.get("confirmadas") or {}
     visiveis = dominio.visiveis(etapa)
+    restrita = etapa.get("modalityCodes") is not None
     # **Toda decisão crítica não confirmada no contexto atual, visível ou não.** A escondida também
     # se desenha sem opção marcada: a folha a esconde, mas a mudança de forma ou de alcance a faz
     # aparecer na mesma tela, e ela não pode aparecer respondida pelo valor gravado ou pelo padrão
@@ -102,7 +108,25 @@ def estado(etapa, registro):
         "sugeridos": [
             campo
             for campo in dominio.CAMPOS_SUGERIVEIS
-            if campo in modelo.valores and _igual(etapa.get(campo), modelo.valores[campo])
+            if campo in modelo.valores
+            # A caixa que o modelo deixa desmarcada não leva a marca: "☐ Classificatória
+            # SUGESTÃO" se lia como "o modelo sugere classificatória" (199, oportunidade 4).
+            and modelo.valores[campo] is not False
+            and _igual(etapa.get(campo), modelo.valores[campo])
+            # Na Etapa restrita, classificar e ter peso são recusados pela conferência
+            # (`alcance_em_papel_de_todos`): o que o modelo sugeriu deixa de ser sugestão, e o aviso
+            # diz o que ajustar (oportunidade 3).
+            and not (restrita and campo in CAMPOS_DE_TODAS_AS_LISTAS)
+        ],
+        "conflitos_com_a_restricao": [
+            campo
+            for campo in CAMPOS_DE_TODAS_AS_LISTAS
+            if restrita
+            and (
+                etapa.get(campo)
+                if campo == "classificatory"
+                else etapa.get(campo) not in (None, "")
+            )
         ],
         "a_completar": _a_completar(etapa, modelo),
         "eliminacao_respondida": dominio.ELIMINATORIA in visiveis

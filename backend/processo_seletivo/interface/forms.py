@@ -1937,9 +1937,23 @@ def eventos_do_edital(edital):
             "isRegistrationPeriod": evento.is_registration_period,
             "cancelado": evento.status == EventoCronograma.Status.CANCELADO,
             "rotuloComPeriodo": _rotulo_com_periodo(evento.type, evento.start_at, evento.end_at),
+            # O do seletor do Evento da Etapa (199, oportunidade 6): o período inteiro, para quem
+            # acabou de criar "de 2 a 4 de fevereiro" conferir o que criou, e a descrição sem o
+            # tipo repetido quando ela começa por ele ("Avaliação — Entrevista").
+            "rotuloNaEtapa": _rotulo_na_etapa(evento),
         }
         for evento in cronograma.eventos.order_by("order").select_related("etapa_do_resultado")
     ]
+
+
+def _rotulo_na_etapa(evento):
+    """ "Avaliação · 02/02/2027 08:00 a 04/02/2027 18:00 — Entrevista"."""
+    descricao = evento.description or ""
+    prefixo = f"{evento.type} — "
+    if descricao.startswith(prefixo):
+        descricao = descricao[len(prefixo) :]
+    rotulo = _rotulo_com_periodo(evento.type, evento.start_at, evento.end_at)
+    return f"{rotulo} — {descricao}" if descricao else rotulo
 
 
 def _rotulo_com_periodo(tipo, inicio, fim):

@@ -476,3 +476,61 @@ def test_o_cartao_em_branco_nao_muda(client, elaborando):
     retira = re.search(r'<input type="radio" id="etapa-0-efeitoDesfavoravel-retira"[^>]*>', corpo)
     assert "checked" in retira.group(0)
     assert "data-modelo" not in corpo
+
+
+# --- as oportunidades de UI/UX do teste visual (oportunidades-de-ux.md) ------------------------
+
+
+def test_a_caixa_desmarcada_pelo_modelo_nao_leva_a_marca_de_sugestao(client, elaborando):
+    """Oportunidade 4: "Classificatória" vem desmarcada, e a marca dizia o contrário."""
+    corpo = client.get(
+        reverse("interface:fragmento-etapa", args=[elaborando.id])
+        + "?modelo=heteroidentificacao&indice=0"
+    ).content.decode()
+    rotulo = re.search(r'<label for="etapa-0-classificatory"[^>]*>.*?</label>', corpo, re.S)
+    assert "sugerido-pelo-modelo" not in rotulo.group(0)
+    assert "marca-do-modelo" not in rotulo.group(0)
+
+
+def test_a_restricao_tira_a_sugestao_e_pede_o_ajuste(client, elaborando):
+    """Oportunidade 3: a Entrevista restrita não classifica nem tem peso, e o aviso o diz já."""
+    _gravar(
+        client,
+        elaborando,
+        entrevista(
+            **{
+                "etapa-0-eliminaResposta": "NAO",
+                "etapa-0-alcance": "RESTRITA",
+                "etapa-0-modalityCodes": ["PCD"],
+            }
+        ),
+    )
+    corpo = client.get(etapa(elaborando, "etapas")).content.decode()
+    ajuste = corpo[corpo.index('data-grupo="ajustar"') :]
+    ajuste = ajuste[: ajuste.index("</div>")]
+    assert "hidden" not in ajuste.split(">", 1)[0]
+    assert 'data-item="classificatory">' in ajuste
+    assert 'data-item="weight">' in ajuste
+    rotulo = re.search(r'<label for="etapa-0-classificatory"[^>]*>', corpo).group(0)
+    assert "sugerido-pelo-modelo" not in rotulo
+    campo_do_peso = re.search(r'<p class="([^"]*)">(?:(?!</p>).)*?id="etapa-0-weight"', corpo, re.S)
+    assert "sugerido-pelo-modelo" not in campo_do_peso.group(1)
+
+
+def test_sim_sem_nota_minima_leva_o_caminho_a_nota(client, elaborando):
+    """Oportunidade 5: respondido "Sim", o que falta é a nota, e o "Ir ao campo" leva a ela."""
+    _gravar(client, elaborando, didatica(**{"etapa-0-eliminaResposta": "SIM"}))
+    corpo = client.get(etapa(elaborando, "etapas")).content.decode()
+    item = re.search(r'<li data-item="eliminatory">.*?</li>', corpo, re.S).group(0)
+    assert 'href="#etapa-0-minimumScore"' in item
+
+
+def test_a_decisao_pendente_nao_se_repete_no_alto_do_passo(client, elaborando):
+    """Oportunidade 8: no passo Etapas, ela fica só no aviso do cartão; a Revisão a mantém."""
+    _gravar(client, elaborando, didatica())
+    passo = client.get(etapa(elaborando, "etapas")).content.decode()
+    assert "Confirme, na Etapa «Prova didática»" not in passo
+    assert 'data-item="eliminatory">' in passo
+    revisao = client.get(etapa(elaborando, "revisao")).content.decode()
+    pendencias = revisao[revisao.index('id="revisao-titulo"') :]
+    assert "Confirme, na Etapa «Prova didática»" in pendencias

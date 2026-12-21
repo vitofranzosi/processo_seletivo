@@ -70,3 +70,12 @@ test("pendente: visível sem resposta, ou Sim sem nota mínima", () => {
   assert.deepEqual(regras.pendentes(pontuada, ["eliminatory"], "60"), []);
   assert.deepEqual(regras.pendentes(estado("PONTUADA", null, false), ["eliminatory"], ""), []);
 });
+
+test("a restrita não classifica nem tem peso (oportunidade 3)", () => {
+  assert.deepEqual(regras.conflitos(estado("PONTUADA", ["PP"], false), true, "1"), [
+    "classificatory",
+    "weight",
+  ]);
+  assert.deepEqual(regras.conflitos(estado("PONTUADA", null, false), true, "1"), []);
+  assert.deepEqual(regras.conflitos(estado("PONTUADA", ["PP"], false), false, ""), []);
+});

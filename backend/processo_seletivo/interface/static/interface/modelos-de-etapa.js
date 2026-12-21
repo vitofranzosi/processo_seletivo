@@ -58,7 +58,22 @@
     });
   }
 
-  var regras = { visiveis: visiveis, contexto: contexto, renovar: renovar, pendentes: pendentes };
+  /* O que a Etapa restrita não pode ter: classificar e ter peso decidem por todas as listas. */
+  function conflitos(estado, classificatoria, peso) {
+    if (!estado.restrita) return [];
+    var resultado = [];
+    if (classificatoria) resultado.push("classificatory");
+    if (peso) resultado.push("weight");
+    return resultado;
+  }
+
+  var regras = {
+    visiveis: visiveis,
+    contexto: contexto,
+    renovar: renovar,
+    pendentes: pendentes,
+    conflitos: conflitos,
+  };
   if (typeof module === "object" && module.exports) module.exports = regras;
   if (typeof document === "undefined") return;
 
@@ -133,6 +148,24 @@
     Object.keys(completar).forEach(function (campo) {
       mostrar(aviso.querySelector('[data-item="' + campo + '"]'), completar[campo]);
     });
+    // Respondido "Sim", o que falta é a nota mínima, e o caminho leva a ela (oportunidade 5).
+    var irAEliminacao = aviso.querySelector("[data-ir-a-eliminacao]");
+    if (irAEliminacao) {
+      irAEliminacao.setAttribute(
+        "href",
+        estado.forma === "PONTUADA" && estado.eliminatoria
+          ? irAEliminacao.dataset.irANota
+          : irAEliminacao.dataset.irAEliminacao
+      );
+    }
+    // A restrita não classifica nem tem peso (oportunidade 3).
+    var classifica = cartao.querySelector('[name$="-classificatory"]');
+    var peso = cartao.querySelector('[name$="-weight"]');
+    var ajustar = conflitos(estado, Boolean(classifica && classifica.checked), peso && peso.value);
+    ["classificatory", "weight"].forEach(function (campo) {
+      mostrar(aviso.querySelector('[data-item="' + campo + '"]'), ajustar.indexOf(campo) >= 0);
+      if (estado.restrita) tirarSugestao(campo === "weight" ? peso : classifica);
+    });
     var algum = false;
     [].forEach.call(aviso.querySelectorAll("[data-grupo]"), function (grupo) {
       var itens = [].slice.call(grupo.querySelectorAll("[data-item]")).some(function (item) {
@@ -163,6 +196,14 @@
       var marca = caixa.querySelector(".marca-do-modelo");
       if (marca) marca.remove();
     });
+  }
+
+  function tirarSugestao(campo) {
+    var caixa = campo && campo.closest(".sugerido-pelo-modelo");
+    if (!caixa) return;
+    caixa.classList.remove("sugerido-pelo-modelo");
+    var marca = caixa.querySelector(".marca-do-modelo");
+    if (marca) marca.remove();
   }
 
   /* A marca "a confirmar" acompanha o aviso: some quando a decisão foi respondida. */

@@ -7,12 +7,13 @@ desenhados, e o que não se aplica vem `hidden`: a configuração muda na tela, 
 As ações de trocar o modelo só existem antes da primeira gravação: depois, a Etapa já tem
 identidade no rascunho, e trocá-la seria remover uma Etapa e criar outra.
 {% endcomment %}
-<div class="aviso-do-modelo" role="status" data-aviso-do-modelo{% if not modelo.pendentes and not modelo.a_completar and not etapa_linha.nova %} hidden{% endif %}>
+<div class="aviso-do-modelo" role="status" data-aviso-do-modelo{% if not modelo.pendentes and not modelo.a_completar and not modelo.conflitos_com_a_restricao and not etapa_linha.nova %} hidden{% endif %}>
   <p class="titulo-do-aviso">Configuração do modelo «{{ modelo.nome }}» aplicada.{% if etapa_linha.nova %} Nada foi gravado.{% endif %} Os valores marcados como sugestão são um ponto de partida: mude o que não servir.</p>
   <div class="grupo-do-aviso" data-grupo="confirmar"{% if not modelo.pendentes %} hidden{% endif %}>
     <p><span class="marcador-confirme">Confirme</span> decide quem é eliminado ou perde a reserva; o modelo não responde por você:</p>
     <ul>
-      <li data-item="eliminatory"{% if "eliminatory" not in modelo.pendentes %} hidden{% endif %}>Se a Etapa elimina quem ficar abaixo da nota mínima — e, se elimina, a nota mínima. <a href="#etapa-{{ indice }}-eliminaResposta-sim" class="ir-ao-campo">Ir ao campo</a></li>
+      {% comment %}Respondido "Sim", o que falta é a nota mínima, e o caminho leva a ela (oportunidade 5).{% endcomment %}
+      <li data-item="eliminatory"{% if "eliminatory" not in modelo.pendentes %} hidden{% endif %}>Se a Etapa elimina quem ficar abaixo da nota mínima — e, se elimina, a nota mínima. <a href="#etapa-{{ indice }}-{% if modelo.eliminacao_respondida and etapa_linha.eliminatory %}minimumScore{% else %}eliminaResposta-sim{% endif %}" class="ir-ao-campo" data-ir-a-eliminacao="#etapa-{{ indice }}-eliminaResposta-sim" data-ir-a-nota="#etapa-{{ indice }}-minimumScore">Ir ao campo</a></li>
       <li data-item="unfavorableOutcomeEffect"{% if "unfavorableOutcomeEffect" not in modelo.pendentes %} hidden{% endif %}>O que acontece com quem tem desfecho desfavorável. <a href="#etapa-{{ indice }}-efeitoDesfavoravel-retira" class="ir-ao-campo">Ir ao campo</a></li>
       <li data-item="absenceEffect"{% if "absenceEffect" not in modelo.pendentes %} hidden{% endif %}>O que acontece com quem não comparece. <a href="#etapa-{{ indice }}-efeitoDaAusencia-mesmo" class="ir-ao-campo">Ir ao campo</a></li>
     </ul>
@@ -23,6 +24,18 @@ identidade no rascunho, e trocá-la seria remover uma Etapa e criar outra.
       <li data-item="scheduleEventId"{% if "scheduleEventId" not in modelo.a_completar %} hidden{% endif %}>O Evento do Cronograma — escolha um ou crie aqui. <a href="#etapa-{{ indice }}-scheduleEventId" class="ir-ao-campo">Ir ao campo</a></li>
       <li data-item="modalityCodes"{% if "modalityCodes" not in modelo.a_completar %} hidden{% endif %}>Quais Modalidades a Etapa alcança. <a href="#etapa-{{ indice }}-alcance-restrita" class="ir-ao-campo">Ir ao campo</a></li>
       <li data-item="ownResultPeriods"{% if "ownResultPeriods" not in modelo.a_completar %} hidden{% endif %}>O Evento de cada publicação própria. <a href="#etapa-{{ indice }}-publicaResultadoProprio" class="ir-ao-campo">Ir ao campo</a></li>
+    </ul>
+  </div>
+  {% comment %}
+  A Etapa restrita a algumas Modalidades não classifica nem tem peso: decide por todas as listas, e a
+  conferência a recusa (`alcance_em_papel_de_todos`). O modelo pode ter sugerido as duas coisas
+  antes da restrição; o aviso diz agora, e não depois de gravar (oportunidade 3).
+  {% endcomment %}
+  <div class="grupo-do-aviso" data-grupo="ajustar"{% if not modelo.conflitos_com_a_restricao %} hidden{% endif %}>
+    <p><span class="marcador-ajuste">Ajuste</span> a Etapa que alcança só algumas Modalidades não decide por todas as listas:</p>
+    <ul>
+      <li data-item="classificatory"{% if "classificatory" not in modelo.conflitos_com_a_restricao %} hidden{% endif %}>Desmarque «Classificatória». <a href="#etapa-{{ indice }}-classificatory" class="ir-ao-campo">Ir ao campo</a></li>
+      <li data-item="weight"{% if "weight" not in modelo.conflitos_com_a_restricao %} hidden{% endif %}>Apague o Peso. <a href="#etapa-{{ indice }}-weight" class="ir-ao-campo">Ir ao campo</a></li>
     </ul>
   </div>
   {% if etapa_linha.nova and edital %}

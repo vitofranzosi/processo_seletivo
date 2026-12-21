@@ -6,10 +6,12 @@
    em texto, e a cor só reforça (UX-1804). */
 .mapa-do-certame{margin:0 0 1.5rem}
 .legenda-das-publicacoes{display:flex;flex-wrap:wrap;gap:.35rem .5rem;list-style:none;margin:.4rem 0 1rem;padding:0}
+.resumo-das-pendencias{margin:0 0 .8rem;font-size:.9375rem}
 .perfil-do-mapa{margin:0 0 1.2rem}
-.perfil-do-mapa>h3{margin:0 0 .5rem}
+.perfil-do-mapa>summary{cursor:pointer;margin:0 0 .5rem}
+.perfil-do-mapa>summary h3{display:inline;margin:0}
 .pontos-do-mapa{list-style:none;margin:0;padding:0;border-left:3px solid var(--borda)}
-.ponto-do-mapa{position:relative;margin:0 0 .8rem;padding:.6rem .9rem .6rem 1rem;background:var(--branco);
+.ponto-do-mapa{position:relative;margin:0 0 1.7rem;padding:.6rem .9rem .6rem 1rem;background:var(--branco);
   border:1px solid var(--borda);border-left:none;border-radius:0 var(--raio-p) var(--raio-p) 0}
 .ponto-do-mapa h4{margin:0 0 .3rem;font-size:1rem}
 .categoria-do-ponto{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;
@@ -47,8 +49,14 @@
 .frases-do-documento{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco)}
 .frases-do-documento>summary{cursor:pointer;font-weight:600}
 .frases-do-documento p{margin:.25rem 0 0}
-.passagem-do-ponto{display:inline-block;margin:.4rem 0 0;font-size:.75rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.04em;padding:0 .4rem;border-radius:var(--raio-p)}
+/* A passagem fica entre um ponto e o seguinte, como no protótipo v3 (199, oportunidade 7): a seta é
+   desenho, e o texto ("elimina", "move entre listas", "corte") continua no fim do ponto para quem lê
+   com leitor de tela. */
+.ponto-do-mapa:not(:last-child)::after{content:"↓";position:absolute;left:1rem;bottom:-1.55rem;
+  font-size:1.1rem;line-height:1;color:var(--texto-fraco)}
+.passagem-do-ponto{position:absolute;left:2.1rem;bottom:-1.45rem;margin:0;font-size:.75rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0 .4rem;
+  border-radius:var(--raio-p)}
 .passagem-elimina{color:var(--vermelho);background:var(--vermelho-fundo)}
 .passagem-move-entre-listas{color:var(--azul);background:var(--azul-fundo)}
 .passagem-corte{color:var(--tinta);background:var(--cinza-fundo)}

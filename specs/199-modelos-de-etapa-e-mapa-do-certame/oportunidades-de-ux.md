@@ -8,6 +8,21 @@ do usuário: cada item diz se é polimento ou se pede regra nova, e a decisão d
 pontuada de modelo apareceu nesse teste, mas não entra aqui: já foi corrigido no `d336daae`, com
 guardião.
 
+**Atualização de 21/12/2026.** A pedido do usuário, os sete itens de polimento foram implementados
+na branch `claude/199-implementacao-modelos-e-mapa`, e cada um ganhou teste. Esta tabela diz onde
+cada um ficou ([capturas 7 e 8](capturas/)). O **item 2 continua registro**: ele pede regra nova, e a
+decisão é do usuário.
+
+| # | Como ficou |
+|---|---|
+| 1 | No alto do mapa, a contagem do que impede ("11 impedimentos para submeter — ver o que falta"), com link para a lista. Cada Perfil vem num bloco recolhível, e só o primeiro abre: no 76/2027, o mapa caiu de 4.622 para 2.638 px |
+| 3 | Na Etapa restrita, "Classificatória" e "Peso" perdem a marca de sugestão, e o aviso do modelo ganha o grupo **Ajuste** ("Desmarque «Classificatória»", "Apague o Peso"), que some quando a pessoa ajusta. A regra que recusa continua a de antes |
+| 4 | A caixa que o modelo deixa desmarcada não leva mais a marca de sugestão |
+| 5 | Com "Sim" e a nota mínima vazia, o campo da nota ganha o contorno da decisão a confirmar, e o "Ir ao campo" leva a ele |
+| 6 | O seletor do Evento da Etapa mostra o período inteiro e não repete o tipo: "Avaliação · 02/02/2027 08:00 a 04/02/2027 18:00 — Entrevista" |
+| 7 | A passagem fica entre um ponto e o seguinte, com uma seta. A etiqueta continua em texto para leitor de tela |
+| 8 | No passo Etapas, a decisão a confirmar fica só no aviso do cartão. A Revisão continua com todas |
+
 | # | Oportunidade | Natureza |
 |---|---|---|
 | 1 | O mapa empurra "O que falta para submeter" para longe | polimento |
