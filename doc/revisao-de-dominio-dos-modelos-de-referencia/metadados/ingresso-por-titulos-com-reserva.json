@@ -1,0 +1,550 @@
+{
+  "ancora": "97c04eb0-9bcb-470a-b367-0ef5f68f5460",
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "texto": "Polo Alegre",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio"
+    },
+    {
+      "elemento": "profiles/code=P01/requirements",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo.",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes"
+    },
+    {
+      "elemento": "profiles/code=P01/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P01/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P02/name",
+      "texto": "Polo Castelo",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio"
+    },
+    {
+      "elemento": "profiles/code=P02/requirements",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo.",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes"
+    },
+    {
+      "elemento": "profiles/code=P02/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P02/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P03/name",
+      "texto": "Polo Ecoporanga",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio"
+    },
+    {
+      "elemento": "profiles/code=P03/requirements",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo.",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes"
+    },
+    {
+      "elemento": "profiles/code=P03/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P03/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P04/name",
+      "texto": "Polo Nova Venécia",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio"
+    },
+    {
+      "elemento": "profiles/code=P04/requirements",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo.",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes"
+    },
+    {
+      "elemento": "profiles/code=P04/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P04/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P05/name",
+      "texto": "Polo Santa Leopoldina",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio"
+    },
+    {
+      "elemento": "profiles/code=P05/requirements",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo.",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes"
+    },
+    {
+      "elemento": "profiles/code=P05/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "profiles/code=P05/competitionModalities/code=PPI/normativeRule/foundation",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Especialização em Docência para Educação Profissional e Tecnológica",
+      "especie": "substituir",
+      "motivo": "curso do Cefor no edital de referência"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Programa Universidade Aberta Capixaba (UnAC-Ifes), do Sistema UniversidadES",
+      "especie": "substituir",
+      "motivo": "programa estadual que financia a oferta do Cefor"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "fevereiro de 2026",
+      "especie": "substituir",
+      "motivo": "mês de ingresso do edital de referência"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Programa Universidade Aberta Capixaba (UnAC-Ifes)",
+      "especie": "substituir",
+      "motivo": "programa estadual que financia a oferta do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "selecaoextensao.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "(27) 3198-0925",
+      "especie": "substituir",
+      "motivo": "WhatsApp do setor de seleção do Cefor"
+    },
+    {
+      "elemento": "sections/key=inscricao/content",
+      "texto": "sa.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail da Secretaria Acadêmica do Cefor"
+    },
+    {
+      "elemento": "sections/key=matricula/content",
+      "texto": "Sistema Acadêmico do Ifes",
+      "especie": "instituicao",
+      "motivo": "o sistema acadêmico é do Ifes, e serve a toda Unidade"
+    },
+    {
+      "elemento": "stages/name=Prova de Títulos (Histórico Profissional e Acadêmico)/criteria/id=45224117-c216-469b-b504-d6303aecb30a/name",
+      "texto": "Residir no Município do Polo de apoio escolhido (Abrangência do Programa UnAC)",
+      "especie": "substituir",
+      "motivo": "critério do barema que vem do Programa UnAC; a Unidade decide se pontua a residência"
+    },
+    {
+      "elemento": "documentRequirements/key=comprovante-de-residencia-no-estado-do-espirito-santo-em-nome-do-candidato/name",
+      "texto": "Comprovante de residência no estado do Espírito Santo",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, que acompanha o requisito de residência"
+    }
+  ],
+  "anexos_esperados": [
+    {
+      "rotulo": "ANEXO II",
+      "conteudo": "Requerimento de Matrícula",
+      "por_que_nao_vem": "é formulário da Unidade, com os campos do sistema acadêmico dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO III",
+      "conteudo": "Autodeclaração étnico-racial, para quem concorre à reserva PPI",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO V",
+      "conteudo": "Autodeclaração para pessoa com deficiência, para quem concorre à reserva PcD",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO VI",
+      "conteudo": "Ficha de avaliação dos títulos, que o candidato entrega com os comprovantes",
+      "por_que_nao_vem": "é formulário da Unidade, com o barema dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO VII",
+      "conteudo": "Declaração de residência, emitida pelo terceiro em cujo nome está o comprovante",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO VIII",
+      "conteudo": "Termo de consentimento para tratamento de dados pessoais",
+      "por_que_nao_vem": "nomeia o controlador dos dados, que é a Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO IX",
+      "conteudo": "Declaração de ciência das atividades presenciais no polo do curso",
+      "por_que_nao_vem": "é formulário da Unidade, com os polos dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO X",
+      "conteudo": "Polos de apoio: endereço e contato de cada polo",
+      "por_que_nao_vem": "os polos são da Unidade"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [],
+    "perfis": {
+      "P01": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PcD": 2,
+          "PPI": 9
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P02": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PcD": 2,
+          "PPI": 9
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P03": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PcD": 2,
+          "PPI": 9
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P04": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PcD": 2,
+          "PPI": 9
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P05": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PcD": 2,
+          "PPI": 9
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      }
+    },
+    "etapas": {
+      "Prova de Títulos (Histórico Profissional e Acadêmico)": {
+        "classificatoria": true,
+        "eliminatoria": false
+      },
+      "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas": {
+        "eliminatoria": true,
+        "classificatoria": false
+      },
+      "Verificação da veracidade da autodeclaração dos candidatos PPI": {
+        "modalidades": [
+          "PPI"
+        ],
+        "desfavoravel": "RESERVE_REMOVAL",
+        "ausencia": "RESERVE_REMOVAL",
+        "eliminatoria": true,
+        "classificatoria": false
+      },
+      "Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência": {
+        "modalidades": [
+          "PcD"
+        ],
+        "desfavoravel": "RESERVE_REMOVAL",
+        "ausencia": "RESERVE_REMOVAL",
+        "eliminatoria": true,
+        "classificatoria": false
+      }
+    }
+  }
+}

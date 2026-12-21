@@ -16,7 +16,14 @@ RECORTES = (None, LISTA_PPI, LISTA_PCD)
 
 
 def montar_bolsista(
-    gestor, api_client, manager_headers, process_payload, *, prefixo="184", sequencia=None
+    gestor,
+    api_client,
+    manager_headers,
+    process_payload,
+    *,
+    prefixo="184",
+    sequencia=None,
+    reversao=None,
 ):
     from tests.integration.ocupacao.test_concomitancia import habilitar
 
@@ -35,6 +42,7 @@ def montar_bolsista(
         alvo=6,
         reserva="UNLIMITED",
         sequencia=sequencia,
+        reversao=reversao,
     )
     emitir_cortes(certame, gestor, prefixo)
     habilitar(certame, certame["inscricoes"])

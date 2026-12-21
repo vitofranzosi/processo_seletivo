@@ -1,0 +1,157 @@
+[
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "A Diretora do Centro de Referência em Formação e em Educação a Distância do Instituto Federal do Espírito Santo – Cefor, no uso",
+    "para": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), no uso"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "conduzido por uma Comissão designada pela Diretora do Cefor – Ifes.",
+    "para": "conduzido por uma Comissão designada pela Direção-Geral da Unidade."
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "estarão disponíveis nos endereços eletrônicos https://www.ifes.edu.br/processosseletivos/alunos e www.cefor.ifes.edu.br",
+    "para": "estarão disponíveis na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "O período de realização do curso está previsto no Anexo I – CRONOGRAMA.",
+    "para": "O período de realização do curso está previsto no Cronograma."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato fará sua inscrição pelo link disponibilizado na página do Cefor ou página do Ifes, no link correspondente ao presente Curso. Somente serão admitidas inscrições via internet, solicitadas no período previsto no ANEXO I - CRONOGRAMA, até as 23h59 do horário de Brasília.",
+    "para": "O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília)."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O Cefor/Ifes não se responsabilizará",
+    "para": "O Ifes não se responsabilizará"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "para a Secretaria Acadêmica do Cefor via e-mail do endereço: sa.cefor@ifes.edu.br",
+    "para": "para a Secretaria Acadêmica, pelo e-mail sa.cefor@ifes.edu.br"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "psicossocial do Cefor a qual deverá",
+    "para": "psicossocial da Unidade, a qual deverá"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "por meio de listagem divulgada no endereço eletrônico: https://www.ifes.edu.br/processosseletivos/alunos no link correspondente a este edital.",
+    "para": "por meio de listagem divulgada na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "conexão com velocidade mínima de 512 Kbps; software Adobe Flash Player (disponível em https://get.adobe.com/br/flashplayer/); em suas últimas versões navegadores",
+    "para": "conexão com velocidade mínima de 512 Kbps; em suas últimas versões, navegadores"
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "disponível nas páginas do Cefor e na página do Ifes, no link correspondente a este edital, respeitando os prazos previstos no cronograma - Anexo I.",
+    "para": "disponível na página deste processo seletivo, respeitando os prazos previstos no Cronograma."
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "O resultado do recurso estará disponível nos sítios do Ifes e do Cefor, conforme cronograma deste edital.",
+    "para": "O resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma."
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "pelo Sistema Acadêmico do Cefor/Ifes. Não sendo necessário o comparecimento do selecionado no Cefor para efetivação da matrícula;",
+    "para": "pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do selecionado à Unidade para efetivação da matrícula;"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "e) As matrículas não aceitas pelo Cefor/Ifes estarão",
+    "para": "e) As matrículas não aceitas pelo Ifes estarão"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "Informações sobre o curso poderão ser obtidas na página: https://cefor.ifes.edu.br/index.php/component/content/article/167-cursos/pos- graduacao/17623-especializacao-em-docencia-para-a-educacao-profissional-e-tecnologica",
+    "para": "Informações sobre o curso poderão ser obtidas na página do curso, na Unidade."
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "em conjunto com a Coordenadoria Geral de Ensino – CGE do Cefor-Ifes e o Colegiado do Curso.",
+    "para": "em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso."
+  },
+  {
+    "elemento": "documentRequirements/key=comprovante-da-ultima-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral/name",
+    "de": "Comprovante da última votação das eleições de 2024 ou certidão de quitação eleitoral",
+    "para": "Comprovante de votação da última eleição ou certidão de quitação eleitoral"
+  },
+  {
+    "quadro": "P01",
+    "de": {
+      "AMPLA": 27,
+      "PcD": 3,
+      "PPI": 10
+    },
+    "para": {
+      "AMPLA": 25,
+      "PcD": 2,
+      "PPI": 9
+    },
+    "motivo": "Decisão do usuário de 21/12: a reserva a professores da SECTI dentro de cada polo é convênio do Cefor, e não regra que outra Unidade herde. O quadro do modelo é o do público geral do 154/2025 (25 de ampla, 2 PcD e 9 PPI), e não a soma com a parte da SECTI que a composição de 16/12 fazia."
+  },
+  {
+    "quadro": "P02",
+    "de": {
+      "AMPLA": 27,
+      "PcD": 3,
+      "PPI": 10
+    },
+    "para": {
+      "AMPLA": 25,
+      "PcD": 2,
+      "PPI": 9
+    },
+    "motivo": "Decisão do usuário de 21/12: a reserva a professores da SECTI dentro de cada polo é convênio do Cefor, e não regra que outra Unidade herde. O quadro do modelo é o do público geral do 154/2025 (25 de ampla, 2 PcD e 9 PPI), e não a soma com a parte da SECTI que a composição de 16/12 fazia."
+  },
+  {
+    "quadro": "P03",
+    "de": {
+      "AMPLA": 27,
+      "PcD": 3,
+      "PPI": 10
+    },
+    "para": {
+      "AMPLA": 25,
+      "PcD": 2,
+      "PPI": 9
+    },
+    "motivo": "Decisão do usuário de 21/12: a reserva a professores da SECTI dentro de cada polo é convênio do Cefor, e não regra que outra Unidade herde. O quadro do modelo é o do público geral do 154/2025 (25 de ampla, 2 PcD e 9 PPI), e não a soma com a parte da SECTI que a composição de 16/12 fazia."
+  },
+  {
+    "quadro": "P04",
+    "de": {
+      "AMPLA": 27,
+      "PcD": 3,
+      "PPI": 10
+    },
+    "para": {
+      "AMPLA": 25,
+      "PcD": 2,
+      "PPI": 9
+    },
+    "motivo": "Decisão do usuário de 21/12: a reserva a professores da SECTI dentro de cada polo é convênio do Cefor, e não regra que outra Unidade herde. O quadro do modelo é o do público geral do 154/2025 (25 de ampla, 2 PcD e 9 PPI), e não a soma com a parte da SECTI que a composição de 16/12 fazia."
+  },
+  {
+    "quadro": "P05",
+    "de": {
+      "AMPLA": 27,
+      "PcD": 3,
+      "PPI": 10
+    },
+    "para": {
+      "AMPLA": 25,
+      "PcD": 2,
+      "PPI": 9
+    },
+    "motivo": "Decisão do usuário de 21/12: a reserva a professores da SECTI dentro de cada polo é convênio do Cefor, e não regra que outra Unidade herde. O quadro do modelo é o do público geral do 154/2025 (25 de ampla, 2 PcD e 9 PPI), e não a soma com a parte da SECTI que a composição de 16/12 fazia."
+  }
+]

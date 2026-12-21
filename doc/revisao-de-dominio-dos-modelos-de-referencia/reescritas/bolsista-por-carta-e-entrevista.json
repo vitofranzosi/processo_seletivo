@@ -1,0 +1,72 @@
+[
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "A Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abrem processo seletivo",
+    "para": "O setor responsável pela pesquisa e extensão desta Unidade do Instituto Federal do Espírito Santo (Ifes), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abre processo seletivo"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": ", coordenado pela professora Dra. Márcia Gonçalves de Oliveira (Siape: 1018213), professora do Cefor.",
+    "para": ", coordenado por docente da Unidade."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma (Anexo I).",
+    "para": "pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": " O nome do arquivo deverá conter a seguinte descrição “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.",
+    "para": ""
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Somente serão admitidas inscrições via e-mail, solicitadas no período previsto no cronograma (Anexo I), até as 23h59 do horário de Brasília.",
+    "para": "Somente serão admitidas inscrições solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília)."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os prazos para a execução da chamada estão previstos no cronograma (Anexo I) deste processo seletivo.",
+    "para": "Os prazos para a execução da chamada estão previstos no Cronograma deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "A nota será atribuída de acordo com os critérios descritos no Anexo II - Critérios de avaliação da entrevista.",
+    "para": "A nota será atribuída de acordo com os critérios da Entrevista publicados neste Edital."
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "O resultado final será divulgado conforme ANEXO I – CRONOGRAMA até as 18h no link destinado a este edital, nas páginas do Cefor (http://www.cefor.ifes.edu.br) e do Ifes (http://www.ifes.edu.br).",
+    "para": "O resultado final será divulgado conforme o Cronograma, na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=prazo-de-validade/content",
+    "de": "na página do Cefor (http://www.cefor.ifes.edu.br) e na página do Ifes (http://www.ifes.edu.br), na área correspondente a este edital, conforme ANEXO I – CRONOGRAMA.",
+    "para": "na página deste processo seletivo, conforme o Cronograma."
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "Este edital é regido conforme o ANEXO I – CRONOGRAMA, devendo",
+    "para": "Este edital é regido conforme o Cronograma, devendo"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "O Cefor/Ifes, por meio da Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE), poderá,",
+    "para": "O Ifes, por meio do setor responsável pela pesquisa e extensão da Unidade, poderá,"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "A Coordenadoria Geral de Pesquisa e Extensão do Cefor (CGPE) reserva-se ao direito",
+    "para": "O setor responsável pela pesquisa e extensão da Unidade reserva-se o direito"
+  },
+  {
+    "elemento": "profiles/code=P01/declaredFacts/code=EXPERIENCIA_NO_PROJETO/label",
+    "de": "Experiência no projeto",
+    "para": "Experiência no projeto, em meses"
+  },
+  {
+    "elemento": "profiles/code=P01/declaredFacts/code=EXPERIENCIA_NA_AREA/label",
+    "de": "Experiência na área de atuação",
+    "para": "Experiência em programação, em meses"
+  }
+]

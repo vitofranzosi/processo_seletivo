@@ -20,7 +20,7 @@ leva como registro (FR-10441).
 
 ---
 
-## Perguntas comuns aos cinco
+## Perguntas comuns a todos os modelos
 
 ### C-1 — A hora dos Eventos que o edital publica só com a data
 
@@ -131,6 +131,49 @@ leva como registro (FR-10441).
 | M8-8 | Anexos | Os critérios da entrevista (Anexo II) se reescrevem para o barema; a declaração da chefia (Anexo III) é anexo esperado (M8-6); o Anexo I se reescreve | — | — |
 
 ---
+
+## Decisões do usuário de 21/12 que mudam a leva
+
+*Tomadas depois da preparação dos registros dos modelos 1, 2, 3, 5 e 8 (spec, Clarifications,
+sessão de 21/12). Elas respondem às perguntas marcadas **decidida** abaixo; as outras perguntas dos
+modelos 4 e 6 seguem como as dos outros: resposta recomendada pelo agente. **As respostas dos seis
+modelos da leva foram aprovadas pelo usuário em bloco em 21/12/2026**, e cada registro diz isso.*
+
+- **Os modelos 5 e 7 saem.** O 14/2026 e o 114/2026 seguem o art. 20 da Portaria CAPES nº 309/2024,
+  que põe os docentes efetivos do campus à frente na convocação para a Etapa, e o GPS não representa
+  grupos de prioridade. A M5-6 está respondida: **fora** (FR-10441). Os dois esperam uma spec dos grupos
+  de prioridade.
+- **O modelo 4 entra sem a reserva da SECTI** (M4-1).
+- **O modelo 6 entra com a PPIQ única e a tabela que recomeça da 1ª** (M6-1 e M6-2), **e declara a
+  reversão da vaga reservada à ampla**, como o item 7.6 do 89/2026 escreve (M6-5).
+
+A leva fica com os modelos **1, 2, 3, 4, 6 e 8**.
+
+## Modelo 4 — Ingresso em curso por análise de títulos, com reserva de vagas (154/2025)
+
+| # | O que se decide | Proposta | Exemplo | Consequência de outra resposta |
+|---|---|---|---|---|
+| M4-1 | A reserva para professores da SECTI dentro de cada polo | **Decidida (21/12): fora.** É convênio do Cefor; o quadro é o do público geral (25 de ampla, 2 PcD e 9 PPI por polo), e o detalhe diz que reserva a um público específico pede Perfis separados | o Polo Alegre tem 36 vagas, e não 40 | Somar as duas partes, como em 16/12, dava 3 PcD onde o percentual dá 2, e perdia a reserva da SECTI de qualquer jeito |
+| M4-2 | Desempate | **1º maior experiência profissional no perfil, em meses; 2º o mais idoso** (item 6.4, do edital) | dois candidatos com 72 pontos: vence quem tem mais meses de experiência | A idade em primeiro inverte a ordem entre o mais experiente e o mais velho |
+| M4-3 | Ordem e corte | **Pontuação da Prova de Títulos; alvo: a linha do quadro; governa a análise documental; admite continuação; sem excedente** (itens 6.1 a 6.3 e 11.2) | — | Um excedente analisaria documentos de suplentes de imediato |
+| M4-4 | Reversão | **Por saldo**: a vaga reservada não preenchida vai à ampla (item 4.3, do edital) | — | Por esgotamento, a vaga só reverte quando a lista não tem aprovado |
+| M4-5 | Efeito das verificações PPI e PcD | **Sai da reserva e segue na ampla**, também na ausência (item 7.9.16; a ausência e a verificação PcD são interpretação) | — | Eliminar tira o candidato também da ampla |
+| M4-6 | Caráter das Etapas | **Títulos classificatória; as três verificações eliminatórias** (interpretação: o edital não declara) | — | — |
+| M4-7 | Cadastro, recurso e convocação | **Ilimitado; 2 dias corridos; por publicação** (item 11.2 e o Cronograma) | — | Como M1-1, M1-2 e M1-3 |
+| M4-8 | Anexos esperados | **II, III, V, VI, VII, VIII, IX e X**; o Anexo I reescrito para o Cronograma | — | — |
+
+## Modelo 6 — Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação (89/2026)
+
+| # | O que se decide | Proposta | Exemplo | Consequência de outra resposta |
+|---|---|---|---|---|
+| M6-1 | As posições de indígenas (9ª e 39ª) e de quilombolas (26ª) | **Decidida (21/12): PPIQ única**, e o texto diz PPIQ nessas posições. Uma Unidade obrigada por norma a separar os subgrupos não pode usar o modelo assim (a separação depende da `158`) | na 9ª posição é chamado o primeiro da lista PPIQ, seja preto, pardo, indígena ou quilombola | Separar exige uma linha por subgrupo no quadro, que a `158` ainda não traz |
+| M6-2 | O que acontece depois da 50ª posição | **Decidida (21/12): recomeça da 1ª**, a resposta institucional que a spec `184` registrou (nona decisão, item 4); o texto o diz | a 51ª convocação é de ampla concorrência, como a 1ª | — |
+| M6-3 | Entrevista de verificação (pretos e pardos) | **Restrita à PPIQ; indeferido sai da reserva e segue na ampla; ausente é eliminado** (itens 4.11 e 4.13, do edital) | — | — |
+| M6-4 | Desempate | **1º o mais idoso; 2º maior experiência em mediação pedagógica em EaD, em meses** (item 6.2.5; o 10.2 escreve "docência em EaD", divergência do próprio edital) | — | A ordem do 10.2 mudaria o fato do segundo critério |
+| M6-5 | Cadastro, corte e a vaga reservada sem candidato | **Ilimitado, sem vaga imediata; alvo: o quadro (zero); admite continuação** (itens 7.1, 10.1 e 10.3). **Decidida (21/12): o Perfil declara a reversão por esgotamento**, que o item 7.6 escreve ("Na falta de candidatos PcD, PPIQ e PTT serão convocados os candidatos de Ampla Concorrência"); a reversão não devolve nem consome posição da sequência (FR-8611) | a posição PcD sem ninguém na lista PcD: a vaga vai ao próximo da ampla | Sem reversão declarada, a vaga fica parada no recorte, e o Edital publicado prometeria o que o sistema não faz |
+| M6-6 | Caráter das Etapas | **Análise documental eliminatória; títulos classificatória** (itens 6.1.2 e 6.2, do edital) | — | — |
+| M6-7 | PTT, limite de três para a entrevista e recurso | **PTT sem Regra Normativa; o limite fica no texto; 3 dias corridos** | — | — |
+| M6-8 | Anexos esperados | **II, IV, VI, VII, X e XI**; o Anexo I reescrito para o Cronograma e o Anexo III (quadro de perfil) para o quadro de Perfis | — | — |
 
 ## O que encerra a revisão de cada modelo (evidência)
 
