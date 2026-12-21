@@ -356,8 +356,8 @@ do Edital derivado.
 - **Empate na fronteira entre grupos**: não existe — o último do Grupo 1 e o primeiro do Grupo 2 nunca
   empatam, porque o grupo vem antes da nota.
 - **Marco com prioridade por grupo num Edital sem grupos**: a publicação recusa.
-- **Edital com grupos e nenhum marco com prioridade**: a publicação adverte, sem impedir — os grupos
-  só dividiriam as listas.
+- **Edital com grupos e marco terminal sem prioridade**: a publicação recusa (FR-10831) — a ordem
+  dos grupos vale até a vaga (`Q-GP-3`), e a ordem da vaga é a do marco terminal.
 - **O mesmo candidato em dois códigos** (onde o Edital admite): o grupo é da inscrição, e não da
   pessoa; cada inscrição escolhe o seu.
 - **Grupo cujo nome repete outro, ou grupo sem definição**: a composição recusa.
@@ -420,6 +420,9 @@ do Edital derivado.
 - **FR-10819**: Num Edital com grupos, o GPS MUST ordenar pelo grupo antes da nota também o marco
   final e a convocação para a vaga (`Q-GP-3`): todo o grupo anterior classificado vem antes do
   seguinte, e a convocação só chama do grupo seguinte quando o anterior se esgota na lista.
+- **FR-10831**: Num Edital com grupos, a publicação MUST recusar o marco terminal (o que não governa
+  Etapa) sem prioridade por grupo, nomeando o marco. É a consequência da `Q-GP-3` na composição: o
+  elaborador vê a regra que decide a bolsa, em vez de o GPS derivá-la em silêncio.
 - **FR-10820**: Num Edital com grupos e Modalidades, a lista MUST ser decidida primeiro — pela
   sequência de convocação, pelas listas de Modalidade e pela reversão que já existem —, e o grupo
   MUST ordenar **dentro** de cada lista, no corte e na convocação (`Q-GP-4`). A convocação MUST citar
@@ -457,6 +460,18 @@ do Edital derivado.
   prioridade dos marcos, e aplicar o modelo MUST criar o Edital derivado com eles.
 - **FR-10828**: O modelo sintético da suíte MUST ganhar grupos, para que a verificação de cada
   modelo da `201` exercite a prioridade sem esperar os modelos reais.
+
+### Diretrizes de experiência
+
+- **UX-2500**: Na composição, os grupos aparecem como lista ordenada, com a posição visível e a
+  primeira posição rotulada como a de maior prioridade; o marco mostra a prioridade por grupo ao lado
+  da regra de corte, e o marco terminal de um Edital com grupos diz por que ela é obrigatória.
+- **UX-2501**: Na inscrição, o candidato escolhe o grupo lendo o nome e a definição de cada um, todos à
+  vista, e não numa lista suspensa que esconda as definições.
+- **UX-2502**: Nas listas publicadas, cada parte por grupo tem o nome do grupo como título, e a
+  posição do candidato é a que o resultado lhe dá; a lista não repete a definição do grupo.
+- **UX-2503**: Na consolidação da Etapa da comprovação, o grupo comprovado só oferece os grupos de
+  prioridade menor que a do declarado, e o padrão é "comprovou o declarado".
 
 ### Key Entities
 
