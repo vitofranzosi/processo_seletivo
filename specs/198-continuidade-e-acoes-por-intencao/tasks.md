@@ -13,8 +13,9 @@ description: "Tarefas da continuidade depois do ato (A) e das ações por inten�
 pedido de 18/12 exige testes que reprovem o comportamento de hoje, o guardião do inventário incluído.
 
 **Dois incrementos, dois PRs.** As fases 1 a 6 são o **incremento A** (continuidade, OP-1), que segue
-já. A fase 7 é o **incremento B** (ações por intenção, OP-2), que **só começa depois da validação com a
-equipe** (`Q-OP-3`) e do merge de A.
+já. A fase 7 é o **incremento B** (ações por intenção, OP-2), que em 18/12 **só começaria depois da
+validação com a equipe** (`Q-OP-3`) e do merge de A; em 21/12 o usuário o adiantou (FR-10025), e a
+validação olha o cartão no sistema.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -111,11 +112,12 @@ Caminhos relativos à raiz do repositório. `backend/processo_seletivo/` abrevia
 
 ---
 
-## Phase 7: User Story 4 — Ações por intenção (P2) · incremento B, **depois da validação**
+## Phase 7: User Story 4 — Ações por intenção (P2) · incremento B
 
-**Pré-condição** (FR-10025, `Q-OP-3`): a validação com a equipe ([validacao-com-a-equipe.md](validacao-com-a-equipe.md),
-Parte 1, que mede o SC-3803) feita, com o `resultado-da-validacao.md` nesta pasta, e A mergeado. Se a validação mudar o
-desenho, estas tarefas se reescrevem antes de começar.
+**Pré-condição**: A mergeado (#653). ~~A validação com a equipe feita antes~~ — a pré-condição de 18/12
+(`Q-OP-3`) caiu em 21/12, por decisão do usuário (FR-10025): a validação
+([validacao-com-a-equipe.md](validacao-com-a-equipe.md), Parte 1, que mede o SC-3803) olha o cartão no sistema,
+com o PR em rascunho. Se ela mudar o desenho, as tarefas que ela tocar se reescrevem antes de o cartão mudar.
 
 **Teste independente**: o incremento B do [quickstart](quickstart.md).
 
@@ -135,7 +137,7 @@ desenho, estas tarefas se reescrevem antes de começar.
   (arquivos diferentes), mas **T011** e **T015**/**T016**/**T021** tocam `ps/interface/views.py`: em
   série, para não conflitar.
 - **Polish (T025–T030)** depois das três histórias de A.
-- **US4 (T031–T037)** depois do merge de A **e** da validação. Nada de B entra no PR de A.
+- **US4 (T031–T037)** depois do merge de A (e, até 21/12, da validação). Nada de B entra no PR de A.
 
 ### Parallel Example: Phase 5
 

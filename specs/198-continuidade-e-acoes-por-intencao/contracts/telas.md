@@ -39,7 +39,7 @@ volta ao Centro vem ao lado.
 Impedimentos, Conclusões, Resultados e Encaminhar ao vivo. "Alocação por Etapa" continua na página do
 Processo.
 
-## 4. O cartão "Precisa fazer outra coisa?" (incremento B, depois da validação)
+## 4. O cartão "Precisa fazer outra coisa?" (incremento B)
 
 Dentro da coluna de "O que fazer agora", depois dela; empilha no estreito (UX-1701).
 

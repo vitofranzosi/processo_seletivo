@@ -7,8 +7,11 @@
 **Status**: Especificada, clarificada, planejada e com tarefas em 18/12/2026 ([plano](plan.md),
 [pesquisa](research.md), [tarefas](tasks.md)). As três perguntas `Q-OP-` foram respondidas pelo
 usuário no mesmo dia, todas na recomendada. O **incremento A** foi implementado em 18/12, na branch
-`claude/198-implementacao-continuidade` (T001 a T029 do [tasks](tasks.md)); o **B** espera a validação
-com a equipe ([validação](validacao-com-a-equipe.md)).
+`claude/198-implementacao-continuidade` (T001 a T029 do [tasks](tasks.md)) e mergeado (#653). Em
+21/12/2026 o usuário decidiu adiantar o **B**, sem esperar a validação com a equipe: ela passa a ser
+feita no sistema, sobre o cartão implementado (`Q-OP-3`, revista; FR-10025). O B foi implementado em
+21/12, na branch `claude/198-b-acoes-por-intencao-efa36d` (T031 a T037 do [tasks](tasks.md)), em PR
+de rascunho até a validação olhar o cartão.
 
 **Input**: o bloco **Operação** do
 [plano de evolução da auditoria de experiência operacional de 17/12/2026](../../doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md)
@@ -94,6 +97,17 @@ O usuário aceitou as três recomendações ("Aceito as três"):
   aparece num lugar só (`Q-OP-2`, alternativa A; FR-10023).
 - Q: O cartão por intenção espera a validação? → A: **Sim.** O incremento B espera a validação com a
   equipe; o A segue já (`Q-OP-3`, alternativa A; FR-10025).
+
+### Session 2026-12-21 (decisão do usuário: o B não espera a validação)
+
+Nas palavras do usuário, em 21/12/2026: *"quero avançar, comece pelo incremento B"*.
+
+- Q: O cartão por intenção continua esperando a validação com a equipe? → A: **Não.** O B se implementa
+  já, e a validação passa a ser feita no sistema, com o cartão de verdade, e não com o protótipo W2 —
+  na prática, a alternativa **B** da `Q-OP-3`, com o risco que ela nomeia: refazer o cartão se a
+  validação o recusar. Por isso o PR do B sobe como **rascunho**, até a equipe olhar o cartão. A
+  resposta de 18/12 (alternativa A) fica registrada acima; a FR-10025 diz as duas. Nenhum outro
+  requisito muda: `Q-OP-1` e `Q-OP-2` continuam na alternativa A.
 
 ### Session 2026-12-18 (`/speckit-clarify`)
 
@@ -239,8 +253,9 @@ retificar"*. Depois, ao lado de "O que fazer agora", o cartão **"Precisa fazer 
 "Corrigir o Edital ou mudar uma data", que leva à Retificação a quem pode, e diz "quem elabora
 Retificações propõe; depois, homologação e publicação" a quem conduz e não pode (`Q-OP-1`).
 
-**Why this priority**: é o achado B1/B2, mas depende de validação (`Q-OP-3`, decidida: B espera a
-validação): a hipótese de que a pessoa procura pela intenção, no alto, ainda não foi vista com gente.
+**Why this priority**: é o achado B1/B2, mas depende de validação: a hipótese de que a pessoa procura
+pela intenção, no alto, ainda não foi vista com gente. Em 18/12, B esperaria a validação (`Q-OP-3`,
+alternativa A); em 21/12 o usuário o adiantou, e a validação olha o cartão já no sistema (FR-10025).
 
 **Independent Test**: no C13, como Elaborador, o cartão tem a linha com link para a Retificação; como
 presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
@@ -387,9 +402,12 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
 
 #### C. Validação e governança
 
-- **FR-10025**: O incremento B MUST ser validado com a equipe **antes** da implementação (`Q-OP-3`),
-  com o roteiro de [validacao-com-a-equipe.md](validacao-com-a-equipe.md). O
-  incremento A MUST NOT esperar a validação.
+- **FR-10025**: O incremento B MUST ser validado com a equipe, com o roteiro de
+  [validacao-com-a-equipe.md](validacao-com-a-equipe.md). O incremento A MUST NOT esperar a validação.
+  *Redação de 18/12 (`Q-OP-3`, alternativa A):* a validação vinha **antes** da implementação de B.
+  *Desde 21/12 (decisão do usuário, alternativa B na prática):* B se implementa antes, e a validação
+  olha o cartão **no sistema**; o PR de B MUST ficar em rascunho até ela, e o que ela recusar MUST
+  voltar à spec antes de o cartão mudar.
 - **FR-10026**: A seção "Operação e ajuda" (a governança aprovada em 17/12) MUST constar do plano: o
   que esta spec muda em fluxo existente e em ajuda contextual, e o que os tutoriais da operação (onda
   5) passam a poder descrever.
@@ -445,7 +463,8 @@ Nenhuma entidade nova, nenhuma migration. O que se lê:
 O bloco Operação é uma spec, e não duas: as duas metades leem as mesmas fontes (o andamento da `127`
 e o conjunto de ações da `104`), usam os mesmos nomes de papel e se validam na mesma sessão, nos mesmos
 cenários. A entrega continua em dois PRs: **A** (continuidade) primeiro; **B** (intenção) depois de A
-mergeado e da validação (`Q-OP-3`).
+mergeado. Em 18/12, B esperaria também a validação (`Q-OP-3`); desde 21/12, a validação olha o B já
+implementado (FR-10025).
 
 ### D-002 — "Em seguida" é o Centro recortado, e não derivação nova
 

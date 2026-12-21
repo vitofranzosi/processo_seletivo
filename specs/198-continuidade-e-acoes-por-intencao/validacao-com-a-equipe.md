@@ -19,7 +19,7 @@ mesma rodada da validação de Minhas atividades (`196`), depois dela, com as me
 |---|---|---|
 | A: o bloco "Em seguida" depois do ato, a volta ao Centro, a trilha com o Edital | **Não**: estende o padrão da convocação e da `139`, que a equipe já usa e que a auditoria achou exemplar | **Depois** da implementação, para confirmar (SC-3804). Não bloqueia |
 | A: a publicação do resultado da Etapa ficar na gestão | Não: é defeito (B4) | Não se valida |
-| B: o cartão no alto, os nomes da intenção, a linha "quem pode" | **Sim**: supõe que a pessoa procura pela intenção, no alto, e não pelo nome do instrumento, no fim da página | **Antes** da implementação (`Q-OP-3`, decidido em 18/12) |
+| B: o cartão no alto, os nomes da intenção, a linha "quem pode" | **Sim**: supõe que a pessoa procura pela intenção, no alto, e não pelo nome do instrumento, no fim da página | ~~**Antes** da implementação (`Q-OP-3`, decidido em 18/12)~~ **No sistema, depois da implementação** (decisão do usuário de 21/12; FR-10025): o PR do B fica em rascunho até esta parte |
 
 ## Participantes
 
@@ -50,7 +50,12 @@ uv run python manage.py verificar_cenarios_de_treinamento --cenario C02 --cenari
 | C02 | 30 dias | B: "ver as inscrições" e "avisar os inscritos" |
 | C14 | sem prazo | B: "encerrar o Edital" |
 
-## Parte 1 — Intenção, antes da implementação (incremento B)
+## Parte 1 — Intenção (incremento B)
+
+> **Desde 21/12/2026, o B foi implementado antes desta parte** (decisão do usuário, FR-10025). A
+> tarefa e a medida continuam as mesmas; o que muda é o material da segunda metade: no lugar do W2,
+> o Centro **com o cartão**, num banco com os mesmos cenários. O Centro "de hoje" é o da `main` sem o
+> B (a página anterior ao PR), ou o protótipo, se a `main` já o tiver recebido.
 
 **Material:** o Centro de hoje, no sistema, e o protótipo
 [`prototipo-w2-para-a-validacao.html`](prototipo-w2-para-a-validacao.html), impresso ou em outra aba.

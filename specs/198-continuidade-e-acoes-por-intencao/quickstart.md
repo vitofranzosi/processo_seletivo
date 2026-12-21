@@ -32,7 +32,7 @@ E a suíte:
 make test-pg DB_NAME=ps_198 PYTEST_ADDOPTS="tests/interface/test_continuidade_dos_atos.py tests/interface/test_em_seguida.py tests/integration/treinamento/test_continuidade_nos_cenarios.py"
 ```
 
-## Incremento B (depois da validação)
+## Incremento B
 
 | Cenário | Entrar como | Conferir |
 |---|---|---|
