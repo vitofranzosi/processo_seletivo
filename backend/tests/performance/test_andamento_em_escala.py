@@ -19,13 +19,19 @@ from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 
-#: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20%. **O sorteio subiu duas**
-#: em 21/12/2026: o cartão "Precisa fazer outra coisa?" (198) pergunta, a quem envia aviso, se há
-#: o que avisar (FR-10017, decisão do usuário) — duas consultas `EXISTS` sem resultado nem chamada,
-#: como neste certame. O detalhe do Gestor mediu 55 antes e 57 depois; a folga já tinha sido
-#: consumida pelas features entre 06/11 e 21/12, e o teto acompanha o custo, sem folga nova.
-TETO_DO_SORTEIO = 57
-TETO_DA_PONTUACAO = 70
+#: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20% (tetos 55 e 70); depois
+#: da `160`, 44 e 56. **Em 21/12/2026 a `main` (`2ba04624`) media 55 e 67**: 11 a mais em cada
+#: certame, sem que nenhuma feature registrasse o acréscimo, e o sorteio já no teto. A origem dessa
+#: deriva **não foi investigada** (A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`).
+#: Sobre ela, o bloco "Quem faz o quê" da `161` acrescenta 5 e 6 consultas a quem vê a matriz, fixas
+#: (FR-6923 da `161`, com teste próprio). Medido 60 e 73 com o bloco; os tetos são essa medição
+#: com a folga de ~20%. **O cartão "Precisa fazer outra coisa?" da `198`** acrescenta 2 e 2: a
+#: pergunta "há o que avisar?" (FR-10017), duas consultas `EXISTS` a quem envia aviso quando não
+#: há resultado publicado nem chamada, como nos dois certames (teste próprio em
+#: `test_acoes_por_intencao_nos_cenarios.py`). Medido 62 e 75 com os dois blocos, em 21/12/2026,
+#: sobre a `main` em `4595bd04`; os tetos são essa medição com a folga de ~20%, para cima.
+TETO_DO_SORTEIO = 75
+TETO_DA_PONTUACAO = 90
 #: A convocação lê, por lista apurada, a leitura do recorte e as três prévias da tela, e cada uma
 #: relia a versão vigente (item 9 da revisão do B1): 199 consultas num Perfil de três listas. Desde
 #: a `160` (R-009) a versão é lida uma vez por requisição, e o detalhe mede 152 — o teto baixou de

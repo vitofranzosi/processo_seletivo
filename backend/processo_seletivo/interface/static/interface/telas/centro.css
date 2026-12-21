@@ -457,6 +457,71 @@
   margin: 0;
 }
 
+/* ---- quem faz o quê (161) ----
+   Recolhido, em largura inteira, depois da primeira dobra (FR-6900). Lista, e não tabela: a 375 px
+   cada nome quebra a linha, sem rolagem horizontal (UX-723). "Sem ninguém" é palavra com sinal, e a
+   cor só acompanha (UX-721). */
+
+.qf-bloco {
+  margin-top: 1rem;
+}
+
+.qf-bloco > summary {
+  cursor: pointer;
+}
+
+.qf-titulo {
+  display: inline;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.qf-frente {
+  margin-top: 1rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--borda);
+}
+
+.qf-frente h3 {
+  margin: 0 0 .35rem;
+}
+
+.qf-subtitulo {
+  margin: .6rem 0 .2rem;
+  font-size: 1rem;
+}
+
+.qf-linhas {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.qf-linha {
+  margin: 0 0 .45rem;
+  overflow-wrap: anywhere;
+}
+
+.qf-linha p {
+  margin: 0;
+}
+
+.qf-quem {
+  color: var(--texto);
+}
+
+.qf-bases {
+  color: var(--texto-fraco);
+}
+
+.qf-sem-ninguem {
+  color: var(--vermelho);
+  font-weight: 700;
+}
+
+.qf-cobertura {
+  margin-top: 1rem;
+}
+
 /* ---- onde cada lista está ---- */
 
 .cc-listas {

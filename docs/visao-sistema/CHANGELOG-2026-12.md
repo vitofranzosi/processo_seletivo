@@ -765,6 +765,35 @@ Esta atualização documenta o incremento A da spec 198, a continuidade depois d
 
 - Ninguém da equipe percorreu o retorno ainda. O roteiro da Parte 2 da validação (C05 e C22) está em `specs/198-*/validacao-com-a-equipe.md`.
 
+# Atualização de 21/12/2026 da Visão do Sistema: modelos de etapa e o mapa do Edital (199)
+
+Esta atualização documenta a spec 199 (COMP-2 do plano da auditoria de 17/12), depois dos merges dos protótipos da COMP-1 (#655), da spec (#656) e da implementação (#657), com a `main` em `2ba04624`.
+
+## O que mudou na documentação
+
+- **Seção nova, `#modelos-de-etapa`**, na página *Etapas, comissão e avaliação*, antes do barema. Ela descreve:
+  - os seis modelos e o *Em branco*, e a marca de sugestão;
+  - as três decisões que o modelo não responde, o aviso com *Confirme*, *Complete* e *Ajuste*, e a confirmação que acompanha a configuração;
+  - a recusa só na submissão, fora da conferência da publicação;
+  - o *Novo Evento neste Cronograma* no cartão;
+  - o mapa *Como este Edital vai andar* na Revisão (âncora `#mapa-do-certame`);
+  - a advertência da Etapa classificatória que nenhum marco usa, decidida pelo usuário em 21/12;
+  - o que fica aberto.
+- **O que torna um Edital publicável:** a linha *O marco fecha* ganha, na coluna *Avisa*, o `classificatory_stage_outside_milestones`.
+- **Novidades:** 142 notas, de 15/09 a 21/12, com a nota da 199.
+- **Cabeçalho e histórico das revisões:** a linha da 199.
+
+## Como foi conferido
+
+- As afirmações da seção foram conferidas no código da `main` em `2ba04624`: os modelos e as decisões críticas em `editais/domain/modelos_de_etapa.py`, a recusa em `publish_edital.py`, os rótulos nos templates da composição e do mapa.
+- O roteiro de curadoria das Novidades diz *"Nada pendente"*. O #654, de documentação com notas, entrou no grupo desses PRs em `curadoria.toml`.
+- `tests/novidades` e `tests/interface/test_documentacao_do_sistema.py` passaram.
+
+## Limites registrados
+
+- A *Maturidade* não foi recontada. Os números continuam os de 17/12, sobre `e9c017ee`; a 199 acrescenta uma migration (`editais/0038`) e uma tabela mutável, e a 196 a 198 também entraram depois dessa contagem.
+- Nenhuma tela foi percorrida para esta revisão. O teste visual da 199 foi feito antes do merge, no PR #657.
+
 # Atualização de 21/12/2026 da Visão do Sistema: as ações por intenção no Centro (198, incremento B)
 
 Esta atualização documenta o incremento B da spec 198, as ações por intenção (OP-2 do plano da auditoria de 17/12). Em 18/12 ele esperaria a validação com a equipe; em 21/12 o usuário o adiantou (*"quero avançar, comece pelo incremento B"*), e a validação passa a olhar o cartão no sistema. O PR fica em rascunho até ela.
@@ -790,7 +819,7 @@ Esta atualização documenta o incremento B da spec 198, as ações por intenç�
 
 ## Decisões do usuário sobre a revisão do #661 (21/12/2026, *"Aceito as duas"*)
 
-- **O aviso sem nada a avisar sai do cartão.** "Aviso aos candidatos" só aparece com resultado publicado ou chamada comunicada por publicação, pelos critérios das duas telas que avisam. Para quem envia aviso, isso custa até duas consultas `EXISTS`, medidas e presas em teste. O teto de consultas do detalhe no sorteio foi de 55 para 57.
+- **O aviso sem nada a avisar sai do cartão.** "Aviso aos candidatos" só aparece com resultado publicado ou chamada comunicada por publicação, pelos critérios das duas telas que avisam. Para quem envia aviso, isso custa até duas consultas `EXISTS`, medidas e presas em teste. Sobre a `main` com o #660 (161), o detalhe mede 62 no sorteio e 75 na pontuação, com os dois blocos, e os tetos ficaram em 75 e 90.
 - **"Retomar as inscrições" continua também ao lado do estado das inscrições.** É a única exceção à regra de um lugar só (FR-10023).
 - A primeira dobra a 1440 × 900 continua aberta. O teste dela está preparado no navegador, como falha esperada estrita.
 - **A chamada sem resultado vigente** (segunda decisão de 21/12). A revisão achou esse estado alcançável. O critério do cartão ficou como estava, e a página "Avisos aos candidatos" passou a listar as chamadas comunicadas por publicação a quem conduz, levando à convocação do marco, onde está a prévia. A chamada não conta para quem só publica resultado. A lista custa à página três consultas, medidas e presas em teste.

@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "modelos-de-etapa"
+data = 2026-12-21
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Comece cada Etapa por um modelo, e veja o Edital andar"
+resumo = """
+Em "Acrescentar Etapa", você agora escolhe um modelo, como Entrevista ou Análise de títulos, e o
+cartão já vem preenchido, pronto para ajustar. Só o que elimina alguém ou o tira da reserva espera
+a sua confirmação, para nada que pesa para o candidato passar sem você ver.
+"""
+exemplo = """
+No Edital 12/2026, você escolhe "Prova de desempenho didático": o peso vem sugerido, e o GPS pergunta
+se quem ficar abaixo da nota mínima é eliminado. Na Revisão, "Como este Edital vai andar" mostra,
+Perfil a Perfil, por onde o candidato passa.
+"""
+documentacao = "modelos-de-etapa"
+prs = [657]
+specs = ["199"]
+
+[[nota]]
 id = "continuidade-depois-do-ato"
 data = 2026-12-18
 categoria = "melhoria"

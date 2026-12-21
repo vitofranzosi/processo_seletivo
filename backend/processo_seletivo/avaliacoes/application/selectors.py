@@ -127,6 +127,32 @@ def pendentes_por_membro(*, edital, etapa_id, participantes):
     return sorted(pares, key=lambda par: (-par[1], par[0]))
 
 
+def pendentes_por_membro_nas_etapas(*, edital, participantes_por_etapa):
+    """`{(etapa_id, membro_id): quantas}`: a conta de `pendentes_por_membro`, em várias Etapas.
+
+    "Quem faz o quê" diz, ao lado de cada alocado, quantas inscrições ele tem pendentes na Mesa
+    daquela Etapa (FR-6913 da `161`). É a mesma conta — Atribuição ativa de inscrição que participa,
+    menos a concluída —, com uma condição por Etapa **numa consulta só**: chamar a de cima por Etapa
+    faria o custo do Centro crescer com o número de Etapas (FR-6923 da `161`). Quem não deve nada
+    não aparece. `participantes_por_etapa` é `{etapa_id: ids}`, os do panorama que a derivação já
+    leu.
+    """
+    por_etapa = Q(pk__in=[])
+    for etapa_id, participantes in participantes_por_etapa.items():
+        if participantes:
+            por_etapa |= Q(etapa_id=etapa_id, inscricao_id__in=list(participantes))
+    if not any(participantes_por_etapa.values()):
+        return {}
+    linhas = (
+        Atribuicao.objects.filter(edital=edital, ativo=True)
+        .filter(por_etapa)
+        .exclude(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)
+        .values("etapa_id", "membro_id")
+        .annotate(total=Count("id"))
+    )
+    return {(str(linha["etapa_id"]), linha["membro_id"]): linha["total"] for linha in linhas}
+
+
 def _cobertura(atribuidas, previstas):
     if atribuidas == 0:
         return SEM_NENHUM

@@ -4,9 +4,12 @@
 
 **Created**: 2026-11-13
 
-**Status**: Especificada e clarificada em 13/11/2026; nada implementado. As quatro decisões de
-produto foram tomadas pelo usuário no mesmo dia, todas na alternativa recomendada (ver
-*Clarifications*). Pendente: o SC-2297, humano.
+**Status**: Especificada e clarificada em 13/11/2026. As quatro decisões de produto foram tomadas
+pelo usuário no mesmo dia, todas na alternativa recomendada (ver *Clarifications*). **Relida contra a
+`main` em `2ba04624` em 21/12/2026, antes do plano** (ver *Revisão de 21/12/2026*): sete ajustes de
+texto, nenhuma decisão de produto mudada, e uma pergunta nova, a Q-161-1, respondida pelo usuário no
+mesmo dia, na alternativa recomendada.
+**Implementada em 21/12/2026**, sem merge. Pendente: o SC-2297, humano.
 
 **Input**: estudo [`doc/estudo-minhas-atividades-2026-11-12/`](../../doc/estudo-minhas-atividades-2026-11-12/README.md),
 rodada 4 (§3, §4, §5 e §6a) e o wireframe 3 ("Presidência: quem faz o quê"). Em 12/11/2026 o usuário
@@ -78,8 +81,9 @@ permissão. A responsabilidade gravada por frente, sem base, é a terceira entre
 - **"parado há N dias"**: a derivação não tem `desde` depois da publicação (D-007);
 - **o trabalho fora do GPS**: nada externo aparece como feito, nem por inferência (§6a da rodada 4);
 - **a visão entre Editais** ("onde há acúmulo"): é a terceira entrega;
-- a Retificação, que a Lista mostra (a decisão de Retificação da `127`), a publicação das inscrições
-  (`148`), os avisos (`066`), o Requerimento de Matrícula e o encerramento, que não é providência.
+- a Retificação em curso, que a Lista mostra (a decisão de Retificação da `127`), os avisos (`066`),
+  o Requerimento de Matrícula e o encerramento, que não são providência. A publicação das inscrições
+  (`148`) saiu desta lista na revisão de 21/12: desde a `196` ela é providência (R-1).
 
 ## Clarifications
 
@@ -99,6 +103,18 @@ permissão. A responsabilidade gravada por frente, sem base, é a terceira entre
   **"Parado há N dias"** só onde a derivação tem `desde`, e depois da publicação ela não tem: fica
   fora (D-007). **"Atrasado"** nunca aparece (§6a da rodada 4).
 
+### Session 2026-12-21 (revisão contra a `main`)
+
+- Q: A comissão sem presidência continua contando como "sem ninguém", agora que o Gestor responde
+  pela condução onde ninguém preside (Q-161-1)? → A: **Sim, opção (a)**, nas palavras do usuário. A
+  FR-6912 não muda.
+
+- Q: O resolvedor tira o presidente suspenso, e a derivação não: o bloco dizia "Comissão sem
+  presidência" ao lado de um "O que fazer agora" que tratava a condução como da presidência. Qual
+  leitura vale? → A: o usuário mandou, no code review do #660: **"Alinhar a leitura da presidência à
+  derivação atual"**, e registrar à parte que a derivação não considera a suspensão (A-1). Viraram a
+  D-011 e as emendas da FR-6916 e da FR-6914.
+
 ### Session 2026-11-13 (decisões do usuário)
 
 - Q: Quem vê o bloco, que nomeia pessoas e diz o que está sem ninguém? → A: **Quem já vê a matriz
@@ -113,6 +129,62 @@ permissão. A responsabilidade gravada por frente, sem base, é a terceira entre
   Editais é da terceira entrega (FR-6913).
 - Q: As linhas repetem "O que fazer agora", ou anotam as providências de lá? → A: **Bloco separado**,
   como o wireframe 3: "O que fazer agora" não muda, e a leitura da comissão fica num lugar só (D-010).
+
+### Revisão de 21/12/2026 (a spec contra a `main` em `2ba04624`)
+
+Entre 13/11 e 21/12 entraram a `196` (Minhas atividades de todas as responsabilidades), a `197` (a
+tela de instrução do recurso), o incremento A da `198` (a continuidade dos atos) e a `199`. A spec foi
+relida contra o código; o que ficou para trás foi ajustado aqui, com a razão. **Nenhuma decisão de
+produto mudou**: os ajustes aplicam as decisões de 13/11 ao que a derivação passou a emitir.
+
+- **R-1. A publicação das inscrições entra pela providência.** Em 13/11 ela ficava fora, porque não
+  era providência. Desde a `196` a derivação a emite (FR-9815 da `196`, de quem publica), e o Centro a
+  mostra na fase Inscrições. A FR-6905 manda que toda providência que o Centro mostra esteja no bloco,
+  e o SC-2290 a mede: ela sai de "fica fora" e da nota de cobertura (FR-6920), e a linha diz quem tem o
+  papel Publicador, como a FR-6926.
+- **R-2. As naturezas novas, pelo papel que a derivação lhes dá.** A derivação ganhou alocar membros
+  à Etapa e instruir o recurso (`196`), a validade (`187`) e a publicação própria do resultado da Etapa
+  (`185`), e a vaga reservada não preenchida (`155`) cobra "Retificar o Edital para declarar a
+  reversão". O bloco não as conhece pelo nome: lê o papel que a derivação dá a cada providência
+  (`responsavel`) e acha as pessoas daquela base (D-002). Alocar, instruir e a validade são da
+  condução; a publicação própria, de quem publica. **A Retificação a propor** é o único papel novo:
+  ganha a forma da FR-6907, pelas pessoas com vínculo vigente de Elaborador na unidade (FR-6906, FR-6907).
+- **R-3. O lugar na primeira dobra.** A FR-6900 dizia "depois de O que fazer agora e antes do detalhe
+  da fase consultada". Desde a `136` as duas seções ficam lado a lado, numa grade de duas colunas, e
+  "entre" não existe; e o cartão por intenção do incremento B da `198` vai para dentro da coluna de "O
+  que fazer agora". O bloco fica **logo depois da primeira dobra**, em largura inteira, e antes de
+  "Onde cada lista está" — que é também leitura de quem conduz ou audita. Continua recolhido e abaixo
+  das providências, como o wireframe 3.
+- **R-4. O Gestor, depois da Q-MA-1 da `196`.** A D-004 lia o Gestor como a `160` o lia: pode intervir,
+  e não responde. A `196` decidiu que a condução é da presidência ativa, e que o Gestor responde só
+  onde ninguém preside. O bloco continua não nomeando Gestores (FR-6911), e a nota diz as duas coisas:
+  com presidência, eles podem intervir; sem ela, respondem pela condução enquanto ninguém preside. A
+  ausência de presidência continua contando como "sem ninguém" (FR-6912), porque é a decisão vigente —
+  e a pergunta de se ela deveria continuar contando foi ao usuário, que manteve a contagem (Q-161-1).
+- **R-5. A origem da data.** A FR-6910 apontava a FR-6869 da `160`. Desde a `196` toda célula com data
+  diz de onde ela vem (o campo `origem`, com a frase do andamento), e o Centro e Minhas atividades a
+  escrevem igual. O bloco usa a mesma frase: a regra é a mesma, e a fonte passou a ser uma só.
+- **R-6. O resolvedor é peça comum.** A MA-2 ("o que eu conduzo e está com outra pessoa", entre
+  Editais) vai ler quem tem cada base. O resolvedor da FR-6907 — e o das demais bases da FR-6906 — mora
+  fora do Centro, chamável por Edital sem depender da composição dele (plano, R-001). A MA-2 não é
+  desta entrega.
+- **R-7. A base sem gênero.** A FR-6908 dava as bases no masculino ("alocado à Etapa"). O bloco não
+  sabe o gênero de quem nomeia; a base sai como substantivo ("alocação à Etapa"), a forma que Minhas
+  atividades já usa ("pela alocação").
+
+**O que esta revisão não cobre.** Em Minhas atividades, a linha impedida sem quem resolve diz "o GPS
+não identifica quem resolve". O bloco lê quem resolve da derivação (FR-6910), e onde ela não diz, ele
+também não diz: nomear quem resolve o impedimento é pergunta da MA-2, e fica registrada para ela.
+
+### Pergunta ao usuário (aberta e respondida em 21/12/2026)
+
+- **Q-161-1 — A comissão sem presidência continua contando como "sem ninguém", agora que o Gestor
+  responde pela condução onde ninguém preside?** Alternativas: **(a, recomendada)** sim, como a
+  FR-6912 decidiu: a ausência é da comissão, o Gestor é a rede que a `196` estendeu, e o bloco diz as
+  duas coisas na mesma linha; **(b)** não, quando a unidade tem Gestor com vínculo vigente: o título
+  deixaria de acusar a falta, e o bloco leria mais um papel da unidade; **(c)** conta, e o título a
+  separa das outras ausências. **Respondida em 21/12/2026: (a).** Nas palavras do usuário: "Sim,
+  opção (a)". A FR-6912 fica como está, e a implementação já era essa.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -265,8 +337,9 @@ consulta nenhuma por ele.
 #### A. O lugar e quem vê
 
 - **FR-6900**: O Centro de Controle do Edital MUST ter um bloco **"Quem faz o quê neste Edital"**,
-  recolhido por elemento nativo, depois de "O que fazer agora" e antes do detalhe da fase consultada.
-  Nenhuma página, rota ou item de barra novos (D-001).
+  recolhido por elemento nativo, logo depois da primeira dobra ("O que fazer agora" e o detalhe da
+  fase consultada, lado a lado) e antes de "Onde cada lista está" (R-3 da revisão de 21/12). Nenhuma
+  página, rota ou item de barra novos (D-001).
 - **FR-6901**: O bloco MUST aparecer só para quem já vê a matriz "Onde cada lista está": a
   presidência ativa da comissão, quem tem a base de gestão da comissão e quem tem a capacidade de
   auditoria. Para os demais (quem só elabora, homologa, publica ou julga, e o membro que só avalia ou
@@ -299,15 +372,21 @@ consulta nenhuma por ele.
   - designar para a formalização: a presidência, e as pessoas com vínculo vigente de administração
     de acessos na unidade (FR-6907);
   - receber os documentos da formalização: as pessoas com designação vigente que cobre o Perfil;
-  - publicar o resultado e decidir recursos: as pessoas com vínculo vigente de Publicador e de
-    Julgador de recursos na unidade do Edital (FR-6907).
-- **FR-6907**: Os papéis da unidade (Publicador, Julgador de recursos, administração de acessos)
-  MUST aparecer pelas **pessoas com vínculo vigente daquele papel na unidade do Edital**, e por nenhuma
+  - publicar o resultado (e as inscrições, e o resultado próprio da Etapa) e decidir recursos: as
+    pessoas com vínculo vigente de Publicador e de Julgador de recursos na unidade do Edital
+    (FR-6907);
+  - retificar o Edital, quando a derivação o cobra: as pessoas com vínculo vigente de Elaborador na
+    unidade do Edital (FR-6907; R-2 da revisão de 21/12).
+
+  O bloco acha a base pelo papel que a derivação dá à providência, e não pelo nome do ato (D-002).
+- **FR-6907**: Os papéis da unidade (Publicador, Julgador de recursos, administração de acessos e,
+  desde a revisão de 21/12, Elaborador) MUST aparecer pelas **pessoas com vínculo vigente daquele papel na unidade do Edital**, e por nenhuma
   outra fonte: nem a trilha de quem já atuou, nem o papel declarado no seletor de demonstração. Sem
   vínculo, a linha MUST dizer "sem ninguém", com o que foi lido ("nenhum vínculo de Julgador de
   recursos registrado na unidade"), e não "ninguém pode julgar".
 - **FR-6908**: Cada nome MUST vir com a base, em texto: "presidência", "alocado à Etapa", "alocado à
-  conferência", "designado para a formalização", ou o nome do papel na unidade. A pessoa que olha
+  conferência", "designado para a formalização", ou o nome do papel na unidade — na forma
+  substantiva, sem flexão de gênero ("alocação à Etapa"), desde o plano (R-7 da revisão de 21/12). A pessoa que olha
   MUST aparecer como "você", com a base.
 - **FR-6909**: Quando a base que o ato pede não tem pessoa nenhuma, a linha MUST dizer **"sem
   ninguém"** e qual base falta ("nenhum membro alocado a esta Etapa", "ninguém designado para
@@ -315,9 +394,12 @@ consulta nenhuma por ele.
   por Etapa, a alocação à conferência, a designação); a tela verifica, pela porta de sempre.
 - **FR-6910**: As linhas *Aguarda* e *Impedido* MUST dizer o que esperam, com a razão da derivação e
   quem resolve o impedimento, e MUST NOT dizer "quem pode" nem "sem ninguém": ninguém age agora. A
-  data MUST vir com a origem, como a FR-6869 da `160`.
+  data MUST vir com a origem, como a FR-6869 da `160`, pela frase que a derivação dá à origem da data
+  desde a `196` (R-5 da revisão de 21/12).
 - **FR-6911**: Nos atos de condução, o bloco MUST NOT listar os Gestores pelo nome. Uma nota única
-  MUST dizer que os Gestores da unidade também podem intervir, por permissão de gestão (D-004).
+  MUST dizer que os Gestores da unidade também podem intervir, por permissão de gestão (D-004); sem
+  presidência ativa, que eles respondem pela condução enquanto ninguém preside (R-4 da revisão de
+  21/12).
 
 #### D. As bases designadas, com ou sem trabalho em aberto
 
@@ -331,13 +413,20 @@ consulta nenhuma por ele.
   alocado" e contar como "sem ninguém", tenha ou não inscrição a avaliar agora.
 - **FR-6914**: A frente Convocação MUST listar as alocações à conferência, com os Perfis que cada uma
   alcança. Sem alocação, MUST dizer que ninguém está alocado e que a presidência confere; isso MUST
-  NOT contar como "sem ninguém" (D-008).
+  NOT contar como "sem ninguém" (D-008). **Sem presidência ativa**, MUST dizer que a comissão está
+  sem presidência e que confere quem tem a permissão de gestão, e MUST NOT dizer que a presidência
+  confere (emendada em 21/12/2026, D-011).
 - **FR-6915**: A frente Conclusão MUST listar as designações vigentes para a formalização, com os
   Perfis de cada uma. "Ninguém designado" MUST contar como "sem ninguém" só quando a derivação tem a
   providência de designar, isto é, quando há pessoa apta à espera de quem a receba.
 - **FR-6916**: Uma base MUST contar só se a tela do ato a aceita hoje: vínculo de comissão ativo,
   alocação ativa, designação sem revogação, pessoa não suspensa, papel vigente. O bloco MUST ler
-  esses predicados de onde as telas os leem, e MUST NOT copiá-los.
+  esses predicados de onde as telas os leem, e MUST NOT copiá-los. **Emendada em 21/12/2026 (D-011):**
+  nas bases da comissão (presidência, alocação à Etapa, alocação à conferência), o bloco MUST ler como
+  a derivação do andamento lê hoje — vínculo de comissão ativo e alocação ativa —, sem tirar a pessoa
+  suspensa, até que o achado A-1 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`) seja
+  decidido para as duas leituras juntas. Nos papéis da unidade e na designação, a pessoa suspensa
+  continua não contando. A redação anterior, de 13/11, exigia "pessoa não suspensa" em toda base.
 
 #### E. O que o bloco não diz
 
@@ -348,9 +437,9 @@ consulta nenhuma por ele.
   observa.
 - **FR-6920**: O bloco MUST ter uma nota de cobertura: uma frase à vista (ele lê os atos do GPS e as
   bases que o GPS guarda, e não registra responsabilidade) e uma lista recolhida do que fica fora, com
-  onde está cada coisa: a Retificação, na Lista; a publicação das inscrições, os avisos, o
-  Requerimento de Matrícula e o encerramento, no próprio Centro; e o trabalho feito fora do GPS, que
-  ele não vê.
+  onde está cada coisa: a Retificação, na Lista; os avisos, o Requerimento de Matrícula e o
+  encerramento, no próprio Centro; e o trabalho feito fora do GPS, que ele não vê. A publicação das
+  inscrições saiu da lista na revisão de 21/12 (R-1).
 
 #### F. Nada se grava, nada se concede
 
@@ -453,6 +542,8 @@ A **frente** é a fase do Centro: não é entidade, é a classificação que já
 - **Os cenários de treinamento já cobrem a entrega** (#513, #518): o C08 com recurso admitido por
   `treino.julgamento`, o C12 com `treino.avaliacao2` alocada à conferência, o C16 e o C17 com a
   formalização. No seletor, `treino.julgamento` é papel declarado na sessão, e não vínculo.
+- **A linha impedida sem quem resolve** (Minhas atividades diz "o GPS não identifica quem resolve")
+  não é coberta: o bloco lê quem resolve da derivação. É gancho da MA-2 (revisão de 21/12).
 - **Achado de 12/11, fora do escopo**: o cartão de `treino.avaliacao2` na página de acesso da
   demonstração diz só "Avaliação · 33 Etapas alocadas", sem a alocação à conferência. Fica
   registrado, e não é corrigido aqui.
@@ -485,7 +576,9 @@ própria criaria a segunda taxonomia que o estudo recusou.
 O Gestor pode intervir em toda comissão da unidade, e isso não faz dele quem responde pela condução
 de cada Edital. Listá-lo em cada ato de condução esconderia a presidência atrás de nomes que, na
 prática, não conduzem; omiti-lo esconderia que ele pode. Uma nota única diz as duas coisas. É a
-mesma leitura que a `160` fez para "Minhas atividades".
+mesma leitura que a `160` fez para "Minhas atividades". Desde a `196` (Q-MA-1), o Gestor responde pela
+condução onde ninguém preside; a nota passa a dizê-lo, e ele continua sem nome (R-4 da revisão de
+21/12).
 
 ### D-005 — O impedimento do julgador não é calculado no bloco
 
@@ -529,3 +622,18 @@ agora" já mostra. A alternativa era anotar "Quem pode" em cada providência de 
 as bases: não repetiria nada, mas mudaria a seção que todos os papéis leem primeiro, para responder
 uma pergunta que é só de quem organiza a comissão. Separado, o bloco responde a pergunta inteira num
 lugar, e "O que fazer agora" continua igual para todos.
+
+### D-011 — Na comissão, o bloco lê como a derivação lê
+
+Decidido pelo usuário em 21/12/2026, no code review do PR #660: "Alinhar a leitura da presidência à
+derivação atual". A FR-6916, de 13/11, exigia "pessoa não suspensa" em toda base, e o resolvedor a
+seguia; a derivação do andamento (`127`, `196`) lê a presidência e as alocações só pelo vínculo de
+comissão ativo. Com o único presidente suspenso, o bloco dizia "Comissão sem presidência" e contava
+a falta, enquanto "O que fazer agora", na mesma página, tratava a condução como da presidência e não
+a dava ao Gestor. Duas leituras da mesma comissão na mesma tela é a segunda fonte que a D-002 recusa.
+
+Por isso, nas bases da comissão, o bloco segue a derivação, e a suspensão fica fora das duas até
+o achado A-1 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`) ser decidido; corrigi-lo é
+mudar as duas leituras juntas. Nos papéis da unidade e na designação, a exigência continua: a tela
+do ato lê o ator, e a pessoa suspensa não tem ator. A FR-6914 ganhou o caso sem presidência: sem ela,
+"a presidência confere" seria falso, e quem confere é quem tem a permissão de gestão.
