@@ -263,7 +263,9 @@ def test_o_motivo_com_problema_fica_marcado_para_o_leitor_de_tela(do_gestor, sel
 
 def test_com_as_inscricoes_suspensas_retomar_fica_a_vista_e_fora_do_cartao(do_gestor, selecao):
     """FR-9656, revista em 17/12: retomar à vista, e não dentro de "Interromper o Edital". Desde a
-    `198`, à vista em "Precisa fazer outra coisa?", no lugar de suspender (FR-10016)."""
+    `198`, à vista em "Precisa fazer outra coisa?", no lugar de suspender (FR-10016) — **e** ao lado
+    de "Inscrições suspensas desde…": a exceção à regra de um lugar só, decidida pelo usuário em
+    21/12 (FR-10023). Os dois `href` de retomar, e só esses dois."""
     suspender(selecao)
 
     html = _centro(do_gestor, selecao)
@@ -275,6 +277,7 @@ def test_com_as_inscricoes_suspensas_retomar_fica_a_vista_e_fora_do_cartao(do_ge
     assert f'<a href="{retomar}">Retomar as inscrições</a>' in cartao
     assert "Suspender as inscrições" not in cartao
     assert f'<a class="acao" href="{retomar}">Retomar as inscrições</a>' in linha
+    assert html.count(f'href="{retomar}"') == 2
     # Sem a marca "reversível", que só contrasta suspender com encerrar e cancelar.
     acao = cartao.split(f'href="{retomar}">Retomar as inscrições</a>')[-1].split("</li>", 1)[0]
     assert "reversível" not in acao

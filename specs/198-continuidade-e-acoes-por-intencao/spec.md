@@ -399,7 +399,10 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   também **algo a avisar** — resultado publicado vigente, o critério da tela "Avisos aos candidatos",
   ou chamada comunicada por publicação, o da tela da convocação —, lido pelos mesmos critérios das
   duas telas, e não por uma regra própria do cartão. Custa até duas consultas `EXISTS`, só a quem
-  envia aviso com a chave ligada e o Processo ativo (SC-3806).
+  envia aviso com a chave ligada e o Processo ativo (SC-3806). O critério mede **"existe resultado
+  vigente"**, e não "há natureza ainda não avisada": com tudo já avisado, a linha continua, a tela
+  diz "nada novo a avisar", e o reenvio fica na página de cada aviso. Perguntar pelas naturezas
+  pendentes (`naturezas_pendentes`) custaria uma consulta por marco.
 - **FR-10018**: Uma linha MUST NOT aparecer quando a ação não existe para o Edital, quando a chave que
   a liga está desligada no ambiente, ou quando o estado do Edital não a permite — nem em texto, nem
   desabilitada. A ação que a `104` mostra desabilitada com motivo MUST NOT aparecer no cartão. O aviso

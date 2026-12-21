@@ -245,18 +245,22 @@ TABELAS_DO_AVISO = ("divulgacao_publicacaoresultado", "convocacao_comunicacaoemi
 
 
 def _do_aviso(consultas):
-    """As consultas às duas tabelas que "há o que avisar?" lê. Pela tabela, e não pelo SQL inteiro:
-    a leitura da sessão muda de literal a cada requisição, e o texto não serve de identidade."""
+    """As consultas de "há o que avisar?": `EXISTS` (o `SELECT 1 AS "a" … LIMIT 1` do Django) às
+    tabelas que ela lê. Pela forma e pela tabela, e não pelo SQL inteiro, que muda de literal a cada
+    requisição; e não pela posição, porque a página lê as mesmas tabelas por outros caminhos
+    (`resumo_dos_marcos`, a convocação), com outra forma (revisão do #661)."""
     return [
         q["sql"]
         for q in consultas.captured_queries
-        if any(f'"{tabela}"' in q["sql"] for tabela in TABELAS_DO_AVISO)
+        if q["sql"].startswith('SELECT 1 AS "a"')
+        and any(f'"{tabela}"' in q["sql"] for tabela in TABELAS_DO_AVISO)
     ]
 
 
 def _a_mais(com, sem):
-    """O que o cartão acrescentou: o total a mais tem de ser, inteiro, consulta do aviso."""
-    do_aviso = _do_aviso(com)[len(_do_aviso(sem)) :]
+    """O que o cartão acrescentou: sem ele não há pergunta do aviso, e o que sobra é só ela."""
+    assert _do_aviso(sem) == [], _do_aviso(sem)
+    do_aviso = _do_aviso(com)
     assert len(com) - len(sem) == len(do_aviso), do_aviso
     return do_aviso
 
