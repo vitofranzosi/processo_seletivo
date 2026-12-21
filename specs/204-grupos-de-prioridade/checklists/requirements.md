@@ -32,5 +32,5 @@
 
 ## Notes
 
-- A spec não está pronta para o plano antes da clarificação: as histórias 3, 4 e 5 dependem das respostas.
+- Clarificada em 21/12/2026: as cinco perguntas respondidas (todas na recomendada); as histórias 3, 4 e 5 têm critério de aceitação fixo. Pronta para o plano.
 - A tabela "O que o GPS já tem" cita código (corte por recorte, uma Modalidade por inscrição) porque a decisão de 12/09/2026 se reabre por causa dele; é contexto, não requisito.
