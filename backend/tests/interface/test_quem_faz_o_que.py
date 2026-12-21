@@ -296,9 +296,11 @@ def _consultas_do_bloco(client, p1):
     original = qf.ler
 
     def medindo(*args, **kwargs):
+        global _ultimo_bloco
         with CaptureQueriesContext(connection) as capturadas:
             saida = original(*args, **kwargs)
         contador["consultas"] = list(capturadas)
+        _ultimo_bloco = saida
         return saida
 
     qf.ler = medindo
@@ -310,45 +312,89 @@ def _consultas_do_bloco(client, p1):
 
 
 def test_o_custo_do_bloco_nao_cresce_com_alocados_nem_designacoes(client, p1):
-    """FR-6923, SC-2294: o mesmo número com 1 e com 10 alocados, e com 1 e com 5 designações."""
+    """FR-6923, SC-2294: o mesmo número com 1 e com 10 alocados, e com 1 e com 5 designações.
+
+    **Pelo caminho real** (code review do #660): cada designado tem pessoa e o papel Formalização
+    vigente — sem eles, o resolvedor descartaria a designação, e o teste não mediria nada —, e um
+    membro alocado é institucional (`pessoa-…`), para que a leitura dos nomes entre nas duas
+    medições.
+    """
+    from django.contrib.auth import get_user_model
+
     from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
+    from processo_seletivo.seguranca.models import Vinculo
 
     edital = p1["edital"]
+    escopo = edital.processo.institution_scope
 
     def designar(quantas, inicio):
         for n in range(inicio, inicio + quantas):
+            pessoa = get_user_model().objects.create(
+                username=f"pessoa-161-setor-{n}", first_name=f"Setor {n}", is_active=True
+            )
+            Vinculo.objects.create(
+                pessoa=pessoa,
+                escopo=escopo,
+                papel="formalizacao",
+                concedido_em=timezone.now(),
+                concedido_por="teste-161",
+                motivo="teste do orçamento",
+            )
             DesignacaoParaFormalizacao.objects.create(
                 edital=edital,
-                pessoa=f"setor-{n}",
+                pessoa=pessoa.username,
                 perfis=[],
                 motivo="teste",
                 designado_por="maria",
-                unidade_de_atuacao=edital.processo.institution_scope,
+                unidade_de_atuacao=escopo,
                 designado_em=timezone.now(),
             )
 
+    def alocar(membros):
+        for membro in membros.values():
+            AlocacaoEtapa.objects.create(
+                membro=membro,
+                edital=edital,
+                etapa_id=p1["etapa"],
+                criado_em=timezone.now(),
+                criado_por="teste",
+            )
+
+    get_user_model().objects.create(
+        username="pessoa-161-membro", first_name="Marta Institucional", is_active=True
+    )
+    alocar(
+        constituir(
+            _gestor(), p1["processo"], [("pessoa-161-membro", Funcao.MEMBRO)], prefixo="qf-161-i"
+        )
+    )
     designar(1, 0)
     com_um = _consultas_do_bloco(client, p1)
+    bloco_com_um = _ultimo_bloco
+    assert len(_designados(bloco_com_um)) == 1
 
-    novos = constituir(
-        _gestor(),
-        p1["processo"],
-        [(f"membro{n}", Funcao.MEMBRO) for n in range(9)],
-        prefixo="qf-161",
-    )
-    for membro in novos.values():
-        AlocacaoEtapa.objects.create(
-            membro=membro,
-            edital=edital,
-            etapa_id=p1["etapa"],
-            criado_em=timezone.now(),
-            criado_por="teste",
+    alocar(
+        constituir(
+            _gestor(),
+            p1["processo"],
+            [(f"membro{n}", Funcao.MEMBRO) for n in range(8)],
+            prefixo="qf-161",
         )
+    )
     designar(4, 1)
     com_dez = _consultas_do_bloco(client, p1)
+    assert len(_designados(_ultimo_bloco)) == 5
 
     assert len(com_dez) == len(com_um), [q["sql"][:90] for q in com_dez]
     assert len(com_um) <= 7, "o teto do plano (R-006)"
+
+
+_ultimo_bloco = None
+
+
+def _designados(bloco):
+    conclusao = [f for f in bloco.frentes if f.fase.chave == "conclusao"]
+    return (conclusao[0].designacoes or []) if conclusao else []
 
 
 def _gestor():

@@ -120,3 +120,41 @@ def test_a_conferencia_sem_alocado_nao_conta():
     assert convocacao.conferencia == []
     assert [q.subject for q in convocacao.linhas[0].quem] == ["maria"]
     assert bloco.sem_ninguem == 0
+
+
+def test_a_conferencia_sem_ninguem_leva_a_tela_que_aloca():
+    """FR-6909, R-010 (code review do #660): sem presidência e sem alocado, a linha e a base da
+    conferência levam a Alocação, a quem pode alocar."""
+    conferir = _item(
+        c.CONVOCACAO,
+        "Conferir os documentos de 2 convocações",
+        natureza=a.CONFERIR,
+        situacao=a.PENDENTE,
+        responsavel=a.CONFERE,
+    )
+    bloco = qf.compor(
+        _centro([conferir]), r.Bases(), etapas=[], perfis=[], urls={"alocacoes": "/alocar"}
+    )
+    convocacao = next(f for f in bloco.frentes if f.fase.chave == c.CONVOCACAO)
+
+    [linha] = convocacao.linhas
+    assert linha.sem_ninguem and linha.url_da_base == "/alocar"
+    assert convocacao.url_da_conferencia == "/alocar"
+    html = render_to_string(
+        "interface/_quem_faz_o_que.html", {"quem_faz_o_que": bloco, "ator_subject": "x"}
+    )
+    assert '<a href="/alocar">Alocar à conferência</a>' in html
+    assert "a presidência confere" not in html, "não há presidência"
+    assert "só ela registra o desfecho" not in html
+
+
+def test_com_o_processo_encerrado_a_falta_de_presidencia_nao_e_alerta():
+    """Caso-limite da spec (code review do #660): a comissão não pratica mais nada."""
+    bloco = qf.compor(_centro([]), r.Bases(), etapas=[], perfis=[], ativo=False)
+    html = render_to_string(
+        "interface/_quem_faz_o_que.html", {"quem_faz_o_que": bloco, "ator_subject": "x"}
+    )
+    assert "Comissão sem presidência" not in html
+    assert qf.NOTA_SEM_PRESIDENCIA not in html
+    assert qf.PROCESSO_ENCERRADO in html
+    assert bloco.sem_ninguem == 0

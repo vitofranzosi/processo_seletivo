@@ -54,9 +54,7 @@ def desenhar(request, leitura):
             # **Quem faz o quê** (161, FR-6900, FR-6901): só para quem já vê "Onde cada lista está".
             # Para os demais, nem a leitura das bases roda — o Centro custa o de antes (FR-6924).
             "quem_faz_o_que": (
-                quem_faz_o_que.ler(edital, composto, dados, leitura.ator)
-                if composto.ve_a_matriz
-                else None
+                quem_faz_o_que.ler(edital, composto, dados) if composto.ve_a_matriz else None
             ),
             "ator_subject": getattr(leitura.ator, "subject", ""),
             # A validade do processo seletivo ao lado da situação administrativa (187, FR-8941,

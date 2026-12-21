@@ -136,8 +136,17 @@ def test_alocacao_e_vinculo_inativos_nao_contam(p1):
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_a_pessoa_suspensa_nao_conta_e_o_nome_nao_e_o_identificador(p1):
-    """FR-6916 e UX-724: a pessoa institucional aparece pelo nome; suspensa, não aparece."""
+def test_a_presidencia_e_lida_como_a_derivacao_le_e_pelo_nome(p1):
+    """UX-724: a pessoa institucional aparece pelo nome, nunca pelo identificador.
+
+    **A presidência é a que a derivação lê** (code review do #660): vínculo ativo, sem tirar quem
+    está suspenso, como `andamento._presidentes_ativos`. Tirá-la só aqui faria o bloco dizer
+    "Comissão sem presidência" ao lado de um "O que fazer agora" que trata a condução como dela. Que
+    nenhuma das duas leituras considere a suspensão é achado à parte
+    (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`).
+    """
+    from processo_seletivo.interface import andamento
+
     processo = p1["processo"]
     for subject, nome, ativa in (
         ("pessoa-161-ativa", "Rita Presidente", True),
@@ -152,9 +161,10 @@ def test_a_pessoa_suspensa_nao_conta_e_o_nome_nao_e_o_identificador(p1):
             criado_por="teste",
         )
 
-    nomes = {p.nome for p in r.ler(p1["edital"]).presidentes}
-    assert "Rita Presidente" in nomes
-    assert "Sérgio Suspenso" not in nomes
+    presidentes = r.ler(p1["edital"]).presidentes
+    assert {p.subject for p in presidentes} == andamento._presidentes_ativos(processo)
+    nomes = {p.nome for p in presidentes}
+    assert {"Rita Presidente", "Sérgio Suspenso"} <= nomes
     assert not any(nome.startswith("pessoa-") for nome in nomes)
 
 
@@ -181,7 +191,7 @@ def test_o_papel_da_unidade_e_lido_pelo_vinculo_vigente_da_unidade_do_edital(p1)
     bases = r.ler(p1["edital"])
     assert _texto(bases.quem_pratica(a.PUBLICA)) == [
         ("Paula Publicadora", "papel Publicador na unidade")
-    ]
+    ], "no papel da unidade, a suspensa não conta: sem ator, a tela a recusa"
     assert [q.nome for q in bases.quem_pratica(a.JULGA)] == ["Paula Publicadora"]
     assert bases.quem_pratica(a.RETIFICA) == []
 

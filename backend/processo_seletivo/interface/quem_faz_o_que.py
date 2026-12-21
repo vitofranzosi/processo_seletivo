@@ -110,6 +110,8 @@ class Frente:
     etapas: list = field(default_factory=list)
     #: `[ComPerfis]`, ou `None` quando a frente não fala da conferência (R-008).
     conferencia: list | None = None
+    #: A tela que aloca à conferência, para quem pode alocar, quando ninguém está alocado (FR-6909).
+    url_da_conferencia: str = ""
     #: `[ComPerfis]`, ou `None` quando a frente não fala da designação (R-008).
     designacoes: list | None = None
     designacao_conta: bool = False
@@ -224,7 +226,7 @@ def _linha(item, bases, *, ativo, urls):
         nota=NOTA_SEM_PRESIDENCIA if p.responsavel in (a.CONDUZ, a.CONFERE) else "",
         url_da_base=(
             urls.get("alocacoes", "")
-            if p.responsavel == a.AVALIA
+            if p.responsavel in (a.AVALIA, a.CONFERE)
             else urls.get("designacao", "")
             if p.responsavel == a.SETOR
             else ""
@@ -295,6 +297,8 @@ def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=No
                     )
                     for pessoa, perfil in bases.conferencia
                 ]
+                if not bases.conferencia:
+                    frente.url_da_conferencia = urls.get("alocacoes", "")
         elif fase.chave == c.CONCLUSAO:
             designar = any(item.p.responsavel == a.ACESSOS for item in fase.providencias)
             if bases.designacoes or centro.passagem is not None or designar:
@@ -318,7 +322,7 @@ def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=No
 # ---------------------------------------------------------------------------------------------
 
 
-def ler(edital, centro, andamento, ator):
+def ler(edital, centro, andamento):
     """O bloco do Edital para quem vê a matriz. Quem chama decide se a pessoa o vê (FR-6901)."""
     from processo_seletivo.avaliacoes.application.selectors import (
         pendentes_por_membro_nas_etapas,
@@ -337,12 +341,12 @@ def ler(edital, centro, andamento, ator):
     urls = {}
     if alcance is not None and alcance.conduz:
         urls["alocacoes"] = reverse("interface:alocacoes", args=[edital.processo_id])
-    if not bases.designacoes and any(i.p.responsavel == a.ACESSOS for i in centro.itens):
-        # Só quando a derivação cobra a designação, que é quando o link aparece: quem designa, e a
-        # tela em que o faz (FR-6708 da `117`). Sem a providência, a consulta seria paga à toa.
-        designa, url = a._onde_designar(ator, edital)
-        if designa:
-            urls["designacao"] = url
+    # O destino de quem designa é o da providência de designar, que a derivação já resolveu com
+    # `_onde_designar` (FR-6708 da `117`) e só preenche para quem designa: perguntá-lo de novo
+    # repetiria as consultas (code review do #660).
+    designar = next((i.p.url for i in centro.itens if i.p.responsavel == a.ACESSOS and i.p.url), "")
+    if designar:
+        urls["designacao"] = designar
     return compor(
         centro,
         bases,

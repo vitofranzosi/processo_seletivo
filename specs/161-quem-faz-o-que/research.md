@@ -46,9 +46,13 @@ D-003 recusa.
 | designação para a formalização | `designacoes_vigentes(edital=…)` | sem revogação, e a pessoa com o papel Formalização vigente na unidade (`pode_acessar`, FR-3667 da `117`) |
 | papel na unidade | `acessos.vigentes()` no escopo do Processo | papel cujo catálogo concede a permissão que a tela exige (`resultado:publicar`, `recurso:julgar`, `acesso:gerir`, `retificacao:elaborar`), e a pessoa ativa |
 
-E, em toda base, **a pessoa suspensa não conta**: suspensa, ela não tem ator (FR-3139 da `107`). Para
-quem entra pelo provedor (`pessoa-…`), o resolvedor lê `is_active` numa consulta só, a mesma que lhe
-dá o nome; o `subject` da demonstração não tem pessoa, e não se suspende.
+**A pessoa suspensa**, nos papéis da unidade e na designação, não conta: suspensa, ela não tem ator
+(FR-3139 da `107`), e o vínculo é lido com a pessoa ativa. **Na comissão** (presidência, alocações),
+o resolvedor lê como a derivação lê hoje — vínculo ativo, sem olhar a suspensão. Revisto no code
+review do #660: tirar o presidente suspenso só no resolvedor fazia o bloco dizer "Comissão sem
+presidência" ao lado de um "O que fazer agora" que tratava a condução como da presidência. Que
+nenhuma das duas leituras considere a suspensão é achado anterior à `161`, registrado à parte
+(`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`, A-1); corrigi-lo é mudar as duas juntas.
 
 **Rationale**: a FR-6916 manda ler os predicados de onde as telas os leem. O papel na unidade é lido
 **pela permissão**, pelo catálogo (`acessos.catalogo()`), e não por uma lista de nomes de papel: um
@@ -95,8 +99,11 @@ teste do orçamento conta com 1 e com 10 alocados, e com 1 e com 5 designações
 
 **Medido em 21/12/2026**: 5 consultas a mais no certame S1 e 6 no P1. A `main` media 55 e 67 no
 orçamento do detalhe (`tests/performance/test_andamento_em_escala.py`), o sorteio já no teto de 55;
-os tetos sobem para 72 e 88, a medição com a folga de ~20% que o arquivo usa, e o comentário diz de
-onde vieram as consultas.
+os tetos sobem para 72 e 88, a medição com a folga de ~20% que o arquivo usa. A `main` já tinha subido
+de 44 e 56 (depois da `160`) para 55 e 67 sem origem investigada: o comentário do teste o diz, e a
+deriva está registrada à parte (A-2 do mesmo achado). Depois do code review do #660 o custo do bloco
+foi medido de novo: as mesmas 5 e 6, e o destino de quem designa passou a vir da providência de
+designar, sem consulta.
 
 **Rationale**: FR-6923, FR-6924, SC-2294.
 
@@ -135,5 +142,7 @@ comissão conta, e o bloco o diz uma vez; a formalização e os papéis da unida
 ## R-010 — O link para criar a base
 
 **Decision**: a Etapa sem alocação e a conferência levam a `interface:alocacoes` do Processo, só para
-quem conduz (`alcance.conduz`, a porta da tela); a designação leva aonde `_onde_designar` já leva quem
-designa. A tela verifica (FR-6909, FR-6922).
+quem conduz (`alcance.conduz`, a porta da tela) — a linha de conferir sem ninguém e a base da
+conferência sem alocado também; a designação leva ao destino da providência de designar, que a
+derivação já resolveu com `_onde_designar` e só preenche para quem designa. A tela verifica (FR-6909,
+FR-6922).

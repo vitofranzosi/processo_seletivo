@@ -13,8 +13,8 @@ providência** (`andamento.CONDUZ`, `AVALIA`…), e não a natureza do ato: uma 
 **Os predicados são os das telas** (FR-6916, R-003), lidos de onde elas os leem, numa leitura por
 base e não por pessoa: chamar o predicado de cada tela por pessoa custaria uma consulta por nome
 (FR-6923). O papel na unidade é achado **pela permissão** que a tela exige, no catálogo, e não por
-uma lista de nomes de papel. A pessoa suspensa não tem ator (FR-3139 da `107`), e não conta em base
-nenhuma.
+uma lista de nomes de papel. A pessoa suspensa não tem ator (FR-3139 da `107`): nos papéis da
+unidade ela não conta; na comissão, a leitura é a da derivação, que não a tira (ver `ler`).
 
 **A demonstração não tem vínculo** (FR-6907). O seletor declara o papel na sessão; quem lê pessoas
 por vínculo não acha ninguém, e é isso que a tela diz — "nenhum vínculo registrado", e não "ninguém
@@ -150,7 +150,7 @@ def ler(edital):
     """As bases do Edital, em seis consultas fixas, no máximo (FR-6923, R-006).
 
     Membros da comissão; alocações à Etapa; alocações à conferência; designações vigentes; vínculos
-    da unidade nos papéis que interessam; as pessoas institucionais da comissão (nome e suspensão).
+    da unidade nos papéis que interessam; as pessoas institucionais da comissão (o nome).
     A contagem da Mesa não mora aqui: é da Etapa, e quem a quer a pede
     (`pendentes_por_membro_nas_etapas`).
     """
@@ -177,10 +177,12 @@ def ler(edital):
             "etapa_id", "membro_id"
         )
     )
+    # Ordem completa: a limpeza dos casos transacionais apaga por `DELETE`, e a ordem física deixa
+    # de ser a de inserção (CLAUDE.md, "A limpeza depois de cada caso transacional").
     conferencias = list(
-        AlocacaoAConferencia.objects.filter(
-            edital=edital, ativo=True, membro__ativo=True
-        ).values_list("membro_id", "perfil_id")
+        AlocacaoAConferencia.objects.filter(edital=edital, ativo=True, membro__ativo=True)
+        .order_by("criado_em", "id")
+        .values_list("membro_id", "perfil_id")
     )
     designacoes = list(
         designacoes_vigentes(edital=edital)
@@ -203,9 +205,8 @@ def ler(edital):
         .order_by("pessoa__first_name", "pessoa__username")
     )
 
-    # O nome e a suspensão das pessoas institucionais da comissão, numa consulta: o `subject` da
-    # demonstração não tem pessoa, volta como veio e não se suspende. A designação não precisa
-    # dela: só conta com o papel vigente, e o vínculo já traz a pessoa ativa.
+    # O nome das pessoas institucionais da comissão, numa consulta: o `subject` da demonstração não
+    # tem pessoa, e volta como veio. A designação não precisa dela: o vínculo já traz a pessoa.
     citados = {m.identity_subject for m in membros}
     institucionais = [s for s in citados if s.startswith(PREFIXO_DO_IDENTIFICADOR)]
     pessoas = (
@@ -213,15 +214,11 @@ def ler(edital):
             u.username: u
             for u in get_user_model()
             .objects.filter(username__in=institucionais)
-            .only("username", "first_name", "email", "is_active")
+            .only("username", "first_name", "email")
         }
         if institucionais
         else {}
     )
-
-    def suspensa(subject):
-        pessoa = pessoas.get(subject)
-        return pessoa is not None and not pessoa.is_active
 
     def pessoa_de(subject, rotulo=""):
         if rotulo:
@@ -230,20 +227,19 @@ def ler(edital):
             return Pessoa(subject, nome_legivel(pessoas[subject]))
         return Pessoa(subject, subject)
 
-    por_membro = {
-        m.id: pessoa_de(m.identity_subject, m.display_label)
-        for m in membros
-        if not suspensa(m.identity_subject)
-    }
-    presidentes = [
-        por_membro[m.id] for m in membros if m.funcao == Funcao.PRESIDENTE and m.id in por_membro
-    ]
+    # **A comissão como a derivação a lê** (code review do #660): vínculo ativo, e só. A derivação
+    # (`andamento._presidentes_ativos`, `Alcance`) não tira quem está suspenso; se o resolvedor
+    # tirasse, um presidente suspenso faria "O que fazer agora" e este bloco discordarem sobre haver
+    # presidência. Que nenhum dos dois considere a suspensão é achado anterior à `161` (A-1 de
+    # `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`), e se corrige nas duas leituras.
+    por_membro = {m.id: pessoa_de(m.identity_subject, m.display_label) for m in membros}
+    presidentes = [por_membro[m.id] for m in membros if m.funcao == Funcao.PRESIDENTE]
     alocados = {}
     for etapa_id, membro_id in alocacoes:
         if membro_id in por_membro:
             alocados.setdefault(str(etapa_id), []).append((por_membro[membro_id], membro_id))
     for lista in alocados.values():
-        lista.sort(key=lambda par: par[0].nome.lower())
+        lista.sort(key=lambda par: (par[0].nome.lower(), par[0].subject))
 
     por_papel = {responsavel: [] for responsavel in papeis}
     com_formalizacao = {}

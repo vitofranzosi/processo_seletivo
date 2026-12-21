@@ -14,14 +14,14 @@ Os testes: `RES` = `t/interface/test_responsaveis.py`; `BLO` = `t/interface/test
 | FR-6906 | `responsaveis.Bases.quem_pratica` | RES `test_cada_papel_da_derivacao_acha_a_sua_base`, CEN C12 |
 | FR-6907 | `responsaveis.ler` (vínculos vigentes, pela permissão do catálogo) | RES `test_o_papel_da_unidade_e_lido_pelo_vinculo_vigente_da_unidade_do_edital`; BLO `test_o_papel_da_unidade_sem_vinculo_diz_o_que_leu_e_com_vinculo_nomeia`; CEN C08 |
 | FR-6908 | `responsaveis.juntar`, `Quem.texto_das_bases`; "você" no parcial | RES `test_a_mesma_pessoa_aparece_uma_vez_com_as_bases_juntas`; BLO `test_a_presidencia_e_voce_e_o_nome_vem_com_a_base` |
-| FR-6909 | `quem_faz_o_que._falta`, `url_da_base` (R-010) | BLO `test_a_etapa_sem_alocacao_conta_no_titulo_e_leva_a_alocacao` |
+| FR-6909 | `quem_faz_o_que._falta`, `url_da_base`, `url_da_conferencia` (R-010) | BLO `test_a_etapa_sem_alocacao_conta_no_titulo_e_leva_a_alocacao`; COMP `test_a_conferencia_sem_ninguem_leva_a_tela_que_aloca` |
 | FR-6910 | o parcial (espera com origem, impedimento com quem resolve) | COMP `test_a_espera_diz_a_data_com_a_origem_e_nao_quem_pode`, `test_o_impedimento_diz_quem_resolve_pela_derivacao`; CEN C08 |
 | FR-6911 | `NOTA_DO_GESTOR`, `NOTA_SEM_PRESIDENCIA` | BLO `test_a_presidencia_e_voce_e_o_nome_vem_com_a_base`, `test_a_comissao_sem_presidencia_conta_e_diz_que_o_gestor_responde` |
 | FR-6912 | `Bloco.sem_presidencia`, contagem (Q-161-1, respondida em 21/12: opção (a)) | BLO `test_a_comissao_sem_presidencia_conta_e_diz_que_o_gestor_responde` |
 | FR-6913 | `_etapas_na_fase`; `Andamento.etapas`; `pendentes_por_membro_nas_etapas` | BLO `test_cada_etapa_com_os_alocados_e_a_conta_da_mesa`, `test_a_etapa_sem_efeito_no_gps_nao_diz_pendentes`; CEN C05 |
 | FR-6914 | `Frente.conferencia` (R-008) | COMP `test_a_conferencia_sem_alocado_nao_conta`; CEN C12 |
 | FR-6915 | `Frente.designacoes`, `designacao_conta` | CEN C16, C17 |
-| FR-6916 | `responsaveis.ler` (ativo, revogação, suspensão, papel vigente) | RES `test_alocacao_e_vinculo_inativos_nao_contam`, `test_a_pessoa_suspensa_nao_conta_e_o_nome_nao_e_o_identificador`, `test_a_designacao_conta_so_com_o_papel_formalizacao_vigente` |
+| FR-6916 | `responsaveis.ler` (ativo, revogação, papel vigente; a suspensão nos papéis da unidade, e na comissão a leitura da derivação — research R-003) | RES `test_alocacao_e_vinculo_inativos_nao_contam`, `test_a_presidencia_e_lida_como_a_derivacao_le_e_pelo_nome`, `test_o_papel_da_unidade_e_lido_pelo_vinculo_vigente_da_unidade_do_edital`, `test_a_designacao_conta_so_com_o_papel_formalizacao_vigente` |
 | FR-6917, FR-6918, FR-6919 | nenhum texto de prazo da comissão nem de "parado"; o bloco só lê providências | BLO `test_o_bloco_tem_a_nota_de_cobertura_e_nao_fala_em_atraso`; CEN (vocabulário em C05, C08, C12, C16, C17) |
 | FR-6920 | `COBERTURA`, `FORA` | BLO `test_o_bloco_tem_a_nota_de_cobertura_e_nao_fala_em_atraso` |
 | FR-6921 | `responsaveis.ler` e `quem_faz_o_que.ler` só consultam | BLO `test_abrir_o_bloco_nao_grava_nada` |
@@ -41,4 +41,4 @@ Os testes: `RES` = `t/interface/test_responsaveis.py`; `BLO` = `t/interface/test
 | UX-720 | o `summary` do parcial | BLO `test_a_etapa_sem_alocacao_conta_no_titulo_e_leva_a_alocacao`, `test_sem_ausencia_o_titulo_nao_fala_em_sem_ninguem` |
 | UX-721, UX-722 | o parcial ("Quem pode:", "Sem ninguém" com sinal; sinal e palavra da fase do mapa) | BLO, COMP |
 | UX-723 | `telas/centro.css` (lista, `overflow-wrap`) | conferência no navegador a 375 px |
-| UX-724 | `responsaveis.ler` (nome legível) | RES `test_a_pessoa_suspensa_nao_conta_e_o_nome_nao_e_o_identificador`; CEN C16 |
+| UX-724 | `responsaveis.ler` (nome legível) | RES `test_a_presidencia_e_lida_como_a_derivacao_le_e_pelo_nome`; CEN C16 |
