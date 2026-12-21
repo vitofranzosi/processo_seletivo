@@ -854,3 +854,40 @@ Esta atualização documenta a spec 200, a MA-2 do plano de evolução de Minhas
 
 - A *Maturidade* não foi recontada. A 200 não acrescenta tabela nem migration.
 - Ninguém da equipe percorreu o grupo (SC-4110).
+
+# Atualização de 21/12/2026 (pendências) da Visão do Sistema: a 201, a 202, a 195, o achado do #636 e a Maturidade recontada
+
+Esta atualização fecha o que ficou sem descrição depois dos merges de 17 a 21/12, com a `main` em `a67a5b34`. Foi levantada cruzando os PRs mergeados depois do #642 com a Visão, o CHANGELOG e as Novidades.
+
+## O que mudou na documentação
+
+- **Seção nova, `#modelos-do-gps`**, dentro de *Partir de um modelo da instituição*: a 201 (#662, #665). Ela descreve:
+  - o que é: modelos de Edital que vêm com o próprio GPS, versionados com o código, sem Edital publicado;
+  - o que há hoje: **o catálogo está vazio** (`MODELOS = ()`) e a seção da biblioteca diz *"Esta versão do GPS ainda não traz modelos."*; cada modelo real entra num PR próprio depois da revisão de domínio, e **quem revisa é pergunta aberta ao usuário (Q-MR-6)**;
+  - onde o modelo mora: arquivo por versão no código, preso por dois resumos SHA-256; sem migration e sem tabela;
+  - a data-âncora, as datas calculadas em dias corridos e as marcas *"antes de hoje"* e sábado ou domingo;
+  - o que acontece ao usar: o núcleo da cópia partido em dois, o evento *"Criação a partir de modelo do GPS"*, o banner e os itens a revisar da 188;
+  - o que o modelo nunca traz, e o que a verificação prova: compatibilidade, e não adequação.
+  - O catálogo de capacidades ganhou a linha *Modelos do GPS* como *Parcial*, e a tabela de rotas, as duas da gestão. A lista *o que fica de fora* da 188 passou a dizer que o deslocamento por data de referência existe só para o modelo do GPS.
+- **O método do sorteio**, em `#sorteio`: a 202 (#668). *Quando a ocorrência acontece* é um campo de data e hora no fuso institucional; o gravado e o publicado não mudam; gravar sem mexer preserva o valor, até os segundos; *Conferir na Caixa* lê o instante da tela; as três recusas falam a língua de quem compõe. Fica de fora, para decisão do usuário, o aviso de que o dia escolhido não é dia de extração da Loteria Federal.
+- **Os avisos aos candidatos**, em `#correio-real-em-homologacao`: a 195 (#630). Na homologação, todo e-mail vai ao Mailpit, e o destinatário de `CORREIO_REAL_PERMITIDOS` recebe também pelo SMTP institucional; a produção recusa o mecanismo; a ordem segura de atualização (código antes da conta no `.env`).
+- **O que ainda precisa evoluir:** uma linha nova em *Atrapalha quem opera* com o achado da configuração do Edital que o GPS aceita em silêncio (#636): sete pontos, de M-1 a M-7, e a nota de que nenhum virou escopo.
+- **A trilha do topo** deixou de dizer que o incremento A da 198 está "na branch": ele foi mergeado (#653). Passou a citar a 195, a 201, a 202 e o #636.
+- **A Maturidade foi recontada** sobre `a67a5b34` (antes de contar, o roteiro reproduziu, sobre `e9c017ee`, os números publicados): 203 pastas de especificação (eram 195), 161 migrations (a `editais/0038`, da 199), 758 arquivos Python com 218,6 mil linhas (eram 742 e 211,8 mil), 343 templates (eram 333), 1 548 arquivos de teste Python e 28 de JavaScript (eram 1 511 e 27) e 228 rotas da gestão (eram 224). Tabelas append-only (89), gatilhos (124), módulos (29) e rotas do portal (66) **não mudaram**.
+- **As Novidades do GPS** ganharam uma nota, a da 202 (145 notas; 61 melhorias; 73 relevantes; 119 com exemplo).
+- **O registro da curadoria** guarda o #665 como *sem nota* (o catálogo da 201 entra vazio) e o #666 e este PR (#670) entre os PRs só de documentação. O #630 já estava registrado como *sem nota*.
+
+## Como foi conferido
+
+- Leitura das descrições do #662, #665, #668, #630 e #636, do documento do achado e do código da `main`: `editais/referencia/catalogo.py`, `editais/domain/referencia.py`, `editais/application/modelos_de_referencia.py`, `modelo_de_referencia.html`, `modelos_de_edital.html`, `interface/urls.py` e `interface/forms.py` (`instante_do_sorteio`).
+- A recontagem: o roteiro de *Como cada número foi medido* sobre `e9c017ee` (reproduziu 195, 89, 124 em 48 sobre 99, 160, 29, 742 com 211,8 mil, 333, 1 511 + 27, 224 e 66) e sobre `a67a5b34`. A diferença foi atribuída arquivo a arquivo: oito pastas, uma migration, 16 arquivos Python, dez templates a mais (onze novos e o `_acoes_disponiveis.html` apagado), 37 de teste Python e um de JavaScript, quatro rotas da gestão.
+- O roteiro de curadoria (`scripts/rascunhar_novidades.py`) listava três PRs pendentes (#665, #666 e #668); agora cada um tem destino.
+- A página, depois de editada: nenhum `id` repetido, nenhuma âncora sem destino e as tags equilibradas; guardiões de documentação, citações e Novidades.
+
+## Limites registrados
+
+- **Nenhuma tela foi percorrida** e a suíte inteira não rodou. As provas no navegador da 202 e do #630 são das descrições dos PRs. O achado do #636 foi lido, e as afirmações dele sobre o código não foram relidas.
+- **A 201 não tem nota nas Novidades**, por decisão registrada na curadoria: o catálogo vem vazio, e uma nota agora anunciaria o que ainda não existe. É escolha de curadoria, e a decisão de revisá-la é do usuário.
+- **A 203 (o Guia do GPS, #669) entrou na contagem e não está descrita**: é só especificação, plano e tarefas, com perguntas respondidas pelo usuário em 21/12.
+- **A 198, incremento B (#661), não está mergeada**: é rascunho, e o texto da Visão dele está na branch.
+- **Não verificado:** que o guardião do arquivo recusa um modelo real, porque não há nenhum; o que se exerce é o modelo sintético de teste.
