@@ -31,11 +31,9 @@
 
 ## Notes
 
-- **Sem marcadores `[NEEDS CLARIFICATION]`, e três perguntas abertas ao usuário** (`Q-MA2-1` a
-  `Q-MA2-3`), com alternativas, a recomendada e o que cada uma implica, na seção *Perguntas ao
-  usuário*. A spec está escrita na recomendada; os requisitos e critérios que dependem da resposta
-  dizem qual (FR-10302, FR-10309, FR-10315, FR-10318, SC-4105, SC-4106). Nenhuma delas bloqueia a
-  leitura do resto da spec, mas as três precisam de resposta antes do plano.
+- **Sem marcadores `[NEEDS CLARIFICATION]`.** As três perguntas de produto (`Q-MA2-1` a `Q-MA2-3`)
+  foram respondidas pelo usuário em 21/12, todas na alternativa recomendada; as tabelas ficam como
+  registro (FR-10302, FR-10309, FR-10315, FR-10318, SC-4105, SC-4106).
 - **Dependência dura da `161`** (FR-10323): o resolvedor (FR-6906, FR-6907, FR-6916 da `161`) e o
   bloco (FR-6900 da `161`) precisam estar na `main` antes do plano. A spec cita o requisito, e não a
   função, para seguir a forma que a `161` tiver na implementação.

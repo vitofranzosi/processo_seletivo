@@ -6,8 +6,8 @@
 
 **Status**: Especificada e clarificada em 21/12/2026; nada planejado nem implementado. É a **MA-2** do plano de
 evolução da auditoria de experiência operacional: o quarto grupo de Minhas atividades, que a `196`
-reservou e não implementou. Três perguntas de produto (`Q-MA2-1` a `Q-MA2-3`) esperam o usuário; a
-spec está escrita na alternativa recomendada de cada uma, marcada onde depende dela. **Depende da
+reservou e não implementou. As três perguntas de produto (`Q-MA2-1` a `Q-MA2-3`) foram respondidas
+pelo usuário no mesmo dia, todas na alternativa recomendada (ver *Clarifications*). **Depende da
 `161`** (o resolvedor de responsáveis e o bloco "Quem faz o quê"), que outra sessão implementa agora:
 o plano desta spec só começa com a `161` na `main`.
 
@@ -140,10 +140,21 @@ uma pode ser revista. As de produto são as três `Q-MA2-` abaixo, e ficam com o
   quê" aparece à presidência e a quem tem a base de gestão da comissão (a FR-6901 da `161`), e o grupo
   só aparece a quem conduz (FR-10301). Não há linha que leve a um bloco ausente. FR-10312.
 
-### Perguntas ao usuário (abertas em 21/12/2026)
+### Session 2026-12-21 (perguntas `Q-MA2-1` a `Q-MA2-3`, respondidas pelo usuário)
 
-As três mudam o que a linha diz ou quem a vê. A spec está escrita na alternativa recomendada de cada
-uma; os requisitos que dependem da resposta dizem qual.
+- Q: Nos papéis da unidade (Publicador, Julgador de recursos), a linha diz o nome das pessoas
+  (`Q-MA2-1`)? → A: **Sim: papel e nomes**, pelo resolvedor da `161`, e a frase de ausência quando
+  não há vínculo (alternativa A). FR-10309, FR-10310, SC-4105.
+- Q: Uma linha do grupo cuja data estrutural passou diz "Vencida" (`Q-MA2-2`)? → A: **Não**: diz a
+  data no passado, com a origem (alternativa A). FR-10315, SC-4106.
+- Q: A linha 5 da matriz ("publicar o Edital exige outra pessoa") entra (`Q-MA2-3`)? → A: **Fica
+  fora**: o grupo é só de quem conduz, sobre o andamento do Edital publicado (alternativa A).
+  FR-10302, FR-10318.
+
+### Perguntas ao usuário (abertas e respondidas em 21/12/2026)
+
+As respostas estão na sessão acima; as tabelas ficam como registro das alternativas que se
+descartaram.
 
 #### Q-MA2-1 — Nos papéis da unidade (Publicador, Julgador de recursos), a linha diz o nome das pessoas?
 
@@ -172,7 +183,7 @@ data como prazo de quem age (a FR-6917 da `161`), e a MA-2 lê a mesma base.
 | Opção | Resposta | O que implica |
 |---|---|---|
 | **A (recomendada)** | **Não diz "Vencida"**: diz a data e a origem, no passado ("o período da Etapa terminou em 15/12, no Cronograma") | O fato fica à vista sem acusar ninguém; a mesma regra da `161` vale nas duas telas que nomeiam outras pessoas. "Vencida" continua sendo palavra só do que é da própria pessoa |
-| B | Diz "Vencida", nas condições da FR-9849 da `196` | Uma regra de "Vencida" para os quatro grupos; e, com nome na linha (`Q-MA2-1` A), a página passa a dizer que uma pessoa nomeada está vencida — o que a `161` evitou de propósito |
+| B | Diz "Vencida", nas condições da FR-9849 da `196` | Uma regra de "Vencida" para os quatro grupos; e, com nome na linha (`Q-MA2-1`), a página passa a dizer que uma pessoa nomeada está vencida — o que a `161` evitou de propósito |
 
 #### Q-MA2-3 — A linha 5 da matriz ("publicar o Edital exige outra pessoa") entra?
 
@@ -248,7 +259,7 @@ lido.
 2. **Given** uma designação vigente para a formalização e pessoas aptas a exportar, **When** a
    presidência abre a página, **Then** a linha da exportação nomeia a pessoa designada, com a base.
 3. **Given** um Publicador com vínculo vigente na unidade do Edital, **When** a presidência abre a
-   página, **Then** a linha do resultado o nomeia (`Q-MA2-1` A).
+   página, **Then** a linha do resultado o nomeia (`Q-MA2-1`).
 4. **Given** nenhum vínculo de Julgador de recursos na unidade, **When** a presidência abre a
    página, **Then** a linha do recurso diz "nenhum vínculo de Julgador de recursos registrado na
    unidade", e não "ninguém pode julgar".
@@ -345,7 +356,7 @@ o número de consultas é o da `196`.
   ausência.
 - **Demonstração.** No seletor de identidade, os papéis da unidade são declarados na sessão, e não são
   vínculo: a linha do recurso e a do resultado dizem que nenhum vínculo está registrado
-  (`Q-MA2-1` A). É a mesma leitura do bloco da `161`.
+  (`Q-MA2-1`). É a mesma leitura do bloco da `161`.
 - **A pessoa abre o grupo e o ato foi praticado no meio-tempo.** A página é lida de novo a cada
   visita; nada fica marcado.
 - **Filtro por papel** (a FR-9851 da `196`). O grupo pertence à base de condução: aparece no filtro
@@ -367,7 +378,7 @@ o número de consultas é o da `196`.
   demais, o grupo e o número dele no resumo MUST NOT ser montados.
 - **FR-10302**: O grupo MUST ler só os Editais que a página já lê para a condução da pessoa (a FR-9803
   da `196`): publicados ou encerrados, com o andamento lido, de Processo não final. Os atos de antes da
-  publicação MUST NOT entrar (`Q-MA2-3` A).
+  publicação MUST NOT entrar (`Q-MA2-3`).
 
 #### B. As linhas, e por que não se repetem
 
@@ -397,7 +408,7 @@ o número de consultas é o da `196`.
   para a providência de outro papel ("com quem julga recursos", "com quem publica resultado", "com os
   avaliadores alocados", "com o setor da formalização"). Nenhum nome de papel, frente ou categoria novo
   MUST ser criado (D-002).
-- **FR-10309** *(a parte dos papéis da unidade é pendente da `Q-MA2-1`; escrita na A)*: Toda linha MUST dizer, depois do papel, **quem
+- **FR-10309** *(decidida na `Q-MA2-1`)*: Toda linha MUST dizer, depois do papel, **quem
   tem a base** para praticar o ato, pelo resolvedor de responsáveis da `161` — os membros alocados
   à Etapa, as pessoas com designação vigente para a formalização (a FR-6906 da `161`) e as pessoas com
   vínculo vigente do papel na unidade do Edital (a FR-6907 da `161`) —, cada uma pelo nome legível.
@@ -423,7 +434,7 @@ o número de consultas é o da `196`.
 - **FR-10314**: Toda data de linha MUST dizer a origem (a FR-9837 da `196`), e nenhuma data MUST ser
   apresentada como prazo de quem tem a mão (a FR-6917 da `161`). O grupo MUST NOT dizer "atrasado",
   "seu prazo", "prazo da comissão", "parado" nem "há N dias".
-- **FR-10315** *(pendente da `Q-MA2-2`; escrito na A)*: O grupo MUST NOT dizer "Vencida". Quando a
+- **FR-10315** *(decidida na `Q-MA2-2`)*: O grupo MUST NOT dizer "Vencida". Quando a
   data estrutural do ato passou (a FR-9849 da `196`), a linha MUST dizê-la no passado, com a origem
   ("o período da Etapa terminou em 15/12, no Cronograma").
 
@@ -440,7 +451,7 @@ o número de consultas é o da `196`.
   mostrar o grupo abaixo.
 - **FR-10318**: A nota de cobertura da página MUST deixar de nomear como fora "o que está com outra
   pessoa" (a FR-9836 da `196`), e MUST continuar nomeando como fora o que esta spec deixa fora: os atos
-  de antes da publicação (`Q-MA2-3` A) e a carga das pessoas entre Editais.
+  de antes da publicação (`Q-MA2-3`) e a carga das pessoas entre Editais.
 
 #### G. Nada se grava, nada se concede, e o custo
 
@@ -512,11 +523,11 @@ Nenhuma entidade nova, nenhuma tabela, nenhuma migration. O grupo lê:
   Gestor de Processo com presidência ativa não tem linha daquele Processo; o Elaborador, o Homologador,
   o Publicador, o Julgador de recursos e o membro que só avalia ou só confere não têm o grupo nem o
   número no resumo.
-- **SC-4105** *(pendente da `Q-MA2-1`)*: **Nomes e ausência**: no C05, a linha da avaliação nomeia
+- **SC-4105** *(decidida na `Q-MA2-1`)*: **Nomes e ausência**: no C05, a linha da avaliação nomeia
   `treino.avaliacao1`; no C16, a linha da exportação nomeia `treino.formalizacao`; num banco com o vínculo de Julgador de recursos concedido, a linha do recurso
   nomeia a pessoa; sem o vínculo, diz que nenhum está registrado na unidade.
 - **SC-4106**: **Vocabulário**: em todos os cenários de treinamento, o texto do grupo não contém
-  "atrasad", "seu prazo", "prazo da comissão", "parado", "há N dias" nem (`Q-MA2-2` A) "Vencida".
+  "atrasad", "seu prazo", "prazo da comissão", "parado", "há N dias" nem (`Q-MA2-2`) "Vencida".
 - **SC-4107**: **Nada gravado**: abrir a página com o grupo não acrescenta linha a tabela nenhuma.
 - **SC-4108**: **Custo**: o número de consultas que o grupo acrescenta segue o teto que o plano fixar
   (FR-10321), medido com 1 e com 30 Editais conduzidos e com 1 e 10 pessoas no papel; para quem não
