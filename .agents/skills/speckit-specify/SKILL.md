@@ -136,7 +136,9 @@ Given that feature description, do this:
        Include both quantitative metrics (time, performance, volume) and qualitative measures (user satisfaction, task completion)
        Each criterion must be verifiable without implementation details
     7. Identify Key Entities (if data involved)
-    8. Return: SUCCESS (spec ready for planning)
+    8. Answer the "Operação e ajuda" section (GOV-1, camada 1): the five questions, each with
+       "sim" or "não" and one sentence; never leave a placeholder or "não se aplica"
+    9. Return: SUCCESS (spec ready for planning)
 
 7. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
 
@@ -175,6 +177,7 @@ Given that feature description, do this:
       - [ ] User scenarios cover primary flows
       - [ ] Feature meets measurable outcomes defined in Success Criteria
       - [ ] No implementation details leak into specification
+      - [ ] "Operação e ajuda" answers all five questions (GOV-1); a pending item for Minhas atividades names its line in the coverage matrix
 
       ## Notes
 
