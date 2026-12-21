@@ -88,6 +88,12 @@ Caminhos: `ps/` é `backend/processo_seletivo/`; `tpl/` é `ps/interface/templat
 - [x] T029 A dica de "Onde encontro" diz a restrição ("nos Editais que você conduz"), em `ps/interface/atividades.py`
 - [x] T030 O acúmulo com o Julgador (C08) e com a designação para a formalização (C16), em `t/integration/treinamento/test_aguardando_outros_nos_cenarios.py`
 
+## Phase 11: A segunda revisão do #664
+
+- [x] T031 `Opcao.com_outros`: a opção de Edital diz "N com outros responsáveis", sozinha ou depois dos atos e da espera, em `ps/interface/atividades.py` e `tpl/minhas_etapas.html`; o contrato volta ao código
+- [x] T032 O teste das chaves da memória do resolvedor, com dois Processos em unidades diferentes, em `t/interface/test_aguardando_outros_responsaveis.py`
+- [ ] T033 O limiar do resumo e o grupo: o código segue a FR-9850 da `196` ("somados todos os grupos"); a revisão propõe não contar o grupo — **pergunta ao usuário**
+
 ## Dependencies
 
 - Phase 2 antes de tudo. US1 antes de US2 (a linha existe antes dos nomes). US3, US4, US5 e a Phase 8 dependem de US1 e são independentes entre si. Polish por último.

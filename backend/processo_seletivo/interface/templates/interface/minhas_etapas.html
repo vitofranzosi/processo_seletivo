@@ -39,7 +39,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
   <label for="filtro-edital">Edital</label>
   <select id="filtro-edital" name="edital">
     <option value="">Todos os Editais ({{ opcoes_de_edital|length }})</option>
-    {% for opcao in opcoes_de_edital %}<option value="{{ opcao.valor }}"{% if filtro.edital == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {% if opcao.atos %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% elif opcao.so_com_outros %}só com outros responsáveis{% else %}só em espera{% endif %}</option>
+    {% for opcao in opcoes_de_edital %}<option value="{{ opcao.valor }}"{% if filtro.edital == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {% if opcao.atos %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% elif not opcao.so_com_outros %}só em espera{% endif %}{% if opcao.com_outros %}{% if opcao.atos or not opcao.so_com_outros %} · {% endif %}{{ opcao.com_outros }} com outros responsáveis{% endif %}</option>
     {% endfor %}
   </select>
   {% endif %}

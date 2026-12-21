@@ -435,7 +435,9 @@ class Atividades:
 
         **Sem "Aguardando outros responsáveis"** (code review do #664): o grupo não é trabalho dela
         (FR-10317), e contá-lo aqui mudava a MA-1 — a base única do título, a pílula de cada linha e
-        o resumo de quem tem uma base só passavam a depender do que está com outra pessoa.
+        a condição "mais de uma base" do resumo passavam a depender do que está com outra pessoa. O
+        **número** de linhas do resumo (`total`) continua somando o grupo: a FR-9850 da `196` diz
+        "somados todos os grupos" e já prevê ali o número da MA-2.
         """
         return self._bases_de([*self.para_fazer, *self.em_espera])
 
@@ -484,13 +486,15 @@ class Opcao:
     """Uma opção de filtro (FR-6886, FR-9851): o valor, o texto e quantos atos ela tem.
 
     `so_com_outros`: a opção só tem linhas em "Aguardando outros responsáveis" (200), e o rótulo o
-    diz — "só em espera", ou "0 atos", seria falso (code review do #664).
+    diz — "só em espera", ou "0 atos", seria falso (code review do #664). `com_outros`: quantas
+    linhas do grupo o Edital tem, que o rótulo diz depois dos atos ou da espera.
     """
 
     valor: str
     texto: str
     atos: int
     so_com_outros: bool = False
+    com_outros: int = 0
 
 
 @dataclass
@@ -583,14 +587,16 @@ def _recortar(grupos, condicao):
 
 
 def _opcoes_de_edital(atividades):
-    editais, atos, proprios = {}, {}, set()
+    editais, atos, com_outros, proprios = {}, {}, {}, set()
     for grupo in [*atividades.para_fazer, *atividades.em_espera]:
         for linha in grupo.linhas:
             editais.setdefault(str(linha.edital.id), linha.edital)
             proprios.add(str(linha.edital.id))
     for grupo in atividades.com_outros:
         for linha in grupo.linhas:
-            editais.setdefault(str(linha.edital.id), linha.edital)
+            chave = str(linha.edital.id)
+            editais.setdefault(chave, linha.edital)
+            com_outros[chave] = com_outros.get(chave, 0) + 1
     for grupo in atividades.requerem:
         for linha in grupo.linhas:
             chave = str(linha.edital.id)
@@ -601,6 +607,7 @@ def _opcoes_de_edital(atividades):
             getattr(edital, "rotulo_na_atividade", "") or f"Edital {edital.number}/{edital.year}",
             atos.get(chave, 0),
             so_com_outros=chave not in proprios,
+            com_outros=com_outros.get(chave, 0),
         )
         for chave, edital in sorted(editais.items(), key=lambda par: ordem_do_edital(par[1]))
     ]

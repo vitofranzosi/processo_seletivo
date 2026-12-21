@@ -180,3 +180,157 @@ def test_so_com_linhas_do_grupo_a_pagina_diz_que_nada_depende_de_voce_e_o_mostra
     assert 'id="com_outros" open' in html
     assert "Decidir 1 recurso" in html
     assert not contexto["atividades"].para_fazer
+
+
+def test_o_seletor_de_edital_conta_as_linhas_do_grupo_depois_da_espera(
+    client, seletor_ligado, monkeypatch
+):
+    """FR-10316 (code review do #664): o Edital com espera própria e linhas no grupo diz as duas
+    coisas; o Edital só com linhas no grupo diz só elas — nunca "só em espera" sem o grupo."""
+    a_espera = SimpleNamespace(id=uuid.uuid4(), number="SIM04", year=2026)
+    so_grupo = SimpleNamespace(id=uuid.uuid4(), number="SIM08", year=2026)
+
+    def providencia(ato, situacao, responsavel, n):
+        return pr.Providencia(
+            natureza=a.RESULTADO,
+            chave=(a.RESULTADO, str(n)),
+            onde="Cefor",
+            lugar="Cefor",
+            ato=ato,
+            situacao=situacao,
+            responsavel=responsavel,
+        )
+
+    esperas = [
+        at.Grupo(
+            [
+                at.Linha(
+                    providencia(f"Aguardar o prazo {n}", a.AGUARDA, a.CONDUZ, n),
+                    a_espera,
+                    (at.PRESIDENCIA,),
+                    c.NOMES[c.RESULTADO],
+                    n,
+                )
+            ]
+        )
+        for n in range(6)
+    ]
+    grupo = [
+        at.Grupo(
+            [
+                at.Linha(
+                    providencia("Decidir 1 recurso", a.PENDENTE, a.JULGA, 10 + n),
+                    edital,
+                    (at.PRESIDENCIA,),
+                    c.NOMES[c.RESULTADO],
+                    0,
+                    quem=[],
+                    ver_no_centro=f"/gestao/editais/{edital.id}/?quem=1#qf-{c.RESULTADO}",
+                )
+            ]
+        )
+        for n, edital in enumerate((a_espera, so_grupo))
+    ]
+    monkeypatch.setattr(
+        at,
+        "ler",
+        lambda *args, **kwargs: at.Atividades(
+            aguardando_prazo=esperas, com_outros=grupo, preside=True
+        ),
+    )
+    identificar(client, "maria", [])
+    _, html = abrir(client)
+    assert "Edital SIM04/2026 · só em espera · 1 com outros responsáveis</option>" in html
+    assert "Edital SIM08/2026 · 1 com outros responsáveis</option>" in html
+
+
+# --- A memória da requisição não mistura comissões nem unidades (code review do #664) -----------
+
+
+def test_a_memoria_do_resolvedor_e_por_processo_e_por_unidade():
+    """Dois Editais lidos na mesma visita, de Processos e unidades diferentes, com uma providência
+    de condução e uma de julgar cada: o `quem` de cada linha só traz a comissão do próprio Processo
+    e os vínculos da própria unidade. Uma chave sem o Processo, ou sem a unidade, serviria ao
+    segundo Edital os nomes do primeiro."""
+    from django.contrib.auth import get_user_model
+
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.processos.models import Edital, ProcessoSeletivo
+    from processo_seletivo.seguranca.models import Vinculo
+    from tests.fixtures.autoridades import registrar_unidade
+    from tests.performance.test_visao_institucional import publicar_direto
+
+    registrar_unidade("outra")
+    publicar_direto(1, ano=2026, primeiro=0)
+    agora = timezone.now()
+    # O escopo do Processo é imutável (gatilho): o da outra unidade nasce nela. O resolvedor não lê
+    # a publicação, e o Edital basta.
+    processo_b = ProcessoSeletivo.objects.create(
+        institution_scope="outra",
+        institutional_code="PS-CARGA-2026-1",
+        title="Processo da outra unidade",
+        status=ProcessoSeletivo.Status.ATIVO,
+        created_at=agora,
+        created_by="teste-200",
+        last_changed_at=agora,
+    )
+    Edital.objects.create(
+        processo=processo_b,
+        institution_scope="outra",
+        number="001",
+        year=2026,
+        title="Edital da outra unidade",
+        status=Edital.Status.PUBLICADO,
+        created_at=agora,
+        created_by="teste-200",
+        last_edited_by="teste-200",
+    )
+    for codigo, escopo, presidente, julgador in (
+        ("PS-CARGA-2026-0", "cefor", "ana.preside", "Julia Cefor"),
+        ("PS-CARGA-2026-1", "outra", "bia.preside", "Julia Outra"),
+    ):
+        MembroComissao.objects.create(
+            processo=ProcessoSeletivo.objects.get(institutional_code=codigo),
+            identity_subject=presidente,
+            funcao=Funcao.PRESIDENTE,
+            criado_em=agora,
+            criado_por="teste-200",
+        )
+        pessoa = get_user_model().objects.create(
+            username=f"julga-{escopo}", first_name=julgador, is_active=True
+        )
+        Vinculo.objects.create(
+            pessoa=pessoa,
+            escopo=escopo,
+            papel="julgador",
+            concedido_em=agora,
+            concedido_por="teste-200",
+            motivo="a memória não mistura unidades",
+        )
+
+    def quem(edital, memoria, responsavel):
+        bases = r.ler(edital, memoria=memoria)
+        item = pr.Providencia(
+            natureza=a.RECURSO,
+            chave=(a.RECURSO, "1"),
+            onde="Recursos",
+            ato="Decidir 1 recurso",
+            situacao=a.PENDENTE,
+            responsavel=responsavel,
+        )
+        pessoas, _ = at.com_quem(item, bases)
+        return [q.nome for q in pessoas]
+
+    memoria = {}
+    edital_a = Edital.objects.select_related("processo").get(
+        processo__institutional_code="PS-CARGA-2026-0"
+    )
+    edital_b = Edital.objects.select_related("processo").get(
+        processo__institutional_code="PS-CARGA-2026-1"
+    )
+    assert quem(edital_a, memoria, a.CONDUZ) == ["ana.preside"]
+    assert quem(edital_a, memoria, a.JULGA) == ["Julia Cefor"]
+    assert quem(edital_b, memoria, a.CONDUZ) == ["bia.preside"]
+    assert quem(edital_b, memoria, a.JULGA) == ["Julia Outra"]
+    assert {chave[0] for chave in memoria} == {"comissao", "unidade"} and len(memoria) == 4

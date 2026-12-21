@@ -292,8 +292,8 @@ def test_o_seletor_diz_so_com_outros_responsaveis_e_nao_so_em_espera_nem_zero_at
         preside=True,
     )
     _, _, editais, papeis, resumo = at.filtrar(atividades)
-    por_edital = {o.texto: (o.atos, o.so_com_outros) for o in editais}
-    assert por_edital == {"Edital SIM05/2026": (1, False), "Edital SIM08/2026": (0, True)}
+    por_edital = {o.texto: (o.atos, o.so_com_outros, o.com_outros) for o in editais}
+    assert por_edital == {"Edital SIM05/2026": (1, False, 0), "Edital SIM08/2026": (0, True, 1)}
     por_papel = {o.valor: (o.atos, o.so_com_outros) for o in papeis}
     assert por_papel == {at.ALOCACAO.chave: (1, False), at.PRESIDENCIA.chave: (0, True)}
     assert resumo.com_outros == 1

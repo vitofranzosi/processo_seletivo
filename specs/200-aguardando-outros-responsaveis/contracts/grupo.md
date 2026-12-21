@@ -42,6 +42,10 @@ identificador interno de uma pessoa (UX-2003); botão de ato (FR-10312).
   N = 0.
 - Filtro por Edital: vale para o grupo. Filtro por papel: o grupo fica sob "Presidência" (ou
   "Gestão").
-- A opção de Edital ou de papel que só tem linhas no grupo diz "só com outros responsáveis".
+- A opção de Edital diz os atos da pessoa, ou "só em espera", e depois "N com outros
+  responsáveis" quando o Edital tem linhas no grupo; o Edital só com linhas no grupo diz só "N com
+  outros responsáveis".
+- A opção de papel da condução que só tem linhas no grupo diz "só com outros responsáveis".
 - O grupo não conta para a base única do título, para a pílula das linhas nem para o limiar de
-  "Agrupar por Edital": a MA-1 continua como a `196` a deixou.
+  "Agrupar por Edital": a MA-1 continua como a `196` a deixou. O **número** de linhas que decide se o
+  resumo aparece soma o grupo, como a FR-9850 da `196` diz ("somados todos os grupos").
