@@ -1,0 +1,274 @@
+"""O catálogo de referência: os modelos que esta entrega oferece, e o registro de resumos (201).
+
+**Mora no código, e não no banco** (D-001). O modelo de referência é fixo, igual em toda instalação
+e revisto por spec, como os modelos de etapa da `199` (`editais/domain/modelos_de_etapa.py`) e os
+templates do Kit. Morar aqui é o que o faz aparecer logo depois do deploy, sem passo de implantação
+e sem gravação (FR-10400). Uma tabela semeada por comando seria um segundo registro que envelhece em
+silêncio quando o arquivo muda e o comando não roda — o risco que a semente das Unidades já pagou.
+
+**Cada versão é um arquivo, e o registro abaixo o prende por dois resumos** (research T-002):
+
+- o **do arquivo**, SHA-256 dos bytes de `modelos/<chave>/v<N>.json`, que a suíte confere para que
+  nada — nem os trechos, nem a verificação — mude em silêncio numa versão lançada (FR-10403);
+- o **do conteúdo**, `canonical_sha256` do membro `conteudo`, que é o que o evento de aplicação
+  grava: identifica o que foi aplicado (FR-10424).
+
+Mudar qualquer byte de uma versão lançada é lançar `v<N+1>.json` e registrá-la; a anterior fica, no
+disco e no registro (FR-10404). Retirar um modelo é pôr `atual=None`: deixa de ser oferecido, e os
+derivados continuam explicáveis pelo evento e pelo arquivo (FR-10408).
+
+**O catálogo pode estar vazio**, e está, até o primeiro modelo passar pela revisão de domínio
+(Q-MR-6, T049). É um estado legítimo: a seção "Modelos do GPS" diz que esta versão ainda não traz
+modelos. O código é exercitado por um modelo sintético de teste (`tests/referencia_sintetica/`,
+research T-015), que a suíte põe no lugar deste catálogo por fixture.
+
+**A verificação da suíte prova compatibilidade, e não adequação** (FR-10433, D-006): um modelo
+verde aplica, submete e classifica como o arquivo declara nesta versão do GPS. Se as regras, o texto
+e a Classificação servem ao certame é da revisão de domínio, que o registro exige a cada versão.
+"""
+
+import functools
+import hashlib
+import json
+import logging
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from functools import cached_property
+from importlib.resources import files
+
+from processo_seletivo.editais.domain import referencia as forma
+from processo_seletivo.editais.models.modelos import (
+    FINALIDADE_MAXIMA,
+    NOME_MAXIMO,
+    ModeloDeEdital,
+)
+from processo_seletivo.shared.canonical import canonical_sha256
+
+logger = logging.getLogger(__name__)
+
+_CHAVE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+_ARQUIVO_DE_VERSAO = re.compile(r"^v(?P<numero>[1-9]\d*)\.json$")
+
+
+@dataclass(frozen=True)
+class RevisaoDeDominio:
+    """Quem leu a versão como alguém do domínio, em que papel, quando e o que leu (FR-10401)."""
+
+    quem: str
+    papel: str
+    quando: date
+    o_que: str
+
+    @property
+    def preenchida(self):
+        return all(str(valor or "").strip() for valor in (self.quem, self.papel, self.o_que)) and (
+            self.quando is not None
+        )
+
+
+@dataclass(frozen=True)
+class VersaoDeReferencia:
+    numero: int
+    lancada_em: date
+    resumo_do_conteudo: str
+    resumo_do_arquivo: str
+    revisao_de_dominio: RevisaoDeDominio | None
+    # Cada limitação de 16/12 conferida nesta versão do GPS: `(limitação, "confirmada" |
+    # "resolvida pela NNN" | "mudou: …")` (FR-10440, research T-013).
+    conferencia: tuple = ()
+
+
+@dataclass(frozen=True)
+class ModeloDeReferencia:
+    chave: str
+    nome: str
+    finalidade: str
+    categoria: str
+    edital_de_referencia: str
+    limitacoes: tuple
+    # O Evento do conteúdo que é a data-âncora (FR-10442), a pergunta que a tela faz por ele e a
+    # forma com contração que a frase das distâncias usa ("3 dias depois do início das inscrições").
+    ancora: str
+    pergunta_da_ancora: str
+    da_ancora: str
+    atual: int | None
+    versoes: tuple = field(default_factory=tuple)
+
+    def versao(self, numero):
+        return next((versao for versao in self.versoes if versao.numero == numero), None)
+
+    @property
+    def rotulo_da_categoria(self):
+        return dict(ModeloDeEdital.Categoria.choices).get(self.categoria, self.categoria)
+
+
+# A primeira leva — os modelos 1, 2, 3, 5 e 8 do catálogo de 16/12 — entra aqui um de cada vez, cada
+# um num PR próprio, depois da conferência das limitações e da revisão de domínio (FR-10440, T051).
+MODELOS: tuple = ()
+
+
+@dataclass(frozen=True)
+class Oferta:
+    """Um modelo oferecido: a versão atual dele e o arquivo dela, já conferido pelo resumo."""
+
+    modelo: ModeloDeReferencia
+    versao: VersaoDeReferencia
+    arquivo: dict
+
+    @property
+    def conteudo(self):
+        return self.arquivo["conteudo"]
+
+
+class Catalogo:
+    """Os modelos e o lugar dos arquivos deles. Carregado uma vez por processo (research T-010)."""
+
+    def __init__(self, modelos, raiz):
+        self.modelos = tuple(modelos)
+        self.raiz = raiz
+
+    def modelo(self, chave):
+        return next((modelo for modelo in self.modelos if modelo.chave == chave), None)
+
+    def bytes_do_arquivo(self, chave, numero):
+        caminho = self.raiz / chave / f"v{numero}.json"
+        return caminho.read_bytes() if caminho.is_file() else None
+
+    def arquivo_conferido(self, modelo, versao):
+        """O arquivo lido, ou `None` quando falta ou não confere com o resumo registrado.
+
+        **Não oferecer, e dizer no log** (research T-010). A suíte barra antes; isto é o que sobra
+        para um arquivo corrompido no deploy, que não pode virar aplicação de conteúdo que ninguém
+        revisou.
+        """
+        dados = self.bytes_do_arquivo(modelo.chave, versao.numero)
+        if dados is None:
+            logger.error(
+                "modelo de referência %s, versão %s: o arquivo não existe",
+                modelo.chave,
+                versao.numero,
+            )
+            return None
+        if hashlib.sha256(dados).hexdigest() != versao.resumo_do_arquivo:
+            logger.error(
+                "modelo de referência %s, versão %s: o arquivo não confere com o resumo "
+                "registrado, e o modelo não é oferecido",
+                modelo.chave,
+                versao.numero,
+            )
+            return None
+        return json.loads(dados)
+
+    @cached_property
+    def ofertas(self):
+        ofertas = {}
+        for modelo in self.modelos:
+            versao = modelo.versao(modelo.atual) if modelo.atual is not None else None
+            if versao is None:
+                continue
+            arquivo = self.arquivo_conferido(modelo, versao)
+            if arquivo is not None:
+                ofertas[modelo.chave] = Oferta(modelo, versao, arquivo)
+        return ofertas
+
+    def oferta(self, chave):
+        return self.ofertas.get(chave)
+
+    def arquivos_no_disco(self):
+        """`{(chave, número)}` de todo `v<N>.json` que o pacote traz."""
+        achados = set()
+        if not self.raiz.is_dir():
+            return achados
+        for pasta in self.raiz.iterdir():
+            if not pasta.is_dir():
+                continue
+            for arquivo in pasta.iterdir():
+                if casou := _ARQUIVO_DE_VERSAO.match(arquivo.name):
+                    achados.add((pasta.name, int(casou["numero"])))
+        return achados
+
+    def problemas(self):
+        """As dez regras do contrato do arquivo, para todo modelo e toda versão registrada.
+
+        Cada problema nomeia a chave e a versão (FR-10431): quem lê a falha da suíte precisa saber
+        qual arquivo abrir sem procurar.
+        """
+        problemas = []
+        chaves = [modelo.chave for modelo in self.modelos]
+        for repetida in sorted({chave for chave in chaves if chaves.count(chave) > 1}):
+            problemas.append(f"{repetida}: a chave se repete no catálogo")
+        registradas = set()
+        for modelo in self.modelos:
+            problemas += [f"{modelo.chave}: {texto}" for texto in _problemas_do_modelo(modelo)]
+            for versao in modelo.versoes:
+                registradas.add((modelo.chave, versao.numero))
+                rotulo = f"{modelo.chave}, versão {versao.numero}"
+                problemas += [
+                    f"{rotulo}: {texto}" for texto in self._problemas_da_versao(modelo, versao)
+                ]
+        # 6 — todo arquivo tem versão no registro: um arquivo sem registro é conteúdo que nenhum
+        # resumo prende, e ninguém saberia se ele mudou.
+        for chave, numero in sorted(self.arquivos_no_disco() - registradas):
+            problemas.append(f"{chave}, versão {numero}: o arquivo não está no registro")
+        return problemas
+
+    def _problemas_da_versao(self, modelo, versao):
+        problemas = []
+        dados = self.bytes_do_arquivo(modelo.chave, versao.numero)
+        # 6 — toda versão registrada tem arquivo (FR-10404).
+        if dados is None:
+            return ["regra 6: a versão está no registro e o arquivo não existe"]
+        # 1 — o arquivo é o que foi lançado (FR-10403, SC-4206).
+        if hashlib.sha256(dados).hexdigest() != versao.resumo_do_arquivo:
+            problemas.append(
+                "regra 1: o arquivo mudou depois de lançado — o resumo dele não é o registrado. "
+                "Mudar uma versão lançada é lançar outra"
+            )
+        try:
+            arquivo = json.loads(dados)
+        except ValueError:
+            return [*problemas, "o arquivo não é JSON"]
+        # 2 — o conteúdo é o que o evento de aplicação vai dizer que foi.
+        if canonical_sha256(arquivo.get("conteudo")) != versao.resumo_do_conteudo:
+            problemas.append("regra 2: o resumo do conteúdo não é o registrado")
+        # 7 — a revisão de domínio registrada (FR-10432). A suíte confere que existe, e não o que
+        # ela diz.
+        if versao.revisao_de_dominio is None or not versao.revisao_de_dominio.preenchida:
+            problemas.append("regra 7: a versão não tem o registro da revisão de domínio")
+        problemas += forma.conferir_arquivo(arquivo, ancora_id=modelo.ancora).problemas
+        return problemas
+
+
+def _problemas_do_modelo(modelo):
+    problemas = []
+    if not _CHAVE.match(modelo.chave or ""):
+        problemas.append("a chave tem de ser minúsculas, algarismos e hífens")
+    if not modelo.nome or len(modelo.nome) > NOME_MAXIMO:
+        problemas.append(f"o nome é obrigatório e tem no máximo {NOME_MAXIMO} caracteres")
+    if not modelo.finalidade or len(modelo.finalidade) > FINALIDADE_MAXIMA:
+        problemas.append(
+            f"a finalidade é obrigatória e tem no máximo {FINALIDADE_MAXIMA} caracteres"
+        )
+    if modelo.categoria not in ModeloDeEdital.Categoria.values:
+        problemas.append("a categoria não é da lista fechada da 188")
+    if not modelo.edital_de_referencia.strip():
+        problemas.append("o modelo não diz de que edital de referência foi adaptado")
+    if not (modelo.pergunta_da_ancora.strip() and modelo.da_ancora.strip()):
+        problemas.append("a âncora não tem a pergunta e o nome que a tela mostra")
+    numeros = [versao.numero for versao in modelo.versoes]
+    if len(numeros) != len(set(numeros)):
+        problemas.append("um número de versão se repete")
+    if modelo.atual is not None and modelo.atual not in numeros:
+        problemas.append(f"a versão atual ({modelo.atual}) não está no registro")
+    return problemas
+
+
+@functools.cache
+def do_pacote():
+    return Catalogo(MODELOS, files(__package__) / "modelos")
+
+
+def atual():
+    """O catálogo desta entrega. A suíte o substitui pelo do modelo sintético, por fixture."""
+    return do_pacote()
