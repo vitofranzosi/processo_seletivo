@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Especificada e clarificada em 21/12/2026; nada planejado nem implementado. É a **MA-2** do plano de
+**Status**: Especificada e clarificada em 21/12/2026; planejada e implementada no mesmo dia, depois da
+`161` na `main` (#660), com a revisão abaixo (*Revisão da implementação*). É a **MA-2** do plano de
 evolução da auditoria de experiência operacional: o quarto grupo de Minhas atividades, que a `196`
 reservou e não implementou. As três perguntas de produto (`Q-MA2-1` a `Q-MA2-3`) foram respondidas
 pelo usuário no mesmo dia, todas na alternativa recomendada (ver *Clarifications*). **Depende da
@@ -40,6 +41,11 @@ nova para compensar navegação; nenhuma taxonomia nova sem demonstrar a necessi
 > as duas sessões abertas agora — a `161` e o incremento B da `198` — e foi registrada na nota
 > compartilhada das sessões irmãs. As decisões começam em `D-001`; as perguntas ao usuário são
 > `Q-MA2-1` a `Q-MA2-3`.
+>
+> **Revisão da implementação (21/12/2026).** Relida contra a `161` mergeada ([research.md](research.md),
+> R-001): a D-005 foi revista (o resolvedor passou a ler o Elaborador, e a decisão continua), e a
+> FR-10316 foi corrigida pela D-008 (o número do resumo conta como os outros números). Nenhuma
+> decisão de produto mudou.
 >
 > **Como esta spec cita outras.** Requisito de outra feature, pelo identificador e pela feature ("a
 > FR-6907 da `161`"). Decisão de outra feature, pelo assunto e pela feature ("a decisão do Gestor
@@ -131,9 +137,10 @@ uma pode ser revista. As de produto são as três `Q-MA2-` abaixo, e ficam com o
   FR-9807 da `196`) **e** não é linha da MA-1 dela. A segunda condição cobre os atos que a `196`
   entrega por uma base que a regra do Centro não marca — designar quem recebe os documentos, da
   presidência. FR-10303, SC-4102.
-- Q: O número "com outros responsáveis" do resumo conta o quê? → A: **Linhas do grupo**, com a linha
-  fundida de vários Editais contando uma, na mesma unidade dos outros números do resumo (a FR-9850 da
-  `196`). FR-10316.
+- Q: O número "com outros responsáveis" do resumo conta o quê? → A: **Linhas do grupo, na mesma
+  unidade dos outros números do resumo** (a FR-9850 da `196`): cada Edital de uma linha fundida conta.
+  A primeira redação dizia "a fundida contando uma", que não é a unidade dos outros números; corrigida
+  na implementação (D-008). FR-10316.
 - Q: E quando o grupo não tem linha, para quem conduz? → A: **Comporta-se como os outros grupos
   vazios da `196`**: não é desenhado, e o resumo não ganha um "0" por ele. FR-10316.
 - Q: O "Ver no Centro" chega a um bloco que a pessoa vê? → A: **Sim, sempre**: o bloco "Quem faz o
@@ -150,6 +157,14 @@ uma pode ser revista. As de produto são as três `Q-MA2-` abaixo, e ficam com o
 - Q: A linha 5 da matriz ("publicar o Edital exige outra pessoa") entra (`Q-MA2-3`)? → A: **Fica
   fora**: o grupo é só de quem conduz, sobre o andamento do Edital publicado (alternativa A).
   FR-10302, FR-10318.
+
+### Session 2026-12-21 (a T033, da revisão do #664, respondida pelo usuário)
+
+- Q: As linhas de "Aguardando outros responsáveis" contam para o limiar do resumo — o resumo e os
+  filtros aparecem com mais de 5 linhas "somados todos os grupos" (a FR-9850 da `196`)? A revisão
+  propôs não contar, para que o grupo não fizesse o resumo aparecer a quem antes não o via; contando,
+  quem tem poucas linhas próprias vê o número "N com outros responsáveis". → A: **Contam, como está**
+  — nas palavras do usuário, "Sim, como está". FR-10316.
 
 ### Perguntas ao usuário (abertas e respondidas em 21/12/2026)
 
@@ -441,11 +456,13 @@ o número de consultas é o da `196`.
 #### F. A página
 
 - **FR-10316**: O resumo da página MUST passar a ter "N com outros responsáveis" — N é o número de
-  linhas do grupo, a fundida contando uma —, e o filtro de situação, a opção correspondente, como a
-  FR-9850 da `196` reservou. Sem linha, o grupo MUST NOT ser desenhado e o resumo MUST NOT dizer "0",
-  como os outros grupos vazios da `196`. O filtro por Edital (a FR-9841
-  da `196`) MUST valer para o grupo; no filtro por papel (a FR-9851 da `196`), o grupo MUST pertencer
-  à base da condução.
+  linhas do grupo, contadas como os outros números do resumo contam as suas, cada Edital de uma linha
+  fundida uma vez (D-008) —, e o filtro de situação, a opção correspondente, como a
+  FR-9850 da `196` reservou. As linhas do grupo contam para o limiar que faz o resumo aparecer ("até
+  5 linhas somados todos os grupos", a mesma FR-9850), decidido pelo usuário na revisão (T033).
+  Sem linha, o grupo MUST NOT ser desenhado e o resumo MUST NOT dizer "0", como os outros grupos
+  vazios da `196`. O filtro por Edital (a FR-9841 da `196`) MUST valer para o grupo; no filtro por
+  papel (a FR-9851 da `196`), o grupo MUST pertencer à base da condução.
 - **FR-10317**: O grupo MUST NOT contar como trabalho da pessoa: "Nada depende de você agora" continua
   pela FR-9838 da `196`, e uma página só com linhas do grupo MUST dizer "Nada depende de você agora" e
   mostrar o grupo abaixo.
@@ -591,11 +608,15 @@ compensa navegação — o link é o que já existe, com a âncora certa.
 ### D-005 — "Impedidas" continua com o papel de quem resolve
 
 A `196` diz, em "Impedidas", o papel de quem resolve ("resolve quem elabora Retificações") e, onde a
-derivação não sabe, "o GPS não identifica quem resolve" (a FR-9818 da `196`). O resolvedor da `161`
-não ajuda em nenhum dos dois: ele não lê o papel de Elaborador (a FR-6907 da `161` cobre Publicador,
-Julgador de recursos e administração de acessos), e as células sem quem resolve (linhas 19 e 50) não
-têm papel nenhum a resolver. Nomear quem resolve exigiria estender o resolvedor ou mudar a derivação,
-e as duas coisas são de outras specs. Fica registrado, e não é escopo.
+derivação não sabe, "o GPS não identifica quem resolve" (a FR-9818 da `196`). Esta spec não muda
+nenhum dos dois: "Impedidas" é grupo da `196`, e o grupo desta spec é o do ato a praticar noutra mão.
+
+*Revista na implementação (21/12/2026).* A primeira redação dizia que o resolvedor da `161` não lê o
+papel de Elaborador. A `161` mergeada passou a lê-lo, para a Retificação a propor (a revisão de 21/12
+da `161`): nomear quem resolve "resolve quem elabora Retificações" ficou possível sem estender o
+resolvedor. A decisão não muda — seria uma mudança no grupo da `196`, que nenhuma das duas specs
+pede —, e as células sem quem resolve (linhas 19 e 50) continuam sem papel nenhum a nomear. Fica
+registrado como achado, para o usuário decidir se vira entrega.
 
 ### D-006 — Sem frase de consequência
 
@@ -608,3 +629,11 @@ consequência já está na página — o definitivo aparece em "Aguardando prazo
 A `161` deixou "onde há acúmulo", a comparação entre Editais da carga de cada pessoa, para a sua
 terceira entrega. O grupo é entre Editais, mas não soma nada por pessoa: cada linha é uma providência
 de um Edital, com quem tem a mão nele. Somar seria a terceira entrega por outra porta.
+
+### D-008 — O número do resumo conta como os outros
+
+A clarificação pediu que "N com outros responsáveis" estivesse "na mesma unidade dos outros números do
+resumo", e a mesma frase dizia "a fundida contando uma". As duas não cabem juntas: os outros números
+(`requerem`, `impedidas`, `aguardando`) contam **cada Edital** de uma linha fundida — "Decidir 1 recurso
+· 2 Editais" conta 2. Vale a mesma unidade, que era a intenção: uma barra com dois modos de contar
+diria números que não se somam. Correção da redação, e não decisão de produto.

@@ -146,32 +146,58 @@ def _papeis_que_concedem(permissao):
     return [papel for papel, (_, permissoes) in catalogo().items() if permissao in permissoes]
 
 
-def ler(edital):
+def _comissao(processo_id):
+    """Os membros ativos da comissão e as pessoas institucionais deles, pelo `username`."""
+    from django.contrib.auth import get_user_model
+
+    from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
+
+    membros = list(
+        MembroComissao.objects.filter(processo_id=processo_id, ativo=True).only(
+            "id", "identity_subject", "display_label", "funcao"
+        )
+    )
+    # O nome das pessoas institucionais da comissão, numa consulta: o `subject` da demonstração não
+    # tem pessoa, e volta como veio. A designação não precisa dela: o vínculo já traz a pessoa.
+    citados = {m.identity_subject for m in membros}
+    institucionais = [s for s in citados if s.startswith(PREFIXO_DO_IDENTIFICADOR)]
+    pessoas = (
+        {
+            u.username: u
+            for u in get_user_model()
+            .objects.filter(username__in=institucionais)
+            .only("username", "first_name", "email")
+        }
+        if institucionais
+        else {}
+    )
+    return membros, pessoas
+
+
+def ler(edital, *, memoria=None):
     """As bases do Edital, em seis consultas fixas, no máximo (FR-6923, R-006).
 
     Membros da comissão; alocações à Etapa; alocações à conferência; designações vigentes; vínculos
     da unidade nos papéis que interessam; as pessoas institucionais da comissão (o nome).
     A contagem da Mesa não mora aqui: é da Etapa, e quem a quer a pede
     (`pendentes_por_membro_nas_etapas`).
-    """
-    from django.contrib.auth import get_user_model
 
-    from processo_seletivo.comissoes.models import (
-        AlocacaoAConferencia,
-        AlocacaoEtapa,
-        Funcao,
-        MembroComissao,
-    )
+    **`memoria`**, para quem lê vários Editais na mesma requisição (a MA-2, `200`, R-003): um
+    dicionário que guarda o que não depende do Edital — a comissão e as pessoas dela, pelo
+    Processo; os vínculos, pela unidade. Com ela, cada Edital a mais do mesmo Processo custa as três
+    leituras que são dele. A regra não muda: é a mesma consulta, feita uma vez.
+    """
+    from processo_seletivo.comissoes.models import AlocacaoAConferencia, AlocacaoEtapa, Funcao
     from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
     from processo_seletivo.formalizacao.domain.autorizacao import designacoes_vigentes
     from processo_seletivo.seguranca.application.acessos import nome_legivel, vigentes
-    from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
 
-    membros = list(
-        MembroComissao.objects.filter(processo_id=edital.processo_id, ativo=True).only(
-            "id", "identity_subject", "display_label", "funcao"
-        )
-    )
+    memoria = {} if memoria is None else memoria
+    da_comissao = ("comissao", edital.processo_id)
+    if da_comissao not in memoria:
+        memoria[da_comissao] = _comissao(edital.processo_id)
+    membros, pessoas = memoria[da_comissao]
     alocacoes = list(
         AlocacaoEtapa.objects.filter(edital=edital, ativo=True, membro__ativo=True).values_list(
             "etapa_id", "membro_id"
@@ -197,28 +223,18 @@ def ler(edital):
     }
     formalizacao = set(_papeis_que_concedem(nomes_da_formalizacao.CAPACIDADE))
     todos = set().union(formalizacao, *papeis.values())
-    vinculos = list(
-        vigentes()
-        .filter(escopo=edital.processo.institution_scope, papel__in=todos, pessoa__is_active=True)
-        .select_related("pessoa")
-        .only("papel", "pessoa__username", "pessoa__first_name", "pessoa__email")
-        .order_by("pessoa__first_name", "pessoa__username")
-    )
-
-    # O nome das pessoas institucionais da comissão, numa consulta: o `subject` da demonstração não
-    # tem pessoa, e volta como veio. A designação não precisa dela: o vínculo já traz a pessoa.
-    citados = {m.identity_subject for m in membros}
-    institucionais = [s for s in citados if s.startswith(PREFIXO_DO_IDENTIFICADOR)]
-    pessoas = (
-        {
-            u.username: u
-            for u in get_user_model()
-            .objects.filter(username__in=institucionais)
-            .only("username", "first_name", "email")
-        }
-        if institucionais
-        else {}
-    )
+    da_unidade = ("unidade", edital.processo.institution_scope)
+    if da_unidade not in memoria:
+        memoria[da_unidade] = list(
+            vigentes()
+            .filter(
+                escopo=edital.processo.institution_scope, papel__in=todos, pessoa__is_active=True
+            )
+            .select_related("pessoa")
+            .only("papel", "pessoa__username", "pessoa__first_name", "pessoa__email")
+            .order_by("pessoa__first_name", "pessoa__username")
+        )
+    vinculos = memoria[da_unidade]
 
     def pessoa_de(subject, rotulo=""):
         if rotulo:

@@ -130,6 +130,11 @@ PUBLICAR_INSCRICOES = "publicar_inscricoes"
 #: A validade do processo seletivo (187, FR-8942, FR-8943): o início pendente e o término próximo.
 VALIDADE = "validade"
 
+#: **O trecho do ato que diz de quem faltam os pareceres** (171, FR-7321): "Avaliar 3 inscrições
+#: distribuídas; faltam 3 pareceres: …". Minhas atividades o lê (200, FR-10309) para não repetir os
+#: nomes que o ato já traz: com a frase num lugar só, mudar a redação não os repete em silêncio.
+FALTAM_PARECERES = "; faltam "
+
 #: **De onde vem a data de uma célula** (196, R-008, FR-9837). `ate` misturava sete significados —
 #: o fim das inscrições, o período da Etapa, a publicação própria, a extração, o prazo recursal, o
 #: prazo do candidato e a validade —, e quem a mostrava tinha de adivinhar pela natureza, que é a
@@ -608,7 +613,7 @@ def situacoes_da_etapa(f):
         de_quem = ""
         if faltam:
             total = sum(quantas for _, quantas in faltam)
-            de_quem = f"; faltam {_n(total, 'parecer', 'pareceres')}: " + ", ".join(
+            de_quem = f"{FALTAM_PARECERES}{_n(total, 'parecer', 'pareceres')}: " + ", ".join(
                 f"{nome} {quantas}" for nome, quantas in faltam
             )
         providencias.append(

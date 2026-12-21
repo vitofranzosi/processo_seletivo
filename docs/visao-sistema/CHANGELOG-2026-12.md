@@ -793,3 +793,33 @@ Esta atualização documenta a spec 199 (COMP-2 do plano da auditoria de 17/12),
 
 - A *Maturidade* não foi recontada. Os números continuam os de 17/12, sobre `e9c017ee`; a 199 acrescenta uma migration (`editais/0038`) e uma tabela mutável, e a 196 a 198 também entraram depois dessa contagem.
 - Nenhuma tela foi percorrida para esta revisão. O teste visual da 199 foi feito antes do merge, no PR #657.
+
+# Atualização de 21/12/2026 da Visão do Sistema: quem faz o quê no Centro (161)
+
+Esta atualização documenta a spec 161, segunda entrega do estudo "Minhas atividades" de 12/11, depois do merge do #660, com a `main` em `4595bd04`.
+
+## O que mudou na documentação
+
+- **Seção nova, `#quem-faz-o-que`**, logo depois do Centro de Controle. Ela descreve:
+  - quem vê o bloco: quem já vê "Onde cada lista está";
+  - as frentes, que são as fases do Centro, e as linhas, que são as mesmas providências, com "Quem pode:" e a base de cada nome;
+  - as Etapas com os alocados e as pendentes na Mesa, a conferência e a designação;
+  - o "sem ninguém", contado uma vez por ausência, e o que não conta;
+  - a nota do Gestor, a demonstração sem vínculo e o vocabulário que o bloco não usa;
+  - o resolvedor de responsáveis, peça comum para a MA-2, e a leitura da comissão alinhada ao andamento (D-011 da 161);
+  - o que fica aberto: o SC-2297, os achados A-1 e A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`, e o "GPS não identifica quem resolve" de Minhas atividades, deixado à MA-2.
+- **Novidades:** 143 notas, de 15/09 a 21/12, com a nota da 161; o parágrafo da curadoria registra o #658 e o #659.
+- **Cabeçalho e histórico das revisões:** a linha da 161.
+
+## Como foi conferido
+
+- As afirmações da seção foram conferidas no código da `main` em `4595bd04`: o resolvedor em `interface/responsaveis.py`, a composição em `interface/quem_faz_o_que.py`, o parcial `_quem_faz_o_que.html` e os tetos de `tests/performance/test_andamento_em_escala.py`.
+- O bloco foi percorrido no navegador antes do merge, no banco de demonstração com C08, C12, C16 e C17, a 1440 e a 375 pixels.
+- O roteiro de curadoria das Novidades diz *"Nada pendente"*. O #658, de documentação com nota, entrou no grupo desses PRs em `curadoria.toml`, e o #659, spec da MA-2 sem implementação, ganhou registro próprio.
+- `tests/novidades`, `tests/interface/test_documentacao_do_sistema.py` e `tests/test_citacoes_de_requisito.py` passaram.
+
+## Limites registrados
+
+- A *Maturidade* não foi recontada. A 161 não acrescenta tabela nem migration.
+- Ninguém da equipe percorreu o bloco (SC-2297).
+
