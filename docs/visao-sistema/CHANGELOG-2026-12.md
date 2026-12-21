@@ -875,7 +875,7 @@ Esta atualização fecha o que ficou sem descrição depois dos merges de 17 a 2
 - **A trilha do topo** deixou de dizer que o incremento A da 198 está "na branch": ele foi mergeado (#653). Passou a citar a 195, a 201, a 202 e o #636.
 - **A Maturidade foi recontada** sobre `a67a5b34` (antes de contar, o roteiro reproduziu, sobre `e9c017ee`, os números publicados): 203 pastas de especificação (eram 195), 161 migrations (a `editais/0038`, da 199), 758 arquivos Python com 218,6 mil linhas (eram 742 e 211,8 mil), 343 templates (eram 333), 1 548 arquivos de teste Python e 28 de JavaScript (eram 1 511 e 27) e 228 rotas da gestão (eram 224). Tabelas append-only (89), gatilhos (124), módulos (29) e rotas do portal (66) **não mudaram**.
 - **As Novidades do GPS** ganharam uma nota, a da 202 (145 notas; 61 melhorias; 73 relevantes; 119 com exemplo).
-- **O registro da curadoria** guarda o #665 como *sem nota* (o catálogo da 201 entra vazio) e o #666 entre os PRs só de documentação. O #630 já estava registrado como *sem nota*.
+- **O registro da curadoria** guarda o #665 como *sem nota* (o catálogo da 201 entra vazio) e o #666 e este PR (#670) entre os PRs só de documentação. O #630 já estava registrado como *sem nota*.
 
 ## Como foi conferido
 
