@@ -158,6 +158,14 @@ uma pode ser revista. As de produto são as três `Q-MA2-` abaixo, e ficam com o
   fora**: o grupo é só de quem conduz, sobre o andamento do Edital publicado (alternativa A).
   FR-10302, FR-10318.
 
+### Session 2026-12-21 (a T033, da revisão do #664, respondida pelo usuário)
+
+- Q: As linhas de "Aguardando outros responsáveis" contam para o limiar do resumo — o resumo e os
+  filtros aparecem com mais de 5 linhas "somados todos os grupos" (a FR-9850 da `196`)? A revisão
+  propôs não contar, para que o grupo não fizesse o resumo aparecer a quem antes não o via; contando,
+  quem tem poucas linhas próprias vê o número "N com outros responsáveis". → A: **Contam, como está**
+  — nas palavras do usuário, "Sim, como está". FR-10316.
+
 ### Perguntas ao usuário (abertas e respondidas em 21/12/2026)
 
 As respostas estão na sessão acima; as tabelas ficam como registro das alternativas que se
@@ -450,10 +458,11 @@ o número de consultas é o da `196`.
 - **FR-10316**: O resumo da página MUST passar a ter "N com outros responsáveis" — N é o número de
   linhas do grupo, contadas como os outros números do resumo contam as suas, cada Edital de uma linha
   fundida uma vez (D-008) —, e o filtro de situação, a opção correspondente, como a
-  FR-9850 da `196` reservou. Sem linha, o grupo MUST NOT ser desenhado e o resumo MUST NOT dizer "0",
-  como os outros grupos vazios da `196`. O filtro por Edital (a FR-9841
-  da `196`) MUST valer para o grupo; no filtro por papel (a FR-9851 da `196`), o grupo MUST pertencer
-  à base da condução.
+  FR-9850 da `196` reservou. As linhas do grupo contam para o limiar que faz o resumo aparecer ("até
+  5 linhas somados todos os grupos", a mesma FR-9850), decidido pelo usuário na revisão (T033).
+  Sem linha, o grupo MUST NOT ser desenhado e o resumo MUST NOT dizer "0", como os outros grupos
+  vazios da `196`. O filtro por Edital (a FR-9841 da `196`) MUST valer para o grupo; no filtro por
+  papel (a FR-9851 da `196`), o grupo MUST pertencer à base da condução.
 - **FR-10317**: O grupo MUST NOT contar como trabalho da pessoa: "Nada depende de você agora" continua
   pela FR-9838 da `196`, e uma página só com linhas do grupo MUST dizer "Nada depende de você agora" e
   mostrar o grupo abaixo.

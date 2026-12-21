@@ -92,7 +92,7 @@ Caminhos: `ps/` é `backend/processo_seletivo/`; `tpl/` é `ps/interface/templat
 
 - [x] T031 `Opcao.com_outros`: a opção de Edital diz "N com outros responsáveis", sozinha ou depois dos atos e da espera, em `ps/interface/atividades.py` e `tpl/minhas_etapas.html`; o contrato volta ao código
 - [x] T032 O teste das chaves da memória do resolvedor, com dois Processos em unidades diferentes, em `t/interface/test_aguardando_outros_responsaveis.py`
-- [ ] T033 O limiar do resumo e o grupo: o código segue a FR-9850 da `196` ("somados todos os grupos"); a revisão propõe não contar o grupo — **pergunta ao usuário**
+- [x] T033 O limiar do resumo e o grupo: o código segue a FR-9850 da `196` ("somados todos os grupos"); a revisão propôs não contar o grupo, e o usuário decidiu em 21/12: "Sim, como está". O teste `test_duas_linhas_proprias_e_quatro_no_grupo_mostram_o_resumo` prende a decisão, em `t/interface/test_aguardando_outros_responsaveis.py`
 
 ## Dependencies
 

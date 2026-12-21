@@ -334,3 +334,51 @@ def test_a_memoria_do_resolvedor_e_por_processo_e_por_unidade():
     assert quem(edital_b, memoria, a.CONDUZ) == ["bia.preside"]
     assert quem(edital_b, memoria, a.JULGA) == ["Julia Outra"]
     assert {chave[0] for chave in memoria} == {"comissao", "unidade"} and len(memoria) == 4
+
+
+def test_duas_linhas_proprias_e_quatro_no_grupo_mostram_o_resumo(
+    client, seletor_ligado, monkeypatch
+):
+    """T033, decidida pelo usuário em 21/12 ("Sim, como está"): as linhas do grupo contam para o
+    limiar do resumo, como a FR-9850 da `196` diz — "até 5 linhas somados todos os grupos". Com 2
+    linhas próprias e 4 no grupo, são 6: o resumo aparece, com "4 com outros responsáveis"."""
+    edital = SimpleNamespace(id=uuid.uuid4(), number="SIM04", year=2026)
+
+    def linha(ato, n, situacao, responsavel, **campos):
+        item = pr.Providencia(
+            natureza=a.RESULTADO,
+            chave=(a.RESULTADO, str(n)),
+            onde="Cefor",
+            lugar="Cefor",
+            ato=ato,
+            situacao=situacao,
+            responsavel=responsavel,
+            sua=responsavel == a.CONDUZ,
+            url="/gestao/destino" if responsavel == a.CONDUZ else "",
+        )
+        return at.Grupo(
+            [at.Linha(item, edital, (at.PRESIDENCIA,), c.NOMES[c.RESULTADO], n, **campos)]
+        )
+
+    proprias = [linha(f"Emitir o ato {n}", n, a.PENDENTE, a.CONDUZ) for n in range(2)]
+    no_grupo = [
+        linha(
+            f"Publicar o resultado {n}",
+            10 + n,
+            a.PENDENTE,
+            a.PUBLICA,
+            quem=[],
+            ver_no_centro=f"/gestao/editais/{edital.id}/?quem=1#qf-{c.RESULTADO}",
+        )
+        for n in range(4)
+    ]
+    leitura = at.Atividades(requerem=proprias, com_outros=no_grupo, preside=True)
+    assert leitura.total == 6 and leitura.bases == [at.PRESIDENCIA]
+    assert leitura.mostra_resumo, "as 4 do grupo contam: 6 linhas, acima do limiar"
+
+    monkeypatch.setattr(at, "ler", lambda *args, **kwargs: leitura)
+    identificar(client, "maria", [])
+    contexto, html = abrir(client)
+    assert contexto["resumo"].com_outros == 4
+    assert '<nav class="resumo-de-situacoes"' in html
+    assert "<strong>4</strong> com outros responsáveis</a>" in html
