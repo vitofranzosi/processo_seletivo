@@ -113,7 +113,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
     {% if item.conceito %}<details class="cc-entenda"><summary>Entenda o ato</summary>
       <p><strong>Por quê.</strong> {{ item.conceito.porque }}</p>
       <p><strong>Ao confirmar.</strong> {{ item.conceito.ao_confirmar }}</p>
-    </details>{% endif %}
+    {% passo_a_passo %}</details>{% endif %}
   </article>
   {% endwith %}{% elif centro.sem_destaque %}
   <p class="cc-sem-destaque">{{ centro.sem_destaque }}</p>

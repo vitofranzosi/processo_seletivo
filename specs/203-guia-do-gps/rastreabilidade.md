@@ -1,7 +1,7 @@
 # Rastreabilidade: Guia do GPS
 
-Requisito → onde vai estar → onde se prova. **Plano, e não implementação**: os caminhos são os do
-[plano](plan.md), e as provas, os arquivos de teste que as [tarefas](tasks.md) criam. `ps/` é
+Requisito → onde está → onde se prova. Implementada em 21/12/2026 (branch
+`claude/203-implementacao-guia`). `ps/` é
 `backend/processo_seletivo/`; `t/` é `backend/tests/guia/`. Os testes: `CAT` = `t/test_catalogo.py`;
 `PRO` = `t/test_producao.py`; `CEN` = `t/test_conferencia_nos_cenarios.py`; `DEM` =
 `t/test_demonstrativo.py`; `PAG` = `t/test_pagina.py`; `AJU` = `t/test_ajuda_contextual.py`.
@@ -21,17 +21,17 @@ Requisito → onde vai estar → onde se prova. **Plano, e não implementação*
 | FR-10710 a FR-10713 | `t/test_catalogo.py`, `t/test_conferencia_nos_cenarios.py` | CAT (rota, papel, cenário, âncora, spec); CEN (rótulo, alcance); DEM (um vermelho por guardião) |
 | FR-10714 | `catalogo.disponiveis` | PAG: desligada no ambiente, some da lista, da busca, do filtro e da barra; AJU: some da linha |
 | FR-10715 | `t/producao.py` (ambiente mínimo, subprocesso, R-005) | PRO: `VERIFICACAO_POR_VIDEO` declarada reprova; `COMUNICADOS_DO_EDITAL` e `SUSPENSAO_DAS_INSCRICOES` passam |
-| FR-10716 | `t/producao.renderizar_como_em_producao` (exceções com motivo) | DEM: tela atrás de configuração desligada em produção, sem declaração, reprova; PRO: exceção que não é configuração reprova |
+| FR-10716 | `t/producao.como_em_producao` (exceções com motivo; `AMBIENTE_DE_PRODUCAO` verdadeira e só a entrada substituída) | DEM `test_os_guardioes_no_c08`: «Assistente na página pública» passa com a configuração da suíte e reprova como em produção, sem declaração; `test_sem_a_substituicao_da_entrada_a_sessao_da_suite_cai`; PRO `test_toda_excecao_e_uma_configuracao_com_motivo`, `test_a_marca_de_producao_entra_na_conferencia` |
 | FR-10717 | a forma da mensagem (contrato) | DEM: cada vermelho confere a linha |
 | FR-10718 | `tutoriais.toml` vazio; `t/tutoriais_de_teste.toml` | CAT: vazio passa; DEM: o demonstrativo não está na release |
-| FR-10720 | `navegacao.SECOES` (R-010); `base.html` (`i-guia`) | PAG: sem tutorial, sem entrada; com, entre Arquivo de configuração e Novidades; `test_shell_da_gestao` |
+| FR-10720 | `navegacao.SECOES` (`_ha_tutorial_disponivel`, R-010); `base.html` (`i-guia`) | PAG `test_sem_tutorial_a_barra_nao_tem_a_entrada_…`, `test_com_tutorial_a_entrada_fica_antes_das_novidades`; `test_shell_da_gestao` (`test_cada_item_tem_icone_…`, `test_os_itens_sao_exatamente_os_destinos_que_abrem`) |
 | FR-10721 | `guia_do_gps.filtrar` (R-009) | PAG: acento e maiúscula, todas as palavras, palavras de busca, contagem por papel, sem resultado |
 | FR-10722 | a view abre sem filtro e não lê papel da pessoa | PAG: duas identidades, mesma lista; consultas iguais |
 | FR-10723 | `guia_do_gps.html` | PAG: a ordem das partes; parte ausente não aparece |
 | FR-10724 | `navegacao.secao_da_rota` + `alcanca` (a regra da FR-7412) | PAG: "Abrir a tela" só a quem alcança a seção; tela de Edital sem link |
 | FR-10725 | `?abrir=‹id›#tutorial-‹id›` | PAG: abre aberto; `abrir` desconhecido, a página no topo, 200 |
 | FR-10726 | a view só lê | PAG: nenhuma escrita (consultas sem `INSERT`/`UPDATE`) |
-| FR-10730 a FR-10732 | `interface_extras.passo_a_passo`; `_passo_a_passo.html`; os 16 templates | AJU: a linha com até três, na ordem; a tag uma vez por tela, no bloco preferido; tela sem bloco intacta |
+| FR-10730 a FR-10732 | `interface_extras.passo_a_passo`; `_passo_a_passo.html`; os 16 templates (`COM_A_LINHA`) | AJU `test_a_linha_leva_aos_tutoriais_que_citam_a_tela`, `test_a_tag_esta_uma_vez_no_bloco_escolhido_e_fora_de_laco`, `test_com_o_catalogo_vazio_nenhuma_tela_muda`; DEM: a linha no Centro do C08 |
 | FR-10740 | `doc/curadoria-do-guia.md` | revisão do PR (a lista da revisão) |
 | FR-10741 | `catalogo` (limites, R-013) | CAT |
 | FR-10742, FR-10743 | `doc/curadoria-do-guia.md`; o modelo da descrição de PR que o guia traz | revisão do PR; quickstart §3 diz o que os guardiões não provam |

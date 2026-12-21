@@ -70,9 +70,9 @@ vocabulário (R-003) e os atores do gerador.
 **Decisão.**
 
 1. O que produção liga se lê carregando `config.settings.production` com o `AMBIENTE_MINIMO` de
-   `tests/test_configuracao_producao.py`. O ambiente mínimo e a carga **saem** daquele arquivo para
-   `tests/fixtures/producao.py`, sem mudar uma linha do que fazem; o teste de produção passa a
-   importá-los. A leitura para o Guia roda **num subprocesso** (`python -c`, com o ambiente mínimo no
+   `tests/test_configuracao_producao.py`, **importado de lá**, como `tests/test_settings_do_kit.py` já
+   importa a `_carregar` (*na implementação*: mover o ambiente para uma fixture, como o plano previa,
+   mexeria no teste de produção sem ganho). A leitura para o Guia roda **num subprocesso** (`python -c`, com o ambiente mínimo no
    `env`), que devolve em JSON o valor de cada configuração; o resultado se guarda uma vez por worker.
 2. **Configuração declarada** pelo tutorial (FR-10715): reprova se o valor de produção for falso,
    vazio, ou se a configuração não existir.

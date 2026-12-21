@@ -1,0 +1,1 @@
+{% if tutoriais %}<p class="passo-a-passo">Passo a passo no Guia do GPS: {% for t in tutoriais %}<a href="{{ t.endereco }}">{{ t.titulo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}

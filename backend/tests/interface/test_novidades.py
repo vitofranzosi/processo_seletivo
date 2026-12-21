@@ -113,8 +113,11 @@ def test_a_contagem_tem_teto_de_exibicao(client, seletor_ligado, notas):
 
 
 @pytest.mark.django_db
-def test_a_barra_conta_sem_consultar_o_banco(settings, notas, django_assert_num_queries):
-    """FR-7415: a contagem vem da sessão; a barra continua sem consulta (`FR-1715` da 076)."""
+def test_a_barra_conta_sem_consultar_o_banco(
+    settings, notas, catalogo_de_teste, django_assert_num_queries
+):
+    """FR-7415: a contagem vem da sessão; a barra continua sem consulta (`FR-1715` da 076). Com o
+    Guia do GPS também (203, SC-4503): a seção dele lê o arquivo da release, e não o banco."""
     notas(*TRES)
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     pedido = RequestFactory().get("/gestao/")
@@ -127,6 +130,7 @@ def test_a_barra_conta_sem_consultar_o_banco(settings, notas, django_assert_num_
     itens = {item["rotulo"]: item for grupo in barra for item in grupo["itens"]}
     assert itens["Novidades"]["contagem"] == 2
     assert itens["Processos Seletivos"]["contagem"] == 0
+    assert "Guia do GPS" in itens
 
 
 @pytest.mark.django_db

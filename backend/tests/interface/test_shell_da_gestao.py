@@ -109,9 +109,13 @@ IDENTIDADES = [pytest.param([], id="so-vinculo")] + [
 @pytest.mark.django_db
 @pytest.mark.integration
 @pytest.mark.parametrize("papeis", IDENTIDADES)
-def test_os_itens_sao_exatamente_os_destinos_que_abrem(client, seletor_ligado, papeis):
+def test_os_itens_sao_exatamente_os_destinos_que_abrem(
+    client, seletor_ligado, papeis, catalogo_de_teste
+):
     """`FR-1714`, `FR-1721`, `SC-661`: para cada papel — e para quem só tem vínculo —, o item está
-    na barra se, e só se, o destino responde 200 àquela identidade."""
+    na barra se, e só se, o destino responde 200 àquela identidade. Com um tutorial no catálogo: o
+    Guia do GPS (203) depende do conteúdo, e não da identidade — sem tutorial, a página responde 200
+    dizendo que está vazia, e a seção fica fora da barra de todos (`D-005`)."""
     identificar(client, "pessoa.qualquer", papeis)
     corpo = client.get(reverse("interface:lista")).content.decode()
 
@@ -358,9 +362,10 @@ def barra_e_script(corpo):
 
 @pytest.mark.django_db
 @pytest.mark.integration
-def test_cada_item_tem_icone_decorativo_e_nome_acessivel(client, seletor_ligado):
+def test_cada_item_tem_icone_decorativo_e_nome_acessivel(client, seletor_ligado, catalogo_de_teste):
     """`FR-1726`, `FR-1731`: o ícone é decorativo, o nome é o texto do item — que vira a dica
-    quando a barra recolhe —, e cada seção tem o seu ícone."""
+    quando a barra recolhe —, e cada seção tem o seu ícone. Com um tutorial no catálogo, porque a
+    seção do Guia do GPS só existe com ele (203, `D-005`), e sem ela o ícone ficaria de fora."""
     # O Auditor junto desde a 108: a trilha da unidade é o primeiro item do `SECOES` que o Gestor
     # não alcança, e sem ele o teste deixaria de olhar o ícone dela. E a Formalização desde a 117,
     # que só aparece a quem tem o papel. E o Elaborador desde a 188: os Modelos de Edital são de

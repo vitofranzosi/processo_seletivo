@@ -13,6 +13,7 @@ import pytest
 from django.urls import reverse
 
 # Os falsos do piloto do assistente (071), para a tela dele.
+from tests.fixtures.guia import usar_o_demonstrativo
 from tests.fixtures.inferencia import contador_falso, porta_falsa, sem_rede  # noqa: F401
 
 
@@ -32,6 +33,15 @@ def identificar(client, subject, papeis, escopo=None):
         sessao[CHAVE_SESSAO] = {**sessao[CHAVE_SESSAO], "escopo": escopo}
         sessao.save()
     return resposta
+
+
+@pytest.fixture
+def catalogo_de_teste(monkeypatch):
+    """O Guia do GPS com o demonstrativo (203).
+
+    A seção da barra só existe com tutorial (`D-005`).
+    """
+    return usar_o_demonstrativo(monkeypatch)
 
 
 @pytest.fixture

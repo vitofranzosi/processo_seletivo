@@ -1,0 +1,21 @@
+/* O Guia do GPS (203): a busca no molde dos filtros da Agenda, e cada tutorial um bloco recolhível
+   como os que as telas já usam (UX-2400). Nenhuma cor nova: só os pares que o teste de contraste já
+   confere. Tudo cabe a 375 px sem rolagem horizontal (UX-2401). */
+
+.busca-do-guia{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin:1rem 0}
+.busca-do-guia p{margin:0;display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.busca-do-guia label{font-size:.82rem;color:var(--texto-fraco)}
+.busca-do-guia input,.busca-do-guia select{max-width:100%;}
+.busca-do-guia .acoes-da-busca{flex-direction:row;align-items:center;gap:.75rem}
+
+.quantos-tutoriais{margin:.5rem 0;color:var(--texto-fraco)}
+.tutoriais{list-style:none;margin:0;padding:0}
+.tutorial{margin:.6rem 0;padding:.6rem .9rem;border:1px solid var(--borda);border-radius:6px;
+  background:var(--branco);scroll-margin-top:1rem}
+.tutorial>summary{cursor:pointer;font-weight:600}
+.tutorial[open]>summary{margin-bottom:.5rem}
+.tutorial p{margin:.4rem 0}
+.resumo-do-tutorial{color:var(--texto-fraco)}
+.passos-do-tutorial{margin:.5rem 0;padding-left:1.4rem}
+.passos-do-tutorial li{margin:.35rem 0;overflow-wrap:anywhere}
+.tela-do-passo{display:block;font-size:.8125rem;color:var(--texto-fraco)}

@@ -1,4 +1,4 @@
-{% comment %}
+{% load interface_extras %}{% comment %}
 O bloco de ajuda da etapa de Classificação, em arquivo próprio (030, FR-426, FR-427).
 
 **Saiu de dentro de `compor_classificacao.html` porque ele passou a ter dois nascedouros.** Ele
@@ -91,4 +91,4 @@ dada, que é o passo anterior ao que ela procurava.
     <dd>Aplicados na ordem declarada. Esgotados todos, os empatados compartilham posição, e o ato
       registra que ali não existe ordem normativa.</dd>
   </dl>
-</details>
+{% passo_a_passo %}</details>

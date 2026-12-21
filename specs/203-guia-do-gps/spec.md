@@ -5,8 +5,9 @@
 **Created**: 2026-12-21
 
 **Status**: Especificada e clarificada em 21/12/2026; planejada, com tarefas e analisada no mesmo dia
-([plano](plan.md), [pesquisa](research.md), [tarefas](tasks.md)), **sem implementação**: o usuário quer
-ver o plano antes. Sem tutorial nenhum — o catálogo entra vazio, e os tutoriais são o GUIA-2. É o
+([plano](plan.md), [pesquisa](research.md), [tarefas](tasks.md)), e implementada depois que o usuário
+viu o plano, na branch `claude/203-implementacao-guia`, sem merge. **O catálogo da release continua
+vazio**; os guardiões se provam no demonstrativo do C08, só na suíte. Sem tutorial nenhum — o catálogo entra vazio, e os tutoriais são o GUIA-2. É o
 **GUIA-1** do plano de evolução da auditoria de experiência operacional. As quatro perguntas de produto
 (`Q-GUIA-1` a `Q-GUIA-4`) foram respondidas pelo usuário em 21/12, todas na alternativa recomendada (ver
 *Clarifications*).

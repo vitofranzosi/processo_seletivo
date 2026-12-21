@@ -299,3 +299,7 @@ section h2{margin-bottom:.75rem}
 .conferido{display:inline-block;font-size:.8125rem;color:var(--sucesso)}
 .formulario-em-linha{display:inline}
 .botao.pequeno{padding:.15rem .5rem;font-size:.8125rem}
+
+/* O link para o passo a passo do Guia do GPS (203, FR-10730), dentro de um bloco recolhido de ajuda que a
+   tela já tem. Só o espaço: nenhuma cor, ícone ou selo (UX-2403). */
+.passo-a-passo{margin:.6rem 0 0}
