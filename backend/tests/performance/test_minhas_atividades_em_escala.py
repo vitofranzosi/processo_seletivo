@@ -30,21 +30,51 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 TETO_POR_EDITAL_NO_SORTEIO = 24
 TETO_POR_EDITAL_NA_PONTUACAO = 33
 TETO_POR_EDITAL_NA_CONVOCACAO = 141
+#: **O termo da MA-2** (200, FR-10320, FR-10321, R-003): uma leitura do resolvedor da `161` por
+#: Edital conduzido com linha em "Aguardando outros responsáveis", e nenhuma nos demais. É o teto
+#: que `responsaveis.ler` declara (seis consultas fixas, R-006 da `161`); mediu 5 no sorteio e na
+#: pontuação, em 21/12. Fica à parte dos tetos acima, que são da derivação: somá-los afrouxaria a
+#: guarda da derivação em seis consultas sem que ela mudasse.
+TETO_DO_RESOLVEDOR = 6
 
 
-def consultas_da_pagina(client):
+@pytest.fixture
+def resolvedor(monkeypatch):
+    """`[(edital_id, consultas)]` de cada leitura do resolvedor que a página fizer (200, R-006)."""
+    from processo_seletivo.interface import responsaveis
+
+    leituras = []
+    original = responsaveis.ler
+
+    def espiao(edital):
+        with CaptureQueriesContext(connection) as capturadas:
+            bases = original(edital)
+        leituras.append((edital.id, len(capturadas)))
+        return bases
+
+    monkeypatch.setattr(responsaveis, "ler", espiao)
+    return leituras
+
+
+def consultas_da_pagina(client, leituras=None):
+    """As consultas de uma visita, **sem** as do resolvedor, que têm teto próprio."""
     client.get(reverse("interface:minhas-etapas"))  # aquece a sessão
+    antes = len(leituras) if leituras is not None else 0
     with CaptureQueriesContext(connection) as capturadas:
         resposta = client.get(reverse("interface:minhas-etapas"))
     assert resposta.status_code == 200
-    return len(capturadas)
+    if leituras is None:
+        return len(capturadas)
+    for _, consultas in leituras[antes:]:
+        assert consultas <= TETO_DO_RESOLVEDOR, consultas
+    return len(capturadas) - sum(consultas for _, consultas in leituras[antes:])
 
 
-def por_edital(client, presidente):
+def por_edital(client, presidente, leituras=None):
     identificar(client, "zeca.sem.vinculo", [])
-    sem_vinculo = consultas_da_pagina(client)
+    sem_vinculo = consultas_da_pagina(client, leituras)
     identificar(client, presidente, [])
-    presidindo = consultas_da_pagina(client)
+    presidindo = consultas_da_pagina(client, leituras)
     return presidindo - sem_vinculo
 
 
@@ -89,34 +119,34 @@ def test_o_membro_paga_o_mesmo_com_uma_e_com_onze_comissoes(client, base, monkey
     assert chamadas == [], "quem não preside não paga a derivação (FR-6856)"
 
 
-def test_a_presidencia_paga_um_teto_por_edital_no_sorteio(client, base):
+def test_a_presidencia_paga_um_teto_por_edital_no_sorteio(client, base, resolvedor):
     from tests.fixtures.comissao import inscrever
 
     certame = certame_s1(*base, quantos=3)
-    com_poucas = por_edital(client, "maria")
+    com_poucas = por_edital(client, "maria", resolvedor)
 
     inscrever(certame["edital"], 27, primeiro=900)
-    com_muitas = por_edital(client, "maria")
+    com_muitas = por_edital(client, "maria", resolvedor)
 
     print(f"\nsorteio: {com_poucas} e {com_muitas} consultas por Edital presidido")
     assert com_poucas == com_muitas, (com_poucas, com_muitas)
     assert com_muitas <= TETO_POR_EDITAL_NO_SORTEIO, com_muitas
 
 
-def test_a_presidencia_paga_um_teto_por_edital_na_pontuacao(client, base):
+def test_a_presidencia_paga_um_teto_por_edital_na_pontuacao(client, base, resolvedor):
     certame_p1(*base)
-    custo = por_edital(client, "maria")
+    custo = por_edital(client, "maria", resolvedor)
     print(f"\npontuação: {custo} consultas por Edital presidido")
     assert custo <= TETO_POR_EDITAL_NA_PONTUACAO, custo
 
 
-def test_a_presidencia_paga_um_teto_por_edital_na_convocacao(client, base):
+def test_a_presidencia_paga_um_teto_por_edital_na_convocacao(client, base, resolvedor):
     """A convocação é o caso caro do Centro (`TETO_DA_CONVOCACAO`, 240): cada lista apurada relê a
     leitura do recorte e as prévias. A página paga o mesmo, e só por quem preside."""
     from tests.fixtures.convocacao import montar_cenario_da_convocacao
 
     montar_cenario_da_convocacao(*base, prefixo="160-escala-conv")
-    custo = por_edital(client, "maria")
+    custo = por_edital(client, "maria", resolvedor)
     print(f"\nconvocação: {custo} consultas por Edital presidido")
     assert custo <= TETO_POR_EDITAL_NA_CONVOCACAO, custo
 
@@ -187,3 +217,79 @@ def test_acessos_e_formalizacao_custam_o_mesmo_com_1_e_com_30_editais_sem_trabal
     com_um = medir()
     _carga_sem_trabalho(1, 29)
     assert medir() == com_um
+
+
+# --- 200: o termo de "Aguardando outros responsáveis" (T018, FR-10320 a FR-10322, SC-4108) --------
+
+
+def _da_visita(client, leituras):
+    """As leituras do resolvedor numa visita da página, depois de aquecida a sessão."""
+    client.get(reverse("interface:minhas-etapas"))
+    antes = len(leituras)
+    client.get(reverse("interface:minhas-etapas"))
+    return leituras[antes:]
+
+
+def test_o_grupo_le_o_resolvedor_uma_vez_por_edital_com_linha_com_1_e_com_30_conduzidos(
+    client, base, resolvedor
+):
+    """FR-10321, SC-4108: a presidência de um certame com linha no grupo, e a mesma presidência com
+    29 Editais conduzidos a mais, sem linha. O acréscimo não cresce com os Editais sem linha."""
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.processos.models import ProcessoSeletivo
+    from tests.fixtures.comissao import constituir
+
+    gestor = base[0]
+    certame = certame_s1(*base)
+    identificar(client, "maria", [])
+    com_um = _da_visita(client, resolvedor)
+    assert [edital_id for edital_id, _ in com_um] == [certame["edital"].id], com_um
+
+    _carga_sem_trabalho(1, 29)
+    carga = ProcessoSeletivo.objects.get(institutional_code="PS-CARGA-2026-1")
+    constituir(gestor, carga, [("maria", Funcao.PRESIDENTE)], prefixo="200-escala")
+    com_trinta = _da_visita(client, resolvedor)
+
+    print(f"\nresolvedor: {com_um} e {com_trinta}")
+    assert [edital_id for edital_id, _ in com_trinta] == [certame["edital"].id]
+    assert [n for _, n in com_um] == [n for _, n in com_trinta]
+    assert all(n <= TETO_DO_RESOLVEDOR for _, n in com_trinta)
+
+
+def test_o_grupo_custa_o_mesmo_com_1_e_com_10_pessoas_no_papel(client, base, resolvedor):
+    """SC-4108: o número de pessoas com o papel não muda o custo (a FR-6923 da `161`, aqui)."""
+    from django.contrib.auth import get_user_model
+    from django.utils import timezone
+
+    from processo_seletivo.seguranca.models import Vinculo
+
+    certame_s1(*base)
+    escopo = "cefor"
+
+    def conceder(n):
+        pessoa = get_user_model().objects.create(
+            username=f"pessoa-200-{n}", first_name=f"Pessoa {n}", is_active=True
+        )
+        for papel in ("publicador", "julgador"):
+            Vinculo.objects.create(
+                pessoa=pessoa,
+                escopo=escopo,
+                papel=papel,
+                concedido_em=timezone.now(),
+                concedido_por="teste-200",
+                motivo="o custo não cresce com as pessoas",
+            )
+
+    identificar(client, "maria", [])
+    conceder(0)
+    identificar(client, "zeca.sem.vinculo", [])
+    zeca_com_uma = consultas_da_pagina(client)
+    identificar(client, "maria", [])
+    com_uma = consultas_da_pagina(client)
+    for n in range(1, 10):
+        conceder(n)
+    identificar(client, "zeca.sem.vinculo", [])
+    assert consultas_da_pagina(client) == zeca_com_uma, "quem não conduz não paga (FR-10322)"
+    identificar(client, "maria", [])
+    assert consultas_da_pagina(client) == com_uma
+    assert resolvedor, "a presidência do certame tem linha no grupo"

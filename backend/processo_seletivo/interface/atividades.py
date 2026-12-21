@@ -33,9 +33,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.interface import andamento as a
-from processo_seletivo.interface import centro
+from processo_seletivo.interface import centro, responsaveis
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as p
+from processo_seletivo.interface import quem_faz_o_que as qf
 
 
 @dataclass(frozen=True)
@@ -100,8 +101,15 @@ AGRUPAR_POR_EDITAL_A_PARTIR_DE = 30
 LIMIAR_DO_RESUMO = 5
 
 #: Os grupos, na ordem da página (FR-9830, UX-1500). "Se for preciso" mora sob "Requerem sua ação".
+#: "Aguardando outros responsáveis" é o quarto, o da MA-2 (200, FR-10300), por último.
 REQUEREM, SE_PRECISO, IMPEDIDAS, AGUARDANDO = "requerem", "se_preciso", "impedidas", "aguardando"
-SITUACOES_DO_FILTRO = (REQUEREM, IMPEDIDAS, AGUARDANDO)
+COM_OUTROS = "com_outros"
+SITUACOES_DO_FILTRO = (REQUEREM, IMPEDIDAS, AGUARDANDO, COM_OUTROS)
+
+#: Na Etapa restrita, o ato já diz de quem faltam os pareceres (171, FR-7321): "Avaliar 3 inscrições
+#: distribuídas; faltam 3 pareceres: …". É a frase de `andamento.situacoes_da_etapa`, e a linha do
+#: grupo não repete os nomes (200, FR-10309).
+NOMES_JA_NO_ATO = "; faltam "
 
 #: As providências que a presidência pratica e esta página mostra (R-003 da `160`). Publicar e
 #: julgar são papéis da unidade (D-004); a formalização fica fora (7ª decisão do estudo); a
@@ -129,11 +137,22 @@ ONDE_ENCONTRAR = (
         " de cada Edital",
         "",
     ),
+    # O que está com outra pessoa, nos Editais publicados que você conduz, está agora na página, em
+    # "Aguardando outros responsáveis" (200, FR-10318). Ficam fora os atos de antes da publicação
+    # (`Q-MA2-3`) e a carga de cada pessoa, que só o bloco da `161` mostra, Edital a Edital.
     (
-        "O que está com outra pessoa nos Editais que você conduz",
+        "Os atos de antes da publicação que estão com outra pessoa — homologar, conferir e "
+        "publicar o Edital",
+        "na",
+        "Lista de Processos",
+        "",
+        "interface:lista",
+    ),
+    (
+        "Quanto cada pessoa tem pendente",
         "no",
         "Centro de Controle",
-        " de cada Edital, em “Com outros papéis”",
+        " de cada Edital, em “Quem faz o quê neste Edital”",
         "",
     ),
 )
@@ -188,6 +207,14 @@ class Linha:
     indice: int
     #: A data estrutural já passou (FR-9849): marcada por `marcar_vencidas`, com o `agora` lido.
     vencida: bool = False
+    # **Só no grupo "Aguardando outros responsáveis"** (200, data-model): quem tem a base para o
+    # ato, pelo resolvedor da `161` — `[]` é ninguém, e `None`, a linha que não nomeia —; a frase da
+    # ausência; o Centro do Edital na frente do bloco "Quem faz o quê"; e se a data já passou, que
+    # o grupo diz no passado, e nunca como "Vencida" (`Q-MA2-2`).
+    quem: list | None = None
+    falta: str = ""
+    ver_no_centro: str = ""
+    passou: bool = False
 
     @property
     def base(self):
@@ -300,6 +327,11 @@ class Grupo:
         return min(com_data, key=lambda item: item.ate)
 
     @property
+    def data_passou(self):
+        """A data mostrada já passou (200, R-008): "terminou em", no grupo da MA-2."""
+        return any(linha.passou for linha in self.linhas if linha.providencia is self.data)
+
+    @property
     def origem_da_data(self):
         item = self.data
         return a.FRASES_DA_ORIGEM.get(item.origem, "") if item else ""
@@ -341,6 +373,9 @@ class Atividades:
     se_preciso: list = field(default_factory=list)
     impedidas: list = field(default_factory=list)
     aguardando_prazo: list = field(default_factory=list)
+    #: "Aguardando outros responsáveis" (200): o que a pessoa conduz e está com outro papel. Não é
+    #: trabalho dela, e por isso não entra em `para_fazer` (FR-10317).
+    com_outros: list = field(default_factory=list)
     nao_lidos: list = field(default_factory=list)
     preside: bool = False
     gestor: bool = False
@@ -384,11 +419,16 @@ class Atividades:
         return len(self._linhas(self.se_preciso))
 
     @property
+    def quantas_com_outros(self):
+        """Cada Edital de uma linha fundida conta, como nos outros números (200, D-008)."""
+        return len(self._linhas(self.com_outros))
+
+    @property
     def bases(self):
         """As bases que a pessoa tem na página, na ordem do registro (FR-9851)."""
         vistas = {
             base.chave
-            for grupo in [*self.para_fazer, *self.em_espera]
+            for grupo in [*self.para_fazer, *self.em_espera, *self.com_outros]
             for linha in grupo.linhas
             for base in linha.bases
         }
@@ -415,6 +455,7 @@ class Atividades:
             + self.quantas_se_preciso
             + self.quantas_impedidas
             + self.quantas_esperas
+            + self.quantas_com_outros
         )
 
     @property
@@ -425,7 +466,7 @@ class Atividades:
     @property
     def vazia(self):
         """Sem nada a fazer, a esperar, a avisar: a página é só as comissões (FR-6888)."""
-        return not (self.para_fazer or self.em_espera or self.nao_lidos)
+        return not (self.para_fazer or self.em_espera or self.com_outros or self.nao_lidos)
 
 
 @dataclass
@@ -446,6 +487,7 @@ class Resumo:
     vencidas: int
     impedidas: int
     aguardando: int
+    com_outros: int = 0
 
 
 @dataclass
@@ -490,6 +532,10 @@ class Filtro:
         return self.url(situacao=AGUARDANDO, mostrar="")
 
     @property
+    def url_com_outros(self):
+        return self.url(situacao=COM_OUTROS, mostrar="")
+
+    @property
     def url_sem_situacao(self):
         return self.url(situacao="", mostrar="")
 
@@ -523,7 +569,7 @@ def _recortar(grupos, condicao):
 
 def _opcoes_de_edital(atividades):
     editais, atos = {}, {}
-    for grupo in [*atividades.para_fazer, *atividades.em_espera]:
+    for grupo in [*atividades.para_fazer, *atividades.em_espera, *atividades.com_outros]:
         for linha in grupo.linhas:
             editais.setdefault(str(linha.edital.id), linha.edital)
     for grupo in atividades.requerem:
@@ -561,6 +607,7 @@ def filtrar(atividades, edital_id=None, *, papel=None, situacao=None, mostrar=No
         atividades.quantas_vencidas,
         atividades.quantas_impedidas,
         atividades.quantas_esperas,
+        atividades.quantas_com_outros,
     )
     opcoes_de_edital = _opcoes_de_edital(atividades)
     opcoes_de_papel = _opcoes_de_papel(atividades)
@@ -569,7 +616,9 @@ def filtrar(atividades, edital_id=None, *, papel=None, situacao=None, mostrar=No
         edital=escolhido if escolhido in {o.valor for o in opcoes_de_edital} else "",
         papel=papel if papel in {o.valor for o in opcoes_de_papel} else "",
         situacao=situacao if situacao in SITUACOES_DO_FILTRO else "",
-        mostrar=mostrar if mostrar in (REQUEREM, SE_PRECISO, IMPEDIDAS, AGUARDANDO) else "",
+        mostrar=mostrar
+        if mostrar in (REQUEREM, SE_PRECISO, IMPEDIDAS, AGUARDANDO, COM_OUTROS)
+        else "",
         agrupar="edital" if agrupar == "edital" else "",
     )
     if not (filtro.edital or filtro.papel or filtro.situacao):
@@ -593,6 +642,7 @@ def filtrar(atividades, edital_id=None, *, papel=None, situacao=None, mostrar=No
         se_preciso=grupo(REQUEREM, atividades.se_preciso),
         impedidas=grupo(IMPEDIDAS, atividades.impedidas),
         aguardando_prazo=grupo(AGUARDANDO, atividades.aguardando_prazo),
+        com_outros=grupo(COM_OUTROS, atividades.com_outros),
         nao_lidos=atividades.nao_lidos,
         preside=atividades.preside,
         gestor=atividades.gestor,
@@ -608,6 +658,7 @@ def secoes(atividades, filtro):
         (SE_PRECISO, atividades.se_preciso),
         (IMPEDIDAS, atividades.impedidas),
         (AGUARDANDO, atividades.aguardando_prazo),
+        (COM_OUTROS, atividades.com_outros),
     ):
         if len(grupos) > LINHAS_POR_GRUPO and filtro.mostrar != nome:
             saida[nome] = Secao(
@@ -707,6 +758,65 @@ def da_conferencia(itens, perfis):
 def esperas(itens):
     """O que espera, num Edital presidido: *Aguarda* e *Impedido*, de quem quer que aja depois."""
     return [item for item in itens if item.grupo == p.EM_ESPERA and item.natureza != a.FORMALIZACAO]
+
+
+def de_outros(itens):
+    """O que, num Edital conduzido, está com outro papel (200, FR-10303, FR-10305, R-002).
+
+    `DE_OUTRO` é a marca da derivação para "a pessoa não pratica isto agora" — a mesma regra de
+    "sua" do Centro (`_Leitor.e_sua`, e o predicado da tela na passagem ao setor) —, e nenhuma
+    linha da MA-1 sai de uma providência `DE_OUTRO`: todas exigem `SUA` ou `EM_ESPERA`. Por isso o
+    grupo é o complemento da MA-1 sem segunda regra (D-001). A espera e o impedimento já são
+    `EM_ESPERA`; o condicional fica fora, porque o estado o permite e não o exige (a FR-9825 da
+    `196`).
+    """
+    return [item for item in itens if item.grupo == p.DE_OUTRO and not item.condicional]
+
+
+def com_quem(providencia, bases):
+    """`(quem, falta)` para uma linha do grupo, pelo resolvedor da `161` (FR-10309 a FR-10311).
+
+    `bases` é o que `responsaveis.ler` leu do Edital. `quem` é `None` quando a linha não nomeia: o
+    papel sem base no resolvedor (quem age na Retificação), ou o ato que já traz os nomes.
+    """
+    if bases is None or NOMES_JA_NO_ATO in providencia.ato:
+        return None, ""
+    quem = bases.quem_pratica(
+        providencia.responsavel,
+        etapa_id=qf.etapa_da(providencia),
+        perfil_id=providencia.perfil_id,
+    )
+    if quem is None or quem:
+        return quem, ""
+    return [], qf.frase_da_falta(providencia.responsavel, not bases.tem_presidencia)
+
+
+def linhas_com_outros(itens, edital, base, governadas, *, bases, agora):
+    """As linhas do grupo num Edital conduzido, com quem tem a mão e o caminho ao bloco (200).
+
+    **Puro**: recebe as providências agrupadas e as `Bases` já lidas. A fase é a do Centro
+    (`fase_da_providencia`), a mesma com que o bloco "Quem faz o quê" reparte as frentes: a âncora
+    `#qf-‹fase›` cai na frente em que a providência está (FR-10312, R-005).
+    """
+    no_centro = reverse("interface:detalhe", args=[edital.id])
+    linhas = []
+    for n, item in enumerate(de_outros(itens)):
+        fase = centro.fase_da_providencia(item, governadas)
+        quem, falta = com_quem(item, bases)
+        linhas.append(
+            Linha(
+                item,
+                edital,
+                (base,),
+                c.NOMES[fase],
+                n,
+                quem=quem,
+                falta=falta,
+                ver_no_centro=f"{no_centro}#qf-{fase}",
+                passou=bool(item.ate and item.ate < agora),
+            )
+        )
+    return linhas
 
 
 def bases_da_espera(item, base=None):
@@ -1241,7 +1351,8 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     escopo = getattr(ator, "institution_scope", None)
     presididos = editais_presididos(vinculos)
     conferencia = editais_da_conferencia(ator, presididos)
-    fazer, espera, nao_lidos = [], [], []
+    fazer, espera, com_outros, nao_lidos = [], [], [], []
+    momento = agora or timezone.now()
 
     # **Os Editais a derivar, com as bases que os trouxeram** (R-005).
     a_derivar = {}
@@ -1293,6 +1404,18 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
                     lambda item, base=base: bases_da_espera(item, base),
                     governadas,
                 )
+                # **O que está com outro papel** (200, MA-2). O resolvedor da `161` roda só no
+                # Edital com linha no grupo, uma vez (R-003): quem conduz sem nada noutra mão paga
+                # o mesmo de antes.
+                if de_outros(itens):
+                    com_outros += linhas_com_outros(
+                        itens,
+                        edital,
+                        base,
+                        governadas,
+                        bases=responsaveis.ler(edital),
+                        agora=momento,
+                    )
             elif base == CONFERENCIA:
                 fazer += linhas_do_edital(
                     da_conferencia(itens, perfis), edital, (base,), governadas
@@ -1369,6 +1492,9 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
         aguardando_prazo=agrupar_entre_editais(
             [li for li in espera if li.providencia.situacao != a.IMPEDIDO], espera=True
         ),
+        # A mesma ordem e a mesma junção entre Editais dos outros grupos (FR-10306, FR-10307):
+        # nenhuma linha daqui é vencida (`Q-MA2-2`), e a data só ordena, sem acusar.
+        com_outros=agrupar_entre_editais(ordenar(com_outros)),
         nao_lidos=nao_lidos,
         # Quem preside um Processo ainda sem Edital publicado também preside: o estado vazio fala
         # com ele como com quem preside (FR-6876).

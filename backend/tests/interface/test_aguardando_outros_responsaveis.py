@@ -1,0 +1,182 @@
+""" "Aguardando outros responsáveis" na página (200, T013, T014, T017).
+
+Quem recebe o grupo (a condução, pela regra da `196`), o que o resumo e os filtros fazem com ele, o
+que a página diz quando só ele tem linha, e que abri-la não grava nada. Cada caso monta **um**
+certame (a idempotência da publicação faz dois colidirem).
+"""
+
+import uuid
+from types import SimpleNamespace
+
+import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+from django.utils import timezone
+
+from processo_seletivo.interface import andamento as a
+from processo_seletivo.interface import atividades as at
+from processo_seletivo.interface import conceitos as c
+from processo_seletivo.interface import providencias as pr
+from processo_seletivo.interface import responsaveis as r
+from tests.fixtures.andamento import certame_s1
+from tests.interface.conftest import identificar
+
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
+
+
+@pytest.fixture
+def base(gestor, api_client, manager_headers, process_payload, seletor_ligado):
+    return gestor, api_client, manager_headers, process_payload
+
+
+@pytest.fixture
+def leituras(monkeypatch):
+    """Os Editais em que a página leu o resolvedor da `161`."""
+    chamadas = []
+    original = r.ler
+
+    def espiao(edital):
+        chamadas.append(edital.id)
+        return original(edital)
+
+    monkeypatch.setattr(r, "ler", espiao)
+    return chamadas
+
+
+def abrir(client, **filtros):
+    resposta = client.get(reverse("interface:minhas-etapas"), filtros)
+    assert resposta.status_code == 200
+    return resposta.context, resposta.content.decode()
+
+
+def linhas(grupos):
+    return [linha for grupo in grupos for linha in grupo.linhas]
+
+
+# --- US1: a presidência, e o resumo e os filtros (FR-10316) -------------------------------------
+
+
+def test_a_presidencia_tem_o_grupo_e_o_resumo_e_os_filtros_valem_para_ele(client, base, leituras):
+    certame = certame_s1(*base)
+    edital = certame["edital"]
+    identificar(client, "maria", [])
+    contexto, html = abrir(client)
+    atividades = contexto["atividades"]
+
+    assert atividades.com_outros, "o certame tem ato de outro papel"
+    assert leituras == [edital.id], "o resolvedor uma vez, no Edital com linha (R-003)"
+    assert contexto["resumo"].com_outros == atividades.quantas_com_outros
+    assert all(linha.bases == (at.PRESIDENCIA,) for linha in linhas(atividades.com_outros))
+    assert "Aguardando outros responsáveis" in html
+    assert not atividades.para_fazer or 'id="com_outros" open' not in html, (
+        "recolhido quando há o que fazer (UX-1500 da `196`)"
+    )
+
+    so_ele, html = abrir(client, situacao=at.COM_OUTROS)
+    assert so_ele["atividades"].com_outros and not so_ele["atividades"].requerem
+    assert 'id="com_outros" open' in html, "o filtro abre o grupo"
+    assert so_ele["resumo"].requerem == contexto["resumo"].requerem, "o resumo é o de antes"
+
+    do_edital, _ = abrir(client, edital=str(edital.id))
+    assert linhas(do_edital["atividades"].com_outros) == linhas(atividades.com_outros)
+    da_conducao, _ = abrir(client, papel=at.PRESIDENCIA.chave)
+    assert linhas(da_conducao["atividades"].com_outros) == linhas(atividades.com_outros)
+
+
+# --- US4: o Gestor, onde ninguém preside (SC-4104) ----------------------------------------------
+
+
+def test_o_gestor_tem_o_grupo_so_onde_ninguem_preside(client, base):
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    certame = certame_s1(*base)
+    identificar(client, "carlos", ["gestor"])
+    contexto, html = abrir(client)
+    assert not contexto["atividades"].com_outros
+    assert 'id="com_outros"' not in html
+
+    MembroComissao.objects.filter(processo=certame["edital"].processo).update(
+        ativo=False, inativado_em=timezone.now()
+    )
+    contexto, html = abrir(client)
+    grupo = linhas(contexto["atividades"].com_outros)
+    assert grupo, "sem presidência ativa, o Gestor conduz, e vê o que está com outro papel"
+    assert all(linha.bases == (at.GESTAO,) for linha in grupo)
+    assert 'id="com_outros"' in html
+
+
+# --- US5: quem não conduz (SC-4104, FR-10301, FR-10322) -----------------------------------------
+
+
+@pytest.mark.parametrize(
+    "subject, papeis",
+    [("joao", []), ("pessoa.publicadora", ["publicador"]), ("pessoa.julgadora", ["julgador"])],
+    ids=["membro", "publicador", "julgador"],
+)
+def test_quem_nao_conduz_nao_tem_o_grupo_nem_paga_o_resolvedor(
+    client, base, leituras, subject, papeis
+):
+    certame_s1(*base)
+    identificar(client, subject, papeis)
+    contexto, html = abrir(client)
+    assert not contexto["atividades"].com_outros
+    assert contexto["resumo"].com_outros == 0
+    assert 'id="com_outros"' not in html and "com outros responsáveis" not in html
+    assert leituras == []
+
+
+# --- FR-10319, SC-4107: nada se grava ------------------------------------------------------------
+
+
+def test_abrir_a_pagina_com_o_grupo_nao_grava_nada(client, base):
+    certame_s1(*base)
+    identificar(client, "maria", [])
+    abrir(client)  # aquece a sessão
+    with CaptureQueriesContext(connection) as capturadas:
+        contexto, _ = abrir(client)
+    assert contexto["atividades"].com_outros
+    for consulta in capturadas:
+        sql = consulta["sql"].lstrip().upper()
+        assert sql.startswith(("SELECT", "SAVEPOINT", "RELEASE SAVEPOINT")), consulta["sql"]
+
+
+# --- FR-10317: o grupo não é trabalho da pessoa --------------------------------------------------
+
+
+def test_so_com_linhas_do_grupo_a_pagina_diz_que_nada_depende_de_voce_e_o_mostra_aberto(
+    client, seletor_ligado, monkeypatch
+):
+    """A leitura substituída por uma página só com o grupo: o que o modelo faz com ela."""
+    edital = SimpleNamespace(id=uuid.uuid4(), number="SIM08", year=2026)
+    item = pr.Providencia(
+        natureza=a.RECURSO,
+        chave=(a.RECURSO, "1"),
+        onde="Recursos",
+        lugar="Recursos",
+        ato="Decidir 1 recurso",
+        situacao=a.PENDENTE,
+        responsavel=a.JULGA,
+    )
+    linha = at.Linha(
+        item,
+        edital,
+        (at.PRESIDENCIA,),
+        c.NOMES[c.RESULTADO],
+        0,
+        quem=[],
+        falta="nenhum vínculo de Julgador de recursos registrado na unidade",
+        ver_no_centro=f"/gestao/editais/{edital.id}/#qf-{c.RESULTADO}",
+    )
+    monkeypatch.setattr(
+        at,
+        "ler",
+        lambda *args, **kwargs: at.Atividades(com_outros=[at.Grupo([linha])], preside=True),
+    )
+    identificar(client, "maria", [])
+    contexto, html = abrir(client)
+
+    assert at.NADA_PARA_FAZER in html
+    assert 'id="com_outros" open' in html
+    assert "Decidir 1 recurso" in html
+    assert not contexto["atividades"].para_fazer
