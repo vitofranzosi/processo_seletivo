@@ -14196,7 +14196,12 @@ def fragmento_conferir_referencia(request):
         fonte = (request.GET.get(f"{prefixo}-source") or "").strip()
         # Os zeros à esquerda saem como a gravação os tira (FR-3623); nada mais se transforma.
         referencia = dominio.normalizar(request.GET.get(f"{prefixo}-occurrence") or "")
-        ocorre_em = (request.GET.get(f"{prefixo}-occurrenceAt") or "").strip()
+        # O instante da tela, como a gravação o leria (202, FR-10507): o campo de data e hora chega
+        # sem fuso, e a conferência descarta instante sem fuso; vazio, vale o Evento escolhido.
+        ocorre_em = (
+            forms.instante_do_sorteio(request.GET.get(f"{prefixo}-occurrenceAt"))
+            or (request.GET.get(f"{prefixo}-occurrenceEvent") or "").strip()
+        )
         ato = dominio.SUBMISSAO
 
     if fontes.sabe_conferir(fonte) is not True:

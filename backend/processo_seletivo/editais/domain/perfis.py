@@ -566,6 +566,38 @@ METODO_SEM_A_EXTRACAO = (
 )
 
 
+#: As três recusas do instante da ocorrência, pelo rótulo da tela (202, FR-10509, R-003).
+#:
+#: **Elas citavam `occurrenceAt` e "RFC 3339 com fuso — como 2026-11-20T20:00:00-03:00"**, e
+#: quem as lia era a comissão, na composição: o identificador técnico e o nome de um padrão, e não
+#: o campo nem o que fazer. A composição e a Retificação pedem o instante num campo de data e hora,
+#: no fuso institucional, e o nome do campo é o que a pessoa procura na tela. Ficam no domínio, e
+#: não traduzidas na interface, porque a composição mostra a recusa como veio: traduzir por texto
+#: quebraria na primeira revisão da frase. O que a validação aceita não muda (FR-10510).
+#:
+#: A da ausência mantém "o instante publicado em que a ocorrência acontece", a descrição que as
+#: outras seis recusas de ausência usam para os seus campos (`CAMPOS_DO_METODO`).
+_O_QUE_FAZER_COM_O_INSTANTE = (
+    "Em «Quando a ocorrência acontece», informe a data e a hora da extração ou escolha o Evento do "
+    "Cronograma que a marca."
+)
+INSTANTE_AUSENTE = (
+    "O método do sorteio não declara o instante publicado em que a ocorrência acontece. "
+    f"{_O_QUE_FAZER_COM_O_INSTANTE} Um método declarado pela metade devolve ao dia do sorteio a "
+    "escolha que ele existe para eliminar."
+)
+INSTANTE_ILEGIVEL = (
+    "«Quando a ocorrência acontece» não é uma data e hora válida. "
+    f"{_O_QUE_FAZER_COM_O_INSTANTE} É esse instante que separa 'a fonte ainda não publicou' de "
+    "'a fonte não publicará'."
+)
+INSTANTE_SEM_FUSO = (
+    "«Quando a ocorrência acontece» precisa dizer em que fuso horário a data e a hora estão: sem "
+    "isso, o mesmo texto designaria momentos diferentes conforme quem lê, e a fronteira entre "
+    "'ainda não' e 'não haverá' mudaria de lugar."
+)
+
+
 def espera_a_extracao(metodo) -> bool:
     """O método declara a regra, e nenhum dos dois campos da extração (116, FR-3716)."""
     return isinstance(metodo, dict) and not any(metodo.get(campo) for campo in CAMPOS_DA_EXTRACAO)
@@ -616,6 +648,8 @@ def _validar_metodo_de_sorteio(
                 raise ProfileValidationError(METODO_SEM_A_EXTRACAO)
             continue
         if not metodo.get(campo):
+            if campo == "occurrenceAt":
+                raise ProfileValidationError(INSTANTE_AUSENTE)
             raise ProfileValidationError(
                 f"O método do sorteio não declara {o_que_e} (`{campo}`). Um método declarado pela "
                 "metade devolve ao dia do sorteio a escolha que ele existe para eliminar."
@@ -745,17 +779,9 @@ def _validar_instante_da_ocorrencia(instante) -> None:
 
     lido = parse_datetime(str(instante))
     if lido is None:
-        raise ProfileValidationError(
-            "O instante em que a ocorrência acontece (`occurrenceAt`) deve ser publicado no "
-            "formato RFC 3339 com fuso — como 2026-11-20T20:00:00-03:00. É ele que separa 'a "
-            "fonte ainda não publicou' de 'a fonte não publicará'."
-        )
+        raise ProfileValidationError(INSTANTE_ILEGIVEL)
     if lido.utcoffset() is None:
-        raise ProfileValidationError(
-            "O instante da ocorrência deve declarar o fuso: sem ele, o mesmo texto designaria "
-            "momentos diferentes conforme quem lê, e a fronteira entre 'ainda não' e 'não haverá' "
-            "mudaria de lugar."
-        )
+        raise ProfileValidationError(INSTANTE_SEM_FUSO)
 
 
 def _validar_algoritmo_publicado(algoritmo) -> None:

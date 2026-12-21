@@ -111,6 +111,67 @@ def _instante(dados, chave):
         raise ValueError(f"'{bruto}' não é uma data e hora válidas.") from exc
 
 
+def _instante_com_fuso(texto):
+    """O `datetime` do texto, só quando ele é legível **e** declara o fuso; senão `None`."""
+    try:
+        lido = datetime.fromisoformat(str(texto or "").strip())
+    except ValueError:
+        return None
+    return lido if lido.utcoffset() is not None else None
+
+
+def instante_do_sorteio(digitado, gravado=""):
+    """O instante do método do sorteio, do campo de data e hora para o conteúdo (202, R-001).
+
+    O campo era texto em RFC 3339 com fuso, e quem compõe o Edital não lê RFC 3339 (o E-22 da
+    descoberta do rito do sorteio). O `datetime-local` manda data e hora sem fuso; o fuso que falta
+    é o institucional, o mesmo do Cronograma e da Retificação.
+
+    **O que já traz o deslocamento passa como veio**: é a forma da importação, do assistente e das
+    fixtures, e não há o que converter. **O ilegível também**: a recusa dele é da validação de
+    domínio, que diz o que falta (FR-10510), e não desta conversão.
+
+    **O mesmo minuto devolve o gravado** (202, D-001). O campo vai só até o minuto e não guarda
+    deslocamento: reconstruir o valor a cada gravação reescreveria `…T21:00:00-02:00` como
+    `…T20:00:00-03:00` e apagaria os segundos de `…T20:00:30-03:00` — o mesmo instante, ou quase,
+    alterado sem que ninguém tocasse no campo. A Retificação resolve o mesmo problema comparando ao
+    minuto (`_mesmo_instante`); aqui o gravado chega pelo campo oculto, porque o método é lido
+    inteiro do formulário.
+
+    É também a leitura do "Conferir na Caixa", sem o gravado: a conferência descarta instante sem
+    fuso, e sem esta conversão ela perderia a data declarada (R-005).
+    """
+    texto = str(digitado or "").strip()
+    if not texto:
+        return ""
+    try:
+        lido = datetime.fromisoformat(texto)
+    except ValueError:
+        return texto
+    if lido.utcoffset() is not None:
+        return texto
+    anterior = _instante_com_fuso(gravado)
+    if anterior is not None and anterior.astimezone(ZONA).replace(
+        second=0, microsecond=0, tzinfo=None
+    ) == lido.replace(second=0, microsecond=0):
+        return str(gravado).strip()
+    return lido.replace(tzinfo=ZONA).isoformat(timespec="seconds")
+
+
+def instante_no_campo(gravado):
+    """O instante gravado como o `datetime-local` o mostra: fuso institucional, ao minuto (R-004).
+
+    Ao minuto porque o valor com segundos diferentes de zero reprova o `step` padrão do campo, e o
+    navegador recusaria enviar o formulário da etapa inteira; os segundos sobrevivem pelo oculto.
+    Vazio para o que não é instante com fuso — o campo não sabe mostrá-lo, e a gravação seguinte o
+    recusa como ausente (FR-10506), em vez de regravá-lo em silêncio.
+    """
+    lido = _instante_com_fuso(gravado)
+    if lido is None:
+        return ""
+    return lido.astimezone(ZONA).strftime("%Y-%m-%dT%H:%M")
+
+
 def _modalidades(dados, prefixo):
     """As modalidades de um Perfil, em campos próprios.
 
@@ -393,9 +454,11 @@ def _metodo_de_sorteio(dados, base):
     # **O instante escolhido entre os Eventos do Cronograma** (051, FR-929). O valor da escolha é o
     # próprio instante, em RFC 3339 — nenhuma consulta aqui, e o forjado passa pela validação de
     # formato de sempre. O digitado vale sobre o escolhido: é assim que se diverge do Cronograma.
-    valores["occurrenceAt"] = valores["occurrenceAt"] or _texto(
-        dados, f"{base}-draw-occurrenceEvent"
-    )
+    # O digitado chega do campo de data e hora, sem fuso, e o oculto traz o gravado para que
+    # regravar sem tocar não o reescreva (202, FR-10502, FR-10504).
+    valores["occurrenceAt"] = instante_do_sorteio(
+        valores["occurrenceAt"], _texto(dados, f"{base}-draw-occurrenceAtGravado")
+    ) or _texto(dados, f"{base}-draw-occurrenceEvent")
     regra_normalizacao = _texto(dados, f"{base}-draw-normalizationRule")
     regra_substituicao = _texto(dados, f"{base}-draw-substitutionRule")
     # **A frase gerada da regra, quando ninguém escreveu outra** (051, FR-930). Só no vazio, e só
@@ -527,6 +590,9 @@ def _metodo_para_exibicao(metodo):
         "drawSource": declarado.get("source") or "",
         "drawOccurrence": declarado.get("occurrence") or "",
         "drawOccurrenceAt": declarado.get("occurrenceAt") or "",
+        # O gravado como o campo de data e hora o mostra (202, R-004). O texto gravado continua em
+        # `drawOccurrenceAt`: é ele que marca o Evento escolhido e que o oculto devolve.
+        "drawOccurrenceAtNoCampo": instante_no_campo(declarado.get("occurrenceAt")),
         "drawDerivation": declarado.get("derivation") or "",
         "drawNormalizationRule": normalizacao.get("rule") or "",
         "drawNormalizationText": normalizacao.get("text") or "",
