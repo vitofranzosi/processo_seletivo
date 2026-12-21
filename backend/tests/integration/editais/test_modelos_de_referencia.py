@@ -306,7 +306,7 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
         alvo = (
             int(regra["targetCount"])
             if regra["targetKind"] == faixa.ALVO_FIXO
-            else perfil.get("immediateVacancies")
+            else _vagas_do_quadro(perfil, None)
         )
     corte = corte_da_ordem(
         regra,
@@ -327,7 +327,8 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
 
 
 def verificar_configuracao(oferta, perfil, marco, derivado, esperado):
-    """O que o efeito declara e a simulação não alcança: corte, cadastro, convocação, recurso.
+    """O que o efeito declara e a simulação não alcança: corte, cadastro, convocação, recurso,
+    quadro e sequência de convocação.
 
     Cada chave é opcional, e só a declarada se confere — mas a declarada se confere contra o
     derivado, e não contra o arquivo: é o derivado que conduz o certame.
@@ -360,6 +361,27 @@ def verificar_configuracao(oferta, perfil, marco, derivado, esperado):
             assert perfil.get(campo) == esperado[chave], (
                 f"{rotulo}: {campo} é {perfil.get(campo)!r}, e a cláusula diz {esperado[chave]!r}"
             )
+    codigos = {str(m["id"]): m["code"] for m in perfil.get("competitionModalities") or []}
+    if "quadro" in esperado:
+        obtido = {
+            codigos.get(str(linha.get("modalityId")), "AMPLA"): linha.get("immediateVacancies")
+            for linha in perfil.get("vacancyTable") or []
+        }
+        assert obtido == esperado["quadro"], (
+            f"{rotulo}: o quadro é {obtido}, e a cláusula diz {esperado['quadro']}"
+        )
+    if "sequencia" in esperado:
+        sequencia = perfil.get("convocationSequence") or {}
+        obtida = {
+            "posicoes": [
+                codigos[str(p)] if p else "AMPLA" for p in sequencia.get("positions") or []
+            ],
+            "fim": sequencia.get("endRule"),
+        }
+        assert obtida == esperado["sequencia"], (
+            f"{rotulo}: a sequência de convocação é {obtida}, e a cláusula diz "
+            f"{esperado['sequencia']}"
+        )
     if "reversao" in esperado:
         obtida = (perfil.get("vacancyReversion") or {}).get("kind")
         assert obtida == esperado["reversao"], (

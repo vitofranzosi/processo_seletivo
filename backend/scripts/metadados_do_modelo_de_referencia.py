@@ -35,6 +35,8 @@ REFERENCIAS = {
     "ingresso-por-sorteio-com-reserva": ("28/2026", "edital-028-2026.json"),
     "bolsistas-por-titulos-e-entrevista": ("14/2026", "edital-014-2026.json"),
     "bolsista-por-carta-e-entrevista": ("47/2025", "edital-047-2025.json"),
+    "ingresso-por-titulos-com-reserva": ("154/2025", "edital-154-2025.json"),
+    "cadastro-de-reserva-por-titulos-com-reserva-de-vagas": ("89/2026", "edital-089-2026.json"),
 }
 
 

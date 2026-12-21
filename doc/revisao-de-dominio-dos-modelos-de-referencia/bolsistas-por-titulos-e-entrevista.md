@@ -1,11 +1,12 @@
 # Revisão de domínio — modelo 5: Seleção de bolsistas por títulos e entrevista, com vagas por código
 
-> **Status: Proposta do agente — aguarda aprovação do usuário. Recomendação: fora desta leva**
-> (FR-10441). A pergunta M5-6 — os grupos de prioridade — muda quem é selecionado, e o GPS não a
-> representa; o modelo não entra no catálogo, e este registro diz por quê. **Fazer o merge do PR que
-> traz este registro equivale a aprovar as respostas recomendadas, inclusive a de deixar o modelo
-> fora.** Recusar a recomendação é pedir, no PR, a versão com a limitação aceita — que o agente não
-> fez, porque ela publicaria uma ordem contrária à norma que o próprio edital cita.
+> **Status: fora da leva, por decisão do usuário de 21/12** (FR-10441). A M5-6 — os grupos de
+> prioridade — está respondida: o 14/2026 segue o art. 20 da Portaria CAPES nº 309/2024, que põe os
+> docentes efetivos do campus à frente na Entrevista, e o GPS não representa grupos de prioridade; um
+> modelo sem eles levaria a um Edital UAB em desacordo com a portaria. O modelo não tem versão no
+> catálogo, e espera uma spec dos grupos de prioridade (a lacuna "grupos de prioridade na convocação
+> para a Etapa" do estudo de 16/12). **O modelo 7 (114/2026) sai pelo mesmo motivo.** As outras
+> perguntas ficam respondidas como proposta, para servir à versão que vier depois daquela spec.
 
 | | |
 |---|---|
@@ -22,7 +23,7 @@
 
 ## A pergunta que decide: M5-6 — grupos de prioridade **[expressa]**
 
-> **Resposta recomendada:** **fora** — o modelo sai da leva com este registro.
+> **Resposta: fora — decidida pelo usuário em 21/12.** O modelo sai da leva com este registro.
 
 **O que o 14/2026 manda.** "O processo seletivo atenderá a Portaria nº 309, de 27 de setembro de
 2024, conforme artigo 20: [...] os processos seletivos deverão priorizar a participação dos docentes
@@ -146,8 +147,8 @@ o modelo da leva sozinha.
 
 ## O que encerra esta revisão (evidência)
 
-- [x] **Este registro, com cada pergunta respondida**, e a resposta **"fora"** na M5-6. **Falta a
-  aprovação do usuário**, que é o merge do PR.
+- [x] **Este registro, com cada pergunta respondida**, e a resposta **"fora"** na M5-6, **decidida
+  pelo usuário em 21/12**.
 - [ ] As respostas aplicadas ao `v1.json` — **não se aplica**: o modelo sai da leva.
 - [ ] A prévia do documento — **não se aplica**.
 - [ ] A entrada no catálogo — **não se aplica**.

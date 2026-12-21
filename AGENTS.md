@@ -317,8 +317,9 @@ cujo cadastro é de uma entrega futura. As sugestões não chamam o modelo; a pe
 custa.
 
 **Os modelos do GPS (201) moram no código, e cada um entra com a revisão de domínio dele.**
-`editais/referencia/catalogo.py` traz os quatro da primeira leva (1, 2, 3 e 8 do estudo de 16/12; o 5
-ficou fora, com o motivo no registro). Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
+`editais/referencia/catalogo.py` traz os seis da primeira leva (1, 2, 3, 4, 6 e 8 do estudo de 16/12;
+o 5 e o 7 ficaram fora pelos grupos de prioridade da Portaria CAPES nº 309/2024, com o motivo no
+registro). Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
 (compor, `--reescrever`, `--exportar`, `--previa`) e de `scripts/metadados_do_modelo_de_referencia.py`,
 num banco descartável; a reescrita, os metadados, a prévia e o registro da revisão ficam em
 `doc/revisao-de-dominio-dos-modelos-de-referencia/`. Os casos do código continuam no modelo sintético

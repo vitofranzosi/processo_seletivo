@@ -19,7 +19,7 @@ revisão de domínio, e não desta nota.*
    mexe só na tela: "o que a validação aceita não muda".
 2. **Cada modelo reconstruído com o GPS de hoje.** Pelo roteiro `backend/scripts/gerar_modelo_de_referencia.py`
    (T042), num banco descartável: a importação oficial do arquivo-modelo de 16/12, com as respostas do
-   catálogo de 16/12, e a composição da Classificação pelo `replace_draft`. **Os cinco se compuseram
+   catálogo de 16/12, e a composição da Classificação pelo `replace_draft`. **Os sete (os cinco da primeira proposta e o 4 e o 6, que entraram por decisão de 21/12) se compuseram
    sem recusa.**
 3. **Os achados da submissão, comparados com os de 16/12.** Os de hoje (`validate_for_publication`
    sobre o rascunho) contra os que a construção de 16/12 gravou
@@ -32,13 +32,15 @@ revisão de domínio, e não desta nota.*
    | 3 — sorteio com reserva (28/2026) | as 41 advertências | + o impeditivo da extração do sorteio |
    | 5 — títulos e entrevista (14/2026) | as 28 advertências | nada |
    | 8 — carta e entrevista (47/2025) | as 9 advertências | nada |
+   | 4 — títulos com reserva (154/2025) | 37 das 49 advertências | **saem os 5 avisos de quadro diferente do percentual** (a decisão da SECTI, abaixo); os anexos citados caem de 7 para 4 avisos com a reescrita |
+   | 6 — cadastro de reserva por títulos (89/2026) | 12 das 23 advertências | os anexos citados caem de 11 para 6 avisos com a reescrita |
 
    **O impeditivo novo não é regra nova**: em 16/12 a base de cada modelo de sorteio era composta com
    uma extração estimada, para poder ser publicada; o modelo de referência não traz extração nenhuma
    (FR-10407), e a submissão do derivado a pede — é o impedimento que cada modelo declara em
-   `verificacao.impedimentos_esperados`. **A advertência da `199` não aparece em nenhum dos cinco**:
-   nos modelos 5 e 8, toda Etapa classificatória é enumerada por um marco. **A `193` não gera item
-   novo**: o conteúdo canônico dos cinco tem `coincidentCpfRule` nulo — a regra de CPF coincidente
+   `verificacao.impedimentos_esperados`. **A advertência da `199` não aparece em nenhum deles**:
+   nos modelos de pontuação, toda Etapa classificatória é enumerada por um marco. **A `193` não gera item
+   novo**: o conteúdo canônico de todos tem `coincidentCpfRule` nulo — a regra de CPF coincidente
    deixou de ser configuração do Edital, e nenhum modelo a carrega.
 4. **Cada limitação, contra o código que a produz.** A tabela abaixo diz onde se conferiu.
 
@@ -79,8 +81,35 @@ revisão de domínio, e não desta nota.*
 | A mobilidade entre perfis (item 10) fica só no texto | **confirmada** | nenhum conceito de mobilidade entre Perfis |
 
 **A primeira limitação muda quem é selecionado, e não pode ficar no texto** — por isso o modelo 5 fica
-fora desta leva. O motivo, com o exemplo, está no registro da revisão
+fora desta leva, por decisão do usuário de 21/12. O motivo, com o exemplo, está no registro da revisão
 ([bolsistas-por-titulos-e-entrevista.md](revisao-de-dominio-dos-modelos-de-referencia/bolsistas-por-titulos-e-entrevista.md)).
+
+### Modelo 4 — Ingresso em curso por análise de títulos, com reserva de vagas (154/2025)
+
+*Entrou na leva por decisão do usuário de 21/12, depois da primeira versão desta nota.*
+
+| Limitação de 16/12 | Estado | Onde se conferiu |
+|---|---|---|
+| A reserva para professores da SECTI dentro de cada polo não tem representação: o modelo soma as duas partes do quadro | **mudou — decisão do usuário de 21/12** | é convênio do Cefor, e não regra que outra Unidade herde: o quadro passa a ser o do público geral (25, 2 e 9), e o detalhe avisa que reserva a um público específico pede Perfis separados |
+| O GPS avisa que o quadro dá 3 vagas PcD onde o percentual publicado daria 2 | **resolvida pela mesma decisão** | 2 em 36 são os 5%, e 9 em 36 os 25%: os cinco avisos `vacancy_row_percentage_divergence` somem |
+| Cinco documentos com condição não entram | **confirmada** | como no modelo 1 |
+| O comprovante de colação de grau, entregue depois do início do curso, fica só no texto | **confirmada** | nenhum documento com prazo depois do início do curso |
+
+### Modelo 6 — Cadastro de reserva por títulos, com reserva por ordem de convocação (89/2026)
+
+*Entrou na leva por decisão do usuário de 21/12, depois da primeira versão desta nota.*
+
+| Limitação de 16/12 | Estado | Onde se conferiu |
+|---|---|---|
+| As submodalidades da PPIQ (pretos e pardos, indígenas, quilombolas) viram uma lista só | **mudou — decisão do usuário de 21/12** | PPIQ única, e o texto do modelo passa a dizer PPIQ nas posições da tabela; separar depende da `158`, em rascunho |
+| O que acontece depois da 50ª posição não está no edital | **resolvida** | a resposta institucional registrada pela `184` (nona decisão, item 4): a tabela recomeça da 1ª; o Perfil declara a regra de fim `RESTART`, e o texto o diz |
+| A lista PTT entra sem Regra Normativa | **confirmada** | a importação de hoje deixou de fora as duas Regras sem percentual (`percentual_nao_declarado`) |
+| Seis documentos com condição não entram | **confirmada** | como no modelo 1 |
+| O limite de até três convocados por código para a entrevista fica só no texto | **confirmada** | nenhum limite de convocados por Etapa restrita |
+
+**O 89/2026 não tem grupos de prioridade**, embora seja edital UAB: o art. 20 da Portaria CAPES nº
+309/2024 fala de Professor Formador e de Professor Conteudista, e o Mediador Pedagógico não é nenhum
+dos dois. O modelo 7 (114/2026, professores) sai pelo mesmo motivo do 5.
 
 ### Modelo 8 — Seleção de bolsista por carta e entrevista (47/2025)
 
