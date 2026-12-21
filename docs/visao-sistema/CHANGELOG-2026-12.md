@@ -823,3 +823,34 @@ Esta atualização documenta a spec 161, segunda entrega do estudo "Minhas ativi
 - A *Maturidade* não foi recontada. A 161 não acrescenta tabela nem migration.
 - Ninguém da equipe percorreu o bloco (SC-2297).
 
+# Atualização de 21/12/2026 da Visão do Sistema: o que eu conduzo e está com outra pessoa (200, MA-2)
+
+Esta atualização documenta a spec 200, a MA-2 do plano de evolução de Minhas atividades, depois dos merges do #663 (a documentação da 161) e do #664 (a implementação), com a `main` em `bee52e21`.
+
+## O que mudou na documentação
+
+- **Seção nova, `#aguardando-outros-responsaveis`**, dentro de Minhas atividades. Ela descreve:
+  - quem vê o grupo: a presidência ativa e, sem presidência ativa, o Gestor;
+  - as linhas: as providências *Pendente* e *Obsoleto* de outro papel, nos Editais publicados que a pessoa conduz, sem repetir linha dos outros grupos;
+  - com quem: o papel no texto do Centro e os nomes do resolvedor da 161, ou a ausência na frase da 161;
+  - "Ver no Centro", que abre o Centro com o bloco "Quem faz o quê neste Edital" já aberto, na frente do ato;
+  - as datas sem "Vencida" e no passado quando passaram;
+  - o resumo com "N com outros responsáveis", que conta para o limiar de cinco linhas (decisão do usuário de 21/12, T033: "Sim, como está"), e os filtros;
+  - a nota de cobertura e o custo, com os tetos do resolvedor;
+  - o que fica aberto: o SC-4110, de validação com pessoas, e a ideia de nomear quem elabora Retificações na linha de *Impedidas*, registrada para o usuário decidir.
+- **Minhas atividades:** o título cita a 200; a tabela "A página" ganha a linha do grupo, e o resumo e os filtros dizem o que mudou; a lacuna "o que está com outra pessoa" passa a dizer só o que continua fora, os atos de antes da publicação.
+- **A seção da 161:** deixa de dizer que a linha impedida sem quem resolva é pergunta da MA-2, e diz o que a 200 decidiu; o resolvedor, "peça comum", passa a dizer que a MA-2 o lê.
+- **A seção antiga "Quem faz o quê neste Edital" (161), com o selo *Previsto*,** saiu: descrevia a spec ainda sem código, e repetia o id `quem-faz-o-que` da seção implementada.
+- **Novidades:** 144 notas, de 15/09 a 21/12 (57 funcionalidades, 60 melhorias e 27 correções; 22 transformadoras, 72 relevantes e 50 incrementais; 118 com exemplo), com a nota da 200; o parágrafo da curadoria registra o #663.
+- **Cabeçalho e histórico das revisões:** a linha da 200.
+
+## Como foi conferido
+
+- As afirmações da seção foram conferidas no código da `main` em `bee52e21`: `interface/atividades.py` (o grupo, o resumo, os filtros e a nota de cobertura), `_atividade_com_outros.html`, `interface/responsaveis.py` (a memória da requisição) e os tetos de `tests/performance/test_minhas_atividades_em_escala.py`.
+- O grupo foi percorrido no navegador antes do merge, no banco de demonstração com C04 e C08, a 1280, 1024 e 375 pixels.
+- O roteiro de curadoria das Novidades diz *"Nada pendente"*. O #663, de documentação com nota, entrou no grupo desses PRs em `curadoria.toml`, e o motivo do #659 passou a apontar a nota do #664.
+
+## Limites registrados
+
+- A *Maturidade* não foi recontada. A 200 não acrescenta tabela nem migration.
+- Ninguém da equipe percorreu o grupo (SC-4110).
