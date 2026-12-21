@@ -83,6 +83,9 @@ MODULOS_DE_VIEW = (
     # A importação por arquivo (183): o porteiro é a pergunta do cartão da Identificação, e os
     # downloads da skill recusam o nome fora da lista literal.
     RAIZ / "processo_seletivo/interface/importacao.py",
+    # A biblioteca de Modelos de Edital (188) e os modelos do GPS (201): a porta do Edital de
+    # destino e as duas aplicações sem destino. Entrou com a `201`; até ali as da `188` escapavam.
+    RAIZ / "processo_seletivo/interface/modelos_de_edital.py",
 )
 INVENTARIO = RAIZ.parent / "specs/033-navegacao-por-capacidade/inventario-das-negativas.md"
 

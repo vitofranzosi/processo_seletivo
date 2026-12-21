@@ -51,6 +51,9 @@ TELAS = (
     # lista é literal e não `glob`, por decisão escrita acima, e sem esta linha a tela escaparia da
     # regra em silêncio — ninguém veria falha nenhuma.
     "matriculas.html",
+    # O detalhe do modelo do GPS (201), no commit em que nasce. Hoje não usa nenhum dos três termos,
+    # e os três pares pulam — três pulados a mais —; entra para que o primeiro uso seja cobrado.
+    "modelo_de_referencia.html",
 )
 
 #: O termo e o que o casa, singular e plural. Sem acento no padrão porque a comparação normaliza —

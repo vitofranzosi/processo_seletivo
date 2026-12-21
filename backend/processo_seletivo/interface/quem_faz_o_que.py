@@ -188,12 +188,14 @@ class Bloco:
 # ---------------------------------------------------------------------------------------------
 
 
-def _etapa_da(item):
-    chave = item.p.chave or ()
+def etapa_da(providencia):
+    """A Etapa de uma providência, pela chave que a derivação lhe dá. A MA-2 (`200`) também a lê."""
+    chave = providencia.chave or ()
     return str(chave[1]) if len(chave) > 1 and chave[0] == "etapa" else None
 
 
-def _falta(responsavel, sem_presidencia):
+def frase_da_falta(responsavel, sem_presidencia):
+    """A ausência dita com o que foi lido (FR-6909). A MA-2 (`200`, FR-10310) diz a mesma frase."""
     if responsavel == a.AVALIA:
         return "nenhum membro alocado a esta Etapa"
     if responsavel == a.SETOR:
@@ -213,7 +215,7 @@ def _linha(item, bases, *, ativo, urls):
     p = item.p
     if p.situacao not in a.A_PRATICAR:
         return Linha(item)
-    quem = bases.quem_pratica(p.responsavel, etapa_id=_etapa_da(item), perfil_id=p.perfil_id)
+    quem = bases.quem_pratica(p.responsavel, etapa_id=etapa_da(p), perfil_id=p.perfil_id)
     if quem is None:
         return Linha(item)
     da_comissao = p.responsavel in _DA_COMISSAO
@@ -226,7 +228,7 @@ def _linha(item, bases, *, ativo, urls):
     return Linha(
         item,
         [],
-        falta=_falta(p.responsavel, sem_presidencia),
+        falta=frase_da_falta(p.responsavel, sem_presidencia),
         # A condução conta na presidência; a avaliação, na Etapa (R-009).
         conta=p.responsavel not in (a.CONDUZ, a.AVALIA, a.CONFERE),
         nota=NOTA_SEM_PRESIDENCIA if p.responsavel in (a.CONDUZ, a.CONFERE) else "",

@@ -794,6 +794,67 @@ Esta atualização documenta a spec 199 (COMP-2 do plano da auditoria de 17/12),
 - A *Maturidade* não foi recontada. Os números continuam os de 17/12, sobre `e9c017ee`; a 199 acrescenta uma migration (`editais/0038`) e uma tabela mutável, e a 196 a 198 também entraram depois dessa contagem.
 - Nenhuma tela foi percorrida para esta revisão. O teste visual da 199 foi feito antes do merge, no PR #657.
 
+# Atualização de 21/12/2026 da Visão do Sistema: quem faz o quê no Centro (161)
+
+Esta atualização documenta a spec 161, segunda entrega do estudo "Minhas atividades" de 12/11, depois do merge do #660, com a `main` em `4595bd04`.
+
+## O que mudou na documentação
+
+- **Seção nova, `#quem-faz-o-que`**, logo depois do Centro de Controle. Ela descreve:
+  - quem vê o bloco: quem já vê "Onde cada lista está";
+  - as frentes, que são as fases do Centro, e as linhas, que são as mesmas providências, com "Quem pode:" e a base de cada nome;
+  - as Etapas com os alocados e as pendentes na Mesa, a conferência e a designação;
+  - o "sem ninguém", contado uma vez por ausência, e o que não conta;
+  - a nota do Gestor, a demonstração sem vínculo e o vocabulário que o bloco não usa;
+  - o resolvedor de responsáveis, peça comum para a MA-2, e a leitura da comissão alinhada ao andamento (D-011 da 161);
+  - o que fica aberto: o SC-2297, os achados A-1 e A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`, e o "GPS não identifica quem resolve" de Minhas atividades, deixado à MA-2.
+- **Novidades:** 143 notas, de 15/09 a 21/12, com a nota da 161; o parágrafo da curadoria registra o #658 e o #659.
+- **Cabeçalho e histórico das revisões:** a linha da 161.
+
+## Como foi conferido
+
+- As afirmações da seção foram conferidas no código da `main` em `4595bd04`: o resolvedor em `interface/responsaveis.py`, a composição em `interface/quem_faz_o_que.py`, o parcial `_quem_faz_o_que.html` e os tetos de `tests/performance/test_andamento_em_escala.py`.
+- O bloco foi percorrido no navegador antes do merge, no banco de demonstração com C08, C12, C16 e C17, a 1440 e a 375 pixels.
+- O roteiro de curadoria das Novidades diz *"Nada pendente"*. O #658, de documentação com nota, entrou no grupo desses PRs em `curadoria.toml`, e o #659, spec da MA-2 sem implementação, ganhou registro próprio.
+- `tests/novidades`, `tests/interface/test_documentacao_do_sistema.py` e `tests/test_citacoes_de_requisito.py` passaram.
+
+## Limites registrados
+
+- A *Maturidade* não foi recontada. A 161 não acrescenta tabela nem migration.
+- Ninguém da equipe percorreu o bloco (SC-2297).
+
+# Atualização de 21/12/2026 da Visão do Sistema: o que eu conduzo e está com outra pessoa (200, MA-2)
+
+Esta atualização documenta a spec 200, a MA-2 do plano de evolução de Minhas atividades, depois dos merges do #663 (a documentação da 161) e do #664 (a implementação), com a `main` em `bee52e21`.
+
+## O que mudou na documentação
+
+- **Seção nova, `#aguardando-outros-responsaveis`**, dentro de Minhas atividades. Ela descreve:
+  - quem vê o grupo: a presidência ativa e, sem presidência ativa, o Gestor;
+  - as linhas: as providências *Pendente* e *Obsoleto* de outro papel, nos Editais publicados que a pessoa conduz, sem repetir linha dos outros grupos;
+  - com quem: o papel no texto do Centro e os nomes do resolvedor da 161, ou a ausência na frase da 161;
+  - "Ver no Centro", que abre o Centro com o bloco "Quem faz o quê neste Edital" já aberto, na frente do ato;
+  - as datas sem "Vencida" e no passado quando passaram;
+  - o resumo com "N com outros responsáveis", que conta para o limiar de cinco linhas (decisão do usuário de 21/12, T033: "Sim, como está"), e os filtros;
+  - a nota de cobertura e o custo, com os tetos do resolvedor;
+  - o que fica aberto: o SC-4110, de validação com pessoas, e a ideia de nomear quem elabora Retificações na linha de *Impedidas*, registrada para o usuário decidir.
+- **Minhas atividades:** o título cita a 200; a tabela "A página" ganha a linha do grupo, e o resumo e os filtros dizem o que mudou; a lacuna "o que está com outra pessoa" passa a dizer só o que continua fora, os atos de antes da publicação.
+- **A seção da 161:** deixa de dizer que a linha impedida sem quem resolva é pergunta da MA-2, e diz o que a 200 decidiu; o resolvedor, "peça comum", passa a dizer que a MA-2 o lê.
+- **A seção antiga "Quem faz o quê neste Edital" (161), com o selo *Previsto*,** saiu: descrevia a spec ainda sem código, e repetia o id `quem-faz-o-que` da seção implementada.
+- **Novidades:** 144 notas, de 15/09 a 21/12 (57 funcionalidades, 60 melhorias e 27 correções; 22 transformadoras, 72 relevantes e 50 incrementais; 118 com exemplo), com a nota da 200; o parágrafo da curadoria registra o #663.
+- **Cabeçalho e histórico das revisões:** a linha da 200.
+
+## Como foi conferido
+
+- As afirmações da seção foram conferidas no código da `main` em `bee52e21`: `interface/atividades.py` (o grupo, o resumo, os filtros e a nota de cobertura), `_atividade_com_outros.html`, `interface/responsaveis.py` (a memória da requisição) e os tetos de `tests/performance/test_minhas_atividades_em_escala.py`.
+- O grupo foi percorrido no navegador antes do merge, no banco de demonstração com C04 e C08, a 1280, 1024 e 375 pixels.
+- O roteiro de curadoria das Novidades diz *"Nada pendente"*. O #663, de documentação com nota, entrou no grupo desses PRs em `curadoria.toml`, e o motivo do #659 passou a apontar a nota do #664.
+
+## Limites registrados
+
+- A *Maturidade* não foi recontada. A 200 não acrescenta tabela nem migration.
+- Ninguém da equipe percorreu o grupo (SC-4110).
+
 # Atualização de 21/12/2026 da Visão do Sistema: as ações por intenção no Centro (198, incremento B)
 
 Esta atualização documenta o incremento B da spec 198, as ações por intenção (OP-2 do plano da auditoria de 17/12). Em 18/12 ele esperaria a validação com a equipe; em 21/12 o usuário o adiantou (*"quero avançar, comece pelo incremento B"*), e a validação passa a olhar o cartão no sistema. O PR fica em rascunho até ela.

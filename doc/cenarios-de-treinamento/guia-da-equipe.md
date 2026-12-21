@@ -48,7 +48,9 @@ Se um cenário já foi restaurado, a versão nova termina em `-R2`, `-R3`… e a
 ação** estão os atos que dependem de você em todos os Editais da unidade, cada um com o Edital, o
 Perfil, o papel pelo qual é seu e o botão que leva direto à tela do ato: não é preciso abrir Edital
 por Edital. **Impedidas** diz o que está travado e quem resolve; **Aguardando prazo**, recolhida, diz
-o que espera uma data, e de onde a data vem. Quem avalia encontra ali a avaliação pendente; quem foi
+o que espera uma data, e de onde a data vem. Para quem conduz o Edital, **Aguardando outros
+responsáveis**, recolhida e por último, diz o que está parado na mão de outro papel — com quem, pelo
+nome quando há vínculo registrado — e leva ao bloco "Quem faz o quê" do Edital. Quem avalia encontra ali a avaliação pendente; quem foi
 alocado à conferência, **Conferir os documentos**; quem publica, **Publicar o resultado**; quem julga
 recursos, **Decidir recursos**; quem elabora, homologa ou publica Editais, os atos do Edital e da
 Retificação. Na lista de Processos, uma frase aponta para Minhas atividades. Para ver tudo o
@@ -113,6 +115,7 @@ Editais da unidade.
 | Impedidas, com quem resolve | presidência | C21 | *Congelar a relação* — resolve **quem elabora Retificações** |
 | Aguardando prazo, do próprio ato | Publicador | C23 | *Publicar o resultado definitivo de Verificação da autodeclaração* — **disponível em ‹data›**, fim do prazo de recurso |
 | Aguardando prazo, do ato de outro papel | presidência | C08, C23 | o resultado definitivo que espera o recurso — **até ‹data›**, sem papel na linha |
+| Aguardando outros responsáveis | presidência | C08; C04 depois de emitir a ordem | *Decidir 1 recurso* — **com quem julga recursos**; *Publicar o resultado* — **com quem publica resultado**. Sem vínculo registrado na unidade, a linha diz isso; e **Ver no Centro** abre o bloco "Quem faz o quê" na frente do ato |
 
 ## O que observar em todo exercício
 
@@ -210,6 +213,11 @@ São 4 vagas: 3 na ampla concorrência e 1 na cota.
 4. Como **Publicador**, divulgue o resultado preliminar.
 
 **Resultado esperado:** ordem emitida por lista e resultado preliminar público.
+
+**Repare:** entre os passos 3 e 4, abra **Minhas atividades** como `treino.presidencia`, sem papel da
+unidade. *Publicar o resultado* está em **Aguardando outros responsáveis**, **com quem publica
+resultado**: emitida a ordem, o próximo ato não é mais seu. Marque o papel **Publicador** e abra de
+novo: o mesmo ato passa a **Requerem sua ação**, uma vez só.
 
 ## C05 — Avaliação pendente
 
@@ -327,7 +335,11 @@ da 03 ainda sem decisão.
     o recurso. Na página do Edital, a ação *Recursos a instruir* abre a tela de instrução, que diz que
     não há parecer a instruir e que anexar documento exige a permissão de consultar inscrições;
   - para o Julgador, em **Requerem sua ação**: *Decidir recursos (1)*, **como Julgador de recursos**,
-    com o botão que abre o recurso.
+    com o botão que abre o recurso;
+  - para a presidência, no fim da página, em **Aguardando outros responsáveis**: *Decidir 1 recurso*,
+    Edital SIM08/2026, **com quem julga recursos** e "nenhum vínculo de Julgador de recursos
+    registrado na unidade" — o seletor declara o papel na sessão, e não grava vínculo. A linha não
+    tem botão: **Ver no Centro** abre o bloco "Quem faz o quê", na frente Resultado e recursos.
 - **O que a pessoa precisa compreender:**
   - instruir o recurso — levar ao julgamento o que já está na inscrição, como o parecer atacado — é
     da **condução**; decidir é do **Julgador**, que não integra a comissão. Quem avaliou ou emitiu a
