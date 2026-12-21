@@ -1,0 +1,42 @@
+# O demonstrativo do Guia (203, R-011): um percurso real, que prova os guardiões — e não um tutorial.
+#
+# Ele mora só na suíte. Não é revisado pela equipe, não entra na release e não ensina ninguém; a suíte
+# recusa um catálogo da release que tenha o id dele (FR-10718). Os rótulos foram lidos das telas
+# renderizadas no C08 com essas identidades, e a conferência os procura lá a cada execução.
+
+[[tutorial]]
+id = "decidir-recurso-demonstrativo"
+titulo = "Decidir um recurso e acompanhar a decisão"
+resumo = """
+Quando um candidato contestou o resultado e o recurso já foi admitido. Quem julga recursos decide, e
+quem preside a comissão acompanha no Edital.
+"""
+papeis = ["julgador", "presidencia"]
+cenario = "C08"
+specs = ["018", "196", "136"]
+palavras_de_busca = ["julgar recurso", "contestação"]
+documentacao = "recursos"
+antes = "O prazo de recurso está aberto, e o recurso do candidato foi admitido."
+depois = "Decidido o recurso, a presidência cumpre a decisão no Edital."
+
+[[tutorial.passo]]
+texto = """
+Em «Minhas atividades», no grupo «Requerem sua ação», encontre «Decidir recursos» e abra «Recursos — Decidir».
+"""
+tela = "interface:minhas-etapas"
+papeis = ["julgador"]
+
+[[tutorial.passo]]
+texto = """
+Na lista de «Recursos recebidos», o recurso aparece como «Admitido, aguardando julgamento». Abra o protocolo
+dele para decidir.
+"""
+tela = "interface:recursos"
+papeis = ["julgador"]
+
+[[tutorial.passo]]
+texto = """
+No Edital, em «O que fazer agora», acompanhe a fase «Resultado e recursos» até a decisão.
+"""
+tela = "interface:detalhe"
+papeis = ["presidencia"]

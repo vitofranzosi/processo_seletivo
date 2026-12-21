@@ -1,0 +1,61 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Guia do GPS{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <span aria-current="page">Guia do GPS</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/guia-do-gps.css' %}">{% endblock %}
+{% block conteudo %}
+{% comment %}
+O Guia do GPS (203): como fazer cada tarefa, passo a passo. Todos os tutoriais a toda pessoa da
+gestão, e o filtro pelo papel é escolha dela (Q-GUIA-2). O rótulo que a tela mostra vem entre « »,
+como está no texto, e a suíte confere que ele continua na tela. Sem captura de tela (Q-GUIA-4).
+{% endcomment %}
+<h1>Guia do GPS</h1>
+<p class="sub">Como fazer cada tarefa, passo a passo. Para entender como o GPS funciona, veja a <a href="{% url 'interface:documentacao' %}">Documentação do Sistema</a>.</p>
+
+{% if vazio %}
+<p class="vazio">O Guia ainda não tem tutoriais neste ambiente. Enquanto isso, a <a href="{% url 'interface:documentacao' %}">Documentação do Sistema</a> explica cada parte do GPS.</p>
+{% else %}
+<form method="get" class="busca-do-guia" aria-label="Procurar no Guia">
+  <p>
+    <label for="g-busca">Procurar uma tarefa</label>
+    <input type="search" name="q" id="g-busca" value="{{ busca }}">
+  </p>
+  <p>
+    <label for="g-papel">Papel</label>
+    <select name="papel" id="g-papel">
+      <option value="">Todos os papéis</option>
+      {% for p in papeis %}<option value="{{ p.chave }}"{% if p.chave == papel %} selected{% endif %}>{{ p.nome }} ({{ p.quantidade }})</option>{% endfor %}
+    </select>
+  </p>
+  <p class="acoes-da-busca">
+    <button type="submit" class="botao secundario">Procurar</button>
+    {% if filtrado %}<a href="{% url 'interface:guia' %}">Limpar</a>{% endif %}
+  </p>
+</form>
+
+{% if tutoriais %}
+<p class="quantos-tutoriais">{{ tutoriais|length }} tutoria{{ tutoriais|length|pluralize:"l,is" }}</p>
+<ul class="tutoriais">
+  {% for item in tutoriais %}{% with t=item.t %}
+  <li>
+    <details class="tutorial" id="tutorial-{{ t.id }}"{% if item.aberto %} open{% endif %}>
+      <summary>{{ t.titulo }}</summary>
+      <p class="resumo-do-tutorial">{{ t.resumo }}</p>
+      <p><strong>Quem faz:</strong> {{ item.quem|join:", " }}.</p>
+      {% if t.antes %}<p><strong>Antes de começar:</strong> {{ t.antes }}</p>{% endif %}
+      <ol class="passos-do-tutorial">
+        {% for passo in item.passos %}
+        <li>{{ passo.texto }}{% if passo.secao %} <span class="tela-do-passo">Tela: {{ passo.secao }}{% if passo.abrir %} · <a href="{{ passo.abrir }}">Abrir a tela</a>{% endif %}</span>{% endif %}</li>
+        {% endfor %}
+      </ol>
+      {% if t.depois %}<p><strong>Depois:</strong> {{ t.depois }}</p>{% endif %}
+      <p><strong>Pratique no cenário</strong> {{ item.cenario }}, no ambiente de treinamento.</p>
+      {% if item.para_entender %}<p><strong>Para entender:</strong> <a href="{{ item.para_entender }}">a explicação na Documentação do Sistema</a></p>{% endif %}
+    </details>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% else %}
+<p class="vazio">Nenhum tutorial encontrado{% if busca %} para “{{ busca }}”{% endif %}. <a href="{% url 'interface:guia' %}">Limpar a busca e o filtro</a></p>
+{% endif %}
+{% endif %}
+{% endblock %}

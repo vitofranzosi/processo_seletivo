@@ -29,6 +29,11 @@ tela = "interface:minhas-etapas"
 texto = "Confira e escolha «Outro rótulo»."
 tela = "interface:detalhe"
 papeis = ["presidencia"]
+
+[[tutorial.passo]]
+texto = "Em «Cronograma», acrescente os eventos."
+tela = "interface:compor-etapa"
+parametros = { etapa = "cronograma" }    # uma rota, seis telas: o que as distingue
 ```
 
 *O bloco acima mostra a forma; nenhum destes valores é um tutorial.* Na entrega desta spec o arquivo

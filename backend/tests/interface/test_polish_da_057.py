@@ -187,7 +187,9 @@ def test_o_glossario_fica_recolhido_e_a_garantia_a_vista(template):
     )
     recolhido = re.search(
         r'<details class="como-preencher">\s*<summary>Termos desta tela</summary>\s*'
-        r'<p class="definicoes">.*?</p>\s*</details>',
+        # O link ao passo a passo do Guia do GPS (203, FR-10730) é a única coisa que pode vir depois
+        # do glossário, dentro do mesmo bloco.
+        r'<p class="definicoes">.*?</p>\s*(?:\{% passo_a_passo %\}\s*)?</details>',
         fonte,
         re.S,
     )

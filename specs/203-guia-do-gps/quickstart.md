@@ -25,8 +25,9 @@ configuração desligada em produção, passo da presidência declarado para o J
 configuração desligada em produção sem declaração. Cada um confere a mensagem
 `‹id›, passo ‹n›: ‹o que falta›`.
 
-Anote aqui o tempo do caso verde (a montagem do C08 mais as três telas): é o custo por tutorial que a
-primeira leva vai multiplicar (R-008).
+**Medido em 21/12** (serial, máquina livre): os dois casos do demonstrativo, cada um montando o C08,
+levam ~11 s juntos — **~5 s por cenário montado**, o custo por tutorial que a primeira leva vai
+multiplicar (R-008).
 
 ## 3. A desatualização de verdade
 

@@ -1,4 +1,4 @@
-{% extends "interface/base.html" %}
+{% extends "interface/base.html" %}{% load interface_extras %}
 {% block titulo %}Resultado da Etapa — {{ edital }}{% endblock %}
 {% comment %} A trilha do Edital (198, FR-10011): a tela não tinha nenhuma, e a confirmação levava ao portal. {% endcomment %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Resultado da Etapa{% if nome_da_etapa %} — {{ nome_da_etapa }}{% endif %}</span></nav>{% endblock %}
@@ -12,7 +12,7 @@
 <details><summary>Entenda o ato</summary>
   <p><strong>Por quê.</strong> {{ entenda.porque }}</p>
   <p><strong>Ao confirmar.</strong> {{ entenda.ao_confirmar }}</p>
-</details>
+{% passo_a_passo %}</details>
 <form method="get">
   <label for="natureza">Publicação</label>
   <select name="natureza" id="natureza">

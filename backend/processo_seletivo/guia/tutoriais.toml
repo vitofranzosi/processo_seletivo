@@ -1,0 +1,12 @@
+# O Guia do GPS (spec 203). Uma tabela [[tutorial]] por tarefa, na ordem em que as tarefas acontecem no
+# certame, e uma [[tutorial.passo]] por passo. Leia doc/curadoria-do-guia.md antes de escrever.
+#
+# O rascunho é da equipe, em texto livre; quem desenvolve o transcreve aqui, roda os guardiões
+# (tests/guia) e abre o PR, que quem redigiu lê (FR-10742). Outra pessoa da equipe lê o tom (FR-10743).
+#
+# Obrigatórios: id, titulo, resumo, papeis, cenario, specs e ao menos um passo (texto, tela).
+# Opcionais: antes, depois, palavras_de_busca, documentacao, requer_configuracao; no passo, papeis.
+# O rótulo que a tela mostra se escreve entre « » no texto do passo, e é ele que a suíte procura na tela.
+#
+# Vazio de propósito: os tutoriais chegam pelo GUIA-2, leva a leva. O exemplo que prova os guardiões
+# mora em tests/guia/tutoriais_de_teste.toml, e nunca aqui.

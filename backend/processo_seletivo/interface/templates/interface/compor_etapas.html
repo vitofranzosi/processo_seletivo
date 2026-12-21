@@ -1,4 +1,4 @@
-{% extends "interface/compor_base.html" %}{% load estaticos %}
+{% extends "interface/compor_base.html" %}{% load interface_extras %}{% load estaticos %}
 {% block etapa_titulo %}Etapas de Avaliação{% endblock %}
 {% comment %} A seção Barema do cartão da Etapa (146, UX-420, UX-421): só esta etapa a desenha. {% endcomment %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/compor-etapas.css' %}">{% endblock %}
@@ -98,7 +98,7 @@
           duas valem igual. O vídeo só confirma: quem ele não confirma vai à entrevista ao vivo. Fica
           desabilitado enquanto não houver protocolo institucional que o autorize.</dd>
       </dl>
-    </details>
+    {% passo_a_passo %}</details>
     <p class="contadores" data-contador="#etapas-avaliacao" data-item=".etapa" data-singular="Etapa" data-plural="Etapas">
       <span><strong>{{ etapas_avaliacao|length }}</strong> Etapa{{ etapas_avaliacao|length|pluralize:"s" }}</span>
     </p>
