@@ -28,4 +28,5 @@ from tests.fixtures.modelos_de_edital import (  # noqa: E402, F401
     campus,
     curadora,
     vazio_do_cefor,
+    vazio_sem_publicado,
 )

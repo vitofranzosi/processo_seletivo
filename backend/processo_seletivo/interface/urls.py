@@ -1050,6 +1050,18 @@ urlpatterns = [
         name="modelo-de-edital-disponibilizar",
     ),
     path("modelos-de-edital/<uuid:modelo_id>", modelos_de_edital.detalhe, name="modelo-de-edital"),
+    # Os modelos do GPS (201): pela chave textual, sob `gps/`, para não colidir com o identificador
+    # dos modelos da instituição. O detalhe calcula as datas sem gravar; a aplicação é POST.
+    path(
+        "modelos-de-edital/gps/<slug:chave>",
+        modelos_de_edital.detalhe_de_referencia,
+        name="modelo-de-referencia",
+    ),
+    path(
+        "modelos-de-edital/gps/<slug:chave>/aplicar",
+        modelos_de_edital.aplicar_referencia,
+        name="modelo-de-referencia-aplicar",
+    ),
     path(
         "modelos-de-edital/<uuid:modelo_id>/aplicar",
         modelos_de_edital.aplicar,

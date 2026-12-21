@@ -1,0 +1,159 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{{ modelo.nome }} — Modelos de Edital{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/modelos-de-edital.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{{ voltar }}">Modelos de Edital</a> › <span aria-current="page">{{ modelo.nome }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+O detalhe de um modelo do GPS (201, contracts/telas.md), na ordem do da `188` (UX-1122, UX-2101):
+quando usar; com Edital de destino, a data das inscrições, as datas calculadas e a ação; o que vem e
+o que revisar; o que não vem; o modelo inteiro, recolhido; e a origem, no rodapé. Nenhuma ação de
+curadoria (FR-10436): retirar um modelo do GPS é entrega de código.
+{% endcomment %}
+<h1>{{ modelo.nome }}</h1>
+<ul class="etiquetas-do-modelo" aria-label="Características">
+  <li class="etiqueta-origem">Modelo do GPS</li>
+  <li class="etiqueta-categoria">{{ modelo.rotulo_da_categoria }}</li>
+  {% for caracteristica in ficha.caracteristicas %}<li>{{ caracteristica.rotulo }}</li>{% endfor %}
+</ul>
+
+<p class="finalidade-do-modelo"><strong>Quando usar:</strong> {{ modelo.finalidade }}</p>
+
+{% if erro %}<p class="aviso" role="alert">{{ erro }}</p>{% endif %}
+
+{% if destino %}
+<section aria-labelledby="usar-titulo" class="cartao usar-o-modelo">
+  <h2 id="usar-titulo">Usar no Edital {{ destino.number }}/{{ destino.year }}</h2>
+  {% if aplicabilidade.aplicavel %}
+  <p class="aplicabilidade s-aplicavel" role="status"><strong>Pode ser usado neste Edital.</strong></p>
+  {% if not vazio %}
+  <p class="aviso">Este Edital já tem conteúdo composto. Usar o modelo <strong>substitui</strong> o que está nele{% if descarte.perfis %}: {{ descarte.perfis|contagem:"Perfil,Perfis" }}{% endif %}{% if descarte.eventos %}, {{ descarte.eventos|contagem:"evento,eventos" }}{% endif %}{% if descarte.secoes %}, {{ descarte.secoes|contagem:"seção redigida,seções redigidas" }}{% endif %}. Você confirma antes de qualquer coisa ser trocada.</p>
+  {% endif %}
+  {% comment %}
+  A data-âncora (UX-2103): um campo de data, rotulado pela pergunta do modelo, com a orientação de
+  que as outras datas vêm na mesma distância do edital de referência e se mudam no Cronograma. O
+  cálculo é um GET: nada se grava até "Usar este modelo com estas datas".
+  {% endcomment %}
+  <form method="get" action="{% url 'interface:modelo-de-referencia' modelo.chave %}" class="formulario-da-ancora">
+    <input type="hidden" name="edital" value="{{ destino.id }}">
+    <p class="campo">
+      <label for="ancora">{{ modelo.pergunta_da_ancora }}</label>
+      <input type="date" id="ancora" name="ancora" value="{{ ancora|date:'Y-m-d' }}" required aria-describedby="ajuda-ancora{% if erro_da_ancora %} erro-ancora{% endif %}"{% if erro_da_ancora %} aria-invalid="true"{% endif %}>
+      <span class="ajuda" id="ajuda-ancora">As outras datas vêm na mesma distância que tinham no edital de referência, e você pode mudar qualquer uma no Cronograma depois.</span>
+      {% if erro_da_ancora %}<span class="erro" id="erro-ancora" role="alert">{{ erro_da_ancora }}</span>{% endif %}
+    </p>
+    <p class="acoes"><button type="submit" class="botao{% if ficha.datas %} secundario{% endif %}">Calcular as datas</button></p>
+  </form>
+  {% if ficha.datas %}
+  {% comment %}
+  As datas calculadas (FR-10454, UX-2108): duas colunas, o Evento e a data com o dia da semana, e a
+  marca escrita em palavras, e não só em cor. A ação de aplicar fica abaixo da tabela e envia a
+  mesma data: o que se grava é o que está aqui.
+  {% endcomment %}
+  <table class="datas-calculadas">
+    <caption>As datas com as inscrições abrindo em {{ ancora|date:"d/m/Y" }}</caption>
+    <thead><tr><th scope="col">Evento</th><th scope="col">Data calculada</th></tr></thead>
+    <tbody>
+      {% for data in ficha.datas %}
+      <tr>
+        <th scope="row">{{ data.descricao }}</th>
+        <td>{{ data.inicio|date:"d/m/Y" }} ({{ data.dia_do_inicio }}), {{ data.inicio|date:"H:i" }}{% if data.termino %} até {{ data.termino|date:"d/m/Y" }} ({{ data.dia_do_termino }}), {{ data.termino|date:"H:i" }}{% endif %}
+          {% for marca in data.marcas %}<span class="marca-da-data">{{ marca }}</span>{% endfor %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="ajuda verificacao-do-modelo">O GPS confere que este modelo funciona nesta versão; conferir se ele serve ao seu certame é com você e com quem homologa.</p>
+  <form method="post" action="{% url 'interface:modelo-de-referencia-aplicar' modelo.chave %}">
+    {% csrf_token %}
+    <input type="hidden" name="edital" value="{{ destino.id }}">
+    <input type="hidden" name="revisao" value="{{ destino.revision }}">
+    <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+    <input type="hidden" name="ancora" value="{{ ancora|date:'Y-m-d' }}">
+    <p class="navegacao-etapa">
+      <a href="{% url 'interface:compor-etapa' destino.id 'identificacao' %}">Voltar para a composição</a>
+      <button type="submit" class="botao{% if not vazio %} perigoso{% endif %}">{% if vazio %}Usar este modelo com estas datas{% else %}Substituir pelo modelo com estas datas…{% endif %}</button>
+    </p>
+  </form>
+  {% else %}
+  <p class="ajuda verificacao-do-modelo">O GPS confere que este modelo funciona nesta versão; conferir se ele serve ao seu certame é com você e com quem homologa.</p>
+  {% endif %}
+  {% else %}
+  <p class="aplicabilidade s-inaplicavel" role="status"><strong>Não pode ser usado neste Edital.</strong> {{ aplicabilidade.motivo }}</p>
+  <p class="ajuda">A regra que recusa é a de hoje, e o modelo foi preparado antes dela. Uma entrega do GPS traz o modelo revisto.</p>
+  {% endif %}
+</section>
+{% else %}
+<p class="destino-do-modelo">Para usar este modelo, abra um Edital vazio em elaboração e escolha, na etapa Identificação, <strong>Partir de um modelo</strong>. Lá você informa quando abrem as inscrições e confere as datas antes de gravar.</p>
+{% endif %}
+
+<div class="colunas">
+  <section aria-labelledby="vem-titulo" class="cartao">
+    <h2 id="vem-titulo">O que vem</h2>
+    <ul class="o-que-vem">
+      {% if ficha.resumo.perfis %}<li>{{ ficha.resumo.perfis|contagem:"Perfil de vaga,Perfis de vaga" }}, com modalidades e quadro de vagas</li>{% endif %}
+      {% if ficha.resumo.eventos %}<li>{{ ficha.resumo.eventos|contagem:"evento do cronograma,eventos do cronograma" }}, com as datas calculadas a partir das inscrições</li>{% endif %}
+      {% if ficha.resumo.etapas %}<li>{{ ficha.resumo.etapas|contagem:"Etapa de avaliação,Etapas de avaliação" }}</li>{% endif %}
+      {% if ficha.resumo.documentos %}<li>{{ ficha.resumo.documentos|contagem:"documento exigido,documentos exigidos" }}</li>{% endif %}
+      {% if ficha.resumo.secoes %}<li>{{ ficha.resumo.secoes|contagem:"seção redigida,seções redigidas" }}</li>{% endif %}
+    </ul>
+    <p>A classificação, o desempate e o corte vêm como o modelo os declara.</p>
+    {% if ficha.sintese.etapas or ficha.sintese.classificacao %}
+    <h3>Como a seleção acontece</h3>
+    <ol class="sintese-das-etapas">
+      {% for etapa in ficha.sintese.etapas %}
+      <li>{{ etapa.nome }} <span class="ajuda-em-linha">— {{ etapa.forma }}{% if etapa.criterios %}, barema de {{ etapa.criterios|contagem:"critério,critérios" }}{% endif %}</span></li>
+      {% endfor %}
+    </ol>
+    {% if ficha.sintese.classificacao %}<p>Ao final, a classificação é {{ ficha.sintese.classificacao }}.</p>{% endif %}
+    {% endif %}
+  </section>
+  <section aria-labelledby="revisar-titulo" class="cartao">
+    <h2 id="revisar-titulo">O que você revisa</h2>
+    <p class="ajuda">Estas informações vêm do edital de referência. Vêm prontas, mas não valem para o seu Edital até alguém conferi-las — inclusive os trechos que eram da oferta de origem e os anexos que a sua unidade acrescenta.</p>
+    {% include "interface/_itens_a_revisar.html" with grupos=ficha.grupos_a_revisar edital=None %}
+  </section>
+</div>
+
+<section aria-labelledby="nao-vem-titulo" class="cartao nao-vem">
+  <h2 id="nao-vem-titulo">O que não vem</h2>
+  <p>Número, ano, título e Processo Seletivo continuam os do seu Edital. Comissão, agenda das etapas, autoridade que assina e o cabeçalho da unidade não vêm: são do seu certame. Nenhum arquivo anexo vem; os formulários que o texto cita a sua unidade acrescenta na etapa Anexos.</p>
+  {% if ficha.sorteia %}<p>O método do sorteio vem <strong>sem a extração</strong>: o concurso e a data são declarados para o seu certame, e a publicação os pede.</p>{% endif %}
+</section>
+
+{% comment %}
+O modelo inteiro antes de aplicar (FR-10413), recolhido por padrão: o texto de cada seção, os
+nomes de Perfis, Etapas e documentos e o Cronograma em distâncias da data das inscrições. Não é uma
+segunda renderização do documento do Edital — é a leitura do que o modelo traz.
+{% endcomment %}
+<details class="modelo-inteiro">
+  <summary>Leia o modelo inteiro</summary>
+  <h3>Cronograma</h3>
+  <ul>
+    {% for linha in ficha.distancias %}
+    <li><strong>{{ linha.descricao }}</strong> — {{ linha.inicio }}, às {{ linha.hora_do_inicio }}{% if linha.termino %}, até {{ linha.termino }}, às {{ linha.hora_do_termino }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <h3>Perfis de vaga</h3>
+  <ul>{% for nome in ficha.nomes.perfis %}<li>{{ nome }}</li>{% endfor %}</ul>
+  {% if ficha.nomes.etapas %}<h3>Etapas de avaliação</h3>
+  <ul>{% for nome in ficha.nomes.etapas %}<li>{{ nome }}</li>{% endfor %}</ul>{% endif %}
+  {% if ficha.nomes.documentos %}<h3>Documentos exigidos</h3>
+  <ul>{% for nome in ficha.nomes.documentos %}<li>{{ nome }}</li>{% endfor %}</ul>{% endif %}
+  {% for secao in ficha.secoes %}
+  <h3>{{ secao.titulo }}</h3>
+  <p class="texto-da-secao">{{ secao.texto|linebreaksbr }}</p>
+  {% endfor %}
+</details>
+
+<section aria-labelledby="origem-titulo" class="origem-do-modelo">
+  <h2 id="origem-titulo">Origem</h2>
+  <p>{{ ficha.origem }}.</p>
+  {% if modelo.limitacoes %}
+  <p>O que se sabe que este modelo ainda não cobre:</p>
+  <ul class="limitacoes-do-modelo">
+    {% for limitacao in modelo.limitacoes %}<li>{{ limitacao }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="ajuda">O GPS confere a cada entrega que o modelo funciona; se as regras, o texto e a classificação servem ao seu certame é de quem compõe e de quem homologa. Usar um modelo do GPS não aprova o Edital que nasce dele: ele passa por submissão, homologação e publicação como qualquer outro.</p>
+</section>
+{% endblock %}

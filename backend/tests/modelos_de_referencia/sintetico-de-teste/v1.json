@@ -1,0 +1,492 @@
+{
+  "anexos_esperados": [
+    {
+      "conteudo": "Requerimento de atendimento especializado",
+      "por_que_nao_vem": "o formulário é da unidade sintética, e não vem — motivo fora do documento",
+      "rotulo": "ANEXO II"
+    }
+  ],
+  "conteudo": {
+    "attachments": [],
+    "coincidentCpfRule": null,
+    "documentRequirements": [
+      {
+        "attachmentId": null,
+        "id": "00000000-0000-4000-8201-000000000031",
+        "identityEvidenceKind": null,
+        "instructions": "frente e verso",
+        "key": "identidade",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Documento de identificação",
+        "order": 1,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      }
+    ],
+    "drawMethod": {
+      "algorithm": "IFES-SORTEIO-SHA256-v1",
+      "derivation": "a extração de sábado imediatamente anterior à data publicada",
+      "normalization": {
+        "rule": "DIGITOS_EM_SEQUENCIA",
+        "text": "os cinco números sorteados, na ordem dos prêmios"
+      },
+      "source": "Loteria Federal",
+      "substitutionRule": {
+        "rule": "OCORRENCIA_SEGUINTE_DA_MESMA_FONTE",
+        "text": "não havendo extração na data, vale a extração seguinte da mesma fonte"
+      }
+    },
+    "matriculationRequest": null,
+    "maxInscricoesPorCandidato": null,
+    "profiles": [
+      {
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": null,
+            "code": "FINAL",
+            "cutRule": {
+              "continuation": "NONE",
+              "governedStage": "NONE",
+              "surplusCount": 0,
+              "targetCount": 2,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "id": "00000000-0000-4000-8201-000000000004",
+            "name": "Classificação pela análise de títulos",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "00000000-0000-4000-8201-000000000021"
+            ],
+            "tiebreakers": []
+          }
+        ],
+        "code": "PON",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "00000000-0000-4000-8201-000000000006",
+            "name": "Ampla concorrência",
+            "normativeRule": null
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "00000000-0000-4000-8201-000000000006",
+        "id": "00000000-0000-4000-8201-000000000002",
+        "immediateVacancies": 2,
+        "locality": "",
+        "name": "Bolsista de apoio",
+        "requirements": [],
+        "reserveLimit": null,
+        "reserveType": "NONE",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "d5aa4399-eaa7-5085-ae2c-f326c76beaa1",
+            "immediateVacancies": 2,
+            "modalityId": null
+          }
+        ],
+        "workload": ""
+      },
+      {
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": null,
+            "code": "FINAL",
+            "cutRule": {
+              "continuation": "NONE",
+              "governedStage": "NONE",
+              "surplusCount": 5,
+              "targetCount": 10,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "id": "00000000-0000-4000-8201-000000000003",
+            "name": "Classificação por sorteio",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_SORTEIO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [],
+            "tiebreakers": []
+          }
+        ],
+        "code": "SOR",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "00000000-0000-4000-8201-000000000005",
+            "name": "Ampla concorrência",
+            "normativeRule": null
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "00000000-0000-4000-8201-000000000005",
+        "id": "00000000-0000-4000-8201-000000000001",
+        "immediateVacancies": 10,
+        "locality": "",
+        "name": "Curso de Formação Exemplar",
+        "requirements": [],
+        "reserveLimit": null,
+        "reserveType": "NONE",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "4cbe3d03-8cef-5d6d-ae91-3ce1f8fd580a",
+            "immediateVacancies": 10,
+            "modalityId": null
+          }
+        ],
+        "workload": ""
+      }
+    ],
+    "schedule": [
+      {
+        "description": "Publicação do Edital",
+        "endAt": null,
+        "id": "00000000-0000-4000-8201-000000000011",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 1,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-02-22T13:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Período de inscrições",
+        "endAt": "2027-03-11T02:59:00+00:00",
+        "id": "00000000-0000-4000-8201-000000000012",
+        "isRegistrationPeriod": true,
+        "location": "",
+        "order": 2,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-01T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "INSCRICAO"
+      },
+      {
+        "description": "Análise de títulos",
+        "endAt": "2027-03-19T21:00:00+00:00",
+        "id": "00000000-0000-4000-8201-000000000013",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 3,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-15T11:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "ETAPA"
+      },
+      {
+        "description": "Resultado final",
+        "endAt": null,
+        "id": "00000000-0000-4000-8201-000000000014",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 4,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-26T20:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      }
+    ],
+    "schemaVersion": 29,
+    "sections": [
+      {
+        "content": "",
+        "id": "6a380165-f9b9-53f3-b306-22f5db81f60d",
+        "key": "apresentacao",
+        "order": 1,
+        "title": "Apresentação",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "49fb549c-2161-54e7-81f3-1008e31521bc",
+        "key": "disposicoes-preliminares",
+        "order": 2,
+        "title": "Disposições preliminares",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "34a6667d-1193-5a18-9de0-f6eb2786218f",
+        "key": "informacoes-gerais",
+        "order": 3,
+        "title": "Informações gerais",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "4ef5c1b8-c5ed-5678-88a8-6d5409b03877",
+        "key": "publico-alvo",
+        "order": 4,
+        "title": "Público-alvo",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "be7d90b2-b009-5887-b3c5-87e690c271e8",
+        "key": "requisitos-gerais",
+        "order": 5,
+        "title": "Requisitos gerais",
+        "type": "TEXT"
+      },
+      {
+        "id": "b8de6ce6-08f5-5dc9-b29b-4a146965f1ac",
+        "key": "perfis",
+        "order": 6,
+        "source": "profiles",
+        "title": "Quantas vagas há, e onde?",
+        "type": "GENERATED"
+      },
+      {
+        "id": "4f550ace-51fb-52d2-93d7-0762ae1743ef",
+        "key": "cronograma",
+        "order": 7,
+        "source": "schedule",
+        "title": "Cronograma",
+        "type": "GENERATED"
+      },
+      {
+        "content": "As inscrições serão feitas na página exemplo.ifes.edu.br, no período do Cronograma. A reserva de vagas segue a Resolução do Conselho Superior do Ifes nº 1/2020. Quem precisar de atendimento especializado apresenta o requerimento do ANEXO II.",
+        "id": "b8b80e15-36e6-583c-8f90-683572a01f6d",
+        "key": "inscricao",
+        "order": 8,
+        "title": "Como se inscrever?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "fc0e20e2-79f0-5442-820d-19b0d484d01d",
+        "key": "atendimento-pcd",
+        "order": 9,
+        "title": "Atendimento à pessoa com deficiência",
+        "type": "TEXT"
+      },
+      {
+        "id": "8b6e6da8-212f-5430-8ac2-4e3853ab92d0",
+        "key": "documentos-exigidos",
+        "order": 10,
+        "source": "documentRequirements",
+        "title": "Quais documentos enviar?",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "3bca2435-3022-58d7-a418-8ac8c250e0af",
+        "key": "classificacao",
+        "order": 11,
+        "title": "Como será a seleção?",
+        "type": "TEXT"
+      },
+      {
+        "id": "45f1ccd1-1631-5ec3-bc0a-1fd268c37055",
+        "key": "etapas",
+        "order": 12,
+        "source": "stages",
+        "title": "Etapas de avaliação",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "1a5928e0-475e-5365-8652-fe84b3863d76",
+        "key": "verificacao-autodeclaracao",
+        "order": 13,
+        "title": "Verificação da autodeclaração",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "1f9e0f2b-c710-5d8d-8047-31f35b50c617",
+        "key": "recursos",
+        "order": 14,
+        "title": "Como recorrer?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "492e07b1-7d18-590b-a2f3-a203fc38bec4",
+        "key": "convocacao",
+        "order": 15,
+        "title": "Como será a convocação?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "ea9a757b-f896-5e37-814a-1e9532ed31d0",
+        "key": "matricula",
+        "order": 16,
+        "title": "Como será a matrícula?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "35748ba1-c047-53ae-965f-e189e1c835cc",
+        "key": "acesso-ao-curso",
+        "order": 17,
+        "title": "Acesso ao curso",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "b5185728-234c-5e7b-abd7-394e0b952c72",
+        "key": "homologacao-matricula",
+        "order": 18,
+        "title": "Homologação da matrícula",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "b923bc8d-23e4-542f-9f53-f215658fb566",
+        "key": "certificado",
+        "order": 19,
+        "title": "Certificado",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "489e4963-3b4e-54e3-9d9d-654e282dc4a2",
+        "key": "prazo-de-validade",
+        "order": 20,
+        "title": "Prazo de validade",
+        "type": "TEXT"
+      },
+      {
+        "id": "990986de-4b4e-5620-a516-4c2c42f479cf",
+        "key": "anexos",
+        "order": 21,
+        "source": "attachments",
+        "title": "Anexos",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "737af3fe-c61a-520d-92c2-470abe2cb11d",
+        "key": "disposicoes-finais",
+        "order": 22,
+        "title": "Disposições finais",
+        "type": "TEXT"
+      }
+    ],
+    "stages": [
+      {
+        "absenceEffect": null,
+        "classificatory": true,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": false,
+        "evaluationsPerRegistration": 1,
+        "forma": "PONTUADA",
+        "id": "00000000-0000-4000-8201-000000000021",
+        "maximumScore": "100.0000",
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Análise de títulos",
+        "order": 1,
+        "ownResultPublication": false,
+        "rotuloDesfavoravel": null,
+        "rotuloFavoravel": null,
+        "scheduleEventId": "00000000-0000-4000-8201-000000000013",
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": "1.0000"
+      }
+    ],
+    "validity": null
+  },
+  "origem_das_secoes": {
+    "inscricao": "Adaptado do edital sintético de teste, item 3 — origem que não vai ao documento"
+  },
+  "trechos": [
+    {
+      "elemento": "sections/key=inscricao/content",
+      "especie": "substituir",
+      "motivo": "endereço da página da unidade sintética, motivo que não vai ao documento",
+      "texto": "exemplo.ifes.edu.br"
+    },
+    {
+      "elemento": "sections/key=inscricao/content",
+      "especie": "instituicao",
+      "motivo": "norma da instituição sintética, motivo que não vai ao documento",
+      "texto": "Resolução do Conselho Superior do Ifes nº 1/2020"
+    },
+    {
+      "elemento": "profiles/code=SOR/name",
+      "especie": "substituir",
+      "motivo": "curso da oferta sintética, motivo que não vai ao documento",
+      "texto": "Curso de Formação Exemplar"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [
+      "common_draw_method_invalid"
+    ],
+    "perfis": {
+      "PON": {
+        "clausula": "item 1.2 do edital sintético",
+        "dentro_do_corte": [
+          "ana",
+          "caio"
+        ],
+        "efeito": "ordem pela nota da análise de títulos; dentro do corte as 2 vagas",
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "90.00",
+          "bia": "75.00",
+          "caio": "82.00",
+          "duda": "60.00"
+        },
+        "ordem_esperada": [
+          "ana",
+          "caio",
+          "bia",
+          "duda"
+        ]
+      },
+      "SOR": {
+        "alvo": 10,
+        "clausula": "item 1.1 do edital sintético",
+        "efeito": "ordem pelo sorteio; dentro do corte as 10 vagas e 5 de excedente",
+        "excedente": 5,
+        "forma": "SORTEIO"
+      }
+    }
+  }
+}

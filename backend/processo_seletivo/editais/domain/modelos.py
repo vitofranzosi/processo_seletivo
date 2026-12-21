@@ -24,6 +24,11 @@ CATEGORIAS_A_REVISAR = (
     ("contatos", "Contatos institucionais", "inscricao"),
     ("anexos", "Anexos", "anexos"),
     ("fundamentos", "Fundamentos e percentuais das cotas", "perfis"),
+    # Só o modelo de referência do GPS gera esta (201, FR-10428): os trechos próprios do Cefor que
+    # ficaram no texto, onde estiverem. A etapa abaixo é só o padrão — cada trecho leva a do
+    # elemento em que está, porque o nome de um curso se corrige nos Perfis e o texto de uma seção
+    # no Conteúdo (research T-008). Um modelo da instituição nunca a tem (FR-10437).
+    ("trechos", "Trechos do edital de referência", "conteudo"),
 )
 
 
@@ -151,22 +156,77 @@ ITENS_VISIVEIS = 3
 
 
 def itens_por_categoria(itens):
-    """Os itens agrupados na ordem das categorias, com o rótulo e a etapa de cada uma."""
+    """Os itens agrupados na ordem das categorias, com o rótulo e a etapa de cada uma.
+
+    **O item que leva a própria etapa forma grupo próprio** (201, UX-2106): os trechos do edital
+    de referência se corrigem onde estão, e o banner os agrupa por etapa dentro da categoria. Os
+    itens da `188` não levam etapa, e agrupam como sempre.
+    """
+    from processo_seletivo.editais.domain.referencia import NOME_DA_ETAPA
+
     grupos = []
     for chave, rotulo, etapa in CATEGORIAS_A_REVISAR:
-        da_categoria = [item["rotulo"] for item in itens if item.get("categoria") == chave]
-        if da_categoria:
+        da_chave = [item for item in itens if item.get("categoria") == chave]
+        proprio = any(item.get("etapa") for item in da_chave)
+        por_etapa = {}
+        for item in da_chave:
+            por_etapa.setdefault(item.get("etapa") or etapa, []).append(item["rotulo"])
+        for etapa_do_grupo, da_categoria in por_etapa.items():
             grupos.append(
                 {
                     "chave": chave,
-                    "rotulo": rotulo,
-                    "etapa": etapa,
+                    "rotulo": (
+                        f"{rotulo}, na etapa {NOME_DA_ETAPA.get(etapa_do_grupo, etapa_do_grupo)}"
+                        if proprio
+                        else rotulo
+                    ),
+                    "etapa": etapa_do_grupo,
                     "itens": da_categoria,
                     "visiveis": da_categoria[:ITENS_VISIVEIS],
                     "restantes": max(0, len(da_categoria) - ITENS_VISIVEIS),
                 }
             )
     return grupos
+
+
+ESPECIES_EM_PALAVRAS = {
+    "instituicao": "vale para a instituição",
+    "substituir": "exemplo a substituir",
+}
+
+
+def itens_a_revisar_da_referencia(conteudo, trechos, anexos_esperados):
+    """Os itens a revisar de um modelo do GPS: os da `188` e mais dois (FR-10428, FR-10456).
+
+    Os **anexos esperados** entram na categoria "anexos", como anexos a acrescentar: o modelo não
+    traz arquivo (D-004), e o formulário que o texto cita a Unidade acrescenta com o rótulo que o
+    texto usa. Os **trechos** entram na categoria nova, cada um com o lugar, a espécie e a etapa do
+    elemento onde está — e **sem o motivo**, que é anotação de quem preparou o modelo e mora fora
+    do conteúdo e do evento (FR-10451).
+    """
+    from processo_seletivo.editais.domain import referencia
+
+    itens = itens_a_revisar(conteudo)
+    for anexo in anexos_esperados or []:
+        itens.append(
+            {
+                "categoria": "anexos",
+                "rotulo": f"{anexo.get('rotulo')} — {anexo.get('conteudo')} (a acrescentar)",
+            }
+        )
+    for trecho in trechos or []:
+        lugar = referencia.lugar_do_elemento(conteudo, trecho.get("elemento"))
+        especie = ESPECIES_EM_PALAVRAS.get(trecho.get("especie"), "")
+        itens.append(
+            {
+                "categoria": "trechos",
+                "rotulo": ", ".join(
+                    parte for parte in (f"«{trecho.get('texto')}»", lugar, especie) if parte
+                ),
+                "etapa": referencia.etapa_do_elemento(trecho.get("elemento")),
+            }
+        )
+    return itens
 
 
 def sintese_das_etapas(conteudo):

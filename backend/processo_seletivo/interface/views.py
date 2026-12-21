@@ -25,7 +25,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
+from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.html import escape
 from django.utils.http import urlencode
 from django.views.decorators.clickjacking import xframe_options_sameorigin
@@ -142,6 +142,9 @@ from processo_seletivo.editais.application.draft import (
 )
 from processo_seletivo.editais.application.identificacao import update_edital_identification
 from processo_seletivo.editais.application.modelos import APLICAR as OPERACAO_DE_MODELO
+from processo_seletivo.editais.application.modelos_de_referencia import (
+    OPERACAO as OPERACAO_DE_REFERENCIA,
+)
 from processo_seletivo.editais.application.reaproveitamento import (
     OPERACAO as OPERACAO_DE_REAPROVEITAMENTO,
 )
@@ -5890,15 +5893,24 @@ def _origem_reaproveitada(edital, *, etapa=None):
         RegistroAuditoria.objects.filter(
             aggregate_type="Edital",
             aggregate_id=edital.id,
-            # **O mais recente dos dois** (188, research T-007): a substituição vale nos dois
-            # sentidos, e o evento mais recente é o que descreve o rascunho de agora.
-            operation__in=(OPERACAO_DE_REAPROVEITAMENTO, OPERACAO_DE_MODELO),
+            # **O mais recente dos três** (188, research T-007; 201, research T-005): a
+            # substituição vale em todos os sentidos, e o evento mais recente é o que descreve o
+            # rascunho de agora.
+            operation__in=(
+                OPERACAO_DE_REAPROVEITAMENTO,
+                OPERACAO_DE_MODELO,
+                OPERACAO_DE_REFERENCIA,
+            ),
         )
         .order_by("-occurred_at")
         .first()
     )
     if registro is None:
         return None
+    if registro.operation == OPERACAO_DE_REFERENCIA:
+        if edital.status not in ANTES_DA_PUBLICACAO:
+            return None
+        return _origem_por_modelo_de_referencia(edital, registro, etapa=etapa)
     if registro.operation == OPERACAO_DE_MODELO:
         # Enquanto o Edital não é publicado (FR-9033): depois, o que ele diz é o que publicou.
         if edital.status not in ANTES_DA_PUBLICACAO:
@@ -5975,6 +5987,41 @@ def _origem_por_modelo(edital, registro, *, etapa=None):
     }
 
 
+def _origem_por_modelo_de_referencia(edital, registro, *, etapa=None):
+    """O Edital partiu de um modelo do GPS (201, FR-10425, FR-10429; UX-2106).
+
+    **Só do evento, e nada do catálogo de agora** (FR-10425): uma versão nova, um nome novo ou a
+    retirada do modelo não mudam o que o derivado diz de si. Nenhum link para página de gestão — o
+    modelo do GPS não tem página que não seja a da biblioteca, e o banner fala do rascunho.
+    """
+    from processo_seletivo.editais.domain.modelos import itens_por_categoria
+
+    detalhe = registro.detalhe or {}
+    grupos = itens_por_categoria(detalhe.get("revisar") or [])
+    ancora = detalhe.get("ancora") or {}
+    lancada = detalhe.get("lancada_em") or ""
+    data = ancora.get("data") or ""
+    return {
+        "referencia": {
+            "nome": detalhe.get("nome", ""),
+            "versao": detalhe.get("versao_do_modelo"),
+            "lancada_em": parse_date(lancada) if lancada else None,
+            "edital_de_referencia": detalhe.get("edital_de_referencia", ""),
+            "ancora_evento": ancora.get("evento", ""),
+            "ancora_data": parse_date(data) if data else None,
+            "grupos": grupos,
+            "grupos_da_etapa": [grupo for grupo in grupos if grupo["etapa"] == etapa],
+            "demais_grupos": [grupo for grupo in grupos if grupo["etapa"] != etapa],
+            "total": sum(len(grupo["itens"]) for grupo in grupos),
+            "na_identificacao": etapa == "identificacao",
+        },
+        "quando": registro.occurred_at,
+        "ator": registro.actor_subject,
+        "secoes_de_texto": 0,
+        "metodos_sem_a_extracao": _metodos_sem_a_extracao(edital),
+    }
+
+
 def _metodos_sem_a_extracao(edital):
     """Quantos métodos do sorteio do rascunho esperam a extração: o comum e os dos marcos."""
     from processo_seletivo.editais.domain.perfis import espera_a_extracao
@@ -5997,6 +6044,18 @@ def _motivo_legivel(registro):
     **Só a entrada desta operação**, e não a trilha inteira: outras operações gravam identificador
     no motivo — a `020` grava `anexo <uuid>` —, e uniformizá-las é decisão de quem for dono delas.
     """
+    if registro.operation == OPERACAO_DE_REFERENCIA:
+        # A aplicação de um modelo do GPS (201): o nome e a versão **no instante**, e a data em
+        # que as inscrições foram ancoradas, tudo do `detalhe`.
+        detalhe = registro.detalhe or {}
+        if not detalhe.get("nome"):
+            return registro.reason
+        data = parse_date((detalhe.get("ancora") or {}).get("data") or "")
+        com_a_data = f", com as inscrições em {data.strftime('%d/%m/%Y')}" if data else ""
+        return (
+            f"a partir do modelo do GPS “{detalhe['nome']}”, versão "
+            f"{detalhe.get('versao_do_modelo')}{com_a_data}"
+        )
     if registro.operation == OPERACAO_DE_MODELO:
         # A aplicação de um modelo (188, FR-9048): o nome do modelo **no instante**, do `detalhe`,
         # e a base pelo que o evento gravou — e não pela versão de agora, que pode ser de outra
@@ -6083,6 +6142,8 @@ OPERACOES = {
     # A biblioteca de Modelos de Edital (188): a aplicação, na trilha do Edital derivado, e os atos
     # da curadoria, na do modelo.
     "APLICAR_MODELO_DE_EDITAL": "Criação a partir de modelo da instituição",
+    # O modelo do GPS (201): a outra origem, com rótulo próprio, para a trilha distinguir as duas.
+    "APLICAR_MODELO_DE_REFERENCIA": "Criação a partir de modelo do GPS",
     "DISPONIBILIZAR_MODELO_DE_EDITAL": "Disponibilização de modelo de Edital",
     "ALTERAR_MODELO_DE_EDITAL": "Alteração de modelo de Edital",
     "ATUALIZAR_VERSAO_DO_MODELO": "Atualização da versão-base de modelo de Edital",

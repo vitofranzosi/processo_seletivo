@@ -243,3 +243,13 @@ def test_o_titulo_nao_repete_o_numero_do_edital():
     # Prefixo de outro número não é o deste Edital: "Edital 2/2026" não é começo de "Edital 26/…".
     outro = "Edital 26/2026 — outro"
     assert modelos.titulo_sem_o_numero("2", 2026, outro) == outro
+
+
+def test_o_modelo_da_instituicao_nao_ganha_a_categoria_dos_trechos():
+    """201, FR-10437: a sétima categoria é só do modelo do GPS, e os grupos da `188` não mudam."""
+    itens = modelos.itens_a_revisar(conteudo())
+    assert "trechos" not in {item["categoria"] for item in itens}
+    assert not any("etapa" in item for item in itens)
+    grupos = modelos.itens_por_categoria(itens)
+    rotulos = {chave: rotulo for chave, rotulo, _ in modelos.CATEGORIAS_A_REVISAR}
+    assert [grupo["rotulo"] for grupo in grupos] == [rotulos[grupo["chave"]] for grupo in grupos]

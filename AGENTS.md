@@ -316,6 +316,18 @@ requisição, e a recusa nomeia os doze requisitos da abertura (`RA-1` a `RA-12`
 cujo cadastro é de uma entrega futura. As sugestões não chamam o modelo; a pergunta livre chama, e
 custa.
 
+**Os modelos do GPS (201) moram no código, e o catálogo está vazio até a revisão de domínio.**
+`editais/referencia/catalogo.py` só recebe um modelo real num PR próprio, depois da revisão dele; até
+lá o código é exercitado pelo modelo sintético de `tests/referencia_sintetica.py`, que a fixture
+`catalogo_sintetico` põe no lugar do catálogo — **não autouse**, porque com um modelo do GPS oferecido
+a biblioteca deixa de mostrar o estado vazio que os casos da `188` afirmam. Três armadilhas: **versão
+lançada não se edita** — mudar um byte de `vN.json` é lançar `v<N+1>.json`, e a suíte falha nomeando
+chave e versão —; **regerar o arquivo sintético muda os dois resumos**, porque a identidade das seções
+deriva do Edital que o compôs, e é preciso copiá-los para `VERSAO`; e **a verificação de cada modelo
+prova compatibilidade, e não adequação**: verde não quer dizer que o texto ou a Classificação servem
+ao certame. O detalhe do modelo entrou na varredura de vocabulário sem usar nenhum dos três termos:
+**três pulados a mais** em toda configuração.
+
 **404 na gestão costuma ser autorização, não rota quebrada.** Reproduza com o papel exato do ator
 antes de sair caçando URL.
 
