@@ -1,0 +1,951 @@
+{
+  "anexos_esperados": [
+    {
+      "conteudo": "Requerimento de Matrícula, com os dados que o sistema acadêmico da Unidade pede e o termo de veracidade ao final",
+      "por_que_nao_vem": "é formulário da Unidade, com os campos do sistema acadêmico dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO II"
+    },
+    {
+      "conteudo": "Termo de consentimento para tratamento de dados pessoais, com a opção que o candidato marca no formulário de inscrição",
+      "por_que_nao_vem": "nomeia o controlador dos dados, que é a Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO III"
+    }
+  ],
+  "conteudo": {
+    "attachments": [],
+    "coincidentCpfRule": null,
+    "documentRequirements": [
+      {
+        "attachmentId": null,
+        "id": "de1fd297-a409-4697-ae79-62b3407c7cfd",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Aceitos: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; carteiras de ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso.",
+        "key": "documento-de-identificacao-frente-e-verso",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Documento de Identificação (frente e verso)",
+        "order": 1,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "2e58a058-4ebc-4ab6-bfd8-8a5551420791",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4).",
+        "key": "cadastro-de-pessoas-fisicas-cpf-ou-comprovante-de-situacao-cadastral",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral",
+        "order": 2,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "ec237e45-449e-4b52-ad23-039cbb4a4d43",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). A certidão de quitação eleitoral pode ser emitida no site do TSE.",
+        "key": "comprovante-de-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Comprovante de votação da última eleição ou certidão de quitação eleitoral",
+        "order": 3,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "1fad858c-c533-4ad1-8ef1-949db8bf5154",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Se o candidato enviar declaração de União Estável, fica obrigatória a apresentação da Certidão de Nascimento para efeito de matrícula.",
+        "key": "certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Certidão de Nascimento ou Casamento ou Certidão de Averbação",
+        "order": 4,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "771ac6b7-f87f-4f4c-be22-ae7e35fa6007",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Alternativa: Declaração de Conclusão da Graduação acompanhada do histórico final, ou declaração constando a data da colação de grau acompanhada do histórico final, conforme o item 5.13, emitidos por Instituição reconhecida pelo MEC. Documento estrangeiro: revalidado e com tradução juramentada (item 5.5).",
+        "key": "diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Diploma de Graduação ou Declaração de Conclusão da Graduação",
+        "order": 5,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "7ae72750-44eb-4b84-a690-b530f8d07735",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Emitidos por Instituição reconhecida pelo MEC. Documento estrangeiro: revalidado e com tradução juramentada (item 5.5).",
+        "key": "certificado-de-pos-graduacao-ou-declaracao-de-conclusao-da-pos-graduacao",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Certificado de Pós-Graduação ou Declaração de conclusão da Pós-Graduação",
+        "order": 6,
+        "profileId": "8c7ea4a3-f043-40f8-8f2b-f63dc002b382",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "77a5298f-3b17-47e5-b705-5cb20643ddef",
+        "identityEvidenceKind": null,
+        "instructions": "Arquivo pdf, até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item 5.4). Deve incluir a marcação do termo de veracidade ao final do anexo; o preenchimento incompleto e/ou incorreto implica indeferimento, não cabendo recurso.",
+        "key": "requerimento-de-matricula-anexo-ii",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Requerimento de Matrícula – Anexo II",
+        "order": 8,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      }
+    ],
+    "drawMethod": {
+      "algorithm": "IFES-SORTEIO-SHA256-v1",
+      "derivation": "A primeira extração da Loteria Federal, de quarta-feira ou sábado, posterior ao encerramento das inscrições.",
+      "normalization": {
+        "rule": "DIGITOS_EM_SEQUENCIA",
+        "text": "Os cinco números sorteados, na ordem dos prêmios."
+      },
+      "source": "Loteria Federal",
+      "substitutionRule": {
+        "rule": "OCORRENCIA_SEGUINTE_DA_MESMA_FONTE",
+        "text": "Não havendo extração na data prevista, vale a extração seguinte da mesma fonte."
+      }
+    },
+    "matriculationRequest": null,
+    "maxInscricoesPorCandidato": 1,
+    "profiles": [
+      {
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 3,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "SORTEIO-010",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "641bc5cf-9cde-41e0-aa07-47ba2b261486",
+              "surplusCount": 30,
+              "targetCount": 200,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "id": "79ee001e-e4c2-4bf0-9ae7-c02eb6eb6c32",
+            "name": "Sorteio eletrônico",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_SORTEIO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [],
+            "tiebreakers": []
+          }
+        ],
+        "code": "010",
+        "compensation": "",
+        "competitionModalities": [],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": null,
+        "id": "26bf0fdb-1408-42cf-8330-7823ee3a8f47",
+        "immediateVacancies": 200,
+        "locality": "",
+        "name": "Formação de Mediadores Pedagógicos para EaD – Público em geral",
+        "requirements": [
+          "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "336a5307-4a0d-5bad-8062-f7d5bf4941c5",
+            "immediateVacancies": 200,
+            "modalityId": null
+          }
+        ],
+        "workload": "60h"
+      },
+      {
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 3,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "SORTEIO-011",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "641bc5cf-9cde-41e0-aa07-47ba2b261486",
+              "surplusCount": 30,
+              "targetCount": 200,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "id": "0ffb595e-e68a-49dd-a682-eb5e9ece2067",
+            "name": "Sorteio eletrônico",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_SORTEIO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [],
+            "tiebreakers": []
+          }
+        ],
+        "code": "011",
+        "compensation": "",
+        "competitionModalities": [],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": null,
+        "id": "8c7ea4a3-f043-40f8-8f2b-f63dc002b382",
+        "immediateVacancies": 200,
+        "locality": "",
+        "name": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD – Público em geral",
+        "requirements": [
+          "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+          "Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD) (item 3, alínea c).",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "10220d92-e2d7-5c2c-b2bb-e2cc18043de6",
+            "immediateVacancies": 200,
+            "modalityId": null
+          }
+        ],
+        "workload": "60 (sessenta) horas, com duração de 8 (oito) semanas"
+      },
+      {
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 3,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "SORTEIO-012",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "641bc5cf-9cde-41e0-aa07-47ba2b261486",
+              "surplusCount": 30,
+              "targetCount": 120,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "id": "5085327a-6345-4ee2-943f-d2b2bbc54387",
+            "name": "Sorteio eletrônico",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_SORTEIO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [],
+            "tiebreakers": []
+          }
+        ],
+        "code": "012",
+        "compensation": "",
+        "competitionModalities": [],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": null,
+        "id": "8a30817d-a20e-4963-8dcd-59e5cd318db0",
+        "immediateVacancies": 120,
+        "locality": "",
+        "name": "Acessibilização Pedagógica e Metodológica – Público em geral",
+        "requirements": [
+          "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "5d27ebe1-bf1d-589a-96e1-3e57f86dc60c",
+            "immediateVacancies": 120,
+            "modalityId": null
+          }
+        ],
+        "workload": "60h"
+      }
+    ],
+    "schedule": [
+      {
+        "description": "Publicação do Edital.",
+        "endAt": null,
+        "id": "b6e05e62-a75f-41ad-a910-42ba0eec303e",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 1,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-06-11T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Inscrição com envio de documentos.",
+        "endAt": "2027-06-28T02:59:00+00:00",
+        "id": "af276bda-543f-46b8-9a79-444b8d754c3a",
+        "isRegistrationPeriod": true,
+        "location": "",
+        "order": 2,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-06-11T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "INSCRICAO"
+      },
+      {
+        "description": "Publicação da situação de inscrição e habilitados para o sorteio.",
+        "endAt": null,
+        "id": "30128d72-0b42-4d5d-b7d8-c2edfc1e02a9",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 3,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-06-28T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Divulgação do endereço em que o sorteio eletrônico será transmitido.",
+        "endAt": null,
+        "id": "9e290265-082f-4436-819b-9ab2c799d7b4",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 4,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-06-28T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Realização do sorteio das vagas.",
+        "endAt": null,
+        "id": "a90ddbb8-859d-4966-b389-993d9ead4554",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 5,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-02T13:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "SORTEIO"
+      },
+      {
+        "description": "Classificação Preliminar (resultado do sorteio).",
+        "endAt": null,
+        "id": "44ed81d4-b434-437b-8968-8e74a5571cd5",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 6,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-02T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Resultado Preliminar (após análise documentação dos candidatos classificados via sorteio).",
+        "endAt": null,
+        "id": "ce221ecd-d54e-4c02-8c1f-5189875567ec",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 7,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-22T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Período de recursos do resultado preliminar.",
+        "endAt": "2027-07-26T02:59:00+00:00",
+        "id": "3444e790-bf50-45bb-984a-94a5483bdaa7",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 8,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-22T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RECURSO"
+      },
+      {
+        "description": "Resultado dos recursos do resultado preliminar.",
+        "endAt": null,
+        "id": "98116dcf-8a05-46dd-a5f4-54bacd29ebb5",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 9,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-28T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Resultado Final e homologação das matrículas.",
+        "endAt": null,
+        "id": "61ff54e6-4793-4f1a-8526-4533c9ec2e9b",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 10,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-28T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (1ª Turma - 120 vagas)",
+        "endAt": null,
+        "id": "4ba05415-029b-46ea-9a1e-791fb733b634",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 11,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-08-10T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "OUTRO"
+      },
+      {
+        "description": "Início do curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD - (2ª Turma – 80 vagas)",
+        "endAt": null,
+        "id": "2ed8a6a9-d89e-4dcf-a440-9336400e1264",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 12,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-10-05T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "OUTRO"
+      },
+      {
+        "description": "Início do curso Formação de Mediadores Pedagógicos para EaD - (1ª Turma – 80 vagas)",
+        "endAt": null,
+        "id": "af61f66a-948c-494f-a8e3-cfbbc7be5817",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 13,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-08-10T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "OUTRO"
+      },
+      {
+        "description": "Início do curso Formação de Mediadores Pedagógicos para EaD - (2ª Turma – 120 vagas)",
+        "endAt": null,
+        "id": "fd924cbe-c6b3-4ce3-8b16-79f4f6322c50",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 14,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-10-05T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "OUTRO"
+      },
+      {
+        "description": "Início do curso Acessibilização Pedagógica e Metodológica - 120 vagas",
+        "endAt": null,
+        "id": "1e51338d-af79-4930-9ff3-d2dde6c4ab73",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 15,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-10-05T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "OUTRO"
+      }
+    ],
+    "schemaVersion": 29,
+    "sections": [
+      {
+        "content": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), por meio do setor responsável pelo ensino, no uso de suas atribuições estatutárias e regimentais, torna público que estão abertas as inscrições para os cursos de formação inicial e continuada (FIC) “Formação de Mediadores Pedagógicos em EaD”, “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” e “Acessibilização Pedagógica e Metodológica”, na modalidade a distância.",
+        "id": "5e0bb829-90cf-5e45-a8f7-8da36e149ff7",
+        "key": "apresentacao",
+        "order": 1,
+        "title": "Apresentação",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "3319f748-92cb-5df7-a1e1-ad8cc3affa8c",
+        "key": "disposicoes-preliminares",
+        "order": 2,
+        "title": "Disposições preliminares",
+        "type": "TEXT"
+      },
+      {
+        "content": "Curso FIC “Formação de Mediadores Pedagógicos em EaD” O curso “Formação de Mediadores Pedagógicos em EaD” será realizado totalmente na modalidade a distância, utilizando o Ambiente Virtual de Aprendizagem (AVA). O curso tem por objetivo oportunizar aos participantes uma formação continuada a fim de que possam atuar como professores mediadores em cursos da EaD, proporcionando-lhes o desenvolvimento das habilidades associadas à função de mediar o processo de ensino e aprendizagem, por meio do Ambiente Virtual de Aprendizagem Moodle, conhecendo seus recursos e atividades, bem como as formas de interagir, acompanhar e avaliar os alunos durante a realização de um curso na modalidade a distância, levando em conta tanto os aspectos pedagógicos quanto tecnológicos pertinentes a essa função.\n\nQuadro 1: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Ambiente Virtual de Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; 60h competências do professor mediador; avaliação, acompanhamento e feedback em EaD.\n\nCurso FIC “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” O Curso de Formação para Orientação de Trabalhos Acadêmicos Finais na EaD é ofertado na modalidade a distância pelo Ambiente Virtual de Aprendizagem. Está organizado em uma única disciplina. Objetiva a formação continuada para a atuação como orientador de Trabalhos Acadêmicos Finais, no acompanhamento efetivo de pesquisadores iniciantes nas etapas de produção de um trabalho científico em um curso realizado na modalidade a distância. A carga horária do curso é de 60 (sessenta) horas, com duração de 8 (oito) semanas, com início previsto no Cronograma.\n\nQuadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA\n\n1. Aspectos gerais da EaD/ Orientação na EaD e competências interpessoais;\n\n2. Considerações acerca da Pesquisa Científica: características, estrutura, tipos, classificação e métodos;\n\n3. Etapas de desenvolvimento de orientação do Trabalho Acadêmico Final: processos pedagógicos e administrativos da orientação até o depósito institucional;\n\n4. Pesquisa de fontes e referências. Bibliotecas virtuais. Periódicos da Capes. Licenças de uso; 60\n\n5. Redação técnica e normalização ABNT;\n\n6. Mediação na Orientação: planejamento, controle e cronograma; recursos de interação e comunicação; ferramentas de escrita colaborativa;\n\n7. Ferramentas de identificação de similaridade. Ética na pesquisa. Autoria. Pesquisa com seres humanos. CEP/Conep. Plataforma Brasil;\n\n8. Revisão e avaliação do trabalho científico\n\nCurso FIC Acessibilização Pedagógica e Metodológica O Curso de Acessibilização Pedagógica e Metodológica é ofertado modalidade a distância e tem o objetivo de formar professores da educação básica, professores do Atendimento Educacional Especializado, gestores, coordenadores pedagógicos e outros interessados na área para o desenvolvimento de práticas de acessibilização curricular e metodológica, a partir da compreensão das políticas públicas de inclusão, dos princípios do Desenho Universal para a Aprendizagem e das abordagens colaborativas e policêntricas de apoio à aprendizagem.\n\nQuadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Adequações curriculares e metodológicas para o público da Educação Especial 60 Desenho Universal para a Aprendizagem: por onde começar Acessibilização curricular e metodológica\n\nPara os cursos presentes neste edital não haverá encontros presenciais, mas sim encontros síncronos, via webconferência (alguns avaliativos). O calendário desses momentos será divulgado após o início do curso.\n\nOs cursos deste edital exigem interação com professores mediadores, envio de atividades discursivas e objetivas, participação em fóruns, trabalhos em grupo on-line, etc. Não são cursos do tipo MOOC, contando com acompanhamento docente e entrega de atividades para aprovação.\n\nTodas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis na página deste processo seletivo.",
+        "id": "26bf8d59-0ec9-50a2-8f4f-2ef8c911649c",
+        "key": "informacoes-gerais",
+        "order": 3,
+        "title": "Informações gerais",
+        "type": "TEXT"
+      },
+      {
+        "content": "Poderão participar deste Processo Seletivo candidatos que possuam, no mínimo, graduação em qualquer área do conhecimento devidamente reconhecida pelo MEC.",
+        "id": "bed2d456-9bf5-5141-a298-593a941d60af",
+        "key": "publico-alvo",
+        "order": 4,
+        "title": "Público-alvo",
+        "type": "TEXT"
+      },
+      {
+        "content": "Para participar deste edital, o candidato deverá atender aos seguintes requisitos:\n\na) Ler atentamente o edital.\n\nb) Possuir graduação completa;\n\nc) Possuir Pós-graduação Lato ou Stricto Sensu completa; (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD)\n\nd) Ter acesso a computador com internet;\n\ne) Ter habilidade no uso do computador.",
+        "id": "ed550127-0aba-5606-b6cf-a154dd032990",
+        "key": "requisitos-gerais",
+        "order": 5,
+        "title": "Requisitos gerais",
+        "type": "TEXT"
+      },
+      {
+        "id": "1f13e165-9d25-5676-82f6-f07a848e5296",
+        "key": "perfis",
+        "order": 6,
+        "source": "profiles",
+        "title": "Quantas vagas há, e onde?",
+        "type": "GENERATED"
+      },
+      {
+        "id": "5b4531ff-5d14-50d9-a2ba-2946775073bd",
+        "key": "cronograma",
+        "order": 7,
+        "source": "schedule",
+        "title": "Cronograma",
+        "type": "GENERATED"
+      },
+      {
+        "content": "O candidato fará sua opção no ato da inscrição indicando apenas um dos cursos a que pretende concorrer, conforme o quadro 3 do item 4.1.\n\nPara realizar a inscrição, o candidato deverá estar de acordo com este edital e atender às exigências e aos requisitos preconizados por ele.\n\nO candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente serão admitidas inscrições via Internet, solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília). Após esse período, o sistema, automaticamente, não aceitará novas inscrições.\n\nÉ de inteira responsabilidade do candidato o preenchimento correto das informações solicitadas no formulário de inscrição online, bem como o envio dos documentos solicitados no item 5.4.\n\nOs candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf, com tamanho máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com imagem nítida e sem cortes (a digitalização deve ser a partir do documento original):\n\nOs documentos que constam nas alíneas “e” e “f”, bem como outros diplomas e certificados, deverão estar revalidados quando oriundos de países estrangeiros e devidamente acompanhados da respectiva tradução juramentada.\n\nTodos os documentos que não foram emitidos no Brasil precisam ser traduzidos por um tradutor juramentado.\n\nNo ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante de inscrição.\n\nO Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados.\n\nAs inscrições com dados incompletos e/ou arquivos anexados incorretamente ou com qualquer problema técnico (externo ao Ifes) que impeça sua visualização ou download serão indeferidas, sem possibilidade de recursos.\n\nA documentação do candidato será indeferida se os documentos solicitados no item 5.4 estiverem em outro formato que não o pdf., “cortados”, incompletos, ilegíveis, com digitalização inadequada, rasurados e/ou fora da data de validade.\n\nAs informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições previstas em lei.\n\nO candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do início dos cursos de que trata este edital. (Somente para os candidatos inscritos no “Formação de Mediadores Pedagógicos para EaD”).\n\nO candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração constando a data da colação de grau acompanhada do histórico final, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do início dos cursos de que trata este edital.\n\nO candidato inscrito na condição do item 5.14, deverá enviar o documento de comprovação do término da graduação no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria Acadêmica, pelo e-mail sa.cefor@ifes.edu.br\n\nEm hipótese alguma serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.\n\nO candidato deverá ler atentamente o Anexo III – Termo de Consentimento para Tratamento de Dados Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.",
+        "id": "e2e6fa35-49ea-5593-a5da-5fd9fcf383bf",
+        "key": "inscricao",
+        "order": 8,
+        "title": "Como se inscrever?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "fde92752-078d-5397-8ea7-e5b9ab45ee90",
+        "key": "atendimento-pcd",
+        "order": 9,
+        "title": "Atendimento à pessoa com deficiência",
+        "type": "TEXT"
+      },
+      {
+        "id": "431735f9-8a39-5e80-b3df-9f6eb609ccb4",
+        "key": "documentos-exigidos",
+        "order": 10,
+        "source": "documentRequirements",
+        "title": "Quais documentos enviar?",
+        "type": "GENERATED"
+      },
+      {
+        "content": "O Processo Seletivo se dará por sorteio da seguinte forma:\n\nNa hipótese de haver número de inscritos superior ao número de vagas, o preenchimento das vagas se dará mediante sorteio eletrônico. A participação do candidato durante a realização do sorteio não é obrigatória.\n\nO sorteio é eletrônico e segue o método publicado neste Edital: a semente é a extração da Loteria Federal nele indicada, posterior ao encerramento das inscrições, e qualquer pessoa pode refazer o sorteio a partir dela e conferir o resultado.\n\nSerá realizado sorteio a fim de determinar a ordem de classificação dos candidatos. Após o sorteio, serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas ofertadas por este edital. O deferimento da inscrição de cada candidato sorteado se dará após a análise da documentação exigida no item 5.4 deste edital. Caso o candidato não tenha enviado a documentação completa e correta, o mesmo terá sua inscrição indeferida, sendo que, neste caso, haverá a análise da documentação do próximo candidato classificado, respeitando-se a ordem do sorteio, até que se preencha o número total de vagas ofertadas para o curso.\n\nAntes da realização do sorteio, será publicada na página deste processo seletivo, conforme o Cronograma, a lista de candidatos habilitados a participarem do sorteio eletrônico. Estarão habilitados a participar do sorteio todos os candidatos que enviaram inscrição com os dados completos e documentação anexada conforme previsto no item 5. 4 deste edital. Cada candidato receberá um número para o sorteio, a ser publicado na referente listagem.\n\nO sorteio será realizado na data e no horário previstos no Cronograma (horário de Brasília), e o resultado será publicado na página deste processo seletivo. A presença do candidato não é obrigatória.\n\nApós a realização do sorteio, a homologação da classificação ocorrerá somente se, após a análise da documentação enviada pelo candidato, verificar-se que essa atente ao disposto no item 5.4. Caso o conteúdo dos documentos do candidato esteja incompleto, incorreto ou ilegível, o candidato terá sua inscrição indeferida, conforme item 6.3 deste edital, ficando a vaga disponível para o próximo candidato habilitado.",
+        "id": "5873b338-2939-576b-beb3-8bb3bc9b3012",
+        "key": "classificacao",
+        "order": 11,
+        "title": "Como será a seleção?",
+        "type": "TEXT"
+      },
+      {
+        "id": "94c8eb24-57a6-588b-8055-d9d903713352",
+        "key": "etapas",
+        "order": 12,
+        "source": "stages",
+        "title": "Etapas de avaliação",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "f58b70cd-3aa7-5f76-9554-36aa05787456",
+        "key": "verificacao-autodeclaracao",
+        "order": 13,
+        "title": "Verificação da autodeclaração",
+        "type": "TEXT"
+      },
+      {
+        "content": "Caberá recurso somente quanto ao resultado preliminar.\n\nOs recursos deverão ser realizados por meio do formulário de recurso online, disponível na página deste processo seletivo, respeitando os prazos previstos no cronograma deste edital.\n\nO recurso não garante a alteração do resultado, entretanto, se verificados equívocos, estes serão retificados em tempo.\n\nSerão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou embasamento.\n\nNão serão aceitos recursos fora do prazo previsto.\n\nO resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma.",
+        "id": "7ee88fb6-35d7-5342-b8b9-29f59279f785",
+        "key": "recursos",
+        "order": 14,
+        "title": "Como recorrer?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio, de acordo com o Cronograma.\n\nPara cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada imediata, em caso de desistência de alunos matriculados. Caso o suplente tenha a documentação indeferida poderá entrar com recurso no prazo previsto no cronograma.\n\nNo interesse da Administração, o setor responsável pela seleção poderá, caso o número total de solicitações de matrículas deferidas seja inferior ao número total de vagas ofertadas no processo seletivo, convocar os candidatos que tiveram a solicitação de matrícula indeferida, respeitando-se a ordem de classificação no sorteio eletrônico, para regularizar a sua situação de indeferimento. Caso o candidato regularize sua situação, poderá ter a matrícula efetivada.\n\nO candidato convocado, conforme o item 8.2, receberá um e-mail do setor responsável pela seleção informando-o da convocação. O candidato terá o prazo de 2 dias úteis, contado a partir da data do recebimento do e-mail, para regularizar sua situação. Caso não regularize dentro do prazo, o próximo suplente será convocado, seguindo a ordem de classificação.",
+        "id": "2da4d0dd-33aa-530d-8f62-fc9237ca9569",
+        "key": "convocacao",
+        "order": 15,
+        "title": "Como será a convocação?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Considerações sobre a matrícula:\n\na) Toda documentação anexada no ato da inscrição é necessária e será utilizada para realizar a matrícula do aluno pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do selecionado à Unidade para efetivação da matrícula;\n\nb) Só será efetivada a matrícula dos candidatos com situação de “matrícula homologada” conforme a listagem divulgada.\n\nc) Será cancelada a matrícula do candidato que utilizar documentação falsa e/ou adulterada para inscrição/matrícula, tendo ainda que responder legalmente;\n\nd) As matrículas não aceitas pelo Ifes estarão automaticamente e definitivamente canceladas.",
+        "id": "ee203d7b-1bd7-55ac-af6d-ca88d5644a14",
+        "key": "matricula",
+        "order": 16,
+        "title": "Como será a matrícula?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Será enviado e-mail pelo AVA do Ifes com os dados de acesso ao curso (login e senha) até 1 (um) dia antes do início do curso.\n\nO candidato que não acessar a sala virtual do curso no Ambiente Virtual de Aprendizagem (AVA) no prazo de 6 (seis) dias corridos a partir do início do curso será considerado desistente e terá sua matrícula cancelada, sendo convocado o próximo suplente.\n\nÉ necessário o acesso efetivo à sala virtual do curso, e não apenas ao Painel inicial do AVA Moodle.\n\nÉ de total responsabilidade do aluno acompanhar seu e-mail (informado no requerimento de matrícula) e verificar também sua caixa de Spam. Caso não identifique o e-mail com as informações de acesso, primeiro dia de aula e sobre o material introdutório do curso, ou ainda, tenha algum problema para acessar o ambiente virtual, o candidato deverá entrar, imediatamente, em contato com a coordenadoria do curso, por meio do endereço de e-mail: coordenacaofic.cefor@ifes.edu.br",
+        "id": "2991db40-527d-5be9-bcdc-a6542545827d",
+        "key": "acesso-ao-curso",
+        "order": 17,
+        "title": "Acesso ao curso",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "68980cfa-4d61-531a-b988-c8f80ee0968f",
+        "key": "homologacao-matricula",
+        "order": 18,
+        "title": "Homologação da matrícula",
+        "type": "TEXT"
+      },
+      {
+        "content": "Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes curriculares do curso, com nota final igual ou superior a 60 (sessenta) pontos na realização das atividades.\n\nO certificado do curso será enviado por e-mail no prazo de até 60 (sessenta) dias após a conclusão do curso, caso não identifique o recebimento após o prazo, deverá entrar em contato com a coordenadoria do curso no e-mail indicado no item 9.3.\n\nEm caso de reprovação não haverá oferta de dependência ou recuperação. O aluno será desligado (matrícula cancelada) da instituição e somente terá direito de retorno ao curso por meio de novo processo seletivo.",
+        "id": "552d06e9-b709-5f38-b2eb-2541c77f28cc",
+        "key": "certificado",
+        "order": 19,
+        "title": "Certificado",
+        "type": "TEXT"
+      },
+      {
+        "content": "A validade deste processo seletivo será de 06 (seis) meses, contado a partir da data de publicação do resultado final, prorrogável por igual período. Caso haja uma nova oferta para este curso dentro desse prazo, os candidatos suplentes poderão ser convocados para compor a nova turma. Essa convocação, se houver, será publicada na página deste processo seletivo, e cabe ao candidato acompanhar as publicações.",
+        "id": "de7bd71c-4040-5b1c-939e-356a75175108",
+        "key": "prazo-de-validade",
+        "order": 20,
+        "title": "Prazo de validade",
+        "type": "TEXT"
+      },
+      {
+        "id": "f8f38566-4040-512b-a439-e7b40a050fff",
+        "key": "anexos",
+        "order": 21,
+        "source": "attachments",
+        "title": "Anexos",
+        "type": "GENERATED"
+      },
+      {
+        "content": "Ao se inscrever no processo seletivo, o candidato autoriza o Ifes a utilizar sua imagem e voz para fins educacionais nas redes de ensino público, estando de acordo com a utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n\nA inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o candidato do processo seletivo, declarando-se nulos todos os atos decorrentes de sua inscrição.\n\nEm casos de denúncia ou suspeita de fraude, em procedimento que assegure o contraditório e a ampla defesa, o candidato poderá ser convocado, a qualquer tempo, por comissões especiais do Instituto Federal do Espírito Santo (Ifes), para verificação das afirmações apresentadas.\n\nA constatação de qualquer tipo de fraude na realização do processo sujeita o candidato à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a realização da matrícula.\n\nA inscrição neste Processo Seletivo implica automaticamente o conhecimento e a aceitação das condições estabelecidas neste Edital, das quais o candidato não poderá alegar desconhecimento.\n\nNão haverá encargos financeiros para os alunos no que se refere a mensalidades.\n\nOs casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso.\n\nEste Edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo Seletivo, revogadas as disposições em contrário.\n\nAntes de se inscrever neste Edital, o candidato deverá tomar conhecimento das normas e condições estabelecidas neste edital, incluindo seus anexos, partes integrantes das normas que regem o presente edital, das quais não poderá alegar desconhecimento em nenhuma hipótese.\n\nEste edital é regido conforme o cronograma, devendo o candidato atender aos prazos, sob pena de desclassificação.\n\nInformações a respeito das inscrições e seleção serão fornecidas exclusivamente por e- mail, no endereço: selecaoextensao.cefor@ifes.edu.br",
+        "id": "4512447b-9192-56fe-aac0-f3a9219f2798",
+        "key": "disposicoes-finais",
+        "order": 22,
+        "title": "Disposições finais",
+        "type": "TEXT"
+      }
+    ],
+    "stages": [
+      {
+        "absenceEffect": null,
+        "classificatory": false,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": true,
+        "evaluationsPerRegistration": null,
+        "forma": "DECISORIA",
+        "id": "641bc5cf-9cde-41e0-aa07-47ba2b261486",
+        "maximumScore": null,
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Análise documental dos candidatos sorteados",
+        "order": 1,
+        "ownResultPublication": false,
+        "rotuloDesfavoravel": "Indeferida",
+        "rotuloFavoravel": "Deferida",
+        "scheduleEventId": null,
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": null
+      }
+    ],
+    "validity": {
+      "anchor": "FINAL_RESULT",
+      "duration": {
+        "amount": 6,
+        "unit": "MONTHS"
+      },
+      "extension": "UNSPECIFIED_TIMES"
+    }
+  },
+  "origem_das_secoes": {
+    "acesso-ao-curso": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 9",
+    "apresentacao": "Adaptado do Edital 58/2026 do Cefor/Ifes, preâmbulo",
+    "certificado": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 10",
+    "classificacao": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 6",
+    "convocacao": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 6.9 e 6.10 e 8.2 e 8.3",
+    "disposicoes-finais": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 6.8 e 11",
+    "informacoes-gerais": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 1",
+    "inscricao": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 4.2 e 5",
+    "matricula": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 8.1",
+    "prazo-de-validade": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 6.11",
+    "publico-alvo": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 2",
+    "recursos": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 7",
+    "requisitos-gerais": "Adaptado do Edital 58/2026 do Cefor/Ifes, itens 3"
+  },
+  "trechos": [
+    {
+      "elemento": "profiles/code=010/name",
+      "especie": "substituir",
+      "motivo": "curso ofertado pelo Cefor no edital de referência; a Unidade põe o curso dela",
+      "texto": "Formação de Mediadores Pedagógicos para EaD"
+    },
+    {
+      "elemento": "profiles/code=011/name",
+      "especie": "substituir",
+      "motivo": "curso ofertado pelo Cefor no edital de referência; a Unidade põe o curso dela",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD"
+    },
+    {
+      "elemento": "profiles/code=012/name",
+      "especie": "substituir",
+      "motivo": "curso ofertado pelo Cefor no edital de referência; a Unidade põe o curso dela",
+      "texto": "Acessibilização Pedagógica e Metodológica"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura do edital de referência",
+      "texto": "Formação de Mediadores Pedagógicos em EaD"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "descrição e matriz curricular de um curso do Cefor; a Unidade descreve o curso dela",
+      "texto": "Formação de Mediadores Pedagógicos em EaD"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura do edital de referência",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "descrição e matriz curricular de um curso do Cefor; a Unidade descreve o curso dela",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura do edital de referência",
+      "texto": "Acessibilização Pedagógica e Metodológica"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "descrição e matriz curricular de um curso do Cefor; a Unidade descreve o curso dela",
+      "texto": "Acessibilização Pedagógica e Metodológica"
+    },
+    {
+      "elemento": "schedule/order=11/description",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD"
+    },
+    {
+      "elemento": "schedule/order=12/description",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD"
+    },
+    {
+      "elemento": "schedule/order=13/description",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma",
+      "texto": "Formação de Mediadores Pedagógicos para EaD"
+    },
+    {
+      "elemento": "schedule/order=14/description",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma",
+      "texto": "Formação de Mediadores Pedagógicos para EaD"
+    },
+    {
+      "elemento": "schedule/order=15/description",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma",
+      "texto": "Acessibilização Pedagógica e Metodológica"
+    },
+    {
+      "elemento": "sections/key=inscricao/content",
+      "especie": "substituir",
+      "motivo": "e-mail da Secretaria Acadêmica do Cefor",
+      "texto": "sa.cefor@ifes.edu.br"
+    },
+    {
+      "elemento": "sections/key=acesso-ao-curso/content",
+      "especie": "substituir",
+      "motivo": "e-mail da coordenadoria de cursos FIC do Cefor",
+      "texto": "coordenacaofic.cefor@ifes.edu.br"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor",
+      "texto": "selecaoextensao.cefor@ifes.edu.br"
+    },
+    {
+      "elemento": "sections/key=acesso-ao-curso/content",
+      "especie": "substituir",
+      "motivo": "o ambiente virtual que o Cefor usa; a Unidade nomeia o dela",
+      "texto": "AVA Moodle"
+    },
+    {
+      "elemento": "sections/key=matricula/content",
+      "especie": "instituicao",
+      "motivo": "o sistema acadêmico é do Ifes, e serve a toda Unidade",
+      "texto": "Sistema Acadêmico do Ifes"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "especie": "instituicao",
+      "motivo": "a apuração de fraude por comissão especial é do Ifes, e alcança toda Unidade",
+      "texto": "comissões especiais do Instituto Federal do Espírito Santo (Ifes)"
+    }
+  ],
+  "verificacao": {
+    "etapas": {
+      "Análise documental dos candidatos sorteados": {
+        "classificatoria": false,
+        "eliminatoria": true
+      }
+    },
+    "impedimentos_esperados": [
+      "common_draw_method_invalid"
+    ],
+    "perfis": {
+      "010": {
+        "alvo": 200,
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 6.3, 6.7, 6.10 e 6.11 do Edital 58/2026",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise documental dos candidatos sorteados",
+          "tipo": "FIXED"
+        },
+        "efeito": "ordem pelo sorteio; a análise documental alcança as 200 vagas e 30 suplentes de chamada imediata; o indeferido sai e o próximo da ordem entra (continuação); suplentes sem número máximo",
+        "excedente": 30,
+        "forma": "SORTEIO",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      },
+      "011": {
+        "alvo": 200,
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 6.3, 6.7, 6.10 e 6.11 do Edital 58/2026",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise documental dos candidatos sorteados",
+          "tipo": "FIXED"
+        },
+        "efeito": "ordem pelo sorteio; a análise documental alcança as 200 vagas e 30 suplentes de chamada imediata; o indeferido sai e o próximo da ordem entra (continuação); suplentes sem número máximo",
+        "excedente": 30,
+        "forma": "SORTEIO",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      },
+      "012": {
+        "alvo": 120,
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 6.3, 6.7, 6.10 e 6.11 do Edital 58/2026",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise documental dos candidatos sorteados",
+          "tipo": "FIXED"
+        },
+        "efeito": "ordem pelo sorteio; a análise documental alcança as 120 vagas e 30 suplentes de chamada imediata; o indeferido sai e o próximo da ordem entra (continuação); suplentes sem número máximo",
+        "excedente": 30,
+        "forma": "SORTEIO",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      }
+    }
+  }
+}

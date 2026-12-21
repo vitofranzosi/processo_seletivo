@@ -117,7 +117,51 @@ _PAPEL = "revisão de domínio proposta pelo agente, por cláusula, com a prévi
 _REGISTROS = "doc/revisao-de-dominio-dos-modelos-de-referencia"
 _CONFIRMADA = "confirmada"
 
-MODELOS: tuple = ()
+INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
+    chave="ingresso-por-sorteio-sem-reserva",
+    nome="Ingresso em curso por sorteio, sem reserva de vagas",
+    finalidade=(
+        "Oferta de vagas em cursos de formação inicial e continuada, de idiomas ou de vagas "
+        "remanescentes, em que todos concorrem na mesma lista. A ordem sai de um sorteio público e "
+        "só a documentação dos sorteados é analisada, até completar as vagas e os suplentes de "
+        "chamada imediata."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 58/2026 do Cefor/Ifes",
+    limitacoes=(
+        "O alistamento militar, exigido só de candidatos do sexo masculino, não vem: o GPS só "
+        "admite condição em documento obrigatório da convocação.",
+        "As turmas de um mesmo curso, com vagas próprias, não têm representação: o Perfil guarda o "
+        "total do curso, e as turmas aparecem só como Eventos de início no Cronograma.",
+        "O Requerimento de Matrícula vem como documento exigido, a preencher no formulário da "
+        "Unidade (Anexo II), e não pelo Requerimento nativo do GPS.",
+    ),
+    ancora="af276bda-543f-46b8-9a79-444b8d754c3a",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="32271d66e997fa07530b997a1f73b1d38f6b4508fb83eb53bab29f943c9b6aaf",
+            resumo_do_arquivo="cc264bc849aea8c1a7eee3467301a20014cfa031cb6f2a188393babd79304efa",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/ingresso-por-sorteio-sem-reserva.md (C-1 a C-5, M1-1 a M1-7)",
+            ),
+            conferencia=(
+                ("alistamento militar só de candidatos do sexo masculino", _CONFIRMADA),
+                ("turmas de um mesmo curso", _CONFIRMADA),
+                ("Requerimento de Matrícula como documento exigido", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
+MODELOS: tuple = (INGRESSO_POR_SORTEIO_SEM_RESERVA,)
 
 
 @dataclass(frozen=True)

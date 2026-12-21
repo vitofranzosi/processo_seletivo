@@ -1,0 +1,576 @@
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
+                                     Ministério da Educação
+                               Instituto Federal do Espírito Santo
+                           Unidade de teste da biblioteca de modelos
+                                             (fictícia)
+
+
+  EDITAL Nº 7/2027 — DERIVADO DE PRÉVIA DO MODELO «INGRESSO EM CURSO
+                    POR SORTEIO, SEM RESERVA DE VAGAS»
+
+A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), por meio do setor
+responsável pelo ensino, no uso de suas atribuições estatutárias e regimentais, torna público que estão
+abertas as inscrições para os cursos de formação inicial e continuada (FIC) “Formação de Mediadores
+Pedagógicos em EaD”, “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” e
+“Acessibilização Pedagógica e Metodológica”, na modalidade a distância.
+
+
+  Resumo deste Edital
+  Vagas: 520 vagas, nos Perfis 010 a 012 (item 3).
+  Cadastro de reserva: sem limite (item 3).
+  Inscrições: de 01/06/2027, às 00h, a 17/06/2027, às 23h59 (item 5).
+  Por pessoa: até 1 (uma) inscrição (item 5).
+  Seleção: sorteio, com uma etapa eliminatória (item 7).
+  Datas: no Cronograma (item 4).
+  Este resumo repete informações do Edital. As regras completas estão nos itens indicados.
+
+
+
+
+Edital 7/2027                                                                                Página 1 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
+Sumário
+1. Informações gerais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2. Quem pode se inscrever? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             3
+3. Quantas vagas há, e onde? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+4. Cronograma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+5. Como se inscrever? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+6. Quais documentos enviar? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              7
+7. Como será a seleção? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+8. Como recorrer? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      9
+9. Como será a convocação? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                10
+10. Como será a matrícula? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+11. Certificado . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   11
+12. Prazo de validade . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         11
+13. Disposições finais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        12
+
+
+1. Informações gerais
+
+Curso FIC “Formação de Mediadores Pedagógicos em EaD” O curso “Formação de Mediadores
+Pedagógicos em EaD” será realizado totalmente na modalidade a distância, utilizando o Ambiente
+Virtual de Aprendizagem (AVA). O curso tem por objetivo oportunizar aos participantes uma formação
+continuada a fim de que possam atuar como professores mediadores em cursos da EaD,
+proporcionando-lhes o desenvolvimento das habilidades associadas à função de mediar o processo de
+ensino e aprendizagem, por meio do Ambiente Virtual de Aprendizagem Moodle, conhecendo seus
+recursos e atividades, bem como as formas de interagir, acompanhar e avaliar os alunos durante a
+realização de um curso na modalidade a distância, levando em conta tanto os aspectos pedagógicos
+quanto tecnológicos pertinentes a essa função.
+Quadro 1: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Ambiente Virtual de
+Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação
+pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; 60h competências
+do professor mediador; avaliação, acompanhamento e feedback em EaD.
+Curso FIC “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” O Curso de
+Formação para Orientação de Trabalhos Acadêmicos Finais na EaD é ofertado na modalidade a
+distância pelo Ambiente Virtual de Aprendizagem. Está organizado em uma única disciplina. Objetiva a
+formação continuada para a atuação como orientador de Trabalhos Acadêmicos Finais, no
+acompanhamento efetivo de pesquisadores iniciantes nas etapas de produção de um trabalho
+científico em um curso realizado na modalidade a distância. A carga horária do curso é de 60
+(sessenta) horas, com duração de 8 (oito) semanas, com início previsto no Cronograma.
+Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA
+1. Aspectos gerais da EaD/ Orientação na EaD e competências interpessoais;
+
+
+
+
+Edital 7/2027                                                                                                                               Página 2 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+2. Considerações acerca da Pesquisa Científica: características, estrutura, tipos, classificação e
+métodos;
+3. Etapas de desenvolvimento de orientação do Trabalho Acadêmico Final: processos pedagógicos e
+administrativos da orientação até o depósito institucional;
+4. Pesquisa de fontes e referências. Bibliotecas virtuais. Periódicos da Capes. Licenças de uso; 60
+5. Redação técnica e normalização ABNT;
+6. Mediação na Orientação: planejamento, controle e cronograma; recursos de interação e
+comunicação; ferramentas de escrita colaborativa;
+7. Ferramentas de identificação de similaridade. Ética na pesquisa. Autoria. Pesquisa com seres
+humanos. CEP/Conep. Plataforma Brasil;
+8. Revisão e avaliação do trabalho científico
+Curso FIC Acessibilização Pedagógica e Metodológica O Curso de Acessibilização Pedagógica e
+Metodológica é ofertado modalidade a distância e tem o objetivo de formar professores da educação
+básica, professores do Atendimento Educacional Especializado, gestores, coordenadores pedagógicos
+e outros interessados na área para o desenvolvimento de práticas de acessibilização curricular e
+metodológica, a partir da compreensão das políticas públicas de inclusão, dos princípios do Desenho
+Universal para a Aprendizagem e das abordagens colaborativas e policêntricas de apoio à
+aprendizagem.
+Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Adequações
+curriculares e metodológicas para o público da Educação Especial 60 Desenho Universal para a
+Aprendizagem: por onde começar Acessibilização curricular e metodológica
+Para os cursos presentes neste edital não haverá encontros presenciais, mas sim encontros síncronos,
+via webconferência (alguns avaliativos). O calendário desses momentos será divulgado após o início
+do curso.
+Os cursos deste edital exigem interação com professores mediadores, envio de atividades discursivas
+e objetivas, participação em fóruns, trabalhos em grupo on-line, etc. Não são cursos do tipo MOOC,
+contando com acompanhamento docente e entrega de atividades para aprovação.
+Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis na
+página deste processo seletivo.
+
+
+2. Quem pode se inscrever?
+
+2.1 Público-alvo
+Poderão participar deste Processo Seletivo candidatos que possuam, no mínimo, graduação em
+qualquer área do conhecimento devidamente reconhecida pelo MEC.
+
+2.2 Requisitos gerais
+Para participar deste edital, o candidato deverá atender aos seguintes requisitos:
+a) Ler atentamente o edital.
+b) Possuir graduação completa;
+
+
+
+Edital 7/2027                                                                                Página 3 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+c) Possuir Pós-graduação Lato ou Stricto Sensu completa; (para o curso Formação para Orientação de
+Trabalhos Acadêmicos Finais na EaD)
+d) Ter acesso a computador com internet;
+e) Ter habilidade no uso do computador.
+
+2.3 Requisitos dos Perfis
+
+Para os Perfis 010 e 012:
+• Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo
+  MEC (itens 2.1 e 3, alínea b).
+• Ter acesso a computador com internet.
+• Ter habilidade no uso do computador.
+
+Para o Perfil 011 — Formação para Orientação de Trabalhos Acadêmicos Finais na EaD –
+Público em geral:
+• Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo
+  MEC (itens 2.1 e 3, alínea b).
+• Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de
+  Trabalhos Acadêmicos Finais na EaD) (item 3, alínea c).
+• Ter acesso a computador com internet.
+• Ter habilidade no uso do computador.
+
+
+3. Quantas vagas há, e onde?
+
+Tabela 1 — Vagas por Perfil e lista de concorrência
+ Código                                Perfil                         Localidade   Ampla concorrência   Total
+ 010            Formação de Mediadores Pedagógicos para EaD –         —                   200            200
+                Público em geral
+ 011            Formação para Orientação de Trabalhos Acadêmicos      —                   200            200
+                Finais na EaD – Público em geral
+ 012            Acessibilização Pedagógica e Metodológica – Público   —                   120            120
+                em geral
+ Total                                                                                    520            520
+
+Tabela 2 — Características dos Perfis
+     Código                                                 Carga horária
+ 010                  60h
+ 011                  60 (sessenta) horas, com duração de 8 (oito) semanas
+ 012                  60h
+
+Em todos os Perfis: cadastro de reserva sem limite de pessoas classificadas.
+
+
+
+
+Edital 7/2027                                                                                      Página 4 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+4. Cronograma
+
+Tabela 3 — Cronograma
+ Nº                              Evento                                                 Quando
+  1     Publicação do Edital.                                      01/06/2027, às 00h
+  2     Inscrição com envio de documentos.                         de 01/06/2027, às 00h, a 17/06/2027, às 23h59
+  3     Publicação da situação de inscrição e habilitados para o   18/06/2027, às 00h
+        sorteio.
+  4     Divulgação do endereço em que o sorteio eletrônico         18/06/2027, às 00h
+        será transmitido.
+  5     Realização do sorteio das vagas.                           22/06/2027, às 10h
+  6     Classificação Preliminar (resultado do sorteio).           22/06/2027, às 00h
+  7     Resultado Preliminar (após análise documentação dos        12/07/2027, às 00h
+        candidatos classificados via sorteio).
+  8     Período de recursos do resultado preliminar.               de 12/07/2027, às 00h, a 15/07/2027, às 23h59
+  9     Resultado dos recursos do resultado preliminar.            18/07/2027, às 00h
+ 10     Resultado Final e homologação das matrículas.              18/07/2027, às 00h
+ 11     Início do curso Formação para Orientação de Trabalhos      31/07/2027, às 00h
+        Acadêmicos Finais na EaD - (1ª Turma - 120 vagas)
+ 12     Início do curso Formação para Orientação de Trabalhos      25/09/2027, às 00h
+        Acadêmicos Finais na EaD - (2ª Turma – 80 vagas)
+ 13     Início do curso Formação de Mediadores Pedagógicos         31/07/2027, às 00h
+        para EaD - (1ª Turma – 80 vagas)
+ 14     Início do curso Formação de Mediadores Pedagógicos         25/09/2027, às 00h
+        para EaD - (2ª Turma – 120 vagas)
+ 15     Início do curso Acessibilização Pedagógica e               25/09/2027, às 00h
+        Metodológica - 120 vagas
+
+
+
+5. Como se inscrever?
+
+O candidato fará sua opção no ato da inscrição indicando apenas um dos cursos a que pretende
+concorrer, conforme o quadro 3 do item 4.1.
+Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender às exigências e
+aos requisitos preconizados por ele.
+O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente
+serão admitidas inscrições via Internet, solicitadas no período previsto no Cronograma, até o horário de
+término nele indicado (horário de Brasília). Após esse período, o sistema, automaticamente, não
+aceitará novas inscrições.
+É de inteira responsabilidade do candidato o preenchimento correto das informações solicitadas no
+formulário de inscrição online, bem como o envio dos documentos solicitados no item 5.4.
+Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf, com tamanho
+máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de
+
+
+
+
+Edital 7/2027                                                                                         Página 5 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com
+imagem nítida e sem cortes (a digitalização deve ser a partir do documento original):
+Os documentos que constam nas alíneas “e” e “f”, bem como outros diplomas e certificados, deverão
+estar revalidados quando oriundos de países estrangeiros e devidamente acompanhados da respectiva
+tradução juramentada.
+Todos os documentos que não foram emitidos no Brasil precisam ser traduzidos por um tradutor
+juramentado.
+No ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de
+cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante
+de inscrição.
+O Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto dos
+dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de
+comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência
+dos dados.
+As inscrições com dados incompletos e/ou arquivos anexados incorretamente ou com qualquer
+problema técnico (externo ao Ifes) que impeça sua visualização ou download serão indeferidas, sem
+possibilidade de recursos.
+A documentação do candidato será indeferida se os documentos solicitados no item 5.4 estiverem em
+outro formato que não o pdf., “cortados”, incompletos, ilegíveis, com digitalização inadequada,
+rasurados e/ou fora da data de validade.
+As informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições
+previstas em lei.
+O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida
+por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de
+grau deverá anteceder a data do início dos cursos de que trata este edital. (Somente para os
+candidatos inscritos no “Formação de Mediadores Pedagógicos para EaD”).
+O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração constando
+a data da colação de grau acompanhada do histórico final, emitida por instituição reconhecida pelo
+MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do
+início dos cursos de que trata este edital.
+O candidato inscrito na condição do item 5.14, deverá enviar o documento de comprovação do término
+da graduação no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria Acadêmica,
+pelo e-mail sa.cefor@ifes.edu.br
+Em hipótese alguma serão aceitas inscrições e apresentação dos documentos para fins de inscrição
+via e-mail.
+O candidato deverá ler atentamente o Anexo III – Termo de Consentimento para Tratamento de Dados
+Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.
+Período de inscrições: de 01/06/2027, às 00h, a 17/06/2027, às 23h59 (Cronograma, nº 2).
+Cada pessoa pode enviar apenas 1 (uma) inscrição neste Edital.
+
+
+
+
+Edital 7/2027                                                                              Página 6 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+6. Quais documentos enviar?
+
+De quem se inscreve:
+     a) Documento de Identificação (frente e verso) — arquivo pdf, até 7 Megabytes, no campo
+        específico do formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações,
+        com imagem nítida e sem cortes, a partir do documento original (item 5.4). Aceitos: Carteira de
+        Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de
+        Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças
+        Armadas ou pela Polícia Militar; carteiras de ordens ou conselhos que, por lei federal, são
+        consideradas documentos de identidade e contenham foto e impressão digital; Carteira de
+        Identidade para estrangeiros permanentes, conforme o caso.
+     b) Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral — arquivo pdf, até 7
+        Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem
+        rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item
+        5.4).
+     c) Comprovante de votação da última eleição ou certidão de quitação eleitoral — arquivo pdf, até 7
+        Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem
+        rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item
+        5.4). A certidão de quitação eleitoral pode ser emitida no site do TSE.
+     d) Certidão de Nascimento ou Casamento ou Certidão de Averbação — arquivo pdf, até 7
+        Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem
+        rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item
+        5.4). Se o candidato enviar declaração de União Estável, fica obrigatória a apresentação da
+        Certidão de Nascimento para efeito de matrícula.
+     e) Diploma de Graduação ou Declaração de Conclusão da Graduação — arquivo pdf, até 7
+        Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado sem
+        rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original (item
+        5.4). Alternativa: Declaração de Conclusão da Graduação acompanhada do histórico final, ou
+        declaração constando a data da colação de grau acompanhada do histórico final, conforme o
+        item 5.13, emitidos por Instituição reconhecida pelo MEC. Documento estrangeiro: revalidado e
+        com tradução juramentada (item 5.5).
+     f) Requerimento de Matrícula – Anexo II — arquivo pdf, até 7 Megabytes, no campo específico do
+        formulário de inscrição; digitalizado ou fotografado sem rasuras ou adulterações, com imagem
+        nítida e sem cortes, a partir do documento original (item 5.4). Deve incluir a marcação do termo
+        de veracidade ao final do anexo; o preenchimento incompleto e/ou incorreto implica
+        indeferimento, não cabendo recurso.
+
+Também, de quem concorre ao Perfil 011 — Formação para Orientação de Trabalhos
+Acadêmicos Finais na EaD – Público em geral:
+     a) Certificado de Pós-Graduação ou Declaração de conclusão da Pós-Graduação — arquivo pdf,
+        até 7 Megabytes, no campo específico do formulário de inscrição; digitalizado ou fotografado
+        sem rasuras ou adulterações, com imagem nítida e sem cortes, a partir do documento original
+        (item 5.4). Emitidos por Instituição reconhecida pelo MEC. Documento estrangeiro: revalidado e
+        com tradução juramentada (item 5.5).
+
+
+
+
+Edital 7/2027                                                                                  Página 7 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+7. Como será a seleção?
+
+O Processo Seletivo se dará por sorteio da seguinte forma:
+Na hipótese de haver número de inscritos superior ao número de vagas, o preenchimento das vagas se
+dará mediante sorteio eletrônico. A participação do candidato durante a realização do sorteio não é
+obrigatória.
+O sorteio é eletrônico e segue o método publicado neste Edital: a semente é a extração da Loteria
+Federal nele indicada, posterior ao encerramento das inscrições, e qualquer pessoa pode refazer o
+sorteio a partir dela e conferir o resultado.
+Será realizado sorteio a fim de determinar a ordem de classificação dos candidatos. Após o sorteio,
+serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas
+ofertadas por este edital. O deferimento da inscrição de cada candidato sorteado se dará após a
+análise da documentação exigida no item 5.4 deste edital. Caso o candidato não tenha enviado a
+documentação completa e correta, o mesmo terá sua inscrição indeferida, sendo que, neste caso,
+haverá a análise da documentação do próximo candidato classificado, respeitando-se a ordem do
+sorteio, até que se preencha o número total de vagas ofertadas para o curso.
+Antes da realização do sorteio, será publicada na página deste processo seletivo, conforme o
+Cronograma, a lista de candidatos habilitados a participarem do sorteio eletrônico. Estarão habilitados
+a participar do sorteio todos os candidatos que enviaram inscrição com os dados completos e
+documentação anexada conforme previsto no item 5. 4 deste edital. Cada candidato receberá um
+número para o sorteio, a ser publicado na referente listagem.
+O sorteio será realizado na data e no horário previstos no Cronograma (horário de Brasília), e o
+resultado será publicado na página deste processo seletivo. A presença do candidato não é obrigatória.
+Após a realização do sorteio, a homologação da classificação ocorrerá somente se, após a análise da
+documentação enviada pelo candidato, verificar-se que essa atente ao disposto no item 5.4. Caso o
+conteúdo dos documentos do candidato esteja incompleto, incorreto ou ilegível, o candidato terá sua
+inscrição indeferida, conforme item 6.3 deste edital, ficando a vaga disponível para o próximo candidato
+habilitado.
+
+7.1 Sorteio
+A classificação é feita separadamente em cada Perfil: cada Perfil tem a sua própria classificação e o
+seu próprio resultado.
+
+Para o Perfil 010 — Formação de Mediadores Pedagógicos para EaD – Público em geral:
+SORTEIO-010 — Sorteio eletrônico
+• Participam do sorteio todas as inscrições enviadas.
+• Passam para a Etapa “Análise documental dos candidatos sorteados” as 200 primeiras pessoas
+  classificadas, mais 30 (trinta) pessoas suplentes.
+• As pessoas suplentes formam o cadastro de reserva deste Perfil e são chamadas, na ordem, para as
+  vagas que não forem preenchidas pelas primeiras pessoas classificadas.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+
+
+
+
+Edital 7/2027                                                                                Página 8 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+Para o Perfil 011 — Formação para Orientação de Trabalhos Acadêmicos Finais na EaD –
+Público em geral:
+SORTEIO-011 — Sorteio eletrônico
+• Participam do sorteio todas as inscrições enviadas.
+• Passam para a Etapa “Análise documental dos candidatos sorteados” as 200 primeiras pessoas
+  classificadas, mais 30 (trinta) pessoas suplentes.
+• As pessoas suplentes formam o cadastro de reserva deste Perfil e são chamadas, na ordem, para as
+  vagas que não forem preenchidas pelas primeiras pessoas classificadas.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+
+Para o Perfil 012 — Acessibilização Pedagógica e Metodológica – Público em geral:
+SORTEIO-012 — Sorteio eletrônico
+• Participam do sorteio todas as inscrições enviadas.
+• Passam para a Etapa “Análise documental dos candidatos sorteados” as 120 primeiras pessoas
+  classificadas, mais 30 (trinta) pessoas suplentes.
+• As pessoas suplentes formam o cadastro de reserva deste Perfil e são chamadas, na ordem, para as
+  vagas que não forem preenchidas pelas primeiras pessoas classificadas.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+
+7.2 Dados para conferir o sorteio
+
+  A ordem será definida a partir do resultado da fonte “Loteria Federal”. Com os dados abaixo, qualquer
+  pessoa pode refazer o sorteio e conferir o resultado.
+  Método: comum a este Edital; algoritmo IFES-SORTEIO-SHA256-v1.
+  Qual concurso: A primeira extração da Loteria Federal, de quarta-feira ou sábado, posterior ao
+                 encerramento das inscrições.
+  Semente: o número usado no sorteio: os cinco números sorteados, na ordem dos prêmios.
+  Se faltar: Não havendo extração na data prevista, vale a extração seguinte da mesma fonte.
+
+
+7.3 Análise documental dos candidatos sorteados
+Etapa eliminatória: o resultado é “Deferida” ou “Indeferida”.
+
+
+8. Como recorrer?
+Contra o resultado de “Sorteio eletrônico”: no prazo de 3 (três) dias corridos, contados da divulgação
+desse resultado.
+
+Caberá recurso somente quanto ao resultado preliminar.
+Os recursos deverão ser realizados por meio do formulário de recurso online, disponível na página
+deste processo seletivo, respeitando os prazos previstos no cronograma deste edital.
+O recurso não garante a alteração do resultado, entretanto, se verificados equívocos, estes serão
+retificados em tempo.
+
+
+
+
+Edital 7/2027                                                                               Página 9 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+Serão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e
+meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou
+embasamento.
+Não serão aceitos recursos fora do prazo previsto.
+O resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma.
+
+
+9. Como será a convocação?
+
+A convocação das pessoas classificadas será feita por publicação.
+
+Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de
+suplentes dos próximos candidatos habilitados, conforme a ordem de classificação do sorteio, de
+acordo com o Cronograma.
+Para cada código de vaga, haverá a análise dos documentos de até 30 (trinta) suplentes para chamada
+imediata, em caso de desistência de alunos matriculados. Caso o suplente tenha a documentação
+indeferida poderá entrar com recurso no prazo previsto no cronograma.
+No interesse da Administração, o setor responsável pela seleção poderá, caso o número total de
+solicitações de matrículas deferidas seja inferior ao número total de vagas ofertadas no processo
+seletivo, convocar os candidatos que tiveram a solicitação de matrícula indeferida, respeitando-se a
+ordem de classificação no sorteio eletrônico, para regularizar a sua situação de indeferimento. Caso o
+candidato regularize sua situação, poderá ter a matrícula efetivada.
+O candidato convocado, conforme o item 8.2, receberá um e-mail do setor responsável pela seleção
+informando-o da convocação. O candidato terá o prazo de 2 dias úteis, contado a partir da data do
+recebimento do e-mail, para regularizar sua situação. Caso não regularize dentro do prazo, o próximo
+suplente será convocado, seguindo a ordem de classificação.
+
+
+10. Como será a matrícula?
+
+Considerações sobre a matrícula:
+a) Toda documentação anexada no ato da inscrição é necessária e será utilizada para realizar a
+matrícula do aluno pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do
+selecionado à Unidade para efetivação da matrícula;
+b) Só será efetivada a matrícula dos candidatos com situação de “matrícula homologada” conforme a
+listagem divulgada.
+c) Será cancelada a matrícula do candidato que utilizar documentação falsa e/ou adulterada para
+inscrição/matrícula, tendo ainda que responder legalmente;
+d) As matrículas não aceitas pelo Ifes estarão automaticamente e definitivamente canceladas.
+
+10.1 Acesso ao curso
+Será enviado e-mail pelo AVA do Ifes com os dados de acesso ao curso (login e senha) até 1 (um) dia
+antes do início do curso.
+O candidato que não acessar a sala virtual do curso no Ambiente Virtual de Aprendizagem (AVA) no
+
+
+
+Edital 7/2027                                                                               Página 10 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+prazo de 6 (seis) dias corridos a partir do início do curso será considerado desistente e terá sua
+matrícula cancelada, sendo convocado o próximo suplente.
+É necessário o acesso efetivo à sala virtual do curso, e não apenas ao Painel inicial do AVA Moodle.
+É de total responsabilidade do aluno acompanhar seu e-mail (informado no requerimento de matrícula)
+e verificar também sua caixa de Spam. Caso não identifique o e-mail com as informações de acesso,
+primeiro dia de aula e sobre o material introdutório do curso, ou ainda, tenha algum problema para
+acessar o ambiente virtual, o candidato deverá entrar, imediatamente, em contato com a coordenadoria
+do curso, por meio do endereço de e-mail: coordenacaofic.cefor@ifes.edu.br
+
+
+11. Certificado
+
+Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes
+curriculares do curso, com nota final igual ou superior a 60 (sessenta) pontos na realização das
+atividades.
+O certificado do curso será enviado por e-mail no prazo de até 60 (sessenta) dias após a conclusão do
+curso, caso não identifique o recebimento após o prazo, deverá entrar em contato com a coordenadoria
+do curso no e-mail indicado no item 9.3.
+Em caso de reprovação não haverá oferta de dependência ou recuperação. O aluno será desligado
+(matrícula cancelada) da instituição e somente terá direito de retorno ao curso por meio de novo
+processo seletivo.
+
+
+12. Prazo de validade
+O prazo de validade deste processo seletivo é de 6 (seis) meses, contado a partir da data da
+publicação do resultado final, prorrogável por igual período.
+
+A validade deste processo seletivo será de 06 (seis) meses, contado a partir da data de publicação do
+resultado final, prorrogável por igual período. Caso haja uma nova oferta para este curso dentro desse
+prazo, os candidatos suplentes poderão ser convocados para compor a nova turma. Essa convocação,
+se houver, será publicada na página deste processo seletivo, e cabe ao candidato acompanhar as
+publicações.
+
+
+
+
+Edital 7/2027                                                                              Página 11 de 12
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
+13. Disposições finais
+
+Ao se inscrever no processo seletivo, o candidato autoriza o Ifes a utilizar sua imagem e voz para fins
+educacionais nas redes de ensino público, estando de acordo com a utilização da imagem e voz,
+captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas,
+ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito, não podendo reclamar direitos
+conexos.
+A inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o
+candidato do processo seletivo, declarando-se nulos todos os atos decorrentes de sua inscrição.
+Em casos de denúncia ou suspeita de fraude, em procedimento que assegure o contraditório e a ampla
+defesa, o candidato poderá ser convocado, a qualquer tempo, por comissões especiais do Instituto
+Federal do Espírito Santo (Ifes), para verificação das afirmações apresentadas.
+A constatação de qualquer tipo de fraude na realização do processo sujeita o candidato à perda da
+vaga e às penalidades da lei, em qualquer época, mesmo após a realização da matrícula.
+A inscrição neste Processo Seletivo implica automaticamente o conhecimento e a aceitação das
+condições estabelecidas neste Edital, das quais o candidato não poderá alegar desconhecimento.
+Não haverá encargos financeiros para os alunos no que se refere a mensalidades.
+Os casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção
+em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso.
+Este Edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo
+Seletivo, revogadas as disposições em contrário.
+Antes de se inscrever neste Edital, o candidato deverá tomar conhecimento das normas e condições
+estabelecidas neste edital, incluindo seus anexos, partes integrantes das normas que regem o
+presente edital, das quais não poderá alegar desconhecimento em nenhuma hipótese.
+Este edital é regido conforme o cronograma, devendo o candidato atender aos prazos, sob pena de
+desclassificação.
+Informações a respeito das inscrições e seleção serão fornecidas exclusivamente por e- mail, no
+endereço: selecaoextensao.cefor@ifes.edu.br
+
+
+
+                                     Fecho do ato: local, data, autoridade e verificação, na publicação.
+
+
+
+
+Edital 7/2027                                                                               Página 12 de 12
+

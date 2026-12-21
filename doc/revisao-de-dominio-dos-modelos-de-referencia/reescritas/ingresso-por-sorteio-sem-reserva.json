@@ -1,0 +1,149 @@
+[
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "A Diretoria do Centro de Referência em Formação e em Educação a Distância (Cefor) do Instituto Federal de Educação do Espírito Santo (Ifes), por meio da Coordenadoria Geral de Ensino,",
+    "para": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), por meio do setor responsável pelo ensino,"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": ", na modalidade a distância no Cefor.",
+    "para": ", na modalidade a distância."
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Ambiente Virtual de Aprendizagem (AVA. O curso",
+    "para": "Ambiente Virtual de Aprendizagem (AVA). O curso"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "com início previsto conforme o Anexo I – CRONOGRAMA.",
+    "para": "com início previsto no Cronograma."
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis nos endereços eletrônicos https://www.ifes.edu.br/processosseletivos/alunos e www.cefor.ifes.edu.br",
+    "para": "Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis na página deste processo seletivo."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato fará sua inscrição pelo link disponibilizado na página do Cefor ou página do Ifes no link correspondente ao presente curso. Somente serão admitidas inscrições via Internet, solicitadas no período previsto no Cronograma (Anexo I), até as 23h59 do horário de Brasília.",
+    "para": "O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente serão admitidas inscrições via Internet, solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília)."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "No ato de inscrição, após realizar o preenchimento e anexado os documentos (no campo específico de cada documento no formulário de inscrição), o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n\nApós clicar em “confirmar inscrição”, o candidato deverá clicar em “imprimir comprovante de inscrição”, depois clicar em imprimir e salvar o comprovante em seu computador.",
+    "para": "No ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante de inscrição."
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O Cefor/Ifes não se responsabilizará",
+    "para": "O Ifes não se responsabilizará"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "(externo ao Cefor)",
+    "para": "(externo ao Ifes)"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "para a Secretaria Acadêmica do Cefor via e-mail do endereço: sa.cefor@ifes.edu.br",
+    "para": "para a Secretaria Acadêmica, pelo e-mail sa.cefor@ifes.edu.br"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "O Software usado pelo Cefor já é utilizado por outros institutos federais. Este programa sorteia aleatoriamente a ordem dos números através de algoritmos e cálculos matemáticos. Para fins de auditoria, observar o campo “Semente utilizada: xxxxxxxxxxxxx”, localizado ao fim da página do sorteio. Ela é que garante a aleatoriedade do processo.",
+    "para": "O sorteio é eletrônico e segue o método publicado neste Edital: a semente é a extração da Loteria Federal nele indicada, posterior ao encerramento das inscrições, e qualquer pessoa pode refazer o sorteio a partir dela e conferir o resultado."
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "Dois dias antes da realização do sorteio, será publicada nos sítios do Ifes e do Cefor, conforme cronograma (Anexo I) deste edital, a lista",
+    "para": "Antes da realização do sorteio, será publicada na página deste processo seletivo, conforme o Cronograma, a lista"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "O sorteio será realizado por dois servidores e conforme data e horário previsto no cronograma referente a este edital (Horário de Brasília). O sorteio será realizado no salão de Reuniões, terceiro piso, no prédio do Cefor e será gravado e disponibilizado nos sítios do Cefor e do Ifes no link correspondente ao presente processo seletivo conforme previsto no Anexo I – Cronograma deste edital. A presença do candidato não é obrigatória.\n\nO sorteio será realizado de forma on-line, sendo transmitido no canal do Cefor no YouTube e disponibilizado nos sítios do Cefor e do Ifes no link correspondente ao presente processo seletivo.",
+    "para": "O sorteio será realizado na data e no horário previstos no Cronograma (horário de Brasília), e o resultado será publicado na página deste processo seletivo. A presença do candidato não é obrigatória."
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "disponível nas páginas do Cefor e na página do Ifes, no link correspondente a este edital,",
+    "para": "disponível na página deste processo seletivo,"
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "O resultado do recurso estará disponível nos sítios do Ifes e do Cefor, conforme cronograma deste edital.",
+    "para": "O resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma."
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "de acordo com o Anexo I – Cronograma.",
+    "para": "de acordo com o Cronograma."
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "No interesse da Administração, o Setor de Seleção do Cefor poderá,",
+    "para": "No interesse da Administração, o setor responsável pela seleção poderá,"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "receberá um e-mail do Setor de Seleção do Cefor informando-o",
+    "para": "receberá um e-mail do setor responsável pela seleção informando-o"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "pelo Sistema Acadêmico do Cefor/Ifes. Não sendo necessário o comparecimento do selecionado no Cefor para efetivação da matrícula;",
+    "para": "pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do selecionado à Unidade para efetivação da matrícula;"
+  },
+  {
+    "elemento": "sections/key=prazo-de-validade/content",
+    "de": "Essa convocação, se houver, será publicada no sítio do processo seletivo, cabe ao candidato acompanhar as publicações nos sites do Ifes e do Cefor.",
+    "para": "Essa convocação, se houver, será publicada na página deste processo seletivo, e cabe ao candidato acompanhar as publicações."
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "o candidato autoriza o Centro de Referência em Formação e em Educação a Distância – Cefor a utilizar",
+    "para": "o candidato autoriza o Ifes a utilizar"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "pela Comissão de Seleção em conjunto com a Coordenadoria Geral de Ensino – CGE do Cefor-Ifes e o Colegiado do Curso.",
+    "para": "pela Comissão de Seleção em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso."
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "Antes de se inscrever no Edital Nº 58/2026 – Cursos de Formação Inicial e Continuada, o candidato",
+    "para": "Antes de se inscrever neste Edital, o candidato"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "\n\nEste edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo Seletivo, revogadas as disposições em contrário.",
+    "para": ""
+  },
+  {
+    "elemento": "schedule/order=4/description",
+    "de": "Link da gravação do Sorteio Eletrônico – Disponível no canal do Ifes/Cefor no Youtube.",
+    "para": "Divulgação do endereço em que o sorteio eletrônico será transmitido."
+  },
+  {
+    "elemento": "schedule/order=5/description",
+    "de": "Realização do Sorteio das vagas – Transmissão no canal do Ifes/Cefor no Youtube às 10h.",
+    "para": "Realização do sorteio das vagas."
+  },
+  {
+    "elemento": "documentRequirements/key=comprovante-de-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral/name",
+    "de": "Comprovante de votação das eleições de 2024 ou certidão de quitação eleitoral",
+    "para": "Comprovante de votação da última eleição ou certidão de quitação eleitoral"
+  },
+  {
+    "elemento": "schedule/order=5/startAt",
+    "de": "2027-06-30T13:00:00+00:00",
+    "dias": 2,
+    "motivo": "C-2: o sorteio do GPS usa a primeira extração da Loteria Federal (quarta ou sábado, à noite) posterior ao fim das inscrições; no pior caso — fim num sábado — ela sai quatro dias depois, e o sorteio só pode acontecer no quinto dia. Exigência do GPS, e não do edital."
+  },
+  {
+    "elemento": "schedule/order=6/startAt",
+    "de": "2027-06-30T03:00:00+00:00",
+    "dias": 2,
+    "motivo": "C-2: o sorteio do GPS usa a primeira extração da Loteria Federal (quarta ou sábado, à noite) posterior ao fim das inscrições; no pior caso — fim num sábado — ela sai quatro dias depois, e o sorteio só pode acontecer no quinto dia. Exigência do GPS, e não do edital."
+  }
+]

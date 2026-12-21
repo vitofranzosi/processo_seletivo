@@ -1,0 +1,204 @@
+{
+  "ancora": "af276bda-543f-46b8-9a79-444b8d754c3a",
+  "trechos": [
+    {
+      "elemento": "profiles/code=010/name",
+      "texto": "Formação de Mediadores Pedagógicos para EaD",
+      "especie": "substituir",
+      "motivo": "curso ofertado pelo Cefor no edital de referência; a Unidade põe o curso dela"
+    },
+    {
+      "elemento": "profiles/code=011/name",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+      "especie": "substituir",
+      "motivo": "curso ofertado pelo Cefor no edital de referência; a Unidade põe o curso dela"
+    },
+    {
+      "elemento": "profiles/code=012/name",
+      "texto": "Acessibilização Pedagógica e Metodológica",
+      "especie": "substituir",
+      "motivo": "curso ofertado pelo Cefor no edital de referência; a Unidade põe o curso dela"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Formação de Mediadores Pedagógicos em EaD",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura do edital de referência"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Formação de Mediadores Pedagógicos em EaD",
+      "especie": "substituir",
+      "motivo": "descrição e matriz curricular de um curso do Cefor; a Unidade descreve o curso dela"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura do edital de referência"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+      "especie": "substituir",
+      "motivo": "descrição e matriz curricular de um curso do Cefor; a Unidade descreve o curso dela"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Acessibilização Pedagógica e Metodológica",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura do edital de referência"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Acessibilização Pedagógica e Metodológica",
+      "especie": "substituir",
+      "motivo": "descrição e matriz curricular de um curso do Cefor; a Unidade descreve o curso dela"
+    },
+    {
+      "elemento": "schedule/order=11/description",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma"
+    },
+    {
+      "elemento": "schedule/order=12/description",
+      "texto": "Formação para Orientação de Trabalhos Acadêmicos Finais na EaD",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma"
+    },
+    {
+      "elemento": "schedule/order=13/description",
+      "texto": "Formação de Mediadores Pedagógicos para EaD",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma"
+    },
+    {
+      "elemento": "schedule/order=14/description",
+      "texto": "Formação de Mediadores Pedagógicos para EaD",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma"
+    },
+    {
+      "elemento": "schedule/order=15/description",
+      "texto": "Acessibilização Pedagógica e Metodológica",
+      "especie": "substituir",
+      "motivo": "início de turma de um curso do Cefor, com as vagas da turma"
+    },
+    {
+      "elemento": "sections/key=inscricao/content",
+      "texto": "sa.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail da Secretaria Acadêmica do Cefor"
+    },
+    {
+      "elemento": "sections/key=acesso-ao-curso/content",
+      "texto": "coordenacaofic.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail da coordenadoria de cursos FIC do Cefor"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "texto": "selecaoextensao.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor"
+    },
+    {
+      "elemento": "sections/key=acesso-ao-curso/content",
+      "texto": "AVA Moodle",
+      "especie": "substituir",
+      "motivo": "o ambiente virtual que o Cefor usa; a Unidade nomeia o dela"
+    },
+    {
+      "elemento": "sections/key=matricula/content",
+      "texto": "Sistema Acadêmico do Ifes",
+      "especie": "instituicao",
+      "motivo": "o sistema acadêmico é do Ifes, e serve a toda Unidade"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "texto": "comissões especiais do Instituto Federal do Espírito Santo (Ifes)",
+      "especie": "instituicao",
+      "motivo": "a apuração de fraude por comissão especial é do Ifes, e alcança toda Unidade"
+    }
+  ],
+  "anexos_esperados": [
+    {
+      "rotulo": "ANEXO II",
+      "conteudo": "Requerimento de Matrícula, com os dados que o sistema acadêmico da Unidade pede e o termo de veracidade ao final",
+      "por_que_nao_vem": "é formulário da Unidade, com os campos do sistema acadêmico dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO III",
+      "conteudo": "Termo de consentimento para tratamento de dados pessoais, com a opção que o candidato marca no formulário de inscrição",
+      "por_que_nao_vem": "nomeia o controlador dos dados, que é a Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [
+      "common_draw_method_invalid"
+    ],
+    "perfis": {
+      "010": {
+        "forma": "SORTEIO",
+        "alvo": 200,
+        "excedente": 30,
+        "efeito": "ordem pelo sorteio; a análise documental alcança as 200 vagas e 30 suplentes de chamada imediata; o indeferido sai e o próximo da ordem entra (continuação); suplentes sem número máximo",
+        "clausula": "itens 6.3, 6.7, 6.10 e 6.11 do Edital 58/2026",
+        "corte": {
+          "tipo": "FIXED",
+          "governa": "Análise documental dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      },
+      "011": {
+        "forma": "SORTEIO",
+        "alvo": 200,
+        "excedente": 30,
+        "efeito": "ordem pelo sorteio; a análise documental alcança as 200 vagas e 30 suplentes de chamada imediata; o indeferido sai e o próximo da ordem entra (continuação); suplentes sem número máximo",
+        "clausula": "itens 6.3, 6.7, 6.10 e 6.11 do Edital 58/2026",
+        "corte": {
+          "tipo": "FIXED",
+          "governa": "Análise documental dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      },
+      "012": {
+        "forma": "SORTEIO",
+        "alvo": 120,
+        "excedente": 30,
+        "efeito": "ordem pelo sorteio; a análise documental alcança as 120 vagas e 30 suplentes de chamada imediata; o indeferido sai e o próximo da ordem entra (continuação); suplentes sem número máximo",
+        "clausula": "itens 6.3, 6.7, 6.10 e 6.11 do Edital 58/2026",
+        "corte": {
+          "tipo": "FIXED",
+          "governa": "Análise documental dos candidatos sorteados",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      }
+    },
+    "etapas": {
+      "Análise documental dos candidatos sorteados": {
+        "eliminatoria": true,
+        "classificatoria": false
+      }
+    }
+  }
+}
