@@ -135,6 +135,8 @@ INVENTARIO = {
     "importar-confirmar": (FORA, FORA_ELABORACAO),
     "importacao-conferir-item": (FORA, FORA_ELABORACAO),
     "modelo-de-edital-aplicar": (FORA, FORA_ELABORACAO),
+    # O modelo do GPS (201): a mesma aplicação, com outra fonte; o retorno é o compositor.
+    "modelo-de-referencia-aplicar": (FORA, FORA_ELABORACAO),
     "comunicado-novo": (FORA, FORA_RASCUNHO),
     "comunicado-descartar": (FORA, FORA_RASCUNHO),
     "relatorio-do-edital-pdf": (FORA, FORA_ARQUIVO),

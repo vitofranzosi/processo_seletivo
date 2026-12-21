@@ -58,7 +58,7 @@ section.origem-do-modelo{margin:0 0 1.5rem}
    no meio da palavra a 375 px. O nome do Evento fica com ~40% e quebra só entre palavras. */
 .datas-calculadas th,.datas-calculadas td{text-align:left;vertical-align:top;padding:.4rem .5rem;
   border-bottom:1px solid var(--borda);overflow-wrap:break-word}
-.datas-calculadas tbody th{width:40%}
+.datas-calculadas tbody th{width:40%;}
 .datas-calculadas thead th{font-size:.8125rem;color:var(--texto-fraco)}
 .marca-da-data{display:inline-block;margin:.2rem .35rem 0 0;padding:.05rem .45rem;font-size:.75rem;
   border:1px solid var(--vermelho);border-radius:10px;color:var(--texto)}
