@@ -132,6 +132,7 @@ from processo_seletivo.divulgacao.models import Natureza
 from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_assistente
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
+from processo_seletivo.editais.application import modelos_de_etapa as modelos_de_etapa_command
 from processo_seletivo.editais.application import teto as teto_command
 from processo_seletivo.editais.application import validade as validade_command
 from processo_seletivo.editais.application.aplicacao import gravar_aplicacao
@@ -156,9 +157,13 @@ from processo_seletivo.editais.application.requerimento import (
 )
 from processo_seletivo.editais.domain import aplicacao as regra_da_aplicacao
 from processo_seletivo.editais.domain import duplicacao, marcos
+from processo_seletivo.editais.domain import modelos_de_etapa as modelos_de_etapa_domain
 from processo_seletivo.editais.domain.calendario import vencido
 from processo_seletivo.editais.domain.duplicacao import duplicar_perfil
 from processo_seletivo.editais.domain.etapas import PAPEL_COM_ARTIGO
+from processo_seletivo.editais.domain.modelos_de_etapa import (
+    DECISAO_A_CONFIRMAR as DECISAO_DO_MODELO,
+)
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
 from processo_seletivo.editais.domain.recortes import FRASE_DA_MODALIDADE_APONTADA
@@ -201,6 +206,7 @@ from processo_seletivo.interface import (
     forms,
     identidade,
     lista_de_processos,
+    mapa_do_certame,
     navegacao,
     origens,
     pagina_do_processo,
@@ -213,6 +219,7 @@ from processo_seletivo.interface import aplicacao as aplicacao_ui
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto_na_retificacao
 from processo_seletivo.interface import avisos as avisos_da_interface
 from processo_seletivo.interface import importacao as importacao_porta
+from processo_seletivo.interface import modelos_de_etapa as modelos_de_etapa_ui
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
@@ -1223,6 +1230,13 @@ def _pendencias(edital, *, agora=None, ator=None, snapshot=None):
         validate_for_publication(snapshot, ato=ATO_DE_PUBLICACAO, agora=agora)
         # O número digitado antes da `162` só se lê nas linhas do rascunho (FR-6940).
         + advertencias_do_numero_digitado(edital, snapshot)
+        # As decisões dos modelos de etapa sem resposta (199, FR-10143): impedem a submissão, e
+        # por isso estão no que falta para submeter.
+        + (
+            modelos_de_etapa_command.achados(edital, snapshot.get("stages") or [])
+            if edital.status == Edital.Status.EM_ELABORACAO
+            else []
+        )
         if edital.status in ANTES_DA_PUBLICACAO
         else fatos_do_conteudo_publicado(snapshot)
     )
@@ -1284,7 +1298,7 @@ def _da_publicacao_propria(item):
     return bool(CAMINHO_DA_PUBLICACAO_PROPRIA.match(item.get("campo") or ""))
 
 
-def _cartoes_das_etapas(etapas, eventos, pendencias):
+def _cartoes_das_etapas(etapas, eventos, pendencias, registros=None):
     """As Etapas com as opções de cada papel e os avisos ao lado do campo (185, FR-8717, D-016).
 
     Os avisos são os achados da conferência da publicação — o mesmo texto que a recusa dará —, e
@@ -1307,6 +1321,11 @@ def _cartoes_das_etapas(etapas, eventos, pendencias):
             {
                 **etapa,
                 forms.PERIODOS_DO_RESULTADO: periodos,
+                # O que o cartão mostra do modelo de etapa (199, FR-10108, FR-10110): `None` na
+                # Etapa que não veio de modelo, e então o cartão é o de sempre.
+                "estadoDoModelo": modelos_de_etapa_ui.estado(
+                    etapa, (registros or {}).get(identidade)
+                ),
                 "avisosDaPublicacaoPropria": avisos.get((identidade, ""), []),
                 # Quantos Eventos estão associados agora: o Não diz, antes de gravar, o que acontece
                 # com eles (D-010).
@@ -2165,9 +2184,18 @@ def compor_etapa(request, edital_id, etapa):
                     # Os avisos são do conteúdo gravado; sobre o que a recusa reexibe, eles
                     # contradiriam a escolha que está na tela — e quem fala ali é a recusa.
                     pendencias if digitados is None else [],
+                    # O contexto dos modelos (199): o gravado, ou, depois de uma recusa, o que o
+                    # envio confirmaria — a recusa não pode desfazer uma resposta dada.
+                    forms.contextos_a_gravar(digitados)
+                    if digitados is not None
+                    else modelos_de_etapa_command.ler(edital),
                 )
                 if etapa == "etapas"
                 else []
+            ),
+            # A escolha dos modelos de etapa (199, FR-10100). Só no passo das Etapas.
+            "opcoes_dos_modelos": (
+                modelos_de_etapa_ui.opcoes_da_escolha() if etapa == "etapas" else []
             ),
             # Os documentos que comprovam critério do barema (146, FR-5205). Só no passo das
             # Etapas, pela razão das listas da classificação acima.
@@ -2199,6 +2227,21 @@ def compor_etapa(request, edital_id, etapa):
             ),
             "reservas": forms.RESERVA,
             "conferencia": conferencia,
+            # O mapa do certame (199, FR-10126): só antes da publicação, lido do rascunho e das
+            # pendências desta mesma tela — os avisos dele são estes, postos no ponto (D-009).
+            "mapa_do_certame": (
+                mapa_do_certame.mapa(
+                    snapshot_da_revisao,
+                    pendencias,
+                    modelos_de_etapa_command.ler(edital),
+                    lambda item: reverse("interface:compor-etapa", args=[edital.id, item["etapa"]])
+                    + (item.get("ancora") or ""),
+                )
+                if etapa == "revisao"
+                and versao_vigente is None
+                and edital.status in ANTES_DA_PUBLICACAO
+                else None
+            ),
             "definitivos": definitivos,
             "pendencias": pendencias,
             # A tela de revisão mostra tudo; as demais, só o que se resolve nelas — pendência
@@ -2207,6 +2250,10 @@ def compor_etapa(request, edital_id, etapa):
                 item
                 for item in _pendencias_da_etapa(pendencias, etapa)
                 if not (etapa == "etapas" and _da_publicacao_propria(item))
+                # A decisão do modelo a confirmar já está no aviso do cartão, com o caminho até o
+                # campo (199, oportunidade 8): no alto do passo, ela se lia duas vezes. A Revisão
+                # continua com todas (FR-10143).
+                and not (etapa == "etapas" and item["codigo"] == DECISAO_DO_MODELO)
             ],
             # Partir de um Edital anterior só é oferecido onde é possível: rascunho vazio e
             # permissão de elaborar (023, FR-001, FR-002). Oferecer o que se vai recusar é pior do
@@ -3023,7 +3070,21 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             registro=gesto["registro"], razao=gesto["razao"], **gravacao
         )
     )
-    resultado = gravar(
+    resultado = _gravar_conteudo(gravar, request, ator, edital, etapa, conteudo)
+    if etapa == "etapas":
+        # O contexto dos modelos (199, FR-10141), na transação desta gravação (`_gravar_etapa` é
+        # atômica): a confirmação gravada sem o rascunho que ela confirma — ou o contrário — seria
+        # o descompasso que a derivação do pendente existe para evitar.
+        modelos_de_etapa_command.regravar(
+            actor=ator,
+            edital_id=edital.id,
+            registros=forms.contextos_a_gravar(digitados),
+        )
+    return resultado
+
+
+def _gravar_conteudo(gravar, request, ator, edital, etapa, conteudo):
+    return gravar(
         actor=ator,
         edital_id=edital.id,
         expected_revision=edital.revision,
@@ -3044,7 +3105,6 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         # O rótulo da etapa, como quem elabora a vê no assistente (FR-042).
         area=dict((chave, rotulo) for chave, rotulo, _ in ETAPAS_COMPOSICAO).get(etapa, ""),
     )
-    return resultado
 
 
 def _recusar_remocao_do_evento_associado(persistidos, digitados):
@@ -3940,6 +4000,11 @@ def fragmento_etapa(request, edital_id):
     edital = obter_edital(actor=ator, edital_id=edital_id)
     if edital is None:
         raise Http404
+    # O modelo de etapa (199, FR-10100). Vazio é "Em branco", o cartão de hoje; chave que o catálogo
+    # não conhece é rota que não existe.
+    chave = request.GET.get("modelo", "")
+    if chave and modelos_de_etapa_domain.modelo_da_chave(chave) is None:
+        raise Http404
     return render(
         request,
         "interface/_etapa.html",
@@ -3948,18 +4013,13 @@ def fragmento_etapa(request, edital_id):
             # períodos em branco da publicação própria (185, D-002): sem eles, o "Sim" da Etapa
             # recém-acrescentada abria um bloco de períodos sem campo nenhum.
             "etapa_linha": _cartoes_das_etapas(
-                [
-                    {
-                        "id": str(uuid4()),
-                        "nova": True,
-                        forms.PERIODOS_DO_RESULTADO: forms.periodos_vazios(),
-                    }
-                ],
+                [modelos_de_etapa_ui.etapa_nova(chave, forms.periodos_vazios())],
                 forms.eventos_do_edital(edital),
                 [],
             )[0],
             "indice": _indice_de_linha(request),
             "eventos": forms.eventos_do_edital(edital),
+            "opcoes_dos_modelos": modelos_de_etapa_ui.opcoes_da_escolha(),
             "documentos_do_barema": forms.documentos_para_o_barema(edital),
             "modalidades_do_alcance": forms.modalidades_para_o_alcance(edital),
             "edital": edital,

@@ -137,7 +137,7 @@ backend/processo_seletivo/
 │   │   ├── compor_etapas.html       # painel dos modelos; Como preencher
 │   │   ├── _etapa.html              # aviso, marcas, Elimina?, efeitos, Novo Evento
 │   │   ├── _painel_dos_modelos.html # novo
-│   │   ├── _aviso_do_modelo.html    # novo
+│   │   ├── _estado_do_modelo.html    # novo
 │   │   ├── compor_cronograma.html   # Como preencher
 │   │   ├── compor_revisao.html      # inclui o mapa
 │   │   └── _mapa_do_certame.html    # novo
@@ -226,6 +226,7 @@ Texto nos dois `details.como-preencher` (R-013).
 | FR-10120 a FR-10125, FR-10145, SC-3910 | criar pelo cartão; recusas; posição pela data; remover a Etapa deixa o Evento; renomear acompanha; regravar três vezes e gravar outro passo: um Evento e uma linha no documento |
 | FR-10126 a FR-10135, FR-10146, SC-3905 a SC-3907 | os três cenários do protótipo montados por fixture: pontos, colunas, publicações, passagens e avisos; cada frase de "prossegue" vem de um campo; as pendências da Revisão iguais com e sem o mapa; Perfil sem marco; nenhuma consulta a inscrição |
 | FR-10136, FR-10137, FR-10147, SC-3909 | o guardião da FR-428; as entradas novas nos dois blocos |
+| FR-10148 | enumerada, desempatada, de outro Perfil, não classificatória, restrita, sem marco nenhum e na Retificação: sem aviso; um por Etapa, nunca impeditivo; na Revisão, no ponto da Etapa e em "O que falta" |
 | FR-10139 | a seção de validação continua com as `Q-VAL-` abertas no `tasks.md` e no PR |
 | FR-10140 | esta seção "Operação e ajuda" |
 | UX-1800 a UX-1804 | marca em texto além da cor; foco no "Ir ao campo"; 375 px sem rolagem horizontal; títulos e listas de definição no mapa; classes com regra na folha |

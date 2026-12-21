@@ -95,7 +95,10 @@ def test_a_folha_esconde_o_grupo_fora_da_etapa_restrita_e_eliminatoria():
     folha = FOLHA.read_text(encoding="utf-8")
 
     assert ".so-eliminatoria" in folha
-    assert 'input[name$="-eliminatory"]:not(:checked)) .so-eliminatoria' in folha
+    # Só a caixa (`type="checkbox"`) desde a 199: o oculto `etapa-N-contexto-eliminatory` termina no
+    # mesmo sufixo, nunca está marcado, e escondia os efeitos de todo cartão pontuado de modelo
+    # (`tests/interface/test_seletores_e_ocultos_dos_modelos.py`).
+    assert 'input[type="checkbox"][name$="-eliminatory"]:not(:checked)) .so-eliminatoria' in folha
 
 
 def _snapshot(**efeito):

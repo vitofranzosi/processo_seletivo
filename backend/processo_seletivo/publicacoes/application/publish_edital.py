@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.classificacao.domain import faixa
+from processo_seletivo.editais.application import modelos_de_etapa
 from processo_seletivo.editais.domain import alcance, secoes
 from processo_seletivo.editais.domain.validation import (
     ATO_DE_PUBLICACAO,
@@ -634,6 +635,11 @@ def submit_edital(*, actor, edital_id, expected_revision, idempotency_key, corre
         findings = validate_for_publication(
             snapshot, ato=ATO_DE_PUBLICACAO, agora=now, situacoes=conferidas
         )
+        # **A única regra nova da 199** (FR-10143, FR-10119): a decisão crítica que veio de um
+        # modelo sem resposta impede a submissão, e não a gravação do rascunho (`Q-COMP-1`). Fora de
+        # `validate_for_publication`: o contexto que ela lê é do rascunho e não do conteúdo, e a
+        # conferência da publicação continua a mesma.
+        findings = findings + modelos_de_etapa.achados(edital, snapshot.get("stages") or [])
         errors = blocking_findings(findings)
         if errors:
             # O ato recusado não grava trilha; o log estruturado guarda a conferência (FR-3649).

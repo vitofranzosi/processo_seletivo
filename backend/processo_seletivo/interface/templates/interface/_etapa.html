@@ -1,4 +1,4 @@
-{% load interface_extras %}<fieldset class="linha etapa"{% if somente_leitura %} disabled{% endif %}>
+{% load interface_extras %}<fieldset class="linha etapa"{% if somente_leitura %} disabled{% endif %}{% if etapa_linha.estadoDoModelo %} data-modelo="{{ etapa_linha.estadoDoModelo.chave }}"{% endif %}>{% with modelo=etapa_linha.estadoDoModelo %}
   {% comment %}
   A legenda diz qual Etapa é, e as ações moram na linha dela (056, FR-1023, FR-1024; ver `_evento.html`).
   {% endcomment %}
@@ -10,10 +10,16 @@
   chegar ao command. Os botões de subir e descer atualizam este campo.
   {% endcomment %}
   <input type="hidden" name="etapa-{{ indice }}-order" value="{{ etapa_linha.order|default:'0' }}">
+  {% comment %}
+  O modelo de etapa (199, FR-10108). O aviso fica acima dos campos, e não entre eles: diz o que
+  confirmar e completar, com o caminho até cada campo, e não explica campo nenhum (FR-428 da 030).
+  {% endcomment %}
+  {% if modelo %}<input type="hidden" name="etapa-{{ indice }}-modelo" value="{{ modelo.chave }}">
+  {% include "interface/_estado_do_modelo.html" %}{% endif %}
   <div class="campos">
     {% comment %}Sem `largo`: com `flex 2` ela pedia 862 px, o teto de leitura cortava em 685, e os 151 px que sobravam ficavam entre o campo e o rótulo do Evento.{% endcomment %}
-    <p class="campo">
-      <label for="etapa-{{ indice }}-name">Nome da Etapa <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <p class="campo{{ modelo|classe_do_modelo:"name" }}">
+      <label for="etapa-{{ indice }}-name">Nome da Etapa <span class="obrigatorio" aria-hidden="true">*</span>{% include "interface/_marca_do_modelo.html" with campo="name" %}</label>
       {% recusa_de recusas "etapa" indice "name" as recusado %}
       <input type="text" id="etapa-{{ indice }}-name" name="etapa-{{ indice }}-name"
              value="{{ etapa_linha.name|default:'' }}" required placeholder="ex.: Prova didática" aria-required="true"
@@ -21,18 +27,32 @@
              {% if recusado %}aria-invalid="true"{% endif %}>
       {% if recusado %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-name">{{ recusado }}</span>{% endif %}
     </p>
-    <p class="campo">
-      <label for="etapa-{{ indice }}-scheduleEventId">Evento do Cronograma</label>
+    <p class="campo evento-da-etapa{{ modelo|classe_do_modelo:"scheduleEventId" }}">
+      <label for="etapa-{{ indice }}-scheduleEventId">Evento do Cronograma{% include "interface/_marca_do_modelo.html" with campo="scheduleEventId" %}</label>
       <select id="etapa-{{ indice }}-scheduleEventId" name="etapa-{{ indice }}-scheduleEventId"
               aria-describedby="ajuda-evento-{{ indice }}">
         <option value="">Sem vínculo</option>
         {% for evento in eventos %}{% if not evento.vinculoDoResultado or evento.id == etapa_linha.scheduleEventId %}
         <option value="{{ evento.id }}"
-                {% if evento.id == etapa_linha.scheduleEventId %}selected{% endif %}>{{ evento.rotulo }} — {{ evento.description }}</option>
+                {% if evento.id == etapa_linha.scheduleEventId %}selected{% endif %}>{{ evento.rotuloNaEtapa|default:evento.rotulo }}</option>
         {% endif %}{% endfor %}
+        {% comment %}O Evento criado no cartão (199, FR-10120), pelo mecanismo das publicações próprias da 185: as datas só aparecem com esta opção marcada, pela regra `:has()` da folha.{% endcomment %}
+        <option value="novo"{% if etapa_linha.scheduleEventId == "novo" %} selected{% endif %}>Novo Evento neste Cronograma</option>
       </select>
       <span class="oculto" id="ajuda-evento-{{ indice }}">As datas vêm do Evento; não se digitam
         aqui.</span>
+      <span class="novo-evento so-novo-evento">
+        <span class="campo">
+          <label for="etapa-{{ indice }}-evento-inicio">Início do novo Evento</label>
+          <input type="datetime-local" id="etapa-{{ indice }}-evento-inicio" name="etapa-{{ indice }}-evento-inicio" value="{{ etapa_linha.novoEventoDaEtapa.inicio|default:'' }}">
+        </span>
+        <span class="campo">
+          <label for="etapa-{{ indice }}-evento-fim">Término <span class="opcional">(opcional)</span></label>
+          <input type="datetime-local" id="etapa-{{ indice }}-evento-fim" name="etapa-{{ indice }}-evento-fim" value="{{ etapa_linha.novoEventoDaEtapa.fim|default:'' }}">
+        </span>
+      </span>
+      {% recusa_de recusas "etapa" indice "scheduleEventId" as recusado_evento %}
+      {% if recusado_evento %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-scheduleEventId">{{ recusado_evento }}</span>{% endif %}
     </p>
   </div>
   {% comment %}
@@ -54,8 +74,8 @@
   concluir, e por isso podem conviver na mesma faixa sem sugerir que dependem dela.
   {% endcomment %}
   <div class="campos">
-    <fieldset class="opcoes">
-      <legend>Como esta Etapa é concluída</legend>
+    <fieldset class="opcoes{{ modelo|classe_do_modelo:"forma" }}">
+      <legend>Como esta Etapa é concluída{% include "interface/_marca_do_modelo.html" with campo="forma" %}</legend>
       {% recusa_de recusas "etapa" indice "forma" as recusado %}
       {% comment %}
       Encurtada porque o arranjo passou a dizer metade dela: com os campos aninhados dentro da
@@ -84,8 +104,8 @@
           {% if recusado %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-minimumScore">{{ recusado }}</span>{% endif %}
           <span class="oculto" id="ajuda-nota-{{ indice }}">Vazio: não há nota mínima.</span>
         </p>
-        <p class="campo curto">
-          <label for="etapa-{{ indice }}-maximumScore">Pontuação máxima <span class="opcional" data-maxima-opcional{% if etapa_linha.criteria %} hidden{% endif %}>(opcional)</span><span class="soma-do-barema" data-soma-do-barema{% if not etapa_linha.criteria %} hidden{% endif %}>soma dos critérios</span></label>
+        <p class="campo curto{{ modelo|classe_do_modelo:"maximumScore" }}">
+          <label for="etapa-{{ indice }}-maximumScore">Pontuação máxima{% include "interface/_marca_do_modelo.html" with campo="maximumScore" %} <span class="opcional" data-maxima-opcional{% if etapa_linha.criteria %} hidden{% endif %}>(opcional)</span><span class="soma-do-barema" data-soma-do-barema{% if not etapa_linha.criteria %} hidden{% endif %}>soma dos critérios</span></label>
           {% recusa_de recusas "etapa" indice "maximumScore" as recusado %}
           {% comment %}
           Com barema, a máxima é a soma das máximas dos critérios, e vira leitura (146, D-003,
@@ -120,8 +140,8 @@
         campo escondido com `required` trava o envio da pontuada, sem que a pessoa veja por quê.
       {% endcomment %}
       <div class="campos dependentes so-decisoria">
-        <p class="campo">
-          <label for="etapa-{{ indice }}-rotuloFavoravel">Rótulo do resultado favorável <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <p class="campo{{ modelo|classe_do_modelo:"rotuloFavoravel" }}">
+          <label for="etapa-{{ indice }}-rotuloFavoravel">Rótulo do resultado favorável <span class="obrigatorio" aria-hidden="true">*</span>{% include "interface/_marca_do_modelo.html" with campo="rotuloFavoravel" %}</label>
           {% recusa_de recusas "etapa" indice "rotuloFavoravel" as recusado %}
           <input type="text" maxlength="100" id="etapa-{{ indice }}-rotuloFavoravel"
                  name="etapa-{{ indice }}-rotuloFavoravel"
@@ -131,8 +151,8 @@
                  {% if recusado %}aria-invalid="true"{% endif %}>
           {% if recusado %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-rotuloFavoravel">{{ recusado }}</span>{% endif %}
         </p>
-        <p class="campo">
-          <label for="etapa-{{ indice }}-rotuloDesfavoravel">Rótulo do resultado desfavorável <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <p class="campo{{ modelo|classe_do_modelo:"rotuloDesfavoravel" }}">
+          <label for="etapa-{{ indice }}-rotuloDesfavoravel">Rótulo do resultado desfavorável <span class="obrigatorio" aria-hidden="true">*</span>{% include "interface/_marca_do_modelo.html" with campo="rotuloDesfavoravel" %}</label>
           {% recusa_de recusas "etapa" indice "rotuloDesfavoravel" as recusado %}
           <input type="text" maxlength="100" id="etapa-{{ indice }}-rotuloDesfavoravel"
                  name="etapa-{{ indice }}-rotuloDesfavoravel"
@@ -146,14 +166,14 @@
         </p>
       </div>
     </fieldset>
-    <p class="campo curto">
+    <p class="campo curto{{ modelo|classe_do_modelo:"weight" }}">
       {% comment %}
       O rótulo dizia "(opcional)" sem ressalva, e era falso na única situação em que o peso
       importa: enumerada por um marco, a Etapa **precisa** de peso, e a conferência só dizia isso
       nove etapas adiante (037, FR-550). A ressalva é o que faltava — não a palavra "opcional",
       que continua verdadeira para a Etapa que nenhum marco enumera.
       {% endcomment %}
-      <label for="etapa-{{ indice }}-weight">Peso <span class="opcional">(opcional até um marco enumerar esta Etapa)</span></label>
+      <label for="etapa-{{ indice }}-weight">Peso <span class="opcional">(opcional até um marco enumerar esta Etapa)</span>{% include "interface/_marca_do_modelo.html" with campo="weight" %}</label>
       {% recusa_de recusas "etapa" indice "weight" as recusado %}
       <input type="number" step="0.0001" min="0.0001" id="etapa-{{ indice }}-weight"
              name="etapa-{{ indice }}-weight" value="{{ etapa_linha.weight|default:'' }}"
@@ -164,8 +184,8 @@
       <span class="oculto" id="ajuda-peso-{{ indice }}">Vazio: a Etapa não pondera. O marco que
         a enumerar exige o peso declarado.</span>
     </p>
-    <p class="campo curto">
-      <label for="etapa-{{ indice }}-evaluationsPerRegistration">Avaliações por inscrição</label>
+    <p class="campo curto{{ modelo|classe_do_modelo:"evaluationsPerRegistration" }}">
+      <label for="etapa-{{ indice }}-evaluationsPerRegistration">Avaliações por inscrição{% include "interface/_marca_do_modelo.html" with campo="evaluationsPerRegistration" %}</label>
       {% recusa_de recusas "etapa" indice "evaluationsPerRegistration" as recusado %}
       <input type="number" step="1" min="1" id="etapa-{{ indice }}-evaluationsPerRegistration"
              name="etapa-{{ indice }}-evaluationsPerRegistration"
@@ -191,20 +211,40 @@
     <fieldset class="campo caracter">
       <legend>Caráter</legend>
       <input type="hidden" name="etapa-{{ indice }}-caraterPorForma" value="1">
+      {% if modelo %}
+      {% comment %}
+      Na Etapa de modelo, a pergunta no lugar da caixa (199, FR-10112): "Não" e "sem resposta" são
+      estados distintos, e a decisão que elimina nasce sem resposta (FR-10111). O oculto leva o
+      contexto em que ela foi confirmada, ou vazio (R-005).
+      {% endcomment %}
+      <span class="so-pontuada pergunta-elimina{{ modelo|classe_do_modelo:"eliminatory" }}" role="radiogroup" aria-labelledby="etapa-{{ indice }}-elimina-pergunta">
+        <span class="pergunta" id="etapa-{{ indice }}-elimina-pergunta">Elimina quem ficar abaixo da nota mínima?{% include "interface/_marca_do_modelo.html" with campo="eliminatory" %}</span>
+        <label for="etapa-{{ indice }}-eliminaResposta-sim">
+          <input type="radio" id="etapa-{{ indice }}-eliminaResposta-sim" name="etapa-{{ indice }}-eliminaResposta" value="SIM"
+                 {% if not modelo|sem_resposta:"eliminatory" and etapa_linha.eliminatory %}checked{% endif %}> Sim — é eliminatória
+        </label>
+        <label for="etapa-{{ indice }}-eliminaResposta-nao">
+          <input type="radio" id="etapa-{{ indice }}-eliminaResposta-nao" name="etapa-{{ indice }}-eliminaResposta" value="NAO"
+                 {% if not modelo|sem_resposta:"eliminatory" and not etapa_linha.eliminatory %}checked{% endif %}> Não
+        </label>
+        <input type="hidden" name="etapa-{{ indice }}-contexto-eliminatory" value="{{ modelo|contexto_confirmado:"eliminatory" }}">
+      </span>
+      {% else %}
       <label for="etapa-{{ indice }}-eliminatory" class="so-pontuada">
         <input type="checkbox" id="etapa-{{ indice }}-eliminatory"
                name="etapa-{{ indice }}-eliminatory"
                {% if etapa_linha.eliminatory %}checked{% endif %}> Eliminatória
       </label>
+      {% endif %}
       <label for="etapa-{{ indice }}-eliminatoryDecisoria" class="so-decisoria">
         <input type="checkbox" id="etapa-{{ indice }}-eliminatoryDecisoria"
                name="etapa-{{ indice }}-eliminatoryDecisoria"
                {% if etapa_linha.nova or etapa_linha.eliminatory %}checked{% endif %}> Eliminatória
       </label>
-      <label for="etapa-{{ indice }}-classificatory">
+      <label for="etapa-{{ indice }}-classificatory" class="campo-marcavel{{ modelo|classe_do_modelo:"classificatory" }}">
         <input type="checkbox" id="etapa-{{ indice }}-classificatory"
                name="etapa-{{ indice }}-classificatory"
-               {% if etapa_linha.classificatory %}checked{% endif %}> Classificatória
+               {% if etapa_linha.classificatory %}checked{% endif %}> Classificatória{% include "interface/_marca_do_modelo.html" with campo="classificatory" %}
       </label>
     </fieldset>
   </div>
@@ -216,8 +256,8 @@
   {% endcomment %}
   {% opcoes_do_alcance modalidades_do_alcance etapa_linha as alcance %}
   <div class="campos">
-    <fieldset class="opcoes">
-      <legend>A quem a Etapa se aplica</legend>
+    <fieldset class="opcoes{{ modelo|classe_do_modelo:"modalityCodes" }}">
+      <legend>A quem a Etapa se aplica{% include "interface/_marca_do_modelo.html" with campo="modalityCodes" %}</legend>
       {% recusa_de recusas "etapa" indice "modalityCodes" as recusado %}
       {% if recusado %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-modalityCodes">{{ recusado }}</span>{% endif %}
       <p class="opcao">
@@ -255,41 +295,43 @@
   "deixa de concorrer pela reserva" (FR-7001); a ausência, em "o mesmo efeito" (FR-7004).
   {% endcomment %}
   <div class="campos dependentes so-restrita so-eliminatoria">
-    <fieldset class="opcoes">
-      <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+    <fieldset class="opcoes{{ modelo|classe_do_modelo:"unfavorableOutcomeEffect" }}">
+      <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?{% include "interface/_marca_do_modelo.html" with campo="unfavorableOutcomeEffect" %}</legend>
+      {% if modelo %}<input type="hidden" name="etapa-{{ indice }}-contexto-unfavorableOutcomeEffect" value="{{ modelo|contexto_confirmado:"unfavorableOutcomeEffect" }}">{% endif %}
       {% recusa_de recusas "etapa" indice "unfavorableOutcomeEffect" as recusado_efeito %}
       {% if recusado_efeito %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-unfavorableOutcomeEffect">{{ recusado_efeito }}</span>{% endif %}
       <p class="opcao">
         <input type="radio" id="etapa-{{ indice }}-efeitoDesfavoravel-retira"
                name="etapa-{{ indice }}-efeitoDesfavoravel" value="RESERVE_REMOVAL"
-               {% if etapa_linha.unfavorableOutcomeEffect != "ELIMINATION" %}checked{% endif %}>
+               {% if not modelo|sem_resposta:"unfavorableOutcomeEffect" and etapa_linha.unfavorableOutcomeEffect != "ELIMINATION" %}checked{% endif %}>
         <label for="etapa-{{ indice }}-efeitoDesfavoravel-retira">Deixa de concorrer pela reserva e continua na ampla concorrência</label>
       </p>
       <p class="opcao">
         <input type="radio" id="etapa-{{ indice }}-efeitoDesfavoravel-elimina"
                name="etapa-{{ indice }}-efeitoDesfavoravel" value="ELIMINATION"
-               {% if etapa_linha.unfavorableOutcomeEffect == "ELIMINATION" %}checked{% endif %}>
+               {% if not modelo|sem_resposta:"unfavorableOutcomeEffect" and etapa_linha.unfavorableOutcomeEffect == "ELIMINATION" %}checked{% endif %}>
         <label for="etapa-{{ indice }}-efeitoDesfavoravel-elimina">É eliminado do processo seletivo</label>
       </p>
     </fieldset>
-    <fieldset class="opcoes">
-      <legend>E com quem não comparecer?</legend>
+    <fieldset class="opcoes{{ modelo|classe_do_modelo:"absenceEffect" }}">
+      <legend>E com quem não comparecer?{% include "interface/_marca_do_modelo.html" with campo="absenceEffect" %}</legend>
+      {% if modelo %}<input type="hidden" name="etapa-{{ indice }}-contexto-absenceEffect" value="{{ modelo|contexto_confirmado:"absenceEffect" }}">{% endif %}
       <p class="opcao">
         <input type="radio" id="etapa-{{ indice }}-efeitoDaAusencia-mesmo"
                name="etapa-{{ indice }}-efeitoDaAusencia" value=""
-               {% if not etapa_linha.absenceEffect %}checked{% endif %}>
+               {% if not modelo|sem_resposta:"absenceEffect" and not etapa_linha.absenceEffect %}checked{% endif %}>
         <label for="etapa-{{ indice }}-efeitoDaAusencia-mesmo">O mesmo efeito</label>
       </p>
       <p class="opcao">
         <input type="radio" id="etapa-{{ indice }}-efeitoDaAusencia-retira"
                name="etapa-{{ indice }}-efeitoDaAusencia" value="RESERVE_REMOVAL"
-               {% if etapa_linha.absenceEffect == "RESERVE_REMOVAL" %}checked{% endif %}>
+               {% if not modelo|sem_resposta:"absenceEffect" and etapa_linha.absenceEffect == "RESERVE_REMOVAL" %}checked{% endif %}>
         <label for="etapa-{{ indice }}-efeitoDaAusencia-retira">Deixa de concorrer pela reserva e continua na ampla concorrência</label>
       </p>
       <p class="opcao">
         <input type="radio" id="etapa-{{ indice }}-efeitoDaAusencia-elimina"
                name="etapa-{{ indice }}-efeitoDaAusencia" value="ELIMINATION"
-               {% if etapa_linha.absenceEffect == "ELIMINATION" %}checked{% endif %}>
+               {% if not modelo|sem_resposta:"absenceEffect" and etapa_linha.absenceEffect == "ELIMINATION" %}checked{% endif %}>
         <label for="etapa-{{ indice }}-efeitoDaAusencia-elimina">É eliminado do processo seletivo</label>
       </p>
     </fieldset>
@@ -301,8 +343,8 @@
   escolha quando o número é um. As opções usam os rótulos digitados no cartão.
   {% endcomment %}
   <div class="campos dependentes so-decisoria so-colegiada">
-    <fieldset class="opcoes" aria-describedby="ajuda-regra-{{ indice }}">
-      <legend>Como a comissão chega ao resultado?</legend>
+    <fieldset class="opcoes{{ modelo|classe_do_modelo:"deliberationRule" }}" aria-describedby="ajuda-regra-{{ indice }}">
+      <legend>Como a comissão chega ao resultado?{% include "interface/_marca_do_modelo.html" with campo="deliberationRule" %}</legend>
       {% recusa_de recusas "etapa" indice "deliberationRule" as recusado_regra %}
       {% if recusado_regra %}<span class="recusa" role="alert" id="recusa-etapa-{{ indice }}-deliberationRule">{{ recusado_regra }}</span>{% endif %}
       <span class="oculto" id="ajuda-regra-{{ indice }}">Vale quando a Etapa prevê mais de uma avaliação por inscrição. A maioria exige número ímpar de pareceres.</span>
@@ -349,8 +391,8 @@
   com `required` faria o navegador recusar o envio sem conseguir mostrar onde.
   {% endcomment %}
   <div class="campos dependentes so-decisoria so-restrita">
-    <p class="declaracao-da-publicacao">
-      <label for="etapa-{{ indice }}-publicaResultadoProprio">Publicações próprias da etapa</label>
+    <p class="declaracao-da-publicacao{{ modelo|classe_do_modelo:"ownResultPublication" }}">
+      <label for="etapa-{{ indice }}-publicaResultadoProprio">Publicações próprias da etapa{% include "interface/_marca_do_modelo.html" with campo="ownResultPublication" %}</label>
       {% recusa_de recusas "etapa" indice "ownResultPublication" as recusado_resultado %}
       <select id="etapa-{{ indice }}-publicaResultadoProprio" name="etapa-{{ indice }}-publicaResultadoProprio"
               aria-describedby="ajuda-resultado-proprio-{{ indice }}{% if recusado_resultado or etapa_linha.avisosDaPublicacaoPropria %} nota-resultado-proprio-{{ indice }}{% endif %}"
@@ -367,8 +409,8 @@
       {% if etapa_linha.associados %}<span class="aviso-do-campo so-sem-resultado-proprio" role="status">Ao gravar com Não, {% if etapa_linha.associados == 1 %}o Evento associado continua{% else %}os {{ etapa_linha.associados }} Eventos associados continuam{% endif %} no Cronograma, sem vínculo com esta Etapa. Remova-{% if etapa_linha.associados == 1 %}o{% else %}os{% endif %} lá, se não servir{% if etapa_linha.associados != 1 %}em{% endif %} mais.</span>{% endif %}
     </p>
     {% with indice_texto=indice|stringformat:"s" %}
-    <fieldset class="opcoes papeis-da-publicacao so-resultado-proprio">
-      <legend>Evento do Cronograma de cada publicação</legend>
+    <fieldset class="opcoes papeis-da-publicacao so-resultado-proprio{{ modelo|classe_do_modelo:"ownResultPeriods" }}">
+      <legend>Evento do Cronograma de cada publicação{% include "interface/_marca_do_modelo.html" with campo="ownResultPeriods" %}</legend>
       {% for periodo in etapa_linha.ownResultPeriods %}
       {% recusa_de recusas "etapa" indice periodo.campo as recusado_periodo %}
       {% with id_do_seletor="etapa-"|add:indice_texto|add:"-"|add:periodo.campo base="etapa-"|add:indice_texto|add:"-resultado-"|add:periodo.papel %}
@@ -456,4 +498,4 @@
       <p class="oculto" role="status" aria-live="polite" data-anuncio-do-barema></p>
     </div>
   </section>
-</fieldset>
+{% endwith %}</fieldset>

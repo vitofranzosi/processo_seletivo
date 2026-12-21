@@ -1,0 +1,60 @@
+{% load interface_extras %}{% comment %}
+O mapa do certame (199, FR-10126 a FR-10135, contrato §5). **Lido da configuração**: a sequência é
+a da `jornada()` da 094 como o andamento a lê, as frases do marco são as do documento, e os avisos
+são as pendências de "O que falta para submeter", postas no ponto em que pesam — que continua logo
+abaixo, completo (D-009). Três coisas que não se confundem (FR-10146): as **publicações**, cada uma
+com a marca do tipo; o que o **candidato vê** na área dele, na terceira coluna; e as **datas** do
+Cronograma, ao lado do título.
+{% endcomment %}
+<section class="mapa-do-certame" aria-labelledby="mapa-titulo">
+  <h2 id="mapa-titulo">Como este Edital vai andar</h2>
+  {% comment %}
+  O que impede a submissão fica abaixo do mapa, e num Edital de dois Perfis ele está a seis telas do
+  alto (199, oportunidade 1). A contagem vem aqui, com o caminho até a lista; o mapa de cada Perfil
+  vem recolhido, menos o primeiro.
+  {% endcomment %}
+  {% if pendencias %}<p class="resumo-das-pendencias">{% with impedimentos=pendencias|contar_impedimentos %}{% if impedimentos %}<strong>{{ impedimentos }} impedimento{{ impedimentos|pluralize }}</strong> para submeter{% else %}Nenhum impedimento para submeter{% endif %}{% endwith %} — <a href="#revisao-titulo">ver o que falta</a>.</p>{% endif %}
+  <p class="ajuda">Lido da configuração; nada é gravado aqui. Para simular números, use a
+    <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Simulação do processo seletivo, no passo Classificação</a>.</p>
+  <ul class="legenda-das-publicacoes" aria-label="Tipos de publicação">
+    {% for chave, nome in mapa_do_certame.tipos %}<li><span class="publicacao-do-mapa tipo-{{ chave }}">{{ nome }}</span></li>{% endfor %}
+  </ul>
+  {% for perfil in mapa_do_certame.perfis %}
+  <details class="perfil-do-mapa"{% if forloop.first %} open{% endif %}>
+    <summary><h3 id="mapa-perfil-{{ forloop.counter }}">Perfil {{ perfil.codigo }}{% if perfil.nome %} — {{ perfil.nome }}{% endif %}</h3></summary>
+    <ol class="pontos-do-mapa">
+      {% for ponto in perfil.pontos %}
+      <li class="ponto-do-mapa ponto-{{ ponto.tipo }}">
+        <h4><span class="categoria-do-ponto">{{ ponto.categoria }}</span> {{ ponto.titulo }}{% if ponto.quando %} <span class="quando-do-ponto">{{ ponto.quando }}</span>{% endif %}</h4>
+        {% for frase in ponto.resumo %}<p class="resumo-do-ponto">{{ frase }}</p>{% endfor %}
+        {% if ponto.frases_do_documento %}
+        <details class="frases-do-documento">
+          <summary>O que o Edital diz deste marco</summary>
+          {% for frase in ponto.frases_do_documento %}<p>{{ frase }}</p>{% endfor %}
+        </details>
+        {% endif %}
+        <dl class="colunas-do-ponto">
+          <div><dt>Quem participa</dt><dd>{{ ponto.participa }}</dd></div>
+          <div><dt>Quem prossegue</dt><dd>{% for frase in ponto.prossegue %}{{ frase }}{% if not forloop.last %} {% endif %}{% endfor %}</dd></div>
+          <div><dt>O que o candidato vê</dt><dd>{{ ponto.candidato_ve }}</dd></div>
+        </dl>
+        {% if ponto.a_confirmar %}
+        <p class="a-confirmar-no-mapa"><span class="marca-a-confirmar">A confirmar</span> no cartão da Etapa: {% for decisao in ponto.a_confirmar %}{{ decisao }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+        {% endif %}
+        {% if ponto.publicacoes %}
+        <ul class="publicacoes-do-ponto">
+          {% for publicacao in ponto.publicacoes %}
+          <li><span class="publicacao-do-mapa tipo-{{ publicacao.tipo }}">{{ publicacao.rotulo_do_tipo }}</span> {{ publicacao.nome }}{% if publicacao.quando %} — {{ publicacao.quando }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% for aviso in ponto.avisos %}
+        <p class="aviso-do-mapa p-{{ aviso.severidade }}"><span class="marcador">{% if aviso.severidade == 'erro' %}Impede{% else %}Aviso{% endif %}</span> {{ aviso.mensagem }}{% if aviso.url %} <a href="{{ aviso.url }}" class="acao">{{ aviso.rotulo|default:"Corrigir" }}</a>{% endif %}</p>
+        {% endfor %}
+        {% if ponto.passagem %}<p class="passagem-do-ponto passagem-{{ ponto.passagem|slugify }}">{{ ponto.passagem }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endfor %}
+</section>

@@ -1,2 +1,66 @@
 .conferencia .dados-da-inscricao{grid-template-columns:min(16rem,40%) 1fr;font-size:.875rem;
   margin:.2rem 0 .1rem}
+
+/* O mapa do certame (199, contrato §5). Um Perfil por seção, os pontos em lista ordenada, e as três
+   colunas numa grade que empilha a 375 px (UX-1802). A marca de cada tipo de publicação leva o nome
+   em texto, e a cor só reforça (UX-1804). */
+.mapa-do-certame{margin:0 0 1.5rem}
+.legenda-das-publicacoes{display:flex;flex-wrap:wrap;gap:.35rem .5rem;list-style:none;margin:.4rem 0 1rem;padding:0}
+.resumo-das-pendencias{margin:0 0 .8rem;font-size:.9375rem}
+.perfil-do-mapa{margin:0 0 1.2rem}
+.perfil-do-mapa>summary{cursor:pointer;margin:0 0 .5rem}
+.perfil-do-mapa>summary h3{display:inline;margin:0}
+.pontos-do-mapa{list-style:none;margin:0;padding:0;border-left:3px solid var(--borda)}
+.ponto-do-mapa{position:relative;margin:0 0 1.7rem;padding:.6rem .9rem .6rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-left:none;border-radius:0 var(--raio-p) var(--raio-p) 0}
+.ponto-do-mapa h4{margin:0 0 .3rem;font-size:1rem}
+.categoria-do-ponto{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--texto-fraco);margin-right:.35rem}
+.quando-do-ponto{font-weight:400;font-size:.875rem;color:var(--texto-fraco);margin-left:.35rem}
+.resumo-do-ponto{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco)}
+.colunas-do-ponto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem 1rem;margin:.4rem 0}
+/* Bloco, e não a linha flexível que a regra comum dá ao `div` dentro de `dl`: o rótulo em cima e o
+   valor embaixo, alinhados pelo topo nas três colunas. */
+.colunas-do-ponto>div{display:block;min-width:0}
+.colunas-do-ponto dt{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+  color:var(--texto-fraco)}
+.colunas-do-ponto dd{margin:0;font-size:.9375rem}
+.ponto-inscricao,.ponto-conducao{background:var(--fundo)}
+.ponto-marco{border-left:4px solid var(--azul)}
+.publicacoes-do-ponto{list-style:none;margin:.35rem 0 0;padding:0;font-size:.875rem}
+.publicacoes-do-ponto li{margin:0 0 .2rem}
+.publicacao-do-mapa{display:inline-block;font-size:.75rem;font-weight:700;border-radius:var(--raio-p);
+  padding:0 .4rem;margin-right:.3rem;border:1px solid var(--borda);background:var(--fundo);color:var(--tinta)}
+.publicacao-do-mapa.tipo-inscricoes{border-color:var(--tinta-3)}
+.publicacao-do-mapa.tipo-convocacao_etapa{background:var(--azul-fundo);border-color:var(--azul)}
+.publicacao-do-mapa.tipo-resultado_etapa{background:var(--verde-claro);border-color:var(--verde)}
+.publicacao-do-mapa.tipo-recurso{background:var(--amarelo-fundo);border-color:var(--amarelo)}
+.publicacao-do-mapa.tipo-resultado_classificatorio{background:var(--verde-50);border-color:var(--verde-escuro)}
+.publicacao-do-mapa.tipo-convocacao_vagas{background:var(--cinza-fundo);border-color:var(--tinta-2)}
+.a-confirmar-no-mapa{margin:.35rem 0 0;font-size:.875rem}
+.marca-a-confirmar{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;
+  color:var(--vermelho);background:var(--vermelho-fundo);border-radius:var(--raio-p);padding:0 .35rem}
+.aviso-do-mapa{margin:.4rem 0 0;font-size:.875rem;padding:.3rem .6rem;border-left:3px solid var(--amarelo);
+  background:var(--amarelo-fundo)}
+.aviso-do-mapa.p-erro{border-left-color:var(--vermelho);background:var(--vermelho-fundo)}
+/* O caminho para corrigir é um link na frase, e não um botão: o aviso do mapa é uma linha. */
+.aviso-do-mapa .acao{display:inline;padding:0;border:none;background:none;font-size:.875rem;
+  text-decoration:underline;color:var(--verde-texto)}
+.frases-do-documento{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco)}
+.frases-do-documento>summary{cursor:pointer;font-weight:600}
+.frases-do-documento p{margin:.25rem 0 0}
+/* A passagem fica entre um ponto e o seguinte, como no protótipo v3 (199, oportunidade 7): a seta é
+   desenho, e o texto ("elimina", "move entre listas", "corte") continua no fim do ponto para quem lê
+   com leitor de tela. */
+.ponto-do-mapa:not(:last-child)::after{content:"↓";position:absolute;left:1rem;bottom:-1.55rem;
+  font-size:1.1rem;line-height:1;color:var(--texto-fraco)}
+.passagem-do-ponto{position:absolute;left:2.1rem;bottom:-1.45rem;margin:0;font-size:.75rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0 .4rem;
+  border-radius:var(--raio-p)}
+.passagem-elimina{color:var(--vermelho);background:var(--vermelho-fundo)}
+.passagem-move-entre-listas{color:var(--azul);background:var(--azul-fundo)}
+.passagem-corte{color:var(--tinta);background:var(--cinza-fundo)}
+@media (max-width:40rem){
+  .colunas-do-ponto{grid-template-columns:minmax(0,1fr);}
+  .ponto-do-mapa{padding:.5rem .6rem;}
+}

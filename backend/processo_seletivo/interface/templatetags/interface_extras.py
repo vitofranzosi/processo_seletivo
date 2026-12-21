@@ -451,6 +451,11 @@ RESUMO_DAS_REPETIDAS = {
     # A Etapa sem Evento (045, `FR-739`): o seed e muitos Editais reais têm mais de uma, e dez
     # linhas iguais empurrariam os impedimentos para fora da Revisão, como os avisos de data.
     "stage_without_schedule_event": "{n} Etapas sem vínculo com o Cronograma",
+    # A Etapa classificatória que nenhum marco usa (199, FR-10148): o Edital que sorteia e ainda
+    # declara as Etapas como classificatórias tem uma por Etapa.
+    "classificatory_stage_outside_milestones": (
+        "{n} Etapas classificatórias que nenhum marco enumera"
+    ),
     # As duas seções universais vazias (054, FR-986) — no Edital intocado, as duas juntas.
     "section_universal_empty": "{n} seções que todo Edital do Cefor tem estão vazias",
     "attachment_cited_without_label": "{n} remissões a anexo sem rótulo correspondente",
@@ -737,3 +742,56 @@ def papeis_da_linha(campos):
             }
         )
     return {"etapa": por_chave.get("stageId") or {}, "papeis": papeis}
+
+
+#: As marcas de estado do cartão de modelo (199, FR-10110, UX-1800): a classe e o texto, para que a
+#: cor nunca seja o único sinal.
+ESTADOS_DO_MODELO = {
+    "sugerido": ("sugerido-pelo-modelo", "sugestão"),
+    "completar": ("a-completar-do-modelo", "a completar"),
+    "confirmar": ("a-confirmar-do-modelo", "a confirmar"),
+}
+
+
+def _estado_do_campo(estado, campo):
+    if not estado:
+        return None
+    if campo in (estado.get("pendentes") or []):
+        return "confirmar"
+    if campo in (estado.get("a_completar") or []):
+        return "completar"
+    if campo in (estado.get("sugeridos") or []):
+        return "sugerido"
+    return None
+
+
+@register.filter
+def classe_do_modelo(estado, campo):
+    """A classe de estado do campo no cartão de modelo; vazio fora dele."""
+    chave = _estado_do_campo(estado, campo)
+    return f" {ESTADOS_DO_MODELO[chave][0]}" if chave else ""
+
+
+@register.filter
+def marca_do_modelo(estado, campo):
+    """O texto da marca de estado ("sugestão", "a completar", "a confirmar"); vazio fora dele."""
+    chave = _estado_do_campo(estado, campo)
+    return ESTADOS_DO_MODELO[chave][1] if chave else ""
+
+
+@register.filter
+def sem_resposta(estado, campo):
+    """A decisão crítica que o cartão de modelo desenha sem opção marcada (199, R-005)."""
+    return bool(estado) and campo in (estado.get("sem_resposta") or [])
+
+
+@register.filter
+def contexto_confirmado(estado, campo):
+    """O oculto de contexto da decisão: o contexto confirmado, ou vazio (199, R-005)."""
+    return ((estado or {}).get("contextos") or {}).get(campo, "")
+
+
+@register.filter
+def contar_impedimentos(pendencias):
+    """Quantas pendências impedem a submissão: o resumo no alto da Revisão (199)."""
+    return sum(1 for item in pendencias or [] if item.get("severidade") == "erro")

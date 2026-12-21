@@ -32,6 +32,12 @@
     <details class="como-preencher">
       <summary>Como preencher estes campos</summary>
       <dl>
+        <dt>Modelos de etapa</dt>
+        <dd>"Acrescentar Etapa" pergunta como começar. Um modelo preenche o cartão com valores
+          comuns para aquele tipo de fase, marcados como sugestão e todos editáveis. O que elimina
+          alguém ou o tira da reserva vem sem resposta, para você confirmar; o que o modelo não tem
+          como saber, como a data, vem para completar. O rascunho grava mesmo sem as respostas, mas
+          o Edital só é submetido com elas. Depois de gravada, a Etapa é igual a qualquer outra.</dd>
         <dt>Como esta Etapa é concluída</dt>
         <dd>A pontuada publica nota e não publica rótulos; a decisória publica os rótulos do
           resultado e não publica nota.</dd>
@@ -40,7 +46,25 @@
           "Apto/Inapto". Só a Etapa decisória os publica.</dd>
         <dt>Evento do Cronograma</dt>
         <dd>Vincular a Etapa a um Evento traz as datas de lá; não há data para digitar aqui. Sem
-          vínculo, a Etapa não publica data.</dd>
+          vínculo, a Etapa não publica data. Se o período ainda não está no Cronograma, escolha
+          "Novo Evento neste Cronograma" e informe o início: o Evento é criado ao gravar, na posição
+          da data, e depois se edita no Cronograma.</dd>
+        <dt>Caráter</dt>
+        <dd>Eliminatória: quem não alcança o resultado favorável, ou a nota mínima, sai do processo
+          seletivo — ou só da reserva, se a Etapa alcança só algumas Modalidades e o Edital diz
+          isso. Classificatória: a nota entra na classificação, pelo marco que enumerar a Etapa. Uma
+          Etapa pode ser as duas coisas. A Etapa com decisão é sempre eliminatória.</dd>
+        <dt>Peso</dt>
+        <dd>Quanto a nota desta Etapa vale na soma ponderada do marco que a enumerar. Sem marco, o
+          peso não é usado; com marco, ele é exigido.</dd>
+        <dt>A quem a Etapa se aplica</dt>
+        <dd>Todas as inscrições, ou só as de algumas Modalidades — a verificação da autodeclaração,
+          por exemplo, só alcança quem concorre pela reserva que ela verifica. Quem não é alcançado
+          segue para a Etapa seguinte sem passar por esta.</dd>
+        <dt>Efeito na reserva</dt>
+        <dd>Na Etapa que alcança só algumas Modalidades e elimina, o Edital diz o que acontece com
+          quem tem o desfecho desfavorável e com quem não comparece: deixa de concorrer pela reserva
+          e continua na ampla concorrência, ou é eliminado do processo seletivo.</dd>
         <dt><dfn>Barema</dfn></dt>
         <dd>O barema é a ficha com que a comissão pontua uma Etapa com pontuação — títulos, formação,
           experiência —, uma linha por critério. A pontuação máxima da Etapa passa a ser a soma das
@@ -48,7 +72,8 @@
           informa quantas unidades o candidato comprovou, e a parcela não passa da máxima do
           critério; na pontuação atribuída, ela dá os pontos diretamente, de zero à máxima.</dd>
         <dt>Documento que comprova</dt>
-        <dd>Opcional. Só os Documentos Exigidos na inscrição de todo candidato, sem restrição de
+        <dd>Opcional. Os documentos se cadastram no passo Inscrição, que vem depois deste: o critério
+          pode ficar sem documento agora, e você o vincula quando voltar aqui. Só os Documentos Exigidos na inscrição de todo candidato, sem restrição de
           Perfil, de modalidade ou de condição: o barema vale para todas as inscrições da Etapa. Um
           mesmo documento pode comprovar vários critérios — "Títulos acadêmicos" para Doutorado,
           Mestrado e Especialização.</dd>
@@ -81,9 +106,7 @@
       {% for etapa_linha in etapas_avaliacao %}{% include "interface/_etapa.html" with indice=forloop.counter0 %}{% endfor %}
     </div>
     {% if editavel %}
-    <button type="button" class="botao secundario"
-            hx-get="{% url 'interface:fragmento-etapa' edital.id %}"
-            hx-target="#etapas-avaliacao" hx-swap="beforeend">Acrescentar Etapa</button>
+    {% include "interface/_painel_dos_modelos.html" %}
     {% endif %}
   </section>
   {% include "interface/_navegacao_etapa.html" %}
@@ -94,4 +117,5 @@
 <script src="{% static 'interface/barema.js' %}" defer></script>
 <script src="{% static 'interface/rascunho.js' %}" defer></script>
 <script src="{% static 'interface/remocao.js' %}" defer></script>
+<script src="{% static 'interface/modelos-de-etapa.js' %}" defer></script>
 {% endblock %}

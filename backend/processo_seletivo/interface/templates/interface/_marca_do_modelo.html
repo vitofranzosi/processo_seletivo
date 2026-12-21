@@ -1,0 +1,1 @@
+{% load interface_extras %}{% with marca=modelo|marca_do_modelo:campo %}{% if marca %} <span class="marca-do-modelo">{{ marca }}</span>{% endif %}{% endwith %}

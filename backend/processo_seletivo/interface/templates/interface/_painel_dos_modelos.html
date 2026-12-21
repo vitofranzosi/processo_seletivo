@@ -1,0 +1,24 @@
+{% comment %}
+"Acrescentar Etapa" pergunta como começar (199, FR-10100, contrato §1). **Fora de qualquer cartão**:
+a escolha não é ajuda dentro do cartão (FR-428 da 030), e as descrições são a parte que fala a língua
+de quem elabora. `details`, como o "Como preencher": abre por teclado e por toque, e fechado não
+ocupa a tela de quem já compôs dez Editais.
+
+Cada opção é o `hx-get` do fragmento da Etapa que já existia, com o modelo; "Em branco" é o mesmo
+fragmento de sempre. O fragmento só desenha: nada é gravado até "Salvar".
+{% endcomment %}
+<details class="acrescentar-etapa" data-acrescentar-etapa>
+  <summary class="botao secundario">Acrescentar Etapa</summary>
+  <div class="escolha-do-modelo">
+    <p class="pergunta-do-modelo"><strong>Começar de um modelo?</strong> O modelo preenche o cartão com um ponto de partida, e tudo continua editável. Só o que elimina alguém ou o tira da reserva fica para você confirmar.</p>
+    <ul class="opcoes-do-modelo">
+      {% for opcao in opcoes_dos_modelos %}
+      <li>
+        <button type="button" class="opcao-do-modelo"
+                hx-get="{% url 'interface:fragmento-etapa' edital.id %}{% if opcao.chave %}?modelo={{ opcao.chave }}{% endif %}"
+                hx-target="#etapas-avaliacao" hx-swap="beforeend"><strong>{{ opcao.nome }}</strong> <span class="descricao-do-modelo">{{ opcao.descricao }}</span></button>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
