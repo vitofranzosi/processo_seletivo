@@ -348,12 +348,73 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
     ),
 )
 
+CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
+    chave="cadastro-de-reserva-por-titulos-com-reserva-de-vagas",
+    nome="Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação",
+    finalidade=(
+        "Cadastro de reserva de tutores, mediadores ou orientadores, sem vagas imediatas. "
+        "Depois da análise documental, a Prova de Títulos classifica por barema; a reserva de "
+        "vagas se aplica pela ordem de convocação (1ª ampla, 2ª PcD, 3ª PPIQ…), e os candidatos "
+        "pretos e pardos passam por entrevista de verificação."
+    ),
+    categoria="TUTORES",
+    edital_de_referencia="Edital 89/2026 do Cefor/Ifes",
+    limitacoes=(
+        "Pretos e pardos, indígenas e quilombolas formam uma lista só, a PPIQ, e as posições que "
+        "o edital de referência dava a indígenas e a quilombolas são posições PPIQ. Uma Unidade "
+        "obrigada por norma a separar os subgrupos não pode usar o modelo assim.",
+        "A lista de pessoas trans (PTT) não tem Regra Normativa: o edital de referência só dá "
+        "percentual para o conjunto das reservas.",
+        "Seis documentos com condição, entre eles a autodeclaração étnico-racial e os de "
+        "candidatos indígenas e quilombolas, não vêm: o GPS só admite condição em documento "
+        "obrigatório da convocação.",
+        "O limite de até três convocados por código para a entrevista de verificação fica só no "
+        "texto.",
+    ),
+    ancora="5c63bd29-88f1-42b5-bc3e-6ff7421ac2f8",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="276123e41d97143bb14b2f03d3d66c6e5eb84b41dd4c99d00e0fc34130040313",
+            resumo_do_arquivo="bc1745e8db7fdb060ea39fd30797b7691125e9f80a7359ddc105678b0f795ba5",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=(
+                    f"{_REGISTROS}/cadastro-de-reserva-por-titulos-com-reserva-de-vagas.md "
+                    "(C-1 a C-5, M6-1 a M6-8)"
+                ),
+            ),
+            conferencia=(
+                (
+                    "submodalidades da PPIQ numa lista só",
+                    "mudou: decisão do usuário de 21/12 — PPIQ única, e o texto diz PPIQ",
+                ),
+                (
+                    "o que acontece depois da 50ª posição",
+                    "resolvida: recomeça da 1ª, pela resposta institucional registrada na spec "
+                    "184 (decisão 9, item 4)",
+                ),
+                ("PTT sem Regra Normativa", _CONFIRMADA),
+                ("documentos com condição", _CONFIRMADA),
+                ("limite de três convocados para a entrevista", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
 MODELOS: tuple = (
     INGRESSO_POR_SORTEIO_SEM_RESERVA,
     CHAMADA_PUBLICA_POR_SORTEIO,
     INGRESSO_POR_SORTEIO_COM_RESERVA,
     BOLSISTA_POR_CARTA_E_ENTREVISTA,
     INGRESSO_POR_TITULOS_COM_RESERVA,
+    CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS,
 )
 
 

@@ -1,0 +1,361 @@
+{
+  "ancora": "5c63bd29-88f1-42b5-bc3e-6ff7421ac2f8",
+  "trechos": [
+    {
+      "elemento": "profiles/code=ADS - CCO/name",
+      "texto": "Mediador Pedagógico – TADS – Ciência da Computação",
+      "especie": "substituir",
+      "motivo": "código de inscrição do Cefor (curso TADS, área), que a Unidade troca pelos dela"
+    },
+    {
+      "elemento": "profiles/code=ADS - CCO/locality",
+      "texto": "Campus de Alegre",
+      "especie": "substituir",
+      "motivo": "campus ofertante do curso no edital de referência"
+    },
+    {
+      "elemento": "profiles/code=ADS - CCO/compensation",
+      "texto": "R$ 1.100,00",
+      "especie": "substituir",
+      "motivo": "valor da bolsa CAPES no edital de referência; muda por portaria"
+    },
+    {
+      "elemento": "profiles/code=ADS - CCO/competitionModalities/code=PPIQ/normativeRule/foundation",
+      "texto": "Lei nº 15.142, de 3 de junho de 2025, e Decreto nº 12.536, de 27 de junho de 2025",
+      "especie": "instituicao",
+      "motivo": "lei e decreto federais da reserva PPIQ, que alcançam toda Unidade"
+    },
+    {
+      "elemento": "profiles/code=ADS - CCO/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Decreto nº 9.508, de 24 de setembro de 2018",
+      "especie": "instituicao",
+      "motivo": "decreto federal da reserva PcD, que alcança toda Unidade"
+    },
+    {
+      "elemento": "profiles/code=ADS - EDU/name",
+      "texto": "Mediador Pedagógico – TADS – Educação",
+      "especie": "substituir",
+      "motivo": "código de inscrição do Cefor (curso TADS, área), que a Unidade troca pelos dela"
+    },
+    {
+      "elemento": "profiles/code=ADS - EDU/locality",
+      "texto": "Campus de Alegre",
+      "especie": "substituir",
+      "motivo": "campus ofertante do curso no edital de referência"
+    },
+    {
+      "elemento": "profiles/code=ADS - EDU/compensation",
+      "texto": "R$ 1.100,00",
+      "especie": "substituir",
+      "motivo": "valor da bolsa CAPES no edital de referência; muda por portaria"
+    },
+    {
+      "elemento": "profiles/code=ADS - EDU/competitionModalities/code=PPIQ/normativeRule/foundation",
+      "texto": "Lei nº 15.142, de 3 de junho de 2025, e Decreto nº 12.536, de 27 de junho de 2025",
+      "especie": "instituicao",
+      "motivo": "lei e decreto federais da reserva PPIQ, que alcançam toda Unidade"
+    },
+    {
+      "elemento": "profiles/code=ADS - EDU/competitionModalities/code=PcD/normativeRule/foundation",
+      "texto": "Decreto nº 9.508, de 24 de setembro de 2018",
+      "especie": "instituicao",
+      "motivo": "decreto federal da reserva PcD, que alcança toda Unidade"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "texto": "Portaria nº 309, de 27 de setembro de 2024",
+      "especie": "instituicao",
+      "motivo": "portaria da CAPES que rege a bolsa UAB em qualquer Unidade; a revisão confere a versão vigente"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "Formação de Mediadores Pedagógicos em EaD",
+      "especie": "substituir",
+      "motivo": "curso que o Cefor oferta e exige; a Unidade diz que formação aceita"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "texto": "https://mooc.cefor.ifes.edu.br/moodle/enrol/index.php?id=548",
+      "especie": "substituir",
+      "motivo": "endereço do MOOC do Cefor"
+    },
+    {
+      "elemento": "sections/key=classificacao/content",
+      "texto": "Moodle 4 para Educadores",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado no terceiro critério de desempate do texto, que o GPS não representa"
+    }
+  ],
+  "anexos_esperados": [
+    {
+      "rotulo": "ANEXO II",
+      "conteudo": "Ficha de inscrição (requerimento de inscrição)",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO IV",
+      "conteudo": "Ficha de avaliação dos títulos, com a expectativa de pontuação do candidato",
+      "por_que_nao_vem": "é formulário da Unidade, com o barema dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO VI",
+      "conteudo": "Declaração de atuação profissional e disponibilidade",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO VII",
+      "conteudo": "Autodeclaração étnico-racial, para quem concorre à reserva PPIQ",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO X",
+      "conteudo": "Autodeclaração para pessoa com deficiência",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    },
+    {
+      "rotulo": "ANEXO XI",
+      "conteudo": "Autodeclaração de identidade transgênero e travesti",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [],
+    "perfis": {
+      "ADS - CCO": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ",
+        "clausula": "itens 6.2.4, 6.2.5, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
+        "notas": {
+          "ana": "70.00",
+          "bia": "70.00",
+          "caio": "70.00",
+          "duda": "90.00"
+        },
+        "fatos": {
+          "ana": {
+            "NASCIMENTO": "1985-06-01",
+            "MEDIACAO_EAD": 10
+          },
+          "bia": {
+            "NASCIMENTO": "1975-06-01",
+            "MEDIACAO_EAD": 5
+          },
+          "caio": {
+            "NASCIMENTO": "1975-06-01",
+            "MEDIACAO_EAD": 20
+          },
+          "duda": {
+            "NASCIMENTO": "1999-06-01",
+            "MEDIACAO_EAD": 0
+          }
+        },
+        "ordem_esperada": [
+          "duda",
+          "caio",
+          "bia",
+          "ana"
+        ],
+        "dentro_do_corte": [],
+        "quadro": {
+          "AMPLA": 0,
+          "PcD": 0,
+          "PPIQ": 0,
+          "PTT": 0
+        },
+        "sequencia": {
+          "posicoes": [
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "PPIQ",
+            "PPIQ",
+            "PTT"
+          ],
+          "fim": "RESTART"
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "NONE",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      },
+      "ADS - EDU": {
+        "forma": "PONTUACAO",
+        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ",
+        "clausula": "itens 6.2.4, 6.2.5, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
+        "notas": {
+          "ana": "70.00",
+          "bia": "70.00",
+          "caio": "70.00",
+          "duda": "90.00"
+        },
+        "fatos": {
+          "ana": {
+            "NASCIMENTO": "1985-06-01",
+            "MEDIACAO_EAD": 10
+          },
+          "bia": {
+            "NASCIMENTO": "1975-06-01",
+            "MEDIACAO_EAD": 5
+          },
+          "caio": {
+            "NASCIMENTO": "1975-06-01",
+            "MEDIACAO_EAD": 20
+          },
+          "duda": {
+            "NASCIMENTO": "1999-06-01",
+            "MEDIACAO_EAD": 0
+          }
+        },
+        "ordem_esperada": [
+          "duda",
+          "caio",
+          "bia",
+          "ana"
+        ],
+        "dentro_do_corte": [],
+        "quadro": {
+          "AMPLA": 0,
+          "PcD": 0,
+          "PPIQ": 0,
+          "PTT": 0
+        },
+        "sequencia": {
+          "posicoes": [
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PcD",
+            "PPIQ",
+            "AMPLA",
+            "AMPLA",
+            "PPIQ",
+            "AMPLA",
+            "PPIQ",
+            "PPIQ",
+            "PTT"
+          ],
+          "fim": "RESTART"
+        },
+        "corte": {
+          "tipo": "FROM_VACANCY_TABLE",
+          "governa": "NONE",
+          "continuacao": "ALLOWED"
+        },
+        "cadastro": "UNLIMITED",
+        "convocacao": "PUBLICATION",
+        "recurso": {
+          "admite": true,
+          "dias": 3
+        }
+      }
+    },
+    "etapas": {
+      "Análise documental": {
+        "eliminatoria": true,
+        "classificatoria": false
+      },
+      "Prova de Títulos": {
+        "classificatoria": true,
+        "eliminatoria": false
+      },
+      "Entrevista de verificação da autodeclaração dos candidatos pretos e pardos": {
+        "modalidades": [
+          "PPIQ"
+        ],
+        "desfavoravel": "RESERVE_REMOVAL",
+        "ausencia": "ELIMINATION",
+        "eliminatoria": true,
+        "classificatoria": false
+      }
+    }
+  }
+}
