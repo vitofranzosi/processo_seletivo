@@ -91,7 +91,10 @@ vocabulário (R-003) e os atores do gerador.
    assistente, em `interface/views.py` (`habilitacao.em_producao()`) — e por isso a conferência precisa
    dela no valor de produção. Mas ela também fecha o seletor (`identidade.seletor_disponivel`, `FR-3003`
    da `106`), e a sessão da suíte cairia antes da tela. **A suíte substitui só a entrada**: durante a
-   conferência, `identidade.seletor_disponivel` responde verdadeiro (`monkeypatch`), e nada mais. É a
+   conferência, `identidade.seletor_disponivel` responde verdadeiro para aceitar a sessão e a
+   identificação, e **falso para `contexto_identidade`**, que desenha o aviso "Ambiente de
+   demonstração" (dentro do conteúdo da lista de Processos) e o link do seletor, que produção não
+   mostra (achado 5 do code review do #671). É a
    mesma substituição da exceção da `INTERFACE_SELETOR_IDENTIDADE`, feita no único ponto em que a marca
    de produção a desfaz. *Achado do `/speckit-analyze` de 21/12 (C1): a primeira versão desta decisão
    punha a marca verdadeira sem a substituição, e todo tutorial reprovaria por "não alcança".*
@@ -104,6 +107,10 @@ dois, e por isso os tutoriais delas passam (spec, *Dependências*).
 **Por quê o subprocesso.** O teste de produção recarrega `config.settings.base` e o devolve no fim; fazer
 o mesmo no meio de uma sessão de suíte, com o Django já configurado, arrisca deixar outro caso lendo o
 módulo recarregado. O subprocesso custa uma carga por worker e não toca o processo da suíte.
+
+**O ambiente mínimo é do teste de boot**, e o "valor de produção" depende dele: uma chave de
+funcionalidade posta lá ligaria em "produção" o que produção não liga sozinha. Um teste prende as
+chaves dele a prefixos de infraestrutura, cada um com o motivo (achado 6 do code review do #671).
 
 **Por quê a lista de exceções é explícita**, e não "tudo menos o que quebra": uma exceção é uma
 configuração cujo valor de produção a conferência deixa de exercer. Cada uma precisa de motivo escrito,
@@ -128,9 +135,13 @@ resolvedor genérico de todos os parâmetros seria escrito antes de saber quais 
 
 **Decisão.** A tela é pedida pelo cliente de teste, como a pessoa do papel (R-004), com as
 configurações de produção (R-005). Não alcançar = resposta diferente de 200, ou redirecionamento para
-a identificação (FR-10712). Alcançada, o texto visível é o HTML sem `<script>`, `<style>`, `<svg>` e
-comentários, sem as tags, com as entidades desfeitas e os espaços colapsados, **mais** o `value` de
-`<input type="submit|button">`. O rótulo é procurado nesse texto como substring, com a grafia exata
+a identificação (FR-10712). Alcançada, o texto visível é o de **`<main id="conteudo">`**, lido por
+um `HTMLParser`: sem `<script>`, `<style>`, `<svg>` e `<template>`, sem o que tem `hidden` ou a
+classe `oculto`, **sem a linha `.passo-a-passo` do Guia**, com as entidades desfeitas e os espaços
+colapsados, **mais** o `value` de `<input type="submit|button">`. *Revisão do code review do #671
+(achado 1): a primeira versão lia o HTML inteiro — o `<title>`, a barra, o botão escondido "Recolher
+a barra lateral" e a própria linha do Guia, que traz o título do tutorial —, e um tutorial podia se
+satisfazer sozinho.* O rótulo é procurado nesse texto como substring, com a grafia exata
 (maiúsculas e acentos contam), depois de colapsar os espaços dele também.
 
 **Por quê.** É a leitura que os testes dos cenários já fazem no HTML ("a página é conferida no HTML, e
@@ -223,7 +234,7 @@ de cada pasta que a usa — `tests/guia/` e `tests/interface/` —, pela regra d
 o teste da moldura, em `tests/interface/`, não a alcançaria.*
 
 A linha da ajuda contextual é uma tag `{% passo_a_passo %}` em `interface/templatetags/interface_extras.py`,
-que lê `request.resolver_match.view_name` (o processador de contexto `request` já está ligado) e devolve
+que lê `request.resolver_match.view_name` **e os `kwargs`** (o processador de contexto `request` já está ligado) e devolve
 o parcial `_passo_a_passo.html` com até três tutoriais disponíveis que citam a rota (FR-10730). A tag é
 posta **uma vez por tela**, no bloco escolhido pela preferência da FR-10732, nos dezesseis templates que
 têm bloco recolhido de ajuda hoje (o inventário é a tarefa). Um guardião lê os templates e recusa tela
@@ -256,3 +267,33 @@ Registrados, sem mudança: **C7** — a FR-10722 ("não ler os papéis") e a FR-
 quem alcança) não se contradizem: a primeira é sobre **quais tutoriais** a página mostra, e a segunda,
 sobre um link dentro deles, pela regra da barra. **C8** — SC-4505 e SC-4506 não têm tarefa nesta
 entrega: medem a primeira leva (GUIA-2), com pessoas.
+
+## R-015 — O que o code review do #671 apontou
+
+Corrigidos no próprio PR, sem merge:
+
+1. **O tutorial se satisfazia sozinho** (importante): a conferência lia o HTML inteiro. Agora lê só o
+   conteúdo da tela (R-007), e o demonstrativo prova que um rótulo que só está na barra, num botão
+   escondido ou na linha do Guia reprova.
+2. **Uma rota, várias telas** (importante, latente): as seis etapas da composição são
+   `interface:compor-etapa`. O passo declara `parametros` (`etapa = "cronograma"`), a tag e o catálogo
+   casam a rota **e** os `kwargs`, e o parcial do marco, que o fragmento do htmx também desenha, diz a
+   rota da página (`rota="interface:compor-etapa" etapa="classificacao"`). Um passo numa rota assim
+   sem o parâmetro reprova na conferência, que não sabe montar o endereço.
+3. **Reprovações sem caso**: a âncora inexistente e a rota que existe e não é da gestão ganharam caso; o
+   guardião da ajuda contextual passou a seguir os `include` (R-012).
+4. **O demonstrativo se contrabandeava renomeado**: a recusa compara também o título, os passos
+   normalizados e o conjunto de telas. É ela que continua depois do primeiro tutorial; o "nasce vazio"
+   sai no GUIA-2.
+5. **O aviso de demonstração aparecia "como em produção"**: a substituição passou a valer só para a
+   entrada (R-005).
+6. **O valor de produção dependia do teste de boot**: as chaves do ambiente mínimo se prendem à
+   infraestrutura (R-005).
+7. **O critério de "bloco de ajuda"** ficou escrito no guardião: o bloco de ajuda da tela, que se repete
+   com o mesmo título em várias telas; os que respondem uma pergunta própria ("Onde encontro as outras
+   operações?", "O que é a ocupação?") ficam fora. A conferência "fora de laço" olha a tela com os
+   parciais incluídos.
+8. **Um C08 só para provar o redirecionamento**: o caso usa um Edital qualquer, porque tudo é recusado
+   antes de ler o Edital.
+9. **O id aceitava uma quebra de linha no fim**: `fullmatch`. O cenário passa pelo mesmo `_texto` que
+   normaliza os espaços, e por isso não tem o defeito.

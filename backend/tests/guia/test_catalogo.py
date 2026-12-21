@@ -6,6 +6,7 @@ vazia, e passa (FR-10718); o demonstrativo prova que as verificações alcançam
 verdade.
 """
 
+import dataclasses
 import re
 
 import pytest
@@ -40,9 +41,30 @@ def test_o_catalogo_da_release_se_le_e_nasce_vazio():
     assert catalogo.disponiveis() == ()
 
 
+def _assinaturas(tutorial):
+    """O que identifica o demonstrativo além do id: renomear o id não basta para o contrabandear."""
+    passos = tuple(" ".join(catalogo.normalizar(p.texto).split()) for p in tutorial.passos)
+    return {
+        ("id", tutorial.id),
+        ("titulo", catalogo.normalizar(tutorial.titulo)),
+        ("passos", passos),
+        ("telas", tuple(sorted({p.tela for p in tutorial.passos}))),
+    }
+
+
 def test_o_demonstrativo_nunca_esta_no_catalogo_da_release():
-    """FR-10718: o demonstrativo prova os guardiões, e não ensina ninguém."""
-    assert not {t.id for t in RELEASE} & {t.id for t in DEMONSTRATIVOS}
+    """FR-10718: o demonstrativo prova os guardiões, e não ensina ninguém. Nem pelo id, nem pelo
+    título, nem pelos passos, nem pelo conjunto de telas (achado 4 do code review do #671). É esta
+    verificação, e não a de cima, que continua valendo depois do primeiro tutorial (GUIA-2)."""
+    demonstrativo = set().union(*(_assinaturas(t) for t in DEMONSTRATIVOS))
+    for tutorial in RELEASE:
+        assert not _assinaturas(tutorial) & demonstrativo, tutorial.id
+
+
+def test_o_demonstrativo_renomeado_ainda_e_recusado():
+    (demonstrativo,) = DEMONSTRATIVOS
+    renomeado = dataclasses.replace(demonstrativo, id="decidir-um-recurso")
+    assert _assinaturas(renomeado) & _assinaturas(demonstrativo) - {("id", demonstrativo.id)}
 
 
 def test_o_tutorial_minimo_se_le_com_os_rotulos_extraidos():
@@ -59,6 +81,15 @@ def test_o_tutorial_minimo_se_le_com_os_rotulos_extraidos():
         (('specs = ["018"]', 'specs = ["018"]\nimagem = "tela.png"'), "campo desconhecido imagem"),
         (('specs = ["018"]', 'specs = ["018"]\ncaptura = "x"'), "campo desconhecido captura"),
         (('id = "fazer-a-tarefa"', 'id = "Fazer"'), "'id' deve ser minúsculo"),
+        # O `$` de `match` aceitaria a quebra de linha no fim (achado 9).
+        (('id = "fazer-a-tarefa"', 'id = "fazer-a-tarefa\\n"'), "'id' deve ser minúsculo"),
+        (
+            (
+                'tela = "interface:minhas-etapas"',
+                'tela = "interface:minhas-etapas"\nparametros = 3',
+            ),
+            "'parametros' deve ser uma tabela",
+        ),
         (('cenario = "C08"', 'cenario = "oito"'), "código como C08"),
         (("«Minhas atividades»", "«Minhas atividades"), "« sem »"),
         (("«Minhas atividades»", "«»"), "rótulo vazio"),
@@ -140,12 +171,31 @@ def test_as_referencias_quebradas_se_dizem_uma_a_uma():
         .replace('"C08"', '"C99"')
         .replace('["018"]', '["999"]')
         .replace("interface:minhas-etapas", "interface:minhas-etapa")
-        + ""
+        .replace('specs = ["999"]', 'specs = ["999"]\ndocumentacao = "ancora-que-nao-existe"')
+        # Uma rota que existe, mas não é da gestão (FR-10710): o Guia é da gestão.
+        + '\n[[tutorial.passo]]\ntexto = "Abra a vitrine."\ntela = "portal:vitrine"\n'
     )
     falhas = conferencia.referencias(tutorial)
     assert falhas == [
         "fazer-a-tarefa: o papel 'comissao' não existe no GPS",
         "fazer-a-tarefa: o cenário C99 não existe",
+        "fazer-a-tarefa: a âncora 'ancora-que-nao-existe' não existe na Documentação",
         "fazer-a-tarefa: a spec 999 não existe",
         'fazer-a-tarefa, passo 1: a tela "interface:minhas-etapa" não existe na gestão',
+        'fazer-a-tarefa, passo 2: a tela "portal:vitrine" não existe na gestão',
     ]
+
+
+def test_o_passo_diz_o_que_distingue_a_tela_numa_rota_de_varias():
+    """Achado 2: as seis etapas da composição são `interface:compor-etapa`."""
+    (tutorial,) = catalogo.ler(
+        MINIMO.replace(
+            'tela = "interface:minhas-etapas"',
+            'tela = "interface:compor-etapa"\nparametros = { etapa = "cronograma" }',
+        )
+    )
+    (passo,) = tutorial.passos
+    assert passo.parametros == {"etapa": "cronograma"}
+    assert passo.e_a_tela("interface:compor-etapa", {"etapa": "cronograma", "edital_id": "x"})
+    assert not passo.e_a_tela("interface:compor-etapa", {"etapa": "perfis"})
+    assert not passo.e_a_tela("interface:compor-etapa", {})

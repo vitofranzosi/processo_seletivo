@@ -12,15 +12,16 @@ conferido pela suíte (`tests/guia/`), antes do merge.
 import re
 import tomllib
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from django.conf import settings
 
 ARQUIVO = Path(__file__).with_name("tutoriais.toml")
 
-IDENTIFICADOR = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-CENARIO = re.compile(r"^C\d{2}$")
+# `fullmatch`, e não `match` com `$`: o `$` aceita uma quebra de linha no fim (achado 9).
+IDENTIFICADOR = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+CENARIO = re.compile(r"C\d{2}")
 # O rótulo que a tela mostra, marcado no próprio texto do passo (`D-002`, R-002). Uma lista à parte
 # poderia concordar com a tela e discordar do texto.
 MARCA = re.compile(r"«([^«»]*)»")
@@ -28,7 +29,7 @@ MARCA = re.compile(r"«([^«»]*)»")
 OBRIGATORIOS = ("id", "titulo", "resumo", "papeis", "cenario", "specs", "passo")
 OPCIONAIS = ("antes", "depois", "palavras_de_busca", "documentacao", "requer_configuracao")
 DO_PASSO = ("texto", "tela")
-OPCIONAIS_DO_PASSO = ("papeis",)
+OPCIONAIS_DO_PASSO = ("papeis", "parametros")
 
 # Os limites que a diretriz deixa verificar (FR-10741, R-013). Tarefa com mais de dez passos são
 # duas.
@@ -47,6 +48,15 @@ class Passo:
     # Os papéis do tutorial que praticam este passo; vazio é "todos" (FR-10704).
     papeis: tuple
     rotulos: tuple
+    # O que distingue a tela quando uma rota desenha várias: as seis etapas da composição são todas
+    # `interface:compor-etapa`, e só a `etapa` as separa (achado 2 do code review do #671).
+    parametros: dict = field(default_factory=dict)
+
+    def e_a_tela(self, rota, parametros):
+        """Se o passo acontece na tela desta rota, com estes parâmetros."""
+        return self.tela == rota and all(
+            str(parametros.get(nome)) == valor for nome, valor in self.parametros.items()
+        )
 
 
 @dataclass(frozen=True)
@@ -67,10 +77,6 @@ class Tutorial:
 
     def papeis_do(self, passo):
         return passo.papeis or self.papeis
-
-    @property
-    def telas(self):
-        return tuple(dict.fromkeys(passo.tela for passo in self.passos))
 
 
 def _onde(numero, entrada, passo=None):
@@ -139,17 +145,28 @@ def _passo(numero, entrada, indice, item, papeis_do_tutorial):
     fora = [p for p in papeis if p not in papeis_do_tutorial]
     if fora:
         raise CatalogoInvalido(f"{onde}: papel {', '.join(fora)} não está nos papéis do tutorial")
-    return Passo(texto=texto, tela=_texto(onde, item, "tela"), papeis=papeis, rotulos=rotulos)
+    parametros = item.get("parametros", {})
+    if not isinstance(parametros, dict) or not all(
+        isinstance(v, str) and v for v in parametros.values()
+    ):
+        raise CatalogoInvalido(f"{onde}: 'parametros' deve ser uma tabela de textos")
+    return Passo(
+        texto=texto,
+        tela=_texto(onde, item, "tela"),
+        papeis=papeis,
+        rotulos=rotulos,
+        parametros=dict(parametros),
+    )
 
 
 def _tutorial(numero, entrada):
     onde = _onde(numero, entrada)
     _campos(onde, entrada, OBRIGATORIOS, OPCIONAIS)
     nome = entrada["id"]
-    if not isinstance(nome, str) or not IDENTIFICADOR.match(nome):
+    if not isinstance(nome, str) or not IDENTIFICADOR.fullmatch(nome):
         raise CatalogoInvalido(f"{onde}: 'id' deve ser minúsculo, com hífens ({nome!r})")
     cenario = _texto(onde, entrada, "cenario")
-    if not CENARIO.match(cenario):
+    if not CENARIO.fullmatch(cenario):
         raise CatalogoInvalido(f"{onde}: 'cenario' deve ser um código como C08 ({cenario!r})")
     papeis = _lista(onde, entrada, "papeis")
     itens = entrada["passo"]
@@ -245,9 +262,16 @@ def disponiveis():
         return ()
 
 
-def da_tela(rota, limite=3):
-    """Os tutoriais disponíveis que citam a tela em algum passo, na ordem do arquivo (FR-10730)."""
-    return tuple(t for t in disponiveis() if rota in t.telas)[:limite]
+def da_tela(rota, parametros=None, limite=3):
+    """Os tutoriais disponíveis com um passo nesta tela, na ordem do arquivo (FR-10730).
+
+    A tela é a rota **e** os parâmetros que a distinguem: sem eles, um tutorial do Cronograma
+    ganharia link nas seis etapas da composição.
+    """
+    parametros = parametros or {}
+    return tuple(t for t in disponiveis() if any(p.e_a_tela(rota, parametros) for p in t.passos))[
+        :limite
+    ]
 
 
 # --- Os papéis: o vocabulário que o GPS já tem (`D-004`, R-003)

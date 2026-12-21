@@ -798,20 +798,26 @@ def contar_impedimentos(pendencias):
 
 
 @register.inclusion_tag("interface/_passo_a_passo.html", takes_context=True)
-def passo_a_passo(context):
+def passo_a_passo(context, rota="", **parametros):
     """O link aos tutoriais do Guia que citam esta tela (203, FR-10730), dentro do bloco de ajuda.
 
-    A tela se sabe pela rota da requisição; sem tutorial que a cite, nada se desenha. Com o
-    catálogo da release vazio, nenhuma tela muda.
+    A tela é a rota da requisição **com os parâmetros dela**: as seis etapas da composição são uma
+    rota só, e a `etapa` as separa. O parcial que um fragmento do htmx também desenha diz a rota da
+    página (`rota=` e os parâmetros), porque a requisição do fragmento é outra (achado 2 do code
+    review do #671). Sem tutorial que a cite, nada se desenha; com o catálogo da release vazio,
+    nenhuma tela muda.
     """
     from processo_seletivo.guia import catalogo
     from processo_seletivo.interface.guia_do_gps import endereco
 
-    requisicao = context.get("request")
-    rota = getattr(getattr(requisicao, "resolver_match", None), "view_name", "")
+    if not rota:
+        resolvido = getattr(context.get("request"), "resolver_match", None)
+        rota = getattr(resolvido, "view_name", "")
+        parametros = getattr(resolvido, "kwargs", {})
     return {
         "tutoriais": [
-            {"titulo": t.titulo, "endereco": endereco(t.id)} for t in catalogo.da_tela(rota)
+            {"titulo": t.titulo, "endereco": endereco(t.id)}
+            for t in catalogo.da_tela(rota, parametros)
         ]
         if rota
         else []

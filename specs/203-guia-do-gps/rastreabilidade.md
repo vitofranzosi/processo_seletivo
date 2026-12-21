@@ -31,7 +31,7 @@ Requisito → onde está → onde se prova. Implementada em 21/12/2026 (branch
 | FR-10724 | `navegacao.secao_da_rota` + `alcanca` (a regra da FR-7412) | PAG: "Abrir a tela" só a quem alcança a seção; tela de Edital sem link |
 | FR-10725 | `?abrir=‹id›#tutorial-‹id›` | PAG: abre aberto; `abrir` desconhecido, a página no topo, 200 |
 | FR-10726 | a view só lê | PAG: nenhuma escrita (consultas sem `INSERT`/`UPDATE`) |
-| FR-10730 a FR-10732 | `interface_extras.passo_a_passo`; `_passo_a_passo.html`; os 16 templates (`COM_A_LINHA`) | AJU `test_a_linha_leva_aos_tutoriais_que_citam_a_tela`, `test_a_tag_esta_uma_vez_no_bloco_escolhido_e_fora_de_laco`, `test_com_o_catalogo_vazio_nenhuma_tela_muda`; DEM: a linha no Centro do C08 |
+| FR-10730 a FR-10732 | `interface_extras.passo_a_passo`; `_passo_a_passo.html`; os 16 templates (`COM_A_LINHA`) | AJU `test_a_linha_leva_aos_tutoriais_que_citam_a_tela`, `test_a_tag_esta_uma_vez_no_bloco_escolhido`, `test_toda_tela_com_bloco_de_ajuda_tem_a_linha_uma_vez_e_fora_de_laco`, `test_duas_etapas_da_mesma_rota_sao_telas_diferentes`, `test_com_o_catalogo_vazio_nenhuma_tela_muda`; DEM: a linha no Centro do C08 |
 | FR-10740 | `doc/curadoria-do-guia.md` | revisão do PR (a lista da revisão) |
 | FR-10741 | `catalogo` (limites, R-013) | CAT |
 | FR-10742, FR-10743 | `doc/curadoria-do-guia.md`; o modelo da descrição de PR que o guia traz | revisão do PR; quickstart §3 diz o que os guardiões não provam |

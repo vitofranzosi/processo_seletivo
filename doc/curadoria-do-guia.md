@@ -71,8 +71,9 @@ transcreve troca as aspas por « ».
 
 ## O que os guardiões provam, e o que não provam
 
-Os guardiões montam o cenário do tutorial, entram como cada papel de cada passo e procuram cada rótulo na
-tela, com as configurações no valor de produção. **Eles provam que a tela, o papel, o rótulo, o cenário e a
+Os guardiões montam o cenário do tutorial, entram como cada papel de cada passo e procuram cada rótulo no
+**conteúdo** da tela — fora da barra, do título da página, do que está escondido e da própria linha do
+Guia —, com as configurações no valor de produção. **Eles provam que a tela, o papel, o rótulo, o cenário e a
 configuração citados existem, e que produção os tem.** Se alguém renomear um botão, o PR dessa mudança não
 passa sem corrigir o tutorial.
 
@@ -87,6 +88,9 @@ pode citar só rótulos que existem e ainda assim ensinar errado. Isso é a leit
 - **O rótulo leva número ou nome** ("Convocar os 3 titulares"): marque só a parte fixa, «Convocar os». O
   arquivo recusa número dentro da marca.
 - **A tarefa precisa de dois estados do certame:** são duas tarefas, e dois tutoriais.
+- **Uma rota desenha várias telas** (as seis etapas da composição são `interface:compor-etapa`): diga
+  qual no passo, com `parametros = { etapa = "cronograma" }`. Sem isso, o link "Passo a passo" apareceria
+  em todas, e a conferência não sabe montar o endereço.
 - **A tela pede um identificador** além do Edital e do Processo (a Etapa, a convocação): o guardião diz
   que ainda não sabe resolvê-lo. Resolva junto com o primeiro tutorial que precisar dele, em
   `backend/tests/guia/conferencia.py`.
@@ -94,7 +98,9 @@ pode citar só rótulos que existem e ainda assim ensinar errado. Isso é a leit
 - **Tela citada sem bloco recolhido de ajuda:** o link "Passo a passo no Guia do GPS" não aparece nela, e
   tudo bem. Dar ajuda a uma tela é decisão da spec dela. Registre a lacuna aqui:
 
-  *Lacunas registradas:* nenhuma ainda.
+  *Lacunas registradas:* **Minhas atividades** não tem bloco de ajuda da tela (o "Onde encontro as
+  outras operações?" responde uma pergunta própria, e não é a ajuda da tela), e por isso não mostra o
+  link do Guia.
 
 ## O tom
 

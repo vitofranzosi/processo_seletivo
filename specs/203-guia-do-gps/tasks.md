@@ -85,7 +85,7 @@ pelo endereço do tutorial; com o catálogo da release, a barra sem a entrada (q
 **Independent Test**: com `catalogo_de_teste`, o Centro do Edital do C08 traz a linha no bloco preferido;
 uma tela citada sem bloco fica igual (quickstart §5).
 
-- [x] T022 [P] [US3] Escrever `t/guia/test_ajuda_contextual.py`: a tag com até três tutoriais, na ordem do catálogo, só os disponíveis (FR-10730, FR-10714); um guardião que lê os templates de `ps/interface/templates/` e recusa tela com bloco recolhido de ajuda sem a tag, ou com a tag duas vezes, ou fora do bloco preferido da FR-10732 (FR-10731, FR-10732); e a contagem dos blocos recolhidos de ajuda presa no número de hoje (SC-4504); o guardião segue os `{% include %}`, e o parcial de bloco conta como da tela que o inclui (achado C6)
+- [x] T022 [P] [US3] Escrever `t/guia/test_ajuda_contextual.py` (*o seguimento dos `include` entrou com a T033*): a tag com até três tutoriais, na ordem do catálogo, só os disponíveis (FR-10730, FR-10714); um guardião que lê os templates de `ps/interface/templates/` e recusa tela com bloco recolhido de ajuda sem a tag, ou com a tag duas vezes, ou fora do bloco preferido da FR-10732 (FR-10731, FR-10732); e a contagem dos blocos recolhidos de ajuda presa no número de hoje (SC-4504); o guardião segue os `{% include %}`, e o parcial de bloco conta como da tela que o inclui (achado C6)
 - [x] T023 [US3] Implementar `passo_a_passo` em `ps/interface/templatetags/interface_extras.py` (lê `request.resolver_match.view_name`) e o parcial `ps/interface/templates/interface/_passo_a_passo.html`; a regra `.passo-a-passo` (só espaço) na folha comum da gestão em `ps/interface/static/interface/gestao/` (UX-2403)
 - [x] T024 [US3] Fazer o inventário dos templates com bloco recolhido de ajuda ("Entenda o ato", "Termos desta tela", "Como preencher estes campos", "O que este passo pede, e o que vem depois", "O que esta prévia simula, e o que não") e pôr `{% passo_a_passo %}` uma vez por tela, no bloco da preferência da FR-10732, nos templates de `ps/interface/templates/interface/` que o inventário achar (dezesseis arquivos em 21/12, um deles o parcial `_como_preencher_o_marco.html`: a tag vai dentro do bloco, no parcial, e conta uma vez para cada tela que o inclui; a tela que o inclui e tem bloco próprio fica com a tag num só, pela preferência da FR-10732)
 
@@ -107,6 +107,15 @@ uma tela citada sem bloco fica igual (quickstart §5).
 - [x] T028 [P] Atualizar a linha da `203` no README (estado e faixa) e o *Status* da [spec](spec.md)
 - [x] T029 `cd backend && make lint check test-pg DB_NAME=ps_203`, inteira, uma vez; e `tests/test_citacoes_de_requisito.py`, `tests/test_readme_acompanha_o_codigo.py` e `tests/novidades` verdes
 - [ ] T030 Registrar na Visão do Sistema (`docs/visao-sistema/`) e nas Novidades **só depois do merge e do primeiro tutorial**: a nota sobre uma página que não aparece em ambiente nenhum anunciaria o que não existe (plano, *Operação e ajuda*)
+
+## Phase 8: O code review do #671
+
+- [x] T031 Recortar a conferência ao conteúdo da tela, fora da moldura, do que está escondido e da linha do Guia, em `t/guia/conferencia.py` (`_Leitor`), e provar no demonstrativo que um rótulo só da barra ou só da linha do Guia reprova (achado 1, R-007)
+- [x] T032 `parametros` no passo, `Passo.e_a_tela` e `catalogo.da_tela(rota, parametros)` em `ps/guia/catalogo.py`; a tag aceita `rota=` e os parâmetros; o parcial do marco diz a página da Classificação; o caso de duas etapas da mesma rota em `t/guia/test_ajuda_contextual.py` (achado 2)
+- [x] T033 Casos da âncora inexistente e da rota fora da gestão em `t/guia/test_catalogo.py`; o guardião da ajuda contextual segue os `include` (achado 3)
+- [x] T034 A recusa do demonstrativo na release compara título, passos normalizados e telas, em `t/guia/test_catalogo.py` (achado 4)
+- [x] T035 A substituição do seletor só na entrada, em `t/guia/producao.py` (achado 5); as chaves do ambiente mínimo presas à infraestrutura, em `t/guia/test_producao.py` (achado 6)
+- [x] T036 O critério de "bloco de ajuda" escrito em `t/guia/test_ajuda_contextual.py` (achado 7); o caso do redirecionamento sem C08 (achado 8); `fullmatch` no id (achado 9)
 
 ## Dependencies
 

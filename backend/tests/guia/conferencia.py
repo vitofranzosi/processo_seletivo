@@ -9,8 +9,8 @@ existem, e que produção os tem. **O que não provam**: que a instrução ensin
 ordem certa. Isso é a leitura da equipe (FR-10742, FR-10743).
 """
 
-import html
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 from django.urls import get_resolver, reverse
@@ -81,23 +81,87 @@ def configuracao_de_producao(tutorial):
 # --- Nos cenários
 # ---------------------------------------------------------------------------------
 
-_INVISIVEL = re.compile(r"<(script|style|svg)\b.*?</\1>|<!--.*?-->", re.S | re.I)
-_BOTAO = re.compile(r"<input\b[^>]*\btype=\"(?:submit|button)\"[^>]*>", re.I)
-_VALOR = re.compile(r'\bvalue="([^"]*)"', re.I)
+#: O que não conta como a tela dizendo o rótulo: o que não se vê, e a própria linha do Guia, que
+#: traz o título do tutorial (achado 1 do code review do #671: com ela, um tutorial se satisfazia
+#: sozinho).
+_PULAR_TAGS = {"script", "style", "svg", "template"}
+_PULAR_CLASSES = {"oculto", "passo-a-passo"}
+_VAZIAS = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+}
+
+
+class _Leitor(HTMLParser):
+    """O texto do conteúdo da tela, e só dele: dentro de `<main id="conteudo">`, fora da barra, do
+    título da página, do cabeçalho de contexto, do que está `hidden` e da linha do Guia."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.pilha, self.dentro_do_main, self.pulando, self.partes = [], None, None, []
+
+    def handle_starttag(self, tag, attrs):
+        atributos = dict(attrs)
+        if tag == "input":
+            if self._lendo() and atributos.get("type") in ("submit", "button"):
+                self.partes.append(atributos.get("value") or "")
+            return
+        if tag in _VAZIAS:
+            return
+        self.pilha.append(tag)
+        if tag == "main" and atributos.get("id") == "conteudo" and self.dentro_do_main is None:
+            self.dentro_do_main = len(self.pilha)
+        classes = set((atributos.get("class") or "").split())
+        if self.pulando is None and (
+            tag in _PULAR_TAGS or "hidden" in atributos or classes & _PULAR_CLASSES
+        ):
+            self.pulando = len(self.pilha)
+
+    def handle_endtag(self, tag):
+        if tag in _VAZIAS or tag not in self.pilha:
+            return
+        while self.pilha:
+            fechada = self.pilha.pop()
+            profundidade = len(self.pilha) + 1
+            if self.pulando == profundidade:
+                self.pulando = None
+            if self.dentro_do_main == profundidade:
+                self.dentro_do_main = -1
+            if fechada == tag:
+                break
+
+    def handle_data(self, data):
+        if self._lendo():
+            self.partes.append(data)
+
+    def _lendo(self):
+        return bool(self.dentro_do_main and self.dentro_do_main > 0) and self.pulando is None
 
 
 def texto_visivel(conteudo):
-    """O texto que a pessoa lê: sem script, estilo, ícone e comentário, mais o valor dos botões
-    (R-007)."""
-    limpo = _INVISIVEL.sub(" ", conteudo)
-    valores = [v for botao in _BOTAO.findall(limpo) for v in _VALOR.findall(botao)]
-    texto = re.sub(r"<[^>]+>", " ", limpo)
-    return " ".join(html.unescape(" ".join([texto, *valores])).split())
+    """O que a pessoa lê no conteúdo da tela, com o valor dos botões (R-007)."""
+    leitor = _Leitor()
+    leitor.feed(conteudo)
+    leitor.close()
+    return " ".join(" ".join(leitor.partes).split())
 
 
 def _endereco(tutorial, indice, passo, edital):
     parametros = _parametros_da_rota(passo.tela)
-    conhecidos = {"edital_id": edital.id, "processo_id": edital.processo_id}
+    # O Edital e o Processo vêm do cenário; o que distingue a tela numa rota de várias (a etapa da
+    # composição), do passo (achado 2 do code review do #671).
+    conhecidos = {"edital_id": edital.id, "processo_id": edital.processo_id, **passo.parametros}
     faltam = sorted(parametros - set(conhecidos))
     if faltam:
         # R-006: a GUIA-1 resolve o Edital e o Processo do cenário; a primeira leva acrescenta o

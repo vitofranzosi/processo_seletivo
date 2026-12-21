@@ -97,16 +97,28 @@ def diferencas():
     return trocas
 
 
+def _seletor_so_para_a_entrada():
+    """Verdadeiro para a entrada da suíte, e falso para quem desenha a página.
+
+    O seletor é lido em dois lugares que importam aqui: na aceitação da sessão e da identificação,
+    que a suíte precisa, e no contexto das páginas (`contexto_identidade`), que decide o aviso
+    "Ambiente de demonstração" e o link do seletor. Em produção os dois últimos não aparecem, e a
+    conferência os desenha como em produção (achado 5 do code review do #671): o aviso fica dentro
+    do conteúdo da lista de Processos, e um rótulo poderia passar por causa dele.
+    """
+    return sys._getframe(1).f_code.co_name != "contexto_identidade"
+
+
 def como_em_producao(settings_do_pytest, monkeypatch):
     """Põe as configurações de funcionalidade no valor de produção (FR-10716).
 
     **`AMBIENTE_DE_PRODUCAO` entra verdadeira**: ela decide conteúdo da gestão (o assistente). Mas
     ela também fecha o seletor de demonstração (`FR-3003` da `106`), e a sessão da suíte cairia
-    antes da tela. A suíte substitui **só a entrada**: `seletor_disponivel` responde verdadeiro, e
-    nada mais (achado C1 do analyze, R-005).
+    antes da tela. A suíte substitui **só a entrada** (achado C1 do analyze, R-005): o seletor vale
+    para aceitar a sessão, e não para a página, que continua sem o aviso de demonstração.
     """
     from processo_seletivo.interface import identidade
 
     for nome, valor in diferencas().items():
         setattr(settings_do_pytest, nome, valor)
-    monkeypatch.setattr(identidade, "seletor_disponivel", lambda: True)
+    monkeypatch.setattr(identidade, "seletor_disponivel", _seletor_so_para_a_entrada)

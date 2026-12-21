@@ -11,6 +11,7 @@ from django.conf import settings
 
 from tests.guia import conferencia, producao
 from tests.guia.test_catalogo import DEMONSTRATIVOS, TODOS
+from tests.test_configuracao_producao import AMBIENTE_MINIMO
 
 
 @pytest.mark.parametrize("tutorial", TODOS, ids=lambda t: t.id)
@@ -42,6 +43,34 @@ def test_toda_excecao_e_uma_configuracao_com_motivo():
     for nome, motivo in producao.EXCECOES.items():
         assert nome in valores or hasattr(settings, nome), nome
         assert len(motivo) > 20, nome
+
+
+#: O ambiente mínimo é do teste de boot (`tests/test_configuracao_producao.py`), e o "valor de
+#: produção" do Guia depende dele: uma chave de funcionalidade posta lá ligaria em "produção" o que
+#: produção não liga sozinha. Por isso as chaves dele se prendem à infraestrutura, pelo prefixo,
+#: cada um com o motivo (achado 6 do code review do #671).
+INFRAESTRUTURA = {
+    "API_": "a autenticação da API",
+    "ARQUIVOS_": "onde ficam os arquivos dos candidatos",
+    "DB_": "a conexão com o banco",
+    "DEFAULT_FROM_EMAIL": "o remetente do correio",
+    "DJANGO_": "a chave, os hosts e o backend do correio",
+    "EMAIL_": "o servidor do correio",
+    "GESTAO_PROVEDOR_": "o provedor da entrada institucional",
+    "GESTAO_SESSAO_": "os prazos da sessão da gestão",
+    "LDAP_IFES_": "o diretório institucional",
+    "PORTAL_ATENDIMENTO": "o contato de atendimento que duas telas citam",
+    "PORTAL_ATRAS_DE_PROXY": "a topologia da rede",
+}
+
+
+def test_o_ambiente_minimo_so_tem_infraestrutura():
+    fora = [
+        chave
+        for chave in AMBIENTE_MINIMO
+        if not any(chave.startswith(prefixo) for prefixo in INFRAESTRUTURA)
+    ]
+    assert not fora, f"chave que não é infraestrutura no ambiente mínimo de produção: {fora}"
 
 
 def test_a_marca_de_producao_entra_na_conferencia():

@@ -10,6 +10,8 @@ a instrução ensina a tarefa certa — isso é a leitura da equipe (FR-10742, F
 """
 
 import dataclasses
+import uuid
+from types import SimpleNamespace
 
 import pytest
 from django.urls import reverse
@@ -88,14 +90,42 @@ def test_os_guardioes_no_c08(client, cenario, settings, monkeypatch, catalogo_de
     assert "Passo a passo no Guia do GPS:" in centro
     assert "?abrir=decidir-recurso-demonstrativo#tutorial-decidir-recurso-demonstrativo" in centro
 
+    # O tutorial não se satisfaz sozinho (achado 1 do code review do #671): o título dele está na
+    # linha do Guia, dentro do Centro, e nem por isso conta como rótulo da tela.
+    pelo_proprio_titulo = _com_passo(
+        DEMONSTRATIVO, 2, rotulos=("Decidir um recurso e acompanhar a decisão",)
+    )
+    assert conferir(pelo_proprio_titulo) == [
+        "decidir-recurso-demonstrativo, passo 3: «Decidir um recurso e acompanhar a decisão» não "
+        "está na tela para Presidência no C08"
+    ]
+    # Nem a barra, o título da página e o que está escondido: «Documentação do Sistema» está na
+    # barra de toda tela, e «Recolher a barra lateral» num botão `hidden`.
+    pela_moldura = _com_passo(
+        DEMONSTRATIVO, 0, rotulos=("Documentação do Sistema", "Recolher a barra lateral")
+    )
+    assert conferir(pela_moldura) == [
+        "decidir-recurso-demonstrativo, passo 1: «Documentação do Sistema» não está na tela para "
+        "Julgador de recursos no C08",
+        "decidir-recurso-demonstrativo, passo 1: «Recolher a barra lateral» não está na tela para "
+        "Julgador de recursos no C08",
+    ]
 
-def test_sem_a_substituicao_da_entrada_a_sessao_da_suite_cai(client, cenario, settings):
+    # O aviso de demonstração não aparece como em produção (achado 5): ele fica dentro do conteúdo
+    # da lista de Processos, e um rótulo poderia passar por causa dele.
+    lista = client.get(reverse("interface:lista")).content.decode()
+    assert "Ambiente de demonstração" not in conferencia.texto_visivel(lista)
+
+
+def test_sem_a_substituicao_da_entrada_a_sessao_da_suite_cai(client, settings):
     """Achado C1 do analyze: a marca de produção fecha o seletor. Sem a substituição, toda tela
-    respondia com a identificação, e todo tutorial reprovaria por "não alcança"."""
-    edital = cenario("C08")
+    respondia com a identificação, e todo tutorial reprovaria por "não alcança". Sem cenário
+    montado (achado 8): a recusa vem antes de qualquer leitura do Edital."""
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
     settings.AMBIENTE_DE_PRODUCAO = True
-    falhas = conferencia.nas_telas(client, DEMONSTRATIVO, edital, _identificar_sem_seletor)
-    assert falhas and all("não alcança" in f for f in falhas), falhas
+    qualquer = SimpleNamespace(id=uuid.uuid4(), processo_id=uuid.uuid4())
+    falhas = conferencia.nas_telas(client, DEMONSTRATIVO, qualquer, _identificar_sem_seletor)
+    assert len(falhas) == 3 and all("não alcança" in f for f in falhas), falhas
 
 
 def _identificar_sem_seletor(client, subject, papeis):

@@ -36,6 +36,7 @@ contextual e no predicado da entrada da barra (FR-10714, FR-10720).
 | `texto` | sim | o que fazer, até 400 caracteres; os rótulos entre « » | FR-10704, FR-10706 |
 | `tela` | sim | nome de rota da gestão (`interface:…`) | FR-10704, FR-10710 |
 | `papeis` | não | subconjunto dos papéis do tutorial; ausente = todos | FR-10704 |
+| `parametros` | não | tabela de textos com o que distingue a tela numa rota de várias (`etapa = "cronograma"`); a ajuda contextual e a conferência os usam | FR-10704, FR-10730 |
 
 **Rótulo citado**: cada trecho entre « » do `texto`. Não é campo: é extraído (`D-002`, R-002). Rótulo
 vazio, « » sem fechamento, ou rótulo com algarismo (FR-10706, *Edge Cases*: número não entra na marca)

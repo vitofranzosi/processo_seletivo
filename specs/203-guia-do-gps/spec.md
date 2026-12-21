@@ -358,7 +358,8 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
 - **FR-10703**: O cenário DEVE ser o código de um cenário do catálogo de treinamento (`134`, hoje C01 a
   C23) em que a tarefa se pratica do primeiro ao último passo, pelos papéis declarados.
 - **FR-10704**: Cada passo DEVE ter o texto do que fazer e a **tela** em que acontece, pelo nome da
-  rota da gestão; PODE citar **rótulos** — de botão, de campo, de aba, de seção —, marcados no próprio
+  rota da gestão — e, quando uma rota desenha várias telas (as etapas da composição), o que a
+  distingue; PODE citar **rótulos** — de botão, de campo, de aba, de seção —, marcados no próprio
   texto (`D-002`); e PODE declarar quais dos papéis do tutorial o praticam — sem declaração, são
   todos. O tutorial DEVE ter no máximo dez passos; tarefa maior se divide.
 - **FR-10705**: O tutorial PODE declarar: o que precisa estar pronto antes (**Antes de começar**); o
@@ -382,7 +383,8 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
   gestão.
 - **FR-10711**: A suíte DEVE reprovar o tutorial cujo **rótulo** citado não aparece na tela do passo,
   renderizada no cenário declarado para a pessoa de cada papel do passo (`D-002`). A conferência é do
-  texto visível, e não do código do template.
+  texto visível **do conteúdo da tela** — fora da barra, do título da página, do que está escondido e
+  da própria linha do Guia, que traz o título do tutorial —, e não do código do template.
 - **FR-10712**: A suíte DEVE reprovar o tutorial em que a pessoa de algum papel de um passo não alcança
   a tela desse passo no cenário declarado — a recusa da autorização ou da configuração conta como não
   alcançar.
