@@ -53,6 +53,7 @@ review do #660: tirar o presidente suspenso só no resolvedor fazia o bloco dize
 presidência" ao lado de um "O que fazer agora" que tratava a condução como da presidência. Que
 nenhuma das duas leituras considere a suspensão é achado anterior à `161`, registrado à parte
 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`, A-1); corrigi-lo é mudar as duas juntas.
+A spec registra a decisão do usuário na D-011 e emendou a FR-6916 e a FR-6914.
 
 **Rationale**: a FR-6916 manda ler os predicados de onde as telas os leem. O papel na unidade é lido
 **pela permissão**, pelo catálogo (`acessos.catalogo()`), e não por uma lista de nomes de papel: um

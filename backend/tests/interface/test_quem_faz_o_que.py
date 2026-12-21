@@ -312,7 +312,10 @@ def _consultas_do_bloco(client, p1):
 
 
 def test_o_custo_do_bloco_nao_cresce_com_alocados_nem_designacoes(client, p1):
-    """FR-6923, SC-2294: o mesmo número com 1 e com 10 alocados, e com 1 e com 5 designações.
+    """FR-6923, SC-2294: o mesmo número com 2 e com 10 alocados, e com 1 e com 5 designações.
+
+    A primeira medição tem 2 alocados, e não 1: o P1 já aloca `joao` à Prova didática, e o membro
+    institucional entra junto. O que o SC-2294 prende é o número não crescer entre as duas.
 
     **Pelo caminho real** (code review do #660): cada designado tem pessoa e o papel Formalização
     vigente — sem eles, o resolvedor descartaria a designação, e o teste não mediria nada —, e um

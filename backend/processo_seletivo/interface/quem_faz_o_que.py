@@ -297,7 +297,8 @@ def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=No
                     )
                     for pessoa, perfil in bases.conferencia
                 ]
-                if not bases.conferencia:
+                if not bases.conferencia and ativo:
+                    # Com o Processo encerrado, alocar seria recusado: nada a oferecer.
                     frente.url_da_conferencia = urls.get("alocacoes", "")
         elif fase.chave == c.CONCLUSAO:
             designar = any(item.p.responsavel == a.ACESSOS for item in fase.providencias)

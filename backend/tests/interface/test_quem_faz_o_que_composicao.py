@@ -143,7 +143,7 @@ def test_a_conferencia_sem_ninguem_leva_a_tela_que_aloca():
     html = render_to_string(
         "interface/_quem_faz_o_que.html", {"quem_faz_o_que": bloco, "ator_subject": "x"}
     )
-    assert '<a href="/alocar">Alocar à conferência</a>' in html
+    assert '<a href="/alocar#conferencia-titulo">Alocar à conferência</a>' in html
     assert "a presidência confere" not in html, "não há presidência"
     assert "só ela registra o desfecho" not in html
 
@@ -158,3 +158,43 @@ def test_com_o_processo_encerrado_a_falta_de_presidencia_nao_e_alerta():
     assert qf.NOTA_SEM_PRESIDENCIA not in html
     assert qf.PROCESSO_ENCERRADO in html
     assert bloco.sem_ninguem == 0
+
+
+def test_com_o_processo_encerrado_a_conferencia_nao_oferece_alocar():
+    """Code review do #660: o comando de alocar recusaria; a frase fica neutra."""
+    conferir = _item(
+        c.CONVOCACAO,
+        "Conferir os documentos de 2 convocações",
+        natureza=a.CONFERIR,
+        situacao=a.PENDENTE,
+        responsavel=a.CONFERE,
+    )
+    bloco = qf.compor(
+        _centro([conferir]), _bases(), etapas=[], perfis=[], ativo=False, urls={"alocacoes": "/a"}
+    )
+    convocacao = next(f for f in bloco.frentes if f.fase.chave == c.CONVOCACAO)
+    assert convocacao.url_da_conferencia == ""
+    html = render_to_string(
+        "interface/_quem_faz_o_que.html", {"quem_faz_o_que": bloco, "ator_subject": "x"}
+    )
+    assert "Alocar à conferência" not in html
+    assert "Ninguém está alocado à conferência." in html
+    assert "a presidência confere" not in html
+
+
+def test_sem_presidencia_o_desfecho_nao_nomeia_a_presidencia():
+    """Code review do #660: com alocados e sem presidência, a frase não a nomeia (D-011)."""
+    conferir = _item(
+        c.CONVOCACAO,
+        "Conferir os documentos de 2 convocações",
+        natureza=a.CONFERIR,
+        situacao=a.PENDENTE,
+        responsavel=a.CONFERE,
+    )
+    bases = r.Bases(conferencia=[(r.Pessoa("ana", "Ana"), None)])
+    bloco = qf.compor(_centro([conferir]), bases, etapas=[], perfis=[])
+    html = render_to_string(
+        "interface/_quem_faz_o_que.html", {"quem_faz_o_que": bloco, "ator_subject": "x"}
+    )
+    assert "continua com quem conduz a comissão — quem tem a permissão de gestão." in html
+    assert "A presidência também confere" not in html

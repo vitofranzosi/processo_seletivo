@@ -109,6 +109,12 @@ permissão. A responsabilidade gravada por frente, sem base, é a terceira entre
   pela condução onde ninguém preside (Q-161-1)? → A: **Sim, opção (a)**, nas palavras do usuário. A
   FR-6912 não muda.
 
+- Q: O resolvedor tira o presidente suspenso, e a derivação não: o bloco dizia "Comissão sem
+  presidência" ao lado de um "O que fazer agora" que tratava a condução como da presidência. Qual
+  leitura vale? → A: o usuário mandou, no code review do #660: **"Alinhar a leitura da presidência à
+  derivação atual"**, e registrar à parte que a derivação não considera a suspensão (A-1). Viraram a
+  D-011 e as emendas da FR-6916 e da FR-6914.
+
 ### Session 2026-11-13 (decisões do usuário)
 
 - Q: Quem vê o bloco, que nomeia pessoas e diz o que está sem ninguém? → A: **Quem já vê a matriz
@@ -407,13 +413,20 @@ consulta nenhuma por ele.
   alocado" e contar como "sem ninguém", tenha ou não inscrição a avaliar agora.
 - **FR-6914**: A frente Convocação MUST listar as alocações à conferência, com os Perfis que cada uma
   alcança. Sem alocação, MUST dizer que ninguém está alocado e que a presidência confere; isso MUST
-  NOT contar como "sem ninguém" (D-008).
+  NOT contar como "sem ninguém" (D-008). **Sem presidência ativa**, MUST dizer que a comissão está
+  sem presidência e que confere quem tem a permissão de gestão, e MUST NOT dizer que a presidência
+  confere (emendada em 21/12/2026, D-011).
 - **FR-6915**: A frente Conclusão MUST listar as designações vigentes para a formalização, com os
   Perfis de cada uma. "Ninguém designado" MUST contar como "sem ninguém" só quando a derivação tem a
   providência de designar, isto é, quando há pessoa apta à espera de quem a receba.
 - **FR-6916**: Uma base MUST contar só se a tela do ato a aceita hoje: vínculo de comissão ativo,
   alocação ativa, designação sem revogação, pessoa não suspensa, papel vigente. O bloco MUST ler
-  esses predicados de onde as telas os leem, e MUST NOT copiá-los.
+  esses predicados de onde as telas os leem, e MUST NOT copiá-los. **Emendada em 21/12/2026 (D-011):**
+  nas bases da comissão (presidência, alocação à Etapa, alocação à conferência), o bloco MUST ler como
+  a derivação do andamento lê hoje — vínculo de comissão ativo e alocação ativa —, sem tirar a pessoa
+  suspensa, até que o achado A-1 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`) seja
+  decidido para as duas leituras juntas. Nos papéis da unidade e na designação, a pessoa suspensa
+  continua não contando. A redação anterior, de 13/11, exigia "pessoa não suspensa" em toda base.
 
 #### E. O que o bloco não diz
 
@@ -609,3 +622,18 @@ agora" já mostra. A alternativa era anotar "Quem pode" em cada providência de 
 as bases: não repetiria nada, mas mudaria a seção que todos os papéis leem primeiro, para responder
 uma pergunta que é só de quem organiza a comissão. Separado, o bloco responde a pergunta inteira num
 lugar, e "O que fazer agora" continua igual para todos.
+
+### D-011 — Na comissão, o bloco lê como a derivação lê
+
+Decidido pelo usuário em 21/12/2026, no code review do PR #660: "Alinhar a leitura da presidência à
+derivação atual". A FR-6916, de 13/11, exigia "pessoa não suspensa" em toda base, e o resolvedor a
+seguia; a derivação do andamento (`127`, `196`) lê a presidência e as alocações só pelo vínculo de
+comissão ativo. Com o único presidente suspenso, o bloco dizia "Comissão sem presidência" e contava
+a falta, enquanto "O que fazer agora", na mesma página, tratava a condução como da presidência e não
+a dava ao Gestor. Duas leituras da mesma comissão na mesma tela é a segunda fonte que a D-002 recusa.
+
+Por isso, nas bases da comissão, o bloco segue a derivação, e a suspensão fica fora das duas até
+o achado A-1 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`) ser decidido; corrigi-lo é
+mudar as duas leituras juntas. Nos papéis da unidade e na designação, a exigência continua: a tela
+do ato lê o ator, e a pessoa suspensa não tem ator. A FR-6914 ganhou o caso sem presidência: sem ela,
+"a presidência confere" seria falso, e quem confere é quem tem a permissão de gestão.
