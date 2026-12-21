@@ -1,10 +1,11 @@
 # Revisão de domínio — modelo 4: Ingresso em curso por análise de títulos, com reserva de vagas
 
-> **Status: Proposta do agente — aguarda aprovação do usuário.** A M4-1 (a reserva da SECTI) foi
-> **decidida pelo usuário em 21/12**; as outras perguntas trazem a **resposta recomendada**, com a
-> cláusula do 154/2025 ou a evidência do estudo de 16/12 que a sustenta e o que muda se a resposta
-> for outra. **Fazer o merge do PR que traz este registro equivale a aprovar as respostas
-> recomendadas**; recusar uma delas é pedir a mudança no PR, antes do merge.
+> **Status: Aprovada pelo usuário em 21/12/2026.** As respostas foram **propostas pelo agente**, cada
+> uma com a cláusula ou a evidência que a sustenta, e **aprovadas pelo usuário em bloco**, junto com as
+> dos outros modelos da primeira leva, na resposta "Aprovar e fazer merge" ao PR #672 (comunicada pela
+> sessão da spec 201). As **respostas recomendadas** abaixo são, desde então, as respostas desta
+> revisão de domínio; o texto delas não foi reescrito.
+> A M4-1 (a reserva da SECTI) foi decidida pelo usuário antes da aprovação, também em 21/12.
 
 | | |
 |---|---|
@@ -16,7 +17,7 @@
 | **O que foi reescrito** | [reescritas/ingresso-por-titulos-com-reserva.json](reescritas/ingresso-por-titulos-com-reserva.json) (o texto e o quadro dos cinco polos) · [metadados/ingresso-por-titulos-com-reserva.json](metadados/ingresso-por-titulos-com-reserva.json) |
 | **Prévia do derivado** | [PDF](previas/previa-ingresso-por-titulos-com-reserva-v1.pdf) · [texto](previas/previa-ingresso-por-titulos-com-reserva-v1.txt) — 17 páginas, com as inscrições abrindo em 01/06/2027 |
 | **Quem propõe** | Claude (agente), a pedido do usuário, em 21/12/2026 |
-| **Quem aprova** | o usuário, pelo merge do PR |
+| **Quem aprovou** | o usuário, em 21/12/2026, em bloco com os outros modelos da leva |
 
 **O que o modelo é, em uma frase.** Cinco polos, cada um com 36 vagas: 25 de ampla concorrência, 2
 para pessoas com deficiência e 9 para pretos, pardos e indígenas; a classificação é pela pontuação de
@@ -165,11 +166,10 @@ fica fora do corte; o 3º da lista PcD também. Nada muda para quem a Unidade n�
 ## O que encerra esta revisão (evidência)
 
 - [x] **Este registro, com cada pergunta respondida**: a M4-1 pela decisão do usuário, as outras pela
-  resposta recomendada. **Falta a aprovação do usuário**, que é o merge do PR.
+  resposta recomendada. **Aprovado pelo usuário em 21/12/2026.**
 - [x] **As respostas aplicadas** ao `v1.json`: a reescrita, o quadro do público geral nos cinco polos,
   os trechos, os oito anexos esperados e o efeito esperado de cada polo e de cada Etapa.
-- [x] **A prévia do documento** de um derivado, guardada junto deste registro. **Falta a leitura de
-  quem aprova.**
+- [x] **A prévia do documento** de um derivado, guardada junto deste registro. Apresentada ao usuário com este registro, aprovado em 21/12/2026.
 - [x] **A entrada no catálogo** com `revisao_de_dominio` apontando este registro, e a verificação da
   suíte verde com o arquivo final (T051).
 

@@ -122,8 +122,9 @@ recomendação, e o usuário escolheu a recomendada nas cinco. A quinta veio dep
 - Q: Quem faz a revisão de domínio da primeira leva, enquanto Q-MR-6 não tem pessoa designada?
   (decidido em 21/12, depois da implementação) → A: **o agente a prepara como proposta**, com a
   resposta recomendada a cada pergunta do [roteiro](revisao-de-dominio.md), a cláusula que a sustenta
-  e a prévia do derivado; **a aprovação é do usuário, e o merge do PR que traz os modelos é ela** — as
-  respostas recomendadas passam a ser a revisão. Q-MR-6 continua aberta para as versões seguintes.
+  e a prévia do derivado; **a aprovação é do usuário**. Ele aprovou em bloco as revisões propostas
+  dos seis modelos da leva em 21/12/2026, e as respostas recomendadas são a revisão. Q-MR-6 continua
+  aberta para as versões seguintes.
 - Q: A primeira leva continua sendo a de Q-MR-3? (decidido em 21/12) → A: **não: entram os modelos
   1, 2, 3, 4, 6 e 8**. **O 5 e o 7 saem**: o 14/2026 e o 114/2026 seguem o art. 20 da Portaria CAPES
   nº 309/2024, que põe os docentes efetivos do campus à frente na convocação para a Etapa, e o GPS não

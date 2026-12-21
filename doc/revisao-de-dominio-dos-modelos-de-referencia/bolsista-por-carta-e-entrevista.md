@@ -1,11 +1,10 @@
 # Revisão de domínio — modelo 8: Seleção de bolsista de pesquisa ou extensão por carta e entrevista
 
-> **Status: Proposta do agente — aguarda aprovação do usuário.** Cada pergunta traz a **resposta
-> recomendada**, com a cláusula do 47/2025 ou a evidência do estudo de 16/12 que a sustenta e o que
-> muda se a resposta for outra. Nada aqui foi aprovado. **Fazer o merge do PR que traz este registro
-> equivale a aprovar as respostas recomendadas**, que passam a ser a revisão de domínio do modelo
-> (T050); recusar uma delas é pedir a mudança no PR, antes do merge. **A M8-3, o desempate, é a que
-> mais pede a leitura de quem aprova.**
+> **Status: Aprovada pelo usuário em 21/12/2026.** As respostas foram **propostas pelo agente**, cada
+> uma com a cláusula ou a evidência que a sustenta, e **aprovadas pelo usuário em bloco**, junto com as
+> dos outros modelos da primeira leva, na resposta "Aprovar e fazer merge" ao PR #672 (comunicada pela
+> sessão da spec 201). As **respostas recomendadas** abaixo são, desde então, as respostas desta
+> revisão de domínio; o texto delas não foi reescrito.
 
 | | |
 |---|---|
@@ -17,7 +16,7 @@
 | **O que foi reescrito** | [reescritas/bolsista-por-carta-e-entrevista.json](reescritas/bolsista-por-carta-e-entrevista.json) · [metadados/bolsista-por-carta-e-entrevista.json](metadados/bolsista-por-carta-e-entrevista.json) |
 | **Prévia do derivado** | [PDF](previas/previa-bolsista-por-carta-e-entrevista-v1.pdf) · [texto](previas/previa-bolsista-por-carta-e-entrevista-v1.txt) — 7 páginas, com as inscrições abrindo em 01/06/2027 |
 | **Quem propõe** | Claude (agente), a pedido do usuário, em 21/12/2026 — sem a designação de Q-MR-6 |
-| **Quem aprova** | o usuário, pelo merge do PR |
+| **Quem aprovou** | o usuário, em 21/12/2026, em bloco com os outros modelos da leva |
 
 **O que o modelo é, em uma frase.** Uma bolsa; a inscrição pede a carta de apresentação e os
 comprovantes dos requisitos; a ordem é a da nota da Entrevista, por quatro critérios; no empate, 1º a
@@ -174,12 +173,10 @@ toda seleção de bolsista, a pergunta vale também para os modelos que vierem d
 
 ## O que encerra esta revisão (evidência)
 
-- [x] **Este registro, com cada pergunta respondida** pela resposta recomendada. **Falta a aprovação
-  do usuário**, que é o merge do PR — sobretudo a da M8-3.
+- [x] **Este registro, com cada pergunta respondida** pela resposta recomendada. **Aprovado pelo usuário em 21/12/2026.**
 - [x] **As respostas aplicadas** ao `v1.json`: a reescrita, os rótulos da M8-4, os trechos, o anexo
   esperado e o efeito esperado do Perfil, com os três critérios de desempate.
-- [x] **A prévia do documento** de um derivado, guardada junto deste registro. **Falta a leitura de
-  quem aprova.**
+- [x] **A prévia do documento** de um derivado, guardada junto deste registro. Apresentada ao usuário com este registro, aprovado em 21/12/2026.
 - [x] **A entrada no catálogo** com `revisao_de_dominio` apontando este registro, e a verificação da
   suíte verde com o arquivo final (T051).
 

@@ -103,17 +103,14 @@ class ModeloDeReferencia:
         return dict(ModeloDeEdital.Categoria.choices).get(self.categoria, self.categoria)
 
 
-# A primeira leva — os modelos 1, 2, 3, 5 e 8 do catálogo de 16/12 — entra aqui um de cada vez,
-# depois da conferência das limitações (FR-10440). **A revisão de domínio de cada um é proposta do
-# agente**, com a resposta recomendada a cada pergunta do roteiro e a prévia do derivado, e o
-# merge do PR que a traz é a aprovação do usuário: as respostas recomendadas viram a revisão (T051).
-# A conferência de cada limitação está em `doc/conferencia-dos-modelos-de-referencia-2026-12.md`.
-#
-# **O revisor proposto, e não aprovado.** Enquanto o PR não é mergeado, o registro diz quem propôs e
-# que a aprovação é do usuário; depois do merge, o próprio texto continua verdadeiro: foi isso que o
-# usuário aprovou.
-_PROPOSTA = "Claude (agente), em proposta; a aprovação é do usuário, pelo merge do PR que a traz"
-_PAPEL = "revisão de domínio proposta pelo agente, por cláusula, com a prévia do derivado"
+# A primeira leva — os modelos 1, 2, 3, 4, 6 e 8 do catálogo de 16/12; o 5 e o 7 ficaram fora pelos
+# grupos de prioridade — entra aqui depois da conferência das limitações (FR-10440). **A revisão
+# de domínio de cada um foi proposta pelo agente**, com a resposta recomendada a cada pergunta do
+# roteiro e a prévia do derivado, **e aprovada pelo usuário em bloco em 21/12/2026**: as respostas
+# recomendadas são a revisão (T049, T050). A conferência de cada limitação está em
+# `doc/conferencia-dos-modelos-de-referencia-2026-12.md`.
+_PROPOSTA = "Claude (agente), que a propôs; aprovada pelo usuário, em bloco, em 21/12/2026"
+_PAPEL = "revisão de domínio por cláusula, com a prévia do derivado, aprovada pelo usuário"
 _REGISTROS = "doc/revisao-de-dominio-dos-modelos-de-referencia"
 _CONFIRMADA = "confirmada"
 

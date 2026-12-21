@@ -1,10 +1,10 @@
 # Revisão de domínio — modelo 2: Chamada pública com cadastro por sorteio e documentos na convocação
 
-> **Status: Proposta do agente — aguarda aprovação do usuário.** Cada pergunta traz a **resposta
-> recomendada**, com a cláusula do 69/2026 ou a evidência do estudo de 16/12 que a sustenta e o que
-> muda se a resposta for outra. Nada aqui foi aprovado. **Fazer o merge do PR que traz este registro
-> equivale a aprovar as respostas recomendadas**, que passam a ser a revisão de domínio do modelo
-> (T050); recusar uma delas é pedir a mudança no PR, antes do merge.
+> **Status: Aprovada pelo usuário em 21/12/2026.** As respostas foram **propostas pelo agente**, cada
+> uma com a cláusula ou a evidência que a sustenta, e **aprovadas pelo usuário em bloco**, junto com as
+> dos outros modelos da primeira leva, na resposta "Aprovar e fazer merge" ao PR #672 (comunicada pela
+> sessão da spec 201). As **respostas recomendadas** abaixo são, desde então, as respostas desta
+> revisão de domínio; o texto delas não foi reescrito.
 
 | | |
 |---|---|
@@ -16,7 +16,7 @@
 | **O que foi reescrito** | [reescritas/chamada-publica-por-sorteio.json](reescritas/chamada-publica-por-sorteio.json) · [metadados/chamada-publica-por-sorteio.json](metadados/chamada-publica-por-sorteio.json) |
 | **Prévia do derivado** | [PDF](previas/previa-chamada-publica-por-sorteio-v1.pdf) · [texto](previas/previa-chamada-publica-por-sorteio-v1.txt) — 8 páginas, com as inscrições abrindo em 01/06/2027 |
 | **Quem propõe** | Claude (agente), a pedido do usuário, em 21/12/2026 — sem a designação de Q-MR-6 |
-| **Quem aprova** | o usuário, pelo merge do PR |
+| **Quem aprovou** | o usuário, em 21/12/2026, em bloco com os outros modelos da leva |
 
 **O que o modelo é, em uma frase.** Um curso com vagas remanescentes; a inscrição não pede
 documento; a ordem sai de um sorteio público; quem é convocado entrega os documentos da matrícula, na
@@ -141,12 +141,10 @@ simula a cada execução (FR-10430). **Passar na suíte prova compatibilidade, e
 
 ## O que encerra esta revisão (evidência)
 
-- [x] **Este registro, com cada pergunta respondida** pela resposta recomendada. **Falta a aprovação
-  do usuário**, que é o merge do PR.
+- [x] **Este registro, com cada pergunta respondida** pela resposta recomendada. **Aprovado pelo usuário em 21/12/2026.**
 - [x] **As respostas aplicadas** ao `v1.json`: a reescrita, as três datas da C-2, os trechos, o anexo
   esperado e o efeito esperado do Perfil.
-- [x] **A prévia do documento** de um derivado, guardada junto deste registro. **Falta a leitura de
-  quem aprova.**
+- [x] **A prévia do documento** de um derivado, guardada junto deste registro. Apresentada ao usuário com este registro, aprovado em 21/12/2026.
 - [x] **A entrada no catálogo** com `revisao_de_dominio` apontando este registro, e a verificação da
   suíte verde com o arquivo final (T051).
 

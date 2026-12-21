@@ -136,7 +136,8 @@ leva como registro (FR-10441).
 
 *Tomadas depois da preparação dos registros dos modelos 1, 2, 3, 5 e 8 (spec, Clarifications,
 sessão de 21/12). Elas respondem às perguntas marcadas **decidida** abaixo; as outras perguntas dos
-modelos 4 e 6 seguem como as dos outros: resposta recomendada pelo agente, aprovada pelo merge.*
+modelos 4 e 6 seguem como as dos outros: resposta recomendada pelo agente. **As respostas dos seis
+modelos da leva foram aprovadas pelo usuário em bloco em 21/12/2026**, e cada registro diz isso.*
 
 - **Os modelos 5 e 7 saem.** O 14/2026 e o 114/2026 seguem o art. 20 da Portaria CAPES nº 309/2024,
   que põe os docentes efetivos do campus à frente na convocação para a Etapa, e o GPS não representa
