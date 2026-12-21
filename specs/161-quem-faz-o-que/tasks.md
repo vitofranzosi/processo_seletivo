@@ -61,7 +61,7 @@ Caminhos: `ps/` é `backend/processo_seletivo/`; `tpl/` é `ps/interface/templat
 - [x] T016 [P] Os cenários das bases: C05 (`treino.avaliacao1`), C12 (`treino.avaliacao2`), C16 (`treino.formalizacao`), C17 (ninguém designado), em `backend/tests/integration/treinamento/test_quem_faz_o_que_nos_cenarios.py` (SC-2291)
 - [x] T017 [P] A seção "Quem faz o quê nos cenários" aponta para o bloco, em `doc/cenarios-de-treinamento/guia-da-equipe.md` (FR-6928)
 - [x] T018 A matriz `specs/161-quem-faz-o-que/rastreabilidade.md` completa; README e Visão do Sistema na linha da `161`
-- [ ] T019 `cd backend && make lint check test-pg DB_NAME=ps_161`; conferência no navegador do C08 e do C12 (quickstart)
+- [x] T019 `cd backend && make lint check test-pg DB_NAME=ps_161`; conferência no navegador do C08 e do C12 (quickstart)
 
 ## Dependencies & Execution Order
 
