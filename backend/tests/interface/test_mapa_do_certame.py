@@ -424,3 +424,34 @@ def test_a_revisao_abre_com_o_mapa_acima_do_que_falta(client, seletor_ligado, ed
     assert 'class="resumo-das-pendencias"' in mapa
     assert 'href="#revisao-titulo"' in mapa
     assert '<details class="perfil-do-mapa" open>' in mapa
+
+
+@pytest.mark.django_db
+@pytest.mark.integration
+def test_a_classificatoria_fora_dos_marcos_aparece_no_ponto_e_no_que_falta(
+    client, seletor_ligado, api_client, manager_headers, process_payload
+):
+    """FR-10148: a advertência sai de onde as advertências saem, e o mapa a põe no ponto (D-009).
+
+    A Prova didática do rascunho é classificatória, e o único marco sorteia sem enumerá-la — o caso
+    do 76/2027 no teste visual de 21/12.
+    """
+    from tests.fixtures.comissao import rascunho_com_etapas
+    from tests.interface.conftest import identificar
+    from tests.interface.test_perfil_sem_corte import _criar, _gravar, _revisao
+
+    edital = _gravar(
+        api_client,
+        _criar(api_client, manager_headers, process_payload),
+        rascunho_com_etapas(),
+    )
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    corpo = _revisao(client, edital)
+    aviso = "é classificatória, e nenhum marco a enumera"
+    mapa = corpo[corpo.index('id="mapa-titulo"') : corpo.index('id="revisao-titulo"')]
+    falta = corpo[corpo.index('id="revisao-titulo"') :]
+    assert mapa.count(aviso) == 1
+    # No ponto da Prova didática, e não no do marco.
+    ponto = mapa[: mapa.index(aviso)]
+    assert ponto.rindex("Prova didática") > ponto.rindex('class="ponto-do-mapa')
+    assert falta.count(aviso) == 1

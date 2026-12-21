@@ -10,7 +10,7 @@
 **Validação humana**: SC-3903, SC-3904 e SC-3908 e as `Q-VAL-1` a `Q-VAL-8` dependem da sessão
 com os elaboradores, que **não aconteceu**. Nenhuma tarefa as dá por cumpridas.
 
-**Estado em 20/12/2026**: T001 a T034 e T036 feitas na branch `claude/199-implementacao-modelos-e-mapa`
+**Estado em 21/12/2026**: T001 a T034, T036 e T037 feitas na branch `claude/199-implementacao-modelos-e-mapa`
 (evidências em [revisao-da-implementacao.md](revisao-da-implementacao.md)); T035 espera o merge.
 
 ## Phase 1: Setup
@@ -83,6 +83,7 @@ com os elaboradores, que **não aconteceu**. Nenhuma tarefa as dá por cumpridas
 - [x] T033 Verificação no navegador pelo roteiro do quickstart, com capturas a 1280 px e a 375 px dos sete modelos, do aviso, da recusa da submissão e dos três mapas
 - [x] T034 Revisão final contra a v3, os requisitos e os critérios de sucesso; registrar divergências como achado
 - [ ] T035 [P] **Depois do merge** (a curadoria só aceita nota de PR já na `main`): a nota das Novidades pela curadoria em processo_seletivo/novidades/novidades.toml, e a Visão do Sistema na seção da composição
+- [x] T037 **Depois da decisão do usuário de 21/12** (item 2 de oportunidades-de-ux.md): a advertência da Etapa classificatória que nenhum marco usa, em processo_seletivo/editais/domain/validation.py, com os testes em tests/unit/editais/test_etapa_classificatoria_fora_dos_marcos.py e o do mapa em tests/interface/test_mapa_do_certame.py (FR-10148)
 - [x] T036 Atualizar o README (linha da `199`), o `tasks.md` (marcas) e abrir o PR da implementação, com as `Q-VAL-` e os SC humanos como pendências (FR-10139) e a seção "Operação e ajuda" do plano (FR-10140); o merge é do usuário, e depois do #655 e do #656
 
 ## Dependencies & Execution Order

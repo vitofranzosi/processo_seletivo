@@ -107,6 +107,13 @@ próxima feature sem decisão dele):
   publicação (advertência, e não impedimento), e o mapa a põe nos pontos dos marcos que publicam
   recurso.
 
+### Session 2026-12-21 (decisão do usuário, depois do teste visual)
+
+- Q: O mapa deve dizer que a nota de uma Etapa classificatória que nenhum marco enumera não entra em
+  classificação nenhuma? (item 2 de [oportunidades-de-ux.md](oportunidades-de-ux.md)) → A: **Sim,
+  como advertência nova da composição** (FR-10148). Ela nasce na validação, e o mapa a recebe como
+  recebe as outras; o "MUST NOT acrescentar regra" da FR-10133 continua valendo para o mapa.
+
 ### Session 2026-12-20 (`/speckit-clarify`, por decisão informada)
 
 O usuário pediu que o fluxo não parasse para perguntas. As ambiguidades que restavam foram resolvidas
@@ -553,6 +560,15 @@ continua verde.
   outra.
 - **FR-10135**: O mapa MUST ser visível a quem pode ver a Revisão da composição, sem permissão nova, e
   MUST ler só o conteúdo do rascunho, nunca dado de candidato.
+- **FR-10148**: A composição MUST advertir, no ato de publicação, a Etapa classificatória que nenhum
+  marco usa — nem a enumera, nem a compara num critério de desempate —, porque a nota dela não entra
+  em classificação nenhuma: "a Etapa «X» é classificatória, e nenhum marco a enumera", com os dois
+  caminhos que resolvem (enumerá-la num marco, ou desmarcar «Classificatória»). **Advertência, e
+  nunca impedimento**: pode ser intenção. Uma por Etapa, no Edital inteiro e não por Perfil; calada
+  quando não há marco nenhum (o Perfil sem marco já impede) e na Etapa restrita (restrita e
+  classificatória já impede). A regra é da validação, e não do mapa: o mapa a põe no ponto da Etapa,
+  como qualquer advertência (FR-10133, D-009). Decisão do usuário de 21/12/2026, sobre o item 2 de
+  [oportunidades-de-ux.md](oportunidades-de-ux.md).
 
 #### E. Ajuda
 

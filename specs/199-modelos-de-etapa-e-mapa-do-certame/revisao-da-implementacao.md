@@ -54,6 +54,7 @@ nada aqui a substitui (FR-10139).
 | FR-10144 | `mapa_do_certame._destino_da_etapa` | `test_o_efeito_pendente_aparece_a_confirmar…`, `test_a_pendencia_da_decisao_nao_se_repete…` |
 | FR-10120 a FR-10125, FR-10145, SC-3910 | `forms._evento_novo_da_etapa`, `com_eventos_da_publicacao_propria` | `test_novo_evento_da_etapa.py` (6 casos) |
 | FR-10126 a FR-10135, FR-10146, SC-3905 a SC-3907 | `interface/mapa_do_certame.py`, `_mapa_do_certame.html` | `test_mapa_do_certame.py` (10 casos); o guardião do marco sem corte (`test_perfil_sem_corte.py`) |
+| FR-10148 | `validation._etapa_classificatoria_fora_dos_marcos`; o resumo em `RESUMO_DAS_REPETIDAS` | `test_etapa_classificatoria_fora_dos_marcos.py` (10 casos); `test_a_classificatoria_fora_dos_marcos_aparece_no_ponto_e_no_que_falta` |
 | FR-10136, FR-10137, FR-10147, SC-3909 | `compor_etapas.html`, `compor_cronograma.html` | `test_as_entradas_novas_do_como_preencher`; o guardião da FR-428 continua verde |
 | UX-1800 a UX-1804 | as folhas `compor-etapas.css`, `compor-revisao.css` e `gestao/telas.css` | `test_acessibilidade.py` (classe com regra), a verificação no navegador a 375 px |
 | FR-10139, SC-3903, SC-3904, SC-3908 | — | **pendentes**: a sessão com os elaboradores |
@@ -74,8 +75,9 @@ nada aqui a substitui (FR-10139).
 
 Oito oportunidades estão em [oportunidades-de-ux.md](oportunidades-de-ux.md):
 - as sete de polimento foram implementadas a pedido do usuário, em 21/12, com teste;
-- a que pede regra nova continua registro, e é decisão do usuário: a advertência para a Etapa
-  classificatória que nenhum marco enumera.
+- a que pedia regra nova, a advertência para a Etapa classificatória que nenhum marco enumera, o
+  usuário aprovou em 21/12, e virou a FR-10148: nasce na validação, ao lado da Etapa sem Evento, e o
+  mapa a recebe no ponto da Etapa como recebe as outras.
 
 O defeito do mesmo teste, os efeitos escondidos na pontuada de modelo, foi corrigido no `d336daae`,
 com guardião.

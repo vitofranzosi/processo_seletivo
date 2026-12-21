@@ -451,6 +451,11 @@ RESUMO_DAS_REPETIDAS = {
     # A Etapa sem Evento (045, `FR-739`): o seed e muitos Editais reais têm mais de uma, e dez
     # linhas iguais empurrariam os impedimentos para fora da Revisão, como os avisos de data.
     "stage_without_schedule_event": "{n} Etapas sem vínculo com o Cronograma",
+    # A Etapa classificatória que nenhum marco usa (199, FR-10148): o Edital que sorteia e ainda
+    # declara as Etapas como classificatórias tem uma por Etapa.
+    "classificatory_stage_outside_milestones": (
+        "{n} Etapas classificatórias que nenhum marco enumera"
+    ),
     # As duas seções universais vazias (054, FR-986) — no Edital intocado, as duas juntas.
     "section_universal_empty": "{n} seções que todo Edital do Cefor tem estão vazias",
     "attachment_cited_without_label": "{n} remissões a anexo sem rótulo correspondente",

@@ -1471,6 +1471,72 @@ def _etapa_sem_evento(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
     return findings
 
 
+# A Etapa classificatória que marco nenhum enumera (199, FR-10148). Código próprio pela mesma razão
+# da Etapa sem Evento: `advertencias_do_ato` descarta aviso cujo código coincida com o de um
+# impeditivo.
+ETAPA_CLASSIFICATORIA_FORA_DOS_MARCOS = "classificatory_stage_outside_milestones"
+
+
+def _etapa_classificatoria_fora_dos_marcos(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """A nota de Etapa classificatória que nenhum marco usa — advertência, e nunca recusa (199).
+
+    **Nasceu no teste visual do mapa** (21/12/2026, item 2 das oportunidades da `199`): no 76/2027,
+    a Prova didática, "classificatória · peso 2", vinha depois do único marco, e a nota dela não
+    entrava em classificação nenhuma. O mapa não podia dizê-lo, porque só põe no ponto o que a
+    composição já adverte (D-009 da `199`); o usuário decidiu, em 21/12, que é advertência.
+
+    **Advertência, porque pode ser intenção**: a Etapa que o Edital chama de classificatória e cuja
+    nota só se publica, ou o marco que ainda vai ser declarado numa Retificação. Recusar mudaria o
+    que o sistema aceita publicar, e isso não foi decidido.
+
+    **"Usar" é enumerar ou desempatar.** A Etapa que só um critério de desempate compara contribui
+    com a nota (114), e avisá-la seria falso: a pergunta é a de `etapas_que_a_ordem_le`, a mesma
+    que o cálculo, o filtro da Supervisão e o recurso fazem. Governar pelo corte não conta: o corte
+    decide quem participa da Etapa, e não usa a nota dela.
+
+    **No Edital inteiro, e não por Perfil.** A Etapa é do Edital e alcança todos os Perfis, mas um
+    Perfil pode legitimamente classificar sem ela; avisar por Perfil diria a mesma Etapa uma vez por
+    Perfil. **Sem marco nenhum, cala**: o Perfil sem marco já é recusa (032, FR-457), e um aviso por
+    Etapa em cima dela seria a mesma causa repetida — e o rascunho que ainda não chegou ao passo
+    Classificação veria um aviso a cada Etapa classificatória que acabou de compor.
+
+    **A Etapa restrita fica de fora**: restrita e classificatória já é impeditivo da `163`, que diz
+    o que resolve. **Só no ato de publicação**, como a Etapa sem Evento.
+    """
+    from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
+    from processo_seletivo.editais.domain import alcance
+
+    if ato != ATO_DE_PUBLICACAO:
+        return []
+    itens = snapshot.get("stages")
+    if not isinstance(itens, list):
+        return []
+    marcos = [
+        marco for perfil in _perfis_bem_formados(snapshot) for marco in _marcos_bem_formados(perfil)
+    ]
+    if not marcos:
+        return []
+    usadas = {str(item) for marco in marcos for item in etapas_que_a_ordem_le(marco)}
+    findings = []
+    for posicao, item in enumerate(itens):
+        if not isinstance(item, dict) or item.get("classificatory") is not True:
+            continue
+        if alcance.restrita(item) or str(item.get("id")) in usadas:
+            continue
+        nome = str(item.get("name") or "").strip() or f"{posicao + 1}ª"
+        findings.append(
+            ValidationFinding(
+                Severity.WARNING,
+                ETAPA_CLASSIFICATORIA_FORA_DOS_MARCOS,
+                f"A Etapa «{nome}» é classificatória, e nenhum marco a enumera: a nota dela não "
+                "entra em classificação nenhuma. Enumere-a num marco na etapa Classificação, ou "
+                "desmarque «Classificatória» na etapa Etapas.",
+                f"{_caminho_da_entidade('stages', item, posicao)}/classificatory",
+            )
+        )
+    return findings
+
+
 # **Os termos técnicos que o candidato não lê** (171, FR-7330): a tabela de linguagem do estudo da
 # verificação. O texto fixo das telas do candidato nunca os usa; o nome da Etapa é do Edital, e por
 # isso aqui só se adverte (FR-7336). Por raiz, e sem acento, para casar "Heteroidentificação",
@@ -2283,6 +2349,7 @@ def validate_for_publication(
     findings.extend(_coerencia_do_video(snapshot, ato=ato))
     findings.extend(_etapa_sem_evento(snapshot, ato=ato))
     findings.extend(_nome_da_restrita_com_termo_tecnico(snapshot, ato=ato))
+    findings.extend(_etapa_classificatoria_fora_dos_marcos(snapshot, ato=ato))
     findings.extend(_faixa_do_percentual(snapshot))
     findings.extend(_faixa_do_teto(snapshot))
     findings.extend(_coerencia_dos_fatos(snapshot))

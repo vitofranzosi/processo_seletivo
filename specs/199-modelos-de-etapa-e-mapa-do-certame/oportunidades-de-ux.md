@@ -10,12 +10,13 @@ guardião.
 
 **Atualização de 21/12/2026.** A pedido do usuário, os sete itens de polimento foram implementados
 na branch `claude/199-implementacao-modelos-e-mapa`, e cada um ganhou teste. Esta tabela diz onde
-cada um ficou ([capturas 7 e 8](capturas/)). O **item 2 continua registro**: ele pede regra nova, e a
-decisão é do usuário.
+cada um ficou ([capturas 7 e 8](capturas/)). O **item 2** pedia regra nova: o usuário a aprovou no
+mesmo dia, e ela virou a FR-10148 (linha 2 da tabela).
 
 | # | Como ficou |
 |---|---|
 | 1 | No alto do mapa, a contagem do que impede ("11 impedimentos para submeter — ver o que falta"), com link para a lista. Cada Perfil vem num bloco recolhível, e só o primeiro abre: no 76/2027, o mapa caiu de 4.622 para 2.638 px |
+| 2 | Advertência nova da composição, por decisão do usuário (FR-10148): "A Etapa «Prova didática» é classificatória, e nenhum marco a enumera". Nasce na validação, ao lado da Etapa sem Evento; o mapa a põe no ponto da Etapa, e "O que falta para submeter" a lista. Não impede, e cala sem marco nenhum e na Etapa restrita ([captura 9](capturas/09-mapa-classificatoria-fora-dos-marcos.jpg)) |
 | 3 | Na Etapa restrita, "Classificatória" e "Peso" perdem a marca de sugestão, e o aviso do modelo ganha o grupo **Ajuste** ("Desmarque «Classificatória»", "Apague o Peso"), que some quando a pessoa ajusta. A regra que recusa continua a de antes |
 | 4 | A caixa que o modelo deixa desmarcada não leva mais a marca de sugestão |
 | 5 | Com "Sim" e a nota mínima vazia, o campo da nota ganha o contorno da decisão a confirmar, e o "Ir ao campo" leva a ele |
@@ -26,7 +27,7 @@ decisão é do usuário.
 | # | Oportunidade | Natureza |
 |---|---|---|
 | 1 | O mapa empurra "O que falta para submeter" para longe | polimento |
-| 2 | O mapa não avisa a nota que não entra em classificação nenhuma | **regra nova: decisão do usuário** |
+| 2 | O mapa não avisa a nota que não entra em classificação nenhuma | regra nova: **aprovada pelo usuário em 21/12** |
 | 3 | A sugestão da Entrevista conflita com a restrição a Modalidades | polimento, ligado ao C-17 |
 | 4 | A marca "sugestão" numa caixa desmarcada engana | polimento |
 | 5 | "Elimina?" fica longe da nota mínima | polimento |
