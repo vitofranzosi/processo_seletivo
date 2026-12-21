@@ -74,7 +74,7 @@ def test_a_biblioteca_mostra_o_cartao_com_o_que_o_conteudo_diz(
         assert termo not in pagina.lower()
 
 
-def test_a_busca_e_o_filtro(client, seletor_ligado, modelo, campus):
+def test_a_busca_e_o_filtro(client, seletor_ligado, modelo, campus, catalogo_vazio):
     entrar_no_campus(client)
     assert "Ingresso por sorteio" in client.get(BIBLIOTECA, {"busca": "SORTEIO"}).content.decode()
     vazio = client.get(BIBLIOTECA, {"categoria": "BOLSISTAS"}).content.decode()
@@ -82,7 +82,7 @@ def test_a_busca_e_o_filtro(client, seletor_ligado, modelo, campus):
     assert "Nenhum modelo corresponde" in vazio
 
 
-def test_a_biblioteca_vazia_diz_o_que_fazer(client, seletor_ligado, campus):
+def test_a_biblioteca_vazia_diz_o_que_fazer(client, seletor_ligado, campus, catalogo_vazio):
     entrar_no_campus(client)
     pagina = client.get(BIBLIOTECA).content.decode()
     assert "ainda não disponibilizou modelos" in pagina

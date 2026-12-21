@@ -173,12 +173,50 @@ def verificar_deslocamento(oferta, edital):
     assert ancora.inicio.date() == ANCORA, f"{nome(oferta)}: a âncora não caiu na data dada"
 
 
+def _listas(perfil, esperado):
+    """Os recortes reservados que o efeito declara, pelo código da Modalidade: `{id: alvo}`."""
+    por_codigo = {m["code"]: m["id"] for m in perfil.get("competitionModalities") or []}
+    return {
+        por_codigo[codigo]: int(declarado["alvo"])
+        for codigo, declarado in (esperado.get("listas") or {}).items()
+    }
+
+
+def _vagas_do_quadro(perfil, lista_id):
+    """As vagas do recorte no quadro do derivado; sem quadro, as do Perfil (ampla única)."""
+    for linha in perfil.get("vacancyTable") or []:
+        if str(linha.get("modalityId")) == str(lista_id) or (
+            lista_id is None and linha.get("modalityId") is None
+        ):
+            return int(linha.get("immediateVacancies") or 0)
+    return int(perfil.get("immediateVacancies") or 0)
+
+
 def _simular_sorteio(oferta, perfil, marco, derivado, esperado, material):
-    vagas = perfil.get("immediateVacancies") or 0
-    total = 3 * (int(esperado["alvo"]) + int(esperado.get("excedente") or 0))
+    excedente = int(esperado.get("excedente") or 0)
+    listas = _listas(perfil, esperado)
+    # Três vezes o que cabe no corte declarado, em cada recorte: sobra gente fora dele em todos.
     candidatos = [
-        CandidatoFicticio(id=f"F{indice:03d}", nome=f"Pessoa {indice}", lista_id=None)
-        for indice in range(total)
+        CandidatoFicticio(id=f"F{indice:04d}", nome=f"Pessoa {indice}", lista_id=None)
+        for indice in range(3 * (int(esperado["alvo"]) + excedente))
+    ]
+    for lista_id, alvo in listas.items():
+        inicio = len(candidatos)
+        candidatos += [
+            CandidatoFicticio(id=f"F{indice:04d}", nome=f"Pessoa {indice}", lista_id=str(lista_id))
+            for indice in range(inicio, inicio + 3 * (alvo + excedente))
+        ]
+    # Os recortes e as vagas vêm do derivado, e não do efeito declarado: é o alvo que o derivado
+    # dá a cada recorte que se confere com a cláusula.
+    recortes = [
+        {"lista_id": None, "rotulo": "Ampla concorrência", "vagas": _vagas_do_quadro(perfil, None)}
+    ] + [
+        {
+            "lista_id": str(lista_id),
+            "rotulo": str(lista_id),
+            "vagas": _vagas_do_quadro(perfil, lista_id),
+        }
+        for lista_id in listas
     ]
     return simular_sorteio(
         marco,
@@ -186,45 +224,75 @@ def _simular_sorteio(oferta, perfil, marco, derivado, esperado, material):
         metodo=marco.get("drawMethod") or derivado.get("drawMethod"),
         material=material,
         candidatos=candidatos,
-        recortes=[{"lista_id": None, "rotulo": "Ampla concorrência", "vagas": vagas}],
+        recortes=recortes,
     )
 
 
 def verificar_sorteio(oferta, perfil, marco, derivado, esperado):
-    """A ordem sai do sorteio, e o corte leva alvo mais excedente (FR-10459)."""
+    """A ordem sai do sorteio em cada recorte, e o corte leva alvo mais excedente (FR-10459)."""
     rotulo = f"{nome(oferta)}, Perfil {perfil['code']} ({esperado['clausula']})"
     previa = _simular_sorteio(oferta, perfil, marco, derivado, esperado, MATERIAL)
-    ampla = previa["recortes"][0]
-    ordem = [item["inscricao_id"] for item in ampla["ordem"]]
-    assert sorted(item["posicao"] for item in ampla["ordem"]) == list(range(1, len(ordem) + 1)), (
-        f"{rotulo}: a ordem sorteada não é uma posição para cada pessoa"
-    )
-    assert ordem != sorted(ordem), f"{rotulo}: a ordem é a da inscrição, e não a do sorteio"
     outra = _simular_sorteio(oferta, perfil, marco, derivado, esperado, OUTRO_MATERIAL)
-    assert [i["inscricao_id"] for i in outra["recortes"][0]["ordem"]] != ordem, (
-        f"{rotulo}: outro material sorteado deu a mesma ordem"
-    )
-    dentro = int(esperado["alvo"]) + int(esperado.get("excedente") or 0)
-    assert ampla["corte"]["progrediram"] == ordem[:dentro], (
-        f"{rotulo}: o corte não leva as {dentro} primeiras posições sorteadas "
-        f"({esperado['efeito']})"
-    )
+    excedente = int(esperado.get("excedente") or 0)
+    alvos = [int(esperado["alvo"]), *_listas(perfil, esperado).values()]
+    assert len(previa["recortes"]) == len(alvos), f"{rotulo}: os recortes não são os declarados"
+    for recorte, de_novo, alvo in zip(previa["recortes"], outra["recortes"], alvos, strict=True):
+        ordem = [item["inscricao_id"] for item in recorte["ordem"]]
+        assert sorted(item["posicao"] for item in recorte["ordem"]) == list(
+            range(1, len(ordem) + 1)
+        ), f"{rotulo}: a ordem sorteada não é uma posição para cada pessoa"
+        assert ordem != sorted(ordem), f"{rotulo}: a ordem é a da inscrição, e não a do sorteio"
+        assert [i["inscricao_id"] for i in de_novo["ordem"]] != ordem, (
+            f"{rotulo}: outro material sorteado deu a mesma ordem"
+        )
+        assert recorte["alvo"] == alvo, (
+            f"{rotulo}: o alvo do recorte {recorte.get('rotulo')} é {recorte['alvo']}, e a "
+            f"cláusula diz {alvo}"
+        )
+        dentro = alvo + excedente
+        assert recorte["corte"]["progrediram"] == ordem[:dentro], (
+            f"{rotulo}: o corte do recorte {recorte.get('rotulo')} não leva as {dentro} primeiras "
+            f"posições sorteadas ({esperado['efeito']})"
+        )
+
+
+def _valor_do_fato(fato, valor):
+    return date.fromisoformat(valor) if fato.get("type") == "DATA" else int(valor)
 
 
 def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
-    """A ordem pelas notas dadas, o desempate e quem fica dentro do corte (FR-10459)."""
+    """A ordem pelas notas dadas, o desempate e quem fica dentro do corte (FR-10459).
+
+    `notas` dá, por pessoa, a nota da última Etapa do marco ou, num objeto, a nota de cada Etapa
+    pelo nome; `fatos` dá os fatos declarados do desempate, pelo código.
+    """
     rotulo = f"{nome(oferta)}, Perfil {perfil['code']} ({esperado['clausula']})"
     etapas = {str(e["id"]): e for e in derivado["stages"]}
+    por_nome = {e["name"]: str(e["id"]) for e in derivado["stages"]}
+    fatos = {f["code"]: f for f in perfil.get("declaredFacts") or []}
     etapa_do_marco = (marco.get("stages") or [None])[-1]
+
+    def notas(pessoa):
+        dadas = esperado["notas"][pessoa]
+        if not isinstance(dadas, dict):
+            return {etapa_do_marco: Decimal(dadas)}
+        return {por_nome[etapa]: Decimal(nota) for etapa, nota in dadas.items()}
+
+    def fatos_de(pessoa):
+        return {
+            str(fatos[codigo]["id"]): _valor_do_fato(fatos[codigo], valor)
+            for codigo, valor in (esperado.get("fatos") or {}).get(pessoa, {}).items()
+        }
+
     pessoas = list(esperado["notas"])
     candidatos = [
         {
             "slot": indice,
             "nome": pessoa,
-            "notas": {etapa_do_marco: Decimal(esperado["notas"][pessoa])},
+            "notas": notas(pessoa),
             "portas": [],
             "eliminado_em": None,
-            "fatos": {},
+            "fatos": fatos_de(pessoa),
         }
         for indice, pessoa in enumerate(pessoas)
     ]
@@ -233,11 +301,18 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
     criterios = sorted(marco.get("tiebreakers") or [], key=lambda c: c.get("order") or 0)
     ordem = desempate.ordenar_com_trajetoria(classificaveis, criterios)
     regra = faixa.normalizar(marco.get("cutRule"))
+    alvo = None
+    if regra:
+        alvo = (
+            int(regra["targetCount"])
+            if regra["targetKind"] == faixa.ALVO_FIXO
+            else perfil.get("immediateVacancies")
+        )
     corte = corte_da_ordem(
         regra,
         ordem,
         sem_posicao,
-        alvo=int(regra["targetCount"]) if regra else None,
+        alvo=alvo,
         suplentes=regra["surplusCount"] if regra else None,
     )
     obtida = [por_inscricao[item["inscricao_id"]] for item in ordem]
@@ -251,13 +326,83 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
     )
 
 
+def verificar_configuracao(oferta, perfil, marco, derivado, esperado):
+    """O que o efeito declara e a simulação não alcança: corte, cadastro, convocação, recurso.
+
+    Cada chave é opcional, e só a declarada se confere — mas a declarada se confere contra o
+    derivado, e não contra o arquivo: é o derivado que conduz o certame.
+    """
+    rotulo = f"{nome(oferta)}, Perfil {perfil['code']}, marco {marco.get('code')}"
+    etapas = {str(e["id"]): e.get("name") for e in derivado["stages"]}
+    corte = marco.get("cutRule") or {}
+    declarado = esperado.get("corte") or {}
+    obtido = {
+        "tipo": corte.get("targetKind"),
+        "governa": etapas.get(str(corte.get("governedStage")), corte.get("governedStage")),
+        "continuacao": corte.get("continuation"),
+    }
+    for chave, valor in declarado.items():
+        assert obtido[chave] == valor, (
+            f"{rotulo}: o corte tem {chave}={obtido[chave]!r}, e a cláusula diz {valor!r}"
+        )
+    if "recurso" in esperado:
+        janela = marco.get("appealWindow")
+        obtida = (
+            None
+            if janela is None
+            else {"admite": janela.get("admits"), "dias": janela.get("durationDays")}
+        )
+        assert obtida == esperado["recurso"], (
+            f"{rotulo}: o recurso é {obtida}, e a cláusula diz {esperado['recurso']}"
+        )
+    for chave, campo in (("cadastro", "reserveType"), ("convocacao", "callForm")):
+        if chave in esperado:
+            assert perfil.get(campo) == esperado[chave], (
+                f"{rotulo}: {campo} é {perfil.get(campo)!r}, e a cláusula diz {esperado[chave]!r}"
+            )
+    if "reversao" in esperado:
+        obtida = (perfil.get("vacancyReversion") or {}).get("kind")
+        assert obtida == esperado["reversao"], (
+            f"{rotulo}: a reversão é {obtida!r}, e a cláusula diz {esperado['reversao']!r}"
+        )
+
+
+def verificar_etapas(oferta, edital):
+    """As Etapas que o efeito declara: a quem alcançam e o que acontece a quem não passa."""
+    derivado = edital_snapshot(edital)
+    por_nome = {e["name"]: e for e in derivado["stages"]}
+    campos = {
+        "modalidades": "modalityCodes",
+        "desfavoravel": "unfavorableOutcomeEffect",
+        "ausencia": "absenceEffect",
+        "eliminatoria": "eliminatory",
+        "classificatoria": "classificatory",
+    }
+    for nome_da_etapa, declarado in (oferta.arquivo["verificacao"].get("etapas") or {}).items():
+        etapa = por_nome.get(nome_da_etapa)
+        assert etapa, f"{nome(oferta)}: a Etapa «{nome_da_etapa}» não está no derivado"
+        for chave, valor in declarado.items():
+            obtido = etapa.get(campos[chave])
+            assert obtido == valor, (
+                f"{nome(oferta)}, Etapa «{nome_da_etapa}»: {campos[chave]} é {obtido!r}, e a "
+                f"cláusula diz {valor!r}"
+            )
+
+
 def verificar_classificacao(oferta, edital):
     derivado = edital_snapshot(edital)
     declarados = oferta.arquivo["verificacao"]["perfis"]
     for perfil in derivado["profiles"]:
         for marco in perfil.get("classificationMilestones") or []:
-            esperado = declarados.get(perfil["code"])
-            assert esperado, f"{nome(oferta)}: o Perfil {perfil['code']} não declara efeito"
+            do_perfil = declarados.get(perfil["code"])
+            assert do_perfil, f"{nome(oferta)}: o Perfil {perfil['code']} não declara efeito"
+            # O Perfil de dois marcos declara o efeito de cada um pelo código do marco.
+            esperado = (
+                {**do_perfil, **do_perfil["marcos"][marco["code"]]}
+                if "marcos" in do_perfil
+                else do_perfil
+            )
+            verificar_configuracao(oferta, perfil, marco, derivado, esperado)
             if marco.get("orderProduction") == "POR_SORTEIO":
                 assert esperado["forma"] == "SORTEIO", f"{nome(oferta)}: {perfil['code']}"
                 verificar_sorteio(oferta, perfil, marco, derivado, esperado)
@@ -296,6 +441,7 @@ def test_as_ligacoes_e_o_deslocamento(oferta, vazio_sem_publicado, ator):
 def test_a_classificacao_tem_o_efeito_que_a_clausula_declara(oferta, vazio_sem_publicado, ator):
     edital = aplicar(oferta, vazio_sem_publicado, ator)
     verificar_classificacao(oferta, edital)
+    verificar_etapas(oferta, edital)
 
 
 def test_a_aplicacao_se_reconstroi_a_partir_do_evento(oferta, vazio_sem_publicado, ator):
@@ -367,4 +513,4 @@ def test_um_corte_esperado_errado_no_sorteio_faz_a_simulacao_falhar(
     with pytest.raises(AssertionError) as falha:
         verificar_classificacao(oferta, edital)
 
-    assert "o corte não leva as 10 primeiras" in str(falha.value)
+    assert "não leva as 10 primeiras" in str(falha.value)

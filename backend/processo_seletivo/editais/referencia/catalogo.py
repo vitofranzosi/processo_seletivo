@@ -103,8 +103,20 @@ class ModeloDeReferencia:
         return dict(ModeloDeEdital.Categoria.choices).get(self.categoria, self.categoria)
 
 
-# A primeira leva — os modelos 1, 2, 3, 5 e 8 do catálogo de 16/12 — entra aqui um de cada vez, cada
-# um num PR próprio, depois da conferência das limitações e da revisão de domínio (FR-10440, T051).
+# A primeira leva — os modelos 1, 2, 3, 5 e 8 do catálogo de 16/12 — entra aqui um de cada vez,
+# depois da conferência das limitações (FR-10440). **A revisão de domínio de cada um é proposta do
+# agente**, com a resposta recomendada a cada pergunta do roteiro e a prévia do derivado, e o
+# merge do PR que a traz é a aprovação do usuário: as respostas recomendadas viram a revisão (T051).
+# A conferência de cada limitação está em `doc/conferencia-dos-modelos-de-referencia-2026-12.md`.
+#
+# **O revisor proposto, e não aprovado.** Enquanto o PR não é mergeado, o registro diz quem propôs e
+# que a aprovação é do usuário; depois do merge, o próprio texto continua verdadeiro: foi isso que o
+# usuário aprovou.
+_PROPOSTA = "Claude (agente), em proposta; a aprovação é do usuário, pelo merge do PR que a traz"
+_PAPEL = "revisão de domínio proposta pelo agente, por cláusula, com a prévia do derivado"
+_REGISTROS = "doc/revisao-de-dominio-dos-modelos-de-referencia"
+_CONFIRMADA = "confirmada"
+
 MODELOS: tuple = ()
 
 

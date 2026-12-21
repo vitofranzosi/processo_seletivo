@@ -316,17 +316,27 @@ requisição, e a recusa nomeia os doze requisitos da abertura (`RA-1` a `RA-12`
 cujo cadastro é de uma entrega futura. As sugestões não chamam o modelo; a pergunta livre chama, e
 custa.
 
-**Os modelos do GPS (201) moram no código, e o catálogo está vazio até a revisão de domínio.**
-`editais/referencia/catalogo.py` só recebe um modelo real num PR próprio, depois da revisão dele; até
-lá o código é exercitado pelo modelo sintético de `tests/referencia_sintetica.py`, que a fixture
-`catalogo_sintetico` põe no lugar do catálogo — **não autouse**, porque com um modelo do GPS oferecido
-a biblioteca deixa de mostrar o estado vazio que os casos da `188` afirmam. Três armadilhas: **versão
-lançada não se edita** — mudar um byte de `vN.json` é lançar `v<N+1>.json`, e a suíte falha nomeando
-chave e versão —; **regerar o arquivo sintético muda os dois resumos**, porque a identidade das seções
-deriva do Edital que o compôs, e é preciso copiá-los para `VERSAO`; e **a verificação de cada modelo
-prova compatibilidade, e não adequação**: verde não quer dizer que o texto ou a Classificação servem
-ao certame. O detalhe do modelo entrou na varredura de vocabulário sem usar nenhum dos três termos:
-**três pulados a mais** em toda configuração.
+**Os modelos do GPS (201) moram no código, e cada um entra com a revisão de domínio dele.**
+`editais/referencia/catalogo.py` traz os quatro da primeira leva (1, 2, 3 e 8 do estudo de 16/12; o 5
+ficou fora, com o motivo no registro). Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
+(compor, `--reescrever`, `--exportar`, `--previa`) e de `scripts/metadados_do_modelo_de_referencia.py`,
+num banco descartável; a reescrita, os metadados, a prévia e o registro da revisão ficam em
+`doc/revisao-de-dominio-dos-modelos-de-referencia/`. Os casos do código continuam no modelo sintético
+de `tests/referencia_sintetica.py`, pela fixture `catalogo_sintetico`, e os que afirmam a biblioteca
+vazia usam `catalogo_vazio` — **nenhuma das duas é autouse**: o catálogo da entrega tem modelos, e o
+estado vazio só existe por fixture. Quatro armadilhas: **versão lançada não se edita** — "lançada" é
+a que está na `main`; mudar um byte dela é lançar `v<N+1>.json`, a suíte falha nomeando chave e
+versão, e os dois roteiros recusam regravá-la; na branch do PR, ela ainda se regrava, trocando os dois
+resumos no registro —; **o conteúdo de um modelo não se reproduz entre bancos** — a importação gera
+identidades novas, e regerar num banco novo muda o resumo do conteúdo sem mudar texto nenhum, de modo
+que a versão é o arquivo do PR, e não o roteiro (o mesmo vale para o sintético: regerá-lo muda os dois
+resumos, que se copiam para `VERSAO`) —; **o sorteio do derivado pode cair antes da extração** — o
+GPS confere a extração contra o fim das inscrições, e não contra o Evento do sorteio, e por isso os
+modelos 1 e 2 levaram o sorteio para o quinto dia depois do fim das inscrições
+(`doc/conferencia-dos-modelos-de-referencia-2026-12.md`) —; e **a verificação de cada modelo prova
+compatibilidade, e não adequação**: verde não quer dizer que o texto ou a Classificação servem ao
+certame. O detalhe do modelo entrou na varredura de vocabulário
+sem usar nenhum dos três termos: **três pulados a mais** em toda configuração.
 
 **404 na gestão costuma ser autorização, não rota quebrada.** Reproduza com o papel exato do ator
 antes de sair caçando URL.

@@ -172,10 +172,15 @@ def test_todo_modelo_do_catalogo_passa_nas_dez_regras(qual):
     assert CATALOGOS[qual]().problemas() == []
 
 
-def test_o_catalogo_da_entrega_esta_vazio_ate_a_revisao_de_dominio():
-    """Tira-se este caso quando o primeiro modelo real entrar, no PR dele (T051)."""
-    assert catalogo.MODELOS == ()
-    assert catalogo.do_pacote().ofertas == {}
+def test_todo_modelo_da_entrega_com_versao_atual_e_oferecido():
+    """O catálogo da entrega oferece cada modelo que tem versão atual (T051).
+
+    Era, até a primeira leva, o caso que afirmava o catálogo vazio. Um modelo registrado e não
+    oferecido é arquivo que não confere com o resumo — que o caso das dez regras acusa com o
+    motivo —, e aqui se vê só o efeito: a biblioteca não o mostraria.
+    """
+    com_versao = {m.chave for m in catalogo.MODELOS if m.atual is not None}
+    assert set(catalogo.do_pacote().ofertas) == com_versao
 
 
 def _conferir(alterar):
