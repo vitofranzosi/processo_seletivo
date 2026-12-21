@@ -764,3 +764,32 @@ Esta atualização documenta o incremento A da spec 198, a continuidade depois d
 ## Limites registrados
 
 - Ninguém da equipe percorreu o retorno ainda. O roteiro da Parte 2 da validação (C05 e C22) está em `specs/198-*/validacao-com-a-equipe.md`.
+
+# Atualização de 21/12/2026 da Visão do Sistema: modelos de etapa e o mapa do Edital (199)
+
+Esta atualização documenta a spec 199 (COMP-2 do plano da auditoria de 17/12), depois dos merges dos protótipos da COMP-1 (#655), da spec (#656) e da implementação (#657), com a `main` em `2ba04624`.
+
+## O que mudou na documentação
+
+- **Seção nova, `#modelos-de-etapa`**, na página *Etapas, comissão e avaliação*, antes do barema. Ela descreve:
+  - os seis modelos e o *Em branco*, e a marca de sugestão;
+  - as três decisões que o modelo não responde, o aviso com *Confirme*, *Complete* e *Ajuste*, e a confirmação que acompanha a configuração;
+  - a recusa só na submissão, fora da conferência da publicação;
+  - o *Novo Evento neste Cronograma* no cartão;
+  - o mapa *Como este Edital vai andar* na Revisão (âncora `#mapa-do-certame`);
+  - a advertência da Etapa classificatória que nenhum marco usa, decidida pelo usuário em 21/12;
+  - o que fica aberto.
+- **O que torna um Edital publicável:** a linha *O marco fecha* ganha, na coluna *Avisa*, o `classificatory_stage_outside_milestones`.
+- **Novidades:** 142 notas, de 15/09 a 21/12, com a nota da 199.
+- **Cabeçalho e histórico das revisões:** a linha da 199.
+
+## Como foi conferido
+
+- As afirmações da seção foram conferidas no código da `main` em `2ba04624`: os modelos e as decisões críticas em `editais/domain/modelos_de_etapa.py`, a recusa em `publish_edital.py`, os rótulos nos templates da composição e do mapa.
+- O roteiro de curadoria das Novidades diz *"Nada pendente"*. O #654, de documentação com notas, entrou no grupo desses PRs em `curadoria.toml`.
+- `tests/novidades` e `tests/interface/test_documentacao_do_sistema.py` passaram.
+
+## Limites registrados
+
+- A *Maturidade* não foi recontada. Os números continuam os de 17/12, sobre `e9c017ee`; a 199 acrescenta uma migration (`editais/0038`) e uma tabela mutável, e a 196 a 198 também entraram depois dessa contagem.
+- Nenhuma tela foi percorrida para esta revisão. O teste visual da 199 foi feito antes do merge, no PR #657.
