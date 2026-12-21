@@ -70,6 +70,17 @@ nada aqui a substitui (FR-10139).
 4. **Depois do merge**, pelos padrões do projeto e não antes: a nota das Novidades, pela curadoria —
    que só aceita nota de PR já na `main` — e a seção da composição na Visão do Sistema.
 
+## Oportunidades de UI/UX do teste visual (21/12)
+
+Oito oportunidades estão em [oportunidades-de-ux.md](oportunidades-de-ux.md), como registro e não
+escopo:
+- sete são polimento;
+- uma pede regra nova e é decisão do usuário: a advertência para a Etapa classificatória que nenhum
+  marco enumera.
+
+O defeito do mesmo teste, os efeitos escondidos na pontuada de modelo, foi corrigido no `d336daae`,
+com guardião.
+
 ## Achados, como registro e não escopo
 
 - **Sem JavaScript**, quem responde a uma decisão desenhada pendente **e** muda o contexto no mesmo
