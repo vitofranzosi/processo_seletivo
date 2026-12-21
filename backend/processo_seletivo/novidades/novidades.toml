@@ -15,6 +15,25 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "instante-do-sorteio-por-data-e-hora"
+data = 2026-12-21
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Escolha o horário do sorteio por data e hora, sem digitar fuso"
+resumo = """
+Na composição do Edital, o instante em que a extração acontece agora é um campo de data e hora, no
+fuso da instituição. Você deixa de digitar um texto com fuso, e quem salva sem mexer no campo mantém
+o valor que já estava.
+"""
+exemplo = """
+No Edital 12/2026, em "Quando a ocorrência acontece", você escolhe 20/11/2026 às 20h e confere o
+resultado na Caixa, sem escrever fuso nem formato.
+"""
+documentacao = "sorteio"
+prs = [668]
+specs = ["202"]
+
+[[nota]]
 id = "aguardando-outros-responsaveis"
 data = 2026-12-21
 categoria = "novidade"

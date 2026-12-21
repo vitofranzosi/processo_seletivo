@@ -420,7 +420,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       {% endcomment %}
       <button type="button" class="acao"
               hx-get="{% url 'interface:fragmento-conferir-referencia' %}?edital={{ edital.id }}&amp;prefixo=marco-{{ indice }}-{{ sub }}-draw"
-              hx-include="#marco-{{ indice }}-{{ sub }}-draw-source, #marco-{{ indice }}-{{ sub }}-draw-occurrence, #marco-{{ indice }}-{{ sub }}-draw-occurrenceAt"
+              hx-include="#marco-{{ indice }}-{{ sub }}-draw-source, #marco-{{ indice }}-{{ sub }}-draw-occurrence, #marco-{{ indice }}-{{ sub }}-draw-occurrenceAt, #marco-{{ indice }}-{{ sub }}-draw-occurrenceEvent"
               hx-target="#conferencia-marco-{{ indice }}-{{ sub }}-draw" hx-swap="innerHTML">Conferir na Caixa</button>
       <span id="conferencia-marco-{{ indice }}-{{ sub }}-draw" class="conferencia-sob-demanda" aria-live="polite"></span>
     </p>
@@ -428,24 +428,31 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       <label for="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt">Quando a ocorrência acontece</label>
       {% comment %}
       **O instante tirado de um Evento do Cronograma** (051, FR-929): a escolha grava o início do
-      Evento, e o texto, quando preenchido, vale sobre ela — é assim que se diverge.
+      Evento, e o campo, quando preenchido, vale sobre ela — é assim que se diverge.
+
+      **O campo é de data e hora, e não texto em RFC 3339** (202, FR-10500). Pedia-se a quem compõe o
+      Edital que digitasse data, hora, segundos e deslocamento de fuso nessa grafia, e o erro só
+      aparecia ao gravar. O fuso é o institucional, como no Cronograma e na Retificação; o valor
+      mostrado vai até o minuto, e o oculto leva o texto gravado para que regravar sem tocar não o
+      reescreva (202, D-001).
       {% endcomment %}
       {% if eventos_do_sorteio %}
       <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-occurrenceEvent" name="marco-{{ indice }}-{{ sub }}-draw-occurrenceEvent"
               aria-label="Tirar o instante de um Evento do Cronograma">
-        <option value="">Outro instante, digitado ao lado</option>
+        <option value="">Outro instante, informado abaixo</option>
         {% for evento in eventos_do_sorteio %}
         <option value="{{ evento.instante }}"{% if evento.instante == marco.drawOccurrenceAt %} selected{% endif %}>{{ evento.rotulo }}</option>
         {% endfor %}
       </select>
       {% endif %}
-      <input{% if somente_leitura %} disabled{% endif %} type="text" id="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt"
+            <input{% if somente_leitura %} disabled{% endif %} type="datetime-local" id="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt"
              name="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt"
-             value="{% if not marco.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ marco.drawOccurrenceAt }}{% endif %}" placeholder="2026-11-20T20:00:00-03:00"
+             value="{% if not marco.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ marco.drawOccurrenceAtNoCampo }}{% endif %}"
              aria-describedby="ajuda-quando-{{ indice }}-{{ sub }}">
-      <span class="oculto" id="ajuda-quando-{{ indice }}-{{ sub }}">Com fuso, como
-        2026-11-20T20:00:00-03:00. É este instante que separa "a fonte ainda não publicou" de "a
-        fonte não publicará": antes dele, a ausência não descarta a ocorrência.</span>
+      {% if marco.drawOccurrenceAt and not marco.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}<input type="hidden" name="marco-{{ indice }}-{{ sub }}-draw-occurrenceAtGravado" value="{{ marco.drawOccurrenceAt }}">{% endif %}
+      <span class="oculto" id="ajuda-quando-{{ indice }}-{{ sub }}">A data e a hora da extração,
+        no horário de Brasília. É este instante que separa "a fonte ainda não publicou" de "a fonte
+        não publicará": antes dele, a ausência não descarta a ocorrência.</span>
     </p>
     <p class="campo">
       <label for="marco-{{ indice }}-{{ sub }}-draw-derivation">Como a ocorrência decorre da data programada</label>

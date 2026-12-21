@@ -157,7 +157,7 @@ Edital, e não podem viajar na gravação da etapa. No estreito, a folha o põe 
           repeti-la depois do número põe o número no meio, e ali a regra não o encontra.</span>
         <button type="button" class="acao"
                 hx-get="{% url 'interface:fragmento-conferir-referencia' %}?edital={{ edital.id }}&amp;prefixo=edital-draw"
-                hx-include="#edital-draw-source, #edital-draw-occurrence, #edital-draw-occurrenceAt"
+                hx-include="#edital-draw-source, #edital-draw-occurrence, #edital-draw-occurrenceAt, #edital-draw-occurrenceEvent"
                 hx-target="#conferencia-edital-draw" hx-swap="innerHTML">Conferir na Caixa</button>
         <span id="conferencia-edital-draw" class="conferencia-sob-demanda" aria-live="polite"></span>
       </p>
@@ -166,14 +166,24 @@ Edital, e não podem viajar na gravação da etapa. No estreito, a folha o põe 
       {% if eventos_do_sorteio %}
       <select{% if somente_leitura %} disabled{% endif %} id="edital-draw-occurrenceEvent" name="edital-draw-occurrenceEvent"
               aria-label="Tirar o instante de um Evento do Cronograma">
-        <option value="">Outro instante, digitado ao lado</option>
+        <option value="">Outro instante, informado abaixo</option>
         {% for evento in eventos_do_sorteio %}
         <option value="{{ evento.instante }}"{% if evento.instante == metodo_comum.drawOccurrenceAt %} selected{% endif %}>{{ evento.rotulo }}</option>
         {% endfor %}
       </select>
       {% endif %}
-        <input{% if somente_leitura %} disabled{% endif %} type="text" id="edital-draw-occurrenceAt" name="edital-draw-occurrenceAt"
-               value="{% if not metodo_comum.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ metodo_comum.drawOccurrenceAt }}{% endif %}" placeholder="2026-11-20T20:00:00-03:00">
+        {% comment %}
+        O mesmo campo de data e hora do método do marco, e pelas mesmas razões (202, FR-10500,
+        D-001): o comentário de `_marco.html` as conta. A ajuda acessível, que este campo não tinha,
+        é a mesma frase (UX-2202).
+        {% endcomment %}
+                <input{% if somente_leitura %} disabled{% endif %} type="datetime-local" id="edital-draw-occurrenceAt" name="edital-draw-occurrenceAt"
+               value="{% if not metodo_comum.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ metodo_comum.drawOccurrenceAtNoCampo }}{% endif %}"
+               aria-describedby="ajuda-quando-comum">
+        {% if metodo_comum.drawOccurrenceAt and not metodo_comum.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}<input type="hidden" name="edital-draw-occurrenceAtGravado" value="{{ metodo_comum.drawOccurrenceAt }}">{% endif %}
+          <span class="oculto" id="ajuda-quando-comum">A data e a hora da extração, no horário de
+          Brasília. É este instante que separa "a fonte ainda não publicou" de "a fonte não
+          publicará": antes dele, a ausência não descarta a ocorrência.</span>
       </p>
       <p class="campo">
         <label for="edital-draw-derivation">Como a ocorrência decorre da data programada</label>
