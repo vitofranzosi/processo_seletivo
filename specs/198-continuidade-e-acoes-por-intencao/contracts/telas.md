@@ -73,7 +73,8 @@ além dos resultados publicados, a quem conduz:
 
 ```text
 Chamadas publicadas
-  ‹marco› · lista «‹lista›»: avisar pela convocação do marco      ← à seção do aviso, com a prévia
+  ‹Perfil› · ‹marco› · lista «‹lista›»: avisar pela convocação do marco  ← à seção do aviso
+  (com o envio desligado: "envio de avisos desabilitado nesta instalação", sem link)
 A prévia do aviso, e a lista das publicações já avisadas, ficam na convocação.
 ```
 
