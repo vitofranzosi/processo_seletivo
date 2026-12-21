@@ -98,6 +98,24 @@ O usuário aceitou as três recomendações ("Aceito as três"):
 - Q: O cartão por intenção espera a validação? → A: **Sim.** O incremento B espera a validação com a
   equipe; o A segue já (`Q-OP-3`, alternativa A; FR-10025).
 
+### Session 2026-12-21 (a chamada sem resultado vigente: a página de destino muda)
+
+A segunda revisão do #661 achou alcançável uma chamada comunicada por publicação sem resultado
+publicado vigente: a convocação exige ordem vigente e apuração, e a apuração, o quadro de vagas
+publicado — nenhuma exige `PublicacaoResultado`. Nesse estado, a linha "Aviso aos candidatos" levava
+a uma página que não listava chamadas. Levadas ao usuário duas saídas (o cartão contar só o
+resultado; ou a linha levar à convocação de um marco), ele escolheu uma terceira, em 21/12/2026:
+*"Preservem o critério 'resultado publicado vigente ou chamada comunicada por publicação'. Corrijam a
+página de destino para oferecer também o acesso ao aviso da chamada. Atualizem a spec e cubram o
+caso de chamada sem resultado vigente, verificando que o link permite chegar à prévia correta."*
+
+- Q: O que a página "Avisos aos candidatos" oferece de uma chamada? → A: **O acesso ao aviso dela**:
+  uma linha por marco e lista com chamada comunicada por publicação, que leva à seção do aviso na
+  convocação do marco, onde a prévia já está (FR-10017). Nada se refaz na página.
+- Q: Quem vê a chamada? → A: **Quem tem a base da origem chamada** — a gestão da comissão
+  (`base_do_aviso`), as permissões de hoje. Para quem só publica resultado, a chamada não aparece
+  na página nem faz a linha do cartão aparecer (FR-10018).
+
 ### Session 2026-12-21 (decisões do usuário sobre a revisão do #661)
 
 Duas propostas da revisão do PR do B foram levadas ao usuário, que respondeu, em 21/12/2026:
@@ -402,13 +420,19 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   envia aviso com a chave ligada e o Processo ativo (SC-3806). O critério mede **"existe resultado
   vigente"**, e não "há natureza ainda não avisada": com tudo já avisado, a linha continua, a tela
   diz "nada novo a avisar", e o reenvio fica na página de cada aviso. Perguntar pelas naturezas
-  pendentes (`naturezas_pendentes`) custaria uma consulta por marco.
+  pendentes (`naturezas_pendentes`) custaria uma consulta por marco. *Desde a segunda decisão de
+  21/12:* a página de destino, "Avisos aos candidatos", MUST listar também as chamadas comunicadas
+  por publicação — uma linha por marco e lista, com o mesmo filtro da convocação —, e cada linha MUST
+  levar à seção do aviso na convocação do marco, de onde a prévia da chamada certa se abre. Com
+  chamada e sem resultado, a página MUST NOT dizer "Nenhum resultado foi publicado".
 - **FR-10018**: Uma linha MUST NOT aparecer quando a ação não existe para o Edital, quando a chave que
   a liga está desligada no ambiente, ou quando o estado do Edital não a permite — nem em texto, nem
   desabilitada. A ação que a `104` mostra desabilitada com motivo MUST NOT aparecer no cartão. O aviso
   sem resultado publicado nem chamada comunicada por publicação conta como incompatível com o estado
   (decisão de 21/12, FR-10017): a linha não aparece; a consulta do histórico dos avisos continua em
-  "Ações e consultas do Edital", para quem a lê.
+  "Ações e consultas do Edital", para quem a lê. A chamada MUST contar só para quem tem a base da
+  origem chamada (a gestão da comissão): o cartão não oferece o que a página de destino não mostra
+  àquela pessoa (segunda decisão de 21/12).
 - **FR-10019**: A linha que a pessoa pode praticar MUST levar à tela do ato, onde a autorização e a
   confirmação continuam sendo as de hoje. Nenhuma linha MUST praticar ato.
 - **FR-10020**: A linha de uma ação que existe, está ligada e é compatível com o estado, mas não é da

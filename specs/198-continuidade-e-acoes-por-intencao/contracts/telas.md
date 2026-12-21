@@ -68,6 +68,18 @@ encerrado, suspender sem período aberto), e a que a `104` desabilita com motivo
 
 **Sem nenhuma linha**, o cartão não aparece (FR-10022).
 
+**"Avisos aos candidatos", a página de destino do aviso** (segunda decisão de 21/12, FR-10017):
+além dos resultados publicados, a quem conduz:
+
+```text
+Chamadas publicadas
+  ‹marco› · lista «‹lista›»: avisar pela convocação do marco      ← à seção do aviso, com a prévia
+A prévia do aviso, e a lista das publicações já avisadas, ficam na convocação.
+```
+
+Com chamada e sem resultado, "Resultados publicados" não aparece, e com ele o "Nenhum resultado foi
+publicado neste Edital ainda".
+
 ## 5. Minhas atividades (FR-10024)
 
 A nota de cobertura: *"As ações que você decide fazer, sem que o certame as exija, ficam em «Precisa

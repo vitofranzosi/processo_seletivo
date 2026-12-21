@@ -468,15 +468,61 @@ def _chamadas_por_publicacao(edital):
     )
 
 
-def ha_o_que_avisar(edital):
+def ha_o_que_avisar(edital, *, conduz):
     """O Edital tem resultado publicado ou chamada comunicada por publicação? (198, FR-10018)
 
     **Os critérios das duas telas que avisam, e não um terceiro.** Sem nenhum dos dois, "Aviso aos
     candidatos" levaria a uma página que diz "Nenhum resultado foi publicado neste Edital ainda", e
     o cartão por intenção a oferecia (decisão do usuário de 21/12/2026). Duas consultas `EXISTS`,
     a segunda só quando a primeira não acha — e só para quem envia, com a chave ligada.
+
+    **A chamada conta só para quem conduz** (segunda decisão de 21/12): a base da origem chamada é
+    a gestão da comissão (`base_do_aviso`), e a página de destino só a lista a ela
+    (`_chamadas_a_avisar`). O cartão não oferece o que a página não mostra à pessoa.
     """
-    return _resultados_publicados(edital).exists() or _chamadas_por_publicacao(edital).exists()
+    if _resultados_publicados(edital).exists():
+        return True
+    return conduz and _chamadas_por_publicacao(edital).exists()
+
+
+def _chamadas_a_avisar(ator, edital):
+    """As chamadas comunicadas por publicação, um item por recorte, para "Avisos aos candidatos".
+
+    **O aviso da chamada se prepara na convocação do marco**, onde já estão a lista das publicações
+    e a prévia (066, `UX-174`): o item leva até lá, à seção dele, e não refaz nada aqui (decisão do
+    usuário de 21/12/2026, 198). Um item por marco e lista, e não um por publicação: é na tela do
+    recorte que cada publicação aparece, com "já avisada". Só para quem tem a base da chamada.
+    """
+    if base_do_aviso(ator, edital.processo, origem=nomes.CHAMADA) is None:
+        return []
+    recortes = list(
+        _chamadas_por_publicacao(edital)
+        .order_by()
+        .values_list("convocacao__perfil_id", "convocacao__marco_id", "convocacao__lista_id")
+        .distinct()
+    )
+    if not recortes:
+        return []
+    from processo_seletivo.interface.destinacao_da_vaga import rotulo_do_recorte
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    conteudo = effective_version(edital_id=edital.id).content
+    nomes_dos_marcos = {
+        str(marco.get("id")): marco.get("name") or ""
+        for perfil in conteudo.get("profiles") or []
+        for marco in perfil.get("classificationMilestones") or []
+    }
+    itens = []
+    for perfil_id, marco_id, lista_id in recortes:
+        url = reverse("interface:convocacao", args=[edital.id, marco_id])
+        itens.append(
+            {
+                "marco": nomes_dos_marcos.get(str(marco_id), ""),
+                "lista": rotulo_do_recorte(conteudo, perfil_id, lista_id),
+                "url": f"{url}{f'?lista={lista_id}' if lista_id else ''}#avisos-das-chamadas",
+            }
+        )
+    return sorted(itens, key=lambda item: (item["marco"], item["lista"]))
 
 
 def avisos_do_edital(request, edital_id):
@@ -513,6 +559,8 @@ def avisos_do_edital(request, edital_id):
                 "edital": edital,
                 "avisos": avisos_selectors.avisos_do_edital(edital),
                 "marcos": marcos,
+                # As chamadas comunicadas por publicação, para quem as avisa (198, 21/12/2026).
+                "chamadas": _chamadas_a_avisar(ator, edital),
                 "pode_avisar": pode_avisar,
                 "habilitado": envio_habilitado(),
                 "natureza_rotulo": previa.NATUREZA_POR_EXTENSO,

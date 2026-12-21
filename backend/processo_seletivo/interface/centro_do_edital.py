@@ -48,7 +48,7 @@ def _por_intencao(leitura):
         envio_habilitado()
         and alcance.ativo
         and (leitura.ator.can("aviso:enviar") or alcance.conduz)
-        and avisos.ha_o_que_avisar(edital)
+        and avisos.ha_o_que_avisar(edital, conduz=alcance.conduz)
     )
     return acoes.por_intencao(
         edital,
