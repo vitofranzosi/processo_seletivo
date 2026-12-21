@@ -451,10 +451,36 @@ def aviso(request, aviso_id):
     )
 
 
-def avisos_do_edital(request, edital_id):
-    """Os avisos do Edital e, por marco com resultado publicado, o que ainda pode ser avisado."""
+def _resultados_publicados(edital):
+    """As publicações de resultado vigentes: o que "Avisos aos candidatos" oferece avisar (066)."""
     from processo_seletivo.divulgacao.models import PublicacaoResultado
 
+    return PublicacaoResultado.objects.filter(edital=edital, sucessoras__isnull=True)
+
+
+def _chamadas_por_publicacao(edital):
+    """As chamadas comunicadas por publicação: o que a convocação oferece avisar (`FR-1245`)."""
+    from processo_seletivo.convocacao.models import ComunicacaoEmitida
+    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
+
+    return ComunicacaoEmitida.objects.filter(
+        convocacao__edital=edital, forma=FORMA_POR_PUBLICACAO, resultado="ENVIADA"
+    )
+
+
+def ha_o_que_avisar(edital):
+    """O Edital tem resultado publicado ou chamada comunicada por publicação? (198, FR-10018)
+
+    **Os critérios das duas telas que avisam, e não um terceiro.** Sem nenhum dos dois, "Aviso aos
+    candidatos" levaria a uma página que diz "Nenhum resultado foi publicado neste Edital ainda", e
+    o cartão por intenção a oferecia (decisão do usuário de 21/12/2026). Duas consultas `EXISTS`,
+    a segunda só quando a primeira não acha — e só para quem envia, com a chave ligada.
+    """
+    return _resultados_publicados(edital).exists() or _chamadas_por_publicacao(edital).exists()
+
+
+def avisos_do_edital(request, edital_id):
+    """Os avisos do Edital e, por marco com resultado publicado, o que ainda pode ser avisado."""
     ator = identidade.ator_da_sessao(request)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -465,9 +491,7 @@ def avisos_do_edital(request, edital_id):
     pode_avisar = base_do_aviso(ator, processo, origem=nomes.RESULTADO) is not None
     marcos = []
     vistos = set()
-    for publicacao in PublicacaoResultado.objects.filter(
-        edital=edital, sucessoras__isnull=True
-    ).order_by("publicado_em"):
+    for publicacao in _resultados_publicados(edital).order_by("publicado_em"):
         if publicacao.marco_id in vistos:
             continue
         vistos.add(publicacao.marco_id)
@@ -743,20 +767,13 @@ def chamadas_publicadas(ator, edital, marco_id, lista_id):
     individual não tem comunicação por publicação, e a lista sai vazia (`FR-1245`).
     """
     from processo_seletivo.avisos.models import Aviso
-    from processo_seletivo.convocacao.models import ComunicacaoEmitida
-    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 
     if base_do_aviso(ator, edital.processo, origem=nomes.CHAMADA) is None:
         return {"habilitado": envio_habilitado(), "itens": []}
     por_referencia = {}
     for referencia, comunicacao_id, convocacao_id in (
-        ComunicacaoEmitida.objects.filter(
-            convocacao__edital=edital,
-            convocacao__marco_id=marco_id,
-            convocacao__lista_id=lista_id,
-            forma=FORMA_POR_PUBLICACAO,
-            resultado="ENVIADA",
-        )
+        _chamadas_por_publicacao(edital)
+        .filter(convocacao__marco_id=marco_id, convocacao__lista_id=lista_id)
         .order_by("enviado_em", "id")
         .values_list("referencia_da_publicacao", "id", "convocacao_id")
     ):

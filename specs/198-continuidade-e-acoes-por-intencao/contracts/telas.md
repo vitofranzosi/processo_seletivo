@@ -64,7 +64,7 @@ publicação."* Nenhuma linha nomeia permissão (FR-10020).
 
 **O que nunca aparece** (FR-10018): a ação que não existe para o Edital (inscrições antes da
 publicação), a de chave desligada (comunicado, suspensão), a incompatível com o estado (retificar o
-encerrado, suspender sem período aberto), e a que a `104` desabilita com motivo.
+encerrado, suspender sem período aberto), e a que a `104` desabilita com motivo. Desde 21/12, também o aviso aos candidatos sem resultado publicado nem chamada comunicada por publicação. "Retomar as inscrições" é a exceção ao lugar só: continua também ao lado do estado das inscrições (FR-10023).
 
 **Sem nenhuma linha**, o cartão não aparece (FR-10022).
 

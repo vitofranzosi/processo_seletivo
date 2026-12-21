@@ -787,3 +787,9 @@ Esta atualização documenta o incremento B da spec 198, as ações por intenç�
 
 - Ninguém da equipe viu o cartão. O roteiro da Parte 1 da validação está em `specs/198-*/validacao-com-a-equipe.md`.
 - O C13 não constitui comissão: a "presidência sem papel na unidade" do roteiro não existe nele sem montá-la à mão.
+
+## Decisões do usuário sobre a revisão do #661 (21/12/2026, *"Aceito as duas"*)
+
+- **O aviso sem nada a avisar sai do cartão.** "Aviso aos candidatos" só aparece com resultado publicado ou chamada comunicada por publicação, pelos critérios das duas telas que avisam. Para quem envia aviso, isso custa até duas consultas `EXISTS`, medidas e presas em teste. O teto de consultas do detalhe no sorteio foi de 55 para 57.
+- **"Retomar as inscrições" continua também ao lado do estado das inscrições.** É a única exceção à regra de um lugar só (FR-10023).
+- A primeira dobra a 1440 × 900 continua aberta. O teste dela está preparado no navegador, como falha esperada estrita.

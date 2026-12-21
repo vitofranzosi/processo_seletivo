@@ -6,8 +6,6 @@ de carga (dois no mesmo banco colidem) e lê a página do Edital como cada pesso
 o cartão promete é sobre o que chega ao navegador.
 """
 
-from collections import Counter
-
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -142,9 +140,10 @@ def test_c13_a_presidencia_sem_papel_le_quem_pode_sem_link(client, cenario):
     assert acoes.QUEM_SUSPENDE in bloco
     assert acoes.QUEM_ENCERRA in bloco
     assert "permiss" not in bloco.lower()
-    # A presidência escreve e publica comunicado pelo vínculo, e avisa: são links.
+    # A presidência escreve e publica comunicado pelo vínculo: é link. Avisar também é dela, mas
+    # o C13 não tem resultado publicado nem chamada: nada a avisar, e a linha some (21/12).
     assert f'href="{reverse("interface:comunicados", args=[edital.id])}"' in bloco
-    assert f'href="{reverse("interface:avisos-do-edital", args=[edital.id])}"' in bloco
+    assert "Aviso aos candidatos" not in bloco
     conferir_um_lugar_so(resposta)
 
 
@@ -161,13 +160,17 @@ def test_c02_o_gestor_e_o_avaliador(client, cenario):
     assert f'<a href="{suspender}">Suspender as inscrições</a>' in bloco
     assert "Retomar as inscrições" not in bloco
     # O Gestor não escreve comunicado: a linha diz quem escreve (Q-OP-1), e o canal continua
-    # (FR-10016; revisão do #661); o aviso é dele.
+    # (FR-10016; revisão do #661).
     assert (
         '<span class="cc-intencao-texto">Comunicado do Edital</span> '
         '<span class="cc-intencao-detalhe">na página pública</span>'
     ) in bloco
     assert acoes.QUEM_COMUNICA in bloco
-    assert f'href="{reverse("interface:avisos-do-edital", args=[edital.id])}"' in bloco
+    # Inscrições abertas: nada a avisar, e o aviso sai do cartão (decisão de 21/12, FR-10018); a
+    # consulta do histórico dos avisos continua em "Ações e consultas".
+    avisos = f'href="{reverse("interface:avisos-do-edital", args=[edital.id])}"'
+    assert "Aviso aos candidatos" not in bloco
+    assert avisos in administracao(resposta)
     # Encerrar e cancelar por último, em peso fraco, levando à tela de cada ato (UX-1702, D-006).
     assert bloco.rindex('class="cc-intencao fraca"') > bloco.index("Suspender as inscrições")
     assert f'href="{reverse("interface:ato", args=[edital.id, "encerrar"])}"' in bloco
@@ -205,6 +208,9 @@ def test_c14_o_gestor_encerra_e_nao_suspende(client, cenario):
     bloco = cartao(resposta)
     assert "Encerrar ou cancelar o Edital" in bloco
     assert "A tela de cada um mostra antes o que ainda está em aberto." in bloco
+    # O resultado definitivo está publicado: há o que avisar, e o aviso é do Gestor (21/12).
+    avisos = reverse("interface:avisos-do-edital", args=[edital.id])
+    assert f'<a href="{avisos}">Aviso aos candidatos</a>' in bloco
     assert "Suspender as inscrições" not in bloco
     assert "Retomar as inscrições" not in bloco
     # A suspensão sem o que suspender continua onde estava, desabilitada com o motivo (FR-10018),
@@ -234,22 +240,51 @@ def _consultas_com_e_sem_o_cartao(client, edital, papel, monkeypatch):
     return com_o_cartao, sem_o_cartao
 
 
-def test_o_cartao_nao_acrescenta_consulta_ao_centro(client, cenario, monkeypatch):
-    """SC-3806: para quem pratica o que o cartão mostra, o Centro custa o mesmo com e sem ele."""
+#: A única consulta que o cartão acrescenta: "há o que avisar?" (FR-10017, SC-3806, 21/12).
+TABELAS_DO_AVISO = ("divulgacao_publicacaoresultado", "convocacao_comunicacaoemitida")
+
+
+def _do_aviso(consultas):
+    """As consultas às duas tabelas que "há o que avisar?" lê. Pela tabela, e não pelo SQL inteiro:
+    a leitura da sessão muda de literal a cada requisição, e o texto não serve de identidade."""
+    return [
+        q["sql"]
+        for q in consultas.captured_queries
+        if any(f'"{tabela}"' in q["sql"] for tabela in TABELAS_DO_AVISO)
+    ]
+
+
+def _a_mais(com, sem):
+    """O que o cartão acrescentou: o total a mais tem de ser, inteiro, consulta do aviso."""
+    do_aviso = _do_aviso(com)[len(_do_aviso(sem)) :]
+    assert len(com) - len(sem) == len(do_aviso), do_aviso
+    return do_aviso
+
+
+def test_o_cartao_so_acrescenta_a_pergunta_do_aviso(client, cenario, monkeypatch):
+    """SC-3806: para quem pratica o que o cartão mostra, o Centro custa o mesmo com e sem ele,
+    salvo "há o que avisar?" — no C02, sem resultado nem chamada, as duas consultas `EXISTS`."""
     com, sem = _consultas_com_e_sem_o_cartao(client, cenario("C02"), "Gestor", monkeypatch)
 
-    assert len(com) == len(sem)
+    assert len(_a_mais(com, sem)) == 2
+
+
+def test_com_resultado_publicado_a_pergunta_do_aviso_e_uma(client, cenario, monkeypatch):
+    """SC-3806: achado o resultado, a pergunta da chamada nem é feita."""
+    com, sem = _consultas_com_e_sem_o_cartao(client, cenario("C14"), "Gestor", monkeypatch)
+
+    (consulta,) = _a_mais(com, sem)
+    assert '"divulgacao_publicacaoresultado"' in consulta
 
 
 def test_nem_para_a_presidencia_que_nao_suspende(client, cenario, monkeypatch):
     """SC-3806, para quem conduz sem suspender: a linha "O Gestor da unidade suspende" pergunta
     se a suspensão cabe, e a resposta sai do que a página já leu — a suspensão aberta, do
-    histórico; a versão vigente, da memória da requisição (revisão do #661)."""
+    histórico; a versão vigente, da memória da requisição (revisão do #661). O que sobra é só a
+    pergunta do aviso, que é dela também."""
     edital = cenario("C13")
     presidir(edital)
 
     com, sem = _consultas_com_e_sem_o_cartao(client, edital, "presidência", monkeypatch)
 
-    extras = Counter(q["sql"] for q in com.captured_queries)
-    extras.subtract(Counter(q["sql"] for q in sem.captured_queries))
-    assert len(com) == len(sem), [sql for sql, n in extras.items() if n > 0]
+    assert len(_a_mais(com, sem)) == 2

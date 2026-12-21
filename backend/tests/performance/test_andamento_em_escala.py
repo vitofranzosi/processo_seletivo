@@ -19,8 +19,12 @@ from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 
-#: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20%.
-TETO_DO_SORTEIO = 55
+#: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20%. **O sorteio subiu duas**
+#: em 21/12/2026: o cartão "Precisa fazer outra coisa?" (198) pergunta, a quem envia aviso, se há
+#: o que avisar (FR-10017, decisão do usuário) — duas consultas `EXISTS` sem resultado nem chamada,
+#: como neste certame. O detalhe do Gestor mediu 55 antes e 57 depois; a folga já tinha sido
+#: consumida pelas features entre 06/11 e 21/12, e o teto acompanha o custo, sem folga nova.
+TETO_DO_SORTEIO = 57
 TETO_DA_PONTUACAO = 70
 #: A convocação lê, por lista apurada, a leitura do recorte e as três prévias da tela, e cada uma
 #: relia a versão vigente (item 9 da revisão do B1): 199 consultas num Perfil de três listas. Desde

@@ -98,6 +98,21 @@ O usuário aceitou as três recomendações ("Aceito as três"):
 - Q: O cartão por intenção espera a validação? → A: **Sim.** O incremento B espera a validação com a
   equipe; o A segue já (`Q-OP-3`, alternativa A; FR-10025).
 
+### Session 2026-12-21 (decisões do usuário sobre a revisão do #661)
+
+Duas propostas da revisão do PR do B foram levadas ao usuário, que respondeu, em 21/12/2026:
+*"Aceito as duas"*. A terceira questão da revisão — o cartão na primeira dobra a 1440 × 900
+(UX-1701 × R-011) — continua aberta, e o layout não muda até ela.
+
+- Q: "Aviso aos candidatos" aparece no cartão quando o Edital ainda não tem o que avisar? → A:
+  **Não.** A linha sai de "Informar os candidatos" enquanto o Edital não tiver resultado publicado
+  nem chamada comunicada por publicação — os critérios das duas telas que avisam, e não uma regra
+  paralela (FR-10017, FR-10018). Antes, a linha levava a uma página que dizia "Nenhum resultado foi
+  publicado neste Edital ainda".
+- Q: "Retomar as inscrições" deixa a linha do estado das inscrições, para ficar num lugar só? → A:
+  **Não.** O link continua também ao lado de "Inscrições suspensas desde…", como a `194` decidiu em
+  17/12; é a única exceção à regra de um lugar só (FR-10023).
+
 ### Session 2026-12-21 (decisão do usuário: o B não espera a validação)
 
 Nas palavras do usuário, em 21/12/2026: *"quero avançar, comece pelo incremento B"*.
@@ -380,10 +395,17 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
      mostra antes o que ainda está em aberto.
 - **FR-10017**: O cartão MUST ler o **mesmo conjunto de ações** que a página já calcula (a `104`), mais
   as permissões de comunicado e de aviso que o Centro já lê. MUST NOT existir regra de disponibilidade
-  nova: o cartão reparte e nomeia, e não decide.
+  nova: o cartão reparte e nomeia, e não decide. *Desde 21/12 (decisão do usuário):* o aviso pede
+  também **algo a avisar** — resultado publicado vigente, o critério da tela "Avisos aos candidatos",
+  ou chamada comunicada por publicação, o da tela da convocação —, lido pelos mesmos critérios das
+  duas telas, e não por uma regra própria do cartão. Custa até duas consultas `EXISTS`, só a quem
+  envia aviso com a chave ligada e o Processo ativo (SC-3806).
 - **FR-10018**: Uma linha MUST NOT aparecer quando a ação não existe para o Edital, quando a chave que
   a liga está desligada no ambiente, ou quando o estado do Edital não a permite — nem em texto, nem
-  desabilitada. A ação que a `104` mostra desabilitada com motivo MUST NOT aparecer no cartão.
+  desabilitada. A ação que a `104` mostra desabilitada com motivo MUST NOT aparecer no cartão. O aviso
+  sem resultado publicado nem chamada comunicada por publicação conta como incompatível com o estado
+  (decisão de 21/12, FR-10017): a linha não aparece; a consulta do histórico dos avisos continua em
+  "Ações e consultas do Edital", para quem a lê.
 - **FR-10019**: A linha que a pessoa pode praticar MUST levar à tela do ato, onde a autorização e a
   confirmação continuam sendo as de hoje. Nenhuma linha MUST praticar ato.
 - **FR-10020**: A linha de uma ação que existe, está ligada e é compatível com o estado, mas não é da
@@ -395,7 +417,11 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   ao chegar.
 - **FR-10022**: Sem nenhuma linha para a pessoa, o cartão MUST NOT aparecer.
 - **FR-10023**: As ações que vão para o cartão MUST sair de "Ações e consultas do Edital" e de
-  "Interromper o Edital", e cada ação MUST aparecer num lugar só (`Q-OP-2`).
+  "Interromper o Edital", e cada ação MUST aparecer num lugar só (`Q-OP-2`). **Exceção** (decisão do
+  usuário de 21/12): "Retomar as inscrições" MUST continuar também ao lado do estado das inscrições
+  ("Inscrições suspensas desde…"), como a `194` decidiu em 17/12 — ali o link responde ao estado que
+  a linha anuncia, no lugar em que a pessoa lê que o recebimento parou, e não é uma segunda lista de
+  ações.
 - **FR-10024**: A nota de cobertura de Minhas atividades, que hoje manda as ações por intenção "ao
   Centro de Controle de cada Edital", MUST passar a nomear o cartão ("Precisa fazer outra coisa?, no
   Centro de cada Edital").
@@ -454,7 +480,9 @@ Nenhuma entidade nova, nenhuma migration. O que se lê:
   mostra ação inexistente, de chave desligada ou incompatível com o estado — conferido por teste em
   cada cenário e por papel.
 - **SC-3806**: O custo de consulta do Centro não cresce com o cartão (ele lê o conjunto que a página já
-  calculou); o custo da resposta de ato com o bloco é medido e preso em teste.
+  calculou); o custo da resposta de ato com o bloco é medido e preso em teste. *Desde 21/12:* a
+  exceção é a pergunta "há o que avisar?" (FR-10017), até duas consultas `EXISTS`, só para quem envia
+  aviso — medida e presa em teste.
 
 ## Decisões
 

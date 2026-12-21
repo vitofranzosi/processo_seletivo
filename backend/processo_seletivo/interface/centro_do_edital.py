@@ -37,15 +37,18 @@ def _por_intencao(leitura):
     Nenhuma consulta para quem pratica o que o cartão mostra (SC-3806): a condução e o Processo
     ativo vêm do alcance que o andamento já leu, e o comunicado, do bloco que a página já montou.
     O aviso é a pergunta de `base_do_aviso` para o resultado — o papel que envia, ou a condução —,
-    com a chave do envio (FR-10018) e o Processo que ainda aceita avisos.
+    com a chave do envio (FR-10018), o Processo que ainda aceita avisos e, desde 21/12, algo a
+    avisar (`avisos.ha_o_que_avisar`): uma ou duas consultas, só para quem envia.
     """
     from processo_seletivo.avisos.application.comando import envio_habilitado
+    from processo_seletivo.interface import avisos
 
     edital, alcance = leitura.edital, leitura.andamento.alcance
     aviso = (
         envio_habilitado()
         and alcance.ativo
         and (leitura.ator.can("aviso:enviar") or alcance.conduz)
+        and avisos.ha_o_que_avisar(edital)
     )
     return acoes.por_intencao(
         edital,
