@@ -8,7 +8,7 @@ Todas as rotas ficam sob `/gestao/`, com a moldura da gestão, CSP sem inline e 
 | Método | Endereço | Nome | Quem | O quê |
 |---|---|---|---|---|
 | GET | `modelos-de-edital` | `interface:modelos-de-edital` | `edital:elaborar` ou `modelo:curar` | **muda**: duas seções, "Modelos da instituição" e "Modelos do GPS". Parâmetros de sempre: `busca`, `categoria`, `edital` |
-| GET | `modelos-de-edital/gps/<slug:chave>` | `interface:modelo-de-referencia` | idem | o detalhe do modelo do GPS. Com `edital=<uuid>`: a aplicabilidade, o campo da âncora e a ação de usar |
+| GET | `modelos-de-edital/gps/<slug:chave>` | `interface:modelo-de-referencia` | idem | o detalhe do modelo do GPS. Com `edital=<uuid>`: a aplicabilidade e o campo da âncora. Com `edital` e `ancora=AAAA-MM-DD`: também a conferência das datas calculadas e a ação "Usar este modelo com estas datas" (FR-10454). Nada é gravado |
 | POST | `modelos-de-edital/gps/<slug:chave>/aplicar` | `interface:modelo-de-referencia-aplicar` | `edital:elaborar` no escopo do destino | campos `edital`, `ancora` (data, `AAAA-MM-DD`), `revisao`, `chave_idempotencia`, `confirmar_troca` (opcional) |
 
 ## Respostas
@@ -42,9 +42,11 @@ Na ordem da `188` (UX-1122), com o que esta feature acrescenta:
 
 1. "Quando usar".
 2. Com Edital de destino: a aplicabilidade, o campo "Quando abrem as inscrições?" (o rótulo vem da
-   âncora do modelo), a linha de orientação (UX-2103), a frase da verificação (UX-2102) e o botão.
+   âncora do modelo), a linha de orientação (UX-2103), a frase da verificação (UX-2102) e "Calcular
+   as datas". Com a data: a tabela das datas calculadas com as marcas (UX-2108) e "Usar este modelo
+   com estas datas", que envia a mesma data.
 3. "O que vem" e "O que você revisa", lado a lado; "O que você revisa" inclui "Trechos do edital de
-   referência", por seção.
+   referência", com o lugar de cada um, e os anexos esperados em "Anexos".
 4. "O que não vem".
 5. "Leia o modelo inteiro" (FR-10413): o texto de cada seção e o Cronograma em distâncias da âncora,
    recolhidos por padrão.

@@ -46,13 +46,18 @@ Elaborador:
 3. Abra um modelo de sorteio. Confira: "Quando usar", a aplicabilidade, o campo "Quando abrem as
    inscrições?", a frase da verificação, "O que você revisa" com os trechos do edital de referência,
    "Leia o modelo inteiro", a origem e as limitações.
-4. Informe uma data e use o modelo. Esperado: a etapa Identificação com o banner "Este Edital partiu
-   do modelo do GPS…", a versão, a data da âncora e os itens a revisar.
-5. Abra o Cronograma: a data de abertura das inscrições é a informada, e as outras guardam as
-   distâncias do edital de referência.
-6. Declare a extração do sorteio na Classificação, reveja o que o banner aponta e submeta. Esperado:
-   submissão aceita.
-7. Confira no banco que não há Edital publicado nem versão consolidada:
+4. Informe uma data e peça as datas. Esperado: a tabela de cada Evento com a data calculada e o dia
+   da semana, sem nada gravado. Troque a data por uma de daqui a três dias: a publicação do Edital
+   aparece marcada "antes de hoje". Volte a uma data distante.
+5. Use o modelo com estas datas. Esperado: a etapa Identificação com o banner "Este Edital partiu
+   do modelo do GPS…", a versão, a data da âncora e os itens a revisar, com os trechos e os anexos
+   esperados.
+6. Abra o Cronograma: as datas são as que a tabela mostrou. Mude uma e grave: grava como em
+   qualquer Edital.
+7. Declare a extração do sorteio na Classificação, acrescente os anexos esperados na etapa Anexos,
+   reveja o que o banner aponta e submeta. Esperado: submissão aceita (a submissão consulta a Caixa
+   sobre o concurso declarado: pede rede).
+8. Confira no banco que não há Edital publicado nem versão consolidada:
 
 ```bash
 cd backend && uv run python manage.py shell -c "from processo_seletivo.processos.models import Edital; from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada; print(Edital.objects.filter(status__in=['PUBLICADO','ENCERRADO']).count(), VersaoConsolidada.objects.count())"
@@ -64,7 +69,14 @@ Esperado: `0 0`.
 
 Na trilha do Edital, a aplicação diz "a partir do modelo do GPS «nome», versão N". O resumo
 gravado no evento é o `resumo_do_conteudo` da versão N em `editais/referencia/catalogo.py`, e o
-arquivo `editais/referencia/modelos/<chave>/vN.json` continua no repositório.
+arquivo `editais/referencia/modelos/<chave>/vN.json` continua no repositório. A reconstrução, num
+shell, devolve o resumo aplicado do evento:
+
+```bash
+cd backend && uv run python manage.py shell -c "from processo_seletivo.auditoria.models import RegistroAuditoria as R; from processo_seletivo.editais.application.modelos_de_referencia import reconstruir; e=R.objects.filter(operation='APLICAR_MODELO_DE_REFERENCIA').latest('occurred_at'); print(reconstruir(e).resumo == e.detalhe['resumo_aplicado'])"
+```
+
+Esperado: `True`.
 
 ## 4. O guardião (SC-4205, SC-4206)
 

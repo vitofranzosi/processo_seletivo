@@ -12,8 +12,9 @@ curados, e aplicado pelo mesmo núcleo da cópia. Quatro peças:
 1. **O catálogo** (`editais/referencia/`): cada modelo com chave, metadados e versões imutáveis em
    arquivo; um registro de resumos que a suíte confere.
 2. **A aplicação**: o núcleo `copiar_versao` se parte em `copiar_conteudo`, sem mudar o
-   comportamento; o comando novo eleva o conteúdo, desloca o Cronograma pela data-âncora e chama o
-   núcleo. Evento de trilha próprio, com chave, versão, resumo e âncora.
+   comportamento; o comando novo eleva o conteúdo, desloca o Cronograma pela data-âncora — as mesmas
+   datas que o detalhe mostrou antes — e chama o núcleo. Evento de trilha próprio, com chave, versão,
+   os dois resumos, o esquema e a âncora; a aplicação se reconstrói a partir dele (research T-014).
 3. **A biblioteca em duas seções**: "Modelos da instituição" e "Modelos do GPS", com o detalhe do
    modelo do GPS, a leitura do conteúdo, a âncora e a aplicabilidade.
 4. **A verificação**: um teste por modelo, a cada execução da suíte, que aplica, confere as regras
@@ -96,6 +97,7 @@ specs/201-modelos-de-referencia-do-gps/
 ├── contracts/
 │   ├── telas.md
 │   └── arquivo-do-modelo.md
+├── revisao-de-dominio.md   (o roteiro das perguntas de domínio, por modelo)
 ├── checklists/requirements.md
 ├── rastreabilidade.md      (na implementação)
 └── tasks.md
@@ -144,13 +146,15 @@ biblioteca, porque a biblioteca é uma só.
 ## Fases
 
 1. **Fundação**: `copiar_conteudo` extraído, com a suíte da `023` e da `188` verde sem mudança; o
-   pacote do catálogo vazio, com os guardiões de integridade.
+   pacote do catálogo vazio, com os guardiões de integridade; o modelo sintético de teste (research
+   T-015), que deixa todo o código avançar sem esperar a revisão de domínio.
 2. **Domínio**: o deslocamento, a sétima categoria, a integridade do arquivo.
 3. **Aplicação e trilha**: comando, conferência, evento, banner, rótulo da trilha.
 4. **Telas**: biblioteca em duas seções, detalhe, âncora, ponto de partida renomeado.
-5. **Primeira leva**: geração, conferência das limitações, revisão do texto, revisão de domínio — um
-   modelo de cada vez, e cada um só entra no catálogo com o teste T-009 verde. **Esta fase tem portão
-   humano** (FR-10401, FR-10440).
+5. **Primeira leva**: geração, conferência das limitações, revisão do texto, revisão de domínio pelo
+   [roteiro](revisao-de-dominio.md) — um modelo de cada vez, e cada um só entra no catálogo com a
+   verificação verde. **Esta fase tem portão humano** (FR-10401, FR-10440), e corre em paralelo às
+   fases 2 a 4.
 6. **Fechamento**: critério central, matriz de rastreabilidade, `make lint check test-pg`, nota das
    Novidades pela curadoria, `CLAUDE.md` se algo dele mudar.
 

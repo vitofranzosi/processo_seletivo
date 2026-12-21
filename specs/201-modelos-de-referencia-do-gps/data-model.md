@@ -28,8 +28,10 @@ código (D-001); o que é ato — cada aplicação — mora na trilha, como na `
 | `revisao_de_dominio` | catálogo | quem (papel e nome), quando e o que foi revisto; obrigatório (FR-10432) |
 | `conferencia` | catálogo | cada limitação de 16/12: confirmada, resolvida ou mudou (FR-10440) |
 | `conteudo` | `vN.json` | conteúdo canônico com `schemaVersion`; `attachments` vazio |
-| `secoes` | `vN.json` | por chave de seção: `origem` e `trechos[]` (`texto`, `motivo`) |
-| `verificacao` | `vN.json` | impedimentos esperados; por Perfil, a forma da ordem e o efeito esperado da simulação |
+| `origem_das_secoes` | `vN.json` | por chave de seção, o edital e o item de que foi adaptada |
+| `trechos` | `vN.json` | `elemento`, `texto`, `especie` (`instituicao` ou `substituir`), `motivo` |
+| `anexos_esperados` | `vN.json` | `rotulo`, `conteudo`, `por_que_nao_vem` |
+| `verificacao` | `vN.json` | impedimentos esperados; por Perfil, a forma da ordem, o efeito esperado da simulação e a cláusula |
 
 Formato detalhado em [contracts/arquivo-do-modelo.md](contracts/arquivo-do-modelo.md).
 
@@ -45,7 +47,7 @@ continuam no repositório e no registro.
 | `permission` | `edital:elaborar` |
 | `aggregate` | o Edital de destino |
 | `reason` | o resumo do conteúdo |
-| `detalhe` | `versao`, `origem`, `chave`, `nome`, `versao_do_modelo`, `lancada_em`, `resumo`, `edital_de_referencia`, `ancora{evento, data}`, `revisar[]` (research T-007) |
+| `detalhe` | `versao`, `origem`, `chave`, `nome`, `versao_do_modelo`, `lancada_em`, `resumo`, `esquema`, `resumo_aplicado`, `edital_de_referencia`, `ancora{evento, data}`, `revisar[]` (research T-007, T-014) |
 
 ## Idempotência (`IdempotencyRecord`, existente)
 
@@ -59,3 +61,4 @@ Edital mesmo que uma entrega tenha trocado a versão no intervalo.
   referência", "conteudo")`.
 - `editais/application/reaproveitamento.py`: `copiar_conteudo` extraído de `copiar_versao`, sem
   mudança de comportamento.
+- `publicacoes/domain/elevacao.py`: `elevar` ganha o limite `ate=`, com o padrão de hoje (T-014).

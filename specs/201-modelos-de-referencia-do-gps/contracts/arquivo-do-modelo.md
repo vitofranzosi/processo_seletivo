@@ -16,27 +16,36 @@ de geração (research T-012) com chaves ordenadas e indentação de 2, para o d
     "drawMethod": {},
     "…": "o restante de edital_snapshot"
   },
-  "secoes": {
-    "<chave da seção>": {
-      "origem": "Adaptado do Edital 58/2026 do Cefor/Ifes, item 6",
-      "trechos": [
-        {"texto": "cefor.ifes.edu.br", "motivo": "endereço do Cefor"},
-        {"texto": "de 10 a 20 de março", "motivo": "data do edital de referência; não se desloca com a âncora"}
-      ]
-    }
+  "origem_das_secoes": {
+    "<chave da seção>": "Adaptado do Edital 58/2026 do Cefor/Ifes, item 6"
   },
+  "trechos": [
+    {"elemento": "sections/key=informacoes-gerais/content", "texto": "cefor.ifes.edu.br",
+     "especie": "substituir", "motivo": "endereço da página do Cefor"},
+    {"elemento": "profiles/code=MED/name", "texto": "Formação de Mediadores Pedagógicos para EaD",
+     "especie": "substituir", "motivo": "curso do Cefor"},
+    {"elemento": "profiles/code=MED/modalities/code=PPI/normativeRule/foundation",
+     "texto": "Resolução do Conselho Superior do Ifes", "especie": "instituicao",
+     "motivo": "vale para toda Unidade do Ifes"}
+  ],
+  "anexos_esperados": [
+    {"rotulo": "ANEXO III", "conteudo": "Termo de consentimento para tratamento de dados pessoais",
+     "por_que_nao_vem": "nomeia o controlador, que é da Unidade"}
+  ],
   "verificacao": {
     "impedimentos_esperados": ["<código do achado>"],
     "perfis": {
       "<code do Perfil>": {
         "forma": "SORTEIO",
-        "efeito": "ordem pelo sorteio; até <alvo> + <excedente> dentro do corte"
+        "efeito": "ordem pelo sorteio; até <alvo> + <excedente> dentro do corte",
+        "clausula": "itens 6.3 e 6.10"
       },
       "<code de outro Perfil>": {
         "forma": "PONTUACAO",
         "notas": {"…": "notas fictícias por candidato e Etapa"},
         "ordem_esperada": ["…"],
-        "dentro_do_corte": ["…"]
+        "dentro_do_corte": ["…"],
+        "clausula": "itens 9.1 e 9.3"
       }
     }
   }
@@ -49,8 +58,13 @@ de geração (research T-012) com chaves ordenadas e indentação de 2, para o d
 2. `canonical_sha256(conteudo)` é o `resumo_do_conteudo` registrado.
 3. `conteudo.attachments` é vazio, e nenhum `documentRequirements[].attachmentId` é declarado.
 4. O Evento da âncora existe em `conteudo.schedule.events`.
-5. Toda seção de `conteudo.sections` tem entrada em `secoes`, com `origem` não vazia e `trechos`
-   declarado (a lista vazia vale).
+5. Toda seção de `conteudo.sections` tem entrada não vazia em `origem_das_secoes`; `trechos` está
+   declarado (a lista vazia vale), cada trecho com `especie` em `instituicao` ou `substituir`, e o
+   `texto` de cada trecho está no `elemento` que ele aponta.
+9. Todo rótulo de anexo citado no texto do conteúdo ("ANEXO II", "Anexo II") é o `rotulo` de um
+   anexo esperado (FR-10457).
+10. Todo Perfil com marco tem entrada em `verificacao.perfis`, e cada entrada tem `clausula`
+   (FR-10459).
 6. Toda versão no registro tem arquivo, e todo arquivo tem versão no registro.
 7. A versão tem `revisao_de_dominio` preenchida no catálogo.
 8. `conteudo` não traz extração de sorteio, identificação de Edital, Unidade, comissão, autoridade

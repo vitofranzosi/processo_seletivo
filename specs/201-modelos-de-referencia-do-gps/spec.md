@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Clarificada com o usuário em 21/12/2026 (Q-MR-1 a Q-MR-4)
+**Status**: Clarificada com o usuário em 21/12/2026 (Q-MR-1 a Q-MR-4); revista em 21/12 contra as
+quatro decisões (§Revisão de 21/12)
 
 **Input**: "Uma unidade iniciando a operação poderia ter a possibilidade de importar um modelo de
 edital ao invés de iniciar do zero." (usuário, 21/12/2026). Modelos de Edital versionados com o
@@ -112,6 +113,39 @@ recomendação, e o usuário escolheu a recomendada nas quatro.*
   e filtro sobre as duas, um só ponto de partida "Partir de um modelo"; **o curador não edita nem
   oculta modelo do GPS** — retirá-lo é entrega de código. Ver FR-10409, FR-10436 e FR-10438.
 
+### Revisão de 21/12
+
+Uma revisão crítica confrontou spec, plano e tarefas com as quatro decisões. Nenhuma decisão do
+usuário mudou; o que mudou é o que a spec deixava implícito ou errado:
+
+- **As datas calculadas se conferem antes de aplicar** (FR-10454) e continuam editáveis depois
+  (FR-10455). A spec só mostrava distâncias, e uma âncora próxima demais põe no passado os Eventos
+  anteriores às inscrições.
+- **As particularidades do Cefor não moram só nas seções.** O nome de um curso está no Perfil, o canal
+  do Cefor num Evento, a eleição de 2024 num documento: os trechos se declaram onde estiverem, com a
+  espécie — vale para a instituição ou exemplo a substituir (FR-10448, FR-10450).
+- **"Zero anexos" era verdade sobre os arquivos, e não sobre os editais.** Os cinco modelos remetem a
+  anexos que não vêm; os formulários viram anexos esperados (D-004, FR-10456, FR-10457).
+- **O resumo do arquivo não reconstrói o que foi aplicado** depois de um degrau novo de esquema: o
+  evento passa a gravar a versão de esquema e o resumo aplicado (FR-10424, FR-10426, D-010).
+- **A verificação da Classificação** passa a exigir o efeito escrito a partir da cláusula, e não do
+  que a simulação devolve (FR-10459).
+- Duas contradições internas: a FR-10437 prometia a biblioteca sem mudança e a SC-4207 asserções
+  intocadas, e as duas conflitavam com a página em duas seções e com o nome novo do ponto de partida.
+
+### Perguntas ao usuário que não bloqueiam a implementação
+
+- **Q-MR-5 — Formulários-modelo.** Os editais de referência anexam formulários — procuração,
+  autodeclaração, termo de consentimento para tratamento de dados pessoais, declaração da chefia.
+  O GPS deveria distribuí-los com o modelo, como arquivos versionados com o código? *Recomendação:
+  não nesta entrega.* O termo de dados pessoais nomeia o controlador, que é da Unidade, e distribuir
+  arquivos pede resumo, conferência e PDF/A próprios. O modelo os declara como anexos esperados
+  (D-004). Se a resposta for sim, é incremento próprio, depois desta entrega.
+- **Q-MR-6 — Quem faz a revisão de domínio.** Cada versão precisa do registro de quem a revisou, e em
+  que papel (FR-10401). Quem o usuário designa para os modelos 1, 2, 3, 5 e 8? A resposta bloqueia
+  a **inclusão** de cada modelo, e não a implementação: o código avança com um modelo sintético de
+  teste. O roteiro do que essa pessoa decide está em [revisao-de-dominio.md](revisao-de-dominio.md).
+
 ### Datas e Cronograma: o conflito com o domínio
 
 A preferência inicial do usuário é deixar o cronograma por completar, com orientação clara; datas
@@ -144,15 +178,18 @@ estrutura que as Etapas e as publicações próprias exigem.
 Uma Unidade começa a operar numa instalação em que nenhum Edital foi publicado. O Gestor cria o
 Processo e o Edital. O Elaborador abre a composição do Edital vazio e, em "Como começar este
 Edital", escolhe partir de um modelo. A biblioteca mostra os modelos do GPS. Ele abre um, lê quando
-usar, o que vem, o que revisar e o que não vem, vê que o modelo se aplica a este Edital, informa o
-que a aplicação pede e confirma. Cai na etapa Identificação com o rascunho composto e a lista do que
-revisar, e completa o rascunho pelas telas de sempre até a submissão.
+usar, o que vem, o que revisar e o que não vem, e vê que o modelo se aplica a este Edital. Informa
+quando abrem as inscrições, confere a lista das datas que o GPS calculou e confirma. Cai na etapa
+Identificação com o rascunho composto e a lista do que revisar, e completa o rascunho pelas telas
+de sempre — corrige as datas que quiser no Cronograma, declara a extração do sorteio, acrescenta os
+anexos da Unidade — até a submissão.
 
 **Why this priority**: é o objetivo do usuário, e o critério de aceite central da feature.
 
 **Independent Test**: num banco com as Unidades semeadas e **nenhum** Edital publicado nem modelo
-da instituição, um Elaborador aplica cada modelo de referência a um Edital vazio, completa o que a
-composição pede e o submete, sem que nenhuma publicação tenha acontecido antes.
+da instituição, um Elaborador aplica cada modelo de referência a um Edital vazio, com a âncora no
+futuro, completa o que a composição pede e o submete, sem que nenhuma publicação tenha acontecido
+antes.
 
 **Acceptance Scenarios**:
 
@@ -164,7 +201,12 @@ composição pede e o submete, sem que nenhuma publicação tenha acontecido ant
    - a revisão do Edital avança uma vez;
    - a trilha registra a aplicação com a chave, a versão e o resumo do conteúdo aplicado;
    - a composição mostra o banner com o modelo, a versão e os itens a revisar.
-3. **Given** o derivado, **When** a pessoa completa o que falta pelas etapas da composição, **Then**
+3. **Given** o detalhe aberto da composição e uma data informada, **When** a pessoa pede as datas,
+   **Then** vê cada Evento com o início e o término calculados e o dia da semana, com as datas
+   anteriores a hoje e as de sábado ou domingo marcadas, e nada foi gravado.
+4. **Given** o derivado, **When** a pessoa altera a data de um Evento no Cronograma, **Then** a
+   gravação é a de qualquer Edital: nada no derivado prende as datas à âncora.
+5. **Given** o derivado, **When** a pessoa completa o que falta pelas etapas da composição, **Then**
    a submissão o aceita, e ele segue a homologação e a publicação como qualquer outro.
 
 ---
@@ -173,7 +215,9 @@ composição pede e o submete, sem que nenhuma publicação tenha acontecido ant
 
 Uma entrega do GPS lança a versão 2 de um modelo de referência. Um derivado da versão 1, ainda em
 elaboração, continua dizendo que partiu da versão 1, com o resumo do conteúdo dela; nada nele muda.
-Quem audita encontra, no repositório, o conteúdo exato daquela versão pelo resumo registrado.
+Quem audita encontra, no repositório, o conteúdo daquela versão pelo resumo registrado, e reconstrói
+o que chegou ao rascunho — o arquivo, elevado até o esquema registrado e deslocado pela âncora
+registrada — mesmo depois de uma atualização do GPS que mudou o esquema.
 
 **Why this priority**: é a regra constitucional — independência e versão — aplicada a uma origem que
 muda a cada entrega.
@@ -190,6 +234,9 @@ repositório; a aplicação seguinte entrega a versão 2.
    versão do modelo de que ele é o resumo.
 3. **Given** um modelo retirado do catálogo numa entrega, **When** alguém abre um derivado dele,
    **Then** o banner continua lendo do evento, e o modelo não é mais oferecido.
+4. **Given** um evento de aplicação gravado antes de uma entrega que acrescentou um degrau ao
+   esquema, **When** alguém reconstrói a aplicação a partir do evento, **Then** o resultado tem o
+   resumo aplicado que o evento gravou.
 
 ---
 
@@ -210,10 +257,14 @@ falhar com a chave do modelo e a mensagem do domínio.
 1. **Given** uma regra que passa a recusar um valor de um modelo, **When** a suíte roda, **Then** o
    teste daquele modelo falha com a recusa.
 2. **Given** um modelo de sorteio, **When** a suíte o aplica e simula a Classificação com dados
-   fictícios, **Then** confere que a ordem sai do sorteio, por Perfil, com o corte declarado.
+   fictícios, **Then** confere que a ordem sai do sorteio, por Perfil e por lista, com o corte
+   declarado, e — no modelo com reserva — o destino da vaga reservada sem candidato, como a Regra
+   Normativa declara.
 3. **Given** um modelo por pontuação, **When** a suíte simula com notas fictícias, **Then** confere a
-   ordem e o corte esperados para aquelas notas.
-4. **Given** qualquer modelo que passa no teste, **Then** nada na suíte, na tela ou na documentação
+   ordem, o desempate e quem fica dentro do corte para aquelas notas.
+4. **Given** o efeito esperado de cada simulação, **Then** ele foi escrito a partir da cláusula do
+   edital de referência, citando o item, e não copiado do que a simulação produziu.
+5. **Given** qualquer modelo que passa no teste, **Then** nada na suíte, na tela ou na documentação
    afirma que o modelo é adequado: o teste prova compatibilidade, e não adequação.
 
 ---
@@ -221,14 +272,17 @@ falhar com a chave do modelo e a mensagem do domínio.
 ### User Story 4 — A pessoa sabe o que revisar, e de onde veio o texto (Priority: P1)
 
 No banner e no detalhe, o Elaborador vê o que revisar, por categoria, com o caminho para cada etapa:
-as datas calculadas, as vagas, as seções de texto e os trechos próprios do Cefor em cada uma, os
-fundamentos normativos. Vê também de que edital de referência o modelo foi adaptado.
+as datas calculadas, as vagas, as seções de texto, os trechos próprios do Cefor onde quer que estejam
+— no texto, no nome de um Perfil, de um Evento, de um documento —, os anexos que a Unidade precisa
+acrescentar e os fundamentos normativos. Vê também de que edital de referência o modelo foi
+adaptado. Nada disso vai ao documento do Edital.
 
 **Why this priority**: o principal risco de qualquer modelo é publicar contexto de outra oferta
 (`188`, US4). No modelo de referência o contexto é o do Cefor, e ele precisa ser nomeado.
 
 **Independent Test**: aplicado um modelo de referência, o banner nomeia cada item das categorias da
-`188` e, para cada seção com trecho próprio do Cefor, a seção e o trecho.
+`188`, cada trecho próprio do Cefor com o lugar onde está e cada anexo esperado; a prévia do
+documento do derivado não contém a origem, as limitações nem os motivos dos trechos.
 
 **Acceptance Scenarios**:
 
@@ -285,8 +339,18 @@ instituição.
   Unidade do Edital no ato de publicar, como na `188`.
 - **Mesma chave, data-âncora diferente.** A repetição com a mesma chave de idempotência e outra
   data é conflito de chave, e não aplicação nova: a data é parte do que se pediu.
-- **Seção sem trecho próprio do Cefor.** A lista vazia é declaração, e não ausência: a seção diz que
-  foi revista e que nada nela é próprio do Cefor.
+- **Elemento sem trecho próprio do Cefor.** A lista vazia é declaração, e não ausência: o modelo
+  diz que foi revisto e que nada nele é próprio do Cefor.
+- **Âncora que põe Eventos antes de hoje.** A âncora é o início das inscrições, e Eventos como a
+  publicação do Edital vêm antes dela: uma data próxima demais os põe no passado. A conferência das
+  datas os marca antes de aplicar (FR-10454). Aplicado assim, a submissão os acusa como advertência,
+  como acusa hoje, e o período de inscrições vencido continua impedindo a publicação (`028`).
+- **Data calculada num sábado ou domingo.** O GPS não conhece feriados; a conferência marca o fim
+  de semana, e a pessoa decide.
+- **Remissão a anexo.** O texto do edital de referência remete a anexos ("conforme o Anexo II").
+  O cronograma, os documentos e o barema o GPS publica estruturados, e a remissão a eles se
+  reescreve; os formulários (procuração, autodeclaração, termo de dados pessoais, declaração da
+  chefia) a Unidade acrescenta, e o modelo os declara como anexos esperados (FR-10456, FR-10457).
 - **Nome igual ao de um modelo da instituição.** Os dois aparecem, cada um com a sua origem; a
   origem desfaz a ambiguidade no cartão, no banner e na trilha.
 
@@ -316,8 +380,10 @@ instituição.
   controle de versão.
 - **FR-10405**: O conteúdo MUST estar no formato do conteúdo canônico do Edital, com a versão de
   esquema em que foi escrito, e MUST ser elevado na leitura como o da versão publicada (D-002).
-- **FR-10406**: O conteúdo de um modelo de referência MUST NOT ter anexos. A suíte MUST recusar um
-  modelo que os declare (D-004).
+- **FR-10406**: O conteúdo de um modelo de referência MUST NOT ter arquivo anexo. A suíte MUST
+  recusar um modelo que declare anexo ou documento exigido que aponte anexo (D-004). Os anexos que o
+  edital de referência tinha e o GPS não publica estruturados MUST ser declarados como anexos
+  esperados (FR-10456).
 - **FR-10407**: O conteúdo MUST NOT trazer extração de sorteio, identificação de Edital, Unidade,
   comissão, autoridade, agenda nem dado operacional de nenhum certame.
 - **FR-10408**: Retirar um modelo do catálogo numa entrega MUST deixar de oferecê-lo, e MUST manter
@@ -342,8 +408,9 @@ instituição.
   - que o GPS confere a compatibilidade do modelo a cada entrega, e que a adequação ao certame é de
     quem compõe e de quem homologa.
 - **FR-10413**: O detalhe MUST oferecer a leitura do conteúdo inteiro do modelo antes de aplicar:
-  o texto de cada seção e o Cronograma em distâncias da data-âncora ("3 dias depois do início das
-  inscrições"). Ele MUST NOT ter uma segunda renderização do documento do Edital.
+  o texto de cada seção, os nomes de Perfis, Etapas e documentos, e o Cronograma em distâncias da
+  data-âncora ("3 dias depois do início das inscrições") ou, com a data informada, em datas
+  calculadas (FR-10454). Ele MUST NOT ter uma segunda renderização do documento do Edital.
 - **FR-10414**: Aberto a partir da composição de um Edital vazio, o detalhe MUST mostrar a
   aplicabilidade a esse Edital, pela aplicação desfeita da `188` (FR-9029).
 - **FR-10415**: A biblioteca MUST NOT mostrar estado vazio enquanto houver modelo de referência
@@ -375,15 +442,21 @@ instituição.
   modelo da instituição e do reaproveitamento, com:
   - a origem (modelo de referência do GPS);
   - a chave, o nome no instante e a versão do modelo;
-  - o resumo SHA-256 do conteúdo aplicado;
+  - o resumo SHA-256 do conteúdo do modelo, como está no arquivo;
+  - a versão de esquema do GPS no instante da aplicação;
+  - o resumo SHA-256 do conteúdo aplicado, depois da elevação e do deslocamento e antes das
+    identidades novas;
   - o edital de referência de que o modelo foi adaptado;
   - os itens a revisar;
   - a data-âncora informada.
 - **FR-10425**: O banner e a trilha do derivado MUST ser lidos do evento, e MUST NOT depender do
   catálogo atual: uma versão nova, um nome novo ou a retirada do modelo não mudam o que o derivado
   diz de si.
-- **FR-10426**: O resumo registrado MUST identificar, sem ambiguidade, uma versão do catálogo no
-  repositório.
+- **FR-10426**: A chave e a versão registradas MUST identificar um arquivo do catálogo no
+  repositório, e o resumo do conteúdo do modelo MUST conferir com ele. A partir do evento, MUST ser
+  possível reconstruir o conteúdo aplicado — o arquivo, elevado até a versão de esquema registrada e
+  deslocado pela âncora registrada — e conferi-lo pelo resumo aplicado, também depois de entregas
+  que acrescentaram degraus ao esquema (D-010).
 - **FR-10427**: A trilha MUST permitir listar as aplicações de cada modelo de referência, por chave e
   por versão.
 
@@ -391,7 +464,8 @@ instituição.
 
 - **FR-10428**: Os itens a revisar de um modelo de referência MUST seguir a regra fechada da `188`
   (FR-9032), e MUST acrescentar uma categoria, "trechos do edital de referência", com cada trecho
-  próprio do Cefor declarado em cada seção (FR-10450).
+  próprio do Cefor declarado e o elemento onde está (FR-10450). Os anexos esperados MUST entrar na
+  categoria "anexos" da `188`, como anexos a acrescentar (FR-10456).
 - **FR-10429**: O banner do derivado MUST mostrar, em toda etapa e enquanto o Edital estiver em
   elaboração, o nome do modelo, a origem "modelo do GPS", a versão e os itens a revisar com o
   caminho para cada etapa, pelo molde da `188` (FR-9033), e MUST NOT conter link para página de
@@ -423,8 +497,10 @@ instituição.
   instituição não oferecido (FR-9039).
 - **FR-10436**: O curador MUST NOT editar, atualizar, descontinuar, reativar nem ocultar um modelo
   de referência. Deixar de oferecê-lo é retirá-lo do catálogo numa entrega (FR-10408).
-- **FR-10437**: A biblioteca curada, a aplicação de modelo da instituição, o reaproveitamento e a
-  importação MUST continuar com o mesmo comportamento observável.
+- **FR-10437**: A curadoria, a aplicação de modelo da instituição, o banner e a trilha dos derivados
+  dela, o reaproveitamento e a importação MUST continuar com o mesmo comportamento observável. O que
+  muda na biblioteca é só o que as FR-10409, FR-10411, FR-10415 e FR-10438 mudam: a página em duas
+  seções, o estado vazio e o nome do ponto de partida.
 - **FR-10438**: O ponto de partida "Partir de um modelo da instituição" da etapa Identificação
   MUST passar a se chamar "Partir de um modelo" e levar às duas seções, nas mesmas condições de
   hoje: Edital em elaboração, rascunho vazio e permissão de elaborar. O número de pontos de partida
@@ -460,19 +536,57 @@ instituição.
 
 #### O texto de referência (Q-MR-2)
 
-- **FR-10448**: As seções do modelo MUST trazer texto de referência revisado: o texto do edital de
-  referência, reescrito de forma genérica onde só valia para o Cefor, e não a cópia integral do
-  edital.
+- **FR-10448**: Todo texto livre do modelo que vai ao documento do Edital MUST ser texto de
+  referência revisado: o texto do edital de referência, reescrito de forma genérica onde só valia
+  para o Cefor, e não a cópia integral. Isso alcança as seções e também os nomes e as descrições de
+  Perfis, Modalidades, Eventos, Etapas, critérios e documentos exigidos, e o fundamento das Regras
+  Normativas.
 - **FR-10449**: Cada seção MUST declarar de que edital de referência foi adaptada.
-- **FR-10450**: Cada seção MUST declarar a lista dos trechos próprios do Cefor que permaneceram no
-  texto — contatos, nomes de curso, polos, resoluções, endereços —, cada um com o motivo de ter
-  ficado. A lista vazia MUST ser declarada como tal.
-- **FR-10451**: A origem e os trechos próprios MUST ficar **fora** do texto da seção: aparecem no
-  detalhe e no banner, e nunca no documento do Edital.
-- **FR-10452**: A suíte MUST falhar quando uma seção não declara a origem ou a lista de trechos
-  próprios. O texto em si, e se a lista está completa, são da revisão de domínio (FR-10433).
+- **FR-10450**: O modelo MUST declarar a lista dos trechos próprios do Cefor que permaneceram, onde
+  quer que estejam — no texto de uma seção, no nome de um Perfil ou de um Evento, na descrição de um
+  documento —, cada um com o elemento onde está, a espécie e o motivo:
+  - **vale para a instituição**: por exemplo, a Resolução do Conselho Superior do Ifes que
+    fundamenta a reserva de vagas, que vale para qualquer Unidade do Ifes;
+  - **exemplo a substituir**: por exemplo, o nome de um curso do Cefor, o endereço da página do
+    Cefor ou uma data escrita no texto, que a Unidade troca pelo seu.
+  A lista vazia MUST ser declarada como tal.
+- **FR-10451**: A origem, as limitações e os motivos dos trechos MUST ficar **fora** do conteúdo:
+  aparecem no detalhe e no banner, e nunca no documento do Edital. Os trechos em si estão no texto,
+  e vão ao documento se a pessoa não os trocar: a lista os aponta, e a homologação é o portão (D-008).
+- **FR-10452**: A suíte MUST falhar quando uma seção não declara a origem, quando o modelo não
+  declara a lista de trechos, ou quando um trecho declarado não está no elemento que diz. O texto em
+  si, e se a lista está completa, são da revisão de domínio (FR-10433).
 - **FR-10453**: Nada desta feature MUST acrescentar regra de validação à submissão ou à publicação:
   as advertências e os impedimentos de hoje continuam sendo os únicos.
+
+#### A conferência das datas, os anexos esperados e a Classificação (revisão de 21/12)
+
+- **FR-10454**: Com a data-âncora informada, o detalhe MUST mostrar, antes de aplicar e sem gravar
+  nada, cada Evento do modelo com o início e o término calculados e o dia da semana, marcando as
+  datas anteriores ao dia de hoje e as que caem em sábado ou domingo. A pessoa MUST poder trocar a
+  data e calcular de novo; aplicar MUST usar exatamente as datas mostradas.
+- **FR-10455**: Depois de aplicadas, as datas MUST ser Eventos comuns do rascunho, editáveis no
+  Cronograma como as de qualquer Edital. Nenhuma parte desta feature MUST prender uma data à âncora,
+  recalcular datas depois da aplicação ou impedir sua edição.
+- **FR-10456**: Cada versão MUST declarar os **anexos esperados**: os anexos que o edital de
+  referência tinha e o GPS não publica estruturados (formulários como procuração, autodeclaração,
+  termo de consentimento para tratamento de dados pessoais, declaração da chefia), cada um com o
+  rótulo, o que precisa conter e por que não vem. O detalhe e o banner MUST listá-los como anexos a
+  acrescentar na etapa Anexos.
+- **FR-10457**: No texto do modelo, a remissão a um anexo que o GPS publica estruturado — o
+  cronograma, a lista de documentos, o barema — MUST ser reescrita para a parte do documento do GPS
+  que o substitui. Toda outra remissão a anexo MUST usar o rótulo de um anexo esperado, e a suíte
+  MUST falhar quando o texto cita rótulo de anexo que não é esperado.
+- **FR-10458**: A suíte MUST conferir que a prévia do documento de cada derivado testado não contém
+  a origem das seções, as limitações nem os motivos dos trechos.
+- **FR-10459**: O efeito esperado da Classificação de cada modelo (FR-10430) MUST ser escrito a
+  partir das cláusulas do edital de referência, com o item citado, antes de a simulação rodar, e
+  MUST cobrir, onde o modelo os tem:
+  - a ordem pelo sorteio, por Perfil e por lista, e o corte (alvo e excedente);
+  - a Etapa governada pelo corte, e quem ela alcança;
+  - a Etapa restrita a uma lista, e o efeito do desfecho dela;
+  - a vaga reservada sem candidato e para onde vai;
+  - a ordem por pontuação, os pesos, o desempate e o cadastro de reserva limitado.
 
 ### Requisitos de experiência
 
@@ -486,9 +600,16 @@ instituição.
   seu.
 - **UX-2103**: A data-âncora é um campo de data no próprio detalhe, junto da ação de aplicar,
   rotulado pelo nome da âncora ("Quando abrem as inscrições?"), com uma linha de orientação: as
-  outras datas vêm na mesma distância do edital de referência, e você revê cada uma no Cronograma.
-- **UX-2106**: No banner e no detalhe, os trechos do edital de referência se agrupam por seção, com
-  o caminho para a etapa Conteúdo, como as demais categorias da `188` (UX-1126).
+  outras datas vêm na mesma distância do edital de referência, e você pode mudar qualquer uma no
+  Cronograma depois.
+- **UX-2108**: A conferência das datas (FR-10454) é uma tabela de duas colunas no estreito — o
+  Evento e a data calculada com o dia da semana —, com a marca escrita em palavras ("antes de hoje",
+  "sábado"), e não só em cor. A ação de aplicar fica abaixo dela: "Usar este modelo com estas
+  datas".
+- **UX-2106**: No banner e no detalhe, os trechos do edital de referência se agrupam pela etapa da
+  composição em que se corrigem — Conteúdo para o texto das seções, Perfis para o nome de um curso,
+  Cronograma para o nome de um Evento —, cada um com o lugar e o caminho para a etapa, no molde das
+  demais categorias da `188` (UX-1126).
 - **UX-2107**: As duas seções da biblioteca usam os cartões da `188` (UX-1120), com a etiqueta de
   origem como primeira etiqueta.
 - **UX-2104**: Todas as telas seguem o design system da gestão, sem estilo ou script inline (CSP), e
@@ -501,12 +622,13 @@ instituição.
 - **Modelo de referência**: chave, nome, finalidade, categoria, origem, limitações e a versão atual.
   Mora no código, e não no banco.
 - **Versão do modelo de referência**: o conteúdo canônico fixo, o número, o resumo SHA-256, a data
-  de lançamento, a conferência das limitações e o registro da revisão de domínio. Imutável depois
-  de lançada.
+  de lançamento, a origem das seções, os trechos próprios do Cefor, os anexos esperados, o efeito
+  esperado da Classificação, a conferência das limitações e o registro da revisão de domínio.
+  Imutável depois de lançada.
 - **Registro de resumos**: a lista de toda versão lançada e do resumo dela, no repositório; é o que
   torna detectável a versão alterada.
-- **Evento de aplicação (trilha, existente)**: registra no derivado a origem, a chave, a versão, o
-  resumo e os itens a revisar.
+- **Evento de aplicação (trilha, existente)**: registra no derivado a origem, a chave, a versão, os
+  dois resumos, a versão de esquema, a âncora e os itens a revisar.
 
 ## Success Criteria *(mandatory)*
 
@@ -515,7 +637,9 @@ instituição.
 - **SC-4200** *(critério de aceite central)*: Numa instalação **sem nenhum Edital publicado**, um
   Elaborador encontra um modelo na biblioteca, entende pelo detalhe o que ele sugere, aplica-o a um
   Edital vazio e completa o rascunho pelas telas existentes até a submissão ser aceita — sem
-  nenhuma publicação antes, fictícia ou não. Coberto em teste para cada modelo da primeira leva.
+  nenhuma publicação antes, fictícia ou não. Coberto em teste, pelas telas e com a âncora no
+  futuro, para cada modelo da primeira leva; "entende o que ele sugere" é da validação humana
+  (SC-4209).
 - **SC-4201**: Depois do deploy, sem nenhum passo adicional, 100% dos modelos do catálogo aparecem
   na biblioteca, e o deploy grava zero linha.
 - **SC-4202**: Em 100% das aplicações testadas, o derivado tem as contagens do conteúdo do modelo
@@ -528,9 +652,15 @@ instituição.
   modelo, em 100% dos casos de prova.
 - **SC-4206**: Alterar o conteúdo de uma versão lançada sem lançar outra faz a suíte falhar.
 - **SC-4207**: A suíte existente da biblioteca curada, do reaproveitamento e da importação passa sem
-  alteração de asserção.
+  alteração de asserção, exceto as que citam o nome do ponto de partida e o estado vazio da
+  biblioteca, que as FR-10438 e FR-10415 mudam.
 - **SC-4208**: As telas não têm rolagem horizontal a 375 px e não registram violação de política de
   conteúdo no navegador.
+- **SC-4210**: Em 100% dos derivados testados, a reconstrução a partir do evento confere com o resumo
+  aplicado, inclusive num caso de prova com um degrau de esquema acrescentado depois da aplicação.
+- **SC-4211**: A prévia do documento de 100% dos derivados testados não contém a origem das seções,
+  as limitações nem os motivos dos trechos; o texto de 100% dos modelos não cita rótulo de anexo que
+  não seja esperado.
 - **SC-4209** *(validação humana, pendente)*: Numa sessão com a equipe, um elaborador que nunca usou
   o GPS escolhe o modelo adequado a um problema descrito e chega a um rascunho completo em menos
   tempo do que compondo do zero.
@@ -547,6 +677,8 @@ instituição.
   dezenas de kilobytes.
 - A elevação de esquema continua sendo a forma de ler conteúdo antigo.
 - A suíte roda contra PostgreSQL no CI; o teste de cada modelo roda ali.
+- A submissão de um derivado de sorteio consulta a Caixa sobre o concurso declarado, como a de
+  qualquer Edital (`116`): em produção pede rede, e na suíte usa a fonte simulada de sempre.
 
 ## Out of Scope
 
@@ -556,7 +688,8 @@ instituição.
 - Deslocamento do cronograma por data de referência no reaproveitamento e nos modelos da
   instituição: o desta feature vale só para os modelos de referência.
 - Ocultar um modelo de referência numa instalação (Q-MR-4).
-- Anexos em modelo de referência (D-004).
+- Arquivo anexo em modelo de referência, inclusive formulários-modelo distribuídos com o GPS
+  (D-004); a pergunta Q-MR-5 ao usuário decide se uma entrega futura os distribui.
 - Condição de exigência em documento da inscrição (achado A-2) e as demais lacunas de domínio de
   16/12: os modelos as levam como limitações conhecidas.
 - Os modelos 4, 6 e 7 do catálogo de 16/12, até a revisão de domínio deles.
@@ -618,12 +751,22 @@ volta do núcleo, e como cada uma se resolve:
 | A origem no banner | o Edital-base, a Unidade e a data da versão, lidos do evento | o modelo do GPS, a versão e o edital de referência, lidos do evento |
 | A elegibilidade | a base `PUBLICADO` ou `ENCERRADO` | estar no catálogo da entrega instalada |
 
-### D-004 — Sem anexos, nesta entrega
+### D-004 — Sem arquivo anexo, com os anexos esperados declarados
 
-Os oito modelos de 16/12 têm zero anexos. Um anexo exigiria distribuir bytes com o código, com
-resumo e conferência próprios, para nenhum modelo que o use. Se um modelo futuro precisar, a spec
-dele decide. A suíte recusa o modelo que declare anexo (FR-10406), para que o núcleo nunca procure
-no banco um artefato que não existe.
+Os oito modelos de 16/12 têm zero arquivos anexos — mas porque a importação não carrega bytes, e não
+porque os editais de referência não tivessem anexos. A revisão de 21/12 contou, nas advertências da
+construção, de 2 a 10 remissões a anexo sem destino em cada um dos cinco da primeira leva. O anexo I
+é o cronograma em todos, e o GPS o publica estruturado; os outros são formulários: o termo de
+consentimento para tratamento de dados pessoais (58/2026, 28/2026), a procuração (69/2026), a
+autodeclaração (28/2026), o requerimento de matrícula (28/2026) e a declaração da chefia (47/2025).
+
+Distribuir esses formulários exigiria bytes com o código, com resumo, conferência e PDF/A próprios,
+e um formulário que é da Unidade — o termo de dados pessoais nomeia o controlador. Por isso, nesta
+entrega: nenhum arquivo; a remissão ao que o GPS publica estruturado se reescreve; e cada formulário
+vira anexo esperado, listado no detalhe e no banner, que a Unidade acrescenta na etapa Anexos com o
+rótulo que o texto cita (FR-10456, FR-10457). A suíte recusa o arquivo anexo (FR-10406), para que o
+núcleo nunca procure no banco um artefato que não existe. Se a instituição preferir distribuir os
+formulários, é Q-MR-5.
 
 ### D-005 — Versão lançada é imutável, e fica no repositório
 
@@ -654,9 +797,30 @@ esquecido, e travar a submissão por ele seria regra nova de publicação — o 
 itens a revisar. A lista ao lado do texto orienta sem mudar o que se publica; a homologação continua
 sendo o portão humano.
 
+**O que isso garante, e o que não garante** (revisão de 21/12). Garante que a origem, as limitações e
+os motivos nunca vão ao documento (FR-10451, FR-10458). Não garante que nenhuma particularidade do
+Cefor vá: o trecho do tipo "exemplo a substituir" está no texto de propósito, e sai publicado se a
+pessoa não o trocar. A lista o aponta onde estiver — e não só nas seções, porque o nome de um curso
+do Cefor mora no Perfil, e o canal do Cefor no nome de um Evento (FR-10450).
+
 ### D-009 — Uma biblioteca, duas seções, e a instituição primeiro
 
 Escolhida a opção de Q-MR-4 pelo usuário em 21/12. A seção da instituição vem primeiro porque os
 modelos dela nasceram de Editais que a própria instalação publicou; a do GPS é o ponto de partida de
 quem ainda não tem nenhum. Ocultar um modelo do GPS pediria tabela, tela e trilha para um caso que
 não existe numa instalação de uma instituição só; retirá-lo é entrega de código, revista por spec.
+
+### D-010 — A aplicação se reconstrói pelo esquema e pelo resumo, sem tabela nova
+
+O arquivo da versão é imutável, mas o que chega ao rascunho é o arquivo **elevado**, e a elevação
+muda a cada degrau de esquema. Um resumo só do arquivo identifica o modelo e não prova o que foi
+aplicado. Por isso o evento grava também a versão de esquema do instante e o resumo do conteúdo
+aplicado — elevado e deslocado, antes das identidades novas, que são aleatórias.
+
+A reconstrução é determinística porque a elevação só acrescenta chaves que faltam, com o valor da
+ausência, e nunca reescreve a que existe ("sem inventar nada", `publicacoes/domain/elevacao.py`):
+elevar até a versão registrada — um limite que a função de elevação ganha — reproduz o que foi
+aplicado, e o resumo aplicado o confere. Guardar o conteúdo aplicado inteiro no evento também
+reconstruiria, mas poria dezenas de kilobytes em cada registro da trilha; uma tabela própria
+quebraria a promessa de nenhuma migration. Se um dia um degrau precisar reescrever chave existente,
+a reconstrução deixa de valer, e o guardião da elevação precisa dizer isso no PR que o fizer.

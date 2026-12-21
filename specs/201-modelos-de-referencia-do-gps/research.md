@@ -34,13 +34,15 @@ canônico tem dezenas de kilobytes por versão e não se lê como configuração
 
 ## T-002 — O arquivo de uma versão
 
-**Decisão.** Cada `vN.json` tem três membros:
+**Decisão.** Cada `vN.json` tem cinco membros:
 
 | Membro | O que é | Entra no resumo do conteúdo? |
 |---|---|---|
 | `conteudo` | o conteúdo canônico, com `schemaVersion`, na forma de `edital_snapshot` | **sim** — é o que se aplica |
-| `secoes` | por chave de seção: a origem (FR-10449) e os trechos próprios do Cefor, cada um com o motivo (FR-10450) | não |
-| `verificacao` | o efeito esperado da simulação da Classificação, por Perfil (FR-10430), e os impedimentos esperados da submissão (a extração do sorteio) | não |
+| `origem_das_secoes` | por chave de seção, de que edital e item foi adaptada (FR-10449) | não |
+| `trechos` | cada trecho próprio do Cefor: o elemento onde está (caminho no conteúdo), o texto, a espécie — `instituicao` ou `substituir` — e o motivo (FR-10450) | não |
+| `anexos_esperados` | rótulo, o que precisa conter e por que não vem (FR-10456) | não |
+| `verificacao` | os impedimentos esperados da submissão e, por Perfil, o efeito esperado da Classificação, com o item do edital que o sustenta (FR-10459) | não |
 
 Dois resumos, cada um com uma função:
 
@@ -97,7 +99,7 @@ e um segundo salto de revisão (FR-10417, FR-10418).
 
 | Dependência | Onde está | Como se resolve |
 |---|---|---|
-| Anexos por `artifactId` | `_copiar_anexos`, `reaproveitamento.py:238` | O conteúdo de referência tem `attachments: []`; o laço não roda. O guardião recusa versão com anexo ou com `documentRequirements[].attachmentId` (FR-10406, D-004 da spec) |
+| Anexos por `artifactId` | `_copiar_anexos`, `reaproveitamento.py:238` | O conteúdo de referência tem `attachments: []`; o laço não roda. O guardião recusa versão com anexo ou com `documentRequirements[].attachmentId` (FR-10406, D-004 da spec). Os formulários que o edital de referência anexava viram `anexos_esperados`, e o guardião confere que todo rótulo de anexo citado no texto é esperado (FR-10457), pela mesma leitura que a advertência `attachment_cited_without_label` da composição já faz |
 | Identificação da versão no evento | `modelos.py:536-560` grava `reason=versao.pk` | Operação própria (T-007); `reason` é o resumo do conteúdo, que identifica a versão como o `pk` identifica a versão publicada |
 | Origem no banner | `views.py:5880-5990`, `_origem_por_modelo` | Um terceiro ramo, `_origem_por_modelo_de_referencia`, lido só do `detalhe` do evento |
 | Rótulo da trilha | `_motivo_legivel`, `views.py` | Um ramo para a operação nova: "a partir do modelo do GPS «nome», versão N" |
@@ -121,6 +123,12 @@ e um segundo salto de revisão (FR-10417, FR-10418).
 **Razão.** Uma função pura se testa sem banco, com os casos que importam: âncora no meio do
 cronograma, Evento sem término, virada de ano, data no passado.
 
+**A conferência antes de aplicar (FR-10454) é a mesma função.** O detalhe com `ancora=` chama
+`deslocar` sobre o conteúdo elevado e mostra `schedule.events` deslocados — nome, início, término,
+dia da semana e as marcas "antes de hoje" e "sábado"/"domingo" —, sem transação. A aplicação chama a
+mesma função com a mesma data, e por isso aplica exatamente o que foi mostrado. Nada guarda as datas
+entre os dois pedidos: a data viaja no formulário.
+
 **Achado a registrar, não a resolver.** As datas citadas **no texto** das seções ("as inscrições vão
 de 10 a 20 de março") não se deslocam. Elas entram na lista de trechos próprios da seção
 (FR-10450), com o motivo "data do edital de referência".
@@ -135,7 +143,9 @@ detalhe = {
   "versao": 1,                       # do formato do detalhe
   "origem": "referencia",
   "chave": "...", "nome": "...", "versao_do_modelo": N, "lancada_em": "AAAA-MM-DD",
-  "resumo": "<sha256 do conteúdo>",
+  "resumo": "<sha256 do conteúdo do arquivo>",
+  "esquema": 29,                     # SCHEMA_VERSION no instante
+  "resumo_aplicado": "<sha256 do conteúdo elevado e deslocado, antes das identidades novas>",
   "edital_de_referencia": "Edital 58/2026 do Cefor/Ifes",
   "ancora": {"evento": "<nome>", "data": "AAAA-MM-DD"},
   "revisar": [... itens, inclusive os trechos ...]
@@ -153,9 +163,15 @@ recente continua descrevendo o rascunho de agora, como a `188` já decidiu.
 ## T-008 — Itens a revisar e a categoria nova
 
 **Decisão.** `itens_a_revisar(conteudo)` continua como está. Para a referência, uma função irmã
-acrescenta a categoria `trechos` ("Trechos do edital de referência", etapa `conteudo`) a partir de
-`secoes` do arquivo. `CATEGORIAS_A_REVISAR` ganha a sétima entrada, que nunca aparece num modelo da
-instituição.
+acrescenta a categoria `trechos` ("Trechos do edital de referência") a partir de `trechos` do
+arquivo, e põe os `anexos_esperados` na categoria `anexos`. `CATEGORIAS_A_REVISAR` ganha a sétima
+entrada, que nunca aparece num modelo da instituição.
+
+**A etapa do trecho é a do elemento, e não a da categoria.** As outras categorias se corrigem numa
+etapa só; o trecho, onde ele estiver: `sections` na Conteúdo, `profiles` (nome, Modalidade, Regra
+Normativa) na Perfis, `schedule` na Cronograma, `stages` na Etapas, `documentRequirements` na
+Inscrição. Cada item de trecho leva a sua etapa, derivada do primeiro segmento do `elemento`, e o
+banner agrupa os trechos por etapa dentro da categoria.
 
 **Razão.** O banner já agrupa por categoria e leva à etapa (`itens_por_categoria`); uma categoria a
 mais entra no mesmo molde (UX-2106).
@@ -182,9 +198,27 @@ mais entra no mesmo molde (UX-2106).
 5. **Comportamento**: para cada marco, a simulação com dados fictícios —
    `sorteios.application.simulacao.simular_sorteio` nos de sorteio, com um material fixo;
    `classificacao.application.previa.simular` nos de pontuação, com notas dadas — e a conferência
-   do efeito declarado em `verificacao`: a ordem sai do sorteio e respeita o corte; para as notas
-   dadas, a ordem e quem fica dentro do corte.
+   do efeito declarado em `verificacao`. **O efeito se escreve a partir da cláusula, com o item, antes
+   de a simulação rodar** (FR-10459): copiar o que a simulação devolve faria o teste confirmar a si
+   mesmo. O que cada modelo da primeira leva verifica:
+
+   | Modelo | Comportamentos verificados | Cláusula |
+   |---|---|---|
+   | 1 | ordem pelo sorteio por curso; corte = vagas + 30 de excedente; a análise documental alcança só quem está no corte; o indeferido sai e o próximo entra; cadastro sem limite | itens 6.3, 6.7, 6.10, 6.11 |
+   | 2 | ordem pelo sorteio; alvo = vagas, sem excedente; nenhuma Etapa; cadastro sem limite | itens 4.1, 7.1 a 7.3 |
+   | 3 | sorteio em cada lista de cada polo; a verificação da autodeclaração alcança só a lista PPI e a PcD só a lista PcD; o não elegível PcD segue na ampla; a vaga reservada sem candidato tem o destino que a Regra Normativa declara | itens 4.3.1, 6, 7.2, 7.3, 8.3 e a Resolução citada no fundamento |
+   | 5 | média com pesos iguais; corte para a Entrevista = vagas + 9; o 11º não entra no cadastro; desempate pelos dois critérios declarados | itens 5.1, 9.1, 9.3 |
+   | 8 | ordem pela Entrevista; desempate 1º experiência no projeto, 2º na área, 3º o mais idoso; continuação admitida | itens 4.1, 4.2, 7.4 |
+
+   Se a revisão de domínio mudar uma resposta (por exemplo, M8-3 em
+   [revisao-de-dominio.md](revisao-de-dominio.md)), o efeito esperado muda junto, antes do lançamento.
 6. **Deslocamento**: a âncora cai na data dada, e as distâncias entre Eventos são as do arquivo.
+
+7. **Fora do documento** (FR-10458): a prévia do documento do derivado não contém a origem das
+   seções, as limitações nem os motivos dos trechos; e cada trecho declarado está no elemento que
+   diz (FR-10452).
+8. **Reconstrução** (FR-10426, T-014): a partir do evento gravado, o conteúdo reconstruído tem o
+   resumo aplicado.
 
 A mensagem de falha nomeia chave, versão e a recusa ou a divergência (FR-10431). O docstring do
 módulo diz, com estas palavras, que **o teste prova compatibilidade e não adequação** (FR-10433).
@@ -238,7 +272,8 @@ recusa produção e exige `REFERENCIA_BANCO` igual ao banco conectado, como os r
    publicar;
 3. para a revisão do texto, a pessoa edita as seções **pela tela Conteúdo** desse rascunho — o
    editor que já existe —, e o roteiro, chamado de novo com `--exportar`, grava `vN.json` com
-   `edital_snapshot(rascunho)`, um esqueleto de `secoes` e de `verificacao` a preencher, e imprime
+   `edital_snapshot(rascunho)`, os esqueletos de `origem_das_secoes`, `trechos`, `anexos_esperados` e
+   `verificacao` a preencher, e imprime
    os dois resumos para o registro.
 
 **Razão.** Nenhum Edital é publicado em ambiente nenhum (FR-10439), e o texto se revisa no editor
@@ -259,3 +294,30 @@ pontuação.
 
 **Razão.** A condição de inclusão é do usuário (Q-MR-3); registrá-la junto do modelo é o que a
 torna verificável depois.
+
+## T-014 — A reconstrução da aplicação (D-010 da spec)
+
+**Decisão.** `elevar(conteudo, *, ate=SCHEMA_VERSION)` — o limite é novo e o padrão mantém o
+comportamento de hoje — e uma função `reconstruir(evento)` em `modelos_de_referencia.py`: lê chave e
+versão do `detalhe`, carrega o arquivo, confere o resumo do arquivo, eleva até `esquema`, desloca
+pela âncora registrada e devolve o conteúdo com o resumo; quem chama compara com `resumo_aplicado`.
+
+**O guardião que a sustenta.** A reconstrução depende de a elevação só acrescentar chaves. Um teste
+parametrizado pelos degraus confere que nenhum degrau reescreve chave existente e que
+`elevar(x, ate=N)` seguido de `elevar` dá o mesmo que `elevar(x)`. Se ele já existir em
+`tests/unit/publicacoes/`, a tarefa só o aponta; se não, o cria.
+
+**Caso de prova (SC-4210).** Um degrau fictício acrescentado por `monkeypatch` depois da aplicação:
+`reconstruir` com `ate=esquema` registrado continua conferindo.
+
+## T-015 — O modelo sintético de teste
+
+**Decisão.** Um modelo de referência sintético, montado pelos helpers de teste (um Perfil com
+sorteio, um com pontuação, Cronograma com a âncora, uma seção com um trecho, um anexo esperado),
+substitui o catálogo por fixture nos testes do código. O catálogo real pode estar vazio enquanto
+nenhum modelo passou pela revisão de domínio.
+
+**Razão.** Sem ele, todo o código esperaria o portão humano do primeiro modelo — que é o que a
+primeira versão das tarefas fazia (a aplicação esperava a revisão do primeiro modelo). Com ele, a implementação inteira avança e
+se integra com o catálogo vazio, que é um estado legítimo: a seção "Modelos do GPS" diz que não há
+modelo nesta versão.
