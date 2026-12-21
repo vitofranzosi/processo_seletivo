@@ -2137,6 +2137,18 @@ class Atencao:
     texto: str = SEM_EFEITO_NO_GPS
 
 
+@dataclass(frozen=True)
+class EtapaDoEdital:
+    """Uma Etapa da versão vigente, para quem lista as bases dela (161, R-004)."""
+
+    id: str
+    nome: str
+    #: As inscrições que participam, pelo panorama da distribuição; `None` quando ele não foi lido
+    #: (Etapa sem efeito no GPS, inscrições em curso, participação recusada): sem ele não há a conta
+    #: da Mesa, e dizer "nada pendente" seria afirmar o que não se leu.
+    participantes: frozenset | None = None
+
+
 @dataclass
 class Andamento:
     perfis: list
@@ -2154,6 +2166,10 @@ class Andamento:
     alcance: object = None
     #: A passagem ao setor (153), que o bloco da fase Conclusão desenha; `None` sem pessoa apta.
     formalizacao: object = None
+    #: As Etapas da versão vigente, com as inscrições que participam de cada uma (161, R-004). "Quem
+    #: faz o quê" lista cada Etapa, ainda sem trabalho, e conta a Mesa pelos participantes que o
+    #: panorama já devolveu — reler o conteúdo ou o panorama custaria consultas por Etapa.
+    etapas: list = field(default_factory=list)
 
     # A apresentação do nível 1 mora em `providencias.py`; estas propriedades só a expõem.
     @property
@@ -2477,6 +2493,7 @@ class _Leitor:
             e_sua=self.e_sua,
             alcance=self.alcance,
             formalizacao=formalizacao,
+            etapas=self._etapas_do_edital(),
             inscricoes={
                 "estado": self.periodo.estado,
                 "fim": self.periodo.fim,
@@ -2522,6 +2539,16 @@ class _Leitor:
         return perfil_de, quantas
 
     # --- as Etapas (no Edital inteiro, como a distribuição as lê) -------------------------
+
+    def _etapas_do_edital(self):
+        """As Etapas da versão vigente, com os participantes já lidos (161, R-004). Sem consulta."""
+        saida = []
+        for etapa in self.etapas:
+            eid = str(etapa["id"])
+            lida = self.etapas_no_edital.get(eid) or {}
+            participantes = frozenset(lida["participantes"]) if lida.get("lida") else None
+            saida.append(EtapaDoEdital(eid, etapa.get("name") or "", participantes))
+        return saida
 
     def _etapas_no_edital(self, expectativa):
         from processo_seletivo.avaliacoes.application.selectors import resumo_da_etapa
@@ -2652,6 +2679,8 @@ class _Leitor:
                 "estados": panorama.get("estados") or {},
                 "participantes": {str(i) for i in panorama.get("participantes") or ()},
                 "publicacao": publicacao,
+                # O panorama foi lido: os participantes são os da Mesa (161, R-004).
+                "lida": bool(panorama),
             }
         return saida
 

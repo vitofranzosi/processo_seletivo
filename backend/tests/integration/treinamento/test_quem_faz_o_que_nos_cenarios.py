@@ -221,3 +221,161 @@ def test_c16_a_designada_para_a_formalizacao_nao_integra_a_comissao(cenario):
         )
     )
     assert comissao and c.FORMALIZACAO not in comissao
+
+
+# --- O bloco "Quem faz o quê neste Edital" no Centro (161) -------------------------------------
+#
+# Cada caso abre o Centro do Edital do cenário com a identidade da presidência e lê o bloco: as
+# bases que os cenários montam para a V-8 aparecem com nome e base, e o que está sem ninguém é dito
+# (SC-2291).
+
+
+def _bloco(client, m, subject=c.PRESIDENCIA, papeis=()):
+    identificar(client, subject, list(papeis))
+    resposta = client.get(reverse("interface:detalhe", args=[m.edital.id]))
+    assert resposta.status_code == 200
+    texto = resposta.content.decode()
+    html = ""
+    if 'id="quem-faz-o-que"' in texto:
+        html = texto.split('id="quem-faz-o-que"', 1)[1].split('id="administracao"', 1)[0]
+        html = html.split('id="listas-titulo"', 1)[0]
+    return resposta.context["quem_faz_o_que"], html
+
+
+def _frente(bloco, chave):
+    return next(frente for frente in bloco.frentes if frente.fase.chave == chave)
+
+
+def _vocabulario_limpo(html):
+    """SC-2293: nenhuma palavra de prazo da comissão nem de "parado"."""
+    texto = html.lower()
+    return not any(p in texto for p in ("atrasad", "seu prazo", "prazo da comissão", "parado"))
+
+
+def test_c05_o_bloco_nomeia_o_avaliador_alocado_a_etapa(cenario, client):
+    m = cenario("C05")
+    bloco, html = _bloco(client, m)
+
+    alocados = {
+        al.quem.subject: al.quem.texto_das_bases
+        for frente in bloco.frentes
+        for etapa in frente.etapas
+        for al in etapa.alocados
+    }
+    assert alocados.get(c.AVALIACAO_1) == "alocação à Etapa"
+    assert f'{c.AVALIACAO_1} <span class="qf-bases">(alocação à Etapa' in html
+    assert _vocabulario_limpo(html)
+
+
+def test_c12_o_bloco_nomeia_a_alocada_a_conferencia_na_frente_convocacao(cenario, client):
+    """US1, Independent Test: a mesma providência de "O que fazer agora", com quem pode."""
+    from processo_seletivo.interface import conceitos as cc
+
+    m = cenario("C12")
+    bloco, html = _bloco(client, m)
+
+    convocacao = _frente(bloco, cc.CONVOCACAO)
+    [conferir] = [linha for linha in convocacao.linhas if linha.item.p.responsavel == a.CONFERE]
+    assert [(q.subject, q.texto_das_bases) for q in conferir.quem] == [
+        (c.PRESIDENCIA, "presidência"),
+        (c.AVALIACAO_2, "alocação à conferência"),
+    ]
+    assert [(cp.quem.subject, cp.perfis) for cp in convocacao.conferencia] == [
+        (c.AVALIACAO_2, "todos os Perfis")
+    ]
+    assert 'Quem pode:</strong> você <span class="qf-bases">(presidência)</span>' in html
+    assert _vocabulario_limpo(html)
+
+
+def test_c12_quem_so_confere_abre_o_centro_sem_o_bloco(cenario, client):
+    """US5: o membro alocado à conferência não vê a condução."""
+    m = cenario("C12")
+    bloco, html = _bloco(client, m, c.AVALIACAO_2)
+    assert bloco is None and html == ""
+
+
+def test_c08_o_recurso_diz_que_nenhum_julgador_tem_vinculo_e_com_o_vinculo_o_nomeia(
+    cenario, client
+):
+    """US3, SC-2291, FR-6907: o seletor não grava vínculo; concedido, a pessoa aparece."""
+    from django.contrib.auth import get_user_model
+    from django.utils import timezone
+
+    from processo_seletivo.interface import conceitos as cc
+    from processo_seletivo.seguranca.models import Vinculo
+
+    m = cenario("C08")
+    bloco, html = _bloco(client, m)
+    [decidir] = [
+        linha
+        for linha in _frente(bloco, cc.RESULTADO).linhas
+        if linha.item.p.responsavel == a.JULGA
+    ]
+    assert decidir.sem_ninguem and decidir.conta
+    assert decidir.falta == "nenhum vínculo de Julgador de recursos registrado na unidade"
+    assert c.JULGAMENTO not in html, "quem admitiu não é quem decide: o bloco não lê a trilha"
+    assert _vocabulario_limpo(html)
+
+    pessoa = get_user_model().objects.create(
+        username="pessoa-161-julgadora", first_name="Joana Julgadora", is_active=True
+    )
+    Vinculo.objects.create(
+        pessoa=pessoa,
+        escopo=m.edital.processo.institution_scope,
+        papel="julgador",
+        concedido_em=timezone.now(),
+        concedido_por="teste-161",
+        motivo="o vínculo que a demonstração não grava",
+    )
+    _, html = _bloco(client, m)
+    assert 'Joana Julgadora <span class="qf-bases">(papel Julgador de recursos na unidade)' in html
+
+
+def test_c08_a_espera_do_definitivo_diz_a_razao_sem_sem_ninguem(cenario, client):
+    """US3, cenário 2; FR-6910: a espera não diz "quem pode" nem "sem ninguém"; com data, a origem.
+
+    No C08 o prazo de recurso já correu, e o definitivo espera o julgamento: a linha não tem data.
+    A data com a origem é provada nos testes da composição.
+    """
+    m = cenario("C08")
+    bloco, html = _bloco(client, m)
+
+    esperas = [
+        linha for f in bloco.frentes for linha in f.linhas if linha.item.p.situacao == a.AGUARDA
+    ]
+    definitivo = [linha for linha in esperas if "definitivo" in linha.item.titulo]
+    assert definitivo, "o resultado definitivo espera o julgamento do recurso"
+    assert all(linha.quem is None and not linha.conta for linha in esperas)
+    assert "Há recurso pendente de julgamento" in html, "a razão da derivação, e não frase própria"
+    for linha in esperas:
+        if linha.item.p.ate:
+            assert f"({linha.origem_da_data})" in html
+
+
+def test_c16_o_bloco_nomeia_a_designada_para_a_formalizacao(cenario, client):
+    from processo_seletivo.interface import conceitos as cc
+
+    m = cenario("C16")
+    bloco, html = _bloco(client, m)
+
+    conclusao = _frente(bloco, cc.CONCLUSAO)
+    assert [(cp.quem.subject, cp.quem.texto_das_bases) for cp in conclusao.designacoes] == [
+        (c.FORMALIZACAO, "designação para a formalização")
+    ]
+    assert "Formalização Treinamento" in html, "pelo nome, e não pelo identificador"
+    assert not conclusao.designacao_conta
+    assert _vocabulario_limpo(html)
+
+
+def test_c17_a_frente_conclusao_diz_que_ninguem_esta_designado(cenario, client):
+    """US2, cenário 2; FR-6915: conta, porque há pessoa apta à espera de quem a receba."""
+    from processo_seletivo.interface import conceitos as cc
+
+    m = cenario("C17")
+    bloco, html = _bloco(client, m)
+
+    conclusao = _frente(bloco, cc.CONCLUSAO)
+    assert conclusao.designacoes == [] and conclusao.designacao_conta
+    assert "ninguém designado para receber" in html
+    assert bloco.sem_ninguem >= 1
+    assert _vocabulario_limpo(html)

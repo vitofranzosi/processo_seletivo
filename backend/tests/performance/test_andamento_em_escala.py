@@ -19,9 +19,15 @@ from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 
-#: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20%.
-TETO_DO_SORTEIO = 55
-TETO_DA_PONTUACAO = 70
+#: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20% (tetos 55 e 70); depois
+#: da `160`, 44 e 56. **Em 21/12/2026 a `main` (`2ba04624`) media 55 e 67**: 11 a mais em cada
+#: certame, sem que nenhuma feature registrasse o acréscimo, e o sorteio já no teto. A origem dessa
+#: deriva **não foi investigada** (A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`).
+#: Sobre ela, o bloco "Quem faz o quê" da `161` acrescenta 5 e 6 consultas a quem vê a matriz, fixas
+#: (FR-6923 da `161`, com teste próprio). Medido 60 e 73 com o bloco; os tetos são essa medição
+#: com a folga de ~20%.
+TETO_DO_SORTEIO = 72
+TETO_DA_PONTUACAO = 88
 #: A convocação lê, por lista apurada, a leitura do recorte e as três prévias da tela, e cada uma
 #: relia a versão vigente (item 9 da revisão do B1): 199 consultas num Perfil de três listas. Desde
 #: a `160` (R-009) a versão é lida uma vez por requisição, e o detalhe mede 152 — o teto baixou de

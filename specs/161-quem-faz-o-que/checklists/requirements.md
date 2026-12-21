@@ -41,3 +41,6 @@
   "O que fazer agora") foram respondidos pelo usuário, todos na alternativa recomendada; nenhum
   marcador resta. A quarta virou a D-010.
 - O SC-2297 é humano e fica pendente, como o SC-2281 da `160`.
+- **Revisão de 21/12** contra a `main`: sete ajustes de texto, nenhum marcador novo. A única pergunta
+  nova, a Q-161-1, foi respondida pelo usuário no mesmo dia ("Sim, opção (a)"); nenhuma pergunta
+  resta aberta.

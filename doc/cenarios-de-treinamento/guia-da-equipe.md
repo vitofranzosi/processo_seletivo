@@ -91,6 +91,14 @@ Quem foi alocado à conferência **só confere**: a decisão de cada convocaçã
 com a presidência. A pessoa designada para a formalização não vê nada da comissão: só os documentos
 das pessoas aptas do Edital em que foi designada.
 
+**Para ver tudo isso num lugar só**, abra o Edital do cenário com a identidade da presidência: no
+Centro de Controle, logo abaixo de "O que fazer agora", o bloco recolhido **"Quem faz o quê neste
+Edital"** reúne, fase a fase, o trabalho em aberto e quem tem a base para cada ato, e diz o que está
+**sem ninguém**. No C12 ele nomeia `treino.avaliacao2` na Convocação; no C16, `treino.formalizacao`
+na Conclusão; no C17, diz que ninguém foi designado para receber. No C08, a linha do recurso diz que
+nenhum vínculo de Julgador de recursos está registrado na unidade: o seletor declara o papel na
+sessão, e não grava vínculo. Quem só avalia, confere, publica ou julga abre o Centro sem o bloco.
+
 ## Minhas atividades nos cenários
 
 Cada grupo de **Minhas atividades** tem pelo menos um cenário que o produz já na carga. Para ver a
