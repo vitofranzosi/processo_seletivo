@@ -402,7 +402,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
   <details class="cc-terminais">
     <summary>Interromper o Edital</summary>
     <p class="cc-fraco">{% if grupo.tem_reversivel %}A suspensão das inscrições é reversível. {% endif %}O que não cabe agora, com o motivo ao lado.</p>
-    <ul class="lista-acoes em-linha terminais" aria-label="Encerrar ou interromper o Edital">
+    <ul class="lista-acoes em-linha terminais" aria-label="O que não cabe agora">
       {% for acao in grupo.terminais %}{% include "interface/_acao_do_edital.html" with peso=acao.estilo %}{% endfor %}
     </ul>
   </details>

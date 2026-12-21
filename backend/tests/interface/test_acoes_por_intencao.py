@@ -142,3 +142,25 @@ def test_a_quem_nao_conduz_so_o_que_pratica():
 
     cartao = _repartir([], comunicado=True, aviso=True)
     assert cartao.chaves == {"informar"}
+
+
+def test_a_suspensao_aberta_sai_do_historico_ja_lido():
+    """SC-3806 (revisão do #661): a presidência sem o papel não paga consulta para a linha dela.
+
+    Sem retomada, o acesso à relação reversa levanta `AttributeError` — é o que o Django faz com o
+    `OneToOne` ausente —, e a suspensão é a aberta.
+    """
+    from processo_seletivo.inscricoes.application.suspensao_atos import aberta_no_historico
+
+    class SemRetomada:
+        numero = 2
+
+        @property
+        def retomada(self):
+            raise AttributeError("sem retomada")
+
+    aberta, retomada = SemRetomada(), SimpleNamespace(numero=1, retomada=object())
+
+    assert aberta_no_historico([aberta, retomada]) is aberta
+    assert aberta_no_historico([retomada]) is None
+    assert aberta_no_historico([]) is None

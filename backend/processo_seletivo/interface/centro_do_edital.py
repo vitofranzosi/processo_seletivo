@@ -53,6 +53,7 @@ def _por_intencao(leitura):
         comunicado=comunicados.no_cartao_por_intencao(edital, leitura.comunicados_no_centro),
         aviso=aviso,
         conduz=alcance.conduz,
+        suspensoes=(leitura.suspensao_no_centro or {}).get("historico"),
     )
 
 

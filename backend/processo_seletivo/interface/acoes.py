@@ -298,24 +298,32 @@ def _da_suspensao(edital, ator):
         yield from _suspensao_cabivel(edital)
 
 
-def _suspensao_cabivel(edital):
+def _suspensao_cabivel(edital, historico=None):
     """A suspensão ou a retomada que o estado admite, sem perguntar quem olha (198, FR-10020).
 
     A metade de `_da_suspensao` sem a capacidade: o cartão por intenção a lê só para quem conduz e
     não suspende, para dizer quem o faz — e só quando a ação existiria, sem motivo, para quem pode.
+
+    `historico`, o das suspensões que o Centro já leu, responde qual está aberta sem consulta nova
+    (SC-3806); sem ele, a pergunta vai ao banco, como em `_da_suspensao`.
     """
     from processo_seletivo.inscricoes.application import suspensao_atos
 
     if edital.status != "PUBLICADO" or not suspensao_atos.habilitado():
         return
-    if suspensao_atos.suspensao_aberta(edital.id) is not None:
+    aberta = (
+        suspensao_atos.suspensao_aberta(edital.id)
+        if historico is None
+        else suspensao_atos.aberta_no_historico(historico)
+    )
+    if aberta is not None:
         yield Acao(
             "retomar",
             "Retomar as inscrições",
             reverse("interface:retomar-inscricoes", args=[edital.id]),
             # Sem a marca "reversível": ela contrasta suspender com encerrar e cancelar no cartão
             # "Interromper o Edital", e retomar fica fora dele, entre as ações comuns.
-            motivo=suspensao_atos.motivo_para_nao_retomar(edital),
+            motivo=suspensao_atos.motivo_para_nao_retomar(edital, historico=historico),
         )
         return
     yield Acao(
@@ -323,7 +331,7 @@ def _suspensao_cabivel(edital):
         "Suspender as inscrições",
         reverse("interface:suspender-inscricoes", args=[edital.id]),
         reversivel=True,
-        motivo=suspensao_atos.motivo_para_nao_suspender(edital),
+        motivo=suspensao_atos.motivo_para_nao_suspender(edital, historico=historico),
     )
 
 
@@ -597,7 +605,7 @@ class PorIntencao:
         return [acao for acao in conjunto if id(acao) not in self.movidas]
 
 
-def por_intencao(edital, conjunto, *, comunicado, aviso, conduz):
+def por_intencao(edital, conjunto, *, comunicado, aviso, conduz, suspensoes=None):
     """O mesmo conjunto da `104`, repartido pela intenção (198, FR-10016 a FR-10023, D-005).
 
     **Reparte e nomeia, e não decide** (FR-10017). O que a pessoa pratica é o que `do_edital` já
@@ -609,7 +617,8 @@ def por_intencao(edital, conjunto, *, comunicado, aviso, conduz):
     papel; só quando a ação nem está no conjunto dela (com motivo, a pessoa pode, e o ato é que não
     cabe); e só quando o estado admite o ato, pela regra da `104` sem a permissão (`retificavel`,
     `_suspensao_cabivel`, as situações do ato). Sem isso, a quem conduz o cartão mostraria em texto
-    o que não existe, que a regra do usuário proíbe tanto quanto o link.
+    o que não existe, que a regra do usuário proíbe tanto quanto o link. `suspensoes` é o histórico
+    que o Centro já leu: dele sai a suspensão aberta, sem consulta nova (SC-3806).
     """
     tem = {acao.chave for acao in conjunto}
     pode = {acao.chave: acao for acao in conjunto if acao.disponivel}
@@ -671,8 +680,9 @@ def por_intencao(edital, conjunto, *, comunicado, aviso, conduz):
         uma = LinhaDaIntencao(suspensao.rotulo, detalhe, suspensao.url)
         intencoes.append(Intencao("suspensao", suspensao.rotulo, (uma,)))
     elif falta("suspender", "retomar"):
-        # As leituras da suspensão, só para quem conduz e não suspende: a presidência sem o papel.
-        cabivel = next((acao for acao in _suspensao_cabivel(edital) if acao.disponivel), None)
+        # Só para quem conduz e não suspende (a presidência sem o papel), e do histórico já lido.
+        cabiveis = _suspensao_cabivel(edital, suspensoes)
+        cabivel = next((acao for acao in cabiveis if acao.disponivel), None)
         if cabivel is not None:
             uma = LinhaDaIntencao(cabivel.rotulo, quem_pode=QUEM_SUSPENDE)
             intencoes.append(Intencao("suspensao", cabivel.rotulo, (uma,)))

@@ -6,6 +6,8 @@ de carga (dois no mesmo banco colidem) e lê a página do Edital como cada pesso
 o cartão promete é sobre o que chega ao navegador.
 """
 
+from collections import Counter
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -158,7 +160,12 @@ def test_c02_o_gestor_e_o_avaliador(client, cenario):
     assert f'<a href="{inscricoes}">Ver as inscrições recebidas (3)</a>' in bloco
     assert f'<a href="{suspender}">Suspender as inscrições</a>' in bloco
     assert "Retomar as inscrições" not in bloco
-    # O Gestor não escreve comunicado: a linha diz quem escreve (Q-OP-1); o aviso é dele.
+    # O Gestor não escreve comunicado: a linha diz quem escreve (Q-OP-1), e o canal continua
+    # (FR-10016; revisão do #661); o aviso é dele.
+    assert (
+        '<span class="cc-intencao-texto">Comunicado do Edital</span> '
+        '<span class="cc-intencao-detalhe">na página pública</span>'
+    ) in bloco
     assert acoes.QUEM_COMUNICA in bloco
     assert f'href="{reverse("interface:avisos-do-edital", args=[edital.id])}"' in bloco
     # Encerrar e cancelar por último, em peso fraco, levando à tela de cada ato (UX-1702, D-006).
@@ -200,27 +207,49 @@ def test_c14_o_gestor_encerra_e_nao_suspende(client, cenario):
     assert "A tela de cada um mostra antes o que ainda está em aberto." in bloco
     assert "Suspender as inscrições" not in bloco
     assert "Retomar as inscrições" not in bloco
-    # A suspensão sem o que suspender continua onde estava, desabilitada com o motivo (FR-10018).
+    # A suspensão sem o que suspender continua onde estava, desabilitada com o motivo (FR-10018),
+    # e a lista se anuncia pelo que contém, e não por encerrar e interromper (revisão do #661).
     texto = resposta.content.decode()
-    if "suspender" in {a.chave for a in resposta.context["grupo"].terminais}:
-        assert '<details class="cc-terminais">' in texto
+    assert [a.chave for a in resposta.context["grupo"].terminais] == ["suspender"]
+    recolhido = texto.split('<details class="cc-terminais">', 1)[1].split("</details>", 1)[0]
+    assert 'aria-label="O que não cabe agora"' in recolhido
+    assert 'aria-disabled="true"' in recolhido and "Encerrar" not in recolhido
     conferir_um_lugar_so(resposta)
 
 
-def test_o_cartao_nao_acrescenta_consulta_ao_centro(client, cenario, monkeypatch):
-    """SC-3806: para quem pratica o que o cartão mostra, o Centro custa o mesmo com e sem ele."""
+def _consultas_com_e_sem_o_cartao(client, edital, papel, monkeypatch):
     from processo_seletivo.interface import centro_do_edital
 
-    edital = cenario("C02")
-    identificar(client, *PAPEIS["Gestor"])
+    identificar(client, *PAPEIS[papel])
     url = reverse("interface:detalhe", args=[edital.id])
     client.get(url)  # a primeira leitura aquece o que é de processo, e não da página
 
     with CaptureQueriesContext(connection) as com_o_cartao:
         client.get(url)
     vazio = acoes.PorIntencao((), frozenset(), frozenset())
-    monkeypatch.setattr(centro_do_edital, "_por_intencao", lambda leitura: vazio)
-    with CaptureQueriesContext(connection) as sem_o_cartao:
-        client.get(url)
+    with monkeypatch.context() as m:
+        m.setattr(centro_do_edital, "_por_intencao", lambda leitura: vazio)
+        with CaptureQueriesContext(connection) as sem_o_cartao:
+            client.get(url)
+    return com_o_cartao, sem_o_cartao
 
-    assert len(com_o_cartao) == len(sem_o_cartao)
+
+def test_o_cartao_nao_acrescenta_consulta_ao_centro(client, cenario, monkeypatch):
+    """SC-3806: para quem pratica o que o cartão mostra, o Centro custa o mesmo com e sem ele."""
+    com, sem = _consultas_com_e_sem_o_cartao(client, cenario("C02"), "Gestor", monkeypatch)
+
+    assert len(com) == len(sem)
+
+
+def test_nem_para_a_presidencia_que_nao_suspende(client, cenario, monkeypatch):
+    """SC-3806, para quem conduz sem suspender: a linha "O Gestor da unidade suspende" pergunta
+    se a suspensão cabe, e a resposta sai do que a página já leu — a suspensão aberta, do
+    histórico; a versão vigente, da memória da requisição (revisão do #661)."""
+    edital = cenario("C13")
+    presidir(edital)
+
+    com, sem = _consultas_com_e_sem_o_cartao(client, edital, "presidência", monkeypatch)
+
+    extras = Counter(q["sql"] for q in com.captured_queries)
+    extras.subtract(Counter(q["sql"] for q in sem.captured_queries))
+    assert len(com) == len(sem), [sql for sql, n in extras.items() if n > 0]
