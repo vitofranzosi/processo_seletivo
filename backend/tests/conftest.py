@@ -357,6 +357,21 @@ def comissao_com_documentos(gestor, processo_com_documentos):
 
 
 @pytest.fixture
+def catalogo_sintetico(monkeypatch):
+    """O catálogo do GPS substituído pelo do modelo sintético de teste (201, research T-015).
+
+    **Não é autouse**: com um modelo do GPS oferecido, a biblioteca deixa de mostrar o estado vazio
+    (FR-10415), e os casos da `188` que o afirmam são sobre o catálogo da entrega, que está vazio.
+    """
+    from processo_seletivo.editais.referencia import catalogo
+    from tests.referencia_sintetica import catalogo_sintetico as montar
+
+    sintetico = montar()
+    monkeypatch.setattr(catalogo, "atual", lambda: sintetico)
+    return sintetico
+
+
+@pytest.fixture
 def seletor_ligado(settings):
     """O seletor de identidade institucional, que só existe fora de produção.
 

@@ -291,7 +291,28 @@ def copiar_versao(*, actor, edital, versao, expected_revision, correlation_id, a
     Chamada dentro da transação e sob a trava do comando. Devolve o conteúdo elevado, que o modelo
     usa para os itens a revisar.
     """
-    conteudo = elevar(versao.content)
+    return copiar_conteudo(
+        actor=actor,
+        edital=edital,
+        conteudo=elevar(versao.content),
+        expected_revision=expected_revision,
+        correlation_id=correlation_id,
+        area=area,
+        now=now,
+    )
+
+
+def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_id, area, now):
+    """O núcleo da cópia, sobre um conteúdo já elevado: tudo o que vem depois da leitura.
+
+    **Partido de `copiar_versao` pela `201`** (research T-004), sem mudar o que ele faz. O modelo de
+    referência do GPS não tem versão publicada: o conteúdo dele vem de um arquivo do código, e
+    precisa ser deslocado pela data-âncora **entre** a elevação e a cópia, porque o deslocamento lê
+    o Cronograma na forma vigente. Passar a `copiar_versao` um objeto com `.content` falso
+    funcionaria, e esconderia a segunda fonte atrás de um disfarce de `VersaoConsolidada`.
+
+    Devolve o mesmo `conteudo`, que os comandos usam para os itens a revisar.
+    """
     # **O teto e o Requerimento, pelas regras dos comandos deles** (A-10). Pelas regras, e não
     # pelos comandos: cada um abriria transação, faria `compare_and_swap` e gravaria evento —
     # três revisões e três registros para uma operação, como `_copiar_anexos` já recusou. A

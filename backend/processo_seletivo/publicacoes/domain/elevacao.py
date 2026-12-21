@@ -247,7 +247,7 @@ VERSAO_DE_ORIGEM = 4
 VERSOES_ELEVAVEIS = frozenset(range(VERSAO_DE_ORIGEM, SCHEMA_VERSION + 1))
 
 
-def elevar_etapa(etapa, *, de=VERSAO_DE_ORIGEM):
+def elevar_etapa(etapa, *, de=VERSAO_DE_ORIGEM, ate=SCHEMA_VERSION):
     """A Etapa na forma vigente. Idempotente: o que já está na forma nova atravessa igual.
 
     `de` é a versão em que a Etapa está; os degraus aplicados são os que vêm **depois** dela. Quando
@@ -261,14 +261,14 @@ def elevar_etapa(etapa, *, de=VERSAO_DE_ORIGEM):
         # aparecer nas outras, e no dicionário de degraus.
         chave: list(valor) if isinstance(valor, list) else valor
         for versao, degrau in sorted(DEGRAUS.items())
-        if versao > de
+        if de < versao <= ate
         for chave, valor in degrau.items()
         if chave not in etapa
     }
     return {**etapa, **faltando} if faltando else etapa
 
 
-def elevar_perfil(perfil, *, de=VERSAO_DE_ORIGEM):
+def elevar_perfil(perfil, *, de=VERSAO_DE_ORIGEM, ate=SCHEMA_VERSION):
     """O Perfil na forma vigente. Idempotente, pela mesma regra de `elevar_etapa`.
 
     As coleções nascem **vazias**, e a lista vazia é a grafia da ausência: um Edital que não declara
@@ -280,14 +280,14 @@ def elevar_perfil(perfil, *, de=VERSAO_DE_ORIGEM):
     faltando = {
         chave: valor
         for versao, degrau in sorted(DEGRAUS_DE_PERFIL.items())
-        if versao > de
+        if de < versao <= ate
         for chave, valor in degrau.items()
         if chave not in perfil
     }
     return {**perfil, **faltando} if faltando else perfil
 
 
-def elevar_marco(marco, *, de=VERSAO_DE_ORIGEM):
+def elevar_marco(marco, *, de=VERSAO_DE_ORIGEM, ate=SCHEMA_VERSION):
     """O marco classificatório na forma vigente. Simétrico a `elevar_etapa` e `elevar_perfil`.
 
     Terceiro nível da árvore, e por isso terceiro dicionário: cada um responde por um nível, e
@@ -299,88 +299,95 @@ def elevar_marco(marco, *, de=VERSAO_DE_ORIGEM):
     faltando = {
         chave: valor
         for versao, degrau in sorted(DEGRAUS_DE_MARCO.items())
-        if versao > de
+        if de < versao <= ate
         for chave, valor in degrau.items()
         if chave not in marco
     }
     return {**marco, **faltando} if faltando else marco
 
 
-def elevar_evento(evento, *, de=VERSAO_DE_ORIGEM):
+def elevar_evento(evento, *, de=VERSAO_DE_ORIGEM, ate=SCHEMA_VERSION):
     """O Evento do Cronograma na forma vigente. Simétrico aos demais degraus por entidade."""
     if not isinstance(evento, dict):
         return evento
     faltando = {
         chave: valor
         for versao, degrau in sorted(DEGRAUS_DE_EVENTO.items())
-        if versao > de
+        if de < versao <= ate
         for chave, valor in degrau.items()
         if chave not in evento
     }
     return {**evento, **faltando} if faltando else evento
 
 
-def elevar_documento(documento, *, de=VERSAO_DE_ORIGEM):
+def elevar_documento(documento, *, de=VERSAO_DE_ORIGEM, ate=SCHEMA_VERSION):
     """O Documento Exigido na forma vigente. Idempotente, como os demais degraus por entidade."""
     if not isinstance(documento, dict):
         return documento
     faltando = {
         chave: valor
         for versao, degrau in sorted(DEGRAUS_DE_DOCUMENTO.items())
-        if versao > de
+        if de < versao <= ate
         for chave, valor in degrau.items()
         if chave not in documento
     }
     return {**documento, **faltando} if faltando else documento
 
 
-def elevar(conteudo):
+def elevar(conteudo, *, ate=SCHEMA_VERSION):
     """O conteúdo publicado na versão canônica vigente, sem inventar nada.
 
     Devolve o mesmo objeto quando não há o que elevar, de modo que o caminho comum — conteúdo já
     na versão vigente — não pague cópia de dicionário a cada leitura.
+
+    **`ate` é o degrau onde a subida para** (201, D-010). O padrão é o vigente, e todo leitor de
+    antes continua igual. Quem passa outro valor é a reconstrução de um modelo de referência do GPS:
+    o evento de aplicação grava a versão de esquema do instante, e subir só até ela reproduz o que
+    chegou ao rascunho naquele dia, mesmo depois de uma entrega que acrescentou degrau. Funciona
+    porque nenhum degrau reescreve chave que já existe — o guardião disso está em
+    `tests/unit/publicacoes/test_elevacao_ate.py`.
     """
     if not isinstance(conteudo, dict):
         return conteudo
     declarada = conteudo.get("schemaVersion")
-    if declarada not in VERSOES_ELEVAVEIS:
+    if declarada not in VERSOES_ELEVAVEIS or declarada > ate:
         # Versão que esta conversão não conhece atravessa **intacta**, para ser recusada onde a
         # recusa é dita: em `_assert_versao_canonica`. Carimbá-la aqui seria afirmar uma forma que
         # o conteúdo não tem — exatamente o que aquela verificação existe para impedir.
         return conteudo
     etapas = conteudo.get("stages")
     elevadas = (
-        [elevar_etapa(item, de=declarada) for item in etapas]
+        [elevar_etapa(item, de=declarada, ate=ate) for item in etapas]
         if isinstance(etapas, list)
         else etapas
     )
     perfis = conteudo.get("profiles")
     perfis_elevados = (
-        [_elevar_perfil_e_marcos(item, declarada) for item in perfis]
+        [_elevar_perfil_e_marcos(item, declarada, ate) for item in perfis]
         if isinstance(perfis, list)
         else perfis
     )
     documentos = conteudo.get(COLECAO_DE_DOCUMENTOS)
     documentos_elevados = (
-        [elevar_documento(item, de=declarada) for item in documentos]
+        [elevar_documento(item, de=declarada, ate=ate) for item in documentos]
         if isinstance(documentos, list)
         else documentos
     )
     eventos = conteudo.get(COLECAO_DE_EVENTOS)
     eventos_elevados = (
-        [elevar_evento(item, de=declarada) for item in eventos]
+        [elevar_evento(item, de=declarada, ate=ate) for item in eventos]
         if isinstance(eventos, list)
         else eventos
     )
     raiz = {
         chave: valor
         for versao, degrau in sorted(DEGRAUS_DA_RAIZ.items())
-        if versao > declarada
+        if declarada < versao <= ate
         for chave, valor in degrau.items()
         if chave not in conteudo
     }
     if (
-        declarada == SCHEMA_VERSION
+        declarada == ate
         and elevadas == etapas
         and perfis_elevados == perfis
         and documentos_elevados == documentos
@@ -388,7 +395,7 @@ def elevar(conteudo):
         and not raiz
     ):
         return conteudo
-    elevado = {**conteudo, **raiz, "schemaVersion": SCHEMA_VERSION}
+    elevado = {**conteudo, **raiz, "schemaVersion": ate}
     if isinstance(etapas, list):
         elevado["stages"] = elevadas
     if isinstance(perfis, list):
@@ -400,20 +407,20 @@ def elevar(conteudo):
     return elevado
 
 
-def _elevar_perfil_e_marcos(perfil, declarada):
+def _elevar_perfil_e_marcos(perfil, declarada, ate=SCHEMA_VERSION):
     """O Perfil elevado, e os marcos dentro dele — na mesma passagem.
 
     Os marcos são coleção **do Perfil**, e por isso não têm passagem própria em `elevar`: percorrer
     a lista de perfis duas vezes para elevar dois níveis daria o mesmo resultado pagando duas
     varreduras, e faria a ordem entre elas virar detalhe a lembrar.
     """
-    elevado = elevar_perfil(perfil, de=declarada)
+    elevado = elevar_perfil(perfil, de=declarada, ate=ate)
     if not isinstance(elevado, dict):
         return elevado
     marcos = elevado.get(COLECAO_DE_MARCOS)
     if not isinstance(marcos, list):
         return elevado
-    marcos_elevados = [elevar_marco(item, de=declarada) for item in marcos]
+    marcos_elevados = [elevar_marco(item, de=declarada, ate=ate) for item in marcos]
     if marcos_elevados == marcos:
         return elevado
     return {**elevado, COLECAO_DE_MARCOS: marcos_elevados}

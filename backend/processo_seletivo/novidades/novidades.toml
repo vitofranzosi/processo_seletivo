@@ -15,6 +15,27 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "aguardando-outros-responsaveis"
+data = 2026-12-21
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Saiba o que está com outra pessoa nos Editais que você conduz"
+resumo = """
+Em Minhas atividades, você agora vê o que está nas mãos de outra pessoa nos Editais que conduz: quem
+cuida de cada coisa e, quando o GPS sabe, o nome. Você descobre o que está parado, e com quem, sem
+abrir Edital por Edital.
+"""
+exemplo = """
+Na segunda de manhã, a presidente abre Minhas atividades e lê, em "Aguardando outros responsáveis",
+"Decidir 1 recurso", do Edital 12/2026, com quem julga recursos. Um clique em "Ver no Centro" mostra
+quem pode julgá-lo.
+"""
+documentacao = "aguardando-outros-responsaveis"
+destino = "interface:minhas-etapas"
+prs = [664]
+specs = ["200"]
+
+[[nota]]
 id = "quem-faz-o-que"
 data = 2026-12-21
 categoria = "novidade"

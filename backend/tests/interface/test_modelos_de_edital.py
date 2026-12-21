@@ -108,7 +108,7 @@ def test_o_detalhe_sem_destino_diz_como_usar(client, seletor_ligado, modelo, cam
     assert "Quando usar" in pagina
     assert "O que você revisa" in pagina
     assert "sem a extração" in pagina
-    assert "Partir de um modelo da instituição" in pagina
+    assert "Partir de um modelo" in pagina
     assert "Usar este modelo" not in pagina
     assert reverse("public-document", args=[modelo.versao.source_publication_id]) in pagina
 
@@ -191,7 +191,7 @@ def test_o_quarto_ponto_de_partida(client, seletor_ligado, campus):
     pagina = client.get(
         reverse("interface:compor-etapa", args=[alvo.id, "identificacao"])
     ).content.decode()
-    assert "Partir de um modelo da instituição" in pagina
+    assert "Partir de um modelo" in pagina
     assert f"{BIBLIOTECA}?edital={alvo.id}" in pagina
 
 
@@ -346,7 +346,7 @@ def test_o_cartao_nao_aparece_quando_o_processo_nao_aceita_mudanca(
     pagina = client.get(
         reverse("interface:compor-etapa", args=[alvo.id, "identificacao"])
     ).content.decode()
-    assert "Partir de um modelo da instituição" not in pagina
+    assert "Partir de um modelo" not in pagina
 
 
 # ---- refinamentos de UX da revisão do #605 -------------------------------------------------

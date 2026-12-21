@@ -117,6 +117,29 @@
 - **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
 - **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
 
+## Operação e ajuda *(mandatory)*
+
+<!--
+  Critério da GOV-1 (doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md, onda 6),
+  camada 1. Responda às cinco perguntas com "sim" ou "não" e uma frase. "Não se aplica" não é
+  resposta: diga "não" e por quê. A seção existe porque features criavam responsabilidade para
+  alguém sem que ela aparecesse em Minhas atividades nem na ajuda — a lacuna da auditoria de
+  17/12/2026. É declarativa: quem confere é a revisão da spec. Quem bloqueia é a matriz de
+  cobertura (camada 2, `backend/processo_seletivo/interface/cobertura.py`), que reprova a suíte
+  quando a derivação ganha uma natureza sem linha.
+-->
+
+1. **Cria responsabilidade operacional?** Alguém passa a ter de fazer algo que antes não fazia, ou
+   em outro momento. [Quem, o quê e quando — ou "não", e por quê]
+2. **Gera pendência para Minhas atividades?** Se sim: qual natureza, qual papel, e a linha nova na
+   matriz de cobertura (entra em Minhas atividades, ou fica fora e por quê). [Resposta]
+3. **Altera um fluxo existente?** Uma tela, um passo ou uma ordem que a equipe já usa muda.
+   [Qual fluxo, e o que a pessoa vai notar — ou "não"]
+4. **Muda tutorial ou ajuda contextual?** Uma tela citada pelo Guia do GPS, um rótulo, ou o bloco
+   "Entenda o ato" de alguma tela. [Quais — ou "não"]
+5. **Pede procedimento novo?** Algo que se faz fora do GPS, ou um passo de implantação, de
+   configuração ou de treinamento. [Qual, e onde fica registrado — ou "não"]
+
 ## Assumptions
 
 <!--
