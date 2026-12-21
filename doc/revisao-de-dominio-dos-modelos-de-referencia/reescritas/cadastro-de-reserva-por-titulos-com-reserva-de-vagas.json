@@ -149,5 +149,21 @@
     "de": "de acordo com o perfil do código de inscrição escolhido (Anexo III).",
     "para": "de acordo com o perfil do código de inscrição escolhido, no quadro de Perfis deste Edital.",
     "motivo": "o quadro de perfil (Anexo III) do 89/2026 é o que o GPS publica como quadro de Perfis; a remissão aponta para ele, e não para um anexo"
+  },
+  {
+    "elemento": "profiles/code=ADS - CCO/vacancyReversion",
+    "de": null,
+    "valor": {
+      "kind": "ON_EXHAUSTION"
+    },
+    "motivo": "Decisão do usuário de 21/12 (M6-5): o Perfil declara a reversão que o item 7.6 do 89/2026 escreve — «Na falta de candidatos PcD, PPIQ e PTT serão convocados os candidatos de Ampla Concorrência» —, pela espécie que a redação descreve: por esgotamento, quando a lista reservada não tem mais quem ocupar (D-007 e FR-251 da 016). Sem ela, a vaga ficaria parada no recorte (FR-8611 da 184), e o Edital publicado prometeria o que o sistema não faz."
+  },
+  {
+    "elemento": "profiles/code=ADS - EDU/vacancyReversion",
+    "de": null,
+    "valor": {
+      "kind": "ON_EXHAUSTION"
+    },
+    "motivo": "Decisão do usuário de 21/12 (M6-5): o Perfil declara a reversão que o item 7.6 do 89/2026 escreve — «Na falta de candidatos PcD, PPIQ e PTT serão convocados os candidatos de Ampla Concorrência» —, pela espécie que a redação descreve: por esgotamento, quando a lista reservada não tem mais quem ocupar (D-007 e FR-251 da 016). Sem ela, a vaga ficaria parada no recorte (FR-8611 da 184), e o Edital publicado prometeria o que o sistema não faz."
   }
 ]

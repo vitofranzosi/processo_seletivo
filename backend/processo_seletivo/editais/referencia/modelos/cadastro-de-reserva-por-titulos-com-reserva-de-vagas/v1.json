@@ -387,7 +387,9 @@
         ],
         "reserveLimit": null,
         "reserveType": "UNLIMITED",
-        "vacancyReversion": null,
+        "vacancyReversion": {
+          "kind": "ON_EXHAUSTION"
+        },
         "vacancyTable": [
           {
             "id": "8543a302-4f9c-4f2d-a490-1c5f4b10fa13",
@@ -600,7 +602,9 @@
         ],
         "reserveLimit": null,
         "reserveType": "UNLIMITED",
-        "vacancyReversion": null,
+        "vacancyReversion": {
+          "kind": "ON_EXHAUSTION"
+        },
         "vacancyTable": [
           {
             "id": "6bc74a74-6c38-41bd-8c33-348ed36e8fba",
@@ -1238,7 +1242,7 @@
     "perfis": {
       "ADS - CCO": {
         "cadastro": "UNLIMITED",
-        "clausula": "itens 6.2.4, 6.2.5, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
+        "clausula": "itens 6.2.4, 6.2.5, 7.6, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
         "convocacao": "PUBLICATION",
         "corte": {
           "continuacao": "ALLOWED",
@@ -1246,7 +1250,7 @@
           "tipo": "FROM_VACANCY_TABLE"
         },
         "dentro_do_corte": [],
-        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ",
+        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ; na falta de candidato PcD, PPIQ ou PTT, a vaga reverte à ampla por esgotamento",
         "fatos": {
           "ana": {
             "MEDIACAO_EAD": 10,
@@ -1288,6 +1292,7 @@
           "admite": true,
           "dias": 3
         },
+        "reversao": "ON_EXHAUSTION",
         "sequencia": {
           "fim": "RESTART",
           "posicoes": [
@@ -1346,7 +1351,7 @@
       },
       "ADS - EDU": {
         "cadastro": "UNLIMITED",
-        "clausula": "itens 6.2.4, 6.2.5, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
+        "clausula": "itens 6.2.4, 6.2.5, 7.6, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
         "convocacao": "PUBLICATION",
         "corte": {
           "continuacao": "ALLOWED",
@@ -1354,7 +1359,7 @@
           "tipo": "FROM_VACANCY_TABLE"
         },
         "dentro_do_corte": [],
-        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ",
+        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ; na falta de candidato PcD, PPIQ ou PTT, a vaga reverte à ampla por esgotamento",
         "fatos": {
           "ana": {
             "MEDIACAO_EAD": 10,
@@ -1396,6 +1401,7 @@
           "admite": true,
           "dias": 3
         },
+        "reversao": "ON_EXHAUSTION",
         "sequencia": {
           "fim": "RESTART",
           "posicoes": [

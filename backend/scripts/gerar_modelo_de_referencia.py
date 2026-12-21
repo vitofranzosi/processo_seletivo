@@ -26,8 +26,9 @@ Os quatro passos, cada um pelo comando que a tela chama:
    entrada `{"elemento": "schedule/order=N/startAt", "dias": D}` move o instante D dias corridos
    sobre a hora de parede — a resposta da revisão que muda uma distância do Cronograma (C-2) —, uma
    entrada `{"quadro": "<code do Perfil>", "de": {...}, "para": {...}}` troca as vagas do quadro
-   pelo código da Modalidade (`AMPLA` para a ampla) e as do Perfil pela soma, e uma marca
-   `"motivo"` diz por quê;
+   pelo código da Modalidade (`AMPLA` para a ampla) e as do Perfil pela soma, uma entrada
+   `{"elemento", "de", "valor"}` troca um valor que não é texto (a reversão do Perfil, por
+   exemplo) quando o atual é `de`, e uma marca `"motivo"` diz por quê;
 3. **`--exportar`**: grava `processo_seletivo/editais/referencia/modelos/<chave>/v<N>.json` (chaves
    ordenadas, indentação 2) com o `edital_snapshot` do rascunho e os esqueletos de
    `origem_das_secoes`, `trechos`, `anexos_esperados` e `verificacao` — os anexos esperados já com
@@ -205,6 +206,17 @@ def reescrever(chave, arquivo):
             feitas += _trocar_quadro(payload, troca)
             continue
         dono, campo = _alvo(payload, troca["elemento"])
+        if "valor" in troca:
+            if dono[campo] == troca["valor"]:
+                continue  # já trocado numa chamada anterior
+            if dono[campo] != troca.get("de"):
+                raise SystemExit(
+                    f"Troca de valor: {troca['elemento']} é {dono[campo]!r}, e a troca espera "
+                    f"{troca.get('de')!r}"
+                )
+            dono[campo] = troca["valor"]
+            feitas += 1
+            continue
         if "dias" in troca:
             # A troca de data se mede contra o rascunho gravado, para que a segunda chamada não
             # mova de novo: o instante esperado depois da troca é o do arquivo de 16/12 mais D dias.

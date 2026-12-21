@@ -144,6 +144,11 @@ recomendação, e o usuário escolheu a recomendada nas cinco. A quinta veio dep
   modelo assim (a separação depende da `158`, ainda em rascunho). **Depois da 50ª, a tabela recomeça
   da 1ª**, a resposta institucional que a spec `184` registrou na sua nona decisão (item 4); o texto
   do modelo passa a dizê-lo, e deixa de ser interpretação.
+- Q: No modelo 6, o texto (item 7.6 do 89/2026) manda à ampla a vaga reservada sem candidato, e o
+  Perfil não declara reversão: o que vale? (M6-5, decidido em 21/12) → A: **o Perfil declara a
+  reversão por esgotamento**, a espécie que a redação "na falta de candidatos" descreve (016,
+  FR-251). Sem ela, a vaga ficaria parada no recorte (FR-8611), e o Edital publicado prometeria o que
+  o sistema não faz. A reversão não devolve nem consome posição da sequência.
 
 ### Revisão de 21/12
 

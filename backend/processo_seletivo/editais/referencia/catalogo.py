@@ -379,8 +379,8 @@ CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=1,
             lancada_em=date(2026, 12, 21),
-            resumo_do_conteudo="276123e41d97143bb14b2f03d3d66c6e5eb84b41dd4c99d00e0fc34130040313",
-            resumo_do_arquivo="bc1745e8db7fdb060ea39fd30797b7691125e9f80a7359ddc105678b0f795ba5",
+            resumo_do_conteudo="fcdc0280b4d70f102ae4827f08e212ec21af9171fa68b099b5acafe97d472dd4",
+            resumo_do_arquivo="407efbccd8100a2a3878dbfee0d21418f6f7eefa57707c527bd4703c598b1a39",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA,
                 papel=_PAPEL,
@@ -399,6 +399,11 @@ CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
                     "o que acontece depois da 50ª posição",
                     "resolvida: recomeça da 1ª, pela resposta institucional registrada na spec "
                     "184 (decisão 9, item 4)",
+                ),
+                (
+                    "a vaga reservada sem candidato (item 7.6)",
+                    "mudou: decisão do usuário de 21/12 — o Perfil declara a reversão por "
+                    "esgotamento, que o texto escreve",
                 ),
                 ("PTT sem Regra Normativa", _CONFIRMADA),
                 ("documentos com condição", _CONFIRMADA),

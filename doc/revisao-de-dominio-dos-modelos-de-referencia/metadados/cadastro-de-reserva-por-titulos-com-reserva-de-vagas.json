@@ -123,8 +123,8 @@
     "perfis": {
       "ADS - CCO": {
         "forma": "PONTUACAO",
-        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ",
-        "clausula": "itens 6.2.4, 6.2.5, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
+        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ; na falta de candidato PcD, PPIQ ou PTT, a vaga reverte à ampla por esgotamento",
+        "clausula": "itens 6.2.4, 6.2.5, 7.6, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
         "notas": {
           "ana": "70.00",
           "bia": "70.00",
@@ -227,12 +227,13 @@
         "recurso": {
           "admite": true,
           "dias": 3
-        }
+        },
+        "reversao": "ON_EXHAUSTION"
       },
       "ADS - EDU": {
         "forma": "PONTUACAO",
-        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ",
-        "clausula": "itens 6.2.4, 6.2.5, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
+        "efeito": "ordem decrescente da pontuação dos títulos, por código; no empate, 1º o mais idoso, 2º a maior experiência em mediação pedagógica em EaD; cadastro só de reserva (quadro zero em cada lista), convocado pela sequência de 50 posições, que recomeça da 1ª depois da 50ª; as posições de indígenas e quilombolas são PPIQ; na falta de candidato PcD, PPIQ ou PTT, a vaga reverte à ampla por esgotamento",
+        "clausula": "itens 6.2.4, 6.2.5, 7.6, 10.1, 10.3 e 12.2 do Edital 89/2026; D-009, item 4, da spec 184",
         "notas": {
           "ana": "70.00",
           "bia": "70.00",
@@ -335,7 +336,8 @@
         "recurso": {
           "admite": true,
           "dias": 3
-        }
+        },
+        "reversao": "ON_EXHAUSTION"
       }
     },
     "etapas": {

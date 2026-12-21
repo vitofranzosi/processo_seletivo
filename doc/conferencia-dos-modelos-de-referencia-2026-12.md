@@ -33,7 +33,7 @@ revisão de domínio, e não desta nota.*
    | 5 — títulos e entrevista (14/2026) | as 28 advertências | nada |
    | 8 — carta e entrevista (47/2025) | as 9 advertências | nada |
    | 4 — títulos com reserva (154/2025) | 37 das 49 advertências | **saem os 5 avisos de quadro diferente do percentual** (a decisão da SECTI, abaixo); os anexos citados caem de 7 para 4 avisos com a reescrita |
-   | 6 — cadastro de reserva por títulos (89/2026) | 12 das 23 advertências | os anexos citados caem de 11 para 6 avisos com a reescrita |
+   | 6 — cadastro de reserva por títulos (89/2026) | 12 das 23 advertências | os anexos citados caem de 11 para 3 avisos com a reescrita; a reversão declarada (M6-5) não acrescenta achado |
 
    **O impeditivo novo não é regra nova**: em 16/12 a base de cada modelo de sorteio era composta com
    uma extração estimada, para poder ser publicada; o modelo de referência não traz extração nenhuma
@@ -103,6 +103,7 @@ fora desta leva, por decisão do usuário de 21/12. O motivo, com o exemplo, est
 |---|---|---|
 | As submodalidades da PPIQ (pretos e pardos, indígenas, quilombolas) viram uma lista só | **mudou — decisão do usuário de 21/12** | PPIQ única, e o texto do modelo passa a dizer PPIQ nas posições da tabela; separar depende da `158`, em rascunho |
 | O que acontece depois da 50ª posição não está no edital | **resolvida** | a resposta institucional registrada pela `184` (nona decisão, item 4): a tabela recomeça da 1ª; o Perfil declara a regra de fim `RESTART`, e o texto o diz |
+| A vaga reservada sem candidato: o texto (item 7.6) a manda à ampla, e o Perfil de 16/12 não declara reversão | **mudou — decisão do usuário de 21/12 (M6-5)** | sem reversão declarada, a vaga fica parada no recorte (FR-8611 da `184`); os dois Perfis passam a declarar a reversão **por esgotamento**, a espécie que a redação "na falta de candidatos" descreve (016, D-007 e FR-251). O caso novo de `tests/integration/ocupacao/test_acrescimo_no_perfil.py` prova, com a reversão publicada por esgotamento, que a vaga sem candidato sai pela apuração e que a posição da sequência continua consumida — nem devolvida, nem outra tomada |
 | A lista PTT entra sem Regra Normativa | **confirmada** | a importação de hoje deixou de fora as duas Regras sem percentual (`percentual_nao_declarado`) |
 | Seis documentos com condição não entram | **confirmada** | como no modelo 1 |
 | O limite de até três convocados por código para a entrevista fica só no texto | **confirmada** | nenhum limite de convocados por Etapa restrita |

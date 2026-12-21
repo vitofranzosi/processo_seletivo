@@ -1,7 +1,8 @@
 # Revisão de domínio — modelo 6: Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação
 
-> **Status: Proposta do agente — aguarda aprovação do usuário.** A M6-1 (PPIQ única) e a M6-2 (o que
-> vem depois da 50ª posição) foram **decididas pelo usuário em 21/12**; as outras perguntas trazem a
+> **Status: Proposta do agente — aguarda aprovação do usuário.** A M6-1 (PPIQ única), a M6-2 (o que
+> vem depois da 50ª posição) e a M6-5 (a reversão da vaga reservada sem candidato) foram **decididas
+> pelo usuário em 21/12**; as outras perguntas trazem a
 > **resposta recomendada**, com a cláusula do 89/2026 ou a evidência do estudo de 16/12 e o que muda
 > se a resposta for outra. **Fazer o merge do PR que traz este registro equivale a aprovar as
 > respostas recomendadas**; recusar uma delas é pedir a mudança no PR, antes do merge.
@@ -132,17 +133,37 @@ tiver um candidato pardo com 85 pontos e um indígena com 70, a 9ª convocação
 > mediação, Bia 5, e Caio fica à frente. Ana, mais nova que os dois, fica atrás deles.
 > **Se for outra (a alínea b do 10.2):** o segundo critério contaria a docência, e não a mediação.
 
-### M6-5 — Cadastro e corte
+### M6-5 — Cadastro, corte e a vaga reservada sem candidato
 
-> **Resposta recomendada:** **aceito a proposta** — ilimitado, sem vaga imediata; alvo: o quadro
-> (zero em cada lista); admite continuação.
+> **Resposta recomendada (cadastro e corte):** **aceito a proposta** — ilimitado, sem vaga imediata;
+> alvo: o quadro (zero em cada lista); admite continuação.
 > **Por quê:** itens 7.1 ("cadastro reserva", sem número), 10.1 e 10.3. Sem vaga imediata, ninguém
 > fica dentro do corte na classificação; a convocação acontece pela sequência, conforme as vagas
 > surgem.
-> **Um ponto para quem aprova:** o texto diz que a vaga PPIQ sem candidato vai à ampla (Decreto nº
-> 12.536/2025), e o Perfil não declara reversão, como em 16/12. O que a sequência faz com a posição
-> sem candidato é da `184` (FR-8611), e a revisão confere se o texto e o sistema dizem o mesmo no
-> primeiro uso.
+
+> **Resposta (a vaga reservada sem candidato): o Perfil declara a reversão por esgotamento —
+> decidida pelo usuário em 21/12.** **Já aplicada** aos dois Perfis do `v1.json`.
+
+**Por quê.** O item 7.6 do 89/2026 escreve: "Na falta de candidatos PcD, PPIQ e PTT serão convocados
+os candidatos de Ampla Concorrência, conforme classificação." O Perfil de 16/12 não declarava
+reversão, e pela regra da `184` (FR-8611), sem reversão declarada, a vaga destinada a uma lista sem
+quem a ocupe fica parada no recorte: o Edital publicado prometeria o que o sistema não faz. **A
+espécie é a que a redação descreve**: "na falta de candidatos" é a lista que não tem mais ninguém a
+ocupar — **por esgotamento** —, e não a quantidade não preenchida com gente na lista, que seria por
+saldo (016, D-007; FR-251: a espécie é declarada, e nunca padrão).
+
+**Conferido contra a `184`.** A sequência destina cada vaga a um recorte pela posição livre de menor
+número e consome a posição; se o recorte não tem quem ocupar, a reversão publicada cede a vaga à ampla
+na apuração (`ocupacao/application/emissao.py`). **A reversão não devolve nem consome posição**: o
+caso novo de `tests/integration/ocupacao/test_acrescimo_no_perfil.py`
+(`test_com_reversao_publicada_por_esgotamento_a_vaga_sai_pela_apuracao`) o prova com a reversão
+publicada por esgotamento — a suíte já provava com a transcrita, por saldo. A verificação do modelo
+confere a espécie declarada nos dois Perfis do derivado.
+
+**Quem entra e quem sai.** A 2ª posição é PcD, e a lista PcD do código não tem ninguém habilitado: a
+vaga vai ao próximo da ampla, na ordem dos títulos. Sem a reversão, ela ficaria sem ninguém até uma
+Retificação. A posição seguinte da sequência (a 3ª, PPIQ) continua sendo a próxima — a reversão não
+a toma.
 
 ### M6-6 — Caráter das Etapas
 
@@ -163,10 +184,10 @@ tiver um candidato pardo com 85 pontos e um indígena com 70, a 9ª convocação
 
 ## O que encerra esta revisão (evidência)
 
-- [x] **Este registro, com cada pergunta respondida**: a M6-1 e a M6-2 pela decisão do usuário, as
-  outras pela resposta recomendada. **Falta a aprovação do usuário**, que é o merge do PR.
-- [x] **As respostas aplicadas** ao `v1.json`: a reescrita, a tabela com a PPIQ e o recomeço, os
-  trechos, os seis anexos esperados e o efeito esperado de cada código e de cada Etapa.
+- [x] **Este registro, com cada pergunta respondida**: a M6-1, a M6-2 e a M6-5 pela decisão do
+  usuário, as outras pela resposta recomendada. **Falta a aprovação do usuário**, que é o merge do PR.
+- [x] **As respostas aplicadas** ao `v1.json`: a reescrita, a tabela com a PPIQ e o recomeço, a
+  reversão por esgotamento nos dois Perfis, os trechos, os seis anexos esperados e o efeito esperado de cada código e de cada Etapa.
 - [x] **A prévia do documento** de um derivado, guardada junto deste registro. **Falta a leitura de
   quem aprova.**
 - [x] **A entrada no catálogo** com `revisao_de_dominio` apontando este registro, e a verificação da
