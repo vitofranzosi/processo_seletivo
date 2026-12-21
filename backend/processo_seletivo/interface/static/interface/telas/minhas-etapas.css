@@ -23,8 +23,10 @@
   margin: 0 0 1.25rem;
 }
 
-/* "Aguardando prazo", recolhido por `details` nativo (UX-1500). */
-.aguardando-prazo summary {
+/* "Aguardando prazo" e "Aguardando outros responsáveis", recolhidos por `details` nativo (UX-1500;
+   200, FR-10300). */
+.aguardando-prazo summary,
+.com-outros summary {
   list-style-position: inside;
 }
 
@@ -291,11 +293,62 @@ summary.titulo-do-grupo {
   white-space: nowrap;
 }
 
+/* "Aguardando outros responsáveis" (200, UX-2000 a UX-2003): a coluna de "por que é seu" diz com
+   quem, e é mais larga, porque leva nomes; os nomes quebram em linhas, e não alargam a coluna
+   (UX-2002). A pílula é neutra: o verde é do que é atribuído à própria pessoa. */
+.atividade.com-outro {
+  grid-template-columns: 6rem minmax(0, 1fr) 12rem 9rem 7.5rem;
+}
+
+/* Duas palavras a mais que "Agora": quebra na coluna, e não invade a do ato. */
+.situacao-da-atividade.s-com-outro {
+  color: var(--tinta-3);
+  white-space: normal;
+}
+
+.com-quem-da-atividade {
+  min-width: 0;
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.papel-com-outro {
+  display: inline-block;
+  margin: 1px 2px 1px 0;
+  padding: 0 .5rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-pilula);
+  background: var(--fundo-p);
+  color: var(--tinta-2);
+}
+
+.com-quem-da-atividade .nomes-com-outro,
+.com-quem-da-atividade .falta-de-quem {
+  display: block;
+  margin-top: .15rem;
+}
+
+.nomes-com-outro {
+  color: var(--tinta-2);
+}
+
+/* A ausência é palavra com sinal, e não só cor (UX-2001). */
+.falta-de-quem {
+  color: var(--amarelo);
+  font-weight: 600;
+}
+
+.ver-no-centro {
+  white-space: nowrap;
+  font-size: .875rem;
+}
+
 /* Quatro colunas, com o papel sob o contexto: o notebook pequeno com a barra lateral aberta
    (UX-1507). A linha responde à largura da lista, e não à da janela. */
 @container (max-width: 47.5rem) {
   .atividade,
-  .uma-base .atividade {
+  .uma-base .atividade,
+  .atividade.com-outro {
     grid-template-columns: 5.75rem minmax(0, 1fr) 9.5rem 7rem;
     grid-template-areas: "situacao oque quando acao" "situacao bases quando acao";
     row-gap: .2rem;
@@ -309,7 +362,8 @@ summary.titulo-do-grupo {
     grid-area: oque;
   }
 
-  .bases-da-atividade {
+  .bases-da-atividade,
+  .com-quem-da-atividade {
     grid-area: bases;
   }
 
@@ -326,7 +380,8 @@ summary.titulo-do-grupo {
    da data sai da linha e fica na tela de destino. */
 @container (max-width: 30rem) {
   .atividade,
-  .uma-base .atividade {
+  .uma-base .atividade,
+  .atividade.com-outro {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "situacao quando" "oque oque" "bases acao";
   }

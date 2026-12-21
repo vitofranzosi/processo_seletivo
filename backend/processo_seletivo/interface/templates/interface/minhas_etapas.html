@@ -27,6 +27,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
   <a href="{% if filtro.situacao == 'requerem' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_requerem }}{% endif %}"{% if filtro.situacao == 'requerem' %} aria-current="page"{% endif %}><strong>{{ resumo.requerem }}</strong> requerem sua ação{% if resumo.vencidas %} <span class="vencidas-no-resumo">{{ resumo.vencidas }} vencida{{ resumo.vencidas|pluralize }}</span>{% endif %}</a>
   <a href="{% if filtro.situacao == 'impedidas' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_impedidas }}{% endif %}"{% if filtro.situacao == 'impedidas' %} aria-current="page"{% endif %}><strong>{{ resumo.impedidas }}</strong> impedida{{ resumo.impedidas|pluralize }}</a>
   <a href="{% if filtro.situacao == 'aguardando' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_aguardando }}{% endif %}"{% if filtro.situacao == 'aguardando' %} aria-current="page"{% endif %}><strong>{{ resumo.aguardando }}</strong> aguardando prazo</a>
+  {% if resumo.com_outros %}<a href="{% if filtro.situacao == 'com_outros' %}{{ filtro.url_sem_situacao }}{% else %}{{ filtro.url_com_outros }}{% endif %}"{% if filtro.situacao == 'com_outros' %} aria-current="page"{% endif %}><strong>{{ resumo.com_outros }}</strong> com outros responsáveis</a>{% endif %}
 </nav>
 {% if opcoes_de_edital|length > 1 or opcoes_de_papel|length > 1 %}
 {% comment %} Formulário GET, sem script: a política de conteúdo recusaria o automático. O papel só
@@ -38,7 +39,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
   <label for="filtro-edital">Edital</label>
   <select id="filtro-edital" name="edital">
     <option value="">Todos os Editais ({{ opcoes_de_edital|length }})</option>
-    {% for opcao in opcoes_de_edital %}<option value="{{ opcao.valor }}"{% if filtro.edital == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {% if opcao.atos %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% else %}só em espera{% endif %}</option>
+    {% for opcao in opcoes_de_edital %}<option value="{{ opcao.valor }}"{% if filtro.edital == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {% if opcao.atos %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% elif not opcao.so_com_outros %}só em espera{% endif %}{% if opcao.com_outros %}{% if opcao.atos or not opcao.so_com_outros %} · {% endif %}{{ opcao.com_outros }} com outros responsáveis{% endif %}</option>
     {% endfor %}
   </select>
   {% endif %}
@@ -46,7 +47,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
   <label for="filtro-papel">Papel</label>
   <select id="filtro-papel" name="papel">
     <option value="">Todos os papéis</option>
-    {% for opcao in opcoes_de_papel %}<option value="{{ opcao.valor }}"{% if filtro.papel == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {{ opcao.atos }} ato{{ opcao.atos|pluralize }}</option>
+    {% for opcao in opcoes_de_papel %}<option value="{{ opcao.valor }}"{% if filtro.papel == opcao.valor %} selected{% endif %}>{{ opcao.texto }} · {% if opcao.so_com_outros %}só com outros responsáveis{% else %}{{ opcao.atos }} ato{{ opcao.atos|pluralize }}{% endif %}</option>
     {% endfor %}
   </select>
   {% endif %}
@@ -72,7 +73,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 </section>
 {% endfor %}
 {% else %}
-{% if filtro.ativo and not atividades.para_fazer and not atividades.em_espera %}
+{% if filtro.ativo and not atividades.para_fazer and not atividades.em_espera and not atividades.com_outros %}
 <p class="vazio" role="status">Nenhuma atividade neste filtro. <a href="{% url 'interface:minhas-etapas' %}">Mostrar tudo</a></p>
 {% endif %}
 {% if not filtro.situacao or filtro.situacao == "requerem" %}
@@ -122,6 +123,20 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
   {% if secoes.aguardando.mais %}<p class="mais-do-grupo"><a href="{{ secoes.aguardando.url_do_mais }}">Mostrar mais {{ secoes.aguardando.mais }}</a></p>{% endif %}
 </details>
 {% endif %}
+{% endif %}
+
+{% if secoes.com_outros.grupos %}
+{% comment %} O quarto grupo, o da MA-2 (200, FR-10300): o que a pessoa conduz e está com outro papel.
+   Por último, recolhido quando há o que fazer, como "Aguardando prazo" (UX-1500 da `196`); fora do
+   agrupamento por Edital, que é dos grupos do trabalho da própria pessoa. Não é trabalho dela, e não
+   tira o "Nada depende de você agora" (FR-10317). {% endcomment %}
+<details class="grupo-de-atividades com-outros" id="com_outros"{% if not atividades.requerem or filtro.situacao == "com_outros" or filtro.mostrar == "com_outros" %} open{% endif %}>
+  <summary class="titulo-do-grupo">Aguardando outros responsáveis <span class="contagem-da-secao">· {{ atividades.quantas_com_outros }} · o que você conduz e está com outro papel</span></summary>
+  <ul class="atividades">
+    {% for grupo in secoes.com_outros.grupos %}{% include "interface/_atividade_com_outros.html" %}{% endfor %}
+  </ul>
+  {% if secoes.com_outros.mais %}<p class="mais-do-grupo"><a href="{{ secoes.com_outros.url_do_mais }}">Mostrar mais {{ secoes.com_outros.mais }}</a></p>{% endif %}
+</details>
 {% endif %}
 
 {% comment %} Uma frase à vista e o resto recolhido (FR-6871, FR-6872 da `160`), depois dos grupos:
