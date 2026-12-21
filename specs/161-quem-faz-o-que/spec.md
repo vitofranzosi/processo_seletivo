@@ -7,7 +7,8 @@
 **Status**: Especificada e clarificada em 13/11/2026. As quatro decisões de produto foram tomadas
 pelo usuário no mesmo dia, todas na alternativa recomendada (ver *Clarifications*). **Relida contra a
 `main` em `2ba04624` em 21/12/2026, antes do plano** (ver *Revisão de 21/12/2026*): sete ajustes de
-texto, nenhuma decisão de produto mudada, e uma pergunta nova deixada ao usuário (Q-161-1).
+texto, nenhuma decisão de produto mudada, e uma pergunta nova, a Q-161-1, respondida pelo usuário no
+mesmo dia, na alternativa recomendada.
 **Implementada em 21/12/2026**, sem merge. Pendente: o SC-2297, humano.
 
 **Input**: estudo [`doc/estudo-minhas-atividades-2026-11-12/`](../../doc/estudo-minhas-atividades-2026-11-12/README.md),
@@ -102,6 +103,12 @@ permissão. A responsabilidade gravada por frente, sem base, é a terceira entre
   **"Parado há N dias"** só onde a derivação tem `desde`, e depois da publicação ela não tem: fica
   fora (D-007). **"Atrasado"** nunca aparece (§6a da rodada 4).
 
+### Session 2026-12-21 (revisão contra a `main`)
+
+- Q: A comissão sem presidência continua contando como "sem ninguém", agora que o Gestor responde
+  pela condução onde ninguém preside (Q-161-1)? → A: **Sim, opção (a)**, nas palavras do usuário. A
+  FR-6912 não muda.
+
 ### Session 2026-11-13 (decisões do usuário)
 
 - Q: Quem vê o bloco, que nomeia pessoas e diz o que está sem ninguém? → A: **Quem já vê a matriz
@@ -147,7 +154,7 @@ produto mudou**: os ajustes aplicam as decisões de 13/11 ao que a derivação p
   onde ninguém preside. O bloco continua não nomeando Gestores (FR-6911), e a nota diz as duas coisas:
   com presidência, eles podem intervir; sem ela, respondem pela condução enquanto ninguém preside. A
   ausência de presidência continua contando como "sem ninguém" (FR-6912), porque é a decisão vigente —
-  e a pergunta de se ela deveria continuar contando foi deixada ao usuário (Q-161-1).
+  e a pergunta de se ela deveria continuar contando foi ao usuário, que manteve a contagem (Q-161-1).
 - **R-5. A origem da data.** A FR-6910 apontava a FR-6869 da `160`. Desde a `196` toda célula com data
   diz de onde ela vem (o campo `origem`, com a frase do andamento), e o Centro e Minhas atividades a
   escrevem igual. O bloco usa a mesma frase: a regra é a mesma, e a fonte passou a ser uma só.
@@ -163,15 +170,15 @@ produto mudou**: os ajustes aplicam as decisões de 13/11 ao que a derivação p
 não identifica quem resolve". O bloco lê quem resolve da derivação (FR-6910), e onde ela não diz, ele
 também não diz: nomear quem resolve o impedimento é pergunta da MA-2, e fica registrada para ela.
 
-### Pergunta para o usuário (aberta em 21/12/2026)
+### Pergunta ao usuário (aberta e respondida em 21/12/2026)
 
 - **Q-161-1 — A comissão sem presidência continua contando como "sem ninguém", agora que o Gestor
   responde pela condução onde ninguém preside?** Alternativas: **(a, recomendada)** sim, como a
   FR-6912 decidiu: a ausência é da comissão, o Gestor é a rede que a `196` estendeu, e o bloco diz as
   duas coisas na mesma linha; **(b)** não, quando a unidade tem Gestor com vínculo vigente: o título
   deixaria de acusar a falta, e o bloco leria mais um papel da unidade; **(c)** conta, e o título a
-  separa das outras ausências. **Implementada a (a)**, porque é a decisão vigente; a (b) e a (c) mudam
-  só a contagem e a frase.
+  separa das outras ausências. **Respondida em 21/12/2026: (a).** Nas palavras do usuário: "Sim,
+  opção (a)". A FR-6912 fica como está, e a implementação já era essa.
 
 ## User Scenarios & Testing *(mandatory)*
 

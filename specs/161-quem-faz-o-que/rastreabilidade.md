@@ -17,7 +17,7 @@ Os testes: `RES` = `t/interface/test_responsaveis.py`; `BLO` = `t/interface/test
 | FR-6909 | `quem_faz_o_que._falta`, `url_da_base` (R-010) | BLO `test_a_etapa_sem_alocacao_conta_no_titulo_e_leva_a_alocacao` |
 | FR-6910 | o parcial (espera com origem, impedimento com quem resolve) | COMP `test_a_espera_diz_a_data_com_a_origem_e_nao_quem_pode`, `test_o_impedimento_diz_quem_resolve_pela_derivacao`; CEN C08 |
 | FR-6911 | `NOTA_DO_GESTOR`, `NOTA_SEM_PRESIDENCIA` | BLO `test_a_presidencia_e_voce_e_o_nome_vem_com_a_base`, `test_a_comissao_sem_presidencia_conta_e_diz_que_o_gestor_responde` |
-| FR-6912 | `Bloco.sem_presidencia`, contagem (Q-161-1, a recomendada) | BLO `test_a_comissao_sem_presidencia_conta_e_diz_que_o_gestor_responde` |
+| FR-6912 | `Bloco.sem_presidencia`, contagem (Q-161-1, respondida em 21/12: opção (a)) | BLO `test_a_comissao_sem_presidencia_conta_e_diz_que_o_gestor_responde` |
 | FR-6913 | `_etapas_na_fase`; `Andamento.etapas`; `pendentes_por_membro_nas_etapas` | BLO `test_cada_etapa_com_os_alocados_e_a_conta_da_mesa`, `test_a_etapa_sem_efeito_no_gps_nao_diz_pendentes`; CEN C05 |
 | FR-6914 | `Frente.conferencia` (R-008) | COMP `test_a_conferencia_sem_alocado_nao_conta`; CEN C12 |
 | FR-6915 | `Frente.designacoes`, `designacao_conta` | CEN C16, C17 |
