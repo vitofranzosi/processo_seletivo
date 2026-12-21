@@ -1,0 +1,1916 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipos da composição — modelos de etapa e mapa do certame (COMP-1, v3)</title>
+<style>
+:root {
+  --tinta: #1c1f1d; --tinta-2: #4a504c; --tinta-3: #747a76;
+  --papel: #f6f6f4; --cartao: #ffffff; --linha: #dcdfdb;
+  --verde: #2f6f3e; --verde-fundo: #e8f2ea; --ambar: #8a5a00; --ambar-fundo: #fbf1dc;
+  --novo: #1f5fa8; --novo-fundo: #e6eff9; --modelo: #eef4fc; --modelo-borda: #8fb3df;
+  --revisar: #b7791f; --revisar-fundo: #fff8ea; --confirmar: #b23b2a; --confirmar-fundo: #fdf0ee;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta); background: var(--papel); }
+a { color: var(--verde); }
+code { font-size: 12.5px; background: #eef0ec; padding: 0 4px; border-radius: 3px; }
+.mini { font-size: 12.5px; color: var(--tinta-2); }
+
+/* topo e abas */
+.topo { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--linha); padding: 10px 24px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
+.topo .marca { margin: 0; font-weight: 700; font-size: 14px; }
+.topo .marca span { font-weight: 400; color: var(--tinta-3); margin-left: 8px; }
+.abas { grid-column: 1 / -1; display: flex; gap: 2px; flex-wrap: wrap; align-items: baseline; }
+.abas a { padding: 7px 9px; font-size: 13px; color: var(--tinta-2); text-decoration: none; border-bottom: 3px solid transparent; }
+.abas a[aria-current="page"] { color: var(--verde); border-bottom-color: var(--verde); font-weight: 600; }
+.grupo-de-abas { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); margin: 0 2px 0 14px; padding-left: 12px; border-left: 1px solid var(--linha); }
+#alternar-notas { grid-column: 2; grid-row: 1; justify-self: end; font: inherit; font-size: 12.5px; border: 1px solid var(--linha); background: #fff; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+#alternar-notas[aria-pressed="true"] { background: var(--ambar-fundo); border-color: #e0c48a; color: var(--ambar); }
+main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 80px; }
+.titulo-da-tela { font-size: 22px; margin: 8px 0 4px; }
+.sub { color: var(--tinta-2); margin: 0 0 14px; max-width: 82ch; }
+h3.secao { font-size: 17px; margin: 26px 0 8px; }
+
+/* notas: escondidas com script, até o botão */
+html.js .nota-de-construcao { display: none; }
+html.js body.com-notas .nota-de-construcao { display: block; }
+.nota-de-construcao { margin-top: 18px; background: var(--ambar-fundo); border: 1px solid #e0c48a; border-radius: 8px; padding: 12px 16px; font-size: 13.5px; }
+.nota-de-construcao h3 { margin: 0 0 8px; font-size: 15px; color: var(--ambar); }
+.nota-de-construcao h3 small { font-weight: 400; color: var(--tinta-2); }
+.nota-de-construcao table, table.mudancas { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; margin: 6px 0; }
+.nota-de-construcao th, .nota-de-construcao td, table.mudancas th, table.mudancas td { text-align: left; vertical-align: top; border: 1px solid #e3e5e1; padding: 6px 9px; }
+.nota-de-construcao thead th, table.mudancas thead th { background: #f1f2ef; }
+table.mudancas td:first-child { white-space: nowrap; font-weight: 600; }
+.nota-de-construcao ul { margin: 0; padding-left: 20px; }
+
+/* início */
+.grade { display: grid; gap: 14px; } .g2 { grid-template-columns: 1fr 1fr; }
+.cx { background: #fff; border: 1px solid var(--linha); border-radius: 8px; padding: 14px 18px; }
+.cx h3 { margin: 0 0 6px; font-size: 16px; }
+.cx li { margin: 6px 0; }
+.legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--tinta-2); }
+.legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legenda .l-novo::before { background: var(--novo-fundo); border: 1.5px dashed var(--novo); }
+.legenda .l-modelo::before { background: var(--modelo); border: 1px solid var(--modelo-borda); }
+.legenda .l-completar::before { background: var(--revisar-fundo); border: 1.5px dashed var(--revisar); }
+.legenda .l-confirmar::before { background: var(--confirmar-fundo); border: 2px solid var(--confirmar); }
+.legenda .l-alerta::before { background: var(--ambar-fundo); border: 1px solid #e0c48a; }
+
+/* moldura da gestão */
+.moldura { background: #fff; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+.barra-da-gestao { display: flex; gap: 14px; align-items: baseline; padding: 8px 16px; background: #fbfbfa; border-bottom: 1px solid var(--linha); font-size: 13px; }
+.barra-da-gestao .quem { margin-left: auto; color: var(--tinta-3); }
+.moldura-corpo { display: grid; grid-template-columns: 190px 1fr; }
+.passos-da-composicao { list-style: none; margin: 0; padding: 16px 10px; border-right: 1px solid var(--linha); background: #fbfbfa; font-size: 13px; }
+.passos-da-composicao li { padding: 6px 8px; border-radius: 6px; color: var(--tinta-2); }
+.passos-da-composicao li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #eef0ec; font-size: 11px; font-weight: 700; margin-right: 4px; }
+.passos-da-composicao li.atual { background: var(--verde-fundo); color: var(--tinta); font-weight: 600; box-shadow: inset 3px 0 0 var(--verde); }
+.passos-da-composicao li.atual span { background: var(--verde); color: #fff; }
+.conteudo { padding: 18px 24px 24px; min-width: 0; }
+.conteudo > h2 { font-size: 19px; margin: 0 0 4px; }
+.trilha { font-size: 12px; color: var(--tinta-3); margin-bottom: 8px; }
+.ajuda { color: var(--tinta-2); font-size: 13.5px; margin: 0 0 8px; }
+.como-preencher { font-size: 13px; margin-bottom: 10px; }
+.como-preencher summary { color: var(--verde); cursor: pointer; }
+.como-preencher dt { font-weight: 600; margin-top: 6px; }
+.como-preencher dd { margin: 2px 0 6px 0; color: var(--tinta-2); max-width: 80ch; }
+.ja-compostas { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
+.ja-compostas li { border: 1px solid var(--linha); border-radius: 8px; padding: 8px 12px; background: #fcfcfb; }
+.ja-compostas span { color: var(--tinta-3); }
+.botao { display: inline-block; border: 1px solid var(--verde); background: var(--verde); color: #fff; border-radius: 6px; padding: 6px 12px; font-size: 13.5px; font-weight: 600; font-family: inherit; }
+.botao.secundario { background: #fff; color: var(--verde); }
+.botao.pressionado { box-shadow: inset 0 2px 0 rgba(0,0,0,.08); background: var(--verde-fundo); }
+.acao { font: inherit; font-size: 13px; border: 1px solid var(--linha); background: #fff; border-radius: 6px; padding: 4px 10px; }
+.acao-texto { font-size: 12.5px; margin-left: 4px; }
+.navegacao { display: flex; justify-content: space-between; margin-top: 18px; }
+.proposto { background: var(--novo-fundo); border: 1.5px dashed var(--novo); border-radius: 8px; }
+.selo-novo { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--novo); }
+
+/* escolha do modelo */
+.painel-de-modelos { margin-top: 10px; padding: 12px 16px 14px; }
+.painel-de-modelos h3 { margin: 0; font-size: 16px; }
+.painel-de-modelos .mini { margin: 2px 0 10px; }
+.modelos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.modelo { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linha); border-radius: 8px; padding: 8px 12px; color: var(--tinta); text-decoration: none; }
+.modelo:hover, .modelo:focus { border-color: var(--novo); box-shadow: 0 0 0 2px var(--novo-fundo); }
+.modelo b { font-size: 14.5px; }
+.modelo span { font-size: 12.5px; color: var(--tinta-2); }
+.modelo:last-child { border-style: dashed; }
+
+/* aviso do modelo aplicado — o padrão do Modelo de Edital (188) */
+.sucesso { margin: 12px 0 6px; padding: 6px 12px; background: var(--verde-fundo); border-left: 3px solid var(--verde); font-size: 13.5px; }
+.aviso.itens-do-modelo { margin: 0 0 12px; padding: 8px 14px; background: var(--revisar-fundo); border: 1px solid #ecd39a; border-radius: 8px; font-size: 13.5px; }
+.itens-do-modelo p { margin: 0 0 4px; }
+.itens-do-modelo ul { margin: 0 0 6px; padding-left: 20px; }
+
+/* cartão da Etapa — estrutura do _etapa.html */
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.linha.etapa { border: 1px solid var(--linha); border-radius: 10px; padding: 14px 16px 16px; position: relative; background: #fff; }
+.linha > legend { padding: 0 6px; margin-left: -6px; font-size: 13px; }
+.linha .categoria { color: var(--tinta-3); margin-right: 8px; }
+.linha .nome { font-weight: 700; }
+.acoes-da-linha { position: absolute; right: 14px; top: 10px; font-size: 12.5px; color: var(--tinta-3); }
+.campos { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0 0; align-items: flex-start; }
+.campo { margin: 0; display: flex; flex-direction: column; gap: 3px; flex: 1 1 200px; }
+.campo.curto { flex: 0 1 170px; }
+.campo.largo { flex: 1 1 300px; }
+.campo label, .opcoes legend, .caracter legend, .evento > label { font-size: 13px; font-weight: 600; }
+.opc, .soma { font-weight: 400; color: var(--tinta-3); }
+.obrig { color: #a33; }
+input[type=text], input[type=number], input[type=datetime-local], select, textarea { font: inherit; font-size: 14px; border: 1px solid #c9cdc8; border-radius: 6px; padding: 5px 8px; background: #fff; width: 100%; }
+input[readonly] { background: #f3f4f2; }
+.opcoes { flex: 2 1 340px; }
+.opcoes .opcao { margin: 4px 0; font-size: 14px; }
+.opcoes .opcao label { font-weight: 400; }
+.exemplo { color: var(--tinta-3); font-size: 12.5px; }
+.dependentes { margin: 2px 0 6px 24px; padding-left: 12px; border-left: 2px solid var(--linha); }
+.caracter label { display: block; font-size: 14px; font-weight: 400; }
+.marcas label { display: block; font-size: 13.5px; }
+.desabilitada { color: var(--tinta-3); font-size: 13.5px; }
+.publicacao { flex-direction: column; align-items: stretch; }
+.publicacao > .campo { flex: 0 0 auto; max-width: 260px; }
+.papeis .evento { margin: 6px 0; }
+.recursos { border-left: 2px solid var(--linha); padding-left: 10px; margin: 6px 0; }
+.recursos legend { font-size: 12.5px; color: var(--tinta-3); }
+.orientacao { font-size: 12.5px; color: var(--tinta-2); margin: 4px 0; }
+.do-modelo { background: var(--modelo); outline: 1px solid var(--modelo-borda); border-radius: 6px; padding: 4px 6px; }
+.a-completar { background: var(--revisar-fundo); outline: 1.5px dashed var(--revisar); border-radius: 6px; padding: 4px 6px; }
+.a-confirmar { background: var(--confirmar-fundo); outline: 2px solid var(--confirmar); border-radius: 6px; padding: 4px 6px; }
+.pergunta-elimina { display: block; margin: 2px 0 4px; }
+.pergunta-elimina .pergunta { display: block; font-size: 13px; font-weight: 600; }
+.pergunta-elimina label { display: inline-block; margin-right: 12px; }
+.etapa:has(.elim-sim:checked) .nota-minima { outline: 2px solid var(--confirmar); background: var(--confirmar-fundo); }
+.amostra { display: inline-block; font-size: 12.5px; white-space: nowrap; }
+.marcador { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--confirmar); border-radius: 4px; padding: 0 6px; margin-right: 4px; }
+.marcador-completar { background: var(--revisar); }
+.lista-confirmar li { font-weight: 600; }
+.destacado { box-shadow: 0 0 0 4px rgba(183, 121, 31, .45); transition: box-shadow .3s; }
+.novo-evento { display: none; gap: 10px; margin-top: 6px; padding: 6px 8px; border: 1.5px dashed var(--novo); border-radius: 6px; background: var(--novo-fundo); }
+.novo-evento .campo { flex: 1 1 160px; }
+.evento:has(.seletor-de-evento option[value="novo"]:checked) > .novo-evento { display: flex; }
+
+/* barema */
+.barema { margin-top: 14px; border-top: 1px solid var(--linha); padding-top: 10px; }
+.barema h3 { margin: 0; font-size: 15px; }
+.barema .descricao { margin: 2px 0 8px; font-size: 13px; color: var(--tinta-2); }
+.criterio { border: 1px solid var(--linha); border-radius: 8px; padding: 8px 12px 10px; margin: 8px 0; }
+.criterio > legend { font-size: 12.5px; }
+
+/* o que o CSS do cartão real faz com :has, sem script */
+.etapa:has(.forma-p:checked) .so-decisoria { display: none; }
+.etapa:has(.forma-d:checked) .so-pontuada { display: none; }
+.etapa .so-elim { display: none; }
+.etapa:has(.forma-p:checked):has(.elim-p:checked) .so-elim,
+.etapa:has(.forma-d:checked):has(.elim-d:checked) .so-elim { display: flex; }
+.etapa:has(.alc-t:checked) .so-restrita { display: none !important; }
+.etapa:has(.avaliacoes:placeholder-shown) .so-colegiada { display: none !important; }
+.etapa:has(.pub option[value="0"]:checked) .so-resultado-proprio { display: none; }
+.criterio:has(.modo-d:checked) .so-unidade { display: none; }
+
+/* mapa */
+.mapa { margin-top: 12px; padding: 12px 16px 16px; }
+.mapa h3 { margin: 0; font-size: 17px; }
+.perfil-do-mapa label { font-size: 13px; font-weight: 600; }
+.perfil-do-mapa select { width: auto; margin-left: 6px; }
+.legenda-pub, .publicacoes { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.pub { font-size: 12.5px; border-radius: 6px; padding: 2px 8px; border: 1px solid var(--linha); background: #fff; color: var(--tinta-2); }
+.pub .tipo { font-weight: 700; }
+.pub-inscricoes { border-color: #c9cdc8; } .pub-inscricoes .tipo { color: #4a504c; }
+.pub-conv-etapa { border-color: #e4b98a; background: #fdf3e8; } .pub-conv-etapa .tipo { color: #9a4f00; }
+.pub-res-etapa { border-color: #d7b6e0; background: #f8f0fb; } .pub-res-etapa .tipo { color: #7a3d8f; }
+.pub-recurso { border-color: #e6a9a9; background: #fdf1f1; } .pub-recurso .tipo { color: #a23434; }
+.pub-res-class { border-color: #a9c4e6; background: var(--novo-fundo); } .pub-res-class .tipo { color: var(--novo); }
+.pub-conv-vagas { border-color: #b8d3bd; background: var(--verde-fundo); } .pub-conv-vagas .tipo { color: var(--verde); }
+.trilho-vertical { list-style: none; margin: 10px 0 0; padding: 0; }
+.no { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .85fr); gap: 4px 16px; background: #fff; border: 1px solid var(--linha); border-radius: 8px; padding: 10px 12px; }
+.no .publicacoes, .no .alerta-do-no { grid-column: 1 / -1; }
+.no.marco { border-color: #a9c4e6; box-shadow: inset 4px 0 0 var(--novo); }
+.no.sorteio { border-color: #c5b3e0; box-shadow: inset 4px 0 0 #6a4ca8; }
+.no.restrita { border-color: #d7b6e0; box-shadow: inset 4px 0 0 #7a3d8f; }
+.no.fim { background: #fafaf8; }
+.no h4 { margin: 4px 0 0; font-size: 15px; }
+.no .quando { font-weight: 400; color: var(--tinta-3); font-size: 13px; margin-left: 4px; }
+.col { font-size: 13.5px; }
+.col p { margin: 4px 0; }
+.col-prossegue, .col-candidato { border-left: 1px dashed var(--linha); padding-left: 12px; }
+.col-candidato { color: var(--novo); }
+.rotulo-col { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); margin-top: 2px; }
+.selo { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; color: var(--tinta-2); }
+.selo-marco { border-color: #a9c4e6; background: var(--novo-fundo); color: var(--novo); }
+.selo-sorteio { border-color: #c5b3e0; background: #f1ecf9; color: #6a4ca8; }
+.selo-restrita { border-color: #d7b6e0; background: #f8f0fb; color: #7a3d8f; }
+.selo-fim { background: #f0f1ef; }
+.alerta-do-no { margin: 4px 0 0; background: var(--ambar-fundo); border: 1px solid #e0c48a; color: #5c3d00; border-radius: 6px; padding: 5px 8px; font-size: 13.5px; }
+.alerta-do-no a { font-weight: 600; margin-left: 4px; }
+.seta { height: 26px; margin-left: 40px; border-left: 2px solid #b9beb8; position: relative; }
+.seta::after { content: "▼"; position: absolute; left: -7px; bottom: -6px; font-size: 10px; color: #b9beb8; }
+.seta span { position: absolute; left: 12px; top: 4px; font-size: 11.5px; font-weight: 700; color: var(--tinta-2); }
+.seta.corta { border-left-color: var(--novo); } .seta.corta::after, .seta.corta span { color: var(--novo); }
+.seta.reserva { border-left-color: #7a3d8f; } .seta.reserva::after, .seta.reserva span { color: #7a3d8f; }
+
+@media (max-width: 860px) {
+  .g2, .modelos { grid-template-columns: 1fr; }
+  .moldura-corpo { grid-template-columns: 1fr; }
+  .passos-da-composicao { display: none; }
+  .no { grid-template-columns: 1fr; }
+  .col-prossegue, .col-candidato { border-left: 0; padding-left: 0; }
+  table.mudancas td:first-child { white-space: normal; }
+}
+
+</style>
+</head>
+<body>
+<header class="topo">
+  <p class="marca">COMP-1 · protótipos da composição <span>v3 · 20/12/2026 · nada implementado</span></p>
+  <nav class="abas" aria-label="Telas do protótipo"><a href="#inicio">Início</a><span class="grupo-de-abas">Modelos de etapa</span><a href="#modelos">Escolher</a><a href="#r-branco">Em branco</a><a href="#r-entrevista">Entrevista</a><a href="#r-verificacao">Heteroidentificação</a><a href="#r-documental">Análise documental</a><a href="#r-titulos">Análise de títulos</a><a href="#r-objetiva">Prova objetiva</a><a href="#r-didatica">Prova didática</a><span class="grupo-de-abas">Mapa do certame</span><a href="#mapa-c">Heteroidentificação</a><a href="#mapa-a">Corte e entrevista</a><a href="#mapa-b">Sorteio</a></nav>
+  <button type="button" id="alternar-notas" aria-pressed="false">Notas para quem conduz</button>
+</header>
+<main>
+
+<section class="tela-prototipo" id="inicio" aria-labelledby="t-inicio">
+  <h2 class="titulo-da-tela" id="t-inicio">COMP-1 · Modelos de etapa e mapa do certame — v3</h2>
+  <p class="sub">Protótipo estático para aprovação e para a validação com a equipe. <b>Nada disto existe no GPS</b>: os campos
+    e os textos são os da tela real, mas nada grava, e o que se digita se perde ao recarregar.</p>
+  <div class="grade g2">
+    <div class="cx">
+      <h3>As duas ideias</h3>
+      <ol>
+        <li><a href="#modelos"><b>Modelos de etapa.</b></a> Quem elabora escolhe o tipo que conhece. O cartão abre preenchido com valores comuns
+          para aquele tipo de fase, todos editáveis; só o que elimina ou tira alguém da reserva pede confirmação. O modelo não fica gravado e não cria tipo de Etapa.</li>
+        <li><a href="#mapa-c"><b>Mapa do certame.</b></a> Na Revisão, o Edital inteiro numa página: quem participa e quem prossegue em cada
+          ponto, o que se publica, onde cabe recurso e o que o candidato vê. Responde <em>«do jeito que montei, o certame anda como imagino?»</em></li>
+      </ol>
+      <p class="legenda"><span class="l-modelo">sugerido pelo modelo</span><span class="l-completar">a completar</span><span class="l-confirmar">a confirmar</span><span class="l-novo">proposto</span><span class="l-alerta">aviso do mapa</span></p>
+    </div>
+    <div class="cx">
+      <h3>Como usar na sessão</h3>
+      <ul>
+        <li>Abra este arquivo direto do disco: ele não usa rede.</li>
+        <li>As abas trocam de tela. Recarregar a página desfaz o que foi digitado.</li>
+        <li><b>Notas para quem conduz</b> mostra de onde veio cada valor e as respostas das tarefas. Esconda antes de passar o computador.</li>
+        <li>O bloco de 15 minutos está em <a href="roteiro-validacao-composicao.md">roteiro-validacao-composicao.md</a>; os achados, em
+          <a href="achados-da-composicao.md">achados-da-composicao.md</a>.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 class="secao">O que mudou</h3>
+  <p class="mini"><b>v3, 20/12.</b> A v2 separou demais sugestão de decisão e esvaziou os modelos. A v3 volta ao preenchimento da v1, com três estados em vez de dois:</p>
+  <table class="mudancas">
+    <thead><tr><th>Estado no cartão</th><th>O que é</th><th>Exemplos</th></tr></thead>
+    <tbody>
+      <tr><td><span class="amostra do-modelo">sugerido</span></td><td>Valor comum para aquele tipo de fase. Já vem preenchido, em azul, e se muda como qualquer campo.</td><td>nome, forma de concluir, rótulos, máxima 100, peso 1, classificatória, 3 pareceres com unanimidade, publicações próprias, os critérios e os pontos do barema</td></tr>
+      <tr><td><span class="amostra a-completar">a completar</span></td><td>O que o modelo não tem como saber.</td><td>o Evento do Cronograma, as Modalidades da verificação, os Eventos das publicações</td></tr>
+      <tr><td><span class="amostra a-confirmar">a confirmar</span></td><td>Decisão que elimina alguém ou o tira da reserva. Vem <b>sem resposta</b>, e o aviso a cobra.</td><td>«Elimina quem ficar abaixo da nota mínima?»; o que acontece com quem tem «Indeferido» e com quem não comparece</td></tr>
+    </tbody>
+  </table>
+  <p class="mini"><b>v2, 20/12</b>, sobre os nove direcionamentos — mantido na v3, exceto o item 2:</p>
+  <table class="mudancas">
+    <thead><tr><th>Direcionamento</th><th>No protótipo</th></tr></thead>
+    <tbody>
+      <tr><td>1 · «Modelos de etapa»</td><td>O nome em toda a tela. Nenhum tipo de Etapa no domínio: gravada, a Etapa é igual a qualquer outra.</td></tr>
+      <tr><td>2 · Sugerir × confirmar</td><td><b>Revisto na v3</b>, acima. A confirmação explícita fica só para eliminação e reserva; o que ela pede ao GPS está no achado C-12.</td></tr>
+      <tr><td>3 · Painel enxuto</td><td>Uma linha por modelo. Depois da escolha, um aviso só: o que confirmar, o que completar, e o caminho até cada campo.</td></tr>
+      <tr><td>4 · Prova objetiva; didática fica</td><td>Modelo novo «Prova objetiva ou escrita» (Editais 46/2026 e 33/2026). A prova didática fica.</td></tr>
+      <tr><td>5 · Cronograma no contexto</td><td>O Evento da Etapa ganha «Novo Evento neste Cronograma», com início e término, o mecanismo das publicações próprias (<code>185</code>).</td></tr>
+      <tr><td>6 · Mapa sobre a jornada</td><td>Quem prossegue vem só da <code>jornada()</code> da <code>094</code>; as notas de cada mapa dizem a fonte de cada coluna.</td></tr>
+      <tr><td>7 · Participa, prossegue, publica</td><td>Três colunas e seis tipos de publicação com cor própria; avisos no ponto em que pesam, com o caminho para corrigir.</td></tr>
+      <tr><td>8 · Cenário de heteroidentificação</td><td>O primeiro mapa: três listas, verificação só para PP, publicações e recurso próprios, efeitos distintos.</td></tr>
+      <tr><td>9 · Ajuda contextual</td><td>Nenhum texto de ajuda dentro do cartão (FR-428 da <code>030</code>); uma entrada no «Como preencher», recolhido.</td></tr>
+      <tr><td>«Em branco»</td><td>Abre o cartão de hoje, editável: é a base de comparação da T1.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+
+<section class="tela-prototipo" id="modelos" aria-labelledby="t-modelos">
+  <h2 class="titulo-da-tela" id="t-modelos">Acrescentar Etapa: escolher o modelo</h2>
+  <p class="sub">«Acrescentar Etapa» pergunta antes como começar. Escolha uma opção para ver o cartão que ela abre.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    <span class="botao secundario pressionado">Acrescentar Etapa</span>
+    <div class="painel-de-modelos proposto" role="group" aria-labelledby="pergunta-modelo">
+      <h3 id="pergunta-modelo">Começar de um modelo?</h3>
+      <p class="mini">O modelo preenche o cartão com um ponto de partida, e tudo continua editável. Só o que elimina alguém ou o tira da reserva fica para você confirmar.</p>
+      <div class="modelos">
+        <a class="modelo" href="#r-entrevista"><b>Entrevista</b><span>com nota; a banca atende cada pessoa num horário</span></a>
+        <a class="modelo" href="#r-verificacao"><b>Heteroidentificação</b><span>verificação da autodeclaração, só nas Modalidades escolhidas</span></a>
+        <a class="modelo" href="#r-documental"><b>Análise documental</b><span>Deferido ou Indeferido, para todas as inscrições</span></a>
+        <a class="modelo" href="#r-titulos"><b>Análise de títulos</b><span>curricular, com nota pela ficha (barema)</span></a>
+        <a class="modelo" href="#r-objetiva"><b>Prova objetiva ou escrita</b><span>com nota, aplicada a todos no mesmo dia</span></a>
+        <a class="modelo" href="#r-didatica"><b>Prova de desempenho didático</b><span>com nota; a banca assiste a uma aula de cada pessoa</span></a>
+        <a class="modelo" href="#r-branco"><b>Em branco</b><span>o cartão de hoje, sem nada preenchido</span></a>
+      </div>
+    </div></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <ul><li>Uma linha por modelo, sem as etiquetas da v1: elas repetiam o cartão que se abre em seguida (direcionamento 3).</li><li>«Em branco» abre o cartão de hoje, para a comparação da T1.</li><li>O nome é «modelo», como os Modelos de Edital da <code>188</code>; a diferença está no achado C-15.</li></ul>
+</aside>
+</section>
+
+
+<section class="tela-prototipo" id="r-branco" aria-labelledby="t-branco">
+  <h2 class="titulo-da-tela" id="t-branco">Em branco — o cartão de hoje</h2>
+  <p class="sub">O que «Acrescentar Etapa» abre hoje, com os padrões do cartão. É a base de comparação da T1.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    
+  <fieldset class="linha etapa" id="cartao-branco">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome"></span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento" id="branco-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="branco-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="branco-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto" id="branco-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="" placeholder="Sem limite"></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="branco-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Deferido"></p>
+          <p class="campo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto" id="branco-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="" placeholder="Sem ponderação"></p>
+      <p class="campo curto" id="branco-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="branco-carater">
+        <legend>Caráter</legend>
+        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class=""><input type="checkbox"> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes" id="branco-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="branco-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="branco-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas" id="branco-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="branco-efeitos">
+      <fieldset class="opcoes">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="branco-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="branco-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="branco-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="branco-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="branco-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="branco-regra" value="MAJ" class=""> Resultado «favorável» quando a maioria dos pareceres for «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="branco-regra" value="UNF" class=""> Resultado «favorável» só quando todos os pareceres forem «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="branco-regra" value="UND" class=""> Resultado «desfavorável» só quando todos os pareceres forem «desfavorável»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0" selected>Não</option><option value="1">Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="branco-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento" id="branco-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento" id="branco-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento" id="branco-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento" id="branco-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="branco-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'>Padrões do cartão real: «Com pontuação» marcada; na decisória, «Eliminatória» já marcada; «Todas as inscrições»; e, na restrita, «Deixa de concorrer pela reserva» (FR-7001 da <code>164</code>) e «O mesmo efeito» (FR-7004). A única diferença para o cartão de hoje é a opção «Novo Evento neste Cronograma» no Evento da Etapa, que está em todos os cartões do protótipo.</p>
+</aside>
+</section>
+<section class="tela-prototipo" id="r-entrevista" aria-labelledby="t-entrevista">
+  <h2 class="titulo-da-tela" id="t-entrevista">Modelo: Entrevista</h2>
+  <p class="sub">A fase em que a banca atende cada pessoa num dia e horário.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    <p class="sucesso" role="status">Configuração do modelo «Entrevista» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
+    <div class="aviso itens-do-modelo" role="status">
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a entrevista elimina — e, se elimina, a nota mínima <a href="#entrevista-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma — escolha um ou crie aqui <a href="#entrevista-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
+    </div>
+    
+  <fieldset class="linha etapa" id="cartao-entrevista">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome">Entrevista</span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="Entrevista" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento a-completar" id="entrevista-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional; a agenda da Etapa precisa dele)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="entrevista-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="entrevista-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="entrevista-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="100" placeholder="Sem limite"></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="entrevista-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Deferido"></p>
+          <p class="campo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto do-modelo" id="entrevista-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
+      <p class="campo curto" id="entrevista-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="entrevista-carater">
+        <legend>Caráter</legend>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="entrevista-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="entrevista-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="entrevista-elimina"> Não</label></span>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes" id="entrevista-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="entrevista-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="entrevista-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas" id="entrevista-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="entrevista-efeitos">
+      <fieldset class="opcoes">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="entrevista-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="entrevista-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="entrevista-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="entrevista-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="entrevista-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="entrevista-regra" value="MAJ" class=""> Resultado «favorável» quando a maioria dos pareceres for «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="entrevista-regra" value="UNF" class=""> Resultado «favorável» só quando todos os pareceres forem «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="entrevista-regra" value="UND" class=""> Resultado «desfavorável» só quando todos os pareceres forem «desfavorável»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0" selected>Não</option><option value="1">Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="entrevista-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento" id="entrevista-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento" id="entrevista-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento" id="entrevista-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento" id="entrevista-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="entrevista-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>«Entrevista» · Com pontuação</td><td>nome dos Editais 14/2026 e 146/2025</td></tr><tr><th scope='row'>Máxima · peso · caráter</th><td>100 · 1 · Classificatória — sugeridos</td><td>146/2025, Anexo IV: «Total de pontos — 100 pontos»; «eliminatórias e/ou classificatórias»</td></tr><tr><th scope='row'>Elimina?</th><td>pergunta sem resposta, a confirmar</td><td>eliminar é decisão crítica; marcar «Sim» sem nota mínima deixa a Etapa sem Resultado (<code>regra.py</code>)</td></tr><tr><th scope='row'>Evento</th><td>a completar; pode criar aqui</td><td>a agenda da <code>167</code> pede início e término</td></tr><tr><th scope='row'>Avaliações por inscrição</th><td>padrão (1)</td><td>com pontuação, mais de uma avaliação não tem Resultado (C-1)</td></tr></tbody></table>
+</aside>
+</section>
+<section class="tela-prototipo" id="r-verificacao" aria-labelledby="t-verificacao">
+  <h2 class="titulo-da-tela" id="t-verificacao">Modelo: Heteroidentificação</h2>
+  <p class="sub">A verificação complementar da autodeclaração de pretos e pardos, só para as Modalidades escolhidas, com publicações próprias.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    <p class="sucesso" role="status">Configuração do modelo «Heteroidentificação» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
+    <div class="aviso itens-do-modelo" role="status">
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>O que acontece com quem tem «Indeferido» e com quem não comparece <a href="#verificacao-efeitos" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>Quais Modalidades a verificação alcança <a href="#verificacao-mods" class="acao-texto">Ir ao campo</a></li><li>O Evento de cada publicação própria <a href="#verificacao-publicacoes" class="acao-texto">Ir ao campo</a></li><li>O Evento da Etapa, se houver entrevista com dia e horário <a href="#verificacao-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
+    </div>
+    
+  <fieldset class="linha etapa" id="cartao-verificacao">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome">Verificação da autodeclaração</span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="Verificação da autodeclaração" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento a-completar" id="verificacao-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="verificacao-forma" value="P" class="forma-p"> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="verificacao-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto" id="verificacao-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="" placeholder="Sem limite"></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="verificacao-forma" value="D" class="forma-d" checked> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo do-modelo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="Deferido" placeholder="ex.: Deferido"></p>
+          <p class="campo do-modelo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="Indeferido" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto" id="verificacao-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="" placeholder="Sem ponderação"></p>
+      <p class="campo curto do-modelo" id="verificacao-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="3" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="verificacao-carater">
+        <legend>Caráter</legend>
+        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class=""><input type="checkbox"> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo" id="verificacao-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="verificacao-alcance" value="T" class="alc-t"> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-alcance" value="R" class="alc-r" checked> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas a-completar" id="verificacao-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="verificacao-efeitos">
+      <fieldset class="opcoes a-confirmar">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="verificacao-efeito" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes a-confirmar">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="verificacao-aus" value="" class=""> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="verificacao-regra" value="MAJ" class=""> Resultado «Deferido» quando a maioria dos pareceres for «Deferido»</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-regra" value="UNF" class="" checked> Resultado «Deferido» só quando todos os pareceres forem «Deferido»</label></p>
+        <p class="opcao"><label><input type="radio" name="verificacao-regra" value="UND" class=""> Resultado «Indeferido» só quando todos os pareceres forem «Indeferido»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo do-modelo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0">Não</option><option value="1" selected>Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="verificacao-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento a-completar" id="verificacao-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento a-completar" id="verificacao-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento a-completar" id="verificacao-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento a-completar" id="verificacao-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="verificacao-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'><b>O nome da Etapa não é o do modelo, de propósito.</b> O GPS adverte, na publicação, a Etapa restrita cujo nome usa «heteroidentificação» (FR-7336 da <code>171</code>). O modelo leva a palavra de quem elabora; a Etapa leva a dos Editais 90/2026 e 173/2025.</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma · rótulos</th><td>sugeridos</td><td>90/2026: «autodeclaração INDEFERIDA»</td></tr><tr><th scope='row'>Pareceres · regra</th><td>3 · «Deferido» só com todos — sugeridos</td><td>90/2026, 4.10 d: «de maneira unânime pela CLVA». O número 3 não está no trecho lido (C-5): por isso é sugestão em azul, e não valor fixo</td></tr><tr><th scope='row'>Efeitos</th><td>sem resposta, a confirmar</td><td>perda da reserva e eliminação. Os Editais divergem do padrão do cartão (C-4); com o modelo, o padrão não vale</td></tr><tr><th scope='row'>Modalidades</th><td>a completar</td><td>os códigos são do Edital (<code>163</code>)</td></tr><tr><th scope='row'>Publicações próprias</th><td>Sim — sugerido</td><td>90/2026 publica convocação e resultado da verificação à parte</td></tr></tbody></table>
+</aside>
+</section>
+<section class="tela-prototipo" id="r-documental" aria-labelledby="t-documental">
+  <h2 class="titulo-da-tela" id="t-documental">Modelo: Análise documental</h2>
+  <p class="sub">A conferência dos documentos enviados na inscrição.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    <p class="sucesso" role="status">Configuração do modelo «Análise documental» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
+    <div class="aviso itens-do-modelo" role="status">
+      <p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma do período de análise <a href="#documental-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
+    </div>
+    
+  <fieldset class="linha etapa" id="cartao-documental">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome">Análise documental</span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="Análise documental" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento a-completar" id="documental-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="documental-forma" value="P" class="forma-p"> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="documental-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto" id="documental-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="" placeholder="Sem limite"></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="documental-forma" value="D" class="forma-d" checked> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo do-modelo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="Deferido" placeholder="ex.: Deferido"></p>
+          <p class="campo do-modelo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="Indeferido" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto" id="documental-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="" placeholder="Sem ponderação"></p>
+      <p class="campo curto" id="documental-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="documental-carater">
+        <legend>Caráter</legend>
+        <label class="so-pontuada"><input type="checkbox" class="elim-p"> Eliminatória</label>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class=""><input type="checkbox"> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo" id="documental-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="documental-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="documental-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas" id="documental-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="documental-efeitos">
+      <fieldset class="opcoes">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="documental-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="documental-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="documental-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="documental-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="documental-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="documental-regra" value="MAJ" class=""> Resultado «Deferido» quando a maioria dos pareceres for «Deferido»</label></p>
+        <p class="opcao"><label><input type="radio" name="documental-regra" value="UNF" class=""> Resultado «Deferido» só quando todos os pareceres forem «Deferido»</label></p>
+        <p class="opcao"><label><input type="radio" name="documental-regra" value="UND" class=""> Resultado «Indeferido» só quando todos os pareceres forem «Indeferido»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0" selected>Não</option><option value="1">Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="documental-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento" id="documental-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento" id="documental-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento" id="documental-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento" id="documental-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="documental-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma · rótulos</th><td>sugeridos</td><td>90/2026, 6.1: «a) Análise documental (Eliminatória)»</td></tr><tr><th scope='row'>Caráter</th><td>Eliminatória, como nasce toda decisória — <b>sem confirmação</b></td><td>na decisória que alcança todas as inscrições, eliminar é condição de ter Resultado (<code>regra.py</code>): não há alternativa a confirmar</td></tr><tr><th scope='row'>Documentos</th><td>—</td><td>o que se analisa são os Documentos Exigidos, no passo Inscrição</td></tr></tbody></table>
+</aside>
+</section>
+<section class="tela-prototipo" id="r-titulos" aria-labelledby="t-titulos">
+  <h2 class="titulo-da-tela" id="t-titulos">Modelo: Análise de títulos (curricular, por barema)</h2>
+  <p class="sub">A «prova de títulos»: a comissão pontua formação e experiência por uma ficha.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    <p class="sucesso" role="status">Configuração do modelo «Análise de títulos» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
+    <div class="aviso itens-do-modelo" role="status">
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a prova de títulos elimina — e, se elimina, a nota mínima <a href="#titulos-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma do período de análise <a href="#titulos-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
+    </div>
+    
+  <fieldset class="linha etapa" id="cartao-titulos">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome">Prova de Títulos</span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="Prova de Títulos" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento a-completar" id="titulos-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="titulos-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="titulos-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="titulos-maxima"><label>Pontuação máxima <span class="soma">soma dos critérios</span></label>
+            <input type="number" value="58" placeholder="Sem limite" readonly></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="titulos-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Deferido"></p>
+          <p class="campo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto do-modelo" id="titulos-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
+      <p class="campo curto" id="titulos-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="titulos-carater">
+        <legend>Caráter</legend>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="titulos-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="titulos-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="titulos-elimina"> Não</label></span>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes" id="titulos-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="titulos-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="titulos-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas" id="titulos-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="titulos-efeitos">
+      <fieldset class="opcoes">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="titulos-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="titulos-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="titulos-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="titulos-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="titulos-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="titulos-regra" value="MAJ" class=""> Resultado «favorável» quando a maioria dos pareceres for «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="titulos-regra" value="UNF" class=""> Resultado «favorável» só quando todos os pareceres forem «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="titulos-regra" value="UND" class=""> Resultado «desfavorável» só quando todos os pareceres forem «desfavorável»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0" selected>Não</option><option value="1">Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="titulos-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento" id="titulos-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento" id="titulos-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento" id="titulos-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento" id="titulos-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="titulos-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <fieldset class="linha criterio">
+        <legend><span class="categoria">Critério do barema 1</span><span class="nome">Especialização</span></legend>
+        <div class="campos">
+          <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
+            <input type="text" value="Especialização" placeholder="ex.: Diploma de Doutorado"></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="4"></p>
+        </div>
+        <fieldset class="opcoes do-modelo">
+          <legend>Como a comissão pontua</legend>
+          <p class="opcao"><label><input type="radio" name="titulos-c0-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
+          <div class="campos dependentes so-unidade">
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="4"></p>
+            <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
+              <input type="text" value="diploma" placeholder="ex.: certificado, mês"></p>
+          </div>
+          <p class="opcao"><label><input type="radio" name="titulos-c0-modo" value="D" class="modo-d"> A comissão atribui os pontos <span class="exemplo">— de zero à pontuação máxima</span></label></p>
+        </fieldset>
+        <div class="campos">
+          <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
+            <select><option>Nenhum documento</option></select></p>
+          <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">na área da Educação</textarea></p>
+        </div>
+      </fieldset>
+      <fieldset class="linha criterio">
+        <legend><span class="categoria">Critério do barema 2</span><span class="nome">Mestrado</span></legend>
+        <div class="campos">
+          <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
+            <input type="text" value="Mestrado" placeholder="ex.: Diploma de Doutorado"></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="6"></p>
+        </div>
+        <fieldset class="opcoes do-modelo">
+          <legend>Como a comissão pontua</legend>
+          <p class="opcao"><label><input type="radio" name="titulos-c1-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
+          <div class="campos dependentes so-unidade">
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="6"></p>
+            <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
+              <input type="text" value="diploma" placeholder="ex.: certificado, mês"></p>
+          </div>
+          <p class="opcao"><label><input type="radio" name="titulos-c1-modo" value="D" class="modo-d"> A comissão atribui os pontos <span class="exemplo">— de zero à pontuação máxima</span></label></p>
+        </fieldset>
+        <div class="campos">
+          <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
+            <select><option>Nenhum documento</option></select></p>
+          <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">na área da Educação</textarea></p>
+        </div>
+      </fieldset>
+      <fieldset class="linha criterio">
+        <legend><span class="categoria">Critério do barema 3</span><span class="nome">Doutorado</span></legend>
+        <div class="campos">
+          <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
+            <input type="text" value="Doutorado" placeholder="ex.: Diploma de Doutorado"></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="8"></p>
+        </div>
+        <fieldset class="opcoes do-modelo">
+          <legend>Como a comissão pontua</legend>
+          <p class="opcao"><label><input type="radio" name="titulos-c2-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
+          <div class="campos dependentes so-unidade">
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="8"></p>
+            <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
+              <input type="text" value="diploma" placeholder="ex.: certificado, mês"></p>
+          </div>
+          <p class="opcao"><label><input type="radio" name="titulos-c2-modo" value="D" class="modo-d"> A comissão atribui os pontos <span class="exemplo">— de zero à pontuação máxima</span></label></p>
+        </fieldset>
+        <div class="campos">
+          <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
+            <select><option>Nenhum documento</option></select></p>
+          <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">na área da Educação</textarea></p>
+        </div>
+      </fieldset>
+      <fieldset class="linha criterio">
+        <legend><span class="categoria">Critério do barema 4</span><span class="nome">Experiência na função</span></legend>
+        <div class="campos">
+          <p class="campo largo do-modelo"><label>Critério <span class="obrig">*</span></label>
+            <input type="text" value="Experiência na função" placeholder="ex.: Diploma de Doutorado"></p>
+          <p class="campo curto do-modelo"><label>Pontuação máxima <span class="obrig">*</span></label>
+            <input type="number" value="40"></p>
+        </div>
+        <fieldset class="opcoes do-modelo">
+          <legend>Como a comissão pontua</legend>
+          <p class="opcao"><label><input type="radio" name="titulos-c3-modo" value="U" class="modo-u" checked> Por unidade apresentada <span class="exemplo">— ex.: 5 pontos por certificado</span></label></p>
+          <div class="campos dependentes so-unidade">
+            <p class="campo curto do-modelo"><label>Pontos por unidade <span class="obrig">*</span></label>
+              <input type="number" value="2"></p>
+            <p class="campo curto"><label>Unidade <span class="obrig">*</span></label>
+              <input type="text" value="mês" placeholder="ex.: certificado, mês"></p>
+          </div>
+          <p class="opcao"><label><input type="radio" name="titulos-c3-modo" value="D" class="modo-d"> A comissão atribui os pontos <span class="exemplo">— de zero à pontuação máxima</span></label></p>
+        </fieldset>
+        <div class="campos">
+          <p class="campo largo"><label>Documento que comprova <span class="opc">(opcional)</span></label>
+            <select><option>Nenhum documento</option></select></p>
+          <p class="campo largo"><label>Exigências e observações <span class="opc">(opcional)</span></label>
+            <textarea rows="2" placeholder="ex.: na área da Educação; só cursos concluídos">em cursos a distância</textarea></p>
+        </div>
+      </fieldset>
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome</th><td>«Prova de Títulos»</td><td>o nome dos Editais 14/2026, 90/2026, 146/2025 e 173/2025</td></tr><tr><th scope='row'>Barema</th><td>4 critérios com pontos, sugeridos</td><td>146/2025, Anexo II, resumido. Volta da v1: a estrutura sem os pontos obrigava a pessoa a montar a ficha do zero</td></tr><tr><th scope='row'>Elimina?</th><td>a confirmar</td><td>o 90/2026 a faz só classificatória; o 14/2026, também eliminatória</td></tr><tr><th scope='row'>Documento que comprova</th><td>vazio</td><td>os documentos se cadastram no passo Inscrição, depois deste (C-6)</td></tr></tbody></table>
+</aside>
+</section>
+<section class="tela-prototipo" id="r-objetiva" aria-labelledby="t-objetiva">
+  <h2 class="titulo-da-tela" id="t-objetiva">Modelo: Prova objetiva ou escrita</h2>
+  <p class="sub">A prova aplicada a todos no mesmo dia, corrigida fora do GPS; a comissão lança a nota.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    <p class="sucesso" role="status">Configuração do modelo «Prova objetiva ou escrita» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
+    <div class="aviso itens-do-modelo" role="status">
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a prova elimina — e, se elimina, a nota mínima <a href="#objetiva-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma — escolha um ou crie aqui <a href="#objetiva-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
+    </div>
+    
+  <fieldset class="linha etapa" id="cartao-objetiva">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome">Prova objetiva</span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="Prova objetiva" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento a-completar" id="objetiva-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="objetiva-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="objetiva-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="objetiva-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="100" placeholder="Sem limite"></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="objetiva-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Deferido"></p>
+          <p class="campo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto do-modelo" id="objetiva-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
+      <p class="campo curto" id="objetiva-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="objetiva-carater">
+        <legend>Caráter</legend>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="objetiva-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="objetiva-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="objetiva-elimina"> Não</label></span>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes" id="objetiva-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="objetiva-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="objetiva-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas" id="objetiva-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="objetiva-efeitos">
+      <fieldset class="opcoes">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="objetiva-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="objetiva-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="objetiva-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="objetiva-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="objetiva-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="objetiva-regra" value="MAJ" class=""> Resultado «favorável» quando a maioria dos pareceres for «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="objetiva-regra" value="UNF" class=""> Resultado «favorável» só quando todos os pareceres forem «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="objetiva-regra" value="UND" class=""> Resultado «desfavorável» só quando todos os pareceres forem «desfavorável»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0" selected>Não</option><option value="1">Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="objetiva-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento" id="objetiva-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento" id="objetiva-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento" id="objetiva-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento" id="objetiva-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="objetiva-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'>Os Editais 46/2026 (cursos técnicos integrados) e 33/2026 (IFFluminense) a trazem: «questões de múltipla escolha», cartão-resposta lido por leitora óptica, recurso contra o gabarito. Nada disso existe no GPS (C-13).</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>«Prova objetiva» · Com pontuação</td><td>33/2026: «pontuação obtida na prova objetiva»</td></tr><tr><th scope='row'>Máxima · peso · caráter</th><td>100 · 1 · Classificatória — sugeridos</td><td>ponto de partida; o 33/2026 classifica pela nota</td></tr><tr><th scope='row'>Elimina?</th><td>a confirmar</td><td>eliminar é decisão crítica</td></tr></tbody></table>
+</aside>
+</section>
+<section class="tela-prototipo" id="r-didatica" aria-labelledby="t-didatica">
+  <h2 class="titulo-da-tela" id="t-didatica">Modelo: Prova de desempenho didático</h2>
+  <p class="sub">A aula diante da banca, uma pessoa por horário.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class="atual"><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class=""><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Etapas de Avaliação › Acrescentar Etapa</div>
+    <h2>Etapas de Avaliação</h2>
+    <p class="ajuda">As fases pelas quais os candidatos passam, na ordem em que ocorrem. Valem para
+      todos os Perfis deste Edital.</p>
+    
+    <details class="como-preencher"><summary>Como preencher estes campos</summary>
+      <dl><dt>Modelos de etapa <span class="selo-novo">proposto</span></dt>
+        <dd>Um modelo preenche o cartão com valores comuns para aquele tipo de fase — em azul, todos
+          editáveis. O que elimina alguém ou o tira da reserva vem sem resposta, para você confirmar; o
+          que o modelo não tem como saber, como a data, vem para completar. Depois de gravada, a Etapa é
+          igual a qualquer outra.</dd></dl>
+      <p class="mini">(As demais entradas do bloco ficam como hoje.)</p></details>
+    
+    <ol class="ja-compostas" aria-label="Etapas já compostas, recolhidas neste protótipo">
+      <li><b>Etapa de Avaliação 1</b> · Análise documental <span>— com decisão · Deferido / Indeferido · eliminatória</span></li>
+      <li><b>Etapa de Avaliação 2</b> · Prova de Títulos <span>— com pontuação · barema · classificatória · peso 1</span></li>
+    </ol>
+    
+    <p class="sucesso" role="status">Configuração do modelo «Prova de desempenho didático» aplicada. Nada foi gravado. Os valores em azul são sugestões: mude o que não servir.</p>
+    <div class="aviso itens-do-modelo" role="status">
+      <p class="titulo-confirmar"><span class="marcador">Confirme</span> decide quem é eliminado ou perde a reserva — o modelo não responde por você:</p><ul class="lista-confirmar"><li>Se a prova elimina — e, se elimina, a nota mínima <a href="#didatica-elimina" class="acao-texto">Ir ao campo</a></li></ul><p class="titulo-completar"><span class="marcador marcador-completar">Complete</span> o modelo não tem como saber:</p><ul><li>O Evento do Cronograma — escolha um ou crie aqui <a href="#didatica-evento" class="acao-texto">Ir ao campo</a></li></ul>
+      <p class="mini"><a href="#modelos">Escolher outro modelo</a> · <a href="#r-branco">Começar em branco</a></p>
+    </div>
+    
+  <fieldset class="linha etapa" id="cartao-didatica">
+    <legend><span class="categoria">Etapa de Avaliação 3</span><span class="nome">Prova de desempenho didático</span></legend>
+    <span class="acoes-da-linha" aria-hidden="true">↑ ↓ <u>Remover esta Etapa</u></span>
+    <div class="campos">
+      <p class="campo largo do-modelo"><label>Nome da Etapa <span class="obrig">*</span></label>
+        <input type="text" value="Prova de desempenho didático" placeholder="ex.: Prova didática"></p>
+      
+      <div class="campo largo evento a-completar" id="didatica-evento">
+        <label>Evento do Cronograma</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional; a agenda da Etapa precisa dele)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes do-modelo">
+        <legend>Como esta Etapa é concluída</legend>
+        <p class="opcao"><label><input type="radio" name="didatica-forma" value="P" class="forma-p" checked> Com pontuação</label></p>
+        <div class="campos dependentes so-pontuada">
+          <p class="campo curto" id="didatica-minima"><label>Nota mínima <span class="opc">(opcional)</span></label>
+            <input type="number" class="nota-minima" placeholder="Sem mínimo"></p>
+          <p class="campo curto do-modelo" id="didatica-maxima"><label>Pontuação máxima <span class="opc">(opcional)</span></label>
+            <input type="number" value="100" placeholder="Sem limite"></p>
+        </div>
+        <p class="opcao"><label><input type="radio" name="didatica-forma" value="D" class="forma-d"> Com decisão, sem nota</label></p>
+        <div class="campos dependentes so-decisoria">
+          <p class="campo"><label>Rótulo do resultado favorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Deferido"></p>
+          <p class="campo"><label>Rótulo do resultado desfavorável <span class="obrig">*</span></label>
+            <input type="text" value="" placeholder="ex.: Indeferido"></p>
+        </div>
+      </fieldset>
+      <p class="campo curto do-modelo" id="didatica-peso"><label>Peso <span class="opc">(opcional até um marco enumerar esta Etapa)</span></label>
+        <input type="number" value="1" placeholder="Sem ponderação"></p>
+      <p class="campo curto" id="didatica-avaliacoes"><label>Avaliações por inscrição</label>
+        <input type="number" class="avaliacoes" value="" placeholder="Padrão: 1"></p>
+      <fieldset class="campo caracter" id="didatica-carater">
+        <legend>Caráter</legend>
+        <span class="so-pontuada pergunta-elimina a-confirmar" id="didatica-elimina">
+          <span class="pergunta">Elimina quem ficar abaixo da nota mínima?</span>
+          <label><input type="radio" name="didatica-elimina" class="elim-p elim-sim"> Sim — é eliminatória</label>
+          <label><input type="radio" name="didatica-elimina"> Não</label></span>
+        <label class="so-decisoria"><input type="checkbox" class="elim-d" checked> Eliminatória</label>
+        <label class="do-modelo"><input type="checkbox" checked> Classificatória</label>
+      </fieldset>
+    </div>
+    <div class="campos">
+      <fieldset class="opcoes" id="didatica-alcance">
+        <legend>A quem a Etapa se aplica</legend>
+        <p class="opcao"><label><input type="radio" name="didatica-alcance" value="T" class="alc-t" checked> Todas as inscrições</label></p>
+        <p class="opcao"><label><input type="radio" name="didatica-alcance" value="R" class="alc-r"> Só as inscrições destas Modalidades</label></p>
+        <div class="campos dependentes so-restrita marcas" id="didatica-mods"><label><input type="checkbox"> Pessoas pretas e pardas (PP) — em TUT</label><label><input type="checkbox"> Pessoas com deficiência (PCD) — em TUT</label></div>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-restrita so-elim" id="didatica-efeitos">
+      <fieldset class="opcoes">
+        <legend>O que acontece com quem tem desfecho desfavorável nesta Etapa?</legend>
+        <p class="opcao"><label><input type="radio" name="didatica-efeito" value="RETIRA" class="" checked> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="didatica-efeito" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+      <fieldset class="opcoes">
+        <legend>E com quem não comparecer?</legend>
+        <p class="opcao"><label><input type="radio" name="didatica-aus" value="" class="" checked> O mesmo efeito</label></p>
+        <p class="opcao"><label><input type="radio" name="didatica-aus" value="RETIRA" class=""> Deixa de concorrer pela reserva e continua na ampla concorrência</label></p>
+        <p class="opcao"><label><input type="radio" name="didatica-aus" value="ELIMINA" class=""> É eliminado do processo seletivo</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <fieldset class="opcoes">
+        <legend>Como a comissão chega ao resultado?</legend>
+        <p class="opcao"><label><input type="radio" name="didatica-regra" value="MAJ" class=""> Resultado «favorável» quando a maioria dos pareceres for «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="didatica-regra" value="UNF" class=""> Resultado «favorável» só quando todos os pareceres forem «favorável»</label></p>
+        <p class="opcao"><label><input type="radio" name="didatica-regra" value="UND" class=""> Resultado «desfavorável» só quando todos os pareceres forem «desfavorável»</label></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-restrita publicacao">
+      <p class="campo"><label>Publicações próprias da etapa</label>
+        <select class="pub"><option value="0" selected>Não</option><option value="1">Sim</option></select></p>
+      <fieldset class="opcoes papeis so-resultado-proprio" id="didatica-publicacoes"><legend>Evento do Cronograma de cada publicação</legend>
+        
+      <div class="campo largo evento" id="didatica-pub-0">
+        <label>Convocação</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+      <div class="campo largo evento" id="didatica-pub-1">
+        <label>Resultado preliminar</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><fieldset class="recursos"><legend>Recursos administrativos</legend>
+      <div class="campo largo evento" id="didatica-pub-r">
+        <label>Prazo de recurso</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(obrigatório na publicação)</span></label><input type="datetime-local"></span>
+        </span>
+      </div><p class="orientacao">Os recursos contra o resultado preliminar desta etapa são recebidos e julgados pelo fluxo de recursos do GPS. Não é necessário cadastrar uma etapa de avaliação adicional para analisar esses recursos.</p></fieldset>
+      <div class="campo largo evento" id="didatica-pub-d">
+        <label>Resultado definitivo</label>
+        <select class="seletor-de-evento"><option>Sem vínculo</option><option>Inscrições · 05/01/2027 a 19/01/2027 — Período de inscrições</option><option>Avaliação · 20/01/2027 a 23/01/2027 — Análise documental e de títulos</option><option>Avaliação · 02/02/2027 — Entrevistas</option><option>Resultado · 17/02/2027 — Resultado final</option><option value="novo">Novo Evento neste Cronograma</option></select>
+        <span class="novo-evento so-novo-evento proposto-leve">
+          <span class="campo"><label>Início do novo Evento</label><input type="datetime-local"></span>
+          <span class="campo"><label>Término <span class="opc">(opcional)</span></label><input type="datetime-local"></span>
+        </span>
+      </div>
+        <p><button type="button" class="acao">Salvar e editar o cronograma</button></p>
+      </fieldset>
+    </div>
+    <div class="campos dependentes so-decisoria so-colegiada">
+      <p class="opcao desabilitada"><label><input type="checkbox" disabled> Admite vídeo gravado pelo candidato — o vídeo depende de protocolo institucional que ainda não existe</label></p>
+    </div>
+    
+    <section class="barema so-pontuada" id="didatica-barema">
+      <h3>Barema</h3>
+      <p class="descricao">Opcional. Sem barema, a comissão lança o total.</p>
+      
+      <button type="button" class="botao secundario">Acrescentar critério</button>
+    </section>
+  </fieldset>
+    <p class="navegacao"><span class="botao secundario">Voltar</span> <span class="botao">Salvar e continuar</span></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'><b>Fica, embora a amostra não a traga.</b> A amostra é quase toda do Cefor, e o GPS pode servir a outras unidades; o usuário já relatou uma necessidade de convocação para provas didáticas. Os achados C-1 (média da banca) e C-2 (sorteio do tema) continuam valendo.</p><table><thead><tr><th>Campo</th><th>No cartão</th><th>Por quê</th></tr></thead><tbody><tr><th scope='row'>Nome · forma</th><td>sugeridos</td><td>placeholder do próprio cartão: «ex.: Prova didática»</td></tr><tr><th scope='row'>Máxima · peso · caráter</th><td>100 · 1 · Classificatória — sugeridos</td><td>ponto de partida, sem Edital de origem</td></tr><tr><th scope='row'>Elimina?</th><td>a confirmar</td><td>na v1 vinha eliminatória com mínima 60; eliminar é decisão crítica, e o número não tinha fonte</td></tr></tbody></table>
+</aside>
+</section>
+
+<section class="tela-prototipo" id="mapa-c" aria-labelledby="t-mapa-c">
+  <h2 class="titulo-da-tela" id="t-mapa-c">Mapa · heteroidentificação, publicações próprias e três listas</h2>
+  <p class="sub">Seleção de tutores com ampla concorrência, pessoas pretas e pardas e pessoas com deficiência. A verificação da autodeclaração tem publicações e recurso próprios.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 7/2027 · Seleção de Tutor a Distância</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class=""><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class="atual"><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Revisão</div>
+    <h2>Revisão</h2>
+    <p class="ajuda">As frases do documento e «O que falta para submeter» continuam como hoje, abaixo do mapa.</p>
+    <section class="mapa proposto" aria-labelledby="titulo-mapa-c">
+      <h3 id="titulo-mapa-c">Como este Edital vai andar</h3>
+      <p class="mini">Lido da configuração; nada é gravado aqui. Para simular números, use a Simulação do processo seletivo, no passo Classificação.</p>
+      <p class="perfil-do-mapa"><label>Perfil <select><option>TUT — Tutor a distância · 6 vagas: 4 ampla, 1 PP, 1 PcD</option></select></label></p>
+      <ul class="legenda-pub" aria-label="Tipos de publicação"><li class="pub pub-inscricoes"><span class="tipo">Relação das inscrições</span></li><li class="pub pub-conv-etapa"><span class="tipo">Convocação para a Etapa</span></li><li class="pub pub-res-etapa"><span class="tipo">Resultado da Etapa</span></li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span></li><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span></li><li class="pub pub-conv-vagas"><span class="tipo">Convocação para as vagas</span></li></ul>
+      <ol class="trilho-vertical">
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Inscrição</span>
+          <h4>Inscrições <span class="quando">05/01 a 19/01/2027</span></h4>
+          <p>Três listas: ampla concorrência, pessoas pretas e pardas (PP) e pessoas com deficiência (PcD). Quem concorre por PP anexa a autodeclaração.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> quem se inscreve.
+          <span class="rotulo-col">Quem prossegue</span> todas as inscrições enviadas.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a inscrição homologada, na lista em que concorre.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-inscricoes"><span class="tipo">Relação das inscrições</span> homologação por lista de concorrência, 21/01/2027</li></ul>
+        
+      </li><li class="seta " aria-hidden="true"><span></span></li>
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Etapa 1</span>
+          <h4>Análise documental <span class="quando">22/01 a 27/01/2027</span></h4>
+          <p>Com decisão · «Deferido» / «Indeferido» · eliminatória · todas as inscrições.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> todas as inscrições homologadas.
+          <span class="rotulo-col">Quem prossegue</span> os «Deferido».</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> «Deferido» ou «Indeferido».</div>
+        
+        
+      </li><li class="seta filtra" aria-hidden="true"><span>elimina</span></li>
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Etapa 2</span>
+          <h4>Prova de Títulos <span class="quando">22/01 a 27/01/2027</span></h4>
+          <p>Com pontuação · barema · classificatória · peso 1.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> os «Deferido», das três listas.
+          <span class="rotulo-col">Quem prossegue</span> todos — a prova não elimina.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a pontuação de cada critério.</div>
+        
+        
+      </li><li class="seta " aria-hidden="true"><span></span></li>
+      <li class="no restrita">
+        <div class="col col-acontece">
+          <span class="selo selo-restrita">Etapa 3 · só PP</span>
+          <h4>Verificação da autodeclaração <span class="quando">03/02 a 05/02/2027</span></h4>
+          <p>Com decisão · só a Modalidade PP · 3 pareceres; «Deferido» só quando todos forem «Deferido» · <b>«Indeferido»: deixa de concorrer pela reserva e continua na ampla</b> · <b>quem não comparece: é eliminado</b> · publicações próprias.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> os «Deferido» na análise documental que concorrem por PP.
+          <span class="rotulo-col">Quem prossegue</span> «Deferido»: continua na lista PP. «Indeferido»: passa a concorrer só na ampla. Quem faltou: sai do processo.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a convocação com dia e hora; depois, «Deferido» ou «Indeferido»; pode recorrer.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-conv-etapa"><span class="tipo">Convocação para a Etapa</span> convocação para a verificação, 01/02/2027</li><li class="pub pub-res-etapa"><span class="tipo">Resultado da Etapa</span> resultado preliminar da verificação, 08/02/2027</li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span> contra a preliminar, 09/02/2027</li><li class="pub pub-res-etapa"><span class="tipo">Resultado da Etapa</span> resultado definitivo da verificação, 12/02/2027</li></ul>
+        <p class="alerta-do-no">⚠ O Evento do «Prazo de recurso» da verificação não tem término, e o término é obrigatório na publicação. <a href="#r-verificacao">Corrigir o Evento →</a></p>
+      </li><li class="seta reserva" aria-hidden="true"><span>move entre listas</span></li>
+      <li class="no marco">
+        <div class="col col-acontece">
+          <span class="selo selo-marco">Marco 1</span>
+          <h4>Classificação final <span class="quando"></span></h4>
+          <p>Ordem pela Prova de Títulos, <b>lista por lista</b> · <b>corta</b>: as vagas do quadro em cada lista (4 ampla, 1 PP, 1 PcD) + 2 suplentes · não alimenta Etapa.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> quem chegou até aqui, cada um na lista em que ainda concorre.
+          <span class="rotulo-col">Quem prossegue</span> <b>na faixa de cada lista</b>: 4 + 2 na ampla, 1 + 2 em PP, 1 + 2 em PcD.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a posição em cada lista em que concorre; pode recorrer.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span> resultado final, 17/02/2027</li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span> 3 dias corridos</li></ul>
+        
+      </li><li class="seta corta" aria-hidden="true"><span>corte</span></li>
+      <li class="no fim">
+        <div class="col col-acontece">
+          <span class="selo selo-fim">Condução</span>
+          <h4>Convocação para as vagas <span class="quando">a partir de 22/02/2027</span></h4>
+          <p>A convocação alcança a faixa de cada lista; o laudo de quem concorre por PcD é conferido nos documentos da convocação.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> a faixa de cada lista.
+          <span class="rotulo-col">Quem prossegue</span> quem entrega os documentos e assume a vaga.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a convocação, por aviso; envia os documentos.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-conv-vagas"><span class="tipo">Convocação para as vagas</span> relação de convocados, por lista</li></ul>
+        
+      </li></ol>
+    </section>
+    <p class="mini">Outros mapas: <a href="#mapa-a">corte e entrevista</a> · <a href="#mapa-b">sorteio</a></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'><b>Novo na v2</b> (direcionamento 8), no molde do 90/2026: três listas, verificação só para PP, publicações próprias, recurso da Etapa e efeitos diferentes para «Indeferido» e para quem falta. Os efeitos aqui são <b>os que a pessoa que elaborou escolheu</b> — no 90/2026, quem falta tem a autodeclaração indeferida e só o indeferido pelo fenótipo segue na ampla.</p>
+<p class='mini'><b>Não verificado no motor:</b> que a verificação alcança só os «Deferido» na análise documental (é o que a participação faz com as Etapas eliminatórias anteriores) e que o «Indeferido» aparece na classificação da ampla. O protótipo não foi gerado pelo GPS.</p>
+<p class='mini'><b>Respostas da T4:</b> (a) o candidato PP com «Indeferido» passa a concorrer só na ampla e aparece na classificação dela; (b) a convocação de 01/02 é para a verificação (uma Etapa) e a de 22/02 é para as vagas; (c) o Evento do prazo de recurso da verificação não tem término.</p>
+</aside>
+</section>
+<section class="tela-prototipo" id="mapa-a" aria-labelledby="t-mapa-a">
+  <h2 class="titulo-da-tela" id="t-mapa-a">Mapa · corte para a entrevista</h2>
+  <p class="sub">Análise documental, prova de títulos, classificação intermediária que alimenta a entrevista, e classificação final.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 3/2027 · Seleção de Assistente Pedagógico</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class=""><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class="atual"><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Revisão</div>
+    <h2>Revisão</h2>
+    <p class="ajuda">As frases do documento e «O que falta para submeter» continuam como hoje, abaixo do mapa.</p>
+    <section class="mapa proposto" aria-labelledby="titulo-mapa-a">
+      <h3 id="titulo-mapa-a">Como este Edital vai andar</h3>
+      <p class="mini">Lido da configuração; nada é gravado aqui. Para simular números, use a Simulação do processo seletivo, no passo Classificação.</p>
+      <p class="perfil-do-mapa"><label>Perfil <select><option>ASP — Assistente Pedagógico · 2 vagas, ampla concorrência</option></select></label></p>
+      <ul class="legenda-pub" aria-label="Tipos de publicação"><li class="pub pub-inscricoes"><span class="tipo">Relação das inscrições</span></li><li class="pub pub-conv-etapa"><span class="tipo">Convocação para a Etapa</span></li><li class="pub pub-res-etapa"><span class="tipo">Resultado da Etapa</span></li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span></li><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span></li><li class="pub pub-conv-vagas"><span class="tipo">Convocação para as vagas</span></li></ul>
+      <ol class="trilho-vertical">
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Inscrição</span>
+          <h4>Inscrições <span class="quando">05/01 a 19/01/2027</span></h4>
+          <p>Documentos na inscrição: identificação, diploma, títulos, comprovante de experiência.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> quem se inscreve.
+          <span class="rotulo-col">Quem prossegue</span> todas as inscrições enviadas.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> o comprovante; depois, se foi homologada.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-inscricoes"><span class="tipo">Relação das inscrições</span> homologação, 21/01/2027</li></ul>
+        
+      </li><li class="seta " aria-hidden="true"><span></span></li>
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Etapa 1</span>
+          <h4>Análise documental <span class="quando">22/01 a 27/01/2027</span></h4>
+          <p>Com decisão · «Deferido» / «Indeferido» · eliminatória · todas as inscrições.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> todas as inscrições homologadas.
+          <span class="rotulo-col">Quem prossegue</span> os «Deferido».</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> «Deferido» ou «Indeferido», no resultado classificatório.</div>
+        
+        
+      </li><li class="seta filtra" aria-hidden="true"><span>elimina</span></li>
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Etapa 2</span>
+          <h4>Prova de Títulos <span class="quando">22/01 a 27/01/2027</span></h4>
+          <p>Com pontuação · barema · classificatória · peso 1.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> os «Deferido».
+          <span class="rotulo-col">Quem prossegue</span> todos — a prova não elimina.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a pontuação de cada critério.</div>
+        
+        
+      </li><li class="seta " aria-hidden="true"><span></span></li>
+      <li class="no marco">
+        <div class="col col-acontece">
+          <span class="selo selo-marco">Marco 1</span>
+          <h4>Classificação para a entrevista <span class="quando"></span></h4>
+          <p>Ordem pela Prova de Títulos · <b>corta</b>: uma quantidade fixa, 6; empatados com o 6º progridem · <b>alimenta a Entrevista</b>.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> os pontuados na Prova de Títulos.
+          <span class="rotulo-col">Quem prossegue</span> <b>os 6 primeiros, e quem empatar com o 6º</b>. Os demais param aqui: não fazem entrevista e não aparecem no resultado final.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a posição e se foi chamado para a entrevista.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span> classificação para a entrevista, 29/01/2027</li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span> 2 dias corridos</li></ul>
+        <p class="alerta-do-no">⚠ O sistema não relaciona o Cronograma aos marcos: confira se há período de recurso para o resultado de cada marco. <a href="#r-entrevista">Conferir no Cronograma →</a></p>
+      </li><li class="seta corta" aria-hidden="true"><span>corte</span></li>
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Etapa 3</span>
+          <h4>Entrevista <span class="quando">02/02/2027</span></h4>
+          <p>Com pontuação, até 100 · eliminatória, nota mínima 60 · classificatória · peso 2.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> só quem está na faixa do Marco 1.
+          <span class="rotulo-col">Quem prossegue</span> quem tirar 60 ou mais. Quem faltar é eliminado, pela ausência que a presidência registra.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> o dia e o horário na área dele; recebe aviso.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-conv-etapa"><span class="tipo">Convocação para a Etapa</span> agenda publicada pela comissão, com dia e hora de cada pessoa</li></ul>
+        <p class="alerta-do-no">⚠ O Evento «Entrevistas» não tem término: a agenda desta Etapa não poderá ser montada. <a href="#r-entrevista">Corrigir o Evento →</a></p>
+      </li><li class="seta filtra" aria-hidden="true"><span>elimina</span></li>
+      <li class="no marco">
+        <div class="col col-acontece">
+          <span class="selo selo-marco">Marco 2</span>
+          <h4>Classificação final <span class="quando"></span></h4>
+          <p>Soma ponderada: Prova de Títulos × 1 + Entrevista × 2 · <b>corta</b>: as vagas do quadro (2) + 2 suplentes · não alimenta Etapa.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> quem passou na Entrevista.
+          <span class="rotulo-col">Quem prossegue</span> <b>2 na vaga e 2 suplentes</b>, nessa ordem.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a nota final e a posição; pode recorrer.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span> resultado final, 17/02/2027</li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span> 3 dias corridos</li></ul>
+        
+      </li><li class="seta corta" aria-hidden="true"><span>corte</span></li>
+      <li class="no fim">
+        <div class="col col-acontece">
+          <span class="selo selo-fim">Condução</span>
+          <h4>Convocação e formalização <span class="quando">depois do resultado final</span></h4>
+          <p>A convocação alcança a faixa do Marco 2, na ordem; documentos da convocação; formalização.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> a faixa do Marco 2.
+          <span class="rotulo-col">Quem prossegue</span> quem assume a vaga; quem não assume dá lugar ao suplente.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a convocação, por aviso e na área dele; envia os documentos.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-conv-vagas"><span class="tipo">Convocação para as vagas</span> relação de convocados, com o prazo de cada um</li></ul>
+        
+      </li></ol>
+    </section>
+    <p class="mini">Outros mapas: <a href="#mapa-c">heteroidentificação e três listas</a> · <a href="#mapa-b">sorteio</a></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'><b>Fiel à configuração, e sem regra nova.</b> Cada coluna vem de uma fonte que já existe:</p>
+<table><thead><tr><th>No mapa</th><th>De onde vem</th></tr></thead><tbody>
+<tr><th>A sequência; Etapa, marco, corte, Etapa alimentada; «Quem participa» e «Quem prossegue»</th><td>A função <code>jornada()</code> da <code>094</code> (<code>classificacao/domain/jornada.py</code>): os pontos <code>avaliacoes</code>, <code>porta</code>, <code>fora</code>, <code>etapa_alimentada</code> e <code>marco</code>. O mapa não tem regra própria de quem passa.</td></tr>
+<tr><th>Datas</th><td>O Evento do Cronograma de cada Etapa e de cada publicação própria.</td></tr>
+<tr><th>Relação das inscrições</th><td>A publicação e homologação das inscrições (<code>148</code>).</td></tr>
+<tr><th>Convocação para a Etapa</th><td>A agenda publicada (<code>167</code>) ou a convocação própria da Etapa (<code>185</code>).</td></tr>
+<tr><th>Resultado da Etapa · prazo de recurso</th><td>As publicações próprias (<code>185</code>): preliminar, recurso, definitivo.</td></tr>
+<tr><th>Resultado classificatório · prazo de recurso</th><td>O marco e a declaração de recurso dele.</td></tr>
+<tr><th>Convocação para as vagas</th><td>A publicação das convocações (<code>149</code>).</td></tr>
+<tr><th>Efeitos na reserva</th><td>O efeito do desfecho e da ausência da Etapa (<code>164</code>).</td></tr>
+</tbody></table>
+<p class='mini'>Exigência de construção: a <code>jornada()</code> calcula a partir de um marco selecionado; o mapa a usa sem seleção, com todos os pontos como contexto (C-14).</p>
+<p class='mini'><b>Respostas</b> (se usar este mapa): a candidata com a 8ª pontuação na Prova de Títulos para no Marco 1 — não faz entrevista e não aparece no resultado final, salvo empate com o 6º. Os dois avisos: o Evento sem término e o recurso do Marco 1.</p>
+</aside>
+</section>
+<section class="tela-prototipo" id="mapa-b" aria-labelledby="t-mapa-b">
+  <h2 class="titulo-da-tela" id="t-mapa-b">Mapa · sorteio com reserva</h2>
+  <p class="sub">Um curso com vagas por sorteio e reserva para pretos, pardos e indígenas.</p>
+  
+<div class="moldura">
+  <div class="barra-da-gestao"><b>GPS</b> <span>Edital 5/2027 · Curso Técnico em Informática (EaD)</span><span class="quem">treino.elaboracao · Elaborador</span></div>
+  <div class="moldura-corpo">
+    <ol class="passos-da-composicao" aria-label="Passos da composição"><li class=""><span>1</span> Identificação</li><li class=""><span>2</span> Perfis de Vaga</li><li class=""><span>3</span> Cronograma</li><li class=""><span>4</span> Etapas de Avaliação</li><li class=""><span>5</span> Classificação</li><li class=""><span>6</span> Inscrição</li><li class=""><span>7</span> Anexos</li><li class=""><span>8</span> Conteúdo</li><li class="atual"><span>9</span> Revisão</li></ol>
+    <div class="conteudo"><div class="trilha">Compor › Revisão</div>
+    <h2>Revisão</h2>
+    <p class="ajuda">As frases do documento e «O que falta para submeter» continuam como hoje, abaixo do mapa.</p>
+    <section class="mapa proposto" aria-labelledby="titulo-mapa-b">
+      <h3 id="titulo-mapa-b">Como este Edital vai andar</h3>
+      <p class="mini">Lido da configuração; nada é gravado aqui. Para simular números, use a Simulação do processo seletivo, no passo Classificação.</p>
+      <p class="perfil-do-mapa"><label>Perfil <select><option>TI-EAD — Técnico em Informática (EaD) · 40 vagas: 30 ampla, 10 PPI</option></select></label></p>
+      <ul class="legenda-pub" aria-label="Tipos de publicação"><li class="pub pub-inscricoes"><span class="tipo">Relação das inscrições</span></li><li class="pub pub-conv-etapa"><span class="tipo">Convocação para a Etapa</span></li><li class="pub pub-res-etapa"><span class="tipo">Resultado da Etapa</span></li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span></li><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span></li><li class="pub pub-conv-vagas"><span class="tipo">Convocação para as vagas</span></li></ul>
+      <ol class="trilho-vertical">
+      <li class="no ">
+        <div class="col col-acontece">
+          <span class="selo selo-etapa">Inscrição</span>
+          <h4>Inscrições <span class="quando">05/01 a 19/01/2027</span></h4>
+          <p>Sem anexo. Quem concorre pela reserva declara a Modalidade na inscrição.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> quem se inscreve.
+          <span class="rotulo-col">Quem prossegue</span> todas as inscrições enviadas.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> o comprovante.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-inscricoes"><span class="tipo">Relação das inscrições</span> relação de participantes do sorteio, congelada antes do concurso</li></ul>
+        
+      </li><li class="seta " aria-hidden="true"><span></span></li>
+      <li class="no sorteio">
+        <div class="col col-acontece">
+          <span class="selo selo-sorteio">Marco 1</span>
+          <h4>Sorteio público <span class="quando">22/01/2027</span></h4>
+          <p><b>Ordem por sorteio</b> · Loteria Federal, concurso posterior ao congelamento · <b>corta</b>: as vagas do quadro (30 ampla + 10 PPI); a faixa para no alvo · não alimenta Etapa.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> todas as inscrições: a ampla com todos; a reserva PPI com quem a declarou.
+          <span class="rotulo-col">Quem prossegue</span> <b>30 da ampla e 10 da reserva</b>.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a posição em cada lista em que concorre; pode recorrer.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-res-class"><span class="tipo">Resultado classificatório</span> resultado do sorteio</li><li class="pub pub-recurso"><span class="tipo">Prazo de recurso</span> 5 dias corridos</li></ul>
+        
+      </li><li class="seta corta" aria-hidden="true"><span>corte</span></li>
+      <li class="no fim">
+        <div class="col col-acontece">
+          <span class="selo selo-fim">Condução</span>
+          <h4>Convocação com documentos <span class="quando">depois do resultado</span></h4>
+          <p>Os documentos e a comprovação da Modalidade são conferidos <b>na convocação</b>, e não antes do sorteio.</p>
+        </div>
+        <div class="col col-prossegue"><span class="rotulo-col">Quem participa</span> a faixa do sorteio.
+          <span class="rotulo-col">Quem prossegue</span> quem entrega os documentos e assume a vaga.</div>
+        <div class="col col-candidato"><span class="rotulo-col">O candidato vê</span> a convocação, por aviso; envia os documentos.</div>
+        <ul class="publicacoes" aria-label="O que se publica aqui"><li class="pub pub-conv-vagas"><span class="tipo">Convocação para as vagas</span> relação de convocados</li></ul>
+        
+      </li></ol>
+    </section>
+    <p class="mini">Outros mapas: <a href="#mapa-c">heteroidentificação e três listas</a> · <a href="#mapa-a">corte e entrevista</a></p></div>
+  </div>
+</div>
+  
+<aside class="nota-de-construcao" aria-label="Notas de construção">
+  <h3>Notas para quem conduz <small>— esconda durante a sessão</small></h3>
+  <p class='mini'>O arranjo é o do Perfil de sorteio dos cenários de treinamento (<code>treinamento/construcao.py</code>, <code>perfil_de_sorteio</code>): sorteio da ampla com todos e da reserva com quem a declarou; comprovação da cota na convocação. O marco corta no quadro e não alimenta Etapa, a forma do 69/2026.</p>
+</aside>
+</section>
+</main>
+<script>
+
+(function () {
+  document.documentElement.classList.add('js');
+  var telas = document.querySelectorAll('.tela-prototipo');
+  var abas = document.querySelectorAll('.abas a');
+  function mostrar() {
+    var alvo = document.getElementById((location.hash || '#inicio').slice(1));
+    var tela = alvo ? alvo.closest('.tela-prototipo') : null;
+    if (!tela) tela = document.getElementById('inicio');
+    telas.forEach(function (t) { t.hidden = t !== tela; });
+    abas.forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('href') === '#' + tela.id ? 'page' : 'false'); });
+    if (alvo && alvo !== tela) { alvo.scrollIntoView({block: 'center'}); alvo.classList.add('destacado'); setTimeout(function () { alvo.classList.remove('destacado'); }, 1600); }
+    else window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', mostrar);
+  mostrar();
+  var botao = document.getElementById('alternar-notas');
+  botao.addEventListener('click', function () {
+    var ligado = document.body.classList.toggle('com-notas');
+    botao.setAttribute('aria-pressed', ligado ? 'true' : 'false');
+  });
+})();
+
+</script>
+</body>
+</html>

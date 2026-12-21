@@ -178,6 +178,21 @@ Critério: cada exemplo se resolve sem campo novo, **ou** o estudo demonstra o c
 decisão sobre tipo de Etapa sai daqui, com evidência. Validação: duas ou três pessoas que elaboram,
 com os protótipos. Dep.: nenhuma — pode começar em paralelo com a onda 2, por ser estudo.
 
+*18/12, revisto em 20/12 (v3): os protótipos estão em [`prototipos-composicao.html`](prototipos-composicao.html),
+com "receitas" renomeadas para **modelos de etapa**. O bloco de 15 minutos da validação está em
+[`roteiro-validacao-composicao.md`](roteiro-validacao-composicao.md), e os achados da construção,
+separados, em [`achados-da-composicao.md`](achados-da-composicao.md).*
+
+**COMP-1 encerrada em 20/12/2026: a v3 foi aprovada pelo usuário**, e não haverá outra rodada de
+protótipo. A COMP-2 especifica os modelos de etapa e o mapa do certame, com os direcionamentos dados
+nas revisões e mais três:
+- **o pré-preenchimento é requisito**: o modelo sugere todo valor inicial razoável, e o elaborador o
+  muda;
+- **a confirmação acompanha a configuração**: se uma mudança revela um campo que elimina o candidato
+  ou o tira da reserva, ele também pede confirmação (achado C-17);
+- **a validação com os elaboradores continua planejada** (o bloco de 15 minutos), e o que ela
+  mostrar entra na COMP-2.
+
 **COMP-2 · Implementação** do que a COMP-1 validar, mais a ajuda da composição que a auditoria
 apontou (Caráter, Peso, alcance e efeito sem explicação; Cronograma sem bloco de ajuda; o documento
 do barema que vem de passo posterior). Dep.: COMP-1 e decisão do usuário.
