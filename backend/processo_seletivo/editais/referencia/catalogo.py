@@ -203,9 +203,57 @@ CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
     ),
 )
 
+INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
+    chave="ingresso-por-sorteio-com-reserva",
+    nome="Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação",
+    finalidade=(
+        "Oferta de vagas em especialização ou aperfeiçoamento, por polo, com reserva para pessoas "
+        "com deficiência e para pretos, pardos e indígenas. A ordem sai de um sorteio público em "
+        "cada lista; depois vêm a análise documental dos sorteados, a verificação da condição de "
+        "pessoa com deficiência e a heteroidentificação, com resultado e recurso próprios."
+    ),
+    categoria="ESTUDANTES",
+    edital_de_referencia="Edital 28/2026 do Cefor/Ifes",
+    limitacoes=(
+        "O alistamento militar e os dois documentos exigidos só de candidatos indígenas não vêm: o "
+        "GPS só admite condição em documento obrigatório da convocação.",
+        "A comissão de verificação da autodeclaração não tem número de avaliadores nem regra de "
+        "unanimidade: o edital de referência não os declara.",
+        "A ampla concorrência não é lista com nome, e o GPS avisa que as duas Modalidades contam "
+        "como reservadas, que é o que o edital quer.",
+        "A sequência de convocação das vagas que surgirem depois não é declarada: o edital de "
+        "referência não a declara, e quem conduz decide caso a caso.",
+    ),
+    ancora="07e1f19f-91d8-426d-82d7-e3a863374fba",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="f046e72953571289850a108ef9ec0202f156f1b84974e8e9c2012f25e2791e54",
+            resumo_do_arquivo="bff8e1bff82526e4aee5d1a6629ac148032149ccac20ac5ad68de2d7fd62f756",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/ingresso-por-sorteio-com-reserva.md (C-1 a C-5, M3-1 a M3-9)",
+            ),
+            conferencia=(
+                ("alistamento militar e documentos só de indígenas", _CONFIRMADA),
+                ("unanimidade da comissão de verificação", _CONFIRMADA),
+                ("ampla concorrência sem lista com nome", _CONFIRMADA),
+                ("sequência de convocação não declarada", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
 MODELOS: tuple = (
     INGRESSO_POR_SORTEIO_SEM_RESERVA,
     CHAMADA_PUBLICA_POR_SORTEIO,
+    INGRESSO_POR_SORTEIO_COM_RESERVA,
 )
 
 
