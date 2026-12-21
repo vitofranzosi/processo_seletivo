@@ -1,0 +1,87 @@
+{% load interface_extras %}{% comment %}
+"Quem faz o quê neste Edital" (161). Recolhido, depois da primeira dobra (FR-6900). As linhas são as
+providências do Centro, fase a fase, e os nomes saem das bases que as telas aceitam
+(`responsaveis.py`). Nenhum botão pratica ato: o link de uma base leva à tela que a cria, e ela
+verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
+{% endcomment %}
+{% with b=quem_faz_o_que %}
+<details class="cartao qf-bloco" id="quem-faz-o-que">
+  <summary><h2 class="qf-titulo">Quem faz o quê neste Edital{% if b.frentes_com_trabalho %} <span class="cc-fraco">· {{ b.frentes_com_trabalho }} frente{{ b.frentes_com_trabalho|pluralize }} com trabalho</span>{% endif %}{% if b.sem_ninguem %} <span class="qf-sem-ninguem">· <span aria-hidden="true">!</span> {{ b.sem_ninguem }} sem ninguém</span>{% endif %}</h2></summary>
+
+  {% if b.sem_presidencia %}
+  <p><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> Comissão sem presidência.</strong> {{ b.nota_sem_presidencia }}</p>
+  {% else %}
+  <p><strong>Preside a comissão:</strong> {% for q in b.presidencia %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+  {% endif %}
+  {% if b.processo_encerrado %}<p class="cc-nota">{{ b.processo_encerrado }}</p>{% endif %}
+  <p class="cc-fraco">{{ b.nota_do_gestor }}</p>
+
+  {% for frente in b.frentes %}
+  <section class="qf-frente" aria-labelledby="qf-{{ frente.fase.chave }}">
+    <h3 id="qf-{{ frente.fase.chave }}"><span class="cc-sinal" aria-hidden="true">{{ frente.fase.sinal }}</span> {{ frente.fase.nome }} <span class="cc-andamento-da-fase f-{{ frente.fase.andamento }}">{{ frente.fase.rotulo }}</span></h3>
+
+    {% if frente.linhas %}
+    <ul class="qf-linhas">
+      {% for linha in frente.linhas %}{% with p=linha.item.p %}
+      <li class="qf-linha">
+        <p class="cc-ato"><span class="situacao-do-andamento s-{{ p.situacao }}"><span aria-hidden="true">{{ p.sinal }}</span> {{ p.rotulo }}{% if p.situacao == 'aguarda' and p.ate %} até {{ p.ate|date:"d/m/Y" }}{% endif %}</span>{% if p.situacao == 'aguarda' and p.ate and linha.origem_da_data %} <span class="cc-fraco">({{ linha.origem_da_data }})</span>{% endif %} {{ linha.item.titulo }} <span class="cc-onde-da-acao">— {{ p.onde_por_extenso }}</span></p>
+        {% if p.situacao == 'aguarda' %}
+        {% if p.razao %}<p class="qf-quem">{{ p.razao|capfirst }}.</p>{% endif %}
+        {% elif p.situacao == 'impedido' %}
+        <p class="qf-quem">{% if p.razao %}{{ p.razao|capfirst }}.{% endif %}{% if p.texto_de_quem_resolve %} Quem resolve: {{ p.texto_de_quem_resolve|inicial_minuscula }}.{% endif %}</p>
+        {% elif linha.sem_ninguem %}
+        <p class="qf-quem"><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém:</strong> {{ linha.falta }}.{% if linha.nota %} {{ linha.nota }}{% endif %}{% if linha.url_da_base %} <a href="{{ linha.url_da_base }}">Abrir a tela que cria a base</a>{% endif %}</p>
+        {% elif linha.quem %}
+        <p class="qf-quem"><strong>Quem pode:</strong> {% for q in linha.quem %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %} <span class="qf-bases">({{ q.texto_das_bases }})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+        {% endif %}
+      </li>
+      {% endwith %}{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if frente.etapas %}
+    <h4 class="qf-subtitulo">Quem está alocado a cada Etapa</h4>
+    <ul class="qf-linhas">
+      {% for etapa in frente.etapas %}
+      <li class="qf-linha"><strong>{{ etapa.nome }}:</strong>
+        {% if etapa.alocados %}{% for al in etapa.alocados %}{% if al.quem.subject == ator_subject %}você{% else %}{{ al.quem.nome }}{% endif %} <span class="qf-bases">({{ al.quem.texto_das_bases }}{% if al.pendentes is not None %} · {% if al.pendentes %}{{ al.pendentes }} pendente{{ al.pendentes|pluralize }}{% else %}nada pendente{% endif %}{% endif %})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.
+        {% elif etapa.sem_ninguem %}<span class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém alocado.</span>{% if etapa.url_da_base %} <a href="{{ etapa.url_da_base }}">Alocação por Etapa</a>{% endif %}
+        {% else %}<span class="cc-fraco">ninguém alocado.</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if frente.conferencia is not None %}
+    <h4 class="qf-subtitulo">Quem confere os documentos da convocação</h4>
+    {% if frente.conferencia %}
+    <ul class="qf-linhas">{% for cp in frente.conferencia %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
+    <p class="cc-fraco">A presidência também confere, e só ela registra o desfecho.</p>
+    {% else %}
+    <p>Ninguém está alocado à conferência: a presidência confere.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if frente.designacoes is not None %}
+    <h4 class="qf-subtitulo">Quem recebe os documentos da formalização</h4>
+    {% if frente.designacoes %}
+    <ul class="qf-linhas">{% for cp in frente.designacoes %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
+    {% elif frente.designacao_conta %}
+    <p><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém:</strong> ninguém designado para receber.{% if frente.url_da_designacao %} <a href="{{ frente.url_da_designacao }}">Designar</a>{% endif %}</p>
+    {% else %}
+    <p>Ninguém designado para receber.</p>
+    {% endif %}
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {% if b.sem_frente %}<p class="cc-fraco">Sem trabalho em aberto e sem base designada: {{ b.sem_frente|join:", " }}.</p>{% endif %}
+
+  <div class="qf-cobertura">
+    <p class="cc-nota">{{ b.cobertura }}</p>
+    <details><summary>O que este bloco não mostra</summary>
+      <ul class="cc-lista-simples">{% for o_que, onde in b.fora %}<li>{{ o_que }}: {{ onde }}.</li>{% endfor %}</ul>
+    </details>
+  </div>
+</details>
+{% endwith %}

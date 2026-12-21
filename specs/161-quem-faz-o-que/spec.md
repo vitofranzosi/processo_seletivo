@@ -8,7 +8,7 @@
 pelo usuário no mesmo dia, todas na alternativa recomendada (ver *Clarifications*). **Relida contra a
 `main` em `2ba04624` em 21/12/2026, antes do plano** (ver *Revisão de 21/12/2026*): sete ajustes de
 texto, nenhuma decisão de produto mudada, e uma pergunta nova deixada ao usuário (Q-161-1).
-Pendente: o SC-2297, humano.
+**Implementada em 21/12/2026**, sem merge. Pendente: o SC-2297, humano.
 
 **Input**: estudo [`doc/estudo-minhas-atividades-2026-11-12/`](../../doc/estudo-minhas-atividades-2026-11-12/README.md),
 rodada 4 (§3, §4, §5 e §6a) e o wireframe 3 ("Presidência: quem faz o quê"). Em 12/11/2026 o usuário

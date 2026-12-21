@@ -272,6 +272,9 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
 </section>
 </div>
 
+{% comment %} Quem faz o quê (161): só para quem vê a matriz; para os demais, a variável nem é montada (FR-6901, FR-6924). {% endcomment %}
+{% if quem_faz_o_que %}{% include "interface/_quem_faz_o_que.html" %}{% endif %}
+
 {# ===================== Onde cada lista está (camada C) ===================== #}
 {% comment %} Só para quem via a matriz do "Andamento da seleção" — quem conduz ou audita (D-007). Para os demais, a seção não chega ao HTML (FR-4739). {% endcomment %}
 {% if centro.ve_a_matriz and centro.perfis %}

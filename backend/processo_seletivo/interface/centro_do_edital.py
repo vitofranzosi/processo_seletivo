@@ -18,7 +18,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.coincidencias.application import selectors as coincidencias
-from processo_seletivo.interface import acoes, andamento, centro
+from processo_seletivo.interface import acoes, andamento, centro, quem_faz_o_que
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
 
@@ -51,6 +51,14 @@ def desenhar(request, leitura):
             "fase": centro.fase_consultada(composto, request.GET.get("fase")),
             "andamento": dados,
             "linha_das_inscricoes": andamento.linha_das_inscricoes(dados.inscricoes),
+            # **Quem faz o quê** (161, FR-6900, FR-6901): só para quem já vê "Onde cada lista está".
+            # Para os demais, nem a leitura das bases roda — o Centro custa o de antes (FR-6924).
+            "quem_faz_o_que": (
+                quem_faz_o_que.ler(edital, composto, dados, leitura.ator)
+                if composto.ve_a_matriz
+                else None
+            ),
+            "ator_subject": getattr(leitura.ator, "subject", ""),
             # A validade do processo seletivo ao lado da situação administrativa (187, FR-8941,
             # FR-8946): "Encerrado" não aparece sozinho quando a reserva ainda vale.
             "linha_da_validade": _linha_da_validade(edital),

@@ -1,0 +1,353 @@
+"""O bloco "Quem faz o quê neste Edital", no Centro de Controle (161).
+
+**Lê junto, e não grava nada** (FR-6921, FR-6922). As linhas de trabalho são as providências que o
+Centro já compôs, fase a fase (`Macrofase.providencias`): o bloco não roda a derivação de novo nem
+escreve frase própria para um ato (FR-6905, D-002), e é por isso que as duas listas coincidem por
+construção (SC-2290). Os nomes saem do resolvedor (`responsaveis.py`), que lê as bases que as telas
+dos atos aceitam.
+
+**Duas camadas**, como o Centro: `compor` é pura, e se prova sem banco; `ler` faz as leituras — o
+resolvedor e a conta da Mesa — e só roda para quem vê a matriz (FR-6901, FR-6924).
+
+**"Sem ninguém", uma vez por ausência** (R-009 da `161`). A comissão sem presidência conta no alto,
+e não de novo em cada ato de condução; a Etapa sem alocação conta na Etapa, e não na linha de
+avaliar; a conferência sem alocado não conta, porque a presidência confere (D-008).
+"""
+
+from dataclasses import dataclass, field
+
+from django.urls import reverse
+
+from processo_seletivo.interface import andamento as a
+from processo_seletivo.interface import centro as ce
+from processo_seletivo.interface import conceitos as c
+from processo_seletivo.interface import responsaveis as r
+
+#: A nota única do Gestor (FR-6911, D-004; R-4 da revisão de 21/12, depois da Q-MA-1 da `196`).
+NOTA_DO_GESTOR = (
+    "Os Gestores da unidade também podem intervir nos atos de condução, por permissão de gestão; "
+    "o bloco não os lista pelo nome."
+)
+NOTA_SEM_PRESIDENCIA = "Enquanto ninguém preside, os Gestores da unidade respondem pela condução."
+PROCESSO_ENCERRADO = (
+    "O Processo está encerrado: a comissão não pratica mais nenhum ato neste Edital. "
+    "A formalização continua."
+)
+
+#: A nota de cobertura (FR-6920): a frase à vista e o que fica fora, com onde está.
+COBERTURA = (
+    "Este bloco lê os atos do GPS e as bases que o GPS guarda — presidência, alocações, "
+    "designações e papéis da unidade. Ele não registra responsabilidade, e nomear alguém aqui não "
+    "lhe dá acesso a nada."
+)
+FORA = (
+    ("A Retificação em curso", "na Lista de Processos e em “O que fazer agora”"),
+    ("Os avisos aos candidatos", "em Administração e histórico, neste Centro"),
+    (
+        "O Requerimento de Matrícula",
+        "em Administração e histórico, neste Centro, para quem exporta",
+    ),
+    ("O encerramento do Edital", "em Administração e histórico, neste Centro"),
+    (
+        "O trabalho feito fora do GPS — a sessão pública do sorteio, o contato com o convocado, a "
+        "conferência em papel",
+        "o GPS não o vê, e não o mostra como feito nem como em aberto",
+    ),
+)
+
+_DA_COMISSAO = frozenset({a.CONDUZ, a.AVALIA, a.CONFERE})
+
+
+@dataclass(frozen=True)
+class Linha:
+    """Uma providência do Centro, e quem tem a base para ela."""
+
+    item: ce.ItemDeProvidencia
+    #: `[Quem]`; vazio é "sem ninguém"; `None` quando a linha não diz quem pode (espera,
+    #: impedimento, papel sem base, ou ato da comissão com o Processo encerrado e ninguém na base).
+    quem: list | None = None
+    #: A base que falta, em palavras (FR-6909).
+    falta: str = ""
+    #: A falta entra na contagem do título (R-009).
+    conta: bool = False
+    nota: str = ""
+    url_da_base: str = ""
+
+    @property
+    def sem_ninguem(self):
+        return self.quem == [] and bool(self.falta)
+
+    @property
+    def origem_da_data(self):
+        return a.FRASES_DA_ORIGEM.get(self.item.p.origem, "")
+
+
+@dataclass(frozen=True)
+class Alocado:
+    quem: r.Quem
+    #: As pendentes na Mesa da Etapa; `None` quando a Etapa não tem a conta (R-004).
+    pendentes: int | None = None
+
+
+@dataclass(frozen=True)
+class EtapaNaFrente:
+    nome: str
+    alocados: list
+    sem_ninguem: bool = False
+    url_da_base: str = ""
+
+
+@dataclass(frozen=True)
+class ComPerfis:
+    quem: r.Quem
+    perfis: str
+
+
+@dataclass
+class Frente:
+    fase: ce.Macrofase
+    linhas: list = field(default_factory=list)
+    etapas: list = field(default_factory=list)
+    #: `[ComPerfis]`, ou `None` quando a frente não fala da conferência (R-008).
+    conferencia: list | None = None
+    #: `[ComPerfis]`, ou `None` quando a frente não fala da designação (R-008).
+    designacoes: list | None = None
+    designacao_conta: bool = False
+    url_da_designacao: str = ""
+
+    @property
+    def tem_algo(self):
+        return bool(
+            self.linhas
+            or self.etapas
+            or self.conferencia is not None
+            or self.designacoes is not None
+        )
+
+    @property
+    def sem_ninguem(self):
+        return (
+            sum(1 for linha in self.linhas if linha.conta)
+            + sum(1 for etapa in self.etapas if etapa.sem_ninguem)
+            + (1 if self.designacao_conta else 0)
+        )
+
+
+@dataclass
+class Bloco:
+    presidencia: list
+    processo_ativo: bool
+    frentes: list
+    #: Os nomes das fases sem trabalho e sem base, para a linha única (FR-6904).
+    sem_frente: list
+
+    @property
+    def sem_presidencia(self):
+        return not self.presidencia
+
+    @property
+    def frentes_com_trabalho(self):
+        return sum(1 for frente in self.frentes if frente.linhas)
+
+    @property
+    def sem_ninguem(self):
+        presidencia = 1 if self.sem_presidencia and self.processo_ativo else 0
+        return presidencia + sum(frente.sem_ninguem for frente in self.frentes)
+
+    @property
+    def nota_do_gestor(self):
+        return NOTA_DO_GESTOR
+
+    @property
+    def nota_sem_presidencia(self):
+        return NOTA_SEM_PRESIDENCIA
+
+    @property
+    def processo_encerrado(self):
+        return "" if self.processo_ativo else PROCESSO_ENCERRADO
+
+    @property
+    def cobertura(self):
+        return COBERTURA
+
+    @property
+    def fora(self):
+        return FORA
+
+
+# ---------------------------------------------------------------------------------------------
+# A composição, pura
+# ---------------------------------------------------------------------------------------------
+
+
+def _etapa_da(item):
+    chave = item.p.chave or ()
+    return str(chave[1]) if len(chave) > 1 and chave[0] == "etapa" else None
+
+
+def _falta(responsavel, sem_presidencia):
+    if responsavel == a.AVALIA:
+        return "nenhum membro alocado a esta Etapa"
+    if responsavel == a.SETOR:
+        return "ninguém designado para receber"
+    if responsavel == a.CONDUZ:
+        return "comissão sem presidência"
+    if responsavel == a.CONFERE:
+        return "comissão sem presidência, e ninguém alocado à conferência"
+    papel = r.nome_do_papel(responsavel)
+    vinculo = f"nenhum vínculo de {papel} registrado na unidade" if papel else ""
+    if responsavel == a.ACESSOS and sem_presidencia:
+        return f"comissão sem presidência, e {vinculo}"
+    return vinculo
+
+
+def _linha(item, bases, *, ativo, urls):
+    p = item.p
+    if p.situacao not in a.A_PRATICAR:
+        return Linha(item)
+    quem = bases.quem_pratica(p.responsavel, etapa_id=_etapa_da(item), perfil_id=p.perfil_id)
+    if quem is None:
+        return Linha(item)
+    da_comissao = p.responsavel in _DA_COMISSAO
+    if quem:
+        return Linha(item, quem)
+    if da_comissao and not ativo:
+        # Processo encerrado: o bloco o diz uma vez, no alto, e não "sem ninguém" (caso-limite).
+        return Linha(item)
+    sem_presidencia = not bases.tem_presidencia
+    return Linha(
+        item,
+        [],
+        falta=_falta(p.responsavel, sem_presidencia),
+        # A condução conta na presidência; a avaliação, na Etapa (R-009).
+        conta=p.responsavel not in (a.CONDUZ, a.AVALIA, a.CONFERE),
+        nota=NOTA_SEM_PRESIDENCIA if p.responsavel in (a.CONDUZ, a.CONFERE) else "",
+        url_da_base=(
+            urls.get("alocacoes", "")
+            if p.responsavel == a.AVALIA
+            else urls.get("designacao", "")
+            if p.responsavel == a.SETOR
+            else ""
+        ),
+    )
+
+
+def _perfis(perfis, nomes):
+    if not perfis:
+        return "todos os Perfis"
+    return a._lista_de_nomes(
+        [nomes.get(str(perfil), "Perfil fora deste Edital") for perfil in perfis]
+    )
+
+
+def _etapas_na_fase(chave, etapas, governadas, bases, pendentes, *, ativo, urls):
+    saida = []
+    for etapa in etapas:
+        fase = c.VAGAS if etapa.id in governadas else c.AVALIACAO
+        if fase != chave:
+            continue
+        alocados = [
+            Alocado(
+                r.Quem(pessoa, (r.ALOCACAO_A_ETAPA,)),
+                None if etapa.participantes is None else pendentes.get((etapa.id, membro_id), 0),
+            )
+            for pessoa, membro_id in bases.alocados.get(etapa.id, ())
+        ]
+        vazia = not alocados and ativo
+        saida.append(
+            EtapaNaFrente(
+                etapa.nome,
+                alocados,
+                sem_ninguem=vazia,
+                url_da_base=urls.get("alocacoes", "") if vazia else "",
+            )
+        )
+    return saida
+
+
+def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=None):
+    """O bloco, a partir do Centro já composto e das bases. Puro.
+
+    `etapas` são as `EtapaDoEdital` do andamento; `perfis`, os `PerfilNoAndamento` (para a Etapa
+    governada e o nome dos Perfis); `pendentes`, a conta da Mesa por (Etapa, membro); `urls`, os
+    destinos que criam a base, só para quem pode criá-la (R-010).
+    """
+    pendentes = pendentes or {}
+    urls = urls or {}
+    governadas = ce.etapas_governadas(perfis)
+    nomes_dos_perfis = {str(perfil.perfil.get("id")): perfil.nome for perfil in perfis}
+    frentes, sem_frente = [], []
+    for fase in centro.fases:
+        frente = Frente(
+            fase, [_linha(item, bases, ativo=ativo, urls=urls) for item in fase.providencias]
+        )
+        if fase.chave in (c.AVALIACAO, c.VAGAS):
+            frente.etapas = _etapas_na_fase(
+                fase.chave, etapas, governadas, bases, pendentes, ativo=ativo, urls=urls
+            )
+        elif fase.chave == c.CONVOCACAO:
+            confere = any(item.p.responsavel == a.CONFERE for item in fase.providencias)
+            if bases.conferencia or confere:
+                frente.conferencia = [
+                    ComPerfis(
+                        r.Quem(pessoa, (r.ALOCACAO_A_CONFERENCIA,)),
+                        _perfis([perfil] if perfil else (), nomes_dos_perfis),
+                    )
+                    for pessoa, perfil in bases.conferencia
+                ]
+        elif fase.chave == c.CONCLUSAO:
+            designar = any(item.p.responsavel == a.ACESSOS for item in fase.providencias)
+            if bases.designacoes or centro.passagem is not None or designar:
+                frente.designacoes = [
+                    ComPerfis(r.Quem(pessoa, (r.DESIGNACAO,)), _perfis(perfis_, nomes_dos_perfis))
+                    for pessoa, perfis_ in bases.designacoes
+                ]
+                # "Ninguém designado" conta só com a providência de designar (FR-6915).
+                frente.designacao_conta = not bases.designacoes and designar
+                frente.url_da_designacao = urls.get("designacao", "") if designar else ""
+        if frente.tem_algo:
+            frentes.append(frente)
+        else:
+            sem_frente.append(fase.nome)
+    presidencia = r.juntar([(pessoa, r.PRESIDENCIA) for pessoa in bases.presidentes])
+    return Bloco(presidencia, ativo, frentes, sem_frente)
+
+
+# ---------------------------------------------------------------------------------------------
+# A leitura
+# ---------------------------------------------------------------------------------------------
+
+
+def ler(edital, centro, andamento, ator):
+    """O bloco do Edital para quem vê a matriz. Quem chama decide se a pessoa o vê (FR-6901)."""
+    from processo_seletivo.avaliacoes.application.selectors import (
+        pendentes_por_membro_nas_etapas,
+    )
+
+    alcance = andamento.alcance
+    bases = r.ler(edital)
+    pendentes = pendentes_por_membro_nas_etapas(
+        edital=edital,
+        participantes_por_etapa={
+            etapa.id: etapa.participantes
+            for etapa in andamento.etapas
+            if etapa.participantes is not None and bases.alocados.get(etapa.id)
+        },
+    )
+    urls = {}
+    if alcance is not None and alcance.conduz:
+        urls["alocacoes"] = reverse("interface:alocacoes", args=[edital.processo_id])
+    if not bases.designacoes:
+        # Só quando a designação falta: quem designa, e a tela em que o faz (FR-6708 da `117`).
+        designa, url = a._onde_designar(ator, edital)
+        if designa:
+            urls["designacao"] = url
+    return compor(
+        centro,
+        bases,
+        etapas=andamento.etapas,
+        perfis=andamento.perfis,
+        pendentes=pendentes,
+        ativo=alcance.ativo if alcance is not None else True,
+        urls=urls,
+    )

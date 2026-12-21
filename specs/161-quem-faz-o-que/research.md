@@ -114,8 +114,15 @@ alocado à conferência" ali seria inventar trabalho (o espírito da D-006).
 
 **Decision**: contam, cada um uma vez: a comissão sem presidência (FR-6912; Q-161-1); cada Etapa sem
 alocação (FR-6913); a passagem com a providência de designar e nenhuma designação (FR-6915); e cada
-linha *Pendente* ou *Obsoleto* cuja base não tem ninguém — exceto a de conferir, que a presidência
-cobre (D-008), e a de avaliar, que a Etapa já contou. Com o Processo encerrado ou cancelado, nada da
+linha *Pendente* ou *Obsoleto* cuja base não tem ninguém — exceto a de condução, que a presidência
+já contou no alto, a de conferir, que a presidência cobre (D-008), e a de avaliar, que a Etapa já
+contou. A linha da condução sem presidência continua dizendo "sem ninguém", e não conta de novo.
+
+**Nos cenários, os papéis da unidade dizem "sem ninguém"**: o seletor declara o papel na sessão, e
+nenhum vínculo é gravado (FR-6907). A publicação das inscrições, o resultado e o recurso contam, então,
+em todo Edital da demonstração. É o que a spec decidiu, e a frase diz o que foi lido ("nenhum vínculo
+de Publicador registrado na unidade"). A Etapa sem efeito no GPS sem alocação também conta: a FR-6913
+manda contar "tenha ou não inscrição a avaliar agora". Com o Processo encerrado ou cancelado, nada da
 comissão conta, e o bloco o diz uma vez; a formalização e os papéis da unidade continuam contando.
 
 ## R-010 — O link para criar a base
