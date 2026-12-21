@@ -4,11 +4,12 @@
 
 **Created**: 2026-12-21
 
-**Status**: Especificada e clarificada em 21/12/2026. **Só a spec**: sem plano, sem tarefas, sem código
-e sem tutorial nenhum. É o **GUIA-1** do plano de evolução da auditoria de experiência operacional.
-As quatro perguntas de produto (`Q-GUIA-1` a `Q-GUIA-4`, adiante) estão **abertas** ao usuário; a spec
-segue a alternativa recomendada de cada uma onde precisa de um caminho, e diz o que muda se a resposta
-for outra.
+**Status**: Especificada e clarificada em 21/12/2026; planejada, com tarefas e analisada no mesmo dia
+([plano](plan.md), [pesquisa](research.md), [tarefas](tasks.md)), **sem implementação**: o usuário quer
+ver o plano antes. Sem tutorial nenhum — o catálogo entra vazio, e os tutoriais são o GUIA-2. É o
+**GUIA-1** do plano de evolução da auditoria de experiência operacional. As quatro perguntas de produto
+(`Q-GUIA-1` a `Q-GUIA-4`) foram respondidas pelo usuário em 21/12, todas na alternativa recomendada (ver
+*Clarifications*).
 
 **Número.** A sessão foi aberta para o número 202, mas o 202 foi tomado no mesmo dia pelo instante do
 sorteio (`specs/202-instante-do-sorteio-por-seletor`, PR aberto #668). Esta spec é a **203**.
@@ -80,12 +81,30 @@ como ela se verifica; e a separação entre os quatro lugares.
   tutoriais de teste, fora do arquivo.
 - **Componente novo de ajuda** (balão, tour guiado, sobreposição, assistente): a ajuda contextual é a
   que as telas já têm.
-- **Edição pela interface**, salvo se a `Q-GUIA-1` for respondida pela alternativa C.
+- **Edição pela interface** (`Q-GUIA-1`, alternativa B: a equipe redige fora do GPS, e o tutorial
+  entra pelo repositório).
+- **Captura de tela** (`Q-GUIA-4`): nenhuma nesta primeira versão.
 - **O portal do candidato.** O Guia é da gestão.
 - **Contagem de "não visto"** na barra, como a das Novidades: tutorial não é novidade.
 - **Mudar a Documentação do Sistema** ou as Novidades, além do link de uma para a outra que já existe.
 
 ## Clarifications
+
+### Session 2026-12-21 (respostas do usuário)
+
+Nas palavras dele: *"Adoto as recomendações das quatro perguntas: Q-GUIA-1 B; Q-GUIA-2 A; Q-GUIA-3 A;
+Q-GUIA-4 sem capturas."* As quatro letras são as alternativas recomendadas da tabela, e o conteúdo
+confere com o que a sessão que trouxe a resposta descreveu.
+
+- Q: Quem escreve os tutoriais? (`Q-GUIA-1`) → A: **B.** A equipe redige em texto livre, pelo modelo do
+  guia de curadoria; quem desenvolve passa para o catálogo, roda os testes e abre o PR, que quem redigiu
+  lê antes do merge (FR-10740, FR-10742).
+- Q: O Guia mostra tudo a todos? (`Q-GUIA-2`) → A: **A.** Toda pessoa da gestão vê todos os tutoriais,
+  com filtro manual pelo papel, nada pré-selecionado (FR-10722).
+- Q: De quem é a curadoria do tom? (`Q-GUIA-3`) → A: **A.** Outra pessoa da equipe, que não redigiu o
+  tutorial, lê pela diretriz escrita antes do merge; o usuário resolve as divergências (FR-10743).
+- Q: O tutorial traz captura de tela? (`Q-GUIA-4`) → A: **Não**, nesta primeira versão, para reduzir
+  manutenção: o catálogo não aceita imagem (FR-10709).
 
 ### Session 2026-12-21 (`/speckit-clarify`)
 
@@ -118,10 +137,10 @@ Perguntas que o próprio texto permitia responder, sem decidir produto (as de pr
   sem erro; a âncora deixa de existir com o tutorial, e o identificador de um tutorial retirado não se
   reaproveita para outra tarefa (FR-10725).
 
-### Perguntas ao usuário (abertas em 21/12/2026)
+### Perguntas ao usuário (abertas e respondidas em 21/12/2026)
 
-Nenhuma bloqueia o plano da GUIA-1; as quatro bloqueiam a **primeira leva** do GUIA-2, porque decidem
-quem escreve e como o tutorial é lido. A recomendada vem primeiro.
+As respostas estão na primeira sessão acima; as tabelas ficam como registro das alternativas. A
+recomendada vem primeiro.
 
 #### Q-GUIA-1 — Quem escreve os tutoriais?
 
@@ -351,6 +370,8 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
   campo, como a das Novidades; campo desconhecido também é recusado.
 - **FR-10708**: A ordem dos tutoriais na página DEVE ser a do arquivo, decidida por quem cura (a ordem
   em que as tarefas acontecem no certame). Nenhum agrupamento por categoria (`D-007`).
+- **FR-10709**: O tutorial NÃO DEVE ter imagem: o catálogo não tem campo para ela, e o texto não aponta
+  captura (`Q-GUIA-4`). Onde a pessoa vê a tela de verdade é o cenário de treinamento.
 
 #### B. Os guardiões (camada 3 da GOV-1)
 
@@ -390,8 +411,9 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
 - **FR-10721**: A página DEVE ter **busca** por palavra, sobre o título, o resumo e as palavras de busca
   do tutorial, sem diferença de maiúscula nem de acento, e um **filtro pelo papel**, com os papéis que
   algum tutorial disponível declara e a contagem de cada um. Busca e filtro se combinam.
-- **FR-10722**: A página DEVE abrir com todos os tutoriais disponíveis, sem filtro posto (`Q-GUIA-2`,
-  alternativa A; se a resposta for B ou C, este requisito muda, e FR-10723 também).
+- **FR-10722**: A página DEVE abrir com todos os tutoriais disponíveis, para toda identidade da gestão,
+  sem filtro posto; o filtro pelo papel é escolha da pessoa (`Q-GUIA-2`, alternativa A). O Guia NÃO DEVE
+  ler os papéis da pessoa para escolher o que mostrar.
 - **FR-10723**: O tutorial DEVE mostrar as partes que declara, nesta ordem: título e resumo; quem pratica
   (os papéis, pelo nome que o GPS dá); Antes de começar; os passos, cada um com o nome da tela em que
   acontece; Depois; "Pratique no cenário" (o código e o nome do cenário, como texto); e Para entender
@@ -418,10 +440,14 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
 #### E. Curadoria
 
 - **FR-10740**: DEVE haver um guia de curadoria do Guia, irmão do das Novidades: o que vira tutorial e o
-  que não vira; o modelo do rascunho; o tom; os campos; como marcar o rótulo; e a lista da revisão. Ele
-  diz quem escreve e quem revisa conforme as respostas da `Q-GUIA-1` e da `Q-GUIA-3`.
+  que não vira; o modelo do rascunho; o tom; os campos; como marcar o rótulo; e a lista da revisão.
 - **FR-10741**: A suíte DEVE cobrar do tutorial o que da diretriz é verificável: o tamanho do título e do
   resumo, o número de passos, as palavras de busca e o vocabulário fora dos rótulos (FR-10706).
+- **FR-10742**: O tutorial DEVE nascer de um rascunho em texto livre redigido por alguém da equipe, no
+  modelo do guia de curadoria; quem desenvolve o transcreve no catálogo, roda os guardiões e abre o PR,
+  e quem redigiu lê o PR antes do merge (`Q-GUIA-1`, alternativa B). O PR diz quem redigiu.
+- **FR-10743**: Antes do merge, o tutorial DEVE ser lido, pela diretriz, por uma pessoa da equipe que não
+  o redigiu; a divergência de tom que as duas não resolvem vai ao usuário (`Q-GUIA-3`, alternativa A).
 
 ### Requisitos de experiência
 
@@ -465,21 +491,22 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
 - **SC-4506**: Uma pessoa que não participou desta spec escreve um tutorial de teste seguindo só o guia
   de curadoria, e chega à suíte verde sem perguntar nada.
 
-## Operação e ajuda
+## Operação e ajuda *(mandatory)*
 
-As cinco perguntas da GOV-1, camada 1 (o modelo de spec que as traz está em PR aberto, #667):
+As cinco perguntas da GOV-1, camada 1 (o modelo de spec as traz desde o #667):
 
 1. **Cria responsabilidade operacional?** Sim: escrever e revisar os tutoriais, e corrigi-los quando a
-   tela muda. É de quem a `Q-GUIA-1` e a `Q-GUIA-3` disserem; quem muda uma tela citada corrige o
-   tutorial no mesmo PR, porque a suíte não deixa passar.
+   tela muda. Redigir é da equipe, transcrever é de quem desenvolve (FR-10742), e ler o tom é de outra
+   pessoa da equipe (FR-10743); quem muda uma tela citada corrige o tutorial no mesmo PR, porque a
+   suíte não deixa passar.
 2. **Gera pendência para Minhas atividades?** Não. Escrever tutorial não é ato do certame, e a suíte é
    quem cobra.
 3. **Altera um fluxo existente?** Não. Acrescenta uma entrada na barra (só com tutorial) e uma linha em
    blocos recolhidos que já existem.
 4. **Muda tutorial ou ajuda contextual?** Sim, é o assunto da spec: cria o Guia e liga a ajuda
    contextual a ele. Nenhum tutorial nasce aqui.
-5. **Pede procedimento novo?** Sim: a curadoria do Guia (FR-10740), com o rascunho da equipe se a
-   `Q-GUIA-1` for respondida por B. Fica registrada no guia de curadoria, em `doc/`.
+5. **Pede procedimento novo?** Sim: a curadoria do Guia (FR-10740), com o rascunho redigido pela equipe e
+   a leitura por outra pessoa dela (FR-10742, FR-10743). Fica registrada no guia de curadoria, em `doc/`.
 
 ## Dependências e a ordem das levas do GUIA-2
 
@@ -519,7 +546,8 @@ que roda um commit mostra os tutoriais daquele commit, e o PR que muda uma tela 
 tutorial, porque os guardiões não o deixam passar sem isso. Um cadastro no banco tiraria os guardiões
 do caminho — o tutorial publicado não seria conferido pelo deploy que muda o rótulo — e pediria tela,
 gravação e versão: funcionalidade nova para compensar compreensão. O formato é o das Novidades, sem
-dependência nova. Se a `Q-GUIA-1` for respondida por C, esta decisão cai, e a spec volta à mesa.
+dependência nova. A resposta à `Q-GUIA-1` (alternativa B, 21/12) a confirma: a equipe redige fora do GPS, e o
+tutorial entra pelo repositório.
 
 ### D-002 — O rótulo se marca no texto, e se confere na tela renderizada
 
