@@ -130,7 +130,9 @@ def test_fato_usado_no_desempate_so_aparece_para_gestao_e_auditoria(
         emitido_por="gestora",
         emitido_em=timezone.now(),
     )
-    segredo = 137
+    # Um valor que o menu não possa repetir por acaso: com 137, o contador de Novidades não vistas
+    # ("137 não vistas") caiu na página recusada e o teste acusou um vazamento que não houve.
+    segredo = 90317
     PosicaoNaOrdem.objects.create(
         ato=ato,
         inscricao=inscricao,
