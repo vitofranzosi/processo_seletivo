@@ -308,8 +308,10 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
   tarefas, e viram dois tutoriais, ou o tutorial declara o cenário em que as duas cabem. O guardião não
   aceita cenário por passo (Clarifications).
 - **Rota que pede identificador** (o Edital, a Etapa, a convocação): o guardião o resolve no cenário
-  declarado. Se o cenário tiver mais de um candidato possível (duas Etapas), o passo diz qual, pelo
-  nome que o cenário dá, e a conferência usa esse; sem como resolver, reprova pedindo o nome.
+  declarado. A GUIA-1 resolve o Edital e o Processo, que o cenário determina; os demais entram com o
+  primeiro tutorial que os pedir — e, quando o cenário tiver mais de um candidato (duas Etapas), o passo
+  diz qual, pelo nome que o cenário dá. Sem como resolver, a conferência reprova dizendo qual
+  identificador falta.
 - **Rótulo que muda com o estado** ("Publicar a agenda" vira "Agenda publicada"): o tutorial cita o
   que a pessoa vê **no momento do passo**, e o cenário declarado é o desse momento. Um rótulo que só
   aparece depois de um passo anterior executado não se confere: o passo o cita como texto, sem a marca
@@ -395,7 +397,10 @@ seguindo-o, e chega à suíte verde sem perguntar nada a quem o escreveu.
   produção para provar que ela não sobe insegura. Configuração falsa, vazia ou recusada por produção
   conta como desligada.
 - **FR-10716**: A conferência de rótulo e de alcance (FR-10711, FR-10712) DEVE renderizar as telas com
-  as configurações de funcionalidade **no valor de produção** (FR-10715), e não no da suíte. Assim o
+  as configurações de funcionalidade **no valor de produção** (FR-10715), e não no da suíte. Ficam de
+  fora só as de que a suíte precisa para entrar como o papel e montar o cenário — o transporte, a sessão,
+  a entrada da gestão e os cenários de treinamento —, listadas com o motivo; a entrada da gestão de
+  produção é o diretório institucional, e a suíte a substitui pela de demonstração. Assim o
   tutorial que depende de configuração desligada em produção sem declará-la também reprova: a tela não
   responde, ou o rótulo não está nela.
 - **FR-10717**: Toda reprovação DEVE nomear o tutorial, o passo (quando houver) e o que falta, numa
