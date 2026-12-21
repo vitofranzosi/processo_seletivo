@@ -121,13 +121,13 @@ com o PR em rascunho. Se ela mudar o desenho, as tarefas que ela tocar se reescr
 
 **Teste independente**: o incremento B do [quickstart](quickstart.md).
 
-- [ ] T031 [P] [US4] Testes em `backend/tests/interface/test_acoes_por_intencao.py`: a repartição em cinco intenções; nada inexistente, desligado (as duas chaves), incompatível com o estado ou desabilitado com motivo; a linha de quem não pode só a quem conduz, sem link, com o papel e sem permissão; o cartão some sem linha; cada ação num lugar só (FR-10016 a FR-10023, SC-3805)
-- [ ] T032 [P] [US4] Testes nos cenários em `backend/tests/integration/treinamento/test_continuidade_nos_cenarios.py`: C02 (Gestor, Elaborador, avaliador), C13 (Elaborador, presidência sem papel), C14 (Gestor)
-- [ ] T033 [US4] `por_intencao(conjunto, *, comunicados, avisos, conduz)` em `ps/interface/acoes.py`, ao lado de `hierarquia`, com a tabela fixa de "quem pode" (R-008, R-009)
-- [ ] T034 [US4] `tpl/_por_intencao.html` e a inclusão em `tpl/centro_do_edital.html`, dentro da coluna de "O que fazer agora"; a regra em `ps/interface/static/interface/telas/centro.css`, empilhando a 375 px (UX-1701, UX-1702)
-- [ ] T035 [US4] Tirar de "Ações e consultas do Edital" e de "Interromper o Edital" o que foi para o cartão, em `tpl/centro_do_edital.html` e `ps/interface/centro_do_edital.py` (FR-10023)
-- [ ] T036 [US4] A nota de cobertura de Minhas atividades nomeia o cartão, em `ps/interface/atividades.py` (FR-10024)
-- [ ] T037 [US4] Orçamento de consultas do Centro igual com e sem o cartão (SC-3806); lint, check, test-pg, Visão do Sistema, CHANGELOG e Novidades
+- [X] T031 [P] [US4] Testes em `backend/tests/interface/test_acoes_por_intencao.py`, sem banco: a repartição em cinco intenções; nada inexistente, desligado (as duas chaves), incompatível com o estado ou desabilitado com motivo; a linha de quem não pode só a quem conduz, sem link, com o papel e sem permissão; o cartão some sem linha; cada ação num lugar só (FR-10016 a FR-10023, SC-3805)
+- [X] T032 [P] [US4] Testes nos cenários em `backend/tests/integration/treinamento/test_acoes_por_intencao_nos_cenarios.py` (o arquivo que esta tarefa nomeava não existe na `main`): C02 (Gestor, avaliador, as três chaves desligadas), C13 (Elaborador, presidência sem papel — o C13 nasce sem comissão, e o caso a constitui pelo comando da carga), C14 (Gestor)
+- [X] T033 [US4] `por_intencao(edital, conjunto, *, comunicado, aviso, conduz)` em `ps/interface/acoes.py`, ao lado de `hierarquia`, com a tabela fixa de "quem pode" (R-008, R-009). O estado de quem não pratica é o da `104` sem a permissão (`retificavel`, `_suspensao_cabivel`, as situações do ato); o do comunicado, `comunicados.no_cartao_por_intencao`, porque só a apresentação lê o comunicado (FR-9402 da `192`)
+- [X] T034 [US4] `tpl/_por_intencao.html` e a inclusão em `tpl/centro_do_edital.html`, dentro da coluna de "O que fazer agora"; a regra em `ps/interface/static/interface/telas/centro.css`, empilhando a 375 px (UX-1701, UX-1702)
+- [X] T035 [US4] Tirar de "Ações e consultas do Edital" e de "Interromper o Edital" o que foi para o cartão, em `tpl/centro_do_edital.html` e `ps/interface/centro_do_edital.py` (FR-10023)
+- [X] T036 [US4] A nota de cobertura de Minhas atividades nomeia o cartão, em `ps/interface/atividades.py` (FR-10024)
+- [X] T037 [US4] Orçamento de consultas do Centro igual com e sem o cartão (SC-3806, para quem pratica o que o cartão mostra; a presidência sem o papel de Gestor paga as leituras da suspensão, para saber se a linha dela cabe); lint, check, test-pg, Visão do Sistema e CHANGELOG. As Novidades, **depois do merge**, em outro PR (`doc/curadoria-das-novidades.md`)
 
 ---
 

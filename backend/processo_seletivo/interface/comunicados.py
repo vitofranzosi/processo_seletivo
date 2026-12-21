@@ -533,6 +533,18 @@ def comunicado_sem_efeito_previa_pdf(request, edital_id, numero):
 # --- O bloco do Centro do Edital ---------------------------------------------------------------
 
 
+def no_cartao_por_intencao(edital, bloco):
+    """O comunicado em "Precisa fazer outra coisa?" (198, FR-10017, FR-10018), ou `None`.
+
+    `None` quando ele não existe para este Edital agora — a chave desligada, ou o estado que o
+    recusa —, e então nem a quem conduz a linha aparece. Senão, se a pessoa o pratica: a mesma
+    condição do link que "Ações e consultas" oferecia, lida do bloco que o Centro já montou.
+    """
+    if not comando.habilitado() or estado.recusa(edital.processo, edital) is not None:
+        return None
+    return bool(bloco and bloco["permissoes"].alguma)
+
+
 def bloco_do_centro(request, ator, edital):
     """O que o cartão "Documentos publicados" mostra dos comunicados (FR-9466, §1), ou `None`.
 

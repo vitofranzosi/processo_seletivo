@@ -1,0 +1,24 @@
+{% comment %}
+"Precisa fazer outra coisa?" (198, OP-2, FR-10016): as ações que nenhum estado exige, pela intenção.
+A repartição é de `acoes.por_intencao`, sobre o conjunto da 104: nada aqui decide o que aparece.
+
+Uma linha com link leva à tela do ato, que autoriza e confirma (FR-10019). Uma linha sem link é de
+quem conduz e não pratica: diz o papel, e nunca a permissão (Q-OP-1, FR-10020). Encerrar e cancelar,
+por último, separados e em peso fraco: são caminho para a tela que confere, e não botão (UX-1702).
+{% endcomment %}
+<section class="cartao" id="outra-coisa" aria-labelledby="outra-coisa-titulo">
+  <h2 id="outra-coisa-titulo">Precisa fazer outra coisa?</h2>
+  <ul class="cc-intencoes">
+    {% for intencao in intencoes.intencoes %}
+    <li class="cc-intencao{% if intencao.fraca %} fraca{% endif %}">
+      {% if intencao.agrupa %}
+      <p class="cc-intencao-nome">{{ intencao.rotulo }}</p>
+      <ul class="cc-intencao-atos">
+        {% for linha in intencao.linhas %}<li>{% include "interface/_linha_da_intencao.html" %}</li>{% endfor %}
+      </ul>
+      {% if intencao.nota %}<p class="cc-intencao-detalhe">{{ intencao.nota }}</p>{% endif %}
+      {% else %}{% with linha=intencao.linhas.0 %}{% include "interface/_linha_da_intencao.html" %}{% endwith %}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>

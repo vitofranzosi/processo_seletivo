@@ -89,7 +89,16 @@ def pode_retificar(edital, ator) -> bool:
     **O estado entra no predicado**, e não só a permissão: Edital que não está publicado não se
     retifica, e é por isso que a ação nunca apareceu antes da publicação.
     """
-    return edital.status == "PUBLICADO" and ator.can("retificacao:elaborar")
+    return retificavel(edital) and ator.can("retificacao:elaborar")
+
+
+def retificavel(edital) -> bool:
+    """A metade de `pode_retificar` que não depende de quem olha: o estado (198, FR-10020).
+
+    O cartão por intenção a pergunta para dizer a quem conduz quem retifica, sem oferecer a ação a
+    um Edital que não a admite. Separada, e não repetida, para que as duas não divirjam.
+    """
+    return edital.status == "PUBLICADO"
 
 
 def _navegacao(edital, ator):
@@ -285,9 +294,19 @@ def _da_suspensao(edital, ator):
     """
     from processo_seletivo.inscricoes.application import suspensao_atos
 
+    if suspensao_atos.pode_suspender(ator, edital):
+        yield from _suspensao_cabivel(edital)
+
+
+def _suspensao_cabivel(edital):
+    """A suspensão ou a retomada que o estado admite, sem perguntar quem olha (198, FR-10020).
+
+    A metade de `_da_suspensao` sem a capacidade: o cartão por intenção a lê só para quem conduz e
+    não suspende, para dizer quem o faz — e só quando a ação existiria, sem motivo, para quem pode.
+    """
+    from processo_seletivo.inscricoes.application import suspensao_atos
+
     if edital.status != "PUBLICADO" or not suspensao_atos.habilitado():
-        return
-    if not suspensao_atos.pode_suspender(ator, edital):
         return
     if suspensao_atos.suspensao_aberta(edital.id) is not None:
         yield Acao(
@@ -511,3 +530,178 @@ def recursos_por_edital(edital_ids):
         .annotate(quantas=Count("id"))
         .values_list("inscricao__edital_id", "quantas")
     )
+
+
+# ---------------------------------------------------------------------------
+# As ações por intenção (198, OP-2): "Precisa fazer outra coisa?", no Centro
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class LinhaDaIntencao:
+    rotulo: str
+    #: O canal, ou o nome do GPS em tom menor (FR-10021): a pessoa reconhece a tela ao chegar.
+    detalhe: str = ""
+    #: Vazio é a linha que a pessoa não pratica: texto, sem link, com `quem_pode` (FR-10020).
+    url: str = ""
+    quem_pode: str = ""
+
+
+@dataclass(frozen=True)
+class Intencao:
+    chave: str
+    rotulo: str
+    linhas: tuple
+    #: Informar e encerrar juntam mais de um ato sob o nome da intenção; as demais são um ato só,
+    #: e a linha leva o nome da intenção.
+    agrupa: bool = False
+    nota: str = ""
+    #: Encerrar e cancelar, por último e em peso fraco (UX-1702, D-006).
+    fraca: bool = False
+
+
+#: **Quem pode, pelo papel, e nunca pela permissão** (R-009, FR-10020). Tabela fixa, e não o
+#: resolvedor da `161`: o cartão nomeia papéis, que não dependem de quem está na unidade.
+QUEM_RETIFICA = "Quem elabora Retificações propõe; depois, homologação e publicação."
+QUEM_COMUNICA = "Quem elabora escreve o comunicado; quem publica o publica."
+QUEM_CONSULTA = "O Gestor da unidade consulta."
+QUEM_SUSPENDE = "O Gestor da unidade suspende e retoma."
+QUEM_ENCERRA = "O Gestor da unidade encerra ou cancela."
+POR_RETIFICACAO = "por Retificação: homologada e publicada antes de valer"
+IRREVERSIVEL = "irreversível"
+REVERSIVEL = "reversível: a retomada é publicada como a suspensão"
+
+#: As chaves da `104` que o cartão tira de "Ações e consultas" e de "Interromper o Edital"
+#: (FR-10023).
+NO_CARTAO = ("retificar", "inscricoes", "suspender", "retomar", "encerrar", "cancelar")
+
+
+@dataclass(frozen=True)
+class PorIntencao:
+    intencoes: tuple
+    #: As `Acao` da `104` que foram para o cartão, por identidade: a outra repartição as deixa.
+    movidas: frozenset
+    #: "comunicado" e "aviso", quando foram para o cartão como link: a lista de "Ações e consultas"
+    #: deixa de repeti-los (FR-10023).
+    links: frozenset
+
+    def __bool__(self):
+        return bool(self.intencoes)
+
+    @property
+    def chaves(self):
+        return frozenset(intencao.chave for intencao in self.intencoes)
+
+    def restantes(self, conjunto):
+        """O conjunto sem o que foi para o cartão: cada ação num lugar só (FR-10023)."""
+        return [acao for acao in conjunto if id(acao) not in self.movidas]
+
+
+def por_intencao(edital, conjunto, *, comunicado, aviso, conduz):
+    """O mesmo conjunto da `104`, repartido pela intenção (198, FR-10016 a FR-10023, D-005).
+
+    **Reparte e nomeia, e não decide** (FR-10017). O que a pessoa pratica é o que `do_edital` já
+    lhe ofereceu, **disponível**: a ação com motivo não entra (FR-10018), e fica onde estava. O
+    comunicado e o aviso chegam como o Centro os lê — `None` quando não existem para este Edital
+    agora (a chave desligada, o estado que os recusa); senão, se a pessoa os pratica.
+
+    **A linha que a pessoa não pratica** (`Q-OP-1`, FR-10020): só a quem conduz, em texto, com o
+    papel; só quando a ação nem está no conjunto dela (com motivo, a pessoa pode, e o ato é que não
+    cabe); e só quando o estado admite o ato, pela regra da `104` sem a permissão (`retificavel`,
+    `_suspensao_cabivel`, as situações do ato). Sem isso, a quem conduz o cartão mostraria em texto
+    o que não existe, que a regra do usuário proíbe tanto quanto o link.
+    """
+    tem = {acao.chave for acao in conjunto}
+    pode = {acao.chave: acao for acao in conjunto if acao.disponivel}
+
+    def falta(*chaves):
+        return conduz and not tem.intersection(chaves)
+
+    intencoes, links = [], set()
+
+    if "retificar" in pode or (falta("retificar") and retificavel(edital)):
+        rotulo = "Corrigir o Edital ou mudar uma data"
+        acao = pode.get("retificar")
+        uma = (
+            LinhaDaIntencao(rotulo, POR_RETIFICACAO, acao.url)
+            if acao is not None
+            else LinhaDaIntencao(rotulo, quem_pode=QUEM_RETIFICA)
+        )
+        intencoes.append(Intencao("corrigir", rotulo, (uma,)))
+
+    informar = []
+    if comunicado or (comunicado is not None and conduz):
+        informar.append(
+            LinhaDaIntencao(
+                "Comunicado do Edital",
+                "na página pública",
+                reverse("interface:comunicados", args=[edital.id]) if comunicado else "",
+                "" if comunicado else QUEM_COMUNICA,
+            )
+        )
+        if comunicado:
+            links.add("comunicado")
+    # Sem linha em texto: quem conduz sempre avisa (`base_do_aviso`, pela gestão da comissão).
+    if aviso:
+        informar.append(
+            LinhaDaIntencao(
+                "Aviso aos candidatos",
+                "e-mail sobre um resultado ou chamada",
+                reverse("interface:avisos-do-edital", args=[edital.id]),
+            )
+        )
+        links.add("aviso")
+    if informar:
+        intencoes.append(Intencao("informar", "Informar os candidatos", tuple(informar), True))
+
+    if "inscricoes" in pode:
+        acao = pode["inscricoes"]
+        rotulo = f"Ver as inscrições recebidas ({acao.quantidade})"
+        intencoes.append(Intencao("inscricoes", rotulo, (LinhaDaIntencao(rotulo, url=acao.url),)))
+    elif falta("inscricoes") and edital.status in ESTADOS_COM_INSCRICOES:
+        # Sem o número: contá-lo custaria uma consulta para dizer o que a pessoa não abre.
+        rotulo = "Ver as inscrições recebidas"
+        intencoes.append(
+            Intencao("inscricoes", rotulo, (LinhaDaIntencao(rotulo, quem_pode=QUEM_CONSULTA),))
+        )
+
+    suspensao = pode.get("suspender") or pode.get("retomar")
+    if suspensao is not None:
+        detalhe = REVERSIVEL if suspensao.reversivel else ""
+        uma = LinhaDaIntencao(suspensao.rotulo, detalhe, suspensao.url)
+        intencoes.append(Intencao("suspensao", suspensao.rotulo, (uma,)))
+    elif falta("suspender", "retomar"):
+        # As leituras da suspensão, só para quem conduz e não suspende: a presidência sem o papel.
+        cabivel = next((acao for acao in _suspensao_cabivel(edital) if acao.disponivel), None)
+        if cabivel is not None:
+            uma = LinhaDaIntencao(cabivel.rotulo, quem_pode=QUEM_SUSPENDE)
+            intencoes.append(Intencao("suspensao", cabivel.rotulo, (uma,)))
+
+    rotulo = "Encerrar ou cancelar o Edital"
+    terminais = [pode[chave] for chave in ("encerrar", "cancelar") if chave in pode]
+    if terminais:
+        intencoes.append(
+            Intencao(
+                "encerrar",
+                rotulo,
+                # A marca "irreversível" acompanha cada ato, como no botão de antes (090, FR-2060):
+                # perdeu-se a aparência de botão (UX-1702), e não a informação.
+                tuple(
+                    LinhaDaIntencao(
+                        acao.rotulo, IRREVERSIVEL if acao.irreversivel else "", acao.url
+                    )
+                    for acao in terminais
+                ),
+                agrupa=True,
+                nota="A tela de cada um mostra antes o que ainda está em aberto.",
+                fraca=True,
+            )
+        )
+    elif falta("encerrar", "cancelar") and any(
+        edital.status in atos.ATOS[chave].situacoes_exigidas for chave in ("encerrar", "cancelar")
+    ):
+        uma = LinhaDaIntencao(rotulo, quem_pode=QUEM_ENCERRA)
+        intencoes.append(Intencao("encerrar", rotulo, (uma,), fraca=True))
+
+    movidas = frozenset(id(pode[chave]) for chave in NO_CARTAO if chave in pode)
+    return PorIntencao(tuple(intencoes), movidas, frozenset(links))

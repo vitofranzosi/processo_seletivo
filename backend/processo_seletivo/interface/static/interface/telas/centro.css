@@ -591,6 +591,71 @@
   margin: 0;
 }
 
+/* "Precisa fazer outra coisa?" (198, R-011, UX-1701): logo abaixo de "O que fazer agora", na mesma
+   coluna, para que a grade continue com duas e o estreito empilhe na ordem de leitura. */
+.cc-coluna-agora {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* A margem do cartão da folha comum somava-se ao espaço da grade, e os dois cartões da coluna
+   ficavam mais distantes entre si que das outras colunas. */
+.cc-coluna-agora > .cartao {
+  margin: 0;
+}
+
+.cc-intencoes,
+.cc-intencao-atos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-intencao {
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.cc-intencao:last-child {
+  border-bottom: 0;
+}
+
+.cc-intencao > a,
+.cc-intencao-nome,
+.cc-intencao-texto {
+  font-weight: 600;
+}
+
+.cc-intencao-nome {
+  margin: 0;
+}
+
+.cc-intencao-atos {
+  padding-left: .75rem;
+}
+
+.cc-intencao-detalhe {
+  display: block;
+  margin: 0;
+  color: var(--texto-fraco);
+  font-size: .875rem;
+}
+
+/* Encerrar e cancelar: por último, separados por espaço e em peso fraco, como caminho para a tela
+   que confere, e não como botão (UX-1702, D-006). */
+.cc-intencao.fraca {
+  margin-top: .75rem;
+  padding-top: .75rem;
+}
+
+.cc-intencao.fraca > a,
+.cc-intencao.fraca .cc-intencao-nome,
+.cc-intencao.fraca .cc-intencao-texto,
+.cc-intencao.fraca a {
+  font-weight: 400;
+}
+
 /* A página anterior, por um ciclo (138, UX-345): texto comum no fim da administração, separado das
    ações por espaço e não por cor — nada nele chama a atenção de quem chega ao Centro. */
 .cc-pagina-anterior {

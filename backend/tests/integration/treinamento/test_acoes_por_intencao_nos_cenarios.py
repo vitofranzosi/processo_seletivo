@@ -1,0 +1,226 @@
+"""O cartão "Precisa fazer outra coisa?" nos cenários de treinamento (198, US4, SC-3805, SC-3806).
+
+Os cenários e os papéis são os do quickstart da `198`: C13 (quem elabora e a presidência sem papel
+na unidade), C02 (Gestor e avaliador) e C14 (Gestor). Cada caso monta **um** cenário pelo comando
+de carga (dois no mesmo banco colidem) e lê a página do Edital como cada pessoa a lê, no HTML: o que
+o cartão promete é sobre o que chega ao navegador.
+"""
+
+import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+
+from processo_seletivo.interface import acoes
+from processo_seletivo.processos.models import Edital
+from processo_seletivo.treinamento import construcao as k
+from processo_seletivo.treinamento.models import CenarioDeTreinamento
+from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
+from tests.fixtures.treinamento import carregar
+from tests.interface.conftest import identificar
+
+pytestmark = [pytest.mark.integration, pytest.mark.django_db]
+
+PAPEIS = {
+    "Elaborador": (k.ELABORACAO, ["elaborador"]),
+    "presidência": (k.PRESIDENCIA, []),
+    "Gestor": (k.GESTAO, ["gestor"]),
+    "avaliação": (k.AVALIACAO_1, []),
+}
+CORRIGIR = "Corrigir o Edital ou mudar uma data"
+
+
+@pytest.fixture
+def cenario(treinamento):
+    treinamento.INTERFACE_SELETOR_IDENTIDADE = True
+
+    def montar(codigo):
+        saida = carregar(codigo, autoridade=str(AUTORIDADE_DA_SUITE))
+        assert f"{codigo}  CRIADO" in saida, saida
+        manifesto = CenarioDeTreinamento.objects.get(codigo=codigo)
+        return Edital.objects.get(processo=manifesto.processo)
+
+    return montar
+
+
+def abrir(client, edital, papel):
+    identificar(client, *PAPEIS[papel])
+    resposta = client.get(reverse("interface:detalhe", args=[edital.id]))
+    assert resposta.status_code == 200, (papel, resposta.status_code)
+    return resposta
+
+
+def cartao(resposta):
+    """O cartão, ou `""` quando ele não chega ao HTML."""
+    texto = resposta.content.decode()
+    if 'id="outra-coisa"' not in texto:
+        return ""
+    return texto.split('id="outra-coisa"', 1)[1].split("</section>", 1)[0]
+
+
+def administracao(resposta):
+    return resposta.content.decode().split('id="administracao"', 1)[1]
+
+
+def conferir_um_lugar_so(resposta):
+    """FR-10023: todo link do cartão some de "Ações e consultas" e de "Interromper o Edital".
+
+    "Documentos publicados" fica fora, de propósito: a lista dos comunicados dele é o documento
+    publicado (192, FR-9466), e não a ação de informar.
+    """
+    intencoes = resposta.context["intencoes"]
+    resto = administracao(resposta)
+    resto = resto.split("<h3>Ações e consultas do Edital</h3>", 1)[1].split("<h3>Quem atuou</h3>")
+    resto = resto[0] + resto[1].split('class="cc-pagina-anterior"', 1)[0]
+    for intencao in intencoes.intencoes:
+        for linha in intencao.linhas:
+            if linha.url:
+                assert f'href="{linha.url}"' not in resto, linha.rotulo
+
+
+def test_c13_quem_elabora_acha_a_retificacao_pela_intencao(client, cenario):
+    """User Story 4, cenário 1: a primeira dobra tem a linha, com link para a Retificação."""
+    edital = cenario("C13")
+
+    resposta = abrir(client, edital, "Elaborador")
+
+    retificar = reverse("interface:retificar", args=[edital.id])
+    bloco = cartao(resposta)
+    assert f'<a href="{retificar}">{CORRIGIR}</a>' in bloco
+    assert "por Retificação: homologada e publicada antes de valer" in bloco
+    # Antes de "O que fazer agora" terminar a coluna, e antes do detalhe da fase.
+    texto = resposta.content.decode()
+    assert texto.index('id="agora-titulo"') < texto.index('id="outra-coisa"')
+    assert texto.index('id="outra-coisa"') < texto.index('id="detalhe-titulo"')
+    # Quem elabora não conduz: nenhuma linha em texto (Q-OP-1).
+    assert "cc-intencao-texto" not in bloco
+    conferir_um_lugar_so(resposta)
+
+
+def presidir(edital):
+    """A presidência no C13, que nasce sem comissão (a carga não a constitui: ninguém preside).
+
+    O quickstart e a validação pedem "a presidência sem papel na unidade" no C13; o caso a dá pelo
+    mesmo comando que a carga dos outros cenários usa, pelo Gestor.
+    """
+    from processo_seletivo.comissoes.application.comissao import adicionar_membro
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+
+    adicionar_membro(
+        actor=k.ator(k.GESTAO, edital.institution_scope),
+        processo_id=edital.processo_id,
+        identity_subject=k.PRESIDENCIA,
+        funcao=Funcao.PRESIDENTE,
+        idempotency_key="198-presidencia-no-c13",
+        correlation_id="198-presidencia-no-c13",
+    )
+
+
+def test_c13_sem_comissao_a_presidencia_nao_ve_o_cartao(client, cenario):
+    """Sem vínculo, `treino.presidencia` não conduz este Edital nem pratica nada: o cartão some."""
+    edital = cenario("C13")
+
+    assert cartao(abrir(client, edital, "presidência")) == ""
+
+
+def test_c13_a_presidencia_sem_papel_le_quem_pode_sem_link(client, cenario):
+    """Q-OP-1, FR-10020: em texto, com o papel, sem nomear permissão; só o que o estado admite."""
+    edital = cenario("C13")
+    presidir(edital)
+
+    resposta = abrir(client, edital, "presidência")
+
+    bloco = cartao(resposta)
+    retificar = reverse("interface:retificar", args=[edital.id])
+    assert retificar not in bloco
+    assert f'<span class="cc-intencao-texto">{CORRIGIR}</span>' in bloco
+    assert acoes.QUEM_RETIFICA in bloco
+    # As inscrições abertas: a suspensão cabe, e é do Gestor.
+    assert '<span class="cc-intencao-texto">Suspender as inscrições</span>' in bloco
+    assert acoes.QUEM_SUSPENDE in bloco
+    assert acoes.QUEM_ENCERRA in bloco
+    assert "permiss" not in bloco.lower()
+    # A presidência escreve e publica comunicado pelo vínculo, e avisa: são links.
+    assert f'href="{reverse("interface:comunicados", args=[edital.id])}"' in bloco
+    assert f'href="{reverse("interface:avisos-do-edital", args=[edital.id])}"' in bloco
+    conferir_um_lugar_so(resposta)
+
+
+def test_c02_o_gestor_e_o_avaliador(client, cenario):
+    """User Story 4, cenários 2 e 5; quickstart: inscrições (3), suspender, encerrar por último."""
+    edital = cenario("C02")
+
+    resposta = abrir(client, edital, "Gestor")
+
+    bloco = cartao(resposta)
+    inscricoes = reverse("interface:inscricoes", args=[edital.id])
+    suspender = reverse("interface:suspender-inscricoes", args=[edital.id])
+    assert f'<a href="{inscricoes}">Ver as inscrições recebidas (3)</a>' in bloco
+    assert f'<a href="{suspender}">Suspender as inscrições</a>' in bloco
+    assert "Retomar as inscrições" not in bloco
+    # O Gestor não escreve comunicado: a linha diz quem escreve (Q-OP-1); o aviso é dele.
+    assert acoes.QUEM_COMUNICA in bloco
+    assert f'href="{reverse("interface:avisos-do-edital", args=[edital.id])}"' in bloco
+    # Encerrar e cancelar por último, em peso fraco, levando à tela de cada ato (UX-1702, D-006).
+    assert bloco.rindex('class="cc-intencao fraca"') > bloco.index("Suspender as inscrições")
+    assert f'href="{reverse("interface:ato", args=[edital.id, "encerrar"])}"' in bloco
+    assert "botao" not in bloco
+    # Nada foi deixado em "Interromper o Edital", e nada se repete (FR-10023).
+    assert '<details class="cc-terminais">' not in resposta.content.decode()
+    conferir_um_lugar_so(resposta)
+
+    avaliador = abrir(client, edital, "avaliação")
+    assert cartao(avaliador) == ""
+    assert not avaliador.context["intencoes"]
+
+
+def test_c02_com_as_chaves_desligadas_as_linhas_somem(client, cenario, settings):
+    """Quickstart, última linha; FR-10018: nada desabilitado no lugar, nem em texto."""
+    edital = cenario("C02")
+    settings.SUSPENSAO_DAS_INSCRICOES = False
+    settings.COMUNICADOS_DO_EDITAL = False
+    settings.AVISOS_AOS_CANDIDATOS = False
+
+    bloco = cartao(abrir(client, edital, "Gestor"))
+
+    assert "Suspender as inscrições" not in bloco
+    assert "Informar os candidatos" not in bloco
+    assert "Comunicado do Edital" not in bloco
+    assert "Ver as inscrições recebidas (3)" in bloco
+
+
+def test_c14_o_gestor_encerra_e_nao_suspende(client, cenario):
+    """Quickstart: o período acabou, e suspender não existe para este Edital agora."""
+    edital = cenario("C14")
+
+    resposta = abrir(client, edital, "Gestor")
+
+    bloco = cartao(resposta)
+    assert "Encerrar ou cancelar o Edital" in bloco
+    assert "A tela de cada um mostra antes o que ainda está em aberto." in bloco
+    assert "Suspender as inscrições" not in bloco
+    assert "Retomar as inscrições" not in bloco
+    # A suspensão sem o que suspender continua onde estava, desabilitada com o motivo (FR-10018).
+    texto = resposta.content.decode()
+    if "suspender" in {a.chave for a in resposta.context["grupo"].terminais}:
+        assert '<details class="cc-terminais">' in texto
+    conferir_um_lugar_so(resposta)
+
+
+def test_o_cartao_nao_acrescenta_consulta_ao_centro(client, cenario, monkeypatch):
+    """SC-3806: para quem pratica o que o cartão mostra, o Centro custa o mesmo com e sem ele."""
+    from processo_seletivo.interface import centro_do_edital
+
+    edital = cenario("C02")
+    identificar(client, *PAPEIS["Gestor"])
+    url = reverse("interface:detalhe", args=[edital.id])
+    client.get(url)  # a primeira leitura aquece o que é de processo, e não da página
+
+    with CaptureQueriesContext(connection) as com_o_cartao:
+        client.get(url)
+    vazio = acoes.PorIntencao((), frozenset(), frozenset())
+    monkeypatch.setattr(centro_do_edital, "_por_intencao", lambda leitura: vazio)
+    with CaptureQueriesContext(connection) as sem_o_cartao:
+        client.get(url)
+
+    assert len(com_o_cartao) == len(sem_o_cartao)

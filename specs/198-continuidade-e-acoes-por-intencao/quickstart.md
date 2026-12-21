@@ -43,6 +43,10 @@ make test-pg DB_NAME=ps_198 PYTEST_ADDOPTS="tests/interface/test_continuidade_do
 | C14 | Gestor | "Encerrar ou cancelar o Edital", por último, levando à tela que mostra o que falta |
 | qualquer | Gestor, com `SUSPENSAO_DAS_INSCRICOES=false` e `COMUNICADOS_DO_EDITAL=false` | as duas linhas somem; nada desabilitado no lugar |
 
+**O C13 nasce sem comissão** (achado de 21/12): `treino.presidencia` não preside nada nele, e não
+vê o cartão. Para a linha da presidência, constitua-a antes, como o caso
+`test_c13_a_presidencia_sem_papel_le_quem_pode_sem_link` faz (`adicionar_membro`, pelo Gestor).
+
 A 375 px, o cartão empilha abaixo de "O que fazer agora", sem rolagem horizontal; o console do
 navegador não acusa violação de CSP.
 

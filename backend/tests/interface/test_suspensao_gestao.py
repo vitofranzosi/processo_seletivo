@@ -30,13 +30,18 @@ def _centro(client, edital):
     return client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
 
 
-def test_o_cartao_oferece_suspender_como_reversivel(do_gestor, selecao):
-    html = _centro(do_gestor, selecao)
+def _outra_coisa(html):
+    return html.split('id="outra-coisa"', 1)[1].split("</section>", 1)[0]
 
-    assert "Interromper o Edital" in html
-    assert "Suspender as inscrições" in html
-    assert "reversível" in html
-    assert html.index("Suspender as inscrições") < html.index(">Encerrar<")
+
+def test_o_cartao_oferece_suspender_como_reversivel(do_gestor, selecao):
+    """Desde a `198` (FR-10016, FR-10023), em "Precisa fazer outra coisa?", e não em "Interromper o
+    Edital": antes de encerrar e cancelar, e dizendo-se reversível."""
+    cartao = _outra_coisa(_centro(do_gestor, selecao))
+
+    assert "Suspender as inscrições" in cartao
+    assert "reversível" in cartao
+    assert cartao.index("Suspender as inscrições") < cartao.index(">Encerrar<")
 
 
 def test_a_jornada_da_pagina_unica(do_gestor, selecao):
@@ -257,19 +262,22 @@ def test_o_motivo_com_problema_fica_marcado_para_o_leitor_de_tela(do_gestor, sel
 
 
 def test_com_as_inscricoes_suspensas_retomar_fica_a_vista_e_fora_do_cartao(do_gestor, selecao):
-    """FR-9656, revista em 17/12: retomar à vista, e não dentro de "Interromper o Edital"."""
+    """FR-9656, revista em 17/12: retomar à vista, e não dentro de "Interromper o Edital". Desde a
+    `198`, à vista em "Precisa fazer outra coisa?", no lugar de suspender (FR-10016)."""
     suspender(selecao)
 
     html = _centro(do_gestor, selecao)
 
     retomar = reverse("interface:retomar-inscricoes", args=[selecao.id])
-    cartao = html.split('<details class="cc-terminais">', 1)[1].split("</details>", 1)[0]
+    cartao = _outra_coisa(html)
     linha = html.split("<dt>Inscrições</dt>", 1)[1].split("</dd>", 1)[0]
-    assert retomar not in cartao
+    assert '<details class="cc-terminais">' not in html
+    assert f'<a href="{retomar}">Retomar as inscrições</a>' in cartao
+    assert "Suspender as inscrições" not in cartao
     assert f'<a class="acao" href="{retomar}">Retomar as inscrições</a>' in linha
-    # Fora do cartão, sem a marca "reversível", que só contrasta com encerrar e cancelar.
-    acao = html.split(f'href="{retomar}">Retomar as inscrições</a>')[-1].split("</li>", 1)[0]
-    assert "marca-reversivel" not in acao
+    # Sem a marca "reversível", que só contrasta suspender com encerrar e cancelar.
+    acao = cartao.split(f'href="{retomar}">Retomar as inscrições</a>')[-1].split("</li>", 1)[0]
+    assert "reversível" not in acao
 
 
 def test_quem_sera_avisado_diz_o_total_e_quem_tem_os_dois(

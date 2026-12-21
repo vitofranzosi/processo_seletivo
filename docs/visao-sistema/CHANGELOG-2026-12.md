@@ -764,3 +764,26 @@ Esta atualização documenta o incremento A da spec 198, a continuidade depois d
 ## Limites registrados
 
 - Ninguém da equipe percorreu o retorno ainda. O roteiro da Parte 2 da validação (C05 e C22) está em `specs/198-*/validacao-com-a-equipe.md`.
+
+# Atualização de 21/12/2026 da Visão do Sistema: as ações por intenção no Centro (198, incremento B)
+
+Esta atualização documenta o incremento B da spec 198, as ações por intenção (OP-2 do plano da auditoria de 17/12). Em 18/12 ele esperaria a validação com a equipe; em 21/12 o usuário o adiantou (*"quero avançar, comece pelo incremento B"*), e a validação passa a olhar o cartão no sistema. O PR fica em rascunho até ela.
+
+## O que mudou na documentação
+
+- **Subseção nova, `#acoes-por-intencao`**, dentro de `#continuidade-depois-do-ato`. Ela descreve:
+  - o cartão "Precisa fazer outra coisa?", que reparte o conjunto de ações da 104 em cinco intenções;
+  - o que não aparece, nem em texto;
+  - a linha de quem conduz e não pode, com o papel;
+  - as ações que saem de "Ações e consultas do Edital" e de "Interromper o Edital".
+- O aviso "O que a 198 deixa aberto" deixou de dizer que o B espera a validação.
+
+## Como foi conferido
+
+- `tests/interface/test_acoes_por_intencao.py` confere a repartição sem banco.
+- `tests/integration/treinamento/test_acoes_por_intencao_nos_cenarios.py` confere o cartão no HTML, no C02, no C13 e no C14, por papel, com as chaves desligadas, e que o Centro custa as mesmas consultas com e sem ele.
+
+## Limites registrados
+
+- Ninguém da equipe viu o cartão. O roteiro da Parte 1 da validação está em `specs/198-*/validacao-com-a-equipe.md`.
+- O C13 não constitui comissão: a "presidência sem papel na unidade" do roteiro não existe nele sem montá-la à mão.
