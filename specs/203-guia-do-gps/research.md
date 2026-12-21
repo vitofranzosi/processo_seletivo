@@ -297,3 +297,14 @@ Corrigidos no próprio PR, sem merge:
    antes de ler o Edital.
 9. **O id aceitava uma quebra de linha no fim**: `fullmatch`. O cenário passa pelo mesmo `_texto` que
    normaliza os espaços, e por isso não tem o defeito.
+
+## R-016 — A segunda revisão do #671
+
+Corrigidos no próprio PR: **o parâmetro que a rota não tem** passa a reprovar nas referências (antes,
+o passo ficava verde e o link nunca aparecia); **a recusa do demonstrativo** exige duas assinaturas
+iguais, e a das telas vai junto com os rótulos — um tutorial de verdade sobre recursos usa as mesmas três
+telas e passa; e a mensagem diz quais coincidiram. E os nits: o parâmetro ausente não casa o valor
+"None"; a leitura junta inline sem espaço e separa bloco e `<br>`; o botão escondido não conta; o valor
+que o conversor da rota recusa vira reprovação, e não erro; a guarda do aviso confere o status; o
+docstring da substituição diz que teste guarda o nome `contexto_identidade`; e o guia de curadoria diz
+como escrever o passo de navegação pela barra.

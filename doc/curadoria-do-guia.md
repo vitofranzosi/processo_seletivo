@@ -88,9 +88,15 @@ pode citar só rótulos que existem e ainda assim ensinar errado. Isso é a leit
 - **O rótulo leva número ou nome** ("Convocar os 3 titulares"): marque só a parte fixa, «Convocar os». O
   arquivo recusa número dentro da marca.
 - **A tarefa precisa de dois estados do certame:** são duas tarefas, e dois tutoriais.
+- **O passo é ir pela barra** ("Na barra, abra Agenda"): a suíte procura o rótulo só no **conteúdo** da
+  tela, e não na barra, de modo que «Agenda» marcado nesse passo reprova. Escreva o nome da seção da
+  barra **sem** as « », e ponha a tela no passo: a página do Guia já mostra "Tela: Agenda" e o link
+  "Abrir a tela" a quem a alcança. Se quiser conferir que se chegou, marque um rótulo **da tela de
+  destino** ("Na barra, abra Agenda; a página abre em «Agenda da unidade»").
 - **Uma rota desenha várias telas** (as seis etapas da composição são `interface:compor-etapa`): diga
   qual no passo, com `parametros = { etapa = "cronograma" }`. Sem isso, o link "Passo a passo" apareceria
-  em todas, e a conferência não sabe montar o endereço.
+  em todas, e a conferência não sabe montar o endereço. Parâmetro que a rota não tem, ou valor que ela
+  recusa, reprova.
 - **A tela pede um identificador** além do Edital e do Processo (a Etapa, a convocação): o guardião diz
   que ainda não sabe resolvê-lo. Resolva junto com o primeiro tutorial que precisar dele, em
   `backend/tests/guia/conferencia.py`.

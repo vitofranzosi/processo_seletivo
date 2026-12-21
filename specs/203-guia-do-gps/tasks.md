@@ -117,6 +117,11 @@ uma tela citada sem bloco fica igual (quickstart §5).
 - [x] T035 A substituição do seletor só na entrada, em `t/guia/producao.py` (achado 5); as chaves do ambiente mínimo presas à infraestrutura, em `t/guia/test_producao.py` (achado 6)
 - [x] T036 O critério de "bloco de ajuda" escrito em `t/guia/test_ajuda_contextual.py` (achado 7); o caso do redirecionamento sem C08 (achado 8); `fullmatch` no id (achado 9)
 
+## Phase 9: A segunda revisão do #671
+
+- [x] T037 Reprovar o parâmetro que a rota não tem em `t/guia/conferencia.py` (`referencias`), e a recusa do demonstrativo por duas assinaturas, com telas e rótulos juntos, em `t/guia/test_catalogo.py` (achados 1 e 2)
+- [x] T038 Os nits 3 a 9: `e_a_tela` sem "None"; a leitura inline e o botão escondido; `NoReverseMatch` como reprovação; o status da lista; o docstring da substituição; o passo de navegação em `doc/curadoria-do-guia.md`
+
 ## Dependencies
 
 - Setup (T001–T003) → Foundational (T004–T006) → todas as histórias.

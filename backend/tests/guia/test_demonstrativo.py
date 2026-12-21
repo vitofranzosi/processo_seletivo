@@ -113,8 +113,13 @@ def test_os_guardioes_no_c08(client, cenario, settings, monkeypatch, catalogo_de
 
     # O aviso de demonstração não aparece como em produção (achado 5): ele fica dentro do conteúdo
     # da lista de Processos, e um rótulo poderia passar por causa dele.
-    lista = client.get(reverse("interface:lista")).content.decode()
-    assert "Ambiente de demonstração" not in conferencia.texto_visivel(lista)
+    # É este caso que guarda o nome `contexto_identidade` de que `producao` depende (nit 8): o
+    # status primeiro, para que um 302 ou um 403 não passe à toa (nit 7).
+    lista = client.get(reverse("interface:lista"))
+    assert lista.status_code == 200
+    texto_da_lista = conferencia.texto_visivel(lista.content.decode())
+    assert "Processos" in texto_da_lista
+    assert "Ambiente de demonstração" not in texto_da_lista
 
 
 def test_sem_a_substituicao_da_entrada_a_sessao_da_suite_cai(client, settings):

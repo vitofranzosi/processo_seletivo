@@ -13,7 +13,7 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
-from django.urls import get_resolver, reverse
+from django.urls import NoReverseMatch, get_resolver, reverse
 
 from processo_seletivo.guia import catalogo
 from processo_seletivo.treinamento import catalogo as cenarios
@@ -64,8 +64,16 @@ def referencias(tutorial):
         if not any(SPECS.glob(f"{spec}-*/spec.md")):
             falhas.append(_linha(tutorial, f"a spec {spec} não existe"))
     for indice, passo in enumerate(tutorial.passos, start=1):
-        if _parametros_da_rota(passo.tela) is None:
+        da_rota = _parametros_da_rota(passo.tela)
+        if da_rota is None:
             falhas.append(_linha(tutorial, f'a tela "{passo.tela}" não existe na gestão', indice))
+            continue
+        # Um parâmetro que a rota não tem deixaria o passo verde e o link sempre ausente: o
+        # endereço o ignora, e a tela nunca casa (achado 1 da segunda revisão do #671).
+        for nome in sorted(set(passo.parametros) - da_rota):
+            falhas.append(
+                _linha(tutorial, f'a tela "{passo.tela}" não tem o parâmetro {nome}', indice)
+            )
     return falhas
 
 
@@ -103,6 +111,56 @@ _VAZIAS = {
 }
 
 
+#: Entre estes, um espaço: são blocos, ou controles que a tela desenha separados. Entre elementos
+#: inline, nenhum — `recursos</strong>s` é a palavra "recursoss", e não duas (nit 4 da segunda
+#: revisão do #671).
+_SEPARAM = {
+    "address",
+    "article",
+    "aside",
+    "blockquote",
+    "br",
+    "button",
+    "dd",
+    "details",
+    "dialog",
+    "div",
+    "dl",
+    "dt",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "form",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "header",
+    "hr",
+    "label",
+    "legend",
+    "li",
+    "main",
+    "nav",
+    "ol",
+    "option",
+    "p",
+    "pre",
+    "section",
+    "select",
+    "summary",
+    "table",
+    "td",
+    "textarea",
+    "th",
+    "tr",
+    "ul",
+}
+
+
 class _Leitor(HTMLParser):
     """O texto do conteúdo da tela, e só dele: dentro de `<main id="conteudo">`, fora da barra, do
     título da página, do cabeçalho de contexto, do que está `hidden` e da linha do Guia."""
@@ -113,16 +171,20 @@ class _Leitor(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         atributos = dict(attrs)
+        classes = set((atributos.get("class") or "").split())
+        if tag in _SEPARAM and self._lendo():
+            self.partes.append(" ")
         if tag == "input":
-            if self._lendo() and atributos.get("type") in ("submit", "button"):
-                self.partes.append(atributos.get("value") or "")
+            # O botão escondido não diz nada à pessoa (nit 5 da segunda revisão do #671).
+            visivel = "hidden" not in atributos and not classes & _PULAR_CLASSES
+            if self._lendo() and visivel and atributos.get("type") in ("submit", "button"):
+                self.partes.append(f" {atributos.get('value') or ''} ")
             return
         if tag in _VAZIAS:
             return
         self.pilha.append(tag)
         if tag == "main" and atributos.get("id") == "conteudo" and self.dentro_do_main is None:
             self.dentro_do_main = len(self.pilha)
-        classes = set((atributos.get("class") or "").split())
         if self.pulando is None and (
             tag in _PULAR_TAGS or "hidden" in atributos or classes & _PULAR_CLASSES
         ):
@@ -132,6 +194,8 @@ class _Leitor(HTMLParser):
         if tag in _VAZIAS or tag not in self.pilha:
             return
         while self.pilha:
+            if self.pilha[-1] in _SEPARAM and self._lendo():
+                self.partes.append(" ")
             fechada = self.pilha.pop()
             profundidade = len(self.pilha) + 1
             if self.pulando == profundidade:
@@ -154,7 +218,7 @@ def texto_visivel(conteudo):
     leitor = _Leitor()
     leitor.feed(conteudo)
     leitor.close()
-    return " ".join(" ".join(leitor.partes).split())
+    return " ".join("".join(leitor.partes).split())
 
 
 def _endereco(tutorial, indice, passo, edital):
@@ -172,7 +236,15 @@ def _endereco(tutorial, indice, passo, edital):
             "que o Guia ainda não resolve no cenário",
             indice,
         )
-    return reverse(passo.tela, kwargs={p: conhecidos[p] for p in parametros}), None
+    try:
+        return reverse(passo.tela, kwargs={p: conhecidos[p] for p in parametros}), None
+    except NoReverseMatch:
+        # Um valor que o conversor da rota recusa (`etapa = "cron grama"`) é reprovação, e não
+        # erro do teste (nit 6 da segunda revisão do #671).
+        valores = ", ".join(f"{nome}={valor!r}" for nome, valor in passo.parametros.items())
+        return None, _linha(
+            tutorial, f'a tela "{passo.tela}" não aceita {valores or "o Edital do cenário"}', indice
+        )
 
 
 def nas_telas(client, tutorial, edital, identificar):

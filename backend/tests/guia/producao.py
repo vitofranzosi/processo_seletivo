@@ -106,6 +106,11 @@ def _seletor_so_para_a_entrada():
     conferência os desenha como em produção (achado 5 do code review do #671): o aviso fica dentro
     do conteúdo da lista de Processos, e um rótulo poderia passar por causa dele.
     """
+    # Pelo nome de quem chama: o processador de contexto é resolvido pelo motor de templates e fica
+    # guardado nele, e trocar a função no módulo não alcançaria o motor. Se `contexto_identidade`
+    # mudar de nome, ou deixar de chamar `seletor_disponivel` diretamente, o aviso volta, e quem
+    # acusa é `test_demonstrativo.test_os_guardioes_no_c08`, que exige a lista de Processos sem ele
+    # (nit 8 da segunda revisão do #671).
     return sys._getframe(1).f_code.co_name != "contexto_identidade"
 
 

@@ -8,6 +8,8 @@ verdade.
 
 import dataclasses
 import re
+import uuid
+from types import SimpleNamespace
 
 import pytest
 
@@ -42,29 +44,61 @@ def test_o_catalogo_da_release_se_le_e_nasce_vazio():
 
 
 def _assinaturas(tutorial):
-    """O que identifica o demonstrativo além do id: renomear o id não basta para o contrabandear."""
+    """O que identifica o demonstrativo além do id: renomear o id não basta para o contrabandear.
+
+    As telas vão junto com os rótulos, e não sozinhas: um tutorial de verdade sobre recursos usa as
+    mesmas três telas, e não é o demonstrativo por isso (achado 2 da segunda revisão do #671).
+    """
     passos = tuple(" ".join(catalogo.normalizar(p.texto).split()) for p in tutorial.passos)
     return {
-        ("id", tutorial.id),
-        ("titulo", catalogo.normalizar(tutorial.titulo)),
-        ("passos", passos),
-        ("telas", tuple(sorted({p.tela for p in tutorial.passos}))),
+        "id": tutorial.id,
+        "titulo": catalogo.normalizar(tutorial.titulo),
+        "passos": passos,
+        "telas e rótulos": tuple((p.tela, p.rotulos) for p in tutorial.passos),
     }
 
 
+def _coincidem(tutorial, demonstrativo):
+    a, b = _assinaturas(tutorial), _assinaturas(demonstrativo)
+    return sorted(nome for nome in a if a[nome] == b[nome])
+
+
+def _e_o_demonstrativo(tutorial, demonstrativo):
+    """Duas assinaturas iguais bastam; uma só é coincidência."""
+    return len(_coincidem(tutorial, demonstrativo)) >= 2
+
+
 def test_o_demonstrativo_nunca_esta_no_catalogo_da_release():
-    """FR-10718: o demonstrativo prova os guardiões, e não ensina ninguém. Nem pelo id, nem pelo
-    título, nem pelos passos, nem pelo conjunto de telas (achado 4 do code review do #671). É esta
-    verificação, e não a de cima, que continua valendo depois do primeiro tutorial (GUIA-2)."""
-    demonstrativo = set().union(*(_assinaturas(t) for t in DEMONSTRATIVOS))
+    """FR-10718: o demonstrativo prova os guardiões, e não ensina ninguém. Nem renomeado (achado 4
+    do code review do #671). É esta verificação, e não a de cima, que continua valendo depois do
+    primeiro tutorial (GUIA-2)."""
     for tutorial in RELEASE:
-        assert not _assinaturas(tutorial) & demonstrativo, tutorial.id
+        for demonstrativo in DEMONSTRATIVOS:
+            assert not _e_o_demonstrativo(tutorial, demonstrativo), (
+                f"{tutorial.id} é o demonstrativo: coincidem "
+                f"{', '.join(_coincidem(tutorial, demonstrativo))}"
+            )
 
 
 def test_o_demonstrativo_renomeado_ainda_e_recusado():
     (demonstrativo,) = DEMONSTRATIVOS
     renomeado = dataclasses.replace(demonstrativo, id="decidir-um-recurso")
-    assert _assinaturas(renomeado) & _assinaturas(demonstrativo) - {("id", demonstrativo.id)}
+    assert _coincidem(renomeado, demonstrativo) == ["passos", "telas e rótulos", "titulo"]
+    assert _e_o_demonstrativo(renomeado, demonstrativo)
+
+
+def test_um_tutorial_de_verdade_nas_mesmas_telas_passa():
+    """O falso vermelho do achado 2: as mesmas telas e os mesmos rótulos, outro tutorial."""
+    (demonstrativo,) = DEMONSTRATIVOS
+    passos = tuple(
+        dataclasses.replace(p, texto=f"Outro texto do passo {i}, com «x»")
+        for i, p in enumerate(demonstrativo.passos)
+    )
+    legitimo = dataclasses.replace(
+        demonstrativo, id="julgar-o-recurso", titulo="Julgar o recurso admitido", passos=passos
+    )
+    assert _coincidem(legitimo, demonstrativo) == ["telas e rótulos"]
+    assert not _e_o_demonstrativo(legitimo, demonstrativo)
 
 
 def test_o_tutorial_minimo_se_le_com_os_rotulos_extraidos():
@@ -174,6 +208,9 @@ def test_as_referencias_quebradas_se_dizem_uma_a_uma():
         .replace('specs = ["999"]', 'specs = ["999"]\ndocumentacao = "ancora-que-nao-existe"')
         # Uma rota que existe, mas não é da gestão (FR-10710): o Guia é da gestão.
         + '\n[[tutorial.passo]]\ntexto = "Abra a vitrine."\ntela = "portal:vitrine"\n'
+        # Um parâmetro que a rota não tem: o link nunca apareceria (achado 1 da segunda revisão).
+        + '\n[[tutorial.passo]]\ntexto = "Abra a lista."\ntela = "interface:lista"\n'
+        + 'parametros = { etapa = "x" }\n'
     )
     falhas = conferencia.referencias(tutorial)
     assert falhas == [
@@ -183,6 +220,7 @@ def test_as_referencias_quebradas_se_dizem_uma_a_uma():
         "fazer-a-tarefa: a spec 999 não existe",
         'fazer-a-tarefa, passo 1: a tela "interface:minhas-etapa" não existe na gestão',
         'fazer-a-tarefa, passo 2: a tela "portal:vitrine" não existe na gestão',
+        'fazer-a-tarefa, passo 3: a tela "interface:lista" não tem o parâmetro etapa',
     ]
 
 
@@ -199,3 +237,42 @@ def test_o_passo_diz_o_que_distingue_a_tela_numa_rota_de_varias():
     assert passo.e_a_tela("interface:compor-etapa", {"etapa": "cronograma", "edital_id": "x"})
     assert not passo.e_a_tela("interface:compor-etapa", {"etapa": "perfis"})
     assert not passo.e_a_tela("interface:compor-etapa", {})
+    # Sem `etapa` na requisição, o valor "None" não casa nada (nit 3).
+    (literal,) = catalogo.ler(
+        MINIMO.replace(
+            'tela = "interface:minhas-etapas"',
+            'tela = "interface:compor-etapa"\nparametros = { etapa = "None" }',
+        )
+    )
+    assert not literal.passos[0].e_a_tela("interface:compor-etapa", {})
+
+
+def test_o_texto_visivel_e_o_que_a_pessoa_le():
+    """Nits 4 e 5: inline se junta sem espaço, bloco e `<br>` separam, e o botão escondido não
+    conta."""
+    pagina = (
+        '<nav>Agenda</nav><main id="conteudo"><p>Os <strong>recursos</strong>s</p><p>A</p>'
+        "<p>B<br>C</p>"
+        '<input type="submit" value="Escondido" hidden>'
+        '<span class="oculto"><input type="submit" value="Oculto"></span>'
+        '<input type="submit" class="botao oculto" value="Oculto2">'
+        '<input type="submit" value="Ver"></main>'
+    )
+    texto = conferencia.texto_visivel(pagina)
+    assert texto == "Os recursoss A B C Ver"
+
+
+def test_o_valor_que_a_rota_recusa_e_reprovacao_e_nao_erro():
+    """Nit 6: `etapa = "cron grama"` não passa no conversor da rota."""
+    (tutorial,) = catalogo.ler(
+        MINIMO.replace(
+            'tela = "interface:minhas-etapas"',
+            'tela = "interface:compor-etapa"\nparametros = { etapa = "cron grama" }',
+        )
+    )
+    edital = SimpleNamespace(id=uuid.uuid4(), processo_id=uuid.uuid4())
+    url, falha = conferencia._endereco(tutorial, 1, tutorial.passos[0], edital)
+    assert url is None
+    assert falha == (
+        "fazer-a-tarefa, passo 1: a tela \"interface:compor-etapa\" não aceita etapa='cron grama'"
+    )

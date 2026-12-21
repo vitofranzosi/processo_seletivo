@@ -54,8 +54,10 @@ class Passo:
 
     def e_a_tela(self, rota, parametros):
         """Se o passo acontece na tela desta rota, com estes parâmetros."""
+        # `nome in parametros`: sem ele, `str(None)` casaria o valor "None" (nit 3).
         return self.tela == rota and all(
-            str(parametros.get(nome)) == valor for nome, valor in self.parametros.items()
+            nome in parametros and str(parametros[nome]) == valor
+            for nome, valor in self.parametros.items()
         )
 
 
