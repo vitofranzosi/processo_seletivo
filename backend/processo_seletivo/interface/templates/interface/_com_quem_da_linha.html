@@ -1,0 +1,3 @@
+{% comment %} Quem tem a base para o ato, num Edital (200, FR-10309, FR-10310): os nomes do resolvedor da `161`,
+   "você" para quem lê, como no bloco; sem ninguém, a frase da ausência com o que foi lido, com sinal e
+   palavra (UX-2001). {% endcomment %}{% if linha.quem %}<span class="nomes-com-outro">{% for q in linha.quem %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</span>{% elif linha.falta %}<span class="falta-de-quem"><span aria-hidden="true">!</span> {{ linha.falta }}</span>{% endif %}

@@ -13020,6 +13020,9 @@ def minhas_etapas(request):
         {
             "atividades": leitura,
             "completa": completa,
+            # "você" no lugar do próprio nome, em "Aguardando outros responsáveis" (200), como no
+            # bloco "Quem faz o quê" da `161`.
+            "ator_subject": getattr(ator, "subject", ""),
             "filtro": filtro,
             "resumo": resumo,
             "secoes": atividades.secoes(leitura, filtro),

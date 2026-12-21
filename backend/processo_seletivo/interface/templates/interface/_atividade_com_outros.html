@@ -1,0 +1,24 @@
+{% load interface_extras %}{% comment %} Uma linha de "Aguardando outros responsáveis" (200, UX-2000, contracts/grupo.md): as
+   colunas da UX-1506, com três diferenças — a situação diz que o ato está com outro papel; a coluna
+   "por que é seu" diz com quem, pelo texto do papel que o Centro já usa e pelos nomes do resolvedor
+   da `161`; e, no lugar do botão, "Ver no Centro", que leva ao bloco "Quem faz o quê". O título não é
+   link, e nada se pratica daqui (FR-10312, D-004). A data se diz no passado quando passou, nunca como
+   "Vencida" nem como prazo de quem tem a mão (FR-10314, FR-10315). {% endcomment %}
+<li class="atividade com-outro">
+  <span class="situacao-da-atividade s-com-outro"><span aria-hidden="true">↦</span> Com outro papel</span>
+  <span class="o-que-da-atividade">
+    <strong class="ato-da-atividade">{{ grupo.ato }}</strong>
+    <span class="contexto-da-atividade">{% if grupo.unico %}<strong>{{ grupo.primeira.contexto }}</strong>{% else %}<strong>{{ grupo.quantos_editais }} Editais</strong>{% endif %}{% if grupo.lugar %} · {{ grupo.lugar }}{% endif %} · {{ grupo.fase }}</span>
+    {% if not grupo.unico %}
+    <details class="editais-do-grupo">
+      <summary>Ver os {{ grupo.quantos_editais }}</summary>
+      <ul>{% for linha in grupo.linhas %}
+        <li>{{ linha.contexto }}{% if not grupo.lugar %} · {{ linha.providencia.onde_por_extenso }}{% endif %}{% if linha.quem or linha.falta %} · {% include "interface/_com_quem_da_linha.html" %}{% endif %} · <a class="ver-no-centro" href="{{ linha.ver_no_centro }}">Ver no Centro</a></li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </span>
+  <span class="com-quem-da-atividade"><span class="papel-com-outro">com {{ grupo.providencia.texto_do_papel|inicial_minuscula }}</span>{% if grupo.unico %}{% with linha=grupo.primeira %}{% if linha.quem or linha.falta %} {% include "interface/_com_quem_da_linha.html" %}{% endif %}{% endwith %}{% endif %}</span>
+  <span class="quando-da-atividade">{% if grupo.data %}<strong>{% if grupo.data_passou %}terminou em{% else %}termina em{% endif %} {{ grupo.data.ate|date:"d/m" }}</strong> <span class="origem-da-data">{{ grupo.origem_da_data }}</span>{% else %}<span class="sem-data" aria-label="sem data">—</span>{% endif %}</span>
+  <span class="acao-da-atividade">{% if grupo.unico %}<a class="ver-no-centro" href="{{ grupo.primeira.ver_no_centro }}">Ver no Centro</a>{% endif %}</span>
+</li>
