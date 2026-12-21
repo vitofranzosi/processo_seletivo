@@ -57,6 +57,12 @@ linhas (o SC-2294 da `161` o prende). A FR-10321 deixa ao plano escolher entre a
 constante exigiria uma leitura das bases de vários Editais de uma vez, que é reescrever o resolvedor,
 e a ordem é chamá-lo como está.
 
+**A memória da requisição** (code review do #664). Das seis leituras, três não dependem do Edital: a
+comissão e as pessoas dela, pelo Processo, e os vínculos, pela unidade. `responsaveis.ler` aceita um
+dicionário `memoria`, que a página passa a todas as leituras da visita: a regra e as consultas são as
+mesmas, feitas uma vez. Medido em 21/12 com 30 Editais com linha: **5** no primeiro, **4** no primeiro
+de outro Processo, **3** em cada um dos demais (`TETO_DO_RESOLVEDOR_POR_EDITAL` = 3).
+
 **Descartado.** Ler o resolvedor em todo Edital conduzido: quem conduz sem nada noutra mão pagaria seis
 consultas por Edital à toa.
 
@@ -78,12 +84,10 @@ mesma frase que `andamento.situacoes_da_etapa` escreve.
 `centro.fase_da_providencia(item, governadas)` — a mesma função com que o Centro reparte as
 providências pelas frentes do bloco.
 
-**"Aberto".** O bloco é `<details>`. A navegação por fragmento até um elemento dentro de um `details`
-fechado o abre (o comportamento padrão dos navegadores atuais para `details`, junto com a busca na
-página); conferido no navegador do painel. Nenhuma mudança no Centro.
-
-**Descartado.** Um parâmetro na URL para o Centro renderizar o bloco aberto: mexeria na tela da `161`
-para fazer o que o navegador já faz.
+**"Aberto", pelo servidor** (code review do #664). O bloco é `<details>`, fechado por padrão. O link
+leva `?quem=1`, e o Centro desenha o `details` com `open`: sem script, e sem depender de o navegador
+abrir o `details` pelo fragmento — o Chromium do painel abria, mas não é comportamento de todos.
+Sem o parâmetro, o Centro continua como a `161` o deixou.
 
 ## R-006 — O custo, medido e preso
 
@@ -97,6 +101,10 @@ fixado é o do resolvedor por Edital com linha. Três testes:
    Editais sem linha).
 3. **1 e 10 pessoas no papel**: o mesmo número de consultas na página.
 
+4. **N Editais com linha**: a derivação substituída por uma providência de outro papel em 1 e em 30
+   Editais; o acréscimo fica em `TETO_DO_RESOLVEDOR_POR_EDITAL` por Edital, mais
+   `TETO_DO_RESOLVEDOR_POR_PROCESSO` por Processo novo.
+
 Os testes da `196` que já prendem quem não preside (`com uma e com onze comissões`, `1 e 30 Editais
 sem trabalho`) continuam valendo sem mudança: para eles o grupo não lê nada (FR-10322).
 
@@ -106,6 +114,14 @@ A FR-10316 dizia "a fundida contando uma", "na mesma unidade dos outros números
 partes não cabem juntas: os outros números (`quantos_atos`, `quantas_impedidas`, `quantas_esperas`)
 contam **cada Edital** de uma linha fundida. O que a clarificação quis era a mesma unidade, e é o que
 se implementa: "N com outros responsáveis" conta cada Edital. A spec foi corrigida (D-008).
+
+## R-009 — O grupo não muda a MA-1 (code review do #664)
+
+`Atividades.bases` — de que saem a base única do título, a pílula das linhas e o resumo de quem tem
+uma base só — conta só o trabalho da pessoa; a base da condução pela qual o grupo entrou é
+`bases_com_outros`, e só o filtro por papel a lê. As opções dos filtros dizem "só com outros
+responsáveis" quando é o caso, e não "só em espera" nem "0 atos". O limiar de "Agrupar por Edital"
+não conta o grupo, que o agrupamento não refaz.
 
 ## R-008 — A data: "termina" e "terminou", nunca "até" nem "Vencida"
 

@@ -106,10 +106,9 @@ REQUEREM, SE_PRECISO, IMPEDIDAS, AGUARDANDO = "requerem", "se_preciso", "impedid
 COM_OUTROS = "com_outros"
 SITUACOES_DO_FILTRO = (REQUEREM, IMPEDIDAS, AGUARDANDO, COM_OUTROS)
 
-#: Na Etapa restrita, o ato já diz de quem faltam os pareceres (171, FR-7321): "Avaliar 3 inscrições
-#: distribuídas; faltam 3 pareceres: …". É a frase de `andamento.situacoes_da_etapa`, e a linha do
-#: grupo não repete os nomes (200, FR-10309).
-NOMES_JA_NO_ATO = "; faltam "
+#: Na Etapa restrita, o ato já diz de quem faltam os pareceres (171, FR-7321), e a linha do grupo
+#: não repete os nomes (200, FR-10309). O trecho é a constante da derivação, e não uma cópia dele.
+NOMES_JA_NO_ATO = a.FALTAM_PARECERES
 
 #: As providências que a presidência pratica e esta página mostra (R-003 da `160`). Publicar e
 #: julgar são papéis da unidade (D-004); a formalização fica fora (7ª decisão do estudo); a
@@ -148,8 +147,10 @@ ONDE_ENCONTRAR = (
         "",
         "interface:lista",
     ),
+    # O bloco da `161` só é desenhado a quem vê a matriz do Centro (a FR-6901 da `161`): a dica diz
+    # a restrição, em vez de prometer um bloco que a pessoa não vê (code review do #664).
     (
-        "Quanto cada pessoa tem pendente",
+        "Quanto cada pessoa tem pendente, nos Editais que você conduz",
         "no",
         "Centro de Controle",
         " de cada Edital, em “Quem faz o quê neste Edital”",
@@ -423,16 +424,25 @@ class Atividades:
         """Cada Edital de uma linha fundida conta, como nos outros números (200, D-008)."""
         return len(self._linhas(self.com_outros))
 
+    @staticmethod
+    def _bases_de(grupos):
+        vistas = {base.chave for grupo in grupos for linha in grupo.linhas for base in linha.bases}
+        return [base for chave, base in BASES.items() if chave in vistas]
+
     @property
     def bases(self):
-        """As bases que a pessoa tem na página, na ordem do registro (FR-9851)."""
-        vistas = {
-            base.chave
-            for grupo in [*self.para_fazer, *self.em_espera, *self.com_outros]
-            for linha in grupo.linhas
-            for base in linha.bases
-        }
-        return [base for chave, base in BASES.items() if chave in vistas]
+        """As bases do trabalho da pessoa, na ordem do registro (FR-9851).
+
+        **Sem "Aguardando outros responsáveis"** (code review do #664): o grupo não é trabalho dela
+        (FR-10317), e contá-lo aqui mudava a MA-1 — a base única do título, a pílula de cada linha e
+        o resumo de quem tem uma base só passavam a depender do que está com outra pessoa.
+        """
+        return self._bases_de([*self.para_fazer, *self.em_espera])
+
+    @property
+    def bases_com_outros(self):
+        """A base da condução pela qual entrou o grupo da MA-2 (200), para o filtro por papel."""
+        return self._bases_de(self.com_outros)
 
     @property
     def base_unica(self):
@@ -471,11 +481,16 @@ class Atividades:
 
 @dataclass
 class Opcao:
-    """Uma opção de filtro (FR-6886, FR-9851): o valor, o texto e quantos atos ela tem."""
+    """Uma opção de filtro (FR-6886, FR-9851): o valor, o texto e quantos atos ela tem.
+
+    `so_com_outros`: a opção só tem linhas em "Aguardando outros responsáveis" (200), e o rótulo o
+    diz — "só em espera", ou "0 atos", seria falso (code review do #664).
+    """
 
     valor: str
     texto: str
     atos: int
+    so_com_outros: bool = False
 
 
 @dataclass
@@ -568,8 +583,12 @@ def _recortar(grupos, condicao):
 
 
 def _opcoes_de_edital(atividades):
-    editais, atos = {}, {}
-    for grupo in [*atividades.para_fazer, *atividades.em_espera, *atividades.com_outros]:
+    editais, atos, proprios = {}, {}, set()
+    for grupo in [*atividades.para_fazer, *atividades.em_espera]:
+        for linha in grupo.linhas:
+            editais.setdefault(str(linha.edital.id), linha.edital)
+            proprios.add(str(linha.edital.id))
+    for grupo in atividades.com_outros:
         for linha in grupo.linhas:
             editais.setdefault(str(linha.edital.id), linha.edital)
     for grupo in atividades.requerem:
@@ -581,6 +600,7 @@ def _opcoes_de_edital(atividades):
             chave,
             getattr(edital, "rotulo_na_atividade", "") or f"Edital {edital.number}/{edital.year}",
             atos.get(chave, 0),
+            so_com_outros=chave not in proprios,
         )
         for chave, edital in sorted(editais.items(), key=lambda par: ordem_do_edital(par[1]))
     ]
@@ -592,7 +612,19 @@ def _opcoes_de_papel(atividades):
         for linha in grupo.linhas:
             for base in linha.bases:
                 atos[base.chave] = atos.get(base.chave, 0) + 1
-    return [Opcao(base.chave, base.rotulo, atos.get(base.chave, 0)) for base in atividades.bases]
+    proprias = {base.chave for base in atividades.bases}
+    # A base da condução entra também pelo grupo da MA-2 (FR-10316): nele o filtro por papel a lê.
+    todas = {base.chave for base in [*atividades.bases, *atividades.bases_com_outros]}
+    return [
+        Opcao(
+            base.chave,
+            base.rotulo,
+            atos.get(base.chave, 0),
+            so_com_outros=base.chave not in proprias,
+        )
+        for chave, base in BASES.items()
+        if chave in todas
+    ]
 
 
 def filtrar(atividades, edital_id=None, *, papel=None, situacao=None, mostrar=None, agrupar=None):
@@ -707,7 +739,9 @@ def por_edital(atividades):
 
 
 def pode_agrupar_por_edital(atividades):
-    return atividades.total >= AGRUPAR_POR_EDITAL_A_PARTIR_DE
+    """O limiar conta só o trabalho da pessoa: "Aguardando outros responsáveis" fica fora do
+    agrupamento (`por_edital`), e não pode ser o que o oferece (code review do #664)."""
+    return atividades.total - atividades.quantas_com_outros >= AGRUPAR_POR_EDITAL_A_PARTIR_DE
 
 
 _VERBO = re.compile(r"^[A-ZÁÉÍÓÚ][a-zçãõáéíóú]+(ar|er|ir)$")
@@ -796,7 +830,8 @@ def linhas_com_outros(itens, edital, base, governadas, *, bases, agora):
 
     **Puro**: recebe as providências agrupadas e as `Bases` já lidas. A fase é a do Centro
     (`fase_da_providencia`), a mesma com que o bloco "Quem faz o quê" reparte as frentes: a âncora
-    `#qf-‹fase›` cai na frente em que a providência está (FR-10312, R-005).
+    `#qf-‹fase›` cai na frente em que a providência está, e `?quem=1` faz o Centro desenhar o bloco
+    aberto (FR-10312, R-005).
     """
     no_centro = reverse("interface:detalhe", args=[edital.id])
     linhas = []
@@ -812,7 +847,7 @@ def linhas_com_outros(itens, edital, base, governadas, *, bases, agora):
                 n,
                 quem=quem,
                 falta=falta,
-                ver_no_centro=f"{no_centro}#qf-{fase}",
+                ver_no_centro=f"{no_centro}?quem=1#qf-{fase}",
                 passou=bool(item.ate and item.ate < agora),
             )
         )
@@ -1353,6 +1388,9 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     conferencia = editais_da_conferencia(ator, presididos)
     fazer, espera, com_outros, nao_lidos = [], [], [], []
     momento = agora or timezone.now()
+    # O que o resolvedor lê e não depende do Edital — a comissão, os vínculos da unidade —, uma vez
+    # por requisição (200, R-003; code review do #664).
+    memoria_do_resolvedor = {}
 
     # **Os Editais a derivar, com as bases que os trouxeram** (R-005).
     a_derivar = {}
@@ -1413,7 +1451,7 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
                         edital,
                         base,
                         governadas,
-                        bases=responsaveis.ler(edital),
+                        bases=responsaveis.ler(edital, memoria=memoria_do_resolvedor),
                         agora=momento,
                     )
             elif base == CONFERENCIA:

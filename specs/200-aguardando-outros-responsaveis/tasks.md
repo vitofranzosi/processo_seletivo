@@ -77,6 +77,17 @@ Caminhos: `ps/` é `backend/processo_seletivo/`; `tpl/` é `ps/interface/templat
 - [x] T021 Conferência no navegador: C08 e C04 como a presidência, a 1024 px e a 375 px, e "Ver no Centro" abrindo o bloco (SC-4100, SC-4101, SC-4109, UX-2002)
 - [x] T022 `make lint check test-pg DB_NAME=ps_200`
 
+## Phase 10: O code review do #664
+
+- [x] T023 O seletor de Edital diz "só com outros responsáveis" quando o Edital só tem linha no grupo, em `ps/interface/atividades.py` (`Opcao.so_com_outros`) e `tpl/minhas_etapas.html`
+- [x] T024 `Atividades.bases` volta a ser só do trabalho da pessoa; `bases_com_outros` alimenta só o filtro por papel, que rotula a opção da condução, em `ps/interface/atividades.py` (R-009)
+- [x] T025 A memória da requisição no resolvedor (`responsaveis.ler(memoria=…)`), e o guardião com 1 e 30 Editais **com** linha em `t/performance/test_minhas_atividades_em_escala.py` (R-003)
+- [x] T026 O limiar de "Agrupar por Edital" sem o grupo, em `ps/interface/atividades.py`
+- [x] T027 `?quem=1` abre o bloco no Centro pelo servidor, em `ps/interface/centro_do_edital.py` e `tpl/_quem_faz_o_que.html` (R-005)
+- [x] T028 `andamento.FALTAM_PARECERES`, a constante comum da frase da Etapa restrita, em `ps/interface/andamento.py`
+- [x] T029 A dica de "Onde encontro" diz a restrição ("nos Editais que você conduz"), em `ps/interface/atividades.py`
+- [x] T030 O acúmulo com o Julgador (C08) e com a designação para a formalização (C16), em `t/integration/treinamento/test_aguardando_outros_nos_cenarios.py`
+
 ## Dependencies
 
 - Phase 2 antes de tudo. US1 antes de US2 (a linha existe antes dos nomes). US3, US4, US5 e a Phase 8 dependem de US1 e são independentes entre si. Polish por último.

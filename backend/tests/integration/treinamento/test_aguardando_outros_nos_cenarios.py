@@ -48,6 +48,14 @@ def minhas(client, subject, papeis=()):
     return resposta.context["atividades"], resposta.content.decode()
 
 
+def ator_da_pagina(client):
+    """O ator da sessão, com as permissões dos papéis marcados: o mesmo com que a página derivou."""
+    from processo_seletivo.interface import identidade
+
+    resposta = client.get(reverse("interface:minhas-etapas"))
+    return identidade.ator_da_sessao(resposta.wsgi_request)
+
+
 def grupo_html(html):
     """O HTML do grupo, do `details` dele até o fim dele; vazio sem o grupo."""
     if 'id="com_outros"' not in html:
@@ -80,16 +88,16 @@ def na_ma_1(atividades, m, inicio):
     }
 
 
-def uma_vez_e_so_uma(atividades, m, subject):
+def uma_vez_e_so_uma(atividades, m, ator):
     """SC-4102: as providências a praticar, não condicionais, do Edital conduzido — cada uma uma vez
     na página, no grupo se é de outro papel, e fora dele se é da pessoa."""
     from processo_seletivo.comissoes.domain.funcoes import Funcao
     from processo_seletivo.comissoes.models import MembroComissao
 
     conduz = MembroComissao.objects.filter(
-        processo=m.processo, identity_subject=subject, funcao=Funcao.PRESIDENTE, ativo=True
+        processo=m.processo, identity_subject=ator.subject, funcao=Funcao.PRESIDENTE, ativo=True
     ).exists()
-    andamento = a.do_edital(m.edital, m.ator(subject))
+    andamento = a.do_edital(m.edital, ator)
     if not conduz or andamento is None:
         # Sem condução (C03, sem comissão) ou sem andamento (C01, Edital em elaboração): o grupo
         # não lê o Edital (FR-10301, FR-10302).
@@ -142,25 +150,29 @@ def test_c08_a_presidencia_ve_decidir_o_recurso_com_quem_julga_e_o_julgador_o_ve
     assert "nenhum vínculo de Julgador de recursos registrado na unidade" in grupo
     assert c.JULGAMENTO not in grupo, "quem admitiu não é quem decide: nada sai da trilha"
     # Leva ao bloco, na frente do recurso, e o título não é link de ato (FR-10312, SC-4109).
-    destino = f"/gestao/editais/{m.edital.id}/#qf-{cc.RESULTADO}"
+    destino = f"/gestao/editais/{m.edital.id}/?quem=1#qf-{cc.RESULTADO}"
     assert recurso.ver_no_centro == destino and f'href="{destino}"' in html
     assert '<strong class="ato-da-atividade">Decidir 1 recurso</strong>' in grupo_html(html)
     assert vocabulario_limpo(html)
-    uma_vez_e_so_uma(atividades, m, c.PRESIDENCIA)
+    uma_vez_e_so_uma(atividades, m, ator_da_pagina(client))
 
     julgador, html_do_julgador = minhas(client, c.JULGAMENTO, ["julgador"])
     assert na_ma_1(julgador, m, "Decidir") == {"requerem"}
     assert not julgador.com_outros and 'id="com_outros"' not in html_do_julgador
 
 
-def test_c08_o_bloco_do_centro_existe_e_tem_a_frente_da_ancora(cenario, client):
-    """SC-4109: "Ver no Centro" chega a um bloco que a presidência vê, com a âncora da linha."""
+def test_c08_o_bloco_do_centro_chega_aberto_e_tem_a_frente_da_ancora(cenario, client):
+    """SC-4109, FR-10312: "Ver no Centro" chega ao bloco que a presidência vê, **aberto** pelo
+    servidor, com a âncora da linha; sem o parâmetro, o Centro continua com ele fechado (161)."""
     m = cenario("C08")
     atividades, _ = minhas(client, c.PRESIDENCIA)
     [recurso] = no_grupo(atividades, m, "Decidir 1 recurso")
     caminho, ancora = recurso.ver_no_centro.split("#")
     centro = client.get(caminho).content.decode()
-    assert 'id="quem-faz-o-que"' in centro and f'id="{ancora}"' in centro
+    assert '<details class="cartao qf-bloco" id="quem-faz-o-que" open>' in centro
+    assert f'id="{ancora}"' in centro
+    fechado = client.get(caminho.split("?", 1)[0]).content.decode()
+    assert '<details class="cartao qf-bloco" id="quem-faz-o-que">' in fechado
 
 
 def test_c08_com_o_vinculo_de_julgador_a_linha_nomeia_a_pessoa(cenario, client):
@@ -221,7 +233,7 @@ def test_c04_com_a_ordem_emitida_a_presidencia_ve_publicar_o_resultado_com_quem_
     assert publicar.providencia.onde_por_extenso in grupo, "com o lugar"
     assert "nenhum vínculo de Publicador registrado na unidade" in grupo
     assert vocabulario_limpo(html)
-    uma_vez_e_so_uma(atividades, m, c.PRESIDENCIA)
+    uma_vez_e_so_uma(atividades, m, ator_da_pagina(client))
 
     publicadora, html_da_publicadora = minhas(client, c.PUBLICACAO, ["publicador"])
     assert na_ma_1(publicadora, m, "Publicar o resultado") == {"requerem"}
@@ -280,7 +292,52 @@ def test_em_todo_cenario_cada_providencia_aparece_uma_vez_e_o_grupo_nao_acusa(
 ):
     m = cenario(codigo)
     atividades, html = minhas(client, c.PRESIDENCIA)
-    uma_vez_e_so_uma(atividades, m, c.PRESIDENCIA)
+    uma_vez_e_so_uma(atividades, m, ator_da_pagina(client))
     assert vocabulario_limpo(html)
     for grupo in atividades.com_outros:
         assert not grupo.vencida
+
+
+# --- O acúmulo, além do Publicador do C04 (SC-4102, SC-4103; code review do #664) ----------------
+
+
+def test_c08_a_presidencia_que_tambem_julga_ve_o_recurso_uma_vez_como_seu(cenario, client):
+    m = cenario("C08")
+    atividades, html = minhas(client, c.PRESIDENCIA, ["julgador"])
+    assert na_ma_1(atividades, m, "Decidir") == {"requerem"}
+    assert not no_grupo(atividades, m, "Decidir")
+    uma_vez_e_so_uma(atividades, m, ator_da_pagina(client))
+    assert vocabulario_limpo(html)
+
+
+def test_c16_a_presidencia_designada_para_a_formalizacao_exporta_como_sua(cenario, client):
+    """A presidência com o papel Formalização na unidade e designada para o Edital: "Exportar os
+    documentos" é dela, pela designação, e sai do grupo."""
+    from django.contrib.auth import get_user_model
+    from django.utils import timezone
+
+    from processo_seletivo.formalizacao.domain import nomes
+    from processo_seletivo.seguranca.models import Vinculo
+
+    m = cenario("C16")
+    antes, _ = minhas(client, c.PRESIDENCIA)
+    assert no_grupo(antes, m, "Exportar"), "sem designação, a exportação está com o setor"
+
+    pessoa = get_user_model().objects.create(
+        username=c.PRESIDENCIA, first_name="Presidência Treinamento", is_active=True
+    )
+    Vinculo.objects.create(
+        pessoa=pessoa,
+        escopo=m.edital.processo.institution_scope,
+        papel=nomes.PAPEL,
+        concedido_em=timezone.now(),
+        concedido_por="teste-200",
+        motivo="a presidência que também formaliza",
+    )
+    m.designar_formalizacao(pessoa)
+
+    atividades, html = minhas(client, c.PRESIDENCIA, ["formalizacao"])
+    assert na_ma_1(atividades, m, "Exportar") == {"requerem"}
+    assert not no_grupo(atividades, m, "Exportar")
+    uma_vez_e_so_uma(atividades, m, ator_da_pagina(client))
+    assert vocabulario_limpo(html)

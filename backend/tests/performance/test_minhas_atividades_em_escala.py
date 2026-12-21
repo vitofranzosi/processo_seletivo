@@ -36,6 +36,12 @@ TETO_POR_EDITAL_NA_CONVOCACAO = 141
 #: pontuação, em 21/12. Fica à parte dos tetos acima, que são da derivação: somá-los afrouxaria a
 #: guarda da derivação em seis consultas sem que ela mudasse.
 TETO_DO_RESOLVEDOR = 6
+#: **Cada Edital a mais com linha**, com a memória da requisição (code review do #664): as três
+#: leituras que são do Edital — alocações à Etapa, à conferência e designações. A comissão é lida
+#: uma vez por Processo, e os vínculos, uma vez por unidade.
+TETO_DO_RESOLVEDOR_POR_EDITAL = 3
+#: O que um Processo novo acrescenta: os membros, e as pessoas institucionais deles.
+TETO_DO_RESOLVEDOR_POR_PROCESSO = 2
 
 
 @pytest.fixture
@@ -46,9 +52,9 @@ def resolvedor(monkeypatch):
     leituras = []
     original = responsaveis.ler
 
-    def espiao(edital):
+    def espiao(edital, **kwargs):
         with CaptureQueriesContext(connection) as capturadas:
-            bases = original(edital)
+            bases = original(edital, **kwargs)
         leituras.append((edital.id, len(capturadas)))
         return bases
 
@@ -293,3 +299,65 @@ def test_o_grupo_custa_o_mesmo_com_1_e_com_10_pessoas_no_papel(client, base, res
     identificar(client, "maria", [])
     assert consultas_da_pagina(client) == com_uma
     assert resolvedor, "a presidência do certame tem linha no grupo"
+
+
+def test_com_editais_com_linha_o_resolvedor_custa_um_termo_por_edital(
+    base, resolvedor, monkeypatch
+):
+    """FR-10321 com N Editais **com** linha (code review do #664): a mesma presidência com 1 e com
+    30 Editais em que o grupo tem linha. A derivação é substituída por uma providência de outro
+    papel em cada Edital — o que se mede aqui é só o resolvedor e a memória da requisição."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.comissoes.application.selectors import comissoes_da_pessoa
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from processo_seletivo.interface import atividades as at
+    from processo_seletivo.interface import providencias as pr
+    from processo_seletivo.processos.models import ProcessoSeletivo
+    from processo_seletivo.seguranca.domain import Actor
+    from tests.fixtures.comissao import constituir
+
+    recurso = pr.Providencia(
+        natureza=a.RECURSO,
+        chave=(a.RECURSO, "1"),
+        onde="Recursos",
+        ato="Decidir 1 recurso",
+        situacao=a.PENDENTE,
+        responsavel=a.JULGA,
+    )
+    monkeypatch.setattr(
+        a, "do_edital", lambda *args, **kwargs: SimpleNamespace(providencias=[recurso], perfis=[])
+    )
+    gestor = base[0]
+    maria = Actor("maria", "cefor", frozenset())
+
+    def consultas_do_resolvedor():
+        resolvedor.clear()
+        leitura = at.ler(maria, vinculos=comissoes_da_pessoa(maria), atribuicoes=[], carga={})
+        assert leitura.quantas_com_outros == len(resolvedor)
+        return [n for _, n in resolvedor]
+
+    _carga_sem_trabalho(0, 1)
+    constituir(
+        gestor,
+        ProcessoSeletivo.objects.get(institutional_code="PS-CARGA-2026-0"),
+        [("maria", Funcao.PRESIDENTE)],
+        prefixo="200-n1",
+    )
+    com_um = consultas_do_resolvedor()
+    _carga_sem_trabalho(1, 29)
+    constituir(
+        gestor,
+        ProcessoSeletivo.objects.get(institutional_code="PS-CARGA-2026-1"),
+        [("maria", Funcao.PRESIDENTE)],
+        prefixo="200-n30",
+    )
+    com_trinta = consultas_do_resolvedor()
+
+    print(f"\nresolvedor por Edital com linha: {com_um} e {com_trinta}")
+    assert len(com_um) == 1 and len(com_trinta) == 30
+    assert com_um[0] <= TETO_DO_RESOLVEDOR
+    acrescimo = sum(com_trinta) - sum(com_um)
+    assert acrescimo <= 29 * TETO_DO_RESOLVEDOR_POR_EDITAL + TETO_DO_RESOLVEDOR_POR_PROCESSO, (
+        com_trinta
+    )

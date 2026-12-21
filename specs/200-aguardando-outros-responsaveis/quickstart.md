@@ -20,7 +20,7 @@ O runserver com `INTERFACE_SELETOR_IDENTIDADE=true` e o mesmo `DB_NAME`. Entre n
    recurso"**, do Edital do C08, "com quem julga recursos" e "! nenhum vínculo de Julgador de recursos
    registrado na unidade" — o seletor declara o papel na sessão, e não grava vínculo.
 2. A linha não tem botão; "Ver no Centro" abre o Centro do Edital com o bloco "Quem faz o quê"
-   aberto, na frente Resultado e recursos.
+   aberto pelo servidor (`?quem=1`), na frente Resultado e recursos.
 3. Entre como `treino.julgamento` com o papel **Julgador**: o recurso está em "Requerem sua ação", e
    a página não tem o grupo.
 
@@ -43,7 +43,8 @@ O runserver com `INTERFACE_SELETOR_IDENTIDADE=true` e o mesmo `DB_NAME`. Entre n
 |---|---|
 | Consultas de uma leitura do resolvedor | **5** no sorteio e na pontuação (teto `TETO_DO_RESOLVEDOR` = 6, o declarado pela `161`) |
 | Leituras do resolvedor com 1 e com 30 Editais conduzidos | 1 e 1 (os 29 a mais não têm linha) |
+| Com 30 Editais **com** linha, em dois Processos | 5, 4, e 3 em cada um dos outros 28 (a memória da requisição) |
 | Consultas da página com 1 e com 10 pessoas no papel | as mesmas |
-| O termo da derivação por Edital presidido, sem o resolvedor | 24 no sorteio, 33 na pontuação, 128 na convocação: os da `196`, sem mudança |
+| O termo da derivação por Edital presidido, sem o resolvedor | 24 no sorteio, 33 na pontuação, 128 na convocação (tetos 24, 33 e 141): os da `196`, sem mudança |
 | Leituras do resolvedor por página | uma por Edital conduzido com linha no grupo |
 | Quem não conduz | o mesmo de antes (os testes da `196`) |

@@ -36,9 +36,9 @@ def leituras(monkeypatch):
     chamadas = []
     original = r.ler
 
-    def espiao(edital):
+    def espiao(edital, **kwargs):
         chamadas.append(edital.id)
-        return original(edital)
+        return original(edital, **kwargs)
 
     monkeypatch.setattr(r, "ler", espiao)
     return chamadas
@@ -166,7 +166,7 @@ def test_so_com_linhas_do_grupo_a_pagina_diz_que_nada_depende_de_voce_e_o_mostra
         0,
         quem=[],
         falta="nenhum vínculo de Julgador de recursos registrado na unidade",
-        ver_no_centro=f"/gestao/editais/{edital.id}/#qf-{c.RESULTADO}",
+        ver_no_centro=f"/gestao/editais/{edital.id}/?quem=1#qf-{c.RESULTADO}",
     )
     monkeypatch.setattr(
         at,

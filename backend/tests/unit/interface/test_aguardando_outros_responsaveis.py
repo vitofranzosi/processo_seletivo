@@ -87,8 +87,8 @@ def test_a_linha_leva_ao_centro_do_edital_na_frente_do_bloco():
         ],
         ed=ed,
     )
-    assert recurso.ver_no_centro == f"/gestao/editais/{ed.id}/#qf-{c.RESULTADO}"
-    assert avaliar.ver_no_centro == f"/gestao/editais/{ed.id}/#qf-{c.AVALIACAO}"
+    assert recurso.ver_no_centro == f"/gestao/editais/{ed.id}/?quem=1#qf-{c.RESULTADO}"
+    assert avaliar.ver_no_centro == f"/gestao/editais/{ed.id}/?quem=1#qf-{c.AVALIACAO}"
     assert avaliar.fase == c.NOMES[c.AVALIACAO]
     assert recurso.bases == (at.PRESIDENCIA,), "o filtro por papel põe o grupo na condução"
 
@@ -252,3 +252,62 @@ def test_o_mesmo_ato_em_dois_editais_e_uma_linha_com_quem_em_cada_um():
     assert "Edital SIM08/2026" in lido and "Joana" in lido
     assert "Edital SIM12/2026" in lido and "nenhum vínculo de Julgador de recursos" in lido
     assert lido.count("Ver no Centro") == 2
+
+
+# --- O grupo não muda a MA-1 (code review do #664) ------------------------------------------
+
+
+def _linha_propria(ed, base=at.ALOCACAO):
+    item = prov(
+        "Avaliar 2 inscrições",
+        natureza=a.AVALIAR,
+        responsavel=a.AVALIA,
+        sua=True,
+        chave=("etapa", ETAPA, a.AVALIAR),
+    )
+    return at.Linha(item, ed, (base,), c.NOMES[c.AVALIACAO], 0)
+
+
+def test_a_base_unica_e_o_titulo_sao_so_do_trabalho_da_pessoa():
+    """A presidência com uma linha própria pela alocação e linhas no grupo: a MA-1 diz "pela
+    alocação" como dizia, sem a pílula, e o resumo não aparece por causa do grupo."""
+    um, dois = edital("SIM05"), edital("SIM08")
+    atividades = at.Atividades(
+        requerem=[at.Grupo([_linha_propria(um)])],
+        com_outros=at.agrupar_entre_editais(linhas([prov("Decidir 1 recurso")], ed=dois)),
+        preside=True,
+    )
+    assert atividades.bases == [at.ALOCACAO]
+    assert atividades.base_unica == at.ALOCACAO
+    assert atividades.base_no_titulo == "pela alocação"
+    assert not atividades.mostra_resumo
+    assert atividades.bases_com_outros == [at.PRESIDENCIA]
+
+
+def test_o_seletor_diz_so_com_outros_responsaveis_e_nao_so_em_espera_nem_zero_atos():
+    um, dois = edital("SIM05"), edital("SIM08")
+    atividades = at.Atividades(
+        requerem=[at.Grupo([_linha_propria(um)])],
+        com_outros=at.agrupar_entre_editais(linhas([prov("Decidir 1 recurso")], ed=dois)),
+        preside=True,
+    )
+    _, _, editais, papeis, resumo = at.filtrar(atividades)
+    por_edital = {o.texto: (o.atos, o.so_com_outros) for o in editais}
+    assert por_edital == {"Edital SIM05/2026": (1, False), "Edital SIM08/2026": (0, True)}
+    por_papel = {o.valor: (o.atos, o.so_com_outros) for o in papeis}
+    assert por_papel == {at.ALOCACAO.chave: (1, False), at.PRESIDENCIA.chave: (0, True)}
+    assert resumo.com_outros == 1
+
+    filtradas, *_ = at.filtrar(atividades, papel=at.PRESIDENCIA.chave)
+    assert not filtradas.requerem and filtradas.com_outros, "o grupo é da base da condução"
+
+
+def test_o_limiar_de_agrupar_por_edital_nao_conta_o_grupo():
+    ed = edital()
+    com_outros = [
+        at.Grupo(linhas([prov(f"Decidir recurso {n}", chave=(a.RECURSO, str(n)))], ed=ed))
+        for n in range(at.AGRUPAR_POR_EDITAL_A_PARTIR_DE)
+    ]
+    atividades = at.Atividades(com_outros=com_outros, preside=True)
+    assert atividades.quantas_com_outros == at.AGRUPAR_POR_EDITAL_A_PARTIR_DE
+    assert not at.pode_agrupar_por_edital(atividades)

@@ -5,7 +5,7 @@ providências do Centro, fase a fase, e os nomes saem das bases que as telas ace
 verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
 {% endcomment %}
 {% with b=quem_faz_o_que %}
-<details class="cartao qf-bloco" id="quem-faz-o-que">
+<details class="cartao qf-bloco" id="quem-faz-o-que"{% if abrir_quem_faz_o_que %} open{% endif %}>
   <summary><h2 class="qf-titulo">Quem faz o quê neste Edital{% if b.frentes_com_trabalho %} <span class="cc-fraco">· {{ b.frentes_com_trabalho }} frente{{ b.frentes_com_trabalho|pluralize }} com trabalho</span>{% endif %}{% if b.sem_ninguem %} <span class="qf-sem-ninguem">· <span aria-hidden="true">!</span> {{ b.sem_ninguem }} sem ninguém</span>{% endif %}</h2></summary>
 
   {% comment %} Com o Processo encerrado, a ausência não é alerta: a comissão não pratica mais nada (caso-limite da spec), e a contagem já a deixa de fora. {% endcomment %}

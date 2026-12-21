@@ -57,6 +57,11 @@ def desenhar(request, leitura):
                 quem_faz_o_que.ler(edital, composto, dados) if composto.ve_a_matriz else None
             ),
             "ator_subject": getattr(leitura.ator, "subject", ""),
+            # **Chegar com o bloco aberto** (200, FR-10312): "Ver no Centro", de "Aguardando outros
+            # responsáveis", manda `?quem=1`, e o `details` vem aberto do servidor. A âncora sozinha
+            # dependia de o navegador abrir o `details` pelo fragmento, o que nem todos fazem; e um
+            # script para isso seria o primeiro desta tela (code review do #664).
+            "abrir_quem_faz_o_que": request.GET.get("quem") == "1",
             # A validade do processo seletivo ao lado da situação administrativa (187, FR-8941,
             # FR-8946): "Encerrado" não aparece sozinho quando a reserva ainda vale.
             "linha_da_validade": _linha_da_validade(edital),
