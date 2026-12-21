@@ -250,10 +250,57 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
     ),
 )
 
+BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
+    chave="bolsista-por-carta-e-entrevista",
+    nome="Seleção de bolsista de pesquisa ou extensão por carta e entrevista",
+    finalidade=(
+        "Seleção simplificada de bolsista de iniciação à extensão ou à pesquisa. O candidato envia "
+        "uma carta de apresentação e os comprovantes dos requisitos, e a classificação sai de uma "
+        "entrevista pontuada por critérios, sem etapa de títulos nem fase de recurso."
+    ),
+    categoria="BOLSISTAS",
+    edital_de_referencia="Edital 47/2025 do Cefor/Ifes",
+    limitacoes=(
+        "A carta de apresentação vem como documento exigido, e não é pontuada: o edital de "
+        "referência também não a pontua.",
+        "A declaração da chefia imediata, exigida só de servidor do Ifes, não vem como documento: "
+        "o GPS só admite condição em documento obrigatório da convocação. Ela é anexo esperado "
+        "(Anexo III).",
+        "O edital de referência não lista os comprovantes dos requisitos: o modelo traz um "
+        "documento genérico, a desdobrar pela Unidade.",
+        "As faixas qualitativas de cada critério da Entrevista ficam na descrição do critério.",
+    ),
+    ancora="6fde5fc2-dabb-4fdf-962e-ad1a171a55b4",
+    pergunta_da_ancora="Quando abrem as inscrições?",
+    da_ancora="do início das inscrições",
+    atual=1,
+    versoes=(
+        VersaoDeReferencia(
+            numero=1,
+            lancada_em=date(2026, 12, 21),
+            resumo_do_conteudo="e5da47c5c46d1e11a6d2c6fb89c30d9fee6ec447bdfd3b0b0f8c58b8951417c9",
+            resumo_do_arquivo="5daa2e7d9053b3b108b8eea106face22120c937294a927f2e711a541a8f046e5",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA,
+                papel=_PAPEL,
+                quando=date(2026, 12, 21),
+                o_que=f"{_REGISTROS}/bolsista-por-carta-e-entrevista.md (C-1 a C-5, M8-1 a M8-8)",
+            ),
+            conferencia=(
+                ("carta de apresentação não pontuada", _CONFIRMADA),
+                ("declaração da chefia imediata só de servidor", _CONFIRMADA),
+                ("comprovantes dos requisitos num documento genérico", _CONFIRMADA),
+                ("faixas qualitativas na descrição do critério", _CONFIRMADA),
+            ),
+        ),
+    ),
+)
+
 MODELOS: tuple = (
     INGRESSO_POR_SORTEIO_SEM_RESERVA,
     CHAMADA_PUBLICA_POR_SORTEIO,
     INGRESSO_POR_SORTEIO_COM_RESERVA,
+    BOLSISTA_POR_CARTA_E_ENTREVISTA,
 )
 
 
