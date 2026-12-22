@@ -134,7 +134,3 @@ prs = [630]
 [[sem_nota]]
 motivo = "A liberação em produção dos comunicados e da suspensão das inscrições: as notas da 192 e da 194 já a anunciam, com a data da liberação."
 prs = [634]
-
-[[sem_nota]]
-motivo = "Os modelos de referência do GPS entram com o catálogo vazio: a seção aparece na biblioteca sem modelo nenhum, e a nota entra com o primeiro modelo revisto."
-prs = [665]

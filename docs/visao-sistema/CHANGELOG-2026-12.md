@@ -930,6 +930,33 @@ O #661 (as ações por intenção no Centro) saiu do rascunho e entrou na `main`
 - **A validação com a equipe continua pendente.** O que mudou é só que o cartão já está no sistema para ela olhar.
 - A trilha do topo, a linha da 198 no README e a frase da Maturidade que dizia "segue em rascunho" foram corrigidas. O texto do incremento B na Visão não mudou.
 
+# Atualização de 22/12/2026 da Visão do Sistema: os seis primeiros modelos do GPS (201)
+
+O #672 entrou na `main` em 21/12/2026 (`34b2bf56`) com seis modelos no catálogo que o #665 entregara vazio. Esta atualização fecha a documentação da 201.
+
+## O que mudou na documentação
+
+- **`#modelos-do-gps`**: saiu o aviso "Hoje o catálogo está vazio" e entrou a tabela dos seis modelos, com o edital de referência e o que cada um traz. O texto diz quem propôs e quem aprovou a revisão de domínio, e por que os modelos do 14/2026 e do 114/2026 ficaram fora.
+- **A linha dos modelos do GPS na tabela de capacidades** passou de Parcial a Implementado.
+- **A frase sobre a falta de Administrador institucional** dizia que a biblioteca fica vazia. Isso só vale para a seção dos modelos da instituição.
+- **Novidades**: a nota dos modelos que vêm com o GPS (#665 e #672). O #665 saiu do registro *sem nota*, que previa a nota para quando entrasse o primeiro modelo revisto.
+- **README** e `specs/201-modelos-de-referencia-do-gps/tasks.md` (T053).
+
+## Como foi conferido
+
+Sobre a `main` em `fa4268be`, num banco recém-criado e sem Edital publicado:
+
+- a biblioteca mostra "A instituição ainda não disponibilizou modelos de Edital." e, logo abaixo, os seis modelos do GPS;
+- o modelo por sorteio sem reserva, com as inscrições abrindo em 01/02/2027, mostrou as 15 datas calculadas e gravou no Edital vazio;
+- na Revisão do Edital derivado, o único impedimento é a extração do sorteio, que o modelo não traz por desenho (FR-10407);
+- a submissão, depois de declarada a extração, **não foi percorrida à mão**: quem a prova são os testes. `tests/integration/editais/test_modelos_de_referencia.py` e `tests/interface/test_modelos_de_referencia.py` passaram contra PostgreSQL (58 casos).
+
+## Limites registrados
+
+- **Achado no mapa da Revisão (199), corrigido pelo #682 no mesmo dia.** O marco por sorteio que usa o método comum do Edital aparecia como "ordem pela nota final". `_resumo_do_marco`, em `interface/mapa_do_certame.py`, decidia só pelo `drawMethod` do marco, que é nulo quando o método é o comum; quem diz a forma da ordem é `orderProduction`. Alcançava os três modelos do GPS por sorteio e qualquer Edital configurado do mesmo jeito. O erro era do texto do mapa: a classificação e o documento não usam essa função.
+- **SC-4209, a validação com a equipe, continua pendente**, e a Q-MR-6 (quem revisa as próximas versões) também.
+- A Maturidade não foi recontada.
+
 # Atualização de 22/12/2026 da Visão do Sistema: o PDF/A do resultado da Etapa e da prorrogação da validade
 
 O resultado da Etapa (185) e a prorrogação da validade (187) já nasciam em PDF/A, mas o veraPDF não os conferia. Os dois entraram no lote do CI e na FR-8150 da 178, por emenda, e o achado de 16/12 (`doc/achado-pdfa-da-185-e-da-187-fora-do-verapdf.md`) foi encerrado. Nenhum escritor mudou.
