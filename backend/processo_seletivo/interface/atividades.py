@@ -286,7 +286,8 @@ class Grupo:
 
     @property
     def ato(self):
-        return self.providencia.ato
+        """O nome do ato, o mesmo do Centro (U2, B7): o botão lê o verbo dele."""
+        return self.providencia.nome
 
     @property
     def situacao(self):

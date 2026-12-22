@@ -245,7 +245,7 @@ elaboração seria responder a uma pergunta que ninguém fez.
 
 {% if pode_ver_avisos %}
 <section aria-labelledby="avisos-titulo" class="cartao">
-  <h2 id="avisos-titulo">Avisos aos candidatos</h2>
+  <h2 id="avisos-titulo">{% nome_da_pagina "avisos" %}</h2>
   <p class="ajuda">E-mails complementares sobre resultados e chamadas publicados: quem recebe sai do ato, e o aviso não substitui a publicação.</p>
   <p><a class="acao" href="{% url 'interface:avisos-do-edital' edital.id %}">Ver e enviar avisos</a></p>
 </section>

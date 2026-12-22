@@ -138,12 +138,12 @@ def c06_destaca_fixar_os_participantes_e_diz_por_que(client, edital):
     resposta = abrir(client, edital, "presidência")
     texto, centro = html(resposta), resposta.context["centro"]
 
-    assert centro.destaque.item.titulo == "Fixar os participantes"
+    assert centro.destaque.item.titulo == "Congelar a relação"
     destaque = texto.split('<article class="cc-destaque"', 1)[1].split("</article>", 1)[0]
     assert "Sua próxima ação · Classificação" in destaque
     assert "<strong>Por que esta:</strong>" in destaque
     assert "Esperam por ela: Obter a semente pública → Realizar o sorteio." in destaque
-    assert "no GPS: congelar a relação" in destaque
+    assert "no GPS" not in destaque, "o nome é o próprio termo (U2)"
     assert f'href="{centro.destaque.item.p.url}"' in destaque
     assert c.PARALELA in texto, "a Etapa de títulos não segura o sorteio"
     # US3: a fase consultada, sem pedido, é a da ação em destaque.
@@ -185,7 +185,10 @@ def c08_destaca_classificar_a_lista(client, edital):
     centro = resposta.context["centro"]
 
     assert len(centro.suas) == 1
-    assert centro.destaque.item.titulo == "Classificar a lista"
+    # A lista vazia diz, no próprio nome, que ninguém concorreu (FR-4672 da `135`; U2).
+    assert (
+        centro.destaque.item.titulo == "Classificar a lista, declarando que ninguém concorreu nela"
+    )
     assert centro.destaque.porque == c.PORQUE_UNICA
     assert "É a única ação sua disponível agora." in html(resposta)
     for grupo in (centro.suas, centro.impedidas):

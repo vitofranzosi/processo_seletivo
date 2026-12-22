@@ -190,7 +190,7 @@ def test_o_sorteio_s1_mostra_a_relacao_como_acao_de_quem_conduz(client, s1):
     identificar(client, "maria", [])
     resposta = centro(client, s1["edital"])
     nomes = [i.titulo for i in resposta.context["centro"].suas]
-    assert "Fixar os participantes" in nomes
+    assert "Congelar a relação" in nomes
 
     identificar(client, "auditora", ["auditor"])
     resposta = centro(client, s1["edital"])
@@ -220,5 +220,5 @@ def test_a_fase_por_lista_traz_o_roteiro_e_o_porque_recolhido(client, s1):
     texto = centro(client, s1["edital"], fase="classificacao").content.decode()
     detalhe = texto.split('id="detalhe-da-fase"', 1)[1].split("</section>", 1)[0]
     assert '<ol class="cc-roteiro"' in detalhe
-    assert "Fixar os participantes" in detalhe and "no GPS: congelar a relação" in detalhe
+    assert "Congelar a relação" in detalhe and "no GPS: congelar a relação" not in detalhe
     assert detalhe.count("<summary>Entenda os passos desta fase</summary>") == 1

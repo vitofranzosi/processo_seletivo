@@ -201,7 +201,7 @@ def test_a_presidencia_emite_por_post_e_volta_para_a_consulta(
     )
 
     assert conferencia.status_code == 200
-    assert "Confira antes de emitir" in conferencia.content.decode()
+    assert "Confira antes de classificar a lista" in conferencia.content.decode()
     assert AtoDeOrdenacao.objects.count() == 0, "conferir não constitui ato"
 
     resposta = client.post(
@@ -217,7 +217,7 @@ def test_a_presidencia_emite_por_post_e_volta_para_a_consulta(
     assert resposta.url == reverse("interface:ordenacao", args=[edital.id, MARCO])
     assert AtoDeOrdenacao.objects.count() == 1
     destino = client.get(resposta.url)
-    assert "Ordem emitida" in destino.content.decode()
+    assert "Lista classificada" in destino.content.decode()
 
 
 def test_eliminada_na_etapa_permanece_no_universo_sem_posicao(cenario, gestor):

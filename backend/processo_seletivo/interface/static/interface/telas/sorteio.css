@@ -62,7 +62,6 @@
   padding:.6rem 1rem;margin:0 0 .75rem;}
 .conferencia-do-ato p{margin:0}
 .conferencia-do-ato ul{margin:.35rem 0 0;padding-left:1.2rem}
-.rotulo-do-gps{margin-left:.5rem}
 .participantes-fixados,.ordem-sorteada,.metodo-do-sorteio{margin:.5rem 0}
 .participantes-fixados>summary,.ordem-sorteada>summary,.metodo-do-sorteio>summary{cursor:pointer;
   color:var(--verde-texto);font-weight:600}

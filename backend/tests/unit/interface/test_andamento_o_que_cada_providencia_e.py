@@ -53,7 +53,7 @@ def test_a_ordem_da_lista_vazia_continua_pendente_e_diz_o_que_e():
     )
     assert vazia.lista_vazia and not cheia.lista_vazia
     assert vazia.nota == "lista em que ninguém concorre" and cheia.nota == ""
-    assert vazia.ato == "Emitir a ordem que declara que ninguém concorreu nesta lista"
+    assert vazia.ato == "Classificar a lista, declarando que ninguém concorreu nela"
     # A lista com inscrições eliminadas antes da Etapa do marco também é vazia: a frase não pode
     # fazer ler que ninguém se inscreveu (a revisão do PR #441).
     assert "inscrit" not in vazia.ato and "inscrit" not in vazia.nota
@@ -80,7 +80,7 @@ def test_a_ordem_obsoleta_de_lista_que_ficou_vazia_leva_a_nota():
     celula = ordem("obsoleto", vazia=True)
     assert celula.situacao == a.OBSOLETO
     assert celula.nota == "lista em que ninguém concorre" and celula.lista_vazia
-    assert celula.ato == "Emitir a ordem sucessora, que declara que ninguém concorreu nesta lista"
+    assert celula.ato == "Classificar a lista de novo, declarando que ninguém concorreu nela"
 
 
 def _providencia(celula, lista, *, sua=True):
@@ -101,7 +101,7 @@ def test_a_providencia_carrega_o_dado_e_a_frase_para_qualquer_papel():
     assert de_outro.lista_vazia
     assert de_outro.grupo == pr.DE_OUTRO
     assert de_outro.ato_no_meio_da_frase == (
-        "emitir a ordem que declara que ninguém concorreu nesta lista"
+        "classificar a lista, declarando que ninguém concorreu nela"
     )
     assert de_outro.texto_do_papel == "Quem conduz a seleção"
 
@@ -136,7 +136,7 @@ def test_duas_vazias_viram_uma_providencia_no_plural():
     )
     assert item.listas == ("PPP", "PcD")
     assert item.ato == a.ATO_DAS_ORDENS_VAZIAS
-    assert "nestas listas" in item.ato
+    assert item.ato.endswith("nelas")
     assert item.onde_por_extenso == "Cefor · PPP e PcD"
 
 
@@ -150,9 +150,7 @@ def test_duas_sucessoras_vazias_tambem_vao_ao_plural():
     )
     assert item.listas == ("PPP", "PcD")
     assert item.ato == a.ATO_DAS_SUCESSORAS_VAZIAS
-    assert (
-        item.ato == "Emitir as ordens sucessoras, que declaram que ninguém concorreu nestas listas"
-    )
+    assert item.ato == "Classificar as listas de novo, declarando que ninguém concorreu nelas"
 
 
 def test_uma_vazia_so_continua_no_singular():

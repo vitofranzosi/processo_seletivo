@@ -184,7 +184,7 @@ def test_convocar_troca_convocar_por_emitir_a_comunicacao(client, base):
     depois, _ = nivel_1(client, edital)
     atos = [item.ato for item in depois.itens]
     assert "Convocar 1 titular" in atos
-    assert "Emitir 1 comunicação" in atos, atos
+    assert "Enviar 1 mensagem de convocação" in atos, atos
 
 
 def test_avaliar_e_consolidar_libera_a_ordem(client, base):

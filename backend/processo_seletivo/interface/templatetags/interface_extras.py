@@ -15,6 +15,33 @@ from processo_seletivo.requerimentos.domain import nomes as nomes_do_requeriment
 register = template.Library()
 
 
+@register.simple_tag
+def nome_da_pagina(chave):
+    """O nome da página que avisa, comunica ou publica, da tabela única (U2, B8).
+
+    Chave desconhecida é erro, e não texto vazio: um título em branco passaria pela suíte calado.
+    """
+    from processo_seletivo.interface.conceitos import CANAIS
+
+    return CANAIS[chave]
+
+
+@register.simple_tag
+def nome_do_ato(natureza):
+    """O nome do ato, o mesmo do Centro e de Minhas atividades (U2, B7): "Classificar a lista"."""
+    from processo_seletivo.interface.conceitos import CONCEITOS
+
+    return CONCEITOS[natureza]["simples"]
+
+
+@register.simple_tag
+def termo_do_ato(natureza):
+    """O termo do GPS, para a linha pequena "no GPS: …" na tela do próprio ato (U2, B7)."""
+    from processo_seletivo.interface.conceitos import CONCEITOS
+
+    return CONCEITOS[natureza]["termo"]
+
+
 @register.filter
 def reenviados(quantos, forma=""):
     """A contagem do reenviado, com o nome da `154` (FR-6212, D-004), e não um terceiro nome.

@@ -456,7 +456,7 @@ def test_as_duas_acoes_da_tela_confirmam_coisas_diferentes(
         follow=True,
     ).content.decode()
 
-    assert "Apuração emitida" in depois_de_apurar
+    assert "Definido quem ocupa cada vaga" in depois_de_apurar
     assert "Faixa seguinte emitida" not in depois_de_apurar
 
     depois_da_faixa = client.post(
@@ -466,7 +466,9 @@ def test_as_duas_acoes_da_tela_confirmam_coisas_diferentes(
     ).content.decode()
 
     assert "Faixa seguinte emitida com o déficit apurado como causa" in depois_da_faixa
-    assert "Apuração emitida" not in depois_da_faixa, "nenhuma apuração foi emitida nesta ação"
+    assert "Definido quem ocupa cada vaga" not in depois_da_faixa, (
+        "nenhuma apuração foi emitida nesta ação"
+    )
 
 
 # --- A ação que sempre falha deixa de ser oferecida (032, FR-463, SC-163) ----------------------
@@ -584,7 +586,7 @@ def test_recorte_reservado_com_ordem_emitida_oferece_apuracao_e_ela_conclui(
 
     pagina = abrir(client, edital).content.decode()
     assert "Pretos, pardos e indígenas" in pagina, "a premissa: o recorte reservado está na tela"
-    assert pagina.count("Apurar a ocupação deste recorte") == 2, (
+    assert pagina.count("Definir quem ocupa cada vaga desta lista") == 2, (
         "a ampla e a cota — as duas, porque as duas têm ordem emitida"
     )
 
@@ -614,7 +616,9 @@ def test_recorte_sem_ordem_nao_oferece_apuracao_e_diz_onde_emiti_la(
 
     pagina = abrir(client, edital).content.decode()
 
-    assert pagina.count("Apurar a ocupação deste recorte") == 1, "só a ampla, que tem ordem"
+    assert pagina.count("Definir quem ocupa cada vaga desta lista") == 1, (
+        "só a ampla, que tem ordem"
+    )
     assert "ainda não tem ordem emitida, e a apuração conta sobre a ordem" in pagina
     destino = reverse("interface:ordenacao", args=[edital.id, MARCO])
     assert f'href="{destino}?lista={MODALIDADE_PPI}"' in pagina, "o caminho para emiti-la"
@@ -683,6 +687,6 @@ def test_quem_le_e_nao_apura_sabe_a_quem_pedir(client, seletor_ligado, cenario):
     identificar(client, "carlos", ["gestor"])
     da_gestao = abrir(client, edital).content.decode()
 
-    assert "Apurar a ocupação deste marco depende" in da_auditoria
+    assert "Definir quem ocupa cada vaga deste marco depende" in da_auditoria
     assert "Peça a alguém com a permissão de gerir a comissão" in da_auditoria
-    assert "Apurar a ocupação deste marco depende" not in da_gestao
+    assert "Definir quem ocupa cada vaga deste marco depende" not in da_gestao

@@ -340,7 +340,7 @@ def test_na_publicacao_o_nivel_da_classificacao_nomeia_e_so_abre_para_quem_alcan
     trilha = trilha_unica_no_cabecalho(historico)
     niveis_em_ordem(trilha, [*ate_o_edital(edital), "Classificação ›"])
     assert classificacao(certame) not in trilha
-    termina_em(trilha, "Resultados divulgados")
+    termina_em(trilha, "Publicação dos resultados")
     assert comeca_pelo_titulo(historico)
 
     identificar(client, "maria", ["publicador"])

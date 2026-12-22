@@ -1,5 +1,5 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Conferir emissão — {{ marco.name }}{% endblock %}
+{% block titulo %}Conferir — {% nome_do_ato "ordem" %} — {{ marco.name }}{% endblock %}
 {% comment %}
 A trilha volta **ao recorte que se está conferindo** (034, FR-497). Sem a `?lista=`, ela leva à
 ampla concorrência: quem sobe a trilha de uma conferência de PPI cai noutro recorte, e a tela que
@@ -8,7 +8,8 @@ abre é legítima — o que torna o desvio silencioso.
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ url_do_recorte }}">{{ marco.name }}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">{% endblock %}
 {% block conteudo %}
-<h1>Confira antes de emitir</h1>
+<h1>Confira antes de classificar a lista</h1>
+<p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
 <div class="conducao">
 <p class="sub">{{ marco.name }} — {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}</p>
 
@@ -21,7 +22,7 @@ Esta tela **não repete a ordem**: ela está na anterior, inteira, e reimprimi-l
 começar de novo em vez de terminar. O que ela declara é o que o clique constitui — quantas posições,
 quantas ficam sem, o que este ato sucede e quais decisões ele executa.
 {% endcomment %}
-<p class="ajuda">Emitir grava um <strong>ato imutável</strong>, com a ordem que o sistema recalcula no
+<p class="ajuda">Classificar grava um <strong>ato imutável</strong>, com a ordem que o sistema recalcula no
   momento da emissão: esta tela não envia posição, pontuação nem desempate. Corrigir depois é emitir
   uma ordem sucessora, com motivo, e esta continua registrada.</p>
 
@@ -32,7 +33,7 @@ que a confirmação seja sobre o que **esta** tela declara.
 {% endcomment %}
 {% if calculo_mudou %}
 <p class="aviso" role="status"><strong>O cálculo mudou desde que você abriu a ordem.</strong>
-  O que está declarado abaixo é o resultado de agora — confira antes de emitir.</p>
+  O que está declarado abaixo é o resultado de agora — confira antes de classificar.</p>
 {% endif %}
 
 {% if obsoleto %}
@@ -136,7 +137,7 @@ Os grupos sem posição continuam inteiros, com os protocolos: são o que a pess
   <input type="hidden" name="decisao" value="{{ decisao.id }}">
   {% endfor %}
   <p class="salvar">
-    <button type="submit" class="botao perigoso">Emitir a ordem</button>
+    <button type="submit" class="botao perigoso">{% nome_do_ato "ordem" %}</button>
     {% comment %}
     **Cancelar volta ao recorte, e não ao marco** (034). Cancelar uma emissão e reaparecer noutro
     recorte é pior do que um erro: a tela seguinte é válida, mostra uma ordem verdadeira, e a única

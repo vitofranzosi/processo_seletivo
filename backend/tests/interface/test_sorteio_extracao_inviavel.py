@@ -34,7 +34,7 @@ RETIFICADO = (
     "A extração já foi trocada por Retificação, mas esta relação continua presa à extração antiga."
 )
 # O botão de fixar desde a `142` ("Fixar os N participantes desta lista").
-BOTAO = "participantes desta lista</button>"
+BOTAO = "Congelar a relação desta lista, com "
 
 
 def _amanha():
