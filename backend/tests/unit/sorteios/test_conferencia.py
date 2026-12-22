@@ -140,9 +140,7 @@ def test_mensagem_da_referencia_invalida():
     mensagem = c.mensagem(_situacao("6106-9"), c.SUBMISSAO)
     assert '"6106-9"' in mensagem
     assert "só pelo número" in mensagem
-    assert "informe só o número do concurso, como 6106 — sem dígito verificador, texto ou ano" in (
-        mensagem
-    )
+    assert "informe só o número do concurso, sem dígito verificador, texto ou ano" in (mensagem)
     assert c.mensagem_da_forma("6106-9") == mensagem
 
 

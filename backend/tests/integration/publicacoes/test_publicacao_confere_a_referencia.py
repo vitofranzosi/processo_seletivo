@@ -219,7 +219,7 @@ def test_dois_marcos_e_o_comum_fazem_uma_consulta_e_um_impeditivo(api_client, em
     assert resposta.status_code == 422, resposta.content
     corpo = resposta.content.decode("utf-8")
     assert corpo.count("já foi realizado") == 1
-    assert "O marco M1: O concurso 6113 da Loteria Federal já foi realizado" in corpo
+    assert "Sorteio próprio do marco M1: O concurso 6113 da Loteria Federal já foi" in corpo
     assert caixa.chamadas_ao_ultimo == 1
     assert caixa.chamadas_por_numero == [6113]
 

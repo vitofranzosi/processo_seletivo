@@ -51,7 +51,7 @@ CONTEXTO = {
         "depois": "A ordem fica gravada e pode ser verificada; divulgá-la como resultado é o passo "
         "de quem publica resultado.",
         "irreversivel": "Não se refaz: a mesma lista e a mesma semente dão sempre a mesma ordem. "
-        "Corrigir é anular, com relação e ocorrência novas.",
+        "Corrigir é anular, com relação e extração novas.",
     },
     ORDEM_SORTEADA: {
         "precisa": "O sorteio da lista realizado.",

@@ -320,6 +320,10 @@ QUEM_CARREGA = {
         "retificacao_detalhe.html",
     },
     "interface/grupos/vista.css": {"compor_classificacao.html", "compor_perfis.html"},
+    # O ponto do mapa do certame e a marca dos modelos de Etapa, que o sorteio reusa (207).
+    "interface/grupos/mapa-do-certame.css": {"compor_classificacao.html", "compor_revisao.html"},
+    "interface/grupos/marca-do-modelo.css": {"compor_classificacao.html", "compor_etapas.html"},
+    "interface/telas/compor-classificacao.css": {"compor_classificacao.html"},
     # O relatório consolidado (100): a escolha do conjunto e a camada executiva dividem a folha.
     "interface/telas/relatorio-consolidado.css": {
         "relatorio_consolidado.html",

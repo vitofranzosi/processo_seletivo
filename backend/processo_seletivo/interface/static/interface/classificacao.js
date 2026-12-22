@@ -26,7 +26,7 @@
 
   /* ── Regras ──────────────────────────────────────────────────────────────────────────────── */
 
-  /** A forma da ordem; sob sorteio, se o marco usa o método comum ou declara o próprio. */
+  /** A forma da ordem; sob sorteio, qual sorteio o marco usa e o estado dele. */
   function ordem(dados) {
     var forma = dados.ordem || "";
     return dados.metodo ? forma + ", " + dados.metodo : forma;
@@ -112,24 +112,29 @@
     return controle ? String(controle.value || "").trim() : "";
   }
 
-  /* O método comum é o do alto da etapa, e se lê como o cartão o lê: declarado quando algum campo
-     dele tem valor. A resposta do cartão (`resumo-do-bloco`) é a mesma pergunta, feita no servidor. */
-  function temMetodoComum() {
-    return [].some.call(formulario.querySelectorAll('[name^="edital-draw-"]'), function (c) {
-      return valor(c) !== "";
-    });
+  function texto(elemento) {
+    return elemento ? elemento.textContent.replace(/\s+/g, " ").trim() : "";
   }
 
-  /* Sob sorteio, o bloco do método existe; o marco diverge do comum quando algum campo dele tem
-     valor — a definição que a 030 escreveu (FR-430), e não uma regra desta tela. */
+  /* O estado do sorteio do Edital, como o servidor o escreveu no resumo do bloco (207, FR-11112). */
+  function estadoDoEdital() {
+    return texto(document.getElementById("estado-edital-draw"));
+  }
+
+  /* Sob sorteio, o bloco do sorteio próprio existe; o marco o tem quando algum campo dele tem valor
+     — a definição que a 030 escreveu (FR-430), e não uma regra desta tela. O estado que segue o nome
+     é repetido do resumo do bloco: a linha não calcula impeditivo (053, FR-963). */
   function metodo(marco) {
     var bloco = marco.querySelector("[data-metodo-do-marco]");
     if (!bloco) return "";
     var proprio = [].some.call(bloco.querySelectorAll("[name]"), function (c) {
       return valor(c) !== "";
     });
-    var chave = proprio ? "proprio" : temMetodoComum() ? "comum" : "nenhum";
-    return bloco.getAttribute("data-resumo-" + chave) || "";
+    var nome = bloco.getAttribute("data-resumo-" + (proprio ? "proprio" : "comum")) || "";
+    var estado = proprio
+      ? texto(marco.querySelector('.resumo-do-bloco[id^="estado-"]'))
+      : estadoDoEdital();
+    return estado ? nome + ": " + estado : nome;
   }
 
   function lerMarco(marco) {
@@ -202,6 +207,166 @@
         celulas: resumo(dados),
       };
     },
+  });
+
+  /* **O cartão repete o estado do sorteio do Edital** (207, FR-11132), que está fora dele e muda
+     enquanto se preenche. O texto é o do servidor; aqui ele só é copiado. */
+  function repetirOEstadoDoEdital() {
+    [].forEach.call(lista.querySelectorAll("[data-estado-do-edital]"), function (lugarDoEstado) {
+      var estado = estadoDoEdital();
+      if (texto(lugarDoEstado) !== estado) lugarDoEstado.textContent = estado;
+    });
+    [].forEach.call(lista.querySelectorAll("[data-metodo-do-marco]"), function (bloco) {
+      var aviso = bloco.closest("fieldset.marco").querySelector("[data-usa-o-do-edital]");
+      if (!aviso) return;
+      aviso.hidden = [].some.call(bloco.querySelectorAll("[name]"), function (c) {
+        return valor(c) !== "";
+      });
+    });
+  }
+  function aoChegarALeitura() {
+    repetirOEstadoDoEdital();
+    montada.atualizarTodas();
+  }
+  // A leitura chega por trechos fora de banda, e o último evento é o do pedido.
+  formulario.addEventListener("htmx:afterRequest", function (evento) {
+    var caminho = (evento.detail.pathInfo || {}).requestPath || "";
+    if (caminho.indexOf("/leitura-do-sorteio") !== -1) aoChegarALeitura();
+  });
+  /* **Pedido que falha não pode deixar a leitura antiga na tela**: ela afirma o que o Edital vai
+     declarar, e passaria a afirmar o que já não está nos campos. */
+  function aLeituraFalhou(evento) {
+    var caminho = (evento.detail.pathInfo || {}).requestPath || "";
+    if (caminho.indexOf("/leitura-do-sorteio") === -1) return;
+    var prefixo = (/[?&]prefixo=([\w-]+)/.exec(caminho) || [])[1];
+    var linha = document.getElementById("data-" + prefixo);
+    if (linha) {
+      linha.textContent =
+        "Não foi possível atualizar esta leitura, e o que ela mostrava pode não valer mais. " +
+        "Salve o rascunho para conferir a data.";
+    }
+  }
+  formulario.addEventListener("htmx:responseError", aLeituraFalhou);
+  formulario.addEventListener("htmx:sendError", aLeituraFalhou);
+  // O cartão recomposto pelo servidor traz o estado gravado; o da tela pode já ser outro.
+  formulario.addEventListener("htmx:afterSettle", repetirOEstadoDoEdital);
+
+  /* ── As ações do bloco do sorteio (207) ────────────────────────────────────────────────────
+
+     Todas só mexem nos campos da tela, e quem grava continua sendo o envio. Um `change` só, no
+     fim, pede a leitura e marca o rascunho como alterado. */
+  function campoDoSorteio(prefixo, nome) {
+    return document.getElementById(prefixo + "-" + nome);
+  }
+  function avisarMudanca(campo) {
+    campo.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  /* Com um Evento escolhido e nada digitado, o campo da data é um segundo lugar para a mesma
+     resposta (FR-11146). Com data digitada ele fica: é ela que vale. */
+  function mostrarODigitado() {
+    [].forEach.call(formulario.querySelectorAll('[name$="-occurrenceEvent"]'), function (lista) {
+      var campo = document.getElementById(lista.id.replace(/Event$/, "At"));
+      if (campo) campo.hidden = !!lista.value && !campo.value;
+    });
+  }
+
+  /* **A resposta da Caixa vale para os campos de quando foi pedida** (FR-11156). Mudou um deles,
+     ela sai, e o pedido que ainda não voltou é abandonado: chegaria falando do número anterior. */
+  function esquecerAConferencia(prefixo) {
+    var lugar = document.getElementById("conferencia-" + prefixo);
+    if (!lugar) return;
+    var botao = formulario.querySelector('[hx-target="#conferencia-' + prefixo + '"]');
+    if (botao && window.htmx) window.htmx.trigger(botao, "htmx:abort");
+    lugar.textContent = "";
+  }
+  ["input", "change"].forEach(function (tipo) {
+    formulario.addEventListener(tipo, function (evento) {
+      var achado = /^(.+-draw)-(source|occurrence|occurrenceAt|occurrenceEvent)$/.exec(
+        evento.target.name || ""
+      );
+      if (achado) esquecerAConferencia(achado[1]);
+    });
+  });
+
+  var preenchendo = false;
+  function preencher(prefixo, valores) {
+    preenchendo = true;
+    var ultimo = null;
+    Object.keys(valores).forEach(function (nome) {
+      var campo = campoDoSorteio(prefixo, nome);
+      if (!campo) return;
+      campo.value = valores[nome];
+      ultimo = campo;
+    });
+    // As regras usuais trocam a fonte, e o `change` que sai é o do último campo.
+    esquecerAConferencia(prefixo);
+    if (ultimo) avisarMudanca(ultimo);
+    preenchendo = false;
+  }
+
+  var usuais = null;
+  formulario.addEventListener("click", function (evento) {
+    var botao = evento.target.closest("button");
+    if (!botao) return;
+    var prefixo = botao.dataset.usarADataDoEvento;
+    if (prefixo) {
+      campoDoSorteio(prefixo, "occurrenceAt").value = "";
+      var lista = campoDoSorteio(prefixo, "occurrenceEvent");
+      avisarMudanca(lista);
+      lista.focus();
+      return;
+    }
+    prefixo = botao.dataset.ficarComADigitada;
+    if (prefixo) {
+      var escolhido = campoDoSorteio(prefixo, "occurrenceEvent");
+      escolhido.value = "";
+      avisarMudanca(escolhido);
+      campoDoSorteio(prefixo, "occurrenceAt").focus();
+      return;
+    }
+    prefixo = botao.dataset.usarRegrasUsuais;
+    if (prefixo) {
+      usuais = JSON.parse(botao.dataset.valores);
+      // Só o vazio recebe a sugestão: o que alguém já escolheu não se troca por ela (FR-11151).
+      var ocupado = Object.keys(usuais).some(function (nome) {
+        return valor(campoDoSorteio(prefixo, nome)) !== "";
+      });
+      if (ocupado) return;
+      preencher(prefixo, usuais);
+      var aviso = document.getElementById("usuais-aplicadas-" + prefixo);
+      aviso.hidden = false;
+      aviso.focus();
+      return;
+    }
+    prefixo = botao.dataset.desfazerUsuais;
+    if (prefixo && usuais) {
+      var vazios = {};
+      Object.keys(usuais).forEach(function (nome) {
+        vazios[nome] = "";
+      });
+      preencher(prefixo, vazios);
+      document.getElementById("usuais-aplicadas-" + prefixo).hidden = true;
+      document.querySelector("#ajustar-" + prefixo + ">summary").focus();
+    }
+  });
+  /* Quem ajusta uma regra a tornou sua: "Desfazer" apagaria a escolha dela junto. */
+  formulario.addEventListener("input", function (evento) {
+    if (preenchendo || !evento.target.closest(".ajustar-regras")) return;
+    var aviso = document.getElementById("usuais-aplicadas-edital-draw");
+    if (aviso) aviso.hidden = true;
+  });
+  formulario.addEventListener("change", function (evento) {
+    if (/-occurrenceEvent$/.test(evento.target.name || "")) mostrarODigitado();
+  });
+  formulario.addEventListener("htmx:afterSettle", mostrarODigitado);
+  mostrarODigitado();
+
+  /* Escolher "por sorteio" abre o sorteio do Edital, que é onde se declara (207, FR-11131). */
+  formulario.addEventListener("change", function (evento) {
+    if (!/-orderProduction$/.test(evento.target.name || "")) return;
+    var bloco = document.getElementById("sorteio-do-edital");
+    if (bloco && evento.target.value === "POR_SORTEIO") bloco.open = true;
   });
 
   /* **O método comum mora fora dos cartões, e a linha o lê.** A forma da ordem de um marco de

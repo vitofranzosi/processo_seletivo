@@ -1,0 +1,11 @@
+{% load interface_extras %}{% comment %}
+A resposta do fragmento da 207: só trechos fora de banda, e cada um troca o **conteúdo** do seu lugar.
+Trocar o elemento apagaria a região viva, e o leitor de tela não anunciaria a data (UX-2801).
+{% endcomment %}
+<div hx-swap-oob="innerHTML:#estado-{{ p }}">{% include "interface/_sorteio_estado.html" %}</div>
+<div hx-swap-oob="innerHTML:#marca-{{ p }}">{% include "interface/_sorteio_marca.html" %}</div>
+<div hx-swap-oob="innerHTML:#data-{{ p }}">{% include "interface/_sorteio_data.html" %}</div>
+<div hx-swap-oob="innerHTML:#conferencia-do-concurso-{{ p }}">{% include "interface/_sorteio_conferencia.html" %}</div>
+<div hx-swap-oob="innerHTML:#regras-{{ p }}">{% include "interface/_sorteio_regras.html" %}</div>
+<div hx-swap-oob="innerHTML:#documento-{{ p }}">{% include "interface/_sorteio_documento.html" %}</div>
+{% if do_marco %}<div hx-swap-oob="innerHTML:#corte-{{ p }}">{% include "interface/_sorteio_corte.html" %}</div>{% else %}<div hx-swap-oob="innerHTML:#caminho-{{ p }}">{% include "interface/_sorteio_caminho.html" %}</div>{% endif %}

@@ -70,7 +70,7 @@ def test_a_tela_oferece_os_seis_campos_do_metodo(client, com_etapas):
     resposta = client.get(reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"]))
     corpo = resposta.content.decode()
 
-    assert "Método do sorteio, se este marco ordena por sorteio" in corpo
+    assert 'aria-label="Sorteio próprio deste marco"' in corpo
     for campo in ("algorithm", "source", "occurrence", "derivation"):
         assert f'name="marco-{PERFIL}-0-draw-{campo}"' in corpo
     assert f'name="marco-{PERFIL}-0-draw-normalizationRule"' in corpo
@@ -152,7 +152,7 @@ def test_metodo_pela_metade_e_recusado_nomeando_o_que_falta(client, com_etapas):
         "drawMethod": {k: v for k, v in _METODO_VALIDO.items() if k != "substitutionRule"},
     }
 
-    with pytest.raises(ProfileValidationError, match="substitutionRule"):
+    with pytest.raises(ProfileValidationError, match="Falta «Se a extração faltar"):
         validate_classification_milestones([incompleto])
 
 
@@ -163,7 +163,9 @@ def test_regra_de_normalizacao_fora_do_vocabulario_e_recusada_na_elaboracao():
         _validar_metodo_de_sorteio,
     )
 
-    with pytest.raises(ProfileValidationError, match="não publicada por este sistema"):
+    with pytest.raises(
+        ProfileValidationError, match="Formação da semente.*não aplica a regra declarada"
+    ):
         _validar_metodo_de_sorteio(
             {**_METODO_VALIDO, "normalization": {"rule": "O_QUE_A_COMISSAO_ACHAR", "text": "z"}}
         )
@@ -182,7 +184,7 @@ def test_um_algoritmo_que_o_sistema_nao_executa_e_recusado():
         _validar_metodo_de_sorteio,
     )
 
-    with pytest.raises(ProfileValidationError, match="não publicado por este sistema"):
+    with pytest.raises(ProfileValidationError, match="Algoritmo do sorteio.*não executa"):
         _validar_metodo_de_sorteio(
             {
                 **{k: v for k, v in _METODO_VALIDO.items()},
@@ -198,7 +200,9 @@ def test_uma_regra_de_substituicao_que_o_sistema_nao_executa_e_recusada():
         _validar_metodo_de_sorteio,
     )
 
-    with pytest.raises(ProfileValidationError, match="Regra de substituição não publicada"):
+    with pytest.raises(
+        ProfileValidationError, match="Se a extração faltar.*não aplica a regra declarada"
+    ):
         _validar_metodo_de_sorteio(
             {
                 **_METODO_VALIDO,
@@ -302,7 +306,7 @@ def test_a_tela_oferece_o_metodo_comum_no_passo_da_classificacao(client, com_eta
         reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"])
     ).content.decode()
 
-    assert "Método do sorteio comum a este Edital" in corpo
+    assert 'aria-label="Sorteio deste Edital"' in corpo
     for campo in ("algorithm", "source", "occurrence", "derivation"):
         assert f'name="edital-draw-{campo}"' in corpo
     assert 'name="edital-draw-qualifyingStageId"' not in corpo, (
@@ -325,8 +329,10 @@ def test_o_cartao_diz_que_usa_o_comum_e_diz_quando_diverge(client, com_etapas):
         reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"])
     ).content.decode()
 
-    assert "usa o <strong>método comum deste" in referencia
-    assert "o comum deste Edital" in referencia
+    assert re.search(
+        r"data-usa-o-do-edital>Este marco usa o\s+<strong>sorteio deste Edital", referencia
+    )
+    assert "não tem: usa o deste Edital" in referencia
 
     _compor(
         client,
@@ -341,7 +347,7 @@ def test_o_cartao_diz_que_usa_o_comum_e_diz_quando_diverge(client, com_etapas):
         reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"])
     ).content.decode()
 
-    assert "próprio — diverge do comum do Edital" in divergente
+    assert "data-usa-o-do-edital hidden" in divergente
 
 
 def test_gravar_outra_etapa_nao_apaga_o_metodo_comum(client, com_etapas):
@@ -411,9 +417,11 @@ def test_o_fragmento_do_marco_sabe_do_metodo_comum(client, com_etapas):
         },
     ).content.decode()
 
-    assert "o comum deste Edital" in recomposto
-    assert "ainda não declarado" not in recomposto
-    assert "usa o <strong>método comum deste" in recomposto
+    assert "não tem: usa o deste Edital" in recomposto
+    assert "<span data-estado-do-edital>não declarado" not in recomposto
+    assert re.search(
+        r"data-usa-o-do-edital>Este marco usa o\s+<strong>sorteio deste Edital", recomposto
+    )
 
 
 def test_a_recusa_do_metodo_comum_nao_apaga_o_que_foi_digitado(client, com_etapas):
@@ -577,27 +585,31 @@ def test_o_algoritmo_e_a_fonte_do_metodo_comum_tambem_sao_escolhidos(client, com
         assert not _re.search(rf'<input[^>]*name="{nome}"', corpo)
 
 
-def test_a_ocorrencia_ensina_forma_exemplo_e_consequencia(client, com_etapas):
+def test_o_concurso_ensina_forma_e_consequencia_sem_numero_para_copiar(client, com_etapas):
     """`FR-508` e `FR-509` — a formulação é a do campo do instante, três linhas abaixo.
 
     As três frases são testadas uma a uma porque cada uma responde a um pedaço do requisito: a
-    forma, o exemplo e a consequência. E a terceira é a que a varredura da amostra real mostrou ser
-    a que mais importa — a forma natural de escrever duplica a fonte, e é justamente a que não roda.
+    forma, a consequência e o que não repetir. A última é a que a varredura da amostra real mostrou
+    ser a que mais importa — a forma natural de escrever duplica a fonte, e é a que não roda.
+
+    **O número de exemplo saiu** (207, FR-11120): era o de um concurso já realizado, e quem o
+    copiava gravava um sorteio que a submissão recusa.
     """
     corpo = _com_marco_de_sorteio(client, com_etapas)
 
-    assert f'aria-describedby="ajuda-ocorrencia-{PERFIL}-0"' in corpo
-    ajuda = corpo.split(f'id="ajuda-ocorrencia-{PERFIL}-0"', 1)[1].split("</span>", 1)[0]
-    assert "terminando" in ajuda and "número" in ajuda, "a forma"
-    assert "5900" in ajuda, "o exemplo"
-    assert "deriva a ocorrência seguinte" in ajuda, "a consequência"
-    assert "A fonte já está declarada" in ajuda, "e que ali vai só a referência"
+    ajuda_id = f"ajuda-marco-{PERFIL}-0-draw-occurrence"
+    assert f'aria-describedby="{ajuda_id}"' in corpo
+    ajuda = corpo.split(f'id="{ajuda_id}"', 1)[1].split("</span>", 1)[0]
+    assert "Só o número: sem ano, dígito verificador" in ajuda, "a forma"
+    assert not re.search(r"\d{4}", ajuda), "nenhum número para copiar"
+    assert "sai a extração seguinte" in ajuda, "a consequência"
+    assert "nem nome da fonte" in ajuda, "e que ali vai só o número"
 
 
 def test_a_derivacao_em_prosa_continua_texto_livre_nas_duas_telas(client, com_etapas):
     """`FR-510` — o requisito que manda **não** fazer o que a auditoria parecia pedir.
 
-    Ele é prosa normativa: sai no documento com o rótulo *Derivação*, e nenhum caminho de execução
+    Ele é prosa normativa: sai no documento em *Qual concurso*, e nenhum caminho de execução
     o lê — quem deriva é a regra de substituição, que já é vocabulário fechado. Trocá-lo por um
     código removeria do Edital a frase que diz a norma em português.
     """
@@ -678,19 +690,17 @@ def test_a_opcao_herdada_nao_e_disabled_porque_disabled_nao_e_submetido(client, 
 def test_o_campo_pede_so_o_numero(client, com_etapas):
     """`FR-3643` da `116` — continua campo de texto, e a ajuda pede só o número na Loteria Federal.
 
-    O rótulo é o de `CAMPOS_DO_METODO`, o mesmo do documento publicado (035, FR-507, Princípio I);
-    o que muda é a ajuda e o exemplo. Nenhuma lista de concursos é oferecida.
+    O nome é o da tabela única (207, FR-11141). Nenhuma lista de concursos é oferecida.
     """
     corpo = _com_marco_de_sorteio(client, com_etapas)
 
     for nome in (f"marco-{PERFIL}-0-draw-occurrence", "edital-draw-occurrence"):
-        assert re.search(rf'<input type="text" id="[^"]*"\s+name="{nome}"', corpo), nome
+        assert re.search(rf'<input[^>]*type="text"[^>]*\sname="{nome}"', corpo), nome
         assert not re.search(rf'<select[^>]*name="{nome}"', corpo), "nenhuma lista de concursos"
-    for ajuda_id in (f"ajuda-ocorrencia-{PERFIL}-0", "ajuda-ocorrencia-comum"):
+    for ajuda_id in (f"ajuda-marco-{PERFIL}-0-draw-occurrence", "ajuda-edital-draw-occurrence"):
         ajuda = " ".join(corpo.split(f'id="{ajuda_id}"', 1)[1].split("</span>", 1)[0].split())
-        assert "só o" in ajuda and "número do concurso, como 6115" in ajuda, ajuda_id
-        assert "sem dígito verificador, texto ou ano" in ajuda, ajuda_id
-    assert 'placeholder="6115"' in corpo
+        assert "Só o número: " in ajuda, ajuda_id
+        assert "sem ano, dígito verificador nem nome da fonte" in ajuda, ajuda_id
 
 
 # ------------------------------------------------ a ocorrência explicada a quem enxerga (124)
@@ -703,18 +713,18 @@ def _sem_espacos(texto):
 def test_a_ajuda_da_etapa_explica_a_ocorrencia_a_quem_enxerga(client, com_etapas):
     """`FR-3966` — a explicação do campo existia só na descrição `.oculto`.
 
-    Quem enxerga via o rótulo e o exemplo 6115, sem saber o que é a ocorrência nem por que vai só o
+    Quem enxerga via o rótulo, sem saber o que é a ocorrência nem por que vai só o
     número. O conceito entra no `details.como-preencher` da etapa, e a descrição escondida continua
     apontada pelo campo (035, FR-508).
     """
     corpo = _com_marco_de_sorteio(client, com_etapas)
 
     bloco = re.search(r'<details class="como-preencher">(.*?)</details>', corpo, re.S).group(1)
-    assert f'<dt><a href="#marco-{PERFIL}-0">Ocorrência que fixará a semente</a></dt>' in bloco
+    assert '<dt><a href="#edital-draw-occurrence">Número do concurso</a></dt>' in bloco
     texto = _sem_espacos(bloco)
-    assert "É a extração da fonte pública cujos números viram a semente do sorteio" in texto
+    assert "O sorteio só vale com extração" in texto
     assert "posterior ao congelamento da relação de participantes" in texto
-    for ajuda_id in (f"ajuda-ocorrencia-{PERFIL}-0", "ajuda-ocorrencia-comum"):
+    for ajuda_id in (f"ajuda-marco-{PERFIL}-0-draw-occurrence", "ajuda-edital-draw-occurrence"):
         assert f'aria-describedby="{ajuda_id}"' in corpo, "a descrição continua apontada"
 
 
@@ -722,7 +732,8 @@ def test_a_ajuda_da_etapa_usa_as_frases_da_descricao_do_campo(client, com_etapas
     """`FR-3967` — a forma e a consequência com as palavras da descrição, e não com outras.
 
     Uma segunda redação para a mesma coisa é o que a FR-509 da `035` proíbe. As duas frases são
-    procuradas, palavra por palavra, nas três: a ajuda da etapa, a descrição do marco e a do comum.
+    procuradas, palavra por palavra: na ajuda da etapa e na descrição do marco. No bloco do
+    Edital, a forma está à vista e a consequência, no detalhe ao lado do campo (207, FR-11145).
     """
     corpo = _com_marco_de_sorteio(client, com_etapas)
 
@@ -731,17 +742,19 @@ def test_a_ajuda_da_etapa_usa_as_frases_da_descricao_do_campo(client, com_etapas
     )
     descricoes = [
         _sem_espacos(corpo.split(f'id="{ajuda_id}">', 1)[1].split("</span>", 1)[0])
-        for ajuda_id in (f"ajuda-ocorrencia-{PERFIL}-0", "ajuda-ocorrencia-comum")
+        for ajuda_id in (f"ajuda-marco-{PERFIL}-0-draw-occurrence", "ajuda-edital-draw-occurrence")
     ]
     for frase in (
-        "Na Loteria Federal, só o número do concurso, como 6115 — sem dígito verificador, texto ou "
-        "ano.",
-        "É do número final que a regra de substituição deriva a ocorrência seguinte quando a fonte "
-        "não publica; sem ele, não há substituta e prosseguir exige Retificação.",
+        "Só o número: sem ano, dígito verificador nem nome da fonte.",
+        "É do número final que sai a extração seguinte, quando a fonte não publica a declarada; "
+        "sem ele, não há substituta e prosseguir exige Retificação.",
     ):
         assert frase in bloco, frase
-        for descricao in descricoes:
-            assert frase in descricao, frase
+        assert frase in descricoes[0], frase
+        assert frase in _sem_espacos(
+            corpo.split('id="sorteio-edital-draw"', 1)[1].split('id="caminho-edital-draw"', 1)[0]
+        ), frase
+    assert descricoes[1] == "Só o número: sem ano, dígito verificador nem nome da fonte."
 
 
 def test_metodo_que_espera_a_extracao_volta_para_a_tela(client, com_etapas):

@@ -34,12 +34,12 @@ def _abrir(client, certame):
 def test_a_tela_mostra_o_universo_o_metodo_e_o_estado_da_ocorrencia(certame, client):
     corpo = _abrir(client, certame)
 
-    assert "Método declarado no Edital" in corpo
-    assert "Ocorrência da fonte" in corpo
+    assert "Sorteio declarado no Edital" in corpo
+    assert "Extração da fonte" in corpo
     assert "ainda não foi observada" in corpo
     # **O botão nomeia a referência**, e não a fonte genérica: quem observa precisa saber qual
     # extração vai buscar, e é a regra publicada — não a pessoa — que diz qual é (FR-015).
-    assert f"Obter a semente pública: ocorrência {METODO['occurrence']} na fonte" in corpo
+    assert f"Obter a semente pública: extração {METODO['occurrence']} na fonte" in corpo
     assert METODO["occurrence"] in corpo
 
 
@@ -162,7 +162,7 @@ def test_a_anulacao_e_percorrivel_pela_tela(certame, client):
 
     # 2 · com sorteio, a tela ensina a ordem e diz o que falta — sem pedir UUID
     corpo = _abrir(client, certame)
-    assert "Retificar o Edital para declarar a ocorrência nova" in corpo
+    assert "Retificar o Edital para declarar a extração nova" in corpo
     assert "Faltam os insumos do sucessor" in corpo
     assert 'name="relacao_id" required' not in corpo, "não se digita UUID de relação"
     assert "Publicar relação nova, sucedendo a atual" in corpo, "o passo 2 continua alcançável"

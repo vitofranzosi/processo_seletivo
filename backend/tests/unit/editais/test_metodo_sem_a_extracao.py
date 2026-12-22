@@ -26,7 +26,7 @@ from processo_seletivo.editais.domain.validation import (
 from processo_seletivo.sorteios.application import conferencia
 from tests.fixtures.edital import DRAW_METHOD, complete_draft
 
-INDICACAO = ("ainda não declara a extração", "etapa Classificação", "calendário oficial")
+INDICACAO = ("Falta declarar a extração", "etapa Classificação", "calendário oficial")
 
 
 def _sem(*campos, fonte="Loteria Federal", vazio=False):
@@ -76,8 +76,8 @@ def test_a_gravacao_admite_o_metodo_sem_a_extracao(vazio, fonte):
 @pytest.mark.parametrize(
     ("falta", "o_que_e"),
     [
-        ("occurrence", "a ocorrência concreta que fixará a semente"),
-        ("occurrenceAt", "o instante publicado em que a ocorrência acontece"),
+        ("occurrence", "Falta «Número do concurso»"),
+        ("occurrenceAt", "Falta «Quando a extração acontece»"),
     ],
 )
 def test_um_sem_o_outro_continua_pela_metade(falta, o_que_e):
@@ -91,7 +91,7 @@ def test_o_resto_do_metodo_continua_exigido_na_gravacao():
     metodo = _sem("occurrence", "occurrenceAt", "substitutionRule")
     with pytest.raises(ProfileValidationError) as recusa:
         validate_classification_milestones([_marco(metodo)])
-    assert "substitutionRule" in str(recusa.value)
+    assert "Falta «Se a extração faltar" in str(recusa.value)
 
 
 def test_o_padrao_do_metodo_comum_exige_a_extracao():

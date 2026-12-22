@@ -104,7 +104,7 @@ def observar_ocorrencia(
         raise DomainError(
             "source_unreachable",
             f"{fonte} não entregou a extração agora, e por isso nada foi registrado: a "
-            f"ocorrência {referencia!r} continua sendo a que vale, e observá-la de novo é o "
+            f"extração {referencia!r} continua sendo a que vale, e observá-la de novo é o "
             "próximo passo. Falha de acesso não é ausência de extração — registrá-la como "
             "indisponibilidade descartaria a extração que o Edital declarou. "
             f"{observacao.evidencia}",
@@ -117,7 +117,7 @@ def observar_ocorrencia(
         # seguinte — devolvendo à mesa a escolha da ocorrência, com aparência de automatismo.
         raise DomainError(
             "occurrence_not_due_yet",
-            f"A ocorrência {referencia!r} está publicada para "
+            f"A extração {referencia!r} está publicada para "
             f"{timezone.localtime(ocorre_em).strftime('%d/%m/%Y às %H:%M')}, e ainda não chegou. "
             "Antes desse instante, a fonte não ter publicado significa que ela ainda não "
             "publicou — e não que não publicará. Observe depois da hora declarada.",
@@ -163,6 +163,8 @@ def observar_ocorrencia(
             reason=(
                 observacao.evidencia
                 if observacao.indisponivel
+                # Vai para a trilha, e continua como os registros anteriores: a 207 mudou o que as
+                # telas dizem, e não o que se grava.
                 else f"Ocorrência {referencia} de {fonte} observada."
             ),
             idempotency_key=idempotency_key,

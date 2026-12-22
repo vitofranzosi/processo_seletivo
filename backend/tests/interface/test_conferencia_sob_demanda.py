@@ -195,3 +195,49 @@ def test_na_tela_do_sorteio_le_o_metodo_publicado(
     corpo = resposta.content.decode()
     assert resposta.status_code == 200
     assert "Não é possível congelar a relação: o concurso 6113" in corpo
+
+
+@pytest.mark.django_db
+def test_com_o_numero_em_branco_responde_o_ultimo_concurso(client, com_etapas, caixa):
+    """207, FR-11154: de onde contar, numa chamada só, e sem propor o número da extração."""
+    caixa.usar_gravacao()
+    corpo = _conferir_na_composicao(client, com_etapas, "edital-draw", "").content.decode()
+
+    assert 'class="resultado-da-conferencia informa"' in corpo
+    assert "O último concurso da Loteria Federal é o 6114, de " in corpo
+    assert "Conte as extrações a partir dele até o dia escolhido." in corpo
+    assert (caixa.chamadas_ao_ultimo, caixa.chamadas_por_numero) == (1, [])
+
+
+@pytest.mark.django_db
+def test_com_o_numero_em_branco_e_a_caixa_fora_diz_o_motivo(client, com_etapas, caixa):
+    caixa.fora_do_ar()
+    corpo = _conferir_na_composicao(client, com_etapas, "edital-draw", "").content.decode()
+    assert 'class="resultado-da-conferencia adverte"' in corpo
+    assert "Não foi possível saber o último concurso: a Caixa não respondeu a tempo" in corpo
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("ocorrencia", "frase"),
+    [("", "O último concurso da Loteria Federal"), ("6116", "ainda não realizado na consulta de")],
+)
+def test_sem_fonte_escolhida_pergunta_a_loteria_federal(
+    client, com_etapas, caixa, ocorrencia, frase
+):
+    """207, FR-11155: na tela, o botão vem antes das regras."""
+    caixa.usar_gravacao()
+    corpo = _conferir_na_composicao(
+        client, com_etapas, "edital-draw", ocorrencia, fonte=""
+    ).content.decode()
+    assert frase in corpo
+    assert "«Fonte dos números» ainda não foi escolhida" in corpo
+
+
+@pytest.mark.django_db
+def test_a_fonte_de_demonstracao_tambem_responde_o_ultimo(client, com_etapas, caixa):
+    corpo = _conferir_na_composicao(
+        client, com_etapas, "edital-draw", "", fonte="Fonte de demonstração"
+    ).content.decode()
+    assert "é o 5000, de quarta-feira, 26/08/2015" in corpo
+    assert caixa.chamadas == 0

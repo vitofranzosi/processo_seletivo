@@ -307,7 +307,7 @@ def test_a_relacao_congelada_no_dia_da_extracao_recebe_o_diagnostico_e_a_saida(
     passos = [
         "trocando a extração por uma",
         "<li>Publique a relação nova, sucedendo esta",
-        "<li>Observe a nova ocorrência e realize o sorteio.",
+        "<li>Observe a nova extração e realize o sorteio.",
     ]
     assert all(passo in corpo for passo in passos)
     assert [corpo.index(passo) for passo in passos] == sorted(

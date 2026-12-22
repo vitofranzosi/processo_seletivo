@@ -79,7 +79,7 @@ def test_a_mensagem_diz_o_marco_a_fonte_o_dia_o_fim_e_o_que_mudar():
     """Seção 1 do contrato de mensagens: tudo o que quem elabora precisa para corrigir."""
     (achado,) = _achados(_edital_72())
 
-    assert "O marco M1" in achado.message
+    assert "O sorteio próprio do marco M1" in achado.message
     assert "Loteria Federal" in achado.message
     assert "28/10/2026" in achado.message
     assert "28/10/2026 às 09:00" in achado.message, "o fim por extenso, no fuso institucional"
@@ -119,7 +119,7 @@ def test_o_metodo_comum_e_acusado_uma_vez_no_caminho_dele():
     (achado,) = _achados(rascunho)
 
     assert achado.path == "/drawMethod"
-    assert "O método comum a este Edital" in achado.message
+    assert "O sorteio deste Edital" in achado.message
 
 
 def test_dois_marcos_com_metodo_proprio_tem_um_achado_cada():

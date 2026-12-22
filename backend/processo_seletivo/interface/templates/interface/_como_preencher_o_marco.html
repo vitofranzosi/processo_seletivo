@@ -49,32 +49,41 @@ dada, que é o passo anterior ao que ela procurava.
     preenche não tem como consultar. O conteúdo que as duas leituras produziram fica; a citação
     sai. Aqui elas são lidas uma vez, e por todo mundo.
     {% endcomment %}
-    <dt><a href="#{{ ancora }}">Método do sorteio</a></dt>
-    <dd>Só para o marco que ordena por sorteio: responda isso na primeira pergunta do cartão e os
-      campos aparecem. Declarado aqui, o método é conteúdo publicado do Edital — alterá-lo depois
-      exige Retificação, e nunca implantação de software. Na prática, o sorteio costuma vir
-      <strong>antes</strong> da análise documental: quando é o caso, não há Etapa que habilite a
-      participar, e entram todas as inscrições submetidas do <dfn>recorte</dfn> — que é a lista em
-      que a pessoa concorre: a ampla concorrência, ou uma Modalidade de Concorrência que este
-      Perfil declare.</dd>
+    <dt><a href="#sorteio-do-edital">Sorteio deste Edital</a></dt>
+    <dd>Só para o marco que ordena por sorteio: responda isso na primeira pergunta do cartão. O sorteio
+      se declara uma vez, no alto desta etapa, e vale para todos os marcos; um marco só tem sorteio
+      próprio quando precisa ser diferente, e então o dele vale por inteiro. É conteúdo publicado do
+      Edital — alterá-lo depois exige Retificação. O sorteio só vale com extração posterior ao
+      congelamento da relação de participantes: é o que prova que a lista foi fechada sem conhecer o
+      resultado. Na prática, o sorteio costuma vir <strong>antes</strong> da análise documental: quando
+      é o caso, não há Etapa que habilite a participar, e entram todas as inscrições enviadas do
+      <dfn>recorte</dfn> — que é a lista em que a pessoa concorre: a ampla concorrência, ou uma
+      Modalidade de Concorrência que este Perfil declare. O botão <q>Conferir na Caixa</q> diz se o
+      concurso já foi realizado, sem gravar nada.</dd>
     {% comment %}
-    **A explicação do campo da ocorrência existia só para leitor de tela** (124, FR-3966). Ela mora
-    na descrição `.oculto` do campo, no marco e no comum, e quem enxerga via o rótulo e o exemplo
-    6115 — sem saber o que é a ocorrência nem por que o número. O conceito vem para cá, onde a
-    etapa inteira o alcança; a descrição escondida continua onde está, porque é ela que o campo
-    anuncia (035, FR-508). As frases da forma e da consequência são as dela, palavra por palavra:
-    uma segunda redação para a mesma coisa é o que a FR-509 da `035` proíbe. O link vai ao cartão,
-    como o do método, porque o campo só existe depois da primeira resposta.
+    **Um item por campo, com a frase do próprio campo** (207, FR-11133): dos dez, só dois tinham
+    explicação aqui. A frase vem da mesma tabela que o campo lê (035, FR-509; 124, FR-3967).
     {% endcomment %}
-    <dt><a href="#{{ ancora }}">Ocorrência que fixará a semente</a></dt>
-    <dd>É a extração da fonte pública cujos números viram a semente do sorteio — na Loteria
-      Federal, um concurso. O sorteio só vale com extração posterior ao congelamento da relação de
-      participantes: é o que prova que a lista foi fechada sem conhecer o resultado. No campo vai só
-      a referência, no método do marco e no comum. Na Loteria Federal, só o número do concurso,
-      como 6115 — sem dígito verificador, texto ou ano. É do número final que a regra de
-      substituição deriva a ocorrência seguinte quando a fonte não publica; sem ele, não há
-      substituta e prosseguir exige Retificação. O botão <q>Conferir na Caixa</q>, ao lado do
-      campo, diz se o concurso já foi realizado, sem gravar nada.</dd>
+    <dt><a href="#edital-draw-occurrenceAt">{% nome_no_sorteio "occurrenceAt" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "occurrenceAt" %}</dd>
+    <dt><a href="#edital-draw-occurrence">{% nome_no_sorteio "occurrence" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "occurrence" %}</dd>
+    <dt><a href="#edital-draw-derivation">{% nome_no_sorteio "derivation" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "derivation" %}</dd>
+    <dt><a href="#edital-draw-algorithm">{% nome_no_sorteio "algorithm" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "algorithm" %}</dd>
+    <dt><a href="#edital-draw-source">{% nome_no_sorteio "source" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "source" %}</dd>
+    <dt><a href="#edital-draw-normalizationRule">{% nome_no_sorteio "normalization/rule" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "normalization/rule" %}</dd>
+    <dt><a href="#edital-draw-normalizationText">{% nome_no_sorteio "normalization/text" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "normalization/text" %}</dd>
+    <dt><a href="#edital-draw-substitutionRule">{% nome_no_sorteio "substitutionRule/rule" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "substitutionRule/rule" %}</dd>
+    <dt><a href="#edital-draw-substitutionText">{% nome_no_sorteio "substitutionRule/text" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "substitutionRule/text" %}</dd>
+    <dt><a href="#{{ ancora }}">{% nome_no_sorteio "qualifyingStageId" %}</a></dt>
+    <dd>{% ajuda_no_sorteio "qualifyingStageId" %}</dd>
     <dt><a href="#{{ ancora }}-cutTargetKind">Regra de corte</a></dt>
     <dd>Quantos progridem é o interruptor: sem ele, o marco não corta e a Etapa seguinte recebe
       todos os habilitados. A <dfn>faixa</dfn> é o trecho da ordem que o ato de corte publicou —

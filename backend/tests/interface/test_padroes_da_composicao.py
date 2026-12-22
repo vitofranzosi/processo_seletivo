@@ -172,7 +172,8 @@ def test_a_classificacao_oferece_os_eventos_do_cronograma(client, tres_perfis):
     corpo = client.get(_url(tres_perfis)).content.decode()
 
     assert re.search(
-        r'<option value="2026-11-20T20:00:00-03:00">Sorteio eletrônico — 20/11/2026 20:00',
+        r'<option value="2026-11-20T20:00:00-03:00">'
+        r"Sorteio eletrônico — sexta-feira, 20/11/2026 20:00",
         corpo,
     )
 

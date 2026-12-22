@@ -30,7 +30,12 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from uuid import UUID
 
-from processo_seletivo.editais.domain import cadastro_de_reserva, marcos, residencia
+from processo_seletivo.editais.domain import (
+    cadastro_de_reserva,
+    marcos,
+    nomes_do_sorteio,
+    residencia,
+)
 from processo_seletivo.editais.domain import etapas as etapas_do_dominio
 from processo_seletivo.editais.domain.calendario import (
     ano_do_evento,
@@ -2687,7 +2692,7 @@ def _coerencia_do_metodo_de_sorteio(snapshot: dict, *, ato: str) -> list[Validat
                 ValidationFinding(
                     severity=Severity.BLOCKING_ERROR,
                     code="common_draw_method_invalid",
-                    message=f"Método do sorteio comum a este Edital: {recusa}",
+                    message=f"{nomes_do_sorteio.SORTEIO_DO_EDITAL}: {recusa}",
                     path="/drawMethod",
                 )
             )
@@ -2704,7 +2709,9 @@ def _coerencia_do_metodo_de_sorteio(snapshot: dict, *, ato: str) -> list[Validat
                     ValidationFinding(
                         severity=Severity.BLOCKING_ERROR,
                         code="draw_method_invalid",
-                        message=f"Marco {marco.get('code', '')}: {recusa}",
+                        message=(
+                            f"{nomes_do_sorteio.sorteio_do_marco(_marco_nomeado(marco))}: {recusa}"
+                        ),
                         path=(
                             f"/profiles/id={perfil.get('id', '')}"
                             f"/classificationMilestones/id={marco.get('id', '')}/drawMethod"
@@ -3160,9 +3167,9 @@ def _metodo_do_sorteio_publicavel(snapshot: dict, *, ato: str) -> list[Validatio
                     severity=Severity.BLOCKING_ERROR,
                     code="drawn_milestone_without_method",
                     message=(
-                        f"O marco {_marco_nomeado(marco)} ordena por sorteio e não publica método "
-                        "— nem próprio, nem comum a este Edital. Sem o método publicado ninguém "
-                        "consegue conferir o sorteio contra a norma. Declare-o na etapa "
+                        f"O marco {_marco_nomeado(marco)} ordena por sorteio, e o sorteio não "
+                        "está declarado — nem o deste Edital, nem um próprio do marco. Sem ele "
+                        "publicado, ninguém consegue conferir o resultado. Declare-o na etapa "
                         "Classificação."
                     ),
                     path=(
@@ -3180,6 +3187,41 @@ EXTRACAO_INVIAVEL = "draw_occurrence_not_after_registration"
 # um código só, a advertência sumiria justamente onde a FR-2656 a quer. É a armadilha que
 # `_etapa_sem_resultado` já registra.
 EXTRACAO_INVIAVEL_NA_RETIFICACAO = "draw_occurrence_not_after_registration_on_retification"
+
+
+def fim_das_inscricoes(snapshot: dict, agora: datetime) -> datetime | None:
+    """O fim que o congelamento obedece, ou `None` quando não há um fim a comparar (`102`).
+
+    Sem período marcado, com mais de um, com o período cancelado ou sem término, não há. A tela da
+    composição pergunta aqui a mesma coisa que a publicação (207, FR-11111, FR-11122).
+    """
+    marcados = sum(
+        1
+        for _, evento in _eventos_bem_formados(snapshot)
+        if evento.get("isRegistrationPeriod") is True
+    )
+    if marcados != 1:
+        return None
+    periodo = periodo_de_inscricoes(snapshot, agora, suspensao=SO_PELAS_DATAS)
+    return None if periodo.cancelado else periodo.fim
+
+
+def limite_da_extracao(metodo: dict) -> datetime | None:
+    """A partir de quando a extração vale, para fonte que publica só a data (`102`)."""
+    from processo_seletivo.sorteios.domain import viabilidade
+    from processo_seletivo.sorteios.infrastructure.fontes import publica_so_a_data
+
+    return viabilidade.limite_previsto(
+        metodo.get("occurrenceAt"), so_a_data=publica_so_a_data(metodo.get("source"))
+    )
+
+
+def limite_inviavel(metodo: dict, fim: datetime | None) -> datetime | None:
+    """O limite da extração, quando nenhum congelamento cabe antes dele; senão, `None`."""
+    from processo_seletivo.sorteios.domain import viabilidade
+
+    limite = limite_da_extracao(metodo)
+    return limite if viabilidade.inviavel(limite, fim) else None
 
 
 def _extracao_inviavel(
@@ -3210,20 +3252,11 @@ def _extracao_inviavel(
         _validar_metodo_de_sorteio,
         validate_common_draw_method,
     )
-    from processo_seletivo.sorteios.domain import viabilidade
-    from processo_seletivo.sorteios.infrastructure.fontes import publica_so_a_data
 
     if ato not in (ATO_DE_PUBLICACAO, ATO_DE_RETIFICACAO):
         return []
-    marcados = sum(
-        1
-        for _, evento in _eventos_bem_formados(snapshot)
-        if evento.get("isRegistrationPeriod") is True
-    )
-    if marcados != 1:
-        return []
-    periodo = periodo_de_inscricoes(snapshot, agora, suspensao=SO_PELAS_DATAS)
-    if periodo.fim is None or periodo.cancelado:
+    fim = fim_das_inscricoes(snapshot, agora)
+    if fim is None:
         return []
     na_publicacao = ato == ATO_DE_PUBLICACAO
 
@@ -3243,16 +3276,14 @@ def _extracao_inviavel(
         if not isinstance(metodo, dict):
             return None
         fonte = metodo.get("source")
-        limite = viabilidade.limite_previsto(
-            metodo.get("occurrenceAt"), so_a_data=publica_so_a_data(fonte)
-        )
-        if not viabilidade.inviavel(limite, periodo.fim):
+        limite = limite_inviavel(metodo, fim)
+        if limite is None:
             return None
         dia = limite.strftime("%d/%m/%Y")
-        dia_do_fim = periodo.fim.astimezone(ZONA).strftime("%d/%m/%Y")
+        dia_do_fim = fim.astimezone(ZONA).strftime("%d/%m/%Y")
         mensagem = (
             f"{alvo} declara a extração de {fonte} em {dia}, e as inscrições terminam em "
-            f"{_por_extenso(periodo.fim)}. {fonte} publica só a data da extração, sem o horário, e "
+            f"{_por_extenso(fim)}. {fonte} publica só a data da extração, sem o horário, e "
             "a data vale a partir de 00h00: a relação de participantes precisaria ser congelada "
             f"antes de {dia}, mas ela só pode ser congelada depois do fim das inscrições. Com este "
             "cronograma, o sorteio será sempre recusado. "
@@ -3297,7 +3328,7 @@ def _extracao_inviavel(
                     continue
                 encontrado = achado(
                     marco["drawMethod"],
-                    alvo=f"O marco {_marco_nomeado(marco)}",
+                    alvo=f"O sorteio próprio do marco {_marco_nomeado(marco)}",
                     caminho=(
                         f"/profiles/id={perfil.get('id', '')}"
                         f"/classificationMilestones/id={identidade}/drawMethod"
@@ -3308,7 +3339,7 @@ def _extracao_inviavel(
             else:
                 governados_pelo_comum.append(identidade)
     if governados_pelo_comum and bem_formado(comum):
-        encontrado = achado(comum, alvo="O método comum a este Edital", caminho="/drawMethod")
+        encontrado = achado(comum, alvo="O sorteio deste Edital", caminho="/drawMethod")
         if encontrado is not None:
             findings.append(encontrado)
     return findings
@@ -4744,7 +4775,8 @@ def _textos_do_metodo(metodo, caminho, lugar):
     """Os campos do método de sorteio que o documento imprime — o `text`, quando é par."""
     if not isinstance(metodo, dict):
         return
-    for campo, _, rotulo in CAMPOS_DO_METODO:
+    for campo, _ in CAMPOS_DO_METODO:
+        rotulo = nomes_do_sorteio.nome(campo)
         valor = metodo.get(campo)
         if isinstance(valor, dict):
             yield f"{caminho}/{campo}/text", f"no campo «{rotulo}» {lugar}", valor.get("text")

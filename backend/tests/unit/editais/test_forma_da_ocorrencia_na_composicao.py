@@ -96,9 +96,9 @@ def test_a_recusa_nomeia_o_campo_a_forma_e_a_razao_da_forma():
         _validar(_marco({**METODO, "occurrence": EM_PROSA}))
     dito = str(recusa.value)
 
-    assert "Ocorrência" in dito, "o campo"
+    assert "«Número do concurso»" in dito, "o campo"
     assert "terminar no número" in dito, "a forma esperada"
-    assert "deriva a substituta" in dito, "por que a forma é exigida"
+    assert "sai a extração seguinte" in dito, "por que a forma é exigida"
     assert "campo próprio" in dito, "e o erro específico que se comete"
     assert "não é executável" not in dito, "descreveria o sintoma"
 

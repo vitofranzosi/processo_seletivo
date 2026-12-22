@@ -1,0 +1,10 @@
+{% comment %}
+**Qual data vale, em que dia da semana cai e de onde veio** (207, FR-11100 a FR-11105). O elemento que
+a contém é região viva, e a troca é do conteúdo dele. Ela informa e não recusa — dizer que domingo não
+é dia de extração é regra que o usuário ainda não decidiu.
+
+**Duas datas se resolvem num clique** (FR-11146): o digitado vale sobre o Evento, e apagar um campo de
+data e hora pede seis teclas. As duas saídas vêm juntas, com a data do Evento à vista e a que não muda
+nada primeiro: o Evento mais convidativo é "Realização do sorteio", que não é o dia da extração.
+{% endcomment %}
+{% if leitura.data.texto %}Data que vale: <strong>{{ leitura.data.texto }}</strong>{% if leitura.data.evento %}, do Evento “{{ leitura.data.evento }}”.{% elif leitura.data.da_lista %}, tirada da lista, de um Evento que já não está no Cronograma com esta data.{% else %}, digitada.{% endif %}{% if leitura.data.cedo %} <strong class="cedo-demais">Cedo demais:</strong> escolha uma extração de dia posterior ao fim das inscrições.{% endif %}{% if leitura.data.ignorado %} O Evento “{{ leitura.data.ignorado }}”, de {{ leitura.data.ignorado_em }}, <strong>não está sendo usado</strong>. <span class="saidas-da-data"><button type="button" class="acao" data-ficar-com-a-digitada="{{ p }}">Ficar com a digitada</button> <button type="button" class="acao" data-usar-a-data-do-evento="{{ p }}">Usar a do Evento</button></span>{% endif %}{% elif leitura.declarado %}A extração ainda não tem data.{% endif %}

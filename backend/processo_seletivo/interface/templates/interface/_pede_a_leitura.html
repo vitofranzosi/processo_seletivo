@@ -1,0 +1,7 @@
+{% comment %}
+O pedido da leitura, no controle nativo que muda (030; 207, R-004): o mesmo em todo campo do sorteio e
+do corte. Pedido novo substitui o anterior do mesmo sorteio; em somente leitura não há o que pedir.
+
+**Do marco vai só o que a leitura lê**, e não o cartão inteiro: o pedido é GET, o gunicorn recusa linha
+acima de 4.094 bytes, e um sorteio próprio com dois critérios de desempate passava disso.
+{% endcomment %}{% if not somente_leitura %} hx-get="{% url 'interface:fragmento-leitura-do-sorteio' %}?edital={{ edital.id }}&amp;prefixo={{ p }}" hx-trigger="change, input changed delay:500ms" hx-include="{% if do_marco %}#sorteio-{{ p }}, [name='marco-{{ indice }}-{{ sub }}-id'], [name='marco-{{ indice }}-{{ sub }}-code'], [name$='-orderProduction'][name^='marco-{{ indice }}-{{ sub }}-'], [name^='marco-{{ indice }}-{{ sub }}-cut'], [name^='edital-draw-']{% else %}#sorteio-{{ p }}{% endif %}" hx-swap="none" hx-sync="#sorteio-{{ p }}:replace"{% endif %}

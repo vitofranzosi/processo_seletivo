@@ -1,7 +1,7 @@
 {% extends "interface/compor_base.html" %}{% load interface_extras %}{% load estaticos %}
 {% block etapa_titulo %}Etapas de Avaliação{% endblock %}
 {% comment %} A seção Barema do cartão da Etapa (146, UX-420, UX-421): só esta etapa a desenha. {% endcomment %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/compor-etapas.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/marca-do-modelo.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/compor-etapas.css' %}">{% endblock %}
 {% block etapa %}
 <form method="post" id="formulario"
       {% if editavel and ator %}data-rascunho="{{ edital.id }}:{{ etapa }}:{{ ator.subject }}"

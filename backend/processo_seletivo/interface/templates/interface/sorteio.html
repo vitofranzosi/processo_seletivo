@@ -77,7 +77,7 @@ diz qual ocorrência a substitui.
 {% if resultado.indisponivel %}
 <p class="aviso" role="status" tabindex="-1"><strong>{{ resultado.fonte }} — {{ resultado.referencia }}: sem extração publicada.</strong>
   A indisponibilidade ficou registrada com a evidência do que se observou, e a regra publicada
-  aponta qual ocorrência a substitui. {{ resultado.evidencia }}</p>
+  aponta qual extração a substitui. {{ resultado.evidencia }}</p>
 {% else %}
 <p class="sucesso" role="status" tabindex="-1">Números obtidos em {{ resultado.fonte }} —
   {{ resultado.referencia }}: <code>{{ resultado.materialBruto }}</code>. Nada foi sorteado ainda:
@@ -282,7 +282,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
       <p>Para sortear, nesta ordem:</p>
       <ol>
         <li>Publique a relação nova, sucedendo esta, no formulário logo abaixo.</li>
-        <li>Observe a nova ocorrência e realize o sorteio.</li>
+        <li>Observe a nova extração e realize o sorteio.</li>
       </ol>
       {% if d.nova_cedo_demais %}
       <p><strong>Atenção:</strong> a extração nova ({{ d.nova_cedo_demais.referencia }}, de {{ d.nova_cedo_demais.dia|date:"d/m/Y" }})
@@ -300,7 +300,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
           trocando a extração por uma a partir de <strong>{{ d.primeiro_dia|date:"d/m/Y" }}</strong>
           (se a relação nova for congelada hoje).</li>
         <li>Publique a relação nova, sucedendo esta, no formulário logo abaixo.</li>
-        <li>Observe a nova ocorrência e realize o sorteio.</li>
+        <li>Observe a nova extração e realize o sorteio.</li>
       </ol>
       <p>Publicar a relação nova sem retificar antes não resolve.</p>
       {% endif %}
@@ -387,7 +387,7 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
   {% endcomment %}
   {% if ocorrencias_descartadas %}
   <div class="descartadas">
-    <h3>Ocorrências indisponíveis, e a substituição que a regra determinou</h3>
+    <h3>Extrações indisponíveis, e a substituição que a regra determinou</h3>
     <ul>
       {% for descartada in ocorrencias_descartadas %}
       <li><strong>{{ descartada.referencia }}</strong> — {{ descartada.evidencia }}
@@ -398,9 +398,9 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
   {% endif %}
 
   {% if ocorrencia %}
-  <h3>Ocorrência da fonte</h3>
+  <h3>Extração da fonte</h3>
   <dl class="ocorrencia">
-    <dt>Fonte e ocorrência</dt><dd>{{ ocorrencia.fonte }} — {{ ocorrencia.referencia }}</dd>
+    <dt>Fonte e concurso</dt><dd>{{ ocorrencia.fonte }} — {{ ocorrencia.referencia }}</dd>
     <dt>Material bruto observado</dt><dd><code>{{ ocorrencia.material_bruto }}</code></dd>
     {% comment %}
     **Três frases, porque são três coisas que a tela pode saber** (124, FR-3964, FR-3965). A frase
@@ -418,8 +418,8 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
   A referência da vez é **derivada** da regra publicada, e não escolhida: a tela a mostra para que
   quem observa saiba o que vai buscar, e não há campo para trocá-la (FR-015, FR-017).
   {% endcomment %}
-  <h3>Ocorrência da fonte</h3>
-  <p class="aviso">A ocorrência <strong>{{ proxima_referencia }}</strong> de
+  <h3>Extração da fonte</h3>
+  <p class="aviso">A extração <strong>{{ proxima_referencia }}</strong> de
     {{ metodo.source }} ainda não foi observada. É a que a regra publicada determina agora.</p>
   {% if pode_emitir and metodo %}
   <form method="post" action="{% url 'interface:observar-ocorrencia-do-sorteio' edital.id marco.id %}">
@@ -430,7 +430,7 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
     vermelho depois de o primeiro ter dado certo.
     {% endcomment %}
     <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-ocorrencia">
-    <button type="submit" class="botao{% if fixar_por_fazer %} secundario{% endif %}">{% nome_do_ato "semente" %}: ocorrência {{ proxima_referencia }} na fonte</button>
+    <button type="submit" class="botao{% if fixar_por_fazer %} secundario{% endif %}">{% nome_do_ato "semente" %}: extração {{ proxima_referencia }} na fonte</button>
   </form>
   {% endif %}
   {% elif recusa_da_ocorrencia.causa == "declaracao" %}
@@ -443,9 +443,9 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
   **A ordem das três frases é o requisito.** Primeiro qual campo e o que ele precisa conter, e só
   então que corrigir exige Retificação: quem lê precisa saber **o que** antes de saber **como**.
   {% endcomment %}
-  <p class="erro">A ocorrência declarada no Edital — <strong>{{ recusa_da_ocorrencia.referencia }}</strong> —
-    não pôde ser lida pela regra de substituição publicada. O campo <strong>{{ recusa_da_ocorrencia.campo }}</strong> —
-    {{ recusa_da_ocorrencia.o_que_e }} — precisa terminar no número da ocorrência, como
+  <p class="erro">A extração declarada no Edital — <strong>{{ recusa_da_ocorrencia.referencia }}</strong> —
+    não pôde ser lida pela regra de substituição publicada. O campo <strong>{{ recusa_da_ocorrencia.campo }}</strong>
+    precisa terminar no número da extração, como
     <code>5900</code> ou <code>Concurso 5900</code>: é do número final que a regra deriva a
     substituta quando a fonte não publica.</p>
   <p class="meta">A fonte não foi consultada, e não há o que esperar dela. Corrigir a declaração
@@ -458,7 +458,7 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
   fonte esteve indisponível tantas vezes quanto a regra encadeia — e para **esta** causa o que está
   escrito aqui é verdadeiro. Esta feature não mexe no que já está certo.
   {% endcomment %}
-  <p class="erro">A ocorrência declarada e todas as substitutas previstas pela regra publicada estão
+  <p class="erro">A extração declarada e todas as substitutas previstas pela regra publicada estão
     indisponíveis. Prosseguir exige Retificação que declare outro método: o sistema não escolhe
     fonte por conta própria, e continuar tentando seria escolher.</p>
   {% endif %}
@@ -475,14 +475,14 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
   {% endcomment %}
   {% if metodo %}
   <details class="metodo-do-sorteio">
-    <summary>Método declarado no Edital</summary>
+    <summary>Sorteio declarado no Edital</summary>
     <dl class="metodo">
-      <dt>Algoritmo</dt><dd>{{ metodo.algorithm }}</dd>
-      <dt>Fonte da semente</dt><dd>{{ metodo.source }}</dd>
-      <dt>Ocorrência</dt><dd>{{ metodo.occurrence }}</dd>
-      <dt>Derivação</dt><dd>{{ metodo.derivation }}</dd>
-      <dt>Normalização</dt><dd>{{ metodo.normalization.text }}</dd>
-      <dt>Se a ocorrência faltar</dt><dd>{{ metodo.substitutionRule.text }}</dd>
+      <dt>{% nome_no_sorteio "algorithm" %}</dt><dd>{{ metodo.algorithm }}</dd>
+      <dt>{% nome_no_sorteio "source" %}</dt><dd>{{ metodo.source }}</dd>
+      <dt>{% nome_no_sorteio "occurrence" %}</dt><dd>{{ metodo.occurrence }}</dd>
+      <dt>{% nome_no_sorteio "derivation" %}</dt><dd>{{ metodo.derivation }}</dd>
+      <dt>{% nome_no_sorteio "normalization" %}</dt><dd>{{ metodo.normalization.text }}</dd>
+      <dt>{% nome_no_sorteio "substitutionRule" %}</dt><dd>{{ metodo.substitutionRule.text }}</dd>
       <dt>Resumo do método</dt><dd><code>{{ metodo_hash }}</code></dd>
     </dl>
     {% if pode_conferir_a_referencia %}
@@ -547,7 +547,7 @@ sorteio chega aqui, e não ao cartão da lista no passo 1. O botão aparece exat
     <details class="consequencias irreversivel">
       <summary>Anular este sorteio</summary>
       <p>Anular não desfaz e não repete: constitui um sorteio <strong>novo</strong>, ligado a este,
-        a partir de uma relação nova e de uma ocorrência nova. Este ato continua consultável e
+        a partir de uma relação nova e de uma extração nova. Este ato continua consultável e
         verificável como registro do que foi feito.</p>
       {% comment %}
       **Os insumos são oferecidos, e não digitados.** A versão anterior pedia dois UUIDs colados à
@@ -559,9 +559,9 @@ sorteio chega aqui, e não ao cartão da lista no passo 1. O botão aparece exat
       Faltando um deles, a tela diz **qual passo falta**, em ordem, em vez de recusar no envio.
       {% endcomment %}
       <ol class="passos-da-anulacao">
-        <li>Retificar o Edital para declarar a ocorrência nova — a anulação não escolhe extração.</li>
+        <li>Retificar o Edital para declarar a extração nova — a anulação não a escolhe.</li>
         <li>Publicar a relação nova, no bloco <strong>Suceder esta relação</strong>, no cartão desta lista, no passo 1, com o motivo da sucessão.</li>
-        <li>Obter a semente pública da ocorrência que a Retificação declarou.</li>
+        <li>Obter a semente pública da extração que a Retificação declarou.</li>
         <li>Anular, escolhendo os dois abaixo.</li>
       </ol>
       {% if recorte.relacoes_sucessoras and recorte.ocorrencias_disponiveis %}
@@ -584,7 +584,7 @@ sorteio chega aqui, e não ao cartão da lista no passo 1. O botão aparece exat
           </select>
         </p>
         <p class="campo">
-          <label for="ocorrencia-nova-{{ forloop.counter }}">Ocorrência nova <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <label for="ocorrencia-nova-{{ forloop.counter }}">Extração nova <span class="obrigatorio" aria-hidden="true">*</span></label>
           <select id="ocorrencia-nova-{{ forloop.counter }}" name="ocorrencia_id" required aria-required="true">
             {% for disponivel in recorte.ocorrencias_disponiveis %}
             <option value="{{ disponivel.id }}">{{ disponivel.fonte }} — {{ disponivel.referencia }}, observada em {{ disponivel.observada_em|date:"d/m/Y H:i" }}</option>
@@ -596,7 +596,7 @@ sorteio chega aqui, e não ao cartão da lista no passo 1. O botão aparece exat
       {% else %}
       <p class="aviso">Faltam os insumos do sucessor:
         {% if not recorte.relacoes_sucessoras %}<strong>a relação nova</strong>, que se publica no
-        bloco "Suceder esta relação", no cartão desta lista, no passo 1{% endif %}{% if not recorte.relacoes_sucessoras and not recorte.ocorrencias_disponiveis %} e {% endif %}{% if not recorte.ocorrencias_disponiveis %}<strong>a ocorrência nova</strong>, que se observa depois de a Retificação declará-la{% endif %}.
+        bloco "Suceder esta relação", no cartão desta lista, no passo 1{% endif %}{% if not recorte.relacoes_sucessoras and not recorte.ocorrencias_disponiveis %} e {% endif %}{% if not recorte.ocorrencias_disponiveis %}<strong>a extração nova</strong>, que se observa depois de a Retificação declará-la{% endif %}.
         Enquanto eles não existirem, não há sucessor a constituir — e não há como anular sem
         sucessor.</p>
       {% endif %}

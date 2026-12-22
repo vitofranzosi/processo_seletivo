@@ -4,7 +4,7 @@ from django.db import transaction
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.avaliacoes.domain.formas import Forma
-from processo_seletivo.editais.domain import alcance, cadastro_de_reserva
+from processo_seletivo.editais.domain import alcance, cadastro_de_reserva, nomes_do_sorteio
 from processo_seletivo.editais.domain import secoes as secoes_do_catalogo
 from processo_seletivo.editais.domain.cronograma import ScheduleValidationError, validate_schedule
 from processo_seletivo.editais.domain.documentos import (
@@ -271,7 +271,11 @@ def replace_draft(
             validate_common_draw_method(draw_method, exigir_a_extracao=False)
         except ProfileValidationError as exc:
             raise DomainError(
-                "invalid_draw_method", str(exc), 422, campo=exc.campo, identidade=exc.identidade
+                "invalid_draw_method",
+                f"{nomes_do_sorteio.SORTEIO_DO_EDITAL}: {exc}",
+                422,
+                campo=exc.campo,
+                identidade=exc.identidade,
             ) from exc
     try:
         validate_schedule(schedule)

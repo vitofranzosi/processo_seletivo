@@ -155,6 +155,7 @@ def certame_sorteado_com_quadro(
     quantos=6,
     prefixo="ocupacao-016-sort",
     cotistas_ppi=1,
+    cotistas_pcd=1,
     **quadro,
 ):
     """Edital publicado, cotistas inscritos, e **uma ordem por recorte** — ampla, PPI e PcD.
@@ -189,7 +190,9 @@ def certame_sorteado_com_quadro(
     # reservada: com um só, a vaga que vaga não tem para quem ir, e o cenário não alcança o que a
     # `SC-086` mede. O padrão continua sendo um, e nenhum teste da `016` muda.
     declaradas = dict.fromkeys(range(cotistas_ppi), LISTA_PPI)
-    declaradas[cotistas_ppi] = LISTA_PCD
+    # `cotistas_pcd` tem o mesmo motivo (208): se a única PcD ocupa a vaga da ampla, a lista dela
+    # fica sem ninguém. O padrão também continua um.
+    declaradas |= dict.fromkeys(range(cotistas_ppi, cotistas_ppi + cotistas_pcd), LISTA_PCD)
     inscricoes = inscrever(edital, quantos, primeiro=701, modalidades=declaradas)
 
     relacoes = {

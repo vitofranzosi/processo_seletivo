@@ -130,7 +130,7 @@ BOTOES = {
         ),
         (
             "botao{% if fixar_por_fazer %} secundario{% endif %}",
-            '{% nome_do_ato "semente" %}: ocorrência {{ proxima_referencia }} na fonte',
+            '{% nome_do_ato "semente" %}: extração {{ proxima_referencia }} na fonte',
         ),
         ("botao perigoso", "Anular e constituir o sucessor"),
         (

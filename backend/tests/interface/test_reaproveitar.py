@@ -584,7 +584,7 @@ def test_a_composicao_pede_a_extracao_ate_ela_ser_declarada(client, destino, ori
     for etapa in ("identificacao", "classificacao", "revisao"):
         corpo = " ".join(client.get(composicao(destino, etapa)).content.decode().split())
         assert "A extração do sorteio não veio do Edital de origem" in corpo, etapa
-        assert "1 método do sorteio" in corpo, etapa
+        assert "1 sorteio espera" in corpo, etapa
         assert f'href="{composicao(destino, "classificacao")}"' in corpo, etapa
 
     # Declarada a extração, o pedido some: ele diz o que falta, e não o que aconteceu.

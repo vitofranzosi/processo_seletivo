@@ -1104,7 +1104,7 @@ def situacao_da_semente(f):
             ato="Realizar o sorteio",
             responsavel=CONDUZ,
             razao=(
-                "a ocorrência observada não diz desde quando a extração vale, ou está "
+                "a extração observada não diz desde quando vale, ou está "
                 "indisponível, e o sorteio seria recusado"
             ),
             url=url,
@@ -1162,7 +1162,7 @@ def situacao_do_sorteio(f):
                 responsavel=CONDUZ,
                 razao=(
                     "a relação que originou o sorteio foi sucedida, e anular exige a relação nova "
-                    "e uma ocorrência nova"
+                    "e uma extração nova"
                 ),
                 url=url,
                 quem_resolve=RETIFICA,

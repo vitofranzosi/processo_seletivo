@@ -17,6 +17,7 @@ from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
     duplicacao,
     modelos_de_etapa,
+    nomes_do_sorteio,
     quadro,
     secoes,
 )
@@ -388,6 +389,65 @@ def metodo_comum_do_formulario(dados):
     return {chave: valor for chave, valor in metodo.items() if chave != "qualifyingStageId"}
 
 
+def sorteio_do_formulario(dados, base):
+    """O sorteio digitado no bloco `base`: o do Edital, ou o próprio de um marco (207)."""
+    return (
+        metodo_comum_do_formulario(dados) if base == "edital" else _metodo_de_sorteio(dados, base)
+    )
+
+
+def sorteio_da_exibicao(valores):
+    """O sorteio de volta da forma achatada da tela para a do Edital, ou `None` (207).
+
+    A inversa de `_metodo_para_exibicao`: o cartão chega ao template já achatado, e a leitura do
+    sorteio fala a forma do Edital.
+    """
+    campos = {
+        "algorithm": "drawAlgorithm",
+        "source": "drawSource",
+        "occurrence": "drawOccurrence",
+        "occurrenceAt": "drawOccurrenceAt",
+        "derivation": "drawDerivation",
+    }
+    metodo = {campo: valores.get(chave) or "" for campo, chave in campos.items()}
+    normalizacao = {
+        "rule": valores.get("drawNormalizationRule") or "",
+        "text": valores.get("drawNormalizationText") or "",
+    }
+    substituicao = {
+        "rule": valores.get("drawSubstitutionRule") or "",
+        "text": valores.get("drawSubstitutionText") or "",
+    }
+    habilita = valores.get("drawQualifyingStageId") or None
+    if not any([*metodo.values(), *normalizacao.values(), *substituicao.values(), habilita]):
+        return None
+    return {
+        **metodo,
+        "normalization": normalizacao,
+        "substitutionRule": substituicao,
+        "qualifyingStageId": habilita,
+    }
+
+
+def corte_da_exibicao(valores):
+    """A regra de corte de volta da forma achatada da tela para a do Edital, ou `None` (207)."""
+    if not valores.get("cutTargetKind"):
+        return None
+
+    def numero(chave):
+        texto = str(valores.get(chave) if valores.get(chave) is not None else "").strip()
+        return int(texto) if texto.isdigit() else None
+
+    return {
+        "targetKind": valores["cutTargetKind"],
+        "targetCount": numero("cutTargetCount"),
+        "surplusCount": numero("cutSurplusCount") or 0,
+        "tieOutcome": valores.get("cutTieOutcome") or "",
+        "governedStage": valores.get("cutGovernedStage") or "",
+        "continuation": valores.get("cutContinuation") or "",
+    }
+
+
 def metodo_comum_para_exibicao(edital):
     """O método comum de volta para a tela, achatado no prefixo `draw`, como o do marco."""
     return _metodo_para_exibicao(edital.metodo_de_sorteio_comum)
@@ -432,11 +492,19 @@ def opcoes_do_metodo():
     from processo_seletivo.sorteios.domain.substituicao import REGRAS as SUBSTITUICOES
     from processo_seletivo.sorteios.infrastructure.fontes import fontes_publicadas
 
+    vocabularios = {
+        "algorithm": ALGORITMOS,
+        "source": fontes_publicadas(),
+        "normalization/rule": NORMALIZACOES,
+        "substitutionRule/rule": SUBSTITUICOES,
+    }
+    # O rótulo é o mesmo na composição e na Retificação, que mostrava o identificador (207,
+    # FR-11140). O valor gravado continua o do vocabulário.
     return {
-        "drawMethod/algorithm": tuple((nome, nome) for nome in sorted(ALGORITMOS)),
-        "drawMethod/source": tuple((nome, nome) for nome in sorted(fontes_publicadas())),
-        "drawMethod/normalization/rule": tuple((nome, nome) for nome in sorted(NORMALIZACOES)),
-        "drawMethod/substitutionRule/rule": tuple((nome, nome) for nome in sorted(SUBSTITUICOES)),
+        f"drawMethod/{campo}": tuple(
+            (valor, nomes_do_sorteio.rotulo_da_opcao(campo, valor)) for valor in sorted(valores)
+        )
+        for campo, valores in vocabularios.items()
     }
 
 

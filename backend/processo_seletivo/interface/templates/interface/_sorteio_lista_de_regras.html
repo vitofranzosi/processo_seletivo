@@ -1,0 +1,10 @@
+{% load interface_extras %}{% comment %}
+As regras do sorteio, uma por linha, com a redação que o Edital publica (207, FR-11130). Era um parágrafo
+corrido com cinco regras; em lista, cada uma se acha pelo nome do campo que a ajusta.
+{% endcomment %}<dl class="regras-do-sorteio">
+  <dt>{% nome_no_sorteio "source" %}</dt><dd>{{ r.fonte }}</dd>
+  <dt>{% nome_no_sorteio "derivation" %}</dt><dd>{{ r.escolha }}</dd>
+  <dt>{% nome_no_sorteio "normalization/rule" %}</dt><dd>{{ r.semente }}</dd>
+  <dt>{% nome_no_sorteio "substitutionRule/rule" %}</dt><dd>{{ r.se_faltar }}</dd>
+  <dt>{% nome_no_sorteio "algorithm" %}</dt><dd>{{ r.algoritmo }}, que qualquer pessoa pode refazer</dd>
+</dl>

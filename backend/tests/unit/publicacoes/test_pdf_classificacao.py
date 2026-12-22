@@ -564,7 +564,7 @@ def test_os_campos_do_metodo_saem_todos_do_vocabulario_do_dominio():
     escrito = documento_de_sorteio(no_edital=METODO_DO_EDITAL)
 
     assert len(CAMPOS_DO_METODO) == 7
-    for campo, _, rotulo in CAMPOS_DO_METODO:
+    for campo, rotulo in CAMPOS_DO_METODO:
         assert _valor_do_campo_do_metodo(campo, METODO_DO_EDITAL) in escrito, rotulo
 
 

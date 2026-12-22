@@ -217,7 +217,7 @@ def _divergencias_do_sorteio(vigente):
             "descricao": (
                 "A relação de habilitados que originou este sorteio foi sucedida; a ordem "
                 "publicada já não corresponde ao universo comprometido. Um sorteio novo nasce de "
-                "relação nova e de ocorrência nova."
+                "relação nova e de extração nova."
             ),
         }
     ]

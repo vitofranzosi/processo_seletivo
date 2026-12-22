@@ -336,192 +336,24 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
   que o conteúdo publicado não sabe representar, e seria a ambiguidade que a FR-413 acabou de
   desfazer um nível acima.
   {% endcomment %}
+  {% comment %}
+  **O cartão diz qual sorteio vale para ele** (207, FR-11132), com a extração à vista, e não onde
+  procurá-la. É declaração, e não ajuda (037, FR-554a). O `classificacao.js` mantém o trecho igual ao
+  estado do bloco do Edital enquanto ele muda; sem script, vale o gravado.
+  {% endcomment %}
+  {% prefixo_do_sorteio indice sub as p %}
+  {% leitura_do_sorteio base_do_sorteio marco True as leitura %}
+  {% leitura_do_edital base_do_sorteio as do_edital %}
+  <p class="declaracao-derivada" data-usa-o-do-edital{% if leitura.declarado %} hidden{% endif %}>Este marco usa o
+    <strong>sorteio deste Edital</strong>: <span data-estado-do-edital>{{ do_edital.estado_texto }}</span>. Um
+    sorteio próprio o substitui por inteiro.</p>
   <details class="bloco-do-marco"{% if marco|declarou:"draw" %} open{% endif %}>
-    <summary>Método do sorteio
-      <span class="resumo-do-bloco">{% if marco|declarou:"draw" %}{% if tem_metodo_comum %}próprio — diverge do comum do Edital{% else %}declarado{% endif %}{% elif tem_metodo_comum %}o comum deste Edital{% else %}ainda não declarado{% endif %}</span></summary>
-  <fieldset class="campos" data-metodo-do-marco data-resumo-proprio="método próprio"
-            data-resumo-comum="método comum" data-resumo-nenhum="sem método declarado"
-            aria-describedby="ajuda-sorteio-{{ indice }}-{{ sub }}">
-    <legend class="oculto">Método do sorteio, se este marco ordena por sorteio</legend>
-    <span class="oculto" id="ajuda-sorteio-{{ indice }}-{{ sub }}">Declarado aqui, o método é
-      conteúdo publicado do Edital: alterá-lo depois exige Retificação, e nunca implantação de
-      software. {% if tem_metodo_comum %}Deixe tudo em branco para usar o método comum deste
-      Edital; preencha para divergir dele, e a divergência fica explícita no conteúdo
-      publicado.{% else %}Deixe tudo em branco se este marco não sorteia.{% endif %}</span>
-    {% if tem_metodo_comum %}
-    <p class="declaracao-derivada">{% if marco|declarou:"draw" %}Este marco <strong>diverge</strong>
-      do método comum deste Edital: o que estiver preenchido abaixo é o que vale para ele, e a
-      divergência é publicada como tal.{% else %}Este marco usa o <strong>método comum deste
-      Edital</strong> — declarado uma vez, no alto desta etapa. Preencha abaixo apenas se ele
-      precisar de método distinto dos demais.{% endif %}</p>
-    {% endif %}
-    {% comment %}
-    **Escolha, e não caixa de texto** (035, FR-507). Os dois são vocabulário fechado, e a guarda
-    que recusa o valor de fora dele já existia — só disparava ao gravar, de modo que a pessoa
-    descobria o vocabulário por tentativa. A escolha faz mais do que recusar o inválido: **impede
-    que ele seja escrito**, e o custo de um valor inválido aqui não é um formulário recusado, é um
-    manifesto publicando o nome de um algoritmo que ninguém implementa — quem reimplementasse a
-    partir do publicado chegaria a outra ordem e concluiria, corretamente, que o sorteio não
-    confere.
-
-    As listas saem de `opcoes_do_metodo`, que é a **mesma** que a tela de Retificação lê. Uma
-    segunda lista aqui divergiria dela na primeira vez que o vocabulário mudasse.
-    {% endcomment %}
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-algorithm">Algoritmo e versão</label>
-      <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-algorithm"
-              name="marco-{{ indice }}-{{ sub }}-draw-algorithm">
-        <option value="">Não declarado</option>
-        {% escolhas_do_metodo "drawMethod/algorithm" marco.drawAlgorithm as algoritmos %}
-        {% for escolha in algoritmos %}
-        <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>
-        {% endfor %}
-      </select>
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-source">Fonte pública externa da semente</label>
-      <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-source"
-              name="marco-{{ indice }}-{{ sub }}-draw-source">
-        <option value="">Não declarada</option>
-        {% escolhas_do_metodo "drawMethod/source" marco.drawSource as fontes %}
-        {% for escolha in fontes %}
-        <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>
-        {% endfor %}
-      </select>
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-occurrence">Ocorrência que fixará a semente</label>
-      <input{% if somente_leitura %} disabled{% endif %} type="text" id="marco-{{ indice }}-{{ sub }}-draw-occurrence"
-             name="marco-{{ indice }}-{{ sub }}-draw-occurrence" value="{{ marco.drawOccurrence }}"
-             placeholder="6115"
-             aria-describedby="ajuda-ocorrencia-{{ indice }}-{{ sub }}">
-      {% comment %}
-      **A ajuda que faltava, na formulação que o campo do instante já pratica** — forma, exemplo e
-      consequência (035, FR-508, FR-509). Este é o único campo do método em que errar impede o
-      sorteio de rodar, e era o único sem ensino nenhum.
-
-      A terceira frase não é redundância. A forma natural de escrever **duplica a fonte** —
-      `concurso 6100 da Loteria Federal` —, e é justamente a que não roda: o número vai para o meio,
-      onde a regra não o procura. Era a forma de três fixtures deste próprio repositório, e é a que
-      alguém escreveria partindo de um Edital real, onde a referência não aparece separada da fonte.
-      {% endcomment %}
-      <span class="oculto" id="ajuda-ocorrencia-{{ indice }}-{{ sub }}">Na Loteria Federal, só o
-        número do concurso, como 6115 — sem dígito verificador, texto ou ano. Na fonte de
-        demonstração vale também a referência terminando no número, como Concurso 5900. É do número
-        final que a regra de substituição deriva a ocorrência seguinte quando a fonte não publica;
-        sem ele, não há substituta e prosseguir exige Retificação. A fonte já está declarada no
-        campo acima: repeti-la depois do número põe o número no meio, e ali a regra não o
-        encontra.</span>
-      {% comment %}
-      **Conferir antes de agir, e só quando pedem** (116, FR-3645, D-007). Nenhuma renderização
-      consulta a Caixa: o clique pede o fragmento, que lê os três campos do método como estão na
-      tela, e a resposta aparece no lugar. Nada é gravado. `type="button"` porque o botão vive
-      dentro do formulário da etapa, e não pode enviá-lo.
-      {% endcomment %}
-      <button type="button" class="acao"
-              hx-get="{% url 'interface:fragmento-conferir-referencia' %}?edital={{ edital.id }}&amp;prefixo=marco-{{ indice }}-{{ sub }}-draw"
-              hx-include="#marco-{{ indice }}-{{ sub }}-draw-source, #marco-{{ indice }}-{{ sub }}-draw-occurrence, #marco-{{ indice }}-{{ sub }}-draw-occurrenceAt, #marco-{{ indice }}-{{ sub }}-draw-occurrenceEvent"
-              hx-target="#conferencia-marco-{{ indice }}-{{ sub }}-draw" hx-swap="innerHTML">Conferir na Caixa</button>
-      <span id="conferencia-marco-{{ indice }}-{{ sub }}-draw" class="conferencia-sob-demanda" aria-live="polite"></span>
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt">Quando a ocorrência acontece</label>
-      {% comment %}
-      **O instante tirado de um Evento do Cronograma** (051, FR-929): a escolha grava o início do
-      Evento, e o campo, quando preenchido, vale sobre ela — é assim que se diverge.
-
-      **O campo é de data e hora, e não texto em RFC 3339** (202, FR-10500). Pedia-se a quem compõe o
-      Edital que digitasse data, hora, segundos e deslocamento de fuso nessa grafia, e o erro só
-      aparecia ao gravar. O fuso é o institucional, como no Cronograma e na Retificação; o valor
-      mostrado vai até o minuto, e o oculto leva o texto gravado para que regravar sem tocar não o
-      reescreva (202, D-001).
-      {% endcomment %}
-      {% if eventos_do_sorteio %}
-      <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-occurrenceEvent" name="marco-{{ indice }}-{{ sub }}-draw-occurrenceEvent"
-              aria-label="Tirar o instante de um Evento do Cronograma">
-        <option value="">Outro instante, informado abaixo</option>
-        {% for evento in eventos_do_sorteio %}
-        <option value="{{ evento.instante }}"{% if evento.instante == marco.drawOccurrenceAt %} selected{% endif %}>{{ evento.rotulo }}</option>
-        {% endfor %}
-      </select>
-      {% endif %}
-            <input{% if somente_leitura %} disabled{% endif %} type="datetime-local" id="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt"
-             name="marco-{{ indice }}-{{ sub }}-draw-occurrenceAt"
-             value="{% if not marco.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ marco.drawOccurrenceAtNoCampo }}{% endif %}"
-             aria-describedby="ajuda-quando-{{ indice }}-{{ sub }}">
-      {% if marco.drawOccurrenceAt and not marco.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}<input type="hidden" name="marco-{{ indice }}-{{ sub }}-draw-occurrenceAtGravado" value="{{ marco.drawOccurrenceAt }}">{% endif %}
-      <span class="oculto" id="ajuda-quando-{{ indice }}-{{ sub }}">A data e a hora da extração,
-        no horário de Brasília. É este instante que separa "a fonte ainda não publicou" de "a fonte
-        não publicará": antes dele, a ausência não descarta a ocorrência.</span>
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-derivation">Como a ocorrência decorre da data programada</label>
-      <input{% if somente_leitura %} disabled{% endif %} type="text" id="marco-{{ indice }}-{{ sub }}-draw-derivation"
-             name="marco-{{ indice }}-{{ sub }}-draw-derivation" value="{{ marco.drawDerivation }}">
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-normalizationRule">Regra de normalização</label>
-      <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-normalizationRule"
-              name="marco-{{ indice }}-{{ sub }}-draw-normalizationRule"
-              aria-describedby="ajuda-normalizacao-do-sorteio-{{ indice }}-{{ sub }}">
-        <option value="">Não declarada</option>
-        <option value="DIGITOS_EM_SEQUENCIA" {% if marco.drawNormalizationRule == "DIGITOS_EM_SEQUENCIA" %}selected{% endif %}>Os dígitos do material, na ordem em que aparecem</option>
-        <option value="TEXTO_LITERAL" {% if marco.drawNormalizationRule == "TEXTO_LITERAL" %}selected{% endif %}>O texto literal do material observado</option>
-      </select>
-      {% comment %}
-      **O `id` diz de qual normalização se trata.** Ele era `ajuda-normalizacao-<i>-<s>` aqui e
-      **também** na normalização dos pesos, mais abaixo: dois elementos com o mesmo `id`, e o
-      leitor de tela lia esta descrição nos dois campos — quem chegasse à combinação de pontuações
-      ouvia a regra da semente do sorteio.
-      {% endcomment %}
-      <span class="oculto" id="ajuda-normalizacao-do-sorteio-{{ indice }}-{{ sub }}">A regra é
-        escolhida de uma lista publicada porque a máquina a aplica e um terceiro a reimplementa:
-        prosa sozinha não é executável, e duas pessoas lendo a mesma frase produzem sementes
-        diferentes.</span>
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-normalizationText">Como a regra de normalização será publicada</label>
-      <input{% if somente_leitura %} disabled{% endif %} type="text" id="marco-{{ indice }}-{{ sub }}-draw-normalizationText"
-             name="marco-{{ indice }}-{{ sub }}-draw-normalizationText"
-             value="{{ marco.drawNormalizationText }}">
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-substitutionRule">Regra de substituição</label>
-      <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-substitutionRule"
-              name="marco-{{ indice }}-{{ sub }}-draw-substitutionRule"
-              aria-describedby="ajuda-substituicao-{{ indice }}-{{ sub }}">
-        <option value="">Não declarada</option>
-        <option value="OCORRENCIA_SEGUINTE_DA_MESMA_FONTE" {% if marco.drawSubstitutionRule == "OCORRENCIA_SEGUINTE_DA_MESMA_FONTE" %}selected{% endif %}>A ocorrência seguinte da mesma fonte</option>
-      </select>
-      <span class="oculto" id="ajuda-substituicao-{{ indice }}-{{ sub }}">Ela é aplicada sem escolha
-        humana no dia do sorteio. Não declará-la devolve a decisão para a mesa, ao vivo.</span>
-    </p>
-    <p class="campo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-substitutionText">Como a regra de substituição será publicada</label>
-      <input{% if somente_leitura %} disabled{% endif %} type="text" id="marco-{{ indice }}-{{ sub }}-draw-substitutionText"
-             name="marco-{{ indice }}-{{ sub }}-draw-substitutionText"
-             value="{{ marco.drawSubstitutionText }}">
-    </p>
-    <p class="campo largo">
-      <label for="marco-{{ indice }}-{{ sub }}-draw-qualifyingStageId">Etapa que habilita a participar do sorteio</label>
-      <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-draw-qualifyingStageId"
-              name="marco-{{ indice }}-{{ sub }}-draw-qualifyingStageId"
-              aria-describedby="ajuda-habilitacao-{{ indice }}-{{ sub }}">
-        <option value="">Nenhuma — entram todas as inscrições submetidas</option>
-        {% for etapa in etapas_classificatorias %}
-        <option value="{{ etapa.id }}" {% if marco.drawQualifyingStageId == etapa.id %}selected{% endif %}>{{ etapa.rotulo }}</option>
-        {% endfor %}
-      </select>
-      {% comment %}
-      A frase citava "os quatro Editais de sorteio lidos" — o que a equipe leu ao especificar, e não
-      o que quem preenche precisa decidir. A leitura em si continua valendo, e passou para a ajuda
-      da lista, onde é lida uma vez e por quem enxerga.
-      {% endcomment %}
-      <span class="oculto" id="ajuda-habilitacao-{{ indice }}-{{ sub }}">Deixe em nenhuma quando o
-        sorteio vier antes da análise documental: entram todas as inscrições submetidas do
-        recorte.</span>
-    </p>
-  </fieldset>
+    <summary>Sorteio próprio deste marco
+      <span class="resumo-do-bloco" id="estado-{{ p }}">{% include "interface/_sorteio_estado.html" with do_marco=True %}</span></summary>
+    <div id="sorteio-{{ p }}" role="group" aria-label="Sorteio próprio deste marco"
+         data-metodo-do-marco data-resumo-proprio="próprio deste marco" data-resumo-comum="o deste Edital">
+      {% include "interface/_campos_do_sorteio.html" with v=marco do_marco=True ajuda="oculto" parte_da_ajuda="tudo" %}
+    </div>
   </details>
   {% else %}
   {% comment %}
@@ -611,7 +443,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
     <legend class="oculto">Regra de corte</legend>
       <p class="campo">
         <label for="marco-{{ indice }}-{{ sub }}-cutTargetKind">Quantos progridem</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-cutTargetKind" name="marco-{{ indice }}-{{ sub }}-cutTargetKind"
+        <select{% if somente_leitura %} disabled{% endif %}{% if marco|ordena_por_sorteio %}{% include "interface/_pede_a_leitura.html" with do_marco=True %}{% endif %} id="marco-{{ indice }}-{{ sub }}-cutTargetKind" name="marco-{{ indice }}-{{ sub }}-cutTargetKind"
                 data-resumo-nenhuma="este marco não corta" data-resumo-fixed="quantidade fixa"
                 data-resumo-from_vacancy_table="o que o quadro de vagas publicar"
                 aria-describedby="ajuda-corte-{{ indice }}-{{ sub }}">
@@ -625,7 +457,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       </p>
       <p class="campo curto so-fixo">
         <label for="marco-{{ indice }}-{{ sub }}-cutTargetCount">Alvo</label>
-        <input{% if somente_leitura %} disabled{% endif %} type="number" min="0" step="1"
+        <input{% if somente_leitura %} disabled{% endif %}{% if marco|ordena_por_sorteio %}{% include "interface/_pede_a_leitura.html" with do_marco=True %}{% endif %} type="number" min="0" step="1"
                id="marco-{{ indice }}-{{ sub }}-cutTargetCount" name="marco-{{ indice }}-{{ sub }}-cutTargetCount"
                value="{{ marco.cutTargetCount }}"
                aria-describedby="ajuda-alvo-{{ indice }}-{{ sub }}">
@@ -634,7 +466,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       </p>
       <p class="campo curto">
         <label for="marco-{{ indice }}-{{ sub }}-cutSurplusCount">Suplentes</label>
-        <input{% if somente_leitura %} disabled{% endif %} type="number" min="0" step="1"
+        <input{% if somente_leitura %} disabled{% endif %}{% if marco|ordena_por_sorteio %}{% include "interface/_pede_a_leitura.html" with do_marco=True %}{% endif %} type="number" min="0" step="1"
                id="marco-{{ indice }}-{{ sub }}-cutSurplusCount" name="marco-{{ indice }}-{{ sub }}-cutSurplusCount"
                value="{{ marco.cutSurplusCount }}"
                aria-describedby="ajuda-suplentes-{{ indice }}-{{ sub }}">
@@ -651,7 +483,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       {% else %}
       <p class="campo">
         <label for="marco-{{ indice }}-{{ sub }}-cutTieOutcome">Empate na última posição</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-cutTieOutcome" name="marco-{{ indice }}-{{ sub }}-cutTieOutcome"
+        <select{% if somente_leitura %} disabled{% endif %}{% if marco|ordena_por_sorteio %}{% include "interface/_pede_a_leitura.html" with do_marco=True %}{% endif %} id="marco-{{ indice }}-{{ sub }}-cutTieOutcome" name="marco-{{ indice }}-{{ sub }}-cutTieOutcome"
                 aria-describedby="ajuda-empate-{{ indice }}-{{ sub }}">
           <option value="">Escolha o que acontece</option>
           <option value="ADMITS_SURPLUS" {% if marco.cutTieOutcome == "ADMITS_SURPLUS" %}selected{% endif %}>Todos os empatados progridem</option>
@@ -663,7 +495,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       {% endif %}
       <p class="campo">
         <label for="marco-{{ indice }}-{{ sub }}-cutGovernedStage">Etapa que o corte alimenta</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-cutGovernedStage" name="marco-{{ indice }}-{{ sub }}-cutGovernedStage"
+        <select{% if somente_leitura %} disabled{% endif %}{% if marco|ordena_por_sorteio %}{% include "interface/_pede_a_leitura.html" with do_marco=True %}{% endif %} id="marco-{{ indice }}-{{ sub }}-cutGovernedStage" name="marco-{{ indice }}-{{ sub }}-cutGovernedStage"
                 aria-describedby="ajuda-governada-{{ indice }}-{{ sub }}">
           <option value="">Escolha a Etapa</option>
           <option value="NONE" {% if marco.cutGovernedStage == "NONE" %}selected{% endif %}>Não governa Etapa alguma</option>
@@ -676,7 +508,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       </p>
       <p class="campo">
         <label for="marco-{{ indice }}-{{ sub }}-cutContinuation">Faixa seguinte</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-cutContinuation" name="marco-{{ indice }}-{{ sub }}-cutContinuation"
+        <select{% if somente_leitura %} disabled{% endif %}{% if marco|ordena_por_sorteio %}{% include "interface/_pede_a_leitura.html" with do_marco=True %}{% endif %} id="marco-{{ indice }}-{{ sub }}-cutContinuation" name="marco-{{ indice }}-{{ sub }}-cutContinuation"
                 aria-describedby="ajuda-continuacao-{{ indice }}-{{ sub }}">
           <option value="">Escolha se este Edital a admite</option>
           <option value="ALLOWED" {% if marco.cutContinuation == "ALLOWED" %}selected{% endif %}>Admite continuar além da faixa publicada</option>
@@ -692,6 +524,14 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
           fecha a faixa no que o ato publicou.</span>
       </p>
   </fieldset>
+  {% if marco|ordena_por_sorteio %}
+  {% comment %} A frase que o documento publica sobre o corte (207, FR-11127), pelo mesmo fragmento. {% endcomment %}
+  {% corte_no_documento base_do_sorteio marco indice as corte %}
+  <details class="frases-do-documento">
+    <summary>Como sairá no Edital</summary>
+    <div id="corte-{{ p }}">{% include "interface/_sorteio_corte.html" %}</div>
+  </details>
+  {% endif %}
   </details>
   <section class="modalidades">
     <h4>Critérios de desempate</h4>

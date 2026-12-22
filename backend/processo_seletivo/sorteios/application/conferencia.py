@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 from django.utils import timezone
 
-from processo_seletivo.editais.domain import marcos
+from processo_seletivo.editais.domain import marcos, nomes_do_sorteio
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.sorteios.domain import conferencia as dominio
 from processo_seletivo.sorteios.infrastructure import fontes
@@ -119,9 +119,11 @@ def _governados(conteudo, marcos_sorteados):
                     else COMUM
                 ),
                 alvo=(
-                    f"O marco {marco.get('code') or marco.get('name') or identidade}"
+                    nomes_do_sorteio.sorteio_do_marco(
+                        marco.get("code") or marco.get("name") or identidade
+                    )
                     if proprio
-                    else "O método comum a este Edital"
+                    else nomes_do_sorteio.SORTEIO_DO_EDITAL
                 ),
                 ocorre_em=str(metodo.get("occurrenceAt") or ""),
             )
@@ -190,6 +192,14 @@ def conferir(referencias, *, agora=None):
         ).items():
             situacoes[(fonte, referencia)] = situacao
     return situacoes
+
+
+def ultimo_realizado(fonte):
+    """O último concurso realizado da fonte, para quem ainda vai escolher o seu (207, FR-11154).
+
+    **Faz rede, e só por clique**, como a conferência: uma tentativa, com o mesmo tempo limite.
+    """
+    return fontes.fonte_declarada(fonte).consultar_ultimo()
 
 
 def conferidas(referencias, situacoes, *, agora):

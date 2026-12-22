@@ -1,0 +1,5 @@
+{% load interface_extras %}{% if leitura.documento %}
+<p>{{ leitura.documento.abertura }}</p>
+<p>{% for rotulo, valor in leitura.documento.pares %}<strong>{{ rotulo }}:</strong> {{ valor }} {% endfor %}</p>
+{% endif %}
+{% if not leitura.declarado %}<p>O texto aparece aqui conforme o sorteio é preenchido.</p>{% elif leitura.faltas %}<p><strong>Ainda falta:</strong> {{ leitura.faltas|join:"; " }}.</p>{% endif %}

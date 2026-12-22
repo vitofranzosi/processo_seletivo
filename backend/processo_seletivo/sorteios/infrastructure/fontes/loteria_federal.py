@@ -283,6 +283,9 @@ class FonteDeTeste(FonteExterna):
     REALIZADAS = {5000: date(2015, 8, 26)}
     INCONCLUSIVA = "9998"
 
+    def consultar_ultimo(self):
+        return conferencia.ConsultaDoUltimo(self.ULTIMO)
+
     def conferir_referencias(self, referencias, *, fonte, agora):
         import re
 
