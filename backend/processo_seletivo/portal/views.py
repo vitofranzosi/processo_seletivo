@@ -133,6 +133,7 @@ from processo_seletivo.resultados.application.selectors import resultados_visive
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.arquivos import tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
+from processo_seletivo.shared.texto import nome_na_publicacao
 from processo_seletivo.sorteios.application.selectors import sorteios_do_edital
 from processo_seletivo.unidades.application import identificacao
 
@@ -4492,12 +4493,11 @@ def relacao_de_habilitados(request, relacao_id):
             # O nome da lista, lido da versão que a relação cita — e não do conteúdo vigente, que
             # uma Retificação posterior poderia ter mudado (FR-045).
             "lista": leitura.nome_da_lista_citada(relacao),
-            # **O nome como foi inscrito, e não em maiúsculas** como nas outras publicações (exceção
-            # à revisão de 22/12): o resumo desta página cobre exatamente este texto (R-015).
+            # O nome na mesma grafia em que o resumo o cobre: quem recalcula parte daqui (R-015).
             "participantes": [
                 {
                     "numero": participante.numero_publico,
-                    "nome": participante.inscricao.nome or "",
+                    "nome": nome_na_publicacao(participante.inscricao.nome),
                     "protocolo": participante.inscricao.protocolo or "",
                 }
                 for participante in relacao.participantes.select_related("inscricao").order_by(

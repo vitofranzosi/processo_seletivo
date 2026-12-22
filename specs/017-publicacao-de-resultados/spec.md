@@ -438,7 +438,7 @@ finalidade exige, e o resto não sai porque estava à mão na mesma consulta.
   protocolo. O nome é o da inscrição, escrito em **letras maiúsculas**, com a acentuação preservada
   e um espaço só entre as palavras. A grafia é gravada no conteúdo do ato, de onde a página e o
   documento a leem; a inscrição não muda, nem a ordem, e o ato publicado antes continua como saiu.
-  A decisão e a exceção do sorteio estão em `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`.
+  A decisão está em `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`.
 
   > **Redação anterior à revisão de 22/12, preservada:** A identificação pública do candidato é nome
   > completo mais protocolo.

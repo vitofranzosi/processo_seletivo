@@ -352,11 +352,9 @@ mude — é fato de origem sucedido, e a D-011 já manda por aí: nova relação
 não construída agora: um resumo interno só se justifica quando houver um uso interno que o peça, e
 hoje não há. O que a análise recusa é o resumo único cobrir o que o canal público não pode exibir.
 
-**Exceção à grafia das publicações (2026-12-22).** As listas de inscrições, de resultado, de
-convocados e a agenda passaram a gravar o nome em maiúsculas; esta relação, não. Ela não tem conteúdo
-gravado: a página lê o nome da inscrição, e o resumo e a verificação o recompõem de lá. Em maiúsculas
-só na página, o cidadão recalcularia outro resumo, e a volta não existe — de "MARIA DA SILVA" não se
-recupera "Maria da silva". Em maiúsculas também no resumo, toda relação já publicada deixaria de
-conferir, a menos que uma coluna nova, com migration numa tabela append-only, dissesse a grafia de
-cada uma. O resultado que nasce do sorteio é publicação da `017`, e sai em maiúsculas: a pessoa se
-reconhece nas duas pelo protocolo. O registro está em `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`.
+**O nome em maiúsculas (2026-12-22).** O nome entra no conteúdo canônico em maiúsculas, com a
+acentuação preservada, e a página o mostra assim. A relação não grava o texto: a página, a leitura
+por máquina, a transmissão e a verificação o recompõem da inscrição, e as quatro passam pela mesma
+função. **Mudar essa função depois da entrada em produção faria toda relação já publicada deixar de
+conferir**; a mudança coube agora, sem migration, porque só havia relações de desenvolvimento e
+demonstração. O registro está em `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`.

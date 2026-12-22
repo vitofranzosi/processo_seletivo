@@ -17,6 +17,7 @@ from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.texto import nome_na_publicacao
 from processo_seletivo.sorteios.application.habilitacao import (
     habilitadas_na_etapa,
     para_o_recorte,
@@ -390,7 +391,11 @@ def _recorte(
 def _projetados(numerados):
     """Quem entraria se a relação fosse publicada agora — o universo ainda não comprometido."""
     return [
-        {"numero": numero, "nome": inscricao.nome or "", "protocolo": inscricao.protocolo or ""}
+        {
+            "numero": numero,
+            "nome": nome_na_publicacao(inscricao.nome),
+            "protocolo": inscricao.protocolo or "",
+        }
         for numero, inscricao in numerados
     ]
 
@@ -404,7 +409,7 @@ def _congelados(relacao):
     return [
         {
             "numero": participante.numero_publico,
-            "nome": participante.inscricao.nome or "",
+            "nome": nome_na_publicacao(participante.inscricao.nome),
             "protocolo": participante.inscricao.protocolo or "",
         }
         for participante in relacao.participantes.select_related("inscricao").order_by(
