@@ -63,11 +63,12 @@ def test_o_perfil_e_um_icc_rgb_de_monitor():
 # --- Cada exemplar --------------------------------------------------------------------------------
 
 
-def test_sao_os_treze_tipos_da_fr_8150():
-    """Nove da `178`, o cancelamento da `190` (FR-9219), o comunicado da `192` (FR-9476) e a
-    suspensão e a retomada das inscrições da `194` (FR-9645)."""
-    assert len(EXEMPLARES) == 13
-    assert len(POR_NOME) == 13
+def test_sao_os_quinze_tipos_da_fr_8150():
+    """Nove da `178`, o cancelamento da `190` (FR-9219), o comunicado da `192` (FR-9476), a
+    suspensão e a retomada das inscrições da `194` (FR-9645), o resultado da Etapa da `185` e a
+    prorrogação da validade da `187` (FR-8932)."""
+    assert len(EXEMPLARES) == 15
+    assert len(POR_NOME) == 15
 
 
 # O que cada exemplar tem de continuar exercitando. Os exemplares saem dos cenários de outros
@@ -82,7 +83,7 @@ EXERCITA = {
     "comunicado": {b"/Subtype /Link": 1},
 }
 # E a lista que atravessa páginas, com o cabeçalho repetido, na família.
-PAGINAS_NO_MINIMO = {"resultado": 2, "edital": 2, "relatorio-do-edital": 2}
+PAGINAS_NO_MINIMO = {"resultado": 2, "edital": 2, "relatorio-do-edital": 2, "etapa": 2}
 
 
 @pytest.mark.parametrize("nome", sorted(EXERCITA))

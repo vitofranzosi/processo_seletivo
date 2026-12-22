@@ -5333,13 +5333,15 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tr><td>Resultado, publicação das inscrições, dos convocados e da agenda</td><td>2u</td><td>sim</td></tr>
         <tr><td>Comprovante de inscrição, das inscrições enviadas depois da implantação</td><td>2u</td><td>sim</td></tr>
         <tr><td>Comprovante de cancelamento da inscrição (190)</td><td>2u</td><td>sim</td></tr>
+        <tr><td>Resultado da Etapa (185) e prorrogação da validade (187)</td><td>2u</td><td>sim, desde 22/12</td></tr>
+        <tr><td>Comunicado do Edital (192), suspensão e retomada das inscrições (194)</td><td>2u</td><td>sim</td></tr>
         <tr><td>Relatório do Edital e relatório consolidado da unidade</td><td>2a</td><td>sim</td></tr>
         <tr><td>Prévia do Edital</td><td>não declara (D-003)</td><td>—</td></tr>
       </tbody>
     </table>
     <ul>
       <li><strong>Nada recompõe nem converte documento já gravado.</strong> O Edital publicado continua o ato imutável de sempre. O <strong>comprovante de quem já se inscreveu</strong> mantém o escritor antigo, congelado: a coluna <code>Inscricao.comprovante_em_pdfa</code> (<code>inscricoes/0008</code>) nasce falsa nas linhas existentes, o envio a grava verdadeira, e o resumo que a página já mostrou continua conferindo.</li>
-      <li><strong>Produção não ganha dependência.</strong> O veraPDF só roda no CI: um job novo, <code>pdfa</code>, exigido pelo veredito <code>test</code>, grava um exemplar de cada um dos dez tipos (o décimo é o comprovante de cancelamento da inscrição, da 190) e o confere contra o nível esperado.</li>
+      <li><strong>Produção não ganha dependência.</strong> O veraPDF só roda no CI: um job novo, <code>pdfa</code>, exigido pelo veredito <code>test</code>, grava um exemplar de cada um dos quinze tipos e o confere contra o nível esperado.</li>
       <li><strong>Fora do escopo, por decisão:</strong> os documentos que os candidatos enviam — a conversão automática destrói assinatura e produz conformidade falsa —, a conferência periódica de fixidez, a assinatura digital (a FR-037 da 008 continua valendo) e o PDF/UA. A emenda da FR-1383 e do SC-522 da 069 preservou a redação anterior.</li>
     </ul>
 
