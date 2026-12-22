@@ -313,9 +313,9 @@ def test_o_guardiao_enxerga_os_campos_compostos():
             f"/profiles/id={PERFIL}/classificationMilestones/id={MARCO}"
             "/drawMethod/normalization/rule",
             "Perfil “Professor de Informática” — Marco de classificação “Resultado final”",
-            "Regra de normalização",
+            "Formação da semente",
         ),
-        ("/drawMethod/source", "O Edital", "Fonte pública da semente"),
+        ("/drawMethod/source", "O Edital", "Fonte dos números"),
         ("/maxInscricoesPorCandidato", "O Edital", "Teto de inscrições por candidato"),
     ],
 )

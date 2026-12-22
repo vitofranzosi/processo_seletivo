@@ -369,7 +369,7 @@ def test_marco_que_sorteia_sem_metodo_impede_a_publicacao():
     assert len(achado) == 1
     assert achado[0].severity == Severity.BLOCKING_ERROR
     assert "SORT-X" in achado[0].message
-    assert "nem próprio, nem comum" in achado[0].message
+    assert "nem o deste Edital, nem um próprio do marco" in achado[0].message
     assert achado[0].path.endswith(f"/classificationMilestones/id={MARCO}/drawMethod")
 
 

@@ -16,7 +16,7 @@ from processo_seletivo.editais.domain.perfis import (
 )
 from tests.fixtures.sorteio import METODO
 
-ROTULO = "«Quando a ocorrência acontece»"
+ROTULO = "«Quando a extração acontece»"
 DESLOCAMENTO = re.compile(r"[+-]\d{2}:\d{2}")
 
 
@@ -45,10 +45,10 @@ def test_a_recusa_nomeia_o_campo_e_nao_o_identificador_nem_o_formato(instante):
     assert not DESLOCAMENTO.search(frase), frase
 
 
-def test_a_ausencia_diz_o_que_fazer_e_mantem_a_descricao_dos_campos():
+def test_a_ausencia_diz_o_que_fazer_e_nomeia_o_campo():
     frase = _recusa(occurrenceAt="")
 
-    assert "o instante publicado em que a ocorrência acontece" in frase
+    assert "Falta «Quando a extração acontece»" in frase
     assert "informe a data e a hora da extração ou escolha o Evento do Cronograma" in frase
 
 

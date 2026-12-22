@@ -87,7 +87,7 @@ test("a origem é a frase que o servidor mandou", () => {
 });
 
 test("sob sorteio, a forma diz o método", () => {
-  assert.equal(regras.ordem({ ordem: "por sorteio", metodo: "método próprio" }), "por sorteio, método próprio");
+  assert.equal(regras.ordem({ ordem: "por sorteio", metodo: "o deste Edital: falta a extração" }), "por sorteio, o deste Edital: falta a extração");
   assert.equal(regras.ordem({ ordem: "pela pontuação", metodo: "" }), "pela pontuação");
 });
 

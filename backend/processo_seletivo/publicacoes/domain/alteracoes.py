@@ -32,7 +32,7 @@ não importa os rótulos de lá: domínio não importa de `interface`, e a cópi
 fronteira.
 """
 
-from processo_seletivo.editais.domain import mutabilidade
+from processo_seletivo.editais.domain import mutabilidade, nomes_do_sorteio
 from processo_seletivo.publicacoes.domain.changes import resolve_path
 from processo_seletivo.publicacoes.domain.colecoes import FORMA_DA_COLECAO
 
@@ -196,16 +196,7 @@ CAMPOS = {
         "appealWindow/admits": "Admite recurso",
         "appealWindow/durationDays": "Prazo em dias",
         "appealWindow/unit": "Contagem do prazo",
-        "drawMethod/algorithm": "Algoritmo do sorteio",
-        "drawMethod/source": "Fonte pública da semente",
-        "drawMethod/occurrence": "Ocorrência que fixará a semente",
-        "drawMethod/occurrenceAt": "Quando a ocorrência acontece",
-        "drawMethod/derivation": "Como a ocorrência decorre da data programada",
-        "drawMethod/normalization/rule": "Regra de normalização",
-        "drawMethod/normalization/text": "Normalização, como se publica",
-        "drawMethod/substitutionRule/rule": "Regra de substituição",
-        "drawMethod/substitutionRule/text": "Substituição, como se publica",
-        "drawMethod/qualifyingStageId": "Etapa que habilita ao sorteio",
+        **dict(nomes_do_sorteio.campos_com_prefixo(com_habilitacao=True)),
         "cutRule/targetCount": "Quantos progridem",
         "cutRule/surplusCount": "Suplentes alcançados na mesma faixa",
         "cutRule/tieOutcome": "Empate na última posição",
@@ -214,7 +205,7 @@ CAMPOS = {
         # onde a Retificação que os faz nascer manda a pessoa ler.
         "cutRule": "Regra de corte",
         "appealWindow": "Recurso contra o resultado",
-        "drawMethod": "Método do sorteio",
+        "drawMethod": nomes_do_sorteio.SORTEIO_PROPRIO,
     },
     "tiebreakers": {"order": "Ordem de aplicação"},
     # Os rótulos da seção Barema da composição (146, UX-420), para quem retifica e quem lê o
@@ -249,15 +240,7 @@ CAMPOS_DO_EDITAL = {
     "validity/duration/unit": "Validade: unidade do prazo",
     "validity/extension": "Validade: prorrogação",
     # O método comum ao Edital (030, FR-429): nove campos, espelhando os do marco.
-    "drawMethod/algorithm": "Algoritmo do sorteio comum",
-    "drawMethod/source": "Fonte pública da semente",
-    "drawMethod/occurrence": "Ocorrência que fixará a semente",
-    "drawMethod/occurrenceAt": "Quando a ocorrência acontece",
-    "drawMethod/derivation": "Como a ocorrência decorre da data programada",
-    "drawMethod/normalization/rule": "Regra de normalização",
-    "drawMethod/normalization/text": "Normalização, como se publica",
-    "drawMethod/substitutionRule/rule": "Regra de substituição",
-    "drawMethod/substitutionRule/text": "Substituição, como se publica",
+    **dict(nomes_do_sorteio.campos_com_prefixo(com_habilitacao=False)),
 }
 
 # A mesma raiz com o nome que o contrato lhe dá, para que um dicionário só responda pelas duas.

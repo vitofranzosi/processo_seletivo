@@ -39,7 +39,7 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 LF = "Loteria Federal"
 EXTRACAO = ("occurrence", "occurrenceAt")
 ESTRUTURA = ("algorithm", "source", "derivation", "normalization", "substitutionRule")
-INDICACAO = "ainda não declara a extração"
+INDICACAO = "Falta declarar a extração"
 
 
 def _futuro(dias=40):

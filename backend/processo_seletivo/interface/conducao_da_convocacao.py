@@ -27,6 +27,7 @@ from processo_seletivo.convocacao.domain.vocabulario_dos_documentos import reenv
 
 # --- O passo da chamada (data-model, FR-5011) ---------------------------------------------------
 
+RENUNCIA = "RENUNCIA"
 DESFECHADA = "DESFECHADA"
 SEM_COMUNICACAO = "SEM_COMUNICACAO"
 VENCIDA = "VENCIDA"
@@ -42,6 +43,7 @@ AGUARDANDO_RESPOSTA = "AGUARDANDO_RESPOSTA"
 CONFERIR = "conferir"
 DESFECHO = "desfecho"
 EMITIR = "emitir"
+REGISTRAR_RENUNCIA = "renuncia"
 
 
 @dataclass(frozen=True)
@@ -63,14 +65,25 @@ def _quando(instante):
     return timezone.localtime(instante).strftime("%d/%m/%Y %H:%M") if instante else ""
 
 
-def passo_da_chamada(*, estado, desfecho, documentos, vencimento=None, canal=None):
+def passo_da_chamada(*, estado, desfecho, documentos, vencimento=None, canal=None, renuncia=None):
     """O passo de uma convocação vigente, pela precedência do data-model (D-007).
 
     `documentos` é a `LeituraDocumental` da chamada, ou `None` quando ela não pede documento.
     **O vencimento vem antes dos documentos**: decorrido, nenhum desfecho nasce dele, e é o desfecho
     que a Administração deve registrar — a linha dos documentos continua dizendo o que há a
     conferir.
+
+    **A renúncia à espera vem antes de tudo** (208, FR-11250), inclusive do aceite registrado: é a
+    última palavra da pessoa, e nenhum outro ato se admite sobre a chamada enquanto ela espera.
     """
+    if renuncia is not None:
+        return Passo(
+            RENUNCIA,
+            f"A pessoa renunciou à vaga pelo portal em {_quando(renuncia.confirmada_em)}, "
+            f"protocolo {renuncia.protocolo}. A vaga só fica livre depois do registro.",
+            "acao",
+            REGISTRAR_RENUNCIA,
+        )
     if desfecho is not None:
         return Passo(DESFECHADA, f"Desfecho registrado: {desfecho.get_especie_display()}.", "feito")
     if estado == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
@@ -377,6 +390,7 @@ def anotar(linhas, *, convocacoes, raizes, previa_do_aviso, agora):
             documentos=linha.get("documentos"),
             vencimento=linha["convocacao"].vencimento,
             canal=linha.get("canal"),
+            renuncia=linha.get("renuncia"),
         )
         linha["aviso"] = (
             situacao_do_aviso(
@@ -385,7 +399,7 @@ def anotar(linhas, *, convocacoes, raizes, previa_do_aviso, agora):
                 motivo=None if por_chamada is None else por_chamada.get(str(raiz.id)),
                 habilitado=habilitado,
             )
-            if linha["desfecho"] is None
+            if linha["desfecho"] is None and linha.get("renuncia") is None
             else None
         )
     return linhas
@@ -417,7 +431,7 @@ def _primeira(linhas, condicao):
 
 
 def _estado_documental(linha):
-    if linha["desfecho"] is not None or not linha.get("documentos"):
+    if linha["desfecho"] is not None or not linha.get("documentos") or linha.get("renuncia"):
         return ""
     return linha["documentos"].estado
 
@@ -501,7 +515,22 @@ def indice(
             "chamadas" if leitura["convocadas"] else "",
         )
     )
-    em_curso = [x for x in linhas if x["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO]
+    # A renúncia já é a resposta (208): quem renunciou não está "aguardando", nem "vencida".
+    renuncias = [x for x in linhas if x.get("renuncia")]
+    if renuncias:
+        perguntas.append(
+            Pergunta(
+                "renuncias",
+                len(renuncias),
+                "com renúncia à vaga à espera de registro",
+                _primeira(linhas, lambda x: x.get("renuncia")),
+                trabalho=pode_emitir,
+                ato=True,
+            )
+        )
+    em_curso = [
+        x for x in linhas if x["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO and not x.get("renuncia")
+    ]
     vencimentos = [x["convocacao"].vencimento for x in em_curso if x["convocacao"].vencimento]
     perguntas.append(
         Pergunta(
@@ -522,7 +551,11 @@ def indice(
                 "vencidos"
                 if secao_dos_vencidos
                 else _primeira(
-                    linhas, lambda x: x["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
+                    linhas,
+                    lambda x: (
+                        x["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
+                        and not x.get("renuncia")
+                    ),
                 ),
                 trabalho=pode_emitir,
                 ato=True,

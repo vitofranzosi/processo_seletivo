@@ -48,8 +48,8 @@ def _seguinte_da_mesma_fonte(referencia: str) -> str:
     if achado is None:
         raise DomainError(
             RECUSA_POR_FORMA_DA_REFERENCIA,
-            f"A regra da ocorrência seguinte não se aplica a {referencia!r}: ela deriva do número "
-            "da ocorrência, e esta referência não termina em número. Substituir exige, aqui, "
+            f"A regra da extração seguinte não se aplica a {referencia!r}: ela deriva do número "
+            "do concurso, e esta referência não termina em número. Substituir exige, aqui, "
             "Retificação que declare outro método.",
             422,
             campo="substitutionRule",
@@ -67,7 +67,7 @@ def regra_publicada(metodo) -> str:
     if identificador not in REGRAS:
         raise DomainError(
             "draw_method_unknown_substitution",
-            f"Regra de substituição não publicada por este sistema: {identificador!r}.",
+            f"Este sistema não aplica, na falta da extração, a regra {identificador!r}.",
             422,
             campo="substitutionRule",
         )
@@ -102,7 +102,7 @@ def proxima_a_observar(metodo, indisponiveis):
             return referencia
     raise DomainError(
         "substitution_chain_exhausted",
-        f"A ocorrência declarada e as {LIMITE_DA_CADEIA} substitutas previstas pela regra "
+        f"A extração declarada e as {LIMITE_DA_CADEIA} substitutas previstas pela regra "
         "publicada estão todas indisponíveis. Prosseguir exige Retificação que declare outro "
         "método: o sistema não escolhe fonte por conta própria.",
         409,

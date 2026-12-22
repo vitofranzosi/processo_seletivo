@@ -62,7 +62,7 @@ def normalizar(*, material_bruto: str, regra: str) -> str:
     if aplicar is None:
         raise DomainError(
             "draw_method_unknown_normalization",
-            f"Regra de normalização não publicada por este sistema: {regra!r}.",
+            f"Este sistema não sabe formar a semente pela regra {regra!r}.",
             422,
             campo="normalization",
         )

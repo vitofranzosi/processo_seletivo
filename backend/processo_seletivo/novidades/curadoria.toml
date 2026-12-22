@@ -134,3 +134,19 @@ prs = [630]
 [[sem_nota]]
 motivo = "A liberação em produção dos comunicados e da suspensão das inscrições: as notas da 192 e da 194 já a anunciam, com a data da liberação."
 prs = [634]
+
+[[sem_nota]]
+motivo = "O Guia do GPS entrou com o catálogo vazio: a página e o passo a passo só aparecem quando houver o primeiro tutorial."
+prs = [671]
+
+[[sem_nota]]
+motivo = "Só testes: nada muda para quem usa."
+prs = [674, 680]
+
+[[sem_nota]]
+motivo = "Registro de uma decisão sobre a suspensão das inscrições, com comentários e testes: o comportamento é o que já valia."
+prs = [678]
+
+[[sem_nota]]
+motivo = "A Visão do Sistema e as notas das próprias Novidades: a nota de cada capacidade cita o PR do código, e a página já diz o que mudou."
+prs = [681, 683]

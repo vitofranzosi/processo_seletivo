@@ -17,7 +17,7 @@ from tests.fixtures.edital import DRAW_METHOD, actor_headers, complete_draft
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
-CORRECAO = "informe só o número do concurso, como 6106 — sem dígito verificador, texto ou ano"
+CORRECAO = "informe só o número do concurso, sem dígito verificador, texto ou ano"
 
 
 @pytest.fixture

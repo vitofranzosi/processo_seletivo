@@ -1,0 +1,17 @@
+/* O ponto do mapa e as frases do documento: a Revisão (199) e o caminho do sorteio na Classificação
+   (207, UX-2804) desenham os mesmos componentes. O que é só do mapa inteiro fica na folha da Revisão. */
+.pontos-do-mapa{list-style:none;margin:0;padding:0;border-left:3px solid var(--borda)}
+.ponto-do-mapa{position:relative;margin:0 0 1.7rem;padding:.6rem .9rem .6rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-left:none;border-radius:0 var(--raio-p) var(--raio-p) 0}
+.ponto-do-mapa h4{margin:0 0 .3rem;font-size:1rem}
+.categoria-do-ponto{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--texto-fraco);margin-right:.35rem}
+.quando-do-ponto{font-weight:400;font-size:.875rem;color:var(--texto-fraco);margin-left:.35rem}
+.resumo-do-ponto{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco)}
+.ponto-inscricao,.ponto-conducao{background:var(--fundo)}
+.ponto-marco{border-left:4px solid var(--azul)}
+.frases-do-documento{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco)}
+.frases-do-documento>summary{cursor:pointer;font-weight:600}
+.frases-do-documento p{margin:.25rem 0 0}
+.ponto-do-mapa:not(:last-child)::after{content:"↓";position:absolute;left:1rem;bottom:-1.55rem;
+  font-size:1.1rem;line-height:1;color:var(--texto-fraco)}

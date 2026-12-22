@@ -503,9 +503,9 @@ Cronograma o exibe e que a Retificação o alcança.
 - **FR-005**: A relação publicada MUST expor, no canal público, exatamente três dados por
   participante — número público, nome e protocolo da inscrição —, que são os que a divulgação de
   resultado da `017` já publica, e MUST NOT expor CPF, identificador interno de inscrição nem
-  qualquer outro dado pessoal. *(Acréscimo de 2026-12-22)* O nome MUST sair **como foi inscrito**, e
-  não em maiúsculas como nas demais publicações: é o texto que o resumo da FR-006 cobre, e quem lê a
-  página precisa conseguir recalculá-lo (R-015; `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
+  qualquer outro dado pessoal. *(Acréscimo de 2026-12-22)* O nome MUST sair em maiúsculas, com a
+  acentuação preservada, como a FR-018 da `017`, e MUST ser esse mesmo texto que o resumo da FR-006
+  cobre (R-015; `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
 - **FR-006**: O sistema MUST gravar o resumo canônico da relação no momento da publicação, e esse
   resumo MUST cobrir **apenas** dados publicados — de modo que qualquer pessoa o recalcule a partir
   da relação que lê no portal, sem pedir nada à instituição.

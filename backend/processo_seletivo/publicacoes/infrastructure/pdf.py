@@ -2725,7 +2725,7 @@ def _publica_a_mesma_norma(proprio, comum):
     return all(
         _valor_do_campo_do_metodo(campo, proprio or {})
         == _valor_do_campo_do_metodo(campo, comum or {})
-        for campo, _, _ in CAMPOS_DO_METODO
+        for campo, _ in CAMPOS_DO_METODO
     )
 
 
@@ -2798,7 +2798,7 @@ def _metodo_do_marco(snapshot, perfil, marco):
     pares = [["Método", _origem_do_metodo(snapshot, marco)]]
     pares.extend(
         [rotulo, valor]
-        for campo, _, rotulo in CAMPOS_DO_METODO
+        for campo, rotulo in CAMPOS_DO_METODO
         if (valor := _valor_do_campo_do_metodo(campo, metodo))
     )
     return pares

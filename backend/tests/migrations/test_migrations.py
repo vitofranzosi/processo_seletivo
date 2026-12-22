@@ -236,6 +236,9 @@ TRIGGERS_POR_APP = {
         "convocacao_publicada_append_only",
         "documento_da_publicacao_de_convocados_append_only",
         "convocacao_publicada_coerente",
+        # A renúncia à vaga e a decisão que a torna sem efeito (208): nenhuma das duas se sucede.
+        "renuncia_a_vaga_append_only",
+        "renuncia_sem_efeito_append_only",
     ),
     # Os atos da agenda da Etapa (167, entrega B). As três de imutabilidade são **absolutas**: o
     # horário que muda é ato novo, que substitui o anterior sem apagá-lo. A terceira confere que o

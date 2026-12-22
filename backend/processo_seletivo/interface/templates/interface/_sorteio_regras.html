@@ -1,0 +1,17 @@
+{% comment %}
+Três estados, e um só à vista (207, FR-11130, FR-11150): as regras declaradas; a sugestão, quando não há
+nenhuma; ou os nomes das que faltam.
+
+**A sugestão não é padrão.** Nada chega ao formulário sem o clique, e o clique não grava. Ela diz quando
+serve, porque uma das regras afirma qual extração é: com outra extração escolhida, a frase estaria errada.
+{% endcomment %}
+{% if leitura.regras %}{% include "interface/_sorteio_lista_de_regras.html" with r=leitura.regras %}
+<p class="ajuda-da-regra">Confira: vão para o Edital como estão, e depois de publicadas só mudam por Retificação.</p>
+{% elif leitura.usuais and not somente_leitura %}<div class="regras-usuais sugerido-pelo-modelo">
+  <p class="titulo-das-usuais"><strong>Regras usuais</strong> <span class="marca-do-modelo">sugestão</span></p>
+  <p class="ajuda-da-regra">As dos modelos de Edital por sorteio do GPS. Servem quando a extração é a primeira depois do fim das inscrições.</p>
+  {% include "interface/_sorteio_lista_de_regras.html" with r=leitura.usuais.regras %}
+  <button type="button" class="acao" data-usar-regras-usuais="{{ p }}" data-valores="{{ leitura.usuais.valores }}">Usar estas regras</button>
+</div>
+{% elif leitura.regras_em_falta and leitura.declarado %}<p class="ajuda-da-regra"><strong>Falta:</strong> {{ leitura.regras_em_falta|join:"; " }}.</p>
+{% else %}<p class="ajuda-da-regra">Nenhuma regra declarada.</p>{% endif %}

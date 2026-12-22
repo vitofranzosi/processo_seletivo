@@ -43,7 +43,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
     ValorFuturo,
 )
 from processo_seletivo.duvidas.domain.origem import origens
-from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.editais.domain import cadastro_de_reserva, nomes_do_sorteio
 from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
     NAO_SE_APLICA,
@@ -793,7 +793,9 @@ def _p09(contexto, parametros, pergunta, canal):
         base_do_marco = leitura.caminho_do_marco(perfil, marco)
         base = f"{base_do_marco}/drawMethod" if proprio else "/drawMethod"
         onde = leitura.onde_marco(perfil, marco) + (
-            " — método próprio deste marco" if proprio else " — método comum do Edital"
+            f" — {nomes_do_sorteio.SORTEIO_PROPRIO}"
+            if proprio
+            else f" — {nomes_do_sorteio.SORTEIO_DO_EDITAL}"
         )
         _juntar(
             rascunho.referencias,
@@ -805,42 +807,43 @@ def _p09(contexto, parametros, pergunta, canal):
             ),
         )
         if not metodo:
-            rascunho.referencias.append(
-                leitura.dado(onde, base, "Método do sorteio", "não declarado")
-            )
+            rascunho.referencias.append(leitura.dado(onde, base, "Sorteio", "não declarado"))
             continue
-        for campo, rotulo in (
-            ("algorithm", "Algoritmo"),
-            ("source", "Fonte"),
-            ("occurrence", "Ocorrência"),
-        ):
+        for campo in ("algorithm", "source", "occurrence"):
             if metodo.get(campo):
                 rascunho.referencias.append(
-                    leitura.dado(onde, f"{base}/{campo}", rotulo, metodo[campo])
+                    leitura.dado(
+                        onde, f"{base}/{campo}", nomes_do_sorteio.nome(campo), metodo[campo]
+                    )
                 )
         if metodo.get("occurrenceAt"):
             rascunho.referencias.append(
                 leitura.dado(
                     onde,
                     f"{base}/occurrenceAt",
-                    "Quando",
+                    nomes_do_sorteio.nome("occurrenceAt"),
                     leitura.instante_legivel(metodo["occurrenceAt"]),
                 )
             )
         _juntar(
             rascunho.referencias,
-            leitura.texto(onde, f"{base}/derivation", metodo.get("derivation"), rotulo="Derivação"),
+            leitura.texto(
+                onde,
+                f"{base}/derivation",
+                metodo.get("derivation"),
+                rotulo=nomes_do_sorteio.nome("derivation"),
+            ),
             leitura.texto(
                 onde,
                 f"{base}/normalization/text",
                 (metodo.get("normalization") or {}).get("text"),
-                rotulo="Normalização",
+                rotulo=nomes_do_sorteio.nome("normalization"),
             ),
             leitura.texto(
                 onde,
                 f"{base}/substitutionRule/text",
                 (metodo.get("substitutionRule") or {}).get("text"),
-                rotulo="Se faltar",
+                rotulo=nomes_do_sorteio.nome("substitutionRule"),
             ),
         )
         rascunho.referencias.append(

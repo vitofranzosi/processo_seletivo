@@ -1,0 +1,56 @@
+{% extends "portal/base.html" %}{% load static %}
+{% block titulo %}Renunciar à vaga{% endblock %}
+{% block conteudo %}
+{% comment %}
+**As consequências, antes de qualquer efeito** (208, FR-11220, FR-11221, UX-2900). Esta tela não
+registra nada: o botão dela pede o código. A ação principal é voltar, como no cancelamento da
+inscrição — quem chegou aqui por engano sai sem ler nada, e quem quer renunciar lê o que perde antes.
+{% endcomment %}
+<div class="jornada jornada-da-inscricao cancelamento">
+{% include "portal/_comeco_da_inscricao.html" with titulo="Renunciar à vaga" %}
+{% include "portal/_mensagens.html" %}
+{% if mudou %}<p class="erro" role="alert" tabindex="-1" data-recusa>A sua situação mudou desde que você abriu esta página. Leia de novo o que acontece antes de continuar. Nada foi registrado.</p>{% endif %}
+
+<p>Renunciar é abrir mão da vaga de forma definitiva. <strong>Nada foi registrado ainda.</strong></p>
+
+<dl class="campos campos-em-grade">
+  <dt>Inscrição</dt><dd>{{ inscricao.protocolo }}</dd>
+  <dt>{% if listas|length == 1 %}Lista{% else %}Listas{% endif %}</dt><dd>{{ listas|join:"; " }}</dd>
+  {% if convocacoes|length > 1 %}<dt>Convocações que se encerram</dt><dd>{% for c in convocacoes %}{{ c.lista }} ({{ c.chamada }}ª chamada){% if not forloop.last %}; {% endif %}{% endfor %}</dd>{% endif %}
+</dl>
+
+<div class="aviso consequencias">
+  <h2>O que acontece se você renunciar</h2>
+  <ul>
+    <li>Você deixa de concorrer à vaga em <strong>{{ curso }}</strong>, em todas as listas desta inscrição.</li>
+    {% for c in aceitas %}<li>A vaga que você já aceitou em <strong>{{ c.lista }}</strong>, com aceite registrado em {{ c.aceita_em|date:"d/m/Y" }}, deixa de ser sua.</li>{% endfor %}
+    {% if aceitas and em_aberto %}<li>A renúncia vale também para a convocação em {% for c in em_aberto %}{{ c.lista }}{% if not forloop.last %}; {% endif %}{% endfor %}. <strong>Se você quer continuar com a vaga já aceita, não renuncie.</strong></li>{% endif %}
+    <li>Você não receberá nova convocação para esse curso neste Edital.</li>
+    <li><strong>Você não poderá desfazer a renúncia.</strong></li>
+    <li>O envio de documentos desta convocação se encerra.</li>
+    <li>Depois do registro pela comissão, a vaga pode ser oferecida a outra pessoa, em outro ato.</li>
+  </ul>
+</div>
+
+<div class="o-que-nao-muda">
+  <h2>O que não muda</h2>
+  <ul>
+    {% if outras %}<li>Suas outras inscrições continuam: {% for outra in outras %}{{ outra.curso }} ({{ outra.protocolo }}){% if not forloop.last %}; {% endif %}{% endfor %}.</li>{% endif %}
+    <li>Os documentos já enviados continuam guardados, como o Edital prevê.</li>
+  </ul>
+</div>
+
+<p>Precisa de ajuda com os documentos ou com o prazo? Fale antes com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}.</p>
+
+<form method="post" action="{% url 'portal:renunciar-a-vaga' inscricao.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="leitura" value="{{ leitura }}">
+  {% if email %}<p class="sub" id="ajuda-do-codigo">Enviaremos um código para {{ email }}.</p>{% endif %}
+  <p class="acoes-da-tela">
+    <a class="principal" href="{% url 'portal:convocacao' inscricao.id %}">Voltar sem renunciar</a>
+    <button type="submit" class="secundario perigo"{% if email %} aria-describedby="ajuda-do-codigo"{% endif %}>Continuar e receber o código</button>
+  </p>
+</form>
+</div>
+<script src="{% static 'portal/recusa.js' %}" defer></script>
+{% endblock %}

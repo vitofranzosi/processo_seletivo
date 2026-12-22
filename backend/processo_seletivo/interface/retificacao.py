@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
-from processo_seletivo.editais.domain import cadastro_de_reserva, mutabilidade
+from processo_seletivo.editais.domain import cadastro_de_reserva, mutabilidade, nomes_do_sorteio
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
@@ -194,16 +194,22 @@ CAMPOS_RAIZ = [
 # conteúdo e o resumo dele (FR-431, SC-142).
 #
 # E o Edital anterior não precisa dela: cada marco dele carrega o método literal que publicou.
+#: O controle de cada dado do sorteio. O nome vem da tabela única (207, FR-11141).
+TIPO_DO_CAMPO_DO_SORTEIO = {
+    "drawMethod/algorithm": REFERENCIA,
+    "drawMethod/source": REFERENCIA,
+    "drawMethod/occurrence": TEXTO,
+    "drawMethod/occurrenceAt": INSTANTE,
+    "drawMethod/derivation": TEXTO_LONGO,
+    "drawMethod/normalization/rule": REFERENCIA,
+    "drawMethod/normalization/text": TEXTO_LONGO,
+    "drawMethod/substitutionRule/rule": REFERENCIA,
+    "drawMethod/substitutionRule/text": TEXTO_LONGO,
+    "drawMethod/qualifyingStageId": REFERENCIA,
+}
 CAMPOS_DO_METODO_COMUM = [
-    ("drawMethod/algorithm", "Algoritmo do sorteio comum", REFERENCIA),
-    ("drawMethod/source", "Fonte pública da semente", REFERENCIA),
-    ("drawMethod/occurrence", "Ocorrência que fixará a semente", TEXTO),
-    ("drawMethod/occurrenceAt", "Quando a ocorrência acontece", INSTANTE),
-    ("drawMethod/derivation", "Como a ocorrência decorre da data programada", TEXTO_LONGO),
-    ("drawMethod/normalization/rule", "Regra de normalização", REFERENCIA),
-    ("drawMethod/normalization/text", "Normalização, como se publica", TEXTO_LONGO),
-    ("drawMethod/substitutionRule/rule", "Regra de substituição", REFERENCIA),
-    ("drawMethod/substitutionRule/text", "Substituição, como se publica", TEXTO_LONGO),
+    (campo, rotulo, TIPO_DO_CAMPO_DO_SORTEIO[campo])
+    for campo, rotulo in nomes_do_sorteio.campos_com_prefixo(com_habilitacao=False)
 ]
 
 # A regra de validade do processo seletivo (187, FR-8936 a FR-8940). **Sempre oferecida**, como o
@@ -347,16 +353,8 @@ UNIDADES_DO_PRAZO = (("DIAS_CORRIDOS", "Dias corridos"),)
 # reimplementa, e a frase publicada que a pessoa lê. Prosa sozinha não atende à FR-015 — ninguém
 # executa uma frase —, e identificador sozinho não se lê no Edital.
 CAMPOS_DO_METODO = [
-    ("drawMethod/algorithm", "Algoritmo do sorteio", REFERENCIA),
-    ("drawMethod/source", "Fonte pública da semente", REFERENCIA),
-    ("drawMethod/occurrence", "Ocorrência que fixará a semente", TEXTO),
-    ("drawMethod/occurrenceAt", "Quando a ocorrência acontece", INSTANTE),
-    ("drawMethod/derivation", "Como a ocorrência decorre da data programada", TEXTO_LONGO),
-    ("drawMethod/normalization/rule", "Regra de normalização", REFERENCIA),
-    ("drawMethod/normalization/text", "Normalização, como se publica", TEXTO_LONGO),
-    ("drawMethod/substitutionRule/rule", "Regra de substituição", REFERENCIA),
-    ("drawMethod/substitutionRule/text", "Substituição, como se publica", TEXTO_LONGO),
-    ("drawMethod/qualifyingStageId", "Etapa que habilita ao sorteio", REFERENCIA),
+    (campo, rotulo, TIPO_DO_CAMPO_DO_SORTEIO[campo])
+    for campo, rotulo in nomes_do_sorteio.campos_com_prefixo(com_habilitacao=True)
 ]
 
 

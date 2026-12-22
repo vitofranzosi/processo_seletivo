@@ -51,8 +51,11 @@ class RelacaoFicticia:
 
 
 def sugestao(vagas):
-    """O dobro das vagas publicadas na linha, e dez quando a linha não publica quantidade."""
-    return SUGESTAO_SEM_LINHA if vagas is None else 2 * int(vagas)
+    """O dobro das vagas da linha, e dez quando ela não publica quantidade ou publica zero.
+
+    O zero é o cadastro de reserva: o dobro dele simulava uma lista sem ninguém (207, FR-11135).
+    """
+    return 2 * int(vagas) if vagas else SUGESTAO_SEM_LINHA
 
 
 def populacao(so_ampla, por_reservada, *, nomear):

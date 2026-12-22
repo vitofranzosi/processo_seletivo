@@ -24,8 +24,15 @@ elabora; o que este módulo garante é que nenhuma delas fique de fora.
 import re
 from datetime import datetime
 
+from django.utils import timezone
+
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
-from processo_seletivo.editais.domain import cadastro_de_reserva, quadro, residencia
+from processo_seletivo.editais.domain import (
+    cadastro_de_reserva,
+    nomes_do_sorteio,
+    quadro,
+    residencia,
+)
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
@@ -54,7 +61,6 @@ from processo_seletivo.publicacoes.infrastructure.pdf import (
     SUPLENTES_SEM_CADASTRO,
     TIPO_DO_FATO,
     _enumerar,
-    _origem_do_metodo_2,
     _valor_do_campo_do_metodo,
     frase_da_continuacao,
     frase_da_forma_da_ordem,
@@ -670,20 +676,24 @@ def _leitura_do_marco(marco, perfil, snapshot):
             )
         )
     if sorteia:
-        pares.append(("Sorteio", f"método {_origem_do_metodo_2(snapshot, marco)}"))
+        pares.append(("Sorteio", _qual_sorteio(snapshot, marco)))
         proprio = marco.get("drawMethod") or {}
         # Só o método **próprio**: o comum já está no alto do bloco, uma vez. E só com ele
         # declarado — o instante vazio sai do PDF como "—", que é verdadeiro e passaria pelo
         # filtro, imprimindo "Quando: —" em todo marco que referencia o comum.
         if proprio:
             pares.extend(
-                (f"Sorteio — {rotulo}", _com_origem_do_metodo(campo, valor, proprio, snapshot))
-                for campo, _, rotulo in CAMPOS_DO_METODO
+                (
+                    f"Sorteio — {nomes_do_sorteio.nome(campo)}",
+                    _com_origem_do_metodo(campo, valor, proprio, snapshot),
+                )
+                for campo, _ in CAMPOS_DO_METODO
                 if (valor := _valor_do_campo_do_metodo(campo, proprio))
             )
+            pares.append((f"Sorteio — {PARA_CONGELAR}", _janela_para_congelar(proprio, snapshot)))
         pares.append(
             (
-                "Habilitação",
+                nomes_do_sorteio.nome("qualifyingStageId"),
                 frase_da_habilitacao(snapshot, perfil, marco, etapas)
                 or "Etapa declarada que não existe neste Edital",
             )
@@ -731,6 +741,28 @@ def _leitura_do_marco(marco, perfil, snapshot):
         for indice, criterio in enumerate(criterios, start=1)
     )
     return tuple(pares)
+
+
+#: O tempo que a comissão terá, dito antes de publicar (207, FR-11123). Não é campo do Edital.
+PARA_CONGELAR = "Tempo para congelar a relação"
+
+
+def _janela_para_congelar(metodo, snapshot):
+    from processo_seletivo.editais.domain.validation import fim_das_inscricoes
+    from processo_seletivo.interface.leitura_do_sorteio import janela
+
+    texto, sem_janela = janela(metodo, fim_das_inscricoes(snapshot, timezone.now()))
+    return texto or sem_janela
+
+
+def _qual_sorteio(snapshot, marco):
+    """Qual sorteio ordena o marco, pelos nomes da tela (207). O documento o diz com os dele."""
+    proprio, comum = marco.get("drawMethod"), (snapshot or {}).get("drawMethod")
+    if not proprio:
+        return "o deste Edital" if comum else "não declarado"
+    if comum and any(proprio.get(campo) != comum.get(campo) for campo, _ in CAMPOS_DO_METODO):
+        return "próprio deste marco, diferente do deste Edital"
+    return "próprio deste marco"
 
 
 def _com_origem_do_metodo(campo, valor, metodo, snapshot):
@@ -854,12 +886,16 @@ def _classificacao(snapshot):
     if isinstance(comum, dict) and comum:
         itens.append(
             {
-                "titulo": "Método do sorteio comum a este Edital",
+                "titulo": nomes_do_sorteio.SORTEIO_DO_EDITAL,
                 "linhas": [
-                    Rotulada(rotulo, _com_origem_do_metodo(campo, valor, comum, snapshot))
-                    for campo, _, rotulo in CAMPOS_DO_METODO
+                    Rotulada(
+                        nomes_do_sorteio.nome(campo),
+                        _com_origem_do_metodo(campo, valor, comum, snapshot),
+                    )
+                    for campo, _ in CAMPOS_DO_METODO
                     if (valor := _valor_do_campo_do_metodo(campo, comum))
-                ],
+                ]
+                + [Rotulada(PARA_CONGELAR, _janela_para_congelar(comum, snapshot))],
             }
         )
     itens.extend(_marcos_agrupados(snapshot))

@@ -990,3 +990,27 @@ Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge
 - O conceito "Relatório do Edital" ganhou a "Distribuição geográfica dos inscritos", no todo e por curso, na página e no PDF.
 - **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
 - **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a 205 mergeada
+
+- A trilha e o README deixam de dizer que o município do candidato (205) está em branch: o #687 entrou na `main` em `97c7b486`.
+- **Novidades:** cinco notas novas (o município dos inscritos, as ações por intenção no Centro e três correções); a dos nomes em maiúsculas e a das tabelas do PDF são as do #699. A nota da renúncia à vaga (208) espera os quatro PRs.
+
+# Atualização de 22/12/2026 da Visão do Sistema: os nomes em maiúsculas nas publicações
+
+O nome de cada pessoa passou a sair em maiúsculas, com a acentuação, nas publicações de inscrições, resultado, convocados e agenda da Etapa (#688) e na relação de habilitados do sorteio (#691). Base: `main` em `c334e8f9`.
+
+- Seção nova, `#nome-nas-publicacoes`, ao lado dos documentos em PDF/A: onde vale, o que acontece com o que já estava publicado e por que a relação do sorteio é diferente. A linha da relação em "O que é público, e onde" leva a ela.
+- **Relações de sorteio de bancos de demonstração**, publicadas antes da mudança, acusam divergência na verificação. Recrie o banco antes de demonstrar o sorteio.
+- **As Novidades ganharam duas notas**: a dos nomes, e a das tabelas dos PDFs (#689, #692 e #693), que corrigiram o cabeçalho sobreposto, o cabeçalho sozinho no pé da página e a página em branco.
+- As páginas públicas e os PDFs foram vistos com nomes extensos antes do merge. A Maturidade não foi recontada.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a renúncia à vaga pelo portal (208)
+
+Descrita na branch `claude/208-4-renuncia-de-quem-aceitou`, antes do merge dos quatro PRs.
+
+- Seção nova, `#renuncia-a-vaga`, na página da convocação: como a pessoa renuncia, o que a comissão registra, o alcance, quem já aceitou e o que fica guardado.
+- **O selo é Parcial, e não Implementado**: a função está desligada em produção até as respostas institucionais PN-1 a PN-7.
+- "Desistir pelo portal" sai das lacunas e do que faltava da 156. Aceitar pelo portal continua lacuna.
+- **Pendente:** o leitor de tela e o teste com o público. Os números da Maturidade não foram recontados; as tabelas append-only passam a 91 no merge.
+- **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que os PRs estiverem na `main`. Os rascunhos dos tutoriais estão em `specs/208-renuncia-a-vaga/rascunho-dos-tutoriais.md`.

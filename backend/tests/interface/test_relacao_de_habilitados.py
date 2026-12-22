@@ -34,7 +34,7 @@ def _abrir(client, certame):
 def test_a_tela_mostra_o_metodo_lido_do_edital_e_a_previa_da_relacao(client, certame):
     corpo = _abrir(client, certame).content.decode()
 
-    assert "Método declarado no Edital" in corpo
+    assert "Sorteio declarado no Edital" in corpo
     assert "IFES-SORTEIO-SHA256-v1" in corpo
     # A fonte **declarada**, e não uma constante do teste: ela é o que determina qual adaptador
     # obtém a semente, e o nome vem do vocabulário publicado (FR-076).

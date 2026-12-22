@@ -210,8 +210,8 @@ def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo):
     if ocorrencia.indisponivel:
         raise DomainError(
             "occurrence_unavailable",
-            "A ocorrência registrada é a de uma indisponibilidade. A regra publicada de "
-            "substituição indica qual ocorrência a substitui; observe aquela.",
+            "A extração registrada é a de uma indisponibilidade. A regra publicada de "
+            "substituição indica qual extração a substitui; observe aquela.",
             409,
         )
     # **A ocorrência tem de ser a que o Edital declarou** (FR-013, FR-017). Ela chegava por
@@ -227,9 +227,9 @@ def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo):
         esperada = substituicao.proxima_a_observar(metodo, indisponiveis)
         raise DomainError(
             "occurrence_not_declared",
-            f"O Edital declara a ocorrência {esperada!r} da fonte "
+            f"O Edital declara a extração {esperada!r} da fonte "
             f"{(metodo or {}).get('source')!r}, e esta é {ocorrencia.referencia!r} de "
-            f"{ocorrencia.fonte!r}. A ocorrência que fixa a semente é a declarada — ou a que a "
+            f"{ocorrencia.fonte!r}. A extração que fixa a semente é a declarada — ou a que a "
             "regra publicada de substituição põe no lugar dela, e essa também não se escolhe.",
             409,
         )
@@ -238,8 +238,8 @@ def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo):
         # ao congelamento: o instante da leitura é escolhido por quem lê (FR-016).
         raise DomainError(
             "occurrence_without_instant",
-            "A fonte não informou quando esta ocorrência aconteceu, e sem isso não é possível "
-            "afirmar que ela é posterior ao congelamento da relação. Uma ocorrência que o sistema "
+            "A fonte não informou quando esta extração aconteceu, e sem isso não é possível "
+            "afirmar que ela é posterior ao congelamento da relação. Uma extração que o sistema "
             "não sabe datar não semeia sorteio.",
             409,
         )
@@ -298,7 +298,7 @@ def _recusa_por_precedencia(relacao, ocorrencia):
         f"{o_que_houve} O sorteio só vale com extração posterior ao congelamento: é o que prova "
         "que a lista foi fechada sem conhecer o resultado. Para sortear, nesta ordem: "
         f"(1) retifique o Edital{dia}; (2) publique a relação nova, sucedendo esta; (3) observe a "
-        "nova ocorrência e realize o sorteio. Publicar a relação nova sem retificar antes não "
+        "nova extração e realize o sorteio. Publicar a relação nova sem retificar antes não "
         "resolve.",
         409,
     )
@@ -328,7 +328,7 @@ def _recusar_ato_ja_existente(edital, relacao, ocorrencia, anterior):
     if ja_sorteado is not None:
         raise DomainError(
             "draw_already_constituted",
-            "Já existe um sorteio para esta relação e esta ocorrência. Recalcular a ordem é livre "
+            "Já existe um sorteio para esta relação e esta extração. Recalcular a ordem é livre "
             "e qualquer pessoa pode fazê-lo; emitir outro ato não.",
             409,
         )
@@ -517,7 +517,7 @@ def _anterior(edital, sorteio_anterior_id, motivo, relacao, ocorrencia):
     if str(anterior.ocorrencia_id) == str(ocorrencia.id):
         raise DomainError(
             "draw_succession_reuses_occurrence",
-            "O sorteio sucessor nasce de ocorrência **nova**: reusar a semente do ato anulado "
+            "O sorteio sucessor nasce de extração **nova**: reusar a semente do ato anulado "
             "produziria a mesma ordem, com outro número de ato.",
             409,
         )

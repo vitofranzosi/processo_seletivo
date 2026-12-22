@@ -89,6 +89,8 @@ def montar_cenario_da_ocupacao(
     modalidades=None,
     # E os documentos que cada inscrição já enviou (115): entram antes do envio, como no produto.
     documentos_da_inscricao=None,
+    # As notas, para quem precisa de empate (208): sem elas, as três do cenário do corte.
+    pontuacoes=("90.0000", "80.0000", "70.0000"),
     **quadro,
 ):
     """Edital publicado com quadro, ordem emitida e corte emitido.
@@ -116,6 +118,7 @@ def montar_cenario_da_ocupacao(
         publicar=publicar,
         modalidades=modalidades,
         documentos_da_inscricao=documentos_da_inscricao,
+        pontuacoes=pontuacoes,
     )
     emitir_corte_do_cenario(edital, gestor, chave=f"{prefixo}-corte")
     return edital, pontuada, inscricoes

@@ -1,7 +1,7 @@
 {% extends "interface/compor_base.html" %}
 {% load interface_extras estaticos %}
 {% block etapa_titulo %}Classificação{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/vista.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/previa-da-classificacao.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/vista.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/previa-da-classificacao.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/mapa-do-certame.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/marca-do-modelo.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/compor-classificacao.css' %}">{% endblock %}
 {% block etapa %}
 {% comment %}
 **O rascunho local, pelo mecanismo das outras quatro etapas** (053, FR-979, D-007). A etapa de
@@ -101,122 +101,30 @@ Edital, e não podem viajar na gravação da etapa. No estreito, a folha o põe 
   quando precisa divergir (FR-430). Bloco que fecha, e aberto quando declarado — a mesma regra dos
   blocos do marco, e pela mesma razão: fechado sobre conteúdo publicado seria armadilha.
 
-  Nenhum campo obrigatório aqui: o método vale inteiro ou não é declarado, e quem cobra a metade é
+  Nenhum campo obrigatório aqui: o sorteio vale inteiro ou não é declarado, e quem cobra a metade é
   a validação — com uma mensagem que nomeia o campo que falta.
 
   A classe é `bloco-do-marco` embora o bloco seja do Edital: ela nomeia a **espécie** — o
   disclosure que fecha sobre declaração opcional e diz no resumo o que há dentro —, e não o dono.
   Uma classe própria com a mesma regra seria uma segunda folha a manter, e as duas divergiriam.
+
+  **O resumo diz o estado, e não "declarado"** (207, FR-11110): sem a extração, ou com ela cedo
+  demais, "declarado" fazia a pessoa seguir adiante e descobrir na submissão.
   {% endcomment %}
-  <details class="bloco-do-marco"{% if tem_metodo_comum %} open{% endif %}>
-    <summary>Método do sorteio comum a este Edital
-      <span class="resumo-do-bloco">{% if tem_metodo_comum %}declarado{% else %}não declarado{% endif %}</span></summary>
-    <fieldset class="campos" aria-describedby="ajuda-metodo-comum">
-      <legend class="oculto">Método do sorteio comum a este Edital</legend>
-      <span class="oculto" id="ajuda-metodo-comum">Declarado aqui, ele vale para todo marco que
-        ordena por sorteio e não declara método próprio. Alterá-lo depois de publicado exige
-        Retificação, e nunca implantação de software.</span>
-      {% comment %}
-      **Os dois lugares declaram o mesmo método, e precisam ensinar igual** (035, FR-507). O comum
-      governa todo marco que não declara o próprio: um valor inválido aqui alcança todos de uma vez.
-      {% endcomment %}
-      <p class="campo">
-        <label for="edital-draw-algorithm">Algoritmo e versão</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="edital-draw-algorithm" name="edital-draw-algorithm">
-          <option value="">Não declarado</option>
-          {% escolhas_do_metodo "drawMethod/algorithm" metodo_comum.drawAlgorithm as algoritmos %}
-          {% for escolha in algoritmos %}
-          <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>
-          {% endfor %}
-        </select>
-      </p>
-      <p class="campo">
-        <label for="edital-draw-source">Fonte pública externa da semente</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="edital-draw-source" name="edital-draw-source">
-          <option value="">Não declarada</option>
-          {% escolhas_do_metodo "drawMethod/source" metodo_comum.drawSource as fontes %}
-          {% for escolha in fontes %}
-          <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>
-          {% endfor %}
-        </select>
-      </p>
-      <p class="campo">
-        <label for="edital-draw-occurrence">Ocorrência que fixará a semente</label>
-        <input{% if somente_leitura %} disabled{% endif %} type="text" id="edital-draw-occurrence" name="edital-draw-occurrence"
-               value="{{ metodo_comum.drawOccurrence }}" placeholder="6115"
-               aria-describedby="ajuda-ocorrencia-comum">
-        {% comment %}
-        A mesma ajuda do método do marco, palavra por palavra — e é isso que a `FR-509` pede: uma
-        segunda redação para a mesma coisa seria a segunda maneira de ensinar que ela proíbe.
-        {% endcomment %}
-        <span class="oculto" id="ajuda-ocorrencia-comum">Na Loteria Federal, só o número do
-          concurso, como 6115 — sem dígito verificador, texto ou ano. Na fonte de demonstração vale
-          também a referência terminando no número, como Concurso 5900. É do número final que a
-          regra de substituição deriva a ocorrência seguinte quando a fonte não publica; sem ele, não
-          há substituta e prosseguir exige Retificação. A fonte já está declarada no campo acima:
-          repeti-la depois do número põe o número no meio, e ali a regra não o encontra.</span>
-        <button type="button" class="acao"
-                hx-get="{% url 'interface:fragmento-conferir-referencia' %}?edital={{ edital.id }}&amp;prefixo=edital-draw"
-                hx-include="#edital-draw-source, #edital-draw-occurrence, #edital-draw-occurrenceAt, #edital-draw-occurrenceEvent"
-                hx-target="#conferencia-edital-draw" hx-swap="innerHTML">Conferir na Caixa</button>
-        <span id="conferencia-edital-draw" class="conferencia-sob-demanda" aria-live="polite"></span>
-      </p>
-      <p class="campo">
-        <label for="edital-draw-occurrenceAt">Quando a ocorrência acontece</label>
-      {% if eventos_do_sorteio %}
-      <select{% if somente_leitura %} disabled{% endif %} id="edital-draw-occurrenceEvent" name="edital-draw-occurrenceEvent"
-              aria-label="Tirar o instante de um Evento do Cronograma">
-        <option value="">Outro instante, informado abaixo</option>
-        {% for evento in eventos_do_sorteio %}
-        <option value="{{ evento.instante }}"{% if evento.instante == metodo_comum.drawOccurrenceAt %} selected{% endif %}>{{ evento.rotulo }}</option>
-        {% endfor %}
-      </select>
-      {% endif %}
-        {% comment %}
-        O mesmo campo de data e hora do método do marco, e pelas mesmas razões (202, FR-10500,
-        D-001): o comentário de `_marco.html` as conta. A ajuda acessível, que este campo não tinha,
-        é a mesma frase (UX-2202).
-        {% endcomment %}
-                <input{% if somente_leitura %} disabled{% endif %} type="datetime-local" id="edital-draw-occurrenceAt" name="edital-draw-occurrenceAt"
-               value="{% if not metodo_comum.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ metodo_comum.drawOccurrenceAtNoCampo }}{% endif %}"
-               aria-describedby="ajuda-quando-comum">
-        {% if metodo_comum.drawOccurrenceAt and not metodo_comum.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}<input type="hidden" name="edital-draw-occurrenceAtGravado" value="{{ metodo_comum.drawOccurrenceAt }}">{% endif %}
-          <span class="oculto" id="ajuda-quando-comum">A data e a hora da extração, no horário de
-          Brasília. É este instante que separa "a fonte ainda não publicou" de "a fonte não
-          publicará": antes dele, a ausência não descarta a ocorrência.</span>
-      </p>
-      <p class="campo">
-        <label for="edital-draw-derivation">Como a ocorrência decorre da data programada</label>
-        <input{% if somente_leitura %} disabled{% endif %} type="text" id="edital-draw-derivation" name="edital-draw-derivation"
-               value="{{ metodo_comum.drawDerivation }}">
-      </p>
-      <p class="campo">
-        <label for="edital-draw-normalizationRule">Regra de normalização</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="edital-draw-normalizationRule" name="edital-draw-normalizationRule">
-          <option value="">Não declarada</option>
-          <option value="DIGITOS_EM_SEQUENCIA" {% if metodo_comum.drawNormalizationRule == "DIGITOS_EM_SEQUENCIA" %}selected{% endif %}>Os dígitos do material, na ordem em que aparecem</option>
-          <option value="TEXTO_LITERAL" {% if metodo_comum.drawNormalizationRule == "TEXTO_LITERAL" %}selected{% endif %}>O texto literal do material observado</option>
-        </select>
-      </p>
-      <p class="campo">
-        <label for="edital-draw-normalizationText">Como a regra de normalização será publicada</label>
-        <input{% if somente_leitura %} disabled{% endif %} type="text" id="edital-draw-normalizationText" name="edital-draw-normalizationText"
-               value="{{ metodo_comum.drawNormalizationText }}">
-      </p>
-      <p class="campo">
-        <label for="edital-draw-substitutionRule">Regra de substituição</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="edital-draw-substitutionRule" name="edital-draw-substitutionRule">
-          <option value="">Não declarada</option>
-          <option value="OCORRENCIA_SEGUINTE_DA_MESMA_FONTE" {% if metodo_comum.drawSubstitutionRule == "OCORRENCIA_SEGUINTE_DA_MESMA_FONTE" %}selected{% endif %}>A ocorrência seguinte da mesma fonte</option>
-        </select>
-      </p>
-      <p class="campo">
-        <label for="edital-draw-substitutionText">Como a regra de substituição será publicada</label>
-        <input{% if somente_leitura %} disabled{% endif %} type="text" id="edital-draw-substitutionText" name="edital-draw-substitutionText"
-               value="{{ metodo_comum.drawSubstitutionText }}">
-      </p>
-    </fieldset>
+  {% leitura_do_sorteio base_do_sorteio metodo_comum as leitura %}
+  {% with p="edital-draw" v=metodo_comum do_marco=False ajuda="ajuda" parte_da_ajuda="frase" %}
+  <details class="bloco-do-marco"{% if tem_metodo_comum or abrir_o_sorteio %} open{% endif %} id="sorteio-do-edital">
+    <summary>Sorteio deste Edital
+      <span class="resumo-do-bloco" id="estado-{{ p }}">{% include "interface/_sorteio_estado.html" %}</span></summary>
+    <div class="sorteio-do-edital" id="sorteio-{{ p }}" role="group" aria-label="Sorteio deste Edital"><div class="colunas-do-sorteio">
+      <div>{% include "interface/_campos_do_sorteio.html" %}</div>
+      <aside class="caminho-do-sorteio" aria-labelledby="titulo-do-caminho">
+        <h3 id="titulo-do-caminho">O caminho do sorteio</h3>
+        <ol class="pontos-do-mapa" id="caminho-{{ p }}">{% include "interface/_sorteio_caminho.html" %}</ol>
+      </aside>
+    </div></div>
   </details>
+  {% endwith %}
   {% comment %}
   **O cartão se identifica, e diz à vista o que ela não sabe** (053). O `id` usa a identidade do
   Perfil: o endereço que reabre o cartão depois de um envio precisa continuar apontando o mesmo. Os

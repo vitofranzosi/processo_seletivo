@@ -32,6 +32,9 @@ from processo_seletivo.sorteios.models import RelacaoDeHabilitados, Sorteio
 ROTULOS_DAS_OPERACOES = {
     "CONVOCACAO_DESFECHAR": "desfecho de convocação",
     "CONVOCACAO_CONVOCAR": "convocação",
+    # O registro da renúncia é um desfecho, e conta como desfecho (208).
+    "CONVOCACAO_RENUNCIAR": "renúncia à vaga pelo portal",
+    "CONVOCACAO_RENUNCIA_SEM_EFEITO": "renúncia à vaga tornada sem efeito",
     "OCUPACAO_APURAR": "nova apuração das vagas",
     "RESULTADO_PUBLICAR": "publicação de resultado",
     "CLASSIFICACAO_EMITIR": "nova ordem de classificação",

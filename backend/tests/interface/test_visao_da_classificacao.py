@@ -134,7 +134,7 @@ def test_a_etapa_vem_na_ordem_pendencias_tabela_metodo_cartoes(client, tres_perf
     posicoes = [
         corpo.index('id="titulo-classificacao"'),
         corpo.index('id="visao-da-classificacao"'),
-        corpo.index("Método do sorteio comum a este Edital"),
+        corpo.index('id="sorteio-do-edital"'),
         corpo.index('id="classificacao-perfis"'),
     ]
     assert posicoes == sorted(posicoes)
@@ -176,16 +176,16 @@ def test_as_frases_curtas_da_linha_moram_no_template(client, tres_perfis):
         assert atributo in corpo, atributo
 
 
-def test_o_bloco_do_metodo_do_marco_de_sorteio_diz_as_tres_frases(client, tres_perfis):
+def test_o_bloco_do_metodo_do_marco_de_sorteio_diz_qual_sorteio_vale(client, tres_perfis):
     corpo = html.unescape(
         _gravar_o_marco_do_lp01(
             client, tres_perfis, **{f"marco-{P1}-0-orderProduction": "POR_SORTEIO"}
         )
     )
 
-    assert re.search(r"<fieldset class=\"campos\" data-metodo-do-marco", corpo)
-    assert 'data-resumo-proprio="método próprio"' in corpo
-    assert 'data-resumo-comum="método comum"' in corpo
+    assert "data-metodo-do-marco" in corpo
+    assert 'data-resumo-proprio="próprio deste marco"' in corpo
+    assert 'data-resumo-comum="o deste Edital"' in corpo
 
 
 # --- A origem (FR-964) -----------------------------------------------------------------------

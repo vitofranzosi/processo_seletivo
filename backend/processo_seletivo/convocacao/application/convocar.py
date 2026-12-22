@@ -321,6 +321,7 @@ def verificar_chamada(
             )
     # Depois da conferência da nomeada: quem corrigia uma chamada que teve desfecho no intervalo
     # recebe a recusa que o cartão sabe mostrar (120), e não a de uma convocação nova.
+    _recusar_renuncia_a_espera([inscricao])
     _recusar_quem_desistiu(contexto, inscricao)
     if anterior is not None:
         derivada = especie_da_posicao.especie_da_sucessora(
@@ -470,6 +471,17 @@ def _em_aberto_da_pessoa(contexto, inscricao):
         if selectors.desfecho_de(convocacao) is None:
             return convocacao
     return None
+
+
+def _recusar_renuncia_a_espera(inscricoes):
+    """Quem renunciou pelo portal não é convocado, nem tem a chamada corrigida, antes do registro.
+
+    **A fila não pula a pessoa** (208, D-009): a renúncia pode ser tornada sem efeito, e a ordem
+    furada enquanto isso não teria conserto.
+    """
+    from processo_seletivo.convocacao.application.renuncia import recusar_a_espera
+
+    recusar_a_espera(inscricoes, fazer="convocar")
 
 
 def _recusar_quem_desistiu(contexto, inscricao):
@@ -930,6 +942,7 @@ def convocar_em_sequencia(
         )
     versao = effective_version(edital_id=edital.id, at=ctx.now)
     praticadas = []
+    _recusar_renuncia_a_espera(list(inscricoes))
     for inscricao in inscricoes:
         _recusar_quem_desistiu(contexto, inscricao)
         if _em_aberto_da_pessoa(contexto, inscricao) is not None:

@@ -37,7 +37,11 @@ frase neutra é a mesma do acompanhamento, e vem da mesma constante (063, FR-118
 {% endif %}
 <p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
 
+{% elif renuncia.valida %}
+{% include "portal/_convocacao_com_renuncia.html" %}
+
 {% elif obrigacoes %}
+{% if renuncia.sem_efeito %}{% include "portal/_renuncia_sem_efeito.html" %}{% endif %}
 {% comment %}
 Com documento pedido na chamada: a chamada da 121 e os blocos da 118 (FR-3735, revista).
 
@@ -49,10 +53,12 @@ Tab — a grade só move as caixas.
 <div class="pagina-da-convocacao{% if obrigacoes.andamento %} com-andamento{% endif %}">
 {% include "portal/_chamada_da_convocacao.html" %}
 {% include "portal/_obrigacoes_da_convocacao.html" %}
+{% include "portal/_oferta_da_renuncia.html" %}
 <p class="volta-da-convocacao"><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
 </div>
 
 {% else %}
+{% if renuncia.sem_efeito %}{% include "portal/_renuncia_sem_efeito.html" %}{% endif %}
 {% comment %}
 **Sem documento, a estrutura de hoje** (118, FR-3743; 115, FR-3574): os dados, "O que fazer" e o
 chamado ao Requerimento. Mudam so o que e comum a todas as telas: o formato do prazo, a frase do
@@ -92,6 +98,7 @@ do prazo, e a correcao dita nele. A frase "Voce foi convocada(o)" saiu, porque o
 </section>
 {% comment %}O caminho ao requerimento, quando a politica da 029 diz que ele cabe (059, D-007).{% endcomment %}
 {% if informativo_do_requerimento %}<p class="informativo">{{ informativo_do_requerimento }}</p>{% else %}{% include "portal/_chamado_do_requerimento.html" %}{% endif %}
+{% include "portal/_oferta_da_renuncia.html" %}
 <p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
 {% endif %}
 {% comment %}
@@ -102,7 +109,7 @@ E o do envio de varios (150, FR-5614, R-001), antes do `envio.js`: com dois ou m
 escolhidos, ele envia todos, um por requisicao. A regiao viva e dele, para dizer a contagem e o
 progresso sem mover o foco (UX-501); sem script, fica vazia.
 {% endcomment %}
-{% if obrigacoes %}
+{% if obrigacoes and not renuncia.valida %}
 <p class="oculto" role="status" aria-live="polite" data-anuncio-de-varios></p>
 <script src="{% static 'portal/arquivo.js' %}" defer></script>
 <script src="{% static 'portal/varios.js' %}" defer></script>

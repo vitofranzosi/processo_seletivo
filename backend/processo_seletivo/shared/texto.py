@@ -31,11 +31,12 @@ def nome_na_publicacao(nome: str | None) -> str:
     Padrão institucional, e não opção do Edital: cada pessoa digita o próprio nome de um jeito, e a
     lista saía com todos os jeitos misturados. O acento fica, e o espaço repetido vira um só.
 
-    **Quem chama é a composição do conteúdo do ato, e nunca a página nem o PDF.** O conteúdo é
+    **Quem chama é a composição do conteúdo do ato, e não a página nem o PDF.** O conteúdo é
     gravado com o resumo, e os dois o leem: transformar na leitura mudaria a página de um ato já
     publicado, ao lado de um PDF que continua como saiu. O cadastro e a inscrição não mudam.
 
-    **A relação de habilitados do sorteio não a usa** (021, R-015): o resumo dela cobre o nome como
-    foi inscrito, e quem lê a página precisa conseguir recalculá-lo.
+    **A relação de habilitados do sorteio é o caso à parte** (021, R-015): ela não grava o texto, e
+    a página, a transmissão e o resumo o recompõem da inscrição. Os três passam por aqui, e mudar
+    esta função depois da produção faria toda relação já publicada deixar de conferir.
     """
     return unicodedata.normalize("NFC", " ".join((nome or "").split())).upper()

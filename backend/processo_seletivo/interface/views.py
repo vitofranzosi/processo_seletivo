@@ -160,7 +160,7 @@ from processo_seletivo.editais.application.requerimento import (
     atualizar_requerimento_de_matricula,
 )
 from processo_seletivo.editais.domain import aplicacao as regra_da_aplicacao
-from processo_seletivo.editais.domain import duplicacao, marcos
+from processo_seletivo.editais.domain import duplicacao, marcos, nomes_do_sorteio
 from processo_seletivo.editais.domain import modelos_de_etapa as modelos_de_etapa_domain
 from processo_seletivo.editais.domain.calendario import vencido
 from processo_seletivo.editais.domain.duplicacao import duplicar_perfil
@@ -171,6 +171,7 @@ from processo_seletivo.editais.domain.modelos_de_etapa import (
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
 from processo_seletivo.editais.domain.recortes import FRASE_DA_MODALIDADE_APONTADA
+from processo_seletivo.editais.domain.regras_usuais_do_sorteio import REGRAS_USUAIS
 from processo_seletivo.editais.domain.teto import CAMPO as CAMPO_DO_TETO
 from processo_seletivo.editais.domain.validation import (
     ATO_DE_PUBLICACAO,
@@ -211,6 +212,7 @@ from processo_seletivo.interface import (
     encerramento,
     forms,
     identidade,
+    leitura_do_sorteio,
     lista_de_processos,
     mapa_do_certame,
     navegacao,
@@ -229,6 +231,7 @@ from processo_seletivo.interface import modelos_de_etapa as modelos_de_etapa_ui
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
+from processo_seletivo.interface.agenda import DIAS_DA_SEMANA
 from processo_seletivo.interface.conducao import CONDUCAO_DA_RETIFICACAO
 from processo_seletivo.interface.templatetags import interface_extras
 from processo_seletivo.portal.arquivos import (
@@ -1571,14 +1574,33 @@ def eventos_do_sorteio(edital, eventos=None):
     return [
         {
             "instante": timezone.localtime(evento.start_at).isoformat(timespec="seconds"),
+            "descricao": evento.description,
+            # O dia da semana na própria opção (207, FR-11157): o domingo se via só depois.
             "rotulo": (
                 f"{evento.description} — "
+                f"{DIAS_DA_SEMANA[timezone.localtime(evento.start_at).weekday()]}, "
                 f"{timezone.localtime(evento.start_at).strftime('%d/%m/%Y %H:%M')}"
             ),
         }
         # `eventos` é o que a página já leu, quando leu: uma consulta por página (028, FR-341).
         for evento in (_eventos_do_cronograma(edital) if eventos is None else eventos)
     ]
+
+
+def _base_do_fragmento(edital, eventos):
+    """A base da leitura no cartão desenhado sozinho: o sorteio do Edital é o gravado."""
+    if edital is None:
+        return None
+    return leitura_do_sorteio.Base(edital, eventos=eventos, comum=edital.metodo_de_sorteio_comum)
+
+
+def _algum_marco_usa_o_sorteio_do_edital(perfis):
+    """O bloco do sorteio abre quando algum marco depende dele, ainda que vazio (207, FR-11131)."""
+    return any(
+        marco.get("orderProduction") == marcos.POR_SORTEIO and not forms.sorteio_da_exibicao(marco)
+        for perfil in perfis or []
+        for marco in perfil.get("marcos") or []
+    )
 
 
 def _vencidos_entre(eventos, *, agora):
@@ -1991,6 +2013,21 @@ def compor_etapa(request, edital_id, etapa):
         if etapa == "classificacao" and digitados is not None
         else forms.perfis_do_edital(edital)
     )
+    oferecidos_ao_sorteio, metodo_comum, base_do_sorteio = [], {}, None
+    if etapa == "classificacao":
+        oferecidos_ao_sorteio = eventos_do_sorteio(edital, eventos_do_cronograma)
+        metodo_comum = (
+            forms.metodo_comum_digitado(request.POST)
+            if digitados is not None
+            else forms.metodo_comum_para_exibicao(edital)
+        )
+        base_do_sorteio = leitura_do_sorteio.Base(
+            edital,
+            eventos=oferecidos_ao_sorteio,
+            comum=forms.sorteio_da_exibicao(metodo_comum),
+            snapshot=snapshot_da_etapa,
+            agora=agora,
+        )
     return render(
         request,
         template,
@@ -2109,18 +2146,12 @@ def compor_etapa(request, edital_id, etapa):
             # dos marcos, logo acima, e pela mesma razão. A validação do método acontece antes da
             # gravação: ler o banco aqui devolveria os nove campos vazios a quem esqueceu um deles,
             # e a recusa existe para corrigir o que se errou, não para apagar o que se acertou.
-            "metodo_comum": (
-                forms.metodo_comum_digitado(request.POST)
-                if etapa == "classificacao" and digitados is not None
-                else forms.metodo_comum_para_exibicao(edital)
-                if etapa == "classificacao"
-                else {}
-            ),
-            "eventos_do_sorteio": (
-                eventos_do_sorteio(edital, eventos_do_cronograma)
-                if etapa == "classificacao"
-                else []
-            ),
+            "metodo_comum": metodo_comum,
+            "eventos_do_sorteio": oferecidos_ao_sorteio,
+            # A leitura do sorteio da tela (207): lê do conteúdo que a etapa já montou, e nada mais.
+            "base_do_sorteio": base_do_sorteio,
+            "abrir_o_sorteio": base_do_sorteio is not None
+            and _algum_marco_usa_o_sorteio_do_edital(perfis),
             "tem_metodo_comum": (
                 bool(forms.metodo_comum_do_formulario(request.POST))
                 if etapa == "classificacao" and digitados is not None
@@ -3705,7 +3736,8 @@ def fragmento_marco(request, indice):
             # Quantos Perfis o Edital tem: o botão de aplicar aos demais só existe com destino
             # (051, UX-110).
             "quantos_perfis": edital.perfis.count() if edital else 0,
-            "eventos_do_sorteio": eventos_do_sorteio(edital),
+            "eventos_do_sorteio": (oferecidos := eventos_do_sorteio(edital)),
+            "base_do_sorteio": _base_do_fragmento(edital, oferecidos),
             # **O cartão precisa saber se o Edital declara método comum** (030, FR-429): sem isto
             # o fragmento diria "ainda não declarado" sobre um marco que referencia o comum, e a
             # tela inteira — que sabe — passaria a contradizer o pedaço dela que o htmx troca.
@@ -3771,7 +3803,8 @@ def fragmento_marco_recomposto(request, indice, sub):
             "indice": indice,
             "sub": sub,
             "quantos_perfis": edital.perfis.count() if edital else 0,
-            "eventos_do_sorteio": eventos_do_sorteio(edital),
+            "eventos_do_sorteio": (oferecidos := eventos_do_sorteio(edital)),
+            "base_do_sorteio": _base_do_fragmento(edital, oferecidos),
             # Como no fragmento que cria a linha, e pela mesma razão: o pedaço trocado não pode
             # saber menos do que a tela que o contém (030, FR-429).
             "tem_metodo_comum": bool(edital.metodo_de_sorteio_comum) if edital else False,
@@ -5659,7 +5692,7 @@ CAMPO_EM_PORTUGUES = {
     # nada mais.
     ("classificationMilestones", "cutRule"): "Regra de corte",
     ("classificationMilestones", "appealWindow"): "Janela recursal",
-    ("classificationMilestones", "drawMethod"): "Método do sorteio",
+    ("classificationMilestones", "drawMethod"): nomes_do_sorteio.SORTEIO_PROPRIO,
     ("profiles", "vacancyReversion"): "Reversão de vaga reservada",
 }
 
@@ -6246,6 +6279,9 @@ OPERACOES = {
     # quem audita não tem por que aprender esse vocabulário.
     "CONVOCACAO_CONVOCAR": "Convocação praticada",
     "CONVOCACAO_DESFECHAR": "Desfecho de convocação registrado",
+    # A renúncia da própria pessoa e a decisão sobre ela (208, FR-11270). O registro é um desfecho.
+    "CONVOCACAO_RENUNCIAR": "Renúncia à vaga confirmada pela pessoa convocada",
+    "CONVOCACAO_RENUNCIA_SEM_EFEITO": "Renúncia à vaga tornada sem efeito",
     "CONVOCACAO_COMUNICAR": "Comunicação de convocação emitida",
     "CONVOCACAO_ATESTAR": "Atestado de fato externo registrado",
     # A leitura do candidato (`FR-288b`). Entra na mesma trilha porque a pergunta que ela responde
@@ -6336,6 +6372,8 @@ AGREGADOS = {
     "AcrescimoDeVagas": "Vaga acrescida",
     "Convocacao": "Convocação",
     "DesfechoDaConvocacao": "Desfecho de convocação",
+    "RenunciaAVaga": "Renúncia à vaga",
+    "RenunciaSemEfeito": "Renúncia à vaga sem efeito",
     "ComunicacaoEmitida": "Comunicação de convocação",
     "AtestadoDeFatoExterno": "Atestado de fato externo",
     "ApresentacaoDeDocumento": "Documento apresentado na convocação",
@@ -9809,8 +9847,10 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
             linha["motivos_do_atalho"] = []
             linha["fundamento_do_atalho"] = ""
         # **"Apto para formalização"**, e nunca matriculado, vinculado ou encaminhado (D-005).
+        # Quem renunciou depois do aceite não segue ao setor, já antes do registro (208, FR-11236).
         linha["apto"] = (
-            linha["desfecho"] is not None
+            linha["renuncia"] is None
+            and linha["desfecho"] is not None
             and linha["desfecho"].especie in nomes_da_convocacao.DESFECHOS_QUE_INCLUEM
         )
     if ordem == "documentos":
@@ -9886,6 +9926,7 @@ def convocacao(request, edital_id, marco_id):
     from processo_seletivo.convocacao.application import fluxo, liberacao
     from processo_seletivo.convocacao.application.publicar import chave_do_recorte
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
+    from processo_seletivo.convocacao.models import RenunciaSemEfeito
 
     ator, edital, pode_emitir = _edital_para_classificar(
         request, edital_id, admite_conferencia=True
@@ -10031,6 +10072,7 @@ def convocacao(request, edital_id, marco_id):
                 "desistencia_no_curso": liberacao.ligada(),
                 "aptas": sum(1 for linha in leitura["linhas"] if linha.get("apto")),
                 # A conferência do texto pendente, consumida aqui (125, FR-3993).
+                "hipoteses_sem_efeito": RenunciaSemEfeito.Hipotese.choices,
                 "conferencia": (conferencia_do_texto.da_sessao(request) if pode_emitir else None),
                 **(
                     _correcoes_por_linha(fluxo, recorte, leitura, recusa_da_correcao)
@@ -10146,11 +10188,24 @@ def convocacao_historico(request, edital_id, marco_id):
             id__in={c.ato_de_ordenacao_id for c in convocacoes}
         ).values_list("id", "emitido_em")
     )
+    from processo_seletivo.convocacao.application import renuncia as nucleo_da_renuncia
+
     return marcar_como_privada(
         render(
             request,
             "interface/convocacao_historico.html",
             {
+                # As renúncias pelo portal e o que a comissão fez com cada uma (208, FR-11271).
+                "renuncias": [
+                    {
+                        "ato": ato,
+                        "situacao": situacao,
+                        "inscricao": identificadas[ato.inscricao_id],
+                    }
+                    for ato, situacao in nucleo_da_renuncia.historico(
+                        {c.inscricao_id for c in convocacoes}, processo=edital.processo
+                    )
+                ],
                 "processo": edital.processo,
                 "edital": edital,
                 "marco_id": marco_id,
@@ -11845,6 +11900,131 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(destino)
+
+
+def _renuncia_do_edital(edital, renuncia_id):
+    """A renúncia deste Edital, ou `None` — a recusa é a do comando, que a procura no Processo."""
+    from processo_seletivo.convocacao.models import RenunciaAVaga
+
+    return (
+        RenunciaAVaga.objects.filter(pk=renuncia_id, inscricao__edital=edital)
+        .select_related("inscricao__edital", "chamada")
+        .first()
+    )
+
+
+@require_http_methods(["POST"])
+def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
+    """O registro da renúncia feita no portal (208, FR-11251): conferência sempre, e volta à lista.
+
+    A conferência é obrigatória mesmo sem complemento: o que se encerra, a vaga que fica livre e as
+    ciências precisam ser lidos antes de um ato que o GPS não desfaz.
+    """
+    from processo_seletivo.convocacao.application import renuncia as nucleo
+    from processo_seletivo.convocacao.application.registro_da_renuncia import (
+        fundamento_do_registro,
+        registrar_renuncia,
+    )
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_para_convocacao(
+        edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    )
+    complemento = request.POST.get("complemento") or ""
+    renuncia = _renuncia_do_edital(edital, renuncia_id)
+    a_espera = (
+        renuncia is not None
+        and nucleo.a_espera([renuncia.inscricao_id]).get(renuncia.inscricao_id) == renuncia
+    )
+    conferencia = conferencia_do_texto.exigir(
+        request,
+        acao="renuncia",
+        # Já registrada ou sem efeito, não há o que conferir: a recusa é a do comando, que diz o
+        # que aconteceu com ela.
+        compor=lambda: (
+            (
+                _texto_do_desfecho(
+                    nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+                    fundamento_do_registro(renuncia, complemento),
+                ),
+                1,
+                "Resultado registrado",
+                "Registrar a renúncia",
+            )
+            if a_espera
+            else None
+        ),
+        destino=destino,
+        alcance=alcance_da_desistencia.da_renuncia(renuncia) if a_espera else None,
+        sempre=True,
+    )
+    if conferencia is not None:
+        return conferencia
+    try:
+        request.session["resultado_da_convocacao"] = registrar_renuncia(
+            actor=ator,
+            processo_id=edital.processo_id,
+            renuncia_id=renuncia_id,
+            complemento=complemento,
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=f"interface-renuncia-{edital_id}",
+            ciencia_do_aceite=request.POST.get("ciencia_do_aceite") == "1",
+            ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
+        )
+        request.session["acao_da_convocacao"] = "renuncia"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(destino)
+
+
+@require_http_methods(["POST"])
+def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
+    """A decisão de que a renúncia não vale (208, FR-11255), com o aviso à pessoa depois dela."""
+    from processo_seletivo.convocacao.application import mensagens_da_renuncia
+    from processo_seletivo.convocacao.application.registro_da_renuncia import tornar_sem_efeito
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_para_convocacao(
+        edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    )
+    motivo = request.POST.get("motivo") or ""
+    conferencia = conferencia_do_texto.exigir(
+        request,
+        acao="renuncia_sem_efeito",
+        compor=lambda: (motivo.strip(), 1, "Fundamento da decisão", "Tornar a renúncia sem efeito"),
+        destino=destino,
+    )
+    if conferencia is not None:
+        return conferencia
+    aceitas = []
+    try:
+        declarado = tornar_sem_efeito(
+            actor=ator,
+            processo_id=edital.processo_id,
+            renuncia_id=renuncia_id,
+            hipotese=request.POST.get("hipotese") or "",
+            motivo=motivo,
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=f"interface-renuncia-{edital_id}",
+            ao_concluir=lambda decisao: aceitas.append(
+                mensagens_da_renuncia.avisar_sem_efeito(
+                    decisao,
+                    endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
+                )
+            ),
+        )
+        request.session["resultado_da_convocacao"] = {**declarado, "avisada": any(aceitas)}
+        request.session["acao_da_convocacao"] = "renuncia_sem_efeito"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
@@ -14237,6 +14417,66 @@ def _pode_conferir_a_referencia(metodo, proxima_referencia):
     return fontes.sabe_conferir(metodo.get("source")) is True
 
 
+@require_http_methods(["GET"])
+def fragmento_leitura_do_sorteio(request):
+    """O que o sorteio digitado vai declarar, para a tela acompanhar o preenchimento (207).
+
+    **Não grava, não registra e não consulta a Caixa** (FR-11114). A porta é a dos demais fragmentos
+    da composição: 404 fora do escopo ou com prefixo de outro formato, 403 sem permissão de compor.
+
+    Lê do formulário, pelos leitores da gravação, e responde só com trechos fora de banda: cada um
+    troca o conteúdo do seu lugar (`contracts/leitura-do-sorteio.md`).
+    """
+    prefixo = request.GET.get("prefixo") or ""
+    if not PREFIXO_DO_METODO.fullmatch(prefixo):
+        raise Http404
+    edital, ator = _edital_do_fragmento(request, com_ator=True)
+    if edital is None:
+        raise Http404
+    if not pode_compor(edital, ator):
+        return HttpResponse(status=403)
+    do_edital = prefixo == "edital-draw"
+    metodo, escolhido, informado = leitura_do_sorteio.do_formulario(request.GET, prefixo)
+    # O sorteio do Edital é o **da tela**, mesmo vazio: cair no gravado diria "diferente do deste
+    # Edital" a quem acabou de apagá-lo.
+    base = leitura_do_sorteio.Base(
+        edital,
+        eventos=eventos_do_sorteio(edital),
+        comum=forms.metodo_comum_do_formulario(request.GET),
+    )
+    marco = None
+    if not do_edital:
+        perfil_id, sub = _partes_do_prefixo(prefixo)
+        try:
+            marco = forms.marco_do_formulario(request.GET, perfil_id, sub)
+        except (ValueError, KeyError):
+            marco = None
+    return render(
+        request,
+        "interface/_leitura_do_sorteio.html",
+        {
+            "p": prefixo,
+            "leitura": leitura_do_sorteio.ler(
+                metodo,
+                base=base,
+                escolhido=escolhido,
+                informado=informado,
+                marco=None if do_edital else (marco or {}),
+            ),
+            "do_marco": not do_edital,
+            "corte": leitura_do_sorteio.corte_no_documento(marco, base=base, perfil_id=perfil_id)
+            if marco
+            else [],
+        },
+    )
+
+
+def _partes_do_prefixo(prefixo):
+    """`marco-<perfil>-<n>-draw` em `(perfil, n)`; o Perfil é UUID, com hífens dentro."""
+    inicio, sub = prefixo.removesuffix("-draw").rsplit("-", 1)
+    return inicio.removeprefix("marco-"), sub
+
+
 # O prefixo dos campos do método na composição: o do marco, `marco-<índice>-<sub>-draw`, ou o do
 # comum, `edital-draw`. Outro formato não é campo de formulário nenhum, e é refletido numa resposta.
 PREFIXO_DO_METODO = re.compile(r"(?:marco-[\w-]+-\d+|edital)-draw")
@@ -14312,13 +14552,25 @@ def fragmento_conferir_referencia(request):
         )
         ato = dominio.SUBMISSAO
 
+    # **Sem fonte escolhida, a pergunta vai à Loteria Federal** (207, FR-11155): é a Caixa do nome
+    # do botão, e na tela ele vem antes das regras. A resposta diz que falta escolher a fonte.
+    sem_fonte = not marco_id and not fonte
+    if sem_fonte:
+        fonte = REGRAS_USUAIS["source"]
     if fontes.sabe_conferir(fonte) is not True:
         contexto = {
             "classe": "informa",
             "texto": (
                 f"A fonte {fonte} não é conferida antes dos atos: não há o que perguntar a ela."
-                if fonte
-                else "Declare a fonte da semente para conferir o concurso."
+            ),
+        }
+    elif not marco_id and not referencia:
+        # O número em branco pergunta qual foi o último, que é de onde se conta (FR-11154).
+        consulta = conferencia.ultimo_realizado(fonte)
+        contexto = {
+            "classe": "informa" if consulta.ultimo else "adverte",
+            "texto": dominio.mensagem_do_ultimo(
+                consulta, fonte=fonte, dia_da_semana=lambda dia: DIAS_DA_SEMANA[dia.weekday()]
             ),
         }
     else:
@@ -14337,6 +14589,11 @@ def fragmento_conferir_referencia(request):
             }[item.decisao(ato)],
             "texto": item.mensagem(ato),
         }
+    if sem_fonte:
+        contexto["texto"] += (
+            f" «{nomes_do_sorteio.nome('source')}» ainda não foi escolhida, nas regras do sorteio: "
+            f"a consulta foi à {fonte}."
+        )
     return render(request, "interface/_conferencia_sob_demanda.html", contexto)
 
 
@@ -14432,7 +14689,7 @@ def observar_ocorrencia_do_sorteio(request, edital_id, marco_id):
         request.session["erro_do_sorteio"] = {
             "tipo": OCORRENCIA,
             "detalhe": (
-                "A ocorrência declarada e todas as substitutas previstas pela regra publicada "
+                "A extração declarada e todas as substitutas previstas pela regra publicada "
                 "estão indisponíveis. Prosseguir exige Retificação que declare outro método."
             ),
         }

@@ -454,7 +454,8 @@ def marco_renderizado(**declarado):
 def blocos(marcacao):
     """`{rótulo: aberto?}` de cada bloco que abre no cartão."""
     achados = re.findall(
-        r'<details class="bloco-do-marco"( open)?>\s*<summary>\s*([^<]+?)\s*<', marcacao
+        r'<details class="bloco-do-marco"( open)?(?: id="[^"]*")?>\s*<summary>\s*([^<]+?)\s*<',
+        marcacao,
     )
     return {rotulo: bool(aberto) for aberto, rotulo in achados}
 
@@ -476,8 +477,8 @@ def test_o_marco_comum_nasce_com_os_blocos_fechados():
 
 def test_o_bloco_do_sorteio_so_existe_para_quem_sorteia():
     """FR-414: os dez campos do método aparecem quando a resposta de entrada os pede."""
-    assert "Método do sorteio" not in blocos(marco_renderizado())
-    assert "Método do sorteio" in blocos(marco_renderizado(orderProduction="POR_SORTEIO"))
+    assert "Sorteio próprio deste marco" not in blocos(marco_renderizado())
+    assert "Sorteio próprio deste marco" in blocos(marco_renderizado(orderProduction="POR_SORTEIO"))
 
 
 @pytest.mark.parametrize(
@@ -487,8 +488,11 @@ def test_o_bloco_do_sorteio_so_existe_para_quem_sorteia():
         ({"appealDeclaration": "nao_admite"}, "Recurso contra o resultado"),
         # **Sem `orderProduction`**, de propósito: é o marco de Edital publicado antes da `030`, e
         # a inferência de sempre continua valendo sobre ele — sorteia quem declara método.
-        ({"drawAlgorithm": "IFES-SORTEIO-SHA256-v1"}, "Método do sorteio"),
-        ({"drawQualifyingStageId": "22222222-2222-2222-2222-222222222222"}, "Método do sorteio"),
+        ({"drawAlgorithm": "IFES-SORTEIO-SHA256-v1"}, "Sorteio próprio deste marco"),
+        (
+            {"drawQualifyingStageId": "22222222-2222-2222-2222-222222222222"},
+            "Sorteio próprio deste marco",
+        ),
         ({"cutTargetKind": "FIXED", "cutTargetCount": 30}, "Regra de corte"),
         ({"cutContinuation": "ALLOWED"}, "Regra de corte"),
     ],
@@ -505,7 +509,7 @@ def test_o_bloco_declarado_abre_sozinho(declarado, bloco):
 @pytest.mark.parametrize(
     ("declarado", "dizeres"),
     [
-        ({"orderProduction": "POR_SORTEIO"}, "ainda não declarado"),
+        ({"orderProduction": "POR_SORTEIO"}, "não tem: usa o deste Edital"),
         ({"appealDeclaration": "admite", "appealDurationDays": 5}, "admite, prazo de 5 dias"),
         ({"appealDeclaration": "nao_admite"}, "não admite por esta via"),
         ({"cutTargetKind": "FIXED", "cutTargetCount": 30}, "quantidade fixa de 30"),
@@ -575,9 +579,9 @@ def test_a_ajuda_da_lista_recebeu_o_sorteio_e_o_corte(client, seletor_ligado, ra
     ).content.decode()
 
     bloco = re.search(r'<details class="como-preencher">(.*?)</details>', corpo, re.S).group(1)
-    assert ">Método do sorteio</a></dt>" in bloco
+    assert ">Sorteio deste Edital</a></dt>" in bloco
     assert ">Regra de corte</a></dt>" in bloco
-    assert "entram todas as inscrições submetidas do <dfn>recorte</dfn>" in bloco
+    assert "entram todas as inscrições enviadas do\n      <dfn>recorte</dfn>" in bloco
     assert "fecham a faixa no que o ato publicou" in bloco
 
 
@@ -639,9 +643,9 @@ def test_a_recusa_nao_apaga_o_corte_declarado(client, seletor_ligado, rascunho):
     # Edital não o declara, e por isso ele está fechado — que é o que "não declarado" deve dizer.
     assert blocos(corpo) == {
         "Recurso contra o resultado": True,
-        "Método do sorteio": True,
+        "Sorteio próprio deste marco": True,
         "Regra de corte": True,
-        "Método do sorteio comum a este Edital": False,
+        "Sorteio deste Edital": False,
     }
 
 

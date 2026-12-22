@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid5
 
-from processo_seletivo.editais.domain import marcos
+from processo_seletivo.editais.domain import marcos, nomes_do_sorteio
 
 
 class RecusaDeCampo(ValueError):
@@ -491,11 +491,20 @@ def validate_classification_milestones(milestones: list[dict]) -> None:
             # **Só a gravação do rascunho chama esta função, e ela admite o método que espera a
             # extração** (116, FR-3716). A publicação e a Retificação chamam
             # `_validar_metodo_de_sorteio` direto, e lá a extração continua exigida (FR-3717).
-            _validar_metodo_de_sorteio(
-                marco.get("drawMethod"),
-                etapas=marco.get("stages") or [],
-                exigir_a_extracao=False,
-            )
+            try:
+                _validar_metodo_de_sorteio(
+                    marco.get("drawMethod"),
+                    etapas=marco.get("stages") or [],
+                    exigir_a_extracao=False,
+                )
+            except ProfileValidationError as exc:
+                # De qual sorteio a recusa fala (207, FR-11116): o do Edital está na mesma tela.
+                nomeado = marco.get("code") or marco.get("name") or ""
+                raise ProfileValidationError(
+                    f"{nomes_do_sorteio.sorteio_do_marco(nomeado).strip()}: {exc}",
+                    campo=exc.campo,
+                    identidade=exc.identidade,
+                ) from exc
             _validar_regra_de_corte(marco.get("cutRule"))
         except ProfileValidationError as exc:
             # Os três blocos não sabem de que marco são; quem os chama sabe.
@@ -526,31 +535,23 @@ def validate_common_draw_method(
     )
 
 
-#: Os sete campos do método do sorteio: a chave, o que ela é, e como o documento a rotula.
+#: Os sete campos do método do sorteio: a chave, e como **o documento** a rotula na redação 1.
 #:
-#: **A terceira posição entrou com a `032`** (FR-465), e não é decoração. O documento publicado
-#: passou a imprimir o método, e os rótulos dele precisavam sair **daqui** — se saíssem de uma
-#: tabela própria do renderizador, o Edital e a tela de composição passariam a ter dois nomes para
-#: a mesma coisa, que é o que o Princípio I proíbe. Um oitavo campo acrescentado aqui aparece no
-#: documento sem que ninguém precise lembrar de o acrescentar lá.
+#: **O rótulo entrou com a `032`** (FR-465), quando o documento publicado passou a imprimir o
+#: método, e a Revisão e a tela do sorteio o liam daqui. Desde a `207` as telas leem
+#: `nomes_do_sorteio`, e esta posição é só do documento: renomear aqui reescreveria a redação que
+#: prova documento já publicado (207, FR-11143). A frase que completava as recusas saiu, porque elas
+#: passaram a dizer o nome do campo.
 #:
-#: **Por que dois textos, e não um.** A segunda posição completa uma recusa — *"o método não
-#: declara `o algoritmo e a sua versão`"* —, e por isso é uma frase. A terceira encabeça uma linha
-#: de par rótulo-valor, e por isso é curta: `_pares` alinha o valor pela largura do rótulo, e uma
-#: frase de sessenta caracteres desmontaria o bloco inteiro. São registros diferentes do mesmo
-#: conceito, e não conceitos diferentes.
+#: A ordem é a em que a falta é acusada, e um oitavo campo acrescentado aqui é conferido e impresso.
 CAMPOS_DO_METODO = (
-    ("algorithm", "o algoritmo e a sua versão", "Algoritmo"),
-    ("source", "a fonte pública externa da semente", "Fonte"),
-    ("occurrence", "a ocorrência concreta que fixará a semente", "Ocorrência"),
-    ("occurrenceAt", "o instante publicado em que a ocorrência acontece", "Quando"),
-    ("derivation", "como a ocorrência decorre da data programada", "Derivação"),
-    ("normalization", "como o material bruto vira semente", "Semente"),
-    (
-        "substitutionRule",
-        "o que vale se a ocorrência faltar, atrasar, bifurcar ou vier inválida",
-        "Se faltar",
-    ),
+    ("algorithm", "Algoritmo"),
+    ("source", "Fonte"),
+    ("occurrence", "Ocorrência"),
+    ("occurrenceAt", "Quando"),
+    ("derivation", "Derivação"),
+    ("normalization", "Semente"),
+    ("substitutionRule", "Se faltar"),
 )
 
 
@@ -558,13 +559,18 @@ CAMPOS_DO_METODO = (
 #: aconteceu num certame, e não regra: o reaproveitamento não os copia (116, FR-3715, D-009).
 CAMPOS_DA_EXTRACAO = ("occurrence", "occurrenceAt")
 
+#: Dita sem supor de onde o Edital partiu (207, FR-11118): ela aparece também em quem partiu de um
+#: modelo, e "Edital reaproveitado" não era ele.
 METODO_SEM_A_EXTRACAO = (
-    "O método do sorteio ainda não declara a extração que fixará a semente: o concurso "
-    "(`occurrence`) e quando ele acontece (`occurrenceAt`). Um Edital reaproveitado não traz a "
-    "extração do Edital de origem — declare a deste certame na etapa Classificação, conferindo o "
-    "número e a data no calendário oficial."
+    f"Falta declarar a extração: em «{nomes_do_sorteio.nome('occurrenceAt')}», o dia e a hora, "
+    f"e em «{nomes_do_sorteio.nome('occurrence')}», o número dela. Cada Edital declara a sua: a "
+    "de um modelo ou de um Edital anterior não vem junto. Declare-a na etapa Classificação, "
+    "conferindo o número e a data no calendário oficial."
 )
 
+#: A sobra comum às recusas de ausência. Curta: a frase dizia que o método pela metade "devolve ao
+#: dia do sorteio a escolha que ele existe para eliminar", e quem lia queria saber o que preencher.
+_VALE_INTEIRO = "O sorteio vale por inteiro: preencha todos os campos, ou deixe todos em branco."
 
 #: As três recusas do instante da ocorrência, pelo rótulo da tela (202, FR-10509, R-003).
 #:
@@ -574,28 +580,45 @@ METODO_SEM_A_EXTRACAO = (
 #: no fuso institucional, e o nome do campo é o que a pessoa procura na tela. Ficam no domínio, e
 #: não traduzidas na interface, porque a composição mostra a recusa como veio: traduzir por texto
 #: quebraria na primeira revisão da frase. O que a validação aceita não muda (FR-10510).
-#:
-#: A da ausência mantém "o instante publicado em que a ocorrência acontece", a descrição que as
-#: outras seis recusas de ausência usam para os seus campos (`CAMPOS_DO_METODO`).
+#: O nome do campo vem da tabela única (207, FR-11141).
 _O_QUE_FAZER_COM_O_INSTANTE = (
-    "Em «Quando a ocorrência acontece», informe a data e a hora da extração ou escolha o Evento do "
-    "Cronograma que a marca."
+    f"Em «{nomes_do_sorteio.nome('occurrenceAt')}», informe a data e a hora da extração "
+    "ou escolha o Evento do Cronograma que a marca."
 )
 INSTANTE_AUSENTE = (
-    "O método do sorteio não declara o instante publicado em que a ocorrência acontece. "
-    f"{_O_QUE_FAZER_COM_O_INSTANTE} Um método declarado pela metade devolve ao dia do sorteio a "
-    "escolha que ele existe para eliminar."
+    f"Falta «{nomes_do_sorteio.nome('occurrenceAt')}». {_O_QUE_FAZER_COM_O_INSTANTE} "
+    f"{_VALE_INTEIRO}"
 )
 INSTANTE_ILEGIVEL = (
-    "«Quando a ocorrência acontece» não é uma data e hora válida. "
+    f"«{nomes_do_sorteio.nome('occurrenceAt')}» não é uma data e hora válida. "
     f"{_O_QUE_FAZER_COM_O_INSTANTE} É esse instante que separa 'a fonte ainda não publicou' de "
     "'a fonte não publicará'."
 )
 INSTANTE_SEM_FUSO = (
-    "«Quando a ocorrência acontece» precisa dizer em que fuso horário a data e a hora estão: sem "
-    "isso, o mesmo texto designaria momentos diferentes conforme quem lê, e a fronteira entre "
-    "'ainda não' e 'não haverá' mudaria de lugar."
+    f"«{nomes_do_sorteio.nome('occurrenceAt')}» precisa dizer em que fuso horário a data e a hora "
+    "estão: sem isso, o mesmo texto designaria momentos diferentes conforme quem lê, e a fronteira "
+    "entre 'ainda não' e 'não haverá' mudaria de lugar."
 )
+
+
+SO_A_ETAPA_QUE_HABILITA = (
+    f"Escolher só «{nomes_do_sorteio.nome('qualifyingStageId')}» criou um sorteio próprio neste "
+    "marco, e ele substitui o deste Edital por inteiro: preencha também os demais campos. Para "
+    "usar o sorteio deste Edital, deixe todos em branco, inclusive a Etapa."
+)
+
+
+def _so_a_etapa_que_habilita(metodo) -> bool:
+    """O sorteio próprio nasceu só da Etapa que habilita? (207, FR-11117)
+
+    A recusa dizia faltar o algoritmo, que estava à vista, declarado, no sorteio do Edital.
+    """
+    if not metodo.get("qualifyingStageId"):
+        return False
+    regras = [metodo.get("normalization") or {}, metodo.get("substitutionRule") or {}]
+    return not any(
+        metodo.get(campo) for campo in ("algorithm", "source", *CAMPOS_DA_EXTRACAO, "derivation")
+    ) and not any(isinstance(r, dict) and any(r.values()) for r in regras)
 
 
 def espera_a_extracao(metodo) -> bool:
@@ -639,10 +662,12 @@ def _validar_metodo_de_sorteio(
         return
     if not isinstance(metodo, dict):
         raise ProfileValidationError(
-            "O método do sorteio deve ser declarado como um objeto, ou não ser declarado."
+            "O sorteio deve ser declarado por inteiro, ou não ser declarado."
         )
+    if _so_a_etapa_que_habilita(metodo):
+        raise ProfileValidationError(SO_A_ETAPA_QUE_HABILITA)
     aguarda_a_extracao = espera_a_extracao(metodo)
-    for campo, o_que_e, _ in CAMPOS_DO_METODO:
+    for campo, _ in CAMPOS_DO_METODO:
         if aguarda_a_extracao and campo in CAMPOS_DA_EXTRACAO:
             if exigir_a_extracao:
                 raise ProfileValidationError(METODO_SEM_A_EXTRACAO)
@@ -650,17 +675,14 @@ def _validar_metodo_de_sorteio(
         if not metodo.get(campo):
             if campo == "occurrenceAt":
                 raise ProfileValidationError(INSTANTE_AUSENTE)
-            raise ProfileValidationError(
-                f"O método do sorteio não declara {o_que_e} (`{campo}`). Um método declarado pela "
-                "metade devolve ao dia do sorteio a escolha que ele existe para eliminar."
-            )
+            raise ProfileValidationError(f"Falta «{nomes_do_sorteio.nome(campo)}». {_VALE_INTEIRO}")
     for campo in ("normalization", "substitutionRule"):
         regra = metodo.get(campo)
-        if not isinstance(regra, dict) or not regra.get("rule") or not regra.get("text"):
-            raise ProfileValidationError(
-                f"`{campo}` deve declarar `rule` — o identificador que a máquina aplica e o "
-                "terceiro reimplementa — e `text`, a frase publicada que a pessoa lê."
-            )
+        for parte in ("rule", "text"):
+            if not isinstance(regra, dict) or not regra.get(parte):
+                raise ProfileValidationError(
+                    f"Falta «{nomes_do_sorteio.nome(f'{campo}/{parte}')}». {_VALE_INTEIRO}"
+                )
     _validar_algoritmo_publicado(metodo["algorithm"])
     _validar_fonte_publicada(metodo["source"])
     if not aguarda_a_extracao:
@@ -737,8 +759,9 @@ def _validar_etapa_de_habilitacao(etapa_id, etapas) -> None:
         return
     if str(etapa_id) not in {str(item) for item in etapas}:
         raise ProfileValidationError(
-            "A Etapa que habilita ao sorteio precisa ser uma das Etapas enumeradas pelo marco: "
-            "uma Etapa de fora seria critério de entrada que a norma do marco não declara."
+            f"«{nomes_do_sorteio.nome('qualifyingStageId')}» precisa ser uma das Etapas marcadas "
+            "neste marco: uma Etapa de fora seria critério de entrada que a norma do marco "
+            "não declara."
         )
 
 
@@ -758,8 +781,8 @@ def _validar_fonte_publicada(fonte) -> None:
     vocabulario = fontes_publicadas()
     if fonte not in vocabulario:
         raise ProfileValidationError(
-            f"Fonte de sorteio não publicada por este sistema: {fonte!r}. "
-            f"As publicadas são: {', '.join(sorted(vocabulario))}. Declarar uma fonte que o "
+            f"«{nomes_do_sorteio.nome('source')}»: este sistema não consulta {fonte!r}. "
+            f"As que ele consulta são: {', '.join(sorted(vocabulario))}. Declarar uma fonte que o "
             "sistema não consulta faria o manifesto publicar uma origem que a semente não teve."
         )
 
@@ -796,10 +819,21 @@ def _validar_algoritmo_publicado(algoritmo) -> None:
 
     if algoritmo not in ALGORITMOS:
         raise ProfileValidationError(
-            f"Algoritmo de sorteio não publicado por este sistema: {algoritmo!r}. "
-            f"Os publicados são: {', '.join(sorted(ALGORITMOS))}. Declarar um algoritmo que o "
+            f"«{nomes_do_sorteio.nome('algorithm')}»: este sistema não executa {algoritmo!r}. "
+            f"Os que ele executa são: {', '.join(sorted(ALGORITMOS))}. Declarar um algoritmo que o "
             "sistema não executa faria o manifesto publicar um nome e a ordem vir de outro."
         )
+
+
+def _regra_desconhecida(campo, regra, vocabulario) -> str:
+    """A regra fora da lista, com as opções pelo rótulo que a tela mostra (207, FR-11115)."""
+    opcoes = "; ".join(
+        f"«{nomes_do_sorteio.rotulo_da_opcao(campo, opcao)}»" for opcao in sorted(vocabulario)
+    )
+    return (
+        f"«{nomes_do_sorteio.nome(campo)}»: este sistema não aplica a regra declarada, {regra!r}. "
+        f"Escolha entre {opcoes}."
+    )
 
 
 def _validar_substituicao_publicada(regra) -> None:
@@ -811,10 +845,7 @@ def _validar_substituicao_publicada(regra) -> None:
     from processo_seletivo.sorteios.domain.substituicao import REGRAS
 
     if regra not in REGRAS:
-        raise ProfileValidationError(
-            f"Regra de substituição não publicada por este sistema: {regra!r}. "
-            f"As publicadas são: {', '.join(sorted(REGRAS))}."
-        )
+        raise ProfileValidationError(_regra_desconhecida("substitutionRule/rule", regra, REGRAS))
 
 
 def _validar_forma_da_ocorrencia(ocorrencia, regra, *, fonte=None) -> None:
@@ -847,11 +878,10 @@ def _validar_forma_da_ocorrencia(ocorrencia, regra, *, fonte=None) -> None:
         raise ProfileValidationError(conferencia.mensagem_da_forma(ocorrencia))
     if not derivavel(ocorrencia, regra=regra):
         raise ProfileValidationError(
-            f"Ocorrência que a regra de substituição declarada não sabe derivar: {ocorrencia!r}. "
-            "Ela deve terminar no número da ocorrência — como `5900` ou `Concurso 5900` —, porque "
-            "é do número final que a regra deriva a substituta quando a fonte não publica. A fonte "
-            "já é declarada em campo próprio; repeti-la depois do número põe o número no meio, e "
-            "ali a regra não o encontra."
+            f"«{nomes_do_sorteio.nome('occurrence')}» precisa terminar no número da extração, e "
+            f"{ocorrencia!r} não termina: é do número final que sai a extração seguinte, "
+            "quando a fonte não publica a declarada. A fonte já tem campo próprio; repeti-la "
+            "depois do número põe o número no meio, e ali a regra não o encontra."
         )
 
 
@@ -864,10 +894,7 @@ def _validar_regra_publicada(regra) -> None:
     from processo_seletivo.sorteios.domain.normalizacao import REGRAS
 
     if regra not in REGRAS:
-        raise ProfileValidationError(
-            f"Regra de normalização não publicada por este sistema: {regra!r}. "
-            f"As publicadas são: {', '.join(sorted(REGRAS))}."
-        )
+        raise ProfileValidationError(_regra_desconhecida("normalization/rule", regra, REGRAS))
 
 
 def _validar_janela_recursal(janela) -> None:

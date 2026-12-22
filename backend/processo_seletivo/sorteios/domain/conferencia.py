@@ -213,8 +213,28 @@ def mensagem_da_forma(valor) -> str:
     """A recusa de forma diz o valor e a correção (FR-3626)."""
     return (
         f'O concurso da Loteria Federal é informado só pelo número, e "{valor}" não é um número de '
-        "concurso que a Caixa aceita: informe só o número do concurso, como 6106 — sem dígito "
+        "concurso que a Caixa aceita: informe só o número do concurso, sem dígito "
         "verificador, texto ou ano."
+    )
+
+
+def mensagem_do_ultimo(consulta: ConsultaDoUltimo, *, fonte: str, dia_da_semana) -> str:
+    """De onde começar a contar, quando o número ainda está em branco (207, FR-11154).
+
+    Diz só o que a fonte afirma. O número da extração escolhida continua de quem compõe: a fonte não
+    diz em que dia será um concurso futuro (D-003).
+    """
+    if consulta.ultimo is None:
+        motivo = consulta.motivo if consulta.motivo in MOTIVOS else SEM_CONEXAO
+        return (
+            f"Não foi possível saber o último concurso: {motivo}. Veja-o no resultado oficial da "
+            f"{fonte}."
+        )
+    ultimo = consulta.ultimo
+    anunciado = f" O próximo anunciado é o {ultimo.proximo}." if ultimo.proximo is not None else ""
+    return (
+        f"O último concurso da {fonte} é o {ultimo.numero}, de {dia_da_semana(ultimo.em)}, "
+        f"{_dia(ultimo.em)}.{anunciado} Conte as extrações a partir dele até o dia escolhido."
     )
 
 
@@ -229,7 +249,7 @@ def mensagem(situacao: Situacao, ato: str, *, declarada_em=None) -> str:
     if situacao.estado == REFERENCIA_INVALIDA:
         if ato == CONGELAMENTO:
             return (
-                f'O Edital declara a ocorrência "{situacao.referencia}", e a Caixa só aceita o '
+                f'O Edital declara o concurso "{situacao.referencia}", e a Caixa só aceita o '
                 "número do concurso. A relação foi publicada, mas a observação da extração vai "
                 "falhar com essa referência. Retifique o método antes do dia do sorteio."
             )

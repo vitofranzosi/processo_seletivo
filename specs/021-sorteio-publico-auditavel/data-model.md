@@ -79,7 +79,8 @@ método aquele universo se comprometeu.
 proíbem identificador interno no canal público; enquanto o resumo o cobrisse, o cidadão receberia um
 `relationHash` que **não conseguiria recalcular** da relação que lê — teria de acreditar nele, que é
 a palavra que esta feature existe para não pedir. O conteúdo canônico passa a ser exatamente a
-projeção pública da FR-005: número, nome e protocolo, nesta ordem de chaves canônicas. Um resumo
+projeção pública da FR-005: número, nome e protocolo, nesta ordem de chaves canônicas. O nome entra
+em maiúsculas, como a página o mostra (revisão de 22/12). Um resumo
 interno, se algum dia for preciso, é outro campo e outro nome.
 
 ### `ParticipanteHabilitado`

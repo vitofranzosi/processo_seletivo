@@ -140,13 +140,13 @@ def test_nada_preparado_os_quatro_passos_na_ordem_e_fixar_e_a_tarefa_de_agora(ce
         for i in ("titulo-recortes", "titulo-ocorrencia", "titulo-execucao", "titulo-resultado")
     ]
     assert ordem == sorted(ordem)
-    assert corpo.index("<summary>Método declarado no Edital</summary>") > corpo.index(
+    assert corpo.index("<summary>Sorteio declarado no Edital</summary>") > corpo.index(
         'id="titulo-ocorrencia"'
     )
 
     # Fixar vem antes de observar, na página e no teclado; observar perde peso, e não some.
     assert corpo.index("/sorteio/relacao") < corpo.index("/sorteio/ocorrencia")
-    assert 'class="botao secundario">Obter a semente pública: ocorrência' in corpo
+    assert 'class="botao secundario">Obter a semente pública: extração' in corpo
     assert "Nenhum corte emitido" not in corpo
 
 
@@ -190,7 +190,7 @@ def test_a_ampla_fixada_e_a_ppi_pendente(certame, client):
     # A semente disponível, sem bloqueio e sem frase nova (FR-4909): o formulário de antes.
     assert "● Pendente" in passos[1][1]
     assert _formularios(corpo).count("ocorrencia") == 1
-    assert 'class="botao secundario">Obter a semente pública: ocorrência' in corpo
+    assert 'class="botao secundario">Obter a semente pública: extração' in corpo
 
     # O cartão da ampla fixada: o registro, e a tabela recolhida (D-007).
     ampla = _bloco(corpo, "recorte-ampla")
@@ -214,7 +214,7 @@ def test_todas_fixadas_a_semente_e_a_vez(certame, client):
 
     assert "✓ Feito 2 de 2 listas fixadas" in passos[0][1]
     assert [("passo-agora" in classes) for classes, _ in passos] == [False, True, False, False]
-    assert 'class="botao">Obter a semente pública: ocorrência' in corpo
+    assert 'class="botao">Obter a semente pública: extração' in corpo
     assert "/sorteio/realizar" not in corpo
 
 

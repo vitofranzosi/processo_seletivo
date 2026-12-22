@@ -139,6 +139,7 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.arquivos import tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
 from processo_seletivo.shared.municipios import estados as estados_do_brasil
+from processo_seletivo.shared.texto import nome_na_publicacao
 from processo_seletivo.sorteios.application.selectors import sorteios_do_edital
 from processo_seletivo.unidades.application import identificacao
 
@@ -1692,6 +1693,7 @@ def _item_da_lista(
     identificacao=None,
     *,
     suspensao=_LER,
+    renuncia=None,
 ):
     """O que decide a próxima ação de uma inscrição, e nada além disso.
 
@@ -1713,7 +1715,9 @@ def _item_da_lista(
     # "Continuar".
     cancelada = registro.status == Inscricao.Status.CANCELADA
     chamada = _convocacao_para_a_tela(convocacao, agora)
-    aberta = chamada["convocacao"] is not None and chamada["desfecho"] is None
+    # Com renúncia válida não há convocação aberta para a pessoa: nada mais se espera dela, e "Ver
+    # convocação" com prazo a chamaria de volta para o que ela já respondeu (208, FR-11235).
+    aberta = chamada["convocacao"] is not None and chamada["desfecho"] is None and renuncia is None
     fechada = periodo = None
     if conteudo is None:
         perfil, edital, processo = {"nome": "", "codigo": ""}, "", ""
@@ -1753,6 +1757,7 @@ def _item_da_lista(
         # prometia um envio que o domínio já recusava, e a pessoa só o descobria pela recusa.
         "fechada": fechada,
         "convocacao_aberta": aberta,
+        "renuncia": renuncia.rotulo if renuncia is not None else "",
         "passo_pendente": passo.etapa if passo else "",
         "identificacao": identificacao,
         "identificacao_pendente": bool(identificacao and identificacao["pode_enviar"]),
@@ -2086,6 +2091,12 @@ def inscricoes(request):
     conteudos = _conteudos_publicados(minhas)
     agora = timezone.now()
     convocacoes = _convocacoes_da_lista(minhas)
+    # Só quem foi convocado pode ter renunciado (208): sem convocação, nenhuma consulta.
+    from processo_seletivo.portal import situacao_da_renuncia
+
+    renuncias = situacao_da_renuncia.das_inscricoes(
+        [registro for registro in minhas if registro.id in convocacoes]
+    )
     from processo_seletivo.coincidencias.application.evidencias import (
         acoes_por_inscricao,
         pendencias_de_identificacao,
@@ -2117,6 +2128,7 @@ def inscricoes(request):
             passo=_passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora),
             identificacao=identificacoes.get(registro.id),
             suspensao=suspensoes.get(registro.edital_id),
+            renuncia=renuncias.get(registro.id),
         )
         item["efeito_de_cpf"] = efeitos_de_cpf.get(registro.id)
         itens.append(item)
@@ -2536,6 +2548,10 @@ def acompanhamento(request, inscricao_id):
     agora = timezone.now()
     chamada = vigentes_por_inscricao([registro.id]).get(registro.id)
     convocacao = _convocacao_para_a_tela(chamada, agora)
+    # A renúncia à vaga (208, FR-11235): só quem foi convocado pode tê-la, e só então se pergunta.
+    from processo_seletivo.portal import situacao_da_renuncia
+
+    renuncia = situacao_da_renuncia.da_inscricao(registro) if chamada is not None else None
     requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
     # **O Cronograma com o desfecho do Edital**, a mesma regra da página da seleção (achado de
     # 16/12/2026). Só o estado final do **próprio** Edital interrompe o Cronograma, e ele já veio
@@ -2629,6 +2645,7 @@ def acompanhamento(request, inscricao_id):
                 desfecho_do_edital=desfecho_do_edital,
                 # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
                 suspensao_das_inscricoes=suspensao,
+                renuncia=renuncia if renuncia is not None and renuncia.valida else None,
             ),
             # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
             # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
@@ -3215,6 +3232,17 @@ def convocacao(request, inscricao_id):
     )
     _registrar_leitura_da_convocacao(request, registro, chamada, agora)
     da_convocacao = _convocacao_para_a_tela(chamada, agora)
+    # A renúncia à vaga (208): a que existe, e a oferta quando não há uma válida. O import é local
+    # porque as telas da renúncia leem este módulo.
+    from processo_seletivo.portal import renuncia as telas_da_renuncia
+    from processo_seletivo.portal import situacao_da_renuncia
+
+    renuncia = situacao_da_renuncia.da_inscricao(registro) if chamada is not None else None
+    oferta = (
+        telas_da_renuncia.oferta(registro, agora=agora)
+        if chamada is not None and (renuncia is None or renuncia.sem_efeito)
+        else None
+    )
     # Os documentos pedidos nesta chamada (115, FR-3577): lidos da lista gravada no ato de
     # convocar, e não da regra de hoje. Mostrá-los não registra outra leitura (FR-3613).
     documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
@@ -3245,6 +3273,8 @@ def convocacao(request, inscricao_id):
             **da_convocacao,
             **documentos,
             "obrigacoes": projecao,
+            "renuncia": renuncia,
+            "oferta_da_renuncia": oferta,
             # A chamada da 121: o contexto curto, o título, o cartão do prazo e a substituída
             # (FR-3858 a FR-3869), e a volta do envio (FR-3870, FR-3871).
             **_chamada_da_tela(
@@ -4600,12 +4630,11 @@ def relacao_de_habilitados(request, relacao_id):
             # O nome da lista, lido da versão que a relação cita — e não do conteúdo vigente, que
             # uma Retificação posterior poderia ter mudado (FR-045).
             "lista": leitura.nome_da_lista_citada(relacao),
-            # **O nome como foi inscrito, e não em maiúsculas** como nas outras publicações (exceção
-            # à revisão de 22/12): o resumo desta página cobre exatamente este texto (R-015).
+            # O nome na mesma grafia em que o resumo o cobre: quem recalcula parte daqui (R-015).
             "participantes": [
                 {
                     "numero": participante.numero_publico,
-                    "nome": participante.inscricao.nome or "",
+                    "nome": nome_na_publicacao(participante.inscricao.nome),
                     "protocolo": participante.inscricao.protocolo or "",
                 }
                 for participante in relacao.participantes.select_related("inscricao").order_by(

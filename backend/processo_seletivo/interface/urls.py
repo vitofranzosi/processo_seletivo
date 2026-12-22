@@ -479,6 +479,11 @@ urlpatterns = [
     ),
     # Conferir o concurso na Caixa, sob demanda: na composição e na tela do sorteio (116).
     path(
+        "fragmentos/leitura-do-sorteio",
+        views.fragmento_leitura_do_sorteio,
+        name="fragmento-leitura-do-sorteio",
+    ),
+    path(
         "fragmentos/conferir-referencia",
         views.fragmento_conferir_referencia,
         name="fragmento-conferir-referencia",
@@ -856,6 +861,21 @@ urlpatterns = [
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/historico",
         views.convocacao_historico,
         name="convocacao-historico",
+    ),
+    # O que a comissão faz com a renúncia feita no portal (208): registrá-la, ou decidir que ela
+    # não tem efeito. Pendem da **renúncia**, e não da convocação: um registro encerra todas as
+    # chamadas.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/renuncias/<uuid:renuncia_id>/"
+        "registrar",
+        views.registrar_renuncia_view,
+        name="registrar-renuncia",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/renuncias/<uuid:renuncia_id>/"
+        "sem-efeito",
+        views.tornar_renuncia_sem_efeito_view,
+        name="tornar-renuncia-sem-efeito",
     ),
     # As duas ações que pendem de **uma** convocação, e por isso a carregam no caminho: o desfecho
     # e a comunicação são atos sobre a chamada, e não sobre o recorte.

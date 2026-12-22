@@ -369,19 +369,23 @@ def test_a_classificacao_mostra_o_metodo_comum_e_o_que_o_marco_declara():
     itens = _classificacao(rascunho_completo())
     tudo = "\n".join(_texto(item) for item in itens)
 
-    comum = next(
-        item for item in itens if item["titulo"] == "Método do sorteio comum a este Edital"
+    comum = next(item for item in itens if item["titulo"] == "Sorteio deste Edital")
+    assert "Algoritmo do sorteio: IFES-SORTEIO-SHA256-v1" in comum["linhas"]
+    assert "Quando a extração acontece: 08/01/2020, às 20h" in comum["linhas"]
+    assert (
+        "Formação da semente, como se publica: Os cinco números sorteados, na ordem dos prêmios."
+        in comum["linhas"]
     )
-    assert "Algoritmo: IFES-SORTEIO-SHA256-v1" in comum["linhas"]
-    assert "Quando: 08/01/2020, às 20h" in comum["linhas"]
-    assert "Semente: Os cinco números sorteados, na ordem dos prêmios." in comum["linhas"]
+    # A janela que a comissão terá, dita antes de publicar (207, FR-11123).
+    assert any(linha.startswith("Tempo para congelar a relação: ") for linha in comum["linhas"])
+    assert "Sorteio — Tempo para congelar a relação: " in tudo
 
     assert "Ordem: por sorteio" in tudo
-    assert "Sorteio: método próprio deste sorteio, diferente do comum deste Edital" in tudo
-    assert "Sorteio — Ocorrência: 5901" in tudo
+    assert "Sorteio: próprio deste marco, diferente do deste Edital" in tudo
+    assert "Sorteio — Número do concurso: 5901" in tudo
     assert (
-        "Habilitação: Participam do sorteio só as inscrições habilitadas na Etapa “Prova "
-        "didática”." in tudo
+        "Etapa que habilita a participar do sorteio: Participam do sorteio só as "
+        "inscrições habilitadas na Etapa “Prova didática”." in tudo
     )
     # A frase do documento, com o resultado nomeado pela denominação, que está na linha de cima
     # (067, FR-1304, D-012): com o nome dentro da frase, cada Perfil viraria um grupo.
@@ -437,12 +441,15 @@ def test_marcos_iguais_em_perfis_diferentes_aparecem_uma_vez():
 
     assert len(marcos) == 1
     assert marcos[0]["titulo"] == "7 Perfis: LP01, LP02, LP03, LP04, LP05, LP06 e LP07"
-    assert "Sorteio: método comum a este Edital" in marcos[0]["linhas"]
+    assert "Sorteio: o deste Edital" in marcos[0]["linhas"]
     # O comum aparece uma vez, no alto do bloco — e nenhum campo dele se repete no marco. O
     # instante vazio do PDF é "—", e passava pelo filtro como valor declarado.
     assert not [linha for linha in marcos[0]["linhas"] if linha.startswith("Sorteio —")]
     # A habilitação é do marco, e não do método comum: quem referencia o comum sorteia todos.
-    assert "Habilitação: Participam do sorteio todas as inscrições enviadas." in marcos[0]["linhas"]
+    assert (
+        "Etapa que habilita a participar do sorteio: Participam do sorteio todas as inscrições "
+        "enviadas." in marcos[0]["linhas"]
+    )
     assert "Denominação: Classificação final — o nome de cada Perfil" in marcos[0]["linhas"]
     assert "diverge" not in marcos[0]
 

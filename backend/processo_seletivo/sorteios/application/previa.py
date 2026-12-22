@@ -12,11 +12,13 @@ from processo_seletivo.avaliacoes.domain.conjunto import (
     CONGELAR_A_RELACAO,
     recusa_por_inscricoes_em_curso,
 )
+from processo_seletivo.editais.domain import nomes_do_sorteio
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.texto import nome_na_publicacao
 from processo_seletivo.sorteios.application.habilitacao import (
     habilitadas_na_etapa,
     para_o_recorte,
@@ -231,30 +233,20 @@ def _causa_da_recusa(recusa, metodo):
     A distinção sai do **código** da recusa, e não da frase: a frase é para quem lê, e duas frases
     comparadas por substring seriam a terceira cópia da mesma regra.
 
-    **Os dois nomes do campo vêm de `CAMPOS_DO_METODO`**, que é a mesma tabela de onde o documento
-    publicado tira os dele desde a `032` — e ela guarda os dois de propósito: o rótulo curto, que
-    encabeça o par rótulo-valor, e a frase, que completa uma recusa. A tela precisa dos dois: o
-    curto é como o campo se chama, e a frase é o que ele é. Escrevê-los aqui daria ao Edital um
-    nome na tela do sorteio e outro no documento, que é o que o Princípio I proíbe.
+    **O nome do campo vem de `nomes_do_sorteio`**, a tabela que todas as telas leem (207, FR-11141).
+    Vinha de `CAMPOS_DO_METODO`, que rotula o documento.
 
     **E a direção da dependência não se inverte** (FR-521): esta leitura importa do domínio dos
     Editais, e não da interface — o rótulo que a tela de Retificação exibe é outro registro do mesmo
     conceito, e lê-lo daqui seria `sorteios/application` dependendo de `interface`.
     """
-    from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
-
     if recusa.code != substituicao.RECUSA_POR_FORMA_DA_REFERENCIA:
         # A cadeia esgotou: a fonte esteve indisponível tantas vezes quanto a regra encadeia. Para
         # **esta** causa a frase de hoje está certa, e a `FR-518` manda não mexer no que está certo.
         return {"causa": "cadeia", "detalhe": recusa.detail}
-    campo, o_que_e, rotulo = next(
-        (linha for linha in CAMPOS_DO_METODO if linha[0] == "occurrence"),
-        ("occurrence", "a ocorrência concreta que fixará a semente", "Ocorrência"),
-    )
     return {
         "causa": "declaracao",
-        "campo": rotulo,
-        "o_que_e": o_que_e,
+        "campo": nomes_do_sorteio.nome("occurrence"),
         "referencia": str((metodo or {}).get("occurrence") or ""),
         "detalhe": recusa.detail,
     }
@@ -390,7 +382,11 @@ def _recorte(
 def _projetados(numerados):
     """Quem entraria se a relação fosse publicada agora — o universo ainda não comprometido."""
     return [
-        {"numero": numero, "nome": inscricao.nome or "", "protocolo": inscricao.protocolo or ""}
+        {
+            "numero": numero,
+            "nome": nome_na_publicacao(inscricao.nome),
+            "protocolo": inscricao.protocolo or "",
+        }
         for numero, inscricao in numerados
     ]
 
@@ -404,7 +400,7 @@ def _congelados(relacao):
     return [
         {
             "numero": participante.numero_publico,
-            "nome": participante.inscricao.nome or "",
+            "nome": nome_na_publicacao(participante.inscricao.nome),
             "protocolo": participante.inscricao.protocolo or "",
         }
         for participante in relacao.participantes.select_related("inscricao").order_by(

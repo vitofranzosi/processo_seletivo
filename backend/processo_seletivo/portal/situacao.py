@@ -191,6 +191,7 @@ VER_COMO_FICOU = "Ver como ficou a convocação"
 VER_E_CORRIGIR = "Ver e corrigir os documentos pendentes"
 VER_O_QUE_FALTA = "Ver o que falta na convocação"
 VER_A_CONVOCACAO = "Ver a convocação"
+VER_A_RENUNCIA = "Ver a renúncia e o comprovante"
 CONFERIR_O_ENVIADO = "Conferir o Requerimento de Matrícula enviado"
 
 
@@ -285,6 +286,7 @@ def situacao_da_inscricao(
     passos=(),
     desfecho_do_edital=None,
     suspensao_das_inscricoes=None,
+    renuncia=None,
 ):
     """A situação, pela primeira regra da precedência que se aplica (D-002), lida depois à luz do
     desfecho do Edital (`_no_desfecho_do_edital`).
@@ -313,6 +315,7 @@ def situacao_da_inscricao(
             obrigacoes=obrigacoes,
             inscricao_publicada=inscricao_publicada,
             passos=passos,
+            renuncia=renuncia,
         ),
         desfecho_do_edital,
     )
@@ -467,9 +470,11 @@ def _pela_precedencia(
     obrigacoes,
     inscricao_publicada,
     passos,
+    renuncia=None,
 ):
     """A situação, pela primeira regra da precedência que se aplica (D-002).
 
+    0. a renúncia da própria pessoa à vaga, enquanto valer (208, FR-11235);
     1. desfecho da convocação vigente;
     2. convocação vigente sem desfecho;
     3. Resultado de Etapa visível que eliminou;
@@ -492,6 +497,25 @@ def _pela_precedencia(
     """
     recurso = _recurso(recorriveis, cartoes)
     em_analise = _recursos_em_analise(recursos)
+
+    if convocacao is not None and renuncia is not None:
+        # **Antes do desfecho e do prazo**: é a resposta da pessoa, e tudo o que os degraus de baixo
+        # pediriam a ela já não se pede. Chega pronta de `portal/situacao_da_renuncia.py`.
+        return _situacao(
+            renuncia.codigo,
+            renuncia.rotulo,
+            porque=(
+                Linha(renuncia.frase),
+                _linha_da_convocacao(convocacao, perfil, cartoes),
+                *em_analise,
+            ),
+            acao=Acao(
+                principal=NADA_A_FAZER,
+                link=reverse("portal:renuncia", args=[inscricao.id]),
+                link_rotulo=VER_A_RENUNCIA,
+                recurso=recurso,
+            ),
+        )
 
     if convocacao is not None and desfecho is not None:
         return _situacao(
