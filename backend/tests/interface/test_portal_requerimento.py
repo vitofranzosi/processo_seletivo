@@ -9,6 +9,8 @@ onde o certame não pede o requerimento, o recurso não existe — e não existe
 adivinhar o endereço.
 """
 
+import re
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -371,6 +373,47 @@ class TestARotaDoCep:
 
         assert resposta.status_code == 200
         assert resposta.json() == {"conferido": False}
+
+
+class TestOEnderecoGravadoQueVeioDoCep:
+    """A página marca o que veio do CEP, para o script tirar quando a pessoa trocar o CEP.
+
+    Sem a marca, trocar o CEP de um requerimento guardado mantinha a rua do CEP anterior com o
+    município do novo.
+    """
+
+    def marcados(self, corpo):
+        controles = re.findall(r'<(?:input|select) id="(\w+)"([^>]*)>', corpo)
+        return {nome for nome, atributos in controles if "data-do-cep" in atributos}
+
+    def test_o_que_veio_da_referencia_sai_marcado_e_o_que_a_pessoa_escreveu_nao(
+        self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados
+    ):
+        from tests.fixtures.cep import referencia
+
+        referencia()
+        inscricao = pronta_para_enviar(selecao_na_inscricao)
+        entrar_como(client, inscricao)
+        abrir(client, inscricao)
+        campos = {**campos_declarados, "cep": "29040860", "logradouro": "Rua Barão de Mauá"}
+        client.post(endereco(inscricao), {**campos, "bairro": "Como eu escrevo"})
+
+        corpo = abrir(client, inscricao).content.decode()
+
+        assert self.marcados(corpo) == {"logradouro", "municipio", "uf"}
+
+    def test_sem_referencia_nada_sai_marcado(
+        self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados
+    ):
+        inscricao = pronta_para_enviar(selecao_na_inscricao)
+        entrar_como(client, inscricao)
+        abrir(client, inscricao)
+        client.post(endereco(inscricao), campos_declarados)
+
+        corpo = abrir(client, inscricao).content.decode()
+
+        assert self.marcados(corpo) == set()
+        assert "Veio do CEP." not in corpo
 
 
 class TestOEnviadoELegivel:

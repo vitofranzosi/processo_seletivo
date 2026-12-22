@@ -17,7 +17,12 @@
    **CEP não reconhecido abre os campos e não culpa quem digitou** (UX-055, FR-390). Base ausente,
    desatualizada ou sem aquele CEP são o mesmo caso para quem preenche, e nenhum deles impede o
    envio. A mensagem diz o que fazer — preencher à mão —, e não que o CEP está errado: ele pode
-   estar certo e a base é que não o conhece. */
+   estar certo e a base é que não o conhece.
+
+   **O que veio de um CEP sai com ele.** Rua e bairro são sugestão e não sobrescrevem o que a pessoa
+   escreveu — e a primeira redação lia "campo preenchido" como "a pessoa escreveu". Quem corrigia um
+   CEP digitado errado enviava a rua do CEP anterior com o município do novo, e o registro ainda
+   saía marcado como conferido. Por isso o script lembra o que ele mesmo pôs em cada campo. */
 (function () {
   var cep = document.getElementById("cep");
   if (!cep) {
@@ -31,7 +36,18 @@
      dois casos, e por isso não aparece nesta lista nem em campo nenhum. */
   var FECHAM = ["municipio", "uf"];
   var SUGERIDOS = ["logradouro", "bairro"];
+  var TODOS = SUGERIDOS.concat(FECHAM);
+  /* O CEP em consulta ou já respondido. Vazio depois de uma falha, para que sair do campo de novo
+     tente outra vez. */
   var ultimo = "";
+  /* Qual consulta está valendo. Pelo número do CEP não dá para saber: quem volta ao primeiro CEP tem
+     duas consultas iguais a caminho, e a falha da antiga descartava a resposta da nova. */
+  var pedido = 0;
+  /* O CEP de onde veio o que está na tela, e o valor que veio dele em cada campo. O que a pessoa
+     mudar depois deixa de ser igual ao guardado aqui, e passa a ser dela. */
+  var aplicado = "";
+  var postos = {};
+  var fraseInicial = aviso() ? aviso().textContent : "";
 
   function campo(nome) {
     return document.getElementById(nome);
@@ -42,7 +58,16 @@
   }
 
   function digitos(valor) {
-    return (valor || "").replace(/\D/g, "").slice(0, 8);
+    return (valor || "").replace(/\D/g, "");
+  }
+
+  /* "Veio do CEP.", embaixo do município e da UF: a página já nasce com a frase quando o endereço
+     gravado foi conferido, e ela mentiria com o campo aberto. */
+  function dica(nome, texto) {
+    var alvo = document.getElementById("veio-do-cep-" + nome);
+    if (alvo) {
+      alvo.textContent = texto;
+    }
   }
 
   function abrir() {
@@ -52,6 +77,7 @@
         alvo.removeAttribute("readonly");
         alvo.disabled = false;
       }
+      dica(nome, "");
     });
   }
 
@@ -73,7 +99,36 @@
       } else {
         alvo.setAttribute("readonly", "readonly");
       }
+      dica(nome, "Veio do CEP.");
     });
+  }
+
+  function por(nome, valor) {
+    var alvo = campo(nome);
+    if (alvo) {
+      alvo.value = valor;
+      postos[nome] = valor;
+    }
+  }
+
+  /* Tira da tela o que veio do CEP anterior, e só isso. Acontece **antes** da resposta: quem troca
+     o CEP e envia em seguida, com a rede lenta, manda campo vazio — que a página acusa —, e não o
+     endereço de outro lugar. */
+  function retirar() {
+    TODOS.forEach(function (nome) {
+      var alvo = campo(nome);
+      if (alvo && postos[nome] && alvo.value === postos[nome]) {
+        alvo.value = "";
+      }
+    });
+    postos = {};
+    aplicado = "";
+    abrir();
+  }
+
+  function enumerar(nomes) {
+    var ultimoNome = nomes[nomes.length - 1];
+    return nomes.length < 2 ? ultimoNome : nomes.slice(0, -1).join(", ") + " e " + ultimoNome;
   }
 
   function dizer(texto) {
@@ -83,37 +138,67 @@
     }
   }
 
-  function aplicar(resposta) {
+  function aplicar(numero, resposta) {
     if (!resposta.conferido) {
-      abrir();
+      retirar();
       dizer("CEP não encontrado. Preencha o endereço à mão — isso não impede o envio.");
       return;
     }
     FECHAM.forEach(function (nome) {
-      var alvo = campo(nome);
-      if (alvo && resposta[nome]) {
-        alvo.value = resposta[nome];
+      if (resposta[nome]) {
+        por(nome, resposta[nome]);
       }
     });
     /* Sugeridos, e não impostos: um CEP de logradouro traz o nome genérico da via, e quem mora lá
        às vezes o escreve melhor. Sobrescrever o que a pessoa digitou apagaria a correção dela uma
-       tecla depois. */
+       tecla depois. O que ela escreveu fica, e a frase pede que confira. */
+    var vieram = [];
+    var mantidos = [];
     SUGERIDOS.forEach(function (nome) {
       var alvo = campo(nome);
-      if (alvo && !alvo.value && resposta[nome]) {
-        alvo.value = resposta[nome];
+      if (!alvo || !resposta[nome]) {
+        return;
+      }
+      if (!alvo.value || alvo.value === resposta[nome]) {
+        por(nome, resposta[nome]);
+        vieram.push(nome === "logradouro" ? "rua" : "bairro");
+      } else {
+        mantidos.push(nome === "logradouro" ? "a rua" : "o bairro");
       }
     });
+    aplicado = numero;
     fechar();
-    dizer("Município e UF vieram do CEP.");
+    var frase = enumerar(vieram.concat(["município", "UF"])) + " vieram do CEP.";
+    frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+    if (mantidos.length) {
+      frase += " Confira " + enumerar(mantidos) + ": mantivemos o que você escreveu.";
+    }
+    dizer(frase);
   }
 
   function consultar() {
     var numero = digitos(cep.value);
-    if (numero.length !== 8 || numero === ultimo) {
+    if (numero.length !== 8) {
+      /* CEP apagado ou pela metade não é CEP, e o município do anterior não pode continuar trancado
+         sobre ele. Avançar `pedido` descarta a resposta que ainda estiver a caminho. */
+      pedido += 1;
+      ultimo = "";
+      if (aplicado) {
+        retirar();
+      }
+      dizer(numero ? "O CEP tem oito números." : fraseInicial);
+      return;
+    }
+    if (numero === ultimo) {
       return;
     }
     ultimo = numero;
+    pedido += 1;
+    var este = pedido;
+    if (numero !== aplicado) {
+      retirar();
+    }
+    dizer("Consultando o CEP…");
     var corpo = new FormData();
     corpo.append("cep", numero);
     corpo.append("csrfmiddlewaretoken", token);
@@ -121,16 +206,36 @@
       .then(function (resposta) {
         return resposta.json();
       })
-      .then(aplicar)
+      .then(function (resposta) {
+        /* **A resposta de um CEP que já não está no campo é descartada.** Com a rede lenta, a do
+           primeiro chegava depois da do segundo e trancava o município errado. */
+        if (este === pedido) {
+          aplicar(numero, resposta);
+        }
+      })
       .catch(function () {
         /* **A falha do serviço não pode travar ninguém** (FR-390). Rede fora, servidor fora,
            resposta ilegível — os três são o mesmo caso para quem preenche: os campos abrem e o
            envio segue. Um `catch` que exibisse erro técnico faria a pessoa achar que perdeu o
            formulário. */
+        if (este !== pedido) {
+          return;
+        }
+        ultimo = "";
         abrir();
         dizer("Não conseguimos consultar o CEP agora. Preencha à mão — isso não impede o envio.");
       });
   }
+
+  /* O endereço que a página já trouxe preenchido: quem sabe o que nele veio do CEP é o servidor,
+     que o marca. Sem isto, trocar o CEP de um requerimento guardado manteria a rua antiga. */
+  TODOS.forEach(function (nome) {
+    var alvo = campo(nome);
+    if (alvo && alvo.getAttribute("data-do-cep") !== null) {
+      postos[nome] = alvo.value;
+      aplicado = digitos(cep.value);
+    }
+  });
 
   cep.addEventListener("blur", consultar);
   cep.addEventListener("change", consultar);
