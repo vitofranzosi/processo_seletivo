@@ -62,6 +62,11 @@ EFEITO_POR_DESFECHO = {
     RECLASSIFICACAO: nomes_da_ocupacao.EFEITO_EXCLUSAO,
 }
 
+# **Até onde o efeito de cada desfecho alcança** (208, FR-11200, FR-11206). Quem não está aqui vale
+# só na lista em que foi registrado, que é o caso de seis dos sete: não atender numa lista não diz
+# nada sobre a outra. Desistir diz — a pessoa abre mão do curso, e não de um jeito de concorrer.
+ALCANCE_POR_DESFECHO = {DESISTENCIA_EXPRESSA: nomes_da_ocupacao.ALCANCE_PERFIL}
+
 # **Que desfecho cabe em que chamada** — e a tabela existe porque nem toda combinação é possível
 # juridicamente. O enum sozinho aceitaria `ACEITE` numa convocação para regularizar, incluindo a
 # pessoa na contagem de ocupantes sem que Resultado nenhum a habilitasse; e `REGULARIZACAO` numa
@@ -186,6 +191,12 @@ NAO_ATENDIMENTO_ANTES_DO_VENCIMENTO = "nao_atendimento_antes_do_vencimento"
 INERCIA_SEM_OCUPACAO = "inercia_sem_ocupacao"
 MOTIVO_DA_SUCESSAO_DO_DESFECHO_OBRIGATORIO = "motivo_da_sucessao_do_desfecho_obrigatorio"
 REGULARIZACAO_EXIGE_SUCESSOR = "regularizacao_exige_sucessor"
+
+# --- A desistência que alcança o Perfil (208) ---------------------------------------------------
+DESISTENCIA_NO_PERFIL = "desistencia_no_perfil"
+DESISTENCIA_NAO_SE_SUCEDE = "desistencia_nao_se_sucede"
+CIENCIA_DO_ACEITE_OBRIGATORIA = "ciencia_do_aceite_obrigatoria"
+CIENCIA_DA_PASSAGEM_OBRIGATORIA = "ciencia_da_passagem_obrigatoria"
 
 # --- Guarda de implantação, e não de domínio (019, contrato §3) ---------------------------------
 # **Separada de propósito.** Não é regra do certame: é recusa de subir com duas normas

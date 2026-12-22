@@ -323,6 +323,11 @@ ninguém sabe qual foi importado.
 
 - **FR-433**: A geração MUST exigir a escolha explícita de uma população — os convocados de uma
   chamada, ou o conjunto de um resultado — e MUST NOT ter população padrão implícita.
+
+  *Emendado em 22/12/2026 pela [`208`](../208-renuncia-a-vaga/spec.md) (FR-11263 dela). Do conjunto de
+  um resultado sai quem desistiu da vaga no curso depois da publicação, e a tela diz quem saiu, pelo
+  protocolo, antes do download. O resultado publicado não muda.*
+
 - **FR-434**: A geração MUST incluir **apenas** requerimentos com status *enviado*, e MUST NOT
   incluir rascunho: rascunho não é declaração.
 - **FR-435**: Quando alguém da população não tem requerimento enviado, a geração MUST ser recusada,

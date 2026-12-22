@@ -194,6 +194,7 @@ from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
     acoes,
     agenda_na_distribuicao,
+    alcance_da_desistencia,
     andamento,
     atividades,
     atos,
@@ -9911,7 +9912,7 @@ def convocacao(request, edital_id, marco_id):
     decidiu praticar.
     """
     from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
-    from processo_seletivo.convocacao.application import fluxo
+    from processo_seletivo.convocacao.application import fluxo, liberacao
     from processo_seletivo.convocacao.application.publicar import chave_do_recorte
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
 
@@ -10055,6 +10056,8 @@ def convocacao(request, edital_id, marco_id):
                 # problema com as vagas cheias (problema novo N-04 da reavaliação de 12/11/2026).
                 "vagas_sem_chamada": conducao_da_convocacao.vagas_sem_chamada(leitura),
                 "confere": confere,
+                # A desistência vale para o curso inteiro (208), e o formulário diz isso antes.
+                "desistencia_no_curso": liberacao.ligada(),
                 "aptas": sum(1 for linha in leitura["linhas"] if linha.get("apto")),
                 # A conferência do texto pendente, consumida aqui (125, FR-3993).
                 "conferencia": (conferencia_do_texto.da_sessao(request) if pode_emitir else None),
@@ -11211,6 +11214,8 @@ def _texto_conferido_da_chamada(conferencia):
         conferencia["prazo"]["frase"],
         ",".join(str(pessoa["id"]) for pessoa in conferencia["passa_a_frente_de"]),
         f"{resultado.get('em') or ''}|{resultado.get('motivo') or ''}",
+        # A desistência anterior, que a conferência mostra (208, FR-11207).
+        *(aviso["frase"] for aviso in conferencia["desistencias_anteriores"]),
     ]
     for mensagem in conferencia["mensagens"]:
         partes += [mensagem["assunto"], mensagem["corpo"]]
@@ -11838,12 +11843,13 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
                 _texto_do_desfecho(especie, request.POST.get("fundamento") or ""),
                 1,
                 "Resultado registrado",
-                "Registrar indeferimento" if especie == "INDEFERIMENTO" else "Registrar desfecho",
+                _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"),
             )
             if especie
             else None
         ),
         destino=destino,
+        alcance=alcance_da_desistencia.da_conferencia(edital, convocacao_id, especie),
     )
     if conferencia is not None:
         return conferencia
@@ -11863,12 +11869,21 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
                 "assinatura": request.POST.get("inaplicabilidades") or "",
                 "marcada": request.POST.get("ciencia_das_inaplicabilidades") == "1",
             },
+            ciencia_do_aceite=request.POST.get("ciencia_do_aceite") == "1",
+            depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
+            ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
+
+
+def _botao_do_desfecho(especie, depois_do_aceite):
+    if especie == "INDEFERIMENTO":
+        return "Registrar indeferimento"
+    return "Registrar a desistência" if depois_do_aceite else "Registrar desfecho"
 
 
 @require_http_methods(["POST"])

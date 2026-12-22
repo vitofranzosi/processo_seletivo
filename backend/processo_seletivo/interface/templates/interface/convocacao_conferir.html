@@ -85,6 +85,13 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
 
 {% endif %}
 
+{% if conferencia.desistencias_anteriores %}
+{% comment %} Desistência que valeu só na lista dela, anterior à regra do curso inteiro (208, FR-11207): avisa, e não impede. {% endcomment %}
+<section aria-labelledby="desistencia-anterior" class="consequencias">
+  <h2 id="desistencia-anterior">Já houve desistência neste curso</h2>
+  <ul>{% for aviso in conferencia.desistencias_anteriores %}<li>{{ aviso.frase }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
 <form method="post" action="{% url acao edital.id marco_id %}" class="confirmar">
   {% csrf_token %}
   {% for chave, valor in campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">

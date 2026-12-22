@@ -434,7 +434,14 @@ avaliação de LGPD do vertical se concentra. A finalidade é dar publicidade ao
 a necessidade se mede contra essa finalidade, e a minimização é o default — publica-se o que a
 finalidade exige, e o resto não sai porque estava à mão na mesma consulta.
 
-- **FR-018** — A identificação pública do candidato é nome completo mais protocolo.
+- **FR-018** *(revista em 2026-12-22)* — A identificação pública do candidato é nome completo mais
+  protocolo. O nome é o da inscrição, escrito em **letras maiúsculas**, com a acentuação preservada
+  e um espaço só entre as palavras. A grafia é gravada no conteúdo do ato, de onde a página e o
+  documento a leem; a inscrição não muda, nem a ordem, e o ato publicado antes continua como saiu.
+  A decisão e a exceção do sorteio estão em `doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`.
+
+  > **Redação anterior à revisão de 22/12, preservada:** A identificação pública do candidato é nome
+  > completo mais protocolo.
 - **FR-019** — Não são publicados: CPF, e-mail, telefone, documentos, `identity_subject`,
   identificador de inscrição, hashes internos, nem qualquer campo cuja finalidade seja interna.
 - **FR-020** — Os valores dos fatos pessoais usados no desempate não atravessam a fronteira

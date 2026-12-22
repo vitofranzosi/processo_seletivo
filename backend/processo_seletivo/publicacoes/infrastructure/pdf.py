@@ -17,6 +17,7 @@ from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from itertools import islice, pairwise
 from urllib.parse import quote
 
 from django.utils import timezone
@@ -889,6 +890,60 @@ class Composicao:
 
     # -- paginação -----------------------------------------------------------
 
+    def _bloco_salta(self, indice, y):
+        """O bloco aberto em `indice` prefere começar na página seguinte a partir-se em `y`?"""
+        _, moldura, coeso = self.itens[indice]
+        fim, altura = self._extensao(self.itens, indice)
+        util, limite = TOPO - (RODAPE + 24), RODAPE + 24
+        if not coeso or y - altura >= limite or altura > util:
+            return False
+        # **Equilíbrio** (069, FR-1392): saltar o bloco inteiro deixaria mais da metade da área
+        # útil em branco, e ele pode se dividir — então divide-se, e a cascata desce para as
+        # unidades dele. Bloco destacado não se divide por isso: a moldura partida é pior que o
+        # branco.
+        em_branco = (y - limite) / util
+        return not (
+            self.equilibrio
+            and em_branco > FRACAO_EM_BRANCO
+            and not moldura
+            and coeso != INTEIRO
+            and _divisivel(self.itens, indice, fim)
+        )
+
+    def _cabecalho_ficaria_so(self, indice, y):
+        """A linha aberta em `indice` é o cabeçalho, e a primeira de dados não vem logo abaixo?
+
+        Decidido **antes** de colocar o cabeçalho. Decidida depois, a quebra o encontrava já
+        escrito no pé da página e o levava como leva um título: célula a célula, uma altura para
+        cada — e, como a tabela ainda estava aberta, repetia-o inteiro logo abaixo. Aqui ele nem
+        chega a ser escrito na página que o perderia.
+
+        As contas são as mesmas da colocação, item a item, para que a resposta seja sim só onde a
+        quebra de fato cairia: o documento que não tem o caso não muda um byte.
+        """
+        abertura = indice + 1
+        fim, _ = self._extensao(self.itens, abertura)
+        celulas = [n for n in range(abertura, fim) if self.itens[n][0] == "texto"]
+        if not celulas or not self.itens[celulas[0]][8]:
+            return False
+        primeira = next(
+            (n for n in range(fim + 1, len(self.itens)) if self.itens[n][0] != "fecha_linha"), None
+        )
+        if primeira is None or self.itens[primeira][0] != "abre_linha":
+            return False
+        # O primeiro texto não vazio, como na colocação: a linha pode abrir por célula em branco.
+        dados = (
+            n
+            for n in range(primeira, len(self.itens))
+            if self.itens[n][0] == "texto" and self.itens[n][1]
+        )
+        for celula, seguinte in pairwise([*celulas, *islice(dados, 1)]):
+            altura = self._altura(self.itens[celula])
+            if y - (altura + self._altura(self.itens[seguinte])) < RODAPE + 24:
+                return True
+            y -= altura
+        return self._bloco_salta(primeira + 1, y)
+
     def paginar(self):
         """Duas passadas: mede o bloco, decide se cabe, depois coloca (D-004).
 
@@ -903,7 +958,9 @@ class Composicao:
         pilha = []
         indice = 0
         # O cabeçalho da tabela aberta agora. Guardá-lo é o que permite repeti-lo na continuação
-        # (FR-026): sem isso, a página seguinte mostra números sem dizer de que são.
+        # (FR-026): sem isso, a página seguinte mostra números sem dizer de que são. Cada texto leva
+        # o quanto desce em relação à primeira linha: a célula que quebrou em duas ocupa duas
+        # alturas, e repetida numa só saía com uma linha sobre a outra.
         cabecalho_ativo: list = []
         # A repetição é **pendente**, não imediata: emitido na quebra, o cabeçalho apareceria
         # sozinho numa página em que a tabela já terminou — o mesmo defeito do título órfão, uma
@@ -914,6 +971,28 @@ class Composicao:
         # e emitida ao fechar a tabela — ou na quebra, para o trecho que ficou nesta página.
         quadro: dict | None = None
 
+        def tamanho_do_rastro():
+            """Quantas linhas do fim da página a quebra devolve à página nova.
+
+            O rastro tem de caber lá com folga para o que vem em seguida: um título que arrastasse
+            meia página deixaria de ser cortesia e viraria a causa da quebra seguinte.
+            """
+            quantas, altura = 0, 0.0
+            for linha in reversed(atual):
+                altura += linha[2] * 1.45
+                if not linha[5] or altura > util / 3:
+                    break
+                quantas += 1
+            return quantas
+
+        def salto_deixa_pagina():
+            """Saltar agora deixa alguma linha para trás?
+
+            Numa página que só tem o que a quebra levaria junto — o título e a legenda —, saltar
+            deixaria uma página em branco e a mesma falta de espaço na seguinte.
+            """
+            return tamanho_do_rastro() < len(atual)
+
         def nova_pagina():
             """Fecha a página — **levando junto** o rastro de linhas que pediram companhia.
 
@@ -922,16 +1001,8 @@ class Composicao:
             trás sozinho — que é o defeito de composição automática mais visível de todos.
             """
             nonlocal atual, tracos, y, cabecalho_pendente, quadro
-            # O rastro é o que a quebra devolve à página nova. Ele tem de caber lá com folga
-            # para o que vem em seguida: um título que arrastasse meia página deixaria de ser
-            # cortesia e viraria a causa da quebra seguinte.
-            rastro, altura_do_rastro = [], 0.0
-            while atual and atual[-1][5]:
-                candidato = atual[-1]
-                altura_do_rastro += candidato[2] * 1.45
-                if altura_do_rastro > util / 3:
-                    break
-                rastro.insert(0, atual.pop())
+            corte = len(atual) - tamanho_do_rastro()
+            atual, rastro = atual[:corte], atual[corte:]
             for aberto in pilha:
                 if aberto["moldura"] and aberto["topo"] is not None:
                     tracos.append(
@@ -975,6 +1046,8 @@ class Composicao:
 
             if item[0] == "abre_linha":
                 if quadro is not None:
+                    if salto_deixa_pagina() and self._cabecalho_ficaria_so(indice, y):
+                        nova_pagina()
                     quadro["inicio"] = y
                     if quadro["topo"] is None:
                         # `y` aqui é a linha de base da legenda escrita logo acima, não um cursor
@@ -1003,23 +1076,21 @@ class Composicao:
                 continue
 
             if item[0] == "abre":
-                _, moldura, coeso = item
-                fim, altura = self._extensao(self.itens, indice)
-                cabe_aqui = y - altura >= RODAPE + 24
-                if coeso and not cabe_aqui and altura <= util and atual:
-                    # **Equilíbrio** (069, FR-1392): saltar o bloco inteiro deixaria mais da metade
-                    # da área útil em branco, e ele pode se dividir — então divide-se, e a cascata
-                    # desce para as unidades dele. Bloco destacado não se divide por isso: a
-                    # moldura partida é pior que o branco.
-                    em_branco = (y - (RODAPE + 24)) / util
-                    if not (
-                        self.equilibrio
-                        and em_branco > FRACAO_EM_BRANCO
-                        and not moldura
-                        and coeso != INTEIRO
-                        and _divisivel(self.itens, indice, fim)
-                    ):
-                        nova_pagina()
+                moldura = item[1]
+                # A primeira linha de dados não se separa do cabeçalho que acabou de ser escrito:
+                # se era caso de saltar, saltaram os dois, antes dele. Restando aqui a falta de
+                # espaço, a linha é que se parte.
+                logo_apos_o_cabecalho = (
+                    quadro is not None and bool(cabecalho_ativo) and len(quadro["linhas"]) == 1
+                )
+                # O bloco que não cabe abaixo do próprio título no alto da página também não caberá
+                # na seguinte: começa aqui, e o que sobrar dele é que vai para lá.
+                if (
+                    not logo_apos_o_cabecalho
+                    and salto_deixa_pagina()
+                    and self._bloco_salta(indice, y)
+                ):
+                    nova_pagina()
                 # Não cabendo nem numa página inteira, o bloco é aberto e a mesma decisão desce
                 # para os sub-blocos — que é o degrau seguinte da cascata, não um caso especial.
                 # Se a última linha da página já ocupa este `y` — é o caso do título que veio
@@ -1065,8 +1136,12 @@ class Composicao:
             if texto and cabecalho_pendente:
                 cabecalho_pendente = False
                 antes_do_cabecalho = y
-                y -= max(corpo for _, _, corpo, _ in cabecalho_ativo) * 1.45
-                for repetido, sua_fonte, seu_corpo, seu_x in cabecalho_ativo:
+                y -= max(corpo for _, _, corpo, _, _ in cabecalho_ativo) * 1.45
+                primeira_linha = y
+                for repetido, sua_fonte, seu_corpo, seu_x, desce in cabecalho_ativo:
+                    # A última linha do cabeçalho é a mais baixa, e é dela que a página continua: o
+                    # fio, o sombreado e a conta do que ainda cabe saem todos deste `y`.
+                    y = primeira_linha - desce
                     atual.append((repetido, sua_fonte, seu_corpo, seu_x, y, False, 0.0))
                 if quadro is not None:
                     # O cabeçalho repetido é a primeira linha do quadro nesta página: ele abre a
@@ -1083,7 +1158,11 @@ class Composicao:
                 )
                 atual.append((texto, fonte, tamanho, x, y, junto, espaco))
                 if repetir:
-                    cabecalho_ativo.append((texto, fonte, tamanho, x))
+                    # Medida pelo item, e não por `y`: a quebra de página muda o segundo, e não o
+                    # primeiro. A célula da mesma linha volta a altura que a anterior desceu, e soma
+                    # zero — é o que deixa o cabeçalho de uma linha exatamente onde sempre esteve.
+                    desce = cabecalho_ativo[-1][4] + self._altura(item) if cabecalho_ativo else 0.0
+                    cabecalho_ativo.append((texto, fonte, tamanho, x, desce))
             indice += 1
 
         paginas.append((atual, tracos))

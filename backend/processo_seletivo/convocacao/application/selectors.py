@@ -24,6 +24,7 @@ from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao
 from processo_seletivo.ocupacao.application import efeitos as efeitos_de_ocupacao
 from processo_seletivo.ocupacao.application import selectors as ocupacao_selectors
 from processo_seletivo.ocupacao.domain import apuracao as calculo
+from processo_seletivo.ocupacao.domain.nomes import ALCANCE_RECORTE
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 
@@ -389,6 +390,13 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
     em_aberto, servidos, encerrados, reclassificados = _situacoes(convocacoes)
+    # **Quem saiu do Perfil por outra lista também encerrou aqui** (208, FR-11201), tenha ou não
+    # convocação neste recorte. Sai dos reclassificados, que voltariam ao fim da fila, e dos
+    # servidos: o desfecho que os servia foi sucedido no mesmo ato.
+    desistentes = efeitos_de_ocupacao.exclusoes_do_perfil(efeitos)
+    encerrados = encerrados | set(desistentes)
+    reclassificados = reclassificados - set(desistentes)
+    servidos = servidos - set(desistentes)
     reabilitados = reabilitados_por_deferimento(edital=edital, etapa_id=etapa)
     return {
         "apuracao": apuracao,
@@ -401,6 +409,8 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "emAberto": em_aberto,
         "servidos": servidos,
         "encerrados": encerrados,
+        # `{inscrição: efeito}` — a recusa de convocar nomeia a data (208, FR-11205).
+        "desistentes": desistentes,
         "reclassificados": reclassificados,
         "reabilitados": reabilitados,
         # **Quem pode ser chamado para regularizar é outro conjunto** (`US3`): quem a faixa alcançou
@@ -501,6 +511,28 @@ def identidades_de(inscricoes):
         }
         for registro in Inscricao.objects.filter(id__in=inscricoes).only("id", "protocolo", "nome")
     }
+
+
+def desistencias_na_lista(*, edital, perfil_id, inscricoes):
+    """As desistências que valeram só na lista em que foram registradas (208, FR-11207, D-005).
+
+    **O acervo não é relido**: quem desistiu antes da regra continua chamável pelas outras listas do
+    curso, e quem convoca precisa saber disso antes de chamar. Uma consulta para o conjunto.
+    """
+    if not inscricoes:
+        return []
+    return list(
+        DesfechoDaConvocacao.objects.filter(
+            convocacao__edital=edital,
+            convocacao__perfil_id=perfil_id,
+            convocacao__inscricao_id__in=list(inscricoes),
+            especie=nomes.DESISTENCIA_EXPRESSA,
+            efeito__alcance=ALCANCE_RECORTE,
+            sucessores__isnull=True,
+        )
+        .select_related("convocacao__inscricao")
+        .order_by("registrado_em", "id")
+    )
 
 
 def _atestados_por_inscricao(inscricoes):

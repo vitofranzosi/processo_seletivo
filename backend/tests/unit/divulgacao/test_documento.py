@@ -132,7 +132,7 @@ def test_o_documento_nao_nomeia_quem_nao_recebeu_posicao(publicada, conteudo):
 
     assert sem_posicao.exists()
     for linha in sem_posicao:
-        assert linha.inscricao.nome not in texto
+        assert linha.inscricao.nome.upper() not in texto.upper()
         assert linha.inscricao.protocolo not in texto
 
 

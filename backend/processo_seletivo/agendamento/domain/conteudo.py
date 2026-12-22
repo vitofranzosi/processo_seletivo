@@ -19,8 +19,12 @@ from datetime import UTC
 
 from processo_seletivo.agendamento.domain import nomes
 from processo_seletivo.agendamento.domain.horarios import zona
+from processo_seletivo.shared.texto import nome_na_publicacao
 
-VERSAO = 1
+# A 2 é a do nome em maiúsculas (revisão de 22/12). A página pública lê o nome da inscrição, e não
+# dos bytes, porque a lista dela é a dos horários vigentes de todos os atos: é por esta versão que
+# ela sabe com que grafia a agenda foi publicada (`nome_publicado`).
+VERSAO = 2
 
 
 @dataclass(frozen=True)
@@ -32,6 +36,11 @@ class Item:
     banca: str
     nome: str
     protocolo: str
+
+
+def nome_publicado(conteudo, nome) -> str:
+    """O nome na página da agenda, na grafia da **publicação** — a anterior à 2 fica como saiu."""
+    return nome_na_publicacao(nome) if conteudo["versao"] >= 2 else nome or ""
 
 
 def identificacao(restrita: bool) -> str:
@@ -81,7 +90,7 @@ def compor(
     for item in sorted(itens, key=lambda i: (i.inicio, _ordem(bancas, i.banca), i.protocolo)):
         pessoa = {"protocolo": item.protocolo}
         if modo == nomes.NOME_E_PROTOCOLO:
-            pessoa["nome"] = item.nome
+            pessoa["nome"] = nome_na_publicacao(item.nome)
         horario = {"inicio": _instante(item.inicio), "fim": _instante(item.fim), "pessoa": pessoa}
         if varias:
             horario["banca"] = item.banca
