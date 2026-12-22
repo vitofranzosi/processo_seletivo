@@ -24,7 +24,8 @@ RAIZ = Path(__file__).resolve().parents[3] / "processo_seletivo"
 
 # Os apps dos atos que a FR-9663 enumera: recurso, avaliação, convocação, resultado, agenda,
 # avisos, validade e formalização. A avaliação lê a suspensão num ponto só, de propósito — o
-# conjunto continua aberto (FR-9660) —, e por isso o guardião olha só o domínio dela.
+# conjunto continua aberto (FR-9660) —, e por isso o guardião olha só o domínio dela. As
+# coincidências entraram com a `QE-6`: a suspensão não fecha o envio do documento de identificação.
 SEM_A_SUSPENSAO = (
     "recursos",
     "convocacao",
@@ -34,6 +35,7 @@ SEM_A_SUSPENSAO = (
     "formalizacao",
     "matriculas",
     "avaliacoes/domain",
+    "coincidencias",
 )
 MODULOS_DA_SUSPENSAO = (
     "processo_seletivo.inscricoes.application.suspensao",

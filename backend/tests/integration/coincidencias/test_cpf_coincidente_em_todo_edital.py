@@ -26,13 +26,19 @@ from processo_seletivo.coincidencias.models import (
     EvidenciaDeIdentificacao,
     SolicitacaoDeEvidencia,
 )
-from processo_seletivo.inscricoes.domain.periodo import evento_designado
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
+from processo_seletivo.inscricoes.domain.periodo import (
+    SUSPENSO,
+    evento_designado,
+    periodo_de_inscricoes,
+)
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.models import Publicacao, VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
 from tests.builders.coincidencias import conclusao_da_outra, encerrar_inscricoes, republicar
 from tests.conftest import ator_institucional
 from tests.fixtures.candidato import MARIA, identificar, pdf
+from tests.fixtures.suspensao import suspender
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 Compatibilidade = ConclusaoDaIdentidade.CompatibilidadeDaIdentificacao
@@ -211,6 +217,36 @@ def test_a_tela_e_o_post_direto_respeitam_o_fim_do_periodo(client, caso_de_cpf_d
     assert "terminou com o período de inscrições" in corpo
     assert resposta.status_code == 200
     assert not EvidenciaDeIdentificacao.objects.filter(solicitacao=cenario.solicitacao).exists()
+
+
+def test_a_suspensao_das_inscricoes_nao_fecha_o_envio(client, caso_de_cpf_da_maria):
+    """FR-9663 da `194` (`QE-6`): a janela do documento segue o período publicado.
+
+    Pelo gesto do candidato, na tela e no POST: a suspensão para as inscrições novas, e quem já
+    enviou a sua continua a identificar-se. O término publicado, esse, fecha a janela mesmo com a
+    suspensão aberta.
+    """
+    cenario = caso_de_cpf_da_maria
+    edital = cenario.inscricao.edital
+    suspender(edital)
+    vigente = _vigente(cenario).content
+    aberta = suspensao_aberta(edital.id)
+    assert periodo_de_inscricoes(vigente, timezone.now(), suspensao=aberta).estado == SUSPENSO
+    identificar(client, MARIA)
+    url = reverse("portal:identificacao", args=[cenario.inscricao.id])
+    enviadas = EvidenciaDeIdentificacao.objects.filter(solicitacao=cenario.solicitacao)
+
+    corpo = client.get(url).content.decode()
+    client.post(url, {"tipo": DOCUMENTO, "arquivo": pdf("na-suspensao.pdf")})
+
+    assert 'name="arquivo"' in corpo
+    assert "terminou com o período de inscrições" not in corpo
+    assert enviadas.get().nome_original == "na-suspensao.pdf"
+
+    encerrar_inscricoes(cenario)
+    with pytest.raises(DomainError) as recusa:
+        _enviar(cenario, "depois.pdf")
+    assert recusa.value.code == "evidence_period_closed"
 
 
 def test_a_complementacao_e_recusada_depois_do_periodo(caso_de_cpf_da_maria):

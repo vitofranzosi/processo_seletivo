@@ -35,6 +35,26 @@ prs = [679, 685]
 specs = []
 
 [[nota]]
+id = "modelos-que-vem-com-o-gps"
+data = 2026-12-21
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Comece seu Edital por um modelo que já vem com o GPS"
+resumo = """
+A biblioteca de Modelos de Edital agora traz seis seleções prontas, de ingresso por sorteio a bolsista
+por entrevista, mesmo que a sua unidade nunca tenha publicado um Edital. Você diz quando abrem as
+inscrições, e o cronograma inteiro vem calculado.
+"""
+exemplo = """
+No Edital 1/2027, você escolhe o ingresso por sorteio e informa 01/02/2027. Vagas, documentos, textos
+e as 15 datas chegam preenchidos, e um aviso lista o que conferir e trocar pelo que é do seu curso.
+"""
+destino = "interface:modelos-de-edital"
+documentacao = "modelos-do-gps"
+prs = [665, 672]
+specs = ["201"]
+
+[[nota]]
 id = "instante-do-sorteio-por-data-e-hora"
 data = 2026-12-21
 categoria = "melhoria"

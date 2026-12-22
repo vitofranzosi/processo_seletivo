@@ -159,7 +159,7 @@ reserva da SECTI** (T059) e **o 6 com a PPIQ única e a tabela que recomeça da 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
 - [X] T052 [P] Matriz de rastreabilidade cobrindo FR-10400 a FR-10459, SC-4200 a SC-4211 e UX-2100 a UX-2108, em `specs/201-modelos-de-referencia-do-gps/rastreabilidade.md`
-- [ ] T053 [P] Nota das Novidades pela curadoria (`doc/curadoria-das-novidades.md`): título que promete o ganho, duas frases em "você", um "Na prática", nenhuma palavra do sistema, em `processo_seletivo/novidades/novidades.toml` — quando o primeiro modelo real entrar no catálogo, e não antes
+- [X] T053 [P] Nota das Novidades pela curadoria (`doc/curadoria-das-novidades.md`): título que promete o ganho, duas frases em "você", um "Na prática", nenhuma palavra do sistema, em `processo_seletivo/novidades/novidades.toml` — quando o primeiro modelo real entrar no catálogo, e não antes — **feita em 22/12/2026**, depois do #672, com a Visão do Sistema e o README
 - [X] T054 [P] Atualizar `doc/biblioteca-de-modelos-2026-12-16/07-disponibilizacao.md` com o quarto caminho — o modelo do GPS, em toda instalação — e o achado B-1 de `06-lacunas-do-gps.md` como respondido por esta feature, sem reescrever o resto do trabalho de 16/12
 - [X] T055 `CLAUDE.md`: um parágrafo curto nas armadilhas — versão lançada não se edita, o roteiro de geração não publica, o teste por modelo prova compatibilidade e não adequação — só se a implementação confirmar que alguém tropeçaria nisso
 - [X] T056 `cd backend && make lint check test-pg DB_NAME=ps_201`, sozinha no cluster; registrar os números de passados e pulados e conferir que o `M` do `make preparar` não mudou
