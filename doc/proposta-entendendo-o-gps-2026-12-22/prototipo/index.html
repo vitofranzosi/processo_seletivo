@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — Entendendo o GPS</title>
+<link rel="icon" href="../../../docs/visao-sistema/assets/icone.svg">
+<link rel="stylesheet" href="../../../docs/visao-sistema/assets/style.css">
+<link rel="stylesheet" href="entendendo.css">
+<script src="../../../docs/visao-sistema/assets/iniciar.js"></script>
+</head>
+<body>
+
+<button class="abre-menu" aria-label="Abrir o índice">☰ Índice</button>
+
+<div class="casca">
+
+<aside class="lateral">
+  <a class="marca" href="#pg-entendendo">
+    <strong>Visão do Sistema</strong>
+    <span>GPS · Gestão de Processos Seletivos · Cefor/Ifes</span>
+  </a>
+
+  <div class="busca">
+    <input id="busca" type="search" placeholder="Buscar em tudo (tecle /)" autocomplete="off" aria-label="Buscar na documentação">
+    <div class="busca-resultados" hidden></div>
+  </div>
+
+  <nav class="sumario" aria-label="Sumário">
+    <div class="grupo">Entendendo o GPS<span class="desc">O certame, a sua parte nele e as palavras do sistema</span></div>
+    <ol>
+      <li class="movido"><a href="#pg-entendendo">Comece por aqui</a></li>
+      <li class="novo"><a href="#pg-quem">Quem faz o quê</a></li>
+      <li class="novo"><a href="#pg-jornada">A jornada de um processo seletivo</a></li>
+      <li class="movido"><a href="#pg-conceitos">Os conceitos, na ordem em que aparecem</a></li>
+      <li class="novo"><a href="#pg-variacoes">O que muda de um Edital para outro</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-antes">Antes de começar</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-pecas">Como as peças se encaixam</a></li>
+    </ol>
+
+    <div class="grupo">Aprender a operar<span class="desc">Montar, configurar e conduzir</span></div>
+    <ol>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-montar">Monte um processo seletivo</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-configurar">O que eu consigo configurar?</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-impacto">Se eu mudar isso, o que acontece?</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-receitas">Exemplos de configuração</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-escala">Acompanhar e operar em escala</a></li>
+    </ol>
+
+    <div class="grupo">Consultar<span class="desc">Referência por assunto — sem mudança</span></div>
+    <ol>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-edital">Processo, Edital e publicação</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-permissoes">Quem pode fazer o quê</a></li>
+      <li class="fora"><a href="../../../docs/visao-sistema/index.html#pg-glossario">Glossário, e as outras doze páginas</a></li>
+    </ol>
+  </nav>
+  <button class="tema" type="button">Tema: automático</button>
+</aside>
+
+<main class="conteudo">
+
+<svg width="0" height="0" class="simbolos-do-manual" aria-hidden="true"><defs>
+  <marker id="seta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="ponta" d="M0,0.5 L8,4 L0,7.5 z"/>
+  </marker>
+  <marker id="seta-f" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="ponta-f" d="M0,0.5 L8,4 L0,7.5 z"/>
+  </marker>
+  <marker id="seta-volta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path class="ponta-volta" d="M0,0.5 L8,4 L0,7.5 z"/>
+  </marker>
+</defs></svg>
+
+<div class="faixa-larga">
+<p class="proto-faixa"><strong>Protótipo para validação.</strong> Quatro páginas novas da Documentação do Sistema, com a folha e o roteador dela. No índice, “novo” é página que não existe hoje; “muda” é página que existe e é reescrita; o que está esmaecido abre a Documentação atual, sem mudança. Nada aqui altera regra do GPS.</p>
+<nav class="trilha-nav" aria-label="Você está em"></nav>
+
+<!-- ================================================================= -->
+<article class="pagina" id="pg-entendendo" data-camada="entender" data-titulo="Comece por aqui">
+<section id="entendendo">
+  <h1>Entendendo o GPS</h1>
+  <p class="lead">
+    Antes de aprender onde clicar, vale entender o que acontece num processo seletivo, de quem é cada
+    parte e como o trabalho de uma pessoa vira o ponto de partida da seguinte. São três leituras
+    curtas, nesta ordem.
+  </p>
+
+  <div class="perguntas">
+    <a class="pergunta" href="#pg-quem">
+      <h3>Quem faz o quê?</h3>
+      <p>Os papéis da unidade, a comissão e as tarefas atribuídas. O que cada um faz, de quem recebe e para quem entrega.</p>
+      <span class="vai">Quem faz o quê →</span>
+    </a>
+    <a class="pergunta" href="#pg-jornada">
+      <h3>Como um certame anda?</h3>
+      <p>Do Processo criado ao Edital encerrado, em oito fases e três diagramas que mostram a vez de cada pessoa.</p>
+      <span class="vai">A jornada de um processo seletivo →</span>
+    </a>
+    <a class="pergunta" href="#pg-conceitos">
+      <h3>O que significa cada palavra?</h3>
+      <p>Inscrição, Etapa, marco, classificação, resultado, recurso, convocação: onze elos, cada um alimentando o seguinte, e a explicação de cada ato.</p>
+      <span class="vai">Os conceitos, na ordem em que aparecem →</span>
+    </a>
+  </div>
+
+  <div class="aviso aviso-chave">
+    <span class="titulo">A ideia que organiza tudo o mais</span>
+    <p>
+      O GPS não guarda “o estado atual do certame”. Ele guarda <strong>atos</strong>: uma publicação,
+      um resultado, uma classificação, uma convocação. Cada ato é confirmado por uma pessoa, fica
+      registrado com o nome dela e <strong>não muda mais</strong>. Corrigir é praticar um ato novo,
+      que cita o anterior e diz por quê. Por isso importa tanto saber de quem é cada ato.
+    </p>
+  </div>
+</section>
+
+<section id="quatro-lugares">
+  <h2>Onde procurar cada tipo de ajuda</h2>
+  <p>O GPS tem quatro lugares de ajuda, e cada um responde a uma pergunta. Esta seção é a primeira linha da tabela.</p>
+  <div class="rolagem"><table>
+    <thead><tr><th>Sua pergunta</th><th>Onde está a resposta</th><th>Como chegar</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Como o certame funciona, e qual é a minha parte?</strong></td><td>Entendendo o GPS (aqui) e o resto desta Documentação</td><td>Na barra da gestão, <span class="rotulo-ui">Documentação do Sistema</span></td></tr>
+      <tr><td><strong>O que depende de mim agora?</strong></td><td>Minhas atividades, e o Centro de Controle de cada Edital</td><td>Na barra, <span class="rotulo-ui">Minhas atividades</span></td></tr>
+      <tr><td><strong>Como faço esta tarefa, passo a passo?</strong></td><td>Guia do GPS <span class="selo selo-prev">Sem tutoriais ainda</span></td><td>Aparece na barra quando houver o primeiro tutorial</td></tr>
+      <tr><td><strong>O que esta tela pede?</strong></td><td>A ajuda recolhida da própria tela (“Entenda o ato”, “Termos desta tela”)</td><td>Na tela em que você está</td></tr>
+      <tr><td><strong>O que mudou desde a última vez?</strong></td><td>Novidades</td><td>Na barra, <span class="rotulo-ui">Novidades</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<nav class="pag-nav"></nav>
+</article>
+
+<!-- ================================================================= -->
+<article class="pagina" id="pg-quem" data-camada="entender" data-titulo="Quem faz o quê">
+<header>
+  <span class="camada">Entendendo o GPS</span>
+  <h1>Quem faz o quê</h1>
+  <p class="lead">
+    Um processo seletivo passa por muitas mãos. Esta página apresenta cada uma delas: o que faz, em
+    que momento, de quem recebe o trabalho e para quem o entrega.
+  </p>
+</header>
+<div class="nesta-pagina"></div>
+
+<section id="quem-tres-jeitos">
+  <h2>Três jeitos de ter um trabalho no GPS</h2>
+  <p>
+    Nem tudo o que alguém faz no GPS vem de um “papel”. Há três coisas diferentes, e confundi-las é
+    a origem de quase todo “por que eu não consigo abrir esta tela?”.
+  </p>
+  <div class="bases">
+    <div class="base base-papel">
+      <h4>Papel da unidade</h4>
+      <p>Uma função concedida a você, que vale para todos os Processos da sua unidade. Gestor, Elaborador, Homologador, Publicador e Julgador de recursos são papéis.</p>
+      <p class="quem"><strong>Quem dá:</strong> o Administrador de acessos da unidade, com motivo. Ninguém concede o próprio papel.</p>
+    </div>
+    <div class="base base-vinculo">
+      <h4>Vínculo com a comissão</h4>
+      <p>Presidir ou integrar a comissão de <strong>um</strong> Processo. Não é papel: vale só naquele Processo, e nenhum papel o substitui. Pedir “o papel de presidente” é pedir o que não existe.</p>
+      <p class="quem"><strong>Quem dá:</strong> o Gestor, ao constituir a comissão; depois, também quem a preside.</p>
+    </div>
+    <div class="base base-tarefa">
+      <h4>Tarefa atribuída</h4>
+      <p>Dentro da comissão, o que é seu: a Etapa em que você foi alocado, as inscrições que lhe foram distribuídas, a conferência de documentos de um Edital. Integrar a comissão, sozinho, não abre nenhuma delas.</p>
+      <p class="quem"><strong>Quem dá:</strong> quem conduz a seleção.</p>
+    </div>
+  </div>
+
+  <div class="aviso aviso-confunda">
+    <span class="titulo">Não confunda</span>
+    <h3>Poder fazer ≠ ser o responsável</h3>
+    <div class="par">
+      <div><strong>Permissão</strong><p>O que o GPS deixa você fazer, se você tentar. O Gestor, por exemplo, pode praticar os atos de condução em qualquer Processo da unidade.</p></div>
+      <div><strong>Responsabilidade</strong><p>O que o GPS espera de você, e põe em <span class="rotulo-ui">Minhas atividades</span>. A condução aparece na lista de quem preside; na do Gestor, só onde ninguém preside.</p></div>
+    </div>
+    <p class="par-rodape">As fichas abaixo descrevem a responsabilidade. A permissão, código por código, está em <a href="../../../docs/visao-sistema/index.html#pg-permissoes">Quem pode fazer o quê</a>.</p>
+  </div>
+</section>
+
+<section id="quem-norma">
+  <h2>Quem prepara e publica o Edital</h2>
+  <p>Quatro papéis da unidade. A regra que os separa: quem escreve não conclui sozinho.</p>
+  <div class="papeis">
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel da unidade</span>
+        <h3>Gestor</h3>
+        <p>Abre e fecha o ciclo: cria o Processo e o Edital, constitui a comissão e encerra.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li class="atua">Edital</li><li class="atua">Inscrições</li><li class="atua">Avaliação</li><li>Classificação</li><li>Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li class="atua">Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Cria o Processo Seletivo com o primeiro Edital, e acrescenta outros.</li>
+          <li>Constitui a comissão do Processo.</li>
+          <li>Suspende e retoma as inscrições; consulta as inscrições recebidas.</li>
+          <li>Encerra ou cancela o Edital e o Processo.</li>
+          <li>Conduz a seleção onde ninguém preside.</li>
+        </ul></dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>A decisão da unidade de abrir a seleção.</div>
+        <div><span>Entrega para</span>O Elaborador, e a comissão que ele constitui.</div>
+      </div>
+    </article>
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel da unidade</span>
+        <h3>Elaborador</h3>
+        <p>Escreve a norma: compõe o Edital e as Retificações e os envia para homologação.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li class="atua">Edital</li><li>Inscrições</li><li>Avaliação</li><li>Classificação</li><li>Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Compõe o Edital em nove passos, da Identificação à Revisão.</li>
+          <li>Submete para revisão, quando nada impede a publicação.</li>
+          <li>Elabora a Retificação, em qualquer momento depois de publicado.</li>
+          <li>Escreve os comunicados da página do Edital.</li>
+        </ul></dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O Gestor, o Edital criado; do Homologador, o que foi devolvido.</div>
+        <div><span>Entrega para</span>O Homologador.</div>
+      </div>
+    </article>
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel da unidade</span>
+        <h3>Homologador</h3>
+        <p>A segunda assinatura: confere e homologa Editais e Retificações antes da publicação.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li class="atua">Edital</li><li>Inscrições</li><li>Avaliação</li><li>Classificação</li><li>Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Homologa o Edital em revisão, ou o devolve para elaboração, com motivo.</li>
+          <li>Faz o mesmo com cada Retificação.</li>
+        </ul></dd>
+        <dt>Atenção ao nome</dt>
+        <dd>O Homologador homologa a <strong>norma</strong>. A “Homologação das inscrições” é uma publicação, e é do Publicador.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O Elaborador.</div>
+        <div><span>Entrega para</span>O Publicador, ou de volta ao Elaborador.</div>
+      </div>
+    </article>
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel da unidade</span>
+        <h3>Publicador</h3>
+        <p>Torna oficial: publica Editais, Retificações, as inscrições e os resultados.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li class="atua">Edital</li><li class="atua">Inscrições</li><li>Avaliação</li><li>Classificação</li><li class="atua">Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Publica o Edital homologado. Não tem volta: depois, só Retificação.</li>
+          <li>Publica as inscrições, depois do fim do período: a relação das recebidas e a homologação.</li>
+          <li>Divulga o resultado preliminar e o definitivo de cada lista.</li>
+          <li>Envia os avisos por e-mail aos candidatos.</li>
+        </ul></dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O Homologador, a norma; de quem conduz, a lista classificada.</div>
+        <div><span>Entrega para</span>Os candidatos e o público.</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="quem-selecao">
+  <h2>Quem seleciona</h2>
+  <p>A comissão é do Processo, e não da unidade. Quem a integra só vê o trabalho que lhe foi dado.</p>
+  <div class="papeis">
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-vinculo">Vínculo com a comissão</span>
+        <h3>Presidência da comissão</h3>
+        <p>Conduz a seleção daquele Processo, da distribuição das inscrições ao desfecho de cada convocação.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li>Edital</li><li>Inscrições</li><li class="atua">Avaliação</li><li class="atua">Classificação</li><li class="atua">Resultado e recursos</li><li class="atua">Vagas</li><li class="atua">Convocação</li><li class="atua">Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Aloca os membros às Etapas e distribui as inscrições.</li>
+          <li>Consolida cada Etapa e classifica cada lista; se for o caso, realiza o sorteio.</li>
+          <li>Instrui os recursos admitidos.</li>
+          <li>Define até onde se chama e quem ocupa cada vaga; convoca e registra o desfecho.</li>
+          <li>Define os documentos que vão ao setor que formaliza.</li>
+        </ul></dd>
+        <dt>O que a presidência não faz</dt>
+        <dd>Publicar Edital ou resultado, julgar recurso, encerrar. Presidir também não permite avaliar: para isso é preciso estar alocado à Etapa.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O Gestor, a comissão constituída; dos avaliadores, as avaliações.</div>
+        <div><span>Entrega para</span>O Publicador, a lista classificada; os candidatos, a convocação.</div>
+      </div>
+    </article>
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-vinculo">Vínculo + tarefa atribuída</span>
+        <h3>Avaliador</h3>
+        <p>O membro da comissão alocado a uma Etapa. Avalia as inscrições que lhe foram distribuídas, e só elas.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li>Edital</li><li>Inscrições</li><li class="atua">Avaliação</li><li>Classificação</li><li>Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Abre cada inscrição na Mesa de avaliação e lê os documentos.</li>
+          <li>Registra a nota, critério a critério do barema, ou a decisão.</li>
+          <li>Conclui a avaliação. Reabrir depende de quem conduz.</li>
+        </ul></dd>
+        <dt>Três condições, todas necessárias</dt>
+        <dd>Estar na comissão, estar alocado à Etapa e ter a inscrição distribuída. Nenhum papel substitui qualquer uma das três.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>Quem conduz, as inscrições distribuídas.</div>
+        <div><span>Entrega para</span>Quem conduz, que consolida a Etapa.</div>
+      </div>
+    </article>
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel da unidade</span>
+        <h3>Julgador de recursos</h3>
+        <p>Admite e decide os recursos dos candidatos, de fora da cadeia que produziu o resultado.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li>Edital</li><li>Inscrições</li><li>Avaliação</li><li>Classificação</li><li class="atua">Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Decide se o recurso é admitido.</li>
+          <li>Decide o mérito: indefere, ou defere fixando a correção, determinando reavaliação ou outra providência.</li>
+        </ul></dd>
+        <dt>Quem não pode julgar</dt>
+        <dd>Quem avaliou, consolidou, classificou ou publicou o que está sendo contestado. Escolha quem julga <strong>antes</strong> de distribuir o resto do trabalho.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O candidato, o recurso; de quem conduz, a instrução.</div>
+        <div><span>Entrega para</span>Quem conduz, que refaz o que a decisão mudou.</div>
+      </div>
+    </article>
+
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-vinculo">Tarefa atribuída</span>
+        <h3>Quem confere documentos</h3>
+        <p>O membro alocado à conferência dos documentos da convocação de um Edital. Quem conduz também confere.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li>Edital</li><li>Inscrições</li><li>Avaliação</li><li>Classificação</li><li>Resultado e recursos</li><li>Vagas</li><li class="atua">Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd><ul>
+          <li>Abre cada documento enviado pelo convocado.</li>
+          <li>Marca conforme ou pendente, com motivo. A pendência volta ao candidato.</li>
+        </ul></dd>
+        <dt>O que não faz</dt>
+        <dd>Registrar o desfecho da convocação. Isso é de quem conduz.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O candidato convocado, os documentos.</div>
+        <div><span>Entrega para</span>Quem conduz, que registra o desfecho.</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="quem-depois">
+  <h2>Quem recebe o resultado da seleção</h2>
+  <div class="papeis">
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel + designação no Edital</span>
+        <h3>Formalização</h3>
+        <p>O setor que matricula, contrata ou concede a bolsa. Consulta e exporta os documentos dos aptos.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li>Edital</li><li>Inscrições</li><li>Avaliação</li><li>Classificação</li><li>Resultado e recursos</li><li>Vagas</li><li>Convocação</li><li class="atua">Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd>Vê os aptos dos Editais para os quais foi designada e exporta os documentos definidos. Sem designação, o papel não abre nada.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>Quem conduz, os documentos; a designação, da presidência ou de quem administra os acessos.</div>
+        <div><span>Entrega para</span>Fora do GPS: a matrícula, a bolsa ou o contrato.</div>
+      </div>
+    </article>
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-papel">Papel da unidade</span>
+        <h3>Exportador de matrículas</h3>
+        <p>Gera o arquivo de matrículas dos convocados para o Registro Acadêmico.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd>Depois das convocações, e só nos Editais que pedem o Requerimento de Matrícula.</dd>
+        <dt>O que faz</dt>
+        <dd>Exporta o conjunto. Ler um requerimento por vez e baixar todos são atos diferentes, e nenhum outro papel exporta.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>Os candidatos, os requerimentos enviados.</div>
+        <div><span>Entrega para</span>O Registro Acadêmico, fora do GPS.</div>
+      </div>
+    </article>
+    <article class="papel">
+      <header>
+        <span class="tipo tipo-fora">Não é papel</span>
+        <h3>Candidato</h3>
+        <p>Não tem acesso à gestão. No portal, é dono da própria inscrição, e só dela.</p>
+      </header>
+      <dl>
+        <dt>Quando atua</dt>
+        <dd><ul class="quando"><li>Edital</li><li class="atua">Inscrições</li><li>Avaliação</li><li>Classificação</li><li class="atua">Resultado e recursos</li><li>Vagas</li><li class="atua">Convocação</li><li>Conclusão</li></ul></dd>
+        <dt>O que faz</dt>
+        <dd>Inscreve-se, acompanha a situação, recorre no prazo e, convocado, envia os documentos. Entra por um código enviado ao e-mail, sem senha.</dd>
+      </dl>
+      <div class="passagem">
+        <div><span>Recebe de</span>O Publicador, cada publicação; de quem conduz, a convocação.</div>
+        <div><span>Entrega para</span>A comissão: a inscrição, o recurso, os documentos.</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="quem-apoio">
+  <h2>Quem apoia, sem entrar na linha do certame</h2>
+  <div class="rolagem"><table>
+    <thead><tr><th>Papel</th><th>O que faz</th><th>O que não faz</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Auditor</strong></td><td>Lê a trilha dos atos e consulta o trabalho das Etapas e das classificações.</td><td>Não pratica ato nenhum.</td></tr>
+      <tr><td><strong>Comunicação</strong></td><td>Gera os textos e as peças de divulgação de um Edital publicado.</td><td>Não publica nem avisa candidatos.</td></tr>
+      <tr><td><strong>Administrador de acessos da unidade</strong></td><td>Concede e revoga os papéis da unidade, com motivo; designa para a Formalização.</td><td>Não conduz Processo, Edital nem resultado.</td></tr>
+      <tr><td><strong>Administrador institucional</strong></td><td>Nomeia o Administrador de acessos de cada unidade, cadastra as unidades e suspende pessoas.</td><td>Idem. É designado por ato, fora do GPS.</td></tr>
+      <tr><td><strong>Integrante da unidade</strong></td><td>Dá entrada na unidade a quem só atua em comissão.</td><td>Não concede permissão nenhuma.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="quem-pessoas">
+  <h2>Duas regras que olham para a pessoa</h2>
+  <p>Uma mesma pessoa pode acumular papéis, e numa equipe pequena vai acumular. O GPS só impede duas acumulações.</p>
+  <div class="cartoes">
+    <div class="cartao"><span class="etiqueta">Ao publicar</span><h4>Ninguém elabora, homologa e publica sozinho</h4><p>Se a mesma pessoa elaborou e homologou aquela revisão, outra precisa publicar. O mínimo são duas pessoas.</p></div>
+    <div class="cartao"><span class="etiqueta">Ao julgar</span><h4>Quem participou do resultado não julga o recurso contra ele</h4><p>Vale para quem avaliou, consolidou, classificou ou publicou. Nada avisa antes: o impedimento só aparece quando o recurso chega.</p></div>
+  </div>
+  <p class="miudo">Como distribuir os papéis numa equipe de duas ou três pessoas está em <a href="../../../docs/visao-sistema/index.html#pg-permissoes">Quem pode fazer o quê</a>.</p>
+</section>
+
+<section id="quem-agora">
+  <h2>Agora, a sua parte</h2>
+  <div class="saidas">
+    <a class="saida" href="#pg-jornada"><span>Continue</span><strong>A jornada de um processo seletivo</strong><p>Veja em que momento a sua raia entra, e de quem vem o trabalho.</p></a>
+    <div class="saida"><span>No GPS</span><strong>Minhas atividades</strong><p>O que depende de você agora, em todos os Editais, por todas as suas responsabilidades.</p></div>
+    <div class="saida ainda-nao"><span>Guia do GPS · quando houver</span><strong>Tutoriais do seu papel</strong><p>O Guia filtra as tarefas pelo papel. Cada ficha desta página levará aos tutoriais dele.</p></div>
+  </div>
+</section>
+<nav class="pag-nav"></nav>
+</article>
+
+<!-- ================================================================= -->
+<article class="pagina" id="pg-jornada" data-camada="entender" data-titulo="A jornada de um processo seletivo">
+<header>
+  <span class="camada">Entendendo o GPS</span>
+  <h1>A jornada de um processo seletivo</h1>
+  <p class="lead">
+    Do Processo criado ao Edital encerrado. Primeiro o mapa inteiro, em oito fases; depois três
+    diagramas de raias, um para cada trecho, que mostram a vez de cada pessoa.
+  </p>
+</header>
+<div class="nesta-pagina"></div>
+
+<section id="jornada-mapa">
+  <h2>O mapa: oito fases, em três trechos</h2>
+  <p>
+    São as mesmas oito fases que o <strong>Centro de Controle</strong> de cada Edital mostra. Cada
+    uma responde a uma pergunta. A tabela diz quem tem trabalho em cada fase.
+  </p>
+  <div class="rolagem"><table class="presenca">
+    <thead>
+      <tr class="grupo"><th></th><th colspan="2">Abertura</th><th colspan="4">Seleção</th><th colspan="2">Ocupação</th></tr>
+      <tr class="fases"><th>Quem</th><th>Edital</th><th>Inscrições</th><th class="borda-de-grupo">Avaliação</th><th>Classificação</th><th>Resultado e recursos</th><th>Vagas</th><th class="borda-de-grupo">Convocação</th><th>Conclusão</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Gestor</th><td class="atua">cria</td><td class="as-vezes">suspende</td><td class="atua borda-de-grupo">constitui a comissão</td><td></td><td></td><td></td><td class="borda-de-grupo"></td><td class="atua">encerra</td></tr>
+      <tr><th>Elaborador</th><td class="atua">compõe</td><td></td><td class="borda-de-grupo"></td><td></td><td></td><td></td><td class="borda-de-grupo"></td><td></td></tr>
+      <tr><th>Homologador</th><td class="atua">homologa</td><td></td><td class="borda-de-grupo"></td><td></td><td></td><td></td><td class="borda-de-grupo"></td><td></td></tr>
+      <tr><th>Publicador</th><td class="atua">publica</td><td class="atua">publica as inscrições</td><td class="borda-de-grupo"></td><td></td><td class="atua">divulga</td><td></td><td class="borda-de-grupo"></td><td></td></tr>
+      <tr><th>Candidato</th><td></td><td class="atua">inscreve-se</td><td class="borda-de-grupo"></td><td></td><td class="atua">recorre</td><td></td><td class="atua borda-de-grupo">envia documentos</td><td></td></tr>
+      <tr><th>Quem conduz a seleção<small>presidência da comissão, ou Gestor</small></th><td></td><td></td><td class="atua borda-de-grupo">distribui, consolida</td><td class="atua">classifica</td><td class="as-vezes">instrui o recurso</td><td class="atua">define</td><td class="atua borda-de-grupo">convoca, desfecha</td><td class="as-vezes">passa ao setor</td></tr>
+      <tr><th>Avaliadores alocados</th><td></td><td></td><td class="atua borda-de-grupo">avaliam</td><td></td><td></td><td></td><td class="borda-de-grupo"></td><td></td></tr>
+      <tr><th>Julgador de recursos</th><td></td><td></td><td class="borda-de-grupo"></td><td></td><td class="atua">decide</td><td></td><td class="borda-de-grupo"></td><td></td></tr>
+      <tr><th>Quem confere documentos</th><td></td><td></td><td class="borda-de-grupo"></td><td></td><td></td><td></td><td class="atua borda-de-grupo">confere</td><td></td></tr>
+      <tr><th>Setor que formaliza</th><td></td><td></td><td class="borda-de-grupo"></td><td></td><td></td><td></td><td class="borda-de-grupo"></td><td class="as-vezes">exporta</td></tr>
+    </tbody>
+  </table></div>
+  <p class="miudo">Célula cheia: trabalho em todo Edital. Texto sem fundo: só quando o Edital pede ou a situação acontece.</p>
+
+  <div class="rolagem"><table>
+    <thead><tr><th>Fase</th><th>A pergunta que ela responde</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Edital</strong></td><td>O Edital está publicado e vigente?</td></tr>
+      <tr><td><strong>Inscrições</strong></td><td>Quem se inscreveu, e o período acabou?</td></tr>
+      <tr><td><strong>Avaliação</strong></td><td>As Etapas foram avaliadas e consolidadas?</td></tr>
+      <tr><td><strong>Classificação</strong></td><td>Em que ordem cada lista ficou?</td></tr>
+      <tr><td><strong>Resultado e recursos</strong></td><td>O resultado foi divulgado, e cabe recurso?</td></tr>
+      <tr><td><strong>Vagas</strong></td><td>Quem a lista alcança, e que vaga cada um ocupa?</td></tr>
+      <tr><td><strong>Convocação</strong></td><td>Quem foi chamado, entregou e foi conferido?</td></tr>
+      <tr><td><strong>Conclusão</strong></td><td>Tudo tem desfecho, e o Edital pode ser encerrado?</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="jornada-abertura">
+  <h2>Abertura: do Processo criado ao fim das inscrições</h2>
+  <p>
+    O Edital passa por quatro pessoas antes de existir para o público. Cada seta é uma passagem
+    de trabalho: quem está à esquerda terminou, e quem está à direita pode começar.
+  </p>
+  <figure class="diagrama raias">
+<!-- raia:abertura -->
+<svg viewBox="0 0 970 460" role="img" aria-label="Abertura: do Processo criado ao fim das inscrições, por quem age">
+<rect class="raia-par" x="0" y="30" width="970" height="86"/>
+<text class="raia-nome" x="12" y="66" dominant-baseline="central">Gestor</text>
+<text class="raia-sub" x="12" y="82" dominant-baseline="central">papel da unidade</text>
+<rect class="raia-impar" x="0" y="116" width="970" height="86"/>
+<text class="raia-nome" x="12" y="152" dominant-baseline="central">Elaborador</text>
+<text class="raia-sub" x="12" y="168" dominant-baseline="central">papel da unidade</text>
+<rect class="raia-par" x="0" y="202" width="970" height="86"/>
+<text class="raia-nome" x="12" y="238" dominant-baseline="central">Homologador</text>
+<text class="raia-sub" x="12" y="254" dominant-baseline="central">papel da unidade</text>
+<rect class="raia-impar" x="0" y="288" width="970" height="86"/>
+<text class="raia-nome" x="12" y="324" dominant-baseline="central">Publicador</text>
+<text class="raia-sub" x="12" y="340" dominant-baseline="central">papel da unidade</text>
+<rect class="raia-par" x="0" y="374" width="970" height="86"/>
+<text class="raia-nome" x="12" y="410" dominant-baseline="central">Candidato</text>
+<text class="raia-sub" x="12" y="426" dominant-baseline="central">no portal, sem papel</text>
+<line class="raia-linha" x1="158" y1="30" x2="158" y2="460"/>
+<rect class="cx-a" x="161" y="4" width="574" height="20" rx="6"/>
+<text class="rt rt-t" x="448" y="14" text-anchor="middle" dominant-baseline="central">Edital</text>
+<rect class="cx-a" x="741" y="4" width="226" height="20" rx="6"/>
+<text class="rt rt-t" x="854" y="14" text-anchor="middle" dominant-baseline="central">Inscrições</text>
+<path class="li-f" d="M265,73 H273 V159 H281" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M381,159 H397" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M497,159 H505 V245 H513" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M613,245 H621 V331 H629" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M729,331 H737 V417 H745" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M845,417 H853 V331 H861" marker-end="url(#seta-f)"/>
+<path class="li-volta" d="M564,217 V196 H332 V189" marker-end="url(#seta-volta)"/>
+<rect class="raia-impar" x="390" y="188" width="116" height="16" rx="3"/>
+<text class="rt-volta" x="448" y="196" text-anchor="middle" dominant-baseline="central">devolve, com motivo</text>
+<rect class="cx" x="167" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="216" y="66" text-anchor="middle" dominant-baseline="central">Criar o Processo</text><text class="rt" x="216" y="80" text-anchor="middle" dominant-baseline="central">e o 1º Edital</text>
+<circle class="passo-n-fundo" cx="170" cy="48" r="9"/>
+<text class="passo-n" x="170" y="48" text-anchor="middle" dominant-baseline="central">1</text>
+<rect class="cx" x="283" y="131" width="98" height="56" rx="8"/>
+<text class="rt" x="332" y="152" text-anchor="middle" dominant-baseline="central">Compor o Edital,</text><text class="rt" x="332" y="166" text-anchor="middle" dominant-baseline="central">em nove passos</text>
+<circle class="passo-n-fundo" cx="286" cy="134" r="9"/>
+<text class="passo-n" x="286" y="134" text-anchor="middle" dominant-baseline="central">2</text>
+<rect class="cx" x="399" y="131" width="98" height="56" rx="8"/>
+<text class="rt" x="448" y="152" text-anchor="middle" dominant-baseline="central">Submeter</text><text class="rt" x="448" y="166" text-anchor="middle" dominant-baseline="central">para revisão</text>
+<circle class="passo-n-fundo" cx="402" cy="134" r="9"/>
+<text class="passo-n" x="402" y="134" text-anchor="middle" dominant-baseline="central">3</text>
+<rect class="cx" x="515" y="217" width="98" height="56" rx="8"/>
+<text class="rt" x="564" y="245" text-anchor="middle" dominant-baseline="central">Homologar</text>
+<circle class="passo-n-fundo" cx="518" cy="220" r="9"/>
+<text class="passo-n" x="518" y="220" text-anchor="middle" dominant-baseline="central">4</text>
+<rect class="cx-z" x="631" y="303" width="98" height="56" rx="8"/>
+<text class="rt" x="680" y="324" text-anchor="middle" dominant-baseline="central">Publicar</text><text class="rt" x="680" y="338" text-anchor="middle" dominant-baseline="central">o Edital</text>
+<circle class="passo-n-fundo" cx="634" cy="306" r="9"/>
+<text class="passo-n" x="634" y="306" text-anchor="middle" dominant-baseline="central">5</text>
+<rect class="cx-v" x="747" y="389" width="98" height="56" rx="8"/>
+<text class="rt" x="796" y="410" text-anchor="middle" dominant-baseline="central">Inscrever-se</text><text class="rt" x="796" y="424" text-anchor="middle" dominant-baseline="central">e enviar</text>
+<circle class="passo-n-fundo" cx="750" cy="392" r="9"/>
+<text class="passo-n" x="750" y="392" text-anchor="middle" dominant-baseline="central">6</text>
+<rect class="cx-z" x="863" y="303" width="98" height="56" rx="8"/>
+<text class="rt" x="912" y="324" text-anchor="middle" dominant-baseline="central">Publicar as</text><text class="rt" x="912" y="338" text-anchor="middle" dominant-baseline="central">inscrições</text>
+<circle class="passo-n-fundo" cx="866" cy="306" r="9"/>
+<text class="passo-n" x="866" y="306" text-anchor="middle" dominant-baseline="central">7</text>
+</svg>
+<!-- /raia:abertura -->
+    <figcaption>
+      <ul class="raias-legenda">
+        <li><i></i>ato da gestão</li><li><i class="l-pub"></i>publicação oficial</li><li><i class="l-cand"></i>o candidato age, no portal</li><li><i class="l-volta"></i>volta</li>
+      </ul>
+    </figcaption>
+  </figure>
+  <details class="em-texto"><summary>O mesmo fluxo, em texto</summary>
+    <ol>
+      <li><strong>Gestor</strong> cria o Processo Seletivo com o primeiro Edital. Os dois nascem juntos.</li>
+      <li><strong>Elaborador</strong> compõe o Edital, em nove passos: Identificação, Perfis de Vaga, Cronograma, Etapas de Avaliação, Classificação, Inscrição, Anexos, Conteúdo e Revisão.</li>
+      <li><strong>Elaborador</strong> submete para revisão. O Edital passa de “Em elaboração” a “Em revisão”.</li>
+      <li><strong>Homologador</strong> homologa, ou devolve para elaboração, com motivo.</li>
+      <li><strong>Publicador</strong> publica o Edital. O Processo fica ativo.</li>
+      <li><strong>Candidato</strong> inscreve-se no portal, durante o período de inscrições.</li>
+      <li><strong>Publicador</strong> publica as inscrições: a relação das recebidas e, depois da análise, o preliminar e a homologação. O GPS cobra essa publicação de quem publica, mas nada fica parado à espera dela.</li>
+    </ol>
+  </details>
+  <div class="aviso aviso-risco">
+    <span class="titulo">O ponto sem volta desta fase</span>
+    <p>Publicar o Edital não se desfaz. Dali em diante, mudar uma data, uma vaga ou uma regra é fazer uma <strong>Retificação</strong>, que percorre as mesmas raias: o Elaborador escreve, o Homologador homologa, o Publicador publica.</p>
+  </div>
+</section>
+
+<section id="jornada-selecao">
+  <h2>Seleção: da comissão ao resultado definitivo</h2>
+  <p>
+    Aqui o trabalho alterna entre quem conduz e quem avalia, e depois sai da comissão: divulgar é
+    do Publicador, e decidir recurso é do Julgador.
+  </p>
+  <figure class="diagrama raias">
+<!-- raia:selecao -->
+<svg viewBox="0 0 1202 460" role="img" aria-label="Seleção: da comissão ao resultado definitivo, por quem age">
+<rect class="raia-par" x="0" y="30" width="1202" height="86"/>
+<text class="raia-nome" x="12" y="60" dominant-baseline="central">Quem conduz a seleção</text>
+<text class="raia-sub" x="12" y="76" dominant-baseline="central">presidência da comissão</text>
+<text class="raia-sub" x="12" y="89" dominant-baseline="central">ou Gestor</text>
+<rect class="raia-impar" x="0" y="116" width="1202" height="86"/>
+<text class="raia-nome" x="12" y="146" dominant-baseline="central">Avaliadores alocados</text>
+<text class="raia-sub" x="12" y="162" dominant-baseline="central">membros da comissão,</text>
+<text class="raia-sub" x="12" y="175" dominant-baseline="central">Etapa a Etapa</text>
+<rect class="raia-par" x="0" y="202" width="1202" height="86"/>
+<text class="raia-nome" x="12" y="238" dominant-baseline="central">Publicador</text>
+<text class="raia-sub" x="12" y="254" dominant-baseline="central">papel da unidade</text>
+<rect class="raia-impar" x="0" y="288" width="1202" height="86"/>
+<text class="raia-nome" x="12" y="324" dominant-baseline="central">Candidato</text>
+<text class="raia-sub" x="12" y="340" dominant-baseline="central">no portal</text>
+<rect class="raia-par" x="0" y="374" width="1202" height="86"/>
+<text class="raia-nome" x="12" y="404" dominant-baseline="central">Julgador de recursos</text>
+<text class="raia-sub" x="12" y="420" dominant-baseline="central">papel da unidade, fora</text>
+<text class="raia-sub" x="12" y="433" dominant-baseline="central">da cadeia do resultado</text>
+<line class="raia-linha" x1="158" y1="30" x2="158" y2="460"/>
+<rect class="cx-a" x="161" y="4" width="458" height="20" rx="6"/>
+<text class="rt rt-t" x="390" y="14" text-anchor="middle" dominant-baseline="central">Avaliação</text>
+<rect class="cx-a" x="625" y="4" width="110" height="20" rx="6"/>
+<text class="rt rt-t" x="680" y="14" text-anchor="middle" dominant-baseline="central">Classificação</text>
+<rect class="cx-a" x="741" y="4" width="458" height="20" rx="6"/>
+<text class="rt rt-t" x="970" y="14" text-anchor="middle" dominant-baseline="central">Resultado e recursos</text>
+<path class="li-f" d="M265,73 H281" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M381,73 H389 V159 H397" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M497,159 H505 V73 H513" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M613,73 H629" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M729,73 H737 V245 H745" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M845,245 H853 V331 H861" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M961,331 H969 V417 H977" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M1077,417 H1085 V245 H1093" marker-end="url(#seta-f)"/>
+<path class="li-volta" d="M1028,389 V110 H680 V103" marker-end="url(#seta-volta)"/>
+<rect class="raia-par" x="771" y="102" width="167" height="16" rx="3"/>
+<text class="rt-volta" x="854" y="110" text-anchor="middle" dominant-baseline="central">deferido: nova classificação</text>
+<rect class="cx" x="167" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="216" y="59" text-anchor="middle" dominant-baseline="central">Formar a</text><text class="rt" x="216" y="73" text-anchor="middle" dominant-baseline="central">comissão</text><text class="rt" x="216" y="87" text-anchor="middle" dominant-baseline="central">e alocar</text>
+<circle class="passo-n-fundo" cx="170" cy="48" r="9"/>
+<text class="passo-n" x="170" y="48" text-anchor="middle" dominant-baseline="central">1</text>
+<rect class="cx" x="283" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="332" y="66" text-anchor="middle" dominant-baseline="central">Distribuir</text><text class="rt" x="332" y="80" text-anchor="middle" dominant-baseline="central">as inscrições</text>
+<circle class="passo-n-fundo" cx="286" cy="48" r="9"/>
+<text class="passo-n" x="286" y="48" text-anchor="middle" dominant-baseline="central">2</text>
+<rect class="cx" x="399" y="131" width="98" height="56" rx="8"/>
+<text class="rt" x="448" y="152" text-anchor="middle" dominant-baseline="central">Avaliar</text><text class="rt" x="448" y="166" text-anchor="middle" dominant-baseline="central">cada inscrição</text>
+<circle class="passo-n-fundo" cx="402" cy="134" r="9"/>
+<text class="passo-n" x="402" y="134" text-anchor="middle" dominant-baseline="central">3</text>
+<rect class="cx" x="515" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="564" y="66" text-anchor="middle" dominant-baseline="central">Consolidar</text><text class="rt" x="564" y="80" text-anchor="middle" dominant-baseline="central">a Etapa</text>
+<circle class="passo-n-fundo" cx="518" cy="48" r="9"/>
+<text class="passo-n" x="518" y="48" text-anchor="middle" dominant-baseline="central">4</text>
+<rect class="cx" x="631" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="680" y="66" text-anchor="middle" dominant-baseline="central">Classificar</text><text class="rt" x="680" y="80" text-anchor="middle" dominant-baseline="central">a lista</text>
+<circle class="passo-n-fundo" cx="634" cy="48" r="9"/>
+<text class="passo-n" x="634" y="48" text-anchor="middle" dominant-baseline="central">5</text>
+<rect class="cx-z" x="747" y="217" width="98" height="56" rx="8"/>
+<text class="rt" x="796" y="231" text-anchor="middle" dominant-baseline="central">Divulgar</text><text class="rt" x="796" y="245" text-anchor="middle" dominant-baseline="central">o resultado</text><text class="rt" x="796" y="259" text-anchor="middle" dominant-baseline="central">preliminar</text>
+<circle class="passo-n-fundo" cx="750" cy="220" r="9"/>
+<text class="passo-n" x="750" y="220" text-anchor="middle" dominant-baseline="central">6</text>
+<rect class="cx-v" x="863" y="303" width="98" height="56" rx="8"/>
+<text class="rt" x="912" y="317" text-anchor="middle" dominant-baseline="central">Interpor</text><text class="rt" x="912" y="331" text-anchor="middle" dominant-baseline="central">recurso,</text><text class="rt" x="912" y="345" text-anchor="middle" dominant-baseline="central">no prazo</text>
+<circle class="passo-n-fundo" cx="866" cy="306" r="9"/>
+<text class="passo-n" x="866" y="306" text-anchor="middle" dominant-baseline="central">7</text>
+<rect class="cx" x="979" y="389" width="98" height="56" rx="8"/>
+<text class="rt" x="1028" y="403" text-anchor="middle" dominant-baseline="central">Admitir</text><text class="rt" x="1028" y="417" text-anchor="middle" dominant-baseline="central">e decidir</text><text class="rt" x="1028" y="431" text-anchor="middle" dominant-baseline="central">o recurso</text>
+<circle class="passo-n-fundo" cx="982" cy="392" r="9"/>
+<text class="passo-n" x="982" y="392" text-anchor="middle" dominant-baseline="central">8</text>
+<rect class="cx-z" x="1095" y="217" width="98" height="56" rx="8"/>
+<text class="rt" x="1144" y="231" text-anchor="middle" dominant-baseline="central">Divulgar</text><text class="rt" x="1144" y="245" text-anchor="middle" dominant-baseline="central">o resultado</text><text class="rt" x="1144" y="259" text-anchor="middle" dominant-baseline="central">definitivo</text>
+<circle class="passo-n-fundo" cx="1098" cy="220" r="9"/>
+<text class="passo-n" x="1098" y="220" text-anchor="middle" dominant-baseline="central">9</text>
+</svg>
+<!-- /raia:selecao -->
+    <figcaption>
+      <ul class="raias-legenda">
+        <li><i></i>ato da gestão</li><li><i class="l-pub"></i>publicação oficial</li><li><i class="l-cand"></i>o candidato age, no portal</li><li><i class="l-volta"></i>volta</li>
+      </ul>
+    </figcaption>
+  </figure>
+  <details class="em-texto"><summary>O mesmo fluxo, em texto</summary>
+    <ol>
+      <li><strong>Quem conduz</strong> forma a comissão e aloca os membros às Etapas. O Gestor constitui a comissão e diz quem a preside; daí em diante, a presidência conduz.</li>
+      <li><strong>Quem conduz</strong> distribui as inscrições entre os avaliadores, depois do fim das inscrições.</li>
+      <li><strong>Avaliadores</strong> avaliam cada inscrição: uma nota, ou uma decisão.</li>
+      <li><strong>Quem conduz</strong> consolida a Etapa. Cada inscrição ganha o seu Resultado da Etapa.</li>
+      <li><strong>Quem conduz</strong> classifica cada lista, pelas notas ou por sorteio.</li>
+      <li><strong>Publicador</strong> divulga o resultado preliminar, que abre o prazo de recurso.</li>
+      <li><strong>Candidato</strong> interpõe recurso, dentro do prazo.</li>
+      <li><strong>Julgador de recursos</strong> admite e decide. Se defere, a lista precisa ser classificada de novo.</li>
+      <li><strong>Publicador</strong> divulga o resultado definitivo, depois do prazo e dos recursos.</li>
+    </ol>
+  </details>
+  <div class="aviso aviso-chave">
+    <span class="titulo">Da classificação saem dois caminhos, e um não espera o outro</span>
+    <p>Com a lista classificada, quem publica pode divulgar o resultado <strong>e</strong> quem conduz pode definir até onde se chama. O resultado definitivo não é pré-requisito das vagas nem da convocação. Mas um recurso deferido muda a classificação, e o que foi feito a partir dela precisa ser refeito. Por isso, com o prazo de recurso aberto, a recomendação do GPS é esperar antes de definir até onde se chama.</p>
+  </div>
+</section>
+
+<section id="jornada-ocupacao">
+  <h2>Ocupação: das vagas ao encerramento</h2>
+  <p>
+    Este trecho é um ciclo: cada desfecho que libera uma vaga faz a fila andar, até todas as vagas
+    terem dono ou a lista acabar.
+  </p>
+  <figure class="diagrama raias">
+<!-- raia:ocupacao -->
+<svg viewBox="0 0 1086 460" role="img" aria-label="Ocupação: das vagas ao encerramento, por quem age">
+<rect class="raia-par" x="0" y="30" width="1086" height="86"/>
+<text class="raia-nome" x="12" y="60" dominant-baseline="central">Quem conduz a seleção</text>
+<text class="raia-sub" x="12" y="76" dominant-baseline="central">presidência da comissão</text>
+<text class="raia-sub" x="12" y="89" dominant-baseline="central">ou Gestor</text>
+<rect class="raia-impar" x="0" y="116" width="1086" height="86"/>
+<text class="raia-nome" x="12" y="152" dominant-baseline="central">Candidato</text>
+<text class="raia-sub" x="12" y="168" dominant-baseline="central">no portal</text>
+<rect class="raia-par" x="0" y="202" width="1086" height="86"/>
+<text class="raia-nome" x="12" y="232" dominant-baseline="central">Quem confere</text>
+<text class="raia-sub" x="12" y="248" dominant-baseline="central">quem conduz, ou membro</text>
+<text class="raia-sub" x="12" y="261" dominant-baseline="central">alocado à conferência</text>
+<rect class="raia-impar" x="0" y="288" width="1086" height="86"/>
+<text class="raia-nome" x="12" y="318" dominant-baseline="central">Setor que formaliza</text>
+<text class="raia-sub" x="12" y="334" dominant-baseline="central">Formalização designada;</text>
+<text class="raia-sub" x="12" y="347" dominant-baseline="central">Exportador de matrículas</text>
+<rect class="raia-par" x="0" y="374" width="1086" height="86"/>
+<text class="raia-nome" x="12" y="410" dominant-baseline="central">Gestor</text>
+<text class="raia-sub" x="12" y="426" dominant-baseline="central">papel da unidade</text>
+<line class="raia-linha" x1="158" y1="30" x2="158" y2="460"/>
+<rect class="cx-a" x="161" y="4" width="226" height="20" rx="6"/>
+<text class="rt rt-t" x="274" y="14" text-anchor="middle" dominant-baseline="central">Vagas</text>
+<rect class="cx-a" x="393" y="4" width="458" height="20" rx="6"/>
+<text class="rt rt-t" x="622" y="14" text-anchor="middle" dominant-baseline="central">Convocação</text>
+<rect class="cx-a" x="857" y="4" width="226" height="20" rx="6"/>
+<text class="rt rt-t" x="970" y="14" text-anchor="middle" dominant-baseline="central">Conclusão</text>
+<path class="li-f" d="M265,73 H281" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M381,73 H397" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M497,73 H505 V159 H513" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M613,159 H621 V245 H629" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M729,245 H737 V73 H745" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M845,73 H853 V331 H861" marker-end="url(#seta-f)"/>
+<path class="li-f" d="M961,331 H969 V417 H977" marker-end="url(#seta-f)"/>
+<path class="li-volta" d="M680,217 V196 H564 V189" marker-end="url(#seta-volta)"/>
+<rect class="raia-impar" x="567" y="188" width="111" height="16" rx="3"/>
+<text class="rt-volta" x="622" y="196" text-anchor="middle" dominant-baseline="central">pendente: reenviar</text>
+<path class="li-volta" d="M796,45 V36 H332 V43" marker-end="url(#seta-volta)"/>
+<rect class="raia-par" x="486" y="28" width="156" height="16" rx="3"/>
+<text class="rt-volta" x="564" y="36" text-anchor="middle" dominant-baseline="central">vaga liberada: a fila anda</text>
+<rect class="cx" x="167" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="216" y="66" text-anchor="middle" dominant-baseline="central">Definir até</text><text class="rt" x="216" y="80" text-anchor="middle" dominant-baseline="central">onde se chama</text>
+<circle class="passo-n-fundo" cx="170" cy="48" r="9"/>
+<text class="passo-n" x="170" y="48" text-anchor="middle" dominant-baseline="central">1</text>
+<rect class="cx" x="283" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="332" y="59" text-anchor="middle" dominant-baseline="central">Definir quem</text><text class="rt" x="332" y="73" text-anchor="middle" dominant-baseline="central">ocupa cada</text><text class="rt" x="332" y="87" text-anchor="middle" dominant-baseline="central">vaga</text>
+<circle class="passo-n-fundo" cx="286" cy="48" r="9"/>
+<text class="passo-n" x="286" y="48" text-anchor="middle" dominant-baseline="central">2</text>
+<rect class="cx-z" x="399" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="448" y="59" text-anchor="middle" dominant-baseline="central">Convocar e</text><text class="rt" x="448" y="73" text-anchor="middle" dominant-baseline="central">publicar os</text><text class="rt" x="448" y="87" text-anchor="middle" dominant-baseline="central">convocados</text>
+<circle class="passo-n-fundo" cx="402" cy="48" r="9"/>
+<text class="passo-n" x="402" y="48" text-anchor="middle" dominant-baseline="central">3</text>
+<rect class="cx-v" x="515" y="131" width="98" height="56" rx="8"/>
+<text class="rt" x="564" y="152" text-anchor="middle" dominant-baseline="central">Enviar os</text><text class="rt" x="564" y="166" text-anchor="middle" dominant-baseline="central">documentos</text>
+<circle class="passo-n-fundo" cx="518" cy="134" r="9"/>
+<text class="passo-n" x="518" y="134" text-anchor="middle" dominant-baseline="central">4</text>
+<rect class="cx" x="631" y="217" width="98" height="56" rx="8"/>
+<text class="rt" x="680" y="238" text-anchor="middle" dominant-baseline="central">Conferir os</text><text class="rt" x="680" y="252" text-anchor="middle" dominant-baseline="central">documentos</text>
+<circle class="passo-n-fundo" cx="634" cy="220" r="9"/>
+<text class="passo-n" x="634" y="220" text-anchor="middle" dominant-baseline="central">5</text>
+<rect class="cx" x="747" y="45" width="98" height="56" rx="8"/>
+<text class="rt" x="796" y="66" text-anchor="middle" dominant-baseline="central">Registrar</text><text class="rt" x="796" y="80" text-anchor="middle" dominant-baseline="central">o desfecho</text>
+<circle class="passo-n-fundo" cx="750" cy="48" r="9"/>
+<text class="passo-n" x="750" y="48" text-anchor="middle" dominant-baseline="central">6</text>
+<rect class="cx-opc" x="863" y="303" width="98" height="56" rx="8"/>
+<text class="rt" x="912" y="317" text-anchor="middle" dominant-baseline="central">Exportar os</text><text class="rt" x="912" y="331" text-anchor="middle" dominant-baseline="central">documentos</text><text class="rt" x="912" y="345" text-anchor="middle" dominant-baseline="central">dos aptos</text>
+<circle class="passo-n-fundo" cx="866" cy="306" r="9"/>
+<text class="passo-n" x="866" y="306" text-anchor="middle" dominant-baseline="central">7</text>
+<rect class="cx" x="979" y="389" width="98" height="56" rx="8"/>
+<text class="rt" x="1028" y="410" text-anchor="middle" dominant-baseline="central">Encerrar</text><text class="rt" x="1028" y="424" text-anchor="middle" dominant-baseline="central">o Edital</text>
+<circle class="passo-n-fundo" cx="982" cy="392" r="9"/>
+<text class="passo-n" x="982" y="392" text-anchor="middle" dominant-baseline="central">8</text>
+</svg>
+<!-- /raia:ocupacao -->
+    <figcaption>
+      <ul class="raias-legenda">
+        <li><i></i>ato da gestão</li><li><i class="l-pub"></i>publicação oficial</li><li><i class="l-cand"></i>o candidato age, no portal</li><li><i class="l-opc"></i>só quando o Edital pede</li><li><i class="l-volta"></i>volta</li>
+      </ul>
+    </figcaption>
+  </figure>
+  <details class="em-texto"><summary>O mesmo fluxo, em texto</summary>
+    <ol>
+      <li><strong>Quem conduz</strong> define até onde se chama: até que posição de cada lista as pessoas seguem.</li>
+      <li><strong>Quem conduz</strong> define quem ocupa cada vaga. O GPS aplica a regra do Edital; a comissão confere e confirma.</li>
+      <li><strong>Quem conduz</strong> convoca, com prazo, e publica a lista de convocados.</li>
+      <li><strong>Candidato</strong> envia os documentos pelo portal.</li>
+      <li><strong>Quem confere</strong> abre cada documento e o marca como conforme ou pendente. A pendência volta ao candidato.</li>
+      <li><strong>Quem conduz</strong> registra o desfecho. Se a vaga foi liberada, volta-se ao passo 2 e a fila anda.</li>
+      <li><strong>O setor que formaliza</strong> exporta os documentos dos aptos, nos Editais em que foi designado.</li>
+      <li><strong>Gestor</strong> encerra o Edital.</li>
+    </ol>
+  </details>
+  <div class="aviso aviso-nota">
+    <span class="titulo">Onde o GPS termina</span>
+    <p>O GPS termina ao disponibilizar os documentos ao setor. A matrícula, a bolsa ou o contrato acontecem fora dele.</p>
+  </div>
+</section>
+
+<section id="jornada-fora">
+  <h2>O que os diagramas deixam de fora, de propósito</h2>
+  <p>Os três diagramas mostram o caminho comum. O que só acontece em alguns Editais, ou em alguns momentos, tem página própria.</p>
+  <div class="rolagem"><table>
+    <thead><tr><th>Situação</th><th>Quem age</th><th>Onde ler</th></tr></thead>
+    <tbody>
+      <tr><td>Corrigir o Edital publicado (Retificação)</td><td>Elaborador, Homologador e Publicador</td><td><a href="../../../docs/visao-sistema/index.html#retificacao">Retificação</a></td></tr>
+      <tr><td>Suspender e retomar as inscrições</td><td>Gestor</td><td><a href="../../../docs/visao-sistema/index.html#pg-convocacao">Suspensão e retomada</a></td></tr>
+      <tr><td>Classificar por sorteio: congelar a relação, obter a semente pública, realizar o sorteio</td><td>Quem conduz</td><td><a href="../../../docs/visao-sistema/index.html#pg-sorteio">Sorteio</a></td></tr>
+      <tr><td>Instruir o recurso admitido</td><td>Quem conduz</td><td><a href="../../../docs/visao-sistema/index.html#pg-resultados">Resultados e recursos</a></td></tr>
+      <tr><td>Montar e publicar a agenda de uma Etapa com comparecimento</td><td>Quem conduz</td><td><a href="../../../docs/visao-sistema/index.html#pg-avaliacao">Etapas, comissão e avaliação</a></td></tr>
+      <tr><td>Resultado próprio de uma Etapa de verificação</td><td>Publicador</td><td><a href="../../../docs/visao-sistema/index.html#pg-resultados">Resultados e recursos</a></td></tr>
+      <tr><td>Início e prorrogação da validade do processo seletivo</td><td>Quem conduz</td><td><a href="../../../docs/visao-sistema/index.html#pg-convocacao">Convocação e matrícula</a></td></tr>
+      <tr><td>CPF repetido entre inscrições</td><td>Quem conduz</td><td><a href="../../../docs/visao-sistema/index.html#pg-coincidencias-cpf">Coincidências de CPF</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="jornada-agora">
+  <h2>Agora, a sua parte</h2>
+  <div class="saidas">
+    <a class="saida" href="#pg-conceitos"><span>Continue</span><strong>Os conceitos, na ordem em que aparecem</strong><p>O que cada passo destes diagramas recebe e entrega.</p></a>
+    <div class="saida"><span>No GPS</span><strong>Centro de Controle do Edital</strong><p>As mesmas oito fases, com o andamento de um Edital de verdade e o bloco “Quem faz o quê neste Edital”.</p></div>
+    <div class="saida"><span>No GPS, ao compor</span><strong>Como este Edital vai andar</strong><p>Na Revisão, o caminho do seu Edital, Perfil a Perfil, lido da configuração.</p></div>
+  </div>
+</section>
+<nav class="pag-nav"></nav>
+</article>
+
+<!-- ================================================================= -->
+<article class="pagina" id="pg-conceitos" data-camada="entender" data-titulo="Os conceitos, na ordem em que aparecem">
+<header>
+  <span class="camada">Entendendo o GPS</span>
+  <h1>Os conceitos, na ordem em que aparecem</h1>
+  <p class="lead">
+    Onze elos de uma corrente. Cada um só existe porque o anterior ficou pronto, e cada um entrega
+    algo de que o seguinte precisa. Um exemplo acompanha a leitura do começo ao fim.
+  </p>
+</header>
+<div class="nesta-pagina"></div>
+
+<section id="conceitos-exemplo">
+  <h2>O exemplo</h2>
+  <p>
+    O Processo Seletivo “Técnico Subsequente 2027/1” tem um Edital, o <strong>12/2026</strong>, que
+    oferta o curso Técnico em Informática no Campus Vitória: 40 vagas, com reserva para PPI e PcD.
+    Há uma análise documental e uma prova. Acompanhe a candidata Ana. Os números são fictícios.
+  </p>
+  <ol class="fluxo">
+    <li>Edital</li><li>Vagas e listas</li><li>Cronograma</li><li class="etapa">Inscrição</li><li>Avaliação</li><li>Resultado da Etapa</li><li>Classificação</li><li class="pub">Resultado e recurso</li><li>Limite e vagas</li><li>Convocação</li><li>Encerramento</li>
+  </ol>
+</section>
+
+<section id="conceitos-cadeia">
+  <h2>A corrente</h2>
+  <ol class="cadeia">
+
+    <li class="elo" data-entrega="entrega a norma, que todos os atos seguintes citam">
+      <header><h3>Processo Seletivo e Edital</h3><span class="fase">Fase: Edital</span>
+        <p>O <strong>Processo Seletivo</strong> é o certame: reúne um ou mais Editais e é dono da comissão. O <strong>Edital</strong> é a norma: tudo o que decide direitos está nele.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>Uma unidade, e alguém com o papel de Gestor para criá-los. Os dois nascem juntos.</div>
+        <div><span>Quem pratica</span>Gestor cria; Elaborador compõe; Homologador homologa; Publicador publica.</div>
+        <div><span>Entrega</span>O Edital publicado. Depois disso ele só muda por Retificação, e nunca vira “retificado”: continua Publicado, com uma versão nova em vigor.</div>
+      </div>
+      <p class="elo-exemplo">O Edital <strong>12/2026</strong> passa por Em elaboração, Em revisão, Homologado e Publicado.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega as listas e quantas vagas cada uma tem">
+      <header><h3>Perfil de Vaga, vagas e Modalidades de Concorrência</h3><span class="fase">Parte do Edital</span>
+        <p>O <strong>Perfil de Vaga</strong> é aquilo a que se concorre. Dentro dele, as vagas se repartem entre <strong>listas</strong>: a ampla concorrência e uma lista para cada Modalidade reservada.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>O Edital em elaboração.</div>
+        <div><span>Quem pratica</span>Elaborador, no passo Perfis de Vaga.</div>
+        <div><span>Entrega</span>O quadro de vagas. Da classificação em diante, tudo acontece lista por lista: cada uma tem a sua ordem, o seu limite e a sua fila.</div>
+      </div>
+      <p class="elo-exemplo">Perfil <strong>INF-VIT</strong>, 40 vagas: ampla concorrência 28, PPI 10, PcD 2. Quem concorre por PPI também está na lista da ampla.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega as datas: quando se inscreve, quando se avalia, quando se publica">
+      <header><h3>Cronograma</h3><span class="fase">Parte do Edital</span>
+        <p>A lista de <strong>Eventos</strong> do Edital, pontuais ou com período. Um deles é marcado como o período de inscrições.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>O Edital em elaboração. Vem antes das Etapas, porque cada Etapa aponta para um Evento.</div>
+        <div><span>Quem pratica</span>Elaborador, no passo Cronograma.</div>
+        <div><span>Entrega</span>O período que abre e fecha as inscrições, e as datas que as Etapas e as publicações leem.</div>
+      </div>
+      <p class="elo-exemplo">Inscrições de <strong>2 a 20 de março</strong>. Enquanto o período não acaba, ninguém distribui nem classifica.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega as pessoas a avaliar, cada uma num Perfil e numa lista">
+      <header><h3>Inscrição</h3><span class="fase">Fase: Inscrições</span>
+        <p>Uma pessoa, num Perfil, numa lista, com protocolo. É do candidato: só ele a envia, e ele pode cancelá-la enquanto as inscrições estão abertas.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>O Edital publicado e o período de inscrições aberto.</div>
+        <div><span>Quem pratica</span>O candidato, no portal. O Gestor pode suspender e retomar o período.</div>
+        <div><span>Entrega</span>A inscrição enviada, com os documentos e as declarações que o Edital pediu.</div>
+      </div>
+      <p class="elo-exemplo">Ana se inscreve no INF-VIT, na lista PPI, e recebe o comprovante com protocolo. São <strong>160 inscrições</strong>, 45 delas em PPI.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega uma nota ou uma decisão por inscrição">
+      <header><h3>Etapa de Avaliação, avaliação e barema</h3><span class="fase">Fase: Avaliação</span>
+        <p>A <strong>Etapa</strong> é um trabalho de análise declarado no Edital. Termina <strong>com pontuação</strong> ou <strong>com decisão</strong>. A <strong>avaliação</strong> é o que um avaliador concluiu sobre uma inscrição. O <strong>barema</strong> é a ficha da Etapa com pontuação, uma linha por critério.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>Inscrições encerradas, membros alocados à Etapa e as inscrições distribuídas.</div>
+        <div><span>Quem pratica</span>Quem conduz distribui; os avaliadores alocados avaliam.</div>
+        <div><span>Entrega</span>Avaliações concluídas. Sozinhas, ainda não produzem efeito nenhum.</div>
+      </div>
+      <p class="elo-exemplo">Duas Etapas: <strong>Análise documental</strong> (com decisão, eliminatória) e <strong>Prova</strong> (com pontuação, classificatória). Marta conclui “Deferido” para Ana.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega quem continua, e com que nota">
+      <header><h3>Consolidação e Resultado da Etapa</h3><span class="fase">Fase: Avaliação</span>
+        <p><strong>Consolidar</strong> é o ato que transforma as avaliações de uma Etapa em consequência: cada inscrição fica <strong>habilitada</strong> ou <strong>eliminada</strong>. É por Etapa, e não é a soma final das notas.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>As avaliações da Etapa concluídas.</div>
+        <div><span>Quem pratica</span>Quem conduz. Não há campo de nota: confirma-se o que a regra publicada já decide.</div>
+        <div><span>Entrega</span>O Resultado da Etapa de cada inscrição. Só a Etapa consolidada alimenta a classificação.</div>
+      </div>
+      <p class="elo-exemplo">Ana: <strong>habilitada</strong> na Análise documental. Quem foi eliminado ali não faz a Prova.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega a ordem de cada lista">
+      <header><h3>Marco classificatório e classificação da lista</h3><span class="fase">Fase: Classificação</span>
+        <p>O <strong>marco classificatório</strong> é a regra, escrita no Edital, de como a ordem se forma: quais Etapas contam, com que peso, como se desempata, ou se a ordem vem de sorteio. <strong>Classificar a lista</strong> é o ato que aplica essa regra. <span class="no-gps">emitir a ordem</span></p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>Pelas notas: as Etapas do marco consolidadas. Por sorteio: as inscrições encerradas, a relação congelada e, só depois dela, a semente pública.</div>
+        <div><span>Quem pratica</span>O Elaborador escreve o marco; quem conduz classifica, lista por lista.</div>
+        <div><span>Entrega</span>A ordem gravada de cada lista. O marco é regra; a classificação é ato, e não muda mais.</div>
+      </div>
+      <div class="elo-caminhos">
+        <div><span>Pelas notas</span><ol class="fluxo"><li>Consolidar as Etapas do marco</li><li class="ato">Classificar a lista</li></ol></div>
+        <div><span>Por sorteio</span><ol class="fluxo"><li class="ato">Congelar a relação</li><li class="ato">Obter a semente pública</li><li class="ato">Realizar o sorteio</li></ol></div>
+      </div>
+      <p class="elo-exemplo">Marco “Final”: nota da Prova, desempate por idade. Ana tirou 82 e fica em <strong>12º na ampla</strong> e em <strong>3º na PPI</strong>.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega o resultado oficial, que pode mudar a ordem se um recurso for deferido">
+      <header><h3>Resultado preliminar, recurso e resultado definitivo</h3><span class="fase">Fase: Resultado e recursos</span>
+        <p><strong>Divulgar o resultado</strong> torna a ordem pública. <strong>Preliminar</strong> e <strong>definitivo</strong> são naturezas da divulgação, e não da ordem: se nenhum recurso a mudar, a mesma classificação é divulgada como preliminar e, passado o prazo, como definitiva.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>A lista classificada. O definitivo espera o prazo e a decisão de todos os recursos.</div>
+        <div><span>Quem pratica</span>Publicador divulga; candidato recorre; quem conduz instrui; Julgador decide.</div>
+        <div><span>Entrega</span>A publicação oficial. Um recurso deferido gera um resultado novo e pede nova classificação.</div>
+      </div>
+      <p class="elo-exemplo">Bruno recorre da nota da Prova. O Julgador defere e fixa a correção; a ampla é classificada de novo, e Ana passa a <strong>13º</strong>.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega quem pode ser chamado, e para qual vaga">
+      <header><h3>Até onde se chama, e quem ocupa cada vaga</h3><span class="fase">Fase: Vagas</span>
+        <p><strong>Definir até onde se chama</strong> fixa até que posição de cada lista as pessoas seguem. <span class="no-gps">emitir o corte</span> <strong>Definir quem ocupa cada vaga</strong> cruza a ampla e as reservas, sem contar ninguém duas vezes. <span class="no-gps">apurar a ocupação</span></p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>A lista classificada e o quadro de vagas. Não precisa do resultado definitivo; mas, com o prazo de recurso aberto, a recomendação é esperar.</div>
+        <div><span>Quem pratica</span>Quem conduz. Na ocupação, a comissão confere e confirma; não escolhe.</div>
+        <div><span>Entrega</span>Titulares e suplentes de cada lista. O limite também pode decidir quem faz a Etapa seguinte.</div>
+      </div>
+      <p class="elo-exemplo">Ana está bem colocada na ampla e ocupa <strong>pela ampla</strong>. A vaga da PPI que seria dela passa ao próximo da PPI.</p>
+    </li>
+
+    <li class="elo" data-entrega="entrega as vagas ocupadas, e as que voltaram para a fila">
+      <header><h3>Convocação, documentos e desfecho</h3><span class="fase">Fase: Convocação</span>
+        <p><strong>Convocar</strong> é chamar, com prazo, quem a ocupação indicou. Cada chamada termina num <strong>desfecho</strong>: o aceite ocupa a vaga; a desistência, o não atendimento e o indeferimento a liberam.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>A ocupação em dia e uma vaga a preencher, na ordem da fila.</div>
+        <div><span>Quem pratica</span>Quem conduz convoca e registra o desfecho; o candidato envia; quem confere analisa os documentos.</div>
+        <div><span>Entrega</span>Vaga ocupada, ou vaga liberada. Liberada, a ocupação é refeita e chama-se o suplente.</div>
+      </div>
+      <p class="elo-exemplo">Ana envia os documentos, Rui os confere e Paulo registra o <strong>aceite</strong>. Outro convocado não atende no prazo, e o primeiro suplente é chamado.</p>
+    </li>
+
+    <li class="elo">
+      <header><h3>Encerramento</h3><span class="fase">Fase: Conclusão</span>
+        <p><strong>Encerrar</strong> o Edital é dizer que ele terminou de forma regular. É diferente de cancelar, que o interrompe.</p></header>
+      <div class="elo-corpo">
+        <div><span>Precisa de</span>O período de inscrições terminado, nenhum prazo de recurso aberto, nenhum recurso sem decisão, nenhuma Retificação homologada por publicar.</div>
+        <div><span>Quem pratica</span>Gestor, com motivo. Não se desfaz.</div>
+        <div><span>Entrega</span>O Edital encerrado. Com todos os Editais encerrados ou cancelados, o Processo pode ser encerrado.</div>
+      </div>
+      <p class="elo-exemplo">Com as 40 vagas ocupadas e os documentos disponíveis ao setor, o Gestor encerra o <strong>12/2026</strong>.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="conceitos-atos">
+  <h2>Os atos, um a um</h2>
+  <p>
+    A corrente mostra o que cada passo entrega. Aqui está cada ato que alguém confirma no caminho,
+    com três perguntas: o que ele faz, por que existe e o que acontece ao confirmar. São as frases
+    que o Centro de Controle mostra ao lado de cada ato, sem mudar uma palavra.
+  </p>
+<!-- atos -->
+  <h3>Para avaliar</h3>
+  <p>Os atos de uma Etapa de Avaliação. O GPS os trata como partes de um mesmo trabalho.</p>
+  <article class="conceito ato-ficha">
+    <header><h4>Avaliar a Etapa</h4><span class="fase">Fase: Avaliação</span><p class="frase">Quem conduz distribui e consolida; os avaliadores alocados avaliam.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Distribui as inscrições a avaliadores, registra as avaliações e consolida.</dd>
+      <dt>Por que existe</dt><dd>Só a Etapa consolidada alimenta a classificação.</dd>
+      <dt>Ao confirmar</dt><dd>Consolidar fecha os resultados; mudá-los depois é reavaliação, por recurso.</dd>
+    </dl>
+  </article>
+  <h3>Para classificar por sorteio</h3>
+  <p>Três atos, nesta ordem, no lugar de “classificar a lista”. O terceiro já produz a ordem.</p>
+  <article class="conceito ato-ficha">
+    <header><h4>Congelar a relação</h4><span class="fase">Fase: Classificação</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Publica, para cada lista, quem participa do sorteio e com que número — e isso não muda mais.</dd>
+      <dt>Por que existe</dt><dd>Encerrar as inscrições impede que entre gente nova; congelar a relação antes de a semente existir impede que alguém a monte já sabendo o resultado.</dd>
+      <dt>Ao confirmar</dt><dd>Irreversível: corrigir exige Retificação e uma relação nova. Congele a relação de todas as listas do marco antes de obter a semente — depois dela, a relação é recusada.</dd>
+    </dl>
+  </article>
+  <article class="conceito ato-ficha">
+    <header><h4>Obter a semente pública</h4> <span class="no-gps">observar a extração</span><span class="fase">Fase: Classificação</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Registra os números da extração declarada no Edital (a Loteria Federal, no certame real). Uma só semente vale para todas as listas.</dd>
+      <dt>Por que existe</dt><dd>Ninguém escolhe a semente: ela vem de uma fonte pública, depois que os participantes estão fixados. É o que torna o sorteio verificável.</dd>
+      <dt>Ao confirmar</dt><dd>Com a Loteria Federal, só depois da data da extração. Se a fonte não responde, nada é gravado e se tenta de novo; não se digitam números à mão.</dd>
+    </dl>
+  </article>
+  <article class="conceito ato-ficha">
+    <header><h4>Realizar o sorteio</h4><span class="fase">Fase: Classificação</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Aplica a semente à lista fixada e produz a ordem dos participantes.</dd>
+      <dt>Por que existe</dt><dd>A mesma lista e a mesma semente dão sempre a mesma ordem: qualquer pessoa pode reproduzir o resultado no canal público.</dd>
+      <dt>Ao confirmar</dt><dd>Grava a ordem da lista como ato imutável, com página de verificação.</dd>
+    </dl>
+  </article>
+  <h3>Para classificar pelas notas</h3>
+  <p>Um ato por lista, depois de consolidadas as Etapas que o marco classificatório enumera.</p>
+  <article class="conceito ato-ficha">
+    <header><h4>Classificar a lista</h4> <span class="no-gps">emitir a ordem</span><span class="fase">Fase: Classificação</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Grava a classificação da lista, pelas notas consolidadas, pesos e desempates do Edital.</dd>
+      <dt>Por que existe</dt><dd>A ordem é a base do que vem depois: o resultado, o limite de chamada, as vagas e a convocação a leem.</dd>
+      <dt>Ao confirmar</dt><dd>Irreversível. Se uma nota mudar (um recurso deferido, por exemplo), é preciso emitir uma ordem nova, com motivo. Numa lista sem inscritos, emitir declara que ninguém concorreu ali.</dd>
+    </dl>
+  </article>
+  <h3>Para divulgar e rever</h3>
+  <p>A classificação só é oficial depois de divulgada, e só é definitiva depois dos recursos.</p>
+  <article class="conceito ato-ficha">
+    <header><h4>Divulgar o resultado</h4><span class="fase">Fase: Resultado e recursos</span><p class="frase">Publicador.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Torna a ordem pública: o preliminar abre o prazo de recurso; o definitivo vem depois do prazo e dos recursos.</dd>
+      <dt>Por que existe</dt><dd>O definitivo não é pré-requisito do corte, das vagas nem da convocação — mas um recurso deferido pode mudá-los.</dd>
+      <dt>Ao confirmar</dt><dd>Ato de quem publica resultados, com documento próprio.</dd>
+    </dl>
+  </article>
+  <article class="conceito ato-ficha">
+    <header><h4>Decidir os recursos</h4><span class="fase">Fase: Resultado e recursos</span><p class="frase">Julgador de recursos.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Julga os pedidos de revisão feitos no prazo.</dd>
+      <dt>Por que existe</dt><dd>Um recurso deferido pode mudar uma nota, e com ela a ordem, o corte e as vagas.</dd>
+      <dt>Ao confirmar</dt><dd>A decisão é registrada e comunicada; a ordem afetada passa a pedir uma nova.</dd>
+    </dl>
+  </article>
+  <h3>Para chegar às vagas</h3>
+  <p>Dois atos que leem a classificação. Nenhum deles espera o resultado definitivo.</p>
+  <article class="conceito ato-ficha">
+    <header><h4>Definir até onde se chama</h4> <span class="no-gps">emitir o corte</span><span class="fase">Fase: Vagas</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Fixa até que posição de cada lista as pessoas seguem — para as vagas e para a reserva, se houver.</dd>
+      <dt>Por que existe</dt><dd>Limita quem passa à análise de documentos e quem disputa as vagas.</dd>
+      <dt>Ao confirmar</dt><dd>Com o prazo de recurso aberto, a recomendação é esperar: um recurso deferido tornaria o corte obsoleto.</dd>
+    </dl>
+  </article>
+  <article class="conceito ato-ficha">
+    <header><h4>Definir quem ocupa cada vaga</h4> <span class="no-gps">apurar a ocupação</span><span class="fase">Fase: Vagas</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>O GPS aplica a regra do Edital e da lei: cruza ampla concorrência e cotas e indica que vaga cada pessoa alcançada ocupa, sem contar ninguém duas vezes. A comissão confere e confirma; não escolhe.</dd>
+      <dt>Por que existe</dt><dd>Quem está bem colocado na ampla ocupa pela ampla, e a vaga da cota passa ao próximo da cota. A convocação chama quem a apuração indicou.</dd>
+      <dt>Ao confirmar</dt><dd>Uma desistência ou um corte novo tornam a apuração obsoleta, e ela é refeita.</dd>
+    </dl>
+  </article>
+  <h3>Para ocupar as vagas</h3>
+  <p>O ciclo que se repete até toda vaga ter dono, ou a lista acabar.</p>
+  <article class="conceito ato-ficha">
+    <header><h4>Convocar e decidir</h4><span class="fase">Fase: Convocação</span><p class="frase">Quem conduz a seleção.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Chama, com prazo, quem a apuração indicou, e acompanha cada chamada até o desfecho.</dd>
+      <dt>Por que existe</dt><dd>É a passagem da classificação para a vaga ocupada. Quem não responde no prazo tem o não atendimento registrado, e a fila anda.</dd>
+      <dt>Ao confirmar</dt><dd>Convocação, mensagem de convocação e publicação são atos registrados. A matrícula acontece fora do GPS.</dd>
+    </dl>
+  </article>
+  <article class="conceito ato-ficha">
+    <header><h4>Conferir os documentos</h4><span class="fase">Fase: Convocação</span><p class="frase">Quem conduz, ou o membro alocado à conferência.</p></header>
+    <dl>
+      <dt>O que faz</dt><dd>Abre cada documento entregue e o marca como conforme ou pendente, com motivo.</dd>
+      <dt>Por que existe</dt><dd>O GPS só aceita «conforme» de quem abriu o arquivo. Com tudo conforme, registra-se o desfecho.</dd>
+      <dt>Ao confirmar</dt><dd>A pendência volta ao candidato, que pode reenviar no prazo.</dd>
+    </dl>
+  </article>
+<!-- /atos -->
+</section>
+
+<section id="conceitos-armadilhas">
+  <h2>Seis palavras que enganam</h2>
+  <div class="rolagem"><table>
+    <thead><tr><th>Palavra</th><th>O engano comum</th><th>No GPS</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Homologação</strong></td><td>“Homologar o resultado”</td><td>Sozinha, é a do Edital ou da Retificação, pelo Homologador. “Homologação das inscrições” é uma publicação. Não há ato de homologar o resultado final.</td></tr>
+      <tr><td><strong>Convocação</strong></td><td>Uma coisa só</td><td>Duas: a convocação <strong>para a vaga</strong>, depois da classificação, e a convocação <strong>para a Etapa</strong>, que chama alguém para comparecer.</td></tr>
+      <tr><td><strong>Consolidação</strong></td><td>“Somar tudo no final”</td><td>É por Etapa: transforma avaliações em Resultado da Etapa. Quem junta as notas das Etapas é a classificação.</td></tr>
+      <tr><td><strong>Sorteio</strong></td><td>Uma Etapa, ou um desempate</td><td>É um jeito de formar a ordem de um marco. Não tem avaliador, e pode não ter Etapa nenhuma.</td></tr>
+      <tr><td><strong>Mensagem de convocação</strong></td><td>Mais um aviso por e-mail</td><td>É a comunicação da convocação, quando o Edital manda convocar por mensagem. Fica registrada, e o prazo do convocado se conta dela. Quando o Edital manda convocar por publicação, conta-se da publicação.</td></tr>
+      <tr><td><strong>Aviso, comunicado, publicação</strong></td><td>Sinônimos</td><td>Aviso é o e-mail de cortesia. Comunicado é o texto na página pública do Edital. Publicação é o documento oficial, e só ela abre prazo.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="miudo">As fichas completas, com as regras de cada conceito, estão no <a href="../../../docs/visao-sistema/index.html#pg-glossario">Glossário</a> e em <a href="../../../docs/visao-sistema/index.html#pg-antes">Antes de começar</a>.</p>
+</section>
+<nav class="pag-nav"></nav>
+</article>
+
+<!-- ================================================================= -->
+<article class="pagina" id="pg-variacoes" data-camada="entender" data-titulo="O que muda de um Edital para outro">
+<header>
+  <span class="camada">Entendendo o GPS</span>
+  <h1>O que muda de um Edital para outro</h1>
+  <p class="lead">
+    O GPS não tem “tipos de processo seletivo”. O que distingue um sorteio de uma seleção por
+    títulos é o que o Edital declara em dois lugares: as Etapas e os marcos classificatórios.
+  </p>
+</header>
+<div class="nesta-pagina"></div>
+
+<section id="variacoes-constante">
+  <h2>O que nunca muda, e o que o Edital decide</h2>
+  <div class="duas-colunas">
+    <div class="constante">
+      <h3>Igual em todo Edital</h3>
+      <ul>
+        <li>O caminho do Edital: elaborar, homologar, publicar. Depois, só Retificação.</li>
+        <li>Perfis de Vaga, Cronograma e um período de inscrições.</li>
+        <li>Ao menos um marco classificatório em cada Perfil.</li>
+        <li>A sequência final: classificar, definir quem ocupa cada vaga, convocar, registrar o desfecho.</li>
+        <li>Da classificação em diante, tudo por lista.</li>
+        <li>Quem divulga resultado é o Publicador; quem encerra é o Gestor.</li>
+      </ul>
+    </div>
+    <div class="varia">
+      <h3>O Edital decide</h3>
+      <ul>
+        <li>Quantas Etapas há, inclusive nenhuma, e se terminam com pontuação ou com decisão.</li>
+        <li>Se a ordem vem das notas ou de sorteio.</li>
+        <li>Se a análise de documentos vem antes ou depois da classificação.</li>
+        <li>Se há só ampla concorrência, ou também listas reservadas.</li>
+        <li>Se cabe recurso, e com que prazo.</li>
+        <li>Se os documentos são pedidos na inscrição ou na convocação.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="variacoes-quatro">
+  <h2>Quatro desenhos comuns</h2>
+  <p>Em cinza, o que é igual em todos. Em destaque, o que cada desenho tem de próprio.</p>
+  <div class="variacoes">
+
+    <article class="variacao">
+      <h3>Seleção por sorteio</h3>
+      <p>Todos os inscritos concorrem em igualdade, e a ordem vem de uma fonte pública.</p>
+      <ol class="fluxo">
+        <li class="igual">Inscrição</li><li class="ato">Congelar a relação</li><li class="ato">Obter a semente pública</li><li class="ato">Realizar o sorteio</li><li class="igual">Divulgar</li><li class="igual">Vagas</li><li class="igual">Convocação</li>
+      </ol>
+      <dl>
+        <dt>O que muda nos papéis</dt><dd>Pode não haver avaliador nenhum: os três atos do sorteio são de quem conduz.</dd>
+        <dt>Cuidado</dt><dd>A relação precisa ser congelada antes de a semente existir. A semente vem da extração declarada no Edital; ninguém a digita.</dd>
+        <dt>Modelo do GPS</dt><dd>“Chamada pública com cadastro por sorteio e documentos na convocação”.</dd>
+      </dl>
+    </article>
+
+    <article class="variacao">
+      <h3>Seleção por análise de títulos</h3>
+      <p>Cada inscrição é pontuada num barema, critério a critério, e a ordem vem da pontuação.</p>
+      <ol class="fluxo">
+        <li class="igual">Inscrição</li><li class="etapa">Prova de Títulos, com barema</li><li class="etapa">Consolidar</li><li class="igual">Classificar</li><li class="igual">Divulgar e recursos</li><li class="igual">Vagas</li><li class="igual">Convocação</li>
+      </ol>
+      <dl>
+        <dt>O que muda nos papéis</dt><dd>Os avaliadores pontuam critério a critério, e quem conduz consolida a Etapa antes de classificar.</dd>
+        <dt>Cuidado</dt><dd>Os desempates leem fatos que o candidato declara na inscrição. Decida-os ao compor o Edital.</dd>
+        <dt>Modelo do GPS</dt><dd>“Ingresso em curso por análise de títulos, com reserva de vagas”.</dd>
+      </dl>
+    </article>
+
+    <article class="variacao">
+      <h3>Várias Etapas com nota</h3>
+      <p>Só os mais bem colocados da primeira fase fazem a segunda. São dois marcos no mesmo Perfil.</p>
+      <ol class="fluxo">
+        <li class="etapa">Prova objetiva</li><li class="ato">Marco “1ª fase”: classificar e definir até onde se chama</li><li class="etapa">Prova discursiva, só os alcançados</li><li class="ato">Marco “Final”: classificar</li><li class="igual">Divulgar</li><li class="igual">Vagas</li><li class="igual">Convocação</li>
+      </ol>
+      <dl>
+        <dt>O que muda nos papéis</dt><dd>Quem conduz classifica duas vezes. O limite da primeira fase decide quem os avaliadores da segunda recebem.</dd>
+        <dt>Cuidado</dt><dd>Um recurso deferido na primeira fase, depois do limite, para a Etapa seguinte até a classificação ser refeita.</dd>
+        <dt>Modelo do GPS</dt><dd>Nenhum dos seis traz este desenho. Ele se configura à mão: veja a Receita 5.</dd>
+      </dl>
+    </article>
+
+    <article class="variacao">
+      <h3>Etapas eliminatórias e classificatórias</h3>
+      <p>Uma Etapa decide quem continua; outra, em que ordem. Uma Etapa pode ser as duas coisas.</p>
+      <ol class="fluxo">
+        <li class="igual">Inscrição</li><li class="etapa">Análise documental: com decisão, elimina</li><li class="etapa">Prova de Títulos: com pontuação, classifica</li><li class="igual">Classificar</li><li class="igual">Divulgar</li><li class="igual">Vagas</li><li class="igual">Convocação</li>
+      </ol>
+      <dl>
+        <dt>O que muda nos papéis</dt><dd>Quem conduz consolida cada Etapa em separado. Quem foi eliminado na primeira não é distribuído na segunda.</dd>
+        <dt>Cuidado</dt><dd>A Etapa com decisão é sempre eliminatória. A Etapa com pontuação só elimina se o Edital a declarar eliminatória, com nota mínima.</dd>
+        <dt>Modelo do GPS</dt><dd>“Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação”.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section id="variacoes-agora">
+  <h2>Para ir além</h2>
+  <div class="saidas">
+    <a class="saida" href="../../../docs/visao-sistema/index.html#pg-receitas"><span>Nesta Documentação</span><strong>Exemplos de configuração</strong><p>Nove receitas, com o que configurar, as decisões e os limites de cada uma.</p></a>
+    <div class="saida"><span>No GPS</span><strong>Modelos de Edital</strong><p>Seis modelos do GPS, prontos para servir de ponto de partida a um Edital novo.</p></div>
+    <div class="saida"><span>No GPS, ao compor</span><strong>Como este Edital vai andar</strong><p>Na Revisão, o desenho do <em>seu</em> Edital, antes de publicar.</p></div>
+  </div>
+</section>
+<nav class="pag-nav"></nav>
+</article>
+
+<footer class="rodape">
+  <p>Protótipo de 22/12/2026. A proposta, o que muda na Documentação e a conferência de cada afirmação contra o código estão em <code>doc/proposta-entendendo-o-gps-2026-12-22/</code>.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<button class="ao-topo" aria-label="Voltar ao topo">↑</button>
+<script src="../../../docs/visao-sistema/assets/app.js"></script>
+</body>
+</html>
