@@ -96,6 +96,14 @@ EFEITO_EXCLUSAO = "EXCLUSAO"
 EFEITO_INCLUSAO = "INCLUSAO"
 ESPECIES_DE_EFEITO = (EFEITO_EXCLUSAO, EFEITO_INCLUSAO)
 
+# --- Até onde o efeito alcança (208, D-002) -----------------------------------------------------
+# **`RECORTE` é o de sempre, e o de toda linha gravada antes da `208`**: o efeito vale na lista em
+# que foi registrado. `PERFIL` vale em todas as listas e em todos os marcos do mesmo Perfil, e só a
+# exclusão o admite. Quem decide quando usar cada um é quem escreve o efeito.
+ALCANCE_RECORTE = "RECORTE"
+ALCANCE_PERFIL = "PERFIL"
+ALCANCES_DE_EFEITO = (ALCANCE_RECORTE, ALCANCE_PERFIL)
+
 # --- Recusa da determinação de titulares (019, R-002) -------------------------------------------
 # A `014` trata o empate na última posição **da faixa** (`alvo + excedente`), e o Edital declara
 # `tieOutcome` para ela. Titular inicial é contado até o **alvo**, que é outra fronteira, e para

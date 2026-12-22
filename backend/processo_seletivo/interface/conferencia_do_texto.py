@@ -42,7 +42,14 @@ ROTULO_DO_CAMPO = {
 }
 #: O que não volta como campo oculto: o token é renovado pela tela, a etapa e o resumo são desta
 #: conferência, e o texto volta editável.
-_FORA = {"csrfmiddlewaretoken", "etapa", "texto_conferido"}
+_FORA = {
+    "csrfmiddlewaretoken",
+    "etapa",
+    "texto_conferido",
+    # A ciência do aceite em outra lista (208) é marcada **nesta** etapa. Levada como campo oculto,
+    # ela confirmaria sozinha na volta seguinte, com a caixa desmarcada à vista.
+    "ciencia_do_aceite",
+}
 TEXTO_MUDOU = (
     "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. "
     "Confira o texto abaixo antes de confirmar."
@@ -58,13 +65,17 @@ def resumo(texto, pessoas):
     return hashlib.sha256(f"{pessoas}\n{texto}".encode()).hexdigest()[:32]
 
 
-def exigir(request, *, acao, compor, destino):
+def exigir(request, *, acao, compor, destino, alcance=None):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
     `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
     candidato o lê**, o número de atos que a confirmação praticará, o rótulo sob o qual o portal o
     mostra e o do botão do ato. Só é chamada com texto digitado, porque compor lê o recorte; devolve
     `None` quando não há o que compor — a recusa, então, é a do comando, como sempre.
+
+    `alcance` é o quadro do que a desistência expressa encerra (208, FR-11209), ou `None`. **Entra
+    no resumo assinado**: se outra convocação da pessoa nasceu ou se encerrou entre a prévia e o
+    clique, o que a tela disse mudou, e quem confirma o lê de novo.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -74,7 +85,10 @@ def exigir(request, *, acao, compor, destino):
     if composto is None:
         return None
     texto, pessoas, rotulo_da_previa, rotulo_do_botao = composto
-    assinado = resumo(texto, pessoas)
+    assinado = resumo(
+        "\n".join([texto, *alcance["listas"], *alcance["encerradas"]]) if alcance else texto,
+        pessoas,
+    )
     etapa = request.POST.get("etapa") or ""
     if etapa == "confirmar" and request.POST.get("texto_conferido") == assinado:
         return None
@@ -91,6 +105,7 @@ def exigir(request, *, acao, compor, destino):
         "digitado": digitado,
         "previa": {"rotulo": rotulo_da_previa, "texto": texto},
         "pessoas": pessoas,
+        "alcance": alcance,
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,
         "erro": TEXTO_MUDOU if etapa == "confirmar" else "",

@@ -257,6 +257,17 @@ class EfeitoDeOcupacao(models.Model):
             (nomes.EFEITO_INCLUSAO, "Inclusão no conjunto de ocupantes"),
         ],
     )
+    # **Uma linha para um fato, também quando ele vale em mais de uma lista** (208, D-002). Gravar
+    # um efeito por lista deixaria de fora a que o Edital ganhasse depois, e o histórico mostraria N
+    # exclusões para um ato. As linhas anteriores à `208` são todas `RECORTE`: nenhuma é relida.
+    alcance = models.CharField(
+        max_length=8,
+        default=nomes.ALCANCE_RECORTE,
+        choices=[
+            (nomes.ALCANCE_RECORTE, "Só este recorte"),
+            (nomes.ALCANCE_PERFIL, "Todas as listas do Perfil"),
+        ],
+    )
     fundamento = models.TextField()
     # O desfecho que o produziu, **opaco**. Não é FK, e a ausência é a decisão (`R-003`).
     ato_de_origem_id = models.UUIDField()
@@ -269,6 +280,16 @@ class EfeitoDeOcupacao(models.Model):
             models.CheckConstraint(
                 condition=Q(especie__in=list(nomes.ESPECIES_DE_EFEITO)),
                 name="ck_efeito_especie",
+            ),
+            models.CheckConstraint(
+                condition=Q(alcance__in=list(nomes.ALCANCES_DE_EFEITO)),
+                name="ck_efeito_alcance",
+            ),
+            # Ninguém é incluído em todas as listas de uma vez: a pessoa ocupa uma vaga, e não uma
+            # por lista em que concorre.
+            models.CheckConstraint(
+                condition=~Q(alcance=nomes.ALCANCE_PERFIL) | Q(especie=nomes.EFEITO_EXCLUSAO),
+                name="ck_efeito_perfil_so_exclui",
             ),
             # Fundamento é obrigatório, e vazio não é fundamento. A mesma forma que
             # `ck_apuracao_sucessao_com_motivo` usa: o `CHECK` é o que impede a string vazia de
@@ -284,7 +305,13 @@ class EfeitoDeOcupacao(models.Model):
             models.Index(
                 fields=["edital", "perfil_id", "marco_id", "lista_id"],
                 name="ix_efeito_recorte",
-            )
+            ),
+            # Os que alcançam o Perfil inteiro, lidos por toda lista dele (208, D-004).
+            models.Index(
+                fields=["edital", "perfil_id"],
+                condition=Q(alcance=nomes.ALCANCE_PERFIL),
+                name="ix_efeito_do_perfil",
+            ),
         ]
 
     def __str__(self):

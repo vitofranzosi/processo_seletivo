@@ -11,6 +11,15 @@ nova — o resumo assinado não confere.
   <dl class="dados-da-inscricao">
     <dt>{{ conferencia.previa.rotulo }}</dt><dd>{{ conferencia.previa.texto }}</dd>
   </dl>
+  {% if conferencia.alcance %}
+  {% comment %} O que a desistência expressa encerra, antes do botão (208, FR-11209). {% endcomment %}
+  <h3>O que muda com a desistência</h3>
+  <p>A desistência vale para o curso inteiro. A pessoa sai destas listas e não pode ser convocada de novo para este curso neste Edital:</p>
+  <ul>{% for lista in conferencia.alcance.listas %}<li>{{ lista }}</li>{% endfor %}</ul>
+  <p>{{ conferencia.alcance.encerradas|length|plural:"A convocação que se encerra,As convocações que se encerram" }}:</p>
+  <ul>{% for item in conferencia.alcance.encerradas %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p>As outras inscrições da pessoa e quem já ocupa vaga continuam como estão. Ninguém é convocado por este registro.</p>
+  {% endif %}
   <form method="post" action="{{ conferencia.url }}" class="confirmar">
     {% csrf_token %}
     {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">
@@ -20,6 +29,10 @@ nova — o resumo assinado não confere.
       <textarea id="texto-da-conferencia" name="{{ conferencia.campo }}" rows="3" required aria-describedby="aviso-texto-da-conferencia">{{ conferencia.digitado }}</textarea>
       <span class="ajuda" id="aviso-texto-da-conferencia"><strong>Este texto será mostrado ao candidato.</strong> Editou? Confira de novo antes de confirmar.</span>
     </p>
-    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao">Conferir o texto de novo</button></p>
+    {% if conferencia.alcance.ciencia %}
+    <p class="opcao"><input type="checkbox" id="ciencia-do-aceite" name="ciencia_do_aceite" value="1" required>
+      <label for="ciencia-do-aceite">{{ conferencia.alcance.ciencia }}</label></p>
+    {% endif %}
+    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
   </form>
 </section>
