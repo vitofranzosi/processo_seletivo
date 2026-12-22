@@ -929,3 +929,11 @@ O #661 (as ações por intenção no Centro) saiu do rascunho e entrou na `main`
 - **A primeira dobra a 1440 × 900 continua aberta**, e o usuário aceitou entrar assim: o cartão começa em y = 931 no C13 do Elaborador, e o teste que mede isso segue como falha esperada estrita (UX-1701 contra R-011).
 - **A validação com a equipe continua pendente.** O que mudou é só que o cartão já está no sistema para ela olhar.
 - A trilha do topo, a linha da 198 no README e a frase da Maturidade que dizia "segue em rascunho" foram corrigidas. O texto do incremento B na Visão não mudou.
+
+# Atualização de 22/12/2026 da Visão do Sistema: o PDF/A do resultado da Etapa e da prorrogação da validade
+
+O resultado da Etapa (185) e a prorrogação da validade (187) já nasciam em PDF/A, mas o veraPDF não os conferia. Os dois entraram no lote do CI e na FR-8150 da 178, por emenda, e o achado de 16/12 (`doc/achado-pdfa-da-185-e-da-187-fora-do-verapdf.md`) foi encerrado. Nenhum escritor mudou.
+
+- A tabela de `#documentos-em-pdfa` ganhou os dois, e também o comunicado (192), a suspensão e a retomada das inscrições (194), que já estavam no lote e faltavam nela.
+- A contagem de tipos, que a página ainda dava como dez, passou a quinze.
+- Sem nota nas Novidades: nada muda para quem usa.

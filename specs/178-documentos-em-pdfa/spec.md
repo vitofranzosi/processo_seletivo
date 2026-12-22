@@ -209,6 +209,11 @@ em silêncio (Rec. 13 da Orientação Técnica nº 4).
   > **Emendado pela `194` (FR-9645, 17/12/2026):** a **suspensão** e a **retomada das inscrições**
   > são o décimo segundo e o décimo terceiro tipos, sempre PDF/A-2 nível U. O lote do veraPDF ganhou
   > os exemplares `suspensao` e `retomada`.
+  > **Emendado em 22/12/2026, pela regularização da `185` e da `187`:** o **resultado da Etapa** (`185`) e
+  > a **prorrogação da validade** (`187`, FR-8932) são o décimo quarto e o décimo quinto tipos, sempre
+  > PDF/A-2 nível U. Os dois já nasciam assim, pelo mesmo escritor, mas tinham ficado fora desta lista e
+  > do lote (`doc/achado-pdfa-da-185-e-da-187-fora-do-verapdf.md`). O lote do veraPDF ganhou os
+  > exemplares `etapa` e `prorrogacao`.
 - **FR-8151**: O nível declarado MUST ser o U (texto extraível em Unicode) em todos, salvo nos dois
   relatórios, que MUST declarar o nível A, porque já são marcados.
 - **FR-8152**: O arquivo MUST declarar, nos metadados XMP, a parte e o nível, e MUST cumprir o que
