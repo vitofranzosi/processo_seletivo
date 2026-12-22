@@ -720,3 +720,20 @@ def com_cadastro(perfil, especie, numero=None):
                 # Sem número pedido, o corte do cenário fica como está — só não pode dar zero.
                 regra["surplusCount"] = vagas - alvo + 1
     return perfil
+
+
+def rascunho_maximo_com_grupos():
+    """O rascunho máximo, na forma em que ele também admite grupos de prioridade (204).
+
+    **Os marcos passam a governar a Etapa B.** Todos ordenam por sorteio, que é o que mantém os dez
+    campos do método na travessia, e num Edital com grupos o marco que decide a vaga ordena pela
+    pontuação (FR-10831). Governando uma Etapa eles deixam de decidir a vaga. Os grupos
+    não vêm do `draft`: quem os cria é o `antes_de_submeter`, como o Requerimento de Matrícula.
+    """
+    base = rascunho_completo()
+    for perfil_ in base["profiles"]:
+        for marco in perfil_.get("classificationMilestones") or []:
+            if marco["id"] == MARCO:
+                marco["stages"] = [ETAPA["A"]]
+            marco["cutRule"] = {**marco["cutRule"], "governedStage": ETAPA["B"]}
+    return base

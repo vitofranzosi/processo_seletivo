@@ -185,6 +185,11 @@ class ResultadoEtapa(models.Model):
     regra_de_deliberacao = models.CharField(max_length=40, blank=True, default="", db_default="")
     favoraveis = models.PositiveSmallIntegerField(null=True, blank=True)
     desfavoraveis = models.PositiveSmallIntegerField(null=True, blank=True)
+    # **O grupo de prioridade que a documentação comprova** (204, FR-10824), só no Resultado da
+    # Etapa que o Edital indicou para isso. Nulo quer dizer "comprovou o declarado" — e é o que todo
+    # Resultado anterior à feature diz. Consequência do Resultado, e não ato próprio: herda dele a
+    # autoria, o motivo, o recurso e a sucessão (research T-006).
+    grupo_comprovado_id = models.UUIDField(null=True, blank=True)
 
     class Meta:
         constraints = [

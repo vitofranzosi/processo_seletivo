@@ -43,6 +43,8 @@ CHAVES_DO_MARCO_ANTES_DA_FEATURE = {
     "drawMethod",
     "cutRule",
     "tiebreakers",
+    # A prioridade por grupo (204, degrau 31), sempre presente e `false` no marco que não a usa.
+    "groupPriority",
 }
 
 

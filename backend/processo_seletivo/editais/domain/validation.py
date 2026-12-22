@@ -32,6 +32,7 @@ from uuid import UUID
 
 from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
+    grupos,
     marcos,
     nomes_do_sorteio,
     residencia,
@@ -339,6 +340,18 @@ ETAPA_PUBLICADA = (
     # A publicação própria do resultado (185, degrau 28). Que só a Etapa decisória restrita a
     # declare, e com os quatro Eventos vinculados, é `_coerencia_da_publicacao_propria`.
     Campo("ownResultPublication", bool),
+    # A comprovação do grupo (204, degrau 31). Que só uma Etapa a declare, e num Edital com grupos,
+    # é `_coerencia_dos_grupos`.
+    Campo("provesPriorityGroup", bool),
+)
+
+# Um grupo de prioridade na forma publicada (204, FR-10800). O nome repetido, o texto vazio, a
+# posição repetida e a lista de um só são coerência, e moram em `_coerencia_dos_grupos`.
+GRUPO_PUBLICADO = (
+    Campo("id", str, formato="uuid"),
+    Campo("position", int, minimo=1),
+    Campo("name", str),
+    Campo("definition", str),
 )
 
 # Um critério do barema na forma publicada (146, FR-5201). Os decimais na forma canônica da Etapa;
@@ -397,6 +410,7 @@ COLECOES_PUBLICADAS = (
     ("sections", SECAO_PUBLICADA),
     ("attachments", ANEXO_PUBLICADO),
     ("documentRequirements", DOCUMENTO_EXIGIDO_PUBLICADO),
+    ("priorityGroups", GRUPO_PUBLICADO),
 )
 
 # A forma de cada coleção com forma declarada, pelo nome com que o contrato de mutabilidade a
@@ -1442,6 +1456,160 @@ def _forma_da_pergunta_do_municipio(snapshot: dict) -> list[ValidationFinding]:
     ]
 
 
+def _coerencia_dos_grupos(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """Os grupos de prioridade, os marcos que os usam e a Etapa que os comprova (204, T-008).
+
+    **Vale também na Retificação**, como toda coerência daqui: a composição já recusa o grupo sem
+    nome, mas a Retificação edita o texto dele por outro caminho, e o conteúdo consolidado só passa
+    por esta conferência.
+
+    A advertência é a única que só fala na publicação: sem Etapa indicada o registro do grupo
+    comprovado fica indisponível (FR-10830), e lembrar disso a cada correção de prazo seria ruído.
+    """
+    findings = _forma_dos_grupos(snapshot)
+    declarados = grupos.tem_grupos(snapshot)
+    for perfil in snapshot.get("profiles") or []:
+        if not isinstance(perfil, dict):
+            continue
+        for marco in perfil.get("classificationMilestones") or []:
+            if isinstance(marco, dict):
+                findings.extend(_grupos_no_marco(snapshot, perfil, marco, declarados=declarados))
+    comprovam = [
+        etapa
+        for etapa in snapshot.get("stages") or []
+        if isinstance(etapa, dict) and etapa.get(grupos.CHAVE_DA_ETAPA) is True
+    ]
+    if len(comprovam) > 1:
+        nomes = " e ".join(f"«{etapa.get('name') or ''}»" for etapa in comprovam)
+        findings.append(
+            _impeditivo(
+                "more_than_one_group_proof_stage",
+                f"As Etapas {nomes} estão marcadas como a da comprovação do grupo. O grupo se "
+                "comprova numa Etapa só: deixe a marca em uma delas.",
+                f"/stages/id={comprovam[1].get('id')}/{grupos.CHAVE_DA_ETAPA}",
+            )
+        )
+    if comprovam and not declarados:
+        findings.append(
+            _impeditivo(
+                "group_proof_stage_without_groups",
+                f"A Etapa «{comprovam[0].get('name') or ''}» está marcada como a da comprovação do "
+                "grupo, e este Edital não declara grupos de prioridade. Retire a marca, ou declare "
+                "os grupos.",
+                f"/stages/id={comprovam[0].get('id')}/{grupos.CHAVE_DA_ETAPA}",
+            )
+        )
+    if declarados and not comprovam and ato == ATO_DE_PUBLICACAO:
+        findings.append(
+            ValidationFinding(
+                Severity.WARNING,
+                "priority_groups_without_proof_stage",
+                "Nenhuma Etapa está marcada como a da comprovação do grupo. Sem ela, quem declarar "
+                "um grupo que não é o seu concorre nele até o fim: o GPS não oferece onde "
+                "registrar o grupo comprovado.",
+                f"/{grupos.CHAVE_DA_RAIZ}",
+            )
+        )
+    return findings
+
+
+def _forma_dos_grupos(snapshot) -> list[ValidationFinding]:
+    """Nome e definição presentes, nome e posição únicos, e nunca um grupo só (FR-10802)."""
+    declarados = grupos.do_edital(snapshot)
+    findings, nomes, posicoes = [], set(), set()
+
+    def recusar(mensagem, caminho):
+        findings.append(_impeditivo("priority_group_incomplete", mensagem, caminho))
+
+    if 0 < len(declarados) < grupos.MINIMO:
+        recusar(
+            "O Edital declara um grupo de prioridade só, e com um não há prioridade a ordenar. "
+            "Acrescente o segundo grupo, ou retire este.",
+            f"/{grupos.CHAVE_DA_RAIZ}",
+        )
+    for ordem, grupo in enumerate(declarados, start=1):
+        base = f"/{grupos.CHAVE_DA_RAIZ}/id={grupo.get('id')}"
+        nome = str(grupo.get("name") or "").strip()
+        if not nome:
+            recusar(f"O {ordem}º grupo de prioridade está sem nome.", f"{base}/name")
+        elif (normalizado := grupos.normalizar_nome(nome)) in nomes:
+            recusar(f"Dois grupos de prioridade têm o nome «{nome}».", f"{base}/name")
+        else:
+            nomes.add(normalizado)
+        if not str(grupo.get("definition") or "").strip():
+            recusar(
+                f"O grupo de prioridade «{nome or ordem}» está sem definição: é por ela que o "
+                "candidato escolhe.",
+                f"{base}/definition",
+            )
+        if grupo.get("position") in posicoes:
+            recusar(
+                f"Dois grupos de prioridade ocupam a posição {grupo.get('position')}. A posição é "
+                "a ordem de prioridade, e não admite empate.",
+                f"{base}/position",
+            )
+        posicoes.add(grupo.get("position"))
+    return findings
+
+
+def _grupos_no_marco(snapshot, perfil, marco, *, declarados) -> list[ValidationFinding]:
+    """A prioridade do marco contra os grupos do Edital (FR-10811, FR-10831)."""
+    from processo_seletivo.classificacao.domain import faixa
+
+    caminho = (
+        f"/profiles/id={perfil.get('id')}/classificationMilestones/id={marco.get('id')}"
+        f"/{grupos.CHAVE_DO_MARCO}"
+    )
+    nomeado = f"{_marco_nomeado(marco)} do Perfil {perfil.get('code') or perfil.get('name') or ''}"
+    declarada = marco.get(grupos.CHAVE_DO_MARCO, False)
+    if not isinstance(declarada, bool):
+        return [
+            _impeditivo(
+                TIPO_INVALIDO,
+                f"A prioridade por grupo do marco {nomeado} só pode ser sim ou não.",
+                caminho,
+            )
+        ]
+    if not declarados:
+        if not declarada:
+            return []
+        return [
+            _impeditivo(
+                "group_priority_without_groups",
+                f"O marco {nomeado} tem prioridade por grupo, e este Edital não declara grupos de "
+                "prioridade. Declare os grupos, ou retire a prioridade do marco.",
+                caminho,
+            )
+        ]
+    terminal = faixa.etapa_governada(marco.get("cutRule")) is None
+    # **Ordem sorteada não conhece grupo.** A posição sai da relação de habilitados e da semente, e
+    # não da nota: aceitar a prioridade ali publicaria uma regra que o cálculo não executa. Nenhum
+    # dos editais com grupos sorteia; recusar é o que impede a regra de falhar em silêncio.
+    if (declarada or terminal) and marcos.marco_ordena_por_sorteio(
+        snapshot, perfil_id=perfil.get("id"), marco_id=marco.get("id")
+    ):
+        return [
+            _impeditivo(
+                "group_priority_over_draw",
+                f"O marco {nomeado} ordena por sorteio, e a prioridade por grupo só existe na "
+                "ordem por pontuação. Ordene o marco pela pontuação, ou retire os grupos do "
+                "Edital.",
+                caminho,
+            )
+        ]
+    if terminal and not declarada:
+        return [
+            _impeditivo(
+                "terminal_milestone_without_group_priority",
+                f"O marco {nomeado} decide a vaga e não tem prioridade por grupo. Num Edital com "
+                "grupos, a ordem dos grupos vale até a vaga: marque a prioridade por grupo neste "
+                "marco.",
+                caminho,
+            )
+        ]
+    return []
+
+
 # A Etapa que não referencia Evento nenhum (045, `FR-739`, `UX-086`). Código **próprio**, e não o
 # `field_constraint_violated` da referência inexistente: `advertencias_do_ato` descarta aviso cujo
 # código coincida com o de um impeditivo, e o invariante da declaração única prende que os dois
@@ -2376,6 +2544,7 @@ def validate_for_publication(
     findings.extend(_faixa_do_percentual(snapshot))
     findings.extend(_faixa_do_teto(snapshot))
     findings.extend(_forma_da_pergunta_do_municipio(snapshot))
+    findings.extend(_coerencia_dos_grupos(snapshot, ato=ato))
     findings.extend(_coerencia_dos_fatos(snapshot))
     findings.extend(_coerencia_dos_marcos(snapshot))
     findings.extend(_coerencia_da_janela_recursal(snapshot))

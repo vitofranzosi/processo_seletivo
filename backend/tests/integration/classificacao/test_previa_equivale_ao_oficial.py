@@ -658,10 +658,10 @@ class _FaixaComUmAMais:
         return faixa.calcular(posicoes, alvo=alvo + 1, **resto)
 
 
-def _criterios_invertidos(participantes, criterios):
+def _criterios_invertidos(participantes, criterios, **precedencia):
     """Os critérios aplicados de trás para a frente — `ordenar` os reordena por `order`."""
     return desempate.ordenar(
-        participantes, [{**c, "order": -(c.get("order") or 0)} for c in criterios]
+        participantes, [{**c, "order": -(c.get("order") or 0)} for c in criterios], **precedencia
     )
 
 

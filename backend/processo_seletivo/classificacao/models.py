@@ -137,6 +137,11 @@ class PosicaoNaOrdem(models.Model):
         max_digits=19, decimal_places=4, null=True, blank=True
     )
     modalidade_id = models.UUIDField(null=True, blank=True)
+    # O grupo de prioridade **considerado** neste ato (204, FR-10818): o comprovado, quando a Etapa
+    # da comprovação registrou outro, ou o declarado na inscrição. Mora na posição porque a posição
+    # é o ato: a publicação e a convocação leem o que ele considerou, e não o que vale hoje. Nulo no
+    # marco sem prioridade por grupo.
+    grupo_id = models.UUIDField(null=True, blank=True)
     consequencia = models.CharField(max_length=20)
     motivo = models.TextField(blank=True, default="")
     empate_residual = models.BooleanField(default=False)

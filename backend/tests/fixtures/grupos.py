@@ -1,0 +1,186 @@
+"""O Edital com grupos de prioridade (204): o 14/2026 reduzido, sobre o cenário de dois marcos.
+
+- a **prova** (títulos) pontua e comprova o grupo; o **marco 1** a lê, observa a prioridade e corta
+  para a Entrevista;
+- o **marco 2**, terminal, lê a prova e a Entrevista e observa a prioridade (a publicação recusaria
+  sem ela, FR-10831);
+- três grupos, na ordem: do campus, de outros campi, externos.
+
+**Funções, e não fixtures** — a regra de `tests/fixtures/corte.py`.
+"""
+
+from processo_seletivo.classificacao.application.calculo import calcular_ordem
+from processo_seletivo.classificacao.application.corte import calcular_corte
+from processo_seletivo.classificacao.application.emissao import assinatura_da_proposta, emitir_ordem
+from processo_seletivo.classificacao.application.emissao_do_corte import (
+    assinatura_da_proposta as assinatura_do_corte,
+)
+from processo_seletivo.classificacao.application.emissao_do_corte import emitir_corte
+from processo_seletivo.classificacao.application.selectors import ato_vigente
+from processo_seletivo.editais.application.grupos import gravar_grupos, grupos_declarados
+from tests.fixtures.corte import montar_cenario_do_corte
+from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.marco_intermediario import MARCO_1, MARCO_2, rascunho_do_900
+from tests.fixtures.ocupacao import MODALIDADE_PPI
+from tests.fixtures.publicacao import publish_original
+
+GRUPO_1 = "00000000-0000-4000-8000-000000002041"
+GRUPO_2 = "00000000-0000-4000-8000-000000002042"
+GRUPO_3 = "00000000-0000-4000-8000-000000002043"
+
+GRUPOS = [
+    {
+        "id": GRUPO_1,
+        "position": 1,
+        "name": "Grupo 1 — Campus",
+        "definition": "Servidores efetivos do campus ofertante.",
+    },
+    {
+        "id": GRUPO_2,
+        "position": 2,
+        "name": "Grupo 2 — Outros campi",
+        "definition": "Servidores efetivos dos demais campi",
+    },
+    {
+        "id": GRUPO_3,
+        "position": 3,
+        "name": "Grupo 3 — Externos",
+        "definition": "Candidatos sem vínculo com o Ifes.",
+    },
+]
+
+
+def declarar(edital, grupos=GRUPOS):
+    """O gancho `antes_de_submeter`: os grupos não estão no rascunho que o `PUT` regrava."""
+    gravar_grupos(edital, grupos_declarados(grupos))
+
+
+def publicar_com_grupos(api_client, manager_headers, process_payload, *, draft=None, **kwargs):
+    return publish_original(
+        api_client,
+        manager_headers,
+        process_payload,
+        draft=draft,
+        antes_de_submeter=declarar,
+        **kwargs,
+    )
+
+
+def rascunho_com_prioridade(*, alvo=2, comprova=True, geral=1, ppi=1):
+    """`rascunho_do_900` com a prioridade nos dois marcos e a comprovação na prova."""
+    base, pontuada = rascunho_do_900()
+    perfil = base["profiles"][0]
+    for marco in perfil["classificationMilestones"]:
+        marco["groupPriority"] = True
+    perfil["classificationMilestones"][0]["cutRule"]["targetCount"] = alvo
+    pontuada["provesPriorityGroup"] = comprova
+    linhas = {linha["modalityId"]: linha for linha in perfil["vacancyTable"]}
+    linhas[None]["immediateVacancies"] = geral
+    if ppi is None:
+        perfil["vacancyTable"] = [linhas[None]]
+        perfil["competitionModalities"] = [
+            item for item in perfil["competitionModalities"] if item["id"] != MODALIDADE_PPI
+        ]
+    else:
+        linhas[MODALIDADE_PPI]["immediateVacancies"] = ppi
+    perfil["immediateVacancies"] = geral + (ppi or 0)
+    return base, pontuada
+
+
+def montar(
+    gestor,
+    api_client,
+    manager_headers,
+    process_payload,
+    *,
+    pontuacoes,
+    grupos,
+    modalidades=None,
+    prefixo="g204",
+    **opcoes,
+):
+    """O Edital publicado e a prova consolidada; nenhuma ordem ainda.
+
+    `grupos` é `{posição: grupo}`. A última inscrição, sem nota, fica fora da ordem.
+    """
+    edital, pontuada, inscricoes = montar_cenario_do_corte(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo=prefixo,
+        pontuacoes=pontuacoes,
+        draft_factory=lambda cut: rascunho_com_prioridade(**opcoes),  # noqa: ARG005
+        publicar=publicar_com_grupos,
+        emitir_a_ordem=False,
+        modalidades=modalidades,
+        grupos=grupos,
+    )
+    return {
+        "edital": edital,
+        "gestor": gestor,
+        "pontuada": pontuada,
+        "inscricoes": inscricoes,
+        "prefixo": prefixo,
+    }
+
+
+def proposta(cenario, marco=MARCO_1, lista=None):
+    return calcular_ordem(
+        edital=cenario["edital"], perfil_id=PROFILE_ID, marco_id=marco, lista_id=lista
+    )
+
+
+def ordenar(cenario, marco=MARCO_1, lista=None, *, chave="ordem", motivo=""):
+    edital = cenario["edital"]
+    vigente = ato_vigente(edital=edital, marco_id=marco, lista_id=lista)
+    emitir_ordem(
+        actor=cenario["gestor"],
+        processo_id=edital.processo_id,
+        edital_id=edital.id,
+        perfil_id=PROFILE_ID,
+        marco_id=marco,
+        lista_id=lista,
+        motivo=motivo,
+        idempotency_key=f"{cenario['prefixo']}-{chave}-{marco[-4:]}-{lista}",
+        correlation_id="teste-204",
+        confirmacao_do_calculo=assinatura_da_proposta(
+            proposta(cenario, marco, lista), ato_vigente=vigente
+        ),
+    )
+    return ato_vigente(edital=edital, marco_id=marco, lista_id=lista)
+
+
+def cortar(cenario, marco=MARCO_1, lista=None, *, chave="corte"):
+    edital = cenario["edital"]
+    emitir_corte(
+        actor=cenario["gestor"],
+        processo_id=edital.processo_id,
+        edital_id=edital.id,
+        perfil_id=PROFILE_ID,
+        marco_id=marco,
+        lista_id=lista,
+        idempotency_key=f"{cenario['prefixo']}-{chave}-{marco[-4:]}-{lista}",
+        correlation_id="teste-204",
+        confirmacao_do_calculo=assinatura_do_corte(
+            calcular_corte(edital=edital, perfil_id=PROFILE_ID, marco_id=marco, lista_id=lista)
+        ),
+    )
+
+
+__all__ = [
+    "GRUPOS",
+    "GRUPO_1",
+    "GRUPO_2",
+    "GRUPO_3",
+    "MARCO_1",
+    "MARCO_2",
+    "MODALIDADE_PPI",
+    "cortar",
+    "declarar",
+    "montar",
+    "ordenar",
+    "proposta",
+    "publicar_com_grupos",
+    "rascunho_com_prioridade",
+]

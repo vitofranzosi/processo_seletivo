@@ -265,8 +265,60 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     _recusar_video_retirado_apos_recebido(edital, base, content)
     _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content)
     _recusar_mudanca_da_validade(edital, base, content, vigencia=vigencia)
+    _recusar_grupos_mudados_apos_envio(edital, base, content)
+    _recusar_comprovacao_mudada_apos_resultado(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
+
+
+def _recusar_grupos_mudados_apos_envio(edital, base, content):
+    """A lista de grupos não muda depois da primeira inscrição enviada (204, FR-10806).
+
+    Cada inscrição enviada escolheu entre os grupos que leu: tirar um deixaria a escolha apontando
+    nada, acrescentar um ofereceria a quem se inscrevesse depois o que os primeiros não tiveram, e
+    reordenar mudaria quem vem antes de quem sem que ninguém escolhesse de novo. **Nome e definição
+    continuam corrigíveis**: a correção não muda em que grupo a pessoa está.
+
+    Compara a sequência de identidades na ordem de prioridade, e não os números das posições: trocar
+    1, 2, 3 por 1, 3, 5 não muda a ordem de ninguém. Roda sob o bloqueio que o envio também toma.
+    """
+    from processo_seletivo.editais.domain import grupos
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    antes = [str(grupo.get("id")) for grupo in grupos.do_edital(base)]
+    if antes == [str(grupo.get("id")) for grupo in grupos.do_edital(content)]:
+        return
+    if Inscricao.objects.filter(edital=edital).exclude(status=Inscricao.Status.RASCUNHO).exists():
+        raise DomainError(
+            "priority_groups_changed_after_submission",
+            "Há inscrição enviada neste Edital: os grupos podem ter nome e definição corrigidos, "
+            "mas não podem ser acrescentados, retirados nem reordenados.",
+            422,
+        )
+
+
+def _recusar_comprovacao_mudada_apos_resultado(edital, base, content):
+    """A Etapa da comprovação do grupo não muda depois do primeiro Resultado dela (204, T-009).
+
+    O Resultado da Etapa marcada diz qual grupo a documentação comprova, e o nulo dele diz "o
+    declarado". Marcar uma Etapa já consolidada faria todos os Resultados dela afirmarem uma
+    comprovação que ninguém conferiu; desmarcar apagaria o efeito dos rebaixamentos já registrados.
+    """
+    from processo_seletivo.resultados.application.selectors import ha_resultado_em
+
+    antes, depois = _etapas_por_id(base), _etapas_por_id(content)
+    for identidade in antes.keys() | depois.keys():
+        era = (antes.get(identidade) or {}).get("provesPriorityGroup") is True
+        passa_a_ser = (depois.get(identidade) or {}).get("provesPriorityGroup") is True
+        if era == passa_a_ser or not ha_resultado_em(edital=edital, etapa_id=identidade):
+            continue
+        nome = (depois.get(identidade) or antes.get(identidade) or {}).get("name") or ""
+        raise DomainError(
+            "group_proof_stage_changed_after_result",
+            f"A Etapa «{nome}» já tem Resultado registrado: ela não pode passar a ser, nem deixar "
+            "de ser, a Etapa em que o grupo se comprova.",
+            422,
+        )
 
 
 def _recusar_modalidade_que_a_composicao_recusaria(base, content):

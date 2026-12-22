@@ -24,7 +24,11 @@ from processo_seletivo.publicacoes.application.publish_edital import edital_snap
 from tests.builders.coincidencias import com_regra_legada
 from tests.contract.test_mutabilidade import _declarar_requerimento, campos_publicados
 from tests.fixtures.publicacao import publish_original
-from tests.fixtures.snapshot import rascunho_com_etapas, rascunho_completo
+from tests.fixtures.snapshot import (
+    rascunho_com_etapas,
+    rascunho_completo,
+    rascunho_maximo_com_grupos,
+)
 
 
 def test_todo_campo_do_contrato_tem_destino_na_conferencia():
@@ -65,7 +69,7 @@ def snapshot_maximo(api_client, manager_headers, process_payload):
         api_client,
         manager_headers,
         process_payload,
-        draft=rascunho_completo(),
+        draft=rascunho_maximo_com_grupos(),
         anexos=1,
         antes_de_submeter=_declarar_requerimento,
     )

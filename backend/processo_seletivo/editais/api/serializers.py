@@ -104,6 +104,9 @@ class ClassificationMilestoneSerializer(serializers.Serializer):
     # maioria. Os campos que não têm padrão honesto são cobrados na **publicação**, e não aqui: o
     # rascunho pode estar pela metade (014, FR-178).
     cutRule = serializers.JSONField(required=False, allow_null=True)
+    # A prioridade por grupo (204, FR-10811). Ausente é "ordena só pela nota", que é a leitura de
+    # quem integrava antes do campo existir.
+    groupPriority = serializers.BooleanField(required=False, default=False)
     tiebreakers = TiebreakerSerializer(many=True, required=False)
 
 
@@ -324,6 +327,8 @@ class StageSerializer(serializers.Serializer):
     # A publicação própria do resultado (185, FR-8700). Ausente é "não declara". Os períodos não
     # vêm aqui: são os Eventos com `stageResult` apontando esta Etapa (D-001).
     ownResultPublication = serializers.BooleanField(required=False, default=False)
+    # É nesta Etapa que o grupo de prioridade se comprova (204, FR-10830). Ausente é "não".
+    provesPriorityGroup = serializers.BooleanField(required=False, default=False)
     # O barema (146, FR-5213). **Ausente é sem critérios**, e o preço é o de todo campo deste
     # contrato: quem lê o rascunho e o reenvia sem a chave apaga a ficha. É a regra que a API já
     # tem para as outras coleções, e a única grafia que a FR-5213 admite.

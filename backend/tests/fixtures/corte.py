@@ -89,6 +89,7 @@ def montar_cenario_do_corte(
     emitir_a_ordem=True,
     modalidades=None,
     documentos_da_inscricao=None,
+    grupos=None,
 ):
     """Quatro inscritos, três pontuados, ordem emitida — e um alvo de dois.
 
@@ -99,7 +100,8 @@ def montar_cenario_do_corte(
     se duas pontuações forem iguais, e um cenário de pontuações fixas não o alcança. Um inscrito a
     mais que as pontuações fica sem avaliação, como no cenário base.
 
-    `modalidades` vai para `inscrever`: a autodeclaração é gravada no envio (A-03).
+    `modalidades` e `grupos` vão para `inscrever`: a autodeclaração e a escolha do grupo de
+    prioridade são gravadas no envio (A-03; 204).
     """
     # `draft_factory` permite a outra feature montar o rascunho com o que **ela** precisa
     # publicar, sem duplicar as cinco etapas deste cenário. A `016` usa isso para acrescentar o
@@ -134,6 +136,7 @@ def montar_cenario_do_corte(
         primeiro=601,
         modalidades=modalidades,
         documentos=documentos_da_inscricao or (),
+        grupos=grupos,
     )
     avaliados = inscricoes[: len(pontuacoes)]
     # **`pontuacoes=()` é o Edital em que ninguém foi avaliado** (128): o inscrito fica sem

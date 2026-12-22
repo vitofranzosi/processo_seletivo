@@ -11,6 +11,7 @@ from processo_seletivo.classificacao.domain.universo import (
     recorte_da_regra,
 )
 from processo_seletivo.classificacao.models import AtoDeOrdenacao, PosicaoNaOrdem
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     REDACAO_VIGENTE,
@@ -474,8 +475,23 @@ def _nomear_modalidades(proposta, conteudo, *, perfil_id, marco_id):
     valor entre a conferência na tela e a emissão.
     """
     modalidades = nomes_do_marco(conteudo, perfil_id=perfil_id, marco_id=marco_id)["modalidades"]
+    declarados = grupos_de_prioridade.por_id(conteudo)
     for linha in proposta["posicoes"]:
         linha["modalidade"] = modalidades.get(str(linha["modalidade_id"]), "")
+        # O grupo só existe na linha do marco que prioriza (204, FR-10817).
+        linha["grupo"] = (declarados.get(str(linha["grupo_id"])) or {}).get("name", "")
+
+
+def nomear_grupos(linhas, ato):
+    """O nome do grupo em cada `PosicaoNaOrdem`, pela versão que o ato **cita** (204, FR-10817).
+
+    Como `nomear_criterios`: decoração em memória, sobre linha append-only. O nome corrigido por uma
+    Retificação posterior não reescreve o ato antigo.
+    """
+    declarados = grupos_de_prioridade.por_id(ato.versao.content)
+    for linha in linhas:
+        linha.grupo = (declarados.get(str(linha.grupo_id)) or {}).get("name", "")
+    return linhas
 
 
 def _divergencias_das_posicoes(ato, proposta):
@@ -562,6 +578,7 @@ __all__ = [
     "estado_do_marco",
     "historico",
     "nomear_criterios",
+    "nomear_grupos",
     "nomes_do_ato",
     "posicoes_do_ato",
     "sucessor_de",

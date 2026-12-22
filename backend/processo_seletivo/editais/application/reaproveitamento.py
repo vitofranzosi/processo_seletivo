@@ -28,6 +28,7 @@ from django.db.models import Q
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.application.draft import replace_draft
+from processo_seletivo.editais.application.grupos import gravar_grupos, grupos_declarados
 from processo_seletivo.editais.application.requerimento import requerimento_declarado
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.reaproveitamento import (
@@ -88,6 +89,8 @@ def rascunho_vazio(edital) -> bool:
             edital.solicita_municipio,
             # A regra de validade (187): declarada no destino, a cópia a trocaria sem perguntar.
             edital.validade is not None,
+            # Os grupos de prioridade (204), pela mesma razão.
+            edital.grupos_de_prioridade.exists(),
             edital.perfis.exists(),
             edital.etapas.exists(),
             edital.documentos_exigidos.exists(),
@@ -216,6 +219,7 @@ def o_que_sera_descartado(edital):
         "teto": edital.max_inscricoes_por_candidato,
         "requerimento": edital.requerimento_momento,
         "municipio": edital.solicita_municipio,
+        "grupos": edital.grupos_de_prioridade.count(),
     }
 
 
@@ -347,6 +351,9 @@ def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_i
     mapa = mapa_de_identidades(conteudo)
     _copiar_anexos(edital, conteudo, mapa, actor=actor, now=now)
     conteudo_remapeado = converter_valores(remapear(conteudo, mapa))
+    # Os grupos de prioridade (204, FR-10827), pela regra do comando deles e sem o comando, como o
+    # teto e a validade acima: uma revisão e um registro para a operação inteira. Já remapeados.
+    gravar_grupos(edital, grupos_declarados(conteudo_remapeado["priorityGroups"]))
     payload = payload_do_conteudo(conteudo_remapeado)
     replace_draft(
         actor=actor,

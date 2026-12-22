@@ -23,6 +23,7 @@ O que mantém o limite estreito é `test_o_edital_maximo_exercita_o_que_o_emisso
 import pytest
 
 from processo_seletivo.editais.domain import mutabilidade, validation
+from processo_seletivo.editais.domain.grupos import normalizar_nome
 from processo_seletivo.editais.domain.mutabilidade import (
     CONTRATO,
     OPACOS,
@@ -31,6 +32,7 @@ from processo_seletivo.editais.domain.mutabilidade import (
     Mutabilidade,
     Natureza,
 )
+from processo_seletivo.editais.models import GrupoDePrioridade
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from tests.builders.coincidencias import com_regra_legada
@@ -120,6 +122,16 @@ def _declarar_requerimento(edital):
             "extension": "ONCE",
         }
     )
+    # A `204` acrescentou os grupos de prioridade: sem eles a coleção sairia vazia, e os quatro
+    # campos que o contrato classifica não apareceriam na travessia.
+    for posicao, nome in enumerate(("Servidores do campus", "Demais candidatos"), start=1):
+        GrupoDePrioridade.objects.create(
+            edital=edital,
+            posicao=posicao,
+            nome=nome,
+            nome_normalizado=normalizar_nome(nome),
+            definicao=f"Quem é dos {nome.lower()}.",
+        )
 
 
 @pytest.fixture
@@ -131,13 +143,13 @@ def conteudo_maximo(api_client, manager_headers, process_payload):
     mesma razão pela qual `location` apareceu — emitido pelo código, declarado em lugar nenhum.
     """
     from tests.fixtures.publicacao import publish_original
-    from tests.fixtures.snapshot import rascunho_completo
+    from tests.fixtures.snapshot import rascunho_maximo_com_grupos
 
     edital = publish_original(
         api_client,
         manager_headers,
         process_payload,
-        draft=rascunho_completo(),
+        draft=rascunho_maximo_com_grupos(),
         anexos=1,
         antes_de_submeter=_declarar_requerimento,
     )
@@ -208,11 +220,11 @@ def test_toda_razao_registrada_nao_e_vazia():
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.contract
-def test_a_travessia_alcanca_as_treze_colecoes(conteudo_maximo):
+def test_a_travessia_alcanca_as_catorze_colecoes(conteudo_maximo):
     """O mapa do trabalho, e o sintoma de o Edital não ser máximo.
 
     Falhar aqui não é defeito da travessia: é a fixture ter encolhido. Eram doze até a `146`, que
-    trouxe o barema da Etapa (`criteria`).
+    trouxe o barema da Etapa (`criteria`), e treze até a `204`, dos grupos de prioridade.
     """
     encontradas = {colecao for colecao, _ in campos_publicados(conteudo_maximo)}
     assert encontradas == {
@@ -229,6 +241,7 @@ def test_a_travessia_alcanca_as_treze_colecoes(conteudo_maximo):
         "classificationMilestones",
         "tiebreakers",
         "criteria",
+        "priorityGroups",
     }
 
 

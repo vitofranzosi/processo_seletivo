@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass, field
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import residencia, secoes
 from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
@@ -48,6 +49,7 @@ ITEM_SUBSECAO = "subsecao"
 
 TITULO_DOS_REQUISITOS = "Requisitos dos Perfis"
 TITULO_DAS_ATRIBUICOES = "Atribuições"
+TITULO_DOS_GRUPOS = "Grupos de prioridade"
 TITULO_DOS_DADOS_DO_SORTEIO = "Dados para conferir o sorteio"
 
 # Até quantas localidades o resumo enumera pelo nome; acima disso, só a contagem (R-010).
@@ -178,6 +180,8 @@ def _lugar_presente(snapshot, lugar):
         return residencia.frase_publicada(snapshot) is not None
     if lugar == secoes.LEMBRETE_DO_REQUERIMENTO:
         return _ha_lembrete(snapshot)
+    if lugar == secoes.GRUPOS_DE_PRIORIDADE:
+        return grupos_de_prioridade.tem_grupos(snapshot)
     if lugar == secoes.REGRAS_DOS_MARCOS:
         return bool(_marcos(snapshot))
     if lugar == secoes.DADOS_DO_SORTEIO:
@@ -210,6 +214,7 @@ def _principal_presente(snapshot, chave):
 _SUBSECAO_DO_LUGAR = {
     secoes.ATRIBUICOES: TITULO_DAS_ATRIBUICOES,
     secoes.DADOS_DO_SORTEIO: TITULO_DOS_DADOS_DO_SORTEIO,
+    secoes.GRUPOS_DE_PRIORIDADE: TITULO_DOS_GRUPOS,
 }
 
 
@@ -1252,6 +1257,19 @@ def _escrever_unidades(composicao, unidades):
                 composicao_pdf._item(composicao, "•", frase, recuo=0.0)
 
 
+def _grupos_de_prioridade(composicao, snapshot, plano_, tabelas):
+    """Os grupos, na ordem, e o que cada um decide (204, FR-10803, FR-10820).
+
+    Antes das regras de classificação: elas dizem "a ordem observa os grupos", e quem lê precisa já
+    saber quais são.
+    """
+    for marcador, texto in grupos_de_prioridade.clausula(snapshot):
+        if marcador:
+            composicao_pdf._item(composicao, marcador, texto, recuo=14.0)
+        else:
+            _paragrafo(composicao, texto)
+
+
 def _regras_dos_marcos(composicao, snapshot, plano_, tabelas):
     """N.1 — as regras de classificação, com a partilha parcial (FR-1375, R-009, §4 do contrato).
 
@@ -1401,6 +1419,7 @@ COMPOSICAO_DO_LUGAR = {
     secoes.DADOS_DECLARADOS: _dados_declarados,
     secoes.TETO: _teto,
     secoes.MUNICIPIO_DO_CANDIDATO: _municipio_do_candidato,
+    secoes.GRUPOS_DE_PRIORIDADE: _grupos_de_prioridade,
     secoes.REGRAS_DOS_MARCOS: _regras_dos_marcos,
     secoes.DADOS_DO_SORTEIO: _dados_do_sorteio,
     secoes.RECURSO_DOS_MARCOS: _recurso_dos_marcos,

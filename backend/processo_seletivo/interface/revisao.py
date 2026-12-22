@@ -29,6 +29,7 @@ from django.utils import timezone
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
+    grupos,
     nomes_do_sorteio,
     quadro,
     residencia,
@@ -424,6 +425,9 @@ def _etapa(etapa, snapshot):
         linhas.extend(
             Rotulada(rotulo, evento) for rotulo, evento in vinculos_do_resultado(etapa, snapshot)
         )
+    # A comprovação do grupo (204, FR-10830), só na Etapa indicada.
+    if etapa.get(grupos.CHAVE_DA_ETAPA) is True:
+        linhas.append(Rotulada("Grupo de prioridade", "é nesta Etapa que o grupo se comprova"))
     vinculado = next(
         (
             evento
@@ -640,6 +644,17 @@ def _leitura_do_marco(marco, perfil, snapshot):
         snapshot, perfil_id=perfil.get("id"), marco_id=marco.get("id")
     )
     pares = []
+    # A prioridade por grupo (204, FR-10811): dita com "não" também, no Edital que tem grupos — é a
+    # escolha que muda quem é chamado, e o silêncio não a distinguiria de um esquecimento.
+    if grupos.tem_grupos(snapshot):
+        pares.append(
+            (
+                "Prioridade por grupo",
+                f"sim: {grupos.descrever_ordem(snapshot)}, nesta ordem, antes da pontuação"
+                if grupos.prioriza(marco)
+                else "não: este marco ordena só pela pontuação",
+            )
+        )
     if FORMA_DA_ORDEM.get(marco.get("orderProduction")):
         # Sob sorteio o documento não tem frase para a forma (C2): ela é o título do bloco. Aqui
         # o par continua, com o valor do campo.
@@ -995,6 +1010,35 @@ def _documentos_por_momento(snapshot):
     return blocos_
 
 
+def _grupos_de_prioridade(snapshot):
+    """Os grupos, na ordem, com a definição que o candidato vai ler (204, FR-10800).
+
+    Só no Edital que os declara: quase nenhum tem, e um bloco vazio em todos os outros faria a
+    conferência perguntar por uma regra que o Edital não usa.
+    """
+    declarados = grupos.do_edital(snapshot)
+    if not declarados:
+        return []
+    etapa = grupos.etapa_da_comprovacao(snapshot)
+    bloco = {
+        "titulo": "Grupos de prioridade",
+        "etapa": "classificacao",
+        "itens": [
+            {
+                "titulo": f"{ordem}º {grupo.get('name') or ''}",
+                "linhas": [Rotulada("Quem é do grupo", grupo.get("definition") or "—")],
+            }
+            for ordem, grupo in enumerate(declarados, start=1)
+        ],
+    }
+    bloco["nota"] = (
+        f"O grupo se comprova na Etapa {etapa.get('name') or ''}."
+        if etapa
+        else "Nenhuma Etapa comprova o grupo: cada candidato concorre no que declarar."
+    )
+    return [bloco]
+
+
 # Bloco da conferência → como se lê, e onde se corrige. A ordem é a do assistente. Cada entrada
 # produz a **lista** de blocos que lhe cabe: quase todas, um; os Documentos Exigidos, um por
 # momento.
@@ -1004,6 +1048,7 @@ BLOCOS = (
     _bloco("Etapas de Avaliação", "etapas", _cada("stages", _etapa)),
     # Depois das Etapas porque é a ordem do assistente: o marco enumera Etapas, e é na etapa
     # `classificacao` que ele se corrige.
+    _grupos_de_prioridade,
     _bloco("Classificação", "classificacao", _classificacao),
     # Estava no snapshot que a submissão congela e não estava aqui: quem revisava homologava
     # sem ver o que o Edital exigiria do candidato. Entre Etapas e Conteúdo porque é a ordem
@@ -1088,6 +1133,8 @@ _LIDOS_POR_COLECAO = {
         "normativeRule/effectiveFrom",
     ),
     "vacancyTable": ("modalityId", "immediateVacancies"),
+    # Os grupos (204): a posição é o ordinal do título.
+    "priorityGroups": ("position", "name", "definition"),
     "declaredFacts": ("code", "label", "type"),
     "classificationMilestones": (
         "name",
@@ -1109,6 +1156,7 @@ _LIDOS_POR_COLECAO = {
         "cutRule/tieOutcome",
         "cutRule/governedStage",
         "cutRule/continuation",
+        "groupPriority",
     ),
     "tiebreakers": (
         "order",
@@ -1163,6 +1211,8 @@ _LIDOS_POR_COLECAO = {
         # A admissão do vídeo (166, FR-7106): a linha "Vídeo" de `_etapa`.
         "videoOption",
         "ownResultPublication",
+        # A comprovação do grupo (204, FR-10830): a linha "Grupo de prioridade" de `_etapa`.
+        "provesPriorityGroup",
     ),
     "sections": ("title", "order", "type", "content", "source"),
     # A ordem é a da lista: o conteúdo publica os Anexos na ordem editorial, e a conferência os
@@ -1223,6 +1273,7 @@ NAO_MOSTRADOS = {
     ("competitionModalities", "normativeRule/distribution"): _SEM_CONSUMIDOR,
     ("competitionModalities", "normativeRule/callRules"): _SEM_CONSUMIDOR,
     ("vacancyTable", "id"): _IDENTIDADE,
+    ("priorityGroups", "id"): _IDENTIDADE,
     ("declaredFacts", "id"): _IDENTIDADE,
     ("classificationMilestones", "id"): _IDENTIDADE,
     ("classificationMilestones", "code"): (

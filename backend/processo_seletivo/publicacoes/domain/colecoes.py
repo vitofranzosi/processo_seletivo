@@ -56,6 +56,8 @@ COLECOES_COM_CHAVE = frozenset(
         # recusado, sobraria o endereçamento por posição, e coleção inendereçável é coleção
         # irretificável (020, FR-003 e FR-032).
         "/attachments",
+        # Os grupos de prioridade (204): cada um com identidade, que a inscrição guarda.
+        "/priorityGroups",
     }
 )
 
@@ -130,6 +132,7 @@ FORMA_DA_COLECAO = {
     "criteria": "/stages/*/criteria/*",
     "sections": "/sections/*",
     "attachments": "/attachments/*",
+    "priorityGroups": "/priorityGroups/*",
     "documentRequirements": "/documentRequirements/*",
 }
 

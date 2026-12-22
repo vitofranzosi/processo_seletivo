@@ -168,7 +168,16 @@ def alocar_em(gestor, processo, membro, edital, etapa_id, *, chave=None):
     return alocacao
 
 
-def inscrever(edital, quantos=1, *, primeiro=1, documentos=(), perfil=None, modalidades=None):
+def inscrever(
+    edital,
+    quantos=1,
+    *,
+    primeiro=1,
+    documentos=(),
+    perfil=None,
+    modalidades=None,
+    grupos=None,
+):
     """Inscrições **submetidas** — o único estado atribuível (FR-012).
 
     O protocolo é o que a tela mostra e o que a trilha guarda, então ele nasce aqui em vez de
@@ -194,6 +203,9 @@ def inscrever(edital, quantos=1, *, primeiro=1, documentos=(), perfil=None, moda
     para todas, ou `{posição: Modalidade}` para algumas. Antes do A-03 os cenários declaravam pelo
     queryset sobre a inscrição já enviada, e o gatilho `inscricao_enviada_imutavel` recusa isso —
     como recusaria em produção. É o que o produto faz: a Modalidade é escolhida no rascunho.
+
+    `grupos` é o grupo de prioridade de cada uma, `{posição: grupo}`, gravado no mesmo passo e pela
+    mesma razão (204).
     """
     from django.utils import timezone
 
@@ -233,6 +245,7 @@ def inscrever(edital, quantos=1, *, primeiro=1, documentos=(), perfil=None, moda
             versao_aceita=versao,
             declaracoes_aceitas_em=agora,
             modality_id=por_posicao.get(posicao),
+            grupo_id=(grupos or {}).get(posicao),
         )
         inscricao.refresh_from_db()
         criadas.append(inscricao)

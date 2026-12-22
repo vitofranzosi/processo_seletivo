@@ -41,7 +41,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import CALCULADA, Fonte
 from processo_seletivo.duvidas.domain.origem import origens
 from processo_seletivo.duvidas.domain.respostas import responder
-from processo_seletivo.editais.domain import residencia
+from processo_seletivo.editais.domain import grupos, residencia
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.documentos import NAO_SE_APLICA, OBRIGATORIO, aplicabilidade
 from processo_seletivo.editais.domain.fase_do_evento import marcos_pendentes
@@ -197,6 +197,17 @@ def _secoes_que_nenhuma_pergunta_mostra(contexto: Contexto, cartoes):
     if clausula:
         cartao = leitura.texto(
             leitura.onde_secao({"title": "Prazo de validade"}), "/validity", clausula
+        )
+        faltando.append(
+            replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))
+        )
+    # Os grupos de prioridade (204, FR-10803): a cláusula que o documento publica, inteira, num
+    # cartão só. Partida por frase, o modelo leria "o grupo seguinte" sem saber qual é o primeiro.
+    if clausula := grupos.clausula(contexto.conteudo):
+        cartao = leitura.texto(
+            leitura.onde_secao({"title": "Grupos de prioridade"}),
+            f"/{grupos.CHAVE_DA_RAIZ}",
+            "\n".join(f"{marcador} {texto}".strip() for marcador, texto in clausula),
         )
         faltando.append(
             replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))

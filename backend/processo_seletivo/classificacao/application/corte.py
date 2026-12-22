@@ -14,10 +14,14 @@ from processo_seletivo.classificacao.application.selectors import ato_vigente, e
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.classificacao.domain.nomes import nomes_do_marco
 from processo_seletivo.classificacao.models import Corte, ItemDoCorte
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
 
 SEM_POSICAO = "considerado sem posição na ordem"
+# Como o convocado entrou na faixa, no Edital com grupos de prioridade (204, FR-10818).
+PELA_PRIORIDADE = "pela prioridade"
+PARA_COMPLETAR = "para completar"
 
 
 def geracao_vigente(*, edital, perfil_id, marco_id, lista_id=None):
@@ -135,7 +139,9 @@ def calcular_corte(
         )
     alvo, origem = _alvo(regra, conteudo, perfil_id=perfil_id, lista_id=lista_id)
     posicoes = list(
-        ato.posicoes.all().values_list("inscricao_id", "posicao", "motivo").order_by("posicao")
+        ato.posicoes.all()
+        .values_list("inscricao_id", "posicao", "motivo", "grupo_id")
+        .order_by("posicao")
     )
     # **A continuação não herda o teto da primeira emissão** (FR-204). O alvo e o excedente
     # publicados formam a faixa **inicial**; a continuação vai até onde quem emite declarou, e o
@@ -146,7 +152,7 @@ def calcular_corte(
     excedente = int(regra.get("surplusCount") or 0) if quantidade is None else 0
     try:
         progrediram, excedentes, primeira, ultima = faixa.calcular(
-            [(str(ident), posicao) for ident, posicao, _ in posicoes],
+            [(str(ident), posicao) for ident, posicao, _, _ in posicoes],
             alvo=tamanho,
             excedente=excedente,
             desfecho=regra.get("tieOutcome"),
@@ -166,6 +172,20 @@ def calcular_corte(
             409,
         ) from empate
     dentro, excedente_por_empate = set(progrediram), set(excedentes)
+    # A ordem do ato já traz os grupos na sequência de prioridade: o primeiro que tem alguém com
+    # posição é o que o corte chama pela prioridade, e os outros entram para completar (T-011).
+    primeiro_grupo = next(
+        (grupo for _, posicao, _, grupo in posicoes if posicao is not None and grupo), None
+    )
+    por_id = grupos_de_prioridade.por_id(conteudo)
+
+    def por_que_entrou(grupo_id):
+        if grupo_id is None:
+            return ""
+        nome = (por_id.get(str(grupo_id)) or {}).get("name") or "Grupo de prioridade"
+        como = PELA_PRIORIDADE if grupo_id == primeiro_grupo else PARA_COMPLETAR
+        return f"{nome}: {como}"
+
     itens = [
         {
             "inscricao_id": str(ident),
@@ -175,10 +195,15 @@ def calcular_corte(
                 if str(ident) in dentro
                 else ItemDoCorte.Consequencia.FORA_DA_FAIXA
             ),
-            "motivo": _motivo(str(ident), posicao, motivo, dentro, primeira, ultima, desde),
+            "motivo": (
+                por_que_entrou(grupo)
+                if str(ident) in dentro
+                else _motivo(posicao, motivo, primeira, ultima, desde)
+            ),
+            "grupo_id": str(grupo) if grupo else None,
             "excedente_por_empate": str(ident) in excedente_por_empate,
         }
-        for ident, posicao, motivo in posicoes
+        for ident, posicao, motivo, grupo in posicoes
     ]
     return {
         "ato": ato,
@@ -235,10 +260,12 @@ def _alvo(regra, conteudo, *, perfil_id, lista_id):
     )
 
 
-def _motivo(ident, posicao, motivo_da_ordem, dentro, primeira, ultima, desde):
-    """A causa em uma frase — e quem ficou fora precisa dela mais do que quem entrou (FR-194)."""
-    if ident in dentro:
-        return ""
+def _motivo(posicao, motivo_da_ordem, primeira, ultima, desde):
+    """A causa de quem ficou fora, em uma frase (FR-194).
+
+    Quem entrou só tem motivo no Edital com grupos de prioridade: o grupo dele, e se entrou pela
+    prioridade ou para completar o número (204, FR-10818). Sem grupos, a posição já diz tudo.
+    """
     if posicao is None:
         return motivo_da_ordem or SEM_POSICAO
     if desde and posicao <= desde:

@@ -522,12 +522,17 @@ def test_a_publicacao_na_versao_6_continua_servindo_o_conteudo_literal(legado_v6
 #: **E muda com a `205`, também de propósito**: o degrau 30 escreve a ausência da pergunta sobre o
 #: município na raiz, que é verdade sobre todo Edital publicado antes dela: nenhum a fazia (205,
 #: FR-10905).
+#:
+#  **E muda com a `204`, também de propósito**: o degrau 31 escreve a lista de grupos vazia na raiz
+# e
+#: os dois `false`, no marco e na Etapa. É verdade sobre todo Edital publicado antes dela: a ordem
+#: nunca observou grupo nenhum (204, FR-10805).
 CENSO_DOS_DEGRAUS_ANTES_DA_032 = {
-    "SCHEMA_VERSION": 30,
-    "DEGRAUS": (5, 6, 21, 22, 23, 24, 25, 28),
+    "SCHEMA_VERSION": 31,
+    "DEGRAUS": (5, 6, 21, 22, 23, 24, 25, 28, 31),
     "DEGRAUS_DE_PERFIL": (7, 12, 13, 14, 15, 27),
-    "DEGRAUS_DA_RAIZ": (7, 9, 16, 26, 29, 30),
-    "DEGRAUS_DE_MARCO": (8, 10, 13),
+    "DEGRAUS_DA_RAIZ": (7, 9, 16, 26, 29, 30, 31),
+    "DEGRAUS_DE_MARCO": (8, 10, 13, 31),
     "DEGRAUS_DE_EVENTO": (11, 20, 28),
     "DEGRAUS_DE_DOCUMENTO": (9, 17, 18, 19, 26),
 }

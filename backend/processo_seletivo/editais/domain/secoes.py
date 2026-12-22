@@ -233,6 +233,8 @@ TETO = "teto de inscrições"
 # é a inscrição, e antes do lembrete, que manda ler outra seção.
 MUNICIPIO_DO_CANDIDATO = "município do candidato"
 LEMBRETE_DO_REQUERIMENTO = "lembrete do Requerimento"
+# Os grupos (204, FR-10803): abrem a seleção, porque as regras que vêm depois os citam.
+GRUPOS_DE_PRIORIDADE = "grupos de prioridade"
 REGRAS_DOS_MARCOS = "regras de classificação"
 DADOS_DO_SORTEIO = "dados do sorteio"
 ETAPAS = "etapas de avaliação"
@@ -306,7 +308,13 @@ APRESENTACAO: tuple[SecaoApresentada, ...] = (
     SecaoApresentada(
         "Como será a seleção?",
         "classificacao",
-        partes=(REGRAS_DOS_MARCOS, DADOS_DO_SORTEIO, ETAPAS, "verificacao-autodeclaracao"),
+        partes=(
+            GRUPOS_DE_PRIORIDADE,
+            REGRAS_DOS_MARCOS,
+            DADOS_DO_SORTEIO,
+            ETAPAS,
+            "verificacao-autodeclaracao",
+        ),
     ),
     # O recurso de cada marco e a forma de convocação vêm antes do texto de quem redigiu
     # (contrato do documento §5): a regra do sistema primeiro, e o canal e o modo, que são do texto,

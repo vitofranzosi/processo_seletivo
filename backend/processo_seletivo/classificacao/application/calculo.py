@@ -15,9 +15,11 @@ from processo_seletivo.classificacao.domain import universo_classificavel
 from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le, ordenar
 from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain.recortes import normalizar_recorte
 from processo_seletivo.inscricoes.models import Inscricao, ValorDeFato
 from processo_seletivo.publicacoes.application.selectors import effective_version
+from processo_seletivo.resultados.application.grupos import grupos_efetivos
 from processo_seletivo.resultados.application.prontidao import restringir_a_participantes
 from processo_seletivo.resultados.application.selectors import conteudos_das_versoes
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
@@ -92,7 +94,9 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             consulta.filter(modality_id=recorte), etapas, etapa_do_marco
         )
     inscricoes = list(
-        consulta.order_by("id").values("id", "protocolo", "nome", "identity_subject", "modality_id")
+        consulta.order_by("id").values(
+            "id", "protocolo", "nome", "identity_subject", "modality_id", "grupo_id"
+        )
     )
     inscricoes_ids = [item["id"] for item in inscricoes]
 
@@ -154,6 +158,11 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             fato["valor_data"] if fato["valor_data"] is not None else fato["valor_inteiro"]
         )
 
+    # **O grupo com que cada um entra na ordem** (204, FR-10826): o que a Etapa da comprovação
+    # registrou, ou o declarado. Só no marco que observa a prioridade — nos outros, nem a consulta.
+    prioriza = grupos_de_prioridade.prioriza(marco)
+    do_grupo = grupos_efetivos(conteudo, inscricoes) if prioriza else {}
+
     # **A decisão sobre quem tem posição mora em `universo_classificavel`**, que a prévia também
     # chama (094, D-004): uma montagem só do universo, e não duas que divergiriam em silêncio. Aqui
     # ficam as consultas — e a ordem dos Resultados de cada inscrição, que é a do `order_by` acima
@@ -165,6 +174,7 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             "nome": inscricao["nome"],
             "identity_subject": inscricao["identity_subject"],
             "modalidade_id": (str(inscricao["modality_id"]) if inscricao["modality_id"] else None),
+            "grupo_id": do_grupo.get(str(inscricao["id"])),
             "fatos": fatos_por_inscricao[inscricao["id"]],
             "resultados": resultados_por_inscricao[inscricao["id"]],
         }
@@ -174,7 +184,13 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         marco, etapas, inscritos, recorte=recorte
     )
 
-    posicoes = ordenar(classificaveis, marco.get("tiebreakers") or [])
+    # A lista já foi escolhida, e o grupo ordena dentro dela (204, FR-10820): é aqui que a reserva
+    # vem antes da prioridade — `editais/domain/grupos.py` diz o que falta confirmar sobre isso.
+    posicoes = ordenar(
+        classificaveis,
+        marco.get("tiebreakers") or [],
+        precedencia=grupos_de_prioridade.precedencia(conteudo) if prioriza else None,
+    )
     return {
         "edital": edital,
         "versao": versao,
@@ -193,6 +209,9 @@ def calcular_ordem(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "universo": {
             **_resumo_do_universo(edital, perfil, marco, versao, inscricoes, resultados),
             **({"publicacoesDefinitivasDasEtapas": definitivas} if definitivas else {}),
+            # Só no marco que prioriza: a chave a mais nos outros faria todo ato já emitido parecer
+            # calculado sobre outro universo (204, FR-10823).
+            **({"participantGroups": do_grupo} if prioriza else {}),
         },
     }
 

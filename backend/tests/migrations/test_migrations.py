@@ -727,7 +727,10 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 7 com a 114**: a `classificacao/0007` só troca a função da trigger de
         # proveniência, para aceitar a Etapa que um critério do marco compara sem enumerá-la. Não
         # cria coluna nem percorre linha (114, FR-3551).
-        "classificacao": 7,
+        # **Sobe para 8 com a 204**: a `classificacao/0008` grava na posição o grupo com que a
+        # pessoa foi ordenada, para o ato se explicar sem reler a inscrição (FR-10818). Nula nos
+        # atos de antes.
+        "classificacao": 8,
         # **Sobe para 5 com a 018**, e a justificativa é a que este teste existe para exigir: a
         # `resultados/0005` dá sucessão ao `ResultadoEtapa` — o único elo da cadeia que não a
         # tinha —, para que um recurso deferido possa superar um Resultado sem alterá-lo. Não é
@@ -744,7 +747,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 8 com a 165**: a `resultados/0008` acrescenta a sexta origem, `DELIBERACAO`,
         # e a tabela append-only dos pareceres. A constraint de origem foi **estendida**, e a
         # invariante de proveniência revista com a mesma força (165, FR-7065, T-006).
-        "resultados": 8,
+        # **Sobe para 9 com a 204**: a `resultados/0009` guarda no Resultado o grupo comprovado na
+        # Etapa indicada (FR-10825). Nula onde nada se comprovou.
+        "resultados": 9,
         # **Sobe para 11 com a 018**: a `editais/0011` acrescenta `janela_recursal` ao marco
         # classificatório — o degrau 8. É elaboração, e não divulgação: quem declara o prazo é o
         # Edital, e é por isso que o campo mora aqui e não na 017 (FR-020, FR-030).
@@ -846,7 +851,10 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 38 com a 199**: a `editais/0038` cria o contexto dos modelos de etapa — por
         # Edital em elaboração, qual modelo e em que contexto cada decisão crítica foi confirmada
         # (FR-10141). Tabela nova, só de rascunho e fora do conteúdo; mutável, fora do `M`.
-        "editais": 38,
+        # **Sobe para 39 com a 204**: a `editais/0039` cria os grupos de prioridade do Edital e diz,
+        # no marco, se a ordem os observa e, na Etapa, se é nela que o grupo se comprova (FR-10800,
+        # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
+        "editais": 39,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1012,7 +1020,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 7 com a 114**: a `classificacao/0007` só troca a função da trigger de
         # proveniência, para aceitar a Etapa que um critério do marco compara sem enumerá-la. Não
         # cria coluna nem percorre linha (114, FR-3551).
-        "classificacao": 7,
+        # **Sobe para 8 com a 204**: a `classificacao/0008` grava na posição o grupo com que a
+        # pessoa foi ordenada, para o ato se explicar sem reler a inscrição (FR-10818). Nula nos
+        # atos de antes.
+        "classificacao": 8,
         # **Sobe para 2 com a 115**: a `comissoes/0002` cria a alocação à conferência dos documentos
         # da convocação — quem da comissão confere, por Edital e Perfil, no molde da alocação à
         # Etapa. Não é a 022 tocando o que lê: é outra feature, dizendo quem confere (115, D-010).
@@ -1123,7 +1134,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 38 com a 199**: a `editais/0038` cria o contexto dos modelos de etapa — por
         # Edital em elaboração, qual modelo e em que contexto cada decisão crítica foi confirmada
         # (FR-10141). Tabela nova, só de rascunho e fora do conteúdo; mutável, fora do `M`.
-        "editais": 38,
+        # **Sobe para 39 com a 204**: a `editais/0039` cria os grupos de prioridade do Edital e diz,
+        # no marco, se a ordem os observa e, na Etapa, se é nela que o grupo se comprova (FR-10800,
+        # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
+        "editais": 39,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se
@@ -1151,7 +1165,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 12 com a 205**: a `inscricoes/0012` acrescenta onde a pessoa mora — a espécie
         # da resposta e o município —, com a restrição que recusa meia resposta. Colunas com padrão
         # vazio, que é "não perguntado", sem percorrer linha (FR-10912, FR-10917).
-        "inscricoes": 12,
+        # **Sobe para 13 com a 204**: a `inscricoes/0013` acrescenta o grupo de prioridade que a
+        # pessoa escolheu. Nula em toda inscrição de antes, que é "este Edital não tem grupos"
+        # (FR-10807).
+        "inscricoes": 13,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o
@@ -1221,7 +1238,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 8 com a 165**: a `resultados/0008` acrescenta a sexta origem, `DELIBERACAO`,
         # e a tabela append-only dos pareceres. A constraint de origem foi **estendida**, e a
         # invariante de proveniência revista com a mesma força (165, FR-7065, T-006).
-        "resultados": 8,
+        # **Sobe para 9 com a 204**: a `resultados/0009` guarda no Resultado o grupo comprovado na
+        # Etapa indicada (FR-10825). Nula onde nada se comprovou.
+        "resultados": 9,
     }
     assert set(esperadas) == set(APPS_QUE_A_022_NAO_TOCA)
     for app, quantas in esperadas.items():
