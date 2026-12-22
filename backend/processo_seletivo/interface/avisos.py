@@ -451,10 +451,97 @@ def aviso(request, aviso_id):
     )
 
 
-def avisos_do_edital(request, edital_id):
-    """Os avisos do Edital e, por marco com resultado publicado, o que ainda pode ser avisado."""
+def _resultados_publicados(edital):
+    """As publicações de resultado vigentes: o que "Avisos aos candidatos" oferece avisar (066)."""
     from processo_seletivo.divulgacao.models import PublicacaoResultado
 
+    return PublicacaoResultado.objects.filter(edital=edital, sucessoras__isnull=True)
+
+
+def _chamadas_por_publicacao(edital):
+    """As chamadas comunicadas por publicação: o que a convocação oferece avisar (`FR-1245`)."""
+    from processo_seletivo.convocacao.models import ComunicacaoEmitida
+    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
+
+    return ComunicacaoEmitida.objects.filter(
+        convocacao__edital=edital, forma=FORMA_POR_PUBLICACAO, resultado="ENVIADA"
+    )
+
+
+def ha_o_que_avisar(edital, *, conduz):
+    """O Edital tem resultado publicado ou chamada comunicada por publicação? (198, FR-10018)
+
+    **Os critérios das duas telas que avisam, e não um terceiro.** Sem nenhum dos dois, "Aviso aos
+    candidatos" levaria a uma página que diz "Nenhum resultado foi publicado neste Edital ainda", e
+    o cartão por intenção a oferecia (decisão do usuário de 21/12/2026). Duas consultas `EXISTS`,
+    a segunda só quando a primeira não acha — e só para quem envia, com a chave ligada.
+
+    **A chamada conta só para quem conduz** (segunda decisão de 21/12): a base da origem chamada é
+    a gestão da comissão (`base_do_aviso`), e a página de destino só a lista a ela
+    (`_chamadas_a_avisar`). O cartão não oferece o que a página não mostra à pessoa.
+    """
+    if _resultados_publicados(edital).exists():
+        return True
+    return conduz and _chamadas_por_publicacao(edital).exists()
+
+
+def _chamadas_a_avisar(ator, edital):
+    """As chamadas comunicadas por publicação, um item por recorte, para "Avisos aos candidatos".
+
+    **O aviso da chamada se prepara na convocação do marco**, onde já estão a lista das publicações
+    e a prévia (066, `UX-174`): o item leva até lá, à seção dele, e não refaz nada aqui (decisão do
+    usuário de 21/12/2026, 198). Um item por marco e lista, e não um por publicação: é na tela do
+    recorte que cada publicação aparece, com "já avisada". Só para quem tem a base da chamada.
+    """
+    if base_do_aviso(ator, edital.processo, origem=nomes.CHAMADA) is None:
+        return []
+    recortes = list(
+        _chamadas_por_publicacao(edital)
+        .order_by()
+        .values_list("convocacao__perfil_id", "convocacao__marco_id", "convocacao__lista_id")
+        .distinct()
+    )
+    if not recortes:
+        return []
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    return _itens_das_chamadas(edital, recortes, effective_version(edital_id=edital.id).content)
+
+
+def _itens_das_chamadas(edital, recortes, conteudo):
+    """Um item por recorte `(perfil_id, marco_id, lista_id)`, com os nomes do conteúdo vigente."""
+    from processo_seletivo.interface.destinacao_da_vaga import rotulo_do_recorte
+
+    perfis = conteudo.get("profiles") or []
+    nomes_dos_perfis = {str(perfil.get("id")): perfil.get("name") or "" for perfil in perfis}
+    nomes_dos_marcos = {
+        str(marco.get("id")): marco.get("name") or ""
+        for perfil in perfis
+        for marco in perfil.get("classificationMilestones") or []
+    }
+    itens = []
+    for perfil_id, marco_id, lista_id in recortes:
+        url = reverse("interface:convocacao", args=[edital.id, marco_id])
+        itens.append(
+            {
+                # O Perfil distingue dois marcos de mesmo nome, como "Classificação final" em
+                # cada cargo: sem ele, duas linhas iguais levariam a lugares diferentes.
+                "perfil": nomes_dos_perfis.get(str(perfil_id), ""),
+                "marco": nomes_dos_marcos.get(str(marco_id), ""),
+                "lista": rotulo_do_recorte(conteudo, perfil_id, lista_id),
+                "url": f"{url}{f'?lista={lista_id}' if lista_id else ''}#avisos-das-chamadas",
+                "chave": (str(marco_id), str(lista_id or "")),
+            }
+        )
+    # **Ordem total**: a consulta não ordena (o `distinct` pede `order_by()` vazio), e a ordem
+    # física das linhas muda com a limpeza dos casos transacionais. Os identificadores desempatam.
+    return sorted(
+        itens, key=lambda item: (item["perfil"], item["marco"], item["lista"], item["chave"])
+    )
+
+
+def avisos_do_edital(request, edital_id):
+    """Os avisos do Edital e, por marco com resultado publicado, o que ainda pode ser avisado."""
     ator = identidade.ator_da_sessao(request)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -465,9 +552,7 @@ def avisos_do_edital(request, edital_id):
     pode_avisar = base_do_aviso(ator, processo, origem=nomes.RESULTADO) is not None
     marcos = []
     vistos = set()
-    for publicacao in PublicacaoResultado.objects.filter(
-        edital=edital, sucessoras__isnull=True
-    ).order_by("publicado_em"):
+    for publicacao in _resultados_publicados(edital).order_by("publicado_em"):
         if publicacao.marco_id in vistos:
             continue
         vistos.add(publicacao.marco_id)
@@ -489,6 +574,8 @@ def avisos_do_edital(request, edital_id):
                 "edital": edital,
                 "avisos": avisos_selectors.avisos_do_edital(edital),
                 "marcos": marcos,
+                # As chamadas comunicadas por publicação, para quem as avisa (198, 21/12/2026).
+                "chamadas": _chamadas_a_avisar(ator, edital),
                 "pode_avisar": pode_avisar,
                 "habilitado": envio_habilitado(),
                 "natureza_rotulo": previa.NATUREZA_POR_EXTENSO,
@@ -743,20 +830,13 @@ def chamadas_publicadas(ator, edital, marco_id, lista_id):
     individual não tem comunicação por publicação, e a lista sai vazia (`FR-1245`).
     """
     from processo_seletivo.avisos.models import Aviso
-    from processo_seletivo.convocacao.models import ComunicacaoEmitida
-    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 
     if base_do_aviso(ator, edital.processo, origem=nomes.CHAMADA) is None:
         return {"habilitado": envio_habilitado(), "itens": []}
     por_referencia = {}
     for referencia, comunicacao_id, convocacao_id in (
-        ComunicacaoEmitida.objects.filter(
-            convocacao__edital=edital,
-            convocacao__marco_id=marco_id,
-            convocacao__lista_id=lista_id,
-            forma=FORMA_POR_PUBLICACAO,
-            resultado="ENVIADA",
-        )
+        _chamadas_por_publicacao(edital)
+        .filter(convocacao__marco_id=marco_id, convocacao__lista_id=lista_id)
         .order_by("enviado_em", "id")
         .values_list("referencia_da_publicacao", "id", "convocacao_id")
     ):

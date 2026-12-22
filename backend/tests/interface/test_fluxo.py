@@ -268,24 +268,24 @@ def test_cancelado_sai_da_trilha_em_vez_de_avancar(client, seletor_ligado, edita
 def test_encerrar_nao_se_parece_com_cancelar(
     client, seletor_ligado, api_client, manager_headers, process_payload
 ):
-    """Encerrado é conclusão regular; só a interrupção recebe tratamento de perigo."""
+    """Encerrado é conclusão regular; só a interrupção recebe tratamento de perigo.
+
+    No Centro, desde a 198, os dois são links em peso fraco em "Precisa fazer outra coisa?", e
+    nenhum tem aparência de botão — nem de perigo (UX-1702, D-006). O que continua: os dois marcados
+    irreversíveis. O tratamento de perigo do cancelar vive na página anterior e na tela do ato.
+    """
     publicado = publish_original(api_client, manager_headers, process_payload)
     identificar(client, "marcia.gestora", ["gestor"])
     corpo = client.get(reverse("interface:detalhe", args=[publicado.id])).content.decode()
 
     import re
 
-    botoes = dict(
-        (rotulo, classe)
-        for classe, rotulo in re.findall(
-            # Depois do `href`, a marca como descrição (090, `FR-2060`).
-            r'class="botao ([^"]*)"\s+href="[^"]*"[^>]*>(Encerrar|Cancelar)</a>',
-            corpo,
-        )
-    )
-    assert "perigoso" in botoes["Cancelar"], "cancelar é interrupção e recebe tratamento próprio"
-    assert "perigoso" not in botoes["Encerrar"], "encerrar é conclusão regular"
-    assert corpo.count("irreversível") >= 2, "ambos seguem marcados como irreversíveis"
+    cartao = corpo.split('id="outra-coisa"', 1)[1].split("</section>", 1)[0]
+    for rotulo in ("Encerrar", "Cancelar"):
+        linha = re.search(rf'<a href="[^"]*">{rotulo}</a>([^<]*<span[^>]*>[^<]*</span>)', cartao)
+        assert linha, rotulo
+        assert "irreversível" in linha.group(1), rotulo
+    assert "botao" not in cartao and "perigoso" not in cartao
 
 
 @pytest.mark.django_db

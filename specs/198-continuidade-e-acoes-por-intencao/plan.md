@@ -21,8 +21,9 @@ respondiam como a regra pede, e 38 mudam.
 **B — intenção (OP-2).** No Centro, abaixo de "O que fazer agora", o cartão "Precisa fazer outra
 coisa?" reparte o conjunto de ações que a página já calcula (a `104`) em cinco intenções, com o nome da
 intenção e o do GPS. O que não existe, está desligado, é incompatível com o estado ou está desabilitado
-não aparece. A linha que a pessoa não pode praticar aparece só a quem conduz, com o papel (`Q-OP-1`). **B só
-entra em implementação depois da validação** (`Q-OP-3`) e do merge de A.
+não aparece. A linha que a pessoa não pode praticar aparece só a quem conduz, com o papel (`Q-OP-1`). Em
+18/12, **B só entraria em implementação depois da validação** (`Q-OP-3`) e do merge de A; em 21/12 o
+usuário o adiantou, e a validação olha o cartão no sistema (FR-10025), com o PR em rascunho.
 
 ## Technical Context
 
@@ -164,7 +165,7 @@ mais uma função em `views.py`, que passa de catorze mil linhas; o resto são m
 `recurso-instruir` é a da tela própria. O #647 e o #648 não tocam o que A usa (a publicação das
 inscrições recebe o "Em seguida" sem recorte, R-002).
 
-## Como o incremento B se faz (depois da validação)
+## Como o incremento B se faz (adiantado em 21/12; a validação vem depois, no sistema)
 
 1. `acoes.por_intencao(conjunto, *, comunicados, avisos, conduz)` devolve as cinco intenções, cada
    uma com as linhas praticáveis (a `Acao` da `104`, sem motivo) e, se `conduz` (`Q-OP-1`), as

@@ -39,7 +39,7 @@ volta ao Centro vem ao lado.
 Impedimentos, Conclusões, Resultados e Encaminhar ao vivo. "Alocação por Etapa" continua na página do
 Processo.
 
-## 4. O cartão "Precisa fazer outra coisa?" (incremento B, depois da validação)
+## 4. O cartão "Precisa fazer outra coisa?" (incremento B)
 
 Dentro da coluna de "O que fazer agora", depois dela; empilha no estreito (UX-1701).
 
@@ -64,9 +64,22 @@ publicação."* Nenhuma linha nomeia permissão (FR-10020).
 
 **O que nunca aparece** (FR-10018): a ação que não existe para o Edital (inscrições antes da
 publicação), a de chave desligada (comunicado, suspensão), a incompatível com o estado (retificar o
-encerrado, suspender sem período aberto), e a que a `104` desabilita com motivo.
+encerrado, suspender sem período aberto), e a que a `104` desabilita com motivo. Desde 21/12, também o aviso aos candidatos sem resultado publicado nem chamada comunicada por publicação. "Retomar as inscrições" é a exceção ao lugar só: continua também ao lado do estado das inscrições (FR-10023).
 
 **Sem nenhuma linha**, o cartão não aparece (FR-10022).
+
+**"Avisos aos candidatos", a página de destino do aviso** (segunda decisão de 21/12, FR-10017):
+além dos resultados publicados, a quem conduz:
+
+```text
+Chamadas publicadas
+  ‹Perfil› · ‹marco› · lista «‹lista›»: avisar pela convocação do marco  ← à seção do aviso
+  (com o envio desligado: "envio de avisos desabilitado nesta instalação", sem link)
+A prévia do aviso, e a lista das publicações já avisadas, ficam na convocação.
+```
+
+Com chamada e sem resultado, "Resultados publicados" não aparece, e com ele o "Nenhum resultado foi
+publicado neste Edital ainda".
 
 ## 5. Minhas atividades (FR-10024)
 

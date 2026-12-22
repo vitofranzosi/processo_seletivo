@@ -7,8 +7,11 @@
 **Status**: Especificada, clarificada, planejada e com tarefas em 18/12/2026 ([plano](plan.md),
 [pesquisa](research.md), [tarefas](tasks.md)). As três perguntas `Q-OP-` foram respondidas pelo
 usuário no mesmo dia, todas na recomendada. O **incremento A** foi implementado em 18/12, na branch
-`claude/198-implementacao-continuidade` (T001 a T029 do [tasks](tasks.md)); o **B** espera a validação
-com a equipe ([validação](validacao-com-a-equipe.md)).
+`claude/198-implementacao-continuidade` (T001 a T029 do [tasks](tasks.md)) e mergeado (#653). Em
+21/12/2026 o usuário decidiu adiantar o **B**, sem esperar a validação com a equipe: ela passa a ser
+feita no sistema, sobre o cartão implementado (`Q-OP-3`, revista; FR-10025). O B foi implementado em
+21/12, na branch `claude/198-b-acoes-por-intencao-efa36d` (T031 a T037 do [tasks](tasks.md)), em PR
+de rascunho até a validação olhar o cartão.
 
 **Input**: o bloco **Operação** do
 [plano de evolução da auditoria de experiência operacional de 17/12/2026](../../doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md)
@@ -94,6 +97,50 @@ O usuário aceitou as três recomendações ("Aceito as três"):
   aparece num lugar só (`Q-OP-2`, alternativa A; FR-10023).
 - Q: O cartão por intenção espera a validação? → A: **Sim.** O incremento B espera a validação com a
   equipe; o A segue já (`Q-OP-3`, alternativa A; FR-10025).
+
+### Session 2026-12-21 (a chamada sem resultado vigente: a página de destino muda)
+
+A segunda revisão do #661 achou alcançável uma chamada comunicada por publicação sem resultado
+publicado vigente: a convocação exige ordem vigente e apuração, e a apuração, o quadro de vagas
+publicado — nenhuma exige `PublicacaoResultado`. Nesse estado, a linha "Aviso aos candidatos" levava
+a uma página que não listava chamadas. Levadas ao usuário duas saídas (o cartão contar só o
+resultado; ou a linha levar à convocação de um marco), ele escolheu uma terceira, em 21/12/2026:
+*"Preservem o critério 'resultado publicado vigente ou chamada comunicada por publicação'. Corrijam a
+página de destino para oferecer também o acesso ao aviso da chamada. Atualizem a spec e cubram o
+caso de chamada sem resultado vigente, verificando que o link permite chegar à prévia correta."*
+
+- Q: O que a página "Avisos aos candidatos" oferece de uma chamada? → A: **O acesso ao aviso dela**:
+  uma linha por marco e lista com chamada comunicada por publicação, que leva à seção do aviso na
+  convocação do marco, onde a prévia já está (FR-10017). Nada se refaz na página.
+- Q: Quem vê a chamada? → A: **Quem tem a base da origem chamada** — a gestão da comissão
+  (`base_do_aviso`), as permissões de hoje. Para quem só publica resultado, a chamada não aparece
+  na página nem faz a linha do cartão aparecer (FR-10018).
+
+### Session 2026-12-21 (decisões do usuário sobre a revisão do #661)
+
+Duas propostas da revisão do PR do B foram levadas ao usuário, que respondeu, em 21/12/2026:
+*"Aceito as duas"*. A terceira questão da revisão — o cartão na primeira dobra a 1440 × 900
+(UX-1701 × R-011) — continua aberta, e o layout não muda até ela.
+
+- Q: "Aviso aos candidatos" aparece no cartão quando o Edital ainda não tem o que avisar? → A:
+  **Não.** A linha sai de "Informar os candidatos" enquanto o Edital não tiver resultado publicado
+  nem chamada comunicada por publicação — os critérios das duas telas que avisam, e não uma regra
+  paralela (FR-10017, FR-10018). Antes, a linha levava a uma página que dizia "Nenhum resultado foi
+  publicado neste Edital ainda".
+- Q: "Retomar as inscrições" deixa a linha do estado das inscrições, para ficar num lugar só? → A:
+  **Não.** O link continua também ao lado de "Inscrições suspensas desde…", como a `194` decidiu em
+  17/12; é a única exceção à regra de um lugar só (FR-10023).
+
+### Session 2026-12-21 (decisão do usuário: o B não espera a validação)
+
+Nas palavras do usuário, em 21/12/2026: *"quero avançar, comece pelo incremento B"*.
+
+- Q: O cartão por intenção continua esperando a validação com a equipe? → A: **Não.** O B se implementa
+  já, e a validação passa a ser feita no sistema, com o cartão de verdade, e não com o protótipo W2 —
+  na prática, a alternativa **B** da `Q-OP-3`, com o risco que ela nomeia: refazer o cartão se a
+  validação o recusar. Por isso o PR do B sobe como **rascunho**, até a equipe olhar o cartão. A
+  resposta de 18/12 (alternativa A) fica registrada acima; a FR-10025 diz as duas. Nenhum outro
+  requisito muda: `Q-OP-1` e `Q-OP-2` continuam na alternativa A.
 
 ### Session 2026-12-18 (`/speckit-clarify`)
 
@@ -239,8 +286,9 @@ retificar"*. Depois, ao lado de "O que fazer agora", o cartão **"Precisa fazer 
 "Corrigir o Edital ou mudar uma data", que leva à Retificação a quem pode, e diz "quem elabora
 Retificações propõe; depois, homologação e publicação" a quem conduz e não pode (`Q-OP-1`).
 
-**Why this priority**: é o achado B1/B2, mas depende de validação (`Q-OP-3`, decidida: B espera a
-validação): a hipótese de que a pessoa procura pela intenção, no alto, ainda não foi vista com gente.
+**Why this priority**: é o achado B1/B2, mas depende de validação: a hipótese de que a pessoa procura
+pela intenção, no alto, ainda não foi vista com gente. Em 18/12, B esperaria a validação (`Q-OP-3`,
+alternativa A); em 21/12 o usuário o adiantou, e a validação olha o cartão já no sistema (FR-10025).
 
 **Independent Test**: no C13, como Elaborador, o cartão tem a linha com link para a Retificação; como
 presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
@@ -365,10 +413,26 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
      mostra antes o que ainda está em aberto.
 - **FR-10017**: O cartão MUST ler o **mesmo conjunto de ações** que a página já calcula (a `104`), mais
   as permissões de comunicado e de aviso que o Centro já lê. MUST NOT existir regra de disponibilidade
-  nova: o cartão reparte e nomeia, e não decide.
+  nova: o cartão reparte e nomeia, e não decide. *Desde 21/12 (decisão do usuário):* o aviso pede
+  também **algo a avisar** — resultado publicado vigente, o critério da tela "Avisos aos candidatos",
+  ou chamada comunicada por publicação, o da tela da convocação —, lido pelos mesmos critérios das
+  duas telas, e não por uma regra própria do cartão. Custa até duas consultas `EXISTS`, só a quem
+  envia aviso com a chave ligada e o Processo ativo (SC-3806). O critério mede **"existe resultado
+  vigente"**, e não "há natureza ainda não avisada": com tudo já avisado, a linha continua, a tela
+  diz "nada novo a avisar", e o reenvio fica na página de cada aviso. Perguntar pelas naturezas
+  pendentes (`naturezas_pendentes`) custaria uma consulta por marco. *Desde a segunda decisão de
+  21/12:* a página de destino, "Avisos aos candidatos", MUST listar também as chamadas comunicadas
+  por publicação — uma linha por marco e lista, com o mesmo filtro da convocação —, e cada linha MUST
+  levar à seção do aviso na convocação do marco, de onde a prévia da chamada certa se abre. Com
+  chamada e sem resultado, a página MUST NOT dizer "Nenhum resultado foi publicado".
 - **FR-10018**: Uma linha MUST NOT aparecer quando a ação não existe para o Edital, quando a chave que
   a liga está desligada no ambiente, ou quando o estado do Edital não a permite — nem em texto, nem
-  desabilitada. A ação que a `104` mostra desabilitada com motivo MUST NOT aparecer no cartão.
+  desabilitada. A ação que a `104` mostra desabilitada com motivo MUST NOT aparecer no cartão. O aviso
+  sem resultado publicado nem chamada comunicada por publicação conta como incompatível com o estado
+  (decisão de 21/12, FR-10017): a linha não aparece; a consulta do histórico dos avisos continua em
+  "Ações e consultas do Edital", para quem a lê. A chamada MUST contar só para quem tem a base da
+  origem chamada (a gestão da comissão): o cartão não oferece o que a página de destino não mostra
+  àquela pessoa (segunda decisão de 21/12).
 - **FR-10019**: A linha que a pessoa pode praticar MUST levar à tela do ato, onde a autorização e a
   confirmação continuam sendo as de hoje. Nenhuma linha MUST praticar ato.
 - **FR-10020**: A linha de uma ação que existe, está ligada e é compatível com o estado, mas não é da
@@ -380,16 +444,23 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   ao chegar.
 - **FR-10022**: Sem nenhuma linha para a pessoa, o cartão MUST NOT aparecer.
 - **FR-10023**: As ações que vão para o cartão MUST sair de "Ações e consultas do Edital" e de
-  "Interromper o Edital", e cada ação MUST aparecer num lugar só (`Q-OP-2`).
+  "Interromper o Edital", e cada ação MUST aparecer num lugar só (`Q-OP-2`). **Exceção** (decisão do
+  usuário de 21/12): "Retomar as inscrições" MUST continuar também ao lado do estado das inscrições
+  ("Inscrições suspensas desde…"), como a `194` decidiu em 17/12 — ali o link responde ao estado que
+  a linha anuncia, no lugar em que a pessoa lê que o recebimento parou, e não é uma segunda lista de
+  ações.
 - **FR-10024**: A nota de cobertura de Minhas atividades, que hoje manda as ações por intenção "ao
   Centro de Controle de cada Edital", MUST passar a nomear o cartão ("Precisa fazer outra coisa?, no
   Centro de cada Edital").
 
 #### C. Validação e governança
 
-- **FR-10025**: O incremento B MUST ser validado com a equipe **antes** da implementação (`Q-OP-3`),
-  com o roteiro de [validacao-com-a-equipe.md](validacao-com-a-equipe.md). O
-  incremento A MUST NOT esperar a validação.
+- **FR-10025**: O incremento B MUST ser validado com a equipe, com o roteiro de
+  [validacao-com-a-equipe.md](validacao-com-a-equipe.md). O incremento A MUST NOT esperar a validação.
+  *Redação de 18/12 (`Q-OP-3`, alternativa A):* a validação vinha **antes** da implementação de B.
+  *Desde 21/12 (decisão do usuário, alternativa B na prática):* B se implementa antes, e a validação
+  olha o cartão **no sistema**; o PR de B MUST ficar em rascunho até ela, e o que ela recusar MUST
+  voltar à spec antes de o cartão mudar.
 - **FR-10026**: A seção "Operação e ajuda" (a governança aprovada em 17/12) MUST constar do plano: o
   que esta spec muda em fluxo existente e em ajuda contextual, e o que os tutoriais da operação (onda
   5) passam a poder descrever.
@@ -436,7 +507,9 @@ Nenhuma entidade nova, nenhuma migration. O que se lê:
   mostra ação inexistente, de chave desligada ou incompatível com o estado — conferido por teste em
   cada cenário e por papel.
 - **SC-3806**: O custo de consulta do Centro não cresce com o cartão (ele lê o conjunto que a página já
-  calculou); o custo da resposta de ato com o bloco é medido e preso em teste.
+  calculou); o custo da resposta de ato com o bloco é medido e preso em teste. *Desde 21/12:* a
+  exceção é a pergunta "há o que avisar?" (FR-10017), até duas consultas `EXISTS`, só para quem envia
+  aviso — medida e presa em teste.
 
 ## Decisões
 
@@ -445,7 +518,8 @@ Nenhuma entidade nova, nenhuma migration. O que se lê:
 O bloco Operação é uma spec, e não duas: as duas metades leem as mesmas fontes (o andamento da `127`
 e o conjunto de ações da `104`), usam os mesmos nomes de papel e se validam na mesma sessão, nos mesmos
 cenários. A entrega continua em dois PRs: **A** (continuidade) primeiro; **B** (intenção) depois de A
-mergeado e da validação (`Q-OP-3`).
+mergeado. Em 18/12, B esperaria também a validação (`Q-OP-3`); desde 21/12, a validação olha o B já
+implementado (FR-10025).
 
 ### D-002 — "Em seguida" é o Centro recortado, e não derivação nova
 

@@ -363,6 +363,18 @@ def proximo_numero(edital):
     return (maior["maior"] or 0) + 1
 
 
+def aberta_no_historico(historico):
+    """A suspensão sem retomada, tirada do histórico que a tela já leu — no máximo uma (FR-9602).
+
+    `retomada` vem pelo `select_related` de `historico`; ausente, o acesso é `AttributeError`.
+    """
+    return next((ato for ato in historico if getattr(ato, "retomada", None) is None), None)
+
+
+def _aberta(edital, historico):
+    return _aberta_do_edital(edital) if historico is None else aberta_no_historico(historico)
+
+
 def _aberta_do_edital(edital):
     return (
         SuspensaoDasInscricoes.objects.filter(edital=edital, retomada__isnull=True)
@@ -449,14 +461,17 @@ def _recusa_da_suspensao(edital, versao, agora, aberta):
     return None
 
 
-def motivo_para_nao_suspender(edital, agora=None):
-    """A frase da recusa, para o cartão do Centro dizer por que não há o que suspender (UX-1400)."""
+def motivo_para_nao_suspender(edital, agora=None, *, historico=None):
+    """A frase da recusa, para o cartão do Centro dizer por que não há o que suspender (UX-1400).
+
+    `historico`, o de `historico(edital)` que a tela já leu, poupa a consulta da suspensão aberta.
+    """
     agora = agora or timezone.now()
     try:
         versao = _versao(edital, agora)
     except DomainError:
         return "O Edital não tem versão publicada."
-    recusa = _recusa_da_suspensao(edital, versao, agora, _aberta_do_edital(edital))
+    recusa = _recusa_da_suspensao(edital, versao, agora, _aberta(edital, historico))
     return recusa.detail if recusa is not None else ""
 
 
@@ -946,9 +961,9 @@ def _recusa_da_retomada(edital, versao, agora, aberta):
     return None
 
 
-def motivo_para_nao_retomar(edital, agora=None):
+def motivo_para_nao_retomar(edital, agora=None, *, historico=None):
     agora = agora or timezone.now()
-    recusa = _recusa_da_retomada(edital, _versao(edital, agora), agora, _aberta_do_edital(edital))
+    recusa = _recusa_da_retomada(edital, _versao(edital, agora), agora, _aberta(edital, historico))
     return recusa.detail if recusa is not None else ""
 
 

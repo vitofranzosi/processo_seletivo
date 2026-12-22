@@ -4,7 +4,8 @@ O que só o navegador mede, e o cliente de teste não vê:
 
 - **a página única** (UX-1402): o motivo, a prévia, e o botão de publicar que desabilita quando o
   motivo muda depois da prévia (sem o script, é o servidor que recusa);
-- **os cenários 1 e 2 do quickstart**: suspender pelo cartão "Interromper o Edital", ler a página
+- **os cenários 1 e 2 do quickstart**: suspender pelo cartão "Precisa fazer outra coisa?" (desde a
+  `198`; antes, "Interromper o Edital"), ler a página
   pública no celular, retomar, e a página voltar;
 - **o celular**: a página pública e a de suspender a 375 px, sem rolagem horizontal;
 - **a CSP**: nenhuma violação, que no servidor não deixa rastro.
@@ -78,10 +79,10 @@ def test_suspender_ler_no_celular_e_retomar(navegador, live_server, edital):
     gestao = _pagina(navegador, live_server)
     gestao.goto(live_server.url + reverse("interface:detalhe", args=[edital.id]))
 
-    # Cenário 1: pelo cartão "Interromper o Edital", que diz a ação reversível.
-    gestao.get_by_text("Interromper o Edital").click()
-    expect(gestao.get_by_text("reversível", exact=True)).to_be_visible()
-    gestao.get_by_role("link", name="Suspender as inscrições").click()
+    # Cenário 1: pelo cartão "Precisa fazer outra coisa?", que diz a ação reversível (198).
+    cartao = gestao.locator("#outra-coisa")
+    expect(cartao.get_by_text("reversível: a retomada é publicada", exact=False)).to_be_visible()
+    cartao.get_by_role("link", name="Suspender as inscrições").click()
     expect(gestao.get_by_role("heading", name="O que a suspensão faz")).to_be_visible()
     publicar = _publicar(
         gestao, "Reavaliação da viabilidade de um dos polos.", "Publicar a suspensão"

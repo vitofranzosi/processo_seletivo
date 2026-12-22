@@ -127,7 +127,8 @@ def test_as_telas_nao_sao_armazenaveis_pelo_navegador(gestor, selecao, inscricao
 def test_o_edital_oferece_inscricoes_depois_de_publicado(gestor, selecao, inscricao_enviada):
     corpo = gestor.get(reverse("interface:detalhe", args=[selecao.id])).content.decode()
 
-    assert "Inscrições recebidas" in corpo
+    # Desde a 198 (FR-10016), pela intenção, em "Precisa fazer outra coisa?".
+    assert "Ver as inscrições recebidas" in corpo
     assert reverse("interface:inscricoes", args=[selecao.id]) in corpo
 
 
@@ -216,8 +217,8 @@ def test_a_acao_do_edital_conta_apenas_as_inscricoes_enviadas(
     """
     corpo = gestor.get(reverse("interface:detalhe", args=[selecao.id])).content.decode()
 
-    assert "Inscrições recebidas (1)" in corpo
-    assert "Inscrições recebidas (2)" not in corpo
+    assert "Ver as inscrições recebidas (1)" in corpo
+    assert "inscrições recebidas (2)" not in corpo
 
 
 @pytest.mark.django_db(transaction=True)

@@ -18,7 +18,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.coincidencias.application import selectors as coincidencias
-from processo_seletivo.interface import acoes, andamento, centro, quem_faz_o_que
+from processo_seletivo.interface import acoes, andamento, centro, comunicados, quem_faz_o_que
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
 
@@ -29,6 +29,35 @@ def _linha_da_validade(edital):
     from processo_seletivo.divulgacao.application import validade
 
     return validade.frase_da_gestao(validade.situacao_da_validade(edital, timezone.now()))
+
+
+def _por_intencao(leitura):
+    """O cartão "Precisa fazer outra coisa?" (198, OP-2): o conjunto da `104`, repartido.
+
+    Nenhuma consulta para quem pratica o que o cartão mostra (SC-3806): a condução e o Processo
+    ativo vêm do alcance que o andamento já leu, e o comunicado, do bloco que a página já montou.
+    O aviso é a pergunta de `base_do_aviso` para o resultado — o papel que envia, ou a condução —,
+    com a chave do envio (FR-10018), o Processo que ainda aceita avisos e, desde 21/12, algo a
+    avisar (`avisos.ha_o_que_avisar`): uma ou duas consultas, só para quem envia.
+    """
+    from processo_seletivo.avisos.application.comando import envio_habilitado
+    from processo_seletivo.interface import avisos
+
+    edital, alcance = leitura.edital, leitura.andamento.alcance
+    aviso = (
+        envio_habilitado()
+        and alcance.ativo
+        and (leitura.ator.can("aviso:enviar") or alcance.conduz)
+        and avisos.ha_o_que_avisar(edital, conduz=alcance.conduz)
+    )
+    return acoes.por_intencao(
+        edital,
+        leitura.conjunto,
+        comunicado=comunicados.no_cartao_por_intencao(edital, leitura.comunicados_no_centro),
+        aviso=aviso,
+        conduz=alcance.conduz,
+        suspensoes=(leitura.suspensao_no_centro or {}).get("historico"),
+    )
 
 
 def desenhar(request, leitura):
@@ -42,6 +71,7 @@ def desenhar(request, leitura):
         alcance=dados.alcance,
     )
     abertas, no_edital = coincidencias.casos_na_fila(ator=leitura.ator, edital=edital)
+    intencoes = _por_intencao(leitura)
     return render(
         request,
         "interface/centro_do_edital.html",
@@ -81,7 +111,10 @@ def desenhar(request, leitura):
             "retificacoes_em_curso": leitura.em_curso,
             "participantes": leitura.participantes,
             "pendencias": leitura.pendencias,
-            "grupo": acoes.hierarquia(leitura.conjunto),
+            # O que foi para "Precisa fazer outra coisa?" sai daqui: cada ação num lugar só (198,
+            # FR-10023). A ação com motivo fica, como estava (FR-10018).
+            "grupo": acoes.hierarquia(intencoes.restantes(leitura.conjunto)),
+            "intencoes": intencoes,
             "pode_ver_avisos": leitura.pode_ver_avisos,
             # A fila precisa ser encontrável pela navegação normal; a autorização da própria fila
             # continua sendo a barreira, e a contagem não existe para quem não alcança caso algum.

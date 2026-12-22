@@ -891,3 +891,33 @@ Esta atualização fecha o que ficou sem descrição depois dos merges de 17 a 2
 - **A 203 (o Guia do GPS, #669) entrou na contagem e não está descrita**: é só especificação, plano e tarefas, com perguntas respondidas pelo usuário em 21/12.
 - **A 198, incremento B (#661), não está mergeada**: é rascunho, e o texto da Visão dele está na branch.
 - **Não verificado:** que o guardião do arquivo recusa um modelo real, porque não há nenhum; o que se exerce é o modelo sintético de teste.
+
+# Atualização de 21/12/2026 da Visão do Sistema: as ações por intenção no Centro (198, incremento B)
+
+Esta atualização documenta o incremento B da spec 198, as ações por intenção (OP-2 do plano da auditoria de 17/12). Em 18/12 ele esperaria a validação com a equipe; em 21/12 o usuário o adiantou (*"quero avançar, comece pelo incremento B"*), e a validação passa a olhar o cartão no sistema. O PR fica em rascunho até ela.
+
+## O que mudou na documentação
+
+- **Subseção nova, `#acoes-por-intencao`**, dentro de `#continuidade-depois-do-ato`. Ela descreve:
+  - o cartão "Precisa fazer outra coisa?", que reparte o conjunto de ações da 104 em cinco intenções;
+  - o que não aparece, nem em texto;
+  - a linha de quem conduz e não pode, com o papel;
+  - as ações que saem de "Ações e consultas do Edital" e de "Interromper o Edital".
+- O aviso "O que a 198 deixa aberto" deixou de dizer que o B espera a validação.
+
+## Como foi conferido
+
+- `tests/interface/test_acoes_por_intencao.py` confere a repartição sem banco.
+- `tests/integration/treinamento/test_acoes_por_intencao_nos_cenarios.py` confere o cartão no HTML, no C02, no C13 e no C14, por papel, com as chaves desligadas, e que o Centro custa as mesmas consultas com e sem ele.
+
+## Limites registrados
+
+- Ninguém da equipe viu o cartão. O roteiro da Parte 1 da validação está em `specs/198-*/validacao-com-a-equipe.md`.
+- O C13 não constitui comissão: a "presidência sem papel na unidade" do roteiro não existe nele sem montá-la à mão.
+
+## Decisões do usuário sobre a revisão do #661 (21/12/2026, *"Aceito as duas"*)
+
+- **O aviso sem nada a avisar sai do cartão.** "Aviso aos candidatos" só aparece com resultado publicado ou chamada comunicada por publicação, pelos critérios das duas telas que avisam. Para quem envia aviso, isso custa até duas consultas `EXISTS`, medidas e presas em teste. Sobre a `main` com o #660 (161), o detalhe mede 62 no sorteio e 75 na pontuação, com os dois blocos, e os tetos ficaram em 75 e 90.
+- **"Retomar as inscrições" continua também ao lado do estado das inscrições.** É a única exceção à regra de um lugar só (FR-10023).
+- A primeira dobra a 1440 × 900 continua aberta. O teste dela está preparado no navegador, como falha esperada estrita.
+- **A chamada sem resultado vigente** (segunda decisão de 21/12). A revisão achou esse estado alcançável. O critério do cartão ficou como estava, e a página "Avisos aos candidatos" passou a listar as chamadas comunicadas por publicação a quem conduz, levando à convocação do marco, onde está a prévia. A chamada não conta para quem só publica resultado. A lista custa à página três consultas, medidas e presas em teste.

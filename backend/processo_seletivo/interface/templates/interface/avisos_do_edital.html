@@ -10,7 +10,7 @@
 <p class="aviso" role="status"><strong>O envio de avisos está desabilitado nesta instalação.</strong> Ele depende da validação institucional de proteção de dados e da infraestrutura de correio.</p>
 {% endif %}
 
-{% if pode_avisar %}
+{% if pode_avisar and marcos or pode_avisar and not chamadas %}
 <section aria-labelledby="titulo-resultados">
   <h2 id="titulo-resultados">Resultados publicados</h2>
   {% if marcos %}
@@ -25,6 +25,19 @@
   <p class="vazio">Nenhum resultado foi publicado neste Edital ainda.</p>
   {% endif %}
   <p class="ajuda">A chamada de convocação publicada é avisada pela tela da convocação do marco.</p>
+</section>
+{% endif %}
+
+{% comment %} As chamadas comunicadas por publicação, a quem conduz (198, decisão do usuário de 21/12/2026): o aviso se prepara, com a prévia, na convocação do marco, e cada item leva à seção dele lá. {% endcomment %}
+{% if chamadas %}
+<section aria-labelledby="titulo-chamadas">
+  <h2 id="titulo-chamadas">Chamadas publicadas</h2>
+  <ul>
+  {% for chamada in chamadas %}
+    <li>{% if chamada.perfil %}{{ chamada.perfil }} · {% endif %}{{ chamada.marco|default:"Marco" }}{% if chamada.lista %} · lista «{{ chamada.lista }}»{% endif %}: {% if habilitado %}<a class="acao" href="{{ chamada.url }}">avisar pela convocação do marco</a>{% else %}<span class="nenhuma">envio de avisos desabilitado nesta instalação</span>{% endif %}</li>
+  {% endfor %}
+  </ul>
+  <p class="ajuda">A prévia do aviso, e a lista das publicações já avisadas, ficam na convocação.</p>
 </section>
 {% endif %}
 

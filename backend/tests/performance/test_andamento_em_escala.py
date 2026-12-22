@@ -25,9 +25,13 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 #: deriva **não foi investigada** (A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`).
 #: Sobre ela, o bloco "Quem faz o quê" da `161` acrescenta 5 e 6 consultas a quem vê a matriz, fixas
 #: (FR-6923 da `161`, com teste próprio). Medido 60 e 73 com o bloco; os tetos são essa medição
-#: com a folga de ~20%.
-TETO_DO_SORTEIO = 72
-TETO_DA_PONTUACAO = 88
+#: com a folga de ~20%. **O cartão "Precisa fazer outra coisa?" da `198`** acrescenta 2 e 2: a
+#: pergunta "há o que avisar?" (FR-10017), duas consultas `EXISTS` a quem envia aviso quando não
+#: há resultado publicado nem chamada, como nos dois certames (teste próprio em
+#: `test_acoes_por_intencao_nos_cenarios.py`). Medido 62 e 75 com os dois blocos, em 21/12/2026,
+#: sobre a `main` em `4595bd04`; os tetos são essa medição com a folga de ~20%, para cima.
+TETO_DO_SORTEIO = 75
+TETO_DA_PONTUACAO = 90
 #: A convocação lê, por lista apurada, a leitura do recorte e as três prévias da tela, e cada uma
 #: relia a versão vigente (item 9 da revisão do B1): 199 consultas num Perfil de três listas. Desde
 #: a `160` (R-009) a versão é lida uma vez por requisição, e o detalhe mede 152 — o teto baixou de

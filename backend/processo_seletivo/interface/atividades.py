@@ -120,20 +120,21 @@ FORA_DA_PAGINA = frozenset({a.AVALIAR, a.RECURSO})
 
 #: A nota de cobertura (FR-6871 da `160`; FR-9836 da `196`): diz só o que fica de fora depois da
 #: `196` — as ações por intenção e o que está com outra pessoa —, e não o que a página passou a
-#: cobrir. Uma frase sempre à vista, e o resto num `details`.
+#: cobrir. Uma frase sempre à vista, e o resto num `details`. Desde a `198` (FR-10024), ela nomeia
+#: o cartão do Centro onde essas ações moram.
 COBERTURA = (
     "Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação "
     "ou pelo seu papel na unidade. As ações que você decide fazer, sem que o certame as exija, "
-    "ficam no Centro de Controle de cada Edital."
+    "ficam em «Precisa fazer outra coisa?», no Centro de Controle de cada Edital."
 )
 #: "Onde encontro as outras operações?": `(o quê, preposição, destino, complemento, rota)`.
 ONDE_ENCONTRAR = (
     (
         "Retificar por iniciativa, avisar os candidatos, encerrar o Edital e as outras ações que "
         "o certame permite sem exigir",
-        "no",
-        "Centro de Controle",
-        " de cada Edital",
+        "em",
+        "«Precisa fazer outra coisa?»",
+        ", no Centro de Controle de cada Edital",
         "",
     ),
     # O que está com outra pessoa, nos Editais publicados que você conduz, está agora na página, em

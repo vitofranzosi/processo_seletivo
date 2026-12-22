@@ -92,6 +92,8 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
 </nav>
 
 <div class="cc-grade">
+{% comment %} A coluna de "O que fazer agora" leva, logo abaixo dela, "Precisa fazer outra coisa?" (198, R-011): no estreito, tudo empilha na ordem de leitura. {% endcomment %}
+<div class="cc-coluna-agora">
 {# ===================== O que fazer agora (camada B) ===================== #}
 <section class="cartao cc-agora" aria-labelledby="agora-titulo">
   <h2 id="agora-titulo">O que fazer agora</h2>
@@ -183,6 +185,8 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   <p class="aviso cc-retificacao"><strong>Retificação em curso</strong> ({{ item.rotulo_situacao }}){% if item.meu_ato %} — aguarda você: <a href="{{ item.url }}">{{ item.ato_na_lista }}</a>{% elif item.parada %} — não pode mais prosseguir: o Edital foi {{ item.parada }}{% else %} — aguarda {{ item.passo.papel }}{% endif %}. Ela pode mudar datas, vagas ou regras de qualquer fase.</p>
   {% endfor %}
 </section>
+{% if intencoes %}{% include "interface/_por_intencao.html" %}{% endif %}
+</div>
 
 {# ===================== O detalhe da fase consultada (camada B) ===================== #}
 <section class="cartao cc-detalhe" id="detalhe-da-fase" aria-labelledby="detalhe-titulo">
@@ -201,10 +205,10 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   </ul>
   <p class="cc-fraco">Publicado não se corrige: corrige-se por Retificação, que passa de novo por elaboração, homologação e publicação.</p>
   {% elif fase.chave == 'inscricoes' %}
-  <p class="cc-fraco">A consulta das inscrições, para quem tem a permissão, fica em <a href="#administracao">Administração e histórico</a>.</p>
+  {% if "inscricoes" in intencoes.chaves %}<p class="cc-fraco">A consulta das inscrições fica em <a href="#outra-coisa">Precisa fazer outra coisa?</a></p>{% endif %}
   {% elif fase.chave == 'conclusao' %}
   {% if edital.status == 'ENCERRADO' %}<p>O Edital foi encerrado. Os atos de todas as fases estão no histórico e nos documentos publicados.</p>
-  {% else %}<p>O Edital se encerra quando nenhuma lista tiver ato em aberto. O encerramento é do Gestor, em <a href="#administracao">Administração e histórico</a>, e a tela dele mostra antes o que ainda falta.</p>{% endif %}
+  {% else %}<p>O Edital se encerra quando nenhuma lista tiver ato em aberto. O encerramento é do Gestor{% if "encerrar" in intencoes.chaves %}, em <a href="#outra-coisa">Precisa fazer outra coisa?</a>{% endif %}, e a tela dele mostra antes o que ainda falta.</p>{% endif %}
   {% comment %} A passagem ao setor (153, FR-6118 a FR-6121): o estado de cada passo, em texto (UX-561). O link de cada linha é o da providência da mesma causa, que só quem pratica o ato recebe (FR-6119). {% endcomment %}
   {% if centro.passagem %}{% with bloco=centro.passagem %}
   <section class="cc-passagem" aria-labelledby="passagem-titulo">
@@ -356,8 +360,8 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       <ul class="cc-lista-simples">
         {% if coincidencias_no_edital %}<li><a href="{% url 'interface:coincidencias-fila' edital.processo_id edital.id %}">Coincidências de CPF ({% if coincidencias_abertas %}{{ coincidencias_abertas }} em aberto{% else %}nenhum em aberto{% endif %})</a></li>{% endif %}
         {% comment %} Aviso e comunicado lado a lado, cada um com o canal (192, R2, UX-1211): é aqui que as duas palavras se encontram, e é aqui que a diferença precisa estar escrita. {% endcomment %}
-        {% if pode_ver_avisos %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">Avisos aos candidatos</a> <span class="cc-fraco">— e-mail sobre um resultado ou chamada</span></li>{% endif %}
-        {% if comunicados_no_centro.permissoes.alguma %}<li><a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> <span class="cc-fraco">— informação na página pública</span></li>{% endif %}
+        {% if pode_ver_avisos and "aviso" not in intencoes.links %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">Avisos aos candidatos</a> <span class="cc-fraco">— e-mail sobre um resultado ou chamada</span></li>{% endif %}
+        {% if comunicados_no_centro.permissoes.alguma and "comunicado" not in intencoes.links %}<li><a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> <span class="cc-fraco">— informação na página pública</span></li>{% endif %}
         <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Comissão, alocação e supervisão do Processo</a></li>
         {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}
         <li><a href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></li>
@@ -385,7 +389,6 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       {% else %}<p class="cc-fraco">Nenhum aviso.</p>{% endif %}
     </div>
   </div>
-  {% comment %} Encerrar e Cancelar, recolhidos e por último (FR-4741): o gesto excepcional e destrutivo não fica no lugar da próxima ação. Só para quem o conjunto de ações já os oferece. {% endcomment %}
   {% comment %} O histórico das suspensões e retomadas das inscrições (194, FR-9658): só quando houve alguma. {% endcomment %}
   {% if suspensao_no_centro.historico %}
   <section class="cartao" aria-labelledby="suspensoes-titulo">
@@ -397,11 +400,12 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
     </ul>
   </section>
   {% endif %}
+  {% comment %} Encerrar, cancelar e suspender foram para "Precisa fazer outra coisa?" (198, FR-10023). Aqui fica só o que a 104 mostra desabilitado, com o motivo — no Centro, a suspensão sem o que suspender (194, UX-1400). {% endcomment %}
   {% if grupo.terminais %}
   <details class="cc-terminais">
     <summary>Interromper o Edital</summary>
-    <p class="cc-fraco">{% if grupo.tem_reversivel %}A suspensão das inscrições é reversível; encerrar e cancelar{% else %}Encerrar e cancelar{% endif %} são atos de fim de ciclo, irreversíveis. A tela de cada um mostra antes o que ainda está em aberto.</p>
-    <ul class="lista-acoes em-linha terminais" aria-label="Encerrar ou interromper o Edital">
+    <p class="cc-fraco">{% if grupo.tem_reversivel %}A suspensão das inscrições é reversível. {% endif %}O que não cabe agora, com o motivo ao lado.</p>
+    <ul class="lista-acoes em-linha terminais" aria-label="O que não cabe agora">
       {% for acao in grupo.terminais %}{% include "interface/_acao_do_edital.html" with peso=acao.estilo %}{% endfor %}
     </ul>
   </details>
