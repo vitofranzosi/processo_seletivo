@@ -903,7 +903,9 @@ class Composicao:
         pilha = []
         indice = 0
         # O cabeçalho da tabela aberta agora. Guardá-lo é o que permite repeti-lo na continuação
-        # (FR-026): sem isso, a página seguinte mostra números sem dizer de que são.
+        # (FR-026): sem isso, a página seguinte mostra números sem dizer de que são. Cada texto leva
+        # o quanto desce em relação à primeira linha: a célula que quebrou em duas ocupa duas
+        # alturas, e repetida numa só saía com uma linha sobre a outra.
         cabecalho_ativo: list = []
         # A repetição é **pendente**, não imediata: emitido na quebra, o cabeçalho apareceria
         # sozinho numa página em que a tabela já terminou — o mesmo defeito do título órfão, uma
@@ -1065,8 +1067,12 @@ class Composicao:
             if texto and cabecalho_pendente:
                 cabecalho_pendente = False
                 antes_do_cabecalho = y
-                y -= max(corpo for _, _, corpo, _ in cabecalho_ativo) * 1.45
-                for repetido, sua_fonte, seu_corpo, seu_x in cabecalho_ativo:
+                y -= max(corpo for _, _, corpo, _, _ in cabecalho_ativo) * 1.45
+                primeira_linha = y
+                for repetido, sua_fonte, seu_corpo, seu_x, desce in cabecalho_ativo:
+                    # A última linha do cabeçalho é a mais baixa, e é dela que a página continua: o
+                    # fio, o sombreado e a conta do que ainda cabe saem todos deste `y`.
+                    y = primeira_linha - desce
                     atual.append((repetido, sua_fonte, seu_corpo, seu_x, y, False, 0.0))
                 if quadro is not None:
                     # O cabeçalho repetido é a primeira linha do quadro nesta página: ele abre a
@@ -1083,7 +1089,11 @@ class Composicao:
                 )
                 atual.append((texto, fonte, tamanho, x, y, junto, espaco))
                 if repetir:
-                    cabecalho_ativo.append((texto, fonte, tamanho, x))
+                    # Medida pelo item, e não por `y`: a quebra de página muda o segundo, e não o
+                    # primeiro. A célula da mesma linha volta a altura que a anterior desceu, e soma
+                    # zero — é o que deixa o cabeçalho de uma linha exatamente onde sempre esteve.
+                    desce = cabecalho_ativo[-1][4] + self._altura(item) if cabecalho_ativo else 0.0
+                    cabecalho_ativo.append((texto, fonte, tamanho, x, desce))
             indice += 1
 
         paginas.append((atual, tracos))
