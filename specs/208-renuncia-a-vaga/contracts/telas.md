@@ -129,7 +129,7 @@ Na conferência, a prévia do que a pessoa lerá.
 ### Depois do aceite
 
 No cartão com aceite ou regularização: [Registrar desistência depois do aceite], secundária. O formulário repete "O que muda" e pede o
-fundamento, com a ajuda "Diga como e quando a pessoa se manifestou, por exemplo: carta entregue em 10/01/2027.". O mesmo texto de ajuda
+fundamento, com a ajuda "Diga como e quando a pessoa se manifestou, por exemplo: por carta, em 10/01/2027.". O mesmo texto de ajuda
 aparece no formulário do desfecho quando a espécie é a desistência expressa.
 
 ## 6. Outros lugares da gestão

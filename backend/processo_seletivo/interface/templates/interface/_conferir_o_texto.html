@@ -33,6 +33,10 @@ nova — o resumo assinado não confere.
     <p class="opcao"><input type="checkbox" id="ciencia-do-aceite" name="ciencia_do_aceite" value="1" required>
       <label for="ciencia-do-aceite">{{ conferencia.alcance.ciencia }}</label></p>
     {% endif %}
-    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
+    {% if conferencia.alcance.saida %}
+    <p class="opcao"><input type="checkbox" id="ciencia-da-saida" name="ciencia_da_saida" value="1" required>
+      <label for="ciencia-da-saida">{{ conferencia.alcance.saida }}</label></p>
+    {% endif %}
+    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
   </form>
 </section>

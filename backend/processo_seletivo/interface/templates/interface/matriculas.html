@@ -75,6 +75,11 @@ esquecimento.
   <p class="nota">{{ populacao.rotulo }} — <strong>{{ composicao.quantidade }}</strong> {{ composicao.quantidade|plural:"linha,linhas" }}.
     Leia este resumo antes de baixar: é ele que impede uma célula vazia de virar preenchimento
     manual no destino.</p>
+  {% if composicao.de_fora %}
+  {% comment %} Quem desistiu depois da publicação (208, FR-11263): o conjunto não encolhe em silêncio. {% endcomment %}
+  <p class="nota"><strong>Não entram no arquivo</strong>, embora constem do resultado:</p>
+  <ul class="consequencias">{% for protocolo, razao in composicao.de_fora %}<li>{{ protocolo }}: {{ razao }}.</li>{% endfor %}</ul>
+  {% endif %}
   <dl class="meta">
     {% for item in relatorio %}
     <dt>{{ item.coluna }}{% if item.quantidade %} <span class="codigo">{{ item.quantidade|contagem:"linha,linhas" }}</span>{% endif %}</dt>

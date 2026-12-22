@@ -487,7 +487,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
           {% endfor %}
         </select>
       </p>
-      {% if desistencia_no_curso %}<p class="nota"><strong>Desistência expressa</strong> vale para todas as listas deste curso. Antes de registrar, você vê quais listas e convocações ela alcança.</p>{% endif %}
+      {% if desistencia_no_curso %}<p class="nota"><strong>Desistência expressa</strong> vale para todas as listas deste curso. No fundamento, diga como e quando a pessoa se manifestou, por exemplo: por carta, em 10/01/2027. Antes de registrar, você vê quais listas e convocações ela alcança.</p>{% endif %}
       {% if linha.desfechos.ainda_nao %}
       <p class="nota"><strong>Ainda não cabem nesta chamada</strong></p>
       <ul class="nota">
@@ -554,7 +554,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     fato externo, emitir de novo e corrigir continuam no cartão, com o mesmo formulário, e não
     competem com o passo. Aberta uma, ela ocupa a largura do cartão.
     {% endcomment %}
-    {% if pode_emitir and not linha.desfecho or pode_convocar %}
+    {% if pode_emitir and not linha.desfecho or pode_convocar or pode_emitir and linha.apto and desistencia_no_curso %}
     <div class="outras-acoes" role="group" aria-label="Outras ações desta chamada">
     {% if pode_emitir and not linha.desfecho %}
     {% comment %}
@@ -659,6 +659,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     do bloco sem desfecho, porque a recusa de quem corrigia uma chamada que teve desfecho no
     intervalo aparece aqui, no cartão que agora mostra o desfecho.
     {% endcomment %}
+    {% if pode_emitir and linha.apto and desistencia_no_curso %}{% include "interface/_desistencia_apos_aceite.html" with n=forloop.counter|stringformat:"s" %}{% endif %}
     {% if pode_convocar %}{% include "interface/_correcao_da_convocacao.html" with n=forloop.counter|stringformat:"s" %}{% endif %}
     </div>
     {% endif %}

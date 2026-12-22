@@ -31,6 +31,7 @@ from processo_seletivo.divulgacao.models import (
     SituacaoDivulgada,
 )
 from processo_seletivo.matriculas.domain import nomes
+from processo_seletivo.ocupacao.application.efeitos import inscricoes_fora_do_perfil
 from processo_seletivo.ocupacao.domain import nomes as ocupacao_nomes
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.requerimentos.application.exigencia import vigente_de
@@ -239,6 +240,10 @@ def alcancados_de(edital, populacao: Populacao) -> list:
     considerou e **não** posicionou: ele está na publicação porque tem direito de ler a própria
     situação, e não porque vai se matricular. Exportá-lo mandaria ao Registro Acadêmico gente que
     o certame não selecionou.
+
+    **E sai quem desistiu do curso depois da publicação** (208, FR-11263). O resultado não olha
+    desfecho, e a classificação dele não muda; mas o arquivo é para matricular, e quem desistiu não
+    vai. `quem_ficou_de_fora` diz quem são, para a tela não encolher o conjunto em silêncio.
     """
     if populacao.especie == nomes.CONVOCACAO:
         alcancados = [
@@ -253,13 +258,39 @@ def alcancados_de(edital, populacao: Populacao) -> list:
         # A versão do **ato de ordenação** que a publicação divulgou: é a norma sob a qual a ordem
         # foi constituída, e é ela que diz o que cada Perfil e cada Modalidade eram naquele dia.
         versao_id = str(publicacao.ato.versao_id)
+        fora = inscricoes_fora_do_perfil(edital=edital)
         alcancados = [
-            Alcancado(situacao.inscricao, versao_id)
-            for situacao in SituacaoDivulgada.objects.filter(
-                publicacao=publicacao, situacao=SituacaoDivulgada.Situacao.CLASSIFICADA
-            ).select_related("inscricao")
+            Alcancado(inscricao, versao_id)
+            for inscricao in _classificadas(populacao)
+            if inscricao.id not in fora
         ]
     return sorted(alcancados, key=lambda alcancado: alcancado.inscricao.protocolo)
+
+
+def _classificadas(populacao):
+    return [
+        situacao.inscricao
+        for situacao in SituacaoDivulgada.objects.filter(
+            publicacao_id=populacao.referencia,
+            situacao=SituacaoDivulgada.Situacao.CLASSIFICADA,
+        ).select_related("inscricao")
+    ]
+
+
+def quem_ficou_de_fora(edital, populacao: Populacao) -> list:
+    """`[(protocolo, razão)]` de quem a população tem e o arquivo não leva (208, FR-11263).
+
+    Só a do **resultado**, que é publicada e fixa: a diferença entre ela e o arquivo precisa ser
+    dita. A dos convocados já se define por quem continua a caminho da matrícula.
+    """
+    if populacao.especie != nomes.RESULTADO:
+        return []
+    fora = inscricoes_fora_do_perfil(edital=edital)
+    return sorted(
+        (inscricao.protocolo, "desistiu da vaga neste curso")
+        for inscricao in _classificadas(populacao)
+        if inscricao.id in fora
+    )
 
 
 @dataclass(frozen=True)

@@ -60,6 +60,8 @@ def desfechar(
     motivo="",
     ciencia=None,
     ciencia_do_aceite=False,
+    depois_do_aceite=False,
+    ciencia_da_saida=False,
 ):
     """Registra o desfecho, escreve o efeito na porta, e devolve o que o ato declarou.
 
@@ -74,6 +76,11 @@ def desfechar(
     **A desistência expressa encerra mais que esta convocação** (208, FR-11200, FR-11203): toda
     convocação da inscrição no Perfil, em qualquer lista. `ciencia_do_aceite` é a de quem conduz
     quando uma delas, em outra lista, tem aceite que também deixa de valer (FR-11209).
+
+    **`depois_do_aceite` é o gesto próprio de quem já tinha aceitado** (208, FR-11261): sucede o
+    aceite desta convocação com o motivo derivado do fato. Sem ele, a convocação com desfecho
+    continua recusando outro — a repetição de um formulário antigo não pode suceder nada.
+    `ciencia_da_saida` é a de quem sabe que os dados já saíram do GPS (FR-11262).
     """
     payload = {
         "convocacao": str(convocacao_id),
@@ -97,6 +104,8 @@ def desfechar(
                 fundamento=fundamento,
                 motivo=motivo,
                 ciencia_do_aceite=ciencia_do_aceite,
+                depois_do_aceite=depois_do_aceite,
+                ciencia_da_saida=ciencia_da_saida,
                 correlation_id=correlation_id,
                 idempotency_key=idempotency_key,
             )
@@ -149,6 +158,8 @@ def encerrar_no_perfil(
     idempotency_key,
     motivo="",
     ciencia_do_aceite=False,
+    depois_do_aceite=False,
+    ciencia_da_saida=False,
 ):
     """A desistência no curso inteiro: um desfecho por convocação, num ato só (208, D-007).
 
@@ -175,7 +186,10 @@ def encerrar_no_perfil(
             409,
             campo="ciencia_do_aceite",
         )
+    _exigir_a_ciencia_da_saida(convocacao, ciencia_da_saida)
     texto_do_motivo = (motivo or "").strip()
+    if depois_do_aceite and not texto_do_motivo:
+        texto_do_motivo = _motivo_da_desistencia(convocacao)
     desfechos = []
     for alvo in [convocacao, *(c for c, _ in outras)]:
         desfechos.append(
@@ -208,6 +222,28 @@ def encerrar_no_perfil(
     if len(desfechos) > 1:
         declarado["encerradasJunto"] = [declarado_do_desfecho(d) for d in desfechos[1:]]
     return declarado
+
+
+def _exigir_a_ciencia_da_saida(convocacao, ciencia_da_saida):
+    """Quem registra sabe que o que saiu do GPS não volta (208, FR-11262).
+
+    **Qualquer saída, e não só a posterior ao aceite**: o setor tem os dados do mesmo jeito, e o GPS
+    não tem como avisá-lo.
+    """
+    if ciencia_da_saida:
+        return
+    from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
+
+    saida = ultima_saida(edital=convocacao.edital, inscricao_id=convocacao.inscricao_id)
+    if saida is None:
+        return
+    raise DomainError(
+        nomes.CIENCIA_DA_PASSAGEM_OBRIGATORIA,
+        f"Os dados desta pessoa já saíram do GPS em {timezone.localtime(saida):%d/%m/%Y}, e o que "
+        "saiu não volta. Confirme que sabe que o setor precisa ser avisado.",
+        409,
+        campo="ciencia_da_saida",
+    )
 
 
 def _motivo_da_desistencia(convocacao):

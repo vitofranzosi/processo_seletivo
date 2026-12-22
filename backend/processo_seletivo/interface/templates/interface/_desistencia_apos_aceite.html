@@ -1,0 +1,22 @@
+{% comment %}
+A desistência de quem já tinha aceitado (208, FR-11260 a FR-11262). Gesto próprio, e não uma opção no
+seletor do desfecho: aquele cartão já tem resposta, e o seletor não volta. A espécie vai fixa, o motivo
+da sucessão sai do próprio fato, e a conferência do texto mostra o que se encerra e pede as ciências.
+{% endcomment %}
+<details class="como-preencher">
+  <summary>Registrar desistência depois do aceite</summary>
+  <form method="post" action="{% url 'interface:desfechar' edital.id marco_id linha.convocacao.id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-desistencia-{{ n }}">
+    <input type="hidden" name="especie" value="DESISTENCIA_EXPRESSA">
+    <input type="hidden" name="depois_do_aceite" value="1">
+    <p><strong>Para quem aceitou a vaga e comunicou à comissão que desistiu.</strong> Vale para todas as listas deste curso e não pode ser desfeita pelo GPS. O {{ linha.desfecho.get_especie_display|lower }} registrado continua no histórico.</p>
+    <p class="campo">
+      <label for="fundamento-desistencia-{{ n }}">Fundamento da desistência</label>
+      <textarea id="fundamento-desistencia-{{ n }}" name="fundamento" rows="2" required aria-describedby="ajuda-fundamento-desistencia-{{ n }}"></textarea>
+      <span class="ajuda" id="ajuda-fundamento-desistencia-{{ n }}">Diga como e quando a pessoa se manifestou, por exemplo: por carta, em 10/01/2027. <strong>Este texto será mostrado ao candidato.</strong></span>
+    </p>
+    <p class="acoes"><button type="submit" class="acao">Conferir a desistência</button></p>
+  </form>
+</details>

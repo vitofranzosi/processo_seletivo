@@ -11814,7 +11814,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
                 _texto_do_desfecho(especie, request.POST.get("fundamento") or ""),
                 1,
                 "Resultado registrado",
-                "Registrar indeferimento" if especie == "INDEFERIMENTO" else "Registrar desfecho",
+                _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"),
             )
             if especie
             else None
@@ -11841,12 +11841,20 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
                 "marcada": request.POST.get("ciencia_das_inaplicabilidades") == "1",
             },
             ciencia_do_aceite=request.POST.get("ciencia_do_aceite") == "1",
+            depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
+            ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
+
+
+def _botao_do_desfecho(especie, depois_do_aceite):
+    if especie == "INDEFERIMENTO":
+        return "Registrar indeferimento"
+    return "Registrar a desistência" if depois_do_aceite else "Registrar desfecho"
 
 
 @require_http_methods(["POST"])

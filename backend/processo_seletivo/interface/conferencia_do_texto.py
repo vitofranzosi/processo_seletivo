@@ -49,6 +49,8 @@ _FORA = {
     # A ciência do aceite em outra lista (208) é marcada **nesta** etapa. Levada como campo oculto,
     # ela confirmaria sozinha na volta seguinte, com a caixa desmarcada à vista.
     "ciencia_do_aceite",
+    # Pela mesma razão, a de que os dados já saíram do GPS (208, FR-11262).
+    "ciencia_da_saida",
 }
 TEXTO_MUDOU = (
     "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. "
@@ -86,7 +88,11 @@ def exigir(request, *, acao, compor, destino, alcance=None):
         return None
     texto, pessoas, rotulo_da_previa, rotulo_do_botao = composto
     assinado = resumo(
-        "\n".join([texto, *alcance["listas"], *alcance["encerradas"]]) if alcance else texto,
+        (
+            "\n".join([texto, *alcance["listas"], *alcance["encerradas"], alcance["saida"]])
+            if alcance
+            else texto
+        ),
         pessoas,
     )
     etapa = request.POST.get("etapa") or ""
