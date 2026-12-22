@@ -43,7 +43,7 @@ def test_a_pagina_abre_sem_autenticacao_e_mostra_os_tres_dados(client, publicada
     assert resposta.status_code == 200
     for participante in relacao.participantes.select_related("inscricao"):
         assert str(participante.numero_publico) in corpo
-        assert participante.inscricao.nome in corpo
+        assert participante.inscricao.nome.upper() in corpo
         assert participante.inscricao.protocolo in corpo
 
 
@@ -77,7 +77,7 @@ def test_o_resumo_e_recalculavel_do_que_a_pagina_mostra(client, publicada):
     lidos = [
         {
             "publicNumber": p.numero_publico,
-            "name": p.inscricao.nome,
+            "name": p.inscricao.nome.upper(),
             "protocol": p.inscricao.protocolo,
         }
         for p in relacao.participantes.select_related("inscricao").order_by("numero_publico")

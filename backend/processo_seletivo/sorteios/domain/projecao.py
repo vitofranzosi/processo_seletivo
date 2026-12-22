@@ -14,6 +14,8 @@ Função pura sobre dados já lidos: quem consulta o banco é a camada de aplica
 teste de projeção exercitar a regra sem montar um certame inteiro.
 """
 
+from processo_seletivo.shared.texto import nome_na_publicacao
+
 FRASE_AMPLA = (
     "Todas as inscrições submetidas do recorte de vaga, numeradas de 1 a {n} em ordem "
     "crescente de protocolo."
@@ -92,6 +94,10 @@ def conteudo_canonico(
     relação que lê — teria de acreditar nele, que é a palavra que esta feature existe para não
     pedir.
 
+    **O nome entra em maiúsculas, como a página o mostra** (`nome_na_publicacao`): os dois passam
+    pela mesma função porque a relação não grava o texto, e uma grafia de cada lado daria outro
+    resumo a quem o recalcula.
+
     `participantes` é `[(numero, inscricao), …]`, já numerado.
     """
     return {
@@ -106,7 +112,7 @@ def conteudo_canonico(
         "participants": [
             {
                 "publicNumber": numero,
-                "name": inscricao.nome or "",
+                "name": nome_na_publicacao(inscricao.nome),
                 "protocol": inscricao.protocolo or "",
             }
             for numero, inscricao in participantes

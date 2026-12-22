@@ -1,4 +1,4 @@
-# Decisão: o nome em maiúsculas nas publicações, menos na relação do sorteio
+# Decisão: o nome em maiúsculas nas publicações
 
 **Data**: 22/12/2026 · **Quem decidiu**: o usuário, sobre parecer do mesmo dia
 
@@ -7,14 +7,15 @@ pessoa os digitou na inscrição: "Maria da Silva" ao lado de "joão de souza".
 
 ## O que foi decidido
 
-1. **O nome sai em letras maiúsculas** em quatro publicações, com a acentuação preservada e um espaço
-   só entre as palavras: a das inscrições (`148`), o resultado (`017`), os convocados (`149`) e a
-   agenda da Etapa (`167`).
+1. **O nome sai em letras maiúsculas**, com a acentuação preservada e um espaço só entre as palavras,
+   nas publicações das inscrições (`148`), do resultado (`017`), dos convocados (`149`), da agenda da
+   Etapa (`167`) e na relação de habilitados do sorteio (`021`).
 2. **É padrão do GPS, e não opção do Edital.** Não há configuração.
-3. **A relação de habilitados do sorteio (`021`) fica como está.** A razão está adiante.
-4. **Nada publicado antes muda**, na página nem no PDF.
+3. **Nada publicado antes muda** nas quatro primeiras, na página nem no PDF. A relação do sorteio é o
+   caso à parte, tratado adiante.
 
-O nome cadastrado e o da inscrição não mudam. A ordem também não: ela já ignorava caixa e acento.
+O nome cadastrado e o da inscrição não mudam. A ordem também não: ela já ignorava caixa e acento, e a
+da relação do sorteio é por protocolo.
 
 ## Como
 
@@ -28,27 +29,34 @@ nome da inscrição. O conteúdo passou à versão 2, e a página segue a versã
 de antes continua com a grafia dela, mesmo depois de uma remarcação. O documento da remarcação é ato
 novo, e sai em maiúsculas.
 
-## Por que a relação do sorteio fica de fora
+## A relação do sorteio
 
 O resumo SHA-256 da relação cobre número, nome e protocolo, **como a página os mostra**, para que
-qualquer pessoa o recalcule sem pedir nada à instituição (FR-006 e R-015 da `021`). Esse resumo entra
-na chave de cada participante.
+qualquer pessoa o recalcule sem pedir nada à instituição (FR-006 e R-015 da `021`). A relação não
+guarda uma cópia do texto: a página, a leitura por máquina, a transmissão e a verificação o recompõem
+da inscrição.
 
-- **Em maiúsculas só na página**, a conta de quem confere não fecharia, e a grafia original não se
-  recupera a partir das maiúsculas.
-- **Em maiúsculas também no resumo**, as relações já publicadas deixariam de conferir. Evitar isso
-  pediria uma coluna que dissesse a grafia de cada relação, numa tabela append-only.
+Ela ficou de fora na primeira versão desta decisão, porque mudar a grafia faz a relação já publicada
+deixar de conferir. No mesmo dia o usuário decidiu incluí-la: **o sistema ainda não está em produção**,
+e não há relação oficial publicada. A função passou a valer nos dois lados, o que se mostra e o que o
+resumo cobre, sem migration.
 
-O custo não se paga por uma questão de aparência. O resultado que nasce do sorteio é publicação da
-`017`, e sai em maiúsculas; a pessoa se reconhece nas duas pelo protocolo.
+**O que isso custa:**
+
+- As relações publicadas antes desta mudança, em bancos de desenvolvimento e demonstração, passam a
+  aparecer em maiúsculas e a verificação delas acusa divergência em "A relação publicada". Para
+  corrigir, recrie o banco de demonstração ou publique relação nova.
+- **Depois da entrada em produção, mudar `nome_na_publicacao` tem esse mesmo efeito sobre relações
+  oficiais.** Qualquer mudança de grafia vai precisar distinguir as relações antigas das novas.
 
 `tests/portal/test_nome_nas_publicacoes.py` recalcula o resumo a partir das células da página, e falha
-se alguém puser a relação em maiúsculas.
+se os dois lados se separarem.
 
 ## O que não entra
 
 - **O resultado da Etapa** (`185`), que publica só o protocolo.
 - **O comprovante, os e-mails, a área do candidato e as telas de trabalho da gestão**, que não são
-  listas públicas.
+  listas públicas. A tela do sorteio é a exceção: ela vai ao ar na transmissão, e mostra a relação como
+  o portal a publica.
 - **O nome social.** O GPS ainda não o registra (DEC-11 da auditoria de 15/10). Quando registrar, ele
   passa pela mesma função.
