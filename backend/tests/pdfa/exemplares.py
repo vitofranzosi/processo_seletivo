@@ -1,9 +1,9 @@
 """Um exemplar de cada tipo de documento que o GPS compõe em PDF/A (178, FR-8150, FR-8168).
 
-**Os nove da FR-8150, e um só de cada**: é o lote que o job `pdfa` do CI entrega ao veraPDF, e o que
-`tests/unit/publicacoes/test_conformidade_pdfa.py` confere sem ele. Nenhum toca o banco — cada um
-sai dos mesmos conteúdos fixos que os testes daquele documento já usam, para que o exemplar seja um
-documento que a suíte conhece, e não um inventado para passar.
+**Os tipos da FR-8150 e das emendas dela, e um só de cada**: é o lote que o job `pdfa` do CI entrega
+ao veraPDF, e o que `tests/unit/publicacoes/test_conformidade_pdfa.py` confere sem ele. Nenhum toca
+o banco — cada um sai dos mesmos conteúdos fixos que os testes daquele documento já usam, para que o
+exemplar seja um documento que a suíte conhece, e não um inventado para passar.
 
 Cada exemplar diz o nível que **declara**: o veraPDF valida contra a declaração (`--flavour 0`), e o
 teste confere que a declaração é a esperada — assim, um documento que passasse a declarar 2b por
@@ -222,6 +222,24 @@ def retomada():
     return render_pdf(conteudos_da_suspensao.retomada())
 
 
+def etapa():
+    """O resultado da Etapa (185): a preliminar corretiva, com a relação em mais de uma página."""
+    from processo_seletivo.divulgacao.infrastructure.documento_da_etapa import render_pdf
+    from tests.unit.divulgacao import conteudos_dos_atos
+
+    return render_pdf(*conteudos_dos_atos.etapa())
+
+
+def prorrogacao():
+    """A prorrogação da validade do processo seletivo (187, FR-8932)."""
+    from processo_seletivo.divulgacao.infrastructure.documento_da_validade import (
+        render_prorrogacao_pdf,
+    )
+    from tests.unit.divulgacao import conteudos_dos_atos
+
+    return render_prorrogacao_pdf(conteudos_dos_atos.prorrogacao())
+
+
 EXEMPLARES = (
     Exemplar("edital", pdfa.NIVEL_U, edital),
     Exemplar("retificacao", pdfa.NIVEL_U, retificacao),
@@ -236,4 +254,6 @@ EXEMPLARES = (
     Exemplar("comunicado", pdfa.NIVEL_U, comunicado),
     Exemplar("suspensao", pdfa.NIVEL_U, suspensao),
     Exemplar("retomada", pdfa.NIVEL_U, retomada),
+    Exemplar("etapa", pdfa.NIVEL_U, etapa),
+    Exemplar("prorrogacao", pdfa.NIVEL_U, prorrogacao),
 )

@@ -162,8 +162,8 @@ def test_c02_o_gestor_e_o_avaliador(client, cenario):
     # O Gestor não escreve comunicado: a linha diz quem escreve (Q-OP-1), e o canal continua
     # (FR-10016; revisão do #661).
     assert (
-        '<span class="cc-intencao-texto">Comunicado do Edital</span> '
-        '<span class="cc-intencao-detalhe">na página pública</span>'
+        '<span class="cc-intencao-texto">Comunicados na página do Edital</span> '
+        '<span class="cc-intencao-detalhe">informação pública, para todos</span>'
     ) in bloco
     assert acoes.QUEM_COMUNICA in bloco
     # Inscrições abertas: nada a avisar, e o aviso sai do cartão (decisão de 21/12, FR-10018); a
@@ -210,7 +210,7 @@ def test_c14_o_gestor_encerra_e_nao_suspende(client, cenario):
     assert "A tela de cada um mostra antes o que ainda está em aberto." in bloco
     # O resultado definitivo está publicado: há o que avisar, e o aviso é do Gestor (21/12).
     avisos = reverse("interface:avisos-do-edital", args=[edital.id])
-    assert f'<a href="{avisos}">Aviso aos candidatos</a>' in bloco
+    assert f'<a href="{avisos}">Avisos por e-mail aos candidatos</a>' in bloco
     assert "Suspender as inscrições" not in bloco
     assert "Retomar as inscrições" not in bloco
     # A suspensão sem o que suspender continua onde estava, desabilitada com o motivo (FR-10018),

@@ -11,9 +11,12 @@ import re
 import pytest
 from django.urls import reverse
 
+from processo_seletivo.comissoes.domain.funcoes import Funcao
 from processo_seletivo.interface import andamento as a
 from tests.fixtures.andamento import certame_p1, certame_s1
+from tests.fixtures.comissao import constituir, rascunho_com_etapas
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
+from tests.fixtures.publicacao import publish_original
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -122,6 +125,23 @@ def test_os_destinos_do_cartao_classificacao_continuam(client, s1):
     destinos = bloco.split('<ul class="destinos-do-perfil">', 1)[1]
     for rotulo in ("sorteio público", "conduzir o marco", "corte", "ocupação", "convocação"):
         assert f">{rotulo}</a>" in destinos, rotulo
+
+
+def test_o_marco_com_o_metodo_comum_do_edital_leva_ao_sorteio(
+    client, gestor, api_client, manager_headers, process_payload, seletor_ligado
+):
+    """O marco dos modelos do GPS por sorteio, com o método no Edital: o link não é "ordenação"."""
+    draft = rascunho_com_etapas()
+    (marco,) = draft["profiles"][0]["classificationMilestones"]
+    draft["drawMethod"], marco["drawMethod"] = marco["drawMethod"], None
+    edital = publish_original(api_client, manager_headers, process_payload, draft=draft)
+    constituir(gestor, edital.processo, [("maria", Funcao.PRESIDENTE)], prefixo="comum")
+    identificar(client, "carlos", ["gestor"])
+    destinos = secao(detalhe(client, edital)).split('<ul class="destinos-do-perfil">', 1)[1]
+
+    assert f'<a href="{reverse("interface:sorteio", args=[edital.id, marco["id"]])}">' in destinos
+    assert ">sorteio público</a>" in destinos
+    assert ">ordenação</a>" not in destinos
 
 
 @pytest.mark.parametrize("papel", ["elaborador", "homologador", "julgador"])

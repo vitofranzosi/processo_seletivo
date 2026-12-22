@@ -105,8 +105,8 @@ def sem_quadro_para_quem_retifica(request):
     "O-04",
     tela="ocupacao",
     papel="quem emite",
-    prova="Apurar a ocupação deste recorte",
-    acao_principal="Apurar a ocupação deste recorte",
+    prova="Definir quem ocupa cada vaga desta lista",
+    acao_principal="Definir quem ocupa cada vaga desta lista",
 )
 def nao_apurado_com_ordem(request):
     from tests.fixtures.ocupacao import MODALIDADE_PPI

@@ -84,8 +84,9 @@ def test_os_quatro_passos_na_ordem_com_os_nomes_do_centro():
         "titulo-execucao",
         "titulo-resultado",
     ]
-    # O nome no GPS só aparece onde é jargão (FR-4729 da `136`).
-    assert [p.jargao for p in passos] == [True, True, False, False]
+    # O nome no GPS só aparece onde é jargão (FR-4729 da `136`), e não na relação, cujo nome é o
+    # próprio termo desde a U2.
+    assert [p.jargao for p in passos] == [False, True, False, False]
 
 
 def test_cada_passo_diz_o_que_pede_alcanca_desencadeia_e_se_volta_atras():

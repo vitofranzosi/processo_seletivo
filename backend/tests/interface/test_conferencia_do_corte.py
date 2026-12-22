@@ -20,7 +20,7 @@ from tests.interface.test_corte import cliente_no_corte  # noqa: F401
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-CONFERENCIA = "Confira antes de emitir o corte"
+CONFERENCIA = "Confira antes de definir até onde se chama"
 
 
 def _campo(pagina, nome):
@@ -93,7 +93,9 @@ def test_a_conferencia_mostra_a_faixa_e_o_que_acontece_depois(cliente_no_corte):
     assert re.search(r"<li>1º — ", pagina), "quem progride, com a posição"
     assert "O que acontece depois" in pagina
     assert "segue para a Etapa seguinte que o marco declara" in pagina
-    assert '<button type="submit" class="botao perigoso">Emitir o corte</button>' in pagina
+    assert (
+        '<button type="submit" class="botao perigoso">Definir até onde se chama</button>' in pagina
+    )
     assert "Cancelar e voltar" in pagina
 
 
@@ -108,7 +110,7 @@ def test_confirmada_a_emissao_acontece_uma_vez(cliente_no_corte):  # noqa: F811
 
     assert primeira.status_code == segunda.status_code == 302
     assert Corte.objects.count() == 1
-    assert "Corte emitido" in client.get(primeira["Location"]).content.decode()
+    assert "Definido até onde se chama" in client.get(primeira["Location"]).content.decode()
 
 
 def test_o_corte_emitido_no_intervalo_recusa_a_confirmacao(cliente_no_corte, gestor):  # noqa: F811
@@ -297,5 +299,5 @@ def test_o_botao_da_tela_diz_que_leva_a_conferencia(cliente_no_corte):  # noqa: 
 
     tela = _tela(client, edital, marco)
 
-    assert '<button type="submit" class="botao">Conferir antes de emitir</button>' in tela
+    assert '<button type="submit" class="botao">Conferir antes de definir</button>' in tela
     assert "Nada é gravado antes de você confirmar nela." in tela

@@ -251,7 +251,7 @@ def test_c06_destaca_fixar_os_participantes_e_diz_o_que_espera_por_ela():
     centro = compor(sorteio_antes_do_congelamento())
 
     assert centro.destaque is not None
-    assert centro.destaque.item.titulo == "Fixar os participantes"
+    assert centro.destaque.item.titulo == "Congelar a relação"
     assert centro.destaque.item.no_gps == "Praticar relacao"
     assert centro.destaque.porque == c.PORQUE_DESTRAVA_UMA
     assert centro.destaque.destrava == ["Obter a semente pública", "Realizar o sorteio"]
@@ -339,7 +339,7 @@ def test_o_roteiro_diz_por_que_o_passo_ainda_nao_comecou():
     [classificacao] = [f for f in centro.fases if f.chave == c.CLASSIFICACAO]
     roteiro = classificacao.perfis[0].roteiro
     assert [p.simples for p in roteiro] == [
-        "Fixar os participantes",
+        "Congelar a relação",
         "Obter a semente pública",
         "Realizar o sorteio",
     ]

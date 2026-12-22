@@ -24,7 +24,7 @@ A faixa da spec abre em FR-8150 e SC-2820; o que a reserva tinha acima do últim
 
 | Requisito | Onde | Prova |
 |---|---|---|
-| FR-8150 | `publicacoes/infrastructure/pdfa.py`; `pdf.py` (`_arquivo_do_edital`, `render_documento`); `interface/diagramacao.py` | VP (os nove PASS); CF `test_sao_os_nove_tipos_da_fr_8150` |
+| FR-8150 | `publicacoes/infrastructure/pdfa.py`; `pdf.py` (`_arquivo_do_edital`, `render_documento`); `interface/diagramacao.py` | VP (um exemplar de cada tipo, todos PASS); CF `test_sao_os_quinze_tipos_da_fr_8150` |
 | FR-8151 | `pdfa.NIVEL_U`, `pdfa.NIVEL_A`; `diagramacao._arquivo` declara A | CF `test_os_metadados_declaram_a_parte_e_o_nivel_esperados`, `test_os_relatorios_continuam_marcados`; VP (2a) |
 | FR-8152 | `pdfa.xmp` | CF `test_os_metadados_declaram…`; VP: `conferir_o_verapdf.py` recusa nível declarado diferente do esperado |
 | FR-8153 | `pdfa.descricao` (saneada uma vez), `pdfa.xmp`, `pdf._informacao` | CF `test_os_metadados_repetem_o_info_e_nada_mais`, `test_o_xmp_sem_info_declara_so_a_conformidade`, `test_o_xmp_escapa_o_texto…`, `test_a_descricao_tira_o_que_o_xml_nao_admite_e_o_vazio`, `test_o_info_e_os_metadados_saem_da_mesma_descricao`, `test_o_relatorio_de_unidade_sem_nome_nao_declara_autor` |

@@ -107,8 +107,8 @@ feito numa e pendente noutra, e a tela diz as duas coisas.
 <nav class="passos-do-sorteio" aria-labelledby="titulo-passos">
   <h2 id="titulo-passos">Os passos do sorteio</h2>
   <p class="meta">O universo é comprometido <strong>antes</strong> de a semente existir: primeiro se
-    fixam os participantes, depois se obtém a semente pública, e só então se sorteia. Cada lista
-    anda no seu ritmo — uma pode estar sorteada enquanto outra ainda é fixada.</p>
+    congela a relação, depois se obtém a semente pública, e só então se sorteia. Cada lista
+    anda no seu ritmo — uma pode estar sorteada enquanto a relação de outra ainda é congelada.</p>
   <ol class="passos">
     {% for passo in passos %}
     <li class="passo{% if passo.agora %} passo-agora{% endif %}">
@@ -156,7 +156,7 @@ faz alguém publicar dois e esquecer o terceiro. A prévia é **da relação**, 
 botão de simular, e não há o que simular antes da semente (FR-030, D-010).
 {% endcomment %}
 <section class="passo-do-sorteio" aria-labelledby="titulo-recortes">
-  <h2 id="titulo-recortes"><span class="passo-numero">{{ passo.numero }}</span> {{ passo.simples }} <span class="termo-do-gps">no GPS: {{ passo.termo }}</span></h2>
+  <h2 id="titulo-recortes"><span class="passo-numero">{{ passo.numero }}</span> {{ passo.simples }}{% if passo.jargao %} <span class="termo-do-gps">no GPS: {{ passo.termo }}</span>{% endif %}</h2>
   <p class="o-que-se-faz">{{ passo.curta }}</p>
   <details class="sobre-o-passo"{% if passo.agora %} open{% endif %}>
     <summary>O que este passo pede, e o que vem depois</summary>
@@ -198,7 +198,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
     <h3>{{ recorte.nome }}</h3>
     {% with c=recorte.celula_da_relacao %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.situacao }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}</p>{% endif %}{% endwith %}
     {% if recorte.congelada %}
-    <p class="imutavel"><strong>Participantes fixados — relação congelada em {{ recorte.relacao.publicada_em|date:"d/m/Y H:i" }}</strong>
+    <p class="imutavel"><strong>Relação congelada em {{ recorte.relacao.publicada_em|date:"d/m/Y H:i" }}</strong>
       por {% nome_de_pessoa recorte.relacao.publicada_por %}, com {{ recorte.relacao.quantidade }} participante{{ recorte.relacao.quantidade|pluralize }}.
       Resumo <code>{{ recorte.relacao.resumo }}</code>.
       <a href="{% url 'portal:relacao-de-habilitados' recorte.relacao.id %}">Ver no canal público</a></p>
@@ -215,13 +215,13 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
     seguinte. Sem clique a mais: a tela já é a prévia sem efeito.
     {% endcomment %}
     <div class="conferencia-do-ato">
-      <p><strong>Confira antes de fixar.</strong> Fixando agora, participam
+      <p><strong>Confira antes de congelar.</strong> Congelando agora, participam
         <strong>{{ recorte.projetados }} pessoa{{ recorte.projetados|pluralize }}</strong> desta lista,
         com os números da tabela abaixo.</p>
       <ul>
         <li>A relação é publicada no canal público e não muda mais: corrigi-la é publicar outra,
           que sucede esta, com motivo.</li>
-        <li>Depois de fixar: {{ passo.depois|lower }}</li>
+        <li>Depois de congelar: {{ passo.depois|lower }}</li>
       </ul>
     </div>
     {% else %}
@@ -345,8 +345,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
       </p>
       <button type="submit" class="acao">Publicar relação nova, sucedendo a atual</button>
       {% else %}
-      <button type="submit" class="botao">Fixar os {{ recorte.projetados }} participantes desta lista</button>
-      <span class="meta rotulo-do-gps">no GPS: publicar e congelar a relação</span>
+      <button type="submit" class="botao">{% nome_do_ato "relacao" %} desta lista, com {{ recorte.projetados }} participante{{ recorte.projetados|pluralize }}</button>
       {% endif %}
     </form>
     {% if recorte.congelada %}</details>{% endif %}
@@ -431,7 +430,7 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
     vermelho depois de o primeiro ter dado certo.
     {% endcomment %}
     <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-ocorrencia">
-    <button type="submit" class="botao{% if fixar_por_fazer %} secundario{% endif %}">Observar a ocorrência {{ proxima_referencia }} na fonte</button>
+    <button type="submit" class="botao{% if fixar_por_fazer %} secundario{% endif %}">{% nome_do_ato "semente" %}: ocorrência {{ proxima_referencia }} na fonte</button>
   </form>
   {% endif %}
   {% elif recusa_da_ocorrencia.causa == "declaracao" %}
@@ -562,7 +561,7 @@ sorteio chega aqui, e não ao cartão da lista no passo 1. O botão aparece exat
       <ol class="passos-da-anulacao">
         <li>Retificar o Edital para declarar a ocorrência nova — a anulação não escolhe extração.</li>
         <li>Publicar a relação nova, no bloco <strong>Suceder esta relação</strong>, no cartão desta lista, no passo 1, com o motivo da sucessão.</li>
-        <li>Observar a ocorrência que a Retificação declarou.</li>
+        <li>Obter a semente pública da ocorrência que a Retificação declarou.</li>
         <li>Anular, escolhendo os dois abaixo.</li>
       </ol>
       {% if recorte.relacoes_sucessoras and recorte.ocorrencias_disponiveis %}

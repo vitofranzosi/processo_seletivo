@@ -121,7 +121,7 @@ def test_o_gesto_convoca_e_conta_o_que_a_comunicacao_fez(client, seletor_ligado,
     assert Convocacao.objects.count() == 2
     assert len(mail.outbox) == 2
     assert "2 convocações praticadas num ato só" in pagina
-    assert "2 comunicações enviadas" in pagina
+    assert "2 mensagens de convocação enviadas" in pagina
     for proibida in ("recebida em", "recebido em", "entregue em"):
         assert proibida not in pagina.lower()
 
@@ -228,7 +228,7 @@ def test_as_comunicacoes_que_falharam_sao_reemitidas_num_gesto(
     identificar(client, "carlos", ["gestor"])
 
     pagina = abrir(client, edital)
-    assert "Emitir 2 comunicações" in pagina
+    assert "Enviar 2 mensagens de convocação" in pagina
     assinatura = fluxo.previa_das_pendentes(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO)[
         "assinatura"
     ]
@@ -239,8 +239,8 @@ def test_as_comunicacoes_que_falharam_sao_reemitidas_num_gesto(
     pagina = client.get(resposta["Location"]).content.decode()
 
     assert len(mail.outbox) == 2
-    assert "2 comunicações enviadas" in pagina
-    assert "Comunicações que ainda não saíram" not in pagina
+    assert "2 mensagens de convocação enviadas" in pagina
+    assert "Mensagens de convocação que ainda não saíram" not in pagina
 
 
 def test_o_suplente_so_e_chamado_pela_chamada_individual_com_especie_derivada(

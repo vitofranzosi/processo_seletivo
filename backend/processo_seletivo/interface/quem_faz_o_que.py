@@ -45,7 +45,7 @@ FORA = (
     # Desde a `198`, o aviso e o encerramento moram em "Precisa fazer outra coisa?" (FR-10023), e a
     # nota precisa apontar para onde eles estão, e não para onde estavam.
     (
-        "Os avisos aos candidatos",
+        "Os avisos por e-mail aos candidatos",
         "em «Precisa fazer outra coisa?», neste Centro, quando há o que avisar; o histórico, em "
         "Administração e histórico",
     ),

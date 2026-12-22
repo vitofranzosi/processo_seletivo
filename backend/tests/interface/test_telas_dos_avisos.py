@@ -65,7 +65,7 @@ def ate_os_avisos(edital):
     return [
         *ate_o_edital(edital),
         f'<a href="{reverse("interface:avisos-do-edital", args=[edital.id])}">'
-        "Avisos aos candidatos</a> ›",
+        "Avisos por e-mail aos candidatos</a> ›",
     ]
 
 
@@ -128,7 +128,7 @@ def test_nos_avisos_do_edital_a_trilha_passa_pelo_processo(client, publicado):
 
     trilha = trilha_unica_no_cabecalho(corpo)
     niveis_em_ordem(trilha, ate_o_edital(publicado["edital"]))
-    termina_em(trilha, "Avisos aos candidatos")
+    termina_em(trilha, "Avisos por e-mail aos candidatos")
     assert comeca_pelo_titulo(corpo)
     # A seção é a do endereço: a barra e a trilha dizem a mesma coisa.
     assert f'<a href="{reverse("interface:lista")}" aria-current="true">' in corpo
@@ -276,7 +276,7 @@ def test_todo_link_da_trilha_leva_aonde_diz(client, publicado, settings):
         for destino, rotulo in links_da_trilha(trilha_unica_no_cabecalho(abrir_url(client, url))):
             destino_por_rotulo.setdefault(rotulo, set()).add(destino)
 
-    assert destino_por_rotulo["Avisos aos candidatos"] == {
+    assert destino_por_rotulo["Avisos por e-mail aos candidatos"] == {
         reverse("interface:avisos-do-edital", args=[edital.id])
     }
     assert all(len(destinos) == 1 for destinos in destino_por_rotulo.values()), destino_por_rotulo

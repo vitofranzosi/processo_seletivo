@@ -4,7 +4,12 @@
 [auditoria dos comunicados](auditoria-comunicados-2026-12-16.md) (§4.4, `COM-12`), contra a `main` em
 `c10ce4bb`.
 
-**Estado**: **registrado.** O responsável pelo produto, em 16/12/2026, decidiu investigar a
+**Estado**: **corrigido em 22/12/2026**, a pedido do responsável pelo produto: os dois documentos
+entraram no lote do veraPDF (exemplares `etapa` e `prorrogacao`) e na FR-8150 da `178`, por emenda. O
+veraPDF os deu por conformes (PDF/A-2u) sem mudança nenhuma nos escritores. As contagens abaixo são as
+de 16/12; ao regularizar, o lote já tinha treze tipos, e foi a quinze.
+
+*Estado em 16/12/2026:* registrado. O responsável pelo produto, em 16/12/2026, decidiu investigar a
 regularização com prioridade média, como trabalho técnico separado, **sem ampliar a spec dos
 Comunicados** e sem presumir contagens: os números abaixo são os desta data e precisam ser medidos de
 novo antes de qualquer correção.

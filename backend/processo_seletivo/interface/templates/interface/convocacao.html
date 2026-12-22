@@ -62,9 +62,9 @@ A mensagem de sucesso nomeia **o ato praticado**, e nao "deu certo". Foi o defei
 {% elif acao == "pendencias_avisadas" %}<p class="sucesso" role="status" tabindex="-1">{{ resultado.alcancadas }} {{ resultado.alcancadas|plural:"aviso de pendência registrado,avisos de pendência registrados" }} para envio, um por pessoa. A mensagem sai pelo despacho dos avisos, e não neste clique; o prazo de ninguém mudou.{% for item in resultado.exclusoes %}{% if forloop.first %} Ficaram de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}</p>
 {% elif acao == "atestado" %}<p class="sucesso" role="status" tabindex="-1">Atestado de fato externo registrado. Ele não cancela matrícula: registre o desfecho de inércia citando-o.</p>
 {% elif acao == "comunicacao" %}
-{% if resultado.resultado == "FALHA" %}<p class="aviso" role="status" tabindex="-1">A emissão da comunicação falhou. <strong>A convocação continua praticada</strong>, e o prazo não começou a correr: emita de novo.</p>
+{% if resultado.resultado == "FALHA" %}<p class="aviso" role="status" tabindex="-1">O envio da mensagem de convocação falhou. <strong>A convocação continua praticada</strong>, e o prazo não começou a correr: envie de novo.</p>
 {% elif resultado.forma == "PUBLICATION" %}<p class="sucesso" role="status" tabindex="-1">Publicação registrada: {{ resultado.referencia }}. O prazo desta convocação corre a partir deste registro, e o candidato já vê a convocação no portal.</p>
-{% else %}<p class="sucesso" role="status" tabindex="-1">Comunicação enviada. O prazo desta convocação corre a partir do envio.</p>{% endif %}
+{% else %}<p class="sucesso" role="status" tabindex="-1">Mensagem de convocação enviada. O prazo desta convocação corre a partir do envio.</p>{% endif %}
 {% endif %}
 {% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
@@ -173,7 +173,7 @@ convocar, o que se acompanha e confere depois, e as chamadas fora do gesto dos t
 {% if pode_convocar and not sem_inscrito and titulares.pessoas or pode_convocar and not sem_inscrito and titulares.impedimento or pode_emitir and pendentes.linhas or pode_emitir and pendentes.indeterminadas %}
 <div class="momento" role="group" aria-labelledby="area-convocar">
   <p class="rotulo-da-area" id="area-convocar">Convocar</p>
-  <p class="ajuda">Os titulares que a apuração indica, num ato só, e as comunicações que ainda não saíram.</p>
+  <p class="ajuda">Os titulares que a apuração indica, num ato só, e as mensagens de convocação que ainda não saíram.</p>
 {% comment %}
 O gesto dos titulares (050, US1). **O alcance vem antes do botão** (UX-100): quem, em que ordem, com
 que espécie, e o primeiro que fica de fora e por quê (UX-102). Cada valor derivado diz de onde veio
@@ -267,7 +267,7 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
     <p class="acoes"><button type="submit" class="botao">Registrar a publicação {{ pendentes.linhas|length|plural:"da,das" }} {{ pendentes.linhas|length }} e divulgar no GPS</button></p>
     {% else %}
     {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade publicacao=False sufixo="reenvio" %}
-    <p class="acoes"><button type="submit" class="botao">Emitir {{ pendentes.linhas|length }} {{ pendentes.linhas|length|plural:"comunicação,comunicações" }} e publicar a relação</button></p>
+    <p class="acoes"><button type="submit" class="botao">Enviar {{ pendentes.linhas|length }} {{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} e publicar a relação</button></p>
     {% endif %}
   </form>
 </section>

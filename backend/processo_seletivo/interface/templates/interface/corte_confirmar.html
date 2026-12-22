@@ -1,5 +1,5 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Conferir — {% if continuacao %}Faixa seguinte{% else %}Emitir o corte{% endif %}{% endblock %}
+{% block titulo %}Conferir — {% if continuacao %}Faixa seguinte{% else %}{% nome_do_ato "corte" %}{% endif %}{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/corte.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ destino }}">Corte</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block conteudo %}
@@ -15,7 +15,8 @@ faixa de novo. O desenho é o da conferência da ordem — o que o clique consti
 tela do corte emitiu, intacta (FR-5831). O comando confere a assinatura sob a trava, e a faixa que
 mudou entre esta página e o clique é recusada sem emitir.
 {% endcomment %}
-<h1>Confira antes de emitir o corte</h1>
+<h1>Confira antes de definir até onde se chama</h1>
+<p class="meta">no GPS: {% termo_do_ato "corte" %}</p>
 <div class="tela-do-corte">
 {% if recorte_atual %}<p class="sub">Recorte: <strong>{{ recorte_atual.rotulo }}</strong></p>{% endif %}
 
@@ -89,7 +90,7 @@ mudou entre esta página e o clique é recusada sem emitir.
   {% endif %}
   <p><strong>Emitir é irreversível.</strong> O ato é imutável e define quem prossegue para a Etapa seguinte.</p>
   <p class="acoes">
-    <button type="submit" class="botao perigoso">{% if continuacao %}Emitir a faixa seguinte{% else %}Emitir o corte{% endif %}</button>
+    <button type="submit" class="botao perigoso">{% if continuacao %}Emitir a faixa seguinte{% else %}{% nome_do_ato "corte" %}{% endif %}</button>
     <a href="{{ destino }}" class="acao">Cancelar e voltar</a>
   </p>
 </form>

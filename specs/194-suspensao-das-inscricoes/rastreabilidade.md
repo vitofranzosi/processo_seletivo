@@ -56,7 +56,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9642 | doc `frases_da_suspensao`, `frases_da_retomada` | tdoc `test_a_suspensao_diz_o_instante_os_rascunhos_e_que_nada_muda`, `test_a_suspensao_antes_da_abertura_o_diz` |
 | FR-9643 | doc (o texto montado pelo GPS, sem "prorrogado") | tdoc; voc |
 | FR-9644 | `interface/suspensao.py` (`previa_pdf`, por POST: o motivo não vai no endereço); doc `render_pdf(previa=True)` | tdoc `test_a_previa_e_marcada`; ges `test_o_pdf_da_previa_e_marcado`; susp `test_a_previa_desatualizada_recusa` |
-| FR-9645 | `tests/pdfa/exemplares.py` (`suspensao`, `retomada`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_treze_tipos_da_fr_8150` |
+| FR-9645 | `tests/pdfa/exemplares.py` (`suspensao`, `retomada`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_quinze_tipos_da_fr_8150` |
 | FR-9646 | atos `criar_avisos` (origens `SUSPENSAO` e `RETOMADA`) | av `test_a_suspensao_avisa_quem_tem_rascunho_e_quem_enviou`, `test_quem_tem_rascunho_e_inscricao_enviada_recebe_um_aviso_so`, `test_a_retomada_avisa_quem_tem_rascunho_mesmo_com_outra_inscricao_enviada` |
 | FR-9647 | o aviso grava na transação e sai pelo `despachar_avisos` | av `test_com_os_avisos_desligados_o_ato_vale_e_nada_sai` |
 | FR-9648 | `avisos/migrations/0006_origem_suspensao.py`; texto sem o motivo | av `test_o_aviso_nao_leva_o_motivo`, `test_a_retomada_avisa_so_quem_tem_rascunho` |

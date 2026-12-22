@@ -54,8 +54,8 @@ MOSTRADOS = 5
 #: e repeti-lo aqui fazia o leitor receber a mesma enumeração duas vezes (revisão de 12/11).
 FORA_DA_FAIXA = (
     "Classificação, sorteio, resultado, convocação, documentos e formalização, Requerimento de "
-    "Matrícula, avisos aos candidatos e encerramento ficam em “O que fazer agora”, no detalhe de "
-    "cada Edital; o que é da sua comissão está reunido em"
+    "Matrícula, avisos por e-mail aos candidatos e encerramento ficam em “O que fazer agora”, no "
+    "detalhe de cada Edital; o que é da sua comissão está reunido em"
 )
 
 #: A nota da faixa com itens: o que ela reúne, e depois o que fica de fora (FR-4324), como antes da
