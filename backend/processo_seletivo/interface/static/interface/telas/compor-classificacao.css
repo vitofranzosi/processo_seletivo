@@ -20,6 +20,9 @@
 .parte-do-sorteio .campo.largo{flex-basis:100%;}
 .parte-do-sorteio .campos{margin-top:.5rem}
 .parte-do-sorteio .campo:has(>input[type=datetime-local]){flex:1 1 16rem}
+/* A lista e a data são a mesma resposta: mesma largura, e um respiro entre as duas. */
+.parte-do-sorteio .campo>input[type=datetime-local]{width:100%;}
+.parte-do-sorteio .campo>select+input[type=datetime-local]{margin-top:.4rem}
 .ajustar-regras>summary{cursor:pointer;font-size:.9375rem;font-weight:600;padding:.25rem 0}
 .mais-do-sorteio>summary{cursor:pointer;font-size:.8125rem;color:var(--verde-texto)}
 .estado-da-conferencia{display:block;margin-top:.25rem;font-size:.75rem;color:var(--texto-fraco)}

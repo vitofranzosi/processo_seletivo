@@ -194,6 +194,14 @@ def conferir(referencias, *, agora=None):
     return situacoes
 
 
+def ultimo_realizado(fonte):
+    """O último concurso realizado da fonte, para quem ainda vai escolher o seu (207, FR-11154).
+
+    **Faz rede, e só por clique**, como a conferência: uma tentativa, com o mesmo tempo limite.
+    """
+    return fontes.fonte_declarada(fonte).consultar_ultimo()
+
+
 def conferidas(referencias, situacoes, *, agora):
     """As referências **do conteúdo travado**, cada uma com a sua situação (FR-3632).
 

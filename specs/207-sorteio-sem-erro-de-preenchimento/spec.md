@@ -106,6 +106,9 @@ agora. O critério é configurar certo, com autonomia e pouco esforço, e **não
 - Q: E se a extração escolhida não for a que a regra usual descreve? → A: A sugestão diz quando serve, e
   pergunta de novo depois de usada. O GPS não confere uma coisa com a outra: isso é a conferência entre
   data e concurso, da segunda entrega.
+- Q: Como quem começa do zero acha o número do concurso? → A: Pelo próprio "Conferir na Caixa", com o campo em
+  branco. A ajuda já prometia isso e o botão recusava; e, sem a fonte escolhida mais abaixo, ele não servia para
+  nada. Continua leitura sob demanda (`116`, FR-3645): nada se grava, e abrir a tela não consulta.
 - Q: O botão que resolve as duas datas pode levar ao engano da auditoria? → A: Podia, e por isso oferece
   as duas saídas, com o dia da semana do Evento à vista, e a que não muda nada vem primeiro.
 
@@ -428,6 +431,17 @@ nomeando, sem relação com isto, a ocorrência que a comissão registra numa Et
   mudar.
 - **FR-11143**: O documento publicado, em toda redação que o sistema sabe reproduzir, os resumos calculados sobre
   o conteúdo, a interface pública de dados e a trilha gravada MUST NOT mudar.
+
+#### H. Achar o número do concurso
+
+- **FR-11154**: Com o número em branco, "Conferir na Caixa" MUST responder o último concurso realizado, o dia dele e
+  o próximo anunciado, e o bloco do Edital MUST dizer que isso é possível. MUST NOT propor o número da extração
+  escolhida: a fonte não diz em que dia será um concurso futuro.
+- **FR-11155**: Sem fonte escolhida, a conferência na composição MUST perguntar à Loteria Federal, e dizer na
+  resposta que a fonte ainda não foi escolhida.
+- **FR-11156**: A resposta da conferência MUST sair da tela quando a fonte, o número ou a data mudarem, e o pedido
+  ainda sem resposta MUST ser abandonado.
+- **FR-11157**: Cada Evento oferecido como data da extração MUST trazer o dia da semana na própria opção.
 
 #### G. As regras usuais
 

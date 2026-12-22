@@ -171,6 +171,7 @@ from processo_seletivo.editais.domain.modelos_de_etapa import (
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
 from processo_seletivo.editais.domain.recortes import FRASE_DA_MODALIDADE_APONTADA
+from processo_seletivo.editais.domain.regras_usuais_do_sorteio import REGRAS_USUAIS
 from processo_seletivo.editais.domain.teto import CAMPO as CAMPO_DO_TETO
 from processo_seletivo.editais.domain.validation import (
     ATO_DE_PUBLICACAO,
@@ -230,6 +231,7 @@ from processo_seletivo.interface import modelos_de_etapa as modelos_de_etapa_ui
 from processo_seletivo.interface import retificacao as retificacao_ui
 from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
+from processo_seletivo.interface.agenda import DIAS_DA_SEMANA
 from processo_seletivo.interface.conducao import CONDUCAO_DA_RETIFICACAO
 from processo_seletivo.interface.templatetags import interface_extras
 from processo_seletivo.portal.arquivos import (
@@ -1573,8 +1575,10 @@ def eventos_do_sorteio(edital, eventos=None):
         {
             "instante": timezone.localtime(evento.start_at).isoformat(timespec="seconds"),
             "descricao": evento.description,
+            # O dia da semana na própria opção (207, FR-11157): o domingo se via só depois.
             "rotulo": (
                 f"{evento.description} — "
+                f"{DIAS_DA_SEMANA[timezone.localtime(evento.start_at).weekday()]}, "
                 f"{timezone.localtime(evento.start_at).strftime('%d/%m/%Y %H:%M')}"
             ),
         }
@@ -14401,14 +14405,25 @@ def fragmento_conferir_referencia(request):
         )
         ato = dominio.SUBMISSAO
 
+    # **Sem fonte escolhida, a pergunta vai à Loteria Federal** (207, FR-11155): é a Caixa do nome
+    # do botão, e na tela ele vem antes das regras. A resposta diz que falta escolher a fonte.
+    sem_fonte = not marco_id and not fonte
+    if sem_fonte:
+        fonte = REGRAS_USUAIS["source"]
     if fontes.sabe_conferir(fonte) is not True:
         contexto = {
             "classe": "informa",
             "texto": (
                 f"A fonte {fonte} não é conferida antes dos atos: não há o que perguntar a ela."
-                if fonte
-                else f"Informe «{nomes_do_sorteio.nome('source')}», nas regras do sorteio, "
-                "para conferir."
+            ),
+        }
+    elif not marco_id and not referencia:
+        # O número em branco pergunta qual foi o último, que é de onde se conta (FR-11154).
+        consulta = conferencia.ultimo_realizado(fonte)
+        contexto = {
+            "classe": "informa" if consulta.ultimo else "adverte",
+            "texto": dominio.mensagem_do_ultimo(
+                consulta, fonte=fonte, dia_da_semana=lambda dia: DIAS_DA_SEMANA[dia.weekday()]
             ),
         }
     else:
@@ -14427,6 +14442,11 @@ def fragmento_conferir_referencia(request):
             }[item.decisao(ato)],
             "texto": item.mensagem(ato),
         }
+    if sem_fonte:
+        contexto["texto"] += (
+            f" «{nomes_do_sorteio.nome('source')}» ainda não foi escolhida, nas regras do sorteio: "
+            f"a consulta foi à {fonte}."
+        )
     return render(request, "interface/_conferencia_sob_demanda.html", contexto)
 
 

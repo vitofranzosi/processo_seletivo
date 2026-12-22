@@ -93,6 +93,24 @@ capturas e medidas nos dois cenários e nas duas larguras, está em
 **Corrigido ao olhar a tela com desconfiança**: a primeira forma do botão que resolve as duas datas oferecia, num clique
 e sem mostrar a data, o Evento do sorteio pela comissão, que é o engano da auditoria.
 
+## A revisão do refinamento
+
+Feita antes do PR, sobre o código do refinamento, que a primeira revisão não tinha visto. Corrigido:
+
+| Achado | Correção |
+|---|---|
+| A ajuda mandava usar "Conferir na Caixa" para saber o último concurso, e com o número em branco o botão recusava | Em branco, ele responde o último concurso, o dia e o próximo anunciado (FR-11154) |
+| Num Edital do zero o botão nunca servia: exigia a fonte, que a tela pede depois | Sem fonte escolhida, pergunta à Loteria Federal, e diz isso (FR-11155) |
+| A resposta da Caixa ficava na tela depois de o concurso, a data ou a fonte mudarem | Ela sai, e o pedido ainda sem resposta é abandonado (FR-11156) |
+
+Na mesma passada, a opção de cada Evento ganhou o dia da semana (FR-11157), e a lista e o campo da data, a mesma
+largura. Percorrido no navegador do zero, com a Caixa de verdade, a 1280 e a 375 px: o último era o 6127, de sábado,
+19/12/2026, e o 6139 em 30/01/2027 fica 12 extrações e 42 dias adiante.
+
+**Suíte inteira repetida**, já com a `main` incorporada, em quatro partes: 25.930 passando, 26 pulados e 2 falhas, as
+duas destes ajustes (um `%}` na folha e um teste que esperava a opção do Evento sem o dia da semana), corrigidas e
+repetidas. `tests/navegador`: 134 passando. JavaScript: 324 passando.
+
 ## O que não foi verificado
 
 - O teste com ao menos três pessoas (SC-4907) e o leitor de tela (SC-4908): são da equipe.

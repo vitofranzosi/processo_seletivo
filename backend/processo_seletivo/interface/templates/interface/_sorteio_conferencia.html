@@ -1,1 +1,1 @@
-{% if leitura.confere_na_caixa %}O GPS só confere se este concurso já foi realizado neste clique e na submissão.{% endif %}
+{% if leitura.confere_na_caixa %}O GPS só confere se este concurso já foi realizado neste clique e na submissão.{% elif leitura.pergunta_o_ultimo and not do_marco and not somente_leitura %}Não sabe o número? Deixe em branco e confira: a Caixa informa o último concurso.{% endif %}

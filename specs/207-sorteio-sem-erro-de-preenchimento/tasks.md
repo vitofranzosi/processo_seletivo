@@ -64,6 +64,8 @@
 - [x] T034 [US1] As duas saídas para duas datas, e "cedo demais" junto da data, com teste (FR-11146, FR-11147)
 - [x] T035 [US3] Regras em lista, prévia recolhida e caminho compacto (FR-11126, FR-11130, UX-2806)
 - [x] T036 [US3] Regras usuais: constante, comparação com os modelos, oferta, uso e desfazer (FR-11150 a FR-11153)
+- [x] T038 [US1] O último concurso pelo número em branco, a conferência sem fonte e a resposta que sai quando o campo muda (FR-11154 a FR-11156)
+- [x] T039 [US1] O dia da semana na opção do Evento (FR-11157)
 - [x] T037 Comparação das três versões, nos dois cenários e nas duas larguras (SC-4909)
 
 ## Phase 10: Depois do merge

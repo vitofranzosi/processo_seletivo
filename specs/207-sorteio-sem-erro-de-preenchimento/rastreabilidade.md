@@ -31,6 +31,10 @@ Cada requisito e a prova dele. Os arquivos de teste estão em `backend/tests/`; 
 | FR-11151 | etapa, `test_com_qualquer_regra_declarada_a_sugestao_some`; navegador |
 | FR-11152 | etapa, `test_somente_leitura_nao_recebe_a_sugestao`; `unit/editais/test_regras_usuais_do_sorteio.py`; navegador |
 | FR-11153, SC-4909 | etapa, `test_as_regras_usuais_enviadas_sao_gravadas_como_a_tela_as_mostrou`; `unit/editais/test_regras_usuais_do_sorteio.py`; navegador |
+| FR-11154 | `test_conferencia_sob_demanda.py`, o número em branco; leitura, `test_com_o_numero_em_branco_a_tela_oferece_o_ultimo_concurso`; navegador |
+| FR-11155 | `test_conferencia_sob_demanda.py`, sem fonte escolhida; navegador |
+| FR-11156 | navegador |
+| FR-11157 | etapa, `test_a_opcao_do_evento_traz_o_dia_da_semana` |
 | UX-2806 | navegador |
 | FR-11120 | etapa, `test_o_campo_do_concurso_nao_traz_numero_para_copiar` |
 | FR-11121, FR-11124 | leitura, `test_o_caminho_separa_a_extracao_do_sorteio_e_nao_data_o_sorteio` |

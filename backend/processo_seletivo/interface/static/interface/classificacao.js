@@ -271,6 +271,24 @@
     });
   }
 
+  /* **A resposta da Caixa vale para os campos de quando foi pedida** (FR-11156). Mudou um deles,
+     ela sai, e o pedido que ainda não voltou é abandonado: chegaria falando do número anterior. */
+  function esquecerAConferencia(prefixo) {
+    var lugar = document.getElementById("conferencia-" + prefixo);
+    if (!lugar) return;
+    var botao = formulario.querySelector('[hx-target="#conferencia-' + prefixo + '"]');
+    if (botao && window.htmx) window.htmx.trigger(botao, "htmx:abort");
+    lugar.textContent = "";
+  }
+  ["input", "change"].forEach(function (tipo) {
+    formulario.addEventListener(tipo, function (evento) {
+      var achado = /^(.+-draw)-(source|occurrence|occurrenceAt|occurrenceEvent)$/.exec(
+        evento.target.name || ""
+      );
+      if (achado) esquecerAConferencia(achado[1]);
+    });
+  });
+
   var preenchendo = false;
   function preencher(prefixo, valores) {
     preenchendo = true;
@@ -281,6 +299,8 @@
       campo.value = valores[nome];
       ultimo = campo;
     });
+    // As regras usuais trocam a fonte, e o `change` que sai é o do último campo.
+    esquecerAConferencia(prefixo);
     if (ultimo) avisarMudanca(ultimo);
     preenchendo = false;
   }

@@ -390,3 +390,22 @@ def test_a_porta_e_a_da_composicao(client, com_etapas):
 
     identificar(client, "bruno.homologador", ["homologador"])
     assert _pedir(client, com_etapas).status_code == 403
+
+
+def test_a_opcao_do_evento_traz_o_dia_da_semana(client, com_etapas):
+    """207, FR-11157: um domingo se vê antes de escolher, e não só depois."""
+    corpo = _gravado(client, com_etapas)
+    lista = corpo.split(f'id="{COMUM}-occurrenceEvent"', 1)[1].split("</select>", 1)[0]
+    eventos = re.findall(r"<option[^>]*>([^<]* — [^<]*)</option>", lista)
+    assert eventos
+    for rotulo in eventos:
+        assert re.search(
+            r" — (segunda|terça|quarta|quinta|sexta)-feira, \d|— (sábado|domingo), \d", rotulo
+        ), rotulo
+
+
+def test_com_o_numero_em_branco_a_tela_oferece_o_ultimo_concurso(client, com_etapas):
+    """207, FR-11154: dito no bloco do Edital, e não no cartão, que se repete (030, FR-428)."""
+    corpo = _gravado(client, com_etapas)
+    assert "Deixe em branco e confira" in _lugar(corpo, f"conferencia-do-concurso-{COMUM}")
+    assert _lugar(corpo, f"conferencia-do-concurso-{DO_MARCO}") == ""

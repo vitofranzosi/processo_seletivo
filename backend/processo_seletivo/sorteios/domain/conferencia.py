@@ -218,6 +218,26 @@ def mensagem_da_forma(valor) -> str:
     )
 
 
+def mensagem_do_ultimo(consulta: ConsultaDoUltimo, *, fonte: str, dia_da_semana) -> str:
+    """De onde começar a contar, quando o número ainda está em branco (207, FR-11154).
+
+    Diz só o que a fonte afirma. O número da extração escolhida continua de quem compõe: a fonte não
+    diz em que dia será um concurso futuro (D-003).
+    """
+    if consulta.ultimo is None:
+        motivo = consulta.motivo if consulta.motivo in MOTIVOS else SEM_CONEXAO
+        return (
+            f"Não foi possível saber o último concurso: {motivo}. Veja-o no resultado oficial da "
+            f"{fonte}."
+        )
+    ultimo = consulta.ultimo
+    anunciado = f" O próximo anunciado é o {ultimo.proximo}." if ultimo.proximo is not None else ""
+    return (
+        f"O último concurso da {fonte} é o {ultimo.numero}, de {dia_da_semana(ultimo.em)}, "
+        f"{_dia(ultimo.em)}.{anunciado} Conte as extrações a partir dele até o dia escolhido."
+    )
+
+
 def mensagem(situacao: Situacao, ato: str, *, declarada_em=None) -> str:
     """A frase de `contracts/mensagens.md` para a situação e o ato (FR-3639 a FR-3642).
 

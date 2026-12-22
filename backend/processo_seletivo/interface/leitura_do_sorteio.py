@@ -103,6 +103,9 @@ def ler(metodo, *, base, escolhido=None, informado=None, marco=None):
         "faltas": [nomes_do_sorteio.nome(campo) for campo in faltas],
         "confere_na_caixa": bool(metodo.get("occurrence"))
         and fontes.sabe_conferir(metodo.get("source")) is True,
+        # Com o número em branco, o mesmo botão diz de onde contar (FR-11154).
+        "pergunta_o_ultimo": not metodo.get("occurrence")
+        and fontes.sabe_conferir(metodo.get("source") or REGRAS_USUAIS["source"]) is True,
         "caminho": None if marco is not None else caminho(metodo, base.fim),
     }
 

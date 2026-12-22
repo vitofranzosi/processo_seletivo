@@ -25,9 +25,9 @@ AJUDAS = {
     "occurrence": (
         "Só o número: sem ano, dígito verificador nem nome da fonte.",
         "A numeração é seguida: conte as extrações desde o último concurso realizado, que "
-        "“Conferir na Caixa” informa, até o dia escolhido. É do número final que sai a "
-        "extração seguinte, quando a fonte não publica a declarada; sem ele, não há substituta e "
-        "prosseguir exige Retificação.",
+        "“Conferir na Caixa” informa com o campo em branco, até o dia escolhido. É do número "
+        "final que sai a extração seguinte, quando a fonte não publica a declarada; sem ele, não "
+        "há substituta e prosseguir exige Retificação.",
     ),
     "derivation": (
         "Por que vale este concurso, e não outro.",
