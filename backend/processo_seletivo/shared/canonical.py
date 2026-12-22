@@ -205,7 +205,11 @@ from uuid import UUID
 # raiz, `null` ou `{"anchor", "duration": {"amount", "unit"}, "extension"}`. O acervo se lê `null` —
 # "não estruturada", e nunca "ilimitada": a validade dele continua no texto da seção, e o sistema
 # não recusa nada por ela.
-SCHEMA_VERSION = 29
+#
+# **O degrau 30 é a pergunta sobre o município do candidato** (205, FR-10905):
+# `requestsResidenceMunicipality` na raiz, `true` ou `false`, sempre presente. O acervo se lê
+# `false`: a pergunta não existia, e nenhum Edital anterior a fez.
+SCHEMA_VERSION = 30
 
 
 def _default(value):

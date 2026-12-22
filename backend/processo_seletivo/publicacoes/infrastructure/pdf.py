@@ -24,7 +24,7 @@ from django.utils import timezone
 # Apelidado, e não importado como `marcos`: dentro de `_marcos` a variável local com esse nome é
 # a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
-from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.editais.domain import cadastro_de_reserva, residencia
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
@@ -5448,6 +5448,9 @@ def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
     if secao.get("key") == SECAO_DA_INSCRICAO:
         frase = teto_de_inscricoes(snapshot, redacao=redacao)
         textos = ([frase] if frase else []) + regra_de_cpf_coincidente(snapshot)
+        # O que se pergunta sobre o município, e para quê (205, FR-10906).
+        if municipio := residencia.frase_publicada(snapshot):
+            textos.append(municipio)
         return [(texto, 0.0) for texto in textos]
     if secao.get("key") == SECAO_DA_MATRICULA:
         return requerimento_de_matricula(snapshot, redacao=redacao)

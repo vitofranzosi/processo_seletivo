@@ -15,11 +15,13 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import aplicaveis
 from processo_seletivo.inscricoes.application.suspensao import (
     recusa_do_recebimento,
     suspensao_aberta,
 )
+from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
@@ -205,6 +207,7 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
                     email=identidade.email,
                     versao_reconhecida=versao,
                     created_at=agora,
+                    **_residencia_ja_dita(identidade, conteudo),
                 )
         except IntegrityError:
             return _inscricao_existente(identidade, edital_id, profile_id)
@@ -217,6 +220,20 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
             correlation_id=correlation_id,
         )
         return inscricao
+
+
+def _residencia_ja_dita(identidade, conteudo) -> dict:
+    """O que a pessoa já respondeu sobre onde mora, para ela conferir em vez de repetir (205).
+
+    Só na **criação**, e só quando o Edital pergunta aqui: preencher a cada abertura apagaria a
+    correção dela, e preencher sem pergunta guardaria dado que ninguém pediu (FR-10918). O import é
+    tardio pela razão do `_conferir_o_requerimento`: `requerimentos` já importa esta app.
+    """
+    if pergunta_do_municipio.onde_se_pergunta(conteudo) != pergunta_do_municipio.NA_INSCRICAO:
+        return {}
+    from processo_seletivo.requerimentos.application.residencia import declaracao_mais_recente
+
+    return declaracao_mais_recente(identidade.subject).colunas()
 
 
 def _travar_a_identidade(identidade):
@@ -316,6 +333,7 @@ def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), corr
             # Retificação passa a comparar com esta, e não volta a aparecer pela mesma alteração.
             versao_reconhecida=versao,
             **_campos_informados(dados),
+            **_residencia_informada(conteudo, dados),
         )
         travada.refresh_from_db()
         record_event(
@@ -345,6 +363,21 @@ def _campos_informados(dados) -> dict:
     if "cpf" in dados:
         campos["cpf_normalizado"] = normalizar_cpf(dados["cpf"] or "")
     return campos
+
+
+def _residencia_informada(conteudo, dados) -> dict:
+    """A resposta sobre onde mora, conferida — e só quando este Edital a pergunta aqui (205).
+
+    O valor que chegar sem pergunta é ignorado, e não recusado (FR-10918): um `POST` antigo ou
+    montado à mão não pode gravar dado que o Edital não pediu, nem impedir o resto da gravação.
+    """
+    if (
+        "residencia" not in dados
+        or pergunta_do_municipio.onde_se_pergunta(conteudo) != pergunta_do_municipio.NA_INSCRICAO
+    ):
+        return {}
+    informada = dados["residencia"]
+    return residencia.ler(informada.get("estado"), informada.get("municipio")).colunas()
 
 
 def _documentos_inaplicaveis(conteudo, inscricao, modalidade_nova) -> list[str]:

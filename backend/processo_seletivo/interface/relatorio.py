@@ -119,6 +119,10 @@ def relatorio(request, edital_id):
     lido = relatorio_do_edital.ler(
         edital, agora=timezone.now(), enderecos=_Enderecos(request, edital)
     )
+    # O curso escolhido muda só a seção da distribuição (205, FR-10928). Endereço com curso que o
+    # Edital não tem mostra o Edital inteiro, e não erro: é filtro de leitura, e não recurso.
+    ofertas = lido.geografia.por_oferta if lido.geografia else ()
+    oferta = next((o for o in ofertas if o.perfil_id == request.GET.get("oferta")), None)
     return marcar_como_privada(
         render(
             request,
@@ -152,6 +156,9 @@ def relatorio(request, edital_id):
                     for p in lido.perfis
                 ],
                 "semanas": relatorio_do_edital.semanas(lido),
+                "oferta": oferta,
+                "distribuicao": oferta or (lido.geografia.geral if lido.geografia else None),
+                "nota_da_distribuicao": relatorio_pdf.nota_da_distribuicao(),
             },
         )
     )

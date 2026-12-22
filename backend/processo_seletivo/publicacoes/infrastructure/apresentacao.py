@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import marcos as regras_do_marco
-from processo_seletivo.editais.domain import secoes
+from processo_seletivo.editais.domain import residencia, secoes
 from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     REDACAO_2,
@@ -174,6 +174,8 @@ def _lugar_presente(snapshot, lugar):
         return any(perfil.get("declaredFacts") for perfil in perfis)
     if lugar == secoes.TETO:
         return composicao_pdf.teto_de_inscricoes(snapshot) is not None
+    if lugar == secoes.MUNICIPIO_DO_CANDIDATO:
+        return residencia.frase_publicada(snapshot) is not None
     if lugar == secoes.LEMBRETE_DO_REQUERIMENTO:
         return _ha_lembrete(snapshot)
     if lugar == secoes.REGRAS_DOS_MARCOS:
@@ -1159,6 +1161,15 @@ def _teto(composicao, snapshot, plano_, tabelas):
     )
 
 
+def _municipio_do_candidato(composicao, snapshot, plano_, tabelas):
+    """O que se pergunta, para quê, e que não interfere na classificação (205, FR-10906)."""
+    _paragrafo(
+        composicao,
+        residencia.frase_publicada(snapshot),
+        antes=composicao_pdf.ANTES_DE_PARAGRAFO,
+    )
+
+
 def _lembrete(composicao, snapshot, plano_, tabelas, *, na_inscricao):
     numero = plano_.numero_da("Como será a matrícula?")
     if not numero:
@@ -1389,6 +1400,7 @@ COMPOSICAO_DO_LUGAR = {
     secoes.PERIODO: _periodo,
     secoes.DADOS_DECLARADOS: _dados_declarados,
     secoes.TETO: _teto,
+    secoes.MUNICIPIO_DO_CANDIDATO: _municipio_do_candidato,
     secoes.REGRAS_DOS_MARCOS: _regras_dos_marcos,
     secoes.DADOS_DO_SORTEIO: _dados_do_sorteio,
     secoes.RECURSO_DOS_MARCOS: _recurso_dos_marcos,

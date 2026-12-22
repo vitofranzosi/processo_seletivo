@@ -83,3 +83,7 @@
 .comunicados-no-relatorio{margin:.5rem 0 0;padding-left:1.25rem}
 .comunicados-no-relatorio li{margin:0 0 .35rem;overflow-wrap:anywhere}
 .resumo-do-documento{font-size:.8125rem;color:var(--texto-fraco)}
+/* A distribuição geográfica (205): o seletor do curso, que muda só esta seção. */
+.filtro-da-distribuicao{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0 0 1rem}
+.filtro-da-distribuicao label{font-weight:600}
+.filtro-da-distribuicao select{width:auto;max-width:100%;min-width:0}

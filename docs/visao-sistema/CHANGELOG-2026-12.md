@@ -929,3 +929,12 @@ O #661 (as ações por intenção no Centro) saiu do rascunho e entrou na `main`
 - **A primeira dobra a 1440 × 900 continua aberta**, e o usuário aceitou entrar assim: o cartão começa em y = 931 no C13 do Elaborador, e o teste que mede isso segue como falha esperada estrita (UX-1701 contra R-011).
 - **A validação com a equipe continua pendente.** O que mudou é só que o cartão já está no sistema para ela olhar.
 - A trilha do topo, a linha da 198 no README e a frase da Maturidade que dizia "segue em rascunho" foram corrigidas. O texto do incremento B na Visão não mudou.
+
+# Atualização de 22/12/2026 da Visão do Sistema: o município do candidato (205)
+
+Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge.
+
+- Seção nova, "O município do candidato: uma pergunta só", ao lado do Requerimento de Matrícula: onde se pergunta, como a resposta é reaproveitada e quem a lê.
+- O conceito "Relatório do Edital" ganhou a "Distribuição geográfica dos inscritos", no todo e por curso, na página e no PDF.
+- **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
+- **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.

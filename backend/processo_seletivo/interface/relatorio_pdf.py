@@ -49,6 +49,7 @@ from processo_seletivo.interface.relatorio_do_edital import (
     FRASE_DE_PRIVACIDADE,
     FRASE_DO_EDITAL,
     INTERRUPCAO,
+    MINIMO_PARA_DETALHAR,
     ZONA,
     data_curta,
     dia_e_mes,
@@ -411,6 +412,75 @@ def _procura_e_alteracoes(r):
     titulo.antes = 14.0
     alteracoes[0].antes = 14.0
     return [titulo, *_serie(r, LARGURA_UTIL), *alteracoes]
+
+
+# --- Distribuição geográfica (205) --------------------------------------------------------------
+
+#: Quantas localidades cada tabela do PDF nomeia (FR-10929). A página nomeia todas.
+MAIORES_LOCALIDADES = 10
+
+
+def nota_da_distribuicao(cortou=False):
+    """O que o número é e o que ele não é (FR-10932). A página e o PDF dizem a mesma frase."""
+    pequenas = f"as que têm menos de {MINIMO_PARA_DETALHAR}"
+    outras = f"{pequenas} e as de fora das {MAIORES_LOCALIDADES} maiores" if cortou else pequenas
+    return (
+        "O que cada pessoa informou, sem conferência. Conta inscrições. “Outras localidades” "
+        f"reúne {outras}. Não diz como a pessoa soube do Edital."
+    )
+
+
+def _tabela_da_distribuicao(distribuicao):
+    if distribuicao.motivo:
+        return [Texto(_maiuscula(distribuicao.motivo) + ".", tamanho=8.6, antes=2.0)], False
+    linhas, cortou = distribuicao.maiores(MAIORES_LOCALIDADES)
+    tabela = Tabela(
+        ["Município", "Inscrições", "Do total"],
+        [[linha.localidade, str(linha.inscricoes), linha.percentual] for linha in linhas],
+        larguras=[4.0, 1.2, 1.2],
+        alinhamentos=[ESQUERDA, DIREITA, DIREITA],
+        tamanho=8.2,
+    )
+    return [tabela], cortou
+
+
+def _distribuicao(r):
+    if r.geografia is None:
+        return []
+    blocos, cortou = _tabela_da_distribuicao(r.geografia.geral)
+    if not r.geografia.geral.motivo:
+        blocos.append(Nota(nota_da_distribuicao(cortou)))
+    return [TituloDeSecao("Distribuição geográfica dos inscritos", antes=14.0), *blocos]
+
+
+def _distribuicao_por_oferta(r):
+    """Todos os cursos, qualquer que seja o filtro da página (FR-10929).
+
+    No fim do anexo, e não ao lado das etapas: a letra de cada seção é citada por quem recebeu uma
+    emissão anterior, e a seção que só alguns Editais têm não desloca a das outras.
+    """
+    if r.geografia is None or not r.geografia.por_oferta:
+        return []
+    blocos = [TituloDeSecao("I. Distribuição geográfica por curso ou oferta", antes=14.0)]
+    algum_corte = False
+    for distribuicao in r.geografia.por_oferta:
+        blocos.append(Subtitulo(distribuicao.nome, antes=8.0))
+        if distribuicao.local:
+            blocos.append(
+                Texto(
+                    f"Local da oferta: {distribuicao.local}",
+                    tamanho=8.2,
+                    cor=TINTA_3,
+                    antes=1.0,
+                    junto=True,
+                )
+            )
+        da_oferta, cortou = _tabela_da_distribuicao(distribuicao)
+        blocos.extend(da_oferta)
+        algum_corte = algum_corte or cortou
+    if any(not distribuicao.motivo for distribuicao in r.geografia.por_oferta):
+        blocos.append(Nota(nota_da_distribuicao(algum_corte)))
+    return blocos
 
 
 # --- Datas e documentos -------------------------------------------------------------------------
@@ -790,6 +860,7 @@ def _anexo(r, emissao):
         ),
         TituloDeSecao("H. Sobre esta emissão", antes=14.0),
         _sobre_a_emissao(r, emissao),
+        *_distribuicao_por_oferta(r),
     ]
 
 
@@ -806,6 +877,7 @@ def documento(relatorio, *, emissao):
             *_panorama(r, emissao),
             *_perfis(r),
             *_procura_e_alteracoes(r),
+            *_distribuicao(r),
             *_datas(r),
             *_validade(r),
             *_documentos(r),

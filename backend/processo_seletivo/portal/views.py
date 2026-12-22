@@ -39,6 +39,7 @@ from processo_seletivo.divulgacao.application.selectors import (
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos
 from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
 from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
     NA_INSCRICAO,
@@ -76,6 +77,7 @@ from processo_seletivo.inscricoes.application.submissao import (
     documentos_que_a_retificacao_invalida,
     edital_foi_retificado,
     enviar_inscricao,
+    falta_dizer_onde_mora,
     outras_enviadas_no_edital,
     pendencias_para_enviar,
     reconhecer_versao,
@@ -85,6 +87,7 @@ from processo_seletivo.inscricoes.application.suspensao import (
     suspensao_aberta,
     suspensoes_abertas,
 )
+from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao
 from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
@@ -133,6 +136,7 @@ from processo_seletivo.resultados.application.selectors import resultados_visive
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.arquivos import tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
+from processo_seletivo.shared.municipios import estados as estados_do_brasil
 from processo_seletivo.sorteios.application.selectors import sorteios_do_edital
 from processo_seletivo.unidades.application import identificacao
 
@@ -2217,6 +2221,9 @@ def inscricao(request, inscricao_id):
     # O que a pessoa digitou volta ao campo mesmo quando recusado (SC-UX-007): ler o valor do
     # banco depois de uma recusa apagaria o que ela acabou de escrever.
     telefone_no_campo = registro.telefone
+    # A pergunta sobre onde a pessoa mora, só no Edital que a faz aqui (205). `None` onde não há
+    # pergunta: a página sai como sempre foi, e o que vier no `POST` não é lido (FR-10918).
+    onde_mora = _onde_mora_nos_campos(request, conteudo, registro)
     descartes = []
     if request.method == "POST":
         # A mudança de modalidade que invalida documento já enviado é confirmada antes, com a
@@ -2235,6 +2242,7 @@ def inscricao(request, inscricao_id):
                     "descartes": descartes,
                     "modalidade": request.POST.get("modalidade", "").strip(),
                     "telefone": request.POST.get("telefone", "").strip(),
+                    "onde_mora": onde_mora,
                     # Levada adiante para que confirmar o descarte devolva a pessoa para onde ela
                     # estava indo: guardar a escolha volta à tela da inscrição; avançar vai à
                     # revisão. Perder isto na confirmação mandaria todo mundo para a revisão.
@@ -2246,7 +2254,23 @@ def inscricao(request, inscricao_id):
             # Recusado, e não aparado: um telefone truncado é pior do que nenhum — a equipe liga
             # para um número que não existe e conclui que a pessoa desistiu.
             erros.append("Informe o telefone com DDD, como (27) 99999-0000 — ou deixe em branco.")
-        else:
+        guardando = request.POST.get("acao") == "guardar"
+        onde_mora_pela_metade = False
+        if onde_mora is not None:
+            # Conferida aqui também para que as duas recusas apareçam juntas: corrigir o telefone
+            # para então descobrir o município custaria uma ida a mais.
+            try:
+                residencia.ler(onde_mora["estado"], onde_mora["municipio"])
+            except DomainError as exc:
+                # **Guardar não é avançar** (205): quem envia é o seletor de modalidade, sozinho, e
+                # a pessoa pode estar no meio do município. Recusar ali deixava a modalidade sem
+                # gravar e a lista de documentos da antiga; quem confere é "Revisar inscrição".
+                if guardando:
+                    onde_mora_pela_metade = True
+                else:
+                    erros.append(exc.detail)
+                    onde_mora["recusa"] = exc.detail
+        if not erros:
             try:
                 registro = gravar_dados(
                     descartes_confirmados=[descarte["id"] for descarte in descartes],
@@ -2259,10 +2283,15 @@ def inscricao(request, inscricao_id):
                         # Guardado numa forma só, como o CPF: `(27) 99999-0000`, venha como vier.
                         "telefone": formatar_telefone(telefone)[:LIMITE_DO_TELEFONE],
                         "modality_id": request.POST.get("modalidade", "").strip(),
+                        **(
+                            {"residencia": onde_mora}
+                            if onde_mora is not None and not onde_mora_pela_metade
+                            else {}
+                        ),
                     },
                     correlation_id=getattr(request, "correlation_id", ""),
                 )
-                if request.POST.get("acao") == "guardar":
+                if guardando:
                     # A escolha da modalidade era guardada só ao avançar, e a lista de documentos
                     # só era recalculada ali. Quem escolhia a modalidade reservada continuava
                     # vendo dois documentos e o aviso verde de "todos enviados" — e descobria o
@@ -2270,11 +2299,20 @@ def inscricao(request, inscricao_id):
                     # reencontrava o campo em branco. Guardar na hora e recarregar resolve as duas
                     # coisas, e o redirecionamento evita que atualizar a página reenvie o POST.
                     _avisar(request, "Escolha guardada. A lista de documentos foi atualizada.")
-                    return redirect(reverse("portal:inscricao", args=[registro.id]))
-                return redirect(reverse("portal:revisao", args=[registro.id]))
+                    # Com o município pela metade, a página sai daqui mesmo: o redirecionamento
+                    # leria o banco e apagaria o que a pessoa estava escrevendo (SC-UX-007).
+                    if not onde_mora_pela_metade:
+                        return redirect(reverse("portal:inscricao", args=[registro.id]))
+                else:
+                    return redirect(reverse("portal:revisao", args=[registro.id]))
             except DomainError as exc:
                 erros.append(exc.detail)
     modalidades = _modalidades_ofertadas(conteudo, perfil, registro)
+    if erros and "modalidade" in request.POST:
+        # A recusa de um campo não desfaz a escolha de outro (SC-UX-007): sem isto, corrigir o
+        # município devolvia a modalidade à que estava gravada, sem dizer nada.
+        escolhida = request.POST["modalidade"].strip()
+        modalidades = [{**item, "selecionada": item["id"] == escolhida} for item in modalidades]
     agora = timezone.now()
     return render(
         request,
@@ -2285,6 +2323,7 @@ def inscricao(request, inscricao_id):
             **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(perfil),
             "telefone_no_campo": telefone_no_campo,
+            "onde_mora": onde_mora,
             "cpf_do_candidato": formatar_cpf(registro.cpf),
             "modalidades": modalidades,
             # Sem a ampla sem Modalidade entre as opções, o vazio é recusa, e não resposta.
@@ -2304,6 +2343,32 @@ def inscricao(request, inscricao_id):
             **_mensagens(request),
         },
     )
+
+
+def _onde_mora_nos_campos(request, conteudo, registro):
+    """O que os dois campos de "onde você mora" mostram, ou `None` se o Edital não pergunta aqui.
+
+    No `POST`, o que foi digitado; no `GET`, o que está guardado. `preenchido` diz a origem à pessoa
+    (205, contrato de telas) e só vale enquanto ela não gravou nada: o rascunho recém-criado está na
+    revisão 1, e a primeira gravação já é a resposta dela.
+    """
+    if pergunta_do_municipio.onde_se_pergunta(conteudo) != pergunta_do_municipio.NA_INSCRICAO:
+        return None
+    if request.method == "POST":
+        campos = {
+            "estado": request.POST.get("residencia-estado", "").strip(),
+            "municipio": request.POST.get("residencia-municipio", "").strip(),
+        }
+    else:
+        campos = residencia.da_inscricao(registro).campos()
+    return {
+        **campos,
+        "preenchido": bool(
+            request.method == "GET" and registro.revision == 1 and registro.residencia_especie
+        ),
+        "estados": estados_do_brasil(),
+        "outras": residencia.OPCOES_SEM_MUNICIPIO,
+    }
 
 
 def _conferencia(request, registro, versao):
@@ -2348,7 +2413,7 @@ def _conferencia(request, registro, versao):
             "perfil_da_inscricao": _perfil_legivel(
                 _perfil_do_conteudo(versao.content, registro.profile_id)
             )["nome"],
-            "campos": dados["campos"],
+            "campos": _com_onde_mora(dados["campos"], registro),
             "documentos": documentos,
             "codigo_de_verificacao": dados["codigo_de_verificacao"],
             "cancelamento": _oferta_de_cancelamento(registro, versao),
@@ -2361,6 +2426,23 @@ def _conferencia(request, registro, versao):
             ),
         },
     )
+
+
+def _com_onde_mora(campos, registro):
+    """A resposta sobre onde mora entra na conferência, e **não** no comprovante (205, FR-10934).
+
+    A conferência é da pessoa; o comprovante circula — vai à mensagem, ao papel e a quem ela o
+    entregar —, e onde alguém mora não prova inscrição nenhuma.
+    """
+    onde = residencia.em_palavras(registro)
+    if not onde:
+        return campos
+    juntos = []
+    for rotulo, valor in campos:
+        if rotulo == "Enviada em":
+            juntos.append(("Onde mora", onde))
+        juntos.append((rotulo, valor))
+    return juntos
 
 
 def _oferta_de_cancelamento(registro, versao=None):
@@ -3859,6 +3941,8 @@ def revisao(request, inscricao_id):
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
             "identidade": identidade,
             "documentos": _documentos(conteudo, registro),
+            "onde_mora": residencia.em_palavras(registro),
+            "falta_dizer_onde_mora": falta_dizer_onde_mora(conteudo, registro),
             **_pendencias_da_revisao(conteudo, registro),
             "retificado": retificado,
             # O que a Retificação deixou de exigir, listado **antes** de a pessoa confirmar: sem
@@ -4671,12 +4755,30 @@ def _o_que_o_sistema_ja_sabe(registro, identidade, conteudo):
     )
 
 
-def _grupos_para_a_tela(requerimento, enviado_por_referencia):
+def _notas_do_endereco(requerimento, conteudo):
+    """De onde veio o município, e para que mais ele serve neste Edital (205, FR-10920)."""
+    notas = []
+    if pergunta_do_municipio.onde_se_pergunta(conteudo) == pergunta_do_municipio.NO_REQUERIMENTO:
+        # Antes dos campos, como em "Sua inscrição": a finalidade se lê antes de responder.
+        notas.append(formulario_do_requerimento.FINALIDADE_DO_MUNICIPIO)
+    if requerimento is not None and preencher_requerimento.municipio_veio_da_inscricao(
+        requerimento
+    ):
+        notas.append(formulario_do_requerimento.MUNICIPIO_DA_INSCRICAO)
+    return notas
+
+
+def _grupos_para_a_tela(requerimento, enviado_por_referencia, notas_do_endereco=()):
     """Os sete grupos, com o valor de cada campo e o que fecha enquanto o CEP for reconhecido."""
     return [
         {
             "titulo": grupo.titulo,
             "nota": grupo.nota,
+            "notas_do_caso": (
+                notas_do_endereco
+                if grupo.titulo == formulario_do_requerimento.GRUPO_DO_ENDERECO
+                else ()
+            ),
             "campos": [
                 {
                     "campo": campo,
@@ -5105,6 +5207,7 @@ def _tela_do_requerimento(
             "grupos": _grupos_para_a_tela(
                 _com_o_digitado(vigente, digitado),
                 bool(vigente and vigente.endereco_conferido_por_referencia),
+                _notas_do_endereco(vigente, conteudo),
             ),
             # **O texto vem do conteúdo publicado, e nunca de literal de código** (`FR-392`).
             #

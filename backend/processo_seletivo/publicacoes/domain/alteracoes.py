@@ -239,6 +239,7 @@ CAMPOS_DO_EDITAL = {
     "processoCode": "Código do Processo",
     "maxInscricoesPorCandidato": "Teto de inscrições por candidato",
     "matriculationRequest/declarationText": "Declaração do Requerimento de Matrícula",
+    "requestsResidenceMunicipality": "Município e estado do candidato",
     "coincidentCpfRule/institutionalEmail": "E-mail institucional para manifestação",
     "coincidentCpfRule/instructions": "Orientações sobre CPF coincidente",
     # A regra de validade (187): o objeto, quando nasce no Edital legado, e os quatro campos.

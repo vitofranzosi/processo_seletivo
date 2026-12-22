@@ -25,7 +25,7 @@ import re
 from datetime import datetime
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
-from processo_seletivo.editais.domain import cadastro_de_reserva, quadro
+from processo_seletivo.editais.domain import cadastro_de_reserva, quadro, residencia
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
@@ -1017,6 +1017,7 @@ _LIDOS_POR_COLECAO = {
         "coincidentCpfRule/effectiveRegistrationRule",
         "matriculationRequest/moment",
         "matriculationRequest/declarationText",
+        "requestsResidenceMunicipality",
         *(f"drawMethod/{campo}" for campo in _METODO_LIDO),
         "validity/anchor",
         "validity/duration/amount",
@@ -1228,6 +1229,22 @@ _QUANDO = {
 }
 
 
+def _municipio_do_candidato(snapshot):
+    """Se o Edital pergunta onde o candidato mora, e onde pergunta (205, FR-10908).
+
+    **O bloco aparece também com "não"**, ao contrário do teto e do Requerimento: a escolha não se
+    retifica, e quem esqueceu de ligá-la só descobriria depois de publicar.
+    """
+    linhas = [frase] if (frase := residencia.frase_publicada(snapshot)) else []
+    return [
+        {
+            "titulo": "Município e estado do candidato",
+            "etapa": "inscricao",
+            "itens": [{"titulo": residencia.resumo(snapshot), "linhas": linhas}],
+        }
+    ]
+
+
 def _requerimento_de_matricula(snapshot):
     """O que o Edital passou a exigir do candidato — e o texto que ele vai aceitar (029, T046).
 
@@ -1418,6 +1435,7 @@ def blocos(snapshot, registros=None):
     ]
     conferencia.extend(_teto_de_inscricoes(snapshot))
     conferencia.extend(_regra_de_cpf_coincidente(snapshot))
+    conferencia.extend(_municipio_do_candidato(snapshot))
     conferencia.extend(_requerimento_de_matricula(snapshot))
     for compor in BLOCOS:
         conferencia.extend(compor(snapshot))
@@ -1455,6 +1473,8 @@ def _valor_definitivo(colecao, caminho, valor, snapshot):
     def etapa(identidade):
         return (etapas.get(str(identidade)) or {}).get("name") or "Etapa que não existe"
 
+    if caminho == residencia.CHAVE:
+        return "solicitados" if valor else "não solicitados"
     if caminho == "matriculationRequest/moment":
         return _QUANDO.get(valor, str(valor))
     if (colecao, caminho) == ("profiles", "reserveType"):

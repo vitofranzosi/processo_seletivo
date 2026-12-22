@@ -13,6 +13,7 @@ from django.conf import settings
 from django.db import IntegrityError, connection, transaction
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import aplicaveis
 from processo_seletivo.inscricoes.application.lista_exigida import gravar_lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
@@ -23,6 +24,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
     ator_do_candidato,
     requisitos_da_inscricao,
 )
+from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.protocolo import gerar
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao, ValorDeFato
 from processo_seletivo.shared.api.problems import DomainError
@@ -244,6 +246,10 @@ def enviar_inscricao(
                 "Falta informar sua data de nascimento em Seus dados.",
                 422,
             )
+        # 5c — onde a pessoa mora, quando o Edital pergunta aqui (205, FR-10916). "Prefiro não
+        # informar" é resposta; o que se recusa é a pergunta que ficou sem nenhuma.
+        if falta_dizer_onde_mora(conteudo, travada):
+            raise DomainError("residence_required", residencia.FALTA_RESPONDER, 422)
         # 6 e 7 — só documentos aplicáveis, e todos os obrigatórios presentes.
         _conferir_documentos(conteudo, travada)
         pendentes = pendencias_para_enviar(conteudo, travada)
@@ -307,6 +313,18 @@ def enviar_inscricao(
         idem.response_status = 201
         idem.save()
         return travada
+
+
+def falta_dizer_onde_mora(conteudo, inscricao) -> bool:
+    """O Edital pergunta o município na inscrição, e este rascunho ainda não respondeu (205).
+
+    A regra é uma só para o comando e para a revisão, que a antecipa com o caminho até o campo.
+    """
+    pergunta = pergunta_do_municipio.onde_se_pergunta(conteudo)
+    return (
+        pergunta == pergunta_do_municipio.NA_INSCRICAO
+        and inscricao.residencia_especie == residencia.SEM_RESPOSTA
+    )
 
 
 def _conferir_o_requerimento(inscricao):

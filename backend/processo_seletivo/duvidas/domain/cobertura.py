@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 29
+VERSAO_DO_ESQUEMA = 30
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -67,6 +67,9 @@ COBERTURA = {
     "/matriculationRequest": ("P-10",),
     "/matriculationRequest/moment": ("P-10",),
     "/matriculationRequest/declarationText": ("P-10",),
+    # A pergunta sobre o município (205): nenhuma pergunta fixa trata dela. Chega ao modelo pela
+    # frase que o documento publica, na fonte da pergunta livre (`fontes.py`), como a validade.
+    "/requestsResidenceMunicipality": SEM_PERGUNTA,
     "/drawMethod/**": ("P-09",),
     "/coincidentCpfRule": SEM_PERGUNTA,
     "/coincidentCpfRule/**": SEM_PERGUNTA,

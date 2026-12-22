@@ -103,6 +103,37 @@
             hx-target="#documentos" hx-swap="beforeend">Acrescentar documento</button>
     {% endif %}
   </section>
+  {% comment %}
+  A pergunta sobre onde o candidato mora (205, UX-2603): uma pergunta, duas respostas e uma linha de
+  ajuda. Fica antes do Requerimento e disponível nos três estados dele (D-002): com o requerimento na
+  inscrição, o município vem do endereço, e o candidato não responde duas vezes.
+  {% endcomment %}
+  <section aria-labelledby="inscricao-municipio">
+    <h2 id="inscricao-municipio">Município do candidato</h2>
+    <fieldset class="opcoes" aria-describedby="ajuda-solicita-municipio">
+      <legend>Solicitar município e estado de residência do candidato?</legend>
+      <p class="opcao"><input type="radio" id="solicita-municipio-nao" name="solicita-municipio" value="nao"{% if not solicita_municipio %} checked{% endif %}{% if somente_leitura %} disabled{% endif %}>
+        <label for="solicita-municipio-nao">Não</label></p>
+      <p class="opcao"><input type="radio" id="solicita-municipio-sim" name="solicita-municipio" value="sim"{% if solicita_municipio %} checked{% endif %}{% if somente_leitura %} disabled{% endif %}>
+        <label for="solicita-municipio-sim">Sim</label></p>
+    </fieldset>
+    <p class="ajuda" id="ajuda-solicita-municipio">Permite conhecer a distribuição geográfica dos
+      inscritos. Não muda a classificação.</p>
+    <details class="como-preencher">
+      <summary>Como preencher este campo</summary>
+      <dl>
+        <dt>Quando vale a pena</dt>
+        <dd>Quando a unidade quer saber de onde vem a procura, sobretudo em oferta presencial. Depois
+          de publicado o Edital, a escolha não muda.</dd>
+        <dt>O que o candidato responde</dt>
+        <dd>O estado e o município, que mora fora do Brasil ou que prefere não informar.</dd>
+        <dt>E com o Requerimento na inscrição?</dt>
+        <dd>O candidato não responde duas vezes. O município vem do endereço do Requerimento.</dd>
+        <dt>E se o Edital exige morar em um lugar?</dt>
+        <dd>Esta pergunta não confere isso. O comprovante se pede em Documentos exigidos.</dd>
+      </dl>
+    </details>
+  </section>
   <section aria-labelledby="inscricao-requerimento">
     <h2 id="inscricao-requerimento">Requerimento de Matrícula</h2>
     <p class="ajuda">Se este Edital pede os dados de matrícula pelo sistema, e em que momento.

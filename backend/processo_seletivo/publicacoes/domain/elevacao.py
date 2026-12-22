@@ -142,6 +142,10 @@ DEGRAUS_DA_RAIZ = {
     # estruturada", e é verdade sobre todo Edital anterior: a validade dele está, quando está, no
     # texto da seção. Nada se infere do texto — nem um prazo, nem a ausência de prazo.
     29: {"validity": None},
+    # **O degrau 30 é a pergunta sobre o município do candidato** (205, FR-10905). `false` é
+    # verdade sobre todo Edital anterior: a pergunta não existia. O endereço que o Requerimento de
+    # um deles coletou continua servindo só à matrícula — nada o converte em estatística.
+    30: {"requestsResidenceMunicipality": False},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`

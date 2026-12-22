@@ -15,6 +15,7 @@ from decimal import Decimal
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.classificacao.domain import faixa
+from processo_seletivo.editais.domain import residencia
 from processo_seletivo.editais.domain import secoes as secoes_do_catalogo
 
 # O que o conteúdo publicado carrega e o rascunho não grava. Não é conveniência: `replace_draft`
@@ -444,7 +445,7 @@ def payload_do_conteudo(conteudo):
 
 
 def configuracao_da_inscricao(conteudo):
-    """O teto e o Requerimento de Matrícula da origem, nos nomes das colunas do `Edital`.
+    """O teto, o Requerimento de Matrícula e a pergunta do município, nos nomes das colunas.
 
     **Fora de `payload_do_conteudo`** porque não viajam pelo rascunho: os dois são campos de raiz,
     que `replace_draft` não carrega e por isso preserva (015, FR-063; 029, `FR-368`). Até o A-10 da
@@ -461,4 +462,7 @@ def configuracao_da_inscricao(conteudo):
         "max_inscricoes_por_candidato": conteudo.get("maxInscricoesPorCandidato"),
         "requerimento_momento": requerimento.get("moment") or "",
         "requerimento_declaracao": requerimento.get("declarationText") or "",
+        # Se o certame pergunta onde o candidato mora (205, FR-10909). A origem anterior à pergunta
+        # não a fazia, e copia "não": é o que ela publicou.
+        "solicita_municipio": residencia.solicita(conteudo),
     }

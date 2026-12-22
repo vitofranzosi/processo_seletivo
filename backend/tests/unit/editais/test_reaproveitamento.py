@@ -347,6 +347,7 @@ def test_o_teto_e_o_requerimento_viajam_fora_do_rascunho():
         "max_inscricoes_por_candidato": 1,
         "requerimento_momento": "AT_CALL",
         "requerimento_declaracao": "Declaro.",
+        "solicita_municipio": False,
     }
 
 
@@ -358,6 +359,7 @@ def test_a_ausencia_do_teto_e_do_requerimento_viaja_como_ausencia():
         "max_inscricoes_por_candidato": None,
         "requerimento_momento": "",
         "requerimento_declaracao": "",
+        "solicita_municipio": False,
     }
 
 

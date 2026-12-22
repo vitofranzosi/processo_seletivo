@@ -133,6 +133,7 @@ from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
 from processo_seletivo.editais.application import modelos_de_etapa as modelos_de_etapa_command
+from processo_seletivo.editais.application import residencia as residencia_command
 from processo_seletivo.editais.application import teto as teto_command
 from processo_seletivo.editais.application import validade as validade_command
 from processo_seletivo.editais.application.aplicacao import gravar_aplicacao
@@ -1003,6 +1004,8 @@ DESTINO_DA_PENDENCIA = {
     # defeito e informaria que não há caminho, que é exatamente o que a `FR-007` proíbe e o que a
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
+    # A pergunta sobre o município (205): campo de raiz, na seção própria da etapa Inscrição.
+    "requestsResidenceMunicipality": ("inscricao", "#inscricao-municipio", True),
     # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
     # Conteúdo, que é onde ela se corrige.
     "validity": ("conteudo", "#validade-do-processo-seletivo", True),
@@ -2162,6 +2165,14 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "inscricao" and digitados is not None
                 else edital.max_inscricoes_por_candidato or ""
             ),
+            # A pergunta sobre o município (205): recusada a etapa, volta o que foi marcado.
+            "solicita_municipio": (
+                digitados["solicita_municipio"]
+                if etapa == "inscricao"
+                and digitados is not None
+                and digitados["solicita_municipio"] is not None
+                else edital.solicita_municipio
+            ),
             "alcance": forms.alcance_da_aplicabilidade(edital) if etapa == "inscricao" else [],
             "transversais": (
                 forms.modalidades_em_todos_os_perfis(edital) if etapa == "inscricao" else []
@@ -3006,6 +3017,16 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             correlation_id=request.correlation_id,
         )
         _recarregar(edital)
+        # A pergunta sobre o município (205, FR-10903), pelo mesmo caminho do teto.
+        if digitados["solicita_municipio"] is not None:
+            residencia_command.atualizar_municipio_do_candidato(
+                actor=ator,
+                edital_id=edital.id,
+                expected_revision=edital.revision,
+                solicita=digitados["solicita_municipio"],
+                correlation_id=request.correlation_id,
+            )
+            _recarregar(edital)
         # **Ato próprio, e antes do `replace_draft`** (029, T045). Os dois campos são de **raiz** do
         # Edital, e `replace_draft` não os carrega: passar por ele apagaria as coleções que ele
         # substitui sem gravar nenhum dos dois. O ato próprio também tem auditoria própria, com o
@@ -6126,6 +6147,7 @@ OPERACOES = {
     "ALTERAR_REGRA_DE_CPF_COINCIDENTE": "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
+    residencia_command.OPERACAO: "Alteração da pergunta sobre o município do candidato",
     validade_command.OPERACAO: "Alteração da validade do processo seletivo",
     # Os atos da validade em execução (187, FR-8953): sem rótulo, o Histórico os diria pelo código.
     validade_app.REGISTRAR_INICIO: "Registro do início da validade",
