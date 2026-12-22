@@ -30,6 +30,7 @@ from processo_seletivo.classificacao.models import PosicaoNaOrdem
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos as vocabulario
 from processo_seletivo.divulgacao.domain.inscricoes import AMPLA_CONCORRENCIA
 from processo_seletivo.divulgacao.models import Natureza, SituacaoDivulgada
+from processo_seletivo.shared.texto import nome_na_publicacao
 
 # As colunas que a projeção lê. `desempate` está **fora**, e a ausência é o requisito (FR-020).
 COLUNAS_DA_POSICAO = (
@@ -86,7 +87,7 @@ def compor(ato):
                 # O empate residual dito como ele é: posição compartilhada. Nenhum desempate é
                 # inventado para desfazê-lo, e nenhum valor de critério atravessa (FR-014).
                 "compartilhada": bool(linha["empate_residual"]),
-                "candidato": linha["inscricao__nome"] or "",
+                "candidato": nome_na_publicacao(linha["inscricao__nome"]),
                 "protocolo": linha["inscricao__protocolo"] or "",
                 "modalidade": modalidades.get(str(linha["modalidade_id"]), ""),
                 "pontuacao": pontuacao,

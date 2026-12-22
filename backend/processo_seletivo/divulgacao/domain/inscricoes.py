@@ -24,6 +24,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos as vocabulario
+from processo_seletivo.shared.texto import nome_na_publicacao
 
 RECEBIDAS = "RECEBIDAS"
 PRELIMINAR = "PRELIMINAR"
@@ -209,7 +210,7 @@ def projetar(
                 lista["constam"].append(
                     {
                         "protocolo": inscricao["protocolo"] or "",
-                        "candidato": inscricao["nome"] or "",
+                        "candidato": nome_na_publicacao(inscricao["nome"]),
                     }
                 )
 

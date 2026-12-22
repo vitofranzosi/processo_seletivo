@@ -52,7 +52,7 @@ def test_ninguem_de_situacao_divulgada_aparece_no_html(client, publicada):
     renderizado = re.search(r"<main[^>]*>(.*)</main>", corpo, re.DOTALL).group(1)
 
     for linha in sem_posicao:
-        assert linha.inscricao.nome not in renderizado
+        assert linha.inscricao.nome.upper() not in renderizado.upper()
         assert linha.inscricao.protocolo not in renderizado
         assert str(linha.inscricao_id) not in renderizado
         if linha.motivo:

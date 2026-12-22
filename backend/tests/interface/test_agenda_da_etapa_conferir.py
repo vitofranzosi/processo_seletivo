@@ -90,8 +90,8 @@ def test_a_previa_publica_e_igual_a_pagina_publica(
     publica = client.get(reverse("portal:agenda-da-etapa", args=[ato.agenda_id])).content.decode()
 
     for inscricao in inscritas:
-        assert inscricao.nome in previa and inscricao.protocolo in previa
-        assert inscricao.nome in publica and inscricao.protocolo in publica
+        assert inscricao.nome.upper() in previa and inscricao.protocolo in previa
+        assert inscricao.nome.upper() in publica and inscricao.protocolo in publica
     for hora in re.findall(r'class="hora">(\d\d:\d\d)<', previa):
         assert f'class="hora">{hora}<' in publica
     assert "sala.exemplo" not in previa

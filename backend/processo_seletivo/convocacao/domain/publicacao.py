@@ -21,6 +21,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_PUBLICACAO,
 )
 from processo_seletivo.shared.canonical import canonical_sha256
+from processo_seletivo.shared.texto import nome_na_publicacao
 
 CONVOCA = "CONVOCA"
 DIVULGA = "DIVULGA"
@@ -183,7 +184,7 @@ def compor_grupos(linhas):
             grupos.append(por_chave[chave])
         por_chave[chave]["pessoas"].append(
             {
-                "nome": linha["nome"],
+                "nome": nome_na_publicacao(linha["nome"]),
                 "protocolo": linha["protocolo"],
                 "vencimento": _iso(linha["vencimento"]),
                 "canal": linha["canal"],

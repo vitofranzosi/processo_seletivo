@@ -107,7 +107,7 @@ def test_a_previa_mostra_o_que_sera_divulgado_e_as_consequencias(client, seletor
     assert "Diretora-Geral do Centro de Referência" in corpo  # pelo cargo, desde a `054` (FR-992)
     assert "O que acontece ao confirmar" in corpo
     assert "não se despublica" in corpo
-    assert "Candidata 701" in corpo, "a lista exata que será divulgada aparece na prévia"
+    assert "CANDIDATA 701" in corpo, "a lista exata que será divulgada aparece na prévia"
 
 
 def test_a_previa_nao_nomeia_quem_nao_recebeu_posicao_na_lista_publica(
@@ -119,7 +119,7 @@ def test_a_previa_nao_nomeia_quem_nao_recebeu_posicao_na_lista_publica(
     sem_posicao = cenario["inscricoes"][2]
 
     linhas = re.search(r"O que será divulgado(.*)$", corpo, re.DOTALL).group(1)
-    assert sem_posicao.nome not in linhas
+    assert sem_posicao.nome.upper() not in linhas.upper()
     assert "3 participantes considerados" in corpo, (
         "a contagem dos considerados é dita, para que a diferença fique visível"
     )

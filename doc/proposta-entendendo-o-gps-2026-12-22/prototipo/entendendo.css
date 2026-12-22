@@ -1,0 +1,214 @@
+/* Protótipo "Entendendo o GPS" — componentes novos, sobre a folha da Documentação do Sistema.
+
+   Tudo aqui usa os tokens de docs/visao-sistema/assets/style.css; nenhuma cor nova, e por isso
+   nenhum par claro/escuro a manter. Não há style="" nem <style> no HTML: a Documentação é servida
+   sob a política de conteúdo da gestão (style-src 'self'), e o que funcionasse só aqui não
+   funcionaria lá. Na implementação definitiva, este arquivo vira um bloco no fim de style.css. */
+
+/* ---------- a faixa de proposta (só do protótipo) ---------- */
+.proto-faixa {
+  margin: 0 0 1.4rem; padding: .55rem .9rem; border-radius: 8px; font-size: .8rem;
+  background: var(--roxo-fundo); color: var(--roxo); border: 1px dashed var(--roxo);
+}
+.proto-faixa strong { font-weight: 700; }
+nav.sumario li.novo > a::after {
+  content: "novo"; margin-left: .4rem; font-size: .62rem; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; padding: .05em .4em; border-radius: 999px;
+  background: var(--verde-fundo); color: var(--verde);
+}
+nav.sumario li.movido > a::after {
+  content: "muda"; margin-left: .4rem; font-size: .62rem; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; padding: .05em .4em; border-radius: 999px;
+  background: var(--amarelo-fundo); color: var(--amarelo);
+}
+nav.sumario li.fora > a { opacity: .55; }
+
+/* ---------- as três perguntas da porta ---------- */
+.perguntas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 1.6rem 0 2rem; counter-reset: pergunta; }
+.pergunta {
+  display: flex; flex-direction: column; gap: .35rem; text-decoration: none; color: inherit;
+  padding: 1.1rem 1.15rem 1rem; border-radius: 14px; border: 1px solid var(--borda);
+  background: var(--fundo-painel); box-shadow: var(--sombra); counter-increment: pergunta;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.pergunta:hover { transform: translateY(-2px); border-color: var(--acento); }
+.pergunta::before {
+  content: counter(pergunta); display: grid; place-items: center; width: 1.9rem; height: 1.9rem;
+  border-radius: 50%; background: var(--acento-fraco); color: var(--acento); font-weight: 700; font-size: .95rem;
+}
+.pergunta h3 { margin: .2rem 0 0; font-size: 1.08rem; }
+.pergunta p { margin: 0; font-size: .87rem; color: var(--texto-suave); line-height: 1.5; }
+.pergunta .vai { margin-top: auto; padding-top: .5rem; font-size: .8rem; font-weight: 650; color: var(--link); }
+
+/* ---------- papel × vínculo × alocação: três colunas ---------- */
+.bases { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 1.4rem 0; }
+.base {
+  border: 1px solid var(--borda); border-top: 4px solid var(--borda-forte); border-radius: var(--raio);
+  background: var(--fundo-painel); padding: .9rem 1rem; box-shadow: var(--sombra);
+}
+.base h4 { margin: 0 0 .3rem; font-size: 1rem; color: var(--texto); }
+.base p { margin: .35rem 0; font-size: .87rem; color: var(--texto-suave); line-height: 1.5; }
+.base .quem { font-size: .78rem; color: var(--texto-tenue); border-top: 1px solid var(--borda); padding-top: .45rem; margin-top: .6rem; }
+.base-papel { border-top-color: var(--acento); }
+.base-vinculo { border-top-color: var(--verde); }
+.base-tarefa { border-top-color: var(--azul); }
+
+/* ---------- a ficha de um papel ---------- */
+.papeis { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); margin: 1.4rem 0 2rem; }
+.papel {
+  border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo-painel);
+  box-shadow: var(--sombra); overflow: hidden; display: flex; flex-direction: column;
+}
+.papel > header { padding: .75rem 1rem .65rem; background: var(--fundo-suave); border-bottom: 1px solid var(--borda); }
+.papel > header h3 { margin: 0; font-size: 1.05rem; }
+.papel > header .tipo {
+  display: inline-block; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: .1em .55em; border-radius: 999px; margin-bottom: .3rem;
+}
+.tipo-papel { background: var(--acento-fraco); color: var(--acento); }
+.tipo-vinculo { background: var(--verde-fundo); color: var(--verde); }
+.tipo-fora { background: var(--cinza-fundo); color: var(--cinza); }
+.papel > header p { margin: .3rem 0 0; font-size: .88rem; color: var(--texto-suave); line-height: 1.45; }
+.papel dl { margin: 0; padding: .3rem 1rem .8rem; }
+.papel dt {
+  font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--texto-tenue); margin-top: .7rem;
+}
+.papel dd { margin: .15rem 0 0; font-size: .86rem; line-height: 1.5; }
+.papel dd ul { margin: 0; padding-left: 1.05rem; }
+.papel dd li { margin: .12rem 0; }
+.papel dd ul.quando { padding-left: 0; }
+.passagem { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: auto; padding: .7rem 1rem .9rem; border-top: 1px solid var(--borda); background: var(--fundo); }
+.passagem div { font-size: .82rem; line-height: 1.4; }
+.passagem span { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); }
+
+/* as fases em que alguém atua: oito marcas, na ordem do Centro de Controle */
+.quando { display: flex; flex-wrap: wrap; gap: .25rem; margin: .2rem 0 0; padding: 0; list-style: none; }
+.quando li {
+  margin: 0; font-size: .7rem; font-weight: 650; padding: .12em .5em; border-radius: 5px;
+  border: 1px solid var(--borda); color: var(--texto-tenue); background: var(--fundo);
+}
+.quando li.atua { color: var(--acento); background: var(--acento-fraco); border-color: var(--acento); }
+
+/* ---------- a matriz "quem atua em qual fase" ---------- */
+table.presenca { font-size: .82rem; min-width: 880px; table-layout: fixed; }
+table.presenca th:first-child { width: 13.5rem; }
+table.presenca th, table.presenca td { text-align: center; padding: .5rem .35rem; }
+table.presenca th:first-child, table.presenca td:first-child { text-align: left; min-width: 13.5rem; padding-left: .7rem; }
+table.presenca thead .grupo th {
+  font-size: .64rem; letter-spacing: .1em; color: var(--texto-tenue); border-bottom: none; padding-bottom: 0;
+}
+table.presenca thead .grupo th + th { border-left: 1px solid var(--borda); }
+table.presenca thead .fases th { text-transform: none; letter-spacing: 0; font-size: .8rem; color: var(--texto); }
+table.presenca tbody th { font-weight: 600; }
+table.presenca tbody th small { display: block; font-weight: 500; color: var(--texto-tenue); font-size: .74rem; }
+table.presenca td.atua { background: var(--acento-fraco); color: var(--acento); font-weight: 700; }
+table.presenca td.as-vezes { color: var(--texto-tenue); }
+table.presenca td.borda-de-grupo, table.presenca th.borda-de-grupo { border-left: 1px solid var(--borda); }
+table.presenca tbody tr:hover td.atua { background: var(--acento); color: var(--fundo-painel); }
+
+/* ---------- o diagrama de raias (SVG gerado por raias.py) ---------- */
+figure.raias { padding: .8rem .6rem .9rem; }
+figure.raias svg { min-width: 860px; }
+svg .raia-par { fill: var(--fundo-suave); }
+svg .raia-impar { fill: var(--fundo-painel); }
+svg .raia-linha { stroke: var(--borda); stroke-width: 1; }
+svg .raia-nome { fill: var(--texto); font-family: var(--fonte); font-size: 12.5px; font-weight: 650; }
+svg .raia-sub { fill: var(--texto-tenue); font-family: var(--fonte); font-size: 10.5px; }
+svg .passo-n { fill: var(--acento); font-family: var(--fonte); font-size: 10px; font-weight: 700; }
+svg .passo-n-fundo { fill: var(--fundo-painel); stroke: var(--acento); stroke-width: 1.2; }
+svg .cx-opc { fill: var(--fundo-painel); stroke: var(--borda-forte); stroke-dasharray: 4 3; }
+svg .li-volta { stroke: var(--vermelho); fill: none; stroke-width: 1.3; stroke-dasharray: 4 3; }
+svg .ponta-volta { fill: var(--vermelho); }
+svg .rt-volta { fill: var(--vermelho); font-family: var(--fonte); font-size: 10.5px; font-weight: 600; }
+.raias-legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .6rem 0 0; padding: 0; list-style: none; font-size: .78rem; color: var(--texto-suave); }
+.raias-legenda li { margin: 0; display: flex; align-items: center; gap: .4rem; }
+.raias-legenda i { display: inline-block; width: 1.5rem; height: .85rem; border-radius: 4px; border: 1px solid var(--borda-forte); background: var(--fundo-painel); }
+.raias-legenda i.l-ato { background: var(--acento-fraco); border-color: var(--acento); }
+.raias-legenda i.l-pub { background: var(--azul-fundo); border-color: var(--azul); }
+.raias-legenda i.l-cand { background: var(--verde-fundo); border-color: var(--verde); }
+.raias-legenda i.l-opc { border-style: dashed; }
+.raias-legenda i.l-volta { height: 0; border: none; border-top: 2px dashed var(--vermelho); border-radius: 0; }
+
+details.em-texto { margin: .8rem 0 1.6rem; font-size: .88rem; }
+details.em-texto > summary { cursor: pointer; font-weight: 650; color: var(--texto-suave); font-size: .84rem; }
+details.em-texto ol { margin: .6rem 0 0; }
+
+/* ---------- a cadeia de conceitos: o que cada um recebe e entrega ---------- */
+.cadeia { list-style: none; margin: 1.6rem 0; padding: 0; counter-reset: elo; }
+.elo {
+  position: relative; margin: 0 0 2.3rem; border: 1px solid var(--borda); border-radius: 12px;
+  background: var(--fundo-painel); box-shadow: var(--sombra); counter-increment: elo;
+}
+.elo:not(:last-child)::after {
+  content: "↓ " attr(data-entrega); position: absolute; left: 1.1rem; bottom: -1.85rem;
+  font-size: .78rem; font-weight: 650; color: var(--acento);
+}
+.elo > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; padding: .75rem 1.05rem .6rem; border-bottom: 1px solid var(--borda); background: var(--fundo-suave); border-radius: 12px 12px 0 0; }
+.elo > header::before {
+  content: counter(elo); display: inline-grid; place-items: center; width: 1.55rem; height: 1.55rem;
+  border-radius: 50%; background: var(--acento); color: var(--fundo-painel); font-size: .8rem; font-weight: 700;
+}
+.elo > header h3 { margin: 0; font-size: 1.1rem; }
+.elo > header .fase { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--texto-tenue); margin-left: auto; }
+.elo > header p { flex-basis: 100%; margin: .1rem 0 0; font-size: .92rem; color: var(--texto-suave); }
+.elo-corpo { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.elo-corpo > div { padding: .7rem 1.05rem .85rem; font-size: .86rem; line-height: 1.5; }
+.elo-corpo > div + div { border-left: 1px solid var(--borda); }
+.elo-corpo span { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); margin-bottom: .2rem; }
+.elo-exemplo { margin: 0; padding: .6rem 1.05rem .7rem; border-top: 1px dashed var(--borda-forte); font-size: .85rem; color: var(--texto-suave); background: var(--fundo); border-radius: 0 0 12px 12px; }
+.elo-exemplo strong { color: var(--texto); }
+.elo-exemplo::before { content: "No exemplo · "; font-size: .66rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--verde); }
+@media (max-width: 760px) {
+  .elo-corpo { grid-template-columns: 1fr; }
+  .elo-corpo > div + div { border-left: none; border-top: 1px solid var(--borda); }
+}
+.no-gps { font-size: .78rem; color: var(--texto-tenue); white-space: nowrap; }
+.no-gps::before { content: "no GPS: "; }
+
+/* ---------- o que muda de um Edital para outro ---------- */
+.variacoes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); margin: 1.4rem 0 2rem; }
+.variacao { border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo-painel); box-shadow: var(--sombra); padding: .9rem 1rem 1rem; }
+.variacao h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
+.variacao > p { margin: 0 0 .6rem; font-size: .86rem; color: var(--texto-suave); }
+.variacao ol.fluxo { margin: .5rem 0 .7rem; }
+.variacao ol.fluxo > li { font-size: .78rem; padding: .35rem .55rem; }
+.variacao ol.fluxo > li.igual { background: var(--fundo-suave); color: var(--texto-tenue); border-color: var(--borda); font-weight: 500; }
+.variacao dl { margin: 0; font-size: .84rem; }
+.variacao dt { font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); margin-top: .5rem; }
+.variacao dd { margin: .1rem 0 0; line-height: 1.5; }
+
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.4rem 0; }
+.duas-colunas > div { border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo-painel); padding: .9rem 1.05rem; }
+.duas-colunas h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.duas-colunas ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; }
+.duas-colunas .constante { border-top: 4px solid var(--borda-forte); }
+.duas-colunas .varia { border-top: 4px solid var(--acento); }
+@media (max-width: 760px) { .duas-colunas { grid-template-columns: 1fr; } }
+
+/* ---------- "agora, a sua parte": a saída de cada página ---------- */
+.saidas { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 1.2rem 0; }
+.saida { display: block; text-decoration: none; color: inherit; padding: .8rem .95rem; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--fundo-painel); }
+a.saida:hover { border-color: var(--acento); }
+.saida span { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); }
+.saida strong { display: block; font-size: .95rem; margin: .1rem 0; }
+.saida p { margin: 0; font-size: .82rem; color: var(--texto-suave); line-height: 1.45; }
+.saida.ainda-nao { border-style: dashed; }
+
+/* ---------- os dois caminhos da classificação, dentro do elo ---------- */
+.elo-caminhos { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--borda); }
+.elo-caminhos > div { padding: .6rem 1.05rem .5rem; }
+.elo-caminhos > div + div { border-left: 1px solid var(--borda); }
+.elo-caminhos span { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-tenue); }
+.elo-caminhos ol.fluxo { margin: .35rem 0 .2rem; }
+.elo-caminhos ol.fluxo > li { font-size: .78rem; padding: .3rem .55rem; }
+@media (max-width: 760px) {
+  .elo-caminhos { grid-template-columns: 1fr; }
+  .elo-caminhos > div + div { border-left: none; border-top: 1px solid var(--borda); }
+}
+
+/* ---------- a ficha de um ato: a ficha de conceito da Documentação, com o título um nível abaixo ---------- */
+.ato-ficha { margin: .9rem 0 1.3rem; }
+.ato-ficha > header h4 { margin: 0; font-size: 1.05rem; color: var(--texto); }
+.ato-ficha > header .fase { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--texto-tenue); margin-left: auto; }
+.ato-ficha > header .frase { font-size: .86rem; }

@@ -83,8 +83,10 @@ def test_a_demonstracao_chega_ao_resultado_divulgado():
     assert situacoes.count() == 4
     assert situacoes.filter(situacao=SituacaoDivulgada.Situacao.SEM_POSICAO).count() == 1
     conteudo = bytes(publicacao.conteudo_publico).decode()
-    assert "Daniel Rocha" not in conteudo, "quem não recebeu posição não é nomeado publicamente"
-    assert "Ana Silva" in conteudo
+    assert "DANIEL ROCHA" not in conteudo.upper(), (
+        "quem não recebeu posição não é nomeado publicamente"
+    )
+    assert "ANA SILVA" in conteudo
 
     assert f"/selecoes/resultados/{publicacao.id}/" in saida
 
