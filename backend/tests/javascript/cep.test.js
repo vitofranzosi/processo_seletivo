@@ -145,3 +145,207 @@ test("o mesmo CEP não é consultado duas vezes", async () => {
 
   assert.equal(globalThis.__enviados.length, 1);
 });
+
+/* **A troca de CEP, que nenhum caso acima exercia** — e era onde estava o defeito: a rua do CEP
+   anterior ficava com o município do novo, e o requerimento era enviado assim. */
+
+const VITORIA = {
+  conferido: true,
+  municipio: "Vitória",
+  uf: "ES",
+  logradouro: "Rua Barão de Mauá",
+  bairro: "Jucutuquara",
+};
+const VILA_VELHA = {
+  conferido: true,
+  municipio: "Vila Velha",
+  uf: "ES",
+  logradouro: "Avenida Champagnat",
+  bairro: "Centro de Vila Velha",
+};
+const ALEGRE = { conferido: true, municipio: "Alegre", uf: "ES", logradouro: "", bairro: "" };
+const POR_CEP = { 29040860: VITORIA, 29100010: VILA_VELHA, 29500000: ALEGRE };
+
+/** A tela com uma resposta por CEP. `gravados` são os campos que o servidor marcou como do CEP. */
+function telaPorCep({ valores = {}, gravados = [] } = {}) {
+  const porId = tela({ valores });
+  gravados.forEach(function (nome) {
+    porId[nome].setAttribute("data-do-cep", "");
+  });
+  globalThis.fetch = function (rota, opcoes) {
+    const cep = opcoes.body.itens.cep;
+    globalThis.__enviados.push({ rota, corpo: opcoes.body.itens });
+    return Promise.resolve({ json: () => Promise.resolve(POR_CEP[cep] || { conferido: false }) });
+  };
+  // De novo, porque a marca do servidor é lida quando o script roda.
+  porId.cep.ouvintes = {};
+  carregar(SCRIPT);
+  return porId;
+}
+
+function endereco(porId) {
+  return ["logradouro", "bairro", "municipio", "uf"].map((nome) => porId[nome].value);
+}
+
+test("trocar o CEP troca também a rua e o bairro que vieram dele", async () => {
+  const porId = telaPorCep();
+
+  await digitar(porId, "29040-860");
+  await digitar(porId, "29100-010");
+
+  assert.deepEqual(endereco(porId), [
+    "Avenida Champagnat",
+    "Centro de Vila Velha",
+    "Vila Velha",
+    "ES",
+  ]);
+  assert.equal(
+    porId["aviso-do-cep"].textContent,
+    "Rua, bairro, município e UF vieram do CEP.",
+    "UX-055: a tela diz o que preencheu"
+  );
+});
+
+test("CEP sem rua tira a rua do CEP anterior", async () => {
+  const porId = telaPorCep();
+
+  await digitar(porId, "29040-860");
+  await digitar(porId, "29500-000");
+
+  assert.deepEqual(endereco(porId), ["", "", "Alegre", "ES"]);
+  assert.equal(porId["aviso-do-cep"].textContent, "Município e UF vieram do CEP.");
+});
+
+test("o que a pessoa corrigiu fica na troca, e a tela pede que confira", async () => {
+  const porId = telaPorCep();
+
+  await digitar(porId, "29040-860");
+  porId.logradouro.value = "Rua Barão de Mauá, fundos";
+  await digitar(porId, "29100-010");
+
+  assert.equal(porId.logradouro.value, "Rua Barão de Mauá, fundos");
+  assert.equal(porId.bairro.value, "Centro de Vila Velha");
+  assert.match(porId["aviso-do-cep"].textContent, /Confira a rua: mantivemos o que você escreveu/);
+});
+
+test("CEP desconhecido não fica com o endereço do anterior", async () => {
+  const porId = telaPorCep();
+
+  await digitar(porId, "29040-860");
+  await digitar(porId, "99999-999");
+
+  assert.deepEqual(endereco(porId), ["", "", "", ""]);
+  assert.equal(porId.municipio.getAttribute("readonly"), null);
+  assert.equal(porId.uf.disabled, false);
+});
+
+test("CEP apagado pela metade abre os campos e tira o que veio dele", async () => {
+  const porId = telaPorCep();
+
+  await digitar(porId, "29040-860");
+  await digitar(porId, "2910");
+
+  assert.deepEqual(endereco(porId), ["", "", "", ""]);
+  assert.equal(porId.municipio.getAttribute("readonly"), null);
+  assert.equal(porId.uf.disabled, false);
+  assert.match(porId["aviso-do-cep"].textContent, /oito números/);
+
+  await digitar(porId, "29040-860");
+  assert.equal(porId.municipio.value, "Vitória", "voltar ao mesmo CEP consulta de novo");
+});
+
+test("o endereço gravado que veio do CEP também sai na troca", async () => {
+  const porId = telaPorCep({
+    valores: {
+      cep: "29040860",
+      logradouro: "Rua Barão de Mauá",
+      bairro: "Bairro que eu escrevi",
+      municipio: "Vitória",
+      uf: "ES",
+    },
+    gravados: ["logradouro", "municipio", "uf"],
+  });
+
+  await digitar(porId, "29100-010");
+
+  assert.deepEqual(endereco(porId), [
+    "Avenida Champagnat",
+    "Bairro que eu escrevi",
+    "Vila Velha",
+    "ES",
+  ]);
+});
+
+test("depois da falha, sair do campo com o mesmo CEP tenta de novo", async () => {
+  const porId = telaPorCep();
+  const queResponde = globalThis.fetch;
+  globalThis.fetch = () => Promise.reject(new Error("rede fora"));
+  await digitar(porId, "29040-860");
+  assert.match(porId["aviso-do-cep"].textContent, /Não conseguimos consultar/);
+
+  globalThis.fetch = queResponde;
+  await digitar(porId, "29040-860");
+
+  assert.equal(porId.municipio.value, "Vitória");
+});
+
+test("a resposta atrasada do CEP anterior é descartada", async () => {
+  const porId = telaPorCep();
+  const presas = {};
+  globalThis.fetch = function (rota, opcoes) {
+    return new Promise(function (resolver) {
+      presas[opcoes.body.itens.cep] = (corpo) =>
+        resolver({ json: () => Promise.resolve(corpo) });
+    });
+  };
+  const assentar = () => new Promise((resolver) => setImmediate(resolver));
+
+  await digitar(porId, "29040-860");
+  await digitar(porId, "29100-010");
+  presas[29100010](VILA_VELHA);
+  await assentar();
+  presas[29040860](VITORIA);
+  await assentar();
+
+  assert.equal(porId.municipio.value, "Vila Velha");
+  assert.equal(porId.logradouro.value, "Avenida Champagnat");
+});
+
+test("enviar antes da resposta não leva a rua do CEP anterior", async () => {
+  const porId = telaPorCep();
+  await digitar(porId, "29040-860");
+
+  globalThis.fetch = () => new Promise(function () {});
+  await digitar(porId, "29100-010");
+
+  assert.deepEqual(endereco(porId), ["", "", "", ""]);
+  assert.equal(porId.uf.disabled, false, "aberta, a UF viaja vazia, e não some do envio");
+});
+
+test("a falha de uma consulta antiga não descarta a resposta nova do mesmo CEP", async () => {
+  const porId = telaPorCep();
+  const pedidos = [];
+  globalThis.fetch = () =>
+    new Promise((resolver, rejeitar) => pedidos.push({ resolver, rejeitar }));
+  const assentar = () => new Promise((resolver) => setImmediate(resolver));
+
+  await digitar(porId, "29040-860");
+  await digitar(porId, "29100-010");
+  await digitar(porId, "29040-860");
+  pedidos[0].rejeitar(new Error("rede fora"));
+  await assentar();
+  pedidos[2].resolver({ json: () => Promise.resolve(VITORIA) });
+  await assentar();
+
+  assert.equal(porId.municipio.value, "Vitória");
+  assert.match(porId["aviso-do-cep"].textContent, /vieram do CEP/);
+});
+
+test("CEP com nove números é acusado, e não cortado", async () => {
+  const porId = telaPorCep();
+
+  await digitar(porId, "29040-8601");
+
+  assert.deepEqual(globalThis.__enviados, [], "o servidor não guarda o que não é CEP");
+  assert.match(porId["aviso-do-cep"].textContent, /oito números/);
+});

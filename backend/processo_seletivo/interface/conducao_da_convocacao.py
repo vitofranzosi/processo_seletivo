@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from django.utils import timezone
 
 from processo_seletivo.classificacao.domain import faixa
-from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import nomes, vocabulario_do_canal
 from processo_seletivo.convocacao.domain.vocabulario_dos_documentos import reenviado_em_frase
 
 # --- O passo da chamada (data-model, FR-5011) ---------------------------------------------------
@@ -75,7 +75,7 @@ def passo_da_chamada(*, estado, desfecho, documentos, vencimento=None, canal=Non
         return Passo(DESFECHADA, f"Desfecho registrado: {desfecho.get_especie_display()}.", "feito")
     if estado == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
         # A palavra do canal (125, FR-4000): por publicação, quem age registra a publicação.
-        emitir = canal.emitir if canal is not None else "Emitir a comunicação"
+        emitir = canal.emitir if canal is not None else vocabulario_do_canal.MENSAGEM.emitir
         return Passo(
             SEM_COMUNICACAO,
             f"{emitir}: o prazo desta convocação ainda não começou a correr.",

@@ -4768,7 +4768,37 @@ def _notas_do_endereco(requerimento, conteudo):
     return notas
 
 
-def _grupos_para_a_tela(requerimento, enviado_por_referencia, notas_do_endereco=()):
+def _endereco_na_tela(vigente, digitado):
+    """O requerimento a exibir, se município e UF nascem fechados, e o que nele veio do CEP.
+
+    **O que veio do CEP é marcado campo a campo**, porque o script precisa tirá-lo da tela quando a
+    pessoa troca o CEP. Rua e bairro só levam a marca se forem iguais ao que a referência diz: o que
+    a pessoa escreveu é dela, e fica.
+
+    **Na tela de uma recusa, quem decide é o CEP digitado, e não o gravado.** A UF fechada não viaja
+    no `POST`; repeti-la do banco mostrava, trancada, a UF do CEP anterior.
+    """
+    exibido = _com_o_digitado(vigente, digitado)
+    if exibido is None:
+        return None, False, frozenset()
+    referencia = endereco_de_referencia.referencia_de_cep(exibido.cep)
+    if digitado:
+        fechado = bool(referencia and referencia.municipio and referencia.uf)
+        if fechado:
+            exibido.municipio, exibido.uf = referencia.municipio, referencia.uf
+    else:
+        fechado = vigente.endereco_conferido_por_referencia
+    do_cep = {"municipio", "uf"} if fechado else set()
+    if referencia is not None:
+        do_cep |= {
+            nome
+            for nome in ("logradouro", "bairro")
+            if getattr(referencia, nome) and getattr(exibido, nome) == getattr(referencia, nome)
+        }
+    return exibido, fechado, frozenset(do_cep)
+
+
+def _grupos_para_a_tela(requerimento, fechado, do_cep, notas_do_endereco=()):
     """Os sete grupos, com o valor de cada campo e o que fecha enquanto o CEP for reconhecido."""
     return [
         {
@@ -4786,7 +4816,8 @@ def _grupos_para_a_tela(requerimento, enviado_por_referencia, notas_do_endereco=
                     # Somente leitura **só** enquanto a referência responde. Sem esta condição o
                     # município ficaria trancado para quem digitou um CEP que a base não conhece —
                     # que é o caso em que ele mais precisa estar aberto (`FR-390`).
-                    "fechado": campo.fecha_com_o_cep and enviado_por_referencia,
+                    "fechado": campo.fecha_com_o_cep and fechado,
+                    "do_cep": campo.nome in do_cep,
                 }
                 for campo in grupo.campos
             ],
@@ -5205,9 +5236,7 @@ def _tela_do_requerimento(
             "enviado": enviado,
             "ja_sabemos": _o_que_o_sistema_ja_sabe(registro, identidade, conteudo),
             "grupos": _grupos_para_a_tela(
-                _com_o_digitado(vigente, digitado),
-                bool(vigente and vigente.endereco_conferido_por_referencia),
-                _notas_do_endereco(vigente, conteudo),
+                *_endereco_na_tela(vigente, digitado), _notas_do_endereco(vigente, conteudo)
             ),
             # **O texto vem do conteúdo publicado, e nunca de literal de código** (`FR-392`).
             #

@@ -81,7 +81,7 @@ def test_o_c06_na_primeira_dobra_sem_rolagem_e_sem_violacao(navegador, live_serv
     assert na_primeira_dobra(pagina, ".cc-onde")
     assert na_primeira_dobra(pagina, ".cc-mapa")
     assert na_primeira_dobra(pagina, ".cc-destaque")
-    assert "Fixar os participantes" in pagina.locator(".cc-destaque").inner_text()
+    assert "Congelar a relação" in pagina.locator(".cc-destaque").inner_text()
     assert pagina.evaluate("window.__violacoes") == []
 
     estreita = abrir(navegador, live_server, c06, 375, 812)

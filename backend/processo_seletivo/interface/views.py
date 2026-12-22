@@ -200,6 +200,7 @@ from processo_seletivo.interface import (
     atos_processo,
     atos_retificacao,
     centro_do_edital,
+    conceitos,
     conducao_da_convocacao,
     conducao_do_marco,
     conferencia_da_ordem,
@@ -4713,7 +4714,7 @@ def _conferencia_do_ato(agregado, operacao):
     return itens
 
 
-def _destinos_do_marco(edital, marco, *, pode_classificar, pode_divulgar, tem_ordem):
+def _destinos_do_marco(edital, marco, *, sorteia, pode_classificar, pode_divulgar, tem_ordem):
     """Para onde este marco leva **aquele** ator, e nada além.
 
     Um destino entra se, e só se, quem está olhando o alcança — que é o princípio que esta tela já
@@ -4729,7 +4730,9 @@ def _destinos_do_marco(edital, marco, *, pode_classificar, pode_divulgar, tem_or
     if pode_classificar:
         # **O marco que ordena por sorteio abre a tela do sorteio** (021, D-013): o rótulo diz o
         # que se vai encontrar, e "ordenação" nomearia um recálculo que aquele marco não tem.
-        if marco.get("drawMethod"):
+        # `sorteia` vem resolvido de quem tem o conteúdo: o marco que usa o método comum do Edital
+        # não tem `drawMethod` próprio (030, FR-429).
+        if sorteia:
             destinos.append(
                 {
                     "rotulo": marco.get("name") or "",
@@ -4835,6 +4838,9 @@ def _marcos_publicados(edital, ator=None):
             destinos = _destinos_do_marco(
                 edital,
                 marco,
+                sorteia=marcos.marco_ordena_por_sorteio(
+                    conteudo, perfil_id=perfil.get("id"), marco_id=marco.get("id")
+                ),
                 pode_classificar=pode_classificar,
                 pode_divulgar=pode_divulgar,
                 tem_ordem=bool((resumo.get(str(marco.get("id"))) or {}).get("ordem")),
@@ -6337,7 +6343,7 @@ AGREGADOS = {
     "AtoDeInstrucao": "Ato de instrução do recurso",
     "Recurso": "Recurso",
     # Os comunicados do Edital (192, T-013).
-    "Comunicado": "Comunicado do Edital",
+    "Comunicado": "Comunicado na página do Edital",
     "RascunhoDeComunicado": "Rascunho de comunicado",
 }
 
@@ -8769,8 +8775,8 @@ def ordenacao(request, edital_id, marco_id):
                 # ninguém tentou emitir nada para chegar até aqui.
                 "conducao_para_emitir": frase_do_aviso(
                     BASES_DA_GESTAO_DA_COMISSAO,
-                    acao="Emitir a ordem deste marco",
-                    que="a emita",
+                    acao="Classificar a lista deste marco",
+                    que="a classifique",
                 ),
                 # As providências a jusante pendentes deste marco: a emissão as oferece para que o
                 # ato as cite, e é a citação **publicada** que prova o cumprimento (FR-089, T-015).
@@ -9397,8 +9403,8 @@ def ocupacao(request, edital_id, marco_id):
                     if pode_emitir or intermediario
                     else frase_do_aviso(
                         BASES_DA_GESTAO_DA_COMISSAO,
-                        acao="Apurar a ocupação deste marco",
-                        que="a apure",
+                        acao="Definir quem ocupa cada vaga deste marco",
+                        que="o faça",
                     )
                 ),
                 "resultado": resultado,
@@ -10551,7 +10557,8 @@ def _o_proximo(atual, edital, marco_id, lista_id, todas_as_listas):
 
     def item(celula):
         sua = atual.e_sua(celula, perfil)
-        ato = celula.ato or celula.rotulo
+        # O nome do Centro, e não o termo do GPS (U2, B7): "Próximo nesta lista" é o mesmo ato.
+        ato = conceitos.ato_simples(celula.natureza, celula.ato) if celula.ato else celula.rotulo
         return {
             "ato": ato,
             "ato_minusculo": ato[:1].lower() + ato[1:],

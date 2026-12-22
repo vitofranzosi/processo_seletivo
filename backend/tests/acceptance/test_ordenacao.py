@@ -91,7 +91,7 @@ def test_percurso_inteiro_da_ordem(
     }
     # A conferência primeiro: emitir é irreversível, e corrigir uma ordem é sucedê-la.
     conferencia = client.post(reverse("interface:emitir-ordenacao", args=[edital.id, MARCO]), envio)
-    assert "Confira antes de emitir" in conferencia.content.decode()
+    assert "Confira antes de classificar a lista" in conferencia.content.decode()
     assert AtoDeOrdenacao.objects.count() == 0
 
     emitida = client.post(

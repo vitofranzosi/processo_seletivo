@@ -56,7 +56,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9642 | doc `frases_da_suspensao`, `frases_da_retomada` | tdoc `test_a_suspensao_diz_o_instante_os_rascunhos_e_que_nada_muda`, `test_a_suspensao_antes_da_abertura_o_diz` |
 | FR-9643 | doc (o texto montado pelo GPS, sem "prorrogado") | tdoc; voc |
 | FR-9644 | `interface/suspensao.py` (`previa_pdf`, por POST: o motivo não vai no endereço); doc `render_pdf(previa=True)` | tdoc `test_a_previa_e_marcada`; ges `test_o_pdf_da_previa_e_marcado`; susp `test_a_previa_desatualizada_recusa` |
-| FR-9645 | `tests/pdfa/exemplares.py` (`suspensao`, `retomada`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_treze_tipos_da_fr_8150` |
+| FR-9645 | `tests/pdfa/exemplares.py` (`suspensao`, `retomada`); a emenda à FR-8150 da `178` | pdfa `test_sao_os_quinze_tipos_da_fr_8150` |
 | FR-9646 | atos `criar_avisos` (origens `SUSPENSAO` e `RETOMADA`) | av `test_a_suspensao_avisa_quem_tem_rascunho_e_quem_enviou`, `test_quem_tem_rascunho_e_inscricao_enviada_recebe_um_aviso_so`, `test_a_retomada_avisa_quem_tem_rascunho_mesmo_com_outra_inscricao_enviada` |
 | FR-9647 | o aviso grava na transação e sai pelo `despachar_avisos` | av `test_com_os_avisos_desligados_o_ato_vale_e_nada_sai` |
 | FR-9648 | `avisos/migrations/0006_origem_suspensao.py`; texto sem o motivo | av `test_o_aviso_nao_leva_o_motivo`, `test_a_retomada_avisa_so_quem_tem_rascunho` |
@@ -73,7 +73,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9660 | `avaliacoes/domain/conjunto.py` (`inscricoes_suspensas`) | conj `test_distribuir_recusa_com_a_frase_da_suspensao` |
 | FR-9661 | `encerramento.py` (a pendência); o cancelamento passa | conj `test_encerrar_recusa_com_as_inscricoes_suspensas`, `test_cancelar_passa_e_depois_nao_ha_retomada` |
 | FR-9662 | reg (a régua lê a versão vigente sob a suspensão) | long `test_a_retificacao_no_meio_da_suspensao_muda_a_data_e_nao_retoma` |
-| FR-9663 | nenhum app dos demais atos lê a suspensão | efe `test_os_demais_atos_nao_leem_a_suspensao` |
+| FR-9663 | nenhum app dos demais atos lê a suspensão | efe `test_os_demais_atos_nao_leem_a_suspensao`; o documento de identificação (`QE-6`): `tests/integration/coincidencias/test_cpf_coincidente_em_todo_edital.py::test_a_suspensao_das_inscricoes_nao_fecha_o_envio` |
 | FR-9664 | o comunicado não lê nem escreve a suspensão | efe `test_o_comunicado_publicado_na_suspensao_nao_retoma` |
 | FR-9670 | o `FOR UPDATE` do Processo no ato | conc (os três, `SUSPENSAO_PARES_CONCORRENTES`) |
 | FR-9671 | atos (a chave do pedido); `interface/suspensao.py` (publicar passa pelo ato mesmo com impedimento) | susp `test_a_repeticao_do_pedido_devolve_o_mesmo_ato`; ges `test_o_clique_duplo_em_publicar_volta_ao_ato_publicado` |

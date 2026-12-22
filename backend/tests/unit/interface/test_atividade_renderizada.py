@@ -77,7 +77,8 @@ def test_a_pendente_com_prazo_diz_ate_e_a_sem_data_o_diz():
     html = linha_html(sem, at.REQUEREM)
     assert "● Agora" in texto(html)
     assert 'aria-label="sem data">—<' in html
-    assert ">Emitir</a>" in html
+    # O verbo do nome do ato, e não o do termo do GPS (U2): "Classificar a lista".
+    assert ">Classificar</a>" in html
 
 
 def test_se_preciso_tem_sinal_vazado_e_botao_secundario():

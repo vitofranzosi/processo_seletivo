@@ -27,6 +27,7 @@ from django.urls import reverse
 from processo_seletivo.comissoes.domain.autorizacao import pode_gerir_comissao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import atos
+from processo_seletivo.interface.conceitos import CANAIS
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.recursos.application import admitir as recursos_admitir
 from processo_seletivo.recursos.application.selectors import aguardando_decisao
@@ -143,7 +144,7 @@ def _navegacao(edital, ator):
     if edital.status in ESTADOS_COM_INSCRICOES and pode_consultar_a_divulgacao(ator):
         yield Acao(
             "publicacoes-das-inscricoes",
-            "Publicações das inscrições",
+            CANAIS["inscricoes"],
             reverse("interface:publicacoes-das-inscricoes", args=[edital.id]),
         )
     # Quem julga recurso não tinha por onde chegar ao próprio trabalho: a tela existia e nada
@@ -453,7 +454,7 @@ def do_ato_de_ordenacao(ato, ator, *, edital):
     if pode_consultar_a_divulgacao(ator):
         yield Acao(
             "publicacoes-do-marco",
-            "Resultados divulgados",
+            CANAIS["resultados"],
             reverse("interface:publicacoes-do-marco", args=[edital.id, ato.marco_id]),
         )
 
@@ -642,8 +643,8 @@ def por_intencao(edital, conjunto, *, comunicado, aviso, conduz, suspensoes=None
     if comunicado or (comunicado is not None and conduz):
         informar.append(
             LinhaDaIntencao(
-                "Comunicado do Edital",
-                "na página pública",
+                CANAIS["comunicados"],
+                "informação pública, para todos",
                 reverse("interface:comunicados", args=[edital.id]) if comunicado else "",
                 "" if comunicado else QUEM_COMUNICA,
             )
@@ -654,8 +655,8 @@ def por_intencao(edital, conjunto, *, comunicado, aviso, conduz, suspensoes=None
     if aviso:
         informar.append(
             LinhaDaIntencao(
-                "Aviso aos candidatos",
-                "e-mail sobre um resultado ou chamada",
+                CANAIS["avisos"],
+                "sobre um resultado ou chamada",
                 reverse("interface:avisos-do-edital", args=[edital.id]),
             )
         )

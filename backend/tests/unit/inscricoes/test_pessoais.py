@@ -25,6 +25,10 @@ def test_cpf_com_verificadores_corretos_e_aceito(valor):
         "123",
         "",
         "abcdefghijk",
+        # `str.isdigit` aceita os dois: o expoente derrubava o cálculo, e os algarismos de outro
+        # alfabeto passavam e eram gravados assim.
+        "²2345678909",
+        "١٢٣٤٥٦٧٨٩٠٩",
     ],
 )
 def test_cpf_inventado_e_recusado(valor):

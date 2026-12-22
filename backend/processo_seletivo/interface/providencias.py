@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 from processo_seletivo.interface import andamento as a
+from processo_seletivo.interface import conceitos
 
 #: Quantas providências o nível 1 mostra antes de "Mais N" (o `MOSTRADOS` da `104`).
 MOSTRADAS = 5
@@ -54,6 +55,9 @@ class Providencia:
     #: A ordem de lista em que ninguém concorre (135, FR-4673): o dado, para a apresentação tratá-la
     #: sem ler a frase do ato.
     lista_vazia: bool = False
+    #: Os nomes de cada ato de uma espera juntada (U2): `ato` vira "ato; ato", e só a natureza da
+    #: primeira fica. Sem eles, `nome` trocaria a linha inteira pelo nome do primeiro ato.
+    nomes: tuple = ()
 
     @classmethod
     def da_celula(
@@ -145,9 +149,21 @@ class Providencia:
         return f"{self.lugar} · {a._lista_de_nomes(self.listas)}"
 
     @property
+    def nome(self):
+        """O ato como a pessoa o lê: "Classificar a lista", e não "Emitir a ordem" (U2, B7).
+
+        `ato` continua a frase da derivação — é com ela que `agrupar` junta e que o Centro escreve
+        o "no GPS: …" —, e a tela mostra este. Um nome só, de `conceitos.ato_simples`, o mesmo do
+        Centro: Minhas atividades dizia o termo do GPS onde o Centro dizia o nome simples.
+        """
+        if self.nomes:
+            return "; ".join(self.nomes)
+        return conceitos.ato_simples(self.natureza, self.ato)
+
+    @property
     def ato_no_meio_da_frase(self):
         """O ato depois de "Quem publica resultado:", com a inicial minúscula."""
-        return self.ato[:1].lower() + self.ato[1:]
+        return self.nome[:1].lower() + self.nome[1:]
 
     @property
     def rotulo(self):
@@ -216,9 +232,11 @@ def _juntar(primeira, outra):
         )
         atos = _unicos([*primeira.ato.split("; "), outra.ato])
         lugares = _unicos([*primeira.lugar.split("; "), outra.lugar])
+        nomes = _unicos([*(primeira.nomes or (primeira.nome,)), outra.nome])
         return replace(
             primeira,
             ato="; ".join(atos),
+            nomes=tuple(nomes),
             lugar="; ".join(lugares),
             onde="; ".join(lugares),
             listas=(),

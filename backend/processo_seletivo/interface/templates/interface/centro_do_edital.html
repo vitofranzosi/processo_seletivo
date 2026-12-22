@@ -297,7 +297,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       <tr>
         <th scope="row">{{ lst.curto }}</th>
         {% for fl in lst.fases %}<td class="cc-celula-da-fase f-{{ fl.valor }}"><a href="?fase={{ fl.chave }}#detalhe-da-fase"><span aria-hidden="true">{{ fl.sinal }}</span> {{ fl.rotulo }}</a></td>{% endfor %}
-        <td class="cc-agora-da-lista">{% if lst.concluida %}Concluída{% elif lst.atos %}<ul class="cc-atos-da-lista">{% for nome, celula, titulo in lst.atos %}<li><span class="cc-marca acao-da-lista">ação</span> {{ titulo }} <span class="cc-fraco">({{ nome }})</span></li>{% endfor %}</ul>{% elif lst.espera %}<span class="cc-marca {% if lst.espera.situacao == 'impedido' %}impedida{% else %}espera{% endif %}">{% if lst.espera.situacao == 'impedido' %}<span aria-hidden="true">⊘</span> impedida{% else %}<span aria-hidden="true">◷</span> aguarda{% if lst.espera.ate %} até {{ lst.espera.ate|date:"d/m" }}{% endif %}{% endif %}</span> {{ lst.espera.ato|default:lst.espera.razao }}{% else %}<span class="cc-fraco">Nada agora: depende de outra fase</span>{% endif %}</td>
+        <td class="cc-agora-da-lista">{% if lst.concluida %}Concluída{% elif lst.atos %}<ul class="cc-atos-da-lista">{% for nome, celula, titulo in lst.atos %}<li><span class="cc-marca acao-da-lista">ação</span> {{ titulo }} <span class="cc-fraco">({{ nome }})</span></li>{% endfor %}</ul>{% elif lst.espera %}<span class="cc-marca {% if lst.espera.situacao == 'impedido' %}impedida{% else %}espera{% endif %}">{% if lst.espera.situacao == 'impedido' %}<span aria-hidden="true">⊘</span> impedida{% else %}<span aria-hidden="true">◷</span> aguarda{% if lst.espera.ate %} até {{ lst.espera.ate|date:"d/m" }}{% endif %}{% endif %}</span> {{ lst.ato_da_espera|default:lst.espera.razao }}{% else %}<span class="cc-fraco">Nada agora: depende de outra fase</span>{% endif %}</td>
       </tr>
       {% endfor %}
       </tbody>
@@ -345,7 +345,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       <h3>Documentos publicados</h3>
       <ul class="cc-lista-simples">{% for d in documentos %}<li><a href="{{ d.url }}">{{ d.ato }} nº {{ d.ordem }}</a>{% if d.publicada_em %} <span class="cc-fraco">{{ d.publicada_em|date:"d/m/Y" }}</span>{% endif %}{% if d.retificacao_id %} · <a href="{% url 'interface:retificacao-detalhe' d.retificacao_id %}">o que mudou</a>{% endif %}</li>{% endfor %}</ul>
       {% if comunicados_no_centro %}{% include "interface/_comunicados_no_centro.html" with bloco=comunicados_no_centro %}{% endif %}
-      {% if publicacao_das_convocacoes %}<p><a href="{% url 'interface:publicacao-de-convocados' edital.id %}">Publicação das convocações</a> <span class="cc-fraco">— a relação de convocados na página pública</span></p>{% endif %}
+      {% if publicacao_das_convocacoes %}<p><a href="{% url 'interface:publicacao-de-convocados' edital.id %}">{% nome_da_pagina "convocados" %}</a> <span class="cc-fraco">— a relação de convocados na página pública</span></p>{% endif %}
       {% if retificacoes_em_curso %}<p>{{ retificacoes_em_curso|length }} {% if retificacoes_em_curso|length == 1 %}Retificação em curso{% else %}Retificações em curso{% endif %}.</p>{% else %}<p class="cc-fraco">Nenhuma Retificação em curso.</p>{% endif %}
     </div>
     <div class="cartao">
@@ -360,8 +360,8 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       <ul class="cc-lista-simples">
         {% if coincidencias_no_edital %}<li><a href="{% url 'interface:coincidencias-fila' edital.processo_id edital.id %}">Coincidências de CPF ({% if coincidencias_abertas %}{{ coincidencias_abertas }} em aberto{% else %}nenhum em aberto{% endif %})</a></li>{% endif %}
         {% comment %} Aviso e comunicado lado a lado, cada um com o canal (192, R2, UX-1211): é aqui que as duas palavras se encontram, e é aqui que a diferença precisa estar escrita. {% endcomment %}
-        {% if pode_ver_avisos and "aviso" not in intencoes.links %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">Avisos aos candidatos</a> <span class="cc-fraco">— e-mail sobre um resultado ou chamada</span></li>{% endif %}
-        {% if comunicados_no_centro.permissoes.alguma and "comunicado" not in intencoes.links %}<li><a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> <span class="cc-fraco">— informação na página pública</span></li>{% endif %}
+        {% if pode_ver_avisos and "aviso" not in intencoes.links %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">{% nome_da_pagina "avisos" %}</a> <span class="cc-fraco">— sobre um resultado ou chamada</span></li>{% endif %}
+        {% if comunicados_no_centro.permissoes.alguma and "comunicado" not in intencoes.links %}<li><a href="{% url 'interface:comunicados' edital.id %}">{% nome_da_pagina "comunicados" %}</a> <span class="cc-fraco">— informação pública, para todos</span></li>{% endif %}
         <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Comissão, alocação e supervisão do Processo</a></li>
         {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}
         <li><a href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></li>

@@ -189,13 +189,14 @@ _DIVULGADO_POR_NATUREZA = {"PRELIMINAR": PRELIMINAR, "DEFINITIVA": DEFINITIVO}
 #: uma lista com inscrições eliminadas numa Etapa anterior também é vazia — "sem inscritos" faria
 #: ler que ninguém se inscreveu. É o que a tela da ordenação diz: "Ninguém concorreu por este
 #: recorte" (a revisão do PR #441).
+#: **Com o nome do ato, e não com o termo do GPS** (U2, 22/12/2026): a frase é a única que diz que
+#: ninguém concorre (FR-4672 da `135`), e por isso a tela a mostra inteira, em vez de trocá-la pelo
+#: nome — `conceitos.ato_simples` deixa como está a frase que já começa pelo verbo do nome.
 NOTA_DA_LISTA_VAZIA = "lista em que ninguém concorre"
-ATO_DA_ORDEM_VAZIA = "Emitir a ordem que declara que ninguém concorreu nesta lista"
-ATO_DAS_ORDENS_VAZIAS = "Emitir as ordens que declaram que ninguém concorreu nestas listas"
-ATO_DA_SUCESSORA_VAZIA = "Emitir a ordem sucessora, que declara que ninguém concorreu nesta lista"
-ATO_DAS_SUCESSORAS_VAZIAS = (
-    "Emitir as ordens sucessoras, que declaram que ninguém concorreu nestas listas"
-)
+ATO_DA_ORDEM_VAZIA = "Classificar a lista, declarando que ninguém concorreu nela"
+ATO_DAS_ORDENS_VAZIAS = "Classificar as listas, declarando que ninguém concorreu nelas"
+ATO_DA_SUCESSORA_VAZIA = "Classificar a lista de novo, declarando que ninguém concorreu nela"
+ATO_DAS_SUCESSORAS_VAZIAS = "Classificar as listas de novo, declarando que ninguém concorreu nelas"
 
 
 def divulgado_da_celula(celula):
@@ -1673,7 +1674,7 @@ def situacoes_da_convocacao(f):
         texto = (
             f"Registrar a publicação de {_n(pendentes, 'convocação', 'convocações')}"
             if f.get("por_publicacao")
-            else f"Emitir {_n(pendentes, 'comunicação', 'comunicações')}"
+            else f"Enviar {_n(pendentes, 'mensagem de convocação', 'mensagens de convocação')}"
         )
         providencias.append(
             _c(

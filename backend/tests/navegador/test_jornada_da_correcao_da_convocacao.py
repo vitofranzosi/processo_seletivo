@@ -238,7 +238,7 @@ def test_corrige_pela_tela_nos_outros_estados_em_aberto(tela, fx, comunicada):
     if comunicada:
         cenarios.comunicar(edital, fx.gestor, raiz, chave="nav-120-e-comunicar")
     comissao = tela.gestao("carlos", ["gestor"], viewport=DESKTOP)
-    situacao = "Prazo em curso" if comunicada else "Sem comunicação enviada"
+    situacao = "Prazo em curso" if comunicada else "Sem mensagem de convocação enviada"
 
     comissao.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
     expect(comissao.locator("h3", has_text=situacao).first).to_be_visible()

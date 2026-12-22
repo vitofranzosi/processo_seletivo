@@ -165,6 +165,24 @@ class TestAOfertaDeAtualizar:
         assert "convocação aguardando a sua resposta" in resposta.content.decode()
         assert exigencia.vigente_de(convocado_com_envio["pessoa"]).status == nomes.ENVIADO
 
+    def test_a_recusa_mostra_a_uf_do_cep_digitado_e_nao_a_do_gravado(
+        self, client, convocado_com_envio, campos_declarados
+    ):
+        """A UF fechada não viaja no `POST`, e a tela da recusa a repetia do banco, trancada."""
+        from tests.fixtures.cep import referencia
+
+        referencia(cep="30130010", municipio="Belo Horizonte", uf="MG", codigo_ibge="3106200")
+        campos = {nome: valor for nome, valor in campos_declarados.items() if nome != "uf"}
+
+        corpo = atualizar_pela_tela(
+            client, convocado_com_envio, campos, aceite=False, cep="30130-010", municipio=""
+        ).content.decode()
+
+        lista = corpo.split('<select id="uf"')[1].split("</select>")[0]
+        assert '<option value="MG" selected>' in lista
+        assert "disabled" in lista.split(">")[0]
+        assert 'value="Belo Horizonte"' in corpo
+
     def test_conferir_abre_os_campos_sem_criar_linha(
         self, client, convocado_com_envio, campos_declarados
     ):

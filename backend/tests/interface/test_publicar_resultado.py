@@ -497,8 +497,8 @@ def test_onde_a_tela_aceita_duas_bases_a_frase_nomeia_as_duas(client, seletor_li
     # mão nesta tela e reproduzia, palavra por palavra, o que `frase_do_aviso` produz das mesmas
     # bases — segunda formulação indistinguível da primeira até alguém melhorar uma das duas. E
     # dizia a quem pedir sem dizer o quê: "Peça a quem tem a permissão, ou a quem preside."
-    assert "Emitir a ordem deste marco depende da permissão de gerir a comissão" in corpo
-    assert "que a emita" in corpo, "a condução diz a quem pedir e não o quê"
+    assert "Classificar a lista deste marco depende da permissão de gerir a comissão" in corpo
+    assert "que a classifique" in corpo, "a condução diz a quem pedir e não o quê"
     assert "Peça a quem tem a permissão" not in corpo, "a redação à mão voltou"
     # A explicação que o mecanismo **não** sabe dar continua na tela: a natureza da base.
     assert "presidência não é papel" in corpo

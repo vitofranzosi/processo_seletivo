@@ -467,7 +467,7 @@ def test_os_quatro_estados_da_convocacao():
         pendentes=1, vencidos=2, em_curso=3, ate=AGORA + timedelta(days=4), titulares=1
     )
     assert [(c.situacao, c.ato) for c in providencias] == [
-        (a.PENDENTE, "Emitir 1 comunicação"),
+        (a.PENDENTE, "Enviar 1 mensagem de convocação"),
         (a.PENDENTE, "Registrar o não atendimento de 2 convocações vencidas"),
         (a.PENDENTE, "Convocar 1 titular"),
         (a.AGUARDA, "Resposta de 3 convocações"),

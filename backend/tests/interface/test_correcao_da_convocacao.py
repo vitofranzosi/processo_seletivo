@@ -145,7 +145,7 @@ class TestAAcao:
 
         pagina = abrir(client, edital)
 
-        assert "Sem comunicação enviada" in pagina
+        assert "Sem mensagem de convocação enviada" in pagina
         assert formulario_de(pagina, raiz)
 
     def test_sem_acao_na_chamada_com_desfecho(self, client, cenario, gestor):
@@ -363,7 +363,7 @@ class TestOAto:
         anterior = timezone.localtime(raiz.vencimento).strftime("%d/%m/%Y %H:%M")
         assert "corrigida. O vencimento passou de " + anterior in pagina
         assert "o prazo foi estendido" in pagina
-        assert "1 comunicação enviada" in pagina
+        assert "1 mensagem de convocação enviada" in pagina
         assert sucessora_de(raiz).motivo_da_sucessao == MOTIVO
 
     def test_o_resultado_diz_antecipado(self, client, cenario, gestor):

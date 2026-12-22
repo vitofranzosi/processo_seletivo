@@ -64,3 +64,6 @@ rodaram de novo a publicação, a interface, os contratos e os guardiões da rai
 
 Depois da correção do code review rodaram de novo o portal (347 passaram), as inscrições, os requerimentos e a jornada do
 município (496), a interface (7.226, 1 pulado) e os guardiões da raiz (2.529, 13 pulados), sem falha.
+
+Com a `main` trazida para a branch (`d3ae0b14`), a suíte inteira rodou de novo, em três fatias: **25.751 passaram, 31
+pularam e 1 falha esperada (a da 198)**.

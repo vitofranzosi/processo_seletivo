@@ -31,7 +31,7 @@ def test_o_cartao_mostra_o_corte_em_espera_com_a_marca_de_recomendacao(client, c
     cartao = corpo[corpo.index('id="acoes-titulo"') : corpo.index('id="participantes-titulo"')]
 
     assert 'class="marca-recomendacao"' in cartao
-    assert "Emitir o corte" in cartao
+    assert "Definir até onde se chama" in cartao
     assert "obsoleto" in cartao
 
 
@@ -40,7 +40,7 @@ def test_a_tela_do_corte_diz_a_consequencia_antes_do_botao_e_o_botao_continua(cl
     corpo = client.get(reverse("interface:corte", args=[edital.id, m900.MARCO_1])).content.decode()
 
     aviso = corpo.index("Recomendação: aguarde.")
-    botao = '<button type="submit" class="botao">Conferir antes de emitir</button>'
+    botao = '<button type="submit" class="botao">Conferir antes de definir</button>'
     assert aviso < corpo.index(botao)
     assert "obsoleto" in corpo
 
@@ -70,5 +70,5 @@ def test_a_conferencia_do_corte_repete_o_aviso_da_espera(client, cenario):
         },
     ).content.decode()
 
-    assert "Confira antes de emitir o corte" in conferencia
+    assert "Confira antes de definir até onde se chama" in conferencia
     assert aviso in conferencia
