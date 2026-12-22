@@ -972,3 +972,12 @@ O usuário decidiu em 22/12/2026 a QE-6 da spec 194: com as inscrições suspens
 - A linha da QE-6 saiu de *Decisões que só o usuário toma*, e a seção da suspensão passou a dizer a regra em vez da pendência. Ali resta a SC-3405, a validação com pessoas.
 - A spec a encodou na FR-9663, e o guardião que impede os demais atos de lerem a suspensão passou a cobrir o app das coincidências.
 - **Nenhuma tela foi percorrida**, porque nenhuma mudou.
+
+# Atualização de 22/12/2026 da Visão do Sistema: os nomes da U2
+
+A U2 (#679, `main` em `c5faecb9`) deu um nome só a cada ato e nomes que dizem o canal às páginas de aviso, comunicado e publicação. A tabela está em `doc/decisao-um-nome-para-cada-ato-2026-12-22.md`. A Visão ainda citava os rótulos antigos.
+
+- **Trocado onde o texto cita a tela da gestão**: os cinco atos, os gestos e os botões do marco inteiro, as conferências, as mensagens de sucesso, as quatro páginas e a mensagem de convocação. O parágrafo *A linguagem*, em `#centro-de-controle`, passa a dizer que o nome é um só no Centro, em Minhas atividades e na tela do ato.
+- **Ficou onde a palavra é o conceito** (a ordem, o corte, a apuração, a comunicação que faz o prazo correr), nas frases que o domínio devolve, nos diagramas do domínio, no portal ("Resultados divulgados", "Comunicação enviada em") e nos relatórios ("Sem comunicação enviada").
+- **Ficou também onde o texto conta o que era**: as tabelas de correção da 128, da 133, da 135 e da 141, as medições da 142 e as linhas antigas das Revisões.
+- Nenhuma âncora mudou: as 565 `id` são as mesmas, na mesma ordem.
