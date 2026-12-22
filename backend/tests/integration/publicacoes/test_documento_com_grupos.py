@@ -43,6 +43,18 @@ def test_a_precedencia_da_reserva_so_sai_com_reserva(api_client, manager_headers
     assert frase_da_precedencia() not in texto
 
 
+def test_com_reserva_o_documento_diz_que_ela_vem_antes(
+    api_client, manager_headers, process_payload
+):
+    from processo_seletivo.editais.domain.grupos import frase_da_precedencia
+
+    com_reserva, _ = rascunho_com_prioridade()
+    texto = _texto(
+        publicar_com_grupos(api_client, manager_headers, process_payload, draft=com_reserva)
+    )
+    assert texto.count(frase_da_precedencia()) == 1
+
+
 def test_o_documento_sem_grupos_nao_fala_deles(api_client, manager_headers, process_payload):
     """FR-10823: o mesmo certame, sem a declaração."""
     texto = _texto(

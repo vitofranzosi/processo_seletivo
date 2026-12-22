@@ -34,6 +34,7 @@ from processo_seletivo.classificacao.application import marco_intermediario
 from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.comissoes.application import comando_de_comissao, exigir_base_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
+from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import selectors
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
@@ -331,9 +332,24 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
     texto_do_edital, texto_do_recorte = rotulos(
         edital, versao, perfil_id=perfil_id, lista_id=lista_id
     )
+    grupos = grupos_da_convocacao.do_recorte(
+        edital=edital,
+        conteudo=versao.content,
+        perfil_id=perfil_id,
+        marco_id=marco_id,
+        lista_id=lista_id,
+    )
+    na_fila = [pessoa["id"] for pessoa in leitura["fila"]]
     return {
         "pessoas": [
-            {**identificadas[inscricao], "posicao": posicao, "especie": nomes.VAGA_INICIAL}
+            {
+                **identificadas[inscricao],
+                "posicao": posicao,
+                "especie": nomes.VAGA_INICIAL,
+                # A frase do grupo que entra no fundamento desta pessoa (204): a fila é a do
+                # instante da chamada dela, com as anteriores do gesto já fora.
+                "razao_do_grupo": grupos.razao(inscricao, na_fila[posicao - 1 :]),
+            }
             for posicao, inscricao in enumerate(titulares.pessoas, start=1)
         ],
         "parada": (
@@ -731,14 +747,24 @@ def conferencia_da_chamada(
         "forma": forma,
         "publicacao": canal.publicacao,
         "canal": canal,
-        "fundamento": fundamento.com_complemento(
-            fundamento.da_convocacao(
-                especie=especie,
-                edital=texto_do_edital,
-                recorte=texto_do_recorte,
-                data_da_apuracao=_data(verificada.apuracao.emitida_em),
+        "fundamento": fundamento.com_o_grupo(
+            fundamento.com_complemento(
+                fundamento.da_convocacao(
+                    especie=especie,
+                    edital=texto_do_edital,
+                    recorte=texto_do_recorte,
+                    data_da_apuracao=_data(verificada.apuracao.emitida_em),
+                ),
+                complemento,
             ),
-            complemento,
+            grupos_da_convocacao.do_recorte(
+                edital=edital,
+                conteudo=verificada.versao.content,
+                perfil_id=perfil,
+                marco_id=marco,
+                lista_id=lista,
+                ato=verificada.ato,
+            ).razao(inscricao, contexto["fila"]),
         ),
         "mensagens": mensagens,
         "prazo": _prazo_da_conferencia(instante, origem, canal, agora),
@@ -1001,11 +1027,12 @@ def impedimento_da_correcao(leitura):
     return None
 
 
-def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos):
+def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None):
     """O que cada cartão em aberto mostra antes de corrigir, sem consulta (120, `FR-3844`).
 
     **Em memória, da leitura que a tela já fez** (`FR-3855`): a espécie pela mesma função que o
-    comando usa (`R-004`), o fundamento do dicionário que a chamada individual já calculou, e a
+    comando usa (`R-004`), o fundamento do dicionário que a chamada individual já calculou — com a
+    frase do grupo de prioridade desta pessoa, quando `grupos` vem (204) —, e a
     assinatura do que é mostrado (`FR-3857`). Só a chamada em aberto e com vencimento se corrige
     pela tela (`D-004`).
     """
@@ -1015,6 +1042,7 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos):
     if apuracao is None:
         return previas
     regularizaveis = [pessoa["id"] for pessoa in leitura["regularizaveis"]]
+    na_fila = [pessoa["id"] for pessoa in leitura["fila"]]
     for linha in leitura["linhas"]:
         convocacao = linha["convocacao"]
         if linha["desfecho"] is not None or convocacao.vencimento is None:
@@ -1030,7 +1058,10 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos):
             "especie": especie,
             "especiePorExtenso": _ESPECIES_POR_EXTENSO.get(especie, especie),
             "especieDifere": especie != convocacao.especie,
-            "fundamento": fundamentos.get(especie, ""),
+            "fundamento": fundamento.com_o_grupo(
+                fundamentos.get(especie, ""),
+                grupos.razao(convocacao.inscricao_id, na_fila) if grupos is not None else "",
+            ),
             # **O fundamento muda quando a corrigida cita outra apuração ou outra versão**
             # (`D-006`): comparar os textos esbarraria no complemento, que a corrigida guarda junto.
             "fundamentoDifere": convocacao.apuracao_id != apuracao.id

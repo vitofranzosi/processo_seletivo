@@ -26,6 +26,7 @@ from processo_seletivo.classificacao.domain import cenarios_da_previa as cenario
 from processo_seletivo.classificacao.domain import desempate, faixa
 from processo_seletivo.classificacao.domain.universo_classificavel import preparar
 from processo_seletivo.editais.application import modelos_de_referencia as servico
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import referencia
 from processo_seletivo.editais.referencia import catalogo
 from processo_seletivo.processos.models import Edital
@@ -52,14 +53,19 @@ ANCORA = date(2027, 6, 1)
 MATERIAL = "048213 771904 302558 919007 116482"
 OUTRO_MATERIAL = "519730 004271 663018 287459 930142"
 
-#: Os modelos verificados: os da entrega, um a um, e o sintético.
-MODELOS = [*sorted(catalogo.do_pacote().ofertas), sintetico.CHAVE]
+#: Os sintéticos, cada um no seu catálogo: o do contrato e o dos grupos de prioridade (204).
+SINTETICOS = {
+    sintetico.CHAVE: sintetico.catalogo_sintetico,
+    sintetico.CHAVE_COM_GRUPOS: sintetico.catalogo_com_grupos,
+}
+#: Os modelos verificados: os da entrega, um a um, e os sintéticos.
+MODELOS = [*sorted(catalogo.do_pacote().ofertas), *SINTETICOS]
 
 
 @pytest.fixture(params=MODELOS)
 def oferta(request, monkeypatch):
-    if request.param == sintetico.CHAVE:
-        monkeypatch.setattr(catalogo, "atual", sintetico.catalogo_sintetico)
+    if request.param in SINTETICOS:
+        monkeypatch.setattr(catalogo, "atual", SINTETICOS[request.param])
     return catalogo.atual().oferta(request.param)
 
 
@@ -264,7 +270,8 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
     """A ordem pelas notas dadas, o desempate e quem fica dentro do corte (FR-10459).
 
     `notas` dá, por pessoa, a nota da última Etapa do marco ou, num objeto, a nota de cada Etapa
-    pelo nome; `fatos` dá os fatos declarados do desempate, pelo código.
+    pelo nome; `fatos` dá os fatos declarados do desempate, pelo código; `grupos`, o grupo de
+    prioridade de cada pessoa, pelo nome (204) — e quem os declara tem a prioridade no marco.
     """
     rotulo = f"{nome(oferta)}, Perfil {perfil['code']} ({esperado['clausula']})"
     etapas = {str(e["id"]): e for e in derivado["stages"]}
@@ -284,6 +291,13 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
             for codigo, valor in (esperado.get("fatos") or {}).get(pessoa, {}).items()
         }
 
+    prioriza = grupos_de_prioridade.prioriza(marco)
+    assert prioriza == ("grupos" in esperado), (
+        f"{rotulo}: a prioridade por grupo do marco é {prioriza}, e o efeito não diz o mesmo"
+    )
+    ids = {g["name"]: str(g["id"]) for g in grupos_de_prioridade.do_edital(derivado)}
+    grupo_de = {pessoa: ids[g] for pessoa, g in (esperado.get("grupos") or {}).items()}
+
     pessoas = list(esperado["notas"])
     candidatos = [
         {
@@ -293,13 +307,18 @@ def verificar_pontuacao(oferta, perfil, marco, derivado, esperado):
             "portas": [],
             "eliminado_em": None,
             "fatos": fatos_de(pessoa),
+            "grupo": grupo_de.get(pessoa),
         }
         for indice, pessoa in enumerate(pessoas)
     ]
     por_inscricao = {f"F{indice:03d}": pessoa for indice, pessoa in enumerate(pessoas)}
     classificaveis, sem_posicao = preparar(marco, etapas, cenarios.inscritos(candidatos))
     criterios = sorted(marco.get("tiebreakers") or [], key=lambda c: c.get("order") or 0)
-    ordem = desempate.ordenar_com_trajetoria(classificaveis, criterios)
+    ordem = desempate.ordenar_com_trajetoria(
+        classificaveis,
+        criterios,
+        precedencia=grupos_de_prioridade.precedencia(derivado) if prioriza else None,
+    )
     regra = faixa.normalizar(marco.get("cutRule"))
     alvo = None
     if regra:
@@ -464,6 +483,29 @@ def test_a_classificacao_tem_o_efeito_que_a_clausula_declara(oferta, vazio_sem_p
     edital = aplicar(oferta, vazio_sem_publicado, ator)
     verificar_classificacao(oferta, edital)
     verificar_etapas(oferta, edital)
+
+
+def test_o_derivado_leva_os_grupos_com_identidade_propria(vazio_sem_publicado, ator, monkeypatch):
+    """204, FR-10827: a lista na ordem, e nenhuma identidade do arquivo."""
+    montado = sintetico.catalogo_com_grupos()
+    assert montado.problemas() == [], "o arquivo com grupos passa no guardião de forma"
+    monkeypatch.setattr(catalogo, "atual", lambda: montado)
+    edital = aplicar(montado.oferta(sintetico.CHAVE_COM_GRUPOS), vazio_sem_publicado, ator)
+
+    derivado = edital_snapshot(edital)
+    campos = ("position", "name", "definition")
+    assert [[g[c] for c in campos] for g in derivado["priorityGroups"]] == [
+        [g[c] for c in campos] for g in sintetico.GRUPOS
+    ]
+    assert not {g["id"] for g in derivado["priorityGroups"]} & {g["id"] for g in sintetico.GRUPOS}
+    assert [e["provesPriorityGroup"] for e in derivado["stages"]] == [True, False]
+
+
+def test_o_modelo_anterior_aos_grupos_e_elevado_sem_eles():
+    """204, SC-4603: o arquivo do primeiro sintético é de um esquema que não os conhecia."""
+    conteudo = sintetico.arquivo()["conteudo"]
+    assert "priorityGroups" not in conteudo
+    assert elevar(conteudo)["priorityGroups"] == []
 
 
 def test_a_aplicacao_se_reconstroi_a_partir_do_evento(oferta, vazio_sem_publicado, ator):

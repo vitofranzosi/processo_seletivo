@@ -1,0 +1,480 @@
+{
+  "anexos_esperados": [],
+  "conteudo": {
+    "attachments": [],
+    "coincidentCpfRule": null,
+    "documentRequirements": [],
+    "matriculationRequest": null,
+    "maxInscricoesPorCandidato": null,
+    "priorityGroups": [
+      {
+        "definition": "Servidores efetivos do campus que oferta o curso.",
+        "id": "00000000-0000-4000-8204-000000000031",
+        "name": "Grupo 1",
+        "position": 1
+      },
+      {
+        "definition": "Servidores efetivos dos demais campi.",
+        "id": "00000000-0000-4000-8204-000000000032",
+        "name": "Grupo 2",
+        "position": 2
+      },
+      {
+        "definition": "Pessoas sem vínculo efetivo com a instituição.",
+        "id": "00000000-0000-4000-8204-000000000033",
+        "name": "Grupo 3",
+        "position": 3
+      }
+    ],
+    "profiles": [
+      {
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": null,
+            "code": "FINAL",
+            "cutRule": {
+              "continuation": "NONE",
+              "governedStage": "NONE",
+              "surplusCount": 0,
+              "targetCount": 1,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": true,
+            "id": "00000000-0000-4000-8204-000000000003",
+            "name": "Classificação final",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "00000000-0000-4000-8204-000000000021",
+              "00000000-0000-4000-8204-000000000022"
+            ],
+            "tiebreakers": []
+          },
+          {
+            "appealWindow": null,
+            "code": "TITULOS",
+            "cutRule": {
+              "continuation": "NONE",
+              "governedStage": "00000000-0000-4000-8204-000000000022",
+              "surplusCount": 0,
+              "targetCount": 4,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": true,
+            "id": "00000000-0000-4000-8204-000000000002",
+            "name": "Convocação para a Entrevista",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "00000000-0000-4000-8204-000000000021"
+            ],
+            "tiebreakers": []
+          }
+        ],
+        "code": "COO",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "00000000-0000-4000-8204-000000000004",
+            "name": "Ampla concorrência",
+            "normativeRule": null
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "00000000-0000-4000-8204-000000000004",
+        "id": "00000000-0000-4000-8204-000000000001",
+        "immediateVacancies": 1,
+        "locality": "",
+        "name": "Coordenação de curso",
+        "requirements": [],
+        "reserveLimit": null,
+        "reserveType": "NONE",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "06e0ab5f-e603-5fa9-9e29-e74110649c1d",
+            "immediateVacancies": 1,
+            "modalityId": null
+          }
+        ],
+        "workload": ""
+      }
+    ],
+    "requestsResidenceMunicipality": false,
+    "schedule": [
+      {
+        "description": "Período de inscrições",
+        "endAt": "2027-03-11T02:59:00+00:00",
+        "id": "00000000-0000-4000-8204-000000000011",
+        "isRegistrationPeriod": true,
+        "location": "",
+        "order": 1,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-01T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "INSCRICAO"
+      },
+      {
+        "description": "Prova de títulos",
+        "endAt": "2027-03-19T21:00:00+00:00",
+        "id": "00000000-0000-4000-8204-000000000012",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 2,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-15T11:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "ETAPA"
+      },
+      {
+        "description": "Entrevista",
+        "endAt": "2027-03-31T21:00:00+00:00",
+        "id": "00000000-0000-4000-8204-000000000013",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 3,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-29T11:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "ETAPA"
+      }
+    ],
+    "schemaVersion": 31,
+    "sections": [
+      {
+        "content": "",
+        "id": "cc71d747-7698-5db6-83fe-3094c280f04e",
+        "key": "apresentacao",
+        "order": 1,
+        "title": "Apresentação",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "b387043e-23ff-5dc5-b0b6-e7a15948ef44",
+        "key": "disposicoes-preliminares",
+        "order": 2,
+        "title": "Disposições preliminares",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "ea92839d-c905-5f19-8022-7763cecf1dd3",
+        "key": "informacoes-gerais",
+        "order": 3,
+        "title": "Informações gerais",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "2f01b3d0-b9f8-502b-b1e6-33eda2e9eeb8",
+        "key": "publico-alvo",
+        "order": 4,
+        "title": "Público-alvo",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "5d353487-77cf-56ce-907a-9e9cc5eb8ae8",
+        "key": "requisitos-gerais",
+        "order": 5,
+        "title": "Requisitos gerais",
+        "type": "TEXT"
+      },
+      {
+        "id": "2097f9f4-3af4-5004-8966-b3630115acc6",
+        "key": "perfis",
+        "order": 6,
+        "source": "profiles",
+        "title": "Quantas vagas há, e onde?",
+        "type": "GENERATED"
+      },
+      {
+        "id": "af8c4d98-21af-5a4f-a694-bf012edbe89a",
+        "key": "cronograma",
+        "order": 7,
+        "source": "schedule",
+        "title": "Cronograma",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "e45cc6b4-1fa2-514f-b826-30192d2459a7",
+        "key": "inscricao",
+        "order": 8,
+        "title": "Como se inscrever?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "59fff8f7-f1f9-5f3b-a1f7-f8fec58c9f89",
+        "key": "atendimento-pcd",
+        "order": 9,
+        "title": "Atendimento à pessoa com deficiência",
+        "type": "TEXT"
+      },
+      {
+        "id": "7d3525dc-cbf9-5c65-a862-974702f569ee",
+        "key": "documentos-exigidos",
+        "order": 10,
+        "source": "documentRequirements",
+        "title": "Quais documentos enviar?",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "a8dcdfbf-8717-593d-a050-6b10e00032c4",
+        "key": "classificacao",
+        "order": 11,
+        "title": "Como será a seleção?",
+        "type": "TEXT"
+      },
+      {
+        "id": "2deda399-ff09-5bfe-87e3-f3e1c13aec22",
+        "key": "etapas",
+        "order": 12,
+        "source": "stages",
+        "title": "Etapas de avaliação",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "ca252818-b88c-5880-992c-8b989731831e",
+        "key": "verificacao-autodeclaracao",
+        "order": 13,
+        "title": "Verificação da autodeclaração",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "722b3284-5eeb-5243-8118-150bf457448e",
+        "key": "recursos",
+        "order": 14,
+        "title": "Como recorrer?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "026c2d18-55ac-5737-9a08-c1a766e18878",
+        "key": "convocacao",
+        "order": 15,
+        "title": "Como será a convocação?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "90681975-1323-51bb-ad7b-657c8797d27f",
+        "key": "matricula",
+        "order": 16,
+        "title": "Como será a matrícula?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "a2cf2df5-9a98-546c-b530-50aacb08c7b8",
+        "key": "acesso-ao-curso",
+        "order": 17,
+        "title": "Acesso ao curso",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "0c3941e5-22e7-5991-999c-22e7f44e3b97",
+        "key": "homologacao-matricula",
+        "order": 18,
+        "title": "Homologação da matrícula",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "be7406f0-d243-5ce6-b026-aad2fe477d5c",
+        "key": "certificado",
+        "order": 19,
+        "title": "Certificado",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "43706895-d19e-53a8-98a5-15e0d8d2b989",
+        "key": "prazo-de-validade",
+        "order": 20,
+        "title": "Prazo de validade",
+        "type": "TEXT"
+      },
+      {
+        "id": "ed885500-de29-59ee-9f87-bfd52945c194",
+        "key": "anexos",
+        "order": 21,
+        "source": "attachments",
+        "title": "Anexos",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "2a2cd72f-9eb6-50d4-923f-94ce50d47980",
+        "key": "disposicoes-finais",
+        "order": 22,
+        "title": "Disposições finais",
+        "type": "TEXT"
+      }
+    ],
+    "stages": [
+      {
+        "absenceEffect": null,
+        "classificatory": true,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": false,
+        "evaluationsPerRegistration": 1,
+        "forma": "PONTUADA",
+        "id": "00000000-0000-4000-8204-000000000021",
+        "maximumScore": "100.0000",
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Prova de Títulos",
+        "order": 1,
+        "ownResultPublication": false,
+        "provesPriorityGroup": true,
+        "rotuloDesfavoravel": null,
+        "rotuloFavoravel": null,
+        "scheduleEventId": "00000000-0000-4000-8204-000000000012",
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": "1.0000"
+      },
+      {
+        "absenceEffect": null,
+        "classificatory": true,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": false,
+        "evaluationsPerRegistration": 1,
+        "forma": "PONTUADA",
+        "id": "00000000-0000-4000-8204-000000000022",
+        "maximumScore": "100.0000",
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Entrevista",
+        "order": 2,
+        "ownResultPublication": false,
+        "provesPriorityGroup": false,
+        "rotuloDesfavoravel": null,
+        "rotuloFavoravel": null,
+        "scheduleEventId": "00000000-0000-4000-8204-000000000013",
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": "1.0000"
+      }
+    ],
+    "validity": null
+  },
+  "origem_das_secoes": {},
+  "trechos": [],
+  "verificacao": {
+    "impedimentos_esperados": [],
+    "perfis": {
+      "COO": {
+        "clausula": "item 4 do edital sintético com grupos",
+        "efeito": "o grupo vem antes da nota nos dois marcos",
+        "forma": "PONTUACAO",
+        "marcos": {
+          "FINAL": {
+            "dentro_do_corte": [
+              "ana"
+            ],
+            "efeito": "a vaga é do Grupo 1, com soma menor que a dos outros",
+            "grupos": {
+              "ana": "Grupo 1",
+              "bia": "Grupo 1",
+              "caio": "Grupo 2",
+              "duda": "Grupo 3"
+            },
+            "notas": {
+              "ana": {
+                "Entrevista": "75.00",
+                "Prova de Títulos": "61.00"
+              },
+              "bia": {
+                "Entrevista": "60.00",
+                "Prova de Títulos": "70.00"
+              },
+              "caio": {
+                "Entrevista": "90.00",
+                "Prova de Títulos": "80.00"
+              },
+              "duda": {
+                "Entrevista": "98.00",
+                "Prova de Títulos": "99.00"
+              }
+            },
+            "ordem_esperada": [
+              "ana",
+              "bia",
+              "caio",
+              "duda"
+            ]
+          },
+          "TITULOS": {
+            "corte": {
+              "governa": "Entrevista",
+              "tipo": "FIXED"
+            },
+            "dentro_do_corte": [
+              "bia",
+              "ana",
+              "caio",
+              "duda"
+            ],
+            "efeito": "os dois do Grupo 1, a do Grupo 2 e a melhor do Grupo 3",
+            "grupos": {
+              "ana": "Grupo 1",
+              "bia": "Grupo 1",
+              "caio": "Grupo 2",
+              "duda": "Grupo 3",
+              "eva": "Grupo 3"
+            },
+            "notas": {
+              "ana": "61.00",
+              "bia": "70.00",
+              "caio": "80.00",
+              "duda": "99.00",
+              "eva": "95.00"
+            },
+            "ordem_esperada": [
+              "bia",
+              "ana",
+              "caio",
+              "duda",
+              "eva"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

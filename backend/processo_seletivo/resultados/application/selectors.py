@@ -16,6 +16,7 @@ from collections import defaultdict
 
 from django.db.models import Q
 
+from processo_seletivo.editais.domain import grupos
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
 from processo_seletivo.resultados.models import ResultadoEtapa
 
@@ -361,7 +362,10 @@ def resultados_visiveis(inscricao):
         | {item.publicacao.versao_id for item in proprios}
     )
     etapas_autorizadas = {}
+    # A versão que autorizou cada Etapa, para ler dela o grupo de prioridade considerado (204).
+    conteudo_da_etapa = {}
     for etapa_id, versao_id in das_inscricoes:
+        conteudo_da_etapa.setdefault(str(etapa_id), conteudos.get(versao_id))
         rotulos = {
             str(item.get("id")): item
             for item in (conteudos.get(versao_id) or {}).get("stages") or []
@@ -380,10 +384,12 @@ def resultados_visiveis(inscricao):
             # Um marco basta para autorizar: dois marcos que enumerem a mesma Etapa não a mostram
             # duas vezes. O primeiro a chegar carrega o rótulo, e a ordem é a de publicação.
             etapas_autorizadas.setdefault(str(etapa_id), rotulos.get(str(etapa_id)) or {})
+            conteudo_da_etapa.setdefault(str(etapa_id), conteudo)
 
     proprios_por_etapa = {str(item.publicacao.etapa_id): item for item in proprios}
     etapas_legadas = set(etapas_autorizadas) - proprios_por_etapa.keys()
     for identidade, item in proprios_por_etapa.items():
+        conteudo_da_etapa[identidade] = conteudos.get(item.publicacao.versao_id)
         etapas_autorizadas[identidade] = (
             por_identidade(
                 (conteudos.get(item.publicacao.versao_id) or {}).get("stages"), identidade
@@ -432,6 +438,9 @@ def resultados_visiveis(inscricao):
             # acompanhamento não pode dizer "Eliminado" a quem continua na ampla.
             "retirada": resultado.consequencia == ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
             "motivo": resultado.motivo,
+            **_grupo_considerado(
+                conteudo_da_etapa.get(str(resultado.etapa_id)), resultado, inscricao
+            ),
             # Só quando a forma a tiver: a Etapa decisória não produz número, e a Ocorrência não
             # produz grandeza nenhuma. Inventar um zero afirmaria o que ninguém mediu.
             "pontuacao": resultado.pontuacao,
@@ -467,6 +476,23 @@ def resultados_visiveis(inscricao):
             ),
         )
     ]
+
+
+def _grupo_considerado(conteudo, resultado, inscricao):
+    """O grupo de prioridade com que a pessoa concorre, só na Etapa que o comprova (204).
+
+    O motivo é o de quem consolidou, e só quando o grupo não é o declarado: é o que a pessoa precisa
+    ler para recorrer. Fora daquela Etapa, nada — a linha não aparece.
+    """
+    etapa = grupos.etapa_da_comprovacao(conteudo)
+    if etapa is None or str(etapa.get("id")) != str(resultado.etapa_id):
+        return {"grupo_considerado": "", "motivo_do_grupo": ""}
+    return {
+        "grupo_considerado": grupos.nome(
+            conteudo, resultado.grupo_comprovado_id or inscricao.grupo_id
+        ),
+        "motivo_do_grupo": resultado.motivo_do_grupo,
+    }
 
 
 def _correcoes_a_publicar(inscricao, proprios):

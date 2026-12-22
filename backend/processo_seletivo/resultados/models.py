@@ -190,6 +190,10 @@ class ResultadoEtapa(models.Model):
     # Resultado anterior à feature diz. Consequência do Resultado, e não ato próprio: herda dele a
     # autoria, o motivo, o recurso e a sucessão (research T-006).
     grupo_comprovado_id = models.UUIDField(null=True, blank=True)
+    # Por que a documentação não comprova o declarado, nas palavras de quem consolidou. **Coluna
+    # própria, e não uma frase a mais em `motivo`**: aquele diz a consequência e sai da regra
+    # publicada; este é juízo de pessoa, e quem publica lista nunca pode levá-lo junto (LGPD).
+    motivo_do_grupo = models.TextField(blank=True, default="", db_default="")
 
     class Meta:
         constraints = [
@@ -339,6 +343,12 @@ class ResultadoEtapa(models.Model):
             ),
             models.CheckConstraint(
                 condition=~Q(consolidado_por=""), name="ck_resultado_autor_presente"
+            ),
+            # Rebaixar sem dizer por quê não é decisão que se possa recorrer (204, FR-10825).
+            models.CheckConstraint(
+                condition=Q(grupo_comprovado_id__isnull=True, motivo_do_grupo="")
+                | Q(grupo_comprovado_id__isnull=False) & ~Q(motivo_do_grupo=""),
+                name="ck_resultado_grupo_com_motivo",
             ),
         ]
         indexes = [models.Index(fields=["edital", "etapa_id"])]

@@ -40,12 +40,13 @@ cumprimento se prova pela citação que o ato sucessor carrega, quando ele é pu
 from django.db import IntegrityError, transaction
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.inscricoes.application.rascunho import nome_da_modalidade
 from processo_seletivo.publicacoes.application.selectors import selecao_publica
 from processo_seletivo.recursos.application.porta import exigir_elegibilidade, travar
 from processo_seletivo.recursos.domain.consequencia import derivar
 from processo_seletivo.recursos.domain.pejus import MENSAGEM as PIORARIA
-from processo_seletivo.recursos.domain.pejus import PIORA, piora
+from processo_seletivo.recursos.domain.pejus import PIORA, piora, piora_no_grupo
 from processo_seletivo.recursos.models import DecisaoRecurso
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
 from processo_seletivo.resultados.models import ResultadoEtapa
@@ -63,6 +64,10 @@ JA_JULGADO = "Este recurso já foi julgado."
 RESULTADO_MUDOU = (
     "O resultado vigente desta Etapa mudou enquanto esta página estava aberta. Recarregue e "
     "confira antes de decidir."
+)
+FALTA_O_GRUPO = (
+    "Diga em que grupo de prioridade a pessoa concorre depois da decisão: o resultado contestado a "
+    "considerou num grupo diferente do declarado."
 )
 SEM_RESULTADO = "Não há resultado vigente desta Etapa para corrigir."
 
@@ -93,8 +98,13 @@ def julgar(
     idempotency_key,
     correlation_id="",
     criterios=None,
+    grupo_id=None,
 ):
     """Grava a decisão e o que ela produz, ou não grava nada.
+
+    `grupo_id` é o grupo de prioridade depois da correção (204), exigido quando o Resultado
+    contestado não considerou o declarado: um recurso só sobre a nota não pode devolver o grupo em
+    silêncio, nem deixar de devolvê-lo sem que quem julga o diga.
 
     `criterios` é o detalhamento da correção fixada numa Etapa com barema (146, FR-5227): o total
     sai dele, pela função da Mesa, e não de `pontuacao`.
@@ -127,6 +137,7 @@ def julgar(
                 # O detalhamento entra na chave: reenviar a mesma chave com outra ficha não é a
                 # repetição do mesmo ato (FR-097).
                 "criterios": criterios or [],
+                **({"grupo": str(grupo_id)} if grupo_id else {}),
             },
         )
         if reserva.result_id:
@@ -158,6 +169,7 @@ def julgar(
                 ),
             )
         _recusar_se_piora(especie, protegido, efeito, conclusao)
+        grupo = _grupo_do_sucessor(versao.content, especie, protegido, grupo_id, peca)
 
         decisao = _gravar(
             recurso=peca,
@@ -176,7 +188,7 @@ def julgar(
         )
         sucessor = None
         if especie == DecisaoRecurso.Especie.CORRECAO_FIXADA:
-            sucessor = _superar(protegido, decisao, motivo_da_regra, agora, actor)
+            sucessor = _superar(protegido, decisao, motivo_da_regra, agora, actor, grupo)
 
         auditar(
             actor=actor,
@@ -342,6 +354,46 @@ def _recusar_se_piora(especie, protegido, efeito, conclusao):
         raise DomainError(PIORA, PIORARIA, 422)
 
 
+def _grupo_do_sucessor(conteudo, especie, protegido, grupo_id, peca):
+    """O grupo de prioridade que o Resultado sucessor registra (204, FR-10824, research T-006).
+
+    O declarado volta como nulo, que é o que ele sempre quis dizer; o que continua rebaixado leva o
+    motivo que já tinha; e o intermediário cita a decisão, porque foi ela que o fixou.
+    """
+    if especie != DecisaoRecurso.Especie.CORRECAO_FIXADA or protegido is None:
+        return {}
+    considerado = protegido.grupo_comprovado_id
+    informado = str(grupo_id or "").strip()
+    if not informado:
+        if considerado is None:
+            return {}
+        raise DomainError("appeal_group_required", FALTA_O_GRUPO, 422, campo="grupo")
+    if informado not in grupos_de_prioridade.por_id(conteudo):
+        raise DomainError(
+            "group_not_available", "O Edital vigente não declara este grupo.", 422, campo="grupo"
+        )
+    if piora_no_grupo(conteudo=conteudo, protegido=protegido, grupo_id=informado):
+        raise DomainError(PIORA, PIORARIA, 422)
+    if informado == str(protegido.inscricao.grupo_id):
+        return {}
+    if informado == str(considerado):
+        motivo = protegido.motivo_do_grupo
+    elif informado in {
+        str(grupo["id"])
+        for grupo in grupos_de_prioridade.inferiores(conteudo, protegido.inscricao.grupo_id)
+    }:
+        motivo = f"Grupo fixado pela decisão no recurso {peca.protocolo}."
+    else:
+        # Acima do declarado: o recurso devolve o que se tirou, e não dá o que não se pediu.
+        raise DomainError(
+            "group_not_lower",
+            "O recurso não leva ninguém a um grupo de prioridade maior que o declarado.",
+            422,
+            campo="grupo",
+        )
+    return {"grupo_comprovado_id": informado, "motivo_do_grupo": motivo}
+
+
 def _gravar(**campos):
     """A segunda barreira: `uq_decisao_por_recurso` responde a dois julgadores simultâneos."""
     try:
@@ -351,7 +403,7 @@ def _gravar(**campos):
         raise DomainError("appeal_already_judged", JA_JULGADO, 409) from exc
 
 
-def _superar(protegido, decisao, motivo_da_regra, agora, actor):
+def _superar(protegido, decisao, motivo_da_regra, agora, actor, grupo):
     """O sucessor, com origem `RECURSO` e **sem citar Avaliação nenhuma** (FR-057, FR-058).
 
     Ele não é uma correção do anterior: é um Resultado novo, que cita o que superou e a decisão que
@@ -394,6 +446,7 @@ def _superar(protegido, decisao, motivo_da_regra, agora, actor):
                 resultado_anterior=protegido,
                 motivo_da_superacao=motivo_da_superacao,
                 decisao=decisao,
+                **grupo,
             )
     except IntegrityError as exc:
         # `uq_resultado_sucessor_unico` — dois deferimentos sobre o mesmo Resultado. A corrida é

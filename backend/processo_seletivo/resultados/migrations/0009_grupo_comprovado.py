@@ -18,4 +18,23 @@ class Migration(migrations.Migration):
             name="grupo_comprovado_id",
             field=models.UUIDField(blank=True, null=True),
         ),
+        migrations.AddField(
+            model_name="resultadoetapa",
+            name="motivo_do_grupo",
+            field=models.TextField(blank=True, db_default="", default=""),
+        ),
+        migrations.AddConstraint(
+            model_name="resultadoetapa",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    models.Q(("grupo_comprovado_id__isnull", True), ("motivo_do_grupo", "")),
+                    models.Q(
+                        ("grupo_comprovado_id__isnull", False),
+                        models.Q(("motivo_do_grupo", ""), _negated=True),
+                    ),
+                    _connector="OR",
+                ),
+                name="ck_resultado_grupo_com_motivo",
+            ),
+        ),
     ]

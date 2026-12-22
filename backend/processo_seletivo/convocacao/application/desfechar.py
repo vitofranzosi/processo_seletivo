@@ -689,6 +689,9 @@ def _suceder_o_resultado(convocacao, *, desfecho_id, actor, agora, fundamento):
         motivo_da_superacao=fundamento,
         decisao=None,
         desfecho_de_convocacao_id=desfecho_id,
+        # A regularização corrige a documentação que faltava, e não o grupo considerado (204).
+        grupo_comprovado_id=superado.grupo_comprovado_id,
+        motivo_do_grupo=superado.motivo_do_grupo,
     )
 
 

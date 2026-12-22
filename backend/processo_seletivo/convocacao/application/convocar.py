@@ -23,9 +23,11 @@ from processo_seletivo.classificacao.application import marco_intermediario
 from processo_seletivo.classificacao.application.selectors import ato_vigente
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
+from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import selectors
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain import fila, nomes
+from processo_seletivo.convocacao.domain import fundamento as fundamentar
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.models import Edital
@@ -161,6 +163,20 @@ def convocar(
         texto_do_motivo = verificada.motivo
         if fundamento_por_especie is not None:
             texto_do_fundamento = fundamento_por_especie(especie, apuracao)
+        if marca_do_pedido is None:
+            # O grupo de prioridade que a trouxe até aqui (204). A chamada externa não o recebe: o
+            # fundamento dela é a transcrição de um ato já praticado, e não o deste.
+            texto_do_fundamento = fundamentar.com_o_grupo(
+                texto_do_fundamento,
+                grupos_da_convocacao.do_recorte(
+                    edital=edital,
+                    conteudo=verificada.versao.content,
+                    perfil_id=perfil,
+                    marco_id=marco,
+                    lista_id=lista,
+                    ato=verificada.ato,
+                ).razao(inscricao, contexto["fila"]),
+            )
         # **A sucessora copia o número da raiz que corrige**; a chamada nova recebe o seguinte. É
         # a diferença entre corrigir um ato e praticar outro, dita por dado.
         chamada = (
@@ -941,6 +957,14 @@ def convocar_em_sequencia(
             409,
         )
     versao = effective_version(edital_id=edital.id, at=ctx.now)
+    grupos = grupos_da_convocacao.do_recorte(
+        edital=edital,
+        conteudo=versao.content,
+        perfil_id=perfil_id,
+        marco_id=marco_id,
+        lista_id=lista_id,
+        ato=ato,
+    )
     praticadas = []
     _recusar_renuncia_a_espera(list(inscricoes))
     for inscricao in inscricoes:
@@ -969,7 +993,9 @@ def convocar_em_sequencia(
             inscricao_id=inscricao,
             especie=especie,
             vencimento=vencimento,
-            fundamento=fundamento,
+            fundamento=fundamentar.com_o_grupo(
+                fundamento, grupos.razao(inscricao, contexto["fila"])
+            ),
             apuracao=apuracao,
             ato_de_ordenacao_id=ato.id,
             corte_id=contexto["corte"].id if contexto["corte"] is not None else None,

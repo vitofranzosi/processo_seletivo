@@ -202,7 +202,7 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
   <p><strong>{{ titulares.pessoas|length }} {{ titulares.pessoas|length|plural:"pessoa será convocada,pessoas serão convocadas" }}</strong>, uma convocação para cada, na ordem da fila, todas <strong>para vaga inicial</strong> <span class="ajuda">— espécie que vem da posição na fila: estão entre as vagas da apuração vigente.</span></p>
   <ol class="consequencias">
     {% for pessoa in titulares.pessoas %}
-    <li>{{ pessoa.protocolo }} — {{ pessoa.nome }}</li>
+    <li>{{ pessoa.protocolo }} — {{ pessoa.nome }}{% if pessoa.razao_do_grupo %}<br><span class="ajuda">{{ pessoa.razao_do_grupo }}</span>{% endif %}</li>
     {% endfor %}
   </ol>
   {% if titulares.parada %}

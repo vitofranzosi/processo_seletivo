@@ -18,11 +18,20 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
 from processo_seletivo.classificacao.application.emissao_do_corte import emitir_corte
 from processo_seletivo.classificacao.application.selectors import ato_vigente
 from processo_seletivo.editais.application.grupos import gravar_grupos, grupos_declarados
-from tests.fixtures.corte import montar_cenario_do_corte
+from processo_seletivo.resultados.application.consolidacao import consolidar
+from tests.fixtures.corte import entrevistar, montar_cenario_do_corte
 from tests.fixtures.edital import PROFILE_ID
-from tests.fixtures.marco_intermediario import MARCO_1, MARCO_2, rascunho_do_900
+from tests.fixtures.marco_intermediario import (
+    MARCO_1,
+    MARCO_2,
+    apurar,
+    convocar,
+    rascunho_do_900,
+)
+from tests.fixtures.mesa import concluir_como, distribuir_para
 from tests.fixtures.ocupacao import MODALIDADE_PPI
 from tests.fixtures.publicacao import publish_original
+from tests.fixtures.snapshot import com_cadastro
 
 GRUPO_1 = "00000000-0000-4000-8000-000000002041"
 GRUPO_2 = "00000000-0000-4000-8000-000000002042"
@@ -108,8 +117,14 @@ def publicar_selecao_com_grupos(api_client, manager_headers, process_payload, **
     )
 
 
-def rascunho_com_prioridade(*, alvo=2, comprova=True, geral=1, ppi=1):
-    """`rascunho_do_900` com a prioridade nos dois marcos e a comprovação na prova."""
+def rascunho_com_prioridade(
+    *, alvo=2, comprova=True, geral=1, ppi=1, reversao=None, sequencia=None
+):
+    """`rascunho_do_900` com a prioridade nos dois marcos e a comprovação na prova.
+
+    `sequencia` é a de convocação (184), já na forma publicada; ela pede cadastro de reserva
+    ilimitado, e o marco da vaga passa a alcançar todo mundo, porque as vagas chegam depois.
+    """
     base, pontuada = rascunho_do_900()
     perfil = base["profiles"][0]
     for marco in perfil["classificationMilestones"]:
@@ -126,6 +141,16 @@ def rascunho_com_prioridade(*, alvo=2, comprova=True, geral=1, ppi=1):
     else:
         linhas[MODALIDADE_PPI]["immediateVacancies"] = ppi
     perfil["immediateVacancies"] = geral + (ppi or 0)
+    if reversao is not None:
+        perfil["vacancyReversion"] = {"kind": reversao}
+    if sequencia is not None:
+        perfil["classificationMilestones"][1]["cutRule"] |= {
+            "targetKind": "FIXED",
+            "targetCount": 6,
+            "surplusCount": 0,
+        }
+        com_cadastro(perfil, "UNLIMITED")
+        perfil["convocationSequence"] = sequencia
     return base, pontuada
 
 
@@ -210,6 +235,67 @@ def cortar(cenario, marco=MARCO_1, lista=None, *, chave="corte"):
     )
 
 
+def ate_a_vaga(cenario, notas, *, listas=(None,)):
+    """Ordem e corte do marco 1, Entrevista, ordem, corte e apuração do marco 2.
+
+    `notas` é `{posição: nota da Entrevista}`, de quem o corte do marco 1 levou.
+    """
+    for lista in listas:
+        ordenar(cenario, MARCO_1, lista)
+        cortar(cenario, MARCO_1, lista)
+    entrevistar(
+        cenario["edital"],
+        cenario["gestor"],
+        [(cenario["inscricoes"][n], nota) for n, nota in notas.items()],
+        chave=f"{cenario['prefixo']}-entrevista",
+    )
+    for lista in listas:
+        ordenar(cenario, MARCO_2, lista)
+        cortar(cenario, MARCO_2, lista)
+    for lista in listas:
+        apurar(cenario, MARCO_2, lista)
+    return cenario
+
+
+def avaliar_a_ultima(cenario, nota, *, chave="ultima"):
+    """A inscrição que `montar` deixou sem nota, avaliada e pronta para consolidar."""
+    from processo_seletivo.comissoes.models import MembroComissao
+
+    edital, ultima = cenario["edital"], cenario["inscricoes"][-1]
+    contexto = {
+        "edital": edital,
+        "processo": edital.processo,
+        "membros": {
+            "joao": MembroComissao.objects.get(processo=edital.processo, identity_subject="joao")
+        },
+        "etapa": cenario["pontuada"]["id"],
+    }
+    distribuir_para(
+        contexto, cenario["gestor"], ["joao"], [ultima], chave=f"{cenario['prefixo']}-{chave}-lote"
+    )
+    concluir_como(contexto, "joao", ultima, pontuacao=nota)
+    return ultima
+
+
+def consolidar_a_ultima(cenario, nota, *, grupos=None, chave="ultima"):
+    """Avalia e consolida a última — com o grupo comprovado, quando `grupos` o diz.
+
+    `grupos` é o que a presidência diz na conferência: `{"grupo", "motivo"}`, ou nada.
+    """
+    edital, ultima = cenario["edital"], avaliar_a_ultima(cenario, nota, chave=chave)
+    consolidar(
+        actor=cenario["gestor"],
+        processo_id=edital.processo_id,
+        edital_id=edital.id,
+        etapa_id=cenario["pontuada"]["id"],
+        inscricao_ids=[ultima.id],
+        grupos={str(ultima.id): grupos} if grupos else None,
+        idempotency_key=f"{cenario['prefixo']}-{chave}",
+        correlation_id="teste-204",
+    )
+    return ultima
+
+
 __all__ = [
     "GRUPOS",
     "GRUPO_1",
@@ -219,6 +305,11 @@ __all__ = [
     "MARCO_2",
     "MODALIDADE_PPI",
     "TITULOS",
+    "apurar",
+    "ate_a_vaga",
+    "avaliar_a_ultima",
+    "consolidar_a_ultima",
+    "convocar",
     "cortar",
     "declarar",
     "montar",

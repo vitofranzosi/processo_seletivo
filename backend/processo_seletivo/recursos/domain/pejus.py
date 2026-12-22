@@ -17,6 +17,7 @@ A comparação é **decimal**, e nunca de ponto flutuante: a igualdade exata imp
 na nota mínima da 013, e é justamente no empate que o arredondamento binário decidiria errado.
 """
 
+from processo_seletivo.editais.domain import grupos
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
 from processo_seletivo.resultados.models import ResultadoEtapa
 
@@ -54,3 +55,15 @@ def piora(*, protegido, consequencia, pontuacao):
     if protegido.pontuacao is None or pontuacao is None:
         return False
     return pontuacao < protegido.pontuacao
+
+
+def piora_no_grupo(*, conteudo, protegido, grupo_id):
+    """O grupo proposto tem prioridade menor que o que o Resultado protegido já dizia? (204)
+
+    Terceira pergunta, ao lado da consequência e da pontuação: quem passa a um grupo que é chamado
+    depois perde lugar por uma decisão sobre **ela**, e não porque outra pessoa foi corrigida.
+    """
+    ordem = grupos.precedencia(conteudo)
+    considerado = protegido.grupo_comprovado_id or protegido.inscricao.grupo_id
+    atual, proposto = ordem.get(str(considerado)), ordem.get(str(grupo_id))
+    return atual is not None and proposto is not None and proposto > atual

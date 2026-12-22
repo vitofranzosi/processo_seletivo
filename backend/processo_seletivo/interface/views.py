@@ -7639,7 +7639,32 @@ def consolidar_resultados(request, edital_id, etapa_id):
     marcadas = request.POST.getlist("inscricao_id") + request.POST.get("inscricoes", "").split()
     chave = request.POST.get("chave_idempotencia") or uuid4().hex
     todas_as_prontas = request.POST.get("alcance") == "prontas"
-    if request.POST.get("confirmar") != "1":
+    # O grupo de prioridade que cada documentação comprova (204): só existe na conferência da Etapa
+    # que o Edital indicou para isso, e volta preenchido quando algum foi recusado.
+    grupos = _grupos_comprovados(request.POST)
+    recusa_do_grupo = None
+    if request.POST.get("confirmar") == "1":
+        try:
+            request.session["resultado_da_consolidacao"] = consolidacao_app.consolidar(
+                actor=ator,
+                processo_id=edital.processo_id,
+                edital_id=edital.id,
+                etapa_id=etapa_id,
+                inscricao_ids=marcadas,
+                idempotency_key=chave,
+                correlation_id=getattr(request, "correlation_id", ""),
+                grupos=grupos,
+            )
+        except DomainError as recusa:
+            if recusa.status == 404:
+                raise Http404 from recusa
+            if recusa.code.startswith("group_"):
+                # **Na própria conferência**, e não na distribuição: quem escreveu trinta motivos e
+                # errou um não pode ter de escrever os trinta de novo.
+                recusa_do_grupo = recusa
+            else:
+                request.session["erro_da_consolidacao"] = recusa.detail
+    if request.POST.get("confirmar") != "1" or recusa_do_grupo is not None:
         try:
             if todas_as_prontas:
                 _etapa, consolidaveis, recusas = consolidacao_app.prever_as_prontas(
@@ -7665,6 +7690,11 @@ def consolidar_resultados(request, edital_id, etapa_id):
             cegas.registrar_exposicao(
                 ator.subject, edital, etapa_id, [item.inscricao.id for item in consolidaveis]
             )
+        for item in consolidaveis:
+            if item.comprovacao is not None:
+                dito = grupos.get(str(item.inscricao.id))
+                item.grupo_escolhido = dito["grupo"] if dito else item.comprovacao.atual
+                item.motivo_digitado = dito["motivo"] if dito else item.comprovacao.motivo
         return marcar_como_privada(
             render(
                 request,
@@ -7687,24 +7717,26 @@ def consolidar_resultados(request, edital_id, etapa_id):
                         Counter(item.efeito for item in consolidaveis)
                     ),
                     "chave_idempotencia": chave,
+                    "comprova_o_grupo": any(item.comprovacao is not None for item in consolidaveis),
+                    "recusa_do_grupo": recusa_do_grupo,
                 },
+                status=recusa_do_grupo.status if recusa_do_grupo is not None else 200,
             )
         )
-    try:
-        request.session["resultado_da_consolidacao"] = consolidacao_app.consolidar(
-            actor=ator,
-            processo_id=edital.processo_id,
-            edital_id=edital.id,
-            etapa_id=etapa_id,
-            inscricao_ids=marcadas,
-            idempotency_key=chave,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
-    except DomainError as recusa:
-        if recusa.status == 404:
-            raise Http404 from recusa
-        request.session["erro_da_consolidacao"] = recusa.detail
     return redirect(destino)
+
+
+def _grupos_comprovados(dados):
+    """`{id da inscrição: {"grupo", "motivo"}}` da conferência da consolidação (204, UX-2503)."""
+    prefixo = "grupo-"
+    return {
+        campo.removeprefix(prefixo): {
+            "grupo": valor.strip(),
+            "motivo": dados.get(f"motivo-do-{campo}", "").strip(),
+        }
+        for campo, valor in dados.items()
+        if campo.startswith(prefixo)
+    }
 
 
 @require_http_methods(["GET", "POST"])
@@ -11409,8 +11441,20 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
         apuracao=leitura["apuracao"],
         at=recorte["at"],
     )
+    from processo_seletivo.convocacao.application.grupos import do_recorte
+
     previas = fluxo.previa_das_correcoes(
-        leitura, versao=versao, perfil_id=recorte["perfil_id"], fundamentos=fundamentos
+        leitura,
+        versao=versao,
+        perfil_id=recorte["perfil_id"],
+        fundamentos=fundamentos,
+        grupos=do_recorte(
+            edital=recorte["edital"],
+            conteudo=versao.content if versao is not None else {},
+            perfil_id=recorte["perfil_id"],
+            marco_id=recorte["marco_id"],
+            lista_id=recorte["lista_id"],
+        ),
     )
     sem_cartao = recusa
     for linha in leitura["linhas"]:
@@ -13782,6 +13826,7 @@ def _alvo_da_correcao(peca, digitado=None):
                 # A Etapa colegiada (165, FR-7071): a reavaliação não está disponível contra ela.
                 "colegiada": vigente.origem == "DELIBERACAO"
                 or deliberacao_da_etapa.colegiada(etapa),
+                "grupos": _grupos_do_julgamento(peca, vigente, vigente_do_edital),
                 **_fichas_do_julgamento(vigente, etapa_id, digitado, vigente_do_edital),
             }
         )
@@ -13794,6 +13839,29 @@ def _alvo_da_correcao(peca, digitado=None):
         "etapas_do_objeto": etapas_do_objeto,
         "tem_ficha": any(alvo.get("ficha_corrigir") for alvo in alcancaveis),
     }
+
+
+def _grupos_do_julgamento(peca, vigente, conteudo):
+    """Os grupos de prioridade que a correção admite, do declarado ao considerado (204, FR-10824).
+
+    Vazio quando o Resultado não rebaixou o grupo: não há o que devolver, e o campo não aparece.
+    """
+    if vigente.grupo_comprovado_id is None:
+        return []
+    ordem = grupos_de_prioridade.precedencia(conteudo)
+    declarado = ordem.get(str(peca.inscricao.grupo_id))
+    considerado = ordem.get(str(vigente.grupo_comprovado_id))
+    if declarado is None or considerado is None:
+        return []
+    return [
+        {
+            "id": str(grupo["id"]),
+            "nome": grupo.get("name"),
+            "nota": {declarado: "o declarado", considerado: "o considerado hoje"}.get(posicao, ""),
+        }
+        for posicao, grupo in enumerate(grupos_de_prioridade.do_edital(conteudo), start=1)
+        if declarado <= posicao <= considerado
+    ]
 
 
 def _conteudo_vigente(edital_id):
@@ -14203,6 +14271,8 @@ def julgar_recurso(request, recurso_id):
             # A ficha da correção na Etapa com barema (146, FR-5227): só as linhas do barema da
             # Etapa escolhida, porque a tela desenha uma ficha por Etapa alcançável.
             criterios=_criterios_da_etapa_escolhida(request.POST, peca, etapa_id),
+            # O grupo de prioridade depois da correção (204), quando o contestado o rebaixou.
+            grupo_id=request.POST.get(f"grupo-{etapa_id}") or None,
             assinatura_do_resultado=assinatura,
             idempotency_key=f"julgar-{peca.id}",
             correlation_id=str(peca.id),

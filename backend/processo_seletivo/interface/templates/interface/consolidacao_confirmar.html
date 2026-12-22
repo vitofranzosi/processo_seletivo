@@ -1,5 +1,6 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Conferir consolidação — {{ etapa.name }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/consolidacao.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:distribuicao' edital.id etapa.id %}">{{ etapa.name }}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
@@ -28,6 +29,7 @@ promete o que se pretende, e aquela responde pelo que foi feito.
   avaliação e a consequência sai da regra. <strong>Não há desfazer</strong> — corrigir um Resultado
   consolidado é ato de outra espécie.</p>
 
+{% if recusa_do_grupo %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa_do_grupo.detail }}</p>{% endif %}
 {% if consolidaveis %}
 <section aria-labelledby="alcance" class="consequencias">
   <h2 id="alcance">O que será consolidado — {{ consolidaveis|length }} inscriç{{ consolidaveis|length|pluralize:"ão,ões" }}</h2>
@@ -53,6 +55,7 @@ promete o que se pretende, e aquela responde pelo que foi feito.
           <th scope="col">Participante</th>
           <th scope="col">Consequência</th>
           <th scope="col">Por quê</th>
+          {% if comprova_o_grupo %}<th scope="col">Grupo comprovado</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -73,6 +76,28 @@ promete o que se pretende, e aquela responde pelo que foi feito.
           {% endcomment %}
           <td>{% if item.efeito == "RETIRADA_DA_RESERVA" %}Retirada da reserva{% else %}{{ item.efeito|title }}{% endif %}{% if item.cumprindo %} <span class="situacao s-EM_REVISAO">em cumprimento de decisão</span>{% endif %}{% if item.linha_da_deliberacao %} <span class="ajuda">{{ item.linha_da_deliberacao }}</span>{% endif %}</td>
           <td>{{ item.causa }}</td>
+          {% if comprova_o_grupo %}
+          {% comment %}
+          O grupo de prioridade que a documentação comprova (204, UX-2503): o declarado vem escolhido,
+          e a alternativa é só um grupo de prioridade menor, com o motivo. Os campos ficam aqui, ao
+          lado da pessoa, e pertencem ao formulário do ato por `form`.
+          {% endcomment %}
+          <td>{% if item.comprovacao.opcoes %}
+            <div class="grupo-comprovado">
+              <label class="oculto" for="grupo-{{ item.inscricao.id }}">Grupo comprovado por {{ item.inscricao.nome|default:item.inscricao.protocolo }}</label>
+              <select form="consolidar" id="grupo-{{ item.inscricao.id }}" name="grupo-{{ item.inscricao.id }}">
+                <option value="">Comprovou o declarado ({{ item.comprovacao.declarado }})</option>
+                {% for grupo in item.comprovacao.opcoes %}
+                <option value="{{ grupo.id }}"{% if grupo.id == item.grupo_escolhido %} selected{% endif %}>{{ grupo.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="motivo-do-grupo">
+                <label for="motivo-do-grupo-{{ item.inscricao.id }}">Por que não comprova o declarado</label>
+                <textarea form="consolidar" id="motivo-do-grupo-{{ item.inscricao.id }}" name="motivo-do-grupo-{{ item.inscricao.id }}" rows="2">{{ item.motivo_digitado }}</textarea>
+              </div>
+            </div>
+          {% else %}{{ item.comprovacao.declarado|default:"—" }}{% endif %}</td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>
@@ -96,7 +121,7 @@ promete o que se pretende, e aquela responde pelo que foi feito.
 </section>
 {% endif %}
 
-<form method="post" action="{% url 'interface:consolidar-resultados' edital.id etapa.id %}" class="confirmar">
+<form method="post" action="{% url 'interface:consolidar-resultados' edital.id etapa.id %}" class="confirmar" id="consolidar">
   {% csrf_token %}
   <input type="hidden" name="confirmar" value="1">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
