@@ -59,20 +59,20 @@ publicação e a convocação leem o grupo da posição, e não da inscrição, 
 assinatura da proposta (`classificacao/application/emissao.py:192`) passa a incluir o grupo, e a
 reprodução (`classificacao/application/reproducao.py:124`) o reaplica.
 
-## T-003 — A forma no conteúdo publicado: degrau 30
+## T-003 — A forma no conteúdo publicado: degrau 31
 
-**Decisão.** `SCHEMA_VERSION` sobe de 29 para 30 (`shared/canonical.py:208`). Três chaves novas, cada
+**Decisão.** `SCHEMA_VERSION` sobe de 30 para 31 (`shared/canonical.py:208`). Três chaves novas, cada
 uma com a ausência que é verdade sobre todo o acervo publicado:
 
 | Onde | Chave | Ausência | Forma |
 |---|---|---|---|
-| raiz (`DEGRAUS_DA_RAIZ[30]`) | `priorityGroups` | `[]` | lista ordenada de `{id, position, name, definition}` |
-| marco (`DEGRAUS_DE_MARCO[30]`) | `groupPriority` | `false` | booleano |
-| Etapa (`DEGRAUS[30]`) | `provesPriorityGroup` | `false` | booleano |
+| raiz (`DEGRAUS_DA_RAIZ[31]`) | `priorityGroups` | `[]` | lista ordenada de `{id, position, name, definition}` |
+| marco (`DEGRAUS_DE_MARCO[31]`) | `groupPriority` | `false` | booleano |
+| Etapa (`DEGRAUS[31]`) | `provesPriorityGroup` | `false` | booleano |
 
 `[]` e não `null` na raiz, pela convenção de `attachments`. O guardião de que o degrau só acrescenta é
 `tests/unit/publicacoes/test_elevacao_ate.py`; o teste do degrau é
-`tests/contract/test_elevacao_degrau_30.py`, como do 8 ao 29.
+`tests/contract/test_elevacao_degrau_31.py`, como do 8 ao 30.
 
 **Serialização.** `publicacoes/application/publish_edital.py`, `edital_snapshot` (l.183): a raiz perto
 de `validity` (l.~404-416), o marco ao lado de `cutRule` (l.266), a Etapa ao lado de `modalityCodes`
@@ -107,7 +107,7 @@ chama `atualizar_grupos`.
 
 ## T-005 — A escolha na inscrição
 
-**Decisão.** `Inscricao.grupo_id` (UUID nulo, migration `inscricoes/0012`), escolhido em
+**Decisão.** `Inscricao.grupo_id` (UUID nulo, migration `inscricoes/0013`), escolhido em
 `inscricoes/application/rascunho.py` por `_grupo_escolhido`, ao lado de `_modalidade_escolhida`
 (l.375); reconferido e congelado no envio, no mesmo `compare_and_swap` que congela a Modalidade
 (`inscricoes/application/submissao.py:470-487`). Num Edital com grupos, o envio sem grupo é recusado
@@ -220,20 +220,20 @@ O modelo sintético (`backend/tests/referencia_sintetica.py`, JSON em
 lançada não se edita. Ganha um **segundo modelo sintético**, `sintetico-com-grupos`, com três grupos,
 a Prova de Títulos como Etapa da comprovação e o marco dela com prioridade (FR-10828). Os dois resumos
 saem de `test_regerar` e se copiam para `VERSAO`. O `v1` do modelo antigo continua no esquema 29 e é
-elevado na aplicação (`elevar(ate=…)`), o que prova, de passagem, o degrau 30 sobre um modelo real.
+elevado na aplicação (`elevar(ate=…)`), o que prova, de passagem, o degrau 31 sobre um modelo real.
 
 ## T-013 — Migrations e guardiões
 
 | App | Migration | O que faz |
 |---|---|---|
 | `editais` | `0039_grupos_de_prioridade` | tabela `GrupoDePrioridade`; `prioridade_por_grupo` no marco; `comprova_o_grupo` na Etapa |
-| `inscricoes` | `0012_grupo_da_inscricao` | `grupo_id` |
+| `inscricoes` | `0013_grupo_da_inscricao` | `grupo_id` |
 | `classificacao` | `0008_grupo_na_posicao` | `grupo_id` em `PosicaoNaOrdem` |
 | `resultados` | `0009_grupo_comprovado` | `grupo_comprovado_id` em `ResultadoEtapa` |
 
 `tests/migrations/test_migrations.py` conta as migrations por app nos dois dicionários `esperadas`
 (a da `017`, l.694, e a da `022`, l.976): cada número sobe com um comentário "Sobe para N com a 204".
-Nenhuma tabela append-only nova: o `M` do `provisionar_papeis` continua 89, e o CLAUDE.md não muda
+Nenhuma tabela append-only nova: o `M` do `provisionar_papeis` continua 91, e o CLAUDE.md não muda
 nesse parágrafo. As colunas novas em tabelas append-only (`PosicaoNaOrdem`, `ResultadoEtapa`) são
 `ADD COLUMN` nulo, que os gatilhos não veem.
 
@@ -243,3 +243,38 @@ O grupo diz se a pessoa é servidora efetiva da instituição e onde está lotad
 dado pessoal, não sensível. Os editais já publicam as três listas, e a finalidade é a da própria
 norma. Minimização: a publicação mostra o **nome** do grupo, e nunca o documento que o comprova nem o
 motivo do rebaixamento, que ficam com o Resultado, sob o acesso que ele já tem.
+
+## T-015 — O que a implementação decidiu (22/12/2026)
+
+*A `205` entrou na `main` antes, com o degrau 30 e a migration `inscricoes/0012`; esta feature ficou
+com o degrau 31 e a `inscricoes/0013`, e o `M` da preparação do banco, que já era 91, não mudou. As
+decisões abaixo são as que o plano não previa.*
+
+- **A precedência da reserva mora num lugar só.** A leitura da Q-GP-4, que espera a procuradoria
+  (FR-10829), é uma seção marcada de `editais/domain/grupos.py`: a frase do documento e a explicação
+  do que mudar. O efeito vem da partição em `classificacao/domain/desempate.py`, que ordena dentro de
+  cada lista.
+- **Marco por sorteio não tem prioridade por grupo.** A ordem sorteada não tem nota que o grupo
+  anteceda; a publicação recusa o par (`group_priority_over_draw`), e o cartão sob sorteio não mostra
+  a caixa. A Etapa da comprovação num Edital sem grupos também é recusada
+  (`group_proof_stage_without_groups`).
+- **A posição dos grupos é única e positiva, e não precisa ser contígua**: uma Retificação que retira
+  o do meio não renumera os outros. Quem lê ordena; a composição a grava contígua.
+- **O rascunho de inscrição que aponta grupo retirado** por Retificação é reconferido no envio, que
+  recusa nomeando o campo. Inscrição sem grupo conhecido fica depois de todos os grupos.
+- **A Retificação pela tela** edita nome, definição e posição; acrescentar e retirar grupo, que a
+  FR-10806 admite até a primeira inscrição enviada, só pela API.
+- **A relação das inscrições** usa o grupo declarado — e o efetivo só quando ela lê a própria Etapa da
+  comprovação. Grupo sem ninguém aparece nela com zero; no resultado, não.
+- **O motivo do grupo é coluna própria** (`motivo_do_grupo`), e não um trecho do `motivo`: este é a
+  justificativa da consequência, sai de um texto publicado, e misturar os dois impediria mostrar um
+  sem o outro. O banco cobra o par.
+- **O julgamento pergunta o grupo** quando o Resultado contestado o rebaixou: sem resposta, a decisão
+  sobre a nota mudaria o grupo, ou o manteria, em silêncio (`appeal_group_required`). A reavaliação e
+  a regularização posterior levam o grupo considerado.
+- **O fundamento da convocação** ganha, por pessoa, a ordem dos grupos e os que se esgotaram. A
+  posição da sequência da `184` não estava no fundamento, como a T-011 supunha: num Edital com grupos
+  ela passa a estar, lida dos acréscimos de vaga do recorte. A chamada externa não recebe a frase,
+  porque transcreve um ato já praticado.
+- **O segundo modelo sintético tem raiz própria** (`tests/modelos_de_referencia_com_grupos/`): o
+  guardião do catálogo acusa todo arquivo da raiz que não está no registro.

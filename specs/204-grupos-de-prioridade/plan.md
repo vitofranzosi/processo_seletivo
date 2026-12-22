@@ -14,7 +14,7 @@ seguinte na mesma emissão, a vaga esgota o Grupo 1 antes do 2, cada lista de Mo
 ordem e a sequência da `184` escolhe a lista antes do grupo, a prévia da `094` acompanha. Cinco peças:
 
 1. **Os grupos no Edital**: tabela `GrupoDePrioridade`, comando de raiz na etapa Classificação,
-   degrau 30 do conteúdo publicado, validação, Retificação e cláusula gerada no documento.
+   degrau 31 do conteúdo publicado, validação, Retificação e cláusula gerada no documento.
 2. **A escolha na inscrição**: `Inscricao.grupo_id`, congelado no envio; rádios com a definição no
    portal; a linha no comprovante, sem tocar o comprovante de quem já se inscreveu.
 3. **A ordem com grupo**: `prioridade_por_grupo` no marco; o grupo efetivo no `universo` do ato, para
@@ -25,7 +25,7 @@ ordem e a sequência da `184` escolhe a lista antes do grupo, a prévia da `094`
    herdando append-only, recurso, pejus e obsolescência (T-006).
 
 Mais o segundo modelo sintético da `201`, com grupos (T-012). Quatro migrations, nenhuma tabela
-append-only nova: o `M` do `make preparar` continua 89.
+append-only nova: o `M` do `make preparar` continua 91.
 
 ## Technical Context
 
@@ -34,16 +34,16 @@ append-only nova: o `M` do `make preparar` continua 89.
 **Primary Dependencies**: Django; nada novo.
 
 **Storage**: PostgreSQL. Uma tabela nova de rascunho (`editais_grupodeprioridade`) e cinco colunas
-(data-model.md). Migrations `editais/0039`, `inscricoes/0012`, `classificacao/0008`,
+(data-model.md). Migrations `editais/0039`, `inscricoes/0013`, `classificacao/0008`,
 `resultados/0009`.
 
 **Testing**: pytest + pytest-django contra PostgreSQL (`make test-pg`):
 - puros, sem banco: a partição por grupo em `ordenar_com_trajetoria` (grupo antes da nota, empate só
-  dentro do grupo, posição 1,1,3 contínua), o corte completando (SC-4600), o degrau 30;
+  dentro do grupo, posição 1,1,3 contínua), o corte completando (SC-4600), o degrau 31;
 - integração: composição e publicação com grupos, Retificação, inscrição e envio, consolidação com
   grupo comprovado, obsolescência da ordem e do corte, recurso provido, convocação com sequência
   (SC-4606);
-- contrato: degrau 30, mutabilidade, forma do snapshot (Edital máximo);
+- contrato: degrau 31, mutabilidade, forma do snapshot (Edital máximo);
 - interface: composição, portal, publicações, CSP e folha; acessibilidade dos rádios;
 - autorização: as telas que ganham campos mantêm os negativos que têm (nenhuma rota nova);
 - não regressão: as suítes listadas no quickstart, §6, sem alteração de asserção (SC-4601).
@@ -72,7 +72,7 @@ Resultados vigentes da Etapa da comprovação, por recorte, e não por inscriç�
 | Princípio | Como o plano cumpre |
 |---|---|
 | I. Linguagem ubíqua | "Grupo de prioridade" é conceito próprio, distinto de Modalidade (Q-GP-1); a tela, o código e o documento usam o mesmo nome. Constraint de unicidade de posição e nome no banco |
-| II. Integridade normativa | Os grupos e a prioridade derivam do conteúdo publicado, versionado (degrau 30); a ordem guarda o grupo efetivo no universo, e o estado vigente em cada ato é reproduzível. Publicado não se reescreve: mudança é Retificação, com as recusas da T-009 |
+| II. Integridade normativa | Os grupos e a prioridade derivam do conteúdo publicado, versionado (degrau 31); a ordem guarda o grupo efetivo no universo, e o estado vigente em cada ato é reproduzível. Publicado não se reescreve: mudança é Retificação, com as recusas da T-009 |
 | III. Segurança e LGPD | Nenhuma rota nova; os campos entram em telas com autorização existente. O grupo é dado pessoal não sensível, publicado só pelo nome; o motivo do rebaixamento fica no Resultado, com o acesso dele (T-014) |
 | IV. Regras explícitas | Toda regra no domínio: partição, validação, recusas. O que o GPS deriva aparece antes do ato: a prévia mostra o grupo e "para completar"; a prioridade do marco terminal é declarada, e não derivada em silêncio (T-007) |
 | V. Qualidade e simplicidade | A prioridade age num ponto só (a ordem), e os consumidores a herdam; a comprovação reusa o Resultado em vez de ato novo. Rastreabilidade por `rastreabilidade.md` (nas tarefas) |
@@ -103,7 +103,7 @@ specs/204-grupos-de-prioridade/
 
 ```text
 backend/processo_seletivo/
-├── shared/canonical.py                       # SCHEMA_VERSION 30
+├── shared/canonical.py                       # SCHEMA_VERSION 31
 ├── publicacoes/
 │   ├── domain/elevacao.py                    # degraus 30 (raiz, marco, Etapa)
 │   ├── application/publish_edital.py         # serialização
@@ -119,7 +119,7 @@ backend/processo_seletivo/
 │   ├── domain/validation.py                  # T-008
 │   └── domain/mutabilidade.py                # T-009
 ├── inscricoes/
-│   ├── models.py, migrations/0012_grupo_da_inscricao.py
+│   ├── models.py, migrations/0013_grupo_da_inscricao.py
 │   └── application/rascunho.py, submissao.py
 ├── classificacao/
 │   ├── domain/desempate.py                   # a partição por grupo
@@ -139,7 +139,7 @@ backend/processo_seletivo/
 
 backend/tests/
 ├── unit/classificacao/test_prioridade_por_grupo.py
-├── contract/test_elevacao_degrau_30.py
+├── contract/test_elevacao_degrau_31.py
 ├── integration/grupos/…                      # composição, inscrição, corte, comprovação, convocação
 ├── referencia_sintetica.py                   # segundo modelo, com grupos
 └── migrations/test_migrations.py             # contagens
@@ -150,7 +150,7 @@ backend/tests/
 
 ## Fases
 
-1. **Incremento A — a regra (P1: histórias 1, 2 e 3)**: grupos no Edital (tabela, comando, degrau 30,
+1. **Incremento A — a regra (P1: histórias 1, 2 e 3)**: grupos no Edital (tabela, comando, degrau 31,
    validação, Retificação, documento); escolha na inscrição; a partição na ordem, o grupo na posição e
    no universo; o marco terminal obrigatório; motivo do corte; listas por grupo; prévia. Com ele, o
    modelo 5 já pode ser composto — falta só a comprovação.

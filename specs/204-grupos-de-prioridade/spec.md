@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Clarificada com o usuário em 21/12/2026 (Q-GP-1 a Q-GP-5, todas na recomendada)
+**Status**: Implementada em 22/12/2026; clarificada com o usuário em 21/12/2026 (Q-GP-1 a Q-GP-5, todas
+na recomendada). **Pendente a confirmação da procuradoria** sobre a precedência da reserva (FR-10829)
 
 **Input**: Os grupos de prioridade dos editais de bolsistas da UAB — a lacuna de domínio dos grupos
 na convocação para a Etapa, a sétima da seção 5 de

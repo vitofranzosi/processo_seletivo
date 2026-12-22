@@ -23,9 +23,10 @@ partir de 1, reescritas pelo comando `atualizar_grupos` a cada gravação.
 |---|---|---|---|---|---|
 | `editais.MarcoClassificatorio` | `prioridade_por_grupo` | booleano | `False` | `editais/0039` | FR-10811, FR-10831 |
 | `editais.EtapaAvaliacao` | `comprova_o_grupo` | booleano | `False` | `editais/0039` | FR-10830 |
-| `inscricoes.Inscricao` | `grupo_id` | UUID nulo | nulo | `inscricoes/0012` | FR-10807 a FR-10810 |
+| `inscricoes.Inscricao` | `grupo_id` | UUID nulo | nulo | `inscricoes/0013` | FR-10807 a FR-10810 |
 | `classificacao.PosicaoNaOrdem` | `grupo_id` | UUID nulo | nulo | `classificacao/0008` | FR-10812, FR-10822 |
 | `resultados.ResultadoEtapa` | `grupo_comprovado_id` | UUID nulo | nulo = comprovou o declarado | `resultados/0009` | FR-10824 a FR-10826 |
+| `resultados.ResultadoEtapa` | `motivo_do_grupo` | texto | vazio, e só vazio sem grupo comprovado (`ck_resultado_grupo_com_motivo`) | `resultados/0009` | FR-10824, FR-10825 |
 
 `PosicaoNaOrdem` e `ResultadoEtapa` são append-only: o `ADD COLUMN` nulo não dispara os gatilhos, e as
 linhas antigas ficam com nulo, que é a verdade sobre elas (Edital sem grupos).
@@ -54,7 +55,7 @@ chave de partição, de fora para dentro:
 posição = padrão 1,1,3, contínua entre grupos
 ```
 
-## Conteúdo publicado — degrau 30
+## Conteúdo publicado — degrau 31
 
 Ver [contracts/conteudo-publicado.md](contracts/conteudo-publicado.md).
 
