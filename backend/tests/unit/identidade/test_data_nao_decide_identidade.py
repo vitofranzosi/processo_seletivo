@@ -42,6 +42,8 @@ LEITORES = {
     "interface/templates/interface/coincidencias/detalhe.html": (
         "a comissão confere CPF e nascimento manualmente na Receita, sem usar o dado para acesso"
     ),
+    # Só a idade no dia, e nunca quem é a pessoa: menor de 18 não renuncia pelo portal (208, D-019).
+    "convocacao/application/renuncia.py": "a recusa da renúncia à vaga por menor de idade",
     # O requerimento de matrícula nasce com ela (D-003).
     "requerimentos/application/preencher.py": "o preenchimento inicial do requerimento",
     # Dados de demonstração e de treinamento: gravam, e não leem para decidir nada.
