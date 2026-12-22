@@ -953,7 +953,7 @@ Sobre a `main` em `fa4268be`, num banco recém-criado e sem Edital publicado:
 
 ## Limites registrados
 
-- **Achado no mapa da Revisão (199), sem correção aqui.** O marco por sorteio que usa o método comum do Edital aparece como "ordem pela nota final". `_resumo_do_marco`, em `interface/mapa_do_certame.py`, decide só pelo `drawMethod` do marco, que é nulo quando o método é o comum; quem diz a forma da ordem é `orderProduction`. Alcança os três modelos do GPS por sorteio e qualquer Edital configurado do mesmo jeito. O erro é do texto do mapa: a classificação e o documento não usam essa função.
+- **Achado no mapa da Revisão (199), corrigido pelo #682 no mesmo dia.** O marco por sorteio que usa o método comum do Edital aparecia como "ordem pela nota final". `_resumo_do_marco`, em `interface/mapa_do_certame.py`, decidia só pelo `drawMethod` do marco, que é nulo quando o método é o comum; quem diz a forma da ordem é `orderProduction`. Alcançava os três modelos do GPS por sorteio e qualquer Edital configurado do mesmo jeito. O erro era do texto do mapa: a classificação e o documento não usam essa função.
 - **SC-4209, a validação com a equipe, continua pendente**, e a Q-MR-6 (quem revisa as próximas versões) também.
 - A Maturidade não foi recontada.
 
