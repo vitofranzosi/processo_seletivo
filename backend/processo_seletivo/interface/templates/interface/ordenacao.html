@@ -47,9 +47,9 @@ contraprova da `FR-493` vista na tela.
 </nav>
 {% endif %}
 
-{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível emitir:</strong> {{ erro }}</p>{% endif %}
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível classificar a lista:</strong> {{ erro }}</p>{% endif %}
 {% comment %} O que foi gravado, e em qual recorte (126, FR-4015); sem o próximo passo, que é da orientação da jornada. {% endcomment %}
-{% if resultado %}<p class="sucesso" role="status" tabindex="-1"><strong>Ordem emitida</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}{% if resultado.comPosicao is not None %}: {{ resultado.comPosicao }} com posição, {{ resultado.semPosicao }} sem posição{% endif %}. O ato é imutável e já pode ser consultado.</p>{% endif %}
+{% if resultado %}<p class="sucesso" role="status" tabindex="-1"><strong>Lista classificada</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}{% if resultado.comPosicao is not None %}: {{ resultado.comPosicao }} com posição, {{ resultado.semPosicao }} sem posição{% endif %}. O ato é imutável e já pode ser consultado.</p>{% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
 {% comment %}
@@ -58,7 +58,7 @@ e cores diferentes, e o ato vigente divulgado em dia não dizia nada da divulga�
 única marca de que ela estava em dia. Cada estado tem agora o seu rótulo, e as frases são as mesmas.
 {% endcomment %}
 <section class="situacao-do-recorte" aria-labelledby="titulo-situacao">
-<h2 id="titulo-situacao">Situação deste recorte</h2>
+<h2 id="titulo-situacao">Situação desta lista</h2>
 <div class="estado-do-recorte">
 <h3>Ato vigente</h3>
 {% if ato_vigente %}
@@ -259,7 +259,7 @@ continua acima: prever a recusa não esconde a prévia. O caminho até a distrib
 alcança, que é quem gere a comissão.
 {% endcomment %}
 <section class="aviso" aria-labelledby="sem-resultado"{% if sem_resultado_em_destaque %} role="alert" tabindex="-1" autofocus{% endif %}>
-  <h2 id="sem-resultado">{% if ato_vigente %}A ordem vigente ainda não pode ser sucedida{% else %}A ordem ainda não pode ser emitida{% endif %}</h2>
+  <h2 id="sem-resultado">{% if ato_vigente %}A ordem vigente ainda não pode ser sucedida{% else %}A lista ainda não pode ser classificada{% endif %}</h2>
   <p>{{ sem_resultado.frase }}</p>
   {% if sem_resultado.distribuicoes %}<ul>{% for nome, url in sem_resultado.distribuicoes %}<li><a href="{{ url }}">Distribuir {{ nome }}</a></li>{% endfor %}</ul>{% endif %}
 </section>
@@ -304,7 +304,8 @@ sucessora, e as citações vão com ela.
   <summary>Suceder esta ordem (exige motivo)</summary>
 {% else %}
 <section aria-labelledby="titulo-emissao">
-<h2 id="titulo-emissao">Emissão da ordem</h2>
+<h2 id="titulo-emissao">{% nome_do_ato "ordem" %}</h2>
+<p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
 {% endif %}
 <form method="post" action="{% url 'interface:emitir-ordenacao' edital.id marco.id %}" class="confirmar">
   {% csrf_token %}
@@ -321,7 +322,7 @@ sucessora, e as citações vão com ela.
   na convocação (140, FR-4816). Ele dizia "Emitir ordem", e o que abria era "Confira antes de
   emitir": a irreversibilidade é dita aqui, e praticada só lá.
   {% endcomment %}
-  <p><strong>Emitir é irreversível.</strong> O sistema recalcula a ordem e grava um ato imutável; esta tela não envia posição, pontuação nem desempate. O botão abre a conferência do que será gravado, e nada é emitido antes de você confirmar nela.</p>
+  <p><strong>Classificar é irreversível.</strong> O sistema recalcula a ordem e grava um ato imutável; esta tela não envia posição, pontuação nem desempate. O botão abre a conferência do que será gravado, e nada é gravado antes de você confirmar nela.</p>
   {% if ato_vigente %}<p class="campo"><label for="motivo">Motivo da sucessão</label><textarea id="motivo" name="motivo" rows="3" required></textarea><span class="ajuda">O ato vigente permanece íntegro; este motivo explica por que uma nova ordem o sucede.</span></p>{% endif %}
   {% if decisoes_a_citar %}
   {% comment %}
@@ -345,7 +346,7 @@ sucessora, e as citações vão com ela.
     {% endfor %}
   </fieldset>
   {% endif %}
-  <p class="acoes"><button type="submit" class="botao">Conferir antes de emitir</button></p>
+  <p class="acoes"><button type="submit" class="botao">Conferir antes de classificar</button></p>
 </form>
 {% if ato_vigente %}</details>{% else %}</section>{% endif %}
 {% endif %}

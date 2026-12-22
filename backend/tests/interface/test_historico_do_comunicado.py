@@ -85,6 +85,6 @@ def test_o_historico_mostra_os_atos_com_os_rotulos_e_sem_o_texto(
 
     assert "Publicação de comunicado" in html
     assert "Rascunho de comunicado criado" in html
-    assert "Comunicado do Edital" in html
+    assert "Comunicado na página do Edital" in html
     assert "Torna sem efeito o Comunicado nº 1" in html
     assert SENTINELA not in html

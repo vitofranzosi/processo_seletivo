@@ -95,16 +95,20 @@ AMPLA = "ampla"
 
 #: O que o botão da confirmação diz, por operação (`UX-092`): o verbo e a quantidade, e não
 #: "Confirmar". Quem confirma precisa ler o que o clique pratica.
+#: Os nomes são os de `conceitos.CONCEITOS` (U2, B7): o lote pratica o mesmo ato, lista a lista.
 VERBOS = {
-    ORDENAR: ("Emitir {n} ordem", "Emitir {n} ordens"),
-    CORTAR: ("Emitir {n} corte", "Emitir {n} cortes"),
-    APURAR: ("Apurar {n} recorte", "Apurar {n} recortes"),
+    ORDENAR: ("Classificar {n} lista", "Classificar {n} listas"),
+    CORTAR: ("Definir até onde se chama em {n} lista", "Definir até onde se chama em {n} listas"),
+    APURAR: (
+        "Definir quem ocupa cada vaga em {n} lista",
+        "Definir quem ocupa cada vaga em {n} listas",
+    ),
     PUBLICAR: ("Publicar {n} resultado", "Publicar {n} resultados"),
 }
 NOMES = {
-    ORDENAR: "Ordenar o marco",
-    CORTAR: "Cortar o marco",
-    APURAR: "Apurar a ocupação do marco",
+    ORDENAR: "Classificar as listas do marco",
+    CORTAR: "Definir até onde se chama no marco",
+    APURAR: "Definir quem ocupa cada vaga no marco",
     PUBLICAR: "Publicar o resultado do marco",
 }
 

@@ -1,4 +1,4 @@
-{% extends "interface/base.html" %}{% load estaticos %}
+{% extends "interface/base.html" %}{% load estaticos interface_extras %}
 {% block titulo %}Relatório do Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Relatório do Edital</span></nav>{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/relatorio-do-edital.css' %}">{% endblock %}
@@ -173,7 +173,7 @@ dita como traço e motivo, e nunca como zero.
 <p>O Edital, as retificações e os resultados estão na <a href="{{ relatorio.endereco_da_selecao }}">página pública da seleção</a>. Os nomes dos classificados estão nos resultados publicados, e não neste relatório.</p>
 {% comment %} Os comunicados do Edital (192, FR-9469): número, título, data, resumo, endereço e situação. Informam; nenhum muda os números acima. {% endcomment %}
 {% if relatorio.comunicados %}
-<h3>Comunicados do Edital</h3>
+<h3>{% nome_da_pagina "comunicados" %}</h3>
 <ul class="comunicados-no-relatorio">
   {% for d in relatorio.comunicados %}
   <li>{% if d.endereco %}<a href="{{ d.endereco }}">{{ d.titulo }}</a>{% else %}{{ d.titulo }}{% endif %} — {{ d.publicado_em|date:"d/m/Y" }}{% if d.sem_efeito %} · <strong>{{ d.sem_efeito }}</strong>{% endif %} · <span class="resumo-do-documento">SHA-256 {{ d.sha256 }}</span></li>

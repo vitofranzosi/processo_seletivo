@@ -1,7 +1,7 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos texto_do_comunicado %}
 {% block titulo %}Tornar sem efeito o Comunicado nº {{ comunicado.numero }} — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/comunicados.css' %}">{% endblock %}
-{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:comunicados' edital.id %}">Comunicados do Edital</a> › <a href="{% url 'interface:comunicado' edital.id comunicado.numero %}">Comunicado nº {{ comunicado.numero }}</a> › <span aria-current="page">Tornar sem efeito</span></nav>{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:comunicados' edital.id %}">{% nome_da_pagina "comunicados" %}</a> › <a href="{% url 'interface:comunicado' edital.id comunicado.numero %}">Comunicado nº {{ comunicado.numero }}</a> › <span aria-current="page">Tornar sem efeito</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
 **Tornar sem efeito começa pelo motivo** (192, UX-1207, `contracts/telas.md` §7), e cada caminho diz o

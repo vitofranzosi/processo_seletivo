@@ -54,23 +54,28 @@ MENSAGEM = Canal(
     prazo_nao_iniciado=(
         "O prazo ainda não começou a correr: ele conta a partir do envio da comunicação."
     ),
-    pastilha_sem_comunicacao="Sem comunicação enviada",
+    # As frases da gestão dizem "mensagem de convocação" (U2, B8; escolha do usuário em
+    # 22/12/2026): "comunicação" se confundia com o comunicado, que é texto na página pública. As
+    # do portal e as recusas ficam como estavam — o portal tem o seu vocabulário com o candidato.
+    pastilha_sem_comunicacao="Sem mensagem de convocação enviada",
     situacao_sem_comunicacao=(
-        "Convocado, prazo não iniciado — a comunicação ainda não foi enviada com sucesso"
+        "Convocado, prazo não iniciado — a mensagem de convocação ainda não foi enviada com sucesso"
     ),
     rotulo_do_registro="Enviada em",
-    contado_de_na_gestao="contado do envio da comunicação",
-    titulo_das_pendentes="Comunicações que ainda não saíram",
-    sem_comunicacao_no_recorte="sem comunicação enviada",
-    sem_comunicacao_no_vencido="porque a comunicação não foi enviada com sucesso",
-    emitir="Emitir a comunicação",
-    emitir_de_novo="Emitir a comunicação de novo",
-    a_partir_de="a partir do envio da comunicação",
-    sai_no_ato="A comunicação sai no mesmo ato.",
+    contado_de_na_gestao="contado do envio da mensagem de convocação",
+    titulo_das_pendentes="Mensagens de convocação que ainda não saíram",
+    sem_comunicacao_no_recorte="sem mensagem de convocação enviada",
+    sem_comunicacao_no_vencido="porque a mensagem de convocação não foi enviada com sucesso",
+    emitir="Enviar a mensagem de convocação",
+    emitir_de_novo="Enviar a mensagem de convocação de novo",
+    a_partir_de="a partir do envio da mensagem de convocação",
+    sai_no_ato="A mensagem de convocação sai no mesmo ato.",
     estado_indeterminado=(
-        "a mensagem pode ter saído sem registro. Confira o histórico antes de emitir de novo"
+        "a mensagem pode ter saído sem registro. Confira o histórico antes de enviar de novo"
     ),
-    nao_iniciado_na_correcao="prazo ainda não iniciado: a comunicação não foi enviada com sucesso",
+    nao_iniciado_na_correcao=(
+        "prazo ainda não iniciado: a mensagem de convocação não foi enviada com sucesso"
+    ),
     recusa_do_nao_atendimento=(
         "A comunicação desta convocação não foi enviada com sucesso: o prazo não começou a "
     ),

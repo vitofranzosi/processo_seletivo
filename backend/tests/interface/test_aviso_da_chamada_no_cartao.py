@@ -45,7 +45,7 @@ def test_sem_resultado_a_chamada_da_o_aviso_a_quem_conduz(client, sem_resultado)
     html = _abrir(client, reverse("interface:detalhe", args=[edital.id]))
 
     avisos = reverse("interface:avisos-do-edital", args=[edital.id])
-    assert f'<a href="{avisos}">Aviso aos candidatos</a>' in _cartao(html)
+    assert f'<a href="{avisos}">Avisos por e-mail aos candidatos</a>' in _cartao(html)
 
 
 def test_a_pagina_dos_avisos_leva_a_previa_da_chamada_certa(client, sem_resultado):

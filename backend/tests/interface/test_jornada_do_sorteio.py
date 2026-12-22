@@ -126,7 +126,7 @@ def test_nada_preparado_os_quatro_passos_na_ordem_e_fixar_e_a_tarefa_de_agora(ce
         for _, html in _cartoes(corpo)
     ]
     assert nomes == [
-        "1 Fixar os participantes",
+        "1 Congelar a relação",
         "2 Obter a semente pública",
         "3 Realizar o sorteio",
         "4 Consultar a ordem sorteada",
@@ -146,7 +146,7 @@ def test_nada_preparado_os_quatro_passos_na_ordem_e_fixar_e_a_tarefa_de_agora(ce
 
     # Fixar vem antes de observar, na página e no teclado; observar perde peso, e não some.
     assert corpo.index("/sorteio/relacao") < corpo.index("/sorteio/ocorrencia")
-    assert 'class="botao secundario">Observar a ocorrência' in corpo
+    assert 'class="botao secundario">Obter a semente pública: ocorrência' in corpo
     assert "Nenhum corte emitido" not in corpo
 
 
@@ -155,11 +155,13 @@ def test_a_conferencia_vem_no_cartao_antes_do_botao(certame, client):
     corpo = _abrir(client, certame)
     ampla = _bloco(corpo, "recorte-ampla")
 
-    conferencia = ampla.index("Confira antes de fixar.")
+    conferencia = ampla.index("Confira antes de congelar.")
     assert "participam <strong>6 pessoas</strong>" in " ".join(ampla.split())
     assert "não muda mais" in ampla and "obter a semente pública" in ampla
     assert (
-        conferencia < ampla.index("<table>") < ampla.index("Fixar os 6 participantes desta lista")
+        conferencia
+        < ampla.index("<table>")
+        < ampla.index("Congelar a relação desta lista, com 6 participantes")
     )
 
 
@@ -188,11 +190,11 @@ def test_a_ampla_fixada_e_a_ppi_pendente(certame, client):
     # A semente disponível, sem bloqueio e sem frase nova (FR-4909): o formulário de antes.
     assert "● Pendente" in passos[1][1]
     assert _formularios(corpo).count("ocorrencia") == 1
-    assert 'class="botao secundario">Observar a ocorrência' in corpo
+    assert 'class="botao secundario">Obter a semente pública: ocorrência' in corpo
 
     # O cartão da ampla fixada: o registro, e a tabela recolhida (D-007).
     ampla = _bloco(corpo, "recorte-ampla")
-    assert "relação congelada em" in ampla
+    assert "Relação congelada em" in ampla
     assert "<summary>Ver os 6 participantes fixados" in ampla
     # A PcD: não se aplica, com a razão, e sem botão (cenário 9).
     pcd = _bloco(corpo, f"recorte-{LISTA_PCD}")
@@ -212,7 +214,7 @@ def test_todas_fixadas_a_semente_e_a_vez(certame, client):
 
     assert "✓ Feito 2 de 2 listas fixadas" in passos[0][1]
     assert [("passo-agora" in classes) for classes, _ in passos] == [False, True, False, False]
-    assert 'class="botao">Observar a ocorrência' in corpo
+    assert 'class="botao">Obter a semente pública: ocorrência' in corpo
     assert "/sorteio/realizar" not in corpo
 
 
@@ -405,7 +407,7 @@ def test_com_fixar_como_a_vez_sortear_e_secundario_e_o_texto_fala_dos_numeros(ce
     assert "com a semente" not in texto
 
     ppi = " ".join(_bloco(corpo, f"recorte-{LISTA_PPI}").split())
-    assert "Depois de fixar: realizar o sorteio desta lista" in ppi
+    assert "Depois de congelar: realizar o sorteio desta lista" in ppi
     assert "obter a semente pública" not in ppi
 
 
