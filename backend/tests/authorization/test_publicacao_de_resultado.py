@@ -161,7 +161,9 @@ def test_o_protocolo_publicado_nao_resolve_a_inscricao_sem_autenticacao(client, 
     for nome in ("portal:inscricoes", "portal:acesso", "portal:vitrine"):
         resposta = client.get(reverse(nome), {"protocolo": titular.protocolo}, follow=True)
         corpo = resposta.content.decode()
-        assert titular.nome not in corpo, f"{nome} devolveu o nome a partir do protocolo publicado"
+        assert titular.nome.upper() not in corpo.upper(), (
+            f"{nome} devolveu o nome a partir do protocolo publicado"
+        )
         assert titular.email not in corpo
         assert str(titular.id) not in corpo
 

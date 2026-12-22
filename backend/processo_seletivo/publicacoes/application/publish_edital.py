@@ -430,6 +430,10 @@ def edital_snapshot(edital: Edital) -> dict:
             if edital.requerimento_momento
             else None
         ),
+        # Se este Edital pergunta o município e o estado do candidato (205, FR-10905). **Sempre
+        # presente**, também com "não": a ausência só existe no que foi publicado antes, e é a
+        # elevação que a lê como "não". Quem decide onde se pergunta é `editais/domain/residencia`.
+        "requestsResidenceMunicipality": edital.solicita_municipio,
         # O método do sorteio comum a este Edital (030, FR-429). **A chave some quando ele não é
         # declarado**, pela mesma razão de `orderProduction` no marco: acrescentá-la a snapshot
         # publicado mudaria o conteúdo e o resumo dele, e a ausência **é** o que todo Edital

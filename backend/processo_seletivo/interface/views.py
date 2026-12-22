@@ -133,6 +133,7 @@ from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
 from processo_seletivo.editais.application import modelos_de_etapa as modelos_de_etapa_command
+from processo_seletivo.editais.application import residencia as residencia_command
 from processo_seletivo.editais.application import teto as teto_command
 from processo_seletivo.editais.application import validade as validade_command
 from processo_seletivo.editais.application.aplicacao import gravar_aplicacao
@@ -193,6 +194,7 @@ from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
     acoes,
     agenda_na_distribuicao,
+    alcance_da_desistencia,
     andamento,
     atividades,
     atos,
@@ -1004,6 +1006,8 @@ DESTINO_DA_PENDENCIA = {
     # defeito e informaria que não há caminho, que é exatamente o que a `FR-007` proíbe e o que a
     # Identificação sofreu antes de ganhar ato próprio.
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
+    # A pergunta sobre o município (205): campo de raiz, na seção própria da etapa Inscrição.
+    "requestsResidenceMunicipality": ("inscricao", "#inscricao-municipio", True),
     # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
     # Conteúdo, que é onde ela se corrige.
     "validity": ("conteudo", "#validade-do-processo-seletivo", True),
@@ -2163,6 +2167,14 @@ def compor_etapa(request, edital_id, etapa):
                 if etapa == "inscricao" and digitados is not None
                 else edital.max_inscricoes_por_candidato or ""
             ),
+            # A pergunta sobre o município (205): recusada a etapa, volta o que foi marcado.
+            "solicita_municipio": (
+                digitados["solicita_municipio"]
+                if etapa == "inscricao"
+                and digitados is not None
+                and digitados["solicita_municipio"] is not None
+                else edital.solicita_municipio
+            ),
             "alcance": forms.alcance_da_aplicabilidade(edital) if etapa == "inscricao" else [],
             "transversais": (
                 forms.modalidades_em_todos_os_perfis(edital) if etapa == "inscricao" else []
@@ -3007,6 +3019,16 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             correlation_id=request.correlation_id,
         )
         _recarregar(edital)
+        # A pergunta sobre o município (205, FR-10903), pelo mesmo caminho do teto.
+        if digitados["solicita_municipio"] is not None:
+            residencia_command.atualizar_municipio_do_candidato(
+                actor=ator,
+                edital_id=edital.id,
+                expected_revision=edital.revision,
+                solicita=digitados["solicita_municipio"],
+                correlation_id=request.correlation_id,
+            )
+            _recarregar(edital)
         # **Ato próprio, e antes do `replace_draft`** (029, T045). Os dois campos são de **raiz** do
         # Edital, e `replace_draft` não os carrega: passar por ele apagaria as coleções que ele
         # substitui sem gravar nenhum dos dois. O ato próprio também tem auditoria própria, com o
@@ -6132,6 +6154,7 @@ OPERACOES = {
     "ALTERAR_REGRA_DE_CPF_COINCIDENTE": "Alteração da regra de CPF coincidente",
     # O teto de inscrições por candidato (RC-12). A razão diz o valor, e o rótulo diz o que ele é.
     teto_command.OPERACAO: "Alteração das inscrições por candidato",
+    residencia_command.OPERACAO: "Alteração da pergunta sobre o município do candidato",
     validade_command.OPERACAO: "Alteração da validade do processo seletivo",
     # Os atos da validade em execução (187, FR-8953): sem rótulo, o Histórico os diria pelo código.
     validade_app.REGISTRAR_INICIO: "Registro do início da validade",
@@ -9860,7 +9883,7 @@ def convocacao(request, edital_id, marco_id):
     decidiu praticar.
     """
     from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
-    from processo_seletivo.convocacao.application import fluxo
+    from processo_seletivo.convocacao.application import fluxo, liberacao
     from processo_seletivo.convocacao.application.publicar import chave_do_recorte
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
 
@@ -10004,6 +10027,8 @@ def convocacao(request, edital_id, marco_id):
                 # problema com as vagas cheias (problema novo N-04 da reavaliação de 12/11/2026).
                 "vagas_sem_chamada": conducao_da_convocacao.vagas_sem_chamada(leitura),
                 "confere": confere,
+                # A desistência vale para o curso inteiro (208), e o formulário diz isso antes.
+                "desistencia_no_curso": liberacao.ligada(),
                 "aptas": sum(1 for linha in leitura["linhas"] if linha.get("apto")),
                 # A conferência do texto pendente, consumida aqui (125, FR-3993).
                 "conferencia": (conferencia_do_texto.da_sessao(request) if pode_emitir else None),
@@ -11160,6 +11185,8 @@ def _texto_conferido_da_chamada(conferencia):
         conferencia["prazo"]["frase"],
         ",".join(str(pessoa["id"]) for pessoa in conferencia["passa_a_frente_de"]),
         f"{resultado.get('em') or ''}|{resultado.get('motivo') or ''}",
+        # A desistência anterior, que a conferência mostra (208, FR-11207).
+        *(aviso["frase"] for aviso in conferencia["desistencias_anteriores"]),
     ]
     for mensagem in conferencia["mensagens"]:
         partes += [mensagem["assunto"], mensagem["corpo"]]
@@ -11787,12 +11814,13 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
                 _texto_do_desfecho(especie, request.POST.get("fundamento") or ""),
                 1,
                 "Resultado registrado",
-                "Registrar indeferimento" if especie == "INDEFERIMENTO" else "Registrar desfecho",
+                _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"),
             )
             if especie
             else None
         ),
         destino=destino,
+        alcance=alcance_da_desistencia.da_conferencia(edital, convocacao_id, especie),
     )
     if conferencia is not None:
         return conferencia
@@ -11812,12 +11840,21 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
                 "assinatura": request.POST.get("inaplicabilidades") or "",
                 "marcada": request.POST.get("ciencia_das_inaplicabilidades") == "1",
             },
+            ciencia_do_aceite=request.POST.get("ciencia_do_aceite") == "1",
+            depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
+            ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
+
+
+def _botao_do_desfecho(especie, depois_do_aceite):
+    if especie == "INDEFERIMENTO":
+        return "Registrar indeferimento"
+    return "Registrar a desistência" if depois_do_aceite else "Registrar desfecho"
 
 
 @require_http_methods(["POST"])

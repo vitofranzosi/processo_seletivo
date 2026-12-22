@@ -319,6 +319,9 @@ def verificar_chamada(
                 422,
                 campo="motivo",
             )
+    # Depois da conferência da nomeada: quem corrigia uma chamada que teve desfecho no intervalo
+    # recebe a recusa que o cartão sabe mostrar (120), e não a de uma convocação nova.
+    _recusar_quem_desistiu(contexto, inscricao)
     if anterior is not None:
         derivada = especie_da_posicao.especie_da_sucessora(
             inscricao,
@@ -467,6 +470,29 @@ def _em_aberto_da_pessoa(contexto, inscricao):
         if selectors.desfecho_de(convocacao) is None:
             return convocacao
     return None
+
+
+def _recusar_quem_desistiu(contexto, inscricao):
+    """Quem desistiu da vaga no curso não é convocado de novo para ele (208, FR-11205).
+
+    **Aqui, e não em cada tela**: os dois caminhos que gravam `Convocacao` — a chamada individual,
+    que serve também à correção, à regularização e à chamada externa, e o gesto de titulares —
+    passam por esta recusa. Antes da ordem e do déficit, porque nenhuma das duas diria a razão.
+    """
+    alvo = chave_da_inscricao(inscricao)
+    efeito = next(
+        (e for i, e in contexto["desistentes"].items() if chave_da_inscricao(i) == alvo), None
+    )
+    if efeito is None:
+        return
+    pessoa = selectors.identidades_de([efeito.inscricao_id]).get(efeito.inscricao_id) or {}
+    raise DomainError(
+        nomes.DESISTENCIA_NO_PERFIL,
+        f"{pessoa.get('nome') or 'Esta pessoa'} desistiu da vaga neste curso em "
+        f"{timezone.localtime(efeito.registrado_em):%d/%m/%Y} e não pode receber nova convocação "
+        "para ele, em nenhuma lista.",
+        409,
+    )
 
 
 def _quando(instante):
@@ -905,6 +931,7 @@ def convocar_em_sequencia(
     versao = effective_version(edital_id=edital.id, at=ctx.now)
     praticadas = []
     for inscricao in inscricoes:
+        _recusar_quem_desistiu(contexto, inscricao)
         if _em_aberto_da_pessoa(contexto, inscricao) is not None:
             raise DomainError(
                 nomes.CONVOCACAO_VIGENTE_EXISTENTE,

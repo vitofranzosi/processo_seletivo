@@ -196,11 +196,15 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, efetivas):
     habilitadas = selectors.habilitadas_pelo_corte(
         edital=edital, corte=corte, progrediram=progrediram, conteudo=versao.content
     )
-    efeitos = efeitos_de_ocupacao.efeitos_lidos_por(
-        efeitos_de_ocupacao.efeitos_do_recorte(
-            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
-        )
+    do_recorte = efeitos_de_ocupacao.efeitos_do_recorte(
+        edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
+    efeitos = efeitos_de_ocupacao.efeitos_lidos_por(do_recorte)
+    # **Quem saiu do Perfil inteiro não é ocupação da ampla à espera de confirmação** (208, D-003).
+    # A conta da reservada continua a deixá-lo fora dela como ocupante da ampla; aqui a pergunta é
+    # se falta alguém responder, e quem desistiu já respondeu. Sem isto, a vaga da reserva ficaria
+    # impedida para sempre por quem não volta.
+    sairam_do_perfil = {conta.chave(i) for i in efeitos_de_ocupacao.exclusoes_do_perfil(do_recorte)}
     da_ampla = efeitos_de_ocupacao.efeitos_lidos_por(
         efeitos_de_ocupacao.efeitos_do_recorte(
             edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=None
@@ -270,7 +274,7 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, efetivas):
         "posicoes": posicoes,
         "excluidos": conta.excluidos_por_efeito(efeitos),
         "confirmadosNaAmpla": confirmados,
-        "semConfirmacaoNaAmpla": (ocupantes_da_ampla & membros) - confirmados,
+        "semConfirmacaoNaAmpla": (ocupantes_da_ampla & membros) - confirmados - sairam_do_perfil,
         "alcancaveis": alcancaveis,
         "eliminados": eliminados,
         "ocupantes": ocupantes,

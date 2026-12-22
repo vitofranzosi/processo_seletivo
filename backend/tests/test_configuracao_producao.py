@@ -159,6 +159,17 @@ def test_os_comunicados_e_a_suspensao_vem_ligados_em_producao():
     assert desligada.SUSPENSAO_DAS_INSCRICOES is False
 
 
+def test_a_renuncia_a_vaga_vem_desligada_e_so_liga_com_a_referencia_das_validacoes():
+    """A chave da 208 (FR-11280, FR-11281, SC-5010)."""
+    assert _carregar().RENUNCIA_A_VAGA is False
+    with pytest.raises(ImproperlyConfigured, match="RENUNCIA_A_VAGA_VALIDACAO"):
+        _carregar(RENUNCIA_A_VAGA="true")
+    with pytest.raises(ImproperlyConfigured, match="RENUNCIA_A_VAGA_VALIDACAO"):
+        _carregar(RENUNCIA_A_VAGA="true", RENUNCIA_A_VAGA_VALIDACAO="   ")
+    ligada = _carregar(RENUNCIA_A_VAGA="true", RENUNCIA_A_VAGA_VALIDACAO="Parecer 1/2027")
+    assert ligada.RENUNCIA_A_VAGA is True
+
+
 @pytest.mark.parametrize(
     ("alteracoes", "variavel"),
     [

@@ -93,6 +93,11 @@ class Edital(models.Model):
     #
     # Edital que declara momento e não tem texto **não publica**: aceite sem texto é aceite de nada.
     requerimento_declaracao = models.TextField(blank=True, default="")
+    # **Se este Edital pergunta em que município o candidato mora** (205, FR-10900). Duas respostas
+    # e um padrão, "não": quem não pensou no assunto não passa a pedir dado pessoal sem querer. Onde
+    # se pergunta — na inscrição ou no Requerimento — não se grava aqui: decorre do momento do
+    # requerimento, e quem responde é `editais/domain/residencia.py`.
+    solicita_municipio = models.BooleanField(default=False)
     # O método do sorteio comum a este Edital (030, FR-429). **`{}` significa não declarado**, como
     # no marco — Edital sem sorteio nunca o preenche, e Edital publicado antes desta feature não o
     # tem: cada marco dele continua carregando o método literal, e a resolução só alcança marco

@@ -6,7 +6,7 @@ mesmo desenho de `classificacao/application/corte.py`, e as causas vêm **nomead
 "divergências": a `018` já pagou esse preço.
 """
 
-from django.db.models import CharField, Value
+from django.db.models import CharField, Q, Value
 
 from processo_seletivo.classificacao.application.corte import (
     admite_continuacao,
@@ -784,7 +784,12 @@ def ocupantes_da_ampla(
         progrediram_em_ordem=progrediram,
         publicadas=(_quantidade(linha) or 0) + acrescidas + int(acrescidas_a_mais),
         movimentos_lidos=lidos,
-        efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
+        # **Menos os que alcançam o Perfil** (208, D-003): quem desistiu do curso inteiro não volta
+        # à reservada, e lê-lo aqui como exclusão da ampla o traria de volta. É o único lugar que os
+        # deixa de lado; em toda outra conta eles são exclusão.
+        efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(
+            efeitos_de_ocupacao.do_recorte_apenas(efeitos)
+        ),
         empates_residuais=empates,
         habilitadas=habilitadas,
     )
@@ -825,10 +830,10 @@ def _registros_posteriores(apuracao):
         "lista_id": apuracao.lista_id,
     }
 
-    def porta(modelo, chave, nome):
+    def porta(modelo, chave, nome, condicao=None):
         lidos = [str(i) for i in universo.get(chave) or []]
         return (
-            modelo.objects.filter(**recorte)
+            modelo.objects.filter(condicao if condicao is not None else Q(**recorte))
             .exclude(id__in=lidos)
             .order_by()
             .annotate(porta=Value(nome, output_field=CharField()))
@@ -878,7 +883,14 @@ def _registros_posteriores(apuracao):
             .annotate(porta=Value(AMPLA, output_field=CharField()))
             .values_list("porta", flat=True)
         )
-    return set(porta(EfeitoDeOcupacao, "efeitosLidos", EFEITO).union(*partes))
+    # **O efeito que alcança o Perfil vale neste recorte, onde quer que tenha nascido** (208,
+    # D-006).
+    # A mesma condição que `efeitos_do_recorte` lê: se as duas divergissem, a apuração nasceria
+    # obsoleta pelo efeito que ela mesma leu, ou vigente apesar do que não leu.
+    alcancam = Q(
+        edital=apuracao.edital_id, perfil_id=apuracao.perfil_id
+    ) & efeitos_de_ocupacao.que_alcancam(marco_id=apuracao.marco_id, lista_id=apuracao.lista_id)
+    return set(porta(EfeitoDeOcupacao, "efeitosLidos", EFEITO, alcancam).union(*partes))
 
 
 def _efeito_posterior(apuracao):

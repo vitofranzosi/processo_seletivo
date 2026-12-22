@@ -46,6 +46,18 @@ paralelo com `tests/performance`, passou duas vezes em duas (314 de 314). Nas du
 anteriores ele não tinha aparecido. **Não foi reproduzido nem explicado**: fica registrado como
 intermitente, e não foi investigado além disso.
 
+## Depois de trazer a `main`
+
+A `main` andou 19 commits durante o trabalho, e a `205` (o município na inscrição) entrou mexendo
+nos mesmos arquivos. A `main` foi trazida para a branch em `fe586932`, com conflito em oito arquivos.
+A única decisão foi de ordem: no envio, a recusa do telefone vem antes da do município; na tela, as
+duas saem juntas, como a `205` já fazia com a recusa de formato. Três arquivos de teste da `205`
+enviavam inscrição sem telefone e passaram a informá-lo.
+
+A suíte inteira sobre o resultado, com o grupo `navegador`: **26 024 passaram, 27 pulados, 1 falha
+esperada, nenhuma falha e nenhum erro**, em 1441 s. O erro intermitente da rodada anterior não
+voltou a aparecer.
+
 ## No navegador
 
 Servidor da entrada `telefone-206` (porta 8206), banco `ps_206` semeado pelo `seed_demo`, candidata

@@ -1,0 +1,38 @@
+{% load static %}
+{% comment %}
+Onde a pessoa mora (205). Dois campos, e a finalidade **antes** deles (FR-10936): quem decide se
+responde precisa saber para quê antes, e não depois.
+
+"Moro fora do Brasil" e "Prefiro não informar" são opções do próprio seletor, e não uma caixa ao
+lado: uma pergunta, uma resposta.
+
+O município sai daqui como texto, e `municipio.js` o troca por um seletor com os municípios do estado
+escolhido. O texto é o que resta sem script ou sem a lista. Ele não leva `required` aqui porque, sem script,
+continua na tela para quem escolheu uma das duas; quem o exige junto do estado é o servidor, e o
+script põe e tira a exigência conforme a escolha.
+{% endcomment %}
+<div class="onde-mora" id="onde-mora" role="group" aria-label="Onde você mora">
+  <p class="ajuda" id="finalidade-onde-mora">Ajuda o Ifes a conhecer de onde vêm os inscritos. Não interfere na classificação.</p>
+  <p class="campo">
+    <label for="residencia-estado">Em qual estado você reside? <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <select id="residencia-estado" name="residencia-estado" required aria-required="true"
+            aria-describedby="finalidade-onde-mora{% if onde_mora.preenchido %} origem-onde-mora{% endif %}{% if onde_mora.recusa %} recusa-onde-mora{% endif %}">
+      <option value="">Selecione</option>
+      {% for sigla, nome in onde_mora.estados %}
+      <option value="{{ sigla }}" {% if sigla == onde_mora.estado %}selected{% endif %}>{{ nome }}</option>
+      {% endfor %}
+      {% for valor, nome in onde_mora.outras %}
+      <option value="{{ valor }}" {% if valor == onde_mora.estado %}selected{% endif %}>{{ nome }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p class="campo" id="campo-do-municipio">
+    <label for="residencia-municipio">Em qual município? <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input type="text" id="residencia-municipio" name="residencia-municipio" value="{{ onde_mora.municipio }}"
+           maxlength="120" autocomplete="off"
+           data-municipios="{% static 'shared/municipios.json' %}"
+           {% if onde_mora.recusa %}aria-invalid="true" aria-describedby="recusa-onde-mora"{% endif %}>
+    {% if onde_mora.recusa %}<span class="recusa" id="recusa-onde-mora">{{ onde_mora.recusa }}</span>{% endif %}
+  </p>
+  {% if onde_mora.preenchido %}<p class="ajuda" id="origem-onde-mora">Preenchemos com o que você informou antes. Mude se for o caso.</p>{% endif %}
+</div>

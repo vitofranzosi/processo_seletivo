@@ -16,6 +16,7 @@ proibição que barra isso.
 """
 
 from django.db import transaction
+from django.db.models import Q
 
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.models import EfeitoDeOcupacao
@@ -35,6 +36,7 @@ def registrar_efeito(
     registrado_por,
     registrado_em,
     lista_id=None,
+    alcance=nomes.ALCANCE_RECORTE,
 ):
     """Grava um efeito de ocupação e devolve a linha criada.
 
@@ -80,6 +82,7 @@ def registrar_efeito(
             lista_id=lista_id,
             inscricao_id=inscricao_id,
             especie=especie,
+            alcance=alcance,
             fundamento=texto,
             ato_de_origem_id=ato_de_origem_id,
             rotulo_da_origem=rotulo,
@@ -89,16 +92,64 @@ def registrar_efeito(
 
 
 def efeitos_do_recorte(*, edital, perfil_id, marco_id, lista_id=None):
-    """Os efeitos do recorte, **na ordem em que foram registrados**.
+    """Os efeitos que valem no recorte, **na ordem em que foram registrados**.
+
+    **São os do recorte e os que alcançam o Perfil inteiro** (208, D-004), gravados em qualquer
+    lista ou marco dele. É por morar aqui que a regra vale para a emissão, a destinação, a vaga não
+    preenchida e a fila sem código próprio em nenhuma delas — e para o leitor que vier depois.
 
     A ordem não é decoração: `apuracao.ocupantes` aplica o último efeito de cada pessoa, e é ela que
     faz a suplente que aceitou e depois teve a matrícula cancelada sair da contagem. Sem `order_by`,
     o PostgreSQL não promete ordem nenhuma, e o número mudaria entre duas leituras iguais.
     """
     return list(
+        EfeitoDeOcupacao.objects.filter(edital=edital, perfil_id=perfil_id)
+        .filter(que_alcancam(marco_id=marco_id, lista_id=lista_id))
+        .order_by("registrado_em", "id")
+    )
+
+
+def que_alcancam(*, marco_id, lista_id):
+    """A condição de "vale neste recorte", para quem já filtrou Edital e Perfil."""
+    return Q(marco_id=marco_id, lista_id=lista_id) | Q(alcance=nomes.ALCANCE_PERFIL)
+
+
+def do_recorte_apenas(efeitos):
+    """Os efeitos sem os que alcançam o Perfil — a leitura de quem saiu da reservada pela ampla.
+
+    **A desistência não devolve a pessoa à reservada** (208, D-003). A cotista que ocupava pela
+    ampla já não contava na reservada; desistindo do curso inteiro, ela continua não contando. Lido
+    como exclusão da ampla, o efeito a traria de volta à reservada e empurraria para fora quem já
+    ocupava lá, sem ato nenhum.
+    """
+    return [efeito for efeito in efeitos if efeito.alcance != nomes.ALCANCE_PERFIL]
+
+
+def exclusoes_do_perfil(efeitos):
+    """`{inscrição: efeito}` de quem saiu do Perfil inteiro, entre os efeitos já lidos (208)."""
+    return {e.inscricao_id: e for e in efeitos if e.alcance == nomes.ALCANCE_PERFIL}
+
+
+def exclusao_do_perfil(*, edital, perfil_id, inscricao_id):
+    """O efeito que tirou esta inscrição do Perfil inteiro, ou `None` (208, FR-11205)."""
+    return (
         EfeitoDeOcupacao.objects.filter(
-            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
-        ).order_by("registrado_em", "id")
+            edital=edital,
+            perfil_id=perfil_id,
+            inscricao_id=inscricao_id,
+            alcance=nomes.ALCANCE_PERFIL,
+        )
+        .order_by("registrado_em", "id")
+        .first()
+    )
+
+
+def inscricoes_fora_do_perfil(*, edital):
+    """As inscrições do Edital que saíram do Perfil inteiro, numa consulta (208, FR-11263)."""
+    return set(
+        EfeitoDeOcupacao.objects.filter(edital=edital, alcance=nomes.ALCANCE_PERFIL).values_list(
+            "inscricao_id", flat=True
+        )
     )
 
 
@@ -107,4 +158,13 @@ def efeitos_lidos_por(efeitos):
     return [(efeito.especie, efeito.inscricao_id) for efeito in efeitos]
 
 
-__all__ = ["efeitos_do_recorte", "efeitos_lidos_por", "registrar_efeito"]
+__all__ = [
+    "do_recorte_apenas",
+    "efeitos_do_recorte",
+    "efeitos_lidos_por",
+    "exclusao_do_perfil",
+    "exclusoes_do_perfil",
+    "inscricoes_fora_do_perfil",
+    "que_alcancam",
+    "registrar_efeito",
+]

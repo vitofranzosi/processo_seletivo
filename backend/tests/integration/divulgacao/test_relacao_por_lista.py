@@ -137,7 +137,7 @@ def test_o_preliminar_conta_a_indeferida_em_cada_lista_a_que_ela_pertence(cenari
     assert listas["Pessoas com deficiência"]["nao_constam"] == 0
     texto_publico = bytes(ato.conteudo_publico).decode()
     assert ppi_1.protocolo not in texto_publico
-    assert ppi_1.nome not in texto_publico
+    assert ppi_1.nome.upper() not in texto_publico.upper()
     assert ato.quantidade == 5
 
 

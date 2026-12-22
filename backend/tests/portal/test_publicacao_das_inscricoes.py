@@ -39,7 +39,7 @@ def test_a_pagina_publica_mostra_quem_consta_e_nenhum_dado_pessoal(client, cenar
     assert "Esta é a versão que vale." in corpo
     assert "não que foi deferida ou homologada" in corpo
     for inscricao in cenario["inscricoes"]:
-        assert inscricao.nome in corpo
+        assert inscricao.nome.upper() in corpo
         assert inscricao.protocolo in corpo
         assert inscricao.email not in corpo
         assert inscricao.cpf not in corpo
@@ -81,7 +81,7 @@ def test_o_sucedido_diz_que_foi_sucedido_e_leva_ao_vigente(client, cenario, gest
     assert "Prazo de recurso aberto" in corpo
     # Desde a revisão de 12/11, a indeferida é contada em cada lista do Perfil (FR-5443).
     assert "Inscrições indeferidas nesta lista: 1." in corpo
-    assert cenario["inscricoes"][1].nome not in corpo
+    assert cenario["inscricoes"][1].nome.upper() not in corpo.upper()
     assert "Publicações anteriores sobre as inscrições (1)" in corpo
 
 

@@ -405,7 +405,10 @@ horário novo com a marca; ver na trilha o horário anterior, o novo, o autor e 
   mais de uma, e a identificação da pessoa. A identificação MUST ser o nome e o protocolo, como a
   FR-5712 da `149`, salvo na Etapa cujo alcance é restrito por Modalidade, em que a identificação
   MUST ser só o protocolo (`D-009`). Na área do candidato, identificado, nada muda: ele vê tudo o que
-  é dele.
+  é dele. *(Acréscimo de 2026-12-22)* O nome MUST sair em maiúsculas, com a acentuação preservada,
+  como a FR-018 da `017`. O conteúdo passa à versão 2, e a página, que lê o nome da inscrição, MUST
+  seguir a versão da publicação: a agenda publicada antes continua, na página, com a grafia com que
+  saiu, inclusive depois de remarcada (`doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
 - **FR-7226**: O conteúdo público e o documento dele MUST NOT conter o endereço da sala, o CPF inteiro ou parcial, o
   e-mail, o telefone, a Modalidade ou o desfecho de Etapa alguma.
 - **FR-7227**: A página pública da seleção MUST mostrar a agenda publicada por dia, e MUST permitir

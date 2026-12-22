@@ -59,7 +59,7 @@ def test_a_ordem_ignora_caixa_e_acento_e_desempata_pelo_protocolo():
 
     nomes = [linha["candidato"] for linha in projecao.perfis[0]["listas"][0]["constam"]]
     protocolos = [linha["protocolo"] for linha in projecao.perfis[0]["listas"][0]["constam"]]
-    assert nomes == ["ana Lima", "Ana Lima", "Érica Souza"]
+    assert nomes == ["ANA LIMA", "ANA LIMA", "ÉRICA SOUZA"]
     assert protocolos == ["INS-2026-0002", "INS-2026-0004", "INS-2026-0001"]
 
 

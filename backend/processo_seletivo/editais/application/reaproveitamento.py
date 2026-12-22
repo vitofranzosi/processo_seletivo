@@ -85,6 +85,7 @@ def rascunho_vazio(edital) -> bool:
         (
             edital.max_inscricoes_por_candidato is not None,
             bool(edital.requerimento_momento),
+            edital.solicita_municipio,
             # A regra de validade (187): declarada no destino, a cópia a trocaria sem perguntar.
             edital.validade is not None,
             edital.perfis.exists(),
@@ -214,6 +215,7 @@ def o_que_sera_descartado(edital):
         # teto" não diria nada. `None` e `""` são a ausência — e a ausência não se descarta.
         "teto": edital.max_inscricoes_por_candidato,
         "requerimento": edital.requerimento_momento,
+        "municipio": edital.solicita_municipio,
     }
 
 
@@ -339,6 +341,7 @@ def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_i
         max_inscricoes_por_candidato=teto_declarado(inscricao["max_inscricoes_por_candidato"]),
         requerimento_momento=momento,
         requerimento_declaracao=declaracao,
+        solicita_municipio=inscricao["solicita_municipio"],
         validade=validade,
     )
     mapa = mapa_de_identidades(conteudo)

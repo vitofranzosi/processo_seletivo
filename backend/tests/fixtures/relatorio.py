@@ -166,8 +166,12 @@ class _Cenario:
         titulo=None,
         perfis=None,
         vagas_tec=None,
+        onde_mora=None,
     ):
         self.escala = escala
+        #: `(ordem do envio, perfil) -> {"estado", "municipio"}`: com ela, o Edital pergunta o
+        #: município e cada pessoa responde (205). Sem ela, o cenário é o de sempre.
+        self.onde_mora = onde_mora
         #: `(título do Processo, assunto do Edital)` e `{"prof"|"tec": (nome, localidade)}`: a mesma
         #: estrutura com a cara de seleções de natureza diferente, para a demonstração da `100`.
         self.titulo = titulo or ("Processo Seletivo Simplificado 2026/2", None)
@@ -246,6 +250,8 @@ class _Cenario:
                 document_requirements=[],
                 correlation_id=CORRELACAO,
             )
+            if self.onde_mora:
+                Edital.objects.filter(pk=self.edital.pk).update(solicita_municipio=True)
             self.edital.refresh_from_db()
             self.comando._publicar(
                 elaborador,
@@ -360,7 +366,9 @@ class _Cenario:
         datas = sorted(datas * e)[: len(pedidos)]
 
         prorrogado = False
-        for (pessoa, perfil, modalidade), quando in zip(pedidos, datas, strict=True):
+        for ordem, ((pessoa, perfil, modalidade), quando) in enumerate(
+            zip(pedidos, datas, strict=True)
+        ):
             if ate is not None and quando > ate:
                 break
             if not prorrogado and quando > dia(25, 8, 12):
@@ -380,6 +388,7 @@ class _Cenario:
                         "email": pessoa.email,
                         "modality_id": modalidade,
                         "telefone": TELEFONE,
+                        **({"residencia": self.onde_mora(ordem, perfil)} if self.onde_mora else {}),
                     },
                 )
                 self.inscricoes[(pessoa.subject, perfil)] = enviar_inscricao(
@@ -816,6 +825,7 @@ def montar_cenario(
     titulo=None,
     perfis=None,
     vagas_tec=None,
+    onde_mora=None,
 ):
     """Monta o Edital `numero`/2026 e devolve o cenário, com `edital` e `processo` atualizados.
 
@@ -825,7 +835,9 @@ def montar_cenario(
     """
     if final not in {"pendente", "sem-pendencia", "aberto", "cancelado"}:
         raise ValueError(final)
-    cenario = _Cenario(escala, numero, publicado_em, tecnicos, maximo, titulo, perfis, vagas_tec)
+    cenario = _Cenario(
+        escala, numero, publicado_em, tecnicos, maximo, titulo, perfis, vagas_tec, onde_mora
+    )
     cenario.publicar()
     if final == "aberto":
         cenario.inscrever(ate=REFERENCIA_ABERTA)

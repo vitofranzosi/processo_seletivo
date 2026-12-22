@@ -60,7 +60,7 @@ def test_sem_autenticacao_a_pagina_mostra_o_resultado(client, cenario, publicada
 
     assert "Resultado preliminar" in corpo
     assert "Classificação final" in corpo
-    assert "Candidata 1001" in corpo
+    assert "CANDIDATA 1001" in corpo
     # O protocolo **inteiro**, e não os quatro dígitos dele: `"1001" in corpo` passava também
     # quando a página não o imprimia, porque qualquer UUID sorteado podia conter a sequência.
     assert cenario["inscricoes"][0].protocolo in corpo, "o protocolo é a identificação pública"

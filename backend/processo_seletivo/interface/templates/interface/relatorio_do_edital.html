@@ -123,6 +123,46 @@ dita como traço e motivo, e nunca como zero.
 </section>
 {% endif %}
 
+{% if distribuicao %}
+{% comment %}
+De onde vêm os inscritos (205, FR-10926 a FR-10932). O filtro é um formulário de leitura: funciona
+sem script, tem endereço próprio e muda só esta seção — o PDF traz sempre todos os cursos.
+{% endcomment %}
+<section class="secao-do-relatorio" aria-labelledby="titulo-distribuicao">
+<h2 id="titulo-distribuicao">Distribuição geográfica dos inscritos</h2>
+{% if relatorio.geografia.por_oferta %}
+<form method="get" action="{% url 'interface:relatorio-do-edital' edital.id %}#titulo-distribuicao" class="filtro-da-distribuicao">
+  <label for="oferta">Curso ou oferta</label>
+  <select id="oferta" name="oferta">
+    <option value="">Todos</option>
+    {% for opcao in relatorio.geografia.por_oferta %}
+    <option value="{{ opcao.perfil_id }}"{% if opcao == oferta %} selected{% endif %}>{{ opcao.nome }}{% if opcao.local %} — {{ opcao.local }}{% endif %}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="botao secundario">Mostrar</button>
+</form>
+{% endif %}
+{% if oferta %}<h3>{{ oferta.nome }}</h3>
+{% if oferta.local %}<p>Local da oferta: {{ oferta.local }}</p>{% endif %}{% endif %}
+{% if distribuicao.motivo %}
+<p>{{ distribuicao.motivo|capfirst }}.</p>
+{% else %}
+<div class="tabela-rolavel">
+<table class="tabela tabela-estreita">
+  <caption class="oculto">Inscrições enviadas por município de residência{% if oferta %}, em {{ oferta.nome }}{% endif %}</caption>
+  <thead><tr><th scope="col">Município</th><th scope="col" class="numero">Inscrições</th><th scope="col" class="numero">Do total</th></tr></thead>
+  <tbody>
+    {% for linha in distribuicao.linhas %}
+    <tr><th scope="row">{{ linha.localidade }}</th><td class="numero">{{ linha.inscricoes }}</td><td class="numero">{{ linha.percentual }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="nota">{{ nota_da_distribuicao }}</p>
+{% endif %}
+</section>
+{% endif %}
+
 <section class="secao-do-relatorio" aria-labelledby="titulo-datas">
 <h2 id="titulo-datas">Datas principais</h2>
 <div class="tabela-rolavel">

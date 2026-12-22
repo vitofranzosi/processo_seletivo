@@ -981,3 +981,12 @@ A U2 (#679, `main` em `c5faecb9`) deu um nome só a cada ato e nomes que dizem o
 - **Ficou onde a palavra é o conceito** (a ordem, o corte, a apuração, a comunicação que faz o prazo correr), nas frases que o domínio devolve, nos diagramas do domínio, no portal ("Resultados divulgados", "Comunicação enviada em") e nos relatórios ("Sem comunicação enviada").
 - **Ficou também onde o texto conta o que era**: as tabelas de correção da 128, da 133, da 135 e da 141, as medições da 142 e as linhas antigas das Revisões.
 - Nenhuma âncora mudou: as 565 `id` são as mesmas, na mesma ordem.
+
+# Atualização de 22/12/2026 da Visão do Sistema: o município do candidato (205)
+
+Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge.
+
+- Seção nova, "O município do candidato: uma pergunta só", ao lado do Requerimento de Matrícula: onde se pergunta, como a resposta é reaproveitada e quem a lê.
+- O conceito "Relatório do Edital" ganhou a "Distribuição geográfica dos inscritos", no todo e por curso, na página e no PDF.
+- **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
+- **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.

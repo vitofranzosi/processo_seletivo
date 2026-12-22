@@ -110,7 +110,7 @@ def test_a_secao_a_relacao_e_o_documento_abrem_sem_sessao(client, publicado):
 
     assert "Convocações" in selecao and "1ª publicação de convocados" in selecao
     assert "Ter uma convocação não é ter a documentação aceita" in selecao
-    assert pessoa.nome in relacao and pessoa.protocolo in relacao
+    assert pessoa.nome.upper() in relacao and pessoa.protocolo in relacao
     assert "ato oficial de convocação" in relacao
     assert documento.status_code == 200
     assert documento["ETag"] == f'"{ato.documento.documento_hash}"'
@@ -161,7 +161,7 @@ def test_pagina_documento_e_area_do_candidato_dizem_o_mesmo(client, publicado):
     area = client.get(reverse("portal:convocacao", args=[pessoa.id])).content.decode()
 
     for lugar in (pagina, documento):
-        assert pessoa.nome in lugar and pessoa.protocolo in lugar
+        assert pessoa.nome.upper() in lugar and pessoa.protocolo in lugar
         assert prazo in lugar
         assert publicada.strftime("%d/%m/%Y") in lugar
     assert "1ª publicação de convocados".upper() in documento
@@ -238,7 +238,7 @@ def test_a_previa_da_gestao_nao_grava_e_o_formulario_publica(
 
     assert (PublicacaoDeConvocados.objects.count(), ComunicacaoEmitida.objects.count()) == antes
     corpo = texto(pagina)
-    assert pessoa.nome in corpo and "O que será público" in corpo
+    assert pessoa.nome.upper() in corpo and "O que será público" in corpo
     assert "1 convocação será publicada como ato oficial" in corpo
     assert "Publicar a 1ª publicação de convocados" in corpo
     assert "Nenhuma vaga ou lista escolhida" in texto(nenhum)

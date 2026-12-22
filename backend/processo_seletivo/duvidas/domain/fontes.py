@@ -41,6 +41,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import CALCULADA, Fonte
 from processo_seletivo.duvidas.domain.origem import origens
 from processo_seletivo.duvidas.domain.respostas import responder
+from processo_seletivo.editais.domain import residencia
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.documentos import NAO_SE_APLICA, OBRIGATORIO, aplicabilidade
 from processo_seletivo.editais.domain.fase_do_evento import marcos_pendentes
@@ -196,6 +197,15 @@ def _secoes_que_nenhuma_pergunta_mostra(contexto: Contexto, cartoes):
     if clausula:
         cartao = leitura.texto(
             leitura.onde_secao({"title": "Prazo de validade"}), "/validity", clausula
+        )
+        faltando.append(
+            replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))
+        )
+    # A frase sobre o município do candidato (205, FR-10906): é gerada, como a cláusula acima, e sem
+    # o cartão o modelo não saberia dizer por que o Edital pergunta onde a pessoa mora.
+    if frase := residencia.frase_publicada(contexto.conteudo):
+        cartao = leitura.texto(
+            leitura.onde_secao({"title": "Inscrição"}), f"/{residencia.CHAVE}", frase
         )
         faltando.append(
             replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))

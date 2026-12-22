@@ -22,6 +22,7 @@ from uuid import UUID
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.agendamento.domain import recusas
+from processo_seletivo.agendamento.domain.conteudo import nome_publicado
 from processo_seletivo.agendamento.domain.horarios import (
     Banca,
     Configuracao,
@@ -614,7 +615,7 @@ def agenda_publica(agenda_id, busca=""):
             {
                 "hora": f"{local:%H:%M}",
                 "banca": item.banca_nome if varias else "",
-                "nome": (item.inscricao.nome or "") if com_nome else "",
+                "nome": nome_publicado(conteudo, item.inscricao.nome) if com_nome else "",
                 "protocolo": item.inscricao.protocolo or "",
                 "remarcado_em": item.remarcado_em,
             }

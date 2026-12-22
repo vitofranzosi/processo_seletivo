@@ -29,6 +29,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
     o_nulo_e_a_ampla,
     requisitos_da_inscricao,
 )
+from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao
 from processo_seletivo.inscricoes.domain.pessoais import formatar_cpf, mascarar_cpf
 from processo_seletivo.inscricoes.models import ENVIADAS, DocumentoSubmetido, Inscricao
@@ -500,6 +501,9 @@ def inscricao_para_consulta(*, actor, inscricao_id):
         ),
         "perfil": perfil,
         "modalidade": modalidade,
+        # A quem já pode ver a inscrição, e só aqui (205, FR-10934): a mesa de avaliação, a lista e
+        # a exportação não a mostram, porque nenhuma delas decide nada com isso.
+        "onde_mora": residencia.em_palavras(inscricao),
         # O mesmo código impresso no comprovante do candidato: é comparando os dois que quem
         # confere recusa um papel alterado, sem ter de conferir linha por linha.
         "codigo_de_verificacao": (

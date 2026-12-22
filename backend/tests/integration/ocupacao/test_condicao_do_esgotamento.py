@@ -437,3 +437,43 @@ class TestChamadaEmCurso:
         (impedimento,) = situacao["impedimentos"]
         assert impedimento.codigo == destinacao.CHAMADA_EM_CURSO
         assert cotista.protocolo in impedimento.frase
+
+
+def test_quem_desistiu_do_curso_pela_ampla_nao_impede_a_vaga_da_reserva(
+    db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """208, FR-11201: a cotista que ocupava pela ampla saiu do curso inteiro, e já respondeu.
+
+    A reserva continua a não contá-la, como antes de ela desistir. Se também continuasse a esperar a
+    confirmação dela na ampla, a vaga ficaria impedida para sempre por quem não volta.
+    """
+    certame = montar(
+        gestor, api_client, manager_headers, process_payload, "208-dest", quantos=8, geral=8
+    )
+    cotista = certame["cotista_ppi"]
+    emitir_cortes(certame, gestor)
+    habilitar(certame, certame["inscricoes"])
+    apurar(certame, gestor, chave="208-dest-ampla")
+    apurar(certame, gestor, lista_id=LISTA_PPI, chave="208-dest-ppi")
+    assert not fora_da_ampla(certame, cotista)
+    publicar_definitivo(certame)
+    assert ler(certame)["situacao"]["estado"] == destinacao.IMPEDIDA, "ela ainda não respondeu"
+
+    registrar_efeito(
+        edital=certame["edital"],
+        perfil_id=PROFILE_ID,
+        marco_id=MARCO,
+        lista_id=None,
+        inscricao_id=cotista.id,
+        especie=nomes.EFEITO_EXCLUSAO,
+        alcance=nomes.ALCANCE_PERFIL,
+        fundamento="Desistência da vaga no curso",
+        ato_de_origem_id=uuid.uuid4(),
+        rotulo_da_origem="desfecho de convocação",
+        registrado_por="teste",
+        registrado_em=timezone.now(),
+    )
+    apurar(certame, gestor, lista_id=LISTA_PPI, chave="208-dest-ppi-2", motivo="Desistência")
+
+    situacao = ler(certame)["situacao"]
+    assert situacao["estado"] == destinacao.NAO_PREENCHIDA_DISPONIVEL, situacao

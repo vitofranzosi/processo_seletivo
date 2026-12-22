@@ -90,6 +90,9 @@ para as mensagens novas; as gravadas não se tocam.
 
 ## R-007 — O pedido de desistência: duas tabelas que não se alteram, e estado derivado
 
+> **Emenda de 22/12/2026:** o pedido de desistência e o cancelamento dele, aqui descritos, são substituídos pela
+> [`208`](../208-renuncia-a-vaga/spec.md). O resto continua valendo.
+
 **Decisão**: na app `convocacao`, `PedidoDeDesistencia` e `CancelamentoDoPedidoDeDesistencia`, append-only
 nas três camadas (modelo, gatilho, privilégio), numa migration `convocacao/0008`. O `M` do
 provisionamento vai de 58 a 60. O estado do pedido — *pendente*, *cancelado*, *homologado*,

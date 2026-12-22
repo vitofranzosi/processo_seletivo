@@ -396,6 +396,7 @@ def chamada_externa(request, edital_id, marco_id):
     from processo_seletivo.editais.domain.recortes import recortes_do_perfil
     from processo_seletivo.inscricoes.models import Inscricao
     from processo_seletivo.interface import views
+    from processo_seletivo.ocupacao.application import efeitos
     from processo_seletivo.ocupacao.application import selectors as ocupacao
     from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
     from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -418,10 +419,20 @@ def chamada_externa(request, edital_id, marco_id):
     ja_chamadas = convocacao_selectors.chamadas_do_perfil(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id
     )
+    # E quem desistiu do curso inteiro (208, FR-11205): não tem chamada em aberto, e o comando o
+    # recusa em toda lista.
+    desistentes = {
+        chave_da_inscricao(i)
+        for i in efeitos.exclusoes_do_perfil(
+            efeitos.efeitos_do_recorte(
+                edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+            )
+        )
+    }
     pessoas = [
         {"id": str(i), "nome": nomes.get(i) or nomes.get(str(i)) or "", "posicao": n}
         for n, i in enumerate(progrediram, start=1)
-        if chave_da_inscricao(i) not in ja_chamadas
+        if chave_da_inscricao(i) not in ja_chamadas and chave_da_inscricao(i) not in desistentes
     ]
     campos = {
         "lista": lista,

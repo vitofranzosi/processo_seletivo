@@ -25,6 +25,8 @@ def test_os_exemplos_validos_importam(caminho, edital_vazio, elaborador):
     editado, preparo = importar(edital_vazio, elaborador, conteudo, decisoes_completas(conteudo))
     assert not rascunho_vazio(editado)
     assert preparo.traducao.resumo["perfis"] >= 1
+    # O contrato da importação não fala da pergunta do município, e o importado não pergunta (205).
+    assert editado.solicita_municipio is False
 
 
 @pytest.mark.parametrize(
