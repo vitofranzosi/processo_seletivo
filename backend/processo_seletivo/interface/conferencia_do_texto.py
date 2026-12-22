@@ -35,10 +35,15 @@ from django.shortcuts import redirect
 CHAVE = "conferencia_do_texto"
 #: O campo de texto livre de cada gesto. O desfecho e o indeferimento escrevem o fundamento inteiro;
 #: os demais, o complemento que entra depois do derivado.
-CAMPO = {"desfecho": "fundamento", "indeferimento": "fundamento"}
+CAMPO = {
+    "desfecho": "fundamento",
+    "indeferimento": "fundamento",
+    "renuncia_sem_efeito": "motivo",
+}
 ROTULO_DO_CAMPO = {
     "fundamento": "Fundamento",
     "complemento": "Complemento do fundamento",
+    "motivo": "Motivo da decisão",
 }
 #: O que não volta como campo oculto: o token é renovado pela tela, a etapa e o resumo são desta
 #: conferência, e o texto volta editável.
@@ -67,7 +72,7 @@ def resumo(texto, pessoas):
     return hashlib.sha256(f"{pessoas}\n{texto}".encode()).hexdigest()[:32]
 
 
-def exigir(request, *, acao, compor, destino, alcance=None):
+def exigir(request, *, acao, compor, destino, alcance=None, sempre=False):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
     `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
@@ -78,10 +83,13 @@ def exigir(request, *, acao, compor, destino, alcance=None):
     `alcance` é o quadro do que a desistência expressa encerra (208, FR-11209), ou `None`. **Entra
     no resumo assinado**: se outra convocação da pessoa nasceu ou se encerrou entre a prévia e o
     clique, o que a tela disse mudou, e quem confirma o lê de novo.
+
+    `sempre` é do registro da renúncia (208, FR-11251): o fundamento dele é derivado e o
+    complemento, opcional, mas o que o ato encerra precisa ser lido antes, com ou sem texto.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
-    if not digitado:
+    if not digitado and not sempre:
         return None
     composto = compor()
     if composto is None:
@@ -89,7 +97,15 @@ def exigir(request, *, acao, compor, destino, alcance=None):
     texto, pessoas, rotulo_da_previa, rotulo_do_botao = composto
     assinado = resumo(
         (
-            "\n".join([texto, *alcance["listas"], *alcance["encerradas"], alcance["saida"]])
+            "\n".join(
+                [
+                    texto,
+                    *alcance["listas"],
+                    *alcance["encerradas"],
+                    *alcance.get("livres", ()),
+                    alcance["saida"],
+                ]
+            )
             if alcance
             else texto
         ),
@@ -112,6 +128,7 @@ def exigir(request, *, acao, compor, destino, alcance=None):
         "previa": {"rotulo": rotulo_da_previa, "texto": texto},
         "pessoas": pessoas,
         "alcance": alcance,
+        "opcional": sempre,
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,
         "erro": TEXTO_MUDOU if etapa == "confirmar" else "",

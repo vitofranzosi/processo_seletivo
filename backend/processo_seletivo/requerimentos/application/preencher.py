@@ -45,6 +45,7 @@ from django.db import IntegrityError, connection, transaction
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.convocacao.application.selectors import chamada_em_aberto
 from processo_seletivo.inscricoes.application.rascunho import ator_do_candidato
+from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.domain.finalizacao import (
     PROCESSO_FINAL,
     recusa_do_processo_em_estado_final,
@@ -135,6 +136,20 @@ def _travar(inscricao):
     return linha[0] if linha else None
 
 
+def _travar_para_enviar(inscricao):
+    """A trava do Processo e a da Inscrição, com a recusa de quem renunciou (208, FR-11233).
+
+    **A da Inscrição existe pela renúncia**, que toma as duas nesta mesma ordem: sem ela, o
+    requerimento e a renúncia da mesma pessoa, em duas abas, passariam os dois.
+    """
+    from processo_seletivo.convocacao.application.renuncia import recusar_envio
+
+    status = _travar(inscricao)
+    Inscricao.objects.select_for_update().only("id").get(pk=inscricao.pk)
+    recusar_envio(inscricao.pk)
+    return status
+
+
 def _conteudo(inscricao):
     return versao_vigente(inscricao)
 
@@ -168,6 +183,12 @@ def apurar(inscricao, conteudo=None, *, status_do_processo=None):
     sucessor = vigente is not None and vigente.requerimento_anterior_id is not None
     precisa_da_chamada = momento == nomes.NA_CONVOCACAO or ja_enviado or sucessor
     chamada = chamada_em_aberto(inscricao) if precisa_da_chamada else None
+    if chamada is not None:
+        # **Quem renunciou já respondeu à chamada** (208, FR-11233): ela não abre nem autoriza mais
+        # nada, embora só deixe de estar em aberto quando a comissão registrar.
+        from processo_seletivo.convocacao.application.renuncia import valida
+
+        chamada = None if valida(inscricao.pk) is not None else chamada
     encerrada = (
         momento == nomes.NA_INSCRICAO
         and not ja_enviado
@@ -219,7 +240,6 @@ def _inscricao_recebe_envio(inscricao, conteudo):
 
     from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
     from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
-    from processo_seletivo.inscricoes.models import Inscricao
 
     lido = (
         Inscricao.objects.filter(pk=inscricao.pk)
@@ -451,6 +471,7 @@ def abrir_rascunho(*, inscricao, correlation_id=""):
             # **O rascunho que já existe é devolvido mesmo com a escrita fechada**: devolvê-lo não
             # grava nada, e o rascunho continua legível (FR-373 e FR-374 da `029`).
             return existente
+        _travar_para_enviar(inscricao)
         apurado = _exigir_disponibilidade(inscricao, conteudo, status_do_processo)
         return RequerimentoDeMatricula.objects.create(
             inscricao=inscricao,
@@ -468,7 +489,7 @@ def gravar(*, inscricao, dados, expected_revision, correlation_id=""):
     """Grava o rascunho. Enviado não passa por aqui — a guarda do modelo e o gatilho o barram."""
     conteudo = _conteudo(inscricao).content
     with command_context():
-        status_do_processo = _travar(inscricao)
+        status_do_processo = _travar_para_enviar(inscricao)
         _exigir_disponibilidade(inscricao, conteudo, status_do_processo)
         requerimento = _rascunho_para_escrita(inscricao, expected_revision)
         # **Saneado antes de encostar no modelo** (`declaracao.sanear`). O Django **não** valida
@@ -649,7 +670,7 @@ def enviar(
     """
     versao = _conteudo(inscricao)
     with command_context() as agora:
-        status_do_processo = _travar(inscricao)
+        status_do_processo = _travar_para_enviar(inscricao)
         # Relido **sob a trava**: entre a leitura de fora e este ponto, uma Retificação pode ter
         # publicado. Daqui em diante ela não pode mais.
         versao = _conteudo(inscricao)
@@ -807,7 +828,7 @@ def enviar_atualizacao(
     violação, tomada num ponto de salvamento, vira a mesma recusa.
     """
     with command_context() as agora:
-        status_do_processo = _travar(inscricao)
+        status_do_processo = _travar_para_enviar(inscricao)
         versao = _conteudo(inscricao)
         conteudo = versao.content
         anterior, chamada = autorizacao_para_atualizar(

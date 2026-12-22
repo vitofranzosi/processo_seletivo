@@ -76,6 +76,9 @@ INVENTARIO = {
     "emitir-pendentes": (MARCO, ("interface/convocacao.html",)),
     "avisar-pendencias": (MARCO, ("interface/convocacao.html",)),
     "desfechar": (MARCO, ("interface/convocacao.html",)),
+    # O registro da renúncia feita no portal, e a decisão que a torna sem efeito (208).
+    "registrar-renuncia": (MARCO, ("interface/convocacao.html",)),
+    "tornar-renuncia-sem-efeito": (MARCO, ("interface/convocacao.html",)),
     "comunicar-convocacao": (MARCO, ("interface/convocacao.html",)),
     "atestar": (MARCO, ("interface/convocacao.html",)),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).

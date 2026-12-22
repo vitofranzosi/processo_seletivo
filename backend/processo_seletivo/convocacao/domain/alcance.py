@@ -73,8 +73,13 @@ def vencidas(linhas):
     exclusões são contadas porque a prévia diz quantas ficaram e por quê.
     """
     alcancadas, fora = [], {"emCurso": 0, "naoIniciado": 0, "semVencimento": 0}
+    renunciaram = 0
     for linha in linhas:
         if linha["desfecho"] is not None:
+            continue
+        if linha.get("renuncia") is not None:
+            # Quem renunciou respondeu (208, FR-11234): o que falta é a comissão registrar.
+            renunciaram += 1
             continue
         estado = linha["estado"]
         if estado == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
@@ -85,6 +90,8 @@ def vencidas(linhas):
             fora["semVencimento"] += 1
         else:
             fora["emCurso"] += 1
+    if renunciaram:
+        fora["renunciaAguardando"] = renunciaram
     return Particao(alcancadas=tuple(alcancadas), fora=fora)
 
 
@@ -92,7 +99,11 @@ def pendentes(linhas):
     """As convocações sem desfecho e sem envio com sucesso — as que o prazo ainda não alcançou."""
     return Particao(
         alcancadas=tuple(
-            linha for linha in linhas if linha["desfecho"] is None and linha["enviadaEm"] is None
+            linha
+            for linha in linhas
+            if linha["desfecho"] is None
+            and linha["enviadaEm"] is None
+            and linha.get("renuncia") is None
         )
     )
 

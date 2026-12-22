@@ -78,6 +78,20 @@ class DuasListas:
             **extra,
         )
 
+    def publicar(self, *atos):
+        """A comunicação de cada chamada: sem ela, a pessoa ainda não vê a convocação (125)."""
+        from processo_seletivo.convocacao.application.comunicar import comunicar
+
+        for ato in atos:
+            comunicar(
+                actor=self.gestor,
+                processo_id=self.edital.processo_id,
+                convocacao_id=ato["id"],
+                idempotency_key=f"publicar-{ato['id']}",
+                correlation_id="teste-208",
+                referencia_da_publicacao="site do Cefor, 10/01/2027",
+            )
+
     def desfechar(self, convocacao_id, especie, *, chave, **extra):
         return registrar_desfecho(
             actor=self.gestor,

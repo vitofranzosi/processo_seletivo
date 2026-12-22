@@ -655,6 +655,10 @@ def apresentar(*, identidade, inscricao_id, item_id, arquivo, nome_original, cor
         # **O mesmo estado do Processo que a conferência e o desfecho exigem**: receber o que
         # ninguém mais pode conferir diria "a comissão vai conferir" de algo que não será.
         ensure_processo_accepts_changes(inscricao.edital.processo)
+        # Sob a trava da Inscrição, a mesma da renúncia: as duas não se cruzam (208, FR-11233).
+        from processo_seletivo.convocacao.application.renuncia import recusar_envio
+
+        recusar_envio(inscricao.id)
         julgado = dominio.estado_do_item(
             list(item.apresentacoes.order_by("numero")),
             list(item.conferencias.order_by("conferido_em", "id")),

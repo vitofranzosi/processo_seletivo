@@ -71,6 +71,7 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
     {% if inscricao.identificacao %}<span class="situacao passo selo-da-inscricao{% if inscricao.identificacao_pendente %} atencao{% endif %}"><span aria-hidden="true">{% if inscricao.identificacao_pendente %}➜{% else %}✓{% endif %}</span> {{ inscricao.identificacao.rotulo }}</span>{% endif %}
     {% if inscricao.passo_pendente %}<span class="situacao passo selo-da-inscricao atencao"><span aria-hidden="true">➜</span> Falta um passo seu: {{ inscricao.passo_pendente }}</span>{% endif %}
     {% if inscricao.convocacao_aberta %}<span class="situacao convocada selo-da-inscricao atencao"><span aria-hidden="true">➜</span> Convocação aberta</span>{% endif %}
+    {% if inscricao.renuncia %}<span class="situacao selo-da-inscricao">{{ inscricao.renuncia }}</span>{% endif %}
     {% elif inscricao.fechada %}
     <span class="situacao selo-da-inscricao">Inscrição não enviada · {% if inscricao.fechada.cancelado %}Período de inscrições cancelado{% elif inscricao.fechada.estado == "suspenso" %}Inscrições suspensas desde {{ inscricao.fechada.suspensa_desde|date:"d/m/Y" }}{% elif inscricao.fechada.estado == "encerrado" and inscricao.fechada.fim %}Inscrições encerradas em {{ inscricao.fechada.fim|date:"d/m/Y" }}{% else %}Seleção sem inscrições abertas{% endif %}</span>
     {% else %}
@@ -102,7 +103,7 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
     <a class="principal" href="{% url 'portal:identificacao' inscricao.id %}">{{ inscricao.acao }}</a>
     <a class="acompanhar" href="{% url 'portal:acompanhamento' inscricao.id %}">Acompanhar</a>
     {% elif inscricao.enviada %}
-    {% if inscricao.convocacao_concluida %}<span class="meta">Convocação: {{ inscricao.convocacao_concluida }}</span>{% endif %}
+    {% if inscricao.convocacao_concluida and not inscricao.renuncia %}<span class="meta">Convocação: {{ inscricao.convocacao_concluida }}</span>{% endif %}
     <a class="principal" href="{% url 'portal:acompanhamento' inscricao.id %}">{{ inscricao.acao }}</a>
     {% if inscricao.identificacao %}<a class="acompanhar" href="{% url 'portal:identificacao' inscricao.id %}">Ver identificação</a>{% endif %}
     {% else %}

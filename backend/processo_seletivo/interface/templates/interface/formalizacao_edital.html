@@ -35,6 +35,10 @@ download. Uma pessoa só é um clique: com tudo íntegro, o ZIP; com falha, uma 
 </form>
 {% endif %}
 
+{% if renunciaram %}
+<p class="nota">Fora desta lista, com renúncia à vaga à espera de registro pela comissão: {% for protocolo, nome in renunciaram %}{{ protocolo }} — {{ nome }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+{% endif %}
+
 {% if not total %}
 <p class="nenhuma">Nenhuma pessoa apta para formalização neste alcance.</p>
 {% else %}

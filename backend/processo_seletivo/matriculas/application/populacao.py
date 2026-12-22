@@ -22,6 +22,7 @@ arquivo: ele parece completo.
 
 from dataclasses import dataclass
 
+from processo_seletivo.convocacao.application.renuncia import a_espera
 from processo_seletivo.convocacao.application.selectors import desfecho_de, vigentes
 from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 from processo_seletivo.convocacao.models import Convocacao
@@ -243,26 +244,32 @@ def alcancados_de(edital, populacao: Populacao) -> list:
 
     **E sai quem desistiu do curso depois da publicação** (208, FR-11263). O resultado não olha
     desfecho, e a classificação dele não muda; mas o arquivo é para matricular, e quem desistiu não
-    vai. `quem_ficou_de_fora` diz quem são, para a tela não encolher o conjunto em silêncio.
+    vai. O mesmo com quem renunciou no portal e a comissão ainda não registrou (FR-11236).
+    `quem_ficou_de_fora` diz quem são, para a tela não encolher o conjunto em silêncio.
     """
     if populacao.especie == nomes.CONVOCACAO:
+        convocados = _convocados(edital, populacao.referencia)
+        renunciaram = a_espera([convocacao.inscricao_id for convocacao in convocados])
         alcancados = [
             # A versão que **aquela chamada** citou. Duas convocações do mesmo marco podem citar
             # versões diferentes, quando uma Retificação acontece entre elas — e cada pessoa é
             # exportada sob a norma que a alcançou.
             Alcancado(convocacao.inscricao, str(convocacao.versao_id))
-            for convocacao in _convocados(edital, populacao.referencia)
+            for convocacao in convocados
+            if convocacao.inscricao_id not in renunciaram
         ]
     else:
         publicacao = PublicacaoResultado.objects.select_related("ato").get(pk=populacao.referencia)
         # A versão do **ato de ordenação** que a publicação divulgou: é a norma sob a qual a ordem
         # foi constituída, e é ela que diz o que cada Perfil e cada Modalidade eram naquele dia.
         versao_id = str(publicacao.ato.versao_id)
+        classificadas = _classificadas(populacao)
         fora = inscricoes_fora_do_perfil(edital=edital)
+        renunciaram = a_espera([inscricao.id for inscricao in classificadas])
         alcancados = [
             Alcancado(inscricao, versao_id)
-            for inscricao in _classificadas(populacao)
-            if inscricao.id not in fora
+            for inscricao in classificadas
+            if inscricao.id not in fora and inscricao.id not in renunciaram
         ]
     return sorted(alcancados, key=lambda alcancado: alcancado.inscricao.protocolo)
 
@@ -280,16 +287,26 @@ def _classificadas(populacao):
 def quem_ficou_de_fora(edital, populacao: Populacao) -> list:
     """`[(protocolo, razão)]` de quem a população tem e o arquivo não leva (208, FR-11263).
 
-    Só a do **resultado**, que é publicada e fixa: a diferença entre ela e o arquivo precisa ser
-    dita. A dos convocados já se define por quem continua a caminho da matrícula.
+    A desistência só se diz na do **resultado**, que é publicada e fixa: a dos convocados já se
+    define por quem continua a caminho da matrícula. A renúncia à espera se diz nas duas, porque
+    falta um ato da comissão para ela virar desistência.
     """
-    if populacao.especie != nomes.RESULTADO:
-        return []
-    fora = inscricoes_fora_do_perfil(edital=edital)
+    if populacao.especie == nomes.CONVOCACAO:
+        inscricoes = [c.inscricao for c in _convocados(edital, populacao.referencia)]
+        fora = {}
+    else:
+        inscricoes = _classificadas(populacao)
+        fora = inscricoes_fora_do_perfil(edital=edital)
+    renunciaram = a_espera([inscricao.id for inscricao in inscricoes])
     return sorted(
-        (inscricao.protocolo, "desistiu da vaga neste curso")
-        for inscricao in _classificadas(populacao)
-        if inscricao.id in fora
+        (
+            inscricao.protocolo,
+            "desistiu da vaga neste curso"
+            if inscricao.id in fora
+            else "renúncia à vaga à espera de registro",
+        )
+        for inscricao in inscricoes
+        if inscricao.id in fora or inscricao.id in renunciaram
     )
 
 

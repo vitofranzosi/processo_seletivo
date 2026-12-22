@@ -255,9 +255,14 @@ def universo_da_chamada(*, edital, marco_id, lista_id, comunicacao_id, agora):
     for convocacao in convocacoes:
         por_inscricao.setdefault(convocacao.inscricao_id, convocacao)
     enderecos = enderecos_das_inscricoes(c.inscricao for c in por_inscricao.values())
+    from processo_seletivo.convocacao.application.renuncia import a_espera
+
+    renunciaram = a_espera(list(por_inscricao))
     linhas = []
     for convocacao in por_inscricao.values():
-        elegibilidade = elegibilidade_da_convocacao(convocacao, agora=agora)
+        elegibilidade = elegibilidade_da_convocacao(
+            convocacao, agora=agora, renunciou=convocacao.inscricao_id in renunciaram
+        )
         linhas.append(
             Linha(
                 convocacao.inscricao,
@@ -386,8 +391,11 @@ def universo_do_passo(*, edital, etapa_id, reenvio=False):
     )
 
 
-def elegibilidade_da_convocacao(convocacao, *, agora):
+def elegibilidade_da_convocacao(convocacao, *, agora, renunciou=False):
     """A convocação segue em curso? Lido dos seletores da `019`, sem reescrever regra (`D-003`).
+
+    `renunciou` é a renúncia à espera de registro (208, FR-11234): o aviso chamaria a responder
+    quem já respondeu. Vem de quem chama, que a lê por conjunto.
 
     Espera a convocação com `desfechos`, `comunicacoes` e `sucessoras` pré-carregados.
     """
@@ -398,6 +406,8 @@ def elegibilidade_da_convocacao(convocacao, *, agora):
         return nomes.NAO_ELEGIVEL_SUCEDIDA
     if desfecho_de(convocacao) is not None:
         return nomes.NAO_ELEGIVEL_DESFECHO
+    if renunciou:
+        return nomes.NAO_ELEGIVEL_RENUNCIA
     decorrido = nomes_da_convocacao.CONVOCADO_VENCIMENTO_DECORRIDO
     if estado_de(convocacao, agora=agora) == decorrido:
         return nomes.NAO_ELEGIVEL_VENCIDA
@@ -423,19 +433,24 @@ def universo_do_reenvio(anterior, *, motivo, agora):
         if estado in alcance
     ]
     enderecos = enderecos_das_inscricoes(d.inscricao for d in escolhidos)
-    convocacoes = {}
+    convocacoes, renunciaram = {}, {}
     if anterior.origem == nomes.CHAMADA:
+        from processo_seletivo.convocacao.application.renuncia import a_espera
+
         convocacoes = {
             c.id: c
             for c in Convocacao.objects.filter(
                 id__in=[d.convocacao_id for d in escolhidos if d.convocacao_id]
             ).prefetch_related("desfechos", "comunicacoes", "sucessoras")
         }
+        renunciaram = a_espera([c.inscricao_id for c in convocacoes.values()])
     linhas = []
     for destinatario in escolhidos:
         convocacao = convocacoes.get(destinatario.convocacao_id)
         elegibilidade = (
-            elegibilidade_da_convocacao(convocacao, agora=agora)
+            elegibilidade_da_convocacao(
+                convocacao, agora=agora, renunciou=convocacao.inscricao_id in renunciaram
+            )
             if convocacao is not None
             else nomes.ELEGIVEL
         )

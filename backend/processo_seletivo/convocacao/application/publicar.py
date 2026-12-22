@@ -117,6 +117,9 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
     maior = PublicacaoDeConvocados.objects.filter(edital=edital).aggregate(n=Max("numero"))["n"]
     numero = (maior or 0) + 1
 
+    from processo_seletivo.convocacao.application.renuncia import a_espera
+
+    renunciaram = a_espera({c.inscricao_id for c in em_vigor})
     por_recorte = {}
     for convocacao in em_vigor:
         versao = versoes[convocacao.versao_id]
@@ -135,6 +138,7 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
             vencimento=convocacao.vencimento,
             ja_publicada=convocacao.id in numero_de,
             agora=at,
+            renunciou=convocacao.inscricao_id in renunciaram,
         )
         pessoa = identidades[convocacao.inscricao_id]
         if avaliada.efeito is None:

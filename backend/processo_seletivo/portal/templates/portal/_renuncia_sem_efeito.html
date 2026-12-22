@@ -1,0 +1,5 @@
+{% comment %}
+A convocação que voltou a valer (208, FR-11235, FR-11256): a decisão antes da chamada, porque a
+pessoa que renunciou, ou que não reconhece a renúncia, precisa saber por que o prazo está de volta.
+{% endcomment %}
+<p class="aviso" role="status">{{ renuncia.titulo }}. {{ renuncia.frase }} <a href="{% url 'portal:renuncia' inscricao.id %}">Ver a decisão</a></p>

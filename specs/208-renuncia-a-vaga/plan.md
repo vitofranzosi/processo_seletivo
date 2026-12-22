@@ -82,7 +82,7 @@ backend/processo_seletivo/
 │   ├── models.py + migration                 # as duas tabelas e a coluna do desfecho
 │   ├── domain/{nomes,renuncia}.py            # novo: renuncia.py, admissão e situação, puro
 │   ├── application/
-│   │   ├── renuncia.py                       # novo: renunciar, registrar, tornar sem efeito, leituras
+│   │   ├── renuncia.py                       # novo: renunciar e as leituras; o registro e a decisão sem efeito em registro_da_renuncia.py
 │   │   └── {desfechar,convocar,comunicar,publicar,fluxo,selectors,documentos}.py
 │   └── management/commands/inventariar_desistencias.py
 ├── identidade/

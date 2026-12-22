@@ -57,7 +57,8 @@ A mensagem de sucesso nomeia **o ato praticado**, e nao "deu certo". Foi o defei
 {% elif acao == "convocacao" %}<p class="sucesso" role="status" tabindex="-1">Convocação praticada. O ato é imutável; corrigi-lo é sucedê-lo com motivo, e a anterior continua legível. {% include "interface/_resultado_da_comunicacao.html" %}</p>
 {% elif acao == "titulares" %}<p class="sucesso" role="status" tabindex="-1">{{ resultado.convocadas|length }} {{ resultado.convocadas|length|plural:"convocação praticada,convocações praticadas" }} num ato só, uma por pessoa. {% include "interface/_resultado_da_comunicacao.html" %}</p>
 {% elif acao == "pendentes" %}<p class="sucesso" role="status" tabindex="-1">{% include "interface/_resultado_da_comunicacao.html" %}</p>
-{% elif acao == "desfecho" or acao == "vencidos" %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "vencidos" %}{{ resultado.desfechos|length }} {{ resultado.desfechos|length|plural:"desfecho de não atendimento registrado,desfechos de não atendimento registrados" }}, um por convocação vencida.{% else %}Desfecho registrado.{% if resultado.encerradasJunto %} A desistência encerrou também {{ resultado.encerradasJunto|length }} {{ resultado.encerradasJunto|length|plural:"convocação,convocações" }} desta pessoa neste curso.{% endif %}{% endif %}
+{% elif acao == "renuncia_sem_efeito" %}<p class="sucesso" role="status" tabindex="-1">Renúncia {{ resultado.renuncia }} tornada sem efeito. A convocação voltou como estava, com o prazo de antes.{% if resultado.avisada %} A pessoa foi avisada por e-mail.{% else %} O aviso por e-mail não saiu: fale com a pessoa.{% endif %}</p>
+{% elif acao == "desfecho" or acao == "vencidos" or acao == "renuncia" %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "renuncia" %}Renúncia {{ resultado.renuncia }} registrada.{% if resultado.encerradasJunto %} Ela encerrou também {{ resultado.encerradasJunto|length }} {{ resultado.encerradasJunto|length|plural:"convocação,convocações" }} desta pessoa neste curso.{% endif %} Ninguém foi convocado por este registro.{% elif acao == "vencidos" %}{{ resultado.desfechos|length }} {{ resultado.desfechos|length|plural:"desfecho de não atendimento registrado,desfechos de não atendimento registrados" }}, um por convocação vencida.{% else %}Desfecho registrado.{% if resultado.encerradasJunto %} A desistência encerrou também {{ resultado.encerradasJunto|length }} {{ resultado.encerradasJunto|length|plural:"convocação,convocações" }} desta pessoa neste curso.{% endif %}{% endif %}
   {% if resultado.apuracaoSeguinte %}A apuração seguinte deste recorte foi emitida no mesmo ato: {{ resultado.apuracaoSeguinte.faltando }} a ocupar.{% elif resultado.apuracaoPendente %}A apuração seguinte não saiu com {% if acao == "vencidos" %}eles{% else %}ele{% endif %}: {{ resultado.apuracaoPendente.detalhe }} <a href="{% url 'interface:ocupacao' edital.id marco_id %}">Ir para a ocupação</a>.{% endif %}</p>
 {% elif acao == "pendencias_avisadas" %}<p class="sucesso" role="status" tabindex="-1">{{ resultado.alcancadas }} {{ resultado.alcancadas|plural:"aviso de pendência registrado,avisos de pendência registrados" }} para envio, um por pessoa. A mensagem sai pelo despacho dos avisos, e não neste clique; o prazo de ninguém mudou.{% for item in resultado.exclusoes %}{% if forloop.first %} Ficaram de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}</p>
 {% elif acao == "atestado" %}<p class="sucesso" role="status" tabindex="-1">Atestado de fato externo registrado. Ele não cancela matrícula: registre o desfecho de inércia citando-o.</p>
@@ -154,6 +155,7 @@ chamada. Os demais são contagens de **chamadas**, que são outra coisa.
     <ul class="resumo" aria-label="Chamadas deste recorte">
       <li><strong>{{ leitura.convocadas }}</strong>Pessoas convocadas</li>
       <li><strong>{{ leitura.porEstado.CONVOCADO_PRAZO_EM_CURSO }}</strong>Aguardando resposta</li>
+      {% if leitura.comRenuncia %}<li><strong>{{ leitura.comRenuncia }}</strong>Com renúncia a registrar</li>{% endif %}
       <li><strong>{{ leitura.respondidas }}</strong>Com desfecho registrado</li>
       <li><strong>{{ aptas }}</strong>Aptas para formalização</li>
     </ul>
@@ -298,8 +300,8 @@ alcançar: um botão sobre zero convocações seria um ato vazio.
     <li>{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }} · {% if linha.canal.publicacao %}publicada em {{ linha.comunicacao.referencia }}{% else %}enviada em {{ linha.enviadaEm|date:"d/m/Y H:i" }}{% endif %}, vencimento {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}</li>
     {% endfor %}
   </ol>
-  {% if vencidos.fora.emCurso or vencidos.fora.naoIniciado or vencidos.fora.semVencimento %}
-  <p class="nota">Ficam de fora{% if vencidos.fora.emCurso %}: {{ vencidos.fora.emCurso }} com o prazo em curso{% endif %}{% if vencidos.fora.naoIniciado %}; {{ vencidos.fora.naoIniciado }} com o prazo não iniciado, {{ leitura.canal.sem_comunicacao_no_vencido }}{% endif %}{% if vencidos.fora.semVencimento %}; {{ vencidos.fora.semVencimento }} sem vencimento, porque o Edital não publica prazo — registre essas uma a uma{% endif %}.</p>
+  {% if vencidos.fora.emCurso or vencidos.fora.naoIniciado or vencidos.fora.semVencimento or vencidos.fora.renunciaAguardando %}
+  <p class="nota">Ficam de fora{% if vencidos.fora.emCurso %}: {{ vencidos.fora.emCurso }} com o prazo em curso{% endif %}{% if vencidos.fora.naoIniciado %}; {{ vencidos.fora.naoIniciado }} com o prazo não iniciado, {{ leitura.canal.sem_comunicacao_no_vencido }}{% endif %}{% if vencidos.fora.semVencimento %}; {{ vencidos.fora.semVencimento }} sem vencimento, porque o Edital não publica prazo — registre essas uma a uma{% endif %}{% if vencidos.fora.renunciaAguardando %}; {{ vencidos.fora.renunciaAguardando }} com renúncia à espera de registro{% endif %}.</p>
   {% endif %}
   <dl class="dados-da-inscricao"><dt>O candidato lerá este fundamento</dt><dd>{{ vencidos.fundamento }} <span class="ajuda">(derivado)</span></dd></dl>
   <form method="post" action="{% url 'interface:nao-atendimento-dos-vencidos' edital.id marco_id %}" class="confirmar">
@@ -395,7 +397,8 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
   {% endcomment %}
   <article class="recorte chamada tom-{{ linha.passo.tom }}" id="convocacao-{{ linha.convocacao.id }}" aria-labelledby="chamada-{{ forloop.counter }}">
     <h3 id="chamada-{{ forloop.counter }}">{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }}
-      {% if linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<span class="situacao s-CANCELADO">{{ linha.canal.pastilha_sem_comunicacao }}</span>
+      {% if linha.renuncia %}<span class="situacao s-EM_REVISAO">Renúncia à espera de registro</span>
+      {% elif linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<span class="situacao s-CANCELADO">{{ linha.canal.pastilha_sem_comunicacao }}</span>
       {% elif linha.estado == "CONVOCADO_PRAZO_EM_CURSO" %}<span class="situacao s-PUBLICADO">Prazo em curso</span>
       {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}<span class="situacao s-EM_REVISAO">Vencimento decorrido</span>
       {% else %}<span class="situacao s-ENCERRADO">{{ linha.desfecho.get_especie_display }}</span>{% endif %}
@@ -405,7 +408,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     estado do prazo e do estado documental. A ação rotineira dele aparece só para quem a pratica; o
     passo orienta, e o comando continua decidindo (D-007).
     {% endcomment %}
-    <p class="passo-da-chamada"><span class="rotulo-do-passo">{% if linha.passo.tom == "feito" %}Situação{% else %}Próximo passo{% endif %}</span> {{ linha.passo.frase }}{% if linha.passo.acao == "conferir" and confere and linha.documentos %} <a class="acao acao-do-passo" href="{% url 'interface:documentos-da-convocacao' edital.id marco_id linha.convocacao.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Conferir os documentos</a>{% elif linha.passo.acao == "desfecho" and pode_emitir %} <span class="ajuda">O formulário do desfecho está aberto abaixo.</span>{% elif linha.passo.acao == "desfecho" or linha.passo.acao == "emitir" %}{% if not pode_emitir %} <span class="ajuda">É ato de quem conduz a convocação.</span>{% endif %}{% endif %}</p>
+    <p class="passo-da-chamada"><span class="rotulo-do-passo">{% if linha.passo.tom == "feito" %}Situação{% else %}Próximo passo{% endif %}</span> {{ linha.passo.frase }}{% if linha.passo.acao == "conferir" and confere and linha.documentos %} <a class="acao acao-do-passo" href="{% url 'interface:documentos-da-convocacao' edital.id marco_id linha.convocacao.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Conferir os documentos</a>{% elif linha.passo.acao == "desfecho" and pode_emitir %} <span class="ajuda">O formulário do desfecho está aberto abaixo.</span>{% elif linha.passo.acao == "desfecho" or linha.passo.acao == "emitir" or linha.passo.acao == "renuncia" %}{% if not pode_emitir %} <span class="ajuda">É ato de quem conduz a convocação.</span>{% endif %}{% endif %}</p>
     {% comment %}
     **Pendência registrada não é candidato avisado** (143, FR-5015 a FR-5018). A conferência
     pendente não gera aviso: o gesto da `134` é por recorte, e o que esta linha diz do aviso vem do
@@ -423,7 +426,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
       curso" aparecia duas vezes no mesmo cartão.
       {% endcomment %}
       {% if linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<dt>Situação</dt><dd>{{ linha.canal.situacao_sem_comunicacao }}</dd>
-      {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}<dt>Situação</dt><dd>Nenhum desfecho nasce do vencimento; registre o que a Administração concluiu</dd>
+      {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" and not linha.renuncia %}<dt>Situação</dt><dd>Nenhum desfecho nasce do vencimento; registre o que a Administração concluiu</dd>
       {% elif linha.desfecho %}<dt>Desfecho</dt><dd>{{ linha.desfecho.get_especie_display }}, registrado em {{ linha.desfecho.registrado_em|date:"d/m/Y H:i" }}: {{ linha.desfecho.fundamento }}</dd>{% endif %}
     </dl>
     {% comment %}
@@ -447,7 +450,8 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
       <p class="nota">{{ linha.convocacao.fundamento }}</p>
     </details>
 
-    {% if pode_emitir and not linha.desfecho %}
+    {% if linha.renuncia and pode_emitir %}{% include "interface/_renuncia_da_chamada.html" with n=forloop.counter|stringformat:"s" %}{% endif %}
+    {% if pode_emitir and not linha.desfecho and not linha.renuncia %}
 
     {% comment %}
     Aberto quando o desfecho é o passo — pronta ou vencida (143, FR-5013) —: quem chega pela
@@ -554,7 +558,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     fato externo, emitir de novo e corrigir continuam no cartão, com o mesmo formulário, e não
     competem com o passo. Aberta uma, ela ocupa a largura do cartão.
     {% endcomment %}
-    {% if pode_emitir and not linha.desfecho or pode_convocar or pode_emitir and linha.apto and desistencia_no_curso %}
+    {% if linha.renuncia %}{% elif pode_emitir and not linha.desfecho or pode_convocar or pode_emitir and linha.apto and desistencia_no_curso %}
     <div class="outras-acoes" role="group" aria-label="Outras ações desta chamada">
     {% if pode_emitir and not linha.desfecho %}
     {% comment %}

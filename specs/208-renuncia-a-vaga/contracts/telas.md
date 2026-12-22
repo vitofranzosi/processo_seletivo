@@ -42,7 +42,7 @@ Quadro com a seleção, o curso, o protocolo da inscrição e as listas em que e
 **O que acontece se você renunciar**
 
 - Você deixa de concorrer à vaga em **‹curso›**, em todas as listas desta inscrição: ‹listas›.
-- Você não será convocado de novo para esse curso neste Edital.
+- Você não receberá nova convocação para esse curso neste Edital.
 - **Você não poderá desfazer a renúncia.**
 - O envio de documentos desta convocação se encerra.
 - Depois do registro pela comissão, a vaga pode ser oferecida a outra pessoa, em outro ato.
@@ -99,7 +99,9 @@ Na gestão, o cartão diz "Renúncia de ‹data›, protocolo ‹REN›: Process
 
 ## 5. Gestão: o cartão
 
-Os três formulários abrem no próprio cartão, como o do desfecho hoje, e passam pela conferência do texto que já existe.
+Os três formulários ficam no próprio cartão, como o do desfecho hoje, e passam pela conferência do texto que já existe. O botão do
+registro não pede campo: leva direto à conferência, onde estão o que muda, o complemento opcional e as caixas de ciência. A decisão
+sem efeito pede a hipótese e o motivo no cartão, e a conferência mostra o texto como a pessoa o lerá.
 
 Passo, antes de qualquer outro:
 

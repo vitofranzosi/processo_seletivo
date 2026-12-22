@@ -254,6 +254,10 @@ TABELAS_APPEND_ONLY = (
     # O comunicado do Edital publicado (192, FR-9435, FR-9477). O rascunho fica fora: não é dado
     # normativo, e muda.
     "comunicados_comunicado",
+    # A renúncia da pessoa convocada e a decisão que a torna sem efeito (208, FR-11230). É a prova
+    # de que ela abriu mão da vaga: reescrevê-la tiraria a vaga de quem não a renunciou.
+    "convocacao_renunciaavaga",
+    "convocacao_renunciasemefeito",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

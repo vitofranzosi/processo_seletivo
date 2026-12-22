@@ -503,6 +503,20 @@ class Gerado:
     exportacao: ExportacaoDeFormalizacao
 
 
+def _conferir_as_renuncias(pessoas):
+    """Ninguém do pacote renunciou enquanto os arquivos eram lidos (208, D-015).
+
+    **A trava da Inscrição é tomada aqui, no fim, e em ordem de identificador**: ler os arquivos
+    demora, e segurá-la desde o começo pararia o portal dessas pessoas. `FOR SHARE` conflita com o
+    `FOR UPDATE` da renúncia, e os dois casos ficam certos — a que confirmou antes é vista aqui; a
+    que espera encontra o pacote já registrado quando a trava solta.
+    """
+    from processo_seletivo.convocacao.application.renuncia import travar_e_ler_a_espera
+
+    if travar_e_ler_a_espera([pessoa.inscricao_id for pessoa in pessoas]):
+        raise VerificacaoDefasada()
+
+
 def _montar(
     actor,
     compor,
@@ -540,6 +554,7 @@ def _montar(
                 pessoas=leituras,
             )
             verificar_antes(verificacao)
+            _conferir_as_renuncias(pessoas)
             agora = timezone.now()
             identificador = uuid.uuid4()
             pacote.acrescentar_manifesto(
