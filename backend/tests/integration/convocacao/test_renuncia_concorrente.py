@@ -16,6 +16,10 @@ from processo_seletivo.convocacao.models import (
     RenunciaAVaga,
     RenunciaSemEfeito,
 )
+from processo_seletivo.formalizacao.application import exportar
+from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
+from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
+from processo_seletivo.seguranca.domain import Actor
 from tests.fixtures.bolsista import RECORTES
 from tests.fixtures.documentos_da_convocacao import (
     apresentar,
@@ -25,6 +29,11 @@ from tests.fixtures.documentos_da_convocacao import (
     montar,
 )
 from tests.fixtures.duas_listas import montar_duas_listas
+from tests.fixtures.formalizacao import (
+    definir_documentos,
+    designar_direto,
+    montar_cenario_da_formalizacao,
+)
 from tests.fixtures.renuncia import (
     assinatura_de,
     codigo_da_renuncia,
@@ -187,3 +196,29 @@ def test_renunciar_e_enviar_documento(
         apresentar(pessoa, convocacao, pedido["id"])
     assert recusa.value.code == nomes.RENUNCIA_CONFIRMADA
     assert ApresentacaoDeDocumento.objects.count() == guardados
+
+
+def test_renunciar_e_gerar_o_pacote_nunca_valem_os_dois(
+    gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """FR-11236: ou os dados não saem, ou o pacote sai e o portal recusa a renúncia."""
+    cenario = montar_cenario_da_formalizacao(
+        gestor, api_client, manager_headers, process_payload, aptas=1
+    )
+    definir_documentos(cenario.edital, gestor)
+    designar_direto(cenario.edital, "rui")
+    rui = Actor("rui", "cefor", frozenset({nomes_da_formalizacao.CAPACIDADE}))
+    [(inscricao, _)] = cenario.aptas
+
+    renuncia, pacote = _ao_mesmo_tempo(
+        pronta(inscricao),
+        lambda: exportar.exportar_pessoa(
+            rui, edital_id=cenario.edital.id, inscricao_id=inscricao.id
+        ).arquivo.close(),
+    )
+
+    assert sorted([renuncia == "ok", pacote == "ok"]) == [False, True]
+    assert RenunciaAVaga.objects.count() == (1 if renuncia == "ok" else 0)
+    assert (ultima_saida(edital=cenario.edital, inscricao_id=inscricao.id) is None) == (
+        renuncia == "ok"
+    )

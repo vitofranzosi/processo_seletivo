@@ -19,11 +19,11 @@ DESLIGADA = "desligada"
 SEM_CONVOCACAO = "sem_convocacao"
 RENUNCIA_EXISTENTE = "renuncia_existente"
 PROCESSO_ENCERRADO = "processo_encerrado"
-VAGA_ACEITA = "vaga_aceita"
+DEPOIS_DA_PASSAGEM = "depois_da_passagem"
 MENOR_DE_IDADE = "menor_de_idade"
 
 #: As que a página troca pela orientação de falar com o atendimento; as outras nada mostram.
-ORIENTAM_AO_ATENDIMENTO = (VAGA_ACEITA, MENOR_DE_IDADE)
+ORIENTAM_AO_ATENDIMENTO = (DEPOIS_DA_PASSAGEM, MENOR_DE_IDADE)
 
 # --- O estado de cada convocação alcançada ------------------------------------------------------
 EM_ABERTO = "EM_ABERTO"
@@ -53,11 +53,23 @@ def e_menor(nascimento, hoje):
     return hoje.year - nascimento.year - (0 if fez_aniversario else 1) < MAIORIDADE
 
 
-def motivo_da_recusa(*, ligada, estados, ha_renuncia_valida, processo_final, nascimento, hoje):
+def motivo_da_recusa(
+    *,
+    ligada,
+    estados,
+    ha_renuncia_valida,
+    processo_final,
+    nascimento,
+    hoje,
+    saiu_depois_do_aceite=False,
+):
     """O primeiro motivo por que a renúncia não é admitida, ou `""` quando é (contrato, `admissao`).
 
     `estados` são os das convocações visíveis que a renúncia alcançaria. **A ordem é decisão**: quem
     já renunciou lê a situação da renúncia, e não que o Processo se encerrou.
+
+    `saiu_depois_do_aceite` é a passagem dos dados ao setor da matrícula **posterior** à inclusão: a
+    partir dela a desistência envolve quem o GPS não avisa, e só a comissão a registra (FR-11212).
     """
     if ha_renuncia_valida:
         return RENUNCIA_EXISTENTE
@@ -68,8 +80,8 @@ def motivo_da_recusa(*, ligada, estados, ha_renuncia_valida, processo_final, nas
         return SEM_CONVOCACAO
     if processo_final:
         return PROCESSO_ENCERRADO
-    if COM_INCLUSAO in estados:
-        return VAGA_ACEITA
+    if COM_INCLUSAO in estados and saiu_depois_do_aceite:
+        return DEPOIS_DA_PASSAGEM
     if e_menor(nascimento, hoje):
         return MENOR_DE_IDADE
     return ""
@@ -86,6 +98,7 @@ def declaracao(*, curso, edital):
 __all__ = [
     "A_ESPERA",
     "COM_INCLUSAO",
+    "DEPOIS_DA_PASSAGEM",
     "DESLIGADA",
     "EM_ABERTO",
     "MENOR_DE_IDADE",
@@ -96,7 +109,6 @@ __all__ = [
     "SEM_CONVOCACAO",
     "SEM_EFEITO",
     "SEM_REGISTRO",
-    "VAGA_ACEITA",
     "declaracao",
     "e_menor",
     "motivo_da_recusa",

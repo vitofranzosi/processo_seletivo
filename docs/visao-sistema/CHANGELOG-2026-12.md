@@ -990,3 +990,13 @@ Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge
 - O conceito "Relatório do Edital" ganhou a "Distribuição geográfica dos inscritos", no todo e por curso, na página e no PDF.
 - **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
 - **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a renúncia à vaga pelo portal (208)
+
+Descrita na branch `claude/208-4-renuncia-de-quem-aceitou`, antes do merge dos quatro PRs.
+
+- Seção nova, `#renuncia-a-vaga`, na página da convocação: como a pessoa renuncia, o que a comissão registra, o alcance, quem já aceitou e o que fica guardado.
+- **O selo é Parcial, e não Implementado**: a função está desligada em produção até as respostas institucionais PN-1 a PN-7.
+- "Desistir pelo portal" sai das lacunas e do que faltava da 156. Aceitar pelo portal continua lacuna.
+- **Pendente:** o leitor de tela e o teste com o público. Os números da Maturidade não foram recontados; as tabelas append-only passam a 91 no merge.
+- **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que os PRs estiverem na `main`. Os rascunhos dos tutoriais estão em `specs/208-renuncia-a-vaga/rascunho-dos-tutoriais.md`.

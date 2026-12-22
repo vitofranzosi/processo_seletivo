@@ -16,12 +16,15 @@ inscrição — quem chegou aqui por engano sai sem ler nada, e quem quer renunc
 <dl class="campos campos-em-grade">
   <dt>Inscrição</dt><dd>{{ inscricao.protocolo }}</dd>
   <dt>{% if listas|length == 1 %}Lista{% else %}Listas{% endif %}</dt><dd>{{ listas|join:"; " }}</dd>
+  {% if convocacoes|length > 1 %}<dt>Convocações que se encerram</dt><dd>{% for c in convocacoes %}{{ c.lista }} ({{ c.chamada }}ª chamada){% if not forloop.last %}; {% endif %}{% endfor %}</dd>{% endif %}
 </dl>
 
 <div class="aviso consequencias">
   <h2>O que acontece se você renunciar</h2>
   <ul>
     <li>Você deixa de concorrer à vaga em <strong>{{ curso }}</strong>, em todas as listas desta inscrição.</li>
+    {% for c in aceitas %}<li>A vaga que você já aceitou em <strong>{{ c.lista }}</strong>, com aceite registrado em {{ c.aceita_em|date:"d/m/Y" }}, deixa de ser sua.</li>{% endfor %}
+    {% if aceitas and em_aberto %}<li>A renúncia vale também para a convocação em {% for c in em_aberto %}{{ c.lista }}{% if not forloop.last %}; {% endif %}{% endfor %}. <strong>Se você quer continuar com a vaga já aceita, não renuncie.</strong></li>{% endif %}
     <li>Você não receberá nova convocação para esse curso neste Edital.</li>
     <li><strong>Você não poderá desfazer a renúncia.</strong></li>
     <li>O envio de documentos desta convocação se encerra.</li>

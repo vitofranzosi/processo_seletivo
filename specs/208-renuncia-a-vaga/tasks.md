@@ -136,7 +136,9 @@ próprio. Antes de criar um teste, conferir se o arquivo já existe.
 - [x] T042 Emendas na `010` (FR-084), `029` (FR-373), `050` (FR-878), `115` (FR-3578), `134` (FR-4606) e `178` (FR-8150);
   `test_situacoes_de_mensagem.py` com dez situações no código, e onze na norma (FR-11245)
 - [x] T043 Jornada no navegador, em `navegador/test_jornada_da_renuncia.py`: teclado, sem script, 375 px (UX-2903, SC-5007)
-- [ ] T044 Guia do GPS, "Entenda o ato" e a Visão do Sistema
+- [x] T044 Guia do GPS, "Entenda o ato" e a Visão do Sistema. O Guia proíbe tutorial de função desligada em produção: os três
+  textos estão em [`rascunho-dos-tutoriais.md`](rascunho-dos-tutoriais.md) e entram com a liberação. "Entenda o ato" não mudou,
+  pela mesma razão: o texto é estático e descreveria em produção o que ela não oferece
 
 **Checkpoint**: a pessoa em convocação aberta renuncia, e a comissão registra ou trata a exceção. PR próprio.
 
@@ -144,9 +146,9 @@ próprio. Antes de criar um teste, conferir se o arquivo já existe.
 
 ## PR 4 — A renúncia de quem já aceitou (US6)
 
-- [ ] T045 [US6] Admissão com inclusão até a passagem, e a orientação depois dela (FR-11212, FR-11213)
-- [ ] T046 [US6] Textos de vaga já aceita nas consequências, e as convocações nomeadas quando há mais de uma (FR-11221)
-- [ ] T047 [US6] Testes dos três cenários e da corrida entre renunciar e gerar pacote (FR-11236)
+- [x] T045 [US6] Admissão com inclusão até a passagem, e a orientação depois dela (FR-11212, FR-11213)
+- [x] T046 [US6] Textos de vaga já aceita nas consequências, e as convocações nomeadas quando há mais de uma (FR-11221)
+- [x] T047 [US6] Testes dos três cenários e da corrida entre renunciar e gerar pacote (FR-11236)
 
 ---
 

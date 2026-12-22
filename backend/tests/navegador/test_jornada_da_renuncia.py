@@ -25,6 +25,7 @@ from django.core import mail  # noqa: E402
 from django.test import Client  # noqa: E402
 from django.urls import reverse  # noqa: E402
 
+from processo_seletivo.convocacao.domain import nomes  # noqa: E402
 from processo_seletivo.convocacao.models import (  # noqa: E402
     Convocacao,
     DesfechoDaConvocacao,
@@ -254,3 +255,61 @@ def test_a_375_pixels_nada_rola_para_o_lado(navegador, live_server, cenario):
     expect(comissao.locator("#conferir-o-texto")).to_be_visible()
     _cabe_na_largura(comissao)
     _capturar(comissao, "25-celular-gestao-conferencia")
+
+
+SEM_NOME = """
+() => [...document.querySelectorAll('main a[href], main button, main input:not([type=hidden])')]
+  .filter((e) => {
+    const rotulos = [...(e.labels || [])].map((r) => r.textContent.trim()).join('');
+    return !(e.textContent.trim() || e.getAttribute('aria-label') || rotulos);
+  })
+  .map((e) => e.outerHTML)
+"""
+TITULOS = "() => [...document.querySelectorAll('h1,h2,h3,h4')].map((t) => Number(t.tagName[1]))"
+
+
+def _anuncia_o_que_e(pagina):
+    """O que o leitor de tela usa para andar: um `h1`, níveis sem salto, e controle com nome."""
+    titulos = pagina.evaluate(TITULOS)
+    assert titulos.count(1) == 1, titulos
+    assert all(b - a <= 1 for a, b in zip(titulos, titulos[1:], strict=False)), titulos
+    assert pagina.evaluate(SEM_NOME) == []
+
+
+@pytest.mark.parametrize(("largura", "altura"), [(1280, 900), (320, 640)])
+def test_quem_ja_aceitou_le_que_deixa_a_vaga_aceita(
+    navegador, live_server, cenario, largura, altura
+):
+    """A US6, e a 320 px: é a largura de quem amplia a tela a 400% (SC-5007)."""
+    aceita = Convocacao.objects.get(inscricao_id=cenario.pessoa, lista_id=LISTA_PPI)
+    cenario.desfechar(aceita.id, nomes.ACEITE, chave="208-aceite")
+    pessoa = _da_pessoa(navegador, live_server, cenario, largura=largura, altura=altura)
+
+    def conferir(rotulo):
+        _cabe_na_largura(pessoa)
+        _anuncia_o_que_e(pessoa)
+        _capturar(pessoa, f"3{rotulo}-aceite-{largura}")
+
+    pessoa.goto(_endereco(live_server, "convocacao", cenario))
+    expect(pessoa.get_by_text("ainda pode desistir dela")).to_be_visible()
+    conferir("0-convocacao")
+    pessoa.get_by_role("link", name="Desistir desta vaga").click()
+    expect(pessoa.get_by_text("continuar com a vaga já aceita, não renuncie")).to_be_visible()
+    conferir("1-consequencias")
+    pessoa.get_by_role("button", name="Continuar e receber o código").click()
+    pessoa.get_by_label("Código recebido por e-mail").fill(_codigo())
+    pessoa.get_by_role("checkbox").check()
+    conferir("2-confirmar")
+    pessoa.get_by_role("button", name="Confirmar minha renúncia à vaga").click()
+    expect(pessoa.get_by_role("heading", name="Você renunciou a esta vaga")).to_be_visible()
+    conferir("3-renuncia")
+
+    comissao = _da_comissao(navegador, live_server, largura=max(largura, 375), altura=altura)
+    destino = reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
+    comissao.goto(f"{live_server.url}{destino}?lista={LISTA_PPI}")
+    # O pacote já não a leva (FR-11236): dizer "apta" aqui contradiria a tela da formalização.
+    expect(comissao.get_by_text("Apto para formalização")).to_have_count(0)
+    comissao.get_by_role("button", name="Registrar a renúncia").click()
+    expect(comissao.locator("#conferir-o-texto")).to_be_visible()
+    _cabe_na_largura(comissao)
+    _capturar(comissao, f"34-aceite-gestao-{largura}")
