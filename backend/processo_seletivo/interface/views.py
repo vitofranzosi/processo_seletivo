@@ -4692,7 +4692,7 @@ def _conferencia_do_ato(agregado, operacao):
     return itens
 
 
-def _destinos_do_marco(edital, marco, *, pode_classificar, pode_divulgar, tem_ordem):
+def _destinos_do_marco(edital, marco, *, sorteia, pode_classificar, pode_divulgar, tem_ordem):
     """Para onde este marco leva **aquele** ator, e nada além.
 
     Um destino entra se, e só se, quem está olhando o alcança — que é o princípio que esta tela já
@@ -4708,7 +4708,9 @@ def _destinos_do_marco(edital, marco, *, pode_classificar, pode_divulgar, tem_or
     if pode_classificar:
         # **O marco que ordena por sorteio abre a tela do sorteio** (021, D-013): o rótulo diz o
         # que se vai encontrar, e "ordenação" nomearia um recálculo que aquele marco não tem.
-        if marco.get("drawMethod"):
+        # `sorteia` vem resolvido de quem tem o conteúdo: o marco que usa o método comum do Edital
+        # não tem `drawMethod` próprio (030, FR-429).
+        if sorteia:
             destinos.append(
                 {
                     "rotulo": marco.get("name") or "",
@@ -4814,6 +4816,9 @@ def _marcos_publicados(edital, ator=None):
             destinos = _destinos_do_marco(
                 edital,
                 marco,
+                sorteia=marcos.marco_ordena_por_sorteio(
+                    conteudo, perfil_id=perfil.get("id"), marco_id=marco.get("id")
+                ),
                 pode_classificar=pode_classificar,
                 pode_divulgar=pode_divulgar,
                 tem_ordem=bool((resumo.get(str(marco.get("id"))) or {}).get("ordem")),

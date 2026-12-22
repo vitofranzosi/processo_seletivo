@@ -18,6 +18,7 @@ resultado do marco, a convocação para as vagas — se diz "no ato", e não se 
 from dataclasses import dataclass, field
 
 from processo_seletivo.editais.domain import etapas as etapas_do_edital
+from processo_seletivo.editais.domain import marcos as marcos_do_edital
 from processo_seletivo.editais.domain import modelos_de_etapa
 from processo_seletivo.editais.domain.validation import CONFERENCIA_DO_RECURSO
 from processo_seletivo.publicacoes.infrastructure import pdf
@@ -248,9 +249,17 @@ def _publicacoes_da_etapa(snapshot, etapa):
 # --- o marco -----------------------------------------------------------------------------------
 
 
-def _resumo_do_marco(marco, etapas):
-    """A linha do marco (FR-10128): como ordena, se corta, a que Etapa leva."""
-    partes = ["ordem por sorteio" if marco.get("drawMethod") else "ordem pela nota final"]
+def _resumo_do_marco(snapshot, perfil, marco, etapas):
+    """A linha do marco (FR-10128): como ordena, se corta, a que Etapa leva.
+
+    **Pela resolução, e não pela chave do marco** (030, FR-429). O marco que usa o método comum do
+    Edital não tem `drawMethod` próprio, e ler só essa chave fazia o mapa dizer "ordem pela nota
+    final" dos três modelos do GPS por sorteio (achado de 22/12/2026).
+    """
+    sorteia = marcos_do_edital.marco_ordena_por_sorteio(
+        snapshot, perfil_id=perfil.get("id"), marco_id=marco.get("id")
+    )
+    partes = ["ordem por sorteio" if sorteia else "ordem pela nota final"]
     regra = marco.get("cutRule")
     if isinstance(regra, dict):
         partes.append("corta")
@@ -454,7 +463,7 @@ def mapa(snapshot, pendencias, registros, url_da_etapa):
                     categoria=f"Marco {numero_do_marco}",
                     titulo=marco.get("name") or marco.get("code") or "Marco",
                     quando="",
-                    resumo=_resumo_do_marco(marco, etapas),
+                    resumo=_resumo_do_marco(snapshot, perfil, marco, etapas),
                     frases_do_documento=_frases_do_marco(snapshot, perfil, marco, etapas),
                     participa=(
                         "quem chegou até aqui, cada um na lista em que ainda concorre."
