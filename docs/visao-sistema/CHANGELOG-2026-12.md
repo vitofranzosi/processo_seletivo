@@ -929,3 +929,11 @@ O #661 (as ações por intenção no Centro) saiu do rascunho e entrou na `main`
 - **A primeira dobra a 1440 × 900 continua aberta**, e o usuário aceitou entrar assim: o cartão começa em y = 931 no C13 do Elaborador, e o teste que mede isso segue como falha esperada estrita (UX-1701 contra R-011).
 - **A validação com a equipe continua pendente.** O que mudou é só que o cartão já está no sistema para ela olhar.
 - A trilha do topo, a linha da 198 no README e a frase da Maturidade que dizia "segue em rascunho" foram corrigidas. O texto do incremento B na Visão não mudou.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a QE-6 da suspensão das inscrições, decidida
+
+O usuário decidiu em 22/12/2026 a QE-6 da spec 194: com as inscrições suspensas, quem já enviou a inscrição e está num caso de CPF coincidente **continua podendo mandar o documento de identificação**. É a recomendação da spec, e o que o código já fazia desde o merge da 193; nenhum comportamento mudou.
+
+- A linha da QE-6 saiu de *Decisões que só o usuário toma*, e a seção da suspensão passou a dizer a regra em vez da pendência. Ali resta a SC-3405, a validação com pessoas.
+- A spec a encodou na FR-9663, e o guardião que impede os demais atos de lerem a suspensão passou a cobrir o app das coincidências.
+- **Nenhuma tela foi percorrida**, porque nenhuma mudou.
