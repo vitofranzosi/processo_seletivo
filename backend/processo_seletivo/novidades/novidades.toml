@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "um-nome-para-cada-tarefa"
+data = 2026-12-22
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Cada tarefa com o mesmo nome em todas as telas"
+resumo = """
+O que o Edital chama de "Classificar a lista" agora tem esse nome em Minhas atividades, no botão e
+na confirmação. E o nome da página diz o canal: aviso é e-mail, comunicado fica na página do Edital.
+Você não precisa adivinhar se dois nomes são a mesma coisa.
+"""
+exemplo = """
+Em Minhas atividades, a presidente lê "Definir até onde se chama", do Edital 12/2026, clica em
+Definir e encontra o mesmo nome na tela. Quem conhecia o nome antigo o acha em letra pequena: "no
+GPS: emitir o corte".
+"""
+destino = "interface:minhas-etapas"
+prs = [679, 685]
+specs = []
+
+[[nota]]
 id = "modelos-que-vem-com-o-gps"
 data = 2026-12-21
 categoria = "novidade"
