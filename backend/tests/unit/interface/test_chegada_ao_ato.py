@@ -125,7 +125,7 @@ def test_cada_providencia_da_convocacao_leva_a_secao_do_seu_ato():
         em_curso=1,
     )
     assert _urls(providencias) == {
-        "Emitir 1 comunicação": "/convocacao?lista=1#pendentes",
+        "Enviar 1 mensagem de convocação": "/convocacao?lista=1#pendentes",
         "Registrar o não atendimento de 1 convocação vencida": "/convocacao?lista=1#vencidos",
         "Registrar o desfecho de 2 convocações prontas": "/convocacao?lista=1#chamada-3",
         "Conferir os documentos de 1 convocação": "/convocacao?lista=1#chamadas",
@@ -161,7 +161,7 @@ def test_o_fragmento_nao_muda_situacao_ato_responsavel_nem_ordem():
     assert [sem_fragmento(c) for c in providencias] == [
         (
             a.PENDENTE,
-            "Emitir 1 comunicação",
+            "Enviar 1 mensagem de convocação",
             a.CONDUZ,
             "o prazo não começou a correr",
             1,
@@ -185,7 +185,7 @@ def test_o_fragmento_nao_muda_situacao_ato_responsavel_nem_ordem():
         ),
         (a.PENDENTE, "Convocar 1 titular", a.CONDUZ, "", 1, "/convocacao?lista=1"),
     ]
-    assert resumo.ato == "Emitir 1 comunicação"
+    assert resumo.ato == "Enviar 1 mensagem de convocação"
 
 
 def test_o_impedimento_e_o_feito_ficam_sem_fragmento():

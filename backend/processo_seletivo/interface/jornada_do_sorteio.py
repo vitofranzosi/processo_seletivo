@@ -122,8 +122,9 @@ class Passo:
     @property
     def jargao(self):
         """O nome no GPS só aparece quando é jargão (FR-4729 da `136`): "Realizar o sorteio — no
-        GPS: sorteio" não ensinaria nada."""
-        return self.chave in conceitos.JARGAO
+        GPS: sorteio" não ensinaria nada; "Congelar a relação — no GPS: congelar a relação", desde a
+        U2, também não."""
+        return self.chave in conceitos.JARGAO and not conceitos.repete_o_termo(self.chave)
 
     @property
     def celulas(self):

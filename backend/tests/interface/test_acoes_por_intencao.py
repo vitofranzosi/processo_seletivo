@@ -65,12 +65,12 @@ def test_quem_pratica_tudo_le_as_cinco_intencoes_na_ordem():
     # O nome do GPS ao lado, em tom menor (FR-10021).
     assert por_chave["corrigir"].linhas[0].detalhe.startswith("por Retificação")
     assert [linha.rotulo for linha in por_chave["informar"].linhas] == [
-        "Comunicado do Edital",
-        "Aviso aos candidatos",
+        "Comunicados na página do Edital",
+        "Avisos por e-mail aos candidatos",
     ]
     assert [linha.detalhe for linha in por_chave["informar"].linhas] == [
-        "na página pública",
-        "e-mail sobre um resultado ou chamada",
+        "informação pública, para todos",
+        "sobre um resultado ou chamada",
     ]
     assert por_chave["inscricoes"].rotulo == "Ver as inscrições recebidas (3)"
     assert por_chave["suspensao"].linhas[0].detalhe.startswith("reversível")

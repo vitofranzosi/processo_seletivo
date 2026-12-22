@@ -141,7 +141,7 @@ class TestOsEstadosDistintos:
         pagina = abrir(client, edital).content.decode()
 
         assert vencimento.strftime("%d/%m/%Y %H:%M") in pagina
-        assert "contado do envio da comunicação" in pagina
+        assert "contado do envio da mensagem de convocação" in pagina
 
     def test_a_fila_esgotada_nao_oferece_botao_que_esta_feature_nao_cumpre(
         self, client, seletor_ligado, cenario_da_tela, gestor
@@ -221,7 +221,9 @@ class TestAConfirmacaoAntesDoAtoIrreversivel:
         assert resposta.status_code == 302
         pagina = client.get(resposta["Location"]).content.decode()
         assert "Convocação praticada" in pagina
-        assert "Apuração emitida" not in pagina, "a frase da 016 não pode aparecer aqui"
+        assert "Definido quem ocupa cada vaga" not in pagina, (
+            "a frase da 016 não pode aparecer aqui"
+        )
 
 
 class TestOVocabularioDaTela:

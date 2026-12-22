@@ -16,8 +16,16 @@ sendo editar uma tabela daqui.
 o template — texto que chega por variável escaparia dela calado. O teste destes conceitos prende a
 ausência.
 
-Os nomes simples vêm **antes** do termo do GPS, que continua à vista ("no GPS: congelar a relação"):
+Os nomes simples vêm **antes** do termo do GPS, que continua à vista ("no GPS: emitir a ordem"):
 o vocabulário do domínio não é trocado, só deixa de ser a primeira coisa que a pessoa precisa saber.
+
+**Um nome para cada ato, em toda a gestão** (U2 da auditoria de experiência operacional de
+17/12/2026, achados B7 e B8; nomes escolhidos pelo usuário em 22/12/2026, registrados em
+`doc/decisao-um-nome-para-cada-ato-2026-12-22.md`). O Centro dizia "Classificar a lista", e Minhas
+atividades e as telas dos atos diziam "Emitir a ordem". Agora `simples` é o nome do ato em todo
+lugar — o Centro, Minhas atividades, o título, o botão, a mensagem de sucesso e "Próximo nesta
+lista" —, e o termo do GPS fica só na linha pequena "no GPS: …". `CANAIS`, no fim, faz o mesmo para
+as páginas que avisam, comunicam e publicam.
 """
 
 from processo_seletivo.interface import andamento as a
@@ -91,14 +99,15 @@ SINAIS = {CONCLUIDA: "✓", EM_CURSO: "◐", NAO_INICIADA: "○", NAO_SE_APLICA:
 #: demanda (FR-4736, FR-4743).
 CONCEITOS = {
     a.RELACAO: {
-        "simples": "Fixar os participantes",
+        "simples": "Congelar a relação",
         "termo": "congelar a relação",
         "curta": "Publica, para cada lista, quem participa do sorteio e com que número — e isso "
         "não muda mais.",
-        "porque": "Encerrar as inscrições impede que entre gente nova; fixar a lista antes de a "
-        "semente existir impede que alguém a monte já sabendo o resultado.",
-        "ao_confirmar": "Irreversível: corrigir exige Retificação e uma relação nova. Fixe todas "
-        "as listas do marco antes de obter a semente — depois dela, a relação é recusada.",
+        "porque": "Encerrar as inscrições impede que entre gente nova; congelar a relação antes de "
+        "a semente existir impede que alguém a monte já sabendo o resultado.",
+        "ao_confirmar": "Irreversível: corrigir exige Retificação e uma relação nova. Congele a "
+        "relação de todas as listas do marco antes de obter a semente — depois dela, a relação é "
+        "recusada.",
     },
     a.SEMENTE: {
         "simples": "Obter a semente pública",
@@ -139,10 +148,13 @@ CONCEITOS = {
         "deferido tornaria o corte obsoleto.",
     },
     a.APURACAO: {
-        "simples": "Distribuir as vagas entre as listas",
+        # "Distribuir as vagas entre as listas" sugeria que a comissão reparte as cotas, e quem as
+        # reparte é o Edital (escolha do usuário em 22/12/2026). A frase diz quem faz o quê.
+        "simples": "Definir quem ocupa cada vaga",
         "termo": "apurar a ocupação",
-        "curta": "Cruza ampla concorrência e cotas e decide que vaga cada pessoa alcançada ocupa, "
-        "sem contar ninguém duas vezes.",
+        "curta": "O GPS aplica a regra do Edital e da lei: cruza ampla concorrência e cotas e "
+        "indica que vaga cada pessoa alcançada ocupa, sem contar ninguém duas vezes. A comissão "
+        "confere e confirma; não escolhe.",
         "porque": "Quem está bem colocado na ampla ocupa pela ampla, e a vaga da cota passa ao "
         "próximo da cota. A convocação chama quem a apuração indicou.",
         "ao_confirmar": "Uma desistência ou um corte novo tornam a apuração obsoleta, e ela é "
@@ -172,8 +184,8 @@ CONCEITOS = {
         "desfecho.",
         "porque": "É a passagem da classificação para a vaga ocupada. Quem não responde no prazo "
         "tem o não atendimento registrado, e a fila anda.",
-        "ao_confirmar": "Convocação e comunicação são atos registrados. A matrícula acontece fora "
-        "do GPS.",
+        "ao_confirmar": "Convocação, mensagem de convocação e publicação são atos registrados. A "
+        "matrícula acontece fora do GPS.",
     },
     a.CONFERIR: {
         "simples": "Conferir os documentos",
@@ -219,12 +231,21 @@ for _natureza in (a.ALOCAR, a.DISTRIBUIR, a.AVALIAR, a.CONSOLIDAR, a.REAVALIAR):
     CONCEITOS[_natureza] = CONCEITOS[a.ETAPA]
 
 #: Os atos cujo nome no GPS é jargão: a providência mostra primeiro o nome simples, e o do GPS
-#: depois, como "no GPS: …" (FR-4729).
+#: depois, como "no GPS: …" (FR-4729). Desde a U2 (22/12/2026) o nome da relação é o próprio termo:
+#: ela continua aqui, para que toda frase da derivação vire o nome, e `repete_o_termo` tira o
+#: "no GPS: congelar a relação", que repetiria o título.
 JARGAO = frozenset({a.RELACAO, a.SEMENTE, a.ORDEM, a.CORTE, a.APURACAO})
+
+
+def repete_o_termo(chave):
+    """O nome escolhido é o próprio termo do GPS: o "no GPS: …" só repetiria o título."""
+    dados = CONCEITOS[chave]
+    return dados["termo"].lower() == dados["simples"].lower()
+
 
 #: **Os atos da vaga sem quem a ocupe já têm nome próprio** (155, FR-6321, UX-602), e não são a
 #: apuração: a derivação os põe na natureza dela só para que caiam na fase das vagas. Trocá-los
-#: pelo nome simples da apuração fazia o Centro anunciar "Distribuir as vagas entre as listas", com
+#: pelo nome simples da apuração fazia o Centro anunciar o nome da apuração, com
 #: a frase de quem apura, para quem ia declarar a vaga não preenchida — e, para quem elabora, a
 #: mesma frase no lugar da Retificação (problema novo N-01 da reavaliação de 12/11/2026). Os nomes
 #: são os da derivação (`andamento.py`), que não pode importar este módulo.
@@ -269,7 +290,11 @@ def ato_simples(natureza, ato):
     if ato in CONCEITOS_DE_ATO:
         return ato
     if natureza in JARGAO:
-        return CONCEITOS[natureza]["simples"]
+        simples = CONCEITOS[natureza]["simples"]
+        # A frase que já fala com o verbo do nome fica inteira (U2): "Congelar a relação sucessora"
+        # e "Classificar a lista, declarando que ninguém concorreu nela" dizem o nome e o que ele
+        # tem a mais, e trocá-las pelo nome só perderia o resto (FR-4672 da `135`).
+        return ato if ato.split(" ", 1)[0] == simples.split(" ", 1)[0] else simples
     return ato
 
 
@@ -290,8 +315,7 @@ SEM_DESTAQUE = (
 )
 #: A Avaliação que o sorteio não lê (D-008).
 PARALELA = (
-    "Paralela ao sorteio: fixar os participantes, obter a semente e sortear não dependem desta "
-    "Etapa."
+    "Paralela ao sorteio: congelar a relação, obter a semente e sortear não dependem desta Etapa."
 )
 RETIFICACAO_EM_CURSO = "Retificação em curso — ela pode mudar datas, vagas ou regras."
 CONCLUSAO_PRONTA = "Listas concluídas — o encerramento é do Gestor"
@@ -303,3 +327,21 @@ LIMITE_DA_PASSAGEM = (
     "O GPS termina ao disponibilizar os documentos ao setor. A matrícula, a bolsa ou o contrato "
     "acontecem fora do GPS, e ele não registra o recebimento."
 )
+
+# ---------------------------------------------------------------------------------------------
+# Os nomes das páginas que avisam, comunicam e publicam (U2, B8)
+# ---------------------------------------------------------------------------------------------
+
+#: **O nome diz o canal e o peso** (escolha do usuário em 22/12/2026). "Aviso" é o e-mail de
+#: cortesia, "comunicado" é o texto na página pública, e "publicação" é o documento oficial. Antes,
+#: seis nomes parecidos — e só o aviso e o comunicado tinham a diferença escrita. Os templates os
+#: leem por `{% nome_da_pagina "…" %}`, e o código pela chave: trocar um nome é editar esta tabela.
+#: A mensagem de convocação mora no vocabulário do canal (`MENSAGEM`, em
+#: `convocacao/domain/vocabulario_do_canal.py`), que já era a fonte única das frases da comunicação.
+CANAIS = {
+    "avisos": "Avisos por e-mail aos candidatos",
+    "comunicados": "Comunicados na página do Edital",
+    "convocados": "Publicação da lista de convocados",
+    "inscricoes": "Publicações das inscrições",
+    "resultados": "Publicação dos resultados",
+}

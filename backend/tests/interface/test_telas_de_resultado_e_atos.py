@@ -110,19 +110,27 @@ def test_os_niveis_do_edital_tem_uma_fonte_so():
 # O que cada tela oferecia antes da 084, botão a botão — rótulo e desenho. Os atos que não se
 # desfazem estão aqui com o peso que já tinham (D-004): uma mudança de desenho em qualquer um deles
 # é decisão de governança, e tem de passar por este arquivo, à vista.
+#
+# **A U2 trocou rótulos, e não desenhos** (22/12/2026, decisão do usuário em
+# `doc/decisao-um-nome-para-cada-ato-2026-12-22.md`): o ato tem o nome do Centro, lido de
+# `conceitos.CONCEITOS` por `{% nome_do_ato %}`, e a mensagem de convocação, o nome do canal.
 BOTOES = {
-    "ordenacao.html": [("botao", "Conferir antes de emitir")],
-    "ordenacao_confirmar.html": [("botao perigoso", "Emitir a ordem")],
+    "ordenacao.html": [("botao", "Conferir antes de classificar")],
+    "ordenacao_confirmar.html": [("botao perigoso", '{% nome_do_ato "ordem" %}')],
     "ato_ordenacao.html": [],
     # A `142` mudou a tela do sorteio de propósito: os rótulos dizem a tarefa ("Fixar os N
     # participantes desta lista", e o nome no GPS ao lado), e observar perde peso enquanto há
     # lista a fixar (D-004 dela). O desenho de nenhum ato que não se desfaz subiu.
     "sorteio.html": [
         ("acao", "Publicar relação nova, sucedendo a atual"),
-        ("botao", "Fixar os {{ recorte.projetados }} participantes desta lista"),
+        (
+            "botao",
+            '{% nome_do_ato "relacao" %} desta lista, com {{ recorte.projetados }} '
+            "participante{{ recorte.projetados|pluralize }}",
+        ),
         (
             "botao{% if fixar_por_fazer %} secundario{% endif %}",
-            "Observar a ocorrência {{ proxima_referencia }} na fonte",
+            '{% nome_do_ato "semente" %}: ocorrência {{ proxima_referencia }} na fonte',
         ),
         ("botao perigoso", "Anular e constituir o sucessor"),
         (
@@ -131,11 +139,11 @@ BOTOES = {
         ),
     ],
     # Os dois abrem a conferência (152, FR-5825, FR-5829, UX-531): até a 152 gravavam no clique.
-    "corte.html": [("botao", "Conferir antes de emitir"), ("botao", "Conferir a faixa seguinte")],
+    "corte.html": [("botao", "Conferir antes de definir"), ("botao", "Conferir a faixa seguinte")],
     "corte_historico.html": [],
     "ocupacao.html": [
-        ("botao", "Apurar a ocupação deste recorte"),
-        ("botao", "Emitir nova apuração"),
+        ("botao", '{% nome_do_ato "apuracao" %} desta lista'),
+        ("botao", '{% nome_do_ato "apuracao" %} de novo'),
         ("botao", "Pedir a faixa seguinte com este déficit"),
         # A vaga acrescida e o desfazimento dela (097). `botao`, e não `botao perigoso`: os dois
         # abrem uma conferência, e o acréscimo se desfaz por outro ato.
@@ -164,8 +172,9 @@ BOTOES = {
         ),
         (
             "botao",
-            "Emitir {{ pendentes.linhas|length }} "
-            '{{ pendentes.linhas|length|plural:"comunicação,comunicações" }} e publicar a relação',
+            "Enviar {{ pendentes.linhas|length }} "
+            '{{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} '
+            "e publicar a relação",
         ),
         (
             "botao",
@@ -314,8 +323,8 @@ def test_na_conferencia_da_emissao_o_marco_volta_ao_recorte(client, seletor_liga
 
     destino = reverse("interface:ordenacao", args=[certame.id, MARCO])
     confere(corpo, certame, f'<a href="{destino}?lista={MODALIDADE_PPI}">', atual="Conferir")
-    assert "<h1>Confira antes de emitir</h1>" in corpo
-    assert '<button type="submit" class="botao perigoso">Emitir a ordem</button>' in corpo
+    assert "<h1>Confira antes de classificar a lista</h1>" in corpo
+    assert '<button type="submit" class="botao perigoso">Classificar a lista</button>' in corpo
     assert "Cancelar e voltar" in conteudo(corpo)
 
 

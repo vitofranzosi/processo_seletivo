@@ -63,7 +63,7 @@ contraprova da `FR-493` vista na tela.
 progrediram, e logo abaixo vinha outro "Emitir corte". A frase não diz o próximo passo: isso é da
 orientação da jornada, e não desta tela.
 {% endcomment %}
-{% if resultado %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "continuacao" %}<strong>Faixa seguinte emitida</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}: {{ resultado.progrediram|contagem:"progride,progridem" }} nela{% else %}<strong>Corte emitido</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}{% if geracao.0.corte_anterior_id %}, sucedendo a geração anterior{% endif %}: {{ resultado.progrediram|contagem:"progride,progridem" }}{% endif %}{% if resultado.ultimaPosicao %}, até a {{ resultado.ultimaPosicao }}ª posição{% endif %}. O ato é imutável, e quem ficou fora continua legível nele.</p>{% endif %}
+{% if resultado %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "continuacao" %}<strong>Faixa seguinte emitida</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}: {{ resultado.progrediram|contagem:"progride,progridem" }} nela{% else %}<strong>Definido até onde se chama</strong>{% if recorte_atual %} para {{ recorte_atual.rotulo }}{% endif %}{% if geracao.0.corte_anterior_id %}, sucedendo a geração anterior{% endif %}: {{ resultado.progrediram|contagem:"progride,progridem" }}{% endif %}{% if resultado.ultimaPosicao %}, até a {{ resultado.ultimaPosicao }}ª posição{% endif %}. O ato é imutável, e quem ficou fora continua legível nele.</p>{% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
 {% if recusa %}
@@ -105,7 +105,7 @@ nenhuma: o aviso agora depende dela.
 {% endif %}
 {% if geracao and corte_obsoleto and pode_emitir and proposta %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Suceder o corte, com motivo, no fim desta página.</p>
 {% elif geracao and not corte_obsoleto and not recusa %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Nenhuma nesta tela: a faixa vigente produz efeito, e sucedê-la é exceção, com motivo.</p>
-{% elif not geracao and proposta and pode_emitir %}<p class="providencia-do-corte"><strong>Próxima providência</strong>{% if espera_do_corte or reingressos %}Conferir a faixa calculada e, antes de emitir, ler o aviso logo abaixo dela: emitir agora continua possível.{% else %}Conferir a faixa calculada e emitir o corte, logo abaixo dela.{% endif %}</p>
+{% elif not geracao and proposta and pode_emitir %}<p class="providencia-do-corte"><strong>Próxima providência</strong>{% if espera_do_corte or reingressos %}Conferir a faixa calculada e, antes de definir até onde se chama, ler o aviso logo abaixo dela: definir agora continua possível.{% else %}Conferir a faixa calculada e definir até onde se chama, logo abaixo dela.{% endif %}</p>
 {% endif %}
 </div>
 {% endif %}
@@ -199,10 +199,11 @@ faixa seguinte, abaixo, não é sucessão, e continua como era (FR-4013).
   constituir o ato. É a mesma regra da emissão da ordem, e pela mesma razão.
   {% endcomment %}
   {% include "interface/_advertencias_do_corte.html" %}
-  <p><strong>Emitir é irreversível.</strong> O ato é imutável e define quem prossegue para a Etapa seguinte; quem ficar fora continua registrado nele, com a posição e a causa.</p>
+  <p class="meta">{% nome_do_ato "corte" %} · no GPS: {% termo_do_ato "corte" %}</p>
+  <p><strong>Definir até onde se chama é irreversível.</strong> O ato é imutável e define quem prossegue para a Etapa seguinte; quem ficar fora continua registrado nele, com a posição e a causa.</p>
   {% if geracao %}<p class="campo"><label for="motivo">Motivo da sucessão</label><textarea id="motivo" name="motivo" rows="3" required></textarea><span class="ajuda">A geração vigente permanece íntegra e legível; este motivo explica por que outra a sucede — e a sucessão alcança todas as faixas dela.</span></p>{% endif %}
   {% comment %} O clique abre a conferência (152, FR-5825, UX-531): até a 152 ele gravava o corte. {% endcomment %}
-  <p class="acoes"><button type="submit" class="botao">Conferir antes de emitir</button></p>
+  <p class="acoes"><button type="submit" class="botao">Conferir antes de definir</button></p>
   <p class="ajuda">Abre a conferência: a faixa, quem progride e quem fica fora. Nada é gravado antes de você confirmar nela.</p>
 </form>
 {% if geracao %}</details>{% endif %}

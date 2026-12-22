@@ -388,6 +388,58 @@ def test_o_sorteio_sem_etapa_entra_no_comeco():
     ]
 
 
+def _resumo_do_unico_marco(conteudo):
+    (ponto,) = [p for p in _ler(conteudo)["perfis"][0]["pontos"] if p.tipo == "marco"]
+    return ponto.resumo
+
+
+def test_o_marco_que_usa_o_metodo_comum_do_edital_diz_ordem_por_sorteio():
+    """O marco dos modelos do GPS por sorteio: a forma está nele, e o método, no Edital (FR-429)."""
+    from tests.fixtures.edital import DRAW_METHOD, marco_minimo
+
+    sorteio = {**marco_minimo(M1, nome="Sorteio eletrônico"), "drawMethod": None}
+    conteudo = {**_conteudo([], [sorteio], []), "drawMethod": dict(DRAW_METHOD)}
+    assert _resumo_do_unico_marco(conteudo)[0].startswith("ordem por sorteio · corta")
+
+
+def test_a_forma_declarada_basta_enquanto_o_metodo_falta():
+    """O rascunho que já diz sortear, e ainda não tem método, não ordena pela nota (FR-414)."""
+    from tests.fixtures.edital import marco_minimo
+
+    sorteio = {**marco_minimo(M1), "drawMethod": None}
+    assert _resumo_do_unico_marco(_conteudo([], [sorteio], []))[0].startswith("ordem por sorteio")
+
+
+def test_o_marco_por_pontuacao_nao_vira_sorteio_pelo_metodo_comum():
+    """No Edital que mistura os dois, o método comum não muda o marco que declara pontuação."""
+    from tests.fixtures.edital import DRAW_METHOD
+
+    marco = _marco(M1, "Classificação final", [E1])
+    conteudo = {
+        **_conteudo([_analise_documental()], [marco], []),
+        "drawMethod": dict(DRAW_METHOD),
+    }
+    assert _resumo_do_unico_marco(conteudo) == ["ordem pela nota final"]
+
+
+@pytest.mark.parametrize(
+    "chave",
+    [
+        "chamada-publica-por-sorteio",
+        "ingresso-por-sorteio-com-reserva",
+        "ingresso-por-sorteio-sem-reserva",
+    ],
+)
+def test_os_modelos_do_gps_por_sorteio_dizem_ordem_por_sorteio(chave):
+    """Os três modelos em que o achado de 22/12/2026 apareceu, lidos do arquivo da entrega."""
+    from processo_seletivo.editais.referencia import catalogo
+
+    perfis = _ler(catalogo.do_pacote().oferta(chave).conteudo)["perfis"]
+    marcos = [ponto for perfil in perfis for ponto in perfil["pontos"] if ponto.tipo == "marco"]
+    assert marcos
+    assert {ponto.resumo[0].split(" · ")[0] for ponto in marcos} == {"ordem por sorteio"}
+
+
 def test_perfil_sem_marco_diz_o_que_falta_e_nao_some():
     """FR-10134."""
     conteudo = _conteudo([_analise_documental()], [], [])

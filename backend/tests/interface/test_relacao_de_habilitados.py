@@ -16,7 +16,7 @@ from tests.interface.conftest import identificar
 
 # O botão de fixar desde a `142`: "Fixar os N participantes desta lista" (no GPS: publicar e
 # congelar a relação). O rótulo antigo, procurado com `not in`, passaria calado.
-BOTAO_DE_FIXAR = "participantes desta lista</button>"
+BOTAO_DE_FIXAR = "Congelar a relação desta lista, com "
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -103,5 +103,5 @@ def test_a_publicacao_congela_e_a_tela_passa_a_dizer_isso(client, certame):
     assert resposta.status_code == 302
     corpo = client.get(resposta["Location"]).content.decode()
     assert "Relação publicada e congelada" in corpo
-    assert "relação congelada em" in corpo
+    assert "Relação congelada em" in corpo
     assert "Motivo da sucessão" in corpo, "publicar outra passa a exigir motivo"

@@ -956,3 +956,11 @@ Sobre a `main` em `fa4268be`, num banco recém-criado e sem Edital publicado:
 - **Achado no mapa da Revisão (199), sem correção aqui.** O marco por sorteio que usa o método comum do Edital aparece como "ordem pela nota final". `_resumo_do_marco`, em `interface/mapa_do_certame.py`, decide só pelo `drawMethod` do marco, que é nulo quando o método é o comum; quem diz a forma da ordem é `orderProduction`. Alcança os três modelos do GPS por sorteio e qualquer Edital configurado do mesmo jeito. O erro é do texto do mapa: a classificação e o documento não usam essa função.
 - **SC-4209, a validação com a equipe, continua pendente**, e a Q-MR-6 (quem revisa as próximas versões) também.
 - A Maturidade não foi recontada.
+
+# Atualização de 22/12/2026 da Visão do Sistema: o PDF/A do resultado da Etapa e da prorrogação da validade
+
+O resultado da Etapa (185) e a prorrogação da validade (187) já nasciam em PDF/A, mas o veraPDF não os conferia. Os dois entraram no lote do CI e na FR-8150 da 178, por emenda, e o achado de 16/12 (`doc/achado-pdfa-da-185-e-da-187-fora-do-verapdf.md`) foi encerrado. Nenhum escritor mudou.
+
+- A tabela de `#documentos-em-pdfa` ganhou os dois, e também o comunicado (192), a suspensão e a retomada das inscrições (194), que já estavam no lote e faltavam nela.
+- A contagem de tipos, que a página ainda dava como dez, passou a quinze.
+- Sem nota nas Novidades: nada muda para quem usa.

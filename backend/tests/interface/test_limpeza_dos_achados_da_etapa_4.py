@@ -389,10 +389,10 @@ def test_a_previa_pelos_resultados_divulgados_volta_a_eles(
     classificacao = reverse(
         "interface:ordenacao", args=[edital.id, divulgado["publicacao"].marco_id]
     )
-    assert links(trilha)[-1] == (publicacoes(divulgado), "Resultados divulgados")
+    assert links(trilha)[-1] == (publicacoes(divulgado), "Publicação dos resultados")
     assert (f'<a href="{classificacao}">Classificação</a>' in trilha) is classificacao_e_link
     assert "Classificação ›" in re.sub(r"<[^>]+>", "", trilha)
-    assert "Avisos aos candidatos" not in trilha
+    assert "Avisos por e-mail aos candidatos" not in trilha
     assert trilha.rstrip().endswith('<span aria-current="page">Avisar candidatos</span>')
     assert cancelar(corpo) == publicacoes(divulgado)
 
@@ -403,8 +403,8 @@ def test_pelos_avisos_a_previa_continua_como_antes(client, divulgado):
     corpo = abrir(client, url_da_previa(divulgado, natureza=nomes.PRELIMINAR))
 
     trilha = trilha_unica_no_cabecalho(corpo)
-    assert links(trilha)[-1] == (avisos(divulgado), "Avisos aos candidatos")
-    assert "Resultados divulgados" not in trilha
+    assert links(trilha)[-1] == (avisos(divulgado), "Avisos por e-mail aos candidatos")
+    assert "Publicação dos resultados" not in trilha
     assert cancelar(corpo) == avisos(divulgado)
 
 
@@ -425,7 +425,7 @@ def test_porta_desconhecida_ou_fechada_da_a_trilha_dos_avisos(
     corpo = abrir(client, url_da_previa(divulgado, natureza=nomes.PRELIMINAR, de=porta))
 
     trilha = trilha_unica_no_cabecalho(corpo)
-    assert links(trilha)[-1] == (avisos(divulgado), "Avisos aos candidatos")
+    assert links(trilha)[-1] == (avisos(divulgado), "Avisos por e-mail aos candidatos")
     assert cancelar(corpo) == avisos(divulgado)
 
 
@@ -460,7 +460,7 @@ def test_a_porta_sobrevive_aos_dois_formularios_da_previa(client, divulgado):
     )
     assert recusada.status_code >= 400
     trilha = trilha_unica_no_cabecalho(recusada.content.decode())
-    assert links(trilha)[-1] == (publicacoes(divulgado), "Resultados divulgados")
+    assert links(trilha)[-1] == (publicacoes(divulgado), "Publicação dos resultados")
 
 
 def test_a_porta_nao_muda_o_aviso(client, divulgado):

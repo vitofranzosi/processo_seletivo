@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 from processo_seletivo.interface import andamento as a
+from processo_seletivo.interface import conceitos
 
 #: Quantas providências o nível 1 mostra antes de "Mais N" (o `MOSTRADOS` da `104`).
 MOSTRADAS = 5
@@ -145,9 +146,19 @@ class Providencia:
         return f"{self.lugar} · {a._lista_de_nomes(self.listas)}"
 
     @property
+    def nome(self):
+        """O ato como a pessoa o lê: "Classificar a lista", e não "Emitir a ordem" (U2, B7).
+
+        `ato` continua a frase da derivação — é com ela que `agrupar` junta e que o Centro escreve
+        o "no GPS: …" —, e a tela mostra este. Um nome só, de `conceitos.ato_simples`, o mesmo do
+        Centro: Minhas atividades dizia o termo do GPS onde o Centro dizia o nome simples.
+        """
+        return conceitos.ato_simples(self.natureza, self.ato)
+
+    @property
     def ato_no_meio_da_frase(self):
         """O ato depois de "Quem publica resultado:", com a inicial minúscula."""
-        return self.ato[:1].lower() + self.ato[1:]
+        return self.nome[:1].lower() + self.nome[1:]
 
     @property
     def rotulo(self):

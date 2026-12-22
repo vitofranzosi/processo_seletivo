@@ -315,7 +315,7 @@ def test_a_conferencia_declara_o_alcance_e_nao_grava_nada(client, cenario):
     pagina = resposta.content.decode()
     assert resposta.status_code == 200
     assert "Serão praticados (3)" in pagina
-    assert "Emitir 3 ordens" in pagina
+    assert "Classificar 3 listas" in pagina
     assert not AtoDeOrdenacao.objects.filter(edital=edital).exists()
 
 
@@ -341,7 +341,7 @@ def test_um_gesto_emite_uma_ordem_por_recorte_com_autor_e_rastro(client, cenario
     )
     assert len(correlacoes) == 1 and next(iter(correlacoes)).startswith("gesto-")
     desfecho = tela(client, edital).content.decode()
-    assert "Ordenar o marco: 3 feitos, 0 recusados" in desfecho
+    assert "Classificar as listas do marco: 3 feitos, 0 recusados" in desfecho
     # O retorno do ato tem a volta ao Edital (198, FR-10027 / FR-10002).
     assert '<p class="retorno-ao-centro">' in desfecho
     assert "Voltar ao Centro de Controle do Edital" in desfecho
@@ -357,7 +357,7 @@ def test_recorte_com_ordem_fica_de_fora_com_a_razao(client, cenario, gestor):
 
     assert "Ficam de fora (1)" in pagina
     assert "Suceder uma ordem exige motivo" in pagina
-    assert "Emitir 2 ordens" in pagina
+    assert "Classificar 2 listas" in pagina
 
 
 def test_recorte_vazio_entra_declarado_e_recebe_a_ordem_vazia(client, com_pcd_vazio):
@@ -390,7 +390,7 @@ def test_recorte_que_o_calculo_recusa_e_impedido(client, cenario, monkeypatch):
 
     assert "Impedidos (1)" in pagina
     assert "Há empate a julgar antes de ordenar." in pagina
-    assert "Emitir 2 ordens" in pagina
+    assert "Classificar 2 listas" in pagina
 
 
 def test_marco_de_sorteio_nao_oferece_ordenar(
@@ -405,7 +405,7 @@ def test_marco_de_sorteio_nao_oferece_ordenar(
 
     pagina = client.get(endereco).content.decode()
 
-    assert "Ordenar o marco" not in pagina
+    assert "Classificar as listas do marco" not in pagina
     assert reverse("interface:sorteio", args=[certame["edital"].id, certame["marco"]]) in pagina
     recusa = client.post(
         reverse(
@@ -432,7 +432,7 @@ def test_recusa_parcial_preserva_os_feitos(client, cenario, gestor):
 
     assert AtoDeOrdenacao.objects.filter(edital=edital).count() == 3
     marco = tela(client, edital).content.decode()
-    assert "Ordenar o marco: 2 feitos, 1 recusado" in marco
+    assert "Classificar as listas do marco: 2 feitos, 1 recusado" in marco
     assert marco.index("<strong>Recusado</strong>") < marco.index("<strong>Feito</strong>"), (
         "os recusados vêm primeiro"
     )
@@ -464,7 +464,7 @@ def test_depois_de_parar_no_meio_a_conferencia_so_traz_o_que_falta(client, cenar
     seguinte = conferir(client, edital, "ordenar").content.decode()
 
     assert "Ficam de fora (1)" in seguinte
-    assert "Emitir 2 ordens" in seguinte
+    assert "Classificar 2 listas" in seguinte
 
 
 def test_recorte_que_o_marco_nao_tem_nao_e_praticado_e_os_outros_sao(client, cenario):
@@ -693,7 +693,10 @@ def test_quem_gere_nao_ve_publicar_e_le_a_quem_pedir(client, cenario):
 
     pagina = tela(client, edital).content.decode()
 
-    assert "Ordenar o marco" in pagina and "Apurar a ocupação do marco" in pagina
+    assert (
+        "Classificar as listas do marco" in pagina
+        and "Definir quem ocupa cada vaga no marco" in pagina
+    )
     assert "Publicar o resultado do marco…" not in pagina
     assert "publicar resultado" in pagina, "a frase de a quem pedir nomeia a permissão"
     assert conferir(client, edital, "publicar", natureza="PRELIMINAR").status_code == 403
@@ -706,7 +709,7 @@ def test_quem_publica_nao_ve_os_gestos_da_comissao(client, cenario):
     pagina = tela(client, edital).content.decode()
 
     assert "Publicar o resultado do marco" in pagina
-    assert "Ordenar o marco" not in pagina
+    assert "Classificar as listas do marco" not in pagina
     assert conferir(client, edital, "ordenar").status_code == 403
 
 
@@ -736,7 +739,7 @@ def test_um_gesto_emite_uma_faixa_por_recorte(client, cenario):
     ordenar_tudo(client, edital)
 
     pagina = conferir(client, edital, "cortar").content.decode()
-    assert "Emitir 3 cortes" in pagina
+    assert "Definir até onde se chama em 3 listas" in pagina
     confirmar(client, edital, "cortar", pagina)
 
     assert Corte.objects.filter(edital=edital).count() == 3
@@ -762,7 +765,7 @@ def test_um_gesto_apura_cada_recorte(client, cenario):
     ordenar_tudo(client, edital)
 
     pagina = conferir(client, edital, "apurar").content.decode()
-    assert "Apurar 3 recortes" in pagina
+    assert "Definir quem ocupa cada vaga em 3 listas" in pagina
     confirmar(client, edital, "apurar", pagina)
 
     assert ApuracaoDeOcupacao.objects.filter(edital=edital).count() == 3
@@ -823,8 +826,11 @@ def test_onde_nada_falta_o_gesto_nao_e_oferecido(client, cenario):
 
     pagina = tela(client, edital).content.decode()
 
-    assert "Ordenar o marco…" not in pagina
-    assert "Cortar o marco…" in pagina and "Apurar a ocupação do marco…" in pagina
+    assert "Classificar as listas do marco…" not in pagina
+    assert (
+        "Definir até onde se chama no marco…" in pagina
+        and "Definir quem ocupa cada vaga no marco…" in pagina
+    )
 
 
 def test_corte_e_apuracao_envelhecem_quando_a_ordem_e_sucedida(client, cenario, gestor):
@@ -860,4 +866,4 @@ def test_recorte_sem_quadro_nao_conta_como_falta_na_apuracao(client, cenario, mo
     assert estados(pagina, "apurar") == ["feito", "feito", "nao_se_aplica"]
     assert "sem quadro de vagas publicado" in pagina
     assert "apuração 2 de 2" in pagina
-    assert "Apurar a ocupação do marco…" not in pagina
+    assert "Definir quem ocupa cada vaga no marco…" not in pagina

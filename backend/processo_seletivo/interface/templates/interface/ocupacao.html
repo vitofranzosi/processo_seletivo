@@ -43,7 +43,7 @@ comissão.</p>
   {% if resultado.apuracaoSeguinte %}A apuração seguinte foi emitida por este ato, em seu nome.{% else %}A apuração seguinte não foi emitida: {{ resultado.apuracaoPendente.detalhe }}{% endif %}
   O ato é imutável; corrigir é praticar outro, com motivo.</p>
 {% elif acao == "sequencia" or acao == "historia" or acao == "acrescimo_no_perfil" or acao == "desfazimento_do_lote" or acao == "chamada_externa" %}{% include "interface/_sequencia_resultado.html" %}
-{% else %}<p class="sucesso" role="status" tabindex="-1"><strong>Apuração emitida</strong>{% if recorte_apurado %} para {{ recorte_apurado }}{% endif %}{% if resultado.efetivas is not None %}: {{ resultado.efetivas|contagem:"vaga efetiva,vagas efetivas" }}, {{ resultado.ocupadas|contagem:"ocupada,ocupadas" }}, {{ resultado.faltando }} a ocupar{% endif %}. O ato é imutável; corrigir é emitir uma sucessora com motivo.</p>{% endif %}
+{% else %}<p class="sucesso" role="status" tabindex="-1"><strong>Definido quem ocupa cada vaga</strong>{% if recorte_apurado %} para {{ recorte_apurado }}{% endif %}{% if resultado.efetivas is not None %}: {{ resultado.efetivas|contagem:"vaga efetiva,vagas efetivas" }}, {{ resultado.ocupadas|contagem:"ocupada,ocupadas" }}, {{ resultado.faltando }} a ocupar{% endif %}. O ato é imutável; corrigir é emitir uma sucessora com motivo.</p>{% endif %}
 {% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
@@ -185,7 +185,7 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
   que a pessoa ja esta vendo. O que ela precisa e o caminho para emiti-la, que fica na tela da
   classificacao daquele recorte.
   {% endcomment %}
-  <p class="nota">Este recorte ainda não tem ordem emitida, e a apuração conta sobre a ordem: emita a ordem deste recorte na <a href="{% url 'interface:ordenacao' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">classificação dele</a> e volte aqui. É estado do percurso, e não erro.</p>
+  <p class="nota">Este recorte ainda não tem ordem emitida, e a apuração conta sobre a ordem: classifique a lista deste recorte na <a href="{% url 'interface:ordenacao' edital.id marco_id %}{% if recorte.listaId %}?lista={{ recorte.listaId }}{% endif %}">classificação dele</a> e volte aqui. É estado do percurso, e não erro.</p>
   {% endif %}
   {% if pode_emitir and recorte.estado != "NO_VACANCY_TABLE" and recorte.temOrdem %}
   {% if recorte.estado == "NOT_APPRAISED" %}
@@ -193,7 +193,8 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ recorte.listaId|default_if_none:'' }}">
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-{{ forloop.counter }}">
-    <button type="submit" class="botao">Apurar a ocupação deste recorte</button>
+    <button type="submit" class="botao">{% nome_do_ato "apuracao" %} desta lista</button>
+    <span class="meta">no GPS: {% termo_do_ato "apuracao" %}</span>
   </form>
   {% else %}
   {% comment %}
@@ -220,7 +221,7 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
                 aria-describedby="motivo-ajuda-{{ forloop.counter }}"></textarea>
       <span class="ajuda" id="motivo-ajuda-{{ forloop.counter }}">A apuração vigente não é alterada: a nova a sucede, e a anterior continua legível.</span>
     </p>
-    <p class="acoes"><button type="submit" class="botao">Emitir nova apuração</button></p>
+    <p class="acoes"><button type="submit" class="botao">{% nome_do_ato "apuracao" %} de novo</button> <span class="meta">no GPS: {% termo_do_ato "apuracao" %}</span></p>
   </form>
   </details>
   {% endif %}

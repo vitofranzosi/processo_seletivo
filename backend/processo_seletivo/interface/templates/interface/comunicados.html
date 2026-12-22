@@ -1,14 +1,14 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
-{% block titulo %}Comunicados do Edital — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block titulo %}{% nome_da_pagina "comunicados" %} — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/comunicados.css' %}">{% endblock %}
-{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Comunicados do Edital</span></nav>{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{% nome_da_pagina "comunicados" %}</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
 **Os comunicados do Edital** (192, FR-9467, `contracts/telas.md` §2): os rascunhos, de quem os
 escreveu e quando, e os publicados, com a situação. Filha do Edital na trilha, e sem item na barra
 (UX-1200). "Sem efeito" é palavra, nunca só cor; os que valem não levam marca (UX-1205).
 {% endcomment %}
-<h1>Comunicados do Edital</h1>
+<h1>{% nome_da_pagina "comunicados" %}</h1>
 <p class="sub">Ficam na página pública do Edital, entre os documentos. Informam; não alteram o Edital.</p>
 
 {% if descartado %}<p class="sucesso" role="status" tabindex="-1" autofocus>Rascunho descartado.</p>{% endif %}

@@ -56,7 +56,7 @@ def test_a_presidencia_fica_com_a_conducao_a_conferencia_e_a_formalizacao():
         prov("Decidir 2 recursos", natureza=a.RECURSO, responsavel=a.JULGA),
         prov("Definir os documentos", natureza=a.FORMALIZACAO, responsavel=a.CONDUZ),
         prov("Avaliar 3 inscrições", natureza=a.AVALIAR, responsavel=a.AVALIA),
-        prov("Emitir o corte", sua=False),
+        prov("Emitir o corte", natureza=a.CORTE, sua=False),
     ]
     atos = [item.ato for item in at.da_presidencia(itens)]
     assert atos == [
@@ -103,11 +103,16 @@ def test_o_mesmo_ato_sem_numero_junta_entre_editais():
     um, dois, tres = edital(1), edital(2), edital(3)
     vazia = prov(a.ATO_DA_ORDEM_VAZIA, lista_vazia=True)
     grupos = at.agrupar_entre_editais(
-        [linha(vazia, um), linha(prov("Emitir o corte"), dois), linha(vazia, tres)]
+        [
+            linha(vazia, um),
+            linha(prov("Emitir o corte", natureza=a.CORTE), dois),
+            linha(vazia, tres),
+        ]
     )
     assert [(g.ato, g.quantos_editais) for g in grupos] == [
         (a.ATO_DA_ORDEM_VAZIA, 2),
-        ("Emitir o corte", 1),
+        # O nome do ato, e não o termo do GPS (U2): o grupo mostra o que o Centro mostra.
+        ("Definir até onde se chama", 1),
     ]
     assert [e.number for e in grupos[0].editais] == ["1", "3"]
 
@@ -159,7 +164,7 @@ def test_o_obsoleto_vem_primeiro_depois_o_edital_mais_antigo_e_a_data_nao_ordena
     cedo = datetime(2026, 11, 13, tzinfo=BRT)
     linhas = [
         linha(prov("Convocar 2 titulares", natureza=a.CONVOCACAO, ate=cedo), novo, indice=0),
-        linha(prov("Emitir o corte"), antigo, indice=1),
+        linha(prov("Emitir o corte", natureza=a.CORTE), antigo, indice=1),
         linha(prov("Emitir a ordem"), antigo, indice=0),
         linha(prov("Emitir a ordem sucessora", situacao=a.OBSOLETO), novo, indice=3),
     ]
@@ -217,7 +222,11 @@ def atividades_em_dois_editais():
     return (
         at.Atividades(
             requerem=at.agrupar_entre_editais(
-                [linha(vazia, um), linha(vazia, dois), linha(prov("Emitir o corte"), dois)]
+                [
+                    linha(vazia, um),
+                    linha(vazia, dois),
+                    linha(prov("Emitir o corte", natureza=a.CORTE), dois),
+                ]
             ),
             aguardando_prazo=at.agrupar_entre_editais(
                 [linha(espera, um, base=at.SEM_BASE)], espera=True
@@ -236,7 +245,7 @@ def test_o_filtro_mostra_so_o_edital_escolhido_e_o_grupo_so_com_ele():
     assert [(o.texto, o.atos) for o in opcoes] == [("Edital 1/2026", 1), ("Edital 2/2026", 2)]
     assert [(g.ato, g.quantos_editais) for g in filtrada.requerem] == [
         (a.ATO_DA_ORDEM_VAZIA, 1),
-        ("Emitir o corte", 1),
+        ("Definir até onde se chama", 1),
     ]
     assert filtrada.aguardando_prazo == []
     # O resumo é o de antes do filtro (FR-9850).
@@ -325,7 +334,7 @@ def test_o_mesmo_ato_sobre_o_mesmo_objeto_e_uma_linha_com_as_bases_juntas():
     fundidas = at.fundir(
         [
             linha(item, um, base=at.GESTAO),
-            linha(prov("Emitir o corte"), um),
+            linha(prov("Emitir o corte", natureza=a.CORTE), um),
             linha(item, um, base=at.PRESIDENCIA),
         ]
     )
@@ -372,7 +381,10 @@ def test_o_resumo_e_os_filtros_so_aparecem_quando_ajudam():
     assert seis.mostra_resumo
     duas_bases = at.Atividades(
         requerem=at.agrupar_entre_editais(
-            [linha(prov("Emitir"), um), linha(prov("Avaliar"), um, base=at.ALOCACAO)]
+            [
+                linha(prov("Emitir"), um),
+                linha(prov("Avaliar", natureza=a.AVALIAR), um, base=at.ALOCACAO),
+            ]
         )
     )
     assert duas_bases.mostra_resumo
@@ -383,7 +395,10 @@ def test_o_filtro_de_papel_e_de_situacao_recortam_sem_mudar_o_resumo():
     um = edital(1)
     atividades = at.Atividades(
         requerem=at.agrupar_entre_editais(
-            [linha(prov("Emitir"), um), linha(prov("Avaliar"), um, base=at.ALOCACAO)]
+            [
+                linha(prov("Emitir"), um),
+                linha(prov("Avaliar", natureza=a.AVALIAR), um, base=at.ALOCACAO),
+            ]
         ),
         aguardando_prazo=at.agrupar_entre_editais(
             [linha(prov("Esperar", situacao=a.AGUARDA, sua=False), um, base=at.SEM_BASE)],

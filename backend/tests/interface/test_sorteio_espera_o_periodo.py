@@ -13,7 +13,7 @@ from tests.interface.conftest import identificar
 
 # O botão de fixar desde a `142`: "Fixar os N participantes desta lista" (no GPS: publicar e
 # congelar a relação). O rótulo antigo, procurado com `not in`, passaria calado.
-BOTAO_DE_FIXAR = "participantes desta lista</button>"
+BOTAO_DE_FIXAR = "Congelar a relação desta lista, com "
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 

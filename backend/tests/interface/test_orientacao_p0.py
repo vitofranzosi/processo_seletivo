@@ -204,8 +204,8 @@ def test_marco_sem_inscrito_nenhum_nao_tem_nada_a_conduzir(client, cotas_sem_nin
     assert "Nenhuma operação se aplica a este marco." in pagina
     assert 'data-estado="falta"' not in pagina
     assert "Conduzir o marco inteiro" not in pagina
-    assert "Cortar o marco" not in pagina
-    assert "Apurar a ocupação do marco" not in pagina
+    assert "Definir até onde se chama no marco" not in pagina
+    assert "Definir quem ocupa cada vaga no marco" not in pagina
     assert "Nenhum recorte deste marco está em falta" not in pagina
     assert "0 de 0" not in pagina
 
@@ -252,7 +252,7 @@ def test_a_ocupacao_da_lista_sem_inscrito_nao_manda_emitir_a_ordem(client, cotas
     )
 
     assert pagina.count("Não se aplica.") == 1
-    assert pagina.count("emita a ordem deste recorte") == 2, "a ampla e a PPI continuam"
+    assert pagina.count("classifique a lista deste recorte") == 2, "a ampla e a PPI continuam"
 
 
 # --- A1 · a sucessão recolhida ----------------------------------------------------------------
@@ -288,7 +288,7 @@ def test_depois_de_emitir_o_corte_a_sucessao_vem_recolhida_e_a_mensagem_diz_o_qu
     emitir = depois.index(reverse("interface:emitir-corte", args=[edital.id, MARCO]))
     assert depois.index('<details class="sucessao">') < emitir, "o formulário está no bloco"
     texto = " ".join(depois.split())
-    assert re.search(r"Corte emitido</strong>: \d+ progride", texto)
+    assert re.search(r"Definido até onde se chama</strong>: \d+ progride", texto)
     assert "sucedendo" not in texto
 
 
@@ -334,7 +334,7 @@ def test_depois_de_emitir_a_ordem_a_sucessao_vem_recolhida_com_as_contagens(
     depois = client.get(endereco).content.decode()
 
     assert _blocos_de_sucessao(depois) == [(False, "Suceder esta ordem (exige motivo)")]
-    assert "Ordem emitida</strong>: 1 com posição, 1 sem posição." in " ".join(depois.split())
+    assert "Lista classificada</strong>: 1 com posição, 1 sem posição." in " ".join(depois.split())
 
 
 def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_recorte(
@@ -358,7 +358,9 @@ def test_a_apuracao_vigente_traz_a_sucessao_recolhida_e_a_mensagem_nomeia_o_reco
     )
     texto = " ".join(client.get(endereco).content.decode().split())
 
-    assert re.search(r"Apuração emitida</strong> para [^:]+: \d+ vagas? efetivas?, ", texto)
+    assert re.search(
+        r"Definido quem ocupa cada vaga</strong> para [^:]+: \d+ vagas? efetivas?, ", texto
+    )
 
 
 # --- A6 · a confirmação da ordem --------------------------------------------------------------
@@ -390,7 +392,7 @@ def test_a_confirmacao_da_ordem_diz_quem_esta_sem_resultado_e_em_qual_etapa(
     assert re.search(r"<li>[^<]+: 1 sem resultado</li>", pagina)
     assert "esta ordem ficará obsoleta, e sucedê-la exigirá motivo" in pagina
     assert "Sem pontuação nas Etapas enumeradas" in pagina, "o motivo, e não só a contagem"
-    assert "Emitir a ordem</button>" in pagina, "a emissão continua possível (D-004)"
+    assert "Classificar a lista</button>" in pagina, "a emissão continua possível (D-004)"
 
 
 def test_a_relacao_publicada_nomeia_o_recorte_e_a_sucessao_vem_recolhida(
@@ -441,5 +443,5 @@ def test_a_marca_da_faixa_seguinte_nao_sobra_para_o_corte_seguinte(client, ordem
     )
     texto = " ".join(client.get(endereco).content.decode().split())
 
-    assert "Corte emitido</strong>" in texto
+    assert "Definido até onde se chama</strong>" in texto
     assert "Faixa seguinte emitida" not in texto
