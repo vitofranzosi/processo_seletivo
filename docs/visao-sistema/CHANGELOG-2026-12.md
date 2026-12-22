@@ -991,6 +991,11 @@ Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge
 - **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
 - **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.
 
+# Atualização de 22/12/2026 da Visão do Sistema: a 205 mergeada
+
+- A trilha e o README deixam de dizer que o município do candidato (205) está em branch: o #687 entrou na `main` em `97c7b486`.
+- **Novidades:** cinco notas novas (o município dos inscritos, as ações por intenção no Centro e três correções); a dos nomes em maiúsculas e a das tabelas do PDF são as do #699. A nota da renúncia à vaga (208) espera os quatro PRs.
+
 # Atualização de 22/12/2026 da Visão do Sistema: os nomes em maiúsculas nas publicações
 
 O nome de cada pessoa passou a sair em maiúsculas, com a acentuação, nas publicações de inscrições, resultado, convocados e agenda da Etapa (#688) e na relação de habilitados do sorteio (#691). Base: `main` em `c334e8f9`.
