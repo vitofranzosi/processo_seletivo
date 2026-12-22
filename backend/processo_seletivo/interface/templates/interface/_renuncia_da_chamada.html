@@ -1,0 +1,41 @@
+{% load interface_extras %}{% comment %}
+A renúncia feita no portal, à espera de resposta da comissão (208, FR-11250 a FR-11257). **É o único
+ato que o cartão oferece**: o desfecho por outra via, a correção e a mensagem de novo seriam
+recusados pelo comando, e um botão que sempre recusa ensina a desconfiar da tela.
+
+O registro não pede texto: o fundamento é derivado do ato da pessoa, e o complemento, opcional, é
+escrito na conferência, ao lado do que se encerra. O motivo da decisão é obrigatório, e passa pela
+mesma conferência, porque a pessoa o lê no portal.
+{% endcomment %}
+<form method="post" action="{% url 'interface:registrar-renuncia' edital.id marco_id linha.renuncia.id %}" class="confirmar">
+  {% csrf_token %}
+  <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}-renuncia-{{ n }}">
+  <p><strong>Registre a renúncia para liberar a vaga.</strong> Antes de confirmar, você vê o que se encerra e em que listas.</p>
+  <p class="acoes"><button type="submit" class="botao">Registrar a renúncia</button></p>
+</form>
+<div class="outras-acoes" role="group" aria-label="Outras ações desta chamada">
+<details class="como-preencher">
+  <summary>Tornar sem efeito</summary>
+  <form method="post" action="{% url 'interface:tornar-renuncia-sem-efeito' edital.id marco_id linha.renuncia.id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-sem-efeito-{{ n }}">
+    <p><strong>Para quando a renúncia não deve valer.</strong> A convocação volta como estava, com o prazo de antes.{% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %} O prazo venceu em {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}. Para dar prazo novo, corrija a convocação depois desta decisão.{% endif %}</p>
+    <p class="campo">
+      <label for="hipotese-{{ n }}">Por que a renúncia não tem efeito</label>
+      <select id="hipotese-{{ n }}" name="hipotese" required>
+        <option value="">Escolha a hipótese</option>
+        {% for valor, rotulo in hipoteses_sem_efeito %}<option value="{{ valor }}">{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p class="campo">
+      <label for="motivo-sem-efeito-{{ n }}">Motivo da decisão</label>
+      <textarea id="motivo-sem-efeito-{{ n }}" name="motivo" rows="2" required aria-describedby="ajuda-motivo-sem-efeito-{{ n }}"></textarea>
+      <span class="ajuda" id="ajuda-motivo-sem-efeito-{{ n }}"><strong>Este texto será mostrado ao candidato.</strong> Antes de registrar, você o verá como o candidato.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="acao">Conferir a decisão</button></p>
+  </form>
+</details>
+</div>

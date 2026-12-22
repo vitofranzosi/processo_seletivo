@@ -197,8 +197,13 @@ def edital(request, edital_id):
     definicao = definir.vigente(acesso.edital)
     # Uma leitura dos registros de exportação, para a "última exportação" e para o histórico.
     exportacoes = conjunto.exportacoes_do_edital(acesso.edital)
+    renunciaram = []
     pessoas = conjunto.aptos(
-        acesso.edital, definicao=definicao, perfis=perfis, exportacoes=exportacoes
+        acesso.edital,
+        definicao=definicao,
+        perfis=perfis,
+        exportacoes=exportacoes,
+        de_fora=renunciaram,
     )
     com_documento = any(pessoa.incluiveis for pessoa in pessoas)
     return marcar_como_privada(
@@ -209,6 +214,7 @@ def edital(request, edital_id):
                 "edital": acesso.edital,
                 "grupos": _agrupar(pessoas),
                 "total": len(pessoas),
+                "renunciaram": renunciaram,
                 "definicao": definicao,
                 "com_documento": com_documento,
                 "perfis_no_alcance": no_alcance if len(no_alcance) > 1 else [],

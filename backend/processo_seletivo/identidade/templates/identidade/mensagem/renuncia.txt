@@ -1,0 +1,18 @@
+{% autoescape off %}{% comment %}
+O código para renunciar à vaga (208, FR-11222; 010, FR-082a). A PRIMEIRA LINHA É O ASSUNTO.
+
+O risco é o de perder a vaga em todas as listas do curso, sem volta, e o texto diz isso. Sem dado da
+inscrição (FR-082 da 010): a tela em que o código foi pedido já o mostra.
+{% endcomment %}Código para renunciar a uma vaga — Seleções {{ assinatura }}
+
+Alguém pediu, na sua conta das Seleções {{ assinatura }}, para renunciar a uma vaga. Se foi você, o código é:
+
+    {{ codigo }}
+
+Digite-o na tela em que você o pediu. Ele vale por {{ validade }} minutos e só pode ser usado uma vez.
+
+Se não foi você, não informe este código a ninguém: com ele, a vaga é perdida, e a renúncia não pode ser desfeita. Ignorar esta mensagem é suficiente — nada é registrado sem o código.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

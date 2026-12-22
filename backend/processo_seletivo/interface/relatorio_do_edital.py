@@ -77,6 +77,7 @@ from processo_seletivo.processos.application.pendencias_do_edital import (
     PROVIDENCIA_PENDENTE,
     REAVALIACAO_PENDENTE,
     RECURSO_AGUARDANDO,
+    RENUNCIA_SEM_REGISTRO,
     RESULTADO_NAO_DIVULGADO,
     recurso_pendente_do_marco,
 )
@@ -185,6 +186,8 @@ class Convocacoes:
     outros: tuple = ()
     #: Sem comunicação enviada: o prazo não começou (126, FR-4029). Nem aguardando, nem vencida.
     sem_comunicacao: int = 0
+    #: Com renúncia à espera de registro (208, FR-11234): a pessoa respondeu, e a comissão não.
+    renunciadas: int = 0
 
 
 @dataclass(frozen=True)
@@ -987,6 +990,8 @@ def texto_da_pendencia(pendencia):
             f"{n} {_plural(n, 'convocação', 'convocações')} com prazo encerrado sem registro de "
             "resposta"
         )
+    if pendencia.tipo == RENUNCIA_SEM_REGISTRO:
+        return f"{n} {_plural(n, 'renúncia', 'renúncias')} à vaga à espera de registro"
     if pendencia.tipo == RECURSO_AGUARDANDO:
         return f"{n} {_plural(n, 'recurso aguarda', 'recursos aguardam')} decisão"
     if pendencia.tipo == APTAS_SEM_DISPONIBILIZACAO:
@@ -1325,14 +1330,18 @@ def _convocacoes(edital, agora):
             "sucessoras", "desfechos__sucessores", "comunicacoes"
         )
     )
+    from processo_seletivo.convocacao.application.renuncia import a_espera
+
     por_perfil = defaultdict(list)
     for c in convocacao.vigentes(todas):
         por_perfil[str(c.perfil_id)].append(c)
+    renunciaram = a_espera({c.inscricao_id for lista in por_perfil.values() for c in lista})
     resultado = {}
     pendencias = []
     prazos = []
     for perfil_id, lista in por_perfil.items():
         aceitas = aguardando = vencidas = sem_comunicacao = 0
+        renunciadas = 0
         prazo = None
         outros = Counter()
         for c in lista:
@@ -1342,6 +1351,9 @@ def _convocacoes(edital, agora):
                     aceitas += 1
                 else:
                     outros[ROTULOS_DOS_DESFECHOS.get(desfecho.especie, desfecho.especie)] += 1
+                continue
+            if c.inscricao_id in renunciaram:
+                renunciadas += 1
                 continue
             # **Pelos estados do domínio, e não pela data** (126, FR-4027). A conta pela data dizia
             # "aguardando resposta, até 10/11" de quem nunca recebeu a comunicação, e "prazo
@@ -1371,7 +1383,11 @@ def _convocacoes(edital, agora):
             vencidas=vencidas,
             outros=tuple(sorted(outros.items())),
             sem_comunicacao=sem_comunicacao,
+            renunciadas=renunciadas,
         )
+        pessoas = {c.inscricao_id for c in lista if c.inscricao_id in renunciaram}
+        if pessoas:
+            pendencias.append(Pendencia(RENUNCIA_SEM_REGISTRO, perfil_id, len(pessoas)))
         if sem_comunicacao:
             pendencias.append(Pendencia(CONVOCACAO_SEM_COMUNICACAO, perfil_id, sem_comunicacao))
         if aguardando:
@@ -1423,6 +1439,7 @@ def _somar_convocacoes(itens):
         aguardando_ate=max(prazos) if prazos else None,
         vencidas=sum(c.vencidas for c in itens),
         sem_comunicacao=sum(c.sem_comunicacao for c in itens),
+        renunciadas=sum(c.renunciadas for c in itens),
     )
 
 
@@ -1453,6 +1470,8 @@ def _situacao_das_vagas(vagas, habilitadas, convocacoes, motivo_da_omissao, perf
             partes.append(f"{convocacoes.vencidas} com prazo encerrado sem registro")
         if convocacoes.sem_comunicacao:
             partes.append(f"{convocacoes.sem_comunicacao} sem comunicação enviada")
+        if convocacoes.renunciadas:
+            partes.append(f"{convocacoes.renunciadas} com renúncia à espera de registro")
         for rotulo, n in convocacoes.outros:
             partes.append(f"{n} {_minuscula(rotulo)}")
     return "; ".join(partes)
@@ -1872,6 +1891,8 @@ def _indicadores(
             partes.append(f"{convocacoes.vencidas} com prazo encerrado sem registro")
         if convocacoes.sem_comunicacao:
             partes.append(f"{convocacoes.sem_comunicacao} sem comunicação enviada")
+        if convocacoes.renunciadas:
+            partes.append(f"{convocacoes.renunciadas} com renúncia à espera de registro")
         base_aceitas = "; ".join(partes) or "todas com resposta registrada"
     else:
         aceitas = Numero.nao_disponivel("nenhuma convocação registrada")

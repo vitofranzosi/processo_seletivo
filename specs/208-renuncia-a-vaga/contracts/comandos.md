@@ -1,6 +1,6 @@
 # Contrato: os comandos
 
-Todos em `backend/processo_seletivo/convocacao/application/renuncia.py`, salvo indicação. Códigos de recusa em minúsculas,
+Todos em `backend/processo_seletivo/convocacao/application/`: a renúncia e as leituras em `renuncia.py`, o registro e a decisão que a torna sem efeito em `registro_da_renuncia.py`, salvo indicação. Códigos de recusa em minúsculas,
 como os da app. Toda recusa deixa o banco como estava, salvo a tentativa do código, que é contada.
 
 ## `admissao(inscricao, *, agora)` — a mesma pergunta para a tela e para o comando

@@ -576,9 +576,9 @@ remover o antigo e corrigir o nome.
   técnico no servidor.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
-  2026-11-26 e pela `190` em 2026-12-15, com vigência na implementação de cada uma — as redações
-  anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
-  **nove** situações, todas nominais: a
+  2026-11-26, pela `190` em 2026-12-15 e pela `208` em 2026-12-22, com vigência na implementação de
+  cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
+  **onze** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
   endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
   (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
@@ -591,11 +591,20 @@ remover o antigo e corrigir o nome.
   publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
   inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
   dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
-  institucional publicada; e o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
-  credencial da conta da titular que cancelou. O canal passar a existir não torna comunicação
+  institucional publicada; o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
+  credencial da conta da titular que cancelou; o **recibo da renúncia à vaga** (`208`), endereçado a
+  toda credencial da conta da titular que renunciou; e o **aviso de renúncia sem efeito** (`208`), às
+  mesmas credenciais, quando a comissão decide que a renúncia não vale. O canal passar a existir não torna comunicação
   transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
   disparado pela publicação, pela conferência ou pelo registro do desfecho sem decisão humana
-  continuam fora, e acrescentar uma décima situação exige revisar esta regra de novo.
+  continuam fora, e acrescentar uma décima segunda situação exige revisar esta regra de novo.
+
+  **A décima é recibo de um ato da própria pessoa, e a décima primeira, de um ato da comissão sobre
+  ele.** O código que confirma a renúncia é o desafio, com finalidade e inscrição próprias, como no
+  cancelamento. As duas vão a **toda** credencial pela razão da nona: quem não renunciou precisa ver a
+  renúncia em qualquer endereço que leia. O aviso de renúncia sem efeito não leva o motivo da decisão,
+  que fica na área do candidato. Falha de entrega não desfaz nenhum dos dois atos. A regra de conteúdo
+  é da `208` (FR-11242 e FR-11243).
 
   **A nona é recibo de um ato da própria pessoa**, como a primeira. O código que confirma o
   cancelamento é o desafio, e não uma situação nova: vai à credencial principal, com finalidade e
@@ -626,6 +635,28 @@ remover o antigo e corrigir o nome.
   cria aviso de ato anterior. É o único texto que leva o endereço da sala virtual, e o de uma pessoa
   só: a dela. As regras de conteúdo, de quem recebe e de envio são da `167`, e o envio é o mesmo
   despacho da `066`.
+
+  > **Redação anterior, da revisão da `190` em 2026-12-15, preservada porque a regra mandava
+  > revisá-la e não substituí-la em silêncio:**
+  > Além do desafio, o sistema envia mensagem em exatamente
+  > **nove** situações, todas nominais: a
+  > confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
+  > endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
+  > (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
+  > mensagem individual (`019`, `FR-287`); o **aviso complementar vinculado a ato oficial** (`066`),
+  > que a equipe do certame redige e decide enviar aos destinatários que um ato já publicado identifica;
+  > o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
+  > enviar, num gesto, às pessoas convocadas que têm documento pendente e prazo em curso; o **aviso
+  > do desfecho da convocação** (`156`), que quem registra o desfecho pede, de forma explícita, na
+  > confirmação do registro; o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
+  > publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
+  > inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
+  > dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
+  > institucional publicada; e o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
+  > credencial da conta da titular que cancelou. O canal passar a existir não torna comunicação
+  > transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
+  > disparado pela publicação, pela conferência ou pelo registro do desfecho sem decisão humana
+  > continuam fora, e acrescentar uma décima situação exige revisar esta regra de novo.
 
   > **Redação anterior, da revisão da `182` em 2026-11-26, preservada porque a regra mandava
   > revisá-la e não substituí-la em silêncio:**

@@ -122,6 +122,8 @@ class DesafioDeAcesso(models.Model):
         # retomada: o código de entrar não pode autorizar um ato irreversível, e a sessão aberta,
         # sozinha, não basta (D-002). Vale só para a inscrição de `alvo_id`.
         CANCELAR_INSCRICAO = "CANCELAR_INSCRICAO"
+        # Renunciar à vaga (208, FR-11222), pela mesma razão e com o mesmo alvo: a inscrição.
+        RENUNCIAR_A_VAGA = "RENUNCIAR_A_VAGA"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email_canonico = models.CharField(max_length=254)

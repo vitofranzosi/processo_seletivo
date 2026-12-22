@@ -65,6 +65,9 @@ def medir(client):
 def test_a_lista_le_a_convocacao_numa_consulta_so(client, cenario, gestor):
     """**Uma** consulta à tabela das convocações, com `IN`, e as duas dos prefetches — e só.
 
+    E, desde a `208`, uma às renúncias à vaga, também com `IN`: a lista diz a renúncia no lugar da
+    convocação aberta (FR-11235).
+
     O seletor já prova que o custo dele não cresce com as inscrições nem com as convocações
     (`tests/integration/convocacao/test_vigentes_por_inscricao.py`). O que resta provar é que a
     tela não desfaz isso: um `desfecho_de` sem o prefetch, chamado no laço dos itens, seria uma
@@ -77,7 +80,9 @@ def test_a_lista_le_a_convocacao_numa_consulta_so(client, cenario, gestor):
     da_convocacao = [c["sql"] for c in capturadas if '"convocacao_' in c["sql"]]
 
     assert "Convocação aberta" in client.get(reverse("portal:inscricoes")).content.decode()
-    assert len(da_convocacao) == 3, da_convocacao
+    assert len(da_convocacao) == 4, da_convocacao
+    renuncias = [sql for sql in da_convocacao if 'FROM "convocacao_renunciaavaga"' in sql]
+    assert len(renuncias) == 1 and " IN (" in renuncias[0], renuncias
     principal = [sql for sql in da_convocacao if 'FROM "convocacao_convocacao"' in sql]
     assert len(principal) == 1 and " IN (" in principal[0], principal
 

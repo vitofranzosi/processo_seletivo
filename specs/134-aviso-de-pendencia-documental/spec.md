@@ -245,6 +245,8 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
   - tem ao menos um item da lista no estado *pendente* (conferência vigente pendente, sem
     apresentação posterior a ela);
   - não foi avisada de pendência **nesta chamada** no mesmo dia local da instalação.
+  > **Emendado pela `208` (FR-11233, 22/12/2026):** nem a pessoa que renunciou à vaga: não há
+  > documento a esperar dela.
 - **FR-4607** *(acrescida pela `154` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
   Item *"complementado"* (reenviado depois da pendência, aguardando conferência) MUST NOT
   entrar no aviso. A pessoa cujos itens pendentes foram todos complementados MUST ficar de fora.

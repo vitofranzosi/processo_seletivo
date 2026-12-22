@@ -374,6 +374,9 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
   > fora, e a prévia MUST dizer quantas ficaram e por quê.
   >
   > *Por que mudou:* registrar em lote o não atendimento de quem pediu para desistir registraria um fato diferente do que aconteceu; a pessoa fica para o atalho da desistência pedida (a decisão do lote do não atendimento, na `156`).
+  > **Emendado pela `208` (FR-11234, 22/12/2026):** fica de fora também a convocação com **renúncia à
+  > vaga à espera de registro**, com essa razão na prévia, e pelo mesmo motivo: a pessoa respondeu.
+
 
 - **FR-879**: Antes da confirmação, a tela MUST declarar cada convocação alcançada — pessoa, envio,
   vencimento — e o fundamento derivado; a confirmação MUST carregar a identidade do alcance, e a

@@ -13,20 +13,22 @@ nova — o resumo assinado não confere.
   </dl>
   {% if conferencia.alcance %}
   {% comment %} O que a desistência expressa encerra, antes do botão (208, FR-11209). {% endcomment %}
-  <h3>O que muda com a desistência</h3>
-  <p>A desistência vale para o curso inteiro. A pessoa sai destas listas e não pode ser convocada de novo para este curso neste Edital:</p>
+  <h3>O que muda com a {{ conferencia.alcance.ato }}</h3>
+  <p>A {{ conferencia.alcance.ato }} vale para o curso inteiro. A pessoa sai destas listas e não pode ser convocada de novo para este curso neste Edital:</p>
   <ul>{% for lista in conferencia.alcance.listas %}<li>{{ lista }}</li>{% endfor %}</ul>
   <p>{{ conferencia.alcance.encerradas|length|plural:"A convocação que se encerra,As convocações que se encerram" }}:</p>
   <ul>{% for item in conferencia.alcance.encerradas %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% if conferencia.alcance.livres %}<ul>{% for item in conferencia.alcance.livres %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
   <p>As outras inscrições da pessoa e quem já ocupa vaga continuam como estão. Ninguém é convocado por este registro.</p>
+  {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
   {% endif %}
   <form method="post" action="{{ conferencia.url }}" class="confirmar">
     {% csrf_token %}
     {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">
     {% endfor %}<input type="hidden" name="texto_conferido" value="{{ conferencia.resumo }}">
     <p class="campo">
-      <label for="texto-da-conferencia">{{ conferencia.rotuloDoCampo }}</label>
-      <textarea id="texto-da-conferencia" name="{{ conferencia.campo }}" rows="3" required aria-describedby="aviso-texto-da-conferencia">{{ conferencia.digitado }}</textarea>
+      <label for="texto-da-conferencia">{{ conferencia.rotuloDoCampo }}{% if conferencia.opcional %} (opcional){% endif %}</label>
+      <textarea id="texto-da-conferencia" name="{{ conferencia.campo }}" rows="3"{% if not conferencia.opcional %} required{% endif %} aria-describedby="aviso-texto-da-conferencia">{{ conferencia.digitado }}</textarea>
       <span class="ajuda" id="aviso-texto-da-conferencia"><strong>Este texto será mostrado ao candidato.</strong> Editou? Confira de novo antes de confirmar.</span>
     </p>
     {% if conferencia.alcance.ciencia %}

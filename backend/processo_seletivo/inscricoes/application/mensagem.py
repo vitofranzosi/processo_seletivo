@@ -41,6 +41,7 @@ import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 
+from processo_seletivo.identidade.application.mensagem import enviar_a_toda_credencial
 from processo_seletivo.shared import correio
 from processo_seletivo.unidades.application import identificacao
 
@@ -169,18 +170,68 @@ def enviar_aviso_de_cancelamento(*, destinatarios, dados, inscricao_id=None) -> 
     de correio fora do ar não pode devolvê-lo. Cada falha é registrada pelo identificador da
     inscrição, sem endereço (como a confirmação do envio, 181, FR-8361).
     """
-    mensagem = compor_aviso_de_cancelamento(dados)
-    aceitas = 0
-    for para in dict.fromkeys(item for item in destinatarios if item):
-        try:
-            aceitas += entregar(para=para, mensagem=mensagem) or 0
-        except Exception:
-            logger.exception(
-                "Falha ao enviar o aviso de cancelamento da inscrição %s.", inscricao_id
-            )
-    if not aceitas:
-        logger.error(
-            "Nenhum aviso de cancelamento da inscrição %s foi aceito pelo servidor de correio.",
-            inscricao_id,
-        )
-    return aceitas
+    return enviar_a_toda_credencial(
+        destinatarios=destinatarios,
+        mensagem=compor_aviso_de_cancelamento(dados),
+        entregar=entregar,
+        registro=logger,
+        descricao="aviso de cancelamento da inscrição",
+        numero=inscricao_id,
+    )
+
+
+# ---------------------------------------------------------------------------
+# O recibo da renúncia à vaga e o aviso de renúncia sem efeito (208, FR-11242, FR-11243) — a décima
+# e a décima primeira situações da FR-084 da `010`.
+
+MODELO_DA_RENUNCIA = "inscricoes/mensagem/renuncia"
+MODELO_DA_RENUNCIA_SEM_EFEITO = "inscricoes/mensagem/renuncia_sem_efeito"
+
+#: A data em que a FR-084 da `010` foi revisada para admitir as duas. A suíte lê a spec e confere
+#: que a revisão está escrita lá (`tests/test_situacoes_de_mensagem.py`).
+REVISAO_DA_FR_084_PELA_208 = "2026-12-22"
+
+
+def compor_da_renuncia(modelo, dados):
+    """O assunto, o texto e o HTML de uma das duas — sem enviar.
+
+    **Sem nome, CPF, documento, motivo e link que autentica**: vão a toda credencial da conta, e
+    quem não renunciou precisa saber o que aconteceu e onde reclamar, e não receber dado pessoal.
+    """
+    return correio.compor(
+        modelo,
+        {
+            "assinatura": dados["assinatura"],
+            "edital": dados["edital"],
+            "selecao": [linha for linha in str(dados["selecao"]).split("\n") if linha.strip()],
+            "curso": dados["curso"],
+            "protocolo": dados["protocolo"],
+            "quando": dados["quando"],
+            "endereco": dados["endereco"],
+            "atendimento": dados.get("atendimento", ""),
+        },
+    )
+
+
+def enviar_recibo_da_renuncia(*, destinatarios, dados, renuncia_id) -> int:
+    """O recibo do ato da própria pessoa, a toda credencial. A falha não desfaz nada (FR-11244)."""
+    return enviar_a_toda_credencial(
+        destinatarios=destinatarios,
+        mensagem=compor_da_renuncia(MODELO_DA_RENUNCIA, dados),
+        entregar=entregar,
+        registro=logger,
+        descricao="recibo da renúncia à vaga",
+        numero=renuncia_id,
+    )
+
+
+def enviar_aviso_de_renuncia_sem_efeito(*, destinatarios, dados, renuncia_id) -> int:
+    """O aviso de que a convocação voltou a valer: o prazo dela volta a importar (FR-11243)."""
+    return enviar_a_toda_credencial(
+        destinatarios=destinatarios,
+        mensagem=compor_da_renuncia(MODELO_DA_RENUNCIA_SEM_EFEITO, dados),
+        entregar=entregar,
+        registro=logger,
+        descricao="aviso de renúncia sem efeito",
+        numero=renuncia_id,
+    )

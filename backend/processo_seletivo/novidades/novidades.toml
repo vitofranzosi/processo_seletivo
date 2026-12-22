@@ -35,22 +35,24 @@ prs = [687]
 specs = ["205"]
 
 [[nota]]
-id = "nomes-em-maiusculas"
+id = "nomes-em-maiusculas-nas-listas"
 data = 2026-12-22
 categoria = "melhoria"
 relevancia = "relevante"
-titulo = "Listas públicas com os nomes todos no mesmo padrão"
+titulo = "Listas publicadas com todos os nomes no mesmo padrão"
 resumo = """
-Nas listas de inscrições, sorteio, resultado, convocados e agenda, os nomes agora saem em
-maiúsculas, com os acentos. Você não depende mais de como cada pessoa digitou o próprio nome, e o
-cadastro dela não muda.
+Os nomes agora saem em maiúsculas, com os acentos, nas listas que você publica: inscrições, resultado,
+convocados, agenda e habilitados do sorteio. Você não precisa mais conviver com cada nome escrito de
+um jeito no documento oficial.
 """
 exemplo = """
-Quem se inscreveu como "joão de souza" aparece como "JOÃO DE SOUZA" na lista que você publicar daqui
-em diante, ao lado de "MARIA DA SILVA".
+Na inscrição, uma pessoa escreveu "joão de souza" e outra, "Maria da Silva". Na lista de convocados do
+Edital 12/2026, a página e o PDF mostram JOÃO DE SOUZA e MARIA DA SILVA. A lista de convocados que já
+estava publicada continua como saiu.
 """
+documentacao = "nome-nas-publicacoes"
 prs = [688, 691]
-specs = []
+specs = ["017", "021", "148", "149", "167"]
 
 [[nota]]
 id = "precisa-fazer-outra-coisa"
@@ -71,14 +73,14 @@ prs = [661]
 specs = ["198"]
 
 [[nota]]
-id = "tabelas-e-paginas-do-pdf"
+id = "tabelas-longas-nos-pdfs"
 data = 2026-12-22
 categoria = "correcao"
 relevancia = "incremental"
-titulo = "Resolvido: tabelas e páginas do PDF saem no lugar certo"
+titulo = "Resolvido: tabelas longas saem legíveis em todas as páginas do PDF"
 resumo = """
-O cabeçalho de uma tabela longa não se sobrepõe mais nem fica sozinho no pé da página, e um título
-antes de um bloco grande não deixa página em branco. O que já foi publicado continua como está.
+Quando uma lista passa de uma página, o cabeçalho da tabela não sai mais com o texto sobreposto nem
+sozinho no pé da página. Também não sobra página em branco entre um título e o bloco que vem depois.
 """
 prs = [689, 692, 693]
 specs = []

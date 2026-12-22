@@ -43,7 +43,10 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 #
 # 130 desde a `194` (FR-9657): a suspensão das inscrições aberta, uma consulta, para o período dizer
 # "suspensas" e não "abertas".
-ORCAMENTO = 130
+#
+# 132 desde a `208` (FR-11234, FR-11236): as renúncias à espera de registro, uma consulta por
+# conjunto no relatório e outra entre as aptas à formalização. Não crescem com as inscrições.
+ORCAMENTO = 132
 
 
 @pytest.mark.parametrize("escala", [1, 10])
