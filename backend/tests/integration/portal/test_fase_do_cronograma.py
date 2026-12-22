@@ -84,11 +84,13 @@ def enviada(inscricao_de_maria):
     (`tests/fixtures/corte.py`)."""
     from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
     from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
-    from tests.fixtures.candidato import MARIA, MODALIDADE_AC, pdf
+    from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, pdf
     from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "d.pdf")):
         anexar_documento(

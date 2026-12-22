@@ -16,7 +16,14 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import Inscricao, ValorDeFato
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, PERFIL_TECNICO, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    PERFIL_DOCENTE,
+    PERFIL_TECNICO,
+    TELEFONE,
+    pdf,
+)
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -56,7 +63,9 @@ def declarar_fato(api_client, edital, identificador, sigla, tipo, *, sufixo="fat
 def pronta(edital, perfil=PERFIL_DOCENTE):
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=edital.id, profile_id=perfil)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     exigidos = [(DOCUMENTO_DE_TODOS, "rg.pdf")]
     if perfil == PERFIL_DOCENTE:

@@ -12,7 +12,14 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.inscricoes.models import Inscricao
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, identificar, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    PERFIL_DOCENTE,
+    TELEFONE,
+    identificar,
+    pdf,
+)
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -31,7 +38,9 @@ def pronta_pelo_portal(client, selecao):
 
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_DOCENTE)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "dip.pdf")):
         anexar_documento(

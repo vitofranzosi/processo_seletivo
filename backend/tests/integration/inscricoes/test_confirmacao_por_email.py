@@ -29,7 +29,14 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.shared.concurrency import travar_consultivamente
 from tests.fixtures import correio
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, PERFIL_TECNICO, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    PERFIL_DOCENTE,
+    PERFIL_TECNICO,
+    TELEFONE,
+    pdf,
+)
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
@@ -92,7 +99,9 @@ def caixa(settings):
 def _pronta(edital, perfil=PERFIL_DOCENTE):
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=edital.id, profile_id=perfil)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     exigidos = [(DOCUMENTO_DE_TODOS, "rg.pdf")]
     if perfil == PERFIL_DOCENTE:

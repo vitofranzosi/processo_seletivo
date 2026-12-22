@@ -16,7 +16,14 @@ from processo_seletivo.inscricoes.application.rascunho import (
     anexar_documento,
     gravar_dados,
 )
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, identificar, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    PERFIL_DOCENTE,
+    TELEFONE,
+    identificar,
+    pdf,
+)
 from tests.fixtures.edital import identificador
 from tests.fixtures.selecao import (
     DOCUMENTO_DE_TODOS,
@@ -52,7 +59,9 @@ def test_o_facultativo_nao_enviado_nao_se_le_como_falta(
         identidade=MARIA, edital_id=com_facultativo.id, profile_id=PERFIL_DOCENTE
     )
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     anexar_documento(
         identidade=MARIA, inscricao=inscricao, requirement_id=DOCUMENTO_DE_TODOS, arquivo=pdf()

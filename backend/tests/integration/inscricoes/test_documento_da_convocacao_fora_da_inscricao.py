@@ -17,7 +17,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import ItemDaListaExigida
 from processo_seletivo.portal.views import _documentos_anunciados, _requisitos_pedidos
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf
 from tests.fixtures.edital import identificador
 from tests.fixtures.selecao import (
     DOCUMENTO_DE_TODOS,
@@ -63,6 +63,7 @@ def test_a_inscricao_e_enviada_sem_o_documento_da_convocacao(
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito in (DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL):

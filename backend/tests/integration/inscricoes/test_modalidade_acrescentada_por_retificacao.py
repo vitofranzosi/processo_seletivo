@@ -24,7 +24,7 @@ from processo_seletivo.inscricoes.application.submissao import (
 from processo_seletivo.inscricoes.models import Inscricao, ItemDaListaExigida
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.candidato import JOAO, MARIA, MODALIDADE_PPP, PERFIL_DOCENTE, pdf
+from tests.fixtures.candidato import JOAO, MARIA, MODALIDADE_PPP, PERFIL_DOCENTE, TELEFONE, pdf
 from tests.fixtures.edital import identificador
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import (
@@ -77,6 +77,7 @@ def _preencher(identidade, inscricao, modalidade, documentos):
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": modalidade,
+            "telefone": TELEFONE,
         },
     )
     for requisito in documentos:
@@ -126,7 +127,13 @@ def test_a_contraprova_sem_a_ampla_o_nao_cotista_nao_tem_o_que_escolher(edital):
         gravar_dados(
             identidade=JOAO,
             inscricao=rascunho,
-            dados={"nome": JOAO.nome, "cpf": JOAO.cpf, "email": JOAO.email, "modality_id": ""},
+            dados={
+                "nome": JOAO.nome,
+                "cpf": JOAO.cpf,
+                "email": JOAO.email,
+                "modality_id": "",
+                "telefone": TELEFONE,
+            },
         )
 
 
@@ -239,7 +246,13 @@ def test_o_rascunho_de_modalidade_unica_nao_envia_em_silencio(
     trocada = gravar_dados(
         identidade=JOAO,
         inscricao=joao,
-        dados={"nome": JOAO.nome, "cpf": JOAO.cpf, "email": JOAO.email, "modality_id": AMPLA_NOVA},
+        dados={
+            "nome": JOAO.nome,
+            "cpf": JOAO.cpf,
+            "email": JOAO.email,
+            "modality_id": AMPLA_NOVA,
+            "telefone": TELEFONE,
+        },
         descartes_confirmados=[DOCUMENTO_DA_MODALIDADE],
     )
     enviada = _enviar(JOAO, trocada, "envio-joao-048-trocada")

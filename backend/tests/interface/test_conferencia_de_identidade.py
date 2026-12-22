@@ -19,7 +19,14 @@ from processo_seletivo.inscricoes.application import consulta
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import Inscricao
-from tests.fixtures.candidato import CPF_MARIA, MARIA, MODALIDADE_AC, NASCIMENTO_PADRAO, pdf
+from tests.fixtures.candidato import (
+    CPF_MARIA,
+    MARIA,
+    MODALIDADE_AC,
+    NASCIMENTO_PADRAO,
+    TELEFONE,
+    pdf,
+)
 from tests.fixtures.comissao import sem_imutabilidade_da_enviada
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 from tests.interface.conftest import identificar
@@ -36,7 +43,9 @@ FORMAS_DA_DATA = (DATA, NASCIMENTO_PADRAO.isoformat())
 @pytest.fixture
 def enviada(inscricao_de_maria):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(

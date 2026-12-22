@@ -13,7 +13,7 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.publicacao import create_retification, publish_retification
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -22,7 +22,9 @@ DECLARACOES = {"veracidade": True, "ciencia": True}
 
 def _completar(inscricao):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(

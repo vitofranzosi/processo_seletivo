@@ -136,6 +136,11 @@ def test_da_vitrine_ao_comprovante_sem_o_voltar(
         expect(pagina.get_by_text("Escolha guardada.")).to_be_visible()
     anexar_os_documentos(pagina)
 
+    # O telefone é exigido para seguir desde a `206`: sem ele o navegador segura a pessoa nesta
+    # tela, e a revisão que este caso quer ver não chega. Digitado como se digita, só os dígitos.
+    pagina.locator("#telefone").fill("27999990000")
+    expect(pagina.locator("#telefone")).to_have_value("(27) 99999-0000")
+
     # A revisão antes do Requerimento: diz o que falta e leva até ele (FR-9109).
     pagina.get_by_role("button", name="Revisar inscrição").click()
     expect(pagina.get_by_text("Falta enviar: Requerimento de Matrícula.")).to_be_visible()

@@ -22,7 +22,7 @@ from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.models import CandidateIdentity
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.models import Inscricao
-from tests.fixtures.candidato import CPF_MARIA, MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import CPF_MARIA, MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 from tests.interface.conftest import identificar as identificar_na_gestao
 
@@ -73,7 +73,9 @@ def jornada(client, settings, selecao, inscricao_de_maria, registro_tecnico):
     assert CandidateIdentity.objects.get(subject=MARIA.subject).data_nascimento == NASCIMENTO
 
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(

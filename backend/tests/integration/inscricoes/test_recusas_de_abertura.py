@@ -15,6 +15,7 @@ from django.utils import timezone
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.inscricoes.application.rascunho import abrir_inscricao
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.portal.views import RECUSA_DO_TELEFONE_INVALIDO
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures.candidato import JOAO, MARIA, registrar
@@ -283,7 +284,7 @@ def test_telefone_que_nao_e_telefone_e_recusado_em_vez_de_estourar(
 
     assert resposta.status_code == 200
     corpo = resposta.content.decode()
-    assert "Informe o telefone com DDD" in corpo
+    assert RECUSA_DO_TELEFONE_INVALIDO in corpo
     assert "9" * 200 in corpo, "o que foi digitado volta ao campo"
     inscricao.refresh_from_db()
     assert inscricao.telefone == "", "nada de meio-telefone no banco"

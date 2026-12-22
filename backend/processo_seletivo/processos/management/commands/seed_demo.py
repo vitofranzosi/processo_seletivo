@@ -1235,6 +1235,8 @@ class Command(BaseCommand):
                 cpf="111.444.777-35",
                 cpf_normalizado="11144477735",
                 email=f"{nome.split()[0].lower()}.sorteio@exemplo.test",
+                # Exigido no envio desde a `206`: o dado de demonstração obedece à regra do produto.
+                telefone=f"(27) 99999-{indice:04d}",
             )
             Inscricao.objects.filter(pk=inscricao.pk).update(
                 status=Inscricao.Status.SUBMETIDA,
@@ -1405,6 +1407,7 @@ class Command(BaseCommand):
                 cpf="111.444.777-35",
                 cpf_normalizado="11144477735",
                 email=f"{nome.split()[0].lower()}@exemplo.test",
+                telefone=f"(27) 99999-{indice:04d}",
                 modality_id=f"00000000-0000-0000-00{numero}-0000000000e1",
             )
             Inscricao.objects.filter(pk=inscricao.pk).update(

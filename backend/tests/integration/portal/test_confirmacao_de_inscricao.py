@@ -31,7 +31,7 @@ from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures import correio
-from tests.fixtures.candidato import JOAO, MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import JOAO, MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -48,7 +48,9 @@ def caixa(settings):
 @pytest.fixture
 def pronta(inscricao_de_maria):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(

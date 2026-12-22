@@ -17,7 +17,7 @@ from django.urls import reverse
 
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -30,7 +30,9 @@ def com_inscricao_enviada(client, inscricao_de_maria):
     from processo_seletivo.inscricoes.application.rascunho import gravar_dados
 
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito in (DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL):
         anexar_documento(

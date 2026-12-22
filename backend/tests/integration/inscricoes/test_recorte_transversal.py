@@ -28,6 +28,7 @@ from tests.fixtures.candidato import (
     MODALIDADE_PPP,
     PERFIL_DOCENTE,
     PERFIL_TECNICO,
+    TELEFONE,
     pdf,
 )
 from tests.fixtures.selecao import (
@@ -62,6 +63,7 @@ def _inscrever(edital, perfil, modalidade, documentos):
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": modalidade,
+            "telefone": TELEFONE,
         },
     )
     for requisito in documentos:

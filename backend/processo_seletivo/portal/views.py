@@ -71,6 +71,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
     oferece_a_ampla_sem_modalidade,
     remover_documento,
     requisitos_da_inscricao,
+    telefone_de_partida,
 )
 from processo_seletivo.inscricoes.application.submissao import (
     documentos_que_a_retificacao_invalida,
@@ -97,6 +98,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
     formatar_data,
     formatar_telefone,
     limites_da_data_de_nascimento,
+    telefone_serve_para_enviar,
     telefone_valido,
 )
 from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
@@ -138,6 +140,10 @@ from processo_seletivo.unidades.application import identificacao
 
 # O limite da coluna, aplicado antes de a gravação chegar ao banco.
 LIMITE_DO_TELEFONE = 30
+# As duas recusas do telefone na tela da inscrição (206, UX-2702). Nenhuma oferece "deixe em
+# branco": desde a `206` o envio o exige. `telefone.js` repete as duas, palavra por palavra.
+RECUSA_DO_TELEFONE_AUSENTE = "Informe seu telefone com DDD, como (27) 99999-0000."
+RECUSA_DO_TELEFONE_INVALIDO = "Confira o telefone: informe o DDD e o número, como (27) 99999-0000."
 
 # A mesma tradução que o documento publicado usa, e pelo mesmo motivo: `UNLIMITED` é forma
 # interna, e forma interna não é o que se lê numa página de oportunidade.
@@ -2217,6 +2223,9 @@ def inscricao(request, inscricao_id):
     # O que a pessoa digitou volta ao campo mesmo quando recusado (SC-UX-007): ler o valor do
     # banco depois de uma recusa apagaria o que ela acabou de escrever.
     telefone_no_campo = registro.telefone
+    # A recusa do telefone é dita **junto ao campo**, e o foco vai para ele (206, FR-11003): quem
+    # esqueceu o telefone precisa cair onde ele se digita, e não no alto da página.
+    telefone_recusado = ""
     descartes = []
     if request.method == "POST":
         # A mudança de modalidade que invalida documento já enviado é confirmada antes, com a
@@ -2242,10 +2251,11 @@ def inscricao(request, inscricao_id):
                 },
             )
         telefone_no_campo = telefone = request.POST.get("telefone", "").strip()
+        guardar = request.POST.get("acao") == "guardar"
         if not telefone_valido(telefone):
             # Recusado, e não aparado: um telefone truncado é pior do que nenhum — a equipe liga
             # para um número que não existe e conclui que a pessoa desistiu.
-            erros.append("Informe o telefone com DDD, como (27) 99999-0000 — ou deixe em branco.")
+            telefone_recusado = RECUSA_DO_TELEFONE_INVALIDO
         else:
             try:
                 registro = gravar_dados(
@@ -2262,7 +2272,7 @@ def inscricao(request, inscricao_id):
                     },
                     correlation_id=getattr(request, "correlation_id", ""),
                 )
-                if request.POST.get("acao") == "guardar":
+                if guardar:
                     # A escolha da modalidade era guardada só ao avançar, e a lista de documentos
                     # só era recalculada ali. Quem escolhia a modalidade reservada continuava
                     # vendo dois documentos e o aviso verde de "todos enviados" — e descobria o
@@ -2271,9 +2281,22 @@ def inscricao(request, inscricao_id):
                     # coisas, e o redirecionamento evita que atualizar a página reenvie o POST.
                     _avisar(request, "Escolha guardada. A lista de documentos foi atualizada.")
                     return redirect(reverse("portal:inscricao", args=[registro.id]))
-                return redirect(reverse("portal:revisao", args=[registro.id]))
+                if telefone:
+                    return redirect(reverse("portal:revisao", args=[registro.id]))
             except DomainError as exc:
                 erros.append(exc.detail)
+            if not telefone and not guardar:
+                # **Gravado o resto, e só então recusado** (206, FR-11002, FR-11003). A tela relê a
+                # modalidade do banco: recusar antes de gravar devolveria a escolha anterior a quem
+                # só esqueceu o telefone, e a lista de documentos não seria recalculada. Guardar a
+                # escolha continua não exigindo telefone — a exigência é do envio, e é o comando
+                # que a decide; aqui ela é só antecipada, na tela em que o campo está.
+                telefone_recusado = RECUSA_DO_TELEFONE_AUSENTE
+    elif not telefone_no_campo:
+        # Rascunho sem telefone — os de antes da `206`, e os que passaram primeiro pelo
+        # Requerimento —: o campo recebe um ponto de partida, e **nada é gravado** até a pessoa
+        # seguir (FR-11013, FR-11014).
+        telefone_no_campo = _telefone_de_partida_na_tela(registro)
     modalidades = _modalidades_ofertadas(conteudo, perfil, registro)
     agora = timezone.now()
     return render(
@@ -2285,6 +2308,7 @@ def inscricao(request, inscricao_id):
             **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(perfil),
             "telefone_no_campo": telefone_no_campo,
+            "telefone_recusado": telefone_recusado,
             "cpf_do_candidato": formatar_cpf(registro.cpf),
             "modalidades": modalidades,
             # Sem a ampla sem Modalidade entre as opções, o vazio é recusa, e não resposta.
@@ -4870,6 +4894,22 @@ def _cartao_do_requerimento(request, registro, conteudo):
     }
 
 
+def _telefone_de_partida_na_tela(registro) -> str:
+    """O que o campo mostra quando o rascunho não tem telefone (206, FR-11014).
+
+    Primeiro o celular do Requerimento **enviado** desta mesma inscrição — quem preencheu o
+    Requerimento antes de seguir já disse o número, e pedir de novo seria perguntar duas vezes —;
+    depois, o da inscrição enviada mais recente da pessoa. O celular do Requerimento é texto como a
+    pessoa escreveu, e só serve aqui se for um telefone que esta tela aceita.
+    """
+    requerimento = exigencia_do_requerimento.vigente_de(registro)
+    if requerimento is not None and requerimento.status == requerimento_nomes.ENVIADO:
+        celular = formatar_telefone(requerimento.telefone_celular or "")
+        if telefone_serve_para_enviar(celular):
+            return celular[:LIMITE_DO_TELEFONE]
+    return telefone_de_partida(registro.identity_subject, exceto=registro)
+
+
 def _pendencias_da_revisao(conteudo, registro):
     """O que impede o envio, dito antes da tentativa — documentos **e** Requerimento (FR-9109).
 
@@ -4885,6 +4925,10 @@ def _pendencias_da_revisao(conteudo, registro):
         pendencias = [*pendencias, "Requerimento de Matrícula"]
     return {
         "pendencias": pendencias,
+        # **Fora de `pendencias`** (206, FR-11004): a lista é do que falta *enviar*, e o telefone
+        # se informa — juntos, a tela diria "Falta enviar: Telefone". A recusa continua sendo do
+        # comando, na ordem dele; aqui ela é antecipada, como o documento que falta.
+        "telefone_pendente": not telefone_serve_para_enviar(registro.telefone),
         "requerimento_pendente": falta,
         "requerimento_enviado_na_revisao": exigido and not falta,
     }

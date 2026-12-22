@@ -23,6 +23,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
     ator_do_candidato,
     requisitos_da_inscricao,
 )
+from processo_seletivo.inscricoes.domain.pessoais import telefone_serve_para_enviar
 from processo_seletivo.inscricoes.domain.protocolo import gerar
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao, ValorDeFato
 from processo_seletivo.shared.api.problems import DomainError
@@ -242,6 +243,17 @@ def enviar_inscricao(
             raise DomainError(
                 "birth_date_required",
                 "Falta informar sua data de nascimento em Seus dados.",
+                422,
+            )
+        # 5c — o telefone (206, FR-11000). Junto da data, e antes dos documentos e das declarações,
+        # pela mesma razão: é dado pessoal que falta, e a pessoa precisa saber disso antes de marcar
+        # o que for marcar na revisão. Lido da linha travada, porque o telefone é da inscrição, e
+        # não do cadastro. **Só aqui a ausência é recusa**: o rascunho se guarda sem ele, e nenhuma
+        # restrição no banco diz isto — as enviadas de antes da `206` não o têm, e seguem válidas.
+        if not telefone_serve_para_enviar(travada.telefone):
+            raise DomainError(
+                "phone_required",
+                "Falta informar um telefone válido em Sua inscrição.",
                 422,
             )
         # 6 e 7 — só documentos aplicáveis, e todos os obrigatórios presentes.

@@ -18,7 +18,7 @@ from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.domain.pessoais import digitos
-from tests.fixtures.candidato import CPF_MARIA, MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import CPF_MARIA, MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
 # O que não pode aparecer: o documento em qualquer grafia, o e-mail, o nome da pessoa e o nome do
@@ -38,6 +38,7 @@ def jornada(client, inscricao_de_maria):
             "cpf": "123.456.789-09",
             "email": "maria@exemplo.br",
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito, nome in (
@@ -85,6 +86,7 @@ def test_o_log_da_jornada_nao_carrega_dado_pessoal(client, inscricao_de_maria, c
                 "cpf": "123.456.789-09",
                 "email": "maria@exemplo.br",
                 "modality_id": MODALIDADE_AC,
+                "telefone": TELEFONE,
             },
         )
         anexar_documento(

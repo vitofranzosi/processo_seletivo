@@ -20,6 +20,7 @@ from tests.fixtures.candidato import (
     MARIA,
     MODALIDADE_AC,
     PERFIL_DOCENTE,
+    TELEFONE,
     identificar,
     pdf,
 )
@@ -53,7 +54,9 @@ def inscricao_enviada_de_maria(api_client, selecao, candidatos_registrados):
     )
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=PERFIL_DOCENTE)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "dip.pdf")):
         anexar_documento(

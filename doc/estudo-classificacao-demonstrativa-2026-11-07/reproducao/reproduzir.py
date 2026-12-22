@@ -253,6 +253,8 @@ def f1():
                     "nome": quem.nome,
                     "cpf": quem.cpf,
                     "email": quem.email,
+                    # Exigido no envio desde a `206`; fictício.
+                    "telefone": "(27) 99999-0000",
                     "modality_id": MOD[mod],
                 },
             )

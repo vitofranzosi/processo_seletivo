@@ -9,7 +9,7 @@ from processo_seletivo.identidade.application import desafio
 from processo_seletivo.inscricoes.application import cancelamento
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf, registrar
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf, registrar
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
 DECLARACOES = {"veracidade": True, "ciencia": True}
@@ -32,6 +32,7 @@ def preencher(inscricao, identidade=MARIA, documentos=None):
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito in documentos:

@@ -12,7 +12,7 @@ from processo_seletivo.inscricoes.application.rascunho import anexar_documento, 
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application import selectors
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.edital import caminho_perfil
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import (
@@ -40,7 +40,9 @@ AMPLIAR_PARA_NOVE = [
 @pytest.fixture
 def enviada(inscricao_de_maria):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "d.pdf")):
         anexar_documento(

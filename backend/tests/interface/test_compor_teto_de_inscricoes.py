@@ -34,7 +34,14 @@ from processo_seletivo.publicacoes.models import DocumentoPublicado
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, PERFIL_TECNICO, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    PERFIL_DOCENTE,
+    PERFIL_TECNICO,
+    TELEFONE,
+    pdf,
+)
 from tests.fixtures.edital import actor_headers
 from tests.fixtures.selecao import (
     DOCUMENTO_DE_TODOS,
@@ -352,7 +359,9 @@ class TestARevisao:
 def _pronta(edital, perfil):
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=edital.id, profile_id=perfil)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     exigidos = [(DOCUMENTO_DE_TODOS, "rg.pdf")]
     if perfil == PERFIL_DOCENTE:

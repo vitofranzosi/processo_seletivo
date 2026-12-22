@@ -170,6 +170,8 @@ def _enviar(edital, conteudo, perfil, contrato, chave):
             "nome": contrato.nome,
             "cpf": contrato.cpf,
             "email": contrato.email,
+            # Exigido no envio desde a `206`; fictício.
+            "telefone": "(27) 99999-0000",
             "modality_id": _modalidade(perfil),
         },
         correlation_id=chave,
