@@ -8,8 +8,14 @@ justificativa técnica vencida usava como motivo de exclusão.
 import pytest
 from django.urls import reverse
 
-from processo_seletivo.interface.retificacao import campos_editaveis, diferencas
+from processo_seletivo.interface.retificacao import (
+    CABE_RECURSO,
+    NAO_CABE_RECURSO,
+    campos_editaveis,
+    diferencas,
+)
 from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
+from tests.fixtures.edital import publicando_em_silencio
 from tests.fixtures.publicacao import publish_original
 from tests.fixtures.snapshot import MARCO, rascunho_completo
 from tests.interface.conftest import identificar
@@ -117,42 +123,70 @@ def test_unidade_que_o_calculo_nao_interpreta_e_recusada_com_a_razao(
 
 
 # --------------------------------------------------------------------------------------------
-# A janela que nasce (048, US3, FR-786, FR-787, D-003)
+# A declaração que nasce (048, US3, FR-786; 209, FR-11312 a FR-11314)
+#
+# Até a `209` a tela oferecia só o prazo: a janela que nascia tinha de conceder, e "não admite" era
+# recusado. O marco que cala passou a ser lido como o que nega, nenhum ato o publica, e a tela
+# pergunta a resposta — com as duas.
 # --------------------------------------------------------------------------------------------
 
 
 @pytest.fixture
-def sem_janela(api_client, manager_headers, process_payload):
+def sem_resposta(api_client, manager_headers, process_payload):
+    """O Edital que a homologação publicou antes da `209`: o marco principal não responde."""
     rascunho = rascunho_completo()
     for perfil in rascunho["profiles"]:
         for marco in perfil.get("classificationMilestones") or []:
-            marco["appealWindow"] = None
-    edital = publish_original(
-        api_client, manager_headers, process_payload, draft=rascunho, anexos=1
-    )
+            if marco["id"] == MARCO:
+                marco["appealWindow"] = None
+    with publicando_em_silencio():
+        edital = publish_original(
+            api_client, manager_headers, process_payload, draft=rascunho, anexos=1
+        )
     return edital, VersaoConsolidada.objects.filter(edital=edital).latest("materialized_at")
 
 
 def _do_marco(vigente):
-    return next(g for g in campos_editaveis(vigente.content) if g["tipo"] == "Marco")
+    return next(
+        g
+        for g in campos_editaveis(vigente.content)
+        if g["tipo"] == "Marco" and g["caminho"].endswith(MARCO)
+    )
 
 
-def test_sem_janela_a_tela_oferece_so_o_prazo(sem_janela):
-    """Cenário 2 da US3: a tela não pergunta se admite — a janela que nasce concede.
-
-    A recusa de *"não admite"* é da API, e está em
-    `tests/integration/publicacoes/test_janela_que_nasce_pela_api.py`.
-    """
-    _, vigente = sem_janela
-    da_janela = [c for c in _do_marco(vigente)["campos"] if "/appealWindow/" in c["caminho"]]
-
-    assert [c["caminho"].rsplit("/", 1)[-1] for c in da_janela] == ["durationDays"]
-    assert da_janela[0]["valor"] == ""
-    assert da_janela[0]["rotulo_do_vazio"] == "Em branco — este marco continua sem prever recurso"
+def _da_declaracao(vigente):
+    return [c for c in _do_marco(vigente)["campos"] if "/appealWindow/" in c["caminho"]]
 
 
-def test_o_prazo_informado_faz_nascer_a_janela_inteira(sem_janela):
-    _, vigente = sem_janela
+def test_sem_resposta_a_tela_oferece_a_resposta_e_o_prazo(sem_resposta):
+    """FR-11313: as duas respostas, em lista com vazio — e não o booleano que nasce em "Não"."""
+    _, vigente = sem_resposta
+    resposta, prazo = _da_declaracao(vigente)
+
+    assert resposta["caminho"].endswith("/appealWindow/admits")
+    assert resposta["tipo"] == "referencia"
+    assert resposta["rotulo"] == "Cabe recurso contra o resultado deste marco"
+    assert [rotulo for _, rotulo in resposta["opcoes"]] == [
+        "Cabe recurso, no prazo informado",
+        "Não cabe recurso pelo sistema",
+    ]
+    assert resposta["valor"] == ""
+    assert prazo["caminho"].endswith("/appealWindow/durationDays")
+    assert prazo["valor"] == ""
+
+
+def test_o_rotulo_do_vazio_diz_que_o_marco_sem_resposta_impede_o_ato(sem_resposta):
+    """FR-11314: o vazio dizia "este marco continua sem prever recurso", como estado admitido."""
+    _, vigente = sem_resposta
+    resposta, prazo = _da_declaracao(vigente)
+
+    assert resposta["rotulo_do_vazio"] == "Sem resposta — a Retificação será recusada"
+    assert prazo["rotulo_do_vazio"] == "Em branco — preencha quando couber recurso"
+
+
+def test_o_prazo_informado_faz_nascer_a_declaracao_de_que_cabe(sem_resposta):
+    """Quem informou prazo concedeu: era o único campo da tela até a `209`."""
+    _, vigente = sem_resposta
     base = _base_do_marco(vigente.content)
 
     alteracoes, resumo = diferencas(
@@ -170,14 +204,63 @@ def test_o_prazo_informado_faz_nascer_a_janela_inteira(sem_janela):
     assert [(linha["antes"], linha["depois"]) for linha in resumo] == [("—", "3")]
 
 
-def test_em_branco_nenhuma_janela_nasce(sem_janela):
-    _, vigente = sem_janela
+def test_a_resposta_nao_cabe_faz_nascer_a_negativa_sem_prazo(sem_resposta):
+    """FR-11313: a resposta que a guarda da `048` recusava — e o prazo digitado não a acompanha."""
+    _, vigente = sem_resposta
+    base = _base_do_marco(vigente.content)
+
+    alteracoes, resumo = diferencas(
+        vigente.content,
+        campos(
+            vigente,
+            **{
+                f"{base}/appealWindow/admits": NAO_CABE_RECURSO,
+                f"{base}/appealWindow/durationDays": "3",
+            },
+        ),
+    )
+
+    assert alteracoes == [
+        {
+            "targetPath": f"{base}/appealWindow",
+            "operation": "REPLACE",
+            "newValue": {"admits": False, "unit": "DIAS_CORRIDOS", "durationDays": None},
+        }
+    ]
+    assert ("—", "Não cabe recurso pelo sistema") in [
+        (linha["antes"], linha["depois"]) for linha in resumo
+    ]
+
+
+def test_em_branco_nenhuma_declaracao_nasce(sem_resposta):
+    _, vigente = sem_resposta
 
     assert diferencas(vigente.content, campos(vigente)) == ([], [])
 
 
-def test_zero_dias_e_recusado_pela_regra_que_ja_existe(client, seletor_ligado, sem_janela):
-    edital, vigente = sem_janela
+def test_a_retificacao_que_deixa_o_marco_calado_e_recusada_e_diz_por_que(
+    client, seletor_ligado, sem_resposta
+):
+    """FR-11312, UX-3003: nenhum ato publica marco que cala — nem o que mexe em outro campo."""
+    edital, vigente = sem_resposta
+    identificar(client, "ana.elaboradora", ["elaborador"])
+
+    corpo = client.post(
+        reverse("interface:retificar", args=[edital.id]),
+        {
+            **campos(vigente, **{"/title": "Título corrigido"}),
+            "justificativa": "Só o título.",
+            "confirmar": "1",
+            "chave_idempotencia": "retificar-janela-000005",
+        },
+    ).content.decode()
+
+    assert not Retificacao.objects.exists()
+    assert "não diz se cabe recurso contra o resultado" in corpo
+
+
+def test_zero_dias_e_recusado_pela_regra_que_ja_existe(client, seletor_ligado, sem_resposta):
+    edital, vigente = sem_resposta
     identificar(client, "ana.elaboradora", ["elaborador"])
     caminho = f"{_base_do_marco(vigente.content)}/appealWindow/durationDays"
 
@@ -194,16 +277,34 @@ def test_zero_dias_e_recusado_pela_regra_que_ja_existe(client, seletor_ligado, s
     assert not Retificacao.objects.exists()
 
 
-def test_a_janela_nascida_pela_tela_e_gravada(client, seletor_ligado, sem_janela):
-    edital, vigente = sem_janela
+@pytest.mark.parametrize(
+    "enviado, gravado",
+    [
+        (
+            {"admits": CABE_RECURSO, "durationDays": "3"},
+            {"admits": True, "unit": "DIAS_CORRIDOS", "durationDays": 3},
+        ),
+        (
+            {"admits": NAO_CABE_RECURSO},
+            {"admits": False, "unit": "DIAS_CORRIDOS", "durationDays": None},
+        ),
+    ],
+    ids=["cabe", "nao-cabe"],
+)
+def test_a_declaracao_nascida_pela_tela_e_gravada_com_qualquer_das_duas_respostas(
+    client, seletor_ligado, sem_resposta, enviado, gravado
+):
+    edital, vigente = sem_resposta
     identificar(client, "ana.elaboradora", ["elaborador"])
     base = _base_do_marco(vigente.content)
 
     resposta = client.post(
         reverse("interface:retificar", args=[edital.id]),
         {
-            **campos(vigente, **{f"{base}/appealWindow/durationDays": "3"}),
-            "justificativa": "O Edital não previu recurso da classificação.",
+            **campos(
+                vigente, **{f"{base}/appealWindow/{campo}": v for campo, v in enviado.items()}
+            ),
+            "justificativa": "O Edital não dizia se cabia recurso da classificação.",
             "confirmar": "1",
             "chave_idempotencia": "retificar-janela-000004",
         },
@@ -211,14 +312,12 @@ def test_a_janela_nascida_pela_tela_e_gravada(client, seletor_ligado, sem_janela
 
     assert resposta.status_code == 302, resposta.content.decode()
     alteracao = Retificacao.objects.get().alteracoes.get(target_path=f"{base}/appealWindow")
-    assert alteracao.new_value == {"admits": True, "unit": "DIAS_CORRIDOS", "durationDays": 3}
+    assert alteracao.new_value == gravado
 
 
-def test_com_janela_os_tres_campos_continuam(vigente):
-    """Cenário 4 da US3: alterar janela que existe segue a regra de hoje."""
-    da_janela = [c for c in _do_marco(vigente)["campos"] if "/appealWindow/" in c["caminho"]]
-
-    assert [c["caminho"].rsplit("/", 1)[-1] for c in da_janela] == [
+def test_com_a_declaracao_os_tres_campos_continuam(vigente):
+    """Cenário 4 da US3: alterar a declaração que existe segue a regra de hoje."""
+    assert [c["caminho"].rsplit("/", 1)[-1] for c in _da_declaracao(vigente)] == [
         "admits",
         "durationDays",
         "unit",

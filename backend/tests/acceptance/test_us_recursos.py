@@ -40,6 +40,7 @@ from tests.fixtures.divulgacao import (
     pontuar,
     publicar_o_ato,
 )
+from tests.fixtures.edital import cabe_recurso
 from tests.fixtures.recursos_us4 import assinatura_de
 from tests.interface.conftest import identificar
 
@@ -69,6 +70,8 @@ def certame(gestor, api_client, manager_headers, process_payload):
         codigo="0840",
         com_intermediario=True,
         regra_da_etapa={"minimumScore": "60.0000", "eliminatory": True},
+        # Helena recorre, e só se recorre com prazo aberto (209, FR-11321).
+        janela_recursal=cabe_recurso(),
     )
     cenario["inscricoes"] = pontuar(
         cenario,

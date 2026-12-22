@@ -1072,9 +1072,8 @@ class Montagem:
         self.anotar("ato_de_ordenacao", ato.id)
         return ato
 
-    def divulgar(self, ato, natureza="PRELIMINAR", declaracao=""):
-        """Divulga o ato. `declaracao` é a do encerramento do prazo, que o definitivo exige quando o
-        marco não tem janela computável (a FR-085 da `018`) — e recusa quando tem."""
+    def divulgar(self, ato, natureza="PRELIMINAR"):
+        """Divulga o ato; a declaração de encerramento do prazo deixou de existir (209)."""
         from processo_seletivo.divulgacao.application.publicar import (
             assinatura_da_previa,
             publicar_resultado,
@@ -1095,7 +1094,6 @@ class Montagem:
             ),
             idempotency_key=self.chave(f"divulgar-{natureza.lower()}"),
             correlation_id=self.correlacao,
-            declaracao_de_encerramento=declaracao,
         )
         self.anotar("publicacao_de_resultado", publicacao.id)
         self.resultado_divulgado = publicacao

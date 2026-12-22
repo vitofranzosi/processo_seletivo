@@ -524,7 +524,7 @@ def consequencias(edital, vigente, resultante):
             ):
                 frases.append(
                     f"O marco {nome}, do Perfil {perfil.get('code')}, já tem resultado divulgado, "
-                    f"e a janela recursal dele muda: {_janela(anterior)} → {_janela(marco)}."
+                    f"e a regra de recurso dele muda: {_janela(anterior)} → {_janela(marco)}."
                 )
         for codigo in reservadas_novas:
             if com_ordem:
@@ -537,7 +537,7 @@ def consequencias(edital, vigente, resultante):
 
 def _janela(marco):
     janela = marco.get("appealWindow")
-    return tela.objeto_legivel(janela) if isinstance(janela, dict) else "sem janela"
+    return tela.objeto_legivel(janela) if isinstance(janela, dict) else "sem resposta"
 
 
 def _modalidades_reservadas_novas(antes, depois):

@@ -206,6 +206,8 @@ alcance e o instante.
   a decisão, e fazer isso sem poder reler o texto que está contestando é o defeito que esta feature
   existe para fechar, acontecendo um passo adiante. **E foi o sistema que o obrigou a recorrer contra
   aquele texto.**
+  *Revista pela `209` em 22/12/2026:* o marco que não diz se cabe recurso deixou de contar como "prazo
+  aberto" — é lido como recurso não admitido (FR-11323 da `209`).
 - **FR-523**: O parecer exibido MUST ser o que **fundamenta o resultado contestável** — o da avaliação
   que o produziu, e não o estado atual de uma avaliação reaberta depois. O registro histórico da
   conclusão existe para isso e MUST ser a fonte quando houver reabertura.

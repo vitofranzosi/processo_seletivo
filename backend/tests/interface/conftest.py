@@ -88,6 +88,9 @@ def marco_de_sorteio_no_formulario(perfil_id, *, indice=0, marco_id=None):
         f"{base}-cutTieOutcome": "STRICT",
         f"{base}-cutGovernedStage": "NONE",
         f"{base}-cutContinuation": "NONE",
+        # A pergunta do recurso, respondida (209, FR-11310): o marco que cala não publica, e este
+        # é o marco de quem atravessa o assistente para submeter.
+        f"{base}-appealDeclaration": "nao_admite",
     }
 
 

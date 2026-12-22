@@ -5,8 +5,8 @@ sorteio e a regra de corte no mesmo nível dos pesos — e quem compõe um marco
 nem corta, percorria dezesseis campos que não lhe dizem respeito para chegar aos sete que dizem.
 
 A organização é por **como a ordem é produzida**: o que toda ordem exige fica à vista — quais
-Etapas entram, com quantas casas, arredondadas como, combinadas como. O que é escolha deste Edital
-— admitir recurso, sortear, cortar — abre quando é o assunto.
+Etapas entram, com quantas casas, arredondadas como, combinadas como, e se cabe recurso (209). O
+que é escolha deste Edital — sortear, cortar — abre quando é o assunto.
 
 **Aberto quando declarado**, e é a única regra que impede isto de virar armadilha: um bloco fechado
 sobre conteúdo que alguém publicou faria quem reabre o Edital não ver o corte que existe. Fechado
@@ -237,49 +237,40 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
   </div>
   {% endif %}
   {% comment %}
-  A janela recursal do marco (018, FR-030). **Não declarar é uma escolha legítima**, e é o que o
-  formulário oferece por padrão: sem prazo publicado o sistema não inventa nenhum, e a
-  tempestividade continua sendo juízo de admissibilidade motivado.
+  O recurso contra o resultado do marco (018, FR-030; 209, FR-11300 a FR-11304).
 
-  **Três escolhas, e não uma caixa de marcação** (FR-020, FR-113). Caixa tem dois estados, e os
-  estados são três: a negativa só nascia se a pessoa desmarcasse a caixa e ainda digitasse um
-  prazo — o que ninguém digita para um marco que não admite recurso —, de modo que o terceiro
-  estado era inalcançável pela própria tela que existe para declará-lo.
+  **Duas respostas, obrigatórias, e nenhuma marcada.** Eram três, e a terceira — "Não declarar nada
+  sobre recurso" — vinha marcada, dentro de um bloco fechado. Quem lia "não declarar nada" entendia
+  "não haverá recurso"; o sistema entendia "cabe, sem prazo", contra o preliminar, contra o
+  definitivo e depois do encerramento, com o documento calado
+  (`doc/achado-recurso-oferecido-no-silencio-do-marco.md`). Um padrão em qualquer das duas que
+  ficaram repetiria o defeito com o sinal trocado: é quem elabora que decide.
 
-  A unidade é campo publicado — e não constante de código — porque a frase normativa do documento a
-  cita: *"no prazo de 5 (cinco) dias corridos, contados da divulgação do resultado"*.
+  **À vista, e não num bloco que fecha**: a regra do alto deste arquivo é que campo obrigatório não
+  mora onde pode estar escondido. Sem `required` nos rádios — o rascunho pela metade se grava, e
+  quem cobra é a publicação, que nomeia o marco (FR-11305, FR-11310).
 
-  As três opções eram `campo escolha` — a classe da marca de filtrar, feita para uma caixa sozinha
-  numa barra. Como `display:flex`, ela punha as três numa fileira com o parágrafo de ajuda ao lado,
-  e cada bolinha acima do próprio texto. Pior: o prazo e a unidade ficavam habilitados **ao lado**
-  das três, inclusive sob "Não declarar nada sobre recurso" — e `_janela_recursal` descarta o prazo
-  de quem não admite recurso. Quem digitasse 5 ali salvava, não recebia erro nenhum, e o prazo
-  simplesmente não existia.
+  **A consequência está no rótulo** (FR-11303), porque texto de ajuda visível não entra no cartão
+  (030, FR-428): o que o candidato pode fazer e o que o Edital publica. De quando o prazo conta está
+  no rótulo do prazo (FR-11304) — no da resposta, a frase quebrava em duas linhas a 1280 px —, e o
+  resto, no "Como preencher" da etapa.
 
-  Agora o prazo mora dentro da opção que o pede.
+  O prazo mora dentro da resposta que o pede, e some sob a outra (`.so-admite`). A unidade deixou
+  de ser pergunta — a lista tinha uma opção só — e continua viajando, porque é conteúdo publicado:
+  a frase do documento a cita (FR-11304).
   {% endcomment %}
-  {% comment %}
-  O `aria-describedby` fica no grupo, e não em cada rádio: a distinção entre não declarar e negar é
-  do conjunto das três opções, e repeti-la em cada uma faria o leitor de tela dizer o parágrafo
-  inteiro três vezes ao percorrer o grupo.
-  {% endcomment %}
-  <details class="bloco-do-marco"{% if marco.appealDeclaration == "admite" or marco.appealDeclaration == "nao_admite" %} open{% endif %}>
-    <summary>Recurso contra o resultado
-      <span class="resumo-do-bloco">{% if marco.appealDeclaration == "admite" %}admite{% if marco.appealDurationDays %}, prazo de {{ marco.appealDurationDays }} dia{{ marco.appealDurationDays|pluralize }}{% endif %}{% elif marco.appealDeclaration == "nao_admite" %}não admite por esta via{% else %}nada declarado{% endif %}</span></summary>
-  <fieldset class="opcoes" aria-describedby="ajuda-recurso-{{ indice }}-{{ sub }}">
-    <legend class="oculto">Recurso contra o resultado deste marco</legend>
-    <span class="oculto" id="ajuda-recurso-{{ indice }}-{{ sub }}">Não declarar e negar são coisas
-      diferentes: o silêncio devolve a tempestividade ao juízo de admissibilidade motivado; a
-      negativa é norma publicada, e recusa a interposição nomeando-a.</span>
+  <fieldset class="opcoes" id="marco-{{ indice }}-{{ sub }}-appealDeclaration"
+            data-resumo-nenhuma="falta responder">
+    <legend>Cabe recurso contra o resultado deste marco? <span class="obrigatorio" aria-hidden="true">*</span></legend>
     <p class="opcao">
       <input{% if somente_leitura %} disabled{% endif %} type="radio" id="marco-{{ indice }}-{{ sub }}-appealDeclaration-admite"
-             name="marco-{{ indice }}-{{ sub }}-appealDeclaration" value="admite" data-resumo="admite"
+             name="marco-{{ indice }}-{{ sub }}-appealDeclaration" value="admite" data-resumo="cabe"
              {% if marco.appealDeclaration == "admite" %}checked{% endif %}>
-      <label for="marco-{{ indice }}-{{ sub }}-appealDeclaration-admite">Admite recurso, no prazo abaixo</label>
+      <label for="marco-{{ indice }}-{{ sub }}-appealDeclaration-admite">Cabe recurso: o candidato recorre pelo sistema dentro do prazo, e o Edital publica esse prazo</label>
     </p>
     <div class="campos dependentes so-admite">
       <p class="campo curto">
-        <label for="marco-{{ indice }}-{{ sub }}-appealDurationDays">Prazo, em dias</label>
+        <label for="marco-{{ indice }}-{{ sub }}-appealDurationDays">Prazo, em dias corridos, contados da divulgação do resultado</label>
         <input{% if somente_leitura %} disabled{% endif %} type="number" min="1" step="1"
                id="marco-{{ indice }}-{{ sub }}-appealDurationDays"
                name="marco-{{ indice }}-{{ sub }}-appealDurationDays"
@@ -287,33 +278,20 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
                aria-describedby="ajuda-prazo-{{ indice }}-{{ sub }}">
         <span class="oculto" id="ajuda-prazo-{{ indice }}-{{ sub }}">Contados do dia seguinte ao da divulgação, incluindo o do vencimento.</span>
       </p>
-      <p class="campo curto">
-        <label for="marco-{{ indice }}-{{ sub }}-appealUnit">Unidade</label>
-        <select{% if somente_leitura %} disabled{% endif %} id="marco-{{ indice }}-{{ sub }}-appealUnit"
-                name="marco-{{ indice }}-{{ sub }}-appealUnit"
-                aria-describedby="ajuda-unidade-{{ indice }}-{{ sub }}">
-          <option value="DIAS_CORRIDOS" {% if marco.appealUnit == "DIAS_CORRIDOS" %}selected{% endif %}>Dias corridos</option>
-        </select>
-        <span class="oculto" id="ajuda-unidade-{{ indice }}-{{ sub }}">Dias úteis exigiriam o
-          calendário de dias sem expediente, que o Edital não publica.</span>
-      </p>
     </div>
+    {% comment %}
+    Fora do bloco do prazo, e não dentro: ali o campo é filho único, e é isso que deixa a coluna
+    dele crescer até o rótulo (`.opcoes .dependentes .campo.curto:only-child`).
+    {% endcomment %}
+    <input type="hidden" name="marco-{{ indice }}-{{ sub }}-appealUnit" value="{{ marco.appealUnit|default:'DIAS_CORRIDOS' }}">
     <p class="opcao">
       <input{% if somente_leitura %} disabled{% endif %} type="radio" id="marco-{{ indice }}-{{ sub }}-appealDeclaration-nao_admite"
              name="marco-{{ indice }}-{{ sub }}-appealDeclaration" value="nao_admite"
-             data-resumo="não admite por esta via"
+             data-resumo="não cabe"
              {% if marco.appealDeclaration == "nao_admite" %}checked{% endif %}>
-      <label for="marco-{{ indice }}-{{ sub }}-appealDeclaration-nao_admite">Não admite recurso por esta via</label>
-    </p>
-    <p class="opcao">
-      <input{% if somente_leitura %} disabled{% endif %} type="radio" id="marco-{{ indice }}-{{ sub }}-appealDeclaration-nao_declarada"
-             name="marco-{{ indice }}-{{ sub }}-appealDeclaration" value="nao_declarada"
-             data-resumo="nada declarado"
-             {% if marco.appealDeclaration != "admite" and marco.appealDeclaration != "nao_admite" %}checked{% endif %}>
-      <label for="marco-{{ indice }}-{{ sub }}-appealDeclaration-nao_declarada">Não declarar nada sobre recurso</label>
+      <label for="marco-{{ indice }}-{{ sub }}-appealDeclaration-nao_admite">Não cabe recurso: o sistema não recebe recurso contra este resultado, e o Edital publica que não cabe</label>
     </p>
   </fieldset>
-  </details>
   {% comment %}
   O método do sorteio, quando este marco ordena por sorteio (021, FR-013, D-013).
 
@@ -429,7 +407,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
   A regra de corte deste marco (014, D-011 a D-014).
 
   A espécie do alvo é o interruptor: vazia significa que este marco nao corta, que e o estado de
-  quase todo marco. Nao ha caixa de marcacao separada para isso, pela razao que a janela recursal
+  quase todo marco. Nao ha caixa de marcacao separada para isso, pela razao que o recurso do marco
   aprendeu a duras penas -- um estado que so nasce de uma combinacao que ninguem faz e um estado
   inalcancavel pela tela que existe para declara-lo.
 

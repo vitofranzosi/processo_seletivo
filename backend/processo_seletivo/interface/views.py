@@ -284,7 +284,6 @@ from processo_seletivo.recursos.application import admitir as recursos_admitir
 from processo_seletivo.recursos.application import julgar as recursos_julgar
 from processo_seletivo.recursos.application import selectors as recursos_selectors
 from processo_seletivo.recursos.domain.elegibilidade import RAZOES, impedimento
-from processo_seletivo.recursos.domain.janela import janela_do_ato
 from processo_seletivo.recursos.models import AtoDeInstrucao, Recurso
 from processo_seletivo.requerimentos.domain import nomes as nomes_do_requerimento
 from processo_seletivo.resultados.application import consolidacao as consolidacao_app
@@ -12586,10 +12585,6 @@ def _renderizar_previa(request, ator, edital, ato, marco_id, *, erro="", status=
                 "confirmacao_da_previa": assinatura_da_previa(
                     ato=ato, publicacao_anterior=sucede, projecao=projecao
                 ),
-                # O campo da declaração só existe onde ela é exigida: onde há janela computável o
-                # sistema verifica, e oferecer o campo ali ensinaria a preenchê-lo sempre (FR-086).
-                # A janela é a da versão que o ato cita (RC-121), a mesma que a publicação confere.
-                "exige_declaracao": janela_do_ato(ato, marco_id) is None,
                 "chave_idempotencia": uuid4().hex,
                 "erro": erro,
             },
@@ -13019,9 +13014,6 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     "autoridade": unidades_selectors.autoridade_da_unidade(
                         autoridade, edital.institution_scope
                     ),
-                    # **Por recorte, e não por marco** (RC-121): o campo aparece quando algum ato
-                    # do alcance não tem janela computável, e cada item diz se a leva.
-                    "exige_declaracao": any(item["com_declaracao"] for item in a_praticar),
                     # **A chave nasce na conferência**, e não na confirmação: gerada a cada POST,
                     # um duplo clique seria um gesto novo, e os recortes seriam praticados de novo
                     # sob chaves novas — é a razão que o corte já registra (`R-5`).

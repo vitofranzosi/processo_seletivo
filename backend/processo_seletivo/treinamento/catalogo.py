@@ -184,15 +184,9 @@ def _ate_o_resultado(m, notas, *, natureza="PRELIMINAR", janela="declarada", doc
     m.constituir_comissao(alocar_em=(ETAPA_PROVA, ETAPA_TITULOS, ETAPA_DOCUMENTAL))
     _avaliar_as_pontuadas(m, inscricoes, notas)
     ato = m.emitir_ordem()
-    declaracao = ""
-    if natureza == "DEFINITIVA" and janela == "negada":
-        # O marco nega recurso, e por isso não há janela que o sistema compute: o definitivo pede a
-        # declaração expressa, com fundamento (a FR-085 da `018`). Ela é dita, e não contornada.
-        declaracao = (
-            "O marco classificatório deste Edital não admite recurso, conforme publicado; não há "
-            f"prazo recursal a aguardar. {c.MARCA}."
-        )
-    m.divulgar(ato, natureza, declaracao)
+    # O marco que nega o recurso publica o definitivo sem declaração nenhuma (209, FR-11330): a de
+    # "encerramento do prazo", que o cenário escrevia aqui, deixou de existir.
+    m.divulgar(ato, natureza)
     return inscricoes
 
 

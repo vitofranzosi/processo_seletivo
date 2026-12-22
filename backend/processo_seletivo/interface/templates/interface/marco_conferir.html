@@ -61,13 +61,6 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   {% if operacao == "publicar" %}
   <input type="hidden" name="natureza" value="{{ natureza }}">
   <input type="hidden" name="autoridade" value="{{ autoridade.pk }}">
-  {% if exige_declaracao %}
-  <p class="campo">
-    <label for="declaracao_de_encerramento">Declaração de encerramento do prazo recursal</label>
-    <textarea id="declaracao_de_encerramento" name="declaracao_de_encerramento" rows="3" required aria-describedby="ajuda-declaracao"></textarea>
-    <span class="ajuda" id="ajuda-declaracao">Onde o ato não tem janela recursal que o sistema possa verificar, quem afirma que o prazo encerrou é você. A declaração é gravada em cada publicação marcada acima com ela.</span>
-  </p>
-  {% endif %}
   {% endif %}
   <p class="salvar">
     <button type="submit" class="botao perigoso">{{ verbo }}</button>

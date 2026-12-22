@@ -78,11 +78,14 @@ def ator(subject, *permissoes):
 
 
 def _janela_do_marco(escolha):
+    """As duas respostas que o marco publica sobre o recurso (209, FR-11300, FR-11342).
+
+    Havia uma terceira, "ausente": o marco calava, e o sistema aceitava recurso sem prazo. O marco
+    que cala deixou de ser publicável, e a demonstração deixou de semeá-lo.
+    """
     if escolha == "negada":
         return {"appealWindow": {"admits": False, "durationDays": None, "unit": "DIAS_CORRIDOS"}}
-    if escolha == "declarada":
-        return {"appealWindow": {"admits": True, "durationDays": 5, "unit": "DIAS_CORRIDOS"}}
-    return {}
+    return {"appealWindow": {"admits": True, "durationDays": 5, "unit": "DIAS_CORRIDOS"}}
 
 
 def perfis(numero, *, janela_recursal="declarada"):
@@ -132,17 +135,15 @@ def perfis(numero, *, janela_recursal="declarada"):
                     # instantes exatos de abertura e encerramento — e não uma tela que fala de
                     # recurso sem dizer até quando (FR-024, FR-030).
                     #
-                    # Os **três** estados, porque são três coisas diferentes (FR-020, FR-113):
+                    # As **duas** respostas (FR-020, FR-113; 209, FR-11300):
                     #
                     # ```text
-                    # declarada  admite recurso, por cinco dias corridos
-                    # negada     `admits` falso — norma publicada dizendo que não cabe por esta via
-                    # ausente    a chave não existe, como em todo Edital anterior ao degrau 8
+                    # declarada  cabe recurso, por cinco dias corridos
+                    # negada     não cabe recurso pelo sistema, e o Edital publica isso
                     # ```
                     #
-                    # A ausência devolve a tempestividade ao juízo humano motivado; a negativa a
-                    # recusa nomeando a norma. Semear só a primeira deixaria as outras duas
-                    # indemonstráveis no navegador.
+                    # São as duas respostas da `209`. O marco do outro Perfil deste Edital
+                    # responde a que este não responder — a demonstração mostra as duas.
                     **_janela_do_marco(janela_recursal),
                     # A regra de corte da `014`. **Sem ela não há faixa**, e sem faixa não há
                     # apuração de ocupação nem convocação — de modo que o arco da demonstração
@@ -232,8 +233,10 @@ def perfis(numero, *, janela_recursal="declarada"):
             # segundo dos dois estados que a `FR-224` distingue, e semear só o primeiro deixaria
             # a distinção indemonstrável no navegador.
             #
-            # **A janela recursal fica ausente de propósito**: é o terceiro estado que o marco
-            # acima nomeia — declarada, negada e ausente —, e sem ele a demonstração teria dois.
+            # **Este marco responde que não cabe recurso** (209, FR-11342): o do Perfil acima
+            # responde, por padrão, que cabe em cinco dias, e a demonstração fica com as duas
+            # respostas no mesmo Edital. Ele calava — era o "terceiro estado" —, e o marco que
+            # cala deixou de ser publicável.
             "classificationMilestones": [
                 {
                     "id": f"00000000-0000-0000-00{numero}-0000000000a2",
@@ -258,6 +261,11 @@ def perfis(numero, *, janela_recursal="declarada"):
                         # limite, e um corte que parasse nos 3 primeiros diria o contrário no
                         # mesmo documento.
                         "continuation": "ALLOWED",
+                    },
+                    "appealWindow": {
+                        "admits": False,
+                        "durationDays": None,
+                        "unit": "DIAS_CORRIDOS",
                     },
                 }
             ],
@@ -633,11 +641,11 @@ class Command(BaseCommand):
         )
         parser.add_argument(
             "--janela-recursal",
-            choices=["declarada", "negada", "ausente"],
+            choices=["declarada", "negada"],
             default="declarada",
             help=(
-                "o que o marco declara sobre recurso: prazo de cinco dias, negativa expressa, "
-                "ou nada — como nos Editais anteriores ao degrau 8"
+                "o que o marco do Perfil docente responde sobre recurso: cabe, em cinco dias, ou "
+                "não cabe pelo sistema"
             ),
         )
         parser.add_argument(

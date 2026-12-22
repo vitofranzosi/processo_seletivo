@@ -90,8 +90,8 @@ class ClassificationMilestoneSerializer(serializers.Serializer):
     normalization = serializers.ChoiceField(choices=["NENHUMA", "PELA_SOMA_DOS_PESOS"])
     rounding = serializers.JSONField(required=False)
     # A janela recursal do marco, como `rounding`: objeto declarado pela norma, e não enum de
-    # código. `allow_null` porque a ausência é uma das três respostas — o Edital pode não declarar
-    # nada sobre recurso naquele marco, e silêncio não é negativa (018, FR-020).
+    # código. `allow_null` porque o rascunho pode estar sem a resposta — ainda não respondido.
+    # Deixou de ser uma das respostas: a publicação recusa o marco que cala (209, FR-11310).
     # Sem este campo o contrato de entrada não sabia dizer o prazo, e o Edital publicava
     # `appealWindow: null` mesmo quando a instituição o havia declarado (E2E18-005).
     appealWindow = serializers.JSONField(required=False, allow_null=True)

@@ -115,7 +115,7 @@ def test_toda_recusa_nomeia_o_caminho(cenario, gestor):
     resolviam do mesmo jeito — emitindo o ato sucessor —, de modo que procurar essa expressão em
     todas era o mesmo que procurar um caminho. A 018 acrescentou recusas cujo remédio é **outro**:
     aguardar o julgamento, consolidar o resultado de quem reingressou, concluir a reavaliação,
-    emitir um ato que **cite a decisão**, declarar o encerramento do prazo. Continuar exigindo "ato
+    emitir um ato que **cite a decisão**, esperar o prazo fechar. Continuar exigindo "ato
     sucessor" em todas mandaria a pessoa fazer o que não resolve o caso dela.
 
     A garantia continua valendo, e é a mesma: cada mensagem nomeia um verbo de ação para quem a lê.
@@ -131,8 +131,7 @@ def test_toda_recusa_nomeia_o_caminho(cenario, gestor):
         "Aguarde o julgamento",
         "Conclua a reavaliação",
         "Consolide o resultado",
-        "declarar expressamente",
-        "não é aceita aqui",
+        "não é aceita",
         "Aguarde o encerramento",
         # A da 014: a faixa está para trás, e o próximo passo é emitir a geração sucessora do
         # corte — não do ato de ordenação, que pode estar em dia (014, FR-219).

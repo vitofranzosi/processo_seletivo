@@ -441,39 +441,11 @@ def apply_changes(base, changes, *, publication_id):
     return result, provenance
 
 
-RAZAO_DA_JANELA_QUE_NASCE = (
-    "A Retificação concede prazo de recurso onde não havia, e não o retira: a janela que nasce "
-    "precisa admitir recurso. Declarar que o marco não admite recurso onde o Edital calava faria a "
-    "interposição recusar o que antes era juízo de tempestividade."
-)
-
-
-def recusar_janela_que_nasce_sem_recurso(base, resultado):
-    """A janela recursal que nasce por Retificação concede (048, D-003, FR-787).
-
-    **Não é chamada por `apply_changes`, e a ausência é o ponto.** `apply_changes` também é o motor
-    de `consolidation.consolidate`, que reproduz atos já publicados para materializar versões. Uma
-    guarda ali julgaria atos que foram válidos quando praticados: um nascimento assim, feito pela
-    API antes desta guarda, passaria a recusar a própria história — e toda Retificação futura
-    daquele Edital. Quem a chama é o ato de Retificação, na elaboração e na publicação.
-
-    **Compara o antes e o depois, e não cada alteração**, porque a sequência `REMOVE` + `ADD` faz a
-    segunda parecer nascimento. Pela mesma razão, a janela que **já existia** e é alterada não é
-    julgada aqui: é alteração de valor, e segue a regra de hoje.
-    """
-    antes = _janelas(base)
-    for chave, janela in _janelas(resultado).items():
-        # Só o marco que já existia: o marco inteiro acrescentado pela API declara a janela junto
-        # com ele, e isso é composição do marco, e não nascimento da janela num marco publicado.
-        if chave not in antes or antes[chave] is not None or not isinstance(janela, dict):
-            continue
-        perfil, marco = chave
-        if janela.get("admits") is not True:
-            raise CampoNaoRetificavel(
-                f"/profiles/id={perfil}/classificationMilestones/id={marco}/appealWindow cria uma "
-                "janela que não admite recurso onde o Edital não declarava janela. "
-                + RAZAO_DA_JANELA_QUE_NASCE
-            )
+# **A guarda da janela que nasce saiu com a `209`** (FR-11313, D-006). Ela recusava declarar "não
+# admite" onde o Edital calava, porque o silêncio era recurso sem prazo, e negar retirava (048,
+# FR-787). Desde a `209` o silêncio é lido como "não cabe" e nenhum ato o publica: a Retificação do
+# Edital publicado em silêncio declara qualquer das duas respostas, e a que nega só faz o documento
+# dizer o que o sistema já aplica.
 
 
 def recusar_troca_de_campo_nao_retificavel(base, resultado):
@@ -484,8 +456,8 @@ def recusar_troca_de_campo_nao_retificavel(base, resultado):
     alvo, a Etapa governada, o tipo do critério ou a espécie do cadastro reserva trocados. A `DP-13`
     decidiu a regra, e a `048` registrou a porta como A-6.
 
-    **Não é chamada por `apply_changes`**, pela razão que a janela acima já escreveu: aquele motor
-    reproduz atos publicados, e uma troca feita pela API antes desta guarda passaria a recusar a
+    **Não é chamada por `apply_changes`**: aquele motor também reproduz atos já publicados, em
+    `consolidation.consolidate`, e uma troca feita pela API antes desta guarda passaria a recusar a
     própria história (`R-1` da `048`). Quem a chama é o ato de Retificação.
 
     **Compara o antes e o depois de cada elemento que existe nos dois**, e não cada alteração:
@@ -535,15 +507,6 @@ def _legivel(valor):
     if valor is ABSENT:
         return "ausente"
     return json.dumps(valor, ensure_ascii=False, sort_keys=True)
-
-
-def _janelas(conteudo):
-    """A janela de cada marco, por identidade do Perfil e do marco; `None` quando ausente."""
-    return {
-        (perfil.get("id"), marco.get("id")): marco.get("appealWindow")
-        for perfil in conteudo.get("profiles") or []
-        for marco in perfil.get("classificationMilestones") or []
-    }
 
 
 def _primeiro_que_nasceu(content, ausentes_no_inicio):

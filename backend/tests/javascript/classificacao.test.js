@@ -22,7 +22,7 @@ function marco(extra = {}) {
     ordem: "pela pontuação",
     metodo: "",
     corte: { valor: "FROM_VACANCY_TABLE", resumo: "o que o quadro de vagas publicar", quantidade: "" },
-    recurso: { valor: "admite", resumo: "admite", prazo: "2" },
+    recurso: { valor: "admite", resumo: "cabe", prazo: "2" },
     criterios: [
       { ordem: "1", sentido: "maior nota em", alvo: "Prova objetiva" },
       { ordem: "2", sentido: "maior nota em", alvo: "Análise de títulos" },
@@ -50,7 +50,7 @@ test("a linha de um marco diz o que o operador compara, com as frases do cartão
     ordem: ["pela pontuação"],
     corte: ["o que o quadro de vagas publicar"],
     desempate: ["1º maior nota em Prova objetiva; 2º maior nota em Análise de títulos"],
-    recurso: ["admite, prazo de 2 dias"],
+    recurso: ["cabe, em 2 dias"],
   });
 });
 
@@ -59,14 +59,14 @@ test("dois marcos são dois blocos por coluna, na ordem do cartão", () => {
     codigo: "CORTE",
     corte: { valor: "FIXED", resumo: "quantidade fixa", quantidade: "30" },
     criterios: [],
-    recurso: { valor: "nao_declarada", resumo: "nada declarado", prazo: "" },
+    recurso: { valor: "", resumo: "falta responder", prazo: "" },
   });
   const linha = regras.resumo(perfil({ marcos: [corta, marco()] }));
 
   assert.deepEqual(linha.marcos, ["CORTE", "FINAL"]);
   assert.deepEqual(linha.corte, ["quantidade fixa de 30", "o que o quadro de vagas publicar"]);
   assert.deepEqual(linha.desempate[0], "nenhum critério");
-  assert.deepEqual(linha.recurso, ["nada declarado", "admite, prazo de 2 dias"]);
+  assert.deepEqual(linha.recurso, ["falta responder", "cabe, em 2 dias"]);
 });
 
 test("o Perfil sem marco tem linha, e diz que não tem", () => {
@@ -91,13 +91,16 @@ test("sob sorteio, a forma diz o método", () => {
   assert.equal(regras.ordem({ ordem: "pela pontuação", metodo: "" }), "pela pontuação");
 });
 
-test("o prazo só acompanha quem admite, e no singular quando é um", () => {
-  assert.equal(regras.recurso({ valor: "admite", resumo: "admite", prazo: "1" }), "admite, prazo de 1 dia");
-  assert.equal(regras.recurso({ valor: "admite", resumo: "admite", prazo: "" }), "admite");
-  assert.equal(
-    regras.recurso({ valor: "nao_admite", resumo: "não admite por esta via", prazo: "5" }),
-    "não admite por esta via"
-  );
+test("o prazo só acompanha a resposta que cabe, e no singular quando é um", () => {
+  assert.equal(regras.recurso({ valor: "admite", resumo: "cabe", prazo: "1" }), "cabe, em 1 dia");
+  assert.equal(regras.recurso({ valor: "admite", resumo: "cabe", prazo: "" }), "cabe");
+  assert.equal(regras.recurso({ valor: "nao_admite", resumo: "não cabe", prazo: "5" }), "não cabe");
+});
+
+// 209, FR-11306: o marco sem resposta não publica, e a linha diz isso em vez de calar. A frase é a
+// do grupo, no cartão; o prazo digitado antes de escolher a resposta não a acompanha.
+test("o marco sem resposta diz que falta responder, e nunca leva o prazo", () => {
+  assert.equal(regras.recurso({ valor: "", resumo: "falta responder", prazo: "3" }), "falta responder");
 });
 
 test("a quantidade só acompanha o corte fixo", () => {

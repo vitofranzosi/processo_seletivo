@@ -109,6 +109,33 @@ Com a decisão de 22/12 (sem acervo a preservar), a spec ainda tem de responder:
   que a regra nova supera, e os testes que os fixam (`tests/integration/recursos/test_janela.py`,
   `tests/interface/test_janela_no_assistente.py`).
 
+## O que a `209` fez deste achado
+
+Resolvido pela spec [`209`](../specs/209-recurso-do-marco-em-duas-respostas/spec.md), em 22/12/2026. Item a
+item, na ordem de *O que está errado*:
+
+| Item | O que passou a valer |
+|---|---|
+| 1 — o rótulo neutro com o efeito mais permissivo | a terceira opção saiu; as duas que ficaram dizem a consequência no próprio rótulo |
+| 2 — o padrão, num bloco fechado, sem aviso | a pergunta fica à vista, sem resposta marcada, e o Edital não publica sem ela; o impeditivo nomeia o marco |
+| 3 — o documento e o sistema divergem | o marco sem resposta é lido como "não cabe pelo sistema": o Edital que não fala de recurso não oferece o botão |
+| 4 — não há volta para a negativa | a Retificação declara qualquer das duas respostas onde o Edital calava |
+| 5 — o modelo do bolsista | versão 2, com "não cabe"; a aprovação é do usuário, no merge |
+| 6 — a declaração de que "o prazo se encerrou" | deixou de existir, para todo marco |
+
+A matriz deste documento virou teste permanente, com as duas colunas que restaram:
+`backend/tests/integration/recursos/test_matriz_do_recurso_por_sorteio.py`.
+
+**O que não foi feito, e por quê.** Os Editais de homologação publicados em silêncio não foram migrados:
+publicação não se reescreve. Eles deixam de receber recurso novo, e a próxima Retificação de cada um tem de
+declarar a resposta.
+
+**Uma pergunta que ficou, fora do escopo da `209`.** A página pública do resultado diz o prazo quando cabe
+recurso, e não diz nada quando o Edital declara que não cabe — a frase "não cabe recurso" só está no
+documento do Edital. Quando o comentário daquele template foi escrito, calar era o certo: o Edital podia
+nunca ter dito nada. Hoje todo Edital diz. Dizer também na página do resultado é decisão de produto, e não
+foi tomada.
+
 ## Onde ler
 
 - `backend/processo_seletivo/recursos/domain/janela.py` — os três estados e o que cada um responde

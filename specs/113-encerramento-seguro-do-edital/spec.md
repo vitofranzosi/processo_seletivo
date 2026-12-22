@@ -236,6 +236,9 @@ a frase e a ausência de responsável e de ato.
   resultado publicado sem prazo de recurso declarado, dizendo que recursos continuam podendo ser
   interpostos; e período de inscrições aberto sem término declarado, dizendo que o encerramento põe
   fim ao recebimento.
+  *Revista pela `209` em 22/12/2026:* a advertência do prazo de recurso não declarado saiu — sem prazo
+  que o sistema saiba contar, a interposição não é aceita, e não há recurso que possa chegar depois
+  (FR-11324 da `209`).
   *Revista pela `153` em 11/11/2026:* também as inscrições aptas para formalização ainda sem
   documentos disponibilizados ao setor, com a causa e o caminho (FR-6124 a FR-6126 da `153`), pela
   regra do relatório (FR-3535).

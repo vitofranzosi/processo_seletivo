@@ -2603,8 +2603,11 @@ def _coerencia_dos_requisitos(snapshot: dict) -> list[ValidationFinding]:
     return findings
 
 
+RECURSO_SEM_RESPOSTA = "appeal_declaration_required"
+
+
 def _coerencia_da_janela_recursal(snapshot: dict) -> list[ValidationFinding]:
-    """A janela declarada precisa ser computável — **também depois de retificada** (026, US3).
+    """Todo marco diz se cabe recurso, e o que diz é computável — **em todo ato** (026, US3; 209).
 
     A regra existia e alcançava um caminho só. `validate_classification_milestones` a aplica na
     **elaboração** do Perfil, e a publicação nunca a conferiu: uma Retificação que gravasse
@@ -2612,6 +2615,14 @@ def _coerencia_da_janela_recursal(snapshot: dict) -> list[ValidationFinding]:
 
     Quem descobriu foi o canário 3 da `026`, ao levar o campo para a tela: oferecer um número que
     ninguém confere é publicar, pela via administrativa, o que a via de elaboração recusa.
+
+    **O marco que cala não publica** (209, FR-11310, FR-11312, D-002). Até a `209` a ausência era
+    resposta, a terceira opção da tela e o padrão dela — e o sistema a lia como recurso sem prazo,
+    contra o preliminar, contra o definitivo e depois do encerramento, enquanto o documento não
+    dizia uma palavra (`doc/achado-recurso-oferecido-no-silencio-do-marco.md`). **Sem recorte por
+    ato**, ao contrário dos impeditivos que nasceram com acervo: não há Edital em produção, e uma
+    regra só nos dois atos é o que impede a Retificação de apagar a resposta publicada. Código
+    próprio, porque "falta responder" e "respondeu errado" pedem ações diferentes de quem lê.
 
     **A regra não é reescrita aqui** — `_validar_janela_recursal` continua sendo a única, e este
     achado a invoca. Duas cópias envelheceriam separadamente, e a que ficasse para trás seria
@@ -2625,14 +2636,28 @@ def _coerencia_da_janela_recursal(snapshot: dict) -> list[ValidationFinding]:
     findings = []
     for perfil in _perfis_bem_formados(snapshot):
         for marco in _marcos_bem_formados(perfil):
+            janela = marco.get("appealWindow")
             try:
-                _validar_janela_recursal(marco.get("appealWindow"))
+                _validar_janela_recursal(janela, exigir_a_declaracao=True)
             except ProfileValidationError as recusa:
+                # Ausente, vazia ou objeto sem a resposta: falta responder. O resto — texto no
+                # lugar do objeto, prazo zero, unidade desconhecida — é resposta dada errado.
+                if janela is None or (
+                    isinstance(janela, dict) and not isinstance(janela.get("admits"), bool)
+                ):
+                    codigo = RECURSO_SEM_RESPOSTA
+                    mensagem = (
+                        f"O marco {_marco_nomeado(marco)}, do Perfil "
+                        f"{perfil.get('code') or perfil.get('name') or 'sem código'}, {recusa}"
+                    )
+                else:
+                    codigo = "appeal_window_invalid"
+                    mensagem = f"Marco {marco.get('code', '')}: {recusa}"
                 findings.append(
                     ValidationFinding(
                         severity=Severity.BLOCKING_ERROR,
-                        code="appeal_window_invalid",
-                        message=f"Marco {marco.get('code', '')}: {recusa}",
+                        code=codigo,
+                        message=mensagem,
                         path=(
                             f"/profiles/id={perfil.get('id', '')}"
                             f"/classificationMilestones/id={marco.get('id', '')}/appealWindow"

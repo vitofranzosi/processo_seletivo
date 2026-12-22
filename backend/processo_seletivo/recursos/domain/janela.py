@@ -1,8 +1,12 @@
-"""A janela recursal declarada pelo Edital — o degrau 8, e o que a ausência dela significa.
+"""A declaração de recurso do marco — o degrau 8 —, e como ela é lida.
 
-**A ausência é uma afirmação, e não uma omissão a corrigir** (FR-028, FR-029). Edital que não
-declara janela não tem prazo de zero dias: tem prazo não computável, e a tempestividade volta a ser
-juízo humano motivado, que é a degradação declarada pela D-004.
+**Duas respostas, e a ausência não é uma terceira** (209, D-001, D-003). O marco publica que cabe
+recurso, e por quantos dias, ou que não cabe pelo sistema. Até a `209` a ausência era resposta —
+prazo não computável, com a tempestividade no juízo de quem admite (018, FR-028) —, e virou a
+opção padrão de uma tela cujo rótulo sugeria o contrário: o Edital não dizia uma palavra sobre
+recurso, e o sistema o aceitava para sempre. Hoje a publicação recusa o marco que cala, e o
+conteúdo sem resposta que chegar aqui — o de homologação anterior à `209`, ou o malformado — é
+lido como **não cabe**: recurso sem prazo não é alcançável por caminho nenhum.
 
 **A contagem exclui o dia do começo e inclui o do vencimento** — a regra geral do processo
 administrativo —, e fecha ao fim do último dia na zona institucional. **Sem prorrogação**:
@@ -38,22 +42,23 @@ def declaracao_do_marco(conteudo, marco_id):
 
 
 def admite_recurso(declaracao):
-    """`True`, `False` ou `None` — e os três são respostas diferentes (FR-020).
+    """`True` ou `False` — o marco admite recurso pelo sistema (FR-020; 209, FR-11320).
 
     ```text
-    None    o Edital não declarou nada sobre recurso naquele marco
-    False   o Edital declarou que aquele marco NÃO admite recurso por esta via
     True    admite, e a duração diz por quanto tempo
+    False   o Edital declarou que não cabe — ou não declarou nada
     ```
 
-    **Confundir `False` com `None` transforma "não cabe recurso" em "cabe para sempre"** — que é o
-    oposto exato do que a norma disse. A ausência é silêncio, e o silêncio devolve a tempestividade
-    ao juízo humano; a negativa é norma publicada, e norma publicada se aplica.
+    **A ausência responde `False`, e é defesa, não regra de negócio** (209, D-003). A publicação
+    recusa o marco sem resposta; o que chega aqui sem ela é conteúdo anterior à `209` ou
+    malformado. Lê-lo como "cabe" reabriria o caminho que o achado de 22/12/2026 mediu — a
+    interposição aceita 400 dias depois, contra o definitivo, com o documento calado. A função
+    devolvia `None` para esse caso, e cada leitor decidia o que fazer com ele; quase todos
+    decidiam "aberto".
     """
     if not isinstance(declaracao, dict):
-        return None
-    admite = declaracao.get("admits")
-    return None if admite is None else bool(admite)
+        return False
+    return bool(declaracao.get("admits"))
 
 
 def computavel(declaracao):
@@ -62,13 +67,14 @@ def computavel(declaracao):
     Três coisas que não são janela computável, e as três chegam como `None` de propósito:
 
     ```text
-    ausente ou nula   →  janela não declarada (todo Edital anterior ao degrau 8)
-    admits falso      →  o marco não admite recurso por essa via
+    ausente ou nula   →  o marco não respondeu: lido como "não cabe" (209, D-003)
+    admits falso      →  o marco não admite recurso pelo sistema
     sem duração       →  declarada e não computável: não há o que contar
     ```
 
-    A validação na publicação recusa a terceira como erro de conteúdo; aqui ela é lida como
-    ausência, porque um Edital já publicado com esse defeito não pode travar a leitura.
+    A validação na publicação recusa a primeira e a terceira; aqui as três dão no mesmo — sem
+    prazo que se saiba contar, não se interpõe (209, FR-11321) —, porque um Edital já publicado
+    com o defeito não pode travar a leitura.
     """
     if not isinstance(declaracao, dict):
         return None
@@ -164,8 +170,9 @@ def ancora(publicacao):
 def janela_da_publicacao(publicacao, declaracao):
     """`(abre, fecha)` da publicação vigente sob a norma declarada, ou `None`.
 
-    `None` em duas situações que são a mesma coisa para quem lê: não há janela declarada, ou não há
-    publicação. Nos dois casos o sistema **não inventa prazo**.
+    `None` em duas situações que são a mesma coisa para quem lê: o marco não admite recurso com
+    prazo que se saiba contar, ou não há publicação. Nos dois casos o sistema **não inventa prazo**
+    — e, desde a `209`, também não aceita recurso sem ele.
     """
     computada = computavel(declaracao)
     if publicacao is None or computada is None:
@@ -175,6 +182,7 @@ def janela_da_publicacao(publicacao, declaracao):
 
 __all__ = [
     "UNIDADE_ADMISSIVEL",
+    "admite_recurso",
     "ancora",
     "computavel",
     "contar",

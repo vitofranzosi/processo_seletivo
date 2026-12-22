@@ -48,7 +48,6 @@ PERIODO_POR_ABRIR = "PERIODO_POR_ABRIR"
 PERIODO_SUSPENSO = "PERIODO_SUSPENSO"
 PERIODO_SEM_TERMINO = "PERIODO_SEM_TERMINO"
 PRAZO_RECURSAL_EM_CURSO = "PRAZO_RECURSAL_EM_CURSO"
-PRAZO_RECURSAL_NAO_DECLARADO = "PRAZO_RECURSAL_NAO_DECLARADO"
 RETIFICACAO_HOMOLOGADA = "RETIFICACAO_HOMOLOGADA"
 RETIFICACAO_EM_CURSO = "RETIFICACAO_EM_CURSO"
 RASCUNHOS_NAO_ENVIAVEIS = "RASCUNHOS_NAO_ENVIAVEIS"
@@ -120,7 +119,7 @@ def situacoes(edital, *, agora, ato="encerrar", com_advertencias=False):
     achadas.extend(
         _do_periodo(conteudo, agora, suspensao=suspensao, com_advertencias=com_advertencias)
     )
-    achadas.extend(_dos_prazos_recursais(edital, marcos, agora, com_advertencias=com_advertencias))
+    achadas.extend(_dos_prazos_recursais(edital, marcos, agora))
     achadas.extend(_dos_recursos(edital, marcos))
     achadas.extend(_das_retificacoes(edital, com_advertencias=com_advertencias))
     if ato == "cancelar":
@@ -172,28 +171,20 @@ def _do_periodo(conteudo, agora, *, suspensao, com_advertencias):
     return [Situacao(ADVERTENCIA, PERIODO_SEM_TERMINO)] if com_advertencias else []
 
 
-def _dos_prazos_recursais(edital, marcos, agora, *, com_advertencias):
+def _dos_prazos_recursais(edital, marcos, agora):
     """FR-3530. A janela é a que a interposição aplica, e por isso a conta é a da publicabilidade.
 
-    **Só o prazo declarado e computável impede** (D-002 da `113`): sem prazo, a interposição é
-    aceita para sempre, e impedir por isso tornaria o encerramento impossível. Esse caso é
-    advertência — recursos continuam podendo chegar —, salvo quando o Edital declarou que o marco
-    **não** admite recurso, que é norma, e não silêncio.
+    **Só o prazo em curso impede** (D-002 da `113`). A advertência do prazo não declarado —
+    "recursos continuam podendo ser interpostos depois do encerramento" — saiu com a `209`
+    (FR-11324): sem prazo que o sistema saiba contar, a interposição deixou de ser aceita, e não
+    sobra recurso que possa chegar depois.
 
     Percorre os recortes que têm resultado divulgado, e não os marcos do conteúdo: o marco que uma
     Retificação tirou do conteúdo continua com a publicação dele, e a interposição continua lendo a
     norma que o ato citou.
     """
-    from processo_seletivo.divulgacao.application.selectors import vigente_do_marco
     from processo_seletivo.divulgacao.domain.publicabilidade import janela_aberta_ate
     from processo_seletivo.divulgacao.models import PublicacaoResultado
-    from processo_seletivo.recursos.application.selectors import conteudo_citado
-    from processo_seletivo.recursos.domain.janela import (
-        admite_recurso,
-        declaracao_aplicavel,
-        declaracao_do_marco,
-        janela_da_publicacao,
-    )
 
     recortes = (
         PublicacaoResultado.objects.filter(edital=edital)
@@ -201,7 +192,6 @@ def _dos_prazos_recursais(edital, marcos, agora, *, com_advertencias):
         .distinct()
     )
     em_curso = {}
-    nao_declarados = {}
     for marco_id, lista_id in recortes:
         marco_id = str(marco_id)
         marco = marcos.get(marco_id)
@@ -209,33 +199,15 @@ def _dos_prazos_recursais(edital, marcos, agora, *, com_advertencias):
         fecha = janela_aberta_ate(
             edital=edital, marco_id=marco_id, marco=marco, at=agora, lista_id=lista_id
         )
-        if fecha is not None:
-            # Duas listas do mesmo marco são um prazo só para quem lê: vale o que fecha por último.
-            if marco_id not in em_curso or fecha > em_curso[marco_id][1]:
-                em_curso[marco_id] = (nome, fecha)
+        if fecha is None:
             continue
-        if not com_advertencias or marco_id in nao_declarados:
-            continue
-        vigente = vigente_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)
-        declaracao = declaracao_aplicavel(
-            declaracao_do_marco(conteudo_citado(vigente), marco_id),
-            (marco or {}).get("appealWindow"),
-        )
-        if (
-            janela_da_publicacao(vigente, declaracao) is None
-            and admite_recurso(declaracao) is not False
-        ):
-            nao_declarados[marco_id] = nome
-    achadas = [
+        # Duas listas do mesmo marco são um prazo só para quem lê: vale o que fecha por último.
+        if marco_id not in em_curso or fecha > em_curso[marco_id][1]:
+            em_curso[marco_id] = (nome, fecha)
+    return [
         Situacao(IMPEDIMENTO, PRAZO_RECURSAL_EM_CURSO, marco=nome, marco_id=marco_id, ate=fecha)
         for marco_id, (nome, fecha) in em_curso.items()
     ]
-    achadas.extend(
-        Situacao(ADVERTENCIA, PRAZO_RECURSAL_NAO_DECLARADO, marco=nome, marco_id=marco_id)
-        for marco_id, nome in nao_declarados.items()
-        if marco_id not in em_curso
-    )
-    return achadas
 
 
 def _dos_recursos(edital, marcos):
@@ -369,11 +341,6 @@ def frase(situacao, ato="encerrar"):
         )
     if tipo == PRAZO_RECURSAL_EM_CURSO:
         return f"O prazo de recurso contra “{situacao.marco}” vai até {_instante(situacao.ate)}"
-    if tipo == PRAZO_RECURSAL_NAO_DECLARADO:
-        return (
-            f"O Edital não declarou prazo de recurso contra “{situacao.marco}”: recursos continuam "
-            "podendo ser interpostos depois do encerramento"
-        )
     if tipo == RECURSO_AGUARDANDO:
         return f"{n} {_plural(n, 'recurso aguarda', 'recursos aguardam')} decisão"
     if tipo == REAVALIACAO_PENDENTE:

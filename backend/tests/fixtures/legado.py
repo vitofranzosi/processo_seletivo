@@ -26,7 +26,7 @@ from processo_seletivo.publicacoes.models import DocumentoPublicado, Publicacao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.canonical import canonical_bytes, canonical_sha256
 from tests.fixtures.autoridades import COLUNAS_DO_CEFOR
-from tests.fixtures.edital import actor_headers, complete_draft
+from tests.fixtures.edital import actor_headers, com_o_recurso_respondido, complete_draft
 from tests.fixtures.publicacao import SIGNATORY
 
 VERSAO_ANTERIOR = 4
@@ -88,7 +88,7 @@ def publicar_na_versao_anterior(
     preparer = actor_headers("preparador", ["edital:elaborar", "edital:submeter"])
     api_client.put(
         f"/api/v1/admin/editais/{edital.id}/rascunho",
-        draft or complete_draft(),
+        com_o_recurso_respondido(draft or complete_draft()),
         format="json",
         **{**preparer, "HTTP_IF_MATCH": '"1"'},
     )
@@ -170,7 +170,9 @@ def publicar_sem_aferir(
     )
     gravado = api_client.put(
         f"/api/v1/admin/editais/{edital.id}/rascunho",
-        draft,
+        # O acervo destes cenários é anterior a outras regras, e não à do recurso (209): o marco
+        # que a fixture não declarou responde "não cabe", como em `levar_a_publicacao`.
+        com_o_recurso_respondido(draft),
         format="json",
         **{**preparador, "HTTP_IF_MATCH": '"1"'},
     )

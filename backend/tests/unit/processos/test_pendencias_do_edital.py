@@ -15,7 +15,7 @@ from processo_seletivo.publicacoes.models_retificacao import Retificacao
 from processo_seletivo.recursos.application.julgar import julgar
 from processo_seletivo.recursos.models import DecisaoRecurso
 from tests.fixtures.divulgacao import publicar_o_ato
-from tests.fixtures.edital import actor_headers
+from tests.fixtures.edital import SEM_RESPOSTA, actor_headers
 from tests.fixtures.recursos_us4 import cenario_julgavel, julgador
 from tests.integration.portal.test_desfecho_publico import rascunho_com_periodo
 from tests.integration.publicacoes.test_retificacao_de_edital_encerrado import levar_a
@@ -100,9 +100,7 @@ pytestmark_db = pytest.mark.django_db(transaction=True)
 
 
 def prazos(edital, agora):
-    return p._dos_prazos_recursais(
-        edital, p._marcos_do_conteudo(_conteudo(edital, agora)), agora, com_advertencias=True
-    )
+    return p._dos_prazos_recursais(edital, p._marcos_do_conteudo(_conteudo(edital, agora)), agora)
 
 
 def _conteudo(edital, agora):
@@ -127,13 +125,26 @@ def test_prazo_declarado_em_curso_impede_e_some_quando_fecha(
 
 
 @pytestmark_db
-def test_prazo_nao_declarado_so_adverte(gestor, api_client, manager_headers, process_payload):
-    cenario = montar(gestor, api_client, manager_headers, process_payload, seed=32, janela=None)
+def test_o_marco_sem_resposta_nao_impede_nem_adverte(
+    gestor, api_client, manager_headers, process_payload
+):
+    """A advertência do prazo não declarado saiu (209, FR-11324).
+
+    Ela dizia que "recursos continuam podendo ser interpostos depois do encerramento", e era
+    verdade enquanto o marco que calava aceitava recurso sem prazo. O Edital publicado em silêncio
+    antes da `209` é lido como o que nega: não há recurso que possa chegar.
+    """
+    cenario = montar(
+        gestor, api_client, manager_headers, process_payload, seed=32, janela=SEM_RESPOSTA
+    )
     publicar_o_ato(cenario, chave="publicar-113-32")
 
-    assert tipos(prazos(cenario["edital"], timezone.now())) == [
-        (p.ADVERTENCIA, p.PRAZO_RECURSAL_NAO_DECLARADO)
-    ]
+    assert prazos(cenario["edital"], timezone.now()) == []
+    assert not hasattr(p, "PRAZO_RECURSAL_NAO_DECLARADO")
+    assert all(
+        "prazo de recurso" not in p.frase(situacao)
+        for situacao in p.situacoes(cenario["edital"], agora=timezone.now(), com_advertencias=True)
+    )
 
 
 @pytestmark_db

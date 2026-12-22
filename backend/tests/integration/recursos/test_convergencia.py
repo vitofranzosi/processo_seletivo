@@ -42,7 +42,14 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 @pytest.fixture
 def peca(gestor, api_client, manager_headers, process_payload):
     return cenario_julgavel(
-        gestor, api_client, manager_headers, process_payload, seed=150, codigo="0850"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=150,
+        codigo="0850",
+        # Há segunda interposição neste arquivo: o prazo continua correndo.
+        prazo_aberto=True,
     )
 
 
@@ -346,22 +353,25 @@ def test_duas_reavaliacoes_da_mesma_inscricao_em_etapas_distintas_convivem(
 # ---------------------------------------------------------------------------
 
 
-def test_admits_falso_e_norma_e_nao_silencio():
+def test_a_ausencia_e_lida_como_a_negativa_e_nunca_como_recurso_sem_prazo():
     """```text
-    None    o Edital não declarou nada sobre recurso naquele marco
-    False   o Edital declarou que aquele marco NÃO admite recurso
     True    admite, e a duração diz por quanto tempo
+    False   o Edital declarou que não cabe — ou não declarou nada
     ```
 
-    Confundir `False` com `None` transforma "não cabe recurso" em "cabe para sempre" — o oposto
-    exato do que a norma disse (FR-020).
+    Eram três respostas, e a ausência era `None`: cada leitor decidia o que fazer com ela, e quase
+    todos decidiam "aberto" — o recurso sem prazo que o achado de 22/12/2026 mediu. A publicação
+    recusa o marco que cala, e o que chegar à leitura sem resposta é lido como o que nega (209,
+    FR-11320). O que continua valendo da FR-020 é a outra metade: negar não é "cabe para sempre".
     """
-    assert admite_recurso(None) is None
-    assert admite_recurso({}) is None
+    assert admite_recurso(None) is False
+    assert admite_recurso({}) is False
+    assert admite_recurso("admite") is False
     assert admite_recurso({"admits": False}) is False
     assert admite_recurso({"admits": True, "durationDays": 5}) is True
-    # E as três continuam sem janela **computável**, que é outra pergunta.
+    # E nenhuma das que não admitem tem janela **computável**, que é outra pergunta.
     assert computavel({"admits": False}) is None
+    assert computavel(None) is None
 
 
 def test_marco_que_nao_admite_recurso_recusa_a_interposicao(
@@ -394,7 +404,7 @@ def test_marco_que_nao_admite_recurso_recusa_a_interposicao(
     # opostas para quem as recebe, e um código só as tornaria indistinguíveis (FR-113).
     assert recusa.value.code == "appeal_not_provided"
     assert recusa.value.code != "appeal_window_closed"
-    assert "não admite recurso" in recusa.value.detail
+    assert "não prevê recurso contra este resultado" in recusa.value.detail
     assert not Recurso.objects.exists()
 
 
@@ -442,33 +452,10 @@ def test_a_mesma_chave_contra_outro_objeto_e_conflito(peca):
     assert Recurso.objects.filter(inscricao=outra).count() == 1
 
 
-def test_a_mesma_chave_com_outra_declaracao_e_conflito(peca):
-    """A declaração de encerramento faz parte do pedido de publicação (FR-098)."""
-    from tests.fixtures.divulgacao import publicar_o_ato
-
-    julgar(
-        actor=julgador(),
-        recurso_id=peca["recurso"].id,
-        especie=DecisaoRecurso.Especie.INDEFERIDO,
-        motivacao="A nota corresponde ao que foi entregue.",
-        idempotency_key="indeferir-declaracao-chave",
-    )
-    publicar_o_ato(
-        peca["cenario"],
-        natureza="DEFINITIVA",
-        chave="mesma-chave-declaracao",
-        declaracao="O prazo encerrou-se sem interposição.",
-    )
-
-    with pytest.raises(DomainError) as recusa:
-        publicar_o_ato(
-            peca["cenario"],
-            natureza="DEFINITIVA",
-            chave="mesma-chave-declaracao",
-            declaracao="Outro fundamento inteiramente diferente.",
-        )
-
-    assert recusa.value.code == "idempotency_conflict"
+# O teste "a mesma chave com outra declaração é conflito" morava aqui: a declaração de encerramento
+# do prazo fazia parte do pedido de publicação. Ela deixou de existir (209, FR-11330) — a enviada é
+# recusada antes de qualquer reserva sobreviver —, e o que a substitui está em
+# `tests/integration/divulgacao/test_definitividade.py`, na recusa da declaração.
 
 
 # ---------------------------------------------------------------------------
