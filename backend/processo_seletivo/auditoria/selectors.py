@@ -252,6 +252,8 @@ def _atos_da_conducao(edital):
         ConferenciaDeDocumento,
         Convocacao,
         DesfechoDaConvocacao,
+        RenunciaAVaga,
+        RenunciaSemEfeito,
     )
     from processo_seletivo.divulgacao.models import InicioDaValidade, ProrrogacaoDaValidade
     from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
@@ -317,6 +319,12 @@ def _atos_da_conducao(edital):
             # orçamento do relatório continue constante.
             Comunicado.objects.filter(edital=edital).values_list("id", flat=True),
             RascunhoDeComunicado.objects.filter(edital=edital).values_list("id", flat=True),
+            # A renúncia à vaga e a decisão que a torna sem efeito (208, FR-11270): auditadas sob o
+            # próprio ato. O registro da comissão já vem acima, pelo desfecho. Na mesma união.
+            RenunciaAVaga.objects.filter(inscricao__edital=edital).values_list("id", flat=True),
+            RenunciaSemEfeito.objects.filter(renuncia__inscricao__edital=edital).values_list(
+                "id", flat=True
+            ),
         ),
     ]
 

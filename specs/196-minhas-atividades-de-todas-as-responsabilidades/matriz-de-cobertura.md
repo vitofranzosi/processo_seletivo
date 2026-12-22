@@ -168,6 +168,7 @@ com o motivo · **?** decisão da spec.
 | 78 | [Avisar convocados / pendências] | CND / CONF | OPC | — | NAV | FORA | `avisos.py:732` |
 | 79 | "Registrar início da validade" | CND | P (trava a convocação) | — | MA, CC | AÇÃO | `andamento.py:3151` |
 | 80 | "A validade termina em ‹data›. Prorrogue, se…" | CND | DEC | término da validade | MA, CC | AÇÃO, com a data e a origem | `andamento.py:3168` |
+| 80a | "Registrar a renúncia à vaga" / "Registrar N renúncias à vaga" (208, FR-11253; acrescida em 22/12/2026) | CND | P | — | MA, CC | AÇÃO | `andamento.py` |
 
 ### Formalização e conclusão
 

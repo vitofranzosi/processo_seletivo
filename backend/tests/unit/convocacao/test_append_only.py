@@ -23,6 +23,8 @@ from processo_seletivo.convocacao.models import (
     Convocacao,
     DesfechoDaConvocacao,
     RegistroDeChamadaExterna,
+    RenunciaAVaga,
+    RenunciaSemEfeito,
 )
 from processo_seletivo.seguranca.papeis import TABELAS_APPEND_ONLY, comandos_de_privilegios
 
@@ -36,6 +38,8 @@ TABELAS = (
     ("convocacao_comunicacaoemitida", ComunicacaoEmitida),
     ("convocacao_atestadodefatoexterno", AtestadoDeFatoExterno),
     ("convocacao_registrodechamadaexterna", RegistroDeChamadaExterna),
+    ("convocacao_renunciaavaga", RenunciaAVaga),
+    ("convocacao_renunciasemefeito", RenunciaSemEfeito),
 )
 
 
@@ -124,4 +128,8 @@ class TestVigenciaNaoEColuna:
             # A chamada feita fora do sistema (184): a data do ato original e o documento. Registra
             # que uma pessoa foi chamada, e não uma vaga numerada.
             "RegistroDeChamadaExterna",
+            # A renúncia à vaga (208): o ato da pessoa convocada e a decisão que a torna sem efeito.
+            # A vaga de que se abre mão é a do curso, e não uma vaga numerada.
+            "RenunciaAVaga",
+            "RenunciaSemEfeito",
         }

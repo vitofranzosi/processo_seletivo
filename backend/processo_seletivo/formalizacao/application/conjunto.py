@@ -297,12 +297,23 @@ def ultimas_exportacoes(edital, *, autores=True, exportacoes=None):
 
 
 def aptos(
-    edital, *, definicao, perfis=None, inscricoes=None, com_exportacoes=True, exportacoes=None
+    edital,
+    *,
+    definicao,
+    perfis=None,
+    inscricoes=None,
+    com_exportacoes=True,
+    exportacoes=None,
+    de_fora=None,
 ):
     """As pessoas aptas do Edital no alcance, com o conjunto de cada uma, na ordem do pacote.
 
     `perfis` vazio ou `None` é todos os Perfis; `inscricoes`, quando dado, restringe a leitura a
     elas. A ordem é Perfil, nome e protocolo — a mesma da página, do manifesto e do ZIP (SC-1108).
+
+    **Quem renunciou à vaga não é apto, mesmo antes do registro** (208, FR-11236): mandar ao setor
+    os documentos de quem renunciou a título definitivo seria tratamento sem finalidade. A lista
+    `de_fora`, quando dada, recebe `(protocolo, nome)` de cada um, para a página dizer a razão.
     """
     convocacoes = Convocacao.objects.filter(edital=edital).prefetch_related("desfechos")
     if inscricoes is not None:
@@ -317,6 +328,14 @@ def aptos(
         if cobertos is not None and str(vigente.perfil_id) not in cobertos:
             continue
         candidatos[inscricao_id] = (raiz, vigente, desfecho)
+    from processo_seletivo.convocacao.application.renuncia import a_espera
+
+    renunciaram = a_espera(list(candidatos))
+    if de_fora is not None and renunciaram:
+        de_fora.extend(
+            sorted((r.inscricao.protocolo, r.inscricao.nome) for r in renunciaram.values())
+        )
+    candidatos = {i: dados for i, dados in candidatos.items() if i not in renunciaram}
     if not candidatos:
         return []
     registros = {

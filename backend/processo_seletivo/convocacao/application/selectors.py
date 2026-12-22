@@ -648,6 +648,10 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     atestados = _atestados_por_inscricao([c.inscricao_id for c in vigentes_do_recorte])
     identificadas = identidades_de({c.inscricao_id for c in vigentes_do_recorte})
     forma_do_recorte = _forma_do_recorte(vigentes_do_recorte)
+    # As renúncias à espera de registro (208, FR-11250), por conjunto como tudo aqui.
+    from processo_seletivo.convocacao.application.renuncia import a_espera
+
+    renuncias = a_espera([c.inscricao_id for c in vigentes_do_recorte])
     linhas = [
         {
             "inscricao": identificadas[convocacao.inscricao_id],
@@ -657,6 +661,7 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             "estado": estado_de(convocacao, agora=agora),
             "comunicacoes": list(convocacao.comunicacoes.all()),
             "atestados": atestados.get(convocacao.inscricao_id, []),
+            "renuncia": renuncias.get(convocacao.inscricao_id),
             **comunicacao_da_linha(convocacao, forma_do_recorte),
         }
         for convocacao in vigentes_do_recorte
@@ -698,8 +703,12 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "convocadas": len(vigentes_do_recorte),
         # **Quantas chamadas em cada estado**, para a tela dizer onde agir antes da lista (050). São
         # contagens de chamadas, e não de vagas: a contagem de ocupação continua sendo da `016`.
+        # Quem renunciou já respondeu, e conta à parte: "aguardando resposta" seria falso (208).
+        "comRenuncia": len(renuncias),
         "porEstado": {
-            estado: sum(1 for linha in linhas if linha["estado"] == estado)
+            estado: sum(
+                1 for linha in linhas if linha["estado"] == estado and linha["renuncia"] is None
+            )
             for estado in (
                 nomes.CONVOCADO_PRAZO_NAO_INICIADO,
                 nomes.CONVOCADO_PRAZO_EM_CURSO,

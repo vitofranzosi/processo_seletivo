@@ -100,6 +100,34 @@ def cancelamento():
     )
 
 
+def renuncia():
+    """O comprovante de renúncia à vaga (208, FR-11240): sempre PDF/A, como o do cancelamento."""
+    from processo_seletivo.inscricoes.infrastructure.comprovante_pdf import (
+        render_comprovante_de_renuncia_pdf,
+    )
+
+    envio = _json("comprovante_v1.json")
+    return render_comprovante_de_renuncia_pdf(
+        {
+            "unidade": envio["unidade"],
+            "protocolo": "REN-7A3B9C1D",
+            "codigo_de_verificacao": "4E3A-0B1C-9D72-55F0",
+            "endereco": envio["endereco"],
+            "campos": [
+                *[(rotulo, valor) for rotulo, valor in envio["campos"]][:4],
+                ("Listas alcançadas", "Ampla concorrência; Pretos, pardos e indígenas (PPI)"),
+                ("Convocação", "2ª chamada, Ampla concorrência"),
+                ("Renúncia confirmada em", "10/01/2027, às 09h30"),
+            ],
+            "declaracao": (
+                "Declaro que renuncio, de forma definitiva, à vaga em Técnico em Informática do "
+                "Edital 01/2026, em todas as listas desta inscrição, e sei que não poderei "
+                "desfazer esta renúncia."
+            ),
+        }
+    )
+
+
 def resultado():
     from processo_seletivo.divulgacao.infrastructure.documento import render_resultado_pdf
 
@@ -245,6 +273,7 @@ EXEMPLARES = (
     Exemplar("retificacao", pdfa.NIVEL_U, retificacao),
     Exemplar("comprovante", pdfa.NIVEL_U, comprovante),
     Exemplar("cancelamento", pdfa.NIVEL_U, cancelamento),
+    Exemplar("renuncia", pdfa.NIVEL_U, renuncia),
     Exemplar("resultado", pdfa.NIVEL_U, resultado),
     Exemplar("inscricoes", pdfa.NIVEL_U, inscricoes),
     Exemplar("convocados", pdfa.NIVEL_U, convocados),

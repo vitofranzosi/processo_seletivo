@@ -999,3 +999,13 @@ O nome de cada pessoa passou a sair em maiúsculas, com a acentuação, nas publ
 - **Relações de sorteio de bancos de demonstração**, publicadas antes da mudança, acusam divergência na verificação. Recrie o banco antes de demonstrar o sorteio.
 - **As Novidades ganharam duas notas**: a dos nomes, e a das tabelas dos PDFs (#689, #692 e #693), que corrigiram o cabeçalho sobreposto, o cabeçalho sozinho no pé da página e a página em branco.
 - As páginas públicas e os PDFs foram vistos com nomes extensos antes do merge. A Maturidade não foi recontada.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a renúncia à vaga pelo portal (208)
+
+Descrita na branch `claude/208-4-renuncia-de-quem-aceitou`, antes do merge dos quatro PRs.
+
+- Seção nova, `#renuncia-a-vaga`, na página da convocação: como a pessoa renuncia, o que a comissão registra, o alcance, quem já aceitou e o que fica guardado.
+- **O selo é Parcial, e não Implementado**: a função está desligada em produção até as respostas institucionais PN-1 a PN-7.
+- "Desistir pelo portal" sai das lacunas e do que faltava da 156. Aceitar pelo portal continua lacuna.
+- **Pendente:** o leitor de tela e o teste com o público. Os números da Maturidade não foram recontados; as tabelas append-only passam a 91 no merge.
+- **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que os PRs estiverem na `main`. Os rascunhos dos tutoriais estão em `specs/208-renuncia-a-vaga/rascunho-dos-tutoriais.md`.

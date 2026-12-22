@@ -551,6 +551,10 @@ alheio ao ator de cada passo.**
   > `doc/encaminhamento-requerimento-com-processo-encerrado-2026-11-04.md`. **O Edital encerrado
   > (`113`) com o Processo ativo não é este caso**: a convocação em aberto continua, como os documentos
   > dela (FR-3616 da `115`). A implementação é PR próprio; até ela, o código ainda aceita a escrita.
+  > **Emendado pela `208` (FR-11233, 22/12/2026):** com a renúncia à vaga confirmada pela pessoa, e
+  > ainda sem o registro da comissão, o preenchimento e o envio também se recusam: a pessoa já disse que
+  > não ocupa a vaga. A leitura continua. Tornada sem efeito a renúncia, a regra volta a ser a de cima.
+
 - **FR-374** *(revisada pela `115` em 2026-11-03 — a redação anterior está ao fim desta alínea)*:
   **Do prazo, e só dele.** Decorrido o vencimento da convocação, pela mesma leitura que admite o não
   atendimento (`019`), o preenchimento e o envio MUST encerrar. O vencimento MUST NOT, por si, fechar

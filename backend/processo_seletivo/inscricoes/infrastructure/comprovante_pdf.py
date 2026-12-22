@@ -80,7 +80,7 @@ def render_comprovante_pdf(dados: dict, *, pdfa: bool) -> bytes:
     )
 
 
-def _timbre(composicao, dados):
+def _timbre(composicao, dados, titulo="COMPROVANTE DE INSCRIÇÃO"):
     # A unidade da Publicação que originou a versão que o candidato aceitou, e não a do registro de
     # Unidades no momento do download: o comprovante prova o que foi aceito (060, FR-1115).
     unidade = UnidadeDoAto(cabecalho=tuple(dados["unidade"]["cabecalho"]), local="")
@@ -90,7 +90,7 @@ def _timbre(composicao, dados):
             linha, tamanho=CORPO_TEXTO, alinhamento=CENTRO, antes=0.0 if indice else 4.0
         )
     composicao.escrever(
-        "COMPROVANTE DE INSCRIÇÃO",
+        titulo,
         tamanho=CORPO_ATO,
         fonte=NEGRITO,
         antes=16,
@@ -233,19 +233,7 @@ def render_comprovante_de_cancelamento_pdf(dados: dict) -> bytes:
     prova outra coisa.
     """
     composicao = Composicao(metrica=METRICA_DO_EDITAL)
-    unidade = UnidadeDoAto(cabecalho=tuple(dados["unidade"]["cabecalho"]), local="")
-    composicao.espaco(ALTURA_DO_BRASAO - 10)
-    for indice, linha in enumerate(linhas_do_orgao(unidade)):
-        composicao.escrever(
-            linha, tamanho=CORPO_TEXTO, alinhamento=CENTRO, antes=0.0 if indice else 4.0
-        )
-    composicao.escrever(
-        "COMPROVANTE DE CANCELAMENTO DE INSCRIÇÃO",
-        tamanho=CORPO_ATO,
-        fonte=NEGRITO,
-        antes=16,
-        alinhamento=CENTRO,
-    )
+    _timbre(composicao, dados, titulo="COMPROVANTE DE CANCELAMENTO DE INSCRIÇÃO")
     _identificacao(composicao, dados)
     composicao.escrever(
         "Dados da inscrição cancelada",
@@ -278,6 +266,53 @@ def render_comprovante_de_cancelamento_pdf(dados: dict) -> bytes:
     return render_documento(
         composicao,
         identificacao=f"{dados['protocolo']} · Cancelamento · Verificação "
+        f"{dados['codigo_de_verificacao']}",
+        pdfa=True,
+    )
+
+
+def render_comprovante_de_renuncia_pdf(dados: dict) -> bytes:
+    """O comprovante de que a pessoa convocada renunciou à vaga (208, FR-11240, FR-11241, D-017).
+
+    **Descreve a renúncia, e nunca o andamento dela**: se dissesse "registrada" ou "sem efeito", o
+    arquivo mudaria com o tempo, e a pessoa teria dois comprovantes diferentes do mesmo ato.
+    """
+    composicao = Composicao(metrica=METRICA_DO_EDITAL)
+    _timbre(composicao, dados, titulo="COMPROVANTE DE RENÚNCIA À VAGA")
+    _identificacao(composicao, dados)
+    composicao.escrever(
+        "Dados da renúncia", tamanho=CORPO_SECAO, fonte=NEGRITO, antes=ENTRE_SECOES, junto=True
+    )
+    for rotulo, valor in dados["campos"]:
+        if valor:
+            _par(composicao, rotulo, valor)
+    # A declaração é frase inteira, e na coluna dos valores quebraria em muitas linhas.
+    composicao.escrever(
+        "Declaração", tamanho=CORPO_SECAO, fonte=NEGRITO, antes=ENTRE_SECOES, junto=True
+    )
+    composicao.escrever(
+        dados["declaracao"], tamanho=CORPO_TEXTO, antes=ENTRE_DOCUMENTOS, justificar=True
+    )
+    composicao.espaco(ENTRE_SECOES)
+    composicao.regua()
+    composicao.escrever(
+        "Esta renúncia é definitiva para a pessoa candidata. O registro pela comissão é ato "
+        "posterior, e a situação atual está na Área do candidato.",
+        tamanho=CORPO_NOTA,
+        antes=ANTES_DE_LINHA + 3,
+        justificar=True,
+    )
+    composicao.escrever(
+        f"Para conferir este comprovante, acesse {dados['endereco']} e entre com o e-mail da "
+        "conta. O código de verificação é calculado sobre o conteúdo deste documento: a comissão o "
+        "compara com o do sistema para confirmar que nada foi alterado.",
+        tamanho=CORPO_NOTA,
+        antes=ANTES_DE_LINHA,
+        justificar=True,
+    )
+    return render_documento(
+        composicao,
+        identificacao=f"{dados['protocolo']} · Renúncia à vaga · Verificação "
         f"{dados['codigo_de_verificacao']}",
         pdfa=True,
     )

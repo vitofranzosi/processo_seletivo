@@ -59,5 +59,27 @@ E a reclassificacao **nao afirma perda de habilitacao** (D-008): a pessoa contin
 que ela perdeu foi a vez.
 {% endcomment %}
 <p class="nota">Quem foi reclassificado continua habilitado: o que mudou foi a posição dele na fila de chamada, e ele volta a ser chamável depois do último suplente.</p>
+{% if renuncias %}
+{% comment %}
+A renúncia, a decisão e o registro na ordem em que aconteceram (208, FR-11271): são atos de pessoas
+diferentes, e a tabela acima só mostra o desfecho.
+{% endcomment %}
+<section aria-labelledby="renuncias-pelo-portal">
+  <h2 id="renuncias-pelo-portal">Renúncias à vaga pelo portal</h2>
+  <ol>
+    {% for item in renuncias %}
+    <li>{{ item.inscricao.protocolo }} — {{ item.inscricao.nome }}, protocolo da renúncia {{ item.ato.protocolo }}
+      <ol>
+        <li>{{ item.ato.confirmada_em|date:"d/m/Y H:i" }}: renúncia confirmada pela pessoa convocada, no portal.</li>
+        {% if item.situacao == "SEM_EFEITO" %}<li>{{ item.ato.sem_efeito.decidida_em|date:"d/m/Y H:i" }}: tornada sem efeito por {% nome_de_pessoa item.ato.sem_efeito.decidida_por %}. {{ item.ato.sem_efeito.get_hipotese_display }}. {{ item.ato.sem_efeito.motivo }}</li>
+        {% elif item.situacao == "REGISTRADA" %}{% for desfecho in item.ato.desfechos.all %}{% if forloop.first %}<li>{{ desfecho.registrado_em|date:"d/m/Y H:i" }}: registrada por {% nome_de_pessoa desfecho.registrado_por %}. Vale para todas as listas do curso.</li>{% endif %}{% endfor %}
+        {% elif item.situacao == "SEM_REGISTRO" %}<li>Processo encerrado sem registro da renúncia.</li>
+        {% else %}<li>À espera do registro da comissão.</li>{% endif %}
+      </ol>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}

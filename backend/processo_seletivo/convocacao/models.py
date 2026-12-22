@@ -290,11 +290,26 @@ class DesfechoDaConvocacao(models.Model):
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="sucessores"
     )
     motivo_da_sucessao = models.TextField(blank=True, default="")
+    # A renúncia da própria pessoa que este desfecho registra (208, FR-11251). Uma renúncia pode ter
+    # vários desfechos, um por convocação encerrada; o desfecho por carta ou por prazo não tem.
+    renuncia = models.ForeignKey(
+        "RenunciaAVaga",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="desfechos",
+    )
     registrado_por = models.CharField(max_length=255)
     registrado_em = models.DateTimeField()
 
     class Meta:
         constraints = [
+            # Só a desistência expressa registra renúncia (208): qualquer outra espécie a citando
+            # diria que a pessoa abriu mão da vaga e que a Administração concluiu outra coisa.
+            models.CheckConstraint(
+                condition=Q(renuncia__isnull=True) | Q(especie=nomes.DESISTENCIA_EXPRESSA),
+                name="ck_desfecho_renuncia_e_desistencia",
+            ),
             # **Um desfecho raiz por convocação** (`FR-273`), e os sucessores fora do índice: o que
             # a regra proíbe é duas respostas paralelas para a mesma chamada, e não o fato novo que
             # sucede o que foi respondido.
@@ -477,6 +492,114 @@ class RegistroDeChamadaExterna(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("RegistroDeChamadaExterna é append-only")
+
+
+# -------------------------------------------------------------------------------------------------
+# A renúncia à vaga (208)
+# -------------------------------------------------------------------------------------------------
+
+
+def protocolo_da_renuncia():
+    """`REN-` e oito hexadecimais: curto o bastante para ditar ao telefone, e único por constraint.
+
+    O prefixo separa este número do protocolo da inscrição, que a pessoa também tem em mãos.
+    """
+    return f"REN-{uuid.uuid4().hex[:8].upper()}"
+
+
+class RenunciaAVaga(models.Model):
+    """O ato da pessoa convocada que abre mão da vaga, definitivamente (208, FR-11230).
+
+    **Não muda a ocupação sozinha** (FR-11232): a vaga só se libera quando a comissão registra o
+    desfecho que cita esta linha. O que ela faz desde já é parar o que correria contra a decisão da
+    pessoa — envio, convocação nova, exportação.
+
+    **A situação não é coluna**, e a unicidade da renúncia válida por inscrição não é constraint: as
+    duas dependem de haver ou não `RenunciaSemEfeito`, que é outra tabela. Quem garante é o comando,
+    sob a trava da Inscrição (D-013).
+
+    Sem motivo, e-mail, CPF ou nome: a pessoa não deve explicação, e o resto já está na inscrição.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    protocolo = models.CharField(max_length=12, unique=True, default=protocolo_da_renuncia)
+    inscricao = models.ForeignKey(Inscricao, on_delete=models.PROTECT, related_name="renuncias")
+    # A **raiz** da chamada mostrada na página: a correção sucede a convocação, e a chamada é a
+    # mesma (115, D-009).
+    chamada = models.ForeignKey(Convocacao, on_delete=models.PROTECT, related_name="renuncias")
+    # As convocações como a página as mostrou: `[{convocacao, lista, estado}]`.
+    alcancadas = models.JSONField()
+    identity_subject = models.CharField(max_length=255)
+    confirmada_em = models.DateTimeField()
+    versao_vigente = models.ForeignKey(
+        VersaoConsolidada, on_delete=models.PROTECT, related_name="+"
+    )
+    # Palavra por palavra (D-012): o texto da tela pode mudar, e o que a pessoa declarou não.
+    declaracao = models.TextField()
+    # Referência simples: o desafio é descartável por rotina (FR-033 da `010`).
+    desafio_id = models.UUIDField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~Q(declaracao=""), name="ck_renuncia_com_declaracao"),
+            models.CheckConstraint(condition=~Q(protocolo=""), name="ck_renuncia_com_protocolo"),
+        ]
+        indexes = [
+            models.Index(fields=["inscricao", "confirmada_em"], name="ix_renuncia_inscricao")
+        ]
+
+    def __str__(self):
+        return f"renúncia {self.protocolo} — inscrição {self.inscricao_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("RenunciaAVaga é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("RenunciaAVaga é append-only")
+
+
+class RenunciaSemEfeito(models.Model):
+    """A decisão da comissão de que uma renúncia ainda não registrada não vale (208, FR-11255).
+
+    **A renúncia continua existindo**: esta linha a nega, e não a apaga. As convocações voltam como
+    estavam, com o prazo de antes (FR-11256).
+    """
+
+    class Hipotese(models.TextChoices):
+        NAO_RECONHECIDA = "NAO_RECONHECIDA", "A pessoa não reconhece a renúncia"
+        ERRO = "ERRO", "Erro do sistema ou da comissão"
+        DECISAO_ADMINISTRATIVA = "DECISAO_ADMINISTRATIVA", "Decisão administrativa"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    renuncia = models.OneToOneField(
+        RenunciaAVaga, on_delete=models.PROTECT, related_name="sem_efeito"
+    )
+    hipotese = models.CharField(max_length=24, choices=Hipotese.choices)
+    motivo = models.TextField()
+    decidida_por = models.CharField(max_length=255)
+    decidida_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~Q(motivo=""), name="ck_sem_efeito_com_motivo"),
+            models.CheckConstraint(
+                condition=Q(hipotese__in=["NAO_RECONHECIDA", "ERRO", "DECISAO_ADMINISTRATIVA"]),
+                name="ck_sem_efeito_hipotese",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.hipotese} — renúncia {self.renuncia_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("RenunciaSemEfeito é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("RenunciaSemEfeito é append-only")
 
 
 # -------------------------------------------------------------------------------------------------

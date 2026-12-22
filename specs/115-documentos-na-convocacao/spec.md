@@ -632,6 +632,10 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   - o mesmo armazenamento privado e sem URL;
   - nome físico imprevisível, sem o nome original;
   - o mesmo resumo SHA-256.
+  > **Emendado pela `208` (FR-11233, 22/12/2026):** a renúncia à vaga confirmada pela pessoa encerra os
+  > envios da chamada, com ou sem o registro da comissão. O que ela já enviou continua guardado e
+  > legível. Tornada sem efeito a renúncia, os envios voltam, com o vencimento de antes.
+
 - **FR-3579**: Cada envio MUST ser uma **apresentação** nova, append-only, numerada no item. A vigente
   é a mais recente. As anteriores continuam legíveis por quem pode conferir. Nada é sobrescrito, nada
   é removível pelo candidato, e o vínculo da apresentação MUST impedir a exclusão do que ela aponta.

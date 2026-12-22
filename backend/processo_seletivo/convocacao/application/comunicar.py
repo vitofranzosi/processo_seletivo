@@ -186,6 +186,10 @@ def comunicar(
         raise DomainError(nomes.FORMA_DE_COMUNICACAO_NAO_DECLARADA, SEM_FORMA_DECLARADA, 409)
     agora = timezone.now()
     _recusar_convocacao_desfechada(convocacao)
+    # A mensagem diria "você foi convocada" a quem acabou de renunciar (208, FR-11234).
+    from processo_seletivo.convocacao.application.renuncia import recusar_a_espera
+
+    recusar_a_espera([convocacao.inscricao_id], fazer="comunicar a convocação")
     _recusar_vencimento_anterior_ao_envio(convocacao, agora=agora)
 
     referencia = (referencia_da_publicacao or "").strip()

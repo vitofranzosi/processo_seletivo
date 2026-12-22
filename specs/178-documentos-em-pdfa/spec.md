@@ -214,6 +214,8 @@ em silêncio (Rec. 13 da Orientação Técnica nº 4).
   > PDF/A-2 nível U. Os dois já nasciam assim, pelo mesmo escritor, mas tinham ficado fora desta lista e
   > do lote (`doc/achado-pdfa-da-185-e-da-187-fora-do-verapdf.md`). O lote do veraPDF ganhou os
   > exemplares `etapa` e `prorrogacao`.
+  > **Emendado pela `208` (FR-11240, 22/12/2026):** o **comprovante de renúncia à vaga** é o décimo sexto
+  > tipo, sempre PDF/A-2 nível U. O lote do veraPDF ganhou o exemplar `renuncia`.
 - **FR-8151**: O nível declarado MUST ser o U (texto extraível em Unicode) em todos, salvo nos dois
   relatórios, que MUST declarar o nível A, porque já são marcados.
 - **FR-8152**: O arquivo MUST declarar, nos metadados XMP, a parte e o nível, e MUST cumprir o que
