@@ -1,8 +1,10 @@
 """Um curso com três listas em que a mesma pessoa pode ser chamada por duas (208).
 
-Uma vaga na ampla, uma na reserva de PPI e uma na de PcD; sete inscritas, as três primeiras PPI e a
-quarta PcD; a faixa alcança todas, e todas estão habilitadas. **Três cotistas, e não duas**: a ordem
-pode dar a ampla a uma delas, e ainda assim precisa sobrar quem chamar depois de `pessoa`.
+Uma vaga na ampla, uma na reserva de PPI e uma na de PcD; sete inscritas, as três primeiras PPI e as
+duas seguintes PcD; a faixa alcança todas, e todas estão habilitadas. **Três cotistas PPI, e não
+duas**: a ordem pode dar a ampla a uma delas, e ainda assim precisa sobrar quem chamar depois de
+`pessoa`. **E duas PcD, e não uma**: com uma só, quando o sorteio lhe dava a ampla, a lista PcD
+ficava sem ocupante, e o teste que confere quem a ocupa falhava uma vez em cada sete ou mais.
 
 A ordem vem do sorteio e muda entre execuções: o cenário **nomeia papéis** a partir dela, em vez de
 supor quem caiu onde.
@@ -134,6 +136,7 @@ def montar_duas_listas(gestor, api_client, manager_headers, process_payload, *, 
         com_corte=True,
         quantos=7,
         cotistas_ppi=3,
+        cotistas_pcd=2,
         geral=1,
         ppi=1,
         pcd=1,
