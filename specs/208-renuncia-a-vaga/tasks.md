@@ -57,14 +57,14 @@ próprio. Antes de criar um teste, conferir se o arquivo já existe.
 
 ## PR 2 — A desistência depois do aceite, na gestão (US5)
 
-- [ ] T015 [P] [US5] Leitura da passagem, pela `117` e pela `031`, em `formalizacao/application/saida_da_pessoa.py`, sem importar
+- [x] T015 [P] [US5] Leitura da passagem, pela `117` e pela `031`, em `formalizacao/application/saida_da_pessoa.py`, sem importar
   `matriculas`, com testes das duas perguntas da D-014 (FR-11212, FR-11262)
-- [ ] T016 [US5] Desistência que sucede inclusão, com motivo derivado, ciência da passagem e recusa em Processo final, em
+- [x] T016 [US5] Desistência que sucede inclusão, com motivo derivado, ciência da passagem e recusa em Processo final, em
   `convocacao/application/desfechar.py` (FR-11261, FR-11262, FR-11264)
-- [ ] T017 [US5] Formulário "Registrar desistência depois do aceite" no cartão, rota, permissão e conferência; ajuda do fundamento também no
+- [x] T017 [US5] Formulário "Registrar desistência depois do aceite" no cartão, rota, permissão e conferência; ajuda do fundamento também no
   formulário comum: `interface/{urls,views}.py` e `interface/templates/interface/_desistencia_apos_aceite.html` (FR-11260, FR-11261,
   FR-11272)
-- [ ] T018 [US5] Testes: aceite legível no histórico, ocupação, conjunto a formalizar e as **duas** populações do arquivo de matrícula, com a mudança em
+- [x] T018 [US5] Testes: aceite legível no histórico, ocupação, conjunto a formalizar e as **duas** populações do arquivo de matrícula, com a mudança em
   `matriculas/application/populacao.py` e a emenda na `031` (FR-11263), em
   `integration/convocacao/test_desistencia_apos_aceite.py`
 

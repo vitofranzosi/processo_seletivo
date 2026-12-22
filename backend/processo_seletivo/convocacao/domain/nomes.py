@@ -196,6 +196,7 @@ REGULARIZACAO_EXIGE_SUCESSOR = "regularizacao_exige_sucessor"
 DESISTENCIA_NO_PERFIL = "desistencia_no_perfil"
 DESISTENCIA_NAO_SE_SUCEDE = "desistencia_nao_se_sucede"
 CIENCIA_DO_ACEITE_OBRIGATORIA = "ciencia_do_aceite_obrigatoria"
+CIENCIA_DA_PASSAGEM_OBRIGATORIA = "ciencia_da_passagem_obrigatoria"
 
 # --- Guarda de implantação, e não de domínio (019, contrato §3) ---------------------------------
 # **Separada de propósito.** Não é regra do certame: é recusa de subir com duas normas

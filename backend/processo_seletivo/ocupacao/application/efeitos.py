@@ -144,6 +144,15 @@ def exclusao_do_perfil(*, edital, perfil_id, inscricao_id):
     )
 
 
+def inscricoes_fora_do_perfil(*, edital):
+    """As inscrições do Edital que saíram do Perfil inteiro, numa consulta (208, FR-11263)."""
+    return set(
+        EfeitoDeOcupacao.objects.filter(edital=edital, alcance=nomes.ALCANCE_PERFIL).values_list(
+            "inscricao_id", flat=True
+        )
+    )
+
+
 def efeitos_lidos_por(efeitos):
     """`(especie, inscricao_id)` na forma que `apuracao.apurar` consome."""
     return [(efeito.especie, efeito.inscricao_id) for efeito in efeitos]
@@ -155,6 +164,7 @@ __all__ = [
     "efeitos_lidos_por",
     "exclusao_do_perfil",
     "exclusoes_do_perfil",
+    "inscricoes_fora_do_perfil",
     "que_alcancam",
     "registrar_efeito",
 ]

@@ -15,6 +15,7 @@ from processo_seletivo.convocacao.application import liberacao
 from processo_seletivo.convocacao.application.desfechar import alcancadas_no_perfil
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
 from processo_seletivo.ocupacao.domain.nomes import ALCANCE_PERFIL
 from processo_seletivo.publicacoes.application.selectors import effective_version
 
@@ -23,7 +24,8 @@ def da_conferencia(edital, convocacao_id, especie):
     """O quadro do alcance, em texto, ou `None` quando o desfecho vale só nesta lista.
 
     Só texto, porque a sessão é o portador da conferência. `ciencia` é a frase que quem conduz marca
-    quando há aceite em **outra** lista; vazia, nada se pede.
+    quando há aceite em **outra** lista, e `saida`, a que se marca quando os dados da pessoa já
+    saíram do GPS (FR-11262). Vazias, nada se pede.
     """
     if liberacao.alcance_do_desfecho(especie) != ALCANCE_PERFIL:
         return None
@@ -49,12 +51,19 @@ def da_conferencia(edital, convocacao_id, especie):
         )
         if alvo.id != convocacao.id:
             com_aceite.append(lista)
+    saida = ultima_saida(edital=edital, inscricao_id=convocacao.inscricao_id)
     return {
         "listas": list(rotulos.values()),
         "encerradas": encerradas,
         "ciencia": (
             f"Sei que a vaga já aceita em {' e em '.join(com_aceite)} também deixa de valer."
             if com_aceite
+            else ""
+        ),
+        "saida": (
+            f"Sei que os dados desta pessoa já saíram do GPS em "
+            f"{timezone.localtime(saida):%d/%m/%Y} e que o setor precisa ser avisado."
+            if saida
             else ""
         ),
     }

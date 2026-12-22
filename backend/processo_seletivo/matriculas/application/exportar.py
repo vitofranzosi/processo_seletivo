@@ -50,6 +50,8 @@ class Composicao:
     requerimentos: tuple
     versao_do_resultado: str
     assinatura: str
+    #: `[(protocolo, razão)]` de quem a população escolhida tem e o arquivo não leva (208).
+    de_fora: tuple = ()
 
     @property
     def quantidade(self) -> int:
@@ -243,6 +245,7 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
         requerimentos=requerimentos,
         versao_do_resultado=_versao_do_resultado(edital, escolhida),
         assinatura=assinatura_da_composicao(linhas, requerimentos),
+        de_fora=tuple(populacao_da_geracao.quem_ficou_de_fora(edital, escolhida)),
     )
 
 
