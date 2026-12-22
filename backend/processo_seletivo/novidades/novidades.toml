@@ -15,6 +15,114 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "municipio-dos-inscritos"
+data = 2026-12-22
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Saiba de quais municípios vêm os seus inscritos"
+resumo = """
+Seu Edital agora pode perguntar em que município o candidato mora, e o Relatório do Edital mostra de
+onde vêm os inscritos, no todo e por curso. Você planeja a próxima divulgação com dados, e a resposta
+não pesa na classificação.
+"""
+exemplo = """
+No Edital 1/2027, você responde "Sim" à pergunta sobre a residência, na etapa Inscrição. Depois, o
+Relatório traz a "Distribuição geográfica dos inscritos". Município com menos de 5 inscrições não é
+nomeado.
+"""
+documentacao = "municipio-do-candidato"
+prs = [687]
+specs = ["205"]
+
+[[nota]]
+id = "nomes-em-maiusculas"
+data = 2026-12-22
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Listas públicas com os nomes todos no mesmo padrão"
+resumo = """
+Nas listas de inscrições, sorteio, resultado, convocados e agenda, os nomes agora saem em
+maiúsculas, com os acentos. Você não depende mais de como cada pessoa digitou o próprio nome, e o
+cadastro dela não muda.
+"""
+exemplo = """
+Quem se inscreveu como "joão de souza" aparece como "JOÃO DE SOUZA" na lista que você publicar daqui
+em diante, ao lado de "MARIA DA SILVA".
+"""
+prs = [688, 691]
+specs = []
+
+[[nota]]
+id = "precisa-fazer-outra-coisa"
+data = 2026-12-22
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Ache no Centro o que você quer fazer com o Edital"
+resumo = """
+Corrigir o Edital, informar os candidatos, ver as inscrições, suspender ou encerrar agora ficam
+juntos, em "Precisa fazer outra coisa?", cada um com o nome do que você quer fazer. Você não precisa
+saber em qual menu está cada um.
+"""
+exemplo = """
+Precisa mudar uma data do Edital 12/2026? No Centro, clique em "Corrigir o Edital ou mudar uma data".
+Se você conduz o Edital e não pode fazer isso, a linha diz de quem é.
+"""
+prs = [661]
+specs = ["198"]
+
+[[nota]]
+id = "tabelas-e-paginas-do-pdf"
+data = 2026-12-22
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: tabelas e páginas do PDF saem no lugar certo"
+resumo = """
+O cabeçalho de uma tabela longa não se sobrepõe mais nem fica sozinho no pé da página, e um título
+antes de um bloco grande não deixa página em branco. O que já foi publicado continua como está.
+"""
+prs = [689, 692, 693]
+specs = []
+
+[[nota]]
+id = "cpf-com-pontos-ao-digitar"
+data = 2026-12-22
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: o candidato vê o CPF formatado enquanto digita"
+resumo = """
+Os pontos e o traço aparecem na hora, e o erro é avisado ao sair do campo. Um caractere estranho no
+CPF também deixou de derrubar a página.
+"""
+prs = [677]
+specs = []
+
+[[nota]]
+id = "ordem-por-sorteio-na-revisao"
+data = 2026-12-22
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: a Revisão diz \"ordem por sorteio\" quando há sorteio"
+resumo = """
+Em alguns Editais por sorteio, o resumo "Como este Edital vai andar" dizia que a ordem era pela nota
+final. Agora diz que é por sorteio, e o link do Edital publicado se chama "sorteio público".
+"""
+prs = [682]
+specs = ["199"]
+
+[[nota]]
+id = "cep-troca-rua-e-bairro"
+data = 2026-12-22
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: trocar o CEP troca também a rua e o bairro"
+resumo = """
+No Requerimento de Matrícula, corrigir o CEP podia manter a rua e o bairro do CEP antigo. Agora eles
+saem junto, e o que o candidato escreveu à mão fica na tela para conferir.
+"""
+prs = [684]
+specs = ["029"]
+
+[[nota]]
 id = "um-nome-para-cada-tarefa"
 data = 2026-12-22
 categoria = "melhoria"

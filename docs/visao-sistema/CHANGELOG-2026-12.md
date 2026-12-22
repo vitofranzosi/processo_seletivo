@@ -990,3 +990,9 @@ Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge
 - O conceito "Relatório do Edital" ganhou a "Distribuição geográfica dos inscritos", no todo e por curso, na página e no PDF.
 - **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
 - **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a 205 mergeada
+
+- A trilha e o README deixam de dizer que o município do candidato (205) está em branch: o #687 entrou na `main` em `97c7b486`.
+- **Novidades:** sete notas novas (o município dos inscritos, os nomes em maiúsculas, as ações por intenção no Centro e quatro correções). A nota da renúncia à vaga (208) espera os quatro PRs.
+
