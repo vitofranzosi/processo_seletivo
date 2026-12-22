@@ -37,7 +37,8 @@ Título: **Renunciar à vaga**. Abertura:
 
 > Renunciar é abrir mão da vaga de forma definitiva. Nada foi registrado ainda.
 
-Quadro com a seleção, o curso, o protocolo da inscrição e as listas em que ela concorre.
+Quadro com a seleção, o curso, o protocolo da inscrição e as listas em que ela concorre. Com mais de uma convocação alcançada, ele as
+nomeia: ‹lista› (‹n›ª chamada).
 
 **O que acontece se você renunciar**
 
@@ -46,9 +47,9 @@ Quadro com a seleção, o curso, o protocolo da inscrição e as listas em que e
 - **Você não poderá desfazer a renúncia.**
 - O envio de documentos desta convocação se encerra.
 - Depois do registro pela comissão, a vaga pode ser oferecida a outra pessoa, em outro ato.
-- *(com aceite)* A vaga que você já aceitou em ‹data› deixa de ser sua.
-- *(aceite numa lista e convocação em outra)* A renúncia vale para as duas: a vaga já aceita em ‹lista› e a convocação em
-  ‹lista›. Se você quer continuar com a vaga já aceita, não renuncie.
+- *(com aceite)* A vaga que você já aceitou em ‹lista›, com aceite registrado em ‹data›, deixa de ser sua.
+- *(aceite numa lista e convocação em outra)* A renúncia vale também para a convocação em ‹lista›. **Se você quer continuar com a
+  vaga já aceita, não renuncie.**
 
 **O que não muda**
 

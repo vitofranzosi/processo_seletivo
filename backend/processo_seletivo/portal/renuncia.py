@@ -140,10 +140,14 @@ def renunciar(request, inscricao_id):
     principal = confirmacao.principal_da_conta(
         identidade_do_candidato.identidade_autenticada(request)
     )
+    convocacoes = nucleo.convocacoes_para_a_leitura(registro, admitida, versao.content)
     return render(
         request,
         "portal/renunciar.html",
         {
+            "convocacoes": convocacoes,
+            "aceitas": [c for c in convocacoes if c["aceita_em"]],
+            "em_aberto": [c for c in convocacoes if not c["aceita_em"]],
             **_contexto(request, registro, versao),
             "listas": nucleo.listas_da_inscricao(registro, versao.content),
             "outras": _outras_inscricoes(registro, versao.content),

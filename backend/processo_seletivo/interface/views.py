@@ -9814,8 +9814,10 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
             linha["motivos_do_atalho"] = []
             linha["fundamento_do_atalho"] = ""
         # **"Apto para formalização"**, e nunca matriculado, vinculado ou encaminhado (D-005).
+        # Quem renunciou depois do aceite não segue ao setor, já antes do registro (208, FR-11236).
         linha["apto"] = (
-            linha["desfecho"] is not None
+            linha["renuncia"] is None
+            and linha["desfecho"] is not None
             and linha["desfecho"].especie in nomes_da_convocacao.DESFECHOS_QUE_INCLUEM
         )
     if ordem == "documentos":

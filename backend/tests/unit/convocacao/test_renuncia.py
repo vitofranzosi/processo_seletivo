@@ -47,6 +47,14 @@ def test_com_convocacao_em_aberto_a_renuncia_e_admitida():
     assert motivo(estados=[dominio.EM_ABERTO, dominio.EM_ABERTO]) == ""
 
 
+def test_quem_aceitou_renuncia_ate_os_dados_sairem_para_o_setor():
+    """FR-11212: a saída só conta quando há aceite antes dela."""
+    aceito = [dominio.COM_INCLUSAO, dominio.EM_ABERTO]
+    assert motivo(estados=aceito) == ""
+    assert motivo(estados=aceito, saiu_depois_do_aceite=True) == dominio.DEPOIS_DA_PASSAGEM
+    assert dominio.DEPOIS_DA_PASSAGEM in dominio.ORIENTAM_AO_ATENDIMENTO
+
+
 @pytest.mark.parametrize(
     ("mudado", "esperado"),
     [

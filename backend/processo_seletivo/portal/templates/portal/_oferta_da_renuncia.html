@@ -9,7 +9,7 @@ Quem não pode renunciar pelo portal não vê botão que recusaria: vê com quem
 <section class="oferta-da-renuncia" aria-labelledby="titulo-da-oferta">
   <h2 id="titulo-da-oferta">Não vai ocupar esta vaga?</h2>
   {% if oferta_da_renuncia.admitida %}
-  <p>Você pode desistir dela. É uma decisão definitiva: antes de confirmar, você verá o que muda.</p>
+  <p>{% if oferta_da_renuncia.com_aceite %}Você já aceitou esta vaga e ainda pode desistir dela.{% else %}Você pode desistir dela.{% endif %} É uma decisão definitiva: antes de confirmar, você verá o que muda.</p>
   <p>Precisa de ajuda com os documentos ou com o prazo? Fale antes com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}.</p>
   <p class="acoes-da-tela"><a class="secundario" href="{% url 'portal:renunciar-a-vaga' inscricao.id %}">Desistir desta vaga</a></p>
   {% else %}

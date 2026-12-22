@@ -198,6 +198,10 @@ class Admissao:
         return not self.motivo
 
     @property
+    def com_aceite(self):
+        return any(a.estado == dominio.COM_INCLUSAO for a in self.alcancadas)
+
+    @property
     def orienta(self):
         """A página troca o botão pelo atendimento (FR-11213, FR-11214)."""
         return self.motivo in dominio.ORIENTAM_AO_ATENDIMENTO
@@ -235,6 +239,16 @@ def admissao(inscricao, *, agora) -> Admissao:
     """A pergunta inteira, para a tela e para o comando — a mesma regra nos dois."""
     alcancadas = alcancadas_visiveis(inscricao)
     processo = ProcessoSeletivo.objects.only("status").get(editais=inscricao.edital_id)
+    # O import é local: a `formalizacao` lê este módulo para deixar de fora quem renunciou.
+    from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
+
+    # **A primeira inclusão, e não a última**: com aceite em duas listas, os dados que saíram depois
+    # de qualquer um deles já estão com o setor (D-014).
+    aceites = [a.desfecho.registrado_em for a in alcancadas if a.desfecho is not None]
+    saiu = bool(aceites) and (
+        ultima_saida(edital=inscricao.edital, inscricao_id=inscricao.pk, depois_de=min(aceites))
+        is not None
+    )
     return Admissao(
         motivo=dominio.motivo_da_recusa(
             ligada=liberacao.ligada(),
@@ -243,10 +257,13 @@ def admissao(inscricao, *, agora) -> Admissao:
             processo_final=processo.status in PROCESSO_FINAL,
             nascimento=inscricao.data_nascimento,
             hoje=timezone.localdate(agora),
+            saiu_depois_do_aceite=saiu,
         ),
         alcancadas=alcancadas,
     )
 
+
+COM_O_ATENDIMENTO = "Neste caso, a desistência é tratada diretamente com o atendimento."
 
 #: A frase de cada recusa, sempre com o que a pessoa pode fazer (FR-11228).
 FRASES = {
@@ -255,8 +272,8 @@ FRASES = {
     dominio.RENUNCIA_EXISTENTE: "Você já renunciou a esta vaga.",
     dominio.PROCESSO_ENCERRADO: "Este processo seletivo foi encerrado e não recebe mais renúncia. "
     "Em caso de dúvida, fale com o atendimento.",
-    dominio.VAGA_ACEITA: "Neste caso, a desistência é tratada diretamente com o atendimento.",
-    dominio.MENOR_DE_IDADE: "Neste caso, a desistência é tratada diretamente com o atendimento.",
+    dominio.DEPOIS_DA_PASSAGEM: COM_O_ATENDIMENTO,
+    dominio.MENOR_DE_IDADE: COM_O_ATENDIMENTO,
 }
 
 
@@ -305,6 +322,34 @@ def declaracao_de(inscricao, conteudo):
     )
 
 
+def _rotulos_das_listas(inscricao, conteudo):
+    """`[(lista, rótulo)]` do curso, na ordem do quadro e na palavra de quem concorre."""
+    from processo_seletivo.editais.domain.recortes import ROTULO_DA_AMPLA, recortes_do_perfil
+
+    # "(linha geral do quadro)" é de quem monta o Edital; quem concorre lê só o nome da lista.
+    return [
+        (str(lista or ""), "Ampla concorrência" if rotulo == ROTULO_DA_AMPLA else rotulo)
+        for lista, rotulo in recortes_do_perfil(conteudo, perfil_id=inscricao.profile_id)
+    ]
+
+
+def convocacoes_para_a_leitura(inscricao, admitida, conteudo):
+    """As convocações que a renúncia encerra, como a página das consequências as nomeia (FR-11221).
+
+    `aceita_em` é a data em que a comissão registrou o aceite, e a tela diz isso: o GPS não sabe
+    quando a pessoa respondeu.
+    """
+    rotulos = dict(_rotulos_das_listas(inscricao, conteudo))
+    return [
+        {
+            "lista": rotulos.get(str(a.convocacao.lista_id or ""), "lista desta inscrição"),
+            "chamada": a.convocacao.chamada,
+            "aceita_em": a.desfecho.registrado_em if a.desfecho else None,
+        }
+        for a in admitida.alcancadas
+    ]
+
+
 def listas_da_inscricao(inscricao, conteudo, *, chamadas=None):
     """As listas do curso em que esta inscrição concorre, pelo rótulo publicado.
 
@@ -315,19 +360,12 @@ def listas_da_inscricao(inscricao, conteudo, *, chamadas=None):
     `chamadas` são as listas das convocações, quando quem pergunta já as tem — o comprovante, que lê
     as que o ato gravou e não pode mudar com uma convocação posterior (D-017).
     """
-    from processo_seletivo.editais.domain.recortes import ROTULO_DA_AMPLA, recortes_do_perfil
-
     if chamadas is None:
         chamadas = Convocacao.objects.filter(
             inscricao=inscricao, perfil_id=inscricao.profile_id
         ).values_list("lista_id", flat=True)
     dela = {"", str(inscricao.modality_id or ""), *(str(lista or "") for lista in chamadas)}
-    # "(linha geral do quadro)" é de quem monta o Edital; quem concorre lê só o nome da lista.
-    return [
-        "Ampla concorrência" if rotulo == ROTULO_DA_AMPLA else rotulo
-        for lista, rotulo in recortes_do_perfil(conteudo, perfil_id=inscricao.profile_id)
-        if str(lista or "") in dela
-    ]
+    return [rotulo for lista, rotulo in _rotulos_das_listas(inscricao, conteudo) if lista in dela]
 
 
 def renunciar(
