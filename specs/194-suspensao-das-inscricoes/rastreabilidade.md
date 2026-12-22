@@ -73,7 +73,7 @@ Cada requisito, com o código que o cumpre e o teste que o prende. Os caminhos s
 | FR-9660 | `avaliacoes/domain/conjunto.py` (`inscricoes_suspensas`) | conj `test_distribuir_recusa_com_a_frase_da_suspensao` |
 | FR-9661 | `encerramento.py` (a pendência); o cancelamento passa | conj `test_encerrar_recusa_com_as_inscricoes_suspensas`, `test_cancelar_passa_e_depois_nao_ha_retomada` |
 | FR-9662 | reg (a régua lê a versão vigente sob a suspensão) | long `test_a_retificacao_no_meio_da_suspensao_muda_a_data_e_nao_retoma` |
-| FR-9663 | nenhum app dos demais atos lê a suspensão | efe `test_os_demais_atos_nao_leem_a_suspensao` |
+| FR-9663 | nenhum app dos demais atos lê a suspensão | efe `test_os_demais_atos_nao_leem_a_suspensao`; o documento de identificação (`QE-6`): `tests/integration/coincidencias/test_cpf_coincidente_em_todo_edital.py::test_a_suspensao_das_inscricoes_nao_fecha_o_envio` |
 | FR-9664 | o comunicado não lê nem escreve a suspensão | efe `test_o_comunicado_publicado_na_suspensao_nao_retoma` |
 | FR-9670 | o `FOR UPDATE` do Processo no ato | conc (os três, `SUSPENSAO_PARES_CONCORRENTES`) |
 | FR-9671 | atos (a chave do pedido); `interface/suspensao.py` (publicar passa pelo ato mesmo com impedimento) | susp `test_a_repeticao_do_pedido_devolve_o_mesmo_ato`; ges `test_o_clique_duplo_em_publicar_volta_ao_ato_publicado` |
