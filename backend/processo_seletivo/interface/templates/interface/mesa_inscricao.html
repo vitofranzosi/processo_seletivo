@@ -67,6 +67,7 @@ metade da identidade produziria a meia anonimização que é pior que nenhuma.
   <div><dt>Candidato</dt><dd class="destaque">{{ inscricao.nome }}</dd></div>
   <div><dt>CPF</dt><dd>{{ cpf }}</dd></div>
   <div><dt>Perfil</dt><dd>{% if perfil %}{{ perfil }}{% if modalidade %} — {{ modalidade }}{% endif %}{% else %}<span class="ausente">não informado</span>{% endif %}</dd></div>
+  {% if grupo_declarado %}<div><dt>Grupo declarado</dt><dd>{{ grupo_declarado.name }} — {{ grupo_declarado.definition }}</dd></div>{% endif %}
 </dl>
 
 <section aria-labelledby="documentos">

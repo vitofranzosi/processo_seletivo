@@ -140,8 +140,14 @@ leem é este.
       {% if not cabecalho.sorteio %}<th scope="col">Pontuação</th>{% endif %}
     </tr>
   </thead>
+  {% comment %}
+  Um corpo de tabela por grupo de prioridade, com o nome do grupo como cabeçalho das linhas dele, e a
+  posição que o resultado deu (204, FR-10822). Sem grupos, há uma parte sem nome.
+  {% endcomment %}
+  {% for parte in partes %}
   <tbody>
-  {% for item in posicoes %}
+  {% if parte.grupo %}<tr class="linha-do-grupo"><th scope="rowgroup" colspan="{% if cabecalho.sorteio %}4{% else %}5{% endif %}">{{ parte.grupo }}</th></tr>{% endif %}
+  {% for item in parte.posicoes %}
     <tr>
       {% comment %}
       O empate residual é dito como o que ele é — posição compartilhada —, em texto e não por
@@ -161,6 +167,7 @@ leem é este.
     </tr>
   {% endfor %}
   </tbody>
+  {% endfor %}
 </table>
 </div>
 {% else %}

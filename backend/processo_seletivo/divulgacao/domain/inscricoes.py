@@ -143,6 +143,7 @@ def projetar(
     resultados,
     perfis,
     listas=None,
+    grupos=(),
     substituidas=(),
     sem_efeito=(),
 ):
@@ -154,7 +155,10 @@ def projetar(
       `None` quando a natureza não lê Etapa (recebidas; homologação sem análise);
     - `perfis`: `[(perfil_id, nome)]` na ordem da versão citada;
     - `listas`: `{perfil_id: [(modalidade_id, nome)]}` — as listas **reservadas** de cada Perfil,
-      na ordem dos recortes. A ampla não vem aqui porque todo Perfil a tem (FR-5439, FR-5440).
+      na ordem dos recortes. A ampla não vem aqui porque todo Perfil a tem (FR-5439, FR-5440);
+    - `grupos`: `[(grupo_id, nome)]` na ordem de prioridade, num Edital que os declara (204). O de
+      cada inscrição vem em `grupo_id`: o declarado, ou o comprovado quando a Etapa lida é a que
+      comprova o grupo. Sem grupos, nada muda na saída (FR-10823).
 
     A inscrição sem resultado na Etapa conta como **pendente** e fica fora dos itens: a prévia diz
     quantas faltam, e o comando recusa enquanto houver alguma (FR-5411).
@@ -213,6 +217,9 @@ def projetar(
                         "candidato": nome_na_publicacao(inscricao["nome"]),
                     }
                 )
+                lista.setdefault("por_grupo", {}).setdefault(
+                    str(inscricao.get("grupo_id") or ""), []
+                ).append(lista["constam"][-1])
 
     ordem = [str(perfil_id) for perfil_id, _nome in perfis]
     nomes = {str(perfil_id): nome for perfil_id, nome in perfis}
@@ -224,34 +231,68 @@ def projetar(
     # Perfil que a versão não nomeia vai para o fim, sem nome inventado — não deve acontecer, porque
     # a inscrição nasce num Perfil publicado; se acontecer, a inscrição não desaparece do ato.
     chaves = sorted(por_perfil, key=lambda chave: (ordem.index(chave) if chave in ordem else 10**6))
-    grupos = []
+    publicados = []
     for chave in chaves:
         grupo = por_perfil[chave]
         declaradas = [(None, AMPLA_CONCORRENCIA)] + [
             (str(lista_id), nome) for lista_id, nome in listas.get(chave, [])
         ]
-        grupos.append(
+        publicados.append(
             {
                 "perfil": nomes.get(chave, ""),
                 "listas": [
-                    _lista(nome, grupo.get(lista_id) or {"constam": [], "nao": 0})
+                    _lista(nome, grupo.get(lista_id) or {"constam": [], "nao": 0}, grupos)
                     for lista_id, nome in declaradas
                 ],
             }
         )
     itens.sort(key=lambda item: item.inscricao_id)
-    return Projecao(itens=itens, perfis=grupos, pendentes=pendentes)
+    return Projecao(itens=itens, perfis=publicados, pendentes=pendentes)
 
 
-def _lista(nome, acumulado):
+def _lista(nome, acumulado, grupos=()):
+    if not grupos:
+        return {
+            "lista": nome,
+            "constam": _em_ordem(acumulado["constam"]),
+            "nao_constam": acumulado["nao"],
+        }
+    # **Uma parte por grupo, na ordem de prioridade** (204, FR-10821). `constam` continua uma lista
+    # só, com os nomes na sequência em que saem, e `grupos` diz quantos são de cada um: quem já
+    # contava as linhas não muda, e nenhum nome se grava duas vezes. O grupo sem ninguém aparece com
+    # zero, pela regra dos Perfis e das listas: "ninguém" é resposta.
+    por_grupo = dict(acumulado.get("por_grupo") or {})
+    partes = [(titulo, _em_ordem(por_grupo.pop(str(chave), []))) for chave, titulo in grupos]
+    # Sem grupo reconhecido não deve haver ninguém, porque o envio o exige; se houver, a inscrição
+    # vai para o fim, sem título inventado, em vez de sumir do ato.
+    if resto := _em_ordem([linha for linhas in por_grupo.values() for linha in linhas]):
+        partes.append(("", resto))
     return {
         "lista": nome,
-        "constam": sorted(
-            acumulado["constam"],
-            key=lambda linha: chave_de_ordem(linha["candidato"], linha["protocolo"]),
-        ),
+        "constam": [linha for _titulo, linhas in partes for linha in linhas],
+        "grupos": [{"grupo": titulo, "quantos": len(linhas)} for titulo, linhas in partes],
         "nao_constam": acumulado["nao"],
     }
+
+
+def _em_ordem(linhas):
+    return sorted(linhas, key=lambda linha: chave_de_ordem(linha["candidato"], linha["protocolo"]))
+
+
+def partes_da_lista(lista):
+    """As linhas da lista divididas por grupo — `[{"grupo", "constam"}]` (204, UX-2502).
+
+    A lista sem grupos, que é a de todo ato anterior à `204` e a do Edital que não os declara,
+    devolve uma parte sem nome: a página e o documento omitem o título que não existe.
+    """
+    if not lista.get("grupos"):
+        return [{"grupo": "", "constam": lista["constam"]}]
+    partes, inicio = [], 0
+    for parte in lista["grupos"]:
+        fim = inicio + parte["quantos"]
+        partes.append({"grupo": parte["grupo"], "constam": lista["constam"][inicio:fim]})
+        inicio = fim
+    return partes
 
 
 def grupos_publicados(conteudo):
@@ -275,7 +316,12 @@ def grupos_publicados(conteudo):
                     "nao_constam": grupo.get("nao_constam") or 0,
                 }
             ]
-        grupos.append({"perfil": grupo.get("perfil") or "", "listas": listas})
+        grupos.append(
+            {
+                "perfil": grupo.get("perfil") or "",
+                "listas": [{**lista, "partes": partes_da_lista(lista)} for lista in listas],
+            }
+        )
     return grupos
 
 
@@ -440,6 +486,7 @@ __all__ = [
     "eventos_de_recurso",
     "grupos_publicados",
     "nomes_das_listas",
+    "partes_da_lista",
     "projetar",
     "regride",
     "tem_lista_reservada",

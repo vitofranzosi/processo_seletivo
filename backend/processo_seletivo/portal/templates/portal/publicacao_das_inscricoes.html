@@ -71,18 +71,29 @@ nome por Perfil, e então não há título de lista a mostrar (FR-5447).
 {% for lista in grupo.listas %}
 {% if lista.lista %}<h3 id="perfil-{{ perfil }}-lista-{{ forloop.counter }}">{{ lista.lista }} ({{ lista.constam|length }})</h3>{% endif %}
 {% if lista.constam %}
+{% comment %}
+Uma parte por grupo de prioridade, num Edital que os declara (204, UX-2502). Sem grupos, a lista tem
+uma parte sem nome, e a tabela é a de sempre. O grupo sem ninguém é dito, como a lista vazia.
+{% endcomment %}
+{% with lista_n=forloop.counter %}{% for parte in lista.partes %}
+{% if parte.grupo %}<h4 class="titulo-do-grupo" id="perfil-{{ perfil }}-lista-{{ lista_n }}-grupo-{{ forloop.counter }}">{{ parte.grupo }} ({{ parte.constam|length }})</h4>{% endif %}
+{% if parte.constam %}
 <div class="tabela-rolavel">
-<table class="resultado" aria-labelledby="{% if lista.lista %}perfil-{{ perfil }}-lista-{{ forloop.counter }}{% else %}perfil-{{ perfil }}{% endif %}">
+<table class="resultado" aria-labelledby="{% if lista.lista %}perfil-{{ perfil }}-lista-{{ lista_n }}{% else %}perfil-{{ perfil }}{% endif %}{% if parte.grupo %} perfil-{{ perfil }}-lista-{{ lista_n }}-grupo-{{ forloop.counter }}{% endif %}">
   <thead>
     <tr><th scope="col">{{ rotulo_da_pessoa }}</th><th scope="col">Protocolo</th></tr>
   </thead>
   <tbody>
-  {% for linha in lista.constam %}
+  {% for linha in parte.constam %}
     <tr><td data-rotulo="{{ rotulo_da_pessoa }}">{{ linha.candidato }}</td><td data-rotulo="Protocolo">{{ linha.protocolo }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
+{% else %}
+<p class="nenhuma">Nenhuma inscrição deste grupo está nesta lista.</p>
+{% endif %}
+{% endfor %}{% endwith %}
 {% elif lista.lista %}
 <p class="nenhuma">Nenhuma inscrição desta lista está nesta relação.</p>
 {% else %}

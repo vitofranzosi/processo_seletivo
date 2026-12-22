@@ -15,7 +15,7 @@ geração faria o mesmo resultado produzir arquivos diferentes a cada download.
 """
 
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos as vocabulario
-from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
+from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_por_grupo
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     ALTURA_DO_BRASAO,
     ANTES_DE_LINHA,
@@ -161,22 +161,35 @@ def _lista(composicao, posicoes, *, rotulo_da_pessoa):
             antes=ANTES_DE_LINHA + 3,
         )
         return
-    _tabela(
-        composicao,
-        # O rótulo que o ato gravou, e "Candidato" no ato anterior a 13/11 (vocabulario_dos_atos).
-        ["Posição", rotulo_da_pessoa, "Protocolo", "Modalidade", "Pontuação"],
-        [
+    # Uma tabela por grupo de prioridade, com a posição que o ato deu — a numeração não recomeça
+    # (204, FR-10822). Sem grupos, é a tabela única de sempre.
+    for parte in partes_por_grupo(posicoes):
+        if parte["grupo"]:
+            titulo_do_grupo(composicao, parte["grupo"])
+        _tabela(
+            composicao,
+            # O rótulo que o ato gravou, e "Candidato" no ato anterior a 13/11
+            # (vocabulario_dos_atos).
+            ["Posição", rotulo_da_pessoa, "Protocolo", "Modalidade", "Pontuação"],
             [
-                _posicao(item),
-                item["candidato"],
-                item["protocolo"],
-                item["modalidade"] or "—",
-                item["pontuacao"] or "—",
-            ]
-            for item in posicoes
-        ],
-        recuo=0.0,
-        alinhamentos=[CENTRO, ESQUERDA, ESQUERDA, ESQUERDA, DIREITA],
+                [
+                    _posicao(item),
+                    item["candidato"],
+                    item["protocolo"],
+                    item["modalidade"] or "—",
+                    item["pontuacao"] or "—",
+                ]
+                for item in parte["posicoes"]
+            ],
+            recuo=0.0,
+            alinhamentos=[CENTRO, ESQUERDA, ESQUERDA, ESQUERDA, DIREITA],
+        )
+
+
+def titulo_do_grupo(composicao, texto):
+    """O nome do grupo sobre a tabela dele, preso à primeira linha (204, UX-2502)."""
+    composicao.escrever(
+        texto, tamanho=CORPO_TEXTO, fonte=NEGRITO, antes=ANTES_DE_LINHA + 5, junto=True
     )
 
 

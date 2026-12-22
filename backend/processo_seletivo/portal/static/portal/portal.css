@@ -1891,3 +1891,17 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .carater-informativo{font-size:.9375rem;color:var(--texto-fraco);border-top:1px solid var(--borda);
   padding-top:.75rem;margin:1.5rem 0 1rem}
 .acoes-do-comunicado .documento{margin-top:0}
+/* A escolha do grupo de prioridade (204, UX-2501): o nome em destaque e a definição embaixo, no mesmo
+   cartão clicável. A marca do rádio fica na linha do nome, e a definição não herda o negrito que a
+   opção marcada dá ao cartão — são duas ou três linhas de texto corrido. */
+.escolha-do-grupo{border:0;padding:0;margin:0;min-width:0}
+.escolha-do-grupo>legend{padding:0;margin:0 0 .25rem;font-weight:600}
+.opcao-com-definicao{align-items:flex-start}
+.opcao-com-definicao input{margin-top:.2rem;flex:none}
+.definicao-do-grupo{display:block;font-weight:400;font-size:.9375rem;color:var(--texto-fraco);
+  margin-top:.15rem}
+/* A relação e o resultado divididos por grupo de prioridade (204, UX-2502): o nome do grupo é título
+   de parte, na mesma hierarquia nos dois, e o fundo o separa das linhas sem depender de cor de texto. */
+.titulo-do-grupo{margin:1rem 0 .4rem;font-size:.9375rem;font-weight:600}
+.resultado .linha-do-grupo th{background:var(--cinza-fundo);color:var(--texto);font-weight:600;
+  text-align:left}

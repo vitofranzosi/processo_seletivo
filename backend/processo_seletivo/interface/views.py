@@ -82,6 +82,7 @@ from processo_seletivo.classificacao.application.selectors import (
     ato_vigente,
     estado_do_marco,
     nomear_criterios,
+    nomear_grupos,
     nomes_do_ato,
     posicoes_do_ato,
     sucessor_de,
@@ -126,12 +127,13 @@ from processo_seletivo.divulgacao.application.selectors import (
     vigente_do_marco as publicacao_vigente_do_marco,
 )
 from processo_seletivo.divulgacao.domain.conteudo import compor as compor_divulgacao
-from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
+from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_por_grupo
 from processo_seletivo.divulgacao.domain.publicabilidade import aferir as aferir_publicabilidade
 from processo_seletivo.divulgacao.models import Natureza
 from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_assistente
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
+from processo_seletivo.editais.application import grupos as grupos_command
 from processo_seletivo.editais.application import modelos_de_etapa as modelos_de_etapa_command
 from processo_seletivo.editais.application import residencia as residencia_command
 from processo_seletivo.editais.application import teto as teto_command
@@ -161,6 +163,7 @@ from processo_seletivo.editais.application.requerimento import (
 )
 from processo_seletivo.editais.domain import aplicacao as regra_da_aplicacao
 from processo_seletivo.editais.domain import duplicacao, marcos, nomes_do_sorteio
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import modelos_de_etapa as modelos_de_etapa_domain
 from processo_seletivo.editais.domain.calendario import vencido
 from processo_seletivo.editais.domain.duplicacao import duplicar_perfil
@@ -1003,6 +1006,8 @@ DESTINO_DA_PENDENCIA = {
     # aparecia como não corrigível — e o `common_draw_method_invalid`, que tem o mesmo caminho,
     # também.
     "drawMethod": ("classificacao", "#titulo-classificacao", True),
+    # Os grupos de prioridade (204) se compõem na mesma etapa, no bloco antes dos marcos.
+    "priorityGroups": ("classificacao", "#grupos-de-prioridade", True),
     # O texto da declaração do Requerimento de Matrícula (029). É campo de **raiz**, como `title`,
     # e se resolve na etapa `Inscrição`, que é onde ele é composto. Sem esta linha a pendência
     # cairia em `(None, "", False)` e apareceria como **não corrigível** — o sistema apontaria um
@@ -1437,6 +1442,9 @@ PREFIXO_DA_ETAPA = {
 #: recusa no resumo da etapa.
 CONTROLE_DO_CAMPO_DE_RAIZ = {CAMPO_DO_TETO: "teto-inscricoes"}
 
+#: O bloco dos grupos de prioridade na etapa Classificação (204).
+ID_DOS_GRUPOS = "grupos-de-prioridade"
+
 
 def _recusa(exc, digitados, etapa):
     """A recusa do domínio, com a âncora do campo quando ele é conhecido (FR-033).
@@ -1454,6 +1462,10 @@ def _recusa(exc, digitados, etapa):
     # Campo de **raiz** do Edital não tem linha: o controle é um só, e a âncora é o `id` dele.
     if campo in CONTROLE_DO_CAMPO_DE_RAIZ and not identidade:
         return {"mensagem": mensagem, "ancora": CONTROLE_DO_CAMPO_DE_RAIZ[campo]}
+    if etapa == "classificacao" and campo.startswith("grupo") and not identidade:
+        # Os grupos de prioridade (204): o comando já nomeia o controle, na posição em que a tela
+        # os redesenha; o que é da lista inteira aponta o bloco.
+        return {"mensagem": mensagem, "ancora": ID_DOS_GRUPOS if campo == "grupos" else campo}
     if etapa == "classificacao" and identidade and isinstance(digitados, dict):
         return {
             "mensagem": mensagem,
@@ -2148,6 +2160,12 @@ def compor_etapa(request, edital_id, etapa):
             # e a recusa existe para corrigir o que se errou, não para apagar o que se acertou.
             "metodo_comum": metodo_comum,
             "eventos_do_sorteio": oferecidos_ao_sorteio,
+            # Os grupos de prioridade (204): o digitado depois de uma recusa, o gravado fora disso.
+            # Na etapa Etapas só a pergunta sobre a comprovação depende deles.
+            "grupos": (
+                _grupos_na_tela(request, edital, digitados) if etapa == "classificacao" else []
+            ),
+            "tem_grupos": etapa == "etapas" and edital.grupos_de_prioridade.exists(),
             # A leitura do sorteio da tela (207): lê do conteúdo que a etapa já montou, e nada mais.
             "base_do_sorteio": base_do_sorteio,
             "abrir_o_sorteio": base_do_sorteio is not None
@@ -2601,6 +2619,12 @@ def _ancora_do_primeiro_marco(perfis):
     return ""
 
 
+def _grupos_na_tela(request, edital, digitados):
+    """O digitado depois de uma recusa — inclusive a lista esvaziada —, e o gravado fora disso."""
+    dos_campos = forms.ler_grupos(request.POST) if digitados is not None else None
+    return forms.grupos_do_edital(edital) if dos_campos is None else dos_campos
+
+
 def _reexibir_classificacao(edital, marcos_por_perfil):
     """Funde o digitado sobre os Perfis persistidos depois de uma recusa.
 
@@ -2671,6 +2695,7 @@ def _reexibir_marco(marco):
         # gravava o Edital sem ele. A recusa existe para que a pessoa corrija o que errou, e não
         # para apagar o que ela acertou.
         **forms.blocos_opcionais_do_marco(marco),
+        "groupPriority": bool(marco.get("groupPriority")),
         "criterios": [_reexibir_criterio(item) for item in marco.get("tiebreakers") or []],
     }
 
@@ -3079,6 +3104,27 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
         )
         _recarregar(edital)
     elif etapa == "classificacao":
+        # **Os grupos de prioridade, por ato próprio e antes do `replace_draft`** (204), como a
+        # validade na etapa Conteúdo: são do Edital, a recusa deles interrompe a gravação antes de
+        # qualquer marco, e a mesma lista não grava nem audita.
+        grupos = forms.ler_grupos(request.POST)
+        if grupos is not None:
+            grupos_command.atualizar_grupos(
+                actor=ator,
+                edital_id=edital.id,
+                expected_revision=edital.revision,
+                grupos=[
+                    {"id": g["id"], "name": g["nome"], "definition": g["definicao"]} for g in grupos
+                ],
+                correlation_id=request.correlation_id,
+            )
+            _recarregar(edital)
+            if not grupos:
+                # Sem grupo não há o que comprovar, e a etapa Etapas deixa de oferecer a caixa: a
+                # marca que ficasse seria uma pendência que nenhuma tela corrige.
+                conteudo["stages"] = [
+                    {**item, "provesPriorityGroup": False} for item in conteudo["stages"]
+                ]
         # Só os marcos vêm do formulário; o resto de cada Perfil é o que já estava gravado.
         marcos_por_perfil = {str(chave): valor for chave, valor in digitados.items()}
         conteudo["profiles"] = [
@@ -3536,6 +3582,16 @@ def fragmento_evento(request):
 
 
 @require_http_methods(["GET"])
+def fragmento_grupo(request):
+    """Um grupo de prioridade novo, já com a identidade que a inscrição vai guardar (204)."""
+    return render(
+        request,
+        "interface/_grupo.html",
+        {"grupo": {"id": str(uuid4())}, "n": _indice_de_linha(request)},
+    )
+
+
+@require_http_methods(["GET"])
 def fragmento_documento(request, edital_id):
     """A linha nova de Documento Exigido.
 
@@ -3902,6 +3958,7 @@ def fragmento_previa_da_classificacao(request, indice, sub):
         indice=indice,
         recortes=recortes,
         especie=reversao.declarada(perfil),
+        grupos=grupos_de_prioridade.do_edital(snapshot),
     )
     return render(request, "interface/_previa_da_classificacao.html", contexto)
 
@@ -4081,6 +4138,7 @@ def fragmento_etapa(request, edital_id):
             "opcoes_dos_modelos": modelos_de_etapa_ui.opcoes_da_escolha(),
             "documentos_do_barema": forms.documentos_para_o_barema(edital),
             "modalidades_do_alcance": forms.modalidades_para_o_alcance(edital),
+            "tem_grupos": edital.grupos_de_prioridade.exists(),
             "edital": edital,
         },
     )
@@ -6175,6 +6233,7 @@ OPERACOES = {
     "EMITIR_RELATORIO": "Emissão do relatório do Edital",
     "EMITIR_RELATORIO_CONSOLIDADO": "Emissão do relatório consolidado da unidade",
     "ALTERAR_RASCUNHO": "Alteração do rascunho",
+    "ALTERAR_GRUPOS_DE_PRIORIDADE": "Alteração dos grupos de prioridade",
     # O gesto que materializa uma declaração em vários Perfis (051, FR-921). A frase da trilha diz
     # a unidade, a origem e quantos Perfis ela alcançou.
     "APLICAR_A_TODOS": "Aplicação a vários Perfis",
@@ -8785,6 +8844,7 @@ def ordenacao(request, edital_id, marco_id):
                 ),
                 "posicoes": proposta["posicoes"],
                 "sem_posicao": proposta["sem_posicao"],
+                "tem_grupos_na_ordem": grupos_de_prioridade.prioriza(estado["marco"]),
                 # O que se esgotou quando a ordem deixa gente empatada. Vem do marco e não da
                 # linha, e por isso é uma leitura só para a tela inteira (015, FR-072).
                 "criterios_do_desempate": estado.get("criterios_do_desempate") or [],
@@ -12433,7 +12493,9 @@ def ato_de_ordenacao(request, edital_id, marco_id, ato_id):
                 "frase_do_excedente": frase_do_ato(ato),
                 # O critério de desempate é nomeado pela versão que o ato cita, como tudo o mais
                 # nesta tela: o snapshot guarda o enum, e a FR-050 pede a frase (E2E15-006).
-                "linhas": nomear_criterios(list(pagina), ato),
+                "linhas": nomear_grupos(nomear_criterios(list(pagina), ato), ato),
+                # O ato do marco com prioridade gravou o grupo de cada um (204, FR-10818).
+                "tem_grupos_na_ordem": "participantGroups" in ato.universo,
                 "pagina": pagina,
                 # A porta da divulgação é outra — `resultado:publicar` —, e por isso o conjunto de
                 # ações é calculado com o ator desta requisição, e não com a porta que abriu a
@@ -12563,6 +12625,7 @@ def _renderizar_previa(request, ator, edital, ato, marco_id, *, erro="", status=
                 # não o rótulo de gestão: a prévia mostra o que será divulgado.
                 "lista": nome_da_lista(projecao["cabecalho"]),
                 "posicoes": projecao["posicoes"],
+                "partes": partes_por_grupo(projecao["posicoes"]),
                 "consideradas": len(projecao["situacoes"]),
                 "publicabilidade": publicabilidade,
                 # O ato do recorte excedente, com a frase da origem (122, FR-3904); "" nos demais.

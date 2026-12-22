@@ -185,6 +185,9 @@ def unidade_do_marco(marco, perfil):
         },
         "appealWindow": _janela_normalizada(marco.get("appealWindow")),
         "cutRule": _corte_normalizado(marco.get("cutRule")),
+        # A prioridade por grupo (204) só entra quando declarada: a impressão dos gestos já gravados
+        # na trilha não a conhece, e a chave falsa faria a Revisão dizer que eles mudaram.
+        **({"groupPriority": True} if marco.get("groupPriority") is True else {}),
         "tiebreakers": sorted(
             (_criterio_normalizado(item, fatos) for item in marco.get("tiebreakers") or []),
             key=lambda item: (item["order"] is None, item["order"] or 0),

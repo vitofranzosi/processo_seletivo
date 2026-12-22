@@ -28,6 +28,8 @@ GRUPO_1 = "00000000-0000-4000-8000-000000002041"
 GRUPO_2 = "00000000-0000-4000-8000-000000002042"
 GRUPO_3 = "00000000-0000-4000-8000-000000002043"
 
+TITULOS = "00000000-0000-4000-8000-000000002049"
+
 GRUPOS = [
     {
         "id": GRUPO_1,
@@ -63,6 +65,46 @@ def publicar_com_grupos(api_client, manager_headers, process_payload, *, draft=N
         draft=draft,
         antes_de_submeter=declarar,
         **kwargs,
+    )
+
+
+def publicar_selecao_com_grupos(api_client, manager_headers, process_payload, **kwargs):
+    """A seleção da jornada do candidato (009) com grupos: dois Perfis, a cota e os documentos.
+
+    Os marcos daquela seleção sorteiam, e ordem sorteada não conhece grupo: aqui cada Perfil ordena
+    pela Prova de títulos, que também comprova o grupo.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tests.fixtures.selecao import publicar_selecao, rascunho_aberto_com_documentos
+
+    rascunho = rascunho_aberto_com_documentos(timezone.now() - timedelta(seconds=1))
+    rascunho["stages"] = [
+        {
+            "id": TITULOS,
+            "name": "Prova de títulos",
+            "order": 1,
+            "eliminatory": False,
+            "classificatory": True,
+            "weight": "1.0000",
+            "maximumScore": "100.0000",
+            "provesPriorityGroup": True,
+        }
+    ]
+    for perfil in rascunho["profiles"]:
+        for marco in perfil["classificationMilestones"]:
+            marco.pop("drawMethod", None)
+            marco |= {
+                "name": "Resultado final",
+                "orderProduction": "POR_PONTUACAO",
+                "stages": [TITULOS],
+                "groupPriority": True,
+            }
+    kwargs.setdefault("antes_de_submeter", declarar)
+    return publicar_selecao(
+        api_client, manager_headers, process_payload, rascunho=rascunho, **kwargs
     )
 
 
@@ -176,11 +218,13 @@ __all__ = [
     "MARCO_1",
     "MARCO_2",
     "MODALIDADE_PPI",
+    "TITULOS",
     "cortar",
     "declarar",
     "montar",
     "ordenar",
     "proposta",
     "publicar_com_grupos",
+    "publicar_selecao_com_grupos",
     "rascunho_com_prioridade",
 ]

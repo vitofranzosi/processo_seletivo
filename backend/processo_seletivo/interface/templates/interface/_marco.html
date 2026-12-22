@@ -533,6 +533,22 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
   </details>
   {% endif %}
   </details>
+  {% comment %}
+  **A prioridade por grupo** (204, FR-10811), ao lado do corte: é ela que diz quem o corte chama
+  primeiro. A folha a esconde enquanto o Edital não tem grupo — a lista está no alto desta mesma
+  etapa, e a caixa aparece com o primeiro que se acrescenta. Sob sorteio ela não existe: a ordem
+  sorteada não se parte por grupo.
+  {% endcomment %}
+  {% if not marco|ordena_por_sorteio %}
+  <p class="opcao so-com-grupos">
+    <input{% if somente_leitura %} disabled{% endif %} type="checkbox" id="marco-{{ indice }}-{{ sub }}-groupPriority"
+           name="marco-{{ indice }}-{{ sub }}-groupPriority" value="1"{% if marco.groupPriority %} checked{% endif %}
+           aria-describedby="ajuda-prioridade-{{ indice }}-{{ sub }}">
+    <label for="marco-{{ indice }}-{{ sub }}-groupPriority"><strong>Prioridade por grupo</strong> — convocar o primeiro grupo antes do seguinte, e cada grupo pela nota</label>
+    <span class="oculto" id="ajuda-prioridade-{{ indice }}-{{ sub }}">Obrigatória no marco que decide
+      a vaga, que é o que não alimenta outra Etapa.</span>
+  </p>
+  {% endif %}
   <section class="modalidades">
     <h4>Critérios de desempate</h4>
     <div id="criterios-{{ indice }}-{{ sub }}">

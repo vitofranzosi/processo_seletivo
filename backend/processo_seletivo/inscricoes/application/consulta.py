@@ -16,6 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain.documentos import (
     NAO_SE_APLICA,
     OBRIGATORIO,
@@ -501,6 +502,9 @@ def inscricao_para_consulta(*, actor, inscricao_id):
         ),
         "perfil": perfil,
         "modalidade": modalidade,
+        # O grupo que a pessoa **declarou** (204, FR-10809). O comprovado é decisão da Etapa, e
+        # aparece no resultado dela.
+        "grupo": grupos_de_prioridade.nome(conteudo, inscricao.grupo_id),
         # A quem já pode ver a inscrição, e só aqui (205, FR-10934): a mesa de avaliação, a lista e
         # a exportação não a mostram, porque nenhuma delas decide nada com isso.
         "onde_mora": residencia.em_palavras(inscricao),

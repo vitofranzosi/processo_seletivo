@@ -20,6 +20,7 @@ simétricos, e enumerar o que se perde antes de perder é o que evita os dois (F
 <form method="post" action="{% url 'portal:inscricao' inscricao.id %}">
   {% csrf_token %}
   <input type="hidden" name="modalidade" value="{{ modalidade }}">
+  {% if grupo %}<input type="hidden" name="grupo" value="{{ grupo }}">{% endif %}
   <input type="hidden" name="telefone" value="{{ telefone }}">
   {% if onde_mora %}<input type="hidden" name="residencia-estado" value="{{ onde_mora.estado }}">
   <input type="hidden" name="residencia-municipio" value="{{ onde_mora.municipio }}">{% endif %}

@@ -75,6 +75,16 @@ def prioriza(marco) -> bool:
     return isinstance(marco, dict) and marco.get(CHAVE_DO_MARCO) is True
 
 
+def escolha_valida(conteudo, grupo_id) -> bool:
+    """A inscrição escolheu um dos grupos que **este** conteúdo declara? (FR-10807)
+
+    Num Edital sem grupos não há escolha a fazer, e a resposta é sim. O grupo que a Retificação
+    retirou antes da primeira inscrição enviada deixa de valer, e o rascunho escolhe de novo.
+    """
+    declarados = por_id(conteudo)
+    return not declarados or str(grupo_id or "") in declarados
+
+
 def etapa_da_comprovacao(conteudo) -> dict | None:
     """A Etapa em que o grupo se comprova, ou `None` quando o Edital não indicou (FR-10830)."""
     return next(

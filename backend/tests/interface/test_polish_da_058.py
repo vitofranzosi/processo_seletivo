@@ -246,6 +246,8 @@ def _etapa(**numeros):
         admite_video=False,
         # A publicação própria (185): a Etapa cujo resultado sai pelo marco.
         publica_resultado_proprio=False,
+        # A comprovação do grupo (204): a Etapa em que ele não se comprova.
+        comprova_o_grupo=False,
     )
     return SimpleNamespace(**{**campos, **numeros})
 

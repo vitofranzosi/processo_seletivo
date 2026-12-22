@@ -18,6 +18,7 @@ from processo_seletivo.editais.domain.documentos import aplicaveis
 from processo_seletivo.inscricoes.application.lista_exigida import gravar_lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
     _apagar_depois_do_commit,
+    _grupo_escolhido,
     _modalidade_escolhida,
     _rascunho_travado,
     _versao_vigente,
@@ -235,6 +236,10 @@ def enviar_inscricao(
             )
         # 5 — a modalidade continua sendo do Perfil, e continua obrigatória quando há escolha.
         modalidade = _modalidade_escolhida(conteudo, travada.profile_id, travada.modality_id)
+        # 5a — o grupo de prioridade, num Edital que os declara (204, FR-10807). Conferido contra a
+        # versão vigente, e não só na gravação do rascunho: antes da primeira inscrição enviada a
+        # Retificação ainda pode retirar um grupo.
+        grupo = _grupo_escolhido(conteudo, travada.grupo_id)
         # 5b — a data de nascimento do cadastro (180, FR-8303). Antes das declarações e dos
         # documentos: é a única recusa que manda a pessoa para fora desta tela, e ela precisa
         # saber disso antes de marcar o que for marcar aqui. Lida do contrato, como nome e CPF:
@@ -290,6 +295,7 @@ def enviar_inscricao(
         _gravar_o_ato(
             travada,
             modalidade=modalidade,
+            grupo=grupo,
             versao=versao,
             agora=agora,
             data_nascimento=data_nascimento,
@@ -485,7 +491,7 @@ def _congelar(inscricao, valores, *, versao, agora):
     )
 
 
-def _gravar_o_ato(inscricao, *, modalidade, versao, agora, data_nascimento):
+def _gravar_o_ato(inscricao, *, modalidade, grupo, versao, agora, data_nascimento):
     """A gravação, com o protocolo sorteado de novo se colidir.
 
     Duas unicidades protegem esta tabela, e elas não significam a mesma coisa: a de identidade,
@@ -503,6 +509,7 @@ def _gravar_o_ato(inscricao, *, modalidade, versao, agora, data_nascimento):
                     expected_revision=inscricao.revision,
                     status=Inscricao.Status.SUBMETIDA,
                     modality_id=modalidade,
+                    grupo_id=grupo,
                     submitted_at=agora,
                     protocolo=protocolo,
                     versao_aceita=versao,

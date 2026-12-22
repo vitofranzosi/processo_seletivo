@@ -72,6 +72,7 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
   <h2 id="oportunidade">Oportunidade</h2>
   <dl class="dados">
     <dt>Perfil</dt><dd>{{ perfil.nome }}</dd>
+    {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
     {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
   </dl>
   <p><a href="{% url 'portal:inscricao' inscricao.id %}">Editar</a></p>
@@ -167,7 +168,7 @@ aviso apenas a antecipa, como o do prazo encerrado. O rascunho não muda de esta
   <p><strong>Esta inscrição não pode ser enviada.</strong> {{ teto }} Você já enviou
     {{ enviadas }}. O rascunho continua guardado.</p>
 </div>
-{% elif pendencias or telefone_pendente or falta_dizer_onde_mora %}
+{% elif pendencias or telefone_pendente or falta_dizer_onde_mora or falta_o_grupo %}
 {% comment %}
 O telefone entra aqui com frase própria (206, FR-11004): ele se informa, e não se "envia". Sem ele a
 revisão não oferece o envio, como não oferece com documento pendente — a recusa é do comando, e a
@@ -175,6 +176,7 @@ tela a antecipa.
 {% endcomment %}
 <div class="erro" role="alert">
   {% if telefone_pendente %}<p>Falta informar um telefone válido. <a href="{% url 'portal:inscricao' inscricao.id %}#telefone">Informar em Sua inscrição</a></p>{% endif %}
+  {% if falta_o_grupo %}<p>Falta escolher em qual grupo você concorre. <a href="{% url 'portal:inscricao' inscricao.id %}#grupo">Escolher o grupo</a></p>{% endif %}
   {% if falta_dizer_onde_mora %}<p>Falta dizer em qual estado você reside. Se preferir, escolha “Prefiro não informar”.
     <a href="{% url 'portal:inscricao' inscricao.id %}#onde-mora">Informar onde você mora</a></p>{% endif %}
   {% if pendencias %}<p>Falta enviar: {{ pendencias|join:", " }}.</p>{% endif %}

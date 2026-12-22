@@ -70,6 +70,26 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
     {% if onde_mora %}{% include "portal/_onde_mora.html" %}{% endif %}
   </section>
 
+  {% if grupos %}
+  {% comment %}
+  **O grupo antes da modalidade, e com a definição à vista** (204, UX-2501). É pela definição que a
+  pessoa descobre em qual grupo está, e um seletor a esconderia atrás do nome. Campo próprio: num
+  Edital com reserva de vagas, a pessoa escolhe os dois, e um não responde pelo outro (FR-10810).
+  {% endcomment %}
+  <section class="painel" aria-labelledby="grupo">
+    <h2 id="grupo">Grupo</h2>
+    <fieldset class="escolha-do-grupo" role="radiogroup" aria-required="true"{% if falta_o_grupo %} aria-invalid="true" aria-describedby="grupo-recusa"{% endif %}>
+      <legend>Em qual grupo você concorre? <span class="obrigatorio" aria-hidden="true">*</span></legend>
+      <p class="ajuda">Escolha um só. Depois de enviar a inscrição, você não pode trocar de grupo.</p>
+      {% if falta_o_grupo %}<p class="recusa" id="grupo-recusa" role="alert">{{ falta_o_grupo }}</p>{% endif %}
+      {% for item in grupos %}
+      <label class="opcao-grande opcao-com-definicao"><input type="radio" name="grupo" value="{{ item.id }}" required{% if item.marcado %} checked{% endif %}{% if falta_o_grupo and forloop.first and not erros and not telefone_recusado %} autofocus{% endif %}>
+        <span><strong>{{ item.nome }}</strong> <span class="definicao-do-grupo">{{ item.definicao }}</span></span></label>
+      {% endfor %}
+    </fieldset>
+  </section>
+  {% endif %}
+
   {% if modalidade_unica %}
   {% comment %}
   Uma modalidade só não é escolha — é a condição de todo mundo naquele Perfil. Ela é informada,

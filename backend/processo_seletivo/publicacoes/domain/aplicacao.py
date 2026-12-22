@@ -89,6 +89,7 @@ CAMPOS_DO_MARCO_PROPRIOS = (
     "normalization",
     "rounding/scale",
     "rounding/mode",
+    "groupPriority",
 )
 #: A Modalidade como a composição a declara (FR-924): os opacos da regra ficam com o destino.
 CAMPOS_DA_MODALIDADE = ("name", "description")

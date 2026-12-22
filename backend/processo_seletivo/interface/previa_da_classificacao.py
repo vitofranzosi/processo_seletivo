@@ -21,6 +21,7 @@ pendente (DP-1, DP-2), e nunca leitura definitiva da norma.
 from django.urls import reverse
 
 from processo_seletivo.classificacao.application import previa as calculo
+from processo_seletivo.classificacao.application.corte import PARA_COMPLETAR, PELA_PRIORIDADE
 from processo_seletivo.classificacao.domain import cenarios_da_previa as cenarios
 from processo_seletivo.classificacao.domain import jornada as jornada_do_perfil
 from processo_seletivo.classificacao.domain.desempate import _valor_do_criterio
@@ -1203,6 +1204,62 @@ def decorar_completa(tabela, p, em_vista):
     return {"cabeca": cabeca, "linhas": linhas}
 
 
+def _entrada_pelo_grupo(p, em_vista):
+    """`{inscrição: (nome do grupo, como entrou)}`, ou vazio sem prioridade (204, FR-10817).
+
+    O "como" é o do ato do corte, com as mesmas palavras: quem é do primeiro grupo que tem alguém na
+    ordem entra pela prioridade; os outros, para completar o número. Fora da faixa, só o grupo.
+    """
+    if not p.get("grupos"):
+        return {}
+    nomes = {str(g["id"]): g.get("name") or "Grupo sem nome" for g in p["grupos"]}
+    primeiro = em_vista["ordem"][0].get("grupo_id") if em_vista["ordem"] else None
+    entram = (C.AVANCA, C.PELO_EMPATE) if em_vista["corte"]["declarado"] else ()
+    saida = {}
+    for item in em_vista["ordem"] + em_vista["sem_posicao"]:
+        ident, grupo = item["inscricao_id"], item.get("grupo_id")
+        como = ""
+        if em_vista["consequencias"].get(ident) in entram:
+            como = PELA_PRIORIDADE if grupo == primeiro else PARA_COMPLETAR
+        saida[ident] = (nomes.get(grupo, "—"), como)
+    return saida
+
+
+def decorar_com_os_grupos(contexto_, p, em_vista):
+    """O grupo em cada linha da fronteira, e a coluna dele na classificação completa (204)."""
+    entrada = _entrada_pelo_grupo(p, em_vista)
+    if not entrada:
+        return contexto_
+    for linha in contexto_["fronteira"]:
+        if linha.get("id"):
+            linha["grupo"], linha["entrada"] = entrada[linha["id"]]
+    itens = em_vista["ordem"] + em_vista["sem_posicao"]
+    completa_ = contexto_["completa"]
+    cabeca = list(completa_["cabeca"])
+    cabeca.insert(2, "Grupo")
+    contexto_["completa"] = {
+        "cabeca": cabeca,
+        "linhas": [
+            {
+                **linha,
+                "celulas": [
+                    *linha["celulas"][:2],
+                    ("Grupo", entrada[item["inscricao_id"]][0]),
+                    *linha["celulas"][2:],
+                ],
+            }
+            for linha, item in zip(completa_["linhas"], itens, strict=True)
+        ],
+    }
+    contexto_["como_calcula"] = [
+        "O grupo de prioridade vem antes da nota: todos os de um grupo ficam à frente dos do "
+        "seguinte, e o desempate acontece dentro do grupo. Os grupos da prévia são os gravados "
+        "neste Edital.",
+        *contexto_["como_calcula"],
+    ]
+    return contexto_
+
+
 def _fluxo_do_recorte(passos, p, em_vista):
     """Com alvo fixo, a faixa de uma reservada não é a linha dela, e o painel diz os dois números
     (FR-2307)."""
@@ -1311,7 +1368,19 @@ def populacao_digitada(dados):
 
 
 def contexto(
-    *, perfil, marcos, sub, etapas, fatos, vagas, dados, edital, indice, recortes=None, especie=None
+    *,
+    perfil,
+    marcos,
+    sub,
+    etapas,
+    fatos,
+    vagas,
+    dados,
+    edital,
+    indice,
+    recortes=None,
+    especie=None,
+    grupos=None,
 ):
     """Tudo o que `_previa_da_classificacao.html` desenha, ou o que falta para desenhar."""
     marco = next(m for m in marcos if m["sub"] == sub)
@@ -1345,6 +1414,7 @@ def contexto(
             apurar_vagas=apurar_vagas,
             recortes=recortes,
             apurar_recortes=apurar_recortes_com(especie),
+            grupos=grupos,
         )
     except calculo.ForaDaFatia:
         # Desde a `098`, o marco por sorteio é despachado antes de chegar aqui, e a forma em branco
@@ -1426,4 +1496,4 @@ def contexto(
         # A classificação completa conta o recorte em vista, e não a ampla.
         total=em_vista["total"],
     )
-    return contexto_
+    return decorar_com_os_grupos(contexto_, p, em_vista)

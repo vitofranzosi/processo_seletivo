@@ -136,6 +136,10 @@ def _renderizar(request, ator, edital, pode_publicar, *, natureza, etapa_id, err
                 "rotulo_escolhida": dominio.ROTULOS[escolhida],
                 "disponivel": disponivel,
                 "afericao": afericao,
+                # Os nomes a conferir na mesma divisão que o ato terá, por lista e grupo (204).
+                "perfis_da_previa": dominio.grupos_publicados(
+                    {"perfis": afericao.projecao.perfis if afericao is not None else []}
+                ),
                 "explicacao": frase_da_natureza(escolhida),
                 "constam": dominio.CONSTAM[escolhida],
                 "nao_constam": dominio.NAO_CONSTAM.get(escolhida, ""),

@@ -25,6 +25,7 @@ from processo_seletivo.classificacao.domain import cenarios_da_previa as cenario
 from processo_seletivo.classificacao.domain import desempate, faixa
 from processo_seletivo.classificacao.domain.combinacao import RegraIncompleta
 from processo_seletivo.classificacao.domain.universo_classificavel import preparar
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 
 POR_PONTUACAO = "POR_PONTUACAO"
 
@@ -107,6 +108,7 @@ def simular(
     apurar_vagas=None,
     recortes=None,
     apurar_recortes=None,
+    grupos=None,
 ):
     """Tudo o que o painel mostra do marco `marco`, ou `Incompleto` com o que falta.
 
@@ -120,10 +122,15 @@ def simular(
     `recortes` é `[{lista_id, rotulo, vagas}]`, a ampla primeiro, na derivação oficial (095,
     FR-2301); `None` é só a ampla. `apurar_recortes(entradas)` é a rodada de ocupação da `ocupacao`,
     e sem ela a prévia não fala de ocupação por recorte.
+
+    `grupos` são os grupos de prioridade do rascunho, na ordem (204, FR-10817). Só valem no marco
+    que tem a prioridade: no outro, a prévia é a de um Edital sem grupos.
     """
     if (marco.get("orderProduction") or POR_PONTUACAO) != POR_PONTUACAO:
         raise ForaDaFatia
     etapas = {str(e["id"]): e for e in etapas_publicadas}
+    grupos = list(grupos or []) if grupos_de_prioridade.prioriza(marco) else []
+    precedencia = {str(g["id"]): lugar for lugar, g in enumerate(grupos, start=1)} or None
     regra = faixa.normalizar(marco.get("cutRule"))
     recortes = list(recortes or [{"lista_id": None, "rotulo": "", "vagas": vagas}])
     reservadas = [r for r in recortes if r["lista_id"] is not None]
@@ -227,6 +234,13 @@ def simular(
         plantados = plantados + plantados_da_reserva
         onde = None
 
+    if len(grupos) >= grupos_de_prioridade.MINIMO:
+        candidatos = cenarios.atribuir_grupos(
+            candidatos,
+            [str(g["id"]) for g in grupos],
+            alvo=ancoras[0],
+            enumeradas={str(e["id"]) for e in enumeradas},
+        )
     # **A nota na Etapa do desempate vem depois de toda a montagem** (114, FR-3555): derivada das
     # notas que o candidato terminou com, ela acompanha os empates que os casos plantaram.
     candidatos = cenarios.com_notas_do_desempate(candidatos, do_desempate)
@@ -251,7 +265,7 @@ def simular(
             ]
         )
 
-    ordem = desempate.ordenar_com_trajetoria(classificaveis, criterios)
+    ordem = desempate.ordenar_com_trajetoria(classificaveis, criterios, precedencia=precedencia)
     corte = corte_da_ordem(regra, ordem, sem_posicao, alvo=alvo, suplentes=suplentes)
     inscritos = cenarios.inscritos(candidatos)
     previa = {
@@ -275,6 +289,7 @@ def simular(
         "etapas": etapas,
         "etapas_do_marco": enumeradas,
         "criterios": criterios,
+        "grupos": grupos,
     }
     previa["consequencias"] = consequencias(ordem, sem_posicao, corte)
     previa.update(
@@ -289,6 +304,7 @@ def simular(
             suplentes=suplentes,
             ampla=previa,
             apurar_recortes=apurar_recortes,
+            precedencia=precedencia,
         )
     )
     return previa
@@ -317,11 +333,21 @@ def _com_modalidades(candidatos, reservadas, ancoras):
 
 
 def _recorte(
-    marco, etapas, inscritos, *, lista_id, vagas_do_recorte, criterios, regra, alvo, suplentes
+    marco,
+    etapas,
+    inscritos,
+    *,
+    lista_id,
+    vagas_do_recorte,
+    criterios,
+    regra,
+    alvo,
+    suplentes,
+    precedencia=None,
 ):
     """A ordem e o corte de uma reservada — a mesma conta da ampla, sobre o recorte (FR-2303)."""
     classificaveis, sem_posicao = preparar(marco, etapas, inscritos, recorte=lista_id)
-    ordem = desempate.ordenar_com_trajetoria(classificaveis, criterios)
+    ordem = desempate.ordenar_com_trajetoria(classificaveis, criterios, precedencia=precedencia)
     alvo_do_recorte, origem = alvo, "número publicado no marco, o mesmo em todo recorte"
     if regra and regra["targetKind"] == faixa.ALVO_DO_QUADRO:
         alvo_do_recorte, origem = vagas_do_recorte, "linha desta Modalidade no quadro de vagas"
@@ -372,6 +398,7 @@ def por_recorte(
     suplentes,
     ampla,
     apurar_recortes=None,
+    precedencia=None,
 ):
     """As reservadas, a rodada de ocupação e os participantes da Etapa seguinte (095).
 
@@ -399,6 +426,7 @@ def por_recorte(
             regra=regra,
             alvo=alvo,
             suplentes=suplentes,
+            precedencia=precedencia,
         )
         reservadas.append(
             {

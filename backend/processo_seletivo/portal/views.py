@@ -37,8 +37,9 @@ from processo_seletivo.divulgacao.application.selectors import (
     publicacao_por_id as publicacao_de_resultado,
 )
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos
-from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
+from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_por_grupo
 from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
@@ -61,6 +62,7 @@ from processo_seletivo.identidade.models import VALIDADE_EM_MINUTOS, DesafioDeAc
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.application.lista_exigida import lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
+    FALTA_ESCOLHER_O_GRUPO,
     NOME_DA_AMPLA,
     abrir_inscricao,
     anexar_documento,
@@ -2236,6 +2238,10 @@ def inscricao(request, inscricao_id):
     perfil = _perfil_do_conteudo(conteudo, registro.profile_id)
     guardado = False
     erros = []
+    # O grupo de prioridade, só no Edital que os declara (204, FR-10807). Como o telefone, a falta é
+    # dita junto ao campo, e só quando a pessoa segue para a revisão.
+    grupo_marcado = str(registro.grupo_id or "")
+    falta_o_grupo = ""
     # O que a pessoa digitou volta ao campo mesmo quando recusado (SC-UX-007): ler o valor do
     # banco depois de uma recusa apagaria o que ela acabou de escrever.
     telefone_no_campo = registro.telefone
@@ -2263,6 +2269,7 @@ def inscricao(request, inscricao_id):
                     "descartes": descartes,
                     "modalidade": request.POST.get("modalidade", "").strip(),
                     "telefone": request.POST.get("telefone", "").strip(),
+                    "grupo": request.POST.get("grupo", "").strip(),
                     "onde_mora": onde_mora,
                     # Levada adiante para que confirmar o descarte devolva a pessoa para onde ela
                     # estava indo: guardar a escolha volta à tela da inscrição; avançar vai à
@@ -2276,6 +2283,9 @@ def inscricao(request, inscricao_id):
             # para um número que não existe e conclui que a pessoa desistiu.
             telefone_recusado = RECUSA_DO_TELEFONE_INVALIDO
         guardando = request.POST.get("acao") == "guardar"
+        grupo_marcado = request.POST.get("grupo", "").strip()
+        if not guardando and not grupo_marcado and grupos_de_prioridade.tem_grupos(conteudo):
+            falta_o_grupo = FALTA_ESCOLHER_O_GRUPO
         onde_mora_pela_metade = False
         if onde_mora is not None:
             # Conferida aqui também para que as duas recusas apareçam juntas: corrigir o telefone
@@ -2304,6 +2314,7 @@ def inscricao(request, inscricao_id):
                         # Guardado numa forma só, como o CPF: `(27) 99999-0000`, venha como vier.
                         "telefone": formatar_telefone(telefone)[:LIMITE_DO_TELEFONE],
                         "modality_id": request.POST.get("modalidade", "").strip(),
+                        "grupo_id": grupo_marcado,
                         **(
                             {"residencia": onde_mora}
                             if onde_mora is not None and not onde_mora_pela_metade
@@ -2324,7 +2335,7 @@ def inscricao(request, inscricao_id):
                     # leria o banco e apagaria o que a pessoa estava escrevendo (SC-UX-007).
                     if not onde_mora_pela_metade:
                         return redirect(reverse("portal:inscricao", args=[registro.id]))
-                elif telefone:
+                elif telefone and not falta_o_grupo:
                     return redirect(reverse("portal:revisao", args=[registro.id]))
             except DomainError as exc:
                 erros.append(exc.detail)
@@ -2343,7 +2354,7 @@ def inscricao(request, inscricao_id):
         # seguir (FR-11013, FR-11014).
         telefone_no_campo = _telefone_de_partida_na_tela(registro)
     modalidades = _modalidades_ofertadas(conteudo, perfil, registro)
-    if (erros or telefone_recusado) and "modalidade" in request.POST:
+    if (erros or telefone_recusado or falta_o_grupo) and "modalidade" in request.POST:
         # A recusa de um campo não desfaz a escolha de outro (SC-UX-007): sem isto, corrigir o
         # município devolvia a modalidade à que estava gravada, sem dizer nada.
         escolhida = request.POST["modalidade"].strip()
@@ -2361,6 +2372,8 @@ def inscricao(request, inscricao_id):
             "telefone_recusado": telefone_recusado,
             "onde_mora": onde_mora,
             "cpf_do_candidato": formatar_cpf(registro.cpf),
+            "grupos": _grupos_ofertados(conteudo, grupo_marcado),
+            "falta_o_grupo": falta_o_grupo,
             "modalidades": modalidades,
             # Sem a ampla sem Modalidade entre as opções, o vazio é recusa, e não resposta.
             "escolha_obrigatoria": all(modalidade["id"] for modalidade in modalidades),
@@ -3006,6 +3019,19 @@ def _modalidades_ofertadas(conteudo, perfil, inscricao=None):
     if declaradas and oferece_a_ampla_sem_modalidade(conteudo, perfil.get("id")):
         declaradas = [{"id": "", "nome": NOME_DA_AMPLA}, *declaradas]
     return [{**opcao, "selecionada": opcao["id"] == atual} for opcao in declaradas]
+
+
+def _grupos_ofertados(conteudo, marcado=""):
+    """Os grupos de prioridade do Edital, na ordem, para a pessoa escolher um (204, UX-2501)."""
+    return [
+        {
+            "id": str(grupo.get("id")),
+            "nome": grupo.get("name") or "",
+            "definicao": grupo.get("definition") or "",
+            "marcado": str(grupo.get("id")) == marcado,
+        }
+        for grupo in grupos_de_prioridade.do_edital(conteudo)
+    ]
 
 
 @require_http_methods(["POST"])
@@ -3993,6 +4019,8 @@ def revisao(request, inscricao_id):
             **_fechamento_para_a_tela(registro, conteudo, agora),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
+            "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
+            "falta_o_grupo": not grupos_de_prioridade.escolha_valida(conteudo, registro.grupo_id),
             "identidade": identidade,
             "documentos": _documentos(conteudo, registro),
             "onde_mora": residencia.em_palavras(registro),
@@ -4127,6 +4155,9 @@ def _dados_do_comprovante(request, registro, conteudo, versao):
     perfil = _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id))
     selecao = _selecao(versao)
     modalidade = _modalidade_da_inscricao(conteudo, registro)
+    # O grupo **declarado**, e só no Edital que os tem (204, FR-10809): a linha ausente mantém o
+    # comprovante das demais inscrições byte a byte o que já era.
+    grupo = grupos_de_prioridade.nome(conteudo, registro.grupo_id)
     aceita = registro.versao_aceita
     return {
         "unidade": _unidade_da_versao(versao),
@@ -4137,6 +4168,7 @@ def _dados_do_comprovante(request, registro, conteudo, versao):
             ("Processo Seletivo", f"{selecao['processo_titulo']} ({selecao['processo_codigo']})"),
             ("Edital", f"{selecao['numero']}/{selecao['ano']}"),
             ("Perfil de Vaga", perfil["nome"]),
+            *([("Grupo", grupo)] if grupo else []),
             ("Concorrência", modalidade),
             ("Candidato", registro.nome),
             ("CPF", formatar_cpf(registro.cpf)),
@@ -4226,6 +4258,7 @@ def comprovante(request, inscricao_id):
             "unidade": _unidade_da_versao(versao),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
             "modalidade": _modalidade_da_inscricao(conteudo, registro),
+            "grupo": grupos_de_prioridade.nome(conteudo, registro.grupo_id),
             "identidade": identidade,
             "documentos": _documentos(conteudo, registro),
             "etapas": etapas_ate(2),
@@ -4355,6 +4388,7 @@ def resultado(request, publicacao_id):
             # marco abriam com o mesmo cabeçalho.
             "lista": nome_da_lista(conteudo["cabecalho"]),
             "posicoes": conteudo["posicoes"],
+            "partes": partes_por_grupo(conteudo["posicoes"]),
             # A coluna do nome como o ato a gravou, e "Candidato" no ato anterior a 13/11: a página
             # diz o que o PDF gravado diz (vocabulario_dos_atos).
             "rotulo_da_pessoa": vocabulario_dos_atos.rotulo_da_pessoa(conteudo["cabecalho"]),

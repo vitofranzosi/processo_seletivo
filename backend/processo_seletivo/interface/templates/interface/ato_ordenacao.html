@@ -80,11 +80,12 @@ de ausência deriva do mesmo conjunto que a lista, e não de um `if` separado.
   <h2 id="titulo-posicoes">Posições e valores de desempate</h2>
   <div class="tabela-rolavel"><table>
     <caption class="oculto">Snapshot da ordem emitida</caption>
-    <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th><th scope="col">Pontuação</th><th scope="col">Desempate</th></tr></thead>
+    <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Pontuação</th><th scope="col">Desempate</th></tr></thead>
     <tbody>
     {% for linha in linhas %}<tr{% if linha.empate_residual %} class="grupo-empatado"{% endif %}>
       <td>{% if linha.posicao %}{{ linha.posicao }}º{% else %}Sem posição — {{ linha.motivo }}{% endif %}</td>
       <td>{{ linha.inscricao.protocolo|default:linha.inscricao_id }} — {{ linha.inscricao.nome }}</td>
+      {% if tem_grupos_na_ordem %}<td>{{ linha.grupo|default:"—" }}</td>{% endif %}
       <td>{% if linha.pontuacao_combinada is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ linha.pontuacao_combinada|pontuacao }}{% endif %}</td>
       {% comment %}
       E2E15-006. A frase publicada do critério — "maior valor declarado em Meses de experiência" —
