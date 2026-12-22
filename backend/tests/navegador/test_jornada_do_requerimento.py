@@ -24,6 +24,7 @@ expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional
 from django.core import mail  # noqa: E402
 
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
+from tests.fixtures.cep import referencia  # noqa: E402
 from tests.fixtures.requerimento import publicar_com_requerimento  # noqa: E402
 from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
 
@@ -233,3 +234,51 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
         pagina.get_by_role("link", name="Conferir o Requerimento de Matrícula enviado")
     ).to_be_visible()
     expect(pagina.get_by_role("link", name="Preencher Requerimento de Matrícula")).to_have_count(0)
+
+
+def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
+    tela, gestor, api_client, manager_headers, process_payload
+):
+    """A rua do CEP anterior ficava com o município do novo — na digitação e no que já se guardou.
+
+    O caso é de navegador porque o defeito morava entre os dois: o script não sabia o que a página
+    já trazia do CEP, e a página não dizia.
+    """
+    referencia()
+    referencia(
+        cep="29100010",
+        logradouro="Avenida Champagnat",
+        bairro="Centro de Vila Velha",
+        municipio="Vila Velha",
+        codigo_ibge="3205200",
+    )
+    fx = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
+    pessoa = jornada.montar("B", fx).pessoa
+    pagina = tela.candidato(pessoa, viewport=DESKTOP)
+    pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{pessoa.id}/acompanhamento")
+
+    def informar(cep, rua, bairro, municipio):
+        pagina.locator("#cep").fill(cep)
+        pagina.locator("#numero").focus()
+        expect(pagina.locator("#municipio")).to_have_value(municipio)
+        expect(pagina.locator("#logradouro")).to_have_value(rua)
+        expect(pagina.locator("#bairro")).to_have_value(bairro)
+        expect(pagina.locator("#uf")).to_be_disabled()
+
+    pagina.get_by_role("link", name="Preencher Requerimento de Matrícula").first.click()
+    pagina.wait_for_load_state("domcontentloaded")
+    vitoria = ("29040-860", "Rua Barão de Mauá", "Jucutuquara", "Vitória")
+    vila_velha = ("29100-010", "Avenida Champagnat", "Centro de Vila Velha", "Vila Velha")
+    informar(*vila_velha)
+    informar(*vitoria)
+    pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
+
+    # Guardado e reaberto, o endereço continua sendo do CEP — e sai com ele.
+    pagina.get_by_role("link", name="Preencher Requerimento de Matrícula").first.click()
+    pagina.wait_for_load_state("domcontentloaded")
+    expect(pagina.locator("#logradouro")).to_have_value("Rua Barão de Mauá")
+    informar(*vila_velha)
+    expect(pagina.locator("#aviso-do-cep")).to_have_text(
+        "Rua, bairro, município e UF vieram do CEP."
+    )
+    tela.capturar(pagina, "endereco-depois-da-troca")
