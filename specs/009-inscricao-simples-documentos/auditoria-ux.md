@@ -225,6 +225,10 @@ mesma mensagem do servidor. Apagar continua funcionando: a máscara é recalcula
 dígitos, e o cursor nunca fica preso atrás de um parêntese. Sem JavaScript nada se perde — quem
 decide é o servidor.
 
+> **Nota de 22/12/2026.** A máscara e a recusa do CPF no cliente saíram sem querer na `010`, quando
+> `identificacao.js` foi apagado com a tela de identificação. Voltaram em `portal/cpf.js`, em "Seus
+> dados" e na confirmação de participação anterior.
+
 Verificado no navegador: `11111111111` → *"Este CPF não existe. Confira os números digitados."*;
 `28934` → recusa com o valor preservado no campo (`(28) 934`) e foco no aviso. Travado por
 `test_cpf_inventado_e_recusado_na_identificacao`, `test_primeiro_nome_sozinho_e_recusado`,

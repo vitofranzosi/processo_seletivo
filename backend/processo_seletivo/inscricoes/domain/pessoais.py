@@ -8,6 +8,7 @@ em cada tela, e ninguém teria decidido nada (FR-073).
 from datetime import date, timedelta
 
 MASCARA = "***.{}.{}-**"
+ALGARISMOS = "0123456789"
 
 
 def mascarar_cpf(cpf: str) -> str:
@@ -27,7 +28,13 @@ def mascarar_cpf(cpf: str) -> str:
 
 
 def digitos(valor: str) -> str:
-    return "".join(caractere for caractere in valor if caractere.isdigit())
+    """Só os algarismos de 0 a 9, e não tudo o que `str.isdigit` chama de dígito.
+
+    Ele aceita também `²`, que derrubava o cálculo dos verificadores com `ValueError` (a tela
+    respondia 500), e os algarismos de outros alfabetos, que `int` lê: o CPF passava, era gravado
+    com eles e nunca coincidiria com o mesmo número digitado do jeito comum.
+    """
+    return "".join(caractere for caractere in valor if caractere in ALGARISMOS)
 
 
 def cpf_valido(valor: str) -> bool:

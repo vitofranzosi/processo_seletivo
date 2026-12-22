@@ -32,7 +32,7 @@ coleta, como a `072` pede para nome e CPF.
   <div class="campo curto">
     <label for="cpf">CPF</label>
     <input type="text" id="cpf" name="cpf" value="{{ dados.cpf }}" inputmode="numeric"
-           autocomplete="off" {% if not cpf_editavel %}readonly{% endif %}
+           autocomplete="off" {% if cpf_editavel %}data-cpf{% else %}readonly{% endif %}
            {% if erros.cpf %}aria-invalid="true" aria-describedby="erro-cpf"{% endif %}>
     {% if erros.cpf %}<span class="recusa" id="erro-cpf">{{ erros.cpf }}</span>{% endif %}
     {% if not cpf_editavel %}
@@ -75,5 +75,6 @@ coleta, como a `072` pede para nome e CPF.
   </div>
   <button type="submit" class="principal">Continuar</button>
 </form>
-{% if data_editavel %}{% load static %}<script src="{% static 'portal/data.js' %}" defer></script>{% endif %}
+{% load static %}{% if cpf_editavel %}<script src="{% static 'portal/cpf.js' %}" defer></script>{% endif %}
+{% if data_editavel %}<script src="{% static 'portal/data.js' %}" defer></script>{% endif %}
 {% endblock %}
