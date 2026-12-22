@@ -971,6 +971,28 @@ class Composicao:
         # e emitida ao fechar a tabela — ou na quebra, para o trecho que ficou nesta página.
         quadro: dict | None = None
 
+        def tamanho_do_rastro():
+            """Quantas linhas do fim da página a quebra devolve à página nova.
+
+            O rastro tem de caber lá com folga para o que vem em seguida: um título que arrastasse
+            meia página deixaria de ser cortesia e viraria a causa da quebra seguinte.
+            """
+            quantas, altura = 0, 0.0
+            for linha in reversed(atual):
+                altura += linha[2] * 1.45
+                if not linha[5] or altura > util / 3:
+                    break
+                quantas += 1
+            return quantas
+
+        def salto_deixa_pagina():
+            """Saltar agora deixa alguma linha para trás?
+
+            Numa página que só tem o que a quebra levaria junto — o título e a legenda —, saltar
+            deixaria uma página em branco e a mesma falta de espaço na seguinte.
+            """
+            return tamanho_do_rastro() < len(atual)
+
         def nova_pagina():
             """Fecha a página — **levando junto** o rastro de linhas que pediram companhia.
 
@@ -979,16 +1001,8 @@ class Composicao:
             trás sozinho — que é o defeito de composição automática mais visível de todos.
             """
             nonlocal atual, tracos, y, cabecalho_pendente, quadro
-            # O rastro é o que a quebra devolve à página nova. Ele tem de caber lá com folga
-            # para o que vem em seguida: um título que arrastasse meia página deixaria de ser
-            # cortesia e viraria a causa da quebra seguinte.
-            rastro, altura_do_rastro = [], 0.0
-            while atual and atual[-1][5]:
-                candidato = atual[-1]
-                altura_do_rastro += candidato[2] * 1.45
-                if altura_do_rastro > util / 3:
-                    break
-                rastro.insert(0, atual.pop())
+            corte = len(atual) - tamanho_do_rastro()
+            atual, rastro = atual[:corte], atual[corte:]
             for aberto in pilha:
                 if aberto["moldura"] and aberto["topo"] is not None:
                     tracos.append(
@@ -1032,11 +1046,7 @@ class Composicao:
 
             if item[0] == "abre_linha":
                 if quadro is not None:
-                    # Numa página que só tem o que a quebra levaria junto — o título e a legenda —,
-                    # saltar deixaria uma página em branco e a mesma falta de espaço na seguinte.
-                    if any(not linha[5] for linha in atual) and self._cabecalho_ficaria_so(
-                        indice, y
-                    ):
+                    if salto_deixa_pagina() and self._cabecalho_ficaria_so(indice, y):
                         nova_pagina()
                     quadro["inicio"] = y
                     if quadro["topo"] is None:
@@ -1073,7 +1083,13 @@ class Composicao:
                 logo_apos_o_cabecalho = (
                     quadro is not None and bool(cabecalho_ativo) and len(quadro["linhas"]) == 1
                 )
-                if atual and not logo_apos_o_cabecalho and self._bloco_salta(indice, y):
+                # O bloco que não cabe abaixo do próprio título no alto da página também não caberá
+                # na seguinte: começa aqui, e o que sobrar dele é que vai para lá.
+                if (
+                    not logo_apos_o_cabecalho
+                    and salto_deixa_pagina()
+                    and self._bloco_salta(indice, y)
+                ):
                     nova_pagina()
                 # Não cabendo nem numa página inteira, o bloco é aberto e a mesma decisão desce
                 # para os sub-blocos — que é o degrau seguinte da cascata, não um caso especial.
