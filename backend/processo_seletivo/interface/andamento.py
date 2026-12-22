@@ -1630,7 +1630,8 @@ def situacoes_da_convocacao(f):
     próximo delas), `faltando` (a ocupar), `fila` (quantos chamáveis), `esgotou`, `corte_vigente`,
     `com_quadro`, `conferir` e `decidir` (chamadas com documento a conferir, e prontas para o
     desfecho), `primeira_pronta` (a posição dela na tela, ou `None`), `aguardando_documentos`,
-    `convocadas`, `desfechadas`, `url`, `url_da_ocupacao`.
+    `convocadas`, `desfechadas`, `url`, `url_da_ocupacao`; e da `208`, `renuncias` (à espera de
+    registro), `renuncia_desde` (a mais antiga) e `primeira_renuncia` (a âncora do cartão dela).
 
     **Cada providência leva à seção do seu ato** (139, FR-4763 a FR-4765), pelos ids que a tela da
     convocação já tem. O impedimento e o *Feito* ficam sem fragmento: não há ato a alcançar.
@@ -1685,6 +1686,23 @@ def situacoes_da_convocacao(f):
                 razao="o prazo não começou a correr",
                 url=com_ancora(url, "pendentes"),
                 contagem=pendentes,
+            )
+        )
+    renuncias = f.get("renuncias") or 0
+    if renuncias:
+        # **Antes das outras** (208, FR-11253): é a vaga que a pessoa já deixou, e nenhum outro ato
+        # se admite sobre a chamada dela enquanto o registro não vem.
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=CONVOCACAO,
+                ato="Registrar a renúncia à vaga"
+                if renuncias == 1
+                else f"Registrar {renuncias} renúncias à vaga",
+                responsavel=CONDUZ,
+                razao=f"à espera desde {_data_e_hora(f['renuncia_desde'])}",
+                url=com_ancora(url, f.get("primeira_renuncia") or "chamadas"),
+                contagem=renuncias,
             )
         )
     vencidos = f.get("vencidos") or 0
@@ -3334,7 +3352,13 @@ class _Leitor:
             celula = _c(IMPEDIDO, natureza=CONVOCACAO, razao=_frase(recusa.detail), url=url)
             return celula, [celula]
         linhas = leitura["linhas"]
-        em_curso = [lin for lin in linhas if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO]
+        # Quem renunciou já respondeu (208): sai da espera e dos documentos, e vira ato de registro.
+        com_renuncia = [lin for lin in linhas if lin.get("renuncia")]
+        em_curso = [
+            lin
+            for lin in linhas
+            if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO and not lin.get("renuncia")
+        ]
         documentos = self._documentos(linhas)
         confere = self.alcance.conduz or self._confere(perfil)
         fatos = {
@@ -3343,6 +3367,13 @@ class _Leitor:
             "titulares": len(titulares.get("pessoas") or []),
             "pendentes": len(pendentes.get("linhas") or []),
             "por_publicacao": bool(pendentes.get("porPublicacao")),
+            "renuncias": len(com_renuncia),
+            "renuncia_desde": min(
+                (lin["renuncia"].confirmada_em for lin in com_renuncia), default=None
+            ),
+            "primeira_renuncia": (
+                f"convocacao-{com_renuncia[0]['convocacao'].id}" if com_renuncia else ""
+            ),
             "vencidos": len(vencidos.get("linhas") or []),
             "em_curso": len(em_curso),
             "ate": min(
@@ -3402,7 +3433,16 @@ class _Leitor:
         # com prazo correndo, documentos a conferir, desfecho a registrar —: a situação só é lida
         # por quem não tem outra providência, e lê-la ali custava ~48 consultas por recorte para
         # nada (`test_andamento_em_escala.py`).
-        antes = ("titulares", "fila", "em_curso", "conferir", "decidir", "pendentes", "vencidos")
+        antes = (
+            "titulares",
+            "fila",
+            "em_curso",
+            "conferir",
+            "decidir",
+            "pendentes",
+            "vencidos",
+            "renuncias",
+        )
         if not sem_chamada or any(fatos.get(chave) for chave in antes):
             return None
         if getattr(self, "_composicao_da_destinacao", None) is None:
@@ -3427,7 +3467,7 @@ class _Leitor:
         from processo_seletivo.convocacao.application import documentos as documentos_app
 
         contagem = {"conferir": 0, "decidir": 0, "aguardando": 0, "primeira_pronta": None}
-        abertas = [lin for lin in linhas if lin["desfecho"] is None]
+        abertas = [lin for lin in linhas if lin["desfecho"] is None and not lin.get("renuncia")]
         if not abertas:
             return contagem
         raizes = documentos_app.raizes_das(lin["convocacao"] for lin in abertas)

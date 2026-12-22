@@ -160,6 +160,7 @@ def encerrar_no_perfil(
     ciencia_do_aceite=False,
     depois_do_aceite=False,
     ciencia_da_saida=False,
+    renuncia=None,
 ):
     """A desistência no curso inteiro: um desfecho por convocação, num ato só (208, D-007).
 
@@ -168,6 +169,9 @@ def encerrar_no_perfil(
     e o curso é o mesmo. Cada uma ganha o próprio desfecho — a
     `FR-273` continua valendo linha a linha —, e onde havia aceite o novo o sucede, com o motivo
     derivado do fato.
+
+    `renuncia` é a da própria pessoa, quando é ela que se registra (208, FR-11251): cada desfecho a
+    cita, e o alcance é o do curso mesmo com a chave desligada — foi o que ela declarou (FR-11283).
 
     Devolve o declarado do ato: o da nomeada, os das outras, e as apurações.
     """
@@ -189,7 +193,7 @@ def encerrar_no_perfil(
     _exigir_a_ciencia_da_saida(convocacao, ciencia_da_saida)
     texto_do_motivo = (motivo or "").strip()
     if depois_do_aceite and not texto_do_motivo:
-        texto_do_motivo = _motivo_da_desistencia(convocacao)
+        texto_do_motivo = _motivo_da_desistencia(convocacao, renuncia)
     desfechos = []
     for alvo in [convocacao, *(c for c, _ in outras)]:
         desfechos.append(
@@ -199,7 +203,12 @@ def encerrar_no_perfil(
                 actor=actor,
                 especie=nomes.DESISTENCIA_EXPRESSA,
                 fundamento=fundamento,
-                motivo=texto_do_motivo if alvo is convocacao else _motivo_da_desistencia(alvo),
+                motivo=(
+                    texto_do_motivo
+                    if alvo is convocacao
+                    else _motivo_da_desistencia(alvo, renuncia)
+                ),
+                renuncia=renuncia,
             )
         )
     for desfecho in desfechos:
@@ -246,7 +255,7 @@ def _exigir_a_ciencia_da_saida(convocacao, ciencia_da_saida):
     )
 
 
-def _motivo_da_desistencia(convocacao):
+def _motivo_da_desistencia(convocacao, renuncia=None):
     """O motivo da sucessão, derivado do desfecho que incluía; vazio quando não há um (FR-11261).
 
     Só o que inclui se sucede sem motivo escrito por alguém: a razão é o próprio fato novo. Suceder
@@ -256,8 +265,9 @@ def _motivo_da_desistencia(convocacao):
     if anterior is None or anterior.especie not in nomes.DESFECHOS_QUE_INCLUEM:
         return ""
     return (
-        f"Desistência posterior ao registro de {anterior.get_especie_display().lower()} de "
-        f"{timezone.localtime(anterior.registrado_em):%d/%m/%Y}."
+        f"{'Renúncia à vaga posterior' if renuncia else 'Desistência posterior'} ao registro de "
+        f"{anterior.get_especie_display().lower()} "
+        f"de {timezone.localtime(anterior.registrado_em):%d/%m/%Y}."
     )
 
 
@@ -272,6 +282,7 @@ def registrar(
     resultado_sucessor=None,
     motivo="",
     ciencia=None,
+    renuncia=None,
 ):
     """O registro de **um** desfecho, com as recusas, o efeito e a linha — e nada além disso.
 
@@ -289,6 +300,13 @@ def registrar(
             422,
             campo="fundamento",
         )
+    if renuncia is None:
+        # **Com renúncia à espera, só ela se registra** (208, FR-11234). Aqui, e não em cada tela:
+        # o desfecho individual e o gesto dos vencidos passam os dois por esta função, e um não
+        # atendimento gravado por cima diria que a pessoa sumiu quando ela respondeu.
+        from processo_seletivo.convocacao.application.renuncia import recusar_a_espera
+
+        recusar_a_espera([convocacao.inscricao_id], fazer="registrar outro desfecho")
     _recusar_convocacao_sucedida(convocacao)
     anterior = _vigente_da_convocacao(convocacao)
     texto_do_motivo = (motivo or "").strip()
@@ -323,7 +341,7 @@ def registrar(
         lista_id=convocacao.lista_id,
         inscricao_id=convocacao.inscricao_id,
         especie=nomes.EFEITO_POR_DESFECHO[especie],
-        alcance=liberacao.alcance_do_desfecho(especie),
+        alcance=ALCANCE_PERFIL if renuncia else liberacao.alcance_do_desfecho(especie),
         fundamento=texto,
         # **O ato de origem é o desfecho, e não a convocação** — é ele que produz o efeito, e
         # é o que o rótulo ao lado diz. Apontar para a convocação faria a trilha da `016` citar
@@ -344,6 +362,7 @@ def registrar(
         efeito=efeito,
         desfecho_anterior=anterior,
         motivo_da_sucessao=texto_do_motivo if anterior is not None else "",
+        renuncia=renuncia,
         registrado_por=str(getattr(actor, "subject", actor)),
         registrado_em=ctx.now,
     )
@@ -827,6 +846,7 @@ def auditar_desfecho(ctx, desfecho, actor, correlation_id, idempotency_key=""):
             f"{convocacao.inscricao_id} no marco {convocacao.marco_id}, lista "
             f"{convocacao.lista_id or 'ampla concorrência'}. Efeito na ocupação: "
             f"{desfecho.efeito.especie}. Fundamento: {desfecho.fundamento}"
+            + (f". Renúncia {desfecho.renuncia.protocolo}" if desfecho.renuncia_id else "")
             + _ciencia_na_trilha(desfecho)
         ),
         idempotency_key=idempotency_key,

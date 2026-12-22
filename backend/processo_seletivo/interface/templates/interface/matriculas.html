@@ -77,7 +77,7 @@ esquecimento.
     manual no destino.</p>
   {% if composicao.de_fora %}
   {% comment %} Quem desistiu depois da publicação (208, FR-11263): o conjunto não encolhe em silêncio. {% endcomment %}
-  <p class="nota"><strong>Não entram no arquivo</strong>, embora constem do resultado:</p>
+  <p class="nota"><strong>Não entram no arquivo</strong>, embora constem da população escolhida:</p>
   <ul class="consequencias">{% for protocolo, razao in composicao.de_fora %}<li>{{ protocolo }}: {{ razao }}.</li>{% endfor %}</ul>
   {% endif %}
   <dl class="meta">

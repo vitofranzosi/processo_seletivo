@@ -39,6 +39,7 @@ from processo_seletivo.shared.api.problems import DomainError
 # --- As exclusões, na ordem em que se aplicam (FR-4606 a FR-4608) ---------------------------------
 
 COM_DESFECHO = "desfecho registrado"
+RENUNCIOU = "renúncia à vaga confirmada"
 NAO_COMUNICADA = "convocação ainda não comunicada"
 VENCIDA = "vencimento decorrido"
 # O nome da página de documentos (154, FR-6212). O texto gravado nos avisos já feitos — no `reason`
@@ -48,7 +49,15 @@ JA_AVISADA_HOJE = "já avisada hoje"
 SEM_ENDERECO = "sem endereço"
 
 #: A ordem em que a tela e a trilha as listam.
-EXCLUSOES = (COM_DESFECHO, NAO_COMUNICADA, VENCIDA, COMPLEMENTADA, JA_AVISADA_HOJE, SEM_ENDERECO)
+EXCLUSOES = (
+    COM_DESFECHO,
+    RENUNCIOU,
+    NAO_COMUNICADA,
+    VENCIDA,
+    COMPLEMENTADA,
+    JA_AVISADA_HOJE,
+    SEM_ENDERECO,
+)
 
 # --- O que o despacho encontra antes de enviar, além das exclusões do gesto (FR-4623) -------------
 
@@ -210,7 +219,7 @@ def selecionar(*, edital, perfil_id, marco_id, lista_id, agora, conducao=None, c
     return _selecao(candidatas, raizes, todas=todas, agora=agora)
 
 
-def _exclusao_da_convocacao(convocacao, pendentes, *, agora):
+def _exclusao_da_convocacao(convocacao, pendentes, *, agora, renunciou=False):
     """O motivo, lido da convocação e da lista, que tira a pessoa do aviso — ou `""`.
 
     É a parte da regra que não depende do recorte inteiro: a mesma para o gesto e para o despacho.
@@ -221,6 +230,9 @@ def _exclusao_da_convocacao(convocacao, pendentes, *, agora):
     enviado_em = envio_de(convocacao)
     if desfecho_de(convocacao) is not None:
         return COM_DESFECHO
+    if renunciou:
+        # O envio se encerrou com a renúncia (208, FR-11233): pedir documento a desmentiria.
+        return RENUNCIOU
     if enviado_em is None:
         return NAO_COMUNICADA
     if prazo.decorrido(vencimento=convocacao.vencimento, enviado_em=enviado_em, agora=agora):
@@ -231,15 +243,19 @@ def _exclusao_da_convocacao(convocacao, pendentes, *, agora):
 
 
 def _selecao(candidatas, raizes, *, todas, agora):
+    from processo_seletivo.convocacao.application.renuncia import validas_por_inscricao
     from processo_seletivo.identidade.application.endereco import enderecos_das_inscricoes
     from processo_seletivo.inscricoes.models import Inscricao
 
     inscricoes = Inscricao.objects.in_bulk([c.inscricao_id for c, _ in candidatas])
     enderecos = enderecos_das_inscricoes(inscricoes.values())
     avisadas = _raizes_avisadas_hoje(todas, agora=agora)
+    renunciaram = validas_por_inscricao(list(inscricoes))
     pessoas = []
     for vigente, pendentes in candidatas:
-        exclusao = _exclusao_da_convocacao(vigente, pendentes, agora=agora)
+        exclusao = _exclusao_da_convocacao(
+            vigente, pendentes, agora=agora, renunciou=vigente.inscricao_id in renunciaram
+        )
         if not exclusao and raizes[vigente.id].id in avisadas:
             exclusao = JA_AVISADA_HOJE
         elif not exclusao and not enderecos.get(vigente.inscricao_id):
@@ -269,6 +285,7 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     """
     from processo_seletivo.avisos.domain.variaveis import escapar
     from processo_seletivo.convocacao.application import documentos
+    from processo_seletivo.convocacao.application.renuncia import valida
     from processo_seletivo.convocacao.models import Convocacao
 
     convocacao = Convocacao.objects.prefetch_related("desfechos", "comunicacoes", "sucessoras").get(
@@ -278,7 +295,12 @@ def motivo_para_nao_enviar(destinatario, *, agora):
         return CORRIGIDA
     raiz = documentos.raizes_das([convocacao])[convocacao.id]
     pendentes, _ = _pendentes(documentos.leituras_por_chamada([raiz]).get(raiz.id))
-    exclusao = _exclusao_da_convocacao(convocacao, pendentes, agora=agora)
+    exclusao = _exclusao_da_convocacao(
+        convocacao,
+        pendentes,
+        agora=agora,
+        renunciou=valida(convocacao.inscricao_id) is not None,
+    )
     if exclusao == COMPLEMENTADA:
         return SEM_PENDENCIA
     if exclusao:

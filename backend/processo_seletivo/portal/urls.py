@@ -3,6 +3,7 @@ from django.urls import path
 from processo_seletivo.portal import (
     assistente,
     cancelamento,
+    renuncia,
     resultados_da_etapa,
     verificacao,
     views,
@@ -88,6 +89,28 @@ urlpatterns = [
     # A convocação da pessoa (019, US6). Pende da **Inscrição**, como o acompanhamento e o
     # comprovante: é dela que a titularidade é conferida, e é ela que o candidato reconhece.
     path("inscricoes/<uuid:inscricao_id>/convocacao", views.convocacao, name="convocacao"),
+    # A renúncia à vaga pela pessoa convocada (208): as consequências, a confirmação com o código, a
+    # renúncia com a situação dela e o comprovante. Só o `POST` da confirmação produz efeito.
+    path(
+        "inscricoes/<uuid:inscricao_id>/convocacao/renunciar",
+        renuncia.renunciar,
+        name="renunciar-a-vaga",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/convocacao/renunciar/confirmar",
+        renuncia.confirmar,
+        name="confirmar-renuncia",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/convocacao/renuncia",
+        renuncia.situacao,
+        name="renuncia",
+    ),
+    path(
+        "inscricoes/<uuid:inscricao_id>/convocacao/renuncia/<uuid:renuncia_id>/comprovante",
+        renuncia.comprovante_em_pdf,
+        name="comprovante-de-renuncia",
+    ),
     # Os documentos da convocação (115): apresentar e ver o que apresentou. Pendem da Inscrição,
     # como a convocação, porque é dela que a titularidade é conferida.
     path(

@@ -31,6 +31,9 @@ CONVOCACAO_VENCIDA = "CONVOCACAO_VENCIDA"
 # não começou (`convocacao/domain/prazo`) — e não está vencida pela mesma razão: o que falta é
 # emitir a comunicação, e é de quem conduz.
 CONVOCACAO_SEM_COMUNICACAO = "CONVOCACAO_SEM_COMUNICACAO"
+# A renúncia à vaga que a pessoa confirmou no portal e a comissão ainda não registrou (208,
+# FR-11254). A convocação dela não aguarda resposta: a resposta veio.
+RENUNCIA_SEM_REGISTRO = "RENUNCIA_SEM_REGISTRO"
 RECURSO_AGUARDANDO = "RECURSO_AGUARDANDO"
 # As pessoas aptas para formalização cujos documentos ainda não foram disponibilizados ao setor
 # (153, FR-6124, FR-6127). Do Edital inteiro, como o recurso aguardando: a contagem por Perfil

@@ -82,3 +82,21 @@ def codigo_de_verificacao_do_cancelamento(inscricao, cancelamento) -> str:
         str(cancelamento.pk),
     ]
     return _formatar(_digest("|".join(partes)))
+
+
+def codigo_de_verificacao_da_renuncia(renuncia) -> str:
+    """O código do comprovante de renúncia à vaga (208, FR-11240), no mesmo formato e chave.
+
+    O material começa por `renuncia`, pela mesma razão do cancelamento. A declaração entra: é o que
+    a pessoa afirmou, e um papel com outra frase precisa ser recusado.
+    """
+    partes = [
+        "renuncia",
+        renuncia.protocolo,
+        renuncia.identity_subject,
+        renuncia.confirmada_em.isoformat(),
+        str(renuncia.inscricao_id),
+        renuncia.declaracao,
+        str(renuncia.pk),
+    ]
+    return _formatar(_digest("|".join(partes)))

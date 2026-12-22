@@ -63,12 +63,12 @@ def test_o_perfil_e_um_icc_rgb_de_monitor():
 # --- Cada exemplar --------------------------------------------------------------------------------
 
 
-def test_sao_os_quinze_tipos_da_fr_8150():
+def test_sao_os_dezesseis_tipos_da_fr_8150():
     """Nove da `178`, o cancelamento da `190` (FR-9219), o comunicado da `192` (FR-9476), a
-    suspensão e a retomada das inscrições da `194` (FR-9645), o resultado da Etapa da `185` e a
-    prorrogação da validade da `187` (FR-8932)."""
-    assert len(EXEMPLARES) == 15
-    assert len(POR_NOME) == 15
+    suspensão e a retomada das inscrições da `194` (FR-9645), o resultado da Etapa da `185`, a
+    prorrogação da validade da `187` (FR-8932) e a renúncia à vaga da `208` (FR-11240)."""
+    assert len(EXEMPLARES) == 16
+    assert len(POR_NOME) == 16
 
 
 # O que cada exemplar tem de continuar exercitando. Os exemplares saem dos cenários de outros

@@ -28,7 +28,13 @@ from datetime import datetime
 from django.utils import timezone
 
 from processo_seletivo.auditoria.application import record_event
-from processo_seletivo.identidade.application import desafio
+from processo_seletivo.identidade.application import confirmacao, desafio
+from processo_seletivo.identidade.application.confirmacao import (  # noqa: F401 — a tela lê daqui
+    CODIGO_RECUSADO,
+    SEM_CIENCIA,
+    SEM_CODIGO,
+    principal_da_conta,
+)
 from processo_seletivo.identidade.models import DesafioDeAcesso
 from processo_seletivo.inscricoes.application.rascunho import _versao_vigente, ator_do_candidato
 from processo_seletivo.inscricoes.application.submissao import (
@@ -53,11 +59,6 @@ NAO_ENVIADA = "nao_enviada"
 JA_CANCELADA = "ja_cancelada"
 FORA_DO_PRAZO = "fora_do_prazo"
 ATO_POSTERIOR = "ato_posterior"
-
-# Por que a confirmação não teve efeito, sem ser erro do servidor.
-SEM_CODIGO = "sem_codigo"
-SEM_CIENCIA = "sem_ciencia"
-CODIGO_RECUSADO = "codigo_recusado"
 
 #: Os atos que fecham o universo de inscritos e apontam para a inscrição (FR-9202, D-014). Pela
 #: relação reversa, para não importar seis apps: o nome é o `related_name` de cada chave.
@@ -154,34 +155,18 @@ def recusar(admitida: Admissao):
     raise DomainError("already_cancelled", "Esta inscrição já foi cancelada.", 409)
 
 
-def principal_da_conta(registro):
-    """A credencial principal: é para ela que o código vai (D-010)."""
-    return registro.credenciais.filter(principal=True).first()
-
-
 def pedir_codigo(*, registro, inscricao, origem="") -> desafio.Recibo:
     """Gera e envia o código de cancelamento desta inscrição para a credencial principal.
 
-    A admissão é conferida antes: não se manda código para cancelar o que não pode ser cancelado.
-    Os limites são os do desafio de acesso — espera entre envios, teto por endereço e por origem —,
-    e o recibo diz qual vale quando nenhum código saiu (FR-9212).
+    A admissão é conferida antes: não se manda código para cancelar o que não pode ser cancelado. O
+    envio e os limites são os da confirmação comum (FR-9212).
     """
-    from processo_seletivo.identidade.application.mensagem import enviar_codigo
-
     admitida = admissao(inscricao, agora=timezone.now())
     if not admitida.admitido:
         recusar(admitida)
-    principal = principal_da_conta(registro)
-    if principal is None:
-        raise DomainError("not_found", "Recurso não encontrado.", 404)
-    recibo, codigo = desafio.solicitar(
-        email_canonico=principal.email_canonico,
-        finalidade=FINALIDADE,
-        origem=origem,
-        alvo=inscricao.pk,
+    return confirmacao.pedir_codigo(
+        conta=registro, finalidade=FINALIDADE, alvo=inscricao.pk, origem=origem
     )
-    enviar_codigo(para=principal.email_como_informado, codigo=codigo, finalidade=FINALIDADE)
-    return recibo
 
 
 def _travada(inscricao):
@@ -242,26 +227,16 @@ def cancelar(
         admitida = admissao(travada, agora=agora, conteudo=versao.content)
         if not admitida.admitido:
             recusar(admitida)
-        # As faltas que não gastam tentativa vêm antes do código: quem esqueceu a caixa não perde
-        # uma das cinco chances.
-        if not ciente:
-            return Desfecho(travada, recusa=SEM_CIENCIA)
-        if not (codigo or "").strip():
-            return Desfecho(travada, recusa=SEM_CODIGO)
-        principal = principal_da_conta(registro)
-        autorizado = (
-            desafio.validar(
-                email_canonico=principal.email_canonico,
-                finalidade=FINALIDADE,
-                codigo=codigo,
-                alvo=travada.pk,
-            )
-            if principal is not None
-            else None
+        conferencia = confirmacao.conferir(
+            conta=registro,
+            finalidade=FINALIDADE,
+            alvo=travada.pk,
+            codigo=codigo,
+            ciente=ciente,
         )
-        if autorizado is None:
+        if conferencia.recusa:
             # A transação continua e confirma: a tentativa reservada por `validar` precisa ficar.
-            return Desfecho(travada, recusa=CODIGO_RECUSADO)
+            return Desfecho(travada, recusa=conferencia.recusa)
         # O ato antes da transição: o gatilho da Inscrição só a admite se o ato existir.
         CancelamentoDaInscricao.objects.create(
             inscricao=travada,
@@ -269,7 +244,7 @@ def cancelar(
             cancelada_em=agora,
             versao_vigente=versao,
             motivo=motivo,
-            desafio_id=autorizado.pk,
+            desafio_id=conferencia.autorizado.pk,
         )
         compare_and_swap(
             Inscricao.objects,

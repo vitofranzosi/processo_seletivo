@@ -8,5 +8,7 @@ procurar sem dizer onde é abandonar quem pediu ajuda.
 
 Em produção o valor é obrigatório; em desenvolvimento pode faltar, e então a frase genérica é o que
 sobra — que é exatamente o que havia antes.
-{% endcomment %}
-{% if atendimento %}<a href="{% if '@' in atendimento %}mailto:{{ atendimento }}{% else %}{{ atendimento }}{% endif %}">{{ atendimento }}</a>{% else %}o atendimento institucional{% endif %}
+
+**O arquivo termina sem quebra de linha, de propósito**: quem o inclui escreve o ponto final em
+seguida, e a quebra aparecia na tela como um espaço antes dele.
+{% endcomment %}{% if atendimento %}<a href="{% if '@' in atendimento %}mailto:{{ atendimento }}{% else %}{{ atendimento }}{% endif %}">{{ atendimento }}</a>{% else %}o atendimento institucional{% endif %}

@@ -1766,14 +1766,23 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .evidencias-de-identificacao>li{padding:.85rem;border:1px solid var(--linha);border-radius:var(--raio);
   overflow-wrap:anywhere}
 @media (max-width:39.99rem){
-  .jornada-da-inscricao .acoes-da-tela a.secundario{width:100%;}
+  .jornada-da-inscricao .acoes-da-tela a.secundario,
+  .cancelamento .acoes-da-tela button{width:100%;}
 }
 /* **O cancelamento da inscrição** (190, UX-1150, UX-1151). A ação que desfaz é vermelha e nunca é a
    primeira coisa que o olho encontra: nas consequências, o botão cheio é "Voltar sem cancelar"; na
    confirmação, o vermelho só aparece ao lado do código e da declaração. O selo da cancelada é neutro,
    e não vermelho: o cancelamento foi um ato da pessoa, e não um erro. */
-.cancelamento .consequencias ul{margin:.35rem 0 0;padding-left:1.25rem}
-.cancelamento .consequencias h2{margin:0 0 .35rem;font-size:1rem}
+.cancelamento form+form{margin-top:1.25rem}
+.cancelamento .consequencias ul,.cancelamento .o-que-nao-muda ul{margin:.35rem 0 0;padding-left:1.25rem}
+.cancelamento .consequencias h2,.cancelamento .o-que-nao-muda h2{margin:0 0 .35rem;font-size:1rem}
+/* O que a renúncia não muda (208): sem a moldura do aviso, para não pesar como o que muda. */
+.cancelamento .o-que-nao-muda{margin:1.25rem 0}
+.cancelamento .consequencias li+li,.cancelamento .o-que-nao-muda li+li{margin-top:.35rem}
+/* A oferta da renúncia fecha a página da convocação (208, UX-2900): separada do que a pessoa tem a
+   fazer, e sem cor — não compete com o envio de documentos. */
+.oferta-da-renuncia{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--borda)}
+.oferta-da-renuncia h2{margin:0 0 .5rem;font-size:1.05rem}
 .cancelamento .motivo-do-cancelamento{border:0;padding:0;margin:1.25rem 0;max-width:32rem}
 .cancelamento .motivo-do-cancelamento legend{padding:0;margin:0 0 .25rem;font-weight:600}
 .cancelamento .motivo-do-cancelamento legend .sub{font-weight:400}

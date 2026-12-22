@@ -76,66 +76,66 @@ próprio. Antes de criar um teste, conferir se o arquivo já existe.
 
 ### Fundação
 
-- [ ] T019 Extrair o mecanismo de confirmação para `identidade/application/confirmacao.py` e o envio a toda credencial para
+- [x] T019 Extrair o mecanismo de confirmação para `identidade/application/confirmacao.py` e o envio a toda credencial para
   `identidade/application/mensagem.py`; `inscricoes/application/cancelamento.py` passa a usá-los. **A suíte da `190` passa sem
   mudar** (FR-11224, SC-5005)
-- [ ] T020 Finalidade `RENUNCIAR_A_VAGA` e migration em `identidade/models.py` (FR-11222)
-- [ ] T021 Modelos `RenunciaAVaga` e `RenunciaSemEfeito`, coluna `renuncia` do desfecho, migration com gatilhos, `seguranca/papeis.py` e os
+- [x] T020 Finalidade `RENUNCIAR_A_VAGA` e migration em `identidade/models.py` (FR-11222)
+- [x] T021 Modelos `RenunciaAVaga` e `RenunciaSemEfeito`, coluna `renuncia` do desfecho, migration com gatilhos, `seguranca/papeis.py` e os
   guardiões de contagem (91) no código e nos documentos (FR-11230)
-- [ ] T022 [P] Testes de imutabilidade por modelo, gatilho e privilégio, em `unit/convocacao/test_append_only.py` e
+- [x] T022 [P] Testes de imutabilidade por modelo, gatilho e privilégio, em `unit/convocacao/test_append_only.py` e
   `integration/test_database_permissions.py` (FR-11230)
-- [ ] T023 Situação e admissão puras em `convocacao/domain/renuncia.py`, com testes de cada motivo e da ordem deles; leituras por conjunto
+- [x] T023 Situação e admissão puras em `convocacao/domain/renuncia.py`, com testes de cada motivo e da ordem deles; leituras por conjunto
   em `convocacao/application/renuncia.py` (FR-11210, FR-11211, FR-11214)
 
 ### US2 — a pessoa renuncia
 
-- [ ] T024 [US2] Comando `renunciar` e `pedir_codigo`: titularidade, travas, assinatura, declaração, código, idempotência e trilha
+- [x] T024 [US2] Comando `renunciar` e `pedir_codigo`: titularidade, travas, assinatura, declaração, código, idempotência e trilha
   (FR-11222, FR-11223, FR-11226, FR-11227, FR-11228, FR-11230, FR-11270)
-- [ ] T025 [US2] Testes transacionais: dois cliques, duas abas, renúncia contra desfecho, contra correção e contra convocação nova;
+- [x] T025 [US2] Testes transacionais: dois cliques, duas abas, renúncia contra desfecho, contra correção e contra convocação nova;
   recusa que não gasta tentativa (FR-11226, FR-11227, SC-5002), em `integration/convocacao/test_renuncia.py`
-- [ ] T026 [US2] Envios encerrados em `convocacao/application/documentos.py` e no Requerimento da chamada, que passa a travar a
+- [x] T026 [US2] Envios encerrados em `convocacao/application/documentos.py` e no Requerimento da chamada, que passa a travar a
   Inscrição em `requerimentos/application/preencher.py`, com teste da corrida; pendência da `134` em
   `avisos/application/pendencias.py` (FR-11233)
-- [ ] T027 [P] [US2] Comprovante em `inscricoes/infrastructure/comprovante_pdf.py`, código em `inscricoes/domain/autenticidade.py` e
+- [x] T027 [P] [US2] Comprovante em `inscricoes/infrastructure/comprovante_pdf.py`, código em `inscricoes/domain/autenticidade.py` e
   exemplar em `pdfa/exemplares.py` (FR-11240, FR-11241, SC-5009)
-- [ ] T028 [P] [US2] Recibo em `inscricoes/application/mensagem.py`, com modelos `.txt` e `.html`; falha não desfaz o ato (FR-11242,
+- [x] T028 [P] [US2] Recibo em `inscricoes/application/mensagem.py`, com modelos `.txt` e `.html`; falha não desfaz o ato (FR-11242,
   FR-11244)
-- [ ] T029 [US2] Telas em `portal/renuncia.py`, `portal/urls.py` e templates, com o texto do contrato (FR-11215, FR-11216, FR-11220,
+- [x] T029 [US2] Telas em `portal/renuncia.py`, `portal/urls.py` e templates, com o texto do contrato (FR-11215, FR-11216, FR-11220,
   FR-11221, FR-11225, FR-11228, FR-11231, UX-2900 a UX-2903, UX-2905)
-- [ ] T030 [US2] Situação na página da convocação, em "Minhas inscrições" e no acompanhamento: `portal/{desfecho,situacao,obrigacoes}.py`
+- [x] T030 [US2] Situação na página da convocação, em "Minhas inscrições" e no acompanhamento: `portal/{desfecho,situacao,obrigacoes}.py`
   (FR-11235)
-- [ ] T031 [US2] Regras em `portal/static/portal/portal.css`; inventário de negativas da `033`; vocabulários; orçamento de consultas
+- [x] T031 [US2] Regras em `portal/static/portal/portal.css`; inventário de negativas da `033`; vocabulários; orçamento de consultas
 
 ### US3 — a comissão registra
 
-- [ ] T032 [US3] Comando `registrar_renuncia` sobre o caminho de T008 e T016, com fundamento derivado e a trilha (FR-11232, FR-11251,
+- [x] T032 [US3] Comando `registrar_renuncia` sobre o caminho de T008 e T016, com fundamento derivado e a trilha (FR-11232, FR-11251,
   FR-11252, FR-11258, FR-11270)
-- [ ] T033 [US3] Recusa `renuncia_aguardando_registro` em desfecho, correção, convocação e chamadas; fora dos lotes, com contagem; e em
+- [x] T033 [US3] Recusa `renuncia_aguardando_registro` em desfecho, correção, convocação e chamadas; fora dos lotes, com contagem; e em
   `convocacao/application/{comunicar,publicar}.py`, `avisos/application/destinatarios.py` e `interface/relatorio_do_edital.py`
   (FR-11234)
-- [ ] T034 [US3] Passo do cartão, formulário do registro e histórico: `interface/{conducao_da_convocacao,views,urls}.py` e
+- [x] T034 [US3] Passo do cartão, formulário do registro e histórico: `interface/{conducao_da_convocacao,views,urls}.py` e
   `interface/templates/interface/{convocacao,_renuncia_registrar,convocacao_historico}.html` (FR-11250, FR-11251, FR-11271, UX-2904)
-- [ ] T035 [US3] "O que fazer agora", Minhas atividades, matriz de cobertura e aviso ao encerrar: `interface/{andamento,cobertura,encerramento}.py`
+- [x] T035 [US3] "O que fazer agora", Minhas atividades, matriz de cobertura e aviso ao encerrar: `interface/{andamento,cobertura,encerramento}.py`
   (FR-11253, FR-11254)
-- [ ] T036 [US3] Quem tem renúncia à espera fica fora de pacote e de arquivo de matrícula: `formalizacao/application/{conjunto,exportar}.py` e
+- [x] T036 [US3] Quem tem renúncia à espera fica fora de pacote e de arquivo de matrícula: `formalizacao/application/{conjunto,exportar}.py` e
   `matriculas/application/{populacao,exportar}.py`, com a nova conferência sob trava antes de gravar (FR-11236, D-015)
-- [ ] T037 [US3] Testes dos seis cenários, SC-5003, SC-5004, das publicações inalteradas (FR-11273), da situação encerrada sem registro e da
+- [x] T037 [US3] Testes dos seis cenários, SC-5003, SC-5004, das publicações inalteradas (FR-11273), da situação encerrada sem registro e da
   renúncia na trilha do Edital: `auditoria/selectors.py` e os rótulos em `interface/views.py` (FR-11235, FR-11270)
 
 ### US4 — a exceção
 
-- [ ] T038 [US4] Comando `tornar_sem_efeito`, com hipótese e motivo, e recusa depois do registro, com a trilha (FR-11255, FR-11256, FR-11257,
+- [x] T038 [US4] Comando `tornar_sem_efeito`, com hipótese e motivo, e recusa depois do registro, com a trilha (FR-11255, FR-11256, FR-11257,
   FR-11270)
-- [ ] T039 [US4] Formulário da decisão, com o lembrete do prazo: `interface/templates/interface/_renuncia_sem_efeito.html` (FR-11255, FR-11256,
+- [x] T039 [US4] Formulário da decisão, com o lembrete do prazo: `interface/templates/interface/_renuncia_sem_efeito.html` (FR-11255, FR-11256,
   FR-11257, FR-11272)
-- [ ] T040 [US4] Aviso à pessoa e a situação "sem efeito" no portal (FR-11235, FR-11243, FR-11244)
-- [ ] T041 [US4] Testes dos cinco cenários, da corrida entre registrar e tornar sem efeito, e da nova renúncia depois da decisão
+- [x] T040 [US4] Aviso à pessoa e a situação "sem efeito" no portal (FR-11235, FR-11243, FR-11244)
+- [x] T041 [US4] Testes dos cinco cenários, da corrida entre registrar e tornar sem efeito, e da nova renúncia depois da decisão
 
 ### Fechamento do PR
 
-- [ ] T042 Emendas na `010` (FR-084), `029` (FR-373), `050` (FR-878), `115` (FR-3578), `134` (FR-4606) e `178` (FR-8150);
+- [x] T042 Emendas na `010` (FR-084), `029` (FR-373), `050` (FR-878), `115` (FR-3578), `134` (FR-4606) e `178` (FR-8150);
   `test_situacoes_de_mensagem.py` com dez situações no código, e onze na norma (FR-11245)
-- [ ] T043 Jornada no navegador, em `navegador/test_jornada_da_renuncia.py`: teclado, sem script, 375 px (UX-2903, SC-5007)
+- [x] T043 Jornada no navegador, em `navegador/test_jornada_da_renuncia.py`: teclado, sem script, 375 px (UX-2903, SC-5007)
 - [ ] T044 Guia do GPS, "Entenda o ato" e a Visão do Sistema
 
 **Checkpoint**: a pessoa em convocação aberta renuncia, e a comissão registra ou trata a exceção. PR próprio.

@@ -6246,6 +6246,9 @@ OPERACOES = {
     # quem audita não tem por que aprender esse vocabulário.
     "CONVOCACAO_CONVOCAR": "Convocação praticada",
     "CONVOCACAO_DESFECHAR": "Desfecho de convocação registrado",
+    # A renúncia da própria pessoa e a decisão sobre ela (208, FR-11270). O registro é um desfecho.
+    "CONVOCACAO_RENUNCIAR": "Renúncia à vaga confirmada pela pessoa convocada",
+    "CONVOCACAO_RENUNCIA_SEM_EFEITO": "Renúncia à vaga tornada sem efeito",
     "CONVOCACAO_COMUNICAR": "Comunicação de convocação emitida",
     "CONVOCACAO_ATESTAR": "Atestado de fato externo registrado",
     # A leitura do candidato (`FR-288b`). Entra na mesma trilha porque a pergunta que ela responde
@@ -6336,6 +6339,8 @@ AGREGADOS = {
     "AcrescimoDeVagas": "Vaga acrescida",
     "Convocacao": "Convocação",
     "DesfechoDaConvocacao": "Desfecho de convocação",
+    "RenunciaAVaga": "Renúncia à vaga",
+    "RenunciaSemEfeito": "Renúncia à vaga sem efeito",
     "ComunicacaoEmitida": "Comunicação de convocação",
     "AtestadoDeFatoExterno": "Atestado de fato externo",
     "ApresentacaoDeDocumento": "Documento apresentado na convocação",
@@ -9886,6 +9891,7 @@ def convocacao(request, edital_id, marco_id):
     from processo_seletivo.convocacao.application import fluxo, liberacao
     from processo_seletivo.convocacao.application.publicar import chave_do_recorte
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
+    from processo_seletivo.convocacao.models import RenunciaSemEfeito
 
     ator, edital, pode_emitir = _edital_para_classificar(
         request, edital_id, admite_conferencia=True
@@ -10031,6 +10037,7 @@ def convocacao(request, edital_id, marco_id):
                 "desistencia_no_curso": liberacao.ligada(),
                 "aptas": sum(1 for linha in leitura["linhas"] if linha.get("apto")),
                 # A conferência do texto pendente, consumida aqui (125, FR-3993).
+                "hipoteses_sem_efeito": RenunciaSemEfeito.Hipotese.choices,
                 "conferencia": (conferencia_do_texto.da_sessao(request) if pode_emitir else None),
                 **(
                     _correcoes_por_linha(fluxo, recorte, leitura, recusa_da_correcao)
@@ -10146,11 +10153,24 @@ def convocacao_historico(request, edital_id, marco_id):
             id__in={c.ato_de_ordenacao_id for c in convocacoes}
         ).values_list("id", "emitido_em")
     )
+    from processo_seletivo.convocacao.application import renuncia as nucleo_da_renuncia
+
     return marcar_como_privada(
         render(
             request,
             "interface/convocacao_historico.html",
             {
+                # As renúncias pelo portal e o que a comissão fez com cada uma (208, FR-11271).
+                "renuncias": [
+                    {
+                        "ato": ato,
+                        "situacao": situacao,
+                        "inscricao": identificadas[ato.inscricao_id],
+                    }
+                    for ato, situacao in nucleo_da_renuncia.historico(
+                        {c.inscricao_id for c in convocacoes}, processo=edital.processo
+                    )
+                ],
                 "processo": edital.processo,
                 "edital": edital,
                 "marco_id": marco_id,
@@ -11845,6 +11865,131 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(destino)
+
+
+def _renuncia_do_edital(edital, renuncia_id):
+    """A renúncia deste Edital, ou `None` — a recusa é a do comando, que a procura no Processo."""
+    from processo_seletivo.convocacao.models import RenunciaAVaga
+
+    return (
+        RenunciaAVaga.objects.filter(pk=renuncia_id, inscricao__edital=edital)
+        .select_related("inscricao__edital", "chamada")
+        .first()
+    )
+
+
+@require_http_methods(["POST"])
+def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
+    """O registro da renúncia feita no portal (208, FR-11251): conferência sempre, e volta à lista.
+
+    A conferência é obrigatória mesmo sem complemento: o que se encerra, a vaga que fica livre e as
+    ciências precisam ser lidos antes de um ato que o GPS não desfaz.
+    """
+    from processo_seletivo.convocacao.application import renuncia as nucleo
+    from processo_seletivo.convocacao.application.registro_da_renuncia import (
+        fundamento_do_registro,
+        registrar_renuncia,
+    )
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_para_convocacao(
+        edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    )
+    complemento = request.POST.get("complemento") or ""
+    renuncia = _renuncia_do_edital(edital, renuncia_id)
+    a_espera = (
+        renuncia is not None
+        and nucleo.a_espera([renuncia.inscricao_id]).get(renuncia.inscricao_id) == renuncia
+    )
+    conferencia = conferencia_do_texto.exigir(
+        request,
+        acao="renuncia",
+        # Já registrada ou sem efeito, não há o que conferir: a recusa é a do comando, que diz o
+        # que aconteceu com ela.
+        compor=lambda: (
+            (
+                _texto_do_desfecho(
+                    nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+                    fundamento_do_registro(renuncia, complemento),
+                ),
+                1,
+                "Resultado registrado",
+                "Registrar a renúncia",
+            )
+            if a_espera
+            else None
+        ),
+        destino=destino,
+        alcance=alcance_da_desistencia.da_renuncia(renuncia) if a_espera else None,
+        sempre=True,
+    )
+    if conferencia is not None:
+        return conferencia
+    try:
+        request.session["resultado_da_convocacao"] = registrar_renuncia(
+            actor=ator,
+            processo_id=edital.processo_id,
+            renuncia_id=renuncia_id,
+            complemento=complemento,
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=f"interface-renuncia-{edital_id}",
+            ciencia_do_aceite=request.POST.get("ciencia_do_aceite") == "1",
+            ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
+        )
+        request.session["acao_da_convocacao"] = "renuncia"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(destino)
+
+
+@require_http_methods(["POST"])
+def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
+    """A decisão de que a renúncia não vale (208, FR-11255), com o aviso à pessoa depois dela."""
+    from processo_seletivo.convocacao.application import mensagens_da_renuncia
+    from processo_seletivo.convocacao.application.registro_da_renuncia import tornar_sem_efeito
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_para_convocacao(
+        edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    )
+    motivo = request.POST.get("motivo") or ""
+    conferencia = conferencia_do_texto.exigir(
+        request,
+        acao="renuncia_sem_efeito",
+        compor=lambda: (motivo.strip(), 1, "Fundamento da decisão", "Tornar a renúncia sem efeito"),
+        destino=destino,
+    )
+    if conferencia is not None:
+        return conferencia
+    aceitas = []
+    try:
+        declarado = tornar_sem_efeito(
+            actor=ator,
+            processo_id=edital.processo_id,
+            renuncia_id=renuncia_id,
+            hipotese=request.POST.get("hipotese") or "",
+            motivo=motivo,
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=f"interface-renuncia-{edital_id}",
+            ao_concluir=lambda decisao: aceitas.append(
+                mensagens_da_renuncia.avisar_sem_efeito(
+                    decisao,
+                    endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
+                )
+            ),
+        )
+        request.session["resultado_da_convocacao"] = {**declarado, "avisada": any(aceitas)}
+        request.session["acao_da_convocacao"] = "renuncia_sem_efeito"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")

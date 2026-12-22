@@ -1,0 +1,20 @@
+{% extends "correio/base.html" %}
+{% comment %}
+O aviso de renúncia sem efeito, em HTML (208, FR-11243). O porquê de cada escolha está no texto puro,
+que diz o mesmo.
+{% endcomment %}
+{% block titulo_do_documento %}A sua convocação voltou a valer — Edital {{ edital }}{% endblock %}
+{% block preheader %}Entre na Área do candidato para ver o prazo.{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">A sua convocação voltou a valer.</h1>
+<p class="subtitulo">{% for linha in selecao %}{{ linha }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+<p class="texto">A comissão decidiu que a renúncia não tem efeito.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="dados">
+<tr><td class="dado-rotulo">Curso</td><td class="dado-valor">{{ curso }}</td></tr>
+<tr><td class="dado-rotulo">Protocolo da renúncia</td><td class="dado-valor">{{ protocolo }}</td></tr>
+<tr><td class="dado-rotulo">Decisão registrada em</td><td class="dado-valor">{{ quando }}</td></tr>
+</table>
+<p class="texto">Entre na Área do candidato para ver o prazo e o motivo.</p>
+<p class="texto">Em caso de dúvida, fale com o atendimento{% if atendimento %}: {{ atendimento }}{% endif %}.</p>
+{% include "correio/_botao.html" with endereco=endereco rotulo="Ver a convocação" %}
+{% endblock %}

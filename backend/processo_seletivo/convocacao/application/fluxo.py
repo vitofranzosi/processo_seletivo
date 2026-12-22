@@ -281,6 +281,20 @@ def _impedimento(leitura, forma):
     return None
 
 
+def _renuncia_no_gesto(inscricoes):
+    """O lote para quando um titular renunciou pelo portal (208, D-009), nomeando a pessoa.
+
+    Pular e seguir furaria a ordem: a renúncia ainda pode ser tornada sem efeito.
+    """
+    from processo_seletivo.convocacao.application.renuncia import recusar_a_espera
+
+    try:
+        recusar_a_espera(list(inscricoes), fazer="convocar")
+    except DomainError as recusa:
+        return {"codigo": recusa.code, "detalhe": recusa.detail}
+    return None
+
+
 def _conferir(previa, assinatura):
     if (assinatura or "") != previa["assinatura"]:
         raise DomainError(
@@ -338,7 +352,7 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
             else ""
         ),
         "forma": forma,
-        "impedimento": _impedimento(leitura, forma),
+        "impedimento": _impedimento(leitura, forma) or _renuncia_no_gesto(titulares.pessoas),
         "eventos": eventos_do_cronograma(versao, agora=agora),
         "versao": versao,
         "assinatura": alcance.assinatura(
