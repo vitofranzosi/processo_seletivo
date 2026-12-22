@@ -371,6 +371,11 @@ COMUNICADOS_DO_EDITAL = os.getenv("COMUNICADOS_DO_EDITAL", "true").lower() == "t
 # publicada continua valendo (FR-9693), porque uma chave que retomasse as inscrições seria uma
 # retomada sem ato.
 SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower() == "true"
+# A renúncia à vaga (208, FR-11280): o alcance da desistência em todas as listas do Perfil, a
+# desistência depois do aceite na gestão e a oferta no portal. Ligada aqui e **desligada em
+# produção**, até as validações institucionais da spec. Governa o que se grava daqui em diante: a
+# renúncia já confirmada continua legível e registrável com ela desligada (FR-11283).
+RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
 # herda o padrão: a marca entrou versionada, mas o template com ela espera a aprovação da
 # comunicação (SC-1054). Desligada, a tela diz que a peça está em

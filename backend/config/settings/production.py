@@ -530,3 +530,16 @@ if os.getenv("DJANGO_TRUST_PROXY_SSL_HEADER", "false").lower() == "true":
 # suspensão some só da gestão — a já publicada continua parando o recebimento (FR-9693).
 COMUNICADOS_DO_EDITAL = _booleano("COMUNICADOS_DO_EDITAL", "true")
 SUSPENSAO_DAS_INSCRICOES = _booleano("SUSPENSAO_DAS_INSCRICOES", "true")
+
+# A renúncia à vaga (208, FR-11280, FR-11281): **desligada em produção** até a Procuradoria e o
+# Cefor responderem às perguntas marcadas com ● na spec. Ligar é ato de quem implanta, e exige citar
+# o registro das respostas: uma variável só se ligaria por engano, e o ato que ela libera é
+# definitivo para a pessoa.
+RENUNCIA_A_VAGA = _booleano("RENUNCIA_A_VAGA", "false")
+RENUNCIA_A_VAGA_VALIDACAO = os.getenv("RENUNCIA_A_VAGA_VALIDACAO", "").strip()
+_exigir(
+    not RENUNCIA_A_VAGA or bool(RENUNCIA_A_VAGA_VALIDACAO),
+    "RENUNCIA_A_VAGA_VALIDACAO",
+    "ligar a renúncia à vaga em produção exige a referência do registro das validações "
+    "institucionais (PN-1 a PN-4 e PN-6 da spec 208).",
+)

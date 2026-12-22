@@ -13,6 +13,14 @@ decisão*, em *Clarifications* —, e **não se reabrem**. Cada requisito altera
 (D-001 a D-017) continuam sujeitas à revisão do PR. A **validação institucional** do envio está nas
 pendências PI-1 a PI-6, que condicionam só a habilitação do envio.
 
+> **Emenda de 22/12/2026 — a desistência pelo portal passou à [`208`](../208-renuncia-a-vaga/spec.md).** O
+> usuário reviu a *6ª decisão*: confirmada, a renúncia não pode ser cancelada pela pessoa. Com ela cai a
+> *7ª*, que se apoiava no cancelamento. As US5 e US6 e os requisitos das seções E e F, que não chegaram a
+> ser implementados, são **substituídos** pela `208`; o texto deles fica abaixo como história, com a marca em
+> cada alínea. Seguem nesta spec o próximo passo, o contato, a mensagem e o aviso do desfecho (US1 a US4,
+> US7 e US8). A correspondência, requisito a requisito, está na
+> [rastreabilidade da `208`](../208-renuncia-a-vaga/rastreabilidade.md).
+
 > **Status anterior, de 11/11/2026 (PR #485), preservado:** *"Rascunho, só a spec. Não há plano,
 > tarefas nem código. As propostas de desenho (D-001 a D-014, ao fim) estão sujeitas à revisão do PR,
 > e as nove perguntas ao usuário (P-1 a P-9, em Perguntas ao usuário) estão abertas. Onde uma
@@ -154,10 +162,14 @@ revista, com a redação anterior preservada.
 - Q (P-6): O pedido de desistência pode ser cancelado? → A: **Sim, enquanto a comissão não tiver
   registrado o desfecho.** Pedido e cancelamento preservam o histórico. A tela deixa claro que
   **solicitar a desistência ainda não é ter a desistência efetivada**. *(6ª decisão)*
+  **Revista pelo usuário em 22/12/2026** (`208`): depois da confirmação formal, a pessoa não cancela
+  sozinha; a comissão analisa as situações excepcionais.
 - Q (P-7): Com o pedido pendente, o envio de documentos fica suspenso? → A: **Não.** Os envios
   previstos nas regras vigentes continuam permitidos enquanto o pedido estiver pendente; o prazo não é
   suspenso nem prorrogado; o candidato não é bloqueado enquanto ainda pode cancelar o pedido e cumprir
   a convocação. *(7ª decisão)*
+  **Revista em 22/12/2026 pela `208`**, como consequência da nova 6ª decisão: a razão dela era poder
+  cancelar e cumprir. Quem renunciou não envia mais, salvo se a comissão tornar a renúncia sem efeito.
 - Q (P-8): A opção de avisar vem marcada? → A: **Desmarcada por padrão**, com solicitação explícita.
   A confirmação distingue **aviso solicitado** de **aviso enviado**. *(8ª decisão)*
 - Q (P-9): O portal diz que a documentação foi disponibilizada ao setor? → A: **Sem aviso específico
@@ -301,6 +313,8 @@ o despacho não tem o que enviar (FR-6430, FR-6437 e FR-6438). O envio fica impl
 
 ## O que o pedido de desistência muda, e o que não muda
 
+> **Substituída pela [`208`](../208-renuncia-a-vaga/spec.md) em 22/12/2026.** Fica como história.
+
 *Acrescida em 2026-11-11.* O pedido é registro novo, da pessoa, sobre a chamada (D-009). **Pedir não
 é desistir** (6ª decisão): até a comissão registrar o desfecho, a convocação continua a mesma.
 
@@ -327,6 +341,11 @@ o despacho não tem o que enviar (FR-6430, FR-6437 e FR-6438). O envio fica impl
 *Acrescida em 2026-11-11.*
 
 **Com a `152`** (prevenção nos atos irreversíveis):
+
+> **Emenda de 22/12/2026:** onde esta seção fala do pedido de desistência, vale a
+> [`208`](../208-renuncia-a-vaga/spec.md): com a renúncia à espera, nenhum outro desfecho se registra (FR-11234
+> da `208`), e a ciência do pedido deixa de existir. O resto continua.
+
 
 - **O seletor do desfecho continua sem espécie pré-escolhida** (FR-5839 da `152`). O atalho
   *"Registrar a desistência pedida"* não é o seletor: é gesto próprio, como o atalho de indeferimento
@@ -374,7 +393,7 @@ o despacho não tem o que enviar (FR-6430, FR-6437 e FR-6438). O envio fica impl
 | `118` | FR-3740 | *(acrescida em 2026-11-13)* o fundamento da convocação em duas camadas, e a espécie dita na linha da chamada |
 | `121` | FR-3883 | o prazo da mensagem inicial sem *"contado do envio desta mensagem"*, e o atendimento omitido sem canal |
 | `125` | FR-3993 | a prévia mostra as duas camadas, como o portal as mostrará |
-| `050` | FR-878 | o lote do não atendimento deixa de fora quem tem pedido de desistência pendente |
+| `050` | FR-878 | o lote do não atendimento deixa de fora quem tem pedido de desistência pendente *(em 22/12/2026, a `208` assume esta revisão, com a renúncia à espera)* |
 
 **Sem mudança de redação, e por quê**: a FR-6206 da `154` (a FR-3750 revista mantém o título, o
 rótulo e a frase de que o registro não é matrícula, bolsa nem contrato); a FR-5813 e a FR-5839 da
@@ -500,6 +519,8 @@ atendimento institucional"*.
 
 ### User Story 5 — Fábio pede a desistência pelo portal (Priority: P2)
 
+> **Substituída pela [`208`](../208-renuncia-a-vaga/spec.md) em 22/12/2026**, antes de implementada.
+
 Fábio foi convocado e não quer a vaga. No fim da página da convocação há *"Desistir desta
 convocação"*. A página seguinte diz o que o pedido faz e o que não faz, pede que ele confirme que
 entendeu, e registra o pedido com data, hora e protocolo. A convocação passa a dizer que o pedido foi
@@ -534,6 +555,8 @@ vê; a trilha tem o pedido, sem endereço; nenhum desfecho foi registrado.
 ---
 
 ### User Story 6 — A comissão homologa o pedido ao registrar a desistência (Priority: P2)
+
+> **Substituída pela [`208`](../208-renuncia-a-vaga/spec.md) em 22/12/2026**, antes de implementada.
 
 O cartão de Fábio na condução da convocação diz *"Pedido de desistência pelo portal em ‹data›"* e
 oferece *"Registrar a desistência pedida"*, que abre o registro do desfecho com a desistência
@@ -820,10 +843,10 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
 
 #### E. A desistência pelo portal: o pedido
 
-- **FR-6418**: A página da convocação MUST oferecer *"Desistir desta convocação"* à pessoa cuja
+- **FR-6418** *(substituída pelas FR-11210, FR-11211 e FR-11225 da `208`, em 2026-12-22)*: A página da convocação MUST oferecer *"Desistir desta convocação"* à pessoa cuja
   convocação vigente está visível no portal, sem desfecho e sem pedido pendente, com o Processo fora de
   estado final. A oferta MUST ser link secundário, no fim da página, e nunca a ação principal.
-- **FR-6419** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6419** *(substituída pelas FR-11220 a FR-11227 da `208`, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   O link MUST levar a uma página de confirmação que diga, nesta ordem: que o pedido vai
   à comissão; que **pedir ainda não é desistir** — a desistência só vale quando a comissão a
   registrar; que, registrada, ela encerra a convocação e não se desfaz pelo portal; que o pedido não
@@ -840,12 +863,12 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   >
   > *Por que mudou:* a 6ª decisão (deixar claro que solicitar a desistência ainda não é tê-la efetivada) e a 7ª (os envios continuam).
 
-- **FR-6420**: O pedido MUST ser gravado com a convocação, a inscrição, a credencial que o fez, o
+- **FR-6420** *(substituída pelas FR-11230 e FR-11232 da `208`, em 2026-12-22)*: O pedido MUST ser gravado com a convocação, a inscrição, a credencial que o fez, o
   instante e um protocolo, em registro que não se altera nem se exclui, e MUST ser recusado sem a
   ciência, com a convocação já desfechada, com pedido pendente, com o Processo em estado final ou com
   a convocação fora do portal. O comando MUST correr sob a trava da convocação e com chave de
   idempotência.
-- **FR-6421** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6421** *(substituída pelas FR-11231 e FR-11233 da `208`, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   Com pedido pendente, a página MUST dizer *"Pedido de desistência enviado em ‹data e
   hora›, protocolo ‹protocolo›. A desistência ainda não foi registrada: até a comissão registrá-la, a
   sua convocação continua, com o mesmo prazo, e você pode cancelar o pedido."*, MUST continuar
@@ -861,7 +884,7 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   >
   > *Por que mudou:* a 7ª decisão: os envios previstos nas regras vigentes continuam permitidos enquanto o pedido estiver pendente, e o prazo não se suspende nem se prorroga. A redação anterior, que suspendia o envio, adotava a recomendação de P-7, que o usuário não aceitou.
 
-- **FR-6422** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6422** *(substituída pelas FR-11231 e FR-11255 da `208`, que **revogam** o cancelamento pela pessoa, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   Com pedido pendente, a página MUST oferecer *"Cancelar o pedido de desistência"*, com
   confirmação. O cancelamento MUST ser gravado como registro próprio, que não altera nem exclui o
   pedido; o pedido cancelado MUST continuar no histórico da convocação, na gestão, com o
@@ -875,11 +898,11 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   >
   > *Por que mudou:* a 6ª decisão: cancelar enquanto a comissão não tiver registrado o desfecho, com o pedido e o cancelamento preservados no histórico.
 
-- **FR-6423**: O pedido e o cancelamento MUST entrar na trilha, sem endereço de e-mail.
+- **FR-6423** *(substituída pela FR-11270 da `208`, em 2026-12-22)*: O pedido e o cancelamento MUST entrar na trilha, sem endereço de e-mail.
 
 #### F. A desistência pelo portal: a homologação
 
-- **FR-6424** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6424** *(substituída pelas FR-11250 e FR-11251 da `208`, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   Na condução da convocação, o cartão da pessoa com pedido pendente MUST mostrar *"Pedido
   de desistência pelo portal em ‹data e hora›"* e oferecer *"Registrar a desistência pedida"* a quem
   pode registrar desfecho. O atalho MUST ser gesto próprio, e não o seletor do desfecho (D-016): a
@@ -896,7 +919,7 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   >
   > *Por que mudou:* encontro com a `152`: a FR-5839 dela proíbe espécie pré-escolhida no seletor, e o atalho precisa ser dito como gesto próprio.
 
-- **FR-6425** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6425** *(substituída pelas FR-11234 e FR-11252 da `208`, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   Registrar o desfecho de uma convocação com pedido pendente MUST encerrar o pedido como
   **homologado**, se o desfecho for a desistência expressa, ou como **encerrado por outro desfecho**,
   nos demais casos. Na confirmação de qualquer outro desfecho individual, a tela MUST dizer que há
@@ -912,9 +935,9 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   >
   > *Por que mudou:* encontro com a `152`: o indeferimento com o prazo em curso já pede uma ciência, e as duas precisam conviver.
 
-- **FR-6426**: O registro do não atendimento dos vencidos em lote MUST deixar de fora a pessoa com
+- **FR-6426** *(substituída pela FR-11234 da `208`, em 2026-12-22)*: O registro do não atendimento dos vencidos em lote MUST deixar de fora a pessoa com
   pedido pendente, contada à parte como *"pedido de desistência pendente"*.
-- **FR-6427** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6427** *(substituída pela FR-11253 da `208`, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   O *"O que fazer agora"* da condução MUST derivar a providência *"Registrar a desistência
   pedida pelo portal"* enquanto houver pedido pendente no recorte, do mesmo cálculo do cartão, como
   providência *Pendente* de quem pode registrar desfecho, na ordem da FR-4082 da `127`, uma só por
@@ -926,9 +949,9 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   >
   > *Por que mudou:* encontro com a `153`, que acrescentou providências ao mesmo nível 1: a desta spec precisa da posição na ordem fixa da `127`.
 
-- **FR-6443** *(acrescida em 2026-11-11, pelas decisões do usuário)*: Com pedido pendente, o cartão MUST mostrar o pedido e o atalho antes de
+- **FR-6443** *(substituída pela FR-11250 da `208`, em 2026-12-22)* *(acrescida em 2026-11-11, pelas decisões do usuário)*: Com pedido pendente, o cartão MUST mostrar o pedido e o atalho antes de
   qualquer outra indicação de desfecho, inclusive a do não atendimento da FR-5809 da `152`.
-- **FR-6444** *(acrescida em 2026-11-11, pelas decisões do usuário)*: A confirmação de encerrar o Edital e a de encerrar o Processo MUST advertir
+- **FR-6444** *(substituída pela FR-11254 da `208`, em 2026-12-22)* *(acrescida em 2026-11-11, pelas decisões do usuário)*: A confirmação de encerrar o Edital e a de encerrar o Processo MUST advertir
   dos pedidos de desistência pendentes, com a contagem e o caminho para a condução, ao lado da
   advertência da FR-6124 e da FR-6128 da `153`. A advertência MUST NOT impedir o encerramento
   (D-017).
@@ -1063,7 +1086,7 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   de qualquer data técnica, protocolo ou fundamento.
 - **UX-621**: O fundamento recolhido MUST abrir pelo teclado, anunciar o estado (aberto ou fechado) e
   não ter rolagem horizontal a 375 px.
-- **UX-622** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **UX-622** *(substituída pelas UX-2900 e UX-2901 da `208`, em 2026-12-22)* *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
   *"Desistir desta convocação"* MUST ter aparência de link secundário, sem a cor de ação
   principal nem a de perigo, e a confirmação MUST ter o botão *"Enviar o pedido de desistência"* e o
   caminho de volta *"Voltar à convocação"*, este primeiro na ordem do teclado. *"Cancelar o pedido de
@@ -1094,6 +1117,7 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   se exclui; o estado (pendente, cancelado, homologado, encerrado por outro desfecho) sai dos
   registros que o sucedem.
 - **Cancelamento do pedido**: o registro da pessoa que desfaz o próprio pedido antes do desfecho.
+- *(As duas entidades acima são substituídas pela renúncia e pela decisão da comissão, da `208`, em 2026-12-22.)*
 - **Aviso do desfecho**: um aviso no registro da `066`, de origem *desfecho*, com um destinatário, ligado
   ao desfecho que o motivou.
 
@@ -1110,10 +1134,10 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   menos quatro dizem, pela tela do não atendimento, o que aconteceu e quando.
 - **SC-2122**: Em 100% das telas da convocação e do resultado com canal declarado, o contato aparece
   como link; em nenhuma aparece *"o atendimento institucional"*.
-- **SC-2123**: Toda desistência registrada a partir de pedido pelo portal cita o protocolo do pedido, e
+- **SC-2123** *(substituído pelo SC-5004 da `208`, em 2026-12-22)*: Toda desistência registrada a partir de pedido pelo portal cita o protocolo do pedido, e
   todo pedido termina homologado, cancelado ou encerrado por outro desfecho — nenhum vira desfecho sem
   registro da comissão.
-- **SC-2124**: Repetida a etapa E do estudo, a desistência de Cecília tem pedido no sistema, com
+- **SC-2124** *(substituído pelo SC-5002 da `208`, em 2026-12-22)*: Repetida a etapa E do estudo, a desistência de Cecília tem pedido no sistema, com
   instante e protocolo, antes do desfecho.
 - **SC-2125**: Com a habilitação desligada, zero aviso de desfecho é gravado ou enviado, e as telas do
   portal são idênticas, letra a letra, às da habilitação ligada.
@@ -1125,7 +1149,7 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   *"contado do envio"*.
 - **SC-2129** *(acrescido em 2026-11-11)*: Num Edital sem a seção aplicável preenchida, nenhuma tela do
   aceite fala de matrícula, bolsa ou contratação como próximo passo.
-- **SC-2130** *(acrescido em 2026-11-11)*: Com pedido pendente, o vencimento e o que a pessoa pode
+- **SC-2130** *(substituído pela FR-11233 da `208`, em 2026-12-22)* *(acrescido em 2026-11-11)*: Com pedido pendente, o vencimento e o que a pessoa pode
   enviar são, em 100% dos casos, os mesmos de antes do pedido.
 - **SC-2131** *(acrescido em 2026-11-11)*: Com a habilitação ligada, só os desfechos registrados com a
   opção marcada produzem aviso, e nenhuma tela diz *"enviado"* antes de o despacho registrar a
@@ -1202,12 +1226,18 @@ nada foi decidido. Alternativa: pedido irrevogável pelo portal, e a reconsidera
 comissão.
 
 > **Resposta (6ª decisão):** sim, enquanto a comissão não tiver registrado o desfecho, com pedido e cancelamento no histórico, e a tela diz que pedir ainda não é desistir. Revistas a FR-6419, a FR-6421 e a FR-6422.
+>
+> **Revista em 22/12/2026, pelo usuário:** não, depois da confirmação formal. *"O candidato precisa entender que
+> está formalizando uma renúncia, e não apenas manifestando uma intenção de desistir."* Passa a valer a
+> alternativa que esta pergunta descrevia: definitivo pelo portal, com a comissão tratando a exceção (`208`).
 
 **P-7 — Enviar documento com o pedido pendente.** *Recomendado:* **não**: o envio fica suspenso até o
 cancelamento, porque enviar e desistir ao mesmo tempo deixa a comissão sem saber o que vale. O prazo
 corre do mesmo jeito. Alternativa: o envio continua oferecido, com aviso.
 
 > **Resposta (7ª decisão):** os envios previstos nas regras vigentes continuam permitidos; o prazo não é suspenso nem prorrogado. **Contrária à recomendação.** Revista a FR-6421.
+>
+> **Revista em 22/12/2026 pela `208`**, como consequência da nova 6ª decisão: os envios param com a renúncia.
 
 **P-8 — A opção de avisar no registro do desfecho.** *Recomendado:* **marcada por padrão**,
 desmarcável. Alternativa: desmarcada por padrão. A marcada faz o aviso ser a regra quando a
@@ -1277,11 +1307,15 @@ verdade: não há canal configurado.
 
 #### D-006 — Desistir é pedido, e o desfecho continua da comissão
 
+> *Em 22/12/2026:* o desfecho continua da comissão; o que muda é a natureza do ato da pessoa, que passa a ser definitivo.
+
 Um desfecho por convocação, registrado por quem pode registrá-lo (FR-273 da `019`). O pedido é a
 prova da manifestação, e o desfecho a cita. Assim a desistência deixa de ser registrada sem prova, e o
 pedido nunca é um desfecho automático.
 
 #### D-007 — Sem motivo no pedido
+
+> *Em 22/12/2026:* mantida na `208`.
 
 Um campo de motivo coletaria o que a pessoa escrever — saúde, trabalho, família —, que a comissão não
 precisa para registrar a desistência e o sistema passaria a guardar. Minimização (Princípio III da
@@ -1289,15 +1323,21 @@ Constituição).
 
 #### D-008 — Sem recibo por e-mail do pedido
 
+> *Em 22/12/2026:* revista: o usuário pediu comprovante no portal e por e-mail.
+
 O comprovante é a própria página, com instante e protocolo. Um recibo por e-mail seria uma sétima
 situação da FR-084 da `010`, com o mesmo parecer pendente. Se o usuário quiser, entra como incremento.
 
 #### D-009 — O pedido é da chamada
 
+> *Em 22/12/2026:* revista: a renúncia é da inscrição no curso, e guarda a chamada.
+
 Como o limite diário da `134`, o pedido pertence à chamada (a raiz), e não à convocação vigente: a
 correção por sucessão não o perde nem abre um segundo.
 
 #### D-010 — O pedido vale depois do vencimento
+
+> *Em 22/12/2026:* mantida na `208`.
 
 Até o desfecho, a convocação é da comissão decidir, e a manifestação da pessoa ajuda a decidir certo.
 Depois do vencimento, sem o pedido, o registro seria o não atendimento, que descreve outro fato.
@@ -1315,6 +1355,8 @@ quando mais importa.
 
 #### D-013 — O lote do não atendimento deixa de fora quem pediu desistência
 
+> *Em 22/12/2026:* mantida na `208`.
+
 Registrar o não atendimento de quem pediu para desistir registraria um fato diferente do que
 aconteceu. A pessoa fica para o atalho da desistência pedida.
 
@@ -1325,17 +1367,23 @@ O prazo é a data informada no ato, e o envio só o põe em curso (o achado do r
 
 #### D-015 — O pedido não muda a convocação *(acrescida em 2026-11-11)*
 
+> *Em 22/12/2026:* revista: os envios param e o aviso de pendência deixa a pessoa de fora.
+
 Pedir não é desistir (6ª decisão), e a pessoa pode cancelar e cumprir (7ª decisão). Por isso o prazo,
 os envios, a conferência e o aviso de pendência da `134` continuam como estavam: tirá-la do aviso de
 pendência a deixaria sem saber de uma correção justamente quando ainda pode voltar atrás.
 
 #### D-016 — O atalho da desistência pedida é gesto próprio *(acrescida em 2026-11-11)*
 
+> *Em 22/12/2026:* mantida na `208`.
+
 A FR-5839 da `152` proíbe espécie pré-escolhida no seletor, para que ninguém registre por inércia a
 única espécie oferecida. O atalho não é o seletor: nasce de um pedido registrado, nomeia a espécie no
 botão e passa pela conferência do texto, como o atalho de indeferimento da `152`.
 
 #### D-017 — Encerrar com pedido pendente adverte, e não impede *(acrescida em 2026-11-11)*
+
+> *Em 22/12/2026:* mantida na `208`.
 
 O encerramento fecha a escrita, e o pedido pendente ficaria sem homologação. Impedir encerrar por
 pedido de candidato daria a ele um veto sobre o calendário do certame; a advertência, ao lado da da

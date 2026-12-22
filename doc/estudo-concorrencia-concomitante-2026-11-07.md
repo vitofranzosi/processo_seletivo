@@ -412,7 +412,7 @@ uma tem a recomendação da revisão, e **nenhuma está fechada**.
 
 | Decisão | Perguntas | Recomendação da revisão | Estado |
 |---|---|---|---|
-| **DC1. Alcance dos desfechos** | QC1 a QC5 | Desistência expressa e inércia alcançam todas as listas da mesma Inscrição, no mesmo Perfil e marco. O indeferimento exige causa, porque condição de cotista e documentação geral têm consequências diferentes. O não atendimento precisa de decisão expressa. | aberta |
+| **DC1. Alcance dos desfechos** | QC1 a QC5 | Desistência expressa e inércia alcançam todas as listas da mesma Inscrição, no mesmo Perfil e marco. O indeferimento exige causa, porque condição de cotista e documentação geral têm consequências diferentes. O não atendimento precisa de decisão expressa. | **respondida em parte em 22/12/2026**: só a QC1, pela [`208`](../specs/208-renuncia-a-vaga/spec.md); QC2 a QC5 seguem abertas |
 | **DC2. Preferência entre ampla e reservada** | QC6, QC7 e QC11, decididas juntas | Fechar só depois de ler a Resolução CS nº 10/2017. A QC6 pergunta se quem sai da ampla volta à reservada. A QC7 pergunta se quem ocupa a reservada migra quando a ampla o alcança. | aberta |
 | **DC3. Chamadas simultâneas e acervo** | QC8, QC10 e QC13 | Uma chamada em aberto por Inscrição no Perfil e marco. Inventariar os registros antes de aplicar a mudança, e dizer expressamente como os atos anteriores serão lidos. | aberta |
 
@@ -423,6 +423,9 @@ A QC9 (contar pessoas distintas) e a QC12 (o escopo) dependem das três.
 1. **QC1.** A **desistência expressa** registrada numa lista alcança só aquela vaga, só aquela lista,
    ou a pessoa no certame, isto é, todas as listas dela no mesmo Perfil e marco? *Recomendação: a
    pessoa no certame. O 8.8 fala em "desista de realizar o curso".*
+   **Respondida pelo usuário em 22/12/2026:** todas as listas da mesma Inscrição, no mesmo Perfil. A
+   [`208`](../specs/208-renuncia-a-vaga/spec.md) a implementa daqui em diante, com inventário do acervo; a
+   compatibilidade com as normas de reserva fica como pendência institucional dela.
 2. **QC2.** O **cancelamento por inércia** (11.3, "considerado desistente") segue a mesma resposta da
    QC1? *Recomendação: sim.*
 3. **QC3.** O **não atendimento** à convocação numa lista encerra a pessoa nas outras? Não há texto.
