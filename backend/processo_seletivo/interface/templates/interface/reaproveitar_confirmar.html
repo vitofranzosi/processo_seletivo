@@ -26,6 +26,7 @@ mesma decisão que o portal já tomou para a mudança de modalidade (009, FR-031
     {% endcomment %}
     {% if descarte.teto %}<li>O teto de {{ descarte.teto }} inscriç{{ descarte.teto|pluralize:"ão,ões" }} por candidato</li>{% endif %}
     {% if descarte.requerimento %}<li>O Requerimento de Matrícula {{ descarte.requerimento|momento_do_requerimento }} e o texto da declaração</li>{% endif %}
+    {% if descarte.municipio %}<li>A pergunta sobre o município em que o candidato mora</li>{% endif %}
   </ul>
   <p>Número, ano, título, descrição e Processo Seletivo do Edital <strong>não</strong> mudam, e nada
     do certame é tocado: este Edital nunca foi publicado.</p>
@@ -40,7 +41,7 @@ mesma decisão que o portal já tomou para a mudança de modalidade (009, FR-031
     {{ origem.resumo.eventos }} evento{{ origem.resumo.eventos|pluralize }},
     {{ origem.resumo.documentos }} documento{{ origem.resumo.documentos|pluralize }} e
     {{ origem.resumo.anexos }} anexo{{ origem.resumo.anexos|pluralize }}{% with inscricao=origem.resumo.inscricao %}{% if inscricao.max_inscricoes_por_candidato or inscricao.requerimento_momento %};
-    {% if inscricao.max_inscricoes_por_candidato %}teto de {{ inscricao.max_inscricoes_por_candidato }} inscriç{{ inscricao.max_inscricoes_por_candidato|pluralize:"ão,ões" }} por candidato{% if inscricao.requerimento_momento %} e {% endif %}{% endif %}{% if inscricao.requerimento_momento %}Requerimento de Matrícula {{ inscricao.requerimento_momento|momento_do_requerimento }}{% endif %}{% else %}; sem teto de inscrições e sem Requerimento de Matrícula{% endif %}{% endwith %}.</p>
+    {% if inscricao.max_inscricoes_por_candidato %}teto de {{ inscricao.max_inscricoes_por_candidato }} inscriç{{ inscricao.max_inscricoes_por_candidato|pluralize:"ão,ões" }} por candidato{% if inscricao.requerimento_momento %} e {% endif %}{% endif %}{% if inscricao.requerimento_momento %}Requerimento de Matrícula {{ inscricao.requerimento_momento|momento_do_requerimento }}{% endif %}{% else %}; sem teto de inscrições e sem Requerimento de Matrícula{% endif %}{% if inscricao.solicita_municipio %}; e a pergunta sobre o município em que o candidato mora{% endif %}{% endwith %}.</p>
   <p><a class="acao" href="{% url 'portal:selecao' origem.id %}" target="_blank" rel="noopener">Ver o
     Edital <span class="oculto">{{ origem.number }}/{{ origem.year }} em nova aba</span></a></p>
 </section>

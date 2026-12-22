@@ -1078,6 +1078,7 @@ SEM_INSCRICAO_DECLARADA = {
     "max_inscricoes_por_candidato": None,
     "requerimento_momento": "",
     "requerimento_declaracao": "",
+    "solicita_municipio": False,
 }
 
 
@@ -1168,6 +1169,7 @@ def test_o_que_sera_descartado_conta_o_rascunho_do_destino(destino, origem, elab
         "anexos": 0,
         "teto": None,
         "requerimento": "",
+        "municipio": False,
     }
 
     copiado = copiar(destino, origem, elaborador)

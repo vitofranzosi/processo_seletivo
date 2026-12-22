@@ -1145,7 +1145,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 11 com a 194**: a `inscricoes/0011` cria as duas tabelas append-only da
         # suspensão e da retomada das inscrições, os gatilhos delas e o que recusa a segunda
         # suspensão aberta (FR-9602, FR-9683). Só cria: nenhuma coluna em tabela existente.
-        "inscricoes": 11,
+        # **Sobe para 12 com a 205**: a `inscricoes/0012` acrescenta onde a pessoa mora — a espécie
+        # da resposta e o município —, com a restrição que recusa meia resposta. Colunas com padrão
+        # vazio, que é "não perguntado", sem percorrer linha (FR-10912, FR-10917).
+        "inscricoes": 12,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o
@@ -1163,7 +1166,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 6 com a 187**: a `processos/0006` acrescenta `validade` ao Edital — a regra de
         # validade do processo seletivo, anulável. Não percorre linha: todo Edital existente fica
         # "não estruturado", que é a verdade sobre ele (187, FR-8903).
-        "processos": 6,
+        # **Sobe para 7 com a 205**: a `processos/0007` acrescenta `solicita_municipio` ao Edital —
+        # se o certame pergunta em que município o candidato mora. Todo Edital existente fica com
+        # "não", que é a verdade sobre ele (205, FR-10900, FR-10905).
+        "processos": 7,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato

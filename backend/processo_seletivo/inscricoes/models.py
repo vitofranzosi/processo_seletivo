@@ -51,6 +51,14 @@ class Inscricao(models.Model):
     # uma cópia no rascunho divergiria da correção feita em "Seus dados". Nula nas enviadas antes
     # da `180`.
     data_nascimento = models.DateField(null=True, blank=True)
+    # **Onde a pessoa mora, quando o Edital pergunta** (205, FR-10912). A espécie separa as três
+    # respostas possíveis da ausência delas: `""` é o rascunho sem resposta ou o Edital que não
+    # perguntou, e nunca "preferiu não informar". O nome e o código são os da lista oficial no dia
+    # da resposta — a enviada não os relê. Congela com o resto da linha, pelo gatilho da `0007`.
+    residencia_especie = models.CharField(max_length=15, blank=True, default="")
+    residencia_codigo_ibge = models.CharField(max_length=7, blank=True, default="")
+    residencia_municipio = models.CharField(max_length=120, blank=True, default="")
+    residencia_uf = models.CharField(max_length=2, blank=True, default="")
     # O que o candidato viu e confirmou durante o preenchimento (FR-059a) e o que ele aceitou no
     # envio (FR-058). São duas coisas, e confundi-las faria o aviso de Retificação se repetir para
     # sempre ou nunca aparecer.
@@ -125,6 +133,22 @@ class Inscricao(models.Model):
             models.CheckConstraint(
                 condition=Q(status="RASCUNHO") | Q(cpf_normalizado__regex=r"^[0-9]{11}$"),
                 name="ck_inscricao_submetida_com_cpf",
+            ),
+            # Município só com a espécie que o tem, e então com os três dados dele (205): meio
+            # município não se conta, e "prefere não informar" com cidade ao lado se contradiz.
+            models.CheckConstraint(
+                condition=(
+                    Q(residencia_especie="MUNICIPIO", residencia_codigo_ibge__regex=r"^[0-9]{7}$")
+                    & ~Q(residencia_municipio="")
+                    & ~Q(residencia_uf="")
+                )
+                | Q(
+                    residencia_especie__in=["", "EXTERIOR", "NAO_INFORMADA"],
+                    residencia_codigo_ibge="",
+                    residencia_municipio="",
+                    residencia_uf="",
+                ),
+                name="ck_inscricao_residencia",
             ),
         ]
         indexes = [models.Index(fields=["edital", "status"])]

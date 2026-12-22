@@ -46,6 +46,7 @@ e `role=alert` sozinho não anuncia o que já veio no HTML da resposta.
              autocomplete="tel" inputmode="tel" maxlength="16"
              placeholder="(27) 99999-0000">
     </p>
+    {% if onde_mora %}{% include "portal/_onde_mora.html" %}{% endif %}
   </section>
 
   {% if modalidade_unica %}
@@ -121,4 +122,5 @@ de enviar arquivo nenhum — quem obedecia à página era recusado por ela.
 <script src="{% static 'portal/recusa.js' %}" defer></script>
 <script src="{% static 'portal/arquivo.js' %}" defer></script>
 <script src="{% static 'portal/telefone.js' %}" defer></script>
+{% if onde_mora %}<script src="{% static 'portal/municipio.js' %}" defer></script>{% endif %}
 {% endblock %}

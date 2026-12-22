@@ -2013,6 +2013,8 @@ ROTULO_DO_EXCLUIDO = {
     # precisa ler **em português** por que ele não está lá — sem o rótulo, a tela cairia no caminho
     # normativo e mostraria o identificador técnico.
     (mutabilidade.RAIZ, "matriculationRequest/moment"): "Momento do Requerimento de Matrícula",
+    # A pergunta sobre o município do candidato (205, FR-10907).
+    (mutabilidade.RAIZ, "requestsResidenceMunicipality"): "Município e estado do candidato",
     (
         mutabilidade.RAIZ,
         "coincidentCpfRule/effectiveRegistrationRule",

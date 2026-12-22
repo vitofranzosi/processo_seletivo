@@ -229,6 +229,9 @@ ATRIBUICOES = "atribuições"
 PERIODO = "período de inscrições"
 DADOS_DECLARADOS = "dados declarados"
 TETO = "teto de inscrições"
+# A frase sobre o município do candidato (205, FR-10906): depois do teto, porque as duas dizem como
+# é a inscrição, e antes do lembrete, que manda ler outra seção.
+MUNICIPIO_DO_CANDIDATO = "município do candidato"
 LEMBRETE_DO_REQUERIMENTO = "lembrete do Requerimento"
 REGRAS_DOS_MARCOS = "regras de classificação"
 DADOS_DO_SORTEIO = "dados do sorteio"
@@ -288,7 +291,14 @@ APRESENTACAO: tuple[SecaoApresentada, ...] = (
     SecaoApresentada(
         "Como se inscrever?",
         "inscricao",
-        partes=(PERIODO, DADOS_DECLARADOS, TETO, LEMBRETE_DO_REQUERIMENTO, "atendimento-pcd"),
+        partes=(
+            PERIODO,
+            DADOS_DECLARADOS,
+            TETO,
+            MUNICIPIO_DO_CANDIDATO,
+            LEMBRETE_DO_REQUERIMENTO,
+            "atendimento-pcd",
+        ),
     ),
     SecaoApresentada(
         "Quais documentos enviar?", "documentos-exigidos", partes=(LEMBRETE_DO_REQUERIMENTO,)

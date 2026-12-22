@@ -44,7 +44,7 @@ outra vez na confirmação — a lista é o requisito, e uma advertência sem n�
 {% endcomment %}
 <div class="aviso" role="alert">
   <p><strong>Este Edital já tem conteúdo composto.</strong> Escolher uma origem aqui
-    <strong>substitui</strong> o que está nele: {% if descarte.perfis %}{{ descarte.perfis }} perfi{{ descarte.perfis|pluralize:"l,s" }}, {% endif %}{% if descarte.eventos %}{{ descarte.eventos }} evento{{ descarte.eventos|pluralize }}, {% endif %}{% if descarte.etapas %}{{ descarte.etapas }} etapa{{ descarte.etapas|pluralize }}, {% endif %}{% if descarte.documentos %}{{ descarte.documentos }} documento{{ descarte.documentos|pluralize }} exigido{{ descarte.documentos|pluralize }}, {% endif %}{% if descarte.secoes %}{{ descarte.secoes }} seç{{ descarte.secoes|pluralize:"ão,ões" }} redigida{{ descarte.secoes|pluralize }}, {% endif %}{% if descarte.anexos %}{{ descarte.anexos }} anexo{{ descarte.anexos|pluralize }}, {% endif %}{% if descarte.teto %}o teto de {{ descarte.teto }} inscriç{{ descarte.teto|pluralize:"ão,ões" }} por candidato, {% endif %}{% if descarte.requerimento %}o Requerimento de Matrícula {{ descarte.requerimento|momento_do_requerimento }}, {% endif %}entre outros. Você confirma antes de qualquer coisa ser trocada.</p>
+    <strong>substitui</strong> o que está nele: {% if descarte.perfis %}{{ descarte.perfis }} perfi{{ descarte.perfis|pluralize:"l,s" }}, {% endif %}{% if descarte.eventos %}{{ descarte.eventos }} evento{{ descarte.eventos|pluralize }}, {% endif %}{% if descarte.etapas %}{{ descarte.etapas }} etapa{{ descarte.etapas|pluralize }}, {% endif %}{% if descarte.documentos %}{{ descarte.documentos }} documento{{ descarte.documentos|pluralize }} exigido{{ descarte.documentos|pluralize }}, {% endif %}{% if descarte.secoes %}{{ descarte.secoes }} seç{{ descarte.secoes|pluralize:"ão,ões" }} redigida{{ descarte.secoes|pluralize }}, {% endif %}{% if descarte.anexos %}{{ descarte.anexos }} anexo{{ descarte.anexos|pluralize }}, {% endif %}{% if descarte.teto %}o teto de {{ descarte.teto }} inscriç{{ descarte.teto|pluralize:"ão,ões" }} por candidato, {% endif %}{% if descarte.requerimento %}o Requerimento de Matrícula {{ descarte.requerimento|momento_do_requerimento }}, {% endif %}{% if descarte.municipio %}a pergunta sobre o município do candidato, {% endif %}entre outros. Você confirma antes de qualquer coisa ser trocada.</p>
 </div>
 {% endif %}
 
@@ -138,7 +138,8 @@ outra vez na confirmação — a lista é o requisito, e uma advertência sem n�
                 {{ origem.resumo.documentos }} documento{{ origem.resumo.documentos|pluralize }} ·
                 {{ origem.resumo.anexos }} anexo{{ origem.resumo.anexos|pluralize }}{% with inscricao=origem.resumo.inscricao %}{% if inscricao.max_inscricoes_por_candidato %} ·
                 teto de {{ inscricao.max_inscricoes_por_candidato }} inscriç{{ inscricao.max_inscricoes_por_candidato|pluralize:"ão,ões" }}{% endif %}{% if inscricao.requerimento_momento %} ·
-                Requerimento de Matrícula {{ inscricao.requerimento_momento|momento_do_requerimento }}{% endif %}{% endwith %}</td>
+                Requerimento de Matrícula {{ inscricao.requerimento_momento|momento_do_requerimento }}{% endif %}{% if inscricao.solicita_municipio %} ·
+                pergunta o município do candidato{% endif %}{% endwith %}</td>
             </tr>
             {% endfor %}
           </tbody>
