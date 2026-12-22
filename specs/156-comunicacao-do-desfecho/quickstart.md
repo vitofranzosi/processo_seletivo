@@ -1,5 +1,8 @@
 # Quickstart: verificar a 156
 
+> **Emenda de 22/12/2026:** o pedido de desistência e o cancelamento dele, aqui descritos, são substituídos pela
+> [`208`](../208-renuncia-a-vaga/spec.md). O resto continua valendo.
+
 Roteiro de verificação, de ponta a ponta. Os dados são fictícios.
 
 ## Pré-requisitos

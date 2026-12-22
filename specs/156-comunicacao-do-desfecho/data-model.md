@@ -1,5 +1,8 @@
 # Data Model: O desfecho da convocação comunicado ao candidato (156)
 
+> **Emenda de 22/12/2026:** o pedido de desistência e o cancelamento dele, aqui descritos, são substituídos pela
+> [`208`](../208-renuncia-a-vaga/spec.md). O resto continua valendo.
+
 Duas tabelas novas na app `convocacao`, uma coluna e uma origem na app `avisos`. Nenhuma tabela
 existente perde dado, e nenhuma linha gravada muda.
 

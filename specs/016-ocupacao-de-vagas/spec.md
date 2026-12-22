@@ -449,6 +449,11 @@ Cada número exibido tem trilha: qual ato o produziu, sobre qual ordem, com qual
   movimento de vaga alcança o recorte depois dela — e apuração obsoleta MUST NOT causar faixa
   seguinte.
 
+  *Emendado em 22/12/2026 pela [`208`](../208-renuncia-a-vaga/spec.md) (FR-11208 dela). O efeito de
+  ocupação, causa que a `019` acrescentou (FR-276 dela), passa a alcançar o recorte também quando
+  nasceu em **outra** lista do mesmo Perfil e vale para todas elas: a desistência expressa. As demais
+  causas não mudam.*
+
 ### Requisitos de apresentação
 
 - **UX-031**: A tela do Perfil MUST dizer, por recorte, os quatro números — publicadas, efetivas,

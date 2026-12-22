@@ -148,30 +148,32 @@ matrícula.
 
 ## Fase 8 — US5: o pedido de desistência pelo portal (P2)
 
+> **Absorvida pela [`208`](../208-renuncia-a-vaga/tasks.md) em 22/12/2026.** Não implementar daqui.
+
 **Teste independente**: pedir, enviar documento com o pedido pendente, cancelar e pedir de novo; nenhum
 desfecho; prazo igual.
 
-- [ ] T027 [US5] Modelos `PedidoDeDesistencia` e `CancelamentoDoPedidoDeDesistencia` em
+- [~] T027 *(absorvida pela `208`)* [US5] Modelos `PedidoDeDesistencia` e `CancelamentoDoPedidoDeDesistencia` em
   `convocacao/models.py` (append-only, sem motivo) e a migration `convocacao/migrations/0008_pedido_de_desistencia.py`
   com os gatilhos, no molde da `0007` — data-model, R-007
-- [ ] T028 [US5] `seguranca/papeis.py` (`TABELAS_APPEND_ONLY`, 60) e os guardiões: `tests/seguranca/test_homologacao_preservada.py`,
+- [~] T028 *(absorvida pela `208`)* [US5] `seguranca/papeis.py` (`TABELAS_APPEND_ONLY`, 60) e os guardiões: `tests/seguranca/test_homologacao_preservada.py`,
   `tests/unit/convocacao/test_append_only.py`, `TRIGGERS_POR_APP` em `tests/migrations/test_migrations.py`;
   o número no README, no `CLAUDE.md` e no `doc/implantacao-em-producao-ubuntu.md`
-- [ ] T029 [US5] `convocacao/application/desistencia.py`: `pedir_desistencia`, `cancelar_pedido_de_desistencia`,
+- [~] T029 *(absorvida pela `208`)* [US5] `convocacao/application/desistencia.py`: `pedir_desistencia`, `cancelar_pedido_de_desistencia`,
   `estado_do_pedido`, `pedidos_pendentes(chamadas)`, com a trava do Processo `FOR SHARE` e da Inscrição
   `FOR UPDATE`, a chave de idempotência e a idempotência pelo estado, e a trilha sem endereço — FR-6419, FR-6420, FR-6422, FR-6423,
   R-008
-- [ ] T030 [US5] Portal: rotas `portal:desistir` e `portal:cancelar-desistencia` (`portal/urls.py`), as
+- [~] T030 *(absorvida pela `208`)* [US5] Portal: rotas `portal:desistir` e `portal:cancelar-desistencia` (`portal/urls.py`), as
   views (`portal/views.py`) e `portal/templates/portal/desistir.html`; na convocação, *"Desistir desta
   convocação"* como link secundário no fim, ou a frase do pedido pendente com *"Cancelar o pedido de
   desistência"*; os envios continuam oferecidos — FR-6418, FR-6419, FR-6421, FR-6422, UX-622
-- [ ] T031 [US5] Regras da folha do portal para as classes novas (`portal/static/portal/portal.css`) e os
+- [~] T031 *(absorvida pela `208`)* [US5] Regras da folha do portal para as classes novas (`portal/static/portal/portal.css`) e os
   guardiões de classe e de largura
-- [ ] T032 [US5] Testes de integração contra PostgreSQL (`tests/integration/convocacao/test_pedido_de_desistencia.py`):
+- [~] T032 *(absorvida pela `208`)* [US5] Testes de integração contra PostgreSQL (`tests/integration/convocacao/test_pedido_de_desistencia.py`):
   pedido, recusas, duplo clique, cancelamento, recusa depois do desfecho, envio de documento e do
   Requerimento com o pedido pendente, prazo igual, sucessão da convocação, concorrência com o desfecho
   — SC-2123, SC-2130
-- [ ] T033 [US5] Testes de interface do portal (`tests/interface/test_portal_desistencia.py`): a confirmação
+- [~] T033 *(absorvida pela `208`)* [US5] Testes de interface do portal (`tests/interface/test_portal_desistencia.py`): a confirmação
   com a ciência, a página com o pedido pendente, o cancelamento, a recusa de inexistente para outra
   pessoa — US5
 
@@ -179,27 +181,30 @@ desfecho; prazo igual.
 
 ## Fase 9 — US6: a comissão homologa o pedido (P2)
 
+> **Absorvida pela [`208`](../208-renuncia-a-vaga/tasks.md) em 22/12/2026.** Não implementar daqui, salvo a T038, que é da frase em duas
+> camadas e segue nesta spec.
+
 **Teste independente**: pedido pendente → atalho → desistência expressa citando o protocolo; outro
 desfecho sem ciência recusado; lote sem a pessoa.
 
-- [ ] T034 [US6] `convocacao/application/desfechar.py`: `ciencia_do_pedido` e a recusa
+- [~] T034 *(absorvida pela `208`)* [US6] `convocacao/application/desfechar.py`: `ciencia_do_pedido` e a recusa
   `pedido_de_desistencia_pendente` em `registrar`; o declarado com o pedido encerrado — FR-6425
-- [ ] T035 [US6] `convocacao/domain/alcance.py` e `convocacao/application/fluxo.py`: o lote deixa de fora
+- [~] T035 *(absorvida pela `208`)* [US6] `convocacao/domain/alcance.py` e `convocacao/application/fluxo.py`: o lote deixa de fora
   as chamadas com pedido pendente (`fora["pedidoDeDesistencia"]`) — FR-6426, FR-878 da `050` revista
-- [ ] T036 [US6] `interface/conducao_da_convocacao.py`: o passo `PEDIDO_DE_DESISTENCIA` logo depois de
+- [~] T036 *(absorvida pela `208`)* [US6] `interface/conducao_da_convocacao.py`: o passo `PEDIDO_DE_DESISTENCIA` logo depois de
   `DESFECHADA` — FR-6443
-- [ ] T037 [US6] `interface/templates/interface/convocacao.html` e `interface/views.py`: a linha do pedido
+- [~] T037 *(absorvida pela `208`)* [US6] `interface/templates/interface/convocacao.html` e `interface/views.py`: a linha do pedido
   no cartão, o atalho *"Registrar a desistência pedida"* (espécie fixa, fundamento derivado, pela
   conferência do texto), a marca de ciência do pedido no formulário do desfecho, *"Ficam de fora…"* do
   lote — FR-6424, FR-6425, FR-6426, D-016
 - [ ] T038 [US6] `interface/conferencia_do_texto.py` e `_conferir_o_texto.html`: a prévia nas duas
   camadas — FR-6404, FR-3993 da `125` revista
-- [ ] T039 [US6] `interface/andamento.py` (`situacoes_da_convocacao` e os fatos de `_Leitor._convocacao`):
+- [~] T039 *(absorvida pela `208`)* [US6] `interface/andamento.py` (`situacoes_da_convocacao` e os fatos de `_Leitor._convocacao`):
   a providência *"Registrar a desistência pedida pelo portal"* com a contagem — FR-6427
-- [ ] T040 [US6] `processos/application/pendencias_do_edital.py`, `interface/encerramento.py` (`DA_099`,
+- [~] T040 *(absorvida pela `208`)* [US6] `processos/application/pendencias_do_edital.py`, `interface/encerramento.py` (`DA_099`,
   `TIPOS_NO_PROCESSO`) e `interface/relatorio_do_edital.py`: a advertência dos pedidos pendentes — FR-6444,
   D-017
-- [ ] T041 [US6] Testes: integração do desfecho com pedido (`tests/integration/convocacao/test_homologacao_do_pedido.py`),
+- [~] T041 *(absorvida pela `208`)* [US6] Testes: integração do desfecho com pedido (`tests/integration/convocacao/test_homologacao_do_pedido.py`),
   do lote, do índice e do "O que fazer agora", e os guardiões da advertência
   (`tests/unit/interface/test_advertencia_do_processo.py`,
   `tests/interface/test_advertencia_do_encerramento_do_processo.py`) — SC-2123, SC-2124
@@ -263,6 +268,8 @@ qualquer uma desligada, a opção some, o POST é recusado e o despacho não env
 - A **FR-6441** (as revisões nas specs de origem) está cumprida no PR #488, e não tem tarefa.
 - **US4** é independente; a T020 e a T025 tocam os mesmos modelos de mensagem, e se fazem em sequência.
 - **US5** antes da **US6** (a homologação lê o pedido).
+- *(22/12/2026)* A US5 e a US6 são da `208`. A T046 e a T048 oferecem a opção de avisar no gesto que existir quando
+  forem feitas; a contagem de tabelas da T052 é a da `main` do dia.
 - **US7** depende da **US6** só na T046 e na T048 (o atalho e o lote também oferecem a opção).
 - **Fase 11** por último.
 

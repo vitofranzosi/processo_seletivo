@@ -620,6 +620,12 @@ comunicação é o candidato. A forma é a que o Edital declarar, e o prazo corr
 - **FR-274**: O decurso do prazo MUST ser observável na leitura do recorte, e MUST NOT produzir
   desfecho por si — dar a convocação por não atendida é ato de quem conduz (`D-003`).
 - **FR-275**: Desfecho que não ocupa vaga MUST liberá-la para chamada no mesmo recorte.
+
+  *Emendado em 22/12/2026 pela [`208`](../208-renuncia-a-vaga/spec.md) (FR-11200 a FR-11203 dela). A
+  desistência expressa vale para **todas as listas do Perfil**: a vaga continua liberada só na lista
+  em que era ocupada, e a pessoa sai de todas. Os outros desfechos continuam valendo só no próprio
+  recorte, e as desistências anteriores à emenda mantêm o alcance que tinham.*
+
 - **FR-276**: A liberação MUST tornar obsoleta a apuração vigente do recorte, acrescentando causa à
   lista da `FR-263`. É o efeito sobre a **vigência**; o da **contagem** está na `FR-278`, e os dois
   não se substituem.
@@ -642,6 +648,10 @@ comunicação é o candidato. A forma é a que o Edital declarar, e o prazo corr
 
 - **FR-279**: Liberada a vaga, o sistema MUST indicar o próximo da ordem do mesmo recorte, ainda sem
   convocação e sem desfecho que o exclua.
+
+  *Emendado em 22/12/2026 pela [`208`](../208-renuncia-a-vaga/spec.md) (FR-11205 dela): também não é
+  indicado, em lista nenhuma do Perfil, quem desistiu da vaga por outra delas.*
+
 - **FR-280**: A chamada MUST NOT atravessar recorte: vaga reservada liberada é do próximo daquela
   lista (`D-002`).
 - **FR-281**: A chamada MUST respeitar o teto de suplentes publicado que a faixa da `014` alcançou;
