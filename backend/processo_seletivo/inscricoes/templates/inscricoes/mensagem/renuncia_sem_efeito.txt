@@ -1,0 +1,25 @@
+{% autoescape off %}{% comment %}
+O aviso de renúncia sem efeito, em texto puro (208, FR-11243; 010, FR-084). A PRIMEIRA LINHA É O
+ASSUNTO.
+
+É ato da comissão, e não recibo: a convocação volta a valer com o prazo de antes, e a pessoa precisa
+saber já. O motivo não vai na mensagem, que se encaminha: está no portal.
+{% endcomment %}A sua convocação voltou a valer — Edital {{ edital }}
+
+A comissão decidiu que a renúncia não tem efeito. A sua convocação voltou a valer.
+
+{% for linha in selecao %}{{ linha }}
+{% endfor %}Curso: {{ curso }}
+
+    Protocolo da renúncia: {{ protocolo }}
+
+Decisão registrada em: {{ quando }}
+
+Entre na Área do candidato para ver o prazo e o motivo:
+{{ endereco }}
+
+Em caso de dúvida, fale com o atendimento{% if atendimento %}: {{ atendimento }}{% endif %}.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

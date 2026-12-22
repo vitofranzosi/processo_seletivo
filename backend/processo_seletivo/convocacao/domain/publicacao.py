@@ -38,6 +38,7 @@ FORA_VENCIMENTO_PASSADO = "vencimento_passado"
 FORA_INDETERMINADA = "emissao_indeterminada"
 FORA_SEM_FORMA = "forma_nao_declarada"
 FORA_MENSAGEM_PENDENTE = "mensagem_pendente"
+FORA_RENUNCIA = "renuncia_aguardando"
 
 MOTIVOS_DE_FORA = {
     FORA_COM_DESFECHO: (
@@ -59,6 +60,10 @@ MOTIVOS_DE_FORA = {
         "a mensagem individual ainda não foi enviada com sucesso: a publicação não substitui o "
         "envio, que é feito na tela da convocação"
     ),
+    FORA_RENUNCIA: (
+        "renunciou à vaga pelo portal: registre a renúncia, ou torne-a sem efeito, antes de "
+        "publicar"
+    ),
 }
 
 
@@ -70,7 +75,17 @@ class Avaliada:
     motivo: str | None = None
 
 
-def avaliar(*, forma, desfechada, enviada_em, indeterminada, vencimento, ja_publicada, agora):
+def avaliar(
+    *,
+    forma,
+    desfechada,
+    enviada_em,
+    indeterminada,
+    vencimento,
+    ja_publicada,
+    agora,
+    renunciou=False,
+):
     """O efeito da convocação numa publicação feita em `agora`, ou por que ela fica fora.
 
     `None` sem motivo é a convocação que não tem nada a fazer aqui — já está numa publicação do GPS.
@@ -85,6 +100,9 @@ def avaliar(*, forma, desfechada, enviada_em, indeterminada, vencimento, ja_publ
         return Avaliada(DIVULGA)
     if desfechada:
         return Avaliada(None, FORA_COM_DESFECHO)
+    if renunciou:
+        # Publicar agora convocaria quem já disse que não quer a vaga (208, FR-11234).
+        return Avaliada(None, FORA_RENUNCIA)
     if forma is None:
         return Avaliada(None, FORA_SEM_FORMA)
     if forma != FORMA_POR_PUBLICACAO:

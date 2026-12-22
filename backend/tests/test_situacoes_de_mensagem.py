@@ -28,6 +28,10 @@ pares e a norma diz sete. Quando a `156` for implementada, ela acrescenta o par 
 módulo da confirmação do envio: os dois são recibo de um ato da própria pessoa. O código que
 confirma o cancelamento é o desafio, que a norma já excetua. A data da revisão está declarada em
 `inscricoes/application/mensagem.py`.
+
+**A `208` acrescentou a décima e a décima primeira, no mesmo módulo.** O recibo da renúncia à vaga e
+o aviso de renúncia sem efeito vão a toda credencial da conta, como o de cancelamento, e a data da
+revisão está declarada ao lado da dele.
 """
 
 import io
@@ -43,7 +47,10 @@ from processo_seletivo.avisos.application.despacho import (
 )
 from processo_seletivo.coincidencias.application.notificacoes import REVISAO_DA_FR_084_PELA_182
 from processo_seletivo.convocacao.application.comunicar import REVISAO_DA_FR_084
-from processo_seletivo.inscricoes.application.mensagem import REVISAO_DA_FR_084_PELA_187
+from processo_seletivo.inscricoes.application.mensagem import (
+    REVISAO_DA_FR_084_PELA_187,
+    REVISAO_DA_FR_084_PELA_208,
+)
 
 RAIZ = Path(__file__).resolve().parents[1] / "processo_seletivo"
 SPEC_DA_010 = Path(__file__).resolve().parents[2] / "specs" / "010-area-do-candidato" / "spec.md"
@@ -67,6 +74,8 @@ SITUACOES = (
         "o aviso operacional de abertura de caso de CPF coincidente (182)",
     ),
     ("inscricoes/application/mensagem.py", "o aviso de cancelamento da inscrição (190)"),
+    ("inscricoes/application/mensagem.py", "o recibo da renúncia à vaga (208)"),
+    ("inscricoes/application/mensagem.py", "o aviso de renúncia sem efeito (208)"),
 )
 
 #: Os módulos que podem pôr mensagem na fila: os das situações, sem repetição.
@@ -133,23 +142,24 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_oito_situacoes_no_codigo_e_a_ultima_e_o_aviso_de_cancelamento():
-    """Oito no código: as sete de antes e o aviso de cancelamento da `190` (FR-9217).
+def test_sao_dez_situacoes_no_codigo_e_as_ultimas_sao_as_da_renuncia():
+    """Dez no código: as oito de antes e as duas da renúncia à vaga (208, FR-11245).
 
     A quarta (`066`, `FR-1280`), a quinta (`134`) e a da agenda saem do mesmo despacho: são três
     situações e um módulo. A sexta da norma, a da `156`, ainda não tem código. A confirmação do
-    envio e o aviso de cancelamento saem do mesmo módulo das inscrições.
+    envio, o aviso de cancelamento e as duas da renúncia saem do mesmo módulo das inscrições.
     """
-    assert len(SITUACOES) == 8
+    assert len(SITUACOES) == 10
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
     despacho = [s for m, s in SITUACOES if m == "avisos/application/despacho.py"]
     assert len(despacho) == 3
     assert any("pendência documental" in situacao for situacao in despacho)
     assert any("agenda" in situacao for situacao in despacho)
-    assert SITUACOES[-2][0] == "coincidencias/application/notificacoes.py"
+    assert "coincidencias/application/notificacoes.py" in MODULOS_DAS_SITUACOES
     inscricoes = [s for m, s in SITUACOES if m == "inscricoes/application/mensagem.py"]
-    assert len(inscricoes) == 2
-    assert "cancelamento" in SITUACOES[-1][1]
+    assert len(inscricoes) == 4
+    assert any("cancelamento" in situacao for situacao in inscricoes)
+    assert sum("renúncia" in situacao for situacao in inscricoes) == 2
 
 
 @pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
@@ -258,3 +268,19 @@ def test_a_revisao_da_187_esta_na_norma_escrita():
     assert "Redação anterior, da revisão da `182`" in trecho
     assert "**oito**" in trecho, "a redação da 182, preservada, dizia quantas admitia"
     assert "Redação anterior, da revisão da `167`" in trecho
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_208_esta_na_norma_escrita():
+    """A décima e a décima primeira só existem porque a FR-084 foi revisada (208, FR-11245).
+
+    **A redação da `190` fica**, como ficaram as anteriores: revisar é acrescentar por cima.
+    """
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `208` em {REVISAO_DA_FR_084_PELA_208}" in trecho
+    assert "**onze**" in trecho, "a regra vigente precisa dizer quantas situações admite"
+    assert "recibo da renúncia à vaga" in trecho
+    assert "aviso de renúncia sem efeito" in trecho
+    assert "Redação anterior, da revisão da `190`" in trecho
+    assert "**nove**" in trecho, "a redação da 190, preservada, dizia quantas admitia"

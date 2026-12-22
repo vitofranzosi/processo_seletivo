@@ -26,6 +26,7 @@ candidato**.
 from dataclasses import dataclass
 from hashlib import sha256
 
+from processo_seletivo.convocacao.application.renuncia import travar_e_ler_a_espera
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.divulgacao.models import PublicacaoResultado
 from processo_seletivo.identidade.models import CandidateEmail, CandidateIdentity
@@ -52,6 +53,8 @@ class Composicao:
     assinatura: str
     #: `[(protocolo, razão)]` de quem a população escolhida tem e o arquivo não leva (208).
     de_fora: tuple = ()
+    #: Quem o arquivo leva, para a conferência sob trava antes de gravar (208, D-015).
+    inscricoes: tuple = ()
 
     @property
     def quantidade(self) -> int:
@@ -245,6 +248,7 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
         requerimentos=requerimentos,
         versao_do_resultado=_versao_do_resultado(edital, escolhida),
         assinatura=assinatura_da_composicao(linhas, requerimentos),
+        inscricoes=tuple(str(alcancado.inscricao.id) for alcancado in alcancados),
         de_fora=tuple(populacao_da_geracao.quem_ficou_de_fora(edital, escolhida)),
     )
 
@@ -257,6 +261,17 @@ class Arquivo:
     nome: str
     composicao: Composicao
     geracao: object
+
+
+def _resumo_nao_conferido():
+    return DomainError(
+        nomes.RESUMO_NAO_CONFERIDO,
+        "O que seria gerado agora não é o que foi conferido: alguém corrigiu um requerimento, "
+        "registrou um desfecho, renunciou à vaga ou convocou mais alguém nesse intervalo. Leia o "
+        "resumo das lacunas de novo antes de baixar.",
+        409,
+        campo="confirmacao_do_resumo",
+    )
 
 
 def gerar(*, ator, edital, especie: str, referencia: str, confirmacao_do_resumo: str) -> Arquivo:
@@ -275,16 +290,13 @@ def gerar(*, ator, edital, especie: str, referencia: str, confirmacao_do_resumo:
     """
     composicao = compor(ator=ator, edital=edital, especie=especie, referencia=referencia)
     if (confirmacao_do_resumo or "") != composicao.assinatura:
-        raise DomainError(
-            nomes.RESUMO_NAO_CONFERIDO,
-            "O que seria gerado agora não é o que foi conferido: alguém corrigiu um requerimento, "
-            "registrou um desfecho ou convocou mais alguém nesse intervalo. Leia o resumo das "
-            "lacunas de novo antes de baixar.",
-            409,
-            campo="confirmacao_do_resumo",
-        )
+        raise _resumo_nao_conferido()
     conteudo = planilha.montar(composicao.linhas)
     with command_context() as agora:
+        # A última conferência, com as Inscrições travadas (208, D-015): quem renunciou enquanto o
+        # arquivo era montado não sai nele.
+        if travar_e_ler_a_espera(composicao.inscricoes):
+            raise _resumo_nao_conferido()
         geracao = GeracaoDeArquivo.objects.create(
             edital=edital,
             populacao_especie=composicao.populacao.especie,

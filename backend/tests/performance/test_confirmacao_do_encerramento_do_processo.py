@@ -57,8 +57,11 @@ def consultas(processo):
 #
 # 156 e 153 desde a `194` (FR-9661): a suspensão das inscrições aberta, lida nas pendências e no
 # relatório de cada Edital — duas consultas por Edital, que não crescem com as inscrições.
-ORCAMENTO_DE_UM = 156
-POR_EDITAL = 153
+#
+# 158 e 155 desde a `208` (FR-11234, FR-11236): as renúncias à espera de registro, lidas por
+# conjunto uma vez no relatório e outra entre as aptas à formalização — duas por Edital.
+ORCAMENTO_DE_UM = 158
+POR_EDITAL = 155
 
 
 @pytest.mark.parametrize("escala", [1, 10])

@@ -1,0 +1,17 @@
+{% extends "correio/base.html" %}
+{% comment %}
+O código para renunciar à vaga, em HTML (208, FR-11222). Sem link e sem dado da inscrição.
+{% endcomment %}
+{% block titulo_do_documento %}Código para renunciar a uma vaga{% endblock %}
+{% block preheader %}Se não foi você, não informe este código a ninguém.{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Código para renunciar a uma vaga</h1>
+<p class="texto">Alguém pediu, na sua conta das Seleções {{ assinatura }}, para renunciar a uma vaga. Se foi você, o código é:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="destaque-informacao" align="center">
+<p class="codigo">{{ codigo }}</p>
+</td></tr>
+</table>
+<p class="texto">Digite-o na tela em que você o pediu. Ele vale por {{ validade }} minutos e só pode ser usado uma vez.</p>
+<p class="fraco">Se não foi você, não informe este código a ninguém: com ele, a vaga é perdida, e a renúncia não pode ser desfeita. Ignorar esta mensagem é suficiente — nada é registrado sem o código.</p>
+{% endblock %}

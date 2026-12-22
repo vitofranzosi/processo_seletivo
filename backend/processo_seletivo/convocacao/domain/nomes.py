@@ -198,6 +198,16 @@ DESISTENCIA_NAO_SE_SUCEDE = "desistencia_nao_se_sucede"
 CIENCIA_DO_ACEITE_OBRIGATORIA = "ciencia_do_aceite_obrigatoria"
 CIENCIA_DA_PASSAGEM_OBRIGATORIA = "ciencia_da_passagem_obrigatoria"
 
+# --- A renúncia da própria pessoa (208) ---------------------------------------------------------
+RENUNCIA_NAO_ADMITIDA = "renuncia_nao_admitida"
+RENUNCIA_SITUACAO_MUDOU = "renuncia_situacao_mudou"
+RENUNCIA_AGUARDANDO_REGISTRO = "renuncia_aguardando_registro"
+RENUNCIA_CONFIRMADA = "renuncia_confirmada"
+RENUNCIA_JA_REGISTRADA = "renuncia_ja_registrada"
+RENUNCIA_SEM_EFEITO = "renuncia_sem_efeito"
+HIPOTESE_INVALIDA = "hipotese_invalida"
+MOTIVO_OBRIGATORIO = "motivo_obrigatorio"
+
 # --- Guarda de implantação, e não de domínio (019, contrato §3) ---------------------------------
 # **Separada de propósito.** Não é regra do certame: é recusa de subir com duas normas
 # contraditórias vigentes no mesmo repositório. A `FR-084` da `010` diz que o sistema envia mensagem

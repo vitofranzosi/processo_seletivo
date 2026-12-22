@@ -47,11 +47,14 @@ MODELO_DO_VINCULO = "identidade/mensagem/vinculo"
 MODELO_DA_MUDANCA = "identidade/mensagem/mudanca"
 # Cancelar uma inscrição (190): o risco é perder a inscrição, sem volta, e o texto diz isso.
 MODELO_DO_CANCELAMENTO = "identidade/mensagem/cancelamento"
+# Renunciar à vaga (208): o risco é perder a vaga no curso inteiro, sem volta.
+MODELO_DA_RENUNCIA = "identidade/mensagem/renuncia"
 
 #: O modelo de cada finalidade; a que não está aqui usa o do código de acesso.
 MODELO_POR_FINALIDADE = {
     DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL: MODELO_DO_VINCULO,
     DesafioDeAcesso.Finalidade.CANCELAR_INSCRICAO: MODELO_DO_CANCELAMENTO,
+    DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA: MODELO_DA_RENUNCIA,
 }
 
 
@@ -71,6 +74,26 @@ def entregar(*, para, mensagem):
     )
     email.attach_alternative(mensagem.html, "text/html")
     email.send(fail_silently=False)
+
+
+def enviar_a_toda_credencial(*, destinatarios, mensagem, entregar, registro, descricao, numero):
+    """Uma mensagem por credencial da conta, e quantas o servidor aceitou (190, FR-9217; 208).
+
+    **Para o ato que não se desfaz.** Vai a todas porque a dona de uma caixa que não praticou o ato
+    só descobre por ela; e a falha de uma não impede as outras, nem desfaz o ato, já gravado.
+
+    `entregar` é a de quem envia: cada situação da FR-084 da `010` tem módulo próprio, e é ele que
+    responde pelo que sai. O registro técnico leva o identificador, e nunca o endereço.
+    """
+    aceitas = 0
+    for para in dict.fromkeys(item for item in destinatarios if item):
+        try:
+            aceitas += entregar(para=para, mensagem=mensagem) or 0
+        except Exception:
+            registro.exception("Falha ao enviar o %s %s.", descricao, numero)
+    if not aceitas:
+        registro.error("Nenhum %s %s foi aceito pelo servidor de correio.", descricao, numero)
+    return aceitas
 
 
 def compor_codigo(*, codigo, identificacao_da_implantacao, finalidade=""):

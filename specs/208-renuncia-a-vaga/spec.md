@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-22
 
-**Status**: Aprovada pelo usuário em 22/12/2026, com as quatro respostas que a spec tinha dado; em implementação
+**Status**: Aprovada pelo usuário em 22/12/2026, com as quatro respostas que a spec tinha dado; implementada em quatro
+PRs, desligada em produção até as respostas institucionais
 
 **Input**: o parecer
 [`doc/parecer-renuncia-a-vaga-2026-12-22.md`](../../doc/parecer-renuncia-a-vaga-2026-12-22.md), aprovado pelo

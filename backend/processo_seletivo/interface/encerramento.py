@@ -160,6 +160,7 @@ DA_099 = (
     p.CONVOCACAO_SEM_COMUNICACAO,
     p.CONVOCACAO_AGUARDANDO,
     p.CONVOCACAO_VENCIDA,
+    p.RENUNCIA_SEM_REGISTRO,
     p.RESULTADO_NAO_DIVULGADO,
     p.DEFINITIVO_NAO_PUBLICADO,
     p.APURACAO_DESATUALIZADA,
@@ -184,7 +185,12 @@ def _providencias_da_099(edital, agora, ator=None):
     somadas = []
     # A convocação sem comunicação enviada é espécie própria (126, FR-4029): somada a "aguardando
     # resposta", a única lista do que falta no Edital dizia o contrário do domínio.
-    da_convocacao = (p.CONVOCACAO_SEM_COMUNICACAO, p.CONVOCACAO_AGUARDANDO, p.CONVOCACAO_VENCIDA)
+    da_convocacao = (
+        p.CONVOCACAO_SEM_COMUNICACAO,
+        p.CONVOCACAO_AGUARDANDO,
+        p.CONVOCACAO_VENCIDA,
+        p.RENUNCIA_SEM_REGISTRO,
+    )
     for tipo in da_convocacao:
         do_tipo = [pendencia for pendencia in pendencias if pendencia.tipo == tipo]
         if do_tipo:
@@ -209,9 +215,31 @@ def _providencias_da_099(edital, agora, ator=None):
     return [
         _item_da_passagem(pendencia, edital, ator)
         if pendencia.tipo == p.APTAS_SEM_DISPONIBILIZACAO
-        else Item(_frase_da_099(texto_da_pendencia(pendencia)), tipo=pendencia.tipo)
+        else Item(
+            _frase_da_099(texto_da_pendencia(pendencia)) + _consequencia_da_renuncia(pendencia),
+            tipo=pendencia.tipo,
+        )
         for pendencia in somadas
     ]
+
+
+def _consequencia_da_renuncia(pendencia):
+    """O que o encerramento do Processo faz com a renúncia que ninguém registrou (208, FR-11254).
+
+    **Avisa, e não impede** (decisão do usuário de 22/12/2026): a pessoa já fez a parte dela, e a
+    situação "sem registro" fica dita no portal e na gestão.
+    """
+    if pendencia.tipo != p.RENUNCIA_SEM_REGISTRO:
+        return ""
+    if pendencia.quantidade == 1:
+        return (
+            " Depois de encerrar o Processo, não será possível registrá-la, e a vaga continuará "
+            "contada como ocupada."
+        )
+    return (
+        " Depois de encerrar o Processo, não será possível registrá-las, e as vagas continuarão "
+        "contadas como ocupadas."
+    )
 
 
 #: O caminho de cada causa da passagem ao setor, e a quem pedir (153, FR-6126, FR-3538 da `113`).
