@@ -85,7 +85,7 @@ def periodo_de_inscricoes(
     obrigatório, o esquecimento é `TypeError`, e a suíte o acusa. Os `None` sem consulta são
     declarados, cada um com o porquê: o da validação do conteúdo, cujas conferências são sobre as
     datas declaradas, e não sobre o recebimento; e os da janela do documento de identificação do
-    CPF coincidente (`coincidencias/`), pela `QE-6` da 194, provisória.
+    CPF coincidente (`coincidencias/`), pela `QE-6` da 194.
     """
     base = _pelas_datas(conteudo, agora)
     # A suspensão vale a partir do instante do ato (FR-9601): quem pergunta pelo período num

@@ -55,6 +55,9 @@ class Providencia:
     #: A ordem de lista em que ninguém concorre (135, FR-4673): o dado, para a apresentação tratá-la
     #: sem ler a frase do ato.
     lista_vazia: bool = False
+    #: Os nomes de cada ato de uma espera juntada (U2): `ato` vira "ato; ato", e só a natureza da
+    #: primeira fica. Sem eles, `nome` trocaria a linha inteira pelo nome do primeiro ato.
+    nomes: tuple = ()
 
     @classmethod
     def da_celula(
@@ -153,6 +156,8 @@ class Providencia:
         o "no GPS: …" —, e a tela mostra este. Um nome só, de `conceitos.ato_simples`, o mesmo do
         Centro: Minhas atividades dizia o termo do GPS onde o Centro dizia o nome simples.
         """
+        if self.nomes:
+            return "; ".join(self.nomes)
         return conceitos.ato_simples(self.natureza, self.ato)
 
     @property
@@ -227,9 +232,11 @@ def _juntar(primeira, outra):
         )
         atos = _unicos([*primeira.ato.split("; "), outra.ato])
         lugares = _unicos([*primeira.lugar.split("; "), outra.lugar])
+        nomes = _unicos([*(primeira.nomes or (primeira.nome,)), outra.nome])
         return replace(
             primeira,
             ato="; ".join(atos),
+            nomes=tuple(nomes),
             lugar="; ".join(lugares),
             onde="; ".join(lugares),
             listas=(),

@@ -176,7 +176,7 @@ rolagem inteira de volta.
       <label for="{{ linha.campo.nome }}">{{ linha.campo.rotulo }}</label>
       {% if linha.campo.tipo == "escolha" %}
       <select id="{{ linha.campo.nome }}" name="{{ linha.campo.nome }}"
-              {% if linha.fechado %}disabled{% endif %}
+              {% if linha.fechado %}disabled{% endif %}{% if linha.do_cep %} data-do-cep{% endif %}
               {% if linha.campo.ajuda %}aria-describedby="ajuda-{{ linha.campo.nome }}"{% endif %}>
         <option value="">—</option>
         {% for valor, rotulo in linha.campo.opcoes %}
@@ -192,7 +192,7 @@ rolagem inteira de volta.
              {% if linha.campo.exemplo %}placeholder="{{ linha.campo.exemplo }}"{% endif %}
              {% if linha.campo.autocomplete %}autocomplete="{{ linha.campo.autocomplete }}"{% endif %}
              {% if linha.campo.nome == "cep" %}data-rota-do-cep="{% url 'portal:requerimento-cep' %}" data-csrf="{{ csrf_token }}" aria-describedby="aviso-do-cep"{% endif %}
-             {% if linha.fechado %}readonly{% endif %}
+             {% if linha.fechado %}readonly{% endif %}{% if linha.do_cep %} data-do-cep{% endif %}
              {% if linha.campo.ajuda %}aria-describedby="ajuda-{{ linha.campo.nome }}"{% endif %}>
       {% endif %}
       {% if linha.campo.ajuda %}<span class="dica" id="ajuda-{{ linha.campo.nome }}">{{ linha.campo.ajuda }}</span>{% endif %}
@@ -201,8 +201,8 @@ rolagem inteira de volta.
       a frase longa que explicava tudo empurrava o endereco inteiro para baixo, e o que ela dizia
       so importa quando a consulta falha, que e quando o script a substitui.
       {% endcomment %}
-      {% if linha.campo.nome == "cep" %}<span class="dica" id="aviso-do-cep" role="status">Preenchemos município e UF.</span>{% endif %}
-      {% if linha.fechado %}<span class="dica">Veio do CEP.</span>{% endif %}
+      {% if linha.campo.nome == "cep" %}<span class="dica" id="aviso-do-cep" role="status">Preenche rua, bairro, município e UF.</span>{% endif %}
+      {% if linha.campo.fecha_com_o_cep %}<span class="dica" id="veio-do-cep-{{ linha.campo.nome }}">{% if linha.fechado %}Veio do CEP.{% endif %}</span>{% endif %}
     </div>
     {% endfor %}
     </div>

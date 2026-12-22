@@ -7,8 +7,8 @@
 **Status**: Especificada a partir da auditoria de 16/12 e **clarificada** em 17/12, em duas rodadas. As
 decisões `Q-SUS-` da auditoria e as questões `QE-` desta spec são do responsável pelo produto, que decidiu
 em 17/12 todas as que mudam requisito desta spec: `Q-SUS-1`, `Q-SUS-2`, `Q-SUS-3`, `Q-SUS-4`, `Q-SUS-6` e
-`QE-1` a `QE-5` (§ *Clarifications*). A `QE-6`, levantada no merge da `193`, segue pendente, com a
-recomendação aplicada provisoriamente (§ *Decisões pendentes*). A outra pendente no escopo, a `Q-SUS-10`, que não mudava requisito,
+`QE-1` a `QE-5` (§ *Clarifications*). A `QE-6`, levantada no merge da `193`, foi decidida em 22/12, pela
+recomendação que o código já aplicava. A `Q-SUS-10`, que não mudava requisito,
 foi decidida na liberação de 17/12: **a L-1 se cumpre com esta spec**, e a suspensão e os comunicados
 foram **liberados em produção** no mesmo dia (FR-9691, FR-9692). As de fora do escopo seguem
 registradas em § *Decisões pendentes*. **Planejada e com tarefas em 17/12** ([plan.md](plan.md),
@@ -144,6 +144,13 @@ Nenhuma pergunta foi feita ao usuário na escrita da spec, por instrução: as d
 A `Q-SUS-10` (a L-1 se cumpre só com a suspensão das inscrições?) ficou fora da segunda rodada, que
 comporta cinco perguntas. Ela não muda nenhum requisito desta spec: decide-se no registro da liberação
 (FR-9691).
+
+### Session 2026-12-22 — a `QE-6`, com o usuário
+
+- Q: Com as inscrições suspensas, quem já enviou a inscrição e está num caso de CPF coincidente continua
+  podendo mandar o documento de identificação (`QE-6`)? → A: **Sim.** A janela do documento segue o
+  período publicado, e a suspensão não a fecha. O código não muda: era o que ele fazia desde o merge da
+  `193`. Encodada na FR-9663.
 
 ---
 
@@ -534,7 +541,9 @@ Os casos-limite são requisitos (FR-9670 a FR-9679); esta seção é o índice d
   NÃO DEVE encerrar a suspensão.
 - **FR-9663** — Os demais atos do Edital que hoje não dependem do período (recurso, avaliação,
   convocação, publicação de resultado, agenda, avisos, validade, formalização) NÃO DEVEM mudar com a
-  suspensão das inscrições (`Q-SUS-1`, decidida em 17/12).
+  suspensão das inscrições (`Q-SUS-1`, decidida em 17/12). O envio do documento de identificação do CPF
+  coincidente (`193`), que segue o período publicado, também NÃO DEVE: a suspensão não fecha a janela
+  dele (`QE-6`, decidida em 22/12).
 - **FR-9664** — Comunicados (`192`) DEVEM continuar com efeito nulo durante a suspensão: publicá-los não
   suspende nem retoma.
 
@@ -698,7 +707,7 @@ Premissas que não são decisão do produto: são consequência de regra existen
 ## Decisões pendentes
 
 Cada uma diz as alternativas, a recomendação (da auditoria, quando é `Q-SUS-`; desta spec, quando é `QE-`)
-e onde incide. As **decididas** em 17/12 dizem a escolha no título e estão encodadas nos requisitos; as
+e onde incide. As **decididas** dizem a escolha no título e estão encodadas nos requisitos; as
 demais continuam pendentes, e a recomendação delas **não** está encodada como regra: os requisitos
 marcados **[pendente: …]** dizem as alternativas.
 
@@ -833,13 +842,14 @@ por Edital.** Incide na FR-9641.
 - (c) Uma série única dos atos de interrupção do Edital (suspensão, retomada e, no incremento 2,
   cancelamento).
 
-**QE-6 — O documento de identificação do CPF coincidente durante a suspensão.** — **pendente**, levantada
+**QE-6 — O documento de identificação do CPF coincidente durante a suspensão.** — **decidida pelo usuário
+em 22/12/2026: (a), sim, a suspensão não fecha a janela.** Incide na FR-9663. Levantada
 em 17/12 ao trazer a `193` (#625) para esta branch. A `193` fecha o envio do documento de identificação
 com o período de inscrições, lido pela mesma régua do recebimento; a régua agora conhece a suspensão.
 Com as inscrições suspensas, quem já enviou a inscrição continua podendo mandar o documento?
 
 - (a) **Sim: a janela do documento segue o período publicado, e a suspensão não a fecha** — recomendação,
-  e o que o código faz desde o merge, provisoriamente. É a lógica do cancelamento pela titular durante a
+  e o que o código faz desde o merge. É a lógica do cancelamento pela titular durante a
   suspensão (`Q-SUS-6`): a suspensão para inscrições novas, e não o que a pessoa faz com a enviada. E é o
   comportamento da `193` sem mudança nenhuma.
 - (b) Não: suspensas as inscrições, o envio do documento também para, até a retomada. Contra: as frases
