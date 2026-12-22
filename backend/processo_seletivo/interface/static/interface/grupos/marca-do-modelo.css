@@ -1,0 +1,7 @@
+/* As marcas "a completar" e "sugestão", em texto, ao lado do que falta ou do que se oferece: nos
+   modelos de Etapa (199) e no sorteio da Classificação (207, UX-2804). A cor só reforça o que a palavra diz. */
+.marca-do-modelo{display:inline-block;margin-left:.4rem;font-size:.6875rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;border-radius:var(--raio-p);padding:0 .35rem;
+  vertical-align:middle}
+.a-completar-do-modelo .marca-do-modelo{color:var(--tinta);background:var(--amarelo-fundo)}
+.sugerido-pelo-modelo .marca-do-modelo{color:var(--azul);background:var(--azul-fundo)}

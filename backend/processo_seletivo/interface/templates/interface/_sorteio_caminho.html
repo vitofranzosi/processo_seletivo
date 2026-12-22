@@ -1,0 +1,21 @@
+{% load interface_extras %}{% comment %}
+Os quatro pontos, com o componente do mapa do certame (199). A extração e o sorteio pela comissão são
+pontos separados: confundi-los publicou um Edital com a extração num domingo. O último não leva data,
+porque nada no Edital diz qual Evento é o dele (207, FR-11124).
+{% endcomment %}{% with c=leitura.caminho %}
+<li class="ponto-do-mapa ponto-inscricao">
+  <h4><span class="categoria-do-ponto">Cronograma</span>Fim das inscrições{% if c.fim %}<span class="quando-do-ponto">{{ c.fim }}</span>{% endif %}</h4>
+  {% if not c.fim %}<p class="resumo-do-ponto">Falta: declare, na etapa Cronograma, um período de inscrições com término.</p>{% endif %}
+</li>
+<li class="ponto-do-mapa ponto-conducao">
+  <h4><span class="categoria-do-ponto">Comissão</span>{% nome_do_ato "relacao" %}</h4>
+  <p class="resumo-do-ponto">{% if c.janela %}{{ c.janela }}{% else %}{{ c.sem_janela }}{% endif %}</p>
+</li>
+<li class="ponto-do-mapa ponto-marco">
+  <h4><span class="categoria-do-ponto">{{ c.fonte|default:"Fonte pública" }}</span>Extração{% if c.concurso %} do concurso {{ c.concurso }}{% endif %}{% if c.extracao %}<span class="quando-do-ponto">{{ c.extracao }}</span>{% endif %}</h4>
+  {% if not c.extracao %}<p class="resumo-do-ponto">Falta: informe o dia, nesta etapa.</p>{% endif %}
+</li>
+<li class="ponto-do-mapa ponto-conducao">
+  <h4><span class="categoria-do-ponto">Comissão</span>Sorteio pela comissão</h4>
+  <p class="resumo-do-ponto">depois da extração</p>
+</li>{% endwith %}

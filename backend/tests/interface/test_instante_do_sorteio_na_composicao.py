@@ -1,6 +1,6 @@
 """O instante do sorteio por data e hora na composição (202).
 
-O campo "Quando a ocorrência acontece" era texto em RFC 3339 com fuso, e é o achado E-22 da
+O campo "Quando a extração acontece" era texto em RFC 3339 com fuso, e é o achado E-22 da
 descoberta do rito do sorteio. Estes casos olham as quatro coisas que a troca do campo mexe: o que
 a página desenha, o que a gravação grava, o que reabrir e regravar preservam, e o que o "Conferir
 na Caixa" e a recusa dizem.
@@ -102,8 +102,8 @@ def test_o_metodo_do_marco_grava_o_informado_no_fuso_institucional(client, com_e
 def test_o_metodo_comum_ganha_a_ajuda_acessivel(client, com_etapas):
     corpo = _pagina(client, com_etapas)
 
-    assert 'aria-describedby="ajuda-quando-comum"' in _campo(corpo, COMUM)
-    assert 'id="ajuda-quando-comum"' in corpo
+    assert 'aria-describedby="ajuda-edital-draw-occurrenceAt ' in _campo(corpo, COMUM)
+    assert 'id="ajuda-edital-draw-occurrenceAt"' in corpo
 
 
 # --- US2: reabrir mostra o gravado; regravar sem tocar preserva (FR-10503 a FR-10506) --------

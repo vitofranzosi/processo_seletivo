@@ -1,0 +1,140 @@
+{% load interface_extras %}{% comment %}
+Os campos do sorteio, os mesmos no bloco do Edital e no sorteio próprio do marco (207).
+
+`p` é o prefixo dos nomes (`edital-draw`, `marco-<perfil>-<n>-draw`), `v` os valores achatados,
+`leitura` o que eles vão declarar, `do_marco` se é o sorteio próprio, e `ajuda` a classe da ajuda:
+visível no bloco do Edital, que aparece uma vez, e só para leitor de tela no cartão, que se repete por
+Perfil (030, FR-428; 207, UX-2800).
+
+**Dois campos e as regras** (FR-11129, FR-11130). O dia da extração e o concurso são o que só quem
+compõe sabe. As regras se leem em lista, e os campos delas ficam num bloco que abre — aberto quando
+falta alguma, ou quando veio de origem uma que este sistema não executa (R-008). Sem regra nenhuma, o
+Edital mostra as usuais, para usar ou não (FR-11150).
+
+**Uma frase por campo, e o resto a um clique** (FR-11145): a ajuda inteira à vista fazia o bloco dizer
+quatrocentas palavras em volta de três campos.
+{% endcomment %}
+<div class="parte-do-sorteio">
+  <h3>Extração que define a ordem <span id="marca-{{ p }}">{% include "interface/_sorteio_marca.html" %}</span></h3>
+  {% if not do_marco %}<p class="ajuda">Escolha uma extração de dia posterior ao fim das inscrições{% if leitura.caminho.fim %}: {{ leitura.caminho.fim }}{% endif %}.</p>{% endif %}
+  <div class="campos">
+    <p class="campo">
+      <label for="{{ p }}-occurrenceAt">{% nome_no_sorteio "occurrenceAt" %}</label>
+      {% comment %}
+      A lista antes do campo, e o informado vale sobre o escolhido (051, FR-929; 202, FR-10508). Com
+      um Evento escolhido e o campo vazio, o script esconde o campo: era um segundo lugar para a mesma
+      data (207, FR-11146). O
+      oculto leva o texto gravado, para que regravar sem tocar não o reescreva (202, D-001).
+      {% endcomment %}
+      {% if eventos_do_sorteio %}<select{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} id="{{ p }}-occurrenceEvent" name="{{ p }}-occurrenceEvent"
+              aria-label="Tirar a data da extração de um Evento do Cronograma">
+        <option value="">Digitar a data e a hora</option>
+        <optgroup label="Usar a data de um Evento do Cronograma">{% for evento in eventos_do_sorteio %}
+        <option value="{{ evento.instante }}"{% if evento.instante == v.drawOccurrenceAt %} selected{% endif %}>{{ evento.rotulo }}</option>
+        {% endfor %}</optgroup>
+      </select>{% endif %}
+      <input{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} type="datetime-local" id="{{ p }}-occurrenceAt" name="{{ p }}-occurrenceAt"
+             value="{% if not v.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}{{ v.drawOccurrenceAtNoCampo }}{% endif %}"
+             aria-describedby="ajuda-{{ p }}-occurrenceAt data-{{ p }}">
+      {% if v.drawOccurrenceAt and not v.drawOccurrenceAt|instante_de_evento:eventos_do_sorteio %}<input type="hidden" name="{{ p }}-occurrenceAtGravado" value="{{ v.drawOccurrenceAt }}">{% endif %}
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-occurrenceAt">{% ajuda_no_sorteio "occurrenceAt" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo">
+      <label for="{{ p }}-occurrence">{% nome_no_sorteio "occurrence" %}</label>
+      <input{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} type="text" id="{{ p }}-occurrence" name="{{ p }}-occurrence" value="{{ v.drawOccurrence }}"
+             aria-describedby="ajuda-{{ p }}-occurrence">
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-occurrence">{% ajuda_no_sorteio "occurrence" parte_da_ajuda %}</span>
+      {% comment %}
+      Conferir sob demanda (116, FR-3645, D-007): nenhuma renderização consulta a Caixa. `type="button"`
+      porque o botão vive dentro do formulário da etapa.
+      {% endcomment %}
+      <button type="button" class="acao"
+              hx-get="{% url 'interface:fragmento-conferir-referencia' %}?edital={{ edital.id }}&amp;prefixo={{ p }}"
+              hx-include="#{{ p }}-source, #{{ p }}-occurrence, #{{ p }}-occurrenceAt, #{{ p }}-occurrenceEvent"
+              hx-target="#conferencia-{{ p }}" hx-swap="innerHTML">Conferir na Caixa</button>
+      <span class="estado-da-conferencia" id="conferencia-do-concurso-{{ p }}">{% include "interface/_sorteio_conferencia.html" %}</span>
+    </p>
+  </div>
+  <div id="conferencia-{{ p }}" class="conferencia-sob-demanda" aria-live="polite"></div>
+  <p class="declaracao-derivada" id="data-{{ p }}" aria-live="polite">{% include "interface/_sorteio_data.html" %}</p>
+  {% if not do_marco %}<details class="mais-do-sorteio">
+    <summary>Como achar o número do concurso</summary>
+    <p class="ajuda">{% ajuda_no_sorteio "occurrence" "resto" %}</p>
+  </details>{% endif %}
+</div>
+<div class="parte-do-sorteio">
+  <h3>Regras do sorteio</h3>
+  <div id="regras-{{ p }}">{% include "interface/_sorteio_regras.html" %}</div>
+  {% if not do_marco and not somente_leitura %}<p class="usuais-aplicadas" id="usuais-aplicadas-{{ p }}" role="status" tabindex="-1" hidden>Regras usuais preenchidas, <strong>ainda não salvas</strong>. A extração escolhida é mesmo a primeira depois do fim das inscrições? <button type="button" class="acao" data-desfazer-usuais="{{ p }}">Desfazer</button></p>{% endif %}
+  <details class="ajustar-regras" id="ajustar-{{ p }}"{% if leitura.abrir_as_regras %} open{% endif %}>
+    <summary>Ajustar campo a campo</summary>
+    <div class="campos">
+    <p class="campo">
+      <label for="{{ p }}-algorithm">{% nome_no_sorteio "algorithm" %}</label>
+      <select{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} id="{{ p }}-algorithm" name="{{ p }}-algorithm" aria-describedby="ajuda-{{ p }}-algorithm">
+        <option value="">Não declarado</option>
+        {% escolhas_do_metodo "drawMethod/algorithm" v.drawAlgorithm as opcoes %}{% for escolha in opcoes %}
+        <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>{% endfor %}
+      </select>
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-algorithm">{% ajuda_no_sorteio "algorithm" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo">
+      <label for="{{ p }}-source">{% nome_no_sorteio "source" %}</label>
+      <select{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} id="{{ p }}-source" name="{{ p }}-source" aria-describedby="ajuda-{{ p }}-source">
+        <option value="">Não declarada</option>
+        {% escolhas_do_metodo "drawMethod/source" v.drawSource as opcoes %}{% for escolha in opcoes %}
+        <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>{% endfor %}
+      </select>
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-source">{% ajuda_no_sorteio "source" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo largo">
+      <label for="{{ p }}-derivation">{% nome_no_sorteio "derivation" %}</label>
+      <input{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} type="text" id="{{ p }}-derivation" name="{{ p }}-derivation" value="{{ v.drawDerivation }}" aria-describedby="ajuda-{{ p }}-derivation">
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-derivation">{% ajuda_no_sorteio "derivation" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo">
+      <label for="{{ p }}-normalizationRule">{% nome_no_sorteio "normalization/rule" %}</label>
+      <select{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} id="{{ p }}-normalizationRule" name="{{ p }}-normalizationRule" aria-describedby="ajuda-{{ p }}-normalizationRule">
+        <option value="">Não declarada</option>
+        {% escolhas_do_metodo "drawMethod/normalization/rule" v.drawNormalizationRule as opcoes %}{% for escolha in opcoes %}
+        <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>{% endfor %}
+      </select>
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-normalizationRule">{% ajuda_no_sorteio "normalization/rule" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo largo">
+      <label for="{{ p }}-normalizationText">{% nome_no_sorteio "normalization/text" %}</label>
+      <input{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} type="text" id="{{ p }}-normalizationText" name="{{ p }}-normalizationText" value="{{ v.drawNormalizationText }}" aria-describedby="ajuda-{{ p }}-normalizationText">
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-normalizationText">{% ajuda_no_sorteio "normalization/text" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo">
+      <label for="{{ p }}-substitutionRule">{% nome_no_sorteio "substitutionRule/rule" %}</label>
+      <select{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} id="{{ p }}-substitutionRule" name="{{ p }}-substitutionRule" aria-describedby="ajuda-{{ p }}-substitutionRule">
+        <option value="">Não declarada</option>
+        {% escolhas_do_metodo "drawMethod/substitutionRule/rule" v.drawSubstitutionRule as opcoes %}{% for escolha in opcoes %}
+        <option value="{{ escolha.valor }}"{% if escolha.selecionado %} selected{% endif %}>{{ escolha.rotulo }}</option>{% endfor %}
+      </select>
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-substitutionRule">{% ajuda_no_sorteio "substitutionRule/rule" parte_da_ajuda %}</span>
+    </p>
+    <p class="campo largo">
+      <label for="{{ p }}-substitutionText">{% nome_no_sorteio "substitutionRule/text" %}</label>
+      <input{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} type="text" id="{{ p }}-substitutionText" name="{{ p }}-substitutionText" value="{{ v.drawSubstitutionText }}" aria-describedby="ajuda-{{ p }}-substitutionText">
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-substitutionText">{% ajuda_no_sorteio "substitutionRule/text" parte_da_ajuda %}</span>
+    </p>
+    {% if do_marco %}<p class="campo largo">
+      <label for="{{ p }}-qualifyingStageId">{% nome_no_sorteio "qualifyingStageId" %}</label>
+      <select{% if somente_leitura %} disabled{% endif %}{% include "interface/_pede_a_leitura.html" %} id="{{ p }}-qualifyingStageId" name="{{ p }}-qualifyingStageId"
+              aria-describedby="ajuda-{{ p }}-qualifyingStageId">
+        <option value="">Nenhuma — entram todas as inscrições enviadas</option>
+        {% for etapa in etapas_classificatorias %}
+        <option value="{{ etapa.id }}" {% if v.drawQualifyingStageId == etapa.id %}selected{% endif %}>{{ etapa.rotulo }}</option>
+        {% endfor %}
+      </select>
+      <span class="{{ ajuda }}" id="ajuda-{{ p }}-qualifyingStageId">{% ajuda_no_sorteio "qualifyingStageId" parte_da_ajuda %}</span>
+    </p>{% endif %}
+    </div>
+  </details>
+</div>
+<details class="frases-do-documento">
+  <summary>Como sairá no Edital</summary>
+  <div id="documento-{{ p }}">{% include "interface/_sorteio_documento.html" %}</div>
+</details>

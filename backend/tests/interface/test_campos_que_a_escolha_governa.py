@@ -365,8 +365,8 @@ def test_o_cartao_de_sorteio_traz_o_metodo_e_o_de_pontuacao_nao(client, com_etap
         client, com_etapas, **{f"marco-{PERFIL}-0-orderProduction": "POR_PONTUACAO"}
     )
 
-    assert "Método do sorteio" in sorteio
-    assert "Método do sorteio" not in pontuacao
+    assert "Sorteio próprio deste marco" in sorteio
+    assert "Sorteio próprio deste marco" not in pontuacao
     assert f'name="marco-{PERFIL}-0-draw-algorithm"' in pontuacao, (
         "o campo sai da tela, e não do envio (FR-418)"
     )

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 from django.utils import timezone
 
-from processo_seletivo.editais.domain import marcos
+from processo_seletivo.editais.domain import marcos, nomes_do_sorteio
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.sorteios.domain import conferencia as dominio
 from processo_seletivo.sorteios.infrastructure import fontes
@@ -119,9 +119,11 @@ def _governados(conteudo, marcos_sorteados):
                     else COMUM
                 ),
                 alvo=(
-                    f"O marco {marco.get('code') or marco.get('name') or identidade}"
+                    nomes_do_sorteio.sorteio_do_marco(
+                        marco.get("code") or marco.get("name") or identidade
+                    )
                     if proprio
-                    else "O método comum a este Edital"
+                    else nomes_do_sorteio.SORTEIO_DO_EDITAL
                 ),
                 ocorre_em=str(metodo.get("occurrenceAt") or ""),
             )

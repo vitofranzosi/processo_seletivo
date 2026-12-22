@@ -1,0 +1,34 @@
+/* O sorteio na etapa Classificação (207): a extração e as regras de um lado, o caminho no tempo do
+   outro. No estreito o caminho vem depois dos campos (UX-2802); com a prévia aberta a etapa fica com
+   menos da metade da tela, e por isso a coluna se decide pela largura do bloco, e não pela da janela. */
+.sorteio-do-edital{container-type:inline-size}
+@container (min-width:56rem){
+  .colunas-do-sorteio{display:grid;grid-template-columns:minmax(0,1fr) var(--trilho);gap:var(--e-6)}
+  .colunas-do-sorteio>.caminho-do-sorteio{margin-top:0}
+}
+.colunas-do-sorteio>*{min-width:0}
+.caminho-do-sorteio{margin-top:var(--e-4)}
+.caminho-do-sorteio>h3{margin:0 0 .5rem;font-size:1rem}
+/* Quatro linhas, e não quatro cartões: a ordem já se lê na lista, e a seta entre eles custava, no
+   celular, uma tela inteira. */
+.caminho-do-sorteio .ponto-do-mapa{margin-bottom:.4rem;padding:.4rem .75rem}
+.caminho-do-sorteio .ponto-do-mapa h4{margin:0;font-size:.875rem}
+.caminho-do-sorteio .ponto-do-mapa :is(.quando-do-ponto,.resumo-do-ponto){display:block;margin:0;font-size:.8125rem}
+.caminho-do-sorteio .ponto-do-mapa:not(:last-child)::after{content:none}
+.parte-do-sorteio{margin:0 0 1.25rem}
+.parte-do-sorteio>h3{margin:0 0 .25rem;font-size:1rem}
+.parte-do-sorteio .campo.largo{flex-basis:100%;}
+.parte-do-sorteio .campos{margin-top:.5rem}
+.parte-do-sorteio .campo:has(>input[type=datetime-local]){flex:1 1 16rem}
+.ajustar-regras>summary{cursor:pointer;font-size:.9375rem;font-weight:600;padding:.25rem 0}
+.mais-do-sorteio>summary{cursor:pointer;font-size:.8125rem;color:var(--verde-texto)}
+.estado-da-conferencia{display:block;margin-top:.25rem;font-size:.75rem;color:var(--texto-fraco)}
+.cedo-demais{color:var(--vermelho)}
+.regras-do-sorteio{margin:.25rem 0 .5rem;font-size:.875rem}
+.ajuda-da-regra{margin:0 0 .5rem;font-size:.8125rem;color:var(--texto-fraco)}
+.regras-usuais{margin:.25rem 0 .75rem;padding:.75rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio-p)}
+.titulo-das-usuais{margin:0 0 .15rem}
+.usuais-aplicadas{margin:.25rem 0 .75rem;font-size:.875rem}
+.parte-do-sorteio .campo>.acao{margin-top:.4rem}
+.saidas-da-data{display:inline-flex;flex-wrap:wrap;gap:.35rem}

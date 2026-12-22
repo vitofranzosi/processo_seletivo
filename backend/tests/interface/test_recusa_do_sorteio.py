@@ -108,9 +108,8 @@ def test_a_referencia_nao_derivavel_nomeia_a_declaracao_e_nao_a_fonte(do_acervo,
 
     assert "não pôde ser lida pela regra de substituição publicada" in corpo
     assert EM_PROSA in corpo, "a referência que está declarada"
-    assert "<strong>Ocorrência</strong>" in corpo, "qual campo"
-    assert "a ocorrência concreta que fixará a semente" in corpo, "e o que ele é"
-    assert "precisa terminar no número da ocorrência" in corpo, "o que ele precisa conter"
+    assert "<strong>Número do concurso</strong>" in corpo, "qual campo"
+    assert "precisa terminar no número da extração" in corpo, "o que ele precisa conter"
     assert "A fonte não foi consultada" in corpo, "e que não há o que esperar dela"
     assert "exige Retificação" in corpo, "e só então o como"
 
@@ -142,7 +141,7 @@ def test_a_cadeia_esgotada_de_verdade_continua_dizendo_o_que_dizia(certame, clie
 
     corpo = _abrir(client, certame)
 
-    assert "A ocorrência declarada e todas as substitutas previstas pela regra publicada estão" in (
+    assert "A extração declarada e todas as substitutas previstas pela regra publicada estão" in (
         corpo
     )
     assert "não pôde ser lida pela regra de substituição publicada" not in corpo
@@ -164,8 +163,7 @@ def test_a_leitura_nomeia_a_declaracao_como_causa(do_acervo):
 
     assert da_declaracao["causa"] == "declaracao"
     assert da_declaracao["referencia"] == EM_PROSA
-    assert da_declaracao["campo"] == "Ocorrência"
-    assert da_declaracao["o_que_e"] == "a ocorrência concreta que fixará a semente"
+    assert da_declaracao["campo"] == "Número do concurso"
 
 
 def test_sem_recusa_alguma_a_leitura_devolve_nada(certame):

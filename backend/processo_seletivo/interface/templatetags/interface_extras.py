@@ -310,6 +310,63 @@ def declarou(dados, prefixo):
     )
 
 
+@register.simple_tag
+def nome_no_sorteio(campo):
+    """O nome de um dado do sorteio, da tabela única (207, FR-11141)."""
+    from processo_seletivo.editais.domain import nomes_do_sorteio
+
+    return nomes_do_sorteio.nome(campo)
+
+
+@register.simple_tag
+def ajuda_no_sorteio(campo, parte="tudo"):
+    """A ajuda de um campo do sorteio: inteira, só a `frase` à vista, ou só o `resto` (207)."""
+    from processo_seletivo.interface import ajuda_do_sorteio
+
+    if parte == "tudo":
+        return ajuda_do_sorteio.completa(campo)
+    return ajuda_do_sorteio.AJUDAS[campo][0 if parte == "frase" else 1]
+
+
+@register.simple_tag
+def leitura_do_sorteio(base, valores, do_marco=False):
+    """O que o sorteio da tela vai declarar (207). `base` ausente é o cartão desenhado sozinho."""
+    from processo_seletivo.interface import forms, leitura_do_sorteio
+
+    return leitura_do_sorteio.ler(
+        forms.sorteio_da_exibicao(valores or {}),
+        base=base or leitura_do_sorteio.Base(None),
+        marco=valores if do_marco else None,
+    )
+
+
+@register.simple_tag
+def leitura_do_edital(base):
+    """O sorteio do Edital, para o cartão dizer o que ele usa (207, FR-11132)."""
+    from processo_seletivo.interface import leitura_do_sorteio
+
+    base = base or leitura_do_sorteio.Base(None)
+    return leitura_do_sorteio.ler(base.comum, base=base)
+
+
+@register.simple_tag
+def prefixo_do_sorteio(indice, sub):
+    return f"marco-{indice}-{sub}-draw"
+
+
+@register.simple_tag
+def corte_no_documento(base, marco, perfil_id):
+    """As frases do documento sobre o corte do marco da tela (207, FR-11127)."""
+    from processo_seletivo.interface import forms, leitura_do_sorteio
+
+    normativo = {
+        "id": marco.get("id"),
+        "orderProduction": marco.get("orderProduction") or "",
+        "cutRule": forms.corte_da_exibicao(marco),
+    }
+    return leitura_do_sorteio.corte_no_documento(normativo, base=base, perfil_id=perfil_id)
+
+
 @register.filter
 def ordena_por_sorteio(marco):
     """Este marco, como a tela o tem agora, ordena por sorteio? (030, FR-414)

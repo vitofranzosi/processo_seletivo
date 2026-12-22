@@ -156,7 +156,7 @@ def test_o_percurso_inteiro_da_presidencia_contra_a_fonte_real(
     # 2. Observar a ocorrência. **Aqui há rede**, e o formulário não diz qual extração buscar: a
     # referência vem do método publicado, e a tela apenas a nomeia.
     corpo = _tela(client, certame)
-    assert f"Observar a ocorrência {CONCURSO} na fonte" in corpo
+    assert f"extração {CONCURSO} na fonte" in corpo
     resposta = client.post(
         reverse("interface:observar-ocorrencia-do-sorteio", args=[edital.id, marco])
     )

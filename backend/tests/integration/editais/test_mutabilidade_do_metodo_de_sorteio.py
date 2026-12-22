@@ -118,7 +118,7 @@ def test_metodo_declarado_pela_metade_e_recusado_na_retificacao(api_client, cert
         esperar=422,
         suffix="metade",
     )
-    assert "substitutionRule" in problema["detail"] or "substituição" in problema["detail"]
+    assert "Falta «Se a extração faltar" in problema["detail"]
 
 
 def test_fonte_que_o_sistema_nao_consulta_e_recusada_na_retificacao(api_client, certame):

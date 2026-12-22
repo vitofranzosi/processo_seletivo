@@ -20,7 +20,7 @@ from processo_seletivo.editais.domain.validation import (
 )
 from tests.fixtures.edital import DRAW_METHOD, complete_draft
 
-CORRECAO = "informe só o número do concurso, como 6106 — sem dígito verificador, texto ou ano"
+CORRECAO = "informe só o número do concurso, sem dígito verificador, texto ou ano"
 
 
 def _metodo(ocorrencia, fonte="Loteria Federal"):

@@ -77,7 +77,7 @@ def test_realizado_e_impeditivo_no_caminho_do_metodo():
     assert achado.severity == Severity.BLOCKING_ERROR
     marco = conteudo["profiles"][0]["classificationMilestones"][0]["id"]
     assert achado.path.endswith(f"/classificationMilestones/id={marco}/drawMethod")
-    assert "O marco M0" in achado.message
+    assert "Sorteio próprio do marco M0" in achado.message
     assert "26/08/2015" in achado.message
     assert "6114, de 01/11/2026" in achado.message
 

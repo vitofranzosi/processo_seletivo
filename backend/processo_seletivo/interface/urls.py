@@ -479,6 +479,11 @@ urlpatterns = [
     ),
     # Conferir o concurso na Caixa, sob demanda: na composição e na tela do sorteio (116).
     path(
+        "fragmentos/leitura-do-sorteio",
+        views.fragmento_leitura_do_sorteio,
+        name="fragmento-leitura-do-sorteio",
+    ),
+    path(
         "fragmentos/conferir-referencia",
         views.fragmento_conferir_referencia,
         name="fragmento-conferir-referencia",

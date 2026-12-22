@@ -213,7 +213,7 @@ def mensagem_da_forma(valor) -> str:
     """A recusa de forma diz o valor e a correção (FR-3626)."""
     return (
         f'O concurso da Loteria Federal é informado só pelo número, e "{valor}" não é um número de '
-        "concurso que a Caixa aceita: informe só o número do concurso, como 6106 — sem dígito "
+        "concurso que a Caixa aceita: informe só o número do concurso, sem dígito "
         "verificador, texto ou ano."
     )
 
@@ -229,7 +229,7 @@ def mensagem(situacao: Situacao, ato: str, *, declarada_em=None) -> str:
     if situacao.estado == REFERENCIA_INVALIDA:
         if ato == CONGELAMENTO:
             return (
-                f'O Edital declara a ocorrência "{situacao.referencia}", e a Caixa só aceita o '
+                f'O Edital declara o concurso "{situacao.referencia}", e a Caixa só aceita o '
                 "número do concurso. A relação foi publicada, mas a observação da extração vai "
                 "falhar com essa referência. Retifique o método antes do dia do sorteio."
             )

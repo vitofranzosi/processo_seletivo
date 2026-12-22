@@ -117,7 +117,7 @@ corrigem, como as demais categorias. Nenhum link para página de gestão.
 {% with n=origem_reaproveitada.metodos_sem_a_extracao %}{% if n %}
 <p class="aviso" role="status"><strong>A extração do sorteio não veio do modelo.</strong>
   Declare, na etapa <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Classificação</a>,
-  o concurso e quando ele acontece — {% if n == 1 %}1 método do sorteio espera{% else %}{{ n }} métodos do sorteio esperam{% endif %}
+  quando a extração acontece e o número do concurso — {% if n == 1 %}1 sorteio espera{% else %}{{ n }} sorteios esperam{% endif %}
   a extração deste certame. Sem a extração, o Edital não é submetido.</p>
 {% endif %}{% endwith %}
 {% elif origem_reaproveitada.modelo %}
@@ -148,7 +148,7 @@ Edital diz de si. Nenhum link para a gestão do Edital-base, que pode ser de out
 {% with n=origem_reaproveitada.metodos_sem_a_extracao %}{% if n %}
 <p class="aviso" role="status"><strong>A extração do sorteio não veio do modelo.</strong>
   Declare, na etapa <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Classificação</a>,
-  o concurso e quando ele acontece — {% if n == 1 %}1 método do sorteio espera{% else %}{{ n }} métodos do sorteio esperam{% endif %}
+  quando a extração acontece e o número do concurso — {% if n == 1 %}1 sorteio espera{% else %}{{ n }} sorteios esperam{% endif %}
   a extração deste certame. Sem a extração, o Edital não é submetido.</p>
 {% endif %}{% endwith %}
 {% elif origem_reaproveitada %}
@@ -177,9 +177,9 @@ sem ela o Edital não é submetido, e a recusa só na submissão ensinaria a ign
 {% with n=origem_reaproveitada.metodos_sem_a_extracao %}{% if n %}
 <p class="aviso" role="status"><strong>A extração do sorteio não veio do Edital de origem.</strong>
   Declare, na etapa <a href="{% url 'interface:compor-etapa' edital.id 'classificacao' %}">Classificação</a>,
-  o concurso e quando ele acontece — {% if n == 1 %}1 método do sorteio espera{% else %}{{ n }} métodos do sorteio esperam{% endif %}
-  a extração deste certame —, conferindo o número e a data no calendário oficial, e revise a
-  derivação, que veio junto. Sem a extração, o Edital não é submetido.</p>
+  quando a extração acontece e o número do concurso — {% if n == 1 %}1 sorteio espera{% else %}{{ n }} sorteios esperam{% endif %}
+  a extração deste certame —, conferindo o número e a data no calendário oficial, e revise
+  como o concurso é escolhido, que veio junto. Sem a extração, o Edital não é submetido.</p>
 {% endif %}{% endwith %}
 {% endif %}
 

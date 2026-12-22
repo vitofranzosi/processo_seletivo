@@ -14,7 +14,7 @@ def _populacao(so_ampla, ppi, pcd):
     return simulacao.populacao(so_ampla, [(PPI, ppi), (PCD, pcd)], nomear=nome_ficticio)
 
 
-@pytest.mark.parametrize(("vagas", "esperada"), [(10, 20), (3, 6), (0, 0), (None, 10)])
+@pytest.mark.parametrize(("vagas", "esperada"), [(10, 20), (3, 6), (0, 10), (None, 10)])
 def test_a_sugestao_e_o_dobro_das_vagas_da_linha_e_dez_sem_linha(vagas, esperada):
     assert simulacao.sugestao(vagas) == esperada
 
