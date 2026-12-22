@@ -1,10 +1,12 @@
-"""Três defeitos da tabela do documento, que só se viam na página renderizada.
+"""Quatro defeitos da tabela do documento, que só se viam na página renderizada.
 
 Dois o estudo de esforço mediu no papel (§12, itens 7 e 14), no Cronograma do 78/2026 e do 140/2025
 publicados. O terceiro — o cabeçalho de duas linhas que a continuação repetia numa altura só — veio
-da validação visual da publicação de convocados, em 22/12/2026. Nos três, o `pdftotext` lia o texto
-certo.
+da validação visual da publicação de convocados, em 22/12/2026. O quarto apareceu ao corrigi-lo: o
+cabeçalho que caía no pé da página saía em escada na seguinte, e repetido logo abaixo.
 """
+
+import pytest
 
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     CORPO_TABELA,
@@ -82,6 +84,86 @@ def test_uma_coluna_longa_continua_cedendo_sozinha():
     assert colunas[1] < naturais[1]
     for indice in (0, 2, 3, 4):
         assert colunas[indice] >= naturais[indice] - 0.01
+
+
+CABECALHOS_NO_PE = {
+    "uma linha": ["Nº", "Nome"],
+    "duas linhas": [
+        "Nº",
+        "Convocação oficial em página pública da seleção " * 3,
+    ],
+}
+
+
+def _tabela_perto_do_pe(cabecalho, enchimento, legenda=None, dados="palavra comprida " * 20):
+    composicao = Composicao()
+    for _ in range(enchimento):
+        composicao.escrever("x", tamanho=10)
+    linhas = [[str(n), dados] for n in range(4)]
+    _tabela(composicao, cabecalho, linhas, recuo=0.0, legenda=legenda)
+    return composicao.paginar()
+
+
+@pytest.mark.parametrize("legenda", [None, "Tabela 1 — Legenda"])
+@pytest.mark.parametrize("cabecalho", CABECALHOS_NO_PE.values(), ids=CABECALHOS_NO_PE.keys())
+def test_o_cabecalho_que_cairia_no_pe_vai_inteiro_com_a_primeira_linha(cabecalho, legenda):
+    """O cabeçalho saía em escada no alto da página nova e, logo abaixo, repetido.
+
+    A quebra o levava como leva um título, uma altura por célula, e a tabela aberta o repetia. A
+    anterior ficava com uma barra cinza vazia no pé. Quando nem o cabeçalho cabia, ele saía fora da
+    grade e sem o sombreado. O enchimento percorre a página inteira para passar por todos os pontos
+    em que a quebra pode cair, inclusive no meio das células do cabeçalho.
+    """
+    na_pagina_do_enchimento = _tabela_perto_do_pe(cabecalho, 0, legenda)[0][0]
+    esperado = [t for t in na_pagina_do_enchimento if t[1] == NEGRITO and t[0] != legenda]
+    desenho = [(t[0], t[3], round(esperado[0][4] - t[4], 6)) for t in esperado]
+
+    saltaram = 0
+    for enchimento in range(35, 52):
+        paginas = _tabela_perto_do_pe(cabecalho, enchimento, legenda)
+        saltaram += not any(t[1] == NEGRITO for t in paginas[0][0])
+        for textos, fios in paginas:
+            rotulos = [t for t in textos if t[1] == NEGRITO and t[0] != legenda]
+            corpo = [t for t in textos if t[1] == REGULAR and t[0] != "x"]
+            quadros = [fio for fio in fios if fio[0] == "ret"]
+            sombreados = [fio for fio in fios if fio[0] == "fundo"]
+            if not corpo:
+                assert not rotulos, f"{enchimento} linhas: cabeçalho sem dado nenhum abaixo"
+                assert not quadros and not sombreados, f"{enchimento} linhas: grade vazia"
+                continue
+
+            assert len(quadros) == len(sombreados) == 1
+            [(_, _, base, _, altura)] = sombreados
+            if not any(t[0] == "0" for t in textos):
+                continue  # A continuação repete o cabeçalho, e tem os seus próprios casos.
+
+            assert [(t[0], t[3], round(rotulos[0][4] - t[4], 6)) for t in rotulos] == desenho, (
+                f"{enchimento} linhas: o cabeçalho não é o da tabela que cabe inteira"
+            )
+            assert max(t[4] for t in corpo) < base < min(t[4] for t in rotulos)
+            assert max(t[4] for t in rotulos) + CORPO_TABELA * 0.7 < base + altura
+            assert min(t[4] for t in textos) >= RODAPE + 24
+            for escrita in (t for t in textos if t[0] == legenda):
+                assert base + altura < escrita[4], "a grade não corta a legenda"
+
+    assert saltaram >= 5, "o cenário precisa passar pelo pé da página"
+
+
+def test_a_tabela_que_abre_a_pagina_nao_deixa_outra_em_branco():
+    """Cabeçalho e primeira linha não cabem juntos nem numa página inteira: a linha é que se parte.
+
+    Saltar levaria a legenda e o cabeçalho para a página seguinte, onde falta o mesmo espaço, e
+    deixaria a primeira em branco.
+    """
+    # 53 linhas de corpo: menos que uma página, e mais que a página menos o cabeçalho.
+    dados = "palavra comprida " * 245
+    paginas = _tabela_perto_do_pe(["Nº", "Nome"], 0, "Tabela 1 — Legenda", dados)
+
+    primeira = [t[0] for t in paginas[0][0]]
+    assert primeira[:4] == ["Tabela 1 — Legenda", "Nº", "Nome", "0"]
+    assert all(
+        [t[0] for t in textos if t[1] == NEGRITO] == ["Nº", "Nome"] for textos, _ in paginas[1:]
+    )
 
 
 def _fios_horizontais(fios):

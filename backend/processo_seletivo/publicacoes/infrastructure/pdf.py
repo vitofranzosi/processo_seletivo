@@ -17,6 +17,7 @@ from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from itertools import islice, pairwise
 from urllib.parse import quote
 
 from django.utils import timezone
@@ -889,6 +890,60 @@ class Composicao:
 
     # -- paginação -----------------------------------------------------------
 
+    def _bloco_salta(self, indice, y):
+        """O bloco aberto em `indice` prefere começar na página seguinte a partir-se em `y`?"""
+        _, moldura, coeso = self.itens[indice]
+        fim, altura = self._extensao(self.itens, indice)
+        util, limite = TOPO - (RODAPE + 24), RODAPE + 24
+        if not coeso or y - altura >= limite or altura > util:
+            return False
+        # **Equilíbrio** (069, FR-1392): saltar o bloco inteiro deixaria mais da metade da área
+        # útil em branco, e ele pode se dividir — então divide-se, e a cascata desce para as
+        # unidades dele. Bloco destacado não se divide por isso: a moldura partida é pior que o
+        # branco.
+        em_branco = (y - limite) / util
+        return not (
+            self.equilibrio
+            and em_branco > FRACAO_EM_BRANCO
+            and not moldura
+            and coeso != INTEIRO
+            and _divisivel(self.itens, indice, fim)
+        )
+
+    def _cabecalho_ficaria_so(self, indice, y):
+        """A linha aberta em `indice` é o cabeçalho, e a primeira de dados não vem logo abaixo?
+
+        Decidido **antes** de colocar o cabeçalho. Decidida depois, a quebra o encontrava já
+        escrito no pé da página e o levava como leva um título: célula a célula, uma altura para
+        cada — e, como a tabela ainda estava aberta, repetia-o inteiro logo abaixo. Aqui ele nem
+        chega a ser escrito na página que o perderia.
+
+        As contas são as mesmas da colocação, item a item, para que a resposta seja sim só onde a
+        quebra de fato cairia: o documento que não tem o caso não muda um byte.
+        """
+        abertura = indice + 1
+        fim, _ = self._extensao(self.itens, abertura)
+        celulas = [n for n in range(abertura, fim) if self.itens[n][0] == "texto"]
+        if not celulas or not self.itens[celulas[0]][8]:
+            return False
+        primeira = next(
+            (n for n in range(fim + 1, len(self.itens)) if self.itens[n][0] != "fecha_linha"), None
+        )
+        if primeira is None or self.itens[primeira][0] != "abre_linha":
+            return False
+        # O primeiro texto não vazio, como na colocação: a linha pode abrir por célula em branco.
+        dados = (
+            n
+            for n in range(primeira, len(self.itens))
+            if self.itens[n][0] == "texto" and self.itens[n][1]
+        )
+        for celula, seguinte in pairwise([*celulas, *islice(dados, 1)]):
+            altura = self._altura(self.itens[celula])
+            if y - (altura + self._altura(self.itens[seguinte])) < RODAPE + 24:
+                return True
+            y -= altura
+        return self._bloco_salta(primeira + 1, y)
+
     def paginar(self):
         """Duas passadas: mede o bloco, decide se cabe, depois coloca (D-004).
 
@@ -977,6 +1032,12 @@ class Composicao:
 
             if item[0] == "abre_linha":
                 if quadro is not None:
+                    # Numa página que só tem o que a quebra levaria junto — o título e a legenda —,
+                    # saltar deixaria uma página em branco e a mesma falta de espaço na seguinte.
+                    if any(not linha[5] for linha in atual) and self._cabecalho_ficaria_so(
+                        indice, y
+                    ):
+                        nova_pagina()
                     quadro["inicio"] = y
                     if quadro["topo"] is None:
                         # `y` aqui é a linha de base da legenda escrita logo acima, não um cursor
@@ -1005,23 +1066,15 @@ class Composicao:
                 continue
 
             if item[0] == "abre":
-                _, moldura, coeso = item
-                fim, altura = self._extensao(self.itens, indice)
-                cabe_aqui = y - altura >= RODAPE + 24
-                if coeso and not cabe_aqui and altura <= util and atual:
-                    # **Equilíbrio** (069, FR-1392): saltar o bloco inteiro deixaria mais da metade
-                    # da área útil em branco, e ele pode se dividir — então divide-se, e a cascata
-                    # desce para as unidades dele. Bloco destacado não se divide por isso: a
-                    # moldura partida é pior que o branco.
-                    em_branco = (y - (RODAPE + 24)) / util
-                    if not (
-                        self.equilibrio
-                        and em_branco > FRACAO_EM_BRANCO
-                        and not moldura
-                        and coeso != INTEIRO
-                        and _divisivel(self.itens, indice, fim)
-                    ):
-                        nova_pagina()
+                moldura = item[1]
+                # A primeira linha de dados não se separa do cabeçalho que acabou de ser escrito:
+                # se era caso de saltar, saltaram os dois, antes dele. Restando aqui a falta de
+                # espaço, a linha é que se parte.
+                logo_apos_o_cabecalho = (
+                    quadro is not None and bool(cabecalho_ativo) and len(quadro["linhas"]) == 1
+                )
+                if atual and not logo_apos_o_cabecalho and self._bloco_salta(indice, y):
+                    nova_pagina()
                 # Não cabendo nem numa página inteira, o bloco é aberto e a mesma decisão desce
                 # para os sub-blocos — que é o degrau seguinte da cascata, não um caso especial.
                 # Se a última linha da página já ocupa este `y` — é o caso do título que veio
