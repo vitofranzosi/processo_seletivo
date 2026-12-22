@@ -13040,9 +13040,11 @@ Em paralelo, se o Edital pede:
       <li><strong>Fora do escopo:</strong> a suspensão do Edital inteiro, o documento e o aviso do cancelamento, o
         que o cancelamento recusa, a distinção entre revogação e anulação (o incremento 2 da auditoria) e a
         suspensão agendada para instante futuro.</li>
-      <li><strong>Pendente:</strong> a QE-6, o documento de identificação do <a href="#pg-coincidencias-cpf">CPF
-        coincidente</a> durante a suspensão, com a recomendação aplicada provisoriamente; e a SC-3405, o cronômetro
-        com quem nunca suspendeu, que é validação com pessoas.</li>
+      <li><strong>Documento de identificação do <a href="#pg-coincidencias-cpf">CPF coincidente</a>:</strong> a
+        suspensão não fecha o envio, que segue o período publicado. O usuário decidiu a QE-6 em 22/12/2026, pelo que
+        o código já fazia.</li>
+      <li><strong>Pendente:</strong> a SC-3405, o cronômetro com quem nunca suspendeu, que é validação com
+        pessoas.</li>
     </ul>
     <details class="evidencia"><summary>Onde isso está escrito</summary><div class="evidencia-corpo"><dl>
       <dt>Na interface</dt><dd>Gestão: <code>/gestao/editais/&lt;id&gt;/inscricoes/suspender</code>, <code>…/retomar</code> e <code>…/previa/&lt;ato&gt;.pdf</code> (só por POST). Portal: <code>/selecoes/&lt;edital&gt;/suspensoes/&lt;n&gt;/documento.pdf</code> e <code>…/retomadas/&lt;n&gt;/documento.pdf</code>, pelos bytes gravados</dd>
@@ -17663,7 +17665,6 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>Avisos de composição fora da Atenção</strong></td><td>Onde passa a fronteira entre o painel de Atenção e os avisos de composição</td><td>Deliberado até decidir (<code>interface/supervisao.py</code>, <code>ESPECIES</code>)</td></tr>
         <tr><td><strong>Superadas por decisão, e mantidas</strong></td><td>O recurso sem anexo de prova (DP-09); a prática do sorteio nos Editais (D-G3); o caminho do topo sem link na lista e em Minhas atividades, e o que sai na impressão (088)</td><td>Executadas como decididas; o que resta de D-G3 é ato do Cefor</td></tr>
               <tr><td><strong>Comunicados do Edital</strong> (192) e <strong>suspensão das inscrições</strong> (194)</td><td>G-2: o que fazer com um documento publicado que expôs dado pessoal — um comunicado, ou o motivo de uma suspensão: restringir a disponibilidade pública, preservando os bytes e a trilha, ou não?</td><td>Depende da área jurídica e do encarregado de dados. O risco foi aceito por escrito em 17/12/2026 e estendido ao motivo da suspensão na liberação do mesmo dia: as duas funcionalidades estão ligadas em produção, e a G-2 continua sem decisão. A L-1 (a suspensão real) se cumpriu com a 194</td></tr>
-              <tr><td><strong>Documento do CPF coincidente durante a suspensão</strong> (194, QE-6)</td><td>Com as inscrições suspensas, quem já enviou a inscrição e está num caso de CPF coincidente continua podendo mandar o documento de identificação?</td><td>Pendente, com a recomendação aplicada provisoriamente: sim, a janela do documento segue o período publicado e a suspensão não a fecha, como na 193 (<code>coincidencias/application/evidencias.py</code>). A outra alternativa pede frases novas na 193</td></tr>
 </tbody>
     </table></div>
 

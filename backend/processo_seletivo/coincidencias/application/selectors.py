@@ -186,7 +186,7 @@ def _carregar(casos, *, com_documentos=False):
             por_edital[caso.edital_id] = (
                 (Periodo(NAO_DESIGNADO), None)
                 if conteudo is None
-                # Sem a suspensão, como `evidencias.periodo_do_envio` (`QE-6` da 194, provisória).
+                # Sem a suspensão, como `evidencias.periodo_do_envio` (`QE-6` da 194).
                 else (
                     periodo_de_inscricoes(conteudo, agora, suspensao=None),
                     _regra_que_afeta_efeitos(conteudo),

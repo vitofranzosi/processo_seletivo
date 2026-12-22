@@ -937,3 +937,11 @@ O resultado da Etapa (185) e a prorrogação da validade (187) já nasciam em PD
 - A tabela de `#documentos-em-pdfa` ganhou os dois, e também o comunicado (192), a suspensão e a retomada das inscrições (194), que já estavam no lote e faltavam nela.
 - A contagem de tipos, que a página ainda dava como dez, passou a quinze.
 - Sem nota nas Novidades: nada muda para quem usa.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a QE-6 da suspensão das inscrições, decidida
+
+O usuário decidiu em 22/12/2026 a QE-6 da spec 194: com as inscrições suspensas, quem já enviou a inscrição e está num caso de CPF coincidente **continua podendo mandar o documento de identificação**. É a recomendação da spec, e o que o código já fazia desde o merge da 193; nenhum comportamento mudou.
+
+- A linha da QE-6 saiu de *Decisões que só o usuário toma*, e a seção da suspensão passou a dizer a regra em vez da pendência. Ali resta a SC-3405, a validação com pessoas.
+- A spec a encodou na FR-9663, e o guardião que impede os demais atos de lerem a suspensão passou a cobrir o app das coincidências.
+- **Nenhuma tela foi percorrida**, porque nenhuma mudou.
