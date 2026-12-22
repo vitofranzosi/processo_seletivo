@@ -64,7 +64,7 @@ def test_a_agenda_por_dia_com_nome_e_protocolo(client, publicada, inscricoes):
 
     assert "Segunda-feira, 23/11/2026" in corpo
     for inscricao in inscricoes:
-        assert inscricao.nome in corpo and inscricao.protocolo in corpo
+        assert inscricao.nome.upper() in corpo and inscricao.protocolo in corpo
     assert "08:00" in corpo and "09:00" in corpo
     assert "Número de inscrição ou nome" in corpo
 
@@ -102,7 +102,7 @@ def test_na_etapa_restrita_so_o_protocolo_e_a_busca_so_por_ele(
     ato = publicar_agenda(gestor, edital_a, etapa_a2)
 
     corpo = _pagina(client, ato)
-    assert all(inscricao.nome not in corpo for inscricao in inscricoes)
+    assert all(inscricao.nome.upper() not in corpo.upper() for inscricao in inscricoes)
     assert all(inscricao.protocolo in corpo for inscricao in inscricoes)
     assert "Número de inscrição<" in corpo or "Número de inscrição</label>" in corpo
     assert "ou nome" not in corpo

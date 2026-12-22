@@ -125,7 +125,7 @@ def test_a_nao_classificada_ve_a_propria_situacao_e_o_motivo(client, cenario):
     from django.test import Client
 
     publica = _conteudo(Client().get(reverse("portal:resultado", args=[publicacao.id])))
-    assert sem_posicao.nome not in publica
+    assert sem_posicao.nome.upper() not in publica.upper()
     assert sem_posicao.protocolo not in publica
 
 

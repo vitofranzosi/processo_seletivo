@@ -4605,6 +4605,8 @@ def relacao_de_habilitados(request, relacao_id):
             # O nome da lista, lido da versão que a relação cita — e não do conteúdo vigente, que
             # uma Retificação posterior poderia ter mudado (FR-045).
             "lista": leitura.nome_da_lista_citada(relacao),
+            # **O nome como foi inscrito, e não em maiúsculas** como nas outras publicações (exceção
+            # à revisão de 22/12): o resumo desta página cobre exatamente este texto (R-015).
             "participantes": [
                 {
                     "numero": participante.numero_publico,

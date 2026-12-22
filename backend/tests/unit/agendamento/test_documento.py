@@ -53,7 +53,7 @@ def test_o_documento_diz_o_que_o_conteudo_diz():
         "Segunda-feira, 23/11/2026",
         "08:00",
         "09:00",
-        "Beatriz Souza",
+        "BEATRIZ SOUZA",
         "INS-2026-0002",
         "Tenha o documento com foto.",
         "Maria Diretora",

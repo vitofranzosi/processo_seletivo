@@ -328,7 +328,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   (Perfil), lista de concorrência nomeada — inclusive a ampla — e o vencimento registrado. MUST NOT
   ter CPF, inteiro ou parcial, endereço eletrônico, telefone, endereço, data de nascimento, arquivo
   ou documento, fundamento digitado, espécie da convocação, motivo de correção, desfecho ou situação
-  documental (3ª decisão). A página e o documento MUST ler os mesmos campos.
+  documental (3ª decisão). A página e o documento MUST ler os mesmos campos. *(Acréscimo de
+  2026-12-22)* O nome MUST ser gravado no conteúdo do ato em maiúsculas, com a acentuação preservada,
+  como a FR-018 da `017`; o ato publicado antes continua como saiu (`doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
 - **FR-5713**: O cabeçalho MUST identificar a unidade (o cabeçalho do ato, como estava no dia), o
   Edital por número e ano, o título do Processo, o número da publicação, a data e a hora, e a
   autoridade signatária.
@@ -487,7 +489,8 @@ Os doze casos de validação do pedido estão mapeados no fim da [rastreabilidad
 - **O prazo continua correndo da comunicação bem-sucedida**, nas duas formas. Esta spec muda quem
   grava a comunicação da publicação — o ato no GPS, além da comissão que registra a externa —, e não
   quando o prazo começa.
-- **Nome é o da inscrição**, o mesmo que a divulgação do resultado publica. Nome social, se um dia a
+- **Nome é o da inscrição**, o mesmo que a divulgação do resultado publica, e na mesma grafia (em
+  maiúsculas, desde 22/12). Nome social, se um dia a
   inscrição o tiver, entra pela mesma leitura.
 - **A lista de concorrência é pública** porque a divulgação do resultado já a publica, por lista e com
   nome; esconder aqui o que está lá não protegeria ninguém e tiraria a conferência da ordem (3ª
