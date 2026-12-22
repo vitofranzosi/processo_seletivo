@@ -1,5 +1,8 @@
 # Implementation Plan: O desfecho da convocação comunicado ao candidato (156)
 
+> **Emenda de 22/12/2026:** o pedido de desistência e o cancelamento dele, aqui descritos, são substituídos pela
+> [`208`](../208-renuncia-a-vaga/spec.md). O resto continua valendo.
+
 **Branch**: `claude/156-plano-e-tarefas`, sobre a revisão da spec (PR #488) e a `main` em `17e9665c` |
 **Date**: 2026-11-11 | **Spec**: [spec.md](spec.md)
 

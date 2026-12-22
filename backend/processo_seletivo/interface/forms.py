@@ -2693,6 +2693,9 @@ def ler_inscricao(dados):
         # a ausência é o que mantém essa recusa real.
         "requerimento_momento": _texto(dados, "requerimento-momento"),
         "requerimento_declaracao": _texto(dados, "requerimento-declaracao"),
+        # Se o Edital pergunta o município do candidato (205). `None` quando o envio não traz nem
+        # "sim" nem "não" — a página aberta antes desta versão —, e aí a escolha gravada fica.
+        "solicita_municipio": {"sim": True, "nao": False}.get(_texto(dados, "solicita-municipio")),
     }
 
 

@@ -89,6 +89,8 @@ def _campo(nome, **extras):
     return Campo(nome, rotulos.ROTULOS[nome], **extras)
 
 
+GRUPO_DO_ENDERECO = "Endereço"
+
 GRUPOS = (
     Grupo(
         "Sobre você",
@@ -160,7 +162,7 @@ GRUPOS = (
         nota="Some a renda de todas as pessoas do domicílio, inclusive a sua.",
     ),
     Grupo(
-        "Endereço",
+        GRUPO_DO_ENDERECO,
         (
             _campo("cep", largura="curto", autocomplete="postal-code"),
             _campo("logradouro", largura="largo", autocomplete="address-line1"),
@@ -171,6 +173,13 @@ GRUPOS = (
             _campo("uf", tipo=ESCOLHA, opcoes=UF, largura="curto", fecha_com_o_cep=True),
         ),
     ),
+)
+
+# As duas notas do endereço que dependem do caso, e não do formulário (205, contrato de telas, 4).
+MUNICIPIO_DA_INSCRICAO = "Município e UF vieram da sua inscrição. Informe o CEP para completar."
+FINALIDADE_DO_MUNICIPIO = (
+    "O município também ajuda o Ifes a conhecer de onde vêm os inscritos. Não interfere na "
+    "classificação."
 )
 
 CAMPOS = tuple(campo for grupo in GRUPOS for campo in grupo.campos)

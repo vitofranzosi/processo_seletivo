@@ -20,10 +20,12 @@ outro deixaria ou uma exclusão sem causa, ou um desfecho que prometeu mexer no 
 from datetime import timedelta
 from uuid import uuid4
 
+from django.utils import timezone
+
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
-from processo_seletivo.convocacao.application import selectors
+from processo_seletivo.convocacao.application import liberacao, selectors
 from processo_seletivo.convocacao.domain import desfechos_cabiveis, nomes, prazo
 from processo_seletivo.convocacao.models import (
     AtestadoDeFatoExterno,
@@ -31,7 +33,9 @@ from processo_seletivo.convocacao.models import (
     DesfechoDaConvocacao,
 )
 from processo_seletivo.ocupacao.application import efeitos as porta_de_efeitos
+from processo_seletivo.ocupacao.domain import apuracao as calculo_da_ocupacao
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
+from processo_seletivo.ocupacao.domain.nomes import ALCANCE_PERFIL
 from processo_seletivo.shared.api.problems import DomainError
 
 DESFECHAR = "CONVOCACAO_DESFECHAR"
@@ -55,6 +59,9 @@ def desfechar(
     resultado_sucessor=None,
     motivo="",
     ciencia=None,
+    ciencia_do_aceite=False,
+    depois_do_aceite=False,
+    ciencia_da_saida=False,
 ):
     """Registra o desfecho, escreve o efeito na porta, e devolve o que o ato declarou.
 
@@ -65,6 +72,15 @@ def desfechar(
     `D-005`). Antes da `050`, a apuração vigente envelhecia aqui e a convocação seguinte era
     recusada até alguém abrir a tela da ocupação e emitir outra — um passo à mão que não decidia
     nada.
+
+    **A desistência expressa encerra mais que esta convocação** (208, FR-11200, FR-11203): toda
+    convocação da inscrição no Perfil, em qualquer lista. `ciencia_do_aceite` é a de quem conduz
+    quando uma delas, em outra lista, tem aceite que também deixa de valer (FR-11209).
+
+    **`depois_do_aceite` é o gesto próprio de quem já tinha aceitado** (208, FR-11261): sucede o
+    aceite desta convocação com o motivo derivado do fato. Sem ele, a convocação com desfecho
+    continua recusando outro — a repetição de um formulário antigo não pode suceder nada.
+    `ciencia_da_saida` é a de quem sabe que os dados já saíram do GPS (FR-11262).
     """
     payload = {
         "convocacao": str(convocacao_id),
@@ -80,6 +96,21 @@ def desfechar(
         if ctx.repetido:
             return ctx.desfecho_anterior
         convocacao = _convocacao_do_processo(ctx.processo, convocacao_id)
+        if liberacao.alcance_do_desfecho(_especie(especie)) == ALCANCE_PERFIL:
+            declarado = encerrar_no_perfil(
+                ctx,
+                convocacao,
+                actor=actor,
+                fundamento=fundamento,
+                motivo=motivo,
+                ciencia_do_aceite=ciencia_do_aceite,
+                depois_do_aceite=depois_do_aceite,
+                ciencia_da_saida=ciencia_da_saida,
+                correlation_id=correlation_id,
+                idempotency_key=idempotency_key,
+            )
+            ctx.concluir_sem_resultado(201, declarado)
+            return declarado
         desfecho = registrar(
             ctx,
             convocacao,
@@ -98,6 +129,136 @@ def desfechar(
         declarado = {**declarado_do_desfecho(desfecho), **seguinte}
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
+
+
+def alcancadas_no_perfil(*, edital, perfil_id, inscricao_id):
+    """As convocações da inscrição que uma desistência encerra: `[(convocacao, desfecho)]` (208).
+
+    **Em aberto, ou com desfecho que inclui** (FR-11203), em qualquer lista e marco do Perfil. A que
+    já se encerrou por outro desfecho tem a resposta dela e não ganha outra. A tela lê esta mesma
+    função para dizer o que o registro alcança (FR-11209).
+    """
+    convocacoes = selectors.vigentes(
+        Convocacao.objects.filter(edital=edital, perfil_id=perfil_id, inscricao_id=inscricao_id)
+        .select_related("edital")
+        .prefetch_related("desfechos", "comunicacoes", "sucessoras")
+        .order_by("criado_em", "id")
+    )
+    lidas = [(c, selectors.desfecho_de(c)) for c in convocacoes]
+    return [(c, d) for c, d in lidas if d is None or d.especie in nomes.DESFECHOS_QUE_INCLUEM]
+
+
+def encerrar_no_perfil(
+    ctx,
+    convocacao,
+    *,
+    actor,
+    fundamento,
+    correlation_id,
+    idempotency_key,
+    motivo="",
+    ciencia_do_aceite=False,
+    depois_do_aceite=False,
+    ciencia_da_saida=False,
+):
+    """A desistência no curso inteiro: um desfecho por convocação, num ato só (208, D-007).
+
+    **A nomeada passa pelas recusas de sempre**, inclusive a do desfecho já registrado — sucedê-lo
+    pede o motivo de quem o faz, e não um derivado aqui; as outras entram porque a pessoa é a mesma
+    e o curso é o mesmo. Cada uma ganha o próprio desfecho — a
+    `FR-273` continua valendo linha a linha —, e onde havia aceite o novo o sucede, com o motivo
+    derivado do fato.
+
+    Devolve o declarado do ato: o da nomeada, os das outras, e as apurações.
+    """
+    alcancadas = alcancadas_no_perfil(
+        edital=convocacao.edital,
+        perfil_id=convocacao.perfil_id,
+        inscricao_id=convocacao.inscricao_id,
+    )
+    outras = [(c, d) for c, d in alcancadas if c.id != convocacao.id]
+    com_aceite = [c for c, d in outras if d is not None]
+    if com_aceite and not ciencia_do_aceite:
+        raise DomainError(
+            nomes.CIENCIA_DO_ACEITE_OBRIGATORIA,
+            "A desistência vale para todas as listas do curso, e esta pessoa tem aceite ou "
+            "regularização em outra lista. Confirme que sabe que ele também deixa de valer.",
+            409,
+            campo="ciencia_do_aceite",
+        )
+    _exigir_a_ciencia_da_saida(convocacao, ciencia_da_saida)
+    texto_do_motivo = (motivo or "").strip()
+    if depois_do_aceite and not texto_do_motivo:
+        texto_do_motivo = _motivo_da_desistencia(convocacao)
+    desfechos = []
+    for alvo in [convocacao, *(c for c, _ in outras)]:
+        desfechos.append(
+            registrar(
+                ctx,
+                alvo,
+                actor=actor,
+                especie=nomes.DESISTENCIA_EXPRESSA,
+                fundamento=fundamento,
+                motivo=texto_do_motivo if alvo is convocacao else _motivo_da_desistencia(alvo),
+            )
+        )
+    for desfecho in desfechos:
+        auditar_desfecho(
+            ctx,
+            desfecho,
+            actor,
+            correlation_id,
+            idempotency_key if desfecho is desfechos[0] else "",
+        )
+    seguinte = apuracao_seguinte(
+        ctx,
+        convocacao,
+        actor=actor,
+        quantos=len(desfechos),
+        correlation_id=correlation_id,
+        no_perfil=True,
+    )
+    declarado = {**declarado_do_desfecho(desfechos[0]), **seguinte}
+    if len(desfechos) > 1:
+        declarado["encerradasJunto"] = [declarado_do_desfecho(d) for d in desfechos[1:]]
+    return declarado
+
+
+def _exigir_a_ciencia_da_saida(convocacao, ciencia_da_saida):
+    """Quem registra sabe que o que saiu do GPS não volta (208, FR-11262).
+
+    **Qualquer saída, e não só a posterior ao aceite**: o setor tem os dados do mesmo jeito, e o GPS
+    não tem como avisá-lo.
+    """
+    if ciencia_da_saida:
+        return
+    from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
+
+    saida = ultima_saida(edital=convocacao.edital, inscricao_id=convocacao.inscricao_id)
+    if saida is None:
+        return
+    raise DomainError(
+        nomes.CIENCIA_DA_PASSAGEM_OBRIGATORIA,
+        f"Os dados desta pessoa já saíram do GPS em {timezone.localtime(saida):%d/%m/%Y}, e o que "
+        "saiu não volta. Confirme que sabe que o setor precisa ser avisado.",
+        409,
+        campo="ciencia_da_saida",
+    )
+
+
+def _motivo_da_desistencia(convocacao):
+    """O motivo da sucessão, derivado do desfecho que incluía; vazio quando não há um (FR-11261).
+
+    Só o que inclui se sucede sem motivo escrito por alguém: a razão é o próprio fato novo. Suceder
+    um não atendimento continua pedindo o motivo de quem o faz.
+    """
+    anterior = _vigente_da_convocacao(convocacao)
+    if anterior is None or anterior.especie not in nomes.DESFECHOS_QUE_INCLUEM:
+        return ""
+    return (
+        f"Desistência posterior ao registro de {anterior.get_especie_display().lower()} de "
+        f"{timezone.localtime(anterior.registrado_em):%d/%m/%Y}."
+    )
 
 
 def registrar(
@@ -139,6 +300,7 @@ def registrar(
             "motivo; o desfecho anterior continua legível.",
             409,
         )
+    _recusar_depois_da_desistencia(convocacao, anterior, especie=especie)
     _recusar_desfecho_incompativel(convocacao, especie=especie)
     _recusar_nao_atendimento_prematuro(convocacao, especie=especie, agora=ctx.now)
     _recusar_inercia_sem_ocupacao(convocacao, especie=especie, agora=ctx.now)
@@ -161,6 +323,7 @@ def registrar(
         lista_id=convocacao.lista_id,
         inscricao_id=convocacao.inscricao_id,
         especie=nomes.EFEITO_POR_DESFECHO[especie],
+        alcance=liberacao.alcance_do_desfecho(especie),
         fundamento=texto,
         # **O ato de origem é o desfecho, e não a convocação** — é ele que produz o efeito, e
         # é o que o rótulo ao lado diz. Apontar para a convocação faria a trilha da `016` citar
@@ -264,27 +427,68 @@ def _conferir_a_ciencia(leitura, ciencia):
     return [str(lido.conferencia.id) for lido in inaplicaveis]
 
 
-def apuracao_seguinte(ctx, convocacao, *, actor, quantos, correlation_id):
+def _recusar_depois_da_desistencia(convocacao, anterior, *, especie):
+    """Quem desistiu do curso não volta a ele por um desfecho (208, D-023).
+
+    **Duas portas para o mesmo erro.** Suceder a própria desistência incluiria a pessoa nesta lista
+    e a deixaria excluída nas outras; e um aceite que sucedesse o desfecho antigo de outra lista
+    faria o mesmo pelo avesso. Rever uma desistência registrada é decisão administrativa, e não
+    tem gesto aqui.
+    """
+    if anterior is not None and anterior.efeito.alcance == ALCANCE_PERFIL:
+        raise DomainError(
+            nomes.DESISTENCIA_NAO_SE_SUCEDE,
+            "Esta convocação se encerrou por desistência da vaga, que vale para todas as listas do "
+            "curso. Outro desfecho não a substitui: a revisão depende de decisão administrativa.",
+            409,
+        )
+    if especie in nomes.DESFECHOS_QUE_INCLUEM and porta_de_efeitos.exclusao_do_perfil(
+        edital=convocacao.edital,
+        perfil_id=convocacao.perfil_id,
+        inscricao_id=convocacao.inscricao_id,
+    ):
+        raise DomainError(
+            nomes.DESISTENCIA_NO_PERFIL,
+            "Esta pessoa desistiu da vaga neste curso, e a desistência vale para todas as listas "
+            "dele: não há aceite nem regularização a registrar.",
+            409,
+        )
+
+
+def apuracao_seguinte(ctx, convocacao, *, actor, quantos, correlation_id, no_perfil=False):
     """A apuração seguinte do recorte e, quando ele é a ampla, as das reservadas que ela alcança.
 
     **As reservadas vêm junto** (achado da revisão da `184`, FR-252 da `016`): o desfecho na ampla
     muda quem ocupa pela ampla, e a reservada computa a concorrência concomitante a partir disso. A
     reservada cuja única causa é esse efeito sai no mesmo ato; a que tem outra causa fica obsoleta,
     com a causa dita na ocupação, como a do próprio recorte.
+
+    **A desistência alcança todas as listas, nos dois sentidos** (208, D-006): `no_perfil` percorre
+    também a ampla quando o ato foi numa reservada.
     """
     declarado = _apuracao_do_recorte(
         ctx, convocacao, actor=actor, quantos=quantos, correlation_id=correlation_id
     )
-    if convocacao.lista_id is None:
-        reservadas = _apuracoes_das_reservadas(
-            ctx, convocacao, actor=actor, quantos=quantos, correlation_id=correlation_id
+    if convocacao.lista_id is None or no_perfil:
+        outras = _apuracoes_das_outras_listas(
+            ctx,
+            convocacao,
+            actor=actor,
+            motivo=(
+                f"Efeito de {quantos} desfecho(s) de convocação que vale(m) para todas as listas "
+                "do Perfil."
+                if no_perfil
+                else f"Efeito de {quantos} desfecho(s) na ampla concorrência, que muda quem "
+                "este recorte computa pela concorrência concomitante."
+            ),
+            correlation_id=correlation_id,
         )
-        if reservadas:
-            declarado = {**declarado, "apuracoesDasReservadas": reservadas}
+        if outras:
+            declarado = {**declarado, "apuracoesDasReservadas": outras}
     return declarado
 
 
-def _apuracoes_das_reservadas(ctx, convocacao, *, actor, quantos, correlation_id):
+def _apuracoes_das_outras_listas(ctx, convocacao, *, actor, motivo, correlation_id):
     from django.db import transaction
 
     from processo_seletivo.editais.domain.recortes import recortes_do_perfil
@@ -296,7 +500,7 @@ def _apuracoes_das_reservadas(ctx, convocacao, *, actor, quantos, correlation_id
     conteudo = effective_version(edital_id=convocacao.edital_id, at=ctx.now).content
     emitidas = []
     for lista_id, _rotulo in recortes_do_perfil(conteudo, perfil_id=convocacao.perfil_id):
-        if lista_id is None:
+        if calculo_da_ocupacao.mesma_lista(lista_id, convocacao.lista_id):
             continue
         vigente = ocupacao_selectors.apuracao_vigente(
             edital=convocacao.edital,
@@ -318,10 +522,7 @@ def _apuracoes_das_reservadas(ctx, convocacao, *, actor, quantos, correlation_id
                     perfil_id=convocacao.perfil_id,
                     marco_id=convocacao.marco_id,
                     lista_id=lista_id,
-                    motivo=(
-                        f"Efeito de {quantos} desfecho(s) na ampla concorrência, que muda quem "
-                        "este recorte computa pela concorrência concomitante."
-                    ),
+                    motivo=motivo,
                     now=ctx.now,
                     correlation_id=correlation_id,
                 )

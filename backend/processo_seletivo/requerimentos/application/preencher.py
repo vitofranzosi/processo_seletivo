@@ -50,6 +50,7 @@ from processo_seletivo.processos.domain.finalizacao import (
     recusa_do_processo_em_estado_final,
 )
 from processo_seletivo.processos.models import ProcessoSeletivo
+from processo_seletivo.requerimentos.application import residencia
 from processo_seletivo.requerimentos.application.exigencia import (
     versao_vigente,
     vigente_de,
@@ -324,13 +325,8 @@ def _anterior_da_identidade(inscricao):
     Da mesma **identidade**, e não da mesma Inscrição: é o que faz a cópia atravessar Editais e
     anos. Quem já se matriculou antes confere o que declarou; não redigita.
     """
-    return (
-        RequerimentoDeMatricula.objects.filter(
-            inscricao__identity_subject=inscricao.identity_subject, status=nomes.ENVIADO
-        )
-        .exclude(inscricao=inscricao)
-        .order_by("-enviado_em")
-        .first()
+    return residencia.ultimo_requerimento_enviado(
+        inscricao.identity_subject, exceto_da_inscricao=inscricao
     )
 
 
@@ -356,6 +352,7 @@ def _copiar_para_a_frente(inscricao):
         return {
             "telefone_celular": inscricao.telefone,
             "data_de_nascimento": _nascimento_do_cadastro(inscricao),
+            **_endereco_pela_inscricao(inscricao, None),
         }
     copiado = {campo: getattr(anterior, campo) for campo in CAMPOS_DECLARADOS}
     copiado["telefone_celular"] = anterior.telefone_celular or inscricao.telefone
@@ -363,7 +360,47 @@ def _copiar_para_a_frente(inscricao):
     copiado["data_de_nascimento"] = anterior.data_de_nascimento or _nascimento_do_cadastro(
         inscricao
     )
+    copiado.update(_endereco_pela_inscricao(inscricao, anterior))
     return copiado
+
+
+def _endereco_pela_inscricao(inscricao, anterior) -> dict:
+    """O município dito numa inscrição depois do último requerimento (205, FR-10922, FR-10923).
+
+    - **O mesmo município**: nada muda, e o endereço anterior vem completo.
+    - **Outro**: a pessoa se mudou, e a rua de antes não é a de agora. Vêm só o município e o estado
+      que ela disse; CEP, logradouro e o resto ficam em branco. O código do IBGE e a conferência
+      também: quem os afirma é a referência do CEP, e ainda não há CEP (`FR-388`).
+    """
+    dito = residencia.municipio_dito_na_inscricao(
+        inscricao.identity_subject, depois_de=anterior.enviado_em if anterior else None
+    )
+    if dito is None or (
+        anterior is not None
+        and residencia.mesmo_lugar(dito, uf=anterior.uf, nome=anterior.municipio)
+    ):
+        return {}
+    return {
+        **dict.fromkeys(
+            ("cep", "logradouro", "numero", "complemento", "bairro", "codigo_ibge"), ""
+        ),
+        "endereco_conferido_por_referencia": False,
+        "municipio": dito.nome,
+        "uf": dito.uf,
+    }
+
+
+def municipio_veio_da_inscricao(requerimento) -> bool:
+    """A tela diz a origem enquanto só o município está preenchido (205, contrato de telas, 4).
+
+    Lido, e não guardado: com o CEP informado, quem responde pelo município passa a ser ele.
+    """
+    if requerimento.status != nomes.RASCUNHO or requerimento.cep or not requerimento.municipio:
+        return False
+    dito = residencia.municipio_dito_na_inscricao(requerimento.inscricao.identity_subject)
+    return dito is not None and residencia.mesmo_lugar(
+        dito, uf=requerimento.uf, nome=requerimento.municipio
+    )
 
 
 def _nascimento_do_cadastro(inscricao):

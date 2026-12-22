@@ -1,5 +1,8 @@
 # Contrato: telas e comandos da 156
 
+> **Emenda de 22/12/2026:** o pedido de desistência e o cancelamento dele, aqui descritos, são substituídos pela
+> [`208`](../../208-renuncia-a-vaga/spec.md). O resto continua valendo.
+
 O que muda na superfície. As frases são as da spec; aqui ficam a rota, o comando, as recusas e o que
 cada tela recebe.
 

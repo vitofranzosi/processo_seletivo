@@ -237,6 +237,12 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
         "que o Edital pedia. Não é correção de redação: é outra exigência."
     ),
     (RAIZ, "matriculationRequest/declarationText"): retificavel(),
+    # A pergunta sobre o município do candidato (205, FR-10907, D-007).
+    (RAIZ, "requestsResidenceMunicipality"): nao_retificavel(
+        "A pergunta foi feita, ou não, a quem já se inscreveu sob o Edital publicado. Ligá-la ou "
+        "desligá-la no meio do prazo deixaria parte dos inscritos com a resposta e parte sem, e "
+        "mudaria o que o Edital disse que faria com o dado de quem já respondeu."
+    ),
     # O método do sorteio comum ao Edital (030, FR-429). **Nove entradas, espelhando as do marco**
     # — e são nove, e não dez: a Etapa que habilita a participar do sorteio é do marco, porque
     # depende de quais Etapas aquele marco enumera, e um valor comum a todos endereçaria Etapa que

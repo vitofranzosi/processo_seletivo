@@ -234,6 +234,16 @@ o comunicado** (FR-9402): `tests/test_dependencia_do_comunicado.py` recusa todo 
 `periodo_de_inscricoes`, **exige** a suspensão aberta como parâmetro, sem padrão: um chamador novo que a
 esqueça é `TypeError`, e não uma tela dizendo "abertas" com o recebimento parado.
 
+**A renúncia à vaga (208) vem ligada em desenvolvimento e desligada em produção, e ligá-la lá pede
+duas variáveis.** `RENUNCIA_A_VAGA=true` sozinha faz produção recusar subir: `RENUNCIA_A_VAGA_VALIDACAO`
+precisa citar o registro das respostas institucionais (as perguntas ● da spec). A chave governa o que
+se **grava** — o alcance da desistência em todas as listas do curso, a desistência depois do aceite e a
+oferta no portal —, e nunca o que se lê: desligá-la não desfaz nada. Três armadilhas: a desistência
+expressa grava efeito de alcance `PERFIL`, que `efeitos_do_recorte` devolve em **toda** lista do curso,
+e só `ocupantes_da_ampla` o ignora (sem isso a cotista voltaria à reservada e tiraria a vaga de quem a
+ocupa); o acervo não é relido, e `manage.py inventariar_desistencias` lista as que valem só na própria
+lista; e uma desistência que vale para o curso não se sucede por outro desfecho.
+
 **As jornadas da gestão de acessos (107) rodam num navegador de verdade, e pedem o grupo
 `navegador`.** `uv sync --extra dev --extra navegador` traz o Playwright, e `uv run playwright install
 chromium` o navegador. Sem a biblioteca, `tests/navegador/test_jornadas_de_acesso.py` e, desde a `110`,

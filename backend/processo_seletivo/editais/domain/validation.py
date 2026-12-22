@@ -30,7 +30,7 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from uuid import UUID
 
-from processo_seletivo.editais.domain import cadastro_de_reserva, marcos
+from processo_seletivo.editais.domain import cadastro_de_reserva, marcos, residencia
 from processo_seletivo.editais.domain import etapas as etapas_do_dominio
 from processo_seletivo.editais.domain.calendario import (
     ano_do_evento,
@@ -1419,6 +1419,24 @@ def _faixa_do_teto(snapshot: dict) -> list[ValidationFinding]:
     return []
 
 
+def _forma_da_pergunta_do_municipio(snapshot: dict) -> list[ValidationFinding]:
+    """A pergunta sobre o município é `true` ou `false`, e nada mais (205, FR-10900).
+
+    A tela e o comando só gravam os dois; esta é a guarda do que chegar por outro canal. Um texto
+    ali seria lido como "não" por quem pergunta e como "sim" por quem lê o Edital. A chave ausente
+    passa: é o conteúdo anterior ao degrau 30.
+    """
+    if isinstance(snapshot.get(residencia.CHAVE, False), bool):
+        return []
+    return [
+        _impeditivo(
+            RESTRICAO_VIOLADA,
+            "A escolha de solicitar o município e o estado do candidato só pode ser sim ou não.",
+            residencia.CHAVE,
+        )
+    ]
+
+
 # A Etapa que não referencia Evento nenhum (045, `FR-739`, `UX-086`). Código **próprio**, e não o
 # `field_constraint_violated` da referência inexistente: `advertencias_do_ato` descarta aviso cujo
 # código coincida com o de um impeditivo, e o invariante da declaração única prende que os dois
@@ -2352,6 +2370,7 @@ def validate_for_publication(
     findings.extend(_etapa_classificatoria_fora_dos_marcos(snapshot, ato=ato))
     findings.extend(_faixa_do_percentual(snapshot))
     findings.extend(_faixa_do_teto(snapshot))
+    findings.extend(_forma_da_pergunta_do_municipio(snapshot))
     findings.extend(_coerencia_dos_fatos(snapshot))
     findings.extend(_coerencia_dos_marcos(snapshot))
     findings.extend(_coerencia_da_janela_recursal(snapshot))

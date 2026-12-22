@@ -66,7 +66,7 @@ from processo_seletivo.convocacao.domain import (
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.convocacao.models import Convocacao
-from processo_seletivo.editais.domain.recortes import rotulo_do_recorte
+from processo_seletivo.editais.domain.recortes import recortes_do_perfil, rotulo_do_recorte
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -476,10 +476,41 @@ def conferencia_dos_titulares(
         "prazo": _prazo_da_conferencia(instante, origem, canal, agora),
         "fora": _fora_do_gesto(previa, leitura),
         "versao": previa["versao"],
+        "desistencias_anteriores": _desistencias_anteriores(
+            edital, previa["versao"], perfil, [pessoa["id"] for pessoa in pessoas]
+        ),
         # A vaga e a lista como a relação pública as nomeia (159, FR-6802): o que a conferência
         # mostra como público é o que a publicação imprime, e não o rótulo da gestão.
         "publico": _nomes_publicos(previa["versao"], perfil, marco_id, lista),
     }
+
+
+def _desistencias_anteriores(edital, versao, perfil_id, inscricoes):
+    """O aviso de quem já desistiu numa lista do curso, quando valia só nela (208, FR-11207).
+
+    Avisa, e não impede: aquela desistência foi registrada para uma lista, e estendê-la às outras
+    agora seria reinterpretar o ato pela regra nova.
+    """
+    lidas = selectors.desistencias_na_lista(
+        edital=edital, perfil_id=perfil_id, inscricoes=inscricoes
+    )
+    if not lidas:
+        return []
+    listas = {
+        str(lista or ""): rotulo
+        for lista, rotulo in recortes_do_perfil(versao.content, perfil_id=perfil_id)
+    }
+    avisos = []
+    for lida in lidas:
+        lista = listas.get(str(lida.convocacao.lista_id or ""), "que o Edital já não tem")
+        avisos.append(
+            {
+                "frase": f"{lida.convocacao.inscricao.nome} teve desistência registrada em "
+                f"{timezone.localtime(lida.registrado_em):%d/%m/%Y}, na lista {lista}. Confirme "
+                "com a pessoa antes de convocar."
+            }
+        )
+    return avisos
 
 
 def _nomes_publicos(versao, perfil_id, marco_id, lista_id):
@@ -698,6 +729,9 @@ def conferencia_da_chamada(
         "mensagens": mensagens,
         "prazo": _prazo_da_conferencia(instante, origem, canal, agora),
         "versao": verificada.versao,
+        "desistencias_anteriores": _desistencias_anteriores(
+            edital, verificada.versao, perfil, [inscricao]
+        ),
         # O que a relação pública dirá desta pessoa, como na conferência do lote (159, D-009).
         "publico": _nomes_publicos(verificada.versao, perfil, marco, lista),
     }

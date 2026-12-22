@@ -51,7 +51,12 @@ from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.domain.periodo import ABERTO, SUSPENSO, periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
-from processo_seletivo.interface import relatorio_trilha, supervisao, visao_geral
+from processo_seletivo.interface import (
+    distribuicao_geografica,
+    relatorio_trilha,
+    supervisao,
+    visao_geral,
+)
 from processo_seletivo.interface.visao_geral import (
     NAO_APLICAVEL,
     NAO_DISPONIVEL,
@@ -306,6 +311,8 @@ class Relatorio:
     total_omitido: bool = False
     #: A validade do processo seletivo (187, FR-8954). `None` só nos relatórios montados à mão.
     validade: SecaoDaValidade | None = None
+    #: De onde vêm os inscritos (205). `None` no Edital que não pergunta o município.
+    geografia: distribuicao_geografica.SecaoGeografica | None = None
 
     @property
     def titulo(self):
@@ -1161,6 +1168,14 @@ def montar(edital, *, agora, enderecos):
         desfecho_em=fatos.desfecho_em,
         total_omitido=fatos.total_omitido,
         validade=validade,
+        geografia=distribuicao_geografica.ler(
+            edital,
+            fatos._vigente,
+            fatos.perfis,
+            minimo=MINIMO_PARA_DETALHAR,
+            frase_do_edital=FRASE_DO_EDITAL,
+            frase_do_perfil=FRASE_DE_PRIVACIDADE,
+        ),
     )
     marcos = (fatos.marcos_definitivos, fatos.marcos_declarados, list(fatos.datas_definitivas))
     relatorio.indicadores = _indicadores(

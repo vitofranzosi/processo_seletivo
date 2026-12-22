@@ -814,13 +814,15 @@ class TestAChamadaExterna:
         k = na_ampla.index(cotista) + 1
         outra = next(p for p in ordem(bolsista, LISTA_PPI) if p != cotista)
         if ordem(bolsista, LISTA_PPI).index(outra) == 0:
-            # A ordem da PPI não se fura: a outra cotista vem antes, é chamada e desiste.
+            # A ordem da PPI não se fura: a outra cotista vem antes, é chamada e sai desta lista.
+            # Indeferimento, e não desistência: esta valeria também na ampla (208), e a outra
+            # cotista pode ser uma das chamadas de lá, mais abaixo.
             antes = self._externa(bolsista, gestor, LISTA_PPI, outra, dias=35, chave="184-ext-0")
             desfechar(
                 bolsista,
                 gestor,
                 antes["id"],
-                nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+                nomes_da_convocacao.INDEFERIMENTO,
                 chave="184-desiste-0",
             )
         self._externa(bolsista, gestor, LISTA_PPI, cotista, dias=30, chave="184-ext-ppi")
@@ -923,7 +925,9 @@ class TestODesfechoNaAmpla:
         )
         assert selectors.causas_de_obsolescencia(ppi) == []
         assert ppi.universo["efeitosDaAmplaLidos"]
-        assert cotista in ocupando(bolsista, LISTA_PPI)
+        # Até a `208` ela **voltava** à reservada, ocupava lá e empurrava para fora quem já ocupava,
+        # sem ato nenhum. Desistir da vaga é desistir do curso: ela sai das duas listas (D-003).
+        assert cotista not in ocupando(bolsista, LISTA_PPI)
 
     def test_o_efeito_da_ampla_torna_a_reservada_obsoleta(self, bolsista, gestor):
         from processo_seletivo.ocupacao.models import EfeitoDeOcupacao

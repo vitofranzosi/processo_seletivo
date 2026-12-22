@@ -170,6 +170,7 @@ rolagem inteira de volta.
   <fieldset class="grupo-de-campos">
     <legend>{{ grupo.titulo }}</legend>
     {% if grupo.nota %}<p class="sub">{{ grupo.nota }}</p>{% endif %}
+    {% for nota in grupo.notas_do_caso %}<p class="sub">{{ nota }}</p>{% endfor %}
     <div class="grade-de-campos">
     {% for linha in grupo.campos %}
     <div class="campo{% if linha.campo.largura %} {{ linha.campo.largura }}{% endif %}">
