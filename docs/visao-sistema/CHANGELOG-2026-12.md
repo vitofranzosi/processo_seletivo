@@ -1014,3 +1014,13 @@ Descrita na branch `claude/208-4-renuncia-de-quem-aceitou`, antes do merge dos q
 - "Desistir pelo portal" sai das lacunas e do que faltava da 156. Aceitar pelo portal continua lacuna.
 - **Pendente:** o leitor de tela e o teste com o público. Os números da Maturidade não foram recontados; as tabelas append-only passam a 91 no merge.
 - **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que os PRs estiverem na `main`. Os rascunhos dos tutoriais estão em `specs/208-renuncia-a-vaga/rascunho-dos-tutoriais.md`.
+
+# Atualização de 22/12/2026 da Visão do Sistema: o telefone exigido no envio da inscrição (206)
+
+Descrita depois do merge do #701, sobre a `main` em `ab90453a`.
+
+- Seção nova, `#telefone-do-candidato`, ao lado da do município: o que o envio exige, o que é um telefone, de onde vem o número já preenchido, o que acontece com as inscrições já enviadas e quem o lê.
+- Na jornada do candidato, os passos "Preenchimento" e "Envio" deixam de descrever o telefone como estava e levam à seção.
+- **As Novidades ganharam uma nota**, a do telefone no detalhe de cada inscrito.
+- **Pendente:** registrar a finalidade onde a instituição registra o tratamento de dados; medir quantas inscrições enviadas estão sem telefone. Os números da Maturidade não foram recontados.
+- A tela, as recusas, a revisão e o detalhe na gestão foram vistos no navegador antes do merge; o número já preenchido e o envio até o comprovante, só pela suíte.
