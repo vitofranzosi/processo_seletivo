@@ -200,6 +200,18 @@ class PassoDoRoteiro:
         return self.termo != "Etapa" and self.termo.lower() != self.simples.lower()
 
 
+#: A célula que espera ou está impedida e diz o ato leva o nome do Centro, como a que está a
+#: praticar (U2). A feita e a que não se aplica dizem outra coisa, e ficam como a derivação as
+#: escreveu; a que espera sem dizer o ato continua sem nome, e a tela mostra a razão.
+_ESPERA_O_ATO = frozenset({a.AGUARDA, a.IMPEDIDO})
+
+
+def _nome_da_celula(celula):
+    if celula.situacao in a.A_PRATICAR or (celula.ato and celula.situacao in _ESPERA_O_ATO):
+        return c.ato_simples(celula.natureza, celula.ato)
+    return celula.ato
+
+
 @dataclass
 class CelulaNaFase:
     passo: str
@@ -207,10 +219,12 @@ class CelulaNaFase:
 
     @property
     def ato(self):
-        """O ato na língua da coluna: "Classificar a lista", e não "Emitir a ordem"."""
-        if self.celula.situacao in a.A_PRATICAR:
-            return c.ato_simples(self.celula.natureza, self.celula.ato)
-        return self.celula.ato
+        """O ato na língua da coluna: "Classificar a lista", e não "Emitir a ordem".
+
+        Também quando o ato espera ou está impedido (U2): a célula do corte que aguarda o prazo de
+        recurso dizia "Emitir o corte", onde Minhas atividades diz "Definir até onde se chama".
+        """
+        return _nome_da_celula(self.celula)
 
 
 @dataclass
@@ -369,6 +383,11 @@ class ListaNoCentro:
     atos: list = field(default_factory=list)
     #: A primeira célula em espera ou impedida, quando não há ato a praticar.
     espera: a.Celula | None = None
+
+    @property
+    def ato_da_espera(self):
+        """O ato que espera, com o nome do Centro (U2), e não o termo do GPS."""
+        return _nome_da_celula(self.espera) if self.espera is not None else ""
 
 
 @dataclass
@@ -700,7 +719,7 @@ def compor(edital, andamento, *, documentos=(), em_curso=(), alcance=None):
 def _item(providencia, governadas, por_chave):
     chave = fase_da_providencia(providencia, governadas)
     dados = c.conceito_da_providencia(providencia.natureza, providencia.ato)
-    titulo = c.ato_simples(providencia.natureza, providencia.ato)
+    titulo = providencia.nome
     no_gps = providencia.ato if titulo != providencia.ato else ""
     return ItemDeProvidencia(providencia, chave, dados, titulo, no_gps, por_chave[chave].paralela)
 

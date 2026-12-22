@@ -22,7 +22,8 @@ from pathlib import Path
 import pytest
 
 from processo_seletivo.interface import andamento as a
-from processo_seletivo.interface import conceitos
+from processo_seletivo.interface import centro, conceitos
+from processo_seletivo.interface import providencias as pr
 from processo_seletivo.interface.providencias import Providencia
 
 RAIZ = Path(__file__).resolve().parents[2] / "processo_seletivo"
@@ -138,6 +139,43 @@ def test_a_providencia_mostra_o_nome_e_guarda_o_termo(natureza, ato, nome):
     providencia = Providencia(natureza=natureza, chave=(natureza,), onde="", ato=ato, situacao="")
     assert providencia.nome == nome
     assert providencia.ato == ato
+
+
+@pytest.mark.parametrize("situacao", [a.PENDENTE, a.AGUARDA, a.IMPEDIDO])
+def test_o_centro_da_o_nome_tambem_ao_ato_que_espera(situacao):
+    """A tabela por lista dizia "Emitir o corte" na célula que aguarda o prazo de recurso, onde
+    Minhas atividades dizia "Definir até onde se chama" (revisão do PR da U2)."""
+    celula = a.Celula(situacao, natureza=a.CORTE, ato="Emitir o corte")
+    assert centro.CelulaNaFase("corte", celula).ato == "Definir até onde se chama"
+    lista = centro.ListaNoCentro("Ampla", "Ampla", [], False, espera=celula)
+    assert lista.ato_da_espera == "Definir até onde se chama"
+
+
+def test_a_celula_feita_fica_como_a_derivacao_a_escreveu():
+    celula = a.Celula(a.FEITO, natureza=a.CORTE, ato="Corte emitido")
+    assert centro.CelulaNaFase("corte", celula).ato == "Corte emitido"
+
+
+def test_a_espera_juntada_da_o_nome_de_cada_ato():
+    """A junção das esperas pela mesma razão punha "ato; ato" e guardava só a primeira natureza: o
+    nome trocava a linha inteira por "Classificar a lista", e o corte sumia."""
+
+    def esperando(natureza, ato):
+        return Providencia(
+            natureza=natureza,
+            chave=(natureza,),
+            onde="Cefor",
+            lugar="Cefor",
+            ato=ato,
+            situacao=a.AGUARDA,
+            razao="Aguarda o fim das inscrições.",
+        )
+
+    [item] = pr.agrupar(
+        [esperando(a.ORDEM, "Emitir a ordem"), esperando(a.CORTE, "Emitir o corte")]
+    )
+    assert item.ato == "Emitir a ordem; Emitir o corte"
+    assert item.nome == "Classificar a lista; Definir até onde se chama"
 
 
 @pytest.mark.parametrize("caminho", TEMPLATES, ids=lambda caminho: caminho.name)
