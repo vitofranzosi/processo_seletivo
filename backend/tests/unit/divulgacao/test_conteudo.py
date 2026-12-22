@@ -83,7 +83,7 @@ def test_quem_nao_recebeu_posicao_fica_fora_da_publica_e_dentro_da_individual(co
 
     assert len(projecao["posicoes"]) == 4
     assert len(projecao["situacoes"]) == 5
-    assert sem_posicao.nome not in [item["candidato"] for item in projecao["posicoes"]]
+    assert sem_posicao.nome.upper() not in [item["candidato"] for item in projecao["posicoes"]]
     assert sem_posicao.protocolo not in [item["protocolo"] for item in projecao["posicoes"]]
 
     dela = next(

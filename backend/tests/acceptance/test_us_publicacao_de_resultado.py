@@ -99,10 +99,10 @@ def test_o_percurso_inteiro_da_divulgacao(
 
     # ---- 2. A prévia: mostra o que será divulgado, e não grava nada ----------------------------
     corpo_da_previa = _publicar_pela_tela(client, cenario, ato, natureza="PRELIMINAR")
-    assert "Candidata 1501" in corpo_da_previa
+    assert "CANDIDATA 1501" in corpo_da_previa
     assert "posição compartilhada" in corpo_da_previa, "1º, 2º, 2º aparecem como tais (SC-015)"
     assert "desempate" not in corpo_da_previa.lower()
-    assert sem_posicao.nome not in re.search(
+    assert sem_posicao.nome.upper() not in re.search(
         r"O que será divulgado(.*)$", corpo_da_previa, re.DOTALL
     ).group(1)
 
@@ -118,7 +118,7 @@ def test_o_percurso_inteiro_da_divulgacao(
     publico = Client()
     pagina = _conteudo(publico.get(reverse("portal:resultado", args=[preliminar.id])))
     assert "Resultado preliminar" in pagina
-    assert "Candidata 1501" in pagina and "1501" in pagina
+    assert "CANDIDATA 1501" in pagina and "1501" in pagina
     assert preliminar.publicado_em.astimezone().strftime("%d/%m/%Y") in pagina
     assert "Diretora-Geral do Centro de Referência" in pagina
 
@@ -140,7 +140,7 @@ def test_o_percurso_inteiro_da_divulgacao(
     area_dela = _conteudo(outra.get(reverse("portal:acompanhamento", args=[sem_posicao.id])))
     assert "Não classificado" in area_dela
     assert "Sem posição nesta lista" in area_dela
-    assert sem_posicao.nome not in pagina
+    assert sem_posicao.nome.upper() not in pagina.upper()
 
     # ---- 6. O documento -------------------------------------------------------------------------
     from tests.interface.test_fluxo import texto_de_pdf_bytes
@@ -153,7 +153,7 @@ def test_o_percurso_inteiro_da_divulgacao(
     assert "Classificação final" in documento
     assert "Resultado preliminar" in documento
     assert preliminar.conteudo_publico_hash in documento, "o resumo torna o papel conferível"
-    assert "Candidata 1501" in documento
+    assert "CANDIDATA 1501" in documento
 
     # ---- 7. Obsolescência: o mesmo ato não se publica duas vezes na mesma natureza --------------
     identificar(client, "paula.publicadora", ["publicador", "auditor"])
@@ -183,7 +183,7 @@ def test_o_percurso_inteiro_da_divulgacao(
     historica = _conteudo(publico.get(reverse("portal:resultado", args=[preliminar.id])))
     assert "foi sucedido" in historica
     assert reverse("portal:resultado", args=[definitiva.id]) in historica
-    assert "Candidata 1501" in historica
+    assert "CANDIDATA 1501" in historica
 
     # E a Área da candidata passa a apontar para a vigente (FR-061).
     area_depois = _conteudo(dela.get(reverse("portal:acompanhamento", args=[classificada.id])))

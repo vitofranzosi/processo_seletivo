@@ -82,10 +82,10 @@ def test_a_relacao_de_recebidas_congela_conteudo_linhas_e_documento(cenario):
     assert {item.inscricao_id for item in itens} == {inscricao.id for inscricao in inscricoes}
     assert {item.situacao for item in itens} == {"RECEBIDA"}
     texto = bytes(ato.conteudo_publico).decode()
-    assert "Quem não enviou" not in texto
+    assert "QUEM NÃO ENVIOU" not in texto.upper()
     for inscricao in inscricoes:
         assert inscricao.protocolo in texto
-        assert inscricao.nome in texto
+        assert inscricao.nome.upper() in texto
         # Nenhum dado pessoal além de nome e protocolo atravessa (SC-1702).
         assert inscricao.cpf_normalizado not in texto
         assert inscricao.email not in texto
@@ -199,7 +199,7 @@ def test_o_preliminar_nomeia_deferidas_conta_indeferidas_e_congela_o_prazo(cenar
     assert lista["nao_constam"] == 1
     texto = bytes(ato.conteudo_publico).decode()
     # A indeferida não é nomeada, nem o motivo atravessa (D-010).
-    assert inscricoes[1].nome not in texto
+    assert inscricoes[1].nome.upper() not in texto.upper()
     assert inscricoes[1].protocolo not in texto
     assert "Faltou o diploma" not in texto
     assert conteudo["cabecalho"]["prazo"]["admite"] is True

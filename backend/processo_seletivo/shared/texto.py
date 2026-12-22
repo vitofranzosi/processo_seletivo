@@ -1,4 +1,6 @@
-"""Dobra de texto para comparação de exibição — acento e caixa deixam de distinguir.
+"""O texto que se compara e o nome que se publica — os dois sem alterar o que está gravado.
+
+A dobra serve à comparação de exibição: acento e caixa deixam de distinguir.
 
 **Por que num módulo compartilhado.** A dobra já existia duas vezes na árvore, com finalidades
 diferentes: `comissoes` a usa para ordenar nomes, e `sorteios/domain/normalizacao.py` para produzir
@@ -21,3 +23,19 @@ def dobrar(texto: str) -> str:
     """
     sem_acento = unicodedata.normalize("NFKD", texto or "")
     return "".join(c for c in sem_acento if not unicodedata.combining(c)).casefold()
+
+
+def nome_na_publicacao(nome: str | None) -> str:
+    """`"joão  de souza"` vira `"JOÃO DE SOUZA"` — o nome da pessoa como o ato público o escreve.
+
+    Padrão institucional, e não opção do Edital: cada pessoa digita o próprio nome de um jeito, e a
+    lista saía com todos os jeitos misturados. O acento fica, e o espaço repetido vira um só.
+
+    **Quem chama é a composição do conteúdo do ato, e nunca a página nem o PDF.** O conteúdo é
+    gravado com o resumo, e os dois o leem: transformar na leitura mudaria a página de um ato já
+    publicado, ao lado de um PDF que continua como saiu. O cadastro e a inscrição não mudam.
+
+    **A relação de habilitados do sorteio não a usa** (021, R-015): o resumo dela cobre o nome como
+    foi inscrito, e quem lê a página precisa conseguir recalculá-lo.
+    """
+    return unicodedata.normalize("NFC", " ".join((nome or "").split())).upper()
