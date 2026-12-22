@@ -496,6 +496,10 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
 /* Um telefone não precisa de trinta e dois rem: campo com a largura do que se escreve nele diz,
    sozinho, quanto se espera — e um campo largo demais parece formulário mal montado. */
 .campo.curto{max-width:15rem}
+/* O telefone curto dentro de um bloco de largura normal (206): ele tem onze dígitos, e a frase que
+   diz para que serve, logo abaixo, precisa da largura inteira para caber numa linha. Pelo tipo do
+   campo, e não por classe: `.curto` é modificador de `.campo`, e não vale sozinho num `input`. */
+.campo input[type=tel]{max-width:15rem}
 .ajuda{color:var(--texto-fraco);font-size:.9375rem;margin:.25rem 0 1rem}
 /* Onde a pessoa mora (205): a finalidade antes dos campos, e o município que some quando a resposta
    é "Moro fora do Brasil" ou "Prefiro não informar" — `.campo` declara `display` e venceria o

@@ -25,6 +25,7 @@ from tests.fixtures.candidato import (
     MODALIDADE_AC,
     PERFIL_DOCENTE,
     PERFIL_TECNICO,
+    TELEFONE,
     identificar,
     pdf,
 )
@@ -51,7 +52,9 @@ def _com_teto(api_client, edital, teto, *, suffix="teto"):
 def _pronta(edital, perfil):
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=edital.id, profile_id=perfil)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     exigidos = [(DOCUMENTO_DE_TODOS, "rg.pdf")]
     if perfil == PERFIL_DOCENTE:

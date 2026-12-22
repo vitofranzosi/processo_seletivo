@@ -26,7 +26,7 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.processos.application.finalizacao import cancel_edital
 from processo_seletivo.processos.models import AtoAdministrativo
 from processo_seletivo.seguranca.domain import Actor
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.encerramento import encerrar_antes_da_113
 from tests.fixtures.selecao import (
     DOCUMENTO_DE_TODOS,
@@ -229,7 +229,9 @@ def test_encerrado_com_evento_pendente_tambem_nao_diz_acontecendo_agora(
 @pytest.fixture
 def enviada(inscricao_de_maria):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "d.pdf")):
         anexar_documento(

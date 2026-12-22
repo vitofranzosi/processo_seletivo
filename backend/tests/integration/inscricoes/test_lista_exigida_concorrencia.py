@@ -16,7 +16,7 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import Inscricao, ItemDaListaExigida
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -45,6 +45,7 @@ def _pronta(edital):
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito in (DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL):

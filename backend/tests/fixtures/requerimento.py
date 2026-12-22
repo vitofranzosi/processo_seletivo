@@ -126,14 +126,16 @@ def pronta_para_enviar(edital, perfil=None):
         anexar_documento,
         gravar_dados,
     )
-    from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf
+    from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf
     from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
     inscricao = abrir_inscricao(
         identidade=MARIA, edital_id=edital.id, profile_id=perfil or PERFIL_DOCENTE
     )
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "dip.pdf")):
         anexar_documento(
@@ -194,7 +196,7 @@ def pronta_sem_documentos(edital, perfil=None):
     """Inscrição com modalidade e **nenhum** documento — o Edital não exige nenhum."""
     from processo_seletivo.editais.models.perfis import PerfilVaga
     from processo_seletivo.inscricoes.application.rascunho import abrir_inscricao, gravar_dados
-    from tests.fixtures.candidato import MARIA
+    from tests.fixtures.candidato import MARIA, TELEFONE
 
     alvo = perfil or PerfilVaga.objects.filter(edital=edital).first().id
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=edital.id, profile_id=alvo)
@@ -204,7 +206,9 @@ def pronta_sem_documentos(edital, perfil=None):
     )
     if modalidade:
         inscricao = gravar_dados(
-            identidade=MARIA, inscricao=inscricao, dados={"modality_id": modalidade}
+            identidade=MARIA,
+            inscricao=inscricao,
+            dados={"modality_id": modalidade, "telefone": TELEFONE},
         )
     Inscricao.objects.filter(pk=inscricao.pk).update(telefone="(27) 99999-0000")
     return Inscricao.objects.get(pk=inscricao.pk)

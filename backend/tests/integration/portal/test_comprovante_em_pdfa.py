@@ -22,7 +22,7 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.infrastructure.comprovante_pdf import render_comprovante_pdf
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.portal.views import _dados_do_comprovante
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.comissao import sem_imutabilidade_da_enviada
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -33,7 +33,9 @@ MIGRATION = ("inscricoes", "0008_comprovante_em_pdfa")
 
 def _enviar(inscricao, chave="envio-pdfa"):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(

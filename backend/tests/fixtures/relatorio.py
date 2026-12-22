@@ -329,7 +329,7 @@ class _Cenario:
         )
         from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
         from processo_seletivo.portal.identidade import IdentidadeDoCandidato
-        from tests.fixtures.candidato import NASCIMENTO_PADRAO
+        from tests.fixtures.candidato import NASCIMENTO_PADRAO, TELEFONE
 
         e = self.escala
         for i in range(1, 36 * e + 1):
@@ -387,6 +387,7 @@ class _Cenario:
                         "cpf": pessoa.cpf,
                         "email": pessoa.email,
                         "modality_id": modalidade,
+                        "telefone": TELEFONE,
                         **({"residencia": self.onde_mora(ordem, perfil)} if self.onde_mora else {}),
                     },
                 )

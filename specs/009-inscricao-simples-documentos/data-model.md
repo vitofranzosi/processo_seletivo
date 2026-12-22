@@ -67,7 +67,7 @@ coleção `documentRequirements`, posicionada logo após a seção textual `insc
 | `modality_id` | UUID, anulável | Idem; nulo quando não há escolha aplicável |
 | `status` | `RASCUNHO` \| `SUBMETIDA` | Dois, e nada mais |
 | `revision` | inteiro grande | Para `compare_and_swap` e para a auditoria |
-| `nome`, `cpf`, `cpf_normalizado`, `email`, `telefone` | texto | `telefone` opcional; `cpf_normalizado` só dígitos |
+| `nome`, `cpf`, `cpf_normalizado`, `email`, `telefone` | texto | `telefone` vazio no rascunho e exigido no envio desde a `206`; `cpf_normalizado` só dígitos |
 | `versao_reconhecida` | FK `VersaoConsolidada`, anulável, protegido | O que o candidato viu e confirmou |
 | `versao_aceita` | FK `VersaoConsolidada`, anulável, protegido | Sob o que ele se inscreveu; gravada uma vez |
 | `declaracoes_aceitas_em` | instante, anulável | |

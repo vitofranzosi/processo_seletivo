@@ -10,7 +10,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
 from tests.fixtures import requerimento
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf
 from tests.fixtures.selecao import (
     DOCUMENTO_DE_TODOS,
     DOCUMENTO_DO_PERFIL,
@@ -79,8 +79,12 @@ def responder(inscricao, onde, identidade=MARIA):
 
 def com_documentos(inscricao, identidade=MARIA):
     """Modalidade e os dois documentos: tudo o que o envio pede, menos o município."""
+    # Com telefone: o envio o exige desde a `206`, e o que estes casos medem é a pergunta do
+    # município. Sem ele, a recusa que chegaria primeiro seria a do telefone.
     inscricao = gravar_dados(
-        identidade=identidade, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=identidade,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito in (DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL):
         anexar_documento(

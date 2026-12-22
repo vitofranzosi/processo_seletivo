@@ -15,7 +15,7 @@ from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, pdf
 from tests.fixtures.edital import actor_headers
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -36,6 +36,7 @@ def _completar(inscricao):
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
@@ -76,7 +77,7 @@ def test_documento_obrigatorio_faltando_impede_o_envio(inscricao_de_maria):
     inscricao_de_maria = gravar_dados(
         identidade=MARIA,
         inscricao=inscricao_de_maria,
-        dados={"modality_id": MODALIDADE_AC},
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     anexar_documento(
         identidade=MARIA,

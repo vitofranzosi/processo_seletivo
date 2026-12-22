@@ -19,7 +19,14 @@ from processo_seletivo.inscricoes.application.rascunho import (
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import Inscricao, ValorDeFato
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, identificar, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    PERFIL_DOCENTE,
+    TELEFONE,
+    identificar,
+    pdf,
+)
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -30,7 +37,9 @@ SEM_DATA = dataclasses.replace(MARIA, data_nascimento=None)
 
 def _pronta(inscricao):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(

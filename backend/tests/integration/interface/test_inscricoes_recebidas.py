@@ -11,7 +11,7 @@ from django.urls import reverse
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 from tests.interface.conftest import identificar
 from tests.interface.folha import folha_aplicada
@@ -20,7 +20,9 @@ from tests.interface.folha import folha_aplicada
 @pytest.fixture
 def inscricao_enviada(inscricao_de_maria):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao_de_maria, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
         anexar_documento(
@@ -325,3 +327,44 @@ def test_o_rascunho_nao_tem_lista_nem_aviso(gestor, inscricao_de_maria):
 
     assert "Não se aplicam a esta inscrição" not in corpo
     assert "foi reconstruída" not in corpo
+
+
+# --- 206: o telefone no detalhe ------------------------------------------------------------------
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.integration
+def test_o_detalhe_da_enviada_mostra_o_telefone(gestor, inscricao_enviada):
+    """206, história 4: quem precisa ligar para o convocado encontra o número."""
+    corpo = gestor.get(
+        reverse("interface:inscricao-recebida", args=[inscricao_enviada.id])
+    ).content.decode()
+
+    assert f"<dt>Telefone</dt><dd>{TELEFONE}</dd>" in corpo
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.integration
+def test_o_detalhe_sem_telefone_diz_que_ele_nao_foi_informado(gestor, inscricao_de_maria):
+    """FR-11023: a linha não some. Sem telefone estão as enviadas de antes da `206` e os rascunhos,
+    e para quem lê a ausência é informação."""
+    assert inscricao_de_maria.telefone == ""
+
+    corpo = gestor.get(
+        reverse("interface:inscricao-recebida", args=[inscricao_de_maria.id])
+    ).content.decode()
+
+    assert "<dt>Telefone</dt><dd>Não informado</dd>" in corpo
+
+
+def test_a_tela_da_mesa_nao_le_o_telefone():
+    """FR-11021: quem avalia continua sem telefone — ele não decide avaliação nenhuma.
+
+    Pela fonte da tela, e não por uma resposta: as inscrições que a mesa recebe nos testes vêm de
+    uma fixture que não grava telefone, e uma resposta sem ele não provaria nada.
+    """
+    from django.template.loader import get_template
+
+    fonte = get_template("interface/mesa_inscricao.html").template.source
+
+    assert ".telefone" not in fonte

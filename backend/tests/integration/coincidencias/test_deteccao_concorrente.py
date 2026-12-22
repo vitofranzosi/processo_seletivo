@@ -23,6 +23,7 @@ from tests.fixtures.candidato import (
     MARIA,
     MODALIDADE_AC,
     PERFIL_DOCENTE,
+    TELEFONE,
     pdf,
 )
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
@@ -71,7 +72,7 @@ def _pronta(edital, identidade):
     inscricao = gravar_dados(
         identidade=identidade,
         inscricao=inscricao,
-        dados={"modality_id": MODALIDADE_AC},
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     for requisito in (DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL):
         anexar_documento(

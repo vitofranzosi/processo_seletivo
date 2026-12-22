@@ -23,6 +23,7 @@ from processo_seletivo.inscricoes.application.suspensao import (
 )
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
+from processo_seletivo.inscricoes.domain.pessoais import telefone_serve_para_enviar
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
 from processo_seletivo.portal.identidade import normalizar_cpf
@@ -205,6 +206,11 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
                     cpf=identidade.cpf,
                     cpf_normalizado=normalizar_cpf(identidade.cpf),
                     email=identidade.email,
+                    # Nasce com o telefone da última inscrição da pessoa (206, FR-11011): o envio
+                    # passou a exigi-lo, e exigir de novo o que ela já informou é o atrito que a
+                    # `009` recusa. É ponto de partida, editável, e o Requerimento aberto em seguida
+                    # já o recebe pela regra que a `029` tem.
+                    telefone=telefone_de_partida(identidade.subject),
                     versao_reconhecida=versao,
                     created_at=agora,
                     **_residencia_ja_dita(identidade, conteudo),
@@ -220,6 +226,33 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
             correlation_id=correlation_id,
         )
         return inscricao
+
+
+def telefone_de_partida(identity_subject, *, exceto=None) -> str:
+    """O telefone da inscrição enviada mais recente desta pessoa, ou `""` (206, FR-11011).
+
+    **Pela identidade, e nunca pelo CPF** (FR-11012): duas identidades podem declarar o mesmo CPF —
+    é o caso que a `182` instrui —, e o telefone de uma não pode aparecer na tela da outra.
+
+    Só de inscrição **enviada ou cancelada**: o rascunho de outra vaga não é ato, e o que está nele
+    pode ser um número pela metade que a pessoa abandonou. E só o que passa na validação de hoje —
+    uma enviada de antes da `206` pode guardar um DDD que não existe, e oferecê-lo seria a tela
+    sugerir um número que ela mesma recusa.
+    """
+    anteriores = Inscricao.objects.filter(
+        identity_subject=identity_subject,
+        status__in=[Inscricao.Status.SUBMETIDA, Inscricao.Status.CANCELADA],
+    ).exclude(telefone="")
+    if exceto is not None:
+        anteriores = anteriores.exclude(pk=exceto.pk)
+    # Uma dúzia de linhas no pior caso — as inscrições de uma pessoa —, e a validade é regra de
+    # domínio, que o banco não sabe aplicar.
+    for telefone in anteriores.order_by("-submitted_at", "-created_at", "-pk").values_list(
+        "telefone", flat=True
+    ):
+        if telefone_serve_para_enviar(telefone):
+            return telefone
+    return ""
 
 
 def _residencia_ja_dita(identidade, conteudo) -> dict:

@@ -30,6 +30,7 @@ from tests.fixtures.candidato import (
     MODALIDADE_AC,
     PERFIL_DOCENTE,
     PERFIL_TECNICO,
+    TELEFONE,
     pdf,
 )
 from tests.fixtures.publicacao import retify
@@ -48,7 +49,9 @@ DECLARACOES = {"veracidade": True, "ciencia": True}
 def _pronta(edital, perfil):
     inscricao = abrir_inscricao(identidade=MARIA, edital_id=edital.id, profile_id=perfil)
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     # O documento do Perfil só se aplica ao docente; anexar o inaplicável é 404, e o teste não
     # está aqui para exercitar aplicabilidade.

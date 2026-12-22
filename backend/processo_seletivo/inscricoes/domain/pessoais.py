@@ -75,17 +75,80 @@ def formatar_cpf(valor: str) -> str:
     return f"{numero[:3]}.{numero[3:6]}.{numero[6:9]}-{numero[9:]}"
 
 
+# Os códigos de área em uso no Brasil (206, FR-11006). A lista entrou quando o telefone passou a
+# ser exigido no envio: campo obrigatório e sem verificação atrai número inventado, e o DDD que não
+# existe é o inventado mais barato de recusar. Muda raramente, e mora aqui para ter um lugar só — o
+# script do portal não a conhece, de propósito.
+DDDS = frozenset(
+    {
+        *(11, 12, 13, 14, 15, 16, 17, 18, 19),  # SP
+        *(21, 22, 24),  # RJ
+        *(27, 28),  # ES
+        *(31, 32, 33, 34, 35, 37, 38),  # MG
+        *(41, 42, 43, 44, 45, 46),  # PR
+        *(47, 48, 49),  # SC
+        *(51, 53, 54, 55),  # RS
+        *(61, 62, 63, 64, 65, 66, 67, 68, 69),  # DF, GO, TO, MT, MS, AC, RO
+        *(71, 73, 74, 75, 77, 79),  # BA, SE
+        *(81, 82, 83, 84, 85, 86, 87, 88, 89),  # PE, AL, PB, RN, CE, PI
+        *(91, 92, 93, 94, 95, 96, 97, 98, 99),  # PA, AM, RR, AP, MA
+    }
+)
+
+
+def _numero_nacional(valor: str) -> str:
+    """Os dígitos do telefone, sem o código do país quando ele veio escrito como `+55`.
+
+    `+55 27 99999-0000` é um número brasileiro, e é assim que a agenda do celular e o
+    autopreenchimento do navegador o entregam. Recusá-lo obrigaria a pessoa a redigitar um número
+    que estava certo — e o campo passou a ser obrigatório na `206`.
+
+    **Só com o `+` na frente.** Tirar o 55 de qualquer número comprido confundiria o código do país
+    com o DDD 55, do Rio Grande do Sul: quem é de lá e esbarra numa tecla a mais teria o número
+    trocado por outro, em silêncio. O `+` é o que diz que aqueles dois dígitos são o país.
+    """
+    texto = valor.strip()
+    numero = digitos(texto)
+    if texto.startswith("+") and numero.startswith("55"):
+        return numero[2:]
+    return numero
+
+
 def telefone_valido(valor: str) -> bool:
-    """Vazio ou um telefone brasileiro com DDD — dez dígitos, ou onze quando é celular."""
-    numero = digitos(valor)
+    """Vazio, ou um telefone brasileiro que alguém pode ter.
+
+    **Vazio continua válido**: é o que o rascunho aceita (206, FR-11002). Quem pergunta se dá para
+    enviar é `telefone_serve_para_enviar`.
+
+    Dez dígitos, ou onze quando é celular, com DDD que existe; no de onze, o primeiro depois do DDD
+    é 9; e os dígitos depois do DDD não são todos iguais (FR-11006, FR-11007). Número de fora do
+    Brasil não passa — decisão registrada na `206`, com o custo dito lá. O brasileiro escrito com
+    `+55` passa, e é guardado sem o código do país.
+
+    Nada disto prova que o número é da pessoa: prova só que ele é possível.
+    """
     if not valor.strip():
         return True
-    return len(numero) in (10, 11)
+    numero = _numero_nacional(valor)
+    if len(numero) not in (10, 11) or int(numero[:2]) not in DDDS:
+        return False
+    assinante = numero[2:]
+    if len(numero) == 11 and assinante[0] != "9":
+        return False
+    return assinante != assinante[0] * len(assinante)
+
+
+def telefone_serve_para_enviar(valor: str) -> bool:
+    """A pergunta do envio: há telefone, e ele é válido (206, FR-11000)."""
+    return bool((valor or "").strip()) and telefone_valido(valor)
 
 
 def formatar_telefone(valor: str) -> str:
-    """`27999990000` vira `(27) 99999-0000`; `2733334444` vira `(27) 3333-4444`."""
-    numero = digitos(valor)
+    """`27999990000` vira `(27) 99999-0000`; `2733334444` vira `(27) 3333-4444`.
+
+    E `+55 27 99999-0000` vira `(27) 99999-0000`: a forma guardada é uma só, sem o código do país.
+    """
+    numero = _numero_nacional(valor)
     if len(numero) == 11:
         return f"({numero[:2]}) {numero[2:7]}-{numero[7:]}"
     if len(numero) == 10:

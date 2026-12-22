@@ -780,7 +780,9 @@ class Montagem:
             inscricao = gravar_dados(
                 identidade=identidade,
                 inscricao=inscricao,
-                dados={"modality_id": modalidade},
+                # O telefone é exigido no envio desde a `206`. Fictício, e um por pessoa: o cenário
+                # mostra à equipe a tela que ela vai encontrar, com o número no detalhe.
+                dados={"modality_id": modalidade, "telefone": f"(27) 99999-{ordem:04d}"},
                 correlation_id=self.correlacao,
             )
             anexar_documento(

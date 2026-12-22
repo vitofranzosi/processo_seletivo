@@ -32,6 +32,7 @@ from tests.fixtures.candidato import (
     MODALIDADE_AC,
     PERFIL_DOCENTE,
     PERFIL_TECNICO,
+    TELEFONE,
     identificar,
     pdf,
 )
@@ -80,7 +81,7 @@ def _enviar(edital, identidade, perfil, *, chave):
     inscricao = gravar_dados(
         identidade=identidade,
         inscricao=inscricao,
-        dados={"modality_id": MODALIDADE_AC},
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     requisitos = [DOCUMENTO_DE_TODOS]
     if perfil == PERFIL_DOCENTE:

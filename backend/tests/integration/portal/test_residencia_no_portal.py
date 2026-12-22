@@ -6,6 +6,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.portal.views import RECUSA_DO_TELEFONE_INVALIDO
 from tests.fixtures.candidato import MARIA, MODALIDADE_PPP, PERFIL_TECNICO, identificar
 from tests.fixtures.residencia import (
     SERRA,
@@ -109,7 +110,7 @@ def test_as_duas_recusas_aparecem_juntas(titular, inscricao):
         titular, inscricao, telefone="123", **{"residencia-estado": "ES"}
     ).content.decode()
 
-    assert "Informe o telefone com DDD" in corpo and "Informe o município." in corpo
+    assert RECUSA_DO_TELEFONE_INVALIDO in corpo and "Informe o município." in corpo
 
 
 @pytest.mark.parametrize("municipio", ["", "Vila Vela"])

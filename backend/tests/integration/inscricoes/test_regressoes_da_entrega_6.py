@@ -18,7 +18,14 @@ from processo_seletivo.inscricoes.application.submissao import (
 from processo_seletivo.inscricoes.models import DocumentoSubmetido
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.seguranca.domain import Actor
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, MODALIDADE_PPP, identificar, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    MODALIDADE_PPP,
+    TELEFONE,
+    identificar,
+    pdf,
+)
 from tests.fixtures.edital import identificador
 from tests.fixtures.publicacao import create_retification, publish_retification
 from tests.fixtures.selecao import (
@@ -34,7 +41,9 @@ GESTOR = Actor("bruno.gestor", "cefor", frozenset({"inscricao:consultar"}))
 
 def _completar(inscricao, modalidade=MODALIDADE_AC):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": modalidade}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": modalidade, "telefone": TELEFONE},
     )
     requisitos = [(DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")]
     if modalidade == MODALIDADE_PPP:

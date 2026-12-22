@@ -9,14 +9,16 @@ from django.urls import reverse
 
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.models import Inscricao
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 from tests.interface.folha import FOLHA_DO_PORTAL, folha_aplicada
 
 
 def _completar(inscricao, *, faltando=False):
     inscricao = gravar_dados(
-        identidade=MARIA, inscricao=inscricao, dados={"modality_id": MODALIDADE_AC}
+        identidade=MARIA,
+        inscricao=inscricao,
+        dados={"modality_id": MODALIDADE_AC, "telefone": TELEFONE},
     )
     requisitos = [(DOCUMENTO_DE_TODOS, "rg.pdf")]
     if not faltando:

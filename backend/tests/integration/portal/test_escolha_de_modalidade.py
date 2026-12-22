@@ -11,7 +11,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import (
     DOCUMENTO_DA_MODALIDADE,
     DOCUMENTO_DE_TODOS,
@@ -78,7 +78,7 @@ def test_guardar_volta_para_a_inscricao_e_avancar_vai_para_a_revisao(client, ins
     )
     avancou = client.post(
         reverse("portal:inscricao", args=[inscricao_de_maria.id]),
-        {"modalidade": MODALIDADE_AC, "telefone": ""},
+        {"modalidade": MODALIDADE_AC, "telefone": TELEFONE},
     )
 
     assert guardou["Location"] == reverse("portal:inscricao", args=[inscricao_de_maria.id])
@@ -120,7 +120,7 @@ def test_sem_javascript_nada_muda(client, inscricao_de_maria):
 
     resposta = client.post(
         reverse("portal:inscricao", args=[inscricao_de_maria.id]),
-        {"modalidade": MODALIDADE_PPP, "telefone": ""},
+        {"modalidade": MODALIDADE_PPP, "telefone": TELEFONE},
     )
 
     inscricao_de_maria.refresh_from_db()

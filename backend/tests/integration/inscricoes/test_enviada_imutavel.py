@@ -24,7 +24,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
 )
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf
+from tests.fixtures.candidato import MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf
 from tests.fixtures.comissao import anexar
 from tests.fixtures.papel_de_producao import como_producao  # noqa: F401
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
@@ -47,6 +47,7 @@ def _preenchida(inscricao, *, documentos=(DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFI
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito in documentos:

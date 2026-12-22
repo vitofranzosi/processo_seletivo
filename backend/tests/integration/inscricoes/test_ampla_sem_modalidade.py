@@ -40,6 +40,7 @@ from tests.fixtures.candidato import (
     MODALIDADE_AC,
     MODALIDADE_PPP,
     PERFIL_DOCENTE,
+    TELEFONE,
     identificar,
     pdf,
 )
@@ -107,6 +108,7 @@ def _gravar(identidade, inscricao, modalidade):
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": modalidade,
+            "telefone": TELEFONE,
         },
     )
 
@@ -223,7 +225,8 @@ def test_a_modalidade_unica_avanca_com_o_documento_da_cota_ja_enviado(client, pu
     identificar(client, MARIA)
     endereco = reverse("portal:inscricao", args=[rascunho.id])
 
-    resposta = client.post(endereco, {"telefone": ""})
+    # Com telefone: desde a `206`, seguir sem ele fica na tela, e o que este caso mede é o descarte.
+    resposta = client.post(endereco, {"telefone": TELEFONE})
 
     assert resposta.status_code == 302, "nenhuma confirmação de descarte no caminho"
     assert resposta["Location"] == reverse("portal:revisao", args=[rascunho.id])

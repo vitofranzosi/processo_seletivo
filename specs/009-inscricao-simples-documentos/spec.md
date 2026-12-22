@@ -481,8 +481,20 @@ comprovante; repetir com um rascunho e reencontrar `Continuar inscrição`.
 - **FR-035**: A tela da inscrição DEVE manter visível, o tempo todo, para qual Edital e Perfil a
   inscrição é, e o que ainda falta para poder ser enviada.
 - **FR-036**: Os dados pessoais coletados nesta versão DEVEM ser exatamente: nome, CPF, e-mail e
-  telefone (opcional). NÃO DEVEM ser coletados endereço, filiação, estado civil ou equivalentes,
-  salvo se um Processo real escolhido para piloto demonstrar obrigatoriedade.
+  telefone. O telefone é exigido para **enviar** a inscrição, e não para guardar o rascunho; a
+  regra, a validação e a finalidade estão na `206` (FR-11000 a FR-11024). NÃO DEVEM ser coletados
+  endereço, filiação, estado civil ou equivalentes, salvo se um Processo real escolhido para piloto
+  demonstrar obrigatoriedade.
+
+  > **Redação anterior, preservada porque a regra foi revista, e não substituída em silêncio:**
+  > Os dados pessoais coletados nesta versão DEVEM ser exatamente: nome, CPF, e-mail e telefone
+  > (opcional). NÃO DEVEM ser coletados endereço, filiação, estado civil ou equivalentes, salvo se
+  > um Processo real escolhido para piloto demonstrar obrigatoriedade.
+  >
+  > **Por que mudou.** O telefone só era exigido no Requerimento de Matrícula, e muitos Editais
+  > pedem o Requerimento apenas aos convocados: o suplente chegava à chamada sem telefone nenhum
+  > no sistema. A `206`, decidida pelo usuário em 22/12/2026, passou a exigi-lo no envio. As
+  > inscrições enviadas antes continuam como estavam.
 - **FR-037**: Dado fornecido pela identidade autenticada NÃO DEVE ser redigitado. Quando não for
   editável, DEVE ser apresentado como informação legível — nunca como campo desabilitado sem
   explicação.
@@ -737,11 +749,15 @@ comprovante; repetir com um rascunho e reencontrar `Continuar inscrição`.
 
 - **SC-UX-001**: Na inscrição de referência — candidato identificado, Perfil com dois documentos
   obrigatórios, arquivos prontos — o caminho até o protocolo custa no máximo: **duas telas**, **zero
-  campos redigitados** que a identidade já forneceu, **um** campo próprio a preencher quando o
-  telefone for informado, **dois** envios de arquivo e **três** acionamentos de ação principal. *O
-  alvo de produto é concluir em menos de cinco minutos, excluída a rede; ele é aferido uma vez, na
-  demonstração da entrega final, e registrado no roteiro da feature — os limites acima são o que se
-  verifica a cada mudança.*
+  campos redigitados** que a identidade já forneceu, **um** campo próprio a preencher — o telefone,
+  que a `206` passou a exigir no envio e que já vem preenchido para quem tem inscrição anterior —,
+  **dois** envios de arquivo e **três** acionamentos de ação principal. *O alvo de produto é
+  concluir em menos de cinco minutos, excluída a rede; ele é aferido uma vez, na demonstração da
+  entrega final, e registrado no roteiro da feature — os limites acima são o que se verifica a cada
+  mudança.*
+
+  > **Redação anterior, preservada:** "**um** campo próprio a preencher quando o telefone for
+  > informado". Mudou com a `206`: o telefone deixou de ser opcional para enviar.
 - **SC-UX-002**: Entre a identificação e a confirmação não existe mais de uma tela além da revisão.
 - **SC-UX-003**: A tela da inscrição informa, sem rolagem adicional, para qual Edital e Perfil a
   inscrição é e quantos documentos faltam.

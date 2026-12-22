@@ -9,7 +9,14 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.inscricoes.models import DocumentoSubmetido
-from tests.fixtures.candidato import MARIA, MODALIDADE_AC, MODALIDADE_PPP, identificar, pdf
+from tests.fixtures.candidato import (
+    MARIA,
+    MODALIDADE_AC,
+    MODALIDADE_PPP,
+    TELEFONE,
+    identificar,
+    pdf,
+)
 from tests.fixtures.selecao import DOCUMENTO_DA_MODALIDADE, DOCUMENTO_DE_TODOS
 
 
@@ -30,7 +37,8 @@ def test_a_mudanca_que_nao_descarta_nada_nao_pede_confirmacao(client, inscricao_
     )
 
     resposta = client.post(
-        reverse("portal:inscricao", args=[inscricao_de_maria.id]), {"modalidade": MODALIDADE_PPP}
+        reverse("portal:inscricao", args=[inscricao_de_maria.id]),
+        {"modalidade": MODALIDADE_PPP, "telefone": TELEFONE},
     )
 
     assert resposta.status_code == 302, "avançar leva à revisão, sem parada de confirmação"

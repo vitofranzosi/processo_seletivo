@@ -20,7 +20,7 @@ from processo_seletivo.inscricoes.application.rascunho import (
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import ItemDaListaExigida
 from processo_seletivo.portal.views import _documentos, _requisitos_pedidos
-from tests.fixtures.candidato import JOAO, MARIA, MODALIDADE_AC, PERFIL_DOCENTE, pdf
+from tests.fixtures.candidato import JOAO, MARIA, MODALIDADE_AC, PERFIL_DOCENTE, TELEFONE, pdf
 from tests.fixtures.publicacao import retify
 from tests.fixtures.selecao import (
     DOCUMENTO_DA_MODALIDADE,
@@ -45,6 +45,7 @@ def _enviada(edital, identidade=MARIA, *, chave="envio-1"):
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": MODALIDADE_AC,
+            "telefone": TELEFONE,
         },
     )
     for requisito in (DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL):
