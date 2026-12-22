@@ -89,7 +89,7 @@ def test_o_manifesto_nao_traz_cpf_nome_protocolo_nem_identificador_interno(sorte
     for inscricao in certame["inscricoes"]:
         assert str(inscricao.id) not in bruto
         assert inscricao.cpf_normalizado not in bruto
-        assert inscricao.nome not in bruto
+        assert inscricao.nome.upper() not in bruto.upper()
         assert inscricao.protocolo not in bruto
     for participante in manifesto_publicado(sorteio)["participants"]:
         assert sorted(participante) == ["key", "position", "publicNumber"]

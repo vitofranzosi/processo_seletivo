@@ -1,10 +1,10 @@
-"""O nome em maiúsculas nas quatro publicações, e intacto em tudo o que já existia (22/12).
+"""O nome em maiúsculas nas publicações, e intacto em tudo o que já existia (22/12).
 
 Três afirmações, sobre as inscrições (148), o resultado (017), os convocados (149) e a agenda (167):
 
 - a página e o PDF do ato novo dizem o nome do mesmo jeito, e a inscrição continua como foi escrita;
 - o ato publicado **antes** da mudança continua, na página e no PDF, com a grafia com que saiu;
-- a relação de habilitados do sorteio não entra: o resumo dela se recalcula do que a página mostra.
+- a relação de habilitados do sorteio (021) o mostra na grafia em que o resumo dela o cobre.
 
 O ato anterior é montado com o código de antes — a composição sem a função — e lido com o de hoje.
 """
@@ -218,21 +218,32 @@ def test_a_agenda_de_antes_continua_como_saiu_inclusive_depois_de_remarcada(
     assert _pdf_da_agenda(ato) == gravado
 
 
-# --- A exceção: a relação de habilitados do sorteio (021, R-015) ----------------------------------
+# --- A relação de habilitados do sorteio (021, R-015) --------------------------------------------
 
 
 def test_a_relacao_do_sorteio_mostra_o_nome_que_o_resumo_cobre(
     client, gestor, api_client, manager_headers, process_payload
 ):
-    """Recalculado **das células da página**: em maiúsculas, a conta do cidadão não fecharia."""
+    """Recalculado **das células da página**: outra grafia de um dos lados, e a conta não fecharia.
+
+    A leitura por máquina e a tela que vai ao ar na transmissão saem da mesma relação, e dizem o
+    mesmo nome.
+    """
     import re
 
     from processo_seletivo.shared.canonical import canonical_sha256
+    from processo_seletivo.sorteios.application.previa import recortes_do_marco
     from processo_seletivo.sorteios.application.relacao import publicar_relacao
     from processo_seletivo.sorteios.models import RelacaoDeHabilitados
     from tests.fixtures.sorteio import certame_de_sorteio, presidente
 
     certame = certame_de_sorteio(gestor, api_client, manager_headers, process_payload)
+    onde = {
+        "edital": certame["edital"],
+        "perfil_id": certame["perfil"],
+        "marco_id": certame["marco"],
+    }
+    projetados = recortes_do_marco(**onde)["recortes"][0]["participantes"]
     declarado = publicar_relacao(
         actor=presidente(),
         processo_id=certame["processo"].id,
@@ -246,27 +257,35 @@ def test_a_relacao_do_sorteio_mostra_o_nome_que_o_resumo_cobre(
     corpo = client.get(reverse("portal:relacao-de-habilitados", args=[relacao.id])).content.decode()
     linhas = re.findall(r"<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>", corpo)
 
-    def resumo(nome):
-        return canonical_sha256(
-            {
-                "relationId": str(relacao.id),
-                "editalId": str(relacao.edital_id),
-                "versionId": str(relacao.versao_id),
-                "profileId": str(relacao.perfil_id),
-                "milestoneId": str(relacao.marco_id),
-                "listId": None,
-                "methodHash": relacao.metodo_hash,
-                "criterion": relacao.criterio_de_projecao,
-                "participants": [
-                    {"publicNumber": int(numero), "name": nome(lido), "protocol": protocolo}
-                    for numero, lido, protocolo in linhas
-                ],
-            }
-        )
+    recalculado = canonical_sha256(
+        {
+            "relationId": str(relacao.id),
+            "editalId": str(relacao.edital_id),
+            "versionId": str(relacao.versao_id),
+            "profileId": str(relacao.perfil_id),
+            "milestoneId": str(relacao.marco_id),
+            "listId": None,
+            "methodHash": relacao.metodo_hash,
+            "criterion": relacao.criterio_de_projecao,
+            "participants": [
+                {"publicNumber": int(numero), "name": nome, "protocol": protocolo}
+                for numero, nome, protocolo in linhas
+            ],
+        }
+    )
+    nomes = [nome for _numero, nome, _protocolo in linhas]
+    inscritos = [inscricao.nome for inscricao in certame["inscricoes"]]
 
     assert len(linhas) == relacao.quantidade > 0
-    assert resumo(str) == relacao.resumo
-    assert resumo(str.upper) != relacao.resumo
+    assert recalculado == relacao.resumo
+    assert sorted(nomes) == sorted(nome.upper() for nome in inscritos)
+    assert not set(nomes) & set(inscritos)
+
+    por_maquina = client.get(reverse("public-relacao-de-habilitados", args=[relacao.id])).json()
+    congelados = recortes_do_marco(**onde)["recortes"][0]["participantes"]
+    assert [item["name"] for item in por_maquina["participants"]] == nomes
+    assert [item["nome"] for item in projetados] == nomes
+    assert [item["nome"] for item in congelados] == nomes
 
 
 def test_o_conteudo_gravado_leva_o_nome_que_a_pagina_mostra(

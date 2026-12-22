@@ -110,7 +110,7 @@ def test_a_tabela_de_participantes_nao_vem_para_esta_pagina(client, certame):
     corpo = _pagina(client, certame)
 
     for participante in relacao.participantes.select_related("inscricao"):
-        assert participante.inscricao.nome not in corpo
+        assert participante.inscricao.nome.upper() not in corpo.upper()
 
 
 def test_realizado_o_sorteio_a_pagina_muda_de_frase_e_abre_a_verificacao(client, certame):
