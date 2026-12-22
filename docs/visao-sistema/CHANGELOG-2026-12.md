@@ -990,3 +990,12 @@ Descrita na branch `claude/gps-address-collection-config-18d4f4`, antes do merge
 - O conceito "Relatório do Edital" ganhou a "Distribuição geográfica dos inscritos", no todo e por curso, na página e no PDF.
 - **Pendente:** a confirmação do encarregado de dados e o teste com o público. Os números da Maturidade não foram recontados.
 - **A nota das Novidades não foi escrita.** Pela curadoria, ela só entra depois que o PR estiver na `main`.
+
+# Atualização de 22/12/2026 da Visão do Sistema: os nomes em maiúsculas nas publicações
+
+O nome de cada pessoa passou a sair em maiúsculas, com a acentuação, nas publicações de inscrições, resultado, convocados e agenda da Etapa (#688) e na relação de habilitados do sorteio (#691). Base: `main` em `c334e8f9`.
+
+- Seção nova, `#nome-nas-publicacoes`, ao lado dos documentos em PDF/A: onde vale, o que acontece com o que já estava publicado e por que a relação do sorteio é diferente. A linha da relação em "O que é público, e onde" leva a ela.
+- **Relações de sorteio de bancos de demonstração**, publicadas antes da mudança, acusam divergência na verificação. Recrie o banco antes de demonstrar o sorteio.
+- **As Novidades ganharam duas notas**: a dos nomes, e a das tabelas dos PDFs (#689, #692 e #693), que corrigiram o cabeçalho sobreposto, o cabeçalho sozinho no pé da página e a página em branco.
+- As páginas públicas e os PDFs foram vistos com nomes extensos antes do merge. A Maturidade não foi recontada.

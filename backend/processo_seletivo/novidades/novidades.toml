@@ -15,6 +15,39 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "nomes-em-maiusculas-nas-listas"
+data = 2026-12-22
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Listas publicadas com todos os nomes no mesmo padrão"
+resumo = """
+Os nomes agora saem em maiúsculas, com os acentos, nas listas que você publica: inscrições, resultado,
+convocados, agenda e habilitados do sorteio. Você não precisa mais conviver com cada nome escrito de
+um jeito no documento oficial.
+"""
+exemplo = """
+Na inscrição, uma pessoa escreveu "joão de souza" e outra, "Maria da Silva". Na lista de convocados do
+Edital 12/2026, a página e o PDF mostram JOÃO DE SOUZA e MARIA DA SILVA. A lista de convocados que já
+estava publicada continua como saiu.
+"""
+documentacao = "nome-nas-publicacoes"
+prs = [688, 691]
+specs = ["017", "021", "148", "149", "167"]
+
+[[nota]]
+id = "tabelas-longas-nos-pdfs"
+data = 2026-12-22
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: tabelas longas saem legíveis em todas as páginas do PDF"
+resumo = """
+Quando uma lista passa de uma página, o cabeçalho da tabela não sai mais com o texto sobreposto nem
+sozinho no pé da página. Também não sobra página em branco entre um título e o bloco que vem depois.
+"""
+prs = [689, 692, 693]
+specs = []
+
+[[nota]]
 id = "um-nome-para-cada-tarefa"
 data = 2026-12-22
 categoria = "melhoria"
