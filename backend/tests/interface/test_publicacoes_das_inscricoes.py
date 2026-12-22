@@ -51,7 +51,7 @@ def test_o_publicador_ve_a_previa_e_publica_pela_tela(client, cenario):
     assert "Relação de inscrições recebidas" in corpo
     assert "nada foi gravado" in corpo
     assert "<strong>2</strong> inscrições contempladas" in corpo
-    assert cenario["inscricoes"][0].nome in corpo
+    assert cenario["inscricoes"][0].nome.upper() in corpo
 
     publicada = client.post(
         url(cenario),
@@ -121,7 +121,7 @@ def test_o_preliminar_oferece_o_evento_do_cronograma_e_a_declaracao_sem_recurso(
     assert "O Edital não prevê recurso contra este resultado" in corpo
     assert "Etapa de análise: <strong>Análise documental</strong>" in corpo
     # A indeferida é contada e não nomeada, nem na conferência da comissão.
-    assert cenario["inscricoes"][1].nome not in corpo
+    assert cenario["inscricoes"][1].nome.upper() not in corpo.upper()
 
 
 def test_a_divergencia_do_vigente_aparece_e_a_correcao_pede_motivo(client, cenario):
@@ -196,4 +196,4 @@ def test_a_previa_mostra_a_contagem_e_os_nomes_por_lista(
         # A linha da tabela pelas células, e não pela indentação do template.
         assert re.search(rf"<td>{re.escape(lista)}</td>\s*<td>{quantas}</td>", corpo)
         assert f"· {lista} ({quantas})</summary>" in corpo
-    assert inscricoes[1].nome in corpo
+    assert inscricoes[1].nome.upper() in corpo

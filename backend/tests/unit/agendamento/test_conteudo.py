@@ -57,7 +57,7 @@ def test_nome_e_protocolo_por_dia_e_por_horario():
     segunda = conteudo["dias"][0]["horarios"]
     # No mesmo início, as bancas na ordem da configuração (FR-7213).
     assert [h["banca"] for h in segunda] == ["Banca 1", "Banca 2"]
-    assert segunda[0]["pessoa"] == {"nome": "Carla Dias", "protocolo": "INS-2026-0003"}
+    assert segunda[0]["pessoa"] == {"nome": "CARLA DIAS", "protocolo": "INS-2026-0003"}
 
 
 def test_na_etapa_restrita_por_modalidade_so_o_protocolo():

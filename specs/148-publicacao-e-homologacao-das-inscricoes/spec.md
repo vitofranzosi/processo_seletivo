@@ -320,8 +320,13 @@ análise pela Mesa ──────►├─► resultado preliminar ─► re
   > **Redação anterior à revisão de 12/11, preservada:** O conteúdo público MUST NOT expor CPF,
   > e-mail, telefone, identificador interno, modalidade declarada, motivo do indeferimento nem
   > resultado de outra Etapa.
-- **FR-5422**: A ordem das inscrições dentro do Perfil MUST ser determinística: nome sem distinção
-  de caixa e acento, depois protocolo.
+- **FR-5422** *(revista em 2026-12-22)*: A ordem das inscrições dentro do Perfil MUST ser
+  determinística: nome sem distinção de caixa e acento, depois protocolo. O nome MUST ser gravado no
+  conteúdo do ato em maiúsculas, com a acentuação preservada, como a FR-018 da `017`; a grafia não
+  muda a ordem, e o ato publicado antes de 22/12 continua como saiu (`doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
+
+  > **Redação anterior à revisão de 22/12, preservada:** A ordem das inscrições dentro do Perfil MUST
+  > ser determinística: nome sem distinção de caixa e acento, depois protocolo.
 - **FR-5423**: O sistema MUST congelar, no instante da publicação, os bytes canônicos do conteúdo e o
   seu resumo SHA-256, e MUST gravar uma linha por inscrição do universo com a situação publicada e o
   `ResultadoEtapa` de onde ela veio.

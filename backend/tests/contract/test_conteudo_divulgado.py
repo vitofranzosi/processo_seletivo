@@ -115,7 +115,7 @@ def test_o_conteudo_nao_nomeia_quem_nao_recebeu_posicao(publicada):
     sem_posicao = SituacaoDivulgada.objects.get(
         publicacao=publicacao, situacao=SituacaoDivulgada.Situacao.SEM_POSICAO
     )
-    assert sem_posicao.inscricao.nome not in texto
+    assert sem_posicao.inscricao.nome.upper() not in texto.upper()
     assert sem_posicao.inscricao.protocolo not in texto
     assert sem_posicao.motivo not in texto
 
