@@ -60,9 +60,11 @@ def test_formulario_nao_ecoa_credencial_e_entrada_valida_cria_pessoa(client):
     assert client.session.session_key != sessao_antes
 
 
+# O login sentinela tem ponto, que nem o token de CSRF nem o `state` usam: com "ana", o sorteio de um
+# deles continha as três letras de vez em quando, e a página parecia ecoar o login (CI de 22/12).
 @pytest.mark.parametrize(
     "login,senha",
-    [("", "senha-sentinela-186"), ("ana", ""), ("a\x00b", "senha-sentinela-186")],
+    [("", "senha-sentinela-186"), ("ana.sentinela", ""), ("a\x00b", "senha-sentinela-186")],
 )
 def test_entrada_invalida_para_antes_da_reserva_e_do_ldap(client, login, senha):
     _, state = _estado(client)
