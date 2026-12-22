@@ -921,3 +921,11 @@ Esta atualização documenta o incremento B da spec 198, as ações por intenç�
 - **"Retomar as inscrições" continua também ao lado do estado das inscrições.** É a única exceção à regra de um lugar só (FR-10023).
 - A primeira dobra a 1440 × 900 continua aberta. O teste dela está preparado no navegador, como falha esperada estrita.
 - **A chamada sem resultado vigente** (segunda decisão de 21/12). A revisão achou esse estado alcançável. O critério do cartão ficou como estava, e a página "Avisos aos candidatos" passou a listar as chamadas comunicadas por publicação a quem conduz, levando à convocação do marco, onde está a prévia. A chamada não conta para quem só publica resultado. A lista custa à página três consultas, medidas e presas em teste.
+
+# Atualização de 22/12/2026 da Visão do Sistema: a 198, incremento B, mergeada
+
+O #661 (as ações por intenção no Centro) saiu do rascunho e entrou na `main` em 22/12/2026 (`f1e05d17`), por decisão do usuário, com a CI verde nas três fatias.
+
+- **A primeira dobra a 1440 × 900 continua aberta**, e o usuário aceitou entrar assim: o cartão começa em y = 931 no C13 do Elaborador, e o teste que mede isso segue como falha esperada estrita (UX-1701 contra R-011).
+- **A validação com a equipe continua pendente.** O que mudou é só que o cartão já está no sistema para ela olhar.
+- A trilha do topo, a linha da 198 no README e a frase da Maturidade que dizia "segue em rascunho" foram corrigidas. O texto do incremento B na Visão não mudou.
