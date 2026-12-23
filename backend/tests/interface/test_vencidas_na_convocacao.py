@@ -109,7 +109,7 @@ def test_a_secao_separa_quem_nada_enviou_de_quem_se_decide_um_a_um(
     assert "não chegou: Ficha de Cadastramento" in texto(alcancadas)
     assert f'href="#convocacao-{dela.id}"' in lote
     assert "1 documento a conferir" in lote
-    assert "Registrar o não atendimento da 1" in texto(lote)
+    assert "Conferir antes de registrar o não atendimento da 1" in texto(lote)
     # RT-66, FR-11517: quem entregou em papel está nesta lista, e só a comissão sabe.
     aviso = lote.index("O GPS só sabe do que foi enviado por ele.")
     assert aviso < lote.index("<button"), "o aviso vem antes do botão"
@@ -142,6 +142,81 @@ def test_sem_ninguem_no_alcance_a_secao_nao_tem_botao(client, seletor_ligado, do
     assert "2 convocações vencidas ficam de fora" in lote
     assert "<button" not in lote
     assert "O GPS só sabe" not in lote, "sem botão, não há registro a prevenir"
+
+
+def test_o_lote_nao_grava_no_primeiro_clique(client, seletor_ligado, dois):
+    """RT-70, FR-11518: sem complemento, o clique abre a conferência, e só ela registra.
+
+    Na auditoria de 23/12/2026, um clique gravou 15 desfechos sem conferência nenhuma.
+    """
+    identificar(client, "carlos", ["gestor"])
+    url = reverse("interface:nao-atendimento-dos-vencidos", args=[dois.edital.id, MARCO])
+
+    with vencida():
+        lote = secao(abrir(client, dois.edital), "vencidos")
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', lote))
+        resposta = client.post(url, {**ocultos, "complemento": ""})
+        assert not DesfechoDaConvocacao.objects.exists(), "o primeiro clique só confere"
+        assert resposta["Location"].endswith("#conferir-o-texto")
+
+        conferir = secao(abrir(client, dois.edital), "titulo-conferir-o-texto")
+        lido = texto(conferir)
+        assert "Nada foi gravado até aqui." in lido
+        assert "Este texto será mostrado a 2 pessoas." in lido
+        for pessoa, _ in dois.pares:
+            assert f"{pessoa.protocolo} — {pessoa.nome}" in lido
+        assert "Não há como desfazer pela tela." in lido
+        botao = conferir.index("Registrar o não atendimento das 2")
+        assert conferir.index("O GPS só sabe do que foi enviado por ele.") < botao
+        assert "required" not in conferir.split("<textarea")[1].split(">")[0], "é opcional"
+
+        # A confirmação sem o resumo, ou com o de outro texto, volta à conferência.
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
+        sem_resumo = {k: v for k, v in ocultos.items() if k != "texto_conferido"}
+        client.post(url, {**sem_resumo, "complemento": "", "etapa": "confirmar"})
+        client.post(url, {**ocultos, "complemento": "Outro texto.", "etapa": "confirmar"})
+        assert not DesfechoDaConvocacao.objects.exists()
+
+        confirmar = {**ocultos, "complemento": "", "etapa": "confirmar"}
+        client.post(url, confirmar)
+        client.post(url, confirmar)
+
+    gravados = DesfechoDaConvocacao.objects.values_list("especie", flat=True)
+    assert list(gravados) == [nomes.NAO_ATENDIMENTO] * 2, "o duplo clique não repete"
+
+
+def test_a_conferencia_do_lote_recusa_o_alcance_que_mudou(client, seletor_ligado, dois):
+    """RT-71, FR-11514, FR-11518: quem enviou depois da conferência não é alcançado."""
+    (enviou, dela), _ = dois.pares
+    identificar(client, "carlos", ["gestor"])
+    url = reverse("interface:nao-atendimento-dos-vencidos", args=[dois.edital.id, MARCO])
+
+    with vencida():
+        lote = secao(abrir(client, dois.edital), "vencidos")
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', lote))
+        client.post(url, ocultos)
+        conferir = secao(abrir(client, dois.edital), "titulo-conferir-o-texto")
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
+    d.apresentar(enviou, dela, d.FICHA)
+    with vencida():
+        # Vale para a confirmação e para o primeiro clique de uma tela antiga: a recusa vem na hora,
+        # sem conferência com um botão que falharia.
+        for etapa in ({"etapa": "confirmar"}, {}):
+            volta = client.post(url, {**ocultos, "complemento": "", **etapa})
+            pagina = unescape(client.get(volta["Location"]).content.decode())
+            assert "mudou desde que a tela foi aberta" in pagina
+            assert 'id="conferir-o-texto"' not in pagina
+            assert not DesfechoDaConvocacao.objects.exists()
+
+        # A tela que voltou traz a relação de agora, e o caminho segue dela.
+        lote = secao(abrir(client, dois.edital), "vencidos")
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', lote))
+        client.post(url, ocultos)
+        conferir = secao(abrir(client, dois.edital), "titulo-conferir-o-texto")
+        assert enviou.protocolo not in conferir
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
+        client.post(url, {**ocultos, "complemento": "", "etapa": "confirmar"})
+    assert DesfechoDaConvocacao.objects.count() == 1
 
 
 def test_a_declaracao_dos_outros_canais_e_dada_na_conferencia(client, seletor_ligado, fx):

@@ -6,7 +6,7 @@ Os casos `RT-` estão em [testes-de-regressao.md](testes-de-regressao.md). Onde 
 - `tests/integration/convocacao/test_lote_pela_resposta.py` (RT-01 a RT-26, RT-44);
 - `tests/integration/convocacao/test_aceite_com_requerimento.py` (RT-27 a RT-36, RT-62);
 - `tests/integration/convocacao/test_nao_atendimento_individual.py` (RT-46 a RT-50, RT-64, RT-65);
-- `tests/interface/test_vencidas_na_convocacao.py` (RT-24, RT-39, RT-45, RT-47, RT-49 a RT-53, RT-63, RT-66);
+- `tests/interface/test_vencidas_na_convocacao.py` (RT-24, RT-39, RT-45, RT-47, RT-49 a RT-53, RT-63, RT-66, RT-70, RT-71);
 - `tests/unit/interface/test_andamento_situacoes.py`, `test_conducao_da_convocacao.py` (RT-37 a RT-43);
 - `tests/integration/portal/test_rascunho_anexado.py` (RT-54 a RT-57);
 - `tests/integration/convocacao/test_inventariar_desfechos_sem_lastro.py` (RT-59 a RT-61, RT-69);
@@ -20,6 +20,7 @@ Os casos `RT-` estão em [testes-de-regressao.md](testes-de-regressao.md). Onde 
 | FR-11514 | T007 | RT-22, RT-23 |
 | FR-11515, FR-11516 | T008 | RT-26 |
 | FR-11517 | T047 | RT-66 |
+| FR-11518 | T056 | RT-70, RT-71 |
 | FR-11520 a FR-11523 | T016, T017 | RT-46 a RT-51, RT-64, RT-65 |
 | FR-11525 | T017, T018 | RT-47 |
 | FR-11524 | T018 | RT-52, RT-53 |

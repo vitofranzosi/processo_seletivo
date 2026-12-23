@@ -344,7 +344,9 @@ que não chegou, e leva às outras, que se decidem uma a uma.
       <textarea id="complemento-vencidos" name="complemento" rows="2" aria-describedby="ajuda-complemento-vencidos"></textarea>
       <span class="ajuda" id="ajuda-complemento-vencidos"><strong>Este texto será mostrado ao candidato.</strong> Entra depois do fundamento derivado, igual em todos os desfechos deste ato.</span>
     </p>
-    <p class="acoes"><button type="submit" class="botao">Registrar o não atendimento {{ vencidos.linhas|length|plural:"da,das" }} {{ vencidos.linhas|length }}</button></p>
+    <p class="acoes"><button type="submit" class="botao">Conferir antes de registrar o não atendimento {{ vencidos.linhas|length|plural:"da,das" }} {{ vencidos.linhas|length }}</button></p>
+    {% comment %} O botão abre a conferência, com ou sem complemento (211, FR-11518), como o dos titulares desde a `140`. {% endcomment %}
+    <p class="ajuda">Abre a conferência: quem será alcançado e o texto que cada pessoa lerá. Nada é registrado antes de você confirmar nela.</p>
   </form>
   {% endif %}
   {% if vencidos.individuais %}

@@ -5,8 +5,9 @@ confirmação praticará, e o texto volta editável. Confirmar com o texto edita
 nova — o resumo assinado não confere.
 {% endcomment %}
 <section aria-labelledby="titulo-conferir-o-texto" id="conferir-o-texto" tabindex="-1">
-  <h2 id="titulo-conferir-o-texto">Conferir o texto</h2>
+  <h2 id="titulo-conferir-o-texto">{% if conferencia.alcancadas %}Conferir o não atendimento {{ conferencia.pessoas|plural:"da,das" }} {{ conferencia.pessoas }}{% else %}Conferir o texto{% endif %}</h2>
   {% if conferencia.erro %}<p class="aviso" role="alert">{{ conferencia.erro }}</p>{% endif %}
+  {% if conferencia.alcancadas %}<p><strong>Nada foi gravado até aqui.</strong> O registro acontece quando você confirmar, no fim desta conferência.</p>{% endif %}
   <p>Antes de confirmar, veja o texto como o candidato o verá no portal. <strong>Este texto será mostrado a {{ conferencia.pessoas }} {{ conferencia.pessoas|plural:"pessoa,pessoas" }}.</strong></p>
   <dl class="dados-da-inscricao">
     <dt>{{ conferencia.previa.rotulo }}</dt><dd>{{ conferencia.previa.texto }}</dd>
@@ -23,6 +24,19 @@ nova — o resumo assinado não confere.
   {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
   {% endif %}
   {% if conferencia.declaracao %}<p>{{ conferencia.declaracao.quadro }}</p>{% endif %}
+  {% if conferencia.alcancadas %}
+  {% comment %}
+  O não atendimento em lote (211, FR-11518): quem ele alcança, a consequência e o aviso do papel, junto
+  do botão que grava. Os nomes vêm recolhidos: a relação inteira, com o que não chegou de cada pessoa,
+  continua na seção do lote, e cem nomes abertos aqui empurrariam o botão para fora da tela.
+  {% endcomment %}
+  <details class="como-preencher">
+    <summary>Ver quem será alcançado ({{ conferencia.pessoas }})</summary>
+    <ol class="consequencias numeradas">{% for pessoa in conferencia.alcancadas %}<li>{{ pessoa }}</li>{% endfor %}</ol>
+  </details>
+  <p><strong>Não há como desfazer pela tela.</strong> Cada pessoa sai de quem ocupa vaga neste recorte, e a vaga volta à fila.</p>
+  <p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe documentos em papel ou por outro canal, confira essas entregas antes de registrar.</p>
+  {% endif %}
   <form method="post" action="{{ conferencia.url }}" class="confirmar">
     {% csrf_token %}
     {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">

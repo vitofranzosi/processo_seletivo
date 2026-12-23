@@ -14,6 +14,10 @@ precisa funcionar sem ele (FR-3995). A composição é a mesma que o ato grava �
 *"O candidato lerá este fundamento"*, e o formulário confirma direto, como sempre. O desfecho exige
 fundamento, e por isso passa sempre por aqui.
 
+**O não atendimento em lote passa sempre** (211, FR-11518). Sem complemento, o primeiro clique
+gravava um desfecho irreversível por pessoa: na auditoria de 23/12/2026, quinze de uma vez. É o
+defeito que a `140` tinha fechado no gesto dos titulares.
+
 **O gesto dos titulares não passa mais por aqui** (140, FR-4800): ele envia N mensagens num ato, e
 desde a `140` tem conferência própria, sempre, que mostra também a mensagem, o prazo e quem fica de
 fora, e não grava nada na sessão (`convocacao_conferir.html`). Ela usa o `resumo` e o `TEXTO_MUDOU`
@@ -79,15 +83,17 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
 
     `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
     candidato o lê**, o número de atos que a confirmação praticará, o rótulo sob o qual o portal o
-    mostra e o do botão do ato. Só é chamada com texto digitado, porque compor lê o recorte; devolve
-    `None` quando não há o que compor — a recusa, então, é a do comando, como sempre.
+    mostra e o do botão do ato. O gesto em lote acrescenta um quinto item, **quem** o ato alcança
+    (211, FR-11518). Só é chamada com texto digitado ou com `sempre`, porque compor lê o recorte;
+    devolve `None` quando não há o que compor — a recusa, então, é a do comando, como sempre.
 
     `alcance` é o quadro do que a desistência expressa encerra (208, FR-11209), ou `None`. **Entra
     no resumo assinado**: se outra convocação da pessoa nasceu ou se encerrou entre a prévia e o
     clique, o que a tela disse mudou, e quem confirma o lê de novo.
 
-    `sempre` é do registro da renúncia (208, FR-11251): o fundamento dele é derivado e o
-    complemento, opcional, mas o que o ato encerra precisa ser lido antes, com ou sem texto.
+    `sempre` é do registro da renúncia (208, FR-11251) e do não atendimento em lote (211, FR-11518):
+    o fundamento é derivado e o complemento, opcional, mas o que o ato faz precisa ser lido antes,
+    com ou sem texto.
 
     `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522):
     `{"quadro", "frase"}`, ou `None`. Entra no resumo pela mesma razão do alcance — se algo chegou
@@ -100,7 +106,7 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
     composto = compor()
     if composto is None:
         return None
-    texto, pessoas, rotulo_da_previa, rotulo_do_botao = composto
+    texto, pessoas, rotulo_da_previa, rotulo_do_botao, *alcancadas = composto
     assinado = resumo(
         (
             "\n".join(
@@ -133,6 +139,7 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
         "digitado": digitado,
         "previa": {"rotulo": rotulo_da_previa, "texto": texto},
         "pessoas": pessoas,
+        "alcancadas": alcancadas[0] if alcancadas else [],
         "alcance": alcance,
         "declaracao": declaracao,
         "opcional": sempre,

@@ -178,7 +178,8 @@ BOTOES = {
         ),
         (
             "botao",
-            'Registrar o não atendimento {{ vencidos.linhas|length|plural:"da,das" }} '
+            "Conferir antes de registrar o não atendimento "
+            '{{ vencidos.linhas|length|plural:"da,das" }} '
             "{{ vencidos.linhas|length }}",
         ),
         # O aviso de pendência documental (134, FR-4603): grava avisos, e não muda a convocação.

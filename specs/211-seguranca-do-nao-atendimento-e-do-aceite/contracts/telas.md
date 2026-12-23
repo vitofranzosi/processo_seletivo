@@ -20,7 +20,10 @@ Os textos abaixo são a proposta. Os números são os do cenário da auditoria.
 > **O GPS só sabe do que foi enviado por ele.** Se o Edital também recebe documentos em papel ou por outro
 > canal, confira essas entregas antes de registrar.
 >
-> Botão: **Registrar o não atendimento das 14**
+> Botão: **Conferir antes de registrar o não atendimento das 14**
+
+O botão abre a conferência, e é nela que está "Registrar o não atendimento das 14" (FR-11518, 23/12/2026). Até
+então o botão da seção registrava no primeiro clique quando não havia complemento.
 
 - "Ver quais" abre, na própria seção, a relação das vencidas de fora, com a razão e o link para o cartão.
 - Razões, cada uma na própria frase e só quando houver: "N têm documento à espera da
