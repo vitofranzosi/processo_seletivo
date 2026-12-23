@@ -39,7 +39,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
 ATALHO = "Indeferir pelas pendências de documento"
 INICIO = "Documentação exigida na convocação não atendida — "
-NADA_APRESENTADO = "sem nenhum documento apresentado"
+NADA_APRESENTADO = "sem nenhum envio"
 
 #: Um facultativo pedido na convocação, para o caso em que só ele chega.
 FACULTATIVO = cenarios.identificador(1159, 0)
@@ -253,4 +253,7 @@ def test_o_aproveitado_da_inscricao_nao_conta_como_apresentado(montar, gestor, c
     corpo = _cartao(client, edital, depois=timedelta(days=2))
 
     assert ATALHO not in corpo
-    assert NADA_APRESENTADO in _passo(corpo)
+    # Nem o não atendimento, enquanto a comissão não o conferir (211, FR-11507, FR-11555).
+    passo = _passo(corpo)
+    assert NADA_APRESENTADO not in passo
+    assert "Conferir 1 documento recebido." in passo and "depende da conferência" in passo

@@ -14,6 +14,7 @@ import pytest
 from processo_seletivo.avisos.application import pendencias
 from processo_seletivo.avisos.domain import nomes as avisos
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import resposta as respostas
 from processo_seletivo.convocacao.domain import vocabulario_do_canal as canal
 from processo_seletivo.interface import conducao_da_convocacao as c
 
@@ -39,6 +40,21 @@ def documentos(estado, *, houve_apresentacao=True, **contagens):
     )
 
 
+def resposta(situacao=respostas.SEM_RESPOSTA, **fatos):
+    """A situação da `211` como o passo e o índice a leem, sem montar os documentos."""
+    base = {
+        "situacao": situacao,
+        "entra_no_lote": situacao == respostas.SEM_RESPOSTA,
+        "pronta": False,
+        "entrega_incompleta": False,
+        "documentacao_desconforme": False,
+        "condicao_a_verificar": False,
+        "requerimento": respostas.SEM_REQUERIMENTO,
+        "documentos": SimpleNamespace(pedidos=[1]),
+    }
+    return SimpleNamespace(**{**base, **fatos})
+
+
 def desfecho(especie="ACEITE", rotulo="Aceite"):
     return SimpleNamespace(especie=especie, get_especie_display=lambda: rotulo)
 
@@ -53,8 +69,9 @@ def desfecho(especie="ACEITE", rotulo="Aceite"):
         (
             nomes.CONVOCADO_VENCIMENTO_DECORRIDO,
             documentos(nomes.DOCUMENTOS_PARA_CONFERIR, recebidos=1),
-            c.VENCIDA,
-            c.DESFECHO,
+            # Vencida com documento por conferir pede a conferência (211, FR-11555).
+            c.A_CONFERIR,
+            c.CONFERIR,
         ),
         (
             nomes.CONVOCADO_PRAZO_EM_CURSO,
@@ -96,9 +113,13 @@ def desfecho(especie="ACEITE", rotulo="Aceite"):
     ],
 )
 def test_a_precedencia_do_passo(estado, docs, codigo, acao):
-    """FR-5011: desfecho → comunicação → vencimento → documentos → prazo."""
+    """FR-5011, FR-11555 da `211`: desfecho → comunicação → conferência → vencimento → prazo."""
     passo = c.passo_da_chamada(
-        estado=estado, desfecho=None, documentos=docs, vencimento=AGORA + timedelta(days=3)
+        estado=estado,
+        desfecho=None,
+        documentos=docs,
+        vencimento=AGORA + timedelta(days=3),
+        resposta=resposta(pronta=codigo == c.PRONTA),
     )
 
     assert (passo.codigo, passo.acao) == (codigo, acao)
@@ -123,39 +144,104 @@ def test_o_passo_do_reenvio_nomeia_o_estado_como_a_pagina_de_documentos(quantos,
     assert (passo.codigo, passo.acao, passo.frase) == (c.REENVIADO, c.CONFERIR, frase)
 
 
-def test_vencida_sem_nada_apresentado_aponta_o_nao_atendimento():
-    """FR-5809, UX-535, D-011: o lugar do passo, com o vencimento, e o código de sempre."""
-    vencimento = AGORA - timedelta(days=1)
+VENCEU = AGORA - timedelta(days=1)
+QUANDO = c._quando(VENCEU)
+
+
+@pytest.mark.parametrize(
+    ("lida", "frase"),
+    [
+        (
+            resposta(),
+            f"O prazo venceu em {QUANDO} sem nenhum envio pelo sistema. O desfecho que descreve "
+            "isso é o não atendimento à convocação.",
+        ),
+        (
+            resposta(respostas.ENVIOU, entrega_incompleta=True),
+            f"Decidir: o prazo venceu em {QUANDO} com a entrega incompleta.",
+        ),
+        (
+            resposta(respostas.ENVIOU, documentacao_desconforme=True),
+            f"Decidir: o prazo venceu em {QUANDO} com a documentação desconforme.",
+        ),
+        (
+            resposta(respostas.ENVIOU, entrega_incompleta=True, documentacao_desconforme=True),
+            f"Decidir: o prazo venceu em {QUANDO} com a entrega incompleta e a documentação "
+            "desconforme.",
+        ),
+        (
+            resposta(respostas.SEM_EXIGENCIA),
+            f"Decidir: o prazo venceu em {QUANDO}, e o Edital nada exigiu desta pessoa pelo "
+            "sistema.",
+        ),
+    ],
+)
+def test_vencida_diz_o_que_a_pessoa_fez(lida, frase):
+    """211, FR-11525, FR-11555 (RT-41): só quem nada enviou é apontado ao não atendimento."""
     passo = c.passo_da_chamada(
         estado=nomes.CONVOCADO_VENCIMENTO_DECORRIDO,
         desfecho=None,
-        documentos=documentos(
-            nomes.DOCUMENTOS_AGUARDANDO, a_apresentar=2, houve_apresentacao=False
-        ),
-        vencimento=vencimento,
+        documentos=documentos(nomes.DOCUMENTOS_AGUARDANDO, a_apresentar=2),
+        vencimento=VENCEU,
+        resposta=lida,
     )
 
     assert (passo.codigo, passo.tom, passo.acao) == (c.VENCIDA, "alerta", c.DESFECHO)
-    assert passo.frase == (
-        f"O prazo venceu em {c._quando(vencimento)} sem nenhum documento apresentado. O desfecho "
-        "que descreve isso é o não atendimento à convocação."
-    )
+    assert passo.frase == frase
 
 
-@pytest.mark.parametrize("docs", [None, documentos(nomes.DOCUMENTOS_AGUARDANDO, a_apresentar=1)])
-def test_vencida_com_algo_apresentado_ou_sem_exigencia_diz_o_passo_de_sempre(docs):
-    """Sem documento pedido não há o que apresentar; com algo apresentado, a pessoa respondeu."""
+def test_vencida_com_documento_a_conferir_manda_conferir():
     passo = c.passo_da_chamada(
         estado=nomes.CONVOCADO_VENCIMENTO_DECORRIDO,
         desfecho=None,
-        documentos=docs,
-        vencimento=AGORA - timedelta(days=1),
+        documentos=documentos(nomes.DOCUMENTOS_PARA_CONFERIR, recebidos=5),
+        vencimento=VENCEU,
+        resposta=resposta(respostas.ENVIOU),
     )
 
-    assert passo.codigo == c.VENCIDA
+    assert (passo.codigo, passo.tom, passo.acao) == (c.A_CONFERIR, "alerta", c.CONFERIR)
     assert passo.frase == (
-        "Registrar o desfecho: o vencimento decorreu, e nenhum desfecho nasce dele."
+        f"Conferir 5 documentos recebidos. O prazo venceu em {QUANDO}, e o desfecho depende da "
+        "conferência."
     )
+
+
+def test_a_condicao_que_so_a_comissao_verifica_nao_abre_o_desfecho():
+    passo = c.passo_da_chamada(
+        estado=nomes.CONVOCADO_VENCIMENTO_DECORRIDO,
+        desfecho=None,
+        documentos=documentos(nomes.DOCUMENTOS_AGUARDANDO, a_apresentar=1),
+        vencimento=VENCEU,
+        resposta=resposta(respostas.NA_COMISSAO, condicao_a_verificar=True),
+    )
+
+    assert (passo.codigo, passo.acao) == (c.VENCIDA, c.CONFERIR)
+
+
+@pytest.mark.parametrize("vencida", [False, True])
+def test_documentos_conformes_sem_o_requerimento_nao_e_pronta(vencida):
+    """211, FR-11537: o cartão dizia "pronta", e o aceite ali fechava o envio do requerimento."""
+    passo = c.passo_da_chamada(
+        estado=nomes.CONVOCADO_VENCIMENTO_DECORRIDO if vencida else nomes.CONVOCADO_PRAZO_EM_CURSO,
+        desfecho=None,
+        documentos=documentos(nomes.DOCUMENTOS_PRONTA, conformes=2),
+        vencimento=VENCEU,
+        resposta=resposta(
+            respostas.ENVIOU,
+            entrega_incompleta=True,
+            requerimento=respostas.Requerimento(
+                exigido=True, pedido_na_chamada=True, situacao=respostas.COMECADO
+            ),
+        ),
+    )
+
+    if vencida:
+        assert passo.frase == f"Decidir: o prazo venceu em {QUANDO} com a entrega incompleta."
+    else:
+        assert passo.codigo == c.AGUARDANDO_REQUERIMENTO
+        assert passo.frase == (
+            "Aguardando o candidato enviar o Requerimento de Matrícula, já começado."
+        )
 
 
 def test_com_desfecho_o_passo_e_a_situacao_e_nao_ha_acao():
@@ -312,7 +398,17 @@ def test_sem_pendencia_nem_reenvio_nao_ha_situacao():
 # --- O índice (FR-5001 a FR-5004, D-002) --------------------------------------------------------
 
 
-def _linha(estado, docs=None, *, vencimento=None, n=1, desfecho_=None, apto=False, aviso=None):
+def _linha(
+    estado,
+    docs=None,
+    *,
+    vencimento=None,
+    n=1,
+    desfecho_=None,
+    apto=False,
+    aviso=None,
+    lida=None,
+):
     """Uma linha já anotada (`anotar`): o índice lê a pendência e o aviso do cartão."""
     return {
         "convocacao": SimpleNamespace(id=f"c{n}", vencimento=vencimento),
@@ -321,6 +417,7 @@ def _linha(estado, docs=None, *, vencimento=None, n=1, desfecho_=None, apto=Fals
         "documentos": docs,
         "apto": apto,
         "aviso": aviso,
+        "resposta": (lida or resposta()) if desfecho_ is None else None,
     }
 
 
@@ -602,3 +699,33 @@ def test_quem_nao_convoca_le_a_vaga_reaberta_como_trabalho_de_outro_papel():
 
     assert vaga.ato and not vaga.trabalho
     assert vaga.detalhe.endswith(", por quem conduz a convocação")
+
+
+def test_as_vencidas_se_separam_e_nenhuma_aguarda_o_candidato():
+    """211, FR-11556 (RT-42): o envio fechou, e a pendência dela é decisão da comissão."""
+    vencida = nomes.CONVOCADO_VENCIMENTO_DECORRIDO
+    linhas = [
+        _linha(vencida, documentos(nomes.DOCUMENTOS_AGUARDANDO, a_apresentar=2), n=1),
+        _linha(
+            vencida,
+            documentos(nomes.DOCUMENTOS_COM_PENDENCIA, pendentes=1),
+            n=2,
+            aviso=c.SituacaoDoAviso(pendencia_em=AGORA),
+            lida=resposta(respostas.ENVIOU, documentacao_desconforme=True),
+        ),
+        _linha(
+            vencida,
+            documentos(nomes.DOCUMENTOS_PARA_CONFERIR, recebidos=2),
+            n=3,
+            lida=resposta(respostas.ENVIOU),
+        ),
+    ]
+    perguntas = _indice(_leitura(linhas), secao_dos_vencidos=True)
+
+    assert (perguntas["vencidas"].quantas, perguntas["vencidas"].ancora) == (1, "vencidos")
+    assert perguntas["vencidas"].texto == "vencida sem nenhum envio"
+    a_decidir = perguntas["vencidas_a_decidir"]
+    assert (a_decidir.quantas, a_decidir.ancora) == (2, "vencidas-uma-a-uma")
+    assert a_decidir.detalhe == "1 tem documento a conferir"
+    assert perguntas["pendencia"].quantas == 0
+    assert "aguardando_documentos" not in perguntas

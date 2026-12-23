@@ -101,9 +101,13 @@ def anexar_os_documentos(pagina):
     for enviados, identificador in enumerate(identificadores, start=1):
         campo = pagina.locator(f"#{identificador}")
         campo.set_input_files(PDF)
-        campo.locator("xpath=ancestor::form").get_by_role("button", name="Enviar").click()
+        campo.locator("xpath=ancestor::form").get_by_role("button", name="Anexar").click()
         expect(pagina.locator("#documentos li.requisito.completo")).to_have_count(enviados)
-    expect(pagina.locator("#resumo-documentos")).to_have_class(re.compile("completo"))
+    # Tudo anexado, e a inscrição ainda por enviar (211, FR-11560, FR-11561): o verde de concluído
+    # saiu daqui de propósito.
+    resumo = pagina.locator("#resumo-documentos")
+    expect(resumo).to_contain_text("documentos obrigatórios estão anexados.")
+    expect(resumo).to_contain_text("A inscrição ainda não foi enviada.")
 
 
 @pytest.mark.parametrize("largura", list(LARGURAS))

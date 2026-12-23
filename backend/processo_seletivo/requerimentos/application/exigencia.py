@@ -57,6 +57,30 @@ def vigente_de(inscricao):
     return vigentes(inscricao).first()
 
 
+def historico_por_inscricao(inscricao_ids):
+    """`{id da inscrição: requerimentos, do mais novo ao mais antigo}`, numa consulta (211).
+
+    Para quem lê o recorte inteiro (FR-11558). **A história, e não só o vigente**: o envio que uma
+    atualização sucedeu continua tendo acontecido (FR-11501). Quem não tem nenhum não aparece.
+    """
+    por_inscricao = {}
+    for requerimento in (
+        RequerimentoDeMatricula.objects.filter(inscricao_id__in=list(inscricao_ids))
+        .only(
+            "id", "inscricao_id", "status", "enviado_em", "created_at", "requerimento_anterior_id"
+        )
+        .order_by("-created_at")
+    ):
+        por_inscricao.setdefault(requerimento.inscricao_id, []).append(requerimento)
+    return por_inscricao
+
+
+def vigente_do_historico(historico):
+    """A mesma vigência de `vigente_de`, sobre o que `historico_por_inscricao` leu."""
+    sucedidos = {r.requerimento_anterior_id for r in historico}
+    return next((r for r in historico if r.id not in sucedidos), None)
+
+
 def falta_requerimento(inscricao) -> bool:
     """Esta Inscrição não pode ser submetida porque o requerimento dela ainda não foi enviado?
 

@@ -17,10 +17,32 @@ from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import DesfechoDaConvocacao
 from processo_seletivo.ocupacao.application import selectors as ocupacao_selectors
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.corte import MARCO
+from tests.fixtures.convocacao import montar_cenario_da_convocacao
+from tests.fixtures.corte import MARCO, regra
+from tests.fixtures.documentos_da_convocacao import documentos_do_bolsista
 from tests.fixtures.edital import PROFILE_ID
 
 pytestmark = pytest.mark.django_db(transaction=True)
+
+
+@pytest.fixture
+def cenario_do_77(db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
+    """O 77 com um documento na convocação (211).
+
+    **O cenário comum nada pede pelo sistema**, e ali o vencimento não prova que a pessoa deixou de
+    atender: o gesto não alcança ninguém, e estes testes passariam a afirmar coisas de zero pessoas.
+    """
+    return montar_cenario_da_convocacao(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo="convocacao-050-77",
+        geral=2,
+        cut=regra(surplusCount=1),
+        documentos=documentos_do_bolsista(),
+    )
+
 
 RECORTE = {"perfil_id": PROFILE_ID, "marco_id": MARCO}
 
@@ -61,7 +83,7 @@ def gesto(edital, gestor, assinatura, chave="vencidos"):
 
 
 def test_so_o_vencido_com_envio_entra_e_o_nao_iniciado_e_contado(cenario_do_77, gestor):
-    """`FR-878`: prazo não iniciado não vence, por mais antiga que seja a data."""
+    """`FR-878`; RT-20 da `211`: prazo não iniciado não vence, por mais antiga que seja a data."""
     edital, _, _ = cenario_do_77
     titulares_convocados(edital, gestor, falhar_o_segundo=True)
 
@@ -123,9 +145,9 @@ def test_desfecho_individual_depois_da_previa_muda_o_alcance(cenario_do_77, gest
             actor=gestor,
             processo_id=edital.processo_id,
             convocacao_id=convocadas[0]["id"],
-            especie=nomes.ACEITE,
-            fundamento="Compareceu no prazo.",
-            idempotency_key="aceite-no-meio",
+            especie=nomes.INDEFERIMENTO,
+            fundamento="Declarou por escrito não ter o requisito.",
+            idempotency_key="desfecho-no-meio",
             correlation_id="teste",
         )
         with pytest.raises(DomainError) as recusa:

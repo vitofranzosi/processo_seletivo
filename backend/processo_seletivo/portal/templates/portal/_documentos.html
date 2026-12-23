@@ -20,21 +20,22 @@ exige.
   folha do portal (092): o atributo de estilo que a dava é recusado pela política de segurança de
   conteúdo.
   {% endcomment %}
-  <div class="progresso-documentos{% if not documentos.faltam %} completo{% endif %}">
+  <div class="progresso-documentos{% if not documentos.faltam and not fechada %} completo{% endif %}">
     <div class="trilha" aria-hidden="true">
       <div class="feito largura-{% widthratio documentos.recebidos documentos.total 100 %}"></div>
     </div>
     <p class="contagem" role="status">
       {{ documentos.recebidos }} de {{ documentos.total }}
       documento{{ documentos.total|pluralize:"s" }} obrigatório{{ documentos.total|pluralize:"s" }}
-      {{ documentos.total|pluralize:"enviado,enviados" }}.
+      {{ documentos.total|pluralize:"anexado,anexados" }}.
     </p>
   </div>
   <ul class="requisitos-lista">
     {% for linha in documentos.linhas %}
-    <li class="requisito {% if linha.enviado %}completo{% endif %}">
+    {% comment %} Com o envio da inscrição fechado, arquivo anexado não é etapa concluída (211, FR-11562). {% endcomment %}
+    <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}">
       <p class="nome">
-        <span class="marca" aria-hidden="true">{% if linha.enviado %}✓{% else %}○{% endif %}</span>
+        <span class="marca" aria-hidden="true">{% if linha.enviado and not fechada %}✓{% else %}○{% endif %}</span>
         <span>{{ linha.nome }}{% if not linha.obrigatorio %} <span class="ajuda">(facultativo)</span>{% endif %}</span>
       </p>
       {% if linha.instrucao %}<p class="instrucao">{{ linha.instrucao }}</p>{% endif %}
@@ -52,10 +53,10 @@ exige.
 
       {% if linha.enviado %}
       <p class="arquivo">
-        <span class="marca" aria-hidden="true">✓</span>
+        {% if not fechada %}<span class="marca" aria-hidden="true">✓</span>{% endif %}
         <a href="{% url 'portal:documento-do-candidato' inscricao.id linha.id %}" target="_blank"
            rel="noopener">{{ linha.enviado.nome_original }}</a>
-        <span class="quando">enviado em {{ linha.enviado.uploaded_at|date:"d/m/Y H\hi" }}</span>
+        <span class="quando">anexado em {{ linha.enviado.uploaded_at|date:"d/m/Y H\hi" }}</span>
       </p>
       {% endif %}
 
@@ -86,10 +87,10 @@ exige.
       {% comment %}
       Depois do envio o formulário some para dentro de um `details` (L6 da auditoria): aberto, cada
       requisito completo ocupava cerca de 850px, e três documentos custavam 2.500px de rolagem para
-      quem já tinha terminado. Substituir é exceção; o estado normal é "está enviado".
+      quem já tinha terminado. Substituir é exceção; o estado normal é "está anexado".
 
       Com o prazo fechado não há formulário: o rascunho fica só para consulta (009, FR-032), e um
-      "Enviar" que o domínio recusa seria convite a um ato que não existe mais.
+      "Anexar" que o domínio recusa seria convite a um ato que não existe mais.
       {% endcomment %}
       {% if not fechada %}
       {% if linha.enviado %}<details class="envio-de-novo" {% if requisito_recusado == linha.id and erro_do_envio %}open{% endif %}><summary>Substituir ou remover</summary>{% endif %}
@@ -114,11 +115,14 @@ exige.
             </label>
             <span class="nome-do-arquivo" data-nome-do-arquivo>Nenhum arquivo escolhido</span>
             {% comment %}
-            Na mesma linha do seletor e do nome do arquivo (057, FR-1063): "Enviar" ficava numa
+            **"Anexar", e não "Enviar"** (211, D-010): o clique em "Enviar" era o que convencia a
+            pessoa de que já tinha se inscrito. "Enviar" fica para a inscrição.
+
+            Na mesma linha do seletor e do nome do arquivo (057, FR-1063): o botão ficava numa
             segunda linha, com a dica de formato depois dele. A dica vem logo abaixo do seletor, que
             é o controle que ela explica.
             {% endcomment %}
-            <button type="submit" class="acao">Enviar</button>
+            <button type="submit" class="acao">Anexar</button>
           </div>
           <span class="ajuda limite" id="ajuda-envio-{{ linha.id }}">Somente PDF, até {% limite_de_arquivo %}.</span>
           {% comment %}
@@ -127,8 +131,8 @@ exige.
           reenvia ou desiste.
           {% endcomment %}
           <p class="progresso" hidden>
-            <progress max="100" value="0" aria-label="Progresso do envio"></progress>
-            <span class="ajuda">Enviando… não feche esta página.</span>
+            <progress max="100" value="0" aria-label="Progresso do arquivo"></progress>
+            <span class="ajuda">Anexando… não feche esta página.</span>
           </p>
         </form>
         {% if linha.enviado %}

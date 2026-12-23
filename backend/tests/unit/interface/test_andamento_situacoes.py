@@ -468,10 +468,25 @@ def test_os_quatro_estados_da_convocacao():
     )
     assert [(c.situacao, c.ato) for c in providencias] == [
         (a.PENDENTE, "Enviar 1 mensagem de convocação"),
-        (a.PENDENTE, "Registrar o não atendimento de 2 convocações vencidas"),
+        (a.PENDENTE, "Registrar o não atendimento de 2 convocações vencidas sem nenhum envio"),
         (a.PENDENTE, "Convocar 1 titular"),
         (a.AGUARDA, "Resposta de 3 convocações"),
     ]
+
+
+def test_a_conferencia_vem_antes_de_todo_desfecho():
+    """211, FR-11550 a FR-11552 (RT-38): protege a pessoa antes de encerrar a chamada dela."""
+    resumo, providencias = convocacao(vencidos=14, individuais=1, decidir=3, conferir=82)
+    assert [c.ato for c in providencias] == [
+        "Conferir os documentos de 82 convocações",
+        "Registrar o desfecho de 3 convocações prontas",
+        "Decidir 1 convocação vencida",
+        "Registrar o não atendimento de 14 convocações vencidas sem nenhum envio",
+    ]
+    assert resumo.ato == "Conferir os documentos de 82 convocações"
+    _, [uma_a_uma] = convocacao(individuais=69)
+    assert uma_a_uma.ato == "Decidir, uma a uma, 69 convocações vencidas"
+    assert (uma_a_uma.natureza, uma_a_uma.responsavel) == (a.CONVOCACAO, a.CONDUZ)
 
 
 def test_o_prazo_em_curso_diz_a_hora_e_concorda_com_o_numero():
@@ -623,8 +638,10 @@ def test_a_apuracao_obsoleta_espera_a_governada():
 def test_documentos_a_conferir_e_desfecho_pronto():
     _, providencias = convocacao(conferir=2, decidir=1, url_da_conferencia="/conv")
     assert [(c.natureza, c.responsavel) for c in providencias] == [
-        (a.CONVOCACAO, a.CONDUZ),
+        # A conferência primeiro (211, FR-11550, FR-11557; RT-43), com o papel de quem confere: quem
+        # lê e não confere a vê como ato de outro papel.
         (a.CONFERIR, a.CONFERE),
+        (a.CONVOCACAO, a.CONDUZ),
     ]
 
 
@@ -872,3 +889,55 @@ def test_com_caso_de_cpf_pendente_toda_publicacao_das_inscricoes_aguarda():
         (a.AGUARDA, RECEBIDAS, a.RAZAO_DO_CPF_NA_PUBLICACAO),
         (a.AGUARDA, HOMOLOGACAO, a.RAZAO_DO_CPF_NA_PUBLICACAO),
     ]
+
+
+# --- a repartição das vencidas (211, FR-11552 a FR-11554) -------------------------------------
+
+
+def _linha_da_211(estado, *, documentos, pronta=False, entra_no_lote=False):
+    from types import SimpleNamespace
+
+    return {
+        "estado": estado,
+        "desfecho": None,
+        "resposta": SimpleNamespace(
+            documentos=SimpleNamespace(estado=documentos),
+            pronta=pronta,
+            entra_no_lote=entra_no_lote,
+        ),
+    }
+
+
+def test_cada_vencida_conta_uma_vez_e_so_quem_ainda_pode_enviar_e_esperado():
+    """RT-39, RT-40: a do lote é contada pela prévia dele, e a vencida não aguarda ninguém."""
+    vencida, em_curso = nomes.CONVOCADO_VENCIMENTO_DECORRIDO, nomes.CONVOCADO_PRAZO_EM_CURSO
+    aguardando = nomes.DOCUMENTOS_AGUARDANDO
+    linhas = [
+        _linha_da_211(vencida, documentos=nomes.DOCUMENTOS_PARA_CONFERIR),
+        _linha_da_211(vencida, documentos=nomes.DOCUMENTOS_PRONTA, pronta=True),
+        _linha_da_211(vencida, documentos=aguardando),
+        _linha_da_211(vencida, documentos=nomes.DOCUMENTOS_COM_PENDENCIA),
+        _linha_da_211(vencida, documentos=aguardando, entra_no_lote=True),
+        _linha_da_211(em_curso, documentos=aguardando),
+        {"estado": nomes.DESFECHADO, "desfecho": "aceite", "resposta": None},
+    ]
+
+    contagem = object.__new__(a._Leitor)._documentos(linhas)
+
+    assert contagem == {
+        "conferir": 1,
+        "decidir": 1,
+        "individuais": 2,
+        "aguardando": 1,
+        "primeira_pronta": 2,
+    }
+
+
+def test_com_vencida_a_decidir_a_vaga_nao_e_dita_vazia():
+    """RT-37: sem isto, a tela proporia declarar não preenchida a vaga de quem espera decisão."""
+    leitor = object.__new__(a._Leitor)
+    fatos = {"faltando": 1, "individuais": 1}
+    assert leitor._vaga_sem_quem_a_ocupe({"id": "p"}, "m", None, fatos) is None
+    # E é a providência nova que o impede: sem ela, a leitura segue para a situação da vaga.
+    with pytest.raises(AttributeError):
+        leitor._vaga_sem_quem_a_ocupe({"id": "p"}, "m", None, {"faltando": 1, "individuais": 0})

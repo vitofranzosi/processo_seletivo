@@ -33,8 +33,9 @@ _POR_ESPECIE = {
 }
 
 NAO_ATENDIMENTO = (
-    "Não atendimento à convocação no {edital}, {recorte}: a comunicação foi enviada e o vencimento "
-    "informado no ato da convocação decorreu sem desfecho registrado."
+    "Não atendimento à convocação no {edital}, {recorte}: a comunicação foi enviada, e o "
+    "vencimento informado no ato da convocação decorreu sem que nada do que foi pedido fosse "
+    "enviado pelo sistema."
 )
 
 

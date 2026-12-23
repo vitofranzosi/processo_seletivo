@@ -159,7 +159,8 @@ com o motivo · **?** decisão da spec.
 |---|---|---|---|---|---|---|---|
 | 70 | "Convocar N titulares" **[obs]** | CND | P | — | MA, CC | AÇÃO | `andamento.py:1505` |
 | 71 | "Emitir N comunicações" / "Registrar a publicação de N convocações" | CND | P | — | MA, CC | AÇÃO | `andamento.py:1441` |
-| 72 | "Registrar o não atendimento de N convocações vencidas" | CND | P | — | MA, CC | AÇÃO | `andamento.py:1458` |
+| 72 | "Registrar o não atendimento de N convocações vencidas sem nenhum envio" *(texto e alcance da `211`: só quem devia algo e nada enviou; depois da conferência)* | CND | P | — | MA, CC | AÇÃO | `andamento.py`, `situacoes_da_convocacao` |
+| 72a | "Decidir, uma a uma, N convocações vencidas" *(da `211`: as vencidas fora da 72 que não estão na 73 nem na 74)* | CND | DEC | — | MA, CC | AÇÃO | `andamento.py`, `situacoes_da_convocacao` |
 | 73 | "Registrar o desfecho de N convocações prontas" | CND | DEC | — | MA, CC | AÇÃO | `andamento.py:1475` |
 | 74 | "Conferir os documentos de N convocações" **[obs]** | CONF | P | — | MA, CC | AÇÃO (a presidência que também confere: uma linha) | `andamento.py:1493` |
 | 75 | "Chamar a próxima da fila" | CND | DEC (condicional) | — | MA, CC | AÇÃO, com destaque menor | `andamento.py:1520` |

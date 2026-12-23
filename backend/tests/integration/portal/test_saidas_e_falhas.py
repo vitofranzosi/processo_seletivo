@@ -111,5 +111,7 @@ def test_a_mensagem_da_falha_diz_que_nada_se_perdeu(client):
     """Quem vê "não foi possível enviar" precisa saber que o resto continua lá — senão recomeça."""
     fonte = (ESTATICOS / "envio.js").read_text(encoding="utf-8")
 
-    assert fonte.count("continua guardado") == 3, "as três falhas dizem o mesmo"
+    assert fonte.replace('" +\n            "', "").count("continuam guardados") == 3, (
+        "as três falhas dizem o mesmo"
+    )
     assert "o seu acesso expirou" in fonte, "404 tem causa própria, e ela tem conserto"

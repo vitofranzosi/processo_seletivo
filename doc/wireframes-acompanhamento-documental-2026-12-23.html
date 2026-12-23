@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes — Acompanhamento documental (Frente 2)</title><style>
+  /* Tokens copiados do wireframe da 196, que os copiou de shared/tokens.css. Nenhum é novo. */
+  :root{
+    --verde:#15803d; --verde-texto:#146c37; --verde-escuro:#0b5a2a; --verde-claro:#e7f5ec;
+    --texto:#1c1c1c; --texto-fraco:#555; --borda:#d4d4d4; --fundo:#f8f8f8; --branco:#fff;
+    --amarelo:#8a5300; --amarelo-fundo:#fdf5e5; --vermelho:#a91b1b; --vermelho-fundo:#fbe9e9;
+    --tinta:#0f1a14; --tinta-2:#36433b; --tinta-3:#5f6b64; --linha:#e3e7e4; --linha-forte:#cfd6d1;
+    --fundo-p:#f6f7f6; --verde-50:#eef7f1; --azul:#1d4f91; --azul-fundo:#e8f0fb;
+    --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px;
+    --raio-p:6px; --raio:10px; --raio-pilula:999px; --controle-p:32px;
+  }
+  *{box-sizing:border-box} body{margin:0;font:15px/1.5 "Open Sans","Segoe UI",system-ui,sans-serif;color:var(--tinta);background:#eceeed}
+  .doc{max-width:1320px;margin:0 auto;padding:32px 16px 96px} .doc>h1{font-size:26px;margin:0} .doc>h2{font-size:20px;margin:56px 0 4px;padding-top:12px;border-top:1px solid var(--linha-forte)}
+  .sub{max-width:80ch;color:var(--tinta-2)} a{color:var(--verde-texto)} .fraco{color:var(--tinta-3);font-size:13.5px}
+  .nota{border-left:3px solid var(--azul);background:var(--azul-fundo);padding:10px 14px;max-width:90ch;font-size:14px;margin:14px 0} .decide{border-color:var(--amarelo);background:var(--amarelo-fundo)}
+  .tela{display:grid;grid-template-columns:14rem minmax(0,1fr);background:var(--fundo);border:1px solid var(--linha-forte);border-radius:var(--raio);overflow:hidden;margin-top:14px}
+  .barra{background:#fff;border-right:1px solid var(--linha);padding:14px 10px;font-size:13.5px} .barra p{font-size:11px;color:var(--tinta-3);margin:16px 8px 4px;letter-spacing:.05em} .barra a{display:block;padding:7px 10px;color:var(--tinta);border-radius:6px} .barra a.on{background:var(--verde-claro);color:var(--verde-escuro);font-weight:600} .marca{font-weight:700;font-size:12.5px} .marca i{font-style:normal;background:var(--verde-escuro);color:#fff;border-radius:5px;padding:4px;font-size:10px}
+  .miolo{padding:18px 22px 26px;min-width:0} .trilha{font-size:13px;color:var(--tinta-3)} .miolo h3{font-size:22px;margin:12px 0 0}
+  .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 6px} .cx{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px} .cx h4{margin:0 0 8px;font-size:14px} .cx small{display:block;font-weight:400;color:var(--tinta-3)}
+  .nums{display:flex;gap:6px} .nums a{flex:1;border:1px solid var(--linha);border-radius:8px;padding:6px 8px;font-size:12.5px;text-decoration:none;color:var(--tinta-2)} .nums b{display:block;font-size:20px;color:var(--tinta)} .nums a.on{border:2px solid var(--verde);background:var(--verde-50)}
+  .filtro{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;margin:12px 0} .filtro label{font-size:12.5px;font-weight:600;display:grid;gap:3px} .filtro span{border:1px solid var(--borda);border-radius:6px;padding:6px 10px;font-weight:400;min-width:9rem;background:#fff} .filtro .larga span{min-width:13rem}
+  button,.bt{background:var(--verde);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:600 13.5px inherit;text-decoration:none;display:inline-block} .bt.s{background:#fff;color:var(--verde-texto);border:1px solid var(--borda)}
+  table.lista{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linha);font-size:13.5px} .lista th,.lista td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--linha)} .lista th{background:var(--fundo-p);font-size:12.5px} .mini{font-size:12.5px;font-weight:600}
+  .pil{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600} .pil.v{background:var(--verde-claro);color:var(--verde-escuro)} .pil.a{background:var(--amarelo-fundo);color:var(--amarelo)} .pil.c{background:#ececec;color:#444}
+  .rol{overflow-x:auto} .pe{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13.5px}
+  .cel{width:340px;border:1px solid var(--linha-forte);border-radius:18px;background:var(--fundo);padding:16px} .cel .cx{margin-top:10px} .lado{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:14px} .lado .sub{flex:1;min-width:280px}
+  table.ref{border-collapse:collapse;background:#fff;font-size:14px;margin:12px 0} .ref th,.ref td{border:1px solid var(--linha);padding:6px 10px;text-align:left;vertical-align:top}
+  @media(max-width:820px){.tela{grid-template-columns:1fr}.barra{display:none}.tres{grid-template-columns:1fr}.miolo{padding:14px}}
+</style></head><body><div class="doc">
+<h1>Acompanhamento documental — wireframes</h1>
+<p class="sub">Frente 2 do <a href="roadmap-fluxo-documental-2026-12-23.md">roadmap</a>, de 23/12/2026. Desenhado sobre as telas de hoje, já com a <a href="../specs/211-seguranca-do-nao-atendimento-e-do-aceite/spec.md">211</a>. Nada aqui tem código. Pessoas fictícias; os números são os do cenário de 100 convocados.</p>
+<div class="nota"><b>O que muda para a comissão.</b> Hoje, para saber quem não enviou o diploma, abre-se pessoa por pessoa numa página de 46 telas. Aqui são dois cliques: escolher o documento e filtrar.</div>
+<p class="sub"><b>Três perguntas que não se misturam:</b> o que a pessoa enviou, o que a comissão já olhou e como terminou. Cada uma tem a sua contagem, a sua coluna e o seu filtro.</p>
+
+<h2 id="w1">W1 · Convocação: o quadro no lugar do índice</h2>
+<p class="sub">Fica em “Situação atual”, na tela da convocação. Cada número leva à lista já filtrada, e não ao primeiro cartão. O que há a fazer continua em “Minhas atividades”.</p>
+<div class="tela"><div class="barra"><div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div><p>TRABALHO</p><a class="on">Processos Seletivos</a><a>Minhas atividades</a><a>Agenda</a></div><div class="miolo"><div class="trilha">GPS › Processos Seletivos › Edital 42/2026 › Convocação</div><h3>Convocação</h3><p class="fraco">Edital 42/2026 · Perfil <b>Professor de Informática</b> · Lista <b>Ampla concorrência</b></p><div class="tres">
+<div class="cx"><h4>Entrega <small>o que a pessoa enviou</small></h4><div class="nums"><a><b>40</b>Tudo</a><a><b>44</b>Parte</a><a><b>15</b>Nada</a></div></div>
+<div class="cx"><h4>Conferência <small>o que a comissão já olhou</small></h4><div class="nums"><a><b>84</b>Por conferir</a><a><b>0</b>Com pendência</a><a><b>0</b>Conforme</a></div></div>
+<div class="cx"><h4>Desfecho <small>como terminou</small></h4><div class="nums"><a><b>99</b>Em aberto</a><a><b>0</b>Aceite</a><a><b>0</b>Outros</a></div></div></div>
+<p class="fraco">1 convocação ainda não foi comunicada, e não entra nestas contagens. <a>Ver</a></p></div></div>
+
+<h2 id="w2">W2 · A lista, com filtro e 25 por página</h2>
+<p class="sub">Substitui a pilha de cartões abertos em “Chamadas praticadas”. O filtro fica no endereço da página, para copiar e voltar.</p>
+<div class="tela"><div class="barra"><div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div><p>TRABALHO</p><a class="on">Processos Seletivos</a><a>Minhas atividades</a><a>Agenda</a></div><div class="miolo"><div class="trilha">GPS › Processos Seletivos › Edital 42/2026 › Convocação</div><h3>Pessoas convocadas</h3><p class="fraco">Edital 42/2026 · Perfil <b>Professor de Informática</b> · Lista <b>Ampla concorrência</b></p><div class="filtro"><label>Entrega<span>Todas ▾</span></label><label>Conferência<span>Todas ▾</span></label><label>Falta o documento<span>Todos ▾</span></label><label>Requerimento<span>Todos ▾</span></label><label class="larga">Nome ou protocolo<span>&nbsp;</span></label><button>Filtrar</button> <a>Limpar</a></div><p><b>6 de 99</b> pessoas mostradas como exemplo · ordenadas pelo vencimento</p><div class="rol"><table class="lista"><thead><tr><th>Pessoa</th><th>Entrega</th><th>Conferência</th><th>Requerimento</th><th>O que falta</th><th>Agora</th></tr></thead><tbody><tr><td><a href="#w3">INS-2026-0003</a><br><span class="fraco">Cecília Moura</span></td><td><span class="pil v">Tudo</span><br><span class="fraco">5 de 5</span></td><td>conforme</td><td><span class="pil v">Enviado</span></td><td>—</td><td><b>Pronta para o desfecho</b><br><a class="mini" href="#w3">Registrar</a></td></tr><tr><td><a href="#w3">INS-2026-0012</a><br><span class="fraco">Miguel Prado</span></td><td><span class="pil v">Tudo</span><br><span class="fraco">5 de 5</span></td><td>a conferir (5)</td><td><span class="pil v">Enviado</span></td><td>—</td><td><b>Conferir</b><br><a class="mini" href="#w3">Conferir</a></td></tr><tr><td><a href="#w3">INS-2026-0045</a><br><span class="fraco">Natália Reis</span></td><td><span class="pil a">Parte</span><br><span class="fraco">2 de 5</span></td><td>conforme (2)</td><td><span class="pil a">Começado, não enviado</span></td><td>Histórico escolar; Quitação eleitoral; CPF; Requerimento</td><td><b>Entrega incompleta</b><br><a class="mini" href="#w3">Decidir</a></td></tr><tr><td><a href="#w3">INS-2026-0052</a><br><span class="fraco">Davi Lopes</span></td><td><span class="pil a">Parte</span><br><span class="fraco">1 de 5</span></td><td>a conferir (1)</td><td><span class="pil c">Não começado</span></td><td>Residência; Histórico; Quitação; CPF; Requerimento</td><td><b>Conferir</b><br><a class="mini" href="#w3">Conferir</a></td></tr><tr><td><a href="#w3">INS-2026-0087</a><br><span class="fraco">Gabriela Assis</span></td><td><span class="pil v">Tudo</span><br><span class="fraco">5 de 5</span></td><td>1 pendente</td><td><span class="pil v">Enviado</span></td><td>—</td><td><b>Documentação desconforme</b><br><a class="mini" href="#w3">Decidir</a></td></tr><tr><td><a href="#w3">INS-2026-0071</a><br><span class="fraco">Heitor Nunes</span></td><td><span class="pil c">Nada</span><br><span class="fraco">0 de 5</span></td><td>—</td><td><span class="pil c">Não começado</span></td><td>Tudo</td><td><b>Sem nenhum envio</b><br><a class="mini" href="#w3">Não atendimento</a></td></tr></tbody></table></div><div class="pe"><span>Página 1 de 4 · 25 por página</span><span><a class="bt s">Baixar esta lista em planilha</a></span></div></div></div>
+<div class="nota decide"><b>O filtro não estreita os atos em conjunto.</b> O não atendimento de quem não enviou nada continua alcançando todo o recorte, e diz isso, mesmo com a lista filtrada.</div>
+
+<h2 id="w3">W3 · A pessoa, aberta a partir da linha</h2>
+<p class="sub">É o cartão de hoje, sem mudança de formulário. Ganha os documentos pelo nome e a volta para a lista filtrada.</p>
+<div class="tela"><div class="barra"><div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div><p>TRABALHO</p><a class="on">Processos Seletivos</a><a>Minhas atividades</a><a>Agenda</a></div><div class="miolo"><div class="trilha">GPS › Processos Seletivos › Edital 42/2026 › Convocação</div><h3>INS-2026-0045 — Natália Reis</h3><p class="fraco">Edital 42/2026 · Perfil <b>Professor de Informática</b> · Lista <b>Ampla concorrência</b></p><p><a>← Voltar às 44 pessoas com entrega em parte</a></p><div class="cx" style="border-left:4px solid var(--vermelho)"><p><b>Próximo passo.</b> Decidir: o prazo venceu em 22/01/2027 11:15 com a entrega incompleta.</p><div class="rol"><table class="lista"><tr><th>Item</th><th>Entrega</th><th>Conferência</th></tr><tr><td>Diploma de graduação</td><td><span class="pil v">Enviado em 10/01</span></td><td>Conforme</td></tr><tr><td>Comprovante de residência</td><td><span class="pil v">Enviado em 10/01</span></td><td>Conforme</td></tr><tr><td>Histórico escolar</td><td><span class="pil c">Não enviado</span></td><td>—</td></tr><tr><td>Requerimento de Matrícula</td><td><span class="pil a">Começado, não enviado</span></td><td>não se confere</td></tr></table></div><p><a class="bt">Indeferir pelas pendências</a> <a class="bt s">Corrigir esta convocação</a> <a class="bt s">Outro desfecho</a></p></div></div></div>
+
+<h2 id="w4">W4 · Prorrogar o prazo de várias pessoas</h2>
+<p class="sub">Parte da lista filtrada. Usa a correção da convocação, uma por pessoa, num gesto só.</p>
+<div class="tela"><div class="barra"><div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div><p>TRABALHO</p><a class="on">Processos Seletivos</a><a>Minhas atividades</a><a>Agenda</a></div><div class="miolo"><div class="trilha">GPS › Processos Seletivos › Edital 42/2026 › Convocação</div><h3>Prorrogar o prazo</h3><p class="fraco">Edital 42/2026 · Perfil <b>Professor de Informática</b> · Lista <b>Ampla concorrência</b></p><div class="cx"><p><b>44 pessoas</b>, da lista: entrega em parte.</p><p>De <b>22/01/2027 11:15</b> para <span class="pil c">05/02/2027 23:59</span></p><p>Motivo, que a pessoa lerá: <span class="pil c">Instabilidade do portal em 21/01.</span></p><ul><li>O que já foi enviado continua valendo.</li><li>Cada pessoa recebe uma mensagem, com os dois prazos.</li><li><b>55 convocadas ficam com o prazo de antes.</b> Confira se o motivo vale só para estas 44.</li></ul><p><a class="bt">Prorrogar o prazo das 44</a> <a class="bt s">Voltar à lista</a></p></div></div></div>
+<div class="nota decide"><b>Se o Edital publicou o prazo</b>, a tela não oferece este gesto e aponta a Retificação.</div>
+
+<h2 id="w5">W5 · No celular</h2>
+<div class="lado"><div class="cel"><b>Pessoas convocadas</b><p><a class="bt s">Filtros · 2 ligados</a></p>
+<div class="cx"><b>Natália Reis</b><br><span class="fraco">INS-2026-0045</span><p><span class="pil a">Parte · 2 de 5</span> <span class="pil a">Requerimento começado</span></p><p>Faltam: Histórico escolar; Quitação eleitoral; CPF.</p><p><b>Entrega incompleta</b> · <a>Decidir</a></p></div>
+<div class="cx"><b>Miguel Prado</b><br><span class="fraco">INS-2026-0012</span><p><span class="pil v">Tudo · 5 de 5</span> <span class="pil v">Requerimento enviado</span></p><p><b>5 a conferir</b> · <a>Conferir</a></p></div></div>
+<p class="sub">Cada linha vira um cartão curto, na mesma ordem: quem, entrega, o que falta, o que fazer. Sem tabela com rolagem lateral.</p></div>
+
+<h2 id="w6">W6 · Inscrições: o mesmo filtro nos rascunhos</h2>
+<p class="sub">Só na lista “em preenchimento”. Nas recebidas não há o que filtrar: a inscrição só é enviada completa.</p>
+<div class="tela"><div class="barra"><div class="marca"><i>GPS</i> Gestão de Processos Seletivos</div><p>TRABALHO</p><a class="on">Processos Seletivos</a><a>Minhas atividades</a><a>Agenda</a></div><div class="miolo"><div class="trilha">GPS › Processos Seletivos › Edital 42/2026 › Convocação</div><h3>Inscrições em preenchimento</h3><p class="fraco">Edital 42/2026 · Perfil <b>Professor de Informática</b> · Lista <b>Ampla concorrência</b></p><div class="filtro"><label>Documentos anexados<span>Em parte ▾</span></label><label>Falta o documento<span>Todos ▾</span></label><button>Filtrar</button></div><div class="rol"><table class="lista"><tr><th>Pessoa</th><th>Anexados</th><th>O que falta</th><th>Última gravação</th></tr><tr><td>Rafael Dias</td><td>3 de 5</td><td>Histórico; CPF</td><td>hoje, 09h12</td></tr><tr><td>Lara Pinto</td><td>5 de 5</td><td>Nada: falta <b>enviar a inscrição</b></td><td>ontem, 22h40</td></tr></table></div></div></div>
+
+<h2 id="w7">A demonstração do ganho</h2>
+<p class="sub">Antes de implementar, as mesmas quatro perguntas, no cenário dos 100, na tela de hoje e no protótipo. Quem mede é alguém da comissão.</p>
+<table class="ref"><tr><th>Pergunta</th><th>Hoje</th><th>Com o desenho</th></tr>
+<tr><td>Quantos entregaram tudo?</td><td>não há total; contar 99 cartões</td><td>lido no quadro, sem clique</td></tr>
+<tr><td>Quem não enviou o diploma?</td><td>abrir pessoa por pessoa</td><td>escolher o documento e filtrar</td></tr>
+<tr><td>Quem só precisa enviar o requerimento?</td><td>ler a linha de cada cartão</td><td>dois filtros</td></tr>
+<tr><td>Levar a lista para uma reunião</td><td>copiar à mão</td><td>um botão</td></tr></table>
+<p class="sub">As colunas são a previsão do desenho. O tempo e os cliques entram depois da medição.</p>
+
+<h2 id="w8">Perguntas para você</h2>
+<table class="ref"><tr><th>#</th><th>Pergunta</th><th>Recomendação</th></tr>
+<tr><td>W-1</td><td>O quadro substitui o índice “Neste recorte, agora”, ou convive com ele?</td><td>Substitui as linhas sobre documentos; as de comunicação e de vagas ficam</td></tr>
+<tr><td>W-2</td><td>A lista passa a ser o padrão, no lugar dos cartões abertos?</td><td>Sim, a partir de 25 convocadas; abaixo disso, os cartões</td></tr>
+<tr><td>W-3</td><td>Quem pode baixar a planilha?</td><td>Quem conduz. Sem CPF, e com registro de quem baixou</td></tr>
+<tr><td>W-4</td><td>A prorrogação alcança quem já entregou tudo?</td><td>Não: ela sai da lista filtrada, e quem nada deve não precisa de prazo</td></tr>
+<tr><td>W-5</td><td>A prorrogação vale depois do vencimento?</td><td>Sim, como a correção de hoje</td></tr></table>
+</div></body></html>

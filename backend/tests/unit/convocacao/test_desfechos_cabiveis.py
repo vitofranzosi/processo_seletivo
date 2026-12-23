@@ -15,6 +15,7 @@ import pytest
 
 from processo_seletivo.convocacao.domain import desfechos_cabiveis as cabiveis
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import resposta as respostas
 from processo_seletivo.convocacao.domain.vocabulario_do_canal import MENSAGEM, PUBLICACAO
 
 AGORA = datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
@@ -61,7 +62,16 @@ PRAZOS = {
 }
 
 
-def _cabiveis(especie_da_chamada, *, prazo="decorrido", ocupando=True, atestado=True, pendentes=()):
+def _cabiveis(
+    especie_da_chamada,
+    *,
+    prazo="decorrido",
+    ocupando=True,
+    atestado=True,
+    pendentes=(),
+    situacao=respostas.SEM_RESPOSTA,
+    requerimento=respostas.SEM_REQUERIMENTO,
+):
     return cabiveis.cabiveis(
         especie_da_chamada=especie_da_chamada,
         agora=AGORA,
@@ -69,6 +79,7 @@ def _cabiveis(especie_da_chamada, *, prazo="decorrido", ocupando=True, atestado=
         ocupando=ocupando,
         tem_atestado=atestado,
         pendentes=list(pendentes),
+        resposta=respostas.Resposta(situacao, None, requerimento),
         **PRAZOS[prazo],
     )
 
@@ -266,6 +277,7 @@ def test_a_tabela_inteira_reparte_as_admitidas_sem_sobra(
             ocupando=ocupando,
             tem_atestado=atestado,
             pendentes=list(pendentes),
+            resposta=respostas.Resposta(respostas.SEM_RESPOSTA, None),
             **PRAZOS[prazo],
         )
 
@@ -306,3 +318,67 @@ class TestACienciaDoPrazo:
                 is not None
             )
             assert self._exige(prazo=prazo) is recusado, prazo
+
+
+class TestAResposta:
+    """211, FR-11520, FR-11522: não atendimento é não ter respondido."""
+
+    @pytest.mark.parametrize(
+        "situacao", [respostas.ENVIOU, respostas.NA_COMISSAO, respostas.ATENDIDA]
+    )
+    def test_quem_respondeu_nao_tem_nao_atendimento(self, situacao):
+        cabem, ainda_nao = _cabiveis(nomes.SUPLENCIA, situacao=situacao)
+
+        assert nomes.NAO_ATENDIMENTO not in cabem
+        achado = dict(ainda_nao)[nomes.NAO_ATENDIMENTO]
+        assert achado.codigo == nomes.NAO_ATENDIMENTO_COM_RESPOSTA
+        assert achado.a_partir_de is None, "nenhum relógio o resolve"
+        assert nomes.INDEFERIMENTO in cabem, "a decisão que descreve o caso continua cabendo"
+
+    @pytest.mark.parametrize("situacao", [respostas.SEM_EXIGENCIA, respostas.INDETERMINADA])
+    def test_onde_o_gps_nada_sabe_cabe_e_pede_a_declaracao(self, situacao):
+        cabem, _ = _cabiveis(nomes.SUPLENCIA, situacao=situacao)
+
+        assert nomes.NAO_ATENDIMENTO in cabem
+        lida = respostas.Resposta(situacao, None)
+        assert cabiveis.exige_os_outros_canais(especie=nomes.NAO_ATENDIMENTO, resposta=lida)
+        assert not cabiveis.exige_os_outros_canais(especie=nomes.INDEFERIMENTO, resposta=lida)
+
+    def test_quem_nada_enviou_nao_pede_declaracao(self):
+        lida = respostas.Resposta(respostas.SEM_RESPOSTA, None)
+        assert not cabiveis.exige_os_outros_canais(especie=nomes.NAO_ATENDIMENTO, resposta=lida)
+
+
+class TestORequerimento:
+    """211, FR-11530, FR-11538: aceite e regularização só com ele enviado."""
+
+    @pytest.mark.parametrize(
+        "chamada, especie",
+        [(nomes.VAGA_INICIAL, nomes.ACEITE), (nomes.PARA_REGULARIZAR, nomes.REGULARIZACAO)],
+    )
+    @pytest.mark.parametrize("situacao", [respostas.NAO_COMECADO, respostas.COMECADO])
+    def test_exigido_e_nao_enviado_nao_cabe(self, chamada, especie, situacao):
+        requerimento = respostas.Requerimento(exigido=True, situacao=situacao)
+        cabem, ainda_nao = _cabiveis(chamada, requerimento=requerimento)
+
+        assert especie not in cabem
+        achado = dict(ainda_nao)[especie]
+        assert achado.codigo == nomes.REQUERIMENTO_NAO_ENVIADO
+        assert "Requerimento de Matrícula" in achado.frase
+        assert ("o começou" in achado.frase) == (situacao == respostas.COMECADO)
+        assert "corrija esta convocação" in achado.frase, "vencido, a frase diz a saída"
+
+    def test_com_o_prazo_em_curso_a_frase_nao_manda_corrigir(self):
+        requerimento = respostas.Requerimento(exigido=True)
+        _, ainda_nao = _cabiveis(nomes.SUPLENCIA, prazo="em curso", requerimento=requerimento)
+        assert "corrija" not in dict(ainda_nao)[nomes.ACEITE].frase
+
+    def test_enviado_ou_nao_exigido_cabe(self):
+        enviado = respostas.Requerimento(exigido=True, situacao=respostas.ENVIADO)
+        assert nomes.ACEITE in _cabiveis(nomes.SUPLENCIA, requerimento=enviado)[0]
+        assert nomes.ACEITE in _cabiveis(nomes.SUPLENCIA)[0]
+
+    def test_o_documento_que_falta_e_dito_antes(self):
+        requerimento = respostas.Requerimento(exigido=True)
+        _, ainda_nao = _cabiveis(nomes.SUPLENCIA, pendentes=PENDENTES, requerimento=requerimento)
+        assert dict(ainda_nao)[nomes.ACEITE].codigo == nomes.DOCUMENTOS_NAO_CONFERIDOS

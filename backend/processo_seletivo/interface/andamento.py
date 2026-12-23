@@ -1629,7 +1629,8 @@ def situacoes_da_convocacao(f):
     `por_publicacao`, `vencidos`, `em_curso` (quantas com prazo correndo) e `ate` (o vencimento mais
     próximo delas), `faltando` (a ocupar), `fila` (quantos chamáveis), `esgotou`, `corte_vigente`,
     `com_quadro`, `conferir` e `decidir` (chamadas com documento a conferir, e prontas para o
-    desfecho), `primeira_pronta` (a posição dela na tela, ou `None`), `aguardando_documentos`,
+    desfecho), `individuais` (vencidas fora do não atendimento em conjunto que não estão em nenhuma
+    das duas), `primeira_pronta` (a posição dela na tela, ou `None`), `aguardando_documentos`,
     `convocadas`, `desfechadas`, `url`, `url_da_ocupacao`; e da `208`, `renuncias` (à espera de
     registro), `renuncia_desde` (a mais antiga) e `primeira_renuncia` (a âncora do cartão dela).
 
@@ -1705,21 +1706,20 @@ def situacoes_da_convocacao(f):
                 contagem=renuncias,
             )
         )
-    vencidos = f.get("vencidos") or 0
-    if vencidos:
+    # **A conferência antes de qualquer desfecho** (211, FR-11550). O não atendimento vinha
+    # primeiro: na auditoria de 23/12/2026, "Registrar o não atendimento de 97" acima de "Conferir
+    # os documentos de 82", sobre as mesmas pessoas. A ordem de emissão é a de Minhas atividades
+    # (FR-9833).
+    conferir = f.get("conferir") or 0
+    if conferir:
         providencias.append(
             _c(
                 PENDENTE,
-                natureza=CONVOCACAO,
-                ato="Registrar o não atendimento de "
-                + _n(vencidos, "convocação vencida", "convocações vencidas"),
-                # **O que este ato faz**, e não o que a fase faz: sem a nota, o cartão dizia só
-                # "Chama, com prazo, quem a apuração indicou" (achado 25 do estudo de 11/11/2026).
-                nota="o prazo passou sem desfecho; registrar o não atendimento encerra a chamada, "
-                "e a vaga volta à fila",
-                responsavel=CONDUZ,
-                url=com_ancora(url, "vencidos"),
-                contagem=vencidos,
+                natureza=CONFERIR,
+                ato=f"Conferir os documentos de {_n(conferir, 'convocação', 'convocações')}",
+                responsavel=CONFERE,
+                url=com_ancora(f.get("url_da_conferencia") or url, "chamadas"),
+                contagem=conferir,
             )
         )
     decidir = f.get("decidir") or 0
@@ -1731,7 +1731,7 @@ def situacoes_da_convocacao(f):
                 ato="Registrar o desfecho de "
                 + _n(decidir, "convocação pronta", "convocações prontas"),
                 responsavel=CONDUZ,
-                razao="os documentos obrigatórios estão conferidos",
+                razao="o que foi pedido pelo sistema está recebido e conferido",
                 # O formulário do desfecho está na chamada, e não no alto das chamadas.
                 url=com_ancora(
                     url,
@@ -1740,16 +1740,46 @@ def situacoes_da_convocacao(f):
                 contagem=decidir,
             )
         )
-    conferir = f.get("conferir") or 0
-    if conferir:
+    individuais = f.get("individuais") or 0
+    if individuais:
+        # **Quem sai do lote não some da lista** (211, FR-11552, FR-11553): entrega em parte já
+        # conferida, pendência não corrigida, ou nada exigido pelo sistema.
         providencias.append(
             _c(
                 PENDENTE,
-                natureza=CONFERIR,
-                ato=f"Conferir os documentos de {_n(conferir, 'convocação', 'convocações')}",
-                responsavel=CONFERE,
-                url=com_ancora(f.get("url_da_conferencia") or url, "chamadas"),
-                contagem=conferir,
+                natureza=CONVOCACAO,
+                ato="Decidir 1 convocação vencida"
+                if individuais == 1
+                else f"Decidir, uma a uma, {individuais} convocações vencidas",
+                nota="a pessoa enviou parte do que foi pedido, ou o sistema não tem como saber se "
+                "ela atendeu"
+                if individuais == 1
+                else "enviaram parte do que foi pedido, ou o sistema não tem como saber se "
+                "atenderam",
+                responsavel=CONDUZ,
+                url=com_ancora(url, "vencidas-uma-a-uma"),
+                contagem=individuais,
+            )
+        )
+    vencidos = f.get("vencidos") or 0
+    if vencidos:
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=CONVOCACAO,
+                ato="Registrar o não atendimento de "
+                + _n(
+                    vencidos,
+                    "convocação vencida sem nenhum envio",
+                    "convocações vencidas sem nenhum envio",
+                ),
+                # **O que este ato faz**, e não o que a fase faz: sem a nota, o cartão dizia só
+                # "Chama, com prazo, quem a apuração indicou" (achado 25 do estudo de 11/11/2026).
+                nota="o prazo passou, e nada do que foi pedido chegou; registrar o não atendimento "
+                "encerra a chamada, e a vaga volta à fila",
+                responsavel=CONDUZ,
+                url=com_ancora(url, "vencidos"),
+                contagem=vencidos,
             )
         )
     titulares = f.get("titulares") or 0
@@ -3397,6 +3427,7 @@ class _Leitor:
             is not None,
             "conferir": documentos["conferir"],
             "decidir": documentos["decidir"],
+            "individuais": documentos["individuais"],
             "primeira_pronta": documentos["primeira_pronta"],
             "aguardando_documentos": documentos["aguardando"],
             "convocadas": leitura.get("convocadas") or 0,
@@ -3441,6 +3472,7 @@ class _Leitor:
             "decidir",
             "pendentes",
             "vencidos",
+            "individuais",
             "renuncias",
         )
         if not sem_chamada or any(fatos.get(chave) for chave in antes):
@@ -3459,35 +3491,45 @@ class _Leitor:
         return vaga
 
     def _documentos(self, linhas):
-        """Quantas chamadas têm documento a conferir, quantas estão prontas, e quantas aguardam.
+        """Em que providência conta cada chamada sem desfecho (211, FR-11553, FR-11554).
 
-        A mesma leitura que a condução faz por recorte (`_documentos_por_linha` da view), em
-        consultas de número fixo, e o estado documental que ela rotula (115, 117).
+        **Cada uma, uma vez**: a conferir; pronta para o desfecho; vencida a decidir uma a uma. A
+        vencida sem nenhum envio é a do gesto, contada pela prévia dele, e nunca cai nas duas
+        primeiras — documento à espera de conferência a tira do lote. A espera pelo candidato é só
+        de quem ainda pode enviar.
+
+        Lê a situação que a prévia dos vencidos já anotou nas linhas, sem consulta nova.
         """
-        from processo_seletivo.convocacao.application import documentos as documentos_app
+        from processo_seletivo.convocacao.application import resposta as resposta_app
+        from processo_seletivo.convocacao.domain import nomes
 
-        contagem = {"conferir": 0, "decidir": 0, "aguardando": 0, "primeira_pronta": None}
-        abertas = [lin for lin in linhas if lin["desfecho"] is None and not lin.get("renuncia")]
-        if not abertas:
-            return contagem
-        raizes = documentos_app.raizes_das(lin["convocacao"] for lin in abertas)
-        leituras = documentos_app.leituras_por_chamada(set(raizes.values()))
+        contagem = {
+            "conferir": 0,
+            "decidir": 0,
+            "individuais": 0,
+            "aguardando": 0,
+            "primeira_pronta": None,
+        }
+        resposta_app.anotar(linhas)
         # **A posição conta todas as linhas**, e não só as abertas: é o `forloop.counter` com que a
         # tela da convocação numera `#chamada-N`, na ordem da leitura do recorte (139, FR-4764).
-        posicao = {id(lin): n for n, lin in enumerate(linhas, start=1)}
-        for linha in abertas:
-            leitura = leituras.get(raizes[linha["convocacao"].id].id)
-            if leitura is None or not leitura.pedidos:
+        for posicao, linha in enumerate(linhas, start=1):
+            resposta = linha["resposta"]
+            if resposta is None:
                 continue
-            # **Com pendência é o candidato que age** (item 3 da revisão): a conferência já
-            # marcou o item, e ele complementa; não há o que conferir.
-            if leitura.estado == "PARA_CONFERIR":
+            documentos = resposta.documentos.estado
+            if documentos == nomes.DOCUMENTOS_PARA_CONFERIR:
                 contagem["conferir"] += 1
-            elif leitura.estado == "PRONTA_PARA_DECIDIR":
+            elif resposta.pronta:
                 contagem["decidir"] += 1
                 if contagem["primeira_pronta"] is None:
-                    contagem["primeira_pronta"] = posicao[id(linha)]
-            elif leitura.estado in ("AGUARDANDO_DOCUMENTACAO", "COM_PENDENCIA"):
+                    contagem["primeira_pronta"] = posicao
+            elif linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+                if not resposta.entra_no_lote:
+                    contagem["individuais"] += 1
+            elif documentos in (nomes.DOCUMENTOS_AGUARDANDO, nomes.DOCUMENTOS_COM_PENDENCIA):
+                # **Com pendência é o candidato que age** (item 3 da revisão): a conferência já
+                # marcou o item, e ele complementa; não há o que conferir.
                 contagem["aguardando"] += 1
         return contagem
 

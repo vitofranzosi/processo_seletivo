@@ -17,12 +17,13 @@ gera aviso — a `134` é por gesto, e nunca por evento —; o que o cartão diz
 do aviso e das tentativas de envio dele, e só disso.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.utils import timezone
 
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.convocacao.domain import nomes, vocabulario_do_canal
+from processo_seletivo.convocacao.domain import resposta as respostas
 from processo_seletivo.convocacao.domain.vocabulario_dos_documentos import reenviado_em_frase
 
 # --- O passo da chamada (data-model, FR-5011) ---------------------------------------------------
@@ -36,6 +37,7 @@ A_CONFERIR = "A_CONFERIR"
 REFAZER_CONFERENCIA = "REFAZER_CONFERENCIA"
 PENDENCIA = "PENDENCIA"
 AGUARDANDO_DOCUMENTOS = "AGUARDANDO_DOCUMENTOS"
+AGUARDANDO_REQUERIMENTO = "AGUARDANDO_REQUERIMENTO"
 PRONTA = "PRONTA"
 AGUARDANDO_RESPOSTA = "AGUARDANDO_RESPOSTA"
 
@@ -65,13 +67,26 @@ def _quando(instante):
     return timezone.localtime(instante).strftime("%d/%m/%Y %H:%M") if instante else ""
 
 
-def passo_da_chamada(*, estado, desfecho, documentos, vencimento=None, canal=None, renuncia=None):
+def passo_da_chamada(
+    *,
+    estado,
+    desfecho,
+    documentos,
+    vencimento=None,
+    canal=None,
+    renuncia=None,
+    resposta=None,
+):
     """O passo de uma convocação vigente, pela precedência do data-model (D-007).
 
-    `documentos` é a `LeituraDocumental` da chamada, ou `None` quando ela não pede documento.
-    **O vencimento vem antes dos documentos**: decorrido, nenhum desfecho nasce dele, e é o desfecho
-    que a Administração deve registrar — a linha dos documentos continua dizendo o que há a
-    conferir.
+    `documentos` é a `LeituraDocumental` da chamada, ou `None` quando ela não pede documento;
+    `resposta`, a situação da `211`, ou `None` na chamada que já se decidiu.
+
+    **A conferência vem antes do vencimento** (211, FR-11555, D-009 dela). Até a `211`, a chamada
+    vencida mandava registrar o desfecho mesmo com documento por conferir — e, sem conferir, nem o
+    aceite nem o indeferimento têm base: o único desfecho à mão era o não atendimento de quem
+    entregou. Conferido o que chegou, a vencida diz o que a pessoa fez, e só aponta o não
+    atendimento a quem não enviou nada do que devia.
 
     **A renúncia à espera vem antes de tudo** (208, FR-11250), inclusive do aceite registrado: é a
     última palavra da pessoa, e nenhum outro ato se admite sobre a chamada enquanto ela espera.
@@ -95,62 +110,135 @@ def passo_da_chamada(*, estado, desfecho, documentos, vencimento=None, canal=Non
             "acao",
             EMITIR,
         )
-    if estado == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
-        if documentos is not None and not documentos.houve_apresentacao:
-            # **Nada apresentado no prazo aponta o não atendimento** (152, FR-5809, UX-535, D-011).
-            # Quem não respondeu à convocação não atendeu; o indeferimento pelas pendências é de
-            # quem respondeu com falta. O código continua `VENCIDA`: a precedência dos passos da
-            # `143` não muda, e o desfecho continua de quem registra — o geral oferece os outros.
-            return Passo(
-                VENCIDA,
-                f"O prazo venceu em {_quando(vencimento)} sem nenhum documento apresentado. O "
-                "desfecho que descreve isso é o não atendimento à convocação.",
-                "alerta",
-                DESFECHO,
-            )
-        return Passo(
-            VENCIDA,
-            "Registrar o desfecho: o vencimento decorreu, e nenhum desfecho nasce dele.",
-            "alerta",
-            DESFECHO,
+    vencida = estado == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
+    a_conferir = _passo_da_conferencia(documentos)
+    if a_conferir is not None:
+        if not vencida:
+            return a_conferir
+        return replace(
+            a_conferir,
+            frase=f"{a_conferir.frase} O prazo venceu em {_quando(vencimento)}, e o desfecho "
+            "depende da conferência.",
+            tom="alerta",
         )
-    if documentos is not None:
-        contagens = documentos.contagens
-        if documentos.estado == nomes.DOCUMENTOS_PARA_CONFERIR:
-            if contagens["complementados"]:
-                return Passo(
-                    REENVIADO,
-                    # **O passo nomeia o estado com o nome da página de documentos** (154,
-                    # FR-6212): "o candidato reenviou" era um terceiro nome para o mesmo fato.
-                    "Conferir de novo: "
-                    + _n(
-                        contagens["complementados"],
-                        "documento " + reenviado_em_frase(),
-                        "documentos " + reenviado_em_frase(plural=True),
-                    )
-                    + ".",
-                    "acao",
-                    CONFERIR,
-                )
+    if resposta is not None and resposta.pronta:
+        return Passo(PRONTA, _frase_da_pronta(resposta), "acao", DESFECHO)
+    if vencida:
+        return _passo_da_vencida(resposta, vencimento)
+    espera = _espera_do_candidato(documentos, resposta)
+    if espera is not None:
+        return espera
+    if vencimento:
+        frase = f"Aguardando a resposta do candidato, até {_quando(vencimento)}."
+    else:
+        frase = "Aguardando a resposta do candidato; o Edital não publica prazo."
+    return Passo(AGUARDANDO_RESPOSTA, frase, "espera")
+
+
+def _passo_da_conferencia(documentos):
+    """O que a comissão tem a conferir nesta chamada, ou `None`."""
+    if documentos is None:
+        return None
+    contagens = documentos.contagens
+    if documentos.estado == nomes.DOCUMENTOS_PARA_CONFERIR:
+        if contagens["complementados"]:
             return Passo(
-                A_CONFERIR,
-                "Conferir "
-                + _n(contagens["recebidos"], "documento recebido", "documentos recebidos")
+                REENVIADO,
+                # **O passo nomeia o estado com o nome da página de documentos** (154, FR-6212): "o
+                # candidato reenviou" era um terceiro nome para o mesmo fato.
+                "Conferir de novo: "
+                + _n(
+                    contagens["complementados"],
+                    "documento " + reenviado_em_frase(),
+                    "documentos " + reenviado_em_frase(plural=True),
+                )
                 + ".",
                 "acao",
                 CONFERIR,
             )
+        return Passo(
+            A_CONFERIR,
+            "Conferir "
+            + _n(contagens["recebidos"], "documento recebido", "documentos recebidos")
+            + ".",
+            "acao",
+            CONFERIR,
+        )
+    if documentos.estado == nomes.DOCUMENTOS_COM_PENDENCIA and not contagens["pendentes"]:
+        # O "não se aplica" registrado sem condição publicada conta como pendência (131, FR-4470),
+        # mas quem age é a conferência, e não o candidato.
+        return Passo(
+            REFAZER_CONFERENCIA,
+            "Registrar outra conferência: um “não se aplica” foi registrado num "
+            "documento que o Edital exige de todos.",
+            "acao",
+            CONFERIR,
+        )
+    return None
+
+
+def _frase_da_pronta(resposta):
+    partes = []
+    if resposta.documentos.pedidos:
+        partes.append("os documentos obrigatórios estão conferidos")
+    if resposta.requerimento.exigido:
+        partes.append("o Requerimento de Matrícula está enviado")
+    return f"Pronta para o desfecho: {', e '.join(partes)}."
+
+
+def _passo_da_vencida(resposta, vencimento):
+    """O que a pessoa fez, com o nome do caso (211, FR-11525, FR-11555, UX-3103).
+
+    **Três casos, três nomes**: não ter respondido é não atendimento; ter respondido em parte,
+    entrega incompleta; ter enviado o que não atende, documentação desconforme.
+    """
+    quando = _quando(vencimento)
+    acao = DESFECHO
+    situacao = resposta.situacao if resposta is not None else ""
+    if situacao == respostas.SEM_RESPOSTA:
+        frase = (
+            f"O prazo venceu em {quando} sem nenhum envio pelo sistema. O desfecho que descreve "
+            "isso é o não atendimento à convocação."
+        )
+    elif resposta is not None and resposta.condicao_a_verificar:
+        frase = (
+            f"Dizer se o documento exigido sob condição se aplica a esta pessoa: o prazo venceu em "
+            f"{quando}, e o desfecho depende disso."
+        )
+        acao = CONFERIR
+    elif resposta is not None and (
+        resposta.entrega_incompleta or resposta.documentacao_desconforme
+    ):
+        casos = [
+            nome
+            for nome, vale in (
+                ("a entrega incompleta", resposta.entrega_incompleta),
+                ("a documentação desconforme", resposta.documentacao_desconforme),
+            )
+            if vale
+        ]
+        frase = f"Decidir: o prazo venceu em {quando} com {' e '.join(casos)}."
+    elif situacao == respostas.SEM_EXIGENCIA:
+        frase = (
+            f"Decidir: o prazo venceu em {quando}, e o Edital nada exigiu desta pessoa pelo "
+            "sistema."
+        )
+    elif situacao == respostas.INDETERMINADA:
+        frase = (
+            f"Decidir: o prazo venceu em {quando}, e esta convocação foi registrada sem a lista de "
+            "documentos que o Edital pede."
+        )
+    else:
+        frase = f"Decidir: o prazo venceu em {quando}, e nenhum desfecho nasce dele."
+    return Passo(VENCIDA, frase, "alerta", acao)
+
+
+def _espera_do_candidato(documentos, resposta):
+    """O que se espera da pessoa enquanto ela ainda pode enviar, ou `None`."""
+    falta_requerimento = resposta is not None and resposta.requerimento.falta_na_chamada
+    if documentos is not None:
+        contagens = documentos.contagens
         if documentos.estado == nomes.DOCUMENTOS_COM_PENDENCIA:
-            if not contagens["pendentes"]:
-                # O "não se aplica" registrado sem condição publicada conta como pendência (131,
-                # FR-4470), mas quem age é a conferência, e não o candidato.
-                return Passo(
-                    REFAZER_CONFERENCIA,
-                    "Registrar outra conferência: um “não se aplica” foi registrado num "
-                    "documento que o Edital exige de todos.",
-                    "acao",
-                    CONFERIR,
-                )
             return Passo(
                 PENDENCIA,
                 "Aguardando o candidato corrigir "
@@ -163,21 +251,20 @@ def passo_da_chamada(*, estado, desfecho, documentos, vencimento=None, canal=Non
                 AGUARDANDO_DOCUMENTOS,
                 "Aguardando o candidato enviar "
                 + _n(contagens["a_apresentar"], "documento", "documentos")
+                + (" e o Requerimento de Matrícula" if falta_requerimento else "")
                 + ".",
                 "espera",
             )
-        if documentos.estado == nomes.DOCUMENTOS_PRONTA:
-            return Passo(
-                PRONTA,
-                "Pronta para o desfecho: os documentos obrigatórios estão conferidos.",
-                "acao",
-                DESFECHO,
-            )
-    if vencimento:
-        frase = f"Aguardando a resposta do candidato, até {_quando(vencimento)}."
-    else:
-        frase = "Aguardando a resposta do candidato; o Edital não publica prazo."
-    return Passo(AGUARDANDO_RESPOSTA, frase, "espera")
+    if falta_requerimento:
+        # **Documentos conferidos não bastam** (211, FR-11537): até a `211` a chamada dizia "pronta
+        # para o desfecho", e o aceite registrado ali fechava o envio do requerimento.
+        return Passo(
+            AGUARDANDO_REQUERIMENTO,
+            "Aguardando o candidato enviar o Requerimento de Matrícula"
+            + (", já começado." if resposta.requerimento.comecado else "."),
+            "espera",
+        )
+    return None
 
 
 # --- O aviso da pendência (FR-5015 a FR-5018) ---------------------------------------------------
@@ -391,6 +478,7 @@ def anotar(linhas, *, convocacoes, raizes, previa_do_aviso, agora):
             vencimento=linha["convocacao"].vencimento,
             canal=linha.get("canal"),
             renuncia=linha.get("renuncia"),
+            resposta=linha.get("resposta"),
         )
         linha["aviso"] = (
             situacao_do_aviso(
@@ -428,6 +516,19 @@ def _primeira(linhas, condicao):
         if condicao(linha):
             return f"convocacao-{linha['convocacao'].id}"
     return "chamadas"
+
+
+def _ancora(linha):
+    return f"convocacao-{linha['convocacao'].id}"
+
+
+def _vencida(linha):
+    """Sem desfecho — o estado já o diz — e sem renúncia à espera, que é outra resposta (208)."""
+    return linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO and not linha.get("renuncia")
+
+
+def _entra_no_lote(linha):
+    return linha.get("resposta") is not None and linha["resposta"].entra_no_lote
 
 
 def _estado_documental(linha):
@@ -541,23 +642,40 @@ def indice(
             detalhe=f"o primeiro vence em {_quando(min(vencimentos))}" if vencimentos else "",
         )
     )
-    vencidas = por_estado.get(nomes.CONVOCADO_VENCIMENTO_DECORRIDO, 0)
-    if vencidas:
+    # **Duas linhas, porque são dois trabalhos** (211, FR-11556): quem não enviou nada se registra
+    # em conjunto; quem respondeu, ou quem o sistema não sabe se respondeu, se decide um a um.
+    vencidas = [x for x in linhas if _vencida(x)]
+    sem_envio = [x for x in vencidas if _entra_no_lote(x)]
+    a_decidir = [x for x in vencidas if not _entra_no_lote(x)]
+    if sem_envio:
         perguntas.append(
             Pergunta(
                 "vencidas",
-                vencidas,
-                "com o vencimento decorrido e sem desfecho",
-                "vencidos"
-                if secao_dos_vencidos
-                else _primeira(
-                    linhas,
-                    lambda x: (
-                        x["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
-                        and not x.get("renuncia")
-                    ),
-                ),
+                len(sem_envio),
+                "vencida sem nenhum envio" if len(sem_envio) == 1 else "vencidas sem nenhum envio",
+                "vencidos" if secao_dos_vencidos else _ancora(sem_envio[0]),
                 trabalho=pode_emitir,
+                ato=True,
+            )
+        )
+    if a_decidir:
+        por_conferir = sum(
+            1 for x in a_decidir if _estado_documental(x) == nomes.DOCUMENTOS_PARA_CONFERIR
+        )
+        perguntas.append(
+            Pergunta(
+                "vencidas_a_decidir",
+                len(a_decidir),
+                "vencida a decidir individualmente"
+                if len(a_decidir) == 1
+                else "vencidas a decidir uma a uma",
+                "vencidas-uma-a-uma" if secao_dos_vencidos else _ancora(a_decidir[0]),
+                trabalho=pode_emitir,
+                detalhe=(
+                    _n(por_conferir, "tem documento a conferir", "têm documento a conferir")
+                    if por_conferir
+                    else ""
+                ),
                 ato=True,
             )
         )
@@ -565,8 +683,15 @@ def indice(
     # **A pendência e o aviso falam do mesmo conjunto** (revisão do #453): a chamada com um
     # documento pendente, mesmo que outro esteja a conferir, é "com pendência" — é o conjunto que o
     # gesto da `134` seleciona —, e "pode ser avisada" é a parte dele que o cartão oferece ao gesto.
+    #
+    # **Vencida não aguarda ninguém** (211, FR-11556): o envio está fechado, e a pendência dela é
+    # decisão da comissão, contada acima.
     def com_pendencia(linha):
-        return linha["desfecho"] is None and bool(getattr(linha.get("aviso"), "pendencia_em", None))
+        return (
+            linha["desfecho"] is None
+            and not _vencida(linha)
+            and bool(getattr(linha.get("aviso"), "pendencia_em", None))
+        )
 
     def avisavel(linha):
         return com_pendencia(linha) and linha["aviso"].oferece_o_aviso
@@ -581,13 +706,13 @@ def indice(
         ("pendencia", com_pendencia, "com pendência, aguardando o candidato", False),
         (
             "aguardando_documentos",
-            lambda x: _estado_documental(x) == nomes.DOCUMENTOS_AGUARDANDO,
+            lambda x: (_estado_documental(x) == nomes.DOCUMENTOS_AGUARDANDO and not _vencida(x)),
             "aguardando o envio dos documentos",
             False,
         ),
         (
             "prontas",
-            lambda x: _estado_documental(x) == nomes.DOCUMENTOS_PRONTA,
+            lambda x: x.get("resposta") is not None and x["resposta"].pronta,
             "prontas para o desfecho",
             pode_emitir,
         ),

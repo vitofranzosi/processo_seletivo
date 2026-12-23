@@ -376,6 +376,16 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
   > *Por que mudou:* registrar em lote o não atendimento de quem pediu para desistir registraria um fato diferente do que aconteceu; a pessoa fica para o atalho da desistência pedida (a decisão do lote do não atendimento, na `156`).
   > **Emendado pela `208` (FR-11234, 22/12/2026):** fica de fora também a convocação com **renúncia à
   > vaga à espera de registro**, com essa razão na prévia, e pelo mesmo motivo: a pessoa respondeu.
+  > **Emendado pela `211` (FR-11510 a FR-11514, 23/12/2026; vigora com a implementação
+  > dela):** o vencimento passa a ser condição
+  > do gesto, e não a prova dele. O alcance é só o das vencidas em que algo foi pedido pelo sistema e
+  > **nada foi enviado** na chamada. Ficam de fora, cada uma com a sua razão na prévia: quem enviou
+  > documento ou requerimento, inclusive em parte; quem tem documento aproveitado à espera de
+  > conferência; a convocação que nada pede pelo sistema; e a de lista de documentos incompleta. A
+  > redação acima fica preservada, e é a que vale até lá.
+  >
+  > *Por que muda:* na auditoria de 23/12/2026, o gesto alcançou 97 convocações, e 83 dessas pessoas
+  > tinham enviado algo; 41 tinham enviado tudo, sem pendência.
 
 
 - **FR-879**: Antes da confirmação, a tela MUST declarar cada convocação alcançada — pessoa, envio,

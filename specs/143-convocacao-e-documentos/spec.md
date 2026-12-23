@@ -266,6 +266,11 @@ formulário de chamar uma pessoa da fila continua o mesmo.
   vencimento), vencidas sem desfecho, com documento a conferir, com pendência aguardando o
   candidato (e quantas podem ser avisadas agora), aguardando o envio dos documentos, prontas para o
   desfecho e com desfecho.
+
+  > **Emendado pela `211` (FR-11556, 23/12/2026; vigora com a implementação
+  > dela):** as vencidas sem desfecho aparecem em duas
+  > linhas, a das que nada enviaram e a das que pedem decisão uma a uma; e a pendência e a espera de
+  > documentos contam só a chamada com o prazo em curso. A redação acima fica preservada.
 - **FR-5002**: Cada linha do índice com número diferente de zero MUST levar ao lugar do ato: a
   seção que a tela já tem, ou o cartão da primeira chamada naquele estado. Linha de que a pessoa
   não pode praticar o ato leva à leitura (as chamadas), e não ao formulário.
@@ -312,6 +317,12 @@ formulário de chamar uma pessoa da fila continua o mesmo.
   > **Redação anterior à `154`, preservada:** a mesma lista, com *"documento reenviado, a conferir
   > de novo"* no quinto passo. *Por que mudou:* o mesmo fato tinha três nomes entre a gestão e o
   > portal (achado 23 do estudo da jornada final, decisão do usuário de 11/11/2026).
+  >
+  > **Emendado pela `211` (FR-11537, FR-11555, 23/12/2026; vigora com a implementação
+  > dela):** na chamada vencida com documento a
+  > conferir, o passo é conferir, e não registrar o desfecho; o formulário do desfecho deixa de vir
+  > aberto nela (FR-5013). *Pronta para o desfecho* passa a pedir também o Requerimento de Matrícula
+  > enviado, quando o Edital o exige.
 - **FR-5012**: O passo MUST oferecer a ação rotineira dele só a quem pode praticá-la: conferir, para
   quem confere; o desfecho, a emissão e o não atendimento, para quem conduz.
 - **FR-5013**: Na chamada pronta para o desfecho, e na de vencimento decorrido sem desfecho, o
