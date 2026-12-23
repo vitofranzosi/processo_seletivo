@@ -1040,3 +1040,11 @@ Descrita depois do merge do #704, sobre a `main` em `02d89f01`. A 209 não tem m
 - **Não reconferido:** a hipótese "[a validar]" do prazo contra o Resultado de Etapa quando só uma lista reservada foi publicada. O texto passou a dizer que, desde a 209, não se recorre sem prazo aberto, e que o caso não foi reconferido.
 - **Pendente:** a leitura do cartão por quem elabora Editais (SC-5104); a pergunta de produto sobre a página pública do resultado, que não diz nada quando o Edital declara que não cabe recurso (registrada em `doc/achado-recurso-oferecido-no-silencio-do-marco.md`). Os números da Maturidade não foram recontados.
 - Nada foi visto no navegador nesta atualização: os rótulos e as frases foram copiados do código na `main`, e a tela foi vista antes do merge, na verificação da 209 (`specs/209-recurso-do-marco-em-duas-respostas/verificacao.md`).
+
+# Atualização de 23/12/2026 da Visão do Sistema: a linha do topo volta a ser uma linha
+
+A linha acima do título da página *Início* dizia, em 13/11, a data e a base da documentação. Desde dezembro cada entrega acrescentou um trecho a ela, que chegou a cerca de 4.300 caracteres, com commits e branches, antes de a página dizer o que é o GPS.
+
+- A linha passou a dizer só a data da última atualização, com o link para a tabela de *Revisões*. Um comentário no HTML avisa que a entrega nova entra na tabela e neste arquivo, e não ali.
+- **A tabela de *Revisões* ganhou quatro linhas** que só existiam na linha do topo e neste arquivo: a 198, incremento B (#661), a 205 (#687), a 206 (#701) e a 209 (#704).
+- Nenhuma descrição do produto mudou, e não há nota nas Novidades.
