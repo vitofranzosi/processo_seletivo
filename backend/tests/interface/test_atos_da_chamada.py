@@ -87,7 +87,9 @@ def entrar(client, papel, gestor, cenario):
 
 
 def trecho_da_pessoa(client, cenario):
-    url = reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
+    url = reverse(
+        "interface:convocacao-da-pessoa", args=[cenario.edital.id, MARCO, cenario.convocacao.id]
+    )
     pagina = client.get(url).content.decode()
     return pagina.split(f'id="convocacao-{cenario.convocacao.id}"')[1].split("</article>")[0]
 

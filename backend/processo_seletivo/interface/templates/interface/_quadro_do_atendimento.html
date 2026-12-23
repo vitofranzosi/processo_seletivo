@@ -1,0 +1,55 @@
+{% load interface_extras %}{% comment %}
+O quadro do atendimento à convocação (216): cinco grupos, e cada pessoa em um só. **O que se faz com ela
+vem primeiro** (D-001): o grupo diz de quem é a vez, e a relação, o que cada pessoa enviou.
+
+Os cartões, um por pessoa, faziam desta a tela mais alta do sistema, com 65 mil pixels para 100 convocadas.
+O que o cartão oferecia mora na página da pessoa. Os endereços vêm prontos da view: filtro, ordem e página
+ficam neles, e nenhum muda o alcance de ato em conjunto (FR-12123).
+
+As três âncoras são as que a `139` e a `143` garantem (FR-12152).
+{% endcomment %}
+<section aria-labelledby="chamadas" class="quadro-do-atendimento">
+  <h2 id="chamadas">Atendimento à convocação</h2><span id="vencidos"></span><span id="vencidas-uma-a-uma"></span>
+  {% if quadro.vazio %}
+  <p class="aviso" role="status">Nenhuma convocação praticada neste recorte.</p>
+  {% else %}
+  <p class="nota">{{ leitura.convocadas }} {{ leitura.convocadas|plural:"pessoa convocada,pessoas convocadas" }}, cada uma em um só grupo.</p>
+  <ul class="grupos-do-quadro">
+    {% for grupo in quadro.grupos %}
+    <li><a href="{{ grupo.url }}"{% if grupo.aberto %} aria-current="true"{% endif %}{% if not grupo.quantas %} class="sem-ninguem"{% endif %}><strong>{{ grupo.quantas }}</strong> <span class="titulo-do-grupo">{{ grupo.titulo }}</span> <span class="frase-do-grupo">{{ grupo.frase }}{% if grupo.trabalho %} · {{ grupo.trabalho }} com trabalho da comissão{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% for aviso in quadro.avisos %}<p class="aviso" role="status">{{ aviso }}</p>{% endfor %}
+  <h3 class="titulo-da-relacao">{{ quadro.titulo }}{% if not quadro.consulta.grupo %}, no recorte inteiro{% endif %}</h3>
+  {% if quadro.passos %}
+  <ul class="passos-do-quadro" aria-label="Próximo passo">
+    <li><a href="{{ quadro.urls.todos_os_passos }}"{% if not quadro.consulta.passos %} aria-current="true"{% endif %}>Todos os passos</a></li>
+    {% for passo in quadro.passos %}<li><a href="{{ passo.url }}"{% if passo.aberto %} aria-current="true"{% endif %}>{{ passo.rotulo }} <strong>{{ passo.quantas }}</strong></a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if quadro.modo == "compacta" %}{% include "interface/_sem_nenhum_envio.html" %}
+  {% else %}
+  {% if quadro.filtravel %}
+  <form method="get" action="{{ quadro.urls.base }}" class="filtros-do-quadro">
+    {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
+    {% if quadro.consulta.grupo %}<input type="hidden" name="grupo" value="{{ quadro.consulta.grupo }}">{% endif %}
+    {% for passo in quadro.consulta.passos %}<input type="hidden" name="passo" value="{{ passo }}">{% endfor %}
+    {% if quadro.consulta.ordem %}<input type="hidden" name="ordem" value="{{ quadro.consulta.ordem }}">{% endif %}
+    <p class="campo"><label for="q-do-quadro">Nome ou protocolo</label><input type="search" id="q-do-quadro" name="q" value="{{ quadro.consulta.q }}" autocomplete="off"></p>
+    <p class="campo"><label for="entrega-do-quadro">Entrega</label><select id="entrega-do-quadro" name="entrega"><option value="">Todas</option><option value="tudo"{% if quadro.consulta.entrega == "tudo" %} selected{% endif %}>Enviou tudo</option><option value="parte"{% if quadro.consulta.entrega == "parte" %} selected{% endif %}>Enviou parte ou nada</option></select></p>
+    <p class="campo"><label for="falta-do-quadro">Quem não enviou</label><select id="falta-do-quadro" name="falta"><option value="">Qualquer documento</option>{% for coluna in quadro.colunas %}{% if not coluna.requerimento %}<option value="{{ coluna.chave }}"{% if quadro.consulta.falta == coluna.chave %} selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}</select></p>
+    <p class="campo"><label for="pendente-do-quadro">Com pendência em</label><select id="pendente-do-quadro" name="pendente"><option value="">Sem filtro</option><option value="qualquer"{% if quadro.consulta.pendente == "qualquer" %} selected{% endif %}>Qualquer documento</option>{% for coluna in quadro.colunas %}{% if not coluna.requerimento %}<option value="{{ coluna.chave }}"{% if quadro.consulta.pendente == coluna.chave %} selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}</select></p>
+    {% for coluna in quadro.colunas %}{% if coluna.requerimento %}<p class="campo"><label for="requerimento-do-quadro">Requerimento</label><select id="requerimento-do-quadro" name="requerimento"><option value="">Todos</option><option value="enviado"{% if quadro.consulta.requerimento == "enviado" %} selected{% endif %}>Enviado</option><option value="nao_enviado"{% if quadro.consulta.requerimento == "nao_enviado" %} selected{% endif %}>Não enviado</option><option value="comecado"{% if quadro.consulta.requerimento == "comecado" %} selected{% endif %}>Só começado</option></select></p>{% endif %}{% endfor %}
+    <p class="acoes"><button type="submit" class="acao">Filtrar</button></p>
+  </form>
+  {% endif %}
+  <p class="contagem-da-relacao" role="status"><strong>{{ quadro.filtradas|length }}{% if quadro.consulta.filtra %} de {{ quadro.total }}{% endif %} {{ quadro.filtradas|length|plural:"pessoa,pessoas" }}</strong>{% if quadro.consulta.filtra %}, pelo filtro. <a href="{{ quadro.urls.limpar }}">Limpar</a>{% elif quadro.consulta.ordem %}, por vencimento e situação dos documentos. <a href="{{ quadro.urls.na_ordem }}">Voltar à ordem em que foram convocadas</a>{% else %}, na ordem em que foram convocadas.{% if quadro.filtravel %} <a href="{{ quadro.urls.por_documentos }}">Ordenar por vencimento e situação dos documentos</a>{% endif %}{% endif %}</p>
+  {% if not quadro.linhas %}<p class="nota">{% if quadro.consulta.filtra %}Ninguém neste filtro.{% else %}Ninguém nesta situação agora.{% endif %}</p>
+  {% elif quadro.modo == "matriz" %}{% include "interface/_matriz_do_atendimento.html" %}
+  {% elif quadro.modo == "falta" %}{% include "interface/_o_que_falta.html" %}
+  {% else %}{% include "interface/_situacao_de_cada_um.html" %}{% endif %}
+  {% endif %}
+  {% if quadro.paginas > 1 %}<nav class="paginacao" aria-label="Páginas da relação">{% if quadro.urls.anterior %}<a href="{{ quadro.urls.anterior }}">Anterior</a>{% endif %}<span>Página {{ quadro.pagina }} de {{ quadro.paginas }}</span>{% if quadro.urls.proxima %}<a href="{{ quadro.urls.proxima }}">Próxima</a>{% endif %}</nav>{% endif %}
+  {% endif %}
+</section>

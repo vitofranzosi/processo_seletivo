@@ -1,0 +1,35 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Convocação — {{ linha.inscricao.nome }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/grupos/lugar-da-publicacao.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/convocacao.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/convocacao-documentos.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/quadro-do-atendimento.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ url_da_relacao }}">Convocação</a> › <span aria-current="page">{{ linha.inscricao.nome }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**Uma pessoa por vez, sem se perder** (216, FR-12130 a FR-12133). De onde se veio, quem é a próxima, o
+que aconteceu com o último ato, o que ela enviou e o que se faz. Os atos são os do cartão que esta
+página substitui; a relação viaja no endereço, e não na sessão, para duas abas não se misturarem.
+{% endcomment %}
+{% include "interface/_vizinhas_da_relacao.html" %}
+<h1>{{ linha.inscricao.nome }}</h1>
+<div class="conducao">
+{% with lugar=contexto_do_recorte %}<p class="contexto-do-recorte">{{ linha.inscricao.protocolo }} · {{ lugar.edital }}{% if lugar.perfil %} · Perfil <strong>{{ lugar.perfil }}</strong>{% endif %}{% if lugar.marco %} · {{ lugar.marco }}{% endif %}{% if lugar.lista %} · Lista <strong>{{ lugar.lista }}</strong>{% endif %}</p>{% endwith %}
+{% include "interface/_resultado_do_ato.html" %}
+{% if itens %}
+<section aria-labelledby="itens-pedidos">
+  <h2 id="itens-pedidos">O que foi pedido nesta convocação</h2>
+  <div class="tabela-rolavel"><table class="itens-pedidos">
+    <caption class="oculto">Cada item pedido, a situação dele e o motivo da pendência</caption>
+    <thead><tr><th scope="col">Item</th><th scope="col">Situação</th>{% if tem_motivo %}<th scope="col">Motivo da pendência</th>{% endif %}</tr></thead>
+    <tbody>{% for item in itens %}<tr><th scope="row">{{ item.nome }}</th><td>{% include "interface/_sinal_do_item.html" with sinal=item.sinal %}</td>{% if tem_motivo %}<td>{{ item.motivo }}</td>{% endif %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% include "interface/_atos_da_convocacao.html" with n="1" %}
+</div>
+{% include "interface/_vizinhas_da_relacao.html" with no_fim=True %}
+<script src="{% estatico 'interface/correcao-da-convocacao.js' %}" defer></script>
+{% endblock %}

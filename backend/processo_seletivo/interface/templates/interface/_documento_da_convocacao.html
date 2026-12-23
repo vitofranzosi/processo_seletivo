@@ -89,6 +89,7 @@ Lê `lido` (a leitura do item) e o contexto de `_contexto_do_cartao` na vista.
   <form method="post" action="{% url 'interface:conferir-documento' edital.id marco_id raiz.id lido.item.id %}" class="confirmar">
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ lista_id }}">
+    <input type="hidden" name="relacao" value="{{ relacao }}">
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-{{ lido.item.id }}">
     {% if lido.vigente %}<input type="hidden" name="apresentacao" value="{{ lido.vigente.id }}">{% endif %}
     {% comment %}

@@ -10,6 +10,7 @@ mesma conferência, porque a pessoa o lê no portal.
 <form method="post" action="{% url 'interface:registrar-renuncia' edital.id marco_id linha.renuncia.id %}" class="confirmar">
   {% csrf_token %}
   <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  {% include "interface/_relacao_nos_campos.html" %}
   <input type="hidden" name="chave" value="{{ chave_idempotencia }}-renuncia-{{ n }}">
   <p><strong>Registre a renúncia para liberar a vaga.</strong> Antes de confirmar, você vê o que se encerra e em que listas.</p>
   <p class="acoes"><button type="submit" class="botao">Registrar a renúncia</button></p>
@@ -20,6 +21,7 @@ mesma conferência, porque a pessoa o lê no portal.
   <form method="post" action="{% url 'interface:tornar-renuncia-sem-efeito' edital.id marco_id linha.renuncia.id %}" class="confirmar">
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-sem-efeito-{{ n }}">
     <p><strong>Para quando a renúncia não deve valer.</strong> A convocação volta como estava, com o prazo de antes.{% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %} O prazo venceu em {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}. Para dar prazo novo, corrija a convocação depois desta decisão.{% endif %}</p>
     <p class="campo">

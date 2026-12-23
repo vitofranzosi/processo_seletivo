@@ -1,0 +1,6 @@
+{% comment %} A volta à relação e as pessoas vizinhas dela (216, FR-12132, FR-12133). {% endcomment %}<nav class="pessoas-do-recorte" aria-label="{% if no_fim %}Continuar na relação{% else %}Relação de onde se veio{% endif %}">
+  <a href="{{ url_da_relacao }}">← Voltar a “{{ titulo_da_relacao }}”</a>
+  {% if vizinhas.posicao and not no_fim %}<span class="posicao">Pessoa {{ vizinhas.posicao }} de {{ vizinhas.total }}</span>{% endif %}
+  {% if vizinhas.anterior and not no_fim %}<a href="{{ vizinhas.url_da_anterior }}">Anterior: {{ vizinhas.anterior.inscricao.nome }}</a>{% endif %}
+  {% if vizinhas.seguinte %}<a class="acao" href="{{ vizinhas.url_da_seguinte }}">Próxima: {{ vizinhas.seguinte.inscricao.nome }} →</a>{% else %}<span class="ajuda">Não há outra pessoa adiante nesta relação.</span>{% endif %}
+</nav>

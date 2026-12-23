@@ -31,6 +31,7 @@ nem registra**: o próximo documento é um link de abrir como os do cartão, e a
   <form method="post" action="{% url 'interface:pedir-aviso-de-pendencia' edital.id marco_id convocacao.id %}" class="pedido-de-aviso">
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ lista_id }}">
+    <input type="hidden" name="relacao" value="{{ relacao }}">
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-aviso">
     <p class="ajuda">O aviso não muda o prazo e não é a convocação.</p>
     <p class="acoes"><button type="submit" class="botao secundario"
@@ -46,9 +47,9 @@ nem registra**: o próximo documento é um link de abrir como os do cartão, e a
   {% endwith %}
   {% endif %}
   {% if confirmacao.proxima_pessoa %}
-  <p>Próxima com documento a conferir: <a class="acao" href="{% url 'interface:documentos-da-convocacao' edital.id marco_id confirmacao.proxima_pessoa.convocacao.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">{{ confirmacao.proxima_pessoa.nome }}</a></p>
+  <p>Próxima com documento a conferir: <a class="acao" href="{{ vizinhas.url_da_proxima_a_conferir }}">{{ confirmacao.proxima_pessoa.nome }}</a></p>
   {% else %}
-  <p>Não há outro documento a conferir neste recorte. <a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Voltar à convocação</a></p>
+  <p>Não há outro documento a conferir neste recorte. <a href="{{ url_da_relacao }}">Voltar à convocação</a></p>
   {% comment %} Terminada a série, a volta ao Edital também (198, FR-10028): a página inteira a tem no bloco do marco, e o cartão trocado sem recarga não a trazia. {% endcomment %}
   <p class="retorno-ao-centro"><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Centro de Controle do Edital</a></p>
   {% endif %}

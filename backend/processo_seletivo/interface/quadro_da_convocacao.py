@@ -11,7 +11,7 @@ situação da resposta anotada (`convocacao/application/resposta.py`).
 endereço de volta é remontado daqui, nunca seguido como veio.
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from urllib.parse import urlencode
 
 from processo_seletivo.convocacao.domain import atendimento as a
@@ -227,6 +227,23 @@ class Quadro:
     avisos: list
     alcancadas: int
     comecados: int = 0
+    cabecalho: list = field(default_factory=list)
+    urls: dict = field(default_factory=dict)
+
+    @property
+    def vazio(self):
+        return not sum(grupo["quantas"] for grupo in self.grupos)
+
+    @property
+    def filtravel(self):
+        """Os filtros só servem onde as pessoas diferem no que enviaram (FR-12120)."""
+        return self.modo in (MATRIZ, O_QUE_FALTA)
+
+    @property
+    def titulo(self):
+        return titulo(
+            replace(self.consulta, entrega="", falta="", pendente="", requerimento="", q="")
+        )
 
     @property
     def inicio(self):
@@ -542,6 +559,140 @@ def entrega(linha):
     }
 
 
+# --- Os endereços e as ações, para o template -----------------------------------------------------
+
+
+def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
+    """`{rotulo, url, caso}` da linha: a ação do passo para quem a pratica, e "Ver" para os demais.
+
+    Nenhum link leva a uma recusa (FR-12161): a página da pessoa se abre a todos os que leem o
+    quadro; a dos documentos, só a quem confere.
+    """
+    passo = linha["atendimento"].passo
+    ver = {"rotulo": "Ver", "url": da_pessoa, "caso": "", "faz": False}
+    if a.CONFERIR in linha["atendimento"].filtros and confere:
+        quantos = len(linha["resposta"].documentos.aguardando_conferencia)
+        return {**ver, "rotulo": f"Conferir {quantos}", "url": dos_documentos, "faz": True}
+    if passo == a.REFAZER and confere:
+        return {**ver, "rotulo": "Refazer a conferência", "url": dos_documentos, "faz": True}
+    if not pode_emitir:
+        return ver
+    if passo == a.PRONTA:
+        return {**ver, "rotulo": "Registrar desfecho", "faz": True}
+    if passo == a.RENUNCIA:
+        return {**ver, "rotulo": "Registrar a renúncia", "faz": True}
+    if passo == a.DECIDIR:
+        resposta = linha["resposta"]
+        casos = [
+            nome
+            for nome, vale in (
+                ("entrega incompleta", resposta.entrega_incompleta),
+                ("documentação desconforme", resposta.documentacao_desconforme),
+            )
+            if vale
+        ]
+        return {**ver, "rotulo": "Decidir", "caso": " e ".join(casos), "faz": True}
+    return ver
+
+
+def enderecar(quadro, base, lista_id):
+    """Põe os endereços no quadro. O template não monta endereço nenhum."""
+
+    def url(consulta):
+        return endereco(base, lista_id, consulta) + "#chamadas"
+
+    for item in (*quadro.grupos, *quadro.passos):
+        item["url"] = url(item["consulta"])
+    consulta = quadro.consulta
+    quadro.cabecalho = [
+        {
+            "coluna": coluna,
+            # No lugar dos outros filtros: a contagem é do grupo, e o destino precisa ser dela.
+            "url_da_falta": url(
+                Consulta(
+                    grupo=consulta.grupo,
+                    passos=() if consulta.grupo else consulta.passos,
+                    falta=coluna.chave,
+                    requerimento="" if coluna.chave else NAO_ENVIADO,
+                    ordem=consulta.ordem,
+                )
+            ),
+            "url_da_pendencia": url(
+                Consulta(
+                    grupo=consulta.grupo,
+                    passos=() if consulta.grupo else consulta.passos,
+                    pendente=coluna.chave,
+                    ordem=consulta.ordem,
+                )
+            ),
+        }
+        for coluna in quadro.colunas
+    ]
+    quadro.urls = {
+        "limpar": url(Consulta(grupo=consulta.grupo, ordem=consulta.ordem)),
+        "todos_os_passos": url(consulta.com(passos=())),
+        "anterior": url(replace(consulta, pagina=quadro.pagina - 1)) if quadro.pagina > 1 else "",
+        "proxima": url(replace(consulta, pagina=quadro.pagina + 1))
+        if quadro.pagina < quadro.paginas
+        else "",
+        "por_documentos": url(consulta.com(ordem=POR_DOCUMENTOS)),
+        "na_ordem": url(consulta.com(ordem="")),
+        "base": base,
+    }
+    return quadro
+
+
+def pedidos_em_comum(linhas):
+    """O que foi pedido a todas, e o que cada uma devia a mais (FR-12143). Anota `entrega` e
+    `a_mais` nas linhas."""
+    devidos = []
+    for linha in linhas:
+        linha["entrega"] = entrega(linha)
+        devidos.append(
+            {
+                chave: lido.nome
+                for chave, lido in _itens(linha).items()
+                if lido.obrigatorio and sinal_do_item(lido).codigo != A_VERIFICAR
+            }
+        )
+    comuns = set.intersection(*(set(d) for d in devidos)) if devidos else set()
+    for linha, dela in zip(linhas, devidos, strict=True):
+        linha["a_mais"] = [nome for chave, nome in dela.items() if chave not in comuns]
+    return {
+        "pedidos_a_todas": [nome for chave, nome in devidos[0].items() if chave in comuns]
+        if devidos
+        else [],
+        "requerimento_a_todas": bool(linhas)
+        and all(_requerimento(linha).pedido_na_chamada for linha in linhas),
+        "com_mais": sum(1 for linha in linhas if linha["a_mais"]),
+    }
+
+
+def itens_da_pessoa(linha):
+    """Os itens pedidos, com o sinal e o motivo da pendência, para a página da pessoa (FR-12131)."""
+    resposta = linha.get("resposta")
+    documentos = resposta.documentos if resposta is not None else linha.get("documentos")
+    itens = [
+        {
+            "nome": lido.nome,
+            "sinal": sinal_do_item(lido),
+            "motivo": lido.conferencia.motivo
+            if lido.estado == nomes.ITEM_PENDENTE and lido.conferencia is not None
+            else "",
+        }
+        for lido in (documentos.pedidos if documentos is not None else ())
+    ]
+    if _requerimento(linha).pedido_na_chamada:
+        itens.append(
+            {
+                "nome": "Requerimento de Matrícula",
+                "sinal": sinal_do_requerimento(_requerimento(linha)),
+                "motivo": "",
+            }
+        )
+    return itens
+
+
 # --- As vizinhas (FR-12132, FR-12133) -------------------------------------------------------------
 
 
@@ -583,16 +734,20 @@ __all__ = [
     "Consulta",
     "Quadro",
     "Sinal",
+    "acao",
     "chave_do_item",
     "classificar",
     "colunas",
+    "enderecar",
     "endereco",
     "entrega",
     "enviou_tudo",
     "filtrar",
+    "itens_da_pessoa",
     "ler",
     "montar",
     "nao_chegou",
+    "pedidos_em_comum",
     "rotulo_do_passo",
     "sinal_do_item",
     "sinal_do_requerimento",
