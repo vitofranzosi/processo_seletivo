@@ -6,27 +6,33 @@
 - **Assunto**: `Você renunciou à vaga — Edital ‹nº/ano›`
 - **Corpo**, em texto e em HTML:
 
-> Recebemos a confirmação da sua renúncia à vaga.
+> Sua renúncia à vaga está confirmada.
 >
 > Seleção: ‹processo e Edital›
-> Curso: ‹Perfil›
+> Perfil de Vaga: ‹Perfil›
 > Protocolo da renúncia: ‹REN›
-> Confirmada em: ‹data e hora›
+> Renúncia confirmada em: ‹data e hora›
 >
-> A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições não mudam. Ela
-> espera o registro da comissão, e você não precisa fazer mais nada.
+> Você não precisa fazer mais nada. Falta o registro pela comissão, que não depende de você.
+>
+> A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições não mudam.
 >
 > Para baixar o comprovante, entre na Área do candidato: ‹endereço›
 >
 > Se não foi você, fale logo com o atendimento: ‹contato›
 
-"Recebemos" se refere à confirmação feita no portal. O texto não diz que a comissão leu ou recebeu a renúncia.
+O texto não diz que a comissão leu ou recebeu a renúncia. O botão, na versão em HTML, é "Ver a renúncia e o comprovante", como no
+acompanhamento.
+
+*Revisto em 23/12/2026 (UX-2909). Redação anterior: abria com "Recebemos a confirmação da sua renúncia à vaga."; dizia "Curso" e
+"Confirmada em"; e o parágrafo era "A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições
+não mudam. Ela espera o registro da comissão, e você não precisa fazer mais nada."*
 
 ## O aviso de renúncia sem efeito
 
 - **A quem**: toda credencial da conta, depois do commit da decisão.
 - **Assunto**: `A sua convocação voltou a valer — Edital ‹nº/ano›`
-- **Corpo**: seleção, curso, protocolo da renúncia e data da decisão; "A comissão decidiu que a renúncia não tem efeito. A sua
+- **Corpo**: seleção, Perfil de Vaga *("curso", até 23/12/2026)*, protocolo da renúncia e data da decisão; "A comissão decidiu que a renúncia não tem efeito. A sua
   convocação voltou a valer. Entre na Área do candidato para ver o prazo e o motivo: ‹endereço›"; o contato.
 
 Nenhuma das duas leva nome, CPF, documento, motivo ou link que autentique. Falha de envio: um registro por tentativa, com o

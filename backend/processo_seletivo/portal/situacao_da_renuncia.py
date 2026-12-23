@@ -5,7 +5,10 @@ acompanhamento. Duas redações do mesmo estado fariam a pessoa achar que são d
 
 **"Confirmada" e "registrada" são palavras diferentes de propósito**: a primeira é o ato da pessoa,
 a segunda o da comissão, e é entre as duas que quem renunciou pergunta se falta alguma coisa. Falta,
-e não é dela.
+e não é dela. As mesmas duas palavras estão no recibo e no comprovante (UX-2909).
+
+A `frase` é a do acompanhamento, que diz tudo num porquê só. A página da renúncia e a da convocação
+separam os mesmos fatos em blocos (`_situacao_da_renuncia.html`, UX-2907).
 """
 
 from dataclasses import dataclass
@@ -40,6 +43,11 @@ class RenunciaNaTela:
         return self.situacao == dominio.REGISTRADA
 
     @property
+    def sem_registro(self):
+        """O Processo se encerrou com a renúncia à espera: nada mais se registra."""
+        return self.situacao == dominio.SEM_REGISTRO
+
+    @property
     def codigo(self):
         """O código da situação da inscrição (063)."""
         return "RENUNCIA_REGISTRADA" if self.registrada else "RENUNCIA_CONFIRMADA"
@@ -59,6 +67,11 @@ class RenunciaNaTela:
         return _instante(self.ato.confirmada_em)
 
     @property
+    def registrada_em(self):
+        """O dia do registro. A renúncia encerra uma chamada por lista, todas no mesmo ato."""
+        return _data(min(d.registrado_em for d in self.ato.desfechos.all()))
+
+    @property
     def frase(self):
         """O que aconteceu e o que falta, em texto corrido (contrato das telas, §4)."""
         protocolo = self.ato.protocolo
@@ -68,19 +81,19 @@ class RenunciaNaTela:
                 f"de protocolo {protocolo} não tem efeito."
             )
         if self.registrada:
-            em = min(d.registrado_em for d in self.ato.desfechos.all())
             return (
-                f"Você renunciou em {self.confirmada_em}, protocolo {protocolo}. A comissão "
-                f"registrou a renúncia em {_data(em)}."
+                f"Você confirmou a renúncia em {self.confirmada_em}, protocolo {protocolo}. A "
+                f"comissão a registrou em {self.registrada_em}."
             )
-        if self.situacao == dominio.SEM_REGISTRO:
+        if self.sem_registro:
             return (
-                f"Você renunciou a esta vaga em {self.confirmada_em}, protocolo {protocolo}. O "
+                f"Você confirmou a renúncia em {self.confirmada_em}, protocolo {protocolo}. O "
                 "processo seletivo foi encerrado antes do registro pela comissão."
             )
+        # "Nada a fazer." vem logo abaixo, no acompanhamento: dizê-lo aqui também era repetir.
         return (
-            f"Renúncia confirmada em {self.confirmada_em}, protocolo {protocolo}. Ela espera o "
-            "registro da comissão. Você não precisa fazer mais nada."
+            f"Você confirmou a renúncia em {self.confirmada_em}, protocolo {protocolo}. Falta o "
+            "registro pela comissão, que não depende de você."
         )
 
 

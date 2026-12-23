@@ -1,0 +1,7 @@
+/* PROPOSTA — o ato da renúncia no passo, e a conferência com moldura. */
+.registro-da-renuncia{margin:0 0 .75rem}
+.registro-da-renuncia .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0}
+.chamada .outras-acoes:not(:has(*)){display:none}
+.conferencia-da-renuncia{padding:1rem 1.25rem;background:var(--branco);border:1px solid var(--borda);border-radius:6px}
+.conferencia-da-renuncia h2{margin-top:0}
+.conferencia-da-renuncia form.confirmar{margin-top:1rem;border:0;padding:0;background:none}

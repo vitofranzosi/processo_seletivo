@@ -86,6 +86,21 @@ Questões que esta spec resolveu, para o usuário conferir na aprovação:
 - Q: A regra das listas vale para as desistências já registradas? → A: **Não.** Vale daqui em diante; a comissão é
   avisada quando for convocar alguém que desistiu antes.
 
+### Session 2026-12-23 — refinamento de UI/UX
+
+O usuário aprovou o [diagnóstico](../../doc/refinamento-ux-da-renuncia-2026-12-23/comparativo.html) e pediu que ele
+entrasse como emenda a esta spec, sem spec nova. **Nenhuma regra, estado, rota ou permissão muda**: mudam a forma e o
+texto das telas (UX-2900 e UX-2906 a UX-2910) e o texto do recibo.
+
+- Q: Onde quem não quer a vaga encontra o caminho? → A: **Fácil de achar, sem competir com atender à convocação**: uma
+  alternativa contextual e secundária, dentro da hierarquia da página, e não um link em destaque no topo.
+- Q: A ação de desistir leva contorno vermelho? → A: **Sim.**
+- Q: Na gestão, o cartão diz "Renúncia registrada"? → A: **Sim, quando for esse o estado**, com o nome normativo do
+  desfecho preservado no domínio. Entra com a parte da gestão, depois da spec 211.
+- Q: E a tela final? → A: Identidade de conclusão, vaga, protocolo, data e hora estruturados, comprovante à vista, e a
+  confirmação da pessoa separada do registro da comissão.
+- Q: Quando entra a gestão? → A: **Depois da spec 211**, que mexe nas mesmas telas.
+
 ---
 
 ## User Scenarios & Testing *(mandatory)*
@@ -436,8 +451,10 @@ falar.
 
 ### Experiência
 
-- **UX-2900**: "Desistir desta vaga" MUST ficar no fim da página da convocação, como ação secundária, depois do prazo e das
-  pendências.
+- **UX-2900** *(revista em 23/12/2026)*: "Desistir desta vaga" MUST ficar no fim da página da convocação, depois do prazo e das
+  pendências, dentro de um bloco recolhido, com contorno vermelho, igual ao de "Cancelar esta inscrição". Com a vaga aceita, o
+  bloco MUST NOT oferecer ajuda com documentos ou prazo. *Redação anterior: "'Desistir desta vaga' MUST ficar no fim da página
+  da convocação, como ação secundária, depois do prazo e das pendências."*
 - **UX-2901**: O caminho MUST ter duas páginas, a das consequências e a da confirmação, e nenhuma etapa a mais. O texto MUST
   informar sem dissuadir nem pressionar.
 - **UX-2902**: O texto MUST dizer "renunciar" e explicar a palavra em uma frase. O botão final MUST dizer o que faz:
@@ -447,7 +464,20 @@ falar.
 - **UX-2904**: Na gestão, "Registrar a renúncia" MUST ser a ação principal do cartão, e "Tornar sem efeito", a secundária,
   com a hipótese e o motivo pedidos antes de confirmar.
 - **UX-2905**: As telas MUST seguir os wireframes desta pasta na ordem e na hierarquia; o texto final é o do
-  [contrato das telas](contracts/telas.md).
+  [contrato das telas](contracts/telas.md). *Em 23/12/2026, nas telas do portal, os wireframes desta pasta cedem lugar ao
+  [comparativo do refinamento](../../doc/refinamento-ux-da-renuncia-2026-12-23/comparativo.html).*
+- **UX-2906**: Quando a página da convocação diz a consequência de não atender no prazo, a mesma frase MUST dizer que a pessoa pode
+  desistir da vaga, com o caminho para as consequências. MUST ter o peso do texto que a cerca, e MUST NOT ser botão nem vir antes
+  da ação principal. Sem documento pedido, quando a página não diz a consequência, a alternativa MUST estar em "O que fazer". A quem
+  não pode renunciar pelo portal, ou já aceitou vaga em outra lista do mesmo Perfil, a frase MUST NOT oferecer o caminho.
+- **UX-2907**: A página da renúncia e a da convocação de quem renunciou MUST mostrar a mesma composição, de um lugar só, nesta ordem:
+  a conclusão; os dados da renúncia (Perfil de Vaga, listas, protocolo, data e hora); o comprovante; o andamento; e com quem falar.
+- **UX-2908**: O andamento MUST separar "Sua parte" de "Com a comissão", cada uma com o estado em palavra. A cor MUST NOT ser o único
+  sinal. MUST NOT dizer que a comissão já viu a renúncia nem prometer o registro (FR-11235).
+- **UX-2909**: Tela, acompanhamento, recibo e comprovante MUST usar os mesmos nomes: a pessoa **confirma** a renúncia, a comissão a
+  **registra**, e a vaga é identificada por "Perfil de Vaga".
+- **UX-2910**: Se o servidor de correio não aceitou o recibo, a página MUST dizer que ele não saiu e apontar o comprovante. Pedido
+  outro código, a página MUST dizer que ele foi enviado.
 
 ### Key Entities
 

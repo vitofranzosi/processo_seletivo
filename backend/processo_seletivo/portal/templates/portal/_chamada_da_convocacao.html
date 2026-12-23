@@ -46,6 +46,6 @@ Toda frase vem de `portal/atendimento.py` e de `portal/obrigacoes.py`; o templat
 
   {% include "portal/_o_que_fazer.html" %}
   {% comment %}A consequência da 063, uma vez só (FR-3864 da 121; FR-1177 da 063): com o prazo correndo e só enquanto se espera algo da pessoa (FR-6209 da 154). O cartão do prazo, acima, não depende disso (FR-6208).{% endcomment %}
-  {% if como_atender.cabe_a_consequencia %}<p class="consequencia">{{ consequencia }}</p>{% endif %}
+  {% if como_atender.cabe_a_consequencia %}<p class="consequencia">{{ consequencia }}{% include "portal/_alternativa_de_desistir.html" %}</p>{% endif %}
   {% if como_atender.ressalva %}<p class="ressalva">{{ como_atender.ressalva }}</p>{% endif %}
 </section>

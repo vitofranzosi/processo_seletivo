@@ -257,6 +257,37 @@ gravado seria revogá-lo sem ato.
 lista e a deixaria excluída nas outras. Nenhuma tela oferecia esse gesto, e a revisão do ato registrado é a PN-7. Isto corrige a
 D-021, que dizia que o comando já o admitia para quem tinha aceite.
 
+## D-024 — A desistência na frase da consequência, e recolhida no fim
+
+**Decisão** (23/12/2026). Duas aparições, com papéis diferentes. A frase que diz o que acontece a quem não atende ganha a alternativa:
+"Se não quiser a vaga, você pode desistir dela.". O bloco do fim passa a ser recolhido, com a ação em contorno vermelho.
+
+**Por quê.** A oferta estava a 2.765 px do topo num celular, e quem não a via ficava em silêncio até o prazo vencer, com a vaga parada.
+O usuário recusou um link em destaque no topo, porque competiria com atender à convocação. A frase da consequência é o ponto em que a
+pessoa já está lendo o que acontece se não agir: a alternativa cabe ali sem bloco, sem cor e depois da ação principal.
+
+**A forma do fim é a da spec do atendimento da convocação**, a de número 214, em trabalho noutra sessão: ela reorganiza a página
+inteira e contratou o bloco recolhido "Não vou ocupar esta vaga". Adotá-la agora evita desenhar duas vezes. O contorno vermelho,
+decidido depois dela, fica dentro do bloco: fechado, não compete com nada.
+
+**Sem a consequência, em "O que fazer"**: a chamada sem documento não a diz, e o bloco recolhido seria o único caminho. **Com aceite em
+outra lista, nada**: "a vaga" seria lida como a desta convocação, e a renúncia alcança a já aceita. O bloco do fim continua, e diz que a
+pessoa já aceitou.
+
+**Descartado**: link no alto da página; levar o link da frase ao bloco recolhido, que chegaria fechado em parte dos navegadores e
+pediria mais dois cliques. As consequências não alteram nada, e a ação principal delas é voltar.
+
+## D-025 — Uma composição só, com a gramática dos passos
+
+**Decisão** (23/12/2026). `portal/_situacao_da_renuncia.html` é incluído pela página da renúncia e pela da convocação. Os dados vêm do
+ato e da versão que ele cita, como os do comprovante. O andamento usa a lista de passos da mesma spec do atendimento, com os nomes dela
+("Sua parte", "Com a comissão") e a mesma classe, `passos-da-convocacao`, para que ela a estenda em vez de criar outra.
+
+**Por quê.** A tela dizia o ato da pessoa e o da comissão num parágrafo, e a convocação repetia o parágrafo noutro desenho. O e-mail e o
+PDF já separavam os campos.
+
+**Não é estado novo**: "à espera", "registrada" e "encerrada sem registro" são as situações da FR-11235, lidas dos mesmos registros.
+
 ## Riscos
 
 | Risco | Tratamento |

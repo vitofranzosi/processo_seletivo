@@ -19,7 +19,8 @@ registrado (FR-11228), e recebe o foco (UX-2903).
     <label for="codigo">Código recebido por e-mail</label>
     <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" required{% if falha %} aria-describedby="falha-da-renuncia"{% endif %}>
   </p>
-  <p class="ciencia">
+  <p class="sub">Não recebeu? Confira a caixa de spam ou <button type="submit" class="como-link" form="outro-codigo">peça outro código</button>.</p>
+  <p class="ciencia declaracao-da-renuncia">
     <label><input type="checkbox" name="ciente" value="sim" required>
       {{ declaracao }}</label>
   </p>
@@ -29,10 +30,14 @@ registrado (FR-11228), e recebe o foco (UX-2903).
   </p>
 </form>
 
-<form method="post" action="{% url 'portal:renunciar-a-vaga' inscricao.id %}">
+{% comment %}
+O reenvio mora ao lado do campo, e o formulário dele aqui: um formulário não cabe dentro de outro, e o
+atributo `form` liga o botão sem script.
+{% endcomment %}
+<form method="post" id="outro-codigo" action="{% url 'portal:renunciar-a-vaga' inscricao.id %}">
   {% csrf_token %}
   <input type="hidden" name="leitura" value="{{ leitura }}">
-  <p class="sub">Não recebeu? Confira a caixa de spam ou <button type="submit" class="como-link">peça outro código</button>.</p>
+  <input type="hidden" name="outro" value="sim">
 </form>
 </div>
 <script src="{% static 'portal/recusa.js' %}" defer></script>

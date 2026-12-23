@@ -1798,10 +1798,31 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 /* O que a renúncia não muda (208): sem a moldura do aviso, para não pesar como o que muda. */
 .cancelamento .o-que-nao-muda{margin:1.25rem 0}
 .cancelamento .consequencias li+li,.cancelamento .o-que-nao-muda li+li{margin-top:.35rem}
-/* A oferta da renúncia fecha a página da convocação (208, UX-2900): separada do que a pessoa tem a
-   fazer, e sem cor — não compete com o envio de documentos. */
-.oferta-da-renuncia{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--borda)}
-.oferta-da-renuncia h2{margin:0 0 .5rem;font-size:1.05rem}
+/* A desistência fecha a página da convocação (208, UX-2900): recolhida, para não competir com o envio de
+   documentos. O alvo do título tem 44 px, e a ação dentro dele leva o contorno do cancelamento. */
+.desistencia{margin:1.25rem 0 .75rem;border-top:1px solid var(--borda);padding-top:.5rem;max-width:var(--leitura)}
+.desistencia summary{cursor:pointer;color:var(--texto-fraco);padding:.6rem 0;min-height:44px;width:fit-content;
+  text-decoration:underline;text-underline-offset:3px}
+/* **A renúncia, numa composição só** (208, UX-2907): a conclusão, os dados, o comprovante, o andamento. */
+.conclusao-da-renuncia{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;align-items:center;
+  margin:1rem 0 1.25rem;padding:1.25rem;border:1px solid var(--sucesso);border-left:4px solid var(--sucesso);
+  border-radius:var(--raio);background:var(--sucesso-fundo)}
+.conclusao-da-renuncia .icone{grid-row:span 2;width:2.5rem;height:2.5rem;color:var(--sucesso)}
+.conclusao-da-renuncia p{margin:0}
+.conclusao-da-renuncia strong{font-size:1.125rem}
+.conclusao-da-renuncia.encerrada{display:block;border-color:var(--borda);border-left-color:var(--texto-fraco);
+  background:var(--branco)}
+.protocolo-da-renuncia{font-size:1.125rem;letter-spacing:.02em}
+.recibo-da-renuncia{margin:.75rem 0 0}
+.nao-foi-voce{margin:1.5rem 0}
+.nao-foi-voce h2{margin:0 0 .35rem;font-size:1.05rem}
+.nao-foi-voce p{margin:0}
+/* A declaração na própria moldura, e sem negrito: em seis linhas, ele não destacava nada. */
+.cancelamento .declaracao-da-renuncia{margin:1rem 0;padding:.75rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio)}
+.cancelamento .ciencia.declaracao-da-renuncia label{font-weight:400}
+/* "Voltar" tinha 50 px e o botão ao lado, 42: um degrau entre as duas saídas da mesma tela. */
+.cancelamento .acoes-da-tela button{min-height:var(--controle-g)}
 .cancelamento .motivo-do-cancelamento{border:0;padding:0;margin:1.25rem 0;max-width:32rem}
 .cancelamento .motivo-do-cancelamento legend{padding:0;margin:0 0 .25rem;font-weight:600}
 .cancelamento .motivo-do-cancelamento legend .sub{font-weight:400}

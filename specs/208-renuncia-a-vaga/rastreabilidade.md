@@ -74,12 +74,17 @@ Os caminhos são de `backend/tests/`. "comandos", "telas" e "mensagens" são os 
 | FR-11281 | D-022 | T052 | `test_configuracao_producao.py` |
 | FR-11282 | D-022 | T052 | LIB |
 | FR-11283 | D-022 | T052 | LIB |
-| UX-2900 | telas, 1 | T029 | POR |
+| UX-2900 | telas, 1; D-024 | T029, T055 | POR, NAV |
 | UX-2901 | telas, 2 e 3 | T029 | POR |
 | UX-2902 | telas, 2 e 3 | T029 | POR |
 | UX-2903 | telas | T029, T043 | NAV |
 | UX-2904 | telas, 5 | T034 | REG |
-| UX-2905 | wireframes | T029 | leitura na revisão |
+| UX-2905 | wireframes; desde 23/12, o comparativo | T029, T055 a T057 | leitura na revisão |
+| UX-2906 | telas, 1; D-024 | T055 | POR, NAV |
+| UX-2907 | telas, 4; D-025 | T057 | POR, NAV |
+| UX-2908 | telas, 4; D-025 | T057 | POR |
+| UX-2909 | telas, 4; mensagens | T058 | POR |
+| UX-2910 | telas, 3 e 4 | T056, T057 | POR |
 | SC-5000 | D-003 | T013 | ALC |
 | SC-5001 | D-007 | T013 | ALC |
 | SC-5002 | D-013 | T025 | REN |
