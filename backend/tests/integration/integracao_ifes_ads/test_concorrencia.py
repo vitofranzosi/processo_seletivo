@@ -48,6 +48,9 @@ def test_com_outra_execucao_em_curso_a_segunda_sai_sem_tocar_em_nada(postgresql,
         assert not EventoDeConversao.objects.exists()
         assert not TentativaDeEntrega.objects.exists()
         assert ligada.recebidos == []
+        # Solta antes de fechar: a trava de sessão só cai quando o processo do servidor termina, um
+        # instante depois de o cliente fechar, e a execução seguinte ainda a encontrava ocupada.
+        primeira.execute("SELECT pg_advisory_unlock(%s)", [TRAVA_DO_ENVIO])
 
     resumo = enviar_eventos()
 
