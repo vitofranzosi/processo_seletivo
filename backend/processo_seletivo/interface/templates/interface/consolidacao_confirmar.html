@@ -86,7 +86,7 @@ promete o que se pretende, e aquela responde pelo que foi feito.
             <div class="grupo-comprovado">
               <label class="oculto" for="grupo-{{ item.inscricao.id }}">Grupo comprovado por {{ item.inscricao.nome|default:item.inscricao.protocolo }}</label>
               <select form="consolidar" id="grupo-{{ item.inscricao.id }}" name="grupo-{{ item.inscricao.id }}">
-                <option value="">Comprovou o declarado ({{ item.comprovacao.declarado }})</option>
+                <option value="">{{ item.comprovacao.declarado }} (comprovou o declarado)</option>
                 {% for grupo in item.comprovacao.opcoes %}
                 <option value="{{ grupo.id }}"{% if grupo.id == item.grupo_escolhido %} selected{% endif %}>{{ grupo.name }}</option>
                 {% endfor %}

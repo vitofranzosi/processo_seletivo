@@ -264,6 +264,10 @@ decisões abaixo são as que o plano não previa.*
   recusa nomeando o campo. Inscrição sem grupo conhecido fica depois de todos os grupos.
 - **A Retificação pela tela** edita nome, definição e posição; acrescentar e retirar grupo, que a
   FR-10806 admite até a primeira inscrição enviada, só pela API.
+- **A lista de grupos, e a Etapa da comprovação, mudam na publicação da Retificação**, e nunca com
+  vigência marcada (`priority_groups_change_with_scheduled_effect`). A guarda da FR-10806 pergunta se
+  já há inscrição enviada; com a vigência adiante, alguém enviaria, no intervalo, por um grupo que vai
+  sumir. Nome e definição aceitam vigência, porque não mudam o grupo de ninguém.
 - **A relação das inscrições** usa o grupo declarado — e o efetivo só quando ela lê a própria Etapa da
   comprovação. Grupo sem ninguém aparece nela com zero; no resultado, não.
 - **O motivo do grupo é coluna própria** (`motivo_do_grupo`), e não um trecho do `motivo`: este é a

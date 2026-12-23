@@ -126,7 +126,7 @@ resultado.
 - [X] T039 [P] [US4] Escrever `tests/integration/grupos/test_reserva_antes_do_grupo.py`: o cenário SC-4606; o corte de cada lista ordenado pelo grupo; a reversão à ampla seguida pelo grupo na ampla; a concorrência concomitante (o PPIQ do Grupo 2 também na ampla, pela posição do grupo); a sequência da `184` com Perfil de grupos
 - [X] T040 [US4] O fundamento da convocação em sequência cita a posição e a ordem dos grupos (`bp/convocacao/application/convocar.py`, `convocar_em_sequencia`)
 - [X] T041 [US4] A frase "a reserva de vagas se aplica antes da prioridade por grupo" na cláusula gerada, quando o Edital tem Modalidade, em `bp/publicacoes/infrastructure/pdf.py`, com caso em `tests/integration/publicacoes/test_documento_com_grupos.py` (FR-10820)
-- [ ] T042 [US4] Registrar na seção de pendências do `README` da linha da 204 e na nota compartilhada que a precedência da reserva aguarda confirmação da procuradoria (FR-10829); nenhuma mudança de código
+- [X] T042 [US4] Registrar na seção de pendências do `README` da linha da 204 e na nota compartilhada que a precedência da reserva aguarda confirmação da procuradoria (FR-10829); nenhuma mudança de código
 
 ---
 
@@ -159,9 +159,9 @@ obsolescência (Q-GP-5, research T-006).
 
 - [X] T049 [P] Escrever `rastreabilidade.md` final, uma linha por identificador em negrito da spec, com tarefas e testes (o esboço vem com as tarefas)
 - [X] T050 [P] Ajuda contextual: o bloco que explica o corte do marco e a ajuda da inscrição dizem o que é o grupo (Operação e ajuda, pergunta 4); conferir a varredura de vocabulário e acrescentar as telas novas à lista literal dela, se alguma escapar
-- [ ] T051 [P] Atualizar a linha da 204 no `README.md` (situação, faixa usada) e, no `CLAUDE.md`, nada do `M` (continua 91); registrar na nota compartilhada o fechamento
-- [ ] T052 Rodar `cd backend && make lint check` (os dois passos do `ruff`) e a suíte inteira `make test-pg DB_NAME=ps_204`, sozinha no cluster; comparar pulados com a linha de base da T002, por arquivo e motivo
-- [ ] T053 Percorrer o quickstart §2 a §5 pela interface, com o seletor de identidade, e registrar a evidência em `verificacao.md`
+- [X] T051 [P] Atualizar a linha da 204 no `README.md` (situação, faixa usada) e, no `CLAUDE.md`, nada do `M` (continua 91); registrar na nota compartilhada o fechamento
+- [X] T052 Rodar `cd backend && make lint check` (os dois passos do `ruff`) e a suíte inteira `make test-pg DB_NAME=ps_204`, sozinha no cluster; comparar pulados com a linha de base da T002, por arquivo e motivo
+- [X] T053 Percorrer o quickstart §2 a §5 pela interface, com o seletor de identidade, e registrar a evidência em `verificacao.md`
 - [ ] T054 Atualizar a M5-6 em `specs/201-modelos-de-referencia-do-gps/revisao-de-dominio.md` para apontar a `204` como a resposta, no PR que trouxer o modelo 5 — não neste
 
 ---

@@ -385,7 +385,8 @@ do Edital derivado.
   conteúdo publicado antes desta feature MUST ser lido como Edital sem grupos.
 - **FR-10806**: A Retificação MUST poder corrigir nome e definição de um grupo a qualquer tempo, e
   MUST recusar acrescentar, remover ou reordenar grupos depois da primeira inscrição enviada, nomeando
-  o motivo.
+  o motivo. Antes dela, a mudança da lista MUST valer a partir da publicação, sem vigência marcada para
+  depois.
 
 **Escolher o grupo na inscrição**
 

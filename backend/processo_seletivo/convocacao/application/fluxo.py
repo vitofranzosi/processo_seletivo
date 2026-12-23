@@ -1054,14 +1054,16 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None
             regularizaveis=regularizaveis,
             anterior=convocacao,
         )
+        derivado = fundamentos.get(especie, "")
+        razao = grupos.razao(convocacao.inscricao_id, na_fila) if grupos is not None else ""
         previas[str(convocacao.id)] = {
             "especie": especie,
             "especiePorExtenso": _ESPECIES_POR_EXTENSO.get(especie, especie),
             "especieDifere": especie != convocacao.especie,
-            "fundamento": fundamento.com_o_grupo(
-                fundamentos.get(especie, ""),
-                grupos.razao(convocacao.inscricao_id, na_fila) if grupos is not None else "",
-            ),
+            "fundamento": fundamento.com_o_grupo(derivado, razao),
+            # As duas partes à vista: o complemento digitado entra **entre** elas (204).
+            "derivado": derivado,
+            "razaoDoGrupo": razao,
             # **O fundamento muda quando a corrigida cita outra apuração ou outra versão**
             # (`D-006`): comparar os textos esbarraria no complemento, que a corrigida guarda junto.
             "fundamentoDifere": convocacao.apuracao_id != apuracao.id

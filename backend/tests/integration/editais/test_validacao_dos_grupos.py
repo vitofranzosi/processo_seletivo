@@ -97,7 +97,7 @@ def test_sem_etapa_de_comprovacao_so_adverte(conteudo):
     """FR-10830: o Edital pode não comprovar o grupo, e quem publica precisa saber."""
     _prova(conteudo)["provesPriorityGroup"] = False
     ((_, gravidade, caminho),) = _achados(conteudo)
-    assert (gravidade, caminho) == (Severity.WARNING, "/priorityGroups")
+    assert (gravidade, caminho) == (Severity.WARNING, "/stages")
 
 
 @pytest.mark.parametrize(

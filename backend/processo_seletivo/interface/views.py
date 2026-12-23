@@ -5733,6 +5733,7 @@ CAMPOS_POR_COLECAO = {
     "sections": retificacao_ui.CAMPOS_SECAO,
     "attachments": retificacao_ui.CAMPOS_ANEXO,
     "documentRequirements": retificacao_ui.CAMPOS_DOCUMENTO,
+    "priorityGroups": retificacao_ui.CAMPOS_GRUPO,
     "competitionModalities": retificacao_ui.CAMPOS_MODALIDADE + retificacao_ui.CAMPOS_REGRA,
     "vacancyTable": retificacao_ui.CAMPOS_DA_LINHA,
     "classificationMilestones": retificacao_ui.CAMPOS_MARCO + retificacao_ui.CAMPOS_DO_CORTE,
@@ -5762,6 +5763,7 @@ COLECAO_EM_PORTUGUES = {
     "stages": "Etapa de avaliação",
     "sections": "Seção do texto",
     "documentRequirements": "Documento exigido",
+    "priorityGroups": "Grupo de prioridade",
     "attachments": "Anexo",
     "competitionModalities": "Modalidade",
     "vacancyTable": "Linha do quadro de vagas",
@@ -11216,6 +11218,7 @@ def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
     A chamada individual não passa mais por aqui — tem a conferência da 152 (FR-5821).
     """
     from processo_seletivo.convocacao.application import fluxo
+    from processo_seletivo.convocacao.application.grupos import do_recorte
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
     from processo_seletivo.convocacao.domain import fundamento
 
@@ -11236,15 +11239,27 @@ def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
         apuracao=leitura["apuracao"],
         at=agora,
     )
+    versao = effective_version(edital_id=edital.id, at=agora)
     previa = fluxo.previa_das_correcoes(
         leitura,
-        versao=effective_version(edital_id=edital.id, at=agora),
+        versao=versao,
         perfil_id=perfil_id,
         fundamentos=fundamentos,
+        grupos=do_recorte(
+            edital=edital,
+            conteudo=versao.content if versao is not None else {},
+            perfil_id=perfil_id,
+            marco_id=marco_id,
+            lista_id=lista_id,
+        ),
     ).get(corrige)
     if previa is None:
         return None
-    texto = fundamento.com_complemento(previa["fundamento"], request.POST.get("complemento") or "")
+    # A frase do grupo vem por último, como o comando a grava (204).
+    texto = fundamento.com_o_grupo(
+        fundamento.com_complemento(previa["derivado"], request.POST.get("complemento") or ""),
+        previa["razaoDoGrupo"],
+    )
     return texto, 1, "Fundamento", "Corrigir a convocação"
 
 
@@ -11443,18 +11458,19 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
     )
     from processo_seletivo.convocacao.application.grupos import do_recorte
 
+    grupos = do_recorte(
+        edital=recorte["edital"],
+        conteudo=versao.content if versao is not None else {},
+        perfil_id=recorte["perfil_id"],
+        marco_id=recorte["marco_id"],
+        lista_id=recorte["lista_id"],
+    )
     previas = fluxo.previa_das_correcoes(
         leitura,
         versao=versao,
         perfil_id=recorte["perfil_id"],
         fundamentos=fundamentos,
-        grupos=do_recorte(
-            edital=recorte["edital"],
-            conteudo=versao.content if versao is not None else {},
-            perfil_id=recorte["perfil_id"],
-            marco_id=recorte["marco_id"],
-            lista_id=recorte["lista_id"],
-        ),
+        grupos=grupos,
     )
     sem_cartao = recusa
     for linha in leitura["linhas"]:
@@ -11466,6 +11482,9 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
     return {
+        # A chamada individual mostra o fundamento por espécie, antes de se escolher a pessoa: a
+        # frase do grupo é dela, e a tela diz que ela virá (204).
+        "convoca_por_grupo": grupos.tem_grupo,
         "impedimento_da_correcao": fluxo.impedimento_da_correcao(leitura),
         "recusa_da_correcao_sem_cartao": sem_cartao,
         # **Com o Processo encerrado ou cancelado, a ação não aparece** (`FR-3838`): o comando a

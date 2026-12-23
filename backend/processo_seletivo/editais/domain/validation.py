@@ -1507,7 +1507,8 @@ def _coerencia_dos_grupos(snapshot: dict, *, ato: str) -> list[ValidationFinding
                 "Nenhuma Etapa está marcada como a da comprovação do grupo. Sem ela, quem declarar "
                 "um grupo que não é o seu concorre nele até o fim: o GPS não oferece onde "
                 "registrar o grupo comprovado.",
-                f"/{grupos.CHAVE_DA_RAIZ}",
+                # A marca se declara na Etapa, e é para lá que o link da Revisão leva.
+                "/stages",
             )
         )
     return findings
@@ -5057,6 +5058,13 @@ def _textos_impressos(snapshot: dict):
                 marco.get("drawMethod"), f"{caminho_do_marco}/drawMethod", f"do método {do_marco}"
             )
     for colecao, campos, entidade, chaves in (
+        # A cláusula dos grupos (204) imprime o nome e a definição de cada um.
+        (
+            grupos.CHAVE_DA_RAIZ,
+            (("name", "no nome"), ("definition", "na definição")),
+            "do grupo de prioridade",
+            ("name",),
+        ),
         (
             "schedule",
             (("description", "na descrição"), ("location", "no local")),

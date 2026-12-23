@@ -24,6 +24,11 @@ class GruposDoRecorte:
         self._grupo_de = grupo_de
         self._posicoes = posicoes
 
+    @property
+    def tem_grupo(self) -> bool:
+        """A ordem deste recorte observou grupos? Então todo fundamento dele leva a frase."""
+        return bool(self._grupo_de)
+
     def razao(self, inscricao, fila) -> str:
         """A frase do grupo desta pessoa, vazia no recorte sem prioridade.
 

@@ -773,8 +773,8 @@ praticadas". {% endcomment %}
     uma fila só de suplentes, era um parágrafo sobre uma chamada que ninguém ali pode receber.
     {% endcomment %}
     <dl class="dados-da-inscricao">
-      {% if "VAGA_INICIAL" in especies_na_fila %}<dt>O candidato lerá este fundamento, para vaga inicial</dt><dd>{{ fundamentos.VAGA_INICIAL }}</dd>{% endif %}
-      {% if "SUPLENCIA" in especies_na_fila %}<dt>O candidato lerá este fundamento, para vaga que vagou</dt><dd>{{ fundamentos.SUPLENCIA }}</dd>{% endif %}
+      {% if "VAGA_INICIAL" in especies_na_fila %}<dt>O candidato lerá este fundamento, para vaga inicial</dt><dd>{{ fundamentos.VAGA_INICIAL }}{% if convoca_por_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade da pessoa, que você lê na conferência.</span>{% endif %}</dd>{% endif %}
+      {% if "SUPLENCIA" in especies_na_fila %}<dt>O candidato lerá este fundamento, para vaga que vagou</dt><dd>{{ fundamentos.SUPLENCIA }}{% if convoca_por_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade da pessoa, que você lê na conferência.</span>{% endif %}</dd>{% endif %}
     </dl>
     {% include "interface/_vencimento_da_convocacao.html" with prefixo="individual" eventos=titulares.eventos %}
     <p class="campo">
@@ -837,7 +837,7 @@ classificado antes do primeiro.
     indeferido, e a apuração registra vaga faltante. O item do Edital que autoriza a regularização,
     quando a pessoa quiser citá-lo, vai no complemento.
     {% endcomment %}
-    <dl class="dados-da-inscricao"><dt>O candidato lerá este fundamento</dt><dd>{{ fundamentos.PARA_REGULARIZAR }} <span class="ajuda">(derivado do Edital e dos atos deste recorte)</span></dd></dl>
+    <dl class="dados-da-inscricao"><dt>O candidato lerá este fundamento</dt><dd>{{ fundamentos.PARA_REGULARIZAR }} <span class="ajuda">(derivado do Edital e dos atos deste recorte)</span>{% if convoca_por_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade da pessoa, que você lê na conferência.</span>{% endif %}</dd></dl>
     <p class="campo">
       <label for="complemento-regularizar">Complemento do fundamento <span class="opcional">(opcional)</span></label>
       <textarea id="complemento-regularizar" name="complemento" rows="2" aria-describedby="ajuda-complemento-regularizar"></textarea>

@@ -69,7 +69,7 @@ def test_a_conferencia_oferece_o_declarado_e_so_os_de_prioridade_menor(client, a
     corpo = _consolidar(client, cenario, ultima).content.decode()
 
     assert _opcoes(corpo, ultima) == [
-        ("", "", "Comprovou o declarado (Grupo 2 — Outros campi)"),
+        ("", "", "Grupo 2 — Outros campi (comprovou o declarado)"),
         (GRUPO_3, "", "Grupo 3 — Externos"),
     ]
     assert f'name="motivo-do-grupo-{ultima.id}"' in corpo

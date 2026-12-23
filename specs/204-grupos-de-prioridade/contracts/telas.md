@@ -38,7 +38,7 @@ fragmento que acrescenta um grupo à lista (`fragmentos/grupo`), sob a autoriza�
 
 ## Consolidação da Etapa da comprovação
 
-- Por inscrição, o campo **Grupo comprovado**, com "Comprovou o declarado (<nome>)" como padrão e só os
+- Por inscrição, o campo **Grupo comprovado**, com "<nome> (comprovou o declarado)" como padrão e só os
   grupos de prioridade menor como alternativa (UX-2503). Escolher outro exige o motivo que a
   consolidação já pede.
 - O candidato lê, no acompanhamento, "Grupo considerado: <nome>" e o motivo, e o recurso da Etapa.
