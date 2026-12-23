@@ -33,6 +33,7 @@ Requerimento, com o relógio um dia depois do vencimento. As larguras e os taman
 
 - No resumo do lote, o rótulo *O que foi pedido* saía ao lado do valor, e não em cima.
 - *Limpar* o filtro desfazia também o próximo passo escolhido.
+- Na razão da vaga com prazos misturados, a data ficava junto de quem já tinha o prazo vencido.
 - A linha não dizia *sem vencimento*, nem que a emissão da mensagem ficou em estado indeterminado.
 
 ## Capturas

@@ -92,7 +92,7 @@ INVENTARIO = {
         MARCO,
         ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
     ),
-    "atestar": (MARCO, ("interface/convocacao.html",)),
+    "atestar": (MARCO, DA_CONVOCACAO),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),
     "distribuicao-remover": (BLOCO, ("interface/distribuicao.html",)),

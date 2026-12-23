@@ -516,5 +516,5 @@ matriz, os filtros e a razão da vaga; e a conferência do lote em página próp
   outra pergunta.
 - **25 por página** repete a lista de inscrições. O volume de referência é de 100 pessoas por recorte.
 - **As medidas do protótipo valem como alvo**, e não como prova: ele usa os tokens do GPS, mas não a folha inteira.
-- **"Enviou tudo"** é ter enviado todo documento obrigatório devido e o Requerimento, quando pedido na convocação,
-  qualquer que seja a conferência.
+- **"Enviou tudo"**, que a tela chama de *Nada a enviar*, é ter enviado todo documento obrigatório devido e
+  o Requerimento, quando pedido na convocação, qualquer que seja a conferência.

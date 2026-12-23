@@ -139,6 +139,27 @@ def test_depois_do_ato_a_pessoa_fica_na_pagina_e_a_proxima_e_a_que_estava(
     assert "grupo=em_curso" in volta["Location"]
 
 
+def test_o_atestado_tambem_fica_na_pagina_com_a_relacao(client, seletor_ligado, tres):
+    """FR-12133: ele volta pelo próprio endereço da página, e não pelos campos da relação."""
+    identificar(client, "carlos", ["gestor"])
+    acao, campos = formulario(ler(client, url_da_pessoa(tres, 1, "?grupo=em_curso")), "/atestado")
+
+    volta = client.post(
+        acao,
+        {
+            **campos,
+            "especie": nomes.ATESTADO_AUSENCIA_NA_PRIMEIRA_SEMANA,
+            "conclusao": "Não compareceu à primeira aula.",
+            "referencia_do_prazo": "Primeira semana letiva.",
+        },
+    )
+
+    assert volta["Location"] == url_da_pessoa(tres, 1, "?grupo=em_curso")
+    pagina = ler(client, volta["Location"])
+    assert "Atestado de fato externo registrado." in pagina
+    assert "Pessoa 2 de 3" in pagina
+
+
 def test_na_ultima_a_pagina_diz_que_nao_ha_outra(client, seletor_ligado, tres):
     identificar(client, "carlos", ["gestor"])
 

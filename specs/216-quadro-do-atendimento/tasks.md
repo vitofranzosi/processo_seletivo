@@ -114,7 +114,7 @@
 - [x] T082 [P] Emendar `specs/{050,115,139,143,155,211}`, com a redação anterior preservada
 - [x] T083 [P] Atualizar em `doc/cenarios-de-treinamento/` os roteiros que citam o cartão ou o lote
 - [x] T084 Escrever `specs/216-quadro-do-atendimento/rastreabilidade.md`, com uma linha por requisito e por caso-limite
-- [ ] T085 Conferir que nenhum comando, migration, trilha ou texto gravado mudou (FR-12170) e rodar `ruff check`, `ruff format --check`, `makemigrations --check` e a suíte contra PostgreSQL
+- [x] T085 Conferir que nenhum comando, migration, trilha ou texto gravado mudou (FR-12170) e rodar `ruff check`, `ruff format --check`, `makemigrations --check` e a suíte contra PostgreSQL
 - [x] T086 Percorrer o quickstart no cenário dos 100 e registrar medidas e capturas em
   `specs/216-quadro-do-atendimento/verificacao.md`
 - [ ] T087 *(com pessoas)* SC-5909 e SC-5910
