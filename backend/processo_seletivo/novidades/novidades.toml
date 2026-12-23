@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "recurso-em-duas-respostas"
+data = 2026-12-23
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Diga no Edital se cabe recurso, vendo o efeito de cada resposta"
+resumo = """
+Ao montar o Edital, você responde se cabe recurso contra o resultado da classificação: cabe, com o
+prazo, ou não cabe. Cada resposta diz o que o candidato poderá fazer e o que o Edital publica, e acabou
+a opção que parecia "sem recurso" e aceitava recurso sem prazo.
+"""
+exemplo = """
+No Edital 3/2027, por sorteio, você marca "Não cabe recurso". O PDF publica que não cabe, o candidato
+não vê a opção de recorrer, e o resultado definitivo sai sem você declarar que o prazo acabou. Se
+faltar a resposta, o Edital avisa onde responder e não é publicado.
+"""
+documentacao = "recurso-do-marco"
+prs = [704]
+specs = ["209"]
+
+[[nota]]
 id = "telefone-de-todo-inscrito"
 data = 2026-12-22
 categoria = "melhoria"
