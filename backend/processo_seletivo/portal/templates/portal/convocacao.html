@@ -93,7 +93,7 @@ do prazo, e a correcao dita nele. A frase "Voce foi convocada(o)" saiu, porque o
   {% if aceite %}<p>{{ aceite }}</p>{% endif %}
   {% else %}
   <h2>O que fazer</h2>
-  <p>Siga as instruções do Edital para esta convocação{% if prazo_correndo %} dentro do prazo acima{% endif %}. Em caso de dúvida, fale com o atendimento{% if atendimento %}: {{ atendimento }}{% endif %}.</p>
+  <p>Siga as instruções do Edital para esta convocação{% if prazo_correndo %} dentro do prazo acima{% endif %}. Em caso de dúvida, fale com o atendimento{% if atendimento %}: {{ atendimento }}{% endif %}.{% include "portal/_alternativa_de_desistir.html" %}</p>
   {% endif %}
 </section>
 {% comment %}O caminho ao requerimento, quando a politica da 029 diz que ele cabe (059, D-007).{% endcomment %}

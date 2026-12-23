@@ -1,0 +1,11 @@
+{% comment %}
+**A alternativa de quem não quer a vaga** (208, UX-2906, D-024), no fim da frase que diz o que se espera
+da pessoa: a da consequência, quando há documento a enviar, e a de "O que fazer", quando não há. Texto, e
+não botão nem bloco, e sempre depois da ação principal.
+
+**Com aceite em outra lista, nada se diz**: "a vaga" seria lida como a desta convocação, e a renúncia
+alcança também a que a pessoa já aceitou. Quem quer as duas fora acha o caminho no bloco do fim, que diz
+que ela já aceitou.
+
+O arquivo termina sem quebra de linha: quem o inclui segue na mesma frase.
+{% endcomment %}{% if oferta_da_renuncia.admitida and not oferta_da_renuncia.com_aceite %} Se não quiser a vaga, você pode <a href="{% url 'portal:renunciar-a-vaga' inscricao.id %}">desistir dela</a>.{% endif %}

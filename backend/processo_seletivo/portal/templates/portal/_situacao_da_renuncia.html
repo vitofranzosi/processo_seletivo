@@ -1,0 +1,60 @@
+{% comment %}
+**A renúncia, numa composição só** (208, UX-2907, UX-2908, D-025), na página dela e na da convocação de
+quem renunciou. Eram dois desenhos do mesmo parágrafo, e o parágrafo misturava o ato da pessoa com o da
+comissão. A ordem é a das perguntas de quem acabou de confirmar: deu certo? o que ficou registrado? onde
+está o comprovante? falta alguma coisa, e de quem?
+
+Os dados são os do comprovante, com os mesmos rótulos. O verde é só do que aconteceu: encerrado o
+Processo sem registro, o bloco é neutro. E o andamento não diz que a comissão já viu, nem promete o
+registro (FR-11235).
+{% endcomment %}
+{% if renuncia.sem_registro %}
+<div class="conclusao-da-renuncia encerrada" role="status">
+  <p><strong>O processo seletivo foi encerrado antes do registro pela comissão.</strong></p>
+  <p>A sua renúncia continua guardada, com o comprovante.</p>
+</div>
+{% else %}
+<div class="conclusao-da-renuncia" role="status">
+  {% include "portal/_icone.html" with nome="confirmado" %}
+  {% if renuncia.registrada %}
+  <p><strong>A comissão registrou a sua renúncia.</strong></p>
+  <p>Você não ocupa mais vaga em {{ dados_da_renuncia.perfil }} neste Edital.</p>
+  {% else %}
+  <p><strong>Sua renúncia está confirmada.</strong></p>
+  <p>Você não precisa fazer mais nada.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<dl class="campos campos-em-grade">
+  <dt>Perfil de Vaga</dt><dd>{{ dados_da_renuncia.perfil }}</dd>
+  <dt>{% if dados_da_renuncia.listas|length == 1 %}Lista{% else %}Listas{% endif %}</dt><dd>{{ dados_da_renuncia.listas|join:"; " }}</dd>
+  <dt>Protocolo da renúncia</dt><dd><strong class="protocolo-da-renuncia">{{ renuncia.ato.protocolo }}</strong></dd>
+  <dt>Renúncia confirmada em</dt><dd>{{ renuncia.confirmada_em }}</dd>
+</dl>
+
+<p class="acoes-da-tela">
+  <a class="principal" href="{% url 'portal:comprovante-de-renuncia' inscricao.id renuncia.ato.id %}">Baixar o comprovante</a>
+  <a class="secundario" href="{% url 'portal:acompanhamento' inscricao.id %}">Acompanhar esta inscrição</a>
+</p>
+{% if dados_da_renuncia.recibo == "ENVIADO" %}<p class="sub recibo-da-renuncia">Enviamos um recibo para os e-mails da sua conta.</p>
+{% elif dados_da_renuncia.recibo == "NAO_SAIU" %}<p class="sub recibo-da-renuncia">O recibo por e-mail não saiu. Baixe o comprovante e guarde-o.</p>{% endif %}
+
+<section class="passos-da-convocacao" aria-labelledby="andamento-da-renuncia">
+  <h2 id="andamento-da-renuncia">Andamento da renúncia</h2>
+  <ol>
+    <li class="feito"><strong>Sua parte</strong> <span class="estado">Feito</span> — você confirmou a renúncia</li>
+    {% if renuncia.registrada %}
+    <li class="feito"><strong>Com a comissão</strong> <span class="estado">Feito</span> — a comissão registrou a renúncia em {{ renuncia.registrada_em }}</li>
+    {% elif renuncia.sem_registro %}
+    <li class="encerrado"><strong>Com a comissão</strong> <span class="estado">Não foi feito</span> — o processo seletivo foi encerrado antes</li>
+    {% else %}
+    <li class="agora" aria-current="step"><strong>Com a comissão</strong> <span class="estado">À espera</span> — falta o registro, que libera a vaga e não depende de você</li>
+    {% endif %}
+  </ol>
+</section>
+
+<section class="nao-foi-voce" aria-labelledby="nao-foi-voce">
+  <h2 id="nao-foi-voce">{% if renuncia.sem_registro %}Ficou com dúvida?{% else %}Não foi você?{% endif %}</h2>
+  <p>{% if renuncia.sem_registro %}Fale{% else %}Fale logo{% endif %} com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}. Informe o protocolo da renúncia.</p>
+</section>

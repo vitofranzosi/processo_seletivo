@@ -1,19 +1,24 @@
 {% comment %}
 O caminho para renunciar, no fim da página da convocação (208, FR-11210 a FR-11214, UX-2900). **Depois
-de tudo**, e com o botão discreto: a página existe para quem vai ocupar a vaga. "Desistir" aqui é a
-palavra de quem procura; a tela seguinte diz que o nome do ato é renúncia.
+de tudo, e recolhido**: a página existe para quem vai ocupar a vaga, e um botão aberto aqui era, na
+convocação sem documento, o único da tela. Quem procura o acha pela frase que diz o que se espera dele
+(`_alternativa_de_desistir.html`, UX-2906), ou por este título.
 
-Quem não pode renunciar pelo portal não vê botão que recusaria: vê com quem falar.
+O contorno é o de "Cancelar esta inscrição", que é o ato irmão: em verde, a ação tinha a cara de
+"Escolher arquivo PDF". Fechado o bloco, ela não compete com o envio.
+
+"Desistir" é a palavra de quem procura; a tela seguinte diz que o nome do ato é renúncia. Quem não
+pode renunciar pelo portal não vê botão que recusaria: vê com quem falar.
 {% endcomment %}
 {% if oferta_da_renuncia %}
-<section class="oferta-da-renuncia" aria-labelledby="titulo-da-oferta">
-  <h2 id="titulo-da-oferta">Não vai ocupar esta vaga?</h2>
+<details class="desistencia">
+  <summary>Não vou ocupar esta vaga</summary>
   {% if oferta_da_renuncia.admitida %}
   <p>{% if oferta_da_renuncia.com_aceite %}Você já aceitou esta vaga e ainda pode desistir dela.{% else %}Você pode desistir dela.{% endif %} É uma decisão definitiva: antes de confirmar, você verá o que muda.</p>
-  <p>Precisa de ajuda com os documentos ou com o prazo? Fale antes com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}.</p>
-  <p class="acoes-da-tela"><a class="secundario" href="{% url 'portal:renunciar-a-vaga' inscricao.id %}">Desistir desta vaga</a></p>
+  <p><a class="secundario acao-de-cancelar" href="{% url 'portal:renunciar-a-vaga' inscricao.id %}">Desistir desta vaga</a></p>
+  {% if not oferta_da_renuncia.com_aceite %}<p>Precisa de ajuda com os documentos ou com o prazo? Fale antes com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}.</p>{% endif %}
   {% else %}
   <p>Neste caso, a desistência é tratada diretamente com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}.</p>
   {% endif %}
-</section>
+</details>
 {% endif %}

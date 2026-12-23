@@ -9,7 +9,7 @@ saber já. O motivo não vai na mensagem, que se encaminha: está no portal.
 A comissão decidiu que a renúncia não tem efeito. A sua convocação voltou a valer.
 
 {% for linha in selecao %}{{ linha }}
-{% endfor %}Curso: {{ curso }}
+{% endfor %}Perfil de Vaga: {{ curso }}
 
     Protocolo da renúncia: {{ protocolo }}
 

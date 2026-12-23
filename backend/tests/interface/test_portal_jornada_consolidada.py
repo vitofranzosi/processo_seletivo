@@ -104,6 +104,13 @@ def links(html):
     ]
 
 
+def acao_da_chamada(pagina):
+    """O único convite da chamada. Depois dele, só a alternativa da consequência (208, UX-2906)."""
+    acao, *depois = links(chamada(pagina))
+    assert [rotulo for _, rotulo in depois] == ["desistir dela"]
+    return acao
+
+
 def formularios(pagina):
     return len(re.findall(r"<form\b", pagina))
 
@@ -137,7 +144,7 @@ def test_c1_e_c2_o_acompanhamento_representa_o_conjunto(fx, client):
     # só, para o primeiro cartão, e os cartões, na ordem da FR-3726, logo depois do andamento.
     pagina = main(abrir(client, cenario, "convocacao"))
     assert titulos(pagina)[:2] == ["Andamento", "O que falta"]
-    ((href, rotulo),) = links(chamada(pagina))
+    href, rotulo = acao_da_chamada(pagina)
     assert rotulo == "Ver o que preciso fazer"
     falta = bloco(pagina, "O que falta")
     assert f'id="{href.lstrip("#")}"' in cartao(falta, "Certidão de nascimento ou casamento")
@@ -280,7 +287,7 @@ def test_f_a_pendencia_vem_primeiro_com_o_motivo_e_o_selo(fx, client):
     # no cartão, e a linha "Com a comissão" saiu (FR-3736 da 118, revista).
     pagina = main(abrir(client, cenario, "convocacao"))
     agora = chamada(pagina)
-    ((href, rotulo),) = links(agora)
+    href, rotulo = acao_da_chamada(pagina)
     assert rotulo == "Ver o que preciso fazer"
     assert "Você ainda precisa corrigir 1 documento e enviar 1 documento." in texto(agora)
     assert "Com a comissão" not in texto(agora)
@@ -343,7 +350,7 @@ def test_j_a_pendencia_sem_envio_diz_envie_o_arquivo(fx, client):
     assert f"Envie o arquivo {ate_o_prazo(cenario)}." in residencia
     assert "outro arquivo" not in residencia and "novo arquivo" not in residencia
     assert "Precisa de correção" in residencia
-    ((href, rotulo),) = links(chamada(pagina))
+    href, rotulo = acao_da_chamada(pagina)
     assert rotulo == "Ver o que preciso fazer"
     assert f'id="{href.lstrip("#")}"' in cartao(pagina, "Comprovante de residência")
 
