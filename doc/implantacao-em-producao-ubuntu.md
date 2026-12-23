@@ -119,7 +119,7 @@ Tudo nesta seção é **constatado**.
 | Linguagem e framework | Python `>=3.13,<3.14`, Django 5.2.17, DRF 3.16.1, psycopg 3.3 (binary), openpyxl 3.1.5 | `backend/pyproject.toml:9-24`, `backend/uv.lock` |
 | Gerenciador de dependências | `uv`, com lock versionado; o Dockerfile fixa o uv 0.9 | `backend/uv.lock`, `Dockerfile:15` |
 | SGBD | **Somente PostgreSQL**; SQLite só na suíte. O CI valida contra o PostgreSQL 18 | `config/settings/base.py:503-512`, `config/settings/test.py`, `.github/workflows/backend.yml` |
-| Papéis do banco | Dois papéis: migração (dono do esquema) e runtime (DML). O runtime **não** tem `UPDATE`/`DELETE` em 91 tabelas append-only, que também têm gatilhos | `processo_seletivo/seguranca/papeis.py:22-194`, `seguranca/management/commands/provisionar_papeis.py` |
+| Papéis do banco | Dois papéis: migração (dono do esquema) e runtime (DML). O runtime **não** tem `UPDATE`/`DELETE` em 97 tabelas append-only, que também têm gatilhos | `processo_seletivo/seguranca/papeis.py:22-194`, `seguranca/management/commands/provisionar_papeis.py` |
 | Preparação do banco | provisionar → migrar → provisionar de novo; a segunda passada é a que tranca. Depois, o registro das Unidades (060), com a role de runtime | `backend/Makefile` (`preparar`), `scripts/docker/entrypoint.sh` |
 | Settings | `base`, `development`, `test` e `production`. `production` **recusa subir** com qualquer pressuposto inseguro | `config/settings/production.py` |
 | Entrada WSGI | `config.wsgi` usa `production` por padrão; o **`manage.py` usa `development`** | `config/wsgi.py:14`, `manage.py:7` |
@@ -703,7 +703,7 @@ superusuário em lugar nenhum**. O provisionamento conecta como `postgres`, por 
 local, e usa as settings `base`: o comando só precisa do banco, e as barreiras de `production` não
 têm o que dizer sobre ele. As senhas dos papéis vêm do ambiente, nunca da linha de comando, onde
 apareceriam no `ps`. Sequência ensaiada em 29/09: `0 de 34`, as migrations, e `34 de 34`; em
-22/12/2026 o total é 91.
+23/12/2026 o total é 97.
 
 O quarto passo veio com a `060`, depois do ensaio, e **não foi executado numa VM**: é o
 `semear_unidades` que o `make preparar` e o `entrypoint.sh` do compose já rodam
@@ -940,6 +940,10 @@ nomeia a variável.
 | `DJANGO_TRUST_PROXY_SSL_HEADER` | obrigatória **nesta topologia** | `true` | Sem ela, `request.is_secure()` é falso atrás do nginx: o redirecionamento HTTPS entra em laço e o CSRF recusa todo POST (`production.py:358-359`) |
 | `RENUNCIA_A_VAGA` | opcional | **ausente**, até as validações | A renúncia à vaga (`208`) nasce desligada em produção. Ligada (`true`), exige a variável abaixo |
 | `RENUNCIA_A_VAGA_VALIDACAO` | obrigatória com a anterior | o número do processo ou do documento com as respostas às perguntas PN-1 a PN-4 e PN-6 da `208` | Recusa ligar sem ela. Antes de ligar, rode `ps-manage inventariar_desistencias`: ele lista, sem nomes, quem desistiu quando a desistência valia só numa lista |
+| `IFES_ADS_CONVERSOES` | opcional | **ausente**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo, e a §21.4 diz o timer e a troca do segredo |
+| `IFES_ADS_CONVERSOES_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/conversoes/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
+| `IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/ifes-ads-conversoes.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
+| `IFES_ADS_CONVERSOES_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
@@ -1364,18 +1368,18 @@ e não vieram de VM:
 
 ```
 == provisionar (1/2)
-Papéis provisionados. 0 de 91 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
+Papéis provisionados. 0 de 97 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
 As demais ainda não existem neste banco. Aplique as migrations e execute este comando outra vez…
 == migrate
   Applying … OK
 == provisionar (2/2)
-Papéis provisionados. 91 de 91 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
+Papéis provisionados. 97 de 97 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
 == unidades
 Unidades: 1 semeadas.
 Modelos de aviso: 4 criados.
 ```
 
-O `91` cresce a cada tabela append-only nova. O que importa é o **N igual ao M** na segunda
+O `97` cresce a cada tabela append-only nova. O que importa é o **N igual ao M** na segunda
 passada; o script falha se não for. Os três passos são idempotentes
 (`seguranca/papeis.py:11-16`), e o quarto também: numa atualização ele diz
 `Unidades: registro com N unidades; a semente não se aplica.`, e `Modelos de aviso: 0 criados` para
@@ -2356,10 +2360,10 @@ R=/opt/processoseletivo/releases/<nome-construído>
 #   sudo -u postgres psql -c 'ALTER DATABASE processo_seletivo RENAME TO processo_seletivo_avariado_<data>'
 sudo -u postgres createdb --encoding=UTF8 --locale=pt_BR.UTF-8 --template=template0 processo_seletivo
 sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBLIC;'
-sudo ps-migrar --so-provisionar "$R"                       # 1ª passada: cria os papéis — "0 de 91"
+sudo ps-migrar --so-provisionar "$R"                       # 1ª passada: cria os papéis — "0 de 97"
 sudo sh -c "runuser -u postgres -- pg_restore --exit-on-error --single-transaction -d processo_seletivo \
   < /srv/restauracao/var/backups/processoseletivo/banco/<ARQUIVO>.dump"
-sudo ps-migrar --so-provisionar "$R"                       # 2ª passada — "91 de 91"
+sudo ps-migrar --so-provisionar "$R"                       # 2ª passada — "97 de 97"
 sudo ps-manage --release "$R" migrate --check; echo $?     # 0
 ```
 
@@ -2732,8 +2736,28 @@ AccuracySec=5s
 WantedBy=timers.target
 UNIT
 
+# Eventos de conversão ao ifes-ads (210): o envio, a cada minuto. Pode ser instalado já: com
+# IFES_ADS_CONVERSOES ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
+sudo tee /etc/systemd/system/ps-ifes-ads.service >/dev/null <<'UNIT'
+[Unit]
+Description=Processo Seletivo — envio dos eventos de conversão ao ifes-ads
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-manage enviar_eventos_ao_ifes_ads
+UNIT
+sudo tee /etc/systemd/system/ps-ifes-ads.timer >/dev/null <<'UNIT'
+[Unit]
+Description=Envio dos eventos de conversão ao ifes-ads, a cada minuto
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
+UNIT
+
 sudo systemctl daemon-reload
-sudo systemctl enable --now ps-verificar.timer ps-limpeza.timer ps-avisos.timer
+sudo systemctl enable --now ps-verificar.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
 sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for usada (§11.3)
 ```
 
@@ -2741,11 +2765,28 @@ sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for us
 preserva a reconciliação pendente (`identidade/application/desafio.py:369-394`). Não há comando
 equivalente para documentos e rascunhos antigos: o descarte deles depende da política (B-2).
 
+**O `ps-ifes-ads` só alerta quando alguém precisa agir** (`210`, FR-11423): falha definitiva nova,
+relógio fora da janela de 5 minutos do ifes-ads, ou evento pendente há mais de 24 horas (este, uma
+vez por dia). Integração desligada, outra execução em curso e o ifes-ads fora do ar por pouco tempo
+são estados normais, e o evento segue sozinho até o prazo de 7 dias. Para ligar, a ordem é a do
+`specs/210-eventos-de-conversao-ao-ifes-ads/quickstart.md`, §1 e §2: o encarregado de dados e a
+menção na política de privacidade vêm **antes**. Diante de um alerta, `ps-manage
+situacao_dos_eventos_ao_ifes_ads` mostra, sem dado pessoal, o que falhou e por quê; resolvida a
+causa, `ps-manage liberar_eventos_ao_ifes_ads --tipo <tipo> --motivo "…" --por "<login>"` devolve
+os eventos em falha definitiva à fila. O ifes-ads reconhece repetição pelo `id_evento`, então
+liberar a mais não duplica nada.
+
+**Trocar o segredo** não exige reinício, porque ele é lido a cada execução: a equipe do ifes-ads
+configura o novo como atual e mantém o antigo como anterior; aqui se grava o novo no arquivo
+(`install -m 0400 -o processoseletivo`); lá se remove o antigo. **O NTP é requisito**: o
+`ps-verificar` (§21.3) já alerta relógio sem sincronia, e é ele que evita o `fora_da_janela`.
+
 **Como verificar:**
 
 ```bash
 systemctl list-timers 'ps-*' certbot.timer        # todos com próxima execução — ps-avisos inclusive
 sudo systemctl start ps-avisos.service;    journalctl -u ps-avisos -n 3 --no-pager      # "Despacho de avisos: ..."
+sudo systemctl start ps-ifes-ads.service;  journalctl -u ps-ifes-ads -n 3 --no-pager    # "…desligada: nada a enviar" até ligar
 sudo systemctl start ps-verificar.service; journalctl -u ps-verificar -n 3 --no-pager   # "ok"
 sudo systemctl start ps-limpeza.service;   journalctl -u ps-limpeza -n 5 --no-pager     # "desafios removidos: N"
 # teste do alerta: deve chegar um e-mail em <EMAIL_ALERTA>
@@ -2847,7 +2888,7 @@ sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBL
 sudo ps-migrar --so-provisionar "$A"
 sudo sh -c "runuser -u postgres -- pg_restore --exit-on-error --single-transaction -d processo_seletivo \
   < /var/backups/processoseletivo/banco/pre-deploy-<carimbo>.dump"
-sudo ps-migrar --so-provisionar "$A"                          # "91 de 91" (ou o M da release anterior)
+sudo ps-migrar --so-provisionar "$A"                          # "97 de 97" (ou o M da release anterior)
 sudo ps-manage --release "$A" migrate --check; echo $?        # 0
 sudo ps-ativar "$A"
 sudo rm /etc/nginx/processoseletivo.manutencao
@@ -3005,6 +3046,7 @@ Para cada caso: o que verificar, onde está o log, os comandos, e o que **não**
 | Dado pessoal em log | `sudo grep -cE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' /var/log/nginx/processoseletivo.access.log` | 0 (CPF não trafega em URL) |
 | Porta do correio (I-4) | Pergunte ao setor de correio: **o servidor aceita STARTTLS na 587?** Confirme com o passo 4 da §10.4 e com o `openssl s_client` da tabela de lá | sim. Se só aceitar a 465, o correio não funciona — o código não tem `EMAIL_USE_SSL` (I-4) —, e o candidato fica sem como entrar |
 | Avisos aos candidatos (066) | `sudo grep AVISOS_AOS_CANDIDATOS /etc/processoseletivo/*.env` | ausente ou `true` (o padrão, desde 15/11); `false` só enquanto o correio não estiver pronto (§16.4) |
+| Eventos ao ifes-ads (210) | `sudo grep IFES_ADS_CONVERSOES= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/ifes-ads-conversoes.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo` |
 
 ### 25.2 LGPD — implicações operacionais
 
@@ -3248,7 +3290,7 @@ sudo -u postgres createdb --encoding=UTF8 --locale=pt_BR.UTF-8 --template=templa
 sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBLIC;'
 # Segredos: app.env + migracao.env (§10.2) → COFRE
 sudo ps-manage --release "$R" check --deploy                 # só W005 e W021
-sudo ps-migrar "$R"                                          # 0 de 91 … 91 de 91 · Unidades: 1 semeadas
+sudo ps-migrar "$R"                                          # 0 de 97 … 97 de 97 · Unidades: 1 semeadas
 # Serviço: gunicorn.conf.py + unit (§12)
 sudo systemctl daemon-reload && sudo systemctl enable processoseletivo && sudo ps-ativar "$R"
 # TLS: nginx provisório (§13.2) → certbot (§13.3) → certbot renew --dry-run
