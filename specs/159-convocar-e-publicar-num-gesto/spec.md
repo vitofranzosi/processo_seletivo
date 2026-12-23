@@ -189,6 +189,11 @@ já publicada sai marcada como correção da publicação anterior, e a anterior
   convocações, a publicação, a comunicação de cada uma — com o instante da publicação — e o documento
   nascem juntos, ou nada nasce. A declaração do item do Edital que admite o GPS (a FR-5703 da `149`)
   MUST estar na mesma conferência, e sem ela a confirmação MUST ser recusada sem gravar nada.
+  *(Acréscimo de 2026-12-23, da [auditoria da operação](../../doc/auditoria-operacao-da-convocacao-2026-12-23.md).)*
+  A recusa da declaração e a da autoridade MUST voltar à própria conferência, no campo e com tudo o
+  que foi preenchido, e a mesma chave MUST concluir depois de corrigida. A tecla Enter num campo MUST
+  NOT convocar nem publicar: só o botão pratica o ato. Vale também na correção, na página de
+  publicação da `149` e na conferência da agenda da `167`, que têm o mesmo campo.
 - **FR-6810**: Fora do GPS, a confirmação MUST convocar como hoje, e a convocação MUST aguardar o
   registro da publicação externa (a 1ª decisão da `125`).
 - **FR-6811**: O registro da publicação externa, pelo gesto das pendentes, MUST, na mesma

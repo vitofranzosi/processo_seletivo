@@ -414,7 +414,7 @@ def publicar_na_transacao(
             VEICULO_NAO_DECLARADO,
             "Para convocar e publicar no GPS, diga onde o Edital admite a página pública do GPS "
             "como veículo da convocação — por exemplo, «item 7.2 do Edital». Se o Edital manda "
-            "publicar em outro lugar, escolha «Fora do GPS».",
+            "publicar em outro lugar, convoque e registre a publicação depois.",
             422,
             campo="declaracao_do_veiculo",
         )

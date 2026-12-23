@@ -1,0 +1,9 @@
+{% comment %}
+O primeiro botão do formulário é o que a tecla Enter aciona, e nos formulários com campo de texto que
+publicam um ato ele era o botão do ato: com a autoridade escolhida, um Enter no campo do item do
+Edital convocava e publicava, e isso não se desfaz (auditoria de 23/12/2026, defeito D1).
+
+**Desabilitado, e não só inofensivo**: pela regra do HTML, com o botão padrão desabilitado o Enter não
+envia nada, e a página fica onde está, com o que foi digitado. Sem script, que a CSP recusaria no
+modelo. Vai logo depois do token, antes de qualquer outro botão.
+{% endcomment %}<button type="submit" disabled hidden></button>

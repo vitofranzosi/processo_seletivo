@@ -186,6 +186,7 @@ def comunicar(
         raise DomainError(nomes.FORMA_DE_COMUNICACAO_NAO_DECLARADA, SEM_FORMA_DECLARADA, 409)
     agora = timezone.now()
     _recusar_convocacao_desfechada(convocacao)
+    _recusar_publicada_no_gps(convocacao)
     # A mensagem diria "você foi convocada" a quem acabou de renunciar (208, FR-11234).
     from processo_seletivo.convocacao.application.renuncia import recusar_a_espera
 
@@ -242,6 +243,10 @@ def comunicar(
     ) as ctx:
         if ctx.repetido:
             return ctx.desfecho_anterior
+        if forma == FORMA_POR_PUBLICACAO:
+            # **De novo, sob a trava do Processo**: outra pessoa pode ter publicado no GPS entre a
+            # conferência lá em cima e aqui. Só na publicação: na mensagem, ela já saiu.
+            _recusar_publicada_no_gps(convocacao)
         emitida = ComunicacaoEmitida(
             convocacao=convocacao,
             forma=forma,
@@ -316,6 +321,27 @@ def _recusar_convocacao_desfechada(convocacao):
         raise DomainError(
             nomes.CONVOCACAO_DESFECHADA,
             "Esta convocação já tem desfecho registrado: não há o que comunicar.",
+            409,
+        )
+
+
+def _recusar_publicada_no_gps(convocacao):
+    """A convocação que a publicação do GPS fez não se comunica de novo (149, FR-5731).
+
+    **O registro mais recente é o que as telas leem**: um texto digitado depois da publicação
+    oficial tomava o lugar dela no portal e na conta do prazo, embora o ato continuasse sendo ela
+    (auditoria de 23/12/2026, defeito D3). Mudar o prazo ou refazer a chamada é corrigir a
+    convocação, e a correção tem a publicação dela. A relação informativa não conta: ali o ato foi o
+    registro externo, e registrar outra publicação continua sendo o gesto da `125`.
+    """
+    from processo_seletivo.convocacao.application.publicacoes import publicacao_da_convocacao
+
+    publicacao = publicacao_da_convocacao(convocacao)
+    if publicacao is not None:
+        raise DomainError(
+            nomes.CONVOCACAO_PUBLICADA_NO_GPS,
+            f"Esta convocação já foi publicada no GPS, na {publicacao.numero}ª publicação de "
+            "convocados, e o prazo corre dela. Para mudar algo, corrija a convocação.",
             409,
         )
 
