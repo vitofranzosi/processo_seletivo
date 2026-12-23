@@ -62,6 +62,7 @@ A mensagem de sucesso nomeia **o ato praticado**, e nao "deu certo". Foi o defei
 {% elif acao == "renuncia_sem_efeito" %}<p class="sucesso" role="status" tabindex="-1">Renúncia {{ resultado.renuncia }} tornada sem efeito. A convocação voltou como estava, com o prazo de antes.{% if resultado.avisada %} A pessoa foi avisada por e-mail.{% else %} O aviso por e-mail não saiu: fale com a pessoa.{% endif %}</p>
 {% elif acao == "desfecho" or acao == "vencidos" or acao == "renuncia" %}<p class="sucesso" role="status" tabindex="-1">{% if acao == "renuncia" %}Renúncia {{ resultado.renuncia }} registrada.{% if resultado.encerradasJunto %} Ela encerrou também {{ resultado.encerradasJunto|length }} {{ resultado.encerradasJunto|length|plural:"convocação,convocações" }} desta pessoa neste curso.{% endif %} Ninguém foi convocado por este registro.{% elif acao == "vencidos" %}{{ resultado.desfechos|length }} {{ resultado.desfechos|length|plural:"desfecho de não atendimento registrado,desfechos de não atendimento registrados" }}, um por convocação vencida.{% else %}Desfecho registrado.{% if resultado.encerradasJunto %} A desistência encerrou também {{ resultado.encerradasJunto|length }} {{ resultado.encerradasJunto|length|plural:"convocação,convocações" }} desta pessoa neste curso.{% endif %}{% endif %}
   {% if resultado.apuracaoSeguinte %}A apuração seguinte deste recorte foi emitida no mesmo ato: {{ resultado.apuracaoSeguinte.faltando }} a ocupar.{% elif resultado.apuracaoPendente %}A apuração seguinte não saiu com {% if acao == "vencidos" %}eles{% else %}ele{% endif %}: {{ resultado.apuracaoPendente.detalhe }} <a href="{% url 'interface:ocupacao' edital.id marco_id %}">Ir para a ocupação</a>.{% endif %}</p>
+{% elif acao == "aviso_reenviado" %}<p class="sucesso" role="status" tabindex="-1">Aviso na fila de envio. A situação dele fica no cartão da pessoa.</p>
 {% elif acao == "pendencias_avisadas" %}<p class="sucesso" role="status" tabindex="-1">{{ resultado.alcancadas }} {{ resultado.alcancadas|plural:"aviso de pendência registrado,avisos de pendência registrados" }} para envio, um por pessoa. A mensagem sai pelo despacho dos avisos, e não neste clique; o prazo de ninguém mudou.{% for item in resultado.exclusoes %}{% if forloop.first %} Ficaram de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}</p>
 {% elif acao == "atestado" %}<p class="sucesso" role="status" tabindex="-1">Atestado de fato externo registrado. Ele não cancela matrícula: registre o desfecho de inércia citando-o.</p>
 {% elif acao == "comunicacao" %}
@@ -267,6 +268,7 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
       <input type="text" id="publicacao-pendentes" name="referencia_da_publicacao" required aria-describedby="ajuda-publicacao-pendentes">
       <span class="ajuda" id="ajuda-publicacao-pendentes">O sistema não publica no site do certame. Publique a lista acima e diga onde e quando — por exemplo, “site do Cefor, 13/09/2026”. O prazo de todas corre a partir dela.</span>
     </p>
+    <p class="nota">{% include "interface/_quem_sera_avisado.html" with previsao=pendentes.avisos %}</p>
     {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade registro=True sufixo="pendentes" %}
     <p class="acoes"><button type="submit" class="botao">Registrar a publicação {{ pendentes.linhas|length|plural:"da,das" }} {{ pendentes.linhas|length }} e divulgar no GPS</button></p>
     {% else %}
@@ -442,6 +444,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
   repetiam a metade dele.
   {% endcomment %}
   <p class="nota"><a href="{% url 'interface:convocacao' edital.id marco_id %}?ordem=documentos{% if lista_id %}&amp;lista={{ lista_id }}{% endif %}">Ordenar por vencimento e situação dos documentos</a></p>
+  {% if total_dos_avisos %}<p class="nota" id="avisos-da-convocacao">Avisos por e-mail desta convocação: {{ total_dos_avisos }}.</p>{% endif %}
   {% for linha in leitura.linhas %}
   {% comment %}
   **A âncora estável da chamada** (143, D-003): o `chamada-N` da `139` muda com a ordem por
@@ -467,6 +470,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     registro dele e das tentativas de envio — "aceito pelo servidor de correio", e nunca entregue.
     {% endcomment %}
     {% if linha.aviso %}<p class="aviso-da-pendencia">{{ linha.aviso.frase_da_pendencia }} {{ linha.aviso.frase_do_aviso }}{% if linha.aviso.oferece_o_aviso %} <a href="#avisar-pendencias">Ir ao aviso das pessoas com documento pendente</a>{% endif %}</p>{% endif %}
+    {% include "interface/_aviso_da_convocacao.html" with envio=linha.envio %}
     <dl class="dados-da-inscricao">
       <dt>Espécie</dt><dd>{{ linha.convocacao.get_especie_display }}</dd>
       {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}</dd>{% endif %}
@@ -719,6 +723,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
         <input type="text" id="publicacao-{{ forloop.counter }}" name="referencia_da_publicacao" required aria-describedby="ajuda-pub-{{ forloop.counter }}">
         <span class="ajuda" id="ajuda-pub-{{ forloop.counter }}">O endereço e a data da publicação, como o Edital manda — por exemplo, “site do Cefor, 13/09/2026”. O prazo corre a partir dela.</span>
       </p>
+      {% if linha.previsao_do_aviso and not linha.enviadaEm %}<p class="nota">{% include "interface/_quem_sera_avisado.html" with previsao=linha.previsao_do_aviso %}</p>{% endif %}
       {% endif %}
       <p class="acoes">{% if linha.enviadaEm %}<button type="submit" class="acao">{{ linha.canal.emitir_de_novo }}</button>{% else %}<button type="submit" class="botao">{{ linha.canal.emitir }}</button>{% endif %}</p>
     </form>

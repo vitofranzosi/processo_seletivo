@@ -164,6 +164,8 @@ class Aviso(_AppendOnly):
                     | (Q(origem=nomes.CHAMADA, natureza="") & ~Q(referencia_da_publicacao=""))
                     | Q(origem=nomes.PENDENCIA, natureza="", referencia_da_publicacao="")
                     | (Q(origem=nomes.AGENDA, natureza="") & ~Q(referencia_da_publicacao=""))
+                    # A da convocação publicada cita a publicação que convoca (214).
+                    | (Q(origem=nomes.CONVOCACAO, natureza="") & ~Q(referencia_da_publicacao=""))
                     | Q(origem=nomes.PASSO, natureza="", referencia_da_publicacao="")
                     | Q(origem=nomes.COINCIDENCIA, natureza="", referencia_da_publicacao="")
                     | (

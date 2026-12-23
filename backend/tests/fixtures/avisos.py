@@ -170,3 +170,13 @@ def engordar(publicacao, quantos):
         )
         for indice, inscricao in enumerate(inscricoes)
     )
+
+
+def sem_o_aviso_automatico():
+    """Publica a convocação sem o e-mail da `214`, para o caso que olha outro aviso ou o correio.
+
+    É o que aconteceria com os avisos desligados na publicação e ligados depois (FR-11845).
+    """
+    from django.test import override_settings
+
+    return override_settings(AVISOS_AOS_CANDIDATOS=False)

@@ -31,7 +31,8 @@ DA_DERIVACAO = {
     "apuracao": Cobertura(("54", "55"), ENTRA),
     "resultado": Cobertura(("61", "62", "63", "64", "65"), ENTRA),
     "convocacao": Cobertura(
-        ("56", "57", "58", "59", "70", "71", "72", "72a", "73", "75", "76", "77", "80a"), ENTRA
+        ("56", "57", "58", "59", "70", "71", "72", "72a", "73", "75", "76", "77", "80a", "80b"),
+        ENTRA,
     ),
     "conferir": Cobertura(("74",), ENTRA),
     "validade": Cobertura(("79", "80"), ENTRA),

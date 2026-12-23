@@ -1,0 +1,19 @@
+{% comment %}
+O aviso por e-mail desta convocação e o que fazer quando ele não saiu (214, FR-11842, FR-11843). O texto
+não se edita: o reenvio repete o que a pessoa receberia. O de resultado incerto pode ter saído, e por
+isso pede por quê. Recebe `envio`, de `convocacao/application/situacao_dos_avisos.py`.
+{% endcomment %}{% if envio %}
+<p class="aviso-da-pendencia"><strong>Aviso por e-mail:</strong> {{ envio.frase }}</p>
+{% if envio.reenviavel and pode_emitir and avisos_ligados and not linha.desfecho and not linha.renuncia %}
+<form method="post" action="{% url 'interface:reenviar-aviso-da-convocacao' edital.id marco_id linha.convocacao.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}-aviso-{{ linha.convocacao.id }}">
+  {% if envio.indeterminado %}<p class="campo">
+    <label for="por-que-reenviar-{{ linha.convocacao.id }}">Por que enviar de novo</label>
+    <input type="text" id="por-que-reenviar-{{ linha.convocacao.id }}" name="justificativa" required aria-describedby="ajuda-por-que-reenviar-{{ linha.convocacao.id }}">
+    <span class="ajuda" id="ajuda-por-que-reenviar-{{ linha.convocacao.id }}">O aviso pode ter saído, e a pessoa receberia dois. Fica registrado, e não vai a ela.</span>
+  </p>{% endif %}
+  <p class="acoes"><button type="submit" class="acao">Reenviar o aviso</button></p>
+</form>
+{% endif %}{% endif %}

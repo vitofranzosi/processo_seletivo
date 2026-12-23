@@ -484,6 +484,11 @@ class ComunicacaoEmitida(models.Model):
     # versão
     # atribuída depois. Sem `CheckConstraint` de formato — ela recusaria o vazio das publicações, e
     # a forma é garantida pela função que calcula o valor e pelo teste.
+    # O que houve com o aviso por e-mail desta publicação (214, FR-11848). Vazio na mensagem
+    # individual, na chamada antiga da `184` e em tudo o que é anterior à `214`.
+    aviso_ao_candidato = models.CharField(
+        max_length=12, choices=[(s, s) for s in nomes.SITUACOES_DO_AVISO], blank=True, default=""
+    )
     modelo_da_mensagem = models.CharField(max_length=100, blank=True, default="")
 
     class Meta:

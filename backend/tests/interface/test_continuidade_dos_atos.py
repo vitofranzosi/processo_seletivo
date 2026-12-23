@@ -80,6 +80,8 @@ INVENTARIO = {
     "registrar-renuncia": (MARCO, ("interface/convocacao.html",)),
     "tornar-renuncia-sem-efeito": (MARCO, ("interface/convocacao.html",)),
     "comunicar-convocacao": (MARCO, ("interface/convocacao.html",)),
+    # O aviso que não saiu, reenviado no cartão da pessoa (214): volta à mesma tela, com o desfecho.
+    "reenviar-aviso-da-convocacao": (MARCO, ("interface/convocacao.html",)),
     "atestar": (MARCO, ("interface/convocacao.html",)),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),

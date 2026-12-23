@@ -37,6 +37,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao, exigir_
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import lugar, resposta, selectors
+from processo_seletivo.convocacao.application.avisar import previsao
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
     comunicar,
@@ -157,6 +158,7 @@ def _publicada_no_gps(declarado, quantas):
         "porPublicacao": True,
         "noGps": True,
         "referencia": publicacao.get("titulo", ""),
+        "avisos": publicacao.get("avisos"),
         "publicacao": publicacao,
     }
 
@@ -536,6 +538,7 @@ def conferencia_dos_titulares(
         "fundamento": fundamento.com_complemento(previa["fundamento"], complemento),
         "orientacao": orientacao,
         "mensagens": mensagens,
+        "avisos": previsao([pessoa["id"] for pessoa in pessoas]) if canal.publicacao else None,
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": previa["eventos"],
         "por_que": {
@@ -839,6 +842,7 @@ def conferencia_da_chamada(
         ),
         "orientacao": orientacao,
         "mensagens": mensagens,
+        "avisos": previsao([inscricao]) if canal.publicacao else None,
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": eventos_do_cronograma(verificada.versao, agora=agora),
         "por_que": _por_que(especie, len(anteriores) + 1, verificada.apuracao),
@@ -973,6 +977,7 @@ def convocar_titulares(
                     declaracao=declaracao_do_veiculo,
                     correlation_id=correlacao,
                     idempotency_key=idempotency_key,
+                    endereco_do_portal=endereco_do_portal,
                 )
                 declarado["noGps"] = True
             ctx.concluir_sem_resultado(201, declarado)
@@ -1037,7 +1042,7 @@ def comunicar_cada(
             "porPublicacao": True,
             "referencia": "",
         }
-    enviadas, falhas, recusas = 0, 0, {}
+    enviadas, falhas, recusas, avisos = 0, 0, {}, None
     for convocacao_id in convocacoes:
         try:
             emitida = comunicar(
@@ -1056,6 +1061,7 @@ def comunicar_cada(
             anterior = recusas.get(recusa.code) or {"quantas": 0, "detalhe": recusa.detail}
             recusas[recusa.code] = {**anterior, "quantas": anterior["quantas"] + 1}
             continue
+        avisos = _somar(avisos, emitida.get("avisos"))
         if emitida.get("resultado") == "ENVIADA":
             enviadas += 1
         else:
@@ -1069,7 +1075,15 @@ def comunicar_cada(
         "recusas": recusas,
         "porPublicacao": por_publicacao,
         "referencia": (referencia or "").strip() if por_publicacao else "",
+        "avisos": avisos,
     }
+
+
+def _somar(total, parcela):
+    """As contagens dos avisos de cada registro, numa só (214); `None` onde não há aviso."""
+    if parcela is None:
+        return total
+    return {chave: valor + (total or {}).get(chave, 0) for chave, valor in parcela.items()}
 
 
 # --- A correção da convocação pela tela (120) ---------------------------------------------------
@@ -1301,7 +1315,13 @@ def convocar_e_comunicar(
         orientacao=orientacao,
         ao_gravar=(
             _publicar_com_a_convocacao(
-                actor, edital, autoridade, declaracao_do_veiculo, correlation_id, idempotency_key
+                actor,
+                edital,
+                autoridade,
+                declaracao_do_veiculo,
+                correlation_id,
+                idempotency_key,
+                endereco_do_portal,
             )
             if no_gps
             else None
@@ -1343,7 +1363,9 @@ def _sem_prazo_a_corrigir(edital, correcao):
     ).exists()
 
 
-def _publicar_com_a_convocacao(actor, edital, autoridade, declaracao, correlacao, chave):
+def _publicar_com_a_convocacao(
+    actor, edital, autoridade, declaracao, correlacao, chave, endereco_do_portal
+):
     """O gancho que publica no GPS dentro da transação da chamada individual (159, D-004)."""
     from processo_seletivo.convocacao.application.publicar import publicar_na_transacao
 
@@ -1357,6 +1379,7 @@ def _publicar_com_a_convocacao(actor, edital, autoridade, declaracao, correlacao
             declaracao=declaracao,
             correlation_id=correlacao,
             idempotency_key=chave,
+            endereco_do_portal=endereco_do_portal,
         )
 
     return publicar

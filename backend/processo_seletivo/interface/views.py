@@ -10066,7 +10066,8 @@ def convocacao(request, edital_id, marco_id):
     decidiu praticar.
     """
     from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
-    from processo_seletivo.convocacao.application import fluxo, liberacao
+    from processo_seletivo.convocacao.application import fluxo, liberacao, situacao_dos_avisos
+    from processo_seletivo.convocacao.application.avisar import previsao_de_cada
     from processo_seletivo.convocacao.application.publicar import chave_do_recorte
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
     from processo_seletivo.convocacao.models import RenunciaSemEfeito
@@ -10113,6 +10114,19 @@ def convocacao(request, edital_id, marco_id):
         # convocar, de corrigir e das pendentes, e não num segundo percurso.
         previas["escolha_da_autoridade"] = _escolha_da_autoridade(edital)
     publicadas_no_gps = _publicadas_no_gps(leitura)
+    # O aviso por e-mail de cada convocação publicada (214, FR-11842): uma leitura para o recorte.
+    envios = situacao_dos_avisos.dos_avisos(
+        [linha["convocacao"] for linha in leitura["linhas"]], agora=agora
+    )
+    # Quem será avisado ao publicar ou corrigir uma só (214, FR-11831), e só para quem o faz.
+    previsoes = (
+        previsao_de_cada(linha["convocacao"].inscricao_id for linha in leitura["linhas"])
+        if pode_emitir and leitura["canal"].publicacao and leitura["linhas"]
+        else {}
+    )
+    for linha in leitura["linhas"]:
+        linha["envio"] = envios.get(linha["convocacao"].id)
+        linha["previsao_do_aviso"] = previsoes.get(linha["convocacao"].inscricao_id)
     # O aviso de pendência documental (134, FR-4603, FR-4605): para quem confere este Perfil, com
     # quantas pessoas o gesto alcançaria agora e quantas ficam de fora — e, desde a `143`, o motivo
     # de cada chamada, que o cartão dela diz (FR-5017).
@@ -10201,6 +10215,8 @@ def convocacao(request, edital_id, marco_id):
                     )
                 ),
                 "publicadas_no_gps": publicadas_no_gps,
+                "total_dos_avisos": situacao_dos_avisos.total(envios.values()),
+                "avisos_ligados": settings.AVISOS_AOS_CANDIDATOS,
                 # **As comunicadas que ainda não estão na página pública**, em qualquer forma
                 # (149, FR-5737). Sem isto, o Perfil que convoca por mensagem não tinha caminho
                 # nenhum até a publicação: o "Publicar no GPS" mora nas pendentes por publicação,
@@ -11665,16 +11681,21 @@ def _resultado_da_correcao(declarado):
 
 def _previas_da_convocacao(fluxo, recorte, leitura):
     """As prévias dos gestos da `050` e o que a chamada individual mostra antes do ato."""
+    from processo_seletivo.convocacao.application.avisar import previsao
     from processo_seletivo.convocacao.domain import vocabulario_do_canal
 
     titulares = fluxo.previa_dos_titulares(**recorte)
+    pendentes = fluxo.previa_das_pendentes(**recorte)
+    if pendentes["porPublicacao"]:
+        # Aqui, e não na prévia: o andamento a lê em cada recorte, e não precisa disto (214).
+        pendentes["avisos"] = previsao(linha["inscricao"]["id"] for linha in pendentes["linhas"])
     return {
         "titulares": titulares,
         # As frases do canal que o Perfil declara hoje, para os gestos que vão convocar (125,
         # FR-4000): o que sai no ato, e a partir de quando o prazo corre.
         "canal_declarado": vocabulario_do_canal.canal(titulares["forma"]),
         "vencidos": fluxo.previa_dos_vencidos(**recorte),
-        "pendentes": fluxo.previa_das_pendentes(**recorte),
+        "pendentes": pendentes,
         # O fundamento de cada espécie (`FR-870`): a espécie depende de quem for escolhido.
         "fundamentos": fluxo.fundamentos_por_especie(
             edital=recorte["edital"],
@@ -12199,6 +12220,7 @@ def publicacao_de_convocados(request, edital_id):
     publicar exige a base de gestão da comissão, e o comando volta a conferi-la sob a trava.
     """
     from processo_seletivo.convocacao.application import publicacoes
+    from processo_seletivo.convocacao.application.avisar import previsao
     from processo_seletivo.convocacao.application.lugar import lugar_vigente
     from processo_seletivo.convocacao.application.publicar import (
         previa_da_publicacao,
@@ -12228,6 +12250,7 @@ def publicacao_de_convocados(request, edital_id):
                 declaracao_do_veiculo=declaracao,
                 idempotency_key=request.POST.get("chave") or "",
                 correlation_id=request.correlation_id,
+                endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
             )
         except DomainError as recusa:
             # **A recusa volta à mesma prévia, com o que foi digitado** (FR-5708): a declaração e a
@@ -12272,6 +12295,11 @@ def publicacao_de_convocados(request, edital_id):
                 "edital": edital,
                 "previa": previa,
                 "grupos_da_previa": grupos_da_previa,
+                "previsao_dos_avisos": previsao(
+                    x["convocacao"].inscricao_id
+                    for x in previa["escolhidas"]
+                    if x["linha"]["efeito"] == dominio_da_publicacao.CONVOCA
+                ),
                 "feitas": [*feitas["recentes"], *feitas["anteriores"]] if feitas else [],
                 "feita_agora": (
                     feita := request.session.pop("publicacao_de_convocados_feita", None)
@@ -12396,6 +12424,34 @@ def avisar_pendencias_view(request, edital_id, marco_id):
     request.session["resultado_da_convocacao"] = _serializavel(declarado)
     request.session["acao_da_convocacao"] = "pendencias_avisadas"
     return redirect(destino)
+
+
+@require_http_methods(["POST"])
+def reenviar_aviso_da_convocacao_view(request, edital_id, marco_id, convocacao_id):
+    """*"Reenviar o aviso"*, no cartão da pessoa (214, FR-11843): grava, e não envia."""
+    from processo_seletivo.convocacao.application.avisar import reenviar
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    lista_id = _recorte_pedido(edital, marco_id, request.POST.get("lista"))
+    try:
+        request.session["resultado_da_convocacao"] = reenviar(
+            actor=ator,
+            processo_id=edital.processo_id,
+            convocacao_id=convocacao_id,
+            justificativa=request.POST.get("justificativa") or "",
+            endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=request.correlation_id,
+        )
+        request.session["acao_da_convocacao"] = "aviso_reenviado"
+    except DomainError as erro:
+        if erro.status == 404:
+            raise
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(_volta_para_convocacao(edital_id, marco_id, lista_id))
 
 
 @require_http_methods(["POST"])

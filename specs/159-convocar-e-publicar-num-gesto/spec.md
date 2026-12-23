@@ -165,6 +165,9 @@ já publicada sai marcada como correção da publicação anterior, e a anterior
   públicos (os da FR-5712 da `149`); o veículo e a natureza da publicação (*ato oficial* ou *relação
   informativa*); o prazo e o momento em que começa; a autoridade signatária, escolhida ali; e quem fica
   de fora e por quê.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** A conferência diz também quantas pessoas serão avisadas por e-mail, e quais não têm endereço (FR-11831 da `214`).
+
 - **FR-6803**: O botão MUST expressar as consequências: *"Convocar, enviar mensagens e publicar a
   relação"* na mensagem individual; *"Convocar e publicar no GPS"* na publicação no GPS; *"Convocar (a
   publicação será registrada depois)"* na publicação externa.

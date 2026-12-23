@@ -26,7 +26,21 @@ COINCIDENCIA = "COINCIDENCIA"
 # coluna `ato_da_suspensao`, e o texto é composto pelo GPS, sem modelo da unidade.
 SUSPENSAO = "SUSPENSAO"
 RETOMADA = "RETOMADA"
-ORIGENS = (RESULTADO, CHAMADA, PENDENCIA, AGENDA, PASSO, COINCIDENCIA, SUSPENSAO, RETOMADA)
+# **O aviso da convocação publicada** (214, FR-11830): nasce com a publicação que convoca, ou com o
+# registro da externa, um por pessoa. Cita a convocação, pelo destinatário, e a publicação, pela
+# referência. A `CHAMADA`, acima, é o aviso que a comissão escreve à parte, e continua.
+CONVOCACAO = "CONVOCACAO"
+ORIGENS = (
+    RESULTADO,
+    CHAMADA,
+    PENDENCIA,
+    AGENDA,
+    PASSO,
+    COINCIDENCIA,
+    SUSPENSAO,
+    RETOMADA,
+    CONVOCACAO,
+)
 #: A origem por extenso, para as frases que nomeiam onde uma variável tem valor.
 ORIGEM_POR_EXTENSO = {
     RESULTADO: "resultado",
@@ -37,6 +51,7 @@ ORIGEM_POR_EXTENSO = {
     COINCIDENCIA: "ação necessária para a inscrição",
     SUSPENSAO: "suspensão das inscrições",
     RETOMADA: "retomada das inscrições",
+    CONVOCACAO: "convocação publicada",
 }
 #: A marca do modelo inicial do aviso do passo (171, FR-7320, T-005).
 CHAVE_DO_MODELO_DO_PASSO = PASSO
@@ -142,6 +157,8 @@ AVISO_NAO_ENCONTRADO = "aviso_nao_encontrado"
 AVISO_SEM_PENDENCIA_A_AVISAR = "aviso_sem_pendencia_a_avisar"
 AVISO_DE_PENDENCIA_SEM_REENVIO = "aviso_de_pendencia_sem_reenvio"
 AVISO_DE_AGENDA_SEM_REENVIO = "aviso_de_agenda_sem_reenvio"
+# 214: reenvia-se no cartão da convocação, com a convocação relida.
+AVISO_DE_CONVOCACAO_SEM_REENVIO = "aviso_de_convocacao_sem_reenvio"
 MODELO_NAO_ENCONTRADO = "modelo_de_aviso_nao_encontrado"
 MODELO_COM_NOME_REPETIDO = "modelo_de_aviso_com_nome_repetido"
 

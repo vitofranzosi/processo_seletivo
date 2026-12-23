@@ -55,12 +55,14 @@ def base_do_aviso(actor, processo, *, origem):
       O gesto que a grava tem porta própria, a da conferência (`pendencias.avisar_pendencias`).
     - **Agenda** (167, `D-013`): a mesma, porque o ato que o aviso cita — publicar, remarcar,
       incluir — é da gestão da comissão; o gesto que o grava é o próprio ato da agenda.
+    - **Convocação publicada** (214, FR-11843): a mesma. A permissão geral de avisos não a lê, não a
+      interrompe e não a reenvia.
     - **Passo** (171, FR-7316): a do resultado — `aviso:enviar`, ou a presidência ativa. O passo é
       fato do Edital publicado, como o resultado, e quem divulga resultado pode anunciá-lo.
     """
     if actor is None or actor.institution_scope != processo.institution_scope:
         return None
-    if origem in (nomes.CHAMADA, nomes.PENDENCIA, nomes.AGENDA):
+    if origem in (nomes.CHAMADA, nomes.PENDENCIA, nomes.AGENDA, nomes.CONVOCACAO):
         return pode_gerir_comissao(actor, processo)
     if actor.can(nomes.PERMISSAO):
         return Base(nomes.PERMISSAO)

@@ -98,7 +98,7 @@ para os titulares.
       <h2 id="recebe-titulo">{% if quantas == 1 %}O que a pessoa recebe{% else %}O que cada pessoa recebe{% endif %}</h2>
       <dl class="canais">
         <dt>E-mail</dt>
-        <dd>{% if not lugar %}A mensagem de convocação, enviada na confirmação. Ela é a convocação, e o prazo corre do envio.{% elif not avisos_ligados %}Nenhum. Os avisos por e-mail estão desligados nesta instalação.{% else %}<span class="so-no-gps">Nenhum e-mail sai sozinho. Depois de publicar, você pode enviar um aviso.</span><span class="so-fora">Nada agora. Depois de registrar a publicação, você pode enviar um aviso.</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
+        <dd>{% if not lugar %}A mensagem de convocação, enviada na confirmação. Ela é a convocação, e o prazo corre do envio.{% else %}<span class="so-no-gps">Um aviso da convocação. {% include "interface/_quem_sera_avisado.html" with previsao=conferencia.avisos %}</span><span class="so-fora">Ninguém será avisado agora. {% if conferencia.avisos.ligado %}O e-mail sai quando a publicação for registrada.{% else %}O envio de avisos está desligado nesta instalação.{% endif %}</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
         <dt>Área do candidato</dt>
         <dd>{% if not lugar %}A convocação, o prazo e a explicação.{% else %}<span class="so-no-gps">A convocação, o prazo e a explicação, a partir da publicação.</span><span class="so-fora">Nada até o registro da publicação.</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
       </dl>
@@ -146,7 +146,7 @@ para os titulares.
       <ol class="so-no-gps">
         <li>{% if quantas == 1 %}A pessoa é convocada{% else %}As {{ quantas }} pessoas são convocadas{% endif %}, com o seu nome como autor.</li>
         <li>A convocação vai para a página pública, e o prazo começa a contar.</li>
-        <li>Nenhum e-mail sai sozinho.</li>
+        <li>{% include "interface/_quem_sera_avisado.html" with previsao=conferencia.avisos %}</li>
       </ol>
       <ol class="so-fora">
         <li>{% if quantas == 1 %}A pessoa é convocada{% else %}As {{ quantas }} pessoas são convocadas{% endif %}, com o seu nome como autor.</li>

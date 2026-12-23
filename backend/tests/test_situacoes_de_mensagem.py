@@ -44,6 +44,7 @@ from processo_seletivo.avisos.application.despacho import (
     REVISAO_DA_FR_084_PELA_066,
     REVISAO_DA_FR_084_PELA_134,
     REVISAO_DA_FR_084_PELA_167,
+    REVISAO_DA_FR_084_PELA_214,
 )
 from processo_seletivo.coincidencias.application.notificacoes import REVISAO_DA_FR_084_PELA_182
 from processo_seletivo.convocacao.application.comunicar import REVISAO_DA_FR_084
@@ -69,6 +70,7 @@ SITUACOES = (
     ("avisos/application/despacho.py", "o aviso complementar vinculado a ato oficial (066)"),
     ("avisos/application/despacho.py", "o aviso de pendência documental (134)"),
     ("avisos/application/despacho.py", "o aviso de agenda da Etapa (167)"),
+    ("avisos/application/despacho.py", "o aviso da convocação publicada (214)"),
     (
         "coincidencias/application/notificacoes.py",
         "o aviso operacional de abertura de caso de CPF coincidente (182)",
@@ -142,17 +144,19 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_dez_situacoes_no_codigo_e_as_ultimas_sao_as_da_renuncia():
-    """Dez no código: as oito de antes e as duas da renúncia à vaga (208, FR-11245).
+def test_sao_onze_situacoes_no_codigo():
+    """Onze no código: as dez de antes e a da convocação publicada (214, FR-11847).
 
-    A quarta (`066`, `FR-1280`), a quinta (`134`) e a da agenda saem do mesmo despacho: são três
-    situações e um módulo. A sexta da norma, a da `156`, ainda não tem código. A confirmação do
-    envio, o aviso de cancelamento e as duas da renúncia saem do mesmo módulo das inscrições.
+    A quarta (`066`, `FR-1280`), a quinta (`134`), a da agenda (`167`) e a da convocação publicada
+    saem do mesmo despacho: são quatro situações e um módulo. A sexta da norma, a da `156`, ainda
+    não tem código. A confirmação do envio, o aviso de cancelamento e as duas da renúncia saem do
+    mesmo módulo das inscrições.
     """
-    assert len(SITUACOES) == 10
+    assert len(SITUACOES) == 11
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
     despacho = [s for m, s in SITUACOES if m == "avisos/application/despacho.py"]
-    assert len(despacho) == 3
+    assert len(despacho) == 4
+    assert any("convocação publicada" in situacao for situacao in despacho)
     assert any("pendência documental" in situacao for situacao in despacho)
     assert any("agenda" in situacao for situacao in despacho)
     assert "coincidencias/application/notificacoes.py" in MODULOS_DAS_SITUACOES
@@ -284,3 +288,15 @@ def test_a_revisao_da_208_esta_na_norma_escrita():
     assert "aviso de renúncia sem efeito" in trecho
     assert "Redação anterior, da revisão da `190`" in trecho
     assert "**nove**" in trecho, "a redação da 190, preservada, dizia quantas admitia"
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_214_esta_na_norma_escrita():
+    """A décima segunda só existe porque a FR-084 foi revisada (214, FR-11847)."""
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `214` em {REVISAO_DA_FR_084_PELA_214}" in trecho
+    assert "**doze**" in trecho, "a regra vigente precisa dizer quantas situações admite"
+    assert "aviso da convocação" in trecho
+    assert "Redação anterior, da revisão da `208`" in trecho
+    assert "**onze**" in trecho, "a redação da 208, preservada, dizia quantas admitia"

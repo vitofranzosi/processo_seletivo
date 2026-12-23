@@ -134,6 +134,11 @@ _ENDERECO = re.compile(r"https?://\S+")
 _ENDERECO_NO_FIM = re.compile(r"^(?P<frase>.*?)\s*(?P<endereco>https?://\S+?)[.)]?$", re.S)
 
 
+#: A linha do prazo de uma convocação (214): a data é o que a pessoa procura, e ganha o quadro que a
+#: mensagem individual já lhe dá.
+_PRAZO = re.compile(r"^(?P<rotulo>Prazo (?:válido )?para atender:) (?P<data>até .+)$")
+
+
 def rotulo_da_rota(endereco):
     """O rótulo do botão do endereço, ou `""` quando ele não é uma página conhecida do portal."""
     try:
@@ -147,7 +152,7 @@ def rotulo_da_rota(endereco):
 class Bloco:
     """Um parágrafo do texto, como o HTML o mostra."""
 
-    tipo: str  # "texto", "lista" ou "acao"
+    tipo: str  # "texto", "lista", "acao" ou "prazo"
     linhas: tuple = ()
     endereco: str = ""
     rotulo: str = ""
@@ -157,6 +162,8 @@ def _bloco(paragrafo):
     linhas = [linha.strip() for linha in paragrafo.split("\n") if linha.strip()]
     if all(linha.startswith("- ") for linha in linhas):
         return Bloco("lista", tuple(linha[2:] for linha in linhas))
+    if len(linhas) == 1 and (prazo := _PRAZO.match(linhas[0])):
+        return Bloco("prazo", (prazo["data"],), rotulo=prazo["rotulo"])
     casou = _ENDERECO_NO_FIM.match(" ".join(linhas))
     # Só vira botão o endereço que termina o parágrafo **e** leva a uma página conhecida: no meio da
     # frase, ou para fora do portal, ele continua texto, e o cliente de e-mail o torna clicável.

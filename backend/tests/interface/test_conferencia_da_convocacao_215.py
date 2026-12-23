@@ -305,8 +305,8 @@ def test_confirmar_com_o_prazo_mudado_volta_com_o_novo(client, montar):
 # --- Depois do ato --------------------------------------------------------------------------------
 
 
-def test_depois_no_gps_diz_onde_ate_quando_e_leva_ao_aviso(client, montar, settings):
-    """FR-11940, FR-11941."""
+def test_depois_no_gps_diz_onde_ate_quando_e_que_o_aviso_esta_na_fila(client, montar):
+    """FR-11940, FR-11941; e o aviso da `214`, que nasce com a publicação."""
     edital = montar()
     ida = confirmar(client, edital, abrir(client, edital), **NO_GPS)["Location"]
 
@@ -314,8 +314,7 @@ def test_depois_no_gps_diz_onde_ate_quando_e_leva_ao_aviso(client, montar, setti
 
     assert "convocação feita e publicada" in pagina
     assert "Prazo para atender: até" in pagina
-    aviso = re.search(r'href="([^"]+)">Avisar a pessoa por e-mail', pagina).group(1)
-    assert client.get(aviso.replace("&amp;", "&")).status_code == 200
+    assert "1 aviso por e-mail na fila de envio." in pagina
     assert mail.outbox == []
 
 

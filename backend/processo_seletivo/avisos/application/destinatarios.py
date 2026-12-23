@@ -530,9 +530,10 @@ def _perfil_da_versao(convocacao):
 def _chamada_ja_avisada(edital, marco_id, lista_id, referencia):
     from processo_seletivo.avisos.models import Aviso
 
+    # **O automático da `214` também conta**: a pessoa já recebeu, e avisá-la de novo pede por quê.
     return Aviso.objects.filter(
         edital=edital,
-        origem=nomes.CHAMADA,
+        origem__in=(nomes.CHAMADA, nomes.CONVOCACAO),
         marco_id=marco_id,
         lista_id=lista_id,
         referencia_da_publicacao=referencia,

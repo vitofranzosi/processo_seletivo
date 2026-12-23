@@ -1706,6 +1706,22 @@ def situacoes_da_convocacao(f):
                 contagem=renuncias,
             )
         )
+    avisos_que_nao_sairam = f.get("avisos_que_nao_sairam") or 0
+    if avisos_que_nao_sairam:
+        # **Só na falha** (214, FR-11844): a pessoa pode não saber que foi convocada.
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=CONVOCACAO,
+                ato="Ver o aviso de convocação que não saiu"
+                if avisos_que_nao_sairam == 1
+                else f"Ver {avisos_que_nao_sairam} avisos de convocação que não saíram",
+                responsavel=CONDUZ,
+                razao="o prazo já está correndo",
+                url=com_ancora(url, f.get("primeiro_aviso_que_nao_saiu") or "chamadas"),
+                contagem=avisos_que_nao_sairam,
+            )
+        )
     # **A conferência antes de qualquer desfecho** (211, FR-11550). O não atendimento vinha
     # primeiro: na auditoria de 23/12/2026, "Registrar o não atendimento de 97" acima de "Conferir
     # os documentos de 82", sobre as mesmas pessoas. A ordem de emissão é a de Minhas atividades
@@ -3336,7 +3352,7 @@ class _Leitor:
     def _convocacao(self, perfil, marco, lista, apuracao, corte=None, governada=None, nome=""):
         from processo_seletivo.classificacao.application.corte import linha_do_quadro
         from processo_seletivo.classificacao.domain import faixa
-        from processo_seletivo.convocacao.application import fluxo
+        from processo_seletivo.convocacao.application import fluxo, situacao_dos_avisos
         from processo_seletivo.convocacao.application import selectors as convocacao
         from processo_seletivo.convocacao.domain import nomes
         from processo_seletivo.interface import conducao_da_convocacao
@@ -3391,6 +3407,14 @@ class _Leitor:
         ]
         documentos = self._documentos(linhas)
         confere = self.alcance.conduz or self._confere(perfil)
+        envios = situacao_dos_avisos.dos_avisos(
+            [lin["convocacao"] for lin in em_curso], agora=self.agora
+        )
+        sem_aviso = [
+            lin
+            for lin in em_curso
+            if (envio := envios.get(lin["convocacao"].id)) is not None and envio.pede_atencao
+        ]
         fatos = {
             "apuracao": apuracao,
             "impedimento": titulares.get("impedimento"),
@@ -3403,6 +3427,10 @@ class _Leitor:
             ),
             "primeira_renuncia": (
                 f"convocacao-{com_renuncia[0]['convocacao'].id}" if com_renuncia else ""
+            ),
+            "avisos_que_nao_sairam": len(sem_aviso),
+            "primeiro_aviso_que_nao_saiu": (
+                f"convocacao-{sem_aviso[0]['convocacao'].id}" if sem_aviso else ""
             ),
             "vencidos": len(vencidos.get("linhas") or []),
             "em_curso": len(em_curso),
@@ -3474,6 +3502,7 @@ class _Leitor:
             "vencidos",
             "individuais",
             "renuncias",
+            "avisos_que_nao_sairam",
         )
         if not sem_chamada or any(fatos.get(chave) for chave in antes):
             return None

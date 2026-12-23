@@ -212,7 +212,7 @@ terminal **do comando**, e não no do `runserver`. A chave `AVISOS_AOS_CANDIDATO
 por padrão em todo ambiente** desde 15/11, por decisão do usuário
 ([doc/decisao-avisos-ligados-por-padrao-2026-11-15.md](doc/decisao-avisos-ligados-por-padrao-2026-11-15.md));
 antes, produção a herdava desligada à espera da validação de LGPD. Ela vale para todas as origens —
-resultado, chamada, pendência e agenda —, e quem precisa desligá-la num ambiente sem correio pronto
+resultado, chamada, pendência, agenda e, desde a `214`, a convocação publicada, que avisa sozinha cada convocado —, e quem precisa desligá-la num ambiente sem correio pronto
 põe `AVISOS_AOS_CANDIDATOS=false`.
 
 **Os comunicados do Edital (192) e a suspensão e a retomada das inscrições (194) estão ligados em

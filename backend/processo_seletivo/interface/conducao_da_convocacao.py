@@ -378,62 +378,23 @@ def avisos_por_raiz(convocacoes, *, agora):
     convocação que outra corrigiu depois: a raiz é a da regra da condução (`raizes_das`), a mesma
     que a prévia do gesto usa, e cai na chamada que o cartão mostra.
     """
-    from django.conf import settings
-    from django.db.models import Prefetch
-
-    from processo_seletivo.avisos.application.selectors import tentativas_de
-    from processo_seletivo.avisos.domain import estado as estado_do_aviso
+    from processo_seletivo.avisos.application.selectors import ultimos_por_convocacao
     from processo_seletivo.avisos.domain import nomes as avisos
-    from processo_seletivo.avisos.models import (
-        DestinatarioDoAviso,
-        InterrupcaoDoAviso,
-        TentativaDeEnvio,
-    )
     from processo_seletivo.convocacao.application import documentos as documentos_app
 
     por_id = {c.id: c for c in convocacoes}
     if not por_id:
         return {}
-    destinatarios = (
-        DestinatarioDoAviso.objects.filter(
-            aviso__origem=avisos.PENDENCIA, convocacao_id__in=list(por_id)
-        )
-        .select_related("aviso", "aviso__interrupcao")
-        .prefetch_related(
-            Prefetch(
-                "tentativas",
-                queryset=TentativaDeEnvio.objects.select_related("resultado").order_by("numero"),
-            )
-        )
-        .order_by("aviso__solicitado_em", "id")
-    )
-    if not destinatarios:
+    lidos = ultimos_por_convocacao(por_id, origem=avisos.PENDENCIA, agora=agora)
+    if not lidos:
         return {}
-    raizes = documentos_app.raizes_das(
-        {d.convocacao_id: por_id[d.convocacao_id] for d in destinatarios}.values()
-    )
-    ultimos = {}
-    for destinatario in destinatarios:
-        ultimos[raizes[destinatario.convocacao_id].id] = destinatario
+    raizes = documentos_app.raizes_das(por_id[convocacao_id] for convocacao_id in lidos)
     resultado = {}
-    for raiz, destinatario in ultimos.items():
-        tentativas = tentativas_de(destinatario)
-        try:
-            interrompido = destinatario.aviso.interrupcao is not None
-        except InterrupcaoDoAviso.DoesNotExist:
-            interrompido = False
-        estado = estado_do_aviso.estado_do_destinatario(
-            elegibilidade=destinatario.elegibilidade,
-            endereco=destinatario.endereco,
-            tentativas=tentativas,
-            interrompido=interrompido,
-            solicitado_em=destinatario.aviso.solicitado_em,
-            agora=agora,
-            max_tentativas=settings.AVISOS_MAX_TENTATIVAS,
-            janela_horas=settings.AVISOS_JANELA_DE_DESPACHO_HORAS,
-        )
-        aceito_em = tentativas[-1].registrado_em if estado == avisos.ESTADO_ACEITA else None
-        resultado[raiz] = (destinatario, estado, aceito_em)
+    # Do mais antigo para o mais recente: na mesma chamada, vale o último pedido.
+    for convocacao_id, lido in sorted(
+        lidos.items(), key=lambda par: (par[1][0].aviso.solicitado_em, par[1][0].id)
+    ):
+        resultado[raizes[convocacao_id].id] = lido
     return resultado
 
 
