@@ -199,12 +199,15 @@ Confira se o `.env` do ifes-ads não ficou com a variável duplicada.
    ```
 3. Popule com editais publicados:
    - o `seed_demo` publica e retifica editais;
-   - os cenários de treinamento acrescentam C02 (inscrições abertas) e C10 (candidatos prontos para convocar).
+   - os cenários de treinamento acrescentam C02 (inscrições abertas), C10 (candidatos prontos para convocar)
+     e C14 (resultado definitivo, pronto para encerrar).
    ```bash
    docker compose exec app python manage.py seed_demo
    docker compose exec -e CENARIOS_DE_TREINAMENTO=true app python manage.py carregar_cenarios_de_treinamento \
-     --cenario C02 --cenario C10 --banco <DB_NAME do backend/.env>
+     --cenario C02 --cenario C10 --cenario C14 --banco <DB_NAME do backend/.env>
    ```
+   - Num banco que já tem a demonstração, o `seed_demo` sem argumentos colide com o código e o número dela.
+     Use outros, com o número de até dois dígitos: `seed_demo --codigo PS-DEMO-210 --numero 21`.
 4. Envie e confira a situação. Repita até não haver pendentes: cada execução envia no máximo 200 eventos e
    para de iniciar tentativas aos 45 segundos.
    ```bash
@@ -246,15 +249,26 @@ Depois de cada ato no GPS, rode `enviar_eventos_ao_ifes_ads` e confira no ifes-a
 | 4 | Com uma segunda inscrição do lead, ou no C10: a Presidência convoca, e se registram um aceite e uma desistência depois do aceite | Convocados e "ocupou a vaga" corretos; o desfecho vigente é a desistência |
 | 5 | Encerre ou cancele um edital (cenário C14, ou pela gestão) | A situação muda para ENCERRADO ou CANCELADO |
 
+- **Passo 2.** A retificação só é enviada quando passa a valer. A de vigência futura fica fora do envio até a
+  data, e o `seed_demo` cria uma assim.
+- **Passo 4, no C10.** O Edital pede documentos na convocação: o aceite só passa com o diploma e o comprovante
+  de residência conferidos como conformes. Na conferência, a Presidência abre cada arquivo antes de marcar
+  "conforme"; sem a abertura, o "conforme" é recusado, e sem os dois conformes o aceite é recusado com
+  `documentos_nao_conferidos`. Os documentos são entregues pelo convocado, no portal.
+
 ### 7.6 Resiliência
 
 - **ifes-ads fora do ar.** Pare o `runserver`, envie uma inscrição e rode o comando.
   - Esperado: `indisponivel`, sem alerta (saída 0), e a inscrição concluída normalmente no portal.
-  - Suba o ifes-ads de novo e rode o comando depois de 1 minuto: `aceito`.
+  - Suba o ifes-ads de novo e rode o comando logo em seguida: 0 tentativas, porque os eventos esperam o primeiro
+    degrau, de 1 minuto.
+  - Rode o comando depois de 1 minuto: `aceito`, sem liberar nada.
 - **Segredo errado.** Troque uma letra no arquivo do segredo do GPS e pratique um ato.
   - Esperado: `recusado` com `assinatura_invalida`, e o comando sai com erro. Em produção, é isso que dispara
     o `ps-alerta`.
-  - Restaure o segredo e libere os eventos:
+  - Restaure o segredo e rode o comando: 0 tentativas. A falha definitiva espera a liberação, e a situação lista
+    os eventos em `em_falha_definitiva`, por tipo.
+  - Libere os eventos, com um comando para cada tipo em falha:
     ```bash
     docker compose exec app python manage.py liberar_eventos_ao_ifes_ads --tipo <tipo> \
       --motivo "segredo restaurado" --por "<seu login>"
@@ -275,3 +289,4 @@ Depois de cada ato no GPS, rode `enviar_eventos_ao_ifes_ads` e confira no ifes-a
 | `recusado` com `resposta_fora_do_contrato` | falta `host.docker.internal` no `ALLOWED_HOSTS` do ifes-ads |
 | `fora_da_janela` | o relógio da VM do Docker atrasou depois de suspender o Windows; reinicie o Docker Desktop |
 | "integração desligada" | o `backend/.env` não foi relido; recrie o app (`--force-recreate`) |
+| aceite recusado com `documentos_nao_conferidos` | falta conferir um documento obrigatório como conforme (7.5, passo 4) |

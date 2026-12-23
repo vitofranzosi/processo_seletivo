@@ -44,5 +44,5 @@ Os caminhos são de `backend/tests/`. `D-` é do [research](research.md); "contr
 | SC-5201 | D-009 | T022 | ENT (entrega na primeira execução); a taxa real, na homologação (T053) |
 | SC-5202 | D-009, D-014 | T024, T045a | ENT (`a_volta_do_ifes_ads_acaba_com_a_espera`, `a_sonda_tenta_o_mais_antigo`, `so_a_falha_de_quando_o_destino_estava_fora_acaba_com_a_volta`) |
 | SC-5203 | D-007 | T047 | ENT (`cpf_e_email_nao_ficam_no_registro_nem_no_log`) |
-| SC-5204 | quickstart, §6 | T053 | pendente: depende da H17 do ifes-ads entregue |
+| SC-5204 | quickstart, §6 | T053 | pendente: a homologação no CEF-GPS. O teste local de ponta a ponta com a H17 (quickstart, §7: funil, resiliência e conferência) passou em 23/12/2026 |
 | SC-5205 | D-010 | T022, T023 | ENT (`cada_resposta_e_classificada_e_alerta_quando_deve`) |
