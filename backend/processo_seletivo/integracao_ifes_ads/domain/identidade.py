@@ -4,8 +4,13 @@
 chave primária de `EventoDeConversao` em vez de criarem dois eventos, e é ele que o ifes-ads usa
 para responder `ja_recebido` à repetição.
 
-**O namespace é constante e nunca muda.** Trocá-lo mudaria o `id_evento` de todo ato ainda não
-entregue, e o ifes-ads contaria de novo o que já contou.
+**O namespace é constante e nunca muda.** O texto dele é só um nome, e não uma rota: nenhuma
+requisição vai a esse endereço, e a rota do ifes-ads pode mudar sem tocar nele. O `id_evento` fica
+gravado na descoberta, e por isso trocar o namespace não mudaria os eventos já registrados. O risco
+é o ato **descoberto de novo** depois de entregue, por exemplo numa restauração do banco do GPS a
+partir de um backup anterior ao envio: com o mesmo namespace ele volta com o mesmo `id_evento`, e o
+ifes-ads responde `ja_recebido`; com outro, o ifes-ads o contaria duas vezes. Mudar o esquema, se um
+dia for preciso, é um `v2` combinado com o ifes-ads.
 """
 
 import uuid

@@ -12,8 +12,8 @@
 3. **Segredo:**
    - gerar 32 bytes aleatórios (`openssl rand -hex 32`);
    - entregar o valor à equipe do ifes-ads por canal seguro, nunca por e-mail nem em chamado;
-   - lá ele vai em `CONVERSOES_HMAC_SEGREDO`.
-4. **Rede:** pedir que o Apache do ifes-ads libere `/api/v1/conversoes/` para o IP de saída do servidor do GPS.
+   - lá ele vai em `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO`.
+4. **Rede:** pedir que o Apache do ifes-ads libere `/api/v1/processo-seletivo/eventos/` para o IP de saída do servidor do GPS.
 5. **NTP:** conferir a sincronia de relógio no servidor do GPS (`timedatectl` deve dizer
    `System clock synchronized: yes`). O ifes-ads recusa requisições com mais de 5 minutos de diferença.
 
@@ -30,7 +30,7 @@ No `app.env`:
 
 ```bash
 IFES_ADS_CONVERSOES=false                                   # liga só depois do passo 1
-IFES_ADS_CONVERSOES_URL=https://<ifes-ads>/api/v1/conversoes/eventos/
+IFES_ADS_CONVERSOES_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
 IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO=/etc/processoseletivo/ifes-ads-conversoes.segredo
 IFES_ADS_CONVERSOES_DESDE=<instante ANTERIOR à primeira publicação de edital em produção, ISO 8601 com fuso>
 ```
@@ -96,7 +96,8 @@ sudo -u processoseletivo /usr/local/sbin/ps-manage liberar_eventos_ao_ifes_ads \
 
 ## 5. Trocar o segredo
 
-1. A equipe do ifes-ads configura o novo segredo como atual e mantém o antigo como anterior.
+1. A equipe do ifes-ads configura o novo segredo como atual (`INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO`) e
+   mantém o antigo como anterior (`INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO_ANTERIOR`).
 2. Aqui, grava-se o novo segredo no arquivo. Ele é lido a cada execução, então não há reinício.
 3. A equipe do ifes-ads remove o anterior.
 
@@ -113,3 +114,147 @@ No CEF-GPS, com o ifes-ads de homologação e o marco no passado recente:
    tudo entregue.
 6. Procurar os CPFs e e-mails sintéticos nos logs do `ps-ifes-ads` e nas tabelas `integracao_ifes_ads_*`. Não devem
    aparecer.
+
+## 7. Teste de ponta a ponta local, antes do merge
+
+Os dois sistemas na mesma máquina, com Windows e Docker Desktop:
+
+- o **GPS** sobe no Docker Compose, em `localhost:8000`;
+- o **ifes-ads**, na branch da H17, roda no host, em `localhost:8001`, para não disputar a porta 8000.
+
+O contêiner do GPS chega ao host por `host.docker.internal`. Os comandos são do Git Bash.
+
+**Não use envio real de campanha no ifes-ads.** O banco local dele pode ter leads de verdade. O contato da
+campanha é criado direto no shell (passo 4).
+
+### 7.1 O segredo
+
+O segredo é gravado nos dois lados sem aparecer na tela:
+
+```bash
+SEGREDO=$(openssl rand -hex 32)          # 64 caracteres; os dois lados exigem 32 bytes ou mais
+
+# GPS: arquivo em backend/.secrets/, ignorado pelo git e montado em /run/secrets no contêiner
+printf %s "$SEGREDO" > /d/repositorios/processo_seletivo/backend/.secrets/ifes-ads-conversoes.segredo
+
+# ifes-ads: variável no .env
+printf '\nINTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=%s\n' "$SEGREDO" >> /d/repositorios/ifes-ads/.env
+unset SEGREDO
+```
+
+Confira se o `.env` do ifes-ads não ficou com a variável duplicada.
+
+### 7.2 O ifes-ads
+
+1. No `.env` do ifes-ads, acrescente `host.docker.internal` ao `ALLOWED_HOSTS`. Sem ele, o Django responde
+   400, e o GPS registra `recusado` com `resposta_fora_do_contrato`.
+2. Suba o banco e a fila, aplique as migrations da H17 e rode o servidor em todas as interfaces:
+   ```bash
+   cd /d/repositorios/ifes-ads
+   docker compose up -d db rabbitmq
+   python manage.py migrate
+   python manage.py runserver 0.0.0.0:8001
+   ```
+3. Em outro terminal, confira a rota:
+   ```bash
+   curl -s -X POST http://localhost:8001/api/v1/processo-seletivo/eventos/ -d '{}'
+   ```
+   - `horario_fora_da_janela` (401): a rota está no ar e o segredo foi lido. A requisição não tem horário,
+     e por isso é esse o erro.
+   - `integracao_desligada` (503): o segredo não foi lido ou é curto demais.
+
+### 7.3 O GPS
+
+1. No `backend/.env`:
+   ```bash
+   IFES_ADS_CONVERSOES=true
+   IFES_ADS_CONVERSOES_URL=http://host.docker.internal:8001/api/v1/processo-seletivo/eventos/
+   IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO=/run/secrets/ifes-ads-conversoes.segredo
+   IFES_ADS_CONVERSOES_DESDE=2026-01-01T00:00:00-03:00
+   ```
+   - `http://` só é aceito fora de produção.
+   - Com um marco tão antigo, tudo o que a demonstração e os cenários criarem é enviado.
+2. Recrie o app. O entrypoint aplica a migration da integração, e o log diz `97 de 97`:
+   ```bash
+   cd /d/repositorios/processo_seletivo
+   docker compose up -d --force-recreate app
+   docker compose logs app | grep "tabelas append-only"
+   ```
+3. Popule com editais publicados:
+   - o `seed_demo` publica e retifica editais;
+   - os cenários de treinamento acrescentam C02 (inscrições abertas) e C10 (candidatos prontos para convocar).
+   ```bash
+   docker compose exec app python manage.py seed_demo
+   docker compose exec -e CENARIOS_DE_TREINAMENTO=true app python manage.py carregar_cenarios_de_treinamento \
+     --cenario C02 --cenario C10 --banco <DB_NAME do backend/.env>
+   ```
+4. Envie e confira a situação. Repita até não haver pendentes: cada execução envia no máximo 200 eventos e
+   para de iniciar tentativas aos 45 segundos.
+   ```bash
+   docker compose exec app python manage.py enviar_eventos_ao_ifes_ads
+   docker compose exec app python manage.py situacao_dos_eventos_ao_ifes_ads
+   ```
+   No ifes-ads, o menu **Conversões por edital** passa a listar os editais.
+
+### 7.4 A campanha no ifes-ads
+
+1. No `python manage.py shell` do ifes-ads, crie a campanha, o anúncio, o lead e o contato. O contato é
+   marcado como enviado ontem: a atribuição exige contato **antes** do envio da inscrição.
+   ```python
+   from datetime import timedelta
+   from django.contrib.auth import get_user_model
+   from django.utils import timezone
+   from apps.ifes_ads_core.models import Anuncio, Campanha, Lead, SegmentacaoAnuncio
+
+   u = get_user_model().objects.filter(is_superuser=True).first()
+   c = Campanha.objects.create(titulo="E2E 210", descricao="teste local", usuario=u)
+   a = Anuncio.objects.create(titulo="E2E 210", usuario=u, campanha=c)
+   lead = Lead.objects.create(nome="Teste", sobrenome="E2E", email="e2e-210@exemplo.com", cpf="52998224725")
+   SegmentacaoAnuncio.objects.create(anuncio=a, lead=lead, contato_utilizado=lead.email,
+       status_envio="enviado", data_envio=timezone.now() - timedelta(days=1))
+   print(c.id)
+   ```
+2. Na tela da campanha **E2E 210**, ligue-a ao edital com inscrições abertas. O campo de editais é uma busca, e o
+   edital só aparece depois do primeiro envio (7.3, passo 4).
+
+### 7.5 O funil
+
+Depois de cada ato no GPS, rode `enviar_eventos_ao_ifes_ads` e confira no ifes-ads.
+
+| # | No GPS | No ifes-ads |
+|---|---|---|
+| 1 | No portal (`/selecoes/`), entre com `e2e-210@exemplo.com` (o código chega no mailpit, `localhost:8025`) e envie uma inscrição no edital ligado, com o CPF `529.982.247-25` | Em **Conversões por edital**, 1 inscrição atribuída à campanha. Em `/conversoes/campanha/<id>/leads/`, o lead, vinculado pelo CPF |
+| 2 | Retifique o título do edital | O retrato muda de título |
+| 3 | Cancele a inscrição pelo portal | O total de cancelamentos sobe |
+| 4 | Com uma segunda inscrição do lead, ou no C10: a Presidência convoca, e se registram um aceite e uma desistência depois do aceite | Convocados e "ocupou a vaga" corretos; o desfecho vigente é a desistência |
+| 5 | Encerre ou cancele um edital (cenário C14, ou pela gestão) | A situação muda para ENCERRADO ou CANCELADO |
+
+### 7.6 Resiliência
+
+- **ifes-ads fora do ar.** Pare o `runserver`, envie uma inscrição e rode o comando.
+  - Esperado: `indisponivel`, sem alerta (saída 0), e a inscrição concluída normalmente no portal.
+  - Suba o ifes-ads de novo e rode o comando depois de 1 minuto: `aceito`.
+- **Segredo errado.** Troque uma letra no arquivo do segredo do GPS e pratique um ato.
+  - Esperado: `recusado` com `assinatura_invalida`, e o comando sai com erro. Em produção, é isso que dispara
+    o `ps-alerta`.
+  - Restaure o segredo e libere os eventos:
+    ```bash
+    docker compose exec app python manage.py liberar_eventos_ao_ifes_ads --tipo <tipo> \
+      --motivo "segredo restaurado" --por "<seu login>"
+    ```
+  - Rode o comando de novo: `aceito`, sem duplicar nada no ifes-ads.
+- **Repetição.** Rode o comando várias vezes seguidas. Nada é reenviado, e os totais do ifes-ads não mudam.
+
+### 7.7 Conferência
+
+- **Situação limpa:** `situacao_dos_eventos_ao_ifes_ads` sem pendentes nem falhas definitivas.
+- **Nenhum dado pessoal nos logs do GPS:** `docker compose logs app | grep -cE "52998224725|e2e-210@"` dá 0.
+- **No ifes-ads,** o CPF e os e-mails da inscrição não ficam gravados. Só o vínculo entre a inscrição e o
+  lead é guardado.
+
+| Sintoma no GPS | Causa provável |
+|---|---|
+| `indisponivel` com `URLError` | o ifes-ads não está em `0.0.0.0:8001`, ou a URL está errada |
+| `recusado` com `resposta_fora_do_contrato` | falta `host.docker.internal` no `ALLOWED_HOSTS` do ifes-ads |
+| `fora_da_janela` | o relógio da VM do Docker atrasou depois de suspender o Windows; reinicie o Docker Desktop |
+| "integração desligada" | o `backend/.env` não foi relido; recrie o app (`--force-recreate`) |

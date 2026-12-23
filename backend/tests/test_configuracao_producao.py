@@ -175,7 +175,7 @@ def _integracao_ifes_ads(tmp_path, **alteracoes):
     segredo.write_text("s" * 48, encoding="utf-8")
     return {
         "IFES_ADS_CONVERSOES": "true",
-        "IFES_ADS_CONVERSOES_URL": "https://ads.ifes.edu.br/api/v1/conversoes/eventos/",
+        "IFES_ADS_CONVERSOES_URL": "https://ads.ifes.edu.br/api/v1/processo-seletivo/eventos/",
         "IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO": str(segredo),
         "IFES_ADS_CONVERSOES_DESDE": "2027-01-04T00:00:00-03:00",
         **alteracoes,
@@ -187,7 +187,10 @@ def test_a_integracao_com_o_ifes_ads_vem_desligada_e_liga_com_os_tres_itens(tmp_
     assert _carregar().IFES_ADS_CONVERSOES is False
     ligada = _carregar(**_integracao_ifes_ads(tmp_path))
     assert ligada.IFES_ADS_CONVERSOES is True
-    assert ligada.IFES_ADS_CONVERSOES_URL == "https://ads.ifes.edu.br/api/v1/conversoes/eventos/"
+    assert (
+        ligada.IFES_ADS_CONVERSOES_URL
+        == "https://ads.ifes.edu.br/api/v1/processo-seletivo/eventos/"
+    )
 
 
 @pytest.mark.parametrize(

@@ -33,7 +33,7 @@ class ServidorDoContrato:
     @property
     def url(self):
         host, porta = self._servidor.server_address[:2]
-        return f"http://{host}:{porta}/api/v1/conversoes/eventos/"
+        return f"http://{host}:{porta}/api/v1/processo-seletivo/eventos/"
 
     def tipos(self):
         return [corpo["tipo"] for corpo in self.recebidos]
@@ -119,4 +119,4 @@ def porta_fechada():
     with socket.socket() as sonda:
         sonda.bind(("127.0.0.1", 0))
         porta = sonda.getsockname()[1]
-    return f"http://127.0.0.1:{porta}/api/v1/conversoes/eventos/"
+    return f"http://127.0.0.1:{porta}/api/v1/processo-seletivo/eventos/"

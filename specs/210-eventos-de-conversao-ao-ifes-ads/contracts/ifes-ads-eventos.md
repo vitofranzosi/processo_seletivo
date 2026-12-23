@@ -18,7 +18,7 @@ Este contrato é a fonte única do acordo entre o ifes-ads (H17) e o processo se
 ## Requisição
 
 ```
-POST /api/v1/conversoes/eventos/
+POST /api/v1/processo-seletivo/eventos/
 Content-Type: application/json; charset=utf-8
 X-IfesAds-Cliente: processo-seletivo
 X-IfesAds-Timestamp: 1766487790
@@ -94,7 +94,7 @@ X-IfesAds-Assinatura: v1=5f0c…(64 hexadecimais)
 ```
 
 - `cpf`: 11 dígitos, sem máscara. Só isso é motivo de `400`. Se o dígito verificador não fechar, a inscrição é aceita e o vínculo usa só os e-mails, porque nenhum lead guarda CPF inválido.
-- `emails`: de 0 a 10 endereços, já em minúsculas e sem repetição. São o e-mail da inscrição mais os e-mails confirmados da conta, com o principal primeiro. A lista pode vir vazia, porque uma conta criada por reconciliação pode não ter e-mail confirmado; o CPF é sempre obrigatório.
+- `emails`: de 0 a 10 endereços, já em minúsculas e sem repetição. São o e-mail da inscrição mais os e-mails confirmados da conta, com o principal primeiro. A lista pode vir vazia, porque uma conta criada por reconciliação pode não ter e-mail confirmado; o CPF é sempre obrigatório. Só a estrutura gera `400`: um valor que não é lista, ou uma lista com mais de 10 itens. Um item que não é texto ou não é um e-mail válido é descartado, e a inscrição é gravada com os demais.
 - `edital` vai junto para que o ifes-ads funcione mesmo que o `edital_atualizado` ainda não tenha chegado.
 - **Não vão:** nome, data de nascimento, telefone, modalidade de concorrência, documentos e respostas do formulário.
 - O ifes-ads usa `cpf` e `emails` **só** para encontrar os leads, dentro da requisição, e não os grava.
@@ -171,3 +171,13 @@ Enviado para **cada** desfecho, inclusive os que sucedem outro (por exemplo, um 
 
 - Um segredo de pelo menos 32 bytes aleatórios, entregue por canal seguro, nunca por e-mail nem em repositório.
 - **Troca do segredo:** o ifes-ads aceita o segredo atual e um anterior. A troca é: (1) configurar o novo segredo como atual no ifes-ads e manter o antigo como anterior; (2) trocar o segredo no GPS; (3) remover o anterior no ifes-ads.
+
+## Ajustes na v1 antes da primeira produção
+
+O contrato congelou com a aprovação do plano. Os ajustes abaixo entraram na própria v1, sem `versao: 2`, porque nenhum dos dois lados tinha ido a produção e não havia eventos gravados. Daqui em diante, vale a regra de versão do início deste documento.
+
+| Data | Ajuste | Impacto no GPS |
+|---|---|---|
+| 23/12/2026 | CPF com dígito verificador errado é aceito; o vínculo usa só os e-mails | Nenhum no código; atualizar a cópia do contrato |
+| 23/12/2026 | Um e-mail inválido na lista é descartado; só a estrutura (não ser lista, ou ter mais de 10 itens) gera `400` | Nenhum no código; atualizar a cópia do contrato |
+| 23/12/2026 | A rota passou de `/api/v1/conversoes/eventos/` para `/api/v1/processo-seletivo/eventos/` | Valor de `IFES_ADS_CONVERSOES_URL`, testes e documentação; a assinatura não inclui o caminho |

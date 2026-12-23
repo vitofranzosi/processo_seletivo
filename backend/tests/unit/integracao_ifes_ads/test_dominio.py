@@ -41,7 +41,10 @@ def test_o_mesmo_ato_da_sempre_o_mesmo_id_evento():
 
 
 def test_o_namespace_e_o_do_data_model_e_nunca_muda():
-    """Trocá-lo mudaria o `id_evento` de todo ato pendente, e o ifes-ads contaria de novo."""
+    """O ato descoberto de novo, depois de uma restauração, volta com o mesmo `id_evento`.
+
+    Com outro namespace, ele chegaria ao ifes-ads com outro id e seria contado duas vezes.
+    """
     assert NAMESPACE_CONVERSOES == uuid.uuid5(
         uuid.NAMESPACE_URL, "https://gps.ifes.edu.br/conversoes/v1"
     )

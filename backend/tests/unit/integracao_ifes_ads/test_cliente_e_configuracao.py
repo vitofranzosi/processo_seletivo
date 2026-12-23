@@ -18,7 +18,10 @@ SEGREDO = "s" * 40
 
 
 def _como_o_ifes_ads_confere(segredo, timestamp, corpo):
-    """`apps/ifes_ads_conversao/services/assinatura.py::assinar`, da H17, transcrita."""
+    """A `assinar` da H17, transcrita.
+
+    `apps/ifes_ads_integracao_processo_seletivo/services/assinatura.py`, no ifes-ads.
+    """
     mensagem = timestamp.encode("ascii") + b"." + corpo
     return "v1=" + hmac.new(segredo, mensagem, hashlib.sha256).hexdigest()
 
@@ -101,7 +104,7 @@ def ligada(settings, tmp_path):
     arquivo = tmp_path / "segredo"
     arquivo.write_text(SEGREDO + "\n", encoding="utf-8")
     settings.IFES_ADS_CONVERSOES = True
-    settings.IFES_ADS_CONVERSOES_URL = "https://ifes-ads.exemplo/api/v1/conversoes/eventos/"
+    settings.IFES_ADS_CONVERSOES_URL = "https://ifes-ads.exemplo/api/v1/processo-seletivo/eventos/"
     settings.IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO = str(arquivo)
     settings.IFES_ADS_CONVERSOES_DESDE = "2027-01-01T00:00:00-03:00"
     return arquivo
