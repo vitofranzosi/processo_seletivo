@@ -29,7 +29,7 @@ from tests.interface.test_convocacao_em_fluxo import VENCIMENTO, campos_da_confe
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
-CONFERENCIA = "Confira antes de convocar"
+CONFERENCIA = "Confira e confirme. Nada foi gravado"
 
 
 def _cenario(gestor, api_client, manager_headers, process_payload, **extra):
@@ -122,16 +122,16 @@ def test_a_conferencia_diz_a_pessoa_a_especie_o_texto_e_o_prazo(
 
     pagina = _pedir(client, edital, proxima["id"]).content.decode()
 
-    assert "Será convocada, para vaga inicial" in pagina
-    assert f"{proxima['protocolo']} — {proxima['nome']} · 1ª na fila" in pagina
-    assert "a pessoa está entre as vagas da apuração vigente" in pagina
+    # Desde a `215`, em palavras correntes (FR-11901, FR-11903).
+    assert f"<h1>Convocar {proxima['nome']}</h1>" in pagina
+    assert f"Inscrição {proxima['protocolo']}" in pagina
+    assert "Está entre as vagas" in pagina and "É a próxima pessoa da fila." in pagina
     assert "Convocação para vaga inicial" in pagina
     assert "Assunto:" in pagina
     assert LINK_NA_CONFERENCIA in pagina
-    assert "informado neste ato" in pagina
-    # Desde a `159`, o botão diz também a publicação da relação (FR-6803).
-    assert f"Convocar {proxima['nome']}, enviar 1 mensagem e publicar a relação</button>" in pagina
-    assert "Cancelar e voltar" in pagina
+    assert "Informado por você" in pagina
+    assert f"Convocar {proxima['nome']} e enviar a mensagem</button>" in pagina
+    assert ">Cancelar</a>" in pagina
     assert "Passa à frente de" not in pagina
 
 
@@ -148,7 +148,7 @@ def test_confirmada_a_chamada_acontece_uma_vez(client, seletor_ligado, cenario_d
     assert Convocacao.objects.count() == 1
     assert len(mail.outbox) == 1
     pagina = client.get(primeira["Location"]).content.decode()
-    assert "Convocação praticada" in pagina
+    assert "convocação feita" in pagina
 
 
 def test_o_texto_que_mudou_volta_a_conferencia_sem_ato(client, seletor_ligado, cenario_da_tela):
@@ -253,11 +253,11 @@ def test_por_publicacao_a_conferencia_nao_promete_envio(
 
     pagina = _pedir(client, edital, proxima["id"]).content.decode()
 
-    assert "Nenhuma mensagem sai neste ato" in pagina
+    assert "Nenhum e-mail sai sozinho" in pagina
     assert "Assunto:" not in pagina
-    # Desde a `159`, um botão por veículo, e nenhum presumido (D-006).
-    assert f"Convocar {proxima['nome']} e publicar no GPS</button>" in pagina
-    assert f"Convocar {proxima['nome']} (a publicação será registrada depois)</button>" in pagina
+    # Desde a `215`, um botão, e o lugar é escolha da página (FR-11910, FR-11931).
+    assert pagina.count('value="confirmar"') == 1
+    assert f">Convocar {proxima['nome']}<span" in pagina
 
 
 @pytest.mark.parametrize(("subject", "papeis"), [("auditora", ["auditor"]), ("x", ["elaborador"])])
@@ -321,9 +321,9 @@ def test_a_chamada_para_regularizar_passa_pela_mesma_conferencia(
     conferencia = _pedir(client, edital, primeiro, especie=nomes.PARA_REGULARIZAR)
     pagina = conferencia.content.decode()
 
-    assert "Será convocada, para regularizar o indeferimento" in pagina
-    assert "1ª na ordem dos indeferidos" in pagina
-    assert "Regulariza o Resultado indeferido em" in pagina
+    assert "Regulariza um indeferimento" in pagina
+    assert "É a próxima pessoa a regularizar." in pagina
+    assert "Regulariza o resultado indeferido em" in pagina
     assert Convocacao.objects.count() == 0
 
     _confirmar(client, edital, conferencia)

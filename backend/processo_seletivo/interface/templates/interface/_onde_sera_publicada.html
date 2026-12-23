@@ -1,0 +1,25 @@
+{% load interface_extras %}{% comment %}
+Onde a convocação por publicação sai (215, FR-11910 a FR-11918, R-002): a resposta do último ato do
+Edital, dita com quem a deu e com *Alterar* recolhido, ou a pergunta.
+
+**Os rádios existem sempre no formulário**, dentro do bloco fechado ou à vista: é o valor deles que
+segue, e por isso alterar não perde nada nem pede outra página. Aberto o bloco, a linha dita some.
+
+Recebe: `lugar` (de `_lugar_da_publicacao`), `escolha`, `autoridade_escolhida`, `sufixo` e
+`recusa_do_campo`.
+{% endcomment %}
+<div class="onde-sera-publicada">
+  {% if lugar.mudou %}<p class="aviso">O Edital mudou desde a última convocação. Diga de novo onde ele manda publicar.</p>{% endif %}
+  {% if lugar.reaproveitado and recusa_do_campo.campo != "declaracao_do_veiculo" %}
+  {% with vigente=lugar.vigente %}
+  <p class="lugar-dito">{% if vigente.no_gps %}<strong>Na página desta seleção, no GPS</strong> É o ato oficial de convocação.<span class="origem">«{{ vigente.item }}», informado por {% nome_de_pessoa vigente.informado_por %} em {{ vigente.informado_em|date:"d/m/Y" }}, na {{ vigente.numero }}ª publicação de convocados.</span>{% else %}<strong>Em outro lugar, fora do GPS</strong> Você publica lá e registra aqui depois.<span class="origem">Como na última convocação deste Edital, de {% nome_de_pessoa vigente.informado_por %}, em {{ vigente.informado_em|date:"d/m/Y" }}.</span>{% endif %}</p>
+  {% endwith %}
+  <details class="alterar alterar-o-lugar"><summary>Alterar onde será publicada</summary>
+    {% include "interface/_opcoes_do_lugar.html" %}
+  </details>
+  {% else %}
+  {% include "interface/_opcoes_do_lugar.html" %}
+  {% endif %}
+  <div class="so-no-gps">{% if recusa_do_campo.campo == "autoridade" %}{% include "interface/_quem_assina.html" with recusada=True %}{% else %}{% include "interface/_quem_assina.html" %}{% endif %}</div>
+  <p class="aviso so-fora">Até você registrar onde e quando publicou, o prazo não conta e a pessoa não vê a convocação.</p>
+</div>

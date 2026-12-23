@@ -4,9 +4,8 @@
 com que espécie, de onde veio cada valor, e que abrir a página não pratica nada.
 """
 
-import html
-import re
 from datetime import timedelta
+from html.parser import HTMLParser
 from unittest import mock
 
 import pytest
@@ -59,14 +58,49 @@ def conferir_titulares(client, edital, assinatura, **extra):
     return client.post(reverse("interface:convocar-titulares", args=[edital.id, MARCO]), dados)
 
 
+class _Formulario(HTMLParser):
+    """O que o navegador enviaria do formulário da conferência: ocultos, digitados e marcados."""
+
+    def __init__(self):
+        super().__init__()
+        self.campos, self._dentro, self._texto, self._lista = {}, False, None, None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "form":
+            self._dentro = "confirmar" in (a.get("class") or "").split()
+        if not self._dentro:
+            return
+        if tag == "input" and a.get("name"):
+            if a.get("type") not in ("radio", "checkbox") or "checked" in a:
+                self.campos[a["name"]] = a.get("value") or ""
+        elif tag == "textarea":
+            self._texto = a["name"]
+            self.campos[a["name"]] = ""
+        elif tag == "select":
+            self._lista = a["name"]
+            self.campos.setdefault(a["name"], "")
+        elif tag == "option" and self._lista and "selected" in a:
+            self.campos[self._lista] = a.get("value") or ""
+
+    def handle_endtag(self, tag):
+        if tag == "form":
+            self._dentro = False
+        elif tag == "textarea":
+            self._texto = None
+        elif tag == "select":
+            self._lista = None
+
+    def handle_data(self, dado):
+        if self._texto:
+            self.campos[self._texto] += dado
+
+
 def campos_da_conferencia(resposta):
     """Os campos do formulário da conferência, como o navegador os enviaria."""
-    pagina = resposta.content.decode()
-    bloco = pagina.split('class="confirmar">', 1)[1].split("</form>", 1)[0]
-    campos = dict(re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)"', bloco))
-    texto = re.search(r'<textarea[^>]*name="complemento"[^>]*>(.*?)</textarea>', bloco, re.S)
-    campos["complemento"] = texto.group(1)
-    return {chave: html.unescape(valor) for chave, valor in campos.items()}
+    leitor = _Formulario()
+    leitor.feed(resposta.content.decode())
+    return leitor.campos
 
 
 def postar_titulares(client, edital, assinatura, **extra):
@@ -124,7 +158,7 @@ def test_o_gesto_convoca_e_conta_o_que_a_comunicacao_fez(client, seletor_ligado,
 
     assert Convocacao.objects.count() == 2
     assert len(mail.outbox) == 2
-    assert "2 convocações praticadas num ato só" in pagina
+    assert "2 convocações feitas" in pagina
     assert "2 mensagens de convocação enviadas" in pagina
     for proibida in ("recebida em", "recebido em", "entregue em"):
         assert proibida not in pagina.lower()

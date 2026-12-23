@@ -36,7 +36,6 @@ class Canal:
     sem_comunicacao_no_vencido: str
     emitir: str
     emitir_de_novo: str
-    a_partir_de: str
     sai_no_ato: str
     estado_indeterminado: str
     nao_iniciado_na_correcao: str
@@ -68,7 +67,6 @@ MENSAGEM = Canal(
     sem_comunicacao_no_vencido="porque a mensagem de convocação não foi enviada com sucesso",
     emitir="Enviar a mensagem de convocação",
     emitir_de_novo="Enviar a mensagem de convocação de novo",
-    a_partir_de="a partir do envio da mensagem de convocação",
     sai_no_ato="A mensagem de convocação sai no mesmo ato.",
     estado_indeterminado=(
         "a mensagem pode ter saído sem registro. Confira o histórico antes de enviar de novo"
@@ -107,10 +105,7 @@ PUBLICACAO = Canal(
     sem_comunicacao_no_vencido="porque a publicação ainda não foi registrada",
     emitir="Registrar a publicação",
     emitir_de_novo="Registrar outra publicação",
-    a_partir_de="a partir do registro da publicação",
-    sai_no_ato=(
-        "A publicação, você registra depois; o candidato só vê a convocação a partir do registro."
-    ),
+    sai_no_ato="Na conferência você diz onde a convocação será publicada, e o prazo corre dela.",
     estado_indeterminado=(
         "o registro da publicação pode ter sido gravado. Confira o histórico antes de registrar "
         "de novo"

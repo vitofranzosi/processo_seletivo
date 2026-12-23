@@ -19,7 +19,7 @@ cima diria *"falta 1 dia"* a quem tem onze horas. A contagem nunca arredonda par
 """
 
 from dataclasses import dataclass
-from datetime import datetime, tzinfo
+from datetime import datetime, timedelta, tzinfo
 
 #: Segunda a domingo, na ordem de `date.weekday()`: por extenso e em minúsculas (FR-3874).
 DIAS_DA_SEMANA = (
@@ -112,4 +112,50 @@ def apresentar(vencimento: datetime, agora: datetime, fuso: tzinfo) -> PrazoApre
     )
 
 
-__all__ = ["DIAS_DA_SEMANA", "PrazoApresentado", "apresentar"]
+#: Menos que isto é prazo curto na conferência de convocar (215, FR-11925): decisão do usuário de
+#: 23/12/2026, a mesma régua do lembrete. **Horas corridas**: o sistema não conta dias úteis.
+PRAZO_CURTO = timedelta(hours=48)
+
+
+def _quantos(numero, singular, plural):
+    return f"{numero} {singular if numero == 1 else plural}"
+
+
+def tempo_ate(vencimento: datetime, agora: datetime) -> str:
+    """Quanto falta, para quem confere um ato: *"40 minutos"*, *"1 dia e 3 horas"*, *"7 dias"*.
+
+    **Não é a `contagem`**, que o candidato lê em dias de calendário. Aqui a pergunta é outra,
+    "digitei a data certa?", e "termina hoje" não distingue quarenta minutos de dez horas. Vazio
+    quando já venceu.
+    """
+    falta = vencimento - agora
+    if falta <= timedelta(0):
+        return ""
+    if falta < timedelta(minutes=1):
+        return "menos de 1 minuto"
+    minutos = int(falta.total_seconds() // 60)
+    if minutos < 60:
+        return _quantos(minutos, "minuto", "minutos")
+    horas = minutos // 60
+    if horas < 24:
+        return _quantos(horas, "hora", "horas")
+    if horas < 48:
+        resto = horas - 24
+        return f"1 dia e {_quantos(resto, 'hora', 'horas')}" if resto else "1 dia"
+    # Daqui em diante, o dia mais próximo: quem digitou uma data a sete dias lê sete, e não os seis
+    # que a truncagem daria um minuto depois.
+    return f"{round(falta.total_seconds() / 86400)} dias"
+
+
+def curto(vencimento: datetime, agora: datetime) -> bool:
+    return timedelta(0) < vencimento - agora < PRAZO_CURTO
+
+
+__all__ = [
+    "DIAS_DA_SEMANA",
+    "PRAZO_CURTO",
+    "PrazoApresentado",
+    "apresentar",
+    "curto",
+    "tempo_ate",
+]

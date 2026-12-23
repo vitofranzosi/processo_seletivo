@@ -52,6 +52,7 @@ def test_o_enter_no_item_do_edital_nao_convoca_e_o_botao_convoca(
         (timezone.localtime() + timedelta(days=5)).strftime("%Y-%m-%dT%H:%M")
     )
     formulario.locator("button[type=submit]").click()
+    pagina.get_by_label("Na página desta seleção").check()
     pagina.locator("select[name=autoridade]").select_option(value=str(AUTORIDADE_DO_RESULTADO))
     item = pagina.locator("input[name=declaracao_do_veiculo]")
 
@@ -63,7 +64,7 @@ def test_o_enter_no_item_do_edital_nao_convoca_e_o_botao_convoca(
     assert item.input_value() == "item 7.2 do Edital", "a página não saiu do lugar"
     assert Convocacao.objects.count() == PublicacaoDeConvocados.objects.count() == 0
 
-    pagina.locator("button[value=confirmar-gps]").click()
-    pagina.get_by_text("Convocação praticada").wait_for()
+    pagina.locator("button[value=confirmar]").click()
+    pagina.get_by_text("convocação feita e publicada").wait_for()
 
     assert PublicacaoDeConvocados.objects.get().declaracao_do_veiculo == "item 7.2 do Edital"

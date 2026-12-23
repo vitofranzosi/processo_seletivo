@@ -1,0 +1,52 @@
+/* A conferência antes de convocar (215, UX-3500, UX-3503): as respostas ocupam a largura, na ordem de
+   quem confirma. Era a folha da agenda e desta tela juntas; a agenda (167) ficou com a de antes. */
+form.conferencia-da-convocacao{background:none;border:0;padding:0;margin:0}
+
+.resumo-da-convocacao>dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e-6);
+  margin:0}
+.resumo-da-convocacao>dl>div{display:block;margin:0}
+.resumo-da-convocacao>dl>div+div{border-left:1px solid var(--linha);padding-left:var(--e-6)}
+.resumo-da-convocacao dt{font-size:.8125rem;font-weight:600;color:var(--texto-fraco)}
+.resumo-da-convocacao dd{font-size:.9375rem;overflow-wrap:anywhere}
+.resumo-da-convocacao dd>strong{display:block;font-size:1.0625rem;line-height:1.35}
+.resumo-da-convocacao .alterar{margin-bottom:0}
+
+.pessoas-do-ato,.caso-proprio{margin:var(--e-4) 0 0;padding:var(--e-3) 0 0;
+  border-top:1px solid var(--linha);font-size:.9375rem}
+.pessoas-do-ato h2{font-size:1rem;margin:0 0 .35rem}
+.pessoas-do-ato ol,.pessoas-do-ato ul{margin:0 0 .75rem;padding-left:1.4rem}
+.pessoas-do-ato ol{columns:22rem 2}
+.pessoas-do-ato li{break-inside:avoid}
+.caso-proprio p{margin:.25rem 0 0}
+.caso-proprio ul{margin:.25rem 0}
+
+.duas-respostas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--e-4)}
+.canais{grid-template-columns:8.5rem minmax(0,1fr);margin:0 0 .75rem;font-size:.9375rem}
+.ler-mais{margin:0 0 .25rem}
+.ler-mais>summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--verde-texto);
+  padding:.35rem 0}
+.ler-mais>div{margin:.25rem 0 .75rem;padding:.75rem 1rem;border:1px solid var(--linha);
+  border-radius:var(--raio-p);background:var(--fundo-p);font-size:.875rem}
+.ler-mais>div>p,.texto-da-explicacao{margin:0 0 .6rem}
+
+/* O clique e o que ele faz, juntos: as consequências à esquerda, um botão à direita. */
+.ao-confirmar{border-top:4px solid var(--vermelho);display:grid;align-items:center;
+  grid-template-columns:minmax(0,1fr) minmax(19rem,auto);gap:var(--e-3) var(--e-8)}
+.ao-confirmar h2{display:flex;align-items:center;gap:.6rem;margin:0 0 .4rem}
+.ao-confirmar ol{margin:0;padding-left:1.3rem}
+.ao-confirmar li{font-size:.9375rem;margin-bottom:.2rem}
+.gestos{display:flex;flex-direction:column;gap:var(--e-2)}
+.gestos .acao{min-height:var(--controle);font-size:.9375rem}
+.gestos .botao{flex-wrap:wrap}
+
+@media (max-width:64rem){
+  .resumo-da-convocacao>dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .resumo-da-convocacao>dl>div:nth-child(3){border-left:0;padding-left:0}
+  .duas-respostas,.ao-confirmar{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:40rem){
+  .resumo-da-convocacao>dl,.canais{grid-template-columns:minmax(0,1fr)}
+  .resumo-da-convocacao>dl{gap:var(--e-3)}
+  .resumo-da-convocacao>dl>div+div{border-left:0;padding-left:0;border-top:1px solid var(--linha);
+    padding-top:var(--e-3)}
+}

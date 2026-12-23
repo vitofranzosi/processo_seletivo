@@ -1,0 +1,25 @@
+{% comment %}
+Quem assina a publicação da convocação (215, FR-11918, R-008): a única autoridade vigente é dita, e
+várias se escolhem, sem nenhuma marcada. Nos atos da convocação só; os outros atos do GPS seguem com
+`_escolha_da_autoridade.html`.
+
+Recebe: `escolha` (opcoes, unidade), `sufixo`, `autoridade_escolhida`, `obrigatoria` — o campo está
+sempre à vista, e o navegador pode exigi-lo; onde ele pode estar oculto, quem recusa é o servidor
+(R-003) — e `recusada`, quando a recusa foi dela.
+{% endcomment %}
+{% if escolha.opcoes|length == 1 %}{% for unica in escolha.opcoes %}
+<p class="quem-assina"><strong>Quem assina a publicação</strong> {{ unica.rotulo }}<span class="origem">Única autoridade vigente da unidade</span>{% if recusada %}<span class="recusa">A autoridade mudou. Confira quem assina agora.</span>{% endif %}</p>
+<input type="hidden" name="autoridade" value="{{ unica.valor }}">
+{% endfor %}{% elif escolha.opcoes %}
+<p class="campo quem-assina">
+  <label for="autoridade-{{ sufixo }}">Quem assina a publicação <span class="obrigatorio" aria-hidden="true">*</span></label>
+  <select id="autoridade-{{ sufixo }}" name="autoridade" aria-required="true"{% if obrigatoria %} required{% endif %} aria-describedby="ajuda-autoridade-{{ sufixo }}{% if recusada %} recusa-autoridade-{{ sufixo }}" aria-invalid="true" autofocus{% else %}"{% endif %}>
+    <option value="">— escolha quem assina —</option>
+    {% for opcao in escolha.opcoes %}<option value="{{ opcao.valor }}"{% if opcao.valor == autoridade_escolhida %} selected{% endif %}>{{ opcao.rotulo }}</option>{% endfor %}
+  </select>
+  {% if recusada %}<span class="recusa" id="recusa-autoridade-{{ sufixo }}">Escolha quem assina.</span>{% endif %}
+  <span class="ajuda" id="ajuda-autoridade-{{ sufixo }}">Nome e cargo saem na publicação e no documento.</span>
+</p>
+{% else %}
+<p class="aviso" role="status">A unidade {{ escolha.unidade }} não tem autoridade vigente hoje, e sem quem assine nada é publicado no GPS. Quem gere as autoridades da unidade a cadastra.</p>
+{% endif %}

@@ -1,4 +1,5 @@
-/* A conferência antes de convocar os titulares (polish da 140). Uma coluna da largura da
+/* A conferência da agenda da Etapa (167), na moldura que era também a de convocar até a 215
+   (polish da 140). Uma coluna da largura da
    convocação, e nela as respostas na ordem de quem confirma: quem entra, quem fica de fora, o prazo
    e o texto, e o clique. Os cartões eram da largura da página com o texto num canto. */
 .tela-da-conferencia{max-width:72rem}
@@ -10,12 +11,6 @@
 .fatos-da-operacao dt{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
   color:var(--texto-fraco)}
 .fatos-da-operacao dd{margin:0;font-size:.9375rem;overflow-wrap:anywhere}
-.convocadas{margin:0;padding-left:1.4rem}
-.convocadas li{margin-bottom:.35rem;font-size:.9375rem}
-.convocadas+.ajuda{margin-top:.5rem}
-
-.fora-da-operacao p{margin:0;font-size:.9375rem}
-
 /* Prazo e fundamento à esquerda, a mensagem à direita: lado a lado no largo, e a mensagem aberta
    cabe na coluna dela com a medida do texto. */
 .tela-da-conferencia form.confirmar{background:none;border:0;padding:0}

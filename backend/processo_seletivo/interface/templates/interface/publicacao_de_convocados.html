@@ -1,6 +1,6 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}{% nome_da_pagina "convocados" %} — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/publicacao-de-convocados.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/lugar-da-publicacao.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/publicacao-de-convocados.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{% nome_da_pagina "convocados" %}</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
@@ -98,7 +98,7 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
     <input type="hidden" name="alcance" value="{{ previa.assinatura }}">
     {% for recorte in previa.recortes %}{% if recorte.escolhido %}<input type="hidden" name="recorte" value="{{ recorte.chave }}">
     {% endif %}{% endfor %}
-    {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="Nome, cargo e ato de nomeação ficam gravados na publicação e impressos no documento." com_vazio=True %}
+    {% include "interface/_quem_assina.html" with escolha=escolha_da_autoridade sufixo="da-publicacao" obrigatoria=True %}
     {% if previa.convoca %}
     <p class="campo largo">
       <label for="declaracao_do_veiculo">Onde o Edital admite a página pública do GPS como veículo da convocação <span class="obrigatorio" aria-hidden="true">*</span></label>

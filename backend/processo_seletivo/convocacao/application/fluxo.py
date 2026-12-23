@@ -36,21 +36,20 @@ from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.comissoes.application import comando_de_comissao, exigir_base_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
-from processo_seletivo.convocacao.application import resposta, selectors
+from processo_seletivo.convocacao.application import lugar, resposta, selectors
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
     comunicar,
     previa_das_mensagens,
 )
+from processo_seletivo.convocacao.application.convocar import ATO as ATO_DA_CHAMADA
 from processo_seletivo.convocacao.application.convocar import (
-    _ESPECIE_POR_EXTENSO,
     _edital_do_processo,
     convocar,
     convocar_em_sequencia,
     declarado_da_convocacao,
     verificar_chamada,
 )
-from processo_seletivo.convocacao.application.convocar import ATO as ATO_DA_CHAMADA
 from processo_seletivo.convocacao.application.desfechar import (
     apuracao_seguinte,
     auditar_desfecho,
@@ -66,7 +65,7 @@ from processo_seletivo.convocacao.domain import (
     vocabulario_do_canal,
 )
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
-from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
+from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar, curto, tempo_ate
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil, rotulo_do_recorte
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
@@ -91,8 +90,8 @@ ORIGEM_INFORMADA = "informado neste ato"
 # --- O veículo da publicação, no gesto de convocar (159) --------------------------------------
 #: Na forma por publicação, onde a convocação é publicada. **Nunca presumido** (159, D-006): sem
 #: veículo informado, o gesto se comporta como antes, fora do GPS, aguardando o registro.
-VEICULO_GPS = "GPS"
-VEICULO_EXTERNO = "EXTERNO"
+VEICULO_GPS = lugar.GPS
+VEICULO_EXTERNO = lugar.EXTERNO
 
 
 def _no_gps(forma, veiculo):
@@ -180,6 +179,20 @@ def rotulos(edital, versao, *, perfil_id, lista_id):
         f"Edital nº {edital.number}/{edital.year}",
         f"Perfil «{perfil.get('name') or ''}», recorte «{recorte}»",
     )
+
+
+def nomes_do_fundamento(edital, versao, *, perfil_id, lista_id):
+    """O Edital, a vaga e a lista como a relação pública os escreve (215, FR-11950, R-009)."""
+    from processo_seletivo.convocacao.application.publicar import nomes_publicos
+
+    nomes_da_relacao = nomes_publicos(
+        versao.content or {}, perfil_id=perfil_id, marco_id=None, lista_id=lista_id
+    )
+    return {
+        "edital": f"Edital nº {edital.number}/{edital.year}",
+        "vaga": nomes_da_relacao["perfil"],
+        "lista": nomes_da_relacao["lista"],
+    }
 
 
 def eventos_do_cronograma(versao, *, agora=None):
@@ -330,9 +343,7 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
     )
     identificadas = leitura["identificadas"]
     apuracao = leitura["apuracao"]
-    texto_do_edital, texto_do_recorte = rotulos(
-        edital, versao, perfil_id=perfil_id, lista_id=lista_id
-    )
+    para_o_fundamento = nomes_do_fundamento(edital, versao, perfil_id=perfil_id, lista_id=lista_id)
     grupos = grupos_da_convocacao.do_recorte(
         edital=edital,
         conteudo=versao.content,
@@ -367,8 +378,7 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
         "fundamento": (
             fundamento.da_convocacao(
                 especie=nomes.VAGA_INICIAL,
-                edital=texto_do_edital,
-                recorte=texto_do_recorte,
+                **para_o_fundamento,
                 data_da_apuracao=_data(apuracao.emitida_em),
             )
             if apuracao is not None
@@ -510,7 +520,18 @@ def conferencia_dos_titulares(
         "canal": canal,
         "fundamento": fundamento.com_complemento(previa["fundamento"], complemento),
         "mensagens": mensagens,
-        "prazo": _prazo_da_conferencia(instante, origem, canal, agora),
+        "prazo": _prazo_da_conferencia(instante, origem, agora),
+        "eventos": previa["eventos"],
+        "por_que": {
+            "titulo": "Vagas iniciais",
+            "posicao": (
+                "Está entre as vagas, na ordem de classificação."
+                if len(pessoas) == 1
+                else "Estão entre as vagas, na ordem de classificação."
+            ),
+            "origem": f"Calculado da classificação e da apuração de vagas de "
+            f"{_data(leitura['apuracao'].emitida_em)}",
+        },
         "fora": _fora_do_gesto(previa, leitura),
         "versao": previa["versao"],
         "desistencias_anteriores": _desistencias_anteriores(
@@ -560,23 +581,49 @@ def _nomes_publicos(versao, perfil_id, marco_id, lista_id):
     return {"vaga": nomes["perfil"], "lista": nomes["lista"]}
 
 
-def _prazo_da_conferencia(instante, origem, canal, agora):
-    """O vencimento por extenso e a origem, ou a falta dele e o que a mensagem dirá (FR-4805)."""
+def _prazo_da_conferencia(instante, origem, agora):
+    """O vencimento por extenso, de onde ele veio e quanto falta (FR-4805; 215, FR-11901, FR-11925).
+
+    **`frase` é o que a confirmação assina, e `tempo` não** (FR-11926): com o tempo dentro, a
+    conferência voltaria a cada minuto que passasse.
+    """
     if instante is None:
-        return {
-            "informado": False,
-            "frase": "Nenhum vencimento informado."
-            + (
-                ""
-                if canal.publicacao
-                else " A mensagem dirá que o prazo para atender é o que o Edital publica."
-            ),
-        }
+        return {"informado": False, "frase": "O que o Edital publica", "curto": False}
     lido = apresentar(instante, agora, ZoneInfo(settings.TIME_ZONE))
     return {
         "informado": True,
-        "frase": f"Até {lido.dia_da_semana}, {lido.data}, às {lido.hora} — {origem}. "
-        f"O prazo corre {canal.a_partir_de}.",
+        "frase": f"Até {lido.por_extenso}",
+        "origem": "Informado por você" if origem == ORIGEM_INFORMADA else f"Vem {origem}",
+        "tempo": tempo_ate(instante, agora),
+        "curto": curto(instante, agora),
+    }
+
+
+#: Por que a pessoa é chamada, em palavras correntes (215, FR-11903, D-005).
+_POR_QUE = {
+    nomes.VAGA_INICIAL: "Está entre as vagas",
+    nomes.SUPLENCIA: "Há vaga disponível",
+    nomes.PARA_REGULARIZAR: "Regulariza um indeferimento",
+}
+
+
+def _por_que(especie, posicao, apuracao):
+    """O motivo, a posição e de onde os dois saem (215, FR-11902, FR-11903)."""
+    if especie == nomes.PARA_REGULARIZAR:
+        lugar_na_fila = (
+            "É a próxima pessoa a regularizar."
+            if posicao == 1
+            else f"É a {posicao}ª entre as pessoas a regularizar."
+        )
+    else:
+        lugar_na_fila = (
+            "É a próxima pessoa da fila." if posicao == 1 else f"É a {posicao}ª pessoa da fila."
+        )
+    return {
+        "titulo": _POR_QUE[especie],
+        "posicao": lugar_na_fila,
+        "origem": f"Calculado da classificação e da apuração de vagas de "
+        f"{_data(apuracao.emitida_em)}",
     }
 
 
@@ -591,13 +638,13 @@ def _fora_do_gesto(previa, leitura):
     if parada is not None:
         if parada["motivo"] == alcance.PARADA_REABILITADO:
             razao = (
-                "a decisão de recurso a pôs à frente, e ela não está entre as vagas da apuração; "
-                "o gesto para nela, e chamá-la é a chamada individual."
+                "a decisão de recurso a pôs à frente, e ela não está entre as vagas. Este ato para "
+                "nela; chame-a sozinha, na tela da convocação."
             )
         else:
             razao = (
-                "é suplente. O gesto convoca só titulares; chamar a vaga que vagou é a chamada "
-                "individual, na tela da convocação."
+                "é suplente. Este ato chama só titulares; quando houver vaga, chame-a sozinha, na "
+                "tela da convocação."
             )
         fora.append({"rotulo": f"{parada['protocolo']} — {parada['nome']}", "razao": razao})
         alcancadas = {str(pessoa["id"]) for pessoa in previa["pessoas"]} | {str(parada["id"])}
@@ -607,15 +654,15 @@ def _fora_do_gesto(previa, leitura):
                 {
                     "rotulo": f"Mais {len(depois)} "
                     + ("pessoa da fila" if len(depois) == 1 else "pessoas da fila"),
-                    "razao": "vêm depois na fila, e o gesto para na primeira que não é titular.",
+                    "razao": "vêm depois na fila, e este ato para na primeira que não é titular.",
                 }
             )
     for pessoa in leitura["regularizaveis"]:
         fora.append(
             {
                 "rotulo": f"{pessoa['protocolo']} — {pessoa['nome']}",
-                "razao": "Resultado indeferido: chamar para regularizar é outro gesto, na tela da "
-                "convocação.",
+                "razao": "tem o resultado indeferido. Chamar para regularizar é outro ato, na tela "
+                "da convocação.",
             }
         )
     return fora
@@ -647,13 +694,6 @@ def gesto_ja_concluido(*, actor, chave, operation=GESTO_TITULARES):
 
 
 # --- A conferência da chamada individual (152, US3) ---------------------------------------------
-
-#: De onde vem a espécie, dito a quem confere (FR-5811).
-_ORIGEM_DA_ESPECIE = {
-    nomes.VAGA_INICIAL: "a pessoa está entre as vagas da apuração vigente",
-    nomes.SUPLENCIA: "a pessoa está na fila depois das vagas da apuração: a vaga é a que vagou",
-    nomes.PARA_REGULARIZAR: "a faixa alcançou a pessoa, e o Resultado dela está indeferido",
-}
 
 
 def conferencia_da_chamada(
@@ -717,7 +757,7 @@ def conferencia_da_chamada(
             }
         }
     canal = vocabulario_do_canal.canal(forma)
-    texto_do_edital, texto_do_recorte = rotulos(
+    para_o_fundamento = nomes_do_fundamento(
         edital, verificada.versao, perfil_id=perfil, lista_id=lista
     )
     regularizar = especie == nomes.PARA_REGULARIZAR
@@ -745,8 +785,6 @@ def conferencia_da_chamada(
         "recusa": None,
         "pessoa": {**pessoa, "posicao": len(anteriores) + 1},
         "especie": especie,
-        "especie_por_extenso": _ESPECIE_POR_EXTENSO[especie],
-        "origem_da_especie": _ORIGEM_DA_ESPECIE[especie],
         # Quem ela passa à frente (FR-5812): só chega aqui com a marca, porque sem ela a
         # verificação recusou.
         "passa_a_frente_de": [identificadas[chave_da_inscricao(i)] for i in anteriores],
@@ -758,8 +796,7 @@ def conferencia_da_chamada(
             fundamento.com_complemento(
                 fundamento.da_convocacao(
                     especie=especie,
-                    edital=texto_do_edital,
-                    recorte=texto_do_recorte,
+                    **para_o_fundamento,
                     data_da_apuracao=_data(verificada.apuracao.emitida_em),
                 ),
                 complemento,
@@ -767,7 +804,11 @@ def conferencia_da_chamada(
             verificada.razao_do_grupo,
         ),
         "mensagens": mensagens,
-        "prazo": _prazo_da_conferencia(instante, origem, canal, agora),
+        "prazo": _prazo_da_conferencia(instante, origem, agora),
+        "eventos": eventos_do_cronograma(verificada.versao, agora=agora),
+        "por_que": _por_que(especie, len(anteriores) + 1, verificada.apuracao),
+        # Por qual grupo de prioridade ou posição da sequência, à vista, e não só no fundamento.
+        "razao_do_grupo": verificada.razao_do_grupo,
         "versao": verificada.versao,
         "desistencias_anteriores": _desistencias_anteriores(
             edital, verificada.versao, perfil, [inscricao]
@@ -1006,8 +1047,8 @@ _FRASE_DA_COMUNICACAO = {
     FORMA_POR_MENSAGEM_INDIVIDUAL: "A mensagem da convocação sai de novo, com o prazo válido, "
     "dizendo que corrige a anterior, e sem o motivo. Se nenhuma mensagem desta convocação foi "
     "enviada com sucesso, ela sai como a primeira.",
-    FORMA_POR_PUBLICACAO: "A comunicação aguarda a publicação da chamada, como nas demais "
-    "convocações deste Perfil.",
+    FORMA_POR_PUBLICACAO: "A correção é publicada, no GPS ou fora dele, e o prazo novo corre "
+    "dessa publicação.",
     None: "O Perfil publicado não declara como este Edital comunica a convocação: a comunicação "
     "não sai, e o prazo não começa a correr até que a forma seja declarada por Retificação.",
 }
@@ -1114,14 +1155,11 @@ def fundamentos_por_especie(*, edital, perfil_id, lista_id, apuracao, at=None):
     if apuracao is None:
         return {}
     versao = effective_version(edital_id=edital.id, at=at)
-    texto_do_edital, texto_do_recorte = rotulos(
-        edital, versao, perfil_id=perfil_id, lista_id=lista_id
-    )
+    para_o_fundamento = nomes_do_fundamento(edital, versao, perfil_id=perfil_id, lista_id=lista_id)
     return {
         especie: fundamento.da_convocacao(
             especie=especie,
-            edital=texto_do_edital,
-            recorte=texto_do_recorte,
+            **para_o_fundamento,
             data_da_apuracao=_data(apuracao.emitida_em),
         )
         for especie in nomes.ESPECIES_DE_CONVOCACAO
@@ -1182,7 +1220,7 @@ def convocar_e_comunicar(
     forma = forma_vigente(versao, identificador(perfil_id))
     no_gps = _no_gps(forma, veiculo)
     _conferir_autoridade(edital, autoridade, timezone.now())
-    texto_do_edital, texto_do_recorte = rotulos(
+    para_o_fundamento = nomes_do_fundamento(
         edital, versao, perfil_id=identificador(perfil_id), lista_id=lista_id
     )
 
@@ -1190,8 +1228,7 @@ def convocar_e_comunicar(
         return fundamento.com_complemento(
             fundamento.da_convocacao(
                 especie=especie_derivada,
-                edital=texto_do_edital,
-                recorte=texto_do_recorte,
+                **para_o_fundamento,
                 data_da_apuracao=_data(apuracao.emitida_em),
             ),
             complemento,
