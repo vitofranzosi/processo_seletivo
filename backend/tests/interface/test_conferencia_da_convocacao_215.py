@@ -381,6 +381,40 @@ def test_a_correcao_recusada_devolve_o_lugar_o_item_e_a_autoridade(client, monta
     assert f'<option value="{AUTORIDADE_DO_RESULTADO}" selected>' in formulario
 
 
+def test_retificado_com_o_cartao_aberto_a_correcao_pergunta_sem_marca(client, montar, api_client):
+    """Revisão da 215: o cartão voltava pedindo o lugar de novo, com GPS e item 7.2 já marcados."""
+    edital = montar()
+    ida = confirmar(client, edital, abrir(client, edital), **NO_GPS)["Location"]
+    pagina = client.get(ida).content.decode()
+    publish_retification(
+        api_client,
+        create_retification(
+            api_client,
+            edital,
+            suffix="correcao-215",
+            changes=[
+                {
+                    "targetPath": "/description",
+                    "operation": "REPLACE",
+                    "newValue": "Texto retificado.",
+                }
+            ],
+        ),
+        suffix="correcao-215",
+    )
+
+    recusada = _correcao(client, edital, pagina, autoridade=str(AUTORIDADE_DO_RESULTADO), **NO_GPS)
+
+    volta = client.get(recusada["Location"]).content.decode()
+    formulario = volta.split("data-correcao", 1)[1].split("</form>")[0]
+    assert "A prévia mudou desde que você abriu este formulário" in formulario
+    assert "O Edital mudou desde a última convocação" in formulario
+    assert not re.search(r'name="veiculo"[^>]*checked', formulario)
+    assert 'value="item 7.2"' not in formulario
+    assert "O prazo saiu curto." in formulario, "o motivo digitado não se perde"
+    assert Convocacao.objects.count() == 1
+
+
 def test_a_pagina_de_publicacao_traz_o_item(client, montar, gestor):
     """FR-11961: preenchido, e editável."""
     edital = montar()

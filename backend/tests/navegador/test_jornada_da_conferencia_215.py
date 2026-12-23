@@ -166,3 +166,52 @@ def test_pelo_teclado_se_escolhe_e_a_recusa_fica_ligada_ao_campo(tela, montar): 
     assert "recusa-item" in item.get_attribute("aria-describedby")
     assert item.evaluate("campo => campo === document.activeElement")
     assert Convocacao.objects.count() == 0
+
+
+def test_alterado_o_lugar_a_resposta_antiga_nao_volta(tela, montar, monkeypatch):  # noqa: F811
+    """Revisão da 215: recolhido, o bloco voltava a dizer "item 7.2", e o ato gravava 9.1."""
+    deixar_uma_autoridade(monkeypatch)
+    edital = montar()
+    pagina = tela.gestao("carlos", ["gestor"], viewport=COMPUTADOR)
+    abrir_a_conferencia(tela, pagina, edital)
+    pagina.get_by_label(NO_GPS).check()
+    pagina.get_by_label("Item do Edital que diz isso").fill("item 7.2")
+    confirmar(pagina).click()
+    pagina.get_by_text("convocação feita e publicada").wait_for()
+    abrir_a_conferencia(tela, pagina, edital)
+
+    alterar = pagina.locator("summary", has_text="Alterar onde será publicada")
+    alterar.focus()
+    pagina.keyboard.press("Enter")
+    pagina.keyboard.press("Tab")
+    assert pagina.get_by_label(NO_GPS).evaluate("campo => campo === document.activeElement")
+    pagina.get_by_label("Item do Edital que diz isso").fill("item 9.1")
+
+    assert not alterar.is_visible()
+    assert "«item 7.2»" not in a_vista(pagina)
+    confirmar(pagina).click()
+    pagina.get_by_text("convocação feita e publicada").wait_for()
+    assert set(PublicacaoDeConvocados.objects.values_list("declaracao_do_veiculo", flat=True)) == {
+        "item 7.2",
+        "item 9.1",
+    }
+
+
+def test_o_prazo_e_o_texto_se_atualizam_antes_de_escolher_quem_assina(tela, montar):  # noqa: F811
+    """Revisão da 215: por mensagem, a lista de quem assina prendia os dois botões."""
+    pagina = tela.gestao("carlos", ["gestor"], viewport=COMPUTADOR)
+    abrir_a_conferencia(tela, pagina, montar(FORMA_POR_MENSAGEM_INDIVIDUAL))
+    assert pagina.locator("select[name=autoridade][required]").input_value() == ""
+
+    pagina.locator("summary", has_text="Alterar o prazo").click()
+    pagina.locator("form.conferencia-da-convocacao input[name=vencimento]").fill(
+        (timezone.localtime() + timedelta(days=9)).strftime("%Y-%m-%dT%H:%M")
+    )
+    pagina.get_by_role("button", name="Atualizar o prazo").click()
+    pagina.get_by_text("Vence em 9 dias.").wait_for()
+    pagina.locator("summary", has_text="Ler a explicação").click()
+    pagina.get_by_label("Frase a acrescentar").fill("Ofício 12/2026.")
+    pagina.get_by_role("button", name="Atualizar a explicação").click()
+    pagina.get_by_text("Complemento: Ofício 12/2026.").first.wait_for()
+
+    assert Convocacao.objects.count() == 0

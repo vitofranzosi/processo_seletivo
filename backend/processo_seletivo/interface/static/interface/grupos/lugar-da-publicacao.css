@@ -11,8 +11,11 @@ form:has([name=veiculo]:checked) .sem-lugar{display:none}
 .lugar-dito{margin:0 0 .5rem;font-size:.9375rem}
 .lugar-dito>strong{display:block;font-size:1.0625rem}
 .origem{display:block;margin-top:.25rem;font-size:.8125rem;color:var(--texto-fraco)}
-/* Aberto o bloco de alterar, a resposta dita some: as opções passam a dizer o que vale. */
-.onde-sera-publicada:has(.alterar-o-lugar[open]) .lugar-dito{display:none}
+/* Aberto o bloco de alterar, a resposta dita some: as opções passam a dizer o que vale. **E ele não
+   se recolhe mais**: recolhido, a página voltaria a dizer o lugar e o item de antes, com o formulário
+   enviando os novos. */
+.onde-sera-publicada:has(.alterar-o-lugar[open]) .lugar-dito,
+.alterar-o-lugar[open]>summary{display:none}
 
 .alterar{margin:.25rem 0 .75rem}
 .alterar>summary{display:inline-block;cursor:pointer;font-size:.8125rem;font-weight:600;

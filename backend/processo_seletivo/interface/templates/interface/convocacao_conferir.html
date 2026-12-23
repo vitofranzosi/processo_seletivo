@@ -46,7 +46,7 @@ para os titulares.
         <details class="alterar"{% if recusa_do_campo.campo == "vencimento" %} open{% endif %}><summary>Alterar o prazo</summary>
           {% if recusa_do_campo.campo == "vencimento" %}<p class="recusa" id="recusa-do-prazo">{{ recusa_do_campo.detalhe }}</p>{% endif %}
           {% include "interface/_vencimento_da_convocacao.html" with prefixo="da-conferencia" eventos=conferencia.eventos valor_vencimento=prazo.digitado.vencimento valor_evento=prazo.digitado.evento %}
-          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao">Atualizar o prazo</button></p>
+          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao" formnovalidate>Atualizar o prazo</button></p>
         </details></dd></div>
     </dl>
     {% if not chamada %}
@@ -118,7 +118,7 @@ para os titulares.
             <textarea id="complemento-da-conferencia" name="complemento" rows="2" aria-describedby="ajuda-complemento-da-conferencia">{{ complemento }}</textarea>
             <span class="ajuda" id="ajuda-complemento-da-conferencia"><strong>Este texto será mostrado ao candidato</strong>{% if quantas != 1 %}, igual para todas as pessoas{% endif %}. Escreveu? Atualize e leia antes de confirmar.</span>
           </p>
-          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao">Atualizar a explicação</button></p>
+          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao" formnovalidate>Atualizar a explicação</button></p>
         </div>
       </details>
     </section>

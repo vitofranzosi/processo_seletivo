@@ -34,6 +34,18 @@ e 2 falharam. Os dois eram o mesmo caso de `test_vocabulario_do_desfecho.py`, qu
 argumento antigo; corrigida a montagem, passam. A suíte não foi repetida inteira depois dessa correção, que só
 toca aquele arquivo de teste.
 
+## A revisão do código
+
+Feita depois da suíte, achou três defeitos que ela não pegava, corrigidos no mesmo dia, cada um com um teste que
+falha no código de antes:
+
+- por mensagem, com mais de uma autoridade, «Atualizar o prazo» e «Atualizar a explicação» não enviavam até se
+  escolher quem assina;
+- alterado o lugar e recolhido o bloco, a página voltava a dizer o lugar e o item antigos, e o ato gravava os novos;
+- retificado o Edital com o cartão da correção aberto, a pergunta voltava com a resposta antiga já marcada.
+
+Depois da correção rodaram as pastas de interface e do navegador e as da convocação: 9.172 passaram e nenhum falhou.
+
 ## O que falta
 
 - **SC-5709 (T044):** a leitura por cinco pessoas da comissão, depois do merge.

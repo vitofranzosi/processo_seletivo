@@ -11635,6 +11635,7 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
         at=recorte["at"],
     )
     from processo_seletivo.convocacao.application.grupos import do_recorte
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 
     grupos = do_recorte(
         edital=recorte["edital"],
@@ -11665,7 +11666,14 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
         if recusa and str(linha["convocacao"].inscricao_id) == recusa.get("inscricao"):
             linha["recusaDaCorrecao"] = recusa
             sem_cartao = None
-            if lugar is not None and recusa["campos"].get("veiculo"):
+            # Com a prévia superada, o Edital pode ter sido retificado com o cartão aberto, e o
+            # lugar de antes não volta marcado (215, FR-11916): vale a leitura de agora, como na
+            # conferência.
+            if (
+                lugar is not None
+                and recusa["campos"].get("veiculo")
+                and recusa["codigo"] != nomes_da_convocacao.PREVIA_DA_CORRECAO_SUPERADA
+            ):
                 linha["lugar"] = {
                     **lugar,
                     "marcado": recusa["campos"]["veiculo"],
