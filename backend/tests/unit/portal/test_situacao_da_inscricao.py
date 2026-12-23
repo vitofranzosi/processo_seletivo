@@ -14,7 +14,8 @@ from types import SimpleNamespace
 import pytest
 
 from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
-from processo_seletivo.portal import obrigacoes, situacao
+from processo_seletivo.convocacao.domain import o_que_fazer
+from processo_seletivo.portal import atendimento, obrigacoes, situacao
 from processo_seletivo.recursos.application.selectors import (
     AGUARDANDO_JULGAMENTO,
     DECIDIDO,
@@ -33,7 +34,7 @@ PERFIL = {
 
 
 def inscricao():
-    return SimpleNamespace(id=uuid.uuid4(), submitted_at=INSTANTE)
+    return SimpleNamespace(id=uuid.uuid4(), edital_id=uuid.uuid4(), submitted_at=INSTANTE)
 
 
 def cartao(
@@ -112,6 +113,19 @@ def calcular(**kwargs):
         "recursos": [],
     }
     argumentos.update(kwargs)
+    if argumentos["convocacao"] is not None and "atendimento" not in kwargs:
+        # A mesma leitura que a view faz, sobre os mesmos fatos (214, FR-11812).
+        politica = argumentos.get("politica_do_requerimento")
+        argumentos["atendimento"] = atendimento.do_candidato(
+            inscricao=argumentos["inscricao"],
+            obrigacoes=argumentos.get("obrigacoes"),
+            politica=politica,
+            requerimento=argumentos["requerimento"],
+            estado=argumentos["estado"],
+            desfecho=argumentos["desfecho"],
+            vencimento=argumentos["convocacao"].vencimento,
+            status_do_processo=politica.estado_final_do_processo if politica else "",
+        )
     return situacao.situacao_da_inscricao(**argumentos)
 
 
@@ -297,11 +311,12 @@ class TestConsequenciaDoConvocado:
         )
         assert resultado.codigo == situacao.CONVOCADO
         acao = resultado.o_que_fazer
-        assert "terminou em 23/09/2026" in acao.aviso_de_prazo
+        assert "terminou em 23/09/2026" in acao.principal
         # O núcleo único do vencido (FR-3748 da `118`): quem registra o resultado é a comissão.
-        assert obrigacoes.NUCLEO_DO_PRAZO in acao.aviso_de_prazo
+        assert obrigacoes.NUCLEO_DO_PRAZO in acao.principal
         assert acao.consequencia == ""
-        assert "perd" not in acao.aviso_de_prazo
+        assert "perd" not in acao.principal
+        assert (acao.prazo, acao.aviso_de_prazo) == (None, "")
 
     def test_sem_vencimento_nenhuma_consequencia(self):
         acao = calcular(convocacao=convocacao(vencimento=None), estado=EM_CURSO).o_que_fazer
@@ -324,13 +339,19 @@ class TestAcaoDoConvocado:
 
     def test_requerimento_enviado(self):
         acao = calcular(
-            convocacao=convocacao(), estado=EM_CURSO, requerimento="conferir"
+            convocacao=convocacao(),
+            estado=EM_CURSO,
+            requerimento="conferir",
+            politica_do_requerimento=TestSemDocumento.disp(status="ENVIADO"),
         ).o_que_fazer
-        assert acao.principal == situacao.REQUERIMENTO_ENVIADO
+        assert acao.principal == situacao.NADA_POR_ENQUANTO
+        assert acao.conclusao.startswith("Recebemos o seu Requerimento de Matrícula")
+        assert acao.secundaria_rotulo == situacao.CONFERIR_O_ENVIADO
 
-    def test_sem_requerimento_a_instrucao_neutra(self):
+    def test_sem_requerimento_o_que_o_gps_sabe(self):
         acao = calcular(convocacao=convocacao(), estado=EM_CURSO).o_que_fazer
-        assert acao.principal == situacao.SIGA_AS_INSTRUCOES
+        assert acao.principal == o_que_fazer.SEM_PEDIDO_NO_GPS
+        assert acao.link_rotulo == situacao.VER_COMO_ATENDER
         assert "atrícula" not in acao.principal
         assert "contrata" not in acao.principal
 
@@ -526,7 +547,7 @@ class TestAcaoComDocumento:
         assert acao.link_rotulo == situacao.VER_O_QUE_ENVIOU
         assert acao.link.endswith("/convocacao")
         assert acao.secundaria == obrigacoes.REQUERIMENTO_ENVIADO
-        assert acao.aceite == obrigacoes.ACEITE
+        assert "Edital publicado" in acao.aceite, "o próximo passo vem do Edital (FR-6412)"
 
     def test_linha_2_processo_sem_prazo_vencido_nem_conferencia(self):
         projetada = self.projetar(
@@ -593,7 +614,6 @@ class TestAcaoComDocumento:
         )
         acao = self.acao(projetada, requerimento="conferir")
         assert acao.principal == "Você ainda precisa enviar 4 documentos."
-        assert acao.principal != situacao.REQUERIMENTO_ENVIADO
         assert acao.secundaria_rotulo == situacao.CONFERIR_O_ENVIADO
 
     def test_prazo_nao_iniciado_diz_que_ja_pode_enviar_sem_data(self):
@@ -616,8 +636,9 @@ class TestAcaoComDocumento:
         assert not [r for r in rotulos if r.lower().startswith("enviar")], "D-004"
 
 
-class TestSemDocumentoComoHoje:
-    """FR-3732, D-017 e D-019: sem documento, a ação de hoje, e a linha informativa só fechada."""
+class TestSemDocumento:
+    """A ação da chamada sem documento, pela situação da página (214, FR-11812), e a linha do
+    Requerimento não enviado, só quando ele já não cabe (D-019 da `118`)."""
 
     @staticmethod
     def disp(*args, **kwargs):
@@ -642,9 +663,9 @@ class TestSemDocumentoComoHoje:
         ).o_que_fazer
         assert (b.principal, b.informativo) == (situacao.PREENCHER_REQUERIMENTO, "")
         assert (b2.principal, b2.informativo, b2.secundaria) == (
-            situacao.REQUERIMENTO_ENVIADO,
+            situacao.NADA_POR_ENQUANTO,
             "",
-            "",
+            obrigacoes.REQUERIMENTO_ENVIADO,
         )
 
     @pytest.mark.parametrize("status", ["", "RASCUNHO"], ids=["sem-rascunho", "com-rascunho"])
@@ -655,8 +676,9 @@ class TestSemDocumentoComoHoje:
             requerimento="",
             politica_do_requerimento=self.disp(status=status, prazo=True),
         ).o_que_fazer
-        assert acao.principal == situacao.SIGA_AS_INSTRUCOES
-        assert acao.informativo == obrigacoes.REQUERIMENTO_NAO_ENVIADO_ATE_O_PRAZO
+        assert obrigacoes.NUCLEO_DO_PRAZO in acao.principal
+        assert obrigacoes.REQUERIMENTO_NAO_ENVIADO_ATE_O_PRAZO in acao.principal
+        assert acao.link_rotulo == situacao.VER_COMO_FICOU
         assert "/requerimento" not in acao.link
 
     @pytest.mark.parametrize("status", ["", "RASCUNHO"], ids=["sem-rascunho", "com-rascunho"])
@@ -679,8 +701,8 @@ class TestSemDocumentoComoHoje:
             requerimento="",
             politica_do_requerimento=self.disp(final="CANCELADO"),
         ).o_que_fazer
-        assert acao.principal == situacao.SIGA_AS_INSTRUCOES, "sem o chamado Preencher (D-020)"
-        assert acao.informativo == obrigacoes.REQUERIMENTO_NAO_ENVIADO_ENCERRADO
+        assert "foi cancelado" in acao.principal, "sem o chamado Preencher (D-020)"
+        assert obrigacoes.REQUERIMENTO_NAO_ENVIADO_ENCERRADO in acao.principal
         assert (acao.prazo, acao.consequencia) == (None, ""), "ninguém registra mais nada (D-015)"
 
     def test_m0_vencido_nao_usa_o_nucleo(self):
@@ -690,21 +712,23 @@ class TestSemDocumentoComoHoje:
             requerimento="",
             politica_do_requerimento=self.disp(final="ENCERRADO", prazo=True),
         ).o_que_fazer
-        assert acao.aviso_de_prazo == "", "com o Processo em estado final ninguém registra (D-015)"
-        assert acao.informativo == obrigacoes.REQUERIMENTO_NAO_ENVIADO_ENCERRADO
+        assert acao.aviso_de_prazo == ""
+        assert obrigacoes.NUCLEO_DO_PRAZO not in acao.principal, "ninguém registra (D-015)"
+        assert obrigacoes.REQUERIMENTO_NAO_ENVIADO_ENCERRADO in acao.principal
 
     @pytest.mark.parametrize(
-        ("especie", "frase"),
+        ("especie", "tem"),
         [
-            (convocacao_nomes.ACEITE, obrigacoes.ACEITE),
-            (convocacao_nomes.REGULARIZACAO, obrigacoes.ACEITE),
-            (convocacao_nomes.INDEFERIMENTO, ""),
-            (convocacao_nomes.NAO_ATENDIMENTO, ""),
+            (convocacao_nomes.ACEITE, True),
+            (convocacao_nomes.REGULARIZACAO, True),
+            (convocacao_nomes.INDEFERIMENTO, False),
+            (convocacao_nomes.NAO_ATENDIMENTO, False),
         ],
     )
-    def test_a_frase_do_aceite_so_nos_desfechos_que_incluem(self, especie, frase):
+    def test_o_proximo_passo_so_nos_desfechos_que_incluem(self, especie, tem):
+        """Sem a seção de recursos no Edital, o indeferimento não fala de recurso (FR-6414)."""
         acao = calcular(convocacao=convocacao(), desfecho=desfecho(especie)).o_que_fazer
-        assert acao.aceite == frase
+        assert bool(acao.aceite) is tem
 
 
 class TestAConsequenciaSoComProvidencia:

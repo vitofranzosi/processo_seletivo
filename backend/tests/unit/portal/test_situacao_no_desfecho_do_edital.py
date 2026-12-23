@@ -198,9 +198,7 @@ class TestCanceladoComFato:
         assert resultado.porque[0].fundamento.endswith("Registro da comissão.")
         assert resultado.porque[-1].texto == CANCELADO_EM
         assert resultado.o_que_fazer.principal == situacao.NADA_A_FAZER
-        assert resultado.o_que_fazer.aceite == situacao.frase_do_aceite(
-            desfecho(convocacao_nomes.ACEITE)
-        )
+        assert "Edital publicado" in resultado.o_que_fazer.aceite
 
     def test_convocacao_aberta_fica_com_prazo_e_acao(self):
         """O sistema ainda aceita o desfecho dela: tirar o prazo seria decidir o que ninguém

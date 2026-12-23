@@ -229,32 +229,3 @@ def test_a_ressalva_continua_com_e_sem_providencia():
     """FR-6210: a ressalva não é frase de consequência."""
     for itens in ([lido(nomes.ITEM_RECEBIDO)], [lido(nomes.ITEM_A_APRESENTAR)]):
         assert projetar(itens).ressalva == o.RESSALVA_DO_RESULTADO
-
-
-# --- FR-6201: a chamada que não pede documento (D-006) ------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("disponibilidade", "pendente"),
-    [
-        (disp(), True),
-        (disp(status=req_nomes.RASCUNHO), True),
-        (disp(status=req_nomes.ENVIADO), False),
-        # Pedido **na inscrição** e enviado: a chamada não pede nada pelo portal (R-005).
-        (disp(req_nomes.NA_INSCRICAO, status=req_nomes.ENVIADO), True),
-        (disp(None), True),
-        (None, True),
-    ],
-    ids=[
-        "so_requerimento_a_preencher",
-        "so_requerimento_em_rascunho",
-        "so_requerimento_enviado",
-        "requerimento_da_inscricao_enviado",
-        "nada_pedido",
-        "sem_politica",
-    ],
-)
-def test_sem_documento_so_o_requerimento_da_chamada_enviado_desfaz_a_providencia(
-    disponibilidade, pendente
-):
-    assert o.providencia_pendente_sem_documento(disponibilidade) is pendente

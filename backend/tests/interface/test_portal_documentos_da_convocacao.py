@@ -256,7 +256,7 @@ def test_mostrar_a_lista_nao_registra_leitura_alem_da_convocacao(aluno, gestor, 
     assert operacoes == {"CONVOCACAO_LER"}
 
 
-def test_sem_documento_na_convocacao_a_tela_e_a_de_antes(
+def test_sem_documento_na_convocacao_nenhum_bloco_de_documentos(
     db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, client
 ):
     cenario = cenarios.montar(
@@ -271,10 +271,9 @@ def test_sem_documento_na_convocacao_a_tela_e_a_de_antes(
     entrar_como(client, pessoa)
 
     corpo = tela(client, pessoa)
-    # Sem documento, a estrutura de antes (FR-3574 da `115`; FR-3743 da `118`): nenhum bloco novo.
-    # O título de primeiro nível é o da chamada (121, FR-3868), e "O que fazer" é de segundo nível.
-    assert "O que fazer agora" not in corpo
-    assert "<h2>O que fazer</h2>" in corpo
+    # Sem documento, nenhum bloco de documentos; o resto da página é o mesmo (214, FR-11800).
+    assert "O que você precisa fazer" in corpo and 'id="onde-voce-esta"' in corpo
+    assert 'id="o-que-falta"' not in corpo and 'id="o-que-voce-ja-apresentou"' not in corpo
 
 
 def test_o_certificado_da_inscricao_aparece_atendido(

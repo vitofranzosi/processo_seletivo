@@ -434,26 +434,37 @@ todas as listas, e recém-enviada —, cada uma com o seu topo.
 
 **O que fazer**
 
-- **FR-1175** *(revisada pela `118` em 2026-11-04 — a redação anterior está ao fim desta alínea)*:
-  A ação DEVE vir do Edital ou do ato: o recurso, quando houver objeto recorrível com prazo
-  aberto (com data e hora de encerramento); e, na convocação vigente:
+- **FR-1175** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  A ação DEVE vir do Edital ou do ato: o recurso, quando houver objeto recorrível com prazo aberto (com data e hora
+  de encerramento); e, na convocação vigente:
 
-  - com documento pedido na chamada, a tabela da FR-3730 da `118`, que lê as obrigações da
-    convocação (documentos e Requerimento de Matrícula) e leva à tela da convocação;
-  - sem documento, como antes: o Requerimento de Matrícula, quando a política da `029` disser que
-    ele está disponível, em preenchimento ou enviado; e, sem Requerimento, "siga as instruções do
-    Edital para esta convocação" (FR-3732 da `118`).
+  - com documento pedido na chamada, a tabela da FR-3730 da `118`;
+  - sem documento, a situação da página da convocação (FR-11812 da `214`): o Requerimento de Matrícula, quando
+    estiver a preencher; senão, o caminho para a convocação. A frase *"siga as instruções do Edital para esta
+    convocação"* deixa de existir.
 
-  Com documento pedido na chamada, o Requerimento enviado é linha secundária, com o caminho para
-  conferi-lo (FR-3731 da `118`).
+  Com o Requerimento enviado, ele é linha secundária, com o caminho para conferi-lo (FR-3731 da `118`).
 
-  > **Redação anterior à `118`, preservada:**
-  > A ação DEVE vir do Edital ou do ato: o Requerimento de Matrícula, quando a política
-  > da `029` disser que ele está disponível, em preenchimento ou enviado; o recurso, quando houver
-  > objeto recorrível com prazo aberto (com data e hora de encerramento); e, na convocação sem
-  > Requerimento, "siga as instruções do Edital para esta convocação".
+  > **Redação anterior à `214`, preservada (revisada pela `118` em 2026-11-04):**
+  > A ação DEVE vir do Edital ou do ato: o recurso, quando houver objeto recorrível com prazo
+  > aberto (com data e hora de encerramento); e, na convocação vigente:
   >
-  > *Por que mudou:* a `115` passou a pedir documentos na convocação, e com o Requerimento enviado a ação dizia "enviado" com documentos obrigatórios sem envio (F1 da revisão de 04/11/2026).
+  > - com documento pedido na chamada, a tabela da FR-3730 da `118`, que lê as obrigações da
+  >   convocação (documentos e Requerimento de Matrícula) e leva à tela da convocação;
+  > - sem documento, como antes: o Requerimento de Matrícula, quando a política da `029` disser que
+  >   ele está disponível, em preenchimento ou enviado; e, sem Requerimento, "siga as instruções do
+  >   Edital para esta convocação" (FR-3732 da `118`).
+  >
+  > Com documento pedido na chamada, o Requerimento enviado é linha secundária, com o caminho para
+  > conferi-lo (FR-3731 da `118`).
+  >
+  > > **Redação anterior à `118`, preservada:**
+  > > A ação DEVE vir do Edital ou do ato: o Requerimento de Matrícula, quando a política
+  > > da `029` disser que ele está disponível, em preenchimento ou enviado; o recurso, quando houver
+  > > objeto recorrível com prazo aberto (com data e hora de encerramento); e, na convocação sem
+  > > Requerimento, "siga as instruções do Edital para esta convocação".
+  > >
+  > > *Por que mudou:* a `115` passou a pedir documentos na convocação, e com o Requerimento enviado a ação dizia "enviado" com documentos obrigatórios sem envio (F1 da revisão de 04/11/2026).
 - **FR-1176** *(revisada pela `118` em 2026-11-04 — a redação anterior está ao fim desta alínea)*:
   O prazo da convocação DEVE ser o vencimento registrado nela, chamado "prazo desta
   convocação", no formato da FR-3747 da `118`. Sem comunicação enviada com sucesso, a tela DEVE dizer

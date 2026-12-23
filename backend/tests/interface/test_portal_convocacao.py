@@ -122,7 +122,7 @@ class TestAConvocacaoDaPropriaPessoa:
         assert "Você foi convocada(o)" not in pagina
         # O formato único do prazo (FR-3747 da `118`).
         assert vencimento.strftime("%d/%m/%Y, às %Hh%M") in pagina
-        assert "O que fazer" in pagina
+        assert "O que você precisa fazer" in pagina
 
     def test_com_o_prazo_correndo_o_cartao_diz_a_data_o_dia_e_a_contagem(
         self, client, certame, gestor, settings
@@ -344,38 +344,37 @@ def _montar(fx, letra):
     return jornada.montar(letra, fx)
 
 
-# A ordem da FR-3859, pelas marcas que o parcial da chamada escreve, e o andamento logo depois.
+# A ordem da FR-11800 da `214`, pelas marcas que os parciais escrevem, e os passos logo depois.
 ORDEM_DA_CHAMADA = (
     'class="contexto-da-chamada"',
     'id="titulo-da-chamada"',
-    'class="etapa-da-chamada"',
+    'class="motivo-da-chamada"',
     'class="cartao-do-prazo"',
+    'id="o-que-fazer-titulo"',
     'class="resumo-da-chamada"',
     'class="acao-da-chamada"',
     'class="consequencia"',
     'class="ressalva"',
-    'id="andamento"',
+    'id="onde-voce-esta"',
 )
 SO_DA_CHAMADA_ABERTA = (
-    'class="etapa-da-chamada"',
     'class="cartao-do-prazo"',
     'class="acao-da-chamada"',
     'class="consequencia"',
     'class="ressalva"',
-    'id="andamento"',
 )
 
 
 class TestAChamada:
     def test_a_ordem_da_chamada(self, client, fx):
-        """FR-3859, SC-1151: contexto, título, etapa, prazo, resumo, ação, consequência e ressalva,
-        e o andamento antes dos cartões e dos dados do ato."""
+        """FR-3859, SC-1151: contexto, título, motivo, prazo, o que fazer, consequência e ressalva,
+        e os passos antes dos cartões e dos dados do ato."""
         cenario = _montar(fx, "C1")
         pagina = _main(client, cenario)
 
         posicoes = [pagina.index(marca) for marca in ORDEM_DA_CHAMADA]
         assert posicoes == sorted(posicoes), posicoes
-        assert pagina.index('id="andamento"') < pagina.index('id="o-que-falta"')
+        assert pagina.index('id="onde-voce-esta"') < pagina.index('id="o-que-falta"')
         assert pagina.index('id="o-que-falta"') < pagina.index('id="sobre-esta-convocacao"')
         assert pagina.count("<h1") == 1
         assert "Você tem uma convocação!" in _texto(pagina)
@@ -414,7 +413,7 @@ class TestAChamada:
         ],
     )
     def test_fechada_so_conta_o_que_houve(self, client, fx, letra, titulo):
-        """FR-3867: nenhuma etapa, contagem, ação, consequência, ressalva ou andamento."""
+        """FR-3867: nenhuma ação, consequência nem ressalva."""
         pagina = _main(client, _montar(fx, letra))
 
         assert f'<h1 id="titulo-da-chamada">{titulo}</h1>' in pagina
@@ -422,12 +421,12 @@ class TestAChamada:
             assert marca not in pagina, marca
         assert "Ver o que preciso fazer" not in pagina
 
-    def test_aberta_mantem_os_blocos_da_118_depois_do_andamento(self, client, fx):
+    def test_aberta_mantem_os_blocos_da_118_depois_dos_passos(self, client, fx):
         """FR-3866: *O que falta*, *O que você já apresentou* e *Sobre esta convocação*."""
         pagina = _main(client, _montar(fx, "F"))
 
         marcas = (
-            'id="andamento"',
+            'id="onde-voce-esta"',
             'id="o-que-falta"',
             'id="o-que-voce-ja-apresentou"',
             'id="sobre-esta-convocacao"',
@@ -442,7 +441,6 @@ class TestAChamada:
         assert '<h1 id="titulo-da-chamada">Você tem uma convocação!</h1>' in pagina
         assert 'class="cartao-do-prazo"' in pagina
         assert "Você foi convocada(o)" not in pagina
-        assert 'class="etapa-da-chamada"' not in pagina, "a etapa é da chamada com documento"
 
     def test_sem_convocacao_o_titulo_de_hoje(self, client, certame):
         """Caso-limite: aguardando ou não convocado, o título e o texto de hoje."""
@@ -572,11 +570,10 @@ def _frases_da_sc_1150(letra):
     from processo_seletivo.portal import obrigacoes, situacao
 
     aberta = [situacao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO, obrigacoes.RESSALVA_DA_MATRICULA]
-    etapa = obrigacoes.ETAPAS[(True, True)]
     return {
         "C1": [
             "Você tem uma convocação!",
-            etapa,
+            "O que você precisa fazer",
             "Prazo desta convocação",
             "Você ainda precisa enviar 4 documentos e preencher o Requerimento de Matrícula.",
             "Ver o que preciso fazer",
@@ -584,7 +581,7 @@ def _frases_da_sc_1150(letra):
         ],
         "F": [
             "Você tem uma convocação!",
-            etapa,
+            "O que você precisa fazer",
             "Prazo desta convocação",
             "Você ainda precisa corrigir 1 documento e enviar 1 documento.",
             "Ver o que preciso fazer",
@@ -603,7 +600,8 @@ def _frases_da_sc_1150(letra):
             "A comissão registrou o resultado da sua convocação em",
             "Este registro não é matrícula, bolsa nem contrato.",
             "Fundamento do registro",
-            obrigacoes.ACEITE,
+            # O Edital do cenário exige o Requerimento, e a seção da matrícula sai por ele.
+            "O Edital explica o que vem depois em «Como será a matrícula?»",
             "Conferido",
         ],
         "corr": [

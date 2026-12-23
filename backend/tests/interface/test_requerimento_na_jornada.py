@@ -318,7 +318,7 @@ class TestAAtualizacaoNaTela:
 
         convocacao = corpo(client, da_convocacao(pessoa))
         assert "Conferir o Requerimento de Matrícula enviado" in convocacao
-        assert "Preencher Requerimento de Matrícula" not in convocacao
+        assert "Preencher o Requerimento de Matrícula" not in convocacao
 
     def test_a_recusa_volta_com_o_que_foi_digitado(self, client, enviado, campos_declarados):
         """FR-9118: sem aceite, a conferência volta com a correção que a pessoa escreveu."""
@@ -345,7 +345,7 @@ class TestAAtualizacaoNaTela:
         assert "que este corrigiu" in pagina, "o anterior continua a um clique (UX-059 da 029)"
         convocacao = corpo(client, da_convocacao(pessoa))
         assert "Conferir o Requerimento de Matrícula enviado" in convocacao
-        assert "Preencher Requerimento de Matrícula" not in convocacao
+        assert "Preencher o Requerimento de Matrícula" not in convocacao
 
     def test_o_legado_aparece_como_atualizacao_nao_enviada(self, client, enviado):
         """FR-9122: dito como o que é, com o enviado anterior a um clique."""
