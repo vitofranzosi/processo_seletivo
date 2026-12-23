@@ -57,6 +57,23 @@ def vigente_de(inscricao):
     return vigentes(inscricao).first()
 
 
+def vigentes_por_inscricao(inscricao_ids):
+    """`{id da inscrição: requerimento vigente}`, numa consulta (211, FR-11531, FR-11558).
+
+    A mesma vigência de `vigente_de`, para quem lê o recorte inteiro. Quem não tem nenhum não
+    aparece.
+    """
+    por_inscricao = {}
+    for requerimento in (
+        RequerimentoDeMatricula.objects.filter(inscricao_id__in=list(inscricao_ids))
+        .exclude(pk__in=_sucedidos())
+        .only("id", "inscricao_id", "status", "enviado_em", "created_at")
+        .order_by("-created_at")
+    ):
+        por_inscricao.setdefault(requerimento.inscricao_id, requerimento)
+    return por_inscricao
+
+
 def falta_requerimento(inscricao) -> bool:
     """Esta Inscrição não pode ser submetida porque o requerimento dela ainda não foi enviado?
 

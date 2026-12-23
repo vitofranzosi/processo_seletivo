@@ -156,6 +156,9 @@ def _o_comando_aceita(edital, gestor, convocacao, especie, *, atestado_id):
                 atestado_id=atestado_id if especie == nomes.INERCIA else None,
                 idempotency_key=f"oraculo-152-{convocacao.id}-{especie}",
                 correlation_id="teste-152",
+                # A declaração é exigência do formulário, e não impedimento (211, FR-11522): como a
+                # ciência, o seletor oferece a espécie, e a conferência pede a marca.
+                outros_canais=True,
             )
             raise _Desfaz
     except _Desfaz:

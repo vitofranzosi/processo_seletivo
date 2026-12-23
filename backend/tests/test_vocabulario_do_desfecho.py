@@ -2,7 +2,7 @@
 
 As outras varreduras de vocabulário leem os arquivos-fonte. Esta lê **a tela renderizada**, e é a
 única que pode: a frase do ato não está em arquivo nenhum do portal — está no fundamento gravado
-(*"…o vencimento informado no ato da convocação decorreu sem desfecho registrado"*), e chega ao
+(*"…o vencimento informado no ato da convocação decorreu sem que nada…"*), e chega ao
 candidato pelo banco. A pergunta é onde ela aparece: dentro do `<details
 class="fundamento-do-ato">`, pode; fora dele, a tela voltou a explicar o desfecho em jargão (achado
 18 do estudo da jornada final).
@@ -151,7 +151,7 @@ def test_o_vocabulario_do_ato_so_aparece_recolhido(client, fx, montar):
             ]
             # A ausência não basta: o fundamento continua na tela, recolhido (FR-6401).
             if especie != nomes.ACEITE:
-                assert any("decorreu sem desfecho registrado" in r for r in recolhidos), (
+                assert any("decorreu sem que nada do que foi pedido" in r for r in recolhidos), (
                     especie,
                     rota,
                 )

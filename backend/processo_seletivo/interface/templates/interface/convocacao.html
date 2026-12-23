@@ -291,25 +291,51 @@ pendentes, e a tela diz por quê: reenviar por conta própria entregaria a mesma
 Os dois gestos sobre chamadas já praticadas (050, US3 e FR-874). Só aparecem quando há o que
 alcançar: um botão sobre zero convocações seria um ato vazio.
 {% endcomment %}
-{% if pode_emitir and vencidos.linhas %}
+{% if pode_emitir and vencidos.linhas or pode_emitir and vencidos.individuais %}
+{% comment %}
+**O vencimento é condição, e não prova** (211, FR-11510 a FR-11513). A seção listava toda convocação
+vencida, com nome e datas, e o botão registrava o não atendimento de quem tinha entregado tudo: na
+auditoria de 23/12/2026, 83 das 97 pessoas. Agora ela só alcança quem devia algo e nada enviou, diz o
+que não chegou, e leva às outras, que se decidem uma a uma.
+{% endcomment %}
 <section aria-labelledby="vencidos">
-  <h2 id="vencidos">Não atendimento das convocações vencidas</h2>
-  <p><strong>{{ vencidos.linhas|length }} {{ vencidos.linhas|length|plural:"convocação teve,convocações tiveram" }} o vencimento decorrido sem desfecho.</strong> Registrar o não atendimento cria um desfecho para cada uma, com o seu nome como autor — igual ao registrado um a um.</p>
-  <ol class="consequencias">
+  <h2 id="vencidos">Não atendimento de quem não enviou nada</h2>
+  {% if vencidos.linhas %}
+  <p><strong>{{ vencidos.linhas|length }} {{ vencidos.linhas|length|plural:"convocação venceu,convocações venceram" }} sem que a pessoa enviasse nada do que foi pedido.</strong> Registrar o não atendimento cria um desfecho para cada uma, com o seu nome como autor — igual ao registrado um a um.</p>
+  <ol class="consequencias numeradas">
     {% for linha in vencidos.linhas %}
-    <li>{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }} · {% if linha.canal.publicacao %}publicada em {{ linha.comunicacao.referencia }}{% else %}enviada em {{ linha.enviadaEm|date:"d/m/Y H:i" }}{% endif %}, vencimento {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}</li>
+    <li>{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }} · {% if linha.canal.publicacao %}publicada em {{ linha.comunicacao.referencia }}{% else %}enviada em {{ linha.enviadaEm|date:"d/m/Y H:i" }}{% endif %}, vencimento {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }} · <strong>não {{ linha.resposta|nao_chegaram }}</strong></li>
     {% endfor %}
   </ol>
-  {% if vencidos.fora.emCurso or vencidos.fora.naoIniciado or vencidos.fora.semVencimento or vencidos.fora.renunciaAguardando %}
-  <p class="nota">Ficam de fora{% if vencidos.fora.emCurso %}: {{ vencidos.fora.emCurso }} com o prazo em curso{% endif %}{% if vencidos.fora.naoIniciado %}; {{ vencidos.fora.naoIniciado }} com o prazo não iniciado, {{ leitura.canal.sem_comunicacao_no_vencido }}{% endif %}{% if vencidos.fora.semVencimento %}; {{ vencidos.fora.semVencimento }} sem vencimento, porque o Edital não publica prazo — registre essas uma a uma{% endif %}{% if vencidos.fora.renunciaAguardando %}; {{ vencidos.fora.renunciaAguardando }} com renúncia à espera de registro{% endif %}.</p>
+  {% else %}
+  <p>Nenhuma convocação vencida ficou sem envio.</p>
   {% endif %}
+  {% if vencidos.fora.emCurso or vencidos.fora.naoIniciado or vencidos.fora.semVencimento or vencidos.fora.renunciaAguardando %}
+  <p class="nota">Fora do vencimento ou já respondidas:</p>
+  <ul class="nota">
+    {% if vencidos.fora.emCurso %}<li>{{ vencidos.fora.emCurso }} com o prazo em curso</li>{% endif %}
+    {% if vencidos.fora.naoIniciado %}<li>{{ vencidos.fora.naoIniciado }} com o prazo não iniciado, {{ leitura.canal.sem_comunicacao_no_vencido }}</li>{% endif %}
+    {% if vencidos.fora.semVencimento %}<li>{{ vencidos.fora.semVencimento }} sem vencimento, porque o Edital não publica prazo — registre essas uma a uma</li>{% endif %}
+    {% if vencidos.fora.renunciaAguardando %}<li>{{ vencidos.fora.renunciaAguardando }} com renúncia à espera de registro</li>{% endif %}
+  </ul>
+  {% endif %}
+  {% if vencidos.linhas and vencidos.individuais %}
+  <p><strong>{{ vencidos.individuais|length }} {{ vencidos.individuais|length|plural:"convocação vencida fica de fora,convocações vencidas ficam de fora" }}</strong> e se {{ vencidos.individuais|length|plural:"decide,decidem" }} uma a uma: <a href="#vencidas-uma-a-uma">ver por quê e quais</a>.</p>
+  {% endif %}
+  {% if vencidos.linhas %}
   <dl class="dados-da-inscricao"><dt>O candidato lerá este fundamento</dt><dd>{{ vencidos.fundamento }} <span class="ajuda">(derivado)</span></dd></dl>
   <form method="post" action="{% url 'interface:nao-atendimento-dos-vencidos' edital.id marco_id %}" class="confirmar">
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-vencidos">
     <input type="hidden" name="alcance" value="{{ vencidos.assinatura }}">
-    <p><strong>Registrar o desfecho é irreversível.</strong> Cada pessoa sai de quem ocupa vaga neste recorte, e a vaga volta à fila.</p>
+    {% comment %}
+    **O papel não aparece aqui** (211, FR-11517). Há Edital que configura o documento "na convocação" e
+    manda entregá-lo pessoalmente: quem entregou consta como quem nada enviou, e nenhum dado publicado
+    diz por onde se entrega. Até haver esse dado, a tela avisa quem está a um clique do registro.
+    {% endcomment %}
+    <p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe documentos em papel ou por outro canal, confira essas entregas antes de registrar.</p>
+    <p><strong>Não há como desfazer pela tela.</strong> Cada pessoa sai de quem ocupa vaga neste recorte, e a vaga volta à fila.</p>
     <p class="nota">Se nada além destes desfechos mudou a apuração deste recorte, a apuração seguinte é emitida no mesmo ato, com o seu nome como autor e estes desfechos como motivo. Se a conta mover vaga para a ampla concorrência, ela fica para a tela da ocupação.</p>
     <p class="campo">
       <label for="complemento-vencidos">Complemento do fundamento <span class="opcional">(opcional)</span></label>
@@ -318,6 +344,26 @@ alcançar: um botão sobre zero convocações seria um ato vazio.
     </p>
     <p class="acoes"><button type="submit" class="botao">Registrar o não atendimento {{ vencidos.linhas|length|plural:"da,das" }} {{ vencidos.linhas|length }}</button></p>
   </form>
+  {% endif %}
+  {% if vencidos.individuais %}
+  <h3 id="vencidas-uma-a-uma">Vencidas que se decidem uma a uma</h3>
+  <p>{{ vencidos.individuais|length }} {{ vencidos.individuais|length|plural:"convocação vencida fica de fora,convocações vencidas ficam de fora" }} deste registro:</p>
+  <ul>
+    {% if vencidos.fora.enviou %}<li>{{ vencidos.fora.enviou }} {{ vencidos.fora.enviou|plural:"pessoa enviou,pessoas enviaram" }} documento ou requerimento. Confira o que chegou e registre o aceite ou o indeferimento.</li>{% endif %}
+    {% if vencidos.fora.naComissao %}<li>{{ vencidos.fora.naComissao }} à espera da comissão: documento aproveitado sem conferência, ou exigência sob condição por verificar.</li>{% endif %}
+    {% if vencidos.fora.atendida %}<li>{{ vencidos.fora.atendida }} já {{ vencidos.fora.atendida|plural:"satisfez,satisfizeram" }} tudo o que foi exigido.</li>{% endif %}
+    {% if vencidos.fora.semExigencia %}<li>{{ vencidos.fora.semExigencia }} nada {{ vencidos.fora.semExigencia|plural:"tinha,tinham" }} a enviar pelo sistema: o GPS não sabe se {{ vencidos.fora.semExigencia|plural:"atendeu,atenderam" }}.</li>{% endif %}
+    {% if vencidos.fora.listaIncompleta %}<li>{{ vencidos.fora.listaIncompleta }} com a lista de documentos incompleta, por falha do registro da convocação.</li>{% endif %}
+  </ul>
+  <details class="como-preencher">
+    <summary>Ver quais</summary>
+    <ol>
+      {% for linha in vencidos.individuais %}
+      <li><a href="#convocacao-{{ linha.convocacao.id }}">{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }}</a> · {{ linha.resposta|caso_da_vencida }}</li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endif %}
 </section>
 {% endif %}
 {% if pendencias_a_avisar %}
@@ -445,6 +491,17 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     <p class="nota"><strong>{{ linha.rotulo_documental }}</strong> — {{ linha.documentos.contagens.conformes }} de {{ linha.documentos.contagens.total }} conforme{{ linha.documentos.contagens.conformes|pluralize }}{% if linha.documentos.contagens.nao_se_aplica %} · {{ linha.documentos.contagens.nao_se_aplica }} não se aplica após análise{% endif %}{% if linha.documentos.contagens.recebidos %} · {{ linha.documentos.contagens.recebidos }} para conferir{% endif %}{% if linha.documentos.contagens.complementados %} · {{ linha.documentos.contagens.complementados|reenviados }}{% endif %}{% if linha.documentos.contagens.pendentes %} · {{ linha.documentos.contagens.pendentes }} pendente{{ linha.documentos.contagens.pendentes|pluralize }}{% endif %}{% if linha.documentos.contagens.a_apresentar %} · {{ linha.documentos.contagens.a_apresentar }} a apresentar{% endif %}
       {% comment %}Só para quem confere (revisão do #453): a página dos documentos recusa a auditoria (115, FR-3595, FR-3598), e o link era um convite a um 403.{% endcomment %}{% if confere %}· <a href="{% url 'interface:documentos-da-convocacao' edital.id marco_id linha.convocacao.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Documentos da convocação</a>{% endif %}</p>
     {% endif %}
+    {% comment %}
+    **O Requerimento tem linha própria** (211, FR-11536, UX-3102): o cartão dizia "pronta para o
+    desfecho" sem ele. O rascunho é dito, e não conta como enviado (Q-3).
+    {% endcomment %}
+    {% include "interface/_requerimento_da_chamada.html" with resposta=linha.resposta %}
+    {% if linha.resposta.entrega_incompleta or linha.resposta.documentacao_desconforme %}
+    {% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}
+    {% if linha.resposta.entrega_incompleta %}<p class="nota"><strong>Entrega incompleta.</strong> Não {{ linha.resposta|nao_chegaram }}.</p>{% endif %}
+    {% if linha.resposta.documentacao_desconforme %}<p class="nota"><strong>Documentação desconforme.</strong> {% for lido in linha.resposta.desconformes %}{{ lido.nome }}{% if lido.conferencia.motivo %}: {{ lido.conferencia.motivo }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+    {% endif %}
+    {% endif %}
     <details class="como-preencher">
       <summary>Fundamento da convocação</summary>
       <p class="nota">{{ linha.convocacao.fundamento }}</p>
@@ -571,7 +628,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     fundamento cita so o que o fez aparecer (FR-5801). Ate a 152 ele seguia a lista do aceite, e
     era oferecido a quem nada tinha enviado e ainda tinha 30 dias de prazo.
     {% endcomment %}
-    {% if linha.motivos_do_atalho %}
+    {% if linha.indeferir_pelas_pendencias %}
     <details class="como-preencher">
       <summary>Indeferir pelas pendências de documento</summary>
     <form method="post" action="{% url 'interface:desfechar' edital.id marco_id linha.convocacao.id %}" class="confirmar">

@@ -57,9 +57,11 @@ def test_com_a_chamada_desfechada_a_escrita_aparece_fechada(fx):
         cenario.edital,
         fx.gestor,
         cenario.convocacao,
-        nomes_da_convocacao.ACEITE,
+        # O aceite deixou de caber com a atualização em rascunho (211, FR-11531); o que fecha a
+        # escrita é haver desfecho, e não qual foi.
+        nomes_da_convocacao.INDEFERIMENTO,
         chave="diag-189-desfecho",
-        fundamento="Documentação conferida.",
+        fundamento="Documentação não atendida.",
     )
 
     saida = rodar()

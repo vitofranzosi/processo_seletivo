@@ -56,6 +56,8 @@ _FORA = {
     "ciencia_do_aceite",
     # Pela mesma razão, a de que os dados já saíram do GPS (208, FR-11262).
     "ciencia_da_saida",
+    # E a de quem olhou os outros canais, onde o GPS nada exigiu (211, FR-11522).
+    "outros_canais",
 }
 TEXTO_MUDOU = (
     "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. "
@@ -72,7 +74,7 @@ def resumo(texto, pessoas):
     return hashlib.sha256(f"{pessoas}\n{texto}".encode()).hexdigest()[:32]
 
 
-def exigir(request, *, acao, compor, destino, alcance=None, sempre=False):
+def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declaracao=None):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
     `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
@@ -86,6 +88,10 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False):
 
     `sempre` é do registro da renúncia (208, FR-11251): o fundamento dele é derivado e o
     complemento, opcional, mas o que o ato encerra precisa ser lido antes, com ou sem texto.
+
+    `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522):
+    `{"quadro", "frase"}`, ou `None`. Entra no resumo pela mesma razão do alcance — se algo chegou
+    entre a prévia e o clique, o quadro já não vale.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -107,7 +113,7 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False):
                 ]
             )
             if alcance
-            else texto
+            else texto + (f"\n{declaracao['quadro']}" if declaracao else "")
         ),
         pessoas,
     )
@@ -128,6 +134,7 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False):
         "previa": {"rotulo": rotulo_da_previa, "texto": texto},
         "pessoas": pessoas,
         "alcance": alcance,
+        "declaracao": declaracao,
         "opcional": sempre,
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,

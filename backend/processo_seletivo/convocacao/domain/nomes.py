@@ -189,6 +189,12 @@ CONVOCACAO_SUCEDIDA = "convocacao_sucedida"
 DESFECHO_INCOMPATIVEL_COM_A_CHAMADA = "desfecho_incompativel_com_a_chamada"
 NAO_ATENDIMENTO_ANTES_DO_VENCIMENTO = "nao_atendimento_antes_do_vencimento"
 INERCIA_SEM_OCUPACAO = "inercia_sem_ocupacao"
+# **Não atendimento é não ter respondido** (211, FR-11520, FR-11522, FR-11530). A quem enviou algo,
+# o desfecho que descreve a falta é o indeferimento, com o fundamento; onde o GPS nada exigiu, quem
+# registra declara que olhou os outros canais.
+NAO_ATENDIMENTO_COM_RESPOSTA = "nao_atendimento_com_resposta"
+DECLARACAO_DOS_OUTROS_CANAIS = "declaracao_dos_outros_canais"
+REQUERIMENTO_NAO_ENVIADO = "requerimento_nao_enviado"
 MOTIVO_DA_SUCESSAO_DO_DESFECHO_OBRIGATORIO = "motivo_da_sucessao_do_desfecho_obrigatorio"
 REGULARIZACAO_EXIGE_SUCESSOR = "regularizacao_exige_sucessor"
 

@@ -3,8 +3,9 @@
 **Três laços por pessoa viraram gestos por recorte**, e nenhum deles decide nada sobre alguém:
 
 - **convocar os titulares** é formalizar o que a faixa e a apuração já disseram (`FR-860`);
-- **registrar o não atendimento dos vencidos** é o mesmo juízo que o relógio já mostrou, N vezes
-  (`FR-877`, `DP-16`, opção B);
+- **registrar o não atendimento dos vencidos** é dizer, N vezes, o que os registros mostram: a
+  pessoa devia algo nesta chamada e nada enviou até o vencimento (`FR-877`, `DP-16`, opção B;
+  `211`). O vencimento sozinho não basta: quem respondeu em parte se decide um a um;
 - **emitir as comunicações pendentes** é repetir, pessoa a pessoa, o envio que o Edital declarou
   (`FR-874`).
 
@@ -35,7 +36,7 @@ from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.comissoes.application import comando_de_comissao, exigir_base_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
-from processo_seletivo.convocacao.application import selectors
+from processo_seletivo.convocacao.application import resposta, selectors
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
     comunicar,
@@ -1279,6 +1280,9 @@ def previa_dos_vencidos(*, edital, perfil_id, marco_id, lista_id=None, at=None, 
     leitura = leitura or selectors.leitura_do_recorte(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=agora
     )
+    # O que cada pessoa fez, e não só o prazo (211, FR-11510). A tela que já anotou não paga de
+    # novo.
+    resposta.anotar(leitura["linhas"])
     particao = alcance.vencidas(leitura["linhas"])
     versao = effective_version(edital_id=edital.id, at=agora)
     texto_do_edital, texto_do_recorte = rotulos(
@@ -1286,6 +1290,7 @@ def previa_dos_vencidos(*, edital, perfil_id, marco_id, lista_id=None, at=None, 
     )
     return {
         "linhas": list(particao.alcancadas),
+        "individuais": list(particao.individuais),
         "fora": particao.fora,
         "fundamento": fundamento.do_nao_atendimento(
             edital=texto_do_edital, recorte=texto_do_recorte
@@ -1337,6 +1342,7 @@ def registrar_nao_atendimento_dos_vencidos(
         if ctx.repetido:
             return ctx.desfecho_anterior
         edital = _edital_do_processo(ctx.processo, edital_id)
+        _travar_as_inscricoes(edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id)
         previa = previa_dos_vencidos(
             edital=edital,
             perfil_id=identificador(perfil_id),
@@ -1348,7 +1354,7 @@ def registrar_nao_atendimento_dos_vencidos(
         if not previa["linhas"]:
             raise DomainError(
                 nomes.NENHUMA_CONVOCACAO_VENCIDA,
-                "Não há convocação com o vencimento decorrido e sem desfecho neste recorte.",
+                "Não há convocação vencida sem nenhum envio neste recorte.",
                 409,
             )
         texto = fundamento.com_complemento(previa["fundamento"], complemento)
@@ -1360,6 +1366,7 @@ def registrar_nao_atendimento_dos_vencidos(
                 actor=actor,
                 especie=nomes.NAO_ATENDIMENTO,
                 fundamento=texto,
+                resposta=linha["resposta"],
             )
             auditar_desfecho(ctx, desfecho, actor, correlacao)
             desfechos.append(desfecho)
@@ -1373,6 +1380,30 @@ def registrar_nao_atendimento_dos_vencidos(
         declarado = {"desfechos": [declarado_do_desfecho(d) for d in desfechos], **seguinte}
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
+
+
+def _travar_as_inscricoes(edital, *, perfil_id, marco_id, lista_id):
+    """As inscrições chamadas no recorte, travadas antes de ler o que enviaram (211, D-003).
+
+    **O envio de documento trava a inscrição, e não o Processo.** Um arquivo que começou a ser
+    gravado um segundo antes do vencimento ainda não aparece para quem lê sem esperar, e o gesto
+    diria que a pessoa nada enviou. Em ordem de identificador, para que dois gestos não se cruzem.
+    """
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    chamadas = Convocacao.objects.filter(
+        edital=edital,
+        perfil_id=identificador(perfil_id),
+        marco_id=identificador(marco_id),
+        lista_id=identificador(lista_id) if lista_id else None,
+        desfechos__isnull=True,
+    ).values("inscricao_id")
+    list(
+        Inscricao.objects.select_for_update()
+        .filter(id__in=chamadas)
+        .order_by("id")
+        .values_list("id", flat=True)
+    )
 
 
 # --- As comunicações pendentes -----------------------------------------------------------------

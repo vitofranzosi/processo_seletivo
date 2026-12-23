@@ -90,6 +90,8 @@ ação de linha continua pequena, que é o que ela é numa tabela.
 .consequencias h2{margin-bottom:.6rem}
 .consequencias ul{margin:0;padding-left:1.2rem}
 .consequencias li{margin-bottom:var(--e-1);font-size:.9375rem}
+/* A lista numerada longa: com dois dígitos, o marcador saía cortado na borda do painel (211). */
+.consequencias.numeradas{padding-left:calc(var(--e-4) + 2rem)}
 .consequencias.irreversivel{border-color:var(--vermelho);border-left:4px solid var(--vermelho);
   background:var(--vermelho-fundo)}
 .consequencias.irreversivel h2{color:var(--vermelho)}

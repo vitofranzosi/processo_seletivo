@@ -85,6 +85,8 @@ def _dar_por_nao_atendida(edital, gestor, convocacao_id, chave):
         convocacao_id=convocacao_id,
         especie=nomes.NAO_ATENDIMENTO,
         fundamento="Prazo decorrido sem manifestação.",
+        # O Edital deste cenário nada pede pelo sistema (211, FR-11522).
+        outros_canais=True,
         idempotency_key=chave,
         correlation_id="teste-reenvio-019",
     )
