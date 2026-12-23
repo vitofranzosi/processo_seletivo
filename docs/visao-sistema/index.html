@@ -1618,7 +1618,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <li><span class="rotulo-ui">Definir até onde se chama no marco…</span> → <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>. Ampla: 28 + 10 = 38 na faixa (mais os empatados na última posição, pela regra escolhida).</li>
         <li><span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> → publicadas 28, efetivas 28, ocupadas 0, <strong>a ocupar 28</strong>. Se o PcD não preencher e a reversão foi declarada, a apuração da cota cede o saldo para a ampla (e a ampla precisa ser apurada de novo).</li>
         <li>Na <em>Convocação</em> de cada recorte, seção “Convocar os titulares num ato só”: a lista, quem fica de fora e por quê, o fundamento derivado, o vencimento (digitado ou “do Cronograma publicado”) → <span class="rotulo-ui">Conferir antes de convocar as 28</span>, que abre a página <em>Confira antes de convocar</em> (quem será convocado, o texto da mensagem, o prazo e quem fica de fora); o ato é o botão dela, <span class="rotulo-ui">Convocar as 28, enviar 28 mensagens e publicar a relação</span>. Por mensagem individual, o e-mail sai no ato e a relação informativa das comunicadas com sucesso sai na página pública; por publicação, o veículo vai no botão: publicar no GPS (o ato é a convocação) ou registrar depois onde a lista saiu.</li>
-        <li>Registre os desfechos (Aceite, Desistência expressa, Não atendimento…). Os vencidos sem resposta: <span class="rotulo-ui">Registrar o não atendimento das N</span>. Cada desfecho de exclusão abre vaga; a apuração seguinte é emitida no mesmo ato quando possível, e o próximo da fila aparece “para vaga que vagou”.</li>
+        <li>Registre os desfechos (Aceite, Desistência expressa, Não atendimento…). Os vencidos que não enviaram nada: <span class="rotulo-ui">Registrar o não atendimento das N</span>; quem enviou alguma coisa se decide um a um (<a href="#nao-atendimento-sem-resposta">211</a>). Cada desfecho de exclusão abre vaga; a apuração seguinte é emitida no mesmo ato quando possível, e o próximo da fila aparece “para vaga que vagou”.</li>
         <li>Se o Edital pede o Requerimento na convocação, o convocado o preenche no portal. Por fim, o Exportador gera o arquivo: <span class="rotulo-ui">Exportar para matrícula</span> → população → <span class="rotulo-ui">Ver o que sairá vazio</span> → <span class="rotulo-ui">Baixar o arquivo</span>.</li>
       </ol>
       <div class="decisao">
@@ -1630,7 +1630,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <div class="aviso aviso-risco"><span class="titulo">Três cuidados reais nesta fase</span>
         <ul>
           <li>O candidato chega à convocação por <span class="rotulo-ui">Minhas inscrições</span> › <span class="rotulo-ui">Ver convocação</span>, e ao Requerimento pedido na convocação por lá ou pelo topo do acompanhamento (059). Convocação por publicação não manda mensagem: o portal só mostra a chamada a quem entra. <a href="#convocacao">Detalhes →</a></li>
-          <li>Registrar o <em>Aceite</em> antes de o convocado enviar o Requerimento fecha o Requerimento para sempre, e a exportação daquele marco passa a ser recusada.</li>
+          <li>Com o Requerimento pedido pelo Edital, o <em>Aceite</em> espera o envio dele: sem isso, o GPS recusa o registro (<a href="#nao-atendimento-sem-resposta">211</a>).</li>
           <li>Convocar não exige resultado publicado nem prazo de recurso encerrado: a ordem de conferir isso é sua.</li>
         </ul>
       </div>
@@ -1734,7 +1734,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     <div class="rolagem"><table>
       <thead><tr><th>Decisão</th><th>Opções reais</th><th>Onde</th><th>Observações</th></tr></thead>
       <tbody>
-        <tr><td>Método (uma vez para o Edital ou por marco)</td><td>Algoritmo IFES-SORTEIO-SHA256-v1; fonte Loteria Federal; ocorrência (na Loteria Federal, só o número do concurso, conferido na Caixa — <a href="#sorteio-conferencia">116</a>) e quando acontece (ou tirado de um Evento); normalização (dígitos em sequência · texto literal); substituição (ocorrência seguinte da mesma fonte)</td><td>“Método do sorteio comum a este Edital” ou cartão do marco</td><td>Vocabulário fechado: não se declara algoritmo ou fonte que o sistema não implementa.</td></tr>
+        <tr><td>Método (uma vez para o Edital ou por marco)</td><td>Algoritmo IFES-SORTEIO-SHA256-v1; fonte Loteria Federal; ocorrência (na Loteria Federal, só o número do concurso, conferido na Caixa — <a href="#sorteio-conferencia">116</a>) e quando acontece (ou tirado de um Evento); normalização (dígitos em sequência · texto literal); substituição (ocorrência seguinte da mesma fonte)</td><td>“Sorteio deste Edital” ou cartão do marco</td><td>Vocabulário fechado: não se declara algoritmo ou fonte que o sistema não implementa.</td></tr>
         <tr><td>Quem entra no sorteio</td><td>Todas as inscrições submetidas · só as habilitadas numa Etapa enumerada pelo marco</td><td>“Etapa que habilita a participar do sorteio”</td><td><a href="#sorteio">Como posso usar sorteio?</a></td></tr>
       </tbody>
     </table></div>
@@ -1838,7 +1838,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>corrigir o Edital publicado</td><td class="centro"><span class="m m-sim">✓</span></td><td>Retificação</td><td>Nos campos retificáveis. <a href="#pg-impacto">O que muda</a></td></tr>
         <tr><td>acrescentar uma cota esquecida depois de publicar</td><td class="centro"><span class="m m-sim">✓</span></td><td>Retificação › Acrescentar Modalidade</td><td>Vale para inscrições futuras.</td></tr>
         <tr><td>acrescentar uma Etapa depois de publicar</td><td class="centro"><span class="m m-nao">—</span></td><td>—</td><td>Não há “acrescentar Etapa” na Retificação.</td></tr>
-        <tr><td>Requerimento de Matrícula</td><td class="centro"><span class="m m-parc">◐</span></td><td>Inscrição</td><td>Na inscrição ou na convocação; pedido na convocação, o portal leva a ele pela convocação e pelo acompanhamento (059). Registrar o <em>Aceite</em> antes do envio o fecha.</td></tr>
+        <tr><td>Requerimento de Matrícula</td><td class="centro"><span class="m m-parc">◐</span></td><td>Inscrição</td><td>Na inscrição ou na convocação; pedido na convocação, o portal leva a ele pela convocação e pelo acompanhamento (059). Sem o envio, o <em>Aceite</em> é recusado (<a href="#nao-atendimento-sem-resposta">211</a>).</td></tr>
         <tr><td>reaproveitar um Edital anterior</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um Edital anterior</td><td>Não copia teto nem Requerimento.</td></tr>
         <tr><td>partir de um modelo escolhido pela instituição</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um modelo da instituição</td><td>Só no rascunho vazio; a versão fixada do modelo, e não a vigente da origem (188). <a href="#modelos-de-edital">Como</a></td></tr>
         <tr><td>partir de um arquivo com o que o edital em PDF diz</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um arquivo</td><td>Só no rascunho vazio; a Classificação fica de fora (183). <a href="#importar-configuracao">Como</a></td></tr>
@@ -2004,7 +2004,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     </ul>
 
     <h3>Convoquei e o prazo venceu</h3>
-    <p>Nada acontece por passagem de tempo. Alguém registra o não atendimento — um a um ou no gesto “Registrar o não atendimento das N”. Cada desfecho de exclusão abre a vaga, e a apuração seguinte é emitida no mesmo ato quando o desfecho é a única mudança e nenhuma vaga se move entre listas; senão a tela manda apurar de novo.</p>
+    <p>Nada acontece por passagem de tempo. Alguém registra o não atendimento — um a um ou no gesto “Registrar o não atendimento das N”, que só alcança quem não enviou nada (<a href="#nao-atendimento-sem-resposta">211</a>). Cada desfecho de exclusão abre a vaga, e a apuração seguinte é emitida no mesmo ato quando o desfecho é a única mudança e nenhuma vaga se move entre listas; senão a tela manda apurar de novo.</p>
 
     <h3>A validade do Edital terminou</h3>
     <p>Se o Edital estrutura a <a href="#validade">validade do processo seletivo</a> (187), depois do último instante do dia do término o GPS recusa convocação nova, chamada de suplente e acréscimo de vaga, com <code>validade_expirada</code> e a data. O que já foi convocado segue: documentos, conferência, desfecho, recurso, formalização, Requerimento e exportação. Nada é desfeito, e nenhum estado muda: expirar não encerra o Edital. Sem a regra estruturada, o GPS não recusa nada por validade.</p>
@@ -2055,7 +2055,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     </ol>
     <div class="rolagem"><table><tbody>
       <tr><th>Quando faz sentido</th><td>Cursos sem requisito a analisar antes: todos os inscritos concorrem em igualdade, e a ordem vem de uma fonte pública.</td></tr>
-      <tr><th>O que configurar</th><td>Perfis, cotas e quadro; <em>Método do sorteio comum a este Edital</em> (fonte, ocorrência, quando acontece, normalização, substituição); um marco por Perfil “Por sorteio”, sem Etapas, “Etapa que habilita”: nenhuma; regra de corte do quadro, com suplentes; forma de convocação. Etapas de Avaliação não são necessárias.</td></tr>
+      <tr><th>O que configurar</th><td>Perfis, cotas e quadro; <em>Sorteio deste Edital</em> (fonte, ocorrência, quando acontece, normalização, substituição); um marco por Perfil “Por sorteio”, sem Etapas, “Etapa que habilita”: nenhuma; regra de corte do quadro, com suplentes; forma de convocação. Etapas de Avaliação não são necessárias.</td></tr>
       <tr><th>Decisões</th><td>Qual concurso da Loteria Federal fixa a semente, e quando; quantos suplentes; como comunicar a convocação.</td></tr>
       <tr><th>Limites</th><td>Congele a relação até o <strong>dia anterior</strong> à extração (a fonte só publica a data); declarar a extração no dia do fim das inscrições, ou antes, <a href="#sorteio-viavel">impede publicar</a>. Cada lista (ampla e cotas) tem o seu sorteio. A Modalidade “AC” apontada como a ampla não tem sorteio próprio: desde a 122, a tela diz que a ampla já reúne todos os inscritos (<a href="#recortes-alinhados">ver</a>). <a href="#sorteio">Detalhes</a></td></tr>
     </tbody></table></div>
@@ -2483,7 +2483,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Relação · Semente · Sorteio</td><td><em>“Congelar a relação”</em> (e <em>“Congelar a relação sucessora”</em>) · <em>“Obter a semente pública”</em> · <em>“Realizar o sorteio”</em> · <em>“Anular e sortear de novo”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Ordem · Corte · Apuração</td><td><em>“Classificar a lista”</em> · <em>“Definir até onde se chama”</em> · <em>“Definir quem ocupa cada vaga”</em> (no obsoleto, o nome é o mesmo, e a situação diz que há o que suceder); a sucessora espera, como <em>Depois</em>, a Etapa de quem um recurso reabilitou, e o corte espera o reingresso pendente (<a href="#sucessora-espera-o-reabilitado">141</a>); a ordem de uma lista em que ninguém concorre diz isso (<a href="#correcoes-do-andamento">135</a>)</td><td>Quem conduz a seleção</td></tr>
           <tr><td>Resultado</td><td><em>“Publicar o resultado”</em> · <em>“Publicar o resultado definitivo”</em></td><td>Quem publica resultado</td></tr>
-          <tr><td>Convocação</td><td><em>“Enviar N mensagens de convocação”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar o não atendimento de N convocações vencidas”</em> · <em>“Registrar o desfecho de N convocações prontas”</em> · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
+          <tr><td>Convocação</td><td><em>“Enviar N mensagens de convocação”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar o desfecho de N convocações prontas”</em> · <em>“Decidir, uma a uma, N convocações vencidas”</em> · <em>“Registrar o não atendimento de N convocações vencidas sem nenhum envio”</em> (<a href="#nao-atendimento-sem-resposta">211</a>) · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Documentos da convocação</td><td><em>“Conferir os documentos de N convocações”</em></td><td>Quem conduz ou confere documentos</td></tr>
           <tr><td>Recurso</td><td><em>“Decidir N recursos”</em> (o objeto de trabalho da 104)</td><td>Quem julga recursos</td></tr>
           <tr><td>Recurso (196)</td><td><em>“Instruir N recursos admitidos”</em>: recurso admitido, sem decisão, com o parecer atacado a anexar — contesta um Resultado com parecer, e o parecer ainda não foi anexado. Recurso contra a publicação, ou com o parecer já anexado, não gera linha (197). Leva à tela de instrução do recurso, ou à lista dos recursos a instruir quando são vários. As duas abrem pela base da gestão da comissão, com ou sem o papel de julgar, desde a 197 (<a href="#minhas-atividades-instruir">ver</a>)</td><td>Quem conduz a seleção</td></tr>
@@ -3663,7 +3663,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Registrar ausências</td><td><span class="m m-sim">✓</span></td><td>Várias inscrições, um motivo, uma confirmação</td><td><a href="#ocorrencia">Ocorrência</a></td></tr>
           <tr><td>Ordenar, cortar, apurar e publicar um marco</td><td><span class="m m-sim">✓</span></td><td>Na tela do marco, <span class="rotulo-ui">Conduzir o marco inteiro</span>: o estado de cada recorte em cada operação, e um gesto que pratica o mesmo ato em <strong>todos os recortes do marco</strong> daquele Perfil (<em>“Classificar 3 listas”</em>, <em>“Definir quem ocupa cada vaga em 3 listas”</em>, <em>“Publicar 3 resultados”</em>), depois de <span class="rotulo-ui">Confira antes de confirmar</span> com <em>Serão praticados · Ficam de fora · Impedidos</em>. Sucessão continua um recorte por vez, com motivo</td><td><a href="#operar-por-marco">Operar por marco</a></td></tr>
           <tr><td>Avisar os candidatos de um marco</td><td><span class="m m-sim">✓</span></td><td>Um gesto alcança todos os participantes, deduplicados por inscrição; o envio sai fora da requisição, a 60 por minuto, sem prender a tela (066)</td><td><a href="#resultados">Resultados</a></td></tr>
-          <tr><td>Convocar</td><td><span class="m m-parc">◐</span></td><td><span class="rotulo-ui">Convocar os titulares num ato só</span>, com a <a href="#conferencia-antes-de-convocar">conferência</a> do texto e de quem fica de fora antes de praticar (140); o não atendimento de todos os vencidos num gesto; as mensagens de convocação pendentes de uma vez. O suplente continua chamado um a um (<span class="rotulo-ui">Chamar uma pessoa da fila</span>)</td><td><a href="#convocacao">Convocação</a></td></tr>
+          <tr><td>Convocar</td><td><span class="m m-parc">◐</span></td><td><span class="rotulo-ui">Convocar os titulares num ato só</span>, com a <a href="#conferencia-antes-de-convocar">conferência</a> do texto e de quem fica de fora antes de praticar (140); o não atendimento dos vencidos que não enviaram nada, num gesto; as mensagens de convocação pendentes de uma vez. O suplente continua chamado um a um (<span class="rotulo-ui">Chamar uma pessoa da fila</span>)</td><td><a href="#convocacao">Convocação</a></td></tr>
           <tr><td>Compor Perfis e Classificação</td><td><span class="m m-sim">✓</span></td><td>Nas duas etapas, tabela do conjunto (um Perfil por linha; na etapa Perfis: código, localidade, vagas, reserva, Modalidades, situação) e um editor por vez com <em>Próximo</em>; <span class="rotulo-ui">Aplicar aos demais Perfis</span> para Modalidades e marcos; duplicar Perfil; padrões do Edital</td><td><a href="#perfis">Perfis</a> · <a href="#heranca">Padrão e aplicar a todos</a></td></tr>
         </tbody>
       </table>
@@ -5049,7 +5049,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <p>
       <strong>Dois modelos do levantamento ficaram fora</strong>, os dos editais 14/2026 e 114/2026: seguem os grupos de prioridade da
-      Portaria CAPES nº 309/2024, que o GPS ainda não representa. A spec 204, sem implementação, é a que os traz de volta.
+      Portaria CAPES nº 309/2024, que o GPS só passou a representar com a <a href="#grupos-de-prioridade">204</a> (23/12). Eles ainda não entraram no catálogo.
     </p>
     <div class="rolagem">
       <table>
@@ -8947,7 +8947,7 @@ Depois das Etapas consolidadas:
           <tr><td><span class="rotulo-ui">Como as pontuações se combinam</span> · <span class="rotulo-ui">Normalização</span></td><td>Soma ponderada · Média ponderada / Nenhuma · Dividir pela soma dos pesos</td><td>Só perguntadas com duas ou mais Etapas. Com uma, a tela diz <span class="rotulo-ui">Com uma Etapa, a pontuação combinada deste marco é a dela</span>.</td></tr>
           <tr><td><span class="rotulo-ui">Casas decimais</span> · <span class="rotulo-ui">Arredondamento</span></td><td>0 a 4 · Meio para cima · Meio para par · Truncar</td><td>Aplicado uma vez, sobre o resultado final. O marco novo já vem com 2 e meio para cima.</td></tr>
           <tr><td><span class="rotulo-ui">Cabe recurso contra o resultado deste marco?</span></td><td>Cabe recurso, com o <span class="rotulo-ui">Prazo, em dias corridos, contados da divulgação do resultado</span> · Não cabe recurso</td><td>Obrigatória, à vista no cartão e sem resposta marcada no marco novo (209). O rascunho grava sem ela; o Edital e a Retificação não publicam (ver <a href="#recurso-do-marco">a resposta do marco</a>).</td></tr>
-          <tr><td><span class="rotulo-ui">Método do sorteio</span></td><td>10 campos, ou o método comum do Edital</td><td>Só no marco por sorteio (ver <a href="#sorteio">Sorteio</a>).</td></tr>
+          <tr><td><span class="rotulo-ui">Sorteio próprio deste marco</span></td><td>10 campos, ou o método comum do Edital</td><td>Só no marco por sorteio (ver <a href="#sorteio">Sorteio</a>).</td></tr>
           <tr><td><span class="rotulo-ui">Regra de corte</span></td><td>6 campos</td><td>Quem progride (ver <a href="#corte">Corte</a>). O marco único de um Perfil já nasce com um corte padrão.</td></tr>
           <tr><td><span class="rotulo-ui">Critérios de desempate</span></td><td>lista ordenada</td><td>Ver <a href="#desempate">Desempate</a>.</td></tr>
         </tbody>
@@ -9360,6 +9360,39 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       publicada os consome — idade sai de data de nascimento, experiência sai de meses. O tipo (data
       ou inteiro) não se edita: mudar é remover um fato e acrescentar outro.
     </p>
+
+    <h3 id="grupos-de-prioridade">Grupos de prioridade: um grupo inteiro antes do outro (204) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Há Edital que chama primeiro um conjunto de pessoas e só depois os outros — os de bolsistas da UAB seguem a ordem do art. 20 da Portaria CAPES nº 309/2024: servidores do campus
+      que oferta o curso, servidores de outros campi, pessoas externas. Desde a 204, o Edital declara esses grupos, o candidato escolhe um, e <strong>o grupo vem antes da nota</strong>.
+    </p>
+<pre class="arte">Grupo 1: Ana 70 · Caio 60      Grupo 2: Beto 95 · Duda 80
+Corte de 3 pessoas
+  1º Ana    pela prioridade   ← o grupo 1 inteiro vem antes
+  2º Caio   pela prioridade
+  3º Beto   para completar    ← o grupo 2 completa o corte</pre>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Momento</th><th>O que acontece</th></tr></thead>
+        <tbody>
+          <tr><td>Compor</td><td>Na etapa Classificação, <span class="rotulo-ui">Grupos de prioridade</span> traz a lista ordenada, com nome e definição, de dois grupos ou mais; valem para todos os Perfis. Em cada marco por pontuação, a caixa <span class="rotulo-ui">Prioridade por grupo</span>, obrigatória no marco que decide a vaga. Na Etapa, <span class="rotulo-ui">É nesta Etapa que o grupo se comprova</span></td></tr>
+          <tr><td>Inscrever-se</td><td><em>“Em qual grupo você concorre?”</em>, com a definição de cada um à vista. A escolha é obrigatória, separada da Modalidade, aparece no comprovante e não muda depois do envio</td></tr>
+          <tr><td>Ordenar e cortar</td><td>O grupo parte a ordem antes da nota, <strong>dentro de cada lista</strong>, e o empate na última posição se resolve dentro do grupo. O corte diz quem entrou <em>pela prioridade</em> e quem entrou <em>para completar</em>. A ocupação, a fila e a prévia herdam essa ordem</td></tr>
+          <tr><td>Comprovar</td><td>Na consolidação, <span class="rotulo-ui">Grupo comprovado</span> só oferece o grupo declarado ou os de prioridade menor, com motivo. O candidato lê <em>“Grupo considerado”</em> e o motivo, e o recurso pode devolver o grupo</td></tr>
+          <tr><td>Publicar e convocar</td><td>As listas saem divididas por grupo, sem o motivo de quem mudou de grupo. A explicação da convocação diz o grupo da pessoa e a ordem dos grupos</td></tr>
+          <tr><td>Retificar</td><td>Nome e definição se corrigem a qualquer tempo. Acrescentar, retirar ou reordenar, só antes da primeira inscrição enviada; pela tela, só a posição, e acrescentar ou retirar pela API</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
+      <p><strong>Grupo não é Modalidade.</strong> A Modalidade reserva vaga; o grupo só diz quem vem antes dentro de cada lista. Num Edital com os dois, a pessoa escolhe os dois.</p>
+    </div>
+    <div class="aviso aviso-lacuna"><span class="titulo">Uma leitura jurídica espera confirmação</span>
+      <p>O GPS decide primeiro de que lista é a vaga e só depois aplica o grupo. Que a reserva de vagas venha antes do grupo é a leitura aprovada, <strong>ainda sem a confirmação da procuradoria</strong> (FR-10829).
+        Ela está isolada em <code>editais/domain/grupos.py</code> e na partição de <code>classificacao/domain/desempate.py</code>. Marco por sorteio não admite prioridade por grupo. Os modelos dos editais
+        14/2026 e 114/2026 ainda não entraram em <a href="#modelos-do-gps">Modelos do GPS</a>. <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <p>O Edital sem grupos não muda, e o publicado antes é lido com a lista vazia.</p>
 
     <h3 id="desempate-por-outra-etapa">Desempatar pela nota de uma Etapa que o marco não soma <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -10352,7 +10385,7 @@ FILA        = chamáveis
           <tr><td><strong>O sorteio é uma Etapa?</strong></td><td><strong>Não.</strong> Não há comissão, mesa nem Resultado individual de sorteio. O sorteio é uma das duas formas de um <a href="#marco">marco classificatório</a> produzir a ordem.</td></tr>
           <tr><td><strong>É um critério de ordenação?</strong></td><td>É <strong>a</strong> forma da ordem daquele marco: <span class="rotulo-ui">Como a ordem deste marco é produzida</span> = <span class="rotulo-ui">Por sorteio</span>. A ordem sorteada é total — ninguém divide posição.</td></tr>
           <tr><td><strong>É um mecanismo classificatório?</strong></td><td>Sim: produz um <a href="#ato">ato de ordenação</a> com origem “Constituído por sorteio”, o mesmo objeto que a ordem por nota. Corte, apuração, publicação e convocação funcionam sobre ele.</td></tr>
-          <tr><td><strong>Onde configuro?</strong></td><td>Na composição, etapa <span class="rotulo-ui">Classificação</span>: no cartão do marco (<span class="rotulo-ui">Método do sorteio</span>) ou uma vez para o Edital (<span class="rotulo-ui">Método do sorteio comum a este Edital</span>). Depois de publicado, só por <a href="#retificacao">Retificação</a>.</td></tr>
+          <tr><td><strong>Onde configuro?</strong></td><td>Na composição, etapa <span class="rotulo-ui">Classificação</span>: no cartão do marco (<span class="rotulo-ui">Sorteio próprio deste marco</span>) ou uma vez para o Edital (<span class="rotulo-ui">Sorteio deste Edital</span>). Depois de publicado, só por <a href="#retificacao">Retificação</a>.</td></tr>
           <tr><td><strong>Quando pode ser aplicado?</strong></td><td>A relação só se congela <strong>depois do fim das inscrições</strong>; a fonte só é observada <strong>depois do instante declarado</strong>; o sorteio só roda com uma ocorrência <strong>posterior ao congelamento</strong>. Por isso, desde a 102, o Edital cuja extração cai no dia do fim das inscrições, ou antes, não publica: ver <a href="#sorteio-viavel">a extração inviável</a>. O sistema não agenda o sorteio: quem conduz decide quando clicar.</td></tr>
           <tr><td><strong>Quem participa?</strong></td><td>As inscrições <strong>enviadas</strong> do recorte: na ampla, todas as do Perfil; numa lista reservada, as que se autodeclararam nela.</td></tr>
           <tr><td><strong>Há elegibilidade?</strong></td><td>Só uma, opcional: <span class="rotulo-ui">Etapa que habilita a participar do sorteio</span>. Declarada, entram só as inscrições com Resultado vigente <em>habilitada</em> nela.</td></tr>
@@ -10360,7 +10393,7 @@ FILA        = chamáveis
           <tr><td><strong>Pode ser sozinho?</strong></td><td>Sim. Marco por sorteio sem Etapa nenhuma é o caso mais comum dos Editais de sorteio.</td></tr>
           <tr><td><strong>Serve de desempate?</strong></td><td><strong>Não.</strong> Não existe critério de desempate por sorteio. Ver <a href="#desempate">Desempate</a>.</td></tr>
           <tr><td><strong>Combina com nota?</strong></td><td>Não no mesmo marco: publicar um marco por pontuação que ainda carrega método de sorteio é recusado. Em marcos diferentes do mesmo Perfil, sim — ligados pelo corte ou pela Etapa de habilitação.</td></tr>
-          <tr><td><strong>Como a semente é definida?</strong></td><td>Por uma <strong>ocorrência futura da Loteria Federal</strong>, declarada no Edital (por exemplo, o concurso 5900), transformada em semente pela regra de normalização publicada — em geral, <span class="rotulo-ui">Os dígitos do material, na ordem em que aparecem</span>. Não existe campo para digitar semente. Desde a 116, concurso já realizado é recusado antes de publicar e de congelar (<a href="#sorteio-conferencia">ver</a>).</td></tr>
+          <tr><td><strong>Como a semente é definida?</strong></td><td>Por uma <strong>ocorrência futura da Loteria Federal</strong>, declarada no Edital (por exemplo, o concurso 5900), transformada em semente pela regra de normalização publicada — em geral, <span class="rotulo-ui">Os dígitos do resultado, na ordem em que aparecem</span>. Não existe campo para digitar semente. Desde a 116, concurso já realizado é recusado antes de publicar e de congelar (<a href="#sorteio-conferencia">ver</a>).</td></tr>
           <tr><td><strong>Dá para reproduzir?</strong></td><td>Sim, por qualquer pessoa: a ordem é função determinística da relação publicada, do recorte e da semente. Ver <a href="#sorteio-verificacao">verificação</a>.</td></tr>
           <tr><td><strong>Que evidências ficam?</strong></td><td>A relação congelada (com resumo), a ocorrência observada (inclusive as indisponíveis), o sorteio com a semente, o manifesto em JSON e a trilha de auditoria de cada passo.</td></tr>
           <tr><td><strong>Há link público?</strong></td><td>Sim: a página do Edital mostra o sorteio de cada vaga <strong>no cartão dela</strong> (<a href="#sorteio-no-cartao-da-vaga">145</a>) e, em <span class="rotulo-ui">Sorteio público</span>, o andamento do Edital, antes e depois; a relação, a verificação e o manifesto têm endereço estável, sem login.</td></tr>
@@ -10375,13 +10408,13 @@ FILA        = chamáveis
       <table>
         <thead><tr><th>Rótulo</th><th>Valores</th><th>Por que é assim</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Algoritmo e versão</span></td><td><code>IFES-SORTEIO-SHA256-v1</code></td><td>Lista fechada: publicar o nome de um algoritmo que ninguém implementa faria quem reimplementasse chegar a outra ordem</td></tr>
-          <tr><td><span class="rotulo-ui">Fonte pública externa da semente</span></td><td>Loteria Federal</td><td>Lista fechada, ligada ao adaptador que consulta a Caixa. A fonte que o Edital nomeia é a que o sistema consulta</td></tr>
-          <tr><td><span class="rotulo-ui">Ocorrência que fixará a semente</span></td><td>“5900”; na fonte de demonstração, também “Concurso 5900”</td><td>Na Loteria Federal, só o número (1 a 6 algarismos), conferido já na gravação; e conferido contra a Caixa na submissão, na publicação, na Retificação que o introduz e no congelamento (<a href="#sorteio-conferencia">116</a>). É do número que a regra de substituição deriva a seguinte</td></tr>
-          <tr><td><span class="rotulo-ui">Quando a ocorrência acontece</span></td><td>um campo de data e hora, no fuso da instituição (desde a 202), ou o instante tirado de um Evento do Cronograma</td><td>Separa “a fonte ainda não publicou” de “a fonte não publicará”</td></tr>
-          <tr><td><span class="rotulo-ui">Como a ocorrência decorre da data programada</span></td><td>texto</td><td>A frase que o Edital publica</td></tr>
-          <tr><td><span class="rotulo-ui">Regra de normalização</span> + frase</td><td><span class="rotulo-ui">Os dígitos do material, na ordem em que aparecem</span> · <span class="rotulo-ui">O texto literal do material observado</span></td><td>Um identificador que a máquina aplica e a frase que a pessoa lê. A frase é gerada se não for digitada</td></tr>
-          <tr><td><span class="rotulo-ui">Regra de substituição</span> + frase</td><td><span class="rotulo-ui">A ocorrência seguinte da mesma fonte</span></td><td>Aplicada sem escolha humana se a extração não sair. Sem ela, a decisão voltaria à mesa, ao vivo. <strong>Contra a Caixa real, ela não dispara</strong> (<a href="#sorteio-conferencia">ver a lacuna</a>)</td></tr>
+          <tr><td><span class="rotulo-ui">Algoritmo do sorteio</span></td><td><code>IFES-SORTEIO-SHA256-v1</code></td><td>Lista fechada: publicar o nome de um algoritmo que ninguém implementa faria quem reimplementasse chegar a outra ordem</td></tr>
+          <tr><td><span class="rotulo-ui">Fonte dos números</span></td><td>Loteria Federal</td><td>Lista fechada, ligada ao adaptador que consulta a Caixa. A fonte que o Edital nomeia é a que o sistema consulta</td></tr>
+          <tr><td><span class="rotulo-ui">Número do concurso</span></td><td>“5900”; na fonte de demonstração, também “Concurso 5900”</td><td>Na Loteria Federal, só o número (1 a 6 algarismos), conferido já na gravação; e conferido contra a Caixa na submissão, na publicação, na Retificação que o introduz e no congelamento (<a href="#sorteio-conferencia">116</a>). É do número que a regra de substituição deriva a seguinte</td></tr>
+          <tr><td><span class="rotulo-ui">Quando a extração acontece</span></td><td>um campo de data e hora, no fuso da instituição (desde a 202), ou o instante tirado de um Evento do Cronograma</td><td>Separa “a fonte ainda não publicou” de “a fonte não publicará”</td></tr>
+          <tr><td><span class="rotulo-ui">Como o concurso é escolhido</span></td><td>texto</td><td>A frase que o Edital publica</td></tr>
+          <tr><td><span class="rotulo-ui">Formação da semente</span> + frase</td><td><span class="rotulo-ui">Os dígitos do resultado, na ordem em que aparecem</span> · <span class="rotulo-ui">O texto do resultado, tal como aparece</span></td><td>Um identificador que a máquina aplica e a frase que a pessoa lê. A frase é gerada se não for digitada</td></tr>
+          <tr><td><span class="rotulo-ui">Se a extração faltar</span> + frase</td><td><span class="rotulo-ui">Vale a extração seguinte da mesma fonte</span></td><td>Aplicada sem escolha humana se a extração não sair. Sem ela, a decisão voltaria à mesa, ao vivo. <strong>Contra a Caixa real, ela não dispara</strong> (<a href="#sorteio-conferencia">ver a lacuna</a>)</td></tr>
           <tr><td><span class="rotulo-ui">Etapa que habilita a participar do sorteio</span></td><td><span class="rotulo-ui">Nenhuma — entram todas as inscrições submetidas</span> ou uma Etapa enumerada pelo marco</td><td>O único filtro de entrada além do recorte</td></tr>
         </tbody>
       </table>
@@ -10390,7 +10423,7 @@ FILA        = chamáveis
       <strong>O instante do sorteio é escolhido por data e hora (202, #668, 21/12).</strong> Era texto livre em RFC 3339 com fuso
       (<code>2026-11-20T20:00:00-03:00</code>), e a recusa só vinha ao gravar, citando <code>occurrenceAt</code> e “RFC 3339” — o achado
       E-22 da descoberta do rito do sorteio, repetido como P8 no roteiro do teste operacional. Agora, no método comum e no de cada
-      marco, <span class="rotulo-ui">Quando a ocorrência acontece</span> é um campo de data e hora, no fuso institucional — o mesmo do
+      marco, <span class="rotulo-ui">Quando a ocorrência acontece</span> (desde a 207, <span class="rotulo-ui">Quando a extração acontece</span>) é um campo de data e hora, no fuso institucional — o mesmo do
       Cronograma e da Retificação —, e a primeira opção continua sendo um Evento do Cronograma, com o texto <em>“Outro instante,
       informado abaixo”</em> para o instante avulso.
     </p>
@@ -10410,9 +10443,36 @@ FILA        = chamáveis
       Verificado no navegador a 1280 e a 375 pixels, no Edital 76/2027 do <code>seed_demo</code> (<code>verificacao.md</code>); não percorrido aqui.</p>
     <p>
       Desde a 124, o <span class="rotulo-ui">Como preencher estes campos</span> da etapa de
-      Classificação tem o item <span class="rotulo-ui">Ocorrência que fixará a semente</span>, com link
+      Classificação tem o item <span class="rotulo-ui">Ocorrência que fixará a semente</span> (desde a 207, <span class="rotulo-ui">Número do concurso</span>), com link
       para o cartão. Antes, a explicação dele só existia na descrição escondida, para leitor de tela.
     </p>
+    <h3 id="sorteio-sem-erro">Configurar o sorteio sem erro de preenchimento (207) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Um Edital foi publicado com a extração da Loteria num domingo: a tela oferecia o Evento da realização do sorteio como data da extração, e nada dizia
+      que data ia valer. Desde a 207, a etapa Classificação separa <strong>a extração</strong>, que é quando a fonte sorteia os números, do <strong>sorteio pela comissão</strong>, que vem depois.
+      Só a tela mudou: nenhuma regra, nenhum dado do Edital e nenhum documento publicado.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>O quê</th><th>Como é</th></tr></thead>
+        <tbody>
+          <tr><td>A data que vale</td><td>Uma linha diz o dia da semana, a data e de onde ela veio. Com um Evento escolhido e outra data digitada, vale a digitada, e a linha mostra as duas. O dia da semana aparece também em cada Evento oferecido</td></tr>
+          <tr><td>O estado do sorteio</td><td>No resumo do bloco: <em>não declarado</em>, <em>falta a extração</em>, <em>faltam as regras do sorteio</em>, <em>extração cedo demais</em> ou a extração declarada, com a data e o concurso. “Cedo demais” é a mesma regra da <a href="#sorteio-viavel">extração inviável</a>, dita agora junto da data</td></tr>
+          <tr><td><span class="rotulo-ui">O caminho do sorteio</span></td><td>Quatro pontos em ordem: o fim das inscrições, o congelamento da relação, com o começo e o fim da janela, a extração e o sorteio pela comissão</td></tr>
+          <tr><td><span class="rotulo-ui">Regras usuais</span></td><td>Sugestão para o Edital sem regra nenhuma, com as dos modelos por sorteio do GPS. Só vão para os campos com <span class="rotulo-ui">Usar estas regras</span>, e só salvar grava. Servem quando a extração é a primeira depois do fim das inscrições</td></tr>
+          <tr><td><span class="rotulo-ui">Como sairá no Edital</span></td><td>O texto do documento, junto dos campos. O marco que sorteia o oferece também para o próprio sorteio e para o corte</td></tr>
+          <tr><td><span class="rotulo-ui">Conferir na Caixa</span></td><td>Com o número em branco, informa o último concurso realizado. Sem fonte escolhida, pergunta à Loteria Federal, e diz isso</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Um nome por campo, em todas as telas</strong>, a partir de uma tabela só (<code>editais/domain/nomes_do_sorteio.py</code>). As recusas usam os mesmos nomes e dizem de qual sorteio falam:
+      <span class="rotulo-ui">Sorteio deste Edital</span> ou o próprio de um marco. O documento publicado mantém a redação dele, que ainda diz <em>ocorrência</em>, como os trechos desta página que contam entregas anteriores.
+    </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O GPS ainda aceita a extração no dia errado</span>
+      <p>A tela mostra o dia da semana e <strong>não recusa</strong> um dia sem extração da Loteria Federal, nem confere se o concurso é o daquela data. Impedir isso muda regra e pede spec própria.
+        Faltam também o teste com três pessoas e com leitor de tela (SC-4907 e SC-4908). <span class="selo selo-lacun">Lacuna</span></p>
+    </div>
     <p>
       O método vale inteiro ou não é declarado. Um marco que sorteia sem método próprio nem comum não
       publica (<em>“Sem o método publicado ninguém consegue conferir o sorteio contra a norma.”</em>).
@@ -11860,7 +11920,7 @@ Em paralelo, se o Edital pede:
         <thead><tr><th>Gesto</th><th>Quem ele alcança</th><th>Botão</th><th>O que nasce</th></tr></thead>
         <tbody>
           <tr><td><span class="rotulo-ui">Convocar os titulares num ato só</span></td><td>O começo da fila, na ordem, até o primeiro que não é titular — e para ali. A prévia diz quem fica de fora e por quê (<em>“é suplente”</em>, ou <em>“a decisão de recurso a pôs à frente”</em>)</td><td><span class="rotulo-ui">Conferir e convocar as N</span>, que abre a conferência; o ato é o botão dela (<a href="#conferencia-antes-de-convocar">140</a>)</td><td>Uma convocação por pessoa, todas <span class="rotulo-ui">para vaga inicial</span>, a lista de documentos de cada uma (<a href="#lista-no-gesto-de-titulares">correção da 115</a>) e a comunicação de cada uma</td></tr>
-          <tr><td><span class="rotulo-ui">Não atendimento das convocações vencidas</span></td><td>As convocações com vencimento decorrido e sem desfecho. Ficam de fora, contadas: prazo em curso, prazo não iniciado, e sem vencimento</td><td><span class="rotulo-ui">Registrar o não atendimento das N</span></td><td>Um desfecho de não atendimento por pessoa, igual ao registrado um a um, e a apuração seguinte</td></tr>
+          <tr><td><span class="rotulo-ui">Não atendimento de quem não enviou nada</span></td><td>As convocações vencidas e sem desfecho de quem devia algo pelo GPS nesta chamada e <strong>não enviou nada</strong> (<a href="#nao-atendimento-sem-resposta">211</a>). Ficam de fora, contadas: as vencidas que se decidem uma a uma, prazo em curso, prazo não iniciado, renúncia à espera de registro, e sem vencimento</td><td><span class="rotulo-ui">Registrar o não atendimento das N</span></td><td>Um desfecho de não atendimento por pessoa, igual ao registrado um a um, e a apuração seguinte</td></tr>
           <tr><td><span class="rotulo-ui">Mensagens de convocação que ainda não saíram</span> — na publicação, <span class="rotulo-ui">Publicações a registrar</span> (125)</td><td>Convocações sem desfecho e sem envio com sucesso</td><td><span class="rotulo-ui">Enviar N mensagens de convocação</span> — ou, por publicação, <span class="rotulo-ui">Enviar N mensagens de convocação e publicar a relação</span> (no GPS) ou <span class="rotulo-ui">Registrar a publicação da(s) N e divulgar no GPS</span> (fora dele)</td><td>Uma comunicação emitida por convocação</td></tr>
         </tbody>
       </table>
@@ -12046,7 +12106,7 @@ Em paralelo, se o Edital pede:
       regularizada, que é outro gesto. Só o botão da conferência pratica o ato.
     </p>
     <ul>
-      <li><strong>O rótulo diz o que acontece.</strong> <span class="rotulo-ui">Convocar as N, enviar N mensagens e publicar a relação</span> na
+      <li><strong>O rótulo diz o que acontece</strong> — os desta lista são os de antes da <a href="#conferencia-com-uma-decisao">215</a>, que deixou um botão só. <span class="rotulo-ui">Convocar as N, enviar N mensagens e publicar a relação</span> na
         mensagem individual; na publicação, <strong>dois botões</strong> — <span class="rotulo-ui">Convocar as N e publicar no GPS</span> e <span class="rotulo-ui">Convocar as N (a publicação será registrada depois)</span> —,
         sem veículo presumido (159); a conferência traz a seção <span class="rotulo-ui">Na página pública da seleção</span>. Há ainda <span class="rotulo-ui">Conferir de novo</span> e
         <span class="rotulo-ui">Cancelar e voltar</span>.</li>
@@ -12129,7 +12189,7 @@ Em paralelo, se o Edital pede:
       </table>
     </div>
     <p class="miudo">
-      Os botões dizem o que acontece: <span class="rotulo-ui">Convocar as N e publicar no GPS</span>, <span class="rotulo-ui">Convocar as N (a publicação será registrada depois)</span>, <span class="rotulo-ui">Corrigir a convocação de ‹protocolo› e publicar no GPS</span>, <span class="rotulo-ui">Enviar N mensagens de convocação e publicar a relação</span>.
+      Os botões diziam o que acontecia, até a <a href="#conferencia-com-uma-decisao">215</a>: <span class="rotulo-ui">Convocar as N e publicar no GPS</span>, <span class="rotulo-ui">Convocar as N (a publicação será registrada depois)</span>, <span class="rotulo-ui">Corrigir a convocação de ‹protocolo› e publicar no GPS</span>, <span class="rotulo-ui">Enviar N mensagens de convocação e publicar a relação</span>.
       Valem para a chamada individual, a regularização e a correção. Sem autoridade informada o comando não publica, e a tela diz por quê; é uma publicação numerada por confirmação. Se a publicação falha depois das convocações, elas e as mensagens ficam, e repetir a confirmação completa só a publicação. Desde o #503, a tela da convocação diz
       <em>“N convocações comunicadas ainda não estão na página pública”</em> com <span class="rotulo-ui">Publicar no GPS</span>, a ordem no gesto segue a classificação, e o Centro de Controle liga <em>“Publicação da lista de convocados”</em> quando a fase de convocação começou.
     </p>
@@ -12137,6 +12197,45 @@ Em paralelo, se o Edital pede:
       <p>O veículo da convocação, declarado hoje como texto do ato, não vem do conteúdo do Edital; as publicações externas não são listadas na página pública; as orientações da comissão são fixas, de propósito; e a validação humana da 149 e da 159 não está registrada. O texto de ajuda da tela da convocação ainda diz
         <em>“O sistema não publica no site do certame”</em> ao lado do botão que divulga no GPS — verdadeiro para o site externo, mas sem citar o GPS. As specs 149 e 159 seguem marcadas <em>“Em implementação”</em> embora mergeadas. <span class="selo selo-impl">Implementado</span></p>
     </div>
+
+    <h3 id="conferencia-com-uma-decisao">A conferência da convocação, com uma decisão e um botão (215) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      A conferência tinha dois botões que convocavam, os dois irreversíveis: um publicava no GPS, o outro não. A escolha de onde publicar só existia
+      no botão, e o item do Edital era digitado de novo a cada convocação. Desde a 215, chamar uma pessoa, chamar para regularizar e convocar os titulares usam <strong>a mesma página</strong>.
+    </p>
+    <ol class="linha-tempo">
+      <li><span class="passo">1</span><span class="titulo">Quem, vaga, por quê e prazo, no alto</span>
+        <p><em>Por quê</em> diz a razão em palavras correntes, com a posição da pessoa e a data da apuração. <span class="rotulo-ui">Alterar o prazo</span> abre ali mesmo, e
+          menos de 48 horas até o vencimento gera um aviso que não impede. Quem é passado à frente e quem fica de fora continuam à vista.</p></li>
+      <li><span class="passo">2</span><span class="titulo">Onde será publicada</span>
+        <p>Na convocação por publicação, a pergunta é <em>“Onde o Edital manda publicar a convocação?”</em>: <span class="rotulo-ui">Na página desta seleção, no GPS</span>, com o item do Edital, ou
+          <span class="rotulo-ui">Em outro lugar, como o site do campus</span>. Nada vem marcado na primeira vez. <strong>A resposta vale para as próximas convocações do mesmo Edital</strong>, dita
+          com quem a informou e quando, e uma Retificação faz a pergunta voltar. Ela é lida das convocações já gravadas, e não de um cadastro. Na mensagem individual não há pergunta: a relação sai na página da seleção, como informação.</p></li>
+      <li><span class="passo">3</span><span class="titulo">O que a pessoa recebe</span>
+        <p>Por e-mail e na área do candidato, com a mensagem e a explicação inteiras para ler. A frase a acrescentar fica junto do texto.</p></li>
+      <li><span class="passo">4</span><span class="titulo">Ao confirmar</span>
+        <p>As consequências em ordem, a marca <em>Irreversível</em> e <strong>um botão que convoca</strong>: <span class="rotulo-ui">Convocar ‹nome› e publicar</span>,
+          <span class="rotulo-ui">Convocar ‹nome› sem publicar</span> ou <span class="rotulo-ui">Convocar ‹nome› e enviar a mensagem</span>. Ao lado, só <span class="rotulo-ui">Cancelar</span>.</p></li>
+    </ol>
+    <ul>
+      <li><strong>Quem assina.</strong> Com uma só autoridade vigente na unidade, a página a diz, sem campo. Com mais de uma, a escolha é obrigatória, e nenhuma vem marcada.</li>
+      <li><strong>Depois da confirmação</strong>, a tela diz se foi publicado, até quando vai o prazo e o que ainda falta para a pessoa saber da convocação.</li>
+      <li><strong>O texto que o candidato lê</strong> foi reescrito, só nas convocações novas: <em>“Convocação para vaga inicial: ‹vaga›, lista ‹lista›, ‹Edital›. A pessoa está dentro do número de vagas, na ordem de classificação, conforme a apuração de vagas de ‹data›.”</em> O que já foi gravado não muda.</li>
+      <li>A <a href="#correcao-da-convocacao">correção</a> e a <a href="#publicacao-das-convocacoes">página de publicação de convocados</a> tratam o lugar, o item e quem assina do mesmo jeito.</li>
+    </ul>
+    <p id="enter-nao-convoca">
+      <strong>Três defeitos corrigidos no mesmo dia (#712).</strong> A tecla Enter num campo da conferência convocava e publicava; agora não envia nada, ali, na correção, na página de publicação e
+      na agenda da Etapa. Esquecer o item do Edital tirava a pessoa da conferência e apagava o preenchido; agora a recusa fica no campo. E <span class="rotulo-ui">Registrar outra publicação</span> trocava, no
+      portal, a publicação oficial do GPS por um texto digitado; a convocação publicada no GPS não oferece mais esse registro, e o comando o recusa.
+    </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que a 215 deixa aberto</span>
+      <p>O lugar da publicação continua sendo resposta de quem convoca: o Edital ainda não o declara. Falta a leitura da tela por cinco pessoas da comissão (SC-5709).</p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A resposta do lugar</dt><dd><code>convocacao/application/lugar.py</code></dd>
+      <dt>As telas</dt><dd><code>convocacao_conferir.html</code> · <code>_onde_sera_publicada.html</code> · <code>_quem_assina.html</code> · <code>_enter_nao_pratica.html</code></dd>
+      <dt>Especificação</dt><dd><code>specs/215-conferencia-da-convocacao/</code></dd>
+    </dl></div></details>
 
     <h3 id="convocacao-pelas-perguntas">A convocação e a conferência documental, pelas perguntas de quem conduz (143) <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -12156,7 +12255,7 @@ Em paralelo, se o Edital pede:
     <ul>
       <li><strong>Contexto e índice.</strong> Abaixo do título, <em>“Edital N/AAAA · Perfil … · marco · Lista …”</em>. Em seguida, <em>“Neste recorte, agora”</em>: linhas com número e texto
         (<em>titulares a convocar</em>, <em>sem mensagem de convocação enviada — o prazo não corre</em>, <em>pessoas convocadas neste recorte</em>, <em>aguardando resposta, com o prazo em curso</em>,
-        <em>com o vencimento decorrido e sem desfecho</em>, <em>com documento a conferir</em>, <em>com pendência, aguardando o candidato</em>, <em>prontas para o desfecho</em>,
+        <em>vencidas sem nenhum envio</em> e <em>vencidas a decidir uma a uma</em> (desde a <a href="#nao-atendimento-sem-resposta">211</a>; antes, uma linha só), <em>com documento a conferir</em>, <em>com pendência, aguardando o candidato</em>, <em>prontas para o desfecho</em>,
         <em>com desfecho registrado</em>), cada uma levando à seção ou ao cartão. A ordem é fixa: o índice não prioriza. A vaga reaberta depois de uma desistência ou de um não atendimento tem pergunta própria (#477): <em>“N vaga(s) a ocupar sem chamada em aberto — a próxima da fila é …”</em>,
         com âncora na fila. Sem providência alguma, diz <em>“Nenhum ato a praticar neste recorte agora”</em> com a causa (a ocupação não apurada, a apuração obsoleta, o quadro de vagas
         não publicado, a fila esgotada, o Edital não ter publicado continuação além da faixa, <em>“cada vaga deste recorte já tem alguém, ocupando ou com chamada em aberto”</em> ou
@@ -12167,7 +12266,7 @@ Em paralelo, se o Edital pede:
         que a apuração conta cada titular habilitado como ocupante desde que é emitida, antes de qualquer chamada, e a tela diz que <em>considerada ocupada na apuração não quer dizer
         convocada, nem apta para formalização</em>. É o que o <a href="#ocupacao">painel da Ocupação</a> chama de <em>Ocupadas</em> e <em>A ocupar</em>: os mesmos números, com o nome completo.</li>
       <li><strong>Três áreas, sem abas.</strong> <em>“Convocar”</em> (convocar os titulares num ato só, com o <span class="rotulo-ui">Conferir antes de convocar as N</span> da 140, e as mensagens de convocação que ainda não saíram);
-        <em>“Acompanhar e conferir”</em> (o não atendimento dos vencidos, o aviso de pendência, o aviso dos convocados de uma chamada publicada e as chamadas praticadas); e
+        <em>“Acompanhar e conferir”</em> (o não atendimento de quem não enviou nada, o aviso de pendência, o aviso dos convocados de uma chamada publicada e as chamadas praticadas); e
         <em>“Fila, suplentes e regularização”</em>, depois das chamadas, onde ficam <span class="rotulo-ui">Chamar uma pessoa da fila</span> e <span class="rotulo-ui">Chamar para regularizar</span>. Os formulários são os de
         antes. O aviso de pendência passou a vir <strong>antes</strong> do aviso dos convocados de uma chamada publicada.</li>
       <li><strong>O cartão de cada chamada.</strong> Depois do nome e da situação do prazo, uma linha <em>“Próximo passo”</em> (ou <em>“Situação”</em>, quando já há desfecho): <em>Enviar a mensagem de convocação</em>
@@ -12570,8 +12669,8 @@ Em paralelo, se o Edital pede:
     <p class="miudo">
       Toda apresentação, conferência e alocação vai à trilha do Edital, e abrir um documento da convocação também — gravada ao fim da entrega do arquivo, e não no clique; um pedido interrompido não grava, e baixar também grava (157).
       Desde a 115, abrir o dossiê do candidato deixa trilha (fecha o A-07). Esperam o usuário: a guarda e a
-      destinação dos arquivos (QI-4) e a varredura de PDF (MAT-08), adiadas sem bloquear a produção; o recurso contra o indeferimento (QI-6); e uma chamada real conduzida, com o tempo de análise medido. O aviso de pendência por e-mail (QI-7) foi entregue pela <a href="#aviso-de-pendencia">134</a>. A lacuna do <a href="#matricula">Requerimento</a> que fica indisponível se o aceite
-      vier antes do envio continua: a guarda da 115 vale para documentos, não para o Requerimento.
+      destinação dos arquivos (QI-4) e a varredura de PDF (MAT-08), adiadas sem bloquear a produção; o recurso contra o indeferimento (QI-6); e uma chamada real conduzida, com o tempo de análise medido. O aviso de pendência por e-mail (QI-7) foi entregue pela <a href="#aviso-de-pendencia">134</a>. A lacuna do <a href="#matricula">Requerimento</a>, que ficava indisponível se o aceite
+      viesse antes do envio, fechou com a <a href="#nao-atendimento-sem-resposta">211</a>: o aceite passou a esperar o Requerimento.
     </p>
 
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -12601,11 +12700,11 @@ Em paralelo, se o Edital pede:
       <table>
         <thead><tr><th>Desfecho (rótulo na tela)</th><th>Cabe em</th><th>Efeito na ocupação</th><th>Depois dele</th><th>Exige</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Aceite</span></td><td>vaga inicial, vaga que vagou</td><td class="sim">Inclusão</td><td>Servido: sai da fila</td><td>—</td></tr>
-          <tr><td><span class="rotulo-ui">Regularização</span></td><td>para regularizar</td><td class="sim">Inclusão</td><td>Servido; nasce um <strong>Resultado sucessor</strong> habilitado, por regularização — e não por um recurso que não houve</td><td>Etapa governada pelo corte e Resultado eliminado vigente</td></tr>
+          <tr><td><span class="rotulo-ui">Aceite</span></td><td>vaga inicial, vaga que vagou</td><td class="sim">Inclusão</td><td>Servido: sai da fila</td><td>Documentos obrigatórios conferidos e, quando o Edital o exige, o Requerimento de Matrícula enviado (<a href="#nao-atendimento-sem-resposta">211</a>)</td></tr>
+          <tr><td><span class="rotulo-ui">Regularização</span></td><td>para regularizar</td><td class="sim">Inclusão</td><td>Servido; nasce um <strong>Resultado sucessor</strong> habilitado, por regularização — e não por um recurso que não houve</td><td>Etapa governada pelo corte e Resultado eliminado vigente; e o mesmo que o aceite, de documentos e Requerimento</td></tr>
           <tr><td><span class="rotulo-ui">Indeferimento</span></td><td>todas</td><td>Exclusão</td><td>Encerra no recorte</td><td>—</td></tr>
           <tr><td><span class="rotulo-ui">Desistência expressa</span></td><td>todas</td><td>Exclusão</td><td>Encerra</td><td>—</td></tr>
-          <tr><td><span class="rotulo-ui">Não atendimento à convocação</span></td><td>todas</td><td>Exclusão</td><td>Encerra</td><td>Comunicação enviada com sucesso; havendo vencimento, que ele tenha passado</td></tr>
+          <tr><td><span class="rotulo-ui">Não atendimento à convocação</span></td><td>todas</td><td>Exclusão</td><td>Encerra</td><td>Comunicação enviada com sucesso; havendo vencimento, que ele tenha passado; e que a pessoa <strong>não tenha respondido</strong> pelo GPS (<a href="#nao-atendimento-sem-resposta">211</a>)</td></tr>
           <tr><td><span class="rotulo-ui">Cancelamento de matrícula por inércia</span></td><td>vaga inicial, vaga que vagou</td><td>Exclusão</td><td>Encerra</td><td>Atestado de fato externo <strong>da mesma Inscrição</strong>, e a pessoa ocupando vaga</td></tr>
           <tr><td><span class="rotulo-ui">Reclassificação</span></td><td>todas</td><td>Exclusão</td><td><strong>Não encerra</strong>: volta ao fim da fila. Não perdeu habilitação — abriu mão da vez, e pode ser chamada de novo quando não houver mais ninguém antes</td><td>—</td></tr>
         </tbody>
@@ -12620,8 +12719,8 @@ Em paralelo, se o Edital pede:
         <dt>Por que existe</dt><dd>A convocação chama; quem mexe no número de vagas ocupadas é a resposta. Um desfecho sem efeito deixaria a contagem divergente sem nada que a explicasse, e por isso o efeito nasce na mesma transação.</dd>
         <dt>Exemplo</dt><dd>Titular não responde até o vencimento: <span class="rotulo-ui">Não atendimento à convocação</span> → exclusão → a vaga volta a faltar → a apuração seguinte é emitida no mesmo ato → o primeiro suplente aparece na fila.</dd>
         <dt>Quando registrar</dt><dd>Quando a resposta acontece, fora do sistema. Não há prazo para registrar.</dd>
-        <dt>O que posso fazer</dt><dd>Registrar um desfecho por chamada (<span class="rotulo-ui">Registrar desfecho</span> › <span class="rotulo-ui">O que aconteceu</span> › <span class="rotulo-ui">Fundamento</span>); registrar o não atendimento de todos os vencidos num gesto.</dd>
-        <dt>O que não posso</dt><dd>Registrar dois desfechos paralelos na mesma chamada; registrar desfecho sobre convocação já sucedida; registrar não atendimento antes do vencimento ou sem envio; inércia sem atestado ou sobre quem não ocupa. O seletor não vem pré-preenchido: um ato irreversível não tem resposta padrão. Ele lista só as espécies que o comando aceitaria agora, e a nota <em>“Ainda não cabem nesta chamada”</em> diz a razão de cada uma (152).</dd>
+        <dt>O que posso fazer</dt><dd>Registrar um desfecho por chamada (<span class="rotulo-ui">Registrar desfecho</span> › <span class="rotulo-ui">O que aconteceu</span> › <span class="rotulo-ui">Fundamento</span>); registrar num gesto o não atendimento dos vencidos que não enviaram nada.</dd>
+        <dt>O que não posso</dt><dd>Registrar dois desfechos paralelos na mesma chamada; registrar desfecho sobre convocação já sucedida; registrar não atendimento antes do vencimento, sem envio da comunicação ou de quem respondeu pelo GPS (211); aceitar sem o Requerimento que o Edital exige (211); inércia sem atestado ou sobre quem não ocupa. O seletor não vem pré-preenchido: um ato irreversível não tem resposta padrão. Ele lista só as espécies que o comando aceitaria agora, e a nota <em>“Ainda não cabem nesta chamada”</em> diz a razão de cada uma (152).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#ocupacao">Ocupação</a> · <a href="#resultados">Resultado sucessor</a> · <a href="#c-atestado">Atestado</a> · <a href="#matricula">Requerimento</a></dd>
         <dt>Na interface</dt><dd>Convocação › <span class="rotulo-ui">Chamadas praticadas</span> › cartão da pessoa › <span class="rotulo-ui">Registrar desfecho</span></dd>
         <dt>Evidência técnica</dt><dd><code>convocacao/application/desfechar.py</code> · <code>convocacao/domain/nomes.py</code> (<code>EFEITO_POR_DESFECHO</code>, <code>DESFECHOS_POR_ESPECIE</code>)</dd>
@@ -12663,7 +12762,7 @@ Em paralelo, se o Edital pede:
     <div class="aviso aviso-chave"><span class="titulo">Nada acontece com a pessoa por passagem de tempo</span>
       <p>O decurso do prazo é um estado de leitura, e não um desfecho — mas, desde a 115, ele <strong>fecha o envio</strong> de documentos e do Requerimento pedido na convocação (<a href="#documentos-da-convocacao">ver</a>); a conferência continua. A tela mostra quem está vencido
       para que quem conduz saiba onde agir; alguém precisa registrar o não atendimento, com fundamento
-      — um a um, ou pelo gesto <span class="rotulo-ui">Não atendimento das convocações vencidas</span>,
+      — um a um, ou pelo gesto <span class="rotulo-ui">Não atendimento de quem não enviou nada</span>,
       que é uma confirmação humana sobre N convocações, e não uma rotina automática. Convocação sem
       vencimento nunca entra nesse gesto: registre uma a uma, depois do envio.</p>
     </div>
@@ -12683,8 +12782,44 @@ Em paralelo, se o Edital pede:
       </dl>
     </div>
 
+    <h3 id="nao-atendimento-sem-resposta">O não atendimento é de quem não respondeu, e o aceite espera o Requerimento (211) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Até 23/12, o gesto dos vencidos alcançava toda convocação com o prazo vencido e sem desfecho. Num cenário de 100 convocados, seriam 97
+      não atendimentos, e 83 daquelas pessoas tinham enviado documento ou Requerimento. <strong>O vencimento passou a ser condição, e não prova.</strong>
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Situação, com o prazo vencido</th><th>O que o GPS faz</th></tr></thead>
+        <tbody>
+          <tr><td>Devia algo pelo GPS nesta chamada e não enviou nada</td><td>Entra no gesto <span class="rotulo-ui">Não atendimento de quem não enviou nada</span>, que diz, por pessoa, o que não chegou</td></tr>
+          <tr><td>Enviou parte do que foi pedido</td><td>Fica fora do gesto, e o não atendimento um a um é recusado, sem marca que dispense: a pessoa respondeu. A tela chama o caso de <strong>Entrega incompleta</strong> e traz o indeferimento redigido</td></tr>
+          <tr><td>Enviou, e a comissão conferiu documento como pendente</td><td>O mesmo, com o nome <strong>Documentação desconforme</strong> e o motivo de cada documento</td></tr>
+          <tr><td>Tem documento por conferir, ou documento sob condição que a comissão ainda não disse se se aplica</td><td>Fica fora: a conferência vem antes da decisão</td></tr>
+          <tr><td>O Edital nada pediu pelo GPS</td><td>Fica fora do gesto. Um a um, o registro pede a marca <em>“Verifiquei os outros canais, e esta pessoa não atendeu à convocação.”</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>As vencidas de fora têm relação própria</strong>, <span class="rotulo-ui">Vencidas que se decidem uma a uma</span>, com a razão de cada uma e o link para o cartão.</li>
+      <li><strong>O aceite e a regularização exigem o Requerimento de Matrícula enviado</strong>, quando o Edital o pede. Rascunho não basta. Vencido o prazo, o caminho é <a href="#correcao-da-convocacao">corrigir a convocação</a>, que reabre o envio.</li>
+      <li><strong>Em <a href="#minhas-atividades">Minhas atividades</a>, a conferência vem antes do não atendimento</strong>, e as vencidas a decidir uma a uma ganharam providência própria. Cada convocação é contada uma vez.</li>
+      <li><strong>Na inscrição, arquivo anexado não é inscrição enviada.</strong> O botão do documento passou de <em>Enviar</em> a <span class="rotulo-ui">Anexar</span>, e o resumo diz <em>“Todos os N documentos obrigatórios estão anexados. A inscrição ainda não foi enviada.”</em></li>
+      <li><strong>O que já foi registrado não muda.</strong> <code>manage.py inventariar_desfechos_sem_lastro</code> lista, sem gravar nada, os aceites sem Requerimento e os não atendimentos de quem tinha enviado algo.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O papel não aparece para o GPS</span>
+      <p>Há Edital que configura o documento <em>na convocação</em> e manda entregá-lo pessoalmente — é o caso do modelo de chamada pública por
+        sorteio. O Edital não tem campo que diga por onde se entrega, e quem entregou em papel consta como quem não enviou nada: <strong>entra no gesto</strong>. A tela avisa,
+        antes do botão: <em>“O GPS só sabe do que foi enviado por ele.”</em> Também esperam: rodar o inventário em homologação, e mostrar o rascunho da
+        inscrição a cinco pessoas. A revisão de um não atendimento registrado indevidamente (212) e os lembretes da convocação (213) estão só especificados. <span class="selo selo-lacun">Lacuna</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A regra</dt><dd><code>convocacao/domain/resposta.py</code>, lida pela tela, pelo comando, pelo índice e pelo andamento</dd>
+      <dt>As recusas</dt><dd><code>convocacao/application/desfechar.py</code> (<code>requerimento_nao_enviado</code>, <code>nao_atendimento_com_resposta</code>, <code>declaracao_dos_outros_canais</code>)</dd>
+      <dt>Especificação</dt><dd><code>specs/211-seguranca-do-nao-atendimento-e-do-aceite/</code></dd>
+    </dl></div></details>
+
     <h3 id="renuncia-a-vaga">A renúncia à vaga pelo portal <span class="selo selo-parc">Parcial</span></h3>
-    <p class="miudo">Spec 208, descrita na branch em 22/12/2026, antes do merge. <strong>Construída e desligada em produção</strong>: a chave <code>RENUNCIA_A_VAGA</code> nasce ligada em desenvolvimento, e produção recusa subir com ela ligada sem <code>RENUNCIA_A_VAGA_VALIDACAO</code>, a referência das respostas institucionais. Enquanto a chave estiver desligada, valem as regras anteriores: a desistência vale só na lista da chamada, e o portal não oferece a renúncia.</p>
+    <p class="miudo">Spec 208, mergeada em 22/12/2026 (#694 a #697), com as telas do portal refeitas em 23/12 (#713). <strong>Construída e desligada em produção</strong>: a chave <code>RENUNCIA_A_VAGA</code> nasce ligada em desenvolvimento, e produção recusa subir com ela ligada sem <code>RENUNCIA_A_VAGA_VALIDACAO</code>, a referência das respostas institucionais. Enquanto a chave estiver desligada, valem as regras anteriores: a desistência vale só na lista da chamada, e o portal não oferece a renúncia.</p>
     <p>
       A pessoa convocada decide, e a comissão registra. São <strong>dois atos</strong>, e convocar a próxima pessoa continua sendo
       um terceiro, de quem conduz.
@@ -12693,10 +12828,11 @@ Em paralelo, se o Edital pede:
       <table>
         <thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead>
         <tbody>
-          <tr><td>Como a pessoa renuncia?</td><td>No fim da página da convocação, <span class="rotulo-ui">Desistir desta vaga</span> leva às consequências; dali, um código de uso único vai ao e-mail principal; e a confirmação pede o código, a declaração e o botão <span class="rotulo-ui">Confirmar minha renúncia à vaga</span>. É o mecanismo do <a href="#cancelamento-da-inscricao">cancelamento da inscrição</a>. Nada se grava antes do último passo.</td></tr>
+          <tr><td>Como a pessoa renuncia?</td><td>A página da convocação diz <em>“Se não quiser a vaga, você pode desistir dela.”</em>, junto da consequência de não atender ou, sem ela, em <em>O que você precisa fazer</em>. No fim da página, recolhido em <span class="rotulo-ui">Não vou ocupar esta vaga</span>, fica o botão <span class="rotulo-ui">Desistir desta vaga</span>. Os dois levam às consequências; dali, um código de uso único vai ao e-mail principal; e a confirmação pede o código, a declaração e o botão <span class="rotulo-ui">Confirmar minha renúncia à vaga</span>. É o mecanismo do <a href="#cancelamento-da-inscricao">cancelamento da inscrição</a>. Nada se grava antes do último passo.</td></tr>
           <tr><td>Dá para voltar atrás?</td><td>A pessoa, não. A comissão pode tornar a renúncia <strong>sem efeito</strong> antes de registrá-la, com hipótese e motivo: a convocação volta com o prazo de antes, e a pessoa é avisada. Depois do registro, o GPS não tem gesto que a reverta (PN-7).</td></tr>
           <tr><td>O que ela alcança?</td><td>Todas as listas daquele curso na mesma inscrição. As outras inscrições da pessoa não mudam.</td></tr>
-          <tr><td>E quem já aceitou?</td><td>Renuncia pelo portal enquanto os dados não saíram para o setor da matrícula. Depois, a página orienta a falar com o atendimento, e só a comissão registra, com ciência de que o setor precisa ser avisado.</td></tr>
+          <tr><td>O que a pessoa vê depois?</td><td><em>“Sua renúncia está confirmada. Você não precisa fazer mais nada.”</em>, os dados com o protocolo, <span class="rotulo-ui">Baixar o comprovante</span> e o andamento, com <em>Sua parte</em> separada de <em>Com a comissão</em>. Se o recibo por e-mail não sai, a página diz e aponta o comprovante.</td></tr>
+          <tr><td>E quem já aceitou?</td><td>Não lê a frase que convida a desistir: ela pareceria tratar só desta convocação, e a renúncia alcança também a vaga aceita. O botão do fim da página continua. Renuncia pelo portal enquanto os dados não saíram para o setor da matrícula. Depois, a página orienta a falar com o atendimento, e só a comissão registra, com ciência de que o setor precisa ser avisado.</td></tr>
           <tr><td>E quem tem menos de 18 anos?</td><td>Não renuncia pelo portal: lê com quem falar.</td></tr>
           <tr><td>O que muda na vaga?</td><td>Com a confirmação, nada. Com o <strong>registro</strong>, a vaga dela fica livre. Ninguém sobe na fila sozinho, ninguém é convocado, e nenhuma outra pessoa perde a vaga em nenhuma lista.</td></tr>
           <tr><td>E enquanto a comissão não registra?</td><td>A renúncia aparece no cartão da pessoa, em <a href="#minhas-atividades">Minhas atividades</a> e no Centro. Os envios da convocação se encerram, o GPS recusa outro ato sobre aquela pessoa, e ela não entra em pacote da formalização nem em arquivo de matrícula. Encerrar o Processo com renúncia à espera avisa, e não impede.</td></tr>
@@ -13827,25 +13963,24 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       e a frase diz o que falta, junto: <em>“Você ainda precisa corrigir 1 documento, enviar 2 documentos e preencher o
       Requerimento de Matrícula.”</em> Sem nada a enviar: <em>“Você não tem mais documentos para enviar agora. A comissão
       ainda vai concluir a análise.”</em> O Requerimento enviado vira linha secundária, <em>“✓ Requerimento de Matrícula
-      enviado.”</em> Numa chamada sem documento, a ação é a de antes, com uma linha informativa: <em>“Requerimento de
-      Matrícula: não enviado.”</em>, ou não enviado até o prazo, ou com o envio encerrado.
+      enviado.”</em> Desde a <a href="#pagina-da-convocacao">214</a>, o acompanhamento e <em>Minhas inscrições</em> dizem a mesma situação da página da convocação, com ou sem documento pedido.
     </p>
     <h3>Na tela da convocação</h3>
-    <p>Desde a 121, a tela abre dizendo, nesta ordem, que a pessoa foi convocada, o que a etapa pede, até
-      quando, o que falta e onde começar:</p>
+    <p>A 121 pôs no alto que a pessoa foi convocada, até quando, o que falta e onde começar. A <a href="#pagina-da-convocacao">214</a> levou
+      essa ordem a toda convocação, com ou sem documento, e trocou o andamento por <em>Onde você está</em>:</p>
     <ol class="linha-tempo">
       <li><span class="passo">1</span><span class="titulo">O título por estado</span>
-        <p>Sob o contexto curto (<em>“‹Perfil› · Edital NN/AAAA”</em>): <em>“Você foi convocado!”</em> (enquanto há providência pendente da pessoa), <em>“Acompanhe sua convocação”</em> (chamada aberta e <strong>sem</strong> providência pendente — 154), <em>“O prazo desta
+        <p>Sob o contexto curto (<em>“‹Perfil› · Edital NN/AAAA”</em>): <em>“Você tem uma convocação!”</em> (enquanto há o que fazer, ou o GPS não sabe se há), <em>“Acompanhe sua convocação”</em> (chamada aberta e <strong>sem</strong> providência pendente — 154), <em>“O prazo desta
           convocação terminou”</em>, <em>“O envio pelo portal está encerrado”</em> ou <em>“Resultado da sua convocação”</em>, e
-          a etapa logo abaixo.</p></li>
+          por que a pessoa foi chamada, logo abaixo.</p></li>
       <li><span class="passo">2</span><span class="titulo">O cartão do prazo</span>
         <p>A data, a hora (<code>HHhMM</code>), o dia da semana e quantos dias faltam, no fuso das settings, pela mesma função
           que o e-mail usa. Numa chamada corrigida, o cartão diz <em>“Convocação corrigida: este é o prazo válido.”</em></p></li>
       <li><span class="passo">3</span><span class="titulo">O resumo e a ação</span>
         <p>O que falta numa frase e <strong>um</strong> link, <span class="rotulo-ui">Ver o que preciso fazer</span>, para a
           primeira tarefa. Depois vêm a ressalva e, <strong>só com providência pendente e prazo correndo</strong>, a consequência de não atender: <em>“Se você não atender no prazo, a comissão poderá registrar o não atendimento desta convocação.”</em> O cartão do prazo continua visível sem providência (154).</p></li>
-      <li><span class="passo">4</span><span class="titulo">Andamento</span>
-        <p>Só os obrigatórios, sem o Requerimento.</p></li>
+      <li><span class="passo">4</span><span class="titulo">Onde você está</span>
+        <p>Quatro passos, com o estado em palavra: Convocação, Sua parte, Com a comissão e Resultado. As contagens dos documentos vão dentro deles.</p></li>
       <li><span class="passo">5</span><span class="titulo">Os blocos da 118</span>
         <p><span class="rotulo-ui">O que falta</span>, com um cartão por documento (<span class="rotulo-ui">Precisa de
           correção</span>, <span class="rotulo-ui">Aguardando conferência</span>, <span class="rotulo-ui">Reenviado — aguardando nova conferência</span>, <span class="rotulo-ui">Conferido</span>,
@@ -13894,9 +14029,9 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       Duas das três histórias da 154 entraram.
     </p>
     <ul>
-      <li><strong>O título e a advertência seguem a providência (US1, implementada).</strong> A chamada aberta <em>com</em> providência pendente — corrigir ou enviar obrigatório, ou o Requerimento pedido na convocação a preencher — continua <em>“Você foi convocado!”</em>; <em>sem</em> ela, vira <em>“Acompanhe sua convocação”</em>. Opcional pendente, facultativo, o que está com a comissão e o conferido não contam como providência. A frase <em>“Se você não atender no prazo, a comissão poderá registrar o não atendimento desta convocação.”</em> só aparece com prazo correndo e providência pendente; o cartão do prazo, a ressalva e o andamento continuam visíveis. O acompanhamento aplica o mesmo critério.</li>
+      <li><strong>O título e a advertência seguem a providência (US1, implementada).</strong> A chamada aberta <em>com</em> providência pendente — corrigir ou enviar obrigatório, ou o Requerimento pedido na convocação a preencher — continuava <em>“Você foi convocado!”</em>, e desde a <a href="#pagina-da-convocacao">214</a> diz <em>“Você tem uma convocação!”</em>; <em>sem</em> ela, vira <em>“Acompanhe sua convocação”</em>. Opcional pendente, facultativo, o que está com a comissão e o conferido não contam como providência. A frase <em>“Se você não atender no prazo, a comissão poderá registrar o não atendimento desta convocação.”</em> só aparece com prazo correndo e providência pendente; o cartão do prazo, a ressalva e o andamento continuam visíveis. O acompanhamento aplica o mesmo critério.</li>
       <li><strong>O reenviado tem um nome só (US3, implementada).</strong> <em>“Reenviado — aguardando nova conferência”</em>, na gestão — o rótulo do item, a contagem, o passo <em>“Conferir de novo: 1 documento reenviado — aguardando nova conferência.”</em>, a frase <em>“O candidato reenviou o documento pendente em ‹data›.”</em> e o motivo de exclusão do aviso — e no portal: <em>“Reenviado — aguardando nova conferência. Novo arquivo recebido em ‹data e hora›, depois da correção pedida.”</em>; com o Processo encerrado ou o resultado já registrado, <em>“Reenviado em ‹data›; não foi conferido antes do encerramento do Processo.”</em> (ou <em>“…antes do resultado.”</em>). Os quatro nomes antigos têm varredura que reprova a volta deles. Um aviso já gravado com o texto antigo continua com ele.</li>
-      <li><strong>A frase de conclusão nova (US2) não existe.</strong> A spec prevê <em>“A conferência dos documentos obrigatórios terminou. Aguarde o registro do resultado desta convocação.”</em> quando todos os obrigatórios estão conferidos; no código, a leitura que a decidiria está definida e ninguém a usa. Com documentos aguardando conferência ou já conferidos, a tela segue com <em>“Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise.”</em> <span class="selo selo-prev">Previsto</span></li>
+      <li><strong>A frase de conclusão nova (US2) entrou com a <a href="#pagina-da-convocacao">214</a>.</strong> Com todos os obrigatórios conferidos, a página diz <em>“A conferência dos documentos obrigatórios terminou. Aguarde o registro do resultado desta convocação.”</em>; antes disso, <em>“Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise.”</em></li>
     </ul>
     <p class="miudo">
       A 154 revê requisitos das <code>063</code>, <code>115</code>, <code>118</code>, <code>121</code> e <code>143</code>, com a redação anterior preservada no arquivo de cada uma. Faltam o fechamento (rastreabilidade, README, capturas finais) e a suíte final.
@@ -13915,12 +14050,44 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <em>“contado do envio desta mensagem”</em>, que no reenvio parecia dar prazo novo a quem estava para perder a vaga.
     </p>
     <p>
-      Continuam só especificados: o aceite e a regularização apontando a seção aplicável do Edital publicado; o contato do
-      canal da unidade; e o aviso do desfecho por e-mail, atrás de chave própria — hoje o desfecho não gera mensagem nenhuma. A desistência
+      O próximo passo, com a seção aplicável do Edital publicado, e o contato entraram com a <a href="#pagina-da-convocacao">214</a>.
+      Continua só especificado o aviso do desfecho por e-mail, atrás de chave própria — hoje o desfecho não gera mensagem nenhuma. A desistência
       pelo portal passou à <a href="#renuncia-a-vaga">208</a>. Ver
       <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/specs/156-comunicacao-do-desfecho/tasks.md">as tarefas da 156</a>
       (18 de 54 feitas). <span class="selo selo-parc">Parcial</span>
     </p>
+
+    <h3 id="pagina-da-convocacao">A página da convocação diz o que fazer em toda situação (214) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      A convocação que não pedia documento pelo GPS dizia só <em>“Siga as instruções do Edital”</em>, e o único botão da página era o de desistir.
+      Agora há <strong>uma página só</strong>, e ela diz por que a pessoa foi chamada, até quando, o que fazer e em que passo está. Há no máximo uma ação principal, e desistir nunca é a única.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Situação</th><th>O que a página diz</th><th>Para onde leva</th></tr></thead>
+        <tbody>
+          <tr><td>Documento a enviar ou corrigir</td><td>O que falta, contado</td><td><span class="rotulo-ui">Ver o que preciso fazer</span></td></tr>
+          <tr><td>Só o Requerimento a enviar</td><td>Que é a única coisa pedida pelo GPS</td><td><span class="rotulo-ui">Preencher o Requerimento de Matrícula</span></td></tr>
+          <tr><td>Nada pedido pelo GPS</td><td><em>“Esta convocação não pede documento nem formulário pelo GPS. Veja no Edital se há algo a fazer fora dele, dentro do prazo.”</em>, com o trecho do Edital sobre convocação e matrícula, sem resumo nem interpretação</td><td><span class="rotulo-ui">Ver o Edital publicado</span></td></tr>
+          <tr><td>Tudo o que foi pedido chegou</td><td><em>Nada a fazer agora</em>, e o que está com a comissão</td><td>Conferir o que enviou</td></tr>
+          <tr><td>Prazo vencido, sem resultado</td><td>Que o prazo terminou e com quem falar. A página não manda mais atender</td><td>O Edital publicado</td></tr>
+          <tr><td>Processo encerrado ou cancelado</td><td>Que o portal não recebe mais envios. <em>Minhas inscrições</em> deixou de chamá-la de aberta</td><td>O Edital publicado</td></tr>
+          <tr><td>Resultado registrado</td><td>O resultado e o próximo passo, pela seção do Edital que trata dele</td><td>O Edital publicado</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Onde você está</strong> mostra quatro passos — Convocação, Sua parte, Com a comissão e Resultado —, sem percentual. <em>Sua parte</em> só aparece como feita quando tudo o que se pediu
+      veio pelo GPS; do que se faz fora dele, a página diz que o GPS não recebe confirmação. A situação é derivada a cada leitura, e nada disso é gravado.
+    </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">Entrou só a primeira das três entregas</span>
+      <p>Continuam só especificados: o aviso por e-mail a quem é convocado por publicação, que hoje depende do aviso pedido pela comissão, e a orientação de atendimento escrita por quem convoca. A leitura da página
+        por cinco pessoas (SC-5607) e a conferência com leitor de tela não foram feitas. <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A situação</dt><dd><code>portal/atendimento.py</code>, sem banco nem relógio · <code>convocacao/domain/o_que_fazer.py</code></dd>
+      <dt>Especificação</dt><dd><code>specs/214-atendimento-da-convocacao/</code></dd>
+    </dl></div></details>
 
     <h3 id="convocacao-pelo-link">O link leva à convocação, e o e-mail diz o que fazer <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -15850,6 +16017,35 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       teste. Nenhuma notificação vai à comissão, ao gestor ou ao julgador.
     </p>
 
+    <h3 id="eventos-ao-ifes-ads">Os eventos de conversão enviados ao ifes-ads (210) <span class="selo selo-nop">Implementado, não operacionalizado</span></h3>
+    <p>
+      O ifes-ads é o sistema das campanhas de divulgação do Ifes. Para saber se uma campanha virou inscrição e convocação, ele precisa dos atos do certame, e o GPS passou a poder enviá-los.
+      <strong>A integração nasce desligada em todo ambiente</strong> (<code>INTEGRACAO_IFES_ADS</code>): ligá-la em produção espera a consulta ao encarregado de dados e a menção na política de privacidade do Ifes.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Evento</th><th>Quando</th><th>Dado pessoal</th></tr></thead>
+        <tbody>
+          <tr><td>Edital atualizado</td><td>Publicado, retificado, encerrado ou cancelado</td><td>Nenhum</td></tr>
+          <tr><td>Inscrição enviada</td><td>No envio da inscrição</td><td><strong>CPF e até dez e-mails</strong>, para o ifes-ads encontrar o contato da campanha; pelo contrato, ele não os grava. Não vão nome, nascimento, telefone, modalidade, documentos nem respostas</td></tr>
+          <tr><td>Inscrição cancelada</td><td>No cancelamento</td><td>Só o identificador da inscrição</td></tr>
+          <tr><td>Convocada</td><td>Na convocação original para vaga ou suplência; a correção e a regularização não geram evento</td><td>Só identificadores</td></tr>
+          <tr><td>Desfecho da convocação</td><td>Em cada desfecho</td><td>Só identificadores e a espécie</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Nenhum ato espera o ifes-ads.</strong> Um temporizador roda <code>manage.py enviar_eventos_ao_ifes_ads</code> a cada minuto, lê os atos já gravados e envia. Se o ifes-ads estiver fora do ar, a inscrição e a convocação seguem iguais.</li>
+      <li><strong>Falhou, tenta de novo</strong>, em intervalos de 1 minuto a 6 horas, por até 7 dias. O alerta só sai quando alguém precisa agir. Repetir um evento não tem efeito do outro lado.</li>
+      <li><strong>O registro não guarda dado pessoal.</strong> As seis tabelas são append-only, e o corpo do evento é montado na hora e nunca guardado. Cada requisição vai assinada, e o segredo é lido de um arquivo a cada execução.</li>
+      <li><strong>Atos anteriores ao marco de início não são enviados.</strong> Por isso <code>INTEGRACAO_IFES_ADS_DESDE</code> se declara antes da primeira publicação real, e não no dia de ligar.</li>
+      <li><strong>Para operar:</strong> <code>situacao_dos_eventos_ao_ifes_ads</code> mostra o que foi, o que espera e o que falhou; <code>liberar_eventos_ao_ifes_ads</code> manda tentar de novo, com motivo e autor.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta para ligar</span>
+      <p>As duas providências acima, que são do Ifes, e a homologação de ponta a ponta com o ifes-ads (SC-5204). Produção recusa subir com a chave ligada sem o endereço <code>https://</code>, o arquivo do segredo ou o marco de início.
+        O roteiro está em <code>specs/210-eventos-de-conversao-ao-ifes-ads/quickstart.md</code>. <span class="selo selo-nop">Implementado, não operacionalizado</span></p>
+    </div>
+
     <h3>A política de segurança de conteúdo</h3>
     <p>
       Desde 18/10 (091 e 092), toda resposta HTML do sistema — a gestão, o portal do candidato, a página
@@ -16032,7 +16228,9 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#progressao">Progressão automática entre Etapas</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Eliminado sai; habilitação exigida na anterior.</td></tr>
 <tr data-marca="impl"><td><a href="#corte">Corte que governa a Etapa seguinte</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#corte">Corte emitido depois do recurso, em dia</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Reabilitado antes da última Etapa do marco ainda não o alcança (061).</td></tr>
+<tr data-marca="parc"><td><a href="#grupos-de-prioridade">Grupos de prioridade antes da nota</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>A precedência da reserva de vagas espera a procuradoria; acrescentar ou retirar grupo depois de publicado, só pela API (204).</td></tr>
 <tr class="grupo-linha"><td colspan="6">Sorteio</td></tr>
+<tr data-marca="impl"><td><a href="#sorteio-sem-erro">Data da extração, estado e caminho do sorteio ditos na composição</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Não recusa dia sem extração da Loteria (207).</td></tr>
 <tr data-marca="impl"><td><a href="#sorteio">Marco por sorteio público</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#sorteio">Método comum ao Edital ou próprio do marco</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#sorteio-viavel">Publicação impedida com extração inviável</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Fonte que publica só a data e extração no dia do fim das inscrições, ou antes; na Retificação, advertência; aviso antes de congelar (102).</td></tr>
@@ -16087,6 +16285,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#validade">Validade do processo seletivo: regra no Edital, início registrado, prorrogação publicada, recusa de provimento depois do término</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Na composição, a regra contada do resultado final ou da homologação dele; a condição é derivada, e a expiração recusa convocação nova, chamada externa e acréscimo de vaga, sem desfazer nada; sem regra estruturada, nada muda (187, mergeada em 15/12/2026 pelo #604).</td></tr>
 <tr data-marca="impl"><td><a href="#validade-telas">Validade na Lista de Processos (sinal e filtro), no Histórico, nos relatórios, na Agenda e na vitrine</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ampliação de 15/12 da 187 (FR-8950 a FR-8962): uma leitura em lote, a mesma derivação em toda superfície.</td></tr>
 <tr class="grupo-linha"><td colspan="6">Matrícula e integração</td></tr>
+<tr data-marca="nop"><td><a href="#eventos-ao-ifes-ads">Eventos de conversão ao ifes-ads</a></td><td><span class="selo selo-nop">Implementado, não operacionalizado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Desligada em todo ambiente; sem tela, operada por comando (210).</td></tr>
 <tr data-marca="impl"><td><a href="#matricula">Requerimento de Matrícula na inscrição ou na convocação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pedido na convocação, o chamado está na convocação e no acompanhamento (059). Desde a 189, a página volta à atividade, o envio na inscrição volta à inscrição, a revisão o conta e a atualização é um ato só.</td></tr>
 <tr data-marca="impl"><td><a href="#cancelamento-da-inscricao">Cancelar a inscrição enviada pela titular, dentro do período</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Código por e-mail, declaração de ciência, ato append-only e comprovante de cancelamento em PDF/A (190); a comissão não cancela por ela.</td></tr>
 <tr data-marca="impl"><td><a href="#jornada">Sua situação, no acompanhamento de Edital cancelado ou encerrado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O fato da pessoa fica e a promessa sai: <em>“Edital cancelado · Nada a fazer.”</em> onde só se esperava resultado; no encerrado, só onde se esperava resultado, e o preliminar deixa de “poder mudar” (#616). O desfecho só do Processo não muda nada.</td></tr>
@@ -16252,7 +16451,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <details class="pergunta"><summary>…o desempate publicado apontar para o lado errado?</summary><div><p>O tipo do critério não se edita, mas a Retificação remove o critério e acrescenta outro com o sentido certo, no mesmo ato.</p></div></details>
     <details class="pergunta"><summary>…eu reaproveitar um Edital com teto e Requerimento?</summary><div><p>Os dois não vêm, e a tela não avisa. Declare-os de novo no passo Inscrição. <span class="selo selo-lacun">Lacuna</span></p></div></details>
     <details class="pergunta"><summary>…a fonte do sorteio estiver fora do ar?</summary><div><p>Falha de acesso não grava nada: tenta-se de novo. Se a fonte responder que não houve extração, isso é gravado como indisponibilidade e aciona a regra de substituição publicada (ocorrência seguinte da mesma fonte).</p></div></details>
-    <details class="pergunta"><summary>…eu registrar o aceite antes de o convocado enviar o Requerimento?</summary><div><p>O Requerimento “na convocação” só fica aberto enquanto a chamada não tem desfecho. Registrado o aceite, ele fecha — e a exportação dos convocados daquele marco passa a ser recusada nomeando a pessoa. Registre o aceite depois do Requerimento enviado. <span class="selo selo-lacun">Lacuna</span></p></div></details>
+    <details class="pergunta"><summary>…eu registrar o aceite antes de o convocado enviar o Requerimento?</summary><div><p>O GPS recusa: <em>“Para registrar este desfecho, o Requerimento de Matrícula precisa estar enviado, e esta pessoa ainda não o enviou.”</em> Vale para o aceite e para a regularização, desde a <a href="#nao-atendimento-sem-resposta">211</a>. Vencido o prazo, corrija a convocação para reabrir o envio. Aceites registrados antes da regra não mudam; <code>manage.py inventariar_desfechos_sem_lastro</code> os lista.</p></div></details>
     <details class="pergunta"><summary>…a etapa do assistente recusar gravar com “o envio passou do limite”?</summary><div><p>Com muitos Perfis a tela envia milhares de campos; o limite é 13.000. Nada foi gravado, e o que você digitou não volta sozinho: use o botão Voltar do navegador, sem recarregar a página. O limite tem folga sobre o maior envio medido (um Edital de 66 Perfis); se aparecer, é caso para quem mantém o sistema. <a href="#perfis-tabela">Mais</a></p></div></details>
   </section>
 
@@ -18055,6 +18254,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>23/12/2026</td><td><code>main</code> em <code>261ec74f</code>: as specs 204 (#705), 207 (#700) e 210 (#709)</td><td><a href="#grupos-de-prioridade">Os grupos de prioridade</a>, <a href="#sorteio-sem-erro">a configuração do sorteio sem erro de preenchimento</a>, com os nomes novos dos campos, e <a href="#eventos-ao-ifes-ads">os eventos de conversão ao ifes-ads</a>, desligados. As Novidades ganharam duas notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
+          <tr><td>23/12/2026</td><td><code>main</code> em <code>261ec74f</code>: a convocação, em cinco PRs (#710 a #714: as specs 211, 214 e 215, a correção da 159 e o refinamento da 208)</td><td><a href="#nao-atendimento-sem-resposta">O não atendimento só de quem não respondeu</a>, com o aceite à espera do Requerimento; <a href="#conferencia-com-uma-decisao">a conferência com uma decisão e um botão</a>; <a href="#pagina-da-convocacao">a página da convocação em toda situação</a>; e as telas novas da <a href="#renuncia-a-vaga">renúncia</a>. As Novidades ganharam cinco notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>23/12/2026</td><td><code>main</code> em <code>02d89f01</code>: a spec 209 (#704)</td><td><a href="#recurso-do-marco">O recurso do marco em duas respostas</a>: a pergunta sem padrão no cartão, o Edital e a Retificação que não publicam com marco sem resposta, e o conteúdo já publicado em silêncio lido como “não cabe pelo sistema”. A declaração de encerramento do prazo recursal sai de onde era descrita, e o modelo do bolsista aparece na versão 2. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>22/12/2026</td><td><code>main</code> em <code>ab90453a</code>: a spec 206 (#701)</td><td><a href="#telefone-do-candidato">O telefone no envio da inscrição</a>, seção nova: o que o envio exige, de onde vem o número já preenchido, o que acontece com as inscrições já enviadas e quem o lê. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>22/12/2026</td><td><code>main</code> em <code>c334e8f9</code>: os nomes em maiúsculas nas publicações (#688 e #691)</td><td><a href="#nome-nas-publicacoes">O nome de cada pessoa sai em maiúsculas</a>, seção nova: em quais publicações, o que acontece com o que já estava publicado e por que a relação do sorteio é diferente. As Novidades ganharam duas notas: a dos nomes e a das tabelas dos PDFs (#689, #692 e #693). A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>

@@ -15,6 +15,118 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "convocar-com-uma-decisao"
+data = 2026-12-23
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Convoque com um botão só, sabendo o que vai acontecer"
+resumo = """
+Antes de convocar, você vê numa página quem será chamado, até quando, onde a convocação sai e o que a
+pessoa recebe. Há um botão só, que diz a consequência, e o item do Edital que você informou já vem
+preenchido na próxima vez.
+"""
+exemplo = """
+No Edital 12/2026, você chama a Ana, marca "Na página desta seleção, no GPS" e informa o item 7.2. O
+botão diz "Convocar Ana e publicar". Na chamada seguinte, a resposta já está lá, com quem a deu e
+quando.
+"""
+documentacao = "conferencia-com-uma-decisao"
+prs = [714]
+specs = ["215"]
+
+[[nota]]
+id = "nao-atendimento-so-de-quem-nao-respondeu"
+data = 2026-12-23
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Quem enviou documento não perde a vaga por engano"
+resumo = """
+Quando o prazo da convocação acaba, o registro de não atendimento em conjunto só alcança quem não
+enviou nada pelo GPS. Quem enviou alguma coisa fica separado, para você decidir com calma, um a um.
+"""
+exemplo = """
+De 100 convocados no Edital 42/2026, o prazo venceu para 97. O GPS propõe o não atendimento só dos que
+nada enviaram e mostra os outros à parte, com o que chegou de cada um. Se a entrega ficou incompleta, o
+texto do indeferimento já vem pronto.
+"""
+documentacao = "nao-atendimento-sem-resposta"
+prs = [710]
+specs = ["211"]
+
+[[nota]]
+id = "convocado-sabe-o-que-fazer"
+data = 2026-12-23
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O convocado abre a página e sabe o que fazer"
+resumo = """
+A página da convocação agora diz ao candidato por que ele foi chamado, até quando, o que fazer e em que
+passo está, mesmo quando o Edital não pede documento pelo GPS. Menos dúvida para ele, menos mensagem
+para você responder.
+"""
+exemplo = """
+O Edital 69/2026 pede a entrega presencial. O João abre a convocação, lê que nada é enviado pelo GPS, vê
+o trecho do Edital sobre a matrícula e clica em "Ver o Edital publicado".
+"""
+documentacao = "pagina-da-convocacao"
+prs = [711]
+specs = ["214"]
+
+[[nota]]
+id = "desistencia-da-vaga-pelo-portal"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Receba pelo portal a desistência de quem não quer a vaga"
+resumo = """
+O convocado que não vai ocupar a vaga desiste pelo portal, com código e comprovante. Você registra a
+desistência, a vaga fica livre em todas as listas daquele curso, e a próxima pessoa pode ser chamada
+mais cedo.
+"""
+exemplo = """
+A Marta foi convocada no Edital 12/2026 e passou em outro curso. Ela desiste pelo celular e guarda o
+comprovante. Você vê o pedido em Minhas atividades, registra e chama o próximo da fila.
+"""
+documentacao = "renuncia-a-vaga"
+requer_configuracao = "RENUNCIA_A_VAGA"
+prs = [694, 695, 696, 697, 713]
+specs = ["208"]
+
+[[nota]]
+id = "enter-nao-convoca"
+data = 2026-12-23
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: a tecla Enter não convoca mais ninguém"
+resumo = """
+Um Enter num campo da conferência podia convocar e publicar sem querer. Agora só o botão faz isso, e
+esquecer o item do Edital não apaga mais o que você preencheu.
+"""
+documentacao = "enter-nao-convoca"
+prs = [712]
+specs = ["159"]
+
+[[nota]]
+id = "grupos-de-prioridade"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Chame primeiro os servidores do campus, e só depois os outros"
+resumo = """
+O Edital agora declara grupos em ordem de prioridade, e o candidato escolhe o dele ao se inscrever. O
+primeiro grupo é chamado inteiro antes do seguinte, e a nota decide dentro de cada um. Você não separa
+mais as listas à mão.
+"""
+exemplo = """
+No Edital 14/2027, de bolsistas, há 3 vagas e dois servidores do campus. Os dois são chamados primeiro,
+mesmo com nota menor, e a pessoa externa com a maior nota completa a lista. A publicação já sai dividida
+por grupo.
+"""
+documentacao = "grupos-de-prioridade"
+prs = [705]
+specs = ["204"]
+
+[[nota]]
 id = "recurso-em-duas-respostas"
 data = 2026-12-23
 categoria = "melhoria"
@@ -33,6 +145,24 @@ faltar a resposta, o Edital avisa onde responder e não é publicado.
 documentacao = "recurso-do-marco"
 prs = [704]
 specs = ["209"]
+
+[[nota]]
+id = "sorteio-sem-erro-de-preenchimento"
+data = 2026-12-22
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Configure o sorteio vendo que data vai valer"
+resumo = """
+Ao montar o Edital, você vê o dia da semana da extração, de onde a data veio e o que ainda falta. As
+regras de costume vêm como sugestão, e um clique preenche o que antes eram sete campos.
+"""
+exemplo = """
+Você escolhe a data da extração e lê "domingo". Como a Loteria não corre nesse dia, corrige ali mesmo,
+antes de publicar, e confere em "Como sairá no Edital" o texto que o candidato vai ler.
+"""
+documentacao = "sorteio-sem-erro"
+prs = [700]
+specs = ["207"]
 
 [[nota]]
 id = "telefone-de-todo-inscrito"
