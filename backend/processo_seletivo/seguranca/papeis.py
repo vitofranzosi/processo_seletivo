@@ -258,6 +258,17 @@ TABELAS_APPEND_ONLY = (
     # de que ela abriu mão da vaga: reescrevê-la tiraria a vaga de quem não a renunciou.
     "convocacao_renunciaavaga",
     "convocacao_renunciasemefeito",
+    # As seis da integração com o ifes-ads (210, FR-11419): o evento descoberto, o início e o
+    # resultado de cada tentativa, a liberação da operação e o que ela liberou, e o alerta já dado.
+    # Append-only pela razão dos avisos da 066: é este registro que diz se um evento chegou ao outro
+    # sistema. Reescrever um resultado faria o despacho reenviar o que já foi entregue, ou esquecer
+    # o que não foi. Nenhuma guarda o conteúdo enviado nem dado pessoal.
+    "integracao_ifes_ads_eventodeconversao",
+    "integracao_ifes_ads_tentativadeentrega",
+    "integracao_ifes_ads_resultadodaentrega",
+    "integracao_ifes_ads_liberacaodeeventos",
+    "integracao_ifes_ads_eventoliberado",
+    "integracao_ifes_ads_sinaldealerta",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

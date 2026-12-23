@@ -170,6 +170,61 @@ def test_a_renuncia_a_vaga_vem_desligada_e_so_liga_com_a_referencia_das_validaco
     assert ligada.RENUNCIA_A_VAGA is True
 
 
+def _integracao_ifes_ads(tmp_path, **alteracoes):
+    segredo = tmp_path / "integracao-ifes-ads.segredo"
+    segredo.write_text("s" * 48, encoding="utf-8")
+    return {
+        "INTEGRACAO_IFES_ADS": "true",
+        "INTEGRACAO_IFES_ADS_URL": "https://ads.ifes.edu.br/api/v1/processo-seletivo/eventos/",
+        "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO": str(segredo),
+        "INTEGRACAO_IFES_ADS_DESDE": "2027-01-04T00:00:00-03:00",
+        **alteracoes,
+    }
+
+
+def test_a_integracao_com_o_ifes_ads_vem_desligada_e_liga_com_os_tres_itens(tmp_path):
+    """A chave da 210 (FR-11421, FR-11422): desligada por padrão, e ligada só com o que precisa."""
+    assert _carregar().INTEGRACAO_IFES_ADS is False
+    ligada = _carregar(**_integracao_ifes_ads(tmp_path))
+    assert ligada.INTEGRACAO_IFES_ADS is True
+    assert (
+        ligada.INTEGRACAO_IFES_ADS_URL
+        == "https://ads.ifes.edu.br/api/v1/processo-seletivo/eventos/"
+    )
+
+
+@pytest.mark.parametrize(
+    ("alteracoes", "variavel"),
+    [
+        ({"INTEGRACAO_IFES_ADS_URL": None}, "INTEGRACAO_IFES_ADS_URL"),
+        ({"INTEGRACAO_IFES_ADS_URL": "http://ads.ifes.edu.br/"}, "INTEGRACAO_IFES_ADS_URL"),
+        ({"INTEGRACAO_IFES_ADS_URL": "https://u:s@ads.ifes.edu.br/"}, "INTEGRACAO_IFES_ADS_URL"),
+        ({"INTEGRACAO_IFES_ADS_URL": "https://ads.ifes.edu.br/?k=1"}, "INTEGRACAO_IFES_ADS_URL"),
+        ({"INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO": None}, "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO"),
+        (
+            {"INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO": "/nao/existe/segredo"},
+            "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO",
+        ),
+        ({"INTEGRACAO_IFES_ADS_DESDE": None}, "INTEGRACAO_IFES_ADS_DESDE"),
+        ({"INTEGRACAO_IFES_ADS_DESDE": "amanhã"}, "INTEGRACAO_IFES_ADS_DESDE"),
+        ({"INTEGRACAO_IFES_ADS_DESDE": "2027-01-04T00:00:00"}, "INTEGRACAO_IFES_ADS_DESDE"),
+    ],
+)
+def test_a_integracao_com_o_ifes_ads_ligada_e_incompleta_impede_a_inicializacao(
+    tmp_path, alteracoes, variavel
+):
+    with pytest.raises(ImproperlyConfigured, match=variavel):
+        _carregar(**_integracao_ifes_ads(tmp_path, **alteracoes))
+
+
+def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
+    vazio = tmp_path / "vazio"
+    vazio.write_text("", encoding="utf-8")
+    with pytest.raises(ImproperlyConfigured, match="INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO") as recusa:
+        _carregar(**_integracao_ifes_ads(tmp_path, INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=str(vazio)))
+    assert "s" * 48 not in str(recusa.value)
+
+
 @pytest.mark.parametrize(
     ("alteracoes", "variavel"),
     [

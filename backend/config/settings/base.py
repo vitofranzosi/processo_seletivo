@@ -171,6 +171,11 @@ INSTALLED_APPS = [
     # do domínio o lê** (FR-9402): só as telas, o portal, o relatório e a trilha, e um guardião de
     # importações prova isso (`tests/test_dependencia_do_comunicado.py`).
     "processo_seletivo.comunicados",
+    # O envio dos eventos de conversão ao ifes-ads (210). **Ponta da leitura, como `matriculas`**:
+    # lê `processos`, `publicacoes`, `inscricoes`, `convocacao` e `identidade`, e nenhum app a
+    # importa (`tests/test_integracao_ifes_ads_e_ponta.py`). Nenhum ato do GPS espera por ela
+    # (FR-11400).
+    "processo_seletivo.integracao_ifes_ads",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -376,6 +381,32 @@ SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower()
 # produção**, até as validações institucionais da spec. Governa o que se grava daqui em diante: a
 # renúncia já confirmada continua legível e registrável com ela desligada (FR-11283).
 RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
+# O envio dos eventos de conversão ao ifes-ads (210, D-011). **Desligado por padrão em todo
+# ambiente** (FR-11421): ligar em produção espera o encarregado de dados e a menção na política de
+# privacidade institucional (FR-11427). Desligado, nada se envia e nada se perde: os atos desde o
+# marco continuam elegíveis. Ligado, o comando recusa executar sem o endereço, o arquivo do segredo
+# e o marco (FR-11422); `production.py` recusa subir sem eles. O segredo **não** mora aqui: o
+# comando o lê do arquivo a cada execução, e a troca dele não pede reinício.
+INTEGRACAO_IFES_ADS = os.getenv("INTEGRACAO_IFES_ADS", "false").lower() == "true"
+INTEGRACAO_IFES_ADS_URL = os.getenv("INTEGRACAO_IFES_ADS_URL", "").strip()
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO = os.getenv("INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO", "").strip()
+# O marco de início, ISO 8601 com fuso. Atos anteriores nunca geram evento (FR-11406).
+INTEGRACAO_IFES_ADS_DESDE = os.getenv("INTEGRACAO_IFES_ADS_DESDE", "").strip()
+INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO = int(
+    os.getenv("INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO", "200")
+)
+INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS = float(
+    os.getenv("INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS", "5")
+)
+# Minutos entre tentativas depois de uma falha temporária; o último se repete (FR-11416).
+INTEGRACAO_IFES_ADS_INTERVALOS = tuple(
+    int(item)
+    for item in os.getenv("INTEGRACAO_IFES_ADS_INTERVALOS", "1,5,15,30,60,120,360").split(",")
+    if item.strip()
+)
+INTEGRACAO_IFES_ADS_PRAZO_HORAS = int(os.getenv("INTEGRACAO_IFES_ADS_PRAZO_HORAS", "168"))
+# Quanto tempo uma execução continua iniciando tentativas, para caber no minuto do timer (D-009).
+INTEGRACAO_IFES_ADS_DURACAO_MAXIMA_SEGUNDOS = 45
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
 # herda o padrão: a marca entrou versionada, mas o template com ela espera a aprovação da
 # comunicação (SC-1054). Desligada, a tela diz que a peça está em
