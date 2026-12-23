@@ -52,7 +52,7 @@
 - [x] T040 [P] Emendas em `specs/{050,120,125,140,149,152,159}`, com a redação anterior preservada.
 - [x] T041 [P] `doc/cenarios-de-treinamento/guia-da-equipe.md`: o exercício de convocar.
 - [x] T042 `rastreabilidade.md` e `verificacao.md`, com capturas de antes e depois.
-- [ ] T043 `ruff check`, `ruff format --check`, `makemigrations --check` e a suíte inteira contra PostgreSQL.
+- [x] T043 `ruff check`, `ruff format --check`, `makemigrations --check` e a suíte inteira contra PostgreSQL.
 - [ ] T044 *(com pessoas)* a leitura da SC-5709 pela comissão.
 
 ## Dependências

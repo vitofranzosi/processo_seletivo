@@ -186,7 +186,8 @@ def chamada_seguinte(modelo, especie, numero):
         fundamento=fundamento_derivado.da_convocacao(
             especie=especie,
             edital="Edital 01/2026",
-            recorte="Perfil 1, ampla concorrência",
+            vaga="Perfil 1",
+            lista="Ampla concorrência",
             data_da_apuracao="10/11/2026",
         ),
         apuracao=modelo.apuracao,
