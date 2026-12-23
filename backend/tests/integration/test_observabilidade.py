@@ -154,17 +154,19 @@ def test_health_answers_without_touching_the_database(api_client, django_assert_
 
 @pytest.mark.django_db
 @pytest.mark.integration
-def test_readiness_checks_database_and_pending_migrations(api_client):
+def test_readiness_checks_database_migrations_and_files(api_client, raiz_de_arquivos):
     resposta = api_client.get("/readiness")
     assert resposta.status_code == 200
     corpo = resposta.json()
     assert corpo["status"] == "ready"
-    assert corpo["checks"] == {"database": True, "migrations": True}
+    assert corpo["checks"] == {"database": True, "migrations": True, "files": True}
 
 
 @pytest.mark.django_db
 @pytest.mark.integration
-def test_readiness_reports_503_when_the_database_is_unreachable(api_client, monkeypatch):
+def test_readiness_reports_503_when_the_database_is_unreachable(
+    api_client, monkeypatch, raiz_de_arquivos
+):
     from processo_seletivo.shared.api import operacional
 
     monkeypatch.setattr(operacional.ReadinessView, "_database", lambda self: False)
@@ -172,6 +174,29 @@ def test_readiness_reports_503_when_the_database_is_unreachable(api_client, monk
     assert resposta.status_code == 503
     assert resposta.json()["status"] == "not_ready"
     assert resposta.json()["checks"]["database"] is False
+
+
+@pytest.mark.django_db
+@pytest.mark.integration
+def test_readiness_reports_503_when_the_files_volume_is_not_mounted(api_client, raiz_de_arquivos):
+    """Sem o volume, o ponto de montagem existe vazio: a raiz, que mora dentro dele, some."""
+    raiz_de_arquivos.rmdir()
+    resposta = api_client.get("/readiness")
+    assert resposta.status_code == 503
+    assert resposta.json()["checks"] == {"database": True, "migrations": True, "files": False}
+    assert not raiz_de_arquivos.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.integration
+def test_readiness_reports_503_when_the_files_root_is_read_only(api_client, raiz_de_arquivos):
+    raiz_de_arquivos.chmod(0o500)
+    try:
+        resposta = api_client.get("/readiness")
+    finally:
+        raiz_de_arquivos.chmod(0o700)
+    assert resposta.status_code == 503
+    assert resposta.json()["checks"]["files"] is False
 
 
 @pytest.mark.django_db

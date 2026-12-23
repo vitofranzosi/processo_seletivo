@@ -92,8 +92,9 @@ services:
       - ./specs:/app/specs:ro
       - arquivos-candidatos:/var/lib/processo-seletivo/arquivos
     # `/readiness` é a verificação certa e não uma aproximação: ele responde 503 se o banco não
-    # responder **ou** se houver migration pendente. Com isto, `docker compose up --wait` só
-    # devolve o terminal quando o sistema está de fato utilizável — e a CI tem o que checar.
+    # responder, se houver migration pendente ou se a raiz dos arquivos não aceitar escrita. Com
+    # isto, `docker compose up --wait` só devolve o terminal quando o sistema está de fato
+    # utilizável — e a CI tem o que checar.
     healthcheck:
       test:
         - CMD
