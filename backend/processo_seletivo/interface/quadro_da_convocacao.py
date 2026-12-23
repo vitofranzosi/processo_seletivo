@@ -1,0 +1,601 @@
+"""O quadro do atendimento à convocação: a consulta do endereço, as relações e as vizinhas (216).
+
+**O que decide em que grupo a pessoa está é do domínio** (`convocacao/domain/atendimento.py`):
+o comando do lote e a tela precisam da mesma resposta. O que mora aqui é como se consulta e se
+desenha: os filtros, as colunas, os sinais, a página e quem vem antes e depois.
+
+**Nenhuma consulta ao banco.** Tudo é lido das linhas que a leitura do recorte já montou, com a
+situação da resposta anotada (`convocacao/application/resposta.py`).
+
+**A consulta não autoriza nada** (R-004): ela só escolhe o que mostrar de quem a pessoa já lê, e o
+endereço de volta é remontado daqui, nunca seguido como veio.
+"""
+
+from dataclasses import dataclass, replace
+from urllib.parse import urlencode
+
+from processo_seletivo.convocacao.domain import atendimento as a
+from processo_seletivo.convocacao.domain import documentos as dominio_dos_documentos
+from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import resposta as respostas
+
+POR_PAGINA = 25
+#: Acima disto a matriz dá lugar à relação do que falta (FR-12112, D-004).
+LIMITE_DE_COLUNAS = 7
+#: Quantos nomes de documento ficam à vista na relação do que falta; os demais, recolhidos.
+NOMES_A_VISTA = 2
+
+QUALQUER = "qualquer"
+TUDO, PARTE = "tudo", "parte"
+POR_DOCUMENTOS = "documentos"
+
+# --- Os sinais (FR-12113, FR-12114, UX-3700) ------------------------------------------------------
+
+NAO_ENVIADO = "nao_enviado"
+COMECADO = "comecado"
+PENDENTE = "pendente"
+ENVIADO = "enviado"
+REENVIADO = "reenviado"
+APROVEITADO = "aproveitado"
+CONFORME = "conforme"
+FACULTATIVO = "facultativo"
+A_VERIFICAR = "a_verificar"
+NAO_SE_APLICA = "nao_se_aplica"
+NAO_EXIGIDO = "nao_exigido"
+SEM_REGISTRO = "sem_registro"
+
+
+@dataclass(frozen=True)
+class Sinal:
+    """A marca, a palavra e o que ela quer dizer. **O ✓ é só de *conforme***: em conferência, ele se
+    lê como aprovado, e "enviado" não é "aceito"."""
+
+    codigo: str
+    marca: str
+    palavra: str
+    explicacao: str = ""
+
+
+SINAIS = {
+    s.codigo: s
+    for s in (
+        Sinal(NAO_ENVIADO, "×", "Não enviado", "não chegou"),
+        Sinal(COMECADO, "…", "Só começado", "rascunho não é envio"),
+        Sinal(PENDENTE, "!", "Pendente", "conferido e devolvido"),
+        Sinal(ENVIADO, "↑", "Enviado", "chegou, e ainda não foi conferido"),
+        Sinal(REENVIADO, "↻", "Reenviado", "corrigido, e ainda não foi conferido"),
+        Sinal(APROVEITADO, "⤷", "Da inscrição", "aproveitado, e ainda não foi conferido"),
+        Sinal(CONFORME, "✓", "Conforme", "conferido e aceito"),
+        Sinal(FACULTATIVO, "○", "Facultativo", "não enviado, e não faz falta"),
+        Sinal(A_VERIFICAR, "?", "A verificar", "só a comissão sabe se é devido"),
+        Sinal(NAO_SE_APLICA, "—", "Não se aplica", "por conferência da comissão"),
+        Sinal(NAO_EXIGIDO, "—", "Não exigido", "o Edital não o pede a esta pessoa"),
+        Sinal(SEM_REGISTRO, "—", "Lista incompleta", "por falha do registro da convocação"),
+    )
+}
+
+
+def sinal_do_item(lido):
+    """O sinal de um item da lista da pessoa, ou *não exigido* quando ele não está nela."""
+    if lido is None or lido.item.situacao == dominio_dos_documentos.NAO_SE_APLICA:
+        return SINAIS[NAO_EXIGIDO]
+    if lido.estado == nomes.ITEM_A_APRESENTAR:
+        if not lido.obrigatorio:
+            return SINAIS[FACULTATIVO]
+        return SINAIS[A_VERIFICAR if lido.condicional else NAO_ENVIADO]
+    if lido.estado == nomes.ITEM_RECEBIDO:
+        # O aproveitamento grava apresentação sem arquivo: não é envio da pessoa nesta chamada.
+        vigente = lido.vigente
+        return SINAIS[APROVEITADO if vigente is not None and not vigente.arquivo else ENVIADO]
+    return SINAIS[
+        {
+            nomes.ITEM_PENDENTE: PENDENTE,
+            nomes.ITEM_COMPLEMENTADO: REENVIADO,
+            nomes.ITEM_CONFORME: CONFORME,
+            nomes.ITEM_NAO_SE_APLICA: NAO_SE_APLICA,
+        }[lido.estado]
+    ]
+
+
+def sinal_do_requerimento(requerimento):
+    if not requerimento.pedido_na_chamada:
+        return SINAIS[NAO_EXIGIDO]
+    if requerimento.enviado:
+        return SINAIS[ENVIADO]
+    return SINAIS[COMECADO if requerimento.comecado else NAO_ENVIADO]
+
+
+def nao_chegou(lido):
+    """O item devido que a pessoa não enviou — também o que a comissão deu por pendente sem
+    arquivo nenhum."""
+    if lido is None:
+        return False
+    if sinal_do_item(lido).codigo == NAO_ENVIADO:
+        return True
+    return lido.estado == nomes.ITEM_PENDENTE and lido.obrigatorio and not lido.apresentacoes
+
+
+# --- A consulta (FR-12120, FR-12121) --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Consulta:
+    """O que o endereço pede. Vazia, abre o primeiro grupo com pessoas."""
+
+    grupo: str = ""
+    passos: tuple = ()
+    entrega: str = ""
+    falta: str = ""
+    pendente: str = ""
+    requerimento: str = ""
+    q: str = ""
+    ordem: str = ""
+    pagina: int = 1
+
+    @property
+    def vazia(self):
+        return not (self.grupo or self.passos or self.filtra)
+
+    @property
+    def filtra(self):
+        """Se algo além do grupo e do passo restringe a relação."""
+        return bool(self.entrega or self.falta or self.pendente or self.requerimento or self.q)
+
+    def com(self, **mudancas):
+        """A mesma consulta com algo trocado, da primeira página."""
+        return replace(self, **{"pagina": 1, **mudancas})
+
+    def pares(self):
+        pares = [("grupo", self.grupo), *(("passo", passo) for passo in self.passos)]
+        pares += [
+            (campo, getattr(self, campo))
+            for campo in ("entrega", "falta", "pendente", "requerimento", "q", "ordem")
+        ]
+        if self.pagina > 1:
+            pares.append(("pagina", str(self.pagina)))
+        return [(campo, valor) for campo, valor in pares if valor]
+
+
+def ler(dados):
+    """`(Consulta, [aviso])` do pedido. O que não se reconhece é ignorado, e dito."""
+    avisos = []
+
+    def um_de(campo, admitidos, rotulo):
+        valor = (dados.get(campo) or "").strip()
+        if valor and valor not in admitidos:
+            avisos.append(f"O filtro por {rotulo} do endereço não existe, e foi ignorado.")
+            return ""
+        return valor
+
+    pedidos = [passo.strip() for passo in dados.getlist("passo") if passo.strip()]
+    passos = tuple(passo for passo in a.PASSOS if passo in pedidos)
+    if len(passos) < len(set(pedidos)):
+        avisos.append("O filtro por próximo passo do endereço não existe, e foi ignorado.")
+    pagina = (dados.get("pagina") or "").strip()
+    consulta = Consulta(
+        grupo=um_de("grupo", a.GRUPOS, "situação"),
+        passos=passos,
+        entrega=um_de("entrega", (TUDO, PARTE), "entrega"),
+        falta=(dados.get("falta") or "").strip()[:200],
+        pendente=(dados.get("pendente") or "").strip()[:200],
+        requerimento=um_de("requerimento", (ENVIADO, NAO_ENVIADO, COMECADO), "Requerimento"),
+        q=(dados.get("q") or "").strip()[:100],
+        ordem=POR_DOCUMENTOS if dados.get("ordem") == POR_DOCUMENTOS else "",
+        pagina=int(pagina) if pagina.isdecimal() and 0 < len(pagina) < 7 and int(pagina) else 1,
+    )
+    return consulta, avisos
+
+
+def endereco(base, lista_id, consulta=None, **outros):
+    """`base` com a lista e a consulta. É a única função que escreve endereço de relação."""
+    pares = [("lista", str(lista_id))] if lista_id else []
+    pares += consulta.pares() if consulta is not None else []
+    pares += [(campo, str(valor)) for campo, valor in outros.items() if valor]
+    return f"{base}?{urlencode(pares)}" if pares else base
+
+
+# --- A relação ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Coluna:
+    """Um documento pedido a alguém do grupo, ou o Requerimento (`chave` vazia)."""
+
+    chave: str
+    nome: str
+    sem_enviar: int = 0
+    pendentes: int = 0
+
+    @property
+    def requerimento(self):
+        return not self.chave
+
+
+@dataclass
+class Quadro:
+    consulta: Consulta
+    grupos: list
+    passos: list
+    colunas: list
+    modo: str
+    total: int
+    filtradas: list
+    linhas: list
+    pagina: int
+    paginas: int
+    legenda: list
+    avisos: list
+    alcancadas: int
+    comecados: int = 0
+
+    @property
+    def inicio(self):
+        return (self.pagina - 1) * POR_PAGINA
+
+
+MATRIZ, O_QUE_FALTA, COMPACTA, SITUACAO = "matriz", "falta", "compacta", "situacao"
+
+
+def classificar(linhas):
+    """Anota `linha["atendimento"]`. Idempotente, como a anotação da resposta."""
+    for linha in linhas:
+        if "atendimento" not in linha:
+            linha["atendimento"] = a.classificar(linha)
+    return linhas
+
+
+def _itens(linha):
+    resposta = linha.get("resposta")
+    if resposta is None or resposta.documentos is None:
+        return {}
+    return {chave_do_item(lido): lido for lido in resposta.documentos.pedidos}
+
+
+def chave_do_item(lido):
+    """**A chave do documento, e não o identificador** (R-005): ela é única por Edital e atravessa
+    a Retificação; o identificador é de uma versão."""
+    return lido.item.chave or str(getattr(lido.item, "requisito_id", ""))
+
+
+def _incompleta(linha):
+    resposta = linha.get("resposta")
+    return resposta is not None and resposta.situacao == respostas.INDETERMINADA
+
+
+def _requerimento(linha):
+    resposta = linha.get("resposta")
+    return resposta.requerimento if resposta is not None else respostas.SEM_REQUERIMENTO
+
+
+def enviou_tudo(linha):
+    return not any(nao_chegou(lido) for lido in _itens(linha).values()) and not (
+        _requerimento(linha).falta_na_chamada
+    )
+
+
+def colunas(linhas):
+    """As colunas de um grupo: os documentos, na ordem do Edital, e o Requerimento."""
+    lidos = {}
+    for linha in linhas:
+        for chave, lido in _itens(linha).items():
+            lidos.setdefault(chave, []).append(lido)
+    # O nome e a posição são os da versão mais nova entre as pessoas do grupo.
+    novos = {
+        chave: max(varios, key=lambda lido: str(getattr(lido.item, "gravada_em", "") or ""))
+        for chave, varios in lidos.items()
+    }
+    saida = []
+    for chave in sorted(novos, key=lambda c: (novos[c].requisito.get("order") or 0, c)):
+        do_documento = lidos[chave]
+        mais_novo = novos[chave]
+        saida.append(
+            Coluna(
+                chave,
+                mais_novo.nome,
+                sem_enviar=sum(1 for lido in do_documento if nao_chegou(lido)),
+                pendentes=sum(1 for x in do_documento if x.estado == nomes.ITEM_PENDENTE),
+            )
+        )
+    pedidos = [r for r in map(_requerimento, linhas) if r.pedido_na_chamada]
+    if pedidos:
+        saida.append(
+            Coluna(
+                "",
+                "Requerimento de Matrícula",
+                sem_enviar=sum(1 for requerimento in pedidos if not requerimento.enviado),
+            )
+        )
+    return saida
+
+
+def _cabe(linha, consulta):
+    """Se a pessoa cabe na consulta, grupo e passo inclusive. Os filtros se somam."""
+    atendimento = linha["atendimento"]
+    if consulta.grupo and atendimento.grupo != consulta.grupo:
+        return False
+    if consulta.passos and not atendimento.filtros & set(consulta.passos):
+        return False
+    itens = _itens(linha)
+    if consulta.falta and not nao_chegou(itens.get(consulta.falta)):
+        return False
+    if consulta.pendente:
+        pendentes = {c for c, lido in itens.items() if lido.estado == nomes.ITEM_PENDENTE}
+        if not (pendentes if consulta.pendente == QUALQUER else pendentes & {consulta.pendente}):
+            return False
+    if consulta.entrega and (consulta.entrega == TUDO) != enviou_tudo(linha):
+        return False
+    if consulta.requerimento:
+        requerimento = _requerimento(linha)
+        if not requerimento.pedido_na_chamada:
+            return False
+        if consulta.requerimento == ENVIADO and not requerimento.enviado:
+            return False
+        if consulta.requerimento == NAO_ENVIADO and requerimento.enviado:
+            return False
+        if consulta.requerimento == COMECADO and not requerimento.comecado:
+            return False
+    if consulta.q:
+        procurado = consulta.q.casefold()
+        inscricao = linha["inscricao"]
+        if procurado not in f"{inscricao['nome']} {inscricao['protocolo']}".casefold():
+            return False
+    return True
+
+
+def filtrar(linhas, consulta):
+    """As pessoas da consulta, na ordem das linhas. **A contagem de quem aponta para uma relação sai
+    daqui** (FR-12150, FR-12151), e por isso é a do destino."""
+    return [linha for linha in classificar(linhas) if _cabe(linha, consulta)]
+
+
+_ROTULO_DO_PASSO = {
+    a.CONFERIR: "Conferir documentos",
+    a.PRONTA: "Pronta para o desfecho",
+    a.DECIDIR: "Decidir o caso",
+    a.RENUNCIA: "Registrar a renúncia",
+    a.REFAZER: "Refazer a conferência",
+    a.REGISTRAR: "Registrar o não atendimento",
+    a.COMUNICAR: "Comunicar a convocação",
+    a.PENDENCIA: "Aguardando correção",
+    a.DOCUMENTOS: "Aguardando documentos",
+    a.REQUERIMENTO: "Aguardando o Requerimento",
+    a.RESPOSTA: "Aguardando a resposta",
+    a.DECIDIDO: "Com desfecho",
+}
+_GRUPO = {
+    a.INDIVIDUAL: ("Decidir uma a uma", "enviaram algo, ou pedem a decisão da comissão"),
+    a.SEM_ENVIO: ("Sem nenhum envio", "cabem no registro em lote"),
+    a.EM_CURSO: ("Prazo em curso", "ainda podem enviar"),
+    a.NAO_INICIADO: ("Prazo não iniciado", "a convocação ainda não foi comunicada"),
+    a.DECIDIDA: ("Decididas", "já têm desfecho"),
+}
+
+
+def rotulo_do_passo(passo):
+    return _ROTULO_DO_PASSO[passo]
+
+
+def titulo(consulta):
+    """O nome da relação, para o "Voltar a" da página da pessoa."""
+    partes = [_ROTULO_DO_PASSO[passo] for passo in consulta.passos]
+    if not partes:
+        partes = [_GRUPO[consulta.grupo][0]] if consulta.grupo else ["Todas as convocadas"]
+    return " e ".join(partes) + (", com filtro" if consulta.filtra else "")
+
+
+def montar(linhas, consulta, avisos=()):
+    """O quadro do recorte para a consulta: grupos, colunas, relação e página."""
+    avisos = list(avisos)
+    classificar(linhas)
+    por_grupo = {
+        grupo: [x for x in linhas if x["atendimento"].grupo == grupo] for grupo in a.GRUPOS
+    }
+    if consulta.vazia:
+        aberto = next((grupo for grupo in a.GRUPOS if por_grupo[grupo]), a.INDIVIDUAL)
+        consulta = replace(consulta, grupo=aberto)
+    base = por_grupo[consulta.grupo] if consulta.grupo else linhas
+    do_grupo = colunas(base)
+    consulta, avisos = _sem_filtro_vencido(consulta, do_grupo, avisos)
+    filtradas = filtrar(linhas, consulta)
+    paginas = max(1, -(-len(filtradas) // POR_PAGINA))
+    pagina = min(consulta.pagina, paginas)
+    consulta = replace(consulta, pagina=pagina)
+    visiveis = filtradas[(pagina - 1) * POR_PAGINA : pagina * POR_PAGINA]
+    modo = _modo(consulta, do_grupo)
+    presentes = set()
+    for linha in visiveis:
+        _desenhar(linha, do_grupo, presentes)
+    quantos = {
+        passo: sum(1 for linha in base if passo in linha["atendimento"].filtros)
+        for passo in a.PASSOS
+    }
+    # Os passos só ajudam onde há mais de um: num grupo de um passo só, repetiriam o título.
+    com_gente = [passo for passo in a.PASSOS if quantos[passo]]
+    passos = (
+        [
+            {
+                "codigo": passo,
+                "rotulo": _ROTULO_DO_PASSO[passo],
+                "quantas": quantos[passo],
+                "aberto": consulta.passos == (passo,),
+                "consulta": consulta.com(passos=(passo,)),
+            }
+            for passo in com_gente
+        ]
+        if consulta.grupo in (a.INDIVIDUAL, a.EM_CURSO) and len(com_gente) > 1
+        else []
+    )
+    return Quadro(
+        consulta=consulta,
+        grupos=[
+            {
+                "codigo": grupo,
+                "titulo": _GRUPO[grupo][0],
+                "frase": _GRUPO[grupo][1],
+                "quantas": len(por_grupo[grupo]),
+                "trabalho": sum(1 for x in por_grupo[grupo] if x["atendimento"].tem_trabalho)
+                if grupo == a.EM_CURSO
+                else 0,
+                "aberto": consulta.grupo == grupo,
+                "consulta": Consulta(grupo=grupo, ordem=consulta.ordem),
+            }
+            for grupo in a.GRUPOS
+        ],
+        passos=passos,
+        colunas=do_grupo,
+        modo=modo,
+        total=len(base)
+        if not consulta.passos
+        else sum(1 for x in base if x["atendimento"].filtros & set(consulta.passos)),
+        filtradas=filtradas,
+        linhas=visiveis,
+        pagina=pagina,
+        paginas=paginas,
+        legenda=[s for s in SINAIS.values() if s.codigo in presentes] if modo == MATRIZ else [],
+        avisos=avisos,
+        alcancadas=len(por_grupo[a.SEM_ENVIO]),
+        comecados=sum(1 for x in por_grupo[a.SEM_ENVIO] if _requerimento(x).comecado),
+    )
+
+
+def _sem_filtro_vencido(consulta, do_grupo, avisos):
+    """O filtro por documento que ninguém do grupo tem na lista sai, com a razão dita."""
+    chaves = {coluna.chave for coluna in do_grupo if coluna.chave}
+    for campo in ("falta", "pendente"):
+        valor = getattr(consulta, campo)
+        if valor and valor not in chaves and not (campo == "pendente" and valor == QUALQUER):
+            consulta = replace(consulta, **{campo: ""})
+            avisos.append(
+                "O filtro por documento não vale mais: ninguém nesta relação tem esse documento na "
+                "lista."
+            )
+    return consulta, avisos
+
+
+def _modo(consulta, do_grupo):
+    if consulta.grupo == a.SEM_ENVIO:
+        return COMPACTA
+    if consulta.grupo in (a.NAO_INICIADO, a.DECIDIDA) or not do_grupo:
+        return SITUACAO
+    return MATRIZ if len(do_grupo) <= LIMITE_DE_COLUNAS else O_QUE_FALTA
+
+
+def _desenhar(linha, do_grupo, presentes):
+    """Os sinais e os resumos de uma linha visível."""
+    itens = _itens(linha)
+    requerimento = _requerimento(linha)
+    incompleta = _incompleta(linha)
+    linha["celulas"] = []
+    for coluna in do_grupo:
+        if coluna.requerimento:
+            sinal = sinal_do_requerimento(requerimento)
+        elif incompleta and coluna.chave not in itens:
+            sinal = SINAIS[SEM_REGISTRO]
+        else:
+            sinal = sinal_do_item(itens.get(coluna.chave))
+        presentes.add(sinal.codigo)
+        linha["celulas"].append({"coluna": coluna, "sinal": sinal, "falta": _se_ve(sinal)})
+    linha["entrega"] = entrega(linha)
+    linha["passo_do_quadro"] = _ROTULO_DO_PASSO[linha["atendimento"].passo]
+
+
+def _se_ve(sinal):
+    """No estreito só fica o que falta ou está pendente (UX-3705)."""
+    return sinal.codigo in (NAO_ENVIADO, PENDENTE, COMECADO, A_VERIFICAR, SEM_REGISTRO)
+
+
+def entrega(linha):
+    """`{enviados, devidos, faltam, pendentes}`: o que a relação do que falta diz de uma pessoa.
+
+    Devido é o obrigatório de que se sabe que a pessoa o deve, e o Requerimento, quando pedido na
+    convocação. O facultativo e o que está sob condição não contam de lado nenhum.
+    """
+    lidos = [
+        lido
+        for lido in _itens(linha).values()
+        if lido.obrigatorio and sinal_do_item(lido).codigo != A_VERIFICAR
+    ]
+    faltam = [lido.nome for lido in lidos if nao_chegou(lido)]
+    pendentes = [
+        lido.nome
+        for lido in _itens(linha).values()
+        if lido.estado == nomes.ITEM_PENDENTE and not nao_chegou(lido)
+    ]
+    requerimento = _requerimento(linha)
+    devidos = len(lidos) + (1 if requerimento.pedido_na_chamada else 0)
+    if requerimento.falta_na_chamada:
+        faltam.append(
+            "Requerimento de Matrícula" + (" (só começado)" if requerimento.comecado else "")
+        )
+    return {
+        "documentos": len(lidos),
+        "enviados": devidos - len(faltam),
+        "devidos": devidos,
+        "faltam": faltam[:NOMES_A_VISTA],
+        "mais": faltam[NOMES_A_VISTA:],
+        "pendentes": pendentes,
+        "comecado": requerimento.comecado and requerimento.pedido_na_chamada,
+        "requerimento": requerimento if requerimento.pedido_na_chamada else None,
+        "a_conferir": len(linha["resposta"].documentos.aguardando_conferencia)
+        if linha.get("resposta") is not None
+        else 0,
+    }
+
+
+# --- As vizinhas (FR-12132, FR-12133) -------------------------------------------------------------
+
+
+def vizinhas(linhas, consulta, convocacao_id, *, proxima_id=None):
+    """A anterior e a seguinte **da relação**, e a posição da pessoa nela.
+
+    `proxima_id` é a que a página mostrava antes do ato. **Fixada ao abrir** (R-004): na ordem por
+    documentos, a pessoa decidida vai para o fim, e "a seguinte a ela" deixaria de existir. Se a
+    fixada não cabe mais na relação, vale a primeira que cabe depois dela.
+    """
+    classificar(linhas)
+    posicoes = {str(linha["convocacao"].id): i for i, linha in enumerate(linhas)}
+    aqui = posicoes.get(str(convocacao_id))
+    if aqui is None:
+        return {"anterior": None, "seguinte": None, "posicao": None, "total": 0}
+    cabem = [i for i, linha in enumerate(linhas) if _cabe(linha, consulta)]
+    partida = posicoes.get(str(proxima_id)) if proxima_id else None
+    depois = aqui + 1 if partida is None else partida
+    seguinte = next((i for i in cabem if i >= depois and i != aqui), None)
+    anterior = next((i for i in reversed(cabem) if i < aqui), None)
+    return {
+        "anterior": linhas[anterior] if anterior is not None else None,
+        "seguinte": linhas[seguinte] if seguinte is not None else None,
+        "posicao": cabem.index(aqui) + 1 if aqui in cabem else None,
+        "total": len(cabem),
+    }
+
+
+__all__ = [
+    "COMPACTA",
+    "LIMITE_DE_COLUNAS",
+    "MATRIZ",
+    "O_QUE_FALTA",
+    "POR_PAGINA",
+    "QUALQUER",
+    "SINAIS",
+    "SITUACAO",
+    "Coluna",
+    "Consulta",
+    "Quadro",
+    "Sinal",
+    "chave_do_item",
+    "classificar",
+    "colunas",
+    "endereco",
+    "entrega",
+    "enviou_tudo",
+    "filtrar",
+    "ler",
+    "montar",
+    "nao_chegou",
+    "rotulo_do_passo",
+    "sinal_do_item",
+    "sinal_do_requerimento",
+    "titulo",
+    "vizinhas",
+]

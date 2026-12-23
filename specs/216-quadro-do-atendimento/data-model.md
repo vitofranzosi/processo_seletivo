@@ -26,6 +26,10 @@
 **A renúncia vem antes do desfecho** (linha 1), como no passo de hoje (`208`): quem renunciou depois do aceite tem os dois, e o
 que falta é registrar. A FR-12101 da spec é ajustada nessa ordem.
 
+**Um passo principal, e os filtros a que a pessoa atende.** Quem ainda não foi comunicado pode já ter documento aproveitado da
+inscrição a conferir, e a providência de conferir o conta hoje. O passo mostrado é `comunicar`; o filtro `conferir` também o
+acha. O mesmo vale para `pronta`. Nos demais casos, o filtro é o do passo.
+
 *Trabalho da comissão* em `em_curso` (FR-12104): `conferir`, `pronta` e `refazer`.
 
 ### Quem conta cada providência
