@@ -112,9 +112,9 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
   <h2 id="documentos-revisao">Documentos</h2>
   <ul class="requisitos-lista">
     {% for linha in documentos.linhas %}
-    <li class="requisito {% if linha.enviado %}completo{% endif %}">
+    <li class="requisito {% if linha.enviado and not fechada %}completo{% endif %}">
       <p class="nome">
-        <span class="marca" aria-hidden="true">{% if linha.enviado %}✓{% else %}○{% endif %}</span>
+        <span class="marca" aria-hidden="true">{% if linha.enviado and not fechada %}✓{% else %}○{% endif %}</span>
         <span>{{ linha.nome }}{% if not linha.obrigatorio %} <span class="ajuda">(facultativo)</span>{% endif %}</span>
       </p>
       {% comment %}
@@ -127,9 +127,9 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
       <p class="arquivo"><a href="{% url 'portal:documento-do-candidato' inscricao.id linha.id %}"
         target="_blank" rel="noopener">{{ linha.enviado.nome_original }}</a></p>
       {% elif linha.obrigatorio %}
-      <p class="recusa">Ainda não enviado.</p>
+      <p class="recusa">Ainda não anexado.</p>
       {% else %}
-      <p class="ajuda">Não enviado.</p>
+      <p class="ajuda">Não anexado.</p>
       {% endif %}
     </li>
     {% endfor %}
