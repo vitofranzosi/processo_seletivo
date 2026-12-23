@@ -338,3 +338,36 @@ def test_a_execucao_so_le_as_tabelas_dos_atos(ligada, enviada):
         and "INTEGRACAO_IFES_ADS_" not in sql.split("(")[0]
     ]
     assert escritas == [], escritas
+
+
+def test_a_retificacao_futura_de_edital_cancelado_nao_o_reabre(ligada, selecao):
+    """A versão que passaria a valer depois do cancelamento não chega como `PUBLICADO`."""
+    original = VersaoConsolidada.objects.get(edital=selecao)
+    agora = timezone.now()
+    futura = VersaoConsolidada.objects.create(
+        edital=selecao,
+        valid_from=agora + timedelta(hours=1),
+        materialized_at=agora,
+        source_publication=original.source_publication,
+        content={**original.content, "title": "Futura"},
+        canonical_content=original.canonical_content,
+        content_hash=original.content_hash,
+        applied_publications=original.applied_publications,
+    )
+    AtoAdministrativo.objects.create(
+        aggregate_type="Edital",
+        aggregate_id=selecao.id,
+        operation="CANCELAR",
+        actor_subject="carlos",
+        reason="Cancelado antes da retificação valer.",
+        occurred_at=agora,
+    )
+    enviar_eventos()
+
+    depois = agora + timedelta(hours=2)
+    with mock.patch.object(timezone, "now", lambda: depois):
+        enviar_eventos()
+
+    situacoes = [c["edital"]["situacao"] for c in _por_tipo(ligada, nomes.EDITAL_ATUALIZADO)]
+    assert situacoes == ["PUBLICADO", "CANCELADO"]
+    assert not EventoDeConversao.objects.filter(origem_id=futura.id).exists()

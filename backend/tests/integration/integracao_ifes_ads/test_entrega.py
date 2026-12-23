@@ -441,3 +441,100 @@ def test_o_gatilho_recusa_alterar_e_excluir(ligada, selecao, tabela):
         with pytest.raises(DatabaseError, match="imutável"), transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute(instrucao)
+
+
+# ---------------------------------------------------------------------------
+# Achados da revisão do PR #709
+# ---------------------------------------------------------------------------
+
+
+def test_o_evento_sem_resultado_e_pendente_na_situacao_e_no_alerta(ligada, enviada):
+    """Novo ou em tentativa, sem resultado: o `NOT IN` com `NULL` não pode escondê-lo."""
+    from processo_seletivo.integracao_ifes_ads.application import consultas, descoberta, envio
+
+    descoberta.descobrir(desde=timezone.now() - timedelta(days=1))
+    em_tentativa = EventoDeConversao.objects.order_by("ocorrido_em").last()
+    TentativaDeEntrega.objects.create(evento=em_tentativa, numero=1, iniciada_em=timezone.now())
+
+    assert consultas.pendentes().count() == 2
+    with daqui_a(timedelta(hours=25)):
+        assert situacao.situacao().pendente_mais_antigo is not None
+        assert envio._pendencia_antiga(timezone.now()), "a fila sem tentativa também alerta"
+
+
+@pytest.mark.parametrize("onde", ["montar", "enviar"])
+def test_a_excecao_inesperada_num_evento_nao_segura_a_fila(
+    ligada, enviada, monkeypatch, caplog, onde
+):
+    """FR-11418: a exceção vira falha definitiva daquele evento, e os seguintes são entregues."""
+    from processo_seletivo.integracao_ifes_ads.application import envio
+
+    if onde == "montar":
+        original = envio.montar
+
+        def quebrar(evento):
+            if evento.tipo == nomes.EDITAL_ATUALIZADO:
+                raise AttributeError("conteúdo com 12345678909")
+            return original(evento)
+
+        monkeypatch.setattr(envio, "montar", quebrar)
+    else:
+        original = envio.cliente.enviar
+
+        def quebrar(**argumentos):
+            if b'"tipo":"edital_atualizado"' in argumentos["corpo_bruto"]:
+                raise AttributeError("conteúdo com 12345678909")
+            return original(**argumentos)
+
+        monkeypatch.setattr(envio.cliente, "enviar", quebrar)
+
+    with caplog.at_level(logging.DEBUG):
+        resumo = enviar_eventos()
+
+    assert _resultados(nomes.EDITAL_ATUALIZADO) == [nomes.NAO_MONTADO]
+    assert ResultadoDaEntrega.objects.get(resultado=nomes.NAO_MONTADO).codigo_erro == (
+        "erro_inesperado:AttributeError"
+    )
+    assert _resultados(nomes.INSCRICAO_ENVIADA) == [nomes.ACEITO]
+    assert resumo.alertas
+    assert "12345678909" not in caplog.text, "só a classe da exceção vai ao log"
+    assert not TentativaDeEntrega.objects.filter(resultado__isnull=True).exists()
+    assert enviar_eventos().tentadas == 0, "nada órfão para voltar à fila"
+
+
+def _registrar(evento, numero, resultado, quando, proxima_em=None):
+    tentativa = TentativaDeEntrega.objects.create(evento=evento, numero=numero, iniciada_em=quando)
+    ResultadoDaEntrega.objects.create(
+        tentativa=tentativa, resultado=resultado, proxima_em=proxima_em, registrado_em=quando
+    )
+
+
+@pytest.mark.parametrize(("entregue_antes", "elegivel"), [(False, True), (True, False)])
+def test_so_a_falha_de_quando_o_destino_estava_fora_acaba_com_a_volta(
+    ligada, enviada, entregue_antes, elegivel
+):
+    """D-014: o corpo que o ifes-ads recusa sempre, entre entregas dos outros, segue a escada."""
+    import uuid
+
+    from processo_seletivo.integracao_ifes_ads.application import consultas, descoberta
+
+    descoberta.descobrir(desde=timezone.now() - timedelta(days=1))
+    edital, inscricao = EventoDeConversao.objects.order_by("ocorrido_em", "tipo")
+    outro = EventoDeConversao.objects.create(
+        id_evento=uuid.uuid4(),
+        tipo=nomes.INSCRICAO_CANCELADA,
+        tipo_origem=nomes.CANCELAMENTO,
+        origem_id=uuid.uuid4(),
+        edital_id=edital.edital_id,
+        ocorrido_em=timezone.now(),
+        descoberto_em=timezone.now(),
+    )
+    falha = timezone.now() - timedelta(minutes=10)
+    if entregue_antes:
+        _registrar(inscricao, 1, nomes.ACEITO, falha - timedelta(minutes=2))
+    _registrar(edital, 1, nomes.INDISPONIVEL, falha, proxima_em=falha + timedelta(minutes=30))
+    _registrar(outro, 1, nomes.ACEITO, falha + timedelta(minutes=1))
+
+    elegiveis = set(consultas.elegiveis(agora=timezone.now()).values_list("pk", flat=True))
+
+    assert (edital.pk in elegiveis) is elegivel

@@ -93,7 +93,7 @@ X-IfesAds-Assinatura: v1=5f0c…(64 hexadecimais)
 }
 ```
 
-- `cpf`: 11 dígitos, sem máscara.
+- `cpf`: 11 dígitos, sem máscara. Só isso é motivo de `400`. Se o dígito verificador não fechar, a inscrição é aceita e o vínculo usa só os e-mails, porque nenhum lead guarda CPF inválido.
 - `emails`: de 0 a 10 endereços, já em minúsculas e sem repetição. São o e-mail da inscrição mais os e-mails confirmados da conta, com o principal primeiro. A lista pode vir vazia, porque uma conta criada por reconciliação pode não ter e-mail confirmado; o CPF é sempre obrigatório.
 - `edital` vai junto para que o ifes-ads funcione mesmo que o `edital_atualizado` ainda não tenha chegado.
 - **Não vão:** nome, data de nascimento, telefone, modalidade de concorrência, documentos e respostas do formulário.

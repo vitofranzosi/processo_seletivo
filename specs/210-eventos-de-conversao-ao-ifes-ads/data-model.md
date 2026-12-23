@@ -108,7 +108,7 @@ Sejam *T* a última tentativa do evento, *R* o resultado dela e *L* a última li
 | **entregue** | *R* ∈ {`aceito`, `ja_recebido`}. É final: nenhuma liberação o reabre |
 | **em tentativa** | *T* sem *R*. Com a trava global, só existe durante a execução que a criou; fora dela, é órfã (vira `interrompida`) |
 | **aguardando nova tentativa** | *R* temporária, com `proxima_em` > agora |
-| **elegível** | **novo**, ou *R* temporária com `proxima_em` ≤ agora, ou *R* temporária e alguma entrega registrada depois dela (D-014), ou *R* definitiva com *L* posterior a *R* |
+| **elegível** | **novo**, ou *R* temporária com `proxima_em` ≤ agora, ou *R* temporária registrada sem entrega nos 15 minutos antes dela e com alguma entrega depois (D-014), ou *R* definitiva com *L* posterior a *R* |
 | **em falha definitiva** | *R* definitiva e nenhuma *L* posterior |
 
 O prazo de D-006 conta da primeira tentativa, ou de *L* quando existe. Ao gravar uma temporária, se o próximo

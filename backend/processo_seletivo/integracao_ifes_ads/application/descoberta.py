@@ -45,15 +45,30 @@ def _versoes(desde, agora):
     já marcadas, com o mesmo `valid_from` e `materialized_at` maior; a vigente é a mais nova. A
     antiga nunca foi enviada, porque ainda não valia quando foi superada (a vigência não é
     retroativa).
+
+    **A versão que passaria a valer depois do encerramento ou do cancelamento também não conta.**
+    Uma retificação com vigência futura continua materializada quando o Edital é encerrado ou
+    cancelado antes dela; enviada, ela chegaria ao ifes-ads como `PUBLICADO` depois do
+    `CANCELADO`, e o Edital pareceria reaberto.
     """
     superada = VersaoConsolidada.objects.filter(
         edital_id=OuterRef("edital_id"),
         valid_from=OuterRef("valid_from"),
         materialized_at__gt=OuterRef("materialized_at"),
     )
+    finalizado_antes = AtoAdministrativo.objects.filter(
+        aggregate_type="Edital",
+        aggregate_id=OuterRef("edital_id"),
+        operation__in=tuple(OPERACOES_DO_EDITAL),
+        occurred_at__lte=OuterRef("valid_from"),
+    )
     linhas = (
         VersaoConsolidada.objects.filter(valid_from__gte=desde, valid_from__lte=agora)
-        .filter(~Exists(superada), ~_ja_registrado(nomes.VERSAO_CONSOLIDADA))
+        .filter(
+            ~Exists(superada),
+            ~Exists(finalizado_antes),
+            ~_ja_registrado(nomes.VERSAO_CONSOLIDADA),
+        )
         .values_list("id", "edital_id", "valid_from")
     )
     for origem_id, edital_id, instante in linhas:

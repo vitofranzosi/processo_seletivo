@@ -172,17 +172,41 @@ def _iniciar(evento):
         )
 
 
+def _inesperado(evento, erro):
+    """A exceção não prevista é falha definitiva **deste** evento, com alerta, e a fila segue.
+
+    Sem isso, ela derrubaria a execução e deixaria a tentativa órfã; a órfã volta à fila na hora e,
+    sendo a mais antiga, seria a primeira da execução seguinte, que cairia de novo — o evento
+    seguraria a fila inteira por sete dias (FR-11418). Só o nome da classe: a mensagem pode trazer
+    o conteúdo (FR-11420).
+    """
+    classe = type(erro).__name__
+    logger.error(
+        "Evento ao ifes-ads %s (%s) não montado ou não enviado: exceção %s",
+        evento.id_evento,
+        evento.tipo,
+        classe,
+    )
+    return cliente.Resposta(nomes.NAO_MONTADO, None, f"{nomes.ERRO_INESPERADO}:{classe}"[:64])
+
+
 def _tentar(evento, config):
     try:
         dados = montar(evento)
+        corpo_bruto = cliente.corpo(dados)
     except ConteudoNaoMontado as erro:
         return cliente.Resposta(nomes.NAO_MONTADO, None, erro.motivo)
-    return cliente.enviar(
-        url=config.url,
-        segredo=config.segredo,
-        corpo_bruto=cliente.corpo(dados),
-        tempo_limite=config.tempo_limite,
-    )
+    except Exception as erro:  # ver `_inesperado`
+        return _inesperado(evento, erro)
+    try:
+        return cliente.enviar(
+            url=config.url,
+            segredo=config.segredo,
+            corpo_bruto=corpo_bruto,
+            tempo_limite=config.tempo_limite,
+        )
+    except Exception as erro:  # ver `_inesperado`
+        return _inesperado(evento, erro)
 
 
 def _pendencia_antiga(agora):

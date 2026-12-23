@@ -8,7 +8,19 @@ provam que as duas escritas concordam.
 
 from datetime import timedelta
 
-from django.db.models import Case, Exists, F, IntegerField, OuterRef, Q, Subquery, Value, When
+from django.db.models import (
+    Case,
+    DateTimeField,
+    Exists,
+    ExpressionWrapper,
+    F,
+    IntegerField,
+    OuterRef,
+    Q,
+    Subquery,
+    Value,
+    When,
+)
 from django.db.models.functions import Coalesce
 
 from processo_seletivo.integracao_ifes_ads.domain import nomes
@@ -58,10 +70,18 @@ def _liberado_depois():
 
 
 def _destino_voltou():
-    """Alguma entrega registrada depois da última falha deste evento: o ifes-ads voltou (D-014)."""
-    return Exists(
-        ResultadoDaEntrega.objects.filter(
-            resultado__in=nomes.ENTREGUES, registrado_em__gt=OuterRef("ultimo_registro")
+    """A última falha deste evento foi de quando o ifes-ads estava fora, e ele voltou (D-014).
+
+    **Fora**: nenhuma entrega nos `SONDA_DO_RETORNO_MINUTOS` antes da falha. **Voltou**: alguma
+    entrega depois dela. A primeira condição é o que separa a queda do destino da falha só deste
+    evento: um corpo que o ifes-ads recusa sempre com 5xx falha entre entregas dos outros e segue a
+    escada, em vez de ser tentado a cada minuto.
+    """
+    entregas = ResultadoDaEntrega.objects.filter(resultado__in=nomes.ENTREGUES)
+    return Exists(entregas.filter(registrado_em__gt=OuterRef("ultimo_registro"))) & ~Exists(
+        entregas.filter(
+            registrado_em__lte=OuterRef("ultimo_registro"),
+            registrado_em__gte=OuterRef("inicio_da_janela"),
         )
     )
 
@@ -75,6 +95,12 @@ def elegiveis(*, agora):
     """
     return (
         anotados(EventoDeConversao.objects.exclude(_entregue()))
+        .annotate(
+            inicio_da_janela=ExpressionWrapper(
+                F("ultimo_registro") - timedelta(minutes=nomes.SONDA_DO_RETORNO_MINUTOS),
+                output_field=DateTimeField(),
+            )
+        )
         .annotate(destino_voltou=_destino_voltou())
         .filter(
             Q(tem_tentativa=False)
@@ -113,10 +139,19 @@ def em_falha_definitiva():
 
 
 def pendentes():
-    """Os que ainda vão ser entregues sem ninguém intervir: nem entregues, nem em falha."""
+    """Os que ainda vão ser entregues sem ninguém intervir: nem entregues, nem em falha.
+
+    **Filtro positivo, e não `exclude`.** O evento novo, ou em tentativa, não tem resultado, e o
+    `NOT (ultimo_resultado IN (...))` do `exclude` é `NULL` para ele: o PostgreSQL o descartaria, e
+    uma fila inteira sem tentativa sumiria da situação e do alerta de pendência antiga.
+    """
     return (
         anotados(EventoDeConversao.objects.exclude(_entregue()))
-        .exclude(Q(ultimo_resultado__in=nomes.DEFINITIVAS) & ~_liberado_depois())
+        .filter(
+            Q(ultimo_resultado__isnull=True)
+            | Q(ultimo_resultado__in=nomes.TEMPORARIAS)
+            | (Q(ultimo_resultado__in=nomes.DEFINITIVAS) & _liberado_depois())
+        )
         .order_by("pendente_desde", "ocorrido_em", "id_evento")
     )
 

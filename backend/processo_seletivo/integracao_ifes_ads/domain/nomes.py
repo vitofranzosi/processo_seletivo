@@ -89,6 +89,8 @@ ERRO_INTEGRACAO_DESLIGADA = "integracao_desligada"
 ERRO_RESPOSTA_FORA_DO_CONTRATO = "resposta_fora_do_contrato"
 #: O que o GPS grava na tentativa que uma execução interrompida deixou sem resultado.
 ERRO_EXECUCAO_INTERROMPIDA = "execucao_interrompida"
+#: Exceção não prevista ao montar ou enviar um evento; o código leva só o nome da classe.
+ERRO_INESPERADO = "erro_inesperado"
 #: O que o GPS grava quando o prazo de entrega passou (FR-11416).
 ERRO_PRAZO_DE_ENTREGA = "prazo_de_entrega"
 

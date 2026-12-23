@@ -84,6 +84,10 @@ Observações sobre a leitura:
   nunca foi enviada.
 - O encerramento ou o cancelamento de um Edital que nunca teve versão publicada não gera evento: não há
   retrato a enviar, e o ifes-ads nunca soube dele.
+- **A versão que passaria a valer depois do encerramento ou do cancelamento não gera evento** (revisão do PR
+  #709). A retificação com vigência futura continua materializada quando o Edital é encerrado ou cancelado
+  antes dela. Enviada, chegaria como `PUBLICADO` com `ocorrido_em` posterior ao `CANCELADO`, e o ifes-ads
+  mostraria o Edital reaberto.
 
 **Rationale**: em todos os casos a origem é imutável, e uma mesma linha produz sempre o mesmo evento.
 
@@ -164,7 +168,7 @@ regras para o mesmo prazo, e o comando de situação teria de explicar as duas.
 | `indisponivel` | 503, outro 5xx, tempo esgotado, sem conexão, TLS | temporária |
 | `interrompida` | tentativa órfã, achada com a trava global | temporária |
 | `recusado` | 400, 401 `assinatura_invalida`, 413, ou qualquer resposta fora do contrato | definitiva, com alerta |
-| `nao_montado` | o próprio GPS não conseguiu montar o conteúdo (por exemplo, a versão do edital não tem o Perfil) | definitiva, com alerta |
+| `nao_montado` | o próprio GPS não conseguiu montar o conteúdo (por exemplo, a versão do edital não tem o Perfil), ou uma exceção não prevista ao montar ou enviar, com `codigo_erro` `erro_inesperado:<classe>` (revisão do PR #709) | definitiva, com alerta |
 | `expirado` | a próxima tentativa cairia depois do prazo de D-006 | definitiva, com alerta |
 
 O resultado guarda também:
@@ -308,8 +312,12 @@ não 1.
 **Decision**: duas regras derivadas, sem coluna nova, em `application/consultas.py`.
 
 - **O retorno abre a fila.** Um evento cuja última resposta foi temporária fica elegível, antes do degrau,
-  quando há alguma entrega (`aceito` ou `ja_recebido`, de qualquer evento) registrada depois dela. O destino
-  respondeu; esperar o degrau não protege mais nada.
+  quando ela foi registrada **com o destino fora** (nenhuma entrega de nenhum evento nos 15 minutos antes
+  dela) e há alguma entrega (`aceito` ou `ja_recebido`) registrada depois dela. O destino respondeu; esperar
+  o degrau não protege mais nada.
+- **A falha só deste evento segue a escada** (revisão do PR #709). Um corpo que o ifes-ads recusa sempre com
+  5xx falha entre entregas dos outros, e sem a condição "com o destino fora" voltaria a cada minuto por 7
+  dias. Com ela, ele ganha no máximo uma tentativa extra depois de um período sem entregas.
 - **A sonda percebe o retorno.** Se a execução não tem nenhum elegível e nenhum resultado foi registrado nos
   últimos `SONDA_DO_RETORNO_MINUTOS` (15), o evento à espera mais antigo é tentado. Com o destino fora, é
   uma requisição a cada 15 minutos. Na primeira entrega, a regra anterior libera os outros na execução
