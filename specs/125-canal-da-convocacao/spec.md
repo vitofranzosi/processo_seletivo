@@ -341,6 +341,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   não comunicação que *"ainda não saiu"*; o botão de emitir, *"Registrar a publicação"*; e a convocação
   individual MUST NOT dizer *"A comunicação sai no mesmo ato"* quando a forma é a publicação, porque
   na publicação ela não sai.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* A tela deixa de dizer que a publicação é
+  sempre registrada depois: na conferência se diz onde ela sai, e o prazo corre dela (FR-11942).
 - **FR-4001**: As recusas dos comandos que falam da comunicação — o não atendimento antes do envio, o
   vencimento anterior ao envio e as demais que o plano inventaria — MUST dizer o canal da convocação
   recusada.

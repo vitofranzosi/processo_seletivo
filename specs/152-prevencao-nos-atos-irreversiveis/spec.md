@@ -391,6 +391,9 @@ para vaga inicial e encontrá-lo.
   complemento; quando a forma do Perfil é a mensagem individual, o assunto e o texto da mensagem,
   compostos pelo mesmo modelo que o envio usa, com o link indicado; quando é a publicação, que
   nenhuma mensagem sai neste ato e que o prazo corre da publicação.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* Na publicação, o que a conferência diz
+  depende do lugar marcado nela (FR-11906, FR-11920).
 - **FR-5814**: A conferência MUST mostrar o vencimento e a origem dele — digitado, ou o fim de um
   Evento do Cronograma —, ou dizer que nenhum vencimento foi informado e o que a mensagem dirá.
 - **FR-5815**: Pedir a conferência MUST NOT criar convocação, enviar mensagem, registrar evento na
@@ -403,12 +406,18 @@ para vaga inicial e encontrá-lo.
   comando recusaria pela mesma leitura: pessoa já convocada ou fora da fila, precedência sem marca,
   apuração obsoleta ou ausente, forma de comunicar não declarada, vencimento inválido e Processo que
   não aceita mudança. A conferência e o comando MUST usar a mesma verificação, e não duas.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O vencimento inválido digitado na própria
+  conferência é recusado no campo (FR-11934).
 - **FR-5818**: Um pedido de confirmação cuja chave já foi concluída MUST ir direto ao comando, que
   repete o resultado do ato já praticado, sem convocação nem mensagem nova.
 - **FR-5819**: A conferência e a confirmação MUST exigir a mesma autorização do gesto de hoje.
 - **FR-5820**: Na conferência, o complemento MUST continuar editável, e conferir de novo MUST mostrar a
   prévia nova; o vencimento e a pessoa MUST viajar sem edição — mudá-los é voltar à tela. A
   conferência MUST oferecer "Cancelar e voltar" para a tela da convocação do mesmo recorte.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O vencimento se altera na própria
+  conferência; a pessoa, não. O caminho de volta chama-se *"Cancelar"* (FR-11932, FR-11934).
 - **FR-5821**: Para estes dois gestos, a conferência desta spec MUST substituir a conferência de texto
   que a `125` abre quando há complemento (FR-3993 da `125`): uma conferência só, nunca duas em
   sequência. Revê a FR-4817 da `140` para estes dois gestos.

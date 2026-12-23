@@ -168,6 +168,10 @@ já publicada sai marcada como correção da publicação anterior, e a anterior
 - **FR-6803**: O botão MUST expressar as consequências: *"Convocar, enviar mensagens e publicar a
   relação"* na mensagem individual; *"Convocar e publicar no GPS"* na publicação no GPS; *"Convocar (a
   publicação será registrada depois)"* na publicação externa.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* Os rótulos são os da FR-11931; a publicação
+  da relação, na mensagem individual, está na lista do que acontece ao confirmar, e não no botão
+  (FR-11930).
 - **FR-6804**: Sem autoridade vigente na unidade do Edital, a conferência MUST NOT oferecer a
   confirmação que publicaria, e MUST dizer por quê.
 
@@ -185,6 +189,10 @@ já publicada sai marcada como correção da publicação anterior, e a anterior
 
 - **FR-6808**: Na forma por publicação, a conferência MUST pedir o veículo — *na página pública do
   GPS* ou *fora do GPS* —, sem presumir nenhum dos dois.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O lugar deixa de ser a escolha entre dois
+  botões e passa a ser uma opção marcada na página. Nenhuma vem marcada na primeira vez; nas seguintes,
+  vale a do último ato do Edital sob a mesma versão, dita com quem a informou (FR-11910 a FR-11915).
 - **FR-6809**: No GPS, a confirmação MUST convocar e publicar oficialmente **numa transação só**: as
   convocações, a publicação, a comunicação de cada uma — com o instante da publicação — e o documento
   nascem juntos, ou nada nasce. A declaração do item do Edital que admite o GPS (a FR-5703 da `149`)
@@ -194,6 +202,10 @@ já publicada sai marcada como correção da publicação anterior, e a anterior
   que foi preenchido, e a mesma chave MUST concluir depois de corrigida. A tecla Enter num campo MUST
   NOT convocar nem publicar: só o botão pratica o ato. Vale também na correção, na página de
   publicação da `149` e na conferência da agenda da `167`, que têm o mesmo campo.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* A declaração pode ser a do último ato do
+  Edital, mostrada antes de confirmar e gravada em cada um (FR-11912, FR-11917). O resto da regra não
+  muda.
 - **FR-6810**: Fora do GPS, a confirmação MUST convocar como hoje, e a convocação MUST aguardar o
   registro da publicação externa (a 1ª decisão da `125`).
 - **FR-6811**: O registro da publicação externa, pelo gesto das pendentes, MUST, na mesma

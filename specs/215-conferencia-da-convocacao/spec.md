@@ -234,7 +234,7 @@ item.
 - **A resposta muda entre a conferência e a confirmação**, porque outra pessoa convocou com outra. Vale o que a
   tela mostrou a quem confirma, e não o mais recente.
 - **Retificação publicada entre a conferência e a confirmação.** Nada é gravado; a conferência volta com a
-  pergunta.
+  pergunta. Nos titulares, a recusa é a de alcance mudado: a lista de pessoas pode ter mudado junto.
 - **Nenhuma autoridade vigente.** O lugar *"no GPS"* não pode ser confirmado, e a página diz por quê e quem
   resolve. *"Em outro lugar"* continua possível, como hoje.
 - **A única autoridade deixa de ser vigente entre a conferência e a confirmação.** A recusa fica na conferência,
@@ -301,6 +301,8 @@ item.
 - **FR-11916**: A confirmação MUST levar o lugar, o item e a autoridade que a página mostrou, e o ato MUST
   gravar esses, com quem confirma como autor. Sem lugar, MUST ser recusada, na própria página. Se a versão
   vigente do Edital mudou desde a conferência, nada MUST ser gravado, e a conferência MUST voltar.
+  Nos titulares, o alcance já assina a versão, e a recusa é a de alcance mudado, com a volta à tela da
+  convocação (FR-4810 da `140`).
 - **FR-11917**: A declaração reaproveitada MUST ser gravada no ato e na trilha como a digitada, e a trilha MUST
   dizer de qual publicação ela veio.
 - **FR-11918**: Com uma só autoridade vigente na unidade, a página MUST dizer quem assina e que é a única, sem

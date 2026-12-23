@@ -395,6 +395,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
 - **FR-5729**: O botão MUST nomear o ato e o número: *"Publicar a ‹N›ª publicação de convocados"*,
   com quantas pessoas. A declaração do veículo e a autoridade MUST estar no mesmo formulário, sem
   passo a mais.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O item do Edital vem preenchido com o da
+  resposta vigente, e continua editável; a única autoridade vigente é dita, sem campo de escolha
+  (FR-11961).
 - **FR-5730**: Depois da confirmação, a página MUST dizer qual publicação foi feita, quantas pessoas
   ela convocou e quantas divulgou, e levar à página pública e ao documento.
 - **FR-5731**: Na tela do recorte, a seção das comunicações pendentes por publicação MUST oferecer

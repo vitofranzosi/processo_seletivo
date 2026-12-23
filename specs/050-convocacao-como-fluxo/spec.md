@@ -334,6 +334,10 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
 - **FR-870**: A convocação individual, que continua para a exceção (precedência justificada, sucessão,
   chamada para regularizar), MUST aplicar as mesmas derivações de espécie, vencimento e fundamento, e
   MUST mostrá-las antes da confirmação.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O fundamento derivado mostrado e gravado é o
+  da FR-11950, com os nomes públicos da vaga e da lista; a derivação da espécie e do vencimento não
+  muda.
 
 ### A comunicação que sai do ato
 

@@ -345,6 +345,10 @@ os SC-.
     individual sai de novo, **como mensagem da correção**, com o prazo válido, dizendo que substitui a
     última mensagem enviada com sucesso na cadeia, e sem o motivo (FR-3885 e FR-3890 da `121`); por publicação, a comunicação aguarda a
     publicação, como hoje;
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O formulário de correção pergunta também
+  onde a sucessora será publicada, com a resposta vigente do Edital marcada, e tem um só botão
+  (FR-11960). O fundamento que ele mostra é o texto novo.
 
     > **Redação anterior à `121`, preservada:** a mensagem individual sai de novo, com o texto da
     > convocação e o prazo novo, sem dizer que corrige a anterior (D-007); por publicação, a
