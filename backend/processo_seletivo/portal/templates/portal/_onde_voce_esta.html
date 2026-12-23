@@ -1,0 +1,11 @@
+{% comment %}
+Onde a pessoa está, em quatro passos (214, FR-11805). O estado é palavra, e a cor só acompanha. Sem
+percentual e sem "concluído": o GPS diz o que recebeu, e não que está tudo certo.
+{% endcomment %}
+<section class="passos-da-convocacao" id="onde-voce-esta" aria-labelledby="onde-voce-esta-titulo">
+  <h2 id="onde-voce-esta-titulo">Onde você está</h2>
+  <ol>
+    {% for passo in como_atender.passos %}<li{% if passo.marca %} class="{{ passo.marca }}"{% endif %}{% if passo.atual %} aria-current="step"{% endif %}><strong>{{ passo.nome }}</strong> <span class="estado">{{ passo.estado }}</span>{% if passo.detalhe %} <span class="detalhe-do-passo">{{ passo.detalhe }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>

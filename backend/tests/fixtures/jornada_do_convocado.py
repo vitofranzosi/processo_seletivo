@@ -424,6 +424,71 @@ def _sem_nada(fx):
     return Cenario("sem-documento-nem-requerimento", c[0], pessoa, conv)
 
 
+CONVOCACAO_NO_EDITAL = "A convocação sai nesta página e no portal do Cefor."
+MATRICULA_NO_EDITAL = (
+    "O convocado deve comparecer à secretaria, com os documentos originais.\n\n"
+    "Menores de idade comparecem com o responsável legal."
+)
+
+
+def _publicar_com_secoes(api_client, manager_headers, process_payload, *, draft=None):
+    """O Edital com o texto das seções de convocação e de matrícula (214, FR-11803)."""
+    from processo_seletivo.editais.domain import secoes
+    from processo_seletivo.editais.models import SecaoEdital
+    from tests.fixtures.publicacao import publish_original
+
+    def redigir(edital):
+        for chave, texto in (
+            ("convocacao", CONVOCACAO_NO_EDITAL),
+            ("matricula", MATRICULA_NO_EDITAL),
+        ):
+            SecaoEdital.objects.update_or_create(
+                edital=edital,
+                key=chave,
+                defaults={"id": secoes.identidade(edital.id, chave), "content": texto},
+            )
+
+    return publish_original(
+        api_client, manager_headers, process_payload, draft=draft, antes_de_submeter=redigir
+    )
+
+
+def _externo(fx, *, letra="externo", vencimento_em=CINCO_DIAS):
+    """Nada pedido pelo GPS, com o Edital dizendo como atender (M-01 da `214`)."""
+    from tests.fixtures.convocacao import montar_cenario_da_convocacao
+
+    c = montar_cenario_da_convocacao(
+        fx.gestor,
+        fx.api_client,
+        fx.manager_headers,
+        fx.process_payload,
+        prefixo=f"j214-{letra[:9]}",
+        publicar=_publicar_com_secoes,
+    )
+    pessoa, conv = convocar(c, fx.gestor, letra=letra, vencimento_em=vencimento_em)
+    return Cenario(letra, c[0], pessoa, conv)
+
+
+def _externo_vencido(fx):
+    cenario = _externo(fx, letra="externo-vencido", vencimento_em=UM_MINUTO)
+    cenario.adiantar = DEPOIS_DO_PRAZO
+    return cenario
+
+
+def _externo_encerrado(fx):
+    cenario = _externo(fx, letra="externo-encerrado")
+    encerrar_o_processo(cenario.edital)
+    return cenario
+
+
+def _externo_aceito(fx):
+    cenario = _externo(fx, letra="externo-aceito")
+    cenarios.desfechar(
+        cenario.edital, fx.gestor, cenario.convocacao, nomes.ACEITE, chave="desf-externo-214"
+    )
+    return cenario
+
+
 # --- Os cenários da `154`: a convocação depois do envio ---------------------------------------
 # **T** é o `E` (tudo enviado, nada conferido) e **Tc** é o `H` (todo obrigatório conferido): os
 # dois já existiam. Os de baixo são os casos-limite que a `154` acrescentou (achado 20 do estudo).
@@ -508,6 +573,10 @@ CENARIOS = {
     "T-prazo-nao-iniciado": _t_prazo_nao_iniciado,
     "T-menos-um": _t_menos_um,
     "so-facultativo": _so_facultativo,
+    "externo": _externo,
+    "externo-vencido": _externo_vencido,
+    "externo-encerrado": _externo_encerrado,
+    "externo-aceito": _externo_aceito,
 }
 
 

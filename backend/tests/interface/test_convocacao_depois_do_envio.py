@@ -76,10 +76,10 @@ CENARIOS = [
     ("so-facultativo", ACOMPANHE, 0, 0),
     ("T-sem-vencimento", ACOMPANHE, 0, 0),
     ("T-prazo-nao-iniciado", ACOMPANHE, 0, 0),
-    # Sem documento (D-006, D-007): a página da convocação nunca teve a advertência.
-    ("B", CONVOCADO, 0, 1),
+    # Sem documento, a página também a diz (214, FR-11801).
+    ("B", CONVOCADO, 1, 1),
     ("B2", ACOMPANHE, 0, 0),
-    ("sem-documento-nem-requerimento", CONVOCADO, 0, 1),
+    ("sem-documento-nem-requerimento", CONVOCADO, 1, 1),
     # Controle: com providência, mas o prazo não começou — nenhuma advertência, como hoje.
     ("K", CONVOCADO, 0, 0),
 ]

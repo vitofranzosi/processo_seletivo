@@ -742,13 +742,22 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
 - **FR-6409**: A FR-1177 da `063` MUST ser revista para dizer que a frase simples de um desfecho
   **registrado** descreve o ato, e não é frase de consequência; a regra das duas frases neutras
   continua valendo antes do desfecho.
-- **FR-6442** *(acrescida em 2026-11-11, pelas decisões do usuário)*: A frase simples da convocação sem desfecho MUST ser, por espécie: vaga
-  inicial — *"Você foi chamado para uma das vagas da lista ‹nome da lista›, pela sua posição na
-  classificação."*; vaga que vagou — *"Você foi chamado porque uma vaga da lista ‹nome da lista› ficou
-  livre e você é a próxima pessoa na classificação."*; para regularizar — *"Você foi chamado para
-  regularizar a sua situação na lista ‹nome da lista›, porque há vaga."*. A User Story 3 pedia estas
-  frases, e nenhuma alínea as fixava. Nenhuma delas MUST dizer *"dentro das vagas"*, que a UX-158 da
-  `063` proíbe no acompanhamento porque se lê como aprovação.
+- **FR-6442** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  A frase simples da convocação MUST ser, por espécie: vaga inicial — *"A comissão chamou você para uma das vagas da
+  lista ‹nome da lista›, pela sua posição na classificação."*; vaga que vagou — *"A comissão chamou você porque uma
+  vaga da lista ‹nome da lista› ficou livre, e você é a próxima pessoa na classificação."*; para regularizar — *"A
+  comissão chamou você para regularizar a sua situação na lista ‹nome da lista›, porque há vaga."*. MUST NOT usar o
+  masculino genérico (FR-11813 da `214`). Nenhuma delas MUST dizer *"dentro das vagas"*, que a UX-158 da `063` proíbe
+  no acompanhamento porque se lê como aprovação.
+
+  > **Redação anterior à `214`, preservada (acrescida em 2026-11-11, pelas decisões do usuário):**
+  > A frase simples da convocação sem desfecho MUST ser, por espécie: vaga
+  > inicial — *"Você foi chamado para uma das vagas da lista ‹nome da lista›, pela sua posição na
+  > classificação."*; vaga que vagou — *"Você foi chamado porque uma vaga da lista ‹nome da lista› ficou
+  > livre e você é a próxima pessoa na classificação."*; para regularizar — *"Você foi chamado para
+  > regularizar a sua situação na lista ‹nome da lista›, porque há vaga."*. A User Story 3 pedia estas
+  > frases, e nenhuma alínea as fixava. Nenhuma delas MUST dizer *"dentro das vagas"*, que a UX-158 da
+  > `063` proíbe no acompanhamento porque se lê como aprovação.
 
 #### C. O próximo passo do aceite e da regularização
 

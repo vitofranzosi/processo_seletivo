@@ -51,6 +51,10 @@ DA_029 = [
     # A `118`: o Requerimento entra nas obrigações da convocação — enviado, a preencher ou não
     # enviado —, e é ali que "não enviado" poderia escorregar para um juízo.
     RAIZ / "portal/obrigacoes.py",
+    RAIZ / "portal/atendimento.py",
+    RAIZ / "convocacao/domain/o_que_fazer.py",
+    PORTAL / "_o_que_fazer.html",
+    PORTAL / "_onde_voce_esta.html",
     PORTAL / "_obrigacoes_da_convocacao.html",
     # A `156`: as frases dos desfechos, onde "homologa" seria o atalho de quem resume o aceite.
     RAIZ / "portal/desfecho.py",

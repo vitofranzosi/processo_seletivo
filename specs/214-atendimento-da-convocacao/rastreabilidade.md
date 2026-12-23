@@ -1,0 +1,73 @@
+# Rastreabilidade: Atendimento da convocação
+
+Os testes são os previstos nas tarefas; os nomes finais entram na T082.
+
+| Requisito | Tarefa | Prova |
+|---|---|---|
+| FR-11800, FR-11801 | T010, T011, T012, T016, T019 | matriz M-01 a M-23, CA-U1 |
+| FR-11802 | T011, T066 | M-15, M-16, E2E-4 |
+| FR-11803 | T014 | M-01 |
+| FR-11804, FR-11805 | T011, T016 | M-01, CA-U5, CA-U6 |
+| FR-11806 | T012 | CA-F2 |
+| FR-11807 | T013 | teste cruzado portal e gestão |
+| FR-11808 | T011, T019 | M-02, M-05, M-09 |
+| FR-11809 | T020 | M-03, M-10, M-14 |
+| FR-11810 | T011 | M-19 |
+| FR-11811 | T018 | CA-U7, testes da `208` |
+| FR-11812 | T021 | CA-F1 |
+| FR-11813 | T015 | unidade |
+| FR-11814 | T010 | testes de hoje da `118`, `121` e `150` |
+| FR-11815 | T022 | SC-5606 |
+| FR-11830 a FR-11835 | T034, T035, T036, T038 | CA-C1 a CA-C5, E2E-1, E2E-5, E2E-6 |
+| FR-11836 | T037 | CA-C8, E2E-9 |
+| FR-11837 a FR-11839 | T004, T031, T032 | CA-C6, CA-C7, CA-C9 |
+| FR-11840 | T070 | E2E-8 |
+| FR-11841 | T004, T040 | mensagem individual |
+| FR-11842, FR-11843 | T033, T050, T051, T052 | CA-C10, E2E-7, teste de autorização |
+| FR-11844 | T053 | E2E-7 |
+| FR-11845 | T034 | chave desligada e religada |
+| FR-11846 | T041 | tela do aviso manual |
+| FR-11847 | T003, T037 | guardião das situações de mensagem |
+| FR-11848 | T035, T050 | CA-C4, CA-C10 |
+| FR-11870 | T004, T005 | unidade |
+| FR-11871 | T060, T062 | CA-F3 |
+| FR-11872, FR-11873 | T063 | CA-F4 |
+| FR-11874 | T060, T061, T062, T063, T071 | CA-F6, E2E-8 |
+| FR-11875 | T060 | CA-F5 |
+| FR-11876 | T065, T066, T067 | SC-5603, E2E-2 |
+| FR-11877, FR-11878 | T064 | conferência |
+| FR-11879 | T068 | CA-F7, E2E-10 |
+| FR-11880 | T060, T066 | CA-U9 |
+| FR-11890 | T042 | CA-F8 |
+| FR-11891 | T065 | versão 1 igual |
+| FR-11892 | T039 | conferência da regularização |
+| FR-11893 | T084 | leitura do diff |
+| FR-11894 | T036, T062 | trilha |
+| FR-11895 | T002 | ordem das tarefas ◆ |
+| UX-3400, UX-3402, UX-3404 | T016, T023 | CA-U1, CA-U3 a CA-U5 |
+| UX-3401 | T023 | CA-U2 |
+| UX-3403 | T017 | CA-U6 |
+| UX-3405 | T006 | varreduras |
+| UX-3406 | T038 | CA-C5 |
+| UX-3407 | T064 | CA-U8 |
+| UX-3408 | T017, T081 | capturas ao lado dos protótipos |
+| SC-5600 | T023 | matriz |
+| SC-5601, SC-5605 | T034 | CA-C1, CA-C2 |
+| SC-5602 | T042 | equivalência |
+| SC-5603 | T067 | comparação dos quatro textos |
+| SC-5604 | T064 | CA-U8 |
+| SC-5606 | T022, T051 | contagem de consultas |
+| SC-5607 | T086 | com pessoas |
+| SC-5608 | T053, T054 | E2E-7 |
+| SC-5609 | T068, T069 | E2E-10 |
+
+## Os testes da Entrega A
+
+| Arquivo | O que prende |
+|---|---|
+| `tests/unit/portal/test_atendimento.py` | FR-11801 a FR-11805, FR-11808 a FR-11811: a matriz, os passos, o trecho, o próximo passo |
+| `tests/unit/portal/test_situacao_da_inscricao.py` | FR-11812, na ação do acompanhamento |
+| `tests/unit/portal/test_frases_do_desfecho.py` | FR-11813 |
+| `tests/interface/test_portal_atendimento.py` | FR-11800, FR-11803, FR-11808, FR-11809, FR-11812, FR-11815, em todos os cenários da jornada |
+| `tests/interface/test_portal_jornada_consolidada.py` e `test_portal_convocacao.py` | FR-11814: envio, substituição e recusa, sem mudança |
+| `tests/navegador/test_jornada_do_atendimento.py` | UX-3400 a UX-3404 e SC-5600, a 320, 375, 768 e 1280 px |

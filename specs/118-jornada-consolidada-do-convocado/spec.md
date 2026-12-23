@@ -573,30 +573,40 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
 
 #### C. A tela da convocação
 
-- **FR-3735** *(revista pela `121` em 2026-11-05, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
-  Com documento pedido na chamada, a tela da convocação MUST ter, nesta ordem: a **chamada**
-  (FR-3858 a FR-3864 da `121`), que substitui os blocos *O que fazer agora* e *Prazo*; o
-  **Andamento**, com a chamada aberta (FR-3865 da `121`); **O que falta** — documentos e
-  Requerimento; sem tarefa, **Documentos opcionais** (FR-3738); **O que você já apresentou**
-  (FR-3739); e **Sobre esta convocação** (FR-3740).
+- **FR-3735** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  A tela da convocação MUST seguir a ordem da FR-11800 da `214`, com ou sem documento pedido: a **chamada**;
+  *Onde você está*; com documento, **O que falta** — documentos e Requerimento; sem tarefa, **Documentos
+  opcionais** (FR-3738) — e **O que você já apresentou** (FR-3739); e **Sobre esta convocação** (FR-3740). O
+  *Andamento* deixa de ser bloco: as contagens da FR-3727 vão aos passos.
 
-  Os blocos *O que falta* e *O que você já apresentou* MUST NOT aparecer vazios. *O que falta*
-  aparece, com a chamada aberta, quando houver tarefa **ou** opcional a enviar; sem nenhum dos dois,
-  ele some, e a chamada diz por quê. O opcional MUST NOT ficar inalcançável por falta de tarefa
-  (FR-3723).
+  Os blocos *O que falta* e *O que você já apresentou* MUST NOT aparecer vazios. *O que falta* aparece, com a
+  chamada aberta, quando houver tarefa **ou** opcional a enviar; sem nenhum dos dois, ele some, e a chamada diz
+  por quê. O opcional MUST NOT ficar inalcançável por falta de tarefa (FR-3723).
 
-  > **Redação anterior à `121`, preservada:**
-  > Com documento pedido na chamada, a tela da convocação MUST ter cinco blocos, nesta
-  > ordem, cada um com título de segundo nível:
-  > 1. **O que fazer agora** (FR-3736);
-  > 2. **Prazo** (FR-3737);
-  > 3. **O que falta** — documentos e Requerimento; sem tarefa, **Documentos opcionais** (FR-3738);
-  > 4. **O que você já apresentou** — com a comissão e conferidos (FR-3739);
-  > 5. **Sobre esta convocação** — fundamentos e metadados (FR-3740).
+  > **Redação anterior à `214`, preservada (revista pela `121` em 2026-11-05, que vigora com a implementação dela):**
+  > Com documento pedido na chamada, a tela da convocação MUST ter, nesta ordem: a **chamada**
+  > (FR-3858 a FR-3864 da `121`), que substitui os blocos *O que fazer agora* e *Prazo*; o
+  > **Andamento**, com a chamada aberta (FR-3865 da `121`); **O que falta** — documentos e
+  > Requerimento; sem tarefa, **Documentos opcionais** (FR-3738); **O que você já apresentou**
+  > (FR-3739); e **Sobre esta convocação** (FR-3740).
   >
-  > Os blocos 3 e 4 MUST NOT aparecer vazios. O bloco 3 aparece, com a chamada aberta, quando houver
-  > tarefa **ou** opcional a enviar; sem nenhum dos dois, ele some, e o bloco 1 diz por quê.
-  > O opcional MUST NOT ficar inalcançável por falta de tarefa (FR-3723).
+  > Os blocos *O que falta* e *O que você já apresentou* MUST NOT aparecer vazios. *O que falta*
+  > aparece, com a chamada aberta, quando houver tarefa **ou** opcional a enviar; sem nenhum dos dois,
+  > ele some, e a chamada diz por quê. O opcional MUST NOT ficar inalcançável por falta de tarefa
+  > (FR-3723).
+  >
+  > > **Redação anterior à `121`, preservada:**
+  > > Com documento pedido na chamada, a tela da convocação MUST ter cinco blocos, nesta
+  > > ordem, cada um com título de segundo nível:
+  > > 1. **O que fazer agora** (FR-3736);
+  > > 2. **Prazo** (FR-3737);
+  > > 3. **O que falta** — documentos e Requerimento; sem tarefa, **Documentos opcionais** (FR-3738);
+  > > 4. **O que você já apresentou** — com a comissão e conferidos (FR-3739);
+  > > 5. **Sobre esta convocação** — fundamentos e metadados (FR-3740).
+  > >
+  > > Os blocos 3 e 4 MUST NOT aparecer vazios. O bloco 3 aparece, com a chamada aberta, quando houver
+  > > tarefa **ou** opcional a enviar; sem nenhum dos dois, ele some, e o bloco 1 diz por quê.
+  > > O opcional MUST NOT ficar inalcançável por falta de tarefa (FR-3723).
 - **FR-3736** *(revista pela `121` em 2026-11-05, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
   O conteúdo do bloco *O que fazer agora* passa à chamada da `121`: a frase de estado é o resumo
   (FR-3862 da `121`); o botão é *"Ver o que preciso fazer"*, para a primeira tarefa da FR-3726
@@ -721,19 +731,24 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   >   convite a corrigir;
   > - o Requerimento enviado continua com o link de conferir (FR-1097 da `059`); o pedido e não
   >   enviado aparece como *"Requerimento de Matrícula: não enviado."* (FR-3725, linha 3).
-- **FR-3743** *(acrescida pela `121` em 2026-11-05, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
-  Sem documento pedido na chamada, a tela da convocação MUST manter a estrutura de hoje
-  (FR-3574 da `115`): os dados, *"O que fazer"* e o chamado ao Requerimento. Mudam só o formato do
-  prazo, a frase do vencido, o rótulo do desfecho — *"Resultado registrado: ‹rótulo da FR-3750›"*, no
-  lugar de *"Situação registrada: ‹espécie›"* — e a frase do aceite (FR-3747 a FR-3750). A exceção
-  informativa da FR-3732 vale também aqui, com as mesmas frases, no lugar onde hoje fica o chamado ao
-  Requerimento, e com as mesmas condições.
+- **FR-3743** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  Sem documento pedido na chamada, a tela da convocação MUST seguir a mesma estrutura da FR-11800 da `214` e a
+  tabela da FR-11801 da `214`, sem os blocos de documentos. O formato do prazo, a frase do vencido e o rótulo do
+  desfecho continuam os da FR-3747 a FR-3750. A linha informativa da FR-3732 vem em *o que fazer*.
 
-  **Acréscimo da `121`.** Sem documento pedido na chamada, mudam também o título da página (FR-3858
-  da `121`), o prazo, que passa ao cartão da FR-3861 da `121`, e a correção dita nele (FR-3869 da
-  `121`); a frase *"Você foi convocada(o)"* sai, porque o título a diz. O resto da estrutura não muda.
-
-  > **Redação anterior à `121`:** a mesma, sem este acréscimo.
+  > **Redação anterior à `214`, preservada (acrescida pela `121` em 2026-11-05, que vigora com a implementação dela):**
+  > Sem documento pedido na chamada, a tela da convocação MUST manter a estrutura de hoje
+  > (FR-3574 da `115`): os dados, *"O que fazer"* e o chamado ao Requerimento. Mudam só o formato do
+  > prazo, a frase do vencido, o rótulo do desfecho — *"Resultado registrado: ‹rótulo da FR-3750›"*, no
+  > lugar de *"Situação registrada: ‹espécie›"* — e a frase do aceite (FR-3747 a FR-3750). A exceção
+  > informativa da FR-3732 vale também aqui, com as mesmas frases, no lugar onde hoje fica o chamado ao
+  > Requerimento, e com as mesmas condições.
+  >
+  > **Acréscimo da `121`.** Sem documento pedido na chamada, mudam também o título da página (FR-3858
+  > da `121`), o prazo, que passa ao cartão da FR-3861 da `121`, e a correção dita nele (FR-3869 da
+  > `121`); a frase *"Você foi convocada(o)"* sai, porque o título a diz. O resto da estrutura não muda.
+  >
+  > > **Redação anterior à `121`:** a mesma, sem este acréscimo.
 - **FR-3744**: O cartão com pendência registrada — *a corrigir*, ou *a enviar* com motivo (cenário J)
   — MUST ter destaque visual de aviso (borda e fundo) **e** o selo em texto *"Precisa de correção"*.
   O cartão com a comissão MUST ter o selo *"Aguardando conferência"*; o conferido, *"Conferido"*; o

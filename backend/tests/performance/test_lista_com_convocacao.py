@@ -156,7 +156,9 @@ def test_o_item_da_lista_nao_consulta_nada_em_tabela_nenhuma(dois_titulares, ges
     )
     # O que a view lê antes do laço, do mesmo jeito que ela lê.
     registros = list(
-        Inscricao.objects.filter(id__in=[i.id for i in inscricoes]).select_related("edital")
+        Inscricao.objects.filter(id__in=[i.id for i in inscricoes]).select_related(
+            "edital__processo"
+        )
     )
     conteudos = views._conteudos_publicados(registros)
     convocacoes = views._convocacoes_da_lista(registros)

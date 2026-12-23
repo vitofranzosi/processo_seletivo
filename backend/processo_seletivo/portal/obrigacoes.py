@@ -36,7 +36,11 @@ from processo_seletivo.convocacao.application.documentos import (
 )
 from processo_seletivo.convocacao.domain import documentos as dominio
 from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
-from processo_seletivo.convocacao.domain import vocabulario_do_canal, vocabulario_dos_documentos
+from processo_seletivo.convocacao.domain import (
+    o_que_fazer,
+    vocabulario_do_canal,
+    vocabulario_dos_documentos,
+)
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.requerimentos.domain import nomes as requerimento_nomes
 
@@ -76,6 +80,12 @@ NADA_POR_ENQUANTO = "Nada por enquanto."
 FRASE_DE_CONCLUSAO = (
     "Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise."
 )
+# Com **todos** os obrigatórios conferidos, "ainda vai concluir a análise" já não é verdade;
+# falta o registro (154, FR-6205). Só dos obrigatórios: o opcional pode não ter sido conferido.
+FRASE_DA_CONFERENCIA_TERMINADA = (
+    "A conferência dos documentos obrigatórios terminou. Aguarde o registro do resultado desta "
+    "convocação."
+)
 # A da mensagem, que é a de sempre; a da publicação mora com ela, na tabela do canal (125, FR-3999).
 PRAZO_NAO_INICIADO = vocabulario_do_canal.MENSAGEM.prazo_nao_iniciado
 JA_PODE_ENVIAR = "Você já pode enviar."
@@ -84,12 +94,6 @@ CONVITE_AO_OPCIONAL = "Há documento opcional que você pode enviar, se quiser."
 # **O núcleo mora com as recusas** (FR-3748): os comandos de envio o usam, e a tela não pode dizer
 # outra coisa.
 NUCLEO_DO_PRAZO = NUCLEO_DO_PRAZO_DECORRIDO
-# **Só o que vem depois da frase simples** (156): *"Este registro não é matrícula, bolsa nem
-# contrato"* passou para a frase do aceite e da regularização (`portal/desfecho.py`, FR-6406), que
-# as duas telas mostram logo acima, e repeti-la aqui era dizer a mesma coisa duas vezes. O que fica
-# é a segunda oração da FR-3750 da `118`, até que o próximo passo pelo Edital publicado
-# (FR-6410 a FR-6413 da `156`, User Story 1) a substitua.
-ACEITE = "Os próximos passos são os que o Edital indica."
 REQUERIMENTO = "Requerimento de Matrícula"
 REQUERIMENTO_ENVIADO = "✓ Requerimento de Matrícula enviado."
 REQUERIMENTO_NAO_ENVIADO = "Requerimento de Matrícula: não enviado."
@@ -128,17 +132,6 @@ TITULOS = {
 # o prazo, a ressalva e o andamento continuam os da chamada aberta —, e por isso não entra em
 # `TITULOS`.
 TITULO_SEM_PROVIDENCIA = "Acompanhe sua convocação"
-# **A etapa descreve as obrigações da chamada, e não o estado** (FR-3860): sai da lista gravada no
-# ato de convocar e da política do Requerimento, e vale igual antes e depois de qualquer envio. Sem
-# imperativo — *"envie o Requerimento"* o pediria a quem já o enviou (cenário F).
-ETAPAS = {
-    (True, True): "Nesta etapa, você envia seus documentos e o Requerimento de Matrícula para a "
-    "comissão conferir.",
-    (True, False): "Nesta etapa, você envia seus documentos para a comissão conferir.",
-    (False, True): "Nesta etapa, você envia o Requerimento de Matrícula e pode enviar documento "
-    "opcional para a comissão conferir.",
-    (False, False): "Nesta etapa, você pode enviar documento opcional para a comissão conferir.",
-}
 # **"Matrícula" só com o Requerimento de Matrícula** (D-003): num Edital de bolsista, que não o
 # pede, "ainda não é a matrícula" seria falso.
 RESSALVA_DA_MATRICULA = (
@@ -356,7 +349,7 @@ def confirmacao_do_envio(projecao, *, item_id, apresentacao_id, ja_recebido):
         return ConfirmacaoDoEnvio(
             frase=frase, proxima=projecao.tarefas[0], proxima_ancora=projecao.primeira_ancora
         )
-    return ConfirmacaoDoEnvio(frase=frase, conclusao=FRASE_DE_CONCLUSAO)
+    return ConfirmacaoDoEnvio(frase=frase, conclusao=projecao.frase_de_conclusao)
 
 
 SUBSTITUIDA = "Convocação substituída"
@@ -391,33 +384,6 @@ def linha_da_substituida(anterior):
     if not prazo:
         return f"{quando}, sem prazo registrado."
     return f"{quando}, com prazo {prazo}. Esse prazo não vale mais."
-
-
-def momento_sem_documento(*, estado_do_prazo, desfecho, fechado_pelo_processo):
-    """O momento da chamada que não pede documento, para o título da FR-3858 (FR-3868).
-
-    A causa vem do que a tela sem documento já sabe: o estado do prazo e, pela política do
-    Requerimento, se o Processo está em estado final. Com os dois, vale o Processo (D-015 da `118`).
-    """
-    if desfecho is not None:
-        return DECIDIDA
-    if fechado_pelo_processo:
-        return ENCERRADA_PELO_PROCESSO
-    if estado_do_prazo == convocacao_nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
-        return ENCERRADA_PELO_PRAZO
-    return ABERTA
-
-
-def providencia_pendente_sem_documento(disponibilidade):
-    """A providência pendente da chamada que não pede documento (154, FR-6201, D-006).
-
-    **Só o Requerimento pedido nesta chamada, e já enviado, a desfaz.** O chamado `"conferir"` da
-    tela não serve para isto: ele vale para todo Requerimento enviado, inclusive o pedido na
-    inscrição — e aí a chamada não pede nada pelo portal, e a D-006 manda manter a tela de hoje,
-    porque o sistema não verifica o cumprimento externo. Lê a mesma `Disponibilidade` que a tela já
-    leu, sem consulta.
-    """
-    return not (requerimento_na_chamada(disponibilidade) and disponibilidade.enviado)
 
 
 # Os selos dos cartões (FR-3744): o estado em texto, nunca só em cor ou símbolo. Fechada a chamada,
@@ -482,18 +448,6 @@ def frase_do_atendimento(canal):
     canal = (canal or "").strip()
     sufixo = f": {canal}" if canal else ""
     return f"Se você enviou algo que não aparece aqui, fale com o atendimento{sufixo}."
-
-
-def juntar(nomes):
-    """*"A, B e C"*."""
-    nomes = list(nomes)
-    if len(nomes) <= 1:
-        return "".join(nomes)
-    return ", ".join(nomes[:-1]) + " e " + nomes[-1]
-
-
-def documentos(n):
-    return f"{n} documento" if n == 1 else f"{n} documentos"
 
 
 # --- O Requerimento -----------------------------------------------------------------------------
@@ -785,10 +739,9 @@ class Obrigacoes:
     resumo: tuple = field(default_factory=tuple)
     linha_do_requerimento: str = ""
     # A chamada da `121`: o instante da requisição, para a contagem do prazo; se a vigente sucede
-    # outra; e o que a política do Requerimento diz da etapa e da ressalva.
+    # outra; e o que a política do Requerimento diz da ressalva.
     agora: object = None
     corrigida: bool = False
-    pede_requerimento: bool = False
     requerimento_exigido: bool = False
     # A frase do prazo não iniciado, no canal da convocação (125, FR-3999).
     frase_do_nao_iniciado: str = PRAZO_NAO_INICIADO
@@ -852,13 +805,6 @@ class Obrigacoes:
         return any(not item.opcional for item in self.itens)
 
     @property
-    def etapa(self):
-        """O que a chamada pede, só com ela aberta (FR-3860, FR-3867)."""
-        if not self.aberta:
-            return ""
-        return ETAPAS[(self.pede_documento_obrigatorio, self.pede_requerimento)]
-
-    @property
     def cartao(self):
         """O cartão do prazo, só com a chamada aberta (FR-3861, FR-3867)."""
         if not self.aberta:
@@ -877,7 +823,7 @@ class Obrigacoes:
         """*"Você ainda precisa ‹tarefas›."*, ou a frase de conclusão sem tarefa (FR-3862)."""
         if not self.aberta:
             return ""
-        return frase_das_tarefas(self.totais) or FRASE_DE_CONCLUSAO
+        return frase_das_tarefas(self.totais) or self.frase_de_conclusao
 
     @property
     def acao(self):
@@ -1077,7 +1023,6 @@ def obrigacoes_da_convocacao(
         linha_do_requerimento=LINHA_DO_REQUERIMENTO.get(estado_req, ""),
         agora=agora,
         corrigida=corrigida,
-        pede_requerimento=requerimento_na_chamada(requerimento),
         requerimento_exigido=requerimento_exigido(requerimento),
         frase_do_nao_iniciado=frase_do_nao_iniciado,
     )
@@ -1105,21 +1050,21 @@ def obrigacoes_da_convocacao(
 
 def frase_das_tarefas(totais):
     """*"Você ainda precisa corrigir 1 documento, enviar 2 documentos e preencher…"*"""
-    partes = []
-    if totais["a_corrigir"]:
-        partes.append(f"corrigir {documentos(totais['a_corrigir'])}")
-    if totais["a_enviar"]:
-        partes.append(f"enviar {documentos(totais['a_enviar'])}")
-    if totais["requerimento"]:
-        partes.append("preencher o Requerimento de Matrícula")
-    return f"Você ainda precisa {juntar(partes)}." if partes else ""
+    partes = o_que_fazer.tarefas(
+        a_corrigir=totais["a_corrigir"],
+        a_enviar=totais["a_enviar"],
+        requerimento=totais["requerimento"],
+    )
+    return f"Você ainda precisa {partes}." if partes else ""
 
 
 def _aberta(base, tarefas, totais, prazo, prazo_nao_iniciado):
     opcionais = base.opcionais_a_enviar
     extras = {"frase_de_estado": frase_das_tarefas(totais) or NADA_POR_ENQUANTO}
     if not tarefas:
-        extras["frase_de_conclusao"] = FRASE_DE_CONCLUSAO
+        extras["frase_de_conclusao"] = (
+            FRASE_DA_CONFERENCIA_TERMINADA if base.conferencia_terminada else FRASE_DE_CONCLUSAO
+        )
         if opcionais:
             qual = "o documento opcional" if len(opcionais) == 1 else "os documentos opcionais"
             ate_o_prazo = f" {prazo}" if prazo else ""
@@ -1154,12 +1099,12 @@ def _resumo(base, *, com_a_comissao):
     linhas = []
     sem_envio = _nomes_sem_envio(base)
     if sem_envio:
-        linhas.append(f"Sem envio: {juntar(sem_envio)}.")
+        linhas.append(f"Sem envio: {o_que_fazer.juntar(sem_envio)}.")
     total = base.totais
     if total["com_a_comissao"]:
-        linhas.append(f"{com_a_comissao}: {documentos(total['com_a_comissao'])}.")
+        linhas.append(f"{com_a_comissao}: {o_que_fazer.documentos(total['com_a_comissao'])}.")
     if total["conferidos"]:
-        linhas.append(f"Conferidos: {documentos(total['conferidos'])}.")
+        linhas.append(f"Conferidos: {o_que_fazer.documentos(total['conferidos'])}.")
     if base.requerimento == REQ_ENVIADO:
         linhas.append(REQUERIMENTO_ENVIADO)
     elif base.linha_do_requerimento:
@@ -1171,7 +1116,7 @@ def _sem_envio(base, estado_req, quando):
     nomes = _nomes_sem_envio(base)
     if estado_req in (REQ_NAO_ENVIADO_ATE_O_PRAZO, REQ_NAO_ENVIADO_ENCERRADO):
         nomes.append(REQUERIMENTO)
-    return f"{quando}, ficaram sem envio: {juntar(nomes)}." if nomes else ""
+    return f"{quando}, ficaram sem envio: {o_que_fazer.juntar(nomes)}." if nomes else ""
 
 
 def _encerrada_pelo_prazo(base, vencimento, estado_req, canal):
@@ -1215,11 +1160,11 @@ def _encerrada_pelo_processo(base, estado_req, estado_final_do_processo, canal):
 
 __all__ = [
     "ABERTA",
-    "ACEITE",
     "CORRIGIDA",
     "DECIDIDA",
     "ENCERRADA_PELO_PRAZO",
     "ENCERRADA_PELO_PROCESSO",
+    "FRASE_DA_CONFERENCIA_TERMINADA",
     "FRASE_DE_CONCLUSAO",
     "NUCLEO_DO_PRAZO",
     "PRAZO",
@@ -1236,9 +1181,7 @@ __all__ = [
     "frase_do_prazo_decorrido",
     "linha_da_substituida",
     "linha_informativa_do_requerimento",
-    "momento_sem_documento",
     "obrigacoes_da_convocacao",
-    "providencia_pendente_sem_documento",
     "ressalva",
     "texto_do_item",
 ]

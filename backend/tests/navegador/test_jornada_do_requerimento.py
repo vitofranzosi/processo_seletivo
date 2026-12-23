@@ -206,14 +206,14 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
     pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[largura])
     pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{cenario.pessoa.id}/acompanhamento")
 
-    pagina.get_by_role("link", name="Preencher Requerimento de Matrícula").first.click()
+    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
     expect(pagina.get_by_role("link", name="← Voltar à convocação")).to_be_visible()
     pagina.locator("#municipio_natal").fill("Vitória")
     pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
 
     expect(pagina).to_have_url(re.compile(r"/convocacao$"))
     expect(pagina.get_by_text("Ele ainda não foi enviado.")).to_be_visible()
-    pagina.get_by_role("link", name="Preencher Requerimento de Matrícula").first.click()
+    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
     preencher(pagina, CAMPOS)
     pagina.locator("#aceite").check()
     pagina.get_by_role("button", name="Enviar requerimento").click()
@@ -227,7 +227,9 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
     expect(
         pagina.get_by_role("link", name="Conferir o Requerimento de Matrícula enviado")
     ).to_be_visible()
-    expect(pagina.get_by_role("link", name="Preencher Requerimento de Matrícula")).to_have_count(0)
+    expect(pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula")).to_have_count(
+        0
+    )
 
     # Enviar a atualização, com o aceite, num ato só (FR-9117), e a obrigação continua cumprida.
     pagina.get_by_role("link", name=CONFERIR).click()
@@ -242,7 +244,9 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
     expect(
         pagina.get_by_role("link", name="Conferir o Requerimento de Matrícula enviado")
     ).to_be_visible()
-    expect(pagina.get_by_role("link", name="Preencher Requerimento de Matrícula")).to_have_count(0)
+    expect(pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula")).to_have_count(
+        0
+    )
 
 
 def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
@@ -274,7 +278,7 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
         expect(pagina.locator("#bairro")).to_have_value(bairro)
         expect(pagina.locator("#uf")).to_be_disabled()
 
-    pagina.get_by_role("link", name="Preencher Requerimento de Matrícula").first.click()
+    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
     pagina.wait_for_load_state("domcontentloaded")
     vitoria = ("29040-860", "Rua Barão de Mauá", "Jucutuquara", "Vitória")
     vila_velha = ("29100-010", "Avenida Champagnat", "Centro de Vila Velha", "Vila Velha")
@@ -283,7 +287,7 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
     pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
 
     # Guardado e reaberto, o endereço continua sendo do CEP — e sai com ele.
-    pagina.get_by_role("link", name="Preencher Requerimento de Matrícula").first.click()
+    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
     pagina.wait_for_load_state("domcontentloaded")
     expect(pagina.locator("#logradouro")).to_have_value("Rua Barão de Mauá")
     informar(*vila_velha)

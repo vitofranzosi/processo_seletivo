@@ -161,16 +161,16 @@ def test_do_desfecho_le_o_vencimento_da_convocacao_e_o_atestado_so_na_inercia():
 
 DA_CONVOCACAO = {
     nomes.VAGA_INICIAL: (
-        "Você foi chamado para uma das vagas da lista Ampla concorrência, pela sua posição na "
-        "classificação."
+        "A comissão chamou você para uma das vagas da lista Ampla concorrência, pela sua "
+        "posição na classificação."
     ),
     nomes.SUPLENCIA: (
-        "Você foi chamado porque uma vaga da lista Ampla concorrência ficou livre e você é a "
-        "próxima pessoa na classificação."
+        "A comissão chamou você porque uma vaga da lista Ampla concorrência ficou livre, e você "
+        "é a próxima pessoa na classificação."
     ),
     nomes.PARA_REGULARIZAR: (
-        "Você foi chamado para regularizar a sua situação na lista Ampla concorrência, porque há "
-        "vaga."
+        "A comissão chamou você para regularizar a sua situação na lista Ampla concorrência, "
+        "porque há vaga."
     ),
 }
 
@@ -192,6 +192,6 @@ def test_a_frase_da_convocacao_nao_usa_o_vocabulario_do_ato_nem_promete_vaga(esp
 
 def test_sem_o_nome_da_lista_a_frase_nao_inventa_nome():
     assert desfecho.frase_da_convocacao(nomes.SUPLENCIA, lista="").startswith(
-        "Você foi chamado porque uma vaga da sua lista ficou livre"
+        "A comissão chamou você porque uma vaga da sua lista ficou livre"
     )
     assert "na sua lista" in desfecho.frase_da_convocacao(nomes.PARA_REGULARIZAR)
