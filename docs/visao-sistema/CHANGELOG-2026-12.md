@@ -1073,3 +1073,13 @@ Descrita sobre a `main` em `261ec74f`, depois dos merges do #700, do #705 e do #
 - **As Novidades ganharam duas notas**, a dos grupos e a do sorteio. Ficam sem nota, com o motivo, o #709 (desligado, e sem efeito para quem opera) e o #706 (operação do servidor).
 - **Pendente:** a confirmação da procuradoria (204); o teste com três pessoas e com leitor de tela (207); o encarregado de dados, a política de privacidade e a homologação com o ifes-ads (210). Os números da Maturidade não foram recontados: as seis tabelas append-only da 210 não estão neles.
 - Rótulos e frases foram conferidos no código da `main`, e as três seções, vistas no navegador, no computador. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 23/12/2026 da Visão do Sistema: a conferência do não atendimento em lote (211, #717)
+
+Descrita depois do merge do #717, sobre a `main` em `adcd4773`. Não há migration.
+
+- A seção `#nao-atendimento-sem-resposta` ganhou o item `#conferencia-do-nao-atendimento`: o botão da lista só confere, e o registro é o da conferência, com ou sem complemento.
+- Corrigidos o roteiro, a tabela dos gestos, a do que se faz em lote, o conceito de desfecho, o texto da 125 sobre a prévia e a linha da Maturidade que ainda dizia "todos os vencidos num gesto".
+- **Novidades:** a nota da 211 passou a citar o #717 e a dizer que os nomes e o texto se conferem antes. É a mesma mudança para quem opera, no mesmo dia, e não uma nota nova.
+- **Não implementado:** a tabela compacta e a matriz de decisões da [auditoria do lote](../../doc/auditoria-nao-atendimento-em-lote-2026-12-23.md), que esperam as decisões da seção 7 dela.
+- Rótulos e frases foram conferidos no código; a tela do produto não foi aberta nesta atualização.

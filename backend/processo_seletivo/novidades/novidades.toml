@@ -42,7 +42,8 @@ relevancia = "relevante"
 titulo = "Quem enviou documento não perde a vaga por engano"
 resumo = """
 Quando o prazo da convocação acaba, o registro de não atendimento em conjunto só alcança quem não
-enviou nada pelo GPS. Quem enviou alguma coisa fica separado, para você decidir com calma, um a um.
+enviou nada pelo GPS, e você confere os nomes e o texto antes de gravar. Quem enviou alguma coisa fica
+separado, para você decidir com calma, um a um.
 """
 exemplo = """
 De 100 convocados no Edital 42/2026, o prazo venceu para 97. O GPS propõe o não atendimento só dos que
@@ -50,7 +51,7 @@ nada enviaram e mostra os outros à parte, com o que chegou de cada um. Se a ent
 texto do indeferimento já vem pronto.
 """
 documentacao = "nao-atendimento-sem-resposta"
-prs = [710]
+prs = [710, 717]
 specs = ["211"]
 
 [[nota]]
