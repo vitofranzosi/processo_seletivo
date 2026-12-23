@@ -43,7 +43,10 @@ MIGRATION_ROLE = f"ps_migration_conformance_{_SUFIXO}"
 RUNTIME_PASSWORD = "conformance-only"
 MIGRATION_PASSWORD = "conformance-migration"
 # Chave primária de cada tabela append-only, usada no UPDATE inócuo que testa o privilégio.
-CHAVES = {"auditoria_registroauditoria": "event_id"}
+CHAVES = {
+    "auditoria_registroauditoria": "event_id",
+    "integracao_ifes_ads_eventodeconversao": "id_evento",
+}
 APPEND_ONLY = tuple((tabela, CHAVES.get(tabela, "id")) for tabela in TABELAS_APPEND_ONLY)
 APPEND_ONLY_TABLES = TABELAS_APPEND_ONLY
 
