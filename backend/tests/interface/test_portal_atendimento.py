@@ -146,7 +146,7 @@ def test_em_toda_situacao_ha_o_que_fazer_e_os_passos(client, fx, letra):
     passos = secao(pagina, 'id="onde-voce-esta"')
     assert passos.count("<li") == passos.count('class="estado"') == 4
     assert passos.count('aria-current="step"') == (0 if letra in FECHADOS else 1)
-    assert "atendimento institucional" not in pagina.split('class="oferta-da-renuncia"')[0]
+    assert "atendimento institucional" not in pagina.split('class="desistencia"')[0]
 
 
 FECHADOS = {"M", "M0", "externo-encerrado"}

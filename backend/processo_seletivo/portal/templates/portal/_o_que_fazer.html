@@ -25,6 +25,8 @@ As frases vêm de `portal/atendimento.py`; o template só as coloca no lugar.
   {% endif %}
   {% if a.acao %}<p class="acao-da-chamada"><a class="principal" href="{{ a.acao.destino }}">{{ a.acao.rotulo }}</a></p>{% endif %}
   {% for elo in a.secundarios %}<p class="link-secundario"><a href="{{ elo.destino }}">{{ elo.rotulo }}</a></p>{% endfor %}
+  {% comment %}Sem documento e sem a consequência — a convocação sem prazo, por exemplo —, a alternativa de quem não quer a vaga fica aqui (208, UX-2906). A condição repete a do parcial para não deixar um parágrafo vazio.{% endcomment %}
+  {% if not o and not desfecho and not a.cabe_a_consequencia and oferta_da_renuncia.admitida and not oferta_da_renuncia.com_aceite %}<p>{% include "portal/_alternativa_de_desistir.html" %}</p>{% endif %}
   {% for trecho in a.trechos %}
   <details class="trecho-do-edital" open>
     <summary>O que o Edital diz em «{{ trecho.titulo }}»</summary>

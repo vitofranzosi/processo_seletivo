@@ -2,25 +2,30 @@
 {% block titulo %}{{ renuncia.titulo }}{% endblock %}
 {% block conteudo %}
 {% comment %}
-**A renúncia e a situação dela** (208, FR-11231, FR-11235). Confirmada, registrada ou sem efeito — a
-frase vem de `portal/situacao_da_renuncia.py`, a mesma da página da convocação. Não há aqui caminho
-para desfazer: a renúncia é definitiva, e quem não a reconhece fala com o atendimento.
+**A renúncia e a situação dela** (208, FR-11231, FR-11235). Válida, é a composição que a página da
+convocação também usa (`_situacao_da_renuncia.html`). Sem efeito, a pessoa voltou a ter o que fazer, e o
+prazo vem primeiro. Não há aqui caminho para desfazer: a renúncia é definitiva, e quem não a reconhece
+fala com o atendimento.
 
-"Enviamos um recibo" só quando o servidor de correio aceitou a mensagem (UX-2905).
+O Perfil sai do começo quando a renúncia é válida, porque a grade o diz logo abaixo, com o rótulo.
 {% endcomment %}
 <div class="jornada jornada-da-inscricao cancelamento">
+{% if renuncia.sem_efeito %}
 {% include "portal/_comeco_da_inscricao.html" with titulo=renuncia.titulo %}
 {% include "portal/_mensagens.html" %}
-<p{% if not renuncia.sem_efeito %} role="status"{% endif %}>{{ renuncia.frase }}{% if renuncia.registrada %} Você não ocupa mais vaga em {{ curso }} neste Edital.{% endif %}</p>
-{% if renuncia.sem_efeito %}
-{% if prazo_da_convocacao %}<p>{{ prazo_da_convocacao }}</p>{% endif %}
+<div class="situacao-da-inscricao" role="status">
+  {% if prazo_da_convocacao %}<p class="acao-principal">{{ prazo_da_convocacao }}</p>{% endif %}
+  <p>{{ renuncia.frase }}</p>
+</div>
 {% include "portal/_fundamento_do_ato.html" with rotulo="Fundamento da decisão" texto=renuncia.ato.sem_efeito.motivo %}
-<p class="acoes-da-tela"><a class="principal" href="{% url 'portal:convocacao' inscricao.id %}">Ver a convocação</a></p>
+<p class="acoes-da-tela">
+  <a class="principal" href="{% url 'portal:convocacao' inscricao.id %}">Ver a convocação</a>
+  <a class="secundario" href="{% url 'portal:acompanhamento' inscricao.id %}">Acompanhar esta inscrição</a>
+</p>
 {% else %}
-{% if recibo_enviado %}<p>Enviamos um recibo para os e-mails da sua conta.</p>{% endif %}
-<p class="acoes-da-tela"><a class="principal" href="{% url 'portal:comprovante-de-renuncia' inscricao.id renuncia.ato.id %}">Baixar o comprovante</a></p>
-<p>{% if renuncia.situacao == "SEM_REGISTRO" %}Em caso de dúvida, fale{% else %}Não foi você? Fale logo{% endif %} com {% if atendimento %}o atendimento: {% endif %}{% include "portal/_atendimento.html" %}.</p>
+{% include "portal/_comeco_da_inscricao.html" with titulo=renuncia.titulo perfil_da_inscricao="" %}
+{% include "portal/_mensagens.html" %}
+{% include "portal/_situacao_da_renuncia.html" %}
 {% endif %}
-<p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
 </div>
 {% endblock %}

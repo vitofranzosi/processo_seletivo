@@ -152,11 +152,38 @@ próprio. Antes de criar um teste, conferir se o arquivo já existe.
 
 ---
 
+## Refinamento de UI/UX (23/12/2026)
+
+### Portal
+
+- [x] T054 Emendas: UX-2900 e UX-2906 a UX-2910, os contratos das telas e das mensagens, D-024 e D-025
+- [x] T055 A oferta: a alternativa na frase da consequência e o bloco recolhido (UX-2900, UX-2906)
+- [x] T056 As consequências e a confirmação: aviso de quem já aceitou, listas sem repetição, reenvio do código junto do campo e dito
+  (UX-2910)
+- [x] T057 A renúncia numa composição só, na página dela e na da convocação, com o andamento e o recibo que não saiu (UX-2907,
+  UX-2908, UX-2910)
+- [x] T058 O acompanhamento e as duas mensagens com os mesmos nomes (UX-2909)
+- [x] T059 Testes das mudanças e a jornada no navegador, com 320 e 375 px, teclado e sem script (UX-2903, SC-5007)
+
+### Gestão, depois do merge da spec 211
+
+- [ ] T060 O cartão: o passo com a ação, "Conferir e registrar a renúncia", "Tornar a renúncia sem efeito", o envio de documentos
+  encerrado pela renúncia, e "Renúncia registrada" na situação, com o nome do desfecho nos dados
+- [ ] T061 A conferência: o nome da pessoa no título, o que não se desfaz no começo, os efeitos em linhas com rótulo, e a prévia com a
+  palavra que o portal usa
+- [ ] T062 Emendar as seções 5 e 6 do contrato das telas e o rascunho dos tutoriais
+
+---
+
 ## Validação
 
+O usuário manteve T049 e T050 como **critérios de validação da entrega** do refinamento (23/12/2026). Enquanto estiverem abertas, a
+entrega não está validada; elas pedem gente e, como antes, não seguram merge.
+
 - [ ] T048 `make lint check test-pg`, veraPDF no CI, e o [quickstart](quickstart.md) completo num banco descartável
-- [ ] T049 Leitor de tela nas telas novas, por pessoa (SC-5007)
-- [ ] T050 Teste de compreensão com cinco pessoas (SC-5006)
+- [ ] T049 Leitor de tela nas telas novas, por pessoa (SC-5007), **sobre a versão refinada em 23/12/2026** (T055 a T058)
+- [ ] T050 Teste de compreensão com cinco pessoas (SC-5006), sobre a mesma versão, com duas perguntas a mais, sem ajuda: onde a pessoa
+  desistiria da vaga; e, na tela final, se ainda falta algo dela e o que falta à comissão
 - [ ] T053 Nota das Novidades, com `requer_configuracao = "RENUNCIA_A_VAGA"`, **depois** de os quatro PRs estarem na `main`: é a regra da
   [curadoria](../../doc/curadoria-das-novidades.md)
 - [ ] T051 Na implantação: `inventariar_desistencias` e o provisionamento com 91 tabelas

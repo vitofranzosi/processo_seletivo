@@ -3336,6 +3336,8 @@ def convocacao(request, inscricao_id):
             "obrigacoes": projecao,
             "renuncia": renuncia,
             "oferta_da_renuncia": oferta,
+            # A composição da página da renúncia, aqui também (208, UX-2907).
+            "dados_da_renuncia": telas_da_renuncia.dados_da_tela(request, renuncia),
             # A chamada da 121: o contexto curto, o título, o cartão do prazo e a substituída
             # (FR-3858 a FR-3869), e a volta do envio (FR-3870, FR-3871).
             **_chamada_da_tela(

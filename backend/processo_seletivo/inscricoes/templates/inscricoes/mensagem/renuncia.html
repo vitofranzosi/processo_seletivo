@@ -7,7 +7,7 @@ puro, que diz o mesmo.
 {% block titulo_do_documento %}Você renunciou à vaga — Edital {{ edital }}{% endblock %}
 {% block preheader %}Protocolo da renúncia: {{ protocolo }}{% endblock %}
 {% block conteudo %}
-<h1 class="titulo">Recebemos a confirmação da sua renúncia à vaga.</h1>
+<h1 class="titulo">Sua renúncia à vaga está confirmada.</h1>
 <p class="subtitulo">{% for linha in selecao %}{{ linha }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
 <tr><td class="destaque-informacao">
@@ -16,11 +16,12 @@ puro, que diz o mesmo.
 </td></tr>
 </table>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="dados">
-<tr><td class="dado-rotulo">Curso</td><td class="dado-valor">{{ curso }}</td></tr>
-<tr><td class="dado-rotulo">Confirmada em</td><td class="dado-valor">{{ quando }}</td></tr>
+<tr><td class="dado-rotulo">Perfil de Vaga</td><td class="dado-valor">{{ curso }}</td></tr>
+<tr><td class="dado-rotulo">Renúncia confirmada em</td><td class="dado-valor">{{ quando }}</td></tr>
 </table>
-<p class="texto">A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições não mudam. Ela espera o registro da comissão, e você não precisa fazer mais nada.</p>
+<p class="texto"><strong>Você não precisa fazer mais nada.</strong> Falta o registro pela comissão, que não depende de você.</p>
+<p class="texto">A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições não mudam.</p>
 <p class="texto">O comprovante está na Área do candidato.</p>
 <p class="texto"><strong>Se não foi você</strong>, fale logo com o atendimento, informando o protocolo acima{% if atendimento %}: {{ atendimento }}{% endif %}.</p>
-{% include "correio/_botao.html" with endereco=endereco rotulo="Ver a renúncia" %}
+{% include "correio/_botao.html" with endereco=endereco rotulo="Ver a renúncia e o comprovante" %}
 {% endblock %}
