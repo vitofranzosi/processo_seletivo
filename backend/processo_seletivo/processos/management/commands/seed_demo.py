@@ -285,6 +285,11 @@ def perfis(numero, *, janela_recursal="declarada"):
     ]
 
 
+def que_atendem(perfis_do_edital, forma):
+    """Os Perfis com a resposta de como a pessoa convocada atende (217, FR-12082)."""
+    return [{**perfil, "callAttendance": forma} for perfil in perfis_do_edital]
+
+
 def cronograma(agora, numero):
     # `type` é texto livre e a tela o exibe como foi escrito: "INSCRICAO" aparecia cru no
     # Cronograma e no PDF. Aqui vale escrever como um Edital de verdade escreveria.
@@ -874,7 +879,8 @@ class Command(BaseCommand):
             actor=elaborador,
             edital_id=edital.id,
             expected_revision=edital.revision,
-            profiles=perfis(numero, janela_recursal=self.janela_recursal),
+            # Nada se pede na convocação deste Edital, e ele o diz (217).
+            profiles=que_atendem(perfis(numero, janela_recursal=self.janela_recursal), "NOTHING"),
             schedule=cronograma(agora, numero),
             stages=etapas(numero),
             document_requirements=documentos_exigidos(numero),
@@ -1038,7 +1044,8 @@ class Command(BaseCommand):
             actor=elaborador,
             edital_id=edital.id,
             expected_revision=edital.revision,
-            profiles=perfis(numero, janela_recursal=self.janela_recursal),
+            # O Requerimento, declarado logo abaixo, é pedido na convocação e vai pelo portal.
+            profiles=que_atendem(perfis(numero, janela_recursal=self.janela_recursal), "VIA_GPS"),
             schedule=calendario,
             stages=etapas(numero),
             document_requirements=documentos_exigidos(numero),
@@ -1173,7 +1180,7 @@ class Command(BaseCommand):
             actor=elaborador,
             edital_id=edital.id,
             expected_revision=edital.revision,
-            profiles=perfil_de_sorteio(numero),
+            profiles=que_atendem(perfil_de_sorteio(numero), "NOTHING"),
             schedule=calendario,
             stages=etapas(numero),
             document_requirements=documentos_exigidos(numero),

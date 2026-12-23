@@ -411,6 +411,9 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   Havendo qualquer um, o que fazer MUST ser informado."*
 - **FR-11872**: Quando o prazo vier de um Evento do Cronograma, o local e o início MUST vir preenchidos dele, com a
   origem dita, e MUST poder ser mudados; mudados, a conferência MUST dizer que diferem do Cronograma publicado. O fim MUST ser sempre o vencimento, e MUST NOT ser perguntado.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Com Evento apontado no Edital, o local vem
+  dele e não se edita; o período só aparece se o vencimento vier do mesmo Evento (FR-12033).
 - **FR-11873**: Havendo orientação anterior no mesmo Perfil do Edital, a tela MUST oferecê-la como ponto de partida,
   com a origem dita e **sem** início e horário.
 - **FR-11874**: A orientação MUST ser do ato, a mesma para todas as pessoas dele, gravada com ele e imutável. Mudar
@@ -426,6 +429,9 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   A correção que muda a orientação MUST passar pela mesma conferência que a que tem texto digitado.
 - **FR-11878**: Nada pedido pelo GPS e nenhuma orientação informada: a conferência MUST mostrar o que o candidato
   lerá e avisar que ele não terá local nem horário. MUST NOT impedir.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Em *A comissão diz em cada convocação* e na
+  regularização, a falta do que fazer impede (FR-12034, FR-12035). Nos demais casos, continua avisando.
 - **FR-11879**: Em convocação com orientação, quem nada enviou pelo GPS MUST ser lido pela gestão como *não dá para
   saber se atendeu*, e MUST ficar fora do lote do não atendimento. É ponto compartilhado com a `211`.
 - **FR-11881**: *Nada a fazer* MUST ser escolha explícita, sem campo nenhum. MUST ser recusado quando a convocação pede

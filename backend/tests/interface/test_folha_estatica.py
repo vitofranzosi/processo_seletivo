@@ -436,6 +436,8 @@ QUEM_CARREGA = {
     # A convocação pelas perguntas de quem conduz (143): o passo da chamada e o aviso da pendência
     # são os mesmos na convocação e nos documentos de uma convocação, e a folha também.
     "interface/telas/convocacao.css": {"convocacao.html", "convocacao_documentos.html"},
+    # A etapa Perfis (217): o cartão das duas perguntas sobre a convocação.
+    "interface/telas/compor-perfis.css": {"compor_perfis.html"},
     # O corte e a progressão numa coluna só (polish da 014); a conferência do corte (152) é a mesma
     # coluna, com a mesma faixa em números.
     "interface/telas/corte.css": {"corte.html", "corte_confirmar.html"},

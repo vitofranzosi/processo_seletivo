@@ -96,6 +96,19 @@ VEICULO_GPS = lugar.GPS
 VEICULO_EXTERNO = lugar.EXTERNO
 
 
+def _lugar_do_ato(versao, forma, veiculo, declaracao):
+    """O lugar e o item do ato: os que o Edital declara, quando declara (217, FR-12039).
+
+    **Só quando alguém disse onde**: sem veículo nenhum, quem chama é a integração que convoca e
+    registra a publicação depois, como sempre pôde.
+    """
+    if forma != FORMA_POR_PUBLICACAO or not veiculo:
+        return veiculo, declaracao
+    from processo_seletivo.convocacao.application.lugar import conferir_com_o_edital
+
+    return conferir_com_o_edital(versao, veiculo=veiculo, declaracao=declaracao)
+
+
 def _no_gps(forma, veiculo):
     return forma == FORMA_POR_PUBLICACAO and veiculo == VEICULO_GPS
 
@@ -212,7 +225,8 @@ def eventos_do_cronograma(versao, *, agora=None):
         eventos.append(
             {
                 "id": str(evento.get("id")),
-                "rotulo": evento.get("type") or evento.get("description") or "Evento",
+                # O nome que o Cronograma mostra, e o mesmo do Evento do atendimento (217).
+                "rotulo": evento.get("description") or evento.get("type") or "Evento",
                 "fim": fim,
             }
         )
@@ -526,7 +540,7 @@ def conferencia_dos_titulares(
                 inscricoes=[pessoa["id"] for pessoa in pessoas],
                 vencimento=instante,
                 agora=agora,
-                orientacao=orientacao["conferida"] if orientacao else None,
+                orientacao=orientacao["efetiva"] if orientacao else None,
             )
         ]
     return {
@@ -815,7 +829,7 @@ def conferencia_da_chamada(
                 inscricoes=[inscricao],
                 vencimento=instante,
                 agora=agora,
-                orientacao=orientacao["conferida"] if orientacao else None,
+                orientacao=orientacao["efetiva"] if orientacao else None,
             )
         ]
     return {
@@ -942,6 +956,9 @@ def convocar_titulares(
                 vencimento=vencimento,
                 evento_id=evento_id,
                 agora=ctx.now,
+            )
+            veiculo, declaracao_do_veiculo = _lugar_do_ato(
+                previa["versao"], previa["forma"], veiculo, declaracao_do_veiculo
             )
             no_gps = _no_gps(previa["forma"], veiculo)
             _conferir_autoridade(edital, autoridade, ctx.now)
@@ -1278,6 +1295,7 @@ def convocar_e_comunicar(
         )
     _recusar_vencimento_passado(instante, timezone.now())
     forma = forma_vigente(versao, identificador(perfil_id))
+    veiculo, declaracao_do_veiculo = _lugar_do_ato(versao, forma, veiculo, declaracao_do_veiculo)
     no_gps = _no_gps(forma, veiculo)
     _conferir_autoridade(edital, autoridade, timezone.now())
     para_o_fundamento = nomes_do_fundamento(

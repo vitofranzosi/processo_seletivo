@@ -37,6 +37,7 @@ from processo_seletivo.editais.domain.marcos import declara_sorteio
 from processo_seletivo.editais.domain.validation import vazio_e_ausencia
 from processo_seletivo.interface.forms import opcoes_do_metodo
 from processo_seletivo.interface.templatetags.interface_extras import contagem
+from processo_seletivo.publicacoes.domain import vocabulario_da_regra
 from processo_seletivo.publicacoes.domain.changes import ABSENT, apply_change, resolve_path
 from processo_seletivo.publicacoes.infrastructure import pdf
 from processo_seletivo.shared.tempo import ZONA as ZONA_INSTITUCIONAL
@@ -115,6 +116,10 @@ CAMPOS_PERFIL = [
     # num grupo condicional como o da reversão: ele está sempre no conteúdo, `None` quando não
     # declarado, e retificá-lo é alteração de campo existente — não criação de objeto.
     ("callForm", "Forma de comunicar a convocação", REFERENCIA),
+    # Como a pessoa convocada atende, e o Evento (217, FR-12023). `REFERENCIA` pelas razões da forma
+    # acima: respostas fechadas, e um Evento do próprio Edital.
+    ("callAttendance", "Como a pessoa convocada atende", REFERENCIA),
+    ("callAttendanceEventId", "Evento do Cronograma em que se atende", REFERENCIA),
 ]
 CAMPOS_EVENTO = [
     ("description", "Descrição", TEXTO),
@@ -149,6 +154,8 @@ ORDEM_DO_PERFIL_NO_COMPOR = (
     "reserveLimit",
     "generalCompetitionModalityId",
     "callForm",
+    "callAttendance",
+    "callAttendanceEventId",
 )
 
 
@@ -172,6 +179,10 @@ CAMPOS_RAIZ = [
     # quem já se inscreveu — "publicação anterior não se reescreve: quem entrou sob a norma que a
     # admitia permanece".
     ("maxInscricoesPorCandidato", "Teto de inscrições por candidato", INTEIRO),
+    # Onde a convocação é publicada (217, FR-12023). As duas alterações são do mesmo ato quando se
+    # passa a publicar em outro endereço, e a publicação recusa uma sem a outra.
+    ("callVenue", "Onde a convocação é publicada", REFERENCIA),
+    ("callVenueAddress", "Endereço em que a convocação é publicada", TEXTO),
     # O texto da declaração de veracidade do Requerimento de Matrícula (029, `D-011`). **Retificável
     # como todo texto normativo**, e sem risco para quem já aceitou: o aceite guarda o **resumo do
     # texto exibido**, de modo que corrigi-lo aqui não reescreve o que ninguém leu.
@@ -435,6 +446,8 @@ FORMAS_DE_CONVOCACAO = (
     ("PUBLICATION", "Por publicação"),
     ("INDIVIDUAL_MESSAGE", "Por mensagem individual à pessoa convocada"),
 )
+FORMAS_DE_ATENDER = tuple(vocabulario_da_regra.ROTULO_DA_FORMA_DE_ATENDER.items())
+LUGARES_DA_CONVOCACAO = tuple(vocabulario_da_regra.ROTULO_DO_LUGAR.items())
 # A espécie do gatilho da reversão (016, D-007). **Só entra quando o objeto existe**, como os
 # campos do corte: um caminho de referência para dentro de objeto ausente não tem o que oferecer, e
 # a Retificação que *cria* a declaração é acréscimo de campo, não alteração dele.
@@ -995,6 +1008,25 @@ ROTULO_DO_VAZIO = {
     # diz só que ele não recorta **por código** — os outros dois campos podem estar recortando.
     "documentRequirements": {"modalityCode": "Não recorta por código"},
 }
+
+
+def opcoes_de_evento(conteudo):
+    """Os Eventos do conteúdo publicado em que se pode atender à convocação (217, FR-12004)."""
+    return tuple(
+        (
+            evento["id"],
+            " — ".join(
+                parte
+                for parte in (
+                    evento.get("description") or evento.get("type") or "",
+                    evento.get("location") or "sem local",
+                )
+                if parte
+            ),
+        )
+        for evento in conteudo.get("schedule") or []
+        if isinstance(evento, dict) and evento.get("id") and evento.get("status") != "CANCELADO"
+    )
 
 
 def _campos_do_perfil(perfil):
@@ -1571,8 +1603,13 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
             + (CAMPOS_DO_METODO_COMUM if isinstance(conteudo.get("drawMethod"), dict) else []),
             removivel=False,
             tipo="Edital",
-            opcoes={**opcoes_do_metodo(), **OPCOES_DA_VALIDADE},
+            opcoes={
+                **opcoes_do_metodo(),
+                **OPCOES_DA_VALIDADE,
+                "callVenue": LUGARES_DA_CONVOCACAO,
+            },
             rotulos_do_vazio={
+                "callVenue": "Não declarado — quem convoca responde em cada ato",
                 "validity/anchor": "Não estruturada — a validade fica só no texto do Edital",
                 "validity/duration/unit": "Não declarada",
                 "validity/extension": "Não declarada",
@@ -1601,6 +1638,7 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
             )
         )
 
+    eventos_do_atendimento = opcoes_de_evento(conteudo)
     for perfil in conteudo.get("profiles") or []:
         caminho = f"/profiles/id={perfil.get('id', '')}"
         nome_do_perfil = f"{perfil.get('code', '')} — {perfil.get('name', '')}".strip(" —")
@@ -1636,6 +1674,8 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     "generalCompetitionModalityId": modalidades_do_perfil,
                     "vacancyReversion/kind": ESPECIES_DE_REVERSAO,
                     "callForm": FORMAS_DE_CONVOCACAO,
+                    "callAttendance": FORMAS_DE_ATENDER,
+                    "callAttendanceEventId": eventos_do_atendimento,
                 },
                 rotulos_do_vazio={
                     "generalCompetitionModalityId": (
@@ -1649,6 +1689,10 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     # declarada a `019` recusa convocar, e não escolhe uma das duas — é a diferença
                     # entre "não declarou" e "convoca por publicação" (019, FR-287).
                     "callForm": "Nenhuma — este Edital não declarou como convoca",
+                    "callAttendance": (
+                        "Não declarado — os documentos da convocação vão pela área do candidato"
+                    ),
+                    "callAttendanceEventId": "Nenhum — a comissão informa o local ao convocar",
                 },
             )
         )
@@ -2457,6 +2501,9 @@ def _perfil_completo(valores):
         # comunica a convocação — e nunca "convoca por publicação": as duas formas da amostra são
         # normais, e escolher uma por omissão decidiria norma no lugar do Edital (019, FR-287).
         "callForm": None,
+        # As da versão 32, pela mesma razão: "não declarado", e nada se escolhe por omissão (217).
+        "callAttendance": None,
+        "callAttendanceEventId": None,
     }
 
 

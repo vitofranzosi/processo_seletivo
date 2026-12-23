@@ -10,11 +10,15 @@ from datetime import datetime
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from processo_seletivo.convocacao.domain import forma_de_atender as dominio_do_atendimento
 from processo_seletivo.convocacao.domain import orientacao as dominio
 from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
     NAO_SE_APLICA,
     aplicabilidade,
+)
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDEM_FORA_DO_PORTAL,
 )
 from processo_seletivo.requerimentos.domain import nomes as requerimento_nomes
 from processo_seletivo.requerimentos.domain.disponibilidade import momento_declarado
@@ -47,19 +51,56 @@ def pede_por_aqui(versao, inscricoes):
     )
 
 
-def gravar(
-    orientacao, *, edital, perfil_id, versao, vencimento, inscricoes, regulariza, actor, agora
+def conferir(
+    orientacao, *, perfil_id, versao, vencimento, inscricoes, regulariza, conteudo_da_raiz=None
 ):
-    """A linha do ato, ou `None` sem orientação. Levanta a recusa antes de gravar qualquer coisa."""
-    from processo_seletivo.convocacao.models import OrientacaoDeAtendimento
+    """O que a comissão disse, conferido contra o que o Edital declara (217, FR-12030 a FR-12036).
 
-    if orientacao is None:
+    `conteudo_da_raiz` é o da versão que a chamada citou, na correção: a forma é a dela, e uma
+    Retificação posterior não a muda (FR-12037).
+    """
+    atendimento = dominio_do_atendimento.efetivo(
+        da_raiz=conteudo_da_raiz if conteudo_da_raiz is not None else versao.content,
+        vigente=versao.content,
+        perfil_id=perfil_id,
+        regulariza=regulariza,
+        vencimento=vencimento,
+    )
+    if orientacao is None and not atendimento.a_comissao_diz:
         return None
-    conferida = dominio.conferir(
+    return dominio_do_atendimento.conferir(
+        atendimento,
         orientacao,
         vencimento=vencimento,
         pede_por_aqui=pede_por_aqui(versao, inscricoes),
         regulariza=regulariza,
+    )
+
+
+def gravar(
+    orientacao,
+    *,
+    edital,
+    perfil_id,
+    versao,
+    vencimento,
+    inscricoes,
+    regulariza,
+    actor,
+    agora,
+    conteudo_da_raiz=None,
+):
+    """A linha do ato, ou `None` sem orientação. Levanta a recusa antes de gravar qualquer coisa."""
+    from processo_seletivo.convocacao.models import OrientacaoDeAtendimento
+
+    conferida = conferir(
+        orientacao,
+        perfil_id=perfil_id,
+        versao=versao,
+        vencimento=vencimento,
+        inscricoes=inscricoes,
+        regulariza=regulariza,
+        conteudo_da_raiz=conteudo_da_raiz,
     )
     if conferida is None:
         return None
@@ -119,6 +160,13 @@ def de_partida(*, edital, versao, perfil_id, evento_id=""):
     Cronograma diz onde e quando, e não que a pessoa precisa ir.
     """
     anterior = anterior_do_perfil(edital, perfil_id)
+    # **Só a resposta que ainda cabe** (217): declarada a forma no Edital, a que a comissão escolhia
+    # antes não volta marcada; e o complemento de antes não serve de escolha.
+    do_edital = dominio_do_atendimento.forma_declarada(versao.content, perfil_id) in (
+        ATENDEM_FORA_DO_PORTAL
+    )
+    if anterior is not None and (anterior.tipo == dominio.DO_EDITAL) != do_edital:
+        anterior = None
     partida = dominio.sem_as_datas(anterior) or dominio.Orientacao()
     # O local da última vez cede ao do Evento de agora: é ele que o Cronograma publica.
     if evento_id and (local := (do_evento(versao, evento_id) or {}).get("local")):
@@ -164,6 +212,7 @@ def _minuto(instante: datetime):
 __all__ = [
     "anterior_do_perfil",
     "com_o_evento",
+    "conferir",
     "de_partida",
     "difere_do_evento",
     "do_evento",

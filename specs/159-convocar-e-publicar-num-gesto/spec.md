@@ -175,6 +175,9 @@ já publicada sai marcada como correção da publicação anterior, e a anterior
   implementação dela; o texto acima é a redação anterior.)* Os rótulos são os da FR-11931; a publicação
   da relação, na mensagem individual, está na lista do que acontece ao confirmar, e não no botão
   (FR-11930).
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* O lugar é o do Edital, quando ele o declara,
+  e o ato não o pergunta (FR-12039).
 - **FR-6804**: Sem autoridade vigente na unidade do Edital, a conferência MUST NOT oferecer a
   confirmação que publicaria, e MUST dizer por quê.
 

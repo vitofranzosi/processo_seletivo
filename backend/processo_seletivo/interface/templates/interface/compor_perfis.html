@@ -1,6 +1,6 @@
 {% extends "interface/compor_base.html" %}{% load interface_extras estaticos %}
 {% block etapa_titulo %}Perfis de Vaga{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/vista.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/vista.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/compor-perfis.css' %}">{% endblock %}
 {% block etapa %}
 <form method="post" id="formulario"
       {% if editavel and ator %}data-rascunho="{{ edital.id }}:{{ etapa }}:{{ ator.subject }}"
@@ -139,6 +139,32 @@
           {% if pendentes.callForm is not None %}<span class="recusa" role="alert" id="pendente-edital-callForm">Esta escolha ainda não foi aplicada. Confira o alcance antes de confirmar.</span>{% endif %}
         </p>
         <p class="campo">
+          <label for="edital-callAttendance">Como a pessoa convocada atende</label>
+          <select id="edital-callAttendance" name="edital-callAttendance" class="como-atende"{% if pendentes.callAttendance is not None %} aria-describedby="pendente-edital-callAttendance"{% endif %}>
+            <option value="">{% if comuns.callAttendance_varia %}Varia entre os Perfis{% else %}Não declarado — a publicação do Edital pede esta resposta{% endif %}</option>
+            <option value="VIA_GPS" {% if comuns.callAttendance == "VIA_GPS" %}selected{% endif %}>Pelo GPS — envia no portal os documentos e o Requerimento pedidos na convocação</option>
+            <option value="IN_PERSON" {% if comuns.callAttendance == "IN_PERSON" %}selected{% endif %}>Pessoalmente — leva os documentos; o portal mostra a lista e não recebe arquivo</option>
+            <option value="OTHER_CHANNEL" {% if comuns.callAttendance == "OTHER_CHANNEL" %}selected{% endif %}>Por outro canal — faz em outro sistema ou por e-mail; o portal não recebe arquivo</option>
+            <option value="NOTHING" {% if comuns.callAttendance == "NOTHING" %}selected{% endif %}>Nada a fazer — valem os documentos da inscrição; nada pode ser pedido na convocação</option>
+            <option value="STATED_IN_CALL" {% if comuns.callAttendance == "STATED_IN_CALL" %}selected{% endif %}>A comissão diz em cada convocação — quem convoca é obrigado a dizer o que fazer</option>
+          </select>
+          <button type="submit" class="acao" name="aplicar" value="edital:callAttendance"
+                  formnovalidate>Conferir aplicação a todos os Perfis</button>
+          {% if pendentes.callAttendance is not None %}<span class="recusa" role="alert" id="pendente-edital-callAttendance">Esta escolha ainda não foi aplicada. Confira o alcance antes de confirmar.</span>{% endif %}
+        </p>
+        <p class="campo evento-em-que-se-atende">
+          <label for="edital-callAttendanceEventId">Evento do Cronograma em que se atende, se for
+            pessoalmente ou por outro canal</label>
+          <select id="edital-callAttendanceEventId" name="edital-callAttendanceEventId"{% if pendentes.callAttendanceEventId is not None %} aria-describedby="pendente-edital-callAttendanceEventId"{% endif %}>
+            <option value="">{% if comuns.callAttendanceEventId_varia %}Varia entre os Perfis{% else %}Nenhum — a comissão informa o local em cada convocação{% endif %}</option>
+            {% for id, rotulo in eventos_do_atendimento %}<option value="{{ id }}" {% if comuns.callAttendanceEventId == id %}selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="acao" name="aplicar" value="edital:callAttendanceEventId"
+                  formnovalidate>Conferir aplicação a todos os Perfis</button>
+          {% if pendentes.callAttendanceEventId is not None %}<span class="recusa" role="alert" id="pendente-edital-callAttendanceEventId">Esta escolha ainda não foi aplicada. Confira o alcance antes de confirmar.</span>{% endif %}
+        </p>
+        <p class="campo">
           <label for="edital-vacancyReversion">Reverter vaga reservada não preenchida para a ampla concorrência</label>
           <select id="edital-vacancyReversion" name="edital-vacancyReversion"{% if pendentes.vacancyReversion is not None %} aria-describedby="pendente-edital-vacancyReversion"{% endif %}>
             <option value="">{% if comuns.vacancyReversion_varia %}Varia entre os Perfis{% else %}Não reverte{% endif %}</option>
@@ -148,6 +174,30 @@
           <button type="submit" class="acao" name="aplicar" value="edital:vacancyReversion"
                   formnovalidate>Conferir aplicação a todos os Perfis</button>
           {% if pendentes.vacancyReversion is not None %}<span class="recusa" role="alert" id="pendente-edital-vacancyReversion">Esta escolha ainda não foi aplicada. Confira o alcance antes de confirmar.</span>{% endif %}
+        </p>
+      </div>
+    </fieldset>
+    {% endif %}
+    {% comment %}
+    **Onde a convocação é publicada** (217, FR-12006). Do Edital, e não do Perfil: ele tem uma página
+    só. Fica fora do bloco acima porque existe também com um Perfil, e some, por CSS, quando nenhum
+    Perfil convoca por publicação.
+    {% endcomment %}
+    {% if editavel %}
+    <fieldset class="linha" id="lugar-da-convocacao">
+      <legend>Onde a convocação é publicada, se for por publicação</legend>
+      <div class="campos">
+        <p class="campo">
+          <label for="edital-callVenue">Lugar da publicação</label>
+          <select id="edital-callVenue" name="edital-callVenue">
+            <option value="">Não declarado — a publicação do Edital pede esta resposta</option>
+            <option value="GPS" {% if lugar_da_convocacao.callVenue == "GPS" %}selected{% endif %}>Na página desta seleção, no GPS</option>
+            <option value="OTHER" {% if lugar_da_convocacao.callVenue == "OTHER" %}selected{% endif %}>Em outro endereço oficial</option>
+          </select>
+        </p>
+        <p class="campo endereco-da-convocacao">
+          <label for="edital-callVenueAddress">Endereço oficial, se for em outro lugar</label>
+          <input type="text" id="edital-callVenueAddress" name="edital-callVenueAddress" maxlength="500" value="{{ lugar_da_convocacao.callVenueAddress|default:'' }}">
         </p>
       </div>
     </fieldset>

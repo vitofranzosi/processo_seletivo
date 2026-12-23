@@ -184,6 +184,7 @@ def test_o_setor_designado_ve_exportar_com_quantas_aguardam(client, formalizacao
 # --- US5: o Edital antes da publicação ------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_os_atos_do_edital_vao_a_todo_portador_do_papel_com_quem_iniciou(
     client, api_client, manager_headers, process_payload, seletor_ligado
 ):

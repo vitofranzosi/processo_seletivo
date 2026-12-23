@@ -15,7 +15,8 @@ from processo_seletivo.processos.models import Edital
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.interface.conftest import identificar
 
-pytestmark = pytest.mark.django_db(transaction=True)
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.usefixtures("de_antes_da_217")]
 
 
 def _ate(api_client, manager_headers, process_payload, *, parar_em, quem_homologa="bruno"):

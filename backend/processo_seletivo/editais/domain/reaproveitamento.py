@@ -17,6 +17,9 @@ from django.utils.dateparse import parse_datetime
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.editais.domain import grupos, residencia
 from processo_seletivo.editais.domain import secoes as secoes_do_catalogo
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDEM_FORA_DO_PORTAL,
+)
 
 # O que o conteúdo publicado carrega e o rascunho não grava. Não é conveniência: `replace_draft`
 # **preserva** campos que nenhuma etapa do assistente desenha, para que gravar uma etapa não apague
@@ -160,6 +163,14 @@ def remapear(conteudo, mapa):
         novo_perfil["generalCompetitionModalityId"] = trocar(
             perfil.get("generalCompetitionModalityId"), "generalCompetitionModalityId"
         )
+        # **E o Evento em que se atende a convocação** (217), só quando a resposta o usa: mudada a
+        # resposta por Retificação, o apontamento antigo pode nomear Evento que já saiu.
+        if "callAttendanceEventId" in perfil:
+            novo_perfil["callAttendanceEventId"] = (
+                trocar(perfil["callAttendanceEventId"], "callAttendanceEventId")
+                if perfil.get("callAttendance") in ATENDEM_FORA_DO_PORTAL
+                else None
+            )
         # **E a sequência de convocação** (184), pela razão do quadro: cada posição é a identidade
         # de uma Modalidade, e sem a troca o Edital reaproveitado destinaria vaga a recorte do
         # Edital anterior. `None` é a linha geral, e atravessa intocado.
@@ -474,4 +485,8 @@ def configuracao_da_inscricao(conteudo):
         # Se o certame pergunta onde o candidato mora (205, FR-10909). A origem anterior à pergunta
         # não a fazia, e copia "não": é o que ela publicou.
         "solicita_municipio": residencia.solicita(conteudo),
+        # Onde a convocação é publicada (217). A origem anterior à pergunta copia "não declarado", e
+        # a publicação do destino a cobra.
+        "lugar_da_convocacao": conteudo.get("callVenue") or "",
+        "endereco_da_convocacao": conteudo.get("callVenueAddress") or "",
     }

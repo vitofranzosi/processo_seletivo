@@ -16,6 +16,7 @@
     {% if c.nao_se_aplica %}<li><strong>{{ c.nao_se_aplica }}</strong>Não se aplica após análise</li>{% endif %}
   </ul>
   {% endwith %}
+{% if not leitura.recebe_arquivo %}<p class="nota">O Edital manda apresentar estes documentos {% if linha.resposta.atendimento.presencial %}pessoalmente{% else %}por outro canal{% endif %}. O portal não os recebe, e o aceite não depende de conferência. Só se confere aqui o que veio da inscrição.</p>{% endif %}
 <p class="aviso" role="status"><strong>{{ rotulo_documental }}</strong>{% if desfecho %} — {{ desfecho.get_especie_display }}, registrado em {{ desfecho.registrado_em|date:"d/m/Y H:i" }}{% endif %}</p>
 {% if leitura.pendencias_para_incluir and not desfecho %}
 <p class="nota">Aceite e regularização ainda não podem ser registrados: falta conferir como conforme, ou como não se aplica quando o Edital publicou a condição — {% for lido in leitura.pendencias_para_incluir %}{{ lido.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>

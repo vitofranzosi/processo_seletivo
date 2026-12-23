@@ -81,6 +81,7 @@ def test_a_previa_nao_fala_do_assunto_quando_nao_ha_o_que_dizer(
     assert "O que o documento não consegue imprimir" not in html
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db
 @pytest.mark.integration
 def test_a_submissao_e_recusada_e_a_revisao_leva_ao_perfil(

@@ -144,6 +144,41 @@ def passo_da_chamada(
     return Passo(AGUARDANDO_RESPOSTA, frase, "espera")
 
 
+def retificadas_depois(linhas, versao):
+    """`{"local": linhas, "forma": linhas}` das chamadas em aberto que o Edital vigente já não diz
+    igual, ou `None` (217, FR-12038).
+
+    **A forma vem antes**: mudada ela, o local novo não serve a quem segue a anterior, e mandar
+    corrigir não resolveria (FR-12037). Sem consulta: o que cada chamada mostra já está na resposta.
+    """
+    from processo_seletivo.convocacao.domain import forma_de_atender as dominio
+
+    local, forma = [], []
+    for linha in linhas:
+        lido = getattr(linha.get("resposta"), "atendimento", None)
+        if lido is None or linha["desfecho"] is not None or linha.get("renuncia") is not None:
+            continue
+        convocacao = linha["convocacao"]
+        if dominio.forma_declarada(versao.content, convocacao.perfil_id) != lido.declarada:
+            forma.append(linha)
+            continue
+        if not lido.admite_complemento:
+            continue
+        agora = dominio.efetivo(
+            da_raiz=versao.content,
+            vigente=versao.content,
+            perfil_id=convocacao.perfil_id,
+            vencimento=convocacao.vencimento,
+        )
+        if (agora.local_do_edital or lido.local_do_edital) and (
+            agora.orientacao.local != lido.orientacao.local
+            or agora.periodo_do_edital
+            and agora.orientacao.inicio != lido.orientacao.inicio
+        ):
+            local.append(linha)
+    return {"local": local, "forma": forma} if local or forma else None
+
+
 def _passo_da_conferencia(documentos):
     """O que a comissão tem a conferir nesta chamada, ou `None`."""
     if documentos is None:

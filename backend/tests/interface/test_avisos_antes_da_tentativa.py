@@ -80,6 +80,7 @@ def test_sem_prazo_em_curso_a_tela_nao_inventa_aviso(
 # ------------------------------------------------------- homologar o que a própria pessoa fez
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_homologar_avisa_que_a_publicacao_ficara_com_outra_pessoa(
     client, seletor_ligado, api_client, manager_headers, process_payload
 ):

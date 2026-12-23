@@ -98,6 +98,19 @@ class Edital(models.Model):
     # se pergunta — na inscrição ou no Requerimento — não se grava aqui: decorre do momento do
     # requerimento, e quem responde é `editais/domain/residencia.py`.
     solicita_municipio = models.BooleanField(default=False)
+    # **Onde a convocação é publicada** (217, FR-12006). Do Edital, e não do Perfil: ele tem uma
+    # página só. Vazio é "não declarado", na grafia do requerimento acima; o endereço só vale com a
+    # segunda resposta.
+    lugar_da_convocacao = models.CharField(
+        max_length=16,
+        blank=True,
+        default="",
+        choices=[
+            ("GPS", "Na página desta seleção, no GPS"),
+            ("OTHER", "Em outro endereço oficial"),
+        ],
+    )
+    endereco_da_convocacao = models.CharField(max_length=500, blank=True, default="")
     # O método do sorteio comum a este Edital (030, FR-429). **`{}` significa não declarado**, como
     # no marco — Edital sem sorteio nunca o preenche, e Edital publicado antes desta feature não o
     # tem: cada marco dele continua carregando o método literal, e a resolução só alcança marco

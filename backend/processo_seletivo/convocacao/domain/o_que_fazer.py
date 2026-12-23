@@ -1,6 +1,6 @@
 """O que a pessoa convocada precisa fazer, em frases (214, D-002).
 
-**Uma fonte só.** A página da convocação, o acompanhamento e, na Entrega B, o e-mail dizem a
+**Uma fonte só.** A página da convocação, o acompanhamento e o e-mail dizem a
 mesma obrigação. Escrita em cada lugar, a mesma convocação pedia "siga as instruções do Edital" numa
 tela e um Requerimento na outra.
 

@@ -173,6 +173,10 @@ def perfil(identificador, sigla, nome, *, modalidades=(), requisitos=(), fatos=(
         # corta, e quem corta sem forma não publica. O acervo sem forma continua a um `None` de
         # distância, para quem o testa.
         "callForm": "PUBLICATION",
+        # As da versão 32 (217): quem corta diz como a pessoa convocada atende. *A comissão diz em
+        # cada convocação* é a resposta que não depende do que o resto deste conteúdo pede.
+        "callAttendance": "STATED_IN_CALL",
+        "callAttendanceEventId": None,
     }
 
 
@@ -251,6 +255,9 @@ def conteudo_normativo():
             anexo(ANEXO["A"], "ANEXO I — REQUERIMENTO DE INSCRIÇÃO", 1, ARTEFATO["A"]),
             anexo(ANEXO["B"], "ANEXO II — AUTODECLARAÇÃO ÉTNICO-RACIAL", 2, ARTEFATO["B"]),
         ],
+        # Onde a convocação é publicada (217), porque estes Perfis convocam por publicação.
+        "callVenue": "GPS",
+        "callVenueAddress": "",
     }
 
 
@@ -322,7 +329,11 @@ def rascunho_publicavel():
                 for chave, valor in modalidade_["normativeRule"].items()
                 if valor not in ({}, None)
             }
-    return {"profiles": base["profiles"], "schedule": base["schedule"]}
+    return {
+        "profiles": base["profiles"],
+        "schedule": base["schedule"],
+        "callVenue": base["callVenue"],
+    }
 
 
 def rascunho_com_etapas():
@@ -541,11 +552,16 @@ def rascunho_completo():
     # declarado em `EVENTO_PUBLICADO` — nenhum teste acusava, porque o guarda confere coleções e
     # não campos. É o canário 1 da feature (FR-305).
     base["schedule"][1]["location"] = "Campus Serra — Auditório"
+    base["callVenue"] = "OTHER"
+    base["callVenueAddress"] = "https://cefor.ifes.edu.br/processo-seletivo"
     for perfil_ in base["profiles"]:
         # Sempre presentes no conteúdo publicado desde os degraus 13 a 15; declarados aqui com
         # **valor**, e não com a grafia da ausência, porque o que a travessia não encontra não é
         # classificado.
         perfil_["callForm"] = "PUBLICATION"
+        # Pessoalmente, no Evento que tem local (217): é a resposta que preenche os dois campos.
+        perfil_["callAttendance"] = "IN_PERSON"
+        perfil_["callAttendanceEventId"] = base["schedule"][1]["id"]
         perfil_["classificationInformation"] = {"criterio": "A ordem sai da soma ponderada."}
         perfil_["callInformation"] = {"forma": "A convocação segue a ordem publicada."}
     principal = base["profiles"][0]

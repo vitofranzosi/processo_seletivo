@@ -54,6 +54,7 @@ def test_draft_response_has_etag(api_client, manager_headers, process_payload):
     assert response["ETag"] == '"2"'
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.contract
 def test_submission_returns_warnings_so_the_responsible_can_decide(

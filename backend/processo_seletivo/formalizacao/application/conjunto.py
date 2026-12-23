@@ -155,7 +155,7 @@ def _instante_do_envio(fonte):
     return getattr(fonte, "apresentado_em", None) or getattr(fonte, "uploaded_at", None)
 
 
-def _da_convocacao(lido, requisito):
+def _da_convocacao(lido, requisito, *, recebe_arquivo=True):
     """O documento de um item da lista, pela conferência vigente sobre a apresentação vigente."""
     base = {
         "requisito_id": str(lido.item.requisito_id),
@@ -180,7 +180,9 @@ def _da_convocacao(lido, requisito):
             **base,
         )
     if apresentacao is None:
-        return Documento(situacao=nomes.NAO_APRESENTADO, **base)
+        return Documento(
+            situacao=nomes.NAO_APRESENTADO if recebe_arquivo else nomes.FORA_DO_PORTAL, **base
+        )
     if (
         conferencia is None
         or conferencia.resultado != ConferenciaDeDocumento.Resultado.CONFORME
@@ -380,7 +382,11 @@ def aptos(
         documentos = []
         if requisitos:
             da_convocacao = [
-                _da_convocacao(lido, requisitos.get(str(lido.item.requisito_id)))
+                _da_convocacao(
+                    lido,
+                    requisitos.get(str(lido.item.requisito_id)),
+                    recebe_arquivo=leituras[raiz.id].recebe_arquivo,
+                )
                 for lido in getattr(leituras.get(raiz.id), "itens", [])
                 if str(lido.item.requisito_id) in requisitos
             ]

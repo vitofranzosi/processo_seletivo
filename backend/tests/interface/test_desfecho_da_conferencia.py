@@ -66,6 +66,7 @@ def _submeter_pela_tela(client, edital):
     return client.post(url, {"chave_idempotencia": confirmacao.context["chave_idempotencia"]})
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db
 def test_a_informacao_aparece_no_detalhe_depois_de_submeter(
     client, seletor_ligado, em_elaboracao, caixa
@@ -84,6 +85,7 @@ def test_a_informacao_aparece_no_detalhe_depois_de_submeter(
     assert "não é verificada pela Caixa" in trecho
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db
 def test_a_advertencia_aparece_no_detalhe(client, seletor_ligado, em_elaboracao, caixa):
     caixa.fora_do_ar()

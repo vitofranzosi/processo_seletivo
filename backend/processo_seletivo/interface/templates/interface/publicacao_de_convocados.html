@@ -101,7 +101,9 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
     {% for recorte in previa.recortes %}{% if recorte.escolhido %}<input type="hidden" name="recorte" value="{{ recorte.chave }}">
     {% endif %}{% endfor %}
     {% include "interface/_quem_assina.html" with escolha=escolha_da_autoridade sufixo="da-publicacao" obrigatoria=True %}
-    {% if previa.convoca %}
+    {% if previa.convoca and lugar_do_edital %}
+    <p class="nota"><strong>Veículo da convocação:</strong> {% if lugar_do_edital.no_gps %}a página desta seleção, no GPS{% else %}{{ lugar_do_edital.endereco }}. Publique lá e registre a publicação na tela da convocação{% endif %}. Definido no Edital: {{ lugar_do_edital.item }}.</p>
+    {% elif previa.convoca %}
     <p class="campo largo">
       <label for="declaracao_do_veiculo">Onde o Edital admite a página pública do GPS como veículo da convocação <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input type="text" id="declaracao_do_veiculo" name="declaracao_do_veiculo" value="{{ declaracao }}" required aria-required="true" aria-describedby="ajuda-declaracao-do-veiculo" placeholder="por exemplo, item 7.2 do Edital">

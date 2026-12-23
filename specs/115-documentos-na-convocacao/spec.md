@@ -535,6 +535,9 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   
   A seção atual MUST listar só os documentos da inscrição. Edital já publicado MUST NOT ser
   regenerado.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* A frase que apresenta os documentos da
+  convocação acompanha a forma de atender que o Edital declara (FR-12021). Sem declaração, continua a de cima.
 - **FR-3570**: A Retificação MUST oferecer, para o documento da convocação, os mesmos campos
   retificáveis que oferece para o da inscrição, e MUST NOT oferecer o momento nem o aproveitamento.
   Ela continua sem acrescentar nem remover Documento Exigido, como hoje.
@@ -677,6 +680,10 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   que o conferente a tenha aberto (FR-4460 da `131`). O motivo do pendente e do não se aplica precisa
   ter ao menos uma palavra (FR-4458 da `131`). Item excluído pelo recorte não se confere (FR-4464 da
   `131`). A redação acima fica como estava.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Na entrega pessoal, a conferência é o
+  recebimento da `217`: *conforme* sem apresentação, com a marca de recebimento pessoal (FR-12062). Nas outras
+  formas, *conforme* continua exigindo apresentação.
 - **FR-3586**: A conferência MUST ser append-only. A mais recente do item prevalece, e as anteriores
   continuam legíveis. Uma conferência que substitui outra sobre a **mesma** apresentação MUST exigir
   motivo. *Revista pela `131` em 07/11/2026:* também a que substitui um *não se aplica*, ou que
@@ -746,6 +753,9 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   > Requerimento de Matrícula, o aceite e a regularização são recusados também enquanto ele não estiver
   > enviado, qualquer que seja a situação dos documentos, com código próprio e sem ciência que
   > dispense. A redação acima fica preservada.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Onde o portal não recebe arquivo, só o item
+  registrado como pendente impede (FR-12053).
 - **FR-4401** *(correção de 07/11/2026)*: O aceite e a regularização MUST ser recusados também quando
   a **versão da chamada** pede à pessoa um documento na convocação, obrigatório ou facultativo, e a
   lista da chamada não tem o item dele. A recusa:

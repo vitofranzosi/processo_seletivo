@@ -292,9 +292,12 @@ DOCUMENTOS_PARA_CONFERIR = "PARA_CONFERIR"
 DOCUMENTOS_COM_PENDENCIA = "COM_PENDENCIA"
 DOCUMENTOS_AGUARDANDO = "AGUARDANDO_DOCUMENTACAO"
 DOCUMENTOS_PRONTA = "PRONTA_PARA_DECIDIR"
+# Os documentos são apresentados fora do portal, e o sistema não os acompanha (217, FR-12057).
+DOCUMENTOS_FORA_DO_PORTAL = "FORA_DO_PORTAL"
 
 # Recusas.
 DOCUMENTOS_NAO_CONFERIDOS = "documentos_nao_conferidos"
+DOCUMENTO_NAO_E_ENVIADO_PELO_PORTAL = "documento_nao_e_enviado_pelo_portal"
 # A lista da chamada não tem o que a versão dela pede à pessoa — defeito do registro, e não
 # pendência de quem foi convocado.
 LISTA_DA_CONVOCACAO_INCOMPLETA = "lista_da_convocacao_incompleta"

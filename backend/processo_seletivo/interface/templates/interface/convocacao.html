@@ -261,12 +261,12 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
     mostra o que será público e o efeito; o registro de sempre continua aqui, para o Edital que manda
     publicar em outro lugar.
     {% endcomment %}
-    <p class="acoes"><a class="botao" href="{{ publicar_no_gps }}">Publicar no GPS</a> <span class="ajuda">A relação vai para a página pública da seleção, com documento oficial, quando o Edital admite o GPS como veículo. A prévia vem antes, e nada é publicado sem a sua confirmação.</span></p>
+    {% if not lugar_do_edital or lugar_do_edital.no_gps %}<p class="acoes"><a class="botao" href="{{ publicar_no_gps }}">Publicar no GPS</a> <span class="ajuda">A relação vai para a página pública da seleção, com documento oficial, quando o Edital admite o GPS como veículo. A prévia vem antes, e nada é publicado sem a sua confirmação.</span></p>{% endif %}
     <p class="rotulo-da-alternativa"><strong>Publicada fora do GPS?</strong> Registre onde e quando.</p>
     <p class="campo">
       <label for="publicacao-pendentes">Onde e quando a lista foi publicada</label>
       <input type="text" id="publicacao-pendentes" name="referencia_da_publicacao" required aria-describedby="ajuda-publicacao-pendentes">
-      <span class="ajuda" id="ajuda-publicacao-pendentes">O sistema não publica no site do certame. Publique a lista acima e diga onde e quando — por exemplo, “site do Cefor, 13/09/2026”. O prazo de todas corre a partir dela.</span>
+      <span class="ajuda" id="ajuda-publicacao-pendentes">O sistema não publica no site do certame. Publique a lista acima e diga onde e quando — por exemplo, “site do Cefor, 13/09/2026”. O prazo de todas corre a partir dela.{% if lugar_do_edital.endereco %} O Edital manda publicar em {{ lugar_do_edital.endereco }}.{% endif %}</span>
     </p>
     <p class="nota">{% include "interface/_quem_sera_avisado.html" with previsao=pendentes.avisos %}</p>
     {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade registro=True sufixo="pendentes" %}
@@ -277,6 +277,14 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
     {% endif %}
   </form>
 </section>
+{% endif %}
+{% if pode_emitir and atendimento_retificado %}
+{% comment %} A Retificação não alcança a chamada feita (217, FR-12038): avisa, e não corrige sozinha. {% endcomment %}
+<div class="aviso" role="status">
+  {% if atendimento_retificado.local %}<p>O Edital mudou o local ou o período de atendimento depois {{ atendimento_retificado.local|length|plural:"desta convocação. Ela continua mostrando o anterior,destas convocações. Elas continuam mostrando o anterior" }}. Para atualizar, corrija cada uma:</p>
+  <ul>{% for linha in atendimento_retificado.local %}<li><a href="#convocacao-{{ linha.convocacao.id }}">{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if atendimento_retificado.forma %}<p>O Edital mudou como se atende. {{ atendimento_retificado.forma|length|plural:"Esta convocação segue,Estas convocações seguem" }} a forma anterior até o resultado: {% for linha in atendimento_retificado.forma %}<a href="#convocacao-{{ linha.convocacao.id }}">{{ linha.inscricao.protocolo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+</div>
 {% endif %}
 {% if pode_emitir and pendentes.indeterminadas %}
 {% comment %}
@@ -493,7 +501,8 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     Os documentos que a chamada pede, quando pede algum (115, FR-3607). Sem eles, a linha é a de
     antes. "Apto para formalização" é o que o desfecho que inclui afirma, e nada além (D-005).
     {% endcomment %}
-    {% if linha.documentos %}
+    {% if linha.atende_no_edital %}<p class="nota"><strong>{{ linha.atende_no_edital }}</strong> Definido no Edital.{% if linha.documentos and confere and linha.resposta.espera_a_comissao %} <a href="{% url 'interface:documentos-da-convocacao' edital.id marco_id linha.convocacao.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Conferir o que veio da inscrição</a>{% endif %}</p>
+    {% elif linha.documentos %}
     {% comment %}
     **Conformes e "não se aplica" em números separados** (131, FR-4466, UX-301): somados, *"3 de 4
     conferidos"* dizia o mesmo de três conformes e de três afastados.

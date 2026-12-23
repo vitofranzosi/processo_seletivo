@@ -23,6 +23,20 @@ FORMA_DE_CONVOCACAO = {
     "INDIVIDUAL_MESSAGE": "por mensagem individual",
 }
 
+#: Como a pessoa convocada atende (217, FR-12025), na voz de quem pergunta.
+FORMA_DE_ATENDER = {
+    "VIA_GPS": "pela área do candidato",
+    "IN_PERSON": "pessoalmente",
+    "OTHER_CHANNEL": "por outro canal, fora da área do candidato",
+    "NOTHING": "não é preciso fazer nada",
+    "STATED_IN_CALL": "a comissão diz em cada convocação",
+}
+
+LUGAR_DA_CONVOCACAO = {
+    "GPS": "na página deste processo seletivo",
+    "OTHER": "em outro endereço oficial",
+}
+
 MOMENTO_DO_REQUERIMENTO = {
     "AT_ENROLLMENT": "no ato da inscrição",
     "AT_CALL": "na convocação",

@@ -71,6 +71,16 @@ SITUACOES = {
 
 
 @register.filter
+def forma_de_atender(forma):
+    """*"Pessoalmente"*, a palavra que o Edital publicado usa (217)."""
+    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+        forma_de_atender_por_extenso,
+    )
+
+    return forma_de_atender_por_extenso(forma)
+
+
+@register.filter
 def nao_chegaram(resposta):
     """*"chegaram: Certidão, Histórico e o Requerimento de Matrícula"* (211, FR-11512, UX-3100).
 

@@ -28,7 +28,12 @@ from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.convocacao.application.avisar import avisar, frase_da_trilha
 from processo_seletivo.convocacao.application.comunicar import COMUNICAR
 from processo_seletivo.convocacao.application.convocar import _edital_do_processo
-from processo_seletivo.convocacao.application.lugar import primeira_com_o_item
+from processo_seletivo.convocacao.application.forma_de_atender import das_convocacoes
+from processo_seletivo.convocacao.application.lugar import (
+    GPS,
+    conferir_com_o_edital,
+    primeira_com_o_item,
+)
 from processo_seletivo.convocacao.application.selectors import (
     desfecho_de,
     envio_de,
@@ -109,6 +114,9 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
         # Edital. A cadeia inteira continua em `por_id`, para a marca de correção (FR-6817).
         em_vigor = [c for c in em_vigor if str(c.id) in do_gesto]
     versoes = VersaoConsolidada.objects.in_bulk({c.versao_id for c in em_vigor})
+    # Como atender, pelo que o Edital declara e a comissão acrescentou (217, FR-12074): é o texto
+    # que a relação congela.
+    atendimentos = das_convocacoes(em_vigor, versoes=versoes)
     identidades = identidades_de({c.inscricao_id for c in em_vigor})
     indeterminadas = _com_emissao_indeterminada(
         c.id for c in em_vigor if envio_de(c) is None and desfecho_de(c) is None
@@ -177,7 +185,9 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
                     "nome": pessoa["nome"] or "",
                     "protocolo": pessoa["protocolo"] or "",
                     "corrige": _corrige(convocacao, por_id, numero_de),
-                    "orientacao": da_orientacao.para_o_publico(convocacao.orientacao),
+                    "orientacao": da_orientacao.para_o_publico(
+                        atendimentos[convocacao.id].orientacao
+                    ),
                 },
             }
         )
@@ -376,6 +386,14 @@ def publicar_convocados(
                 NADA_A_PUBLICAR,
                 "Não há convocação a publicar nas vagas e listas escolhidas.",
                 409,
+            )
+        if previa["convoca"]:
+            # O item escrito pelo sistema, quando o Edital declara o lugar (217, FR-12039); e a
+            # recusa, quando o lugar que ele declara é outro.
+            _, declaracao = conferir_com_o_edital(
+                effective_version(edital_id=edital.id, at=agora),
+                veiculo=GPS,
+                declaracao=declaracao,
             )
         if previa["convoca"] and not declaracao:
             raise DomainError(

@@ -65,6 +65,7 @@ def test_o_hash_do_conteudo_homologado_antes_nao_muda(
     assert Publicacao.objects.get(edital=edital).content_hash == revisao.content_hash
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_o_homologado_antes_da_troca_e_recusado_na_publicacao(
     api_client, manager_headers, process_payload, monkeypatch
 ):

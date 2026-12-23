@@ -64,6 +64,8 @@ NAO_SE_APLICA = "NAO_SE_APLICA"
 # (FR-3687 da `117`).
 NAO_SE_APLICA_APOS_ANALISE = "NAO_SE_APLICA_APOS_ANALISE"
 NAO_APRESENTADO = "NAO_APRESENTADO"
+# O Edital manda apresentá-lo no local ou por outro canal (217): não há arquivo, e não é falta.
+FORA_DO_PORTAL = "FORA_DO_PORTAL"
 NAO_CONFERIDO = "NAO_CONFERIDO"
 INDISPONIVEL = "INDISPONIVEL"
 INTEGRIDADE = "INTEGRIDADE"
@@ -73,6 +75,7 @@ SITUACOES = (
     NAO_SE_APLICA,
     NAO_SE_APLICA_APOS_ANALISE,
     NAO_APRESENTADO,
+    FORA_DO_PORTAL,
     NAO_CONFERIDO,
     INDISPONIVEL,
     INTEGRIDADE,
@@ -85,6 +88,7 @@ ROTULO_DA_SITUACAO = {
     NAO_SE_APLICA: "não se aplica",
     NAO_SE_APLICA_APOS_ANALISE: "não se aplica após análise",
     NAO_APRESENTADO: "não apresentado",
+    FORA_DO_PORTAL: "apresentado fora do portal, sem arquivo no sistema",
     NAO_CONFERIDO: "não conferido",
     INDISPONIVEL: "arquivo indisponível",
     INTEGRIDADE: "arquivo diferente do conferido",

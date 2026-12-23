@@ -47,6 +47,7 @@ from processo_seletivo.interface.origens import Rotulada
 from processo_seletivo.interface.templatetags.interface_extras import contagem, plural, pontuacao
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     criterio_com_a_ausencia,
+    forma_de_atender_por_extenso,
     forma_de_convocacao_por_extenso,
     por_identificador,
 )
@@ -242,6 +243,20 @@ def _perfil(perfil, snapshot):
             else origens.da_forma_de_convocacao(perfil, (snapshot or {}).get("profiles") or []),
         )
     )
+    gesto = origens.gesto_do_campo(_alcance_dos_gestos(snapshot), perfil, "callAttendance")
+    linhas.append(
+        origens.com_origem(
+            Rotulada(
+                "Como a pessoa convocada atende",
+                forma_de_atender_por_extenso(perfil.get("callAttendance")),
+            ),
+            origens.frase_do_gesto(gesto)
+            if gesto
+            else origens.da_forma_de_convocacao(
+                perfil, (snapshot or {}).get("profiles") or [], "callAttendance"
+            ),
+        )
+    )
     # Os fatos, com o código: é por ele que os critérios de desempate os alcançam, e é ele que
     # identifica o mesmo fato em dois Perfis.
     for fato in perfil.get("declaredFacts") or []:
@@ -289,6 +304,8 @@ def frase_da_sequencia(perfil, sequencia):
 #: com que `_perfil` os lê, para que a prévia e a conferência digam a mesma coisa.
 ROTULO_DO_CAMPO_DO_PERFIL = {
     "callForm": "Como a convocação é comunicada",
+    "callAttendance": "Como a pessoa convocada atende",
+    "callAttendanceEventId": "Evento em que se atende a convocação",
     "vacancyReversion": "Reverter vaga reservada não preenchida para a ampla concorrência",
 }
 
@@ -1104,6 +1121,8 @@ _LIDOS_POR_COLECAO = {
         "matriculationRequest/moment",
         "matriculationRequest/declarationText",
         "requestsResidenceMunicipality",
+        "callVenue",
+        "callVenueAddress",
         *(f"drawMethod/{campo}" for campo in _METODO_LIDO),
         "validity/anchor",
         "validity/duration/amount",
@@ -1127,6 +1146,8 @@ _LIDOS_POR_COLECAO = {
         "convocationSequence/positions",
         "convocationSequence/endRule",
         "callForm",
+        "callAttendance",
+        "callAttendanceEventId",
     ),
     "competitionModalities": (
         "code",
@@ -1337,6 +1358,50 @@ def _municipio_do_candidato(snapshot):
     ]
 
 
+def _o_que_a_pessoa_convocada_le(snapshot):
+    """O lugar, a forma de atender e o que a página dirá, ao lado do texto (217, FR-12008).
+
+    **O sistema não confere o texto, e é por isso que o põe ao lado** (FR-12001): o Edital que diz
+    "compareça" e declara "nada a fazer" só uma pessoa percebe, e aqui ela lê as duas coisas juntas,
+    antes de publicar.
+    """
+    from processo_seletivo.convocacao.application import forma_de_atender as atendimento
+    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+        FORMA_POR_PUBLICACAO,
+        LUGAR_OUTRO,
+        ROTULO_DO_LUGAR,
+    )
+
+    perfis = [p for p in snapshot.get("profiles") or [] if isinstance(p, dict)]
+    linhas = []
+    if any(perfil.get("callForm") == FORMA_POR_PUBLICACAO for perfil in perfis):
+        lugar = snapshot.get("callVenue")
+        valor = ROTULO_DO_LUGAR.get(lugar, "não declarado neste Edital")
+        if lugar == LUGAR_OUTRO:
+            valor = f"{valor}: {snapshot.get('callVenueAddress') or 'sem endereço'}"
+        linhas.append(Rotulada("Onde a convocação é publicada", valor))
+    por_texto = {}
+    for perfil in perfis:
+        if texto := atendimento.previa_do_edital(snapshot, perfil):
+            por_texto.setdefault(texto, []).append(perfil.get("code") or "")
+    for texto, codigos in por_texto.items():
+        de_quem = "" if len(codigos) == len(perfis) else f" ({', '.join(codigos)})"
+        linhas.append(Rotulada(f"A pessoa convocada lerá{de_quem}", texto))
+    if not linhas:
+        return []
+    for secao in snapshot.get("sections") or []:
+        texto = catalogo.texto_redigido(secao.get("content"))
+        if secao.get("key") in ("convocacao", "matricula") and texto:
+            linhas.append(Rotulada(f"O texto do Edital em «{secao.get('title') or ''}»", texto))
+    return [
+        {
+            "titulo": "O que a pessoa convocada lerá",
+            "etapa": "perfis",
+            "itens": [{"titulo": "Confira se a página e o texto dizem o mesmo", "linhas": linhas}],
+        }
+    ]
+
+
 def _requerimento_de_matricula(snapshot):
     """O que o Edital passou a exigir do candidato — e o texto que ele vai aceitar (029, T046).
 
@@ -1531,6 +1596,7 @@ def blocos(snapshot, registros=None):
     conferencia.extend(_requerimento_de_matricula(snapshot))
     for compor in BLOCOS:
         conferencia.extend(compor(snapshot))
+    conferencia.extend(_o_que_a_pessoa_convocada_le(snapshot))
     # Depois das seções, na ordem do documento: a regra abre a seção "Prazo de validade", que vem
     # perto do fim (187).
     conferencia.extend(_validade_do_processo_seletivo(snapshot))

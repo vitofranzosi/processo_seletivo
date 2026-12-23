@@ -39,6 +39,8 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
+from tests.fixtures.edital import de_antes_da_pergunta_do_atendimento
+
 ZONA = ZoneInfo("America/Sao_Paulo")
 NUMERO = "61"
 CORRELACAO = "teste-099"
@@ -208,6 +210,7 @@ class _Cenario:
 
     # -- composição e publicação ---------------------------------------------------------------
 
+    @de_antes_da_pergunta_do_atendimento()
     def publicar(self):
         from processo_seletivo.editais.application.draft import replace_draft
         from processo_seletivo.processos.application.commands import (

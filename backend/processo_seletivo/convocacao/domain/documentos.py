@@ -101,7 +101,7 @@ def adverte_sem_impedir(situacao, estado):
     return situacao == FACULTATIVO and estado in (nomes.ITEM_RECEBIDO, nomes.ITEM_COMPLEMENTADO)
 
 
-def estado_da_convocacao(itens, *, decidida):
+def estado_da_convocacao(itens, *, decidida, recebe_arquivo=True):
     """Um dos seis estados da FR-3591, na precedência escrita lá.
 
     `itens` são pares `(item, estado)`; os que não se aplicam pela lista não entram.
@@ -116,6 +116,9 @@ def estado_da_convocacao(itens, *, decidida):
         return nomes.DOCUMENTOS_PARA_CONFERIR
     if nomes.ITEM_PENDENTE in estados:
         return nomes.DOCUMENTOS_COM_PENDENCIA
+    if not recebe_arquivo and nomes.ITEM_A_APRESENTAR in estados:
+        # Ninguém espera envio (217): o que não chegou por aqui pode ter sido entregue no balcão.
+        return nomes.DOCUMENTOS_FORA_DO_PORTAL
     if any(
         item.situacao == OBRIGATORIO and estado == nomes.ITEM_A_APRESENTAR
         for item, estado in pedidos

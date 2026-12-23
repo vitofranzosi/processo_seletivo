@@ -856,7 +856,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 39 com a 204**: a `editais/0039` cria os grupos de prioridade do Edital e diz,
         # no marco, se a ordem os observa e, na Etapa, se é nela que o grupo se comprova (FR-10800,
         # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
-        "editais": 39,
+        # **Sobe para 40 com a 217**: a `editais/0040` diz, no Perfil, como a pessoa convocada
+        # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
+        "editais": 40,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1139,7 +1141,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 39 com a 204**: a `editais/0039` cria os grupos de prioridade do Edital e diz,
         # no marco, se a ordem os observa e, na Etapa, se é nela que o grupo se comprova (FR-10800,
         # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
-        "editais": 39,
+        # **Sobe para 40 com a 217**: a `editais/0040` diz, no Perfil, como a pessoa convocada
+        # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
+        "editais": 40,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se
@@ -1191,7 +1195,8 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 7 com a 205**: a `processos/0007` acrescenta `solicita_municipio` ao Edital —
         # se o certame pergunta em que município o candidato mora. Todo Edital existente fica com
         # "não", que é a verdade sobre ele (205, FR-10900, FR-10905).
-        "processos": 7,
+        # E 8 com a `217`: a `processos/0008` diz, no Edital, onde a convocação é publicada.
+        "processos": 8,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato

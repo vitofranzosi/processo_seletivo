@@ -77,6 +77,20 @@ def sem_trava_em_append_only(request):
         )
 
 
+@pytest.fixture
+def de_antes_da_217():
+    """O caso submete ou publica um Edital que não responde como a pessoa convocada atende (217).
+
+    Para quem leva o rascunho pela API ou pela tela, sem `levar_a_publicacao`, e prova outra coisa:
+    a falta das duas respostas é perdoada, como no acervo, e a contradição continua recusada. **Não
+    é autouse**: o modelo do GPS, a semente e o treinamento têm de declarar, e é aqui que se vê.
+    """
+    from tests.fixtures.edital import de_antes_da_pergunta_do_atendimento
+
+    with de_antes_da_pergunta_do_atendimento():
+        yield
+
+
 @pytest.fixture(autouse=True)
 def caixa():
     """A Loteria Federal que a conferência ouve, em todo caso (116, FR-3651, SC-1099).

@@ -187,6 +187,10 @@ def convocar(
             if anterior is not None
             else _proxima_chamada(contexto, inscricao=inscricao)
         )
+        from processo_seletivo.convocacao.application.documentos import raiz_da_chamada
+
+        # A forma de atender é a da raiz da chamada, na versão e na espécie dela (217, FR-12037).
+        raiz = raiz_da_chamada(anterior) if anterior is not None else None
         convocacao = Convocacao(
             edital=edital,
             perfil_id=perfil,
@@ -210,9 +214,11 @@ def convocar(
                 versao=verificada.versao,
                 vencimento=vencimento,
                 inscricoes=[inscricao],
-                regulariza=especie == nomes.PARA_REGULARIZAR,
+                regulariza=(raiz.especie if raiz is not None else especie)
+                == nomes.PARA_REGULARIZAR,
                 actor=actor,
                 agora=ctx.now,
+                conteudo_da_raiz=raiz.versao.content if raiz is not None else None,
             ),
             criado_por=str(getattr(actor, "subject", actor)),
             criado_em=ctx.now,

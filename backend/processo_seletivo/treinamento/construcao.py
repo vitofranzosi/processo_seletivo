@@ -436,6 +436,14 @@ def metodo_do_sorteio(concurso):
 # ---------------------------------------------------------------------------------------------
 
 
+def como_atende(perfil, documentos):
+    pede = any(
+        documento.get("moment") == "AT_CALL" and documento.get("profileId") in (None, perfil["id"])
+        for documento in documentos
+    )
+    return "VIA_GPS" if pede else "NOTHING"
+
+
 def ator(subject, unidade, *extras):
     """O ator do gerador na unidade, com as permissões do papel dele e as `extras` do passo."""
     return Actor(subject, unidade, frozenset(_PERMISSOES[subject]) | frozenset(extras))
@@ -585,7 +593,14 @@ class Montagem:
                 for ordem, evento in enumerate(sorted(eventos, key=lambda e: e["startAt"]), 1)
             ]
         argumentos = {
-            "profiles": self.remapear(perfis),
+            "profiles": self.remapear(
+                [
+                    # Cada Edital de treinamento diz como a pessoa convocada atende (217): pelo
+                    # portal, quando a convocação pede documento, e nada a fazer, quando não pede.
+                    {"callAttendance": como_atende(perfil, documentos), **perfil}
+                    for perfil in perfis
+                ]
+            ),
             "schedule": self.remapear(eventos),
             "stages": self.remapear([*self._etapas(etapas), *etapas_a_mais]),
             "document_requirements": self.remapear(documentos),

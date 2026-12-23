@@ -186,6 +186,7 @@ class _Contexto:
     """O que todos os textos do gesto leem, em consultas de número fixo."""
 
     def __init__(self, convocacoes, *, edital, referencia, agora, endereco_do_portal, publicacao):
+        from processo_seletivo.convocacao.application.forma_de_atender import das_convocacoes
         from processo_seletivo.convocacao.application.resposta import respostas_das
         from processo_seletivo.convocacao.models import Convocacao
         from processo_seletivo.identidade.application.endereco import enderecos_das_inscricoes
@@ -201,6 +202,11 @@ class _Contexto:
         self.oficial = self._oficial(referencia, publicacao)
         self.enderecos = enderecos_das_inscricoes([c.inscricao for c in convocacoes])
         self.respostas = respostas_das(convocacoes)
+        # Com a leitura de cada pessoa: o título diz o que falta a ela, como a página (217).
+        self.atendimentos = das_convocacoes(
+            convocacoes,
+            leituras={r.documentos.chamada_id: r.documentos for r in self.respostas.values()},
+        )
         # A cadeia inteira de quem corrige: a comunicada pode não ser a imediatamente anterior.
         corrigem = [c.inscricao_id for c in convocacoes if c.convocacao_anterior_id]
         self.da_cadeia = (
@@ -237,7 +243,7 @@ class _Contexto:
             processo=self.conteudo.get("processoTitle") or "",
             passo=passo_no_email(
                 self.respostas[convocacao.id],
-                convocacao.orientacao,
+                self.atendimentos[convocacao.id].orientacao,
                 conteudo=self.conteudo,
                 vencimento=convocacao.vencimento,
                 atendimento=atendimento,
@@ -324,7 +330,8 @@ def passo_no_email(resposta, orientacao, *, conteudo, vencimento, atendimento, f
 
 
 def _passo_do_portal(resposta):
-    pedidos = resposta.documentos.pedidos
+    # O que não se envia por aqui não é passo do portal (217, FR-12057): só o Requerimento fica.
+    pedidos = resposta.documentos.pedidos if resposta.documentos.recebe_arquivo else []
     devidos = [
         lido
         for lido in pedidos
@@ -376,11 +383,13 @@ def _com_a_orientacao(do_portal, orientacao, *, vencimento, fuso, resposta):
     """Onde e quando no e-mail; o que levar, na página (FR-11876)."""
     todas = da_orientacao.linhas(orientacao, vencimento=vencimento, fuso=fuso)
     curtas = [f"{rotulo}: {dito}" for rotulo, dito in todas if rotulo in ("Quando", "Onde")]
-    mais = (
-        ("O que levar e as outras instruções estão na sua convocação.",)
-        if len(curtas) < len(todas)
-        else ()
-    )
+    if not resposta.documentos.recebe_arquivo and resposta.documentos.pedidos:
+        # A lista é a do Edital, e fica na página: nome de documento não vai ao e-mail (217).
+        mais = ("A lista dos documentos e as instruções estão na sua convocação.",)
+    elif len(curtas) < len(todas):
+        mais = ("O que levar e as outras instruções estão na sua convocação.",)
+    else:
+        mais = ()
     titulo = da_orientacao.titulo(orientacao)
     ha_tarefa = do_portal is not None and do_portal.titulo not in (
         o_que_fazer.AGUARDAR_A_ANALISE,

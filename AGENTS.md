@@ -268,6 +268,14 @@ convocação; não atendimento registrado nesse cenário leva `outros_canais=Tru
 chamada num Edital com requerimento usa o indeferimento, e não o aceite. `manage.py
 inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que a regra não deixaria nascer.
 
+**O Edital que convoca diz onde publica e como a pessoa atende, ou não publica (217).** São três perguntas que não se deduzem umas das
+outras: como se comunica (`callForm`), onde se publica (`callVenue`) e como se atende (`callAttendance`), no degrau 32. **Exigir documento
+não é pedir envio**: quem lê a lista da convocação pergunta antes a `LeituraDocumental.recebe_arquivo`, e a forma de uma chamada sai de
+`convocacao/domain/forma_de_atender.py`, nunca de outra leitura. Três armadilhas: a forma é a da versão que a chamada citou, e o local, o da
+convocação vigente; `do_edital` na orientação quer dizer que o texto veio do Edital, e não da comissão; e, na suíte, `levar_a_publicacao` perdoa o
+rascunho que **não traz as chaves**, como o acervo — quem submete por outro caminho e prova outra coisa usa a fixture `de_antes_da_217`,
+que não é *autouse*, porque o modelo do GPS, a semente e o treinamento têm de declarar.
+
 **O marco que não diz se cabe recurso não publica (209), e a leitura não o perdoa.** O cartão do
 marco tem duas respostas — cabe, em N dias corridos; não cabe pelo sistema —, nenhuma marcada, e a
 ausência só existe no rascunho. O Edital **e a Retificação** recusam o conteúdo em que algum marco

@@ -118,6 +118,9 @@ def test_o_perfil_reduzido_aos_campos_de_entrada_e_recusado():
         # A da versão 15, e a razão continua a mesma: o Perfil publicado diz **sempre** como
         # comunica a convocação, e `null` é a declaração de que não disse (019, FR-287).
         "callForm",
+        # As da versão 32 (217): `null` é a declaração de que o Edital não disse como se atende.
+        "callAttendance",
+        "callAttendanceEventId",
     }
 
 

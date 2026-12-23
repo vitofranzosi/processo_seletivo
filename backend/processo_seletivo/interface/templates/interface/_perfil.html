@@ -288,6 +288,39 @@ campos já é o digitado.
       <span class="oculto" id="ajuda-convocacao-{{ indice }}">Sem esta declaração o sistema recusa
         convocar: ele não escolhe a forma por você.</span>
     </p>
+    {% comment %}
+    Como a pessoa convocada atende (217, UX-3600, UX-3601). Outra pergunta, e não outra opção da de
+    cima: chamar por publicação e receber no balcão são independentes. A consequência vem na própria
+    opção, porque é o que se escolhe. O Evento só aparece nas duas respostas que o usam (por CSS); sem
+    a folha, o rótulo diz quando ele vale.
+    {% endcomment %}
+    <p class="campo">
+      <label for="perfil-{{ indice }}-callAttendance">Como a pessoa convocada atende</label>
+      <select id="perfil-{{ indice }}-callAttendance" name="perfil-{{ indice }}-callAttendance"
+              class="como-atende" aria-describedby="ajuda-atende-{{ indice }}">
+        <option value="">Não declarado — a publicação do Edital pede esta resposta</option>
+        <option value="VIA_GPS" {% if perfil.callAttendance == "VIA_GPS" %}selected{% endif %}>Pelo GPS — envia no portal os documentos e o Requerimento pedidos na convocação</option>
+        <option value="IN_PERSON" {% if perfil.callAttendance == "IN_PERSON" %}selected{% endif %}>Pessoalmente — leva os documentos; o portal mostra a lista e não recebe arquivo</option>
+        <option value="OTHER_CHANNEL" {% if perfil.callAttendance == "OTHER_CHANNEL" %}selected{% endif %}>Por outro canal — faz em outro sistema ou por e-mail; o portal não recebe arquivo</option>
+        <option value="NOTHING" {% if perfil.callAttendance == "NOTHING" %}selected{% endif %}>Nada a fazer — valem os documentos da inscrição; nada pode ser pedido na convocação</option>
+        <option value="STATED_IN_CALL" {% if perfil.callAttendance == "STATED_IN_CALL" %}selected{% endif %}>A comissão diz em cada convocação — quem convoca é obrigado a dizer o que fazer</option>
+      </select>
+      <span class="oculto" id="ajuda-atende-{{ indice }}">É o que a página da pessoa convocada vai
+        dizer. Confira se é o mesmo que o texto do Edital manda.</span>
+    </p>
+    <p class="campo evento-em-que-se-atende">
+      <label for="perfil-{{ indice }}-callAttendanceEventId">Evento do Cronograma em que se atende,
+        se for pessoalmente ou por outro canal</label>
+      <select id="perfil-{{ indice }}-callAttendanceEventId"
+              name="perfil-{{ indice }}-callAttendanceEventId"
+              aria-describedby="ajuda-evento-{{ indice }}">
+        <option value="">Nenhum — a comissão informa o local em cada convocação</option>
+        {% for id, rotulo in eventos_do_atendimento %}<option value="{{ id }}" {% if perfil.callAttendanceEventId == id %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+      <span class="oculto" id="ajuda-evento-{{ indice }}">O local e o período saem dele, e quem
+        convoca não os digita de novo.</span>
+    </p>
   </section>
   {% comment %}
   **O bloco do quadro só existe quando há repartição a pedir** (027, D-002, FR-321). Um Perfil sem

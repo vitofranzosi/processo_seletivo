@@ -1079,6 +1079,9 @@ SEM_INSCRICAO_DECLARADA = {
     "requerimento_momento": "",
     "requerimento_declaracao": "",
     "solicita_municipio": False,
+    # Nem onde a convocação é publicada (217).
+    "lugar_da_convocacao": "",
+    "endereco_da_convocacao": "",
 }
 
 

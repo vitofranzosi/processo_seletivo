@@ -2666,6 +2666,8 @@ def acompanhamento(request, inscricao_id):
                     status_do_processo=(
                         registro.edital.processo.status if chamada is not None else ""
                     ),
+                    como_se_atende=_como_se_atende(chamada, documentos),
+                    agora=agora,
                     # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
                     # Edital (214, FR-11820). Nos demais, a unidade não é lida.
                     canal=(
@@ -3303,6 +3305,7 @@ def convocacao(request, inscricao_id):
     # Os documentos pedidos nesta chamada (115, FR-3577): lidos da lista gravada no ato de
     # convocar, e não da regra de hoje. Mostrá-los não registra outra leitura (FR-3613).
     documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
+    como_se_atende = _como_se_atende(chamada, documentos)
     requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
     # O canal da unidade do Edital, e o institucional na falta (109, FR-3212): é a convocação deste
     # certame, e não a conta da pessoa.
@@ -3331,6 +3334,8 @@ def convocacao(request, inscricao_id):
         requerimento=requerimento,
         status_do_processo=status_do_processo,
         canal=atendimento,
+        como_se_atende=como_se_atende,
+        agora=agora,
     )
     selecao = _selecao(versao)
     return render(
@@ -3354,6 +3359,8 @@ def convocacao(request, inscricao_id):
             ),
             # O que fazer e em que passo a pessoa está, com ou sem documento (214, FR-11800).
             "como_atender": como_atender,
+            # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
+            "a_levar": como_se_atende["a_levar"] if como_atender and como_atender.aberta else None,
             **_volta_do_envio(request, registro, projecao),
             "houve_convocacao_no_recorte": houve_convocacao_no_recorte,
             "novas_chamadas": situacao_da_inscricao.NOVAS_CHAMADAS,
@@ -3422,6 +3429,8 @@ def _atendimento(
     requerimento,
     status_do_processo,
     canal="",
+    como_se_atende=None,
+    agora=None,
 ):
     """O atendimento da convocação vigente, ou `None` sem ela (214): a mesma leitura para a página e
     para o acompanhamento, sobre o que as duas já leram (FR-11812)."""
@@ -3441,9 +3450,32 @@ def _atendimento(
         conteudo=versao.content,
         rotulo_do_desfecho=_rotulo_do_desfecho(desfecho),
         canal=canal,
-        orientacao=chamada.orientacao,
+        orientacao=como_se_atende["orientacao"],
+        a_levar=como_se_atende["a_levar"],
+        agora=agora,
         fuso=ZoneInfo(settings.TIME_ZONE),
     )
+
+
+def _como_se_atende(chamada, documentos):
+    """A forma que o Edital declara, com o que a comissão disse, e o que levar (217, D-006).
+
+    `{"orientacao", "a_levar"}`: a orientação como a página a lê, e a lista só quando o portal não
+    recebe os documentos.
+    """
+    from processo_seletivo.convocacao.application import forma_de_atender as da_chamada
+    from processo_seletivo.portal import a_levar
+
+    if chamada is None:
+        return {"orientacao": None, "a_levar": None}
+    leitura = documentos.get("documentos_da_convocacao")
+    lido = da_chamada.da_convocacao(chamada, leitura=leitura)
+    return {
+        "orientacao": lido.orientacao,
+        "a_levar": (
+            None if lido.recebe_arquivo else a_levar.da_leitura(leitura, presencial=lido.presencial)
+        ),
+    }
 
 
 def _rotulo_do_desfecho(desfecho):
@@ -3458,7 +3490,9 @@ def _obrigacoes_da_convocacao(
 ):
     """A projeção da `118` sobre o que as duas telas já leram, ou `None` sem documento pedido."""
     leitura = documentos.get("documentos_da_convocacao")
-    if not leitura:
+    # **O que não se envia por aqui não é tarefa do portal** (217, FR-12051): sem projeção, não há
+    # campo de arquivo, contagem nem limite, e a lista do que levar toma o lugar dela.
+    if not leitura or not leitura.recebe_arquivo:
         return None
     return obrigacoes.obrigacoes_da_convocacao(
         leitura=leitura,
@@ -5200,6 +5234,7 @@ def _aviso_do_envio(registro):
         .exists()
     )
     if pede_documento:
+        # Serve às duas formas: o documento que se envia e o que se leva (217).
         return (
             "Requerimento de Matrícula enviado. Veja na convocação se ainda falta algum documento."
         )
