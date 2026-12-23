@@ -151,6 +151,10 @@ def valor_oculto(html, nome):
 def chave(request, monkeypatch):
     if request.param == sintetico.CHAVE:
         monkeypatch.setattr(catalogo, "atual", sintetico.catalogo_sintetico)
+    if "callVenue" not in catalogo.atual().oferta(request.param).conteudo:
+        # A versão lançada antes da `217` não diz onde se publica nem como se atende: quem a usa
+        # responde às duas no derivado, e aqui a falta delas é perdoada.
+        request.getfixturevalue("de_antes_da_217")
     return request.param
 
 
