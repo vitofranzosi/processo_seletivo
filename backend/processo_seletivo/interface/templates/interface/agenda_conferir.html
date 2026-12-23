@@ -105,6 +105,7 @@ nenhum dos dois é presumido.
 
 <form method="post" action="{% url 'interface:agenda-publicar' edital.id etapa_id %}" class="confirmar">
   {% csrf_token %}
+  {% include "interface/_enter_nao_pratica.html" %}
   <input type="hidden" name="assinatura" value="{{ conferencia.assinatura }}">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   <section class="consequencias publicacao-na-conferencia" aria-labelledby="veiculo-titulo">

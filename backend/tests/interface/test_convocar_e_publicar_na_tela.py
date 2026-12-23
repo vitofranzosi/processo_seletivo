@@ -5,7 +5,9 @@ do texto conferido, pratica — convocar, comunicar e publicar.
 """
 
 import re
+import uuid
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from django.urls import reverse
@@ -209,3 +211,137 @@ def test_a_chamada_de_uma_pessoa_confere_e_publica_no_gps_na_mesma_confirmacao(
     [ato] = PublicacaoDeConvocados.objects.filter(edital=edital)
     [vinculo] = ConvocacaoPublicada.objects.filter(publicacao=ato)
     assert vinculo.efeito == "CONVOCA" and str(vinculo.convocacao.inscricao_id) == str(fila[0])
+
+
+# --- A recusa não tira a pessoa da conferência (auditoria de 23/12/2026, defeito D2) --------------
+
+
+def confirmar_no_gps(client, endereco, dados, **campos_da_confirmacao):
+    """A conferência e, com o resumo dela, a confirmação no GPS com os campos dados."""
+    conferencia = client.post(endereco, dados).content.decode()
+    resumo = re.search(r'name="texto_conferido" value="([^"]*)"', conferencia).group(1)
+    especie = re.search(r'name="especie" value="([^"]*)"', conferencia)
+    return client.post(
+        endereco,
+        {
+            **dados,
+            **({"especie": especie.group(1)} if especie else {}),
+            "etapa": "confirmar-gps",
+            "texto_conferido": resumo,
+            "autoridade": str(AUTORIDADE_DO_RESULTADO),
+            **campos_da_confirmacao,
+        },
+    )
+
+
+@pytest.mark.parametrize("gesto", ["titulares", "uma-pessoa"])
+@pytest.mark.parametrize(
+    ("campos_errados", "campo"),
+    [
+        ({"declaracao_do_veiculo": "  "}, "declaracao_do_veiculo"),
+        (
+            {"declaracao_do_veiculo": "item 7.2 do Edital", "autoridade": str(uuid.uuid4())},
+            "autoridade",
+        ),
+    ],
+    ids=["sem-o-item", "autoridade-indisponivel"],
+)
+def test_a_recusa_fica_na_conferencia_com_o_preenchido_e_a_mesma_chave_conclui(
+    client,
+    seletor_ligado,
+    gestor,
+    api_client,
+    manager_headers,
+    process_payload,
+    raiz_de_arquivos,
+    gesto,
+    campos_errados,
+    campo,
+):
+    """Antes, a pessoa voltava ao começo da tela da convocação, sem nada do que tinha digitado."""
+    from processo_seletivo.convocacao.application import selectors
+    from processo_seletivo.convocacao.models import Convocacao
+
+    edital = montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        forma=FORMA_POR_PUBLICACAO,
+        prefixo=f"d2-{gesto[:3]}",
+    )
+    identificar(client, "carlos", ["gestor"])
+    dados = {**campos(edital, f"d2-{gesto}-chave"), "complemento": "Ofício 12/2026."}
+    endereco = reverse("interface:convocar-titulares", args=[edital.id, MARCO])
+    if gesto == "uma-pessoa":
+        fila = selectors.contexto_do_recorte(
+            edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
+        )["fila"]
+        dados["inscricao"] = str(fila[0])
+        endereco = reverse("interface:convocar", args=[edital.id, MARCO])
+
+    recusada = confirmar_no_gps(client, endereco, dados, **campos_errados)
+
+    corpo = recusada.content.decode()
+    assert recusada.status_code >= 400 and "Confira antes de convocar" in corpo
+    assert Convocacao.objects.count() == PublicacaoDeConvocados.objects.count() == 0
+    assert f'value="{dados["vencimento"]}"' in corpo and ">Ofício 12/2026.</textarea>" in corpo
+    assert re.search(rf'name="{campo}"[^>]*aria-invalid="true"', corpo), "a recusa está no campo"
+    assert "Fora do GPS»" not in corpo, "a frase não cita um botão que a tela não tem"
+
+    concluida = confirmar_no_gps(
+        client, endereco, dados, declaracao_do_veiculo="item 7.2 do Edital"
+    )
+
+    assert concluida.status_code == 302
+    assert PublicacaoDeConvocados.objects.count() == 1, "a recusa não consumiu a chave"
+
+
+def test_a_publicacao_oficial_do_gps_nao_oferece_registrar_outra(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """Registrar outra trocava, no portal, a publicação oficial por um texto digitado (D3)."""
+    edital = montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        forma=FORMA_POR_PUBLICACAO,
+        prefixo="d3-tela",
+    )
+    identificar(client, "carlos", ["gestor"])
+    endereco = reverse("interface:convocar-titulares", args=[edital.id, MARCO])
+
+    confirmada = confirmar_no_gps(
+        client, endereco, campos(edital, "d3-chave"), declaracao_do_veiculo="item 7.2 do Edital"
+    )
+
+    recorte = client.get(confirmada["Location"]).content.decode()
+    assert "1ª publicação de convocados" in recorte and "Corrigir esta convocação" in recorte
+    assert "Registrar outra publicação" not in recorte
+
+
+@pytest.mark.parametrize(
+    "tela",
+    [
+        "convocacao_conferir.html",
+        "_correcao_da_convocacao.html",
+        "publicacao_de_convocados.html",
+        "agenda_conferir.html",
+    ],
+)
+def test_o_enter_nao_pratica_o_ato_que_nao_se_desfaz(tela):
+    """O primeiro botão do formulário é o que o Enter aciona: ali, um desabilitado (D1).
+
+    O comportamento é provado num navegador, em `tests/navegador/test_enter_nao_convoca.py`; aqui se
+    prende a ordem, que uma edição do modelo desfaria sem aviso.
+    """
+    fonte = (
+        Path(__file__).resolve().parents[2]
+        / "processo_seletivo/interface/templates/interface"
+        / tela
+    ).read_text()
+    [inicio] = [m.end() for m in re.finditer(r'<form method="post"[^>]*>', fonte)]
+
+    assert '{% include "interface/_enter_nao_pratica.html" %}' in fonte
+    assert fonte.index("_enter_nao_pratica.html", inicio) < fonte.index('type="submit"', inicio)

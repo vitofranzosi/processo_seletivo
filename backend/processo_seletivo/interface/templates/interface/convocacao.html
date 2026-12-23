@@ -644,6 +644,8 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
     a referencia, a emissao gravaria "enviada" e o prazo comecaria a correr para uma convocacao que
     ninguem viu (FR-288).
     {% endcomment %}
+    {% comment %} A convocação que a publicação do GPS fez não recebe outro registro: ele trocaria, no portal, o ato oficial por um texto (auditoria de 23/12/2026, D3). {% endcomment %}
+    {% with publicada=publicadas_no_gps|dicionario_simples:linha.convocacao.id %}{% if not publicada.oficial %}
     <form method="post" action="{% url 'interface:comunicar-convocacao' edital.id marco_id linha.convocacao.id %}" class="linha-de-acoes">
       {% csrf_token %}
       <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
@@ -657,6 +659,7 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
       {% endif %}
       <p class="acoes">{% if linha.enviadaEm %}<button type="submit" class="acao">{{ linha.canal.emitir_de_novo }}</button>{% else %}<button type="submit" class="botao">{{ linha.canal.emitir }}</button>{% endif %}</p>
     </form>
+    {% endif %}{% endwith %}
     {% endif %}
     {% comment %}
     A correção (120), por último no cartão: é a exceção, e o desfecho continua a ação principal. Fora

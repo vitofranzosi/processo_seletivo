@@ -1,0 +1,23 @@
+{
+ "sem_declaracao_vai_para": "http://localhost:65080/gestao/editais/22ac6570-ba08-49fa-a14a-664fd62c30d1/marcos/00000000-0000-4000-8000-000000000461/convocacao",
+ "sem_declaracao_convocacoes": 0,
+ "enter_publicou": true,
+ "declaracao_gravada": "x",
+ "correio": 0,
+ "declaracao_na_pagina_publica": false,
+ "conteudo_publico": "{\"cabecalho\":{\"edital\":\"Edital 01/2026\",\"numero\":1,\"processo\":\"Processo Seletivo 2026\",\"publicadoEm\":\"2026-12-23T14:22:28.278635+00:00\",\"requerimentoNaConvocacao\":false,\"signatario\":{\"atoDeNomeacao\":\"\",\"cargo\":\"Diretora-Geral do Centro de Referência em Formação e em Educação a Distância\",\"nome\":\"\"},\"titulo\":\"1ª publicação de convocados\",\"unidade\":{\"cabecalho\":[\"Centro de Referência em Formação\",\"e em Educação a Distância\"],\"local\":\"Vitória (ES)\",\"nome\":\"Centro de Referência em Formação e em Educação a Distância\",\"sigla\":\"Cefor\"}},\"grupos\":[{\"canal\":\"\",\"canalUnico\":true,\"efeito\":\"CONVOCA\",\"lista\":\"Ampla concorrência\",\"marco\":\"\",\"perfil\":\"Perfil\",\"pessoas\":[{\"canal\":\"\",\"corrige\":null,\"nome\":\"CANDIDATA 601\",\"protocolo\":\"INS-2026-0601\",\"vencimento\":\"2026-12-28T14:22:00+00:00\"}],\"vencimento\":\"2026-12-28T14:22:00+00:00\",\"vencimentoUnico\":true}],\"versao\":1}",
+ "trilha": [
+  [
+   "CONVOCACAO_COMUNICAR",
+   "Publicação da convocação f690222b-1def-49f8-a7dc-e33aac7b6e48, inscrição b5d11915-8a37-4e83-864f-199e617b003a, pela 1ª publicação de convocados no GPS (0beeb2cc-feb2-4e99-8004-e5c01554ae59): página pública da seleção no GPS, 23/12/2026 às 11h22 — 1ª publicação de convocados. Registro em 2026-12-23T14:22:28.278635+00:00."
+  ],
+  [
+   "CONVOCACAO_PUBLICAR_CONVOCADOS",
+   "1ª publicação de convocados do Edital 01/2026 publicada no GPS: 1 convocada(s) por ela e 0 divulgada(s). Veículo declarado: x."
+  ],
+  [
+   "CONVOCACAO_CONVOCAR",
+   "Convocação VAGA_INICIAL da inscrição b5d11915-8a37-4e83-864f-199e617b003a no marco 00000000-0000-4000-8000-000000000461, Perfil 00000000-0000-0000-0000-000000000401, lista ampla concorrência, sobre a apuração 902b9108-8657-4b5d-907d-4349c3f45aee e a ordem 52277c97-7690-440c-874c-5bad40a91e0c. Fundamento: Convocação para vaga inicial no Edital nº 01/2026, Perfil «Perfil», recorte «Ampla concorrência (linha geral do quadro)»: a posição da pessoa na ordem de classificação vigente está dentro das vagas que a apuração de ocupação emitida em 23/12/2026 considerou, na faixa vigente deste recorte. Vencimento 28/12/2026 11:22, informado neste ato."
+  ]
+ ]
+}

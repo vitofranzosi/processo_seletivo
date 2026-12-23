@@ -246,6 +246,9 @@ NENHUMA_COMUNICACAO_PENDENTE = "nenhuma_comunicacao_pendente"
 # Comunicar uma chamada que já teve desfecho diria "você foi convocada" a quem já respondeu.
 CONVOCACAO_DESFECHADA = "convocacao_desfechada"
 
+# A publicação do GPS que convocou é o ato, e o prazo corre dela: outro registro a trocaria.
+CONVOCACAO_PUBLICADA_NO_GPS = "convocacao_publicada_no_gps"
+
 # **Por que a apuração seguinte não saiu junto com o desfecho** (`D-005` da `050`). Não são recusas:
 # o desfecho está gravado, e o que se diz é por que o número novo continua sendo ato da ocupação.
 OUTRA_CAUSA_DE_OBSOLESCENCIA = "outra_causa_de_obsolescencia"

@@ -93,6 +93,7 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
   {% if pode_emitir %}
   <form method="post" action="{{ destino }}" class="confirmar">
     {% csrf_token %}
+    {% include "interface/_enter_nao_pratica.html" %}
     <input type="hidden" name="chave" value="{{ chave }}">
     <input type="hidden" name="alcance" value="{{ previa.assinatura }}">
     {% for recorte in previa.recortes %}{% if recorte.escolhido %}<input type="hidden" name="recorte" value="{{ recorte.chave }}">
