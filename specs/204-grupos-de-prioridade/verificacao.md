@@ -61,6 +61,13 @@ Antes do PR. Corrigido, cada item com teste:
 | O aviso de que nenhuma Etapa comprova o grupo levava à Classificação | Leva às Etapas |
 | Na consolidação, o nome do grupo declarado saía cortado | O nome vem primeiro, num campo mais largo |
 
+## A revisão do PR
+
+Quatro achados, corrigidos em 23/12/2026, cada um com teste que falhava antes: a cláusula que prometia a
+prioridade onde o marco não a observa, o esgotamento medido na fila errada ao regularizar, o nome de
+grupo sem limite na Retificação e a frase do grupo fora da assinatura da correção. As decisões estão na
+T-016 da `research.md`. Só a suíte os cobriu; a tela não foi percorrida de novo.
+
 ## O que falta, e não é código
 
 - **A confirmação da procuradoria** de que a reserva de vagas vem antes do grupo (FR-10829).

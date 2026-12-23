@@ -32,6 +32,20 @@ def test_o_documento_publica_os_grupos_na_ordem(api_client, manager_headers, pro
     assert "Antes da pontuação, a ordem observa os grupos de prioridade deste Edital." in texto
 
 
+def test_o_documento_diz_a_etapa_em_que_a_prioridade_nao_vale(
+    api_client, manager_headers, process_payload
+):
+    """FR-10811: o marco intermediário escolhe, e o texto publicado não promete o que ele não faz.
+
+    A publicação passa: a falta da prioridade ali é advertência, e nunca impedimento.
+    """
+    draft, _ = rascunho_com_prioridade()
+    draft["profiles"][0]["classificationMilestones"][0]["groupPriority"] = False
+    texto = _texto(publicar_com_grupos(api_client, manager_headers, process_payload, draft=draft))
+    assert "salvo na convocação para a Etapa “Entrevista”, que não observa os grupos" in texto
+    assert "Para a Etapa “Entrevista”, são convocadas" not in texto
+
+
 def test_a_precedencia_da_reserva_so_sai_com_reserva(api_client, manager_headers, process_payload):
     """FR-10820: a leitura que a procuradoria ainda confirma é uma frase só, e tem onde sair."""
     from processo_seletivo.editais.domain.grupos import frase_da_precedencia

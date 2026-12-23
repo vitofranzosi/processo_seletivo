@@ -340,6 +340,7 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
         lista_id=lista_id,
     )
     na_fila = [pessoa["id"] for pessoa in leitura["fila"]]
+    regularizaveis = [pessoa["id"] for pessoa in leitura["regularizaveis"]]
     return {
         "pessoas": [
             {
@@ -348,7 +349,12 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
                 "especie": nomes.VAGA_INICIAL,
                 # A frase do grupo que entra no fundamento desta pessoa (204): a fila é a do
                 # instante da chamada dela, com as anteriores do gesto já fora.
-                "razao_do_grupo": grupos.razao(inscricao, na_fila[posicao - 1 :]),
+                "razao_do_grupo": grupos.razao(
+                    inscricao,
+                    especie=nomes.VAGA_INICIAL,
+                    fila=na_fila[posicao - 1 :],
+                    regularizaveis=regularizaveis,
+                ),
             }
             for posicao, inscricao in enumerate(titulares.pessoas, start=1)
         ],
@@ -757,14 +763,7 @@ def conferencia_da_chamada(
                 ),
                 complemento,
             ),
-            grupos_da_convocacao.do_recorte(
-                edital=edital,
-                conteudo=verificada.versao.content,
-                perfil_id=perfil,
-                marco_id=marco,
-                lista_id=lista,
-                ato=verificada.ato,
-            ).razao(inscricao, contexto["fila"]),
+            verificada.razao_do_grupo,
         ),
         "mensagens": mensagens,
         "prazo": _prazo_da_conferencia(instante, origem, canal, agora),
@@ -1055,7 +1054,16 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None
             anterior=convocacao,
         )
         derivado = fundamentos.get(especie, "")
-        razao = grupos.razao(convocacao.inscricao_id, na_fila) if grupos is not None else ""
+        razao = (
+            grupos.razao(
+                convocacao.inscricao_id,
+                especie=especie,
+                fila=na_fila,
+                regularizaveis=regularizaveis,
+            )
+            if grupos is not None
+            else ""
+        )
         previas[str(convocacao.id)] = {
             "especie": especie,
             "especiePorExtenso": _ESPECIES_POR_EXTENSO.get(especie, especie),
@@ -1078,6 +1086,7 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None
                 versao_id=getattr(versao, "id", None),
                 forma=forma,
                 especie=especie,
+                razao_do_grupo=razao,
             ),
         }
     return previas

@@ -10,7 +10,7 @@ executa, e já considerou o grupo comprovado.
 
 from processo_seletivo.classificacao.application.selectors import ato_vigente
 from processo_seletivo.classificacao.models import PosicaoNaOrdem
-from processo_seletivo.convocacao.domain import fundamento
+from processo_seletivo.convocacao.domain import fundamento, nomes
 from processo_seletivo.editais.domain import grupos
 from processo_seletivo.ocupacao.application.sequencia import posicoes_do_recorte
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
@@ -29,18 +29,24 @@ class GruposDoRecorte:
         """A ordem deste recorte observou grupos? Então todo fundamento dele leva a frase."""
         return bool(self._grupo_de)
 
-    def razao(self, inscricao, fila) -> str:
+    def razao(self, inscricao, *, especie, fila, regularizaveis) -> str:
         """A frase do grupo desta pessoa, vazia no recorte sem prioridade.
 
         `fila` são as inscrições que ainda aguardam chamada neste instante. Um grupo anterior com
         alguém nela não se esgotou — é a chamada que passa à frente, com fundamento próprio —, e a
         frase então diz a ordem sem afirmar o esgotamento.
+
+        **Quem regulariza está em outra fila**, a dos indeferidos (`regularizaveis`), e medir o
+        esgotamento só na de chamada diria que ninguém do grupo anterior espera quando há um
+        indeferido dele à frente. As duas contam ali: o habilitado do grupo anterior também espera.
+        A espécie e as duas filas são obrigatórias para que nenhum chamador esqueça a segunda.
         """
         dela = self._grupo_de.get(chave_da_inscricao(inscricao))
         ordem = grupos.precedencia(self._conteudo)
         if dela not in ordem:
             return ""
-        aguardando = {self._grupo_de.get(chave_da_inscricao(i)) for i in fila}
+        a_chamar = [*fila, *regularizaveis] if especie == nomes.PARA_REGULARIZAR else fila
+        aguardando = {self._grupo_de.get(chave_da_inscricao(i)) for i in a_chamar}
         declarados = grupos.do_edital(self._conteudo)
         anteriores = [g for g in declarados if ordem[str(g["id"])] < ordem[dela]]
         esgotados = not any(str(g["id"]) in aguardando for g in anteriores)

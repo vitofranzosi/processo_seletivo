@@ -1463,8 +1463,9 @@ def _coerencia_dos_grupos(snapshot: dict, *, ato: str) -> list[ValidationFinding
     nome, mas a Retificação edita o texto dele por outro caminho, e o conteúdo consolidado só passa
     por esta conferência.
 
-    A advertência é a única que só fala na publicação: sem Etapa indicada o registro do grupo
-    comprovado fica indisponível (FR-10830), e lembrar disso a cada correção de prazo seria ruído.
+    As duas advertências só falam na publicação: a da Etapa da comprovação, porque sem ela o
+    registro do grupo comprovado fica indisponível (FR-10830), e a do marco que governa Etapa sem
+    prioridade (FR-10811). Lembrar delas a cada correção de prazo seria ruído.
     """
     findings = _forma_dos_grupos(snapshot)
     declarados = grupos.tem_grupos(snapshot)
@@ -1473,7 +1474,9 @@ def _coerencia_dos_grupos(snapshot: dict, *, ato: str) -> list[ValidationFinding
             continue
         for marco in perfil.get("classificationMilestones") or []:
             if isinstance(marco, dict):
-                findings.extend(_grupos_no_marco(snapshot, perfil, marco, declarados=declarados))
+                findings.extend(
+                    _grupos_no_marco(snapshot, perfil, marco, declarados=declarados, ato=ato)
+                )
     comprovam = [
         etapa
         for etapa in snapshot.get("stages") or []
@@ -1530,9 +1533,15 @@ def _forma_dos_grupos(snapshot) -> list[ValidationFinding]:
         )
     for ordem, grupo in enumerate(declarados, start=1):
         base = f"/{grupos.CHAVE_DA_RAIZ}/id={grupo.get('id')}"
-        nome = str(grupo.get("name") or "").strip()
+        nome = " ".join(str(grupo.get("name") or "").split())
         if not nome:
             recusar(f"O {ordem}º grupo de prioridade está sem nome.", f"{base}/name")
+        elif len(nome) > grupos.MAXIMO_DO_NOME:
+            recusar(
+                f"O nome do {ordem}º grupo de prioridade tem mais de {grupos.MAXIMO_DO_NOME} "
+                "caracteres. Deixe no nome só o que identifica o grupo, e o resto na definição.",
+                f"{base}/name",
+            )
         elif (normalizado := grupos.normalizar_nome(nome)) in nomes:
             recusar(f"Dois grupos de prioridade têm o nome «{nome}».", f"{base}/name")
         else:
@@ -1553,7 +1562,7 @@ def _forma_dos_grupos(snapshot) -> list[ValidationFinding]:
     return findings
 
 
-def _grupos_no_marco(snapshot, perfil, marco, *, declarados) -> list[ValidationFinding]:
+def _grupos_no_marco(snapshot, perfil, marco, *, declarados, ato) -> list[ValidationFinding]:
     """A prioridade do marco contra os grupos do Edital (FR-10811, FR-10831)."""
     from processo_seletivo.classificacao.domain import faixa
 
@@ -1582,13 +1591,15 @@ def _grupos_no_marco(snapshot, perfil, marco, *, declarados) -> list[ValidationF
                 caminho,
             )
         ]
-    terminal = faixa.etapa_governada(marco.get("cutRule")) is None
+    governada = faixa.etapa_governada(marco.get("cutRule"))
+    terminal = governada is None
     # **Ordem sorteada não conhece grupo.** A posição sai da relação de habilitados e da semente, e
     # não da nota: aceitar a prioridade ali publicaria uma regra que o cálculo não executa. Nenhum
     # dos editais com grupos sorteia; recusar é o que impede a regra de falhar em silêncio.
-    if (declarada or terminal) and marcos.marco_ordena_por_sorteio(
+    sorteia = marcos.marco_ordena_por_sorteio(
         snapshot, perfil_id=perfil.get("id"), marco_id=marco.get("id")
-    ):
+    )
+    if (declarada or terminal) and sorteia:
         return [
             _impeditivo(
                 "group_priority_over_draw",
@@ -1608,7 +1619,35 @@ def _grupos_no_marco(snapshot, perfil, marco, *, declarados) -> list[ValidationF
                 caminho,
             )
         ]
-    return []
+    if declarada or ato != ATO_DE_PUBLICACAO:
+        return []
+    # **Advertência, e nunca recusa**: a prioridade do marco que governa Etapa é escolha do Edital
+    # (FR-10811). O documento publica a exceção (`grupos.clausula`), e quem publica precisa saber
+    # que ela existe — a caixa desmarcada por esquecimento tem a mesma cara da escolhida.
+    etapa = next(
+        (
+            str(item.get("name") or "")
+            for item in snapshot.get("stages") or []
+            if isinstance(item, dict) and str(item.get("id")) == governada
+        ),
+        "",
+    )
+    da_vaga = " e quem é chamado para a vaga" if grupos.decide_a_vaga(perfil, marco) else ""
+    saida = (
+        "A ordem por sorteio não admite essa prioridade."
+        if sorteia
+        else "Se a ordem dos grupos deve valer ali, marque a prioridade por grupo neste marco."
+    )
+    return [
+        ValidationFinding(
+            Severity.WARNING,
+            "intermediate_milestone_without_group_priority",
+            f"O marco {nomeado} decide quem vai à Etapa «{etapa}»{da_vaga}, e não tem prioridade "
+            "por grupo: quem é de um grupo pode ser convocado antes de quem é dos grupos "
+            f"anteriores, e o documento do Edital publica essa exceção. {saida}",
+            caminho,
+        )
+    ]
 
 
 # A Etapa que não referencia Evento nenhum (045, `FR-739`, `UX-086`). Código **próprio**, e não o

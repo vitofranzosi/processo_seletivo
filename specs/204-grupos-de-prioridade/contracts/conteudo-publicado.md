@@ -25,7 +25,8 @@ Ausência: `[]` (Edital sem grupos). Ordenada por `position`; nenhuma outra chav
 ```
 
 Ausência: `false`. `true` só num Edital com `priorityGroups` não vazio; no marco terminal de um Edital
-com grupos, obrigatório (impeditivo `terminal_milestone_without_group_priority`).
+com grupos, obrigatório (impeditivo `terminal_milestone_without_group_priority`). No marco que governa
+Etapa, a ausência só adverte (`intermediate_milestone_without_group_priority`).
 
 ## Etapa (`stages[]`)
 

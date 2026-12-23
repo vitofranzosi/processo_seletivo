@@ -9,7 +9,7 @@ Uma linha por identificador em negrito da [spec](spec.md). Tarefas em [tasks.md]
 | FR-10800 | T005, T011, T026 | `tests/integration/editais/test_grupos.py`, `tests/interface/test_composicao_dos_grupos.py` |
 | FR-10801 | T005, T019 | `tests/unit/classificacao/test_prioridade_por_grupo.py` |
 | FR-10802 | T011, T025 | `tests/integration/editais/test_grupos.py`, `tests/integration/editais/test_validacao_dos_grupos.py` |
-| FR-10803 | T029 | `tests/integration/publicacoes/test_documento_com_grupos.py` |
+| FR-10803 | T029 | `tests/integration/publicacoes/test_documento_com_grupos.py`, `tests/unit/editais/test_clausula_dos_grupos.py` |
 | FR-10804 | T005, T030 | `tests/integration/inscricoes/test_escolha_do_grupo.py` (grupo fora do quadro e das prévias de cotas) |
 | FR-10805 | T003, T004, T010 | `tests/contract/test_elevacao_degrau_31.py`, `tests/unit/editais/test_forma_do_snapshot.py` |
 | FR-10806 | T014, T028 | `tests/contract/test_mutabilidade.py`, `tests/integration/publicacoes/test_retificacao_dos_grupos.py` |
@@ -25,7 +25,7 @@ Uma linha por identificador em negrito da [spec](spec.md). Tarefas em [tasks.md]
 | FR-10816 | T015, T052 | `tests/unit/classificacao/test_prioridade_por_grupo.py`, suíte inteira sem alteração de asserção |
 | FR-10817 | T017, T024 | `tests/integration/grupos/test_ordem_e_corte.py` |
 | FR-10818 | T017, T023 | `tests/integration/grupos/test_ordem_e_corte.py` |
-| FR-10819 | T037, T038 | `tests/integration/grupos/test_vaga_pelo_grupo.py` |
+| FR-10819 | T037, T038 | `tests/integration/grupos/test_vaga_pelo_grupo.py`, `tests/integration/grupos/test_fundamento_do_grupo.py` |
 | FR-10820 | T039, T040, T041 | `tests/integration/grupos/test_reserva_antes_do_grupo.py`, `tests/integration/publicacoes/test_documento_com_grupos.py` |
 | FR-10821 | T031, T036 | `tests/integration/divulgacao/test_listas_por_grupo.py` |
 | FR-10822 | T022, T031, T036 | `tests/integration/divulgacao/test_listas_por_grupo.py` |

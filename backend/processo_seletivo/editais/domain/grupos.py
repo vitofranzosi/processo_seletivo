@@ -20,6 +20,10 @@ CHAVE_DA_ETAPA = "provesPriorityGroup"
 #: O menor número de grupos que diz alguma coisa: com um só, não há quem venha antes de quem.
 MINIMO = 2
 
+#: O tamanho do nome, um só para a composição, a cópia e a Retificação: um nome que esta publicasse
+#: acima do que a coluna do rascunho guarda faria falhar a cópia do Edital.
+MAXIMO_DO_NOME = 120
+
 
 def normalizar_nome(nome) -> str:
     """O nome para comparação: sem caixa, sem acento e sem espaço repetido (FR-10802).
@@ -216,6 +220,89 @@ def _convocacoes_para_etapa(conteudo) -> list[str]:
     return frases
 
 
+def _onde(codigos) -> str:
+    return f"{'no Perfil' if len(codigos) == 1 else 'nos Perfis'} {_enumerar(codigos)}"
+
+
+def decide_a_vaga(perfil, marco) -> bool:
+    """A vaga sai da ordem deste marco? Sim, salvo quando outro marco lê a Etapa que ele governa.
+
+    Governar Etapa não basta para dizer que não: a habilitação e a matrícula costumam ser governadas
+    pelo próprio marco da vaga, e marco nenhum as lê depois.
+    """
+    from processo_seletivo.classificacao.domain.marco_intermediario import marco_que_le
+
+    return marco_que_le(perfil, marco.get("id")) is None
+
+
+PARA_A_VAGA = "para a vaga"
+
+
+def _alcance_da_prioridade(conteudo) -> dict[str, dict[bool, list[str]]]:
+    """`para onde se convoca → {prioriza: [códigos dos Perfis]}`, com a vaga por último.
+
+    A prioridade do marco que governa Etapa é escolha do Edital (FR-10811), e pode variar de um
+    Perfil para outro: é daqui que a cláusula sabe onde a regra vale e onde não vale.
+    """
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+
+    nomes = {
+        str(etapa.get("id")): str(etapa.get("name") or "")
+        for etapa in (conteudo or {}).get("stages") or []
+        if isinstance(etapa, dict)
+    }
+    etapas: dict[str, dict[bool, list[str]]] = {}
+    vaga: dict[bool, list[str]] = {True: [], False: []}
+    for perfil in (conteudo or {}).get("profiles") or []:
+        if not isinstance(perfil, dict):
+            continue
+        codigo = str(perfil.get("code") or perfil.get("name") or "")
+        for marco in perfil.get("classificationMilestones") or []:
+            if not isinstance(marco, dict):
+                continue
+            destinos = [vaga] if decide_a_vaga(perfil, marco) else []
+            governada = etapa_governada(marco.get("cutRule"))
+            if governada is not None:
+                lugar = f"para a Etapa “{nomes.get(governada, '')}”"
+                destinos.append(etapas.setdefault(lugar, {True: [], False: []}))
+            for destino in destinos:
+                codigos = destino[prioriza(marco)]
+                if codigo not in codigos:
+                    codigos.append(codigo)
+    return {**etapas, PARA_A_VAGA: vaga}
+
+
+def _regra_geral(alcance) -> str:
+    """A ordem dos grupos, com a exceção nomeada — sem exceção, a frase é a de sempre."""
+    excecoes = [
+        # O Perfil só se nomeia quando outro convoca para o mesmo lugar observando os grupos.
+        f"{lugar} {_onde(codigos[False])}" if codigos[True] else lugar
+        for lugar, codigos in alcance.items()
+        if codigos[False]
+    ]
+    salvo = (
+        f", salvo na convocação {_enumerar(excecoes)}, que não observa os grupos"
+        if excecoes
+        else ""
+    )
+    return (
+        "Quem é de um grupo vem antes de quem é dos grupos seguintes, seja qual for a "
+        f"pontuação{salvo}. Dentro do mesmo grupo, vale a pontuação, com os critérios de desempate."
+    )
+
+
+def _regra_da_vaga(alcance) -> str:
+    """O esgotamento do grupo na convocação para a vaga; vazia onde nenhum Perfil o observa."""
+    vaga = alcance[PARA_A_VAGA]
+    if vaga[False] and not vaga[True]:
+        return ""
+    onde = f" {_onde(vaga[True])}" if vaga[False] else ""
+    return (
+        f"Na convocação para a vaga{onde}, só se chama alguém de um grupo quando não há mais "
+        "pessoa classificada a chamar nos grupos anteriores."
+    )
+
+
 def _enumerar(itens) -> str:
     itens = [str(item) for item in itens]
     if len(itens) < 2:
@@ -246,21 +333,11 @@ def clausula(conteudo) -> list[tuple[str, str]]:
         (f"{ordem}º", f"{grupo.get('name') or ''}: {_com_ponto(grupo.get('definition'))}")
         for ordem, grupo in enumerate(declarados, start=1)
     )
-    linhas.append(
-        (
-            "",
-            "Quem é de um grupo vem antes de quem é dos grupos seguintes, seja qual for a "
-            "pontuação. Dentro do mesmo grupo, vale a pontuação, com os critérios de desempate.",
-        )
-    )
+    alcance = _alcance_da_prioridade(conteudo)
+    linhas.append(("", _regra_geral(alcance)))
     linhas.extend(("", frase) for frase in _convocacoes_para_etapa(conteudo))
-    linhas.append(
-        (
-            "",
-            "Na convocação para a vaga, só se chama alguém de um grupo quando não há mais pessoa "
-            "classificada a chamar nos grupos anteriores.",
-        )
-    )
+    if da_vaga := _regra_da_vaga(alcance):
+        linhas.append(("", da_vaga))
     if etapa := etapa_da_comprovacao(conteudo):
         linhas.append(
             (

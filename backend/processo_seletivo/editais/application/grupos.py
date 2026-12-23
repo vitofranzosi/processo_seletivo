@@ -41,10 +41,10 @@ def grupos_declarados(lista) -> list[dict]:
         definicao = str(item.get("definition") or "").strip()
         if not nome:
             raise _recusa(f"Informe o nome do {posicao}º grupo.", f"grupo-{posicao}-nome")
-        if len(nome) > 120:
+        if len(nome) > regra.MAXIMO_DO_NOME:
             raise _recusa(
-                f"O nome do {posicao}º grupo tem mais de 120 caracteres. Deixe no nome só o que "
-                "identifica o grupo, e o resto na definição.",
+                f"O nome do {posicao}º grupo tem mais de {regra.MAXIMO_DO_NOME} caracteres. Deixe "
+                "no nome só o que identifica o grupo, e o resto na definição.",
                 f"grupo-{posicao}-nome",
             )
         if not definicao:

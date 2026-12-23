@@ -172,6 +172,7 @@ Regras novas em `editais/domain/validation.py`, chamadas de `validate_for_public
 | `terminal_milestone_without_group_priority` | impeditivo | T-007 (FR-10831) |
 | `more_than_one_group_proof_stage` | impeditivo | duas Etapas marcadas como a da comprovação |
 | `priority_groups_without_proof_stage` | advertência | Edital com grupos e nenhuma Etapa da comprovação (FR-10830) |
+| `intermediate_milestone_without_group_priority` | advertência | Marco que governa Etapa, sem prioridade, num Edital com grupos (FR-10811) |
 
 ## T-009 — A Retificação
 
@@ -282,3 +283,20 @@ decisões abaixo são as que o plano não previa.*
   porque transcreve um ato já praticado.
 - **O segundo modelo sintético tem raiz própria** (`tests/modelos_de_referencia_com_grupos/`): o
   guardião do catálogo acusa todo arquivo da raiz que não está no registro.
+
+## T-016 — O que a revisão do PR corrigiu (23/12/2026)
+
+- **A cláusula diz onde a prioridade não vale.** A frase geral saía inteira mesmo com um marco
+  intermediário sem prioridade, e prometia uma ordem que o corte não aplica. Agora ela nomeia a
+  exceção ("salvo na convocação para a Etapa “Entrevista”, que não observa os grupos"), com o Perfil
+  só quando outro Perfil a observa. Com a prioridade em todos os marcos, o texto é o de antes.
+- **O marco da vaga pode governar Etapa.** A FR-10831 recusa o marco terminal, o que não governa
+  Etapa. O marco que governa uma Etapa que nenhum outro lê (a habilitação, a matrícula) também
+  decide a vaga, e a publicação o aceita sem prioridade: a cláusula não promete a ordem da vaga ali,
+  e a advertência diz que é a vaga também. **Se deve virar recusa, é decisão do usuário** — mudaria a
+  FR-10831.
+- **Quem regulariza é medido nas duas filas.** O esgotamento de um grupo, na convocação para
+  regularizar, considera os indeferidos ainda sem chamada e os habilitados da fila.
+- **A frase do grupo entra na assinatura da correção** (FR-3857 da `120`), e só quando existe: a
+  chamada de outra pessoa pode mudá-la sem apuração nem versão nova. Sem grupos, o resumo é o mesmo.
+- **O limite do nome é um só** (`MAXIMO_DO_NOME`), na composição, na cópia e na Retificação.

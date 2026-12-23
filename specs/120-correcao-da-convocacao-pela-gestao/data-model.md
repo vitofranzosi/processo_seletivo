@@ -47,6 +47,11 @@ assinatura_da_correcao = canonical_sha256({
 **Invariante.** Com os cinco fixados e o complemento do formulário, o fundamento gravado é o mostrado:
 `com_complemento(da_convocacao(especie, rótulos(versão), data(apuração)), complemento)`.
 
+**Desde a `204` há um sexto componente**, `razaoDoGrupo`: a frase do grupo de prioridade que fecha o
+fundamento. Ela diz se alguém de um grupo anterior ainda aguarda chamada, e muda com a chamada de outra
+pessoa, sem apuração nem versão nova. Só entra no resumo quando existe: num Edital sem grupos, o resumo
+é o dos cinco.
+
 ## A espécie da sucessora
 
 ```text
