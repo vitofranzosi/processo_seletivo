@@ -108,3 +108,14 @@
 .resposta-da-convocacao>p{margin:0}
 .resposta-da-convocacao>ul{margin:.4rem 0 .6rem;padding-left:1.2rem;font-weight:400;color:var(--texto)}
 .resposta-da-convocacao>ul>li{margin-bottom:.2rem}
+
+/* O recebimento presencial (217, UX-3603): o motivo só aparece com o item desmarcado, e quem o exige é
+   o servidor. Sem `:has`, o campo fica à vista, e o rótulo diz para que serve. */
+.itens-recebidos{border:0;padding:0;margin:0 0 .75rem}
+.itens-recebidos legend{font-weight:600;padding:0;margin:0 0 .35rem}
+.item-recebido{padding:.25rem 0}
+.item-recebido .opcao{display:flex;align-items:baseline;gap:.5rem;margin:0}
+.item-recebido .opcao input{flex:none;margin:0}
+.item-recebido .opcao label{margin:0;font-weight:400}
+.item-recebido:has(input[type=checkbox]:checked) .motivo-do-que-faltou{display:none}
+.recebimento-pessoal .motivo-do-que-faltou{margin:.25rem 0 .5rem 1.75rem}

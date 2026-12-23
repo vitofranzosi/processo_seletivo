@@ -866,6 +866,12 @@ urlpatterns = [
         name="reenviar-aviso-da-convocacao",
     ),
     path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>/"
+        "recebimento",
+        views.registrar_recebimento_view,
+        name="registrar-recebimento",
+    ),
+    path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/historico",
         views.convocacao_historico,
         name="convocacao-historico",

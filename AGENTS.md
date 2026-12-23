@@ -271,8 +271,9 @@ inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que
 **O Edital que convoca diz onde publica e como a pessoa atende, ou não publica (217).** São três perguntas que não se deduzem umas das
 outras: como se comunica (`callForm`), onde se publica (`callVenue`) e como se atende (`callAttendance`), no degrau 32. **Exigir documento
 não é pedir envio**: quem lê a lista da convocação pergunta antes a `LeituraDocumental.recebe_arquivo`, e a forma de uma chamada sai de
-`convocacao/domain/forma_de_atender.py`, nunca de outra leitura. Três armadilhas: a forma é a da versão que a chamada citou, e o local, o da
-convocação vigente; `do_edital` na orientação quer dizer que o texto veio do Edital, e não da comissão; e, na suíte, `levar_a_publicacao` perdoa o
+`convocacao/domain/forma_de_atender.py`, nunca de outra leitura. Quatro armadilhas: a forma é a da versão que a chamada citou, e o local, o da
+convocação vigente; `do_edital` na orientação quer dizer que o texto veio do Edital, e não da comissão; o recebimento presencial é uma
+conferência **sem arquivo**, com a marca `recebido_pessoalmente`, e ninguém é cobrado por ele; e, na suíte, `levar_a_publicacao` perdoa o
 rascunho que **não traz as chaves**, como o acervo — quem submete por outro caminho e prova outra coisa usa a fixture `de_antes_da_217`,
 que não é *autouse*, porque o modelo do GPS, a semente e o treinamento têm de declarar.
 

@@ -92,12 +92,29 @@ def frase_do_prazo(prazo):
     return f"O prazo continua sendo até {prazo.dia_da_semana}, {prazo.data}, às {prazo.hora}."
 
 
-def compor(*, instituicao, edital, pendentes, prazo, link, atendimento, assinatura):
+ASSUNTO_A_LEVAR = "{instituicao} · {edital}: falta levar documento da sua convocação"
+
+
+def compor(
+    *,
+    instituicao,
+    edital,
+    pendentes,
+    prazo,
+    link,
+    atendimento,
+    assinatura,
+    a_levar=False,
+    local="",
+):
     """O assunto e o corpo finais. `edital` é *"Edital 72/2026"*.
 
     **As chaves são escapadas**, porque o despacho da `066` resolve `{nome_do_candidato}` no envio:
     um nome de documento com chave, posto cru, seria lido ali como variável. Este texto não tem
     variável nenhuma, e o escape garante que continue sem.
+
+    `a_levar` é a entrega pessoal (217; FR-4614 da `134`, revista): o corpo diz que falta levar, com
+    o local, e não manda enviar pelo portal.
     """
     linhas = linhas_dos_documentos(pendentes)
     if not linhas:
@@ -107,18 +124,25 @@ def compor(*, instituicao, edital, pendentes, prazo, link, atendimento, assinatu
         f"Há {'um documento' if um else 'documentos'} da sua convocação no {edital} que "
         f"{'precisa' if um else 'precisam'} de atenção:"
     )
+    if a_levar:
+        abertura = (
+            f"{'Falta' if um else 'Faltam'} {'um documento' if um else 'documentos'} da sua "
+            f"convocação no {edital}, a entregar pessoalmente:"
+        )
+    onde = [f"Onde: {local}."] if a_levar and local else []
     corpo = "\n\n".join(
         [
             abertura,
             bloco_dos_documentos(pendentes),
-            f"Veja o que fazer na página da sua convocação: {link}",
+            *onde,
+            f"Veja {'o que faltou' if a_levar else 'o que fazer'} na página da sua convocação: "
+            f"{link}",
             frase_do_prazo(prazo),
             RODAPE.format(atendimento=atendimento, assinatura=assinatura),
         ]
     )
-    assunto = (ASSUNTO if um else ASSUNTO_DOS_DOCUMENTOS).format(
-        instituicao=instituicao, edital=edital
-    )
+    modelo = ASSUNTO_A_LEVAR if a_levar else ASSUNTO if um else ASSUNTO_DOS_DOCUMENTOS
+    assunto = modelo.format(instituicao=instituicao, edital=edital)
     return escapar(assunto), escapar(corpo)
 
 

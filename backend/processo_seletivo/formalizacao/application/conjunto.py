@@ -179,6 +179,11 @@ def _da_convocacao(lido, requisito, *, recebe_arquivo=True):
             conferido_em=conferencia.conferido_em,
             **base,
         )
+    if conferencia is not None and conferencia.recebido_pessoalmente:
+        # Entregue em mãos (217): o arquivo da inscrição, se havia, foi o recusado, e não vai.
+        return Documento(
+            situacao=nomes.FORA_DO_PORTAL, conferido_em=conferencia.conferido_em, **base
+        )
     if apresentacao is None:
         return Documento(
             situacao=nomes.NAO_APRESENTADO if recebe_arquivo else nomes.FORA_DO_PORTAL, **base

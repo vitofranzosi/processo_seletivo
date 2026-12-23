@@ -1083,7 +1083,11 @@ def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
             link_rotulo=atendimento.acao.rotulo,
             **comum,
         )
-    if atendimento.situacao in (da_pagina.PARTE_FEITA, da_pagina.NADA_A_FAZER):
+    if atendimento.situacao in (
+        da_pagina.PARTE_FEITA,
+        da_pagina.NADA_A_FAZER,
+        da_pagina.RECEBIDA,
+    ):
         return Acao(
             atendimento.titulo_do_bloco,
             link=destino,

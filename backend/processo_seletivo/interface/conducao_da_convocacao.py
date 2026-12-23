@@ -224,7 +224,11 @@ def _passo_da_conferencia(documentos):
 def _frase_da_pronta(resposta):
     partes = []
     if resposta.documentos.pedidos:
-        partes.append("os documentos obrigatórios estão conferidos")
+        partes.append(
+            "os documentos obrigatórios foram recebidos"
+            if resposta.documentos.recebimento is not None
+            else "os documentos obrigatórios estão conferidos"
+        )
     if resposta.requerimento.exigido:
         partes.append("o Requerimento de Matrícula está enviado")
     return f"Pronta para o desfecho: {', e '.join(partes)}."
@@ -290,7 +294,11 @@ def _espera_do_candidato(documentos, resposta):
         if documentos.estado == nomes.DOCUMENTOS_COM_PENDENCIA:
             return Passo(
                 PENDENCIA,
-                "Aguardando o candidato corrigir "
+                (
+                    "Aguardando o candidato corrigir "
+                    if documentos.recebe_arquivo
+                    else "Aguardando o candidato levar "
+                )
                 + _n(contagens["pendentes"], "documento pendente", "documentos pendentes")
                 + ".",
                 "espera",

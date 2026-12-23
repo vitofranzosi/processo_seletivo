@@ -6405,6 +6405,7 @@ OPERACOES = {
     # alocado à conferência, e quem abriu — o documento, a página dos documentos e o dossiê.
     "CONVOCACAO_APRESENTAR": "Documento apresentado na convocação",
     "CONVOCACAO_CONFERIR": "Documento da convocação conferido",
+    "CONVOCACAO_RECEBER": "Recebimento presencial de documentos registrado",
     "CONVOCACAO_ALOCAR_CONFERENCIA": "Membro alocado à conferência dos documentos",
     "CONVOCACAO_REVOGAR_ALOCACAO": "Alocação à conferência dos documentos revogada",
     "CONSULTAR_DOCUMENTO_DA_CONVOCACAO": "Consulta a documento apresentado na convocação",
@@ -9982,6 +9983,7 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
         leitura = leituras.get(raizes[linha["convocacao"].id].id)
         linha["documentos"] = leitura if leitura is not None and leitura.pedidos else None
         linha["atende_no_edital"] = _como_atende_no_cartao(linha["resposta"])
+        linha["itensDoRecebimento"] = _itens_do_recebimento(linha)
         linha["rotulo_documental"] = (
             ROTULO_DOCUMENTAL.get(leitura.estado, "") if linha["documentos"] else ""
         )
@@ -10034,6 +10036,49 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
     return raizes, leituras
 
 
+def _itens_do_recebimento(linha):
+    """O que o registro do recebimento lista, ou `None` fora da entrega pessoal (217, FR-12060).
+
+    Sem registro, o que é de todos vem marcado; com ele, o que se registrou (UX-3603).
+    """
+    leitura = linha["documentos"]
+    atendimento = getattr(linha["resposta"], "atendimento", None)
+    if leitura is None or atendimento is None or not atendimento.presencial:
+        return None
+    itens = {"de_todos": [], "se_for_o_caso": []}
+    for lido in leitura.a_receber:
+        de_todos = lido.obrigatorio and not lido.condicional
+        itens["de_todos" if de_todos else "se_for_o_caso"].append(
+            {
+                "id": str(lido.item.id),
+                "nome": lido.nome,
+                "condicao": lido.condicao,
+                "facultativo": not lido.obrigatorio,
+                "de_todos": de_todos,
+                "marcado": (lido.estado != "PENDENTE" if de_todos else lido.estado == "CONFORME"),
+                "motivo": lido.conferencia.motivo if lido.estado == "PENDENTE" else "",
+                # O facultativo só falta depois de recebido: desmarcá-lo desfaz o registro.
+                "pede_motivo": lido.obrigatorio or lido.estado != "A_APRESENTAR",
+            }
+        )
+    return itens if itens["de_todos"] or itens["se_for_o_caso"] else None
+
+
+def _com_a_recusa_do_recebimento(linhas, recusa):
+    """O cartão recusado volta com o que foi marcado e escrito (217), pela sessão, uma vez."""
+    if not recusa:
+        return
+    for linha in linhas:
+        if str(linha["convocacao"].id) != recusa["convocacao"] or not linha["itensDoRecebimento"]:
+            continue
+        linha["recusaDoRecebimento"] = recusa
+        for grupo in linha["itensDoRecebimento"].values():
+            for item in grupo:
+                item["marcado"] = item["id"] in recusa["campos"]["recebidos"]
+                item["motivo"] = recusa["campos"]["motivos"].get(item["id"], "")
+                item["recusado"] = recusa["campo"] == f"motivo-{item['id']}"
+
+
 def _como_atende_no_cartao(resposta):
     """A frase do cartão no lugar da situação dos documentos, ou `""` (217, FR-12057).
 
@@ -10042,6 +10087,8 @@ def _como_atende_no_cartao(resposta):
     from processo_seletivo.publicacoes.domain import vocabulario_da_regra as vocabulario
 
     atendimento = getattr(resposta, "atendimento", None)
+    if atendimento is not None and atendimento.presencial and resposta.documentos.recebimento:
+        return "Entrega pessoal."  # a linha seguinte diz o que se recebeu, e quando
     return {
         vocabulario.ATENDE_PESSOALMENTE: (
             "Entrega pessoal. O sistema não acompanha o que é entregue no local."
@@ -10138,6 +10185,9 @@ def convocacao(request, edital_id, marco_id):
     # Os documentos de cada linha, numa leitura só para o recorte inteiro (115, FR-3607).
     raizes, leituras_documentais = _documentos_por_linha(
         leitura["linhas"], ordem=request.GET.get("ordem") or "", agora=agora
+    )
+    _com_a_recusa_do_recebimento(
+        leitura["linhas"], request.session.pop("recusa_do_recebimento", None)
     )
     _desfechos_por_linha(leitura["linhas"], ocupando=leitura["ocupando"], agora=agora)
     recusa_da_correcao = request.session.pop("recusa_da_correcao", None)
@@ -11409,7 +11459,7 @@ def _atendimento_da_correcao(request, edital, corrige):
         effective_version(edital_id=edital.id),
         vencimento=vencimento,
         orientacao=nova,
-    ).orientacao
+    ).a_dizer
     if lida is None:
         return ()
     return (
@@ -12526,6 +12576,59 @@ def reenviar_aviso_da_convocacao_view(request, edital_id, marco_id, convocacao_i
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(_volta_para_convocacao(edital_id, marco_id, lista_id))
+
+
+@require_http_methods(["POST"])
+def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
+    """*"Registrar recebimento"*, no cartão da pessoa (217, FR-12060): a porta da conferência."""
+    from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.convocacao.application.recebimento import registrar_recebimento
+
+    ator, edital, convocacao, _ = _convocacao_para_conferir(request, edital_id, convocacao_id)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_para_convocacao(edital.id, marco_id, request.POST.get("lista") or None)
+    leitura = documentos_app.leitura_da_chamada(convocacao)
+    recebidos = set(request.POST.getlist("recebido"))
+    motivos = {
+        str(lido.item.id): request.POST.get(f"motivo-{lido.item.id}") or ""
+        for lido in leitura.a_receber
+    }
+    # **Desmarcado o que é de todos, faltou; marcado o que é de alguns, chegou.** O que é de alguns
+    # e ficou desmarcado só se registra com o que faltou escrito, ou desfazendo o que se registrou:
+    # quem recebe nem sempre sabe se era devido.
+    de_todos = {
+        str(lido.item.id) for lido in leitura.a_receber if lido.obrigatorio and not lido.condicional
+    }
+    ja_recebidos = {str(lido.item.id) for lido in leitura.a_receber if lido.recebido_no_local}
+    escritos = {item for item, motivo in motivos.items() if motivo.strip()}
+    faltaram = (de_todos | ja_recebidos | escritos) - recebidos
+    try:
+        feito = registrar_recebimento(
+            actor=ator,
+            convocacao_id=convocacao.id,
+            faltaram={item: motivos[item] for item in faltaram},
+            condicionais_recebidos=(recebidos & set(motivos)) - de_todos,
+            motivo_da_substituicao=request.POST.get("motivo_da_substituicao") or "",
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=request.correlation_id,
+        )
+        request.session["resultado_da_convocacao"] = feito
+        request.session["acao_da_convocacao"] = "recebimento"
+    except DomainError as erro:
+        if erro.status == 404:
+            raise Http404 from erro
+        request.session["recusa_do_recebimento"] = {
+            "convocacao": str(convocacao.id),
+            "detalhe": erro.detail,
+            "campo": erro.campo or "",
+            "campos": {
+                "recebidos": sorted(recebidos),
+                "motivos": motivos,
+                "motivo_da_substituicao": request.POST.get("motivo_da_substituicao") or "",
+            },
+        }
+    return redirect(f"{destino}#convocacao-{convocacao.id}")
 
 
 @require_http_methods(["POST"])

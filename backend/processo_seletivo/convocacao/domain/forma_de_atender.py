@@ -42,6 +42,13 @@ class Atendimento:
     evento: str = ""
     local_do_edital: bool = False
     periodo_do_edital: bool = False
+    #: A comissão registrou que esta pessoa entregou tudo no local.
+    entregue: bool = False
+
+    @property
+    def a_dizer(self):
+        """A orientação que ainda cabe dizer **a esta pessoa**: quem já entregou não volta lá."""
+        return None if self.entregue else self.orientacao
 
     @property
     def recebe_arquivo(self):

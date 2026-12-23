@@ -243,7 +243,7 @@ class _Contexto:
             processo=self.conteudo.get("processoTitle") or "",
             passo=passo_no_email(
                 self.respostas[convocacao.id],
-                self.atendimentos[convocacao.id].orientacao,
+                self.atendimentos[convocacao.id].a_dizer,
                 conteudo=self.conteudo,
                 vencimento=convocacao.vencimento,
                 atendimento=atendimento,
@@ -317,6 +317,13 @@ def passo_no_email(resposta, orientacao, *, conteudo, vencimento, atendimento, f
         )
     if do_portal is not None:
         return do_portal
+    if resposta.documentos.entrega_registrada:
+        # A correção chega também a quem já entregou tudo no local (217, FR-12065).
+        return texto.Passo(
+            o_que_fazer.AGUARDAR_O_RESULTADO,
+            ("A comissão já recebeu os seus documentos. Não falta nada seu.",),
+            nada=True,
+        )
     from processo_seletivo.portal.atendimento import trechos_do_edital
 
     if trechos_do_edital(conteudo):

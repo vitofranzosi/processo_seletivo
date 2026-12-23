@@ -323,6 +323,11 @@ class ItemLido:
         return self.item.situacao == dominio.OBRIGATORIO
 
     @property
+    def recebido_no_local(self):
+        """Conforme por quem o recebeu em mãos, sem arquivo (217, FR-12062)."""
+        return self.estado == nomes.ITEM_CONFORME and self.conferencia.recebido_pessoalmente
+
+    @property
     def condicao(self):
         """A condição de exigência publicada na versão da lista, ou `None` (131, FR-4459).
 
@@ -394,6 +399,49 @@ class LeituraDocumental:
     @property
     def pedidos(self):
         return [lido for lido in self.itens if lido.item.situacao != dominio.NAO_SE_APLICA]
+
+    @property
+    def recebimento(self):
+        """A última conferência do recebimento pessoal, ou `None` sem registro (217, FR-12062)."""
+        registros = [
+            lido.conferencia
+            for lido in self.pedidos
+            if lido.conferencia is not None and lido.conferencia.recebido_pessoalmente
+        ]
+        return max(registros, key=lambda c: (c.conferido_em, str(c.id))) if registros else None
+
+    @property
+    def falta_receber(self):
+        """Os exigidos de todos que ninguém registrou."""
+        return [
+            lido
+            for lido in self.pedidos
+            if lido.obrigatorio and not lido.condicional and lido.estado == nomes.ITEM_A_APRESENTAR
+        ]
+
+    @property
+    def entrega_registrada(self):
+        """A comissão registrou tudo o que é de todos, e nada ficou por levar (217, FR-12065)."""
+        return (
+            self.recebimento is not None
+            and not self.falta_receber
+            and not any(lido.estado == nomes.ITEM_PENDENTE for lido in self.pedidos)
+        )
+
+    @property
+    def a_receber(self):
+        """O que se entrega no local: o que o formulário lista (217, FR-12060).
+
+        O aproveitado da inscrição se confere pelo arquivo (FR-12058) e fica fora — **menos o que a
+        comissão recusou**: a pessoa leva outro, e só por aqui dá para dizer que ele chegou.
+        """
+        return [
+            lido
+            for lido in self.pedidos
+            if not lido.apresentacoes
+            or lido.estado == nomes.ITEM_PENDENTE
+            or lido.recebido_no_local
+        ]
 
     @property
     def pendencias_para_incluir(self):
@@ -607,6 +655,13 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
         leituras[raiz.id] = LeituraDocumental(
             itens=lidos, estado=estado, chamada_id=raiz.id, recebe_arquivo=recebe[raiz.id]
         )
+        if (
+            estado == nomes.DOCUMENTOS_FORA_DO_PORTAL
+            and leituras[raiz.id].recebimento is not None
+            and not leituras[raiz.id].falta_receber
+        ):
+            # Recebido o que é de todos: o condicional que ninguém marcou não é espera de ninguém.
+            leituras[raiz.id].estado = nomes.DOCUMENTOS_PRONTA
     return leituras
 
 

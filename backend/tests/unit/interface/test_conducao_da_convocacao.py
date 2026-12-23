@@ -37,6 +37,8 @@ def documentos(estado, *, houve_apresentacao=True, **contagens):
         contagens={**base, **contagens},
         pedidos=[],
         houve_apresentacao=houve_apresentacao,
+        recebe_arquivo=True,
+        recebimento=None,
     )
 
 
@@ -50,7 +52,7 @@ def resposta(situacao=respostas.SEM_RESPOSTA, **fatos):
         "documentacao_desconforme": False,
         "condicao_a_verificar": False,
         "requerimento": respostas.SEM_REQUERIMENTO,
-        "documentos": SimpleNamespace(pedidos=[1]),
+        "documentos": SimpleNamespace(pedidos=[1], recebimento=None),
     }
     return SimpleNamespace(**{**base, **fatos})
 

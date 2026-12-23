@@ -1,0 +1,9 @@
+<div class="item-recebido">
+  <p class="opcao"><input type="checkbox" id="recebido-{{ item.id }}" name="recebido" value="{{ item.id }}"{% if item.marcado %} checked{% endif %}>
+    <label for="recebido-{{ item.id }}">{{ item.nome }}{% if item.condicao %} <span class="ajuda">Obrigatório {{ item.condicao }}.</span>{% elif item.facultativo %} <span class="ajuda">Opcional.</span>{% endif %}</label></p>
+  {% if item.pede_motivo %}<p class="campo motivo-do-que-faltou">
+    <label for="motivo-{{ item.id }}">{% if item.condicao %}Se era o caso e faltou, diga o quê{% else %}O que faltou{% endif %}</label>
+    <input type="text" id="motivo-{{ item.id }}" name="motivo-{{ item.id }}" value="{{ item.motivo }}" aria-describedby="ajuda-motivo-{{ item.id }}"{% if item.recusado %} aria-invalid="true"{% endif %}>
+    <span class="ajuda" id="ajuda-motivo-{{ item.id }}"><strong>A pessoa convocada lê este texto</strong> na página dela.</span>
+  </p>{% endif %}
+</div>

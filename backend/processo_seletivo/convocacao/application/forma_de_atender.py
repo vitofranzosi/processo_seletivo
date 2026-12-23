@@ -5,6 +5,7 @@ orientações, qualquer que seja o número de convocações (SC-5811). A regra m
 `convocacao/domain/forma_de_atender.py`; aqui só se junta o que ela lê.
 """
 
+from dataclasses import replace
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -85,7 +86,7 @@ def das_convocacoes(convocacoes, *, raizes=None, leituras=None, versoes=None):
     for convocacao in convocacoes:
         raiz = raizes[convocacao.id]
         da_raiz = versoes[raiz.versao_id].content or {}
-        resultado[convocacao.id] = dominio.efetivo(
+        lido = dominio.efetivo(
             da_raiz=da_raiz,
             vigente=versoes[convocacao.versao_id].content or {},
             perfil_id=convocacao.perfil_id,
@@ -104,6 +105,8 @@ def das_convocacoes(convocacoes, *, raizes=None, leituras=None, versoes=None):
                 else do_edital(da_raiz, convocacao.perfil_id)
             ),
         )
+        entregue = leituras is not None and leituras[raiz.id].entrega_registrada
+        resultado[convocacao.id] = replace(lido, entregue=entregue)
     return resultado
 
 
@@ -120,15 +123,17 @@ def da_correcao(corrigida, versao, *, vencimento, orientacao):
     from processo_seletivo.convocacao.application.documentos import leitura_da_chamada, raizes_das
 
     raiz = raizes_das([corrigida])[corrigida.id]
-    return dominio.efetivo(
+    leitura = leitura_da_chamada(corrigida)
+    lido = dominio.efetivo(
         da_raiz=raiz.versao.content or {},
         vigente=versao.content or {},
         perfil_id=corrigida.perfil_id,
         regulariza=raiz.especie == nomes.PARA_REGULARIZAR,
         vencimento=vencimento,
         orientacao=orientacao,
-        documentos=por_entregar(leitura_da_chamada(corrigida)),
+        documentos=por_entregar(leitura),
     )
+    return replace(lido, entregue=leitura.entrega_registrada)
 
 
 def previa_do_edital(snapshot, perfil):
