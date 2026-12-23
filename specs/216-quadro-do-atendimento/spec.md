@@ -5,7 +5,7 @@
 **Created**: 2026-12-23
 
 **Status**: Especificada e **aprovada pelo usuário em 23/12/2026**, com as recomendações das perguntas Q-QA-1 e Q-QA-2.
-Planejada no mesmo dia, em três entregas ([plan.md](plan.md)). Sem tarefas e sem código.
+Planejada, com tarefas e analisada no mesmo dia, em três entregas ([plan.md](plan.md)).
 
 **Input**: pedido do usuário de 23/12/2026, *"especifique a alternativa B do redesenho"*, sobre a [auditoria do não
 atendimento em lote](../../doc/auditoria-nao-atendimento-em-lote-2026-12-23.md) e o
@@ -251,7 +251,8 @@ No celular, cada pessoa é um bloco curto: nome, quanto enviou, só o que falta 
 
 ### B. A relação de cada grupo
 
-- **FR-12110**: Cada linha MUST trazer o nome, o protocolo e o próximo passo, com a ação que cabe a quem lê. O passo MUST
+- **FR-12110**: Cada linha MUST trazer o nome, o protocolo e o próximo passo, com a ação que cabe a quem lê; em *sem nenhum
+  envio*, onde o passo é o mesmo para todos, ele MUST ser dito uma vez, com a ação em conjunto (FR-12116). O passo MUST
   ser o que a tela já deriva (FR-5011 da `143`, FR-11555 da `211`).
 - **FR-12111**: Em *decidir uma a uma* e *prazo em curso*, a relação MUST ser uma **matriz**: uma coluna por documento
   pedido a alguém do grupo, com o nome do Edital, e uma do Requerimento de Matrícula, quando pedido na convocação.
@@ -260,7 +261,8 @@ No celular, cada pessoa é um bloco curto: nome, quanto enviou, só o que falta 
   troca MUST depender só do número de colunas do grupo, e não do filtro nem da página.
 - **FR-12113**: Cada item MUST mostrar exatamente uma situação: *não enviado*; *enviado*, ainda sem conferência;
   *reenviado*; *aproveitado*; *pendente*; *conforme*; *não se aplica*, por conferência; *não exigido* desta pessoa;
-  *facultativo, não enviado*; ou *a verificar*, no exigido sob condição que não chegou. No Requerimento: *não enviado*,
+  *facultativo, não enviado*; *a verificar*, no exigido sob condição que não chegou; ou *lista incompleta*, quando o registro da
+  convocação falhou. No Requerimento: *não enviado*,
   *só começado* ou *enviado*.
 - **FR-12114**: *Enviado*, *reenviado* e *aproveitado* MUST NOT usar o sinal, a cor nem a palavra de *conforme*.
 - **FR-12115**: O cabeçalho de cada documento MUST dizer quantas pessoas **do grupo** o devem e não enviaram, e quantas o
@@ -395,7 +397,8 @@ As medidas de comparação são as da auditoria: 100 convocados, cinco documento
 
 - **SC-5900**: Em qualquer recorte, a soma dos cinco grupos é o número de pessoas convocadas, e nenhuma pessoa está em
   dois.
-- **SC-5901**: Para cada documento, a relação de quem não o enviou sai em um acionamento, e coincide, pessoa a pessoa, com
+- **SC-5901**: Para cada documento, a relação de quem não o enviou sai em um acionamento na matriz, ou pelo filtro na relação
+  do que falta, e coincide, pessoa a pessoa, com
   a página dos documentos.
 - **SC-5902**: Com 100 convocadas, a tela da convocação tem menos de um décimo da altura de hoje, antes e depois do
   registro do lote.
