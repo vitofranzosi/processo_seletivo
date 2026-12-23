@@ -3,7 +3,8 @@
 .conferencia-do-lote{display:grid;gap:1rem;align-items:start}
 .resumo-do-lote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 0;margin:0 0 1rem;
   padding:.8rem 0;background:var(--branco);border:1px solid var(--borda);border-radius:6px}
-.resumo-do-lote>div{padding:0 1.1rem;border-left:1px solid var(--fundo)}
+/* Rótulo em cima do valor: a base põe os dois na mesma linha, e um valor curto subia para o lado. */
+.resumo-do-lote>div{display:block;padding:0 1.1rem;border-left:1px solid var(--fundo)}
 .resumo-do-lote>div:nth-child(odd){border-left:0}
 .resumo-do-lote dt{font-size:.8125rem;font-weight:600;color:var(--texto-fraco)}
 .resumo-do-lote dd{margin:0;font-size:.875rem}
@@ -21,7 +22,7 @@
 .painel-do-lote .acoes{margin:.5rem 0 0}
 .painel-do-lote .botao{display:block;width:100%;text-align:center}
 .painel-do-lote .botao+.botao{margin-top:.5rem}
-.painel-do-lote textarea{width:100%}
+.painel-do-lote textarea{width:100%;}
 @media (min-width:72rem){
   .conferencia-do-lote{grid-template-columns:minmax(0,1fr) minmax(20rem,25rem)}
   .painel-do-lote{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto}

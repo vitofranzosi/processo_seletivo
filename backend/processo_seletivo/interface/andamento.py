@@ -1639,7 +1639,8 @@ def situacoes_da_convocacao(f):
     registro) e `renuncia_desde` (a mais antiga).
 
     **Cada providência leva à seção do seu ato** (139, FR-4765), pelos ids que a tela da convocação
-    já tem; a que conta pessoas convocadas, à relação delas no quadro (216, FR-12150). O impedimento e o *Feito* ficam sem fragmento: não há ato a alcançar.
+    já tem; a que conta pessoas convocadas, à relação delas no quadro (216, FR-12150). O impedimento
+    e o *Feito* ficam sem fragmento: não há ato a alcançar.
     """
     from processo_seletivo.convocacao.domain import nomes
 

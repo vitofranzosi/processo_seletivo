@@ -513,6 +513,7 @@ class Pergunta:
     #: Para onde a linha sobre pessoas convocadas leva: a relação delas no quadro, ou a página da
     #: pessoa, quando é uma só (216, FR-12151).
     url: str = ""
+    detalhe_url: str = ""
 
 
 #: As relações das linhas do índice. **O número da linha é o da relação** (216, FR-12151): sai da
@@ -766,11 +767,13 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
     )
     fila = leitura.get("fila") or []
     if not fila:
+        frase, quadro = _situacao_da_vaga(leitura)
         return Pergunta(
             "vaga_sem_chamada",
             quantas,
             texto,
-            detalhe="não há mais quem chamar na fila" + _situacao_da_vaga(leitura),
+            detalhe="não há mais quem chamar na fila" + frase,
+            detalhe_url=quadro,
         )
     proxima = fila[0]
     detalhe = f"a próxima da fila é {proxima['protocolo']} — {proxima['nome']}"
@@ -788,7 +791,8 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
 
 
 def _situacao_da_vaga(leitura):
-    """Com a fila vazia, a situação da vaga, na frase do Centro e da ocupação (155, R-008).
+    """`(frase, endereço do quadro)`: com a fila vazia, a situação da vaga, na frase do Centro e da
+    ocupação (155, R-008).
 
     **A mesma conta das três telas** (155, D-004): o índice só a cita, e o ato mora na ocupação.
     Vazia onde a situação não diz nada novo. Onde o Edital declara a reversão, a frase diz por que
@@ -798,7 +802,7 @@ def _situacao_da_vaga(leitura):
 
     apuracao = (leitura.get("ocupacao") or {}).get("apuracao")
     if apuracao is None:
-        return ""
+        return "", ""
     vaga = destinacao_da_vaga.situacao_do_recorte(
         edital=apuracao.edital,
         perfil_id=apuracao.perfil_id,
@@ -809,15 +813,17 @@ def _situacao_da_vaga(leitura):
         ),
     )
     if vaga is None:
-        return ""
+        return "", ""
     if vaga["disponivel"]:
-        return f"; {vaga['frase']} A declaração de vaga não preenchida é ato da ocupação"
+        frase = f"; {vaga['frase']} A declaração de vaga não preenchida é ato da ocupação"
+        return frase, vaga["quadro"]
     if vaga.get("reversao"):
-        return f"; {vaga['frase']}"
+        return f"; {vaga['frase']}", vaga["quadro"]
     if vaga["impedimentos"]:
         motivos = "; ".join(i["frase"] for i in vaga["impedimentos"])
-        return f"; a declaração de vaga não preenchida ainda não cabe: {motivos}"
-    return ""
+        frase = f"; a declaração de vaga não preenchida ainda não cabe: {motivos}"
+        return frase, vaga["quadro"]
+    return "", ""
 
 
 def sem_providencia(perguntas):

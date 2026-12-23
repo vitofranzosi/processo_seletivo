@@ -42,6 +42,12 @@ TELAS = (
     "convocacao_historico.html",
     "matriculas.html",
 )
+#: Onde moram, desde a 216, os botões que a tela da convocação tinha.
+DO_ATENDIMENTO = (
+    "_quadro_do_atendimento.html",
+    "_atos_da_convocacao.html",
+    "nao_atendimento_conferir.html",
+)
 
 
 def ate_o_edital(edital):
@@ -176,14 +182,17 @@ BOTOES = {
             '{{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} '
             "e publicar a relação",
         ),
-        (
-            "botao",
-            "Conferir antes de registrar o não atendimento "
-            '{{ vencidos.linhas|length|plural:"da,das" }} '
-            "{{ vencidos.linhas|length }}",
-        ),
         # O aviso de pendência documental (134, FR-4603): grava avisos, e não muda a convocação.
         ("botao", "Avisar as pessoas com pendência nesta chamada"),
+        # A chamada individual e a para regularizar abrem a conferência (152, FR-5822, UX-530).
+        ("botao", "Conferir antes de convocar"),
+        ("botao", "Conferir antes de convocar"),
+    ],
+    # O quadro do atendimento (216): a tela só filtra. O registro do não atendimento em lote saiu
+    # dela, e mora na conferência.
+    "_quadro_do_atendimento.html": [("acao", "Filtrar")],
+    # Os atos do cartão, na página da pessoa (216), na ordem e com o desenho de antes.
+    "_atos_da_convocacao.html": [
         ("botao", "Registrar desfecho"),
         # O indeferimento com o fundamento pré-redigido a partir das pendências de documento (115,
         # FR-3594). Mesmo desenho do "Registrar desfecho": é o mesmo ato, por outro caminho.
@@ -192,16 +201,22 @@ BOTOES = {
         # A palavra do canal (125, FR-4000): *"Registrar a publicação"* na publicação.
         ("acao", "{{ linha.canal.emitir_de_novo }}"),
         ("botao", "{{ linha.canal.emitir }}"),
-        # A chamada individual e a para regularizar abrem a conferência (152, FR-5822, UX-530).
-        ("botao", "Conferir antes de convocar"),
-        ("botao", "Conferir antes de convocar"),
+    ],
+    # **O botão que registra é o de perigo** (216, FR-12146): até a 211 ele era o de sempre, e o
+    # ato não se desfaz pela tela. "Atualizar o texto" só mostra a prévia.
+    "nao_atendimento_conferir.html": [
+        ("acao", "Atualizar o texto"),
+        (
+            "botao perigoso",
+            'Registrar o não atendimento {{ pessoas|length|plural:"da,das" }} {{ pessoas|length }}',
+        ),
     ],
     "convocacao_historico.html": [],
     "matriculas.html": [("botao", "Ver o que sairá vazio"), ("botao", "Baixar o arquivo")],
 }
 
 
-@pytest.mark.parametrize("tela", TELAS)
+@pytest.mark.parametrize("tela", TELAS + DO_ATENDIMENTO)
 def test_nenhum_botao_muda_de_rotulo_desenho_ou_lugar(tela):
     """`FR-1886`, D-004: os botões de envio, na ordem em que aparecem, com o desenho de antes."""
     fonte = (GESTAO / tela).read_text()
@@ -226,7 +241,7 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     commit ainda reprova aqui."""
     desenhos = Counter(
         classe
-        for tela in TELAS
+        for tela in TELAS + DO_ATENDIMENTO
         for classe in re.findall(
             r'<button type="submit" class="([^"]+)"', (GESTAO / tela).read_text()
         )
@@ -238,12 +253,14 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # prazo, a lista e o desfecho ficam como estão —, e o despacho manda no máximo um por dia.
     # Os desenhos de observar a semente e de sortear, na `142`: o mesmo `botao`, que passa a
     # secundário enquanto fixar é a tarefa de agora — perdem peso, e não ganham.
+    # A `216` tirou da tela o botão que abria a conferência do lote (é link) e deu ao registro do
+    # lote o desenho de perigo, que ele não tinha; "Filtrar" e "Atualizar o texto" não são ato.
     assert desenhos == {
-        "botao": 22,
+        "botao": 21,
         "botao{% if fixar_por_fazer %} secundario{% endif %}": 1,
         "botao{% if fixar_e_a_vez %} secundario{% endif %}": 1,
-        "botao perigoso": 2,
-        "acao": 2,
+        "botao perigoso": 3,
+        "acao": 4,
     }
 
 

@@ -224,8 +224,8 @@ No celular, cada pessoa é um bloco curto: nome, quanto enviou, só o que falta 
   destino é a vista por passo do recorte inteiro (FR-12124), e a contagem é a mesma.
 - **Até três pessoas ainda chamadas para a vaga.** A razão continua a nomeá-las, como hoje, com a situação do prazo de
   cada uma.
-- **Duas listas numa providência só**, com o mesmo número em cada uma. O destino é a primeira, já filtrada, e a outra está a um
-  acionamento, com a mesma vista.
+- **Duas listas numa providência só**, como *"Registrar a renúncia à vaga"*, com uma pessoa em cada. O destino é a da primeira
+  lista, e a outra se acha pela navegação entre listas.
 - **Renúncia depois do aceite.** Tem desfecho e renúncia à espera: está em "Decidir uma a uma", e não em "Decididas".
 - **Processo encerrado.** O quadro se lê, e nenhuma ação é oferecida.
 

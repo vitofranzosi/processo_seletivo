@@ -4,6 +4,7 @@
 com que espécie, de onde veio cada valor, e que abrir a página não pratica nada.
 """
 
+import re
 from datetime import timedelta
 from html.parser import HTMLParser
 from unittest import mock
@@ -16,6 +17,7 @@ from django.utils import timezone
 from processo_seletivo.convocacao.application import fluxo
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao
+from tests.fixtures.atendimento import pagina_da_unica
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.documentos_da_convocacao import documentos_do_bolsista
@@ -225,21 +227,19 @@ def test_o_gesto_dos_vencidos_aparece_e_registra_um_por_pessoa(
         vencimento=timezone.now() + timedelta(hours=1),
     )
     identificar(client, "carlos", ["gestor"])
-    assert "Não atendimento das convocações vencidas" not in abrir(client, edital)
+    assert "Conferir o não atendimento" not in abrir(client, edital)
 
     adiante = timezone.now() + timedelta(hours=2)
     with mock.patch("django.utils.timezone.now", return_value=adiante):
         pagina = abrir(client, edital)
-        assert "Conferir antes de registrar o não atendimento das 2" in pagina
-        assinatura = fluxo.previa_dos_vencidos(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO)[
-            "assinatura"
-        ]
         url = reverse("interface:nao-atendimento-dos-vencidos", args=[edital.id, MARCO])
-        dados = {"alcance": assinatura, "chave": "vencidos-post"}
-        # O primeiro clique confere, e o segundo registra (211, FR-11518).
-        client.post(url, dados)
-        resumo = client.session["conferencia_do_texto"]["resumo"]
-        resposta = client.post(url, {**dados, "etapa": "confirmar", "texto_conferido": resumo})
+        assert f'<a class="botao" href="{url}">Conferir o não atendimento das 2</a>' in pagina
+        # O link abre a conferência, e só o botão dela registra (211, FR-11518; 216, FR-12140).
+        conferencia = client.get(url).content.decode()
+        assert not DesfechoDaConvocacao.objects.exists()
+        painel = conferencia.split('class="painel-do-lote"')[1].split("</form>")[0]
+        dados = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', painel))
+        resposta = client.post(url, {**dados, "etapa": "confirmar"})
         pagina = client.get(resposta["Location"]).content.decode()
 
     assert DesfechoDaConvocacao.objects.filter(especie=nomes.NAO_ATENDIMENTO).count() == 2
@@ -325,6 +325,6 @@ def test_a_confirmacao_do_desfecho_anuncia_a_apuracao_seguinte(
     convocar(edital, gestor, previa(edital)["pessoas"][0]["id"], idempotency_key="anuncia")
     identificar(client, "carlos", ["gestor"])
 
-    pagina = abrir(client, edital)
+    pagina = pagina_da_unica(client, edital)
 
     assert "a apuração seguinte é emitida no mesmo ato, com o seu nome como autor" in pagina

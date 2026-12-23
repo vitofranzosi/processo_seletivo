@@ -7,5 +7,6 @@ conferência e não grava nada; ele vale para o grupo inteiro, com ou sem págin
 <p><strong>{{ quadro.alcancadas }} {{ quadro.alcancadas|plural:"pessoa não enviou,pessoas não enviaram" }} nada</strong> do que foi pedido, e o prazo {{ quadro.alcancadas|plural:"dela,delas" }} venceu.{% if quadro.comecados %} {{ quadro.comecados }} {{ quadro.comecados|plural:"começou,começaram" }} o Requerimento, e rascunho não é envio.{% endif %}</p>
 {% if pode_emitir %}<p class="acoes"><a class="botao" href="{% url 'interface:nao-atendimento-dos-vencidos' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Conferir o não atendimento {{ quadro.alcancadas|plural:"da,das" }} {{ quadro.alcancadas }}</a> <span class="ajuda">Abre a conferência. Nada é gravado neste clique.{% if quadro.consulta.filtra %} Ela alcança o grupo inteiro, e não só as pessoas mostradas.{% endif %}</span></p>
 {% else %}<p class="nota">O registro do não atendimento é ato de quem conduz a convocação.</p>{% endif %}
+{% if quadro.consulta.filtra %}<p class="contagem-da-relacao" role="status"><strong>{{ quadro.filtradas|length }} de {{ quadro.total }} {{ quadro.filtradas|length|plural:"pessoa,pessoas" }}</strong>, pelo filtro. <a href="{{ quadro.urls.limpar }}">Limpar</a></p>{% endif %}
 {% include "interface/_linhas_sem_envio.html" with linhas=quadro.linhas inicio=quadro.inicio %}
 {% endif %}

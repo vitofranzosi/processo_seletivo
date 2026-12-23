@@ -10084,6 +10084,11 @@ def convocacao(request, edital_id, marco_id):
         request, ator, edital, marco_id, lista_id, perfil_id, pode_emitir=pode_emitir
     )
     consulta, avisos = quadro_da_convocacao.ler(request.GET)
+    # Quem confere a ampla e passa à reservada continua no mesmo grupo e passo (216, FR-12150).
+    base = reverse("interface:convocacao", args=[edital.id, marco_id])
+    mesma_vista = quadro_da_convocacao.Consulta(grupo=consulta.grupo, passos=consulta.passos)
+    for recorte in contexto["recortes"]:
+        recorte["href"] = quadro_da_convocacao.endereco(base, recorte["lista_id"], mesma_vista)
     return marcar_como_privada(
         render(
             request,

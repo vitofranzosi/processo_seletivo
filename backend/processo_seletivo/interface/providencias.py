@@ -252,8 +252,8 @@ def _juntar(primeira, outra):
     # **A mesma tela é o caminho sem a lista e sem o fragmento** (139, FR-4766): cada lista leva ao
     # seu recorte, e comparar o endereço inteiro mandaria "Congelar — Ampla e PPP" para a condução
     # do marco. Juntadas, chegam à seção que reúne os recortes, e não ao primeiro deles.
-    # **Pessoas convocadas de duas listas** (216, FR-12150): cada lista tem a sua tela, e a linha leva
-    # à primeira, com a relação já aberta. Sem isso, "Registrar a renúncia à vaga" em duas listas
+    # **Pessoas convocadas de duas listas** (216, FR-12150): cada lista tem a sua tela, e a linha
+    # leva à primeira, com a relação já aberta. Sem isso, "Registrar a renúncia à vaga" em duas
     # tinha dois endereços de pessoa, e caía na condução do marco.
     url = primeira.url
     if _de_convocadas(primeira.url) and _de_convocadas(outra.url):

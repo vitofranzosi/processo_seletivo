@@ -8,7 +8,7 @@ ficam neles, e nenhum muda o alcance de ato em conjunto (FR-12123).
 
 As três âncoras são as que a `139` e a `143` garantem (FR-12152).
 {% endcomment %}
-<section aria-labelledby="chamadas" class="quadro-do-atendimento">
+<section aria-labelledby="chamadas">
   <h2 id="chamadas">Atendimento à convocação</h2><span id="vencidos"></span><span id="vencidas-uma-a-uma"></span>
   {% if quadro.vazio %}
   <p class="aviso" role="status">Nenhuma convocação praticada neste recorte.</p>
@@ -16,7 +16,7 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
   <p class="nota">{{ leitura.convocadas }} {{ leitura.convocadas|plural:"pessoa convocada,pessoas convocadas" }}, cada uma em um só grupo.</p>
   <ul class="grupos-do-quadro">
     {% for grupo in quadro.grupos %}
-    <li><a href="{{ grupo.url }}"{% if grupo.aberto %} aria-current="true"{% endif %}{% if not grupo.quantas %} class="sem-ninguem"{% endif %}><strong>{{ grupo.quantas }}</strong> <span class="titulo-do-grupo">{{ grupo.titulo }}</span> <span class="frase-do-grupo">{{ grupo.frase }}{% if grupo.trabalho %} · {{ grupo.trabalho }} com trabalho da comissão{% endif %}</span></a></li>
+    <li><a href="{{ grupo.url }}"{% if grupo.aberto %} aria-current="true"{% endif %}{% if not grupo.quantas %} class="grupo-vazio"{% endif %}><strong>{{ grupo.quantas }}</strong> <span class="titulo-do-grupo">{{ grupo.titulo }}</span> <span class="frase-do-grupo">{{ grupo.frase }}{% if grupo.trabalho %} · {{ grupo.trabalho }} com trabalho da comissão{% endif %}</span></a></li>
     {% endfor %}
   </ul>
   {% for aviso in quadro.avisos %}<p class="aviso" role="status">{{ aviso }}</p>{% endfor %}
@@ -37,7 +37,7 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
     {% for passo in quadro.consulta.passos %}<input type="hidden" name="passo" value="{{ passo }}">{% endfor %}
     {% if quadro.consulta.ordem %}<input type="hidden" name="ordem" value="{{ quadro.consulta.ordem }}">{% endif %}
     <p class="campo"><label for="q-do-quadro">Nome ou protocolo</label><input type="search" id="q-do-quadro" name="q" value="{{ quadro.consulta.q }}" autocomplete="off"></p>
-    <p class="campo"><label for="entrega-do-quadro">Entrega</label><select id="entrega-do-quadro" name="entrega"><option value="">Todas</option><option value="tudo"{% if quadro.consulta.entrega == "tudo" %} selected{% endif %}>Enviou tudo</option><option value="parte"{% if quadro.consulta.entrega == "parte" %} selected{% endif %}>Enviou parte ou nada</option></select></p>
+    <p class="campo"><label for="entrega-do-quadro">Entrega</label><select id="entrega-do-quadro" name="entrega"><option value="">Todas</option><option value="tudo"{% if quadro.consulta.entrega == "tudo" %} selected{% endif %}>Nada a enviar</option><option value="parte"{% if quadro.consulta.entrega == "parte" %} selected{% endif %}>Falta enviar</option></select></p>
     <p class="campo"><label for="falta-do-quadro">Quem não enviou</label><select id="falta-do-quadro" name="falta"><option value="">Qualquer documento</option>{% for coluna in quadro.colunas %}{% if not coluna.requerimento %}<option value="{{ coluna.chave }}"{% if quadro.consulta.falta == coluna.chave %} selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}</select></p>
     <p class="campo"><label for="pendente-do-quadro">Com pendência em</label><select id="pendente-do-quadro" name="pendente"><option value="">Sem filtro</option><option value="qualquer"{% if quadro.consulta.pendente == "qualquer" %} selected{% endif %}>Qualquer documento</option>{% for coluna in quadro.colunas %}{% if not coluna.requerimento %}<option value="{{ coluna.chave }}"{% if quadro.consulta.pendente == coluna.chave %} selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}</select></p>
     {% for coluna in quadro.colunas %}{% if coluna.requerimento %}<p class="campo"><label for="requerimento-do-quadro">Requerimento</label><select id="requerimento-do-quadro" name="requerimento"><option value="">Todos</option><option value="enviado"{% if quadro.consulta.requerimento == "enviado" %} selected{% endif %}>Enviado</option><option value="nao_enviado"{% if quadro.consulta.requerimento == "nao_enviado" %} selected{% endif %}>Não enviado</option><option value="comecado"{% if quadro.consulta.requerimento == "comecado" %} selected{% endif %}>Só começado</option></select></p>{% endif %}{% endfor %}

@@ -123,14 +123,12 @@ o filtro precisa da classificação. O PR 1 leva as três coisas, com uma relaç
 
 ## R-011 — Duas listas juntadas numa providência
 
-`providencias._juntar` reúne, numa linha de "Minhas atividades", o mesmo ato em listas diferentes: *"Conferir os documentos de
-3 convocações — Ampla e PPI"* são três em cada uma. Hoje o endereço perde a lista e cai na ampla concorrência. A tela mostra
-uma lista por vez, e a FR-12150 pede *exatamente as pessoas que ela conta*.
+`interface/providencias.py` só junta o ato **sem número** no texto: *"Conferir os documentos de 3 convocações"* em duas listas
+continua em duas linhas. Dos atos sobre pessoas convocadas, só *"Registrar a renúncia à vaga"*, no singular, se junta: uma pessoa
+em cada lista. *Corrigido na implementação: a primeira redação supunha que todos se juntavam.*
 
-**Decisão**: a linha juntada leva à **primeira** das listas dela, com o filtro, e a navegação entre listas mantém grupo e
-passo. A outra lista está a um acionamento, com a mesma vista. A spec ganha essa precisão na FR-12150.
-
-**Alternativa recusada**: não juntar mais as da convocação. Desfaz o que a `127` fez de propósito para a lista ficar curta.
+**Decisão**: a linha juntada leva à **primeira** das listas dela. Sem isso, os dois endereços de pessoa seriam telas diferentes, e
+a linha cairia na condução do marco. A navegação entre listas mantém grupo e passo.
 
 ## R-012 — As âncoras antigas
 

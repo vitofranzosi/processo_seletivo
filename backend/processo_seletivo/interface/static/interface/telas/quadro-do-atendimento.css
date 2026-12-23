@@ -12,7 +12,7 @@
 .grupos-do-quadro strong{display:block;font-size:1.5rem;line-height:1.2}
 .titulo-do-grupo{display:block;font-weight:600;font-size:.9375rem}
 .frase-do-grupo{display:block;font-size:.8125rem;color:var(--texto-fraco)}
-.grupos-do-quadro .sem-ninguem strong,.grupos-do-quadro .sem-ninguem .titulo-do-grupo{font-weight:400;
+.grupos-do-quadro .grupo-vazio strong,.grupos-do-quadro .grupo-vazio .titulo-do-grupo{font-weight:400;
   color:var(--texto-fraco)}
 .titulo-da-relacao{margin:1rem 0 .5rem}
 .passos-do-quadro{list-style:none;margin:0 0 .75rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
@@ -53,6 +53,7 @@
 .mais-faltas>summary{cursor:pointer;color:var(--verde-texto);font-weight:600;font-size:.8125rem}
 .pendentes-da-linha{margin:.25rem 0 0;color:var(--amarelo);font-weight:600}
 .sem-envio .numero{width:2.5rem}
+.sem-envio tbody th,.sem-envio tbody td{padding-top:.35rem;padding-bottom:.35rem}
 .sem-envio .protocolo{display:inline;margin-left:.4rem;white-space:nowrap}
 
 /* Os sinais: forma, cor e palavra (UX-3700). O verde cheio é só de "conforme". */

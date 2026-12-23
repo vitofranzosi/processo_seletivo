@@ -1,6 +1,7 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Registrar o não atendimento{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/convocacao.css' %}">
 <link rel="stylesheet" href="{% estatico 'interface/telas/quadro-do-atendimento.css' %}">
 <link rel="stylesheet" href="{% estatico 'interface/telas/nao-atendimento-conferir.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ cancelar }}">Convocação</a> › <span aria-current="page">Não atendimento</span></nav>{% endblock %}
@@ -22,7 +23,7 @@ O painel não aparece quando não há o que registrar: um botão que sempre recu
 {% if pessoas %}
 {% if not recusa %}<p class="sub">Confira e confirme. Nada foi gravado até aqui.</p>{% endif %}
 <div class="conferencia-do-lote">
-<div class="quem-e-o-que">
+<div>
 <dl class="resumo-do-lote">
   <div><dt>Quem entra</dt><dd><strong>{{ pessoas|length }} {{ pessoas|length|plural:"pessoa,pessoas" }}</strong> {{ pessoas|length|plural:"Não enviou,Não enviaram" }} nada nesta convocação.</dd></div>
   <div><dt>Prazo{% if not varia_o_vencimento and pessoas|length > 1 %}, igual para todas{% endif %}</dt><dd>{% if varia_o_vencimento %}<strong>Prazos diferentes</strong> De {{ primeiro_vencimento|date:"d/m/Y" }} a {{ ultimo_vencimento|date:"d/m/Y" }}. O de cada pessoa está na lista.{% else %}<strong>Venceu em {{ primeiro_vencimento|date:"d/m/Y" }}, às {{ primeiro_vencimento|date:"H\hi" }}</strong>{% if not varia_o_envio %} Comunicada em {{ enviada_em|date:"d/m/Y" }}, às {{ enviada_em|date:"H\hi" }}.{% endif %}{% endif %}</dd></div>
@@ -49,7 +50,7 @@ O painel não aparece quando não há o que registrar: um botão que sempre recu
       <p class="campo"><label for="complemento-do-lote">Complemento do fundamento</label>
         <textarea id="complemento-do-lote" name="complemento" rows="2" aria-describedby="ajuda-do-complemento">{{ complemento }}</textarea>
         <span class="ajuda" id="ajuda-do-complemento">Igual para todas, e mostrado ao candidato. Não cite o nome de ninguém.</span></p>
-      <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao">Atualizar o texto</button></p>
+      <p class="acoes"><button type="submit" class="acao" name="etapa" value="conferir">Atualizar o texto</button></p>
     </details>
   </section>
   <section aria-labelledby="ao-confirmar">
@@ -57,12 +58,12 @@ O painel não aparece quando não há o que registrar: um botão que sempre recu
     <ol>
       <li>Cada pessoa recebe um desfecho de não atendimento, com o seu nome como autor. Não há como desfazer pela tela.</li>
       <li>{{ pessoas|length|plural:"Ela deixa,Elas deixam" }} de ocupar vaga, e {{ pessoas|length|plural:"a vaga volta,as vagas voltam" }} à fila.</li>
-      <li>A apuração seguinte sai no mesmo ato, se nada mais mudou neste recorte.</li>
+      <li>A apuração seguinte sai no mesmo ato, se nada mais mudou nesta lista.</li>
       <li>Ninguém é convocado, e nenhum e-mail sai: o resultado aparece no portal.</li>
     </ol>
   </section>
   <p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe documentos em papel ou por outro canal, confira essas entregas antes de registrar.</p>
-  <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao perigoso">Registrar o não atendimento {{ pessoas|length|plural:"da,das" }} {{ pessoas|length }}</button> <a class="botao secundario" href="{{ cancelar }}">Cancelar</a></p>
+  <p class="acoes"><button type="submit" class="botao perigoso" name="etapa" value="confirmar">Registrar o não atendimento {{ pessoas|length|plural:"da,das" }} {{ pessoas|length }}</button> <a class="botao secundario" href="{{ cancelar }}">Cancelar</a></p>
 </form>
 </div>
 {% else %}

@@ -156,6 +156,10 @@ class Consulta:
         return [(campo, valor) for campo, valor in pares if valor]
 
 
+#: Todas as convocações sem desfecho, em qualquer grupo.
+EM_ABERTO = Consulta(passos=tuple(passo for passo in a.PASSOS if passo != a.DECIDIDO))
+
+
 def ler(dados):
     """`(Consulta, [aviso])` do pedido. O que não se reconhece é ignorado, e dito."""
     avisos = []
@@ -394,6 +398,8 @@ def rotulo_do_passo(passo):
 
 def titulo(consulta):
     """O nome da relação, para o "Voltar a" da página da pessoa."""
+    if consulta.passos == EM_ABERTO.passos and not consulta.grupo:
+        return "Todas sem desfecho" + (", com filtro" if consulta.filtra else "")
     partes = [_ROTULO_DO_PASSO[passo] for passo in consulta.passos]
     if not partes:
         partes = [_GRUPO[consulta.grupo][0]] if consulta.grupo else ["Todas as convocadas"]
@@ -723,6 +729,7 @@ def vizinhas(linhas, consulta, convocacao_id, *, proxima_id=None):
 
 __all__ = [
     "COMPACTA",
+    "EM_ABERTO",
     "LIMITE_DE_COLUNAS",
     "MATRIZ",
     "O_QUE_FALTA",

@@ -114,6 +114,35 @@ class TestImpedimentos:
         assert "0007 — Ana" in impedimento.frase
         assert impedimento.ate == ate
 
+    def test_ate_tres_a_frase_nomeia_e_diz_o_prazo_de_cada_uma(self):
+        """216, FR-12154: prazo vencido não é dito em curso, e a data é a de quem responde."""
+        passou, corre = datetime(2026, 11, 1, tzinfo=UTC), datetime(2026, 11, 18, tzinfo=UTC)
+        (impedimento,) = self.definitivo(
+            chamadas_em_curso=[
+                {"rotulo": "7 — Ana", "ate": passou, "prazo": destinacao.VENCIDO},
+                {"rotulo": "8 — Bia", "ate": corre, "prazo": destinacao.CORRENDO},
+            ]
+        )
+        assert impedimento.frase == (
+            "há 2 pessoas chamadas para esta vaga: 8 — Bia, com prazo em curso; 7 — Ana, com prazo "
+            "vencido e sem desfecho"
+        )
+        assert impedimento.ate == corre
+
+    def test_acima_de_tres_a_frase_conta_e_nao_nomeia(self):
+        """216, SC-5911: o caso da tela com 85 nomes, 84 deles de prazo vencido."""
+        (impedimento,) = self.definitivo(
+            chamadas_em_curso=[
+                *({"rotulo": f"{n} — P", "prazo": destinacao.VENCIDO} for n in range(84)),
+                {"rotulo": "99 — Z", "prazo": destinacao.NAO_COMUNICADA},
+            ]
+        )
+        assert impedimento.frase == (
+            "há 85 pessoas chamadas para esta vaga: 84 com prazo vencido e sem desfecho e 1 ainda "
+            "não comunicada"
+        )
+        assert impedimento.ate is None
+
     def test_ampla_sem_confirmacao_impede(self):
         (impedimento,) = self.definitivo(ocupam_a_ampla_sem_confirmacao=1)
         assert impedimento.codigo == destinacao.OCUPACAO_PELA_AMPLA_PODE_MUDAR

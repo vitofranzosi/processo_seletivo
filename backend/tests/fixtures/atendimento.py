@@ -86,3 +86,80 @@ def linha(
         if aberta
         else None,
     }
+
+
+def endereco_da_pessoa(convocacao, consulta=""):
+    from django.urls import reverse
+
+    return (
+        reverse(
+            "interface:convocacao-da-pessoa",
+            args=[convocacao.edital_id, convocacao.marco_id, convocacao.id],
+        )
+        + consulta
+    )
+
+
+def pagina_da_pessoa(client, convocacao, consulta=""):
+    """A página da convocação, onde moram os atos que eram do cartão (216)."""
+    resposta = client.get(endereco_da_pessoa(convocacao, consulta))
+    assert resposta.status_code == 200, resposta.status_code
+    return resposta.content.decode()
+
+
+def pagina_da_unica(client, edital):
+    """A da única convocação vigente do Edital."""
+    from processo_seletivo.convocacao.models import Convocacao
+
+    return pagina_da_pessoa(client, Convocacao.objects.get(edital=edital, sucessoras__isnull=True))
+
+
+def documentos_na_convocacao(quantos):
+    """`quantos` documentos pedidos só na convocação, com nomes do tamanho dos publicados."""
+    from tests.fixtures.documentos_da_convocacao import IDENTIDADE, _documento
+    from tests.fixtures.edital import identificador
+
+    return [
+        _documento(IDENTIDADE, "identidade", "Documento de identificação", 1),
+        *(
+            _documento(
+                identificador(2160 + n, 0),
+                f"pedido-{n}",
+                f"Comprovante número {n} de quitação e de regularidade do convocado",
+                n + 1,
+                momento="AT_CALL",
+            )
+            for n in range(1, quantos + 1)
+        ),
+    ]
+
+
+def semear_comunicadas(edital, quantas, *, desde=0, vencimento):
+    """`quantas` convocações com mensagem enviada e a lista de documentos gravada.
+
+    Direto no banco, como o `semear` da medição: o que se prova é a leitura.
+    """
+    from django.utils import timezone
+
+    from processo_seletivo.convocacao.application.documentos import gravar_lista_da_chamada
+    from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+    from tests.performance.test_convocacao import semear
+
+    inscricoes = semear(edital, quantas, desde=desde, vencimento=vencimento)
+    convocacoes = list(
+        Convocacao.objects.filter(inscricao__in=inscricoes).select_related("inscricao")
+    )
+    versao = effective_version(edital_id=edital.id)
+    for convocacao in convocacoes:
+        gravar_lista_da_chamada(convocacao, versao=versao)
+    ComunicacaoEmitida.objects.bulk_create(
+        ComunicacaoEmitida(
+            convocacao=convocacao,
+            forma="INDIVIDUAL_MESSAGE",
+            enviado_em=timezone.now(),
+            resultado="ENVIADA",
+        )
+        for convocacao in convocacoes
+    )
+    return convocacoes
