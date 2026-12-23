@@ -221,6 +221,10 @@ Editais publicam.
 - **Retificação que troca "cabe" por "não cabe" depois de um resultado divulgado.** Nada muda nesta
   entrega: o ato já divulgado segue a versão que citou, e o prazo dele continua (decisão de 28/09,
   `RC-121`).
+- **Marco removido por Retificação depois de divulgar o resultado, com prazo de recurso correndo.** O
+  prazo que a divulgação citou continua valendo: o Resultado da Etapa segue visível ao titular, e a
+  interposição contra ele é aceita até o prazo fechar — o conteúdo vigente não tem mais o marco, e
+  quem diz o prazo é a versão que o ato divulgado citou.
 - **Retificação que troca "não cabe" por "cabe".** Continua concedendo: o prazo conta da publicação
   que divulgou o ato.
 - **Rascunho antigo com a terceira opção gravada.** O rascunho guarda a ausência; a tela o reabre sem

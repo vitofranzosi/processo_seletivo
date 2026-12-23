@@ -105,6 +105,22 @@ def test_a_recusa_nomeia_o_marco_e_o_perfil_e_diz_onde_resolver():
     assert "appealWindow" not in achado.message and "admits" not in achado.message
 
 
+def test_na_retificacao_a_recusa_diz_onde_se_declara_ali():
+    """UX-3003: na Retificação não há cartão do marco, e o que não se publica é ela.
+
+    Com uma frase só para os dois atos, quem retificava um Edital publicado em silêncio lia
+    "Responda, no cartão do marco…" numa tela que não tem cartão. Achado da revisão do PR.
+    """
+    [achado] = impeditivos(com_recurso(None), ATO_DE_RETIFICACAO)
+
+    assert achado.code == RECURSO_SEM_RESPOSTA
+    assert "não diz se cabe recurso contra o resultado" in achado.message
+    assert "Declare nesta Retificação" in achado.message
+    assert "«Cabe recurso contra o resultado deste marco»" in achado.message
+    assert "a Retificação não é publicada" in achado.message
+    assert "cartão do marco" not in achado.message and "o Edital não publica" not in achado.message
+
+
 def test_ha_um_impeditivo_por_marco_que_cala():
     conteudo = com_recurso(None)
     perfil = next(item for item in conteudo["profiles"] if item["id"] == PERFIL["B"])

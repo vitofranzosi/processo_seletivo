@@ -31,14 +31,14 @@ Cada requisito e a prova dele. Os arquivos de teste estão em `backend/tests/`; 
 | FR-11307 | cartão, `test_o_cartao_nao_ganha_texto_de_ajuda_visivel` |
 | FR-11308 | cartão, `test_a_negativa_nao_grava_o_prazo_digitado_antes_da_troca` e `test_sem_resposta_o_rascunho_grava_e_o_marco_fica_sem_resposta` |
 | FR-11309 | revisão, `test_o_marco_de_pontuacao_mostra_a_combinacao_e_nao_o_sorteio` |
-| FR-11310 | obrigatório, `test_o_marco_que_cala_e_impeditivo_com_codigo_proprio`, `test_a_recusa_nomeia_o_marco_e_o_perfil_e_diz_onde_resolver` e `test_ha_um_impeditivo_por_marco_que_cala` |
+| FR-11310 | obrigatório, `test_o_marco_que_cala_e_impeditivo_com_codigo_proprio`, `test_a_recusa_nomeia_o_marco_e_o_perfil_e_diz_onde_resolver` e `test_ha_um_impeditivo_por_marco_que_cala`; cartão, `test_a_pendencia_leva_a_pergunta_daquele_marco_na_etapa_e_na_revisao` |
 | FR-11311 | API, `test_o_edital_com_marco_que_cala_nao_publica`; cartão, a pendência da etapa |
 | FR-11312 | obrigatório, os dois atos; API, `test_a_retificacao_que_nao_declara_o_recurso_do_marco_calado_e_recusada` e `test_a_retificacao_nao_apaga_a_resposta_publicada`; tela da Retificação, `test_a_retificacao_que_deixa_o_marco_calado_e_recusada_e_diz_por_que` |
-| FR-11313 | nasce, `test_a_declaracao_nasce_com_qualquer_das_duas_respostas` e `test_a_guarda_que_recusava_a_negativa_que_nasce_saiu`; API, `test_a_declaracao_nasce_com_qualquer_das_duas_respostas`; tela da Retificação, `test_sem_resposta_a_tela_oferece_a_resposta_e_o_prazo` e `test_a_declaracao_nascida_pela_tela_e_gravada_com_qualquer_das_duas_respostas`; nascida, as duas respostas até a interposição |
+| FR-11313 | nasce, `test_a_declaracao_nasce_com_qualquer_das_duas_respostas` e `test_a_guarda_que_recusava_a_negativa_que_nasce_saiu`; API, `test_a_declaracao_nasce_com_qualquer_das_duas_respostas`; tela da Retificação, `test_sem_resposta_a_tela_oferece_a_resposta_e_o_prazo` e `test_a_declaracao_nascida_pela_tela_e_gravada_com_qualquer_das_duas_respostas`; nascida, as duas respostas até a interposição; aplicar aos demais Perfis, `test_a_declaracao_de_recurso_nasce_com_a_resposta_da_origem` |
 | FR-11314 | tela da Retificação, `test_o_rotulo_do_vazio_diz_que_o_marco_sem_resposta_impede_o_ato` |
 | FR-11315 | obrigatório, `test_a_conferencia_dos_prazos_com_o_cronograma_continua_sendo_aviso` |
 | FR-11320 | janela, `test_sem_resposta_a_interposicao_e_recusada_e_nenhuma_peca_nasce` e `test_sem_resposta_a_acao_nao_e_oferecida_na_tela`; convergência, `test_a_ausencia_e_lida_como_a_negativa_e_nunca_como_recurso_sem_prazo` |
-| FR-11321 | janela, os casos acima e `test_o_marco_que_nega_nao_oferece_a_acao_nem_aceita_a_interposicao` |
+| FR-11321 | janela, os casos acima e `test_o_marco_que_nega_nao_oferece_a_acao_nem_aceita_a_interposicao`; marco removido, `test_removido_o_marco_o_prazo_que_a_divulgacao_citou_continua_valendo` |
 | FR-11322 | janela, `test_sem_prazo_correndo_a_recusa_nao_diz_que_o_edital_nega` |
 | FR-11323 | janela, `test_sem_resposta_o_parecer_le_recurso_nao_admitido` |
 | FR-11324 | encerramento, `test_o_marco_sem_resposta_nao_impede_nem_adverte` |
@@ -52,7 +52,7 @@ Cada requisito e a prova dele. Os arquivos de teste estão em `backend/tests/`; 
 | FR-11342 | semeia, `test_todo_marco_do_seed_demo_responde_o_recurso`, `test_o_seed_demo_nao_oferece_mais_a_ausencia` e `test_todo_marco_dos_cenarios_de_treinamento_responde_o_recurso` |
 | FR-11343 | semeia, `test_a_versao_atual_de_todo_modelo_responde_o_recurso_em_todo_marco` |
 | UX-3000, UX-3001, UX-3002 | cartão, os casos da FR-11303, da FR-11307 e da FR-11304 |
-| UX-3003 | obrigatório, `test_a_recusa_nomeia_o_marco_e_o_perfil_e_diz_onde_resolver`; cartão, a pendência da etapa |
+| UX-3003 | obrigatório, `test_a_recusa_nomeia_o_marco_e_o_perfil_e_diz_onde_resolver` e `test_na_retificacao_a_recusa_diz_onde_se_declara_ali`; cartão, a pendência da etapa |
 | SC-5100 | obrigatório e API, nos dois atos |
 | SC-5101 | janela, os casos da ausência — no dia e 400 dias depois; matriz, contra o definitivo e 400 dias depois |
 | SC-5102 | matriz, `test_o_sorteio_que_admite_recurso_do_documento_ao_definitivo` e `test_o_sorteio_que_nao_admite_recurso_do_documento_ao_definitivo`; [verificacao.md](verificacao.md), a tela e o documento da demonstração |

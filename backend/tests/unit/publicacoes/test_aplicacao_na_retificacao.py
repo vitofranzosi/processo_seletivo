@@ -141,8 +141,14 @@ def test_a_janela_corrigida_vira_uma_alteracao_por_destino():
         )
 
 
-def test_a_janela_nasce_so_concedendo():
-    """FR-940, FR-787 da `048`: a janela que nasce admite recurso."""
+def test_a_declaracao_de_recurso_nasce_com_a_resposta_da_origem():
+    """FR-940; 209, FR-11313: a declaração nasce com qualquer das duas respostas.
+
+    A `048` só deixava a janela nascer concedendo (FR-787), e este gesto tinha a sua cópia da
+    guarda: o destino ficava de fora quando a origem negava. O marco que cala passou a ser lido
+    como o que nega e a impedir a Retificação; sem levar o "não cabe" aos demais Perfis de uma vez,
+    o Edital publicado em silêncio teria de ser respondido marco a marco.
+    """
     conteudo = _conteudo()
     _marco(conteudo, 2)["appealWindow"] = None
     efeito = _por_codigo(_efeitos(conteudo, gesto.JANELA))["P2"]
@@ -153,11 +159,15 @@ def test_a_janela_nasce_so_concedendo():
         "unit": "DIAS_CORRIDOS",
     }
 
-    _marco(conteudo, 1)["appealWindow"] = {"admits": False, "durationDays": None, "unit": ""}
-    fora = _por_codigo(_efeitos(conteudo, gesto.JANELA))["P2"]
-    assert fora.efeito == gesto.FORA
-    assert "precisa admitir recurso" in fora.motivo
-    assert fora.alteracoes == ()
+    # A origem nega, e traz um prazo que sobrou no objeto: a negativa nasce sem ele.
+    _marco(conteudo, 1)["appealWindow"] = {"admits": False, "durationDays": 5, "unit": ""}
+    nega = _por_codigo(_efeitos(conteudo, gesto.JANELA))["P2"]
+    assert nega.efeito == gesto.NASCE
+    assert nega.alteracoes[0]["newValue"] == {
+        "admits": False,
+        "durationDays": None,
+        "unit": "DIAS_CORRIDOS",
+    }
 
 
 def test_janela_igual_fica_sem_mudanca():

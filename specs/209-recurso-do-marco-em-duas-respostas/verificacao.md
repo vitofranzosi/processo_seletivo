@@ -14,7 +14,8 @@ com o grupo `assistente` e sem o `navegador`.
 | 1 | 26.261 | 51 | 57 e 27 | a publicação passou a recusar o marco que cala, e os cenários que o publicavam caíram |
 | 2 | 26.392 | 51 | 3 e 7 | restavam cenários que recorrem sem prazo declarado, e a escrita de "envelhecer" dentro de transação |
 | 3 | 26.401 | 51 | 1 e 0 | uma asserção sobre o campo oculto da unidade, que mudou de lugar no cartão |
-| 4 | **26.402** | **51** | **nenhuma** | a rodada inteira depois da última correção, em 1.028 s |
+| 4 | 26.402 | 51 | nenhuma | a rodada inteira depois da última correção, em 1.028 s |
+| 5 | **26.408** | **51** | **nenhuma** | a rodada inteira depois das correções da revisão do código, em 1.059 s |
 
 As causas da primeira rodada, e o que se fez de cada uma — nenhuma delas corrigida caso a caso:
 
@@ -92,6 +93,29 @@ verificação. A versão 1 continua no pacote, com os dois resumos intactos. A p
 “Classificação pela entrevista”." O registro é
 [bolsista-por-carta-e-entrevista-v2.md](../../doc/revisao-de-dominio-dos-modelos-de-referencia/bolsista-por-carta-e-entrevista-v2.md),
 e a aprovação é do usuário, no merge.
+
+## Revisão do código
+
+Feita depois de o PR estar aberto, a pedido do usuário ("fez code review?"), sobre o diff inteiro da branch
+contra a `main`. Antes dela, o que havia era a suíte e a conferência no navegador — e nenhuma das duas lê
+o que **sobrou** da regra antiga. A revisão achou quatro defeitos a corrigir antes do merge; os quatro
+estão corrigidos, cada um com um teste que falha sem a correção.
+
+| O que a revisão achou | O que se fez | Teste |
+|---|---|---|
+| "Aplicar aos demais Perfis", na Retificação, ainda recusava levar o "não cabe" ao marco sem resposta: era uma segunda cópia da guarda da `048`, em `publicacoes/domain/aplicacao.py`, que a retirada de `changes.py` não alcançou. Num Edital de homologação com 16 Perfis, a resposta teria de ser declarada marco a marco | a declaração nasce com a resposta da origem, qualquer das duas; a negativa nasce sem prazo | `test_a_declaracao_de_recurso_nasce_com_a_resposta_da_origem` (reescrito de `test_a_janela_nasce_so_concedendo`) |
+| O impeditivo levava ao título da etapa Classificação, e não à pergunta do marco, como a FR-11310 pede — e a etapa mostra um Perfil por vez | a legenda da pergunta leva a identidade do marco, e a pendência aponta para ela, na Revisão e na própria etapa | `test_a_pendencia_leva_a_pergunta_daquele_marco_na_etapa_e_na_revisao` |
+| A recusa da Retificação mandava responder "no cartão do marco" e dizia que "o Edital não publica" — numa tela sem cartão, sobre um ato que é a Retificação | a conferência recebe o ato, e a frase da Retificação diz onde se declara ali | `test_na_retificacao_a_recusa_diz_onde_se_declara_ali` |
+| Com o marco removido por Retificação depois de divulgado, o candidato era recusado **dentro** do prazo que a divulgação citou: o conteúdo vigente não tinha marco lendo a Etapa, e a recusa nova do recurso sem prazo tomava o lugar da peça sem prazo de antes | sem marco no vigente, a interposição procura os marcos pela versão que a divulgação vigente de cada um citou | `test_removido_o_marco_o_prazo_que_a_divulgacao_citou_continua_valendo`, que falha sem a correção com `appeal_not_provided` |
+
+O último entrou na spec como caso-limite. Depois das quatro correções: `ruff check` e `ruff format --check`
+verdes, e a rodada 5 da suíte, inteira, sem falha.
+
+**No navegador, depois da revisão** (banco `ps_209_demo`, Edital 76/2027 em elaboração, como Elaborador): na
+Revisão, o impeditivo do marco DOC-INFO leva a `…/compor/classificacao#recurso-do-marco-<id do marco>`; a
+etapa abre o cartão daquele Perfil com a pergunta "Cabe recurso contra o resultado deste marco?" no meio da
+tela, e a pendência da própria etapa traz o link "Ir para a pergunta". **Não vistos no navegador:** a frase da
+recusa na Retificação e o "aplicar aos demais Perfis" com a negativa — só pelos testes.
 
 ## O que fica pendente
 

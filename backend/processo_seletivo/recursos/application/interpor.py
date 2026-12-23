@@ -251,6 +251,8 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
             for marco in perfil.get("classificationMilestones") or []
             if str(resultado.etapa_id) in efeito_do_desfecho.etapas_lidas_pelo_marco(marco, etapas)
         ]
+        if not marcos:
+            marcos = _marcos_que_divulgaram_a_etapa(inscricao, resultado)
 
     janelas, negados = [], []
     for marco_id in marcos:
@@ -278,6 +280,45 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
     if resultado is not None and publicacao is None:
         _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados)
     return janelas, bool(negados) and all(negados)
+
+
+def _marcos_que_divulgaram_a_etapa(inscricao, resultado):
+    """Os marcos que leem a Etapa **na versão que a divulgação vigente deles citou**.
+
+    Só quando o conteúdo vigente não tem marco nenhum lendo a Etapa — o marco que uma Retificação
+    removeu depois de divulgar. O Resultado continua visível ao titular, porque a visibilidade lê a
+    versão citada (`resultados_visiveis`), e a divulgação continua valendo com o prazo que citou.
+    Até a `209` o caso passava sem ser visto: sem marco não havia janela, e a peça nascia sem
+    prazo. Com a recusa do recurso sem prazo (FR-11321), o candidato seria recusado **dentro** do
+    prazo que o ato divulgado lhe deu. Achado da revisão do PR da `209`.
+
+    Uma consulta, e só neste caso: o caminho comum não a paga.
+    """
+    from processo_seletivo.divulgacao.models import PublicacaoResultado
+    from processo_seletivo.recursos.application.selectors import conteudos_citados
+    from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
+
+    publicacoes = list(
+        PublicacaoResultado.objects.filter(
+            edital_id=inscricao.edital_id,
+            perfil_id=inscricao.profile_id,
+            sucessoras__isnull=True,
+        ).only("ato_id", "marco_id")
+    )
+    citados = conteudos_citados(publicacoes) if publicacoes else {}
+    achados = []
+    for publicacao in publicacoes:
+        citado = citados.get(publicacao.ato_id) or {}
+        etapas = {str(item.get("id")): item for item in citado.get("stages") or []}
+        for perfil in citado.get("profiles") or []:
+            if str(perfil.get("id")) != str(inscricao.profile_id):
+                continue
+            for marco in perfil.get("classificationMilestones") or []:
+                if str(marco.get("id")) == str(publicacao.marco_id) and str(
+                    resultado.etapa_id
+                ) in efeito_do_desfecho.etapas_lidas_pelo_marco(marco, etapas):
+                    achados.append(str(publicacao.marco_id))
+    return list(dict.fromkeys(achados))
 
 
 def _desfecho_publicado_na_preliminar(resultado, *, primeira=False):

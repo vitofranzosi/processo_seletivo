@@ -261,7 +261,12 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
   {% endcomment %}
   <fieldset class="opcoes" id="marco-{{ indice }}-{{ sub }}-appealDeclaration"
             data-resumo-nenhuma="falta responder">
-    <legend>Cabe recurso contra o resultado deste marco? <span class="obrigatorio" aria-hidden="true">*</span></legend>
+    {% comment %}
+    O `id` da legenda leva a identidade do **marco**, e não a posição dele no cartão: é para ela que
+    o impeditivo "não diz se cabe recurso" aponta (FR-11310), e quem monta a pendência conhece o
+    marco pelo caminho do achado, e não pela ordem em que a tela o desenhou.
+    {% endcomment %}
+    <legend{% if marco.id %} id="recurso-do-marco-{{ marco.id }}"{% endif %}>Cabe recurso contra o resultado deste marco? <span class="obrigatorio" aria-hidden="true">*</span></legend>
     <p class="opcao">
       <input{% if somente_leitura %} disabled{% endif %} type="radio" id="marco-{{ indice }}-{{ sub }}-appealDeclaration-admite"
              name="marco-{{ indice }}-{{ sub }}-appealDeclaration" value="admite" data-resumo="cabe"

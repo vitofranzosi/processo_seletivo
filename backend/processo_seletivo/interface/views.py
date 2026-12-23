@@ -177,6 +177,7 @@ from processo_seletivo.editais.domain.validation import (
     ATO_DE_PUBLICACAO,
     CARACTERE_SEM_GRAFIA,
     CODIGOS_DA_NUMERACAO_DIGITADA,
+    RECURSO_SEM_RESPOSTA,
     REMISSAO_PELO_TITULO,
     fatos_do_conteudo_publicado,
     validate_for_publication,
@@ -1059,6 +1060,26 @@ def _ancora_da_secao(caminho, codigo, chaves_das_secoes):
     return f"#titulo-{chave}" if chave else None
 
 
+# O marco no caminho do achado do recurso sem resposta:
+# `…/classificationMilestones/id=<uuid>/appealWindow`.
+MARCO_DO_RECURSO = re.compile(r"/classificationMilestones/id=([^/]+)/appealWindow$")
+
+
+def _ancora_do_recurso(caminho, codigo):
+    """A pergunta do recurso **daquele marco**, para o impeditivo da `209` (FR-11310); senão `None`.
+
+    A etapa Classificação mostra um Perfil por vez (053), e o topo dela — o destino de toda
+    pendência de marco — deixaria a pessoa abrindo cartão por cartão atrás do marco que calou. A
+    âncora é a legenda da pergunta, que leva a identidade do marco; a vista do conjunto abre o
+    cartão que a contém. Só este código, como `_ancora_da_secao`: trocar o destino dos achados que
+    já existiam mudaria o que outras features prendem por teste. Achado da revisão do PR da `209`.
+    """
+    if codigo != RECURSO_SEM_RESPOSTA:
+        return None
+    encontrado = MARCO_DO_RECURSO.search(caminho or "")
+    return f"#recurso-do-marco-{encontrado.group(1)}" if encontrado else None
+
+
 def _destino(caminho, codigo=""):
     """A etapa onde o achado se resolve.
 
@@ -1257,7 +1278,11 @@ def _pendencias(edital, *, agora=None, ator=None, snapshot=None):
     }
     for item in achados:
         etapa, ancora, corrigivel = _destino(item.path, item.code)
-        ancora = _ancora_da_secao(item.path, item.code, chaves_das_secoes) or ancora
+        ancora = (
+            _ancora_da_secao(item.path, item.code, chaves_das_secoes)
+            or _ancora_do_recurso(item.path, item.code)
+            or ancora
+        )
         pendencias.append(
             {
                 "severidade": SEVERIDADE.get(str(item.severity), "informacao"),

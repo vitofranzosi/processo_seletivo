@@ -901,6 +901,14 @@ RECURSO_SEM_RESPOSTA = (
     "não diz se cabe recurso contra o resultado. Responda, no cartão do marco, se cabe recurso — e "
     "em quantos dias — ou se não cabe: sem a resposta, o Edital não publica."
 )
+# A mesma falta, dita a quem retifica: ali não há cartão — o campo é do próprio ato —, e o que não
+# se publica é a Retificação (209, FR-11312, UX-3003). Achado da revisão do PR da `209`: com uma
+# frase só, a recusa mandava procurar uma tela que a Retificação não tem.
+RECURSO_SEM_RESPOSTA_NA_RETIFICACAO = (
+    "não diz se cabe recurso contra o resultado. Declare nesta Retificação, no campo «Cabe recurso "
+    "contra o resultado deste marco», se cabe — e em quantos dias — ou se não cabe: sem a "
+    "resposta, a Retificação não é publicada."
+)
 
 
 def _validar_janela_recursal(janela, *, exigir_a_declaracao: bool = False) -> None:

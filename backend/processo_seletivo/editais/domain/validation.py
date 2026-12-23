@@ -2378,7 +2378,7 @@ def validate_for_publication(
     findings.extend(_forma_da_pergunta_do_municipio(snapshot))
     findings.extend(_coerencia_dos_fatos(snapshot))
     findings.extend(_coerencia_dos_marcos(snapshot))
-    findings.extend(_coerencia_da_janela_recursal(snapshot))
+    findings.extend(_coerencia_da_janela_recursal(snapshot, ato=ato))
     findings.extend(_coerencia_do_metodo_de_sorteio(snapshot, ato=ato))
     findings.extend(_coerencia_da_forma_da_ordem(snapshot))
     findings.extend(_forma_da_ordem_declarada(snapshot, ato=ato))
@@ -2606,7 +2606,9 @@ def _coerencia_dos_requisitos(snapshot: dict) -> list[ValidationFinding]:
 RECURSO_SEM_RESPOSTA = "appeal_declaration_required"
 
 
-def _coerencia_da_janela_recursal(snapshot: dict) -> list[ValidationFinding]:
+def _coerencia_da_janela_recursal(
+    snapshot: dict, *, ato: str = ATO_DE_PUBLICACAO
+) -> list[ValidationFinding]:
     """Todo marco diz se cabe recurso, e o que diz é computável — **em todo ato** (026, US3; 209).
 
     A regra existia e alcançava um caminho só. `validate_classification_milestones` a aplica na
@@ -2624,11 +2626,15 @@ def _coerencia_da_janela_recursal(snapshot: dict) -> list[ValidationFinding]:
     regra só nos dois atos é o que impede a Retificação de apagar a resposta publicada. Código
     próprio, porque "falta responder" e "respondeu errado" pedem ações diferentes de quem lê.
 
+    **`ato` muda a frase, e não a regra**: na Retificação não há cartão do marco, e a recusa diz
+    onde se declara ali (UX-3003).
+
     **A regra não é reescrita aqui** — `_validar_janela_recursal` continua sendo a única, e este
     achado a invoca. Duas cópias envelheceriam separadamente, e a que ficasse para trás seria
     justamente a do caminho menos percorrido.
     """
     from processo_seletivo.editais.domain.perfis import (
+        RECURSO_SEM_RESPOSTA_NA_RETIFICACAO,
         ProfileValidationError,
         _validar_janela_recursal,
     )
@@ -2646,9 +2652,12 @@ def _coerencia_da_janela_recursal(snapshot: dict) -> list[ValidationFinding]:
                     isinstance(janela, dict) and not isinstance(janela.get("admits"), bool)
                 ):
                     codigo = RECURSO_SEM_RESPOSTA
+                    falta = (
+                        RECURSO_SEM_RESPOSTA_NA_RETIFICACAO if ato == ATO_DE_RETIFICACAO else recusa
+                    )
                     mensagem = (
                         f"O marco {_marco_nomeado(marco)}, do Perfil "
-                        f"{perfil.get('code') or perfil.get('name') or 'sem código'}, {recusa}"
+                        f"{perfil.get('code') or perfil.get('name') or 'sem código'}, {falta}"
                     )
                 else:
                     codigo = "appeal_window_invalid"

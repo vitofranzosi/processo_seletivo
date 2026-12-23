@@ -389,6 +389,48 @@ def test_o_marco_que_nega_nao_oferece_a_acao_nem_aceita_a_interposicao(
     assert not Recurso.objects.exists()
 
 
+def test_removido_o_marco_o_prazo_que_a_divulgacao_citou_continua_valendo(
+    gestor, api_client, manager_headers, process_payload
+):
+    """O marco que uma Retificação remove depois de divulgar não leva o prazo com ele.
+
+    O Resultado da Etapa continua visível ao titular, pela versão que a divulgação citou, e o prazo
+    daquele ato continua correndo. Sem marco nenhum lendo a Etapa no conteúdo vigente não havia
+    janela — e a recusa do recurso sem prazo (FR-11321) passaria a negar a interposição no meio
+    do prazo que o Edital deu. Achado da revisão do PR da `209`.
+    """
+    from tests.fixtures.publicacao import retify
+
+    cenario = montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=143,
+        codigo="0843",
+        janela=JANELA_DE_CINCO,
+    )
+    retify(
+        api_client,
+        cenario["edital"],
+        [
+            {
+                "targetPath": (
+                    f"/profiles/id={cenario['perfil']}"
+                    f"/classificationMilestones/id={cenario['marco']}"
+                ),
+                "operation": "REMOVE",
+            }
+        ],
+        suffix="remove-marco-209",
+    )
+
+    peca = interpor_como_titular(cenario, cenario["inscricoes"][0], chave="marco-removido")
+
+    assert peca.janela_fecha_em is not None
+    assert peca.janela_abriu_em <= peca.interposto_em <= peca.janela_fecha_em
+
+
 def test_sem_prazo_correndo_a_recusa_nao_diz_que_o_edital_nega(
     gestor, api_client, manager_headers, process_payload
 ):

@@ -198,6 +198,30 @@ def test_o_marco_sem_resposta_e_pendencia_da_etapa_com_o_nome_dele(client, com_e
     assert "appealWindow" not in pendencias
 
 
+def test_a_pendencia_leva_a_pergunta_daquele_marco_na_etapa_e_na_revisao(client, com_etapas):
+    """FR-11310: o impeditivo aponta a pergunta, e não o topo da etapa.
+
+    A Classificação mostra um Perfil por vez, e "Ir para Classificação" parava no título: num
+    Edital de sete Perfis, a pessoa abria cartão por cartão atrás do marco que calou. A âncora é
+    a legenda da pergunta, pela identidade do marco. Achado da revisão do PR da `209`.
+    """
+    from tests.interface.test_compor_classificacao import MARCO
+
+    _salvar(client, com_etapas)
+    ancora = f"#recurso-do-marco-{MARCO}"
+
+    etapa = _etapa(client, com_etapas)
+    assert f'<legend id="recurso-do-marco-{MARCO}">' in _pergunta(etapa)
+    pendencias = etapa.split('class="pendencias"')[1].split("</div>")[0]
+    assert f'<a href="{ancora}" class="acao">Ir para a pergunta</a>' in pendencias
+
+    revisao = client.get(
+        reverse("interface:compor-etapa", args=[com_etapas.id, "revisao"])
+    ).content.decode()
+    destino = reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"])
+    assert f'href="{destino}{ancora}"' in revisao
+
+
 def test_respondida_a_pergunta_a_pendencia_some(client, com_etapas):
     _salvar(client, com_etapas, **{CAMPO: "nao_admite"})
 
