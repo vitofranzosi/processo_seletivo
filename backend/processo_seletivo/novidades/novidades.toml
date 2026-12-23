@@ -107,6 +107,26 @@ prs = [712]
 specs = ["159"]
 
 [[nota]]
+id = "grupos-de-prioridade"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Chame primeiro os servidores do campus, e só depois os outros"
+resumo = """
+O Edital agora declara grupos em ordem de prioridade, e o candidato escolhe o dele ao se inscrever. O
+primeiro grupo é chamado inteiro antes do seguinte, e a nota decide dentro de cada um. Você não separa
+mais as listas à mão.
+"""
+exemplo = """
+No Edital 14/2027, de bolsistas, há 3 vagas e dois servidores do campus. Os dois são chamados primeiro,
+mesmo com nota menor, e a pessoa externa com a maior nota completa a lista. A publicação já sai dividida
+por grupo.
+"""
+documentacao = "grupos-de-prioridade"
+prs = [705]
+specs = ["204"]
+
+[[nota]]
 id = "recurso-em-duas-respostas"
 data = 2026-12-23
 categoria = "melhoria"
@@ -125,6 +145,24 @@ faltar a resposta, o Edital avisa onde responder e não é publicado.
 documentacao = "recurso-do-marco"
 prs = [704]
 specs = ["209"]
+
+[[nota]]
+id = "sorteio-sem-erro-de-preenchimento"
+data = 2026-12-22
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Configure o sorteio vendo que data vai valer"
+resumo = """
+Ao montar o Edital, você vê o dia da semana da extração, de onde a data veio e o que ainda falta. As
+regras de costume vêm como sugestão, e um clique preenche o que antes eram sete campos.
+"""
+exemplo = """
+Você escolhe a data da extração e lê "domingo". Como a Loteria não corre nesse dia, corrige ali mesmo,
+antes de publicar, e confere em "Como sairá no Edital" o texto que o candidato vai ler.
+"""
+documentacao = "sorteio-sem-erro"
+prs = [700]
+specs = ["207"]
 
 [[nota]]
 id = "telefone-de-todo-inscrito"

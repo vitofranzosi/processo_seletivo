@@ -1059,6 +1059,17 @@ Descrita depois dos merges do #710, do #712, do #711, do #713 e do #714, sobre a
 - **214 (#711), seção nova `#pagina-da-convocacao`**: as situações da página do candidato e *Onde você está*. É a primeira de três entregas. A frase de conclusão da 154, o próximo passo e o contato da 156 deixam de constar como só especificados.
 - **208 (#713)**: a oferta recolhida, a alternativa na frase da consequência e a tela final com os dados e o andamento. A seção deixa de dizer "antes do merge".
 - **As Novidades ganharam cinco notas**: a conferência com um botão, o não atendimento, a página do convocado, a desistência pelo portal (com `requer_configuracao`, porque a chave está desligada em produção; reúne os PRs da 208, que estavam sem nota) e o Enter.
-- **Continuam sem descrição nesta página:** os grupos de prioridade (204, #705), a configuração do sorteio (207, #700) e os eventos ao ifes-ads (210, #709). Os três, e o #706, também estão sem destino nas Novidades.
 - **Pendente:** as leituras por pessoas de cada spec e o inventário da 211 em homologação. Os números da Maturidade não foram recontados.
 - Nada foi visto no navegador nesta atualização: rótulos e frases foram conferidos no código da `main`, e as telas, vistas antes de cada merge, na verificação de cada spec.
+
+# Atualização de 23/12/2026 da Visão do Sistema: os grupos de prioridade (204), o sorteio sem erro (207) e os eventos ao ifes-ads (210)
+
+Descrita sobre a `main` em `261ec74f`, depois dos merges do #700, do #705 e do #709.
+
+- **204, seção nova `#grupos-de-prioridade`**, na página de classificação: o exemplo do corte, o que acontece da composição à convocação, a diferença para a Modalidade e a leitura jurídica que espera a procuradoria. *Modelos do GPS* deixa de dizer que a 204 não está implementada; os dois modelos que dependem dela continuam fora do catálogo.
+- **207, seção nova `#sorteio-sem-erro`**: a data que vale, o estado, o caminho, as regras usuais e "Como sairá no Edital". A tabela do que se declara passou aos nomes novos dos campos. Os trechos que contam entregas anteriores guardam os nomes da época.
+- **210, seção nova `#eventos-ao-ifes-ads`**, em *Segurança, auditoria e privacidade*: os cinco eventos, o dado pessoal de cada um, como o envio funciona e o que falta para ligar.
+- O catálogo de capacidades ganhou três linhas.
+- **As Novidades ganharam duas notas**, a dos grupos e a do sorteio. Ficam sem nota, com o motivo, o #709 (desligado, e sem efeito para quem opera) e o #706 (operação do servidor).
+- **Pendente:** a confirmação da procuradoria (204); o teste com três pessoas e com leitor de tela (207); o encarregado de dados, a política de privacidade e a homologação com o ifes-ads (210). Os números da Maturidade não foram recontados: as seis tabelas append-only da 210 não estão neles.
+- Rótulos e frases foram conferidos no código da `main`, e as três seções, vistas no navegador, no computador. As telas do produto não foram abertas nesta atualização.

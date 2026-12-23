@@ -1734,7 +1734,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     <div class="rolagem"><table>
       <thead><tr><th>Decisão</th><th>Opções reais</th><th>Onde</th><th>Observações</th></tr></thead>
       <tbody>
-        <tr><td>Método (uma vez para o Edital ou por marco)</td><td>Algoritmo IFES-SORTEIO-SHA256-v1; fonte Loteria Federal; ocorrência (na Loteria Federal, só o número do concurso, conferido na Caixa — <a href="#sorteio-conferencia">116</a>) e quando acontece (ou tirado de um Evento); normalização (dígitos em sequência · texto literal); substituição (ocorrência seguinte da mesma fonte)</td><td>“Método do sorteio comum a este Edital” ou cartão do marco</td><td>Vocabulário fechado: não se declara algoritmo ou fonte que o sistema não implementa.</td></tr>
+        <tr><td>Método (uma vez para o Edital ou por marco)</td><td>Algoritmo IFES-SORTEIO-SHA256-v1; fonte Loteria Federal; ocorrência (na Loteria Federal, só o número do concurso, conferido na Caixa — <a href="#sorteio-conferencia">116</a>) e quando acontece (ou tirado de um Evento); normalização (dígitos em sequência · texto literal); substituição (ocorrência seguinte da mesma fonte)</td><td>“Sorteio deste Edital” ou cartão do marco</td><td>Vocabulário fechado: não se declara algoritmo ou fonte que o sistema não implementa.</td></tr>
         <tr><td>Quem entra no sorteio</td><td>Todas as inscrições submetidas · só as habilitadas numa Etapa enumerada pelo marco</td><td>“Etapa que habilita a participar do sorteio”</td><td><a href="#sorteio">Como posso usar sorteio?</a></td></tr>
       </tbody>
     </table></div>
@@ -2055,7 +2055,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     </ol>
     <div class="rolagem"><table><tbody>
       <tr><th>Quando faz sentido</th><td>Cursos sem requisito a analisar antes: todos os inscritos concorrem em igualdade, e a ordem vem de uma fonte pública.</td></tr>
-      <tr><th>O que configurar</th><td>Perfis, cotas e quadro; <em>Método do sorteio comum a este Edital</em> (fonte, ocorrência, quando acontece, normalização, substituição); um marco por Perfil “Por sorteio”, sem Etapas, “Etapa que habilita”: nenhuma; regra de corte do quadro, com suplentes; forma de convocação. Etapas de Avaliação não são necessárias.</td></tr>
+      <tr><th>O que configurar</th><td>Perfis, cotas e quadro; <em>Sorteio deste Edital</em> (fonte, ocorrência, quando acontece, normalização, substituição); um marco por Perfil “Por sorteio”, sem Etapas, “Etapa que habilita”: nenhuma; regra de corte do quadro, com suplentes; forma de convocação. Etapas de Avaliação não são necessárias.</td></tr>
       <tr><th>Decisões</th><td>Qual concurso da Loteria Federal fixa a semente, e quando; quantos suplentes; como comunicar a convocação.</td></tr>
       <tr><th>Limites</th><td>Congele a relação até o <strong>dia anterior</strong> à extração (a fonte só publica a data); declarar a extração no dia do fim das inscrições, ou antes, <a href="#sorteio-viavel">impede publicar</a>. Cada lista (ampla e cotas) tem o seu sorteio. A Modalidade “AC” apontada como a ampla não tem sorteio próprio: desde a 122, a tela diz que a ampla já reúne todos os inscritos (<a href="#recortes-alinhados">ver</a>). <a href="#sorteio">Detalhes</a></td></tr>
     </tbody></table></div>
@@ -5049,7 +5049,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <p>
       <strong>Dois modelos do levantamento ficaram fora</strong>, os dos editais 14/2026 e 114/2026: seguem os grupos de prioridade da
-      Portaria CAPES nº 309/2024, que o GPS ainda não representa. A spec 204, sem implementação, é a que os traz de volta.
+      Portaria CAPES nº 309/2024, que o GPS só passou a representar com a <a href="#grupos-de-prioridade">204</a> (23/12). Eles ainda não entraram no catálogo.
     </p>
     <div class="rolagem">
       <table>
@@ -8947,7 +8947,7 @@ Depois das Etapas consolidadas:
           <tr><td><span class="rotulo-ui">Como as pontuações se combinam</span> · <span class="rotulo-ui">Normalização</span></td><td>Soma ponderada · Média ponderada / Nenhuma · Dividir pela soma dos pesos</td><td>Só perguntadas com duas ou mais Etapas. Com uma, a tela diz <span class="rotulo-ui">Com uma Etapa, a pontuação combinada deste marco é a dela</span>.</td></tr>
           <tr><td><span class="rotulo-ui">Casas decimais</span> · <span class="rotulo-ui">Arredondamento</span></td><td>0 a 4 · Meio para cima · Meio para par · Truncar</td><td>Aplicado uma vez, sobre o resultado final. O marco novo já vem com 2 e meio para cima.</td></tr>
           <tr><td><span class="rotulo-ui">Cabe recurso contra o resultado deste marco?</span></td><td>Cabe recurso, com o <span class="rotulo-ui">Prazo, em dias corridos, contados da divulgação do resultado</span> · Não cabe recurso</td><td>Obrigatória, à vista no cartão e sem resposta marcada no marco novo (209). O rascunho grava sem ela; o Edital e a Retificação não publicam (ver <a href="#recurso-do-marco">a resposta do marco</a>).</td></tr>
-          <tr><td><span class="rotulo-ui">Método do sorteio</span></td><td>10 campos, ou o método comum do Edital</td><td>Só no marco por sorteio (ver <a href="#sorteio">Sorteio</a>).</td></tr>
+          <tr><td><span class="rotulo-ui">Sorteio próprio deste marco</span></td><td>10 campos, ou o método comum do Edital</td><td>Só no marco por sorteio (ver <a href="#sorteio">Sorteio</a>).</td></tr>
           <tr><td><span class="rotulo-ui">Regra de corte</span></td><td>6 campos</td><td>Quem progride (ver <a href="#corte">Corte</a>). O marco único de um Perfil já nasce com um corte padrão.</td></tr>
           <tr><td><span class="rotulo-ui">Critérios de desempate</span></td><td>lista ordenada</td><td>Ver <a href="#desempate">Desempate</a>.</td></tr>
         </tbody>
@@ -9360,6 +9360,39 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       publicada os consome — idade sai de data de nascimento, experiência sai de meses. O tipo (data
       ou inteiro) não se edita: mudar é remover um fato e acrescentar outro.
     </p>
+
+    <h3 id="grupos-de-prioridade">Grupos de prioridade: um grupo inteiro antes do outro (204) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Há Edital que chama primeiro um conjunto de pessoas e só depois os outros — os de bolsistas da UAB seguem a ordem do art. 20 da Portaria CAPES nº 309/2024: servidores do campus
+      que oferta o curso, servidores de outros campi, pessoas externas. Desde a 204, o Edital declara esses grupos, o candidato escolhe um, e <strong>o grupo vem antes da nota</strong>.
+    </p>
+<pre class="arte">Grupo 1: Ana 70 · Caio 60      Grupo 2: Beto 95 · Duda 80
+Corte de 3 pessoas
+  1º Ana    pela prioridade   ← o grupo 1 inteiro vem antes
+  2º Caio   pela prioridade
+  3º Beto   para completar    ← o grupo 2 completa o corte</pre>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Momento</th><th>O que acontece</th></tr></thead>
+        <tbody>
+          <tr><td>Compor</td><td>Na etapa Classificação, <span class="rotulo-ui">Grupos de prioridade</span> traz a lista ordenada, com nome e definição, de dois grupos ou mais; valem para todos os Perfis. Em cada marco por pontuação, a caixa <span class="rotulo-ui">Prioridade por grupo</span>, obrigatória no marco que decide a vaga. Na Etapa, <span class="rotulo-ui">É nesta Etapa que o grupo se comprova</span></td></tr>
+          <tr><td>Inscrever-se</td><td><em>“Em qual grupo você concorre?”</em>, com a definição de cada um à vista. A escolha é obrigatória, separada da Modalidade, aparece no comprovante e não muda depois do envio</td></tr>
+          <tr><td>Ordenar e cortar</td><td>O grupo parte a ordem antes da nota, <strong>dentro de cada lista</strong>, e o empate na última posição se resolve dentro do grupo. O corte diz quem entrou <em>pela prioridade</em> e quem entrou <em>para completar</em>. A ocupação, a fila e a prévia herdam essa ordem</td></tr>
+          <tr><td>Comprovar</td><td>Na consolidação, <span class="rotulo-ui">Grupo comprovado</span> só oferece o grupo declarado ou os de prioridade menor, com motivo. O candidato lê <em>“Grupo considerado”</em> e o motivo, e o recurso pode devolver o grupo</td></tr>
+          <tr><td>Publicar e convocar</td><td>As listas saem divididas por grupo, sem o motivo de quem mudou de grupo. A explicação da convocação diz o grupo da pessoa e a ordem dos grupos</td></tr>
+          <tr><td>Retificar</td><td>Nome e definição se corrigem a qualquer tempo. Acrescentar, retirar ou reordenar, só antes da primeira inscrição enviada; pela tela, só a posição, e acrescentar ou retirar pela API</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
+      <p><strong>Grupo não é Modalidade.</strong> A Modalidade reserva vaga; o grupo só diz quem vem antes dentro de cada lista. Num Edital com os dois, a pessoa escolhe os dois.</p>
+    </div>
+    <div class="aviso aviso-lacuna"><span class="titulo">Uma leitura jurídica espera confirmação</span>
+      <p>O GPS decide primeiro de que lista é a vaga e só depois aplica o grupo. Que a reserva de vagas venha antes do grupo é a leitura aprovada, <strong>ainda sem a confirmação da procuradoria</strong> (FR-10829).
+        Ela está isolada em <code>editais/domain/grupos.py</code> e na partição de <code>classificacao/domain/desempate.py</code>. Marco por sorteio não admite prioridade por grupo. Os modelos dos editais
+        14/2026 e 114/2026 ainda não entraram em <a href="#modelos-do-gps">Modelos do GPS</a>. <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <p>O Edital sem grupos não muda, e o publicado antes é lido com a lista vazia.</p>
 
     <h3 id="desempate-por-outra-etapa">Desempatar pela nota de uma Etapa que o marco não soma <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -10352,7 +10385,7 @@ FILA        = chamáveis
           <tr><td><strong>O sorteio é uma Etapa?</strong></td><td><strong>Não.</strong> Não há comissão, mesa nem Resultado individual de sorteio. O sorteio é uma das duas formas de um <a href="#marco">marco classificatório</a> produzir a ordem.</td></tr>
           <tr><td><strong>É um critério de ordenação?</strong></td><td>É <strong>a</strong> forma da ordem daquele marco: <span class="rotulo-ui">Como a ordem deste marco é produzida</span> = <span class="rotulo-ui">Por sorteio</span>. A ordem sorteada é total — ninguém divide posição.</td></tr>
           <tr><td><strong>É um mecanismo classificatório?</strong></td><td>Sim: produz um <a href="#ato">ato de ordenação</a> com origem “Constituído por sorteio”, o mesmo objeto que a ordem por nota. Corte, apuração, publicação e convocação funcionam sobre ele.</td></tr>
-          <tr><td><strong>Onde configuro?</strong></td><td>Na composição, etapa <span class="rotulo-ui">Classificação</span>: no cartão do marco (<span class="rotulo-ui">Método do sorteio</span>) ou uma vez para o Edital (<span class="rotulo-ui">Método do sorteio comum a este Edital</span>). Depois de publicado, só por <a href="#retificacao">Retificação</a>.</td></tr>
+          <tr><td><strong>Onde configuro?</strong></td><td>Na composição, etapa <span class="rotulo-ui">Classificação</span>: no cartão do marco (<span class="rotulo-ui">Sorteio próprio deste marco</span>) ou uma vez para o Edital (<span class="rotulo-ui">Sorteio deste Edital</span>). Depois de publicado, só por <a href="#retificacao">Retificação</a>.</td></tr>
           <tr><td><strong>Quando pode ser aplicado?</strong></td><td>A relação só se congela <strong>depois do fim das inscrições</strong>; a fonte só é observada <strong>depois do instante declarado</strong>; o sorteio só roda com uma ocorrência <strong>posterior ao congelamento</strong>. Por isso, desde a 102, o Edital cuja extração cai no dia do fim das inscrições, ou antes, não publica: ver <a href="#sorteio-viavel">a extração inviável</a>. O sistema não agenda o sorteio: quem conduz decide quando clicar.</td></tr>
           <tr><td><strong>Quem participa?</strong></td><td>As inscrições <strong>enviadas</strong> do recorte: na ampla, todas as do Perfil; numa lista reservada, as que se autodeclararam nela.</td></tr>
           <tr><td><strong>Há elegibilidade?</strong></td><td>Só uma, opcional: <span class="rotulo-ui">Etapa que habilita a participar do sorteio</span>. Declarada, entram só as inscrições com Resultado vigente <em>habilitada</em> nela.</td></tr>
@@ -10360,7 +10393,7 @@ FILA        = chamáveis
           <tr><td><strong>Pode ser sozinho?</strong></td><td>Sim. Marco por sorteio sem Etapa nenhuma é o caso mais comum dos Editais de sorteio.</td></tr>
           <tr><td><strong>Serve de desempate?</strong></td><td><strong>Não.</strong> Não existe critério de desempate por sorteio. Ver <a href="#desempate">Desempate</a>.</td></tr>
           <tr><td><strong>Combina com nota?</strong></td><td>Não no mesmo marco: publicar um marco por pontuação que ainda carrega método de sorteio é recusado. Em marcos diferentes do mesmo Perfil, sim — ligados pelo corte ou pela Etapa de habilitação.</td></tr>
-          <tr><td><strong>Como a semente é definida?</strong></td><td>Por uma <strong>ocorrência futura da Loteria Federal</strong>, declarada no Edital (por exemplo, o concurso 5900), transformada em semente pela regra de normalização publicada — em geral, <span class="rotulo-ui">Os dígitos do material, na ordem em que aparecem</span>. Não existe campo para digitar semente. Desde a 116, concurso já realizado é recusado antes de publicar e de congelar (<a href="#sorteio-conferencia">ver</a>).</td></tr>
+          <tr><td><strong>Como a semente é definida?</strong></td><td>Por uma <strong>ocorrência futura da Loteria Federal</strong>, declarada no Edital (por exemplo, o concurso 5900), transformada em semente pela regra de normalização publicada — em geral, <span class="rotulo-ui">Os dígitos do resultado, na ordem em que aparecem</span>. Não existe campo para digitar semente. Desde a 116, concurso já realizado é recusado antes de publicar e de congelar (<a href="#sorteio-conferencia">ver</a>).</td></tr>
           <tr><td><strong>Dá para reproduzir?</strong></td><td>Sim, por qualquer pessoa: a ordem é função determinística da relação publicada, do recorte e da semente. Ver <a href="#sorteio-verificacao">verificação</a>.</td></tr>
           <tr><td><strong>Que evidências ficam?</strong></td><td>A relação congelada (com resumo), a ocorrência observada (inclusive as indisponíveis), o sorteio com a semente, o manifesto em JSON e a trilha de auditoria de cada passo.</td></tr>
           <tr><td><strong>Há link público?</strong></td><td>Sim: a página do Edital mostra o sorteio de cada vaga <strong>no cartão dela</strong> (<a href="#sorteio-no-cartao-da-vaga">145</a>) e, em <span class="rotulo-ui">Sorteio público</span>, o andamento do Edital, antes e depois; a relação, a verificação e o manifesto têm endereço estável, sem login.</td></tr>
@@ -10375,13 +10408,13 @@ FILA        = chamáveis
       <table>
         <thead><tr><th>Rótulo</th><th>Valores</th><th>Por que é assim</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Algoritmo e versão</span></td><td><code>IFES-SORTEIO-SHA256-v1</code></td><td>Lista fechada: publicar o nome de um algoritmo que ninguém implementa faria quem reimplementasse chegar a outra ordem</td></tr>
-          <tr><td><span class="rotulo-ui">Fonte pública externa da semente</span></td><td>Loteria Federal</td><td>Lista fechada, ligada ao adaptador que consulta a Caixa. A fonte que o Edital nomeia é a que o sistema consulta</td></tr>
-          <tr><td><span class="rotulo-ui">Ocorrência que fixará a semente</span></td><td>“5900”; na fonte de demonstração, também “Concurso 5900”</td><td>Na Loteria Federal, só o número (1 a 6 algarismos), conferido já na gravação; e conferido contra a Caixa na submissão, na publicação, na Retificação que o introduz e no congelamento (<a href="#sorteio-conferencia">116</a>). É do número que a regra de substituição deriva a seguinte</td></tr>
-          <tr><td><span class="rotulo-ui">Quando a ocorrência acontece</span></td><td>um campo de data e hora, no fuso da instituição (desde a 202), ou o instante tirado de um Evento do Cronograma</td><td>Separa “a fonte ainda não publicou” de “a fonte não publicará”</td></tr>
-          <tr><td><span class="rotulo-ui">Como a ocorrência decorre da data programada</span></td><td>texto</td><td>A frase que o Edital publica</td></tr>
-          <tr><td><span class="rotulo-ui">Regra de normalização</span> + frase</td><td><span class="rotulo-ui">Os dígitos do material, na ordem em que aparecem</span> · <span class="rotulo-ui">O texto literal do material observado</span></td><td>Um identificador que a máquina aplica e a frase que a pessoa lê. A frase é gerada se não for digitada</td></tr>
-          <tr><td><span class="rotulo-ui">Regra de substituição</span> + frase</td><td><span class="rotulo-ui">A ocorrência seguinte da mesma fonte</span></td><td>Aplicada sem escolha humana se a extração não sair. Sem ela, a decisão voltaria à mesa, ao vivo. <strong>Contra a Caixa real, ela não dispara</strong> (<a href="#sorteio-conferencia">ver a lacuna</a>)</td></tr>
+          <tr><td><span class="rotulo-ui">Algoritmo do sorteio</span></td><td><code>IFES-SORTEIO-SHA256-v1</code></td><td>Lista fechada: publicar o nome de um algoritmo que ninguém implementa faria quem reimplementasse chegar a outra ordem</td></tr>
+          <tr><td><span class="rotulo-ui">Fonte dos números</span></td><td>Loteria Federal</td><td>Lista fechada, ligada ao adaptador que consulta a Caixa. A fonte que o Edital nomeia é a que o sistema consulta</td></tr>
+          <tr><td><span class="rotulo-ui">Número do concurso</span></td><td>“5900”; na fonte de demonstração, também “Concurso 5900”</td><td>Na Loteria Federal, só o número (1 a 6 algarismos), conferido já na gravação; e conferido contra a Caixa na submissão, na publicação, na Retificação que o introduz e no congelamento (<a href="#sorteio-conferencia">116</a>). É do número que a regra de substituição deriva a seguinte</td></tr>
+          <tr><td><span class="rotulo-ui">Quando a extração acontece</span></td><td>um campo de data e hora, no fuso da instituição (desde a 202), ou o instante tirado de um Evento do Cronograma</td><td>Separa “a fonte ainda não publicou” de “a fonte não publicará”</td></tr>
+          <tr><td><span class="rotulo-ui">Como o concurso é escolhido</span></td><td>texto</td><td>A frase que o Edital publica</td></tr>
+          <tr><td><span class="rotulo-ui">Formação da semente</span> + frase</td><td><span class="rotulo-ui">Os dígitos do resultado, na ordem em que aparecem</span> · <span class="rotulo-ui">O texto do resultado, tal como aparece</span></td><td>Um identificador que a máquina aplica e a frase que a pessoa lê. A frase é gerada se não for digitada</td></tr>
+          <tr><td><span class="rotulo-ui">Se a extração faltar</span> + frase</td><td><span class="rotulo-ui">Vale a extração seguinte da mesma fonte</span></td><td>Aplicada sem escolha humana se a extração não sair. Sem ela, a decisão voltaria à mesa, ao vivo. <strong>Contra a Caixa real, ela não dispara</strong> (<a href="#sorteio-conferencia">ver a lacuna</a>)</td></tr>
           <tr><td><span class="rotulo-ui">Etapa que habilita a participar do sorteio</span></td><td><span class="rotulo-ui">Nenhuma — entram todas as inscrições submetidas</span> ou uma Etapa enumerada pelo marco</td><td>O único filtro de entrada além do recorte</td></tr>
         </tbody>
       </table>
@@ -10390,7 +10423,7 @@ FILA        = chamáveis
       <strong>O instante do sorteio é escolhido por data e hora (202, #668, 21/12).</strong> Era texto livre em RFC 3339 com fuso
       (<code>2026-11-20T20:00:00-03:00</code>), e a recusa só vinha ao gravar, citando <code>occurrenceAt</code> e “RFC 3339” — o achado
       E-22 da descoberta do rito do sorteio, repetido como P8 no roteiro do teste operacional. Agora, no método comum e no de cada
-      marco, <span class="rotulo-ui">Quando a ocorrência acontece</span> é um campo de data e hora, no fuso institucional — o mesmo do
+      marco, <span class="rotulo-ui">Quando a ocorrência acontece</span> (desde a 207, <span class="rotulo-ui">Quando a extração acontece</span>) é um campo de data e hora, no fuso institucional — o mesmo do
       Cronograma e da Retificação —, e a primeira opção continua sendo um Evento do Cronograma, com o texto <em>“Outro instante,
       informado abaixo”</em> para o instante avulso.
     </p>
@@ -10410,9 +10443,36 @@ FILA        = chamáveis
       Verificado no navegador a 1280 e a 375 pixels, no Edital 76/2027 do <code>seed_demo</code> (<code>verificacao.md</code>); não percorrido aqui.</p>
     <p>
       Desde a 124, o <span class="rotulo-ui">Como preencher estes campos</span> da etapa de
-      Classificação tem o item <span class="rotulo-ui">Ocorrência que fixará a semente</span>, com link
+      Classificação tem o item <span class="rotulo-ui">Ocorrência que fixará a semente</span> (desde a 207, <span class="rotulo-ui">Número do concurso</span>), com link
       para o cartão. Antes, a explicação dele só existia na descrição escondida, para leitor de tela.
     </p>
+    <h3 id="sorteio-sem-erro">Configurar o sorteio sem erro de preenchimento (207) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Um Edital foi publicado com a extração da Loteria num domingo: a tela oferecia o Evento da realização do sorteio como data da extração, e nada dizia
+      que data ia valer. Desde a 207, a etapa Classificação separa <strong>a extração</strong>, que é quando a fonte sorteia os números, do <strong>sorteio pela comissão</strong>, que vem depois.
+      Só a tela mudou: nenhuma regra, nenhum dado do Edital e nenhum documento publicado.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>O quê</th><th>Como é</th></tr></thead>
+        <tbody>
+          <tr><td>A data que vale</td><td>Uma linha diz o dia da semana, a data e de onde ela veio. Com um Evento escolhido e outra data digitada, vale a digitada, e a linha mostra as duas. O dia da semana aparece também em cada Evento oferecido</td></tr>
+          <tr><td>O estado do sorteio</td><td>No resumo do bloco: <em>não declarado</em>, <em>falta a extração</em>, <em>faltam as regras do sorteio</em>, <em>extração cedo demais</em> ou a extração declarada, com a data e o concurso. “Cedo demais” é a mesma regra da <a href="#sorteio-viavel">extração inviável</a>, dita agora junto da data</td></tr>
+          <tr><td><span class="rotulo-ui">O caminho do sorteio</span></td><td>Quatro pontos em ordem: o fim das inscrições, o congelamento da relação, com o começo e o fim da janela, a extração e o sorteio pela comissão</td></tr>
+          <tr><td><span class="rotulo-ui">Regras usuais</span></td><td>Sugestão para o Edital sem regra nenhuma, com as dos modelos por sorteio do GPS. Só vão para os campos com <span class="rotulo-ui">Usar estas regras</span>, e só salvar grava. Servem quando a extração é a primeira depois do fim das inscrições</td></tr>
+          <tr><td><span class="rotulo-ui">Como sairá no Edital</span></td><td>O texto do documento, junto dos campos. O marco que sorteia o oferece também para o próprio sorteio e para o corte</td></tr>
+          <tr><td><span class="rotulo-ui">Conferir na Caixa</span></td><td>Com o número em branco, informa o último concurso realizado. Sem fonte escolhida, pergunta à Loteria Federal, e diz isso</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Um nome por campo, em todas as telas</strong>, a partir de uma tabela só (<code>editais/domain/nomes_do_sorteio.py</code>). As recusas usam os mesmos nomes e dizem de qual sorteio falam:
+      <span class="rotulo-ui">Sorteio deste Edital</span> ou o próprio de um marco. O documento publicado mantém a redação dele, que ainda diz <em>ocorrência</em>, como os trechos desta página que contam entregas anteriores.
+    </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O GPS ainda aceita a extração no dia errado</span>
+      <p>A tela mostra o dia da semana e <strong>não recusa</strong> um dia sem extração da Loteria Federal, nem confere se o concurso é o daquela data. Impedir isso muda regra e pede spec própria.
+        Faltam também o teste com três pessoas e com leitor de tela (SC-4907 e SC-4908). <span class="selo selo-lacun">Lacuna</span></p>
+    </div>
     <p>
       O método vale inteiro ou não é declarado. Um marco que sorteia sem método próprio nem comum não
       publica (<em>“Sem o método publicado ninguém consegue conferir o sorteio contra a norma.”</em>).
@@ -15957,6 +16017,35 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       teste. Nenhuma notificação vai à comissão, ao gestor ou ao julgador.
     </p>
 
+    <h3 id="eventos-ao-ifes-ads">Os eventos de conversão enviados ao ifes-ads (210) <span class="selo selo-nop">Implementado, não operacionalizado</span></h3>
+    <p>
+      O ifes-ads é o sistema das campanhas de divulgação do Ifes. Para saber se uma campanha virou inscrição e convocação, ele precisa dos atos do certame, e o GPS passou a poder enviá-los.
+      <strong>A integração nasce desligada em todo ambiente</strong> (<code>INTEGRACAO_IFES_ADS</code>): ligá-la em produção espera a consulta ao encarregado de dados e a menção na política de privacidade do Ifes.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Evento</th><th>Quando</th><th>Dado pessoal</th></tr></thead>
+        <tbody>
+          <tr><td>Edital atualizado</td><td>Publicado, retificado, encerrado ou cancelado</td><td>Nenhum</td></tr>
+          <tr><td>Inscrição enviada</td><td>No envio da inscrição</td><td><strong>CPF e até dez e-mails</strong>, para o ifes-ads encontrar o contato da campanha; pelo contrato, ele não os grava. Não vão nome, nascimento, telefone, modalidade, documentos nem respostas</td></tr>
+          <tr><td>Inscrição cancelada</td><td>No cancelamento</td><td>Só o identificador da inscrição</td></tr>
+          <tr><td>Convocada</td><td>Na convocação original para vaga ou suplência; a correção e a regularização não geram evento</td><td>Só identificadores</td></tr>
+          <tr><td>Desfecho da convocação</td><td>Em cada desfecho</td><td>Só identificadores e a espécie</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Nenhum ato espera o ifes-ads.</strong> Um temporizador roda <code>manage.py enviar_eventos_ao_ifes_ads</code> a cada minuto, lê os atos já gravados e envia. Se o ifes-ads estiver fora do ar, a inscrição e a convocação seguem iguais.</li>
+      <li><strong>Falhou, tenta de novo</strong>, em intervalos de 1 minuto a 6 horas, por até 7 dias. O alerta só sai quando alguém precisa agir. Repetir um evento não tem efeito do outro lado.</li>
+      <li><strong>O registro não guarda dado pessoal.</strong> As seis tabelas são append-only, e o corpo do evento é montado na hora e nunca guardado. Cada requisição vai assinada, e o segredo é lido de um arquivo a cada execução.</li>
+      <li><strong>Atos anteriores ao marco de início não são enviados.</strong> Por isso <code>INTEGRACAO_IFES_ADS_DESDE</code> se declara antes da primeira publicação real, e não no dia de ligar.</li>
+      <li><strong>Para operar:</strong> <code>situacao_dos_eventos_ao_ifes_ads</code> mostra o que foi, o que espera e o que falhou; <code>liberar_eventos_ao_ifes_ads</code> manda tentar de novo, com motivo e autor.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta para ligar</span>
+      <p>As duas providências acima, que são do Ifes, e a homologação de ponta a ponta com o ifes-ads (SC-5204). Produção recusa subir com a chave ligada sem o endereço <code>https://</code>, o arquivo do segredo ou o marco de início.
+        O roteiro está em <code>specs/210-eventos-de-conversao-ao-ifes-ads/quickstart.md</code>. <span class="selo selo-nop">Implementado, não operacionalizado</span></p>
+    </div>
+
     <h3>A política de segurança de conteúdo</h3>
     <p>
       Desde 18/10 (091 e 092), toda resposta HTML do sistema — a gestão, o portal do candidato, a página
@@ -16139,7 +16228,9 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#progressao">Progressão automática entre Etapas</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Eliminado sai; habilitação exigida na anterior.</td></tr>
 <tr data-marca="impl"><td><a href="#corte">Corte que governa a Etapa seguinte</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#corte">Corte emitido depois do recurso, em dia</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Reabilitado antes da última Etapa do marco ainda não o alcança (061).</td></tr>
+<tr data-marca="parc"><td><a href="#grupos-de-prioridade">Grupos de prioridade antes da nota</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>A precedência da reserva de vagas espera a procuradoria; acrescentar ou retirar grupo depois de publicado, só pela API (204).</td></tr>
 <tr class="grupo-linha"><td colspan="6">Sorteio</td></tr>
+<tr data-marca="impl"><td><a href="#sorteio-sem-erro">Data da extração, estado e caminho do sorteio ditos na composição</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Não recusa dia sem extração da Loteria (207).</td></tr>
 <tr data-marca="impl"><td><a href="#sorteio">Marco por sorteio público</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#sorteio">Método comum ao Edital ou próprio do marco</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#sorteio-viavel">Publicação impedida com extração inviável</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Fonte que publica só a data e extração no dia do fim das inscrições, ou antes; na Retificação, advertência; aviso antes de congelar (102).</td></tr>
@@ -16194,6 +16285,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#validade">Validade do processo seletivo: regra no Edital, início registrado, prorrogação publicada, recusa de provimento depois do término</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Na composição, a regra contada do resultado final ou da homologação dele; a condição é derivada, e a expiração recusa convocação nova, chamada externa e acréscimo de vaga, sem desfazer nada; sem regra estruturada, nada muda (187, mergeada em 15/12/2026 pelo #604).</td></tr>
 <tr data-marca="impl"><td><a href="#validade-telas">Validade na Lista de Processos (sinal e filtro), no Histórico, nos relatórios, na Agenda e na vitrine</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ampliação de 15/12 da 187 (FR-8950 a FR-8962): uma leitura em lote, a mesma derivação em toda superfície.</td></tr>
 <tr class="grupo-linha"><td colspan="6">Matrícula e integração</td></tr>
+<tr data-marca="nop"><td><a href="#eventos-ao-ifes-ads">Eventos de conversão ao ifes-ads</a></td><td><span class="selo selo-nop">Implementado, não operacionalizado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Desligada em todo ambiente; sem tela, operada por comando (210).</td></tr>
 <tr data-marca="impl"><td><a href="#matricula">Requerimento de Matrícula na inscrição ou na convocação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pedido na convocação, o chamado está na convocação e no acompanhamento (059). Desde a 189, a página volta à atividade, o envio na inscrição volta à inscrição, a revisão o conta e a atualização é um ato só.</td></tr>
 <tr data-marca="impl"><td><a href="#cancelamento-da-inscricao">Cancelar a inscrição enviada pela titular, dentro do período</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Código por e-mail, declaração de ciência, ato append-only e comprovante de cancelamento em PDF/A (190); a comissão não cancela por ela.</td></tr>
 <tr data-marca="impl"><td><a href="#jornada">Sua situação, no acompanhamento de Edital cancelado ou encerrado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O fato da pessoa fica e a promessa sai: <em>“Edital cancelado · Nada a fazer.”</em> onde só se esperava resultado; no encerrado, só onde se esperava resultado, e o preliminar deixa de “poder mudar” (#616). O desfecho só do Processo não muda nada.</td></tr>
@@ -18162,6 +18254,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>23/12/2026</td><td><code>main</code> em <code>261ec74f</code>: as specs 204 (#705), 207 (#700) e 210 (#709)</td><td><a href="#grupos-de-prioridade">Os grupos de prioridade</a>, <a href="#sorteio-sem-erro">a configuração do sorteio sem erro de preenchimento</a>, com os nomes novos dos campos, e <a href="#eventos-ao-ifes-ads">os eventos de conversão ao ifes-ads</a>, desligados. As Novidades ganharam duas notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>23/12/2026</td><td><code>main</code> em <code>261ec74f</code>: a convocação, em cinco PRs (#710 a #714: as specs 211, 214 e 215, a correção da 159 e o refinamento da 208)</td><td><a href="#nao-atendimento-sem-resposta">O não atendimento só de quem não respondeu</a>, com o aceite à espera do Requerimento; <a href="#conferencia-com-uma-decisao">a conferência com uma decisão e um botão</a>; <a href="#pagina-da-convocacao">a página da convocação em toda situação</a>; e as telas novas da <a href="#renuncia-a-vaga">renúncia</a>. As Novidades ganharam cinco notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>23/12/2026</td><td><code>main</code> em <code>02d89f01</code>: a spec 209 (#704)</td><td><a href="#recurso-do-marco">O recurso do marco em duas respostas</a>: a pergunta sem padrão no cartão, o Edital e a Retificação que não publicam com marco sem resposta, e o conteúdo já publicado em silêncio lido como “não cabe pelo sistema”. A declaração de encerramento do prazo recursal sai de onde era descrita, e o modelo do bolsista aparece na versão 2. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>22/12/2026</td><td><code>main</code> em <code>ab90453a</code>: a spec 206 (#701)</td><td><a href="#telefone-do-candidato">O telefone no envio da inscrição</a>, seção nova: o que o envio exige, de onde vem o número já preenchido, o que acontece com as inscrições já enviadas e quem o lê. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
