@@ -1237,6 +1237,10 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .link-secundario a{display:inline-block;padding:.6rem 0;min-height:44px}
 .o-que-fazer.nada-a-fazer{background:var(--sucesso-fundo);border-color:var(--sucesso)}
 .o-que-fazer.encerrado{background:var(--branco);border-color:var(--borda);border-left-color:var(--texto-fraco)}
+/* Quando, onde e o que levar (214, FR-11876): o rótulo em cima do valor, que pode ser longo. */
+.como-atender{margin:0 0 .6rem}
+.como-atender dt{font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.como-atender dd{margin:0 0 .5rem;max-width:var(--leitura)}
 .trecho-do-edital{margin:.5rem 0 0;border-top:1px solid var(--borda);padding-top:.25rem}
 .trecho-do-edital summary{cursor:pointer;font-weight:600;color:var(--verde-texto);padding:.6rem 0;
   min-height:44px;width:fit-content}

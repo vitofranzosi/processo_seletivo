@@ -16,6 +16,7 @@ import json
 import logging
 from hashlib import sha256
 from urllib.parse import urlencode, urlparse
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.http import Http404, HttpResponse, JsonResponse
@@ -3440,6 +3441,8 @@ def _atendimento(
         conteudo=versao.content,
         rotulo_do_desfecho=_rotulo_do_desfecho(desfecho),
         canal=canal,
+        orientacao=chamada.orientacao,
+        fuso=ZoneInfo(settings.TIME_ZONE),
     )
 
 
@@ -3484,7 +3487,10 @@ def _chamada_da_tela(chamada, projecao, como_atender, da_convocacao, versao, sel
     numero = f"Edital {selecao['numero']}/{selecao['ano']}"
     contexto = f"{perfil} · {numero}" if perfil else numero
     corrigida = chamada.convocacao_anterior_id is not None
-    if projecao is not None:
+    if como_atender.situacao == atendimento_da_convocacao.NADA_A_FAZER:
+        # O prazo em destaque pediria o que ninguém pediu (214, FR-11881).
+        cartao = None
+    elif projecao is not None:
         cartao = projecao.cartao
     elif como_atender.aberta:
         from processo_seletivo.convocacao.domain import nomes as convocacao_nomes

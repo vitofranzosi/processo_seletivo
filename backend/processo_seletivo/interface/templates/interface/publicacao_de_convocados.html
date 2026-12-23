@@ -82,7 +82,8 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
     <div class="grupo-da-previa">
       <h4>{{ grupo.perfil }} — {{ grupo.lista }}{% if grupo.marco %} ({{ grupo.marco }}){% endif %}</h4>
       <p class="nota">{% if grupo.efeito == "CONVOCA" %}<span class="efeito-convoca">Ato oficial</span>{% else %}<span class="efeito-divulga">Informativa</span>{% endif %} {{ grupo.nota }}</p>
-      {% if grupo.vencimentoUnico %}<p class="nota">Prazo para atender: {% if grupo.prazo %}até {{ grupo.prazo|date:"d/m/Y" }} às {{ grupo.prazo|date:"H\hi" }}{% else %}o estabelecido no Edital{% endif %}.</p>{% endif %}
+      {% if grupo.como_atender %}<p class="nota"><strong>Como atender:</strong> {{ grupo.como_atender.titulo }}{% for rotulo, texto in grupo.como_atender.linhas %}<br>{{ rotulo }}: {{ texto|linebreaksbr }}{% endfor %}</p>{% endif %}
+      {% if grupo.vencimentoUnico and not grupo.como_atender.nada %}<p class="nota">Prazo para atender: {% if grupo.prazo %}até {{ grupo.prazo|date:"d/m/Y" }} às {{ grupo.prazo|date:"H\hi" }}{% else %}o estabelecido no Edital{% endif %}.</p>{% endif %}
       <ul class="pessoas-da-previa">
         {% for pessoa in grupo.pessoas %}<li><strong>{{ pessoa.nome }}</strong> <span class="nota">{{ pessoa.protocolo }}{% if not grupo.vencimentoUnico %} · prazo {% if pessoa.prazo %}até {{ pessoa.prazo|date:"d/m/Y H\hi" }}{% else %}do Edital{% endif %}{% endif %}{% if not grupo.canalUnico and pessoa.canal %} · convocação oficial {{ pessoa.canal }}{% endif %}{% if pessoa.corrige %} · corrige a convocação divulgada na {{ pessoa.corrige }}ª publicação{% endif %}</span></li>{% endfor %}
       </ul>

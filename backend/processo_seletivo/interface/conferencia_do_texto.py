@@ -78,7 +78,9 @@ def resumo(texto, pessoas):
     return hashlib.sha256(f"{pessoas}\n{texto}".encode()).hexdigest()[:32]
 
 
-def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declaracao=None):
+def exigir(
+    request, *, acao, compor, destino, alcance=None, sempre=False, declaracao=None, atendimento=()
+):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
     `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
@@ -98,10 +100,13 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
     `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522):
     `{"quadro", "frase"}`, ou `None`. Entra no resumo pela mesma razão do alcance — se algo chegou
     entre a prévia e o clique, o quadro já não vale.
+
+    `atendimento` são os pares do que a correção passa a dizer sobre como atender (214, FR-11877),
+    vazio quando ela não o muda. Entra no resumo, e a correção que só muda isso passa por aqui.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
-    if not digitado and not sempre:
+    if not digitado and not sempre and not atendimento:
         return None
     composto = compor()
     if composto is None:
@@ -119,7 +124,9 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
                 ]
             )
             if alcance
-            else texto + (f"\n{declaracao['quadro']}" if declaracao else "")
+            else texto
+            + (f"\n{declaracao['quadro']}" if declaracao else "")
+            + "".join(f"\n{rotulo}: {dito}" for rotulo, dito in atendimento)
         ),
         pessoas,
     )
@@ -142,7 +149,8 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
         "alcancadas": alcancadas[0] if alcancadas else [],
         "alcance": alcance,
         "declaracao": declaracao,
-        "opcional": sempre,
+        "atendimento": [list(par) for par in atendimento],
+        "opcional": sempre or bool(atendimento),
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,
         "erro": TEXTO_MUDOU if etapa == "confirmar" else "",

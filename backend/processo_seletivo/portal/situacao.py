@@ -1015,9 +1015,9 @@ def _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, atendimento, recurso
         prazo = convocacao.vencimento
         # **Só com providência pendente** (154, FR-6209): quem já fez tudo o que a chamada pede não
         # tem o que deixar de atender, e a advertência assustava justamente essa pessoa (achado 20
-        # do estudo da jornada final). O prazo fica (FR-6208).
-        # Nem se tudo o que falta é condicional: é a condição da página (214, FR-11819).
-        if obrigacoes.cabe_a_consequencia:
+        # do estudo da jornada final). O prazo fica (FR-6208). A condição é a da página, que também
+        # olha o condicional e a orientação (214, FR-11819).
+        if atendimento.cabe_a_consequencia:
             consequencia = NAO_ATENDIMENTO_PODE_SER_REGISTRADO
     if obrigacoes.tarefas:
         rotulo = VER_E_CORRIGIR if obrigacoes.totais["a_corrigir"] else VER_O_QUE_FALTA
@@ -1051,7 +1051,7 @@ def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
     """
     destino = reverse("portal:convocacao", args=[inscricao.id])
     prazo, aviso = None, ""
-    if atendimento.aberta:
+    if atendimento.aberta and atendimento.situacao != da_pagina.NADA_A_FAZER:
         if estado == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO:
             from processo_seletivo.convocacao.application.selectors import canal_de
 
@@ -1083,7 +1083,7 @@ def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
             link_rotulo=atendimento.acao.rotulo,
             **comum,
         )
-    if atendimento.situacao == da_pagina.PARTE_FEITA:
+    if atendimento.situacao in (da_pagina.PARTE_FEITA, da_pagina.NADA_A_FAZER):
         return Acao(
             atendimento.titulo_do_bloco,
             link=destino,
@@ -1106,7 +1106,8 @@ def _rotulo_do_caminho(atendimento):
     if not atendimento.aberta:
         return VER_COMO_FICOU
     # O trecho está só na página, e *"ver como atender"* suporia que há o que fazer (214, FR-11820).
-    return VER_O_TRECHO if atendimento.trechos else VER_COMO_ATENDER
+    so_o_edital = atendimento.situacao == da_pagina.SO_NO_EDITAL and atendimento.trechos
+    return VER_O_TRECHO if so_o_edital else VER_COMO_ATENDER
 
 
 def _linha_da_convocacao(convocacao, perfil, cartoes):

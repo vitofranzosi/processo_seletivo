@@ -8,7 +8,7 @@
 leitura comum com a `211` (FR-11807). As entregas B e C esperam a integração dela (FR-11895).
 **Emendada no mesmo dia**, por decisão do usuário sobre o
 [estudo do próximo passo](../../doc/estudo-proximo-passo-do-convocado-2026-12-23.md): nasce a **Entrega A2**, já implementada,
-e a C ganha o tipo de atendimento. A `211` já está na `main`: A2, B e C podem começar. A forma de atender declarada no Edital é da
+e a C ganha o tipo de atendimento. **A C foi implementada antes da B**, por decisão do usuário: o e-mail já nasce com a orientação certa. A `211` já está na `main`: A2, B e C podem começar. A forma de atender declarada no Edital é da
 [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), depois delas.
 
 **Input**: a [auditoria do atendimento à convocação](../../doc/auditoria-atendimento-da-convocacao-2026-12-23.md)
@@ -436,6 +436,9 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   conferência e na página. O ato MUST NOT dispensar o envio, porque o documento oficial do Edital o afirma.
 - **FR-11884**: O tipo e os campos da última convocação do mesmo Perfil MUST vir como ponto de partida, com a origem dita e sem
   as datas, como na FR-11873. *Nada a fazer* também, e a conferência MUST mostrá-lo antes de confirmar.
+- **FR-11886**: *(Acrescida na implementação, em 23/12/2026.)* A pergunta MUST ficar na conferência de convocar, a mesma para os titulares, a
+  chamada da fila e a regularização desde a `215`, e no formulário da correção. Quem corrige sem falar da orientação a mantém; apagá-la MUST ser
+  escolha explícita, *Não informar*.
 - **FR-11885**: Quando o Edital declarar a forma de atender (`217`), ela MUST prevalecer, e o tipo MUST NOT ser perguntado,
   salvo quando o Edital remeter a resposta a cada convocação.
 - **FR-11880**: Os textos MUST ter limite de tamanho, MUST ser escapados em todo lugar, e, nas telas, só endereço

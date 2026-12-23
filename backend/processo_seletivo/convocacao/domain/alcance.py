@@ -73,6 +73,7 @@ RAZAO_DA_RESPOSTA = {
     resposta.ATENDIDA: "atendida",
     resposta.SEM_EXIGENCIA: "semExigencia",
     resposta.INDETERMINADA: "listaIncompleta",
+    resposta.NADA_A_ATENDER: "nadaAFazer",
 }
 
 
@@ -103,7 +104,11 @@ def vencidas(linhas):
                 alcancadas.append(linha)
                 continue
             individuais.append(linha)
-            razao = RAZAO_DA_RESPOSTA[linha["resposta"].situacao]
+            razao = (
+                "outroMeio"
+                if linha["resposta"].atende_por_outro_meio
+                else RAZAO_DA_RESPOSTA[linha["resposta"].situacao]
+            )
             fora[razao] = fora.get(razao, 0) + 1
         elif estado == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
             fora["naoIniciado"] += 1

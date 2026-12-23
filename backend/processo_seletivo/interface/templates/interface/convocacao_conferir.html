@@ -89,7 +89,7 @@ para os titulares.
         <div>
           <p><strong>{{ conferencia.publico.vaga }}</strong> — {{ conferencia.publico.lista }}<br>Prazo: {{ conferencia.prazo.frase|lower }}</p>
           <ul>{% if chamada %}<li>{{ conferencia.pessoa.nome|upper }} · {{ conferencia.pessoa.protocolo }}</li>{% else %}{% for pessoa in conferencia.pessoas %}<li>{{ pessoa.nome|upper }} · {{ pessoa.protocolo }}</li>{% endfor %}{% endif %}</ul>
-          <p>Nada além disso: CPF, contato, explicação e documentos não aparecem.</p>
+          <p>Nada além disso: CPF, contato, explicação e documentos não aparecem.</p>{% if orientacao.conferida %}<p>E como a pessoa atende, com o que você escreveu.</p>{% endif %}
         </div>
       </details>
     </section>
@@ -102,6 +102,21 @@ para os titulares.
         <dt>Área do candidato</dt>
         <dd>{% if not lugar %}A convocação, o prazo e a explicação.{% else %}<span class="so-no-gps">A convocação, o prazo e a explicação, a partir da publicação.</span><span class="so-fora">Nada até o registro da publicação.</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
       </dl>
+      {% comment %} Como atende (214): a resposta numa linha, e a pergunta recolhida, para a página continuar cabendo na tela. {% endcomment %}
+      {% with lida=orientacao.leitura dita=orientacao.conferida %}
+      <div class="como-a-pessoa-atende">
+        <p class="lugar-dito"><strong>{% if lida.titulo %}{{ lida.titulo }}{% else %}Enviar pelo portal o que a convocação pede{% endif %}</strong> {% if lida.sem_resposta %}Ninguém disse como atender: a pessoa lerá o trecho do Edital, sem local nem horário.{% elif dita and orientacao.pede %}Além do envio pelo portal, que continua exigido.{% elif dita %}É o que a pessoa lê em destaque.{% else %}O sistema já diz o quê e até quando.{% endif %}{% if orientacao.anterior and dita %}<span class="origem">Como na última convocação deste curso, de {{ orientacao.anterior.criado_em|date:"d/m/Y" }}. As datas não se repetem.</span>{% endif %}</p>
+        {% if orientacao.difere %}<p class="aviso">O Cronograma publicado diz outra coisa: {{ orientacao.difere|join:"; " }}.</p>{% endif %}
+        <details class="alterar"{% if orientacao.recusa or texto_mudou and dita %} open{% endif %}><summary>{% if dita %}Alterar como a pessoa atende{% else %}Dizer como a pessoa atende{% endif %}</summary>
+          {% include "interface/_orientacao_do_atendimento.html" with sufixo="da-conferencia" %}
+          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao" formnovalidate>Atualizar e ver como fica</button></p>
+        </details>
+        {% if lida.linhas %}<details class="ler-mais" open><summary>O que o candidato lerá</summary><div>
+          <p><strong>{{ lida.titulo }}</strong></p>
+          <dl class="canais">{% for rotulo, texto in lida.linhas %}<dt>{{ rotulo }}</dt><dd>{{ texto|linebreaksbr }}</dd>{% endfor %}</dl>
+        </div></details>{% endif %}
+      </div>
+      {% endwith %}
       {% for mensagem in conferencia.mensagens %}
       <details class="ler-mais"{% if texto_mudou %} open{% endif %}><summary>Ler a mensagem{% if conferencia.mensagens|length > 1 %} para {{ mensagem.pessoas|join:", " }}{% endif %}</summary>
         <div><p><strong>Assunto:</strong> {{ mensagem.assunto }}</p>

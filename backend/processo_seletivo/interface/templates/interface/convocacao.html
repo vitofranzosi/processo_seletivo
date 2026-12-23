@@ -357,6 +357,8 @@ que não chegou, e leva às outras, que se decidem uma a uma.
     {% if vencidos.fora.naComissao %}<li>{{ vencidos.fora.naComissao }} à espera da comissão: documento aproveitado sem conferência, ou exigência sob condição por verificar.</li>{% endif %}
     {% if vencidos.fora.atendida %}<li>{{ vencidos.fora.atendida }} já {{ vencidos.fora.atendida|plural:"satisfez,satisfizeram" }} tudo o que foi exigido.</li>{% endif %}
     {% if vencidos.fora.semExigencia %}<li>{{ vencidos.fora.semExigencia }} nada {{ vencidos.fora.semExigencia|plural:"tinha,tinham" }} a enviar pelo sistema: o GPS não sabe se {{ vencidos.fora.semExigencia|plural:"atendeu,atenderam" }}.</li>{% endif %}
+    {% if vencidos.fora.outroMeio %}<li>{{ vencidos.fora.outroMeio }} com atendimento por outro meio: o GPS não sabe se {{ vencidos.fora.outroMeio|plural:"atendeu,atenderam" }}.</li>{% endif %}
+    {% if vencidos.fora.nadaAFazer %}<li>{{ vencidos.fora.nadaAFazer }} com “nada a fazer” na convocação: não {{ vencidos.fora.nadaAFazer|plural:"tinha,tinham" }} o que atender.</li>{% endif %}
     {% if vencidos.fora.listaIncompleta %}<li>{{ vencidos.fora.listaIncompleta }} com a lista de documentos incompleta, por falha do registro da convocação.</li>{% endif %}
   </ul>
   <details class="como-preencher">

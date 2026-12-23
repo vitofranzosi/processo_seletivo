@@ -1,5 +1,31 @@
 # Verificação
 
+## Entrega C, como a pessoa atende
+
+*23/12/2026, no navegador, contra PostgreSQL, com dados fictícios. Feita antes da B, por decisão do usuário.*
+
+| Tela | Captura |
+|---|---|
+| A pergunta, na conferência de convocar | [ver](capturas/c-gestao-perguntando.jpg) |
+| O que o candidato lerá, antes do botão | [ver](capturas/c-gestao-conferida.jpg) |
+| *Pessoalmente* | [computador](capturas/c-orientada-1280.jpg) · [celular](capturas/c-orientada-375.jpg) |
+| Documentos **e** comparecimento | [ver](capturas/c-orientada-docs-1280.jpg) |
+| *Nada a fazer* | [ver](capturas/c-nada-a-fazer-375.jpg) |
+
+- **Suíte inteira**: em duas metades, 27.696 passaram, 30 foram pulados e 3 falharam. As três eram do próprio teste ou da lista das tabelas
+  protegidas, sem mudança de comportamento: corrigidas, e os arquivos delas, rodados de novo, passaram.
+
+**O que mudou em relação ao desenho:**
+
+- **A pergunta fica em dois lugares, e não em quatro formulários** (FR-11886): desde a `215`, os titulares, a fila e a regularização
+  passam pela mesma conferência. Ela vem recolhida, com a resposta numa linha, para a página continuar cabendo na tela.
+- **Quem corrige sem falar da orientação a mantém.** Apagá-la é marcar *Não informar*.
+- **Documento facultativo também impede *Nada a fazer***: a página diria que não há nada a fazer ao lado de um convite a enviar.
+- **A mensagem individual veio junto** (T040, que era da B). Sem isso, ela mandaria *seguir as instruções do Edital* quem a comissão
+  disse não ter nada a fazer.
+
+**Não conferido:** leitor de tela, zoom de 200%, a compreensão por pessoas (T086) e o arquivo no veraPDF, que só roda na CI.
+
 ## Entrega A2, o próximo passo
 
 *23/12/2026. [Antes e depois](capturas/a2-resumo-computador.jpg), no navegador, contra PostgreSQL, com dados fictícios.*

@@ -269,6 +269,9 @@ TABELAS_APPEND_ONLY = (
     "integracao_ifes_ads_liberacaodeeventos",
     "integracao_ifes_ads_eventoliberado",
     "integracao_ifes_ads_sinaldealerta",
+    # Como a pessoa convocada atende por outro meio (214, FR-11874): é o que ela leu para cumprir o
+    # prazo. Reescrita, a página passaria a dizer outro lugar a quem já foi ao primeiro.
+    "convocacao_orientacaodeatendimento",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

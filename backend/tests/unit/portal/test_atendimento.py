@@ -4,10 +4,17 @@ import re
 import uuid
 from datetime import UTC, datetime
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from processo_seletivo.convocacao.domain import nomes, o_que_fazer
+from processo_seletivo.convocacao.domain.orientacao import (
+    NADA_A_FAZER,
+    OUTRO_CANAL,
+    PRESENCIAL,
+    Orientacao,
+)
 from processo_seletivo.editais.domain import secoes
 from processo_seletivo.portal import atendimento as a
 from processo_seletivo.portal import obrigacoes as o
@@ -75,9 +82,13 @@ def ler(
         conteudo=conteudo,
         rotulo_do_desfecho="Vaga aceita" if especie else "",
         canal=canal,
+        orientacao=kwargs.get("orientacao"),
+        fuso=ZoneInfo("America/Sao_Paulo"),
     )
 
 
+PESSOALMENTE = Orientacao(tipo=PRESENCIAL, local="Secretaria", horario="9h às 12h")
+NADA = Orientacao(tipo=NADA_A_FAZER)
 ENVIADO = disp(status=req.ENVIADO)
 #: Cada célula da matriz desta entrega: os argumentos, a situação e o estado de "Sua parte".
 MATRIZ = {
@@ -98,6 +109,43 @@ MATRIZ = {
         dict(politica=disp(req.NA_INSCRICAO, status=req.ENVIADO)),
         a.SO_NO_EDITAL,
         a.AGORA,
+    ),
+    "orientada": (dict(orientacao=PESSOALMENTE), a.ORIENTADA, a.AGORA),
+    "documentos e orientação": (
+        dict(itens=[lido(FALTA)], orientacao=PESSOALMENTE),
+        a.TAREFA_NO_GPS,
+        a.AGORA,
+    ),
+    "documentos enviados, com orientação": (
+        dict(itens=[lido(RECEBIDO)], orientacao=PESSOALMENTE),
+        a.ORIENTADA,
+        a.AGORA,
+    ),
+    "vencida, com orientação": (
+        dict(estado=VENCIDO, orientacao=PESSOALMENTE),
+        a.VENCIDA,
+        a.SEM_REGISTRO,
+    ),
+    "vencida, tudo enviado e orientação": (
+        dict(itens=[lido(RECEBIDO)], estado=VENCIDO, orientacao=PESSOALMENTE),
+        a.VENCIDA,
+        a.PRAZO_ENCERRADO,
+    ),
+    "resultado, com orientação": (
+        dict(especie=nomes.ACEITE, orientacao=PESSOALMENTE),
+        a.RESULTADO,
+        a.SEM_REGISTRO,
+    ),
+    "nada a fazer": (dict(orientacao=NADA), a.NADA_A_FAZER, a.NADA_PEDIDO),
+    "nada a fazer, e o prazo passou": (
+        dict(estado=VENCIDO, orientacao=NADA),
+        a.NADA_A_FAZER,
+        a.NADA_PEDIDO,
+    ),
+    "nada a fazer, com resultado": (
+        dict(especie=nomes.ACEITE, orientacao=NADA),
+        a.RESULTADO,
+        a.NADA_PEDIDO,
     ),
     "tudo enviado": (dict(itens=[lido(RECEBIDO)]), a.PARTE_FEITA, a.FEITO),
     "tudo conferido": (dict(itens=[lido(nomes.ITEM_CONFORME)]), a.PARTE_FEITA, a.FEITO),
@@ -316,6 +364,24 @@ TITULOS = {
         "Ver no Edital se há algo a fazer",
         "Ver no Edital se há algo a fazer",
     ),
+    "pessoalmente, sem dizer o quê": (
+        dict(orientacao=PESSOALMENTE),
+        "Seu próximo passo",
+        "Comparecer pessoalmente",
+        "Comparecer pessoalmente",
+    ),
+    "por outro meio": (
+        dict(orientacao=Orientacao(tipo=OUTRO_CANAL, o_que_fazer="Assinar a ficha")),
+        "Seu próximo passo",
+        "Assinar a ficha",
+        "Assinar a ficha",
+    ),
+    "nada a fazer": (
+        dict(orientacao=NADA),
+        "Seu próximo passo",
+        "Você não precisa fazer nada",
+        "Atendimento à convocação",
+    ),
     "tudo enviado": (
         dict(itens=[lido(RECEBIDO)]),
         "Seu próximo passo",
@@ -428,6 +494,36 @@ def test_sem_trecho_a_pagina_admite_e_manda_perguntar():
     assert lido_.contato == a.FALE_COM
     assert lido_.ao_perguntar.startswith("Informe o protocolo INS-0801. Perguntar não é atender")
     assert lido_.acao is None and lido_.secundarios[-1].rotulo == a.VER_O_EDITAL
+
+
+def test_a_tarefa_vem_primeiro_e_a_orientacao_nao_a_dispensa():
+    """FR-11802, FR-11883."""
+    lido_ = ler([lido(FALTA)], orientacao=PESSOALMENTE)
+    assert lido_.titulo_do_bloco == "Enviar 1 documento" and lido_.acao
+    assert lido_.por_outro_meio.rotulo == a.ALEM_DO_ENVIO
+    assert lido_.por_outro_meio.titulo == "Comparecer pessoalmente"
+    assert ("Onde", "Secretaria") in lido_.por_outro_meio.linhas
+    assert lido_.depois[-1] == a.NAO_APARECE_AQUI
+
+
+def test_com_orientacao_a_consequencia_vale_mesmo_so_com_condicional():
+    assert ler([CONDICIONAL], orientacao=PESSOALMENTE).cabe_a_consequencia
+
+
+def test_a_orientacao_diz_o_que_guardar_e_recolhe_o_edital():
+    lido_ = ler(orientacao=PESSOALMENTE, conteudo=CONTEUDO)
+    assert lido_.depois == a.DEPOIS_DE_ATENDER and lido_.cabe_a_consequencia
+    assert lido_.trechos and not lido_.trechos_abertos
+    assert ler(conteudo=CONTEUDO).trechos_abertos
+
+
+@pytest.mark.parametrize("estado", [EM_CURSO, VENCIDO])
+def test_nada_a_fazer_nao_adverte_nem_fala_de_prazo(estado):
+    """FR-11881, M-24 e M-25."""
+    lido_ = ler(orientacao=NADA, estado=estado)
+    assert lido_.acao is None and not lido_.cabe_a_consequencia
+    assert "prazo" not in frases(lido_).lower()
+    assert lido_.marca == "nada-a-fazer" and lido_.titulo == o.TITULO_SEM_PROVIDENCIA
 
 
 class TestOTrechoDoEdital:

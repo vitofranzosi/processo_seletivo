@@ -17,7 +17,7 @@ Este arquivo e o correcao.html dizem as mesmas frases: o texto puro contém tudo
 
 Nenhum dado pessoal (FR-3886): sem nome, CPF, nome nem número de documento, motivo ou modalidade.
 O identificador da inscrição só vai no link.
-{% endcomment %}{{ instituicao }} · Convocação corrigida no {{ edital }}{% if prazo %}: prazo válido até {{ prazo.data_curta }}{% endif %}
+{% endcomment %}{{ instituicao }} · Convocação corrigida no {{ edital }}{% if prazo and not orientacao.nada %}: prazo válido até {{ prazo.data_curta }}{% endif %}
 
 {{ instituicao_por_extenso }}
 {% if unidade %}{{ unidade }} · Seleções
@@ -28,17 +28,22 @@ Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ cita
 
 {{ processo }}
 
-{% if variante == "documento_e_requerimento" %}Esta convocação pede documentos e o Requerimento de Matrícula.
-Você envia tudo pela sua área do candidato.{% elif variante == "so_documento" %}Esta convocação pede documentos, que você envia pela sua área do candidato.{% elif variante == "so_requerimento" %}Esta convocação pede o Requerimento de Matrícula, que você preenche pela sua área do candidato.{% else %}Siga as instruções do Edital dentro do prazo. As instruções estão na sua área do candidato.{% endif %}
+{% if orientacao.nada %}Você não precisa fazer nada. A comissão registra o resultado, que aparece na sua convocação.{% elif variante == "documento_e_requerimento" %}Esta convocação pede documentos e o Requerimento de Matrícula.
+Você envia tudo pela sua área do candidato.{% elif variante == "so_documento" %}Esta convocação pede documentos, que você envia pela sua área do candidato.{% elif variante == "so_requerimento" %}Esta convocação pede o Requerimento de Matrícula, que você preenche pela sua área do candidato.{% elif variante == "so_opcional" %}Esta convocação só pede documento opcional, que você pode enviar pela sua área do candidato.{% elif orientacao %}O que você precisa fazer: {{ orientacao.titulo }}.{% else %}Esta convocação não pede envio pelo portal. Veja na sua convocação o que o Edital diz.{% endif %}
+{% if orientacao and not orientacao.nada %}
+{% if variante != "nenhum" %}Além do envio pelo portal: {{ orientacao.titulo }}.
+{% endif %}{% for rotulo, texto in orientacao.linhas %}{{ rotulo }}: {{ texto }}
+{% endfor %}{% if orientacao.ha_mais %}O que levar e as outras instruções estão na sua convocação.
+{% endif %}{% endif %}
 
-{% if prazo %}Prazo válido para atender: até {{ prazo.por_extenso }}.{% else %}O prazo para atender é o que o Edital publica.{% endif %}
+{% if orientacao.nada %}{% elif prazo %}Prazo válido para atender: até {{ prazo.por_extenso }}.{% else %}O prazo para atender é o que o Edital publica.{% endif %}
 
 Acessar minha convocação:
 {{ link }}
 
 Como entrar: informe o seu e-mail na tela de acesso e digite o código de seis dígitos que enviaremos numa mensagem separada.
 
-{% if requerimento_exigido %}Esta convocação ainda não é a matrícula: a comissão confere o que você enviar e registra o resultado.{% else %}Esta convocação ainda não é o resultado: a comissão confere o que você enviar e registra o resultado.{% endif %}
+{% if variante == "nenhum" %}Esta convocação ainda não é o resultado: a comissão o registra depois.{% elif requerimento_exigido %}Esta convocação ainda não é a matrícula: a comissão confere o que você enviar e registra o resultado.{% else %}Esta convocação ainda não é o resultado: a comissão confere o que você enviar e registra o resultado.{% endif %}
 
 Em caso de dúvida, fale com {{ atendimento }}.
 

@@ -628,6 +628,12 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
 
   Os primeiros caracteres do assunto MUST trazer a instituição, a palavra "Convocação" e o Edital,
   nessa ordem.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Sem documento nem Requerimento pedido, a frase é *"Esta convocação não pede envio pelo portal. Veja na sua convocação o que o
+  Edital diz."*, e não mais *"Siga as instruções do Edital"*. Só com documento opcional, a mensagem o diz. Com orientação de atendimento, a
+  mensagem traz o que fazer, onde e quando, e remete à página para o resto; com *Nada a fazer*, nem o assunto nem o corpo falam de prazo. Sem
+  nada pedido, a ressalva é *"Esta convocação ainda não é o resultado: a comissão o registra depois."* (FR-11841 e FR-11876 da `214`).
+
 - **FR-3885**: Quando a convocação comunicada sucede outra, e alguma convocação da cadeia de
   correções dela teve mensagem **enviada com sucesso**, a mensagem MUST ser a **da correção**, modelo
   próprio:
@@ -649,6 +655,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   pendência, modalidade de reserva, anexo, imagem, fonte ou folha externa, pixel de rastreio,
   parâmetro de campanha, nem endereço que não seja o da convocação e o do canal de atendimento
   (6ª decisão do estudo). O identificador da inscrição só vai no link (FR-1102 da `059`).
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A lista vale para o texto do sistema. A orientação de atendimento é da comissão, já é pública, e entra como foi escrita.
+
 - **FR-3887**: A identificação institucional MUST sair da identidade da unidade que já se resolve
   para a mensagem (a da `109` e da `110`): o nome da instituição por extenso e, abaixo, a unidade. Ela
   MUST NOT ser escrita no modelo: uma unidade sem sigla se identifica só pela instituição, como a

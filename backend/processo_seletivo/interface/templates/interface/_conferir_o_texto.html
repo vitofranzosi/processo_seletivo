@@ -37,6 +37,10 @@ nova — o resumo assinado não confere.
   <p><strong>Não há como desfazer pela tela.</strong> Cada pessoa sai de quem ocupa vaga neste recorte, e a vaga volta à fila.</p>
   <p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe documentos em papel ou por outro canal, confira essas entregas antes de registrar.</p>
   {% endif %}
+  {% if conferencia.atendimento %}
+  <p><strong>Como a pessoa atende.</strong> Ela lerá, e ficará público:</p>
+  <dl class="dados-da-inscricao">{% for rotulo, texto in conferencia.atendimento %}<dt>{{ rotulo }}</dt><dd>{{ texto|linebreaksbr }}</dd>{% endfor %}</dl>
+  {% endif %}
   <form method="post" action="{{ conferencia.url }}" class="confirmar">
     {% csrf_token %}
     {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">

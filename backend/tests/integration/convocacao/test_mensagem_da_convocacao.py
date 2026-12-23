@@ -200,8 +200,8 @@ class TestAsVariantes:
             (
                 "sem-documento-nem-requerimento",
                 ": prazo até ",
-                "Siga as instruções do Edital dentro do prazo. As instruções estão na sua área do "
-                "candidato.",
+                "Esta convocação não pede envio pelo portal. Veja na sua convocação o que o "
+                "Edital diz.",
             ),
         ],
     )

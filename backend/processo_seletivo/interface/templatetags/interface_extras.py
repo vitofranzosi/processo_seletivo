@@ -116,6 +116,10 @@ def caso_da_vencida(resposta):
         return " e ".join(casos)
     if resposta.situacao == dominio.SEM_EXIGENCIA:
         return "nada exigido pelo sistema"
+    if resposta.situacao == dominio.NADA_A_ATENDER:
+        return "nada a fazer, pela convocação"
+    if resposta.atende_por_outro_meio:
+        return "atendimento por outro meio, por verificar"
     if resposta.situacao == dominio.INDETERMINADA:
         return "lista de documentos incompleta"
     if resposta.condicao_a_verificar:

@@ -34,9 +34,12 @@ CORRECAO = "correcao"
 DOCUMENTO_E_REQUERIMENTO = "documento_e_requerimento"
 SO_DOCUMENTO = "so_documento"
 SO_REQUERIMENTO = "so_requerimento"
+# Só facultativo: não é obrigação, e dizer que nada se pede esconderia o convite (214, FR-11841).
+SO_OPCIONAL = "so_opcional"
 NENHUM = "nenhum"
 
 OBRIGATORIO = "OBRIGATORIO"
+FACULTATIVO = "FACULTATIVO"
 ENVIADA = "ENVIADA"
 POR_PUBLICACAO = "PUBLICATION"
 
@@ -76,6 +79,8 @@ def variante_de(*, itens, instante, requerimento_na_chamada):
         return SO_DOCUMENTO
     if requerimento_na_chamada:
         return SO_REQUERIMENTO
+    if any(item.situacao == FACULTATIVO and item.gravada_em <= instante for item in itens):
+        return SO_OPCIONAL
     return NENHUM
 
 
@@ -156,6 +161,7 @@ __all__ = [
     "INICIAL",
     "NENHUM",
     "SO_DOCUMENTO",
+    "SO_OPCIONAL",
     "SO_REQUERIMENTO",
     "Citada",
     "EscolhaDaMensagem",
