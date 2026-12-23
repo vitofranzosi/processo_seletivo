@@ -244,6 +244,15 @@ e só `ocupantes_da_ampla` o ignora (sem isso a cotista voltaria à reservada e 
 ocupa); o acervo não é relido, e `manage.py inventariar_desistencias` lista as que valem só na própria
 lista; e uma desistência que vale para o curso não se sucede por outro desfecho.
 
+**O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
+quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
+sem marca que dispense, e o aceite, a quem não enviou o Requerimento que o Edital exige. Três armadilhas da
+suíte: o cenário comum da convocação (`cenario_do_77`, `montar_cenario_da_convocacao` sem `documentos`) nada
+pede pelo sistema, e ali o lote alcança **zero** — teste do lote precisa de `documentos=` com um item na
+convocação; não atendimento registrado nesse cenário leva `outros_canais=True`; e quem quer só fechar a
+chamada num Edital com requerimento usa o indeferimento, e não o aceite. `manage.py
+inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que a regra não deixaria nascer.
+
 **O marco que não diz se cabe recurso não publica (209), e a leitura não o perdoa.** O cartão do
 marco tem duas respostas — cabe, em N dias corridos; não cabe pelo sistema —, nenhuma marcada, e a
 ausência só existe no rascunho. O Edital **e a Retificação** recusam o conteúdo em que algum marco
