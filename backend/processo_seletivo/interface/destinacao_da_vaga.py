@@ -24,7 +24,6 @@ não oferece ato que não existe nem o que o comando recusaria (FR-6302): diz a 
 
 from django.utils import timezone
 
-from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.ocupacao.domain import destinacao as conta
 from processo_seletivo.ocupacao.domain import nomes
 
@@ -198,21 +197,6 @@ def _marco_publicado(edital, perfil_id, marco_id, at):
     return {}
 
 
-def _quadro_em_aberto(edital, marco_id, lista_id):
-    from django.urls import reverse
-
-    from processo_seletivo.interface import quadro_da_convocacao as quadro
-
-    base = reverse("interface:convocacao", args=[edital.id, marco_id])
-    return quadro.endereco(base, lista_id, quadro.EM_ABERTO) + "#chamadas"
-
-
-_PRAZO_DA_CHAMADA = {
-    nomes_da_convocacao.CONVOCADO_VENCIMENTO_DECORRIDO: conta.VENCIDO,
-    nomes_da_convocacao.CONVOCADO_PRAZO_NAO_INICIADO: conta.NAO_COMUNICADA,
-}
-
-
 def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id, *, at=None):
     """As pessoas da lista chamadas para a vaga e sem desfecho — `([{rotulo, ate}], [inscrição])`.
 
@@ -220,6 +204,7 @@ def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id, *, at=None):
     nomes. A sucedida foi corrigida, e só a vigente responde pela vaga.
     """
     from processo_seletivo.convocacao.application import selectors as conducao
+    from processo_seletivo.interface import quadro_da_convocacao as quadro
 
     abertas = [
         c
@@ -245,7 +230,9 @@ def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id, *, at=None):
                 if parte
             ),
             "ate": c.vencimento,
-            "prazo": _PRAZO_DA_CHAMADA.get(conducao.estado_de(c, agora=agora), conta.CORRENDO),
+            "prazo": quadro.PRAZO_DA_CHAMADA.get(
+                conducao.estado_de(c, agora=agora), conta.CORRENDO
+            ),
         }
         for c in abertas
     ]
@@ -264,6 +251,7 @@ def situacao_do_recorte(
     ocupe (D-014) e a reserva cuja reversão o Edital declara e a apuração ainda não aplicou — esta,
     sem ato nenhum: a frase diz a regra e o próximo passo.
     """
+    from processo_seletivo.interface import quadro_da_convocacao as quadro
     from processo_seletivo.ocupacao.application.destinacao import leitura_da_vaga
 
     leitura = leitura_da_vaga(
@@ -289,7 +277,7 @@ def situacao_do_recorte(
         ],
         "declarada": leitura["frase"],
         # Onde a frase só diz quantas, o quadro diz quem (216, FR-12154).
-        "quadro": _quadro_em_aberto(edital, marco_id, lista_id)
+        "quadro": quadro.url_das_sem_desfecho(edital, marco_id, lista_id)
         if any(i.codigo == conta.CHAMADA_EM_CURSO for i in situacao["impedimentos"])
         else "",
         # **O ato que a vaga pede, pelo nome da tela** (UX-602): um ato por caminho, e nenhum onde

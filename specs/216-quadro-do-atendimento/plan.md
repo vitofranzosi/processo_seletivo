@@ -104,6 +104,10 @@ providências precisam da classificação, e ela vem primeiro (R-010).
 A parte H vale em todos. No PR 1, a seção do lote continua na tela da convocação, com a conferência da FR-11518 da `211`, e deixa de listar as
 vencidas uma a uma, que passam à relação. Cada PR deixa a suíte verde e a tela utilizável.
 
+> **O que mudou na implementação (23/12/2026).** As três entregas foram feitas na mesma branch, em commits separados, e
+> direto no estado final: a relação simples do PR 1, que o PR 2 substituiria, não chegou a existir. Os requisitos são os
+> mesmos.
+
 ## Riscos
 
 | Risco | Contenção |

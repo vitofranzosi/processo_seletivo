@@ -113,7 +113,7 @@ def test_a_secao_separa_quem_nada_enviou_de_quem_se_decide_um_a_um(
     assert calou.protocolo in alcancadas and enviou.protocolo not in alcancadas
     assert "0 de 1 documentos" in texto(alcancadas)
     assert "Conferir o não atendimento da 1" in texto(lote)
-    # Sem consulta, a tela abre em quem se decide uma a uma: é onde há trabalho (FR-12105).
+    # Sem consulta, a tela abre em quem se decide uma a uma: é onde há trabalho (FR-12103).
     assert enviou.protocolo in pagina and calou.protocolo not in pagina
     assert celula.contagem == 1
     conferir = atos.index("Conferir os documentos de 1 convocação")

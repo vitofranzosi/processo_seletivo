@@ -15,12 +15,7 @@ página substitui; a relação viaja no endereço, e não na sessão, para duas 
 {% include "interface/_vizinhas_da_relacao.html" %}
 <h1>{{ linha.inscricao.nome }}</h1>
 <div class="conducao">
-{% with lugar=contexto_do_recorte %}<p class="contexto-do-recorte">{{ linha.inscricao.protocolo }} · {{ lugar.edital }}{% if lugar.perfil %} · Perfil <strong>{{ lugar.perfil }}</strong>{% endif %}{% if lugar.marco %} · {{ lugar.marco }}{% endif %}{% if lugar.lista %} · Lista <strong>{{ lugar.lista }}</strong>{% endif %}</p>{% endwith %}
-<details class="como-preencher">
-  <summary>Termos desta tela</summary>
-  <p class="definicoes"><dfn>Recorte</dfn> é a lista em que a pessoa concorre — a ampla
-    concorrência, ou uma Modalidade de Concorrência declarada.</p>
-</details>
+{% with lugar=contexto_do_recorte %}<p class="contexto-do-recorte">{{ linha.inscricao.protocolo }} · {{ lugar.edital }}{% if lugar.perfil %} · Perfil <strong>{{ lugar.perfil }}</strong>{% endif %}{% if lugar.marco %} · {{ lugar.marco }}{% endif %}{% if lugar.lista %} · O <dfn>recorte</dfn> é a lista <strong>{{ lugar.lista }}</strong>{% endif %}</p>{% endwith %}
 {% include "interface/_resultado_do_ato.html" %}
 {% if itens %}
 <section aria-labelledby="itens-pedidos">

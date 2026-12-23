@@ -35,7 +35,8 @@ O formulário leva a relação em campos; o servidor remonta o endereço. Endere
 |---|---|
 | Convocação de outro escopo, Edital, Perfil não alocado, ou inexistente | 404 |
 | Convocação sucedida por correção | redireciona à vigente da mesma chamada |
-| Convocação de outra lista ou marco que não o do endereço | 404 |
+| Convocação de outro marco que não o do endereço | 404 |
+| Convocação de outra lista que não a do endereço | abre: a lista é a da convocação, e a do endereço é ignorada |
 | Quem lê e não conduz abre a conferência do lote | a recusa de autorização de hoje |
 | Conferência do lote sem ninguém no alcance | volta à tela, com a frase do comando |
 | Alcance mudou, na confirmação | 409, a conferência com o alcance de agora e a razão |

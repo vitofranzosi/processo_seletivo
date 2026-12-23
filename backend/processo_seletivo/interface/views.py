@@ -10114,9 +10114,19 @@ def _quadro_do_atendimento(
     linhas, consulta, avisos, *, edital, marco_id, lista_id, pode_emitir, confere
 ):
     """O quadro com os endereços e a ação de cada linha, para quem a pratica (216, FR-12110)."""
+    from processo_seletivo.convocacao.application import fluxo
+
     base = reverse("interface:convocacao", args=[edital.id, marco_id])
     quadro = quadro_da_convocacao.montar(linhas, consulta, avisos)
+    # A emissão que reservou a chave e não registrou o que aconteceu: a linha diz por que o prazo
+    # não corre, e reenviar sem conferir entregaria a mensagem duas vezes. Uma consulta, só aqui.
+    indeterminadas = (
+        fluxo._com_emissao_indeterminada([x["convocacao"].id for x in quadro.linhas])
+        if quadro.consulta.grupo == atendimento_da_convocacao.NAO_INICIADO
+        else ()
+    )
     for linha in quadro.linhas:
+        linha["emissao_indeterminada"] = linha["convocacao"].id in indeterminadas
         identidade_da_linha = [edital.id, marco_id, linha["convocacao"].id]
         da_pessoa = quadro_da_convocacao.endereco(
             reverse("interface:convocacao-da-pessoa", args=identidade_da_linha),

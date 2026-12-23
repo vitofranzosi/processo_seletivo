@@ -48,10 +48,11 @@ CHAMADA_EM_CURSO = "chamada_em_curso"
 CORRENDO = "correndo"
 VENCIDO = "vencido"
 NAO_COMUNICADA = "nao_comunicada"
+# **O prazo em curso vem por último**: a data do impedimento é a dele, e a frase a põe no fim.
 _DITO = {
-    CORRENDO: "com prazo em curso",
     VENCIDO: "com prazo vencido e sem desfecho",
     NAO_COMUNICADA: "ainda não comunicada",
+    CORRENDO: "com prazo em curso",
 }
 #: Até quantas pessoas a frase nomeia.
 NOMEADAS = 3

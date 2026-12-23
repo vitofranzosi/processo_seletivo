@@ -14,10 +14,13 @@ endereço de volta é remontado daqui, nunca seguido como veio.
 from dataclasses import dataclass, field, replace
 from urllib.parse import urlencode
 
+from django.urls import reverse
+
 from processo_seletivo.convocacao.domain import atendimento as a
 from processo_seletivo.convocacao.domain import documentos as dominio_dos_documentos
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.domain import resposta as respostas
+from processo_seletivo.ocupacao.domain import destinacao
 
 POR_PAGINA = 25
 #: Acima disto a matriz dá lugar à relação do que falta (FR-12112, D-004).
@@ -158,6 +161,19 @@ class Consulta:
 
 #: Todas as convocações sem desfecho, em qualquer grupo.
 EM_ABERTO = Consulta(passos=tuple(passo for passo in a.PASSOS if passo != a.DECIDIDO))
+
+
+#: A situação do prazo, nas palavras da razão da vaga (FR-12154). O que não está aqui corre.
+PRAZO_DA_CHAMADA = {
+    nomes.CONVOCADO_VENCIMENTO_DECORRIDO: destinacao.VENCIDO,
+    nomes.CONVOCADO_PRAZO_NAO_INICIADO: destinacao.NAO_COMUNICADA,
+}
+
+
+def url_das_sem_desfecho(edital, marco_id, lista_id):
+    """Quem foi chamado para a vaga e ainda não tem desfecho: o que a razão da vaga só conta."""
+    base = reverse("interface:convocacao", args=[edital.id, marco_id])
+    return endereco(base, lista_id, EM_ABERTO) + "#chamadas"
 
 
 def ler(dados):
@@ -520,6 +536,9 @@ def _desenhar(linha, do_grupo, presentes):
         linha["celulas"].append({"coluna": coluna, "sinal": sinal, "falta": _se_ve(sinal)})
     linha["entrega"] = entrega(linha)
     linha["passo_do_quadro"] = _ROTULO_DO_PASSO[linha["atendimento"].passo]
+    linha["sem_vencimento"] = (
+        linha["atendimento"].grupo == a.EM_CURSO and linha["convocacao"].vencimento is None
+    )
 
 
 def _se_ve(sinal):
@@ -635,7 +654,8 @@ def enderecar(quadro, base, lista_id):
         for coluna in quadro.colunas
     ]
     quadro.urls = {
-        "limpar": url(Consulta(grupo=consulta.grupo, ordem=consulta.ordem)),
+        # O filtro sai, e o passo escolhido fica: "11 de 81" era contado dentro dele.
+        "limpar": url(Consulta(grupo=consulta.grupo, passos=consulta.passos, ordem=consulta.ordem)),
         "todos_os_passos": url(consulta.com(passos=())),
         "anterior": url(replace(consulta, pagina=quadro.pagina - 1)) if quadro.pagina > 1 else "",
         "proxima": url(replace(consulta, pagina=quadro.pagina + 1))
@@ -734,6 +754,7 @@ __all__ = [
     "MATRIZ",
     "O_QUE_FALTA",
     "POR_PAGINA",
+    "PRAZO_DA_CHAMADA",
     "QUALQUER",
     "SINAIS",
     "SITUACAO",
@@ -759,5 +780,6 @@ __all__ = [
     "sinal_do_item",
     "sinal_do_requerimento",
     "titulo",
+    "url_das_sem_desfecho",
     "vizinhas",
 ]

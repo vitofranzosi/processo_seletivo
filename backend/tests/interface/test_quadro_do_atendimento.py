@@ -176,3 +176,55 @@ def test_com_o_processo_encerrado_o_quadro_se_le(client, seletor_ligado, tres):
     pagina = quadro(tela(client, tres.edital))
 
     assert all(pessoa.nome in unescape(pagina) for pessoa in tres.pessoas)
+
+
+def test_a_linha_diz_quando_nao_ha_vencimento_e_nao_traz_contato_nem_motivo(
+    client, seletor_ligado, pedindo, gestor
+):
+    """FR-12162: o motivo da pendência mora na página da pessoa; o contato, em nenhuma."""
+    edital = pedindo(1)
+    [chamada] = semear_comunicadas(edital, 1, vencimento=None)
+    requisito = chamada.itens_da_lista.get().requisito_id
+    d.apresentar(chamada.inscricao, chamada, requisito)
+    d.conferir(gestor, chamada, requisito, "PENDENTE", chave="216-p", motivo="Falta a página 2.")
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = quadro(tela(client, edital))
+
+    assert "sem vencimento" in pagina
+    assert "sinal-pendente" in pagina and "Falta a página 2." not in pagina
+    assert "@exemplo.test" not in pagina
+    assert "Falta a página 2." in pagina_da_pessoa(client, chamada)
+
+
+def test_a_emissao_indeterminada_se_diz_na_linha(client, seletor_ligado, tres, monkeypatch):
+    """O prazo não corre, e o reenvio às cegas entregaria a mensagem duas vezes."""
+    from processo_seletivo.convocacao.application import fluxo
+
+    identificar(client, "carlos", ["gestor"])
+    monkeypatch.setattr(fluxo.selectors, "envio_de", lambda convocacao: None)
+    monkeypatch.setattr(fluxo, "_com_emissao_indeterminada", lambda ids: set(ids))
+
+    pagina = quadro(tela(client, tres.edital))
+
+    assert grupos(tela(client, tres.edital)) == [0, 0, 0, 3, 0]
+    assert pagina.count("A emissão anterior ficou em estado indeterminado") == 3
+
+
+def test_a_outra_lista_se_abre_no_mesmo_grupo_e_passo(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """FR-12150: a navegação entre listas mantém grupo e passo, e não os filtros."""
+    from tests.fixtures.recortes import montar_cenario_7_1_2
+
+    edital, _, _ = montar_cenario_7_1_2(
+        gestor, api_client, manager_headers, process_payload, prefixo="216-listas"
+    )
+    identificar(client, "carlos", ["gestor"])
+
+    pagina = tela(client, edital, "?grupo=em_curso&passo=conferir&q=Ana&pagina=3")
+
+    listas = pagina.split('aria-label="Recortes deste marco"')[1].split("</nav>")[0]
+    enderecos = re.findall(r'href="([^"]+)"', listas)
+    assert enderecos
+    assert all(e.endswith("grupo=em_curso&passo=conferir") for e in enderecos), enderecos

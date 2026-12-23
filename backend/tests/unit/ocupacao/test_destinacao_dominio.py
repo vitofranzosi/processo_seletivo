@@ -124,8 +124,8 @@ class TestImpedimentos:
             ]
         )
         assert impedimento.frase == (
-            "há 2 pessoas chamadas para esta vaga: 8 — Bia, com prazo em curso; 7 — Ana, com prazo "
-            "vencido e sem desfecho"
+            "há 2 pessoas chamadas para esta vaga: 7 — Ana, com prazo vencido e sem desfecho; "
+            "8 — Bia, com prazo em curso"
         )
         assert impedimento.ate == corre
 
