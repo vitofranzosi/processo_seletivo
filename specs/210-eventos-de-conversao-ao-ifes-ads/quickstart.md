@@ -159,9 +159,26 @@ Confira se o `.env` do ifes-ads não ficou com a variável duplicada.
    ```bash
    curl -s -X POST http://localhost:8001/api/v1/processo-seletivo/eventos/ -d '{}'
    ```
-   - `horario_fora_da_janela` (401): a rota está no ar e o segredo foi lido. A requisição não tem horário,
-     e por isso é esse o erro.
+   - `assinatura_invalida` (401): a rota está no ar e o segredo foi lido. A requisição não tem horário nem
+     assinatura, e o ifes-ads trata o horário ausente como credencial errada.
    - `integracao_desligada` (503): o segredo não foi lido ou é curto demais.
+4. Para conferir que o segredo é o mesmo nos dois lados, envie uma requisição assinada com o arquivo do GPS
+   (Python do GPS, a partir da raiz do repositório). A resposta esperada é `400 payload_invalido`: a assinatura
+   passou, e o corpo vazio é que foi recusado. Com segredos diferentes, a resposta é `401 assinatura_invalida`.
+   ```bash
+   .venv/Scripts/python.exe - <<'PY'
+   import hashlib, hmac, time, urllib.request, urllib.error
+   segredo = open("backend/.secrets/integracao-ifes-ads.segredo", "rb").read().strip()
+   corpo, ts = b"{}", str(int(time.time()))
+   assinatura = "v1=" + hmac.new(segredo, ts.encode() + b"." + corpo, hashlib.sha256).hexdigest()
+   req = urllib.request.Request("http://localhost:8001/api/v1/processo-seletivo/eventos/", data=corpo,
+       headers={"X-IfesAds-Timestamp": ts, "X-IfesAds-Assinatura": assinatura}, method="POST")
+   try:
+       print(urllib.request.urlopen(req, timeout=5).status)
+   except urllib.error.HTTPError as erro:
+       print(erro.code, erro.read())
+   PY
+   ```
 
 ### 7.3 O GPS
 
