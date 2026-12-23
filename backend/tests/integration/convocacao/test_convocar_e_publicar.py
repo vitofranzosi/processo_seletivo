@@ -421,3 +421,77 @@ def test_a_repeticao_da_publicacao_nao_depende_da_lista_relida(fixtures, gestor)
     segunda = publicar.publicar_do_gesto(**comum, convocacoes=ids[:1])
 
     assert segunda == primeira and PublicacaoDeConvocados.objects.count() == 1
+
+
+def test_a_convocacao_publicada_no_gps_nao_recebe_outro_registro(fixtures, gestor):
+    """A publicação oficial é o ato, e o prazo corre dela: um registro externo depois a trocava, no
+    portal e na conta do prazo, por um texto digitado (auditoria de 23/12/2026, defeito D3)."""
+    from processo_seletivo.convocacao.application.comunicar import comunicar
+
+    edital = dois_titulares(fixtures, forma=FORMA_POR_PUBLICACAO, prefixo="g159-d3")
+    titulares(
+        edital,
+        gestor,
+        chave="g159-d3",
+        veiculo=fluxo.VEICULO_GPS,
+        autoridade=AUTORIDADE,
+        declaracao_do_veiculo=VEICULO,
+    )
+    convocacao = Convocacao.objects.filter(edital=edital).first()
+    [oficial] = convocacao.comunicacoes.all()
+
+    with pytest.raises(DomainError) as erro:
+        comunicar(
+            actor=gestor,
+            processo_id=edital.processo_id,
+            convocacao_id=convocacao.id,
+            idempotency_key="g159-d3-outra",
+            correlation_id="teste-159",
+            referencia_da_publicacao="site do campus, 23/12/2026",
+        )
+
+    assert erro.value.code == "convocacao_publicada_no_gps" and erro.value.status == 409
+    assert list(convocacao.comunicacoes.all()) == [oficial]
+
+
+def test_a_publicacao_no_gps_no_meio_do_registro_externo_prevalece(fixtures, gestor, monkeypatch):
+    """O registro que passou pela primeira conferência é recusado sob a trava (D3, revisão)."""
+    from processo_seletivo.convocacao.application import comunicar as modulo
+    from processo_seletivo.convocacao.application.publicar import (
+        previa_da_publicacao,
+        publicar_convocados,
+    )
+
+    edital = dois_titulares(fixtures, forma=FORMA_POR_PUBLICACAO, prefixo="g159-meio")
+    titulares(edital, gestor, chave="g159-meio", veiculo=fluxo.VEICULO_EXTERNO)
+    convocacao = Convocacao.objects.filter(edital=edital).first()
+    reservar = modulo._reservar_a_chave
+
+    def publicar_no_meio(**kwargs):
+        publicar_convocados(
+            actor=gestor,
+            processo_id=edital.processo_id,
+            edital_id=edital.id,
+            recortes=None,
+            alcance_confirmado=previa_da_publicacao(edital=edital, at=timezone.now())["assinatura"],
+            autoridade=AUTORIDADE,
+            declaracao_do_veiculo=VEICULO,
+            idempotency_key="g159-meio-gps",
+            correlation_id="teste-159",
+        )
+        return reservar(**kwargs)
+
+    monkeypatch.setattr(modulo, "_reservar_a_chave", publicar_no_meio)
+
+    with pytest.raises(DomainError) as erro:
+        modulo.comunicar(
+            actor=gestor,
+            processo_id=edital.processo_id,
+            convocacao_id=convocacao.id,
+            idempotency_key="g159-meio-externo",
+            correlation_id="teste-159",
+            referencia_da_publicacao="site do campus, 23/12/2026",
+        )
+
+    assert erro.value.code == "convocacao_publicada_no_gps"
+    assert convocacao.comunicacoes.count() == 1, "só a da publicação oficial"

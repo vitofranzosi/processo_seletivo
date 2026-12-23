@@ -1,0 +1,67 @@
+/* As classes novas da proposta. Só isto se acrescenta à folha de hoje; o resto é o design system:
+   .consequencias, .opcoes/.dependentes, .campo, .botao.perigoso, .marca-irreversivel, .aviso. */
+.tela-da-conferencia{max-width:none}
+.tela-da-conferencia form.confirmar{background:none;border:0;padding:0;margin:0}
+/* Os quatro fatos: partes iguais, rótulo sempre acima do valor. */
+.resumo-da-convocacao dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e-4) var(--e-6);margin:0}
+.resumo-da-convocacao dl>div{display:block;margin:0}
+.resumo-da-convocacao dl>div+div{border-left:1px solid var(--linha);padding-left:var(--e-6)}
+.resumo-da-convocacao dt{font-size:.8125rem;font-weight:600;color:var(--texto-fraco);margin-bottom:.15rem}
+.resumo-da-convocacao dd{font-size:.9375rem}
+.resumo-da-convocacao dd strong{display:block;font-size:1.0625rem;line-height:1.35}
+.origem{display:block;margin-top:.35rem;font-size:.8125rem;color:var(--texto-fraco)}
+.resumo-da-convocacao .pessoas{margin:.75rem 0 0;padding:.75rem 0 0;border-top:1px solid var(--linha)}
+.resumo-da-convocacao .pessoas ol{margin:.35rem 0 0;padding-left:1.4rem;columns:2;column-gap:var(--e-8)}
+.resumo-da-convocacao .pessoas li{font-size:.9375rem;break-inside:avoid;margin-bottom:.25rem}
+.resumo-da-convocacao .fica-de-fora{margin:.5rem 0 0;font-size:.875rem;color:var(--texto-fraco)}
+.prazo-curto dd strong{color:var(--amarelo)}
+.duas-areas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e-4)}
+.duas-areas>.consequencias{margin-bottom:var(--e-4)}
+.duas-areas p{margin:0 0 .75rem;font-size:.9375rem}
+.lugar-da-publicacao strong{display:block;font-size:1.0625rem}
+.duas-areas .campo{margin:0 0 .75rem}
+.recolhido{margin:.25rem 0 0}
+.recolhido>summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--verde-texto);padding:.3rem 0;min-height:var(--controle-p)}
+.recolhido>div{margin:.25rem 0 .5rem;padding:.75rem 1rem;border:1px solid var(--linha);border-radius:var(--raio-p);background:var(--fundo-p);font-size:.875rem}
+.recolhido>div p{font-size:.875rem;margin:0 0 .5rem}
+.recolhido>div>:last-child{margin-bottom:0}
+.canal{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.6rem .75rem;margin:0 0 .5rem}
+.canal dt{font-size:.875rem}.canal dd{font-size:.9375rem}
+/* A escolha do veículo: a opção com a consequência dela embaixo; os campos só da escolhida. */
+.escolha-do-veiculo .opcao{align-items:flex-start;margin-bottom:.35rem;padding:.6rem .75rem;border:1px solid var(--borda);border-radius:var(--raio-p)}
+.escolha-do-veiculo .opcao input[type=radio]{margin-top:.25rem;width:1.125rem;height:1.125rem;accent-color:var(--verde)}
+.escolha-do-veiculo .opcao label strong{display:block}
+.escolha-do-veiculo .opcao label span{color:var(--texto-fraco);font-size:.875rem}
+.escolha-do-veiculo .opcao:has(input:checked){border-color:var(--verde);background:var(--verde-50)}
+.escolha-do-veiculo .dependentes{margin:.6rem 0 .9rem 2.4rem}
+form:not(:has(#v-gps:checked)) .se-gps,form:not(:has(#v-fora:checked)) .se-fora{display:none}
+form:has([name=veiculo]:checked) .se-nenhum{display:none}
+.campo .recusa{font-weight:600}
+.campo.com-recusa input{border-color:var(--vermelho)}
+.opcoes .dependentes>.campo+*{margin-top:.9rem}
+.quem-assina strong{display:block;font-size:.8125rem;font-weight:600}
+.duas-areas .campo select{text-overflow:ellipsis}
+/* O fim da página: o que acontece, em ordem, e um botão só. */
+.ao-confirmar{border-top:4px solid var(--vermelho);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--e-3) var(--e-8);align-items:center}
+.ao-confirmar h2{display:flex;align-items:center;gap:.6rem;margin:0 0 .4rem}
+.ao-confirmar ol{margin:0;padding-left:1.3rem}
+.ao-confirmar li{font-size:.9375rem;margin-bottom:.2rem}
+.ao-confirmar .nota{margin:.4rem 0 0}
+.ao-confirmar .gestos{display:flex;flex-direction:column;gap:var(--e-2);align-items:stretch;min-width:19rem}
+.ao-confirmar .gestos .acao{min-height:var(--controle);font-size:.9375rem}
+.resultado-curto{display:block}
+.resultado-curto ul{margin:.4rem 0 0;padding-left:1.2rem;font-weight:400;color:var(--texto)}
+.resultado-curto .acoes{margin:.75rem 0 0;display:flex;gap:.6rem;flex-wrap:wrap}
+.trecho-do-documento{border:1px solid var(--linha);border-left:4px solid var(--verde);background:var(--branco);padding:1rem 1.25rem;border-radius:var(--raio-p);max-width:60rem}
+.trecho-do-documento h3{margin:0 0 .4rem}
+@media (max-width:80rem){.resumo-da-convocacao dl{gap:var(--e-4) var(--e-4)}.resumo-da-convocacao dl>div+div{padding-left:var(--e-4)}}
+@media (max-width:64rem){.resumo-da-convocacao dl{grid-template-columns:repeat(2,minmax(0,1fr))}.resumo-da-convocacao dl>div:nth-child(3){border-left:0;padding-left:0}.duas-areas{grid-template-columns:minmax(0,1fr);gap:0}}
+@media (max-width:40rem){
+  .resumo-da-convocacao dl{grid-template-columns:minmax(0,1fr);gap:var(--e-3)}
+  .resumo-da-convocacao dl>div+div{border-left:0;padding-left:0;border-top:1px solid var(--linha);padding-top:var(--e-3)}
+  .resumo-da-convocacao .pessoas ol{columns:1}
+  .canal{grid-template-columns:minmax(0,1fr);gap:0}
+  .escolha-do-veiculo .dependentes{margin-left:0}
+  .ao-confirmar{grid-template-columns:minmax(0,1fr)}
+  .ao-confirmar .gestos{min-width:0}
+}

@@ -1,0 +1,164 @@
+{
+"1-definido-no-edital-1280": {
+"altura": 900,
+"transborda": false,
+"palavras": 209,
+"fimDoBotao": 742
+},
+"1-definido-no-edital-375": {
+"altura": 1917,
+"transborda": false,
+"palavras": 209,
+"fimDoBotao": 1812
+},
+"1-definido-no-edital-320": {
+"altura": 2110,
+"transborda": false,
+"palavras": 209,
+"fimDoBotao": 2005
+},
+"2-primeira-vez-no-gps-1280": {
+"altura": 1091,
+"transborda": false,
+"palavras": 244,
+"fimDoBotao": 962
+},
+"2-primeira-vez-no-gps-375": {
+"altura": 2205,
+"transborda": false,
+"palavras": 244,
+"fimDoBotao": 2100
+},
+"2-primeira-vez-no-gps-320": {
+"altura": 2414,
+"transborda": false,
+"palavras": 244,
+"fimDoBotao": 2309
+},
+"3-fora-do-gps-1280": {
+"altura": 920,
+"transborda": false,
+"palavras": 213,
+"fimDoBotao": 792
+},
+"3-fora-do-gps-375": {
+"altura": 2057,
+"transborda": false,
+"palavras": 213,
+"fimDoBotao": 1952
+},
+"3-fora-do-gps-320": {
+"altura": 2225,
+"transborda": false,
+"palavras": 213,
+"fimDoBotao": 2120
+},
+"4-resposta-reaproveitada-1280": {
+"altura": 900,
+"transborda": false,
+"palavras": 211,
+"fimDoBotao": 742
+},
+"4-resposta-reaproveitada-375": {
+"altura": 1917,
+"transborda": false,
+"palavras": 211,
+"fimDoBotao": 1812
+},
+"4-resposta-reaproveitada-320": {
+"altura": 2110,
+"transborda": false,
+"palavras": 211,
+"fimDoBotao": 2005
+},
+"5-titulares-1280": {
+"altura": 977,
+"transborda": false,
+"palavras": 237,
+"fimDoBotao": 848
+},
+"5-titulares-375": {
+"altura": 2059,
+"transborda": false,
+"palavras": 237,
+"fimDoBotao": 1954
+},
+"5-titulares-320": {
+"altura": 2296,
+"transborda": false,
+"palavras": 237,
+"fimDoBotao": 2191
+},
+"6-falta-o-item-1280": {
+"altura": 1134,
+"transborda": false,
+"palavras": 259,
+"fimDoBotao": 1005
+},
+"6-falta-o-item-375": {
+"altura": 2248,
+"transborda": false,
+"palavras": 259,
+"fimDoBotao": 2143
+},
+"6-falta-o-item-320": {
+"altura": 2476,
+"transborda": false,
+"palavras": 259,
+"fimDoBotao": 2371
+},
+"7-prazo-curto-1280": {
+"altura": 930,
+"transborda": false,
+"palavras": 231,
+"fimDoBotao": 802
+},
+"7-prazo-curto-375": {
+"altura": 2049,
+"transborda": false,
+"palavras": 231,
+"fimDoBotao": 1944
+},
+"7-prazo-curto-320": {
+"altura": 2242,
+"transborda": false,
+"palavras": 231,
+"fimDoBotao": 2137
+},
+"8-depois-de-confirmar-1280": {
+"altura": 900,
+"transborda": false,
+"palavras": 55,
+"fimDoBotao": null
+},
+"8-depois-de-confirmar-375": {
+"altura": 812,
+"transborda": false,
+"palavras": 55,
+"fimDoBotao": null
+},
+"8-depois-de-confirmar-320": {
+"altura": 812,
+"transborda": false,
+"palavras": 55,
+"fimDoBotao": null
+},
+"9-composicao-do-edital-1280": {
+"altura": 900,
+"transborda": false,
+"palavras": 87,
+"fimDoBotao": null
+},
+"9-composicao-do-edital-375": {
+"altura": 991,
+"transborda": false,
+"palavras": 87,
+"fimDoBotao": null
+},
+"9-composicao-do-edital-320": {
+"altura": 1143,
+"transborda": false,
+"palavras": 87,
+"fimDoBotao": null
+}
+}

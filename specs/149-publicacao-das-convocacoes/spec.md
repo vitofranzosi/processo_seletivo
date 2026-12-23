@@ -401,7 +401,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   *"Publicar no GPS"*, levando à página de publicação com aquele recorte escolhido, e MUST manter o
   registro da publicação externa como alternativa nomeada (*"Publicada fora do GPS?"*). O cartão da
   convocação publicada no GPS MUST dizer em qual publicação ela saiu, com o caminho para a página
-  pública.
+  pública. *(Acréscimo de 2026-12-23.)* A convocação que a publicação do GPS **convocou** MUST NOT
+  oferecer nem aceitar o registro de outra publicação (`convocacao_publicada_no_gps`): ele tomava o
+  lugar do ato oficial no portal e na conta do prazo. Mudar algo é corrigir a convocação. A que só foi
+  *divulgada* continua como estava.
 - **FR-5732**: Ler a página de publicação MUST seguir a porta da condução da convocação (presidência e
   auditoria leem); publicar MUST exigir a base de gestão da comissão. Quem lê vê as publicações e a
   prévia, sem o formulário.

@@ -1,0 +1,27 @@
+{
+ "editou_e_confirmou_url": "http://localhost:49261/gestao/editais/7ffeed9a-85eb-425a-bdb7-388fd07c02a8/marcos/00000000-0000-4000-8000-000000000461/convocacao/convocar",
+ "convocacoes": 0,
+ "aviso": [
+  "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. Confira o texto abaixo antes de confirmar."
+ ],
+ "autoridade_volta": "00000000-0000-0000-0000-000000000602",
+ "declaracao_volta": "item 7.2 do Edital",
+ "comunicacoes": [
+  [
+   "2026-12-23 14:24:38.213987+00:00",
+   "página pública da seleção no GPS, 23/12/2026 às 11h24 — 1ª publicação de convocados"
+  ],
+  [
+   "2026-12-23 14:24:39.875944+00:00",
+   "site do campus, 23/12/2026"
+  ]
+ ],
+ "portal_antes": [
+  "Publicada em",
+  "página pública da seleção no GPS, 23/12/2026 às 11h24 — 1ª publicação de convocados"
+ ],
+ "portal_depois": [
+  "Publicada em",
+  "site do campus, 23/12/2026"
+ ]
+}

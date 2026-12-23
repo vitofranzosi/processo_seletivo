@@ -36,6 +36,8 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
 {% else %}
 <p class="sub">{% if chamada %}Convocar uma pessoa{% else %}Convocar os titulares{% endif %}. Nada foi gravado nem enviado até aqui: a operação acontece quando você confirmar, no fim desta página.</p>
 {% if erro %}<p class="aviso" role="alert" tabindex="-1" autofocus>{{ erro }}</p>{% endif %}
+{% comment %} A recusa que se corrige aqui fica aqui, no campo e com o preenchido (auditoria de 23/12/2026, D2). {% endcomment %}
+{% if recusa_do_campo %}<p class="erro" role="alert"><strong>Nada foi convocado nem publicado.</strong> {{ recusa_do_campo.detalhe }}</p>{% endif %}
 
 {% if chamada %}
 <section aria-labelledby="convocadas-titulo" class="consequencias irreversivel">
@@ -94,6 +96,7 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
 {% endif %}
 <form method="post" action="{% url acao edital.id marco_id %}" class="confirmar">
   {% csrf_token %}
+  {% include "interface/_enter_nao_pratica.html" %}
   {% for chave, valor in campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">
   {% endfor %}<input type="hidden" name="texto_conferido" value="{{ resumo }}">
 
@@ -155,10 +158,11 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
     {% if escolha_da_autoridade.opcoes %}
     <p class="campo">
       <label for="autoridade-da-conferencia">Autoridade signatária da publicação <span class="obrigatorio" aria-hidden="true">*</span></label>
-      <select id="autoridade-da-conferencia" name="autoridade" required aria-required="true" aria-describedby="ajuda-autoridade-da-conferencia">
+      <select id="autoridade-da-conferencia" name="autoridade" required aria-required="true" aria-describedby="ajuda-autoridade-da-conferencia{% if recusa_do_campo.campo == "autoridade" %} recusa-autoridade-da-conferencia" aria-invalid="true" autofocus{% else %}"{% endif %}>
         <option value="">— escolha a autoridade —</option>
         {% for opcao in escolha_da_autoridade.opcoes %}<option value="{{ opcao.valor }}"{% if opcao.valor == autoridade_escolhida %} selected{% endif %}>{{ opcao.rotulo }}</option>{% endfor %}
       </select>
+      {% if recusa_do_campo.campo == "autoridade" %}<span class="recusa" id="recusa-autoridade-da-conferencia">Escolha outra autoridade.</span>{% endif %}
       <span class="ajuda" id="ajuda-autoridade-da-conferencia">Nome, cargo e ato de nomeação ficam gravados na publicação e impressos no documento.</span>
     </p>
     {% else %}
@@ -167,7 +171,8 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
     {% if conferencia.publicacao %}
     <p class="campo">
       <label for="declaracao-da-conferencia">Onde o Edital admite a página pública do GPS como veículo <span class="opcional">(para publicar no GPS)</span></label>
-      <input type="text" id="declaracao-da-conferencia" name="declaracao_do_veiculo" value="{{ declaracao }}" aria-describedby="ajuda-declaracao-da-conferencia" placeholder="por exemplo, item 7.2 do Edital">
+      <input type="text" id="declaracao-da-conferencia" name="declaracao_do_veiculo" value="{{ declaracao }}" required aria-required="true" aria-describedby="ajuda-declaracao-da-conferencia{% if recusa_do_campo.campo == "declaracao_do_veiculo" %} recusa-declaracao-da-conferencia" aria-invalid="true" autofocus{% else %}"{% endif %} placeholder="por exemplo, item 7.2 do Edital">
+      {% if recusa_do_campo.campo == "declaracao_do_veiculo" %}<span class="recusa" id="recusa-declaracao-da-conferencia">Informe o item do Edital.</span>{% endif %}
       <span class="ajuda" id="ajuda-declaracao-da-conferencia">Exigida para publicar no GPS: a declaração fica gravada no ato e na trilha. Se o Edital manda publicar em outro lugar, use o segundo botão.</span>
     </p>
     {% endif %}

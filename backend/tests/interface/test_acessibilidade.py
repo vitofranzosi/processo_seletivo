@@ -452,10 +452,17 @@ def test_todo_botao_de_envio_declara_o_seu_peso(template):
     sem nenhum dos três — "Propor distribuição", "Confirmar esta distribuição", "Registrar
     impedimento", "Concluir avaliação" —, isto é, todas as ações principais da 012, e cada uma
     ao lado de um "Cancelar" que **tinha** classe. O contraste dizia o contrário do que valia.
+
+    **O oculto fica fora**: o de `_enter_nao_pratica.html` não aparece, e a classe o mostraria — a
+    regra de `.acao` e `.botao` declara `display`, que vence o atributo `hidden`.
     """
     corpo = template.read_text()
 
-    sem_classe = re.findall(r'<button(?![^>]*\bclass=)[^>]*type="submit"[^>]*>', corpo)
+    sem_classe = [
+        botao
+        for botao in re.findall(r'<button(?![^>]*\bclass=)[^>]*type="submit"[^>]*>', corpo)
+        if not re.search(r"\bhidden\b", botao)
+    ]
     assert sem_classe == [], sem_classe
 
 
