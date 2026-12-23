@@ -912,6 +912,10 @@ components:
             FROM_VACANCY_TABLE, com targetCount só na primeira espécie) e surplusCount, sempre
             emitido, inclusive zero, porque duas grafias do mesmo significado fariam a comparação de
             obsolescência do corte acusar diferença onde não há.
+
+            E groupPriority (204, degrau 31), booleano sempre presente: verdadeiro quando a ordem do
+            marco põe o grupo de prioridade antes da nota. Só cabe num Edital com priorityGroups, e
+            nele é obrigatório no marco que não governa Etapa.
           items: { type: object }
         vacancyTable:
           type: array
@@ -1102,6 +1106,19 @@ components:
         order: { type: integer, minimum: 0 }
         artifactId: { type: string, format: uuid }
         artifactHash: { type: string, pattern: '^[0-9a-f]{64}$' }
+    GrupoDePrioridadePublicado:
+      type: object
+      description: >-
+        Um grupo de prioridade do Edital (204, FR-10800). A coleção `priorityGroups` está na raiz
+        do conteúdo publicado, vazia no Edital sem grupos. `position` é a prioridade, e 1 é a
+        maior; quem lê ordena por ela, e não supõe que as posições sejam contíguas. O grupo não é
+        Modalidade: não reserva vaga e não forma lista de concorrência.
+      required: [id, position, name, definition]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        position: { type: integer, minimum: 1 }
+        name: { type: string }
+        definition: { type: string }
     ModalidadePublicada:
       type: object
       description: >-
@@ -1156,7 +1173,7 @@ components:
          evaluationsPerRegistration, maximumScore, forma, rotuloFavoravel,
          rotuloDesfavoravel, scheduleEventId, criteria, modalityCodes,
          unfavorableOutcomeEffect, absenceEffect, deliberationRule, videoOption,
-         ownResultPublication]
+         ownResultPublication, provesPriorityGroup]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         name: { type: string }
@@ -1233,6 +1250,10 @@ components:
         # A publicação própria do resultado (185, degrau 28). `false` em toda Etapa do acervo; `true`
         # só na Etapa decisória restrita por modalidade, com os quatro Eventos vinculados a ela.
         ownResultPublication:
+          type: boolean
+        # A Etapa em que o grupo de prioridade se comprova (204, degrau 31). `false` em toda Etapa
+        # do acervo; no máximo uma por Edital, e só num Edital com priorityGroups.
+        provesPriorityGroup:
           type: boolean
     CriterioDeAvaliacaoPublicado:
       type: object

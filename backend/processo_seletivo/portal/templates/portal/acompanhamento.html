@@ -192,6 +192,9 @@ As duas coisas são possíveis porque as projeções são duas (FR-017, FR-059).
     60,0000)" —, e é obrigatório por constraint desde a 013. Antes desta feature ninguém o lia.
   {% endcomment %}
   {% if etapa.motivo %}<p class="meta">{{ etapa.motivo }}</p>{% endif %}
+  {% comment %} O grupo de prioridade com que a pessoa concorre (204), só na Etapa que o comprova; o
+  motivo aparece quando ele não é o declarado, e é contra ele que se recorre. {% endcomment %}
+  {% if etapa.grupo_considerado %}<p class="meta">Grupo considerado: <strong>{{ etapa.grupo_considerado }}</strong>{% if etapa.motivo_do_grupo %} — {{ etapa.motivo_do_grupo }}{% endif %}</p>{% endif %}
   {% comment %}
     **O parecer, ao lado do motivo e não no lugar dele** (036, FR-525a). O motivo, acima, é a regra
     aplicada ao número; o parecer é a razão que a pessoa que avaliou escreveu. O motivo diz que a

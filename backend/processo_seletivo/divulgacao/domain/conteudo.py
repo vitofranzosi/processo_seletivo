@@ -30,6 +30,7 @@ from processo_seletivo.classificacao.models import PosicaoNaOrdem
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos as vocabulario
 from processo_seletivo.divulgacao.domain.inscricoes import AMPLA_CONCORRENCIA
 from processo_seletivo.divulgacao.models import Natureza, SituacaoDivulgada
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.shared.texto import nome_na_publicacao
 
 # As colunas que a projeção lê. `desempate` está **fora**, e a ausência é o requisito (FR-020).
@@ -41,6 +42,9 @@ COLUNAS_DA_POSICAO = (
     "consequencia",
     "motivo",
     "empate_residual",
+    # O grupo com que a inscrição entrou **nesta** ordem (204, FR-10822). Só o ato do marco com
+    # prioridade por grupo o tem.
+    "grupo_id",
     "inscricao__nome",
     "inscricao__protocolo",
 )
@@ -59,6 +63,7 @@ def compor(ato):
     nomes = nomes_do_marco(conteudo, perfil_id=ato.perfil_id, marco_id=ato.marco_id)
     perfil, marco, modalidades = nomes["perfil"], nomes["marco"], nomes["modalidades"]
     escala = _escala(marco)
+    grupos = grupos_de_prioridade.por_id(conteudo)
 
     linhas = list(
         PosicaoNaOrdem.objects.filter(ato=ato)
@@ -91,6 +96,14 @@ def compor(ato):
                 "protocolo": linha["inscricao__protocolo"] or "",
                 "modalidade": modalidades.get(str(linha["modalidade_id"]), ""),
                 "pontuacao": pontuacao,
+                # **Só o nome do grupo**, e nunca por que a pessoa está nele: o rebaixamento e o
+                # motivo são da área do candidato (204, Princípio XIII). A chave só existe onde há
+                # grupo, e o resultado do Edital sem grupos continua byte a byte (FR-10823).
+                **(
+                    {"grupo": (grupos.get(str(linha["grupo_id"])) or {}).get("name") or ""}
+                    if linha["grupo_id"]
+                    else {}
+                ),
             }
         )
         situacoes.append(
@@ -216,6 +229,22 @@ def conteudo_divulgado(composicao, *, natureza, publicado_em, signatario, unidad
 
 def _titulo(rotulo, perfil):
     return f"{rotulo} — {perfil}" if perfil else rotulo
+
+
+def partes_por_grupo(posicoes):
+    """As posições divididas por grupo, na ordem em que o ato as deu — `[{"grupo", "posicoes"}]`.
+
+    O ato do marco com prioridade já ordenou por grupo, e por isso basta cortar onde o nome muda
+    (204, FR-10822). Sem grupo — todo ato anterior, e o marco que não prioriza —, uma parte sem
+    nome, e a página e o documento omitem o título.
+    """
+    partes = []
+    for item in posicoes:
+        grupo = item.get("grupo") or ""
+        if not partes or partes[-1]["grupo"] != grupo:
+            partes.append({"grupo": grupo, "posicoes": []})
+        partes[-1]["posicoes"].append(item)
+    return partes
 
 
 def nome_da_lista(cabecalho):

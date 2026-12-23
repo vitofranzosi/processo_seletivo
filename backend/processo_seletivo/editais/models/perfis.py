@@ -333,6 +333,10 @@ class MarcoClassificatorio(models.Model):
     # que não governa nenhuma —, e se aquele Edital admite continuação. A ausência de qualquer um
     # deles impede a publicação, em vez de virar padrão.
     regra_de_corte = models.JSONField(default=dict, blank=True)
+    # O grupo de prioridade vem antes da nota na ordem deste marco (204, FR-10811). **Falso é o
+    # comportamento de sempre**, e a publicação recusa o verdadeiro num Edital sem grupos. Fora da
+    # `regra_de_corte` de propósito: o marco terminal não corta e também a declara (FR-10831).
+    prioridade_por_grupo = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

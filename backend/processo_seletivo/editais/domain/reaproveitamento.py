@@ -15,7 +15,7 @@ from decimal import Decimal
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.classificacao.domain import faixa
-from processo_seletivo.editais.domain import residencia
+from processo_seletivo.editais.domain import grupos, residencia
 from processo_seletivo.editais.domain import secoes as secoes_do_catalogo
 
 # O que o conteúdo publicado carrega e o rascunho não grava. Não é conveniência: `replace_draft`
@@ -87,6 +87,11 @@ def mapa_de_identidades(conteudo, *, nova=uuid.uuid4) -> dict[str, str]:
         registrar(documento.get("id"))
     for anexo in conteudo.get("attachments") or []:
         registrar(anexo.get("id"))
+    # Os grupos de prioridade (204, FR-10827): nenhuma outra parte do conteúdo os referencia — quem
+    # os aponta é a inscrição, que não viaja —, mas a identidade é do Edital, e duas inscrições em
+    # Editais diferentes não podem apontar o mesmo grupo.
+    for grupo in conteudo.get("priorityGroups") or []:
+        registrar(grupo.get("id"))
     return mapa
 
 
@@ -296,6 +301,10 @@ def remapear(conteudo, mapa):
         "attachments": [
             {**anexo, "id": trocar(anexo.get("id"), "attachments[].id")}
             for anexo in conteudo.get("attachments") or []
+        ],
+        "priorityGroups": [
+            {**grupo, "id": trocar(grupo.get("id"), "priorityGroups[].id")}
+            for grupo in grupos.do_edital(conteudo)
         ],
     }
 

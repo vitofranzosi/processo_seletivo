@@ -69,6 +69,9 @@ DEGRAUS = {
     # anterior: o resultado da Etapa saía pela publicação do marco, e ler `true` mudaria de onde sai
     # o prazo de recurso de quem já foi avaliado.
     28: {"ownResultPublication": False},
+    # **O degrau 31 é a comprovação do grupo de prioridade** (204, FR-10830). `False` é verdade
+    # sobre todo Edital anterior: sem grupos, não há grupo a comprovar em Etapa nenhuma.
+    31: {"provesPriorityGroup": False},
 }
 
 # **O degrau 7 não é de Etapa, e é o primeiro que não é.** A leva da `015` acrescentou uma coleção
@@ -146,6 +149,10 @@ DEGRAUS_DA_RAIZ = {
     # verdade sobre todo Edital anterior: a pergunta não existia. O endereço que o Requerimento de
     # um deles coletou continua servindo só à matrícula — nada o converte em estatística.
     30: {"requestsResidenceMunicipality": False},
+    # **O degrau 31 são os grupos de prioridade** (204, FR-10805). Lista vazia, como a de anexos, e
+    # não nulo: "este Edital não tem grupos" é verdade sobre todo Edital anterior, ainda que o texto
+    # de algum deles os descreva — o sistema nunca os leu de lá, e não passa a ler.
+    31: {"priorityGroups": []},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`
@@ -199,6 +206,9 @@ DEGRAUS_DE_MARCO = {
     8: {"appealWindow": None},
     10: {"drawMethod": None},
     13: {"cutRule": None},
+    # **O degrau 31 é a prioridade por grupo** (204, FR-10811). `False` é verdade sobre todo marco
+    # anterior: ele ordena pela nota, e continua ordenando exatamente assim (FR-10816).
+    31: {"groupPriority": False},
 }
 
 # **O degrau 11 é o primeiro dentro do Evento do Cronograma.** Vazio significa **não declarado**, e
@@ -384,7 +394,9 @@ def elevar(conteudo, *, ate=SCHEMA_VERSION):
         else eventos
     )
     raiz = {
-        chave: valor
+        # Copiada pela razão de `elevar_etapa`: a mesma `[]` em todos os Editais faria o grupo
+        # acrescentado a um aparecer nos outros.
+        chave: list(valor) if isinstance(valor, list) else valor
         for versao, degrau in sorted(DEGRAUS_DA_RAIZ.items())
         if declarada < versao <= ate
         for chave, valor in degrau.items()

@@ -23,9 +23,11 @@ from processo_seletivo.classificacao.application import marco_intermediario
 from processo_seletivo.classificacao.application.selectors import ato_vigente
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
+from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import selectors
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain import fila, nomes
+from processo_seletivo.convocacao.domain import fundamento as fundamentar
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.models import Edital
@@ -161,6 +163,12 @@ def convocar(
         texto_do_motivo = verificada.motivo
         if fundamento_por_especie is not None:
             texto_do_fundamento = fundamento_por_especie(especie, apuracao)
+        if marca_do_pedido is None:
+            # O grupo de prioridade que a trouxe até aqui (204). A chamada externa não o recebe: o
+            # fundamento dela é a transcrição de um ato já praticado, e não o deste.
+            texto_do_fundamento = fundamentar.com_o_grupo(
+                texto_do_fundamento, verificada.razao_do_grupo
+            )
         # **A sucessora copia o número da raiz que corrige**; a chamada nova recebe o seguinte. É
         # a diferença entre corrigir um ato e praticar outro, dita por dado.
         chamada = (
@@ -220,6 +228,8 @@ class ChamadaVerificada(NamedTuple):
     ato: object
     versao: object
     motivo: str
+    # A frase do grupo de prioridade que entra no fundamento (204), vazia sem grupos.
+    razao_do_grupo: str
 
 
 def verificar_chamada(
@@ -344,6 +354,21 @@ def verificar_chamada(
     # **A versão é lida uma vez, sob a trava**, e serve à assinatura e à gravação: lida duas
     # vezes, uma Retificação entre as leituras gravaria um fundamento que a prévia não mostrou.
     versao = effective_version(edital_id=edital.id, at=agora)
+    # **Calculada uma vez, aqui**: é a mesma frase que a assinatura da correção confere, que a
+    # conferência mostra e que o comando grava (204).
+    razao_do_grupo = grupos_da_convocacao.do_recorte(
+        edital=edital,
+        conteudo=versao.content,
+        perfil_id=perfil,
+        marco_id=marco,
+        lista_id=lista,
+        ato=ato,
+    ).razao(
+        inscricao,
+        especie=especie,
+        fila=contexto["fila"],
+        regularizaveis=contexto["regularizaveis"],
+    )
     if correcao is not None:
         _conferir_a_previa(
             correcao,
@@ -352,6 +377,7 @@ def verificar_chamada(
             versao=versao,
             perfil=perfil,
             especie=especie,
+            razao_do_grupo=razao_do_grupo,
         )
     if anterior is not None and not texto_do_motivo:
         raise DomainError(
@@ -408,6 +434,7 @@ def verificar_chamada(
         ato=ato,
         versao=versao,
         motivo=texto_do_motivo,
+        razao_do_grupo=razao_do_grupo,
     )
 
 
@@ -567,13 +594,14 @@ def _conferir_a_nomeada(contexto, *, inscricao, anterior, nomeada_id):
         )
 
 
-def _conferir_a_previa(correcao, *, anterior, apuracao, versao, perfil, especie):
+def _conferir_a_previa(correcao, *, anterior, apuracao, versao, perfil, especie, razao_do_grupo):
     """O que a prévia mostrou ainda é o que o ato vai gravar (120, `FR-3857`, `D-010`).
 
     **Nomear a convocação não basta.** A apuração seguinte, emitida por outra pessoa no intervalo,
     muda a data que o fundamento cita sem tocar na convocação; uma Retificação muda os rótulos; a
-    contagem nova pode mudar a espécie. A assinatura é recalculada aqui, sob a trava, com o que o
-    ato vai usar — e a recusa recarrega a tela, que monta a prévia nova.
+    contagem nova pode mudar a espécie; e a chamada de outra pessoa pode esgotar um grupo de
+    prioridade, que a frase do fundamento nomeia (204). A assinatura é recalculada aqui, sob a
+    trava, com o que o ato vai usar — e a recusa recarrega a tela, que monta a prévia nova.
     """
     from processo_seletivo.convocacao.application.fluxo import forma_vigente
     from processo_seletivo.convocacao.domain import alcance
@@ -584,13 +612,19 @@ def _conferir_a_previa(correcao, *, anterior, apuracao, versao, perfil, especie)
         versao_id=getattr(versao, "id", None),
         forma=forma_vigente(versao, perfil),
         especie=especie,
+        razao_do_grupo=razao_do_grupo,
     )
     if agora != (correcao.get("assinatura") or ""):
+        o_que_muda = (
+            "a apuração, o Edital, a posição da pessoa ou quem ainda aguarda chamada nos grupos "
+            "anteriores"
+            if razao_do_grupo
+            else "a apuração, o Edital ou a posição da pessoa"
+        )
         raise DomainError(
             nomes.PREVIA_DA_CORRECAO_SUPERADA,
-            "A prévia mudou desde que você abriu este formulário — a apuração, o Edital ou a "
-            "posição da pessoa não são mais os mesmos. Nada foi gravado: confira o fundamento e a "
-            "espécie abaixo antes de confirmar.",
+            f"A prévia mudou desde que você abriu este formulário — {o_que_muda} não são mais os "
+            "mesmos. Nada foi gravado: confira o fundamento e a espécie abaixo antes de confirmar.",
             409,
         )
 
@@ -941,6 +975,14 @@ def convocar_em_sequencia(
             409,
         )
     versao = effective_version(edital_id=edital.id, at=ctx.now)
+    grupos = grupos_da_convocacao.do_recorte(
+        edital=edital,
+        conteudo=versao.content,
+        perfil_id=perfil_id,
+        marco_id=marco_id,
+        lista_id=lista_id,
+        ato=ato,
+    )
     praticadas = []
     _recusar_renuncia_a_espera(list(inscricoes))
     for inscricao in inscricoes:
@@ -969,7 +1011,15 @@ def convocar_em_sequencia(
             inscricao_id=inscricao,
             especie=especie,
             vencimento=vencimento,
-            fundamento=fundamento,
+            fundamento=fundamentar.com_o_grupo(
+                fundamento,
+                grupos.razao(
+                    inscricao,
+                    especie=especie,
+                    fila=contexto["fila"],
+                    regularizaveis=contexto["regularizaveis"],
+                ),
+            ),
             apuracao=apuracao,
             ato_de_ordenacao_id=ato.id,
             corte_id=contexto["corte"].id if contexto["corte"] is not None else None,

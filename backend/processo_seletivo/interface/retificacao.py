@@ -23,6 +23,7 @@ from decimal import Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from processo_seletivo.editais.domain import cadastro_de_reserva, mutabilidade, nomes_do_sorteio
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.etapas import (
@@ -274,6 +275,17 @@ CAMPOS_MARCO = [
     # consequência é tratada, e não silenciosa.
     ("operation", "Como as pontuações se combinam", REFERENCIA),
     ("normalization", "Normalização antes de combinar", REFERENCIA),
+    # A prioridade por grupo (204, FR-10811). Só se oferece no Edital que declara grupos: nos
+    # demais, marcá-la convidaria a uma Retificação que a publicação recusaria.
+    ("groupPriority", "Prioridade por grupo", BOOLEANO),
+]
+# Os grupos de prioridade (204, FR-10806). Corrige-se o nome, a definição e a ordem de um grupo que
+# já existe; depois da primeira inscrição enviada, `retificacoes.py` recusa o ato. A tela não
+# acrescenta grupo: criar o primeiro muda a regra que decide a vaga, e é composição.
+CAMPOS_GRUPO = [
+    ("name", "Nome", TEXTO),
+    ("definition", "Quem é do grupo", TEXTO_LONGO),
+    ("position", "Ordem de prioridade", INTEIRO),
 ]
 # Como a ordem do marco é produzida (030, FR-413). **Lista própria, e oferecida só quando o marco
 # já a declara** — ao contrário dos dez campos do método, que a tela oferece sempre.
@@ -508,6 +520,9 @@ CAMPOS_ETAPA = [
     # Eventos — que ficam no Cronograma (D-010) —, e ligar escolhe os Eventos na linha "Publicações
     # próprias da etapa" (`NOVOS_PERIODOS_DO_RESULTADO`), como a composição (D-013).
     ("ownResultPublication", "Publicações próprias da etapa", BOOLEANO),
+    # A comprovação do grupo (204, FR-10830). Só se oferece no Edital com grupos; depois do primeiro
+    # Resultado na Etapa, `retificacoes.py` recusa a mudança.
+    ("provesPriorityGroup", "Comprova o grupo de prioridade", BOOLEANO),
 ]
 # **O vazio não é opção da lista, é rótulo do campo** (auditoria de 17/12/2026, B10). As três
 # listas traziam a própria opção `""`, e a linha da Retificação acrescenta sempre a sua — com o
@@ -614,6 +629,7 @@ COLECAO_DA_LISTA = {
     "CAMPOS_REGRA": "competitionModalities",
     "CAMPOS_DA_LINHA": "vacancyTable",
     "CAMPOS_FATO": "declaredFacts",
+    "CAMPOS_GRUPO": "priorityGroups",
     "CAMPOS_MARCO": "classificationMilestones",
     "CAMPOS_DA_FORMA_DA_ORDEM": "classificationMilestones",
     "CAMPOS_DO_CORTE": "classificationMilestones",
@@ -1568,6 +1584,23 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
         )
     ]
 
+    com_grupos = grupos_de_prioridade.tem_grupos(conteudo)
+    # Sem remover e sem acrescentar pela tela: ficar com um grupo só a publicação recusa, e a ordem
+    # se corrige pela posição (204, FR-10806).
+    for grupo in grupos_de_prioridade.do_edital(conteudo):
+        nome = f"{grupo.get('position', '')} — {grupo.get('name', '')}".strip(" —")
+        grupos.append(
+            _grupo(
+                f"Grupo de prioridade {nome}",
+                f"/{grupos_de_prioridade.CHAVE_DA_RAIZ}/id={grupo.get('id', '')}",
+                grupo,
+                CAMPOS_GRUPO,
+                removivel=False,
+                tipo="Grupo de prioridade",
+                nome=nome,
+            )
+        )
+
     for perfil in conteudo.get("profiles") or []:
         caminho = f"/profiles/id={perfil.get('id', '')}"
         nome_do_perfil = f"{perfil.get('code', '')} — {perfil.get('name', '')}".strip(" —")
@@ -1674,12 +1707,19 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
         for marco in perfil.get("classificationMilestones") or []:
             base_do_marco = f"{caminho}/classificationMilestones/id={marco.get('id', '')}"
             nome_do_marco = f"{marco.get('code', '')} — {perfil.get('code', '')}".strip(" —")
+            # A prioridade por grupo só no Edital com grupos, ou no marco que já a declara — para
+            # poder desligá-la (204, FR-10811).
+            campos_do_marco = [
+                campo
+                for campo in CAMPOS_MARCO
+                if campo[0] != "groupPriority" or com_grupos or grupos_de_prioridade.prioriza(marco)
+            ]
             grupos.append(
                 _grupo(
                     f"Marco {nome_do_marco}",
                     base_do_marco,
                     marco,
-                    CAMPOS_MARCO
+                    campos_do_marco
                     + (
                         CAMPOS_DO_CORTE
                         if isinstance(marco.get("cutRule"), dict)
@@ -1843,11 +1883,12 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
         # **A publicação própria só se oferece onde cabe** (185, FR-8700, D-004): na Etapa
         # decisória restrita, ou na que já a declara — para poder desligá-la. Nas demais, o campo
         # convidaria a uma Retificação que a publicação recusaria.
-        campos_da_etapa = (
-            CAMPOS_ETAPA
-            if admite_publicacao_propria(etapa) or etapa.get("ownResultPublication") is True
-            else [campo for campo in CAMPOS_ETAPA if campo[0] != "ownResultPublication"]
-        )
+        fora = set()
+        if not admite_publicacao_propria(etapa) and etapa.get("ownResultPublication") is not True:
+            fora.add("ownResultPublication")
+        if not com_grupos and etapa.get("provesPriorityGroup") is not True:
+            fora.add("provesPriorityGroup")
+        campos_da_etapa = [campo for campo in CAMPOS_ETAPA if campo[0] not in fora]
         grupos.append(
             _grupo(
                 f"Etapa {nome}",
@@ -1989,6 +2030,7 @@ SECOES_DA_TELA = (
             "Critério de desempate",
         ),
     ),
+    ("grupos", "Grupos de prioridade", ("Grupo de prioridade",)),
     ("cronograma", "Cronograma", ("Evento",)),
     ("etapas", "Etapas de Avaliação", ("Etapa", "Critério de avaliação")),
     ("documentos", "Documentos Exigidos", ("Documento exigido",)),
@@ -2023,6 +2065,7 @@ COLECAO_DO_TIPO = {
     "Modalidade": "competitionModalities",
     "Linha do quadro de vagas": "vacancyTable",
     "Fato declarado": "declaredFacts",
+    "Grupo de prioridade": "priorityGroups",
     "Marco": "classificationMilestones",
     "Critério de desempate": "tiebreakers",
     "Evento": "schedule",

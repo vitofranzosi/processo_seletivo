@@ -290,6 +290,7 @@ def _posicao(ato, item, marco):
         posicao=item["posicao"],
         pontuacao_combinada=item["pontuacao"],
         modalidade_id=item["modalidade_id"],
+        grupo_id=item.get("grupo_id"),
         consequencia=item["consequencia"],
         motivo=item["motivo"],
         empate_residual=item["empate_residual"],

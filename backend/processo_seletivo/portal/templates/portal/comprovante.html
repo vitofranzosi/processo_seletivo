@@ -91,6 +91,7 @@ a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
   <dt>Processo Seletivo</dt><dd>{{ selecao.processo_titulo }} ({{ selecao.processo_codigo }})</dd>
   <dt>Edital</dt><dd>{{ selecao.numero }}/{{ selecao.ano }}</dd>
   <dt>Perfil de Vaga</dt><dd>{{ perfil.nome }}</dd>
+  {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
   {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
   <dt>Candidato</dt><dd>{{ inscricao.nome }}</dd>
   <dt>CPF</dt><dd>{{ cpf_do_candidato }}</dd>

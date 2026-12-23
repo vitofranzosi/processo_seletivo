@@ -276,6 +276,20 @@ ler a peça, e separá-las obrigaria a decidir a espécie antes de escrever a mo
     </select>
   </div>
   {% endif %}
+  {% if alvo.grupos %}
+  {% comment %} O grupo de prioridade depois da correção (204): só quando o resultado contestado não
+     considerou o declarado, e sem nada marcado — devolver ou manter é decisão de quem julga.
+  {% endcomment %}
+  <div class="campo">
+    <label for="grupo-{{ alvo.etapa_id }}">Grupo de prioridade depois da correção — {{ alvo.nome }}</label>
+    <select id="grupo-{{ alvo.etapa_id }}" name="grupo-{{ alvo.etapa_id }}">
+      <option value="">Escolha o grupo</option>
+      {% for grupo in alvo.grupos %}
+      <option value="{{ grupo.id }}">{{ grupo.nome }}{% if grupo.nota %} ({{ grupo.nota }}){% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
   {% endfor %}
   {% endif %}
   <div class="campo">

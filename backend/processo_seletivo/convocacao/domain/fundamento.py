@@ -54,4 +54,46 @@ def com_complemento(texto, complemento):
     return f"{texto} Complemento: {extra}" if extra else texto
 
 
-__all__ = ["NAO_ATENDIMENTO", "com_complemento", "da_convocacao", "do_nao_atendimento"]
+def do_grupo(*, grupo, ordem, esgotados, posicoes=()):
+    """Por qual grupo de prioridade a pessoa é chamada, e que os anteriores se esgotaram (204).
+
+    `posicoes` são as da sequência de convocação que destinaram vaga a esta lista: elas vêm antes
+    na frase porque vieram antes na decisão.
+    """
+    destino = ""
+    if posicoes:
+        quais = " e ".join(
+            filter(None, [", ".join(str(p) for p in posicoes[:-1]), str(posicoes[-1])])
+        )
+        plural = len(posicoes) > 1
+        destino = (
+            "A sequência de convocação do Edital destinou a esta lista "
+            f"{'as posições' if plural else 'a posição'} {quais}. "
+        )
+    frase = f"{destino}Grupo de prioridade: {grupo}. A ordem dos grupos é {ordem}"
+    if not esgotados:
+        return f"{frase}."
+    quais = " nem ".join(f"do “{nome}”" for nome in esgotados)
+    return f"{frase}, e ninguém {quais} aguarda chamada nesta lista."
+
+
+def com_o_grupo(texto, razao):
+    """O fundamento inteiro, com a frase do grupo no fim e o ponto que a separa do que veio antes.
+
+    Vem por último, e não antes do complemento, porque é da pessoa: o texto derivado e o
+    complemento são os mesmos para todas as chamadas do gesto.
+    """
+    if not razao:
+        return texto
+    texto = texto.rstrip()
+    return f"{texto}{'' if texto.endswith(('.', '!', '?')) else '.'} {razao}"
+
+
+__all__ = [
+    "NAO_ATENDIMENTO",
+    "com_complemento",
+    "com_o_grupo",
+    "da_convocacao",
+    "do_grupo",
+    "do_nao_atendimento",
+]

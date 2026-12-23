@@ -327,6 +327,7 @@ class TestAPrevia:
             versao_id=effective_version(edital_id=edital.id).id,
             forma=previa["forma"],
             especie=outra_especie,
+            razao_do_grupo="",
         )
 
         recusada(

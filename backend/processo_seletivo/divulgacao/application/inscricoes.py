@@ -43,6 +43,7 @@ from processo_seletivo.divulgacao.models import (
     NaturezaDasInscricoes,
     PublicacaoDasInscricoes,
 )
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
@@ -52,6 +53,7 @@ from processo_seletivo.publicacoes.application.contexto_do_ato import (
     contexto_do_ato,
 )
 from processo_seletivo.publicacoes.application.selectors import effective_version
+from processo_seletivo.resultados.application.grupos import grupos_efetivos
 from processo_seletivo.seguranca.application.authorization import require_permission
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
@@ -200,7 +202,7 @@ def _enviadas(edital):
     return list(
         Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA)
         .order_by("id")
-        .values("id", "profile_id", "modality_id", "nome", "protocolo")
+        .values("id", "profile_id", "modality_id", "grupo_id", "nome", "protocolo")
     )
 
 
@@ -257,6 +259,22 @@ def _listas_reservadas(conteudo):
     return listas
 
 
+def _grupo_de_cada_uma(conteudo, enviadas, *, etapa_id):
+    """O grupo sob o qual cada inscrição sai na relação — vazio sem grupos (204, FR-10821).
+
+    **O declarado, e o comprovado só quando a Etapa que o ato lê é a que comprova o grupo.** A
+    relação diz a situação decidida naquela Etapa, e o rebaixamento registrado nela faz parte da
+    decisão. O registrado noutra Etapa não: ele apareceria aqui sem que a divergência, que compara o
+    resultado da Etapa lida, soubesse dizer que o ato ficou para trás.
+    """
+    if not grupos_de_prioridade.tem_grupos(conteudo):
+        return {}
+    etapa = grupos_de_prioridade.etapa_da_comprovacao(conteudo)
+    if etapa_id is not None and etapa is not None and str(etapa.get("id")) == str(etapa_id):
+        return grupos_efetivos(conteudo, enviadas)
+    return {str(linha["id"]): str(linha["grupo_id"] or "") for linha in enviadas}
+
+
 def projetar_agora(
     edital,
     *,
@@ -268,15 +286,18 @@ def projetar_agora(
     sem_efeito=(),
 ):
     """A projeção desta natureza agora — a conta da prévia, do ato e da divergência."""
+    enviadas = _enviadas(edital)
+    do_grupo = _grupo_de_cada_uma(conteudo, enviadas, etapa_id=None if sem_analise else etapa_id)
     inscricoes = [
         {
             "id": linha["id"],
             "perfil_id": linha["profile_id"],
             "modalidade_id": linha["modality_id"],
+            "grupo_id": do_grupo.get(str(linha["id"])),
             "nome": linha["nome"],
             "protocolo": linha["protocolo"],
         }
-        for linha in _enviadas(edital)
+        for linha in enviadas
     ]
     # `None` só onde a natureza não lê Etapa: a relação de recebidas e a homologação **sem análise**
     # (D-007). Sem Etapa resolvida em qualquer outro caso, o dicionário vazio faz toda inscrição
@@ -293,6 +314,10 @@ def projetar_agora(
         resultados=resultados,
         perfis=_perfis(conteudo),
         listas=_listas_reservadas(conteudo),
+        grupos=[
+            (str(grupo.get("id")), grupo.get("name") or "")
+            for grupo in grupos_de_prioridade.do_edital(conteudo)
+        ],
         substituidas=substituidas,
         sem_efeito=sem_efeito,
     )

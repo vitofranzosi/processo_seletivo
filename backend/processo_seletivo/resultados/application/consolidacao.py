@@ -26,6 +26,7 @@ from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.inscricoes.application.rascunho import nome_da_modalidade
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.resultados.application import comprovacao as comprovacao_do_grupo
 from processo_seletivo.resultados.application.prontidao import (
     E_TAMBEM_FORA,
     FORA_DA_FAIXA,
@@ -198,7 +199,7 @@ def _pioraria(cumprindo, efeito, conclusao):
 class Consolidavel:
     """Uma inscrição que virará Resultado, com o que dela já está decidido."""
 
-    def __init__(self, inscricao, conclusao, cumprindo, efeito, causa, linha=""):
+    def __init__(self, inscricao, conclusao, cumprindo, efeito, causa, linha="", comprovacao=None):
         self.inscricao = inscricao
         self.conclusao = conclusao
         self.cumprindo = cumprindo
@@ -206,6 +207,9 @@ class Consolidavel:
         self.causa = causa
         # A linha da deliberação na conferência (165, UX-752): vazia fora da Etapa colegiada.
         self.linha_da_deliberacao = linha
+        # O que se pode registrar sobre o grupo de prioridade (204): `None` fora da Etapa que o
+        # Edital indicou para comprová-lo.
+        self.comprovacao = comprovacao
 
     def __repr__(self):
         return f"Consolidavel({self.inscricao}, {self.efeito!r})"
@@ -279,7 +283,15 @@ def _planejar(etapa, panorama, inscricoes, conteudo=None):
             if isinstance(conclusao, deliberacao.Deliberacao)
             else ""
         )
-        consolidaveis.append(Consolidavel(inscricao, conclusao, cumprindo, efeito, causa, linha))
+        comprovacao = comprovacao_do_grupo.da_inscricao(
+            conteudo,
+            etapa["id"],
+            inscricao,
+            protegido=cumprindo.resultado_protegido if cumprindo is not None else None,
+        )
+        consolidaveis.append(
+            Consolidavel(inscricao, conclusao, cumprindo, efeito, causa, linha, comprovacao)
+        )
     return consolidaveis, recusas
 
 
@@ -383,15 +395,36 @@ def prever_as_prontas(*, edital, etapa_id):
 
 
 def consolidar(
-    *, actor, processo_id, edital_id, etapa_id, inscricao_ids, idempotency_key, correlation_id
+    *,
+    actor,
+    processo_id,
+    edital_id,
+    etapa_id,
+    inscricao_ids,
+    idempotency_key,
+    correlation_id,
+    grupos=None,
 ):
-    """Cria o Resultado das inscrições prontas, e declara por que as demais ficaram de fora."""
+    """Cria o Resultado das inscrições prontas, e declara por que as demais ficaram de fora.
+
+    `grupos` é `{id da inscrição: {"grupo", "motivo"}}`, na Etapa que comprova o grupo de prioridade
+    (204, FR-10824). Quem não vem comprovou o declarado. A recusa sobre um grupo é **erro do
+    pedido**, e desfaz o lote: consolidar os outros gravaria, sem volta, metade do que a presidência
+    conferiu.
+    """
     ids = _selecao_exigida(inscricao_ids)
+    grupos = {str(inscricao): dict(dito) for inscricao, dito in (grupos or {}).items()}
     with comando_de_comissao(
         actor=actor,
         processo_id=processo_id,
         operation=ATO,
-        payload={"etapa": str(etapa_id), "inscricoes": sorted(str(i) for i in ids)},
+        payload={
+            "etapa": str(etapa_id),
+            "inscricoes": sorted(str(i) for i in ids),
+            # O que se decidiu do grupo é parte do pedido: a mesma chave com outro grupo não é a
+            # repetição do mesmo ato.
+            **({"grupos": grupos} if grupos else {}),
+        },
         idempotency_key=idempotency_key,
     ) as ctx:
         edital = _edital_do_processo(ctx.processo, edital_id)
@@ -430,6 +463,10 @@ def consolidar(
 
             versao_vigente = selecao_publica(edital_id=edital.id)
         for item in consolidaveis:
+            grupo, motivo_do_grupo = comprovacao_do_grupo.decidir(
+                item.comprovacao, grupos.get(str(item.inscricao.id)), item.inscricao
+            )
+            item.grupo = {"grupo_comprovado_id": grupo, "motivo_do_grupo": motivo_do_grupo}
             if isinstance(item.conclusao, deliberacao.Deliberacao):
                 criados.append(_criar_deliberado(item, edital, etapa, versao_vigente, ctx, actor))
                 _auditar_consolidacao(
@@ -470,6 +507,7 @@ def consolidar(
                     else ""
                 ),
                 decisao=cumprindo,
+                **item.grupo,
             )
             criados.append(resultado)
             # Um evento por Resultado, inclusive no lote: a trilha responde por agregado, e "qual
@@ -532,6 +570,7 @@ def _criar_deliberado(item, edital, etapa, versao, ctx, actor):
         regra_de_deliberacao=deliberacao.PUBLICADO[conclusao.regra],
         favoraveis=conclusao.favoraveis,
         desfavoraveis=conclusao.desfavoraveis,
+        **item.grupo,
     )
     ParecerDaDeliberacao.objects.bulk_create(
         ParecerDaDeliberacao(resultado=resultado, avaliacao_id=avaliacao_id)
@@ -542,7 +581,16 @@ def _criar_deliberado(item, edital, etapa, versao, ctx, actor):
 
 def _auditar_consolidacao(actor, ctx, resultado, etapa, item, correlation_id, idempotency_key):
     """O evento da consolidação, nos dois ramos: a consequência, e nunca a nota, o parecer, a regra
-    nem a contagem (FR-040 da `013`, FR-7060)."""
+    nem a contagem (FR-040 da `013`, FR-7060). O grupo de prioridade não comprovado entra pelo nome,
+    porque é outra decisão no mesmo ato (204, FR-10825); o motivo dele fica no Resultado."""
+    comprovado = next(
+        (
+            opcao["name"]
+            for opcao in (item.comprovacao.opcoes if item.comprovacao else ())
+            if str(opcao["id"]) == str(resultado.grupo_comprovado_id)
+        ),
+        "",
+    )
     auditar(
         actor=actor,
         permissao=ctx.base.permissao,
@@ -553,6 +601,7 @@ def _auditar_consolidacao(actor, ctx, resultado, etapa, item, correlation_id, id
         reason=(
             f"Resultado da Etapa {etapa.get('name') or etapa['id']} para a inscrição "
             f"{item.inscricao.protocolo or item.inscricao.id}: {item.efeito.lower()}."
+            + (f" Grupo de prioridade considerado: {comprovado}." if comprovado else "")
         ),
         idempotency_key=idempotency_key,
     )

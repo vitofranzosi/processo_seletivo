@@ -35,3 +35,13 @@
 .usuais-aplicadas{margin:.25rem 0 .75rem;font-size:.875rem}
 .parte-do-sorteio .campo>.acao{margin-top:.4rem}
 .saidas-da-data{display:inline-flex;flex-wrap:wrap;gap:.35rem}
+
+/* Os grupos de prioridade (204). A caixa do marco só aparece quando há grupo na lista, e "maior
+   prioridade", só na primeira linha: as duas acompanham o que está na tela, sem script. Onde `:has`
+   não existir, a caixa aparece sempre, e a leitura do formulário é quem descarta. */
+.grupos-de-prioridade{margin:0 0 1.25rem}
+.grupos-de-prioridade>h3{margin:0 0 .25rem;font-size:1rem}
+.maior-prioridade{margin-left:.5rem;font-size:.75rem;font-weight:600;color:var(--verde-texto)}
+.grupo:not(:first-child) .maior-prioridade{display:none}
+#formulario:not(:has(fieldset.grupo)) .so-com-grupos{display:none}
+.so-com-grupos{margin:0 0 .9rem}

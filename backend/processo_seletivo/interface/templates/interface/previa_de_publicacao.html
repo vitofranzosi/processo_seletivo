@@ -158,8 +158,10 @@ confirmação adicional (D-001, FR-004, FR-006).
   <table>
     <caption class="oculto">{{ lista }}: ordem que será divulgada publicamente</caption>
     <thead><tr><th scope="col">Posição</th><th scope="col">Nome</th><th scope="col">Protocolo</th><th scope="col">Modalidade</th><th scope="col">Pontuação</th></tr></thead>
+    {% for parte in partes %}
     <tbody>
-    {% for item in posicoes %}
+    {% if parte.grupo %}<tr class="linha-do-grupo"><th scope="rowgroup" colspan="5">{{ parte.grupo }}</th></tr>{% endif %}
+    {% for item in parte.posicoes %}
       <tr{% if item.compartilhada %} class="grupo-empatado"{% endif %}>
         <td>{{ item.posicao }}º{% if item.compartilhada %} <span class="nenhuma">(posição compartilhada)</span>{% endif %}</td>
         <td>{{ item.candidato }}</td>
@@ -169,6 +171,7 @@ confirmação adicional (D-001, FR-004, FR-006).
       </tr>
     {% endfor %}
     </tbody>
+    {% endfor %}
   </table>
   </div>
   {% else %}

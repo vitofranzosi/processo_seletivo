@@ -58,6 +58,9 @@ def preparar(marco, etapas, inscritos, *, recorte=None):
             "nome": inscrito["nome"],
             "identity_subject": inscrito["identity_subject"],
             "modalidade_id": inscrito["modalidade_id"],
+            # O grupo de prioridade com que a pessoa entra na ordem (204): o comprovado, se houve
+            # comprovação, ou o declarado. Nulo no Edital sem grupos.
+            "grupo_id": inscrito.get("grupo_id"),
             "pontuacoes": pontuacoes,
             "fatos": inscrito["fatos"],
             "resultados": [str(resultado["id"]) for resultado in resultados],

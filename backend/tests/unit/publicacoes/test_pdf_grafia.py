@@ -33,6 +33,7 @@ from processo_seletivo.publicacoes.infrastructure.pdf import (
     largura,
     render_documento,
 )
+from tests.fixtures.grupos import GRUPOS
 from tests.fixtures.snapshot import anexo, rascunho_completo
 from tests.unit.publicacoes.test_pdf import documento, snapshot, texto_de
 
@@ -137,6 +138,8 @@ def snapshot_maximo():
         "moment": "APOS_RESULTADO",
         "declarationText": "Declaro serem verdadeiras as informações.",
     }
+    # Os grupos de prioridade (204): a cláusula imprime o nome e a definição de cada um.
+    conteudo["priorityGroups"] = copy.deepcopy(GRUPOS)
     return conteudo
 
 

@@ -449,6 +449,8 @@ def replace_draft(
                     metodo_de_sorteio=marco_payload.get("drawMethod") or {},
                     # `{}` quando o marco não corta, pela mesma razão dos dois acima (014, FR-178).
                     regra_de_corte=marco_payload.get("cutRule") or {},
+                    # A prioridade por grupo (204, FR-10811): só `true` declara.
+                    prioridade_por_grupo=marco_payload.get("groupPriority") is True,
                 )
                 for criterio_payload in marco_payload.get("tiebreakers", []):
                     CriterioDesempate.objects.create(
@@ -526,6 +528,8 @@ def replace_draft(
                     # A publicação própria (185, FR-8700): só `true` declara. Os períodos são os
                     # Eventos marcados com esta Etapa, gravados logo acima (D-001).
                     publica_resultado_proprio=stage.get("ownResultPublication") is True,
+                    # É nesta Etapa que o grupo se comprova (204, FR-10830): só `true` declara.
+                    comprova_o_grupo=stage.get("provesPriorityGroup") is True,
                 )
                 for stage in stages
             ]

@@ -163,6 +163,7 @@ def test_as_distancias_dizem_o_cronograma_sem_data():
 CATALOGOS = {
     "da entrega": catalogo.do_pacote,
     "sintético": sintetico.catalogo_sintetico,
+    "sintético com grupos": sintetico.catalogo_com_grupos,
 }
 
 

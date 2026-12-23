@@ -54,6 +54,7 @@ COLECOES = {
     "sections": ("Seção", "title"),
     "attachments": ("Anexo", "label"),
     "documentRequirements": ("Documento exigido", "name"),
+    "priorityGroups": ("Grupo de prioridade", "name"),
     "competitionModalities": ("Modalidade de concorrência", "name"),
     # Pelo rótulo, e não pelo tipo: o tipo é `DATA` ou `INTEIRO`, vocabulário nosso, e nomeava o
     # fato como "Fato declarado “DATA”" em todo acréscimo e remoção.
@@ -138,6 +139,7 @@ CAMPOS = {
         # A admissão do vídeo (166).
         "videoOption": "Admite vídeo gravado pelo candidato",
         "ownResultPublication": "Publicar resultado próprio desta etapa",
+        "provesPriorityGroup": "Comprova o grupo de prioridade",
     },
     "sections": {"title": "Título", "content": "Texto", "order": "Ordem"},
     "attachments": {
@@ -206,8 +208,15 @@ CAMPOS = {
         "cutRule": "Regra de corte",
         "appealWindow": "Recurso contra o resultado",
         "drawMethod": nomes_do_sorteio.SORTEIO_PROPRIO,
+        "groupPriority": "Prioridade por grupo",
     },
     "tiebreakers": {"order": "Ordem de aplicação"},
+    # Os grupos de prioridade (204): a posição **é** a prioridade, e o rótulo diz isso.
+    "priorityGroups": {
+        "name": "Nome",
+        "definition": "Quem é do grupo",
+        "position": "Ordem de prioridade",
+    },
     # Os rótulos da seção Barema da composição (146, UX-420), para quem retifica e quem lê o
     # histórico reconhecerem o mesmo campo.
     "criteria": {

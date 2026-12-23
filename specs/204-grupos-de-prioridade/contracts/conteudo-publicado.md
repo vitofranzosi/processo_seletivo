@@ -1,6 +1,6 @@
-# Contrato: o conteúdo publicado com grupos (degrau 30)
+# Contrato: o conteúdo publicado com grupos (degrau 31)
 
-*`SCHEMA_VERSION` 29 → 30. Cada chave nova tem a ausência que é verdade sobre o acervo publicado
+*`SCHEMA_VERSION` 30 → 31. Cada chave nova tem a ausência que é verdade sobre o acervo publicado
 antes da `204`; `elevar` só acrescenta chave que falta.*
 
 ## Raiz
@@ -25,7 +25,8 @@ Ausência: `[]` (Edital sem grupos). Ordenada por `position`; nenhuma outra chav
 ```
 
 Ausência: `false`. `true` só num Edital com `priorityGroups` não vazio; no marco terminal de um Edital
-com grupos, obrigatório (impeditivo `terminal_milestone_without_group_priority`).
+com grupos, obrigatório (impeditivo `terminal_milestone_without_group_priority`). No marco que governa
+Etapa, a ausência só adverte (`intermediate_milestone_without_group_priority`).
 
 ## Etapa (`stages[]`)
 

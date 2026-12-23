@@ -207,7 +207,7 @@ def _no_effective_change():
     )
 
 
-def _apply_declared_changes(edital, base, changes):
+def _apply_declared_changes(edital, base, changes, *, vigencia=None):
     """Aplica sobre a base declarada e exige efeito prático (FR-026) e precondições (FR-036)."""
     try:
         content, _ = apply_changes(base, changes, publication_id="draft")
@@ -215,6 +215,7 @@ def _apply_declared_changes(edital, base, changes):
         raise _recusa_de_caminho(exc) from exc
     _recusar_troca_pelo_objeto_inteiro(base, content)
     _recusar_o_que_o_ato_acrescenta(edital, base, content)
+    _recusar_grupos_com_vigencia_marcada(base, content, vigencia)
     _reject_stale_changes(base, changes)
     # Depois das precondições, porque quando as duas valem a precondição é mais acionável: ela diz
     # "outra pessoa publicou no intervalo", enquanto esta diz "o que você mandou está incompleto".
@@ -262,8 +263,96 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     _recusar_video_retirado_apos_recebido(edital, base, content)
     _recusar_mudanca_de_regime_com_ato_dependente(edital, base, content)
     _recusar_mudanca_da_validade(edital, base, content, vigencia=vigencia)
+    _recusar_grupos_mudados_apos_envio(edital, base, content)
+    _recusar_comprovacao_mudada_apos_resultado(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
+
+
+def _lista_de_grupos(conteudo):
+    """As identidades dos grupos, na ordem de prioridade."""
+    from processo_seletivo.editais.domain import grupos
+
+    return [str(grupo.get("id")) for grupo in grupos.do_edital(conteudo)]
+
+
+def _etapas_da_comprovacao(conteudo):
+    return {
+        identidade
+        for identidade, etapa in _etapas_por_id(conteudo).items()
+        if etapa.get("provesPriorityGroup") is True
+    }
+
+
+def _recusar_grupos_com_vigencia_marcada(base, content, vigencia):
+    """A lista de grupos e a Etapa da comprovação mudam na publicação, e não depois (204, FR-10806).
+
+    As duas guardas abaixo perguntam se **já** há inscrição enviada, ou Resultado. Com vigência
+    marcada para depois, a resposta valeria só até a publicação: no intervalo o Edital em vigor
+    continua oferecendo os grupos antigos, alguém envia por um deles, e na vigência a escolha dessa
+    pessoa apontaria um grupo que não existe mais — a ordem a poria atrás de todos.
+    """
+    if vigencia is None:
+        return
+    if _lista_de_grupos(base) == _lista_de_grupos(content) and (
+        _etapas_da_comprovacao(base) == _etapas_da_comprovacao(content)
+    ):
+        return
+    raise DomainError(
+        "priority_groups_change_with_scheduled_effect",
+        "A mudança na lista de grupos de prioridade, ou na Etapa em que o grupo se comprova, vale "
+        "a partir da publicação. Deixe a vigência em branco, ou separe essa mudança em outra "
+        "Retificação.",
+        422,
+    )
+
+
+def _recusar_grupos_mudados_apos_envio(edital, base, content):
+    """A lista de grupos não muda depois da primeira inscrição enviada (204, FR-10806).
+
+    Cada inscrição enviada escolheu entre os grupos que leu: tirar um deixaria a escolha apontando
+    nada, acrescentar um ofereceria a quem se inscrevesse depois o que os primeiros não tiveram, e
+    reordenar mudaria quem vem antes de quem sem que ninguém escolhesse de novo. **Nome e definição
+    continuam corrigíveis**: a correção não muda em que grupo a pessoa está.
+
+    Compara a sequência de identidades na ordem de prioridade, e não os números das posições: trocar
+    1, 2, 3 por 1, 3, 5 não muda a ordem de ninguém. Roda sob o bloqueio que o envio também toma.
+    """
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    if _lista_de_grupos(base) == _lista_de_grupos(content):
+        return
+    if Inscricao.objects.filter(edital=edital).exclude(status=Inscricao.Status.RASCUNHO).exists():
+        raise DomainError(
+            "priority_groups_changed_after_submission",
+            "Há inscrição enviada neste Edital: os grupos podem ter nome e definição corrigidos, "
+            "mas não podem ser acrescentados, retirados nem reordenados.",
+            422,
+        )
+
+
+def _recusar_comprovacao_mudada_apos_resultado(edital, base, content):
+    """A Etapa da comprovação do grupo não muda depois do primeiro Resultado dela (204, T-009).
+
+    O Resultado da Etapa marcada diz qual grupo a documentação comprova, e o nulo dele diz "o
+    declarado". Marcar uma Etapa já consolidada faria todos os Resultados dela afirmarem uma
+    comprovação que ninguém conferiu; desmarcar apagaria o efeito dos rebaixamentos já registrados.
+    """
+    from processo_seletivo.resultados.application.selectors import ha_resultado_em
+
+    antes, depois = _etapas_por_id(base), _etapas_por_id(content)
+    for identidade in antes.keys() | depois.keys():
+        era = (antes.get(identidade) or {}).get("provesPriorityGroup") is True
+        passa_a_ser = (depois.get(identidade) or {}).get("provesPriorityGroup") is True
+        if era == passa_a_ser or not ha_resultado_em(edital=edital, etapa_id=identidade):
+            continue
+        nome = (depois.get(identidade) or antes.get(identidade) or {}).get("name") or ""
+        raise DomainError(
+            "group_proof_stage_changed_after_result",
+            f"A Etapa «{nome}» já tem Resultado registrado: ela não pode passar a ser, nem deixar "
+            "de ser, a Etapa em que o grupo se comprova.",
+            422,
+        )
 
 
 def _recusar_modalidade_que_a_composicao_recusaria(base, content):
@@ -885,7 +974,7 @@ def create_retification(*, actor, edital_id, data, idempotency_key, correlation_
         )
         alteracoes = elevar_alteracoes(data["changes"])
         conteudo = conteudo_base(base)
-        _apply_declared_changes(edital, conteudo, alteracoes)
+        _apply_declared_changes(edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
         _replace_changes(retificacao, alteracoes, conteudo)
         record_event(
             actor=actor,
@@ -923,7 +1012,7 @@ def edit_retification(*, actor, retificacao_id, expected_revision, data, correla
                 raise DomainError("not_found", "Recurso não encontrado.", 404) from exc
         alteracoes = elevar_alteracoes(data["changes"])
         conteudo = conteudo_base(base)
-        _apply_declared_changes(item.edital, conteudo, alteracoes)
+        _apply_declared_changes(item.edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
         compare_and_swap(
             Retificacao.objects,
             pk=item.pk,
@@ -1491,6 +1580,7 @@ def publish_retification(
         content, _ = apply_changes(base_publicacao, changes, publication_id="pending")
         _recusar_troca_pelo_objeto_inteiro(base_publicacao, content)
         _recusar_o_que_o_ato_acrescenta(edital, base_publicacao, content, vigencia=effective_at)
+        _recusar_grupos_com_vigencia_marcada(base_publicacao, content, item.effective_at)
         conferidas = conferencia.conferidas(
             _referencias_introduzidas(edital, base_publicacao, content), situacoes, agora=now
         )

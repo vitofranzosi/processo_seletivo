@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 30
+VERSAO_DO_ESQUEMA = 31
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -70,6 +70,10 @@ COBERTURA = {
     # A pergunta sobre o município (205): nenhuma pergunta fixa trata dela. Chega ao modelo pela
     # frase que o documento publica, na fonte da pergunta livre (`fontes.py`), como a validade.
     "/requestsResidenceMunicipality": SEM_PERGUNTA,
+    # Os grupos de prioridade (204): nenhuma pergunta fixa trata deles. Chegam ao modelo pela
+    # cláusula que o documento publica, na fonte da pergunta livre (`fontes.py`).
+    "/priorityGroups": SEM_PERGUNTA,
+    "/priorityGroups/**": SEM_PERGUNTA,
     "/drawMethod/**": ("P-09",),
     "/coincidentCpfRule": SEM_PERGUNTA,
     "/coincidentCpfRule/**": SEM_PERGUNTA,
@@ -150,6 +154,8 @@ COBERTURA = {
     "/profiles/*/classificationMilestones/*/code": CODIGO_INTERNO,
     "/profiles/*/classificationMilestones/*/name": ("P-07", "P-09"),
     "/profiles/*/classificationMilestones/*/orderProduction": ("P-07", "P-09"),
+    # A prioridade por grupo (204): dita pela cláusula dos grupos, na fonte da pergunta livre.
+    "/profiles/*/classificationMilestones/*/groupPriority": SEM_PERGUNTA,
     "/profiles/*/classificationMilestones/*/stages": ("P-07", "P-09"),
     "/profiles/*/classificationMilestones/*/operation": ("P-07",),
     "/profiles/*/classificationMilestones/*/normalization": ("P-07",),
@@ -250,6 +256,7 @@ COBERTURA = {
     "/stages/*/ownResultPublication": excluido(
         "previsão de publicação própria; a resposta sobre as Etapas ainda não a lê"
     ),
+    "/stages/*/provesPriorityGroup": SEM_PERGUNTA,
     "/stages/*/rotuloFavoravel": ("P-07",),
     "/stages/*/rotuloDesfavoravel": ("P-07",),
     "/stages/*/scheduleEventId": excluido(

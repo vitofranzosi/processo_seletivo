@@ -1,0 +1,31 @@
+{% load interface_extras %}{% comment %}
+Um grupo de prioridade do Edital (204, UX-2500). A ordem é dado enviado, como a do Evento: os botões
+de subir e descer atualizam o campo oculto, e a gravação lê a posição dele. "Maior prioridade" está
+em toda linha e a folha o mostra só na primeira — assim a marca acompanha o grupo que sobe, sem
+script próprio.
+{% endcomment %}<fieldset class="linha grupo"{% if somente_leitura %} disabled{% endif %}>
+  <legend data-rotulo="Grupo de prioridade"><span class="categoria">Grupo<span data-ordem></span></span>{% if grupo.nome %}<span class="nome">{{ grupo.nome }}</span>{% endif %}<span class="maior-prioridade">maior prioridade</span></legend>
+  {% include "interface/_acoes_da_linha.html" with rotulo_remover="Remover este grupo" %}
+  <input type="hidden" name="grupo-{{ n }}-id" value="{{ grupo.id }}">
+  <input type="hidden" name="grupo-{{ n }}-order" value="{{ n }}">
+  {% with n_texto=n|stringformat:"s" %}{% with base="grupo-"|add:n_texto %}
+  <div class="campos">
+    <p class="campo">
+      <label for="{{ base }}-nome">Nome do grupo <span class="obrigatorio" aria-hidden="true">*</span></label>
+      {% recusa_de recusas "grupo" n "nome" as recusado %}
+      <input type="text" id="{{ base }}-nome" name="{{ base }}-nome" value="{{ grupo.nome|default:'' }}"
+             maxlength="120" required aria-required="true"{% if recusado %} aria-invalid="true"
+             aria-describedby="recusa-{{ base }}-nome"{% endif %}>
+      {% if recusado %}<span class="recusa" role="alert" id="recusa-{{ base }}-nome">{{ recusado }}</span>{% endif %}
+    </p>
+    <p class="campo largo">
+      <label for="{{ base }}-definicao">Quem é do grupo <span class="obrigatorio" aria-hidden="true">*</span></label>
+      {% recusa_de recusas "grupo" n "definicao" as recusado %}
+      <textarea id="{{ base }}-definicao" name="{{ base }}-definicao" rows="3" required
+                aria-required="true"{% if recusado %} aria-invalid="true"
+                aria-describedby="recusa-{{ base }}-definicao"{% endif %}>{{ grupo.definicao|default:'' }}</textarea>
+      {% if recusado %}<span class="recusa" role="alert" id="recusa-{{ base }}-definicao">{{ recusado }}</span>{% endif %}
+    </p>
+  </div>
+  {% endwith %}{% endwith %}
+</fieldset>

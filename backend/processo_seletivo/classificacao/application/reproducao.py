@@ -11,6 +11,7 @@ from processo_seletivo.classificacao.domain.universo_classificavel import (
     que_tiram,
 )
 from processo_seletivo.classificacao.models import PosicaoNaOrdem
+from processo_seletivo.editais.domain import grupos
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -58,6 +59,8 @@ def reproduzir_ato(ato):
 
     snapshots = list(PosicaoNaOrdem.objects.filter(ato=ato).order_by("inscricao_id"))
     fatos_publicados = {str(item["id"]): item for item in (perfil.get("declaredFacts") or [])}
+    # O grupo vem do universo que o ato congelou, e não da posição gravada (204, FR-10817).
+    do_grupo = ato.universo.get("participantGroups") or {}
     classificaveis, sem_posicao = [], []
     for snapshot in snapshots:
         inscricao_id = str(snapshot.inscricao_id)
@@ -68,6 +71,7 @@ def reproduzir_ato(ato):
         fatos = _fatos_da_proveniencia(snapshot.desempate, marco, fatos_publicados)
         base = {
             "inscricao_id": inscricao_id,
+            "grupo_id": do_grupo.get(inscricao_id),
             "pontuacoes": pontuacoes,
             "fatos": fatos,
         }
@@ -121,7 +125,11 @@ def reproduzir_ato(ato):
             }
         )
     return {
-        "posicoes": ordenar(classificaveis, marco.get("tiebreakers") or []),
+        "posicoes": ordenar(
+            classificaveis,
+            marco.get("tiebreakers") or [],
+            precedencia=grupos.precedencia(conteudo) if grupos.prioriza(marco) else None,
+        ),
         "sem_posicao": sem_posicao,
     }
 

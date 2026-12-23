@@ -37,6 +37,10 @@ class Inscricao(models.Model):
     edital = models.ForeignKey(Edital, on_delete=models.PROTECT, related_name="inscricoes")
     profile_id = models.UUIDField()
     modality_id = models.UUIDField(null=True, blank=True)
+    # O grupo de prioridade que a pessoa declarou (204, FR-10807): a identidade publicada em
+    # `priorityGroups`, como a Modalidade ao lado e pela mesma razão. Nulo em Edital sem grupos.
+    # Congela no envio; o que muda depois é o grupo **comprovado**, no Resultado da Etapa.
+    grupo_id = models.UUIDField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RASCUNHO)
     revision = models.PositiveBigIntegerField(default=1)
     nome = models.CharField(max_length=255, blank=True)

@@ -16,6 +16,7 @@
     {% if descarte.teto %}<li>o teto de {{ descarte.teto }} inscrições por candidato</li>{% endif %}
     {% if descarte.requerimento %}<li>o Requerimento de Matrícula {{ descarte.requerimento|momento_do_requerimento }}</li>{% endif %}
     {% if descarte.municipio %}<li>a pergunta sobre o município em que o candidato mora</li>{% endif %}
+    {% if descarte.grupos %}<li>{{ descarte.grupos }} grupos de prioridade</li>{% endif %}
   </ul>
 </div>
 <form method="post" action="{{ acao }}">

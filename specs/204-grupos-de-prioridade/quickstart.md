@@ -16,7 +16,7 @@ cd backend && make lint check
 ```
 
 ```bash
-cd backend && make test-pg DB_NAME=ps_204 PYTEST_ADDOPTS="tests/unit/classificacao tests/integration/classificacao tests/integration/grupos tests/contract/test_elevacao_degrau_30.py tests/contract/test_mutabilidade.py"
+cd backend && make test-pg DB_NAME=ps_204 PYTEST_ADDOPTS="tests/unit/classificacao tests/integration/classificacao tests/integration/grupos tests/contract/test_elevacao_degrau_31.py tests/contract/test_mutabilidade.py"
 ```
 
 A suíte inteira, uma vez, antes do PR (sozinha no cluster — ver o CLAUDE.md).
@@ -58,4 +58,4 @@ corte emitido antes é acusado como obsoleto; ela recorre, o recurso é provido,
 ## 6. Nada muda sem grupos (SC-4601)
 
 As suítes da `014`, `015`, `016`, `017`, `094`, `148`, `163`, `164` e `184` passam sem alteração de
-asserção; um Edital publicado antes da `204` eleva para o esquema 30 com `priorityGroups: []`.
+asserção; um Edital publicado antes da `204` eleva para o esquema 31 com `priorityGroups: []`.

@@ -127,6 +127,7 @@ def _publicada(**extra):
         "deliberationRule": None,
         "videoOption": False,
         "ownResultPublication": False,
+        "provesPriorityGroup": False,
         **extra,
     }
 

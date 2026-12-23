@@ -238,6 +238,8 @@ MODELOS = RAIZ / "interface/templates/interface"
 # Quem carrega cada arquivo de `telas/` e de `grupos/`. Escrito à mão, e não derivado dos modelos: é
 # a afirmação que o teste confere — "o estilo de uma tela não viaja nas outras" (040, FR-2096).
 QUEM_CARREGA = {
+    # A conferência da consolidação (204): a coluna do grupo de prioridade comprovado.
+    "interface/telas/consolidacao.css": {"consolidacao_confirmar.html"},
     # O Guia do GPS (203): a busca e os tutoriais recolhíveis.
     "interface/telas/guia-do-gps.css": {"guia_do_gps.html"},
     "interface/telas/coincidencias.css": {

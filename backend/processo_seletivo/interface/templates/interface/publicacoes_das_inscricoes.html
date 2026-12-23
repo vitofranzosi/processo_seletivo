@@ -122,10 +122,11 @@ depende da escolha, e é recomposta pelo GET — nada é gravado até a confirma
 A conferência pela comissão: os nomes que serão publicados, por Perfil e lista (FR-5445). Só quem
 consta — o indeferido não é nomeado no ato (D-010), e a prévia não ensina o contrário.
 {% endcomment %}
-{% for grupo in afericao.projecao.perfis %}{% for lista in grupo.listas %}{% if lista.constam %}
+{% for grupo in perfis_da_previa %}{% for lista in grupo.listas %}{% if lista.constam %}
 <details class="conferir-nomes">
   <summary>Conferir os nomes — {{ grupo.perfil|default:"Perfil" }} · {{ lista.lista }} ({{ lista.constam|length }})</summary>
-  <ul>{% for linha in lista.constam %}<li>{{ linha.candidato }} · {{ linha.protocolo }}</li>{% endfor %}</ul>
+  {% for parte in lista.partes %}{% if parte.grupo %}<p><strong>{{ parte.grupo }}</strong> ({{ parte.constam|length }})</p>{% endif %}
+  {% if parte.constam %}<ul>{% for linha in parte.constam %}<li>{{ linha.candidato }} · {{ linha.protocolo }}</li>{% endfor %}</ul>{% endif %}{% endfor %}
 </details>
 {% endif %}{% endfor %}{% endfor %}
 

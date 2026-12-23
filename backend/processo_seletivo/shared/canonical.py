@@ -210,7 +210,13 @@ from uuid import UUID
 # **O degrau 30 é a pergunta sobre o município do candidato** (205, FR-10905):
 # `requestsResidenceMunicipality` na raiz, `true` ou `false`, sempre presente. O acervo se lê
 # `false`: a pergunta não existia, e nenhum Edital anterior a fez.
-SCHEMA_VERSION = 30
+#
+# **O degrau 31 são os grupos de prioridade** (204, FR-10805): `priorityGroups` na raiz, lista
+# ordenada de `{"id", "position", "name", "definition"}`; `groupPriority` em cada marco e
+# `provesPriorityGroup` em cada item de `stages`, `true` ou `false`, sempre presentes. O acervo se
+# lê `[]`, `false` e `false`: nenhum Edital anterior declarou grupos, e todo marco dele ordena só
+# pela nota.
+SCHEMA_VERSION = 31
 
 
 def _default(value):

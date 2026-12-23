@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import aplicaveis
 from processo_seletivo.inscricoes.application.suspensao import (
@@ -42,6 +43,9 @@ GRAVAR = "inscricao:gravar"
 # Como o candidato lê o recorte nulo. Não é o rótulo da gestão (`recortes.ROTULO_DA_AMPLA`), que
 # nomeia a linha geral do quadro para quem conduz o certame: quem se inscreve não conhece o quadro.
 NOME_DA_AMPLA = "Ampla concorrência"
+
+# A recusa do envio e a da tela dizem a mesma frase, e ela nomeia o campo (204, FR-10807).
+FALTA_ESCOLHER_O_GRUPO = "Escolha em qual grupo você concorre."
 
 
 def ator_do_candidato(identidade, edital) -> Actor:
@@ -367,6 +371,7 @@ def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), corr
             versao_reconhecida=versao,
             **_campos_informados(dados),
             **_residencia_informada(conteudo, dados),
+            **_grupo_informado(conteudo, dados),
         )
         travada.refresh_from_db()
         record_event(
@@ -411,6 +416,40 @@ def _residencia_informada(conteudo, dados) -> dict:
         return {}
     informada = dados["residencia"]
     return residencia.ler(informada.get("estado"), informada.get("municipio")).colunas()
+
+
+def _grupo_informado(conteudo, dados) -> dict:
+    """O grupo de prioridade marcado na tela — só num Edital que os declara (204, FR-10807).
+
+    **O vazio se guarda, e não se recusa**: quem ainda não escolheu pode sair e voltar, e a troca de
+    modalidade submete o formulário sozinha. Quem exige a escolha é o envio
+    (`_grupo_escolhido`). O valor que chegar sem que o Edital tenha grupos é ignorado, como o do
+    município (205).
+    """
+    if "grupo_id" not in dados or not grupos_de_prioridade.tem_grupos(conteudo):
+        return {}
+    grupo_id = dados["grupo_id"]
+    return {"grupo_id": _grupo_escolhido(conteudo, grupo_id) if grupo_id else None}
+
+
+def _grupo_escolhido(conteudo, grupo_id):
+    """O grupo com que a inscrição concorre, ou `None` num Edital sem grupos (204, FR-10807).
+
+    **Campo próprio, e não Modalidade** (FR-10804, FR-10810): num Edital com os dois, a pessoa
+    escolhe os dois, e nenhum responde pelo outro. É aqui que a regra vale para o `POST` montado à
+    mão; a tela só oferece os grupos do Edital.
+    """
+    if not grupos_de_prioridade.tem_grupos(conteudo):
+        return None
+    if not grupo_id:
+        raise DomainError("group_required", FALTA_ESCOLHER_O_GRUPO, 422)
+    if not grupos_de_prioridade.escolha_valida(conteudo, grupo_id):
+        raise DomainError(
+            "group_not_available",
+            "O grupo escolhido não é deste Edital. Escolha de novo em qual grupo você concorre.",
+            422,
+        )
+    return str(grupo_id)
 
 
 def _documentos_inaplicaveis(conteudo, inscricao, modalidade_nova) -> list[str]:

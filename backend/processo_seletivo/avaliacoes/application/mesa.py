@@ -22,6 +22,7 @@ from django.utils.dateparse import parse_datetime
 from processo_seletivo.avaliacoes.application.ficha import ficha_da_avaliacao
 from processo_seletivo.avaliacoes.domain.autorizacao import pode_avaliar_inscricao
 from processo_seletivo.avaliacoes.domain.previsao import decisoria, pontuacao_maxima, rotulos
+from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain.documentos import (
     OBRIGATORIO,
     modelo_do_requisito,
@@ -216,6 +217,13 @@ def inscricao_para_avaliar(*, ator, edital, etapa_id, inscricao_id):
         "inscricao": inscricao,
         "perfil": perfil,
         "modalidade": modalidade,
+        # Só na Etapa que comprova o grupo (204, FR-10824): é o que a documentação tem de confirmar,
+        # e nas outras Etapas não há nada que quem avalia faça com ele.
+        "grupo_declarado": (
+            grupos_de_prioridade.por_id(vigente.content).get(str(inscricao.grupo_id))
+            if etapa is not None and etapa.get(grupos_de_prioridade.CHAVE_DA_ETAPA) is True
+            else None
+        ),
         "cpf": mascarar_cpf(inscricao.cpf),
         "versao": versao,
         "documentos": documentos,

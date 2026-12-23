@@ -91,6 +91,27 @@ Edital, e não podem viajar na gravação da etapa. No estreito, a folha o põe 
   O método do sorteio comum vem entre a tabela e os cartões (`UX-127`): é declaração sobre o
   conjunto, como o controle do Edital da etapa Perfis, e a tabela é o conjunto.
   {% endcomment %}
+  {% comment %}
+  **Os grupos de prioridade** (204, UX-2500). Do Edital, e por isso no passo e não no cartão: valem
+  para todos os Perfis, e o marco só diz se convoca por eles. Vazio, o bloco é uma frase e um botão —
+  é o estado de quase todo Edital. A marca oculta distingue a lista esvaziada do envio que não a
+  desenhou.
+  {% endcomment %}
+  <section class="grupos-de-prioridade" id="grupos-de-prioridade" aria-labelledby="titulo-dos-grupos">
+    <h3 id="titulo-dos-grupos">Grupos de prioridade</h3>
+    <p class="ajuda">Só para o Edital que convoca um grupo de candidatos antes do outro, como a ordem
+      de prioridade da CAPES para servidores e rede pública. O candidato escolhe um grupo ao se
+      inscrever, e o primeiro da lista é convocado antes do seguinte. No marco que decide a vaga, a
+      prioridade por grupo é obrigatória.</p>
+    {% with recusado=recusas|dicionario_simples:"grupos-de-prioridade" %}{% if recusado %}<p class="recusa" role="alert">{{ recusado }}</p>{% endif %}{% endwith %}
+    <input type="hidden" name="grupos-na-tela" value="1">
+    <div id="lista-dos-grupos" data-ordenavel>
+      {% for grupo in grupos %}{% include "interface/_grupo.html" with n=forloop.counter %}{% endfor %}
+    </div>
+    {% if not somente_leitura %}<button type="button" class="acao"
+            hx-get="{% url 'interface:fragmento-grupo' %}"
+            hx-target="#lista-dos-grupos" hx-swap="beforeend">Acrescentar grupo</button>{% endif %}
+  </section>
   <div id="visao-da-classificacao" class="visao-dos-perfis" hidden{% if devolvido %} data-devolvido{% endif %}></div>
   {% comment %}
   **O método do sorteio, declarado uma vez para o Edital** (030, FR-429). Sete Perfis de sorteio

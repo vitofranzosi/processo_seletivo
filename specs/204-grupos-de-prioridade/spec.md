@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Clarificada com o usuário em 21/12/2026 (Q-GP-1 a Q-GP-5, todas na recomendada)
+**Status**: Implementada em 22/12/2026; clarificada com o usuário em 21/12/2026 (Q-GP-1 a Q-GP-5, todas
+na recomendada). **Pendente a confirmação da procuradoria** sobre a precedência da reserva (FR-10829)
 
 **Input**: Os grupos de prioridade dos editais de bolsistas da UAB — a lacuna de domínio dos grupos
 na convocação para a Etapa, a sétima da seção 5 de
@@ -360,7 +361,12 @@ do Edital derivado.
   dos grupos vale até a vaga (`Q-GP-3`), e a ordem da vaga é a do marco terminal.
 - **O mesmo candidato em dois códigos** (onde o Edital admite): o grupo é da inscrição, e não da
   pessoa; cada inscrição escolhe o seu.
+- **Edital com grupos e marco que governa uma Etapa sem prioridade**: a publicação adverte e não
+  impede, e o documento publica a exceção — quem é de um grupo pode ir àquela Etapa antes de quem é
+  dos grupos anteriores.
 - **Grupo cujo nome repete outro, ou grupo sem definição**: a composição recusa.
+- **Nome de grupo com mais de 120 caracteres**: recusam a composição, a cópia e a Retificação, pelo
+  mesmo limite.
 
 ## Requirements *(mandatory)*
 
@@ -376,7 +382,8 @@ do Edital derivado.
 - **FR-10802**: A composição MUST recusar grupo sem nome, sem definição ou com nome repetido, e lista
   com um grupo só.
 - **FR-10803**: O documento do Edital MUST publicar os grupos, na ordem, com nome e definição, e dizer
-  em que Etapa a prioridade se aplica e quantos são convocados por código.
+  em que Etapa a prioridade se aplica e quantos são convocados por código. Onde um marco não a
+  observa, o documento MUST dizer a exceção, com a Etapa nomeada (e o Perfil, quando outro a observa).
 - **FR-10804**: O grupo MUST NOT ser Modalidade (`Q-GP-1`): não reserva vaga, não exige Regra
   Normativa, não forma lista de concorrência e não entra no quadro de vagas nem nas prévias de cotas.
   Na ocupação, ele só ordena dentro da lista (FR-10820).
@@ -384,7 +391,8 @@ do Edital derivado.
   conteúdo publicado antes desta feature MUST ser lido como Edital sem grupos.
 - **FR-10806**: A Retificação MUST poder corrigir nome e definição de um grupo a qualquer tempo, e
   MUST recusar acrescentar, remover ou reordenar grupos depois da primeira inscrição enviada, nomeando
-  o motivo.
+  o motivo. Antes dela, a mudança da lista MUST valer a partir da publicação, sem vigência marcada para
+  depois.
 
 **Escolher o grupo na inscrição**
 
@@ -399,7 +407,8 @@ do Edital derivado.
 **Prioridade no corte**
 
 - **FR-10811**: O elaborador MUST poder declarar, num marco que governa uma Etapa seguinte, que ele tem
-  **prioridade por grupo**. Só se declara num Edital com grupos.
+  **prioridade por grupo**. Só se declara num Edital com grupos. Sem ela, a publicação MUST advertir,
+  nomeando o marco e a Etapa, e MUST NOT impedir.
 - **FR-10812**: No corte de um marco com prioridade por grupo, o GPS MUST tomar as posições do alvo,
   em cada recorte, primeiro do grupo de maior prioridade, pela ordem do marco, e completar com o
   grupo seguinte, e assim por diante, até o alvo — **na mesma emissão** (`Q-GP-2`). O que se conta

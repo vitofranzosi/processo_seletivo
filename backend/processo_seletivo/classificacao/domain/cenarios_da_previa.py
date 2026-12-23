@@ -494,6 +494,70 @@ def com_notas_do_desempate(candidatos, etapas_do_desempate):
     return saida
 
 
+def atribuir_grupos(candidatos, grupos, *, alvo, enumeradas):
+    """Um grupo de prioridade a cada candidato, sem mudar nota nem desfazer empate (204, FR-10817).
+
+    `grupos` são os ids, do de maior prioridade ao último; `enumeradas`, os ids das Etapas que
+    compõem a nota. O primeiro grupo acaba antes do alvo, para a prévia mostrar o seguinte
+    completando o número; e um candidato do segundo tem nota maior que a de um do primeiro, para
+    mostrar que o grupo vem antes da nota.
+
+    **Só esses dois trocam de lugar.** Todos os outros ficam na posição que a nota dava, e o que a
+    população diz de si — "empate de dois na 10ª posição" — continua verdade. Pela mesma razão, quem
+    divide nota com o vizinho recebe o mesmo grupo: separados, deixariam de estar empatados.
+    """
+    if not grupos:
+        return candidatos
+    classes = []
+    for candidato in candidatos:
+        notas = {e: n for e, n in candidato["notas"].items() if e in enumeradas}
+        if classes and classes[-1][0] == notas:
+            classes[-1][1].append(candidato)
+        else:
+            classes.append((notas, [candidato]))
+    referencia = alvo or len(candidatos) // 2
+    metade = referencia // 2
+    inicio, antes = [], 0
+    for _, membros in classes:
+        inicio.append(antes)
+        antes += len(membros)
+
+    def so_um_com_posicao(classe):
+        notas, membros = classe
+        return (
+            len(membros) == 1
+            and not membros[0]["eliminado_em"]
+            and all(nota is not None for nota in notas.values())
+        )
+
+    # Os dois que trocam: vizinhos sem empate, o mais perto possível do meio do alvo.
+    vizinhos = [
+        i
+        for i in range(1, len(classes))
+        if so_um_com_posicao(classes[i - 1])
+        and so_um_com_posicao(classes[i])
+        and inicio[i] < referencia - 1
+    ]
+    troca = min(vizinhos, key=lambda i: abs(inicio[i] - metade), default=None)
+    demais = grupos[2:]
+    por_grupo = max((len(candidatos) - referencia) // max(len(demais), 1), 1)
+    for indice, (_, membros) in enumerate(classes):
+        antes = inicio[indice]
+        if troca is not None:
+            do_primeiro = indice == troca or indice < troca - 1
+        else:
+            do_primeiro = antes + len(membros) <= metade
+        if do_primeiro:
+            grupo = grupos[0]
+        elif antes < referencia or not demais:
+            grupo = grupos[1]
+        else:
+            grupo = demais[min((antes - referencia) // por_grupo, len(demais) - 1)]
+        for candidato in membros:
+            candidato["grupo"] = grupo
+    return candidatos
+
+
 def inscritos(candidatos):
     """Os candidatos na forma de `universo_classificavel.preparar` — a do caminho oficial."""
 
@@ -538,6 +602,8 @@ def inscritos(candidatos):
                 # A Modalidade do candidato fictício: nula na fatia 1, que é o universo inteiro, e
                 # atribuída pela fatia 2 (`atribuir_modalidades`, 095, D-003).
                 "modalidade_id": c.get("modalidade"),
+                # O grupo de prioridade, só no marco que o usa (`atribuir_grupos`, 204).
+                "grupo_id": c.get("grupo"),
                 "fatos": c["fatos"],
                 "resultados": resultados,
             }
@@ -551,6 +617,7 @@ __all__ = [
     "caso_do_desempate",
     "com_notas_do_desempate",
     "CASOS_DE_RESERVA",
+    "atribuir_grupos",
     "atribuir_modalidades",
     "caso_de_reserva",
     "ETAPAS_COM_NOTA",

@@ -22,6 +22,7 @@ from processo_seletivo.divulgacao.infrastructure.documento import (
     _integridade,
     _par,
     _timbre,
+    titulo_do_grupo,
 )
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     ANTES_DE_LINHA,
@@ -111,14 +112,17 @@ def _lista(composicao, lista, conteudo):
             junto=True,
         )
     if lista["constam"]:
-        _tabela(
-            composicao,
-            # O rótulo que o ato gravou, e "Candidato" no ato anterior a 13/11.
-            [vocabulario.rotulo_da_pessoa(conteudo), "Protocolo"],
-            [[linha["candidato"], linha["protocolo"]] for linha in lista["constam"]],
-            recuo=0.0,
-            alinhamentos=[ESQUERDA, ESQUERDA],
-        )
+        for parte in lista["partes"]:
+            if parte["grupo"]:
+                titulo_do_grupo(composicao, f"{parte['grupo']} ({len(parte['constam'])})")
+            _tabela(
+                composicao,
+                # O rótulo que o ato gravou, e "Candidato" no ato anterior a 13/11.
+                [vocabulario.rotulo_da_pessoa(conteudo), "Protocolo"],
+                [[linha["candidato"], linha["protocolo"]] for linha in parte["constam"]],
+                recuo=0.0,
+                alinhamentos=[ESQUERDA, ESQUERDA],
+            )
     else:
         composicao.escrever(
             frase_da_lista_vazia(natureza) if lista["lista"] else frase_do_perfil_vazio(natureza),

@@ -105,7 +105,7 @@ def test_o_conjunto_dos_pendentes_so_cita_campo_retificavel():
 
 
 def test_a_conta_fecha_com_a_matriz():
-    """102 retificáveis, todos com tela. O número está na matriz e no contrato.
+    """107 retificáveis, todos com tela. O número está na matriz e no contrato.
 
     Era 73 com a `029` — o texto da declaração de veracidade — e chegou a 83 com a `030`, que
     acrescentou `orderProduction` ao marco e os nove campos do método do sorteio comum ao Edital.
@@ -124,10 +124,12 @@ def test_a_conta_fecha_com_a_matriz():
     104 com a `187`: os quatro campos da regra de validade do processo seletivo (FR-8936).
     102 com a `193`: o canal e as orientações da regra de CPF coincidente deixam de se corrigir,
     porque a regra não governa mais nada (FR-9504).
+    107 com a `204`: o nome, a definição e a posição do grupo de prioridade, a prioridade do marco
+    e a Etapa que comprova o grupo (FR-10806).
 
 
     Escrito como asserção porque é a promessa que a feature faz: não "quase todos", não "os que
     importam" — todos.
     """
-    assert len(_retificaveis()) == 102
+    assert len(_retificaveis()) == 107
     assert _retificaveis() <= _oferecidos()

@@ -104,6 +104,10 @@ class EtapaAvaliacao(models.Model):
     # A publicação própria do resultado (185, FR-8700). `False` é o que toda Etapa significava. Os
     # períodos não moram aqui: são os Eventos marcados com esta Etapa (D-001).
     publica_resultado_proprio = models.BooleanField(default=False)
+    # É nesta Etapa que o grupo de prioridade declarado na inscrição se comprova (204, FR-10830).
+    # No máximo uma por Edital — quem confere é a publicação, e não uma constraint: o rascunho
+    # passa por estados intermediários enquanto a pessoa troca a Etapa marcada.
+    comprova_o_grupo = models.BooleanField(default=False)
     # A Etapa referencia o Evento; as datas são do Evento e não são copiadas. `SET_NULL` porque
     # remover o Evento não pode remover a Etapa — o que não pode é o vínculo sobreviver a ele.
     evento = models.ForeignKey(

@@ -280,6 +280,7 @@ CATEGORIAS = {
             "normalization",
             "rounding",
             "appealWindow",
+            "groupPriority",
             "drawMethod",
             "cutRule",
         )

@@ -81,6 +81,7 @@ ação de linha continua pequena, que é o que ela é numa tabela.
 /* O fundo une visualmente as linhas que compartilham posição. O rótulo continua em cada linha
    para que a informação sobreviva à leitura por voz e ao recorte de uma linha isolada. */
 .grupo-empatado{background:var(--amarelo-fundo)}
+.linha-do-grupo th{background:var(--cinza-fundo);text-align:left}
 .grupo-empatado .situacao{display:block;width:max-content;margin-top:.25rem}
 /* O cartão (migração do design system, 15/11): o painel que agrupa, solto do fundo pela borda e
    pela sombra discreta, com o raio e o respiro da escala. */

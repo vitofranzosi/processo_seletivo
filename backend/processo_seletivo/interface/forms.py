@@ -285,6 +285,34 @@ def ler_classificacao(dados):
     }
 
 
+def ler_grupos(dados):
+    """Os grupos de prioridade digitados, na ordem deles (204), ou `None` se a tela não os trouxe.
+
+    A marca `grupos-na-tela` distingue a lista esvaziada — que retira os grupos — do envio que não
+    os desenhou, que não pode apagá-los. A ordem é a do campo oculto, como a do Evento e a da Etapa.
+    """
+    if "grupos-na-tela" not in dados:
+        return None
+    grupos = [
+        {
+            "id": _texto(dados, f"grupo-{indice}-id"),
+            "order": _inteiro_opcional(dados, f"grupo-{indice}-order") or 0,
+            "nome": _texto(dados, f"grupo-{indice}-nome"),
+            "definicao": _texto(dados, f"grupo-{indice}-definicao"),
+        }
+        for indice in _indices(dados, "grupo")
+    ]
+    return sorted(grupos, key=lambda grupo: grupo["order"])
+
+
+def grupos_do_edital(edital):
+    """Os grupos gravados, no formato que o cartão desenha."""
+    return [
+        {"id": str(grupo.id), "nome": grupo.nome, "definicao": grupo.definicao}
+        for grupo in edital.grupos_de_prioridade.all()
+    ]
+
+
 def _marcos(dados, prefixo):
     """Os marcos classificatórios de um Perfil, com seus critérios de desempate.
 
@@ -297,6 +325,9 @@ def _marcos(dados, prefixo):
     altera por identidade (015, FR-015).
     """
     marcos = []
+    # A lista de grupos esvaziada nesta tela leva junto a prioridade dos marcos (204): a folha
+    # escondeu a caixa, e gravá-la marcada publicaria uma prioridade sem grupo nenhum.
+    sem_grupos = ler_grupos(dados) == []
     for indice in _indices(dados, prefixo):
         base = f"{prefixo}-{indice}"
         criterios = []
@@ -366,6 +397,13 @@ def _marcos(dados, prefixo):
                 # alimentaria continua recebendo o conjunto que a progressão da 013 entrega
                 # (014, FR-178, FR-214).
                 "cutRule": _regra_de_corte(dados, base),
+                # A prioridade por grupo (204, FR-10811). Só na ordem pela pontuação: a sorteada não
+                # tem o que partir por grupo, e o cartão não a pergunta.
+                "groupPriority": (
+                    not sem_grupos
+                    and _texto(dados, f"{base}-orderProduction") != POR_SORTEIO
+                    and _texto(dados, f"{base}-groupPriority") == "1"
+                ),
                 "tiebreakers": criterios,
             }
         )
@@ -1091,6 +1129,9 @@ def ler_etapas(dados):
         # A admissão do vídeo (166, FR-7102): a caixa marcada é "admite"; quem recusa a admissão
         # fora da Etapa colegiada, sem alcance, sem período ou sem a chave é a publicação.
         etapas[-1]["videoOption"] = _texto(dados, f"{base}-admiteVideo") == "1"
+        # Onde o grupo de prioridade se comprova (204, FR-10830). A caixa só existe num Edital com
+        # grupos, e quem confere se cabe nesta Etapa é a publicação.
+        etapas[-1]["provesPriorityGroup"] = _texto(dados, f"{base}-provesPriorityGroup") == "1"
         # A publicação própria (185, FR-8700, D-004). A folha esconde a opção fora da Etapa
         # decisória restrita, mas esconder não é descartar: quem marcou Sim e depois trocou a forma
         # ou o alcance continua enviando o Sim. Fora do recorte, é aqui que ele cai — e com ele os
@@ -2292,6 +2333,7 @@ def _marco_para_o_formulario(marco):
         "appealUnit": (marco.janela_recursal or {}).get("unit") or "DIAS_CORRIDOS",
         **_metodo_para_exibicao(marco.metodo_de_sorteio),
         **_corte_para_exibicao(marco.regra_de_corte),
+        "groupPriority": marco.prioridade_por_grupo,
         "criterios": [
             {
                 "id": str(criterio.id),
@@ -2350,6 +2392,8 @@ def _marco_persistido(marco):
         # e gravar qualquer passo seguinte publicaria um Edital que não corta — e a Etapa governada
         # voltaria a receber todos os habilitados sem que ninguém pedisse.
         "cutRule": marco.regra_de_corte or None,
+        # A prioridade por grupo (204), pela razão das quatro acima.
+        "groupPriority": marco.prioridade_por_grupo,
         "tiebreakers": [
             {
                 "id": str(criterio.id),
@@ -2509,6 +2553,7 @@ def _etapas_gravadas_para_o_cartao(edital):
             "deliberationRule": deliberacao.da_coluna(etapa.regra_de_deliberacao) or "",
             # A admissão do vídeo (166).
             "videoOption": etapa.admite_video,
+            "provesPriorityGroup": etapa.comprova_o_grupo,
             # A publicação própria (185). Os períodos se juntam depois, pelos Eventos vinculados.
             "ownResultPublication": etapa.publica_resultado_proprio,
             # O barema (146), no formato que o cartão desenha: números sem zeros à direita.
@@ -2636,6 +2681,8 @@ def etapas_persistidas(edital):
             "deliberationRule": deliberacao.da_coluna(etapa.regra_de_deliberacao),
             # A admissão do vídeo (166), pela mesma razão do efeito.
             "videoOption": etapa.admite_video,
+            # A Etapa em que o grupo se comprova (204), pela mesma razão.
+            "provesPriorityGroup": etapa.comprova_o_grupo,
             # A publicação própria (185), pela razão de tudo nesta lista. Os períodos não: são os
             # Eventos vinculados, que `eventos_persistidos` preserva com a marca.
             "ownResultPublication": etapa.publica_resultado_proprio,

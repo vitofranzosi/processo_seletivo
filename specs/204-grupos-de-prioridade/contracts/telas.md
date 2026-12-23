@@ -1,7 +1,8 @@
 # Contrato: as telas
 
 *Todas server-side, sob a CSP da `091`/`092`: nenhum estilo nem script inline; classe nova no template
-exige regra na folha. Nenhuma rota nova: os grupos entram em telas que existem.*
+exige regra na folha. Nenhuma tela nova: os grupos entram em telas que existem. Uma rota nova, a do
+fragmento que acrescenta um grupo à lista (`fragmentos/grupo`), sob a autorização das irmãs dela.*
 
 ## Composição — etapa Classificação (`interface:compor-etapa`, `etapa="classificacao"`)
 
@@ -37,7 +38,7 @@ exige regra na folha. Nenhuma rota nova: os grupos entram em telas que existem.*
 
 ## Consolidação da Etapa da comprovação
 
-- Por inscrição, o campo **Grupo comprovado**, com "Comprovou o declarado (<nome>)" como padrão e só os
+- Por inscrição, o campo **Grupo comprovado**, com "<nome> (comprovou o declarado)" como padrão e só os
   grupos de prioridade menor como alternativa (UX-2503). Escolher outro exige o motivo que a
   consolidação já pede.
 - O candidato lê, no acompanhamento, "Grupo considerado: <nome>" e o motivo, e o recurso da Etapa.

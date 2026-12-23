@@ -42,6 +42,7 @@ ETAPA_V6 = {
     # A admissão do vídeo do degrau 25 (166), `false`: nenhum Edital anterior admitia o vídeo.
     "videoOption": False,
     "ownResultPublication": False,
+    "provesPriorityGroup": False,
 }
 
 

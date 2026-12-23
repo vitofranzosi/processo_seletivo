@@ -383,6 +383,13 @@ def test_o_ato_anterior_a_revisao_e_lido_como_uma_lista_sem_nome():
                     "lista": "",
                     "constam": [{"protocolo": "INS-2026-0001", "candidato": "Ana Lima"}],
                     "nao_constam": 0,
+                    # Sem grupo de prioridade, a lista é uma parte só e sem nome (204).
+                    "partes": [
+                        {
+                            "grupo": "",
+                            "constam": [{"protocolo": "INS-2026-0001", "candidato": "Ana Lima"}],
+                        }
+                    ],
                 }
             ],
         }

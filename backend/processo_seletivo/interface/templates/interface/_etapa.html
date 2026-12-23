@@ -436,6 +436,19 @@
     {% endcomment %}
     {% if not recusado_resultado and etapa_linha.avisosDaPublicacaoPropria %}<p class="aviso-do-campo aviso-da-publicacao so-resultado-proprio" id="nota-resultado-proprio-{{ indice }}">{% for aviso in etapa_linha.avisosDaPublicacaoPropria %}{{ aviso }}{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
   </div>
+  {% if tem_grupos %}
+  {% comment %}Onde o grupo se comprova (204, FR-10830): só num Edital com grupos de prioridade.{% endcomment %}
+  <div class="campos">
+    <p class="opcao">
+      <input type="checkbox" id="etapa-{{ indice }}-provesPriorityGroup" name="etapa-{{ indice }}-provesPriorityGroup" value="1"
+             {% if etapa_linha.provesPriorityGroup %}checked{% endif %}
+             aria-describedby="etapa-{{ indice }}-provesPriorityGroup-ajuda">
+      <label for="etapa-{{ indice }}-provesPriorityGroup">É nesta Etapa que o grupo se comprova</label>
+      <span class="oculto" id="etapa-{{ indice }}-provesPriorityGroup-ajuda">Quem não comprovar o grupo
+        declarado passa para o que comprovou, sempre de prioridade menor.</span>
+    </p>
+  </div>
+  {% endif %}
   {% chave_do_video as video_ligado %}
   <div class="campos dependentes so-decisoria so-colegiada">
     <p class="opcao">

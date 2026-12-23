@@ -82,6 +82,7 @@ ESQUEMA_DA_COLECAO = {
     "sections": "SecaoPublicada",
     "documentRequirements": "DocumentoExigidoPublicado",
     "attachments": "AnexoPublicado",
+    "priorityGroups": "GrupoDePrioridadePublicado",
 }
 
 FORMAS = tuple(
@@ -256,11 +257,18 @@ def test_toda_colecao_de_entidades_do_snapshot_esta_declarada(
     O snapshot vem de um Edital publicado de verdade, e não de uma fixture: uma coleção nova
     nasce em `edital_snapshot`, e é lá que ela precisa ser encontrada.
     """
+    from tests.contract.test_mutabilidade import _declarar_requerimento
     from tests.fixtures.publicacao import publish_original
-    from tests.fixtures.snapshot import rascunho_completo
+    from tests.fixtures.snapshot import rascunho_maximo_com_grupos
 
     edital = publish_original(
-        api_client, manager_headers, process_payload, draft=rascunho_completo(), anexos=1
+        api_client,
+        manager_headers,
+        process_payload,
+        draft=rascunho_maximo_com_grupos(),
+        anexos=1,
+        # Os grupos de prioridade (204) não vêm do `draft`: sem eles, a coleção sairia vazia.
+        antes_de_submeter=_declarar_requerimento,
     )
     conteudo = VersaoConsolidada.objects.get(edital=edital).content
 

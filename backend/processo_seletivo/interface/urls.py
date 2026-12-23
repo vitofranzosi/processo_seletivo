@@ -527,6 +527,7 @@ urlpatterns = [
         name="fragmento-criterio",
     ),
     path("fragmentos/evento", views.fragmento_evento, name="fragmento-evento"),
+    path("fragmentos/grupo", views.fragmento_grupo, name="fragmento-grupo"),
     path(
         "fragmentos/retificacao/perfil",
         views.fragmento_retificacao_perfil,

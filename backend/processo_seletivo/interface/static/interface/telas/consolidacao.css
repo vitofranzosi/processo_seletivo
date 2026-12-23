@@ -1,0 +1,9 @@
+/* A conferência da consolidação na Etapa que comprova o grupo de prioridade (204). */
+.grupo-comprovado { min-width: 22rem; }
+.grupo-comprovado select,
+.grupo-comprovado textarea { width: 100%; }
+.motivo-do-grupo { margin-top: .5rem; }
+.motivo-do-grupo label { display: block; }
+/* O motivo só existe para quem não comprovou o declarado. Sem `:has`, ele aparece sempre, e o ato
+   continua exigindo-o só quando o grupo muda. */
+.grupo-comprovado:has(option[value=""]:checked) .motivo-do-grupo { display: none; }

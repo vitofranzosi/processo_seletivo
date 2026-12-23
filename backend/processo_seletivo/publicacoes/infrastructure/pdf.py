@@ -25,7 +25,7 @@ from django.utils import timezone
 # Apelidado, e não importado como `marcos`: dentro de `_marcos` a variável local com esse nome é
 # a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
-from processo_seletivo.editais.domain import cadastro_de_reserva, residencia
+from processo_seletivo.editais.domain import cadastro_de_reserva, grupos, residencia
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
@@ -2032,6 +2032,9 @@ def frases_da_ordem(snapshot, perfil, marco):
         habilitacao = frase_da_habilitacao(snapshot, perfil, marco, etapas)
         return [habilitacao] if habilitacao else []
     frases = []
+    # O grupo antes da nota (204, FR-10803): a primeira coisa que decide a ordem é a primeira dita.
+    if prioridade := grupos.frase_da_ordem(marco):
+        frases.append(prioridade)
     if forma := frase_da_forma_da_ordem(marco):
         frases.append(forma)
     frases.extend(frases_da_combinacao(marco, etapas))
@@ -5434,6 +5437,7 @@ def regra_de_cpf_coincidente(snapshot):
 
 # A seção textual onde a declaração do Requerimento de Matrícula é publicada (054, FR-996, D-006).
 SECAO_DA_MATRICULA = "matricula"
+SECAO_DA_CLASSIFICACAO = "classificacao"
 
 # O momento do Requerimento como as redações 1 e 2 o dizem, e como a 3 o diz (2026-11-13): sem
 # presumir o gênero de quem lê. O Edital publicado com a 1 ou a 2 continua dizendo o que disse.
@@ -5533,6 +5537,12 @@ def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
         return [(texto, 0.0) for texto in textos]
     if secao.get("key") == SECAO_DA_MATRICULA:
         return requerimento_de_matricula(snapshot, redacao=redacao)
+    if secao.get("key") == SECAO_DA_CLASSIFICACAO:
+        # Os grupos de prioridade (204, FR-10803): o item leva o recuo da lista.
+        return [
+            (f"{marcador} {texto}" if marcador else texto, 14.0 if marcador else 0.0)
+            for marcador, texto in grupos.clausula(snapshot)
+        ]
     return []
 
 

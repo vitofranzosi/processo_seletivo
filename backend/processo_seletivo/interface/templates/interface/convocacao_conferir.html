@@ -69,7 +69,7 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
     <div><dt>Chamada</dt><dd>Titulares, para vaga inicial</dd></div>
     <div><dt>Comunicação</dt><dd>{% if conferencia.publicacao %}Por publicação: no GPS, nesta confirmação, ou fora dele, registrada depois{% else %}Uma mensagem a cada pessoa, no mesmo ato{% endif %}</dd></div>
   </dl>
-  <ol class="convocadas">{% for pessoa in conferencia.pessoas %}<li>{{ pessoa.protocolo }} — {{ pessoa.nome }} · para vaga inicial</li>{% endfor %}</ol>
+  <ol class="convocadas">{% for pessoa in conferencia.pessoas %}<li>{{ pessoa.protocolo }} — {{ pessoa.nome }} · para vaga inicial{% if pessoa.razao_do_grupo %}<br><span class="ajuda">{{ pessoa.razao_do_grupo }}</span>{% endif %}</li>{% endfor %}</ol>
   <p class="ajuda">A espécie vem da posição na fila: {{ conferencia.pessoas|length|plural:"está,estão" }} entre as vagas da apuração vigente.</p>
 </section>
 
@@ -105,7 +105,7 @@ chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimen
           <dt>Prazo</dt>
           <dd>{{ conferencia.prazo.frase }}{% if not conferencia.prazo.informado %}<span class="ajuda">Se o Edital publica prazo para atender, cancele, volte e informe-o: ele corre {{ conferencia.canal.a_partir_de }}.</span>{% endif %}</dd>
           <dt>No portal, como fundamento da convocação</dt>
-          <dd>{{ conferencia.fundamento }}</dd>
+          <dd>{{ conferencia.fundamento }}{% if conferencia.pessoas.0.razao_do_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade de cada pessoa, como está na lista acima.</span>{% endif %}</dd>
         </dl>
         <p class="campo">
           <label for="complemento-da-conferencia">Complemento do fundamento <span class="opcional">(opcional)</span></label>

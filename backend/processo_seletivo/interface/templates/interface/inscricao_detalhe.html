@@ -23,6 +23,7 @@
     <dt>Telefone</dt><dd>{% if inscricao.telefone %}{{ inscricao.telefone }}{% else %}Não informado{% endif %}</dd>
     {% if onde_mora %}<dt>Onde mora</dt><dd>{{ onde_mora }}</dd>{% endif %}
     <dt>Perfil</dt><dd>{{ perfil }}</dd>
+    {% if grupo %}<dt>Grupo declarado</dt><dd>{{ grupo }}</dd>{% endif %}
     {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
     {% comment %}
     Sob qual regra a pessoa se inscreveu — o que a Constituição exige que se possa responder para

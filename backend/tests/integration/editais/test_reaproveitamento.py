@@ -1166,6 +1166,7 @@ def test_o_que_sera_descartado_conta_o_rascunho_do_destino(destino, origem, elab
         "etapas": 0,
         "documentos": 0,
         "secoes": 0,
+        "grupos": 0,
         "anexos": 0,
         "teto": None,
         "requerimento": "",

@@ -185,6 +185,17 @@ def consumidas_do_perfil(registros):
     return conta.consumidas((r.especie, r.posicoes) for r in registros)
 
 
+def posicoes_do_recorte(*, edital, perfil_id, marco_id, lista_id):
+    """As posições da sequência que destinaram vaga a este recorte, e que não foram devolvidas.
+
+    É o que a convocação cita num Edital com grupos (204, FR-10820): quem decidiu de que lista era a
+    vaga foi a sequência, e só depois, dentro da lista, veio o grupo. Uma consulta.
+    """
+    registros = registros_do_perfil(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
+    do_recorte = [r for r in registros if str(r.lista_id or "") == str(lista_id or "")]
+    return sorted(consumidas_do_perfil(do_recorte))
+
+
 def historia_registrada(sequencia):
     if sequencia is None or getattr(sequencia, "publicada", False):
         return None

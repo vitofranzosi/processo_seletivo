@@ -117,6 +117,8 @@ def _stages(edital: Edital) -> list[dict]:
         # **A publicação própria** (185, degrau 28): sempre presente, `true` ou `false`. Os períodos
         # não moram aqui: são os Eventos marcados com esta Etapa (D-001).
         item["ownResultPublication"] = bool(etapa.publica_resultado_proprio)
+        # **A comprovação do grupo de prioridade** (204, degrau 31): sempre presente.
+        item["provesPriorityGroup"] = bool(etapa.comprova_o_grupo)
         itens.append(item)
     return itens
 
@@ -264,6 +266,9 @@ def edital_snapshot(edital: Edital) -> dict:
                 # a da versão vigente, e duas grafias do mesmo significado acusariam diferença onde
                 # não há (014, FR-193).
                 "cutRule": faixa.normalizar(marco.regra_de_corte),
+                # A prioridade por grupo (204, degrau 31): o grupo antes da nota. Fora do `cutRule`
+                # porque governa a **ordem**, e o marco terminal, que não corta, também a declara.
+                "groupPriority": bool(marco.prioridade_por_grupo),
                 "tiebreakers": [
                     {
                         "id": str(criterio.id),
@@ -434,6 +439,17 @@ def edital_snapshot(edital: Edital) -> dict:
         # presente**, também com "não": a ausência só existe no que foi publicado antes, e é a
         # elevação que a lê como "não". Quem decide onde se pergunta é `editais/domain/residencia`.
         "requestsResidenceMunicipality": edital.solicita_municipio,
+        # Os grupos de prioridade (204, FR-10805), na ordem de prioridade. **Sempre presente**, e
+        # vazia no Edital que não os declara: é o que dá à Retificação onde escrever.
+        "priorityGroups": [
+            {
+                "id": str(grupo.id),
+                "position": grupo.posicao,
+                "name": grupo.nome,
+                "definition": grupo.definicao,
+            }
+            for grupo in sorted(edital.grupos_de_prioridade.all(), key=lambda item: item.posicao)
+        ],
         # O método do sorteio comum a este Edital (030, FR-429). **A chave some quando ele não é
         # declarado**, pela mesma razão de `orderProduction` no marco: acrescentá-la a snapshot
         # publicado mudaria o conteúdo e o resumo dele, e a ausência **é** o que todo Edital

@@ -243,6 +243,15 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
         "desligá-la no meio do prazo deixaria parte dos inscritos com a resposta e parte sem, e "
         "mudaria o que o Edital disse que faria com o dado de quem já respondeu."
     ),
+    # ---- priorityGroups (204, FR-10806) -------------------------------------------------------
+    # **Todos retificáveis, menos a identidade.** Nome e definição se corrigem a qualquer tempo. A
+    # lista — acrescentar, retirar e reordenar — se corrige até a primeira inscrição enviada, e quem
+    # recusa depois dela é `retificacoes.py`: a condição depende de fato do mundo, e este contrato
+    # só sabe da forma. A troca de duas posições são duas Alterações do mesmo ato.
+    ("priorityGroups", "id"): estrutural(),
+    ("priorityGroups", "position"): retificavel(),
+    ("priorityGroups", "name"): retificavel(),
+    ("priorityGroups", "definition"): retificavel(),
     # O método do sorteio comum ao Edital (030, FR-429). **Nove entradas, espelhando as do marco**
     # — e são nove, e não dez: a Etapa que habilita a participar do sorteio é do marco, porque
     # depende de quais Etapas aquele marco enumera, e um valor comum a todos endereçaria Etapa que
@@ -452,6 +461,10 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
         "decide quem segue no certame, e mudá-la depois do corte reescreveria o resultado de um "
         "ato já praticado."
     ),
+    # A prioridade por grupo (204, FR-10811). Retificável como `operation`, e com a mesma
+    # consequência: a ordem já emitida fica obsoleta e se recomputa. Quem impede tirá-la do marco
+    # terminal de um Edital com grupos é a conferência da publicação (FR-10831).
+    ("classificationMilestones", "groupPriority"): retificavel(),
     # ---- tiebreakers ------------------------------------------------------------------------
     ("tiebreakers", "id"): estrutural(),
     ("tiebreakers", "order"): retificavel(),
@@ -543,6 +556,9 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # vigente: ligar ou desligar então mudaria de onde sai o prazo de recurso de quem já foi
     # avaliado. A recusa é de `retificacoes.py`, na gravação e na publicação do ato.
     ("stages", "ownResultPublication"): retificavel(),
+    # A Etapa em que o grupo se comprova (204, FR-10830). Retificável até o primeiro Resultado dela:
+    # a recusa é de `retificacoes.py`, como a das vizinhas.
+    ("stages", "provesPriorityGroup"): retificavel(),
     # ---- criteria (o barema da Etapa, 146) ----------------------------------------------------
     # **Todos retificáveis, menos a identidade** (FR-5210). O barema é a regra contra a qual a
     # comissão pontua, e um título errado, uma máxima trocada ou o documento que não comprova o que
