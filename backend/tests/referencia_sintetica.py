@@ -525,8 +525,8 @@ MODELO_COM_GRUPOS = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=1,
             lancada_em=date(2026, 12, 22),
-            resumo_do_conteudo="a16327943137abe521477fd9628a9ec012010310f62a755ef380d8a7234996b2",
-            resumo_do_arquivo="55a18f6a17d88246a76f5e2f68d7a52eea16da062326de008e017b096961dd07",
+            resumo_do_conteudo="999e4bafb0f08ff16fdd9c227f73f405d303667f92ff1b0b3a51ff07f12c598f",
+            resumo_do_arquivo="ac7ef3e1230e620dc06914751a6fcecc153a68c666666b86e300680015a6160d",
             revisao_de_dominio=VERSAO.revisao_de_dominio,
             conferencia=VERSAO.conferencia,
         ),
