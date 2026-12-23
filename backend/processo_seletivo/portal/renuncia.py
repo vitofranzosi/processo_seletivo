@@ -39,8 +39,11 @@ from processo_seletivo.unidades.application import identificacao
 #: O que a pessoa leu nas consequências, à espera da confirmação. Por inscrição, como o motivo do
 #: cancelamento: duas abas com duas inscrições não trocam uma pela outra.
 CHAVE_DO_QUE_LEU = "portal_renuncia_leitura:{}"
-#: O servidor de correio aceitou o recibo: só então a página diz que ele foi enviado (UX-2905).
+#: Se o servidor de correio aceitou o recibo (`True`) ou não (`False`). Ausente, noutra sessão, a
+#: página nada diz dele (UX-2910).
 CHAVE_DO_RECIBO = "portal_renuncia_recibo:{}"
+RECIBO = {True: "ENVIADO", False: "NAO_SAIU"}
+OUTRO_CODIGO = "Enviamos outro código. Use o mais recente."
 
 NADA_REGISTRADO = "Nada foi registrado."
 FALTA = {
@@ -141,6 +144,7 @@ def renunciar(request, inscricao_id):
         identidade_do_candidato.identidade_autenticada(request)
     )
     convocacoes = nucleo.convocacoes_para_a_leitura(registro, admitida, versao.content)
+    listas = nucleo.listas_da_inscricao(registro, versao.content)
     return render(
         request,
         "portal/renunciar.html",
@@ -149,7 +153,11 @@ def renunciar(request, inscricao_id):
             "aceitas": [c for c in convocacoes if c["aceita_em"]],
             "em_aberto": [c for c in convocacoes if not c["aceita_em"]],
             **_contexto(request, registro, versao),
-            "listas": nucleo.listas_da_inscricao(registro, versao.content),
+            "listas": listas,
+            # Convocada em todas, a linha das listas repetiria a das convocações, palavra por
+            # palavra. Com uma convocação só, a das convocações não aparece, e a das listas fica.
+            "listas_a_parte": len(convocacoes) < 2
+            or not set(listas) <= {c["lista"] for c in convocacoes},
             "outras": _outras_inscricoes(registro, versao.content),
             "leitura": admitida.assinatura,
             "email": _oculto(principal.email_como_informado if principal else ""),
@@ -175,6 +183,8 @@ def _pedir_codigo(request, registro):
             else "Acabamos de enviar um código para o seu e-mail. Use o mais recente, ou peça "
             f"outro daqui a {views._em_minutos(recibo.bloqueio.segundos)}.",
         )
+    elif request.POST.get("outro"):
+        views._avisar(request, OUTRO_CODIGO)
     return redirect(reverse("portal:confirmar-renuncia", args=[registro.id]))
 
 
@@ -248,12 +258,33 @@ def _chave_do_ato(registro):
 
 
 def _enviar_recibo(request, ato):
-    """O recibo a toda credencial, depois do commit; a página só o cita se o correio o aceitou."""
+    """O recibo a toda credencial, depois do commit; a página diz se o correio o aceitou."""
     aceitas = mensagens_da_renuncia.enviar_recibo(
         ato, endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes"))
     )
-    if aceitas:
-        request.session[CHAVE_DO_RECIBO.format(ato.pk)] = True
+    request.session[CHAVE_DO_RECIBO.format(ato.pk)] = bool(aceitas)
+
+
+def _identificacao(ato):
+    """O Perfil e as listas que a renúncia alcança, lidos do ato e da versão que ele cita.
+
+    **Uma leitura só para a tela e para o comprovante** (UX-2907, D-017): da versão vigente, uma
+    Retificação que renomeasse o Perfil faria os dois identificarem a mesma vaga de dois jeitos.
+    """
+    return {
+        "perfil": mensagens_da_renuncia.curso_da(ato),
+        "listas": nucleo.listas_da_inscricao(
+            ato.inscricao, ato.versao_vigente.content, chamadas=[a["lista"] for a in ato.alcancadas]
+        ),
+    }
+
+
+def dados_da_tela(request, renuncia):
+    """O que a composição da renúncia válida mostra, na página dela e na da convocação."""
+    if renuncia is None or not renuncia.valida:
+        return {}
+    enviado = request.session.get(CHAVE_DO_RECIBO.format(renuncia.ato.pk))
+    return {**_identificacao(renuncia.ato), "recibo": RECIBO.get(enviado, "")}
 
 
 @require_http_methods(["GET"])
@@ -273,7 +304,7 @@ def situacao(request, inscricao_id):
             **_contexto(request, registro, versao),
             "renuncia": renuncia,
             "prazo_da_convocacao": (_prazo_da_convocacao(registro) if renuncia.sem_efeito else ""),
-            "recibo_enviado": request.session.get(CHAVE_DO_RECIBO.format(renuncia.ato.pk), False),
+            "dados_da_renuncia": dados_da_tela(request, renuncia),
         },
     )
 
@@ -295,9 +326,7 @@ def dados_do_comprovante(request, ato):
     """Os fatos do comprovante, lidos do ato e da versão que ele cita, sem relógio (D-017)."""
     registro, versao = ato.inscricao, ato.versao_vigente
     selecao = views._selecao(versao)
-    listas = nucleo.listas_da_inscricao(
-        registro, versao.content, chamadas=[a["lista"] for a in ato.alcancadas]
-    )
+    vaga = _identificacao(ato)
     return {
         "unidade": views._unidade_da_versao(versao),
         "protocolo": ato.protocolo,
@@ -307,8 +336,8 @@ def dados_do_comprovante(request, ato):
         "campos": [
             ("Processo Seletivo", f"{selecao['processo_titulo']} ({selecao['processo_codigo']})"),
             ("Edital", f"{selecao['numero']}/{selecao['ano']}"),
-            ("Perfil de Vaga", mensagens_da_renuncia.curso_da(ato)),
-            ("Listas alcançadas", "; ".join(listas)),
+            ("Perfil de Vaga", vaga["perfil"]),
+            ("Listas alcançadas", "; ".join(vaga["listas"])),
             ("Candidato", registro.nome),
             ("Inscrição", registro.protocolo),
             ("Convocação", f"{ato.chamada.chamada}ª chamada"),

@@ -118,6 +118,12 @@ def _endereco(live_server, nome, cenario):
     return live_server.url + reverse(f"portal:{nome}", args=[cenario.pessoa])
 
 
+def _abrir_a_oferta(pagina):
+    """O bloco vem recolhido (UX-2900): a ação só existe para quem o abre."""
+    expect(pagina.get_by_role("link", name="Desistir desta vaga")).to_be_hidden()
+    pagina.get_by_text("Não vou ocupar esta vaga").click()
+
+
 def _codigo():
     return CODIGO_NO_EMAIL.search(mail.outbox[-1].body).group(1)
 
@@ -135,6 +141,7 @@ def test_da_pessoa_a_comissao(navegador, live_server, cenario):
     pessoa = _da_pessoa(navegador, live_server, cenario)
     pessoa.goto(_endereco(live_server, "convocacao", cenario))
     _capturar(pessoa, "01-convocacao")
+    _abrir_a_oferta(pessoa)
     pessoa.get_by_role("link", name="Desistir desta vaga").click()
     expect(pessoa.get_by_text("Nada foi registrado ainda.")).to_be_visible()
     _capturar(pessoa, "02-consequencias")
@@ -199,6 +206,8 @@ def test_da_pessoa_a_comissao(navegador, live_server, cenario):
 def test_so_com_o_teclado(navegador, live_server, cenario):
     pessoa = _da_pessoa(navegador, live_server, cenario)
     pessoa.goto(_endereco(live_server, "convocacao", cenario))
+    _tabular_ate(pessoa, pessoa.get_by_text("Não vou ocupar esta vaga"))
+    pessoa.keyboard.press("Enter")
     _tabular_ate(pessoa, pessoa.get_by_role("link", name="Desistir desta vaga"))
     pessoa.keyboard.press("Enter")
     pessoa.wait_for_url("**/renunciar")
@@ -219,6 +228,7 @@ def test_so_com_o_teclado(navegador, live_server, cenario):
 def test_sem_script_e_no_celular(navegador, live_server, cenario):
     pessoa = _da_pessoa(navegador, live_server, cenario, largura=375, altura=812, script=False)
     pessoa.goto(_endereco(live_server, "convocacao", cenario))
+    _abrir_a_oferta(pessoa)
     pessoa.get_by_role("link", name="Desistir desta vaga").click()
     pessoa.get_by_role("button", name="Continuar e receber o código").click()
     pessoa.get_by_label("Código recebido por e-mail").fill(_codigo())
@@ -233,6 +243,7 @@ def test_a_375_pixels_nada_rola_para_o_lado(navegador, live_server, cenario):
     pessoa.goto(_endereco(live_server, "convocacao", cenario))
     _cabe_na_largura(pessoa)
     _capturar(pessoa, "20-celular-convocacao")
+    _abrir_a_oferta(pessoa)
     pessoa.get_by_role("link", name="Desistir desta vaga").click()
     _cabe_na_largura(pessoa)
     _capturar(pessoa, "21-celular-consequencias")
@@ -242,7 +253,12 @@ def test_a_375_pixels_nada_rola_para_o_lado(navegador, live_server, cenario):
     renuncia_de(cenario.pessoa)
     pessoa.goto(_endereco(live_server, "renuncia", cenario))
     _cabe_na_largura(pessoa)
+    _anuncia_o_que_e(pessoa)
     _capturar(pessoa, "23-celular-renuncia")
+    pessoa.goto(_endereco(live_server, "convocacao", cenario))
+    _cabe_na_largura(pessoa)
+    _anuncia_o_que_e(pessoa)
+    _capturar(pessoa, "26-celular-convocacao-depois")
 
     comissao = _da_comissao(navegador, live_server, largura=375, altura=812)
     destino = reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
@@ -291,10 +307,13 @@ def test_quem_ja_aceitou_le_que_deixa_a_vaga_aceita(
         _capturar(pessoa, f"3{rotulo}-aceite-{largura}")
 
     pessoa.goto(_endereco(live_server, "convocacao", cenario))
-    expect(pessoa.get_by_text("ainda pode desistir dela")).to_be_visible()
     conferir("0-convocacao")
+    _abrir_a_oferta(pessoa)
+    expect(pessoa.get_by_text("ainda pode desistir dela")).to_be_visible()
+    # Com a vaga aceita, não há documento nem prazo em que ajudar (UX-2900).
+    expect(pessoa.get_by_text("Precisa de ajuda com os documentos")).to_have_count(0)
     pessoa.get_by_role("link", name="Desistir desta vaga").click()
-    expect(pessoa.get_by_text("continuar com a vaga já aceita, não renuncie")).to_be_visible()
+    expect(pessoa.get_by_text("Quer continuar com a vaga já aceita")).to_be_visible()
     conferir("1-consequencias")
     pessoa.get_by_role("button", name="Continuar e receber o código").click()
     pessoa.get_by_label("Código recebido por e-mail").fill(_codigo())

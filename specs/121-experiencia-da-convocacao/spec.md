@@ -371,24 +371,36 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   > aberta, prazo correndo, sem vencimento ou com a comunicação não enviada* → *"Você foi
   > convocado!"*. *Por que mudou:* o título de chamada continuava para quem já tinha enviado tudo
   > (achado 20 do estudo da jornada final, decisão do usuário de 11/11/2026).
-- **FR-3859**: Com documento pedido na chamada e a chamada *aberta*, a primeira parte da tela — a
-  **chamada** — MUST dizer, nesta ordem: o contexto curto (o Perfil e o Edital, *"‹Perfil› · Edital
-  ‹NN/AAAA›"*); o título da FR-3858; a etapa (FR-3860); o cartão do prazo (FR-3861); o resumo do que
-  falta (FR-3862); e a ação principal (FR-3863). Logo depois da ação, e ainda antes do andamento, vêm
-  a consequência e a ressalva (FR-3864).
-- **FR-3860**: A frase da etapa MUST descrever **as obrigações da chamada**, e não o estado: ela sai da
-  lista gravada no ato de convocar e da política do Requerimento, e vale igual antes e depois de
-  qualquer envio.
+- **FR-3859** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  Com a chamada *aberta*, com ou sem documento pedido, a primeira parte da tela — a **chamada** — MUST dizer, nesta
+  ordem: o contexto curto (o Perfil e o Edital, *"‹Perfil› · Edital ‹NN/AAAA›"*); o título da FR-3858; por que a
+  pessoa foi chamada; o cartão do prazo (FR-3861); o que fazer, com o resumo do que falta (FR-3862) e a ação
+  principal (FR-3863); e a consequência e a ressalva (FR-3864).
 
-  | A chamada pede | Frase |
-  |---|---|
-  | documento obrigatório e o Requerimento de Matrícula | *"Nesta etapa, você envia seus documentos e o Requerimento de Matrícula para a comissão conferir."* |
-  | documento obrigatório, sem o Requerimento | *"Nesta etapa, você envia seus documentos para a comissão conferir."* |
-  | só documento facultativo, com o Requerimento | *"Nesta etapa, você envia o Requerimento de Matrícula e pode enviar documento opcional para a comissão conferir."* |
-  | só documento facultativo, sem o Requerimento | *"Nesta etapa, você pode enviar documento opcional para a comissão conferir."* |
+  > **Redação anterior à `214`, preservada:**
+  > Com documento pedido na chamada e a chamada *aberta*, a primeira parte da tela — a
+  > **chamada** — MUST dizer, nesta ordem: o contexto curto (o Perfil e o Edital, *"‹Perfil› · Edital
+  > ‹NN/AAAA›"*); o título da FR-3858; a etapa (FR-3860); o cartão do prazo (FR-3861); o resumo do que
+  > falta (FR-3862); e a ação principal (FR-3863). Logo depois da ação, e ainda antes do andamento, vêm
+  > a consequência e a ressalva (FR-3864).
+- **FR-3860** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  A frase da etapa **sai da página**: o que a chamada pede é dito em *o que fazer* (FR-11801 da `214`). Nenhuma
+  frase da página MUST pedir de novo o que a pessoa já enviou.
 
-  A frase MUST NOT estar no imperativo (*"apresente"*, *"envie"*): no imperativo, ela pediria o
-  Requerimento a quem já o enviou (cenário F).
+  > **Redação anterior à `214`, preservada:**
+  > A frase da etapa MUST descrever **as obrigações da chamada**, e não o estado: ela sai da
+  > lista gravada no ato de convocar e da política do Requerimento, e vale igual antes e depois de
+  > qualquer envio.
+  >
+  > | A chamada pede | Frase |
+  > |---|---|
+  > | documento obrigatório e o Requerimento de Matrícula | *"Nesta etapa, você envia seus documentos e o Requerimento de Matrícula para a comissão conferir."* |
+  > | documento obrigatório, sem o Requerimento | *"Nesta etapa, você envia seus documentos para a comissão conferir."* |
+  > | só documento facultativo, com o Requerimento | *"Nesta etapa, você envia o Requerimento de Matrícula e pode enviar documento opcional para a comissão conferir."* |
+  > | só documento facultativo, sem o Requerimento | *"Nesta etapa, você pode enviar documento opcional para a comissão conferir."* |
+  >
+  > A frase MUST NOT estar no imperativo (*"apresente"*, *"envie"*): no imperativo, ela pediria o
+  > Requerimento a quem já o enviou (cenário F).
 - **FR-3861**: O **cartão do prazo** MUST ter o rótulo e o formato da FR-3747 da `118` (*"Prazo desta
   convocação"*, *"até DD/MM/AAAA, às HHhMM"*), com a data como o maior texto do cartão, e, abaixo
   dela, a linha *"‹dia da semana› · ‹contagem›"* da FR-3874, as duas da função da FR-3873. Com a
@@ -419,22 +431,40 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   e FR-6210 da `154`).
 
   > **Redação anterior à `154`:** a mesma, sem este acréscimo.
-- **FR-3865**: Com documento pedido e a chamada *aberta*, depois da chamada, a tela MUST mostrar o
-  **andamento**, com título de segundo nível *"Andamento"*: as contagens da FR-3727 da `118` em palavra
-  e número — *a corrigir* (só quando houver), *a enviar*, *aguardando conferência* e *conferidos* —,
-  contando só documentos obrigatórios, e sem o Requerimento (D-004). O andamento MUST NOT ter barra,
+- **FR-3865** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  As contagens da FR-3727 da `118` MUST aparecer em *Onde você está* (FR-11805 da `214`), em palavra e número: *a
+  corrigir* e *a enviar* no passo *Sua parte*; *aguardando conferência* e *conferidos* em *Com a comissão*. Só as
+  que contam algo aparecem. Contam só documentos obrigatórios, e sem o Requerimento (D-004). MUST NOT ter barra,
   percentual nem frase de conclusão: "100 % enviado" leria como aprovado (FR-3728 da `118`).
+
+  > **Redação anterior à `214`, preservada:**
+  > Com documento pedido e a chamada *aberta*, depois da chamada, a tela MUST mostrar o
+  > **andamento**, com título de segundo nível *"Andamento"*: as contagens da FR-3727 da `118` em palavra
+  > e número — *a corrigir* (só quando houver), *a enviar*, *aguardando conferência* e *conferidos* —,
+  > contando só documentos obrigatórios, e sem o Requerimento (D-004). O andamento MUST NOT ter barra,
+  > percentual nem frase de conclusão: "100 % enviado" leria como aprovado (FR-3728 da `118`).
 - **FR-3866**: Depois do andamento, a tela MUST manter os blocos *O que falta*, *O que você já
   apresentou* e *Sobre esta convocação*, com o conteúdo e as regras da FR-3738, da FR-3739, da FR-3740
   (revista) e da FR-3744 a FR-3746 da `118`.
-- **FR-3867**: Com a chamada *encerrada* ou com desfecho vigente, a chamada MUST ter o título da
-  FR-3858 e, abaixo dele, os textos do bloco 1 da FR-3741 ou da FR-3742 da `118` (a frase do vencido
-  ou do Processo e o resumo do que ficou; ou o rótulo do desfecho, o fundamento, a data e a frase do
-  aceite). Nesses estados não há etapa, contagem, ação principal, consequência, ressalva nem
-  andamento.
-- **FR-3868**: Sem documento pedido na chamada, a tela MUST manter a estrutura da FR-3743 da `118`
-  (revista), com três mudanças: o título da FR-3858, o cartão do prazo da FR-3861 no lugar da linha do
-  prazo, e a correção da FR-3869. A frase *"Você foi convocada(o)"* sai, porque o título a diz.
+- **FR-3867** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  Com a chamada *encerrada* ou com desfecho vigente, a chamada MUST ter o título da FR-3858 e, em *o que fazer*, os
+  textos do bloco 1 da FR-3741 ou da FR-3742 da `118`. Nesses estados não há ação principal, consequência nem
+  ressalva. MUST ter os passos e o link secundário da FR-11801 da `214`.
+
+  > **Redação anterior à `214`, preservada:**
+  > Com a chamada *encerrada* ou com desfecho vigente, a chamada MUST ter o título da
+  > FR-3858 e, abaixo dele, os textos do bloco 1 da FR-3741 ou da FR-3742 da `118` (a frase do vencido
+  > ou do Processo e o resumo do que ficou; ou o rótulo do desfecho, o fundamento, a data e a frase do
+  > aceite). Nesses estados não há etapa, contagem, ação principal, consequência, ressalva nem
+  > andamento.
+- **FR-3868** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  Sem documento pedido na chamada, a tela MUST ter o título da FR-3858, o cartão do prazo da FR-3861, a correção da
+  FR-3869 e a estrutura da FR-11800 da `214`.
+
+  > **Redação anterior à `214`, preservada:**
+  > Sem documento pedido na chamada, a tela MUST manter a estrutura da FR-3743 da `118`
+  > (revista), com três mudanças: o título da FR-3858, o cartão do prazo da FR-3861 no lugar da linha do
+  > prazo, e a correção da FR-3869. A frase *"Você foi convocada(o)"* sai, porque o título a diz.
 
 #### B. A correção no portal
 

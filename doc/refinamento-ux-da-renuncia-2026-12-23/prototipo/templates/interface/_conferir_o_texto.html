@@ -1,0 +1,55 @@
+{% load interface_extras %}{% comment %}
+A conferência do texto que chega ao candidato (125, FR-3993 a FR-3996, D-004). Renderizada pelo
+servidor, sem script: a prévia é a mesma composição que o ato grava, o número é o de atos que a
+confirmação praticará, e o texto volta editável. Confirmar com o texto editado volta aqui, com a prévia
+nova — o resumo assinado não confere.
+{% endcomment %}
+{% if conferencia.acao == "renuncia" %}<section class="conferencia-da-renuncia" aria-labelledby="titulo-conferir-o-texto" id="conferir-o-texto" tabindex="-1">
+  <h2 id="titulo-conferir-o-texto">Registrar a renúncia de {{ conferencia.alcance.pessoa }}</h2>
+  {% if conferencia.erro %}<p class="aviso" role="alert">{{ conferencia.erro }}</p>{% endif %}
+  <p>Confira o que muda. <strong>Depois do registro, a renúncia não pode ser desfeita pelo GPS.</strong> Se a pessoa disse que não reconhece a renúncia, não registre: torne-a sem efeito.</p>
+  <dl class="dados-da-inscricao">
+    <dt>Sai destas listas</dt><dd>{% for l in conferencia.alcance.listas %}{{ l }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>
+    <dt>{{ conferencia.alcance.encerradas|length|plural:"Convocação que se encerra,Convocações que se encerram" }}</dt><dd>{% for l in conferencia.alcance.encerradas %}{{ l }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>
+    <dt>Vaga que fica livre</dt><dd>{% for l in conferencia.alcance.livres %}{{ l }}{% if not forloop.last %}<br>{% endif %}{% empty %}Nenhuma{% endfor %}</dd>
+    <dt>Não muda</dt><dd>As outras inscrições da pessoa e quem já ocupa vaga. Ninguém é convocado por este registro.</dd>
+    <dt>O candidato lerá</dt><dd>Renúncia registrada — {{ conferencia.previa.texto|cut:"Desistência registrada — " }}</dd>
+  </dl>
+{% else %}<section aria-labelledby="titulo-conferir-o-texto" id="conferir-o-texto" tabindex="-1">
+  <h2 id="titulo-conferir-o-texto">Conferir o texto</h2>
+  {% if conferencia.erro %}<p class="aviso" role="alert">{{ conferencia.erro }}</p>{% endif %}
+  <p>Antes de confirmar, veja o texto como o candidato o verá no portal. <strong>Este texto será mostrado a {{ conferencia.pessoas }} {{ conferencia.pessoas|plural:"pessoa,pessoas" }}.</strong></p>
+  <dl class="dados-da-inscricao">
+    <dt>{{ conferencia.previa.rotulo }}</dt><dd>{{ conferencia.previa.texto }}</dd>
+  </dl>
+  {% if conferencia.alcance %}
+  {% comment %} O que a desistência expressa encerra, antes do botão (208, FR-11209). {% endcomment %}
+  <h3>O que muda com a {{ conferencia.alcance.ato }}</h3>
+  <p>A {{ conferencia.alcance.ato }} vale para o curso inteiro. A pessoa sai destas listas e não pode ser convocada de novo para este curso neste Edital:</p>
+  <ul>{% for lista in conferencia.alcance.listas %}<li>{{ lista }}</li>{% endfor %}</ul>
+  <p>{{ conferencia.alcance.encerradas|length|plural:"A convocação que se encerra,As convocações que se encerram" }}:</p>
+  <ul>{% for item in conferencia.alcance.encerradas %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% if conferencia.alcance.livres %}<ul>{% for item in conferencia.alcance.livres %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+  <p>As outras inscrições da pessoa e quem já ocupa vaga continuam como estão. Ninguém é convocado por este registro.</p>
+  {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
+  {% endif %}
+{% endif %}  <form method="post" action="{{ conferencia.url }}" class="confirmar">
+    {% csrf_token %}
+    {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">
+    {% endfor %}<input type="hidden" name="texto_conferido" value="{{ conferencia.resumo }}">
+    <p class="campo">
+      <label for="texto-da-conferencia">{{ conferencia.rotuloDoCampo }}{% if conferencia.opcional %} (opcional){% endif %}</label>
+      <textarea id="texto-da-conferencia" name="{{ conferencia.campo }}" rows="3"{% if not conferencia.opcional %} required{% endif %} aria-describedby="aviso-texto-da-conferencia">{{ conferencia.digitado }}</textarea>
+      <span class="ajuda" id="aviso-texto-da-conferencia"><strong>Este texto será mostrado ao candidato.</strong> Editou? Confira de novo antes de confirmar.</span>
+    </p>
+    {% if conferencia.alcance.ciencia %}
+    <p class="opcao"><input type="checkbox" id="ciencia-do-aceite" name="ciencia_do_aceite" value="1" required>
+      <label for="ciencia-do-aceite">{{ conferencia.alcance.ciencia }}</label></p>
+    {% endif %}
+    {% if conferencia.alcance.saida %}
+    <p class="opcao"><input type="checkbox" id="ciencia-da-saida" name="ciencia_da_saida" value="1" required>
+      <label for="ciencia-da-saida">{{ conferencia.alcance.saida }}</label></p>
+    {% endif %}
+    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
+  </form>
+</section>

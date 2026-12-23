@@ -26,6 +26,7 @@ from django.utils import timezone
 
 from processo_seletivo.classificacao.models import AtoDeOrdenacao, OrigemDaOrdem
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+from processo_seletivo.convocacao.domain import o_que_fazer
 from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
 from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado, SituacaoDivulgada
 from processo_seletivo.portal import situacao
@@ -471,7 +472,7 @@ class TestConvocacaoAberta:
         assert "Convocado" in lido
         assert situacao.PREENCHER_REQUERIMENTO in lido
         destino = reverse("portal:requerimento", args=[pessoa.id])
-        assert f'href="{destino}">Preencher Requerimento de Matrícula</a>' in bloco
+        assert f'href="{destino}">Preencher o Requerimento de Matrícula</a>' in bloco
         assert f"Prazo desta convocação: até {vencimento.strftime('%d/%m/%Y')}" in lido
         assert situacao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO in lido
         assert "pela lista Ampla concorrência" in lido
@@ -529,7 +530,7 @@ class TestConvocacaoAberta:
 
         lido = texto(topo(acompanhamento(client, pessoa)))
 
-        assert situacao.REQUERIMENTO_ENVIADO in lido
+        assert "Recebemos o seu Requerimento de Matrícula em" in lido
         assert "Conferir o Requerimento de Matrícula enviado" in lido
         assert "homologa" not in lido.lower()
         assert "efetivad" not in lido.lower()
@@ -541,7 +542,7 @@ class TestConvocacaoAberta:
 
         lido = texto(topo(acompanhamento(client, pessoa)))
 
-        assert situacao.SIGA_AS_INSTRUCOES in lido
+        assert o_que_fazer.SEM_PEDIDO_NO_GPS_NEM_PRAZO.rstrip(".") in lido
         assert "atrícula" not in lido
         assert "ontrata" not in lido
 

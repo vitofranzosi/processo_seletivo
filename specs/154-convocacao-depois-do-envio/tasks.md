@@ -73,7 +73,7 @@ lugar da frase de conclusão, nas três superfícies; nenhuma falsa conclusão s
 
 ### Implementação da US2
 
-- [ ] T020 [US2] `processo_seletivo/portal/obrigacoes.py`: `FRASE_DA_CONFERENCIA_TERMINADA`; `_aberta` escolhe entre ela e `FRASE_DE_CONCLUSAO` pela `conferencia_terminada`; `resumo_do_que_falta` e `confirmacao_do_envio` leem `frase_de_conclusao` (R-002); o comentário da frase de conclusão diz que a proibição de dizer *"enviou tudo"* continua (decisão da `118`)
+- [x] T020 [US2] *(feita pela `214`, em 23/12/2026)* `processo_seletivo/portal/obrigacoes.py`: `FRASE_DA_CONFERENCIA_TERMINADA`; `_aberta` escolhe entre ela e `FRASE_DE_CONCLUSAO` pela `conferencia_terminada`; `resumo_do_que_falta` e `confirmacao_do_envio` leem `frase_de_conclusao` (R-002); o comentário da frase de conclusão diz que a proibição de dizer *"enviou tudo"* continua (decisão da `118`)
 
 **Checkpoint**: T016 a T019 verdes; a US1 continua verde.
 

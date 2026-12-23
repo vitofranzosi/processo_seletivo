@@ -270,17 +270,30 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   documento obrigatório *a corrigir*, documento obrigatório *a enviar* ou Requerimento de Matrícula
   *a preencher*. Opcional a enviar, facultativo pendente, item com a comissão e item conferido MUST
   NOT contar como providência pendente. Ela é **derivada** a cada leitura, e nunca gravada (D-001).
-- **FR-6201**: Na chamada vigente que **não pede documento** pelo portal (D-006):
-  - **só com o Requerimento de Matrícula**: a providência pendente MUST ser o Requerimento ainda não
-    enviado. Enviado, o título MUST ser *"Acompanhe sua convocação"*, o prazo MUST continuar visível
-    (FR-6208), a advertência do não atendimento MUST NOT aparecer, e a frase da conferência
-    terminada (FR-6205) MUST NOT ser usada. A ação e o link de hoje para o Requerimento enviado não
-    mudam;
-  - **sem nada pedido pelo portal**: a pessoa MUST ser tratada como com providência pendente até o
-    desfecho — título *"Você foi convocado!"*, a ação *"Siga as instruções do Edital para esta
-    convocação."* e, no acompanhamento, a advertência na condição da FR-1177 da `063` —, como hoje,
-    porque o sistema não verifica o cumprimento externo. Nos dois casos, a página da convocação sem
-    documento continua **sem** a advertência, como hoje (D-007).
+- **FR-6201** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  Na chamada vigente que **não pede documento** pelo portal (D-006):
+  - **só com o Requerimento de Matrícula**: a providência pendente MUST ser o Requerimento ainda não enviado.
+    Enviado, o título MUST ser *"Acompanhe sua convocação"*, o prazo MUST continuar visível (FR-6208), a
+    advertência do não atendimento MUST NOT aparecer, a frase da conferência terminada (FR-6205) MUST NOT ser
+    usada, e o link para conferi-lo MUST ser secundário;
+  - **sem nada pedido pelo portal**: a pessoa MUST ser tratada como com providência pendente até o vencimento ou o
+    desfecho — título *"Você tem uma convocação!"* e o que fazer da FR-11801 da `214`. O sistema continua sem
+    verificar o cumprimento externo, e a página MUST dizê-lo (FR-11804 da `214`).
+
+  Nos dois casos, a advertência MUST aparecer na convocação e no acompanhamento, na condição da FR-6209.
+
+  > **Redação anterior à `214`, preservada:**
+  > Na chamada vigente que **não pede documento** pelo portal (D-006):
+  > - **só com o Requerimento de Matrícula**: a providência pendente MUST ser o Requerimento ainda não
+  >   enviado. Enviado, o título MUST ser *"Acompanhe sua convocação"*, o prazo MUST continuar visível
+  >   (FR-6208), a advertência do não atendimento MUST NOT aparecer, e a frase da conferência
+  >   terminada (FR-6205) MUST NOT ser usada. A ação e o link de hoje para o Requerimento enviado não
+  >   mudam;
+  > - **sem nada pedido pelo portal**: a pessoa MUST ser tratada como com providência pendente até o
+  >   desfecho — título *"Você foi convocado!"*, a ação *"Siga as instruções do Edital para esta
+  >   convocação."* e, no acompanhamento, a advertência na condição da FR-1177 da `063` —, como hoje,
+  >   porque o sistema não verifica o cumprimento externo. Nos dois casos, a página da convocação sem
+  >   documento continua **sem** a advertência, como hoje (D-007).
 
 #### B. O título
 

@@ -41,6 +41,10 @@ DA_115 = [
     PORTAL / "_requerimento_nas_obrigacoes.html",
     PORTAL / "acompanhamento.html",
     RAIZ / "portal/obrigacoes.py",
+    RAIZ / "portal/atendimento.py",
+    RAIZ / "convocacao/domain/o_que_fazer.py",
+    PORTAL / "_o_que_fazer.html",
+    PORTAL / "_onde_voce_esta.html",
     RAIZ / "portal/situacao.py",
     # A `156` (FR-6413): a frase do aceite diz o que o registro não é, e nada além.
     RAIZ / "portal/desfecho.py",

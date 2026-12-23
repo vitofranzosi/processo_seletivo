@@ -1,0 +1,38 @@
+{% comment %}
+O que fazer, em toda situação da convocação (214, FR-11801 a FR-11804). Um bloco só, com no máximo uma
+ação principal; onde não há o que fazer, o caminho é um link comum, e não um botão.
+
+As frases vêm de `portal/atendimento.py`; o template só as coloca no lugar.
+{% endcomment %}
+{% with a=como_atender o=obrigacoes %}
+<section class="o-que-fazer{% if a.marca %} {{ a.marca }}{% endif %}" aria-labelledby="o-que-fazer-titulo">
+  <h2 id="o-que-fazer-titulo">{{ a.titulo_do_bloco }}</h2>
+  {% if desfecho %}
+  {% comment %}Duas camadas (156, FR-6400): a frase simples da espécie, e o fundamento gravado recolhido sob ela.{% endcomment %}
+  <p class="resumo-da-chamada">Resultado registrado: {{ rotulo_do_desfecho }}</p>
+  <p>{{ frase_do_desfecho }}</p>
+  {% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento texto=fundamento_do_registro %}
+  {% endif %}
+  {% for frase in a.frases %}<p{% if forloop.first and not desfecho %} class="resumo-da-chamada"{% endif %}>{{ frase }}</p>{% endfor %}
+  {% if a.proximo_passo_no_edital %}<p>{{ a.proximo_passo }} <a href="{{ a.proximo_passo_no_edital.destino }}">{{ a.proximo_passo_no_edital.rotulo }}</a>{{ a.proximo_passo_fim }}</p>{% endif %}
+  {% comment %}Sem canal nenhum, a linha não aparece: "o atendimento institucional" não diz com quem falar (FR-6416 da 156).{% endcomment %}
+  {% if a.contato and atendimento %}<p>{{ a.contato }} {% include "portal/_atendimento.html" %}.</p>{% endif %}
+  {% if o.encerrada and o.resumo %}
+  <h3 class="titulo-do-resumo">{{ o.titulo_do_resumo }}</h3>
+  <ul class="resumo-da-convocacao">
+    {% for linha in o.resumo %}<li>{{ linha }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if a.acao %}<p class="acao-da-chamada"><a class="principal" href="{{ a.acao.destino }}">{{ a.acao.rotulo }}</a></p>{% endif %}
+  {% for elo in a.secundarios %}<p class="link-secundario"><a href="{{ elo.destino }}">{{ elo.rotulo }}</a></p>{% endfor %}
+  {% comment %}Sem documento e sem a consequência — a convocação sem prazo, por exemplo —, a alternativa de quem não quer a vaga fica aqui (208, UX-2906). A condição repete a do parcial para não deixar um parágrafo vazio.{% endcomment %}
+  {% if not o and not desfecho and not a.cabe_a_consequencia and oferta_da_renuncia.admitida and not oferta_da_renuncia.com_aceite %}<p>{% include "portal/_alternativa_de_desistir.html" %}</p>{% endif %}
+  {% for trecho in a.trechos %}
+  <details class="trecho-do-edital" open>
+    <summary>O que o Edital diz em «{{ trecho.titulo }}»</summary>
+    <blockquote>{{ trecho.texto|linebreaks }}</blockquote>
+    <p class="ajuda">Trecho do Edital publicado. O que vale é o Edital inteiro.</p>
+  </details>
+  {% endfor %}
+</section>
+{% endwith %}

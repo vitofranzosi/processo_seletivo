@@ -134,7 +134,7 @@ class TestPeloPortal:
         assert "a desistência é tratada diretamente com" in pagina
         assert "Desistir desta vaga" not in pagina
         for afirmacao in ("encaminhad", "setor"):
-            secao = pagina.split("Não vai ocupar esta vaga?")[1].split("</section>")[0]
+            secao = pagina.split("Não vou ocupar esta vaga")[1].split("</details>")[0]
             assert afirmacao not in secao
         resposta = client.get(reverse("portal:renunciar-a-vaga", args=[inscricao.id]))
         assert resposta["Location"] == reverse("portal:convocacao", args=[inscricao.id])
@@ -214,8 +214,10 @@ class TestAceiteNumaListaEConvocacaoEmOutra:
         convocacoes = re.search(r"Convocações que se encerram</dt><dd>(.*?)</dd>", pagina).group(1)
         assert convocacoes.count("ª chamada") == 2
         assert "Ampla concorrência" in convocacoes
-        assert "A renúncia vale também para a convocação em Ampla concorrência." in pagina
-        assert "Se você quer continuar com a vaga já aceita, não renuncie." in pagina
+        assert "a vaga aceita e a convocação em Ampla concorrência." in pagina
+        # O aviso vem antes do quadro (208): era a última frase do terceiro item.
+        aviso = pagina.index("Quer continuar com a vaga já aceita em Pretos, pardos e indígenas")
+        assert aviso < pagina.index("O que acontece se você renunciar")
 
     def test_o_registro_encerra_as_duas_e_ninguem_entra_no_lugar(self, duas, gestor):
         antes = duas.retrato()

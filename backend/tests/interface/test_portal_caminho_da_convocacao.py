@@ -247,7 +247,7 @@ class TestMinhasInscricoes:
 class TestRequerimentoNaConvocacao:
     """`US2`, `FR-1096` a `FR-1099`, `D-007`."""
 
-    PREENCHER = "Preencher Requerimento de Matrícula"
+    PREENCHER = "Preencher o Requerimento de Matrícula"
     CONFERIR = "Conferir o Requerimento de Matrícula enviado"
 
     def telas(self, client, pessoa):
@@ -492,7 +492,7 @@ class TestTelaEstreita:
             "inscricoes.html",
             "acompanhamento.html",
             "_convocacao_da_inscricao.html",
-            "_chamado_do_requerimento.html",
+            "_o_que_fazer.html",
         ],
     )
     def test_sem_tabela_e_sem_estilo_embutido(self, nome):

@@ -61,7 +61,12 @@ DA_019 = [
     # chamado ao requerimento falam da convocação a quem sofre a consequência de uma afirmação falsa
     # — a lista é literal, e template novo escaparia dela em silêncio.
     PORTAL / "_convocacao_da_inscricao.html",
-    PORTAL / "_chamado_do_requerimento.html",
+    # A `214`: o que fazer, os passos e os dados do ato, e os módulos que escrevem as frases.
+    PORTAL / "_o_que_fazer.html",
+    PORTAL / "_onde_voce_esta.html",
+    PORTAL / "_sobre_esta_convocacao.html",
+    RAIZ / "portal/atendimento.py",
+    RAIZ / "convocacao/domain/o_que_fazer.py",
     PORTAL / "inscricoes.html",
     # A `063`: o topo do acompanhamento passou a dizer o estado da convocação — prazo, consequência,
     # desfecho —, e as frases moram no módulo, e não no template.

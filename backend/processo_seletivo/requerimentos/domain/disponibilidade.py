@@ -67,6 +67,8 @@ class Disponibilidade:
     # `inscricoes.application.suspensao.fechamento_do_rascunho`, para a frase dizer "suspensas" ou
     # "cancelado", e não sempre "terminaram". Só acompanha `inscricao_encerrada`.
     fechamento: tuple | None = None
+    # Quando o vigente foi enviado (214, FR-11801): a tela diz *"recebemos em…"*. `None` sem envio.
+    enviado_em: object = None
 
     @property
     def enviado(self) -> bool:
@@ -145,6 +147,7 @@ def apurar(
     inscrição* a recebe; quem a calcula é a aplicação, pela pergunta que fecha o rascunho dela.
     """
     status = getattr(requerimento, "status", "") or ""
+    enviado_em = getattr(requerimento, "enviado_em", None)
     momento = momento_declarado(conteudo)
     if not momento:
         return Disponibilidade(
@@ -173,6 +176,7 @@ def apurar(
             estado_final_do_processo=estado_final_do_processo or "",
             inscricao_encerrada=bool(inscricao_encerrada and not sucessor),
             fechamento=fechamento if inscricao_encerrada and not sucessor else None,
+            enviado_em=enviado_em,
         )
     return Disponibilidade(
         exigido=True,
@@ -184,4 +188,5 @@ def apurar(
         estado_final_do_processo=(
             estado_final_do_processo or "" if chamada_em_aberto is not None else ""
         ),
+        enviado_em=enviado_em,
     )

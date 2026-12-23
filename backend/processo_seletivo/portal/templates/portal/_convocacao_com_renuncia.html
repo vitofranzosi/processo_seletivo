@@ -1,19 +1,21 @@
 {% comment %}
-A página da convocação depois da renúncia (208, FR-11235, FR-11231). **No lugar do prazo e das
+A página da convocação depois da renúncia (208, FR-11235, FR-11231, UX-2907). **No lugar do prazo e das
 pendências**: nada mais se espera da pessoa, e um cartão de prazo ao lado de "você renunciou" faria
 quem lê achar que ainda deve algo.
+
+A composição é a da página da renúncia, na mesma coluna, com o comprovante aqui mesmo: antes, a página
+repetia a frase e mandava a outra buscá-lo. Do ato de convocar, ficam os dados.
 {% endcomment %}
-<section class="chamada-da-convocacao" aria-labelledby="titulo-da-chamada">
-  {% if contexto_da_chamada %}<p class="contexto-da-chamada">{{ contexto_da_chamada }}</p>{% endif %}
-  <h1 id="titulo-da-chamada">{{ renuncia.titulo }}</h1>
-  <p class="acao-principal">{{ renuncia.frase }}</p>
-  {% if renuncia.registrada and desfecho %}{% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento texto=fundamento_do_registro %}{% endif %}
-  <p class="acoes-da-tela"><a class="principal" href="{% url 'portal:renuncia' inscricao.id %}">Ver a renúncia e o comprovante</a></p>
-</section>
-<section class="dados-da-convocacao" aria-label="Dados da convocação">
-  <dl class="meta">
+<div class="jornada jornada-da-inscricao cancelamento">
+{% if contexto_da_chamada %}<p class="contexto-da-chamada">{{ contexto_da_chamada }}</p>{% endif %}
+<h1 id="titulo-da-chamada">{{ renuncia.titulo }}</h1>
+{% include "portal/_situacao_da_renuncia.html" %}
+<section aria-labelledby="convocacao-encerrada">
+  <h2 id="convocacao-encerrada">A convocação que se encerrou</h2>
+  <dl class="campos campos-em-grade">
     <dt>Chamada</dt><dd>{{ convocacao.chamada }}ª chamada, {{ convocacao.get_especie_display|lower }}</dd>
     {% include "portal/_comunicacao_da_convocacao.html" %}
   </dl>
+  {% if renuncia.registrada and desfecho %}{% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento texto=fundamento_do_registro %}{% endif %}
 </section>
-<p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
+</div>

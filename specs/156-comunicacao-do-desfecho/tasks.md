@@ -70,7 +70,7 @@ e o fundamento recolhido; nenhum termo técnico fora dele.
   `_convocacao_da_inscricao.html` e `_obrigacoes_da_convocacao.html`; e o rótulo da FR-1172 na lista
   "Minhas inscrições" (`views._item_da_lista`) — FR-6403, FR-6405, R-005
   *(13/11: e, até a T017, `obrigacoes.ACEITE` fica só com *"Os próximos passos são os que o Edital indica."* — o que o registro não é passou para a frase simples, e repeti-lo na mesma tela era dizer duas vezes.)*
-- [ ] T012 [US2] Indeferimento: o caminho para a seção de recursos quando o plano do documento a mostra
+- [x] T012 [US2] *(feita pela `214`, em 23/12/2026)* Indeferimento: o caminho para a seção de recursos quando o plano do documento a mostra
   (FR-6414) — **fazer depois da T016** (US1), que dá a leitura da seção
 - [x] T013 [US2] Ajustar os testes que asseriam a forma antiga (`tests/unit/portal/test_situacao_da_inscricao.py`,
   `tests/interface/test_portal_convocacao.py` SC-1150, `tests/interface/test_portal_jornada_consolidada.py`,
@@ -90,16 +90,16 @@ e o fundamento recolhido; nenhum termo técnico fora dele.
 **Teste independente**: aceite num Edital com a seção da matrícula e num sem ela; nada presume
 matrícula.
 
-- [ ] T016 [US1] Leitura da seção aplicável: a partir do snapshot da versão vigente, pelo plano do
+- [x] T016 [US1] *(feita pela `214`, em 23/12/2026)* Leitura da seção aplicável: a partir do snapshot da versão vigente, pelo plano do
   documento (`publicacoes/infrastructure/apresentacao.plano`), devolver o título publicado da seção de
   chave `matricula` (ou da apresentada *"Como será a matrícula?"*) e da de `recursos`, ou vazio
   (`portal/views.py` ou um leitor em `portal/desfecho.py` que receba o plano) — FR-6411, FR-6414, R-003
-- [ ] T017 [US1] `portal/obrigacoes.py`: `ACEITE` passa à frase da FR-6406; `portal/situacao.py`
+- [x] T017 [US1] *(feita pela `214`, em 23/12/2026)* `portal/obrigacoes.py`: `ACEITE` passa à frase da FR-6406; `portal/situacao.py`
   (`frase_do_aceite`, `_acao_do_desfecho`) e os templates mostram o próximo passo: *"O Edital explica o
   que vem depois em «‹título›»."* com o caminho `portal:selecao#documentos-titulo`, ou *"Consulte o
   Edital publicado para saber o que vem depois."*, e *"Se tiver dúvida, fale com ‹contato›."* — FR-6410
   a FR-6413, FR-3750 da `118` revista
-- [ ] T018 [US1] Testes: aceite e regularização com e sem a seção; nenhuma frase com *disponibilizad*,
+- [x] T018 [US1] *(feita pela `214`, em 23/12/2026)* Testes: aceite e regularização com e sem a seção; nenhuma frase com *disponibilizad*,
   *encaminhad*, *formalizad* ou matrícula como próximo passo (`tests/interface/test_portal_proximo_passo.py`)
   — FR-6413, SC-2129, US1
 

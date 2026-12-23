@@ -1,0 +1,171 @@
+"""A página da convocação diz o que fazer em toda situação, e as outras concordam (214)."""
+
+import re
+from collections import Counter
+
+import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+
+from processo_seletivo.convocacao.domain import o_que_fazer
+from processo_seletivo.portal import atendimento, obrigacoes, situacao
+from tests.fixtures import jornada_do_convocado as jornada
+from tests.interface.test_portal_documentos_da_convocacao import entrar_como
+
+pytestmark = pytest.mark.django_db(transaction=True)
+ADVERTENCIA = situacao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO
+
+
+@pytest.fixture
+def fx(gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
+    return jornada.Montagem(gestor, api_client, manager_headers, process_payload)
+
+
+def abrir(client, cenario, tela):
+    with cenario.relogio():
+        entrar_como(client, cenario.pessoa)
+        argumentos = [] if tela == "inscricoes" else [cenario.pessoa.id]
+        resposta = client.get(reverse(f"portal:{tela}", args=argumentos))
+    assert resposta.status_code == 200
+    return re.search(r"<main[^>]*>(.*)</main>", resposta.content.decode(), re.S).group(1)
+
+
+def texto(pagina):
+    return " ".join(re.sub(r"<[^>]+>", " ", pagina).split())
+
+
+def secao(pagina, marca):
+    return pagina.split(marca, 1)[1].split("</section>", 1)[0]
+
+
+def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx):
+    """M-01, FR-11801, FR-11803 e FR-11804: era "siga as instruções", e o único botão, desistir."""
+    pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
+    fazer = secao(pagina, 'class="o-que-fazer"')
+
+    assert o_que_fazer.SEM_PEDIDO_NO_GPS in texto(fazer)
+    assert re.findall(r'<a class="principal"[^>]*>(.*?)</a>', fazer) == [atendimento.VER_O_EDITAL]
+    assert "O que o Edital diz em «Como será a matrícula?»" in fazer
+    assert "O que o Edital diz em «Como será a convocação?»" in fazer
+    assert "Menores de idade comparecem com o responsável legal." in fazer
+    assert texto(pagina).count(ADVERTENCIA) == 1
+    assert "Siga as instruções" not in pagina
+    assert atendimento.O_GPS_NAO_RECEBE in secao(pagina, 'id="onde-voce-esta"')
+
+
+def test_o_trecho_do_edital_sai_escapado(client, fx, monkeypatch):
+    """O texto é do Edital, e não marcação: nada dele vira HTML."""
+    monkeypatch.setattr(jornada, "MATRICULA_NO_EDITAL", "Leve <script>x</script> & o RG.")
+    pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
+    assert "&lt;script&gt;x&lt;/script&gt; &amp; o RG." in pagina
+
+
+def test_externo_vencido_nao_manda_atender(client, fx):
+    """M-02, FR-11808."""
+    cenario = jornada.montar("externo-vencido", fx)
+    pagina = abrir(client, cenario, "convocacao")
+    fazer = texto(secao(pagina, 'class="o-que-fazer encerrado"'))
+    assert obrigacoes.NUCLEO_DO_PRAZO in fazer and atendimento.GUARDE_O_COMPROVANTE in fazer
+    assert "enviou" not in fazer and "Siga" not in fazer
+    assert "trecho-do-edital" not in pagina and ADVERTENCIA not in pagina
+    assert 'class="principal"' not in pagina
+
+
+def test_externo_aceito_diz_o_que_vem_depois(client, fx):
+    """M-03, FR-11809; FR-6410 e FR-6411 da `156`."""
+    cenario = jornada.montar("externo-aceito", fx)
+    passo = "O Edital explica o que vem depois em «Como será a matrícula?»"
+    for tela in ("convocacao", "acompanhamento"):
+        assert passo in texto(abrir(client, cenario, tela)), tela
+
+
+def test_processo_encerrado_as_tres_telas_nao_chamam_a_atender(client, fx):
+    """M-22, FR-11812: a lista ainda mostrava um prazo que ninguém mais registra."""
+    cenario = jornada.montar("externo-encerrado", fx)
+    for tela in ("convocacao", "acompanhamento"):
+        lido = texto(abrir(client, cenario, tela))
+        assert "Este Processo Seletivo foi encerrado, e o portal não recebe mais envios." in lido
+        assert ADVERTENCIA not in lido and "Prazo desta convocação" not in lido
+    lista = abrir(client, cenario, "inscricoes")
+    assert "prazo-do-cartao" not in lista and "Convocação aberta" not in lista
+
+
+def test_vencida_o_acompanhamento_diz_com_quem_falar(client, fx):
+    """FR-3748 da `118`: também sem documento pedido."""
+    lido = texto(abrir(client, jornada.montar("externo-vencido", fx), "acompanhamento"))
+    assert "Se não conseguiu atender, fale com o atendimento." in lido
+
+
+def test_so_opcional_vencida_nao_mostra_resumo_vazio(client, fx):
+    cenario = jornada.montar("so-facultativo", fx)
+    cenario.adiantar = jornada.CINCO_DIAS * 2
+    pagina = abrir(client, cenario, "convocacao")
+    assert "O prazo desta convocação terminou" in pagina
+    assert "resumo-da-convocacao" not in pagina
+
+
+@pytest.mark.parametrize(
+    "letra",
+    ["externo", "externo-vencido", "externo-encerrado", "B", "B2", "G0", "M0", "C1", "E", "H"],
+)
+def test_a_pagina_e_o_acompanhamento_dizem_a_mesma_obrigacao(client, fx, letra):
+    """CA-F1, FR-11812: a mesma frase da situação, ou a ação dela, e a mesma advertência."""
+    cenario = jornada.montar(letra, fx)
+    pagina = texto(abrir(client, cenario, "convocacao"))
+    acompanhamento = texto(
+        secao(abrir(client, cenario, "acompanhamento"), 'class="situacao-da-inscricao"')
+    )
+    frase = re.search(
+        r'<p class="resumo-da-chamada">(.*?)</p>', abrir(client, cenario, "convocacao"), re.S
+    ).group(1)
+    if letra == "B":
+        frase = "Preencher o Requerimento de Matrícula"
+    assert texto(frase) in acompanhamento
+    assert (ADVERTENCIA in pagina) == (ADVERTENCIA in acompanhamento)
+
+
+@pytest.mark.parametrize("letra", list(jornada.CENARIOS))
+def test_em_toda_situacao_ha_o_que_fazer_e_os_passos(client, fx, letra):
+    """FR-11800, FR-11805, FR-11811, em todo cenário da jornada."""
+    pagina = abrir(client, jornada.montar(letra, fx), "convocacao")
+    marcas = [
+        'id="titulo-da-chamada"',
+        'class="motivo-da-chamada"',
+        'id="o-que-fazer-titulo"',
+        'id="onde-voce-esta"',
+        'id="sobre-esta-convocacao"',
+        "volta-da-convocacao",
+    ]
+    posicoes = [pagina.index(marca) for marca in marcas]
+    assert posicoes == sorted(posicoes)
+    assert pagina.count("<h1") == 1
+    assert pagina.count('class="acao-da-chamada"') <= 1
+    fazer = secao(pagina, 'class="o-que-fazer')
+    assert "<a " in fazer, "sempre há um caminho que não é desistir"
+    passos = secao(pagina, 'id="onde-voce-esta"')
+    assert passos.count("<li") == passos.count('class="estado"') == 4
+    assert passos.count('aria-current="step"') == (0 if letra in FECHADOS else 1)
+    assert "atendimento institucional" not in pagina.split('class="desistencia"')[0]
+
+
+FECHADOS = {"M", "M0", "externo-encerrado"}
+
+
+def test_o_contato_e_link_quando_ha_canal(client, fx, settings):
+    """FR-6415 da `156`."""
+    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
+    pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
+    fazer = secao(pagina, 'class="o-que-fazer"')
+    assert 'Se tiver dúvida, fale com <a href="mailto:selecao@exemplo.test">' in fazer
+
+
+@pytest.mark.parametrize("tela", ["convocacao", "acompanhamento"])
+def test_nenhuma_consulta_se_repete_por_documento(client, fx, tela):
+    """FR-11815, SC-5606: com quatro documentos pedidos, nenhuma consulta se repete quatro vezes."""
+    cenario = jornada.montar("C1", fx)
+    abrir(client, cenario, tela)
+    with CaptureQueriesContext(connection) as capturadas:
+        abrir(client, cenario, tela)
+    formas = Counter(re.sub(r"'[^']*'|\d+", "?", c["sql"]) for c in capturadas)
+    assert [forma for forma, vezes in formas.items() if vezes >= 4] == []

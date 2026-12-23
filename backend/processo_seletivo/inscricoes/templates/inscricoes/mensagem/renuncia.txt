@@ -2,20 +2,22 @@
 O recibo da renúncia à vaga, em texto puro (208, FR-11242; 010, FR-084). A PRIMEIRA LINHA É O ASSUNTO.
 
 Vai a toda credencial da conta. Para quem renunciou, é o recibo; para a dona de uma caixa que não
-renunciou a nada, é o único sinal. "Recebemos" fala da confirmação feita no portal, e não diz que a
-comissão a leu: o registro dela é ato posterior.
+renunciou a nada, é o único sinal. "Confirmada" é o ato da pessoa no portal, com a mesma palavra da
+tela e do comprovante (UX-2909); nada aqui diz que a comissão a leu.
 {% endcomment %}Você renunciou à vaga — Edital {{ edital }}
 
-Recebemos a confirmação da sua renúncia à vaga.
+Sua renúncia à vaga está confirmada.
 
 {% for linha in selecao %}{{ linha }}
-{% endfor %}Curso: {{ curso }}
+{% endfor %}Perfil de Vaga: {{ curso }}
 
     Protocolo da renúncia: {{ protocolo }}
 
-Confirmada em: {{ quando }}
+Renúncia confirmada em: {{ quando }}
 
-A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições não mudam. Ela espera o registro da comissão, e você não precisa fazer mais nada.
+Você não precisa fazer mais nada. Falta o registro pela comissão, que não depende de você.
+
+A renúncia é definitiva e vale para todas as listas desta inscrição. As suas outras inscrições não mudam.
 
 Para baixar o comprovante, entre na Área do candidato:
 {{ endereco }}

@@ -31,6 +31,7 @@ from django.utils import formats, timezone
 
 from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.portal import atendimento as da_pagina
 from processo_seletivo.portal import desfecho as frases_do_desfecho
 from processo_seletivo.portal import obrigacoes as obrigacoes_da_convocacao
 from processo_seletivo.portal.leitura import _chave_da_lista
@@ -178,9 +179,7 @@ SELECAO_NAO_CONTINUA = "Com o Edital cancelado, esta seleção não continua."
 A_SELECAO_CONTINUA = "Isso ainda não é a classificação: a seleção continua conforme o Edital."
 MAIS_DE_UMA_LISTA = "Você concorre em mais de uma lista, e cada lista tem a sua classificação."
 PRELIMINAR_PODE_MUDAR = "Este resultado é preliminar e pode mudar no resultado definitivo."
-SIGA_AS_INSTRUCOES = "Siga as instruções do Edital para esta convocação."
 PREENCHER_REQUERIMENTO = "Preencher o Requerimento de Matrícula."
-REQUERIMENTO_ENVIADO = "Seu Requerimento de Matrícula foi enviado."
 # **Uma frase só para o prazo que não começou** (118, FR-3749), a mesma nas duas telas.
 PRAZO_NAO_INICIADO = obrigacoes_da_convocacao.PRAZO_NAO_INICIADO
 
@@ -191,8 +190,9 @@ VER_COMO_FICOU = "Ver como ficou a convocação"
 VER_E_CORRIGIR = "Ver e corrigir os documentos pendentes"
 VER_O_QUE_FALTA = "Ver o que falta na convocação"
 VER_A_CONVOCACAO = "Ver a convocação"
+VER_COMO_ATENDER = "Ver como atender"
 VER_A_RENUNCIA = "Ver a renúncia e o comprovante"
-CONFERIR_O_ENVIADO = "Conferir o Requerimento de Matrícula enviado"
+CONFERIR_O_ENVIADO = da_pagina.CONFERIR_O_REQUERIMENTO
 
 
 @dataclass(frozen=True)
@@ -282,6 +282,7 @@ def situacao_da_inscricao(
     recursos,
     politica_do_requerimento=None,
     obrigacoes=None,
+    atendimento=None,
     inscricao_publicada=None,
     passos=(),
     desfecho_do_edital=None,
@@ -313,6 +314,7 @@ def situacao_da_inscricao(
             recursos=recursos,
             politica_do_requerimento=politica_do_requerimento,
             obrigacoes=obrigacoes,
+            atendimento=atendimento,
             inscricao_publicada=inscricao_publicada,
             passos=passos,
             renuncia=renuncia,
@@ -468,6 +470,7 @@ def _pela_precedencia(
     recursos,
     politica_do_requerimento,
     obrigacoes,
+    atendimento,
     inscricao_publicada,
     passos,
     renuncia=None,
@@ -533,7 +536,13 @@ def _pela_precedencia(
                 *em_analise,
             ),
             acao=_acao_do_desfecho(
-                inscricao, requerimento, recurso, desfecho, politica_do_requerimento, obrigacoes
+                inscricao,
+                requerimento,
+                recurso,
+                desfecho,
+                politica_do_requerimento,
+                obrigacoes,
+                atendimento,
             ),
         )
 
@@ -550,9 +559,7 @@ def _pela_precedencia(
             acao=(
                 _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, recurso)
                 if obrigacoes is not None
-                else _acao_da_convocacao(
-                    inscricao, convocacao, estado, requerimento, recurso, politica_do_requerimento
-                )
+                else _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso)
             ),
         )
 
@@ -922,20 +929,9 @@ def _situacao(codigo, rotulo=None, *, porque, acao, prazo_do_passo=""):
     )
 
 
-def frase_do_aceite(desfecho):
-    """O que vem depois da frase simples, no aceite e na regularização.
-
-    **Os dois desfechos que incluem na ocupação, em toda convocação** (FR-3750, D-013 da `118`): o
-    aceite sem documento é o mesmo ato. *"Este registro não é matrícula, bolsa nem contrato"* — a
-    frase que a User Story 2 da `115` prometia — está desde a `156` na frase simples da espécie
-    (FR-6406), no porquê; aqui fica só o que vem depois dela.
-    """
-    if desfecho is not None and desfecho.especie in convocacao_nomes.DESFECHOS_QUE_INCLUEM:
-        return obrigacoes_da_convocacao.ACEITE
-    return ""
-
-
-def _acao_do_desfecho(inscricao, requerimento, recurso, desfecho, politica, obrigacoes):
+def _acao_do_desfecho(
+    inscricao, requerimento, recurso, desfecho, politica, obrigacoes, atendimento
+):
     """Nada a fazer — e o que a pessoa mandou continua a um clique.
 
     **Enviado é estado terminal de leitura** (`FR-406` da `029`): desfechada a chamada, o
@@ -947,7 +943,8 @@ def _acao_do_desfecho(inscricao, requerimento, recurso, desfecho, politica, obri
     linha informativa do Requerimento pedido e não enviado (D-019).
     """
     conferir = reverse("portal:requerimento", args=[inscricao.id])
-    aceite = frase_do_aceite(desfecho)
+    # O próximo passo, o mesmo da página da convocação (FR-6410 da `156`; 214, FR-11809).
+    aceite = atendimento.proximo_passo_em_texto
     if obrigacoes is not None:
         return Acao(
             NADA_POR_ENQUANTO,
@@ -1035,80 +1032,67 @@ def _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, recurso):
     )
 
 
-def _acao_da_convocacao(inscricao, convocacao, estado, requerimento, recurso, politica=None):
+def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
     """Ação, prazo e consequência da convocação aberta sem documento (FR-1175 a FR-1177).
 
-    A ação vem do Edital pela política da `029`: o Requerimento só é chamado quando ela diz que
-    cabe. Sem ele, a instrução neutra — e a tela não diz matrícula nem contratação.
+    **A situação é a da página** (214, FR-11812), e muda o caminho: daqui, o link leva à convocação,
+    menos com o Requerimento a preencher, que abre direto. A frase de antes, *"Siga as instruções do
+    Edital"*, valia para tudo, inclusive depois do prazo.
 
     **A consequência só existe com o prazo correndo.** Sem comunicação enviada com sucesso o prazo
     não começou (a `019` ignora o envio com falha), e dizer o que acontece "se você não atender no
-    prazo" seria falar de um prazo que não existe. Com o vencimento decorrido, a tela diz a data e
-    que o resultado ainda não foi registrado — e a situação continua "Convocado", porque nenhum
-    relógio tem competência para desfechar (FR-274).
-
-    **Exatamente a de hoje** (118, FR-3732, D-017): mudam só o formato do prazo e a frase do
-    vencido, que são comuns a todas as telas, e entra a linha informativa do Requerimento pedido e
-    não enviado, quando a política já não admite o preenchimento (D-019).
+    prazo" seria falar de um prazo que não existe. Vencido, a situação continua "Convocado", porque
+    nenhum relógio tem competência para desfechar (FR-274).
     """
-    if requerimento == "preencher":
-        principal, link, link_rotulo = (
-            PREENCHER_REQUERIMENTO,
-            reverse("portal:requerimento", args=[inscricao.id]),
-            "Preencher Requerimento de Matrícula",
-        )
-    elif requerimento == "conferir":
-        principal, link, link_rotulo = (
-            REQUERIMENTO_ENVIADO,
-            reverse("portal:requerimento", args=[inscricao.id]),
-            CONFERIR_O_ENVIADO,
-        )
-    else:
-        principal, link, link_rotulo = (
-            SIGA_AS_INSTRUCOES,
-            reverse("portal:convocacao", args=[inscricao.id]),
-            "Ver convocação",
-        )
+    destino = reverse("portal:convocacao", args=[inscricao.id])
+    prazo, aviso = None, ""
+    if atendimento.aberta:
+        if estado == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO:
+            from processo_seletivo.convocacao.application.selectors import canal_de
 
-    prazo, aviso, consequencia = None, "", ""
-    if estado == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO:
-        from processo_seletivo.convocacao.application.selectors import canal_de
-
-        # A frase do canal da convocação (125, FR-3999).
-        aviso = canal_de(convocacao).prazo_nao_iniciado
-    elif estado == convocacao_nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
-        # O núcleo único do vencido (FR-3748), **e nunca com o Processo em estado final**, em que
-        # ninguém registra resultado (D-015): ali a linha informativa já diz que o envio encerrou.
-        if not (politica is not None and politica.fechado_pelo_processo):
-            aviso = " ".join(
-                (
-                    obrigacoes_da_convocacao.frase_do_prazo_decorrido(convocacao.vencimento),
-                    obrigacoes_da_convocacao.frase_do_atendimento(""),
-                )
-            )
-    elif convocacao.vencimento is not None and not (
-        politica is not None and politica.fechado_pelo_processo
-    ):
-        # Com o Processo em estado final, ninguém registra não atendimento (D-015, D-020): o prazo
-        # e a consequência prometeriam um ato que não existe mais, e a linha informativa já diz que
-        # o envio encerrou.
-        prazo = convocacao.vencimento
-        # **Só o Requerimento pedido nesta chamada, e já enviado, a tira** (154, FR-6201): sem nada
-        # pedido pelo portal, o sistema não verifica o cumprimento, e a tela fica a de hoje.
-        if obrigacoes_da_convocacao.providencia_pendente_sem_documento(politica):
-            consequencia = NAO_ATENDIMENTO_PODE_SER_REGISTRADO
-
-    return Acao(
-        principal,
-        link=link,
-        link_rotulo=link_rotulo,
-        prazo=prazo,
-        aviso_de_prazo=aviso,
-        consequencia=consequencia,
-        recurso=recurso,
-        informativo=obrigacoes_da_convocacao.linha_informativa_do_requerimento(
-            politica, desfecho=None
+            # A frase do canal da convocação (125, FR-3999).
+            aviso = canal_de(convocacao).prazo_nao_iniciado
+        else:
+            prazo = convocacao.vencimento
+    comum = {
+        "prazo": prazo,
+        "aviso_de_prazo": aviso,
+        "consequencia": (
+            NAO_ATENDIMENTO_PODE_SER_REGISTRADO if atendimento.cabe_a_consequencia else ""
         ),
+        "recurso": recurso,
+    }
+    enviado = next(
+        (elo for elo in atendimento.secundarios if elo.rotulo == CONFERIR_O_ENVIADO), None
+    )
+    if enviado is not None:
+        comum |= {
+            "secundaria": obrigacoes_da_convocacao.REQUERIMENTO_ENVIADO,
+            "secundaria_link": enviado.destino,
+            "secundaria_rotulo": enviado.rotulo,
+        }
+    if atendimento.situacao == da_pagina.TAREFA_NO_GPS:
+        return Acao(
+            PREENCHER_REQUERIMENTO,
+            link=atendimento.acao.destino,
+            link_rotulo=atendimento.acao.rotulo,
+            **comum,
+        )
+    if atendimento.situacao == da_pagina.PARTE_FEITA:
+        return Acao(
+            NADA_POR_ENQUANTO,
+            link=destino,
+            link_rotulo=VER_A_CONVOCACAO,
+            conclusao=" ".join(atendimento.frases),
+            **comum,
+        )
+    # O endereço está na página; aqui, com quem falar, como na chamada com documento (FR-3748).
+    contato = "" if atendimento.aberta else f"{atendimento.contato} o atendimento."
+    return Acao(
+        " ".join((*atendimento.frases, *((contato,) if contato else ()))),
+        link=destino,
+        link_rotulo=VER_COMO_ATENDER if atendimento.aberta else VER_COMO_FICOU,
+        **comum,
     )
 
 
