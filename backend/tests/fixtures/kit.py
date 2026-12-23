@@ -19,6 +19,7 @@ from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from tests.fixtures.corpus import REFERENCIA, publicar_do_corpus, retificar_do_corpus
+from tests.fixtures.edital import publicando_em_silencio
 from tests.fixtures.publicacao import retify
 
 BASE = "https://gps.exemplo.ifes.edu.br"
@@ -60,18 +61,21 @@ def inicio(edital):
 def retificar_termino(api_client, edital, novo_fim, *, suffix):
     """Uma Retificação que só muda o término das inscrições, com vigência imediata."""
     evento = evento_das_inscricoes(edital)
-    return retify(
-        api_client,
-        edital,
-        [
-            {
-                "targetPath": f"/schedule/id={evento['id']}/endAt",
-                "operation": "REPLACE",
-                "newValue": novo_fim.isoformat(),
-            }
-        ],
-        suffix=suffix,
-    )
+    # O Edital é do corpus, publicado antes da `209`: o 01/2026 tem um marco que não diz se cabe
+    # recurso, e a Retificação de hoje o recusaria por isso (FR-11312).
+    with publicando_em_silencio():
+        return retify(
+            api_client,
+            edital,
+            [
+                {
+                    "targetPath": f"/schedule/id={evento['id']}/endAt",
+                    "operation": "REPLACE",
+                    "newValue": novo_fim.isoformat(),
+                }
+            ],
+            suffix=suffix,
+        )
 
 
 def retificar_secao(api_client, edital, *, suffix):

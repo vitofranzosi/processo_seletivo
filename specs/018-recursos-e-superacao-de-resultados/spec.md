@@ -960,8 +960,13 @@ acaso.
   interposição MUST ser possível enquanto qualquer uma das janelas correspondentes estiver aberta.
 - **FR-028**: Não havendo janela declarada, o sistema MUST NOT exibir, calcular ou aplicar prazo
   algum, e a interposição MUST permanecer possível enquanto o objeto atacado for vigente.
+  *Superada pela `209` em 22/12/2026:* o marco que não declara deixou de ser publicável, e o conteúdo
+  sem declaração é lido como "não cabe recurso pelo sistema" — a interposição só é aceita com prazo
+  aberto (FR-11310, FR-11320 e FR-11321 da `209`).
 - **FR-029**: O sistema MUST elevar a versão do conteúdo canônico ao introduzir a janela, e MUST
   declarar que a ausência da declaração, em conteúdo anterior, significa **janela não declarada**.
+  *Revista pela `209` em 22/12/2026:* a ausência, em qualquer conteúdo, é lida como "não cabe"; a
+  versão canônica não foi elevada (FR-11320 e FR-11326 da `209`).
 - **FR-113**: Declarando o marco que **não** admite recurso, a interposição contra a publicação
   daquele marco, e contra o `ResultadoEtapa` de Etapa que somente marcos assim enumerem, MUST ser
   recusada nomeando a norma, e a ação MUST NOT ser oferecida na tela. A negativa declarada MUST NOT
@@ -1119,8 +1124,11 @@ acaso.
 - **FR-085**: Não havendo janela estruturada, a publicação `DEFINITIVA` MUST exigir declaração
   expressa do publicador de que o prazo recursal aplicável se encerrou, com autoria, instante e
   texto, gravada na publicação.
+  *Superada pela `209` em 22/12/2026:* a declaração deixou de existir — sem recurso sem prazo, o ato
+  sem janela é o ato contra o qual não cabe recurso (FR-11330 e FR-11331 da `209`).
 - **FR-086**: A declaração MUST NOT ser oferecida quando a janela for computável, e MUST NOT simular
   prazo calculado.
+  *Revista pela `209` em 22/12/2026:* não é oferecida em caso nenhum, e a enviada é recusada.
 - **FR-087**: O sistema MUST NOT criar natureza nova para a definitiva que corrige outra definitiva.
 - **FR-088**: A publicação definitiva que sucede outra definitiva MUST ser apresentada pela causa,
   em texto derivado da cadeia e das **decisões** que a motivaram, na página e no documento. Citando

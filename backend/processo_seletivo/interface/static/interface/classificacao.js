@@ -38,11 +38,13 @@
     return dados.valor === "FIXED" && dados.quantidade ? frase + " de " + dados.quantidade : frase;
   }
 
-  /** O recurso com a frase do resumo do bloco; *admite* leva o prazo, quando há. */
+  /** O recurso com a frase da resposta marcada; *cabe* leva o prazo, quando há. Sem resposta, a
+      frase é a do grupo — "falta responder" (209, FR-11306) —, e não uma célula vazia: o marco que
+      cala não publica, e a linha tem de dizer isso antes da publicação. */
   function recurso(dados) {
     var frase = dados.resumo || "";
     if (dados.valor !== "admite" || !dados.prazo) return frase;
-    return frase + ", prazo de " + dados.prazo + (String(dados.prazo) === "1" ? " dia" : " dias");
+    return frase + ", em " + dados.prazo + (String(dados.prazo) === "1" ? " dia" : " dias");
   }
 
   /** Os critérios, na ordem que declaram: o sentido e o que comparam. Sem alvo, só o sentido. */
@@ -139,6 +141,7 @@
 
   function lerMarco(marco) {
     var escolha = marco.querySelector('[name$="-appealDeclaration"]:checked');
+    var grupoDoRecurso = marco.querySelector('fieldset[id$="-appealDeclaration"]');
     var tipoDoCorte = marco.querySelector('[name$="-cutTargetKind"]');
     return {
       codigo: valor(marco.querySelector('[name^="marco-"][name$="-code"]')),
@@ -151,7 +154,9 @@
       },
       recurso: {
         valor: escolha ? escolha.value : "",
-        resumo: escolha ? escolha.dataset.resumo || "" : "",
+        resumo: escolha
+          ? escolha.dataset.resumo || ""
+          : (grupoDoRecurso && grupoDoRecurso.getAttribute("data-resumo-nenhuma")) || "",
         prazo: valor(marco.querySelector('[name$="-appealDurationDays"]')),
       },
       criterios: [].map.call(marco.querySelectorAll("fieldset.criterio"), function (criterio) {

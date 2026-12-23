@@ -6,12 +6,13 @@ lista do que podia contestar sem uma data em lugar nenhum — e, encerrado o pra
 simplesmente desaparecia, sem que a pessoa soubesse que existiu.
 
 ```text
-janela declarada e aberta   a tela diz o instante em que ela fecha, e a peça diz de quando a quando
-janela não declarada        nenhuma data aparece — não há prazo a exibir nem a aplicar (FR-028)
+prazo declarado e aberto    a tela diz o instante em que ele fecha, e a peça diz de quando a quando
+marco sem resposta          o formulário não abre, e a peça antiga sem prazo não ganha data
 ```
 
-A distinção importa: data ausente porque o prazo passou e data ausente porque prazo nenhum existe
-são coisas diferentes, e a segunda é norma, não silêncio.
+A segunda linha mudou com a `209`: o marco que calava oferecia o formulário, sem data, e aceitava a
+interposição para sempre. Hoje ele é lido como o que nega (FR-11320); o que sobra do estado antigo
+são as peças já interpostas sem prazo, que continuam lidas como foram gravadas (FR-11325).
 """
 
 import re
@@ -24,6 +25,7 @@ from processo_seletivo.resultados.models import ResultadoEtapa
 from tests.fixtures.divulgacao import entrar_como_titular
 from tests.integration.recursos.test_janela import (
     JANELA_DE_CINCO,
+    SEM_RESPOSTA,
     interpor_como_titular,
     montar,
 )
@@ -91,16 +93,34 @@ def test_a_peca_mostra_de_quando_a_quando_o_prazo_ia(
 def test_sem_janela_declarada_nenhuma_data_de_prazo_aparece(
     client, gestor, api_client, manager_headers, process_payload
 ):
-    """FR-028 e SC-015: ausência de declaração não vira prazo inventado na tela."""
-    cenario = montar(gestor, api_client, manager_headers, process_payload, seed=173, codigo="0873")
+    """SC-015 e FR-11325: a peça interposta sem prazo, antes da `209`, não ganha prazo inventado.
+
+    E o formulário não abre mais para o marco que não respondeu (FR-11320): ele abria, sem data.
+    """
+    from tests.fixtures.recursos import interpor as gravar_peca
+
+    cenario = montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=173,
+        codigo="0873",
+        janela=SEM_RESPOSTA,
+    )
     inscricao = cenario["inscricoes"][0]
-    peca = interpor_como_titular(cenario, inscricao, chave="interpor-sem-janela-na-tela")
+    alvo = ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=cenario["etapa"])
+    peca = gravar_peca(
+        inscricao=inscricao,
+        versao=cenario["edital"].versoes_consolidadas.latest("materialized_at"),
+        resultado=alvo,
+    )
     entrar_como_titular(client, inscricao)
 
-    formulario = corpo(client.get(reverse("portal:recorrer", args=[inscricao.id])))
+    formulario = client.get(reverse("portal:recorrer", args=[inscricao.id]))
     comprovante = corpo(client.get(reverse("portal:recurso", args=[peca.id])))
 
-    assert "prazo" not in formulario.lower()
+    assert formulario.status_code == 302, "sem o que contestar, a tela volta ao acompanhamento"
     assert "Prazo recursal" not in comprovante
 
 

@@ -177,6 +177,7 @@ from processo_seletivo.editais.domain.validation import (
     ATO_DE_PUBLICACAO,
     CARACTERE_SEM_GRAFIA,
     CODIGOS_DA_NUMERACAO_DIGITADA,
+    RECURSO_SEM_RESPOSTA,
     REMISSAO_PELO_TITULO,
     fatos_do_conteudo_publicado,
     validate_for_publication,
@@ -284,7 +285,6 @@ from processo_seletivo.recursos.application import admitir as recursos_admitir
 from processo_seletivo.recursos.application import julgar as recursos_julgar
 from processo_seletivo.recursos.application import selectors as recursos_selectors
 from processo_seletivo.recursos.domain.elegibilidade import RAZOES, impedimento
-from processo_seletivo.recursos.domain.janela import janela_do_ato
 from processo_seletivo.recursos.models import AtoDeInstrucao, Recurso
 from processo_seletivo.requerimentos.domain import nomes as nomes_do_requerimento
 from processo_seletivo.resultados.application import consolidacao as consolidacao_app
@@ -1060,6 +1060,26 @@ def _ancora_da_secao(caminho, codigo, chaves_das_secoes):
     return f"#titulo-{chave}" if chave else None
 
 
+# O marco no caminho do achado do recurso sem resposta:
+# `…/classificationMilestones/id=<uuid>/appealWindow`.
+MARCO_DO_RECURSO = re.compile(r"/classificationMilestones/id=([^/]+)/appealWindow$")
+
+
+def _ancora_do_recurso(caminho, codigo):
+    """A pergunta do recurso **daquele marco**, para o impeditivo da `209` (FR-11310); senão `None`.
+
+    A etapa Classificação mostra um Perfil por vez (053), e o topo dela — o destino de toda
+    pendência de marco — deixaria a pessoa abrindo cartão por cartão atrás do marco que calou. A
+    âncora é a legenda da pergunta, que leva a identidade do marco; a vista do conjunto abre o
+    cartão que a contém. Só este código, como `_ancora_da_secao`: trocar o destino dos achados que
+    já existiam mudaria o que outras features prendem por teste. Achado da revisão do PR da `209`.
+    """
+    if codigo != RECURSO_SEM_RESPOSTA:
+        return None
+    encontrado = MARCO_DO_RECURSO.search(caminho or "")
+    return f"#recurso-do-marco-{encontrado.group(1)}" if encontrado else None
+
+
 def _destino(caminho, codigo=""):
     """A etapa onde o achado se resolve.
 
@@ -1258,7 +1278,11 @@ def _pendencias(edital, *, agora=None, ator=None, snapshot=None):
     }
     for item in achados:
         etapa, ancora, corrigivel = _destino(item.path, item.code)
-        ancora = _ancora_da_secao(item.path, item.code, chaves_das_secoes) or ancora
+        ancora = (
+            _ancora_da_secao(item.path, item.code, chaves_das_secoes)
+            or _ancora_do_recurso(item.path, item.code)
+            or ancora
+        )
         pendencias.append(
             {
                 "severidade": SEVERIDADE.get(str(item.severity), "informacao"),
@@ -12586,10 +12610,6 @@ def _renderizar_previa(request, ator, edital, ato, marco_id, *, erro="", status=
                 "confirmacao_da_previa": assinatura_da_previa(
                     ato=ato, publicacao_anterior=sucede, projecao=projecao
                 ),
-                # O campo da declaração só existe onde ela é exigida: onde há janela computável o
-                # sistema verifica, e oferecer o campo ali ensinaria a preenchê-lo sempre (FR-086).
-                # A janela é a da versão que o ato cita (RC-121), a mesma que a publicação confere.
-                "exige_declaracao": janela_do_ato(ato, marco_id) is None,
                 "chave_idempotencia": uuid4().hex,
                 "erro": erro,
             },
@@ -13019,9 +13039,6 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     "autoridade": unidades_selectors.autoridade_da_unidade(
                         autoridade, edital.institution_scope
                     ),
-                    # **Por recorte, e não por marco** (RC-121): o campo aparece quando algum ato
-                    # do alcance não tem janela computável, e cada item diz se a leva.
-                    "exige_declaracao": any(item["com_declaracao"] for item in a_praticar),
                     # **A chave nasce na conferência**, e não na confirmação: gerada a cada POST,
                     # um duplo clique seria um gesto novo, e os recortes seriam praticados de novo
                     # sob chaves novas — é a razão que o corte já registra (`R-5`).

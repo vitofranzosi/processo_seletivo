@@ -46,7 +46,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. As tare
 | Retificação homologada com vigência futura | T011 | por construção: o filtro é só a situação da Retificação |
 | Várias Retificações em curso | T011, T019 | `pendencias::test_homologada_impede_e_as_em_curso_so_advertem`, `::test_duas_homologadas_sao_dois_impedimentos` |
 | Marco que não admite recurso | T011 | `pendencias::test_marco_que_nao_admite_recurso_nao_impede_nem_adverte` |
-| Prazo de recurso não declarado ou não computável (D-002) | T011, T019 | `pendencias::test_prazo_nao_declarado_so_adverte` |
+| Prazo de recurso não declarado ou não computável (D-002) | T011, T019 | `pendencias::test_prazo_nao_declarado_so_adverte` *Superada pela `209` em 22/12/2026: os testes citados foram reescritos; ver a rastreabilidade dela.* |
 | Recurso não admitido ou decidido | T011 | `pendencias::test_recurso_indeferido_deixa_de_impedir` |
 | Recurso julgado com reavaliação determinada | T011 | `pendencias::test_reavaliacao_determinada_passa_a_impedir_no_lugar_do_recurso` |
 | Ato concorrente entre abrir a tela e confirmar | T013 | `concorrente::test_recurso_confirmado_antes_do_encerramento_o_impede`; `confirmacao::test_o_post_com_impedimento_devolve_409_com_a_lista_de_agora` |

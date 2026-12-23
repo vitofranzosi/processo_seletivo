@@ -79,6 +79,8 @@ def conteudo_com_marco(
             "tiebreakers": [criterio()] if criterios is None else criterios,
             # Corta sem governar Etapa (046, `FR-752`): sem regra, o Perfil não publica.
             "cutRule": corte_que_nao_governa(),
+            # Responde se cabe recurso (209, FR-11310): o marco que cala não publica.
+            "appealWindow": {"admits": False, "durationDays": None, "unit": "DIAS_CORRIDOS"},
         }
     ]
     return conteudo

@@ -307,7 +307,6 @@ def _frase_da_099(texto):
 TIPOS_NO_PROCESSO = frozenset(
     {
         p.PRAZO_RECURSAL_EM_CURSO,
-        p.PRAZO_RECURSAL_NAO_DECLARADO,
         p.RECURSO_AGUARDANDO,
         p.REAVALIACAO_PENDENTE,
         p.PROVIDENCIA_PENDENTE,

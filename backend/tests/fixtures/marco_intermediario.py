@@ -45,7 +45,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from tests.fixtures.autoridades import AUTORIDADE_DO_RESULTADO
 from tests.fixtures.corte import ENTREVISTA, MARCO, entrevistar, montar_cenario_do_corte, regra
-from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.edital import NAO_CABE_RECURSO, PROFILE_ID
 from tests.fixtures.mesa import concluir_como, distribuir_para
 from tests.fixtures.ocupacao import MODALIDADE_PPI, rascunho_com_quadro
 
@@ -87,6 +87,7 @@ def rascunho_do_900(cut=None):  # noqa: ARG001 — o corte do marco 1 é o deste
                 "governedStage": "NONE",
                 "continuation": "NONE",
             },
+            "appealWindow": dict(NAO_CABE_RECURSO),
         }
     )
     return base, pontuada
@@ -161,9 +162,6 @@ def _publicar(cenario, marco, natureza, *, chave="pub"):
             ),
             idempotency_key=f"{cenario['prefixo']}-{chave}-{marco[-4:]}-{lista}",
             correlation_id=CORRELACAO,
-            declaracao_de_encerramento=(
-                "O prazo recursal encerrou-se sem interposição." if natureza == "DEFINITIVA" else ""
-            ),
         )
 
 

@@ -44,6 +44,8 @@ def deferida(gestor, api_client, manager_headers, process_payload):
         codigo="0822",
         pontuacoes=("55.0000", "90.0000"),
         na_primeira_etapa=True,
+        # A outra inscrição também recorre, num dos casos: o prazo continua correndo.
+        prazo_aberto=True,
     )
     cenario = peca["cenario"]
     outra = cenario["inscricoes"][1]

@@ -26,6 +26,7 @@ from tests.fixtures.divulgacao import (
     pontuar,
     publicar_o_ato,
 )
+from tests.fixtures.edital import cabe_recurso
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -38,7 +39,14 @@ def cenario(gestor, api_client, manager_headers, process_payload):
     FR-013: o Resultado existe no banco e a ação não é oferecida.
     """
     cenario = montar_marco(
-        gestor, api_client, manager_headers, process_payload, seed=94, codigo="0794"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=94,
+        codigo="0794",
+        # Só se recorre com prazo aberto (209, FR-11321): o marco responde que cabe.
+        janela_recursal=cabe_recurso(),
     )
     cenario["inscricoes"] = pontuar(
         cenario, gestor, ["90.0000", "70.0000"], primeiro=941, sufixo="94"

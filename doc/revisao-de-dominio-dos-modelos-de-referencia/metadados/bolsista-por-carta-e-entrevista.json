@@ -139,7 +139,10 @@
         },
         "cadastro": "UNLIMITED",
         "convocacao": "PUBLICATION",
-        "recurso": null
+        "recurso": {
+          "admite": false,
+          "dias": null
+        }
       }
     },
     "etapas": {

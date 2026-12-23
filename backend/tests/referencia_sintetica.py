@@ -107,6 +107,9 @@ def _marco(identidade, codigo, nome, forma, etapas, corte):
         "rounding": {"scale": 2, "mode": "MEIO_PARA_CIMA"},
         "tiebreakers": [],
         "cutRule": corte,
+        # Todo marco responde se cabe recurso (209, FR-11310, FR-11343): o modelo que calasse
+        # geraria derivados que não publicam. Os dois respondem que não cabe.
+        "appealWindow": {"admits": False, "durationDays": None, "unit": "DIAS_CORRIDOS"},
     }
 
 
@@ -285,8 +288,8 @@ METADADOS = {
 VERSAO = VersaoDeReferencia(
     numero=1,
     lancada_em=date(2026, 12, 21),
-    resumo_do_conteudo="49932a4ba64724408825585cb4237b32f51cea33064358f5353d9afdae9f2cd5",
-    resumo_do_arquivo="18d03633cdd07636801fbe15e6fbe5db5c0b7836c537c426b2885e649c24a066",
+    resumo_do_conteudo="17393e510ed4de73db923e20a843ffa710ef328ed5cbca7ed04b12c8b33eb1d1",
+    resumo_do_arquivo="e5203e4b594e3f7e8cdaa6a107324d027ed87dba95763f432e73b57b5ea125fa",
     revisao_de_dominio=RevisaoDeDominio(
         quem="ninguém — modelo sintético de teste",
         papel="suíte de testes",

@@ -603,7 +603,13 @@ def _o_que_o_formulario_envia(html):
 def test_retificar_so_um_texto_emite_so_um_texto(
     client, seletor_ligado, api_client, manager_headers, process_payload
 ):
-    """SC-294: marcos sem janela e sem corte, Perfil sem reversão — e a descrição, só ela, muda."""
+    """SC-294: marcos sem corte, Perfil sem reversão — e a descrição, só ela, muda.
+
+    O marco também vinha sem a declaração de recurso. Desde a `209` a Retificação do marco que cala
+    é recusada até que ele responda (FR-11312), de modo que o cenário deixou de existir; que o
+    campo em branco não faz nascer declaração nenhuma está em
+    `test_retificar_janela_recursal.py::test_em_branco_nenhuma_declaracao_nasce`.
+    """
     from processo_seletivo.interface.retificacao import campos_editaveis
     from tests.fixtures.legado import publicar_como_acervo
     from tests.fixtures.snapshot import rascunho_completo
@@ -612,7 +618,6 @@ def test_retificar_so_um_texto_emite_so_um_texto(
     for perfil in rascunho["profiles"]:
         perfil["vacancyReversion"] = None
         for marco in perfil.get("classificationMilestones") or []:
-            marco["appealWindow"] = None
             marco["cutRule"] = None
     edital = publicar_como_acervo(
         api_client, manager_headers, process_payload, draft=rascunho, anexos=1

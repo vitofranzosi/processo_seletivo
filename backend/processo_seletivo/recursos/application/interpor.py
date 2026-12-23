@@ -131,9 +131,9 @@ def interpor(
             desfecho_publicado_da_etapa=desfecho_publicado,
             versao=versao,
             # **Gravada, e não recalculada depois** (FR-024). Recalcular na leitura responderia
-            # com a norma de hoje sobre um ato de ontem. `None` nos dois quando o Edital não
-            # declarou janela: a ausência é a afirmação certa — o sistema não inventa prazo, e a
-            # tempestividade volta a ser juízo de admissibilidade motivado (D-004, FR-028).
+            # com a norma de hoje sobre um ato de ontem. Os dois vêm sempre preenchidos desde a
+            # `209` (FR-11321): sem prazo que o sistema saiba contar, `_janela` recusa antes. As
+            # colunas continuam admitindo vazio pelas peças anteriores, e só por elas.
             janela_abriu_em=abriu,
             janela_fecha_em=fecha,
         )
@@ -170,8 +170,16 @@ def _gravar(**campos):
 NAO_PREVISTO = "appeal_not_provided"
 
 NAO_ADMITE = (
-    "O Edital declara que este resultado não admite recurso por esta via. Se você discorda do que "
-    "foi decidido, procure a comissão do certame."
+    "O Edital não prevê recurso contra este resultado pelo sistema. Se você discorda do que foi "
+    "decidido, procure a comissão do certame."
+)
+
+# **Não é a negativa** (209, FR-11322): nenhum prazo corre agora, e pode vir a correr — o marco
+# que admite recurso contra esta Etapa ainda não divulgou resultado. Dizer "o Edital não prevê"
+# aqui seria falso.
+SEM_PRAZO_ABERTO = (
+    "Não há prazo de recurso aberto para este resultado agora. O prazo é contado da divulgação do "
+    "resultado, conforme o Edital; acompanhe as publicações do certame."
 )
 
 FORA_DO_PRAZO = (
@@ -193,6 +201,9 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
     `declaracao_aplicavel`, e a Retificação que encurta ou retira não alcança o ato já divulgado.
     O vigente continua dizendo **quais** marcos enumeram a Etapa, que é estrutura e não se
     retifica, e a negativa do marco que ainda não divulgou nada, onde não há ato a citar.
+
+    **O marco sem resposta conta como o que nega** (209, FR-11320): `admite_recurso` responde
+    `False` para a ausência, e é daqui que a interposição, a oferta da ação e o parecer a herdam.
     """
     from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
     from processo_seletivo.divulgacao.application.selectors import vigente_do_marco
@@ -240,6 +251,8 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
             for marco in perfil.get("classificationMilestones") or []
             if str(resultado.etapa_id) in efeito_do_desfecho.etapas_lidas_pelo_marco(marco, etapas)
         ]
+        if not marcos:
+            marcos = _marcos_que_divulgaram_a_etapa(inscricao, resultado)
 
     janelas, negados = [], []
     for marco_id in marcos:
@@ -256,7 +269,7 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
         declaracao = declaracao_aplicavel(
             declaracao_do_marco(citado, marco_id), declaracao_do_marco(conteudo, marco_id)
         )
-        negados.append(admite_recurso(declaracao) is False)
+        negados.append(not admite_recurso(declaracao))
         computada = (
             janela_da_publicacao_divulgada(divulgada, conteudo=citado, vigente=conteudo)
             if divulgada is not None
@@ -267,6 +280,45 @@ def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
     if resultado is not None and publicacao is None:
         _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados)
     return janelas, bool(negados) and all(negados)
+
+
+def _marcos_que_divulgaram_a_etapa(inscricao, resultado):
+    """Os marcos que leem a Etapa **na versão que a divulgação vigente deles citou**.
+
+    Só quando o conteúdo vigente não tem marco nenhum lendo a Etapa — o marco que uma Retificação
+    removeu depois de divulgar. O Resultado continua visível ao titular, porque a visibilidade lê a
+    versão citada (`resultados_visiveis`), e a divulgação continua valendo com o prazo que citou.
+    Até a `209` o caso passava sem ser visto: sem marco não havia janela, e a peça nascia sem
+    prazo. Com a recusa do recurso sem prazo (FR-11321), o candidato seria recusado **dentro** do
+    prazo que o ato divulgado lhe deu. Achado da revisão do PR da `209`.
+
+    Uma consulta, e só neste caso: o caminho comum não a paga.
+    """
+    from processo_seletivo.divulgacao.models import PublicacaoResultado
+    from processo_seletivo.recursos.application.selectors import conteudos_citados
+    from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
+
+    publicacoes = list(
+        PublicacaoResultado.objects.filter(
+            edital_id=inscricao.edital_id,
+            perfil_id=inscricao.profile_id,
+            sucessoras__isnull=True,
+        ).only("ato_id", "marco_id")
+    )
+    citados = conteudos_citados(publicacoes) if publicacoes else {}
+    achados = []
+    for publicacao in publicacoes:
+        citado = citados.get(publicacao.ato_id) or {}
+        etapas = {str(item.get("id")): item for item in citado.get("stages") or []}
+        for perfil in citado.get("profiles") or []:
+            if str(perfil.get("id")) != str(inscricao.profile_id):
+                continue
+            for marco in perfil.get("classificationMilestones") or []:
+                if str(marco.get("id")) == str(publicacao.marco_id) and str(
+                    resultado.etapa_id
+                ) in efeito_do_desfecho.etapas_lidas_pelo_marco(marco, etapas):
+                    achados.append(str(publicacao.marco_id))
+    return list(dict.fromkeys(achados))
 
 
 def _desfecho_publicado_na_preliminar(resultado, *, primeira=False):
@@ -317,23 +369,25 @@ def _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados):
 
 
 def _janela(inscricao, publicacao, resultado, agora):
-    """A janela que se grava na peça — e a recusa quando **todas** as pertinentes fecharam.
+    """A janela que se grava na peça — e a recusa quando nenhuma está aberta.
 
-    Nenhuma janela declarada devolve `(None, None)`, e a interposição segue: sem norma não há prazo,
-    e inventá-lo seria o sistema legislando (FR-028).
+    **Sem prazo que o sistema saiba contar, não se interpõe** (209, FR-11321, D-004). Até a `209`,
+    nenhuma janela declarada devolvia `(None, None)` e a interposição seguia — sem prazo, contra o
+    preliminar, contra o definitivo e depois do encerramento (018, FR-028). Era a regra, e não um
+    defeito; o defeito era ela ser o padrão da tela.
     """
     janelas, so_negativas = _janelas_pertinentes(inscricao, publicacao, resultado, agora)
     if so_negativas:
-        # **`admits: false` é norma, e não silêncio** (FR-113). Tratá-lo como ausência
-        # transformaria "este marco não admite recurso" em "cabe recurso para sempre" — o oposto do
-        # que o Edital publicou.
+        # **`admits: false` é norma** (FR-113), e o marco sem resposta é lido como ela (209,
+        # FR-11320): os dois recusam, pela mesma razão — "cabe recurso para sempre" não é o que
+        # Edital nenhum publicou.
         #
         # **Código próprio, e não o da janela encerrada**: um só obrigaria quem recebe a ler a
         # mensagem para distinguir "chegue mais cedo" de "não é por aqui", e as duas orientações são
         # opostas. A recusa nomeia a norma, porque é ela que a pessoa tem direito de conferir.
         raise DomainError(NAO_PREVISTO, NAO_ADMITE, 422)
     if not janelas:
-        return None, None
+        raise DomainError(NAO_PREVISTO, SEM_PRAZO_ABERTO, 422)
 
     abertas = [(abre, fecha) for abre, fecha in janelas if agora <= fecha]
     if abertas:
@@ -554,13 +608,13 @@ def objetos_recorriveis(inscricao):
 
 
 def _fecha_em(inscricao, publicacao, resultado, agora):
-    """Quando o prazo daquele objeto fecha — `None` quando não há janela declarada.
+    """Quando o prazo daquele objeto fecha — `None` quando nenhum prazo corre.
 
     **É a mesma escolha da interposição**, e tem de ser: mostrar uma data e aceitar até outra faria
     a tela mentir. Entre janelas abertas vale a mais generosa, porque é ela que a FR-027 aplica.
 
-    Sem declaração não há data a exibir, e `None` aqui não é "não sei": é a FR-028 dizendo que
-    prazo nenhum existe para exibir ou aplicar.
+    Quem oferece a ação é `_no_prazo`, e ele só a oferece com prazo aberto (209, FR-11321): na
+    lista de `objetos_recorriveis`, este valor nunca é `None`.
     """
     janelas, so_negativas = _janelas_pertinentes(inscricao, publicacao, resultado, agora)
     if so_negativas or not janelas:
@@ -588,13 +642,15 @@ def situacao_do_prazo(inscricao, *, publicacao=None, resultado=None, agora=None)
     encerrou" sobre um marco que nunca admitiu recurso seria a tela mentindo com precisão.
 
     ```text
-    aberto        há janela aberta, ou não há janela declarada — recorrer é possível
-    encerrado     havia janela, e ela fechou
-    nao_admitido  o Edital declarou que aquele marco não admite recurso por esta via
+    aberto        há prazo aberto, ou ele ainda vai abrir — o marco que admite não divulgou
+    encerrado     havia prazo, e ele fechou
+    nao_admitido  o Edital não admite recurso contra aquilo pelo sistema — ou não respondeu
     ```
 
-    A ausência de janela declarada responde **aberto**, e é o mesmo que `_no_prazo` já responde: sem
-    norma não há prazo a aplicar, e é o comportamento de todo Edital anterior ao degrau 8.
+    **O marco sem resposta responde `nao_admitido`** (209, FR-11323): era "aberto", pela mesma
+    regra que aceitava a interposição sem prazo. O caso sem janela que continua "aberto" é outro,
+    e raro: nenhum prazo corre **ainda**, porque o marco que admite recurso contra a Etapa não
+    divulgou resultado. Ali o prazo não fechou, e o parecer não tem por que sair.
 
     Deriva do mesmo cálculo que a interposição faz, e não de um segundo: o parecer aparece
     *enquanto recorrer for possível*, e computar essa data por outra conta faria a tela do candidato
@@ -620,12 +676,12 @@ def _no_prazo(inscricao, publicacao, resultado, agora):
     """Se ainda cabe recorrer deste objeto **hoje**, pela janela declarada.
 
     **A ação não é oferecida quando a interposição não é possível** (FR-013): um botão que sempre
-    recusa ensina a pessoa a desconfiar da tela. Sem janela declarada não há prazo a aplicar, e a
-    resposta é sim — que é o comportamento de todo Edital anterior ao degrau 8.
+    recusa ensina a pessoa a desconfiar da tela. Sem prazo aberto a resposta é não (209, FR-11321)
+    — era sim, e era por aqui que o Edital calado oferecia "Recorrer de um resultado" sem data.
     """
     if resultado is None and publicacao is None:
         return False
     janelas, so_negativas = _janelas_pertinentes(inscricao, publicacao, resultado, agora)
     if so_negativas:
         return False
-    return not janelas or any(agora <= fecha for _abre, fecha in janelas)
+    return any(agora <= fecha for _abre, fecha in janelas)

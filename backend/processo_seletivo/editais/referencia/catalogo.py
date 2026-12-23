@@ -270,7 +270,11 @@ BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
     ancora="6fde5fc2-dabb-4fdf-962e-ad1a171a55b4",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=1,
+    # **A versão 2 só responde o recurso** (209, FR-11340). A 1 trazia o marco calado — o que o
+    # registro da revisão dizia em prosa, "sem fase de recurso", o arquivo não dizia —, e todo
+    # derivado dela oferecia recurso sem prazo. A publicação passou a recusar o marco que cala, e
+    # a 2 declara que não cabe. A 1 fica, intocada: versão lançada não se edita.
+    atual=2,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -282,6 +286,29 @@ BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
                 papel=_PAPEL,
                 quando=date(2026, 12, 21),
                 o_que=f"{_REGISTROS}/bolsista-por-carta-e-entrevista.md (C-1 a C-5, M8-1 a M8-8)",
+            ),
+            conferencia=(
+                ("carta de apresentação não pontuada", _CONFIRMADA),
+                ("declaração da chefia imediata só de servidor", _CONFIRMADA),
+                ("comprovantes dos requisitos num documento genérico", _CONFIRMADA),
+                ("faixas qualitativas na descrição do critério", _CONFIRMADA),
+            ),
+        ),
+        VersaoDeReferencia(
+            numero=2,
+            lancada_em=date(2026, 12, 22),
+            resumo_do_conteudo="22f8c3979050fdf269003f90af6d2294b6c832b9b8e71f61bff09ba490bea141",
+            resumo_do_arquivo="5ba835851d2f767a13d1c30234854d54e036166784caa4956f2b89baa4f8fdf4",
+            # A aprovação desta versão não é a de 21/12: ela é o merge da `209`, e sem ele esta
+            # entrada não chega ao catálogo.
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=(
+                    "Claude (agente), que a propôs em 22/12/2026; aprovada pelo usuário ao "
+                    "mergear a spec 209"
+                ),
+                papel="revisão de domínio de uma pergunta — o recurso —, com a prévia do derivado",
+                quando=date(2026, 12, 22),
+                o_que=f"{_REGISTROS}/bolsista-por-carta-e-entrevista-v2.md (M8-9)",
             ),
             conferencia=(
                 ("carta de apresentação não pontuada", _CONFIRMADA),

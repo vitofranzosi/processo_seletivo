@@ -356,6 +356,9 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
   ele admite recurso e a duração em dias corridos.
 - **FR-787**: A janela que nasce por Retificação MUST admitir recurso. Declarar *"não admite"* onde o
   Edital não declarava janela MUST ser recusado, com a razão (`D-003`).
+  *Superada pela `209` em 22/12/2026:* a declaração nasce com qualquer das duas respostas. O marco que
+  calava passou a ser lido como o que nega, e negar por Retificação deixou de retirar (FR-11313 da
+  `209`).
 
 ### A regra de corte
 
@@ -504,6 +507,10 @@ Decidido pelo usuário em 26/09. A razão que o contrato dá para a janela nasce
 grave do que retirar"*. Uma janela que nasce com *"não admite"* retira: faz a interposição devolver
 *"recurso não previsto"* onde antes havia silêncio, que era juízo humano de tempestividade. A restrição
 sai da razão que já está escrita, e não de uma nova.
+
+*Superada pela `209` em 22/12/2026, por decisão do usuário:* o silêncio deixou de ser juízo de
+tempestividade — é lido como "recurso não previsto", e nenhum ato o publica. A premissa desta decisão
+não vale mais, e a janela nasce com qualquer das duas respostas.
 
 ### D-004 — O critério de desempate entra
 

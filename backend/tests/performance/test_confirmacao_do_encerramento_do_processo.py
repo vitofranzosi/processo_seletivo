@@ -60,8 +60,12 @@ def consultas(processo):
 #
 # 158 e 155 desde a `208` (FR-11234, FR-11236): as renúncias à espera de registro, lidas por
 # conjunto uma vez no relatório e outra entre as aptas à formalização — duas por Edital.
-ORCAMENTO_DE_UM = 158
-POR_EDITAL = 155
+#
+# 149 e 146 desde a `209` (FR-11324): a advertência do prazo de recurso não declarado saiu — o
+# marco que cala é lido como o que nega, e não há recurso que possa chegar depois. Eram a publicação
+# vigente e o conteúdo que ela cita, lidos de novo por recorte divulgado; nove consultas por Edital.
+ORCAMENTO_DE_UM = 149
+POR_EDITAL = 146
 
 
 @pytest.mark.parametrize("escala", [1, 10])

@@ -625,8 +625,9 @@ def _leitura_do_marco(marco, perfil, snapshot):
     deste rascunho vai imprimir; o rótulo continua o do campo, que é a palavra da equipe (R-004).
     O empate, a continuação e a habilitação tinham aqui redação própria enquanto o documento os
     calava; o documento passou a imprimi-los, e as frases moram lá. O que a conferência ainda
-    acrescenta é o silêncio dito como silêncio ("nada declarado") e a Etapa que o corte alimenta
-    quando não há nenhuma — que o documento cala de propósito, e quem submete precisa ver.
+    acrescenta é a falta dita como falta — o recurso que o marco ainda não respondeu (209,
+    FR-11309) — e a Etapa que o corte alimenta quando não há nenhuma, que o documento cala de
+    propósito e quem submete precisa ver.
 
     **Sem a denominação e sem o código**, que viajam à parte: os dois nascem do Perfil (030,
     FR-420), e deixá-los aqui faria dois marcos com a mesma regra parecerem diferentes só porque
@@ -700,7 +701,9 @@ def _leitura_do_marco(marco, perfil, snapshot):
         )
     # "deste marco" no lugar do nome (067, D-012): a denominação está na linha de cima, e com o nome
     # na frase cada Perfil seria um grupo — o que a nota abaixo, sobre a denominação, já recusa.
-    pares.append(("Recurso", frase_do_recurso(marco, objeto="deste marco") or "nada declarado"))
+    # **"Falta responder", e não "nada declarado"** (209, FR-11309): calar deixou de ser resposta,
+    # e a linha que o dizia como se fosse lia-se como estado legítimo na tela de quem submete.
+    pares.append(("Recurso", frase_do_recurso(marco, objeto="deste marco") or RECURSO_A_RESPONDER))
     regra = marco.get("cutRule")
     if isinstance(regra, dict):
         # A unidade do corte, como o documento a imprime (K1 a K10): o corte, o empate, os suplentes
@@ -722,8 +725,8 @@ def _leitura_do_marco(marco, perfil, snapshot):
             )
         )
         # Logo depois do corte, e sem par quando não declarados: "esse número" é o que ele acabou
-        # de dizer, e a ausência impede a publicação (FR-182, FR-226) — "nada declarado" aqui
-        # leria como o silêncio legítimo do recurso, que não é.
+        # de dizer, e a ausência impede a publicação (FR-182, FR-226); a pendência da etapa a
+        # nomeia.
         empate = EMPATE_NO_CORTE_2.get(regra.get("tieOutcome"), "")
         if not declara_sorteio and empate:
             pares.append(("Empate no corte", empate))
@@ -745,6 +748,8 @@ def _leitura_do_marco(marco, perfil, snapshot):
 
 #: O tempo que a comissão terá, dito antes de publicar (207, FR-11123). Não é campo do Edital.
 PARA_CONGELAR = "Tempo para congelar a relação"
+# O que a linha do recurso diz do marco que ainda não respondeu (209, FR-11309).
+RECURSO_A_RESPONDER = "falta responder se cabe recurso — o Edital não publica sem a resposta"
 
 
 def _janela_para_congelar(metodo, snapshot):

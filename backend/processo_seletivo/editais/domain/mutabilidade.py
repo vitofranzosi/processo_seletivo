@@ -662,8 +662,9 @@ PODE_PASSAR_A_EXISTIR: dict[tuple[str, str], tuple[bool, str]] = {
     ),
     ("classificationMilestones", "appealWindow"): (
         True,
-        "Declarar janela onde não havia **concede** prazo, e conceder é menos grave do que "
-        "retirar: quem já tinha o direito de recorrer continua tendo.",
+        "O marco publicado sem dizer se cabe recurso passa a dizê-lo por Retificação, com "
+        "qualquer das duas respostas: o que cala já é lido como o que nega, e nenhum ato o "
+        "publica mais (209).",
     ),
     # **Pode, e a `021` existe para isso.** A matriz propôs o contrário — "um marco que não
     # declarou método não sorteia" —, e a FR-014 da `021` decide ao contrário com uma razão que a

@@ -76,8 +76,9 @@ class Recurso(models.Model):
         on_delete=models.PROTECT,
     )
     versao = models.ForeignKey(VersaoConsolidada, on_delete=models.PROTECT, related_name="recursos")
-    # Os dois juntos são "havia prazo, e era este". Nulos quando o Edital não declarou janela: o
-    # sistema não inventa prazo, e a ausência é a afirmação certa (FR-028).
+    # Os dois juntos são "havia prazo, e era este". Nulos só nas peças anteriores à `209`,
+    # interpostas quando o marco que calava aceitava recurso sem prazo (018, FR-028): desde ela só
+    # se interpõe com prazo aberto, e toda peça nova os grava (209, FR-11321, FR-11325).
     janela_abriu_em = models.DateTimeField(null=True, blank=True)
     janela_fecha_em = models.DateTimeField(null=True, blank=True)
 
