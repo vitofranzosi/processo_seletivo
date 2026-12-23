@@ -122,7 +122,7 @@ class TestAConvocacaoDaPropriaPessoa:
         assert "Você foi convocada(o)" not in pagina
         # O formato único do prazo (FR-3747 da `118`).
         assert vencimento.strftime("%d/%m/%Y, às %Hh%M") in pagina
-        assert "O que você precisa fazer" in pagina
+        assert "Seu próximo passo" in pagina
 
     def test_com_o_prazo_correndo_o_cartao_diz_a_data_o_dia_e_a_contagem(
         self, client, certame, gestor, settings
@@ -351,7 +351,6 @@ ORDEM_DA_CHAMADA = (
     'class="motivo-da-chamada"',
     'class="cartao-do-prazo"',
     'id="o-que-fazer-titulo"',
-    'class="resumo-da-chamada"',
     'class="acao-da-chamada"',
     'class="consequencia"',
     'class="ressalva"',
@@ -573,17 +572,17 @@ def _frases_da_sc_1150(letra):
     return {
         "C1": [
             "Você tem uma convocação!",
-            "O que você precisa fazer",
+            "Seu próximo passo",
             "Prazo desta convocação",
-            "Você ainda precisa enviar 4 documentos e preencher o Requerimento de Matrícula.",
+            "Enviar 4 documentos e preencher o Requerimento de Matrícula",
             "Ver o que preciso fazer",
             *aberta,
         ],
         "F": [
             "Você tem uma convocação!",
-            "O que você precisa fazer",
+            "Seu próximo passo",
             "Prazo desta convocação",
-            "Você ainda precisa corrigir 1 documento e enviar 1 documento.",
+            "Corrigir 1 documento e enviar 1 documento",
             "Ver o que preciso fazer",
             "Conferido",
             *aberta,

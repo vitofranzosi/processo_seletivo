@@ -21,6 +21,7 @@ import re
 import pytest
 from django.urls import reverse
 
+from processo_seletivo.convocacao.domain import o_que_fazer
 from processo_seletivo.portal import obrigacoes, situacao
 from tests.interface.test_portal_convocacao import entrar_como
 
@@ -132,11 +133,11 @@ def test_t_le_acompanhar_o_prazo_a_conclusao_e_nenhuma_acao(client, fx):
     assert ADVERTENCIA not in texto
 
 
-def test_t_no_acompanhamento_nada_por_enquanto_e_a_conclusao(client, fx):
-    """Cenário 2 da US1: *"Nada por enquanto."*, a frase de conclusão, o prazo, sem advertência."""
+def test_t_no_acompanhamento_aguardar_a_analise_e_a_conclusao(client, fx):
+    """Cenário 2 da US1, pela 214 (FR-11821): a ação da página, a conclusão e o prazo."""
     texto = _texto(_situacao(_main(client, _montar(fx, "E"), "portal:acompanhamento")))
 
-    assert f"{situacao.NADA_POR_ENQUANTO} {obrigacoes.FRASE_DE_CONCLUSAO}" in texto
+    assert f"{o_que_fazer.AGUARDAR_A_ANALISE} {obrigacoes.FRASE_DE_CONCLUSAO}" in texto
     assert "Prazo desta convocação:" in texto
     assert ADVERTENCIA not in texto
 

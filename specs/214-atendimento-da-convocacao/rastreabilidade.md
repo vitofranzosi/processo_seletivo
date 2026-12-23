@@ -18,6 +18,11 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | FR-11813 | T015 | unidade |
 | FR-11814 | T010 | testes de hoje da `118`, `121` e `150` |
 | FR-11815 | T022 | SC-5606 |
+| FR-11816, FR-11819 | T025, T026 | SC-5610, M-27 |
+| FR-11817, FR-11818, FR-11820 | T025, T027 | matriz |
+| FR-11821 | T028 | CA-F1 |
+| FR-11822 | T029 | os testes da Entrega A, sem mudança |
+| FR-11823 | T025, T029 | em todos os cenários da jornada |
 | FR-11830 a FR-11835 | T034, T035, T036, T038 | CA-C1 a CA-C5, E2E-1, E2E-5, E2E-6 |
 | FR-11836 | T037 | CA-C8, E2E-9 |
 | FR-11837 a FR-11839 | T004, T031, T032 | CA-C6, CA-C7, CA-C9 |
@@ -38,6 +43,10 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | FR-11877, FR-11878 | T064 | conferência |
 | FR-11879 | T068 | CA-F7, E2E-10 |
 | FR-11880 | T060, T066 | CA-U9 |
+| FR-11881 | T073, T075 | CA-F9, M-24 a M-26 |
+| FR-11882 | T074 | CA-F9 |
+| FR-11883, FR-11884 | T073 | CA-F10 |
+| FR-11885 | nenhuma | cumprida pela `217` |
 | FR-11890 | T042 | CA-F8 |
 | FR-11891 | T065 | versão 1 igual |
 | FR-11892 | T039 | conferência da regularização |
@@ -50,6 +59,7 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | UX-3405 | T006 | varreduras |
 | UX-3406 | T038 | CA-C5 |
 | UX-3407 | T064 | CA-U8 |
+| UX-3409 | T027 | capturas |
 | UX-3408 | T017, T081 | capturas ao lado dos protótipos |
 | SC-5600 | T023 | matriz |
 | SC-5601, SC-5605 | T034 | CA-C1, CA-C2 |
@@ -60,6 +70,17 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | SC-5607 | T086 | com pessoas |
 | SC-5608 | T053, T054 | E2E-7 |
 | SC-5609 | T068, T069 | E2E-10 |
+| SC-5610 | T025, T029, T075 | a matriz inteira |
+
+## Os testes da Entrega A2
+
+| Arquivo | O que prende |
+|---|---|
+| `tests/unit/portal/test_atendimento.py` | FR-11816 a FR-11820 e SC-5610: título, rótulo, nome do passo, com quem está, o que vem depois, sem informação e só condicional |
+| `tests/unit/portal/test_situacao_da_inscricao.py` | FR-11821, e a FR-11819 no acompanhamento |
+| `tests/interface/test_portal_atendimento.py` | FR-11820 e FR-11821: o mesmo título nas duas telas, o protocolo escrito e a frase do trecho só na página; FR-11823 |
+| `tests/interface/test_portal_jornada_consolidada.py` | FR-11822: situação, links, envio e recusa sem mudança |
+| `tests/navegador/test_jornada_do_atendimento.py` | UX-3409: o título na primeira tela a 375 px, e as quatro larguras |
 
 ## Os testes da Entrega A
 

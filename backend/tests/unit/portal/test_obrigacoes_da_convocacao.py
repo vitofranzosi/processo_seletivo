@@ -320,8 +320,7 @@ def test_a_ordem_e_pendencia_depois_o_que_falta_depois_o_requerimento():
     # Um link só, que só navega: "Ver o que preciso fazer" (121, FR-3863, revendo a FR-3736 da 118).
     assert projetada.acao == o.AcaoDaChamada("Ver o que preciso fazer", f"item-{corrigir.item.id}")
     assert projetada.frase_de_estado == (
-        "Você ainda precisa corrigir 1 documento, enviar 2 documentos e preencher o "
-        "Requerimento de Matrícula."
+        "Corrigir 1 documento, enviar 2 documentos e preencher o Requerimento de Matrícula"
     )
 
 
@@ -355,7 +354,7 @@ def test_so_o_requerimento_a_preencher_leva_ao_requerimento():
     """121, FR-3863, SC-1151: o Requerimento, quando ele é a única tarefa. Antes da 121 o botão
     sumia justamente aí, porque a âncora só olhava documentos."""
     projetada = projetar([lido(nomes.ITEM_RECEBIDO)], requerimento=disp())
-    assert projetada.frase_de_estado == "Você ainda precisa preencher o Requerimento de Matrícula."
+    assert projetada.frase_de_estado == "Preencher e enviar o Requerimento de Matrícula"
     assert projetada.acao == o.AcaoDaChamada("Ver o que preciso fazer", "requerimento-a-preencher")
     assert projetada.requerimento_a_preencher_na_chamada
     assert projetada.tem_bloco_que_falta
@@ -365,7 +364,7 @@ def test_so_o_requerimento_a_preencher_leva_ao_requerimento():
 def test_so_o_que_falta_enviar_leva_ao_primeiro_cartao():
     pendente = lido(nomes.ITEM_PENDENTE, apresentado=False)
     projetada = projetar([pendente])
-    assert projetada.frase_de_estado == "Você ainda precisa enviar 1 documento."
+    assert projetada.frase_de_estado == "Enviar 1 documento"
     assert projetada.acao.ancora == f"item-{pendente.item.id}"
 
 
@@ -780,7 +779,8 @@ class TestAAcao:
         projetada = projetar([lido(nomes.ITEM_RECEBIDO), lido(nomes.ITEM_CONFORME)])
 
         assert projetada.acao is None
-        assert projetada.resumo_do_que_falta == o.FRASE_DE_CONCLUSAO
+        assert projetada.titulo_do_que_falta == ""
+        assert projetada.frase_de_conclusao == o.FRASE_DE_CONCLUSAO
 
     @pytest.mark.parametrize(
         "momento", [o.ENCERRADA_PELO_PRAZO, o.ENCERRADA_PELO_PROCESSO, o.DECIDIDA]
@@ -790,7 +790,7 @@ class TestAAcao:
         projetada = projetar([lido(nomes.ITEM_A_APRESENTAR)], momento, requerimento=disp())
 
         assert (projetada.cartao, projetada.acao) == (None, None)
-        assert (projetada.ressalva, projetada.andamento, projetada.resumo_do_que_falta) == (
+        assert (projetada.ressalva, projetada.andamento, projetada.titulo_do_que_falta) == (
             "",
             (),
             "",

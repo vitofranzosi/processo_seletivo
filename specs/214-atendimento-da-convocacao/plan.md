@@ -105,11 +105,14 @@ migration de `avisos` e os testes puros. **Não pode:** o que tem ◆.
 
 ## Ordem de entrega
 
-Três PRs, cada um útil sozinho:
+Quatro PRs, cada um útil sozinho:
 
-1. **A — A página que conduz** (US1 e US4).
-2. **B — O aviso** (US2, US5 e a parte do aviso na US6).
-3. **C — A orientação** (US3 e o resto da US6).
+1. **A — A página que conduz** (US1 e US4). **Entregue** no PR 711.
+2. **A2 — O próximo passo** (US1 e US4, emenda de 23/12/2026): título, o que vem depois e nomes dos passos. Sem migration. **Implementada** em 23/12/2026.
+3. **B — O aviso** (US2, US5 e a parte do aviso na US6).
+4. **C — A orientação**, com o tipo (US3 e o resto da US6).
+
+Depois da C, a [`217`](../217-comunicacao-e-atendimento-da-convocacao/plan.md).
 
 A antes de B porque o e-mail leva à página. Se um certame real convocar por publicação antes da A, a B pode ir primeiro: o
 texto dela já depende só de `o_que_fazer.py`.

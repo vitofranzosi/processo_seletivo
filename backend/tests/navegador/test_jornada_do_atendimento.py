@@ -29,7 +29,8 @@ LARGURAS = {
 }
 #: (cenário, o rótulo da ação principal ou `None`)
 CASOS = {
-    "externo": "Ver o Edital publicado",
+    # Com canal cadastrado, o próximo passo é perguntar, e o Edital é link (FR-11820).
+    "externo": None,
     "externo-vencido": None,
     "externo-aceito": None,
     "externo-encerrado": None,
@@ -72,6 +73,10 @@ def test_a_pagina_nas_quatro_larguras(tela, fx, letra):
             acoes = chamada.locator("a.principal")
             rotulo = CASOS[letra]
             expect(acoes).to_have_count(1 if rotulo else 0)
+            if largura == 375:
+                # A ação é o título: ela se lê sem rolar, com botão ou sem (UX-3401, UX-3409).
+                titulo = chamada.locator("#o-que-fazer-titulo").bounding_box()
+                assert titulo["y"] + titulo["height"] <= CELULAR["height"], titulo
             if rotulo:
                 expect(acoes).to_have_text(rotulo)
                 if largura == 375:

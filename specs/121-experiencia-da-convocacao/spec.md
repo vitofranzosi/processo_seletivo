@@ -407,8 +407,14 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   comunicação não enviada, o cartão diz só a frase da FR-3749 da `118`; sem vencimento, só a frase da
   FR-3737 da `118` para esse caso. A correção é dita no próprio cartão (FR-3869). O cartão MUST NOT
   encolher a tipografia em tela estreita: a primeira tela cabe pela ordem, e não pelo tamanho (D-006).
-- **FR-3862**: O **resumo do que falta** MUST ser a frase da linha 4 da FR-3730 da `118` (*"Você ainda
-  precisa ‹tarefas›."*, na ordem da FR-3726); sem tarefa, a frase de conclusão da FR-3728 da `118`.
+- **FR-3862** *(revista pela `214` em 2026-12-23, na Entrega A2, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  O que falta MUST ser o **título** do bloco *o que fazer*, na ordem da FR-3726 da `118`: *"Corrigir 1 documento e
+  enviar 2 documentos"* (FR-11816 da `214`). MUST NOT haver frase que o repita. Sem tarefa, a frase de conclusão da
+  FR-3728 da `118` vem abaixo do título.
+
+  > **Redação anterior à `214`, preservada:**
+  > O **resumo do que falta** MUST ser a frase da linha 4 da FR-3730 da `118` (*"Você ainda precisa ‹tarefas›."*, na
+  > ordem da FR-3726); sem tarefa, a frase de conclusão da FR-3728 da `118`.
 - **FR-3863**: Com tarefa, a **ação principal** MUST ser **um** link, *"Ver o que preciso fazer"*,
   que leva à **primeira tarefa na ordem da FR-3726 da `118`** — a pendente antes da que falta, e o
   Requerimento quando ele for a única. Ela MUST ser o primeiro controle do conteúdo da página depois

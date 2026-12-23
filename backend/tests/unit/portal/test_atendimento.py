@@ -17,7 +17,7 @@ from tests.unit.portal.test_obrigacoes_da_convocacao import VENCIMENTO, disp, li
 EM_CURSO = nomes.CONVOCADO_PRAZO_EM_CURSO
 NAO_INICIADO = nomes.CONVOCADO_PRAZO_NAO_INICIADO
 VENCIDO = nomes.CONVOCADO_VENCIMENTO_DECORRIDO
-INSCRICAO = SimpleNamespace(id=uuid.uuid4(), edital_id=uuid.uuid4())
+INSCRICAO = SimpleNamespace(id=uuid.uuid4(), edital_id=uuid.uuid4(), protocolo="INS-0801")
 FALTA = nomes.ITEM_A_APRESENTAR
 RECEBIDO = nomes.ITEM_RECEBIDO
 
@@ -35,8 +35,19 @@ CONTEUDO = {
 }
 
 
+CANAL = "selecao@exemplo.test"
+
+
 def ler(
-    itens=None, *, politica=None, estado=EM_CURSO, especie=None, final="", conteudo=None, **kwargs
+    itens=None,
+    *,
+    politica=None,
+    estado=EM_CURSO,
+    especie=None,
+    final="",
+    conteudo=None,
+    canal=CANAL,
+    **kwargs,
 ):
     """O atendimento, montado como a view o monta."""
     momento = o.ABERTA
@@ -63,6 +74,7 @@ def ler(
         status_do_processo=final,
         conteudo=conteudo,
         rotulo_do_desfecho="Vaga aceita" if especie else "",
+        canal=canal,
     )
 
 
@@ -131,32 +143,35 @@ def celula(request):
 def frases(lido_):
     passos = " ".join(f"{p.nome} {p.estado} {p.detalhe}" for p in lido_.passos)
     elos = " ".join(e.rotulo for e in (lido_.acao, *lido_.secundarios) if e)
-    return " ".join((lido_.titulo_do_bloco, *lido_.frases, lido_.proximo_passo, passos, elos))
+    return " ".join(
+        (lido_.titulo_do_bloco, *lido_.frases, *lido_.depois, lido_.proximo_passo, passos, elos)
+    )
 
 
 def test_a_situacao_e_sua_parte(celula):
     """FR-11801 e FR-11805, pela primeira linha que vale."""
     lido_, situacao, sua_parte = celula
     assert lido_.situacao == situacao
-    assert lido_.passos[1].estado == sua_parte
+    assert lido_.passos[1].estado.removesuffix(a.COM_VOCE) == sua_parte
 
 
 def test_quatro_passos_e_no_maximo_um_atual(celula):
     lido_, _, _ = celula
-    assert [p.nome for p in lido_.passos] == [
+    nomes_dos_passos = [p.nome for p in lido_.passos]
+    assert [nomes_dos_passos[0], *nomes_dos_passos[2:]] == [
         "Convocação",
-        "Sua parte",
-        "Com a comissão",
-        "Resultado",
+        "Análise pela comissão",
+        "Resultado da convocação",
     ]
+    assert "Sua parte" not in nomes_dos_passos, "o segundo passo tem o nome da ação (FR-11818)"
     assert sum(p.atual for p in lido_.passos) == (0 if lido_.situacao == a.FECHADA else 1)
     assert all(p.estado for p in lido_.passos), "o estado é palavra (FR-11805)"
 
 
 def test_sempre_ha_um_caminho_que_nao_e_desistir(celula):
-    """FR-11811: ação onde há o que fazer; link onde não há."""
+    """FR-11811: ação onde há tarefa no GPS; nas demais, link (FR-11820)."""
     lido_, situacao, _ = celula
-    assert (lido_.acao is not None) == (situacao in a.A_FAZER)
+    assert (lido_.acao is not None) == (situacao == a.TAREFA_NO_GPS)
     assert lido_.acao or lido_.secundarios or lido_.proximo_passo_no_edital
 
 
@@ -164,17 +179,18 @@ def test_nenhuma_frase_diz_o_que_o_gps_nao_sabe(celula):
     """FR-11804, FR-11805."""
     lido_, _, _ = celula
     texto = frases(lido_).lower()
+    assert not re.search(r"\bgps\b", " ".join((lido_.titulo_do_bloco, texto))), "a sigla (FR-11823)"
     assert not re.search(r"concluíd|aprovad|ocupada|tudo certo|enviou tudo|%", texto)
     assert "siga as instruções" not in texto
 
 
 def test_o_que_nao_foi_pedido_nao_e_feito_nem_dispensado():
     """FR-11803, FR-11804: a página diz o que sabe, e não que não há nada a fazer."""
-    aberta, vencida = ler(), ler(estado=VENCIDO)
-    assert aberta.frases == (o_que_fazer.SEM_PEDIDO_NO_GPS,)
+    aberta, vencida = ler(canal=""), ler(estado=VENCIDO)
+    assert aberta.frases == (o_que_fazer.SEM_PEDIDO, o_que_fazer.FACA_NO_PRAZO)
     assert aberta.acao.rotulo == a.VER_O_EDITAL
     for lido_ in (aberta, vencida):
-        assert a.O_GPS_NAO_RECEBE in frases(lido_)
+        assert a.FORA_DO_GPS_NAO_APARECE in frases(lido_)
         assert a.FEITO not in [p.estado for p in lido_.passos[1:]]
 
 
@@ -182,7 +198,7 @@ def test_vencida_sem_pedido_nao_manda_atender_nem_fala_de_envio():
     """FR-11808."""
     texto = " ".join((*ler(estado=VENCIDO).frases, ler(estado=VENCIDO).contato))
     assert "enviou" not in texto and "atenda" not in texto.lower()
-    assert o.NUCLEO_DO_PRAZO in texto and a.GUARDE_O_COMPROVANTE in texto
+    assert o.NUCLEO_DO_PRAZO in texto and a.SE_ATENDEU_FORA in texto
 
 
 @pytest.mark.parametrize("final", ["ENCERRADO", "CANCELADO"])
@@ -205,9 +221,10 @@ def test_a_consequencia_so_com_o_que_fazer_e_prazo_correndo(celula):
 )
 def test_sem_prazo_correndo_a_frase_nao_fala_de_prazo(argumentos):
     """FR-11810, e o caso sem vencimento: a página não aponta um prazo que não mostra."""
-    lido_ = ler(**argumentos)
-    assert not lido_.cabe_a_consequencia
-    assert lido_.frases == (o_que_fazer.SEM_PEDIDO_NO_GPS_NEM_PRAZO,)
+    assert not ler(**argumentos).cabe_a_consequencia
+    assert ler(canal="", **argumentos).frases == (o_que_fazer.SEM_PEDIDO,)
+    assert ler(conteudo=CONTEUDO, **argumentos).frases == (o_que_fazer.SEM_PEDIDO,)
+    assert o_que_fazer.ESCREVA_JA not in ler(**argumentos).frases
 
 
 def test_as_contagens_vao_aos_passos_sem_zeros():
@@ -215,7 +232,7 @@ def test_as_contagens_vao_aos_passos_sem_zeros():
     lido_ = ler([lido(FALTA), lido(FALTA), lido(nomes.ITEM_PENDENTE), lido(RECEBIDO)])
     assert lido_.passos[1].detalhe == "A corrigir: 1. A enviar: 2."
     assert (lido_.passos[2].estado, lido_.passos[2].detalhe) == (
-        a.EM_PARALELO,
+        a.EM_PARALELO + a.COM_A_COMISSAO,
         "Aguardando conferência: 1.",
     )
 
@@ -234,14 +251,193 @@ def test_a_ressalva_so_fala_do_que_enviar_a_quem_algo_foi_pedido():
     assert ler(estado=VENCIDO).ressalva == ""
 
 
+FACULTATIVO = lido(FALTA, obrigatorio=False)
+CONDICIONAL = lido(FALTA)
+CONDICIONAL.requisito["requiredWhen"] = "se tiver concluído no exterior"
+#: Os argumentos, o rótulo, o título e o nome do segundo passo (Entrega A2, FR-11816, FR-11818).
+TITULOS = {
+    "enviar": (
+        dict(itens=[lido(FALTA), lido(FALTA)]),
+        "Seu próximo passo",
+        "Enviar 2 documentos",
+        "Enviar documentos",
+    ),
+    "corrigir e enviar": (
+        dict(itens=[lido(nomes.ITEM_PENDENTE), lido(FALTA)]),
+        "Seu próximo passo",
+        "Corrigir 1 documento e enviar 1 documento",
+        "Corrigir e enviar documentos",
+    ),
+    "documento e Requerimento": (
+        dict(itens=[lido(FALTA)], politica=disp()),
+        "Seu próximo passo",
+        "Enviar 1 documento e preencher o Requerimento de Matrícula",
+        "Enviar documento e preencher o Requerimento",
+    ),
+    "só o Requerimento": (
+        dict(politica=disp()),
+        "Seu próximo passo",
+        "Preencher e enviar o Requerimento de Matrícula",
+        "Preencher e enviar o Requerimento",
+    ),
+    "só o Requerimento, com os documentos enviados": (
+        dict(itens=[lido(RECEBIDO)], politica=disp()),
+        "Seu próximo passo",
+        "Preencher e enviar o Requerimento de Matrícula",
+        "Preencher e enviar o Requerimento",
+    ),
+    "só condicional": (
+        dict(itens=[CONDICIONAL]),
+        "Seu próximo passo",
+        "Enviar 1 documento, se for o seu caso",
+        "Enviar documento, se for o seu caso",
+    ),
+    "condicional e outro": (
+        dict(itens=[CONDICIONAL, lido(FALTA)]),
+        "Seu próximo passo",
+        "Enviar 2 documentos",
+        "Enviar documentos",
+    ),
+    "o Edital diz, com canal": (
+        dict(conteudo=CONTEUDO),
+        "Seu próximo passo",
+        "Ver no Edital se há algo a fazer",
+        "Ver no Edital se há algo a fazer",
+    ),
+    "sem informação, com canal": (
+        {},
+        "Seu próximo passo",
+        "Perguntar à equipe de seleção como atender",
+        "Perguntar como atender",
+    ),
+    "sem informação nem canal": (
+        dict(canal=""),
+        "Seu próximo passo",
+        "Ver no Edital se há algo a fazer",
+        "Ver no Edital se há algo a fazer",
+    ),
+    "tudo enviado": (
+        dict(itens=[lido(RECEBIDO)]),
+        "Seu próximo passo",
+        "Aguardar a análise da comissão",
+        "Enviar os documentos",
+    ),
+    "tudo conferido": (
+        dict(itens=[lido(nomes.ITEM_CONFORME)]),
+        "Seu próximo passo",
+        "Aguardar o resultado",
+        "Enviar os documentos",
+    ),
+    "Requerimento enviado": (
+        dict(politica=ENVIADO),
+        "Seu próximo passo",
+        "Aguardar a análise da comissão",
+        "Preencher e enviar o Requerimento",
+    ),
+    "só opcional": (
+        dict(itens=[FACULTATIVO]),
+        "Seu próximo passo",
+        "Nada obrigatório a enviar",
+        "Enviar documento opcional",
+    ),
+    "vencida": (
+        dict(itens=[lido(FALTA)], estado=VENCIDO),
+        "E agora?",
+        "Aguardar o resultado",
+        "Envio dos documentos",
+    ),
+    "vencida, nada pedido": (
+        dict(estado=VENCIDO),
+        "E agora?",
+        "Aguardar o resultado",
+        "Atendimento à convocação",
+    ),
+    "Processo encerrado": (
+        dict(final="ENCERRADO"),
+        "E agora?",
+        "Nada mais a enviar por aqui",
+        "Atendimento à convocação",
+    ),
+    "resultado": (
+        dict(especie=nomes.ACEITE),
+        "",
+        "Resultado registrado: Vaga aceita",
+        "Atendimento à convocação",
+    ),
+}
+
+
+@pytest.mark.parametrize("caso", TITULOS)
+def test_o_titulo_e_a_acao_e_o_segundo_passo_tem_o_nome_dela(caso):
+    """FR-11816, FR-11818, FR-11819, FR-11820; SC-5610."""
+    argumentos, rotulo, titulo, passo = TITULOS[caso]
+    lido_ = ler(**argumentos)
+    assert (lido_.rotulo_do_bloco, lido_.titulo_do_bloco) == (rotulo, titulo)
+    assert lido_.passos[1].nome == passo
+
+
+def test_o_que_vem_depois_diz_onde_e_como_se_sabe_que_terminou():
+    """FR-11817: toda situação aberta com fonte diz o que vem depois."""
+    for argumentos in (
+        dict(itens=[lido(FALTA)]),
+        dict(politica=disp()),
+        dict(itens=[lido(RECEBIDO)]),
+    ):
+        depois = " ".join(ler(**argumentos).depois)
+        assert "resultado aparece nesta página" in depois
+    assert "esta página avisa" in " ".join(ler([lido(FALTA)]).depois)
+    assert "esta página avisa" in " ".join(ler(politica=disp()).depois)
+
+
+def test_o_estado_diz_com_quem_esta(celula):
+    """FR-11818: em curso ou por vir, o passo diz de quem é a vez."""
+    lido_, _, _ = celula
+    for passo, de_quem in ((lido_.passos[1], a.COM_VOCE), (lido_.passos[2], a.COM_A_COMISSAO)):
+        em_curso = passo.estado.startswith((a.AGORA, a.DEPOIS, a.EM_PARALELO))
+        assert passo.estado.endswith(de_quem) == em_curso, passo
+
+
+def test_o_condicional_diz_o_que_faz_quem_nao_esta_no_caso():
+    """FR-11819."""
+    assert o_que_fazer.SE_NAO_FOR_O_SEU_CASO in ler([CONDICIONAL]).frases
+    assert o_que_fazer.SE_NAO_FOR_O_SEU_CASO not in ler([CONDICIONAL, lido(FALTA)]).frases
+
+
+def test_a_quem_nao_precisa_enviar_a_pagina_nao_adverte():
+    """O não atendimento de quem só tinha condicional é recusado (211): seria aviso falso."""
+    assert not ler([CONDICIONAL]).cabe_a_consequencia
+    assert ler([CONDICIONAL, lido(FALTA)]).cabe_a_consequencia
+
+
+def test_com_o_trecho_o_edital_e_o_centro_e_perguntar_e_para_a_duvida():
+    """FR-11820: em metade dos modelos, é o trecho que diz que não há nada a fazer."""
+    lido_ = ler(conteudo=CONTEUDO)
+    assert lido_.frases == (o_que_fazer.SEM_PEDIDO, o_que_fazer.FACA_NO_PRAZO)
+    # Fora de `frases`, que o acompanhamento também lê, e lá não há trecho.
+    assert lido_.convite_ao_trecho == o_que_fazer.LEIA_O_TRECHO and lido_.trechos
+    assert (lido_.contato, lido_.ao_perguntar) == (a.DUVIDA, "Informe o protocolo INS-0801.")
+    assert lido_.acao is None and lido_.secundarios[-1].rotulo == a.VER_O_EDITAL
+    assert ler(conteudo=CONTEUDO, canal="").contato == "", "sem canal, não há com quem falar"
+
+
+def test_sem_trecho_a_pagina_admite_e_manda_perguntar():
+    """FR-11820: só quando o Edital também não diz nada, com o aviso de que o prazo corre."""
+    lido_ = ler()
+    assert lido_.frases == (o_que_fazer.SEM_ORIENTACAO, o_que_fazer.ESCREVA_JA)
+    assert not lido_.trechos and lido_.convite_ao_trecho == ""
+    assert lido_.contato == a.FALE_COM
+    assert lido_.ao_perguntar.startswith("Informe o protocolo INS-0801. Perguntar não é atender")
+    assert lido_.acao is None and lido_.secundarios[-1].rotulo == a.VER_O_EDITAL
+
+
 class TestOTrechoDoEdital:
     """FR-11803, D-009."""
 
     def test_as_duas_secoes_com_o_titulo_do_edital(self):
         trechos = ler(conteudo=CONTEUDO).trechos
         assert [(t.titulo, t.texto) for t in trechos] == [
-            ("Da Convocação", "A convocação sai no portal."),
             ("Da Matrícula", "Compareça à secretaria."),
+            ("Da Convocação", "A convocação sai no portal."),
         ]
 
     def test_vazia_nao_aparece(self):

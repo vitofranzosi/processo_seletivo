@@ -148,15 +148,14 @@ def test_c1_e_c2_o_acompanhamento_representa_o_conjunto(fx, client):
     destino = reverse("portal:convocacao", args=[cenario.pessoa.id])
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
-    assert texto(fazer).startswith(
-        "Você ainda precisa enviar 4 documentos e preencher o Requerimento de Matrícula."
-    )
+    pedido = "Enviar 4 documentos e preencher o Requerimento de Matrícula"
+    assert texto(fazer).startswith(pedido)
     assert links(fazer)[0] == (destino, "Ver o que falta na convocação")
 
     # A chamada da 121 no lugar de "O que fazer agora" e "Prazo" (FR-3735 da 118, revista): um link
     # só, para o primeiro cartão, e os cartões, na ordem da FR-3726, logo depois dos passos.
     pagina = main(abrir(client, cenario, "convocacao"))
-    assert titulos(pagina)[:3] == [atendimento.O_QUE_FAZER, "Onde você está", "O que falta"]
+    assert titulos(pagina)[:3] == [pedido, "Onde você está", "O que falta"]
     href, rotulo = acao_da_chamada(pagina)
     assert rotulo == "Ver o que preciso fazer"
     falta = bloco(pagina, "O que falta")
@@ -167,7 +166,7 @@ def test_c1_e_c2_o_acompanhamento_representa_o_conjunto(fx, client):
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
     lido = texto(fazer)
-    assert lido.startswith("Você ainda precisa enviar 4 documentos.")
+    assert lido.startswith("Enviar 4 documentos")
     assert situacao.NADA_POR_ENQUANTO not in lido, "sem falsa conclusão (F1, SC-1118)"
     assert "✓ Requerimento de Matrícula enviado." in lido
     assert links(fazer)[0] == (destino, "Ver o que falta na convocação")
@@ -249,9 +248,9 @@ def test_b_e_b2_sem_documento_dizem_o_que_fazer(fx, client, letra):
 
     fazer = texto(o_que_fazer(main(abrir(client, cenario, "acompanhamento"))))
     if letra == "B":
-        assert fazer.startswith(situacao.PREENCHER_REQUERIMENTO)
+        assert fazer.startswith(frases.PREENCHER_E_ENVIAR)
     else:
-        assert fazer.startswith(situacao.NADA_POR_ENQUANTO)
+        assert fazer.startswith(frases.AGUARDAR_A_ANALISE)
         assert "Recebemos o seu Requerimento de Matrícula em" in fazer
     assert "Requerimento de Matrícula: não enviado" not in fazer
 
@@ -262,7 +261,7 @@ def test_b_e_b2_sem_documento_dizem_o_que_fazer(fx, client, letra):
     # enviado, não há providência pendente, e o título é o de acompanhar (154, FR-6201, D-006).
     esperado = obrigacoes.TITULO_ABERTA if letra == "B" else obrigacoes.TITULO_SEM_PROVIDENCIA
     assert titulo_da_pagina(pagina) == esperado
-    bloco_do_que_fazer = atendimento.O_QUE_FAZER if letra == "B" else atendimento.NADA_A_FAZER_AGORA
+    bloco_do_que_fazer = frases.PREENCHER_E_ENVIAR if letra == "B" else frases.AGUARDAR_A_ANALISE
     assert titulos(pagina)[0] == bloco_do_que_fazer
     assert "Siga as instruções do Edital" not in texto(pagina)
     assert any(href == requerimento for href, _ in links(pagina))
@@ -279,7 +278,7 @@ def test_sem_documento_e_sem_requerimento_o_que_o_gps_sabe(fx, client):
     cenario = jornada.montar("sem-documento-nem-requerimento", fx)
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
-    assert texto(fazer).startswith(frases.SEM_PEDIDO_NO_GPS)
+    assert texto(fazer).startswith(f"{frases.VER_NO_EDITAL} {frases.SEM_PEDIDO}")
     assert links(fazer)[0][1] == situacao.VER_COMO_ATENDER
     pagina = main(abrir(client, cenario, "convocacao"))
     assert "O que fazer agora" not in titulos(pagina)
@@ -293,7 +292,7 @@ def test_f_a_pendencia_vem_primeiro_com_o_motivo_e_o_selo(fx, client):
     cenario = jornada.montar("F", fx)
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
-    assert texto(fazer).startswith("Você ainda precisa corrigir 1 documento e enviar 1 documento.")
+    assert texto(fazer).startswith("Corrigir 1 documento e enviar 1 documento")
     assert links(fazer)[0][1] == "Ver e corrigir os documentos pendentes"
     assert "✓ Requerimento de Matrícula enviado." in texto(fazer)
 
@@ -303,7 +302,7 @@ def test_f_a_pendencia_vem_primeiro_com_o_motivo_e_o_selo(fx, client):
     agora = chamada(pagina)
     href, rotulo = acao_da_chamada(pagina)
     assert rotulo == "Ver o que preciso fazer"
-    assert "Você ainda precisa corrigir 1 documento e enviar 1 documento." in texto(agora)
+    assert "Corrigir 1 documento e enviar 1 documento" in texto(agora)
     assert "Com a comissão" not in texto(agora)
     assert f'id="{href.lstrip("#")}"' in cartao(pagina, "Histórico escolar do ensino médio")
     assert jornada.MOTIVO_DO_HISTORICO in texto(cartao(pagina, "Histórico escolar do ensino médio"))
@@ -356,7 +355,7 @@ def test_j_a_pendencia_sem_envio_diz_envie_o_arquivo(fx, client):
     cenario = jornada.montar("J", fx)
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
-    assert texto(fazer).startswith("Você ainda precisa enviar 1 documento.")
+    assert texto(fazer).startswith("Enviar 1 documento")
     assert links(fazer)[0][1] == "Ver o que falta na convocação"
 
     pagina = main(abrir(client, cenario, "convocacao"))
@@ -389,7 +388,7 @@ def test_e_enviados_aguardando_nada_por_enquanto_e_a_frase_de_conclusao(fx, clie
     cenario = jornada.montar("E", fx)
 
     fazer = texto(o_que_fazer(main(abrir(client, cenario, "acompanhamento"))))
-    assert fazer.startswith(f"Nada por enquanto. {obrigacoes.FRASE_DE_CONCLUSAO}")
+    assert fazer.startswith(f"{frases.AGUARDAR_A_ANALISE} {obrigacoes.FRASE_DE_CONCLUSAO}")
     pagina = main(abrir(client, cenario, "convocacao"))
     assert "O que falta" not in titulos(pagina)
     # O que está com a comissão vai para os passos (214, FR-11805), e a chamada diz a conclusão, sem
@@ -413,7 +412,9 @@ def test_h_tudo_conferido_diz_conferido_e_nao_diz_tudo_certo(fx, client):
     assert not re.search(r"\bConforme\b", lido)
     assert "tudo certo" not in lido.lower() and "aprovad" not in lido.lower()
     fazer = texto(o_que_fazer(main(abrir(client, cenario, "acompanhamento"))))
-    assert fazer.startswith(f"Nada por enquanto. {obrigacoes.FRASE_DA_CONFERENCIA_TERMINADA}")
+    assert fazer.startswith(
+        f"{frases.AGUARDAR_O_RESULTADO} {obrigacoes.FRASE_DA_CONFERENCIA_TERMINADA}"
+    )
 
 
 def test_l_o_opcional_se_envia_sem_tarefa_nenhuma(fx, client):
@@ -421,12 +422,12 @@ def test_l_o_opcional_se_envia_sem_tarefa_nenhuma(fx, client):
     cenario = jornada.montar("L", fx)
 
     fazer = texto(o_que_fazer(main(abrir(client, cenario, "acompanhamento"))))
-    assert fazer.startswith(f"Nada por enquanto. {obrigacoes.FRASE_DE_CONCLUSAO}")
+    assert fazer.startswith(f"{frases.AGUARDAR_A_ANALISE} {obrigacoes.FRASE_DE_CONCLUSAO}")
     assert "Se quiser, você ainda pode enviar o documento opcional" in fazer
 
     pagina = main(abrir(client, cenario, "convocacao"))
     assert titulos(pagina)[:3] == [
-        atendimento.NADA_A_FAZER_AGORA,
+        frases.AGUARDAR_A_ANALISE,
         "Onde você está",
         "Documentos opcionais",
     ]
@@ -488,7 +489,7 @@ def test_g_o_prazo_terminou_com_o_resumo_e_o_requerimento(fx, client):
     nucleo = obrigacoes.frase_do_prazo_decorrido(cenario.convocacao.vencimento)
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
-    assert texto(fazer).startswith(nucleo)
+    assert texto(fazer).startswith(f"{frases.AGUARDAR_O_RESULTADO} {nucleo}")
     assert "Até o prazo, ficaram sem envio:" in texto(fazer)
     assert "Requerimento de Matrícula" in texto(fazer).split("ficaram sem envio:")[1]
     assert links(fazer)[0][1] == "Ver como ficou a convocação"
@@ -523,8 +524,8 @@ def test_m_o_processo_encerrado_nao_diz_prazo_vencido_nem_promete_conferencia(fx
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
     assert texto(fazer).startswith(
-        "Este Processo Seletivo foi encerrado, e não é mais possível enviar documentos nem o "
-        "Requerimento de Matrícula pelo portal."
+        f"{frases.NADA_MAIS_A_ENVIAR} Este Processo Seletivo foi encerrado, e não é mais possível "
+        "enviar documentos nem o Requerimento de Matrícula pelo portal."
     )
     assert links(fazer)[0][1] == "Ver como ficou a convocação"
 
@@ -582,8 +583,9 @@ def test_i_depois_do_resultado_a_pagina_e_so_historico(fx, client, letra):
     pagina = main(abrir(client, cenario, "convocacao"))
     lido = texto(pagina)
     assert titulo_da_pagina(pagina) == "Resultado da sua convocação"
+    resultado = "Vaga aceita" if letra == "I1" else "Indeferido na convocação"
     assert titulos(pagina)[:3] == [
-        atendimento.O_QUE_VEM_DEPOIS,
+        f"Resultado registrado: {resultado}",
         "Onde você está",
         "O que você enviou nesta convocação",
     ]
@@ -656,8 +658,8 @@ def test_sem_documento_o_requerimento_nao_enviado_e_dito_sem_acao(fx, client, le
     principal = texto(fazer)
     esperado = {
         "N0": situacao.NADA_POR_ENQUANTO,
-        "G0": "O prazo terminou em",
-        "M0": "Este Processo Seletivo foi encerrado",
+        "G0": f"{frases.AGUARDAR_O_RESULTADO} O prazo terminou em",
+        "M0": f"{frases.NADA_MAIS_A_ENVIAR} Este Processo Seletivo foi encerrado",
     }[letra]
     assert principal.startswith(esperado), principal
     assert linha in principal
@@ -870,7 +872,7 @@ def test_a_retificacao_que_tira_o_documento_nao_apaga_o_que_a_chamada_pediu(fx, 
     assert not restantes & {str(r) for r in retirados}, "a Retificação tirou os documentos"
 
     fazer = texto(o_que_fazer(main(abrir(client, cenario, "acompanhamento"))))
-    assert fazer.startswith("Você ainda precisa enviar 4 documentos.")
+    assert fazer.startswith("Enviar 4 documentos")
     pagina = main(abrir(client, cenario, "convocacao"))
     nomes = re.findall(r"<h3>(.*?)</h3>", bloco(pagina, "O que falta"))
     assert nomes == [

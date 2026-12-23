@@ -39,19 +39,25 @@ def secao(pagina, marca):
     return pagina.split(marca, 1)[1].split("</section>", 1)[0]
 
 
-def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx):
-    """M-01, FR-11801, FR-11803 e FR-11804: era "siga as instruções", e o único botão, desistir."""
+def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx, settings):
+    """M-01, FR-11801, FR-11803 e FR-11804: era "siga as instruções", e o único botão, desistir.
+
+    Sem canal cadastrado, o caminho é o Edital (FR-11820).
+    """
+    settings.PORTAL_ATENDIMENTO = ""
     pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
     fazer = secao(pagina, 'class="o-que-fazer"')
 
-    assert o_que_fazer.SEM_PEDIDO_NO_GPS in texto(fazer)
-    assert re.findall(r'<a class="principal"[^>]*>(.*?)</a>', fazer) == [atendimento.VER_O_EDITAL]
+    assert o_que_fazer.SEM_PEDIDO in texto(fazer) and atendimento.VER_O_EDITAL in fazer
+    assert 'class="principal"' not in fazer, "o trecho está na tela; o Edital inteiro é link"
+    assert atendimento.DUVIDA not in fazer, "sem canal, não há com quem falar"
+    assert fazer.index("Como será a matrícula?") < fazer.index("Como será a convocação?")
     assert "O que o Edital diz em «Como será a matrícula?»" in fazer
     assert "O que o Edital diz em «Como será a convocação?»" in fazer
     assert "Menores de idade comparecem com o responsável legal." in fazer
     assert texto(pagina).count(ADVERTENCIA) == 1
     assert "Siga as instruções" not in pagina
-    assert atendimento.O_GPS_NAO_RECEBE in secao(pagina, 'id="onde-voce-esta"')
+    assert atendimento.FORA_DO_GPS_NAO_APARECE in secao(pagina, 'id="onde-voce-esta"')
 
 
 def test_o_trecho_do_edital_sai_escapado(client, fx, monkeypatch):
@@ -66,7 +72,7 @@ def test_externo_vencido_nao_manda_atender(client, fx):
     cenario = jornada.montar("externo-vencido", fx)
     pagina = abrir(client, cenario, "convocacao")
     fazer = texto(secao(pagina, 'class="o-que-fazer encerrado"'))
-    assert obrigacoes.NUCLEO_DO_PRAZO in fazer and atendimento.GUARDE_O_COMPROVANTE in fazer
+    assert obrigacoes.NUCLEO_DO_PRAZO in fazer and atendimento.SE_ATENDEU_FORA in fazer
     assert "enviou" not in fazer and "Siga" not in fazer
     assert "trecho-do-edital" not in pagina and ADVERTENCIA not in pagina
     assert 'class="principal"' not in pagina
@@ -110,18 +116,16 @@ def test_so_opcional_vencida_nao_mostra_resumo_vazio(client, fx):
     ["externo", "externo-vencido", "externo-encerrado", "B", "B2", "G0", "M0", "C1", "E", "H"],
 )
 def test_a_pagina_e_o_acompanhamento_dizem_a_mesma_obrigacao(client, fx, letra):
-    """CA-F1, FR-11812: a mesma frase da situação, ou a ação dela, e a mesma advertência."""
+    """CA-F1, FR-11812, FR-11821: a mesma ação, com o mesmo nome, e a mesma advertência."""
     cenario = jornada.montar(letra, fx)
     pagina = texto(abrir(client, cenario, "convocacao"))
     acompanhamento = texto(
         secao(abrir(client, cenario, "acompanhamento"), 'class="situacao-da-inscricao"')
     )
-    frase = re.search(
-        r'<p class="resumo-da-chamada">(.*?)</p>', abrir(client, cenario, "convocacao"), re.S
+    titulo = re.search(
+        r'<h2 id="o-que-fazer-titulo">(.*?)</h2>', abrir(client, cenario, "convocacao"), re.S
     ).group(1)
-    if letra == "B":
-        frase = "Preencher o Requerimento de Matrícula"
-    assert texto(frase) in acompanhamento
+    assert f"O que fazer {texto(titulo)}" in acompanhamento
     assert (ADVERTENCIA in pagina) == (ADVERTENCIA in acompanhamento)
 
 
@@ -147,6 +151,7 @@ def test_em_toda_situacao_ha_o_que_fazer_e_os_passos(client, fx, letra):
     assert passos.count("<li") == passos.count('class="estado"') == 4
     assert passos.count('aria-current="step"') == (0 if letra in FECHADOS else 1)
     assert "atendimento institucional" not in pagina.split('class="desistencia"')[0]
+    assert not re.search(r"\bGPS\b", texto(pagina)), "o candidato não sabe o que é (FR-11823)"
 
 
 FECHADOS = {"M", "M0", "externo-encerrado"}
@@ -155,9 +160,19 @@ FECHADOS = {"M", "M0", "externo-encerrado"}
 def test_o_contato_e_link_quando_ha_canal(client, fx, settings):
     """FR-6415 da `156`."""
     settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
-    pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
+    cenario = jornada.montar("externo", fx)
+    acompanhamento = texto(abrir(client, cenario, "acompanhamento"))
+    assert o_que_fazer.VER_NO_EDITAL in acompanhamento
+    assert situacao.VER_O_TRECHO in acompanhamento
+    assert o_que_fazer.LEIA_O_TRECHO not in acompanhamento, "ali não há trecho abaixo"
+    pagina = abrir(client, cenario, "convocacao")
     fazer = secao(pagina, 'class="o-que-fazer"')
-    assert 'Se tiver dúvida, fale com <a href="mailto:selecao@exemplo.test">' in fazer
+    assert o_que_fazer.VER_NO_EDITAL in fazer and o_que_fazer.PERGUNTAR not in fazer
+    duvida = f'{atendimento.DUVIDA} <a href="mailto:selecao@exemplo.test">'
+    ordem = [o_que_fazer.LEIA_O_TRECHO, "Como será a matrícula?", duvida, atendimento.VER_O_EDITAL]
+    assert [fazer.index(marca) for marca in ordem] == sorted(fazer.index(marca) for marca in ordem)
+    assert o_que_fazer.ao_perguntar(cenario.pessoa.protocolo) in fazer, "o protocolo, escrito"
+    assert 'class="principal"' not in fazer
 
 
 @pytest.mark.parametrize("tela", ["convocacao", "acompanhamento"])

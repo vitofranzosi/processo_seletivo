@@ -42,17 +42,17 @@ TITULOS = {
     FECHADA: da_convocacao.TITULO_ENCERRADA_PELO_PROCESSO,
     RESULTADO: da_convocacao.TITULO_DECIDIDA,
 }
-O_QUE_FAZER = "O que você precisa fazer"
-NADA_A_FAZER_AGORA = "Nada a fazer agora"
+# O rótulo, pequeno, acima da ação, que é o título (FR-11816). O resultado não tem rótulo: ele é a
+# resposta, e não um passo da pessoa.
+SEU_PROXIMO_PASSO = "Seu próximo passo"
 E_AGORA = "E agora?"
-O_QUE_VEM_DEPOIS = "O que vem depois"
-TITULOS_DO_BLOCO = {
-    TAREFA_NO_GPS: O_QUE_FAZER,
-    SO_NO_EDITAL: O_QUE_FAZER,
-    PARTE_FEITA: NADA_A_FAZER_AGORA,
+ROTULOS_DO_BLOCO = {
+    TAREFA_NO_GPS: SEU_PROXIMO_PASSO,
+    SO_NO_EDITAL: SEU_PROXIMO_PASSO,
+    PARTE_FEITA: SEU_PROXIMO_PASSO,
     VENCIDA: E_AGORA,
     FECHADA: E_AGORA,
-    RESULTADO: O_QUE_VEM_DEPOIS,
+    RESULTADO: "",
 }
 
 VER_O_EDITAL = "Ver o Edital publicado"
@@ -60,13 +60,45 @@ CONFERIR_O_QUE_ENVIOU = "Conferir o que você enviou"
 CONFERIR_O_REQUERIMENTO = "Conferir o Requerimento de Matrícula enviado"
 PREENCHER_O_REQUERIMENTO = "Preencher o Requerimento de Matrícula"
 RESSALVA_SEM_PEDIDO = "Esta convocação ainda não é o resultado: a comissão o registra depois."
-GUARDE_O_COMPROVANTE = "Se você atendeu fora do GPS, guarde o comprovante."
+SE_ATENDEU_FORA = (
+    "Se você já atendeu por outro meio, não precisa fazer mais nada. Guarde o comprovante, se "
+    "recebeu um."
+)
+FALE_COM = "Fale com"
 # O começo da frase do contato; o endereço entra depois, como link (FR-6415 da `156`).
 DUVIDA = "Se tiver dúvida, fale com"
 NAO_CONSEGUIU = "Se não conseguiu atender, fale com"
 ENVIOU_E_NAO_APARECE = "Se você enviou algo que não aparece aqui, fale com"
 
+# --- O que vem depois (FR-11817) -----------------------------------------------------------------
+# Só promete o que a página faz: sem tarefa, ela passa a dizer que não há mais o que enviar.
+QUANDO_TUDO_CHEGAR = (
+    "Quando tudo chegar, esta página avisa que você não tem mais o que enviar.",
+    "O resultado aparece nesta página.",
+)
+QUANDO_O_REQUERIMENTO_CHEGAR = (
+    "Quando você enviar, esta página avisa que o Requerimento foi recebido.",
+    "O resultado aparece nesta página.",
+)
+O_RESULTADO_APARECE = ("O resultado aparece nesta página.",)
+
 # --- Onde você está ------------------------------------------------------------------------------
+PERGUNTAR_COMO_ATENDER = "Perguntar como atender"
+#: O segundo passo, pelo que foi pedido: (documentos, Requerimento).
+O_QUE_SE_FEZ = {
+    (True, True): "Enviar os documentos e preencher o Requerimento",
+    (True, False): "Enviar os documentos",
+    (False, True): "Preencher e enviar o Requerimento",
+}
+O_QUE_SE_PEDIU = {
+    (True, True): "Envio dos documentos e do Requerimento",
+    (True, False): "Envio dos documentos",
+    (False, True): "Envio do Requerimento",
+}
+ATENDIMENTO_A_CONVOCACAO = "Atendimento à convocação"
+#: Com quem está o passo em curso ou por vir (FR-11818).
+COM_VOCE = " · com você"
+COM_A_COMISSAO = " · com a comissão"
 FEITO = "Feito"
 AGORA = "Agora"
 EM_PARALELO = "Em paralelo"
@@ -74,10 +106,12 @@ DEPOIS = "Depois"
 PRAZO_ENCERRADO = "Prazo encerrado"
 ENVIO_ENCERRADO = "Envio encerrado"
 NADA_OBRIGATORIO = "Nada obrigatório"
-SEM_REGISTRO = "Sem registro no GPS"
+SEM_REGISTRO = "Sem registro aqui"
 
-O_GPS_NAO_RECEBE = (
-    "O GPS não recebe confirmação do que é feito fora dele; a comissão registra o resultado."
+# **"Não aparece aqui", e não "não recebemos"**: lido por quem não conhece o portal, o segundo
+# parecia dizer que o e-mail ou a entrega não chegou (leituras de 23/12/2026).
+FORA_DO_GPS_NAO_APARECE = (
+    "O que é feito por outro meio não aparece aqui; a comissão registra o resultado."
 )
 AINDA_VAI_REGISTRAR = "Ela ainda vai registrar o resultado."
 A_ANALISE_NAO_TERMINOU = "A análise ainda não terminou."
@@ -114,12 +148,20 @@ class Passo:
 @dataclass(frozen=True)
 class Atendimento:
     situacao: str
+    #: A ação da pessoa, no maior texto do bloco (FR-11816).
+    titulo_do_bloco: str = ""
     frases: tuple = ()
+    #: O que vem depois: quem age, onde aparece e como se sabe que terminou (FR-11817).
+    depois: tuple = ()
     #: **No máximo uma**, e só onde há o que fazer (FR-11801).
     acao: Elo | None = None
     secundarios: tuple = ()
     trechos: tuple = ()
+    #: O convite a ler o trecho, **só da página que o mostra**: o acompanhamento lê `frases`, e ali
+    #: *"abaixo"* não teria o que apontar.
+    convite_ao_trecho: str = ""
     contato: str = ""
+    ao_perguntar: str = ""
     cabe_a_consequencia: bool = False
     ressalva: str = ""
     passos: tuple = ()
@@ -135,8 +177,8 @@ class Atendimento:
         return TITULOS[self.situacao]
 
     @property
-    def titulo_do_bloco(self):
-        return TITULOS_DO_BLOCO[self.situacao]
+    def rotulo_do_bloco(self):
+        return ROTULOS_DO_BLOCO[self.situacao]
 
     @property
     def proximo_passo_em_texto(self):
@@ -175,12 +217,14 @@ def do_candidato(
     status_do_processo="",
     conteudo=None,
     rotulo_do_desfecho="",
+    canal="",
 ):
     """O atendimento da convocação vigente.
 
     `obrigacoes` é a projeção da `118`, ou `None` sem documento pedido; `politica`, a
     `Disponibilidade` do Requerimento; `requerimento`, o chamado dele na tela (`"preencher"`,
     `"conferir"` ou vazio), que já não oferece o que o comando recusaria (FR-1098 da `059`).
+    `canal` é o atendimento da unidade: sem ele, não há a quem perguntar (FR-11820).
     """
     lido = _Lido(
         inscricao=inscricao,
@@ -193,6 +237,7 @@ def do_candidato(
         status_do_processo=status_do_processo,
         conteudo=conteudo or {},
         rotulo_do_desfecho=rotulo_do_desfecho,
+        canal=canal,
     )
     situacao = _situacao(lido)
     campos = {
@@ -205,7 +250,9 @@ def do_candidato(
     }[situacao](lido)
     return Atendimento(
         situacao=situacao,
-        cabe_a_consequencia=situacao in A_FAZER and lido.prazo_correndo,
+        cabe_a_consequencia=(
+            situacao in A_FAZER and lido.prazo_correndo and not lido.so_condicional
+        ),
         ressalva=_ressalva(lido, situacao),
         passos=_passos(lido, situacao),
         **campos,
@@ -224,6 +271,16 @@ class _Lido:
     status_do_processo: str
     conteudo: dict
     rotulo_do_desfecho: str
+    canal: str
+
+    @property
+    def trechos(self):
+        return trechos_do_edital(self.conteudo)
+
+    @property
+    def so_resta_perguntar(self):
+        """O Edital também não diz nada sobre convocação e matrícula, e há a quem perguntar."""
+        return bool(self.canal) and not self.trechos
 
     @property
     def requerimento_na_chamada(self):
@@ -254,6 +311,10 @@ class _Lido:
         """Tudo o que era obrigatório chegou pelo GPS (FR-11805)."""
         sem_tarefa = self.obrigacoes is None or not self.obrigacoes.tarefas_de_documento
         return sem_tarefa and (not self.requerimento_na_chamada or self.requerimento_enviado)
+
+    @property
+    def so_condicional(self):
+        return self.obrigacoes is not None and self.obrigacoes.so_condicional
 
     @property
     def prazo_correndo(self):
@@ -305,26 +366,64 @@ def _situacao(lido):
 
 
 def _tarefa(lido):
-    if lido.obrigacoes is not None:
-        acao = lido.obrigacoes.acao
+    o = lido.obrigacoes
+    if o is not None:
+        so_o_requerimento = not o.tarefas_de_documento
         return {
-            "frases": (lido.obrigacoes.resumo_do_que_falta,),
-            "acao": Elo(acao.rotulo, f"#{acao.ancora}"),
+            "titulo_do_bloco": o.titulo_do_que_falta,
+            "frases": (o_que_fazer.SE_NAO_FOR_O_SEU_CASO,) if o.so_condicional else (),
+            "acao": Elo(o.acao.rotulo, f"#{o.acao.ancora}"),
+            "depois": _depois_de_enviar(o, so_o_requerimento),
         }
     return {
+        "titulo_do_bloco": o_que_fazer.PREENCHER_E_ENVIAR,
         "frases": (o_que_fazer.SO_O_REQUERIMENTO,),
+        "depois": QUANDO_O_REQUERIMENTO_CHEGAR,
         "acao": Elo(PREENCHER_O_REQUERIMENTO, lido.pagina_do_requerimento),
     }
 
 
+def _depois_de_enviar(obrigacoes, so_o_requerimento):
+    if obrigacoes.so_condicional:
+        # Quem não está no caso não vai enviar, e a página não mudaria para essa pessoa.
+        return O_RESULTADO_APARECE
+    return QUANDO_O_REQUERIMENTO_CHEGAR if so_o_requerimento else QUANDO_TUDO_CHEGAR
+
+
 def _so_no_edital(lido):
+    """Nada se pede por aqui, e ninguém disse como atender (FR-11820).
+
+    **O trecho do Edital vem antes da pergunta**: em metade dos modelos, é ele que diz que não há
+    nada a fazer, e mandar perguntar preocupava a pessoa e enchia a caixa da equipe.
+    """
+    protocolo = getattr(lido.inscricao, "protocolo", "")
+    if lido.so_resta_perguntar:
+        return {
+            "titulo_do_bloco": o_que_fazer.PERGUNTAR,
+            "frases": _sem_vazias(
+                o_que_fazer.SEM_ORIENTACAO,
+                o_que_fazer.ESCREVA_JA if lido.prazo_correndo else "",
+                lido.linha_do_requerimento,
+            ),
+            "contato": FALE_COM,
+            "ao_perguntar": o_que_fazer.ao_perguntar_como_atender(protocolo),
+            "secundarios": (*lido.conferir_o_requerimento, Elo(VER_O_EDITAL, lido.edital)),
+        }
+    edital = Elo(VER_O_EDITAL, lido.edital)
     return {
-        "frases": (o_que_fazer.sem_pedido(prazo_correndo=lido.prazo_correndo),)
-        + _sem_vazias(lido.linha_do_requerimento),
-        "acao": Elo(VER_O_EDITAL, lido.edital),
-        "secundarios": lido.conferir_o_requerimento,
-        "trechos": trechos_do_edital(lido.conteudo),
-        "contato": DUVIDA,
+        "titulo_do_bloco": o_que_fazer.VER_NO_EDITAL,
+        "frases": _sem_vazias(
+            o_que_fazer.SEM_PEDIDO,
+            o_que_fazer.FACA_NO_PRAZO if lido.prazo_correndo else "",
+            lido.linha_do_requerimento,
+        ),
+        "convite_ao_trecho": o_que_fazer.LEIA_O_TRECHO if lido.trechos else "",
+        "trechos": lido.trechos,
+        "contato": DUVIDA if lido.canal else "",
+        "ao_perguntar": o_que_fazer.ao_perguntar(protocolo),
+        # Com o trecho na tela, o Edital inteiro é conferência; sem ele, é a ação.
+        "acao": None if lido.trechos else edital,
+        "secundarios": lido.conferir_o_requerimento + ((edital,) if lido.trechos else ()),
     }
 
 
@@ -332,6 +431,8 @@ def _parte_feita(lido):
     o = lido.obrigacoes
     if o is None:
         return {
+            "titulo_do_bloco": o_que_fazer.AGUARDAR_A_ANALISE,
+            "depois": O_RESULTADO_APARECE,
             "frases": (requerimento_recebido(lido.politica),),
             "secundarios": lido.conferir_o_requerimento,
         }
@@ -342,13 +443,26 @@ def _parte_feita(lido):
         secundarios += (Elo(CONFERIR_O_QUE_ENVIOU, "#o-que-voce-ja-apresentou"),)
     else:
         secundarios += (Elo(VER_O_EDITAL, lido.edital),)
+    if not lido.pede_obrigatorio:
+        titulo = o_que_fazer.NADA_OBRIGATORIO
+    elif o.conferencia_terminada:
+        # A análise acabou: *"aguardar a análise"* contradiria a frase logo abaixo (154, FR-6205).
+        titulo = o_que_fazer.AGUARDAR_O_RESULTADO
+    else:
+        titulo = o_que_fazer.AGUARDAR_A_ANALISE
     return {
+        "titulo_do_bloco": titulo,
+        "depois": O_RESULTADO_APARECE,
         "frases": _sem_vazias(o.frase_de_conclusao, o.frase_do_opcional),
         "secundarios": secundarios,
     }
 
 
 def _vencida(lido):
+    return {"titulo_do_bloco": o_que_fazer.AGUARDAR_O_RESULTADO, **_depois_do_prazo(lido)}
+
+
+def _depois_do_prazo(lido):
     secundarios = lido.conferir_o_requerimento + (Elo(VER_O_EDITAL, lido.edital),)
     if lido.obrigacoes is not None:
         # A frase do contato sai do texto e volta com o endereço em link; o que ficou sem envio está
@@ -367,13 +481,17 @@ def _vencida(lido):
         }
     # **Nada de "algo enviado"** (FR-11808): esta convocação não pediu envio nenhum.
     return {
-        "frases": (decorrido, GUARDE_O_COMPROVANTE),
+        "frases": (decorrido, SE_ATENDEU_FORA),
         "contato": NAO_CONSEGUIU,
         "secundarios": secundarios,
     }
 
 
 def _fechada(lido):
+    return {"titulo_do_bloco": o_que_fazer.NADA_MAIS_A_ENVIAR, **_com_o_processo_encerrado(lido)}
+
+
+def _com_o_processo_encerrado(lido):
     if lido.obrigacoes is not None:
         return {
             "frases": lido.obrigacoes.frase_do_fechamento[:-1],
@@ -396,6 +514,7 @@ def _resultado(lido):
     if elo is None:
         secundarios += (Elo(VER_O_EDITAL, lido.edital),)
     return {
+        "titulo_do_bloco": f"Resultado registrado: {lido.rotulo_do_desfecho}",
         "frases": _sem_vazias(lido.linha_do_requerimento if lido.obrigacoes is None else ""),
         "proximo_passo": texto,
         "proximo_passo_no_edital": elo,
@@ -472,14 +591,33 @@ def _contagens(lido, *rotulos):
     )
 
 
-def _sua_parte(lido, situacao):
-    nome = "Sua parte"
+def _nome_da_acao(lido, situacao):
+    """O segundo passo tem o nome do que se pediu, e não *"Sua parte"* (FR-11818).
+
+    Aberta, é a ação. **Encerrada, é o que se pediu, em nome e não em verbo**: *"Preencher e
+    enviar"* ao lado de *"Prazo encerrado"* convidaria a um ato que não existe mais.
+    """
+    o = lido.obrigacoes
     if situacao == TAREFA_NO_GPS:
-        falta = "Falta o Requerimento de Matrícula." if lido.requerimento_a_preencher else ""
-        detalhe = " ".join(_sem_vazias(_contagens(lido, "A corrigir", "A enviar"), falta))
-        return Passo(nome, AGORA, "agora", detalhe)
+        if o is not None:
+            return o.nome_do_passo
+        return o_que_fazer.nome_do_passo(a_corrigir=0, a_enviar=0, requerimento=True)
     if situacao == SO_NO_EDITAL:
-        return Passo(nome, AGORA, "agora", "Ver no Edital se há algo a fazer.")
+        return PERGUNTAR_COMO_ATENDER if lido.so_resta_perguntar else o_que_fazer.VER_NO_EDITAL
+    documentos = o is not None and o.pede_documento_obrigatorio
+    pedido = (documentos, lido.requerimento_na_chamada)
+    if situacao == PARTE_FEITA:
+        return O_QUE_SE_FEZ.get(pedido, "Enviar documento opcional")
+    return O_QUE_SE_PEDIU.get(pedido, ATENDIMENTO_A_CONVOCACAO)
+
+
+def _sua_parte(lido, situacao):
+    nome = _nome_da_acao(lido, situacao)
+    if situacao == TAREFA_NO_GPS:
+        # O Requerimento que falta já está no nome do passo.
+        return Passo(nome, AGORA + COM_VOCE, "agora", _contagens(lido, "A corrigir", "A enviar"))
+    if situacao == SO_NO_EDITAL:
+        return Passo(nome, AGORA + COM_VOCE, "agora")
     if lido.pede_obrigatorio:
         if lido.obrigatorio_todo_recebido:
             return Passo(nome, FEITO, "feito")
@@ -491,7 +629,7 @@ def _sua_parte(lido, situacao):
 
 
 def _com_a_comissao(lido, situacao):
-    nome = "Com a comissão"
+    nome = "Análise pela comissão"
     contagens = _contagens(lido, "Aguardando conferência", "Conferidos")
     if situacao == RESULTADO:
         return Passo(nome, FEITO, "feito")
@@ -501,21 +639,24 @@ def _com_a_comissao(lido, situacao):
         return Passo(nome, f"Processo {_participio(lido)}", "encerrado")
     if situacao == TAREFA_NO_GPS:
         if contagens or lido.requerimento_enviado:
-            return Passo(nome, EM_PARALELO, "", contagens)
-        return Passo(nome, DEPOIS)
+            return Passo(nome, EM_PARALELO + COM_A_COMISSAO, "", contagens)
+        return Passo(nome, DEPOIS + COM_A_COMISSAO)
     if situacao == SO_NO_EDITAL:
-        return Passo(nome, DEPOIS, "", O_GPS_NAO_RECEBE)
+        return Passo(nome, DEPOIS + COM_A_COMISSAO, "", FORA_DO_GPS_NAO_APARECE)
     if situacao == VENCIDA:
         return Passo(
-            nome, AGORA, "agora", AINDA_VAI_REGISTRAR if lido.pede_algo else O_GPS_NAO_RECEBE
+            nome,
+            AGORA + COM_A_COMISSAO,
+            "agora",
+            AINDA_VAI_REGISTRAR if lido.pede_algo else FORA_DO_GPS_NAO_APARECE,
         )
     terminou = lido.obrigacoes is not None and lido.obrigacoes.conferencia_terminada
     detalhe = AINDA_VAI_REGISTRAR if terminou else A_ANALISE_NAO_TERMINOU
-    return Passo(nome, AGORA, "agora", " ".join(_sem_vazias(contagens, detalhe)))
+    return Passo(nome, AGORA + COM_A_COMISSAO, "agora", " ".join(_sem_vazias(contagens, detalhe)))
 
 
 def _o_resultado(lido, situacao):
-    nome = "Resultado"
+    nome = "Resultado da convocação"
     if situacao == RESULTADO:
         return Passo(nome, lido.rotulo_do_desfecho or "Registrado", "agora")
     if situacao == FECHADA:
@@ -527,13 +668,14 @@ def _o_resultado(lido, situacao):
 
 
 def trechos_do_edital(conteudo):
-    """O texto publicado das seções de convocação e de matrícula que não estão vazias (D-009).
+    """O texto publicado das seções de matrícula e de convocação que não estão vazias (D-009).
 
     Inteiro, com o título que o Edital lhe deu, e sem resumo nem dedução: quem interpreta o Edital
     não é o sistema (FR-11803).
     """
     trechos = []
-    for chave in ("convocacao", "matricula"):
+    # A matrícula primeiro: é nela que os modelos dizem se há o que fazer.
+    for chave in ("matricula", "convocacao"):
         texto = _texto_da_secao(conteudo, chave)
         if texto:
             trechos.append(Trecho(_titulo_da_secao(conteudo, chave), texto))

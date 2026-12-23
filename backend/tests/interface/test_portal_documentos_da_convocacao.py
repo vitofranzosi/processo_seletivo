@@ -272,7 +272,7 @@ def test_sem_documento_na_convocacao_nenhum_bloco_de_documentos(
 
     corpo = tela(client, pessoa)
     # Sem documento, nenhum bloco de documentos; o resto da página é o mesmo (214, FR-11800).
-    assert "O que você precisa fazer" in corpo and 'id="onde-voce-esta"' in corpo
+    assert "Seu próximo passo" in corpo and 'id="onde-voce-esta"' in corpo
     assert 'id="o-que-falta"' not in corpo and 'id="o-que-voce-ja-apresentou"' not in corpo
 
 
