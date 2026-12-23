@@ -94,6 +94,13 @@ def test_sem_consulta_as_ancoras_antigas_levam_ao_quadro(client, seletor_ligado,
         assert pagina.count(f'id="{ancora}"') == 1, ancora
 
 
+def test_filtrar_volta_ao_quadro_e_nao_ao_topo(client, seletor_ligado, tres):
+    identificar(client, "carlos", ["gestor"])
+    base = reverse("interface:convocacao", args=[tres.edital.id, MARCO])
+
+    assert f'<form method="get" action="{base}#chamadas"' in tela(client, tres.edital)
+
+
 def test_filtro_que_nao_existe_e_dito_e_nao_vira_tela_vazia(client, seletor_ligado, tres):
     identificar(client, "carlos", ["gestor"])
 

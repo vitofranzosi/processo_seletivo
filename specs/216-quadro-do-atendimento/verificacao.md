@@ -36,6 +36,14 @@ Requerimento, com o relógio um dia depois do vencimento. As larguras e os taman
 - Na razão da vaga com prazos misturados, a data ficava junto de quem já tinha o prazo vencido.
 - A linha não dizia *sem vencimento*, nem que a emissão da mensagem ficou em estado indeterminado.
 
+## O que o code review corrigiu
+
+- A conferência do lote não dizia por que cada vencida fica de fora, nem a linha, por que se decide.
+- Abrir um arquivo fazia o cartão do documento perder a relação de onde se veio.
+- O fim da relação filtrada era dito como fim do recorte.
+- Quem renunciou aparecia com documentos *não exigidos*, e a página da decidida deixava de listar o Requerimento.
+- Filtrar devolvia ao topo da página, e a correção recusada de uma aba antiga não dizia que falhou.
+
 ## Capturas
 
 - [O quadro com 100 pessoas](capturas/quadro-100-pessoas.png) e [a 375 px](capturas/quadro-375.png)

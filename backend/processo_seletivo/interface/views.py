@@ -9926,6 +9926,32 @@ def _exigir_alcance_da_conferencia(ator, edital, perfil_id, pode_emitir):
         raise Http404
 
 
+def _requerimento_das_encerradas(linhas, *, raizes, leituras):
+    """O Requerimento de quem já tem desfecho ou renunciou, como estava ali (216, FR-12131).
+
+    Sem ele, a página da pessoa listava seis itens pedidos antes do aceite e cinco depois. Uma
+    leitura para todas, e nenhuma quando não há encerrada.
+    """
+    from processo_seletivo.convocacao.application import resposta as resposta_app
+
+    encerradas = [linha for linha in linhas if linha["resposta"] is None]
+    if not encerradas:
+        return
+    respostas = resposta_app.respostas_das(
+        [linha["convocacao"] for linha in encerradas],
+        raizes=raizes,
+        leituras=leituras,
+        ate={
+            linha["convocacao"].id: linha["renuncia"].confirmada_em
+            if linha["renuncia"] is not None
+            else linha["desfecho"].registrado_em
+            for linha in encerradas
+        },
+    )
+    for linha in encerradas:
+        linha["requerimento"] = respostas[linha["convocacao"].id].requerimento
+
+
 def _documentos_por_linha(linhas, *, ordem="", agora=None):
     """O estado documental e as contagens de cada linha da condução (115, FR-3607, FR-3610).
 
@@ -9952,6 +9978,7 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
     # O que cada pessoa fez diante do que lhe foi pedido (211): o passo, o seletor, o índice e a
     # prévia dos vencidos leem daqui, e não cada um por si.
     resposta_app.anotar(linhas, raizes=raizes, leituras=leituras)
+    _requerimento_das_encerradas(linhas, raizes=raizes, leituras=leituras)
     for linha in linhas:
         leitura = leituras.get(raizes[linha["convocacao"].id].id)
         linha["documentos"] = leitura if leitura is not None and leitura.pedidos else None
@@ -10699,6 +10726,7 @@ def _relacao_dos_documentos(request, edital, marco_id, vigente, vizinhas):
     pares = request.GET if "relacao" not in request.POST else QueryDict(request.POST["relacao"])
     consulta, _ = quadro_da_convocacao.ler(pares)
     lista_id = str(vigente.lista_id) if vigente.lista_id else None
+    outra_no_recorte = bool(vizinhas["proxima_a_conferir"])
     if not consulta.vazia:
         vizinhas = {**vizinhas, **_vizinhas_da_consulta(edital, vigente, consulta)}
 
@@ -10728,6 +10756,10 @@ def _relacao_dos_documentos(request, edital, marco_id, vigente, vizinhas):
         + "#chamadas",
         "titulo_da_relacao": quadro_da_convocacao.titulo(consulta),
         "relacao": urlencode(consulta.pares()),
+        # O cartão se recarrega sozinho depois de uma abertura: sem a relação no endereço dele, o
+        # formulário novo a perdia.
+        "consulta_do_cartao": quadro_da_convocacao.endereco("", lista_id, consulta),
+        "outra_no_recorte": outra_no_recorte,
     }
 
 
@@ -12321,6 +12353,19 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
     comuns = quadro_da_convocacao.pedidos_em_comum(pessoas)
     vencimentos = sorted({linha["convocacao"].vencimento for linha in pessoas})
     fora = previa["fora"]
+    # Por que cada vencida não entra (211, FR-11511): "83 se decidem uma a uma" não distinguia quem
+    # enviou de quem o sistema não tem como saber.
+    casos = "; ".join(
+        f"{fora[razao]} {uma if fora[razao] == 1 else varias}"
+        for razao, uma, varias in (
+            ("enviou", "enviou algo", "enviaram algo"),
+            ("naComissao", "está à espera da comissão", "estão à espera da comissão"),
+            ("atendida", "já atendeu ao que foi pedido", "já atenderam ao que foi pedido"),
+            ("semExigencia", "nada tinha a enviar pelo GPS", "nada tinham a enviar pelo GPS"),
+            ("listaIncompleta", "tem a lista incompleta", "têm a lista incompleta"),
+        )
+        if fora.get(razao)
+    )
     frases = [
         (len(previa["individuais"]), "se decide uma a uma", "se decidem uma a uma", "individual"),
         (
@@ -12355,6 +12400,7 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
         "razoes_de_fora": [
             {
                 "texto": f"{quantas} {uma if quantas == 1 else varias}",
+                "casos": casos if uma == "se decide uma a uma" else "",
                 "url": _grupo_do_quadro(edital.id, marco_id, lista_id, grupo) + "#chamadas",
             }
             for quantas, uma, varias, grupo in frases
@@ -12994,7 +13040,9 @@ def _volta_do_ato(request, edital_id, marco_id, lista_id):
     **O endereço é remontado, e nunca seguido** (R-004): o formulário leva a convocação, a relação e
     a próxima pessoa, e as três são relidas aqui. Identidade que não existe responde 404 na página.
     """
-    pessoa = _identidade_ou_404(request.POST.get("pessoa"))
+    # Na correção, a recusa mora na página da pessoa: sem o campo, como numa aba antiga,
+    # a tela recarregaria sem dizer que nada foi corrigido.
+    pessoa = _identidade_ou_404(request.POST.get("pessoa") or request.POST.get("corrige"))
     if pessoa is None:
         return _volta_para_convocacao(edital_id, marco_id, lista_id)
     consulta, _ = quadro_da_convocacao.ler(QueryDict(request.POST.get("relacao") or ""))

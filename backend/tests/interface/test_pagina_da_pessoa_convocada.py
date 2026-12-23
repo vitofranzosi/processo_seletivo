@@ -237,3 +237,87 @@ def test_a_pagina_dos_documentos_segue_a_relacao(client, seletor_ligado, tres):
     assert url_da_pessoa(tres, 0, "?passo=conferir") in pagina
     assert 'name="relacao" value="passo=conferir"' in pagina
     assert "#convocacao-" not in pagina
+
+
+def test_aberto_o_arquivo_o_cartao_novo_continua_na_relacao(client, seletor_ligado, tres):
+    """FR-12134: o cartão se recarrega pelo endereço dele, e marcar conforme exige abrir."""
+    d.apresentar(tres.pessoas[0], tres.chamadas[0], d.FICHA)
+    identificar(client, "carlos", ["gestor"])
+    documentos = reverse(
+        "interface:documentos-da-convocacao", args=[tres.edital.id, MARCO, tres.chamadas[0].id]
+    )
+
+    pagina = ler(client, documentos + "?passo=conferir&ordem=documentos")
+    enderecos = set(re.findall(r'data-cartao="([^"]+)"', pagina))
+
+    assert enderecos
+    for endereco in enderecos:
+        assert 'name="relacao" value="passo=conferir&ordem=documentos"' in ler(client, endereco)
+
+
+def test_o_fim_da_relacao_nao_e_o_fim_do_recorte(client, seletor_ligado, tres):
+    for n in (0, 2):
+        d.apresentar(tres.pessoas[n], tres.chamadas[n], d.FICHA)
+    identificar(client, "carlos", ["gestor"])
+    documentos = reverse(
+        "interface:documentos-da-convocacao", args=[tres.edital.id, MARCO, tres.chamadas[0].id]
+    )
+    requisito = tres.chamadas[0].itens_da_lista.get().id
+    pagina = ler(client, documentos + f"?grupo=em_curso&q={tres.pessoas[0].protocolo}")
+    acao = reverse(
+        "interface:conferir-documento",
+        args=[tres.edital.id, MARCO, tres.chamadas[0].id, requisito],
+    )
+    campos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', pagina))
+
+    resposta = client.post(
+        acao,
+        {**campos, "resultado": "PENDENTE", "motivo": "Ilegível."},
+        headers={"HX-Request": "true"},
+    )
+
+    corpo = re.sub(r"\s+", " ", unescape(resposta.content.decode()))
+    assert "Não há outro documento a conferir nesta relação, e há no recorte" in corpo
+    assert "a conferir neste recorte" not in corpo
+
+
+def test_a_correcao_recusada_da_aba_antiga_diz_que_falhou(client, seletor_ligado, tres):
+    """O formulário de antes da 216 não leva a pessoa, e a recusa mora na página dela."""
+    identificar(client, "carlos", ["gestor"])
+    pagina = ler(client, url_da_pessoa(tres, 0))
+    correcao = pagina.split("data-correcao", 1)[1].split("</form>")[0]
+    campos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', correcao))
+    for campo in ("pessoa", "relacao", "proxima"):
+        campos.pop(campo)
+
+    volta = client.post(
+        reverse("interface:convocar", args=[tres.edital.id, MARCO]), {**campos, "motivo": ""}
+    )
+
+    assert "A correção não foi feita" in ler(client, volta["Location"])
+
+
+def test_a_decidida_lista_os_mesmos_itens_de_antes(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """FR-12131: o Requerimento pedido não some da lista com o desfecho."""
+    from tests.fixtures import jornada_do_convocado as j
+    from tests.fixtures.atendimento import pagina_da_pessoa
+
+    fx = j.Montagem(gestor, api_client, manager_headers, process_payload)
+    certame = j.certame(
+        fx, prefixo="216-req", documentos=d.documentos_do_bolsista(), requerimento=True
+    )
+    pessoa, convocacao = j.convocar(certame, gestor, letra="216req")
+    identificar(client, "carlos", ["gestor"])
+
+    def itens():
+        pagina = pagina_da_pessoa(client, convocacao)
+        tabela = pagina.split('id="itens-pedidos"')[1].split("</section>")[0]
+        return re.findall(r'<th scope="row">([^<]+)</th>', tabela)
+
+    antes = itens()
+    d.desfechar(certame[0], gestor, convocacao, nomes.INDEFERIMENTO, chave="216-req-desfecho")
+
+    assert "Requerimento de Matrícula" in antes
+    assert itens() == antes

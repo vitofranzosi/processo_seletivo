@@ -124,7 +124,7 @@ def test_o_alcance_que_mudou_e_recusado_com_a_relacao_de_agora(client, seletor_l
         assert "mudou desde que a tela foi aberta" in pagina
         assert not DesfechoDaConvocacao.objects.exists()
         assert tres.pessoas[0].protocolo not in pagina
-        assert "1 se decide uma a uma" in pagina
+        assert "1 se decide uma a uma</a> (1 enviou algo)" in pagina
         # E o caminho segue dali.
         client.post(endereco(tres), {**campos(pagina), "etapa": "confirmar"})
 

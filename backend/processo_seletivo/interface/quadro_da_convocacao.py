@@ -282,10 +282,16 @@ def classificar(linhas):
 
 
 def _itens(linha):
+    """Os itens pedidos. Quem renunciou ou tem desfecho não tem resposta a derivar, e continua tendo
+    a lista e o que enviou: sem ela, a matriz dizia "Não exigido" de documento já conforme."""
     resposta = linha.get("resposta")
-    if resposta is None or resposta.documentos is None:
-        return {}
-    return {chave_do_item(lido): lido for lido in resposta.documentos.pedidos}
+    documentos = resposta.documentos if resposta is not None else linha.get("documentos")
+    return {chave_do_item(lido): lido for lido in documentos.pedidos} if documentos else {}
+
+
+def _ainda_deve(linha):
+    """Se o que falta desta pessoa ainda se cobra: não de quem renunciou, nem depois do desfecho."""
+    return linha.get("resposta") is not None
 
 
 def chave_do_item(lido):
@@ -301,7 +307,9 @@ def _incompleta(linha):
 
 def _requerimento(linha):
     resposta = linha.get("resposta")
-    return resposta.requerimento if resposta is not None else respostas.SEM_REQUERIMENTO
+    if resposta is not None:
+        return resposta.requerimento
+    return linha.get("requerimento") or respostas.SEM_REQUERIMENTO
 
 
 def enviou_tudo(linha):
@@ -315,15 +323,18 @@ def colunas(linhas):
     lidos = {}
     for linha in linhas:
         for chave, lido in _itens(linha).items():
-            lidos.setdefault(chave, []).append(lido)
+            lidos.setdefault(chave, []).append((lido, _ainda_deve(linha)))
     # O nome e a posição são os da versão mais nova entre as pessoas do grupo.
     novos = {
-        chave: max(varios, key=lambda lido: str(getattr(lido.item, "gravada_em", "") or ""))
+        chave: max(
+            (lido for lido, _ in varios),
+            key=lambda lido: str(getattr(lido.item, "gravada_em", "") or ""),
+        )
         for chave, varios in lidos.items()
     }
     saida = []
     for chave in sorted(novos, key=lambda c: (novos[c].requisito.get("order") or 0, c)):
-        do_documento = lidos[chave]
+        do_documento = [lido for lido, deve in lidos[chave] if deve]
         mais_novo = novos[chave]
         saida.append(
             Coluna(
@@ -333,13 +344,17 @@ def colunas(linhas):
                 pendentes=sum(1 for x in do_documento if x.estado == nomes.ITEM_PENDENTE),
             )
         )
-    pedidos = [r for r in map(_requerimento, linhas) if r.pedido_na_chamada]
+    pedidos = [
+        (_requerimento(linha), _ainda_deve(linha))
+        for linha in linhas
+        if _requerimento(linha).pedido_na_chamada
+    ]
     if pedidos:
         saida.append(
             Coluna(
                 "",
                 "Requerimento de Matrícula",
-                sem_enviar=sum(1 for requerimento in pedidos if not requerimento.enviado),
+                sem_enviar=sum(1 for pedido, deve in pedidos if deve and not pedido.enviado),
             )
         )
     return saida
@@ -353,6 +368,10 @@ def _cabe(linha, consulta):
     if consulta.passos and not atendimento.filtros & set(consulta.passos):
         return False
     itens = _itens(linha)
+    # A contagem do cabeçalho é só de quem ainda deve, e a relação que ela abre também.
+    cobra = consulta.falta or consulta.pendente or consulta.requerimento in (NAO_ENVIADO, COMECADO)
+    if cobra and not _ainda_deve(linha):
+        return False
     if consulta.falta and not nao_chegou(itens.get(consulta.falta)):
         return False
     if consulta.pendente:
@@ -587,6 +606,28 @@ def entrega(linha):
 # --- Os endereços e as ações, para o template -----------------------------------------------------
 
 
+def caso_a_decidir(resposta):
+    """Por que a vencida fica fora do lote e pede decisão (211, FR-11511). Sem isso, "Decidir"
+    mandaria abrir a pessoa para descobrir."""
+    casos = [
+        nome
+        for nome, vale in (
+            ("entrega incompleta", resposta.entrega_incompleta),
+            ("documentação desconforme", resposta.documentacao_desconforme),
+        )
+        if vale
+    ]
+    if casos:
+        return " e ".join(casos)
+    if resposta.situacao == respostas.SEM_EXIGENCIA:
+        return "nada exigido pelo sistema"
+    if resposta.situacao == respostas.INDETERMINADA:
+        return "lista de documentos incompleta"
+    if resposta.condicao_a_verificar:
+        return "exigência sob condição, por verificar"
+    return ""
+
+
 def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
     """`{rotulo, url, caso}` da linha: a ação do passo para quem a pratica, e "Ver" para os demais.
 
@@ -607,16 +648,8 @@ def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
     if passo == a.RENUNCIA:
         return {**ver, "rotulo": "Registrar a renúncia", "faz": True}
     if passo == a.DECIDIR:
-        resposta = linha["resposta"]
-        casos = [
-            nome
-            for nome, vale in (
-                ("entrega incompleta", resposta.entrega_incompleta),
-                ("documentação desconforme", resposta.documentacao_desconforme),
-            )
-            if vale
-        ]
-        return {**ver, "rotulo": "Decidir", "caso": " e ".join(casos), "faz": True}
+        caso = caso_a_decidir(linha["resposta"])
+        return {**ver, "rotulo": "Decidir", "caso": caso, "faz": True}
     return ver
 
 

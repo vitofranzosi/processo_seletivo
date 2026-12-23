@@ -31,7 +31,7 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
   {% if quadro.modo == "compacta" %}{% include "interface/_sem_nenhum_envio.html" %}
   {% else %}
   {% if quadro.filtravel %}
-  <form method="get" action="{{ quadro.urls.base }}" class="filtros-do-quadro">
+  <form method="get" action="{{ quadro.urls.base }}#chamadas" class="filtros-do-quadro">
     {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
     {% if quadro.consulta.grupo %}<input type="hidden" name="grupo" value="{{ quadro.consulta.grupo }}">{% endif %}
     {% for passo in quadro.consulta.passos %}<input type="hidden" name="passo" value="{{ passo }}">{% endfor %}

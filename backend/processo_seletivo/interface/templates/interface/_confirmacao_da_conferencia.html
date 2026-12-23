@@ -19,7 +19,7 @@ nem registra**: o próximo documento é um link de abrir como os do cartão, e a
        data-rotulo="{{ proximo.nome }} — versão {{ proximo.vigente.numero }}{% if proximo.vigente.apresentado_em %}, apresentada em {{ proximo.vigente.apresentado_em|date:'d/m/Y H:i' }}{% endif %}"
        data-tamanho="{{ tamanhos|dicionario_simples:proximo.vigente.id }}"
        data-baixar="{{ url }}?baixar=1"
-       data-cartao="{% url 'interface:cartao-do-documento-da-convocacao' edital.id marco_id raiz.id proximo.item.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}"
+       data-cartao="{% url 'interface:cartao-do-documento-da-convocacao' edital.id marco_id raiz.id proximo.item.id %}{{ consulta_do_cartao }}"
        data-alvo="item-{{ proximo.item.id }}"
        aria-label="Abrir {{ proximo.nome }}, versão {{ proximo.vigente.numero }}">Abrir</a>
     {% endwith %}</p>
@@ -49,7 +49,7 @@ nem registra**: o próximo documento é um link de abrir como os do cartão, e a
   {% if confirmacao.proxima_pessoa %}
   <p>Próxima com documento a conferir: <a class="acao" href="{{ vizinhas.url_da_proxima_a_conferir }}">{{ confirmacao.proxima_pessoa.nome }}</a></p>
   {% else %}
-  <p>Não há outro documento a conferir neste recorte. <a href="{{ url_da_relacao }}">Voltar à convocação</a></p>
+  <p>Não há outro documento a conferir {% if outra_no_recorte %}nesta relação, e há no recorte: <a href="{{ url_da_convocacao }}{% if lista_id %}&amp;{% else %}?{% endif %}passo=conferir&amp;ordem=documentos#chamadas">abrir a fila de conferência</a>.{% else %}neste recorte.{% endif %} <a href="{{ url_da_relacao }}">Voltar à convocação</a></p>
   {% comment %} Terminada a série, a volta ao Edital também (198, FR-10028): a página inteira a tem no bloco do marco, e o cartão trocado sem recarga não a trazia. {% endcomment %}
   <p class="retorno-ao-centro"><a href="{% url 'interface:detalhe' edital.id %}">Voltar ao Centro de Controle do Edital</a></p>
   {% endif %}

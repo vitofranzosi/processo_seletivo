@@ -294,3 +294,56 @@ def test_a_proxima_fixada_resiste_a_mudanca_de_ordem():
 
 def test_pessoa_fora_das_linhas_nao_tem_vizinha():
     assert q.vizinhas([completa()], q.Consulta(), "outra")["seguinte"] is None
+
+
+def _encerrada(*itens, requerimento=None, **como):
+    """Renunciou, ou tem desfecho: sem resposta a derivar, e com os documentos na linha."""
+    linha = f.linha(f.VENCIDA, *itens, **como)
+    linha["documentos"] = f.linha(f.VENCIDA, *itens)["resposta"].documentos
+    linha["requerimento"] = requerimento
+    return linha
+
+
+def test_quem_renunciou_mostra_o_que_enviou_e_nao_conta_como_devedor():
+    itens = (f.item("diploma", f.CONFORME), f.item("historico"))
+    renunciou = _encerrada(*itens, renuncia="r", requerimento=f.requerimento(r.ENVIADO))
+    outra = f.linha(f.VENCIDA, f.item("diploma", f.RECEBIDO), f.item("historico"))
+
+    quadro = q.montar([renunciou, outra], q.Consulta(grupo=a.INDIVIDUAL))
+
+    palavras = [celula["sinal"].palavra for celula in renunciou["celulas"]]
+    assert palavras == ["Conforme", "Não enviado", "Enviado"]
+    historico = next(coluna for coluna in quadro.colunas if coluna.chave == "historico")
+    assert historico.sem_enviar == 1
+    assert q.filtrar([renunciou, outra], q.Consulta(falta="historico")) == [outra]
+
+
+def test_a_decidida_continua_listando_o_requerimento_pedido():
+    decidida = _encerrada(
+        f.item("diploma", f.CONFORME), desfecho="d", requerimento=f.requerimento(r.ENVIADO)
+    )
+
+    nomes_dos_itens = [item["nome"] for item in q.itens_da_pessoa(decidida)]
+
+    assert nomes_dos_itens == ["Diploma", "Requerimento de Matrícula"]
+
+
+@pytest.mark.parametrize(
+    ("linha", "caso"),
+    [
+        (f.linha(f.VENCIDA), "nada exigido pelo sistema"),
+        (f.linha(f.VENCIDA, f.item("x"), lista_completa=False), "lista de documentos incompleta"),
+        (
+            f.linha(f.VENCIDA, f.item("x", condicional=True)),
+            "exigência sob condição, por verificar",
+        ),
+        (
+            f.linha(f.VENCIDA, f.item("x", f.CONFORME), f.item("y")),
+            "entrega incompleta",
+        ),
+    ],
+)
+def test_decidir_diz_sempre_por_que(linha, caso):
+    q.classificar([linha])
+    acao = q.acao(linha, pode_emitir=True, confere=True, da_pessoa="p", dos_documentos="d")
+    assert (acao["rotulo"], acao["caso"]) == ("Decidir", caso)
