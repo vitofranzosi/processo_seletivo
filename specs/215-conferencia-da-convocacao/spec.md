@@ -4,8 +4,9 @@
 
 **Created**: 2026-12-23
 
-**Status**: Especificada em 23/12/2026, com quatro decisões do usuário no mesmo dia. Sem plano, sem tarefas e
-sem código. O código espera o merge do PR 712 e da `211`.
+**Status**: Especificada em 23/12/2026, com quatro decisões do usuário no mesmo dia, e aprovada por ele para
+seguir o fluxo. Planejada e com tarefas no mesmo dia. Implementada sobre o PR 712 e a `211`, integrados nesta
+branch; o merge espera o dos dois.
 
 **Input**: pedido do usuário de 23/12/2026, *"Especificar a tela nova da conferência"*, sobre a [auditoria da
 operação de convocar](../../doc/auditoria-operacao-da-convocacao-2026-12-23.md), da qual esta é a entrega 1. Os
@@ -55,7 +56,8 @@ botão.
 - **O veículo da agenda da Etapa** (`167`). Continua perguntado no ato dela.
 - **Conferir se o item informado existe no Edital.** Continua sendo declaração de quem convoca, com autor.
 - **O texto do não atendimento e dos outros desfechos.**
-- **Escolher as pessoas, a fila e o formulário que abre a conferência**, salvo as frases da FR-11942.
+- **Escolher as pessoas, a fila e o formulário que abre a conferência**, salvo as frases da FR-11942 e o texto da
+  FR-11950, que ele mostra.
 
 ---
 
@@ -272,7 +274,8 @@ item.
 - **FR-11907**: O texto que o candidato lerá, a mensagem e o conteúdo público MUST poder ser lidos inteiros na
   própria página, e MAY vir recolhidos. O rótulo MUST dizer o que se abre.
 - **FR-11908**: A frase a acrescentar ao texto MUST ficar junto dele, com o aviso de que a pessoa a lerá e com o
-  botão que atualiza o texto. Fora dali, MUST NOT haver botão de conferir de novo.
+  botão que atualiza o texto. O prazo, aberto para alterar, MUST ter o dele. Fora dos blocos que se editam, MUST
+  NOT haver botão de conferir de novo.
 - **FR-11909**: O conteúdo público MUST ser mostrado como sai na relação, com a frase do que não aparece: CPF,
   contato, texto da convocação e documentos.
 
@@ -337,8 +340,9 @@ item.
 - **FR-11933**: O que hoje protege o ato MUST continuar: a conferência não grava nada; a confirmação confere o
   texto, a pessoa, a chave e o alcance; Enter não pratica; a recusa que se corrige na página fica nela (FR-6809
   da `159`); convocar e publicar no GPS são um ato só; e a permissão é a de hoje.
-- **FR-11934**: *Alterar*, no prazo, MUST levar ao formulário que abriu a conferência com a pessoa, o prazo e a
-  frase como estavam.
+- **FR-11934**: *Alterar*, no prazo, MUST abrir a data e o Evento na própria conferência, com o valor de agora, e
+  MUST NOT perder nada do resto. Confirmar com o prazo mudado MUST voltar à conferência com o prazo novo. Um prazo
+  inválido MUST ser recusado no campo, com o que foi digitado e o resto da página como estava.
 
 ### F. Depois de confirmar
 
@@ -458,8 +462,8 @@ A redação anterior de cada uma é preservada, com a data e o motivo, na implem
 | `159` | FR-6803 | os textos do botão |
 | `159` | FR-6808 | o lugar é escolha na página, e a resposta vigente vem dita |
 | `159` | FR-6809 | a declaração pode ser a da resposta vigente |
-| `140` | FR-4804, FR-4814, UX-330, UX-331 | o que se diz na publicação; onde fica a frase a acrescentar; o desenho; o botão |
-| `152` | FR-5813, FR-5820 | os mesmos, na chamada de uma pessoa. A UX-530 continua: o botão nomeia a pessoa |
+| `140` | FR-4804, FR-4811, FR-4814, UX-330, UX-331 | o que se diz na publicação; o prazo inválido, recusado no campo; o prazo e a frase, editáveis na página; o desenho; o botão |
+| `152` | FR-5813, FR-5817, FR-5820 | os mesmos, na chamada de uma pessoa. A UX-530 continua: o botão nomeia a pessoa |
 | `149` | FR-5729 | o item da página de publicação vem preenchido, e a única autoridade, dita |
 | `050` | FR-870 | a redação do fundamento |
 | `125` | FR-4000 | as frases da gestão separam publicar no GPS de registrar a publicação feita fora |
@@ -468,7 +472,7 @@ A redação anterior de cada uma é preservada, com a data e o motivo, na implem
 ## Dependências
 
 - **PR 712**, que corrige o Enter, a recusa e o registro sobre a publicação oficial. Esta spec parte dele.
-- **`211`**, que altera as mesmas telas. O código desta espera o merge dela.
+- **`211`**, que altera as mesmas telas. Está integrada nesta branch; o merge desta vem depois do dela.
 - **`214`**, em qualquer ordem. Se o aviso e a orientação entrarem antes, a página nova os recebe nos lugares
   das FR-11921 e FR-11922. Se entrarem depois, as linhas já existem.
 
