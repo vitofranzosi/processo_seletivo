@@ -98,7 +98,7 @@ para os titulares.
       <h2 id="recebe-titulo">{% if quantas == 1 %}O que a pessoa recebe{% else %}O que cada pessoa recebe{% endif %}</h2>
       <dl class="canais">
         <dt>E-mail</dt>
-        <dd>{% if not lugar %}A mensagem de convocação, enviada na confirmação. Ela é a convocação, e o prazo corre do envio.{% else %}<span class="so-no-gps">Um aviso da convocação. {% include "interface/_quem_sera_avisado.html" with previsao=conferencia.avisos %}</span><span class="so-fora">Ninguém será avisado agora. {% if conferencia.avisos.ligado %}O e-mail sai quando a publicação for registrada.{% else %}O envio de avisos está desligado nesta instalação.{% endif %}</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
+        <dd>{% if not lugar %}A mensagem, ao confirmar. Ela é a convocação, e o prazo corre do envio.{% else %}<span class="so-no-gps">Um aviso da convocação. {% include "interface/_quem_sera_avisado.html" with previsao=conferencia.avisos %}</span><span class="so-fora">Ninguém será avisado agora. {% if conferencia.avisos.ligado %}O e-mail sai quando a publicação for registrada.{% else %}O envio de avisos está desligado nesta instalação.{% endif %}</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
         <dt>Área do candidato</dt>
         <dd>{% if not lugar %}A convocação, o prazo e a explicação.{% else %}<span class="so-no-gps">A convocação, o prazo e a explicação, a partir da publicação.</span><span class="so-fora">Nada até o registro da publicação.</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
       </dl>
