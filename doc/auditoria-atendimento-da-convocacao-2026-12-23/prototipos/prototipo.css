@@ -1,0 +1,54 @@
+/*
+Só o que falta à folha do portal (`portal.css`) para a proposta. Tudo o mais — cartão do prazo, resumo,
+botão principal, dados do ato em grade, painel, selos — é classe que já existe, com os tokens de hoje.
+*/
+.faixa-do-prototipo{background:var(--azul-fundo);color:var(--azul);font-size:.8125rem;padding:.35rem 1rem;
+  border-bottom:1px solid var(--azul)}
+/* Por que fui chamada: uma frase logo abaixo do título, antes do prazo. */
+.motivo-da-chamada{margin:0 0 .75rem}
+/* O que fazer: o bloco que faltava no ramo sem documento. Moldura do resumo (118/121), com título. */
+.o-que-fazer{background:var(--amarelo-fundo);border:1px solid var(--amarelo);border-left:4px solid var(--amarelo);
+  border-radius:0 8px 8px 0;padding:.9rem 1rem;margin:0 0 .75rem}
+.o-que-fazer h2{margin:0 0 .35rem;font-size:1.05rem}
+.o-que-fazer p{margin:0 0 .6rem}
+.o-que-fazer .acao-da-chamada{margin:.75rem 0 0}
+.o-que-fazer.nada-a-fazer{background:var(--sucesso-fundo);border-color:var(--sucesso)}
+.o-que-fazer.encerrado{background:var(--branco);border-color:var(--borda);border-left-color:var(--texto-fraco)}
+.orientacao{display:grid;gap:.5rem 1.25rem;margin:.25rem 0 .25rem;grid-template-columns:minmax(0,1fr)}
+@media (min-width:40rem){.orientacao{grid-template-columns:max-content minmax(0,1fr)}}
+.orientacao dt{font-weight:600}
+.orientacao dd{margin:0;overflow-wrap:anywhere}
+.trecho-do-edital{margin:.5rem 0 0;border-top:1px solid var(--borda);padding-top:.25rem}
+.trecho-do-edital summary{cursor:pointer;font-weight:600;color:var(--verde-texto);padding:.6rem 0;
+  min-height:44px;width:fit-content}
+.trecho-do-edital blockquote{margin:0 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:3px solid var(--borda)}
+/* Onde você está: os passos, em lista. O estado é palavra; a cor só acompanha. */
+.passos-da-convocacao{background:var(--branco);border:1px solid var(--borda);border-radius:8px;padding:1rem;
+  margin:0 0 1rem}
+.passos-da-convocacao h2{margin:0 0 .6rem;font-size:1.05rem}
+.passos-da-convocacao ol{list-style:none;margin:0;padding:0}
+.passos-da-convocacao li{position:relative;padding:0 0 .9rem 1.9rem;color:var(--texto-fraco)}
+.passos-da-convocacao li:last-child{padding-bottom:0}
+.passos-da-convocacao li::before{content:"";position:absolute;left:.3rem;top:.35rem;width:.8rem;height:.8rem;
+  border-radius:50%;border:2px solid var(--borda);background:var(--branco);z-index:1}
+.passos-da-convocacao li:not(:last-child)::after{content:"";position:absolute;left:.75rem;top:1.1rem;bottom:-.35rem;
+  width:2px;background:var(--borda)}
+.passos-da-convocacao li.feito::before{background:var(--sucesso);border-color:var(--sucesso)}
+/* Encerrado não é feito: sem verde, porque o GPS não sabe se a pessoa atendeu. */
+.passos-da-convocacao li.encerrado::before{background:var(--texto-fraco);border-color:var(--texto-fraco)}
+.passos-da-convocacao li.agora{color:var(--texto)}
+.passos-da-convocacao li.agora::before{border-color:var(--verde);box-shadow:0 0 0 3px var(--verde-claro)}
+.passos-da-convocacao strong{display:block;color:var(--texto)}
+.passos-da-convocacao .estado{font-size:.8125rem;font-weight:700}
+.passos-da-convocacao li.agora .estado{color:var(--verde-texto)}
+.pagina-da-convocacao.com-passos>.passos-da-convocacao{align-self:start}
+@media (min-width:64rem){
+  .pagina-da-convocacao.com-passos{grid-template-columns:minmax(0,var(--leitura)) minmax(17rem,22rem)}
+  .pagina-da-convocacao.com-passos>*{grid-column:1/-1}
+  .pagina-da-convocacao.com-passos>.chamada-da-convocacao{grid-column:1;grid-row:1}
+  .pagina-da-convocacao.com-passos>.passos-da-convocacao{grid-column:2;grid-row:1;margin-top:2.1rem}
+}
+/* A desistência: a mesma posição (fim da página, UX-2900 da 208), recolhida e sem moldura de botão. */
+.desistencia{margin:1.25rem 0 .75rem;border-top:1px solid var(--borda);padding-top:.5rem;max-width:var(--leitura)}
+.desistencia summary{cursor:pointer;color:var(--texto-fraco);padding:.6rem 0;min-height:44px;width:fit-content;
+  text-decoration:underline;text-underline-offset:3px}

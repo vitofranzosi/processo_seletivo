@@ -1,0 +1,18 @@
+evento 1 PUBLICACAO Publicação do edital 2026-12-23 00:00:00-03:00 None | Página deste processo seletivo.
+evento 2 INSCRICAO Período de Inscrição 2026-12-23 00:00:00-03:00 2027-01-09 23:59:00-03:00 | Link disponibilizado na página do processo seletivo
+evento 3 PUBLICACAO Publicação da relação dos inscritos e habilitados para o sorteio 2027-01-10 00:00:00-03:00 None | Página da chamada pública.
+evento 4 SORTEIO Sorteio para classificação do cadastro de reserva 2027-01-14 10:00:00-03:00 None | Página deste processo seletivo.
+evento 5 RESULTADO Publicação do Resultado do Sorteio 2027-01-15 00:00:00-03:00 None | Página deste processo seletivo.
+evento 6 PUBLICACAO Publicação da convocação para entrega de documentos 2027-01-15 00:00:00-03:00 None | Página da chamada pública.
+evento 7 MATRICULA Período para entrega de documentos 2027-01-16 07:00:00-03:00 2027-01-20 18:00:00-03:00 | Secretaria Acadêmica do Cefor. R. Barão de Mauá, 30 – Jucutuquara, Vitória – ES, Cep. 29.040-860. Tel.: (27) 3198-0903
+impedimentos à publicação: []
+Edital publicado: PUBLICADO
+apuração {'id': '41478dae-be0e-4553-b0c5-04d4e795b4c4', 'publicadas': 6, 'efetivas': 6, 'ocupadas': 6, 'faltando': 0, 'universo': {'rowId': 'b0d9d116-4498-446d-ac47-e970d907f945', 'immediateVacancies': 6, 'vacancyReversion': None, 'governedStage': None, 'orderId': 'd2ac101d-820b-4ea4-bdc4-e46dbea8c039', 'cutId': 'd7aac60c-27bb-4fc2-8303-2fd1d33468d0', 'movimentosLidos': [], 'efeitosLidos': [], '
+eventos oferecidos como vencimento: [('MATRICULA', '2027-01-20 21:00:00+00:00')]
+convocadas 6 mensagens 0
+itens pedidos no portal 11 obrigatórios 11
+RECUSA  conferir CONFORME o documento entregue em papel -> conforme_sem_apresentacao | Só se confere como conforme o documento que foi apresentado.
+RECUSA  conferir NAO_SE_APLICA documento sem condição -> nao_se_aplica_sem_condicao | Este documento é exigido de toda pessoa a quem o Edital o pede. 'Não se aplica' só existe para documento que o Edital publicou com condição.
+RECUSA  ACEITE de quem entregou tudo em papel -> documentos_nao_conferidos | Para registrar este desfecho, todo documento obrigatório da convocação precisa estar conferido como conforme, ou como não se aplica quando o Edital publicou a condição. Falta: Documento de Identificação (frente e verso), Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral, Título de eleito
+OK      ACEITE de quem só enviou pelo portal, sem comparecer -> {'id': '134c8f32-f20b-440e-a21d-83511f86900a', 'convocacao': '67688588-669d-4f1d-8344-1347da701395', 'especie': 'ACEITE', 'efeito': 'INCLUSAO', 'apuracaoSeguinte': {'id': 'e7b61a4d-9385-4ee6-8e35-b60b6b447189', 'publicadas': 6, 'efetivas': 6, 'ocupadas': 6, 'faltando': 0, 'universo': {'rowId': 'b0d9
+no lote do não atendimento: 5 | quem entregou em papel está nele? True
