@@ -62,6 +62,12 @@ carrega sem a chave dele, como antes.
 requisito (FR-11517), quatro casos de regressão sem teste, uma divergência entre o data-model e o código, e quatro
 acertos de texto. Estão nas tarefas T047 a T052. O aviso na tela: [captura](capturas/07-aviso-das-entregas-em-papel.png).
 
+**A revisão de código do PR**, em 23/12/2026, achou três defeitos, corrigidos nas tarefas T053 a T055: o envio do
+Requerimento que um rascunho legado sucedeu não contava como resposta; a chamada nova de quem o tinha enviado em
+chamada anterior nascia "pronta"; e o inventário acusava o não atendimento correto de quem o enviou depois. Cada um
+tem teste que reprova o código anterior (RT-67 a RT-69). Depois da correção rodaram os diretórios tocados, e não a
+suíte inteira: 10 007 passaram, 1 pulou, nenhuma falha.
+
 ## Casos históricos (Q-1)
 
 | Onde | Resultado |

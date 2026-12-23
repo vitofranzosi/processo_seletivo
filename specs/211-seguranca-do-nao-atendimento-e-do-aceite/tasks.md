@@ -108,3 +108,10 @@ A Fase 7 não depende de nada além de T001.
 - [x] T050 Dizer "pelo sistema" no passo da chamada vencida sem envio, per FR-11517 e FR-11555 (partial)
 - [x] T051 Nomear a condição por verificar na recusa de quem está à espera da comissão, per FR-11521 (partial)
 - [x] T052 Dizer na spec que a linha do Requerimento é da chamada sem desfecho, per FR-11536 (partial)
+
+## Fase 10: Revisão de código do PR
+
+- [x] T053 Contar como resposta o Requerimento enviado nesta chamada que um rascunho legado sucedeu, per
+  FR-11501 (RT-67)
+- [x] T054 Não dizer pronta a chamada nova de quem enviou o Requerimento em chamada anterior, per FR-11537 (RT-68)
+- [x] T055 Ler, no inventário, o não atendimento como no dia em que foi registrado, per FR-11540 (RT-69)

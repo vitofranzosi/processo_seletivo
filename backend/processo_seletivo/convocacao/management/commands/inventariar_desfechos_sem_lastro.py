@@ -10,8 +10,9 @@ rever um desfecho é decisão da comissão, com motivo, e a spec `212` diz como.
 CPF nem e-mail** — a saída de um comando vai para o registro do servidor, e o protocolo basta para
 achar a pessoa na tela.
 
-A situação é a de agora, e é a do dia do desfecho: depois dele, nem documento nem requerimento da
-chamada se enviam mais.
+**O não atendimento se lê como no dia em que foi registrado**: o Requerimento é da inscrição, e quem
+foi chamado de novo e o enviou depois não tinha respondido àquela chamada. O aceite se lê como está
+hoje, porque o que interessa nele é se a planilha de matrícula ainda o recusa.
 """
 
 from django.core.management.base import BaseCommand
@@ -44,7 +45,14 @@ def desfechos_sem_lastro():
         .select_related("convocacao__inscricao", "convocacao__edital")
         .order_by("convocacao__edital__year", "convocacao__edital__number", "registrado_em", "id")
     )
-    respostas = respostas_das([d.convocacao for d in desfechos])
+    respostas = respostas_das(
+        [d.convocacao for d in desfechos],
+        ate={
+            d.convocacao_id: d.registrado_em
+            for d in desfechos
+            if d.especie == nomes.NAO_ATENDIMENTO
+        },
+    )
     sem_requerimento, de_quem_respondeu = [], []
     for desfecho in desfechos:
         lida = respostas[desfecho.convocacao_id]

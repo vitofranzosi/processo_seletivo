@@ -9,11 +9,12 @@ Os casos `RT-` estão em [testes-de-regressao.md](testes-de-regressao.md). Onde 
 - `tests/interface/test_vencidas_na_convocacao.py` (RT-24, RT-39, RT-45, RT-47, RT-49 a RT-53, RT-63, RT-66);
 - `tests/unit/interface/test_andamento_situacoes.py`, `test_conducao_da_convocacao.py` (RT-37 a RT-43);
 - `tests/integration/portal/test_rascunho_anexado.py` (RT-54 a RT-57);
-- `tests/integration/convocacao/test_inventariar_desfechos_sem_lastro.py` (RT-59 a RT-61).
+- `tests/integration/convocacao/test_inventariar_desfechos_sem_lastro.py` (RT-59 a RT-61, RT-69);
+- `tests/unit/convocacao/test_resposta.py` e `test_lote_pela_resposta.py` (RT-67, RT-68).
 
 | Requisito | Tarefa | Casos |
 |---|---|---|
-| FR-11500 a FR-11508 | T002, T003 | RT-01 a RT-19, RT-64 |
+| FR-11500 a FR-11508 | T002, T003, T053 | RT-01 a RT-19, RT-64, RT-67 |
 | FR-11510, FR-11511 | T006 | RT-01 a RT-21 |
 | FR-11512, FR-11513 | T007, T009 | RT-09, RT-24 |
 | FR-11514 | T007 | RT-22, RT-23 |
@@ -23,8 +24,8 @@ Os casos `RT-` estão em [testes-de-regressao.md](testes-de-regressao.md). Onde 
 | FR-11525 | T017, T018 | RT-47 |
 | FR-11524 | T018 | RT-52, RT-53 |
 | FR-11530 a FR-11535 | T021, T022 | RT-27 a RT-35, RT-62 |
-| FR-11536 a FR-11538 | T023 | RT-36, RT-45, RT-63 |
-| FR-11540 a FR-11542 | T025 | RT-59 a RT-61 |
+| FR-11536 a FR-11538 | T023, T054 | RT-36, RT-45, RT-63, RT-68 |
+| FR-11540 a FR-11542 | T025, T055 | RT-59 a RT-61, RT-69 |
 | FR-11550 a FR-11554 | T011, T012, T013 | RT-37 a RT-40 |
 | FR-11555 a FR-11557 | T014 | RT-41 a RT-43 |
 | FR-11558 | T003 | RT-44 |

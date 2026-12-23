@@ -156,6 +156,17 @@ def test_a_situacao(itens, pedido, esperada):
     assert lida.entra_no_lote == (esperada == r.SEM_RESPOSTA)
 
 
+def test_o_envio_sucedido_por_rascunho_continua_sendo_resposta():
+    """RT-67: o vigente é um rascunho, e o envio desta chamada aconteceu."""
+    lida = r.derivar(
+        documentos(),
+        r.Requerimento(
+            exigido=True, pedido_na_chamada=True, situacao=r.COMECADO, nesta_chamada=True
+        ),
+    )
+    assert lida.situacao == r.ENVIOU and lida.entrega_incompleta and not lida.pronta
+
+
 def test_a_lista_incompleta_so_importa_a_quem_nada_enviou():
     """FR-11504: a falha é do registro, e não prova que a pessoa devia algo."""
     assert r.derivar(documentos(A_APRESENTAR), lista_completa=False).situacao == r.INDETERMINADA
@@ -194,6 +205,14 @@ class TestAPronta:
             ([CONFORME_PROPRIO], requerimento(r.ENVIADO), True),
             ([CONFORME_PROPRIO], requerimento(r.COMECADO), False),
             ([], requerimento(r.ENVIADO), True),
+            # RT-68: enviado em chamada anterior, ele atende, mas a pessoa ainda não respondeu.
+            ([], requerimento(r.ENVIADO, nesta_chamada=False), False),
+            (
+                [item(nomes.ITEM_A_APRESENTAR, situacao=FACULTATIVO)],
+                requerimento(r.ENVIADO, nesta_chamada=False),
+                False,
+            ),
+            ([CONFORME_PROPRIO], requerimento(r.ENVIADO, nesta_chamada=False), True),
             ([], None, False),
             ([item(nomes.ITEM_RECEBIDO, proprio=True)], requerimento(r.ENVIADO), False),
             ([CONFORME_PROPRIO, A_APRESENTAR], None, False),

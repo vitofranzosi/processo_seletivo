@@ -306,7 +306,8 @@ as linhas, a contagem e que nada foi gravado.
   existentes, e MUST NOT ser gravada como dado próprio (D-001).
 - **FR-11501**: A pessoa *enviou algo* quando, nesta chamada, há ao menos um documento apresentado por
   ela, obrigatório ou facultativo, em qualquer versão e com qualquer conferência, ou um Requerimento de
-  Matrícula **enviado** depois de a chamada ser praticada, inclusive a atualização dele.
+  Matrícula **enviado** depois de a chamada ser praticada, inclusive a atualização dele e o que um
+  rascunho sucedeu depois.
 - **FR-11502**: MUST NOT contar como envio nesta chamada: o documento aproveitado da inscrição ou de
   outra chamada; o requerimento em rascunho; e a consulta à página.
 - **FR-11503**: A pessoa *devia* algo quando há, nesta chamada, ao menos um: documento obrigatório sem
@@ -385,8 +386,8 @@ as linhas, a contagem e que nada foi gravado.
   Requerimento, na chamada sem desfecho, quando o Edital o exige: *não começado*, *começado e não enviado* ou *enviado em ‹data›*. O
   rascunho MUST ser visível à comissão e MUST NOT ser tratado como enviado (Q-3).
 - **FR-11537**: A chamada MUST ser dita *pronta para o desfecho* só com os documentos obrigatórios
-  conferidos **e** o Requerimento exigido enviado. Sem documento a conferir e com o Requerimento enviado,
-  ela MUST ser dita pronta.
+  conferidos **e** o Requerimento exigido enviado. Sem documento a conferir e com o Requerimento enviado
+  **nesta chamada**, ela MUST ser dita pronta: o enviado em outra chamada atende, e não é resposta a esta.
 - **FR-11538**: Depois do vencimento, a recusa e a nota do seletor MUST dizer que o prazo só reabre
   corrigindo a convocação.
 
@@ -394,7 +395,8 @@ as linhas, a contagem e que nada foi gravado.
 
 - **FR-11540**: Um comando de leitura MUST listar, nos Processos em andamento, (a) os aceites e
   regularizações vigentes sem Requerimento enviado em Edital que o exige e (b) os não atendimentos
-  vigentes de quem havia enviado algo na chamada, com a contagem de cada grupo (D-007).
+  vigentes de quem havia enviado algo na chamada **até o registro dele**, com a contagem de cada grupo
+  (D-007).
 - **FR-11541**: O comando MUST NOT gravar, corrigir nem sugerir correção, e MUST NOT imprimir nome, CPF
   nem e-mail: o protocolo basta para achar a pessoa na tela.
 - **FR-11542**: Nenhum desfecho anterior MUST ser alterado, sucedido ou reinterpretado por esta entrega.

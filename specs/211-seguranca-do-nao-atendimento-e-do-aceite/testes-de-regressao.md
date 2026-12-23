@@ -84,6 +84,7 @@ De RT-34 em diante não há coluna "Hoje": são jornadas e telas novas.
 | RT-43 | Pessoa que conduz e não confere | vê a conferência como de outro papel, antes do não atendimento | FR-11557 |
 | RT-44 | Consultas com uma e duas chamadas, no teste; com 3 e com 100, no cenário da auditoria | o mesmo número | FR-11558, SC-5305 |
 | RT-45 | Só requerimento pedido, enviado | "pronta para o desfecho", contada nas prontas | FR-11537 |
+| RT-68 | Só requerimento pedido, enviado em chamada anterior | não é pronta: espera a resposta | FR-11537 |
 
 ## 5. O não atendimento individual e o indeferimento (História 4)
 
@@ -97,6 +98,7 @@ De RT-34 em diante não há coluna "Hoje": são jornadas e telas novas.
 | RT-49 | Nada exigido pelo sistema, sem e com a marca | recusado sem; gravado com, e a trilha a guarda | FR-11522, FR-11523 |
 | RT-50 | Documento chega entre a conferência do texto e a confirmação | recusado: agora ela respondeu | FR-11522 |
 | RT-51 | Marca vinda como campo oculto do formulário anterior | não vale: é dada na conferência | FR-11522 |
+| RT-67 | Requerimento enviado nesta chamada, com rascunho legado por cima | fora do lote; não atendimento recusado | FR-11501 |
 | RT-64 | Tudo satisfeito por aproveitamento e conforme | fora do lote; não atendimento individual recusado | FR-11508, FR-11520 |
 | RT-65 | Não atendimento sucedendo outro desfecho de quem enviou | recusado | FR-11520 |
 | RT-52 | Indeferimento: documentos conformes, requerimento não enviado, vencida | o atalho aparece e o fundamento cita o Requerimento | FR-11524 |
@@ -123,6 +125,7 @@ De RT-34 em diante não há coluna "Hoje": são jornadas e telas novas.
 | RT-59 | Um aceite sem requerimento e um não atendimento com entrega | uma linha em cada grupo, sem nome, CPF nem e-mail | FR-11540, FR-11541 |
 | RT-60 | Desfecho sucedido e Processo encerrado | não aparecem | FR-11540 |
 | RT-61 | Contagem de linhas de todas as tabelas antes e depois | igual | FR-11541, FR-11542 |
+| RT-69 | Não atendimento registrado, e requerimento enviado depois, em outra chamada | não aparece | FR-11540 |
 
 O caso de RT-59 não se monta pelos comandos, que passam a recusar o aceite: a fixture grava o desfecho
 direto, como `tests/fixtures/legado.py` já faz com o acervo.

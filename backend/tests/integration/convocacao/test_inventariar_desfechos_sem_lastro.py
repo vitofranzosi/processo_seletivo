@@ -12,6 +12,9 @@ from django.utils import timezone
 
 from processo_seletivo.convocacao.application.desfechar import desfechar
 from processo_seletivo.convocacao.domain import desfechos_cabiveis, nomes
+from processo_seletivo.requerimentos.application import preencher
+from processo_seletivo.requerimentos.application.exigencia import vigente_de
+from processo_seletivo.requerimentos.domain.nomes import ENVIADO
 from tests.fixtures import documentos_da_convocacao as d
 from tests.fixtures import jornada_do_convocado as j
 
@@ -101,4 +104,24 @@ def test_o_nao_atendimento_de_quem_entregou_e_listado_ate_ser_sucedido(fx):
         idempotency_key="sucede",
         correlation_id="teste-211",
     )
+    assert pessoa.protocolo not in rodar()
+
+
+def test_o_requerimento_enviado_depois_do_nao_atendimento_nao_o_acusa(fx):
+    """RT-69: chamada de novo por outra lista, a pessoa o enviou — e o primeiro ato estava certo."""
+    cenario = j.certame(
+        fx, prefixo="211-inv-d", documentos=d.documentos_do_aluno()[:1], requerimento=True
+    )
+    pessoa, convocacao = j.convocar(cenario, fx.gestor, letra="invd")
+    como_antes_da_211(cenario, fx.gestor, convocacao, nomes.NAO_ATENDIMENTO)
+
+    # A segunda chamada não se monta aqui: o que importa é o instante do envio que ela autoriza.
+    with (
+        mock.patch.object(preencher, "chamada_em_aberto", return_value=convocacao),
+        mock.patch.object(preencher, "_prazo_da_chamada_decorrido", return_value=False),
+        mock.patch("django.utils.timezone.now", return_value=timezone.now() + timedelta(days=60)),
+    ):
+        j.enviar_requerimento(pessoa)
+
+    assert vigente_de(pessoa).status == ENVIADO
     assert pessoa.protocolo not in rodar()

@@ -46,8 +46,9 @@ class Requerimento:
     """O Requerimento de Matrícula de uma pessoa, lido para uma chamada.
 
     `exigido` é o do Edital, em qualquer momento; `pedido_na_chamada`, só o do momento *na
-    convocação* — é o que a pessoa podia dever nesta chamada. `nesta_chamada` diz se o envio
-    aconteceu depois de ela ser praticada: enviado antes, ele atende, e não responde.
+    convocação* — é o que a pessoa podia dever nesta chamada. `nesta_chamada` diz se **houve envio**
+    depois de ela ser praticada: enviado antes, ele atende, e não responde. É independente de
+    `situacao`, que é a do vigente: o envio que um rascunho sucedeu continua sendo resposta.
     """
 
     exigido: bool = False
@@ -145,15 +146,25 @@ class Resposta:
     def pronta(self):
         """Tudo o que o Edital exige pelo sistema está recebido e conferido (FR-11537).
 
-        Sem exigência nenhuma não há prontidão a afirmar: a chamada espera a resposta da pessoa.
+        Sem exigência nenhuma não há prontidão a afirmar: a chamada espera a resposta da pessoa. **E
+        o Requerimento enviado em outra chamada também não a afirma sozinho**: quem é chamado de
+        novo nasceria "pronto", e o cartão abriria o aceite antes de a pessoa responder.
         """
         return (
             not self.requerimento.falta
             and not self.espera_a_comissao
             and not self.documentos.pendencias_para_incluir
             and self.documentos.estado in (nomes.DOCUMENTOS_PRONTA, nomes.DOCUMENTOS_SEM_EXIGENCIA)
-            and bool(self.documentos.pedidos or self.requerimento.pedido_na_chamada)
+            and self._ha_o_que_afirmar
         )
+
+    @property
+    def _ha_o_que_afirmar(self):
+        if any(lido.obrigatorio for lido in self.documentos.pedidos):
+            return True
+        if self.requerimento.pedido_na_chamada:
+            return self.requerimento.nesta_chamada
+        return bool(self.documentos.pedidos)
 
 
 def _devido(lido):
@@ -179,7 +190,7 @@ def derivar(documentos, requerimento=SEM_REQUERIMENTO, *, lista_completa=True):
 
 
 def _situacao(documentos, requerimento, *, lista_completa):
-    if documentos.houve_apresentacao or (requerimento.enviado and requerimento.nesta_chamada):
+    if documentos.houve_apresentacao or requerimento.nesta_chamada:
         return ENVIOU
     if documentos.aguardando_conferencia:
         # Nada próprio chegou, logo o que espera conferência veio do aproveitamento: há trabalho da

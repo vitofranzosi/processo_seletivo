@@ -15,14 +15,18 @@ from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, aplicabil
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 
 
-def respostas_das(convocacoes, *, raizes=None, leituras=None):
+def respostas_das(convocacoes, *, raizes=None, leituras=None, ate=None):
     """`{id da convocação: Resposta}`.
 
     `raizes` e `leituras` são as que a tela já leu (`raizes_das`, `leituras_por_chamada`); sem elas,
     lidas aqui.
+
+    `ate` é `{id da convocação: instante}`, de quem pergunta pelo passado: o requerimento se lê como
+    estava ali. Ele é da inscrição, e não da chamada — o que a pessoa enviou meses depois, em outra
+    chamada, não responde a esta. Os documentos são da chamada, e o desfecho dela os fecha.
     """
     from processo_seletivo.inscricoes.models import Inscricao
-    from processo_seletivo.requerimentos.application.exigencia import vigentes_por_inscricao
+    from processo_seletivo.requerimentos.application.exigencia import historico_por_inscricao
     from processo_seletivo.requerimentos.domain import disponibilidade
     from processo_seletivo.requerimentos.domain import nomes as nomes_do_requerimento
 
@@ -47,7 +51,7 @@ def respostas_das(convocacoes, *, raizes=None, leituras=None):
             id__in={c.inscricao_id for c in convocacoes}
         ).values_list("id", "profile_id", "modality_id")
     }
-    requerimentos = vigentes_por_inscricao(inscritos)
+    requerimentos = historico_por_inscricao(inscritos)
     pedidos = {}
     respostas = {}
     for convocacao in convocacoes:
@@ -63,8 +67,9 @@ def respostas_das(convocacoes, *, raizes=None, leituras=None):
             documentos,
             _requerimento(
                 disponibilidade.momento_declarado(conteudo),
-                requerimentos.get(convocacao.inscricao_id),
+                requerimentos.get(convocacao.inscricao_id, []),
                 desde=raiz.criado_em,
+                ate=(ate or {}).get(convocacao.id),
                 nomes_do_requerimento=nomes_do_requerimento,
             ),
             # A mesma pergunta de `documentos.faltas_na_lista` (FR-4401), sem a consulta por linha.
@@ -113,22 +118,37 @@ def _pedidos(conteudo, perfil, modalidade):
     }
 
 
-def _requerimento(momento, vigente, *, desde, nomes_do_requerimento):
+def _requerimento(momento, historico, *, desde, ate, nomes_do_requerimento):
+    """O vigente diz se falta; **a história diz se a pessoa respondeu** (FR-11501, FR-11531).
+
+    Os dois divergem na atualização em dois atos, anterior à `189`: o sucessor em rascunho é o
+    vigente, e o aceite o recusa como a planilha o recusa. Mas o envio que ele sucedeu aconteceu, e
+    ler só o vigente punha no lote quem tinha respondido.
+    """
+    from processo_seletivo.requerimentos.application.exigencia import vigente_do_historico
+
     if not momento:
         return dominio.SEM_REQUERIMENTO
+    if ate is not None:
+        historico = [r for r in historico if r.created_at <= ate]
+    envios = [
+        r.enviado_em
+        for r in historico
+        if r.status == nomes_do_requerimento.ENVIADO and (ate is None or r.enviado_em <= ate)
+    ]
+    vigente = vigente_do_historico(historico)
     if vigente is None:
         situacao = dominio.NAO_COMECADO
-    elif vigente.status == nomes_do_requerimento.ENVIADO:
+    elif vigente.enviado_em in envios:
         situacao = dominio.ENVIADO
     else:
         situacao = dominio.COMECADO
-    enviado_em = vigente.enviado_em if situacao == dominio.ENVIADO else None
     return dominio.Requerimento(
         exigido=True,
         pedido_na_chamada=momento == nomes_do_requerimento.NA_CONVOCACAO,
         situacao=situacao,
-        enviado_em=enviado_em,
-        nesta_chamada=enviado_em is not None and enviado_em >= desde,
+        enviado_em=vigente.enviado_em if situacao == dominio.ENVIADO else None,
+        nesta_chamada=any(enviado_em >= desde for enviado_em in envios),
         id=getattr(vigente, "id", None),
     )
 

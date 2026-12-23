@@ -11,14 +11,15 @@ Função pura de uma convocação vigente sem desfecho.
 | itens pedidos na chamada, com apresentações, conferências e a condição | `LeituraDocumental` da raiz da chamada |
 | a lista está completa diante da versão citada? | a condição da FR-4401 |
 | o Edital pede requerimento na convocação? | o momento declarado na versão da raiz |
-| requerimento vigente: status e instante do envio | `RequerimentoDeMatricula`, o que ninguém sucedeu |
+| requerimento vigente: status | `RequerimentoDeMatricula`, o que ninguém sucedeu |
+| envios do requerimento: instantes | todos os `ENVIADO` da inscrição, sucedidos ou não |
 | instante em que a chamada foi praticada | `criado_em` da raiz |
 
 Avaliada nesta ordem; a primeira que vale decide:
 
 | # | Situação | Condição |
 |---|---|---|
-| 1 | `ENVIOU` | algum item com apresentação própria nesta chamada, **ou** requerimento `ENVIADO` com `enviado_em` igual ou posterior ao da chamada |
+| 1 | `ENVIOU` | algum item com apresentação própria nesta chamada, **ou** algum envio do requerimento igual ou posterior ao da chamada, ainda que sucedido |
 | 2 | `NA_COMISSAO` | algum item com documento aproveitado e sem conferência |
 | 3 | `INDETERMINADA` | a lista está incompleta |
 | 4 | `SEM_RESPOSTA` | algum obrigatório sem condição *a apresentar*; ou algum obrigatório *pendente*; ou requerimento pedido na convocação e não enviado |
@@ -45,7 +46,7 @@ Partição da SC-5303. A primeira linha que vale fica com a convocação.
 |---|---|---|
 | 1 | renúncia à espera | Registrar a renúncia |
 | 2 | documento recebido ou reenviado, sem conferência | Conferir os documentos |
-| 3 | obrigatórios atendidos e requerimento exigido enviado, com ao menos um dos dois pedido | Registrar o desfecho das prontas |
+| 3 | obrigatórios atendidos e requerimento exigido enviado, com documento obrigatório pedido ou o requerimento enviado nesta chamada | Registrar o desfecho das prontas |
 | 4 | `SEM_RESPOSTA` | Registrar o não atendimento |
 | 5 | o resto | Decidir, uma a uma |
 

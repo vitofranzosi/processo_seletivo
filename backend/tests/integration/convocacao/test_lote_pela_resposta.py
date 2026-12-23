@@ -24,11 +24,13 @@ from processo_seletivo.convocacao.models import (
     Convocacao,
     DesfechoDaConvocacao,
 )
+from processo_seletivo.requerimentos.application.exigencia import vigente_de
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures import documentos_da_convocacao as d
 from tests.fixtures import jornada_do_convocado as j
 from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.requerimento import sucessor_em_rascunho_legado
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -157,6 +159,23 @@ def test_so_o_requerimento_tambem_diz(fx, agir, razao, comecado):
     _partiu(lida, convocacao, razao)
     if razao is None:
         assert lida["linhas"][0]["resposta"].requerimento.comecado is comecado
+
+
+def test_o_envio_que_um_rascunho_legado_sucedeu_ainda_e_resposta(fx):
+    """RT-67: a atualização em dois atos (189) deixou um rascunho por cima do que foi enviado."""
+    cenario = j.certame(
+        fx, prefixo="211-suc", documentos=d.documentos_do_aluno()[:1], requerimento=True
+    )
+    pessoa, convocacao = j.convocar(cenario, fx.gestor, letra="suc")
+    j.enviar_requerimento(pessoa)
+    sucessor_em_rascunho_legado(vigente_de(pessoa), convocacao)
+
+    with vencida():
+        lida = previa(cenario[0])
+
+    _partiu(lida, convocacao, "enviou")
+    # O que falta continua sendo o do vigente, que é como a planilha o lê (RT-33).
+    assert lida["individuais"][0]["resposta"].requerimento.falta
 
 
 def test_o_requerimento_enviado_responde_pelos_documentos_que_faltam(fx):
