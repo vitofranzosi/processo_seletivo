@@ -456,7 +456,7 @@ class LeituraDocumental:
             if lido.estado in (nomes.ITEM_RECEBIDO, nomes.ITEM_COMPLEMENTADO)
         ]
 
-    def motivos_do_atalho(self, *, prazo_decorrido):
+    def motivos_do_atalho(self, *, prazo_decorrido, respondeu=None):
         """Os documentos que fazem o atalho do indeferimento aparecer (152, FR-5800, D-001, D-011).
 
         **O que a pessoa deixou de cumprir, e não o que impede o aceite.** A lista do aceite inclui
@@ -471,8 +471,13 @@ class LeituraDocumental:
 
         **Só obrigatório**, pela leitura da R-002: o facultativo não decide desfecho nenhum
         (FR-3592 da `115`), e indeferir por ele seria fundamento sem regra.
+
+        `respondeu` é o da situação da resposta (211, FR-11524): quem enviou só o Requerimento de
+        Matrícula também respondeu, e deixou os documentos por apresentar.
         """
-        apresentou = prazo_decorrido and self.houve_apresentacao
+        if respondeu is None:
+            respondeu = self.houve_apresentacao
+        apresentou = prazo_decorrido and respondeu
         return [
             lido
             for lido in self.pedidos
@@ -483,9 +488,9 @@ class LeituraDocumental:
             )
         ]
 
-    def fundamento_do_atalho(self, *, prazo_decorrido):
+    def fundamento_do_atalho(self, *, prazo_decorrido, respondeu=None, falta_requerimento=False):
         """O fundamento pré-redigido do atalho: só o que o fez aparecer (152, FR-5801)."""
-        motivos = self.motivos_do_atalho(prazo_decorrido=prazo_decorrido)
+        motivos = self.motivos_do_atalho(prazo_decorrido=prazo_decorrido, respondeu=respondeu)
         return dominio.fundamento_do_atalho(
             [
                 (lido.nome, getattr(lido.conferencia, "motivo", "") or "")
@@ -493,6 +498,7 @@ class LeituraDocumental:
                 if lido.estado == nomes.ITEM_PENDENTE
             ],
             [lido.nome for lido in motivos if lido.estado == nomes.ITEM_A_APRESENTAR],
+            falta_requerimento=falta_requerimento,
         )
 
     def fundamento_do_indeferimento(self):

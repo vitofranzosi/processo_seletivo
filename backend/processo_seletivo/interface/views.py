@@ -9936,6 +9936,7 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
     Devolve as raízes e as leituras, para a prévia do aviso de pendência (134) não as ler de novo.
     """
     from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.convocacao.application import resposta as resposta_app
     from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
     from processo_seletivo.convocacao.domain import prazo as prazo_da_convocacao
 
@@ -9946,6 +9947,9 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
         raizes[linha["convocacao"].id].id for linha in linhas if linha["desfecho"] is not None
     }
     leituras = documentos_app.leituras_por_chamada(set(raizes.values()), decididas=decididas)
+    # O que cada pessoa fez diante do que lhe foi pedido (211): o passo, o seletor, o índice e a
+    # prévia dos vencidos leem daqui, e não cada um por si.
+    resposta_app.anotar(linhas, raizes=raizes, leituras=leituras)
     for linha in linhas:
         leitura = leituras.get(raizes[linha["convocacao"].id].id)
         linha["documentos"] = leitura if leitura is not None and leitura.pedidos else None
@@ -9959,11 +9963,27 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
             enviado_em=linha.get("enviadaEm"),
             agora=agora,
         )
-        if linha["documentos"]:
-            linha["motivos_do_atalho"] = leitura.motivos_do_atalho(prazo_decorrido=decorrido)
-            linha["fundamento_do_atalho"] = leitura.fundamento_do_atalho(prazo_decorrido=decorrido)
+        resposta = linha["resposta"]
+        # **O Requerimento de Matrícula conta como um obrigatório** (211, FR-11524): quem respondeu
+        # e não o enviou no prazo tem entrega incompleta.
+        falta_requerimento = (
+            resposta is not None
+            and decorrido
+            and resposta.enviou
+            and resposta.requerimento.falta_na_chamada
+        )
+        if resposta is not None:
+            motivos = leitura.motivos_do_atalho(
+                prazo_decorrido=decorrido, respondeu=resposta.enviou
+            )
+            linha["indeferir_pelas_pendencias"] = bool(motivos) or falta_requerimento
+            linha["fundamento_do_atalho"] = leitura.fundamento_do_atalho(
+                prazo_decorrido=decorrido,
+                respondeu=resposta.enviou,
+                falta_requerimento=falta_requerimento,
+            )
         else:
-            linha["motivos_do_atalho"] = []
+            linha["indeferir_pelas_pendencias"] = False
             linha["fundamento_do_atalho"] = ""
         # **"Apto para formalização"**, e nunca matriculado, vinculado ou encaminhado (D-005).
         # Quem renunciou depois do aceite não segue ao setor, já antes do registro (208, FR-11236).
@@ -10013,6 +10033,7 @@ def _desfechos_por_linha(linhas, *, ocupando, agora):
             ocupando=chave_da_inscricao(convocacao.inscricao_id) in ocupando,
             tem_atestado=bool(linha["atestados"]),
             pendentes=(linha["documentos"].pendencias_para_incluir if linha["documentos"] else []),
+            resposta=linha["resposta"],
         )
         linha["desfechos"] = {
             "cabem": [(especie, rotulos[especie]) for especie in cabem],
@@ -10137,7 +10158,13 @@ def convocacao(request, edital_id, marco_id):
         sem_inscrito=sem_inscrito,
         marco_intermediario=intermediario,
         secao_dos_pendentes=bool(pode_emitir and (previas.get("pendentes") or {}).get("linhas")),
-        secao_dos_vencidos=bool(pode_emitir and (previas.get("vencidos") or {}).get("linhas")),
+        secao_dos_vencidos=bool(
+            pode_emitir
+            and (
+                (previas.get("vencidos") or {}).get("linhas")
+                or (previas.get("vencidos") or {}).get("individuais")
+            )
+        ),
     )
     return marcar_como_privada(
         render(
@@ -10483,6 +10510,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
     sessão, que são de um carregamento só, e que a página acrescenta.
     """
     from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.convocacao.application import resposta as resposta_app
     from processo_seletivo.convocacao.application.selectors import (
         desfecho_de,
         envio_de,
@@ -10530,6 +10558,8 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         "documentos": leitura if leitura.pedidos else None,
         **vizinhas["comunicacao"],
     }
+    # O mesmo passo do cartão da chamada, pela mesma situação da resposta (211, FR-11506).
+    resposta_app.anotar([linha], raizes={vigente.id: raiz}, leituras={raiz.id: leitura})
     conducao_da_convocacao.anotar(
         [linha],
         convocacoes=vizinhas["convocacoes"],
@@ -12091,6 +12121,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
         ),
         destino=destino,
         alcance=alcance_da_desistencia.da_conferencia(edital, convocacao_id, especie),
+        declaracao=_declaracao_dos_outros_canais(edital, convocacao_id, especie),
     )
     if conferencia is not None:
         return conferencia
@@ -12113,12 +12144,38 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             ciencia_do_aceite=request.POST.get("ciencia_do_aceite") == "1",
             depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
             ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
+            outros_canais=request.POST.get("outros_canais") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
+
+
+def _declaracao_dos_outros_canais(edital, convocacao_id, especie):
+    """O que se declara ao registrar não atendimento onde o GPS nada exigiu (211, FR-11522).
+
+    `None` quando nada se declara: ou a pessoa devia algo e não enviou, ou ela respondeu — e a
+    recusa, aí, é a do comando.
+    """
+    from processo_seletivo.convocacao.application.resposta import resposta_da
+    from processo_seletivo.convocacao.domain import desfechos_cabiveis
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+    from processo_seletivo.convocacao.models import Convocacao
+
+    if especie != nomes_da_convocacao.NAO_ATENDIMENTO:
+        return None
+    chamada = Convocacao.objects.filter(id=convocacao_id, edital=edital).first()
+    if chamada is None or not desfechos_cabiveis.exige_os_outros_canais(
+        especie=especie, resposta=resposta_da(chamada)
+    ):
+        return None
+    return {
+        "quadro": "O GPS nada registra que esta pessoa devesse enviar por aqui: o vencimento, "
+        "sozinho, não prova que ela deixou de atender.",
+        "frase": "Verifiquei os outros canais, e esta pessoa não atendeu à convocação.",
+    }
 
 
 def _renuncia_do_edital(edital, renuncia_id):

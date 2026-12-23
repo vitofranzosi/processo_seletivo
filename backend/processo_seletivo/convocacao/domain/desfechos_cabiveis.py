@@ -18,6 +18,7 @@ assinaturas da `131` são falha de registro ou mudança concorrente, e o atestad
 from typing import NamedTuple
 
 from processo_seletivo.convocacao.domain import nomes, prazo
+from processo_seletivo.convocacao.domain import resposta as respostas
 
 
 class Impedimento(NamedTuple):
@@ -83,6 +84,71 @@ def nao_atendimento_prematuro(*, especie, enviado_em, vencimento, agora, canal):
     return None
 
 
+#: Por que o não atendimento não descreve esta pessoa, e o que a descreve (211, FR-11521).
+_JA_RESPONDEU = {
+    respostas.ENVIOU: (
+        "Esta pessoa respondeu à convocação: enviou documento ou requerimento. Não atendimento é a "
+        "falta de resposta. Confira o que chegou e registre o aceite, ou o indeferimento com o "
+        "fundamento."
+    ),
+    respostas.NA_COMISSAO: (
+        "Há exigência desta pessoa à espera da comissão: documento por conferir, ou condição por "
+        "verificar. Resolva na conferência antes de decidir."
+    ),
+    respostas.ATENDIDA: "Esta pessoa já satisfez tudo o que foi exigido pelo sistema.",
+}
+
+
+def nao_atendimento_com_resposta(*, especie, resposta):
+    """O não atendimento só descreve quem não respondeu (211, FR-11520, D-005).
+
+    **Sem ciência que dispense**, por decisão do usuário: quem enviou em parte tem entrega
+    incompleta, e quem enviou o que não atende, documentação desconforme — os dois são
+    indeferimento, que exclui da ocupação do mesmo jeito e diz a verdade.
+    """
+    if especie != nomes.NAO_ATENDIMENTO or resposta is None:
+        return None
+    if resposta.situacao not in respostas.RECUSAM_O_NAO_ATENDIMENTO:
+        return None
+    return Impedimento(nomes.NAO_ATENDIMENTO_COM_RESPOSTA, _JA_RESPONDEU[resposta.situacao])
+
+
+def exige_os_outros_canais(*, especie, resposta):
+    """Se o não atendimento pede a declaração de quem olhou fora do GPS (211, FR-11522).
+
+    Exigência, e não impedimento: o seletor oferece a espécie, e o formulário pede a marca.
+    """
+    return (
+        especie == nomes.NAO_ATENDIMENTO
+        and resposta is not None
+        and resposta.situacao in respostas.PEDEM_OS_OUTROS_CANAIS
+    )
+
+
+def inclusao_sem_requerimento(*, especie, requerimento, prazo_decorrido):
+    """Aceite e regularização só com o Requerimento que o Edital exige enviado (211, FR-11530).
+
+    **Qualquer que seja a situação dos documentos, e sem exceção** (D-006): o aceite fecha o envio,
+    e a planilha de matrícula recusa a turma inteira por causa de quem foi aceito sem ele.
+    """
+    if especie not in nomes.DESFECHOS_QUE_INCLUEM or not requerimento.falta:
+        return None
+    return Impedimento(
+        nomes.REQUERIMENTO_NAO_ENVIADO,
+        "Para registrar este desfecho, o Requerimento de Matrícula precisa estar enviado, e esta "
+        + (
+            "pessoa o começou e ainda não o enviou."
+            if requerimento.comecado
+            else "pessoa ainda não o enviou."
+        )
+        + (
+            " O prazo de envio terminou: para reabri-lo, corrija esta convocação."
+            if prazo_decorrido
+            else ""
+        ),
+    )
+
+
 def inercia_sem_ocupacao(*, especie, ocupando):
     """O cancelamento por inércia alcança quem já ocupava (§6 da `019`)."""
     if especie != nomes.INERCIA or ocupando:
@@ -139,24 +205,44 @@ def impedimento(
     ocupando,
     tem_atestado,
     pendentes,
+    resposta,
 ):
     """O primeiro impedimento de uma espécie que a chamada admite, na ordem das guardas do comando.
 
-    A ordem é a de `desfechar.registrar`: não atendimento, ocupação, documentos, atestado. Duas
+    A ordem é a de `desfechar.registrar`: não atendimento, ocupação, documentos, requerimento,
+    atestado. `resposta` é a da `211`, ou `None` na chamada que não mostra o formulário. Duas
     razões para a mesma espécie — inércia sem ocupação e sem atestado — dizem a que o comando diria.
     """
     for verificar in (
         lambda: nao_atendimento_prematuro(
             especie=especie, enviado_em=enviado_em, vencimento=vencimento, agora=agora, canal=canal
         ),
+        lambda: nao_atendimento_com_resposta(especie=especie, resposta=resposta),
         lambda: inercia_sem_ocupacao(especie=especie, ocupando=ocupando),
         lambda: inclusao_por_conferir(especie=especie, pendentes=pendentes),
+        lambda: _sem_requerimento(
+            especie=especie,
+            resposta=resposta,
+            enviado_em=enviado_em,
+            vencimento=vencimento,
+            agora=agora,
+        ),
         lambda: inercia_sem_atestado(especie=especie, tem_atestado=tem_atestado),
     ):
         achado = verificar()
         if achado is not None:
             return achado
     return None
+
+
+def _sem_requerimento(*, especie, resposta, enviado_em, vencimento, agora):
+    if resposta is None:
+        return None
+    return inclusao_sem_requerimento(
+        especie=especie,
+        requerimento=resposta.requerimento,
+        prazo_decorrido=prazo.decorrido(vencimento=vencimento, enviado_em=enviado_em, agora=agora),
+    )
 
 
 def cabiveis(
@@ -169,6 +255,7 @@ def cabiveis(
     ocupando,
     tem_atestado,
     pendentes,
+    resposta,
 ):
     """As espécies que cabem agora, e as que a chamada admite e ainda não cabem (FR-5835 a FR-5837).
 
@@ -193,6 +280,7 @@ def cabiveis(
             ocupando=ocupando,
             tem_atestado=tem_atestado,
             pendentes=pendentes,
+            resposta=resposta,
         )
         if achado is None:
             cabem.append(especie)
@@ -224,9 +312,12 @@ __all__ = [
     "cabiveis",
     "desfecho_incompativel",
     "exige_ciencia_do_prazo",
+    "exige_os_outros_canais",
     "impedimento",
     "inclusao_por_conferir",
+    "inclusao_sem_requerimento",
     "inercia_sem_atestado",
     "inercia_sem_ocupacao",
+    "nao_atendimento_com_resposta",
     "nao_atendimento_prematuro",
 ]

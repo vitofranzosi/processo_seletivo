@@ -740,6 +740,12 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   lista; o gravado em incondicional não atende, e a recusa diz *"registrado sem condição publicada"*
   (FR-4470 da `131`). Com obrigatório *não se aplica* vigente, o aceite e a regularização pedem a
   ciência de quem desfecha, pela assinatura do conjunto mostrado (FR-4467 e FR-4468 da `131`).
+
+  > **Emendado pela `211` (FR-11530 a FR-11535, 23/12/2026; vigora com a implementação
+  > dela):** quando o Edital exige o
+  > Requerimento de Matrícula, o aceite e a regularização são recusados também enquanto ele não estiver
+  > enviado, qualquer que seja a situação dos documentos, com código próprio e sem ciência que
+  > dispense. A redação acima fica preservada.
 - **FR-4401** *(correção de 07/11/2026)*: O aceite e a regularização MUST ser recusados também quando
   a **versão da chamada** pede à pessoa um documento na convocação, obrigatório ou facultativo, e a
   lista da chamada não tem o item dele. A recusa:
@@ -757,6 +763,13 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   continuar como estão: não atendimento só depois do vencimento, inércia só com atestado, regularização
   só com Resultado sucessor. Nenhum desfecho, perda de vaga, prazo novo ou chamada nova MUST nascer do
   estado documental ou do decurso (D-007; FR-274 da `019`).
+
+  > **Emendado pela `211` (FR-11510 e FR-11520, 23/12/2026; vigora com a implementação
+  > dela):** o não atendimento passa a olhar o
+  > que a pessoa enviou. Em lote, só alcança quem devia algo e nada enviou; um a um, é recusado a
+  > quem enviou algo ou já satisfez tudo, e pede a declaração sobre os outros canais quando nada era
+  > exigido pelo sistema. Continua valendo que nenhum
+  > desfecho **nasce** do estado documental nem do decurso. A redação acima fica preservada.
 - **FR-3594**: Ao registrar **indeferimento** numa convocação com pendência, a tela MUST oferecer o
   fundamento pré-redigido com os itens pendentes e seus motivos. O texto é editável, continua
   obrigatório e é de quem registra.

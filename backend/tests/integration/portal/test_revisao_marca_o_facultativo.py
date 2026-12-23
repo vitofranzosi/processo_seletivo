@@ -73,7 +73,7 @@ def test_o_facultativo_nao_enviado_nao_se_le_como_falta(
     diploma = corpo[corpo.index("Diploma de graduação") :][:300]
 
     assert "(facultativo)" in facultativo
-    assert "Não enviado." in facultativo
-    assert "Ainda não enviado." not in facultativo
+    assert "Não anexado." in facultativo
+    assert "Ainda não anexado." not in facultativo
     # O obrigatório que falta continua dito como falta.
-    assert "Ainda não enviado." in diploma
+    assert "Ainda não anexado." in diploma

@@ -331,5 +331,5 @@ def test_o_progresso_dos_documentos_e_barra_e_nao_segunda_frase(client, inscrica
     assert 'class="progresso-documentos' in corpo
     assert 'class="feito largura-50"' in corpo, "metade da barra, sem modalidade escolhida"
     texto = " ".join(corpo.split())
-    assert "1 de 2 documentos obrigatórios enviados." in texto
-    assert texto.count("documentos obrigatórios enviados.") == 1, "uma contagem, não duas"
+    assert "1 de 2 documentos obrigatórios anexados." in texto
+    assert texto.count("documentos obrigatórios anexados.") == 1, "uma contagem, não duas"

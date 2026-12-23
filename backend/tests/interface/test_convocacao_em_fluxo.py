@@ -19,6 +19,7 @@ from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
+from tests.fixtures.documentos_da_convocacao import documentos_do_bolsista
 from tests.fixtures.edital import PROFILE_ID
 from tests.interface.conftest import identificar
 
@@ -38,6 +39,9 @@ def cenario_da_tela(db, gestor, api_client, manager_headers, process_payload, ra
         prefixo="interface-050",
         geral=2,
         cut=regra(surplusCount=1),
+        # **O Edital pede um documento na convocação** (211): sem exigência nenhuma, o vencimento
+        # não prova nada, e o gesto dos vencidos não alcança ninguém.
+        documentos=documentos_do_bolsista(),
     )
 
 

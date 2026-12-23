@@ -164,6 +164,8 @@ def desfechar(certame, gestor, convocacao_id, especie, *, chave):
         fundamento="Manifestação da pessoa convocada, registrada em processo.",
         idempotency_key=chave,
         correlation_id="teste-184",
+        # O Edital destes casos nada pede pelo sistema (211, FR-11522).
+        outros_canais=True,
     )
 
 

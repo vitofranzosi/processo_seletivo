@@ -8,7 +8,7 @@ pendente com motivo — nenhuma some em silêncio.
 from processo_seletivo.interface import centro as cc
 from processo_seletivo.interface import cobertura
 
-LINHAS_DA_MATRIZ = {str(n) for n in range(1, 90)} | {"67a", "80a"}
+LINHAS_DA_MATRIZ = {str(n) for n in range(1, 90)} | {"67a", "72a", "80a"}
 
 
 def test_toda_natureza_da_derivacao_esta_no_registro_e_vice_versa():

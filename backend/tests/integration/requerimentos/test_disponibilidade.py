@@ -126,7 +126,7 @@ class TestAChamadaDesfechada:
     def test_desfechada_sem_envio_fecha_a_escrita(self, cenario, gestor):
         edital, _, inscricoes = cenario
         chamada = praticar(edital, gestor, inscricoes[0], idempotency_key="disp-fecha")
-        responder(edital, gestor, chamada, nomes_da_convocacao.ACEITE, "disp-aceite")
+        responder(edital, gestor, chamada, nomes_da_convocacao.INDEFERIMENTO, "disp-fechada")
 
         lido = ler(inscricoes[0])
 
@@ -178,7 +178,9 @@ class TestAChamadaDesfechada:
         edital, _, inscricoes = cenario
         pessoa = inscricoes[0]
         modelo = praticar(edital, gestor, pessoa, idempotency_key="disp-especie-0")
-        responder(edital, gestor, modelo, nomes_da_convocacao.ACEITE, "disp-desfecho-0")
+        # Indeferimento, e não aceite: sem o requerimento enviado não há mais aceite (211,
+        # FR-11530), e enviado ele não teria escrita a fechar.
+        responder(edital, gestor, modelo, nomes_da_convocacao.INDEFERIMENTO, "disp-desfecho-0")
         efeito = modelo.desfechos.get().efeito
         agora = timezone.now()
         # **A regularização exige Resultado sucessor** (`ck_desfecho_regularizacao_exige_sucessor`):

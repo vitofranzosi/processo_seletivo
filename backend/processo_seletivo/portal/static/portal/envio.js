@@ -123,17 +123,18 @@
     avisar(
       evento.target,
       evento.detail.xhr && evento.detail.xhr.status === 404
-        ? "Não foi possível enviar: o seu acesso expirou. Recarregue a página e entre de novo — o " +
-            "que você já enviou continua guardado."
-        : "Não foi possível enviar agora. Tente de novo; o que você já enviou continua guardado."
+        ? "Não foi possível enviar: o seu acesso expirou. Recarregue a página e entre de novo — os " +
+            "arquivos que já chegaram continuam guardados."
+        : "Não foi possível enviar agora. Tente de novo; os arquivos que já chegaram continuam " +
+            "guardados."
     );
   });
 
   document.body.addEventListener("htmx:sendError", function (evento) {
     avisar(
       evento.target,
-      "Não foi possível enviar: a conexão falhou. Verifique a internet e tente de novo — o que " +
-        "você já enviou continua guardado."
+      "Não foi possível enviar: a conexão falhou. Verifique a internet e tente de novo — os " +
+        "arquivos que já chegaram continuam guardados."
     );
   });
 })();
