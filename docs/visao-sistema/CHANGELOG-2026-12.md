@@ -1048,3 +1048,17 @@ A linha acima do título da página *Início* dizia, em 13/11, a data e a base d
 - A linha passou a dizer só a data da última atualização, com o link para a tabela de *Revisões*. Um comentário no HTML avisa que a entrega nova entra na tabela e neste arquivo, e não ali.
 - **A tabela de *Revisões* ganhou quatro linhas** que só existiam na linha do topo e neste arquivo: a 198, incremento B (#661), a 205 (#687), a 206 (#701) e a 209 (#704).
 - Nenhuma descrição do produto mudou, e não há nota nas Novidades.
+
+# Atualização de 23/12/2026 da Visão do Sistema: a convocação, em cinco PRs (211, 214, 215, 159 e 208)
+
+Descrita depois dos merges do #710, do #712, do #711, do #713 e do #714, sobre a `main` em `261ec74f`. Nenhum deles tem migration.
+
+- **211 (#710), seção nova `#nao-atendimento-sem-resposta`**: o gesto dos vencidos só alcança quem devia algo pelo GPS e não enviou nada; o não atendimento um a um é recusado a quem respondeu; o aceite e a regularização exigem o Requerimento enviado; "Anexar" no lugar de "Enviar" no documento da inscrição; e o inventário só de leitura. Corrigidos os trechos que a regra tornou falsos: o roteiro, a tabela dos gestos, a dos desfechos, os conceitos, as providências de *Minhas atividades*, o índice do recorte e a pergunta sobre o aceite antes do Requerimento, que deixou de ser lacuna.
+- **215 (#714), seção nova `#conferencia-com-uma-decisao`**: a página única da conferência, a resposta do lugar que vale para o Edital, quem assina e o botão único. Os rótulos das seções da 140 e da 159 ficam como história, com a remissão.
+- **Correção da 159 (#712)**, na mesma seção (`#enter-nao-convoca`): o Enter, a recusa que fica no campo e o registro que trocava a publicação oficial.
+- **214 (#711), seção nova `#pagina-da-convocacao`**: as situações da página do candidato e *Onde você está*. É a primeira de três entregas. A frase de conclusão da 154, o próximo passo e o contato da 156 deixam de constar como só especificados.
+- **208 (#713)**: a oferta recolhida, a alternativa na frase da consequência e a tela final com os dados e o andamento. A seção deixa de dizer "antes do merge".
+- **As Novidades ganharam cinco notas**: a conferência com um botão, o não atendimento, a página do convocado, a desistência pelo portal (com `requer_configuracao`, porque a chave está desligada em produção; reúne os PRs da 208, que estavam sem nota) e o Enter.
+- **Continuam sem descrição nesta página:** os grupos de prioridade (204, #705), a configuração do sorteio (207, #700) e os eventos ao ifes-ads (210, #709). Os três, e o #706, também estão sem destino nas Novidades.
+- **Pendente:** as leituras por pessoas de cada spec e o inventário da 211 em homologação. Os números da Maturidade não foram recontados.
+- Nada foi visto no navegador nesta atualização: rótulos e frases foram conferidos no código da `main`, e as telas, vistas antes de cada merge, na verificação de cada spec.
