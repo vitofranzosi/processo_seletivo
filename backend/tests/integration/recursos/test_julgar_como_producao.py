@@ -43,7 +43,14 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration, 
 @pytest.fixture
 def peca(gestor, api_client, manager_headers, process_payload):
     return cenario_julgavel(
-        gestor, api_client, manager_headers, process_payload, seed=701, codigo="0701"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=701,
+        codigo="0701",
+        # Há segunda interposição neste arquivo: o prazo continua correndo.
+        prazo_aberto=True,
     )
 
 

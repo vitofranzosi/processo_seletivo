@@ -29,6 +29,7 @@ from processo_seletivo.recursos.models import Recurso
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures.divulgacao import emitir, montar_marco, pontuar, publicar_o_ato
+from tests.fixtures.edital import cabe_recurso
 from tests.fixtures.recursos import deferir_corrigindo
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -38,7 +39,14 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 def cenario(gestor, api_client, manager_headers, process_payload):
     """Duas pessoas pontuadas, o ato emitido e o marco publicado — o mínimo para haver recurso."""
     cenario = montar_marco(
-        gestor, api_client, manager_headers, process_payload, seed=90, codigo="0790"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=90,
+        codigo="0790",
+        # Só se interpõe com prazo aberto (209, FR-11321): o marco responde que cabe.
+        janela_recursal=cabe_recurso(),
     )
     cenario["inscricoes"] = pontuar(
         cenario, gestor, ["90.0000", "70.0000"], primeiro=901, sufixo="90"

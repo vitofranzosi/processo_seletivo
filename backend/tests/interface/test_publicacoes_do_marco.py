@@ -157,12 +157,32 @@ def test_o_marco_sem_divulgacao_diz_isso_em_vez_de_mostrar_tabela_vazia(
 def test_a_declaracao_de_encerramento_do_prazo_e_consultavel(client, seletor_ligado, com_sucessao):
     """SC-018: gravada com autor, instante e texto — e **consultável**, não só gravada.
 
-    A caminhada da T125 encontrou o buraco: sem janela computável, publicar como definitivo exige a
-    declaração expressa, o sistema a recusa quando falta e a grava quando vem — e nenhuma tela a
-    mostrava depois. Uma afirmação de que o prazo se encerrou, guardada onde ninguém lê, não é ato
-    auditável: é uma linha de banco.
+    A caminhada da T125 encontrou o buraco: sem janela computável, publicar como definitivo exigia a
+    declaração expressa, o sistema a gravava — e nenhuma tela a mostrava depois. Uma afirmação de
+    que o prazo se encerrou, guardada onde ninguém lê, não é ato auditável: é uma linha de banco.
+
+    **A declaração deixou de existir com a `209`** (FR-11330), e as publicações que a levam são as
+    anteriores a ela: nada do que foi gravado se apaga, e o histórico continua mostrando. A linha é
+    escrita direto no banco porque comando nenhum a grava mais.
     """
-    cenario, _primeira, _segunda = com_sucessao
+    from django.db import connection
+    from django.utils import timezone
+
+    cenario, _primeira, segunda = com_sucessao
+    tabela, gatilho = "divulgacao_publicacaoresultado", "publicacao_resultado_append_only"
+    with connection.cursor() as cursor:
+        cursor.execute(f"ALTER TABLE {tabela} DISABLE TRIGGER {gatilho}")
+        cursor.execute(
+            f"UPDATE {tabela} SET prazo_encerrado_fundamento = %s, "
+            "prazo_encerrado_declarado_por = %s, prazo_encerrado_declarado_em = %s WHERE id = %s",
+            [
+                "O prazo recursal encerrou-se sem interposição, conforme o Edital.",
+                "paula.publicadora",
+                timezone.now(),
+                segunda.pk,
+            ],
+        )
+        cursor.execute(f"ALTER TABLE {tabela} ENABLE TRIGGER {gatilho}")
     identificar(client, "paula.publicadora", ["publicador"])
 
     corpo = client.get(_historico(cenario)).content.decode()

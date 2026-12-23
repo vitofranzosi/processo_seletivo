@@ -199,11 +199,6 @@ def divulgar(certame, lista, *, chave, natureza="PRELIMINAR", recusa_desligada=F
             ),
             idempotency_key=chave,
             correlation_id="teste-122",
-            declaracao_de_encerramento=(
-                "O prazo recursal encerrou-se sem interposição, conforme o Edital."
-                if natureza == "DEFINITIVA"
-                else ""
-            ),
         )
 
     if recusa_desligada:

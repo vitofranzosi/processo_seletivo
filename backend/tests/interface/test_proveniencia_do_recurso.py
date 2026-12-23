@@ -26,6 +26,7 @@ from processo_seletivo.recursos.application.admitir import admitir
 from processo_seletivo.resultados.models import ResultadoEtapa
 from tests.conftest import ator_institucional
 from tests.fixtures.divulgacao import emitir, montar_marco, pontuar, publicar_o_ato
+from tests.fixtures.edital import cabe_recurso
 from tests.fixtures.recursos import decidir, superar
 from tests.fixtures.recursos_us4 import assinatura_de
 from tests.interface.conftest import identificar
@@ -47,7 +48,14 @@ def julgado(gestor, api_client, manager_headers, process_payload):
     from processo_seletivo.recursos.application.interpor import interpor
 
     cenario = montar_marco(
-        gestor, api_client, manager_headers, process_payload, seed=100, codigo="0800"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=100,
+        codigo="0800",
+        # Só se interpõe com prazo aberto (209, FR-11321): o marco responde que cabe.
+        janela_recursal=cabe_recurso(),
     )
     cenario["inscricoes"] = pontuar(cenario, gestor, ["55.0000"], primeiro=1001, sufixo="100")
     cenario["ato"] = emitir(cenario, gestor, chave="emitir-018-us3c")
@@ -112,8 +120,9 @@ def test_a_tela_do_recurso_responde_a_lista_inteira_da_fr_092(client, seletor_li
     # qual objeto, e sob qual versão
     assert str(julgado["superado"].id) in corpo
     assert str(peca.versao_id) in corpo
-    # se dentro da janela — e aqui a resposta honesta é que não há prazo computável
-    assert "Sem prazo computável" in corpo
+    # se dentro da janela — a peça grava o prazo, e toda peça nova o tem (209, FR-11321). A
+    # resposta "Sem prazo computável" é das peças anteriores, e está em `test_janela.py`.
+    assert "Dentro do prazo" in corpo
     # quem admitiu e por quê
     assert JULGADORA in corpo
     assert "Tempestivo e regularmente instruído." in corpo

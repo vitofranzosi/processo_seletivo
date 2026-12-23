@@ -11,4 +11,11 @@ Uma pendência: o marcador, a frase e, na Revisão, o caminho até onde ela se r
   {% elif item.motivo %}
   <span class="ajuda">Não corrigível aqui: {{ item.motivo }}.</span>
   {% endif %}
+{% elif item.codigo == "appeal_declaration_required" %}
+  {% comment %}
+  Na própria etapa a pendência não leva link — ela já está onde se resolve. Esta leva, porque a
+  Classificação mostra um Perfil por vez e o marco que não respondeu pode estar num cartão fechado
+  (209, FR-11305, FR-11310): a âncora é a pergunta daquele marco, e a vista abre o cartão dela.
+  {% endcomment %}
+  <a href="{{ item.ancora }}" class="acao">Ir para a pergunta</a>
 {% endif %}

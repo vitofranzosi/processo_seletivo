@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from uuid import NAMESPACE_URL, uuid5
 
 PROFILE_ID = "00000000-0000-0000-0000-000000000401"
@@ -60,6 +61,66 @@ def corte_que_nao_governa(alvo=1):
     }
 
 
+# As duas respostas que um marco pode publicar sobre o recurso (209, FR-11300). Não há terceira:
+# o marco que cala deixou de ser publicável, e a fixture que o publicava quebrava em bloco.
+NAO_CABE_RECURSO = {"admits": False, "durationDays": None, "unit": "DIAS_CORRIDOS"}
+
+
+def cabe_recurso(dias=5):
+    return {"admits": True, "durationDays": dias, "unit": "DIAS_CORRIDOS"}
+
+
+# O marco que não responde: o que a publicação recusa desde a `209`. Só existe para montar o Edital
+# que o ambiente de homologação publicou antes dela — sempre dentro de `publicando_em_silencio`.
+SEM_RESPOSTA = "sem resposta sobre o recurso"
+
+
+# Quantos `publicando_em_silencio` estão abertos: o contexto se aninha — o corpus publica e
+# retifica dentro dele.
+_EM_SILENCIO = [0]
+
+
+@contextmanager
+def publicando_em_silencio():
+    """Tira do caminho a recusa do marco que cala (209, FR-11310), como o acervo a encontrou.
+
+    É a técnica de `tests/fixtures/legado.py`: a regra não existia quando aquele Edital foi
+    publicado, e o que se quer provar é como o conteúdo dele é **lido** hoje (FR-11320). Aqui
+    dentro, `com_o_recurso_respondido` também não responde por ninguém.
+    """
+    from unittest import mock
+
+    _EM_SILENCIO[0] += 1
+    try:
+        with mock.patch(
+            "processo_seletivo.editais.domain.validation._coerencia_da_janela_recursal",
+            return_value=[],
+        ):
+            yield
+    finally:
+        _EM_SILENCIO[0] -= 1
+
+
+def com_o_recurso_respondido(rascunho):
+    """O rascunho com "não cabe" em todo marco que **não traz a chave** (209, FR-11310).
+
+    **É a correção de uma causa só.** Dezenas de testes montam o marco à mão, sem `appealWindow`,
+    porque o que exercitam é outra coisa — o corte, o desempate, o sorteio —, e todos quebraram no
+    dia em que a publicação passou a recusar o marco que cala. Quem leva o rascunho à publicação
+    (`levar_a_publicacao`) chama isto.
+
+    **A chave presente não é tocada**, nem quando vale `None`: o teste que escreve o silêncio de
+    propósito quer a recusa, e a recebe. Dentro de `publicando_em_silencio`, nada é respondido.
+    """
+    if _EM_SILENCIO[0]:
+        return rascunho
+    for perfil in rascunho.get("profiles") or []:
+        for marco in (isinstance(perfil, dict) and perfil.get("classificationMilestones")) or []:
+            if isinstance(marco, dict):
+                marco.setdefault("appealWindow", dict(NAO_CABE_RECURSO))
+    return rascunho
+
+
 def marco_minimo(identidade, *, codigo="M1", nome="Sorteio público"):
     """O marco que torna um Perfil **publicável**, e o mínimo que a `032` exige dele.
 
@@ -95,6 +156,10 @@ def marco_minimo(identidade, *, codigo="M1", nome="Sorteio público"):
         "tiebreakers": [],
         "drawMethod": dict(DRAW_METHOD),
         "cutRule": corte_que_nao_governa(),
+        # **Responde que não cabe** (209, FR-11310): é a resposta que não muda mais nada — sem
+        # prazo a esperar antes do definitivo, sem ação no portal. Quem testa o recurso declara
+        # `cabe_recurso()` no próprio cenário.
+        "appealWindow": dict(NAO_CABE_RECURSO),
     }
 
 

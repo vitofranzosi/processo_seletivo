@@ -497,7 +497,7 @@ def test_nenhum_campo_aponta_para_descricao_que_nao_existe(fragmentos, parcial):
     ("etapa_do_assistente", "conceitos"),
     [
         ("perfis", ["Modalidades de Concorrência", "Fatos exigidos"]),
-        ("classificacao", ["Etapas que entram na ordem", "Recurso contra o resultado"]),
+        ("classificacao", ["Etapas que entram na ordem", "Cabe recurso contra o resultado"]),
         ("inscricao", ["Chave", "Modelo que o Edital fornece"]),
     ],
 )

@@ -586,65 +586,45 @@ def test_ja_publicado_na_natureza_fica_de_fora(client, cenario):
     assert 'class="confirmar"' not in pagina
 
 
-def test_a_definitiva_pede_a_declaracao_uma_vez_e_a_grava_em_cada_uma(client, cenario):
-    """`FR-827`: sem janela computável, a declaração vai para as três publicações."""
+def test_a_definitiva_nao_pede_declaracao_de_encerramento(client, cenario):
+    """209, FR-11330: o gesto pedia a declaração uma vez e a gravava nas três publicações.
+
+    Era a `FR-827` desta tela sobre a `FR-085` da `018`: sem janela computável, o definitivo
+    exigia que alguém escrevesse que "o prazo se encerrou" — inclusive, como aqui, sob o marco que
+    diz que não cabe recurso. O campo saiu, e a publicação acontece sem ele.
+    """
     edital, _ = cenario
     ordenar_tudo(client, edital)
     publicar(client)
     confirmar(client, edital, "publicar", _conferir_publicacao(client, edital))
 
     pagina = _conferir_publicacao(client, edital, natureza="DEFINITIVA")
-    assert "declaracao_de_encerramento" in pagina, "o marco do cenário não declara janela"
-    confirmar(
-        client,
-        edital,
-        "publicar",
-        pagina,
-        declaracao_de_encerramento="O prazo recursal encerrou em 25/09.",
-    )
+    assert "declaracao_de_encerramento" not in pagina
+    assert "declaração de encerramento" not in pagina
+    confirmar(client, edital, "publicar", pagina)
 
     definitivas = PublicacaoResultado.objects.filter(edital=edital, natureza=Natureza.DEFINITIVA)
     assert definitivas.count() == 3
-    assert {item.prazo_encerrado_fundamento for item in definitivas} == {
-        "O prazo recursal encerrou em 25/09."
-    }
+    assert {item.prazo_encerrado_fundamento for item in definitivas} == {""}
 
 
-def test_a_declaracao_vai_so_ao_ato_que_nao_tem_janela(client, cenario, monkeypatch):
-    """`FR-827` depois da RC-121: a janela é do ato, e num marco um ato pode tê-la e outro não.
-
-    O ato do PPI passa a ter janela computável — como teria se citasse uma versão que a declara.
-    A declaração é pedida porque os outros dois a exigem, e **não** vai ao do PPI: o comando a
-    recusaria ali, e o gesto perderia um recorte por uma frase que não era dele.
-    """
-    from processo_seletivo.recursos.domain import janela as janela_recursal
-
+def test_a_declaracao_enviada_assim_mesmo_nao_publica_nada(client, cenario):
+    """209, FR-11331: a tela não a oferece, e o envio forjado segue ao comando, que a recusa."""
     edital, _ = cenario
     ordenar_tudo(client, edital)
     publicar(client)
     confirmar(client, edital, "publicar", _conferir_publicacao(client, edital))
-    original = janela_recursal.janela_do_ato
-
-    def com_janela_no_ppi(ato, marco_id, **kwargs):
-        if str(ato.lista_id or "") == MODALIDADE_PPI:
-            return {"dias": 5, "unidade": "DIAS_CORRIDOS"}
-        return original(ato, marco_id, **kwargs)
-
-    monkeypatch.setattr(janela_recursal, "janela_do_ato", com_janela_no_ppi)
 
     pagina = _conferir_publicacao(client, edital, natureza="DEFINITIVA")
-    assert pagina.count("leva a declaração de encerramento do prazo") == 2
-    confirmar(
+    resposta = confirmar(
         client, edital, "publicar", pagina, declaracao_de_encerramento="Prazo encerrado em 25/09."
     )
 
-    definitivas = PublicacaoResultado.objects.filter(edital=edital, natureza=Natureza.DEFINITIVA)
-    assert definitivas.count() == 3
-    fundamentos = {
-        str(item.lista_id or ""): item.prazo_encerrado_fundamento for item in definitivas
-    }
-    assert fundamentos[MODALIDADE_PPI] == ""
-    assert fundamentos[""] == fundamentos[MODALIDADE_PCD] == "Prazo encerrado em 25/09."
+    assert not PublicacaoResultado.objects.filter(
+        edital=edital, natureza=Natureza.DEFINITIVA
+    ).exists()
+    corpo = resposta.content.decode() or tela(client, edital).content.decode()
+    assert "declaração de encerramento do prazo de recurso não é aceita" in corpo
 
 
 def test_preliminar_depois_da_definitiva_fica_de_fora(client, cenario):
@@ -652,7 +632,7 @@ def test_preliminar_depois_da_definitiva_fica_de_fora(client, cenario):
     ordenar_tudo(client, edital)
     publicar(client)
     pagina = _conferir_publicacao(client, edital, natureza="DEFINITIVA")
-    confirmar(client, edital, "publicar", pagina, declaracao_de_encerramento="Prazo encerrado.")
+    confirmar(client, edital, "publicar", pagina)
 
     pagina = _conferir_publicacao(client, edital)
 

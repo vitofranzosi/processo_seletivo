@@ -341,12 +341,42 @@ CAMPOS_DA_JANELA = [
     ("appealWindow/durationDays", "Prazo em dias", INTEIRO),
     ("appealWindow/unit", "Contagem do prazo", REFERENCIA),
 ]
-# A janela que **nasce** (048, D-003): só o prazo. A pergunta "admite recurso?" tem uma resposta
-# admitida no nascimento — a janela que nasce concede —, e perguntá-la seria oferecer o que a
-# guarda do ato recusa. A contagem também tem uma só. As duas vêm do complemento em `NASCIMENTOS`.
+# A declaração do recurso que **nasce** (048, FR-786; 209, FR-11313): a resposta e o prazo. Até a
+# `209` só o prazo se oferecia, porque a janela que nascia tinha de conceder: o Edital que calava
+# aceitava recurso sem prazo, e negar por Retificação retirava. Hoje o que cala é lido como "não
+# cabe", nenhum ato o publica, e a Retificação precisa poder dizer qualquer das duas respostas —
+# senão o Edital publicado em silêncio só teria conserto concedendo. A contagem tem uma só, e
+# continua vindo do complemento em `NASCIMENTOS`.
+#
+# A resposta é lista fechada com vazio, e não o booleano da alteração: aquele é um `select` com
+# "Não" pré-selecionado, e oferecido a objeto ausente faria toda Retificação declarar "não cabe"
+# sem que ninguém pedisse.
 CAMPOS_DO_NASCIMENTO_DA_JANELA = [
+    ("appealWindow/admits", "Cabe recurso contra o resultado deste marco", REFERENCIA),
     ("appealWindow/durationDays", "Prazo de recurso, em dias corridos", INTEIRO),
 ]
+CABE_RECURSO, NAO_CABE_RECURSO = "CABE", "NAO_CABE"
+RESPOSTAS_DO_RECURSO = (
+    (CABE_RECURSO, "Cabe recurso, no prazo informado"),
+    (NAO_CABE_RECURSO, "Não cabe recurso pelo sistema"),
+)
+
+
+def janela_que_nasce(declarado):
+    """O objeto publicado, a partir do que a tela do nascimento colheu (209, FR-11313).
+
+    A lista devolve a opção marcada, e o conteúdo publica `admits` booleano. **O prazo sem resposta
+    é "cabe"**: quem informou prazo concedeu — era o único campo da tela até a `209`. **A negativa
+    não carrega prazo**, como na composição (`forms._janela_recursal`).
+    """
+    resposta = declarado.get("admits")
+    if resposta == NAO_CABE_RECURSO:
+        return {**declarado, "admits": False, "durationDays": None}
+    if resposta == CABE_RECURSO or (resposta is None and declarado.get("durationDays") is not None):
+        return {**declarado, "admits": True}
+    return declarado
+
+
 # A única contagem que o cálculo interpreta. Lista de um, e a lista existe mesmo assim: é ela que
 # torna o campo uma escolha conferida, e não texto livre que publicaria prazo incontável.
 UNIDADES_DO_PRAZO = (("DIAS_CORRIDOS", "Dias corridos"),)
@@ -644,19 +674,19 @@ _conferir_que_nada_se_oferece_sem_decisao()
 #
 # `(coleção, objeto) → (campos, complemento fixo)`. Os campos são os que a pessoa preenche; o
 # complemento é o que o nascimento declara sem perguntar, porque só tem uma resposta admitida — a
-# janela que nasce concede (D-003 da 048), e perguntar "admite?" seria oferecer o que se recusa.
+# contagem do prazo de recurso, que é sempre em dias corridos.
 #
 # **As listas de alteração não servem ao nascimento**, e a razão é diferente em cada objeto. A regra
 # de corte nasce com três campos que depois não se trocam — espécie do alvo, Etapa governada,
-# continuação —, e a guarda acima, com razão, não os admite numa lista de alteração. A janela
-# nasceria pelo booleano da tela, que é um `select` com "Não" pré-selecionado: oferecido para objeto
-# ausente, toda Retificação faria nascer uma janela "não admite" que ninguém pediu.
+# continuação —, e a guarda acima, com razão, não os admite numa lista de alteração. A declaração
+# do recurso nasceria pelo booleano da tela, que é um `select` com "Não" pré-selecionado: oferecido
+# para objeto ausente, toda Retificação a faria nascer com "não cabe", sem que ninguém pedisse.
 #
 # O registro começa vazio e cada objeto entra com a história que o oferece.
 NASCIMENTOS: dict[tuple[str, str], tuple[list, dict]] = {
     ("classificationMilestones", "appealWindow"): (
         CAMPOS_DO_NASCIMENTO_DA_JANELA,
-        {"admits": True, "unit": UNIDADES_DO_PRAZO[0][0]},
+        {"unit": UNIDADES_DO_PRAZO[0][0]},
     ),
     ("classificationMilestones", "cutRule"): (CAMPOS_DO_NASCIMENTO_DO_CORTE, {}),
 }
@@ -1132,8 +1162,8 @@ def objeto_legivel(valor):
         return "; ".join(partes)
     if "admits" in valor and "durationDays" in valor:
         if not valor.get("admits"):
-            return "Não admite recurso"
-        return f"Admite recurso em {valor.get('durationDays')} dia(s) corrido(s)"
+            return "Não cabe recurso"
+        return f"Cabe recurso em {valor.get('durationDays')} dia(s) corrido(s)"
     if set(valor) == {"kind"}:
         return dict(ESPECIES_DE_REVERSAO).get(valor["kind"], valor["kind"])
     if "immediateVacancies" in valor and "modalityId" in valor:
@@ -1744,6 +1774,8 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                         "normalization": NORMALIZACOES,
                         "rounding/mode": MODOS_DE_ARREDONDAR,
                         "appealWindow/unit": UNIDADES_DO_PRAZO,
+                        # Só no nascimento (209, FR-11313): declarada, a resposta é o booleano.
+                        "appealWindow/admits": RESPOSTAS_DO_RECURSO,
                         **opcoes_do_metodo(),
                         # As Etapas que **este marco** enumera, e não as do Edital: uma Etapa de
                         # fora seria critério de entrada que a norma do marco não declara.
@@ -1774,12 +1806,14 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                         # Aqui o vazio **apaga a contagem declarada**, e uma janela sem unidade não
                         # é computável: o candidato leria um prazo que ninguém sabe contar.
                         "appealWindow/unit": "Não declarada — o prazo deixa de ser computável",
-                        # Só existe no nascimento: com a janela declarada, o prazo em branco é o
-                        # que a validação da janela já recusa.
+                        # Os dois só existem no nascimento (209, FR-11314). O vazio da resposta
+                        # deixou de ser um estado admitido — "continua sem prever recurso" —: o
+                        # marco que cala impede o ato, e o rótulo o diz antes da recusa.
+                        "appealWindow/admits": "Sem resposta — a Retificação será recusada",
                         "appealWindow/durationDays": (
                             ""
                             if isinstance(marco.get("appealWindow"), dict)
-                            else "Em branco — este marco continua sem prever recurso"
+                            else "Em branco — preencha quando couber recurso"
                         ),
                         # Sob sorteio declarado o vazio é legítimo (067, FR-1317): a ordem é
                         # sorteada, e a validação não exige o que não tem o que arredondar.
@@ -2650,6 +2684,8 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
                 complemento = complemento_do_nascimento(
                     COLECAO_DO_TIPO.get(grupo["tipo"], ""), caminho.rsplit("/", 1)[-1]
                 )
+                if caminho.endswith("/appealWindow"):
+                    declarado = janela_que_nasce(declarado)
                 alteracoes.append(
                     {
                         "targetPath": caminho,

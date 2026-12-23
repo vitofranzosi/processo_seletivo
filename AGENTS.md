@@ -244,6 +244,22 @@ e só `ocupantes_da_ampla` o ignora (sem isso a cotista voltaria à reservada e 
 ocupa); o acervo não é relido, e `manage.py inventariar_desistencias` lista as que valem só na própria
 lista; e uma desistência que vale para o curso não se sucede por outro desfecho.
 
+**O marco que não diz se cabe recurso não publica (209), e a leitura não o perdoa.** O cartão do
+marco tem duas respostas — cabe, em N dias corridos; não cabe pelo sistema —, nenhuma marcada, e a
+ausência só existe no rascunho. O Edital **e a Retificação** recusam o conteúdo em que algum marco
+cala (`appeal_declaration_required`, que nomeia o marco e o Perfil); conteúdo sem resposta que chegue
+à leitura — o de homologação anterior à regra — vale como "não cabe": `admite_recurso` responde
+`False`, e só se interpõe com prazo aberto. A declaração de encerramento do prazo, que o definitivo
+exigia, deixou de existir: enviada, é recusada. Quatro armadilhas da suíte: `levar_a_publicacao` e
+`tests/fixtures/legado.py` respondem "não cabe" no marco que **não traz a chave**
+(`com_o_recurso_respondido`), mas a chave presente com `None` é recusada, de propósito; o Edital
+publicado em silêncio se monta com `publicando_em_silencio()` ou
+`montar_marco(janela_recursal=SEM_RESPOSTA)`; o cenário que recorre pelo comando precisa de
+`cabe_recurso()`, senão a fixture cai em `appeal_not_provided` no setup; e, com o prazo aberto,
+publicar o definitivo depois pede `envelhecer_a_publicacao` — antes, a declaração fazia as vezes do
+relógio. A Retificação de um Edital publicado em silêncio precisa declarar o recurso de cada marco,
+mesmo que o motivo dela seja outro.
+
 **As jornadas da gestão de acessos (107) rodam num navegador de verdade, e pedem o grupo
 `navegador`.** `uv sync --extra dev --extra navegador` traz o Playwright, e `uv run playwright install
 chromium` o navegador. Sem a biblioteca, `tests/navegador/test_jornadas_de_acesso.py` e, desde a `110`,
@@ -329,7 +345,8 @@ custa.
 **Os modelos do GPS (201) moram no código, e cada um entra com a revisão de domínio dele.**
 `editais/referencia/catalogo.py` traz os seis da primeira leva (1, 2, 3, 4, 6 e 8 do estudo de 16/12;
 o 5 e o 7 ficaram fora pelos grupos de prioridade da Portaria CAPES nº 309/2024, com o motivo no
-registro). Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
+registro). O 8, do bolsista, está na versão 2 desde a `209`: a 1 trazia o marco sem resposta sobre o
+recurso, e o derivado dela não publica mais. Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
 (compor, `--reescrever`, `--exportar`, `--previa`) e de `scripts/metadados_do_modelo_de_referencia.py`,
 num banco descartável; a reescrita, os metadados, a prévia e o registro da revisão ficam em
 `doc/revisao-de-dominio-dos-modelos-de-referencia/`. Os casos do código continuam no modelo sintético

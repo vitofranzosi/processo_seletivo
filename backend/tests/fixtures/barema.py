@@ -13,7 +13,7 @@ from processo_seletivo.avaliacoes.application.avaliacao import concluir, gravar
 from processo_seletivo.comissoes.domain.funcoes import Funcao
 from tests.conftest import ator_institucional
 from tests.fixtures.comissao import ETAPA_A1, alocar_em, constituir, rascunho_com_etapas
-from tests.fixtures.edital import identificador
+from tests.fixtures.edital import cabe_recurso, identificador
 from tests.fixtures.publicacao import publish_original
 
 TITULOS = 1460
@@ -193,6 +193,8 @@ def montar_marco_com_barema(
         codigo=codigo,
         regra_da_etapa=regra_da_etapa,
         ajustar=lambda rascunho: com_barema(rascunho, etapa=1, seed=seed),
+        # Os cenários do barema recorrem do preliminar, e só se interpõe com prazo aberto (209).
+        janela_recursal=cabe_recurso(),
     )
     ana = constituir(
         gestor, cenario["processo"], [("ana", Funcao.MEMBRO)], prefixo=f"barema-ana-{seed}"

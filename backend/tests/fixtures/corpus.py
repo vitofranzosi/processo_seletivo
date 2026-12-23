@@ -34,7 +34,7 @@ from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.seguranca.domain import Actor
 from tests.fixtures.anexos import criar_anexo
-from tests.fixtures.edital import actor_headers
+from tests.fixtures.edital import actor_headers, publicando_em_silencio
 from tests.fixtures.legado import (
     antes_da_116,
     antes_da_162,
@@ -237,7 +237,15 @@ def publicar_do_corpus(
         teto_e_requerimento(edital)
         devolver_o_numero_digitado(edital, digitados)
 
-    with pytest.MonkeyPatch.context() as antes_da_069, antes_da_116(), antes_da_162():
+    # **E antes da `209`**: o marco do cadastro de reserva do 01/2026 não diz se cabe recurso, e a
+    # publicação de hoje o recusa. Ele é republicado calado, como foi — e lido, hoje, como o que
+    # nega (209, FR-11320).
+    with (
+        pytest.MonkeyPatch.context() as antes_da_069,
+        antes_da_116(),
+        antes_da_162(),
+        publicando_em_silencio(),
+    ):
         if not catalogo_vigente:
             antes_da_069.setattr(secoes, "CATALOGO", secoes.CATALOGO_DA_054)
             antes_da_069.setattr(validation, "CATALOGO", secoes.CATALOGO_DA_054)
@@ -292,15 +300,18 @@ def retificar_do_corpus(api_client, edital, nome, numero, deslocamento, *, chave
         }
         for item in ato["alteracoes"]
     ]
-    retificacao = create_retification(
-        api_client,
-        edital,
-        mudancas,
-        effective_at=vigencia.isoformat() if vigencia else None,
-        base=base,
-        suffix=f"{chave}-{numero}",
-    )
-    return publish_retification(api_client, retificacao, suffix=f"{chave}-{numero}")
+    # As Retificações do corpus não declaram o recurso do marco calado, e a regra de hoje recusaria
+    # cada uma (209, FR-11312): são atos do acervo, de antes dela.
+    with publicando_em_silencio():
+        retificacao = create_retification(
+            api_client,
+            edital,
+            mudancas,
+            effective_at=vigencia.isoformat() if vigencia else None,
+            base=base,
+            suffix=f"{chave}-{numero}",
+        )
+        return publish_retification(api_client, retificacao, suffix=f"{chave}-{numero}")
 
 
 # ---- a camada de conteúdo: o contexto da resposta, sem banco ---------------------------------

@@ -344,6 +344,8 @@ Os casos-limite são requisitos: cada um tem requisito ou decisão que o cobre.
   algum ato do alcance não tiver janela recursal computável, e MUST gravá-la só nas publicações
   desses atos. A janela é **do ato** — a da versão que ele cita, salvo o que a vigente concede
   (RC-121, 28/09) —, e a conferência MUST dizer, por recorte, quais publicações levam a declaração.
+  *Superada pela `209` em 22/12/2026:* a declaração de encerramento do prazo deixou de existir; o
+  gesto não a pede, e a enviada é recusada (FR-11330 e FR-11331 da `209`).
 - **FR-828**: A conferência da publicação MUST mostrar, por recorte, os avisos e os impedimentos que a
   prévia de hoje mostraria para aquele ato, na natureza escolhida.
 

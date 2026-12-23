@@ -384,9 +384,9 @@ def _marcos(dados, prefixo):
                 # Escala e modo viajam mesmo vazios: é a validação que recusa, com mensagem que
                 # nomeia o que falta — e não o formulário, que devolveria silêncio.
                 "rounding": arredondamento,
-                # A janela recursal do marco. **Ausente quando o marco não a declara**, e a
-                # ausência é a afirmação certa: sem prazo publicado, ninguém inventa prazo
-                # (FR-020, FR-028, FR-030).
+                # O recurso do marco. **Ausente quando a pergunta ainda não foi respondida**: o
+                # rascunho pela metade se grava, e é a publicação que recusa o marco que cala
+                # (FR-020, FR-030; 209, FR-11305, FR-11310).
                 "appealWindow": _janela_recursal(dados, base),
                 # O método do sorteio, **ausente quando o marco não sorteia** — que é a maioria
                 # deles. A ausência é a afirmação certa: sem método publicado, o sistema não
@@ -596,19 +596,23 @@ def _metodo_de_sorteio(dados, base):
     }
 
 
-# As três escolhas da janela recursal, como viajam no formulário. Nomes em português porque é o
-# que a pessoa marca na tela; o conteúdo publicado continua falando `admits` (FR-020, FR-113).
-ADMITE, NAO_ADMITE, NAO_DECLARADA = "admite", "nao_admite", "nao_declarada"
+# As duas respostas sobre o recurso do marco, como viajam no formulário (209, FR-11300). Nomes em
+# português porque é o que a pessoa marca na tela; o conteúdo publicado continua falando `admits`
+# (FR-020, FR-113). A terceira, `nao_declarada`, saiu: era o padrão, e gravava o marco que cala.
+ADMITE, NAO_ADMITE = "admite", "nao_admite"
+# O marco que ainda não respondeu: nenhum rádio marcado. Só existe no rascunho.
+SEM_RESPOSTA = ""
 
 
 def _janela_recursal(dados, base):
-    """`{"admits": ..., "durationDays": ..., "unit": ...}` — ou `None`, quando não declarada.
+    """`{"admits": ..., "durationDays": ..., "unit": ...}` — ou `None`, enquanto não respondido.
 
-    **Três estados, e uma escolha de três** (FR-020, FR-113). Era caixa de marcação, e caixa de
-    marcação tem dois: a negativa só nascia se a pessoa desmarcasse a caixa **e** digitasse um
-    prazo — que é exatamente o que ninguém digita para um marco que não admite recurso. O terceiro
-    estado ficava inalcançável pela tela que existe para declará-lo, e confundir a negativa com o
-    silêncio troca "não cabe recurso" por "cabe para sempre".
+    **Duas respostas, e a ausência não é uma delas** (209, D-001). Foram três, e a terceira —
+    "não declarar nada" — era o padrão da tela e fazia o sistema aceitar recurso sem prazo. `None`
+    aqui é o rascunho em que ninguém marcou nada ainda; a publicação o recusa, nomeando o marco.
+
+    **Valor desconhecido é ausência** (FR-11308): o envio de uma tela antiga, com `nao_declarada`,
+    ou o forjado. Ler qualquer coisa diferente de "admite" como negativa inventaria norma.
 
     **A negativa não carrega prazo**: marco que não admite recurso não tem duração a declarar, e
     declarar uma seria contradição — a validação do Perfil recusa a metade, não a negativa inteira.
@@ -766,15 +770,16 @@ def blocos_opcionais_do_marco(marco):
 
 
 def _declaracao_do_marco(janela):
-    """Qual das três escolhas a tela deve reexibir marcada.
+    """Qual das duas respostas a tela deve reexibir marcada — ou nenhuma (209, FR-11301).
 
-    **Vazio é não declarada, e não negativa.** O rascunho guarda `{}` quando nada foi declarado —
-    o campo tem `default=dict` —, e ler isso como "não admite recurso" faria a tela inventar norma
-    que ninguém escreveu, e gravá-la no salvamento seguinte.
+    **Vazio é "ainda não respondido", e não negativa.** O rascunho guarda `{}` quando nada foi
+    respondido — o campo tem `default=dict` —, e ler isso como "não cabe recurso" faria a tela
+    inventar norma que ninguém escreveu, e gravá-la no salvamento seguinte. O mesmo vale para o
+    objeto sem `admits`: sem a resposta, nenhum rádio vem marcado.
     """
-    if not janela:
-        return NAO_DECLARADA
-    return ADMITE if janela.get("admits") else NAO_ADMITE
+    if not isinstance(janela, dict) or not isinstance(janela.get("admits"), bool):
+        return SEM_RESPOSTA
+    return ADMITE if janela["admits"] else NAO_ADMITE
 
 
 def ler_identificacao(dados):
@@ -2321,8 +2326,8 @@ def _marco_para_o_formulario(marco):
         "normalization": marco.normalizacao,
         "scale": arredondamento.get("scale", ""),
         "mode": arredondamento.get("mode", ""),
-        # Os três estados voltam **como três** para a reexibição: devolver a negativa como
-        # "não declarada" apagaria a norma no salvamento seguinte, sem que ninguém pedisse.
+        # A resposta volta como foi gravada, e a falta dela volta como falta (209, FR-11301):
+        # devolver a negativa como "sem resposta" apagaria a norma no salvamento seguinte.
         "appealDeclaration": _declaracao_do_marco(marco.janela_recursal),
         "appealDurationDays": (marco.janela_recursal or {}).get("durationDays") or "",
         "appealUnit": (marco.janela_recursal or {}).get("unit") or "DIAS_CORRIDOS",
@@ -2373,7 +2378,8 @@ def _marco_persistido(marco):
         # Evento: o reenvio precisa carregar **o contrato inteiro**, e não os campos que a tela da
         # etapa atual desenha. Sem ela, declarar "admite recurso em 5 dias" no passo Classificação
         # e gravar qualquer passo seguinte publicava um Edital que nada declara sobre recurso —
-        # e todo recurso nascia sem prazo computável (E2E18-005).
+        # e todo recurso nascia sem prazo computável (E2E18-005). Desde a `209` a publicação
+        # recusaria esse Edital; a travessia continua, para que a resposta dada não se perca.
         # `or None` como em `publish_edital`: `{}` é a ausência, e a ausência viaja como ausência.
         "appealWindow": marco.janela_recursal or None,
         # **E o método pelo mesmo motivo, no mesmo lugar.** São dois caminhos de perda, e fechar só

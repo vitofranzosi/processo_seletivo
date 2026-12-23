@@ -15,6 +15,7 @@ from django.test.utils import CaptureQueriesContext
 
 from processo_seletivo.resultados.application.selectors import historicos_dos_pares
 from tests.fixtures.divulgacao import emitir, montar_marco, pontuar, publicar_o_ato
+from tests.fixtures.edital import cabe_recurso
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 
@@ -22,7 +23,14 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 @pytest.fixture
 def etapa_com_pares(gestor, api_client, manager_headers, process_payload):
     cenario = montar_marco(
-        gestor, api_client, manager_headers, process_payload, seed=190, codigo="0890"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=190,
+        codigo="0890",
+        # Os pares são superados por recurso, e só se recorre com prazo aberto (209, FR-11321).
+        janela_recursal=cabe_recurso(),
     )
     cenario["inscricoes"] = pontuar(
         cenario,

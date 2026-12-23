@@ -13,7 +13,15 @@ from processo_seletivo.recursos.application.admitir import admitir
 from processo_seletivo.recursos.application.interpor import interpor
 from processo_seletivo.resultados.models import ResultadoEtapa
 from tests.conftest import ator_institucional
-from tests.fixtures.divulgacao import emitir, montar_marco, pontuar, publicar_o_ato
+from tests.fixtures.divulgacao import (
+    emitir,
+    envelhecer_a_publicacao,
+    montar_marco,
+    pontuar,
+    publicar_o_ato,
+    recuar_o_recurso,
+)
+from tests.fixtures.edital import cabe_recurso
 
 JULGADORA = "helena.julgadora"
 
@@ -49,8 +57,16 @@ def cenario_julgavel(
     parecer=None,
     documentos=(),
     janela_recursal=None,
+    prazo_aberto=None,
 ):
     """Edital publicado, marco divulgado, recurso interposto pela primeira inscrição e admitido.
+
+    **O prazo de recurso já venceu quando o cenário é entregue**, salvo `prazo_aberto=True` ou
+    janela pedida pelo teste: a divulgação e a peça são recuadas dez dias, depois da interposição.
+    É o estado em que a comissão costuma julgar — e o que deixa o definitivo e o encerramento
+    pendentes só do recurso, que é o que quase todo teste daqui quer exercitar. Quem declara a
+    janela quer o prazo correndo, e quem faz uma segunda interposição também. Até a `209` o marco
+    calava, não havia prazo a vencer, e a peça nascia sem ele.
 
     A primeira nota é **abaixo da mínima de 60** de propósito: é a inscrição eliminada, que é quem
     de fato recorre — e é contra a eliminação dela que a *non reformatio* será medida.
@@ -72,10 +88,10 @@ def cenario_julgavel(
         # contestar. Sem regra publicada, toda nota habilita, e a US4 inteira ficaria provando o
         # deferimento de quem nunca foi prejudicado.
         regra_da_etapa={"minimumScore": "60.0000", "eliminatory": True},
-        # A janela recursal declarada, quando o teste precisa de uma. Sem ela não há prazo
-        # computável e recorrer é sempre possível — o comportamento de todo Edital anterior ao
-        # degrau 8, e o padrão destas fixtures desde a `018`.
-        janela_recursal=janela_recursal,
+        # **Este cenário recorre, e por isso o marco responde que cabe** (209, FR-11321). Até a
+        # `209` o padrão era o marco calado, em que recorrer era sempre possível; hoje só se
+        # interpõe com prazo aberto, e o de cinco dias cobre o caso que não pede outro.
+        janela_recursal=janela_recursal or cabe_recurso(),
     )
     # `na_primeira_etapa` existe para a US8: a progressão retroativa só se enxerga quando a
     # eliminação está numa Etapa **anterior** à seguinte, e a Etapa do marco é a última. Sem isso,
@@ -116,6 +132,11 @@ def cenario_julgavel(
         assinatura_do_objeto=str(superado.pk),
         idempotency_key=f"interpor-{seed}",
     )
+    if prazo_aberto is None:
+        prazo_aberto = janela_recursal is not None
+    if publicacao is not None and not prazo_aberto and recurso.janela_fecha_em is not None:
+        envelhecer_a_publicacao(publicacao, dias=10)
+        recuar_o_recurso(recurso, dias=10)
     chave_da_admissao = f"admitir-{seed}"
     if admitir_a_peca:
         admitir(

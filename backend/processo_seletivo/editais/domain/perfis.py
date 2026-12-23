@@ -897,28 +897,50 @@ def _validar_regra_publicada(regra) -> None:
         raise ProfileValidationError(_regra_desconhecida("normalization/rule", regra, REGRAS))
 
 
-def _validar_janela_recursal(janela) -> None:
-    """A janela declarada precisa ser computável — ou não ser declarada (FR-020, FR-021).
+RECURSO_SEM_RESPOSTA = (
+    "não diz se cabe recurso contra o resultado. Responda, no cartão do marco, se cabe recurso — e "
+    "em quantos dias — ou se não cabe: sem a resposta, o Edital não publica."
+)
+# A mesma falta, dita a quem retifica: ali não há cartão — o campo é do próprio ato —, e o que não
+# se publica é a Retificação (209, FR-11312, UX-3003). Achado da revisão do PR da `209`: com uma
+# frase só, a recusa mandava procurar uma tela que a Retificação não tem.
+RECURSO_SEM_RESPOSTA_NA_RETIFICACAO = (
+    "não diz se cabe recurso contra o resultado. Declare nesta Retificação, no campo «Cabe recurso "
+    "contra o resultado deste marco», se cabe — e em quantos dias — ou se não cabe: sem a "
+    "resposta, a Retificação não é publicada."
+)
 
-    **A ausência é válida e significa alguma coisa**: janela não declarada, e a tempestividade
-    volta a ser juízo de admissibilidade motivado. O que se recusa é a declaração pela metade, que
-    prometeria ao candidato um prazo que o sistema não sabe contar.
+
+def _validar_janela_recursal(janela, *, exigir_a_declaracao: bool = False) -> None:
+    """A declaração do recurso precisa ser computável — e, para publicar, precisa existir (209).
+
+    **A ausência é "ainda não respondido", e só o rascunho a admite** (209, FR-11305, FR-11310).
+    Até a `209` ela era resposta — "o marco não declara nada" —, e o sistema a lia como recurso sem
+    prazo (018, FR-028). Quem grava o rascunho chama sem exigir; quem confere o ato de publicação
+    chama exigindo. O que se recusa nos dois é a declaração pela metade, que prometeria ao
+    candidato um prazo que o sistema não sabe contar.
+
+    `{}` é a ausência, como `None`: o rascunho guarda o campo com `default=dict`.
     """
-    if janela is None:
+    if janela is None or janela == {}:
+        if exigir_a_declaracao:
+            raise ProfileValidationError(RECURSO_SEM_RESPOSTA)
         return
     if not isinstance(janela, dict):
         raise ProfileValidationError(
-            "A janela recursal do marco deve ser declarada como um objeto, ou não ser declarada."
+            "A janela recursal do marco deve ser declarada como um objeto: cabe recurso, com o "
+            "prazo em dias, ou não cabe."
         )
+    if exigir_a_declaracao and not isinstance(janela.get("admits"), bool):
+        # Objeto sem a resposta — `{"unit": …}` — é a ausência com outra roupa.
+        raise ProfileValidationError(RECURSO_SEM_RESPOSTA)
     unidade = janela.get("unit", "DIAS_CORRIDOS")
     if unidade != "DIAS_CORRIDOS":
         # Dias úteis exigiriam o calendário de dias sem expediente, que o Edital não publica — e
-        # contá-los sem esse calendário produziria um prazo errado com aparência de exato. A
-        # alternativa honesta é não declarar a janela.
+        # contá-los sem esse calendário produziria um prazo errado com aparência de exato.
         raise ProfileValidationError(
             "A janela recursal só admite contagem em dias corridos: contar em dias úteis exige o "
-            "calendário de dias sem expediente, que o Edital não publica. Se a contagem do certame "
-            "for outra, não declare a janela — a tempestividade continua sendo juízo motivado."
+            "calendário de dias sem expediente, que o Edital não publica."
         )
     if not janela.get("admits"):
         # Marco que não admite recurso não precisa de duração, e declarar uma seria contradição.
