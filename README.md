@@ -364,7 +364,7 @@ Ficam fora de `/api/v1` por não serem contrato institucional:
 | Rota | Uso |
 |---|---|
 | `GET /health` | Liveness — responde sem tocar no banco |
-| `GET /readiness` | Readiness — `503` se o banco não responder ou houver migration pendente |
+| `GET /readiness` | Readiness — `503` se o banco não responder, houver migration pendente ou a pasta `ARQUIVOS_CANDIDATOS_RAIZ` não existir ou não aceitar escrita |
 | `GET /metrics` | Contadores de conflito e recusa; exige `observabilidade:consultar` |
 
 Os logs saem em JSON, uma linha por evento, com o `correlationId` que liga log e auditoria. Nenhum

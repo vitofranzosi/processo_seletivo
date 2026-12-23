@@ -6,7 +6,9 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.mark.parametrize("caminho", ["/health", "/readiness"])
-def test_endpoints_operacionais_nao_abrem_conexao_ldap(client, monkeypatch, caminho):
+def test_endpoints_operacionais_nao_abrem_conexao_ldap(
+    client, monkeypatch, raiz_de_arquivos, caminho
+):
     def proibido():
         raise AssertionError("endpoint operacional tentou carregar o cliente LDAP")
 

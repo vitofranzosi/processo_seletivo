@@ -82,18 +82,15 @@ antes do proxy completo (§14), porque o nginx não carrega um `server` TLS sem 
 
 **O sistema ainda não pode entrar em produção institucional.** Há dois bloqueadores (§26):
 
-1. **A interface de gestão não tem autenticação de produção.** Sem o seletor de identidade — que
-   `config.settings.production` recusa —, `/gestao/identificar` responde **503**. Ninguém consegue
-   criar, publicar ou conduzir um Edital, e não existe como criar o primeiro usuário administrativo.
-   Correção: um adaptador de autenticação institucional, que é o passo pendente "Caminho de produção".
+1. **A entrada da gestão pelo LDAP do Ifes está pronta no código, e não autorizada em produção.**
+   A `186` a entregou e a validou em homologação; ativá-la em produção pede autorização e os dados do
+   diretório. Sem a configuração do LDAP, `config.settings.production` **recusa subir** (§10.1).
 2. **Não existe política institucional de retenção e descarte** de dados pessoais. O README a
    declara precondição para receber dado real.
 
-**O que este documento entrega mesmo assim.** Uma VM endurecida, com a aplicação no ar sob as
-settings de produção, que já recusam subir inseguras. O portal público responde, a gestão responde
-503 por construção, e backup, restauração, monitoramento e atualização estão prontos. Quando o
-adaptador de autenticação existir, a entrada em operação é uma atualização comum (§22), e não um
-projeto de infraestrutura.
+**O que este documento entrega.** Uma VM endurecida, com a aplicação no ar sob as settings de
+produção, que já recusam subir inseguras, e com backup, restauração, monitoramento e atualização
+prontos.
 
 **A arquitetura, em uma linha:** nginx (TLS) → gunicorn (systemd, usuário sem privilégio) →
 PostgreSQL local, mais um diretório privado de documentos. Não há fila, worker, cache nem
@@ -122,7 +119,7 @@ Tudo nesta seção é **constatado**.
 | Linguagem e framework | Python `>=3.13,<3.14`, Django 5.2.17, DRF 3.16.1, psycopg 3.3 (binary), openpyxl 3.1.5 | `backend/pyproject.toml:9-24`, `backend/uv.lock` |
 | Gerenciador de dependências | `uv`, com lock versionado; o Dockerfile fixa o uv 0.9 | `backend/uv.lock`, `Dockerfile:15` |
 | SGBD | **Somente PostgreSQL**; SQLite só na suíte. O CI valida contra o PostgreSQL 18 | `config/settings/base.py:503-512`, `config/settings/test.py`, `.github/workflows/backend.yml` |
-| Papéis do banco | Dois papéis: migração (dono do esquema) e runtime (DML). O runtime **não** tem `UPDATE`/`DELETE` em 40 tabelas append-only, que também têm gatilhos | `processo_seletivo/seguranca/papeis.py:22-194`, `seguranca/management/commands/provisionar_papeis.py` |
+| Papéis do banco | Dois papéis: migração (dono do esquema) e runtime (DML). O runtime **não** tem `UPDATE`/`DELETE` em 91 tabelas append-only, que também têm gatilhos | `processo_seletivo/seguranca/papeis.py:22-194`, `seguranca/management/commands/provisionar_papeis.py` |
 | Preparação do banco | provisionar → migrar → provisionar de novo; a segunda passada é a que tranca. Depois, o registro das Unidades (060), com a role de runtime | `backend/Makefile` (`preparar`), `scripts/docker/entrypoint.sh` |
 | Settings | `base`, `development`, `test` e `production`. `production` **recusa subir** com qualquer pressuposto inseguro | `config/settings/production.py` |
 | Entrada WSGI | `config.wsgi` usa `production` por padrão; o **`manage.py` usa `development`** | `config/wsgi.py:14`, `manage.py:7` |
@@ -136,11 +133,11 @@ Tudo nesta seção é **constatado**.
 | Exportação de matrículas | `.xlsx` montado em memória e **não guardado**; fica só o registro da geração | `matriculas/infrastructure/planilha.py`, `matriculas/models.py` |
 | Arquivos estáticos | 22 arquivos JS em `interface/static/interface/` e `portal/static/portal/`; desde a `089`, a folha comum da gestão — por área desde a `091`, em `interface/static/interface/gestao/` — e os tokens dos dois canais (`shared/static/shared/tokens.css`, por `STATICFILES_DIRS`); desde a `091`, o estilo de cada tela (`interface/telas/`, `interface/grupos/`) e o da página de erro (`shared/erro.css`). Só o portal ainda tem CSS no documento. **Não há `STATIC_ROOT`** — o `collectstatic` falha (ensaiado) | `config/settings/base.py` (`STATIC_URL`, `STATICFILES_DIRS`) |
 | Integrações externas | SMTP. Loteria Federal (`https://servicebus2.caixa.gov.br/...`), chamada **só por ação do gestor**. Base de CEP carregada de arquivo `.zip` local | `sorteios/infrastructure/fontes/loteria_federal.py:24`, `doc/runbook-base-de-cep.md` |
-| Saúde | `/health` (não toca o banco), `/readiness` (banco e migrations pendentes, 503 se falhar), `/metrics` (exige autenticação da API) | `processo_seletivo/shared/api/operacional.py` |
+| Saúde | `/health` (não toca o banco), `/readiness` (banco, migrations pendentes e raiz dos documentos gravável; 503 se falhar), `/metrics` (exige autenticação da API) | `processo_seletivo/shared/api/operacional.py` |
 | Logs | JSON, uma linha por evento, no **stdout**, com `correlationId`. Não há arquivo de log | `config/settings/base.py:527-540`, `shared/observability.py` |
 | Correlação | `X-Correlation-ID` de entrada é aceito (ASCII até 100 caracteres), ecoado na resposta e gravado na auditoria | `shared/api/middleware.py` |
 | Auditoria funcional | `RegistroAuditoria`, append-only em três camadas (modelo, gatilho, privilégio), consultável em `/gestao/.../auditoria` e na API | `processo_seletivo/auditoria/` |
-| Autenticação da gestão | **Seletor de identidade de desenvolvimento**; em produção, 503 | `interface/views.py:753-754`, `interface/identidade.py:6-8` |
+| Autenticação da gestão | **LDAP do Ifes** (`186`), único método que produção aceita; o seletor de identidade é só de desenvolvimento | `seguranca/provedores/ldap_ifes.py`, `production.py:306-442` |
 | Autenticação do candidato | Sem senha: código de 6 dígitos por e-mail, validade de 10 min, 5 tentativas, 5 pedidos por hora por endereço e 30 por hora por origem | `identidade/domain/codigo.py`, `identidade/application/desafio.py:38-53` |
 | Autenticação da API admin | Adaptador de desenvolvimento, que produção recusa; **não há classe institucional** | `seguranca/api/authentication.py`, `production.py:298-328` |
 | CORS | Não existe, e não é necessário: a mesma origem serve tudo | ausência de `django-cors-headers` |
@@ -150,11 +147,9 @@ Tudo nesta seção é **constatado**.
 **Conflitos com o cenário pedido:**
 
 - **"Acesso público à aplicação pela Internet"** vale para o portal (`/selecoes/`) e para a API
-  pública. A gestão hoje não autentica ninguém em produção (B-1). Quando autenticar, avalie restringi-la
-  à rede institucional ou VPN (§27).
-- **"Criar o primeiro usuário administrativo"** não tem caminho. O `django.contrib.admin` não está
-  instalado (`base.py:27-31`), o `createsuperuser` criaria um usuário que nada lê, e os papéis da
-  gestão são um dicionário fixo, escolhido no seletor (`interface/identidade.py:25-152`).
+  pública. Para a gestão, avalie restringir o acesso à rede institucional ou VPN (§27).
+- **"Criar o primeiro usuário administrativo"** é um comando da implantação, e não o
+  `createsuperuser` (§11.4). O `django.contrib.admin` não está instalado.
 
 ---
 
@@ -187,7 +182,7 @@ Recomendação. Nada disto está no repositório.
 │ (postgres)          │   │ documentos dos candidatos (0700)  │
 └─────────────────────┘   └───────────────────────────────────┘
         saída: SMTP :587 · servicebus2.caixa.gov.br :443 (dia do sorteio) · backup (sftp)
-        timers: ps-backup (diário) · ps-verificar (5 min) · ps-limpeza (semanal) · ps-ceps (mensal) · certbot
+        timers: ps-backup (diário) · ps-verificar (5 min) · ps-limpeza (diário) · ps-ceps (mensal) · certbot
 ```
 
 | Componente | Porta | Exposição | Processo e unit | Usuário |
@@ -235,7 +230,7 @@ sem ganho.
 | vCPU | 2 no mínimo, **4 recomendadas** | Workers síncronos (2×vCPU+1), PDF gerado em Python puro, PostgreSQL no mesmo host |
 | RAM | 4 GB no mínimo, **8 GB recomendados** | ~90 MB por worker ocioso (medido); ~150–250 MB com upload; `shared_buffers` de 1 GB; o resto é cache de página para PDFs |
 | Disco do sistema | 40 GB | SO, releases (~150 MB cada, 5 guardadas), logs |
-| Disco de dados | pelo cálculo abaixo, **volume separado** montado em `/var/lib` | Crescer o volume de documentos sem mexer no sistema |
+| Disco de dados | pelo cálculo abaixo, **em disco separado do sistema**, dividido em volumes (§5.5) | Crescer o volume de documentos sem mexer no sistema |
 | DNS | registro `A` (e `AAAA`, se houver IPv6) de `<DOMINIO>` para `<IP_DO_SERVIDOR>` | Exigido pelo HTTP-01 do Let's Encrypt |
 | Portas de entrada | 22 (restrita), 80, 443 | — |
 | Saída | 53, 123/udp, 80/443 (apt, PGDG, PyPI, GitHub, ACME, Caixa), 587 para `<SMTP_HOST>`, 22 para `<HOST_BACKUP>` | Alinhe com o firewall institucional |
@@ -331,6 +326,47 @@ Duas ressalvas de operação:
   dia de inscrições nem durante a publicação de resultado.
 - Os pacotes do PGDG **não** são atualizados automaticamente, porque não são origem de segurança do
   Ubuntu. Confira `apt list --upgradable | grep postgresql` todo mês e aplique na janela.
+
+### 5.5 Discos e pontos de montagem
+
+**Antes de criar diretórios (§6.1) e de instalar o PostgreSQL (§7.2).** O disco de dados vira três
+volumes, para que um não encha o outro:
+
+| Ponto de montagem | Conteúdo | Ponto de partida |
+|---|---|---|
+| `/var/lib/processoseletivo` | documentos dos candidatos | 300 GB |
+| `/var/lib/postgresql` | banco | 50 GB |
+| `/var/backups/processoseletivo` | dumps locais | 50 GB |
+
+Os tamanhos são os do cenário intermediário de
+[`parecer-armazenamento-de-arquivos-2026-12-22.md`](parecer-armazenamento-de-arquivos-2026-12-22.md),
+que supõe 500 GB e deixa 100 GB livres para expandir. **Não monte o disco em `/var/lib` inteiro**: ali
+também mora o estado do próprio sistema, como os pacotes e o systemd.
+
+**[admin]** `<DISCO>` é o disco de dados **vazio**; confira com `lsblk` antes, porque o `pvcreate` o
+apaga.
+
+```bash
+sudo apt install -y lvm2
+sudo pvcreate /dev/<DISCO> && sudo vgcreate dados /dev/<DISCO>
+montar() {                                       # montar <volume> <tamanho> <ponto de montagem>
+  sudo lvcreate -n "$1" -L "$2" dados && sudo mkfs.ext4 -q "/dev/dados/$1" && sudo mkdir -p "$3"
+  echo "/dev/dados/$1 $3 ext4 defaults,nodev,nosuid 0 2" | sudo tee -a /etc/fstab
+}
+montar arquivos 300G /var/lib/processoseletivo
+montar banco     50G /var/lib/postgresql
+montar backup    50G /var/backups/processoseletivo
+sudo systemctl daemon-reload && sudo mount -a
+```
+
+Se a virtualização entregar um disco para cada finalidade, dispense o LVM e monte cada um no mesmo
+ponto. Para crescer um volume, com o serviço no ar: `sudo lvextend -r -L +100G /dev/dados/arquivos`.
+
+**Como verificar**, inclusive depois de reiniciar a VM:
+
+```bash
+findmnt /var/lib/processoseletivo; findmnt /var/lib/postgresql; findmnt /var/backups/processoseletivo   # três linhas
+```
 
 ---
 
@@ -481,7 +517,9 @@ Desligue o que não for usado, como servidores de impressão ou de arquivos herd
 
 ## 7. Instalação das dependências
 
-Nada de compilador, nem de biblioteca de PDF ou imagem:
+O `python-ldap`, da entrada da gestão, só é distribuído como código-fonte: o `ps-construir` o compila,
+e por isso a VM precisa do compilador e dos cabeçalhos do OpenLDAP e do SASL. O resto dispensa pacote
+do sistema:
 
 - o `psycopg[binary]` traz a `libpq` na própria wheel (`uv.lock`);
 - o `openpyxl` é Python puro;
@@ -492,7 +530,8 @@ Nada de compilador, nem de biblioteca de PDF ou imagem:
 **[admin]**
 
 ```bash
-sudo apt install -y git curl ca-certificates nginx certbot restic dnsutils
+sudo apt install -y git curl ca-certificates nginx certbot restic dnsutils \
+  build-essential libldap2-dev libsasl2-dev      # python-ldap
 sudo rm -f /etc/nginx/sites-enabled/default      # o default_server é o deste projeto (§14)
 ```
 
@@ -663,8 +702,8 @@ SCRIPT
 superusuário em lugar nenhum**. O provisionamento conecta como `postgres`, por *peer*, pelo socket
 local, e usa as settings `base`: o comando só precisa do banco, e as barreiras de `production` não
 têm o que dizer sobre ele. As senhas dos papéis vêm do ambiente, nunca da linha de comando, onde
-apareceriam no `ps`. Sequência ensaiada em 29/09: `0 de 34`, as migrations, e `34 de 34`; desde a
-`066` o total é 40.
+apareceriam no `ps`. Sequência ensaiada em 29/09: `0 de 34`, as migrations, e `34 de 34`; em
+22/12/2026 o total é 91.
 
 O quarto passo veio com a `060`, depois do ensaio, e **não foi executado numa VM**: é o
 `semear_unidades` que o `make preparar` e o `entrypoint.sh` do compose já rodam
@@ -672,8 +711,8 @@ O quarto passo veio com a `060`, depois do ensaio, e **não foi executado numa V
 vazio registra as unidades do `unidades.json`; num banco que já tem unidade, não lê o arquivo nem
 grava unidade — o registro é da aplicação, pela tela "Unidades" do Administrador institucional. Sem
 ele, um banco novo sobe sem Unidade registrada, a criação de Processo recusa com
-`unidade_nao_registrada`, a publicação sai sem cabeçalho, e a unidade fica sem os três modelos
-iniciais de aviso da `066`, que o mesmo comando garante. **O nome anterior, `sincronizar_unidades`,
+`unidade_nao_registrada`, a publicação sai sem cabeçalho, e a unidade fica sem os quatro
+modelos iniciais de aviso (`066`, `171`), que o mesmo comando garante. **O nome anterior, `sincronizar_unidades`,
 continua aceito como apelido**: um `ps-migrar` instalado antes da `110` não falha — a semente roda,
 e uma linha no *stderr* pede para atualizar o roteiro. O apelido sai quando nenhum *log* de
 implantação tiver mais esse aviso. Roda com a role de runtime e
@@ -884,6 +923,16 @@ nomeia a variável.
 | `PORTAL_ATENDIMENTO` | obrigatória, comum | e-mail, telefone ou página do atendimento | Recusa se vazio; aparece em duas telas do candidato (`production.py:209-220`) |
 | `PORTAL_ATRAS_DE_PROXY` | obrigatória, comum | `true` | Recusa sem declaração (`production.py:189-207`). Com `true`, o portal e a entrada LDAP da gestão leem o **último** item do `X-Forwarded-For`, o que o proxy declarado escreveu (`shared/origem.py`) |
 | `API_AUTHENTICATION_CLASSES` | obrigatória, comum | `rest_framework.authentication.RemoteUserAuthentication` | **Provisório, e nega tudo.** Passa na barreira (`production.py:302-327`) e **não autentica ninguém**, porque não há `RemoteUserBackend`: a API admin e o `/metrics` respondem 403 (ensaiado). Troque pela classe institucional quando existir |
+| `GESTAO_PROVEDOR_INSTITUCIONAL` | obrigatória, comum | `processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes` | Produção não aceita outro (`production.py:306-319`) |
+| `GESTAO_SESSAO_DURACAO_MAXIMA_MINUTOS`, `GESTAO_SESSAO_INATIVIDADE_MINUTOS` | obrigatórias, comuns | `480` e `30` | Decisão de 30/10/2026; recusa sem declaração (`production.py:444-456`) |
+| `LDAP_IFES_URIS` | obrigatória, comum | `ldaps://<HOST_LDAP>` | Vários endpoints separados por vírgula. O prefixo acompanha o modo TLS |
+| `LDAP_IFES_MODO_TLS` | comum | `ldaps` | Ou `starttls`, com `ldap://` nas URIs. Não há modo sem TLS |
+| `LDAP_IFES_CA_ARQUIVO` | obrigatória, comum | `/etc/processoseletivo/ldap-ca.pem` | Cadeia de CA do diretório (§10.2) |
+| `LDAP_IFES_BASE_DN`, `LDAP_IFES_BIND_DN` | obrigatórias, comuns | fornecidas por quem administra o diretório | A conta técnica só lê |
+| `LDAP_IFES_BIND_SENHA_ARQUIVO` | obrigatória, comum | `/etc/processoseletivo/ldap-bind-senha` | **O caminho**, e não a senha (§10.2) |
+| `LDAP_IFES_FILTRO_CONTA` | comum | `"(&(objectClass=user)(sAMAccountName=%s))"` | Um só `%s`. **Entre aspas**: sem elas, o shell dos scripts `ps-*` não lê o arquivo |
+| `LDAP_IFES_ATRIBUTO_NOME`, `LDAP_IFES_ATRIBUTO_EMAIL` | obrigatórias, comuns | `displayName`, `mail` | Recusa se não declaradas |
+| `LDAP_IFES_ATRIBUTO_IDENTIFICADOR`, `LDAP_IFES_TIMEOUT_*`, `LDAP_IFES_LIMITE_*`, `LDAP_IFES_JANELA_SEGUNDOS` | opcionais | os padrões | `base.py:239-261`. O limite por login precisa ficar abaixo do bloqueio de conta do diretório |
 | `DJANGO_SECURE_SSL_REDIRECT` | obrigatória `true` | `true` | `production.py:337,350-355` |
 | `DJANGO_SECURE_HSTS_SECONDS` | obrigatória, pelo menos 1 ano | `31536000` | idem |
 | `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS` | opcional | **`false`** | O padrão do código é `true`. Veja §13.4 |
@@ -955,6 +1004,18 @@ DEFAULT_FROM_EMAIL=<REMETENTE>
 PORTAL_ATENDIMENTO="<CANAL_DE_ATENDIMENTO>"
 PORTAL_ATRAS_DE_PROXY=true
 API_AUTHENTICATION_CLASSES=rest_framework.authentication.RemoteUserAuthentication
+GESTAO_PROVEDOR_INSTITUCIONAL=processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes
+GESTAO_SESSAO_DURACAO_MAXIMA_MINUTOS=480
+GESTAO_SESSAO_INATIVIDADE_MINUTOS=30
+LDAP_IFES_URIS=ldaps://<HOST_LDAP>
+LDAP_IFES_MODO_TLS=ldaps
+LDAP_IFES_CA_ARQUIVO=/etc/processoseletivo/ldap-ca.pem
+LDAP_IFES_BASE_DN="<BASE_DN>"
+LDAP_IFES_BIND_DN="<DN_DA_CONTA_TECNICA>"
+LDAP_IFES_BIND_SENHA_ARQUIVO=/etc/processoseletivo/ldap-bind-senha
+LDAP_IFES_FILTRO_CONTA="(&(objectClass=user)(sAMAccountName=%s))"
+LDAP_IFES_ATRIBUTO_NOME=displayName
+LDAP_IFES_ATRIBUTO_EMAIL=mail
 DJANGO_SECURE_SSL_REDIRECT=true
 DJANGO_SECURE_HSTS_SECONDS=31536000
 DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=false
@@ -962,19 +1023,31 @@ DJANGO_SECURE_HSTS_PRELOAD=false
 DJANGO_TRUST_PROXY_SSL_HEADER=true
 ```
 
+**Os dois arquivos do LDAP.** A aplicação os lê a cada entrada, e por isso eles são legíveis pelo grupo
+dela, e só por ele. A senha é digitada no editor, e o arquivo não tem mais nada:
+
+```bash
+sudo install -m 0640 -o root -g processoseletivo <CADEIA_DE_CA>.pem /etc/processoseletivo/ldap-ca.pem
+sudo install -m 0640 -o root -g processoseletivo /dev/null /etc/processoseletivo/ldap-bind-senha
+sudo -e /etc/processoseletivo/ldap-bind-senha
+```
+
+A rotação da senha e a interrupção de emergência estão em
+[`ativacao-do-sso-institucional.md`](ativacao-do-sso-institucional.md).
+
 **Copie para o cofre institucional de senhas, agora:**
 
 - `DJANGO_SECRET_KEY` — **insubstituível**;
 - `DB_RUNTIME_PASSWORD` e `DB_MIGRATION_PASSWORD` — regeneráveis na restauração, mas é mais simples
   ter;
-- a senha do SMTP;
+- a senha do SMTP e a da conta técnica do LDAP;
 - mais tarde, a senha do restic (§18) — **insubstituível**: sem ela, o backup é ilegível.
 
 **Como verificar:**
 
 ```bash
 sudo stat -c '%a %U:%G %n' /etc/processoseletivo/*.env        # 600 root:root
-sudo grep -cE '^[A-Z_]+=' /etc/processoseletivo/app.env        # ~25 linhas
+sudo grep -cE '^[A-Z_]+=' /etc/processoseletivo/app.env        # ~40 linhas
 sudo grep -nE '\$|`|\\' /etc/processoseletivo/*.env && echo "CARACTERE PROIBIDO" || echo ok
 ```
 
@@ -984,7 +1057,7 @@ sudo grep -nE '\$|`|\\' /etc/processoseletivo/*.env && echo "CARACTERE PROIBIDO"
 |---|---|---|---|
 | Como sobe | `docker compose up` ou `make runserver` (README) | **Esta mesma receita**, em outra VM | esta receita |
 | Settings | `config.settings.development` (`DEBUG` ligado, sorteio de demonstração) | `config.settings.production` | `config.settings.production` |
-| Identidade | seletor e demo ligados | **a mesma barreira de produção**: a gestão responde 503 até B-1 | idem |
+| Identidade | seletor e demo ligados | **a mesma barreira de produção**: só LDAP | só LDAP |
 | Domínio | `localhost` | `<DOMINIO_HOMOLOGACAO>`, com certificado próprio | `<DOMINIO>` |
 | Banco | local, descartável | próprio, **só com dado sintético** | próprio |
 | E-mail | console ou mailpit | SMTP real, só com caixas de teste da equipe | SMTP institucional |
@@ -996,14 +1069,13 @@ sudo grep -nE '\$|`|\\' /etc/processoseletivo/*.env && echo "CARACTERE PROIBIDO"
 **Nunca copie o banco de produção** para desenvolvimento ou homologação: ele tem CPF, endereço,
 documentos e dados de matrícula, e o projeto não tem ferramenta de anonimização (§26). Uma
 homologação com a **mesma `DJANGO_SECRET_KEY`** de produção validaria comprovantes de produção, então
-não reuse. Um piloto com a gestão operável antes do B-1 exigiria settings de desenvolvimento
-expostas numa rede, e essa é uma decisão de governança, fora do escopo deste documento.
+não reuse.
 
 #### Homologação funcional antes do SSO — outro ambiente, e não esta VM
 
-Para que pessoas da equipe validem as telas da gestão antes do B-1, há um **quarto ambiente**, ao
+Para que pessoas da equipe validem as telas da gestão sem o LDAP, há um **quarto ambiente**, ao
 lado dos três da tabela, e **não** no lugar da homologação: a VM de homologação continua com as
-settings de produção e em 503, porque o valor dela é ensaiar esta receita. A decisão e a comparação
+settings de produção, porque o valor dela é ensaiar esta receita. A decisão e a comparação
 com o seletor estão na D-017 e na D-018 da spec `110`; o roteiro é o G do quickstart dela.
 
 | Item | Homologação funcional |
@@ -1292,18 +1364,18 @@ e não vieram de VM:
 
 ```
 == provisionar (1/2)
-Papéis provisionados. 0 de 40 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
+Papéis provisionados. 0 de 91 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
 As demais ainda não existem neste banco. Aplique as migrations e execute este comando outra vez…
 == migrate
   Applying … OK
 == provisionar (2/2)
-Papéis provisionados. 40 de 40 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
+Papéis provisionados. 91 de 91 tabelas append-only estão sem UPDATE nem DELETE para o runtime.
 == unidades
 Unidades: 1 semeadas.
-Modelos de aviso: 3 criados.
+Modelos de aviso: 4 criados.
 ```
 
-O `40` cresce a cada tabela append-only nova. O que importa é o **N igual ao M** na segunda
+O `91` cresce a cada tabela append-only nova. O que importa é o **N igual ao M** na segunda
 passada; o script falha se não for. Os três passos são idempotentes
 (`seguranca/papeis.py:11-16`), e o quarto também: numa atualização ele diz
 `Unidades: registro com N unidades; a semente não se aplica.`, e `Modelos de aviso: 0 criados` para
@@ -1327,6 +1399,13 @@ sudo -u postgres psql -d processo_seletivo -Atc "select codigo, sigla from unida
 #   cefor|Cefor                              ← sem linha, a criação de Processo recusa
 ```
 
+**O LDAP**, que o pré-voo não alcança. Este comando confere TLS, conta técnica e base, sem buscar
+ninguém. Ele consulta o banco, e por isso vem depois das migrations:
+
+```bash
+sudo ps-manage --release "$R" verificar_ldap_institucional    # "configuração válida."; falha sai com código ≠ 0
+```
+
 ### 11.3 Base de CEP (opcional, recomendada)
 
 Sem ela nada bloqueia: o candidato digita o endereço inteiro e o código IBGE fica vazio
@@ -1342,8 +1421,24 @@ sudo ps-manage situacao_dos_ceps                                  # sai com 0 qu
 
 ### 11.4 O que **não** existe para fazer
 
-- **Primeiro usuário administrativo:** não há como (B-1). `createsuperuser` não serve, porque o
-  admin do Django não está instalado e a gestão não lê `auth.User`.
+- **`createsuperuser`:** não serve, porque o admin do Django não está instalado e a gestão só aceita a
+  entrada pelo LDAP. O primeiro Administrador institucional nasce assim, com a aplicação no ar:
+
+  1. A pessoa designada entra em `/gestao/` com a conta do Ifes e vê "Sem acesso".
+  2. Leia o identificador que a entrada gravou:
+
+     ```bash
+     sudo -u postgres psql -d processo_seletivo -c "select u.email, i.identificador from seguranca_identidadeexterna i join auth_user u on u.id = i.pessoa_id where i.provedor = 'ifes-ad'"
+     ```
+
+  3. Conceda, citando o ato que a designou. **Confira o identificador antes**: o comando aceita
+     qualquer texto.
+
+     ```bash
+     sudo ps-manage conceder_administracao_institucional --provedor ifes-ad --identificador='<IDENTIFICADOR>' --motivo "<ATO_DE_DESIGNACAO>"
+     ```
+
+  Daí em diante, os papéis se concedem na tela de acessos da gestão.
 - **Cadastro institucional inicial:** Processo, Edital, Comissão e demais dados nascem na gestão,
   pela interface.
 - **Fixtures obrigatórias:** nenhuma.
@@ -1404,6 +1499,8 @@ sudo tee /etc/systemd/system/processoseletivo.service >/dev/null <<'UNIT'
 Description=Processo Seletivo (Cefor/Ifes) — aplicação Django sob gunicorn
 After=network-online.target postgresql@18-main.service
 Wants=network-online.target postgresql@18-main.service
+# Sem o volume dos documentos o serviço não sobe, e para se ele for desmontado (§5.5).
+RequiresMountsFor=/var/lib/processoseletivo/arquivos
 
 [Service]
 Type=notify
@@ -1470,12 +1567,23 @@ ps -o user,pid,ppid,rss,cmd -C gunicorn                     # todos como process
 sudo ss -ltnp | grep 8000                                   # 127.0.0.1:8000 apenas
 journalctl -u processoseletivo -n 50 --no-pager             # sem ImproperlyConfigured
 curl -s -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness
-#   {"status":"ready","checks":{"database":true,"migrations":true}}
+#   {"status":"ready","checks":{"database":true,"migrations":true,"files":true}}
 systemd-analyze security processoseletivo | tail -1         # exposição baixa ("OK"/"MEDIUM" já é bom)
 ```
 
 Os cabeçalhos no `curl` local não são opcionais. Sem `X-Forwarded-Proto: https` a resposta é **301**
 para HTTPS; sem o `Host` do domínio, **400**. Os dois comportamentos foram ensaiados.
+
+**Prove a proteção do volume antes de haver candidato**, uma vez:
+
+```bash
+sudo systemctl stop processoseletivo && sudo umount /var/lib/processoseletivo
+sudo ls -A /var/lib/processoseletivo              # vazio: `arquivos` existe só dentro do volume
+sudo mount /var/lib/processoseletivo && sudo systemctl start processoseletivo
+```
+
+Se o `ls` mostrar `arquivos`, os diretórios da §6.1 foram criados antes de o volume ser montado. Remova
+essa cópia, **vazia**, com `rmdir`: com ela no lugar, o `/readiness` não perceberia a falta do volume.
 
 Comandos do dia a dia:
 
@@ -1622,7 +1730,7 @@ CONF
 
 Só os erros que o **nginx** gera: 502 e 504 quando a aplicação não responde, e 503 na manutenção.
 Os erros da aplicação passam intactos, porque `proxy_intercept_errors` fica desligado. Isso inclui o
-503 de `/gestao/identificar`, que explica a falta de autenticação institucional.
+503 de `/gestao/identificar`, que explica a falta de um método de entrada.
 
 ```bash
 sudo tee /var/www/processoseletivo/_erro/indisponivel.html >/dev/null <<'HTML'
@@ -2020,7 +2128,7 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' -H 'Accept: text/html' 
 curl -s -o /dev/null -w '%{http_code}\n' https://$D/selecoes/                 # 200: vitrine pública
 curl -s -o /dev/null -w '%{http_code}\n' https://$D/selecoes/acesso           # 200: tela de acesso
 curl -s -H 'Accept: application/json' https://$D/ | head -c 200; echo         # JSON do serviço
-curl -s -o /dev/null -w '%{http_code}\n' https://$D/gestao/identificar        # 503 — esperado até B-1
+curl -s -o /dev/null -w '%{http_code}\n' https://$D/gestao/identificar        # 200: página de entrada pelo LDAP
 curl -s -o /dev/null -w '%{http_code}\n' https://$D/api/v1/admin/processos    # 403 — API admin fechada
 curl -s -o /dev/null -w '%{http_code}\n' https://$D/nao-existe                # 404
 curl -s https://$D/nao-existe | grep -c 'URLconf'                             # 0: não é a página técnica do DEBUG
@@ -2050,12 +2158,11 @@ sudo systemctl start processoseletivo
 | 5 | Espera de reenvio | pedir um segundo código para a mesma caixa em menos de 60 s | nenhum código novo chega, e a tela mostra a mesma mensagem neutra (`desafio.py:40`) |
 | 6 | Consulta a resultados e Editais | `/selecoes/` e a API pública | respondem, vazias até a primeira publicação |
 
-### 17.3 Funcional em homologação — hoje bloqueado por B-1
+### 17.3 Funcional em homologação
 
 A lista pedida — administração, autenticação da gestão, criação de Processo, publicação, inscrição
-com upload, download autorizado pela comissão, operações da comissão, PDF, resultados — **depende
-da gestão**, que responde 503 sob as settings de produção. Quando a autenticação institucional
-existir:
+com upload, download autorizado pela comissão, operações da comissão, PDF, resultados — depende da
+gestão, com o LDAP configurado e o primeiro Administrador institucional concedido (§11.4):
 
 - rode em homologação o roteiro de `doc/roteiro-teste-operacional-assistido-28-2026.md`;
 - confira, em especial, que o avaliador **sem** Atribuição recebe 404 ao abrir um documento, e que
@@ -2249,10 +2356,10 @@ R=/opt/processoseletivo/releases/<nome-construído>
 #   sudo -u postgres psql -c 'ALTER DATABASE processo_seletivo RENAME TO processo_seletivo_avariado_<data>'
 sudo -u postgres createdb --encoding=UTF8 --locale=pt_BR.UTF-8 --template=template0 processo_seletivo
 sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBLIC;'
-sudo ps-migrar --so-provisionar "$R"                       # 1ª passada: cria os papéis — "0 de 40"
+sudo ps-migrar --so-provisionar "$R"                       # 1ª passada: cria os papéis — "0 de 91"
 sudo sh -c "runuser -u postgres -- pg_restore --exit-on-error --single-transaction -d processo_seletivo \
   < /srv/restauracao/var/backups/processoseletivo/banco/<ARQUIVO>.dump"
-sudo ps-migrar --so-provisionar "$R"                       # 2ª passada — "40 de 40"
+sudo ps-migrar --so-provisionar "$R"                       # 2ª passada — "91 de 91"
 sudo ps-manage --release "$R" migrate --check; echo $?     # 0
 ```
 
@@ -2272,31 +2379,45 @@ sudo chmod 0700 /var/lib/processoseletivo/arquivos
 sudo cp /srv/restauracao/var/lib/processoseletivo/implantacoes.log /var/lib/processoseletivo/implantacoes.log
 ```
 
-Conferência de cada documento do banco contra o arquivo em disco, pelo `content_hash` (SHA-256)
-gravado no upload:
+Conferência de cada arquivo que o banco cita contra o disco, pelo SHA-256 gravado no upload. São
+**cinco origens**: documentos da inscrição, documentos da convocação, evidências e comprovantes dos
+casos de CPF coincidente, e vídeos ainda não eliminados. **Funcionalidade nova que grave arquivo entra
+nesta consulta**, ou a restauração parecerá íntegra sem estar.
 
 ```bash
 sudo tee /usr/local/sbin/ps-conferir-documentos >/dev/null <<'SCRIPT'
 #!/usr/bin/env bash
-# Confere cada documento registrado no banco contra o arquivo em disco (SHA-256).
+# Confere cada arquivo registrado no banco contra o arquivo em disco (SHA-256).
 set -euo pipefail
 RAIZ=/var/lib/processoseletivo/arquivos
+# Fora do laço, para que uma consulta que falhe interrompa o script em vez de conferir zero arquivos.
+linhas=$(runuser -u postgres -- psql -d processo_seletivo -At -v ON_ERROR_STOP=1 -c "
+  select 'inscricao', content_hash, arquivo from inscricoes_documentosubmetido
+  union all
+  select 'convocacao', content_hash, arquivo from convocacao_apresentacaodedocumento where arquivo <> ''
+  union all
+  select 'cpf-evidencia', sha256, arquivo from coincidencias_evidenciadeidentificacao
+  union all
+  select 'cpf-consulta', sha256, comprovante from coincidencias_consultacadastral where comprovante <> ''
+  union all
+  select 'video', v.sha256, v.arquivo from verificacao_video v
+   where not exists (select 1 from verificacao_eliminacao_do_video e where e.video_id = v.id)")
+[ -n "$linhas" ] || { echo "arquivos: 0 — o banco não cita nenhum"; exit 0; }
 total=0; ausentes=0; divergentes=0
-while IFS='|' read -r hash caminho; do
+while IFS='|' read -r origem hash caminho; do
   total=$((total + 1)); f="$RAIZ/$caminho"
-  if [ ! -f "$f" ]; then echo "AUSENTE $caminho"; ausentes=$((ausentes + 1)); continue; fi
-  [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$hash" ] || { echo "DIVERGENTE $caminho"; divergentes=$((divergentes + 1)); }
-done < <(runuser -u postgres -- psql -d processo_seletivo -At -c \
-          "select content_hash, arquivo from inscricoes_documentosubmetido")
-echo "documentos: $total · ausentes: $ausentes · divergentes: $divergentes"
+  if [ ! -f "$f" ]; then echo "AUSENTE $origem $caminho"; ausentes=$((ausentes + 1)); continue; fi
+  [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$hash" ] || { echo "DIVERGENTE $origem $caminho"; divergentes=$((divergentes + 1)); }
+done <<<"$linhas"
+echo "arquivos: $total · ausentes: $ausentes · divergentes: $divergentes"
 [ "$ausentes" -eq 0 ] && [ "$divergentes" -eq 0 ]
 SCRIPT
 sudo chmod 0750 /usr/local/sbin/ps-conferir-documentos
 sudo ps-conferir-documentos
 ```
 
-Um `AUSENTE` numa inscrição **enviada** é perda real: investigue antes de abrir o sistema. Num
-**rascunho**, é o intervalo entre o dump e a cópia dos arquivos (§18.1).
+Um `AUSENTE` é perda real: investigue antes de abrir o sistema. A exceção é `inscricao` em
+**rascunho**: é o intervalo entre o dump e a cópia dos arquivos (§18.1).
 
 ### 19.5 Subir, testar e registrar
 
@@ -2491,10 +2612,11 @@ for s in processoseletivo nginx postgresql@18-main; do
   systemctl is-active --quiet "$s" || problemas+=("serviço $s inativo")
 done
 curl -fsS -o /dev/null -m 10 -H "Host: $DOMINIO" -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness \
-  || problemas+=("readiness falhou (banco fora ou migration pendente)")
+  || problemas+=("readiness falhou (banco, migration pendente ou volume dos documentos)")
 curl -fsS -o /dev/null -m 10 "https://$DOMINIO/health" || problemas+=("https://$DOMINIO/health falhou")
 
 for m in / /var/lib/postgresql /var/lib/processoseletivo /var/backups/processoseletivo; do
+  mountpoint -q "$m" || problemas+=("$m não está montado")
   uso=$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)
   [ "$uso" -lt 80 ] || problemas+=("disco de $m em ${uso}%")
 done
@@ -2543,23 +2665,25 @@ Um problema persistente gera um e-mail a cada 5 minutos, de propósito, até ser
 ### 21.4 Manutenção periódica
 
 **[paliativo para o gap I-5]** Sessões expiradas e desafios de acesso terminais (que guardam
-e-mails) não têm rotina no projeto. Os dois comandos abaixo foram testados:
+e-mails) não têm rotina no projeto. O terceiro comando apaga as reservas de tentativa de entrada pelo
+LDAP, que pedem limpeza **diária** (`ativacao-do-sso-institucional.md`):
 
 ```bash
 sudo tee /etc/systemd/system/ps-limpeza.service >/dev/null <<'UNIT'
 [Unit]
-Description=Processo Seletivo — sessões expiradas e desafios de acesso terminais
+Description=Processo Seletivo — sessões expiradas, desafios terminais e reservas de entrada
 OnFailure=ps-alerta@%n.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/ps-manage clearsessions
 ExecStart=/usr/local/sbin/ps-manage shell --no-imports -c "from processo_seletivo.identidade.application.desafio import limpar_terminais; print('desafios removidos:', limpar_terminais())"
+ExecStart=/usr/local/sbin/ps-manage limpar_reservas_de_entrada --banco processo_seletivo
 UNIT
 sudo tee /etc/systemd/system/ps-limpeza.timer >/dev/null <<'UNIT'
 [Unit]
-Description=Limpeza semanal
+Description=Limpeza diária
 [Timer]
-OnCalendar=Sun *-*-* 03:30:00
+OnCalendar=*-*-* 03:30:00
 Persistent=true
 [Install]
 WantedBy=timers.target
@@ -2723,7 +2847,7 @@ sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBL
 sudo ps-migrar --so-provisionar "$A"
 sudo sh -c "runuser -u postgres -- pg_restore --exit-on-error --single-transaction -d processo_seletivo \
   < /var/backups/processoseletivo/banco/pre-deploy-<carimbo>.dump"
-sudo ps-migrar --so-provisionar "$A"                          # "40 de 40" (ou o M da release anterior)
+sudo ps-migrar --so-provisionar "$A"                          # "91 de 91" (ou o M da release anterior)
 sudo ps-manage --release "$A" migrate --check; echo $?        # 0
 sudo ps-ativar "$A"
 sudo rm /etc/nginx/processoseletivo.manutencao
@@ -2774,10 +2898,11 @@ Para cada caso: o que verificar, onde está o log, os comandos, e o que **não**
 
 - Página de **manutenção**: o arquivo `/etc/nginx/processoseletivo.manutencao` existe. Esquecido
   depois de um deploy?
-- 503 em `/gestao/identificar`: esperado até B-1.
 - 503 no `/readiness`: `curl -s -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness`.
   `"migrations": false` é migration pendente (uma release ativada sem `ps-migrar`); `"database": false`
-  é o caso seguinte.
+  é o caso seguinte; `"files": false` é o volume dos documentos fora do ar ou só leitura: confira com
+  `findmnt /var/lib/processoseletivo` e `sudo dmesg | tail`. Não crie o diretório à mão: isso esconderia
+  o problema.
 
 **Banco indisponível**
 
@@ -2892,8 +3017,8 @@ Não é parecer jurídico. É o que a operação precisa garantir, ou decidir co
 | **Logs** | A aplicação não registra CPF, e-mail nem código (`identidade/application/mensagem.py:113-123`). Um traceback de SMTP pode conter o destinatário. O nginx registra IP e caminho. O PostgreSQL pode registrar valores em erro de constraint | `log_parameter_max_length = 0` (§9). Retenção definida (§20.2). Acesso aos logs só para administradores |
 | **Nunca em log** | senha (não existe), código de acesso (só hash), token (a API não tem) | não ligue `DEBUG`, o backend de e-mail de console, nem `log_statement = 'all'` no PostgreSQL |
 | **Backups** | Cifrados (restic). O dump local fica em claro, 0600, por 7 dias | a retenção do backup é também retenção de dado pessoal: alinhe à política (B-2). Descarte na produção **não** descarta nos backups até expirarem |
-| **Retenção e descarte** | **Não implementados** (B-2). Rascunhos, documentos, desafios com e-mail e sessões crescem sem limite | a limpeza de sessões e desafios é semanal (§21.4); para documentos e rascunhos, a política institucional é precondição |
-| **Contas administrativas** | a gestão não tem contas hoje (B-1) | quando tiver: nominais, com o menor papel necessário, revogadas no fim do Processo |
+| **Retenção e descarte** | **Não implementados** (B-2). Rascunhos, documentos, desafios com e-mail e sessões crescem sem limite | a limpeza de sessões e desafios é diária (§21.4); para documentos e rascunhos, a política institucional é precondição |
+| **Contas administrativas** | a entrada é pela conta do Ifes; papel e suspensão são da gestão, com motivo e trilha | contas nominais, com o menor papel necessário, revogadas no fim do Processo |
 | **Exportação de matrículas** | o `.xlsx` não é guardado; a geração é registrada | o arquivo baixado sai do controle do sistema: o destino (Registro Acadêmico) precisa de canal e guarda próprios |
 | **Cópias para outros ambientes** | não existe anonimização | nunca copie produção para desenvolvimento ou homologação (§10.3) |
 | **Incidente** | — | §24, "Suspeita de acesso indevido": preservar, acionar CSIRT e encarregado |
@@ -2908,21 +3033,14 @@ evidência. Nenhum foi corrigido neste documento: governança é do usuário.
 
 ### BLOQUEADOR
 
-**B-1 — A gestão não tem autenticação de produção.**
+**B-1 — A entrada pelo LDAP não está autorizada em produção.** *O código foi resolvido pela `186`.*
 
-- Evidência:
-  - `interface/views.py:753-754` responde 503 quando nenhum método de entrada está disponível — o
-    seletor desligado e nenhum outro configurado;
-  - `interface/identidade.py:6-8` diz que o seletor "não é fronteira de segurança";
-  - `config/settings/production.py:94-98` recusa o seletor;
-  - não há LDAP, OIDC, SAML, `RemoteUserMiddleware`, `LoginView` nem `AUTHENTICATION_BACKENDS`;
-  - os papéis são o dicionário fixo `PAPEIS` (`interface/identidade.py:25-152`).
-- Efeito: ninguém cria, publica ou conduz Edital em produção, e não existe primeiro usuário
-  administrativo.
-- Correção: um adaptador institucional que produza o `Actor` de `seguranca/domain.py`, com o papel
-  vindo do diretório, e que **rotacione a sessão no login**. A `identificar` atual não chama
-  `cycle_key()`. Registrado como RC-92, e como passo "Caminho de produção" em
-  `doc/decisoes-pendentes-da-consolidacao.md:609`.
+- Evidência: `production.py:306-442` exige o provedor LDAP e recusa subir sem ele; a validação guiada foi
+  aceita em homologação em 14/12/2026 (`specs/186-autenticacao-ldap-institucional/validacao-guiada.md`),
+  e registra que a implantação pede nova autorização.
+- Efeito: sem a autorização e os dados do diretório — endpoints, CA, base e conta técnica —, a
+  aplicação não sobe em produção.
+- Correção: a autorização institucional e a configuração da §10.
 
 **B-2 — Não há política de retenção e descarte.**
 
@@ -2970,7 +3088,7 @@ evidência. Nenhum foi corrigido neste documento: governança é do usuário.
 
 - Evidência: não há `SESSION_*` nem agendamento de `clearsessions`; `limpar_terminais`
   (`identidade/application/desafio.py:369`) só é chamada por teste.
-- Paliativo: timer semanal (§21.4).
+- Paliativo: timer diário (§21.4).
 - Relacionado: a sessão vale 2 semanas, e o "Sair" do portal remove a chave da sessão sem descartar a
   sessão (`portal/identidade.py:123-124`). Correção: `SESSION_COOKIE_AGE` explícito, e `flush()` no
   logout.
@@ -3035,7 +3153,7 @@ Nenhuma é requisito inicial. Cada uma tem um gatilho objetivo.
 
 | Evolução | Quando se justifica |
 |---|---|
-| Restringir `/gestao/` e `/api/v1/admin/` à rede institucional ou VPN, no nginx | quando B-1 estiver resolvido e a comissão trabalhar da rede institucional |
+| Restringir `/gestao/` e `/api/v1/admin/` à rede institucional ou VPN, no nginx | quando a comissão trabalhar da rede institucional |
 | PITR, com arquivamento de WAL (pgBackRest ou `archive_command`) | se um RPO de 4 h no período de inscrições for insuficiente |
 | PostgreSQL em VM própria | quando a medição de carga (I-8) mostrar disputa de CPU ou memória |
 | Segunda VM de aplicação e balanceador | quando indisponibilidade de minutos no último dia de inscrições for inaceitável e medida como risco |
@@ -3057,8 +3175,9 @@ O tutorial foi confrontado com o repositório, pergunta a pergunta.
 2. **Algum serviço mencionado não existe?** Não. Não há Redis, fila, Celery nem worker. O nginx, o
    gunicorn, o restic e os timers são **recomendações**, marcadas como tal, e nenhum está no
    repositório.
-3. **Todas as variáveis obrigatórias foram configuradas?** Sim. As dez barreiras de
-   `production.py` estão cobertas pela §10, e o ensaio subiu com exatamente aquele conjunto. A
+3. **Todas as variáveis obrigatórias foram configuradas?** Sim. As barreiras de
+   `production.py` estão cobertas pela §10. O ensaio de 29/09 subiu com o conjunto daquela data, anterior
+   ao LDAP. A
    `DJANGO_TRUST_PROXY_SSL_HEADER`, que o código não exige mas a topologia sim, está marcada.
 4. **Os diretórios persistentes estão protegidos e em backup?** Documentos (0700, restic), banco
    (`pg_dump`, restic), histórico de implantação (restic). Os segredos estão protegidos (0600) e
@@ -3089,7 +3208,7 @@ O tutorial foi confrontado com o repositório, pergunta a pergunta.
     não há reversão de migration (§23.3).
 13. **Algum ponto obriga a adivinhar o próximo passo?** Três dependem de decisão externa, e estão
     nomeados:
-    - a autenticação institucional (B-1): sem ela, os smoke tests da gestão não têm como rodar;
+    - a autorização para usar o LDAP em produção (B-1): sem ela, a aplicação não sobe;
     - a política de retenção (B-2);
     - as escolhas do domínio (Let's Encrypt ou certificado institucional, §13.1).
 
@@ -3113,10 +3232,11 @@ Para quem já leu o tutorial uma vez. **[admin]**, sempre com `sudo`.
 sudo apt update && sudo apt full-upgrade -y
 sudo timedatectl set-timezone America/Sao_Paulo              # + NTP (§5.2) → timedatectl: synchronized yes
 sudo locale-gen pt_BR.UTF-8
+# Discos e montagem: §5.5 → findmnt
 # Usuário, diretórios, SSH, firewall: §6.1, §6.2 (sshd -t; teste numa 2ª sessão!), §6.3
 sudo ufw status verbose
 # Pacotes
-sudo apt install -y git curl ca-certificates nginx certbot restic dnsutils && sudo rm -f /etc/nginx/sites-enabled/default
+sudo apt install -y git curl ca-certificates nginx certbot restic dnsutils build-essential libldap2-dev libsasl2-dev && sudo rm -f /etc/nginx/sites-enabled/default
 sudo apt install -y postgresql-common && sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh && sudo apt install -y postgresql-18
 # uv (checksum) + Python: §7.3
 sudo env UV_PYTHON_INSTALL_DIR=/opt/processoseletivo/python uv python install 3.13
@@ -3128,7 +3248,7 @@ sudo -u postgres createdb --encoding=UTF8 --locale=pt_BR.UTF-8 --template=templa
 sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBLIC;'
 # Segredos: app.env + migracao.env (§10.2) → COFRE
 sudo ps-manage --release "$R" check --deploy                 # só W005 e W021
-sudo ps-migrar "$R"                                          # 0 de 40 … 40 de 40 · Unidades: 1 semeadas
+sudo ps-migrar "$R"                                          # 0 de 91 … 91 de 91 · Unidades: 1 semeadas
 # Serviço: gunicorn.conf.py + unit (§12)
 sudo systemctl daemon-reload && sudo systemctl enable processoseletivo && sudo ps-ativar "$R"
 # TLS: nginx provisório (§13.2) → certbot (§13.3) → certbot renew --dry-run
@@ -3187,7 +3307,7 @@ GO-LIVE — PROCESSO SELETIVO (Cefor/Ifes)              Data: ____/____/______
 Responsável: ______________________   Versão (SHA): ____________________________
 
 PRECONDIÇÕES DE PROJETO (sem elas, NÃO há go-live)
-[ ] B-1 resolvido: autenticação institucional na gestão, e API_AUTHENTICATION_CLASSES real
+[ ] B-1 resolvido: LDAP autorizado em produção; verificar_ldap_institucional sem falha
 [ ] B-2 resolvido: política de retenção e descarte aprovada pelo encarregado de dados
 [ ] Carga medida em homologação com carga_publica.py (p95 ≤ 2 s) — resultado: ________
 
@@ -3199,6 +3319,7 @@ INFRAESTRUTURA
 [ ] Relógio: America/Sao_Paulo, NTP sincronizado
 [ ] Atualizações de segurança automáticas ativas; nenhum reboot pendente
 [ ] Console do hipervisor acessível à equipe
+[ ] Volumes da §5.5 montados depois de um reboot; proteção do volume provada (§12.2)
 
 APLICAÇÃO
 [ ] Versão registrada: /opt/processoseletivo/current/REVISION = SHA acima, na main, CI verde
@@ -3238,9 +3359,9 @@ FUNCIONAL
 [ ] Código de acesso chega em < 1 min (fora do spam) e o login funciona
 [ ] Área do candidato abre; "Sair" encerra
 [ ] sendtestemail recebido
-[ ] (após B-1) Em homologação: Processo → Edital → publicação → inscrição com upload
+[ ] Em homologação: Processo → Edital → publicação → inscrição com upload
     → download pela comissão (auditado) → avaliação → resultado → PDF
-[ ] (após B-1) Avaliador sem Atribuição recebe 404 no documento
+[ ] Avaliador sem Atribuição recebe 404 no documento
 [ ] 502 mostra a página "indisponível"; 503 de manutenção funciona
 
 OPERAÇÃO

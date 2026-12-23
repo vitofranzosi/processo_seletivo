@@ -4,6 +4,9 @@ Separada de `shared/observability.py` porque aquele módulo é carregado pelas s
 DRF. Fica fora de `/api/v1` por não ser contrato institucional.
 """
 
+import os
+
+from django.conf import settings
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.shortcuts import redirect
@@ -94,13 +97,22 @@ class HealthView(APIView):
 
 
 class ReadinessView(APIView):
-    """Readiness: só está pronto quando o banco responde e não há migration pendente."""
+    """Readiness: banco no ar, nenhuma migration pendente e a raiz dos arquivos gravável.
+
+    A raiz entra porque o volume pode não montar: o ponto de montagem continua existindo, vazio, e o
+    sistema seguiria no ar sem os documentos dos candidatos. O manual cria a raiz **dentro** do
+    volume, e por isso basta conferir que ela existe — sem o volume, ela não está lá.
+    """
 
     permission_classes = [AllowAny]
     authentication_classes = []
 
     def get(self, request):
-        verificacoes = {"database": self._database(), "migrations": self._migrations()}
+        verificacoes = {
+            "database": self._database(),
+            "migrations": self._migrations(),
+            "files": self._files(),
+        }
         pronto = all(verificacoes.values())
         return Response(
             {"status": "ready" if pronto else "not_ready", "checks": verificacoes},
@@ -123,6 +135,13 @@ class ReadinessView(APIView):
         except Exception:  # noqa: BLE001 — idem
             logger.exception("readiness_migrations_indisponivel")
             return False
+
+    def _files(self):
+        raiz = settings.ARQUIVOS_CANDIDATOS_RAIZ
+        disponivel = os.path.isdir(raiz) and os.access(raiz, os.W_OK | os.X_OK)
+        if not disponivel:
+            logger.error("readiness_arquivos_indisponivel")
+        return disponivel
 
 
 class MetricsView(APIView):
