@@ -123,12 +123,16 @@ def test_cada_providencia_da_convocacao_leva_a_secao_do_seu_ato():
         url_da_conferencia="/convocacao?lista=1",
         titulares=2,
         em_curso=1,
+        individuais=2,
     )
     assert _urls(providencias) == {
         "Enviar 1 mensagem de convocação": "/convocacao?lista=1#pendentes",
-        "Registrar o não atendimento de 1 convocação vencida": "/convocacao?lista=1#vencidos",
+        "Registrar o não atendimento de 1 convocação vencida sem nenhum envio": (
+            "/convocacao?lista=1#vencidos"
+        ),
         "Registrar o desfecho de 2 convocações prontas": "/convocacao?lista=1#chamada-3",
         "Conferir os documentos de 1 convocação": "/convocacao?lista=1#chamadas",
+        "Decidir, uma a uma, 2 convocações vencidas": "/convocacao?lista=1#vencidas-uma-a-uma",
         "Convocar 2 titulares": "/convocacao?lista=1#titulares",
         "Resposta de 1 convocação": "/convocacao?lista=1#chamadas",
     }
@@ -169,18 +173,18 @@ def test_o_fragmento_nao_muda_situacao_ato_responsavel_nem_ordem():
         ),
         (
             a.PENDENTE,
-            "Registrar o não atendimento de 2 convocações vencidas",
+            "Registrar o desfecho de 1 convocação pronta",
             a.CONDUZ,
-            "",
-            2,
+            "o que foi pedido pelo sistema está recebido e conferido",
+            1,
             "/convocacao?lista=1",
         ),
         (
             a.PENDENTE,
-            "Registrar o desfecho de 1 convocação pronta",
+            "Registrar o não atendimento de 2 convocações vencidas sem nenhum envio",
             a.CONDUZ,
-            "os documentos obrigatórios estão conferidos",
-            1,
+            "",
+            2,
             "/convocacao?lista=1",
         ),
         (a.PENDENTE, "Convocar 1 titular", a.CONDUZ, "", 1, "/convocacao?lista=1"),

@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 from processo_seletivo.convocacao.domain import alcance, nomes
+from processo_seletivo.convocacao.domain import resposta as respostas
 
 
 class TestTitularesDoComecoDaFila:
@@ -36,12 +37,13 @@ class TestTitularesDoComecoDaFila:
         assert resultado.parada is None
 
 
-def linha(estado, *, desfecho=None, vencimento="v", enviada="e"):
+def linha(estado, *, desfecho=None, vencimento="v", enviada="e", situacao=respostas.SEM_RESPOSTA):
     return {
         "estado": estado,
         "desfecho": desfecho,
         "convocacao": SimpleNamespace(vencimento=vencimento),
         "enviadaEm": enviada,
+        "resposta": respostas.Resposta(situacao, None),
     }
 
 
@@ -60,6 +62,35 @@ class TestVencidas:
 
         assert len(particao.alcancadas) == 2
         assert particao.fora == {"emCurso": 1, "naoIniciado": 1, "semVencimento": 1}
+        assert particao.individuais == ()
+
+    def test_vencida_que_nao_e_falta_de_resposta_sai_contada_pela_razao(self):
+        """211, FR-11510, FR-11511: o vencimento é condição, e não prova."""
+        fora = [
+            linha(nomes.CONVOCADO_VENCIMENTO_DECORRIDO, situacao=situacao)
+            for situacao in (
+                respostas.ENVIOU,
+                respostas.ENVIOU,
+                respostas.NA_COMISSAO,
+                respostas.ATENDIDA,
+                respostas.SEM_EXIGENCIA,
+                respostas.INDETERMINADA,
+            )
+        ]
+        entra = linha(nomes.CONVOCADO_VENCIMENTO_DECORRIDO)
+
+        particao = alcance.vencidas([*fora, entra])
+
+        assert particao.alcancadas == (entra,)
+        assert particao.individuais == tuple(fora)
+        contadas = {razao: n for razao, n in particao.fora.items() if n}
+        assert contadas == {
+            "enviou": 2,
+            "naComissao": 1,
+            "atendida": 1,
+            "semExigencia": 1,
+            "listaIncompleta": 1,
+        }
 
 
 class TestPendentes:

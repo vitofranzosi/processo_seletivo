@@ -145,9 +145,12 @@ _FECHAM_A_FRASE = (".", "?", "!", "…")
 
 #: O que o fundamento do atalho diz do obrigatório que não chegou (152, FR-5801).
 NAO_APRESENTADO_NO_PRAZO = "não apresentado no prazo"
+#: E o que diz do Requerimento de Matrícula que a pessoa não enviou (211, FR-11524).
+REQUERIMENTO_DE_MATRICULA = "Requerimento de Matrícula"
+NAO_ENVIADO_NO_PRAZO = "não enviado no prazo"
 
 
-def fundamento_do_atalho(pendentes, nao_apresentados):
+def fundamento_do_atalho(pendentes, nao_apresentados, *, falta_requerimento=False):
     """O fundamento pré-redigido do atalho, irmão de `fundamento_das_pendencias` (152, FR-5801).
 
     `pendentes` são pares `(nome, motivo)`; `nao_apresentados`, os nomes dos obrigatórios que não
@@ -155,9 +158,10 @@ def fundamento_do_atalho(pendentes, nao_apresentados):
     comissão e o que ainda está no prazo não são falta da pessoa, e o fundamento é mostrado a ela no
     portal.
     """
-    return fundamento_das_pendencias(
-        [*pendentes, *((nome, NAO_APRESENTADO_NO_PRAZO) for nome in nao_apresentados)]
-    )
+    itens = [*pendentes, *((nome, NAO_APRESENTADO_NO_PRAZO) for nome in nao_apresentados)]
+    if falta_requerimento:
+        itens.append((REQUERIMENTO_DE_MATRICULA, NAO_ENVIADO_NO_PRAZO))
+    return fundamento_das_pendencias(itens)
 
 
 def _sem_ponto_final(motivo):

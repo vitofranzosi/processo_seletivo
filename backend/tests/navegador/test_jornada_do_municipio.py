@@ -142,7 +142,7 @@ def test_trocar_a_modalidade_no_meio_do_municipio(tela, pronta, largura):
     expect(pagina.locator("#modalidade")).to_have_value(MODALIDADE_PPP)
     expect(pagina.get_by_label("Em qual estado você reside?")).to_have_value("ES")
     expect(pagina.get_by_label("Em qual município?").locator("option")).to_have_count(79)
-    expect(pagina.get_by_text("2 de 3 documentos obrigatórios enviados.")).to_be_visible()
+    expect(pagina.get_by_text("2 de 3 documentos obrigatórios anexados.")).to_be_visible()
     tela.capturar(pagina, "modalidade-guardada")
     pronta.refresh_from_db()
     assert str(pronta.modality_id) == MODALIDADE_PPP

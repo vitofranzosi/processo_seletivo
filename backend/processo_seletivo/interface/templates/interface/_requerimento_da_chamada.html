@@ -1,0 +1,3 @@
+{% comment %} A situação do Requerimento de Matrícula, só onde o Edital o exige (211, FR-11536). {% endcomment %}{% if resposta.requerimento.exigido %}
+<p class="nota"><strong>Requerimento de Matrícula</strong> — {% if resposta.requerimento.enviado %}enviado em {{ resposta.requerimento.enviado_em|date:"d/m/Y H:i" }}{% elif resposta.requerimento.comecado %}começado e não enviado{% else %}não começado{% endif %}</p>
+{% endif %}

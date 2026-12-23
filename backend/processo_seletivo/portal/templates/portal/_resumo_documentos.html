@@ -3,25 +3,30 @@ O estado dos documentos junto ao cabeçalho, e não só no bloco lá embaixo (SC
 contagem do bloco começa abaixo da dobra, e "quantos faltam" é a pergunta que decide se a pessoa
 continua agora ou volta depois com os arquivos.
 
-Fica fora do `#documentos` para sobreviver ao envio, e por isso é atualizado fora de banda
+**Anexado não é enviado** (211, FR-11560, FR-11561). A frase daqui dizia "Todos os 5 documentos
+obrigatórios foram enviados" a quem ainda não tinha enviado a inscrição, em verde e com a marca de
+concluído: quem lê isso fecha a página e perde o prazo. As duas informações vão juntas, com todos os
+documentos anexados ou não, e o verde só pinta o que está feito — a inscrição não está. Com o envio
+fechado, nada aqui tem marca de conclusão (FR-11562); o motivo é dito acima, em `_rascunho_fechado`.
+
+Fica fora do `#documentos` para sobreviver ao envio do arquivo, e por isso é atualizado fora de banda
 (`hx-swap-oob`) quando o bloco volta do servidor. Sem `role=status`: quem anuncia a mudança é a
 contagem do próprio bloco, onde a ação aconteceu — anunciar nos dois lugares seria dizer a mesma
 coisa duas vezes a quem usa leitor de tela.
 {% endcomment %}
-{% if documentos.total %}
-<p id="resumo-documentos"
-   class="resumo-documentos{% if not documentos.faltam %} completo{% endif %}"
-   {% if oob %}hx-swap-oob="true"{% endif %}>
-  <span class="marca" aria-hidden="true">{% if documentos.faltam %}○{% else %}✓{% endif %}</span>
-  {% if documentos.faltam %}
+<p id="resumo-documentos" class="resumo-documentos"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if documentos.total %}
+  {% if not fechada %}<span class="marca" aria-hidden="true">{% if documentos.faltam %}○{% else %}✓{% endif %}</span>{% endif %}
+  <span class="frase">{% if documentos.faltam %}
   Falta{{ documentos.faltam|pluralize:"m" }} <strong>{{ documentos.faltam }}</strong>
   de {{ documentos.total }} documento{{ documentos.total|pluralize:"s" }}
   obrigatório{{ documentos.total|pluralize:"s" }}.
   <a href="#documentos">Ver quais</a>
   {% elif documentos.total == 1 %}
-  O documento obrigatório foi enviado.
+  O documento obrigatório está anexado.
   {% else %}
-  Todos os {{ documentos.total }} documentos obrigatórios foram enviados.
+  Todos os {{ documentos.total }} documentos obrigatórios estão anexados.
+  {% endif %}</span>
   {% endif %}
+  <strong class="ainda-nao-enviada">{% if fechada %}A inscrição não foi enviada.{% else %}A inscrição ainda não foi enviada.{% endif %}</strong>
 </p>
-{% endif %}

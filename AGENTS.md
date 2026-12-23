@@ -259,6 +259,15 @@ reinício. Ligada sem URL, segredo ou marco, produção recusa subir. Em desenvo
 `tests/integration/integracao_ifes_ads/` sobem um servidor do contrato em `127.0.0.1`, com a
 assinatura e a janela do ifes-ads (`servidor.py`).
 
+**O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
+quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
+sem marca que dispense, e o aceite, a quem não enviou o Requerimento que o Edital exige. Três armadilhas da
+suíte: o cenário comum da convocação (`cenario_do_77`, `montar_cenario_da_convocacao` sem `documentos`) nada
+pede pelo sistema, e ali o lote alcança **zero** — teste do lote precisa de `documentos=` com um item na
+convocação; não atendimento registrado nesse cenário leva `outros_canais=True`; e quem quer só fechar a
+chamada num Edital com requerimento usa o indeferimento, e não o aceite. `manage.py
+inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que a regra não deixaria nascer.
+
 **O marco que não diz se cabe recurso não publica (209), e a leitura não o perdoa.** O cartão do
 marco tem duas respostas — cabe, em N dias corridos; não cabe pelo sistema —, nenhuma marcada, e a
 ausência só existe no rascunho. O Edital **e a Retificação** recusam o conteúdo em que algum marco

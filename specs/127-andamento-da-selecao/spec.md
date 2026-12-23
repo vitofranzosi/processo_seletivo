@@ -455,12 +455,23 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   apuração vigente, MUST ler as mesmas prévias que a tela da convocação lê: titulares a convocar,
   comunicações a emitir e vencidas sem desfecho são *Pendente* de quem conduz; prazos em curso são
   *Aguarda* até o vencimento mais próximo.
+
+  > **Emendado pela `211` (FR-11550 a FR-11554, 23/12/2026; vigora com a implementação
+  > dela):** as vencidas sem desfecho se
+  > repartem: com documento à espera de conferência, *conferir*; com tudo recebido e conferido, *registrar
+  > o desfecho*; sem nenhum envio do que era devido, *registrar o não atendimento*; as outras, *decidir,
+  > uma a uma*. São emitidas nessa ordem, com o não atendimento por último, e cada convocação conta uma
+  > vez. A redação acima fica preservada.
 - **FR-4074**: Vaga a ocupar com gente na fila e nenhum titular a convocar MUST ser *Pendente*
   condicional "chamar a próxima da fila"; vaga a ocupar com a fila esgotada, com corte vigente na
   lista e com linha no quadro, MUST ser *Pendente* condicional "pedir a faixa seguinte", com o
   caminho da ocupação (D-018).
 - **FR-4075**: Documento apresentado e não conferido MUST ser *Pendente* "conferir documentos", de
   quem conduz ou de quem está alocado à conferência daquele Perfil.
+
+  > **Emendado pela `211` (FR-11550, FR-11557, 23/12/2026; vigora com a implementação
+  > dela):** esta providência vem antes do
+  > desfecho e do não atendimento, inclusive na chamada vencida. A redação acima fica preservada.
 - **FR-4076**: Sem vaga a ocupar e sem convocação, a convocação MUST ser *Não se aplica*; sem vaga a
   ocupar e com toda convocação desfechada, *Feito*.
 

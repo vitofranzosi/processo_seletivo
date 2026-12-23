@@ -62,6 +62,7 @@ def desfechar(
     ciencia_do_aceite=False,
     depois_do_aceite=False,
     ciencia_da_saida=False,
+    outros_canais=False,
 ):
     """Registra o desfecho, escreve o efeito na porta, e devolve o que o ato declarou.
 
@@ -81,6 +82,9 @@ def desfechar(
     aceite desta convocação com o motivo derivado do fato. Sem ele, a convocação com desfecho
     continua recusando outro — a repetição de um formulário antigo não pode suceder nada.
     `ciencia_da_saida` é a de quem sabe que os dados já saíram do GPS (FR-11262).
+
+    `outros_canais` é a declaração de quem registra o não atendimento onde o GPS nada exigiu (211,
+    FR-11522). A quem respondeu ela não serve: a recusa vale com ou sem ela.
     """
     payload = {
         "convocacao": str(convocacao_id),
@@ -121,6 +125,7 @@ def desfechar(
             resultado_sucessor=resultado_sucessor,
             motivo=motivo,
             ciencia=ciencia,
+            outros_canais=outros_canais,
         )
         auditar_desfecho(ctx, desfecho, actor, correlation_id, idempotency_key)
         seguinte = apuracao_seguinte(
@@ -283,6 +288,8 @@ def registrar(
     motivo="",
     ciencia=None,
     renuncia=None,
+    outros_canais=False,
+    resposta=None,
 ):
     """O registro de **um** desfecho, com as recusas, o efeito e a linha — e nada além disso.
 
@@ -290,6 +297,8 @@ def registrar(
     chama esta função N vezes dentro da sua transação; um segundo caminho de registro poderia
     divergir deste na primeira regra nova, e a `FR-880` exige que o desfecho do gesto seja
     indistinguível do individual.
+
+    `resposta` é a que o gesto já leu sob as mesmas travas (211): sem ela, lida aqui, por pessoa.
     """
     especie = _especie(especie)
     texto = (fundamento or "").strip()
@@ -321,8 +330,14 @@ def registrar(
     _recusar_depois_da_desistencia(convocacao, anterior, especie=especie)
     _recusar_desfecho_incompativel(convocacao, especie=especie)
     _recusar_nao_atendimento_prematuro(convocacao, especie=especie, agora=ctx.now)
+    resposta = _ler_a_resposta(convocacao, especie=especie, lida=resposta)
+    _recusar_nao_atendimento_de_quem_respondeu(
+        especie=especie, resposta=resposta, outros_canais=outros_canais
+    )
     _recusar_inercia_sem_ocupacao(convocacao, especie=especie, agora=ctx.now)
-    cientes = _recusar_inclusao_sem_documentos(convocacao, especie=especie, ciencia=ciencia)
+    cientes = _recusar_inclusao_sem_documentos(
+        convocacao, especie=especie, ciencia=ciencia, resposta=resposta, agora=ctx.now
+    )
     atestado = _atestado(especie, atestado_id, convocacao)
     # **O identificador do desfecho nasce antes dele**, e a ordem é a mesma que a `016` usa para
     # o movimento de vaga: o Resultado sucessor precisa citar o desfecho que o produziu, e o
@@ -370,11 +385,56 @@ def registrar(
     # As conferências de que houve ciência, para a trilha do ato (131, FR-4469). Não é coluna: o
     # conjunto se reconstitui das conferências, que são append-only, e a trilha diz quais se viram.
     desfecho.inaplicabilidades_cientes = cientes
+    # O que se leu da resposta da pessoa, e a declaração, também só para a trilha (211, FR-11523).
+    desfecho.resposta_lida = resposta
+    desfecho.declarou_outros_canais = desfechos_cabiveis.exige_os_outros_canais(
+        especie=especie, resposta=resposta
+    )
     return desfecho
 
 
-def _recusar_inclusao_sem_documentos(convocacao, *, especie, ciencia=None):
-    """Aceite e regularização só com os obrigatórios conferidos (115, FR-3592).
+#: Os desfechos que leem o que a pessoa fez: dois decidem com isso, e o indeferimento o registra.
+_LEEM_A_RESPOSTA = (nomes.NAO_ATENDIMENTO, nomes.INDEFERIMENTO, *nomes.DESFECHOS_QUE_INCLUEM)
+
+
+def _ler_a_resposta(convocacao, *, especie, lida=None):
+    """A situação da resposta, com a inscrição travada (211, FR-11514, FR-11535).
+
+    **A trava é a da Inscrição**, que o envio de documento e o do requerimento tomam: um arquivo a
+    meio caminho termina antes, e é visto; o que vier depois encontra o desfecho e é recusado.
+    """
+    if especie not in _LEEM_A_RESPOSTA:
+        return None
+    if lida is not None:
+        return lida
+    from processo_seletivo.convocacao.application.resposta import resposta_da
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    Inscricao.objects.select_for_update().filter(pk=convocacao.inscricao_id).first()
+    return resposta_da(convocacao)
+
+
+def _recusar_nao_atendimento_de_quem_respondeu(*, especie, resposta, outros_canais):
+    """Não atendimento é não ter respondido (211, FR-11520 a FR-11522)."""
+    _recusar(
+        desfechos_cabiveis.nao_atendimento_com_resposta(especie=especie, resposta=resposta), 409
+    )
+    if outros_canais or not desfechos_cabiveis.exige_os_outros_canais(
+        especie=especie, resposta=resposta
+    ):
+        return
+    raise DomainError(
+        nomes.DECLARACAO_DOS_OUTROS_CANAIS,
+        "O GPS nada registra que esta pessoa devesse enviar por aqui. Confirme que verificou os "
+        "outros canais.",
+        409,
+        campo="outros_canais",
+    )
+
+
+def _recusar_inclusao_sem_documentos(convocacao, *, especie, resposta, agora, ciencia=None):
+    """Aceite e regularização só com os obrigatórios conferidos (115, FR-3592), e com o
+    Requerimento de Matrícula que o Edital exige enviado (211, FR-11530).
 
     **Vale para o desfecho raiz e para o sucessor**: a guarda é sobre incluir alguém na ocupação, e
     um aceite que sucede outro desfecho inclui do mesmo jeito. Os outros cinco desfechos não leem o
@@ -385,13 +445,8 @@ def _recusar_inclusao_sem_documentos(convocacao, *, especie, ciencia=None):
     """
     if especie not in nomes.DESFECHOS_QUE_INCLUEM:
         return []
-    from processo_seletivo.convocacao.application.documentos import (
-        faltas_na_lista,
-        leitura_da_chamada,
-    )
-    from processo_seletivo.inscricoes.models import Inscricao
+    from processo_seletivo.convocacao.application.documentos import faltas_na_lista
 
-    Inscricao.objects.select_for_update().filter(pk=convocacao.inscricao_id).first()
     # **Antes das pendências, e não junto delas** (FR-4401, D-020). A leitura só vê os itens
     # gravados: sem a lista, ela diz "sem exigência" e o aceite passa — foi assim que o gesto de
     # titulares registrou aceite sem documento nenhum. A falta é do registro, e não da pessoa
@@ -407,7 +462,7 @@ def _recusar_inclusao_sem_documentos(convocacao, *, especie, ciencia=None):
             "suporte do sistema.",
             409,
         )
-    leitura = leitura_da_chamada(convocacao)
+    leitura = resposta.documentos
     # A frase é a do predicado que a tela também lê (152, FR-5838): a nota do seletor e esta recusa
     # dizem a mesma coisa porque são a mesma função.
     _recusar(
@@ -416,6 +471,20 @@ def _recusar_inclusao_sem_documentos(convocacao, *, especie, ciencia=None):
         ),
         409,
     )
+    if resposta.requerimento.falta:
+        # O envio só é lido quando a recusa o usa: é uma consulta que o aceite comum não paga.
+        _recusar(
+            desfechos_cabiveis.inclusao_sem_requerimento(
+                especie=especie,
+                requerimento=resposta.requerimento,
+                prazo_decorrido=prazo.decorrido(
+                    vencimento=convocacao.vencimento,
+                    enviado_em=selectors.envio_de(convocacao),
+                    agora=agora,
+                ),
+            ),
+            409,
+        )
     return _conferir_a_ciencia(leitura, ciencia)
 
 
@@ -851,6 +920,7 @@ def auditar_desfecho(ctx, desfecho, actor, correlation_id, idempotency_key=""):
             f"{desfecho.efeito.especie}. Fundamento: {desfecho.fundamento}"
             + (f". Renúncia {desfecho.renuncia.protocolo}" if desfecho.renuncia_id else "")
             + _ciencia_na_trilha(desfecho)
+            + _resposta_na_trilha(desfecho)
         ),
         idempotency_key=idempotency_key,
     )
@@ -866,6 +936,32 @@ def _ciencia_na_trilha(desfecho):
     if not cientes:
         return ""
     return f" Com ciência de {len(cientes)} inaplicabilidade(s): {', '.join(cientes)}."
+
+
+def _resposta_na_trilha(desfecho):
+    """O que constava da pessoa quando o desfecho foi registrado (211, FR-11516, FR-11523).
+
+    Estados e identificador, e nunca nome de arquivo: a trilha da `115` já não os leva (FR-3603).
+    """
+    lida = getattr(desfecho, "resposta_lida", None)
+    if lida is None:
+        return ""
+    if desfecho.especie in nomes.DESFECHOS_QUE_INCLUEM:
+        return (
+            f" Requerimento de Matrícula {lida.requerimento.id}."
+            if lida.requerimento.exigido
+            else ""
+        )
+    texto = f" Resposta da pessoa: {lida.situacao}."
+    if lida.entrega_incompleta:
+        texto += " Entrega incompleta."
+    if lida.documentacao_desconforme:
+        texto += " Documentação desconforme."
+    if lida.requerimento.comecado:
+        texto += " Requerimento começado e não enviado."
+    if desfecho.declarou_outros_canais:
+        texto += " Com a declaração de que os outros canais foram verificados."
+    return texto
 
 
 def declarado_do_desfecho(desfecho):

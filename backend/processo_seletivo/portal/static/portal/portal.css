@@ -475,11 +475,14 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
    compete com a ação principal. A marca ✓/○ acompanha a cor porque cor sozinha não distingue
    estado para quem não a enxerga (SC-UX-005). */
 .resumo-documentos{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;
-  margin:.75rem 0 0;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
+  margin:.75rem 0;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
   background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--borda)}
-.resumo-documentos.completo{background:var(--sucesso-fundo);border-color:var(--sucesso);
-  border-left-color:var(--sucesso);color:var(--sucesso)}
 .resumo-documentos .marca{font-weight:700}
+/* A frase ao lado da marca, e não abaixo dela, quando não cabe numa linha. */
+.resumo-documentos .frase{flex:1;min-width:0}
+/* A inscrição que ainda não foi enviada, numa linha própria (211, UX-3104): em 375 px, a situação dos
+   documentos e ela cabem juntas acima da dobra. Sem o verde de concluído, que dizia o contrário. */
+.resumo-documentos .ainda-nao-enviada{flex-basis:100%;}
 .progresso{display:flex;align-items:center;gap:.5rem;width:100%;margin:.5rem 0 0}
 /* `display` de classe vence o `[hidden]` da folha do navegador, e sem esta linha o aviso de
    não fechar a página fica visível em repouso, sob cada requisito — o oposto do que FR-048

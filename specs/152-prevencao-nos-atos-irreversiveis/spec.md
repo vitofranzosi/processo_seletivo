@@ -335,6 +335,12 @@ para vaga inicial e encontrá-lo.
 
   Documento a apresentar com o prazo em curso, ou apresentado e ainda sem conferência, MUST NOT, por
   si, fazer o atalho aparecer.
+
+  > **Emendado pela `211` (FR-11524, 23/12/2026; vigora com a implementação
+  > dela):** o Requerimento de Matrícula pedido na
+  > convocação conta como um documento obrigatório nesta regra: enviado, é resposta da pessoa; não
+  > enviado depois do vencimento, faz o atalho aparecer para quem respondeu com falta, e entra no
+  > fundamento (FR-5801). A redação acima fica preservada.
 - **FR-5801**: O fundamento pré-redigido do atalho MUST citar só os documentos que o fizeram
   aparecer — o pendente com o motivo; o não apresentado com a frase de que não foi apresentado no
   prazo. MUST NOT citar documento conforme, aguardando conferência ou a apresentar com o prazo em
@@ -364,6 +370,11 @@ para vaga inicial e encontrá-lo.
   apontar o desfecho "Não atendimento à convocação" (D-011). O documento aproveitado da inscrição não
   conta como apresentado nesta chamada. O indeferimento MUST continuar disponível pelo desfecho
   geral, com as regras desta spec.
+
+  > **Emendado pela `211` (FR-11501, FR-11555, 23/12/2026; vigora com a implementação
+  > dela):** o Requerimento de Matrícula enviado
+  > nesta chamada também é resposta, e o cartão só aponta o não atendimento quando nem documento nem
+  > requerimento chegaram, e algo era devido. A redação acima fica preservada.
 
 #### A chamada individual e a chamada para regularizar
 
@@ -443,6 +454,10 @@ para vaga inicial e encontrá-lo.
     envio da comunicação e do vencimento, quando há vencimento (FR-269a da `019`); a inércia só com
     atestado registrado (FR-277 da `019`) e com a pessoa ocupando vaga no recorte; o aceite e a
     regularização só sem documento obrigatório por conferir (FR-3592 da `115`).
+
+  > **Emendado pela `211` (FR-11520, FR-11530, 23/12/2026; vigora com a implementação dela):** o não
+  > atendimento só é oferecido a quem não respondeu à chamada, e o aceite e a regularização, só com o
+  > Requerimento de Matrícula enviado, quando o Edital o exige. A redação acima fica preservada.
 - **FR-5836**: As espécies que a chamada admite e que não cabem agora MUST aparecer numa nota abaixo do
   seletor, cada uma com a razão, com as palavras da recusa do comando, e, quando a razão é o prazo,
   com a data e a hora a partir das quais cabe.

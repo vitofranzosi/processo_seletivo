@@ -22,6 +22,7 @@ nova — o resumo assinado não confere.
   <p>As outras inscrições da pessoa e quem já ocupa vaga continuam como estão. Ninguém é convocado por este registro.</p>
   {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
   {% endif %}
+  {% if conferencia.declaracao %}<p>{{ conferencia.declaracao.quadro }}</p>{% endif %}
   <form method="post" action="{{ conferencia.url }}" class="confirmar">
     {% csrf_token %}
     {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">
@@ -39,6 +40,11 @@ nova — o resumo assinado não confere.
     <p class="opcao"><input type="checkbox" id="ciencia-da-saida" name="ciencia_da_saida" value="1" required>
       <label for="ciencia-da-saida">{{ conferencia.alcance.saida }}</label></p>
     {% endif %}
-    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
+    {% if conferencia.declaracao %}
+    {% comment %} Só onde o GPS nada exigiu desta pessoa (211, FR-11522): a quem respondeu, a marca não serviria. {% endcomment %}
+    <p class="opcao"><input type="checkbox" id="outros-canais" name="outros_canais" value="1" required>
+      <label for="outros-canais">{{ conferencia.declaracao.frase }}</label></p>
+    {% endif %}
+    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida or conferencia.declaracao %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
   </form>
 </section>

@@ -14,7 +14,7 @@ Puro: recebe o que a leitura do recorte já produziu, e não consulta nada.
 
 from dataclasses import dataclass, field
 
-from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import nomes, resposta
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.shared.canonical import canonical_sha256
 
@@ -38,6 +38,8 @@ class Particao:
 
     alcancadas: tuple
     fora: dict = field(default_factory=dict)
+    #: As vencidas que o gesto não alcança e que alguém precisa decidir uma a uma (211, FR-11513).
+    individuais: tuple = ()
 
 
 def titulares_do_comeco_da_fila(fila, *, ocupando, reabilitados=()):
@@ -64,15 +66,29 @@ def titulares_do_comeco_da_fila(fila, *, ocupando, reabilitados=()):
     return Titulares(pessoas=tuple(pessoas))
 
 
+#: Como a prévia conta cada vencida que fica de fora pela resposta (211, FR-11511).
+RAZAO_DA_RESPOSTA = {
+    resposta.ENVIOU: "enviou",
+    resposta.NA_COMISSAO: "naComissao",
+    resposta.ATENDIDA: "atendida",
+    resposta.SEM_EXIGENCIA: "semExigencia",
+    resposta.INDETERMINADA: "listaIncompleta",
+}
+
+
 def vencidas(linhas):
-    """As convocações com o vencimento decorrido e sem desfecho, e as outras sem desfecho, por
-    razão.
+    """As convocações vencidas em que a pessoa devia algo e nada enviou, e as outras, por razão.
+
+    **O vencimento é condição, e não prova** (211, FR-11510). Vencida, a chamada só entra se
+    `linha["resposta"]` diz que nada chegou do que era devido; as outras vencidas saem contadas, e
+    vão em `individuais`: cada uma pede a decisão de quem a leu.
 
     **O estado é o que a `019` já deriva** (`R-009`): vencido só existe quando o prazo chegou a
     correr, e prazo não iniciado não vence, por mais antiga que seja a data (`FR-269a`). As
     exclusões são contadas porque a prévia diz quantas ficaram e por quê.
     """
-    alcancadas, fora = [], {"emCurso": 0, "naoIniciado": 0, "semVencimento": 0}
+    alcancadas, individuais = [], []
+    fora = {"emCurso": 0, "naoIniciado": 0, "semVencimento": 0}
     renunciaram = 0
     for linha in linhas:
         if linha["desfecho"] is not None:
@@ -83,7 +99,12 @@ def vencidas(linhas):
             continue
         estado = linha["estado"]
         if estado == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
-            alcancadas.append(linha)
+            if linha["resposta"].entra_no_lote:
+                alcancadas.append(linha)
+                continue
+            individuais.append(linha)
+            razao = RAZAO_DA_RESPOSTA[linha["resposta"].situacao]
+            fora[razao] = fora.get(razao, 0) + 1
         elif estado == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
             fora["naoIniciado"] += 1
         elif linha["convocacao"].vencimento is None:
@@ -92,7 +113,7 @@ def vencidas(linhas):
             fora["emCurso"] += 1
     if renunciaram:
         fora["renunciaAguardando"] = renunciaram
-    return Particao(alcancadas=tuple(alcancadas), fora=fora)
+    return Particao(alcancadas=tuple(alcancadas), fora=fora, individuais=tuple(individuais))
 
 
 def pendentes(linhas):

@@ -316,7 +316,7 @@ def test_o_envio_de_documento_e_uma_linha():
     documentos = (RAIZ / "portal/templates/portal/_documentos.html").read_text()
     escolher = re.search(r'<div class="escolher">(.*?)</div>', documentos, re.S).group(1)
     assert "data-arquivo" in escolher and "data-nome-do-arquivo" in escolher
-    assert '<button type="submit" class="acao">Enviar</button>' in escolher
+    assert '<button type="submit" class="acao">Anexar</button>' in escolher
     assert '<div class="linha">' not in documentos
     # A folha do portal é arquivo desde a 092; o modelo base, sozinho, não tem regra a examinar.
     assert ".envio .linha{" not in FOLHA_DO_PORTAL + PORTAL.read_text()
