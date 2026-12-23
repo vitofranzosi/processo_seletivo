@@ -1024,3 +1024,19 @@ Descrita depois do merge do #701, sobre a `main` em `ab90453a`.
 - **As Novidades ganharam uma nota**, a do telefone no detalhe de cada inscrito.
 - **Pendente:** registrar a finalidade onde a instituição registra o tratamento de dados; medir quantas inscrições enviadas estão sem telefone. Os números da Maturidade não foram recontados.
 - A tela, as recusas, a revisão e o detalhe na gestão foram vistos no navegador antes do merge; o número já preenchido e o envio até o comprovante, só pela suíte.
+
+# Atualização de 23/12/2026 da Visão do Sistema: o recurso do marco em duas respostas (209)
+
+Descrita depois do merge do #704, sobre a `main` em `02d89f01`. A 209 não tem migration.
+
+- A subseção da janela recursal, em *Recursos*, ganhou a âncora `#recurso-do-marco` e foi reescrita: a pergunta "Cabe recurso contra o resultado deste marco?", com duas respostas, obrigatórias e sem padrão, no lugar das "três respostas distintas". Diz o que a 209 entregou: o rascunho grava sem a resposta, e o Edital não publica; a Retificação também não publica com marco sem resposta, e declara qualquer das duas; o conteúdo já publicado sem resposta é lido como "não cabe pelo sistema"; nenhum recurso novo nasce sem prazo.
+- O roteiro "Definir a classificação", a tabela de campos do marco, a tabela do que o Edital pode declarar e o glossário passaram a usar os rótulos da tela.
+- A "Declaração de encerramento do prazo recursal" saiu de onde era descrita — a conferência do gesto do marco e as regras do definitivo —, e a tabela das recusas de publicação perdeu `publication_deadline_declaration_required`; `publication_deadline_declaration_refused` passou a valer para toda declaração enviada.
+- A linha "Prazo recursal não declarado" saiu das advertências do encerramento do Edital, e a situação correspondente, da confirmação do encerramento do Processo.
+- Na Retificação, o recurso do marco deixou de ser descrito como "pode nascer se admitir recurso".
+- As recusas da interposição trazem as frases novas: "O Edital não prevê recurso contra este resultado pelo sistema…" e "Não há prazo de recurso aberto para este resultado agora…".
+- Em *Modelos do GPS*, o modelo do bolsista aparece na **versão 2**, com o que mudou.
+- **As Novidades ganharam uma nota**, a das duas respostas sobre o recurso.
+- **Não reconferido:** a hipótese "[a validar]" do prazo contra o Resultado de Etapa quando só uma lista reservada foi publicada. O texto passou a dizer que, desde a 209, não se recorre sem prazo aberto, e que o caso não foi reconferido.
+- **Pendente:** a leitura do cartão por quem elabora Editais (SC-5104); a pergunta de produto sobre a página pública do resultado, que não diz nada quando o Edital declara que não cabe recurso (registrada em `doc/achado-recurso-oferecido-no-silencio-do-marco.md`). Os números da Maturidade não foram recontados.
+- Nada foi visto no navegador nesta atualização: os rótulos e as frases foram copiados do código na `main`, e a tela foi vista antes do merge, na verificação da 209 (`specs/209-recurso-do-marco-em-duas-respostas/verificacao.md`).
