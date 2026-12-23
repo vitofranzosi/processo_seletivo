@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo — Atendimento à convocação</title>
+<style>
+/* Tokens de shared/tokens.css, sem mudança */
+:root{--verde:#15803d;--verde-texto:#146c37;--verde-escuro:#0b5a2a;--verde-claro:#e7f5ec;--texto:#1c1c1c;--texto-fraco:#555;--borda:#d4d4d4;--fundo:#f8f8f8;--branco:#fff;--amarelo:#8a5300;--amarelo-fundo:#fdf5e5;--vermelho:#a91b1b;--vermelho-fundo:#fbe9e9;--cinza-fundo:#eee;--azul:#1d4f91;--azul-fundo:#e8f0fb;--linha:#e3e7e4;--raio:10px;--sombra-1:0 1px 2px rgba(15,26,20,.06),0 1px 1px rgba(15,26,20,.04)}
+*{box-sizing:border-box}html{scroll-padding-top:4rem}
+body{margin:0;font-family:"Open Sans","Segoe UI",system-ui,sans-serif;color:var(--texto);background:var(--fundo);line-height:1.5;font-size:16px}
+a{color:var(--verde-texto)}*:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+h1{font-size:1.6rem;margin:0 0 .25rem;font-weight:600}h2{font-size:1.15rem;margin:0 0 .5rem;font-weight:600}h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}p{margin:.25rem 0 .75rem}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* A barra do protótipo: não é do GPS */
+.proto{background:#1f2937;color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;font-size:.8125rem}
+.proto strong{font-size:.875rem}.proto fieldset{border:0;margin:0;padding:0;display:flex;gap:.25rem;align-items:center;flex-wrap:wrap}.proto legend{float:left;margin-right:.35rem;color:#cbd5e1}
+.proto button{font:inherit;color:#fff;background:#374151;border:1px solid #6b7280;border-radius:4px;padding:.25rem .6rem;cursor:pointer;min-height:1.75rem}
+.proto button[aria-pressed=true]{background:#fff;color:#111827;font-weight:600}.proto button:focus-visible{outline-color:#fff}
+/* A moldura */
+.shell{display:grid;grid-template-columns:16rem minmax(0,1fr)}
+.lateral{background:var(--branco);border-right:1px solid var(--borda);padding:1rem .5rem;font-size:.9375rem}
+.lateral b{display:block;color:var(--verde-escuro);font-size:.875rem;line-height:1.2;padding:0 .75rem 1rem}
+.lateral small{display:block;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-fraco);font-weight:600;padding:.75rem .75rem .25rem}
+.lateral span{display:block;padding:.45rem .75rem;border-radius:6px}.lateral .aqui{background:var(--verde-claro);color:var(--verde-escuro);font-weight:600;border-left:3px solid var(--verde)}
+.trilha{background:var(--branco);border-bottom:1px solid var(--borda);padding:.9rem 1.5rem;font-size:.875rem;color:var(--texto-fraco)}
+main{padding:1.5rem;max-width:96rem}
+.contexto{color:var(--texto-fraco);margin:0 0 1rem;font-size:.9375rem}.contexto strong{color:var(--texto)}
+.cartao{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem 1.25rem;margin:0 0 1rem}
+.como-hoje{border:1px dashed var(--borda);border-radius:6px;padding:.6rem 1rem;color:var(--texto-fraco);font-size:.875rem;margin:0 0 1.25rem}
+.rotulo-da-area{border-top:3px solid var(--verde);padding-top:.6rem;margin:0 0 .5rem;font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--verde-texto)}
+.nota{color:var(--texto-fraco);font-size:.875rem;margin:.35rem 0}
+.sucesso{background:var(--verde-claro);border-left:4px solid var(--verde-texto);padding:.75rem 1rem;color:var(--verde-texto);font-weight:600;border-radius:0 4px 4px 0}
+.aviso{background:var(--amarelo-fundo);border-left:4px solid var(--amarelo);padding:.5rem .75rem;font-size:.875rem;border-radius:0 4px 4px 0;margin:0 0 .75rem}
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem;padding:.4rem 1.1rem;border-radius:4px;border:1px solid var(--verde);background:var(--verde);color:#fff;font:inherit;font-size:.9375rem;font-weight:600;text-decoration:none;cursor:pointer}
+.botao.perigoso{background:var(--vermelho);border-color:var(--vermelho)}.botao.secundario{background:#fff;color:var(--verde-texto)}
+.acao{display:inline-flex;align-items:center;min-height:2rem;padding:.15rem .65rem;border:1px solid var(--verde);border-radius:4px;background:#fff;color:var(--verde-texto);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.acao:hover{background:var(--verde-claro)}.ligacao{background:none;border:0;padding:0;font:inherit;color:var(--verde-texto);text-decoration:underline;cursor:pointer;text-align:left}
+/* 1. Os grupos: partes iguais, na largura */
+.grupos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;margin:0 0 1rem;padding:0;list-style:none}
+.grupos button{width:100%;height:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--borda);border-radius:6px;padding:.6rem .85rem;cursor:pointer;color:var(--texto)}
+.grupos button:hover{border-color:var(--verde)}.grupos button[aria-current=true]{border:2px solid var(--verde);background:var(--verde-claro);padding:calc(.6rem - 1px) calc(.85rem - 1px)}
+.grupos strong{display:block;font-size:1.5rem;line-height:1.2}.grupos span{display:block;font-weight:600;font-size:.9375rem}.grupos small{display:block;color:var(--texto-fraco);font-size:.8125rem}
+.grupos .vazio strong,.grupos .vazio span{color:var(--texto-fraco);font-weight:400}
+.passos{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .75rem}.passos button{font:inherit;font-size:.875rem;border:1px solid var(--borda);background:#fff;border-radius:4px;padding:.3rem .7rem;cursor:pointer;color:var(--verde-texto);min-height:2rem}
+.passos button[aria-pressed=true]{background:var(--cinza-fundo);color:var(--texto);font-weight:600}
+.filtros{display:grid;grid-template-columns:1.6fr 1fr 1.6fr 1fr auto;gap:.6rem;align-items:end;margin:0 0 .75rem}.filtros label{font-size:.8125rem;font-weight:600;display:block}
+.filtros input,.filtros select,textarea{width:100%;font:inherit;font-size:.9375rem;padding:.4rem .6rem;border:1px solid #9a9a9a;border-radius:4px;background:#fff;min-height:2.5rem;color:var(--texto)}
+/* 2. A tabela: a moldura e os fixos da .distribuicao */
+.moldura{background:#fff;border:1px solid var(--borda);border-radius:6px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.875rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--linha);vertical-align:middle}
+thead th{position:sticky;top:0;z-index:2;background:#fff;border-bottom:2px solid var(--borda);font-size:.8125rem;line-height:1.25;vertical-align:bottom;font-weight:600}
+tbody th{font-weight:600;min-width:12.5rem;background:#fff}tbody th a{text-decoration-color:var(--borda)}main:focus{outline:none}.so-estreito{display:none}tbody tr:last-child>*{border-bottom:0}tbody tr:hover>*{background:var(--fundo)}
+thead th .conta{display:block;font-weight:400;color:var(--texto-fraco);font-size:.75rem;margin-top:.2rem}thead th .ligacao{font-weight:400;font-size:.75rem}
+.prot{display:block;font-weight:400;color:var(--texto-fraco);font-size:.75rem;font-variant-numeric:tabular-nums}
+.matriz td.item{border-left:1px solid var(--linha)}.matriz .m{white-space:normal;line-height:1.15;font-size:.75rem}.matriz thead th{font-size:.75rem;hyphens:auto}.matriz th,.matriz td{padding-inline:.4rem}.matriz thead th:first-child{width:14rem}.matriz tbody th{min-width:10.5rem;font-size:.8125rem}.matriz .acao{font-size:.75rem;padding-inline:.5rem;white-space:normal;line-height:1.2}
+.larga{overflow-x:auto;position:relative}.larga thead th{position:static}.larga tbody th,.larga thead th:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--borda)}.larga thead th.item{min-width:6.5rem;max-width:9rem}
+/* As marcas: forma, cor e palavra */
+.m{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;font-size:.8125rem}
+.m i{font-style:normal;flex:none;width:1.15rem;height:1.15rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;line-height:1;border:1.5px solid currentColor}
+.m.conforme{color:var(--verde-texto)}.m.conforme i{background:var(--verde-texto);border-color:var(--verde-texto);color:#fff}
+.m.enviado{color:var(--azul)}.m.enviado i{background:var(--azul-fundo)}
+.m.pendente{color:var(--amarelo);font-weight:600}.m.pendente i{border-radius:4px;background:var(--amarelo-fundo)}
+.m.falta{color:var(--vermelho);font-weight:600}.m.falta i{border-style:dashed}
+.m.comecado{color:var(--amarelo)}.m.comecado i{border-style:dashed}
+.m.fora{color:var(--texto-fraco)}.m.fora i{border:0}
+.legenda{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;font-size:.8125rem;margin:0 0 .6rem;padding:0;list-style:none;color:var(--texto-fraco)}
+.barra{display:inline-flex;gap:2px;vertical-align:middle;margin-right:.5rem}.barra i{width:.5rem;height:.9rem;border-radius:2px;background:#fff;border:1px dashed var(--vermelho)}
+.barra .conforme{background:var(--verde-texto);border:1px solid var(--verde-texto)}.barra .enviado{background:#9dbbe0;border:1px solid var(--azul)}.barra .pendente{background:#f0c987;border:1px solid var(--amarelo)}.barra .fora{border:1px solid var(--borda);background:var(--cinza-fundo)}
+.paginacao{display:flex;gap:.75rem;align-items:center;margin:.75rem 0 1rem;font-size:.875rem;flex-wrap:wrap}
+/* 3. A conferência: fatos, lista e painel que acompanha */
+.fatos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 0;background:#fff;border:1px solid var(--borda);border-radius:6px;margin:0 0 1rem;padding:.8rem 0}
+.fatos>div{padding:0 1.1rem;border-left:1px solid var(--linha)}.fatos>div:nth-child(odd){border-left:0}.fatos dt{font-size:.8125rem;color:var(--texto-fraco);font-weight:600}.fatos dd{margin:0;font-size:.875rem}.fatos dd strong{display:block;font-size:1.0625rem;line-height:1.3}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) 25rem;gap:1rem;align-items:start}
+.painel{position:sticky;top:.75rem;background:#fff;border:1px solid var(--borda);border-top:4px solid var(--vermelho);border-radius:6px;padding:.85rem 1.1rem;max-height:calc(100vh - 1.5rem);overflow:auto;font-size:.875rem}
+.painel h2{font-size:1rem;margin:0 0 .35rem}.painel section+section{border-top:1px solid var(--linha);margin-top:.55rem;padding-top:.55rem}.painel ol{margin:0;padding-left:1.2rem}.painel li{margin:.15rem 0}
+.painel blockquote{margin:0 0 .4rem;padding-left:.7rem;border-left:3px solid var(--borda)}.painel .botao{width:100%;margin-top:.5rem}
+.irrev{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--vermelho);background:var(--vermelho-fundo);padding:.1rem .45rem;border-radius:3px;margin-left:.35rem}
+summary{cursor:pointer;color:var(--verde-texto);font-weight:600;font-size:.875rem}
+.lote td{white-space:nowrap}.lote td .nota{margin:0}.lote td:not(.quieto)>.nota{display:block;font-size:.75rem}.lote th .prot{display:inline;margin-left:.5rem;white-space:nowrap}.lote tbody th{white-space:nowrap}.lote th,.lote td{padding:.35rem .4rem}.lote .n{color:var(--texto-fraco);width:2.5rem;text-align:right;font-variant-numeric:tabular-nums}
+/* 4. O comparativo */
+.comp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start}.comp figure{margin:0;background:#fff;border:1px solid var(--borda);border-radius:6px;overflow:hidden}.comp figcaption{padding:.6rem .9rem;border-bottom:1px solid var(--borda);font-size:.875rem}.comp figcaption strong{display:block;font-size:1rem}.comp img{display:block;width:100%;height:auto}
+.medidas td,.medidas th{white-space:normal}.recomendada{background:var(--verde-claro)!important}
+@media (max-width:80rem){.duas{grid-template-columns:minmax(0,1fr) 22rem}}
+@media (max-width:64rem){.shell{display:block}.lateral{display:none}.duas{display:block}.painel{position:static;max-height:none;margin-top:1rem}.fatos{grid-template-columns:1fr 1fr;row-gap:.9rem}}
+@media (max-width:48rem){
+ main{padding:1rem}.grupos{grid-template-columns:1fr}.grupos button{display:grid;grid-template-columns:3rem 1fr;align-items:center;column-gap:.5rem}.grupos strong{grid-row:1/3}.filtros,.fatos,.comp{grid-template-columns:1fr}.fatos>div{border-left:0}
+ .moldura:not(.larga) table,.moldura:not(.larga) tbody,.moldura:not(.larga) tr{display:block}.moldura:not(.larga) thead{display:none}
+ .moldura:not(.larga) tr{padding:.6rem .75rem;border-bottom:1px solid var(--borda)}.moldura:not(.larga) tr:last-child{border-bottom:0}
+ .moldura:not(.larga) th,.moldura:not(.larga) td{display:block;border:0;padding:.1rem 0;white-space:normal}
+ .moldura:not(.larga) td.item{display:grid;grid-template-columns:1fr auto;gap:.5rem;border:0;align-items:center}.moldura:not(.larga) td.item::before{content:attr(data-rotulo);font-size:.8125rem;color:var(--texto-fraco)}
+ .moldura:not(.larga) td.quieto{display:none}.moldura:not(.larga) .so-estreito.em-linha{display:inline!important}.moldura:not(.larga) .so-estreito{display:block;font-weight:400;font-size:.8125rem}
+ .lote tr{display:grid!important;grid-template-columns:1.75rem 1fr auto;column-gap:.25rem;padding:.4rem .75rem!important}.lote .n{width:auto;text-align:left}.lote th .prot{display:block;margin:0}.lote td:nth-child(4){grid-column:2/4}.lote tbody th,.lote td{white-space:normal!important}
+}
+</style></head><body>
+<div class="proto" role="region" aria-label="Controles do protótipo">
+ <strong>Protótipo · não é o GPS</strong>
+ <fieldset><legend>Tela</legend><button data-k="tela" data-v="quadro">Quadro</button><button data-k="tela" data-v="lote">Conferência do lote</button><button data-k="tela" data-v="comparar">Comparativo</button></fieldset>
+ <fieldset><legend>Alternativa</legend><button data-k="alt" data-v="A">A · matriz em tudo</button><button data-k="alt" data-v="B">B · recomendada</button><button data-k="alt" data-v="C">C · só “o que falta”</button></fieldset>
+ <fieldset><legend>Sem envio</legend><button data-k="n" data-v="15">15</button><button data-k="n" data-v="50">50</button><button data-k="n" data-v="100">100</button></fieldset>
+ <fieldset><legend>Exigências</legend><button data-k="ex" data-v="5">5 iguais</button><button data-k="ex" data-v="mista">Diferentes por pessoa</button><button data-k="ex" data-v="11">11 documentos</button></fieldset>
+</div>
+<div class="shell"><nav class="lateral" aria-label="Seções"><b>Gestão de Processos Seletivos</b><small>Trabalho</small><span class="aqui">Processos Seletivos</span><span>Minhas atividades</span><span>Visão Geral</span><span>Agenda</span><small>Unidade</small><span>Autoridades da unidade</span><span>Modelos de aviso</span></nav>
+<div><div class="trilha" id="trilha"></div><main id="tela" tabindex="-1"></main></div></div>
+<script>
+const BASE=/*DADOS*/null, IMG=/*IMAGENS*/{}, MED=/*MEDIDAS*/null;
+const DOCS11=["Documento de Identificação (frente e verso)","Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral","Título de eleitor e comprovante da última votação ou certidão de quitação eleitoral","Certidão de Nascimento ou Casamento ou Certidão de Averbação ou Declaração de União Estável","Certificado de Alistamento Militar, Certificado de Reservista, Dispensa ou Isenção, ou documento de militar da ativa","Histórico Escolar do Ensino Médio ou Certificação do Ensino Médio (Enem ou Encceja)","Declaração de equivalência de estudos feitos no exterior","Comprovação de residência atualizado","Declaração de Atualização Vacinal","Requerimento de matrícula","Termo de Consentimento de Tratamento de Dados"];
+const NOMES=["Alice","Bernardo","Cecília","Davi","Estela","Fernando","Gabriela","Heitor","Isadora","João","Lara","Miguel","Natália","Otávio","Paula","Rafael"];
+const PADRAO={tela:"quadro",alt:"B",n:"15",ex:"5",g:"individual",passo:"",doc:"",ent:"",req:"",q:"",pag:"1",reg:"",p:""};
+let E={...PADRAO,...Object.fromEntries(new URLSearchParams(location.hash.slice(1)))};
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pl=(n,a,b)=>n+" "+(n===1?a:b);
+/* ---- o cenário ---- */
+function cenario(){
+ const ex=E.ex; let docs=[...BASE.docs], req=true; if(ex==="mista")docs=[...docs,"Autodeclaração étnico-racial"]; if(ex==="11"){docs=DOCS11;req=false}
+ let linhas=BASE.linhas.map(l=>({...l,d:[...l.d],m:[...l.m]}));
+ const lote=linhas.filter(l=>l.g==="lote");
+ for(let i=lote.length;i<+E.n;i++){const k=86+i;linhas.push({...lote[0],d:[...lote[0].d],m:[...lote[0].m],p:"INS-2026-"+("X"+(i*48271%1679616).toString(36).toUpperCase().padStart(7,"K")).slice(0,8),n:NOMES[i%16]+" Treinamento C42-"+k})}
+ linhas.forEach((l,i)=>{
+  if(ex==="mista"){const cota=i%4===1; l.d.push(!cota?"FORA":l.g==="lote"||l.d.includes("A_APRESENTAR")?"A_APRESENTAR":"RECEBIDO"); l.m.push(""); if(l.g==="lote"&&i%7===3)l.r="COMECADO"}
+  if(ex==="11"){const b=l.d; l.d=docs.map((_,j)=>j===6?"FORA":j===4&&i%2?"FORA":b[j<5?j:j%5]); l.m=docs.map((_,j)=>j===0?b.m:""); l.r=null}
+  l.grupo=l.g==="lote"?(E.reg?"decidida":"lote"):l.g==="individual"?"individual":"naoiniciado";
+  l.falta=docs.filter((_,j)=>l.d[j]==="A_APRESENTAR"); l.pend=docs.filter((_,j)=>l.d[j]==="PENDENTE"); l.aconf=l.d.filter(x=>x==="RECEBIDO"||x==="COMPLEMENTADO").length;
+  l.passo=l.grupo!=="individual"?"":l.aconf?"conferir":(l.falta.length||l.pend.length||(req&&l.r!=="ENVIADO"))?"decidir":"pronta";
+ }); return {docs,req,linhas}}
+const EST={CONFORME:["conforme","✓","Conforme"],RECEBIDO:["enviado","↑","Enviado"],COMPLEMENTADO:["enviado","↻","Reenviado"],PENDENTE:["pendente","!","Pendente"],A_APRESENTAR:["falta","×","Não enviado"],FORA:["fora","—","Não exigido"],ENVIADO:["enviado","↑","Enviado"],COMECADO:["comecado","…","Só começado"],NAO_COMECADO:["falta","×","Não enviado"]};
+const marca=(e,so)=>{const[c,g,t]=EST[e];return `<span class="m ${c}"${so?` title="${t}"`:""}><i aria-hidden="true">${g}</i>${so?`<span class="so-leitor">${t}</span>`:t}</span>`};
+const legenda=()=>`<ul class="legenda" aria-label="Legenda">${[["A_APRESENTAR","não chegou"],["RECEBIDO","chegou; a comissão ainda não conferiu"],["PENDENTE","conferido e devolvido"],["CONFORME","conferido e aceito"],["FORA",""]].map(([e,t])=>`<li>${marca(e)}${t?" "+t:""}</li>`).join("")}</ul>`;
+const PASSO={conferir:"Conferir documentos",pronta:"Pronta para o desfecho",decidir:"Decidir o caso"};
+function botaoDoPasso(l){const t=l.passo==="conferir"?`Conferir ${l.aconf}`:l.passo==="pronta"?"Registrar desfecho":l.passo==="decidir"?"Decidir":l.grupo==="naoiniciado"?"Enviar mensagem":"Ver";
+ const caso=l.passo==="decidir"?`<span class="prot">${[l.falta.length||l.r!=="ENVIADO"?"entrega incompleta":"",l.pend.length?"documentação desconforme":""].filter(Boolean).join(" e ")}</span>`:"";
+ return `<a class="acao" href="#" data-pessoa="${l.p}" aria-label="${t}: ${esc(l.n)}">${t}</a>${caso}`}
+/* ---- as duas tabelas ---- */
+function matriz(C,ls,{conta=true,passo=true}={}){const cols=C.docs.length+(C.req?1:0), larga=cols>7;
+ const base=C.linhas.filter(l=>l.grupo===ls[0]?.grupo);
+ const cab=C.docs.map((d,j)=>{const f=base.filter(l=>l.d[j]==="A_APRESENTAR").length,p=base.filter(l=>l.d[j]==="PENDENTE").length;return `<th scope="col" class="item">${esc(d)}${conta?`<span class="conta">${f?`<button class="ligacao" data-k="doc" data-v="${E.doc===String(j)?"":j}">${f} sem enviar</button>`:"todos enviaram"}${p?`<br>${p} pendente${p>1?"s":""}`:""}</span>`:""}</th>`}).join("");
+ const rf=base.filter(l=>l.r!=="ENVIADO").length;
+ return `<div class="moldura matriz${larga?" larga":""}"${larga?' tabindex="0" role="region" aria-label="Matriz, rola na horizontal"':""}><table><caption class="so-leitor">Entrega de cada pessoa, por documento</caption><thead><tr><th scope="col">Candidato</th>${cab}${C.req?`<th scope="col" class="item">Requerimento de Matrícula${conta?`<span class="conta">${rf?`<button class="ligacao" data-k="req" data-v="${E.req==="falta"?"":"falta"}">${rf} sem enviar</button>`:"todos enviaram"}</span>`:""}</th>`:""}${passo?'<th scope="col">Próximo passo</th>':""}</tr></thead><tbody>${ls.map(l=>`<tr><th scope="row">${esc(l.n)}<span class="prot">${l.p}</span><span class="so-estreito">${l.d.filter(e=>e!=="FORA"&&e!=="A_APRESENTAR").length} de ${l.d.filter(e=>e!=="FORA").length} documentos enviados</span></th>${l.d.map((e,j)=>`<td class="item${["FORA","CONFORME","RECEBIDO","COMPLEMENTADO"].includes(e)?" quieto":""}" data-rotulo="${esc(C.docs[j])}">${marca(e,larga)}</td>`).join("")}${C.req?`<td class="item${l.r==="ENVIADO"?" quieto":""}" data-rotulo="Requerimento de Matrícula">${marca(l.r)}</td>`:""}${passo?`<td>${botaoDoPasso(l)}</td>`:""}</tr>`).join("")}</tbody></table></div>`}
+const curto=(xs)=>xs.length<=2?xs.map(esc).join("; "):`${esc(xs[0])}; ${esc(xs[1])} <details><summary>e mais ${xs.length-2}</summary>${xs.slice(2).map(esc).join("; ")}</details>`;
+function falta(C,ls){return `<div class="moldura"><table><caption class="so-leitor">O que falta de cada pessoa</caption><thead><tr><th scope="col">Candidato</th><th scope="col">Entrega</th><th scope="col">O que falta ou está pendente</th>${C.req?'<th scope="col">Requerimento</th>':""}<th scope="col">Próximo passo</th></tr></thead><tbody>${ls.map(l=>{const ped=l.d.filter(e=>e!=="FORA"),env=ped.filter(e=>e!=="A_APRESENTAR").length;return `<tr><th scope="row">${esc(l.n)}<span class="prot">${l.p}</span></th><td style="white-space:nowrap"><span class="barra" aria-hidden="true">${ped.map(e=>`<i class="${EST[e][0]}"></i>`).join("")}</span>${env} de ${ped.length}</td><td>${l.falta.length?curto(l.falta):l.pend.length?"":"Nada"}${l.pend.length?`${l.falta.length?"<br>":""}<span class="m pendente"><i aria-hidden="true">!</i>Pendente:</span> ${l.pend.map(esc).join("; ")}`:""}</td>${C.req?`<td>${marca(l.r)}</td>`:""}<td>${botaoDoPasso(l)}</td></tr>`}).join("")}</tbody></table></div>`}
+function compacta(C,ls,ini=0){const difReq=C.req;return `<div class="moldura lote"><table><caption class="so-leitor">Quem será alcançado e o que não chegou</caption><thead><tr><th scope="col" class="n">Nº</th><th scope="col">Candidato</th><th scope="col">Documentos</th>${difReq?'<th scope="col">Requerimento</th>':""}</tr></thead><tbody>${ls.map((l,i)=>{const ped=l.d.filter(e=>e!=="FORA").length,extra=E.ex==="mista"&&l.d[5]==="A_APRESENTAR";return `<tr><td class="n">${ini+i+1}</td><th scope="row"><a href="#" data-pessoa="${l.p}">${esc(l.n)}</a><span class="prot">${l.p}</span></th><td>0 de ${ped}<span class="so-estreito em-linha"> documentos</span>${extra?' <span class="nota">+ Autodeclaração</span>':""}</td>${difReq?`<td${l.r==="COMECADO"?"":' class="quieto"'}>${l.r==="COMECADO"?marca("COMECADO"):'<span class="nota">Não começado</span>'}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
+const paginas=(tot,p)=>{const u=Math.max(1,Math.ceil(tot/25));return u<2?"":`<nav class="paginacao" aria-label="Páginas">${p>1?`<button class="acao" data-k="pag" data-v="${p-1}">Anterior</button>`:""}<span>Página ${p} de ${u} · 25 por página</span>${p<u?`<button class="acao" data-k="pag" data-v="${+p+1}">Próxima</button>`:""}</nav>`};
+const CTX=`Edital SIM42/2026 · Perfil <strong>Professor de Informática</strong> · Lista <strong>Ampla concorrência</strong>`;
+const tudo=(C,l)=>!l.d.includes("A_APRESENTAR")&&(!C.req||l.r==="ENVIADO");
+/* ---- telas ---- */
+function quadro(C){const q=g=>C.linhas.filter(l=>l.grupo===g).length, G=[["individual","Decidir uma a uma","enviaram algo; o prazo venceu"],["lote","Sem nenhum envio","cabem no registro em lote"],["emcurso","Prazo em curso","ainda podem enviar"],["naoiniciado","Prazo não iniciado","a mensagem não saiu"],["decidida","Decididas","já têm desfecho"]];
+ let ls=C.linhas.filter(l=>l.grupo===E.g), corpo="";
+ if(E.g==="individual"){const c=p=>ls.filter(l=>l.passo===p).length, todos=ls.length, chips=[["","Todas",todos],["conferir",PASSO.conferir,c("conferir")],["pronta",PASSO.pronta,c("pronta")],["decidir",PASSO.decidir,c("decidir")]];
+  if(E.passo)ls=ls.filter(l=>l.passo===E.passo); if(E.doc!=="")ls=ls.filter(l=>l.d[+E.doc]==="A_APRESENTAR"); if(E.req)ls=ls.filter(l=>E.req==="falta"?l.r!=="ENVIADO":l.r===E.req); if(E.ent)ls=ls.filter(l=>(E.ent==="tudo")===tudo(C,l)); if(E.q)ls=ls.filter(l=>(l.n+l.p).toLowerCase().includes(E.q.toLowerCase()));
+  const cols=C.docs.length+(C.req?1:0), usaMatriz=E.alt==="A"||(E.alt==="B"&&cols<=7), p=Math.min(+E.pag,Math.max(1,Math.ceil(ls.length/25))), vis=ls.slice((p-1)*25,p*25);
+  corpo=`<div class="passos" role="group" aria-label="Próximo passo">${chips.map(([v,t,n])=>`<button data-k="passo" data-v="${v}" aria-pressed="${E.passo===v}">${t} <strong>${n}</strong></button>`).join("")}</div>
+  <form class="filtros" onsubmit="return false"><div><label for="q">Nome ou protocolo</label><input id="q" type="search" value="${esc(E.q)}"></div><div><label for="ent">Entrega</label><select id="ent">${[["","Todas"],["tudo","Enviou tudo"],["parte","Enviou parte"]].map(([v,t])=>`<option value="${v}"${E.ent===v?" selected":""}>${t}</option>`).join("")}</select></div><div><label for="doc">Quem não enviou</label><select id="doc"><option value="">Qualquer documento</option>${C.docs.map((d,j)=>`<option value="${j}"${E.doc===String(j)?" selected":""}>${esc(d)}</option>`).join("")}</select></div>${C.req?`<div><label for="req">Requerimento</label><select id="req">${[["","Todos"],["ENVIADO","Enviado"],["falta","Não enviado"],["COMECADO","Só começado"]].map(([v,t])=>`<option value="${v}"${E.req===v?" selected":""}>${t}</option>`).join("")}</select></div>`:"<div></div>"}<button class="acao" id="limpar" type="button" style="min-height:2.5rem">Limpar</button></form>
+  <p class="nota" role="status"><strong>${pl(ls.length,"pessoa","pessoas")}</strong>${ls.length!==todos?` de ${todos}, pelo filtro`:""}, na ordem da classificação.</p>${usaMatriz?legenda():""}${vis.length?(usaMatriz?matriz(C,vis):falta(C,vis)):'<p class="cartao">Ninguém neste filtro.</p>'}${paginas(ls.length,p)}`}
+ else if(E.g==="lote"){const p=+E.pag; corpo=ls.length?`<div class="cartao"><p><strong>${pl(ls.length,"pessoa não enviou nada","pessoas não enviaram nada")}</strong> do que foi pedido, e o prazo venceu em 22/01/2027, às 11h15. O registro do não atendimento pode ser feito de uma vez.</p><button class="botao" data-k="tela" data-v="lote">Conferir o não atendimento ${ls.length===1?"da":"das"} ${ls.length}</button> <span class="nota">Abre a conferência. Nada é gravado neste clique.</span></div>${E.alt==="A"?legenda()+matriz(C,ls.slice((p-1)*25,p*25),{passo:false,conta:false}):compacta(C,ls.slice((p-1)*25,p*25),(p-1)*25)}${paginas(ls.length,p)}`:'<p class="cartao">Nenhuma convocação vencida ficou sem envio.</p>'}
+ else corpo=ls.length?`<div class="moldura"><table><thead><tr><th scope="col">Candidato</th><th scope="col">Situação</th><th scope="col">Próximo passo</th></tr></thead><tbody>${ls.slice(0,25).map(l=>`<tr><th scope="row">${esc(l.n)}<span class="prot">${l.p}</span></th><td>${l.grupo==="decidida"?"Não atendimento à convocação, registrado em 23/01/2027":"A mensagem de convocação não foi enviada: o prazo não corre"}</td><td>${botaoDoPasso(l)}</td></tr>`).join("")}</tbody></table></div>${paginas(ls.length,1)}`:'<p class="cartao">Ninguém nesta situação agora.</p>';
+ return `<h1>Convocação</h1><p class="contexto">${CTX}</p>${E.reg?`<p class="sucesso" role="status">${pl(+E.n,"desfecho de não atendimento registrado","desfechos de não atendimento registrados")}, um por convocação vencida. A apuração seguinte deste recorte foi emitida no mesmo ato: ${E.n} a ocupar.</p>`:""}
+ <p class="como-hoje">“Situação atual” e “Convocar” continuam aqui, como hoje. O protótipo muda só a área abaixo.</p>
+ <p class="rotulo-da-area">Acompanhar e conferir</p><h2>Atendimento à convocação</h2><p class="nota" style="margin-bottom:.75rem">${C.linhas.length} pessoas convocadas, cada uma em um só grupo.</p>
+ <ul class="grupos">${G.map(([g,t,s])=>`<li><button data-k="g" data-v="${g}" aria-current="${E.g===g}" class="${q(g)?"":"vazio"}"><strong>${q(g)}</strong><span>${t}</span><small>${s}</small></button></li>`).join("")}</ul>${corpo}`}
+function lote(C){const ls=C.linhas.filter(l=>l.g==="lote"),n=ls.length,ind=C.linhas.filter(l=>l.g==="individual").length,com=ls.filter(l=>l.r==="COMECADO").length;
+ const comuns=C.docs.filter((_,j)=>ls.every(l=>l.d[j]!=="FORA")), pedido=pl(comuns.length,"documento","documentos")+(C.req?" e o Requerimento":"");
+ const texto=BASE.fund+(E.comp?" Complemento: "+E.comp:"");
+ return `<h1>Registrar o não atendimento de ${pl(n,"pessoa","pessoas")}</h1><p class="contexto">${CTX}. Confira e confirme: nada foi gravado até aqui.</p>
+ <div class="duas"><div><dl class="fatos"><div><dt>Quem entra</dt><dd><strong>${pl(n,"pessoa","pessoas")}</strong>Não enviaram nada nesta convocação.</dd></div><div><dt>Prazo, igual para todas</dt><dd><strong>Venceu em 22/01/2027, às 11h15</strong>Mensagens enviadas em 23/12/2026, às 11h15.</dd></div><div><dt>O que foi pedido${E.ex==="mista"?" a todas":""}</dt><dd><strong>${pedido}</strong><details><summary>Ver quais</summary>${comuns.map(esc).join("; ")}${C.req?"; Requerimento de Matrícula":""}.</details></dd></div><div><dt>Quem fica de fora</dt><dd><strong>${ind+1} pessoas</strong><a href="#" data-k="tela" data-v="quadro" data-g="individual">${ind} enviaram algo</a> e se decidem uma a uma; 1 está com o prazo não iniciado.</dd></div></dl>
+ <section aria-labelledby="quem"><h2 id="quem">Quem será alcançado</h2>${com?`<p class="aviso"><strong>${pl(com,"pessoa começou","pessoas começaram")} o Requerimento e não enviaram.</strong> Rascunho não é envio, e elas continuam no lote.</p>`:""}${E.alt==="A"?legenda()+matriz(C,ls,{passo:false,conta:false}):compacta(C,ls)}</section></div>
+ <aside class="painel" aria-label="Confirmação"><section><h2>O que cada pessoa vai ler</h2><blockquote>${esc(texto)}</blockquote><details${E.comp?" open":""}><summary>Acrescentar uma frase (opcional)</summary><label for="comp" class="so-leitor">Complemento</label><textarea id="comp" rows="2">${esc(E.comp||"")}</textarea><button class="acao" id="atualizar" style="margin-top:.35rem">Atualizar o texto</button></details></section>
+ <section><h2>Ao confirmar <span class="irrev">Irreversível</span></h2><ol><li>Cada pessoa recebe um desfecho, com o seu nome como autor.</li><li>As ${n} deixam de ocupar vaga, e as vagas voltam à fila.</li><li>A apuração seguinte sai no mesmo ato, se nada mais mudou.</li><li>Ninguém é convocado, e nenhum e-mail sai.</li></ol></section>
+ <section><p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe em papel, confira essas entregas antes.</p><button class="botao perigoso" id="registrar">Registrar o não atendimento das ${n}</button><button class="botao secundario" data-k="tela" data-v="quadro">Cancelar</button></section></aside></div>`}
+function pessoa(C){const l=C.linhas.find(x=>x.p===E.p);if(!l)return "";const fila=C.linhas.filter(x=>x.grupo===l.grupo&&(!E.passo||x.passo===E.passo)),i=fila.indexOf(l),prox=fila[i+1];
+ return `<p><button class="ligacao" data-k="tela" data-v="${E.volta||"quadro"}">← Voltar à lista, com o mesmo filtro</button></p><h1>${esc(l.n)}</h1><p class="contexto">${l.p} · ${CTX}</p><div class="moldura" style="margin-bottom:1rem"><table><thead><tr><th scope="col">Item pedido</th><th scope="col">Situação</th><th scope="col">Motivo da pendência</th></tr></thead><tbody>${C.docs.map((d,j)=>l.d[j]==="FORA"?"":`<tr><th scope="row">${esc(d)}</th><td>${marca(l.d[j])}</td><td>${esc((l.m||[])[j]||"")}</td></tr>`).join("")}${C.req?`<tr><th scope="row">Requerimento de Matrícula</th><td>${marca(l.r)}</td><td></td></tr>`:""}</tbody></table></div><p class="como-hoje">Daqui em diante são as telas de hoje: a conferência dos documentos e o formulário do desfecho, sem mudança.</p>${prox?`<button class="acao" data-pessoa="${prox.p}">Próxima da lista: ${esc(prox.n)}</button>`:""}`}
+function comparar(){const f=(k,t,s)=>IMG[k]?`<figure><figcaption><strong>${t}</strong>${s}</figcaption><img src="${IMG[k]}" alt="${t}"></figure>`:"";
+ return `<h1>Comparativo</h1><p class="contexto">O mesmo cenário nas três: 100 convocados, 15 sem nenhum envio. A de hoje é captura do sistema; as outras, do protótipo.</p>
+ ${MED?`<div class="moldura medidas" style="margin-bottom:1.25rem"><table><thead><tr><th scope="col">O que se mediu, a 1440 × 900</th><th scope="col">Hoje</th><th scope="col">A · matriz em tudo</th><th scope="col" class="recomendada">B · recomendada</th><th scope="col">C · só “o que falta”</th></tr></thead><tbody>${MED.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td class="recomendada">${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table></div>`:""}
+ <h2>1. Quem não enviou nada: o registro em lote</h2><div class="comp">${f("hoje","Hoje","Lista corrida; o botão fica fora da janela")}${f("loteB","B · tabela compacta (recomendada)","O que é igual sai da linha; a confirmação acompanha a lista")}${f("loteA","A · matriz no lote","90 células com a mesma resposta")}</div>
+ <h2 style="margin-top:1.5rem">2. Quem enviou algo: a decisão uma a uma</h2><div class="comp">${f("hojeInd","Hoje","Nomes e contagens; o que falta só aparece dentro de cada cartão")}${f("quadroB","B · matriz (recomendada)","Uma coluna por documento, até sete colunas")}${f("quadroC","C · só “o que falta”","Sem matriz, nome dos documentos por extenso")}</div>
+ <h2 style="margin-top:1.5rem">3. Com 11 documentos</h2><div class="comp">${f("onzeA","A · matriz larga","Rola na horizontal, e some a coluna do próximo passo")}${f("onzeB","B · troca sozinha para “o que falta”","Cabe na página, sem rolagem lateral")}</div>`}
+function pintar(foco){const C=cenario();$("#trilha").innerHTML="GPS › Processos Seletivos › Edital SIM42/2026 › Convocação"+(E.tela==="lote"?" › Não atendimento":E.tela==="pessoa"?" › Convocação da pessoa":"");
+ $("#tela").innerHTML=({quadro,lote,pessoa,comparar}[E.tela]||quadro)(C);
+ document.querySelectorAll(".proto button").forEach(b=>b.setAttribute("aria-pressed",String(E[b.dataset.k]===b.dataset.v)));
+ const s=new URLSearchParams();for(const k in E)if(E[k]!==PADRAO[k]&&E[k]!==""&&E[k]!=null)s.set(k,E[k]);history.replaceState(null,"","#"+s);
+ if(foco){window.scrollTo(0,0);$("#tela").focus({preventScroll:true})}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-k],[data-pessoa],#registrar,#limpar,#atualizar");if(!b)return;ev.preventDefault();
+ if(b.id==="registrar"){E.reg="1";E.tela="quadro";E.g="decidida";return pintar(true)} if(b.id==="limpar"){E.q=E.doc=E.ent=E.req=E.passo="";E.pag="1";return pintar()} if(b.id==="atualizar"){E.comp=$("#comp").value.trim();return pintar()}
+ if(b.dataset.pessoa){if(E.tela!=="pessoa")E.volta=E.tela;E.p=b.dataset.pessoa;E.tela="pessoa";return pintar(true)}
+ const k=b.dataset.k;E[k]=b.dataset.v;if(b.dataset.g)E.g=b.dataset.g;if(k!=="pag")E.pag="1";if(k==="n"||k==="ex"){E.reg="";E.doc="";E.req="";if(E.g==="decidida")E.g="lote"}if(k==="tela"&&E.tela==="lote")E.reg="";if(k==="g"){E.passo=E.doc=E.ent=E.req=E.q=""}pintar(k==="tela")});
+document.addEventListener("change",ev=>{if(["doc","ent","req","q"].includes(ev.target.id)){E[ev.target.id]=ev.target.value;E.pag="1";pintar()}});
+pintar();
+</script></body></html>
