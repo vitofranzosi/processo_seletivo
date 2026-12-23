@@ -22,11 +22,11 @@ def ligada(settings, tmp_path, servidor):
     """A integração ligada contra o servidor falso, com o marco um dia atrás."""
     arquivo = tmp_path / "ifes-ads.segredo"
     arquivo.write_text(SEGREDO + "\n", encoding="utf-8")
-    settings.IFES_ADS_CONVERSOES = True
-    settings.IFES_ADS_CONVERSOES_URL = servidor.url
-    settings.IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO = str(arquivo)
-    settings.IFES_ADS_CONVERSOES_DESDE = (timezone.now() - timedelta(days=1)).isoformat()
-    settings.IFES_ADS_CONVERSOES_TEMPO_LIMITE_SEGUNDOS = 0.5
+    settings.INTEGRACAO_IFES_ADS = True
+    settings.INTEGRACAO_IFES_ADS_URL = servidor.url
+    settings.INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO = str(arquivo)
+    settings.INTEGRACAO_IFES_ADS_DESDE = (timezone.now() - timedelta(days=1)).isoformat()
+    settings.INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS = 0.5
     return servidor
 
 

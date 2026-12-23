@@ -72,4 +72,4 @@ KIT_DE_DIVULGACAO_TEMPLATES = liberacao_do_kit(
 # A integração com o ifes-ads (210) **desligada**, e fixada aqui pela razão do painel acima: o
 # `.env` não decide a suíte. Os casos da `210` a ligam por `settings`, contra o servidor falso do
 # contrato.
-IFES_ADS_CONVERSOES = False
+INTEGRACAO_IFES_ADS = False

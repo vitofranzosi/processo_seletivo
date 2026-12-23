@@ -84,7 +84,7 @@ def test_a_assinatura_errada_e_recusada_e_o_comando_sinaliza(ligada, selecao, se
     """O segredo trocado no ifes-ads e esquecido no GPS (US5)."""
     outro = tmp_path / "outro"
     outro.write_text("x" * 40, encoding="utf-8")
-    settings.IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO = str(outro)
+    settings.INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO = str(outro)
 
     with pytest.raises(CommandError) as alerta:
         call_command("enviar_eventos_ao_ifes_ads")

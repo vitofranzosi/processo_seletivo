@@ -387,26 +387,26 @@ RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
 # marco continuam elegíveis. Ligado, o comando recusa executar sem o endereço, o arquivo do segredo
 # e o marco (FR-11422); `production.py` recusa subir sem eles. O segredo **não** mora aqui: o
 # comando o lê do arquivo a cada execução, e a troca dele não pede reinício.
-IFES_ADS_CONVERSOES = os.getenv("IFES_ADS_CONVERSOES", "false").lower() == "true"
-IFES_ADS_CONVERSOES_URL = os.getenv("IFES_ADS_CONVERSOES_URL", "").strip()
-IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO = os.getenv("IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO", "").strip()
+INTEGRACAO_IFES_ADS = os.getenv("INTEGRACAO_IFES_ADS", "false").lower() == "true"
+INTEGRACAO_IFES_ADS_URL = os.getenv("INTEGRACAO_IFES_ADS_URL", "").strip()
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO = os.getenv("INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO", "").strip()
 # O marco de início, ISO 8601 com fuso. Atos anteriores nunca geram evento (FR-11406).
-IFES_ADS_CONVERSOES_DESDE = os.getenv("IFES_ADS_CONVERSOES_DESDE", "").strip()
-IFES_ADS_CONVERSOES_LIMITE_POR_EXECUCAO = int(
-    os.getenv("IFES_ADS_CONVERSOES_LIMITE_POR_EXECUCAO", "200")
+INTEGRACAO_IFES_ADS_DESDE = os.getenv("INTEGRACAO_IFES_ADS_DESDE", "").strip()
+INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO = int(
+    os.getenv("INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO", "200")
 )
-IFES_ADS_CONVERSOES_TEMPO_LIMITE_SEGUNDOS = float(
-    os.getenv("IFES_ADS_CONVERSOES_TEMPO_LIMITE_SEGUNDOS", "5")
+INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS = float(
+    os.getenv("INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS", "5")
 )
 # Minutos entre tentativas depois de uma falha temporária; o último se repete (FR-11416).
-IFES_ADS_CONVERSOES_INTERVALOS = tuple(
+INTEGRACAO_IFES_ADS_INTERVALOS = tuple(
     int(item)
-    for item in os.getenv("IFES_ADS_CONVERSOES_INTERVALOS", "1,5,15,30,60,120,360").split(",")
+    for item in os.getenv("INTEGRACAO_IFES_ADS_INTERVALOS", "1,5,15,30,60,120,360").split(",")
     if item.strip()
 )
-IFES_ADS_CONVERSOES_PRAZO_HORAS = int(os.getenv("IFES_ADS_CONVERSOES_PRAZO_HORAS", "168"))
+INTEGRACAO_IFES_ADS_PRAZO_HORAS = int(os.getenv("INTEGRACAO_IFES_ADS_PRAZO_HORAS", "168"))
 # Quanto tempo uma execução continua iniciando tentativas, para caber no minuto do timer (D-009).
-IFES_ADS_CONVERSOES_DURACAO_MAXIMA_SEGUNDOS = 45
+INTEGRACAO_IFES_ADS_DURACAO_MAXIMA_SEGUNDOS = 45
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem
 # herda o padrão: a marca entrou versionada, mas o template com ela espera a aprovação da
 # comunicação (SC-1054). Desligada, a tela diz que a peça está em

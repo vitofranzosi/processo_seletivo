@@ -230,7 +230,7 @@ def test_o_edital_nunca_publicado_nao_gera_evento_ao_ser_cancelado(ligada, selec
 
 
 def test_ato_anterior_ao_marco_nunca_gera_evento(ligada, enviada, settings):
-    settings.IFES_ADS_CONVERSOES_DESDE = (timezone.now() + timedelta(seconds=1)).isoformat()
+    settings.INTEGRACAO_IFES_ADS_DESDE = (timezone.now() + timedelta(seconds=1)).isoformat()
 
     resumo = enviar_eventos()
 
@@ -239,7 +239,7 @@ def test_ato_anterior_ao_marco_nunca_gera_evento(ligada, enviada, settings):
 
 
 def test_desligada_nada_se_envia_e_nada_se_perde(ligada, enviada, settings):
-    settings.IFES_ADS_CONVERSOES = False
+    settings.INTEGRACAO_IFES_ADS = False
 
     resumo = enviar_eventos()
 
@@ -247,22 +247,22 @@ def test_desligada_nada_se_envia_e_nada_se_perde(ligada, enviada, settings):
     assert ligada.recebidos == []
     assert not EventoDeConversao.objects.exists()
 
-    settings.IFES_ADS_CONVERSOES = True
+    settings.INTEGRACAO_IFES_ADS = True
     religada = enviar_eventos()
     assert religada.resultados == {nomes.ACEITO: 2}
 
 
 def test_o_comando_desligado_sai_com_zero(settings, capsys):
-    settings.IFES_ADS_CONVERSOES = False
+    settings.INTEGRACAO_IFES_ADS = False
     call_command("enviar_eventos_ao_ifes_ads")
     assert "desligada" in capsys.readouterr().out
 
 
 def test_o_comando_incompleto_recusa_nomeando_o_item(ligada, settings):
-    settings.IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO = ""
+    settings.INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO = ""
     with pytest.raises(CommandError) as recusa:
         call_command("enviar_eventos_ao_ifes_ads")
-    assert "IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO" in str(recusa.value)
+    assert "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO" in str(recusa.value)
     assert ligada.url not in str(recusa.value)
 
 
@@ -292,7 +292,7 @@ def test_com_o_ifes_ads_fora_do_ar_o_ato_conclui_e_a_execucao_so_registra(
 ):
     from tests.fixtures.cancelamento import enviar
 
-    settings.IFES_ADS_CONVERSOES_URL = porta_fechada()
+    settings.INTEGRACAO_IFES_ADS_URL = porta_fechada()
     enviada = enviar(inscricao_de_maria)
     assert enviada.protocolo
 

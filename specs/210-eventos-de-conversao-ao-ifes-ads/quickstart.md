@@ -22,17 +22,17 @@
 Guardar o segredo fora do repositório, legível só pelo usuário do serviço:
 
 ```bash
-sudo install -m 0400 -o processoseletivo -g processoseletivo /dev/null /etc/processoseletivo/ifes-ads-conversoes.segredo
-sudo sh -c 'printf %s "<SEGREDO>" > /etc/processoseletivo/ifes-ads-conversoes.segredo'
+sudo install -m 0400 -o processoseletivo -g processoseletivo /dev/null /etc/processoseletivo/integracao-ifes-ads.segredo
+sudo sh -c 'printf %s "<SEGREDO>" > /etc/processoseletivo/integracao-ifes-ads.segredo'
 ```
 
 No `app.env`:
 
 ```bash
-IFES_ADS_CONVERSOES=false                                   # liga só depois do passo 1
-IFES_ADS_CONVERSOES_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
-IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO=/etc/processoseletivo/ifes-ads-conversoes.segredo
-IFES_ADS_CONVERSOES_DESDE=<instante ANTERIOR à primeira publicação de edital em produção, ISO 8601 com fuso>
+INTEGRACAO_IFES_ADS=false                                   # liga só depois do passo 1
+INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
+INTEGRACAO_IFES_ADS_DESDE=<instante ANTERIOR à primeira publicação de edital em produção, ISO 8601 com fuso>
 ```
 
 **O marco nasce antes da primeira publicação real** (D-012). Assim, os editais publicados enquanto a
@@ -71,7 +71,7 @@ execução em curso e falha temporária comum são estados normais.
 
 ```bash
 # depois do passo 1:
-sudo sed -i 's/^IFES_ADS_CONVERSOES=false/IFES_ADS_CONVERSOES=true/' /etc/processoseletivo/app.env
+sudo sed -i 's/^INTEGRACAO_IFES_ADS=false/INTEGRACAO_IFES_ADS=true/' /etc/processoseletivo/app.env
 sudo systemctl start ps-ifes-ads.service; journalctl -u ps-ifes-ads -n 5 --no-pager
 sudo -u processoseletivo /usr/local/sbin/ps-manage situacao_dos_eventos_ao_ifes_ads
 ```
@@ -135,7 +135,7 @@ O segredo é gravado nos dois lados sem aparecer na tela:
 SEGREDO=$(openssl rand -hex 32)          # 64 caracteres; os dois lados exigem 32 bytes ou mais
 
 # GPS: arquivo em backend/.secrets/, ignorado pelo git e montado em /run/secrets no contêiner
-printf %s "$SEGREDO" > /d/repositorios/processo_seletivo/backend/.secrets/ifes-ads-conversoes.segredo
+printf %s "$SEGREDO" > /d/repositorios/processo_seletivo/backend/.secrets/integracao-ifes-ads.segredo
 
 # ifes-ads: variável no .env
 printf '\nINTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=%s\n' "$SEGREDO" >> /d/repositorios/ifes-ads/.env
@@ -167,10 +167,10 @@ Confira se o `.env` do ifes-ads não ficou com a variável duplicada.
 
 1. No `backend/.env`:
    ```bash
-   IFES_ADS_CONVERSOES=true
-   IFES_ADS_CONVERSOES_URL=http://host.docker.internal:8001/api/v1/processo-seletivo/eventos/
-   IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO=/run/secrets/ifes-ads-conversoes.segredo
-   IFES_ADS_CONVERSOES_DESDE=2026-01-01T00:00:00-03:00
+   INTEGRACAO_IFES_ADS=true
+   INTEGRACAO_IFES_ADS_URL=http://host.docker.internal:8001/api/v1/processo-seletivo/eventos/
+   INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/run/secrets/integracao-ifes-ads.segredo
+   INTEGRACAO_IFES_ADS_DESDE=2026-01-01T00:00:00-03:00
    ```
    - `http://` só é aceito fora de produção.
    - Com um marco tão antigo, tudo o que a demonstração e os cenários criarem é enviado.

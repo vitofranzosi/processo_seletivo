@@ -940,10 +940,10 @@ nomeia a variável.
 | `DJANGO_TRUST_PROXY_SSL_HEADER` | obrigatória **nesta topologia** | `true` | Sem ela, `request.is_secure()` é falso atrás do nginx: o redirecionamento HTTPS entra em laço e o CSRF recusa todo POST (`production.py:358-359`) |
 | `RENUNCIA_A_VAGA` | opcional | **ausente**, até as validações | A renúncia à vaga (`208`) nasce desligada em produção. Ligada (`true`), exige a variável abaixo |
 | `RENUNCIA_A_VAGA_VALIDACAO` | obrigatória com a anterior | o número do processo ou do documento com as respostas às perguntas PN-1 a PN-4 e PN-6 da `208` | Recusa ligar sem ela. Antes de ligar, rode `ps-manage inventariar_desistencias`: ele lista, sem nomes, quem desistiu quando a desistência valia só numa lista |
-| `IFES_ADS_CONVERSOES` | opcional | **ausente**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo, e a §21.4 diz o timer e a troca do segredo |
-| `IFES_ADS_CONVERSOES_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
-| `IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/ifes-ads-conversoes.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
-| `IFES_ADS_CONVERSOES_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
+| `INTEGRACAO_IFES_ADS` | opcional | **ausente**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo, e a §21.4 diz o timer e a troca do segredo |
+| `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
+| `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
+| `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
@@ -2737,7 +2737,7 @@ WantedBy=timers.target
 UNIT
 
 # Eventos de conversão ao ifes-ads (210): o envio, a cada minuto. Pode ser instalado já: com
-# IFES_ADS_CONVERSOES ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
+# INTEGRACAO_IFES_ADS ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
 sudo tee /etc/systemd/system/ps-ifes-ads.service >/dev/null <<'UNIT'
 [Unit]
 Description=Processo Seletivo — envio dos eventos de conversão ao ifes-ads
@@ -3046,7 +3046,7 @@ Para cada caso: o que verificar, onde está o log, os comandos, e o que **não**
 | Dado pessoal em log | `sudo grep -cE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' /var/log/nginx/processoseletivo.access.log` | 0 (CPF não trafega em URL) |
 | Porta do correio (I-4) | Pergunte ao setor de correio: **o servidor aceita STARTTLS na 587?** Confirme com o passo 4 da §10.4 e com o `openssl s_client` da tabela de lá | sim. Se só aceitar a 465, o correio não funciona — o código não tem `EMAIL_USE_SSL` (I-4) —, e o candidato fica sem como entrar |
 | Avisos aos candidatos (066) | `sudo grep AVISOS_AOS_CANDIDATOS /etc/processoseletivo/*.env` | ausente ou `true` (o padrão, desde 15/11); `false` só enquanto o correio não estiver pronto (§16.4) |
-| Eventos ao ifes-ads (210) | `sudo grep IFES_ADS_CONVERSOES= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/ifes-ads-conversoes.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo` |
+| Eventos ao ifes-ads (210) | `sudo grep INTEGRACAO_IFES_ADS= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/integracao-ifes-ads.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo` |
 
 ### 25.2 LGPD — implicações operacionais
 

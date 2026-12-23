@@ -86,7 +86,7 @@ backend/processo_seletivo/
 │       ├── situacao_dos_eventos_ao_ifes_ads.py
 │       └── liberar_eventos_ao_ifes_ads.py
 ├── seguranca/papeis.py                          # TABELAS_APPEND_ONLY + 6
-backend/config/settings/base.py                  # IFES_ADS_CONVERSOES_* (D-011) + INSTALLED_APPS
+backend/config/settings/base.py                  # INTEGRACAO_IFES_ADS_* (D-011) + INSTALLED_APPS
 backend/config/settings/production.py            # exigências quando ligada (D-011)
 backend/tests/integration/integracao_ifes_ads/   # servidor falso do contrato, ponta a ponta local
 backend/tests/test_integracao_ifes_ads_e_ponta.py # guardião: nenhuma app a importa

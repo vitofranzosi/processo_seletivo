@@ -549,35 +549,35 @@ _exigir(
 # timer: endereço `https://` sem credencial, arquivo do segredo regular e não vazio, fora do
 # repositório, e marco ISO 8601 com fuso. Ligar em produção espera a menção na política de
 # privacidade institucional do Ifes (FR-11427), que a configuração não tem como conferir.
-IFES_ADS_CONVERSOES = _booleano("IFES_ADS_CONVERSOES", "false")
-if IFES_ADS_CONVERSOES:
+INTEGRACAO_IFES_ADS = _booleano("INTEGRACAO_IFES_ADS", "false")
+if INTEGRACAO_IFES_ADS:
     from datetime import datetime as _datetime
 
-    _url_ifes_ads = os.getenv("IFES_ADS_CONVERSOES_URL", "").strip()
+    _url_ifes_ads = os.getenv("INTEGRACAO_IFES_ADS_URL", "").strip()
     _exigir(
         _url_ifes_ads.startswith("https://")
         and "@" not in _url_ifes_ads
         and "?" not in _url_ifes_ads
         and "#" not in _url_ifes_ads,
-        "IFES_ADS_CONVERSOES_URL",
+        "INTEGRACAO_IFES_ADS_URL",
         "ligar a integração com o ifes-ads exige o endereço https:// do endpoint, sem credencial, "
         "consulta ou fragmento.",
     )
-    _segredo_ifes_ads = os.getenv("IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO", "").strip()
+    _segredo_ifes_ads = os.getenv("INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO", "").strip()
     _alvo_ifes_ads = Path(_segredo_ifes_ads) if _segredo_ifes_ads else None
     _exigir(
         bool(_alvo_ifes_ads and _alvo_ifes_ads.is_file() and _alvo_ifes_ads.stat().st_size > 0),
-        "IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO",
+        "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO",
         "deve apontar para arquivo regular, legível e não vazio, montado fora do repositório.",
     )
     try:
         _desde_ifes_ads = _datetime.fromisoformat(
-            os.getenv("IFES_ADS_CONVERSOES_DESDE", "").strip()
+            os.getenv("INTEGRACAO_IFES_ADS_DESDE", "").strip()
         )
     except ValueError:
         _desde_ifes_ads = None
     _exigir(
         _desde_ifes_ads is not None and _desde_ifes_ads.tzinfo is not None,
-        "IFES_ADS_CONVERSOES_DESDE",
+        "INTEGRACAO_IFES_ADS_DESDE",
         "declare o marco de início em ISO 8601 com fuso, anterior à primeira publicação.",
     )

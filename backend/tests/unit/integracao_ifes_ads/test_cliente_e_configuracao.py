@@ -103,16 +103,16 @@ def test_o_que_o_contrato_nao_preve_e_falha_definitiva(codigo, corpo):
 def ligada(settings, tmp_path):
     arquivo = tmp_path / "segredo"
     arquivo.write_text(SEGREDO + "\n", encoding="utf-8")
-    settings.IFES_ADS_CONVERSOES = True
-    settings.IFES_ADS_CONVERSOES_URL = "https://ifes-ads.exemplo/api/v1/processo-seletivo/eventos/"
-    settings.IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO = str(arquivo)
-    settings.IFES_ADS_CONVERSOES_DESDE = "2027-01-01T00:00:00-03:00"
+    settings.INTEGRACAO_IFES_ADS = True
+    settings.INTEGRACAO_IFES_ADS_URL = "https://ifes-ads.exemplo/api/v1/processo-seletivo/eventos/"
+    settings.INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO = str(arquivo)
+    settings.INTEGRACAO_IFES_ADS_DESDE = "2027-01-01T00:00:00-03:00"
     return arquivo
 
 
 def test_desligada_por_padrao_nada_e_exigido(settings):
-    settings.IFES_ADS_CONVERSOES = False
-    settings.IFES_ADS_CONVERSOES_URL = ""
+    settings.INTEGRACAO_IFES_ADS = False
+    settings.INTEGRACAO_IFES_ADS_URL = ""
     assert configuracao.ler() is None
 
 
@@ -127,11 +127,11 @@ def test_ligada_e_completa(ligada):
 @pytest.mark.parametrize(
     ("variavel", "valor", "nomeado"),
     [
-        ("IFES_ADS_CONVERSOES_URL", "", "IFES_ADS_CONVERSOES_URL"),
-        ("IFES_ADS_CONVERSOES_URL", "ftp://x", "IFES_ADS_CONVERSOES_URL"),
-        ("IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO", "", "IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO"),
-        ("IFES_ADS_CONVERSOES_DESDE", "", "IFES_ADS_CONVERSOES_DESDE"),
-        ("IFES_ADS_CONVERSOES_DESDE", "2027-01-01T00:00:00", "IFES_ADS_CONVERSOES_DESDE"),
+        ("INTEGRACAO_IFES_ADS_URL", "", "INTEGRACAO_IFES_ADS_URL"),
+        ("INTEGRACAO_IFES_ADS_URL", "ftp://x", "INTEGRACAO_IFES_ADS_URL"),
+        ("INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO", "", "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO"),
+        ("INTEGRACAO_IFES_ADS_DESDE", "", "INTEGRACAO_IFES_ADS_DESDE"),
+        ("INTEGRACAO_IFES_ADS_DESDE", "2027-01-01T00:00:00", "INTEGRACAO_IFES_ADS_DESDE"),
     ],
 )
 def test_ligada_e_incompleta_nomeia_o_item(ligada, settings, variavel, valor, nomeado):

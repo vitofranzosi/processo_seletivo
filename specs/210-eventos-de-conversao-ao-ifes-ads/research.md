@@ -203,7 +203,7 @@ garante que 200 tentativas falhas caibam em menos de um minuto, porque a execuç
 
 ## D-009 Teto por execução: por quantidade e por tempo
 
-**Decision**: cada execução envia no máximo `IFES_ADS_CONVERSOES_LIMITE_POR_EXECUCAO` eventos (padrão 200).
+**Decision**: cada execução envia no máximo `INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO` eventos (padrão 200).
 Ela para de iniciar tentativas quando passa de 45 segundos.
 
 Os elegíveis seguem a ordem de `ocorrido_em` e depois a do tipo (edital, inscrição, cancelamento, convocação,
@@ -238,14 +238,14 @@ a chave estiver ligada**, exige URL `https://`, arquivo regular não vazio e mar
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `IFES_ADS_CONVERSOES` | `false` | liga o envio (FR-11421) |
-| `IFES_ADS_CONVERSOES_URL` | vazio | endereço completo do endpoint do contrato |
-| `IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO` | vazio | arquivo com o segredo, fora do repositório (FR-11414) |
-| `IFES_ADS_CONVERSOES_DESDE` | vazio | marco de início, ISO 8601 com fuso (FR-11406) |
-| `IFES_ADS_CONVERSOES_LIMITE_POR_EXECUCAO` | 200 | D-009 |
-| `IFES_ADS_CONVERSOES_TEMPO_LIMITE_SEGUNDOS` | 5 | tempo limite de cada tentativa (FR-11403) |
-| `IFES_ADS_CONVERSOES_INTERVALOS` | `1,5,15,30,60,120,360` | minutos entre tentativas; o último se repete (D-006) |
-| `IFES_ADS_CONVERSOES_PRAZO_HORAS` | 168 | prazo de entrega (D-006) |
+| `INTEGRACAO_IFES_ADS` | `false` | liga o envio (FR-11421) |
+| `INTEGRACAO_IFES_ADS_URL` | vazio | endereço completo do endpoint do contrato |
+| `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | vazio | arquivo com o segredo, fora do repositório (FR-11414) |
+| `INTEGRACAO_IFES_ADS_DESDE` | vazio | marco de início, ISO 8601 com fuso (FR-11406) |
+| `INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO` | 200 | D-009 |
+| `INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS` | 5 | tempo limite de cada tentativa (FR-11403) |
+| `INTEGRACAO_IFES_ADS_INTERVALOS` | `1,5,15,30,60,120,360` | minutos entre tentativas; o último se repete (D-006) |
+| `INTEGRACAO_IFES_ADS_PRAZO_HORAS` | 168 | prazo de entrega (D-006) |
 
 - O segredo é lido do arquivo **a cada execução** e nunca guardado em settings. Assim a troca do segredo não
   exige reinício.
@@ -254,9 +254,15 @@ a chave estiver ligada**, exige URL `https://`, arquivo regular não vazio e mar
 **Rationale**: segue o padrão `*_ARQUIVO` do LDAP e a chave liga/desliga dos avisos. Em produção, a
 configuração errada aparece no boot, e não na primeira tentativa.
 
+**Nomes** (decisão do usuário, 23/12/2026, antes de qualquer uso): as variáveis nasceram `IFES_ADS_CONVERSOES_*`
+e passaram a `INTEGRACAO_IFES_ADS_*`; o arquivo do segredo, de `ifes-ads-conversoes.segredo` a
+`integracao-ifes-ads.segredo`. O prefixo é o nome do app (D-013), e "conversão" é vocabulário do ifes-ads, que
+no GPS já tem outro sentido. Do outro lado, as variáveis são `INTEGRACAO_PROCESSO_SELETIVO_*`: cada sistema
+nomeia a integração pelo outro.
+
 ## D-012 O marco de início em produção é anterior à primeira publicação real
 
-**Decision**: o quickstart orienta configurar `IFES_ADS_CONVERSOES_DESDE` com um instante **anterior à primeira
+**Decision**: o quickstart orienta configurar `INTEGRACAO_IFES_ADS_DESDE` com um instante **anterior à primeira
 publicação de edital em produção**. A integração pode continuar desligada até o encarregado aprovar. Ligada
 depois, ela envia desde o marco, porque nada se perde (FR-11421 e D-006).
 

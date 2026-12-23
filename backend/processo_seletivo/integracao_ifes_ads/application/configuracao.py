@@ -37,7 +37,7 @@ class Configuracao:
 
 
 def ligada():
-    return bool(getattr(settings, "IFES_ADS_CONVERSOES", False))
+    return bool(getattr(settings, "INTEGRACAO_IFES_ADS", False))
 
 
 def marco(valor):
@@ -70,26 +70,26 @@ def ler():
     if not ligada():
         return None
     faltam = []
-    url = (getattr(settings, "IFES_ADS_CONVERSOES_URL", "") or "").strip()
+    url = (getattr(settings, "INTEGRACAO_IFES_ADS_URL", "") or "").strip()
     if not url.startswith(("https://", "http://")):
-        faltam.append("IFES_ADS_CONVERSOES_URL (endereço http ou https)")
-    segredo, motivo = _segredo(getattr(settings, "IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO", ""))
+        faltam.append("INTEGRACAO_IFES_ADS_URL (endereço http ou https)")
+    segredo, motivo = _segredo(getattr(settings, "INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO", ""))
     if segredo is None:
-        faltam.append(f"IFES_ADS_CONVERSOES_SEGREDO_ARQUIVO ({motivo})")
-    desde = marco(getattr(settings, "IFES_ADS_CONVERSOES_DESDE", ""))
+        faltam.append(f"INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO ({motivo})")
+    desde = marco(getattr(settings, "INTEGRACAO_IFES_ADS_DESDE", ""))
     if desde is None:
-        faltam.append("IFES_ADS_CONVERSOES_DESDE (ISO 8601 com fuso)")
+        faltam.append("INTEGRACAO_IFES_ADS_DESDE (ISO 8601 com fuso)")
     if faltam:
         raise ConfiguracaoIncompleta("; ".join(faltam))
     return Configuracao(
         url=url,
         segredo=segredo,
         desde=desde,
-        limite=int(settings.IFES_ADS_CONVERSOES_LIMITE_POR_EXECUCAO),
-        tempo_limite=float(settings.IFES_ADS_CONVERSOES_TEMPO_LIMITE_SEGUNDOS),
-        intervalos=tuple(settings.IFES_ADS_CONVERSOES_INTERVALOS),
-        prazo=timedelta(hours=int(settings.IFES_ADS_CONVERSOES_PRAZO_HORAS)),
-        duracao_maxima=float(settings.IFES_ADS_CONVERSOES_DURACAO_MAXIMA_SEGUNDOS),
+        limite=int(settings.INTEGRACAO_IFES_ADS_LIMITE_POR_EXECUCAO),
+        tempo_limite=float(settings.INTEGRACAO_IFES_ADS_TEMPO_LIMITE_SEGUNDOS),
+        intervalos=tuple(settings.INTEGRACAO_IFES_ADS_INTERVALOS),
+        prazo=timedelta(hours=int(settings.INTEGRACAO_IFES_ADS_PRAZO_HORAS)),
+        duracao_maxima=float(settings.INTEGRACAO_IFES_ADS_DURACAO_MAXIMA_SEGUNDOS),
     )
 
 

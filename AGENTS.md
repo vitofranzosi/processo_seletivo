@@ -250,7 +250,7 @@ retificado, encerrado ou cancelado; inscrição enviada ou cancelada; convocaç�
 por `manage.py enviar_eventos_ao_ifes_ads`, que em produção roda no timer `ps-ifes-ads` a cada
 minuto. Nenhum ato do GPS chama a integração, e `tests/test_integracao_ifes_ads_e_ponta.py` recusa
 qualquer import dela fora do próprio app: uma falha do ifes-ads nunca desfaz uma inscrição. Três
-armadilhas: **o marco `IFES_ADS_CONVERSOES_DESDE` nasce antes da primeira publicação**, e não no dia
+armadilhas: **o marco `INTEGRACAO_IFES_ADS_DESDE` nasce antes da primeira publicação**, e não no dia
 em que se liga a chave, porque atos anteriores a ele nunca são enviados; **a descoberta é por
 anti-junção** contra as tabelas de origem, sem marca d'água, então um ato novo de um tipo novo pede
 uma consulta nova em `application/descoberta.py`, e não um gancho no ato; e **o segredo é lido do
