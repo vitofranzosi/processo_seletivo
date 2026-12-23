@@ -214,7 +214,7 @@ As datas de cada cenário contam do dia da carga. Os que têm prazo correndo val
 | C01 | 7 dias | as inscrições começam 7 dias depois da carga |
 | C02, C13 | 30 dias | período de inscrições aberto |
 | C08 | 5 dias | janela recursal do resultado preliminar |
-| C11, C12 | 30 dias | prazo da convocação |
+| C11, C12, C24, C25 | 30 dias | prazo da convocação |
 | C20 | 27 dias | o período da Entrevista começa na primeira segunda-feira depois de 27 dias da carga |
 | C22 | 1 dia | o resultado preliminar da Etapa está previsto no Cronograma para o dia seguinte ao da carga |
 | C23 | 4 dias | o prazo de recurso do resultado preliminar da Etapa termina no quarto dia |
@@ -224,7 +224,7 @@ restaure o que ela apontar.
 
 ## Montar o cenário como se fosse de dias atrás
 
-O C10 e os que seguem o mesmo caminho (C11, C12, C15, C16, C17) nascem com o resultado **preliminar**
+O C10 e os que seguem o mesmo caminho (C11, C12, C15, C16, C17, C24, C25) nascem com o resultado **preliminar**
 divulgado na hora da carga, e a janela recursal dele é de 5 dias corridos. Enquanto ela corre, o GPS
 recusa divulgar o definitivo, declarar vaga não preenchida e encerrar o Edital — como recusaria num
 certame real. Para exercitar esses atos no dia da carga, monte o cenário atrasado:

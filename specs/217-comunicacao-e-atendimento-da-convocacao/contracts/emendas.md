@@ -1,6 +1,6 @@
 # Emendas às specs de origem
 
-O texto entra em cada spec na primeira tarefa da implementação, com a redação anterior preservada ao fim da alínea.
+Levadas às specs de origem em 23/12/2026, com a redação anterior preservada na própria alínea.
 
 | Spec | Requisito | Redação nova |
 |---|---|---|

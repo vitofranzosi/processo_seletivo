@@ -1,0 +1,34 @@
+[
+  {
+    "elemento": "callVenue",
+    "de": null,
+    "valor": "GPS",
+    "motivo": "os textos dizem que a convocação sai na página do processo seletivo"
+  },
+  {
+    "elemento": "profiles/*/callAttendance",
+    "de": null,
+    "valor": "IN_PERSON",
+    "motivo": "«deverão comparecer pessoalmente ao local indicado no Cronograma»"
+  },
+  {
+    "elemento": "profiles/*/callAttendanceEventId",
+    "de": null,
+    "valor": "65bb271c-b671-4031-bf9e-0a50af9cad27",
+    "motivo": "o Evento «Período para entrega de documentos», que tem o local"
+  },
+  {
+    "remover": "documentRequirements/key=requerimento-de-matricula",
+    "motivo": "«será fornecido no ato da matrícula presencial»: a pessoa não o tem para levar"
+  },
+  {
+    "remover": "documentRequirements/key=termo-de-consentimento-de-tratamento-de-dados",
+    "motivo": "o mesmo"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "para apresentação dos documentos de matrícula exigidos na convocação.",
+    "para": "para apresentação dos documentos de matrícula exigidos na convocação. O Requerimento de matrícula e o Termo de Consentimento de Tratamento de Dados serão fornecidos no ato da matrícula presencial, para preenchimento no local.",
+    "motivo": "os dois formulários saem da lista e ficam ditos no texto"
+  }
+]

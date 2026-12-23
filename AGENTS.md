@@ -379,7 +379,9 @@ custa.
 `editais/referencia/catalogo.py` traz os seis da primeira leva (1, 2, 3, 4, 6 e 8 do estudo de 16/12;
 o 5 e o 7 ficaram fora pelos grupos de prioridade da Portaria CAPES nº 309/2024, com o motivo no
 registro). O 8, do bolsista, está na versão 2 desde a `209`: a 1 trazia o marco sem resposta sobre o
-recurso, e o derivado dela não publica mais. Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
+recurso, e o derivado dela não publica mais. **Desde a `217`, os seis têm versão que declara onde se publica e como se
+atende**, gerada sem banco por `scripts/versao_seguinte_do_modelo_de_referencia.py`, que parte da versão lançada e preserva as identidades:
+é o caminho para mudar uma resposta sem reescrever o arquivo inteiro. Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
 (compor, `--reescrever`, `--exportar`, `--previa`) e de `scripts/metadados_do_modelo_de_referencia.py`,
 num banco descartável; a reescrita, os metadados, a prévia e o registro da revisão ficam em
 `doc/revisao-de-dominio-dos-modelos-de-referencia/`. Os casos do código continuam no modelo sintético

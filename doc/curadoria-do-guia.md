@@ -57,7 +57,7 @@ transcreve troca as aspas por « ».
    tarefas acontecem no certame. Os campos estão no comentário do topo do arquivo e no
    [contrato](../specs/203-guia-do-gps/contracts/catalogo-do-guia.md).
 2. **Escolher o cenário de treinamento** em que a tarefa se pratica do primeiro ao último passo
-   ([`doc/cenarios-de-treinamento/`](cenarios-de-treinamento/), C01 a C23). Os rótulos são os que a tela
+   ([`doc/cenarios-de-treinamento/`](cenarios-de-treinamento/), C01 a C25). Os rótulos são os que a tela
    mostra **naquele cenário**.
 3. **Rodar os guardiões**, de `backend/`:
 

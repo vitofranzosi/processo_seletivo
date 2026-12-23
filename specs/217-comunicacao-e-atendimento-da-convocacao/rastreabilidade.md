@@ -1,6 +1,22 @@
 # Rastreabilidade: Comunicação e atendimento da convocação
 
-Os testes são os previstos nas tarefas; os nomes finais entram na T082.
+A coluna *Prova* é a prevista. Os testes que a cumprem, a partir de `backend/tests/`:
+
+| Assunto | Teste |
+|---|---|
+| Conteúdo e degrau 32 | `contract/test_elevacao_degrau_32.py` |
+| Impedimentos da publicação e da Retificação | `unit/editais/test_atendimento_da_convocacao.py` |
+| Frases do documento | `unit/publicacoes/test_frases_do_atendimento.py` |
+| Etapa Perfis, aplicar a todos e Revisão | `interface/test_atendimento_na_elaboracao.py` |
+| Conferência de convocar, cartão e Retificação | `interface/test_atendimento_na_conferencia.py` |
+| Forma efetiva, aceite, lote e regularização | `integration/convocacao/test_atendimento_do_edital.py` |
+| Página, acompanhamento, e-mail e relação | `interface/test_portal_atendimento_do_edital.py` |
+| Formalização e número de consultas | `integration/convocacao/test_leitores_da_lista.py` |
+| Recebimento | `integration/convocacao/test_recebimento_presencial.py`, `interface/test_recebimento_presencial_na_tela.py` |
+| Dúvidas | `unit/duvidas/test_atendimento_da_convocacao.py` |
+| Modelos do GPS | `integration/editais/test_atendimento_nos_modelos_do_gps.py` |
+| Treinamento | `integration/treinamento/test_cenarios_do_atendimento.py` |
+| Larguras, teclado e sem script | `navegador/test_jornada_do_atendimento_217.py` |
 
 | Requisito | Tarefa | Prova |
 |---|---|---|

@@ -4,12 +4,15 @@
 
 **Created**: 2026-12-23
 
-**Status**: Especificada, planejada, analisada e **aprovada pelo usuário** em 23/12/2026. Sem código: espera as Entregas A2, B e C
-da `214`.
+**Status**: Especificada, planejada, analisada e **aprovada pelo usuário** em 23/12/2026. **Implementada** no mesmo dia, sobre as Entregas
+A2, B e C da `214`; espera o merge. Os desvios do desenho estão na [verificação](verificacao.md).
 
 **Input**: decisões e diretrizes do usuário de 23/12/2026 sobre o
 [estudo do próximo passo do convocado](../../doc/estudo-proximo-passo-do-convocado-2026-12-23.md).
 
+> **Era a `216`.** Outra feature, a do quadro do atendimento, chegou antes ao GitHub com esse número, e esta passou a `217` em
+> 23/12/2026. Os identificadores não mudaram.
+>
 > **Faixa de identificadores.** Esta spec abre em **FR-12000**, **SC-5800** e **UX-3600**, a centena seguinte à da
 > `215`. Decisão de outra feature é citada pelo assunto e pela feature.
 

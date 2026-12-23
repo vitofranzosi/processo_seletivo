@@ -25,6 +25,10 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
 from processo_seletivo.processos.management.commands import seed_demo as molde
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDE_PELO_GPS,
+    NADA_A_FAZER,
+)
 from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.shared.tempo import ZONA
 from processo_seletivo.treinamento import identificadores as ids
@@ -294,6 +298,32 @@ def evento_da_entrevista(inicio, fim):
     }
 
 
+# O Evento do atendimento do C24 (217): fora do molde, em posição que nenhuma outra peça usa.
+EVENTO_ATENDIMENTO = do_molde("ca")
+LOCAL_DO_ATENDIMENTO = "Secretaria Acadêmica (treinamento), das 8h às 12h"
+
+
+def evento_do_atendimento(inicio, fim):
+    """O período em que se entregam os documentos, com o local: o que a página da pessoa diz."""
+    return {
+        "id": EVENTO_ATENDIMENTO,
+        "type": "MATRICULA",
+        "description": "Período para entrega de documentos",
+        "startAt": inicio,
+        "endAt": fim,
+        "order": 9,
+        "isRegistrationPeriod": False,
+        "location": LOCAL_DO_ATENDIMENTO,
+    }
+
+
+def que_atendem(perfis, forma, *, evento=None):
+    """Os Perfis com a resposta de como a pessoa convocada atende (217)."""
+    return [
+        {**perfil, "callAttendance": forma, "callAttendanceEventId": evento} for perfil in perfis
+    ]
+
+
 def perfil_de_notas(*, vagas=4, janela="declarada"):
     """O Perfil docente do `seed_demo`, com desempate declarado e quatro vagas.
 
@@ -441,7 +471,7 @@ def como_atende(perfil, documentos):
         documento.get("moment") == "AT_CALL" and documento.get("profileId") in (None, perfil["id"])
         for documento in documentos
     )
-    return "VIA_GPS" if pede else "NOTHING"
+    return ATENDE_PELO_GPS if pede else NADA_A_FAZER
 
 
 def ator(subject, unidade, *extras):
@@ -1246,6 +1276,25 @@ class Montagem:
             processo_id=self.processo.id,
             convocacao_id=convocacao.id,
             idempotency_key=self.chave(f"comunicar-{ordem:02d}"),
+            correlation_id=self.correlacao,
+        )
+
+    def receber(self, convocacao, ordem, *, faltou=None):
+        """A comissão registra o que a pessoa entregou no local (217). `faltou`: requisito e motivo.
+
+        Sem arquivo, o registro não depende de abertura nenhuma, e o gerador pode fazê-lo — ao
+        contrário da conferência de um arquivo (FR-3611 da `115`).
+        """
+        from processo_seletivo.convocacao.application.recebimento import registrar_recebimento
+
+        itens = self.itens(convocacao)
+        registrar_recebimento(
+            actor=self.ator(PRESIDENCIA),
+            convocacao_id=convocacao.id,
+            faltaram={
+                itens[self.id(requisito)].id: motivo for requisito, motivo in (faltou or {}).items()
+            },
+            idempotency_key=self.chave(f"receber-{ordem:02d}"),
             correlation_id=self.correlacao,
         )
 
