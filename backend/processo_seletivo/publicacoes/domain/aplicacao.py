@@ -303,14 +303,15 @@ def _janela(fonte, origem, destino, contexto):
     territorio = (f"{base}/appealWindow",)
     janela = fonte["appealWindow"]
     if not isinstance(marco.get("appealWindow"), dict):
-        if janela.get("admits") is not True:
-            return _fora(
-                "não declara janela recursal, e a janela que nasce por Retificação precisa admitir "
-                "recurso — a da origem não admite"
-            )
+        # **A declaração nasce com a resposta da origem, qualquer das duas** (209, FR-11313). Aqui
+        # morava uma segunda cópia da guarda da `048` — "a janela que nasce precisa admitir
+        # recurso" —, e a revisão da `209` a achou depois de a primeira sair de `changes.py`: o
+        # Edital publicado em silêncio precisa da resposta em todo marco, e sem isto o "não cabe"
+        # teria de ser declarado Perfil a Perfil. A negativa não carrega prazo.
+        admite = janela.get("admits") is True
         nova = {
-            "admits": True,
-            "durationDays": janela.get("durationDays"),
+            "admits": admite,
+            "durationDays": janela.get("durationDays") if admite else None,
             "unit": janela.get("unit") or "DIAS_CORRIDOS",
         }
         return _Resultado(
@@ -318,8 +319,12 @@ def _janela(fonte, origem, destino, contexto):
             alteracoes=(
                 {"targetPath": f"{base}/appealWindow", "operation": "REPLACE", "newValue": nova},
             ),
+            # Sem a linha do prazo quando a resposta é a negativa: a conferência diria "prazo: nada
+            # declarado" sobre um marco que acabou de responder.
             mudancas=tuple(
-                (MARCOS, f"appealWindow/{chave}", None, valor) for chave, valor in nova.items()
+                (MARCOS, f"appealWindow/{chave}", None, valor)
+                for chave, valor in nova.items()
+                if valor is not None
             ),
             territorio=territorio,
         )

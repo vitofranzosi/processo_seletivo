@@ -115,6 +115,9 @@ def _marco(identidade, codigo, nome, forma, etapas, corte):
         "rounding": {"scale": 2, "mode": "MEIO_PARA_CIMA"},
         "tiebreakers": [],
         "cutRule": corte,
+        # Todo marco responde se cabe recurso (209, FR-11310, FR-11343): o modelo que calasse
+        # geraria derivados que não publicam. Os dois respondem que não cabe.
+        "appealWindow": {"admits": False, "durationDays": None, "unit": "DIAS_CORRIDOS"},
     }
 
 
@@ -293,8 +296,8 @@ METADADOS = {
 VERSAO = VersaoDeReferencia(
     numero=1,
     lancada_em=date(2026, 12, 21),
-    resumo_do_conteudo="49932a4ba64724408825585cb4237b32f51cea33064358f5353d9afdae9f2cd5",
-    resumo_do_arquivo="18d03633cdd07636801fbe15e6fbe5db5c0b7836c537c426b2885e649c24a066",
+    resumo_do_conteudo="17393e510ed4de73db923e20a843ffa710ef328ed5cbca7ed04b12c8b33eb1d1",
+    resumo_do_arquivo="e5203e4b594e3f7e8cdaa6a107324d027ed87dba95763f432e73b57b5ea125fa",
     revisao_de_dominio=RevisaoDeDominio(
         quem="ninguém — modelo sintético de teste",
         papel="suíte de testes",
@@ -522,8 +525,8 @@ MODELO_COM_GRUPOS = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=1,
             lancada_em=date(2026, 12, 22),
-            resumo_do_conteudo="a16327943137abe521477fd9628a9ec012010310f62a755ef380d8a7234996b2",
-            resumo_do_arquivo="55a18f6a17d88246a76f5e2f68d7a52eea16da062326de008e017b096961dd07",
+            resumo_do_conteudo="999e4bafb0f08ff16fdd9c227f73f405d303667f92ff1b0b3a51ff07f12c598f",
+            resumo_do_arquivo="ac7ef3e1230e620dc06914751a6fcecc153a68c666666b86e300680015a6160d",
             revisao_de_dominio=VERSAO.revisao_de_dominio,
             conferencia=VERSAO.conferencia,
         ),

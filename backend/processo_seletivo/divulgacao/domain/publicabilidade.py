@@ -51,7 +51,6 @@ RECURSO_PENDENTE = "publication_appeal_pending"
 REAVALIACAO_PENDENTE = "publication_reassessment_pending"
 PROVIDENCIA_PENDENTE = "publication_remedy_pending"
 JANELA_ABERTA = "publication_window_open"
-DECLARACAO_EXIGIDA = "publication_deadline_declaration_required"
 DECLARACAO_RECUSADA = "publication_deadline_declaration_refused"
 
 STATUS = {
@@ -64,7 +63,6 @@ STATUS = {
     REAVALIACAO_PENDENTE: 422,
     PROVIDENCIA_PENDENTE: 422,
     JANELA_ABERTA: 422,
-    DECLARACAO_EXIGIDA: 422,
     DECLARACAO_RECUSADA: 422,
 }
 
@@ -124,13 +122,14 @@ MENSAGENS = {
         "O prazo recursal deste marco ainda está aberto: ele se encerra em {fecha}. "
         "Aguarde o encerramento, ou publique como resultado preliminar."
     ),
-    DECLARACAO_EXIGIDA: (
-        "Este marco não declara prazo recursal computável: para publicar como definitivo é "
-        "preciso declarar expressamente, com fundamento escrito, que o prazo se encerrou."
-    ),
+    # **A declaração de encerramento do prazo deixou de existir** (209, FR-11330, FR-11331,
+    # D-005). Ela era exigida onde o ato não tinha prazo que o sistema soubesse contar — inclusive
+    # sob o marco que nega o recurso, onde pedia a alguém que afirmasse o fim de um prazo que o
+    # Edital negou. Sem recurso sem prazo, não sobra prazo que só uma pessoa possa dar por
+    # encerrado; a que chegar é recusada, e não ignorada, pela razão que a `018` já dava.
     DECLARACAO_RECUSADA: (
-        "Este marco declara prazo recursal computável, e o sistema o verifica: a declaração "
-        "expressa de encerramento não é aceita aqui."
+        "A declaração de encerramento do prazo de recurso não é aceita: onde o Edital dá prazo, o "
+        "sistema o confere; onde não cabe recurso, não há prazo a declarar encerrado."
     ),
 }
 
@@ -191,7 +190,6 @@ ADMITE_SUCESSOR = {
     REAVALIACAO_PENDENTE: False,
     PROVIDENCIA_PENDENTE: False,
     JANELA_ABERTA: False,
-    DECLARACAO_EXIGIDA: False,
     DECLARACAO_RECUSADA: False,
 }
 
@@ -632,7 +630,6 @@ __all__ = [
     "DESATUALIZADO",
     "IMPEDIMENTO",
     "INFORMACAO",
-    "DECLARACAO_EXIGIDA",
     "DECLARACAO_RECUSADA",
     "JANELA_ABERTA",
     "JANELA_ABERTA_SEM_DATA_COM_O_PRELIMINAR_PUBLICADO",

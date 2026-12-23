@@ -62,6 +62,8 @@ def cenario_instruivel(
         parecer=PARECER,
         documentos=[requisito_de(seed)],
         janela_recursal=janela_recursal,
+        # A instrução corre com o prazo aberto: `outra_peca` interpõe de novo no mesmo cenário.
+        prazo_aberto=True,
     )
     inscricao = montado["inscricao"]
     montado["documento"] = inscricao.documentos.get(requirement_id=requisito_de(seed))

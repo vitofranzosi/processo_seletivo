@@ -466,13 +466,16 @@ def test_o_marco_comum_nasce_com_os_blocos_fechados():
     **Eram três blocos, e são dois** (030, FR-414). O do método do sorteio deixou de existir para
     quem não sorteia: fechá-lo era melhor do que espalhá-lo, e não perguntá-lo é melhor ainda —
     um bloco fechado ainda ocupa a tela, ainda pede leitura, e ainda é decisão adiada.
-    """
-    fechados = blocos(marco_renderizado())
 
-    assert fechados == {
-        "Recurso contra o resultado": False,
-        "Regra de corte": False,
-    }
+    **E são um, desde a `209`** (FR-11302). O recurso deixou de ser bloco que fecha: a pergunta é
+    obrigatória, e campo obrigatório não mora onde pode estar escondido — era por nascer fechado,
+    com "nada declarado" no resumo, que o marco calava sem que ninguém escolhesse calar.
+    """
+    marcacao = marco_renderizado()
+
+    assert blocos(marcacao) == {"Regra de corte": False}
+    assert "Cabe recurso contra o resultado deste marco?" in marcacao
+    assert "nada declarado" not in marcacao
 
 
 def test_o_bloco_do_sorteio_so_existe_para_quem_sorteia():
@@ -484,8 +487,6 @@ def test_o_bloco_do_sorteio_so_existe_para_quem_sorteia():
 @pytest.mark.parametrize(
     ("declarado", "bloco"),
     [
-        ({"appealDeclaration": "admite", "appealDurationDays": 5}, "Recurso contra o resultado"),
-        ({"appealDeclaration": "nao_admite"}, "Recurso contra o resultado"),
         # **Sem `orderProduction`**, de propósito: é o marco de Edital publicado antes da `030`, e
         # a inferência de sempre continua valendo sobre ele — sorteia quem declara método.
         ({"drawAlgorithm": "IFES-SORTEIO-SHA256-v1"}, "Sorteio próprio deste marco"),
@@ -500,8 +501,8 @@ def test_o_bloco_do_sorteio_so_existe_para_quem_sorteia():
 def test_o_bloco_declarado_abre_sozinho(declarado, bloco):
     """Bloco fechado sobre conteúdo declarado é armadilha: quem reabre o Edital não veria o corte.
 
-    A negativa conta como declaração — "não admite recurso" é norma publicada, e some da tela se
-    o critério for "tem valor".
+    O recurso saiu desta lista com a `209`: a pergunta fica sempre à vista, e a resposta dada volta
+    marcada (`tests/interface/test_janela_no_assistente.py`).
     """
     assert blocos(marco_renderizado(**declarado))[bloco] is True
 
@@ -510,8 +511,6 @@ def test_o_bloco_declarado_abre_sozinho(declarado, bloco):
     ("declarado", "dizeres"),
     [
         ({"orderProduction": "POR_SORTEIO"}, "não tem: usa o deste Edital"),
-        ({"appealDeclaration": "admite", "appealDurationDays": 5}, "admite, prazo de 5 dias"),
-        ({"appealDeclaration": "nao_admite"}, "não admite por esta via"),
         ({"cutTargetKind": "FIXED", "cutTargetCount": 30}, "quantidade fixa de 30"),
         ({"cutTargetKind": "FROM_VACANCY_TABLE"}, "o que o quadro de vagas publicar"),
         ({"cutTieOutcome": "STRICT"}, "começada, e sem dizer quantos progridem"),
@@ -641,12 +640,14 @@ def test_a_recusa_nao_apaga_o_corte_declarado(client, seletor_ligado, rascunho):
     # O quarto é o do **Edital**, e não do marco: a `030` trouxe para esta etapa o método do
     # sorteio comum, com a mesma espécie de bloco e a mesma regra de abrir quando declarado. Este
     # Edital não o declara, e por isso ele está fechado — que é o que "não declarado" deve dizer.
+    #
+    # O recurso não é mais bloco que fecha (209, FR-11302): a resposta digitada volta marcada.
     assert blocos(corpo) == {
-        "Recurso contra o resultado": True,
         "Sorteio próprio deste marco": True,
         "Regra de corte": True,
         "Sorteio deste Edital": False,
     }
+    assert re.search(r'value="admite" data-resumo="cabe"\s+checked', corpo)
 
 
 # --- A Revisão recusa o Edital que não vai funcionar (032, FR-457, FR-458, FR-461) -------------

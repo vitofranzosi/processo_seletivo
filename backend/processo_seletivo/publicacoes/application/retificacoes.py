@@ -29,7 +29,6 @@ from processo_seletivo.publicacoes.domain.changes import (
     IdentidadeNaoEnderecavel,
     SeletorInvalido,
     apply_changes,
-    recusar_janela_que_nasce_sem_recurso,
     recusar_troca_de_campo_nao_retificavel,
 )
 from processo_seletivo.publicacoes.domain.conflicts import (
@@ -252,10 +251,8 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     só a Retificação que está sendo elaborada ou publicada — e por isso roda nas duas, porque entre
     uma e outra o mundo muda.
     """
-    try:
-        recusar_janela_que_nasce_sem_recurso(base, content)
-    except ValueError as exc:
-        raise _recusa_de_caminho(exc) from exc
+    # A janela recursal que nasce não é mais julgada aqui (209, FR-11313): nasce com qualquer das
+    # duas respostas, e quem cobra que ela exista é a conferência do ato.
     _recusar_corte_sobre_etapa_com_resultado(edital, base, content)
     _recusar_alcance_estreitado_sobre_atribuicao(edital, base, content)
     _recusar_efeito_mudado_apos_desfavoravel(edital, base, content)

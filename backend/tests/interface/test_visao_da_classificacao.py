@@ -168,9 +168,10 @@ def test_as_frases_curtas_da_linha_moram_no_template(client, tres_perfis):
         'data-resumo-fixed="quantidade fixa"',
         'data-resumo-from_vacancy_table="o que o quadro de vagas publicar"',
         'data-resumo-nenhuma="este marco não corta"',
-        'data-resumo="admite"',
-        'data-resumo="não admite por esta via"',
-        'data-resumo="nada declarado"',
+        # As duas respostas da `209`, e a frase do marco que ainda não respondeu (FR-11306).
+        'data-resumo="cabe"',
+        'data-resumo="não cabe"',
+        'data-resumo-nenhuma="falta responder"',
         'data-resumo-maior_pontuacao_na_etapa="maior nota em"',
     ):
         assert atributo in corpo, atributo

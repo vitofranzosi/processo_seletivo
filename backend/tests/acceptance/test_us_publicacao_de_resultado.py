@@ -43,6 +43,8 @@ def _publicar_pela_tela(client, cenario, ato, *, natureza):
     )
     assert previa.status_code == 200, previa.content
     corpo = previa.content.decode()
+    # A prévia não oferece mais a declaração de encerramento do prazo (209, FR-11330).
+    assert "declaracao_de_encerramento" not in corpo
     resposta = client.post(
         reverse(
             "interface:publicar-resultado",
@@ -51,12 +53,8 @@ def _publicar_pela_tela(client, cenario, ato, *, natureza):
         {
             "natureza": natureza,
             "autoridade": str(AUTORIDADE_DO_RESULTADO),
-            # Desde a 018, publicar como definitivo exige declarar expressamente que o prazo
-            # recursal se encerrou — enquanto o Edital não declara janela computável, é a pessoa
-            # que responde por essa afirmação (FR-085). Na preliminar o campo nem aparece.
-            "declaracao_de_encerramento": (
-                "O prazo recursal encerrou-se sem interposição." if natureza == "DEFINITIVA" else ""
-            ),
+            # A declaração de encerramento do prazo, que o definitivo exigia desde a `018`
+            # (FR-085), deixou de existir (209, FR-11330): a tela não a oferece em natureza nenhuma.
             "confirmacao_da_previa": re.search(
                 r'name="confirmacao_da_previa" value="([^"]+)"', corpo
             ).group(1),

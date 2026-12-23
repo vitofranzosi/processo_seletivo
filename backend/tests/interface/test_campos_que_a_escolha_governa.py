@@ -158,13 +158,16 @@ def test_o_prazo_do_recurso_mora_dentro_da_opcao_que_o_pede(client, com_etapas):
 
     admite = bloco(corpo, "so-admite")
     assert "appealDurationDays" in admite
-    assert "appealUnit" in admite
+    # A unidade deixou de ser pergunta (209, FR-11304): a lista tinha uma opção só. Ela continua
+    # viajando, oculta e fora do bloco do prazo — é conteúdo publicado.
+    assert "appealUnit" not in admite
+    assert re.search(r'type="hidden" name="marco-[^"]*-appealUnit" value="DIAS_CORRIDOS"', corpo)
     # A opção que o pede vem antes dele, e a que dispensa vem depois: é isso que faz a dependência
     # ser lida sem frase de ajuda nenhuma.
     assert corpo.index('value="admite"') < corpo.index('class="campos dependentes so-admite"')
-    assert corpo.index('class="campos dependentes so-admite"') < corpo.index(
-        'value="nao_declarada"'
-    )
+    # Eram três opções, e a terceira — "não declarar nada" — saiu com a `209`.
+    assert corpo.index('class="campos dependentes so-admite"') < corpo.index('value="nao_admite"')
+    assert 'value="nao_declarada"' not in corpo
 
 
 def test_o_alvo_mora_no_campo_que_so_a_quantidade_fixa_mostra(client, com_etapas):

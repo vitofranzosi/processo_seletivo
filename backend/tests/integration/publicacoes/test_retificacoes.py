@@ -1769,8 +1769,11 @@ def test_a_retificacao_reagrupa_os_marcos_e_o_documento_original_nao_muda(
     retificado = " ".join(
         texto_de(bytes(Publicacao.objects.get(pk=publicada.data["id"]).documento.bytes)).split()
     )
-    # Só o terceiro admite recurso agora: o alcance da frase é ele, pelo código (R6).
+    # Só o terceiro admite recurso agora: o alcance da frase é ele, pelo código (R6). Os outros
+    # dois continuam dizendo o que diziam, juntos — desde a `209` todo marco responde, e a frase
+    # do que nega também tem alcance.
     recorrer = retificado.split("Como recorrer?")[-1]
     assert "Para o Perfil P3 — contra o resultado de" in recorrer
     assert "no prazo de 9 (nove) dias corridos" in recorrer.split("Para o Perfil P3")[1]
-    assert "Para os Perfis P1" not in recorrer and "Para todos os Perfis" not in recorrer
+    assert "Para os Perfis P1 e P2 — não caberá recurso" in recorrer
+    assert "Para todos os Perfis" not in recorrer

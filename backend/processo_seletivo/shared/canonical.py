@@ -71,9 +71,10 @@ from uuid import UUID
 # certame; marco e fatos são coleções **dentro do Perfil**. A elevação, que até aqui só sabia
 # reescrever `/stages`, passou a descer um nível (015, T-008).
 # **8 com a 018**: a janela recursal declarada por marco classificatório (`appealWindow`). A
-# ausência dela significa **janela não declarada** — e não janela de zero dias —, que é o que todo
-# Edital publicado antes deste degrau afirma: o sistema não inventa prazo, e a tempestividade
-# continua sendo juízo de admissibilidade motivado onde a norma não a declarou (FR-028, FR-029).
+# ausência dela significava **janela não declarada** — e não janela de zero dias —, com a
+# tempestividade no juízo de admissibilidade (FR-028, FR-029). **Desde a `209` a ausência é lida
+# como "não cabe recurso pelo sistema"**, e nenhum ato a publica; a forma do conteúdo é a mesma, e
+# por isso não houve degrau novo (209, FR-11320, FR-11326).
 # **9 com a 020**: os Anexos do Edital. Dois níveis de uma vez — `attachments` na raiz e
 # `attachmentId` em cada Documento Exigido —, e a conversão é legítima pelo critério que este
 # módulo declara: a ausência tem significado declarado e **verdadeiro**. Lista vazia diz "este

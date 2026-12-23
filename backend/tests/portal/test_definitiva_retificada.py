@@ -20,7 +20,7 @@ from processo_seletivo.recursos.application.julgar import julgar
 from processo_seletivo.recursos.models import DecisaoRecurso
 from processo_seletivo.resultados.models import ResultadoEtapa
 from tests.conftest import ator_institucional
-from tests.fixtures.divulgacao import emitir, publicar_o_ato
+from tests.fixtures.divulgacao import emitir, envelhecer_a_publicacao, publicar_o_ato
 from tests.fixtures.recursos_us4 import cenario_julgavel, julgador
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -52,7 +52,6 @@ def retificada(gestor, api_client, manager_headers, process_payload):
         natureza="DEFINITIVA",
         chave="publicar-retificada",
         ato=citante,
-        declaracao="O prazo recursal encerrou-se sem interposição.",
     )
     return {**peca, "decisao": decisao, "nova": nova}
 
@@ -154,7 +153,6 @@ def corrigida(gestor, api_client, manager_headers, process_payload):
         natureza="DEFINITIVA",
         chave="publicar-corrigida",
         ato=sucessor,
-        declaracao="O prazo recursal encerrou-se sem interposição.",
     )
     return {**peca, "decisao": decisao, "nova": nova}
 
@@ -200,7 +198,14 @@ def por_duas_decisoes(gestor, api_client, manager_headers, process_payload):
     from processo_seletivo.classificacao.models import CitacaoDeDecisao
 
     peca = cenario_julgavel(
-        gestor, api_client, manager_headers, process_payload, seed=133, codigo="0833"
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=133,
+        codigo="0833",
+        # A segunda decisão nasce de outra interposição: o prazo corre até ela, e vence depois.
+        prazo_aberto=True,
     )
     cenario = peca["cenario"]
     primeira, _ = julgar(
@@ -211,6 +216,7 @@ def por_duas_decisoes(gestor, api_client, manager_headers, process_payload):
         idempotency_key="providencia-uma",
     )
     segunda = _outra_providencia(peca)
+    envelhecer_a_publicacao(peca["publicacao"], dias=10)
 
     citante = emitir(
         cenario,
@@ -225,7 +231,6 @@ def por_duas_decisoes(gestor, api_client, manager_headers, process_payload):
         natureza="DEFINITIVA",
         chave="publicar-duas-causas",
         ato=citante,
-        declaracao="O prazo recursal encerrou-se sem interposição.",
     )
     return {**peca, "decisoes": [primeira, segunda], "nova": nova}
 

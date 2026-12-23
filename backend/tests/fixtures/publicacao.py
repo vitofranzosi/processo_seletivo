@@ -3,7 +3,7 @@
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
 from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
-from tests.fixtures.edital import actor_headers, complete_draft
+from tests.fixtures.edital import actor_headers, com_o_recurso_respondido, complete_draft
 
 # Só o identificador desde a 060: nome, cargo e ato de nomeação vêm do registro de autoridades. É
 # a `AUTORIDADE_DA_SUITE`, que a fixture `autouse` garante no Cefor com o nome e o cargo que este
@@ -80,7 +80,10 @@ def levar_a_publicacao(
         "preparador", ["edital:elaborar", "edital:submeter"], key=chave, escopo=escopo
     )
     if regravar_rascunho:
-        _gravar_rascunho(api_client, edital, draft or complete_draft(), preparer)
+        # Todo marco responde se cabe recurso (209): o que a fixture não declarou responde "não".
+        _gravar_rascunho(
+            api_client, edital, com_o_recurso_respondido(draft or complete_draft()), preparer
+        )
     if anexos:
         from tests.fixtures.anexos import criar_anexo
 

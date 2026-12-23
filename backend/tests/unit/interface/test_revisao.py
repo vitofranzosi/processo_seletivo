@@ -435,7 +435,9 @@ def test_o_marco_de_pontuacao_mostra_a_combinacao_e_nao_o_sorteio():
     assert "Normalização: nenhuma" in tudo
     assert "Sorteio" not in tudo
     assert "Corte: este marco não corta" in tudo
-    assert "Recurso: nada declarado" in tudo, "o silêncio dito como silêncio, e não omitido"
+    # 209, FR-11309: calar deixou de ser resposta, e a linha diz que falta — era "nada declarado".
+    assert "Recurso: falta responder se cabe recurso" in tudo, "a falta dita como falta"
+    assert "nada declarado" not in tudo
 
 
 def test_marcos_iguais_em_perfis_diferentes_aparecem_uma_vez():

@@ -118,6 +118,8 @@ def test_a_queda_de_posicao_por_ato_alheio_nao_e_piora(
         codigo="0813",
         pontuacoes=("70.0000", "90.0000", "65.0000"),
         publicar=True,
+        # A terceira inscrição também recorre: o prazo continua correndo.
+        prazo_aberto=True,
     )
     terceira = cenario["cenario"]["inscricoes"][2]
     protegido = ResultadoEtapa.vigentes.get(

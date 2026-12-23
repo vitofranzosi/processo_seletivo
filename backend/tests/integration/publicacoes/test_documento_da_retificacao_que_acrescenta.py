@@ -8,6 +8,7 @@ ele — a Modalidade, a linha do quadro dela, a janela, a regra de corte, o crit
 import pytest
 
 from processo_seletivo.publicacoes.models import Publicacao
+from tests.fixtures.edital import publicando_em_silencio
 from tests.fixtures.legado import publicar_como_acervo
 from tests.fixtures.publicacao import retify
 from tests.fixtures.snapshot import FATO, MARCO, PERFIL, rascunho_completo
@@ -29,9 +30,12 @@ def test_o_documento_da_retificacao_mostra_as_seis(api_client, manager_headers, 
     for marco in principal["classificationMilestones"]:
         marco["appealWindow"] = None
         marco["cutRule"] = None
-    edital = publicar_como_acervo(
-        api_client, manager_headers, process_payload, draft=rascunho, anexos=1
-    )
+    # O marco sem resposta sobre o recurso é o do acervo anterior à `209`: a publicação de hoje o
+    # recusa, e é a Retificação abaixo que o faz responder.
+    with publicando_em_silencio():
+        edital = publicar_como_acervo(
+            api_client, manager_headers, process_payload, draft=rascunho, anexos=1
+        )
     perfil = f"/profiles/id={principal['id']}"
     marco = f"{perfil}/classificationMilestones/id={MARCO}"
     assert principal["id"] in PERFIL.values()

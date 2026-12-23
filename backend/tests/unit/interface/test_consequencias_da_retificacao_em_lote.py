@@ -51,9 +51,8 @@ def test_a_janela_muda_em_marco_ordenado_e_divulgado(respostas):
         "cita muda, e ela terá de ser emitida de novo.",
         "A ordem emitida do marco Classificação P2, do Perfil P2, fica obsoleta: a regra que ela "
         "cita muda, e ela terá de ser emitida de novo.",
-        "O marco Classificação P2, do Perfil P2, já tem resultado divulgado, e a janela recursal "
-        "dele muda: Admite recurso em 2 dia(s) corrido(s) → Admite recurso em 3 dia(s) "
-        "corrido(s).",
+        "O marco Classificação P2, do Perfil P2, já tem resultado divulgado, e a regra de recurso "
+        "dele muda: Cabe recurso em 2 dia(s) corrido(s) → Cabe recurso em 3 dia(s) corrido(s).",
     ]
 
 

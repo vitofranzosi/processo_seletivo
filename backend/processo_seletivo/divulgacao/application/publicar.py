@@ -226,9 +226,7 @@ def publicar_resultado(
                 campo="confirmacao_da_previa",
             )
 
-        declaracao = _declaracao_exigida(
-            ato=ato, marco_id=marco_id, natureza=natureza, texto=declaracao_de_encerramento
-        )
+        declaracao = _recusar_declaracao(natureza=natureza, texto=declaracao_de_encerramento)
 
         conteudo = conteudo_divulgado(
             projecao,
@@ -328,42 +326,32 @@ def _narrativa_do_ato(conteudo, ato, anterior):
     return ", ".join(partes) + "."
 
 
-def _declaracao_exigida(*, ato, marco_id, natureza, texto):
-    """A declaração expressa, exigida **somente** onde não há janela computável (FR-085, FR-086).
+def _recusar_declaracao(*, natureza, texto):
+    """A declaração expressa de encerramento do prazo — que deixou de existir (209, D-005).
 
-    Onde o Edital declara a janela, o sistema verifica: pedir a declaração ali seria pedir à pessoa
-    que respondesse pelo que a máquina sabe — e reintroduziria, com mais passos, a afirmação sem
-    lastro que o E2E17-005 registrou. Por isso ela é **recusada** quando há janela, e não apenas
-    ignorada: aceitar em silêncio ensinaria a preenchê-la sempre.
+    Era exigida na definitiva sempre que o ato não tinha janela computável (018, FR-085), e isso
+    incluía o marco que **nega** o recurso: quem publicava tinha de afirmar, por escrito, o fim de
+    um prazo que o Edital não deu. Desde a `209` não há recurso sem prazo que o sistema saiba
+    contar, de modo que o ato sem janela é o ato contra o qual não cabe recurso — e não há o que
+    declarar. Onde há janela, o sistema a confere (FR-082), como sempre.
 
-    Enquanto o degrau 8 não existir, nenhum marco tem janela computável — e a declaração é sempre
-    exigida na definitiva. É a degradação declarada, e não um estado transitório escondido.
+    **A que chegar é recusada, e não ignorada** (FR-11331): aceitar em silêncio ensinaria a
+    preenchê-la sempre, e gravaria numa publicação uma afirmação sem objeto. A coluna continua no
+    modelo, com o que as publicações anteriores gravaram.
     """
     from processo_seletivo.divulgacao.domain.publicabilidade import (
-        DECLARACAO_EXIGIDA,
         DECLARACAO_RECUSADA,
         MENSAGENS,
         STATUS,
     )
-    from processo_seletivo.recursos.domain.janela import janela_do_ato
 
-    texto = (texto or "").strip()
-    if natureza != Natureza.DEFINITIVA:
-        # Fora da definitiva a declaração não tem função: o preliminar não afirma que o prazo
-        # acabou. Aceitá-la aqui gravaria uma afirmação sem objeto.
-        return ""
-
-    # A janela que vai valer para este ato depois de divulgado: a da versão que ele cita (RC-121).
-    computavel = janela_do_ato(ato, marco_id) is not None
-    if computavel and texto:
+    if (texto or "").strip() and natureza == Natureza.DEFINITIVA:
         raise DomainError(
             DECLARACAO_RECUSADA, MENSAGENS[DECLARACAO_RECUSADA], STATUS[DECLARACAO_RECUSADA]
         )
-    if not computavel and not texto:
-        raise DomainError(
-            DECLARACAO_EXIGIDA, MENSAGENS[DECLARACAO_EXIGIDA], STATUS[DECLARACAO_EXIGIDA]
-        )
-    return "" if computavel else texto
+    # Fora da definitiva ela nunca teve função, e sempre foi descartada: o preliminar não afirma
+    # que o prazo acabou.
+    return ""
 
 
 def _causas_da_retificacao(ato, anterior):

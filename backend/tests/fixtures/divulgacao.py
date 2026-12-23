@@ -10,6 +10,8 @@ comparar. É o mesmo motivo por que `tests/fixtures/publicacao.py` publica pelo 
 administrativo em vez de criar a linha.
 """
 
+from contextlib import nullcontext
+
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.emissao import (
     assinatura_da_proposta,
@@ -22,7 +24,13 @@ from tests.conftest import ator_institucional
 from tests.fixtures.autoridades import AUTORIDADE_DO_RESULTADO
 from tests.fixtures.candidato import NASCIMENTO_PADRAO
 from tests.fixtures.comissao import alocar_em, constituir, inscrever, rascunho_com_etapas
-from tests.fixtures.edital import corte_que_nao_governa, identificador
+from tests.fixtures.edital import (
+    NAO_CABE_RECURSO,
+    SEM_RESPOSTA,
+    corte_que_nao_governa,
+    identificador,
+    publicando_em_silencio,
+)
 from tests.fixtures.mesa import concluir_como, distribuir_para
 from tests.fixtures.publicacao import publish_original
 
@@ -117,8 +125,18 @@ def rascunho_com_marco(
             "cutRule": regra_de_corte or corte_que_nao_governa(),
         }
     ]
-    if janela_recursal is not None:
+    # **Todo marco responde se cabe recurso** (209, FR-11310): o que cala não publica. O padrão é
+    # "não cabe", que deixa o definitivo sair sem esperar prazo; o cenário que interpõe pelo
+    # comando passa `cabe_recurso()`.
+    #
+    # `SEM_RESPOSTA` deixa o marco calado, como o acervo de homologação anterior à `209`; quem o
+    # publica é `montar_marco`, com a recusa fora do caminho.
+    if janela_recursal is SEM_RESPOSTA:
+        pass
+    elif janela_recursal is not None:
         marcos[0]["appealWindow"] = janela_recursal
+    else:
+        marcos[0]["appealWindow"] = dict(NAO_CABE_RECURSO)
     if com_intermediario:
         # O marco intermediário enumera a primeira Etapa, e o Edital só publica marco sobre Etapa
         # **classificatória** — enumerar uma que ele não publicou assim é recusa de validação, e
@@ -137,6 +155,13 @@ def rascunho_com_marco(
                 "normalization": "NENHUMA",
                 "rounding": {"scale": 2, "mode": "MEIO_PARA_CIMA"},
                 "tiebreakers": [],
+                # A mesma resposta do final: o cenário que recorre na primeira Etapa ataca o
+                # resultado que **este** marco divulga.
+                **(
+                    {"appealWindow": dict(marcos[0]["appealWindow"])}
+                    if "appealWindow" in marcos[0]
+                    else {}
+                ),
             },
         )
     rascunho["profiles"][0]["classificationMilestones"] = marcos
@@ -189,21 +214,22 @@ def montar_marco(
         rascunho["profiles"][0]["declaredFacts"] = fatos
     if ajustar is not None:
         ajustar(rascunho)
-    edital = publish_original(
-        api_client,
-        {**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"mvp-test-key-{seed:04d}"},
-        {
-            **process_payload,
-            "institutionalCode": f"PS-2026-{codigo}",
-            "title": f"Processo {codigo}",
-            "firstEdital": {
-                **process_payload["firstEdital"],
-                "number": codigo,
-                "title": f"Edital {codigo}",
+    with publicando_em_silencio() if janela_recursal is SEM_RESPOSTA else nullcontext():
+        edital = publish_original(
+            api_client,
+            {**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"mvp-test-key-{seed:04d}"},
+            {
+                **process_payload,
+                "institutionalCode": f"PS-2026-{codigo}",
+                "title": f"Processo {codigo}",
+                "firstEdital": {
+                    **process_payload["firstEdital"],
+                    "number": codigo,
+                    "title": f"Edital {codigo}",
+                },
             },
-        },
-        draft=rascunho,
-    )
+            draft=rascunho,
+        )
     membros = constituir(
         gestor,
         edital.processo,
@@ -398,13 +424,10 @@ def publicar_o_ato(
 ):
     """Publica pelo command, recalculando a assinatura da prévia como a tela faz.
 
-    **A declaração de encerramento do prazo acompanha a natureza definitiva** desde a 018: enquanto
-    o Edital não declara janela recursal computável, publicar como definitivo exige dizer, com
-    fundamento escrito, que o prazo se encerrou (FR-085). A fixture a fornece por padrão porque é o
-    que o operador faz na tela — os testes que exercitam a exigência a omitem de propósito.
+    **A declaração de encerramento do prazo deixou de existir** (209, FR-11330): a fixture a
+    fornecia por padrão na definitiva, e hoje só a transporta quando o teste a passa — para
+    conferir que o comando a recusa.
     """
-    if declaracao is None and natureza == "DEFINITIVA":
-        declaracao = "O prazo recursal encerrou-se sem interposição, conforme o Edital."
     from processo_seletivo.divulgacao.application.publicar import (
         assinatura_da_previa,
         publicar_resultado,
@@ -456,3 +479,59 @@ def entrar_como_titular(client, inscricao):
     sessao[identidade_do_candidato.CHAVE_SESSAO] = str(registro.pk)
     sessao.save()
     return registro
+
+
+def envelhecer_a_publicacao(publicacao, dias):
+    """Empurra a divulgação para o passado, para que o prazo de recurso feche sem esperar o relógio.
+
+    **Não é contorno da garantia**: a publicação é append-only, e o gatilho é desligado só pelo
+    tempo desta escrita. É o único jeito de exercitar hoje o efeito de um resultado divulgado há
+    dez dias. Desde a `209` só se recorre com prazo aberto (FR-11321), de modo que o cenário que
+    recorre e depois publica o definitivo precisa do prazo vencido entre uma coisa e outra — antes,
+    o marco calava e a declaração de encerramento resolvia.
+    """
+    from datetime import timedelta
+
+    from django.db import connection
+    from django.utils import timezone
+
+    tabela, gatilho = "divulgacao_publicacaoresultado", "publicacao_resultado_append_only"
+    with connection.cursor() as cursor:
+        # Dentro de uma transação — o caso que não é `transaction=True` —, as chaves estrangeiras
+        # adiadas ainda estão pendentes, e o `ALTER TABLE` é recusado enquanto estiverem.
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        cursor.execute(f"ALTER TABLE {tabela} DISABLE TRIGGER {gatilho}")
+        cursor.execute(
+            f"UPDATE {tabela} SET publicado_em = %s WHERE id = %s",
+            [timezone.now() - timedelta(days=dias), publicacao.pk],
+        )
+        cursor.execute(f"ALTER TABLE {tabela} ENABLE TRIGGER {gatilho}")
+    publicacao.refresh_from_db()
+    return publicacao
+
+
+def recuar_o_recurso(recurso, dias):
+    """Leva a peça para o passado junto com a divulgação que ela ataca.
+
+    Par de `envelhecer_a_publicacao`: a peça grava o instante da interposição e os dois do prazo, e
+    um cenário em que só a divulgação recuasse diria que alguém recorreu dez dias depois de o prazo
+    fechar. Com as duas escritas, a história é a de um certame de verdade — divulgado, recorrido
+    dentro do prazo, e o prazo já vencido quando o teste começa.
+    """
+    from datetime import timedelta
+
+    from django.db import connection
+
+    recuo = timedelta(days=dias)
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        cursor.execute("ALTER TABLE recursos_recurso DISABLE TRIGGER recurso_append_only")
+        cursor.execute(
+            "UPDATE recursos_recurso SET interposto_em = interposto_em - %s, "
+            "janela_abriu_em = janela_abriu_em - %s, janela_fecha_em = janela_fecha_em - %s "
+            "WHERE id = %s",
+            [recuo, recuo, recuo, recurso.pk],
+        )
+        cursor.execute("ALTER TABLE recursos_recurso ENABLE TRIGGER recurso_append_only")
+    recurso.refresh_from_db()
+    return recurso

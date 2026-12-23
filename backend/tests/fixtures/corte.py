@@ -18,7 +18,7 @@ from processo_seletivo.classificacao.application.emissao_do_corte import emitir_
 from processo_seletivo.comissoes.domain.funcoes import Funcao
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from tests.fixtures.comissao import alocar_em, constituir, inscrever, rascunho_com_etapas
-from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.edital import NAO_CABE_RECURSO, PROFILE_ID
 from tests.fixtures.mesa import concluir_como, distribuir_para
 from tests.fixtures.publicacao import publish_original
 
@@ -70,6 +70,8 @@ def rascunho(cut=None):
             "rounding": {"scale": 2, "mode": "MEIO_PARA_CIMA"},
             "tiebreakers": [],
             "cutRule": cut if cut is not None else regra(),
+            # Todo marco responde se cabe recurso (209, FR-11310); este responde que não.
+            "appealWindow": dict(NAO_CABE_RECURSO),
         }
     ]
     return base, pontuada
