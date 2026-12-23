@@ -113,7 +113,8 @@ def test_a_conferencia_do_lote_tem_o_botao_a_vista(tela, montar, pessoas):  # no
 
     expect(pagina.locator(".relacao tbody tr")).to_have_count(pessoas)
     botao = pagina.get_by_role("button", name=f"Registrar o não atendimento das {pessoas}")
-    for largura, altura in ((1280, 800), (1440, 900)):
+    # 1280 x 640 faz as vezes da fonte mais alta: ali o painel não cabe, e o botão tem de ficar.
+    for largura, altura in ((1280, 640), (1280, 800), (1440, 900)):
         pagina.set_viewport_size({"width": largura, "height": altura})
         for parte in (0, 0.5, 1):
             pagina.evaluate(f"window.scrollTo(0, {parte} * document.documentElement.scrollHeight)")
