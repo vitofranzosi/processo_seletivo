@@ -157,13 +157,13 @@ def test_o_vocabulario_do_ato_so_aparece_recolhido(client, fx, montar):
                 )
             assert "Fundamento do registro" in " ".join(recolhidos), (especie, rota)
         texto, recolhidos = fora_do_recolhido(client, "portal:convocacao", pessoa)
-        assert "Você foi chamado para uma das vagas" in texto, especie
+        assert "A comissão chamou você para uma das vagas" in texto, especie
         assert any("Fundamento da convocação" in r for r in recolhidos), especie
     for numero, especie in enumerate((nomes.SUPLENCIA, nomes.PARA_REGULARIZAR), start=2):
         chamada_seguinte(convocacao, especie, numero)
         texto, recolhidos = fora_do_recolhido(client, "portal:convocacao", pessoa)
         achados += [f"{especie}: {termo!r}" for termo in DO_ATO if termo in texto.lower()]
-        assert "Você foi chamado" in texto, especie
+        assert "A comissão chamou você" in texto, especie
         assert any("Fundamento da convocação" in r and "apuração" in r for r in recolhidos), especie
     assert achados == []
 

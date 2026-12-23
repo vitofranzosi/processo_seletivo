@@ -1200,7 +1200,8 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .chamada-da-convocacao{margin:0 0 1.5rem;max-width:var(--leitura)}
 .chamada-da-convocacao>h1{margin:0 0 .5rem}
 .contexto-da-chamada{margin:0 0 .25rem;color:var(--texto-fraco);overflow-wrap:anywhere}
-.etapa-da-chamada{margin:0 0 .75rem}
+/* Por que a pessoa foi chamada: uma frase logo abaixo do título, antes do prazo (214). */
+.motivo-da-chamada{margin:0 0 .75rem}
 .cartao-do-prazo{background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--verde);
   border-radius:0 8px 8px 0;padding:.75rem 1rem;margin:0 0 .75rem}
 .cartao-do-prazo p{margin:0 0 .25rem}
@@ -1220,25 +1221,44 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .confirmacao-do-envio p{margin:0 0 .25rem}
 .confirmacao-do-envio p:last-child{margin-bottom:0}
 .confirmacao-do-envio:focus{outline:3px solid var(--verde);outline-offset:2px}
-/* O andamento (FR-3865): palavra e número, sem barra e sem percentual. Um indicador por contagem,
-   o rótulo à esquerda e o número em destaque à direita, na ordem do texto "Rótulo: N". A moldura separa o que é da pessoa (âmbar, só quando há o que fazer) do que é da
-   comissão (neutra); o zero fica apagado, para que "0" não pese como resultado. */
-.andamento-da-convocacao>h2{margin:0 0 .35rem}
-.contagens-do-andamento{margin:0;padding:0;list-style:none;display:grid;gap:.4rem;
-  max-width:22rem}
-@media (min-width:40rem){
-  .contagens-do-andamento{grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));max-width:none}
-}
-.indicador-do-andamento{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
-  padding:.3rem .75rem;background:var(--branco);
-  border:1px solid var(--borda);border-left:4px solid var(--texto-fraco);border-radius:0 6px 6px 0;
-  line-height:1.3}
-.indicador-do-andamento strong{font-size:1.375rem;line-height:1.25}
-.rotulo-da-contagem{font-size:.875rem}
-.indicador-do-andamento.da-pessoa{border-left-color:var(--amarelo);background:var(--amarelo-fundo)}
-.indicador-do-andamento.da-comissao{border-left-color:var(--texto-fraco)}
-.indicador-do-andamento.zerada{border-left-color:var(--borda);background:var(--branco);color:var(--texto-fraco)}
-.indicador-do-andamento.zerada strong{font-weight:600}
+/* O que fazer (214, FR-11801): um bloco só, em toda situação. Âmbar quando se espera algo da pessoa,
+   verde quando não, neutro quando se encerrou. A palavra do título diz tudo; a cor acompanha. */
+.o-que-fazer{background:var(--amarelo-fundo);border:1px solid var(--amarelo);border-left:4px solid var(--amarelo);
+  border-radius:0 8px 8px 0;padding:.9rem 1rem;margin:0 0 .75rem;overflow-wrap:anywhere}
+.o-que-fazer h2{margin:0 0 .35rem;font-size:1.05rem}
+.o-que-fazer p{margin:0 0 .6rem}
+.o-que-fazer>p:last-child{margin-bottom:0}
+/* O caminho sem botão: não há o que fazer, e a pessoa só consulta. Alvo de 44 px. */
+.o-que-fazer .link-secundario{margin:0}
+.link-secundario a{display:inline-block;padding:.6rem 0;min-height:44px}
+.o-que-fazer.nada-a-fazer{background:var(--sucesso-fundo);border-color:var(--sucesso)}
+.o-que-fazer.encerrado{background:var(--branco);border-color:var(--borda);border-left-color:var(--texto-fraco)}
+.trecho-do-edital{margin:.5rem 0 0;border-top:1px solid var(--borda);padding-top:.25rem}
+.trecho-do-edital summary{cursor:pointer;font-weight:600;color:var(--verde-texto);padding:.6rem 0;
+  min-height:44px;width:fit-content}
+.trecho-do-edital blockquote{margin:0 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:3px solid var(--borda)}
+/* Os passos, em lista (214, FR-11805). O estado é palavra; a cor só acompanha. A mesma
+   regra serve à página da renúncia: o que é da pessoa e o que é da comissão. */
+.passos-da-convocacao{margin:1.5rem 0;padding:1rem 1.25rem;background:var(--branco);border:1px solid var(--borda);
+  border-radius:var(--raio)}
+.passos-da-convocacao h2{margin:0 0 .6rem;font-size:1.05rem}
+.passos-da-convocacao ol{list-style:none;margin:0;padding:0}
+.passos-da-convocacao li{position:relative;padding:0 0 .9rem 1.9rem;color:var(--texto-fraco)}
+.passos-da-convocacao li:last-child{padding-bottom:0}
+.passos-da-convocacao li::before{content:"";position:absolute;left:.3rem;top:.35rem;width:.8rem;height:.8rem;
+  border-radius:50%;border:2px solid var(--borda);background:var(--branco);z-index:1}
+.passos-da-convocacao li:not(:last-child)::after{content:"";position:absolute;left:.65rem;top:1.1rem;
+  bottom:-.35rem;border-left:2px solid var(--borda)}
+.passos-da-convocacao li.feito::before{background:var(--sucesso);border-color:var(--sucesso)}
+/* Encerrado não é feito: sem verde. */
+.passos-da-convocacao .encerrado{color:var(--texto-fraco)}
+.passos-da-convocacao .encerrado::before{background:var(--texto-fraco);border-color:var(--texto-fraco)}
+.passos-da-convocacao li.agora{color:var(--texto)}
+.passos-da-convocacao li.agora::before{border-color:var(--verde);box-shadow:0 0 0 3px var(--verde-claro)}
+.passos-da-convocacao strong{display:block;color:var(--texto)}
+.passos-da-convocacao .estado{font-size:.875rem;font-weight:700}
+.passos-da-convocacao li.agora .estado{color:var(--verde-texto)}
+.passos-da-convocacao .detalhe-do-passo{display:block;font-size:.9375rem}
 /* O Requerimento a preencher no bloco "O que falta", alvo da ação quando ele é a única tarefa. */
 .requerimento-a-preencher:focus{outline:3px solid var(--verde);outline-offset:2px}
 /* A recusa do envio no cartão do item (FR-3871), com o foco que `recusa.js` lhe dá. */
@@ -1253,25 +1273,17 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .pagina-da-convocacao>.bloco-da-convocacao{max-width:none;min-width:0}
 .pagina-da-convocacao>.bloco-da-convocacao>p{max-width:var(--leitura)}
 .volta-da-convocacao{margin:.5rem 0 0}
-/* Em tela larga, o andamento sobe para o lado da chamada: é o resumo do que a chamada conta, e lido
-   ao lado dela não empurra os cartões para a segunda tela. */
+/* Em tela larga, os passos sobem para o lado da chamada: dizem em que pé ela está, e lidos ao lado dela
+   não empurram os cartões para a segunda tela. */
 @media (min-width:64rem){
-  .pagina-da-convocacao.com-andamento{grid-template-columns:minmax(0,var(--leitura)) minmax(16rem,1fr)}
-  .pagina-da-convocacao.com-andamento>*{grid-column:1/-1}
-  .pagina-da-convocacao.com-andamento>.chamada-da-convocacao{grid-column:1;grid-row:1}
-  .pagina-da-convocacao.com-andamento>.andamento-da-convocacao{grid-column:2;grid-row:1;
-    align-self:start;margin-top:2.1rem}
-  .pagina-da-convocacao.com-andamento .contagens-do-andamento{grid-template-columns:minmax(0,1fr);
-    max-width:20rem}
+  .pagina-da-convocacao.com-passos{grid-template-columns:minmax(0,var(--leitura)) minmax(17rem,22rem)}
+  .pagina-da-convocacao.com-passos>*{grid-column:1/-1}
+  .pagina-da-convocacao.com-passos>.chamada-da-convocacao{grid-column:1;grid-row:1}
+  .pagina-da-convocacao.com-passos>.passos-da-convocacao{grid-column:2;grid-row:1;align-self:start;
+    margin-top:2.1rem}
 }
-/* O resumo diz o estado (FR-3862), e é ele que a pessoa procura: ganha moldura. Com tarefa, a do
-   aviso, e logo abaixo a ação; sem tarefa, a do recebido — os envios dela estão feitos, e a frase
-   continua dizendo que a análise não terminou. Sem tarefa, o cartão do prazo perde o verde e fica
-   neutro: continua ali, com a data no maior texto (FR-3861), mas não chama para ato nenhum. */
-.resumo-da-chamada{padding:.6rem .9rem;border-left:4px solid var(--sucesso);
-  background:var(--sucesso-fundo);border-radius:0 6px 6px 0}
-.chamada-da-convocacao:has(.acao-da-chamada) .resumo-da-chamada{border-left-color:var(--amarelo);
-  background:var(--amarelo-fundo)}
+/* Sem ação, o cartão do prazo perde o verde e fica neutro: continua ali, com a data no maior texto
+   (FR-3861), mas não chama para ato nenhum. */
 .chamada-da-convocacao:not(:has(.acao-da-chamada)) .cartao-do-prazo{border-left-color:var(--borda)}
 /* Os cartões em duas colunas a partir de 640 px — quando há mais de um; o cartão sozinho fica na
    medida de leitura, e não espremido em meia tela —, da mesma altura por linha, e com as ações no pé:

@@ -652,15 +652,6 @@ def test_nenhuma_frase_afirma_o_que_ninguem_decidiu(momento):
         assert [p for p in PROIBIDOS if re.search(p, lidas)] == [], momento
 
 
-def test_a_frase_do_aceite_diz_o_que_vem_depois_e_nao_repete_a_frase_simples():
-    """O que o registro não é foi para a frase simples do aceite (156, FR-6406)."""
-    from processo_seletivo.portal import desfecho
-
-    assert o.ACEITE == "Os próximos passos são os que o Edital indica."
-    assert desfecho.NAO_E_MATRICULA == "Este registro não é matrícula, bolsa nem contrato."
-    assert desfecho.NAO_E_MATRICULA not in o.ACEITE
-
-
 def test_o_formato_do_prazo_e_um_so():
     assert o.ate(VENCIMENTO) == "até 09/11/2026, às 13h27"
     assert o.ate(VENCIMENTO + timedelta(hours=10, minutes=33)) == "até 10/11/2026, às 00h00"
@@ -716,48 +707,9 @@ def test_o_titulo_por_estado(momento, titulo):
         assert proibido not in titulo.lower()
 
 
-@pytest.mark.parametrize(
-    ("obrigatorio", "requerimento", "etapa"),
-    [
-        (
-            True,
-            True,
-            "Nesta etapa, você envia seus documentos e o Requerimento de Matrícula para a "
-            "comissão conferir.",
-        ),
-        (True, False, "Nesta etapa, você envia seus documentos para a comissão conferir."),
-        (
-            False,
-            True,
-            "Nesta etapa, você envia o Requerimento de Matrícula e pode enviar documento "
-            "opcional para a comissão conferir.",
-        ),
-        (
-            False,
-            False,
-            "Nesta etapa, você pode enviar documento opcional para a comissão conferir.",
-        ),
-    ],
-)
-def test_a_etapa_descreve_a_chamada_e_nao_o_estado(obrigatorio, requerimento, etapa):
-    """FR-3860: igual antes e depois de qualquer envio, e nunca no imperativo."""
-    disponibilidade = disp() if requerimento else None
-    antes = projetar(
-        [lido(nomes.ITEM_A_APRESENTAR, obrigatorio=obrigatorio)], requerimento=disponibilidade
-    )
-    depois = projetar(
-        [lido(nomes.ITEM_RECEBIDO, obrigatorio=obrigatorio)],
-        requerimento=disp(status=req_nomes.ENVIADO) if requerimento else None,
-    )
-
-    assert antes.etapa == depois.etapa == etapa
-    assert not re.search(r"\b(envie|apresente)\b", etapa.lower())
-
-
-def test_o_requerimento_na_inscricao_nao_entra_na_etapa():
+def test_o_requerimento_na_inscricao_ainda_e_do_edital():
     projetada = projetar([lido(nomes.ITEM_A_APRESENTAR)], requerimento=disp(req_nomes.NA_INSCRICAO))
 
-    assert projetada.etapa == "Nesta etapa, você envia seus documentos para a comissão conferir."
     assert projetada.ressalva == o.RESSALVA_DA_MATRICULA, "o Edital ainda pede o Requerimento"
 
 
@@ -834,10 +786,10 @@ class TestAAcao:
         "momento", [o.ENCERRADA_PELO_PRAZO, o.ENCERRADA_PELO_PROCESSO, o.DECIDIDA]
     )
     def test_fechada_nao_tem_nada_da_chamada_aberta(self, momento):
-        """FR-3867: nem etapa, contagem, ação, consequência, ressalva nem andamento."""
+        """FR-3867: nem contagem, ação, consequência, ressalva nem andamento."""
         projetada = projetar([lido(nomes.ITEM_A_APRESENTAR)], momento, requerimento=disp())
 
-        assert (projetada.etapa, projetada.cartao, projetada.acao) == ("", None, None)
+        assert (projetada.cartao, projetada.acao) == (None, None)
         assert (projetada.ressalva, projetada.andamento, projetada.resumo_do_que_falta) == (
             "",
             (),
@@ -883,10 +835,9 @@ class TestOCartaoDoPrazo:
         assert cartao.corrigida == "Convocação corrigida: este é o prazo válido."
 
     def test_so_facultativo_segue_a_118(self):
-        """Caso-limite: a etapa da FR-3860 e o bloco *O que falta* só com o opcional."""
+        """Caso-limite: o bloco *O que falta* só com o opcional."""
         projetada = projetar([lido(nomes.ITEM_A_APRESENTAR, obrigatorio=False)])
 
-        assert projetada.etapa.startswith("Nesta etapa, você pode enviar documento opcional")
         assert projetada.tem_bloco_que_falta and projetada.acao is None
         assert projetada.convite_ao_opcional == o.CONVITE_AO_OPCIONAL
 

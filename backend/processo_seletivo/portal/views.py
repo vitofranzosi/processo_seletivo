@@ -110,6 +110,7 @@ from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import ENVIADAS, DocumentoSubmetido, Inscricao
 from processo_seletivo.portal import assistente as assistente_do_edital
+from processo_seletivo.portal import atendimento as atendimento_da_convocacao
 from processo_seletivo.portal import desfecho as desfecho_em_frases
 from processo_seletivo.portal import identidade as identidade_do_candidato
 from processo_seletivo.portal import leitura, obrigacoes, passo_da_etapa, requerimento_na_jornada
@@ -117,6 +118,7 @@ from processo_seletivo.portal import requerimento as formulario_do_requerimento
 from processo_seletivo.portal import situacao as situacao_da_inscricao
 from processo_seletivo.portal.arquivos import entregar_ao_titular
 from processo_seletivo.processos.application.selectors import desfechos
+from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.publicacoes.infrastructure.pdf import teto_de_inscricoes
@@ -1719,7 +1721,15 @@ def _item_da_lista(
     chamada = _convocacao_para_a_tela(convocacao, agora)
     # Com renúncia válida não há convocação aberta para a pessoa: nada mais se espera dela, e "Ver
     # convocação" com prazo a chamaria de volta para o que ela já respondeu (208, FR-11235).
-    aberta = chamada["convocacao"] is not None and chamada["desfecho"] is None and renuncia is None
+    #
+    # Nem com o Processo encerrado: ninguém mais recebe nem registra, e a página diz isso (214,
+    # FR-11812). O resultado, quando há, continua dito abaixo.
+    aberta = (
+        chamada["convocacao"] is not None
+        and chamada["desfecho"] is None
+        and renuncia is None
+        and registro.edital.processo.status not in PROCESSO_FINAL
+    )
     fechada = periodo = None
     if conteudo is None:
         perfil, edital, processo = {"nome": "", "codigo": ""}, "", ""
@@ -2087,7 +2097,8 @@ def inscricoes(request):
     minhas = list(
         Inscricao.objects.filter(identity_subject=identidade.subject)
         # O cancelamento vem na mesma leitura: a cancelada diz quando foi, sem consulta por item.
-        .select_related("edital", "cancelamento")
+        # O Processo também: encerrado, a convocação não tem mais prazo a cumprir (214, FR-11812).
+        .select_related("edital__processo", "cancelamento")
         .order_by("-created_at")
     )
     conteudos = _conteudos_publicados(minhas)
@@ -2643,6 +2654,18 @@ def acompanhamento(request, inscricao_id):
                 recursos=recursos,
                 politica_do_requerimento=politica,
                 obrigacoes=obrigacoes_da_convocacao,
+                # A mesma leitura da página da convocação (214, FR-11812).
+                atendimento=_atendimento(
+                    registro,
+                    versao,
+                    convocacao,
+                    projecao=obrigacoes_da_convocacao,
+                    politica=politica,
+                    requerimento=requerimento,
+                    status_do_processo=(
+                        registro.edital.processo.status if chamada is not None else ""
+                    ),
+                ),
                 inscricao_publicada=_inscricao_publicada(registro),
                 # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
                 # conteúdo vigente já lido; sem Etapa restrita que alcance a inscrição, nenhuma
@@ -3288,6 +3311,18 @@ def convocacao(request, inscricao_id):
         agora=agora,
         corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
     )
+    # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não o dizia,
+    # e a página mandava atender uma convocação que ninguém mais registra.
+    status_do_processo = registro.edital.processo.status if chamada is not None else ""
+    como_atender = _atendimento(
+        registro,
+        versao,
+        da_convocacao,
+        projecao=projecao,
+        politica=politica,
+        requerimento=requerimento,
+        status_do_processo=status_do_processo,
+    )
     selecao = _selecao(versao)
     return render(
         request,
@@ -3304,35 +3339,21 @@ def convocacao(request, inscricao_id):
             # A chamada da 121: o contexto curto, o título, o cartão do prazo e a substituída
             # (FR-3858 a FR-3869), e a volta do envio (FR-3870, FR-3871).
             **_chamada_da_tela(
-                chamada, projecao, politica, da_convocacao, versao, selecao, agora=agora
+                chamada, projecao, como_atender, da_convocacao, versao, selecao, agora=agora
             ),
+            # O que fazer e em que passo a pessoa está, com ou sem documento (214, FR-11800).
+            "como_atender": como_atender,
             **_volta_do_envio(request, registro, projecao),
             "houve_convocacao_no_recorte": houve_convocacao_no_recorte,
             "novas_chamadas": situacao_da_inscricao.NOVAS_CHAMADAS,
             "requerimento": requerimento,
-            # Sem documento, a linha estritamente informativa do Requerimento não enviado, no
-            # lugar do chamado (118, FR-3743, D-019): da mesma política, sem consulta nova.
-            "informativo_do_requerimento": obrigacoes.linha_informativa_do_requerimento(
-                politica, desfecho=desfecho
-            ),
-            "frase_do_vencido": _frase_do_vencido(da_convocacao, politica, atendimento),
-            # **A data é prazo só enquanto ele corre** (118, FR-3747, FR-3749): sem a comunicação,
-            # vencido, com resultado ou com o Processo encerrado, ela é o vencimento registrado.
-            "prazo_correndo": _prazo_correndo(da_convocacao, politica),
             # O rótulo do desfecho é o do acompanhamento (FR-3750), e não a espécie crua.
-            "rotulo_do_desfecho": (
-                situacao_da_inscricao.DESFECHOS.get(
-                    desfecho.especie, desfecho.get_especie_display()
-                )
-                if desfecho is not None
-                else ""
-            ),
+            "rotulo_do_desfecho": _rotulo_do_desfecho(desfecho),
             # **Duas camadas** (156, FR-6400, FR-6406): a frase simples, pelo que a tela já leu —
             # a espécie, o registro, o vencimento e, na inércia, o atestado do `prefetch` —, e o
             # fundamento gravado, que o template recolhe.
             **_desfecho_em_duas_camadas(desfecho, chamada),
             **_convocacao_em_duas_camadas(chamada, versao),
-            "aceite": situacao_da_inscricao.frase_do_aceite(desfecho),
             "consequencia": situacao_da_inscricao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO,
             "atendimento": atendimento,
             # **"Publicada em" leva à publicação, quando ela foi feita no GPS** (149, FR-5725).
@@ -3380,32 +3401,34 @@ def _publicacao_no_gps(chamada, da_convocacao):
     return publicacao_da_convocacao(chamada)
 
 
-def _prazo_correndo(da_convocacao, politica):
-    from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
-
-    return da_convocacao["estado"] == convocacao_nomes.CONVOCADO_PRAZO_EM_CURSO and not (
-        politica is not None and politica.fechado_pelo_processo
+def _atendimento(
+    registro, versao, da_convocacao, *, projecao, politica, requerimento, status_do_processo
+):
+    """O atendimento da convocação vigente, ou `None` sem ela (214): a mesma leitura para a página e
+    para o acompanhamento, sobre o que as duas já leram (FR-11812)."""
+    chamada = da_convocacao["convocacao"]
+    if chamada is None:
+        return None
+    desfecho = da_convocacao["desfecho"]
+    return atendimento_da_convocacao.do_candidato(
+        inscricao=registro,
+        obrigacoes=projecao,
+        politica=politica,
+        requerimento=requerimento,
+        estado=da_convocacao["estado"],
+        desfecho=desfecho,
+        vencimento=chamada.vencimento,
+        status_do_processo=status_do_processo,
+        conteudo=versao.content,
+        rotulo_do_desfecho=_rotulo_do_desfecho(desfecho),
     )
 
 
-def _frase_do_vencido(da_convocacao, politica, atendimento):
-    """O núcleo do vencido e o canal, na tela sem documento (118, FR-3743, FR-3748).
-
-    **Nunca com o Processo em estado final**: ali ninguém registra resultado, e o núcleo diria o
-    contrário (D-015). Sem documento, a tela só sabe do Processo pela política do Requerimento.
-    """
-    from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
-
-    if da_convocacao["estado"] != convocacao_nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+def _rotulo_do_desfecho(desfecho):
+    """O rótulo do acompanhamento (FR-3750 da `118`), e não a espécie crua."""
+    if desfecho is None:
         return ""
-    if politica is not None and politica.fechado_pelo_processo:
-        return ""
-    return " ".join(
-        (
-            obrigacoes.frase_do_prazo_decorrido(da_convocacao["convocacao"].vencimento),
-            obrigacoes.frase_do_atendimento(atendimento),
-        )
-    )
+    return situacao_da_inscricao.DESFECHOS.get(desfecho.especie, desfecho.get_especie_display())
 
 
 def _obrigacoes_da_convocacao(
@@ -3430,13 +3453,11 @@ def _obrigacoes_da_convocacao(
     )
 
 
-def _chamada_da_tela(chamada, projecao, politica, da_convocacao, versao, selecao, *, agora):
+def _chamada_da_tela(chamada, projecao, como_atender, da_convocacao, versao, selecao, *, agora):
     """O contexto curto, o título por estado, o cartão do prazo e a substituída (121).
 
-    **Os dois ramos usam a mesma chamada** (FR-3868): com documento, ela sai da projeção; sem
-    documento, das mesmas funções, sobre o que a tela sem documento já sabe — o estado do prazo, o
-    desfecho e, pela política do Requerimento, o Processo em estado final. Sem convocação, o título
-    continua o de hoje: esta spec só muda a página quando há convocação vigente (caso-limite).
+    **Com ou sem documento, a mesma chamada** (FR-3868): o título é o da situação (214, FR-11801), e
+    o cartão do prazo existe com a convocação aberta. Sem convocação, o título continua o de antes.
     """
     if chamada is None:
         return {"titulo_da_chamada": "Convocação"}
@@ -3445,38 +3466,24 @@ def _chamada_da_tela(chamada, projecao, politica, da_convocacao, versao, selecao
     contexto = f"{perfil} · {numero}" if perfil else numero
     corrigida = chamada.convocacao_anterior_id is not None
     if projecao is not None:
-        titulo, cartao = projecao.titulo, projecao.cartao
-    else:
+        cartao = projecao.cartao
+    elif como_atender.aberta:
         from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 
-        momento = obrigacoes.momento_sem_documento(
-            estado_do_prazo=da_convocacao["estado"],
-            desfecho=da_convocacao["desfecho"],
-            fechado_pelo_processo=politica is not None and politica.fechado_pelo_processo,
+        cartao = obrigacoes.cartao_do_prazo(
+            prazo_nao_iniciado=(
+                da_convocacao["estado"] == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO
+            ),
+            frase_do_nao_iniciado=da_convocacao["canal_da_comunicacao"].prazo_nao_iniciado,
+            vencimento=chamada.vencimento,
+            agora=agora,
+            corrigida=corrigida,
         )
-        titulo = obrigacoes.TITULOS[momento]
-        if momento == obrigacoes.ABERTA and not obrigacoes.providencia_pendente_sem_documento(
-            politica
-        ):
-            # Só o Requerimento pedido nesta chamada, e já enviado (154, FR-6201, D-006). A página
-            # sem documento continua sem a advertência, como hoje (D-007 da `154`).
-            titulo = obrigacoes.TITULO_SEM_PROVIDENCIA
-        cartao = (
-            obrigacoes.cartao_do_prazo(
-                prazo_nao_iniciado=(
-                    da_convocacao["estado"] == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO
-                ),
-                frase_do_nao_iniciado=da_convocacao["canal_da_comunicacao"].prazo_nao_iniciado,
-                vencimento=chamada.vencimento,
-                agora=agora,
-                corrigida=corrigida,
-            )
-            if momento == obrigacoes.ABERTA
-            else None
-        )
+    else:
+        cartao = None
     return {
         "contexto_da_chamada": contexto,
-        "titulo_da_chamada": titulo,
+        "titulo_da_chamada": como_atender.titulo,
         "cartao_do_prazo": cartao,
         # A imediatamente anterior, do *prefetch* da vigente (R-008), em todos os estados.
         "substituida": obrigacoes.linha_da_substituida(chamada.convocacao_anterior)
@@ -3615,7 +3622,6 @@ def _documentos_da_convocacao_para_a_tela(chamada, agora):
     if not leitura.pedidos:
         return {"documentos_da_convocacao": None}
     from processo_seletivo.portal.obrigacoes import PRAZO, PROCESSO
-    from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
     # **A causa do fechamento, da mesma condição que recusa o envio** (118, FR-3721, D-015): não há
     # segunda conta. O desfecho fecha antes de qualquer causa, e a causa só existe com a chamada em

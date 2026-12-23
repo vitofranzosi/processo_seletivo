@@ -1,11 +1,10 @@
 {% extends "portal/base.html" %}
-{% load prazo_da_convocacao %}
 {% load static %}
 {% block titulo %}{{ titulo_da_chamada }}{% endblock %}
 {% block conteudo %}
 {% comment %}
-**O título diz o estado** (121, FR-3858): com convocação vigente, ele vem da chamada, nos dois
-ramos; sem ela, continua "Convocação", e o texto é o de hoje.
+**O título diz o estado** (121, FR-3858): com convocação vigente, ele vem da chamada; sem ela, continua
+"Convocação".
 {% endcomment %}
 {% if not convocacao %}<h1>Convocação</h1>
 <p class="sub">{{ selecao.processo_titulo }}</p>{% endif %}
@@ -40,66 +39,25 @@ frase neutra é a mesma do acompanhamento, e vem da mesma constante (063, FR-118
 {% elif renuncia.valida %}
 {% include "portal/_convocacao_com_renuncia.html" %}
 
-{% elif obrigacoes %}
-{% if renuncia.sem_efeito %}{% include "portal/_renuncia_sem_efeito.html" %}{% endif %}
-{% comment %}
-Com documento pedido na chamada: a chamada da 121 e os blocos da 118 (FR-3735, revista).
-
-**Numa moldura só**, para que chamada, andamento e cartões se alinhem pela mesma borda. Em tela
-larga o andamento sobe para o lado da chamada, e os cartões ocupam a largura que a coluna de
-leitura deixava vazia. A ordem do documento não muda: é a da FR-3859, e é a do leitor de tela e do
-Tab — a grade só move as caixas.
-{% endcomment %}
-<div class="pagina-da-convocacao{% if obrigacoes.andamento %} com-andamento{% endif %}">
-{% include "portal/_chamada_da_convocacao.html" %}
-{% include "portal/_obrigacoes_da_convocacao.html" %}
-{% include "portal/_oferta_da_renuncia.html" %}
-<p class="volta-da-convocacao"><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
-</div>
-
 {% else %}
 {% if renuncia.sem_efeito %}{% include "portal/_renuncia_sem_efeito.html" %}{% endif %}
 {% comment %}
-**Sem documento, a estrutura de hoje** (118, FR-3743; 115, FR-3574): os dados, "O que fazer" e o
-chamado ao Requerimento. Mudam so o que e comum a todas as telas: o formato do prazo, a frase do
-vencido, o rotulo do resultado e a frase do aceite. E, no lugar do chamado, a linha estritamente
-informativa do Requerimento pedido e nao enviado, sem link, quando a politica ja nao admite o
-preenchimento (D-019, D-020).
+**Uma estrutura so, com ou sem documento** (214, FR-11800): a chamada, onde a pessoa esta, os documentos
+quando houver, os dados do ato, a desistencia e a volta. Eram duas, e a sem documento nao dizia o que
+fazer.
 
-**E as tres mudancas da 121** (FR-3868): o titulo por estado, o cartao do prazo no lugar da linha
-do prazo, e a correcao dita nele. A frase "Voce foi convocada(o)" saiu, porque o titulo a diz.
+**Numa moldura só**, para que chamada, passos e cartões se alinhem pela mesma borda. Em tela larga os
+passos sobem para o lado da chamada, e os cartões ocupam a largura que a coluna de leitura deixava
+vazia. A ordem do documento não muda: é a do leitor de tela e do Tab — a grade só move as caixas.
 {% endcomment %}
+<div class="pagina-da-convocacao com-passos">
 {% include "portal/_chamada_da_convocacao.html" %}
-<section class="dados-da-convocacao" aria-label="Dados da convocação">
-  <dl class="meta">
-    <dt>Chamada</dt><dd>{{ convocacao.chamada }}ª chamada, {{ convocacao.get_especie_display|lower }}</dd>
-    {% include "portal/_comunicacao_da_convocacao.html" %}
-    {% if convocacao.vencimento and not prazo_correndo %}
-    <dt>Vencimento registrado</dt><dd>{{ convocacao.vencimento|data_e_hora_do_prazo }}, {{ canal_da_comunicacao.contado_de }}</dd>
-    {% endif %}
-    {% if substituida %}<dt>Convocação substituída</dt><dd>{{ substituida }}</dd>{% endif %}
-    <dt>Fundamento</dt><dd>{{ frase_da_convocacao }}{% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento_da_convocacao texto=convocacao.fundamento %}</dd>
-  </dl>
-
-  {% if frase_do_vencido %}
-  <p class="aviso" role="status">{{ frase_do_vencido }}</p>
-  {% endif %}
-
-  {% if desfecho %}
-  {% comment %}As mesmas duas camadas da chamada com documento (156, FR-6400).{% endcomment %}
-  <p class="ajuda">Resultado registrado: {{ rotulo_do_desfecho }}</p>
-  <p>{{ frase_do_desfecho }}</p>
-  {% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento texto=fundamento_do_registro %}
-  {% if aceite %}<p>{{ aceite }}</p>{% endif %}
-  {% else %}
-  <h2>O que fazer</h2>
-  <p>Siga as instruções do Edital para esta convocação{% if prazo_correndo %} dentro do prazo acima{% endif %}. Em caso de dúvida, fale com o atendimento{% if atendimento %}: {{ atendimento }}{% endif %}.</p>
-  {% endif %}
-</section>
-{% comment %}O caminho ao requerimento, quando a politica da 029 diz que ele cabe (059, D-007).{% endcomment %}
-{% if informativo_do_requerimento %}<p class="informativo">{{ informativo_do_requerimento }}</p>{% else %}{% include "portal/_chamado_do_requerimento.html" %}{% endif %}
+{% include "portal/_onde_voce_esta.html" %}
+{% if obrigacoes %}{% include "portal/_obrigacoes_da_convocacao.html" %}{% endif %}
+{% include "portal/_sobre_esta_convocacao.html" %}
 {% include "portal/_oferta_da_renuncia.html" %}
-<p><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
+<p class="volta-da-convocacao"><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>
+</div>
 {% endif %}
 {% comment %}
 Os tres scripts da inscricao (121, FR-3872): o nome do arquivo escolhido, o progresso do envio e o

@@ -83,19 +83,24 @@ def frase_da_convocacao(especie, *, lista=""):
 
     **Nunca *"dentro das vagas"***, que a UX-158 da `063` proíbe porque se lê como aprovação: a
     frase diz o motivo da chamada, e não que a vaga é da pessoa. Sem o nome da lista — a Modalidade
-    que uma Retificação tirou do Perfil —, a frase fala da lista da pessoa, sem inventar nome.
+    que uma Retificação tirou do Perfil —, a frase fala da lista da pessoa, sem inventar
+    nome. **Sem masculino genérico** (214, FR-11813): era *"Você foi chamado"*, e o sistema não sabe
+    o gênero de quem lê.
     """
     da_lista = f"da lista {lista}" if lista else "da sua lista"
     if especie == nomes.VAGA_INICIAL:
-        return f"Você foi chamado para uma das vagas {da_lista}, pela sua posição na classificação."
+        return (
+            f"A comissão chamou você para uma das vagas {da_lista}, pela sua posição na "
+            "classificação."
+        )
     if especie == nomes.SUPLENCIA:
         return (
-            f"Você foi chamado porque uma vaga {da_lista} ficou livre e você é a próxima pessoa na "
-            "classificação."
+            f"A comissão chamou você porque uma vaga {da_lista} ficou livre, e você é a próxima "
+            "pessoa na classificação."
         )
     if especie == nomes.PARA_REGULARIZAR:
         na_lista = f"na lista {lista}" if lista else "na sua lista"
-        return f"Você foi chamado para regularizar a sua situação {na_lista}, porque há vaga."
+        return f"A comissão chamou você para regularizar a sua situação {na_lista}, porque há vaga."
     return ""
 
 
