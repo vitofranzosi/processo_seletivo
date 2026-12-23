@@ -115,3 +115,7 @@ A Fase 7 não depende de nada além de T001.
   FR-11501 (RT-67)
 - [x] T054 Não dizer pronta a chamada nova de quem enviou o Requerimento em chamada anterior, per FR-11537 (RT-68)
 - [x] T055 Ler, no inventário, o não atendimento como no dia em que foi registrado, per FR-11540 (RT-69)
+
+## Fase 11: A auditoria do lote
+
+- [x] T056 Exigir a conferência no registro em lote, com ou sem complemento, per FR-11518 (RT-70, RT-71)

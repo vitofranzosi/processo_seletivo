@@ -230,6 +230,8 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
 - **Complemento vazio.** Não há texto digitado. O formulário confirma direto, como hoje (D-004). O
   fundamento derivado que o candidato lerá já está na tela, sob o rótulo *"O candidato lerá este
   fundamento"*.
+  *(Emendado em 2026-12-23 pela [`211`](../211-seguranca-do-nao-atendimento-e-do-aceite/spec.md), FR-11518; o
+  texto acima é a redação anterior.)* O não atendimento em lote passa pela conferência também sem complemento.
 - **Fundamento do indeferimento pré-preenchido** pelas pendências de documento. O texto foi composto
   pelo sistema, mas o operador pode editá-lo: o aviso e a prévia valem como para o fundamento digitado.
 - **Lote de uma pessoa.** A prévia diz *"1 pessoa"*, sem plural, e não omite o número.

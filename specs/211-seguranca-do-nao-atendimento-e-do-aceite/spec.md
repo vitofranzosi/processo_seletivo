@@ -349,6 +349,14 @@ as linhas, a contagem e que nada foi gravado.
 - **FR-11517** *(acrescentado em 23/12/2026, pela análise de consistência)*: Antes do botão do lote, a tela
   MUST dizer que o GPS só conhece o que foi enviado por ele, e MUST mandar conferir o que o Edital recebe
   por outro canal. É aviso, e não trava: o sistema não sabe por onde cada documento se entrega.
+- **FR-11518** *(acrescentado em 23/12/2026, depois do merge, pela
+  [auditoria do lote](../../doc/auditoria-nao-atendimento-em-lote-2026-12-23.md), por decisão do usuário)*: O
+  registro em lote MUST passar por uma conferência antes do ato, **com ou sem complemento digitado**, e nenhum
+  pedido MUST gravar desfecho sem trazer o resumo da conferência que o mostrou. A conferência MUST dizer quem é
+  alcançado, o texto que cada pessoa lerá, que não há como desfazer pela tela e o aviso da FR-11517, antes do
+  botão que registra. Pedi-la MUST NOT gravar desfecho, efeito nem trilha. *Por que:* sem complemento, o primeiro
+  clique gravava; na cópia do cenário dos 100, foram 15 desfechos irreversíveis. É a regra que a `140` deu ao
+  gesto dos titulares (FR-4800).
 
 ### C. A decisão individual de quem está fora do lote
 

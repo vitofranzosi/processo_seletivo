@@ -230,14 +230,16 @@ def test_o_gesto_dos_vencidos_aparece_e_registra_um_por_pessoa(
     adiante = timezone.now() + timedelta(hours=2)
     with mock.patch("django.utils.timezone.now", return_value=adiante):
         pagina = abrir(client, edital)
-        assert "Registrar o não atendimento das 2" in pagina
+        assert "Conferir antes de registrar o não atendimento das 2" in pagina
         assinatura = fluxo.previa_dos_vencidos(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO)[
             "assinatura"
         ]
-        resposta = client.post(
-            reverse("interface:nao-atendimento-dos-vencidos", args=[edital.id, MARCO]),
-            {"alcance": assinatura, "chave": "vencidos-post"},
-        )
+        url = reverse("interface:nao-atendimento-dos-vencidos", args=[edital.id, MARCO])
+        dados = {"alcance": assinatura, "chave": "vencidos-post"}
+        # O primeiro clique confere, e o segundo registra (211, FR-11518).
+        client.post(url, dados)
+        resumo = client.session["conferencia_do_texto"]["resumo"]
+        resposta = client.post(url, {**dados, "etapa": "confirmar", "texto_conferido": resumo})
         pagina = client.get(resposta["Location"]).content.decode()
 
     assert DesfechoDaConvocacao.objects.filter(especie=nomes.NAO_ATENDIMENTO).count() == 2

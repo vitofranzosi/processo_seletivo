@@ -388,6 +388,9 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
   > conferência; a convocação que nada pede pelo sistema; e a de lista de documentos incompleta. A
   > redação acima fica preservada, e é a que vale até lá.
   >
+  > **E o gesto passa sempre por uma conferência** (FR-11518 da `211`, 23/12/2026), com ou sem complemento: o
+  > primeiro clique não registra nada.
+  >
   > *Por que muda:* na auditoria de 23/12/2026, o gesto alcançou 97 convocações, e 83 dessas pessoas
   > tinham enviado algo; 41 tinham enviado tudo, sem pendência.
 

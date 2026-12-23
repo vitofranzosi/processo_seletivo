@@ -11724,7 +11724,7 @@ def _serializavel(valor):
 
 
 def _gesto_da_convocacao(
-    request, edital_id, marco_id, *, acao, praticar, compor=None, ao_recusar=None
+    request, edital_id, marco_id, *, acao, praticar, compor=None, ao_recusar=None, sempre=False
 ):
     """O esqueleto comum dos três gestos da `050`: autorizar, praticar, e voltar ao recorte.
 
@@ -11733,6 +11733,8 @@ def _gesto_da_convocacao(
 
     `ao_recusar(erro)` é de quem tem página própria para a recusa: devolve-a, ou `None` quando a
     recusa é a do recorte, como sempre.
+
+    `sempre` pede a conferência também sem texto digitado (211, FR-11518).
     """
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -11761,6 +11763,7 @@ def _gesto_da_convocacao(
                 lista_id=lista_id,
             ),
             destino=destino,
+            sempre=sempre,
         )
         if conferencia is not None:
             return conferencia
@@ -11985,7 +11988,10 @@ def _pagina_da_conferencia(
 
 @require_http_methods(["POST"])
 def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
-    """Registra o não atendimento de todas as convocações vencidas (050, `FR-877`, `DP-16`)."""
+    """Registra o não atendimento das convocações vencidas sem envio (050, `FR-877`, `DP-16`).
+
+    **O primeiro clique confere, e nunca grava** (211, FR-11518), com ou sem complemento.
+    """
     from processo_seletivo.convocacao.application.fluxo import (
         registrar_nao_atendimento_dos_vencidos,
     )
@@ -12001,6 +12007,11 @@ def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
         from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
 
         previa = previa_dos_vencidos(**recorte)
+        # **O alcance que mudou não se confere** (211, FR-11514, FR-11518): a conferência levaria a
+        # assinatura antiga, e o botão dela falharia sempre. Sem conferência, quem recusa é o
+        # comando, com a razão, e a tela volta com a relação de agora.
+        if previa["assinatura"] != (request.POST.get("alcance") or ""):
+            return None
         pessoas = len(previa["linhas"])
         if not pessoas:
             return None
@@ -12009,10 +12020,20 @@ def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
             fundamento.com_complemento(previa["fundamento"], request.POST.get("complemento") or ""),
         )
         botao = f"Registrar o não atendimento {'da' if pessoas == 1 else 'das'} {pessoas}"
-        return texto, pessoas, "Resultado registrado", botao
+        quem = [
+            f"{linha['inscricao']['protocolo']} — {linha['inscricao']['nome']}"
+            for linha in previa["linhas"]
+        ]
+        return texto, pessoas, "Resultado registrado", botao, quem
 
     return _gesto_da_convocacao(
-        request, edital_id, marco_id, acao="vencidos", praticar=praticar, compor=compor
+        request,
+        edital_id,
+        marco_id,
+        acao="vencidos",
+        praticar=praticar,
+        compor=compor,
+        sempre=True,
     )
 
 

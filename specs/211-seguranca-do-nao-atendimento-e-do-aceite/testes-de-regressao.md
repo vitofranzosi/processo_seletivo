@@ -42,6 +42,8 @@ Salvo indicação, a convocação foi comunicada, pede quatro documentos obrigat
 | RT-24 | Ninguém no alcance | seção sem botão; comando recusa com `nenhuma_convocacao_vencida` | FR-11513 |
 | RT-25 | Chave repetida | o mesmo desfecho de antes, sem segundo registro | (já existe) |
 | RT-66 | O Edital pede documento, e a pessoa pode tê-lo entregue em papel | a tela do lote manda conferir os outros canais, antes do botão | FR-11517 |
+| RT-70 | Lote sem complemento, primeiro clique; confirmação sem o resumo ou com outro texto; duplo clique | só confere; volta à conferência; um desfecho por pessoa | FR-11518 |
+| RT-71 | Uma das pessoas envia entre a conferência e a confirmação | nada é gravado, e a tela diz que o alcance mudou | FR-11514, FR-11518 |
 | RT-26 | Fundamento e trilha | o texto diz que nada foi enviado; a trilha guarda a situação | FR-11515, FR-11516 |
 
 ## 3. O aceite e a regularização (História 2)
