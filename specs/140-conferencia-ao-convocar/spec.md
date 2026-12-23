@@ -172,6 +172,9 @@ alguém entenda o botão como o ato.
   link da convocação, que é de cada pessoa, MAY aparecer como indicação em vez do endereço.
 - **FR-4804**: Quando a forma é a publicação, a conferência MUST dizer que nenhuma mensagem sai neste
   ato e que o prazo corre da publicação que se registra depois.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O que a conferência diz sobre a publicação e
+  o prazo depende do lugar marcado nela (FR-11906, FR-11920).
 - **FR-4805**: A conferência MUST mostrar o vencimento e a sua origem — digitado, ou o fim de um
   Evento do Cronograma —, ou dizer que nenhum vencimento foi informado e o que a mensagem dirá nesse
   caso.
@@ -192,12 +195,19 @@ alguém entenda o botão como o ato.
   confirmação recusaria pela mesma leitura: marco intermediário, impedimento do gesto, alcance
   mudado, nenhum titular, vencimento inválido e Processo que não aceita mudança. A conferência e o
   comando MUST usar a mesma verificação, e não duas.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O vencimento inválido digitado na própria
+  conferência é recusado no campo, com o resto da página como estava (FR-11934). O que vem inválido da
+  tela anterior continua recusado antes do botão.
 - **FR-4812**: Um pedido de confirmação cuja chave já foi concluída MUST ir direto ao comando, que
   repete o resultado do ato já praticado, sem convocação nem mensagem nova.
 - **FR-4813**: A conferência e a confirmação MUST exigir a mesma autorização do gesto de hoje. Quem
   não a tem MUST ser recusado como hoje, sem ver a conferência.
 - **FR-4814**: Na conferência, o complemento MUST continuar editável, e conferir de novo MUST
   mostrar a prévia nova. O vencimento MUST viajar sem edição: mudá-lo é voltar à tela.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O vencimento passa a poder ser alterado na
+  própria conferência, e confirmar com ele mudado volta a ela com o prazo novo (FR-11934).
 - **FR-4815**: A conferência MUST oferecer "Cancelar e voltar" para a tela da convocação do mesmo
   recorte.
 - **FR-4816**: O botão do gesto na tela da convocação e a ajuda do complemento MUST dizer que o
@@ -215,8 +225,14 @@ alguém entenda o botão como o ato.
 - **UX-330**: A conferência MUST seguir o desenho das conferências da gestão: título "Confira antes
   de convocar", o ato irreversível em destaque, os grupos com título e contagem, e "Cancelar e
   voltar" ao lado do botão.
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* O título diz o ato, *"Convocar os
+  titulares"*; a marca de irreversível fica em *"Ao confirmar"*; e o caminho de volta chama-se
+  *"Cancelar"* (FR-11930, FR-11932).
 - **UX-331**: O botão de confirmar MUST repetir o número de pessoas e, quando há mensagem, o de
   mensagens ("Convocar as 2 e enviar 2 mensagens").
+  *(Emendada em 2026-12-23 pela [`215`](../215-conferencia-da-convocacao/spec.md), que vigora com a
+  implementação dela; o texto acima é a redação anterior.)* Os rótulos são os da FR-11931.
 - **UX-332**: A recusa na conferência MUST dizer a razão com as palavras do comando e oferecer a
   volta à tela, sem formulário.
 

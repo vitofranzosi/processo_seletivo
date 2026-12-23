@@ -125,7 +125,7 @@ def test_o_fundamento_da_convocacao_nao_carrega_a_origem_do_acrescimo(cenario_re
         "fundamento"
     ]
 
-    assert "apuração de ocupação" in texto
+    assert "apuração de vagas" in texto
     assert ORIGEM not in texto
     assert FUNDAMENTO not in texto
 

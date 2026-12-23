@@ -1,0 +1,24 @@
+{% load interface_extras %}{% comment %}
+O que aconteceu depois de convocar (215, FR-11940, FR-11941, R-010): quem, onde, até quando, os
+e-mails, e o que ainda falta para a pessoa saber. Vem antes do próximo passo do certame.
+
+Recebe `resposta`, de `_resposta_da_convocacao` na view, e o `resultado` do comando, que conta os
+envios. Nunca "recebida" nem "entregue" (UX-039): o sistema sabe que enviou.
+{% endcomment %}
+<div class="sucesso resposta-da-convocacao" role="status" tabindex="-1">
+  <p><strong>{% if resposta.quantas == 1 %}{{ resposta.nome }}: convocação feita{% else %}{{ resposta.quantas }} convocações feitas{% endif %}{% if resultado.noGps %} e {{ resposta.quantas|plural:"publicada,publicadas" }}{% endif %}.</strong></p>
+  <ul>
+    {% if resultado.noGps %}
+    <li>Publicada como ato oficial em {{ resposta.publicada_em|date:"d/m/Y" }}, às {{ resposta.publicada_em|date:"H\hi" }}, na <a href="{% url 'portal:convocados' resultado.publicacao.id %}">{{ resultado.publicacao.titulo }}</a>.</li>
+    {% elif resultado.aguardandoPublicacao %}
+    <li><strong>Falta publicar.</strong> Até o registro, o prazo não conta e a convocação não aparece para {{ resposta.quantas|plural:"a pessoa,as pessoas" }}. <a href="#pendentes">Registrar a publicação</a></li>
+    {% else %}
+    <li>{% include "interface/_resultado_da_comunicacao.html" %}</li>
+    {% endif %}
+    <li>{% if resposta.vencimento %}Prazo para atender: até {{ resposta.vencimento|date:"d/m/Y" }}, às {{ resposta.vencimento|date:"H\hi" }}.{% else %}Prazo para atender: o que o Edital publica.{% endif %}</li>
+    {% if resultado.noGps %}
+    <li>{% if resposta.aviso %}Nenhum e-mail saiu. <a href="{{ resposta.aviso }}">Avisar {{ resposta.quantas|plural:"a pessoa,as pessoas" }} por e-mail</a>{% else %}Nenhum e-mail saiu: os avisos estão desligados nesta instalação.{% endif %}</li>
+    {% endif %}
+  </ul>
+  {% if resposta.quantas == 1 %}<p class="acoes"><a class="acao" href="#convocacao-{{ resposta.convocacao }}">Ver esta convocação</a></p>{% endif %}
+</div>

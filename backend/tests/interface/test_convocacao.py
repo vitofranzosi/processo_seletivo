@@ -220,7 +220,7 @@ class TestAConfirmacaoAntesDoAtoIrreversivel:
 
         assert resposta.status_code == 302
         pagina = client.get(resposta["Location"]).content.decode()
-        assert "Convocação praticada" in pagina
+        assert "convocação feita" in pagina
         assert "Definido quem ocupa cada vaga" not in pagina, (
             "a frase da 016 não pode aparecer aqui"
         )

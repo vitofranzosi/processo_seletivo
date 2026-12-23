@@ -287,6 +287,13 @@ QUEM_CARREGA = {
         # A conferência da agenda da Etapa (167), na mesma moldura: a mensagem de exemplo.
         "agenda_conferir.html",
     },
+    # Onde a convocação será publicada e quem assina (215): a conferência, a correção no cartão e a
+    # página de publicação da `149`.
+    "interface/grupos/lugar-da-publicacao.css": {
+        "convocacao.html",
+        "convocacao_conferir.html",
+        "publicacao_de_convocados.html",
+    },
     "interface/grupos/lista-exigida.css": {"inscricao_detalhe.html", "mesa_inscricao.html"},
     # A coluna das três telas que conduzem um recorte (polimento de 11/11).
     "interface/grupos/conducao-do-recorte.css": {
@@ -422,9 +429,10 @@ QUEM_CARREGA = {
             "visao-geral",
         )
     },
-    # A conferência antes de convocar os titulares (polish da 140), e a da agenda da Etapa (167),
-    # que o protótipo aprovado pôs na mesma moldura.
-    "interface/telas/convocacao-conferir.css": {"convocacao_conferir.html", "agenda_conferir.html"},
+    # A da agenda da Etapa (167), na moldura que era também a de convocar; a de convocar tem a dela
+    # desde a 215.
+    "interface/telas/convocacao-conferir.css": {"agenda_conferir.html"},
+    "interface/telas/conferencia-da-convocacao.css": {"convocacao_conferir.html"},
     # A convocação pelas perguntas de quem conduz (143): o passo da chamada e o aviso da pendência
     # são os mesmos na convocação e nos documentos de uma convocação, e a folha também.
     "interface/telas/convocacao.css": {"convocacao.html", "convocacao_documentos.html"},

@@ -86,7 +86,7 @@ def test_sem_complemento_o_gesto_passa_pela_conferencia_da_140(
     resposta = conferir_titulares(client, edital, previa(edital)["assinatura"])
 
     assert resposta.status_code == 200
-    assert "Confira antes de convocar" in resposta.content.decode()
+    assert "Confira e confirme. Nada foi gravado" in resposta.content.decode()
     assert Convocacao.objects.count() == 0
 
 
@@ -107,10 +107,10 @@ def test_com_complemento_a_previa_vem_antes_e_nao_pratica_nada(
     ).content.decode()
 
     assert Convocacao.objects.count() == 0
-    assert "Confira antes de convocar" in pagina
+    assert "Confira e confirme. Nada foi gravado" in pagina
     assert f"{p['fundamento']} Complemento: {COMPLEMENTO}" in pagina
     assert "Serão convocadas (2)" in pagina
-    assert "Convocar as 2" in pagina
+    assert "Convocar 2 pessoas" in pagina
 
 
 def test_confirmada_a_previa_o_candidato_le_o_mesmo_texto(client, seletor_ligado, cenario_da_tela):
@@ -223,7 +223,7 @@ def test_a_chamada_individual_com_complemento_confere_na_conferencia_da_chamada(
     pagina = resposta.content.decode()
     assert resposta.status_code == 200
     assert Convocacao.objects.count() == 0
-    assert "Confira antes de convocar" in pagina
+    assert "Confira e confirme. Nada foi gravado" in pagina
     assert html.unescape(f"{derivado} Complemento: {COMPLEMENTO}") in html.unescape(pagina)
     assert 'id="conferir-o-texto"' not in pagina
     client.post(url, {**campos_da_conferencia(resposta), "etapa": "confirmar"})

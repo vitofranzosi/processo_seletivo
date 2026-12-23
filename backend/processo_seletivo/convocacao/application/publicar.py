@@ -27,6 +27,7 @@ from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.convocacao.application.comunicar import COMUNICAR
 from processo_seletivo.convocacao.application.convocar import _edital_do_processo
+from processo_seletivo.convocacao.application.lugar import primeira_com_o_item
 from processo_seletivo.convocacao.application.selectors import (
     desfecho_de,
     envio_de,
@@ -581,6 +582,10 @@ def gravar_publicacao(
                 efeito=escolhida["linha"]["efeito"],
             )
         )
+    # De qual publicação o item vem, quando já declarado sob esta versão (215, FR-11917).
+    # Lido antes de gravar os vínculos deste ato, para que ele não se cite.
+    primeira = primeira_com_o_item(edital=edital, versao=versao, item=declaracao)
+    como_na_primeira = f", como na {dominio.titulo(primeira.numero)}" if primeira else ""
     ConvocacaoPublicada.objects.bulk_create(vinculos)
     _gravar_documento(ato, conteudo)
     auditar(
@@ -594,7 +599,11 @@ def gravar_publicacao(
             f"{dominio.titulo(numero).capitalize()} do Edital {edital.number}/{edital.year} "
             f"publicada no GPS: {previa['convoca']} convocada(s) por ela e "
             f"{previa['divulga']} divulgada(s). "
-            + (f"Veículo declarado: {declaracao}." if declaracao else "Nenhuma convocada.")
+            + (
+                f"Veículo declarado: {declaracao}{como_na_primeira}."
+                if declaracao
+                else "Nenhuma convocada."
+            )
         ),
         idempotency_key=idempotency_key,
     )

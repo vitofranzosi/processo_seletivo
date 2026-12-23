@@ -74,7 +74,7 @@ def test_a_confirmacao_convoca_cada_titular_e_comunica_cada_um(cenario_do_77, ge
     assert {c.especie for c in convocacoes} == {nomes.VAGA_INICIAL}
     assert {c.vencimento for c in convocacoes} == {VENCIMENTO}
     for convocacao in convocacoes:
-        assert convocacao.fundamento.startswith("Convocação para vaga inicial no Edital nº")
+        assert convocacao.fundamento.startswith("Convocação para vaga inicial: ")
         assert convocacao.fundamento.endswith("Complemento: No interesse da Administração.")
         assert convocacao.criado_por == gestor.subject
 

@@ -1,6 +1,7 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Convocação — quem foi chamado e o que respondeu{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/grupos/lugar-da-publicacao.css' %}">
 <link rel="stylesheet" href="{% estatico 'interface/telas/convocacao.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Convocação</span></nav>{% endblock %}
 {% block conteudo %}
@@ -54,6 +55,7 @@ A mensagem de sucesso nomeia **o ato praticado**, e nao "deu certo". Foi o defei
 {% endcomment %}
 {% if resultado %}
 {% if acao == "correcao" %}<p class="sucesso" role="status" tabindex="-1">Convocação de {{ resultado.protocolo }} corrigida. O vencimento passou de {{ resultado.vencimentoAnterior }} para {{ resultado.vencimentoNovo }}: o prazo foi {{ resultado.efeito }}. A convocação anterior continua legível no histórico. {% include "interface/_resultado_da_comunicacao.html" %}</p>
+{% elif resposta %}{% include "interface/_resposta_da_convocacao.html" %}
 {% elif acao == "convocacao" %}<p class="sucesso" role="status" tabindex="-1">Convocação praticada. O ato é imutável; corrigi-lo é sucedê-lo com motivo, e a anterior continua legível. {% include "interface/_resultado_da_comunicacao.html" %}</p>
 {% elif acao == "titulares" %}<p class="sucesso" role="status" tabindex="-1">{{ resultado.convocadas|length }} {{ resultado.convocadas|length|plural:"convocação praticada,convocações praticadas" }} num ato só, uma por pessoa. {% include "interface/_resultado_da_comunicacao.html" %}</p>
 {% elif acao == "pendentes" %}<p class="sucesso" role="status" tabindex="-1">{% include "interface/_resultado_da_comunicacao.html" %}</p>
@@ -215,7 +217,7 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
     <input type="hidden" name="alcance" value="{{ titulares.assinatura }}">
     {% comment %} A comunicação e o fundamento entram no cartão (polimento de 11/11): são parte do que se confere antes do botão, e soltos entre a lista e o formulário eram uma terceira largura. {% endcomment %}
     <dl class="ficha-do-ato">
-      <dt>Comunicação</dt><dd>{% if titulares.forma == "PUBLICATION" %}Por publicação — o prazo corre da publicação, que você registra depois{% else %}Por mensagem individual, enviada a cada pessoa no mesmo ato{% endif %} <span class="ajuda">(do Edital publicado, Perfil deste recorte)</span></dd>
+      <dt>Comunicação</dt><dd>{% if titulares.forma == "PUBLICATION" %}Por publicação. Na conferência você diz onde, e o prazo corre dela{% else %}Por mensagem individual, enviada a cada pessoa no mesmo ato{% endif %} <span class="ajuda">(do Edital publicado, Perfil deste recorte)</span></dd>
       <dt>O candidato lerá este fundamento</dt><dd>{{ titulares.fundamento }} <span class="ajuda">(derivado do Edital e dos atos deste recorte)</span></dd>
     </dl>
     <p><strong>Convocar é irreversível.</strong> Nasce uma convocação por pessoa, imutável e com o seu nome como autor; corrigir qualquer uma é sucedê-la com motivo, uma a uma.</p>
@@ -265,10 +267,10 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
       <input type="text" id="publicacao-pendentes" name="referencia_da_publicacao" required aria-describedby="ajuda-publicacao-pendentes">
       <span class="ajuda" id="ajuda-publicacao-pendentes">O sistema não publica no site do certame. Publique a lista acima e diga onde e quando — por exemplo, “site do Cefor, 13/09/2026”. O prazo de todas corre a partir dela.</span>
     </p>
-    {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade publicacao=False registro=True sufixo="pendentes" %}
+    {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade registro=True sufixo="pendentes" %}
     <p class="acoes"><button type="submit" class="botao">Registrar a publicação {{ pendentes.linhas|length|plural:"da,das" }} {{ pendentes.linhas|length }} e divulgar no GPS</button></p>
     {% else %}
-    {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade publicacao=False sufixo="reenvio" %}
+    {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade sufixo="reenvio" %}
     <p class="acoes"><button type="submit" class="botao">Enviar {{ pendentes.linhas|length }} {{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} e publicar a relação</button></p>
     {% endif %}
   </form>

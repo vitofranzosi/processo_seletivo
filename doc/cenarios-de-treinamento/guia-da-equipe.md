@@ -383,8 +383,9 @@ emitidas, ninguém convocado.
 
 1. Abra a convocação do marco "Classificação final".
 2. Em "Chamar uma pessoa da fila", escolha a primeira pessoa, informe o prazo e clique em "Conferir
-   antes de convocar". Leia a conferência — a espécie, o fundamento, o e-mail e o prazo — e só então
-   confirme. Nada é gravado nem enviado antes da confirmação.
+   antes de convocar". Leia a conferência — quem, qual vaga, por quê, até quando, o que a pessoa
+   recebe e o que acontece ao confirmar — e só então confirme. Se a conferência pedir quem assina a
+   publicação, escolha a autoridade. Nada é gravado nem enviado antes da confirmação.
 3. Confira, na tela da convocação, que a comunicação saiu no mesmo ato da confirmação.
 4. Confira a lista de documentos pedida a ela. A autodeclaração étnico-racial é só da cota: para
    quem concorre na ampla, ela não aparece na lista.

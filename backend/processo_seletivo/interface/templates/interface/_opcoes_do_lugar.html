@@ -1,0 +1,23 @@
+{% comment %}
+As duas opções de onde publicar (215, FR-11910, FR-11911, UX-3504). Cada uma diz a consequência, e o
+campo é só o da marcada: quem esconde o da outra é a folha, e quem decide é o servidor.
+
+**O item não leva `required`** (R-003): oculto na outra opção, ele impediria o envio sem que o
+navegador conseguisse mostrar o motivo. Recebe: `lugar`, `sufixo` e `recusa_do_campo`.
+{% endcomment %}
+<fieldset class="opcoes opcoes-do-lugar"{% if recusa_do_campo.campo == "veiculo" %} aria-describedby="recusa-lugar-{{ sufixo }}"{% endif %}>
+  <legend>Onde o Edital manda publicar a convocação? <span class="obrigatorio" aria-hidden="true">*</span></legend>
+  {% if recusa_do_campo.campo == "veiculo" %}<p class="recusa" id="recusa-lugar-{{ sufixo }}">Marque uma das duas opções.</p>{% endif %}
+  <p class="opcao"><input type="radio" id="lugar-gps-{{ sufixo }}" name="veiculo" value="GPS"{% if lugar.marcado == "GPS" %} checked{% endif %}{% if recusa_do_campo.campo == "veiculo" %} autofocus{% endif %}>
+    <label for="lugar-gps-{{ sufixo }}"><strong>Na página desta seleção, no GPS</strong> <span>Publica agora, e o prazo começa a contar.</span></label></p>
+  <div class="dependentes so-no-gps">
+    <p class="campo">
+      <label for="item-{{ sufixo }}">Item do Edital que diz isso <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <input type="text" id="item-{{ sufixo }}" name="declaracao_do_veiculo" value="{{ lugar.item }}" aria-required="true" aria-describedby="ajuda-item-{{ sufixo }}{% if recusa_do_campo.campo == "declaracao_do_veiculo" %} recusa-item-{{ sufixo }}" aria-invalid="true" autofocus{% else %}"{% endif %} placeholder="por exemplo, item 7.2">
+      {% if recusa_do_campo.campo == "declaracao_do_veiculo" %}<span class="recusa" id="recusa-item-{{ sufixo }}">Informe o item do Edital.</span>{% endif %}
+      <span class="ajuda" id="ajuda-item-{{ sufixo }}">Fica gravado no ato. As próximas convocações deste Edital já trazem a resposta.</span>
+    </p>
+  </div>
+  <p class="opcao"><input type="radio" id="lugar-fora-{{ sufixo }}" name="veiculo" value="EXTERNO"{% if lugar.marcado == "EXTERNO" %} checked{% endif %}>
+    <label for="lugar-fora-{{ sufixo }}"><strong>Em outro lugar, como o site do campus</strong> <span>Você publica lá e registra aqui depois.</span></label></p>
+</fieldset>

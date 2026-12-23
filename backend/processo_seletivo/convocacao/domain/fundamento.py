@@ -16,19 +16,17 @@ from processo_seletivo.convocacao.domain import nomes
 
 _POR_ESPECIE = {
     nomes.VAGA_INICIAL: (
-        "Convocação para vaga inicial no {edital}, {recorte}: a posição da pessoa na ordem de "
-        "classificação vigente está dentro das vagas que a apuração de ocupação emitida em {data} "
-        "considerou, na faixa vigente deste recorte."
+        "Convocação para vaga inicial: {vaga}, lista {lista}, {edital}. A pessoa está dentro do "
+        "número de vagas, na ordem de classificação, conforme a apuração de vagas de {data}."
     ),
     nomes.SUPLENCIA: (
-        "Convocação para vaga que vagou no {edital}, {recorte}: a pessoa é chamada, na ordem de "
-        "classificação vigente, para vaga que a apuração de ocupação emitida em {data} registra "
-        "como faltante."
+        "Convocação para vaga disponível: {vaga}, lista {lista}, {edital}. A chamada segue a ordem "
+        "de classificação e a apuração de vagas de {data}."
     ),
     nomes.PARA_REGULARIZAR: (
-        "Convocação para regularizar o indeferimento no {edital}, {recorte}: a faixa vigente "
-        "alcançou a pessoa, o Resultado dela está indeferido, e a apuração de ocupação emitida em "
-        "{data} registra vaga faltante."
+        "Convocação para regularizar o indeferimento: {vaga}, lista {lista}, {edital}. A pessoa "
+        "foi alcançada pela ordem de classificação, e há vaga disponível na apuração de vagas de "
+        "{data}."
     ),
 }
 
@@ -39,9 +37,15 @@ NAO_ATENDIMENTO = (
 )
 
 
-def da_convocacao(*, especie, edital, recorte, data_da_apuracao):
-    """O texto derivado, sem complemento. `data_da_apuracao` já vem formatada em data local."""
-    return _POR_ESPECIE[especie].format(edital=edital, recorte=recorte, data=data_da_apuracao)
+def da_convocacao(*, especie, edital, vaga, lista, data_da_apuracao):
+    """O texto derivado, sem complemento. `data_da_apuracao` já vem formatada em data local.
+
+    `vaga` e `lista` são os nomes públicos, os mesmos da relação publicada (215, FR-11950): quem lê
+    é a pessoa convocada, e "recorte" e "linha geral do quadro" eram palavras de quem conduz.
+    """
+    return _POR_ESPECIE[especie].format(
+        edital=edital, vaga=vaga, lista=lista, data=data_da_apuracao
+    )
 
 
 def do_nao_atendimento(*, edital, recorte):

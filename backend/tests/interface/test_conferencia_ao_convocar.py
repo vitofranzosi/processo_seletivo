@@ -6,6 +6,7 @@ complemento digitado. O que estes casos prendem é o que o usuário exigiu: a pr
 nenhum, a confirmação uma vez só, a recusa do que mudou, e a autorização de sempre.
 """
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -31,6 +32,8 @@ from tests.interface.test_convocacao_em_fluxo import (
     postar_titulares,
     previa,
 )
+
+CONFERENCIA = "Confira e confirme. Nada foi gravado"
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -93,7 +96,7 @@ def test_a_conferencia_nao_envia_nao_convoca_e_nao_grava_nada(
     conferir_titulares(client, edital, previa(edital)["assinatura"], etapa="conferir")
 
     assert primeira.status_code == 200
-    assert "Confira antes de convocar" in primeira.content.decode()
+    assert CONFERENCIA in primeira.content.decode()
     assert _fotografia(client) == antes
     assert antes["convocacoes"] == 0
     assert mail.outbox == []
@@ -110,21 +113,23 @@ def test_a_conferencia_diz_quem_o_texto_o_prazo_e_quem_fica_de_fora(
     pagina = conferir_titulares(client, edital, p["assinatura"]).content.decode()
 
     for pessoa in p["pessoas"]:
-        assert f"{pessoa['protocolo']} — {pessoa['nome']} · para vaga inicial" in pagina
-    assert "Serão convocadas (2), para vaga inicial" in pagina
-    assert "A espécie vem da posição na fila" in pagina
+        assert f"{pessoa['protocolo']} — {pessoa['nome']}" in pagina
+    assert "Serão convocadas (2)" in pagina
+    # Desde a `215`, o motivo em palavras correntes, com a origem (FR-11902, FR-11903).
+    assert "Vagas iniciais" in pagina and "Calculado da classificação" in pagina
     assert p["fundamento"] in pagina
     assert "Assunto:" in pagina
     assert LINK_NA_CONFERENCIA in pagina
     assert "Prazo para atender: até" in pagina
-    assert "informado neste ato" in pagina
+    assert "Informado por você" in pagina
     assert "Fica de fora (1)" in pagina
     assert f"{p['parada']['protocolo']} — {p['parada']['nome']}" in pagina
     assert "é suplente" in pagina
-    # Desde a `159`, o botão diz também a publicação da relação (FR-6803).
-    assert "Convocar as 2, enviar 2 mensagens e publicar a relação" in pagina
-    assert "Cancelar e voltar" in pagina
-    assert 'class="consequencias irreversivel"' in pagina
+    # Desde a `215`, o botão diz o envio, e a relação está nas consequências (FR-11930, FR-11931).
+    assert "Convocar 2 pessoas e enviar 2 mensagens" in pagina
+    assert "A relação de quem recebeu vai para a página pública" in pagina
+    assert ">Cancelar</a>" in pagina
+    assert 'class="marca-irreversivel"' in pagina
 
 
 def test_sem_vencimento_a_conferencia_diz_a_falta_e_o_que_a_mensagem_dira(
@@ -138,9 +143,10 @@ def test_sem_vencimento_a_conferencia_diz_a_falta_e_o_que_a_mensagem_dira(
         client, edital, previa(edital)["assinatura"], vencimento=""
     ).content.decode()
 
-    assert "Nenhum vencimento informado." in pagina
+    assert "Nenhum vencimento informado" in pagina
     assert "o prazo para atender é o que o Edital publica" in pagina
-    assert "cancele, volte e informe-o" in pagina
+    # Informá-lo é na própria página (215, FR-11934).
+    assert "Alterar o prazo" in pagina and 'name="vencimento"' in pagina
 
 
 def test_confirmada_a_conferencia_o_ato_acontece_como_hoje(client, seletor_ligado, cenario_da_tela):
@@ -153,9 +159,7 @@ def test_confirmada_a_conferencia_o_ato_acontece_como_hoje(client, seletor_ligad
     assert resposta.status_code == 302
     assert Convocacao.objects.count() == 2
     assert len(mail.outbox) == 2
-    assert (
-        "2 convocações praticadas num ato só" in client.get(resposta["Location"]).content.decode()
-    )
+    assert "2 convocações feitas" in client.get(resposta["Location"]).content.decode()
 
 
 def test_a_mensagem_conferida_e_a_que_sai(client, seletor_ligado, cenario_da_tela, gestor):
@@ -192,7 +196,7 @@ def test_cancelar_volta_a_tela_do_mesmo_recorte(client, seletor_ligado, cenario_
     pagina = conferir_titulares(client, edital, previa(edital)["assinatura"]).content.decode()
 
     volta = reverse("interface:convocacao", args=[edital.id, MARCO])
-    assert f'<a href="{volta}" class="acao">Cancelar e voltar</a>' in pagina
+    assert f'<a href="{volta}" class="acao">Cancelar</a>' in pagina
 
 
 def test_por_publicacao_a_conferencia_nao_promete_envio(
@@ -207,12 +211,12 @@ def test_por_publicacao_a_conferencia_nao_promete_envio(
 
     pagina = conferir_titulares(client, edital, previa(edital)["assinatura"]).content.decode()
 
-    assert "Nenhuma mensagem sai neste ato" in pagina
+    assert "Nenhum e-mail sai sozinho" in pagina
     assert "Assunto:" not in pagina
-    # Desde a `159`, um botão por veículo, nenhum presumido (FR-6808): o de fora do GPS não
-    # promete envio, e o do GPS publica.
-    assert "Convocar as 2 (a publicação será registrada depois)</button>" in pagina
-    assert "Convocar as 2 e publicar no GPS</button>" in pagina
+    # Desde a `215`, um botão só, e o lugar é a opção marcada — nenhuma, no primeiro ato (FR-11910).
+    assert pagina.count('value="confirmar"') == 1
+    assert "Convocar 2 pessoas" in pagina
+    assert not re.search(r'name="veiculo"[^>]*checked', pagina)
     assert "enviar 2 mensagens" not in pagina
 
 
@@ -233,7 +237,7 @@ def test_a_confirmacao_repetida_nao_duplica_nada(client, seletor_ligado, cenario
     assert ComunicacaoEmitida.objects.count() == 2
     assert len(mail.outbox) == 2
     # O que a segunda resposta diz é o desfecho do primeiro clique, e não uma recusa.
-    assert "2 convocações praticadas num ato só" in client.get(segunda["Location"]).content.decode()
+    assert "2 convocações feitas" in client.get(segunda["Location"]).content.decode()
 
 
 def test_a_confirmacao_carrega_a_chave_e_o_alcance_da_tela(client, seletor_ligado, cenario_da_tela):
@@ -292,7 +296,7 @@ def test_confirmar_sem_o_resumo_abre_a_conferencia(client, seletor_ligado, cenar
     resposta = conferir_titulares(client, edital, previa(edital)["assinatura"], etapa="confirmar")
 
     assert resposta.status_code == 200
-    assert "Confira antes de convocar" in resposta.content.decode()
+    assert CONFERENCIA in resposta.content.decode()
     assert Convocacao.objects.count() == 0
     assert mail.outbox == []
 
@@ -340,7 +344,7 @@ def test_quem_nao_pode_convocar_continua_recusado(
     )
 
     assert conferencia.status_code == confirmacao.status_code == 403
-    assert "Confira antes de convocar" not in conferencia.content.decode()
+    assert CONFERENCIA not in conferencia.content.decode()
     assert Convocacao.objects.count() == 0
     assert mail.outbox == []
 

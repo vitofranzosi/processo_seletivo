@@ -1,201 +1,158 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Conferir — {% if chamada %}Convocar uma pessoa{% else %}Convocar os titulares{% endif %}{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/aviso.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/convocacao-conferir.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/aviso.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/lugar-da-publicacao.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/conferencia-da-convocacao.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ destino }}">Convocação</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
-A conferência antes de convocar os titulares (140, FR-4800 a FR-4818, UX-330 a UX-332).
+A conferência antes de convocar (140, 152, 159), com uma decisão e um botão (215).
 
-**Esta página não grava nada** (FR-4807): ela é a resposta do próprio pedido, e não um
-redirecionamento com portador na sessão, como a conferência de texto da `125`. Recarregá-la pede a
-prévia de novo. As peças são as de `marco_conferir.html` — o ato irreversível em destaque, os grupos
-com título e contagem, e "Cancelar e voltar" —, e a mensagem usa a moldura da prévia dos avisos
-(066), que já mostra texto de e-mail como sai.
+**Esta página não grava nada** (FR-4807): ela é a resposta do próprio pedido. Recarregá-la pede a
+prévia de novo. A confirmação leva a chave, o alcance e o resumo do que foi mostrado (FR-4808).
 
-**A confirmação leva o que a tela da convocação emitiu**, intacto: a chave de idempotência e a
-assinatura do alcance (FR-4808). O resumo do texto é desta conferência (FR-4809).
+**A ordem é a das perguntas de quem confirma** (215, FR-11900): quem, vaga, por quê e até quando; onde
+sai e o que a pessoa recebe; o que acontece no clique. Uma página para uma pessoa, para regularizar e
+para os titulares.
 
-**A ordem é a das perguntas de quem confirma** (polish da conferência): quem entra, quem fica de
-fora, o prazo e o que cada pessoa lê, e o que acontece no clique — esta frase ao lado do botão, e
-não no alto, a dois mil pixels dele. A mensagem inteira continua na página, recolhida: aberta, ela
-ocupava metade da conferência — e abre sozinha quando o texto mudou desde a prévia, que é quando
-reler é o passo. O texto que sai não muda; muda só o quanto dele fica à vista.
-
-**A chamada de uma pessoa usa esta mesma página** (152, R-008, UX-530): a da fila e a para
-regularizar. Mudam o grupo ("Será convocada", com a espécie e de onde ela vem), "Passa à frente de"
-no lugar de "Fica de fora", o Resultado que a regularização sucede, e o endereço do formulário. A
-chave e os campos da tela da convocação viajam intactos; a pessoa e o vencimento não se editam aqui.
+**O que depende do lugar está sempre no HTML e aparece por CSS** (R-002): `so-no-gps`, `so-fora` e
+`sem-lugar`, conforme o rádio marcado. Quem decide é o servidor; a folha só mostra.
 {% endcomment %}
-<h1>Confira antes de convocar</h1>
-<div class="tela-da-conferencia">
-
 {% if conferencia.recusa %}
+<h1>Convocar</h1>
 <p class="sub">{% if chamada %}Convocar uma pessoa{% else %}Convocar os titulares{% endif %} — {{ rotulo_do_recorte }}, {{ rotulo_do_edital }}</p>
 <p class="erro" role="alert" tabindex="-1" autofocus><strong>Não é possível convocar agora:</strong> {{ conferencia.recusa.detalhe }}</p>
 <p><a href="{{ destino }}" class="acao">Voltar à convocação</a></p>
 {% else %}
-<p class="sub">{% if chamada %}Convocar uma pessoa{% else %}Convocar os titulares{% endif %}. Nada foi gravado nem enviado até aqui: a operação acontece quando você confirmar, no fim desta página.</p>
-{% if erro %}<p class="aviso" role="alert" tabindex="-1" autofocus>{{ erro }}</p>{% endif %}
-{% comment %} A recusa que se corrige aqui fica aqui, no campo e com o preenchido (auditoria de 23/12/2026, D2). {% endcomment %}
+<h1>{% if chamada %}Convocar {{ quem }}{% if conferencia.resultado %} para regularizar{% endif %}{% else %}Convocar os titulares{% endif %}</h1>
+<p class="sub">Confira e confirme. Nada foi gravado nem enviado até aqui.</p>
+{% if texto_mudou %}<p class="aviso" role="alert" tabindex="-1" autofocus>{{ texto_mudou }}</p>{% endif %}
 {% if recusa_do_campo %}<p class="erro" role="alert"><strong>Nada foi convocado nem publicado.</strong> {{ recusa_do_campo.detalhe }}</p>{% endif %}
+{% if conferencia.prazo.curto %}<p class="aviso" role="status"><strong>Prazo de {{ conferencia.prazo.tempo }}.</strong> Confira se é isso que o Edital manda. Para mudar, use «Alterar o prazo».</p>{% endif %}
 
-{% if chamada %}
-<section aria-labelledby="convocadas-titulo" class="consequencias irreversivel">
-  <h2 id="convocadas-titulo">Será convocada, {{ conferencia.especie_por_extenso }}</h2>
-  <dl class="fatos-da-operacao">
-    <div><dt>Edital</dt><dd>{{ rotulo_do_edital }}</dd></div>
-    <div><dt>Perfil e recorte</dt><dd>{{ rotulo_do_recorte }}</dd></div>
-    <div><dt>Chamada</dt><dd>{{ conferencia.especie_por_extenso|capfirst }}</dd></div>
-    <div><dt>Comunicação</dt><dd>{% if conferencia.publicacao %}Por publicação: no GPS, nesta confirmação, ou fora dele, registrada depois{% else %}Uma mensagem a esta pessoa, no mesmo ato{% endif %}</dd></div>
-  </dl>
-  <ol class="convocadas"><li>{{ conferencia.pessoa.protocolo }} — {{ conferencia.pessoa.nome }} · {{ conferencia.pessoa.posicao }}ª {% if conferencia.especie == "PARA_REGULARIZAR" %}na ordem dos indeferidos{% else %}na fila{% endif %}</li></ol>
-  <p class="ajuda">A espécie vem da posição: {{ conferencia.origem_da_especie }}.</p>
-  {% if conferencia.resultado %}
-  <p>Regulariza o Resultado indeferido em {{ conferencia.resultado.em|date:"d/m/Y" }}: {{ conferencia.resultado.motivo }}</p>
-  {% endif %}
-</section>
-
-{% if conferencia.passa_a_frente_de %}
-<section aria-labelledby="fora-titulo" class="consequencias fora-da-operacao">
-  <h2 id="fora-titulo">Passa à frente de ({{ conferencia.passa_a_frente_de|length }})</h2>
-  <ul>{% for pessoa in conferencia.passa_a_frente_de %}<li><strong>{{ pessoa.protocolo }} — {{ pessoa.nome }}</strong></li>{% endfor %}</ul>
-  <p class="ajuda">Ainda sem convocação, e antes dela na ordem. A exceção fica registrada na trilha, com o fundamento deste ato.</p>
-</section>
-{% endif %}
-{% else %}
-<section aria-labelledby="convocadas-titulo" class="consequencias irreversivel">
-  <h2 id="convocadas-titulo">{% if conferencia.pessoas|length == 1 %}Será convocada (1){% else %}Serão convocadas ({{ conferencia.pessoas|length }}){% endif %}, para vaga inicial</h2>
-  <dl class="fatos-da-operacao">
-    <div><dt>Edital</dt><dd>{{ rotulo_do_edital }}</dd></div>
-    <div><dt>Perfil e recorte</dt><dd>{{ rotulo_do_recorte }}</dd></div>
-    <div><dt>Chamada</dt><dd>Titulares, para vaga inicial</dd></div>
-    <div><dt>Comunicação</dt><dd>{% if conferencia.publicacao %}Por publicação: no GPS, nesta confirmação, ou fora dele, registrada depois{% else %}Uma mensagem a cada pessoa, no mesmo ato{% endif %}</dd></div>
-  </dl>
-  <ol class="convocadas">{% for pessoa in conferencia.pessoas %}<li>{{ pessoa.protocolo }} — {{ pessoa.nome }} · para vaga inicial{% if pessoa.razao_do_grupo %}<br><span class="ajuda">{{ pessoa.razao_do_grupo }}</span>{% endif %}</li>{% endfor %}</ol>
-  <p class="ajuda">A espécie vem da posição na fila: {{ conferencia.pessoas|length|plural:"está,estão" }} entre as vagas da apuração vigente.</p>
-</section>
-
-<section aria-labelledby="fora-titulo" class="consequencias fora-da-operacao">
-  {% if conferencia.fora %}
-  <h2 id="fora-titulo">{% if conferencia.fora|length == 1 %}Fica de fora (1){% else %}Ficam de fora ({{ conferencia.fora|length }}){% endif %}</h2>
-  <ul>{% for item in conferencia.fora %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}</li>{% endfor %}</ul>
-  {% else %}
-  <h2 id="fora-titulo">Fica de fora</h2>
-  <p>Ninguém fica de fora desta operação.</p>
-  {% endif %}
-</section>
-
-{% endif %}
-
-{% if conferencia.desistencias_anteriores %}
-{% comment %} Desistência que valeu só na lista dela, anterior à regra do curso inteiro (208, FR-11207): avisa, e não impede. {% endcomment %}
-<section aria-labelledby="desistencia-anterior" class="consequencias">
-  <h2 id="desistencia-anterior">Já houve desistência neste curso</h2>
-  <ul>{% for aviso in conferencia.desistencias_anteriores %}<li>{{ aviso.frase }}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-<form method="post" action="{% url acao edital.id marco_id %}" class="confirmar">
+<form method="post" action="{% url acao edital.id marco_id %}" class="confirmar conferencia-da-convocacao">
   {% csrf_token %}
   {% include "interface/_enter_nao_pratica.html" %}
   {% for chave, valor in campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">
   {% endfor %}<input type="hidden" name="texto_conferido" value="{{ resumo }}">
+  <input type="hidden" name="versao" value="{{ versao.id }}">
+  <input type="hidden" name="vencimento_conferido" value="{{ prazo.conferido.vencimento }}">
+  <input type="hidden" name="evento_conferido" value="{{ prazo.conferido.evento }}">
 
-  <section aria-labelledby="texto-titulo" class="consequencias comunicacao-e-prazo">
-    <h2 id="texto-titulo">Prazo e o que cada pessoa lerá</h2>
-    <div class="colunas-da-comunicacao">
-      <div>
-        <dl class="dados-da-comunicacao">
-          <dt>Prazo</dt>
-          <dd>{{ conferencia.prazo.frase }}{% if not conferencia.prazo.informado %}<span class="ajuda">Se o Edital publica prazo para atender, cancele, volte e informe-o: ele corre {{ conferencia.canal.a_partir_de }}.</span>{% endif %}</dd>
-          <dt>No portal, como fundamento da convocação</dt>
-          <dd>{{ conferencia.fundamento }}{% if conferencia.pessoas.0.razao_do_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade de cada pessoa, como está na lista acima.</span>{% endif %}</dd>
-        </dl>
-        <p class="campo">
-          <label for="complemento-da-conferencia">Complemento do fundamento <span class="opcional">(opcional)</span></label>
-          <textarea id="complemento-da-conferencia" name="complemento" rows="2" aria-describedby="ajuda-complemento-da-conferencia">{{ complemento }}</textarea>
-          <span class="ajuda" id="ajuda-complemento-da-conferencia"><strong>Este texto será mostrado ao candidato.</strong> Entra depois do fundamento derivado{% if not chamada %}, igual em todas as convocações deste ato{% endif %}. Editou? Confira de novo antes de convocar.</span>
-        </p>
-      </div>
-      <div class="mensagens-da-conferencia">
-        {% if conferencia.publicacao %}
-        <h3>Comunicação</h3>
-        <p>Nenhuma mensagem sai neste ato.</p>
-        {% else %}
-        {% for mensagem in conferencia.mensagens %}
-        <h3>{% if conferencia.mensagens|length == 1 %}Na mensagem, enviada a {{ mensagem.pessoas|length|plural:"esta pessoa,cada uma" }}{% else %}Na mensagem para {{ mensagem.pessoas|join:", " }}{% endif %}</h3>
-        <p class="assunto"><strong>Assunto:</strong> {{ mensagem.assunto }}</p>
-        <details class="mensagem-inteira"{% if erro %} open{% endif %}>
-          <summary>Ler a mensagem inteira, como sai</summary>
-          <pre class="texto-do-aviso">{{ mensagem.corpo }}</pre>
-        </details>
-        {% endfor %}
-        <p class="ajuda">O texto é o do modelo que o envio usa. No lugar indicado, cada pessoa recebe o link da própria convocação.</p>
-        {% endif %}
-      </div>
+  <section aria-label="Resumo da convocação" class="consequencias resumo-da-convocacao">
+    <dl>
+      <div><dt>Quem</dt><dd><strong>{% if chamada %}{{ conferencia.pessoa.nome }}{% else %}{{ quantas }} {{ quantas|plural:"titular,titulares" }}{% endif %}</strong> {% if chamada %}Inscrição {{ conferencia.pessoa.protocolo }}{% else %}Um ato só, com uma convocação para cada pessoa.{% endif %}</dd></div>
+      <div><dt>Vaga</dt><dd><strong>{{ conferencia.publico.vaga }}</strong> {{ conferencia.publico.lista }} · {{ rotulo_do_edital }}</dd></div>
+      <div><dt>Por quê</dt><dd><strong>{{ conferencia.por_que.titulo }}</strong> {{ conferencia.por_que.posicao }}{% if conferencia.razao_do_grupo %} {{ conferencia.razao_do_grupo }}{% endif %}<span class="origem">{{ conferencia.por_que.origem }}</span></dd></div>
+      <div><dt>Prazo para atender</dt><dd><strong>{{ conferencia.prazo.frase }}</strong>{% if conferencia.prazo.informado %} Vence em {{ conferencia.prazo.tempo }}.<span class="origem">{{ conferencia.prazo.origem }}</span>{% else %}{% if not lugar %} A mensagem dirá que o prazo para atender é o que o Edital publica.{% endif %}<span class="origem">Nenhum vencimento informado</span>{% endif %}
+        <details class="alterar"{% if recusa_do_campo.campo == "vencimento" %} open{% endif %}><summary>Alterar o prazo</summary>
+          {% if recusa_do_campo.campo == "vencimento" %}<p class="recusa" id="recusa-do-prazo">{{ recusa_do_campo.detalhe }}</p>{% endif %}
+          {% include "interface/_vencimento_da_convocacao.html" with prefixo="da-conferencia" eventos=conferencia.eventos valor_vencimento=prazo.digitado.vencimento valor_evento=prazo.digitado.evento %}
+          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao" formnovalidate>Atualizar o prazo</button></p>
+        </details></dd></div>
+    </dl>
+    {% if not chamada %}
+    <div class="pessoas-do-ato">
+      <h2>{{ quantas|plural:"Será convocada,Serão convocadas" }} ({{ quantas }})</h2>
+      <ol>{% for pessoa in conferencia.pessoas %}<li>{{ pessoa.protocolo }} — {{ pessoa.nome }}{% if pessoa.razao_do_grupo %}<br><span class="ajuda">{{ pessoa.razao_do_grupo }}</span>{% endif %}</li>{% endfor %}</ol>
+      {% if conferencia.fora %}
+      <h2>{{ conferencia.fora|length|plural:"Fica de fora,Ficam de fora" }} ({{ conferencia.fora|length }})</h2>
+      <ul>{% for item in conferencia.fora %}<li><strong>{{ item.rotulo }}</strong> — {{ item.razao }}</li>{% endfor %}</ul>
+      {% else %}<p class="nota">Ninguém fica de fora deste ato.</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if conferencia.resultado %}<p class="caso-proprio"><strong>Regulariza o resultado indeferido em {{ conferencia.resultado.em|date:"d/m/Y" }}:</strong> {{ conferencia.resultado.motivo }}</p>{% endif %}
+    {% if conferencia.passa_a_frente_de %}
+    <div class="caso-proprio">
+      <strong>Passa à frente de ({{ conferencia.passa_a_frente_de|length }})</strong>
+      <ul>{% for pessoa in conferencia.passa_a_frente_de %}<li>{{ pessoa.protocolo }} — {{ pessoa.nome }}</li>{% endfor %}</ul>
+      <p>Ainda não foram chamadas, e vêm antes na ordem. A exceção fica registrada na trilha.</p>
+    </div>
+    {% endif %}
+    {% if conferencia.desistencias_anteriores %}
+    {% comment %} Desistência que valeu só na lista dela, anterior à regra do curso inteiro (208, FR-11207): avisa, e não impede. {% endcomment %}
+    <div class="caso-proprio">
+      <strong>Já houve desistência neste curso</strong>
+      <ul>{% for aviso in conferencia.desistencias_anteriores %}<li>{{ aviso.frase }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="duas-respostas">
+    <section aria-labelledby="onde-titulo" class="consequencias">
+      <h2 id="onde-titulo">Onde será publicada</h2>
+      {% if lugar %}
+      {% include "interface/_onde_sera_publicada.html" with escolha=escolha_da_autoridade sufixo="da-conferencia" %}
+      {% else %}
+      <p class="lugar-dito"><strong>Na página desta seleção, como informação</strong> A relação sai depois dos envios, só com as mensagens que saírem. O prazo corre do envio da mensagem, e não da publicação.</p>
+      {% if recusa_do_campo.campo == "autoridade" %}{% include "interface/_quem_assina.html" with escolha=escolha_da_autoridade sufixo="da-conferencia" obrigatoria=True recusada=True %}{% else %}{% include "interface/_quem_assina.html" with escolha=escolha_da_autoridade sufixo="da-conferencia" obrigatoria=True %}{% endif %}
+      {% endif %}
+      <details class="ler-mais"><summary>Ver o que fica público</summary>
+        <div>
+          <p><strong>{{ conferencia.publico.vaga }}</strong> — {{ conferencia.publico.lista }}<br>Prazo: {{ conferencia.prazo.frase|lower }}</p>
+          <ul>{% if chamada %}<li>{{ conferencia.pessoa.nome|upper }} · {{ conferencia.pessoa.protocolo }}</li>{% else %}{% for pessoa in conferencia.pessoas %}<li>{{ pessoa.nome|upper }} · {{ pessoa.protocolo }}</li>{% endfor %}{% endif %}</ul>
+          <p>Nada além disso: CPF, contato, explicação e documentos não aparecem.</p>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="recebe-titulo" class="consequencias">
+      <h2 id="recebe-titulo">{% if quantas == 1 %}O que a pessoa recebe{% else %}O que cada pessoa recebe{% endif %}</h2>
+      <dl class="canais">
+        <dt>E-mail</dt>
+        <dd>{% if not lugar %}A mensagem de convocação, enviada na confirmação. Ela é a convocação, e o prazo corre do envio.{% elif not avisos_ligados %}Nenhum. Os avisos por e-mail estão desligados nesta instalação.{% else %}<span class="so-no-gps">Nenhum e-mail sai sozinho. Depois de publicar, você pode enviar um aviso.</span><span class="so-fora">Nada agora. Depois de registrar a publicação, você pode enviar um aviso.</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
+        <dt>Área do candidato</dt>
+        <dd>{% if not lugar %}A convocação, o prazo e a explicação.{% else %}<span class="so-no-gps">A convocação, o prazo e a explicação, a partir da publicação.</span><span class="so-fora">Nada até o registro da publicação.</span><span class="sem-lugar">Depende de onde a convocação for publicada.</span>{% endif %}</dd>
+      </dl>
+      {% for mensagem in conferencia.mensagens %}
+      <details class="ler-mais"{% if texto_mudou %} open{% endif %}><summary>Ler a mensagem{% if conferencia.mensagens|length > 1 %} para {{ mensagem.pessoas|join:", " }}{% endif %}</summary>
+        <div><p><strong>Assunto:</strong> {{ mensagem.assunto }}</p>
+        <pre class="texto-do-aviso">{{ mensagem.corpo }}</pre>
+        <p>No lugar indicado, cada pessoa recebe o link da própria convocação.</p></div>
+      </details>
+      {% endfor %}
+      <details class="ler-mais"{% if texto_mudou or complemento %} open{% endif %}><summary>Ler a explicação, ou acrescentar uma frase</summary>
+        <div>
+          <p class="texto-da-explicacao">{{ conferencia.fundamento }}</p>
+          {% if conferencia.pessoas.0.razao_do_grupo %}<p>No fim, cada pessoa lê também a frase do grupo de prioridade dela, como está na lista acima.</p>{% endif %}
+          <p class="campo">
+            <label for="complemento-da-conferencia">Frase a acrescentar <span class="opcional">(opcional)</span></label>
+            <textarea id="complemento-da-conferencia" name="complemento" rows="2" aria-describedby="ajuda-complemento-da-conferencia">{{ complemento }}</textarea>
+            <span class="ajuda" id="ajuda-complemento-da-conferencia"><strong>Este texto será mostrado ao candidato</strong>{% if quantas != 1 %}, igual para todas as pessoas{% endif %}. Escreveu? Atualize e leia antes de confirmar.</span>
+          </p>
+          <p class="acoes"><button type="submit" name="etapa" value="conferir" class="acao" formnovalidate>Atualizar a explicação</button></p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <section aria-labelledby="ao-confirmar-titulo" class="consequencias ao-confirmar">
+    <div>
+      <h2 id="ao-confirmar-titulo">Ao confirmar <span class="marca-irreversivel">Irreversível</span></h2>
+      {% if lugar %}
+      <ol class="so-no-gps">
+        <li>{% if quantas == 1 %}A pessoa é convocada{% else %}As {{ quantas }} pessoas são convocadas{% endif %}, com o seu nome como autor.</li>
+        <li>A convocação vai para a página pública, e o prazo começa a contar.</li>
+        <li>Nenhum e-mail sai sozinho.</li>
+      </ol>
+      <ol class="so-fora">
+        <li>{% if quantas == 1 %}A pessoa é convocada{% else %}As {{ quantas }} pessoas são convocadas{% endif %}, com o seu nome como autor.</li>
+        <li>Nada é publicado, e nenhum e-mail sai.</li>
+        <li>A lista fica em «Publicações a registrar», à sua espera.</li>
+      </ol>
+      <p class="sem-lugar">Marque onde a convocação será publicada para ver o que acontece.</p>
+      {% else %}
+      <ol>
+        <li>{% if quantas == 1 %}A pessoa é convocada{% else %}As {{ quantas }} pessoas são convocadas{% endif %}, com o seu nome como autor.</li>
+        <li>{% if quantas == 1 %}Sai 1 mensagem{% else %}Saem {{ quantas }} mensagens{% endif %}, e o prazo começa no envio{% if quantas != 1 %} de cada uma{% endif %}.</li>
+        <li>A relação de quem recebeu vai para a página pública.</li>
+      </ol>
+      {% endif %}
+      <p class="nota">Para mudar algo depois, use «Corrigir esta convocação», com motivo.</p>
+    </div>
+    <div class="gestos">
+      <button type="submit" name="etapa" value="confirmar" class="botao perigoso"{% if not lugar and not escolha_da_autoridade.opcoes %} disabled{% endif %}>Convocar {{ quem }}{% if lugar %}<span class="so-no-gps">&nbsp;e publicar</span><span class="so-fora">&nbsp;sem publicar</span>{% elif quantas == 1 %} e enviar a mensagem{% else %} e enviar {{ quantas }} mensagens{% endif %}</button>
+      <a href="{{ destino }}" class="acao">Cancelar</a>
     </div>
   </section>
-
-  {% comment %}
-  **A publicação, nesta mesma conferência** (159, FR-6801 a FR-6804, FR-6808). O que será público, a
-  natureza, quando o prazo começa, a autoridade e — na forma por publicação — a declaração do veículo.
-  O veículo é o botão apertado, e nenhum dos dois é presumido (D-006).
-  {% endcomment %}
-  <section aria-labelledby="publicacao-titulo" class="consequencias publicacao-na-conferencia">
-    <h2 id="publicacao-titulo">Na página pública da seleção</h2>
-    <dl class="dados-da-comunicacao">
-      <dt>O que será público</dt>
-      <dd>{{ conferencia.publico.vaga }} — {{ conferencia.publico.lista }}: nome e protocolo {% if chamada %}da pessoa{% else %}de cada pessoa{% endif %}, e o prazo. Nada além: nem CPF, nem contato, nem fundamento, nem situação dos documentos.</dd>
-      {% if conferencia.publicacao %}
-      <dt>Publicar no GPS</dt>
-      <dd>A relação é publicada nesta confirmação como <strong>ato oficial de convocação</strong>: o prazo de cada pessoa começa no instante da publicação, e cada candidato passa a ver a sua convocação.</dd>
-      <dt>Publicação fora do GPS</dt>
-      <dd>A convocação aguarda o registro de onde e quando a lista foi publicada; o prazo começa nesse registro, e o registro divulga a relação no GPS, como informação.</dd>
-      {% else %}
-      <dt>Natureza</dt>
-      <dd><strong>Relação informativa</strong>, publicada logo depois dos envios, só com as mensagens que saírem. O prazo de cada pessoa começa no envio da mensagem dela, e não na publicação; quem tiver a mensagem falhada fica fora da relação, e a tela diz quem.</dd>
-      {% endif %}
-    </dl>
-    {% if escolha_da_autoridade.opcoes %}
-    <p class="campo">
-      <label for="autoridade-da-conferencia">Autoridade signatária da publicação <span class="obrigatorio" aria-hidden="true">*</span></label>
-      <select id="autoridade-da-conferencia" name="autoridade" required aria-required="true" aria-describedby="ajuda-autoridade-da-conferencia{% if recusa_do_campo.campo == "autoridade" %} recusa-autoridade-da-conferencia" aria-invalid="true" autofocus{% else %}"{% endif %}>
-        <option value="">— escolha a autoridade —</option>
-        {% for opcao in escolha_da_autoridade.opcoes %}<option value="{{ opcao.valor }}"{% if opcao.valor == autoridade_escolhida %} selected{% endif %}>{{ opcao.rotulo }}</option>{% endfor %}
-      </select>
-      {% if recusa_do_campo.campo == "autoridade" %}<span class="recusa" id="recusa-autoridade-da-conferencia">Escolha outra autoridade.</span>{% endif %}
-      <span class="ajuda" id="ajuda-autoridade-da-conferencia">Nome, cargo e ato de nomeação ficam gravados na publicação e impressos no documento.</span>
-    </p>
-    {% else %}
-    <p class="aviso" role="status">Nenhuma autoridade vigente para {{ escolha_da_autoridade.unidade }} hoje: sem quem assine a publicação, a convocação não pode ser confirmada aqui. Quem tem a permissão de gerir autoridades da unidade as cadastra.</p>
-    {% endif %}
-    {% if conferencia.publicacao %}
-    <p class="campo">
-      <label for="declaracao-da-conferencia">Onde o Edital admite a página pública do GPS como veículo <span class="opcional">(para publicar no GPS)</span></label>
-      <input type="text" id="declaracao-da-conferencia" name="declaracao_do_veiculo" value="{{ declaracao }}" required aria-required="true" aria-describedby="ajuda-declaracao-da-conferencia{% if recusa_do_campo.campo == "declaracao_do_veiculo" %} recusa-declaracao-da-conferencia" aria-invalid="true" autofocus{% else %}"{% endif %} placeholder="por exemplo, item 7.2 do Edital">
-      {% if recusa_do_campo.campo == "declaracao_do_veiculo" %}<span class="recusa" id="recusa-declaracao-da-conferencia">Informe o item do Edital.</span>{% endif %}
-      <span class="ajuda" id="ajuda-declaracao-da-conferencia">Exigida para publicar no GPS: a declaração fica gravada no ato e na trilha. Se o Edital manda publicar em outro lugar, use o segundo botão.</span>
-    </p>
-    {% endif %}
-  </section>
-
-  <div class="confirmacao-da-convocacao">
-    {% if chamada %}
-    <p>{% if conferencia.publicacao %}<strong>Ao confirmar, nasce uma convocação imutável</strong>, com você como autor, e nenhuma mensagem sai. Publicando no GPS, a publicação nasce junto e não se desfaz; fora dele, o candidato só vê a convocação depois do registro.{% else %}<strong>Ao confirmar, nasce uma convocação imutável</strong>, com você como autor; a mensagem sai no mesmo ato — e não volta —, e a relação vai para a página pública.{% endif %} Corrigir a convocação é sucedê-la com motivo.</p>
-    {% else %}
-    <p>{% if conferencia.publicacao %}<strong>Ao confirmar, nasce uma convocação imutável por pessoa</strong>, com você como autor, e nenhuma mensagem sai. Publicando no GPS, a publicação nasce junto e não se desfaz; fora dele, o candidato só vê a convocação depois do registro.{% else %}<strong>Ao confirmar, nasce uma convocação imutável por pessoa</strong>, com você como autor; a mensagem sai para cada uma — e não volta —, e a relação vai para a página pública.{% endif %} Corrigir uma convocação é sucedê-la com motivo, uma a uma.</p>
-    {% endif %}
-    <p class="salvar">
-      {% if conferencia.publicacao %}
-      <button type="submit" name="etapa" value="confirmar-gps" class="botao perigoso"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Convocar {{ sujeito }} e publicar no GPS</button>
-      <button type="submit" name="etapa" value="confirmar-externo" class="botao" formnovalidate>Convocar {{ sujeito }} (a publicação será registrada depois)</button>
-      {% else %}
-      <button type="submit" name="etapa" value="confirmar" class="botao perigoso"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>{{ rotulo_do_botao }}</button>
-      {% endif %}
-      <button type="submit" name="etapa" value="conferir" class="acao" formnovalidate>Conferir de novo</button>
-      <a href="{{ destino }}" class="acao">Cancelar e voltar</a>
-    </p>
-  </div>
 </form>
 {% endif %}
-</div>
 {% endblock %}

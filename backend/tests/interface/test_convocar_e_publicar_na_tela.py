@@ -82,9 +82,9 @@ def test_por_mensagem_a_conferencia_mostra_o_publico_e_a_confirmacao_publica(
     conferencia = client.post(endereco, dados)
 
     corpo = texto(conferencia)
-    assert "Na página pública da seleção" in corpo and "Relação informativa" in corpo
-    assert "nome e protocolo de cada pessoa" in corpo
-    assert "Convocar as 2, enviar 2 mensagens e publicar a relação" in corpo
+    assert "Na página desta seleção, como informação" in corpo
+    assert "Nada além disso: CPF, contato, explicação e documentos não aparecem" in corpo
+    assert "Convocar 2 pessoas e enviar 2 mensagens" in corpo
     assert 'name="autoridade"' in conferencia.content.decode()
     assert PublicacaoDeConvocados.objects.count() == 0, "a conferência não publica nada"
     resumo = re.search(r'name="texto_conferido" value="([^"]*)"', conferencia.content.decode())
@@ -108,7 +108,7 @@ def test_por_mensagem_a_conferencia_mostra_o_publico_e_a_confirmacao_publica(
     assert 'id="convocacoes-titulo"' in publica, "SC-2251: a relação está na página pública"
 
 
-def test_por_publicacao_dois_botoes_e_o_gps_publica_como_ato_oficial(
+def test_por_publicacao_o_lugar_marcado_publica_como_ato_oficial(
     client, seletor_ligado, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
 ):
     edital = montar(
@@ -125,9 +125,9 @@ def test_por_publicacao_dois_botoes_e_o_gps_publica_como_ato_oficial(
 
     conferencia = client.post(endereco, dados).content.decode()
 
-    assert 'value="confirmar-gps"' in conferencia and 'value="confirmar-externo"' in conferencia
-    assert "Convocar as 2 e publicar no GPS" in conferencia
-    assert "Convocar as 2 (a publicação será registrada depois)" in conferencia
+    assert 'name="veiculo" value="GPS"' in conferencia
+    assert 'name="veiculo" value="EXTERNO"' in conferencia
+    assert conferencia.count('value="confirmar"') == 1
     assert 'name="declaracao_do_veiculo"' in conferencia
     resumo = re.search(r'name="texto_conferido" value="([^"]*)"', conferencia).group(1)
 
@@ -135,7 +135,9 @@ def test_por_publicacao_dois_botoes_e_o_gps_publica_como_ato_oficial(
         endereco,
         {
             **dados,
-            "etapa": "confirmar-gps",
+            "etapa": "confirmar",
+            "veiculo": "GPS",
+            "versao": re.search(r'name="versao" value="([^"]*)"', conferencia).group(1),
             "texto_conferido": resumo,
             "autoridade": str(AUTORIDADE_DO_RESULTADO),
             "declaracao_do_veiculo": "item 7.2 do Edital",
@@ -146,7 +148,7 @@ def test_por_publicacao_dois_botoes_e_o_gps_publica_como_ato_oficial(
     [ato] = PublicacaoDeConvocados.objects.filter(edital=edital)
     assert ato.declaracao_do_veiculo == "item 7.2 do Edital"
     assert ConvocacaoPublicada.objects.filter(publicacao=ato, efeito="CONVOCA").count() == 2
-    assert "publicadas no GPS" in texto(client.get(confirmada["Location"]))
+    assert "2 convocações feitas e publicadas" in texto(client.get(confirmada["Location"]))
 
 
 def test_o_registro_externo_explica_a_divulgacao_e_nao_a_mensagem():
@@ -190,7 +192,7 @@ def test_a_chamada_de_uma_pessoa_confere_e_publica_no_gps_na_mesma_confirmacao(
 
     conferencia = client.post(endereco, dados).content.decode()
 
-    assert 'value="confirmar-gps"' in conferencia and 'name="autoridade"' in conferencia
+    assert 'name="veiculo" value="GPS"' in conferencia and 'name="autoridade"' in conferencia
     assert PublicacaoDeConvocados.objects.count() == 0, "a conferência não publica nada"
     especie = re.search(r'name="especie" value="([^"]*)"', conferencia).group(1)
     resumo = re.search(r'name="texto_conferido" value="([^"]*)"', conferencia).group(1)
@@ -200,7 +202,9 @@ def test_a_chamada_de_uma_pessoa_confere_e_publica_no_gps_na_mesma_confirmacao(
         {
             **dados,
             "especie": especie,
-            "etapa": "confirmar-gps",
+            "etapa": "confirmar",
+            "veiculo": "GPS",
+            "versao": re.search(r'name="versao" value="([^"]*)"', conferencia).group(1),
             "texto_conferido": resumo,
             "autoridade": str(AUTORIDADE_DO_RESULTADO),
             "declaracao_do_veiculo": "item 7.2 do Edital",
@@ -226,7 +230,9 @@ def confirmar_no_gps(client, endereco, dados, **campos_da_confirmacao):
         {
             **dados,
             **({"especie": especie.group(1)} if especie else {}),
-            "etapa": "confirmar-gps",
+            "etapa": "confirmar",
+            "veiculo": "GPS",
+            "versao": re.search(r'name="versao" value="([^"]*)"', conferencia).group(1),
             "texto_conferido": resumo,
             "autoridade": str(AUTORIDADE_DO_RESULTADO),
             **campos_da_confirmacao,
@@ -283,7 +289,7 @@ def test_a_recusa_fica_na_conferencia_com_o_preenchido_e_a_mesma_chave_conclui(
     recusada = confirmar_no_gps(client, endereco, dados, **campos_errados)
 
     corpo = recusada.content.decode()
-    assert recusada.status_code >= 400 and "Confira antes de convocar" in corpo
+    assert recusada.status_code >= 400 and "Confira e confirme. Nada foi gravado" in corpo
     assert Convocacao.objects.count() == PublicacaoDeConvocados.objects.count() == 0
     assert f'value="{dados["vencimento"]}"' in corpo and ">Ofício 12/2026.</textarea>" in corpo
     assert re.search(rf'name="{campo}"[^>]*aria-invalid="true"', corpo), "a recusa está no campo"

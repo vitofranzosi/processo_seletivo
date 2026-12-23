@@ -106,6 +106,12 @@ DA_019 = [
     # A `159`: a publicação no gesto de convocar diz o que fica público e quando o prazo começa.
     TEMPLATES / "_publicacao_no_gesto.html",
     TEMPLATES / "convocacao_conferir.html",
+    # A `215`: onde a convocação sai, quem assina, e a resposta depois do ato.
+    TEMPLATES / "_onde_sera_publicada.html",
+    TEMPLATES / "_opcoes_do_lugar.html",
+    TEMPLATES / "_quem_assina.html",
+    TEMPLATES / "_resposta_da_convocacao.html",
+    RAIZ / "convocacao/application/lugar.py",
     # A `152`: o seletor do desfecho e a nota "Ainda não cabem nesta chamada" deixaram de ser texto
     # do template. Os rótulos são os do modelo, e as razões, as frases dos predicados que o comando
     # também levanta: sem estas duas linhas, o que a tela diz ali escaparia da varredura.

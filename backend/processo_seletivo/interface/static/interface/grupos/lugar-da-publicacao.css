@@ -1,0 +1,43 @@
+/* Onde a convocação será publicada (215, UX-3504, R-002): na conferência, e na correção do cartão.
+
+   **A folha só mostra; quem decide é o servidor.** O que depende do lugar está sempre no HTML, e o
+   rádio marcado diz o que aparece. `display:none` tira também do leitor de tela, que ouve uma regra
+   só. Num navegador sem `:has`, os dois caminhos aparecem, e a recusa continua a do servidor. */
+form:has([name=veiculo]):not(:has([name=veiculo][value=GPS]:checked)) .so-no-gps{display:none}
+form:has([name=veiculo]):not(:has([name=veiculo][value=EXTERNO]:checked)) .so-fora{display:none}
+form:has([name=veiculo]:checked) .sem-lugar{display:none}
+
+.onde-sera-publicada{margin:0 0 .75rem}
+.lugar-dito{margin:0 0 .5rem;font-size:.9375rem}
+.lugar-dito>strong{display:block;font-size:1.0625rem}
+.origem{display:block;margin-top:.25rem;font-size:.8125rem;color:var(--texto-fraco)}
+/* Aberto o bloco de alterar, a resposta dita some: as opções passam a dizer o que vale. **E ele não
+   se recolhe mais**: recolhido, a página voltaria a dizer o lugar e o item de antes, com o formulário
+   enviando os novos. */
+.onde-sera-publicada:has(.alterar-o-lugar[open]) .lugar-dito,
+.alterar-o-lugar[open]>summary{display:none}
+
+.alterar{margin:.25rem 0 .75rem}
+.alterar>summary{display:inline-block;cursor:pointer;font-size:.8125rem;font-weight:600;
+  color:var(--verde-texto);text-decoration:underline;padding:.3rem 0}
+.alterar>.recusa,.opcoes-do-lugar>.recusa{color:var(--vermelho);font-size:.875rem;font-weight:600;
+  margin:.25rem 0 .5rem}
+
+/* A opção é uma linha inteira de clicar, com a consequência dela embaixo do nome. */
+.opcoes-do-lugar .opcao{align-items:flex-start;padding:.6rem .75rem;border:1px solid var(--borda);
+  border-radius:var(--raio-p)}
+.opcoes-do-lugar .opcao input[type=radio]{margin-top:.2rem;width:1.125rem;height:1.125rem;
+  accent-color:var(--verde)}
+.opcoes-do-lugar .opcao label{flex:1}
+.opcoes-do-lugar .opcao label strong{display:block}
+.opcoes-do-lugar .opcao label span{color:var(--texto-fraco);font-size:.875rem}
+.opcoes-do-lugar .opcao:has(input:checked){border-color:var(--verde);background:var(--verde-50);
+  box-shadow:inset 3px 0 0 var(--verde)}
+.opcoes-do-lugar .dependentes{margin:.6rem 0 .9rem 2.4rem}
+
+.quem-assina{margin:0 0 .75rem;font-size:.9375rem}
+.quem-assina>strong{display:block;font-size:.8125rem}
+.quem-assina>.recusa{display:block;color:var(--vermelho);font-size:.8125rem;font-weight:600}
+@media (max-width:40rem){
+  .opcoes-do-lugar .dependentes{margin-left:0}
+}

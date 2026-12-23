@@ -10138,6 +10138,8 @@ def convocacao(request, edital_id, marco_id):
     )
     sem_inscrito = (str(lista_id) if lista_id else None) in _recortes_sem_inscrito(edital, marco_id)
     pode_convocar = pode_emitir and intermediario is None
+    acao = request.session.pop("acao_da_convocacao", None)
+    resultado = request.session.pop("resultado_da_convocacao", None)
     # Quem desfecha confere (115, FR-3595); o membro alocado, só o Perfil da alocação.
     confere = pode_emitir or pode_conferir_documentos(ator, edital, perfil_id) is not None
     # **O índice responde perguntas, e não prioriza** (143, D-002): a ordem é fixa, e o próximo do
@@ -10258,8 +10260,23 @@ def convocacao(request, edital_id, marco_id):
                 # **Qual ato aconteceu, e não só que algo deu certo** (`UX-036`). Foi o defeito
                 # `E2E16-004` da `016`: três ações voltavam para a mesma tela com um aviso único, e
                 # quem acabara de desfechar lia "Apuração emitida".
-                "acao": request.session.pop("acao_da_convocacao", None),
-                "resultado": request.session.pop("resultado_da_convocacao", None),
+                "acao": acao,
+                "resultado": resultado,
+                "resposta": _resposta_da_convocacao(
+                    resultado,
+                    acao,
+                    leitura=leitura,
+                    aviso_da_chamada=lambda comunicacao: (
+                        reverse("interface:aviso-da-chamada", args=[edital.id, marco_id])
+                        + "?"
+                        + urlencode(
+                            {
+                                "comunicacao": comunicacao,
+                                **({"lista": lista_id} if lista_id else {}),
+                            }
+                        )
+                    ),
+                ),
                 "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
                 "erro": request.session.pop("erro_da_convocacao", None),
                 # A recusa por validade leva ao lugar que resolve (187, UX-1103).
@@ -11187,7 +11204,11 @@ def convocar_view(request, edital_id, marco_id):
     mais. Até a 152 elas eram praticadas e comunicadas no primeiro clique (achado 08 do estudo de
     11/11/2026). A correção (`120`) continua com a prévia assinada dela (FR-5823).
     """
-    from processo_seletivo.convocacao.application.fluxo import convocar_e_comunicar
+    from processo_seletivo.convocacao.application.fluxo import (
+        convocar_e_comunicar,
+        forma_vigente,
+    )
+    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -11226,6 +11247,16 @@ def convocar_view(request, edital_id, marco_id):
         if conferencia is not None:
             return conferencia
     try:
+        publicacao = _publicacao_do_formulario(request)
+        if correcao is not None:
+            # Na chamada, a conferência já perguntou (215, FR-11960).
+            _exigir_o_lugar(
+                publicacao,
+                forma_vigente(
+                    effective_version(edital_id=edital.id), _perfil_do_marco(edital, marco_id)
+                )
+                == FORMA_POR_PUBLICACAO,
+            )
         declarado = _serializavel(
             convocar_e_comunicar(
                 actor=ator,
@@ -11241,7 +11272,7 @@ def convocar_view(request, edital_id, marco_id):
                 complemento=request.POST.get("complemento") or "",
                 motivo=(request.POST.get("motivo") or "").strip(),
                 justifica_precedencia=bool(request.POST.get("justifica_precedencia")),
-                **_publicacao_do_formulario(request),
+                **publicacao,
                 idempotency_key=chave,
                 correlation_id=f"interface-convocacao-{edital_id}",
                 endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
@@ -11322,6 +11353,12 @@ def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
     return texto, 1, "Fundamento", "Corrigir a convocação"
 
 
+#: A confirmação da conferência (140, 152). Uma só: o lugar é a opção marcada, e não o botão (215).
+ETAPA_DE_CONFIRMAR = "confirmar"
+
+#: Ninguém disse onde a convocação por publicação será publicada (215, FR-11916).
+LUGAR_NAO_INFORMADO = "lugar_nao_informado"
+
 #: As recusas que se corrigem na própria conferência, e o campo de cada uma (auditoria de
 #: 23/12/2026, D2). A conferência volta com o que foi preenchido; antes, a pessoa caía no começo da
 #: tela da convocação e refazia tudo. As demais recusas são do recorte, que mudou, e voltam a ele.
@@ -11330,7 +11367,55 @@ _RECUSAS_DA_CONFERENCIA = {
     nomes_das_unidades.SIGNATARIO_OBRIGATORIO: "autoridade",
     nomes_das_unidades.AUTORIDADE_INDISPONIVEL: "autoridade",
     nomes_das_unidades.AUTORIDADE_FORA_DE_VIGENCIA: "autoridade",
+    LUGAR_NAO_INFORMADO: "veiculo",
 }
+
+#: As do prazo, que a conferência também edita (215, FR-11934, R-006).
+_RECUSAS_DO_PRAZO = {
+    "vencimento_com_duas_origens",
+    "evento_do_vencimento_inexistente",
+    "vencimento_anterior_ao_envio",
+}
+
+
+def _conferencia_com_o_prazo(request, compor):
+    """A conferência com o prazo digitado, ou com o último conferido e a recusa do digitado (215).
+
+    `compor(vencimento, evento_id)` devolve a conferência. O prazo se altera na própria página
+    (FR-11934, R-006), e um prazo inválido é recusado ali, no campo, com o resto como estava. Sem um
+    prazo já conferido — a página ainda não existe —, a recusa é a de sempre, com a volta.
+
+    Devolve `(conferencia, prazo, recusa)`: `prazo` traz o digitado, que volta ao campo, e o
+    conferido, que a página mostra e o formulário leva.
+    """
+    digitado = {
+        "vencimento": (request.POST.get("vencimento") or "").strip(),
+        "evento": (request.POST.get("evento") or "").strip(),
+    }
+    conferencia = compor(_instante_ou_none(digitado["vencimento"]), digitado["evento"])
+    recusa = conferencia["recusa"]
+    if (
+        recusa is not None
+        and recusa["codigo"] in _RECUSAS_DO_PRAZO
+        and "vencimento_conferido" in request.POST
+    ):
+        conferido = {
+            "vencimento": request.POST["vencimento_conferido"].strip(),
+            "evento": (request.POST.get("evento_conferido") or "").strip(),
+        }
+        anterior = compor(_instante_ou_none(conferido["vencimento"]), conferido["evento"])
+        if anterior["recusa"] is None:
+            erro = DomainError(recusa["codigo"], recusa["detalhe"], 422, campo="vencimento")
+            return anterior, {"digitado": digitado, "conferido": conferido}, erro
+    return conferencia, {"digitado": digitado, "conferido": digitado}, None
+
+
+def _confirma_o_que_viu(request, resumo):
+    """A confirmação traz o resumo do que a página mostrou (FR-4809, FR-5816)."""
+    return (
+        request.POST.get("etapa") == ETAPA_DE_CONFIRMAR
+        and request.POST.get("texto_conferido") == resumo
+    )
 
 
 def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa=None):
@@ -11345,37 +11430,40 @@ def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa
     """
     from processo_seletivo.convocacao.application import fluxo
 
-    # As três confirmações da `159`: o veículo vem no botão (D-006, D-009).
-    confirmar = request.POST.get("etapa") in ETAPAS_DE_CONFIRMAR
     if (
         recusa is None
-        and confirmar
+        and request.POST.get("etapa") == ETAPA_DE_CONFIRMAR
         and fluxo.gesto_ja_concluido(actor=ator, chave=chave, operation=fluxo.GESTO_CHAMADA)
     ):
         return None
-    vencimento = (request.POST.get("vencimento") or "").strip()
-    evento_id = (request.POST.get("evento") or "").strip()
     complemento = request.POST.get("complemento") or ""
     especie = (request.POST.get("especie") or "").strip()
     justifica = bool(request.POST.get("justifica_precedencia"))
     inscricao = _identidade_ou_404(request.POST.get("inscricao"))
-    conferencia = fluxo.conferencia_da_chamada(
-        edital=edital,
-        perfil_id=_perfil_do_marco(edital, marco_id),
-        marco_id=marco_id,
-        lista_id=lista_id,
-        inscricao_id=inscricao,
-        especie=especie,
-        vencimento=_instante_ou_none(vencimento),
-        evento_id=evento_id,
-        complemento=complemento,
-        justifica_precedencia=justifica,
-    )
+
+    def compor(vencimento, evento_id):
+        return fluxo.conferencia_da_chamada(
+            edital=edital,
+            perfil_id=_perfil_do_marco(edital, marco_id),
+            marco_id=marco_id,
+            lista_id=lista_id,
+            inscricao_id=inscricao,
+            especie=especie,
+            vencimento=vencimento,
+            evento_id=evento_id,
+            complemento=complemento,
+            justifica_precedencia=justifica,
+        )
+
+    conferencia, prazo, recusa_do_prazo = _conferencia_com_o_prazo(request, compor)
+    recusa = recusa or recusa_do_prazo
     resumo = ""
     if conferencia["recusa"] is None:
         resumo = conferencia_do_texto.resumo(_texto_conferido_da_chamada(conferencia), 1)
-        if recusa is None and confirmar and request.POST.get("texto_conferido") == resumo:
-            return None
+        if recusa is None and _confirma_o_que_viu(request, resumo):
+            recusa = _recusa_do_lugar(request, conferencia)
+            if recusa is None:
+                return None
     return _pagina_da_conferencia(
         request,
         edital,
@@ -11383,7 +11471,8 @@ def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa
         lista_id,
         conferencia=conferencia,
         resumo=resumo,
-        # **A pessoa e o vencimento viajam sem edição** (FR-5820): mudá-los é voltar à tela.
+        prazo=prazo,
+        # A pessoa viaja sem edição (FR-5820): mudá-la é voltar à tela.
         campos={
             "lista": "" if lista_id is None else str(lista_id),
             "chave": chave,
@@ -11394,17 +11483,21 @@ def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa
             "especie": (conferencia.get("especie") or especie)
             if conferencia["recusa"] is None
             else especie,
-            "vencimento": vencimento,
-            "evento": evento_id,
             "justifica_precedencia": "1" if justifica else "",
         },
         complemento=complemento,
-        erro=conferencia_do_texto.TEXTO_MUDOU if confirmar and recusa is None else "",
         recusa=recusa,
         chamada=True,
-        autoridade=request.POST.get("autoridade") or "",
-        declaracao=request.POST.get("declaracao_do_veiculo") or "",
     )
+
+
+def _recusa_do_lugar(request, conferencia):
+    """A recusa de quem confirma sem dizer onde publicar, ou `None` (215, FR-11916)."""
+    try:
+        _exigir_o_lugar(_publicacao_do_formulario(request), conferencia["publicacao"])
+    except DomainError as recusa:
+        return recusa
+    return None
 
 
 def _texto_conferido_da_chamada(conferencia):
@@ -11423,6 +11516,9 @@ def _texto_conferido_da_chamada(conferencia):
         f"{resultado.get('em') or ''}|{resultado.get('motivo') or ''}",
         # A desistência anterior, que a conferência mostra (208, FR-11207).
         *(aviso["frase"] for aviso in conferencia["desistencias_anteriores"]),
+        # A versão do Edital (215, FR-11916, R-005): retificado no meio, o lugar volta a ser
+        # perguntado.
+        str(conferencia["versao"].id),
     ]
     for mensagem in conferencia["mensagens"]:
         partes += [mensagem["assunto"], mensagem["corpo"]]
@@ -11465,6 +11561,7 @@ def _recusa_da_correcao(request, corrige, erro):
                 "evento",
                 "complemento",
                 "autoridade",
+                "veiculo",
                 "declaracao_do_veiculo",
             )
         },
@@ -11538,6 +11635,7 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
         at=recorte["at"],
     )
     from processo_seletivo.convocacao.application.grupos import do_recorte
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 
     grupos = do_recorte(
         edital=recorte["edital"],
@@ -11553,13 +11651,35 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
         fundamentos=fundamentos,
         grupos=grupos,
     )
+    # Onde a correção será publicada, uma leitura para todos os cartões (215, FR-11960): a resposta
+    # é do Edital, e só o cartão recusado mostra as marcas que a pessoa enviou.
+    lugar = (
+        _lugar_da_publicacao(recorte["edital"], versao)
+        if previas and leitura["canal"].publicacao
+        else None
+    )
     sem_cartao = recusa
     for linha in leitura["linhas"]:
         linha["correcao"] = previas.get(str(linha["convocacao"].id))
+        linha["lugar"] = lugar
         linha["recusaDaCorrecao"] = None
         if recusa and str(linha["convocacao"].inscricao_id) == recusa.get("inscricao"):
             linha["recusaDaCorrecao"] = recusa
             sem_cartao = None
+            # Com a prévia superada, o Edital pode ter sido retificado com o cartão aberto, e o
+            # lugar de antes não volta marcado (215, FR-11916): vale a leitura de agora, como na
+            # conferência.
+            if (
+                lugar is not None
+                and recusa["campos"].get("veiculo")
+                and recusa["codigo"] != nomes_da_convocacao.PREVIA_DA_CORRECAO_SUPERADA
+            ):
+                linha["lugar"] = {
+                    **lugar,
+                    "marcado": recusa["campos"]["veiculo"],
+                    "item": recusa["campos"]["declaracao_do_veiculo"],
+                    "reaproveitado": False,
+                }
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
     return {
@@ -11680,27 +11800,16 @@ def convocar_titulares_view(request, edital_id, marco_id):
     # A chave vem da tela da convocação, que a emite no GET; um formulário sem ela ganha uma aqui,
     # e a conferência a devolve — gerá-la a cada POST faria o duplo clique praticar duas vezes.
     chave = request.POST.get("chave") or uuid4().hex
-    vencimento = _instante_ou_none(request.POST.get("vencimento"))
-    evento_id = (request.POST.get("evento") or "").strip()
     complemento = request.POST.get("complemento") or ""
-    # **O veículo vem no botão de confirmar** (159, D-006): "confirmar-gps" convoca e publica no
-    # GPS; "confirmar-externo", fora dele; "confirmar", na mensagem, convoca, envia e publica.
-    etapa = request.POST.get("etapa") or ""
-    confirmar = etapa in ETAPAS_DE_CONFIRMAR
-    veiculo = _veiculo_da_etapa(etapa)
-    autoridade = request.POST.get("autoridade") or None
-    declaracao = request.POST.get("declaracao_do_veiculo") or ""
 
     def praticar(**comum):
         return fluxo.convocar_titulares(
             **comum,
-            vencimento=vencimento,
-            evento_id=evento_id,
+            vencimento=_instante_ou_none(request.POST.get("vencimento")),
+            evento_id=(request.POST.get("evento") or "").strip(),
             complemento=complemento,
             endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
-            veiculo=veiculo,
-            autoridade=autoridade,
-            declaracao_do_veiculo=declaracao,
+            **_publicacao_do_formulario(request),
         )
 
     def gesto():
@@ -11715,12 +11824,8 @@ def convocar_titulares_view(request, edital_id, marco_id):
             ),
         )
 
-    def conferir(recusa=None):
-        """A conferência de agora, ou o gesto, quando o que se confirma é o que se viu.
-
-        Com a `recusa` do comando que se corrige nela, sempre a conferência, com o preenchido.
-        """
-        conferencia = fluxo.conferencia_dos_titulares(
+    def compor(vencimento, evento_id):
+        return fluxo.conferencia_dos_titulares(
             actor=ator,
             edital=edital,
             perfil_id=_perfil_do_marco(edital, marco_id),
@@ -11732,13 +11837,23 @@ def convocar_titulares_view(request, edital_id, marco_id):
             complemento=complemento,
             agora=timezone.now(),
         )
+
+    def conferir(recusa=None):
+        """A conferência de agora, ou o gesto, quando o que se confirma é o que se viu.
+
+        Com a `recusa` do comando que se corrige nela, sempre a conferência, com o preenchido.
+        """
+        conferencia, prazo, recusa_do_prazo = _conferencia_com_o_prazo(request, compor)
+        recusa = recusa or recusa_do_prazo
         resumo = ""
         if conferencia["recusa"] is None:
             resumo = conferencia_do_texto.resumo(
                 _texto_conferido_dos_titulares(conferencia), len(conferencia["pessoas"])
             )
-            if recusa is None and confirmar and request.POST.get("texto_conferido") == resumo:
-                return gesto()
+            if recusa is None and _confirma_o_que_viu(request, resumo):
+                recusa = _recusa_do_lugar(request, conferencia)
+                if recusa is None:
+                    return gesto()
         return _pagina_da_conferencia(
             request,
             edital,
@@ -11746,23 +11861,19 @@ def convocar_titulares_view(request, edital_id, marco_id):
             lista_id,
             conferencia=conferencia,
             resumo=resumo,
+            prazo=prazo,
             campos={
                 "lista": "" if lista_id is None else str(lista_id),
                 "chave": chave,
                 "alcance": request.POST.get("alcance") or "",
-                "vencimento": (request.POST.get("vencimento") or "").strip(),
-                "evento": evento_id,
             },
             complemento=complemento,
-            # A confirmação que chegou e não conferiu: o texto de agora não é o que foi visto
-            # (FR-4809).
-            erro=conferencia_do_texto.TEXTO_MUDOU if confirmar and recusa is None else "",
             recusa=recusa,
-            autoridade=autoridade or "",
-            declaracao=declaracao,
         )
 
-    if confirmar and fluxo.gesto_ja_concluido(actor=ator, chave=chave):
+    if request.POST.get("etapa") == ETAPA_DE_CONFIRMAR and fluxo.gesto_ja_concluido(
+        actor=ator, chave=chave
+    ):
         return gesto()
     return conferir()
 
@@ -11788,12 +11899,10 @@ def _pagina_da_conferencia(
     *,
     conferencia,
     resumo,
+    prazo,
     campos,
     complemento,
-    erro,
     recusa=None,
-    autoridade="",
-    declaracao="",
     chamada=False,
 ):
     """A conferência do lote dos titulares (140) ou, com `chamada`, a de uma pessoa (152, R-008).
@@ -11801,7 +11910,7 @@ def _pagina_da_conferencia(
     **Uma página para os dois** (D-004): duas divergiriam no primeiro polimento, como divergiram a
     ordem e o lote até o #467.
 
-    `recusa` é a do comando que se corrige aqui (`_RECUSAS_DA_CONFERENCIA`): a página volta com o
+    `recusa` é a que se corrige aqui (`_RECUSAS_DA_CONFERENCIA` e as do prazo): a página volta com o
     status dela, a frase no alto e a marca no campo.
     """
     from processo_seletivo.convocacao.application.fluxo import rotulos
@@ -11810,19 +11919,28 @@ def _pagina_da_conferencia(
     rotulo_do_edital, rotulo_do_recorte = rotulos(
         edital, versao, perfil_id=_perfil_do_marco(edital, marco_id), lista_id=lista_id
     )
-    if chamada:
-        pessoas = 1
-        # O botão nomeia a pessoa (UX-530): "Convocar Davi Souza, enviar 1 mensagem e publicar…".
-        sujeito = (conferencia.get("pessoa") or {}).get("nome", "")
-    else:
-        pessoas = len(conferencia.get("pessoas") or ())
-        sujeito = f"{'a' if pessoas == 1 else 'as'} {pessoas}"
-    # **O botão diz as consequências** (159, FR-6803): por mensagem, convocar, enviar e publicar;
-    # por publicação, os dois botões do template, um por veículo, com o mesmo sujeito.
-    botao = f"Convocar {sujeito}"
-    if conferencia.get("recusa") is None and not conferencia["publicacao"]:
-        mensagens = "mensagem" if pessoas == 1 else "mensagens"
-        botao += f", enviar {pessoas} {mensagens} e publicar a relação"
+    # As marcas enviadas só valem se a página que as mostrou leu a mesma versão do Edital
+    # (215, FR-11916, R-005): retificado no meio, a pergunta volta sem marca.
+    da_mesma_versao = request.POST.get("versao") == str(versao.id)
+    enviado = _publicacao_do_formulario(request) if da_mesma_versao else {}
+    lugar = (
+        _lugar_da_publicacao(
+            edital,
+            versao,
+            marcado=enviado.get("veiculo", ""),
+            item=enviado.get("declaracao_do_veiculo", ""),
+        )
+        if conferencia.get("publicacao")
+        else None
+    )
+    quantas = 1 if chamada else len(conferencia.get("pessoas") or ())
+    # O botão nomeia a pessoa (UX-530 da 152) ou diz quantas são.
+    quem = (
+        (conferencia.get("pessoa") or {}).get("nome", "")
+        if chamada
+        else f"{quantas} {'pessoa' if quantas == 1 else 'pessoas'}"
+    )
+    confirmou = request.POST.get("etapa") == ETAPA_DE_CONFIRMAR
     return marcar_como_privada(
         render(
             request,
@@ -11836,20 +11954,28 @@ def _pagina_da_conferencia(
                 "rotulo_do_recorte": rotulo_do_recorte,
                 "conferencia": conferencia,
                 "resumo": resumo,
+                "versao": versao,
+                "prazo": prazo,
                 "campos": campos,
                 "complemento": complemento,
-                "rotulo_do_botao": botao,
-                "erro": erro,
+                "texto_mudou": (
+                    conferencia_do_texto.TEXTO_MUDOU if confirmou and recusa is None else ""
+                ),
                 "recusa_do_campo": (
-                    {"campo": _RECUSAS_DA_CONFERENCIA[recusa.code], "detalhe": recusa.detail}
+                    {
+                        "campo": _RECUSAS_DA_CONFERENCIA.get(recusa.code, "vencimento"),
+                        "detalhe": recusa.detail,
+                    }
                     if recusa is not None
                     else None
                 ),
+                "lugar": lugar,
                 "escolha_da_autoridade": _escolha_da_autoridade(edital),
-                "autoridade_escolhida": autoridade,
-                "declaracao": declaracao,
-                "sujeito": sujeito,
+                "autoridade_escolhida": request.POST.get("autoridade") or "",
+                "quem": quem,
+                "quantas": quantas,
                 "chamada": chamada,
+                "avisos_ligados": settings.AVISOS_AOS_CANDIDATOS,
                 "acao": "interface:convocar" if chamada else "interface:convocar-titulares",
             },
             status=recusa.status if recusa is not None else 200,
@@ -11890,6 +12016,40 @@ def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
     )
 
 
+def _resposta_da_convocacao(resultado, acao, *, leitura, aviso_da_chamada):
+    """O que a tela diz depois de convocar, lido das convocações do gesto (215, FR-11940, R-010).
+
+    A sessão levou só os identificadores: o nome e o prazo saem da leitura que a tela já fez.
+    `aviso_da_chamada(comunicacao_id)` dá o endereço do aviso manual.
+    """
+    if not resultado or acao not in ("convocacao", "titulares"):
+        return None
+    ids = {
+        str(c["id"])
+        for c in (resultado.get("convocadas") or [resultado.get("convocacao") or {}])
+        if c.get("id")
+    }
+    linhas = [linha for linha in leitura["linhas"] if str(linha["convocacao"].id) in ids]
+    if not linhas:
+        return None
+    primeira = linhas[0]
+    comunicacoes = [
+        c for c in primeira["convocacao"].comunicacoes.all() if c.enviado_em is not None
+    ]
+    return {
+        "quantas": len(ids),
+        "nome": primeira["inscricao"]["nome"],
+        "convocacao": primeira["convocacao"].id,
+        "vencimento": primeira["convocacao"].vencimento,
+        "publicada_em": primeira["enviadaEm"],
+        "aviso": (
+            aviso_da_chamada(comunicacoes[-1].id)
+            if comunicacoes and settings.AVISOS_AOS_CANDIDATOS
+            else ""
+        ),
+    }
+
+
 def _publicadas_no_gps(leitura):
     """As chamadas do recorte que saíram numa publicação do GPS: qual, e se foi ela que convocou.
 
@@ -11925,6 +12085,7 @@ def publicacao_de_convocados(request, edital_id):
     publicar exige a base de gestão da comissão, e o comando volta a conferi-la sob a trava.
     """
     from processo_seletivo.convocacao.application import publicacoes
+    from processo_seletivo.convocacao.application.lugar import lugar_vigente
     from processo_seletivo.convocacao.application.publicar import (
         previa_da_publicacao,
         publicar_convocados,
@@ -11968,6 +12129,10 @@ def publicacao_de_convocados(request, edital_id):
             set(request.GET.getlist("recorte")) if request.GET.get("escolha") == "1" else None
         )
     previa = previa_da_publicacao(edital=edital, recortes=escolhidos, at=timezone.now())
+    if request.method == "GET" and previa["convoca"]:
+        # O item da última convocação deste Edital, editável (215, FR-11961).
+        vigente = lugar_vigente(edital=edital, versao=effective_version(edital_id=edital.id))
+        declaracao = vigente.item if vigente is not None else ""
     feitas = publicacoes.publicacoes_da_selecao(edital.id)
     # Os grupos como a página pública os dirá: a mesma frase de efeito e o prazo como instante.
     # Uma cópia, e não os grupos da prévia, que são o que a confirmação congela.
@@ -12026,29 +12191,54 @@ def emitir_pendentes_view(request, edital_id, marco_id):
     return _gesto_da_convocacao(request, edital_id, marco_id, acao="pendentes", praticar=praticar)
 
 
-#: As confirmações da conferência (140, 152), uma por veículo na forma por publicação (159, D-006).
-ETAPAS_DE_CONFIRMAR = ("confirmar", "confirmar-gps", "confirmar-externo")
-
-
-def _veiculo_da_etapa(etapa):
-    from processo_seletivo.convocacao.application.fluxo import VEICULO_EXTERNO, VEICULO_GPS
-
-    return {"confirmar-gps": VEICULO_GPS, "confirmar-externo": VEICULO_EXTERNO}.get(etapa, "")
-
-
 def _publicacao_do_formulario(request):
-    """O veículo, a autoridade e a declaração que a confirmação enviou (159, FR-6816, D-009).
+    """O lugar, a autoridade e o item que a confirmação enviou (159, FR-6816; 215, FR-11916, R-004).
 
-    O veículo vem do botão apertado — o da conferência da chamada (152), pela `etapa`, ou o da
-    correção, pelo campo `veiculo` —, nunca de um valor marcado por padrão (D-006).
+    O lugar vem da opção marcada na página, que ou é a que a pessoa marcou ou é a do último ato do
+    Edital, dita com nome e data; nunca de um padrão do sistema. **Em outro lugar, a autoridade não
+    segue**: ela não assina nada ali, e uma vencida recusaria um ato que não a usa.
     """
-    from processo_seletivo.convocacao.application.fluxo import VEICULO_EXTERNO, VEICULO_GPS
+    from processo_seletivo.convocacao.application.lugar import EXTERNO, GPS
 
-    veiculo = request.POST.get("veiculo") or _veiculo_da_etapa(request.POST.get("etapa") or "")
+    veiculo = request.POST.get("veiculo") or ""
+    veiculo = veiculo if veiculo in (GPS, EXTERNO) else ""
     return {
-        "veiculo": veiculo if veiculo in (VEICULO_GPS, VEICULO_EXTERNO) else "",
-        "autoridade": request.POST.get("autoridade") or None,
+        "veiculo": veiculo,
+        "autoridade": None if veiculo == EXTERNO else request.POST.get("autoridade") or None,
         "declaracao_do_veiculo": request.POST.get("declaracao_do_veiculo") or "",
+    }
+
+
+def _exigir_o_lugar(publicacao, por_publicacao):
+    """Sem dizer onde, não se convoca por publicação (215, FR-11916, R-004). O comando não muda."""
+    if por_publicacao and not publicacao["veiculo"]:
+        raise DomainError(
+            LUGAR_NAO_INFORMADO,
+            "Diga onde o Edital manda publicar a convocação.",
+            422,
+            campo="veiculo",
+        )
+
+
+def _lugar_da_publicacao(edital, versao, *, marcado="", item=""):
+    """O que a página mostra em "Onde será publicada" (215, FR-11910 a FR-11915).
+
+    `marcado` e `item` são os que o formulário enviou, e prevalecem: quem confirma pratica o que
+    viu. Sem eles, vale a resposta do último ato do Edital sob esta versão; sem ela, a pergunta.
+    """
+    from processo_seletivo.convocacao.application import lugar
+
+    vigente = lugar.lugar_vigente(edital=edital, versao=versao)
+    if not marcado and vigente is not None:
+        marcado, item = vigente.lugar, vigente.item
+    return {
+        "vigente": vigente,
+        "marcado": marcado,
+        "item": item,
+        # A resposta dita, com o bloco de alterar fechado: só quando é ela que está marcada.
+        "reaproveitado": vigente is not None
+        and (marcado, item.strip()) == (vigente.lugar, vigente.item),
+        "mudou": vigente is None and lugar.mudou_depois_da_resposta(edital=edital, versao=versao),
     }
 
 
