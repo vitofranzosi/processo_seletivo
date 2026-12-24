@@ -144,34 +144,16 @@ na trava de execução única e no intervalo, e recebe a resposta "há uma verif
 **Descartado.** Gravar um pedido e deixar a rotina de cinco minutos executá-lo. A pessoa esperaria
 cinco minutos pelo que leva trinta segundos.
 
-## D-010 — O relatório usa o compositor dos documentos gerenciais
+## D-010 — O relatório em PDF foi retirado
 
-**Decisão.** O relatório é composto por `interface/diagramacao.py`, o compositor do relatório do
-Edital e do consolidado, num módulo `interface/diagnostico_do_ambiente_pdf.py`. Ele entra no lote
-de conformidade como mais um exemplar, no nível dos outros dois relatórios.
+**Decisão, do usuário, em 24/12/2026.** O relatório em PDF/A foi implementado com o compositor dos
+documentos gerenciais e cortado antes do PR. Eram cerca de mil linhas, e um exemplar a mais no lote
+de conformidade, para dizer o que a saída de `diagnosticar_ambiente --completo` já diz no checklist.
+O código está no commit `028863913`.
 
-**Por quê.** O relatório é uma página de cartões e tabelas, e é o que esse compositor desenha. Ele
-já usa a fonte e a métrica do Edital, já sai em PDF/A com estrutura marcada, e já é determinístico.
+## D-011 — *Retirada com a D-010*
 
-**Descartado.** O escritor do Edital (`render_documento`). É um paginador de texto corrido: as
-oito capacidades sairiam como lista e cada verificação como parágrafo, e a tabela, que é o que o
-leitor do relatório procura, se perderia.
-
-**A contagem do lote.** Na base desta spec são dezesseis exemplares, e este seria o décimo sétimo.
-Uma frente sem merge já acrescenta um. O número certo se acerta no merge, e o texto que o cita no
-guia do repositório é atualizado na implementação.
-
-## D-011 — O relatório não é guardado: o que fica é a emissão, na trilha
-
-**Decisão.** Cada relatório tem um identificador de emissão, impresso nele. O evento da trilha
-guarda o identificador, quem gerou, o instante e o resumo criptográfico do arquivo. O arquivo vai
-para quem pediu e não fica no servidor. A geração é um POST, porque grava.
-
-**Por quê.** Guardar o arquivo criaria um acervo de documentos com endereço de servidor, sem
-leitor. O resumo basta para conferir, depois, que o anexo do checklist é o que o sistema emitiu.
-
-**Determinismo.** A composição não embute relógio: a mesma leitura, com o mesmo identificador e o
-mesmo instante de emissão, dá os mesmos bytes. É o que o teste confere.
+Decidia que o relatório não era guardado e que a trilha ficava com o resumo do arquivo.
 
 ## D-012 — O histórico é uma leitura, e a mudança de veredito se acha na consulta
 
@@ -188,13 +170,12 @@ guarda; o que é mais antigo está na trilha de auditoria.
 
 ## D-013 — Os eventos da trilha usam o registro operacional como agregado
 
-**Decisão.** Quatro operações novas na trilha, no escopo institucional, com a permissão
+**Decisão.** Três operações novas na trilha, no escopo institucional, com a permissão
 `ambiente:diagnosticar`: a verificação pedida, com a execução como agregado e o veredito no
-detalhe; a mensagem de teste e o recebimento, com a mensagem como agregado; e o relatório, com a
-emissão como agregado e o resumo no detalhe.
+detalhe; e a mensagem de teste e o recebimento, com a mensagem como agregado.
 
 **Por quê.** A trilha é append-only e é a que a auditoria lê. O registro operacional é apagado em
-90 dias; o evento fica, e por isso leva no detalhe o que importa: o veredito, o desfecho, o resumo.
+90 dias; o evento fica, e por isso leva no detalhe o que importa: o veredito, o desfecho.
 
 **O que o detalhe não leva.** Endereço de e-mail, evidência de verificação, endereço de servidor.
 
@@ -263,10 +244,9 @@ externo que tem de alertar quando o GPS não consegue.
 
 - **Registrar pela tela o teste de entrada com a caixa externa.** O roteiro de implantação o
   mantém, feito por uma pessoa no portal. Ele aparece sozinho no quinto degrau, como entrada
-  concluída na última hora, e o relatório gerado nesse intervalo o registra.
+  concluída na última hora.
 - **Baixar a saída estruturada pela página.** Quem precisa dela tem o comando.
-- **Comparar duas execuções lado a lado.** O histórico diz quando o veredito mudou; o que mudou se
-  lê no relatório de cada momento.
+- **Comparar duas execuções lado a lado.** O histórico diz quando o veredito mudou.
 - **Avisar a pessoa quando a verificação termina.** Ela está esperando a página.
 - **Página de progresso com script.** Ver a decisão sobre a verificação dentro do pedido.
 

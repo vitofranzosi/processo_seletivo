@@ -29,8 +29,8 @@ _ORDEM = {
     nomes.NAO_SE_APLICA: 4,
 }
 _SEM_ACAO = (nomes.OPERACIONAL, nomes.NAO_SE_APLICA)
-# A página e o relatório da 223 apresentam as verificações na mesma ordem e com o mesmo critério do
-# "o que fazer": leem daqui, para a tela e o terminal serem a mesma leitura.
+# A página da 223 apresenta as verificações na mesma ordem e com o mesmo critério do "o que
+# fazer": lê daqui, para a tela e o terminal serem a mesma leitura.
 ORDEM_DA_APRESENTACAO = _ORDEM
 SEM_ACAO = _SEM_ACAO
 

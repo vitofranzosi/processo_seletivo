@@ -50,7 +50,7 @@ guardada.
 | Nenhuma mensagem nos últimos 7 dias | não verificado, com a data da última | não verificado |
 | A mais recente é `nao-aceita` | falha, com a classe da recusa | não verificado |
 | A mais recente é `aceita`, sem recebimento | operacional | não verificado: aguarda quem pediu |
-| `aceita`, `caixa-de-entrada` | operacional | operacional, nível "confirmado por pessoa" |
+| `aceita`, `caixa-de-entrada` | operacional | operacional |
 | `aceita`, `lixo-eletronico` | operacional | atenção |
 | `aceita`, `nao-chegou` | operacional | falha |
 
@@ -71,7 +71,7 @@ do código, ao lado das tolerâncias da `222`.
 
 | O quê | De onde | Uso |
 |---|---|---|
-| Leitura consolidada | `ExecucaoDoDiagnostico`, a última contínua e a última completa | a página e o relatório |
+| Leitura consolidada | `ExecucaoDoDiagnostico`, a última contínua e a última completa | a página |
 | O que pesa no veredito e em cada capacidade | a consolidação (D-003) | o veredito e os cartões |
 | Textos "o que depende" e "o que fazer", e quem responde | o catálogo | as linhas fora de operacional |
 | Origem e autor da execução | `ExecucaoDoDiagnostico.origem` e `.autor`, que esta feature é a primeira a preencher com "pessoa" | a identificação e o histórico |
@@ -87,7 +87,6 @@ Na tabela de auditoria que o sistema já tem, append-only. Escopo institucional,
 | `ambiente.verificacao_pedida` | a `ExecucaoDoDiagnostico` | o veredito e o conjunto |
 | `ambiente.mensagem_de_teste` | a `MensagemDeTeste` | o desfecho do envio e a classe da recusa |
 | `ambiente.recebimento_informado` | a `MensagemDeTeste` | a resposta |
-| `ambiente.relatorio_gerado` | a emissão do relatório, que só existe como identificador | o resumo criptográfico do arquivo e o veredito |
 
 Nenhum detalhe leva endereço de e-mail, evidência de verificação nem endereço de servidor.
 

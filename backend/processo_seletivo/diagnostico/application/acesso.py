@@ -5,7 +5,7 @@
 recusa de cada papel que não é o Administrador institucional.
 
 **Os gestos pedem uma pessoa, e não só um ator** (FR-12503). Pedir a verificação, enviar a mensagem
-de teste, informar o recebimento e gerar o relatório ficam registrados com o nome de alguém, e a
+de teste e informar o recebimento ficam registrados com o nome de alguém, e a
 mensagem de teste vai ao e-mail dessa pessoa. O ator da demonstração não é ninguém no registro de
 pessoas: é recusado aqui, com a explicação, e não só na view.
 """

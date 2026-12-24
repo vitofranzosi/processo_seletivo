@@ -38,8 +38,6 @@
   mensagem de teste pesa no veredito, o que mexeria na `222`.
 - **O nome da permissão aparece na spec**, `ambiente:diagnosticar`. É decisão do parecer, e é como a
   `110`, a `170` e a `188` nomearam as delas; não é detalhe de implementação.
-- **"PDF/A" aparece na spec.** É o formato dos documentos que o sistema compõe, exigido desde a
-  `178`, e é o que o pedido nomeou.
 - **A resposta 2 de "Operação e ajuda" é "não"**, e por isso nenhuma linha entra na matriz de
   cobertura. Ela depende da `Q-PAG-3`.
 - **Este checklist confere forma.** A conferência cruzada entre a spec, o plano e as tarefas está

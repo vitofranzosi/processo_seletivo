@@ -59,10 +59,6 @@ envio, sem campo nenhum.
     {% csrf_token %}
     <button type="submit" class="botao" aria-describedby="nota-do-pedido">Verificar tudo agora</button>
   </form>
-  <form method="post" action="{% url 'interface:diagnostico-do-ambiente-relatorio' %}">
-    {% csrf_token %}
-    <button type="submit" class="botao secundario">Baixar o relatório em PDF</button>
-  </form>
   <p class="nota" id="nota-do-pedido">{{ nota_do_pedido }}</p>
 </div>
 

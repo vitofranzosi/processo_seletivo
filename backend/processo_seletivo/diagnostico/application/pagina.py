@@ -8,9 +8,6 @@ das mensagens de teste.
 chegam prontos da leitura consolidada, com a lista das verificações que os determinam. O que este
 módulo faz é dar nome a essa lista, pôr as verificações na ordem da saída do comando e escrever as
 frases da tela. O template não filtra por criticidade nem por situação (D-003).
-
-**A página e o relatório leem a mesma coisa** (FR-12554): o relatório chama `ler` e compõe o que
-recebe, de modo que os dois não têm como divergir sobre uma verificação.
 """
 
 from datetime import datetime
@@ -26,7 +23,7 @@ from processo_seletivo.diagnostico.application import (
     mensagem_de_teste,
     saida,
 )
-from processo_seletivo.diagnostico.domain import consolidacao, degraus, limites, nomes, tolerancias
+from processo_seletivo.diagnostico.domain import consolidacao, degraus, nomes, tolerancias
 from processo_seletivo.diagnostico.sondas.texto import duracao
 from processo_seletivo.seguranca.application.acessos import nome_legivel
 
@@ -43,23 +40,6 @@ CLASSE_DO_VEREDITO = {
     nomes.NAO_COMPROVADO: "sem-evidencia",
     nomes.COMPROMETIDO: "invalido",
 }
-# "Peça…" não: nas telas da gestão a palavra é de pedir a alguém (`FR-486`), e aqui é um botão.
-SEM_EXECUCAO = (
-    "Nenhuma verificação foi registrada neste ambiente. O primeiro passo é “Verificar tudo agora”."
-)
-FORA_DE_PRODUCAO = (
-    "Este ambiente não é de produção. O veredito não vale como prontidão de produção."
-)
-
-ROTULO_DO_NIVEL = {
-    nomes.CONFIGURADO: "configurado",
-    nomes.DISPONIVEL: "disponível",
-    nomes.TESTADO: "testado",
-    nomes.CONFIRMADO_POR_PESSOA: "confirmado por pessoa",
-}
-
-SEM_NIVEL = (nomes.NAO_VERIFICADO, nomes.NAO_CONFIGURADO, nomes.NAO_SE_APLICA)
-
 # O que pesa no veredito, dito pela espécie (FR-12512).
 EM_FALHA = "Crítica em falha"
 SEM_EVIDENCIA = "Crítica sem evidência"
@@ -73,16 +53,7 @@ NOTA_DO_PEDIDO = (
     "e os documentos guardados, e leva até "
     f"{tolerancias.TEMPO_DA_EXECUCAO.total_seconds():.0f} segundos."
 )
-UM_DEGRAU_NAO_PROVA_O_SEGUINTE = (
-    "A comunicação por e-mail tem cinco degraus. Um degrau não prova o seguinte."
-)
-FORA_DO_VEREDITO = "Estes dois degraus dependem de um gesto de pessoa e não entram no veredito."
-AVISO_DE_ORIGEM = (
-    "Fornecido pela infraestrutura. O GPS só lê estas evidências: ele não executa backup, não "
-    "restaura e não consulta nada fora dele. Sem evidência confiável, a situação é “não "
-    "verificado”."
-)
-#: O que a página não verifica (FR-12522). Dito na tela e no relatório, com as mesmas palavras.
+#: O que a página não verifica (FR-12522).
 NAO_VERIFICA = (
     "A entrega de e-mail a todo provedor, e não ao lixo eletrônico.",
     "O comportamento no último dia de inscrições, com muita gente ao mesmo tempo.",
@@ -119,7 +90,7 @@ def _instante(iso):
 
 
 def _linha(resultado, agora):
-    """Uma verificação, como a tela e o relatório a escrevem. Nenhuma regra: só nomes."""
+    """Uma verificação, como a tela a escreve. Nenhuma regra: só nomes."""
     situacao = resultado["situacao"]
     quando = _instante(resultado.get("verificado_em"))
     vale_ate = _instante(resultado.get("vale_ate"))
@@ -131,11 +102,6 @@ def _linha(resultado, agora):
         "critica": resultado["criticidade"] == nomes.CRITICA,
         "situacao": situacao,
         "rotulo": nomes.ROTULO_DA_SITUACAO[situacao].capitalize(),
-        # O catálogo diz o nível mais alto que a verificação alcança. Ele só é dito onde ela
-        # chegou a uma conclusão: "não verificado" com nível "testado" afirmaria o que não houve.
-        "nivel": (
-            "" if situacao in SEM_NIVEL else ROTULO_DO_NIVEL.get(resultado.get("nivel") or "", "")
-        ),
         "evidencia": resultado["evidencia"],
         # FR-12520: o que depende, o que fazer e quem responde, só onde há o que fazer.
         "pede_acao": situacao not in saida.SEM_ACAO,
@@ -185,7 +151,6 @@ def _veredito(lido, por_codigo, linhas, fora_do_veredito):
     operacionais = sum(1 for linha in linhas if linha["situacao"] == nomes.OPERACIONAL)
     return {
         "codigo": codigo,
-        "rotulo": nomes.ROTULO_DO_VEREDITO[codigo],
         "titulo": TITULO_DO_VEREDITO[codigo],
         "classe": CLASSE_DO_VEREDITO[codigo],
         "pesam": [*pesam, *encobertas],
@@ -249,7 +214,6 @@ def _identificacao(lido, por_codigo, agora, endereco_publico):
         "origem_da_completa": (
             historico.quem_originou(completa.origem, completa.autor) if completa else ""
         ),
-        "completa_de_pessoa": completa is not None and completa.origem == nomes.DE_PESSOA,
     }
 
 
@@ -266,7 +230,6 @@ def _degrau_da_222(numero, nome, linha):
             "vencido": False,
             "pede_acao": False,
             "de_pessoa": False,
-            "nivel": "",
         }
     return {**linha, "numero": numero, "nome": nome, "de_pessoa": False}
 
@@ -278,7 +241,6 @@ def _degrau_de_pessoa(numero, nome, degrau, limite):
         "critica": False,
         "situacao": degrau.situacao,
         "rotulo": nomes.ROTULO_DA_SITUACAO[degrau.situacao].capitalize(),
-        "nivel": ROTULO_DO_NIVEL.get(degrau.nivel, ""),
         "evidencia": degrau.evidencia,
         "quando": degrau.quando,
         "vencido": False,
@@ -367,7 +329,7 @@ def _grupos(linhas):
 
 
 def ler(ator, *, endereco_publico="", agora=None) -> dict:
-    """Tudo o que a página e o relatório mostram. Não executa, não envia e não grava."""
+    """Tudo o que a página mostra. Não executa, não envia e não grava."""
     acesso.exigir_permissao(ator)
     agora = agora or timezone.now()
     lido = leitura.consolidada(agora=agora)
@@ -391,10 +353,6 @@ def ler(ator, *, endereco_publico="", agora=None) -> dict:
         "infraestrutura": infraestrutura,
         "nao_verifica": NAO_VERIFICA,
         "historico": historico.ler(agora=agora),
-        "limites": {
-            "validade_em_dias": limites.VALIDADE_DO_TESTE.days,
-            "mensagens_por_hora": limites.MENSAGENS_POR_JANELA,
-        },
     }
 
 

@@ -37,7 +37,6 @@ pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 PAGINA = reverse("interface:diagnostico-do-ambiente")
 VERIFICAR = reverse("interface:diagnostico-do-ambiente-verificar")
 MENSAGEM = reverse("interface:diagnostico-do-ambiente-mensagem")
-RELATORIO = reverse("interface:diagnostico-do-ambiente-relatorio")
 
 FALHA_DO_DESPACHO = (nomes.FALHA, "O despacho dos avisos não roda há 42 minutos.")
 SEM_RESTAURACAO = (nomes.NAO_VERIFICADO, "Não há registro de teste de restauração.")
@@ -48,14 +47,13 @@ def _recebimento(mensagem_id):
 
 
 def _rotas():
-    """As cinco rotas, com o método de cada uma (contracts/tela.md, §1)."""
+    """As rotas, com o método de cada uma (contracts/tela.md, §1)."""
     return [
         ("get", PAGINA),
         ("post", VERIFICAR),
         ("get", MENSAGEM),
         ("post", MENSAGEM),
         ("post", _recebimento(uuid.uuid4())),
-        ("post", RELATORIO),
     ]
 
 
@@ -772,32 +770,6 @@ def test_as_recusas_do_recebimento(administradora, ines, provedor):
     assert de_outra.status_code == 403
     mensagem.refresh_from_db()
     assert mensagem.recebimento == ""
-
-
-# --- O relatório (história 5) --------------------------------------------------------------------
-
-
-def test_o_relatorio_e_baixado_por_envio_como_anexo(administradora, ines):
-    """FR-12551, FR-12555: POST, porque grava a emissão na trilha."""
-    estado.gravar_execucao()
-    html = _texto(administradora.get(PAGINA))
-    assert f'<form method="post" action="{RELATORIO}">' in html
-    assert "Baixar o relatório em PDF</button>" in html
-    assert administradora.get(RELATORIO).status_code == 405
-
-    resposta = administradora.post(RELATORIO)
-
-    assert resposta.status_code == 200
-    assert resposta["Content-Type"] == "application/pdf"
-    assert re.fullmatch(
-        r'attachment; filename="diagnostico-do-ambiente-\d{8}-\d{4}\.pdf"',
-        resposta["Content-Disposition"],
-    )
-    assert resposta.content.startswith(b"%PDF-")
-    assert "no-store" in resposta["Cache-Control"]
-    evento = _da_trilha().get()
-    assert evento.operation == "ambiente.relatorio_gerado"
-    assert evento.actor_subject == ines.username
 
 
 # --- O histórico (história 6) --------------------------------------------------------------------

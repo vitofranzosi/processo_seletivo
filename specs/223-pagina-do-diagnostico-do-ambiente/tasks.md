@@ -34,7 +34,7 @@ que são de pessoa.
   a restrição de banco recusa autor sem origem "pessoa" e o contrário (FR-12525).
 - [x] T004 `app/application/executar.py`: a execução aceita a origem e o autor (FR-12525, D-009).
 - [x] T005 `tests/test_diagnostico_e_ponta.py`: a lista de quem pode importar `diagnostico` ganha
-  `tela/diagnostico_do_ambiente.py` e `tela/diagnostico_do_ambiente_pdf.py`; e um caso novo recusa
+  `tela/diagnostico_do_ambiente.py`; e um caso novo recusa
   que o catálogo, as sondas e a execução importem `app/application/mensagem_de_teste.py`
   (FR-12562, D-001, D-005).
 
@@ -50,11 +50,11 @@ que são de pessoa.
 - [x] T012 [US2] `app/application/acesso.py`: `exigir_permissao(ator)`, com a permissão e o escopo
   institucional (FR-12502).
 - [x] T013 [P] [US2] `tests/interface/test_diagnostico_do_ambiente.py`: sem sessão, o pedido de
-  identificação; na demonstração, a recusa em **cada uma** das cinco rotas, antes de qualquer
+  identificação; na demonstração, a recusa em **cada uma** das quatro rotas, antes de qualquer
   leitura; sem a permissão, a recusa das vizinhas, sem conteúdo; e o item da barra só com a
   permissão, depois de "Assistente do Edital" (FR-12503, FR-12504, FR-12505).
 - [x] T014 [US2] `tela/diagnostico_do_ambiente.py` e `tela/urls.py`: o `_ator` no molde de
-  `habilitacao_do_assistente.py` e as cinco rotas de `contracts/tela.md`, §1 (FR-12503).
+  `habilitacao_do_assistente.py` e as quatro rotas de `contracts/tela.md`, §1 (FR-12503).
 - [x] T015 [US2] `tela/navegacao.py`: `pode_diagnosticar_ambiente` e a seção em `SECOES_DE_ACESSO`
   (FR-12504).
 - [x] T016 `app/domain/limites.py`: o intervalo de 5 minutos, o limite de 3 por hora, a validade de
@@ -157,26 +157,8 @@ que são de pessoa.
 
 ## Fase 6 — História 5: o relatório (P2)
 
-- [x] T070 [P] [US5] `tests/unit/interface/test_diagramacao_do_diagnostico.py`: os blocos na ordem
-  de `contracts/relatorio.md`, §2; as colunas da tabela, com o nível de evidência; a declaração das
-  capacidades; o que nunca entra, §3; o determinismo; e o caractere sem grafia, que não derruba o
-  relatório (FR-12552, FR-12553, FR-12556).
-- [x] T071 [P] [US5] `tests/integration/diagnostico/test_relatorio_do_diagnostico.py`: a mesma
-  situação que a página, verificação por verificação; gerar não executa; o vencido como "não
-  verificado"; o primeiro dia; o nome do arquivo; um evento na trilha, cujo resumo confere com os
-  bytes devolvidos e cujo identificador é o do pé; e nenhum arquivo guardado (FR-12551, FR-12554,
-  FR-12555, SC-6106, SC-6109).
-- [x] T072 [US5] `tela/diagnostico_do_ambiente_pdf.py`: a composição, sobre `tela/diagramacao.py`
-  (FR-12552, FR-12553, D-010).
-- [x] T073 [US5] `app/application/relatorio.py`: `emitir(ator, compor)` — a leitura, a emissão, o
-  resumo e a trilha. Recebe a função que compõe, e não importa `interface` (FR-12554, FR-12555,
-  D-011).
-- [x] T074 [US5] A view do relatório e o botão do bloco 3.6 (FR-12551).
-- [x] T075 [US5] `tests/pdfa/exemplares.py`: o exemplar do relatório, com as seis situações, uma
-  capacidade em cada estado e os cinco degraus; e a contagem do lote, onde o guia do repositório a
-  cita (FR-12556).
-- [x] T076 [P] [US5] `test_sentinelas_da_pagina.py` cresce: o texto extraído do relatório não traz
-  nenhum valor-sentinela, e traz só o nome de quem gerou (FR-12553, SC-6103).
+*Retirada em 24/12/2026, com o relatório (D-010).* As tarefas T070 a T076 foram feitas e desfeitas
+antes do PR; os números ficam reservados.
 
 ## Fase 7 — História 6: o histórico (P2)
 
@@ -205,11 +187,9 @@ que são de pessoa.
   curadoria só admite nota depois de todo PR que ela cita estar na `main`, e esta entrega ainda não
   tem PR. O rascunho está em `verificacao.md`.
 - [x] T094 `doc/implantacao-em-producao-ubuntu.md`: o passo zero da permissão, antes do deploy; a
-  pós-implantação, que passa pela página; e o relatório como anexo do checklist de entrada em
-  produção (FR-12501).
+  pós-implantação, que passa pela página (FR-12501).
 - [x] T095 `AGENTS.md`: a página só abre na entrada institucional; a mensagem de teste é a décima
-  terceira situação; o módulo que envia não é importado pelas verificações; e a contagem do lote de
-  PDF/A.
+  terceira situação; e o módulo que envia não é importado pelas verificações.
 - [x] T096 `specs/223-pagina-do-diagnostico-do-ambiente/rastreabilidade.md`, com o nome real dos
   testes; e a linha da `223` no `README.md` passa a "implementada".
 - [x] T097 `make lint check` e a suíte inteira, uma vez, com `DB_NAME` próprio.
@@ -267,15 +247,12 @@ que são de pessoa.
 | FR-12547, FR-12548 | T054, T056, T058 |
 | FR-12549 | T057, T058 |
 | FR-12550 | T052, T053 |
-| FR-12551 | T071, T074 |
-| FR-12552, FR-12553 | T070, T072, T076 |
-| FR-12554, FR-12555 | T071, T073 |
-| FR-12556 | T070, T075 |
+| FR-12551 a FR-12556 | retirados (D-010) |
 | FR-12557 a FR-12559 | T016, T080, T081, T082 |
 | FR-12560 | T052, T090 |
 | FR-12561 | T055, T056 |
 | FR-12562 | T005, T040, T053 |
-| FR-12563 | T028, T060, T076 |
+| FR-12563 | T028, T060 |
 | UX-3800 | T021 |
 | UX-3801 | T024, T031 |
 | UX-3802 | T023, T031 |
@@ -292,13 +269,13 @@ que são de pessoa.
 | SC-6100 | T099 |
 | SC-6101 | T020 |
 | SC-6102 | T027 |
-| SC-6103 | T028, T060, T076 |
+| SC-6103 | T028, T060 |
 | SC-6104 | T053 |
 | SC-6105 | T010, T013 |
-| SC-6106 | T071, T075 |
+| SC-6106 | retirado (D-010) |
 | SC-6107 | T091 |
 | SC-6108 | T040, T099 |
-| SC-6109 | T040, T053, T054, T071 |
+| SC-6109 | T040, T053, T054 |
 | SC-6110 | T053, T057 |
 
 | Caso-limite da spec | Tarefa |
@@ -312,9 +289,7 @@ que são de pessoa.
 | Quem pediu a mensagem perdeu o papel | T054 |
 | Duas pessoas pedem a verificação ao mesmo tempo | T040 |
 | A execução pedida não conseguiu rodar | T040, T041 |
-| O relatório no primeiro dia | T071 |
 | Recarregar depois de um gesto | T041 |
 | A 375 px | T091 |
 | Texto longo de evidência | T031, T091 |
-| A leitura muda entre a tela e o relatório | T071 |
 | Sessão expirada no meio | T013 |

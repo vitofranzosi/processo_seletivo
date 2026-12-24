@@ -180,7 +180,7 @@ A tela é insumo da spec da interface, e não parte da `222`.
 
 A segunda spec é a [`223`](../specs/223-pagina-do-diagnostico-do-ambiente/spec.md), especificada,
 planejada, com tarefas e implementada no mesmo dia. Ela lê o que a `222` calcula e acrescenta três
-gestos: pedir a verificação completa, enviar a mensagem de teste e baixar o relatório. A `FR-084`
+gestos: pedir a verificação completa, enviar a mensagem de teste e informar o recebimento. A `FR-084`
 da `010` foi revisada com ela, para a décima terceira situação de mensagem.
 
 **Quatro perguntas, e o usuário confirmou a proposta de cada uma em 24/12/2026**, com os limites
@@ -190,7 +190,11 @@ da spec. As saídas estão na seção "Perguntas ao usuário" da spec:
   mexe no catálogo da `222`;
 - `Q-PAG-2` — a página entra no Guia do GPS? A proposta é que não, e que ganhe nota nas Novidades;
 - `Q-PAG-3` — o ambiente comprometido vira pendência em Minhas atividades? A proposta é que não;
-- `Q-PAG-4` — o relatório nomeia quem o gerou? A proposta é que sim, e só essa pessoa.
+- `Q-PAG-4` — o relatório nomeia quem o gerou? Ficou sem objeto: ver abaixo.
+
+**O relatório em PDF foi cortado pelo usuário em 24/12/2026**, depois de implementado, por receio de
+excesso de engenharia. O parecer o tinha aprovado; o anexo do checklist passa a ser só a saída de
+`diagnosticar_ambiente --completo`.
 
 **É proposta da spec, e não do parecer:**
 
@@ -199,9 +203,6 @@ da spec. As saídas estão na seção "Perguntas ao usuário" da spec:
 - as três respostas do recebimento — caixa de entrada, lixo eletrônico e não chegou —, em vez de
   só a confirmação;
 - que o registro da mensagem de teste não guarde o endereço de destino, e seja apagado em 90 dias;
-- que gerar o relatório grave na trilha o resumo criptográfico do arquivo, e que o arquivo não
-  seja guardado;
-- que o relatório use o compositor dos documentos gerenciais, e não o do Edital;
 - a ordem dos grupos igual à da saída do comando, e o correio lido pelos cinco degraus, o que
   mudou o protótipo:
 
@@ -209,4 +210,4 @@ da spec. As saídas estão na seção "Perguntas ao usuário" da spec:
 
 **O que a `223` pede à `222`**, sem mudar a spec dela: que a consolidação devolva as verificações
 que determinam o veredito e cada capacidade, que a execução aceite a origem "pessoa" com autor, e
-que o guardião de dependência admita os módulos da página.
+que o guardião de dependência admita o módulo da página.

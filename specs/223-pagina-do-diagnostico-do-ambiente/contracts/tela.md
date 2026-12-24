@@ -16,14 +16,13 @@ Todas sob `/gestao/`, na app `interface`, ao lado de `administracao-de-unidades`
 | GET | `administracao-do-ambiente/mensagem-de-teste` | `interface:diagnostico-do-ambiente-mensagem` | A confirmação da mensagem de teste (FR-12541) |
 | POST | `administracao-do-ambiente/mensagem-de-teste` | o mesmo | Envia (FR-12542) |
 | POST | `administracao-do-ambiente/mensagens-de-teste/<uuid>/recebimento` | `interface:diagnostico-do-ambiente-recebimento` | Informa o recebimento (FR-12547) |
-| POST | `administracao-do-ambiente/relatorio` | `interface:diagnostico-do-ambiente-relatorio` | Gera e devolve o relatório (FR-12551) |
 
 **Toda rota**, nesta ordem e antes de ler qualquer coisa: o ator da sessão, ou o pedido de
 identificação; a permissão com o escopo institucional, no caso de uso (FR-12502); e a recusa da
 sessão de demonstração (FR-12503). É a ordem de `interface/habilitacao_do_assistente.py`.
 
 **Todo POST** responde com redirecionamento para a página, com a resposta do gesto (UX-3808), salvo
-o do relatório, que devolve o arquivo, e as recusas, que redesenham a tela de origem com o motivo.
+as recusas, que redesenham a tela de origem com o motivo.
 
 ## 2. As recusas
 
@@ -123,7 +122,6 @@ certificação de um fluxo funcional completo. Um certame inteiro se ensaia em h
 - O botão "Verificar tudo agora", num formulário de POST, com a nota: "Verificar tudo não envia
   mensagem nem grava dado de certame. Consulta o correio, o diretório e os documentos guardados, e
   leva até 30 segundos." (FR-12526, UX-3809)
-- O botão "Baixar o relatório em PDF", num formulário de POST.
 
 ### 3.7 A contagem
 

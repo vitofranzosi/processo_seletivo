@@ -18,7 +18,7 @@ fixou além do parecer está na seção "Assumptions".
 oito capacidades, registro das rotinas, evidências da infraestrutura, comando e endereço de
 monitoramento. Esta é a página que o Administrador institucional abre. Ela **lê** o que a `222`
 calcula, e acrescenta três gestos de pessoa: pedir a verificação completa, enviar uma mensagem de
-teste à própria caixa e baixar o relatório.
+teste à própria caixa e informar se ela chegou.
 
 > **Faixa de identificadores.** Esta spec abre em **FR-12500**, **SC-6100** e **UX-3800**. O teto
 > medido em 24/12/2026, em todas as worktrees da máquina e em todas as branches, era o último
@@ -47,8 +47,6 @@ só existem nela:
 - **O degrau que nenhuma verificação automática sobe.** A `222` prova que o correio conecta e
   autentica. Só uma mensagem enviada prova que o servidor a aceita, e só uma pessoa prova que ela
   chegou. É o único gesto desta feature com efeito fora do sistema, e por isso é o mais cercado.
-- **O papel que se anexa.** O relatório em PDF/A é a evidência que acompanha o checklist de entrada
-  em produção.
 
 ### As palavras desta spec
 
@@ -62,7 +60,6 @@ Esta spec acrescenta:
 | **Mensagem de teste** | Uma mensagem que o sistema envia, a pedido de uma pessoa, à caixa institucional dessa mesma pessoa, para provar que o servidor de correio aceita o envio |
 | **Recebimento** | O que a pessoa que pediu a mensagem de teste informa depois: chegou à caixa de entrada, chegou ao lixo eletrônico, ou não chegou |
 | **Degrau** | Um dos cinco passos da comunicação por e-mail, na ordem em que um depende do anterior. Um degrau não prova o seguinte |
-| **Relatório do diagnóstico** | O documento em PDF/A com a leitura consolidada de um instante |
 | **Entrada institucional** | A sessão de quem entrou pelo diretório institucional. A sessão de demonstração não é entrada institucional |
 
 ---
@@ -94,6 +91,8 @@ Decisões do usuário no parecer sobre a auditoria, no que toca esta spec:
 Depois da implementação, no mesmo dia, o usuário confirmou:
 
 - **As alternativas (a) da `Q-PAG-1` à `Q-PAG-4`**, como foram implementadas.
+- **O corte do relatório em PDF**, que o parecer tinha aprovado: o receio é de excesso de engenharia,
+  e a saída do comando já é o anexo do checklist.
 - **Os números de "Limites desta spec"**.
 
 ---
@@ -217,7 +216,7 @@ pode ser informado por quem pediu.
    "aceita pelo servidor" fica em falha, com a classe da recusa e sem segredo, **and** isso aparece
    junto do veredito como ressalva.
 5. **Given** uma mensagem aceita, **When** quem a pediu informa que chegou à caixa de entrada,
-   **Then** o degrau "recebimento confirmado" fica operacional, com o nível "confirmado por pessoa".
+   **Then** o degrau "recebimento confirmado" fica operacional.
 6. **Given** uma mensagem aceita por outra pessoa, **When** alguém que não a pediu tenta informar o
    recebimento, **Then** é recusado.
 7. **Given** uma mensagem aceita e confirmada há oito dias, **When** a página é aberta, **Then** os
@@ -232,27 +231,10 @@ pode ser informado por quem pediu.
 
 ### User Story 5 — O relatório para o checklist de entrada em produção (Priority: P2)
 
-Para o checklist de entrada em produção, a pessoa baixa o relatório. Ele traz o ambiente, a versão,
-o veredito com o que pesa, as oito capacidades com a declaração, cada verificação com a evidência,
-as evidências da infraestrutura com quem responde, e os cinco degraus. Nenhuma senha, e o endereço
-de cada serviço só como servidor e porta.
-
-**Why this priority**: é o que transforma a tela em evidência anexável. Não bloqueia o uso da
-página.
-
-**Independent Test**: o arquivo passa na conferência de PDF/A, traz as mesmas situações que a tela
-na mesma leitura, e não contém nenhum valor-sentinela de segredo.
-
-**Acceptance Scenarios**:
-
-1. **Given** uma leitura consolidada, **When** a pessoa baixa o relatório, **Then** o veredito, as
-   capacidades e a situação de cada verificação são os mesmos da página.
-2. **Given** senha do correio, senha do diretório e chave da aplicação presentes, **When** o
-   relatório é lido, **Then** nenhuma aparece, e cada uma consta só como presente ou ausente.
-3. **Given** o relatório baixado, **When** a trilha é lida, **Then** há um evento com o
-   identificador da emissão, quem o gerou, o instante e o resumo criptográfico do arquivo.
-4. **Given** resultados vencidos na leitura, **When** o relatório é gerado, **Then** eles constam
-   como "não verificado", com a data do último resultado, e o relatório não executa verificação.
+*Retirada em 24/12/2026, depois de implementada, por decisão do usuário, que receava excesso de
+engenharia.* O checklist de entrada em produção já leva a saída de
+`diagnosticar_ambiente --completo`, que diz o mesmo. O que se perde é o anexo formatado e o resumo
+do arquivo na trilha. O código está no commit `028863913`, se um dia fizer falta.
 
 ---
 
@@ -301,16 +283,12 @@ certo, e limitada.
   outra em curso.
 - **A execução pedida não conseguiu rodar.** A página diz que não rodou e por quê, e não apresenta o
   resultado anterior como novo.
-- **O relatório no primeiro dia.** Sai com o veredito "não comprovado" e as linhas "não verificado".
-  É o correto, e o relatório o diz.
 - **Recarregar depois de um gesto.** Nenhum gesto se repete por recarregar, voltar ou abrir a página
   em outra aba.
 - **A 375 px.** A página não rola na horizontal. O veredito, a identificação, as capacidades e os
   degraus se leem sem rolagem lateral; as tabelas de detalhe rolam dentro da própria caixa.
 - **Texto longo de evidência.** Um endereço de servidor ou um caminho comprido quebra dentro da
   célula, e não alarga a página.
-- **A leitura muda entre a tela e o relatório.** O relatório diz o instante de cada resultado que
-  traz. Ele é a leitura do momento em que foi gerado, e não a da tela que a pessoa tinha aberta.
 - **Sessão expirada no meio.** O pedido leva à entrada, e nada é executado nem enviado.
 
 ---
@@ -374,9 +352,8 @@ certo, e limitada.
 
 - **FR-12515**: A página DEVE mostrar as oito capacidades da `222` antes do detalhe técnico, sempre
   as oito, na mesma ordem, cada uma com a situação.
-- **FR-12516**: A declaração da `FR-12451` da `222` DEVE acompanhar as capacidades, na tela e no
-  relatório: a situação representa a evidência técnica disponível, e não a certificação de um fluxo
-  funcional completo.
+- **FR-12516**: A declaração da `FR-12451` da `222` DEVE acompanhar as capacidades: a situação
+  representa a evidência técnica disponível, e não a certificação de um fluxo funcional completo.
 - **FR-12517**: Cada capacidade fora de "operacional" DEVE dizer quais verificações a determinam e
   levar à linha de cada uma.
 
@@ -476,24 +453,12 @@ certo, e limitada.
 
 #### O relatório
 
-- **FR-12551**: Quem tem a permissão DEVE poder baixar o relatório do diagnóstico, em PDF/A,
-  composto pelo compositor de documentos que o sistema já tem.
-- **FR-12552**: O relatório DEVE trazer: o sistema, o ambiente e a versão; o identificador da
-  emissão, o instante em que foi gerado e quem o gerou; o veredito e o que pesa nele; as oito capacidades, com a declaração; cada
-  verificação, por grupo, com a criticidade, a situação, o nível de evidência, a evidência e o
-  instante, e, fora de "operacional" e de "não se aplica", o que depende, o que fazer e quem
-  responde; as evidências da infraestrutura, marcadas como fornecidas; os cinco degraus; e o que o
-  diagnóstico não verifica.
-- **FR-12553**: O relatório NÃO PODE conter segredo, dado de candidato nem o nome de integrante da
-  equipe além de quem o gerou. O endereço de um serviço aparece só como servidor e porta.
-- **FR-12554**: O relatório é a leitura consolidada do instante em que é gerado. Gerá-lo NÃO
-  executa verificação, e o resultado vencido consta como "não verificado".
-- **FR-12555**: Gerar o relatório DEVE gravar um evento na trilha de auditoria, com o identificador
-  da emissão, quem gerou, o instante e o resumo criptográfico do arquivo. O arquivo não é guardado
-  pelo sistema.
-- **FR-12556**: O relatório DEVE passar na mesma conferência de conformidade de PDF/A dos demais
-  documentos que o sistema compõe. A composição DEVE ser determinística: a mesma leitura, com a
-  mesma emissão, produz o mesmo arquivo.
+- **FR-12551**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12552**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12553**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12554**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12555**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12556**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
 
 #### O histórico
 
@@ -517,7 +482,7 @@ certo, e limitada.
 - **FR-12562**: Nenhuma operação desta feature PODE criar, alterar ou excluir Processo, Edital,
   inscrição, documento, publicação, convocação ou aviso, nem entrar em indicador, painel ou
   relatório de certame. Nenhum candidato recebe mensagem por ela.
-- **FR-12563**: Nenhuma tela, relatório, mensagem, evento de trilha ou log desta feature PODE conter
+- **FR-12563**: Nenhuma tela, mensagem, evento de trilha ou log desta feature PODE conter
   senha, credencial, chave ou o conteúdo de arquivo de segredo, nem dado pessoal de candidato.
 
 ### Diretrizes de interface
@@ -575,10 +540,8 @@ certo, e limitada.
   "pessoa" e o autor.
 - **Mensagem de teste**: quem pediu, quando, a referência, o desfecho do envio e a classe da recusa,
   o recebimento informado e quando. Não guarda o endereço de destino.
-- **Evento da trilha de auditoria**: é o que o sistema já tem. Esta feature grava quatro espécies:
-  verificação pedida, mensagem de teste, recebimento informado e relatório gerado.
-- **Relatório do diagnóstico**: um arquivo composto a pedido. Não é guardado; o resumo criptográfico
-  dele fica na trilha.
+- **Evento da trilha de auditoria**: é o que o sistema já tem. Esta feature grava três espécies:
+  verificação pedida, mensagem de teste e recebimento informado.
 
 ---
 
@@ -591,24 +554,23 @@ certo, e limitada.
 - **SC-6101**: Depois de cem aberturas da página, não há execução nova, mensagem enviada nem evento
   na trilha, e as tabelas do certame são idênticas às de antes.
 - **SC-6102**: Em 100% das combinações da tabela de casos da consolidação da `222`, o veredito e as
-  oito capacidades mostrados na página e no relatório são os que o comando mostra para a mesma
+  oito capacidades mostrados na página são os que o comando mostra para a mesma
   leitura.
 - **SC-6103**: Um teste com valores-sentinela de senha, credencial, chave, CPF, nome e e-mail de
-  candidato não os encontra em nenhuma tela, relatório, mensagem de teste, evento de trilha ou log
+  candidato não os encontra em nenhuma tela, mensagem de teste, evento de trilha ou log
   desta feature.
 - **SC-6104**: 100% das mensagens de teste vão só ao e-mail institucional de quem pediu, inclusive
   com a requisição adulterada; e a quarta mensagem na mesma hora é recusada em 100% dos casos.
 - **SC-6105**: Na matriz de todos os papéis contra todas as rotas da feature, com e sem sessão de
   demonstração, 100% dos pedidos sem a permissão ou fora da entrada institucional são recusados sem
   conteúdo.
-- **SC-6106**: O relatório passa na conferência de PDF/A e traz, para a mesma leitura, a mesma
-  situação que a página em 100% das verificações.
+- **SC-6106**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
 - **SC-6107**: A 375 px, a página não rola na horizontal em nenhum de cinco estados: pronto,
   comprometido, sem execução registrada, confirmação da mensagem de teste e recusa.
 - **SC-6108**: A verificação pedida pela página mostra o resultado em até 35 segundos em 95% dos
   casos, e o pedido repetido dentro do intervalo é recusado, sem execução, em 100% deles.
-- **SC-6109**: Cada verificação pedida, cada mensagem de teste, cada recebimento informado e cada
-  relatório gerado tem exatamente um evento na trilha de auditoria, com a autora.
+- **SC-6109**: Cada verificação pedida, cada mensagem de teste e cada recebimento informado
+  tem exatamente um evento na trilha de auditoria, com a autora.
 - **SC-6110**: Com o correio conectando, autenticando e recusando a mensagem, o primeiro e o segundo
   degraus estão operacionais e o terceiro em falha; e em nenhuma combinação a página mostra o quarto
   ou o quinto como comprovados por causa dos anteriores.
@@ -617,11 +579,11 @@ certo, e limitada.
 
 ## Proteção de dados (LGPD) *(exigida pela Constituição, princípio III)*
 
-- **Dado pessoal novo:** a referência a quem pediu a verificação, a mensagem de teste e o relatório.
+- **Dado pessoal novo:** a referência a quem pediu a verificação e a mensagem de teste.
   É integrante da equipe, no exercício do papel, e é o que a trilha de auditoria já guarda de todo
   ato. Nenhum dado de candidato.
-- **Minimização:** o registro da mensagem de teste não guarda o endereço de destino (`FR-12550`). O
-  relatório nomeia só quem o gerou (`FR-12553`). As verificações sobre pessoas continuam trazendo só
+- **Minimização:** o registro da mensagem de teste não guarda o endereço de destino (`FR-12550`). As
+  verificações sobre pessoas continuam trazendo só
   quantidades, como na `222`.
 - **Finalidade da mensagem:** vai a quem a pediu, na caixa que a instituição lhe deu, e não leva
   dado de terceiro (`FR-12537`, `FR-12543`).
@@ -636,8 +598,7 @@ certo, e limitada.
 
 1. **Cria responsabilidade operacional?** Sim. Quem exerce o papel Administrador institucional passa
    a ter onde conferir o ambiente depois de cada implantação e antes de cada período crítico, e a
-   poder enviar a mensagem de teste, informar o recebimento e gerar o relatório do checklist de
-   entrada em produção. **Quem assume cada evidência é o sétimo critério de entrada em produção do
+   poder enviar a mensagem de teste e informar o recebimento. **Quem assume cada evidência é o sétimo critério de entrada em produção do
    parecer, e continua sem resposta.**
 2. **Gera pendência para Minhas atividades?** Não. O ambiente comprometido chega à operação pelo
    monitor externo, que é da `222`, e quem o resolve não é usuário do GPS. A mensagem de teste sem
@@ -650,11 +611,10 @@ certo, e limitada.
    Administrador institucional, e esta não entra nele: a página diz, nela mesma, o que cada coisa
    prova e o que ela não verifica. Ela entra nas **Novidades do GPS**, com uma nota dirigida a quem
    tem a permissão. Confirmado na `Q-PAG-2`.
-5. **Pede procedimento novo?** Sim, três, registrados no quickstart e no manual de implantação:
+5. **Pede procedimento novo?** Sim, dois, registrados no quickstart e no manual de implantação:
    - registrar a autorização expressa da permissão nova antes do deploy (`FR-12501`);
    - depois de cada ativação, abrir a página, pedir a verificação completa, enviar a mensagem de
-     teste e informar o recebimento;
-   - gerar o relatório e anexá-lo ao checklist de entrada em produção.
+     teste e informar o recebimento.
 
 ---
 
@@ -683,7 +643,7 @@ certo, e limitada.
 saídas ficam registradas, com o custo de cada uma.
 
 - **`Q-PAG-1` — A mensagem de teste pesa no veredito?**
-  - **(a) Não pesa — confirmada.** Os degraus três e quatro aparecem na página e no relatório, com a
+  - **(a) Não pesa — confirmada.** Os degraus três e quatro aparecem na página, com a
     frase de que o veredito não os considera, e uma falha deles aparece junto do veredito
     (`FR-12536`). A `222` não muda. O custo: um correio que conecta e recusa mensagem pode conviver
     com o veredito "pronto" até haver pedido de código real.
@@ -701,10 +661,8 @@ saídas ficam registradas, com o custo de cada uma.
   - **(a) Não — confirmada.** O alerta é do monitor externo, e quem resolve é a infraestrutura.
   - **(b) Sim, para o Administrador institucional.** Pede natureza nova na derivação e linha na
     matriz de cobertura, e faz a página inicial depender da leitura do diagnóstico.
-- **`Q-PAG-4` — O relatório nomeia quem o gerou?**
-  - **(a) Sim, e só essa pessoa — confirmada.** Um anexo de checklist diz quem o emitiu. Quem pediu
-    cada verificação e quem informou o recebimento constam como "pessoa", sem nome.
-  - **(b) Ninguém é nomeado.** O relatório fica sem dado pessoal algum, e a autoria se lê na trilha.
+- **`Q-PAG-4` — O relatório nomeia quem o gerou?** Confirmada como "sim, e só essa pessoa" e, em
+  seguida, **sem objeto**: no mesmo dia o usuário mandou cortar o relatório em PDF.
 
 ---
 
@@ -722,19 +680,12 @@ saídas ficam registradas, com o custo de cada uma.
 - **O recebimento tem três respostas**, e não só "chegou". Sem "não chegou", a falta de resposta
   seria ambígua entre esquecimento e mensagem perdida; e "chegou ao lixo eletrônico" é o caso que
   mais importa a quem vai escrever para candidatos.
-- **O recebimento é declaração de quem pediu**, sem código a digitar. É o nível "confirmado por
-  pessoa" da `222`, e a referência na mensagem serve para a pessoa reconhecer qual teste é.
-- **O relatório é composto pelo compositor dos documentos gerenciais**, o do relatório do Edital e
-  do consolidado, que já é PDF/A e já desenha cartões e tabelas. É o décimo sétimo tipo do lote de
-  conformidade na base desta spec; outra frente sem merge já acrescenta um, e a contagem final
-  depende da ordem dos merges.
-- **O relatório registra o resumo do arquivo na trilha.** O parecer pediu o relatório; o resumo é o
-  que permite, depois, conferir que o anexo do checklist é o que o sistema gerou.
+- **O recebimento é declaração de quem pediu**, sem código a digitar. A referência na mensagem serve para a pessoa reconhecer qual teste é.
 - **A verificação pedida roda dentro do pedido da página**, e a pessoa espera até meio minuto. O
   servidor de aplicação do manual admite pedidos de até dois minutos.
 - **O registro das mensagens de teste é apagado em 90 dias** pela limpeza que a `222` cria, que
   ganha uma parte. Não é dado normativo, e a trilha guarda o fato.
 - **Em homologação com configuração de produção, a página diz "produção".** O que distingue os dois
-  ambientes na tela e no relatório é o endereço público do sistema, que acompanha a identificação.
+  ambientes na tela é o endereço público do sistema, que acompanha a identificação.
 - **O GPS ainda não está em produção.** Não há quem migrar, e a autorização expressa da `FR-12501` é
   o registro de quem tem o papel em homologação.

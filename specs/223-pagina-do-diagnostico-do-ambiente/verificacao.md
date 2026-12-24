@@ -4,6 +4,9 @@ O que foi de fato executado em 24/12/2026, com o resultado como saiu, e o que **
 implementação seguiu as alternativas marcadas como proposta na spec, e o usuário as confirmou no
 mesmo dia, com os números de "Limites desta spec".
 
+**O relatório em PDF saiu depois**, no mesmo dia, por decisão do usuário (D-010). As seções 1 a 5
+registram o que foi executado quando ele ainda existia; a verificação depois do corte está na seção 9.
+
 ## 1. O que foi executado
 
 Tudo na worktree, sobre a `222` em `4fbc0fa3b`, contra o PostgreSQL 16 local, com banco próprio
@@ -129,7 +132,7 @@ saída.
 | `Q-PAG-1` — a mensagem de teste pesa no veredito? | **não pesa** (alternativa a): os degraus três e quatro ficam fora do catálogo, e a falha deles é dita junto do veredito |
 | `Q-PAG-2` — a página entra no Guia do GPS? | **não** (alternativa a) |
 | `Q-PAG-3` — ambiente comprometido vira pendência em Minhas atividades? | **não** (alternativa a) |
-| `Q-PAG-4` — o relatório nomeia quem o gerou? | **sim, e só essa pessoa** |
+| `Q-PAG-4` — o relatório nomeia quem o gerou? | sem objeto: o relatório foi cortado |
 | Os números de "Limites desta spec" | 5 minutos entre pedidos; 3 mensagens por hora; 7 dias de validade; 10 segundos por resposta do servidor de correio; 20 fatos em 90 dias; retenção de 90 dias — em `diagnostico/domain/limites.py` |
 
 **Confirmado em 24/12/2026** tudo o que está acima. Seguem sem resposta:
@@ -145,9 +148,6 @@ saída.
   o papel. Não fecha com o merge.
 - **O roteiro D** (T100, `FR-12501`): a autorização expressa da ampliação do papel, antes do deploy
   de cada ambiente.
-- **O veraPDF** sobre o exemplar do relatório: só o job `pdfa` do CI o roda. Localmente, o exemplar
-  passa em `tests/unit/publicacoes/test_conformidade_pdfa.py`, que confere os acréscimos sem o
-  validador.
 - **Um servidor de correio de verdade.** Todo envio destes testes foi a um servidor de mentira em
   `127.0.0.1`. A classificação das recusas foi conferida contra as respostas que ele dá; a de um
   servidor institucional, com STARTTLS e conta, só o roteiro C mostra.
@@ -184,3 +184,14 @@ para_capacidade = "ambiente:diagnosticar"
 prs = []                     # o PR desta entrega
 specs = ["223"]
 ```
+
+## 9. Depois do corte do relatório
+
+Saíram a rota, o botão, a composição, a emissão, o rótulo na trilha, dois arquivos de teste e o
+exemplar do lote de PDF/A, que voltou a dezesseis. Saiu também o nível de evidência na leitura da
+página: só o relatório o mostrava. O banco não mudou. As capturas foram refeitas, sem o botão.
+
+| O quê | Resultado |
+|---|---|
+| `ruff check .` e `ruff format --check .` | sem erro |
+| A suíte inteira contra PostgreSQL, nas fatias do CI | `9654 passed, 14 skipped in 730.38s`; `9758 passed, 12 skipped, 1 xfailed in 696.44s`; `9596 passed, 11 skipped in 684.12s` — 29008 ao todo, sem falha |

@@ -17,12 +17,10 @@ from processo_seletivo.diagnostico.application import (
     historico,
     mensagem_de_teste,
     pagina,
-    relatorio,
     verificacao_pedida,
 )
 from processo_seletivo.diagnostico.domain import degraus, nomes
 from processo_seletivo.diagnostico.models import ExecucaoDoDiagnostico, MensagemDeTeste
-from processo_seletivo.interface import diagnostico_do_ambiente_pdf as pdf
 from tests.fixtures.diagnostico import administradora, ator_de, gravar_mensagem
 from tests.integration.diagnostico.conftest import so_no_postgresql
 
@@ -42,7 +40,6 @@ def test_os_gestos_cabem_nos_privilegios_da_role_de_producao(
         mensagem = mensagem_de_teste.enviar(ator)
         mensagem_de_teste.informar_recebimento(ator, mensagem.id, degraus.CAIXA_DE_ENTRADA)
         dados = pagina.ler(ator)
-        emitido = relatorio.emitir(ator, pdf.compor)
         fatos = historico.ler()
         removidas = rotinas.apagar_mensagens_de_teste_antigas()
 
@@ -53,8 +50,7 @@ def test_os_gestos_cabem_nos_privilegios_da_role_de_producao(
     assert situacoes["banco"] == nomes.OPERACIONAL
     assert mensagem.envio == degraus.ACEITA
     assert dados["degraus"]["lista"][3]["situacao"] == nomes.OPERACIONAL
-    assert emitido.conteudo.startswith(b"%PDF-")
     assert len(fatos) == 3
     assert removidas == 1 and not MensagemDeTeste.objects.filter(id=antiga.id).exists()
     assert ExecucaoDoDiagnostico.objects.count() == 1
-    assert RegistroAuditoria.objects.filter(operation__startswith="ambiente.").count() == 4
+    assert RegistroAuditoria.objects.filter(operation__startswith="ambiente.").count() == 3

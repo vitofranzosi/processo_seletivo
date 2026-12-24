@@ -38,4 +38,4 @@ def test_grava_um_exemplar_de_cada_tipo_e_o_manifesto():
         (pasta / exemplar.arquivo).write_bytes(exemplar.compor())
         manifesto[exemplar.arquivo] = f"2{exemplar.nivel.lower()}"
     (pasta / "manifesto.json").write_text(json.dumps(manifesto, indent=2, sort_keys=True))
-    assert len(manifesto) == 17
+    assert len(manifesto) == 16

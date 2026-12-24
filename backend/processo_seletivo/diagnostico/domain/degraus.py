@@ -31,7 +31,7 @@ TEMPO_ESGOTADO = "tempo-esgotado"
 OUTRA = "outra"
 RECUSAS = (AUTENTICACAO, REMETENTE, DESTINATARIO, CONEXAO, TEMPO_ESGOTADO, OUTRA)
 
-#: A classe da recusa dita em palavras. É o que a tela, o histórico e o relatório mostram: a
+#: A classe da recusa dita em palavras. É o que a tela e o histórico mostram: a
 #: resposta do servidor de correio não é guardada nem mostrada, porque pode citar a conta técnica.
 FRASE_DA_RECUSA = {
     AUTENTICACAO: "o servidor recusou a conta do sistema",
@@ -94,8 +94,6 @@ class Degrau:
     situacao: str
     evidencia: str
     quando: datetime | None = None
-    # Só o quarto degrau alcança "confirmado por pessoa", e só com a mensagem na caixa de entrada.
-    nivel: str = ""
 
 
 def vale(teste: Teste, agora: datetime) -> bool:
@@ -146,7 +144,6 @@ def dos_testes(teste: Teste | None, *, agora: datetime, correio_entrega: bool):
         nomes.OPERACIONAL,
         f"Aceita pelo servidor em {_dia_e_hora(teste.pedida_em)}.",
         teste.pedida_em,
-        nomes.TESTADO,
     )
     if teste.recebimento not in RECEBIMENTOS:
         return terceiro, Degrau(nomes.NAO_VERIFICADO, "Aguarda o recebimento de quem pediu.")
@@ -157,5 +154,4 @@ def dos_testes(teste: Teste | None, *, agora: datetime, correio_entrega: bool):
         f"Quem pediu informou que a mensagem {_FRASE_DO_RECEBIMENTO[teste.recebimento]}"
         f"{informado}.",
         quando,
-        nomes.CONFIRMADO_POR_PESSOA if teste.recebimento == CAIXA_DE_ENTRADA else "",
     )

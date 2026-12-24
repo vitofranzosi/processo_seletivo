@@ -283,9 +283,8 @@ Assistente do Edital, com a permissão `ambiente:diagnosticar` do Administrador 
 seletor de identidade a página recusa, e o caso de uso recusa de novo — os gestos pedem uma pessoa
 do registro, e não só um ator com a permissão. **Abrir a página só lê**: o veredito, as capacidades e
 o que pesa neles vêm de `leitura.consolidada`, e nem a view nem o template refazem a conta. Cinco
-armadilhas: **dois módulos de `interface` importam `diagnostico`** (`diagnostico_do_ambiente.py` e
-`diagnostico_do_ambiente_pdf.py`), e `tests/test_diagnostico_e_ponta.py` os nomeia — um terceiro
-reprova; **`diagnostico/application/mensagem_de_teste.py` é o único módulo do app que envia**, e o
+armadilhas: **um módulo só de `interface` importa `diagnostico`**, o `diagnostico_do_ambiente.py`, e
+`tests/test_diagnostico_e_ponta.py` o nomeia — um segundo reprova; **`diagnostico/application/mensagem_de_teste.py` é o único módulo do app que envia**, e o
 mesmo guardião recusa que o catálogo, as sondas, a execução e as rotinas o importem (a limpeza das
 mensagens mora em `rotinas.py` por isso); **o correio da suíte é o `locmem`, que "não entrega a
 ninguém"**, e ali o teste nem é oferecido — quem testa o envio usa a fixture `correio_falso`, um
@@ -293,10 +292,11 @@ servidor de verdade em `127.0.0.1` (`tests/fixtures/correio_falso.py`); **a entr
 grava o evento dela na trilha**, de modo que o teste de tela que conta eventos filtra por
 `operation__startswith="ambiente."`; e **a leitura consolidada traz o catálogo inteiro** — a
 verificação que só roda na completa e nunca rodou entra como "não verificado" e pesa no veredito da
-página, que por isso pode ser "não comprovado" com a contínua dizendo "pronto" no `/diagnostico`. O
-relatório em PDF/A é o **décimo sétimo** exemplar do lote do veraPDF. Os números da página (5 minutos
-entre pedidos, 3 mensagens por hora, 7 dias de validade) e as respostas às `Q-PAG-1` a `Q-PAG-4` são
-confirmados pelo usuário em 24/12/2026 (`diagnostico/domain/limites.py`).
+página, que por isso pode ser "não comprovado" com a contínua dizendo "pronto" no `/diagnostico`. Os
+números da página (5 minutos
+entre pedidos, 3 mensagens por hora, 7 dias de validade) foram confirmados pelo usuário em 24/12/2026
+(`diagnostico/domain/limites.py`), que no mesmo dia mandou **cortar o relatório em PDF**: o anexo do
+checklist é a saída do comando.
 
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
@@ -360,7 +360,7 @@ migrations da `167`, da `168` e da `170` — não o migre, restaure a cópia com
 roteiro diz como regerar o dump).
 
 **Os documentos que o GPS compõe são PDF/A desde a `178`, e o veraPDF os confere só no CI.** O job
-`pdfa` grava um exemplar de cada um dos dezessete tipos (`tests/pdfa/exemplares.py`; os últimos foram o resultado da Etapa da `185` e a prorrogação da `187`, em 22/12, o comprovante da renúncia da `208` e o relatório do diagnóstico do ambiente da `223`), roda o veraPDF uma vez
+`pdfa` grava um exemplar de cada um dos dezesseis tipos (`tests/pdfa/exemplares.py`; os últimos foram o resultado da Etapa da `185` e a prorrogação da `187`, em 22/12, e o comprovante da renúncia da `208`), roda o veraPDF uma vez
 sobre o lote e compara o relatório com o nível esperado (`scripts/conferir_o_verapdf.py`). Localmente,
 o módulo do lote **pula** sem `PDFA_EXEMPLARES=<pasta>` — **um pulado a mais em toda configuração**, como
 os dois do piloto da `172` —, e `tests/unit/publicacoes/test_conformidade_pdfa.py` confere os

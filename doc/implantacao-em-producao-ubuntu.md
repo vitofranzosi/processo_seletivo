@@ -2142,8 +2142,7 @@ papel que faça, nesta ordem:
    para digitar outro) e envie. **É o primeiro envio real deste servidor**: o terceiro degrau, "aceita
    pelo servidor", só se prova assim, porque nenhuma verificação envia mensagem;
 4. quando a mensagem chegar, volte e informe o recebimento — caixa de entrada, lixo eletrônico, ou
-   não chegou. Lixo eletrônico é atenção: confira o SPF e o DKIM do domínio do remetente (§16.4);
-5. baixe o relatório em PDF e **anexe-o ao checklist** de entrada em produção (Apêndice B).
+   não chegou. Lixo eletrônico é atenção: confira o SPF e o DKIM do domínio do remetente (§16.4).
 
 A mensagem de teste e o recebimento **não entram no veredito** nem no `/diagnostico`: dependem de
 um gesto de pessoa e valem por 7 dias. O limite é de 3 mensagens por hora, para o sistema inteiro.
@@ -2152,7 +2151,7 @@ sendo o deste roteiro, pelo portal do candidato.
 
 **Antes do deploy da versão que traz a página**, liste quem tem o papel Administrador
 institucional: ele passa a ver o endereço dos servidores e o que está quebrado, a pedir a
-verificação, a enviar a mensagem de teste à própria caixa e a gerar o relatório. Se houver alguém,
+verificação e a enviar a mensagem de teste à própria caixa. Se houver alguém,
 a ampliação precisa de autorização expressa, registrada com a data e os nomes, ou o papel é
 retirado antes — como na passagem do registro de Unidades, do assistente e dos Modelos de Edital.
 
@@ -3361,9 +3360,8 @@ CRITÉRIOS DO PARECER DE 24/12/2026 (os sete, cada um com a evidência; sem eles
        monitoramento ____________ quem assina o ensaio do item 1 ____________
 [ ] Saída de `sudo ps-manage diagnosticar_ambiente --completo` ANEXADA a este checklist
        — veredito: ______________ ; a versão impressa na saída confere com o SHA acima
-[ ] Relatório em PDF baixado da página "Diagnóstico do ambiente" (§17.1) ANEXADO a este checklist
-       — emissão: ______________ ; gerado por: ______________ ; mensagem de teste aceita em
-       ____/____ e recebimento informado: ______________
+[ ] Mensagem de teste enviada pela página "Diagnóstico do ambiente" (§17.1)
+       — aceita em ____/____ ; recebimento informado: ______________
 [ ] Ampliação do papel Administrador institucional AUTORIZADA antes do deploy (§17.1)
        — por: ______________ em ____/____ ; pessoas com o papel: ______________
 

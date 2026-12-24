@@ -61,26 +61,26 @@ def test_a_mensagem_nao_aceita_e_falha_com_a_classe_da_recusa(recusa):
 def test_aceita_e_sem_recebimento_aguarda_quem_pediu():
     terceiro, quarto = degraus.dos_testes(_teste(), agora=AGORA, correio_entrega=True)
 
-    assert (terceiro.situacao, terceiro.nivel) == (nomes.OPERACIONAL, nomes.TESTADO)
+    assert terceiro.situacao == nomes.OPERACIONAL
     assert quarto.situacao == nomes.NAO_VERIFICADO
     assert quarto.evidencia == "Aguarda o recebimento de quem pediu."
 
 
 @pytest.mark.parametrize(
-    ("resposta", "situacao", "nivel"),
+    ("resposta", "situacao"),
     [
-        (degraus.CAIXA_DE_ENTRADA, nomes.OPERACIONAL, nomes.CONFIRMADO_POR_PESSOA),
-        (degraus.LIXO_ELETRONICO, nomes.ATENCAO, ""),
-        (degraus.NAO_CHEGOU, nomes.FALHA, ""),
+        (degraus.CAIXA_DE_ENTRADA, nomes.OPERACIONAL),
+        (degraus.LIXO_ELETRONICO, nomes.ATENCAO),
+        (degraus.NAO_CHEGOU, nomes.FALHA),
     ],
 )
-def test_as_tres_respostas_do_recebimento(resposta, situacao, nivel):
-    """FR-12535: caixa de entrada é o único "confirmado por pessoa"; lixo eletrônico é atenção."""
+def test_as_tres_respostas_do_recebimento(resposta, situacao):
+    """FR-12535: só a caixa de entrada é operacional; lixo eletrônico é atenção."""
     teste = _teste(recebimento=resposta, recebimento_em=AGORA - timedelta(minutes=5))
     terceiro, quarto = degraus.dos_testes(teste, agora=AGORA, correio_entrega=True)
 
     assert terceiro.situacao == nomes.OPERACIONAL
-    assert (quarto.situacao, quarto.nivel) == (situacao, nivel)
+    assert quarto.situacao == situacao
     assert "Quem pediu informou" in quarto.evidencia
 
 

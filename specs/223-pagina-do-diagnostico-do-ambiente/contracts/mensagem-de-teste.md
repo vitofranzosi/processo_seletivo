@@ -121,7 +121,7 @@ valores fechados.
 
 | Resposta | `recebimento` | Degrau 4 |
 |---|---|---|
-| "Chegou à caixa de entrada" | `caixa-de-entrada` | operacional, nível "confirmado por pessoa" |
+| "Chegou à caixa de entrada" | `caixa-de-entrada` | operacional |
 | "Chegou ao lixo eletrônico" | `lixo-eletronico` | atenção |
 | "Não chegou" | `nao-chegou` | falha |
 

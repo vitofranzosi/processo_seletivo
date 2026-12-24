@@ -2,9 +2,9 @@
 
 O que só o navegador prova:
 
-- **a jornada do roteiro B**, do item na barra ao relatório baixado: a Administradora institucional
-  abre a página, pede a verificação completa, envia a mensagem de teste, informa o recebimento e
-  baixa o relatório — com o teclado no gesto principal;
+- **a jornada do roteiro B**, do item na barra ao recebimento informado: a Administradora
+  institucional abre a página, pede a verificação completa, envia a mensagem de teste e informa o
+  recebimento — com o teclado no gesto principal;
 - **o celular**: a 375 px, a página não rola na horizontal em cinco estados — pronto, comprometido,
   sem execução, a confirmação da mensagem e a recusa por intervalo;
 - **a política de conteúdo**: nenhuma violação no console, em nenhum dos estados. Estilo ou script
@@ -52,7 +52,7 @@ def _nao_rola_na_horizontal(pagina, estado_da_pagina):
     assert total <= visivel, f"{estado_da_pagina}: a página tem {total} px e a janela, {visivel}"
 
 
-def test_do_item_na_barra_ao_relatorio_baixado(jornada, correio_falso, raiz_de_arquivos):
+def test_do_item_na_barra_ao_recebimento_informado(jornada, correio_falso, raiz_de_arquivos):
     # Preparação.
     servidor = correio_falso()
     pessoa = estado.administradora(**INES)
@@ -86,15 +86,11 @@ def test_do_item_na_barra_ao_relatorio_baixado(jornada, correio_falso, raiz_de_a
     ines.get_by_role("button", name="Enviar a mensagem de teste").click()
     expect(ines.get_by_text("O servidor de correio aceitou a mensagem de teste.")).to_be_visible()
 
-    # Ações — o recebimento, e o relatório.
+    # Ações — o recebimento.
     ines.get_by_role("button", name="Chegou à caixa de entrada").click()
     expect(ines.get_by_text("Recebimento registrado.")).to_be_visible()
     expect(ines.get_by_text("Quem pediu informou que a mensagem chegou à caixa")).to_be_visible()
     jornada.capturar(ines, "recebimento")
-    with ines.expect_download() as baixado:
-        ines.get_by_role("button", name="Baixar o relatório em PDF").click()
-    assert baixado.value.suggested_filename.startswith("diagnostico-do-ambiente-")
-    assert baixado.value.suggested_filename.endswith(".pdf")
 
     # Verificações.
     execucao = ExecucaoDoDiagnostico.objects.get()
@@ -115,7 +111,6 @@ def test_do_item_na_barra_ao_relatorio_baixado(jornada, correio_falso, raiz_de_a
         "ambiente.verificacao_pedida",
         "ambiente.mensagem_de_teste",
         "ambiente.recebimento_informado",
-        "ambiente.relatorio_gerado",
     }
     _sem_violacao(console)
 

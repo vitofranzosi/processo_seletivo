@@ -63,7 +63,7 @@ PAPEIS_INSTITUCIONAIS = {
     # é da instituição, e não de uma unidade. A permissão é distinta de `unidade:administrar`
     # porque a página mostra o servidor de cada serviço e o que está quebrado, e quem cadastra
     # unidade não precisa disso para cadastrar unidade. Ela lê, pede a verificação, envia a
-    # mensagem de teste **à própria caixa** e baixa o relatório: não edita configuração e não toca
+    # mensagem de teste **à própria caixa** e informa se chegou: não edita configuração e não toca
     # Processo, Edital nem resultado. Como na 110, a ampliação passa pela autorização expressa
     # antes do deploy (quickstart da 223, roteiro D).
     ADMINISTRADOR_INSTITUCIONAL: (

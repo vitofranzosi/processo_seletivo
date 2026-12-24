@@ -14,7 +14,6 @@ from processo_seletivo.diagnostico.application import (
     acesso,
     mensagem_de_teste,
     pagina,
-    relatorio,
     verificacao_pedida,
 )
 from processo_seletivo.diagnostico.domain import degraus
@@ -55,10 +54,6 @@ def _atores_sem_a_base():
 ATORES = _atores_sem_a_base()
 
 
-def _nao_compor(*args, **kwargs):
-    raise AssertionError("a recusa vem antes de compor o relatório")
-
-
 CASOS = {
     "ler": lambda ator: pagina.ler(ator),
     "resposta_do_gesto": lambda ator: pagina.resposta_do_gesto(ator, "verificado"),
@@ -68,7 +63,6 @@ CASOS = {
     "informar_o_recebimento": lambda ator: mensagem_de_teste.informar_recebimento(
         ator, uuid.uuid4(), degraus.CAIXA_DE_ENTRADA
     ),
-    "emitir_o_relatorio": lambda ator: relatorio.emitir(ator, _nao_compor),
 }
 
 

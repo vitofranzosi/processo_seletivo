@@ -245,10 +245,6 @@ def test_o_que_depende_o_que_fazer_e_quem_responde_so_onde_ha_o_que_fazer(ator):
     assert relogio["responsavel"] == "infraestrutura"
     assert por_codigo["banco"]["critica"] is True and por_codigo["banco"]["pede_acao"] is False
     assert por_codigo["base-de-cep"]["pede_acao"] is False
-    # O nível de evidência só é dito onde a verificação chegou a uma conclusão.
-    assert por_codigo["banco"]["nivel"] == "testado"
-    assert relogio["nivel"] == "disponível"
-    assert por_codigo["base-de-cep"]["nivel"] == ""
 
 
 def test_o_resultado_vencido_e_nao_verificado_com_a_data_do_ultimo(ator):

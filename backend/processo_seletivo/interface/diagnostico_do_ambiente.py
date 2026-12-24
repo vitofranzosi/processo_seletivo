@@ -6,19 +6,18 @@ casos de uso de `diagnostico/application/`, que conferem tudo de novo: a tela é
 e não a primeira (FR-12502).
 
 **A página só lê** (FR-12506). Os três gestos — pedir a verificação completa, enviar a mensagem de
-teste e informar o recebimento, baixar o relatório — são POST, com proteção contra requisição
-forjada, e cada um grava na trilha. Abrir, recarregar ou voltar não repete nenhum (FR-12531).
+teste e informar o recebimento — são POST, com proteção contra requisição forjada, e cada um grava
+na trilha. Abrir, recarregar ou voltar não repete nenhum (FR-12531).
 
 **Nada de campo** (FR-12508, FR-12537): nenhum endereço, nenhum motivo, nenhum filtro. O
 destinatário da mensagem de teste é lido da pessoa, e um endereço que chegue na requisição não é
 lido por ninguém.
 
-**Este módulo e `diagnostico_do_ambiente_pdf.py` são os únicos de `interface` que importam
-`diagnostico`**, e `tests/test_diagnostico_e_ponta.py` os nomeia: são ponta de entrada, como um
-comando — nenhum ato do certame os importa.
+**Este módulo é o único de `interface` que importa `diagnostico`**, e
+`tests/test_diagnostico_e_ponta.py` o nomeia: é ponta de entrada, como um comando — nenhum ato do
+certame o importa.
 """
 
-from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -27,12 +26,10 @@ from processo_seletivo.diagnostico.application import (
     acesso,
     mensagem_de_teste,
     pagina,
-    relatorio,
     verificacao_pedida,
 )
-from processo_seletivo.interface import diagnostico_do_ambiente_pdf, identidade
+from processo_seletivo.interface import identidade
 from processo_seletivo.shared.api.problems import DomainError
-from processo_seletivo.shared.http import marcar_como_privada
 
 PAGINA = "interface:diagnostico-do-ambiente"
 GESTOS = ("verificado", "mensagem", "recebimento")
@@ -150,20 +147,3 @@ def recebimento(request, mensagem_id):
             raise
         return _desenhar(request, ator, recusa=recusa, status=recusa.status)
     return _feito("recebimento")
-
-
-@require_http_methods(["POST"])
-def baixar_relatorio(request):
-    """O relatório em PDF/A. É POST porque grava a emissão na trilha (D-011)."""
-    ator = _ator(request)
-    if ator is None:
-        return identidade.pedir_identificacao(request)
-    emitido = relatorio.emitir(
-        ator,
-        diagnostico_do_ambiente_pdf.compor,
-        endereco_publico=_endereco_publico(request),
-        correlation_id=_correlacao(request),
-    )
-    resposta = HttpResponse(emitido.conteudo, content_type="application/pdf")
-    resposta["Content-Disposition"] = f'attachment; filename="{emitido.nome_do_arquivo}"'
-    return marcar_como_privada(resposta)

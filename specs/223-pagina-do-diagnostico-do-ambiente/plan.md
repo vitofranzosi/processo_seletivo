@@ -8,7 +8,7 @@
 [protótipo revisto](../../doc/auditoria-prontidao-para-producao-2026-12-24/prototipo/diagnostico-do-ambiente.html).
 
 **Executado em 24/12/2026**, sobre a `222` implementada. O que saiu diferente está em
-[verificacao.md](verificacao.md).
+[verificacao.md](verificacao.md). O relatório em PDF saiu depois, por decisão do usuário (D-010).
 
 ## Summary
 
@@ -19,8 +19,7 @@ curto. Ela acrescenta três gestos de pessoa, cada um com trilha:
 
 - **pedir a verificação completa**, a mesma do comando, com origem "pessoa" e intervalo mínimo;
 - **enviar a mensagem de teste** à própria caixa institucional, com confirmação, limite e validade,
-  e depois informar o recebimento;
-- **baixar o relatório** em PDF/A.
+  e depois **informar o recebimento**.
 
 O que há de novo no banco é uma tabela operacional, `MensagemDeTeste`, e uma permissão,
 `ambiente:diagnosticar`, no papel Administrador institucional. Fora do código, a `FR-084` da `010`
@@ -36,11 +35,10 @@ feature calcula é a dos degraus três e quatro, que não são do catálogo (D-0
 **Language/Version**: Python 3.13, Django 5.2 (o monólito do repositório)
 
 **Primary Dependencies**: as existentes, e a app `diagnostico` da `222`. O envio usa a conexão de
-correio do próprio Django; o relatório, `interface/diagramacao.py`; a trilha, `auditoria`.
+correio do próprio Django; a trilha, `auditoria`.
 **Nenhuma dependência nova.**
 
-**Storage**: PostgreSQL. Uma tabela operacional, fora do append-only (D-016). Nenhum arquivo: o
-relatório não é guardado (D-011).
+**Storage**: PostgreSQL. Uma tabela operacional, fora do append-only (D-016). Nenhum arquivo.
 
 **Testing**: pytest contra PostgreSQL (`make test-pg`).
 
@@ -51,7 +49,6 @@ relatório não é guardado (D-011).
 - O "só lê" é provado por instantâneo: contagem de execuções, de mensagens, de eventos de trilha e
   das tabelas do certame, antes e depois de cem aberturas.
 - A tela, a 375 px e a jornada inteira rodam no navegador, com o grupo `navegador`.
-- O relatório tem teste de composição e entra no lote de PDF/A, que o validador confere no CI.
 
 **Target Platform**: a gestão do GPS, no navegador, de 375 px para cima.
 
@@ -69,19 +66,19 @@ histórico; a verificação pedida responde em até 35 segundos em 95% dos casos
 - estilo só em arquivo, e nenhum script (UX-3811, D-009);
 - a 375 px, sem rolagem horizontal da página (UX-3810).
 
-**Scale/Scope**: uma ou duas pessoas com o papel. Uma página, uma confirmação, cinco rotas, um
-relatório, quatro operações novas na trilha.
+**Scale/Scope**: uma ou duas pessoas com o papel. Uma página, uma confirmação, quatro rotas e
+três operações novas na trilha.
 
 ## Constitution Check
 
 | Princípio | Como a feature cumpre |
 |---|---|
-| I. Linguagem ubíqua | As palavras são as da `222`, sem sinônimo. As seis situações, os quatro vereditos e as oito capacidades aparecem com o mesmo nome na tela, no relatório e no comando (SC-6102) |
-| II. Publicação é ato imutável; nada é excluído | Nenhuma operação toca dado normativo (FR-12562). O relatório diz que não é ato do certame. A tabela nova é operacional, e a exclusão por idade é declarada (FR-12560, D-016) |
+| I. Linguagem ubíqua | As palavras são as da `222`, sem sinônimo. As seis situações, os quatro vereditos e as oito capacidades aparecem com o mesmo nome na tela e no comando (SC-6102) |
+| II. Publicação é ato imutável; nada é excluído | Nenhuma operação toca dado normativo (FR-12562). A tabela nova é operacional, e a exclusão por idade é declarada (FR-12560, D-016) |
 | II. Proteção em duas camadas | Nenhuma tabela append-only nova. Os eventos vão para a trilha, que já tem as duas camadas |
 | III. Negar por padrão | Permissão distinta, conferida com o escopo no caso de uso, e a demonstração recusada antes de qualquer leitura (FR-12500 a FR-12505). A ampliação do papel pede autorização expressa (FR-12501) |
 | III. Segurança e proteção de dados | Segredo só como presença; endereço só como servidor e porta; a mensagem não leva link nem dado de ninguém; o registro não guarda o endereço de destino (FR-12508, FR-12543, FR-12550, FR-12563) |
-| III. Auditoria | Todo gesto com efeito grava evento, com autor: verificação pedida, mensagem, recebimento e relatório (FR-12529, FR-12545, FR-12548, FR-12555) |
+| III. Auditoria | Todo gesto com efeito grava evento, com autor: verificação pedida, mensagem e recebimento (FR-12529, FR-12545, FR-12548) |
 | IV. Regras explícitas no backend | A recusa é do caso de uso, e a tela é a segunda barreira. O limite e o intervalo são contados no banco, sob trava (D-008). A situação dos degraus é função pura, com teste por caso |
 | V. Simplicidade | Sem fila, sem script, sem dependência, sem variável de ambiente. A verificação roda dentro do pedido (D-009) |
 | V. Rastreabilidade | Matriz requisito → tarefa no `tasks.md`; a `rastreabilidade.md` nasce na implementação, com o nome real dos testes |
@@ -109,8 +106,7 @@ specs/223-pagina-do-diagnostico-do-ambiente/
 ├── quickstart.md                    # roteiros A a D
 ├── contracts/
 │   ├── tela.md                      # rotas, recusas e a página, bloco a bloco
-│   ├── mensagem-de-teste.md         # confirmação, envio, texto, desfecho, recebimento
-│   └── relatorio.md                 # geração, conteúdo e o que nunca entra
+│   └── mensagem-de-teste.md         # confirmação, envio, texto, desfecho, recebimento
 ├── checklists/requirements.md
 └── tasks.md
 ```
@@ -134,11 +130,9 @@ backend/processo_seletivo/
 │       ├── pagina.py                                # ler(ator): leitura, degraus e histórico
 │       ├── verificacao_pedida.py                    # pedir(ator): intervalo, execução, trilha
 │       ├── mensagem_de_teste.py                     # o único módulo que envia (D-005, D-006)
-│       ├── historico.py                             # as três fontes, em vinte linhas (D-012)
-│       └── relatorio.py                             # emitir(ator, compor): emissão, resumo, trilha
+│       └── historico.py                             # as três fontes, em vinte linhas (D-012)
 ├── interface/
-│   ├── diagnostico_do_ambiente.py                   # as cinco rotas (contracts/tela.md)
-│   ├── diagnostico_do_ambiente_pdf.py               # a composição (D-010)
+│   ├── diagnostico_do_ambiente.py                   # as quatro rotas (contracts/tela.md)
 │   ├── navegacao.py                                 # + o item, depois de "Assistente do Edital"
 │   ├── urls.py
 │   ├── templates/interface/
@@ -151,17 +145,14 @@ backend/tests/
 ├── authorization/test_diagnosticar_ambiente.py      # a matriz de papéis, sem tela
 ├── unit/diagnostico/test_degraus.py
 ├── unit/diagnostico/test_o_que_pesa.py
-├── unit/interface/test_diagramacao_do_diagnostico.py
 ├── integration/diagnostico/
 │   ├── test_pagina_so_le.py
 │   ├── test_verificacao_pedida.py
 │   ├── test_mensagem_de_teste.py
 │   ├── test_historico.py
-│   ├── test_relatorio_do_diagnostico.py
 │   └── test_sentinelas_da_pagina.py
 ├── interface/test_diagnostico_do_ambiente.py        # a tela, bloco a bloco, e as recusas
 ├── navegador/test_jornada_do_diagnostico.py         # a jornada, a 1440 px e a 375 px
-├── pdfa/exemplares.py                               # + o exemplar do relatório
 ├── test_situacoes_de_mensagem.py                    # + a décima terceira (D-017)
 └── test_diagnostico_e_ponta.py                      # + os módulos da página na lista (D-001)
 
@@ -174,8 +165,7 @@ README.md                                            # a linha da spec — feito
 **Structure Decision**: a tela fica em `interface`, e a regra em `diagnostico/application/`, como
 "Assistente do Edital" fica em `interface` e a regra em `duvidas/application/` (D-001). A direção
 da dependência é uma só: `interface` importa `diagnostico`, e `diagnostico` não importa
-`interface`. Por isso o caso de uso do relatório recebe a função que compõe, em vez de chamá-la: a
-emissão, o resumo e a trilha são dele, e o desenho é da interface.
+`interface`.
 
 ## Fases
 
@@ -191,7 +181,7 @@ emissão, o resumo e a trilha são dele, e o desenho é da interface.
    recusas.
 5. **História 4 — a mensagem de teste.** A tabela, os degraus três e quatro, a confirmação, o
    envio, o limite, o recebimento, e o guardião da `FR-084`.
-6. **História 5 — o relatório.** A composição, a emissão, a trilha e o exemplar do lote.
+6. **História 5 — o relatório.** *Retirada em 24/12/2026 (D-010).*
 7. **História 6 — o histórico.**
 8. **Fecho.** A limpeza das mensagens antigas, a jornada no navegador, a nota das Novidades, o
    manual de implantação, o `AGENTS.md`, a `rastreabilidade.md` e a suíte inteira.
@@ -205,7 +195,6 @@ merge**: fica registrado em `verificacao.md`, com data.
 |---|---|---|
 | Uma tabela para a mensagem de teste | O limite é contado no banco, a validade e o recebimento são estado, e o histórico os lê | Só eventos na trilha: a trilha não é consultada por regra de negócio, e não se atualiza |
 | A situação dos degraus três e quatro calculada aqui | Não são verificações do catálogo (D-004) | Entrar no catálogo da `222`: é a alternativa (b) da `Q-PAG-1`, que é do usuário |
-| O caso de uso do relatório recebe a função que compõe | Mantém uma direção só de dependência | `diagnostico` importar `interface`: fecharia um ciclo entre a regra e a tela |
 | O guardião de dependência da `222` ganha entradas | A página é ponta de entrada, como o comando | Deixar a lista aberta a `interface`: qualquer tela passaria a poder ler o diagnóstico |
 
 ## Riscos
@@ -215,7 +204,6 @@ merge**: fica registrado em `verificacao.md`, com data.
 | A `222` muda antes de ser implementada | os nomes do veredito e das situações, ou o catálogo, mudam | esta feature não repete nenhum deles: lê. O que cita é por nome de coisa, e a tabela de casos é a da `222` |
 | A mensagem institucional cai no lixo eletrônico | o quarto degrau fica em atenção em toda instalação | é achado legítimo, para o setor de correio; o roteiro C o registra |
 | O pedido de 30 segundos encontra um proxy com limite menor | a página dá erro, e a execução termina sozinha | o manual já fixa 130 s no proxy; o roteiro C mede; a execução fica registrada e aparece ao recarregar |
-| A contagem do lote de PDF/A conflita no merge | o texto que diz "dezesseis" fica errado | D-010: o número se acerta no merge, e não na spec |
 | A página vira o único lugar onde se olha | a falsa sensação de segurança que a auditoria temia | a seção "o que esta página não verifica", a declaração das capacidades e o alerta, que continua sendo do monitor externo |
 
 ## Verificação

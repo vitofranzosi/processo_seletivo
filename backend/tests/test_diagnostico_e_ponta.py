@@ -13,8 +13,8 @@ uma view — reprova.
 fechar a conexão.
 
 **A `223` acrescentou a segunda exceção, e ela também é de ponta de entrada** (`D-001` da 223). A
-página "Diagnóstico do ambiente" mora em `interface`, em dois módulos — a view e a composição do
-relatório —, e são eles, e só eles, que importam `diagnostico` de fora de um comando. Uma view é
+página "Diagnóstico do ambiente" mora em `interface`, e a view dela é o único módulo que importa
+`diagnostico` de fora de um comando. Uma view é
 ponta como um comando: nenhum ato do certame a importa. A lista continua fechada.
 
 **E a `223` trouxe o único módulo da app que envia** (`D-005` da 223): a mensagem de teste, que é
@@ -34,11 +34,8 @@ ADMITIDO = f"processo_seletivo.{APP}.rotinas"
 # O vocabulário das rotinas mora no domínio da app, e vem junto com `rotinas`.
 ADMITIDOS = {ADMITIDO, f"processo_seletivo.{APP}", f"processo_seletivo.{APP}.domain.nomes"}
 
-# As pontas de entrada da página (223): os dois módulos de `interface` que podem importar a app.
-PAGINA_DO_DIAGNOSTICO = {
-    "interface/diagnostico_do_ambiente.py",
-    "interface/diagnostico_do_ambiente_pdf.py",
-}
+# A ponta de entrada da página (223): o único módulo de `interface` que pode importar a app.
+PAGINA_DO_DIAGNOSTICO = {"interface/diagnostico_do_ambiente.py"}
 # O único módulo da app que envia mensagem (223, D-005), e quem pode importá-lo: a leitura da
 # página, que mostra o estado do último teste, e mais ninguém dentro da app.
 MODULO_QUE_ENVIA = "application/mensagem_de_teste.py"
@@ -95,11 +92,11 @@ def test_nenhum_ato_importa_o_diagnostico(app):
     )
 
 
-def test_as_pontas_da_pagina_existem_e_ninguem_as_importa():
+def test_a_ponta_da_pagina_existe_e_ninguem_a_importa():
     """A exceção da página só se sustenta se a página for ponta: nenhum módulo a importa (223).
 
-    `urls.py` é a tabela de rotas, e a view importa a composição do relatório; fora isso, um
-    módulo que importasse a página traria o diagnóstico para dentro do que ele faz.
+    `urls.py` é a tabela de rotas; fora ela, um módulo que importasse a página traria o diagnóstico
+    para dentro do que ele faz.
     """
     for relativo in PAGINA_DO_DIAGNOSTICO:
         assert (RAIZ / relativo).exists(), relativo

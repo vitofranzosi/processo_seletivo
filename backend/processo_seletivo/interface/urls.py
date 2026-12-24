@@ -200,11 +200,6 @@ urlpatterns = [
         diagnostico_do_ambiente.recebimento,
         name="diagnostico-do-ambiente-recebimento",
     ),
-    path(
-        "administracao-do-ambiente/relatorio",
-        diagnostico_do_ambiente.baixar_relatorio,
-        name="diagnostico-do-ambiente-relatorio",
-    ),
     # A trilha da unidade (108): só leitura, sem identificador no endereço — a unidade é a do ator.
     path("trilha-da-unidade", trilha_da_unidade.trilha_da_unidade, name="trilha-da-unidade"),
     path("visao-geral", views.visao_geral, name="visao-geral"),
