@@ -75,6 +75,11 @@ class Saida:
     autor_do_pacote: str
     outros_pacotes: int
 
+    @property
+    def em_aberto(self):
+        """Chamada de novo e à espera de resultado: nada a desfazer ainda (218, FR-12208)."""
+        return self.razao == NOVA_CONVOCACAO
+
     def recente(self, agora):
         return agora - self.em <= timedelta(days=DIAS_NAS_ATIVIDADES)
 
@@ -94,6 +99,10 @@ class Leitura:
     saidas: list = field(default_factory=list)
     #: `[(protocolo, nome)]` de quem renunciou e espera o registro (208, FR-11236).
     renunciaram: list = field(default_factory=list)
+
+    @property
+    def ha_vinculo_a_rever(self):
+        return any(not saida.em_aberto for saida in self.saidas)
 
     def das(self, situacao):
         return [p for p in self.pessoas if self.situacoes[p.inscricao_id] == situacao]

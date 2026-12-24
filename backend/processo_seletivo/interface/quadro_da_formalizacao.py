@@ -186,6 +186,10 @@ class Quadro:
         return any(linha.disponiveis for perfil in self.perfis for linha in perfil.linhas)
 
     @property
+    def ha_vinculo_a_rever(self):
+        return any(not saida.em_aberto for saida in self.saidas)
+
+    @property
     def largura(self):
         """Quantas colunas a linha do Perfil atravessa: marca, pessoa, documentos e ação."""
         return (len(self.colunas) if self.em_matriz else 1) + 2 + (1 if self.exportavel else 0)

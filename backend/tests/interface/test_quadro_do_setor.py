@@ -349,6 +349,31 @@ def test_a_localidade_do_perfil_acompanha_o_nome(rui, cenario, monkeypatch):
     assert "Tutor · Campus Serra — 3 pessoas" in texto(ler(rui, cenario))
 
 
+def test_quem_so_foi_chamado_de_novo_nao_tem_o_vinculo_a_rever(rui, cenario, gestor):
+    """FR-12208: a pessoa pode manter a vaga, e desfazer o vínculo agora seria um erro."""
+    from processo_seletivo.convocacao.models import Convocacao
+
+    gerar_pacote(cenario.edital, *cenario.inscricoes_aptas[:2])
+    _, primeira = cenario.aptas[0]
+    campos = {
+        campo.attname: getattr(primeira, campo.attname)
+        for campo in Convocacao._meta.concrete_fields
+        if campo.name not in ("id", "chamada", "criado_em")
+    }
+    Convocacao.objects.create(**campos, chamada=2, criado_em=timezone.now())
+    for pagina in (ler(rui, cenario), ler(rui, cenario, grupo="deixaram")):
+        lido = texto(pagina)
+        assert "nova convocação, ainda sem resultado" in lido
+        assert "não desfaça o vínculo antes do resultado" in lido
+        assert "reveja-o" not in lido
+
+    # Com uma desistência junto, cada pessoa tem a sua orientação.
+    tirar_a_aptidao(cenario.edital, gestor, cenario.aptas[1][1])
+    lido = texto(ler(rui, cenario))
+    assert lido.count("não desfaça o vínculo") == 1
+    assert "Se o vínculo já foi formalizado, reveja-o" in lido
+
+
 def test_o_encerrado_e_dito_e_a_exportacao_continua(rui, cenario):
     """US6, cenário 4; FR-12252."""
     assert "Este Edital foi encerrado" not in texto(ler(rui, cenario))

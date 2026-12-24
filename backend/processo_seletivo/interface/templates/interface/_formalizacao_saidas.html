@@ -1,9 +1,10 @@
 {% load interface_extras %}{% comment %}
 Quem deixou de ser apto depois de exportado (218, FR-12204, FR-12208): quem, o que houve e quando, em que
 pacote saiu e quem o gerou. O que a comissão escreveu no desfecho não aparece.
+Quem só foi chamado de novo pode manter a vaga, e o setor não pode ler ali uma ordem de desfazer.
 {% endcomment %}
 <ul class="saidas-da-formalizacao">
   {% for saida in saidas %}
-  <li><strong>{{ saida.nome }}</strong> <span class="protocolo-na-frase">{{ saida.protocolo }}</span> — {{ saida.razao }}, em {{ saida.em|date:"d/m/Y" }}. Os documentos saíram no pacote de {{ saida.pacote_em|date:"d/m/Y, H:i" }}, gerado por {{ saida.autor_do_pacote }}{% if saida.outros_pacotes %}, e em {{ saida.outros_pacotes|contagem:"pacote anterior,pacotes anteriores" }}{% endif %}.{% if com_perfil %} <span class="nota-da-celula">{{ saida.perfil_nome }}</span>{% endif %}</li>
+  <li><strong>{{ saida.nome }}</strong> <span class="protocolo-na-frase">{{ saida.protocolo }}</span> — {{ saida.razao }}, em {{ saida.em|date:"d/m/Y" }}. Os documentos saíram no pacote de {{ saida.pacote_em|date:"d/m/Y, H:i" }}, gerado por {{ saida.autor_do_pacote }}{% if saida.outros_pacotes %}, e em {{ saida.outros_pacotes|contagem:"pacote anterior,pacotes anteriores" }}{% endif %}.{% if saida.em_aberto %} <strong>A situação está em aberto: não desfaça o vínculo antes do resultado.</strong>{% endif %}{% if com_perfil %} <span class="nota-da-celula">{{ saida.perfil_nome }}</span>{% endif %}</li>
   {% endfor %}
 </ul>

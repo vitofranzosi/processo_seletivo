@@ -178,6 +178,27 @@ def test_a_entrada_leva_ao_trabalho_quando_ha_trabalho(client, cenario):
     assert pedido["Location"] == processos
 
 
+def test_a_entrada_nao_leva_a_uma_pagina_que_nao_mostra_o_trabalho(client, cenario):
+    """O Processo encerrado fica fora de "Minhas atividades": ir para lá diria que não há nada."""
+    from processo_seletivo.interface.views_formalizacao import tem_trabalho_do_setor
+    from processo_seletivo.processos.models import ProcessoSeletivo
+
+    assert tem_trabalho_do_setor(ator(cenario.bia))
+    ProcessoSeletivo.objects.filter(pk=cenario.edital.processo_id).update(
+        status=ProcessoSeletivo.Status.ENCERRADO
+    )
+    assert not tem_trabalho_do_setor(ator(cenario.bia))
+    # O trabalho continua contado onde a pessoa cai: a seção do setor.
+    assert "3 pessoas a exportar" in texto(
+        client_do_setor(client, cenario.bia).get(reverse("interface:formalizacao"))
+    )
+
+
+def client_do_setor(client, subject):
+    identificar(client, subject, ["formalizacao"])
+    return client
+
+
 def test_sem_o_papel_a_entrada_nao_consulta_nada(django_assert_num_queries):
     from processo_seletivo.interface.views_formalizacao import destino_da_entrada
 

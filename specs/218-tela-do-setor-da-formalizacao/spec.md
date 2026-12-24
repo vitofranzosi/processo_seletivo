@@ -245,6 +245,9 @@ exportação continua.
 - **FR-12208**: O aviso de quem deixou de ser apto MUST dizer o que fazer sem afirmar que o vínculo foi formalizado. Ele MUST
   ficar acima da relação, em qualquer grupo, com os nomes quando são até três e com a contagem e o caminho quando são mais.
 
+  *Esclarecida em 24/12/2026, no code review:* quem só foi **chamado de novo** e espera resultado pode manter a vaga. O aviso
+  MUST dizer que a situação está em aberto e que o vínculo não se desfaz antes do resultado.
+
 ### B. A relação
 
 - **FR-12210**: Os grupos MUST estar à vista, com a contagem e uma frase. Sem grupo no endereço, MUST abrir o primeiro com
@@ -303,7 +306,7 @@ exportação continua.
 - **FR-12243**: A lista de Editais do setor MUST dizer, em cada um, quantas pessoas há a exportar e quantas deixaram de ser aptas
   no alcance da designação, ou que não há nada a exportar.
 - **FR-12244**: Quem entra na gestão sem destino pedido e tem atividade da FR-12240 ou da FR-12242 MUST cair em "Minhas
-  atividades". Os demais MUST cair onde caem hoje.
+  atividades". Os demais MUST cair onde caem hoje. Só contam os Editais que "Minhas atividades" mostra.
 
 ### F. Definir e designar
 

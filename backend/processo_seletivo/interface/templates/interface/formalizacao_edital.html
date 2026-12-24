@@ -42,7 +42,7 @@ Para mais de uma pessoa, a exportação começa por uma verificação, que mostr
 <section class="aviso-de-saida" aria-labelledby="quem-saiu">
   <h2 id="quem-saiu">{{ leitura.saidas|length|contagem:"pessoa deixou de ser apta,pessoas deixaram de ser aptas" }} depois de {{ leitura.saidas|length|plural:"exportada,exportadas" }}</h2>
   {% if leitura.saidas|length <= 3 %}{% include "interface/_formalizacao_saidas.html" with saidas=leitura.saidas %}{% else %}<p><a href="{{ url_de_quem_saiu }}">Ver quem são, o que houve e em que pacote saíram</a></p>{% endif %}
-  <p class="nota">Se o vínculo já foi formalizado, reveja-o no sistema do setor.</p>
+  {% if leitura.ha_vinculo_a_rever %}<p class="nota">Se o vínculo já foi formalizado, reveja-o no sistema do setor.</p>{% endif %}
 </section>
 {% endif %}
 
@@ -84,7 +84,7 @@ Para mais de uma pessoa, a exportação começa por uma verificação, que mostr
 {% endif %}
 {% if quadro.saidas %}
 {% include "interface/_formalizacao_saidas.html" with saidas=quadro.saidas com_perfil=True %}
-<p class="nota">Se o vínculo já foi formalizado, reveja-o no sistema do setor.</p>
+{% if quadro.ha_vinculo_a_rever %}<p class="nota">Se o vínculo já foi formalizado, reveja-o no sistema do setor.</p>{% endif %}
 {% endif %}
 {% if not quadro.quantas %}<p class="nenhuma">{% if quadro.busca %}Ninguém com esse nome ou protocolo.{% elif quadro.grupo == "a_exportar" %}Ninguém a exportar agora.{% else %}Ninguém nesta situação agora.{% endif %}</p>{% endif %}
 </section>

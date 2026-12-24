@@ -159,12 +159,19 @@ def lista(request):
 
 
 def tem_trabalho_do_setor(ator):
-    """Se há atividade desta pessoa na formalização: alguém a exportar, ou que saiu há pouco."""
+    """Se há atividade desta pessoa na formalização: alguém a exportar, ou que saiu há pouco.
+
+    **Só nos Editais que "Minhas atividades" lê**: é para lá que se manda quem tem trabalho, e um
+    Edital que ela não mostra levaria a pessoa a uma página que diz não haver nada.
+    """
+    from processo_seletivo.interface.prefiltros import editais_designados
+
     if ator is None or not ator.can(nomes.CAPACIDADE):
         return False
     agora = timezone.now()
+    mostrados = {edital.id for edital in editais_designados(ator)}
     for designacao in _designacoes_do_ator(ator):
-        if designacao.edital.status not in ("PUBLICADO", "ENCERRADO"):
+        if designacao.edital_id not in mostrados:
             continue
         leitura = _leitura_da_designacao(designacao, com_autores=False)
         if leitura.quantas(situacao.A_EXPORTAR) or any(
