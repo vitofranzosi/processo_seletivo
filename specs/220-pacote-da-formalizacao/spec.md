@@ -70,8 +70,8 @@ Dentro de cada uma, o arquivo diz de quem é e o que é.
 
 ### User Story 2 - Trabalhar com a relação no Excel (Priority: P1)
 
-Quem formaliza abre a relação com dois cliques. Cada informação está na sua coluna, sem código técnico, e dá para filtrar
-por curso, por documento e por situação.
+Quem formaliza abre a relação com dois cliques e vê uma linha por pessoa e uma coluna por documento: o que está no pacote
+tem um ✓, e o que falta diz por quê. Dá para filtrar por curso e por quem não apresentou cada documento.
 
 **Why this priority**: sem isso, a relação não é usada, e o setor confere arquivo por arquivo.
 
@@ -82,8 +82,10 @@ por curso, por documento e por situação.
 1. **Given** a relação do pacote, **When** é aberta no Excel em português, **Then** cada campo cai na sua coluna, com os
    acentos certos.
 2. **Given** um pacote parcial, **When** a relação é aberta, **Then** ela diz *parcial* e *N de M* no alto e traz as
-   pessoas que ficaram de fora, com o motivo.
-3. **Given** a relação, **When** alguém procura SHA-256 ou identificador, **Then** não acha: eles estão na conferência
+   pessoas que ficaram de fora, com o motivo no documento que a tirou.
+3. **Given** cinco pessoas com seis documentos definidos, **When** a relação é aberta, **Then** ela tem cinco linhas, e o
+   nome de cada pessoa aparece uma vez.
+4. **Given** a relação, **When** alguém procura SHA-256 ou identificador, **Then** não acha: eles estão na conferência
    técnica.
 
 ---
@@ -130,6 +132,10 @@ Quem baixa dois pacotes seguidos os guarda na mesma pasta, e nenhum toma o nome 
   pacote, a pasta os distingue. É custo aceito do formato pedido, e um ponto da P-1.
 - **Uma Retificação renomeia o Perfil entre dois pacotes.** O segundo sai com o nome novo.
 - **Uma Retificação acrescenta o segundo Perfil.** Dali em diante o nível do Perfil aparece.
+- **Dois requisitos com o mesmo nome** — um por curso, ou um na inscrição e outro na convocação. Viram uma coluna só, e a
+  célula junta o que os dois dizem (FR-12304).
+- **O arquivo da inscrição aproveitado na convocação.** Ele sai uma vez, pelo documento da convocação. A coluna do documento
+  da inscrição diz onde ele está, e não *não se aplica* (FR-12304).
 - **Excel em outro idioma.** Com separador regional de vírgula, a relação abre numa coluna. O caso do setor é o português.
 
 ---
@@ -168,17 +174,25 @@ Quem baixa dois pacotes seguidos os guarda na mesma pasta, e nenhum toma o nome 
 - **FR-12294**: O pacote MUST trazer na raiz `Relação de pessoas e documentos.csv` e `Conferência técnica.csv`, no lugar
   do `manifesto.csv`.
 - **FR-12295**: A **relação** MUST ter um cabeçalho curto — Edital, resultado com *"N de M"*, alcance, quando e por quem foi
-  gerado —, uma linha em branco e uma linha por documento de cada pessoa considerada, **inclusive as não incluídas**, com:
-  Perfil, nome, protocolo, documento, situação, envio, conferência e nome do arquivo. MUST NOT ter SHA-256, identificador
-  nem caminho.
+  gerado, e o que o ✓ quer dizer —, uma linha em branco e **uma linha por pessoa** considerada, **inclusive as não
+  incluídas**, com: Perfil, nome, protocolo, *No pacote* (sim ou não) e **uma coluna por documento** (D-007). MUST NOT ter
+  SHA-256, identificador, caminho, nome de arquivo nem data.
 - **FR-12296**: As pessoas da relação MUST sair por Perfil, na ordem do Edital, e em ordem alfabética dentro dele, sem que
   acento ou caixa mude a posição.
 - **FR-12297**: A **conferência técnica** MUST ter o cabeçalho completo da FR-3687 da `117` — com a versão da definição e o
-  identificador da exportação — e as mesmas linhas da relação, na mesma ordem, com: protocolo, chamada, requisito, momento,
-  situação, caminho no pacote, SHA-256, envio, conferência, identificador do requisito e identificador do documento.
+  identificador da exportação — e uma linha por documento de cada pessoa da relação, na mesma ordem de pessoas, com:
+  protocolo, chamada, requisito, momento, situação, caminho no pacote, SHA-256, envio, conferência, identificador do
+  requisito e identificador do documento.
 - **FR-12298**: Os dois MUST ser UTF-8 com BOM, separados por **ponto e vírgula**, com as aspas da RFC 4180 (D-004). Toda
   célula que comece por caractere de fórmula MUST ser neutralizada, como na FR-3713 da `117`.
 - **FR-12299**: Nenhum dos dois MUST trazer CPF, contato, modalidade, nome original do arquivo ou motivo da conferência.
+
+- **FR-12303**: Na relação, a célula de um documento MUST dizer **✓** só quando o arquivo está no pacote e a comissão o
+  conferiu, e **✓ sem conferência** quando está no pacote e veio da inscrição. Em qualquer outro caso MUST dizer a situação
+  por extenso, a mesma da conferência técnica. Nenhuma célula MUST ficar vazia.
+- **FR-12304**: As colunas de documento MUST ser as dos documentos que se aplicam a alguém da relação, na ordem do Edital,
+  com os da inscrição antes. Requisitos de mesmo nome MUST dividir a coluna. O arquivo da inscrição que a convocação
+  aproveitou MUST apontar, na coluna dele, o documento em que saiu.
 
 ### E. O nome do pacote
 
@@ -195,10 +209,12 @@ Quem baixa dois pacotes seguidos os guarda na mesma pasta, e nenhum toma o nome 
 
 ### Diretrizes de texto
 
-- **UX-3745** — **Título de coluna em português de quem trabalha**: *Documento*, *Enviado em*, *Conferido em*, *Arquivo*. O
-  vocabulário técnico (*requisito*, *SHA-256*, *identificador*) fica na conferência técnica.
+- **UX-3745** — **Título de coluna em português de quem trabalha**: *No pacote* e o nome do documento, como o Edital o
+  publica. O vocabulário técnico (*requisito*, *SHA-256*, *identificador*) fica na conferência técnica.
 - **UX-3746** — **O nome do arquivo da raiz diz para que ele serve**, e não o formato: *Relação de pessoas e documentos*, e
   não *manifesto*.
+- **UX-3747** — **O ✓ quer dizer a mesma coisa na tela e no arquivo.** Ele é só do que a comissão conferiu, como na tela do
+  setor (`218`), e a falta se escreve: uma célula vazia confundiria a pendência com o que não se pede à pessoa.
 
 ### Key Entities
 
@@ -260,6 +276,16 @@ O nome do arquivo se monta de pares *(identificador, nome do documento)*, e o pa
 data e tamanho. A `221` acrescenta um par e um conteúdo. Criar agora um tipo "documento gerado" seria adivinhar o que ela
 precisa.
 
+### D-007 — A relação em matriz, com uma linha por pessoa
+
+A primeira redação desta spec dava à relação uma linha por documento, com datas e nome do arquivo. O usuário pediu a matriz em
+24/12/2026: o nome não se repete, e quem está incompleto se vê de uma vez. No pacote de exemplo, são cinco linhas em vez de
+trinta. **O que sai da relação** — envio, conferência e nome do arquivo — continua na conferência técnica, com uma linha por
+documento.
+
+**Custo aceito:** o nome do documento vira título de coluna, e o CSV não guarda largura nem quebra de linha. Com nomes longos,
+o setor alarga a coluna à mão. É um ponto da P-1, e o motivo que justificaria rever o `.xlsx` da D-004.
+
 ## Operação e ajuda *(mandatory)*
 
 1. **Cria responsabilidade operacional?** Não.
@@ -272,7 +298,8 @@ precisa.
 ## Assumptions
 
 - **P-1 — O formato serve ao Registro Acadêmico.** Ninguém do setor o viu. O usuário mandou seguir em 24/12/2026. A validar:
-  a pasta por Perfil, o nome antes do protocolo, o corte dos nomes longos e o homônimo no download avulso.
+  a pasta por Perfil, o nome antes do protocolo, o corte dos nomes longos, o homônimo no download avulso, a relação em matriz
+  e a largura das colunas dela.
 - **P-2 — O setor usa Excel em português.**
 - **Não há produção**, e nenhum pacote antigo é relido pelo sistema: o ZIP não é guardado.
 

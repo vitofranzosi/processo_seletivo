@@ -752,16 +752,15 @@ def exportar_pessoa(actor, *, edital_id, inscricao_id, correlation_id=""):
 # A relação e a conferência técnica
 # ---------------------------------------------------------------------------
 
-#: O que serve a quem trabalha com as pessoas (FR-12295).
-COLUNAS = (
-    "Perfil",
-    "Nome",
-    "Protocolo",
-    "Documento",
-    "Situação",
-    "Enviado em",
-    "Conferido em",
-    "Arquivo",
+#: O que serve a quem trabalha com as pessoas; depois destas, uma coluna por documento (FR-12295).
+COLUNAS = ("Perfil", "Nome", "Protocolo", "No pacote")
+#: O ✓ sozinho é só do que a comissão conferiu, como na tela do setor (UX-3747).
+CONFERIDO = "✓"
+SEM_CONFERENCIA = "✓ sem conferência"
+#: O que cada um quer dizer, no alto da relação: quem a recebe não tem a tela ao lado.
+LEGENDA = (
+    (CONFERIDO, "arquivo no pacote, conferido pela comissão"),
+    (SEM_CONFERENCIA, "arquivo no pacote, enviado na inscrição e não conferido na convocação"),
 )
 #: O que serve para provar que o arquivo é o que o GPS entregou, e achá-lo na trilha (FR-12297).
 COLUNAS_DA_CONFERENCIA = (
@@ -810,11 +809,61 @@ def _situacao(leitura, documento):
     return documento.rotulo
 
 
-def _indices(actor, verificacao, identificador, agora):
-    """`[(nome, conteúdo)]` dos dois arquivos da raiz, montados numa passada só.
+def _colunas_da_relacao(leituras):
+    """`{nome do documento: requisitos com esse nome}`, na ordem do Edital (FR-12304).
 
-    As linhas são as mesmas nos dois, na mesma ordem: uma por documento de cada pessoa considerada,
-    inclusive as que ficaram de fora (FR-12295, FR-12297).
+    Só os que se aplicam a alguém da relação. **Pelo nome, e não pelo requisito**: um Edital pode
+    pedir o mesmo documento em dois requisitos, um por curso, e duas colunas de mesmo título
+    deixariam metade das pessoas com "não se aplica" no documento que elas entregaram.
+    """
+    documentos = {
+        documento.requisito_id: documento
+        for leitura in leituras
+        for documento in leitura.pessoa.documentos
+        if documento.situacao != nomes.NAO_SE_APLICA
+    }
+    colunas = {}
+    for documento in sorted(
+        documentos.values(), key=lambda d: (not d.da_inscricao, d.ordem, d.nome, d.requisito_id)
+    ):
+        colunas.setdefault(documento.nome, set()).add(documento.requisito_id)
+    return colunas
+
+
+def _celula(leitura, documento):
+    """✓ só para o arquivo que está no pacote; o resto, por extenso (FR-12303)."""
+    if documento.objeto_id not in leitura.caminhos:
+        return _situacao(leitura, documento)
+    return SEM_CONFERENCIA if documento.sem_conferencia else CONFERIDO
+
+
+def _celulas(leitura, colunas):
+    """O que a linha da pessoa diz em cada coluna de documento."""
+    documentos = [d for d in leitura.pessoa.documentos if d.situacao != nomes.NAO_SE_APLICA]
+    celulas = []
+    for nome, requisitos in colunas.items():
+        ditos = [_celula(leitura, d) for d in documentos if d.nome == nome]
+        if not ditos:
+            # O arquivo da inscrição que um item da convocação aproveitou sai uma vez, pelo item, e
+            # a pessoa não tem linha para o requisito da inscrição: a coluna dele aponta o item.
+            ditos = [
+                f"{_celula(leitura, d)} em “{d.nome}”"
+                if d.objeto_id in leitura.caminhos
+                else _celula(leitura, d)
+                for d in documentos
+                if str(getattr(d.fonte, "requirement_id", "")) in requisitos
+            ]
+        celulas.append(
+            "; ".join(dict.fromkeys(ditos)) or nomes.ROTULO_DA_SITUACAO[nomes.NAO_SE_APLICA]
+        )
+    return celulas
+
+
+def _indices(actor, verificacao, identificador, agora):
+    """`[(nome, conteúdo)]` dos dois arquivos da raiz, com as mesmas pessoas na mesma ordem.
+
+    A relação tem uma linha por pessoa e uma coluna por documento; a conferência técnica, uma linha
+    por documento. As duas trazem quem ficou de fora (FR-12295, FR-12297).
     """
     from processo_seletivo.seguranca.application.acessos import nomes_dos_autores
 
@@ -832,41 +881,34 @@ def _indices(actor, verificacao, identificador, agora):
             verificacao.resultado, len(verificacao.incluidas), len(verificacao.pessoas)
         ),
     )
-    relacao, conferencia = [list(COLUNAS)], [list(COLUNAS_DA_CONFERENCIA)]
-    for leitura in _em_ordem(verificacao.pessoas, perfis):
+    leituras = _em_ordem(verificacao.pessoas, perfis)
+    colunas = _colunas_da_relacao(leituras)
+    relacao, conferencia = [[*COLUNAS, *colunas]], [list(COLUNAS_DA_CONFERENCIA)]
+    for leitura in leituras:
         pessoa = leitura.pessoa
+        relacao.append(
+            [
+                pessoa.perfil_nome,
+                pessoa.nome,
+                pessoa.protocolo,
+                "sim" if leitura.incluida else "não",
+                *_celulas(leitura, colunas),
+            ]
+        )
         for documento in pessoa.documentos:
-            situacao = _situacao(leitura, documento)
-            caminho = leitura.caminhos.get(documento.objeto_id, "")
-            enviado = _instante(documento.enviado_em)
-            conferido = (
-                nomes.SEM_CONFERENCIA_NA_CONVOCACAO
-                if documento.sem_conferencia
-                else _instante(documento.conferido_em)
-            )
-            relacao.append(
-                [
-                    pessoa.perfil_nome,
-                    pessoa.nome,
-                    pessoa.protocolo,
-                    documento.nome,
-                    situacao,
-                    enviado,
-                    conferido,
-                    caminho.rpartition("/")[2],
-                ]
-            )
             conferencia.append(
                 [
                     pessoa.protocolo,
                     pessoa.chamada,
                     documento.nome,
                     documento.momento,
-                    situacao,
-                    caminho,
+                    _situacao(leitura, documento),
+                    leitura.caminhos.get(documento.objeto_id, ""),
                     documento.hash_esperado,
-                    enviado,
-                    conferido,
+                    _instante(documento.enviado_em),
+                    nomes.SEM_CONFERENCIA_NA_CONVOCACAO
+                    if documento.sem_conferencia
+                    else _instante(documento.conferido_em),
                     documento.requisito_id,
                     documento.objeto_id,
                 ]
@@ -881,6 +923,7 @@ def _indices(actor, verificacao, identificador, agora):
                     ("Alcance", alcance),
                     ("Gerado em", _instante(agora)),
                     ("Gerado por", autor),
+                    *LEGENDA,
                 ],
                 relacao,
             ),

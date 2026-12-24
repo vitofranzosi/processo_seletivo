@@ -593,8 +593,9 @@ injetar uma exceção na geração e simular o tempo-limite.
 
   *Revista pela `220` em 24/12/2026:* o manifesto se divide em dois. A **relação** leva o que serve ao trabalho,
   com um cabeçalho curto e o resultado (FR-12295 da `220`); a **conferência técnica** leva o cabeçalho inteiro, os
-  caminhos, o SHA-256 e os identificadores (FR-12297 da `220`). As linhas são as mesmas, incluídas e não
-  incluídas, e as proibições acima valem para os dois.
+  caminhos, o SHA-256 e os identificadores (FR-12297 da `220`), com uma linha por documento. A relação tem uma linha
+  por pessoa e uma coluna por documento. As duas trazem incluídas e não incluídas, e as proibições acima valem para
+  as duas.
 - **FR-3688**: O pacote MUST ser montado num temporário **sem nome no sistema de arquivos**, legível só
   pelo processo. Ele MUST deixar de existir ao fim da resposta, na desconexão do cliente, na exceção ou
   na morte do processo. MUST NOT existir URL, cópia, cache ou link para ele depois. É servido como
