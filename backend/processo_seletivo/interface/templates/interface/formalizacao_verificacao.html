@@ -1,4 +1,4 @@
-{% extends "interface/base.html" %}{% load estaticos %}
+{% extends "interface/base.html" %}{% load estaticos interface_extras %}
 {% block titulo %}Verificação da exportação — {{ edital }}{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/formalizacao.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:formalizacao' %}">Formalização</a> › <a href="{% url 'interface:formalizacao-edital' edital.id %}">{{ edital }}</a> › <span aria-current="page">Verificação</span></nav>{% endblock %}
@@ -8,11 +8,14 @@ A verificação (117, FR-3684, D-018): o resultado primeiro, depois as pessoas n
 motivo, o alcance, os documentos de cada pessoa e o total. Nada foi gravado além da trilha. O botão
 diz quantas pessoas entram e se o pacote é parcial; sem pessoa incluível, não há botão. O comprovante
 vai no corpo do envio, e vale por 15 minutos.
+
+Depois do download, `volta-do-pacote.js` volta à lista atualizada (218, FR-12225); sem script, a frase abaixo
+do botão diz como (FR-12227).
 {% endcomment %}
 <h1>Verificação da exportação</h1>
 <p class="sub">{{ edital }} — {{ edital.title }}</p>
 
-<p class="resultado-da-verificacao{% if verificacao.parcial %} parcial{% endif %}" role="status"><strong>{{ frase }}</strong>{% if verificacao.incluidas %} · {{ verificacao.documentos }} documentos, {{ verificacao.tamanho_legivel }} somados{% endif %}</p>
+<p class="resultado-da-verificacao{% if verificacao.parcial %} parcial{% endif %}" role="status"><strong>{{ frase }}</strong>{% if verificacao.incluidas %} · {{ verificacao.documentos|contagem:"documento,documentos" }}, {{ verificacao.tamanho_legivel }}{% if verificacao.documentos > 1 %} somados{% endif %}{% endif %}</p>
 
 {% if verificacao.excluidas %}
 <section aria-labelledby="nao-incluidas" class="nao-incluidas">
@@ -27,15 +30,17 @@ vai no corpo do envio, e vale por 15 minutos.
 </section>
 {% endif %}
 
-<p><strong>Alcance:</strong> {{ alcance }}{% if perfil_do_recorte %} do Perfil {{ perfil_do_recorte }}{% endif %} · {{ verificacao.pessoas|length }} pessoas verificadas.</p>
+<p><strong>Alcance:</strong> {{ alcance }}{% if perfil_do_recorte %} do Perfil {{ perfil_do_recorte }}{% endif %} · {{ verificacao.pessoas|length|contagem:"pessoa verificada,pessoas verificadas" }}.</p>
+{% include "interface/_formalizacao_requerimento.html" %}
 
 {% if verificacao.incluidas %}
-<form method="post" action="{% url 'interface:formalizacao-baixar' edital.id %}" class="baixar-pacote">
+<form method="post" action="{% url 'interface:formalizacao-baixar' edital.id %}" class="baixar-pacote" data-volta-do-pacote="{{ url_da_lista }}">
   {% csrf_token %}
   <input type="hidden" name="comprovante" value="{{ comprovante }}">
-  <p class="acoes"><button type="submit" class="botao">{% if verificacao.parcial %}Baixar pacote parcial ({{ verificacao.incluidas|length }} pessoas){% else %}Baixar pacote ({{ verificacao.incluidas|length }} pessoas){% endif %}</button></p>
+  <p class="acoes"><button type="submit" class="botao">Baixar pacote{% if verificacao.parcial %} parcial{% endif %} ({{ verificacao.incluidas|length|contagem:"pessoa,pessoas" }})</button></p>
   <p class="nota">O pacote é montado de novo a partir dos arquivos, e só é servido se tudo continuar como
-    acima. Esta verificação vale por 15 minutos.</p>
+    acima. Esta verificação vale por 15 minutos. Quando o download começar, a tela volta sozinha à lista
+    atualizada; se não voltar, use <a href="{{ url_da_lista }}">Voltar à lista</a>.</p>
 </form>
 
 <section aria-labelledby="incluidas">
@@ -60,5 +65,6 @@ vai no corpo do envio, e vale por 15 minutos.
   diferente do conferido. Nada foi baixado nem registrado.</p>
 {% endif %}
 
-<p><a href="{% url 'interface:formalizacao-edital' edital.id %}">Voltar à lista</a></p>
+<p><a href="{{ url_da_lista }}">Voltar à lista</a></p>
+<script src="{% estatico 'interface/volta-do-pacote.js' %}" defer></script>
 {% endblock %}

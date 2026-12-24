@@ -1,0 +1,15 @@
+from a8 import *
+def h(s):
+    p=s.demo('treino.presidencia'); desfechar(p,'Davi','ACEITE','Documentos conferidos e Requerimento enviado.')
+    b=s.inst("Bia"); b.goto(FORM); foto(b,"83-bia-antes-do-encerramento")
+    g=s.demo("aud.gestor",["gestor"]); g.goto(ED.rstrip("/")+"/atos/encerrar"); foto(g,"80-encerrar-com-pendentes"); t=txt(g); print("ENC",t[:900])
+    g.locator("textarea:visible").first.fill("Encerramento de teste, com entrega pendente."); g.get_by_role("button",name="Confirmar: Encerrar").click(); g.wait_for_load_state(); print("->",g.url[-60:],txt(g)[:200])
+    b.goto(B+"/gestao/minhas-etapas"); print("BIA",txt(b)[90:380]); b.goto(FORM); foto(b,"81-setor-edital-encerrado"); print("diz encerrado?", "ncerrado" in txt(b), b.locator("article").count())
+    b.locator("article",has_text="Davi").locator("input").check(); b.get_by_role("button",name=re.compile("as marcadas")).click(); b.wait_for_load_state()
+    with b.expect_download() as d: b.get_by_role("button",name=re.compile("Baixar pacote")).click()
+    print("exporta depois de encerrado:", d.value.suggested_filename)
+    p.goto(ED+"?fase=conclusao"); t=txt(p); i=t.find("Disponibilizar ao setor"); print(t[i:i+400]); foto(p,"84-centro-encerrado")
+    a=s.demo("aud.auditor",["auditor"]); a.goto(ED.rstrip("/")+"/auditoria"); foto(a,"85-trilha-do-edital"); t=txt(a); print([l for l in t.split("\n") if re.search("ormaliza|Pacote|Download",l)][:14])
+    print("altura média por pessoa", b.evaluate("1"))
+    r=s.inst("Caio"); r.goto(FORM); print([x.bounding_box()["height"] for x in r.locator("article").all()])
+rodar(h)

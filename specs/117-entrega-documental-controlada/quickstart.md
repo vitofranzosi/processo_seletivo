@@ -1,5 +1,9 @@
 # Quickstart: Entrega documental controlada
 
+> **Desde 24/12/2026 (`220`)**, o pacote tem as pastas por Perfil e por nome, e o `manifesto.csv` deu lugar à relação de
+> pessoas e documentos e à conferência técnica. Os roteiros abaixo guardam os nomes da entrega original; o interior atual
+> está no quickstart da `220`.
+
 Roteiro da demonstração no navegador, para depois da implementação. Os dados são fictícios, e os
 cenários são os do pedido.
 

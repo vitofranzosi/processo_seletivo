@@ -834,10 +834,14 @@ def identificar(request):
             identidade.identificar(request, subject=subject, papeis=papeis)
             # O destino pedido antes da identificação, se for da gestão (`FR-1696`); senão, o
             # lugar de sempre.
-            return redirect(
-                proximo
-                or (reverse("interface:lista") if papeis else reverse("interface:minhas-etapas"))
-            )
+            if proximo is None:
+                from processo_seletivo.interface.views_formalizacao import destino_da_entrada
+
+                proximo = destino_da_entrada(
+                    identidade.ator_da_sessao(request),
+                    reverse("interface:lista") if papeis else reverse("interface:minhas-etapas"),
+                )
+            return redirect(proximo)
         return _escolha_de_identidade(request, proximo=proximo, erro=True, status=422)
     ator = identidade.ator_da_sessao(request)
     nome = identidade.nome_do_ator(request, ator) if ator else ""
@@ -956,7 +960,12 @@ def retorno_institucional(request):
                 403,
             )
         raise _recusa_da_entrada()
-    return redirect(ida.get("proximo") or reverse("interface:lista"))
+    from processo_seletivo.interface.views_formalizacao import destino_da_entrada
+
+    return redirect(
+        ida.get("proximo")
+        or destino_da_entrada(identidade.ator_da_sessao(request), reverse("interface:lista"))
+    )
 
 
 def _suspensa(autenticada):

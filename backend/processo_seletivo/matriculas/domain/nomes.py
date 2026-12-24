@@ -23,12 +23,19 @@ EXPORTAR = "matricula:exportar"
 # **Duas, e nenhuma é padrão.** Não existe *"exportar tudo"*: o arquivo tem o conjunto que alguém
 # escolheu e nomeou, e a ausência de escolha recusa a geração em vez de assumir uma.
 #
-# `CONVOCACAO` — os convocados de um marco de classificação: quem foi chamado e não teve a chamada
-# desfeita por desistência, indeferimento ou inércia. É a população da matrícula corrente.
+# `CONVOCACAO` — os convocados de um marco de classificação que foram **aceitos** (219, FR-12260). É
+# a população da matrícula corrente.
 # `RESULTADO` — o conjunto de um resultado divulgado, pela publicação que o divulgou.
 CONVOCACAO = "CONVOCACAO"
 RESULTADO = "RESULTADO"
 ESPECIES_DE_POPULACAO = (CONVOCACAO, RESULTADO)
+
+# --- Por que alguém da população não vai no arquivo (`FR-12263` da 219; `FR-11263` da 208) --------
+# A tela escreve cada uma depois dos protocolos, e por isso elas não repetem "a pessoa".
+SEM_DECISAO = "convocação ainda sem decisão"
+RENUNCIA_A_ESPERA = "renúncia à vaga à espera de registro"
+ACEITE_SUPERADO = "o aceite não vale mais por este marco, porque a convocação mais recente é outra"
+DESISTENCIA = "desistiu da vaga neste curso"
 
 # --- As três formas de não ter valor (contrato, §"As três formas") ------------------------------
 # **Distintas de propósito, e o relatório não as colapsa.**

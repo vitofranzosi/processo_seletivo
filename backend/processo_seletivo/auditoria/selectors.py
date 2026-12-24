@@ -260,6 +260,7 @@ def _atos_da_conducao(edital):
     from processo_seletivo.inscricoes.models import DocumentoSubmetido
     from processo_seletivo.ocupacao.models import AcrescimoDeVagas, ApuracaoDeOcupacao
     from processo_seletivo.recursos.models import AtoDeInstrucao, Recurso
+    from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 
     convocacoes = list(Convocacao.objects.filter(edital=edital).values_list("id", flat=True))
     return [
@@ -305,6 +306,14 @@ def _atos_da_conducao(edital):
                 inscricao__edital=edital,
                 id__in=RegistroAuditoria.objects.filter(
                     aggregate_type="DocumentoSubmetido",
+                    operation__in=OPERACOES_DO_DOCUMENTO_NA_FORMALIZACAO,
+                ).values("aggregate_id"),
+            ).values_list("id", flat=True),
+            # O Requerimento que o setor abriu ou baixou (221, FR-12340): só os que têm evento.
+            RequerimentoDeMatricula.objects.filter(
+                inscricao__edital=edital,
+                id__in=RegistroAuditoria.objects.filter(
+                    aggregate_type="RequerimentoDeMatricula",
                     operation__in=OPERACOES_DO_DOCUMENTO_NA_FORMALIZACAO,
                 ).values("aggregate_id"),
             ).values_list("id", flat=True),

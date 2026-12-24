@@ -11,7 +11,6 @@ import pytest
 from django.utils import timezone
 from openpyxl import load_workbook
 
-from processo_seletivo.convocacao.application.selectors import chamada_em_aberto
 from processo_seletivo.matriculas.application.exportar import compor, gerar
 from processo_seletivo.matriculas.application.populacao import opcoes
 from processo_seletivo.matriculas.domain import colunas
@@ -87,7 +86,7 @@ def test_o_arquivo_traz_o_requerimento_vigente_e_o_registro_guarda_qual_era(cena
     sucessor = RequerimentoDeMatricula.objects.create(
         inscricao=convocadas[0],
         requerimento_anterior=anterior,
-        convocacao_autorizadora=chamada_em_aberto(convocadas[0]),
+        convocacao_autorizadora=convocadas[0].convocacoes.get(),
         status=requerimento_nomes.ENVIADO,
         disponibilizado_em=agora,
         created_at=agora,

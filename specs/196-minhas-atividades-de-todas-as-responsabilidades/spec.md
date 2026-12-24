@@ -583,7 +583,8 @@ requisito só a fixa.
   documentos que vão ao setor** (linha 82), ação de quem conduz; **designar quem recebe os
   documentos** (linha 83), ação da presidência e de quem administra acessos; **exportar os documentos
   das pessoas aptas** (linha 84), ação da pessoa com designação vigente, dita com quantas pessoas
-  aguardam a exportação.
+  aguardam a exportação. *Revista pela `218` em 24/12/2026:* quantas **dos Perfis dela** (FR-12240); e a mesma
+  pessoa ganha **ver quem deixou de ser apto depois de exportado**, por 60 dias (FR-12242).
 - **FR-9821**: Os **pré-requisitos** que nenhuma lista deriva hoje MUST entrar: **constituir a comissão
   e designar a presidência** (linha 8), ação do Gestor no Processo ativo sem comissão ou sem
   presidência ativa; **alocar membros à Etapa** (linha 9), ação de quem conduz quando a Etapa tem

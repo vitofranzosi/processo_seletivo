@@ -20,6 +20,9 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 - `pf` = `performance/test_exportacao_de_formalizacao.py`
 - `nv` = `navegador/test_jornada_da_formalizacao.py`
 
+> **Desde 24/12/2026 (`220`)**, a FR-3677, a FR-3686, a FR-3687, a FR-3712 e a FR-3713 estão revistas, e os testes citados abaixo
+> provam a redação nova. O detalhe do interior do pacote está na matriz da `220`.
+
 ## Requisitos funcionais
 
 | Requisito | Tarefas | Testes |
@@ -48,7 +51,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 | FR-3674 (seletor único) | T018, T025 | `ex::test_o_sha256_de_cada_arquivo_e_do_pacote_confere` (o manifesto e o registro do mesmo conjunto); `pf::test_a_pagina_e_a_verificacao_nao_consultam_por_pessoa` |
 | FR-3675 (a barra pela capacidade; a lista só com designação vigente) | T020 | `mx::test_formalizacao_sem_designacao_no_edital` (lista 200, página 404); `interface/test_shell_da_gestao.py::test_cada_item_tem_icone_decorativo_e_nome_acessivel`; `nv::test_cenario_a_define_verifica_completo_e_baixa` |
 | FR-3676 (a página: aptos por Perfil, protocolo, chamada, última exportação; sem CPF) | T020 | `nv::test_cenario_a_define_verifica_completo_e_baixa`; `ex::test_parcial_nomeia_os_excluidos_antes_do_download` (o histórico na página) |
-| FR-3677 (visualizar primária, sem cache; baixar individual com nome do sistema) | T020 | `fa::test_o_arquivo_ausente_na_pagina_do_setor_e_indisponivel_e_nao_500`; `cm::test_o_download_individual_usa_protocolo_e_requisito`; `verificacao.md` (cabeçalhos medidos) |
+| FR-3677 (visualizar primária, sem cache; baixar individual com nome do sistema) | T020 | `fa::test_o_arquivo_ausente_na_pagina_do_setor_e_indisponivel_e_nao_500`; `cm::test_o_download_individual_usa_a_pessoa_e_o_documento`; `verificacao.md` (cabeçalhos medidos) |
 | FR-3678 (sem definição: os aptos e o porquê, sem exportação) | T020 | `df::test_a_definicao_comeca_vazia_e_nada_fica_disponivel` |
 | FR-3679 (histórico de exportações no alcance) | T020, T026 | `ex::test_parcial_nomeia_os_excluidos_antes_do_download`; `nv::test_cenario_a_define_verifica_completo_e_baixa` |
 | FR-3680 (linguagem simples, 375 px, termos vedados) | T020, T023 | `vc` (todas); `nv::test_cenario_a_define_verifica_completo_e_baixa`, `::test_cenario_f_a_verificacao_parcial_vem_antes_do_download` (`scrollWidth` a 375) |

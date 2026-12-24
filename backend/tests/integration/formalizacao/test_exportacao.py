@@ -1,11 +1,15 @@
 """A verificação e o download do pacote (117, US4, FR-3682 a FR-3698, SC-1105, SC-1107, SC-1108).
 
+O interior do pacote — pastas, nomes, relação e conferência técnica — é o da `220`.
+
 Pelo cliente do Django, com as telas: a verificação mostra o resultado antes de qualquer download,
 e o download serve exatamente o verificado. Cada uma das cinco mudanças da FR-3689b entre os dois
 passos é verificação defasada, sem servir nada e sem registro (SC-1113).
 """
 
+import copy
 import re
+from urllib.parse import unquote
 
 import pytest
 from django.urls import reverse
@@ -15,25 +19,37 @@ from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.convocacao.application.desfechar import desfechar
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.formalizacao.domain import nomes
+from processo_seletivo.formalizacao.infrastructure.pacote import CONFERENCIA, RELACAO
 from processo_seletivo.formalizacao.models import (
     ExportacaoDeFormalizacao,
     RevogacaoDaDesignacao,
 )
 from tests.fixtures.documentos_da_convocacao import IDENTIDADE
-from tests.fixtures.edital import PROFILE_ID
-from tests.fixtures.formalizacao import definir_documentos, designar_direto, servido
+from tests.fixtures.edital import PROFILE_ID, identificador
+from tests.fixtures.formalizacao import (
+    convocar_direto,
+    definir_documentos,
+    designar_direto,
+    documentos_da_formalizacao,
+    inscrever,
+    servido,
+    tornar_apta,
+)
+from tests.fixtures.publicacao import publish_original
 from tests.integration.formalizacao.apoio import (
     abrir_zip,
     adulterar,
     apagar,
     baixar,
     comprovante_da,
+    conferencia,
     contar_leituras,
     documentos_de,
+    documentos_do,
     exportar_pessoa,
     guardar,
-    manifesto,
     pastas,
+    relacao,
     restaurar,
     sha,
     verificar,
@@ -41,6 +57,9 @@ from tests.integration.formalizacao.apoio import (
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
+
+#: O segundo Perfil do Edital de dois.
+LOGISTICA = identificador(1220, 0)
 
 
 @pytest.fixture
@@ -81,11 +100,12 @@ def test_completo_mostra_o_resultado_e_o_zip_tem_o_verificado(pronto, client):
     assert "no-store" in download["Cache-Control"]
     pacote = abrir_zip(download)
     assert len(pastas(pacote)) == 5
-    assert len([n for n in pacote.namelist() if n != "manifesto.csv"]) == 20
-    cabecalho, colunas, linhas = manifesto(pacote)
-    assert cabecalho["Resultado"] == "Pacote completo: 5 de 5 pessoas incluídas"
-    assert "CPF" not in colunas
-    assert len(linhas) == 20
+    assert len(documentos_do(pacote)) == 20
+    for ler, quantas in ((relacao, 5), (conferencia, 20)):
+        cabecalho, colunas, linhas = ler(pacote)
+        assert cabecalho["Resultado"] == "Pacote completo: 5 de 5 pessoas incluídas"
+        assert "CPF" not in colunas
+        assert len(linhas) == quantas
     registro = ExportacaoDeFormalizacao.objects.get()
     assert registro.resultado == nomes.COMPLETO
     assert registro.alcance == nomes.RECORTE
@@ -95,11 +115,16 @@ def test_completo_mostra_o_resultado_e_o_zip_tem_o_verificado(pronto, client):
     historico = client.get(
         reverse("interface:formalizacao-edital", args=[pronto.edital.id])
     ).content.decode()
-    assert re.search(r"20 arquivos · pacote de \d+ (KB|MB), com o manifesto", historico)
+    assert re.search(
+        r"20 arquivos · pacote de \d+ (KB|MB), com a relação dos documentos", historico
+    )
 
 
 def test_o_sha256_de_cada_arquivo_e_do_pacote_confere(pronto, client):
-    """SC-1107: cada arquivo bate com o manifesto e com o esperado; o pacote, com o registro."""
+    """SC-1107: cada arquivo bate com a conferência técnica e o esperado; o pacote, com o registro.
+
+    E toda entrada de documento tem exatamente uma linha nela (220, SC-5952).
+    """
     _, comprovante = _verificado(client, pronto)
     download = baixar(client, pronto.edital, comprovante)
     conteudo = servido(download)
@@ -107,8 +132,9 @@ def test_o_sha256_de_cada_arquivo_e_do_pacote_confere(pronto, client):
     import zipfile
 
     pacote = zipfile.ZipFile(io.BytesIO(conteudo))
-    _, colunas, linhas = manifesto(pacote)
+    cabecalho, colunas, linhas = conferencia(pacote)
     caminho, resumo = colunas.index("Caminho no pacote"), colunas.index("SHA-256")
+    assert sorted(linha[caminho] for linha in linhas) == sorted(documentos_do(pacote))
     for linha in linhas:
         assert sha(pacote.read(linha[caminho])) == linha[resumo]
     registro = ExportacaoDeFormalizacao.objects.get()
@@ -116,16 +142,23 @@ def test_o_sha256_de_cada_arquivo_e_do_pacote_confere(pronto, client):
     assert len(conteudo) == registro.tamanho
     esperados = {d["sha256"] for d in registro.documentos}
     assert {linha[resumo] for linha in linhas} == esperados
+    # O identificador inteiro está na conferência técnica, e o começo dele no nome do arquivo.
+    assert cabecalho["Exportação"] == str(registro.id)
+    assert f"-{str(registro.id)[:6]}.zip" in download["Content-Disposition"]
+    documento = colunas.index("Identificador do documento")
+    assert {linha[documento] for linha in linhas} == {d["id"] for d in registro.documentos}
 
 
 def test_duas_exportacoes_iguais_dao_entradas_identicas(pronto, client):
     """SC-1108: sem mudança, as entradas de documento são idênticas byte a byte."""
     _, comprovante = _verificado(client, pronto)
-    primeiro = abrir_zip(baixar(client, pronto.edital, comprovante))
-    segundo = abrir_zip(baixar(client, pronto.edital, comprovante))
+    respostas = [baixar(client, pronto.edital, comprovante) for _ in range(2)]
+    # Quase sempre no mesmo minuto, e nunca com o mesmo nome (220, FR-12300).
+    assert respostas[0]["Content-Disposition"] != respostas[1]["Content-Disposition"]
+    primeiro, segundo = (abrir_zip(resposta) for resposta in respostas)
 
-    nomes_do_primeiro = [n for n in primeiro.namelist() if n != "manifesto.csv"]
-    assert nomes_do_primeiro == [n for n in segundo.namelist() if n != "manifesto.csv"]
+    nomes_do_primeiro = documentos_do(primeiro)
+    assert nomes_do_primeiro == documentos_do(segundo)
     for nome in nomes_do_primeiro:
         a, b = primeiro.getinfo(nome), segundo.getinfo(nome)
         assert (a.date_time, a.external_attr, a.compress_type, a.flag_bits) == (
@@ -159,15 +192,30 @@ def test_parcial_nomeia_os_excluidos_antes_do_download(pronto, client):
     pacote = abrir_zip(download)
     assert len(pastas(pacote)) == 3
     assert not any(ausente.protocolo in nome for nome in pacote.namelist())
-    cabecalho, colunas, linhas = manifesto(pacote)
+    # Os dois arquivos da raiz trazem quem ficou de fora, sem arquivo e com o motivo.
+    cabecalho, colunas, linhas = conferencia(pacote)
     assert cabecalho["Resultado"] == "Pacote parcial: 3 de 5 pessoas incluídas"
     situacao, caminho = colunas.index("Situação"), colunas.index("Caminho no pacote")
-    do_ausente = [linha for linha in linhas if linha[0] == ausente.protocolo]
+    protocolo = colunas.index("Protocolo")
+    do_ausente = [linha for linha in linhas if linha[protocolo] == ausente.protocolo]
     assert len(do_ausente) == 4
     assert {linha[caminho] for linha in do_ausente} == {""}
     assert "arquivo indisponível" in {linha[situacao] for linha in do_ausente}
-    do_divergente = [linha for linha in linhas if linha[0] == divergente.protocolo]
+    do_divergente = [linha for linha in linhas if linha[protocolo] == divergente.protocolo]
     assert "arquivo diferente do conferido" in {linha[situacao] for linha in do_divergente}
+    # Na relação, uma linha por pessoa, sem ✓ em quem não entrou (220, FR-12303).
+    cabecalho, colunas, linhas = relacao(pacote)
+    assert cabecalho["Resultado"] == "Pacote parcial: 3 de 5 pessoas incluídas"
+    por_protocolo = {linha[2]: linha for linha in linhas}
+    assert len(linhas) == len(por_protocolo) == 5
+    assert sorted(linha[3] for linha in linhas) == ["não", "não", "sim", "sim", "sim"]
+    for inscricao, motivo in (
+        (ausente, "arquivo indisponível"),
+        (divergente, "arquivo diferente do conferido"),
+    ):
+        linha = por_protocolo[inscricao.protocolo]
+        assert linha[3] == "não"
+        assert sorted(linha[4:]) == sorted([motivo] + ["pessoa não incluída"] * 3)
 
     registro = ExportacaoDeFormalizacao.objects.get()
     assert registro.resultado == nomes.PARCIAL
@@ -220,9 +268,197 @@ def test_pessoa_unica_completa_sai_num_clique(pronto, client):
 
     assert resposta.status_code == 200
     pacote = abrir_zip(resposta)
-    assert pastas(pacote) == [f"{inscricao.protocolo} {inscricao.nome}"]
+    assert pastas(pacote) == [f"{inscricao.nome} ({inscricao.protocolo})"]
     registro = ExportacaoDeFormalizacao.objects.get()
     assert (registro.alcance, registro.resultado) == (nomes.PESSOA, nomes.COMPLETO)
+
+
+# --- O pacote por dentro (220) --------------------------------------------------------------------
+
+
+def _com_mais_um_perfil(api_client, manager_headers, process_payload, *, draft):
+    """O Edital do cenário com um segundo Perfil, cópia do primeiro com identidades próprias."""
+    outro = copy.deepcopy(draft["profiles"][0])
+    outro.update(id=LOGISTICA, code="P2", name="Logística")
+    outro["classificationMilestones"][0]["id"] = identificador(1222, 0)
+    for numero, linha in enumerate(outro.get("vacancyTable") or []):
+        linha["id"] = identificador(1221, numero)
+    draft["profiles"].append(outro)
+    return publish_original(api_client, manager_headers, process_payload, draft=draft)
+
+
+@pytest.fixture
+def com_dois_perfis(
+    gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, client, seletor
+):
+    """Zélia, Álvaro e um nome que parece fórmula no primeiro Perfil; Heitor no segundo."""
+    from tests.fixtures import documentos_da_convocacao as cenarios
+
+    edital, _, _ = cenarios.montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        documentos=documentos_da_formalizacao(),
+        prefixo="pacote-220",
+        publicar=_com_mais_um_perfil,
+    )
+    pessoas = {}
+    for numero, (nome, perfil) in enumerate(
+        [
+            ("Zélia Prado", PROFILE_ID),
+            ("Álvaro Reis", PROFILE_ID),
+            ("=1+1", PROFILE_ID),
+            ("Heitor Lima", LOGISTICA),
+        ],
+        start=1,
+    ):
+        inscricao = inscrever(edital, numero, nome=nome)
+        convocacao = convocar_direto(edital, inscricao, perfil_id=perfil)
+        tornar_apta(edital, gestor, inscricao, convocacao, numero=numero)
+        pessoas[nome] = inscricao
+    definir_documentos(edital, gestor)
+    designar_direto(edital, "rui")
+    identificar(client, "rui", ["formalizacao"])
+    return edital, pessoas
+
+
+def _pacote_de_todos(client, edital):
+    comprovante = comprovante_da(verificar(client, edital))
+    return abrir_zip(baixar(client, edital, comprovante))
+
+
+def test_com_dois_perfis_cada_pessoa_fica_sob_o_seu(com_dois_perfis, client):
+    """FR-12280 e FR-12284: `‹Perfil›/‹Nome› (‹protocolo›)/‹Nome› - ‹documento›.pdf`."""
+    edital, _ = com_dois_perfis
+    pacote = _pacote_de_todos(client, edital)
+
+    assert pastas(pacote) == [
+        "Logística/Heitor Lima (INS-2026-F0004)",
+        "Perfil/=1+1 (INS-2026-F0003)",
+        "Perfil/Zélia Prado (INS-2026-F0001)",
+        "Perfil/Álvaro Reis (INS-2026-F0002)",
+    ]
+    assert {n for n in documentos_do(pacote) if "Heitor" in n} == {
+        f"Logística/Heitor Lima (INS-2026-F0004)/Heitor Lima - {documento}.pdf"
+        for documento in (
+            "Documento de identificação",
+            "Certificado do curso",
+            "Certidão de nascimento",
+            "Histórico escolar",
+        )
+    }
+
+
+def test_a_pessoa_unica_sai_na_mesma_pasta_do_pacote_de_todos(com_dois_perfis, client):
+    """FR-12281: quem decide o nível do Perfil é o Edital, e não o que há no pacote."""
+    edital, pessoas = com_dois_perfis
+    todos = _pacote_de_todos(client, edital)
+    so_heitor = abrir_zip(exportar_pessoa(client, edital, pessoas["Heitor Lima"]))
+
+    assert documentos_do(so_heitor) == [n for n in documentos_do(todos) if "Heitor" in n]
+
+
+def test_a_relacao_e_para_trabalhar(com_dois_perfis, client):
+    """FR-12295, FR-12296 e FR-12303: uma linha por pessoa, em ordem alfabética, sem fórmula."""
+    edital, _ = com_dois_perfis
+    pacote = _pacote_de_todos(client, edital)
+    cabecalho, colunas, linhas = relacao(pacote)
+
+    assert list(cabecalho) == [
+        "Edital",
+        "Resultado",
+        "Alcance",
+        "Gerado em",
+        "Gerado por",
+        "✓",
+        "✓ sem conferência",
+    ]
+    assert colunas == [
+        "Perfil",
+        "Nome",
+        "Protocolo",
+        "No pacote",
+        "Documento de identificação",
+        "Certificado do curso",
+        "Certidão de nascimento",
+        "Histórico escolar",
+    ]
+    da_inscricao, da_convocacao = ["✓ sem conferência"] * 2, ["✓"] * 2
+    assert linhas == [
+        [perfil, nome, protocolo, "sim", *da_inscricao, *da_convocacao]
+        for perfil, nome, protocolo in (
+            ("Perfil", "'=1+1", "INS-2026-F0003"),
+            ("Perfil", "Álvaro Reis", "INS-2026-F0002"),
+            ("Perfil", "Zélia Prado", "INS-2026-F0001"),
+            ("Logística", "Heitor Lima", "INS-2026-F0004"),
+        )
+    ]
+    texto = pacote.read(RELACAO).decode()
+    assert not re.search(r"[0-9a-f]{64}|[0-9a-f]{8}-[0-9a-f]{4}-|\.pdf", texto)
+    # As pessoas saem na mesma ordem nos dois arquivos.
+    _, _, da_conferencia = conferencia(pacote)
+    assert [linha[2] for linha in linhas] == list(
+        dict.fromkeys(linha[0] for linha in da_conferencia)
+    )
+
+
+def test_a_relacao_escreve_o_que_falta(pronto, client, gestor):
+    """FR-12303: quem não enviou o documento facultativo tem a falta escrita, e não um vazio."""
+    sem_certificado = inscrever(pronto.edital, 901, documentos=(IDENTIDADE,))
+    tornar_apta(
+        pronto.edital,
+        gestor,
+        sem_certificado,
+        convocar_direto(pronto.edital, sem_certificado),
+        numero=901,
+    )
+    _, colunas, linhas = relacao(_pacote_de_todos(client, pronto.edital))
+
+    linha = next(linha for linha in linhas if linha[2] == sem_certificado.protocolo)
+    assert dict(zip(colunas[3:], linha[3:], strict=True)) == {
+        "No pacote": "sim",
+        "Documento de identificação": "✓ sem conferência",
+        "Certificado do curso": "não apresentado",
+        "Certidão de nascimento": "✓",
+        "Histórico escolar": "✓",
+    }
+
+
+def test_nenhum_dos_dois_arquivos_traz_cpf_contato_ou_nome_original(com_dois_perfis, client):
+    """FR-12299: a varredura é do texto inteiro, e não só do nome das colunas."""
+    edital, pessoas = com_dois_perfis
+    pacote = _pacote_de_todos(client, edital)
+    originais = {
+        documento.nome_original
+        for inscricao in pessoas.values()
+        for documento in inscricao.documentos.all()
+    }
+    assert originais
+    for nome in (RELACAO, CONFERENCIA):
+        texto = pacote.read(nome).decode()
+        assert "111.444.777-35" not in texto and "11144477735" not in texto
+        assert "@exemplo.test" not in texto
+        assert not [original for original in originais if original in texto]
+
+
+def test_o_download_avulso_diz_de_quem_e_e_o_que_e(pronto, client):
+    """FR-3677 e FR-12284, pela página do setor."""
+    inscricao = pronto.inscricoes_aptas[0]
+    documento = next(
+        d for d in documentos_de(pronto.edital, inscricao) if d.nome == "Histórico escolar"
+    )
+    resposta = client.get(
+        reverse(
+            "interface:formalizacao-documento",
+            args=[pronto.edital.id, inscricao.id, documento.origem, documento.objeto_id],
+        ),
+        {"baixar": "1"},
+    )
+    assert resposta.status_code == 200
+    assert sha(servido(resposta)) == documento.hash_esperado
+    nome = unquote(resposta["Content-Disposition"])
+    assert nome.endswith(f"{inscricao.nome} - Histórico escolar.pdf")
 
 
 def test_pessoa_unica_com_falha_recebe_pagina_e_nada_e_registrado(pronto, client):

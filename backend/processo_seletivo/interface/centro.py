@@ -594,7 +594,7 @@ def _fase_inscricoes(inscricoes):
     return Macrofase(c.INSCRICOES, andamento, a.linha_das_inscricoes(inscricoes))
 
 
-def _fase_conclusao(edital, perfis_no_centro):
+def _fase_conclusao(edital, perfis_no_centro, *, com_aptas=False):
     nota = c.MATRICULA_FORA if any(pf.matricula_fora for pf in perfis_no_centro) else ""
     if edital.status == "ENCERRADO":
         return Macrofase(c.CONCLUSAO, c.CONCLUIDA, "Edital encerrado", nota)
@@ -603,6 +603,8 @@ def _fase_conclusao(edital, perfis_no_centro):
         # **Nunca uma ação daqui** (FR-4714): se o Edital pode ser encerrado, quem decide são as
         # pendências do encerramento (prazos, recursos, Retificações), que a tela do ato confere.
         return Macrofase(c.CONCLUSAO, c.EM_CURSO, c.CONCLUSAO_PRONTA, nota)
+    if com_aptas:
+        return Macrofase(c.CONCLUSAO, c.EM_CURSO, c.CONCLUSAO_COM_APTAS, nota)
     return Macrofase(c.CONCLUSAO, c.NAO_INICIADA, c.CONCLUSAO_DEPOIS, nota)
 
 
@@ -673,7 +675,9 @@ def compor(edital, andamento, *, documentos=(), em_curso=(), alcance=None):
         elif chave == c.INSCRICOES:
             fases.append(_fase_inscricoes(andamento.inscricoes))
         elif chave == c.CONCLUSAO:
-            fases.append(_fase_conclusao(edital, perfis_no_centro))
+            # A passagem só existe com pessoa apta (153, FR-6130).
+            com_aptas = getattr(andamento, "formalizacao", None) is not None
+            fases.append(_fase_conclusao(edital, perfis_no_centro, com_aptas=com_aptas))
         else:
             detalhe = detalhes[chave]
             por_lista = [lst.andamento for fp in detalhe for lst in fp.listas]
